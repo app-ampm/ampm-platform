@@ -13,6 +13,7 @@ import { DocumentVersionsService } from "../documents/document-versions.service.
 import { changeLogRows, type ChangeLogResults } from "./hotel-info-request-merge.change-log.js";
 import { MergeContactWriter } from "./hotel-info-request-merge.contact-write.js";
 import { MergeHotelWriter, type MergeActor } from "./hotel-info-request-merge.hotel-write.js";
+import { MergeRowWriter } from "./hotel-info-request-merge.row-write.js";
 import type { LoadedPlan } from "./hotel-info-request-merge-planner.js";
 import { HotelInfoRequestMergeRepository } from "./hotel-info-request-merge.repository.js";
 import { HotelRatesRepository } from "./hotel-rates.repository.js";
@@ -28,12 +29,15 @@ export interface MergeApplied {
   readonly isNewHotel: boolean;
   readonly writes: MergeWrites;
   readonly verified: readonly HotelMergeVerifyGroup[];
+  /** Photos adopted and shown to clients. */
+  readonly photosShown: number;
 }
 
 /**
- * Applies a planned merge inside its transaction (D-198; plan §4.6 Apply 2 to 7): the hotel created as a
- * draft or its decided columns written, the contacts, the adopted documents re-owned onto the hotel (the
- * fact sheet titled with its month), a `hotel_form` verification for each group ticked, dated to the
+ * Applies a planned merge inside its transaction (D-198, D-200; plan §4.6 Apply 2 to 7): the hotel
+ * created as a draft or its decided columns written, the contacts, the rooms and venues, the adopted
+ * documents re-owned onto the hotel (the fact sheet titled with its month) and the adopted photos with
+ * their purpose, row and rights, a `hotel_form` verification for each group ticked, dated to the
  * submission, then the change log. The caller has locked the request and the hotel, re-planned, and
  * checked the plan hash, the seen tokens and every permission key the writes need.
  */
@@ -42,6 +46,7 @@ export class HotelInfoRequestMergeWriter {
   constructor(
     private readonly hotels: MergeHotelWriter,
     private readonly contacts: MergeContactWriter,
+    private readonly rows: MergeRowWriter,
     private readonly documents: DocumentVersionsService,
     private readonly rates: HotelRatesRepository,
     private readonly merges: HotelInfoRequestMergeRepository,
@@ -53,12 +58,15 @@ export class HotelInfoRequestMergeWriter {
     actor: MergeActor,
     tx: Prisma.TransactionClient,
   ): Promise<MergeApplied> {
-    const writes = mergeWrites(loaded.plan.items, loaded.input.contacts);
+    const writes = mergeWrites(loaded.plan.items, loaded.input);
     const hotelId = await this.writeHotel(loaded, writes, actor, tx);
     const contactIds = await this.writeContacts(hotelId, loaded, writes, actor, tx);
+    const rowIds = await this.rows.writeRows(hotelId, writes.rows, actor, tx);
     const documentIds = await this.writeFiles(hotelId, loaded, writes, actor, tx);
+    const photosShown = await this.rows.adoptPhotos(hotelId, writes.photos, rowIds, actor, tx);
+    await this.markFiles(writes, actor, tx);
     const verifications = await this.verify(hotelId, loaded, actor, tx);
-    const results: ChangeLogResults = { contactIds, documentIds, verifications };
+    const results: ChangeLogResults = { contactIds, documentIds, rowIds, verifications };
     const context = {
       requestId: actor.requestId,
       revision: loaded.input.revision,
@@ -72,7 +80,26 @@ export class HotelInfoRequestMergeWriter {
       isNewHotel: loaded.hotel === null,
       writes,
       verified: verifications.map((entry) => entry.group),
+      photosShown,
     };
+  }
+
+  /** Marks the request's documents and photos adopted or declined. */
+  private async markFiles(
+    writes: MergeWrites,
+    actor: MergeActor,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    const files = [...writes.files, ...writes.photos];
+    await this.merges.markFiles(
+      actor.requestId,
+      {
+        adopted: files.filter((file) => file.isAdopted).map((file) => file.fileId),
+        declined: files.filter((file) => !file.isAdopted).map((file) => file.fileId),
+      },
+      new Date(),
+      tx,
+    );
   }
 
   private async writeHotel(
@@ -135,9 +162,6 @@ export class HotelInfoRequestMergeWriter {
       if (!moved || documentId === null) throw errors.conflict(FILE_MOVED);
       documentIds.set(file.fileId, documentId);
     }
-    const adopted = writes.files.filter((file) => file.isAdopted).map((file) => file.fileId);
-    const declined = writes.files.filter((file) => !file.isAdopted).map((file) => file.fileId);
-    await this.merges.markFiles(actor.requestId, { adopted, declined }, new Date(), tx);
     return documentIds;
   }
 

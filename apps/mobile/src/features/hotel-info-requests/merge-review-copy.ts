@@ -20,7 +20,12 @@ export const MERGE_REVIEW_COPY = {
   identity: "Identity: decide on its own",
   clientText: "Client text: edit before using",
   flags: { phone: "Has a phone number", email: "Has an email address", url: "Has a web link" },
-  matchedBy: { email: "Matches by email", phone: "Matches by phone", name: "Matches by name" },
+  matchedBy: {
+    email: "Matches by email",
+    phone: "Matches by phone",
+    name: "Matches by name",
+    similar: "A similar name",
+  },
   makePrimary: "Make this the primary contact",
   confirmed: "Confirmed by phone",
   needsConfirmation: "Needs a call before Apply",

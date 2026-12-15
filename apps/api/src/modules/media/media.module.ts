@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { MediaAdoptionRepository } from "./media-adoption.repository.js";
+import { MediaAdoptionService } from "./media-adoption.service.js";
 import { MediaController } from "./media.controller.js";
 import { MediaRepository } from "./media.repository.js";
 import { MediaIntakeRepository } from "./media-intake.repository.js";
@@ -24,8 +26,11 @@ import { MediaService } from "./media.service.js";
     MediaIntakeService,
     MediaRepository,
     MediaIntakeRepository,
+    MediaAdoptionService,
+    MediaAdoptionRepository,
   ],
-  // MediaIntakeService keeps the hotel form's photos for their request (D-197 §3).
-  exports: [MediaService, MediaIntakeService],
+  // MediaIntakeService keeps the hotel form's photos for their request (D-197 §3); MediaAdoptionService
+  // moves the adopted ones onto their hotel (D-200).
+  exports: [MediaService, MediaIntakeService, MediaAdoptionService],
 })
 export class MediaModule {}

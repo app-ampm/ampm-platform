@@ -61,7 +61,7 @@ export {
 } from "./web-address";
 // Canonical JSON (D-190 §1): what the hotel form's section and revision hashes are taken of, and its size.
 export { canonicalJson, isCanonicalBlank, utf8ByteLength } from "./canonical-json";
-export { matchContact, matchRowsByName } from "./hotel-row-match";
+export { matchContact, matchRowsByName, similarRows, suggestVenueType } from "./hotel-row-match";
 export type {
   HotelContactMatch,
   HotelContactMatchKey,
@@ -134,13 +134,27 @@ export {
   planMerge,
   seenOf,
   type MergePlan,
+  type MergeRowRef,
 } from "./hotel-form/merge/merge-plan";
+export {
+  MERGE_ROOM_COLUMNS,
+  MERGE_VENUE_COLUMNS,
+  type MergeRowValue,
+} from "./hotel-form/merge/merge-row-values";
+export { PHOTO_SLOT_PURPOSE } from "./hotel-form/merge/merge-photo-items";
+export { HOTEL_MERGE_ROW_BLOCKER_COPY } from "./hotel-form/merge/merge-row-resolve";
+export type {
+  MergePhotoRow,
+  MergePhotoWrite,
+  MergeRowWrite,
+} from "./hotel-form/merge/merge-row-writes";
 export {
   factSheetTitle,
   mergeWrites,
   type MergeContactWrite,
   type MergeFieldChange,
   type MergeFileWrite,
+  type MergeWriteSource,
   type MergeWrites,
 } from "./hotel-form/merge/merge-writes";
 export type {
@@ -151,6 +165,7 @@ export type {
   MergeHash,
   MergeHotel,
   MergeInput,
+  MergeRow,
 } from "./hotel-form/merge/merge-types";
 export {
   BOOKING_FIELDS_COPY,

@@ -43,6 +43,7 @@ export function toPreview(row: RequestRow, loaded: LoadedPlan): HotelMergePrevie
     blockers: [...plan.blockers],
     draft: input.draft,
     seen: plan.seen,
+    rows: plan.rows,
     planHash: plan.planHash,
     canMerge: plan.blockers.length === 0,
   };

@@ -17,6 +17,7 @@ import {
 
 import type { Prisma } from "../../generated/prisma/client.js";
 import { slugify } from "./hotel-import.js";
+import { HotelInfoRequestMergeRowsRepository } from "./hotel-info-request-merge-rows.repository.js";
 import {
   HotelInfoRequestMergeRepository,
   type MergeHotelRow,
@@ -73,6 +74,7 @@ function filesOf(data: SubmissionData): MergeFile[] {
         ...file,
         name: row.originalName,
         documentId: row.documentId,
+        mediaId: row.mediaId,
         isDocument: row.documentId !== null,
         isRemoved: row.status === "removed",
       },
@@ -89,7 +91,7 @@ function plannedName(plan: MergePlan): string | null {
 
 /**
  * Loads what a merge is planned from and plans it (D-198): the latest revision, the review draft, the
- * hotel's columns and live contacts (through `client`, so the merge re-plans inside its transaction after
+ * hotel's columns, live contacts, rooms and venues (through `client`, so the merge re-plans inside its transaction after
  * its locks), the channel confirmations, and for a new hotel its destination and web address.
  */
 @Injectable()
@@ -97,6 +99,7 @@ export class HotelInfoRequestMergePlanner {
   constructor(
     private readonly submissions: HotelInfoRequestSubmissionRepository,
     private readonly merges: HotelInfoRequestMergeRepository,
+    private readonly rows: HotelInfoRequestMergeRowsRepository,
   ) {}
 
   /** Plans the merge of a request, which must have a submission (else 404). */
@@ -116,6 +119,9 @@ export class HotelInfoRequestMergePlanner {
       photoPermission: photoPermissionOf(data.displayGranted),
       hotel: hotel === null ? null : { id: hotel.id, status: hotel.status, fields: hotel.fields },
       contacts: hotel === null ? [] : await this.merges.liveContacts(hotel.id, client),
+      rooms: hotel === null ? [] : await this.rows.liveRooms(hotel.id, client),
+      venues: hotel === null ? [] : await this.rows.liveVenues(hotel.id, client),
+      showableHashes: await this.rows.showableHashes(row.id, client),
       files: filesOf(data),
       confirmations: await this.merges.confirmations(row.id, data.revision, client),
       draft,

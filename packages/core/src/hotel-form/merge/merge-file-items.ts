@@ -41,6 +41,9 @@ function fileItem(file: MergeFile, input: MergeInput): HotelMergeItem {
     needsConfirmation: false,
     isConfirmed: false,
     slot: file.slot,
+    suggestedVenueType: null,
+    rowKey: null,
+    isShowable: false,
   };
 }
 

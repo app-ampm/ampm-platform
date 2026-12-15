@@ -55,6 +55,8 @@ export const HOTEL_MERGE_DECISION_LABELS: Readonly<Record<HotelMergeDecision, st
 /** Each field group a merge can record as verified by the hotel's form. */
 export const HOTEL_MERGE_VERIFY_LABELS: Readonly<Record<HotelMergeVerifyGroup, string>> = {
   profile: "The hotel's profile",
+  rooms: "Its rooms",
+  venues: "Its venues",
   contacts: "Its contacts",
   policies: "Its booking terms",
 };

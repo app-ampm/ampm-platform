@@ -26,12 +26,20 @@ function contact(overrides: Partial<MergeContactWrite>): MergeContactWrite {
 }
 
 function applied(contacts: MergeContactWrite[]): MergeApplied {
-  const writes: MergeWrites = { hotel: {}, fieldChanges: [], contacts, files: [] };
+  const writes: MergeWrites = {
+    hotel: {},
+    fieldChanges: [],
+    contacts,
+    rows: [],
+    files: [],
+    photos: [],
+  };
   return {
     hotelId: "0192f1a0-0000-7000-8000-0000000000a1",
     isNewHotel: false,
     writes,
     verified: [],
+    photosShown: 0,
   };
 }
 
@@ -91,6 +99,21 @@ describe("requiredMergeKeys", () => {
       requiredMergeKeys({ items: kept.map(full), isNewHotel: false, verifies: false }),
     ).toEqual(["hotels.hotel_contacts.update"]);
   });
+
+  it("needs the rooms and venues keys for the rows written, and the media key for an adopted photo", () => {
+    const items = [item("room", "create"), item("venue", "take"), item("photo", "adopt")];
+    expect(
+      requiredMergeKeys({ items: items.map(full), isNewHotel: false, verifies: false }),
+    ).toEqual([
+      "hotels.room_categories_venues.create",
+      "hotels.room_categories_venues.update",
+      "hotels.hotel_media_rights_status.update",
+    ]);
+    const kept = [item("room", "keep"), item("venue", "keep"), item("photo", "decline")];
+    expect(
+      requiredMergeKeys({ items: kept.map(full), isNewHotel: false, verifies: false }),
+    ).toEqual([]);
+  });
 });
 
 /** A whole item around the parts a key depends on. */
@@ -113,6 +136,9 @@ function full(part: Pick<HotelMergeItem, "kind" | "resolved" | "decision">): Hot
     needsConfirmation: false,
     isConfirmed: false,
     slot: null,
+    suggestedVenueType: null,
+    rowKey: null,
+    isShowable: false,
     ...part,
   };
 }

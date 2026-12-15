@@ -8,7 +8,10 @@ import { contactItems } from "./merge-contact-items";
 import { fieldItems } from "./merge-field-items";
 import { HOTEL_MERGE_COLUMNS } from "./merge-fields";
 import { fileItems } from "./merge-file-items";
-import type { MergeInput } from "./merge-types";
+import { photoItems } from "./merge-photo-items";
+import { rowItems } from "./merge-row-items";
+import { rowBlockers } from "./merge-row-resolve";
+import type { MergeInput, MergeRow } from "./merge-types";
 import { mergeWarnings } from "./merge-warnings";
 
 /*
@@ -33,12 +36,19 @@ export const HOTEL_MERGE_BLOCKER_COPY = {
 
 const COPY = HOTEL_MERGE_BLOCKER_COPY;
 
+/** A live row as the review lists it: what a row may update and a photo may show. */
+export interface MergeRowRef {
+  readonly id: string;
+  readonly name: string;
+}
+
 /** What the planner answers. */
 export interface MergePlan {
   readonly items: readonly HotelMergeItem[];
   readonly warnings: readonly HotelMergeNote[];
   readonly blockers: readonly HotelMergeNote[];
   readonly seen: HotelMergeSeen;
+  readonly rows: { readonly rooms: MergeRowRef[]; readonly venues: MergeRowRef[] };
   readonly planHash: string;
 }
 
@@ -90,18 +100,33 @@ function newHotelBlockers(input: MergeInput, items: readonly HotelMergeItem[]): 
   ].map((blocker) => ({ ...blocker, itemKey: null }));
 }
 
-/** What the review saw: the hash of the hotel's compared columns, and each live contact's `updated_at`. */
+/** Each live row's id and `updated_at`, in id order. */
+function tokensOf(rows: readonly { readonly id: string; readonly updatedAt: string }[]) {
+  return [...rows]
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    .map((row) => ({ id: row.id, updatedAt: row.updatedAt }));
+}
+
+/**
+ * What the review saw: the hash of the hotel's compared columns, and each live contact's, room's and
+ * venue's `updated_at`.
+ */
 export function seenOf(input: MergeInput): HotelMergeSeen {
   const fields = input.hotel?.fields;
   const columns =
     fields === undefined
       ? null
       : HOTEL_MERGE_COLUMNS.map((column) => [column, fields[column] ?? null]);
-  const contacts = [...input.contacts]
-    .sort((a, b) => (a.id < b.id ? -1 : 1))
-    .map((contact) => ({ id: contact.id, updatedAt: contact.updatedAt }));
-  return { hotel: columns === null ? null : input.hash(canonicalJson(columns)), contacts };
+  return {
+    hotel: columns === null ? null : input.hash(canonicalJson(columns)),
+    contacts: tokensOf(input.contacts),
+    rooms: tokensOf(input.rooms),
+    venues: tokensOf(input.venues),
+  };
 }
+
+const refsOf = (rows: readonly MergeRow[]): MergeRowRef[] =>
+  rows.map((row) => ({ id: row.id, name: row.name }));
 
 function planHashOf(
   input: MergeInput,
@@ -115,6 +140,12 @@ function planHashOf(
     item.decision?.value ?? null,
     item.decision?.contactId ?? null,
     item.decision?.makePrimary ?? null,
+    item.decision?.rowId ?? null,
+    item.decision?.venueType ?? null,
+    item.decision?.setting ?? null,
+    item.decision?.purpose ?? null,
+    item.decision?.subjectId ?? null,
+    item.decision?.showToClients ?? null,
   ]);
   return input.hash(
     canonicalJson({
@@ -137,7 +168,13 @@ function planHashOf(
  * plan.blockers.length === 0; // Apply may run
  */
 export function planMerge(input: MergeInput): MergePlan {
-  const items = [...fieldItems(input), ...contactItems(input), ...fileItems(input)];
+  const items = [
+    ...fieldItems(input),
+    ...contactItems(input),
+    ...rowItems(input),
+    ...fileItems(input),
+    ...photoItems(input),
+  ];
   const seen = seenOf(input);
   return {
     items,
@@ -147,8 +184,10 @@ export function planMerge(input: MergeInput): MergePlan {
       ...primaryBlockers(items),
       ...overrideBlockers(input, items),
       ...newHotelBlockers(input, items),
+      ...rowBlockers(items, input),
     ],
     seen,
+    rows: { rooms: refsOf(input.rooms), venues: refsOf(input.venues) },
     planHash: planHashOf(input, items, seen),
   };
 }

@@ -44,6 +44,11 @@ import { HotelsAdminRepository } from "./hotels-admin.repository.js";
 import { HotelInfoRequestMergeController } from "./hotel-info-request-merge.controller.js";
 import { MergeContactWriter } from "./hotel-info-request-merge.contact-write.js";
 import { MergeHotelWriter } from "./hotel-info-request-merge.hotel-write.js";
+import { HotelInfoRequestMergeRowsRepository } from "./hotel-info-request-merge-rows.repository.js";
+import { MergeRowWriter } from "./hotel-info-request-merge.row-write.js";
+import { HotelRowRetireRepository } from "./hotel-row-retire.repository.js";
+import { HotelRowRetireService } from "./hotel-row-retire.service.js";
+import { HotelRowsController } from "./hotel-rows.controller.js";
 import { HotelInfoRequestMergeNotices } from "./hotel-info-request-merge.notices.js";
 import { HotelInfoRequestMergePlanner } from "./hotel-info-request-merge-planner.js";
 import { HotelInfoRequestMergeRepository } from "./hotel-info-request-merge.repository.js";
@@ -87,6 +92,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelDocumentsController,
     HotelInfoRequestsController,
     HotelInfoRequestMergeController,
+    HotelRowsController,
     SavedHotelsStaffController,
   ],
   providers: [
@@ -131,6 +137,10 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelInfoRequestMergeNotices,
     MergeHotelWriter,
     MergeContactWriter,
+    MergeRowWriter,
+    HotelRowRetireService,
+    HotelRowRetireRepository,
+    HotelInfoRequestMergeRowsRepository,
     HotelInfoRequestIssueService,
     HotelInfoRequestsService,
     HotelFormEmailGate,

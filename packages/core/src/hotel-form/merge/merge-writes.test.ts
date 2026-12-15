@@ -28,7 +28,7 @@ describe("mergeWrites", () => {
       }),
       "take",
     );
-    const writes = mergeWrites(planMerge(input).items, []);
+    const writes = mergeWrites(planMerge(input).items, input);
     expect(writes.hotel).toEqual({
       city: "Udaipur",
       totalEventSpaceSqm: 93,
@@ -36,7 +36,7 @@ describe("mergeWrites", () => {
     });
     const kept = mergeWrites(
       planMerge(decideAll({ ...input, draft: { decisions: {}, verify: [] } }, "keep")).items,
-      [],
+      input,
     );
     expect(kept.hotel).toEqual({});
     expect(kept.fieldChanges).toContainEqual({
@@ -61,7 +61,7 @@ describe("mergeWrites", () => {
       },
       verify: [],
     };
-    expect(mergeWrites(planMerge({ ...input, draft }).items, []).hotel).toEqual({
+    expect(mergeWrites(planMerge({ ...input, draft }).items, input).hotel).toEqual({
       descriptionClient: "Rooms by the lake",
     });
   });
@@ -71,7 +71,7 @@ describe("mergeWrites", () => {
       contact: { contacts: [{ name: "Asha Rao", email: "asha.rao@mail.example" }] },
     });
     const input = decideAll(inputOf({ answers, contacts: [STORED_CONTACT] }), "take");
-    const [write] = mergeWrites(planMerge(input).items, [STORED_CONTACT]).contacts;
+    const [write] = mergeWrites(planMerge(input).items, input).contacts;
     expect(write).toMatchObject({
       decision: "take",
       contactId: CONTACT_ID,
@@ -92,6 +92,7 @@ describe("mergeWrites", () => {
       name: "Menu.pdf",
       isDocument: true,
       documentId: "0190a3b4-0000-7000-8000-0000000000d1",
+      mediaId: null,
       isRemoved: false,
     };
     const input = inputOf({ files: [file] });
@@ -100,7 +101,7 @@ describe("mergeWrites", () => {
       decisions: { [`file:${file.id}`]: { decision: "decline" as const, valueHash } },
       verify: [],
     };
-    expect(mergeWrites(planMerge({ ...input, draft }).items, []).files).toEqual([
+    expect(mergeWrites(planMerge({ ...input, draft }).items, input).files).toEqual([
       { fileId: file.id, slot: "food_menu", isAdopted: false },
     ]);
   });

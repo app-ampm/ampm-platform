@@ -108,7 +108,16 @@ function needsConfirmationOf(
 /** What every contact item shares. */
 const CONTACT_ITEM: Pick<
   HotelMergeItem,
-  "kind" | "section" | "field" | "audience" | "isEditOnly" | "flags" | "slot"
+  | "kind"
+  | "section"
+  | "field"
+  | "audience"
+  | "isEditOnly"
+  | "flags"
+  | "slot"
+  | "suggestedVenueType"
+  | "rowKey"
+  | "isShowable"
 > = {
   kind: "contact",
   section: "contact",
@@ -117,6 +126,9 @@ const CONTACT_ITEM: Pick<
   isEditOnly: false,
   flags: [],
   slot: null,
+  suggestedVenueType: null,
+  rowKey: null,
+  isShowable: false,
 };
 
 /** The stored decision when it still holds, and names a contact for Use the hotel's. */
@@ -164,9 +176,7 @@ function contactItem(
     decision,
     resolved,
     match:
-      matched.by === null
-        ? null
-        : { by: matched.by, contactIds: matched.candidates.map((c) => c.id) },
+      matched.by === null ? null : { by: matched.by, ids: matched.candidates.map((c) => c.id) },
     needsConfirmation: needsConfirmationOf(input, resolved, decision, stored, incoming),
     isConfirmed: input.confirmations.some((c) => c.itemKey === key && c.valueHash === valueHash),
   };

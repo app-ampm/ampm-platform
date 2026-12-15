@@ -157,7 +157,7 @@ describe("MergeReview (TW-100)", () => {
       ...DECIDED,
       hotelId: null,
       hotelStatus: null,
-      seen: { hotel: null, contacts: [] },
+      seen: { hotel: null, contacts: [], rooms: [], venues: [] },
     };
     await renderReview(preview, [], {
       [`${REQUEST}/merge`]: () => ok(mergeSummaryFixture({ isNewHotel: true })),
