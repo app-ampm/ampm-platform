@@ -5,6 +5,7 @@ import {
   type HotelInfoRequestSummaryView,
 } from "@ampm/core";
 
+import type { SectionsActivity } from "./hotel-info-request-sections-activity.js";
 import type { RequestEventRow, RequestRow } from "./hotel-info-requests.repository.js";
 
 /*
@@ -15,14 +16,19 @@ import type { RequestEventRow, RequestRow } from "./hotel-info-requests.reposito
  */
 
 const isoOrNull = (value: Date | null): string | null => value?.toISOString() ?? null;
+const laterOf = (a: Date, b: Date | null): Date => (b && b.getTime() > a.getTime() ? b : a);
 
 /**
  * The summary: every INTERNAL column, without the recipient or the history.
  *
  * @example
- * toRequestSummary(row, new Date()); // isExpired true once expiresAt has passed
+ * toRequestSummary(row, activity, new Date()); // isExpired true once expiresAt has passed
  */
-export function toRequestSummary(row: RequestRow, now: Date): HotelInfoRequestSummaryView {
+export function toRequestSummary(
+  row: RequestRow,
+  activity: SectionsActivity,
+  now: Date,
+): HotelInfoRequestSummaryView {
   return {
     id: row.id,
     reference: row.reference,
@@ -51,6 +57,8 @@ export function toRequestSummary(row: RequestRow, now: Date): HotelInfoRequestSu
     revokeReason: row.revokeReason,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+    sectionsDone: activity.sectionsDone,
+    lastActivityAt: laterOf(row.updatedAt, activity.lastEditedAt).toISOString(),
   };
 }
 
@@ -71,16 +79,17 @@ export function toRequestEvent(row: RequestEventRow): HotelInfoRequestEventView 
  * The full view: the summary, the recipient, the latest expiry an extension may set and the events.
  *
  * @example
- * toRequestFull(row, events, extendableUntil, new Date());
+ * toRequestFull(row, activity, events, extendableUntil, new Date());
  */
 export function toRequestFull(
   row: RequestRow,
+  activity: SectionsActivity,
   events: readonly RequestEventRow[],
   extendableUntil: Date | null,
   now: Date,
 ): HotelInfoRequestFullView {
   return {
-    ...toRequestSummary(row, now),
+    ...toRequestSummary(row, activity, now),
     recipientName: row.recipientName,
     recipientEmail: row.recipientEmail,
     review: {

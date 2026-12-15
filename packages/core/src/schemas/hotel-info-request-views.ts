@@ -63,6 +63,10 @@ const summaryFields = {
   revokeReason: z.string().nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
+  /** How many sections the hotel has marked done or "no change" on the latest revision (TW-99). */
+  sectionsDone: z.number().int().min(0),
+  /** The latest the request or any of its sections changed: what the inbox chases by (TW-99). */
+  lastActivityAt: isoDateTime,
 };
 
 /**

@@ -15,6 +15,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { readsFullInfoRequests } from "./hotel-audience.js";
 import { extensionLimit, firstExpiryOf } from "./hotel-info-request-expiry.js";
+import type { SectionsActivity } from "./hotel-info-request-sections-activity.js";
 import {
   HotelInfoRequestsRepository,
   type RequestPage,
@@ -24,6 +25,9 @@ import { toRequestFull, toRequestSummary } from "./hotel-info-requests.view.js";
 
 /** The answer for a request that does not exist, was deleted, or names nothing the caller may see. */
 export const NO_SUCH_REQUEST = "No such hotel information request";
+
+/** A request with no sections yet: nothing done, no section edit, so last activity is its own update. */
+const EMPTY_ACTIVITY: SectionsActivity = { sectionsDone: 0, lastEditedAt: null };
 
 /**
  * Reads hotel information requests in the caller's model (D-188 §3): the inbox and a hotel's history as
@@ -76,11 +80,12 @@ export class HotelInfoRequestReader {
     const row = await this.repo.findById(id, tx);
     if (!row) throw errors.notFound(NO_SUCH_REQUEST);
     const now = new Date();
-    if (!readsFullInfoRequests(principal)) return toRequestSummary(row, now);
+    const activity = (await this.repo.sectionsActivity([row.id], tx)).get(row.id) ?? EMPTY_ACTIVITY;
+    if (!readsFullInfoRequests(principal)) return toRequestSummary(row, activity, now);
     // One after the other: inside a transaction both share its one connection.
     const events = await this.repo.latestEvents(row.id, HOTEL_INFO_REQUEST_EVENTS_SHOWN, tx);
     const limit = await this.extendableUntil(row, tx);
-    return toRequestFull(row, events, limit, now);
+    return toRequestFull(row, activity, events, limit, now);
   }
 
   /**
@@ -107,10 +112,13 @@ export class HotelInfoRequestReader {
     return { mode };
   }
 
-  private summaries(page: RequestPage): HotelInfoRequestPage {
+  private async summaries(page: RequestPage): Promise<HotelInfoRequestPage> {
     const now = new Date();
+    const activity = await this.repo.sectionsActivity(page.rows.map((row) => row.id));
     return {
-      items: page.rows.map((row) => toRequestSummary(row, now)),
+      items: page.rows.map((row) =>
+        toRequestSummary(row, activity.get(row.id) ?? EMPTY_ACTIVITY, now),
+      ),
       nextCursor: page.nextCursor,
     };
   }

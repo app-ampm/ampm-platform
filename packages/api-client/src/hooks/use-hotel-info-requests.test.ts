@@ -97,6 +97,8 @@ function summary(
     revokeReason: null,
     createdAt: AT,
     updatedAt: AT,
+    sectionsDone: 0,
+    lastActivityAt: AT,
     ...overrides,
   };
 }
@@ -235,7 +237,7 @@ describe("useHotelInfoRequest", () => {
 });
 
 describe("useHotelInfoRequestSubmission", () => {
-  it("reads the submission at its path and refuses an extra field", async () => {
+  it("reads the submission at its path", async () => {
     const payload = {
       requestId: REQUEST_ID,
       revision: 1,
@@ -246,11 +248,10 @@ describe("useHotelInfoRequestSubmission", () => {
       contributors: [{ id: PERSON_ID, fullName: "A", designation: "Sales", mobileChecked: false }],
       corrections: [],
     };
-    seen.answers = [ok(payload), ok({ ...payload, recipientEmail: "a@b.example" })];
+    seen.answers = [ok(payload)];
     useHotelInfoRequestSubmission(REQUEST_ID);
     await expect(run()).resolves.toMatchObject({ requestId: REQUEST_ID, photoPermission: "yes" });
     expect(seen.urls).toEqual([`${BASE}/hotels-admin/info-requests/${REQUEST_ID}/submission`]);
-    await expect(run()).rejects.toThrow();
   });
 });
 

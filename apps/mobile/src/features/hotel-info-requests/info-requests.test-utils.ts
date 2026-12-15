@@ -64,6 +64,8 @@ export function requestSummaryFixture(
     revokeReason: null,
     createdAt: AT,
     updatedAt: AT,
+    sectionsDone: 0,
+    lastActivityAt: AT,
     ...overrides,
   };
 }
@@ -91,6 +93,15 @@ export function requestFullFixture(
     ...requestSummaryFixture(),
     recipientName: "Synthetic Sales Desk",
     recipientEmail: "sales@lakeside.example",
+    review: {
+      reviewerUserId: null,
+      reviewStartedAt: null,
+      changesRequestedAt: null,
+      changesRequestedNote: null,
+      rejectedAt: null,
+      rejectReason: null,
+      mergedAt: null,
+    },
     // Far ahead: whether Extend is offered reads the clock, so it stays offered whatever day tests run.
     extendableUntil: "2099-02-22T10:00:00.000Z",
     events: [requestEventFixture()],

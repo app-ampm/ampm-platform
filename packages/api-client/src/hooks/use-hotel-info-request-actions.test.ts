@@ -123,6 +123,8 @@ function summary(
     revokeReason: null,
     createdAt: AT,
     updatedAt: AT,
+    sectionsDone: 0,
+    lastActivityAt: AT,
     ...overrides,
   };
 }

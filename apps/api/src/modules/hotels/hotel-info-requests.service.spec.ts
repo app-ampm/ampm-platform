@@ -55,7 +55,9 @@ function build(
     repo as unknown as HotelInfoRequestsRepository,
     config as unknown as ConfigService,
   );
-  vi.spyOn(reader, "detail").mockResolvedValue(toRequestSummary(requestRow(), new Date()));
+  vi.spyOn(reader, "detail").mockResolvedValue(
+    toRequestSummary(requestRow(), { sectionsDone: 0, lastEditedAt: null }, new Date()),
+  );
   const service = new HotelInfoRequestsService(
     repo as unknown as HotelInfoRequestsRepository,
     reader,

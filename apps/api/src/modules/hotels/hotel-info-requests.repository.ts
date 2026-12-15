@@ -9,6 +9,10 @@ import { PrismaService } from "../../db/prisma.service.js";
 import type { HotelInfoRequestStatus, Prisma } from "../../generated/prisma/client.js";
 import type { HintCandidate, LiveProposal } from "./hotel-duplicate-hints.js";
 import { chaseWhere } from "./hotel-info-request-chase.js";
+import {
+  sectionsActivityOf,
+  type SectionsActivity,
+} from "./hotel-info-request-sections-activity.js";
 
 /*
  * Hotel information requests and their events (D-188 §1), for the staff routes: Module C reads the
@@ -147,6 +151,17 @@ export class HotelInfoRequestsRepository {
   /** One hotel's requests, newest first, tests included. */
   listForHotel(hotelId: string, limit: number, cursor?: string): Promise<RequestPage> {
     return this.page({ hotelId, deletedAt: null }, limit, cursor);
+  }
+
+  /**
+   * The section progress of the given requests (TW-99): sections done and the latest section edit, read
+   * from the request's own sections table. A request with no sections is absent from the map.
+   */
+  sectionsActivity(
+    requestIds: readonly string[],
+    tx?: Prisma.TransactionClient,
+  ): Promise<Map<string, SectionsActivity>> {
+    return sectionsActivityOf(tx ?? this.prisma, requestIds);
   }
 
   /** The latest events of a request, newest first. */

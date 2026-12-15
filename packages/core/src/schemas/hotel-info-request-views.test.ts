@@ -48,6 +48,8 @@ const summary = {
   revokeReason: null,
   createdAt: AT,
   updatedAt: AT,
+  sectionsDone: 0,
+  lastActivityAt: AT,
 } as const;
 
 const event = {
@@ -63,6 +65,15 @@ const full = {
   ...summary,
   recipientName: "Synthetic Sales Desk",
   recipientEmail: "sales@synthetic-hotel.example",
+  review: {
+    reviewerUserId: null,
+    reviewStartedAt: null,
+    changesRequestedAt: null,
+    changesRequestedNote: null,
+    rejectedAt: null,
+    rejectReason: null,
+    mergedAt: null,
+  },
   extendableUntil: "2027-02-22T10:00:00.000Z",
   events: [event],
 };

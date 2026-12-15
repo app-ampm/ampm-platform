@@ -43,6 +43,7 @@ function build(row: RequestRow | null = requestRow({ expiresAt: EXPIRES })) {
     list: vi.fn(async () => ({ rows: row ? [row] : [], nextCursor: null })),
     listForHotel: vi.fn(async () => ({ rows: row ? [row] : [], nextCursor: null })),
     hotelExists: vi.fn(async () => true),
+    sectionsActivity: vi.fn(async () => new Map()),
   };
   const policy = CONFIG_REGISTRY["hotel_form.policy"].default;
   const config = {
