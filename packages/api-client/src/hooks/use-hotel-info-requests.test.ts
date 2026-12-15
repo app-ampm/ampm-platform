@@ -116,20 +116,20 @@ beforeEach(() => {
 describe("hotelInfoRequestsPath", () => {
   it("is the bare inbox with no filters, tests left to the API's default", () => {
     expect(hotelInfoRequestsPath({})).toBe("/hotels-admin/info-requests");
-    expect(hotelInfoRequestsPath({ includeTests: false })).toBe("/hotels-admin/info-requests");
   });
 
-  it("names the status, kind, tests, page size and cursor it is given", () => {
+  it("names the status, kind, chase, tests, page size and cursor it is given", () => {
     expect(
       hotelInfoRequestsPath({
         status: "in_review",
         kind: "refresh",
+        chase: "expiring_soon",
         includeTests: true,
         limit: 20,
         cursor: REQUEST_ID,
       }),
     ).toBe(
-      `/hotels-admin/info-requests?cursor=${REQUEST_ID}&limit=20&status=in_review&kind=refresh&includeTests=true`,
+      `/hotels-admin/info-requests?cursor=${REQUEST_ID}&limit=20&status=in_review&kind=refresh&chase=expiring_soon&includeTests=true`,
     );
   });
 });

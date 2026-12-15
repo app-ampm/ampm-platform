@@ -8,6 +8,7 @@ import {
   type HotelDuplicateHints,
   type HotelDuplicateHintsQuery,
   type HotelFormMode,
+  type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
   type HotelInfoRequestKind,
   type HotelInfoRequestStatus,
@@ -50,6 +51,8 @@ export function hotelInfoRequestSubmissionQueryKey(requestId: string) {
 export interface HotelInfoRequestsQuery {
   readonly status?: HotelInfoRequestStatus | undefined;
   readonly kind?: HotelInfoRequestKind | undefined;
+  /** The chase bucket the inbox is narrowed to (TW-99); unset shows every request. */
+  readonly chase?: HotelInfoRequestChase | undefined;
   /** Test requests are left out unless this is true (the API's default). */
   readonly includeTests?: boolean | undefined;
   readonly limit?: number | undefined;
@@ -68,6 +71,7 @@ export function hotelInfoRequestsPath(query: HotelInfoRequestsQuery): string {
   if (query.limit !== undefined) params.set("limit", String(query.limit));
   if (query.status) params.set("status", query.status);
   if (query.kind) params.set("kind", query.kind);
+  if (query.chase) params.set("chase", query.chase);
   if (query.includeTests) params.set("includeTests", "true");
   const search = params.toString();
   return `/hotels-admin/info-requests${search ? `?${search}` : ""}`;
