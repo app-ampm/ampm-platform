@@ -6,7 +6,11 @@ import { staffPrincipal } from "../../policy/testing/staff-principal.js";
 import type { HotelInfoRequestJournal } from "./hotel-info-request-journal.js";
 import type { HotelInfoRequestReader } from "./hotel-info-request-reader.js";
 import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
-import type { HotelInfoRequestsRepository, RequestRow } from "./hotel-info-requests.repository.js";
+import type {
+  HotelInfoRequestsRepository,
+  LiveRequestRef,
+  RequestRow,
+} from "./hotel-info-requests.repository.js";
 
 /*
  * The read-only staff review's status moves (plan §4.6; permission-matrix §7 "Hotel information request",
@@ -27,9 +31,9 @@ const requestRow = (status: HotelInfoRequestStatus, hotelId: string | null = nul
 function build(current: RequestRow) {
   const repo = {
     transaction: vi.fn((work: (tx: Prisma.TransactionClient) => Promise<unknown>) => work(TX)),
-    lockById: vi.fn(async () => current),
+    lockById: vi.fn(async (): Promise<RequestRow | null> => current),
     updateIf: vi.fn(async () => 1),
-    findLiveForHotel: vi.fn(async () => null),
+    findLiveForHotel: vi.fn(async (): Promise<LiveRequestRef | null> => null),
   };
   const journal = { event: vi.fn(async () => undefined), record: vi.fn(async () => undefined) };
   const reader = { detail: vi.fn(async () => ({})) };

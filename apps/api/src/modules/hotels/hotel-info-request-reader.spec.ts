@@ -119,13 +119,13 @@ describe("HotelInfoRequestReader lists", () => {
     const page = await reader.list(hotelInfoRequestListQuery.parse({ status: "open" }));
     expect(hotelInfoRequestPage.safeParse(page).success).toBe(true);
     expect(repo.list).toHaveBeenCalledWith(
-      { status: "open", kind: undefined, includeTests: false },
+      { status: "open", kind: undefined, chase: undefined, includeTests: false },
       50,
       undefined,
     );
     await reader.list(hotelInfoRequestListQuery.parse({ includeTests: "true" }));
     expect(repo.list).toHaveBeenLastCalledWith(
-      { status: undefined, kind: undefined, includeTests: true },
+      { status: undefined, kind: undefined, chase: undefined, includeTests: true },
       50,
       undefined,
     );

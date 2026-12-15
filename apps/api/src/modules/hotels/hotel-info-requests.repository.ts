@@ -1,9 +1,14 @@
 import { Injectable } from "@nestjs/common";
-import { HOTEL_INFO_REQUEST_LIVE_STATUSES, type HotelStatus } from "@ampm/core";
+import {
+  HOTEL_INFO_REQUEST_LIVE_STATUSES,
+  type HotelInfoRequestChase,
+  type HotelStatus,
+} from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { HotelInfoRequestStatus, Prisma } from "../../generated/prisma/client.js";
 import type { HintCandidate, LiveProposal } from "./hotel-duplicate-hints.js";
+import { chaseWhere } from "./hotel-info-request-chase.js";
 
 /*
  * Hotel information requests and their events (D-188 §1), for the staff routes: Module C reads the
@@ -40,6 +45,13 @@ const REQUEST_SELECT = {
   recipientEmail: true,
   revokedAt: true,
   revokeReason: true,
+  reviewerUserId: true,
+  reviewStartedAt: true,
+  changesRequestedAt: true,
+  changesRequestedNote: true,
+  rejectedAt: true,
+  rejectReason: true,
+  mergedAt: true,
   createdAt: true,
   updatedAt: true,
   hotel: { select: { name: true, destination: { select: { name: true } } } },
@@ -87,6 +99,7 @@ export interface LockedHotel {
 export interface RequestFilters {
   readonly status?: HotelInfoRequestStatus | undefined;
   readonly kind?: "onboarding" | "refresh" | undefined;
+  readonly chase?: HotelInfoRequestChase | undefined;
   readonly includeTests: boolean;
 }
 
@@ -127,6 +140,7 @@ export class HotelInfoRequestsRepository {
     if (filters.status) where.status = filters.status;
     if (filters.kind) where.kind = filters.kind;
     if (!filters.includeTests) where.isTest = false;
+    if (filters.chase) Object.assign(where, chaseWhere(filters.chase, new Date()));
     return this.page(where, limit, cursor);
   }
 

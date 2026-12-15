@@ -40,7 +40,12 @@ export class HotelInfoRequestReader {
   /** The inbox, newest first; test requests only when asked for. */
   async list(query: HotelInfoRequestListQuery): Promise<HotelInfoRequestPage> {
     const page = await this.repo.list(
-      { status: query.status, kind: query.kind, includeTests: query.includeTests },
+      {
+        status: query.status,
+        kind: query.kind,
+        chase: query.chase,
+        includeTests: query.includeTests,
+      },
       query.limit,
       query.cursor,
     );

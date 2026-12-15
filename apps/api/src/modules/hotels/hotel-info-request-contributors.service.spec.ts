@@ -31,7 +31,7 @@ function build(
 ) {
   const requests = {
     transaction: vi.fn((work: (tx: Prisma.TransactionClient) => Promise<unknown>) => work(TX)),
-    lockById: vi.fn(async () => current),
+    lockById: vi.fn(async (): Promise<RequestRow | null> => current),
   };
   const contributors = {
     findOnRequest: vi.fn(async () => person),

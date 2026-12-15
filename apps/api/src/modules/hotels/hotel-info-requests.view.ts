@@ -83,6 +83,15 @@ export function toRequestFull(
     ...toRequestSummary(row, now),
     recipientName: row.recipientName,
     recipientEmail: row.recipientEmail,
+    review: {
+      reviewerUserId: row.reviewerUserId,
+      reviewStartedAt: isoOrNull(row.reviewStartedAt),
+      changesRequestedAt: isoOrNull(row.changesRequestedAt),
+      changesRequestedNote: row.changesRequestedNote,
+      rejectedAt: isoOrNull(row.rejectedAt),
+      rejectReason: row.rejectReason,
+      mergedAt: isoOrNull(row.mergedAt),
+    },
     extendableUntil: isoOrNull(extendableUntil),
     events: events.map(toRequestEvent),
   };
