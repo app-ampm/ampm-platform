@@ -107,6 +107,13 @@ const sha256 = (value: string | Buffer): string => createHash("sha256").update(v
  * bytes are written first, then the row, its audit and the caller's attach step commit in one
  * transaction; if that fails the bytes are removed again.
  */
+/** What `store` runs in its transaction once the row is written: the caller's own rows for the document. */
+export type AttachDocument = (
+  document: DocumentRow,
+  tx: Prisma.TransactionClient,
+  kept: KeptContent,
+) => Promise<void>;
+
 @Injectable()
 export class DocumentsService {
   constructor(
@@ -121,11 +128,7 @@ export class DocumentsService {
   async store(
     input: StoreDocumentInput,
     actorId: string | null,
-    attach: (
-      document: DocumentRow,
-      tx: Prisma.TransactionClient,
-      kept: KeptContent,
-    ) => Promise<void>,
+    attach: AttachDocument,
   ): Promise<DocumentRow> {
     requireUploader(input, actorId);
     const kind = await this.validate(input);
