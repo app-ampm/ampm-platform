@@ -60,6 +60,7 @@ export function formSubmission(overrides: Partial<FormSubmission> = {}): FormSub
     revision: 0,
     submittedAt: null,
     submittedBy: null,
+    changesRequestedNote: null,
     ...overrides,
   };
 }

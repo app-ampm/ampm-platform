@@ -31,6 +31,7 @@ export const DRAFT: HotelFormDraftView = {
     expiresAt: "2026-12-25T10:00:00.000Z",
     submittedAt: null,
     submittedBy: null,
+    changesRequestedNote: null,
   },
   sections: {
     property: {

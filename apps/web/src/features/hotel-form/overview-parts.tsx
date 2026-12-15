@@ -12,6 +12,8 @@ import {
   type StatusTone,
 } from "@ampm/ui/styles";
 
+import type { ReactNode } from "react";
+
 import { ButtonLink } from "@/components/site/button-link";
 import { Chip } from "@/components/site/chip";
 
@@ -22,7 +24,8 @@ import { OVERVIEW_COPY as COPY } from "./overview-copy";
 
 /*
  * The parts of HF-04 about the request itself (D-190 §5): its status, AMPM's note, why the answers are
- * locked or wanted again, and the way on: Review and submit while the form is open, else its status.
+ * locked or wanted again (quoting the note staff sent it back with, HF-07), and the way on: Review and
+ * submit while the form is open, else its status.
  */
 
 /** The chip each status wears (peacock-night.md §8), seen from the hotel's side; the word carries it. */
@@ -61,17 +64,22 @@ export function StaffNote({ note }: { readonly note: string }) {
   );
 }
 
-/** A callout over the page: its heading and one line, in gold (needs you) or peacock glass (done). */
+/**
+ * A callout over the page: its heading and one line, in gold (needs you) or peacock glass (done), and
+ * anything it quotes below the line.
+ */
 function Callout({
   id,
   tone,
   heading,
   body,
+  children,
 }: {
   readonly id: string;
   readonly tone: "gold" | "peacock";
   readonly heading: string;
   readonly body: string;
+  readonly children?: ReactNode;
 }) {
   return (
     <section
@@ -82,7 +90,39 @@ function Callout({
         {heading}
       </h2>
       <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>{body}</p>
+      {children}
     </section>
+  );
+}
+
+/**
+ * HF-07: AMPM asked for changes, quoting the note staff sent the request back with once the draft has
+ * said it (a flat tint inside the glass: nested items never blur). The note is the hotel's own request's,
+ * read by its signed-in person only; without one the callout asks for the changes in general words.
+ */
+function ChangesRequestedBanner({ note }: { readonly note: string | null }) {
+  const copy = COPY.changesRequested;
+  if (!note)
+    return (
+      <Callout id="hf-banner" tone="gold" heading={copy.heading} body={copy.bodyWithoutNote} />
+    );
+  return (
+    <Callout id="hf-banner" tone="gold" heading={copy.heading} body={copy.body}>
+      <figure className={cn(flatTintStyles, "mt-2 flex flex-col gap-1 rounded p-3")}>
+        <figcaption className={textStyles({ variant: "label", tone: "body" })}>
+          {copy.noteLabel}
+        </figcaption>
+        <blockquote
+          id="hf-changes-note"
+          className={cn(
+            textStyles({ variant: "bodySmall", tone: "primary" }),
+            "whitespace-pre-line",
+          )}
+        >
+          {note}
+        </blockquote>
+      </figure>
+    </Callout>
   );
 }
 
@@ -105,7 +145,7 @@ export function RequestBanner({
   readonly request: HotelFormDraftRequest | undefined;
 }) {
   if (status === "changes_requested")
-    return <Callout id="hf-banner" tone="gold" {...COPY.changesRequested} />;
+    return <ChangesRequestedBanner note={request?.changesRequestedNote ?? null} />;
   const state = hotelFormStateOf(status);
   if (state === "locked")
     return (
