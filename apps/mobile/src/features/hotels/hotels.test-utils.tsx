@@ -112,12 +112,67 @@ export function hotelFixture(overrides: Partial<HotelView> = {}): HotelView {
 /** A signed cover-thumbnail link as the API mints one — relative to the API origin for the local store. */
 export const COVER_URL = "/media/blob?key=hotel/cover.thumb&exp=4102444800&sig=abc";
 
+/** A venue's Slice 12 fields, none given: an indoor hall with no figures beyond the original ones. */
+export const VENUE_EXTRAS = {
+  setting: "indoor",
+  areaSqft: null,
+  lengthM: null,
+  widthM: null,
+  ceilingHeightM: null,
+  prefunctionAreaSqm: null,
+  prefunctionAreaSqft: null,
+  otherLayouts: null,
+  capacityNotes: null,
+} as const;
+
+/** A room category's Slice 12 fields, none given. */
+export const ROOM_EXTRAS = {
+  unitType: null,
+  viewLabel: null,
+  bedConfiguration: null,
+  sizeSqft: null,
+} as const;
+
+/** A gallery photo that shows no particular room or venue. */
+export const PHOTO_EXTRAS = { purpose: null, subjectId: null } as const;
+
+/** A hotel that gave no access detail. */
+export const NO_ACCESS: HotelDetailView["access"] = {
+  locality: null,
+  city: null,
+  state: null,
+  postalCode: null,
+  mapsUrl: null,
+  airportName: null,
+  airportDistanceKm: null,
+  airportDriveMinutes: null,
+  railwayStationName: null,
+  railwayDistanceKm: null,
+  railwayDriveMinutes: null,
+  cityCentreDistanceKm: null,
+  cityCentreDriveMinutes: null,
+  accessNotes: null,
+};
+
+/** A hotel that said nothing about its food. */
+export const NO_FOOD: HotelDetailView["food"] = {
+  cuisines: null,
+  isPureVegetarian: null,
+  hasSeparateVegKitchen: null,
+  servesAlcohol: null,
+};
+
 /** The exact shape `GET /hotels/:id` returns: the card plus its rates, gallery and references. */
 export function detailFixture(overrides: Partial<HotelDetailView> = {}): HotelDetailView {
   return {
     ...hotelFixture(),
     rates: { status: "on_request", asOf: null, items: [] },
     facilities: [],
+    parentGroup: null,
+    access: NO_ACCESS,
+    food: NO_FOOD,
+    totalEventSpaceSqm: null,
+    totalEventSpaceSqft: null,
     venues: [],
     rooms: [],
     gallery: [],

@@ -7,6 +7,8 @@ import type {
 
 import { TEST_API_BASE } from "../../test/api";
 
+import { NO_ACCESS, NO_FOOD } from "../hotels/hotels.test-utils";
+
 /*
  * Test data for the consultancy screens' tests: wire payloads in the exact shapes the client views
  * parse, and a fake `fetch` that answers by method and path. Synthetic data only (security.md).
@@ -49,6 +51,11 @@ export const HOTEL: HotelDetailView = {
   summary: { ratesFreshness: "on_request", ratesAsOf: null, priceRange: null, capacity: null },
   rates: { status: "on_request", asOf: null, items: [] },
   facilities: [],
+  parentGroup: null,
+  access: NO_ACCESS,
+  food: NO_FOOD,
+  totalEventSpaceSqm: null,
+  totalEventSpaceSqft: null,
   venues: [],
   rooms: [],
   gallery: [],

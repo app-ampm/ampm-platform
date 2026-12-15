@@ -29,6 +29,13 @@ export {
   sqmFromSqft,
 } from "./hotel-units";
 export type { AreaWrite, HotelAreaPair } from "./hotel-units";
+export {
+  areaText,
+  figureText,
+  roomUnitsText,
+  venueDimensionsText,
+  venueLayoutsText,
+} from "./hotel-row-text";
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
 export { maskPhone } from "./phone-mask";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and

@@ -7,12 +7,13 @@ import {
   mediaCountLabel,
   venueSeatLines,
 } from "./hotels.format.desktop";
-import { detailFixture, summaryFixture } from "./hotels.test-utils";
+import { detailFixture, summaryFixture, VENUE_EXTRAS, PHOTO_EXTRAS } from "./hotels.test-utils";
 
 const VENUE: HotelVenueClientView = {
   id: "018f0000-0000-7000-8000-000000000a01",
   name: "The Durbar Ballroom",
   venueType: "ballroom",
+  ...VENUE_EXTRAS,
   isIndoor: true,
   areaSqm: 1200,
   capacityBanquet: 500,
@@ -25,6 +26,7 @@ const VENUE: HotelVenueClientView = {
 const image = (id: string): MediaGalleryItem => ({
   id,
   kind: "image",
+  ...PHOTO_EXTRAS,
   caption: null,
   thumbnailUrl: "https://media.test/thumb.jpg",
   webUrl: "https://media.test/web.jpg",

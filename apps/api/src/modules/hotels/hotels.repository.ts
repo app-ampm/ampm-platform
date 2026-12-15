@@ -4,6 +4,7 @@ import type { HotelListQuery, HotelReach, SavedHotelListQuery } from "@ampm/core
 import { findAccountIdForUser } from "../../db/account-lookup.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
+import { CLIENT_CATALOGUE_SELECT } from "./hotel-detail-client.select.js";
 
 /*
  * CLIENT-class columns only. The RESTRICTED-NOTES columns (internal_rating, internal_notes) are never
@@ -37,6 +38,9 @@ const DETAIL_HOTEL_SELECT = {
   ...HOTEL_SELECT,
   // The curated hotel-level amenity list (B14). Detail-only — the list/card/compare/saved paths stay lean.
   facilities: true,
+  // The CLIENT catalogue fields of D-178 (Slice 12): access, food, the total event space. Never the
+  // INTERNAL ones — booking terms, name variants, coordinates (decision 12).
+  ...CLIENT_CATALOGUE_SELECT,
   rateCards: {
     where: { deletedAt: null, status: { in: ["verified", "stale"] } },
     orderBy: { name: "asc" },
@@ -59,8 +63,17 @@ const DETAIL_HOTEL_SELECT = {
       id: true,
       name: true,
       venueType: true,
+      setting: true,
       isIndoor: true,
       areaSqm: true,
+      areaSqft: true,
+      lengthM: true,
+      widthM: true,
+      ceilingHeightM: true,
+      prefunctionAreaSqm: true,
+      prefunctionAreaSqft: true,
+      otherLayouts: true,
+      capacityNotes: true,
       capacityBanquet: true,
       capacityTheatre: true,
       capacityReception: true,
@@ -74,9 +87,13 @@ const DETAIL_HOTEL_SELECT = {
     select: {
       id: true,
       name: true,
+      unitType: true,
+      viewLabel: true,
+      bedConfiguration: true,
       roomCount: true,
       maxOccupancy: true,
       sizeSqm: true,
+      sizeSqft: true,
       facilities: true,
       description: true,
     },

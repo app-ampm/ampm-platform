@@ -9,9 +9,9 @@ import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
 const PREFIX = "e2e-unitcheck-";
-/** The D-178 room and venue fields that reach only the staff views until Slice 12. */
-const ROOM_STAFF_ONLY = ["unitType", "viewLabel", "bedConfiguration", "sizeSqft"];
-const VENUE_STAFF_ONLY = [
+/** The D-178 room and venue fields, which reach the client views too since Slice 12. */
+const ROOM_FIELDS = ["unitType", "viewLabel", "bedConfiguration", "sizeSqft"];
+const VENUE_FIELDS = [
   "setting",
   "areaSqft",
   "lengthM",
@@ -32,7 +32,8 @@ const LAYOUTS = [
  * the size the hotel published in sq ft with its m² derived (round(sq ft × 0.09290304)), and an m² alone
  * republishes it; a venue's setting decides is_indoor (semi-open is not indoor); metres and other layouts
  * round-trip; the hotel's total event space follows the same rule. The client and demo hotel detail show a
- * new venue type but none of the new room or venue fields. All fixtures are synthetic.
+ * new venue type and, since Slice 12, the new room and venue fields too, in the unit the hotel published.
+ * All fixtures are synthetic.
  */
 describe("Hotel rooms, venues and units (e2e)", () => {
   let app: NestExpressApplication;
@@ -162,7 +163,7 @@ describe("Hotel rooms, venues and units (e2e)", () => {
     expect(sqm.body.data).toMatchObject({ totalEventSpaceSqft: null, totalEventSpaceSqm: 2500 });
   });
 
-  it("shows a client and a demo a new venue type, and none of the new room or venue fields", async () => {
+  it("shows a client and a demo a new venue type and the new room and venue fields (Slice 12)", async () => {
     const hotels = app.get(HotelsService);
     for (const principal of [
       fakePrincipal("client", fakeEntitlements("all_hotels", false)),
@@ -170,10 +171,19 @@ describe("Hotel rooms, venues and units (e2e)", () => {
     ]) {
       const detail = await hotels.get(principal, hotelId);
       expect(detail.venues.map((venue) => venue.venueType)).toEqual(["terrace"]);
-      expect(detail.venues[0]).toMatchObject({ isIndoor: true, areaSqm: 465 });
+      expect(detail.venues[0]).toMatchObject({
+        setting: "indoor",
+        isIndoor: true,
+        areaSqm: 465,
+        areaSqft: 5000,
+        lengthM: 30.5,
+        prefunctionAreaSqm: 93,
+        otherLayouts: LAYOUTS,
+        capacityNotes: "400 to 450 standing",
+      });
       expect(detail.rooms).toHaveLength(1);
-      for (const field of VENUE_STAFF_ONLY) expect(detail.venues[0]).not.toHaveProperty(field);
-      for (const field of ROOM_STAFF_ONLY) expect(detail.rooms[0]).not.toHaveProperty(field);
+      for (const field of VENUE_FIELDS) expect(detail.venues[0]).toHaveProperty(field);
+      for (const field of ROOM_FIELDS) expect(detail.rooms[0]).toHaveProperty(field);
     }
   });
 });

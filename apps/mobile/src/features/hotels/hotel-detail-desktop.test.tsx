@@ -18,6 +18,8 @@ import {
   ok,
   renderWithApi,
   savedIds,
+  VENUE_EXTRAS,
+  PHOTO_EXTRAS,
 } from "./hotels.test-utils";
 
 const mockPush = jest.fn();
@@ -44,6 +46,7 @@ const VENUE: HotelVenueClientView = {
   id: "018f0000-0000-7000-8000-000000000a01",
   name: "The Durbar Ballroom",
   venueType: "ballroom",
+  ...VENUE_EXTRAS,
   isIndoor: true,
   areaSqm: 1200,
   capacityBanquet: 500,
@@ -56,6 +59,7 @@ const VENUE: HotelVenueClientView = {
 const PICTURE: MediaGalleryItem = {
   id: "018f0000-0000-7000-8000-0000000000f1",
   kind: "image",
+  ...PHOTO_EXTRAS,
   caption: "Lakeside lawn at dusk",
   thumbnailUrl: "https://media.test/thumb.jpg",
   webUrl: "https://media.test/web.jpg",
@@ -148,7 +152,7 @@ describe("HotelDetailScreen on a desktop (D6)", () => {
     expect(table.getByText("The Durbar Ballroom")).toBeOnTheScreen();
     expect(table.getByText("Ballroom · Indoor")).toBeOnTheScreen();
     expect(table.getByText("Reception 900")).toBeOnTheScreen();
-    expect(table.getByText("1200 m²")).toBeOnTheScreen();
+    expect(table.getByText("1,200 m²")).toBeOnTheScreen();
   });
 
   it("shows only the picked section in the main column", async () => {

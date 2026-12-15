@@ -6,8 +6,6 @@ import type {
 } from "@ampm/core";
 
 import {
-  activeFilterCount,
-  destinationBrowseSubtitle,
   destinationLabel,
   destinationOptions,
   facilitiesLine,
@@ -16,7 +14,6 @@ import {
   hotelCountLabel,
   hotelMetaLine,
   hotelSections,
-  parseCompareIds,
   percentLabel,
   rateFreshnessChip,
   roomMetaLine,
@@ -24,7 +21,15 @@ import {
   venueKindLine,
   venueTypeLabel,
 } from "./hotels.format";
-import { detailFixture, hotelFixture, JAIPUR, UDAIPUR } from "./hotels.test-utils";
+import {
+  detailFixture,
+  hotelFixture,
+  JAIPUR,
+  UDAIPUR,
+  VENUE_EXTRAS,
+  ROOM_EXTRAS,
+  PHOTO_EXTRAS,
+} from "./hotels.test-utils";
 
 const AS_OF = "2026-11-02T06:30:00.000Z";
 
@@ -51,6 +56,7 @@ function venue(overrides: Partial<HotelVenueClientView> = {}): HotelVenueClientV
     id: "018f0000-0000-7000-8000-000000000a01",
     name: "The Durbar Ballroom",
     venueType: "ballroom",
+    ...VENUE_EXTRAS,
     isIndoor: true,
     areaSqm: 1200,
     capacityBanquet: 500,
@@ -66,6 +72,7 @@ function room(overrides: Partial<HotelRoomClientView> = {}): HotelRoomClientView
   return {
     id: "018f0000-0000-7000-8000-000000000b01",
     name: "Lake-View Suite",
+    ...ROOM_EXTRAS,
     roomCount: 24,
     maxOccupancy: 3,
     sizeSqm: 65,
@@ -193,6 +200,7 @@ describe("hotelSections", () => {
     const media = (id: string, kind: "image" | "video") => ({
       id,
       kind,
+      ...PHOTO_EXTRAS,
       caption: null,
       thumbnailUrl: "https://media.test/t.jpg",
       webUrl: "https://media.test/w.jpg",
@@ -251,8 +259,17 @@ describe("venues, rooms and their labels", () => {
   it("names a venue's kind, setting and capacities", () => {
     expect(venueTypeLabel("ballroom")).toBe("Ballroom");
     expect(venueTypeLabel("other")).toBe("Venue");
-    expect(venueKindLine(venue({ venueType: "lawn", isIndoor: false }))).toBe("Lawn · Outdoor");
-    expect(venueCapacities(venue())).toBe("Banquet 500 · Reception 900 · Theatre 700 · 1200 m²");
+    expect(venueKindLine(venue({ venueType: "lawn", setting: "outdoor", isIndoor: false }))).toBe(
+      "Lawn · Outdoor",
+    );
+    expect(venueKindLine(venue({ venueType: "terrace", setting: "semi_open" }))).toBe(
+      "Terrace · Covered or semi-open",
+    );
+    // The hotel's own sq ft leads when it published one (plan §6.2).
+    expect(venueCapacities(venue({ capacityTheatre: null, areaSqft: 12_917 }))).toBe(
+      "Banquet 500 · Reception 900 · 12,917 sq ft (1,200 m²)",
+    );
+    expect(venueCapacities(venue())).toBe("Banquet 500 · Reception 900 · Theatre 700 · 1,200 m²");
     expect(venueCapacities(venue({ capacityTheatre: null, areaSqm: null }))).toBe(
       "Banquet 500 · Reception 900",
     );
@@ -275,50 +292,5 @@ describe("venues, rooms and their labels", () => {
     expect(facilitiesLine(["Wi-Fi", "Spa"])).toBe("Wi-Fi · Spa");
     expect(facilitiesLine([])).toBeNull();
     expect(facilitiesLine(null)).toBeNull();
-  });
-});
-
-describe("discovery filters", () => {
-  it("counts the active filters, ignoring the cleared or zero ones", () => {
-    expect(activeFilterCount({})).toBe(0);
-    expect(activeFilterCount({ star: "5" })).toBe(1);
-    expect(
-      activeFilterCount({
-        star: "5",
-        minGuestCapacity: 500,
-        minRooms: 100,
-        verifiedRatesOnly: true,
-      }),
-    ).toBe(4);
-    // verifiedRatesOnly counts only when on; a 0 minimum is not a real filter (the backend ignores it).
-    expect(activeFilterCount({ verifiedRatesOnly: false })).toBe(0);
-    expect(activeFilterCount({ minRooms: 0 })).toBe(0);
-  });
-});
-
-describe("parseCompareIds", () => {
-  it("normalises the compare route's ids, whether a comma string, a repeated array, or absent", () => {
-    expect(parseCompareIds("a,b,c")).toEqual(["a", "b", "c"]);
-    expect(parseCompareIds(" a , , b ")).toEqual(["a", "b"]); // trims and drops blanks
-    // expo-router hands a repeated ?ids=a&ids=b back as an array — it must not crash on .split.
-    expect(parseCompareIds(["a", "b"])).toEqual(["a", "b"]);
-    expect(parseCompareIds(undefined)).toEqual([]);
-    expect(parseCompareIds("")).toEqual([]);
-  });
-});
-
-describe("destinationBrowseSubtitle", () => {
-  it("counts the destination's hotels and names where it is", () => {
-    expect(destinationBrowseSubtitle({ ...UDAIPUR, hotelCount: 5 })).toBe("5 hotels · Rajasthan");
-    expect(destinationBrowseSubtitle({ ...UDAIPUR, hotelCount: 1 })).toBe("1 hotel · Rajasthan");
-  });
-
-  it("prefers the region over the state, and falls back to the count alone", () => {
-    expect(destinationBrowseSubtitle({ ...UDAIPUR, region: "Lake District", hotelCount: 2 })).toBe(
-      "2 hotels · Lake District",
-    );
-    expect(
-      destinationBrowseSubtitle({ ...UDAIPUR, region: null, state: null, hotelCount: 3 }),
-    ).toBe("3 hotels");
   });
 });

@@ -244,7 +244,7 @@ describe("Rooms and venues import (e2e)", () => {
     ]);
   });
 
-  it("shows a client the imported venue's new type, and none of the new room or venue fields", async () => {
+  it("shows a client the imported venue's new type and the new room and venue fields (Slice 12)", async () => {
     const detail = await app
       .get(HotelsService)
       .get(fakePrincipal("client", fakeEntitlements("all_hotels", false)), hotelId);
@@ -253,10 +253,10 @@ describe("Rooms and venues import (e2e)", () => {
       "terrace",
     ]);
     for (const field of ["setting", "areaSqft", "lengthM", "otherLayouts", "capacityNotes"]) {
-      for (const venue of detail.venues) expect(venue).not.toHaveProperty(field);
+      for (const venue of detail.venues) expect(venue).toHaveProperty(field);
     }
     for (const field of ["unitType", "viewLabel", "sizeSqft"]) {
-      for (const room of detail.rooms) expect(room).not.toHaveProperty(field);
+      for (const room of detail.rooms) expect(room).toHaveProperty(field);
     }
   });
 

@@ -7,7 +7,7 @@ import { storableText } from "./common.js";
  * The room and venue facts fact sheets carry (D-178; docs/planning/hotel-information-form-plan.md §5.2,
  * §6.2, Slice 3): a room's unit type, view, bed configuration and size in sq ft; a venue's setting, area in
  * sq ft, dimensions, ceiling height, pre-function area, other layouts and capacity notes. Every one is
- * CLIENT class but reaches only the staff views until the client views grow (Slice 12). Plain field
+ * CLIENT class and reaches the client hotel detail too since Slice 12 (`hotel-detail-client.ts`). Plain field
  * objects, spread into the staff room and venue contracts (hotels-admin.ts) and the import rows: Zod
  * refuses `.partial()` on a refined object, so no cross-field rule sits on them. The units rule (a filled
  * sq ft gives the m²) is core `areaWrite`, applied by the API before it writes.
@@ -29,7 +29,7 @@ export type HotelRoomUnitType = z.infer<typeof hotelRoomUnitType>;
 /**
  * Where a venue is (HotelVenueSetting in the Prisma schema; keep in step): indoor, outdoor, or covered and
  * semi-open. The API keeps `is_indoor` in step ({@link isIndoorSetting}): true only for indoor, so
- * semi-open reads as outdoor to a client until Slice 12.
+ * a client reads the setting itself since Slice 12, and `is_indoor` only for a venue that has none.
  */
 export const hotelVenueSetting = z.enum(["indoor", "outdoor", "semi_open"]);
 export type HotelVenueSetting = z.infer<typeof hotelVenueSetting>;

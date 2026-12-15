@@ -24,9 +24,10 @@ export * from "./subscription-report"; // §5.16 report, every name `subscriptio
 // Module C hotels: client discovery (hotels.ts) and the staff workspace (hotels-admin.ts, feature 9.1),
 // whose hotel is one model per audience (hotel-staff-views.ts, D-171).
 export * from "./hotels";
+export * from "./hotel-detail-client"; // the client hotel detail, its rooms, venues, access and food (Slice 12)
 export * from "./hotels-admin";
 export * from "./hotel-catalogue"; // the D-178 hotel fields (location, access, booking terms, food)
-export * from "./hotel-rooms-venues"; // the D-178 room and venue fields, staff-only until Slice 12
+export * from "./hotel-rooms-venues"; // the D-178 room and venue fields (clients see them since Slice 12)
 export * from "./hotel-import"; // the staff spreadsheet import (D-181): the kinds, the hotels template, results
 export * from "./hotel-import-cells"; // how an import cell reads (lists, enums, layouts, capacities, money)
 export * from "./hotel-import-rooms-venues"; // the Rooms and Venues templates (Slice 3)

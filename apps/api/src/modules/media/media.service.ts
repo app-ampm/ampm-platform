@@ -376,13 +376,11 @@ export class MediaService {
   }
 
   private toGalleryItem(row: GalleryReadyRow): MediaGalleryItem {
-    return {
-      id: row.id,
-      kind: row.kind,
-      caption: row.caption,
-      thumbnailUrl: this.storage.signDownloadUrl(row.thumbnailKey, DOWNLOAD_TTL_SECONDS).url,
-      webUrl: this.storage.signDownloadUrl(row.webKey, DOWNLOAD_TTL_SECONDS).url,
-    };
+    const { id, kind, caption, purpose, subjectId } = row;
+    const sign = (key: string): string =>
+      this.storage.signDownloadUrl(key, DOWNLOAD_TTL_SECONDS).url;
+    const urls = { thumbnailUrl: sign(row.thumbnailKey), webUrl: sign(row.webKey) };
+    return { id, kind, caption, purpose, subjectId, ...urls };
   }
 
   private async keysOrThrow(

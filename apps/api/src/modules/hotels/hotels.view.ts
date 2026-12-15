@@ -17,6 +17,13 @@ import type {
   WeddingReferenceClientItem,
 } from "@ampm/core";
 
+import {
+  toAccessClientView,
+  toFoodClientView,
+  toRoomClientView,
+  toVenueClientView,
+} from "./hotel-detail-client.view.js";
+import { toStringList } from "./hotel-string-lists.js";
 import { decimalToMoney } from "./hotel-rates.money.js";
 import type {
   DestinationBrowseRow,
@@ -102,15 +109,6 @@ export function toDestinationBrowseItem(row: DestinationBrowseRow): DestinationB
 }
 
 type DetailCard = HotelDetailRow["rateCards"][number];
-type DetailVenue = HotelDetailRow["venues"][number];
-type DetailRoom = HotelDetailRow["rooms"][number];
-
-/** The facilities_json column (a string array on write) narrowed to the client's string[] — never other JSON. */
-function toFacilities(value: unknown): string[] | null {
-  return Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string")
-    : null;
-}
 
 /**
  * The hotel's amenity list for the Overview (B14): the curated Hotel.facilities column when it carries any
@@ -120,43 +118,14 @@ function toFacilities(value: unknown): string[] | null {
  * union guarantees uniqueness). Reads only already-client-visible facilities, so no RESTRICTED field enters.
  */
 export function hotelFacilities(
-  curated: unknown,
+  curated: HotelDetailRow["facilities"],
   rooms: HotelRoomClientView[],
   venues: HotelVenueClientView[],
 ): string[] {
-  const own = toFacilities(curated);
+  const own = toStringList(curated);
   const combined =
     own && own.length > 0 ? own : [...rooms, ...venues].flatMap((item) => item.facilities ?? []);
   return [...new Set(combined)];
-}
-
-/** A venue row → the client view (CP-05): every column is descriptive, so this is a straight projection. */
-function toVenueClientView(venue: DetailVenue): HotelVenueClientView {
-  return {
-    id: venue.id,
-    name: venue.name,
-    venueType: venue.venueType,
-    isIndoor: venue.isIndoor,
-    areaSqm: venue.areaSqm,
-    capacityBanquet: venue.capacityBanquet,
-    capacityTheatre: venue.capacityTheatre,
-    capacityReception: venue.capacityReception,
-    facilities: toFacilities(venue.facilities),
-    description: venue.description,
-  };
-}
-
-/** A room-category row → the client view (CP-05). */
-function toRoomClientView(room: DetailRoom): HotelRoomClientView {
-  return {
-    id: room.id,
-    name: room.name,
-    roomCount: room.roomCount,
-    maxOccupancy: room.maxOccupancy,
-    sizeSqm: room.sizeSqm,
-    facilities: toFacilities(room.facilities),
-    description: room.description,
-  };
 }
 
 /**
@@ -178,6 +147,11 @@ export function toHotelDetailView(
     ...toHotelView(row, coverFromGallery(gallery), toCardSummary(row.rateCards, row.venues)),
     rates: toRatesView(row.rateCards),
     facilities: hotelFacilities(row.facilities, rooms, venues),
+    parentGroup: row.parentGroup,
+    access: toAccessClientView(row),
+    food: toFoodClientView(row),
+    totalEventSpaceSqm: row.totalEventSpaceSqm,
+    totalEventSpaceSqft: row.totalEventSpaceSqft,
     venues,
     rooms,
     gallery,

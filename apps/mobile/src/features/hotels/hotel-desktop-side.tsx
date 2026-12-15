@@ -2,15 +2,17 @@ import type { HotelDetailView } from "@ampm/core";
 import { Stack } from "@ampm/ui";
 
 import { HotelFacilities } from "./hotel-facilities";
+import { HotelFood } from "./hotel-food";
 import { HotelLocation } from "./hotel-location";
 import { HotelRates, RatesFreshnessChip } from "./hotel-rates";
 import { HotelSectionCard } from "./hotel-section-card";
+import { foodFacts } from "./hotel-detail.format";
 import { hasHotelLocation } from "./hotels.format.desktop";
 
 /**
  * The side column of the desktop hotel page (D6), the same at every tab: the Rates panel with its
- * freshness beside the title, where the hotel is (its address and links; D6's street view needs
- * imagery the client view does not carry), and its facilities. Each panel only when it has content;
+ * freshness beside the title, where the hotel is (its address, how to get there and links; D6's street
+ * view needs imagery the client view does not carry), its food (Slice 12) and its facilities. Each panel only when it has content;
  * the rates always do (on request is an answer too).
  */
 export function HotelDesktopSide({ hotel }: { readonly hotel: HotelDetailView }) {
@@ -26,6 +28,11 @@ export function HotelDesktopSide({ hotel }: { readonly hotel: HotelDetailView })
       {hasHotelLocation(hotel) ? (
         <HotelSectionCard title="Location" testID="hotel-side-location">
           <HotelLocation hotel={hotel} />
+        </HotelSectionCard>
+      ) : null}
+      {foodFacts(hotel.food).length > 0 ? (
+        <HotelSectionCard title="Food" testID="hotel-side-food">
+          <HotelFood hotel={hotel} showEyebrow={false} />
         </HotelSectionCard>
       ) : null}
       {hotel.facilities.length > 0 ? (

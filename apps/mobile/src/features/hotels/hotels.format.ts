@@ -2,6 +2,7 @@ import {
   clientAmount,
   formatAmount,
   formatDay,
+  roomUnitsText,
   type ClientAmount,
   type ClientRateItemView,
   type DestinationBrowseItem,
@@ -20,6 +21,8 @@ import {
   type HotelView,
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
+
+import { hasAccessOrFood, publishedArea, venueSettingText } from "./hotel-detail.format";
 
 /** The client-set discovery filters beyond destination and name (feature 9.4, CP-04). */
 export type HotelFilters = Pick<
@@ -282,9 +285,9 @@ export function venueTypeLabel(type: HotelVenueType): string {
   return VENUE_TYPE_LABEL[type];
 }
 
-/** A venue's type and setting as one line: "Ballroom · Indoor". */
+/** A venue's type and setting as one line: "Ballroom · Indoor", "Terrace · Covered or semi-open". */
 export function venueKindLine(venue: HotelVenueClientView): string {
-  return `${venueTypeLabel(venue.venueType)} · ${venue.isIndoor ? "Indoor" : "Outdoor"}`;
+  return `${venueTypeLabel(venue.venueType)} · ${venueSettingText(venue)}`;
 }
 
 /** A venue's capacities and area, most-used first; "" when none are known (so the caller can omit it). */
@@ -293,18 +296,21 @@ export function venueCapacities(venue: HotelVenueClientView): string {
     venue.capacityBanquet === null ? null : `Banquet ${venue.capacityBanquet}`,
     venue.capacityReception === null ? null : `Reception ${venue.capacityReception}`,
     venue.capacityTheatre === null ? null : `Theatre ${venue.capacityTheatre}`,
-    venue.areaSqm === null ? null : `${venue.areaSqm} m²`,
+    publishedArea(venue.areaSqm, venue.areaSqft),
   ]
     .filter(Boolean)
     .join(" · ");
 }
 
-/** A room category's size line: "40 rooms · Sleeps 3 · 45 m²" (only the known parts; "" when none). */
+/**
+ * A room category's size line: "40 rooms · Sleeps 3 · 484 sq ft (45 m²)", the count in its unit type's
+ * noun ("4 villas") and the size in the unit the hotel published first (only the known parts; "" when none).
+ */
 export function roomMetaLine(room: HotelRoomClientView): string {
   return [
-    room.roomCount === null ? null : roomsLabel(room.roomCount),
+    roomUnitsText(room.roomCount, room.unitType),
     room.maxOccupancy === null ? null : `Sleeps ${room.maxOccupancy}`,
-    room.sizeSqm === null ? null : `${room.sizeSqm} m²`,
+    publishedArea(room.sizeSqm, room.sizeSqft),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -320,15 +326,20 @@ export function facilitiesLine(facilities: readonly string[] | null): string | n
 const MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=";
 
 /**
- * Where to open a hotel on a map (B13 / CP-05). A street-view reference that is already a URL opens as
+ * Where to open a hotel on a map (B13 / CP-05). The detail's Google Maps link, which the API takes only
+ * as an https Google Maps URL, comes first (Slice 12). Else a street-view reference that is already a URL opens as
  * given (an admin pasted a map or Street View link); any other reference — a place id, a plus code, a
  * "lat,lng" — is searched, as is the hotel's name and address when there is no reference. Null when there
  * is nothing to locate it by (no reference and no address), so the caller can omit the action. The client
  * view carries no latitude/longitude by design, so a map is a link out, not an embed (no provider key).
  */
 export function hotelMapUrl(
-  hotel: Pick<HotelView, "name" | "address" | "streetViewRef">,
+  hotel: Pick<HotelView, "name" | "address" | "streetViewRef"> & {
+    readonly access?: { readonly mapsUrl: string | null };
+  },
 ): string | null {
+  const mapsUrl = hotel.access?.mapsUrl?.trim();
+  if (mapsUrl && /^https:\/\//i.test(mapsUrl)) return mapsUrl;
   const ref = hotel.streetViewRef?.trim();
   if (ref) return /^https?:\/\//i.test(ref) ? ref : MAPS_SEARCH_URL + encodeURIComponent(ref);
   const address = hotel.address?.trim();
@@ -372,6 +383,7 @@ export function hotelSections(hotel: HotelDetailView): HotelSectionOption[] {
   if (
     hotel.description ||
     hotel.facilities.length > 0 ||
+    hasAccessOrFood(hotel) ||
     hotel.address ||
     externalHttpUrl(hotel.website) ||
     hotelMapUrl(hotel)

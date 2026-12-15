@@ -1,5 +1,6 @@
 import type { HotelDetailView, HotelVenueClientView } from "@ampm/core";
 
+import { accessLines } from "./hotel-detail.format";
 import {
   capacityRangeLabel,
   externalHttpUrl,
@@ -9,9 +10,17 @@ import {
   type HotelSection,
 } from "./hotels.format";
 
-/** Whether there is anywhere to point the client: an address, a safe website link or a map link. */
+/**
+ * Whether there is anywhere to point the client: an address, how to get there, a safe website link or a
+ * map link.
+ */
 export function hasHotelLocation(hotel: HotelDetailView): boolean {
-  return Boolean(hotel.address || externalHttpUrl(hotel.website) || hotelMapUrl(hotel));
+  return Boolean(
+    hotel.address ||
+    accessLines(hotel.access).length > 0 ||
+    externalHttpUrl(hotel.website) ||
+    hotelMapUrl(hotel),
+  );
 }
 
 /** A tab of the desktop hotel page (D6): every phone section except the rates, which sit beside it. */
