@@ -65,6 +65,9 @@ export function MergeResult({ summary }: MergeResultProps) {
           <Text variant="data" tone="muted">
             {COPY.counts(summary.fields.length, contacts, summary.documentsAdopted)}
           </Text>
+          <Text variant="data" tone="muted" testID="merge-result-rows">
+            {COPY.rowCounts(summary)}
+          </Text>
         </Stack>
         {summary.isNewHotel ? <ActivationChecklist summary={summary} /> : null}
         <Button

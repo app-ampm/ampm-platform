@@ -14,6 +14,7 @@ import {
   ROOM_ID,
   roomCategoryViewFixture,
   routedFetch,
+  VENUE_ID,
   venueViewFixture,
   type FetchFn,
 } from "./hotels-admin.test-utils";
@@ -122,6 +123,37 @@ describe("HotelDetailsScreen", () => {
     await fireEvent.press(screen.getByTestId("contact-remove-confirm"));
     expect(await screen.findByText("Priya Sharma removed")).toBeOnTheScreen();
     expect(captured.deletedMethod).toBe("DELETE");
+  });
+
+  it("retires a room, and names the rate items that keep a venue from being retired (D-200)", async () => {
+    const retired: string[] = [];
+    const priced = {
+      error: {
+        code: "conflict",
+        message: "Live rate cards still price this row: retire or edit them first",
+        details: [{ path: "rateItems", message: "2 live rate items price it" }],
+      },
+    };
+    const fetch = routedFetch({
+      [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(loadedDetail()),
+      [`/hotels-admin/hotels/${HOTEL_ID}/rooms/${ROOM_ID}/retire`]: (init) => {
+        retired.push(init?.method ?? "GET");
+        return ok({ id: ROOM_ID, kind: "room" });
+      },
+      [`/hotels-admin/hotels/${HOTEL_ID}/venues/${VENUE_ID}/retire`]: () =>
+        new Response(JSON.stringify(priced), { status: 409 }),
+    });
+    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
+    await fireEvent.press(await screen.findByTestId(`room-${ROOM_ID}-delete`));
+    expect(await screen.findByText(/Retire Deluxe Lake View/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("room-remove-confirm"));
+    expect(await screen.findByText("Deluxe Lake View retired")).toBeOnTheScreen();
+    expect(retired).toEqual(["POST"]);
+
+    await fireEvent.press(screen.getByTestId(`venue-${VENUE_ID}-delete`));
+    await fireEvent.press(await screen.findByTestId("venue-remove-confirm"));
+    expect(await screen.findByText("Could not retire the venue")).toBeOnTheScreen();
+    expect(screen.getByText("2 live rate items price it")).toBeOnTheScreen();
   });
 
   it("names the clients who saved the hotel, for the Hotel team, asking for this hotel's savers", async () => {

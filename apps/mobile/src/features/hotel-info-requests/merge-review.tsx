@@ -22,6 +22,7 @@ import {
   withDecision,
   withPrimary,
 } from "./merge-review.model";
+import { decisionChoice, withRowChoice } from "./merge-rows.model";
 import { useMergeDraft, type MergeDraftSaver } from "./use-merge-draft";
 
 const COPY = MERGE_REVIEW_COPY;
@@ -34,6 +35,7 @@ interface ItemsProps {
 
 /** The items in their groups, one card each, rows one under another. */
 function MergeGroups({ preview, saving, actions }: ItemsProps) {
+  const { rows } = preview;
   const groups = mergeItemGroups(preview.items);
   if (groups.length === 0) {
     return (
@@ -49,7 +51,7 @@ function MergeGroups({ preview, saving, actions }: ItemsProps) {
           <Stack gap={6}>
             <Text variant="heading">{group.heading}</Text>
             {group.items.map((item) => (
-              <MergeItemRow key={item.key} item={item} disabled={saving} {...actions} />
+              <MergeItemRow key={item.key} item={item} rows={rows} disabled={saving} {...actions} />
             ))}
           </Stack>
         </Card>
@@ -88,19 +90,37 @@ interface LoadedProps {
   readonly onMerged: (summary: HotelMergeSummary) => void;
 }
 
-/** The loaded review: the bulk take, the groups, Apply, and the edit and call sheets. */
-function LoadedReview({ request, preview, reload, onMerged }: LoadedProps) {
-  const saver = useMergeDraft(preview, reload);
+/** Each row's actions, saving each new draft at once, and the edit and call sheets' items. */
+function useReviewActions(preview: HotelMergePreview, saver: MergeDraftSaver) {
   const [editing, setEditing] = useState<HotelMergeItem | null>(null);
   const [confirming, setConfirming] = useState<HotelMergeItem | null>(null);
   const actions: MergeItemRowActions = {
-    onDecide: (item, decision) => saver.save(withDecision(preview.draft, item, decision)),
+    onDecide: (item, decision) => {
+      const choice = decisionChoice(item, decision, preview.rows);
+      saver.save(withDecision(preview.draft, item, decision, choice));
+    },
     onEdit: setEditing,
     onPrimary: (item, isPrimary) => saver.save(withPrimary(preview.draft, item, isPrimary)),
     onConfirm: setConfirming,
+    onChoose: (item, choice) => saver.save(withRowChoice(preview.draft, item, choice)),
+    onWriteText: setEditing,
   };
-  const saveEdit = (item: HotelMergeItem, value: HotelMergeEditValue): void =>
-    saver.save(withDecision(preview.draft, item, "edit", { value }), () => setEditing(null));
+  const saveEdit = (item: HotelMergeItem, value: HotelMergeEditValue): void => {
+    const next = item.options.includes("edit")
+      ? withDecision(preview.draft, item, "edit", { value })
+      : withRowChoice(preview.draft, item, { value });
+    saver.save(next, () => setEditing(null));
+  };
+  return { actions, saveEdit, editing, setEditing, confirming, setConfirming };
+}
+
+/** The loaded review: the bulk take, the groups, Apply, and the edit and call sheets. */
+function LoadedReview({ request, preview, reload, onMerged }: LoadedProps) {
+  const saver = useMergeDraft(preview, reload);
+  const { actions, saveEdit, editing, setEditing, confirming, setConfirming } = useReviewActions(
+    preview,
+    saver,
+  );
   return (
     <Stack gap={4}>
       <BulkTake preview={preview} saver={saver} />
@@ -138,8 +158,8 @@ export interface MergeReviewProps {
 /**
  * The merge review on TW-100 (D-198; plan §4.6), for a request in review: every value the catalogue can
  * take, in four columns, decided one by one (each decision saved at once), the bulk take for the simple
- * fields, the contact calls, the groups to record as verified, and Apply. Rooms, venues and photos come
- * with Slice 11.
+ * fields, the contact calls, the rooms, venues and photos with their choices (D-200), the groups to
+ * record as verified, and Apply.
  *
  *   {request.status === "in_review" ? <MergeReview request={request} onMerged={setMerged} /> : null}
  */

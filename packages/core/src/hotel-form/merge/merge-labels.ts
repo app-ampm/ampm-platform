@@ -1,4 +1,5 @@
 import type { HotelMergeDecision, HotelMergeVerifyGroup } from "../../schemas/hotel-form-merge";
+import type { MediaPurpose } from "../../schemas/media";
 
 /*
  * The words of the merge review (D-198; plan §4.6, TW-100): each hotel field a merge may write by the name
@@ -50,6 +51,17 @@ export const HOTEL_MERGE_DECISION_LABELS: Readonly<Record<HotelMergeDecision, st
   create: "Add as new",
   adopt: "Adopt",
   decline: "Decline",
+};
+
+/** What a hotel photo shows, as a reviewer or the Hotel team reads it (D-200). */
+export const MEDIA_PURPOSE_LABELS: Readonly<Record<MediaPurpose, string>> = {
+  property: "The property",
+  room: "A room",
+  venue: "A venue",
+  dining: "Dining",
+  floor_plan: "A floor plan",
+  amenity: "An amenity",
+  other: "Something else",
 };
 
 /** Each field group a merge can record as verified by the hotel's form. */

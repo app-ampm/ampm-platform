@@ -22,6 +22,10 @@ import {
   mergeSummaryFixture,
   MERGE_HASH,
   MERGE_HOTEL_ID,
+  MERGE_ROWS,
+  mergePhotoFixture,
+  mergeRoomFixture,
+  mergeVenueFixture,
 } from "./merge-review.test-utils";
 import { RequestReviewScreen } from "./request-review-screen";
 
@@ -217,5 +221,63 @@ describe("MergeReview (TW-100)", () => {
     await fireEvent.press(within(row).getByRole("tab", { name: "Keep" }));
     expect(await screen.findByText(MERGE_REVIEW_COPY.draftMoved)).toBeOnTheScreen();
     await waitFor(() => expect(reads).toBe(2));
+  });
+
+  it("chooses a new venue's type, shows a photo to clients, and picks the row a take updates", async () => {
+    const sent: Sent[] = [];
+    const similar = mergeRoomFixture({
+      key: "room:018f0000-0000-7000-8000-0000000c3402",
+      match: { by: "similar", ids: [MERGE_ROWS.rooms[1]?.id ?? ""] },
+      options: ["create", "take", "keep"],
+      resolved: null,
+      suggested: null,
+    });
+    const preview = mergePreviewFixture({
+      items: [mergeVenueFixture(), mergePhotoFixture(), similar],
+      rows: MERGE_ROWS,
+    });
+    const again = (init?: RequestInit): Response => {
+      const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+      sent.push({ path: "review-draft", method: init?.method ?? "GET", body });
+      return ok(preview);
+    };
+    await renderReview(preview, sent, { [`${REQUEST}/review-draft`]: again });
+    const venueKey = mergeVenueFixture().key;
+    expect(
+      await screen.findByText(MERGE_REVIEW_COPY.rows.venueTypeSuggested("Lawn")),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`merge-venue-type-${venueKey}`));
+    await fireEvent.press(screen.getByTestId(`merge-venue-type-${venueKey}-option-lawn`));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.body).toMatchObject({
+      draft: { decisions: { [venueKey]: { decision: "create", venueType: "lawn" } } },
+    });
+
+    await fireEvent.press(
+      screen.getByRole("checkbox", { name: MERGE_REVIEW_COPY.rows.showToClients }),
+    );
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]?.body).toMatchObject({
+      draft: {
+        decisions: { [mergePhotoFixture().key]: { decision: "adopt", showToClients: true } },
+      },
+    });
+
+    const row = screen.getByTestId(`merge-item-${similar.key}`);
+    await fireEvent.press(within(row).getByRole("tab", { name: "Use the hotel's" }));
+    await waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[2]?.body).toMatchObject({
+      draft: { decisions: { [similar.key]: { decision: "take", rowId: MERGE_ROWS.rooms[1]?.id } } },
+    });
+  });
+
+  it("keeps a photo internal when the hotel did not say Yes to showing it", async () => {
+    const photo = mergePhotoFixture({ isShowable: false });
+    await renderReview(mergePreviewFixture({ items: [photo], rows: MERGE_ROWS }), []);
+    const show = await screen.findByRole("checkbox", {
+      name: MERGE_REVIEW_COPY.rows.showToClients,
+    });
+    expect(show).toBeDisabled();
+    expect(screen.getByText(MERGE_REVIEW_COPY.rows.notShowable)).toBeOnTheScreen();
   });
 });

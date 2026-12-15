@@ -432,9 +432,9 @@
     "semantic_hash": "e9f794876d725a7d044d809b6f470d76"
   },
   "packages/core/src/index.ts": {
-    "mtime": 1797345170.5608497,
-    "seen": 1797346156.214377,
-    "ast_hash": "7cbecd26d122c107d06b6facb008371e",
+    "mtime": 1797346661.620294,
+    "seen": 1797346895.045662,
+    "ast_hash": "f269e2c5a7124a71ee6b4a4600935f97",
     "semantic_hash": ""
   },
   "packages/core/tsconfig.json": {
@@ -7752,15 +7752,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotel-details-screen.test.tsx": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.5168881,
-    "ast_hash": "934d5e1889e45be7c152d0335f8371ce",
+    "mtime": 1797346661.6197324,
+    "seen": 1797346895.029818,
+    "ast_hash": "5082e788de0fb2c64ea8a4c8dd4c58cd",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotel-details-screen.tsx": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.5168881,
-    "ast_hash": "5b4b44a3134e408525ff60602943c2bc",
+    "mtime": 1797346661.6198769,
+    "seen": 1797346895.029818,
+    "ast_hash": "ca5c69339b3d482fa57c1efcfb09e865",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotel-form-fields.ts": {
@@ -7872,9 +7872,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/managed-subresource-section.tsx": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.516931,
-    "ast_hash": "e7ae11ac37a55fbd79cfcc6b352ccf1d",
+    "mtime": 1797346661.6200237,
+    "seen": 1797346895.031093,
+    "ast_hash": "3b50818f234173719abc7c7ef66d1a0a",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/media-edit-sheet.tsx": {
@@ -16848,21 +16848,21 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-item-row.tsx": {
-    "mtime": 1797342853.5330594,
-    "seen": 1797343383.4950259,
-    "ast_hash": "ab2c99caa9b5d6d4320b1b2b0aaa2bd4",
+    "mtime": 1797346661.6181984,
+    "seen": 1797346895.0285592,
+    "ast_hash": "e657978c3db723a852fec706cf3c94bd",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-result.tsx": {
-    "mtime": 1797343017.6728678,
-    "seen": 1797343383.4950259,
-    "ast_hash": "2c59be0b74a9e3cf20ba7fc310eb47f3",
+    "mtime": 1797346661.6183338,
+    "seen": 1797346895.02856,
+    "ast_hash": "282701bd153ff19578ee830c8d716730",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-review-copy.ts": {
-    "mtime": 1797345674.8521986,
-    "seen": 1797346156.197545,
-    "ast_hash": "b398187e608c6163fb3ac51c1cefb84a",
+    "mtime": 1797346661.6185062,
+    "seen": 1797346895.02856,
+    "ast_hash": "cd8d45a6d3da1a6a6c504d8935857f25",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-review.model.test.ts": {
@@ -16872,27 +16872,27 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-review.model.ts": {
-    "mtime": 1797342805.6737707,
-    "seen": 1797343383.495028,
-    "ast_hash": "f06df0f4b86823de223d064993e1069a",
+    "mtime": 1797346661.6186695,
+    "seen": 1797346895.0285802,
+    "ast_hash": "e1fb548fded013895f787c7a9173e6fc",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-review.test-utils.ts": {
-    "mtime": 1797345674.8523397,
-    "seen": 1797346156.197581,
-    "ast_hash": "1ee82959f311d18e4088f0678df449aa",
+    "mtime": 1797346661.6188428,
+    "seen": 1797346895.0285811,
+    "ast_hash": "a3cfce4ba17bd7e6af5d8ac6410185f6",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-review.test.tsx": {
-    "mtime": 1797345674.8524258,
-    "seen": 1797346156.197582,
-    "ast_hash": "6a7b0774e9b252812a36bd59c2492c54",
+    "mtime": 1797346661.6190128,
+    "seen": 1797346895.0285811,
+    "ast_hash": "305aebb23595b607d333d5ad46e7f986",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/merge-review.tsx": {
-    "mtime": 1797343002.0862226,
-    "seen": 1797343383.49503,
-    "ast_hash": "37e82ca0d3d1001b6c290e730200f6f9",
+    "mtime": 1797346661.6191957,
+    "seen": 1797346895.0285819,
+    "ast_hash": "dd36666aa2bd532b7862bf058b49c84e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotel-info-requests/use-merge-draft.ts": {
@@ -16914,9 +16914,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/hotel-form/merge/merge-contact-items.ts": {
-    "mtime": 1797344952.6555839,
-    "seen": 1797346156.214148,
-    "ast_hash": "d3cdc814afab6283673c28e2663b2c9b",
+    "mtime": 1797346164.7166317,
+    "seen": 1797346895.0451741,
+    "ast_hash": "0e6f9e9aba9b834d0cab87fdca00d068",
     "semantic_hash": ""
   },
   "packages/core/src/hotel-form/merge/merge-field-items.ts": {
@@ -16944,9 +16944,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/hotel-form/merge/merge-labels.ts": {
-    "mtime": 1797344952.655811,
-    "seen": 1797346156.214187,
-    "ast_hash": "4010933165cf7e8f1602a2f21ce34515",
+    "mtime": 1797346661.6201496,
+    "seen": 1797346895.045248,
+    "ast_hash": "5f2e9efff435a01bcfabf8219f362f05",
     "semantic_hash": ""
   },
   "packages/core/src/hotel-form/merge/merge-plan.test.ts": {
@@ -16992,9 +16992,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/hotel-form/merge/merge-writes.ts": {
-    "mtime": 1797345091.6609397,
-    "seen": 1797346156.2142138,
-    "ast_hash": "2ab5124bc15120f2d382fd89a21cce97",
+    "mtime": 1797346164.7877073,
+    "seen": 1797346895.045481,
+    "ast_hash": "d5d77ec7273ac0ecf473f6925dae7322",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotel-form-merge.ts": {
@@ -17109,6 +17109,24 @@
     "mtime": 1797345875.5971873,
     "seen": 1797346156.216248,
     "ast_hash": "a5f4781a44771513c736cd4d07f3cd6b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-info-requests/merge-row-extras.tsx": {
+    "mtime": 1797346661.6193304,
+    "seen": 1797346895.0285828,
+    "ast_hash": "104b21027737e00726a6057b1c2a4c4b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-info-requests/merge-rows.model.test.ts": {
+    "mtime": 1797346661.619449,
+    "seen": 1797346895.028584,
+    "ast_hash": "489df3d40fbe0a45d83d493ee9f875b7",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-info-requests/merge-rows.model.ts": {
+    "mtime": 1797346661.619582,
+    "seen": 1797346895.028585,
+    "ast_hash": "99c4a0f03d5a45e56ac4ac2298765dd7",
     "semantic_hash": ""
   }
 }

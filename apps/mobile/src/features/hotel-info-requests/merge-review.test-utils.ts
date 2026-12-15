@@ -60,6 +60,73 @@ export function mergeContactFixture(overrides: Partial<HotelMergeItem> = {}): Ho
   });
 }
 
+export const MERGE_ROOM_ID = "018f0000-0000-7000-8000-0000000c3201";
+export const MERGE_VENUE_ID = "018f0000-0000-7000-8000-0000000c3301";
+export const MERGE_ROW_ID = "018f0000-0000-7000-8000-0000000c3401";
+
+/** A room item the hotel sent, matched by its exact name to the hotel's live room; override anything. */
+export function mergeRoomFixture(overrides: Partial<HotelMergeItem> = {}): HotelMergeItem {
+  return mergeItemFixture({
+    key: `room:${MERGE_ROW_ID}`,
+    kind: "room",
+    section: "rooms",
+    field: null,
+    current: { name: "Deluxe Room", roomCount: 5 },
+    incoming: { name: "Deluxe Room", roomCount: 10, description: "Lake facing" },
+    options: ["take", "keep"],
+    suggested: "take",
+    resolved: "take",
+    match: { by: "name", ids: [MERGE_ROOM_ID] },
+    ...overrides,
+  });
+}
+
+/** A new venue item, decided "Add as new", its type not given: Apply waits for it. */
+export function mergeVenueFixture(overrides: Partial<HotelMergeItem> = {}): HotelMergeItem {
+  return mergeItemFixture({
+    key: `venue:${MERGE_ROW_ID}`,
+    kind: "venue",
+    section: "venues",
+    field: null,
+    current: null,
+    incoming: { name: "Sunset Lawn", setting: "outdoor", capacityBanquet: 300 },
+    options: ["create", "take", "keep"],
+    decision: { decision: "create", valueHash: MERGE_HASH },
+    resolved: "create",
+    suggestedVenueType: "lawn",
+    ...overrides,
+  });
+}
+
+/** A room photo the hotel sent with its room row, adopted; the hotel said Yes to showing it. */
+export function mergePhotoFixture(overrides: Partial<HotelMergeItem> = {}): HotelMergeItem {
+  return mergeItemFixture({
+    key: "photo:018f0000-0000-7000-8000-0000000c3501",
+    kind: "photo",
+    section: "fact_sheet_media",
+    field: null,
+    audience: "internal",
+    current: null,
+    incoming: { name: "suite.jpg", kind: "image", sizeBytes: 2048, caption: "The suite" },
+    options: ["adopt", "decline"],
+    decision: { decision: "adopt", valueHash: MERGE_HASH },
+    resolved: "adopt",
+    slot: "photo_room",
+    rowKey: `room:${MERGE_ROW_ID}`,
+    isShowable: true,
+    ...overrides,
+  });
+}
+
+/** The hotel's live rows, as a preview lists them. */
+export const MERGE_ROWS = {
+  rooms: [
+    { id: MERGE_ROOM_ID, name: "Deluxe Room" },
+    { id: "018f0000-0000-7000-8000-0000000c3202", name: "Garden Suite" },
+  ],
+  venues: [{ id: MERGE_VENUE_ID, name: "Old Hall" }],
+};
+
 /** A preview of a live hotel's review with one undecided field: Apply is blocked. */
 export function mergePreviewFixture(overrides: Partial<HotelMergePreview> = {}): HotelMergePreview {
   return {

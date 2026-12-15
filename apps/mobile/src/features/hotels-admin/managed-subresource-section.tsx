@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import type { UseMutationResult } from "@tanstack/react-query";
 
+import { AppError } from "@ampm/core";
 import { ConfirmSheet, useToast } from "@ampm/ui";
 
 import { SubresourceRow, SubresourceSection } from "./subresource-section";
@@ -11,8 +11,35 @@ interface SubresourceItem {
   readonly name: string;
 }
 
-/** A soft-delete mutation keyed by the subresource's id (useDeleteRoom / Venue / Contact). */
-type DeleteMutation = UseMutationResult<unknown, Error, string>;
+/**
+ * A removal keyed by the subresource's id: a contact's soft delete (useDeleteContact), or a room's or
+ * venue's Retire (useRetireHotelRow, D-200), refused while live rate cards price it.
+ */
+export interface RemoveAction {
+  readonly isPending: boolean;
+  readonly mutate: (
+    id: string,
+    callbacks: { readonly onSuccess: () => void; readonly onError: (error: Error) => void },
+  ) => void;
+}
+
+/** How a removal reads: its verb ("Remove", "Retire") and what the confirm says it does. */
+export interface RemoveCopy {
+  readonly verb: string;
+  readonly done: string;
+  readonly description: (noun: string) => string;
+}
+
+const REMOVE_COPY: RemoveCopy = {
+  verb: "Remove",
+  done: "removed",
+  description: (noun) => `This removes the ${noun} from the hotel.`,
+};
+
+/** The refusal's first detail (a Retire's count of the rate items that price the row), else none. */
+function refusalDetail(error: Error): string | undefined {
+  return error instanceof AppError ? error.details?.[0]?.message : undefined;
+}
 
 export interface ManagedSectionProps<T extends SubresourceItem> {
   readonly title: string;
@@ -31,7 +58,9 @@ export interface ManagedSectionProps<T extends SubresourceItem> {
   /** The singular noun for the confirm copy, e.g. "room category". */
   readonly noun: string;
   readonly testIdPrefix: string;
-  readonly remove: DeleteMutation;
+  readonly remove: RemoveAction;
+  /** How the removal reads; "Remove" by default. */
+  readonly removeCopy?: RemoveCopy | undefined;
   readonly renderEditor: (args: {
     readonly open: boolean;
     readonly item: T | null;
@@ -40,7 +69,11 @@ export interface ManagedSectionProps<T extends SubresourceItem> {
 }
 
 /** The add / edit / delete state for one managed section, kept out of the view. */
-function useManagedSection<T extends SubresourceItem>(remove: DeleteMutation, noun: string) {
+function useManagedSection<T extends SubresourceItem>(
+  remove: RemoveAction,
+  noun: string,
+  copy: RemoveCopy,
+) {
   const toast = useToast();
   const [editing, setEditing] = useState<{ readonly item: T | null } | null>(null);
   const [deleting, setDeleting] = useState<T | null>(null);
@@ -49,19 +82,32 @@ function useManagedSection<T extends SubresourceItem>(remove: DeleteMutation, no
     const { name } = deleting;
     remove.mutate(deleting.id, {
       onSuccess: () => {
-        toast.show({ title: `${name} removed`, tone: "success" });
+        toast.show({ title: `${name} ${copy.done}`, tone: "success" });
         setDeleting(null);
       },
-      onError: () => toast.show({ title: `Could not remove the ${noun}`, tone: "danger" }),
+      onError: (error) =>
+        toast.show({
+          title: `Could not ${copy.verb.toLowerCase()} the ${noun}`,
+          description: refusalDetail(error),
+          tone: "danger",
+        }),
     });
   };
-  return { editing, setEditing, deleting, setDeleting, confirmDelete, pending: remove.isPending };
+  const confirm = {
+    name: deleting?.name,
+    copy,
+    pending: remove.isPending,
+    onClose: () => setDeleting(null),
+    onConfirm: confirmDelete,
+  };
+  return { editing, setEditing, setDeleting, confirm };
 }
 
 /** The confirm shown before a subresource is removed (gold outline, never red). */
 function SubresourceDeleteConfirm({
   name,
   noun,
+  copy,
   pending,
   onClose,
   onConfirm,
@@ -69,6 +115,7 @@ function SubresourceDeleteConfirm({
 }: {
   readonly name: string | undefined;
   readonly noun: string;
+  readonly copy: RemoveCopy;
   readonly pending: boolean;
   readonly onClose: () => void;
   readonly onConfirm: () => void;
@@ -78,9 +125,9 @@ function SubresourceDeleteConfirm({
     <ConfirmSheet
       open={name !== undefined}
       onClose={onClose}
-      title={name ? `Remove ${name}?` : `Remove ${noun}?`}
-      description={`This removes the ${noun} from the hotel.`}
-      confirmLabel="Remove"
+      title={name ? `${copy.verb} ${name}?` : `${copy.verb} ${noun}?`}
+      description={copy.description(noun)}
+      confirmLabel={copy.verb}
       destructive
       loading={pending}
       onConfirm={onConfirm}
@@ -97,7 +144,7 @@ function rowProps<T extends SubresourceItem>(props: ManagedSectionProps<T>, item
     summaryLines: props.summaryLines,
     tag: props.tagOf?.(item),
     editLabel: `Edit ${item.name}`,
-    deleteLabel: `Delete ${item.name}`,
+    deleteLabel: `${props.removeCopy?.verb ?? "Delete"} ${item.name}`,
     testID: `${props.testIdPrefix}-${item.id}`,
   };
 }
@@ -109,7 +156,7 @@ function rowProps<T extends SubresourceItem>(props: ManagedSectionProps<T>, item
  */
 export function ManagedSection<T extends SubresourceItem>(props: ManagedSectionProps<T>) {
   const { title, items, addLabel, emptyText, internalNote, noun, testIdPrefix } = props;
-  const m = useManagedSection<T>(props.remove, noun);
+  const m = useManagedSection<T>(props.remove, noun, props.removeCopy ?? REMOVE_COPY);
   return (
     <>
       <SubresourceSection
@@ -136,14 +183,7 @@ export function ManagedSection<T extends SubresourceItem>(props: ManagedSectionP
         item: m.editing?.item ?? null,
         onClose: () => m.setEditing(null),
       })}
-      <SubresourceDeleteConfirm
-        name={m.deleting?.name}
-        noun={noun}
-        pending={m.pending}
-        onClose={() => m.setDeleting(null)}
-        onConfirm={m.confirmDelete}
-        testID={`${testIdPrefix}-remove`}
-      />
+      <SubresourceDeleteConfirm {...m.confirm} noun={noun} testID={`${testIdPrefix}-remove`} />
     </>
   );
 }

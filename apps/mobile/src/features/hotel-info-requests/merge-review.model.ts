@@ -11,6 +11,7 @@ import {
 } from "@ampm/core";
 
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
+import { isRowItem, itemTextStart, rowItemName } from "./merge-rows.model";
 
 /*
  * The merge review's model (D-198; plan §4.6, TW-100), pure: the items grouped as the screen shows them,
@@ -37,12 +38,16 @@ const GROUP_ORDER = [
   "food_beverage",
   "contact",
   "fact_sheet_media",
+  "photos",
 ] as const;
 type GroupKey = (typeof GROUP_ORDER)[number];
 
 function groupOf(item: HotelMergeItem): GroupKey {
   if (item.kind === "contact") return "contact";
   if (item.kind === "file") return "fact_sheet_media";
+  if (item.kind === "photo") return "photos";
+  if (item.kind === "room") return "rooms";
+  if (item.kind === "venue") return "venues";
   return item.section === "contact" ? "property" : item.section;
 }
 
@@ -65,9 +70,14 @@ export function contactRowRef(item: HotelMergeItem): number {
   return Number(item.key.split(":")[1] ?? "0");
 }
 
-/** An item's name: its field's label, "Contact 2", or its file slot's name. */
+/** An item's name: its field's label, "Contact 2", a room's or venue's name, or its file slot's name. */
 export function mergeItemTitle(item: HotelMergeItem): string {
   if (item.kind === "contact") return COPY.contactTitle(contactRowRef(item));
+  if (isRowItem(item)) return rowItemName(item) || COPY.rowTitle[item.kind];
+  if (item.kind === "photo") {
+    const name = item.slot ? HOTEL_FORM_FILE_SLOT_NAMES[item.slot] : COPY.fileTitle;
+    return `${name}: ${mergeValueText(item.incoming)}`;
+  }
   if (item.kind === "file")
     return item.slot ? HOTEL_FORM_FILE_SLOT_NAMES[item.slot] : COPY.fileTitle;
   return hotelMergeFieldLabel(item.field ?? "");
@@ -83,6 +93,18 @@ function objectText(value: Readonly<Record<string, unknown>>): string {
   if ("name" in value && "sizeBytes" in value) return String(value["name"]);
   const parts = Object.values(value).filter((part) => part !== null && part !== undefined);
   return parts.length === 0 ? COPY.empty : parts.map((part) => mergeValueText(part)).join(" · ");
+}
+
+/** A room's or venue's values as one line, its name (the title) and description (edited apart) left out. */
+function rowSideText(value: Readonly<Record<string, unknown>>): string {
+  const parts = Object.entries(value)
+    .filter(([key, part]) => key !== "name" && key !== "description" && part !== null)
+    .map(([key, part]) => {
+      const label = COPY.rowColumns[key] ?? key;
+      const text = mergeValueText(part);
+      return /(Sqm|Sqft|M)$/.test(key) ? `${text} ${label}` : `${label} ${text}`;
+    });
+  return parts.length === 0 ? COPY.empty : parts.join(" · ");
 }
 
 /**
@@ -101,6 +123,20 @@ export function mergeValueText(value: unknown): string {
   }
   if (typeof value === "object") return objectText(Object.fromEntries(Object.entries(value)));
   return COPY.empty;
+}
+
+/**
+ * One side of an item as its column shows it: a room's or venue's values on one line, anything else as
+ * `mergeValueText` reads it.
+ *
+ * @example
+ * mergeSideText(roomItem, roomItem.incoming); // "Rooms 10 · Size 450 sq ft"
+ */
+export function mergeSideText(item: HotelMergeItem, value: unknown): string {
+  if (!isRowItem(item) || value === null || typeof value !== "object" || Array.isArray(value)) {
+    return mergeValueText(value);
+  }
+  return rowSideText(Object.fromEntries(Object.entries(value)));
 }
 
 /** What Apply would write for an item: undecided, nothing (declined), or a value. */
@@ -130,8 +166,11 @@ export function mergeFinal(item: HotelMergeItem): MergeFinal {
   }
 }
 
-/** The extras a decision may carry: an edited value, the contact it updates, whether it becomes primary. */
-export type DecisionExtras = Partial<Pick<HotelMergeDecisionEntry, "value" | "contactId">>;
+/**
+ * The extras a decision may carry: an edited value, the contact or row it updates, a row's or photo's
+ * choices.
+ */
+export type DecisionExtras = Partial<Omit<HotelMergeDecisionEntry, "decision" | "valueHash">>;
 
 /**
  * The draft with one item decided, on the value the reviewer saw (its hash). A contact keeps its primary
@@ -231,6 +270,7 @@ export type MergeEditKind = "list" | "number" | "text";
 
 /** The kind of value an item takes, from the values it shows. */
 export function mergeEditKind(item: HotelMergeItem): MergeEditKind {
+  if (isRowItem(item) || item.kind === "photo") return "text";
   const sample = item.incoming ?? item.current;
   if (Array.isArray(sample)) return "list";
   return typeof sample === "number" ? "number" : "text";
@@ -238,6 +278,7 @@ export function mergeEditKind(item: HotelMergeItem): MergeEditKind {
 
 /** The text an edit starts from: the hotel's value, else AMPM's. */
 export function mergeEditStart(item: HotelMergeItem): string {
+  if (isRowItem(item) || item.kind === "photo") return itemTextStart(item);
   const sample = item.decision?.value ?? item.incoming ?? item.current;
   if (Array.isArray(sample)) return sample.map(String).join("\n");
   return sample === null || sample === undefined ? "" : String(sample);
