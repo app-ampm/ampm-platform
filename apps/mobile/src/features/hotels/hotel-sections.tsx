@@ -1,24 +1,21 @@
-import { View } from "react-native";
-
 import { useMediaUrl } from "@ampm/api-client";
 import type {
   HotelDetailView,
   HotelRoomClientView,
   HotelVenueClientView,
-  MediaGalleryItem,
   MediaVideoItem,
   WeddingReferenceClientItem,
 } from "@ampm/core";
 import { Icon, ListItem, Row, Stack, Text, Video } from "@ampm/ui";
 
-import { MediaImage } from "@/components/media-image";
-
+import { venueDetailLines, roomKindLine } from "./hotel-detail.format";
 import { HotelFacilities } from "./hotel-facilities";
+import { HotelFood } from "./hotel-food";
+import { HotelGallery } from "./hotel-gallery";
 import { HotelLocation } from "./hotel-location";
 import { HotelRates } from "./hotel-rates";
 import {
   facilitiesLine,
-  galleryImages,
   roomMetaLine,
   venueCapacities,
   venueKindLine,
@@ -35,7 +32,7 @@ export function HotelSectionBody({ hotel, section }: HotelSectionBodyProps) {
   if (section === "overview") return <HotelOverview hotel={hotel} />;
   if (section === "venues") return <HotelVenues venues={hotel.venues} />;
   if (section === "rooms") return <HotelRooms rooms={hotel.rooms} />;
-  if (section === "gallery") return <HotelGallery images={galleryImages(hotel)} />;
+  if (section === "gallery") return <HotelGallery hotel={hotel} />;
   if (section === "video") return <HotelVideos videos={hotel.videos} />;
   if (section === "weddings") return <HotelWeddings references={hotel.references} />;
   return <HotelRates rates={hotel.rates} />;
@@ -45,13 +42,22 @@ function HotelOverview({ hotel }: { readonly hotel: HotelDetailView }) {
   return (
     <Stack gap={3}>
       {hotel.description ? <Text>{hotel.description}</Text> : null}
+      {hotel.parentGroup ? (
+        <Text variant="bodySmall" tone="muted">
+          {`Part of ${hotel.parentGroup}`}
+        </Text>
+      ) : null}
       <HotelFacilities hotel={hotel} />
+      <HotelFood hotel={hotel} />
       <HotelLocation hotel={hotel} />
     </Stack>
   );
 }
 
-/** The function/event spaces a client weighs (CP-05 "Venues"): kind, capacities, amenities. */
+/**
+ * The function/event spaces a client weighs (CP-05 "Venues"): kind and setting, capacities and area in
+ * the unit the hotel published, dimensions, other layouts and notes (Slice 12), amenities.
+ */
 function HotelVenues({ venues }: { readonly venues: readonly HotelVenueClientView[] }) {
   return (
     <Stack gap={4}>
@@ -86,6 +92,11 @@ function VenueRow({ venue }: { readonly venue: HotelVenueClientView }) {
           {venue.description}
         </Text>
       ) : null}
+      {venueDetailLines(venue).map((line) => (
+        <Text key={line} variant="caption" tone="muted">
+          {line}
+        </Text>
+      ))}
       {facilities ? (
         <Text variant="caption" tone="muted">
           {facilities}
@@ -95,7 +106,7 @@ function VenueRow({ venue }: { readonly venue: HotelVenueClientView }) {
   );
 }
 
-/** The room categories a client weighs (CP-05 "Rooms"): count, occupancy, size, amenities. */
+/** The room categories a client weighs (CP-05 "Rooms"): kind, view, beds, count, occupancy, size, amenities. */
 function HotelRooms({ rooms }: { readonly rooms: readonly HotelRoomClientView[] }) {
   return (
     <Stack gap={4}>
@@ -108,12 +119,18 @@ function HotelRooms({ rooms }: { readonly rooms: readonly HotelRoomClientView[] 
 
 function RoomRow({ room }: { readonly room: HotelRoomClientView }) {
   const meta = roomMetaLine(room);
+  const kind = roomKindLine(room);
   const facilities = facilitiesLine(room.facilities);
   return (
     <Stack gap={1}>
       <Text variant="label" tone="primary">
         {room.name}
       </Text>
+      {kind ? (
+        <Text variant="bodySmall" tone="muted">
+          {kind}
+        </Text>
+      ) : null}
       {meta ? (
         <Row gap={2} align="start">
           <Icon name="bed" size="sm" tone="muted" />
@@ -132,38 +149,6 @@ function RoomRow({ room }: { readonly room: HotelRoomClientView }) {
           {facilities}
         </Text>
       ) : null}
-    </Stack>
-  );
-}
-
-const COLUMNS = 3;
-
-function rowsOf<T>(items: readonly T[], size: number): T[][] {
-  const rows: T[][] = [];
-  for (let start = 0; start < items.length; start += size)
-    rows.push(items.slice(start, start + size));
-  return rows;
-}
-
-/** The client-visible pictures, three to a row; a short last row keeps the tiles their size. */
-function HotelGallery({ images }: { readonly images: readonly MediaGalleryItem[] }) {
-  return (
-    <Stack gap={2}>
-      {rowsOf(images, COLUMNS).map((row) => (
-        <Row key={row[0]?.id} gap={2}>
-          {row.map((item) => (
-            <MediaImage
-              key={item.id}
-              uri={item.thumbnailUrl}
-              alt={item.caption ?? "Hotel photo"}
-              className="aspect-square flex-1"
-            />
-          ))}
-          {Array.from({ length: COLUMNS - row.length }, (_, index) => (
-            <View key={`space-${index}`} className="flex-1" />
-          ))}
-        </Row>
-      ))}
     </Stack>
   );
 }

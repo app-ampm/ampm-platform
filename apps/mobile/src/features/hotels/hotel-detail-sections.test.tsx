@@ -9,7 +9,16 @@ import type {
 
 import { fireEvent, screen } from "../../test/render";
 import { HotelDetailScreen } from "./hotel-detail-screen";
-import { detailFixture, fakeApi, HOTEL_ID, ok, renderWithApi } from "./hotels.test-utils";
+import {
+  detailFixture,
+  fakeApi,
+  HOTEL_ID,
+  ok,
+  renderWithApi,
+  VENUE_EXTRAS,
+  ROOM_EXTRAS,
+  PHOTO_EXTRAS,
+} from "./hotels.test-utils";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
@@ -52,6 +61,7 @@ const VENUE: HotelVenueClientView = {
   id: "018f0000-0000-7000-8000-000000000a01",
   name: "The Durbar Ballroom",
   venueType: "ballroom",
+  ...VENUE_EXTRAS,
   isIndoor: true,
   areaSqm: 1200,
   capacityBanquet: 500,
@@ -64,6 +74,7 @@ const VENUE: HotelVenueClientView = {
 const ROOM_CATEGORY: HotelRoomClientView = {
   id: "018f0000-0000-7000-8000-000000000b01",
   name: "Lake-View Suite",
+  ...ROOM_EXTRAS,
   roomCount: 24,
   maxOccupancy: 3,
   sizeSqm: 65,
@@ -125,6 +136,7 @@ describe("HotelDetailScreen sections", () => {
     const picture: MediaGalleryItem = {
       id: "018f0000-0000-7000-8000-0000000000f1",
       kind: "image",
+      ...PHOTO_EXTRAS,
       caption: "Lakeside lawn at dusk",
       thumbnailUrl: "https://media.test/thumb.jpg",
       webUrl: "https://media.test/web.jpg",
@@ -169,7 +181,7 @@ describe("HotelDetailScreen sections", () => {
     expect(screen.getByText("The Durbar Ballroom")).toBeOnTheScreen();
     expect(screen.getByText("Ballroom · Indoor")).toBeOnTheScreen();
     expect(
-      screen.getByText("Banquet 500 · Reception 900 · Theatre 700 · 1200 m²"),
+      screen.getByText("Banquet 500 · Reception 900 · Theatre 700 · 1,200 m²"),
     ).toBeOnTheScreen();
     expect(screen.getByText("A pillarless hall overlooking the lake.")).toBeOnTheScreen();
     expect(screen.getByText("Stage · Dance floor · Air conditioning")).toBeOnTheScreen();

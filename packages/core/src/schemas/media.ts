@@ -205,13 +205,17 @@ export type MediaDownloadQuery = z.infer<typeof mediaDownloadQuery>;
  * One image as a client/demo principal sees it in a gallery (CP-05). The object keys never appear — only
  * short-lived signed links to the metadata-stripped derivatives (security.md, AC-20). Rights, visibility,
  * scan state and size stay server-side: a client sees a picture, not its governance. Reused by every
- * owner's gallery (a hotel for 9.3, a vendor portfolio later), so it carries no owner-specific field.
+ * owner's gallery (a hotel for 9.3, a vendor portfolio later). `purpose` and `subjectId` say what a photo
+ * shows and which of its owner's rows (a hotel's room category or venue), so the detail can group photos
+ * by room and venue (D-200, Slice 12); null for a photo filed before purposes existed.
  */
 export const mediaGalleryItem = z
   .object({
     id: uuid,
     kind: mediaKind,
     caption: z.string().nullable(),
+    purpose: mediaPurpose.nullable(),
+    subjectId: uuid.nullable(),
     thumbnailUrl: z.string(), // signed link to the thumbnail derivative
     webUrl: z.string(), // signed link to the web-size derivative
   })

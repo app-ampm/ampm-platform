@@ -32,15 +32,16 @@ const LOCATION = {
   servesAlcohol: true,
 } as const;
 const RESTRICTED = ["internalRating", "internalNotes", "contacts"] as const;
-/** What no client or demo hotel view carries: every D-178 field (until Slice 12) and the coordinates. */
-const CLIENT_HIDDEN = [...HOTEL_CATALOGUE_KEYS, "latitude", "longitude"];
+/** What no client or demo hotel view carries: the INTERNAL D-178 fields and the coordinates (decision 12). */
+const CLIENT_HIDDEN = [...Object.keys(INTERNAL), "latitude", "longitude", ...RESTRICTED];
 
 /**
  * The D-178 hotel fields end to end (Module C; plan §6.2). Staff write and read them round trip, decimals
  * as numbers and lists as lists; a PIN must fit an Indian destination and a cuisine must be configured;
  * Creative and Finance read the INTERNAL name variants and booking terms with the rest of the profile, never
- * the RESTRICTED notes; and neither the client nor the demo hotel list or detail carries any of the new
- * fields yet (Slice 12), nor the coordinates.
+ * the RESTRICTED notes. Since Slice 12 the client and demo hotel detail carries the CLIENT ones (access,
+ * food, the Maps link, the parent group), while no client view carries the INTERNAL ones or the
+ * coordinates, and the list stays lean.
  */
 describe("Hotel catalogue fields (e2e)", () => {
   let app: NestExpressApplication;
@@ -185,7 +186,7 @@ describe("Hotel catalogue fields (e2e)", () => {
     });
   });
 
-  it("keeps every new field and the coordinates off the client hotel list and detail, a demo's too", async () => {
+  it("shows the client fields on the client detail, and keeps the internal ones and coordinates off, a demo's too", async () => {
     await patch({ demoVisible: true }).expect(200);
     const hotels = app.get(HotelsService);
     const principals = [
@@ -197,9 +198,20 @@ describe("Hotel catalogue fields (e2e)", () => {
       const { items } = await hotels.list(principal, { destinationId, limit: 50 });
       expect(detail.name).toBe("E2E Catalogue Hotel");
       expect(items.map((item) => item.id)).toEqual([hotelId]);
+      expect(detail).toMatchObject({
+        parentGroup: LOCATION.parentGroup,
+        access: {
+          locality: LOCATION.locality,
+          mapsUrl: LOCATION.mapsUrl,
+          airportDistanceKm: LOCATION.airportDistanceKm,
+          airportDriveMinutes: LOCATION.airportDriveMinutes,
+        },
+        food: { cuisines: LOCATION.cuisines, servesAlcohol: true },
+      });
       for (const view of [detail, ...items]) {
         for (const field of CLIENT_HIDDEN) expect(view).not.toHaveProperty(field);
       }
+      for (const field of HOTEL_CATALOGUE_KEYS) expect(items[0]).not.toHaveProperty(field);
     }
   });
 });

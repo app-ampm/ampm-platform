@@ -4,6 +4,7 @@ import { View } from "react-native";
 import type { HotelVenueClientView } from "@ampm/core";
 import { DataTable, Stack, Text, type DataTableColumn } from "@ampm/ui";
 
+import { publishedArea, venueDetailLines } from "./hotel-detail.format";
 import { facilitiesLine, venueKindLine } from "./hotels.format";
 import { venueSeatLines } from "./hotels.format.desktop";
 
@@ -19,6 +20,11 @@ function VenueCell({ venue }: { readonly venue: HotelVenueClientView }) {
           {venue.description}
         </Text>
       ) : null}
+      {venueDetailLines(venue).map((line) => (
+        <Text key={line} variant="caption" tone="muted">
+          {line}
+        </Text>
+      ))}
       {facilities ? (
         <Text variant="caption" tone="muted">
           {facilities}
@@ -91,7 +97,7 @@ function venueColumns(width: number): DataTableColumn<HotelVenueClientView>[] {
       align: "end",
       render: (v) => (
         <Text variant="bodySmall" className="tabular-nums">
-          {v.areaSqm === null ? "—" : `${v.areaSqm} m²`}
+          {publishedArea(v.areaSqm, v.areaSqft) ?? "—"}
         </Text>
       ),
     },

@@ -1,11 +1,14 @@
-import type {
-  HotelContactView,
-  HotelRoomUnitType,
-  HotelVenueSetting,
-  HotelVenueType,
-  RoomCategoryView,
-  VenueOtherLayout,
-  VenueView,
+import {
+  areaText,
+  figureText,
+  roomUnitsText,
+  venueDimensionsText,
+  type HotelContactView,
+  type HotelVenueSetting,
+  type HotelVenueType,
+  type RoomCategoryView,
+  type VenueOtherLayout,
+  type VenueView,
 } from "@ampm/core";
 
 import type { UnitTypeChoice } from "./rooms.form";
@@ -106,35 +109,11 @@ export const CAPACITY_LABEL: Readonly<
   capacityReception: "Floating (standing reception or cocktails)",
 };
 
-/** A count or a measure as staff read it, grouped the Indian way: "1,292", "30.5". */
-function figure(value: number): string {
-  return value.toLocaleString("en-IN");
-}
-
-/** An area in both units when the hotel gave sq ft: "45 m² (484 sq ft)"; null when neither is known. */
-function areaText(sqm: number | null, sqft: number | null): string | null {
-  if (sqm === null) return sqft === null ? null : `${figure(sqft)} sq ft`;
-  return sqft === null ? `${figure(sqm)} m²` : `${figure(sqm)} m² (${figure(sqft)} sq ft)`;
-}
-
-/** What a room category's count counts: "rooms", or the unit type's own noun ("villas"). */
-const UNIT_NOUN: Record<HotelRoomUnitType, readonly [one: string, many: string]> = {
-  room: ["room", "rooms"],
-  suite: ["suite", "suites"],
-  villa: ["villa", "villas"],
-  cottage: ["cottage", "cottages"],
-  tent: ["tent", "tents"],
-  tent_suite: ["tent suite", "tent suites"],
-  apartment: ["apartment", "apartments"],
-  other: ["unit", "units"],
-};
-
 function unitsText({ roomCount, unitType }: RoomCategoryView): string | null {
   if (roomCount === null) {
     return unitType === null || unitType === "room" ? null : unitTypeLabel(unitType);
   }
-  const [one, many] = UNIT_NOUN[unitType ?? "room"];
-  return `${figure(roomCount)} ${roomCount === 1 ? one : many}`;
+  return roomUnitsText(roomCount, unitType);
 }
 
 function joined(parts: readonly (string | null)[]): string {
@@ -158,15 +137,8 @@ export function roomSummary(room: RoomCategoryView): string {
   ]);
 }
 
-function dimensionsText({ lengthM, widthM, ceilingHeightM }: VenueView): string | null {
-  const floor =
-    lengthM !== null && widthM !== null ? `${figure(lengthM)} × ${figure(widthM)} m` : null;
-  const ceiling = ceilingHeightM === null ? null : `${figure(ceilingHeightM)} m ceiling`;
-  return floor && ceiling ? `${floor}, ${ceiling}` : (floor ?? ceiling);
-}
-
 function capacityText(count: number | null, meaning: string): string | null {
-  return count === null ? null : `${figure(count)} ${meaning}`;
+  return count === null ? null : `${figureText(count)} ${meaning}`;
 }
 
 function layoutsText(layouts: readonly VenueOtherLayout[] | null): string | null {
@@ -192,7 +164,7 @@ export function venueSummary(venue: VenueView): string {
     capacityText(venue.capacityBanquet, "seated"),
     capacityText(venue.capacityReception, "floating"),
     capacityText(venue.capacityTheatre, "theatre"),
-    dimensionsText(venue),
+    venueDimensionsText(venue),
     layoutsText(venue.otherLayouts),
     prefunction ? `pre-function ${prefunction}` : null,
   ]);

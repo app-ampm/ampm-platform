@@ -8,7 +8,7 @@ import { hasAtMostDecimals } from "../hotel-units.js";
  * docs/planning/hotel-information-form-plan.md §6.2): location and access, total event space, booking
  * terms, and food and beverage. Every field is nullable and optional. Name variants and the booking terms
  * are INTERNAL (decision 12): every staff profile reader gets them and no client view carries them. The
- * CLIENT ones reach the client views only when those grow (Slice 12).
+ * CLIENT ones reach the client hotel detail since Slice 12 (`hotel-detail-client.ts`).
  */
 
 /** Whether a wedding needs the whole hotel (HotelWeddingBuyoutPolicy in the Prisma schema; keep in step). */

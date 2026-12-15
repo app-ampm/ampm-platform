@@ -49,6 +49,8 @@ const GALLERY_SELECT = {
   id: true,
   kind: true,
   caption: true,
+  purpose: true,
+  subjectId: true,
   rightsStatus: true,
   thumbnailKey: true,
   webKey: true,
