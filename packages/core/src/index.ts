@@ -115,6 +115,12 @@ export {
 } from "./hotel-form/merge/merge-fields";
 export { textFlags } from "./hotel-form/merge/merge-text-flags";
 export {
+  hotelMergeFieldLabel,
+  HOTEL_MERGE_DECISION_LABELS,
+  HOTEL_MERGE_FIELD_LABELS,
+  HOTEL_MERGE_VERIFY_LABELS,
+} from "./hotel-form/merge/merge-labels";
+export {
   changesChannel,
   contactValue,
   type MergeContactValue,
