@@ -24,7 +24,11 @@ import {
 } from "./hotel-info-request-columns.js";
 import { HotelInfoRequestJournal, staffActor } from "./hotel-info-request-journal.js";
 import { addDays, hotelFormLinkUrl, mintLinkSecret } from "./hotel-info-request-link.js";
-import { HotelInfoRequestMailer, type LinkEmail } from "./hotel-info-request-mailer.js";
+import {
+  emailHotelName,
+  HotelInfoRequestMailer,
+  type LinkEmail,
+} from "./hotel-info-request-mailer.js";
 import { HotelInfoRequestReader, NO_SUCH_REQUEST } from "./hotel-info-request-reader.js";
 import { nextHotelInfoRequestReference } from "./hotel-info-request-reference.js";
 import { HotelInfoRequestsRepository, type RequestRow } from "./hotel-info-requests.repository.js";
@@ -57,11 +61,6 @@ function liveConflictOf(error: unknown): AppError | null {
   const text = `${error.message} ${JSON.stringify(error.meta ?? {})}`;
   const index = LIVE_INDEXES.find(([name]) => text.includes(name));
   return index ? errors.conflict(index[1]) : null;
-}
-
-/** The hotel's name as an email states it: the staff label, the catalogue's name, the proposed name. */
-function emailNameOf(row: RequestRow): string {
-  return row.displayLabel ?? row.hotel?.name ?? row.proposedName ?? row.reference;
 }
 
 /** A created request: its id, reference and hotel name, and the request as its transaction committed it. */
@@ -139,7 +138,7 @@ export class HotelInfoRequestIssueService {
       isTest: current.isTest,
       recipientEmail: current.recipientEmail,
       reference: current.reference,
-      hotelName: emailNameOf(current),
+      hotelName: emailHotelName(current),
       expiresAt: current.expiresAt,
       generation,
     };

@@ -273,6 +273,17 @@ export const CONFIG_REGISTRY = {
         text: "Hello,\n\nAMPM is asking for up-to-date information about {{hotelName}} (request {{reference}}). Please fill in the hotel information form through this secure link:\n{{link}}\n\nThe link works until {{expiresOn}}. Share it only with your hotel's management and the colleagues who help you fill in the form: anyone who has the link can take part.\n\nIf you were not expecting this email, you can ignore it.",
       },
     },
+    // A hotel information request's "changes requested" notice (plan §4.6), to the recipient AMPM
+    // entered. It carries the reference and the catalogue's hotel name or the staff label only: no link
+    // (the hotel reopens through the link already sent) and never text a hotel typed, so the review's
+    // note is read only in the form.
+    "hotel_form.changes": {
+      email: {
+        subject: "Changes requested on your hotel information form ({{reference}})",
+        html: "<p>Hello,</p>\n<p>AMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asked for some changes before it can be accepted.</p>\n<p>Please reopen the form through the secure link we already sent you, read the notes there, and submit it again.</p>\n<p>If you were not expecting this email, you can ignore it.</p>",
+        text: "Hello,\n\nAMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asked for some changes before it can be accepted.\n\nPlease reopen the form through the secure link we already sent you, read the notes there, and submit it again.\n\nIf you were not expecting this email, you can ignore it.",
+      },
+    },
     // The client sign-in code (D-147). DLT registers this text with {#var#} in place of {{code}}; the
     // code leads so phones can offer to fill it in. Keep the wording and the registered template equal.
     "auth.client_otp": {

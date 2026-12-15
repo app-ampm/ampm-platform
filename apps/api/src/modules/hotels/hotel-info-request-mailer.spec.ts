@@ -5,7 +5,11 @@ import type { AppLogger } from "../../common/logger.service.js";
 import type { ConfigService } from "../admin/config/config.service.js";
 import type { NotificationService } from "../admin/notification/notification.service.js";
 import type { HotelInfoRequestJournal } from "./hotel-info-request-journal.js";
-import { HotelInfoRequestMailer, type LinkEmail } from "./hotel-info-request-mailer.js";
+import {
+  type ChangesEmail,
+  HotelInfoRequestMailer,
+  type LinkEmail,
+} from "./hotel-info-request-mailer.js";
 import type { HotelInfoRequestsRepository } from "./hotel-info-requests.repository.js";
 
 /*
@@ -25,6 +29,14 @@ const email: LinkEmail = {
   expiresAt: new Date("2026-12-24T10:00:00.000Z"),
   url: "https://site.synthetic.example/hotel-form#k=hfl_synthetic-link-secret",
   generation: 1,
+};
+
+const changes: ChangesEmail = {
+  requestId: "0192f1a0-0000-7000-8000-0000000000b1",
+  isTest: false,
+  recipientEmail: "sales@synthetic-hotel.example",
+  reference: "HIR-2026-0001",
+  hotelName: "Synthetic Lake Hotel",
 };
 
 function build(mode: HotelFormMode, replyTo: string | null = null) {
@@ -154,5 +166,43 @@ describe("HotelInfoRequestMailer.sendLink", () => {
     const logged = JSON.stringify(logger.warn.mock.calls);
     expect(logged).not.toContain("sales@synthetic-hotel.example");
     expect(logged).not.toContain("hfl_");
+  });
+});
+
+describe("HotelInfoRequestMailer.sendChangesRequested", () => {
+  it("queues a notify-only email: the reference and hotel name, no link and no gate reference", async () => {
+    const { mailer, notifications } = build("on");
+    expect(await mailer.sendChangesRequested(changes)).toBe("queued");
+    expect(notifications.queue).toHaveBeenCalledWith({
+      recipientType: "external",
+      recipientId: changes.requestId,
+      recipientAddress: "sales@synthetic-hotel.example",
+      channel: "email",
+      eventType: "hotel_form.changes",
+      templateKey: "hotel_form.changes",
+      entityType: "hotel_info_request",
+      entityId: changes.requestId,
+      variables: { reference: "HIR-2026-0001", hotelName: "Synthetic Lake Hotel" },
+    });
+    const withReplyTo = build("on", "desk@ampm.example");
+    await withReplyTo.mailer.sendChangesRequested(changes);
+    expect(withReplyTo.notifications.queue).toHaveBeenCalledWith(
+      expect.objectContaining({ replyTo: "desk@ampm.example" }),
+    );
+  });
+
+  it("respects the kill switch: nothing off, nor test_only for a request that is not a test", async () => {
+    const off = build("off");
+    expect(await off.mailer.sendChangesRequested(changes)).toBe("mode_off");
+    const testOnly = build("test_only");
+    expect(await testOnly.mailer.sendChangesRequested(changes)).toBe("mode_test_only");
+    expect(await testOnly.mailer.sendChangesRequested({ ...changes, isTest: true })).toBe("queued");
+    expect(off.notifications.queue).not.toHaveBeenCalled();
+  });
+
+  it("answers failed, queuing nothing, when there is no recipient email", async () => {
+    const { mailer, notifications } = build("on");
+    expect(await mailer.sendChangesRequested({ ...changes, recipientEmail: null })).toBe("failed");
+    expect(notifications.queue).not.toHaveBeenCalled();
   });
 });

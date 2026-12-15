@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { staffPrincipal } from "../../policy/testing/staff-principal.js";
 import type { HotelInfoRequestJournal } from "./hotel-info-request-journal.js";
+import type { HotelInfoRequestMailer } from "./hotel-info-request-mailer.js";
 import type { HotelInfoRequestReader } from "./hotel-info-request-reader.js";
 import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
 import type {
@@ -37,18 +38,21 @@ function build(current: RequestRow) {
   };
   const journal = { event: vi.fn(async () => undefined), record: vi.fn(async () => undefined) };
   const reader = { detail: vi.fn(async () => ({})) };
+  const mailer = { sendChangesRequested: vi.fn(async () => "queued" as const) };
   const service = new HotelInfoRequestReviewService(
     repo as unknown as HotelInfoRequestsRepository,
     journal as unknown as HotelInfoRequestJournal,
     reader as unknown as HotelInfoRequestReader,
+    mailer as unknown as HotelInfoRequestMailer,
   );
-  return { service, repo, journal, reader };
+  return { service, repo, journal, reader, mailer };
 }
 
 describe("HotelInfoRequestReviewService", () => {
   it("claims a submitted request: in_review, the reviewer, its event and audit", async () => {
-    const { service, repo, journal, reader } = build(requestRow("submitted"));
+    const { service, repo, journal, reader, mailer } = build(requestRow("submitted"));
     await service.claim(REQUEST_ID, HT);
+    expect(mailer.sendChangesRequested).not.toHaveBeenCalled();
     expect(repo.updateIf).toHaveBeenCalledWith(
       REQUEST_ID,
       { statuses: ["submitted"] },
@@ -92,7 +96,7 @@ describe("HotelInfoRequestReviewService", () => {
 
   it("requests changes from submitted or in_review, storing the note", async () => {
     for (const status of ["submitted", "in_review"] as const) {
-      const { service, repo, journal } = build(requestRow(status));
+      const { service, repo, journal, mailer } = build(requestRow(status));
       await service.requestChanges(REQUEST_ID, { note: "Please add the bank details" }, HT);
       expect(repo.updateIf).toHaveBeenCalledWith(
         REQUEST_ID,
@@ -107,6 +111,10 @@ describe("HotelInfoRequestReviewService", () => {
       expect(journal.event, status).toHaveBeenCalledWith(
         expect.objectContaining({ eventType: "changes_requested" }),
         TX,
+      );
+      // The hotel is told, best-effort, and the note itself never travels in the email.
+      expect(mailer.sendChangesRequested, status).toHaveBeenCalledWith(
+        expect.objectContaining({ requestId: REQUEST_ID, reference: "HIR-2026-0007" }),
       );
     }
   });

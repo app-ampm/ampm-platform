@@ -16,6 +16,7 @@ import {
   type RequestEventDetail,
   staffActor,
 } from "./hotel-info-request-journal.js";
+import { emailHotelName, HotelInfoRequestMailer } from "./hotel-info-request-mailer.js";
 import { HotelInfoRequestReader, NO_SUCH_REQUEST } from "./hotel-info-request-reader.js";
 import { HotelInfoRequestsRepository, type RequestRow } from "./hotel-info-requests.repository.js";
 
@@ -34,6 +35,8 @@ interface MoveSpec {
   readonly detail?: RequestEventDetail;
   /** A further check under the lock before the write (the one-live-request rule of a reopen). */
   readonly guard?: (row: RequestRow, tx: Prisma.TransactionClient) => Promise<void>;
+  /** Run after the move commits, best-effort: notifying the hotel that changes were requested. */
+  readonly afterCommit?: (row: RequestRow) => Promise<void>;
 }
 
 /**
@@ -51,6 +54,7 @@ export class HotelInfoRequestReviewService {
     private readonly repo: HotelInfoRequestsRepository,
     private readonly journal: HotelInfoRequestJournal,
     private readonly reader: HotelInfoRequestReader,
+    private readonly mailer: HotelInfoRequestMailer,
   ) {}
 
   /** `POST …/:id/claim`: submitted → in_review, naming the reviewer. */
@@ -87,6 +91,7 @@ export class HotelInfoRequestReviewService {
       eventType: "changes_requested",
       refuse: (status) => `A ${status} request cannot be sent back for changes`,
       columns: (at) => ({ changesRequestedAt: at, changesRequestedNote: body.note }),
+      afterCommit: (row) => this.notifyChangesRequested(row),
     });
   }
 
@@ -126,12 +131,27 @@ export class HotelInfoRequestReviewService {
     }
   }
 
+  /**
+   * Tells the hotel changes were asked for (plan §4.6), best-effort after the move committed: a
+   * notify-only email with the reference and the hotel's name, never the review's note. Never throws.
+   */
+  private async notifyChangesRequested(row: RequestRow): Promise<void> {
+    await this.mailer.sendChangesRequested({
+      requestId: row.id,
+      isTest: row.isTest,
+      recipientEmail: row.recipientEmail,
+      reference: row.reference,
+      hotelName: emailHotelName(row),
+    });
+  }
+
   private async move(
     id: string,
     principal: Principal,
     spec: MoveSpec,
   ): Promise<HotelInfoRequestDetail> {
     const caller = toPolicyPrincipal(principal);
+    let moved: RequestRow | undefined;
     await this.repo.transaction(async (tx) => {
       const current = await this.repo.lockById(id, tx);
       if (!current) throw errors.notFound(NO_SUCH_REQUEST);
@@ -141,7 +161,9 @@ export class HotelInfoRequestReviewService {
       }
       if (spec.guard) await spec.guard(current, tx);
       await this.write(current, spec, principal, tx);
+      moved = current;
     });
+    if (spec.afterCommit && moved) await spec.afterCommit(moved);
     return this.reader.detail(id, principal);
   }
 
