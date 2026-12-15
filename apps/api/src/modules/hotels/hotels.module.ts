@@ -25,6 +25,8 @@ import { HotelInfoRequestMailer } from "./hotel-info-request-mailer.js";
 import { HotelInfoRequestReader } from "./hotel-info-request-reader.js";
 import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
 import { HotelInfoRequestRevoker } from "./hotel-info-request-revoker.js";
+import { HotelInfoRequestSubmissionRepository } from "./hotel-info-request-submission.repository.js";
+import { HotelInfoRequestSubmissionService } from "./hotel-info-request-submission.service.js";
 import { HotelInfoRequestsController } from "./hotel-info-requests.controller.js";
 import { HotelInfoRequestsRepository } from "./hotel-info-requests.repository.js";
 import { HotelInfoRequestsService } from "./hotel-info-requests.service.js";
@@ -107,6 +109,8 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelInfoRequestReviewService,
     HotelInfoRequestContributorsRepository,
     HotelInfoRequestContributorsService,
+    HotelInfoRequestSubmissionRepository,
+    HotelInfoRequestSubmissionService,
     HotelInfoRequestIssueService,
     HotelInfoRequestsService,
     HotelFormEmailGate,

@@ -25,6 +25,7 @@ import {
   type HotelInfoRequestRejectRequest,
   type HotelInfoRequestRevokeRequest,
   type HotelInfoRequestShareRecordRequest,
+  type HotelInfoRequestSubmissionView,
   type HotelInfoRequestUpdateRequest,
 } from "@ampm/core";
 import { z } from "zod";
@@ -37,6 +38,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
 import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
+import { HotelInfoRequestSubmissionService } from "./hotel-info-request-submission.service.js";
 import { HotelInfoRequestsService } from "./hotel-info-requests.service.js";
 
 const requestParam = z.object({ id: uuid }).strict();
@@ -67,6 +69,7 @@ export class HotelInfoRequestsController {
     private readonly issue: HotelInfoRequestIssueService,
     private readonly review: HotelInfoRequestReviewService,
     private readonly contributors: HotelInfoRequestContributorsService,
+    private readonly submissions: HotelInfoRequestSubmissionService,
   ) {}
 
   @Get("hotel-duplicate-hints")
@@ -117,6 +120,15 @@ export class HotelInfoRequestsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<HotelInfoRequestDetail> {
     return this.requests.get(params.id, principal);
+  }
+
+  @Get("info-requests/:id/submission")
+  @RequirePermission("hotels.info_requests.read")
+  submission(
+    @ZodParams(requestParam) params: RequestParam,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestSubmissionView> {
+    return this.submissions.read(params.id, principal);
   }
 
   @Patch("info-requests/:id")
