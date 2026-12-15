@@ -136,14 +136,18 @@ describe("HotelInfoRequestReviewService", () => {
     }
   });
 
-  it("reopens a merged request to changes_requested, clearing the status-only window", async () => {
+  it("reopens a merged request to changes_requested, clearing the status-only window and the old note", async () => {
     const { service, repo, journal } = build(requestRow("merged", HOTEL_ID));
     await service.reopen(REQUEST_ID, HT);
     expect(repo.findLiveForHotel).toHaveBeenCalledWith(HOTEL_ID, TX);
     expect(repo.updateIf).toHaveBeenCalledWith(
       REQUEST_ID,
       { statuses: ["merged"] },
-      expect.objectContaining({ status: "changes_requested", statusOnlyUntil: null }),
+      expect.objectContaining({
+        status: "changes_requested",
+        statusOnlyUntil: null,
+        changesRequestedNote: null,
+      }),
       TX,
     );
     expect(journal.event).toHaveBeenCalledWith(

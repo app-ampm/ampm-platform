@@ -90,7 +90,7 @@ export const hotelFormDraftRequest = z
     /**
      * The note staff wrote when they sent the request back for changes (the review's `request-changes`
      * move), so the hotel knows what to fix: only while the request is `changes_requested`, else null. A
-     * reopened request sent back without a note of its own carries the note it was last sent back with.
+     * reopen of a merged request clears it (it takes no note of its own), so a reopened request has none.
      */
     changesRequestedNote: z.string().nullable(),
   })

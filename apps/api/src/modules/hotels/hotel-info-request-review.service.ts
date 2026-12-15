@@ -110,14 +110,22 @@ export class HotelInfoRequestReviewService {
     });
   }
 
-  /** `POST …/:id/reopen`: merged → changes_requested, refused while another request is live for the hotel. */
+  /**
+   * `POST …/:id/reopen`: merged → changes_requested, refused while another request is live for the hotel.
+   * The note of the last request-changes round is cleared: the hotel reads it on the form (HF-07), and a
+   * reopen takes no note of its own, so the old one would ask for changes already made.
+   */
   reopen(id: string, principal: Principal): Promise<HotelInfoRequestDetail> {
     return this.move(id, principal, {
       from: ["merged"],
       to: "changes_requested",
       eventType: "reopened",
       refuse: (status) => `Only a merged request can be reopened, not a ${status} one`,
-      columns: (at) => ({ changesRequestedAt: at, statusOnlyUntil: null }),
+      columns: (at) => ({
+        changesRequestedAt: at,
+        changesRequestedNote: null,
+        statusOnlyUntil: null,
+      }),
       guard: (row, tx) => this.oneLiveRequest(row, tx),
     });
   }
