@@ -6,6 +6,7 @@ import {
   type HotelDuplicateHintReason,
   type HotelFormMode,
   type HotelInfoRequestActorKind,
+  type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
   type HotelInfoRequestEventView,
   type HotelInfoRequestKind,
@@ -58,6 +59,20 @@ const KIND_LABEL: Record<HotelInfoRequestKind, string> = {
 
 export function infoRequestKindLabel(kind: HotelInfoRequestKind): string {
   return KIND_LABEL[kind];
+}
+
+/** TW-99's chase buckets (D-188 §7): how the queue narrows to what needs chasing. */
+const CHASE_LABEL: Record<HotelInfoRequestChase, string> = {
+  no_code: "No code requested",
+  in_progress: "In progress",
+  submitted: "Submitted",
+  changes_requested: "Changes requested",
+  expiring_soon: "Expiring soon",
+  expired: "Expired",
+};
+
+export function infoRequestChaseLabel(chase: HotelInfoRequestChase): string {
+  return CHASE_LABEL[chase];
 }
 
 const CHANNEL_LABEL: Record<HotelInfoRequestShareChannel, string> = {

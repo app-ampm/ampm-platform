@@ -5,6 +5,7 @@ import {
   eventLine,
   expiryText,
   formModeNotice,
+  infoRequestChaseLabel,
   infoRequestHotelName,
   infoRequestStatusLabel,
   infoRequestStatusTone,
@@ -50,6 +51,13 @@ describe("a request's status", () => {
     expect(requestRowSummary(row)).toBe(
       "HIR-2026-0001, The Lakeside Palace, Udaipur, open, link expired, test request",
     );
+  });
+
+  it("names each TW-99 chase bucket in words", () => {
+    expect(infoRequestChaseLabel("no_code")).toBe("No code requested");
+    expect(infoRequestChaseLabel("in_progress")).toBe("In progress");
+    expect(infoRequestChaseLabel("expiring_soon")).toBe("Expiring soon");
+    expect(infoRequestChaseLabel("expired")).toBe("Expired");
   });
 });
 

@@ -1,4 +1,4 @@
-import { formatDay, type HotelInfoRequestSummaryView } from "@ampm/core";
+import { formatDay, HOTEL_FORM_SECTION_KEYS, type HotelInfoRequestSummaryView } from "@ampm/core";
 import { Stack, StatusChip, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
 
 import {
@@ -12,8 +12,8 @@ import {
 
 /*
  * TW-99's columns (D-188 §7): the hotel (the catalogue's name, or a new hotel's proposed name, with its
- * destination) and the reference, the status, the round, the link's expiry and when the request last
- * changed. Below 1024 the hotel, its reference and the status; each row stacks itself below 768.
+ * destination) and the reference, the status, the round, the link's expiry, the sections done and the
+ * last activity. Below 1024 the hotel, its reference and the status; each row stacks itself below 768.
  */
 
 type Column = DataTableColumn<HotelInfoRequestSummaryView>;
@@ -84,13 +84,24 @@ const LINK: Column = {
   ),
 };
 
-const UPDATED: Column = {
-  key: "updated",
-  header: "Last change",
+const SECTIONS: Column = {
+  key: "sections",
+  header: "Sections",
+  width: 110,
+  render: (request) => (
+    <Text variant="data" testID="request-sections-done">
+      {request.sectionsDone} / {HOTEL_FORM_SECTION_KEYS.length}
+    </Text>
+  ),
+};
+
+const ACTIVITY: Column = {
+  key: "activity",
+  header: "Last activity",
   width: 130,
   align: "end",
   render: (request) => (
-    <Text variant="data">{formatDay(request.updatedAt, { style: "data" })}</Text>
+    <Text variant="data">{formatDay(request.lastActivityAt, { style: "data" })}</Text>
   ),
 };
 
@@ -104,7 +115,8 @@ export const REQUEST_DESKTOP_COLUMNS: readonly Column[] = [
   STATUS,
   KIND,
   LINK,
-  UPDATED,
+  SECTIONS,
+  ACTIVITY,
 ];
 
 /** The columns for this window. */

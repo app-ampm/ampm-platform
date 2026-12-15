@@ -132,6 +132,7 @@ function listQuery(filters: RequestFilters, canMakeTests: boolean) {
   return {
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.kind ? { kind: filters.kind } : {}),
+    ...(filters.chase ? { chase: filters.chase } : {}),
     ...(canMakeTests && filters.includeTests ? { includeTests: true } : {}),
   };
 }
