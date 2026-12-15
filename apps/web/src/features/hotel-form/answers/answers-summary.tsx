@@ -1,9 +1,12 @@
 import Link from "next/link";
 
 import {
+  answerLinesOf,
   HOTEL_FORM_SECTION_KEYS,
+  type AnswerLine,
   type HotelFormDraftSections,
   type HotelFormSectionKey,
+  type SectionAnswerLines,
 } from "@ampm/core";
 import { cn, flatTintStyles, linkLabelStyles, linkStyles, textStyles } from "@ampm/ui/styles";
 
@@ -15,7 +18,6 @@ import { SECTION_TONE, sectionStatusOf } from "../section-status";
 import type { HeldPending } from "../sections/held-section";
 import type { HeldStatuses } from "../sections/held-sections";
 import { SECTION_TITLES, SECTIONS_COPY } from "../sections-copy";
-import { answerLinesOf, type AnswerLine, type SectionAnswerLines } from "./answer-lines";
 import { ANSWERS_COPY as COPY } from "./answers-copy";
 
 /** The summary's heading id: the page's h2 over the seven sections. */

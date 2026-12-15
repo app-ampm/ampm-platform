@@ -1,13 +1,10 @@
-import {
-  HOTEL_CUISINE_OTHER,
-  HOTEL_FACILITY_OTHER,
-  type HotelFormArea,
-  type HotelFormSectionAnswers,
-  type HotelFormSectionKey,
-} from "@ampm/core";
-
-import { SECTIONS_COPY } from "../sections-copy";
-import { capacityText, numberText } from "../sections/field-values";
+import { HOTEL_CUISINE_OTHER } from "../schemas/config.js";
+import type { HotelFormArea } from "../schemas/hotel-form-fields.js";
+import { HOTEL_FACILITY_OTHER } from "../schemas/hotel-form-options.js";
+import type { HotelFormSectionKey } from "../schemas/hotel-form-section-keys.js";
+import type { HotelFormSectionAnswers } from "../schemas/hotel-form-sections.js";
+import { ANSWERS_COPY as COPY, REFRESH_NO_LONGER_OFFERED } from "./answer-copy.js";
+import { capacityText, layoutGuestsText, numberText } from "./answer-format.js";
 import {
   BOOKING_FIELDS_COPY as BOOKING,
   COMMON_FIELDS_COPY as COMMON,
@@ -17,15 +14,13 @@ import {
   PROPERTY_FIELDS_COPY as PROPERTY,
   ROOM_FIELDS_COPY as ROOM,
   VENUE_FIELDS_COPY as VENUE,
-} from "../sections/section-fields-copy";
-import { layoutGuestsText } from "../sections/venues.form";
-import { ANSWERS_COPY as COPY } from "./answers-copy";
+} from "./field-copy.js";
 
 /*
- * A section's saved answers in words (D-190 §5): what HF-06's summary and HF-07's read-only answers show.
- * Only what was answered, in the order and the words the section asks it; a contact, room or venue under
- * its own heading. A pair whose other half is not given yet (an area's unit alone) is no answer here: the
- * review page's missing items name it.
+ * A section's saved answers in words (D-190 §5): what HF-06's summary, HF-07's read-only answers and the
+ * staff review (plan §4.6) show. Only what was answered, in the order and the words the section asks it; a
+ * contact, room or venue under its own heading. A pair whose other half is not given yet (an area's unit
+ * alone) is no answer here: the review page's missing items name it.
  */
 
 /** One answered question: its words, and the answer as the page shows it. */
@@ -97,7 +92,7 @@ const choiceOf = (
 const BUYOUT = { required: COMMON.yes, not_required: COMMON.no, depends: COMMON.depends };
 const PARALLEL = { allowed: COMMON.yes, not_allowed: COMMON.no, depends: COMMON.depends };
 
-const refreshNote = (note: Text) => answered([SECTIONS_COPY.refresh.noLongerOffered, note]);
+const refreshNote = (note: Text) => answered([REFRESH_NO_LONGER_OFFERED, note]);
 
 /** Rows with any answer, each under its heading; a blank row is left out. */
 const groupsOf = (groups: readonly AnswerGroup[]): AnswerGroup[] =>

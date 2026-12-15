@@ -26,6 +26,7 @@ import {
 import { useRequestColumns } from "./info-requests-table.columns";
 import { requestRowSummary } from "./info-requests.format";
 import { RequestDetailSheet } from "./request-detail-sheet";
+import { hasSubmission } from "./review-moves";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
 
 type Row = HotelInfoRequestSummaryView;
@@ -132,7 +133,31 @@ function listQuery(filters: RequestFilters, canMakeTests: boolean) {
   return {
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.kind ? { kind: filters.kind } : {}),
+    ...(filters.chase ? { chase: filters.chase } : {}),
     ...(canMakeTests && filters.includeTests ? { includeTests: true } : {}),
+  };
+}
+
+/**
+ * Where a row opens: a request the hotel has submitted on the staff review screen (TW-100), a new hotel's —
+ * which has no record yet — on a sheet, and any other on its hotel's record, where the request panel acts
+ * on it.
+ */
+function useOpenRequest(onNewHotel: (row: Row) => void) {
+  const router = useRouter();
+  return (request: Row): void => {
+    if (hasSubmission(request.status)) {
+      router.push({
+        pathname: "/hotels-admin/requests/[requestId]",
+        params: { requestId: request.id },
+      });
+      return;
+    }
+    if (request.hotelId === null) return onNewHotel(request);
+    router.push({
+      pathname: "/hotels-admin/[hotelId]/details",
+      params: { hotelId: request.hotelId },
+    });
   };
 }
 
@@ -142,27 +167,21 @@ export interface InfoRequestsScreenProps {
 
 /**
  * TW-99 Information requests, the skeleton (D-188 §7; plan §8): every hotel information request, newest
- * first, 50 a page, filtered by status and round; the Super Admin may show the test requests, left out by
- * default. A row opens its hotel's record, where the request panel acts on it; a new hotel's request,
- * which has no record yet, opens on a sheet. Readers of `hotels.info_requests.read`; gated server-side.
+ * first, 50 a page, filtered by status, round and the chase bucket; the Super Admin may show the test
+ * requests, left out by default. A request the hotel has submitted opens the staff review (TW-100); a new
+ * hotel's request, which has no record yet, opens on a sheet; any other opens its hotel's record, where the
+ * request panel acts on it. Readers of `hotels.info_requests.read`; gated server-side.
  *
  *   <InfoRequestsScreen tabBar={<AppTabBar />} />
  */
 export function InfoRequestsScreen({ tabBar }: InfoRequestsScreenProps) {
-  const router = useRouter();
   const { canMakeTests, canUpdate } = useInfoRequestPermissions();
   const [filters, setFilters] = useState<RequestFilters>(NO_REQUEST_FILTERS);
   const requests = useHotelInfoRequests(listQuery(filters, canMakeTests), {
     keepPreviousData: true,
   });
   const [opened, setOpened] = useState<Row | null>(null);
-  const open = (request: Row): void => {
-    if (request.hotelId === null) return setOpened(request);
-    router.push({
-      pathname: "/hotels-admin/[hotelId]/details",
-      params: { hotelId: request.hotelId },
-    });
-  };
+  const open = useOpenRequest(setOpened);
   return (
     <Screen width="wide" tabBar={tabBar} header={<RequestsHeader />}>
       <Stack gap={6}>

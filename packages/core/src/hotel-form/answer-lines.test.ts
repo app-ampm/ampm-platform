@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { answerLinesOf } from "./answer-lines";
 
-/* A section's saved answers in words (HF-06's summary, HF-07's read-only answers; D-190 §5). */
+/* A section's saved answers in words (HF-06's summary, HF-07's read-only answers, the staff review; D-190 §5). */
 
 const ROW_A = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 const ROW_B = "0192f3a0-7d3e-7b1a-9c2f-0000000000b2";

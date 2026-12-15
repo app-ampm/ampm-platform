@@ -68,12 +68,29 @@ beforeEach(() => {
 describe("InfoRequestsScreen (TW-99)", () => {
   it("lists the requests and opens a hotel's record from its row", async () => {
     await renderWithApi(<InfoRequestsScreen />, queueApi().fetch);
+    // TW-99's columns show sections done out of the seven and the last activity.
+    expect((await screen.findAllByTestId("request-sections-done"))[0]).toHaveTextContent("0 / 7");
     await fireEvent.press(
       await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, open"),
     );
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/details",
       params: { hotelId: LIVE.hotelId },
+    });
+  });
+
+  it("opens the staff review from a request the hotel has submitted", async () => {
+    const submitted = requestSummaryFixture({ status: "submitted" });
+    await renderWithApi(
+      <InfoRequestsScreen />,
+      queueApi(["HT"], () => ({ items: [submitted], nextCursor: null })).fetch,
+    );
+    await fireEvent.press(
+      await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, submitted"),
+    );
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/requests/[requestId]",
+      params: { requestId: submitted.id },
     });
   });
 
@@ -91,7 +108,7 @@ describe("InfoRequestsScreen (TW-99)", () => {
     expect(screen.queryByTestId("request-actions")).toBeNull();
   });
 
-  it("asks the API for the status and round chosen, and for every request again", async () => {
+  it("asks the API for the status, round and chase chosen, and for every request again", async () => {
     const api = queueApi();
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
     await screen.findByTestId("requests-table");
@@ -99,8 +116,12 @@ describe("InfoRequestsScreen (TW-99)", () => {
     await waitFor(() => expect(api.inbox).toContain("?status=submitted"));
     await fireEvent.press(screen.getByTestId("requests-kind-refresh"));
     await waitFor(() => expect(api.inbox).toContain("?status=submitted&kind=refresh"));
+    await fireEvent.press(screen.getByTestId("requests-chase-expiring_soon"));
+    await waitFor(() =>
+      expect(api.inbox).toContain("?status=submitted&kind=refresh&chase=expiring_soon"),
+    );
     await fireEvent.press(screen.getByTestId("requests-status-all"));
-    await waitFor(() => expect(api.inbox).toContain("?kind=refresh"));
+    await waitFor(() => expect(api.inbox).toContain("?kind=refresh&chase=expiring_soon"));
   });
 
   it("lets the Super Admin show the test requests", async () => {

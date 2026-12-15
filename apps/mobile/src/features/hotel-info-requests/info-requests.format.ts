@@ -5,7 +5,9 @@ import {
   type HotelDuplicateHint,
   type HotelDuplicateHintReason,
   type HotelFormMode,
+  type HotelFormPhotoPermission,
   type HotelInfoRequestActorKind,
+  type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
   type HotelInfoRequestEventView,
   type HotelInfoRequestKind,
@@ -51,6 +53,27 @@ export function infoRequestStatusTone(status: HotelInfoRequestStatus): StatusTon
   return STATUS_TONE[status];
 }
 
+const PHOTO_PERMISSION_LABEL: Record<HotelFormPhotoPermission, string> = {
+  yes: "Photos: permission given",
+  no: "Photos: permission declined",
+  none: "Photos: not answered",
+};
+
+const PHOTO_PERMISSION_TONE: Record<HotelFormPhotoPermission, StatusTone> = {
+  yes: "success",
+  no: "warning",
+  none: "neutral",
+};
+
+/** The submitter's answer to 7.5 (`photoPermission`) as a review chip reads it (TW-100). */
+export function infoRequestPhotoPermissionLabel(permission: HotelFormPhotoPermission): string {
+  return PHOTO_PERMISSION_LABEL[permission];
+}
+
+export function infoRequestPhotoPermissionTone(permission: HotelFormPhotoPermission): StatusTone {
+  return PHOTO_PERMISSION_TONE[permission];
+}
+
 const KIND_LABEL: Record<HotelInfoRequestKind, string> = {
   onboarding: "Onboarding",
   refresh: "Refresh",
@@ -58,6 +81,20 @@ const KIND_LABEL: Record<HotelInfoRequestKind, string> = {
 
 export function infoRequestKindLabel(kind: HotelInfoRequestKind): string {
   return KIND_LABEL[kind];
+}
+
+/** TW-99's chase buckets (D-188 §7): how the queue narrows to what needs chasing. */
+const CHASE_LABEL: Record<HotelInfoRequestChase, string> = {
+  no_code: "No code requested",
+  in_progress: "In progress",
+  submitted: "Submitted",
+  changes_requested: "Changes requested",
+  expiring_soon: "Expiring soon",
+  expired: "Expired",
+};
+
+export function infoRequestChaseLabel(chase: HotelInfoRequestChase): string {
+  return CHASE_LABEL[chase];
 }
 
 const CHANNEL_LABEL: Record<HotelInfoRequestShareChannel, string> = {
