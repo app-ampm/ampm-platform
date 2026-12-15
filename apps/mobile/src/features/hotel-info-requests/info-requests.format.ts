@@ -5,6 +5,7 @@ import {
   type HotelDuplicateHint,
   type HotelDuplicateHintReason,
   type HotelFormMode,
+  type HotelFormPhotoPermission,
   type HotelInfoRequestActorKind,
   type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
@@ -50,6 +51,27 @@ export function infoRequestStatusLabel(status: HotelInfoRequestStatus): string {
 
 export function infoRequestStatusTone(status: HotelInfoRequestStatus): StatusTone {
   return STATUS_TONE[status];
+}
+
+const PHOTO_PERMISSION_LABEL: Record<HotelFormPhotoPermission, string> = {
+  yes: "Photos: permission given",
+  no: "Photos: permission declined",
+  none: "Photos: not answered",
+};
+
+const PHOTO_PERMISSION_TONE: Record<HotelFormPhotoPermission, StatusTone> = {
+  yes: "success",
+  no: "warning",
+  none: "neutral",
+};
+
+/** The submitter's answer to 7.5 (`photoPermission`) as a review chip reads it (TW-100). */
+export function infoRequestPhotoPermissionLabel(permission: HotelFormPhotoPermission): string {
+  return PHOTO_PERMISSION_LABEL[permission];
+}
+
+export function infoRequestPhotoPermissionTone(permission: HotelFormPhotoPermission): StatusTone {
+  return PHOTO_PERMISSION_TONE[permission];
 }
 
 const KIND_LABEL: Record<HotelInfoRequestKind, string> = {

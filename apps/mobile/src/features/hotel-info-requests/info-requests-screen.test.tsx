@@ -79,6 +79,21 @@ describe("InfoRequestsScreen (TW-99)", () => {
     });
   });
 
+  it("opens the staff review from a request the hotel has submitted", async () => {
+    const submitted = requestSummaryFixture({ status: "submitted" });
+    await renderWithApi(
+      <InfoRequestsScreen />,
+      queueApi(["HT"], () => ({ items: [submitted], nextCursor: null })).fetch,
+    );
+    await fireEvent.press(
+      await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, submitted"),
+    );
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/requests/[requestId]",
+      params: { requestId: submitted.id },
+    });
+  });
+
   it("shows a new hotel's proposed name and destination, and opens its request on a sheet", async () => {
     await renderWithApi(<InfoRequestsScreen />, queueApi(["PM"]).fetch);
     const row = await screen.findByLabelText("HIR-2026-0002, The Desert Fort, Jaisalmer, open");

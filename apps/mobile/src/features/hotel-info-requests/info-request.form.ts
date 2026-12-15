@@ -1,5 +1,6 @@
 import {
   formatDay,
+  HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX,
   HOTEL_INFO_REQUEST_EXTEND_DAYS_MAX,
   HOTEL_INFO_REQUEST_TEXT_MAX,
   hotelInfoRequestCreateRequest,
@@ -286,6 +287,26 @@ export function revokeReasonError(reason: string): string | undefined {
   if (text === "") return "Say why the request is revoked";
   if (text.length > HOTEL_INFO_REQUEST_TEXT_MAX) {
     return `Keep the reason to ${HOTEL_INFO_REQUEST_TEXT_MAX.toLocaleString("en-IN")} characters at most`;
+  }
+  return undefined;
+}
+
+/** Why a reject cannot go yet: its internal reason is required (RESTRICTED-NOTES). */
+export function rejectReasonError(reason: string): string | undefined {
+  const text = reason.trim();
+  if (text === "") return "Say why the request is rejected";
+  if (text.length > HOTEL_INFO_REQUEST_TEXT_MAX) {
+    return `Keep the reason to ${HOTEL_INFO_REQUEST_TEXT_MAX.toLocaleString("en-IN")} characters at most`;
+  }
+  return undefined;
+}
+
+/** Why a request-changes cannot go yet: the note the hotel reads is required (TW-100). */
+export function changesNoteError(note: string): string | undefined {
+  const text = note.trim();
+  if (text === "") return "Say what the hotel should change";
+  if (text.length > HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX) {
+    return `Keep the note to ${HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX.toLocaleString("en-IN")} characters at most`;
   }
   return undefined;
 }

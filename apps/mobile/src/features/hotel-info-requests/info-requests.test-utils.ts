@@ -1,9 +1,12 @@
+import { hotelFormRevisionAnswersOf } from "@ampm/core";
+
 import type {
   HotelDuplicateHint,
   HotelDuplicateLiveRequest,
   HotelInfoRequestEventView,
   HotelInfoRequestFullView,
   HotelInfoRequestLinkIssued,
+  HotelInfoRequestSubmissionView,
   HotelInfoRequestSummaryView,
 } from "@ampm/core";
 
@@ -105,6 +108,35 @@ export function requestFullFixture(
     // Far ahead: whether Extend is offered reads the clock, so it stays offered whatever day tests run.
     extendableUntil: "2099-02-22T10:00:00.000Z",
     events: [requestEventFixture()],
+    ...overrides,
+  };
+}
+
+export const CONTRIBUTOR_ID = "018f0000-0000-7000-8000-0000000c2301";
+
+/**
+ * The read-only submission the staff review opens (TW-100): the submitted revision (every section empty by
+ * default), the header chips, one contributor and no corrections. A holder of the update key only; synthetic.
+ */
+export function requestSubmissionFixture(
+  overrides: Partial<HotelInfoRequestSubmissionView> = {},
+): HotelInfoRequestSubmissionView {
+  return {
+    requestId: REQUEST_ID,
+    revision: 1,
+    submittedAt: AT,
+    answers: hotelFormRevisionAnswersOf({}),
+    photoPermission: "yes",
+    mobileChecked: true,
+    contributors: [
+      {
+        id: CONTRIBUTOR_ID,
+        fullName: "Asha Rao",
+        designation: "General Manager",
+        mobileChecked: true,
+      },
+    ],
+    corrections: [],
     ...overrides,
   };
 }
