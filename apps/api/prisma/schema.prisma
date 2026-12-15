@@ -2545,6 +2545,23 @@ model BookingMilestone {
 
 // ---------------------------------------------------------------- Module N — documents and media
 
+/// What a hotel photo shows (D-200; plan §6.2).
+enum MediaPurpose {
+  property
+  room
+  venue
+  dining
+  floor_plan
+  amenity
+  other
+}
+
+/// The kind of row a photo shows: a room category or a venue of its hotel (D-200).
+enum MediaSubjectType {
+  room
+  venue
+}
+
 enum MediaOwnerType {
   hotel
   destination
@@ -2609,6 +2626,11 @@ model MediaAsset {
   // (a CHECK, D-197 §1): a hotel person is never a `users` row.
   uploadedBy             String?           @map("uploaded_by") @db.Uuid
   intakeFileId           String?           @map("intake_file_id") @db.Uuid
+  /// What the photo shows, and the room or venue it shows (D-200; plan §6.2). A subject only with purpose
+  /// room or venue, and of that kind (CHECK media_assets_subject_fit).
+  purpose                MediaPurpose?
+  subjectType            MediaSubjectType? @map("subject_type")
+  subjectId              String?           @map("subject_id") @db.Uuid
   // The upload-claim timestamp (feature 9.3 slice 5c): an upload holds it to serialize concurrent uploads
   // to this asset; null when no upload is in flight. A compare-and-swap acquires it (with a stale-steal TTL).
   uploadStartedAt        DateTime?         @map("upload_started_at") @db.Timestamptz(6)
@@ -2622,6 +2644,7 @@ model MediaAsset {
   @@index([ownerType, ownerId, sortOrder])
   @@index([scanStatus])
   @@index([intakeFileId])
+  @@index([subjectId])
   @@index([deletedAt])
   @@map("media_assets")
 }

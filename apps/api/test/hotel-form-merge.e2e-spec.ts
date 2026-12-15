@@ -1,10 +1,9 @@
-import type { HotelMergeItem, HotelMergePreview, HotelReviewDraft } from "@ampm/core";
+import type { HotelMergePreview } from "@ampm/core";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { fixture } from "./hotel-documents-suite.js";
@@ -18,7 +17,8 @@ import {
   type FormSuite,
 } from "./hotel-form-suite.js";
 import { fileCalls, fileRegistration } from "./hotel-form-files-suite.js";
-import { newSuiteHotel, requestCalls, secretOf, type Role } from "./hotel-info-requests-suite.js";
+import { decideAll, decider, mergeCalls } from "./hotel-form-merge-suite.js";
+import { newSuiteHotel, requestCalls, secretOf } from "./hotel-info-requests-suite.js";
 
 /*
  * The merge of a hotel's form into the catalogue, end to end (D-198; plan §4.6, §7.2), against the test
@@ -33,32 +33,8 @@ describe("Merging a hotel form (e2e, D-198)", () => {
   const form = draftCalls(() => suite);
   const staff = requestCalls(() => suite);
 
-  function mergeCalls() {
-    const http = () => request(suite.app.getHttpServer());
-    const as = (role: Role) => suite.bearer[role];
-    const base = (id: string) => `/hotels-admin/info-requests/${id}`;
-    return {
-      claim: (role: Role, id: string) =>
-        http()
-          .post(`${base(id)}/claim`)
-          .set("Authorization", as(role)),
-      preview: (role: Role, id: string) =>
-        http()
-          .post(`${base(id)}/merge-preview`)
-          .set("Authorization", as(role)),
-      saveDraft: (role: Role, id: string, body: object) =>
-        http()
-          .put(`${base(id)}/review-draft`)
-          .set("Authorization", as(role))
-          .send(body),
-      merge: (role: Role, id: string, body: object) =>
-        http()
-          .post(`${base(id)}/merge`)
-          .set("Authorization", as(role))
-          .send(body),
-    };
-  }
-  const calls = mergeCalls();
+  const calls = mergeCalls(() => suite);
+  const decide = decider(() => suite);
 
   const files = fileCalls(() => suite);
   let storageDir: string;
@@ -100,40 +76,6 @@ describe("Merging a hotel form (e2e, D-198)", () => {
     const id: string = created.body.data.request.id;
     await calls.claim("ht", id).expect(200);
     return { id, hotelId };
-  }
-
-  /** The option a test reviewer picks for an undecided item. */
-  function pick(item: HotelMergeItem): HotelMergeItem["options"][number] | undefined {
-    return (["take", "create", "adopt"] as const).find((option) => item.options.includes(option));
-  }
-
-  /** A draft deciding every undecided item, the first new contact made primary. */
-  function decideAll(
-    preview: HotelMergePreview,
-    extra: Partial<HotelReviewDraft> = {},
-  ): HotelReviewDraft {
-    const decisions: HotelReviewDraft["decisions"] = {};
-    const isNew = preview.hotelId === null;
-    const open = preview.items.filter(
-      (entry) => entry.resolved === null || (isNew && entry.kind === "contact"),
-    );
-    for (const item of open) {
-      const decision = item.resolved ?? pick(item);
-      if (decision === undefined) continue;
-      const isPrimary = item.kind === "contact" && decision === "create" && isNew;
-      decisions[item.key] = { decision, valueHash: item.valueHash, makePrimary: isPrimary || null };
-    }
-    return { decisions, verify: ["profile"], ...extra };
-  }
-
-  /** Saves a draft over the preview's version and answers the preview it returns. */
-  async function decide(
-    id: string,
-    extra: Partial<HotelReviewDraft> = {},
-  ): Promise<HotelMergePreview> {
-    const before: HotelMergePreview = (await calls.preview("ht", id).expect(200)).body.data;
-    const body = { baseVersion: before.reviewVersion, draft: decideAll(before, extra) };
-    return (await calls.saveDraft("ht", id, body).expect(200)).body.data;
   }
 
   it("merges a new hotel: a draft hotel, its contact, a verification, the log, and the merged request", async () => {

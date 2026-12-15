@@ -8,12 +8,14 @@ import {
   targetOf,
 } from "./merge-contact-items";
 import { TOTAL_EVENT_SPACE } from "./merge-fields";
-import type { MergeContact } from "./merge-types";
+import { rowWrites, type MergePhotoWrite, type MergeRowWrite } from "./merge-row-writes";
+import type { MergeInput } from "./merge-types";
 
 /*
- * What a planned merge writes (D-198; plan §4.6 Apply): the hotel's columns, each contact to add or
- * update, each file to adopt or decline, and one change-log entry per field decided. Derived from the
- * plan's items alone, so the API writes exactly what the preview showed.
+ * What a planned merge writes (D-198, D-200; plan §4.6 Apply): the hotel's columns, each contact, room
+ * and venue to add or update, each document and photo to adopt or decline, and one change-log entry per
+ * field decided. Derived from the plan's items and what they were planned on, so the API writes exactly
+ * what the preview showed.
  */
 
 /** One field's change-log entry: Keep is logged too, with the value it kept. */
@@ -50,7 +52,12 @@ export interface MergeWrites {
   readonly fieldChanges: readonly MergeFieldChange[];
   readonly contacts: readonly MergeContactWrite[];
   readonly files: readonly MergeFileWrite[];
+  readonly rows: readonly MergeRowWrite[];
+  readonly photos: readonly MergePhotoWrite[];
 }
+
+/** What the writes read beside the items: the hotel's live contacts and rows, the revision's files. */
+export type MergeWriteSource = Pick<MergeInput, "contacts" | "rooms" | "venues" | "files">;
 
 function valueOf(item: HotelMergeItem): unknown {
   return item.resolved === "edit" ? (item.decision?.value ?? null) : item.incoming;
@@ -111,11 +118,11 @@ function fieldWrites(items: readonly HotelMergeItem[]) {
 
 function contactWrite(
   item: HotelMergeItem,
-  contacts: readonly MergeContact[],
+  contacts: MergeWriteSource["contacts"],
 ): MergeContactWrite | null {
   if (item.kind !== "contact" || (item.resolved !== "create" && item.resolved !== "take"))
     return null;
-  const candidates = contacts.filter((contact) => item.match?.contactIds.includes(contact.id));
+  const candidates = contacts.filter((contact) => item.match?.ids.includes(contact.id));
   const target = item.resolved === "take" ? targetOf(item.decision, candidates) : null;
   const before = target === null ? null : contactValue(target);
   const incoming = entriesOf(item.incoming);
@@ -145,19 +152,20 @@ function str(value: unknown): string | null {
  * The writes a plan's items make.
  *
  * @example
- * const writes = mergeWrites(plan.items, contacts);
+ * const writes = mergeWrites(plan.items, input);
  * Object.keys(writes.hotel); // the columns the merge changes
  */
 export function mergeWrites(
   items: readonly HotelMergeItem[],
-  contacts: readonly MergeContact[],
+  source: MergeWriteSource,
 ): MergeWrites {
   const { hotel, changes } = fieldWrites(items);
   return {
     hotel,
     fieldChanges: changes,
+    ...rowWrites(items, source),
     contacts: items.flatMap((item) => {
-      const write = contactWrite(item, contacts);
+      const write = contactWrite(item, source.contacts);
       return write === null ? [] : [write];
     }),
     files: items.flatMap((item) =>

@@ -163,6 +163,12 @@ export {
   useUpdateVenue,
 } from "./hooks/use-hotel-subresources";
 export {
+  useRetireHotelRow,
+  useSetPhotoSubject,
+  type PhotoSubjectInput,
+  type RetireHotelRowInput,
+} from "./hooks/use-hotel-rows";
+export {
   rateCardsQueryKey,
   useAddRateItem,
   useCreateRateCard,

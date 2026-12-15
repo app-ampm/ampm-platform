@@ -1,11 +1,12 @@
 import { normaliseEmail, normaliseRowName } from "./hotel-change-set.js";
+import type { HotelVenueType } from "./schemas/hotels.js";
 import { normaliseHotelPhone } from "./hotel-phone.js";
 
 /*
  * Row matching for HotelChangeSet (D-178, D-181; docs/planning/hotel-information-form-plan.md §4.6, §4.8):
- * which stored room, venue or contact an incoming one is. Exact matches on normalised keys only; similar
- * names and venue-type suggestions wait for the form's merge (Slice 11). A match is never a rename: the
- * caller keeps the stored name. Pure, so the imports and the merge share it.
+ * which stored room, venue or contact an incoming one is. The imports match on normalised keys only; the
+ * form's merge also suggests similar names and a venue type from a name (D-200). A match is never a
+ * rename: the caller keeps the stored name. Pure, so the imports and the merge share it.
  */
 
 /** A stored room or venue as matched: anything with a name. */
@@ -126,4 +127,87 @@ export function matchContact<C extends HotelMatchableContact>(
       : { match: "ambiguous", by, contacts: hits };
   }
   return { match: "none" };
+}
+
+/** How many letters two names may differ by and still be similar, for names of at least 5 letters. */
+const SIMILAR_EDITS = 2;
+/** The most similar names suggested for one incoming name. */
+const SIMILAR_MAX = 5;
+
+/** The fewest single-letter edits that turn one text into another (Levenshtein). */
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current.push(
+        Math.min((previous[j] ?? 0) + 1, (current[j - 1] ?? 0) + 1, (previous[j - 1] ?? 0) + cost),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length] ?? 0;
+}
+
+const wordsOf = (key: string): Set<string> => new Set(key.split(" ").filter((word) => word !== ""));
+
+/** Whether two normalised names are close: one holds the other, they share most words, or a typo apart. */
+function isSimilarKey(a: string, b: string): boolean {
+  if (a === b) return false;
+  const shorter = a.length <= b.length ? a : b;
+  const longer = shorter === a ? b : a;
+  if (shorter.length >= 4 && longer.includes(shorter)) return true;
+  const [wordsA, wordsB] = [wordsOf(a), wordsOf(b)];
+  const shared = [...wordsA].filter((word) => wordsB.has(word)).length;
+  if (shared > 0 && shared * 2 >= Math.min(wordsA.size, wordsB.size) + 1) return true;
+  return shorter.length >= 5 && editDistance(a, b) <= SIMILAR_EDITS;
+}
+
+/**
+ * A hotel's live rows whose names are similar to an incoming name but not the same (D-200): what the
+ * merge suggests when no row has the name exactly. At most five, closest first.
+ *
+ * @example
+ * similarRows([{ id: "r1", name: "Lake View Suite" }], "Lakeview Suite"); // [{ id: "r1", … }]
+ */
+export function similarRows<R extends HotelNamedRow>(
+  existingLiveRows: readonly R[],
+  incomingName: string,
+): R[] {
+  const key = normaliseRowName(incomingName);
+  return existingLiveRows
+    .map((row) => ({ row, key: normaliseRowName(row.name) }))
+    .filter((entry) => isSimilarKey(key, entry.key))
+    .sort((a, b) => editDistance(key, a.key) - editDistance(key, b.key))
+    .slice(0, SIMILAR_MAX)
+    .map((entry) => entry.row);
+}
+
+/** Words in a venue's name that suggest its type, tried in this order. */
+const VENUE_TYPE_WORDS: readonly (readonly [HotelVenueType, RegExp])[] = [
+  ["amphitheatre", /amphi/],
+  ["ballroom", /ballroom|banquet|\bhall\b|durbar|darbar/],
+  ["meeting_room", /meeting|board ?room|conference|business centre/],
+  ["rooftop", /roof/],
+  ["poolside", /pool/],
+  ["beach", /beach|shore/],
+  ["courtyard", /courtyard|aangan|angan|chowk/],
+  ["terrace", /terrace|deck/],
+  ["lawn", /lawn/],
+  ["garden", /garden|bagh/],
+  ["lounge", /lounge|\bbar\b/],
+];
+
+/**
+ * The venue type a venue's name suggests, or null (D-200): offered to the reviewer, never applied
+ * unasked.
+ *
+ * @example
+ * suggestVenueType("The Royal Ballroom"); // "ballroom"
+ * suggestVenueType("Sunset Point"); // null
+ */
+export function suggestVenueType(name: string): HotelVenueType | null {
+  const key = normaliseRowName(name);
+  return VENUE_TYPE_WORDS.find(([, words]) => words.test(key))?.[0] ?? null;
 }

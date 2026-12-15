@@ -104,6 +104,9 @@ function fieldItem(entry: MergeFieldRule, input: MergeInput): HotelMergeItem | n
     needsConfirmation: false,
     isConfirmed: false,
     slot: null,
+    suggestedVenueType: null,
+    rowKey: null,
+    isShowable: false,
   };
 }
 

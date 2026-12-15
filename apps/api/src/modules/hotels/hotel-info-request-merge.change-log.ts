@@ -19,9 +19,13 @@ export interface ChangeLogContext {
   readonly overrideReason: string | null;
 }
 
-/** The merge's results the log names: each contact's id, each adopted file's document, each group. */
+/**
+ * The merge's results the log names: each contact's and each room's or venue's id (by item key), each
+ * adopted file's document, each group.
+ */
 export interface ChangeLogResults {
   readonly contactIds: ReadonlyMap<string, string>;
+  readonly rowIds: ReadonlyMap<string, string>;
   readonly documentIds: ReadonlyMap<string, string>;
   readonly verifications: readonly { readonly group: HotelMergeVerifyGroup; readonly id: string }[];
 }
@@ -85,6 +89,36 @@ function fileRows(base: Base, writes: MergeWrites, results: ChangeLogResults): C
   }));
 }
 
+function rowRows(base: Base, writes: MergeWrites, results: ChangeLogResults): ChangeLogRow[] {
+  return writes.rows.map((write) => ({
+    ...base,
+    entityType: write.kind,
+    entityId: results.rowIds.get(write.itemKey) ?? null,
+    field: write.kind,
+    decision: write.decision,
+    beforeJson: json(write.before),
+    afterJson: json(write.values),
+    overrideReason: null,
+  }));
+}
+
+function photoRows(base: Base, writes: MergeWrites): ChangeLogRow[] {
+  return writes.photos.map((photo) => ({
+    ...base,
+    entityType: "photo",
+    entityId: photo.mediaId,
+    field: photo.purpose,
+    decision: photo.isAdopted ? "adopt" : "decline",
+    beforeJson: json(null),
+    afterJson: json({
+      fileId: photo.fileId,
+      subject: photo.subject,
+      showToClients: photo.showToClients,
+    }),
+    overrideReason: null,
+  }));
+}
+
 function verificationRows(base: Base, results: ChangeLogResults): ChangeLogRow[] {
   return results.verifications.map((entry) => ({
     ...base,
@@ -118,7 +152,9 @@ export function changeLogRows(
   return [
     ...fieldRows(base, context, writes),
     ...contactRows(base, writes, results),
+    ...rowRows(base, writes, results),
     ...fileRows(base, writes, results),
+    ...photoRows(base, writes),
     ...verificationRows(base, results),
   ];
 }

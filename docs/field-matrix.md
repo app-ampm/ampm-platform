@@ -33,13 +33,13 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 4 | 46 | 20 | 16 | 17 |
-| N — Documents, media and identity documents | 4 | 58 | 31 | 0 | 18 |
+| N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **126** | **1358** | **549** | **686** | **132** |
+| **Total** | **126** | **1361** | **549** | **686** | **132** |
 
-Fields by visibility class: CLIENT 653, INTERNAL 481, Other (per record, recipient or parent) 59, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 653, INTERNAL 481, Other (per record, recipient or parent) 62, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2181,6 +2181,9 @@ Created at stage: **Any** · Default editor: HT (hotels); VC (vendors); CD (a) (
 | `consent_document_id` (FK) | references documents; nullable |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | When rights_status is consent_obtained | — |
 | `uploaded_by` (FK) | references users; null for a hotel form photo, which intake_file_id names |  | SYS (acting user) | Per the visibility field | At creation | — |
 | `intake_file_id` | UUID; the hotel form file it was kept for (D-197) |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | Optional | — |
+| `purpose` | string, up to 255 characters; nullable; enum property / room / venue / dining / floor_plan / amenity / other (D-200) |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | Optional | — |
+| `subject_type` | string, up to 255 characters; nullable; enum room / venue, only with that purpose (D-200) |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | Optional | — |
+| `subject_id` | UUID; nullable; the room category or venue the photo shows, set with subject_type (D-200) |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | Optional | — |
 | `upload_started_at` | timestamp (UTC); nullable; upload claim that serialises concurrent uploads (slice 5c) |  | SYS (when the action happens) | Per the visibility field | System | — |
 
 ### `identity_documents`

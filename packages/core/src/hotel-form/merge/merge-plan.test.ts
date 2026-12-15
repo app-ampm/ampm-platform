@@ -140,7 +140,7 @@ describe("planMerge: contacts", () => {
     });
     expect(itemOf(input, "contact:0")).toMatchObject({
       isSame: true,
-      match: { by: "email", contactIds: [CONTACT_ID] },
+      match: { by: "email", ids: [CONTACT_ID] },
     });
   });
 
@@ -200,6 +200,7 @@ describe("planMerge: files and the plan hash", () => {
     name: "Fact sheet.pdf",
     isDocument: true,
     documentId: "0190a3b4-0000-7000-8000-0000000000d1",
+    mediaId: null,
     isRemoved: false,
   };
 

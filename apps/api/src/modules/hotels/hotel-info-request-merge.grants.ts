@@ -22,6 +22,9 @@ export function requiredMergeKeys(merge: {
 }): string[] {
   const { items, isNewHotel } = merge;
   const contacts = items.filter((item) => item.kind === "contact" && writes(item));
+  const rows = items.filter(
+    (item) => (item.kind === "room" || item.kind === "venue") && writes(item),
+  );
   const keys = [
     isNewHotel ? "hotels.hotel_profiles_client_fields.create" : null,
     !isNewHotel && items.some((item) => item.kind === "field" && writes(item))
@@ -31,8 +34,13 @@ export function requiredMergeKeys(merge: {
     contacts.some((item) => item.resolved === "take" || item.decision?.makePrimary === true)
       ? "hotels.hotel_contacts.update"
       : null,
+    rows.some((item) => item.resolved === "create") ? "hotels.room_categories_venues.create" : null,
+    rows.some((item) => item.resolved === "take") ? "hotels.room_categories_venues.update" : null,
     items.some((item) => item.kind === "file" && item.resolved === "adopt")
       ? "hotels.hotel_documents.create"
+      : null,
+    items.some((item) => item.kind === "photo" && item.resolved === "adopt")
+      ? "hotels.hotel_media_rights_status.update"
       : null,
     merge.verifies ? "hotels.verifications.create" : null,
   ];

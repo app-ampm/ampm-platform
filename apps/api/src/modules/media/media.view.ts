@@ -8,9 +8,9 @@ import type { MediaAssetRow } from "./media.repository.js";
  * SECRET object keys (storage_key / thumbnail_key / web_key) can never reach a response (security.md).
  */
 export function toMediaAssetView(row: MediaAssetRow): MediaAssetView {
-  // The staff media routes never reach a hotel form photo (MediaRepository's staff lookups leave them
-  // out until a reviewer adopts one, Slice 11), so only such a photo has no uploader.
-  if (row.ownerType === "hotel_info_request" || row.uploadedBy === null) {
+  // The staff media routes never reach a hotel form photo while its request holds it (MediaRepository's
+  // staff lookups leave them out); one a merge adopted is the hotel's, with no staff uploader (D-200).
+  if (row.ownerType === "hotel_info_request") {
     throw errors.internal("A hotel form photo reached the staff media view");
   }
   return {
@@ -28,6 +28,9 @@ export function toMediaAssetView(row: MediaAssetRow): MediaAssetView {
     consentSourceProjectId: row.consentSourceProjectId,
     consentDocumentId: row.consentDocumentId,
     uploadedBy: row.uploadedBy,
+    purpose: row.purpose,
+    subjectType: row.subjectType,
+    subjectId: row.subjectId,
     createdAt: row.createdAt.toISOString(),
   };
 }

@@ -39,6 +39,13 @@ const PLAN_MOVED = "The review changed since you previewed it: reload it and che
 const BLOCKED = "The review is not ready to apply";
 const MERGED_OTHERWISE = "This request was already merged with another plan";
 
+/** The rows whose seen tokens a merge compares, and what a changed one is called. */
+const STALE_ROWS = [
+  ["contacts", "This contact changed"],
+  ["rooms", "This room changed"],
+  ["venues", "This venue changed"],
+] as const;
+
 /** The entries a staff edit changed since the review read them (plan §4.6 Apply 3), for the 409. */
 function staleEntries(
   seen: HotelMergeSeen,
@@ -47,11 +54,12 @@ function staleEntries(
   const entries: { path: string; message: string }[] = [];
   if (seen.hotel !== now.hotel)
     entries.push({ path: "hotel", message: "The hotel's details changed" });
-  const before = new Map(seen.contacts.map((contact) => [contact.id, contact.updatedAt]));
-  const after = new Map(now.contacts.map((contact) => [contact.id, contact.updatedAt]));
-  for (const id of new Set([...before.keys(), ...after.keys()])) {
-    if (before.get(id) !== after.get(id))
-      entries.push({ path: `contacts.${id}`, message: "This contact changed" });
+  for (const [kind, message] of STALE_ROWS) {
+    const before = new Map(seen[kind].map((row) => [row.id, row.updatedAt]));
+    const after = new Map(now[kind].map((row) => [row.id, row.updatedAt]));
+    for (const id of new Set([...before.keys(), ...after.keys()])) {
+      if (before.get(id) !== after.get(id)) entries.push({ path: `${kind}.${id}`, message });
+    }
   }
   return entries;
 }
@@ -68,6 +76,21 @@ function requireCurrent(plan: MergePlan, body: HotelMergeRequest): void {
     }));
     throw new AppError("conflict", BLOCKED, details);
   }
+}
+
+/** The rooms, venues and photos a merge wrote (D-200). */
+function rowCounts(applied: MergeApplied) {
+  const { rows, photos } = applied.writes;
+  const count = (kind: "room" | "venue", decision: "create" | "take") =>
+    rows.filter((write) => write.kind === kind && write.decision === decision).length;
+  return {
+    roomsCreated: count("room", "create"),
+    roomsUpdated: count("room", "take"),
+    venuesCreated: count("venue", "create"),
+    venuesUpdated: count("venue", "take"),
+    photosAdopted: photos.filter((photo) => photo.isAdopted).length,
+    photosShown: applied.photosShown,
+  };
 }
 
 /** The summary a merge stores and answers. */
@@ -92,6 +115,7 @@ function summaryOf(
     contactsUpdated: writes.contacts.filter((write) => write.decision === "take").length,
     documentsAdopted: writes.files.filter((file) => file.isAdopted).length,
     documentsDeclined: writes.files.filter((file) => !file.isAdopted).length,
+    ...rowCounts(applied),
     verified: [...applied.verified],
     photoPermission: loaded.input.photoPermission,
     hasOverride: Boolean(loaded.input.draft.overrideReason),

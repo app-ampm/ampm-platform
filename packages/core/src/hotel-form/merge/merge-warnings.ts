@@ -1,9 +1,12 @@
 import type { HotelFormRevisionAnswers } from "../../schemas/hotel-form-revision";
 import type { HotelMergeItem, HotelMergeNote } from "../../schemas/hotel-form-merge";
+import type { HotelFormVenueRow } from "../../schemas/hotel-form-sections";
+import { sqmFromSqft } from "../../hotel-units";
+import { capacityGuests } from "./merge-row-values";
 
 /*
- * What the reviewer is warned of (plan §4.6) at the hotel's level; the room and venue warnings come with
- * their rows in Slice 11. A warning never blocks Apply.
+ * What the reviewer is warned of (plan §4.6), at the hotel's level and on its rooms and venues (D-200).
+ * A warning never blocks Apply.
  */
 
 /** The limits the warnings use (plan §4.6). */
@@ -12,6 +15,11 @@ export const HOTEL_MERGE_WARNING_LIMITS = {
   fastestKmh: 100,
   longestMinNights: 7,
   oldestFactSheetMonths: 12,
+  /** How far a venue's area may differ from its length × width, as a fraction. */
+  areaTolerance: 0.05,
+  leastSqmPerSeat: 0.8,
+  mostSqmPerSeat: 20,
+  mostOccupancy: 12,
 } as const;
 
 /** The warnings' words, for TW-100. */
@@ -23,6 +31,12 @@ export const HOTEL_MERGE_WARNING_COPY = {
   totalRooms: (total: number, sum: number) =>
     `Total rooms is ${total}, but the room categories add up to ${sum}`,
   contactDetails: "This text holds contact details, which clients would see",
+  venueArea: (area: number, product: number) =>
+    `The area is ${area} m², but its length × width is ${product} m²: check both`,
+  areaPerSeat: (sqm: number) =>
+    `That is ${sqm} m² for each seated guest, which is unusual: check the area and seated capacity`,
+  seatedAboveFloating: "Seated capacity is above floating capacity: check both",
+  occupancy: (guests: number) => `An occupancy of ${guests} guests a room is unusually high`,
 } as const;
 
 const LIMITS = HOTEL_MERGE_WARNING_LIMITS;
@@ -82,6 +96,41 @@ function roomWarnings(answers: HotelFormRevisionAnswers): HotelMergeNote[] {
   return [note("total_rooms", COPY.totalRooms(totalRooms, sum), "field:totalRooms")];
 }
 
+/** A venue's area in m², from the unit the hotel gave it in. */
+function venueSqm(row: HotelFormVenueRow): number | null {
+  if (typeof row.area?.value !== "number") return null;
+  return row.area.unit === "sqft" ? sqmFromSqft(row.area.value) : row.area.value;
+}
+
+function venueWarnings(row: HotelFormVenueRow): HotelMergeNote[] {
+  const key = `venue:${row.rowId}`;
+  const sqm = venueSqm(row);
+  const seated = capacityGuests(row.seated);
+  const floating = capacityGuests(row.floating);
+  const product = row.lengthM && row.widthM ? Math.round(row.lengthM * row.widthM) : null;
+  const perSeat = sqm && seated ? Math.round((sqm / seated) * 10) / 10 : null;
+  return [
+    ...(sqm && product && Math.abs(sqm - product) > sqm * LIMITS.areaTolerance
+      ? [note("venue_area", COPY.venueArea(sqm, product), key)]
+      : []),
+    ...(perSeat !== null && (perSeat < LIMITS.leastSqmPerSeat || perSeat > LIMITS.mostSqmPerSeat)
+      ? [note("area_per_seat", COPY.areaPerSeat(perSeat), key)]
+      : []),
+    ...(seated !== null && floating !== null && seated > floating
+      ? [note("seated_above_floating", COPY.seatedAboveFloating, key)]
+      : []),
+  ];
+}
+
+function rowWarnings(answers: HotelFormRevisionAnswers): HotelMergeNote[] {
+  const rooms = (answers.rooms.answers.rows ?? []).flatMap((row) =>
+    typeof row.maxOccupancy === "number" && row.maxOccupancy > LIMITS.mostOccupancy
+      ? [note("occupancy", COPY.occupancy(row.maxOccupancy), `room:${row.rowId}`)]
+      : [],
+  );
+  return [...rooms, ...(answers.venues.answers.rows ?? []).flatMap(venueWarnings)];
+}
+
 function bookingWarnings(answers: HotelFormRevisionAnswers): HotelMergeNote[] {
   const nights = answers.booking_terms.answers.minNights;
   return typeof nights === "number" && nights > LIMITS.longestMinNights
@@ -91,7 +140,8 @@ function bookingWarnings(answers: HotelFormRevisionAnswers): HotelMergeNote[] {
 
 /**
  * The review's warnings: implausible drive times, a long minimum stay, an old fact sheet, a total of rooms
- * that the categories do not add up to, and client text that holds contact details.
+ * that the categories do not add up to, a room's occupancy, a venue's area and capacities, and client
+ * text that holds contact details.
  *
  * @example
  * mergeWarnings(answers, "2026-12-15T10:00:00.000Z", items).map((warning) => warning.code);
@@ -109,6 +159,7 @@ export function mergeWarnings(
     ...bookingWarnings(answers),
     ...factSheetWarnings(answers, submittedAt),
     ...roomWarnings(answers),
+    ...rowWarnings(answers),
     ...flagged,
   ];
 }

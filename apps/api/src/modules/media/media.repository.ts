@@ -32,6 +32,9 @@ export const MEDIA_SELECT = {
   consentSourceProjectId: true,
   consentDocumentId: true,
   uploadedBy: true,
+  purpose: true,
+  subjectType: true,
+  subjectId: true,
   createdAt: true,
 } as const satisfies Prisma.MediaAssetSelect;
 

@@ -321,6 +321,9 @@ export function mediaAssetFixture(overrides: Partial<MediaAssetView> = {}): Medi
     consentSourceProjectId: null,
     consentDocumentId: null,
     uploadedBy: UPLOADER_ID,
+    purpose: null,
+    subjectType: null,
+    subjectId: null,
     createdAt: "2026-11-01T09:00:00Z",
     ...overrides,
   };

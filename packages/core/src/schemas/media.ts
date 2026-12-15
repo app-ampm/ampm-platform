@@ -41,6 +41,55 @@ export const mediaOwnerType = z.enum([
 ]);
 export type MediaOwnerType = z.infer<typeof mediaOwnerType>;
 
+/** What a hotel photo shows (D-200; plan §6.2): the property, a room or venue, dining, a plan, other. */
+export const mediaPurpose = z.enum([
+  "property",
+  "room",
+  "venue",
+  "dining",
+  "floor_plan",
+  "amenity",
+  "other",
+]);
+export type MediaPurpose = z.infer<typeof mediaPurpose>;
+
+/** The kind of row a photo shows, when it shows one: a room category or a venue of its hotel. */
+export const mediaSubjectType = z.enum(["room", "venue"]);
+export type MediaSubjectType = z.infer<typeof mediaSubjectType>;
+
+/**
+ * A photo's purpose with the room or venue it shows: a subject only with purpose room or venue, and then
+ * of that kind (D-200).
+ *
+ * @example
+ * isSubjectFit({ purpose: "room", subjectType: "room", subjectId: roomId }); // true
+ * isSubjectFit({ purpose: "dining", subjectType: "venue", subjectId: venueId }); // false
+ */
+export function isSubjectFit(entry: {
+  readonly purpose: MediaPurpose;
+  readonly subjectType?: MediaSubjectType | null | undefined;
+  readonly subjectId?: string | null | undefined;
+}): boolean {
+  const hasSubject = entry.subjectType != null || entry.subjectId != null;
+  if (!hasSubject) return true;
+  if (entry.subjectType == null || entry.subjectId == null) return false;
+  return entry.subjectType === entry.purpose;
+}
+
+/** `PATCH /hotels-admin/hotels/:hotelId/media/:mediaId/subject`: a hotel photo's purpose and row. */
+export const mediaSubjectUpdateRequest = z
+  .object({
+    purpose: mediaPurpose,
+    subjectType: mediaSubjectType.nullish(),
+    subjectId: uuid.nullish(),
+  })
+  .strict()
+  .refine(isSubjectFit, {
+    message: "Name a room for a room photo, a venue for a venue photo, and no row otherwise",
+    path: ["subjectId"],
+  });
+export type MediaSubjectUpdateRequest = z.infer<typeof mediaSubjectUpdateRequest>;
+
 /**
  * A media asset as staff manage it (HT/SA). Strict; the SECRET object keys are absent by construction —
  * the response model carries only metadata and rights, never a storage key (one model per audience,
@@ -61,7 +110,11 @@ export const mediaAssetView = z
     rightsStatus: mediaRightsStatus,
     consentSourceProjectId: uuid.nullable(),
     consentDocumentId: uuid.nullable(),
-    uploadedBy: uuid,
+    /** Null for a photo a hotel sent through its information form, adopted by a merge (D-200). */
+    uploadedBy: uuid.nullable(),
+    purpose: mediaPurpose.nullable(),
+    subjectType: mediaSubjectType.nullable(),
+    subjectId: uuid.nullable(),
     createdAt: isoDateTime,
   })
   .strict();
