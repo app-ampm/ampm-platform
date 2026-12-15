@@ -52,6 +52,19 @@ export const hotelVerificationSource = z.enum([
 ]);
 export type HotelVerificationSource = z.infer<typeof hotelVerificationSource>;
 
+/**
+ * Where a recorded verification came from: a source staff may choose, or `hotel_form`, which only a merge
+ * of a hotel information request records (D-198; plan §6.2) and the staff route refuses.
+ *
+ * @example
+ * hotelVerificationRecordedSource.parse("hotel_form"); // "hotel_form"
+ */
+export const hotelVerificationRecordedSource = z.enum([
+  ...hotelVerificationSource.options,
+  "hotel_form",
+]);
+export type HotelVerificationRecordedSource = z.infer<typeof hotelVerificationRecordedSource>;
+
 export const hotelVerificationStatus = z.enum(["verified", "unverified", "stale"]);
 export type HotelVerificationStatus = z.infer<typeof hotelVerificationStatus>;
 
@@ -66,7 +79,7 @@ export const verificationView = z
     fieldGroup: hotelVerificationFieldGroup,
     verifiedAt: isoDateTime.nullable(),
     verifiedBy: uuid.nullable(),
-    source: hotelVerificationSource.nullable(),
+    source: hotelVerificationRecordedSource.nullable(),
     status: hotelVerificationStatus,
     nextDueAt: isoDateTime.nullable(),
     notes: z.string().nullable(),

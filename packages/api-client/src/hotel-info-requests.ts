@@ -38,3 +38,10 @@ export {
   useUpdateHotelInfoRequest,
   type HotelInfoRequestChange,
 } from "./hooks/use-hotel-info-request-actions";
+export {
+  hotelMergePreviewQueryKey,
+  useConfirmHotelContactChannel,
+  useHotelMergePreview,
+  useMergeHotelInfoRequest,
+  useSaveHotelReviewDraft,
+} from "./hooks/use-hotel-info-request-merge";

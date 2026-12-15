@@ -4,6 +4,7 @@ import { vi } from "vitest";
 import type { AuditService } from "../../../policy/audit.service.js";
 import type { ConfigService } from "../../admin/config/config.service.js";
 import type { HotelInfoRequestRevoker } from "../hotel-info-request-revoker.js";
+import { HotelProfileChecker } from "../hotel-profile-check.js";
 import type {
   HotelsAdminRepository,
   HotelUpdatePatch,
@@ -151,6 +152,7 @@ export function buildHotelsAdminService(overrides: Partial<StaffHotelRow> = {}) 
     audit as unknown as AuditService,
     config as unknown as ConfigService,
     revoker as unknown as HotelInfoRequestRevoker,
+    new HotelProfileChecker(config as unknown as ConfigService),
   );
   return { service, repo, audit, config, revoker };
 }

@@ -41,6 +41,16 @@ import { HotelSubresourcesRepository } from "./hotel-subresources.repository.js"
 import { HotelSubresourcesService } from "./hotel-subresources.service.js";
 import { HotelsAdminController } from "./hotels-admin.controller.js";
 import { HotelsAdminRepository } from "./hotels-admin.repository.js";
+import { HotelInfoRequestMergeController } from "./hotel-info-request-merge.controller.js";
+import { MergeContactWriter } from "./hotel-info-request-merge.contact-write.js";
+import { MergeHotelWriter } from "./hotel-info-request-merge.hotel-write.js";
+import { HotelInfoRequestMergeNotices } from "./hotel-info-request-merge.notices.js";
+import { HotelInfoRequestMergePlanner } from "./hotel-info-request-merge-planner.js";
+import { HotelInfoRequestMergeRepository } from "./hotel-info-request-merge.repository.js";
+import { HotelInfoRequestMergeReviewService } from "./hotel-info-request-merge-review.service.js";
+import { HotelInfoRequestMergeService } from "./hotel-info-request-merge.service.js";
+import { HotelInfoRequestMergeWriter } from "./hotel-info-request-merge.writer.js";
+import { HotelProfileChecker } from "./hotel-profile-check.js";
 import { HotelsAdminService } from "./hotels-admin.service.js";
 import { HotelsController } from "./hotels.controller.js";
 import { HotelsRepository } from "./hotels.repository.js";
@@ -76,6 +86,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelReferencesController,
     HotelDocumentsController,
     HotelInfoRequestsController,
+    HotelInfoRequestMergeController,
     SavedHotelsStaffController,
   ],
   providers: [
@@ -83,6 +94,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelsRepository,
     HotelsAdminService,
     HotelsAdminRepository,
+    HotelProfileChecker,
     HotelImportService,
     HotelImportRepository,
     HotelImportPlanSweepService,
@@ -111,6 +123,14 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelInfoRequestContributorsService,
     HotelInfoRequestSubmissionRepository,
     HotelInfoRequestSubmissionService,
+    HotelInfoRequestMergeRepository,
+    HotelInfoRequestMergePlanner,
+    HotelInfoRequestMergeReviewService,
+    HotelInfoRequestMergeService,
+    HotelInfoRequestMergeWriter,
+    HotelInfoRequestMergeNotices,
+    MergeHotelWriter,
+    MergeContactWriter,
     HotelInfoRequestIssueService,
     HotelInfoRequestsService,
     HotelFormEmailGate,

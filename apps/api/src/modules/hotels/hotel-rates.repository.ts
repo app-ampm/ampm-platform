@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type {
   HotelVerificationFieldGroup,
-  HotelVerificationSource,
+  HotelVerificationRecordedSource,
   RateCardCreateRequest,
   RateCardUpdateRequest,
   RateItemCreateRequest,
@@ -69,13 +69,17 @@ export type VerificationRow = Prisma.HotelVerificationGetPayload<{
   select: typeof VERIFICATION_SELECT;
 }>;
 
-/** A verification as the service resolved it: its date, and its due date computed from that (D-178). */
+/**
+ * A verification as the service resolved it: its date, and its due date computed from that (D-178). A
+ * merge's (D-198) has source `hotel_form` and names its request; the staff route's never does.
+ */
 export interface VerificationWriteData {
   readonly fieldGroup: HotelVerificationFieldGroup;
-  readonly source: HotelVerificationSource;
+  readonly source: HotelVerificationRecordedSource;
   readonly verifiedAt: Date;
   readonly nextDueAt: Date;
   readonly notes: string | null;
+  readonly requestId?: string | null;
 }
 
 function toDate(value: string | null | undefined): Date | null | undefined {

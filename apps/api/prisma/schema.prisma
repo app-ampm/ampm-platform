@@ -1252,7 +1252,7 @@ model Hotel {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  destination       Destination             @relation(fields: [destinationId], references: [id])
+  destination       Destination              @relation(fields: [destinationId], references: [id])
   savedBy           SavedHotel[]
   contacts          HotelContact[]
   rooms             HotelRoomCategory[]
@@ -1261,6 +1261,7 @@ model Hotel {
   verifications     HotelVerification[]
   weddingReferences HotelWeddingReference[]
   infoRequests      HotelInfoRequest[]
+  formChanges       HotelInfoRequestChange[]
 
   @@index([destinationId])
   @@index([status, demoVisible])
@@ -1459,6 +1460,7 @@ enum HotelVerificationSource {
   site_visit
   website
   contract
+  hotel_form // recorded only by a merge, dated to the hotel's submission (D-198)
 }
 
 enum HotelVerificationStatus {
@@ -1482,6 +1484,7 @@ model HotelVerification {
   status     HotelVerificationStatus     @default(unverified)
   nextDueAt  DateTime?                   @map("next_due_at") @db.Timestamptz(6)
   notes      String?                     @db.Text
+  requestId  String?                     @map("request_id") @db.Uuid // the request a `hotel_form` one came from
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -1489,11 +1492,13 @@ model HotelVerification {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hotel     Hotel           @relation(fields: [hotelId], references: [id])
+  hotel     Hotel             @relation(fields: [hotelId], references: [id])
+  request   HotelInfoRequest? @relation(fields: [requestId], references: [id], onDelete: Restrict)
   rateCards HotelRateCard[]
 
   @@index([hotelId])
   @@index([status])
+  @@index([requestId])
   @@index([deletedAt])
   @@map("hotel_verifications")
 }
@@ -1678,6 +1683,8 @@ enum HotelInfoRequestEventType {
   rejected
   reopened
   person_removed
+  channel_confirmed
+  merged
 }
 
 /// Who wrote a request event: AMPM staff, a person at the hotel, or the System.
@@ -1742,6 +1749,10 @@ model HotelInfoRequest {
   rejectReason         String?                     @map("reject_reason") @db.Text // RESTRICTED-NOTES
   mergedAt             DateTime?                   @map("merged_at") @db.Timestamptz(6)
   mergePlanHash        String?                     @map("merge_plan_hash") @db.VarChar(64)
+  mergedBy             String?                     @map("merged_by") @db.Uuid
+  mergeSummary         Json?                       @map("merge_summary_json") // the merge's answer, repeated to a repeat
+  reviewVersion        Int                         @default(0) @map("review_version")
+  reviewDraft          Json?                       @map("review_draft_json") // the reviewer's decisions (D-198)
   revokedAt            DateTime?                   @map("revoked_at") @db.Timestamptz(6)
   revokeReason         String?                     @map("revoke_reason") @db.Text
   retentionClass       String                      @default("hotel_intake") @map("retention_class") @db.VarChar(32)
@@ -1752,16 +1763,19 @@ model HotelInfoRequest {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hotel               Hotel?                       @relation(fields: [hotelId], references: [id], onDelete: Restrict)
-  proposedDestination Destination?                 @relation(fields: [proposedDestinationId], references: [id], onDelete: Restrict)
-  submittedBy         HotelInfoRequestPerson?      @relation("HotelInfoRequestSubmittedBy", fields: [submittedByPersonId], references: [id], onDelete: Restrict)
+  hotel               Hotel?                                @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  proposedDestination Destination?                          @relation(fields: [proposedDestinationId], references: [id], onDelete: Restrict)
+  submittedBy         HotelInfoRequestPerson?               @relation("HotelInfoRequestSubmittedBy", fields: [submittedByPersonId], references: [id], onDelete: Restrict)
   events              HotelInfoRequestEvent[]
-  people              HotelInfoRequestPerson[]     @relation("HotelInfoRequestPeople")
+  people              HotelInfoRequestPerson[]              @relation("HotelInfoRequestPeople")
   challenges          HotelInfoRequestChallenge[]
   sections            HotelInfoRequestSection[]
   revisions           HotelInfoRequestRevision[]
   corrections         HotelInfoRequestCorrection[]
   files               HotelInfoRequestFile[]
+  changes             HotelInfoRequestChange[]
+  confirmations       HotelInfoRequestChannelConfirmation[]
+  verifications       HotelVerification[]
 
   @@index([hotelId])
   @@index([proposedDestinationId])
@@ -2127,6 +2141,8 @@ model HotelInfoRequestFile {
   storedAt           DateTime?           @map("stored_at") @db.Timestamptz(6)
   removedAt          DateTime?           @map("removed_at") @db.Timestamptz(6)
   removedByPersonId  String?             @map("removed_by_person_id") @db.Uuid
+  adoptedAt          DateTime?           @map("adopted_at") @db.Timestamptz(6) // filed on the hotel by a merge
+  declinedAt         DateTime?           @map("declined_at") @db.Timestamptz(6) // declined by a merge
   retentionClass     String              @default("hotel_intake") @map("retention_class") @db.VarChar(32)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -2151,6 +2167,66 @@ model HotelInfoRequestFile {
   @@index([mediaId])
   @@index([deletedAt])
   @@map("hotel_info_request_files")
+}
+
+/// What a merge decided for one value (D-198; plan §4.6 Apply): take the hotel's, edit it, keep AMPM's,
+/// create a row, adopt or decline a file, record a verification, or override the 7.5 No rule.
+enum HotelInfoRequestChangeDecision {
+  take
+  edit
+  keep
+  create
+  adopt
+  decline
+  record
+  override
+}
+
+/// The merge's per-field change log (plan §6.1; D-198): one row per value a merge wrote or chose to keep,
+/// with the values before and after. The Hotel team's history of a hotel's form merges, and a manual way
+/// to revert. Append-only; `before_json` and `after_json` may hold contact details (RESTRICTED-CONTACT).
+model HotelInfoRequestChange {
+  id             String                         @id @default(uuid(7)) @db.Uuid
+  requestId      String                         @map("request_id") @db.Uuid
+  revision       Int
+  hotelId        String                         @map("hotel_id") @db.Uuid
+  entityType     String                         @map("entity_type") @db.VarChar(32) // hotel, contact, document, verification
+  entityId       String?                        @map("entity_id") @db.Uuid
+  field          String                         @db.VarChar(64)
+  decision       HotelInfoRequestChangeDecision
+  beforeJson     Json?                          @map("before_json")
+  afterJson      Json?                          @map("after_json")
+  overrideReason String?                        @map("override_reason") @db.Text // RESTRICTED-NOTES
+  appliedAt      DateTime                       @default(now()) @map("applied_at") @db.Timestamptz(6)
+  appliedBy      String                         @map("applied_by") @db.Uuid
+
+  request HotelInfoRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  hotel   Hotel            @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, revision])
+  @@index([hotelId, appliedAt])
+  @@map("hotel_info_request_changes")
+}
+
+/// An out-of-band confirmation of a contact-channel change (D-198; plan §4.6): before a merge changes an
+/// existing contact's phone or email, or makes a new primary, a reviewer records that they called the
+/// existing contact or the independently sourced switchboard. Bound to the revision and to the hash of the
+/// value confirmed, so a resubmitted value needs a new one.
+model HotelInfoRequestChannelConfirmation {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  requestId   String   @map("request_id") @db.Uuid
+  revision    Int
+  itemKey     String   @map("item_key") @db.VarChar(64)
+  valueHash   String   @map("value_hash") @db.VarChar(64)
+  method      String   @db.VarChar(32) // called_contact, called_switchboard
+  note        String?  @db.Text // RESTRICTED-NOTES
+  confirmedAt DateTime @default(now()) @map("confirmed_at") @db.Timestamptz(6)
+  confirmedBy String   @map("confirmed_by") @db.Uuid
+
+  request HotelInfoRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, revision, itemKey, valueHash])
+  @@map("hotel_info_request_channel_confirmations")
 }
 
 // ---------------------------------------------------------------- Module D — Hotel consultancy

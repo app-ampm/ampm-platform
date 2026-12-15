@@ -32,6 +32,7 @@ function data(over: Partial<SubmissionData> = {}): SubmissionData {
   return {
     revision: 1,
     submittedAt: new Date("2026-12-01T10:00:00.000Z"),
+    answersHash: "a".repeat(64),
     answers,
     displayGranted: true,
     contributors: [

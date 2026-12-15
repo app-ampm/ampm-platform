@@ -6,7 +6,10 @@ import { ConfigService } from "../admin/config/config.service.js";
 import { NotificationService } from "../admin/notification/notification.service.js";
 import {
   HOTEL_FORM_CHANGES_TEMPLATE,
+  HOTEL_FORM_CONTACT_CHANGED_TEMPLATE,
   HOTEL_FORM_LINK_TEMPLATE,
+  HOTEL_FORM_NAMED_CONTACT_TEMPLATE,
+  HOTEL_FORM_THANKS_TEMPLATE,
   HOTEL_INFO_REQUEST_ENTITY,
   modeAdmits,
 } from "./hotel-form-email-gate.js";
@@ -45,6 +48,21 @@ export interface ChangesEmail {
   readonly recipientEmail: string | null;
   readonly reference: string;
   readonly hotelName: string;
+}
+
+/** The merge's notices (D-198): to the address AMPM entered, a changed contact, or a named one. */
+export type MergeNoticeKind = "thanks" | "contact_changed" | "named_contact";
+
+const MERGE_NOTICE_TEMPLATES: Readonly<Record<MergeNoticeKind, string>> = {
+  thanks: HOTEL_FORM_THANKS_TEMPLATE,
+  contact_changed: HOTEL_FORM_CONTACT_CHANGED_TEMPLATE,
+  named_contact: HOTEL_FORM_NAMED_CONTACT_TEMPLATE,
+};
+
+/** One merge notice: where it goes, and the reference and hotel name it carries (no typed text). */
+export interface MergeNotice extends Omit<ChangesEmail, "recipientEmail"> {
+  readonly kind: MergeNoticeKind;
+  readonly address: string;
 }
 
 /**
@@ -100,6 +118,40 @@ export class HotelInfoRequestMailer {
       return "failed";
     }
     return "queued";
+  }
+
+  /**
+   * A merge's notice (D-198; plan §4.6, §9.3): the thank-you, a changed contact's notice or a named
+   * contact's, carrying the reference and the hotel's name only. Queued only while the form's mode admits
+   * the request. Best-effort after the merge committed: it never throws.
+   */
+  async sendMergeNotice(notice: MergeNotice): Promise<HotelInfoRequestLinkEmail> {
+    const policy = await this.policyFor(notice.requestId);
+    if (policy === null) return "failed";
+    if (policy.mode === "off") return "mode_off";
+    if (!modeAdmits(policy.mode, notice.isTest)) return "mode_test_only";
+    const template = MERGE_NOTICE_TEMPLATES[notice.kind];
+    try {
+      await this.notifications.queue({
+        recipientType: "external",
+        recipientId: notice.requestId,
+        recipientAddress: notice.address,
+        channel: "email",
+        eventType: template,
+        templateKey: template,
+        entityType: HOTEL_INFO_REQUEST_ENTITY,
+        entityId: notice.requestId,
+        variables: { reference: notice.reference, hotelName: notice.hotelName },
+        ...(policy.replyTo ? { replyTo: policy.replyTo } : {}),
+      });
+      return "queued";
+    } catch {
+      this.logger.warn("hotel_form.merge_notice_not_queued", {
+        requestId: notice.requestId,
+        kind: notice.kind,
+      });
+      return "failed";
+    }
   }
 
   /**

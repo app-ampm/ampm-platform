@@ -355,9 +355,17 @@ export class HotelInfoRequestsRepository {
     });
   }
 
-  /** Runs `work` in one transaction: a change, its event and its audit commit together. */
-  transaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-    return this.prisma.$transaction(work);
+  /**
+   * Runs `work` in one transaction: a change, its event and its audit commit together. A merge passes a
+   * longer timeout (30 seconds, plan §6.2).
+   */
+  transaction<T>(
+    work: (tx: Prisma.TransactionClient) => Promise<T>,
+    options?: { readonly timeout?: number; readonly maxWait?: number },
+  ): Promise<T> {
+    return options === undefined
+      ? this.prisma.$transaction(work)
+      : this.prisma.$transaction(work, options);
   }
 
   private async page(

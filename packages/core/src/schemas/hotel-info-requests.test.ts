@@ -51,6 +51,8 @@ describe("hotel information request vocabulary", () => {
       "rejected",
       "reopened",
       "person_removed",
+      "channel_confirmed",
+      "merged",
     ]);
   });
 

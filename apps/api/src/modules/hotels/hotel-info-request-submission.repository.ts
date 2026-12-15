@@ -40,6 +40,8 @@ export interface SubmissionFileRow {
 export interface SubmissionData {
   readonly revision: number;
   readonly submittedAt: Date;
+  /** The revision's `answers_hash`, which the merge's plan hash binds to (D-198). */
+  readonly answersHash: string;
   /** The revision's `answers_json`; the service parses it through `hotelFormRevisionAnswers`. */
   readonly answers: unknown;
   /** The submitter's 7.5 on this revision: true for Yes, false for No, null when none was recorded. */
@@ -84,6 +86,7 @@ export class HotelInfoRequestSubmissionRepository {
     return {
       revision: revision.revision,
       submittedAt: revision.submittedAt,
+      answersHash: revision.answersHash,
       answers: revision.answers,
       displayGranted: await this.displayGrantedOf(
         revision.submittedByPersonId,

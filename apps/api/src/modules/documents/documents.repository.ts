@@ -173,6 +173,30 @@ export class DocumentsRepository {
     return Number(rows[0]?.count ?? 0);
   }
 
+  /**
+   * Moves a live document to another owner, only while `from` still owns it (plan §6.2), optionally under
+   * a new title: 1 when it moved, 0 when it had been removed or was no longer `from`'s.
+   */
+  async reassignOwner(
+    id: string,
+    from: DocumentOwner,
+    to: DocumentOwner,
+    title: string | null,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<number> {
+    const { count } = await tx.document.updateMany({
+      where: { id, ...ownedBy(from) },
+      data: {
+        ownerType: to.ownerType,
+        ownerId: to.ownerId,
+        ...(title === null ? {} : { title }),
+        updatedBy: actorId,
+      },
+    });
+    return count;
+  }
+
   /** Soft-deletes these live rows; the number it removed. */
   async softDelete(
     ids: readonly string[],
