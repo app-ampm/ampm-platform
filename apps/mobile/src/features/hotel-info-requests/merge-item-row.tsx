@@ -3,6 +3,7 @@ import {
   hotelMergeDecision,
   type HotelMergeDecision,
   type HotelMergeItem,
+  type HotelMergePreview,
 } from "@ampm/core";
 import {
   Button,
@@ -16,12 +17,16 @@ import {
 } from "@ampm/ui";
 
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
-import { mergeFinal, mergeItemTitle, mergeValueText } from "./merge-review.model";
+import { mergeFinal, mergeItemTitle, mergeSideText } from "./merge-review.model";
+import { MergeRowExtras, type RowExtrasActions } from "./merge-row-extras";
 
 const COPY = MERGE_REVIEW_COPY;
 
-/** What a row reports: a decision, a request to edit, the primary flag, or a request to record a call. */
-export interface MergeItemRowActions {
+/**
+ * What a row reports: a decision, a request to edit, the primary flag, a request to record a call, and a
+ * room's, venue's or photo's choices.
+ */
+export interface MergeItemRowActions extends RowExtrasActions {
   readonly onDecide: (item: HotelMergeItem, decision: HotelMergeDecision) => void;
   readonly onEdit: (item: HotelMergeItem) => void;
   readonly onPrimary: (item: HotelMergeItem, isPrimary: boolean) => void;
@@ -30,6 +35,8 @@ export interface MergeItemRowActions {
 
 export interface MergeItemRowProps extends MergeItemRowActions {
   readonly item: HotelMergeItem;
+  /** The hotel's live rooms and venues, for "Use the hotel's" and a photo's row. */
+  readonly rows: HotelMergePreview["rows"];
   /** While a decision is saving: every control waits, so no two drafts race. */
   readonly disabled: boolean;
 }
@@ -71,7 +78,7 @@ function ItemChips({ item }: { readonly item: HotelMergeItem }) {
 function finalText(item: HotelMergeItem): string {
   const final = mergeFinal(item);
   if (final.state === "undecided") return COPY.undecided;
-  return final.state === "none" ? COPY.empty : mergeValueText(final.value);
+  return final.state === "none" ? COPY.empty : mergeSideText(item, final.value);
 }
 
 /** The decision control: one segment per option; Edit opens the edit sheet instead of deciding. */
@@ -135,7 +142,8 @@ function ContactExtras({ item, disabled, onPrimary, onConfirm }: MergeItemRowPro
 /**
  * One item of the merge review (plan §4.6, TW-100): what AMPM has, what the hotel says, the decision and
  * the value Apply writes; four columns on a tablet or desktop, stacked on a phone. Chips say why an item
- * needs care; an edited value can be changed again; a contact can be made primary and its call recorded.
+ * needs care; an edited value can be changed again; a contact can be made primary and its call recorded;
+ * a room, venue or photo has its own choices (D-200).
  *
  *   <MergeItemRow item={item} disabled={saving} {...actions} />
  */
@@ -149,8 +157,8 @@ export function MergeItemRow(props: MergeItemRowProps) {
       <Text variant="label">{mergeItemTitle(item)}</Text>
       <ItemChips item={item} />
       <Layout gap={4}>
-        <Column heading={COPY.columns.current}>{mergeValueText(item.current)}</Column>
-        <Column heading={COPY.columns.incoming}>{mergeValueText(item.incoming)}</Column>
+        <Column heading={COPY.columns.current}>{mergeSideText(item, item.current)}</Column>
+        <Column heading={COPY.columns.incoming}>{mergeSideText(item, item.incoming)}</Column>
         <Stack gap={2} className={isWide ? "flex-1" : undefined}>
           <Text variant="eyebrow" tone="muted">
             {COPY.columns.decision}
@@ -171,6 +179,7 @@ export function MergeItemRow(props: MergeItemRowProps) {
         <Column heading={COPY.columns.final}>{finalText(item)}</Column>
       </Layout>
       <ContactExtras {...props} />
+      <MergeRowExtras {...props} />
     </Stack>
   );
 }

@@ -4,6 +4,30 @@
  * (HOTEL_MERGE_FIELD_LABELS and its siblings), shared with every screen that shows a merge.
  */
 
+/** A room or venue column as its review line names it. */
+const ROW_COLUMN_LABELS: Readonly<Record<string, string>> = {
+  roomCount: "Rooms",
+  unitType: "Type",
+  sizeSqm: "m²",
+  sizeSqft: "sq ft",
+  maxOccupancy: "Sleeps",
+  viewLabel: "View",
+  bedConfiguration: "Beds",
+  venueType: "Type",
+  setting: "Setting",
+  areaSqm: "m²",
+  areaSqft: "sq ft",
+  capacityBanquet: "Seated",
+  capacityReception: "Floating",
+  capacityTheatre: "Theatre",
+  otherLayouts: "Other layouts",
+  lengthM: "m long",
+  widthM: "m wide",
+  ceilingHeightM: "m ceiling",
+  prefunctionAreaSqm: "m² pre-function",
+  prefunctionAreaSqft: "sq ft pre-function",
+};
+
 export const MERGE_REVIEW_COPY = {
   title: "Merge into the catalogue",
   intro:
@@ -43,6 +67,27 @@ export const MERGE_REVIEW_COPY = {
     booking_terms: "Booking terms",
     food_beverage: "Food and drink",
     fact_sheet_media: "Files",
+    photos: "Photos",
+  },
+  rowTitle: { room: "A room", venue: "A venue" },
+  rowColumns: ROW_COLUMN_LABELS,
+  rows: {
+    rowLabel: { room: "Room to update", venue: "Venue to update" },
+    rowHelp: "The hotel's room or venue this one replaces the details of. Its name stays.",
+    venueTypeLabel: "Venue type",
+    venueTypeSuggested: (label: string) => `Suggested from its name: ${label}`,
+    settingLabel: "Setting",
+    descriptionAction: "Write its description",
+    descriptionHelp:
+      "The hotel's notes are never written as they are: write the client description.",
+    purposeLabel: "What it shows",
+    photoRowLabel: { room: "The room it shows", venue: "The venue it shows" },
+    sentRow: "The one it was sent with",
+    showToClients: "Show to clients",
+    showHelp: "Allowed: the hotel said Yes to showing what it sent (7.5).",
+    notShowable: "Kept internal: the hotel did not say Yes to showing this photo (7.5).",
+    captionAction: "Write its caption",
+    choose: "Choose",
   },
   contactTitle: (index: number) => `Contact ${index + 1}`,
   fileTitle: "File",
@@ -96,6 +141,18 @@ export const MERGE_REVIEW_COPY = {
     existingHotel: "The hotel's record was updated.",
     counts: (fields: number, contacts: number, documents: number) =>
       `${fields} ${fields === 1 ? "field" : "fields"} · ${contacts} ${contacts === 1 ? "contact" : "contacts"} · ${documents} ${documents === 1 ? "document" : "documents"}`,
+    rowCounts: (counts: {
+      readonly roomsCreated: number;
+      readonly roomsUpdated: number;
+      readonly venuesCreated: number;
+      readonly venuesUpdated: number;
+      readonly photosAdopted: number;
+      readonly photosShown: number;
+    }) => {
+      const rooms = counts.roomsCreated + counts.roomsUpdated;
+      const venues = counts.venuesCreated + counts.venuesUpdated;
+      return `${rooms} ${rooms === 1 ? "room" : "rooms"} · ${venues} ${venues === 1 ? "venue" : "venues"} · ${counts.photosAdopted} ${counts.photosAdopted === 1 ? "photo" : "photos"} (${counts.photosShown} shown to clients)`;
+    },
     openHotel: "Open the hotel",
     checklistTitle: "Before switching the hotel on",
     checklistHelp: "The hotel stays a draft until each of these is done.",

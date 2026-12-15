@@ -119,6 +119,7 @@ export {
   HOTEL_MERGE_DECISION_LABELS,
   HOTEL_MERGE_FIELD_LABELS,
   HOTEL_MERGE_VERIFY_LABELS,
+  MEDIA_PURPOSE_LABELS,
 } from "./hotel-form/merge/merge-labels";
 export {
   changesChannel,

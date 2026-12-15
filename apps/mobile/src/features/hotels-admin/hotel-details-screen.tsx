@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { useDeleteContact, useDeleteRoom, useDeleteVenue, useStaffHotel } from "@ampm/api-client";
+import { useDeleteContact, useRetireHotelRow, useStaffHotel } from "@ampm/api-client";
 import type { HotelContactView, HotelStaffDetail } from "@ampm/core";
 import { QueryErrorState, Screen, Skeleton, SplitPane, Stack, useLayoutAt } from "@ampm/ui";
 
@@ -12,7 +12,7 @@ import { HotelRequestPanel } from "../hotel-info-requests/hotel-request-panel";
 import { ContactEditSheet } from "./contact-edit-sheet";
 import { HotelRecordHeader } from "./hotel-record-header";
 import { HotelSavedByClients } from "./hotel-saved-by-clients";
-import { ManagedSection } from "./managed-subresource-section";
+import { ManagedSection, type RemoveAction, type RemoveCopy } from "./managed-subresource-section";
 import { RoomEditSheet } from "./room-edit-sheet";
 import { contactSummary, roomSummary, venueSummary } from "./subresources.format";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
@@ -27,6 +27,26 @@ function DetailsLoading() {
   );
 }
 
+/**
+ * A room or venue is retired, not deleted (D-200): taken off the hotel while past records keep it, and
+ * refused while live rate cards still price it.
+ */
+const RETIRE_COPY: RemoveCopy = {
+  verb: "Retire",
+  done: "retired",
+  description: (noun) =>
+    `The ${noun} is taken off the hotel; past records keep it. One that live rate cards still price cannot be retired: retire or edit those cards first.`,
+};
+
+/** Retire as each section's removal, a room or a venue by its id. */
+function useRetireOf(hotelId: string): (kind: "room" | "venue") => RemoveAction {
+  const retire = useRetireHotelRow(hotelId);
+  return (kind) => ({
+    isPending: retire.isPending,
+    mutate: (id, callbacks) => retire.mutate({ kind, id }, callbacks),
+  });
+}
+
 interface SectionsProps {
   readonly hotelId: string;
   readonly hotel: HotelStaffDetail;
@@ -39,8 +59,7 @@ interface SectionsProps {
  * two, and the capacities come after them.
  */
 function RoomsAndVenues({ hotelId, hotel }: SectionsProps) {
-  const deleteRoom = useDeleteRoom(hotelId);
-  const deleteVenue = useDeleteVenue(hotelId);
+  const retireOf = useRetireOf(hotelId);
   const isDesktop = useLayoutAt("lg");
   return (
     <Stack gap={8}>
@@ -53,7 +72,8 @@ function RoomsAndVenues({ hotelId, hotel }: SectionsProps) {
         emptyText="No room categories yet. Add the room types this hotel offers."
         noun="room category"
         testIdPrefix="room"
-        remove={deleteRoom}
+        remove={retireOf("room")}
+        removeCopy={RETIRE_COPY}
         renderEditor={({ open, item, onClose }) => (
           <RoomEditSheet hotelId={hotelId} open={open} room={item} onClose={onClose} />
         )}
@@ -67,7 +87,8 @@ function RoomsAndVenues({ hotelId, hotel }: SectionsProps) {
         emptyText="No venues yet. Add the event spaces this hotel offers."
         noun="venue"
         testIdPrefix="venue"
-        remove={deleteVenue}
+        remove={retireOf("venue")}
+        removeCopy={RETIRE_COPY}
         renderEditor={({ open, item, onClose }) => (
           <VenueEditSheet hotelId={hotelId} open={open} venue={item} onClose={onClose} />
         )}
