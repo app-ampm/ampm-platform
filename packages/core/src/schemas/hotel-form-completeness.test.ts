@@ -5,7 +5,8 @@ import { isHotelFormSectionComplete } from "./hotel-form-submit";
 
 /*
  * When a section counts as complete (D-190 §2 and its amendments): every question AMPM's PDF asks in it
- * answered, no pair half-filled, or marked "No changes"; the fact sheet section always, until Slice 9.
+ * answered, no pair half-filled, or marked "No changes"; the fact sheet section once it has its month and
+ * a kept fact sheet (D-197).
  * Synthetic data only.
  */
 

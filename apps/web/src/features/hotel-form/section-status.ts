@@ -4,8 +4,8 @@ import type { StatusTone } from "@ampm/ui/styles";
 /*
  * A section's status as the overview and the review show it (D-190 §5): not started until its first save,
  * then in progress or complete (core's completeness, stored on every save), or No changes on a refresh.
- * The fact sheet section counts as complete until its uploads arrive (Slice 9), but shows Not started
- * until something in it is saved, so the person is not told it is done when they have not opened it.
+ * The fact sheet section is complete once it has its month and a kept fact sheet (D-197; the API decides
+ * on each save and upload), and shows Not started until something in it is saved.
  */
 
 export type SectionStatus = "not_started" | "in_progress" | "complete" | "no_changes";

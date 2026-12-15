@@ -110,10 +110,15 @@ function withFiles(
 /** A file as the API answered it, in place of the cached one (or added), retiring what it replaces. */
 function cacheFile(queryClient: QueryClient, file: HotelFormFileView): void {
   const retired = file.status === "stored" ? file.replacesFileId : null;
-  withFiles(queryClient, (files) => [
-    ...files.filter((cached) => cached.id !== file.id && cached.id !== retired),
-    file,
-  ]);
+  withFiles(queryClient, (files) => {
+    // A caption's answer mints no thumbnail link: the photo keeps the one the cache holds.
+    const thumbnailUrl =
+      file.thumbnailUrl ?? files.find((cached) => cached.id === file.id)?.thumbnailUrl ?? null;
+    return [
+      ...files.filter((cached) => cached.id !== file.id && cached.id !== retired),
+      { ...file, thumbnailUrl },
+    ];
+  });
 }
 
 /** The draft read again in the background: its budgets and the fact sheet section's completeness. */

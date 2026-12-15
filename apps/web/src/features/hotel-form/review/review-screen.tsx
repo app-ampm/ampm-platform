@@ -91,7 +91,7 @@ function Review({
         incomplete={incompleteSectionsOf(draft)}
         sections={draft.sections}
       />
-      <AnswersSummary sections={draft.sections} canEdit changed={changed} pending={pending} />
+      <AnswersSummary draft={draft} canEdit changed={changed} pending={pending} />
       <ReviewDeclarations submit={submit} botCheck={botCheck} sections={draft.sections} />
       <ButtonLink href={HOTEL_FORM_ROUTES.overview} variant="secondary" size="lg">
         {COPY.back}

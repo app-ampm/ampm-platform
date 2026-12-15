@@ -4,8 +4,8 @@ import { answerReader, fieldId, textOf } from "./field-values";
 import type { BuiltAnswers, SectionModel } from "./section-model";
 
 /*
- * Fact sheet, photos and floor plans (plan §5.1, upload field 1; D-190 §2): for now only "When was the
- * fact sheet last updated?" as a month (YYYY-MM); the uploads arrive in Slice 9.
+ * Fact sheet, photos and floor plans (plan §5.1, upload field 1; D-190 §2): the answers are only "When
+ * was the fact sheet last updated?" as a month (YYYY-MM); the files are uploads (D-197), sent beside them.
  */
 
 type Answers = HotelFormSectionAnswers["fact_sheet_media"];

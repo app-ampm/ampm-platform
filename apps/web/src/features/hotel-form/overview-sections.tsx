@@ -36,7 +36,7 @@ import type { DraftView } from "./use-hotel-form-flow";
  * changes not saved yet says so (review fix E1).
  */
 
-/** "Quick start": the fact sheet section first; its uploads arrive in Slice 9, so no upload here yet. */
+/** "Quick start": the fact sheet section first, where the fact sheet, floor plans and photos are sent. */
 export function QuickStart() {
   return (
     <section

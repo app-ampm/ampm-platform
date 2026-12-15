@@ -74,7 +74,7 @@ function Status({
         <FormNotice notice={{ message: carried, retryAt: null, isReload: false }} />
       ) : null}
       <StatusCard request={request} />
-      <AnswersSummary sections={draft.sections} canEdit={false} />
+      <AnswersSummary draft={draft} canEdit={false} />
       {takesCorrections(request.status) ? <CorrectionForm site={site} /> : null}
       {hasBeenSubmitted(request) ? (
         <ConsentPanel site={site} onRemoved={onRemoved} />

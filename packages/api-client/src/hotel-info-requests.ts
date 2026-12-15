@@ -23,6 +23,7 @@ export {
   type HotelInfoRequestsQuery,
   type HotelInfoRequestsToReview,
 } from "./hooks/use-hotel-info-requests";
+export { useHotelInfoRequestFileLink } from "./hooks/use-hotel-info-request-files";
 export {
   useClaimHotelInfoRequest,
   useCreateHotelInfoRequest,

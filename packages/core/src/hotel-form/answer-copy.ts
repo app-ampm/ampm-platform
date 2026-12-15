@@ -33,11 +33,11 @@ export const SECTION_TITLES: Readonly<
   },
   food_beverage: {
     title: "Food and beverage",
-    lead: "What your kitchens cook, and a few facts about food and drink. Menus are uploaded with the fact sheet soon.",
+    lead: "What your kitchens cook, a few facts about food and drink, and your menus and photos of dining.",
   },
   fact_sheet_media: {
     title: "Fact sheet, photos and floor plans",
-    lead: "When your fact sheet was last updated. Uploads for the fact sheet, menus, photos and floor plans open here soon.",
+    lead: "Your fact sheet and when it was last updated, your floor plans, and photos of the property.",
   },
 };
 

@@ -10,6 +10,7 @@ import {
   useRegisterHotelFormFile,
   useRemoveHotelFormFile,
   useSendHotelFormFile,
+  useUpdateHotelFormFile,
 } from "./use-hotel-form-files";
 import { DRAFT, SESSION } from "./use-hotel-form-draft.test-fixtures";
 
@@ -152,6 +153,15 @@ describe("the file hooks keep the cached draft's files", () => {
     await send?.onSuccess?.(kept, {});
     expect(cachedFiles()).toEqual([kept]);
     expect(cache.getQueryState(HOTEL_FORM_DRAFT_QUERY_KEY)?.isInvalidated).toBe(true);
+  });
+
+  it("keep a photo's thumbnail when its caption's answer carries none", () => {
+    const shown = file({ status: "stored", thumbnailUrl: "/media/thumb?sig=1" });
+    cache.setQueryData(HOTEL_FORM_DRAFT_QUERY_KEY, { ...DRAFT, files: [shown] });
+    useUpdateHotelFormFile();
+    const [update] = hooks.options;
+    void update?.onSuccess?.({ ...shown, caption: "Lobby", thumbnailUrl: null }, {});
+    expect(cachedFiles()).toEqual([{ ...shown, caption: "Lobby" }]);
   });
 
   it("read the draft again after a refused send, and drop a removed file", async () => {

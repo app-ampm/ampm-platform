@@ -1,6 +1,8 @@
-import type { HotelFormCaps } from "@ampm/core";
+import type { HotelFormCaps, HotelFormDraftView } from "@ampm/core";
 import { NumberUnitField, RepeatableFieldsets } from "@ampm/web-forms";
 
+import { RowPhotos } from "../files/row-photos";
+import type { HotelFormSite } from "../hotel-form-provider";
 import { COMMON_FIELDS_COPY as COMMON, VENUE_FIELDS_COPY as COPY } from "./section-fields-copy";
 import { AREA_UNITS, areaUnitOf } from "./units";
 import type { SectionEditor } from "./use-section-editor";
@@ -8,6 +10,14 @@ import { VenueRow } from "./venue-row";
 import { emptyVenue, venuesId, type VenuesFields } from "./venues.form";
 
 type Editor = SectionEditor<VenuesFields>;
+
+/** What the venue rows need beyond the editor: the caps, and the draft and layout for each row's photos. */
+interface RowsProps {
+  readonly editor: Editor;
+  readonly caps: HotelFormCaps;
+  readonly site: HotelFormSite;
+  readonly draft: HotelFormDraftView;
+}
 
 /** The total event space, with its unit. */
 function TotalSpace({ editor }: { readonly editor: Editor }) {
@@ -29,8 +39,8 @@ function TotalSpace({ editor }: { readonly editor: Editor }) {
   );
 }
 
-/** The venues as repeatable rows, each named by its name, up to the draft's cap. */
-function VenueRows({ editor, caps }: { readonly editor: Editor; readonly caps: HotelFormCaps }) {
+/** The venues as repeatable rows, each named by its name with its photos, up to the draft's cap. */
+function VenueRows({ editor, caps, site, draft }: RowsProps) {
   const add = () =>
     editor.update((fields) => ({ ...fields, rows: [...fields.rows, emptyVenue(editor.newKey())] }));
   const remove = (key: string) =>
@@ -49,7 +59,16 @@ function VenueRows({ editor, caps }: { readonly editor: Editor; readonly caps: H
         legend: row.name.trim() || COPY.row(index + 1),
       }))}
       renderRow={(row) => (
-        <VenueRow editor={editor} row={row} layoutsMax={caps.otherLayoutsPerVenue} />
+        <>
+          <VenueRow editor={editor} row={row} layoutsMax={caps.otherLayoutsPerVenue} />
+          <RowPhotos
+            site={site}
+            draft={draft}
+            slot="photo_venue"
+            rowId={row.rowId}
+            name={row.name}
+          />
+        </>
       )}
       onAdd={add}
       onRemove={remove}
@@ -66,21 +85,15 @@ function VenueRows({ editor, caps }: { readonly editor: Editor; readonly caps: H
 
 /**
  * Venues (plan §5.1: the venue table and the total event space; D-190 §2): the total, then each venue as
- * a row named by its name, up to the draft's cap.
+ * a row named by its name, with up to 6 photos of its own (D-197), up to the draft's cap.
  *
- *   <VenuesSection editor={editor} caps={draft.caps} />
+ *   <VenuesSection editor={editor} caps={draft.caps} site={site} draft={draft} />
  */
-export function VenuesSection({
-  editor,
-  caps,
-}: {
-  readonly editor: Editor;
-  readonly caps: HotelFormCaps;
-}) {
+export function VenuesSection(props: RowsProps) {
   return (
     <>
-      <TotalSpace editor={editor} />
-      <VenueRows editor={editor} caps={caps} />
+      <TotalSpace editor={props.editor} />
+      <VenueRows {...props} />
     </>
   );
 }

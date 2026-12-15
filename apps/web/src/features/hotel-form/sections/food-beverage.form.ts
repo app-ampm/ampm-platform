@@ -6,7 +6,8 @@ import type { BuiltAnswers, SectionModel } from "./section-model";
 /*
  * Food and beverage (plan §5.1: 5.2 and the new Yes or No facts; D-190 §2): cuisine chips from the
  * draft's options (configuration `hotel.cuisine_options`) with Other and its words, and three Yes or No
- * questions that can be left unanswered again. The menus are uploads (Slice 9).
+ * questions that can be left unanswered again. The menus and dining photos are uploads (D-197), sent
+ * beside these answers and never part of them.
  */
 
 type Answers = HotelFormSectionAnswers["food_beverage"];

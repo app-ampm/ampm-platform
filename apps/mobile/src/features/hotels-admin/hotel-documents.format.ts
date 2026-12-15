@@ -1,14 +1,20 @@
 import {
-  CONTENT_KINDS,
+  capSizeText,
+  chosenFileKind,
+  CONTENT_KIND_FAMILY,
   contentKind,
+  contentKindAccept,
+  contentKindFamilies,
   contentKindOfMimeType,
   DOCUMENT_TYPE_RULES,
   documentTypeKinds,
   documentTypeLabel,
   documentTypeMaxBytes,
+  fileSizeText,
   formatDay,
   HOTEL_DOCUMENT_TYPES,
   HOTEL_DOCUMENTS_MAX,
+  spokenList,
   type ContentKind,
   type HotelDocumentType,
   type HotelDocumentVersionView,
@@ -23,9 +29,6 @@ import type { PickedFile } from "@ampm/ui";
  * Pure; tested beside it.
  */
 
-const KIB = 1024;
-const MIB = 1024 * 1024;
-
 /** Each group's heading, plural; lower-cased, it is what a size limit is "for". */
 const GROUP_HEADING: Readonly<Record<HotelDocumentType, string>> = {
   fact_sheet: "Fact sheets",
@@ -34,33 +37,6 @@ const GROUP_HEADING: Readonly<Record<HotelDocumentType, string>> = {
   floor_plan: "Floor plans",
   other: "Other documents",
 };
-
-/** How a kind of file reads to staff: by the program that makes it, not every variant of it. */
-const KIND_FAMILY: Readonly<Record<ContentKind, string>> = {
-  pdf: "PDF",
-  jpeg: "JPEG",
-  png: "PNG",
-  webp: "WebP",
-  gif: "GIF",
-  mp4: "MP4",
-  pptx: "PowerPoint",
-  ppsx: "PowerPoint",
-  potx: "PowerPoint",
-  ppt: "PowerPoint",
-  xlsx: "Excel",
-  xltx: "Excel",
-  xls: "Excel",
-};
-
-/** Extensions a kind's files also carry beyond the one a download is named with. */
-const OTHER_EXTENSIONS: Readonly<Partial<Record<ContentKind, readonly string[]>>> = {
-  jpeg: ["jpeg"],
-};
-
-const kindExtensions = (kind: ContentKind): readonly string[] => [
-  CONTENT_KINDS[kind].extension,
-  ...(OTHER_EXTENSIONS[kind] ?? []),
-];
 
 export interface DocumentGroup {
   readonly type: HotelDocumentType;
@@ -83,7 +59,7 @@ export function documentGroups(documents: readonly HotelDocumentView[]): Documen
 /** "PDF", "PowerPoint", "Excel": a stored version's kind, from the type its bytes were found to be. */
 export function documentKindLabel(mimeType: string): string {
   const kind = contentKindOfMimeType(mimeType);
-  return kind ? KIND_FAMILY[kind] : "File";
+  return kind ? CONTENT_KIND_FAMILY[kind] : "File";
 }
 
 /**
@@ -95,15 +71,8 @@ export function opensInBrowser(mimeType: string): boolean {
   return kind === "pdf" || kind === "jpeg" || kind === "png";
 }
 
-/** "2.4 MB", "820 KB", "512 bytes". */
-export function documentSizeText(bytes: number): string {
-  if (bytes >= MIB) return `${Math.round((bytes / MIB) * 10) / 10} MB`;
-  if (bytes >= KIB) return `${Math.round(bytes / KIB)} KB`;
-  return bytes === 1 ? "1 byte" : `${bytes} bytes`;
-}
-
-/** A cap as the limits are written: "20 MB" (every cap is a whole number of mebibytes). */
-const megabytes = (bytes: number): string => `${Math.round(bytes / MIB)} MB`;
+/** "2.4 MB", "820 KB", "512 bytes" (core's `fileSizeText`). */
+export const documentSizeText = fileSizeText;
 
 /** "PDF · 1.2 MB · 3 OCT 2026": a version's kind, size and the day it was uploaded. */
 export function versionFacts(version: HotelDocumentVersionView): string {
@@ -128,25 +97,15 @@ function capGroups(
     const cap = DOCUMENT_TYPE_RULES[type][kind];
     if (cap === undefined) continue;
     const families = byCap.get(cap) ?? [];
-    if (!families.includes(KIND_FAMILY[kind])) families.push(KIND_FAMILY[kind]);
+    if (!families.includes(CONTENT_KIND_FAMILY[kind])) families.push(CONTENT_KIND_FAMILY[kind]);
     byCap.set(cap, families);
   }
   return [...byCap].map(([cap, families]) => ({ cap, families }));
 }
 
-/** "PDF, JPEG or PNG": a list as a sentence says it. */
-function spokenList(items: readonly string[]): string {
-  const last = items[items.length - 1] ?? "";
-  return items.length > 1 ? `${items.slice(0, -1).join(", ")} or ${last}` : last;
-}
-
 /** "PDF or PowerPoint": the families a type takes, each named once, in `contentKind` order. */
 function typeFamilies(type: HotelDocumentType): string {
-  const families: string[] = [];
-  for (const kind of documentTypeKinds(type)) {
-    if (!families.includes(KIND_FAMILY[kind])) families.push(KIND_FAMILY[kind]);
-  }
-  return spokenList(families);
+  return spokenList(contentKindFamilies(documentTypeKinds(type)));
 }
 
 /**
@@ -157,7 +116,7 @@ function typeFamilies(type: HotelDocumentType): string {
  */
 export function documentTypeTakes(type: HotelDocumentType): string {
   return capGroups(type)
-    .map(({ cap, families }) => `${spokenList(families)} up to ${megabytes(cap)}`)
+    .map(({ cap, families }) => `${spokenList(families)} up to ${capSizeText(cap)}`)
     .join(", or ");
 }
 
@@ -175,22 +134,12 @@ const LIBRARY_KINDS: readonly ContentKind[] = contentKind.options.filter((kind) 
  * documentAccept("floor_plan"); // "application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png"
  */
 export function documentAccept(type: HotelDocumentType | null): string {
-  const kinds = type ? documentTypeKinds(type) : LIBRARY_KINDS;
-  return kinds
-    .flatMap((kind) => [
-      CONTENT_KINDS[kind].mimeType,
-      ...kindExtensions(kind).map((extension) => `.${extension}`),
-    ])
-    .join(",");
+  return contentKindAccept(type ? documentTypeKinds(type) : LIBRARY_KINDS);
 }
 
 /** The kind a picked file appears to be, by its media type or else its extension; null when neither says. */
 export function pickedFileKind(file: Pick<PickedFile, "name" | "mimeType">): ContentKind | null {
-  const byType = contentKindOfMimeType(file.mimeType);
-  if (byType) return byType;
-  const extension = /\.([a-z0-9]+)$/i.exec(file.name)?.[1]?.toLowerCase();
-  if (!extension) return null;
-  return contentKind.options.find((kind) => kindExtensions(kind).includes(extension)) ?? null;
+  return chosenFileKind(file);
 }
 
 /**
@@ -211,8 +160,8 @@ export function documentFileError(
   if (kind && kindCap === undefined) return `${GROUP_HEADING[type]} take ${typeFamilies(type)}`;
   const cap = kindCap ?? documentTypeMaxBytes(type);
   if (file.sizeBytes <= cap) return undefined;
-  const subject = kind ? `This ${KIND_FAMILY[kind]} file` : "This file";
-  return `${subject} is over the ${megabytes(cap)} limit for ${GROUP_HEADING[type].toLowerCase()}`;
+  const subject = kind ? `This ${CONTENT_KIND_FAMILY[kind]} file` : "This file";
+  return `${subject} is over the ${capSizeText(cap)} limit for ${GROUP_HEADING[type].toLowerCase()}`;
 }
 
 /** Whether a type is a menu a draft F&B rate card can start from: the food and the beverage menu. */
