@@ -1,7 +1,9 @@
+import { useState } from "react";
+
 import { useRouter } from "expo-router";
 
 import { useHotelInfoRequest, useHotelInfoRequestSubmission } from "@ampm/api-client";
-import type { HotelInfoRequestFullView } from "@ampm/core";
+import type { HotelInfoRequestFullView, HotelMergeSummary } from "@ampm/core";
 import {
   Callout,
   Card,
@@ -13,6 +15,8 @@ import {
   Stack,
 } from "@ampm/ui";
 
+import { MergeResult } from "./merge-result";
+import { MergeReview } from "./merge-review";
 import { RequestCard } from "./request-card";
 import { ReviewActions } from "./review-actions";
 import { ReviewChips } from "./review-chips";
@@ -28,6 +32,7 @@ function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }
   const submission = useHotelInfoRequestSubmission(request.id, {
     enabled: hasSubmission(request.status),
   });
+  const [merged, setMerged] = useState<HotelMergeSummary | null>(null);
   if (!hasSubmission(request.status)) {
     return (
       <Callout kind="info" title="No submission yet" testID="review-no-submission">
@@ -51,6 +56,10 @@ function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }
         contributors={data.contributors}
         canRemove={canRemoveContributor(request.status)}
       />
+      {merged ? <MergeResult summary={merged} /> : null}
+      {!merged && request.status === "in_review" ? (
+        <MergeReview request={request} onMerged={setMerged} />
+      ) : null}
       <ReviewCorrections corrections={data.corrections} />
       <ReviewSubmission answers={data.answers} />
       <ReviewFiles requestId={request.id} submission={data} />
@@ -99,7 +108,7 @@ export interface RequestReviewScreenProps {
  * The staff review of one submitted hotel information request (plan §4.6, TW-100, Slice 8b): a detail
  * screen with a back button to the inbox, the request's facts and history, then — for a holder of the
  * update key (SA, HT) — the header chips, the review moves, the people and corrections, and the submitted
- * answers read-only (the merge is Slice 10). A reader of the summary (SM, PM) sees the request alone: the
+ * answers read-only, and once the request is claimed the merge review (Slice 10b). A reader of the summary (SM, PM) sees the request alone: the
  * submission has one audience. Denial is the inbox's own 404, never a hidden field.
  *
  *   <RequestReviewScreen requestId={requestId} />
