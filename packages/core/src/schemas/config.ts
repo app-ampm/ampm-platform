@@ -315,6 +315,31 @@ export const CONFIG_REGISTRY = {
         text: "Hello,\n\nAMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asked for some changes before it can be accepted.\n\nPlease reopen the form through the secure link we already sent you, read the notes there, and submit it again.\n\nIf you were not expecting this email, you can ignore it.",
       },
     },
+    // The merge's notices (D-198; plan §4.6, §9.3): the thank-you to the address AMPM entered, the
+    // notice to a contact whose phone or email the merge changed (at their previous address), and the
+    // notice to a person the hotel named as a contact once AMPM adopts their details. Each carries the
+    // reference and the hotel's name only, never text a hotel typed, and no link.
+    "hotel_form.thanks": {
+      email: {
+        subject: "Thank you: your hotel information form is accepted ({{reference}})",
+        html: "<p>Hello,</p>\n<p>Thank you for completing the hotel information form for {{hotelName}} (request {{reference}}). AMPM has reviewed it and added the details to its records.</p>\n<p>There is nothing more to do. If anything changes, reply to this email.</p>",
+        text: "Hello,\n\nThank you for completing the hotel information form for {{hotelName}} (request {{reference}}). AMPM has reviewed it and added the details to its records.\n\nThere is nothing more to do. If anything changes, reply to this email.",
+      },
+    },
+    "hotel_form.contact_changed": {
+      email: {
+        subject: "Your contact details at {{hotelName}} were updated ({{reference}})",
+        html: "<p>Hello,</p>\n<p>AMPM has updated the phone number or email address it holds for you as a contact at {{hotelName}}, from a hotel information form (request {{reference}}).</p>\n<p>If you did not expect this change, reply to this email and AMPM will look into it.</p>",
+        text: "Hello,\n\nAMPM has updated the phone number or email address it holds for you as a contact at {{hotelName}}, from a hotel information form (request {{reference}}).\n\nIf you did not expect this change, reply to this email and AMPM will look into it.",
+      },
+    },
+    "hotel_form.named_contact": {
+      email: {
+        subject: "You were named as a contact for {{hotelName}} ({{reference}})",
+        html: "<p>Hello,</p>\n<p>{{hotelName}} named you as its contact for weddings and events in a hotel information form sent to AMPM (request {{reference}}). AMPM keeps your name, role, phone number and email address to contact you about enquiries for the hotel.</p>\n<p>If you object, reply to this email and AMPM will remove your details.</p>",
+        text: "Hello,\n\n{{hotelName}} named you as its contact for weddings and events in a hotel information form sent to AMPM (request {{reference}}). AMPM keeps your name, role, phone number and email address to contact you about enquiries for the hotel.\n\nIf you object, reply to this email and AMPM will remove your details.",
+      },
+    },
     // The client sign-in code (D-147). DLT registers this text with {#var#} in place of {{code}}; the
     // code leads so phones can offer to fill it in. Keep the wording and the registered template equal.
     "auth.client_otp": {

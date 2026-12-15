@@ -94,6 +94,8 @@ export const hotelInfoRequestEventType = z.enum([
   "rejected",
   "reopened",
   "person_removed",
+  "channel_confirmed",
+  "merged",
 ]);
 export type HotelInfoRequestEventType = z.infer<typeof hotelInfoRequestEventType>;
 

@@ -81,6 +81,7 @@ export function normaliseUrl(url: string): string {
 }
 
 /** A value as compared and hashed: JSON with normalised text, keys in order, and a blank as null. */
+export type HotelCanonicalValue = Canonical;
 type Canonical = string | number | boolean | null | Canonical[] | { [key: string]: Canonical };
 
 function canonicalText(text: string, kind: HotelFieldKind): string | null {
@@ -117,6 +118,18 @@ function canonical(value: unknown, kind: HotelFieldKind): Canonical {
   if (Array.isArray(value)) return canonicalList(value, kind);
   if (typeof value === "object" && value !== null) return canonicalObject(value, kind);
   return null;
+}
+
+/**
+ * One value as {@link fieldChanges} compares it: normalised by its kind, a blank as null. What the form's
+ * merge shows and hashes for each side of a field.
+ *
+ * @example
+ * canonicalFieldValue(" HTTPS://Example.com/x ", "url"); // "https://example.com/x"
+ * canonicalFieldValue([], "list"); // null
+ */
+export function canonicalFieldValue(value: unknown, kind: HotelFieldKind): HotelCanonicalValue {
+  return canonical(value, kind);
 }
 
 const keysOf = <K extends string>(fields: HotelFieldKinds<K>): K[] =>

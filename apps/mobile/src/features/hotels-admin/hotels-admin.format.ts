@@ -6,6 +6,7 @@ import {
   type HotelStaffView,
   type HotelStatus,
   type HotelVerificationFieldGroup,
+  type HotelVerificationRecordedSource,
   type HotelVerificationSource,
   type RateItemView,
   type RoomCategoryView,
@@ -201,12 +202,14 @@ export function rateItemName(
   return { title: `${type} · ${place}`, spoken: `${type} for ${place}` };
 }
 
-const VERIFICATION_SOURCE_LABEL: Record<HotelVerificationSource, string> = {
+/** Every source a verification can carry: the staff's own, and the hotel's form once merged (D-198). */
+const VERIFICATION_SOURCE_LABEL: Record<HotelVerificationRecordedSource, string> = {
   phone: "Phone",
   email: "Email",
   site_visit: "Site visit",
   website: "Website",
   contract: "Contract",
+  hotel_form: "Hotel form",
 };
 export const VERIFICATION_SOURCES: readonly HotelVerificationSource[] = [
   "phone",
@@ -215,7 +218,7 @@ export const VERIFICATION_SOURCES: readonly HotelVerificationSource[] = [
   "website",
   "contract",
 ];
-export function verificationSourceLabel(source: HotelVerificationSource): string {
+export function verificationSourceLabel(source: HotelVerificationRecordedSource): string {
   return VERIFICATION_SOURCE_LABEL[source];
 }
 

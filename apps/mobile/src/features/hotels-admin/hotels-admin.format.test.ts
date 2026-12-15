@@ -65,6 +65,7 @@ describe("hotels-admin.format", () => {
     expect(rateItemTypeLabel("per_plate_veg")).toBe("Per plate (veg)");
     expect(rateUnitLabel("per_night")).toBe("per night");
     expect(verificationSourceLabel("site_visit")).toBe("Site visit");
+    expect(verificationSourceLabel("hotel_form")).toBe("Hotel form");
   });
 
   it("offers every unit in the item sheet, percent included", () => {

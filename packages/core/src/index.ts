@@ -107,6 +107,46 @@ export {
 } from "./hotel-form/file-copy";
 export { HOTEL_FORM_SLOT_SECTION, fileLinesOf } from "./hotel-form/file-lines";
 export {
+  HOTEL_MERGE_COLUMNS,
+  HOTEL_MERGE_FIELDS,
+  HOTEL_MERGE_NEVER_WRITES,
+  TOTAL_EVENT_SPACE,
+  type MergeFieldRule,
+} from "./hotel-form/merge/merge-fields";
+export { textFlags } from "./hotel-form/merge/merge-text-flags";
+export {
+  changesChannel,
+  contactValue,
+  type MergeContactValue,
+} from "./hotel-form/merge/merge-contact-items";
+export {
+  HOTEL_MERGE_WARNING_COPY,
+  HOTEL_MERGE_WARNING_LIMITS,
+} from "./hotel-form/merge/merge-warnings";
+export {
+  HOTEL_MERGE_BLOCKER_COPY,
+  planMerge,
+  seenOf,
+  type MergePlan,
+} from "./hotel-form/merge/merge-plan";
+export {
+  factSheetTitle,
+  mergeWrites,
+  type MergeContactWrite,
+  type MergeFieldChange,
+  type MergeFileWrite,
+  type MergeWrites,
+} from "./hotel-form/merge/merge-writes";
+export type {
+  MergeCatalogue,
+  MergeConfirmation,
+  MergeContact,
+  MergeFile,
+  MergeHash,
+  MergeHotel,
+  MergeInput,
+} from "./hotel-form/merge/merge-types";
+export {
   BOOKING_FIELDS_COPY,
   COMMON_FIELDS_COPY,
   CONTACT_FIELDS_COPY,

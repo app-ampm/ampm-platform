@@ -28,6 +28,10 @@ export const HOTEL_FORM_LINK_TEMPLATE = "hotel_form.link";
 export const HOTEL_FORM_CODE_TEMPLATE = "hotel_form.code";
 /** The template of the "changes requested" notice (plan §4.6): notify-only, no link, no typed text. */
 export const HOTEL_FORM_CHANGES_TEMPLATE = "hotel_form.changes";
+/** The merge's notices (D-198): the thank-you, a changed contact's notice, a named contact's notice. */
+export const HOTEL_FORM_THANKS_TEMPLATE = "hotel_form.thanks";
+export const HOTEL_FORM_CONTACT_CHANGED_TEMPLATE = "hotel_form.contact_changed";
+export const HOTEL_FORM_NAMED_CONTACT_TEMPLATE = "hotel_form.named_contact";
 /** The entity a hotel form email is about: its request. */
 export const HOTEL_INFO_REQUEST_ENTITY = "hotel_info_request";
 

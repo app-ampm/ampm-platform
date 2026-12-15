@@ -100,6 +100,42 @@ export class DocumentVersionsService {
       }
     });
   }
+
+  /**
+   * Files a document another owner holds under a new owner (plan §6.2: a hotel form's document adopted
+   * onto its hotel), only while `from` still holds it, optionally under a new title, audited in the
+   * caller's transaction with the owners and never the file's name. False when `from` no longer holds
+   * it (removed meanwhile), so the caller can refuse the whole write.
+   */
+  async reassignOwner(
+    id: string,
+    move: {
+      readonly from: DocumentOwner;
+      readonly to: DocumentOwner;
+      readonly title: string | null;
+    },
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const moved = await this.repo.reassignOwner(id, move.from, move.to, move.title, actorId, tx);
+    if (moved !== 1) return false;
+    await this.audit.record(
+      {
+        action: "update",
+        entityType: "document",
+        entityId: id,
+        before: { ownerType: move.from.ownerType, ownerId: move.from.ownerId },
+        after: {
+          ownerType: move.to.ownerType,
+          ownerId: move.to.ownerId,
+          retitled: move.title !== null,
+        },
+        maskImages: false,
+      },
+      tx,
+    );
+    return true;
+  }
 }
 
 function replacedSince(): Error {

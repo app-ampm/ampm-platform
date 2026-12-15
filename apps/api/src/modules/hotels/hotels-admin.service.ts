@@ -7,7 +7,6 @@ import {
   type DestinationList,
   type DestinationUpdateRequest,
   type DestinationView,
-  type ErrorDetail,
   type HotelCreateRequest,
   type HotelCuisineOptionsView,
   type HotelStaffDetail,
@@ -25,13 +24,7 @@ import { changedRequestFields, type StoredHotelValues } from "./hotel-changes.js
 import { auditImageOf } from "./hotel-import.audit.js";
 import { HotelInfoRequestRevoker } from "./hotel-info-request-revoker.js";
 import { slugify } from "./hotel-import.js";
-import {
-  allowedCuisines,
-  checkPostalCode,
-  CUISINE_REFUSED,
-  keptPostalCodeProblem,
-  resolveCuisines,
-} from "./hotel-profile-rules.js";
+import { HotelProfileChecker, NEW_HOTEL } from "./hotel-profile-check.js";
 import { toStringList } from "./hotel-string-lists.js";
 import { toHotelUpdatePatch, toHotelWriteData } from "./hotel-write.js";
 import {
@@ -65,6 +58,7 @@ export class HotelsAdminService {
     private readonly audit: AuditService,
     private readonly config: ConfigService,
     private readonly requests: HotelInfoRequestRevoker,
+    private readonly profiles: HotelProfileChecker,
   ) {}
 
   async list(query: HotelStaffListQuery, principal: Principal): Promise<HotelStaffPage> {
@@ -87,7 +81,7 @@ export class HotelsAdminService {
   async create(request: HotelCreateRequest, principal: Principal): Promise<HotelStaffDetail> {
     requireNotesWrite(principal, request.internalRating != null || request.internalNotes != null);
     const destination = await this.requireDestination(request.destinationId);
-    const checked = await this.checkProfile(request, async () => destination.country, NEW_HOTEL);
+    const checked = await this.profiles.check(request, async () => destination.country, NEW_HOTEL);
     const fields = settleAreas(checked, HOTEL_AREA_PAIRS, null);
     const slug = request.slug ?? slugify(request.name);
     if (await this.repo.slugExists(slug)) {
@@ -258,7 +252,7 @@ export class HotelsAdminService {
     const country = async () =>
       (moved ?? (await this.repo.findDestinationById(current.destinationId)))?.country ?? null;
     const movesAway = moved !== null && moved.id !== current.destinationId;
-    return this.checkProfile(request, country, {
+    return this.profiles.check(request, country, {
       cuisines: toStringList(current.cuisines),
       keptPostalCode: movesAway ? current.postalCode : null,
     });
@@ -271,57 +265,7 @@ export class HotelsAdminService {
     }
     return destination;
   }
-
-  /**
-   * The request's fields as written, once the rules the schema cannot hold pass (D-178): a postal code,
-   * spaces removed, fits its destination's country (looked up only when one is sent, or when a move
-   * keeps the stored one), and each cuisine is configured, "Other" or already the hotel's, stored in its
-   * configured spelling. Otherwise a 400 naming every refused field.
-   */
-  private async checkProfile<T extends ProfileRuleFields>(
-    fields: T,
-    country: () => Promise<string | null>,
-    stored: StoredProfile,
-  ): Promise<T> {
-    const problems: ErrorDetail[] = [];
-    let checked = fields;
-    if (typeof fields.postalCode === "string") {
-      const { postalCode, problem } = checkPostalCode(fields.postalCode, await country());
-      if (problem) problems.push({ path: "postalCode", message: problem });
-      checked = { ...checked, postalCode };
-    } else if (fields.postalCode === undefined && stored.keptPostalCode !== null) {
-      const problem = keptPostalCodeProblem(stored.keptPostalCode, await country());
-      if (problem) problems.push({ path: "postalCode", message: problem });
-    }
-    if (fields.cuisines) {
-      const { options } = await this.config.get("hotel.cuisine_options");
-      const allowed = allowedCuisines(options, stored.cuisines);
-      const { labels, unknown } = resolveCuisines(fields.cuisines, allowed);
-      for (const index of unknown)
-        problems.push({ path: `cuisines.${index}`, message: CUISINE_REFUSED });
-      checked = { ...checked, cuisines: labels };
-    }
-    if (problems.length > 0) throw errors.validation(problems);
-    return checked;
-  }
 }
-
-/** The request fields the profile rules read. */
-interface ProfileRuleFields {
-  readonly postalCode?: string | null;
-  readonly cuisines?: string[] | null;
-}
-
-/** What the profile rules read from the hotel as stored. */
-interface StoredProfile {
-  /** Its cuisine labels, which stay allowed after AMPM drops them from the options. */
-  readonly cuisines: readonly string[] | null;
-  /** Its postal code when the write moves it to another destination without a new one. */
-  readonly keptPostalCode: string | null;
-}
-
-/** A create has nothing stored. */
-const NEW_HOTEL: StoredProfile = { cuisines: null, keptPostalCode: null };
 
 /** What the hotel stores, as the staff models read it, its internal rating and notes included. */
 function storedValuesOf(row: StaffHotelRow): StoredHotelValues {
