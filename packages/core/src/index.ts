@@ -93,6 +93,24 @@ export { parseEnv } from "./env";
 export * from "./schemas";
 export * from "./schemas/upload-refusals"; // why an upload's content is refused, and its message (D-187)
 
+// A hotel form section's saved answers in words (D-190 §5): shared by the public form (HF-06's summary,
+// each section's page, HF-07's read-only answers) and the staff review (plan §4.6), with the section
+// titles and field copy they read.
+export { answerLinesOf } from "./hotel-form/answer-lines";
+export type { AnswerGroup, AnswerLine, SectionAnswerLines } from "./hotel-form/answer-lines";
+export { capacityText, layoutGuestsText, numberText } from "./hotel-form/answer-format";
+export { ANSWERS_COPY, REFRESH_NO_LONGER_OFFERED, SECTION_TITLES } from "./hotel-form/answer-copy";
+export {
+  BOOKING_FIELDS_COPY,
+  COMMON_FIELDS_COPY,
+  CONTACT_FIELDS_COPY,
+  FACT_SHEET_FIELDS_COPY,
+  FOOD_FIELDS_COPY,
+  PROPERTY_FIELDS_COPY,
+  ROOM_FIELDS_COPY,
+  VENUE_FIELDS_COPY,
+} from "./hotel-form/field-copy";
+
 export * from "./offline";
 
 export { createI18n, en } from "./i18n";

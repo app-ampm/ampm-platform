@@ -1,6 +1,7 @@
 import {
   hotelFormVenueRow,
   hotelFormVenuesDraft,
+  layoutGuestsText,
   type HotelFormAreaUnit,
   type HotelFormSectionAnswers,
 } from "@ampm/core";
@@ -94,17 +95,6 @@ export const emptyVenue = (rowId: string): VenueRowFields => ({
   prefunctionUnit: DEFAULT_AREA_UNIT,
   notes: "",
 });
-
-/**
- * A layout's guests as its field shows them: the most, or the range from the fewest.
- *
- * @example
- * layoutGuestsText({ layout: "Classroom", min: 30, max: 40 }); // "30–40"
- */
-export function layoutGuestsText(entry: NonNullable<Layouts>[number]): string {
-  const hasMin = entry.min !== null && entry.min !== undefined;
-  return hasMin ? capacityText({ min: entry.min, max: entry.max }) : numberText(entry.max);
-}
 
 function rowFieldsOf(row: Row, newKey: () => string): VenueRowFields {
   const area = areaText(row.area);

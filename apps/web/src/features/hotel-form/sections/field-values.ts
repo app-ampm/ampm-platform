@@ -1,10 +1,15 @@
-import type {
-  HotelFormArea,
-  HotelFormAreaUnit,
-  HotelFormCapacity,
-  HotelFormSectionKey,
+import {
+  capacityText,
+  numberText,
+  type HotelFormArea,
+  type HotelFormAreaUnit,
+  type HotelFormSectionKey,
 } from "@ampm/core";
 import type { z } from "zod";
+
+// The pure display formatters now live in @ampm/core (answer-format.ts), shared with the staff review;
+// re-exported so this module's importers keep their path.
+export { capacityText, numberText };
 
 /*
  * What a section's fields hold while the person types, and how each is read into the section's draft
@@ -99,10 +104,6 @@ export function numberInput(text: string): number | string | null {
   return /^-?\d+(?:\.\d+)?$/.test(digits) ? Number(digits) : trimmed;
 }
 
-/** A saved number as a field shows it. */
-export const numberText = (value: number | null | undefined): string =>
-  value === null || value === undefined ? "" : String(value);
-
 /** An area as its field holds it: the number as typed and its unit. */
 export interface AreaText {
   readonly value: string;
@@ -126,21 +127,6 @@ export function areaInput(area: AreaText): unknown {
 }
 
 const RANGE = /^(\d+)\s*(?:-|–|—|to)\s*(\d+)$/i;
-
-/**
- * A capacity as its field shows it: a number of guests, or a range with an en dash, an end not given yet
- * left blank beside it.
- *
- * @example
- * capacityText({ min: 250, max: 300 }); // "250–300"
- * capacityText({ min: 250 }); // "250–"
- */
-export function capacityText(capacity: HotelFormCapacity | null | undefined): string {
-  if (capacity === null || capacity === undefined) return "";
-  if (typeof capacity === "number") return String(capacity);
-  const [min, max] = [numberText(capacity.min), numberText(capacity.max)];
-  return min === "" && max === "" ? "" : `${min}–${max}`;
-}
 
 /**
  * A capacity as typed, for its schema: "250", or a range ("250-300", "250–300", "250 to 300").
