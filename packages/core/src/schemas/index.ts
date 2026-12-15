@@ -83,3 +83,5 @@ export * from "./hotel-form-submit-versions";
 export * from "./hotel-form-revision";
 export * from "./hotel-form-declarations";
 export * from "./hotel-form-draft";
+export * from "./hotel-form-files";
+export * from "./hotel-form-file-refusals";

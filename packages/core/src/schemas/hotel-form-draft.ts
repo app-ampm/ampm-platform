@@ -4,6 +4,7 @@ import type { ErrorDetail } from "../errors";
 import { isoDateTime } from "./common";
 import { hotelFormLinkState, hotelFormRequestStatus } from "./hotel-form";
 import { hotelCuisineOptionsView } from "./hotel-catalogue";
+import { hotelFormFileBudgets, hotelFormFileView } from "./hotel-form-files";
 import { hotelInfoRequestKind } from "./hotel-info-requests";
 import {
   HOTEL_FORM_SECTION_MAX_BYTES,
@@ -125,7 +126,8 @@ export type HotelFormCaps = z.infer<typeof hotelFormCaps>;
 /**
  * `GET /hotel-form/draft`'s answer: the request, every section, the people helping, the caps, the chips'
  * options (cuisines from configuration `hotel.cuisine_options`, facilities from core
- * `HOTEL_FACILITY_OPTIONS`, each with its Other), and the API's clock when it read them.
+ * `HOTEL_FACILITY_OPTIONS`, each with its Other), the files sent through the form (registered, kept or
+ * refused, oldest first) with the budgets they use (D-197 §3), and the API's clock when it read them.
  */
 export const hotelFormDraftView = z
   .object({
@@ -136,6 +138,8 @@ export const hotelFormDraftView = z
     options: z
       .object({ cuisines: hotelCuisineOptionsView, facilities: hotelCuisineOptionsView })
       .strict(),
+    files: z.array(hotelFormFileView),
+    fileBudgets: hotelFormFileBudgets,
     /**
      * The API's clock when it read the draft. The page compares it with its own clock when the answer
      * arrived, so a time it measures against the API's (a colleague's save in the last five minutes)

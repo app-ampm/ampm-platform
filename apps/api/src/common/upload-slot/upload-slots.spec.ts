@@ -38,4 +38,19 @@ describe("UploadSlots (D-187)", () => {
     first?.();
     expect(slots.tryTake("user:a")).not.toBeNull();
   });
+
+  it("takes one upload's slot against every owner at once, or none (D-197)", () => {
+    const slots = new UploadSlots();
+    const first = slots.tryTakeAll(["session:a", "request:r"]);
+    const second = slots.tryTakeAll(["session:b", "request:r"]);
+    expect(first && second).toBeTruthy();
+    expect(slots.inUse()).toBe(2);
+    expect(slots.tryTakeAll(["session:c", "request:r"])).toBeNull();
+    expect(slots.inUse("session:c")).toBe(0);
+    first?.();
+    first?.();
+    expect(slots.inUse("request:r")).toBe(1);
+    expect(slots.inUse("session:a")).toBe(0);
+    expect(slots.inUse()).toBe(1);
+  });
 });

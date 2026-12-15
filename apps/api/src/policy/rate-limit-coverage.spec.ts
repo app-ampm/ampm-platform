@@ -58,6 +58,9 @@ const COSTLY = [
   "HotelFormController.submit",
   "HotelFormController.requestCorrection",
   "HotelFormController.withdrawConsent",
+  // A file's register reserves storage; its bytes are read, scanned and stored, up to 25 MiB (D-197).
+  "HotelFormController.registerFile",
+  "HotelFormController.sendFileContent",
 ];
 
 /** The hotel form's public routes (D-189 §4, D-190 §3), whose every limit fails closed but sign-out's. */
@@ -73,6 +76,11 @@ const HOTEL_FORM_ROUTES = [
   "submit",
   "requestCorrection",
   "withdrawConsent",
+  // A file's register, bytes, caption or move, and removal (D-197).
+  "registerFile",
+  "sendFileContent",
+  "updateFile",
+  "removeFile",
 ];
 /** The one hotel form route that fails open: D-149 keeps sign-out open. */
 const HOTEL_FORM_FAILS_OPEN = "signOut";

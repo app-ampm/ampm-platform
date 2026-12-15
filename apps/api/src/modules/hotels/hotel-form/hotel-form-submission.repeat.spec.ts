@@ -1,4 +1,10 @@
-import { HOTEL_FORM_DISPLAY_VERSION, HOTEL_FORM_ERRORS, hotelFormReadOnlyOf } from "@ampm/core";
+import {
+  HOTEL_FORM_DISPLAY_VERSION,
+  HOTEL_FORM_ERRORS,
+  hotelFormReadOnlyOf,
+  hotelFormRevisionAnswersOf,
+  hotelFormRevisionHashInput,
+} from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
 import { FORM_IP, refusalOf } from "../testing/hotel-form-fixtures.js";
@@ -11,6 +17,7 @@ import {
   FORM_REVISION_ID,
   FORM_TX,
   formSession,
+  hashOf,
   submittedRequest,
 } from "../testing/hotel-form-draft-fixtures.js";
 import {
@@ -20,6 +27,7 @@ import {
   expectNothingWritten,
   revisionHashOf,
 } from "../testing/hotel-form-submission-fakes.js";
+import { formFile } from "../testing/hotel-form-file-fixtures.js";
 import type { RevisionRow } from "./hotel-form-submissions.repository.js";
 
 /*
@@ -118,6 +126,33 @@ describe("HotelFormSubmission: a repeat, and alreadySubmitted", () => {
     const built = build({ locked: submittedRequest(), latest: other });
     const refused = await refusalOf(
       built.service.submit(formSession({ state: "locked" }), BODY, FORM_IP, FORM_NOW),
+    );
+    expect(refused?.message).toBe(HOTEL_FORM_ERRORS.alreadySubmitted);
+  });
+
+  it("hashes a revision's kept files with its answers, so a file kept since breaks the repeat (D-197 §4)", async () => {
+    const kept = [formFile()];
+    const fresh = build({ kept });
+    await fresh.service.submit(formSession(), BODY, FORM_IP, FORM_NOW);
+    const [revision] = fresh.sub.createRevision.mock.calls[0] ?? [];
+    expect(revision?.files).toEqual([
+      expect.objectContaining({ id: kept[0]?.id, kind: "pdf", sha256: kept[0]?.sha256 }),
+    ]);
+    const answers = hotelFormRevisionAnswersOf(
+      Object.fromEntries(
+        COMPLETE.map((row) => [
+          row.sectionKey,
+          { schemaVersion: 1, noChanges: row.noChanges, answers: row.answers },
+        ]),
+      ),
+    );
+    expect(revision?.answersHash).toBe(
+      hashOf(hotelFormRevisionHashInput(answers, revision?.files ?? [])),
+    );
+    expect(revision?.answersHash).not.toBe(revisionHashOf(COMPLETE));
+    const repeat = build({ locked: submittedRequest(), latest, kept });
+    const refused = await refusalOf(
+      repeat.service.submit(formSession({ state: "locked" }), BODY, FORM_IP, FORM_NOW),
     );
     expect(refused?.message).toBe(HOTEL_FORM_ERRORS.alreadySubmitted);
   });

@@ -1,17 +1,22 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   HttpCode,
   Patch,
   Post,
   Put,
+  Req,
   UseGuards,
 } from "@nestjs/common";
 import {
   hotelFormCodeRequest,
   hotelFormCorrectionRequest,
+  hotelFormFileParams,
+  hotelFormFileRegisterRequest,
+  hotelFormFileUpdateRequest,
   hotelFormMeUpdateRequest,
   hotelFormOpenRequest,
   hotelFormSectionParams,
@@ -24,6 +29,11 @@ import {
   type HotelFormCodeRequest,
   type HotelFormCorrectionRequest,
   type HotelFormDraftView,
+  type HotelFormFileParams,
+  type HotelFormFileRegistration,
+  type HotelFormFileRemoved,
+  type HotelFormFileUpdateRequest,
+  type HotelFormFileView,
   type HotelFormMe as HotelFormMeView,
   type HotelFormMeUpdateRequest,
   type HotelFormOpenAnswer,
@@ -38,7 +48,11 @@ import {
   type HotelFormWithdrawn,
 } from "@ampm/core";
 
+import type { Request } from "express";
+
+import { octetStreamBody, readBoundedBody } from "../../../common/bounded-body.js";
 import { RateLimit } from "../../../common/rate-limit/rate-limit.decorator.js";
+import { UploadRoute } from "../../../common/upload-slot/upload-route.decorator.js";
 import { requestContext } from "../../../common/request-context.js";
 import { ZodBody, ZodParams, ZodValidationPipe } from "../../../common/zod.js";
 import { AuditExempt, Public, SelfAudited } from "../../../policy/decorators.js";
@@ -46,6 +60,8 @@ import { HotelFormCodeIssuer, type FormClient } from "./hotel-form-code-issuer.s
 import { HotelFormCodeVerifier } from "./hotel-form-code-verifier.service.js";
 import { HotelFormCorrections } from "./hotel-form-corrections.service.js";
 import { HotelFormDraft } from "./hotel-form-draft.service.js";
+import { HotelFormFileContent } from "./hotel-form-file-content.service.js";
+import { HotelFormFiles } from "./hotel-form-files.service.js";
 import { HotelFormGate } from "./hotel-form-gate.js";
 import { HotelFormMe } from "./hotel-form-me.service.js";
 import { HotelFormModeGuard } from "./hotel-form-mode.guard.js";
@@ -53,6 +69,7 @@ import {
   HOTEL_FORM_CODES,
   HOTEL_FORM_CORRECTIONS,
   HOTEL_FORM_DRAFT_READS,
+  HOTEL_FORM_FILES,
   HOTEL_FORM_OPEN,
   HOTEL_FORM_READS,
   HOTEL_FORM_SECTION_SAVES,
@@ -94,7 +111,8 @@ function callerIp(): string | null {
  * Every limit fails closed but sign-out's (rate-limit-coverage.spec.ts); the code routes add the limits of
  * D-189 §3 in their service. A contributor's writes audit as guest_token (D-180, D-189 §6). The form itself
  * (D-190 §3) is the draft, a section's autosave, submit, corrections and consent withdrawal: session
- * routes that never read the catalogue.
+ * routes that never read the catalogue. Its files (D-197) are registered, sent, captioned, moved and
+ * removed through the `files` routes; their bytes count against the shared upload limit and slots.
  */
 @Controller("hotel-form")
 @Public()
@@ -111,6 +129,8 @@ export class HotelFormController {
     private readonly submission: HotelFormSubmission,
     private readonly corrections: HotelFormCorrections,
     private readonly withdrawals: HotelFormWithdrawals,
+    private readonly files: HotelFormFiles,
+    private readonly fileContent: HotelFormFileContent,
   ) {}
 
   @Post("open")
@@ -192,6 +212,56 @@ export class HotelFormController {
     @ZodBody(hotelFormSubmitRequest) body: HotelFormSubmitRequest,
   ): Promise<HotelFormSubmitted> {
     return this.submission.submit(session, body, callerIp());
+  }
+
+  @Post("files")
+  @UseGuards(HotelFormSessionGuard)
+  @RateLimit(HOTEL_FORM_FILES)
+  @SelfAudited()
+  registerFile(
+    @CurrentFormSession() session: FormSession,
+    @ZodBody(hotelFormFileRegisterRequest) body: HotelFormFileRegistration,
+  ): Promise<HotelFormFileView> {
+    return this.files.register(session, body);
+  }
+
+  /** The bytes of a registered file: bounded to the size registered, read after the guards and a slot. */
+  @Post("files/:fileId/content")
+  @UseGuards(HotelFormSessionGuard)
+  @UploadRoute()
+  @HttpCode(200)
+  @SelfAudited()
+  sendFileContent(
+    @CurrentFormSession() session: FormSession,
+    @ZodParams(hotelFormFileParams) params: HotelFormFileParams,
+    @Req() req: Request,
+  ): Promise<HotelFormFileView> {
+    return this.fileContent.send(session, params.fileId, (limit) =>
+      readBoundedBody(req, octetStreamBody(limit)),
+    );
+  }
+
+  @Patch("files/:fileId")
+  @UseGuards(HotelFormSessionGuard)
+  @RateLimit(HOTEL_FORM_FILES)
+  @SelfAudited()
+  updateFile(
+    @CurrentFormSession() session: FormSession,
+    @ZodParams(hotelFormFileParams) params: HotelFormFileParams,
+    @ZodBody(hotelFormFileUpdateRequest) body: HotelFormFileUpdateRequest,
+  ): Promise<HotelFormFileView> {
+    return this.files.update(session, params.fileId, body);
+  }
+
+  @Delete("files/:fileId")
+  @UseGuards(HotelFormSessionGuard)
+  @RateLimit(HOTEL_FORM_FILES)
+  @SelfAudited()
+  removeFile(
+    @CurrentFormSession() session: FormSession,
+    @ZodParams(hotelFormFileParams) params: HotelFormFileParams,
+  ): Promise<HotelFormFileRemoved> {
+    return this.files.remove(session, params.fileId);
   }
 
   @Post("corrections")

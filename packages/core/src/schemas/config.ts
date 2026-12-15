@@ -154,6 +154,35 @@ export const hotelFormPolicy = z.object({
 });
 export type HotelFormPolicy = z.infer<typeof hotelFormPolicy>;
 
+const MIB = 1024 * 1024;
+
+/**
+ * The hotel form's upload budgets (D-197 §2; plan §4.5 "Budgets"), per request unless said otherwise: the
+ * live photos and documents, the bytes retained (removed and replaced files count, and a registered file
+ * while it holds its reservation), the removals or replacements in a day, the bytes one person may send,
+ * and how long a registered file holds its reservation before it expires unsent. Each field carries a
+ * default, its baseline, as `hotel_form.policy`'s do, and a field this schema does not know is dropped.
+ */
+export const hotelFormUploadLimits = z.object({
+  photosPerRequest: z.number().int().min(1).max(500).default(80),
+  documentsPerRequest: z.number().int().min(1).max(100).default(20),
+  bytesPerRequest: z
+    .number()
+    .int()
+    .min(10 * MIB)
+    .max(2048 * MIB)
+    .default(250 * MIB),
+  removalsPerDay: z.number().int().min(1).max(200).default(20),
+  bytesPerPerson: z
+    .number()
+    .int()
+    .min(10 * MIB)
+    .max(2048 * MIB)
+    .default(150 * MIB),
+  registrationMinutes: z.number().int().min(5).max(120).default(30),
+});
+export type HotelFormUploadLimits = z.infer<typeof hotelFormUploadLimits>;
+
 /** One registry entry; the helper makes the compiler check the baseline against its own schema. */
 function entry<S extends z.ZodType>(
   schema: S,
@@ -206,6 +235,8 @@ export const CONFIG_REGISTRY = {
   // D-188 §6: off until a Super Admin switches it, so nothing reaches a hotel before then. The baseline
   // is the schema's defaults, so the two can never differ.
   "hotel_form.policy": entry(hotelFormPolicy, hotelFormPolicy.parse({})),
+  // D-197 §2: the plan's budgets, the schema's defaults as the baseline, as above.
+  "hotel_form.upload_limits": entry(hotelFormUploadLimits, hotelFormUploadLimits.parse({})),
   "notification.templates": entry(notificationTemplates, {
     "staff.invite": {
       email: {

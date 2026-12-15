@@ -71,6 +71,14 @@ export const DRAFT: HotelFormDraftView = {
     cuisines: { options: ["Indian", "Continental", "Asian", "Italian"], other: "Other" },
     facilities: { options: ["Swimming pool", "Spa", "Gym"], other: "Other" },
   },
+  files: [],
+  fileBudgets: {
+    photos: { used: 0, max: 80 },
+    documents: { used: 0, max: 20 },
+    bytes: { used: 0, max: 262144000 },
+    removalsToday: { used: 0, max: 20 },
+    yourBytes: { used: 0, max: 157286400 },
+  },
   readAt: "2026-11-26T05:13:00.000Z",
 };
 

@@ -24,15 +24,27 @@ export class UploadSlots {
 
   /** Takes a slot for this owner; null when the owner or the process has none free. */
   tryTake(owner: string): ReleaseSlot | null {
-    const owned = this.held.get(owner) ?? 0;
-    if (owned >= UPLOAD_SLOTS_PER_PRINCIPAL || this.total >= UPLOAD_SLOTS_PER_PROCESS) return null;
-    this.held.set(owner, owned + 1);
+    return this.tryTakeAll([owner]);
+  }
+
+  /**
+   * Takes one upload's slot counted against every one of these owners at once (the hotel form counts an
+   * upload against its session and its request, D-197 §2): all or none, and one of the process's.
+   */
+  tryTakeAll(owners: readonly string[]): ReleaseSlot | null {
+    const distinct = [...new Set(owners)];
+    if (this.total >= UPLOAD_SLOTS_PER_PROCESS) return null;
+    if (distinct.some((owner) => (this.held.get(owner) ?? 0) >= UPLOAD_SLOTS_PER_PRINCIPAL)) {
+      return null;
+    }
+    for (const owner of distinct) this.held.set(owner, (this.held.get(owner) ?? 0) + 1);
     this.total += 1;
     let released = false;
     return () => {
       if (released) return;
       released = true;
-      this.giveBack(owner);
+      for (const owner of distinct) this.giveBack(owner);
+      this.total -= 1;
     };
   }
 
@@ -45,6 +57,5 @@ export class UploadSlots {
     const owned = (this.held.get(owner) ?? 1) - 1;
     if (owned > 0) this.held.set(owner, owned);
     else this.held.delete(owner);
-    this.total -= 1;
   }
 }

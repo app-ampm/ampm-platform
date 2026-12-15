@@ -25,7 +25,19 @@ import {
   sectionRow,
   submittedRequest,
 } from "../testing/hotel-form-draft-fixtures.js";
+import type { MediaService } from "../../media/media.service.js";
+import type { HotelFormFileBudgetsRepository } from "./hotel-form-file-budgets.repository.js";
 import { HotelFormDraft } from "./hotel-form-draft.service.js";
+import {
+  DOC_ID,
+  FILE_A,
+  FILE_B,
+  formFile,
+  MEDIA_ID,
+  NO_USAGE,
+  UPLOAD_LIMITS,
+} from "../testing/hotel-form-file-fixtures.js";
+import type { FileRow, HotelFormFilesRepository } from "./hotel-form-files.repository.js";
 import type { ContributorRow, HotelFormPeopleRepository } from "./hotel-form-people.repository.js";
 import type { HotelFormSectionsRepository, SectionRow } from "./hotel-form-sections.repository.js";
 import type { FormSubmission } from "./hotel-form-submissions.repository.js";
@@ -59,6 +71,7 @@ function build(
     readonly request?: FormSubmission | null;
     readonly rows?: SectionRow[];
     readonly people?: readonly ContributorRow[];
+    readonly files?: FileRow[];
   } = {},
 ) {
   const submissions = formSubmissions(
@@ -66,7 +79,15 @@ function build(
   );
   const list = vi.fn(async () => options.rows ?? []);
   const contributors = vi.fn(async () => options.people ?? PEOPLE);
-  const get = vi.fn(async () => ({ options: CUISINES }));
+  const get = vi.fn(async (key: string) =>
+    key === "hotel_form.upload_limits" ? UPLOAD_LIMITS : { options: CUISINES },
+  );
+  const listForDraft = vi.fn(async () => options.files ?? []);
+  const usage = vi.fn(async () => NO_USAGE);
+  const ownedThumbnailUrls = vi.fn(
+    async (_type: string, _owner: string, ids: readonly string[]) =>
+      new Map(ids.map((id) => [id, `/media/blob?key=${id}.thumb&sig=x`])),
+  );
   const warn = vi.fn();
   const draft = new HotelFormDraft(
     submissions.typed,
@@ -74,8 +95,11 @@ function build(
     { contributors } as unknown as HotelFormPeopleRepository,
     { get } as unknown as ConfigService,
     { warn } as unknown as AppLogger,
+    { listForDraft } as unknown as HotelFormFilesRepository,
+    { usage } as unknown as HotelFormFileBudgetsRepository,
+    { ownedThumbnailUrls } as unknown as MediaService,
   );
-  return { draft, submissions: submissions.repository, list, get, warn };
+  return { draft, submissions: submissions.repository, list, get, warn, ownedThumbnailUrls };
 }
 
 describe("HotelFormDraft.get", () => {
@@ -104,8 +128,34 @@ describe("HotelFormDraft.get", () => {
       isLastSaveYours: false,
       isUnreadable: false,
     });
-    // The fact sheet section asks only its date until its uploads arrive (Slice 9): never incomplete.
+    // The fact sheet section needs its month and a kept fact sheet (D-197 §4).
+    expect(view.sections.fact_sheet_media.isComplete).toBe(false);
+    expect(view.files).toEqual([]);
+    expect(view.fileBudgets.photos).toEqual({ used: 0, max: UPLOAD_LIMITS.photosPerRequest });
+  });
+
+  it("answers the request's files, a kept photo with its thumbnail, and counts a kept fact sheet", async () => {
+    const factSheet = sectionRow("fact_sheet_media", { factSheetAsOf: "2026-11" }, { version: 1 });
+    const sheet = formFile({ id: FILE_A, slot: "fact_sheet", mediaId: null, documentId: DOC_ID });
+    const photo = formFile({
+      id: FILE_B,
+      slot: "photo_property",
+      detectedType: "jpeg",
+      mediaId: MEDIA_ID,
+      uploadedByPersonId: FORM_COLLEAGUE_ID,
+      uploadedByName: "Synthetic Colleague",
+    });
+    const built = build({ rows: [factSheet], files: [sheet, photo] });
+    const view = await built.draft.get(formSession());
+    expect(hotelFormDraftView.parse(view)).toEqual(view);
     expect(view.sections.fact_sheet_media.isComplete).toBe(true);
+    expect(built.ownedThumbnailUrls).toHaveBeenCalledWith("hotel_info_request", FORM_REQUEST_ID, [
+      MEDIA_ID,
+    ]);
+    expect(view.files.map((file) => [file.id, file.uploadedBy, file.thumbnailUrl])).toEqual([
+      [FILE_A, "Synthetic Person", null],
+      [FILE_B, "Synthetic Colleague", `/media/blob?key=${MEDIA_ID}.thumb&sig=x`],
+    ]);
   });
 
   it("counts each section's completeness from its stored answers and the current schema, not the stored flag", async () => {

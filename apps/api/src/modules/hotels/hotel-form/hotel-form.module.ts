@@ -3,7 +3,10 @@ import { Module } from "@nestjs/common";
 import { BotCheckModule } from "../../../common/bot-check/bot-check.module.js";
 import { IdentityModule } from "../../../identity/identity.module.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
+import { DiskCheckModule } from "../../admin/disk-check/disk-check.module.js";
 import { NotificationModule } from "../../admin/notification/notification.module.js";
+import { DocumentsModule } from "../../documents/documents.module.js";
+import { MediaModule } from "../../media/media.module.js";
 import { HotelsModule } from "../hotels.module.js";
 import { HotelFormChallengeSweepService } from "./hotel-form-challenge-sweep.service.js";
 import { HotelFormChallengesRepository } from "./hotel-form-challenges.repository.js";
@@ -12,6 +15,11 @@ import { HotelFormCodeVerifier } from "./hotel-form-code-verifier.service.js";
 import { HotelFormCorrections } from "./hotel-form-corrections.service.js";
 import { HotelFormDraft } from "./hotel-form-draft.service.js";
 import { HotelFormEnrolment } from "./hotel-form-enrolment.service.js";
+import { HotelFormFileBudgetsRepository } from "./hotel-form-file-budgets.repository.js";
+import { HotelFormFileContent } from "./hotel-form-file-content.service.js";
+import { HotelFormFileSweepService } from "./hotel-form-file-sweep.service.js";
+import { HotelFormFilesRepository } from "./hotel-form-files.repository.js";
+import { HotelFormFiles } from "./hotel-form-files.service.js";
 import { HotelFormGate } from "./hotel-form-gate.js";
 import { HotelFormLimits } from "./hotel-form-limits.js";
 import { HotelFormMe } from "./hotel-form-me.service.js";
@@ -37,10 +45,20 @@ import { HotelFormController } from "./hotel-form.controller.js";
  * declarations, corrections, withdrawal, and the staff notices. IdentityModule gives the hotel form's keys
  * (SIGN_IN_KEYS), PolicyModule the limiter's store, BotCheckModule the bot check, NotificationModule the
  * code's SMS, the staff alerts and their recipients, and HotelsModule the requests' journal and their
- * conditional write. PrismaService, ConfigService, JobQueue, AuditService, ENV and AppLogger are global.
+ * conditional write. The files (D-197): DocumentsModule keeps the documents, MediaModule the photos, and
+ * DiskCheckModule's probe measures the free space a register needs. PrismaService, ConfigService, JobQueue, AuditService, ENV and AppLogger are global.
  */
 @Module({
-  imports: [HotelsModule, IdentityModule, PolicyModule, BotCheckModule, NotificationModule],
+  imports: [
+    HotelsModule,
+    IdentityModule,
+    PolicyModule,
+    BotCheckModule,
+    NotificationModule,
+    DocumentsModule,
+    MediaModule,
+    DiskCheckModule,
+  ],
   controllers: [HotelFormController],
   providers: [
     HotelFormRequestsRepository,
@@ -66,6 +84,11 @@ import { HotelFormController } from "./hotel-form.controller.js";
     HotelFormSubmission,
     HotelFormCorrections,
     HotelFormWithdrawals,
+    HotelFormFilesRepository,
+    HotelFormFileBudgetsRepository,
+    HotelFormFiles,
+    HotelFormFileContent,
+    HotelFormFileSweepService,
   ],
 })
 export class HotelFormModule {}

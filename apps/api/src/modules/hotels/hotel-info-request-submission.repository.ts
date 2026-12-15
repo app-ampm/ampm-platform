@@ -25,6 +25,17 @@ export interface SubmissionCorrectionRow {
   readonly handledAt: Date | null;
 }
 
+/** A file of the request as the review names it: its name, caption, sender, what keeps it, and when. */
+export interface SubmissionFileRow {
+  readonly id: string;
+  readonly originalName: string;
+  readonly documentId: string | null;
+  readonly mediaId: string | null;
+  readonly status: string;
+  readonly storedAt: Date | null;
+  readonly uploadedBy: { readonly fullName: string };
+}
+
 /** The submission's raw rows; the service shapes them into the view. */
 export interface SubmissionData {
   readonly revision: number;
@@ -35,6 +46,20 @@ export interface SubmissionData {
   readonly displayGranted: boolean | null;
   readonly contributors: SubmissionContributorRow[];
   readonly corrections: SubmissionCorrectionRow[];
+  /** The revision's `files_json`; the service parses it through `hotelFormRevisionFiles`. */
+  readonly revisionFiles: unknown;
+  /** The request's files the revision lists, by id. */
+  readonly files: SubmissionFileRow[];
+}
+
+/** The file ids a revision's `files_json` lists; nothing for a value that is not a list of files. */
+function fileIdsOf(files: unknown): string[] {
+  if (!Array.isArray(files)) return [];
+  return files.flatMap((file: unknown) =>
+    typeof file === "object" && file !== null && "id" in file && typeof file.id === "string"
+      ? [file.id]
+      : [],
+  );
 }
 
 @Injectable()
@@ -52,6 +77,7 @@ export class HotelInfoRequestSubmissionRepository {
         answersHash: true,
         submittedByPersonId: true,
         submittedAt: true,
+        files: true,
       },
     });
     if (revision === null) return null;
@@ -65,7 +91,45 @@ export class HotelInfoRequestSubmissionRepository {
       ),
       contributors: await this.contributorsOf(requestId),
       corrections: await this.correctionsOf(requestId),
+      revisionFiles: revision.files,
+      files: await this.filesOf(requestId, fileIdsOf(revision.files)),
     };
+  }
+
+  /** The request's files among `ids` (D-197 §3), kept or since removed. */
+  private filesOf(requestId: string, ids: readonly string[]): Promise<SubmissionFileRow[]> {
+    if (ids.length === 0) return Promise.resolve([]);
+    return this.prisma.hotelInfoRequestFile.findMany({
+      where: {
+        requestId,
+        id: { in: [...ids] },
+        status: { in: ["stored", "removed"] },
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        originalName: true,
+        documentId: true,
+        mediaId: true,
+        status: true,
+        storedAt: true,
+        uploadedBy: { select: { fullName: true } },
+      },
+    });
+  }
+
+  /**
+   * A request's file the review may open (D-197 §3): kept or since removed, with what keeps it; null for
+   * one the request does not have, the same as absence.
+   */
+  findFile(
+    requestId: string,
+    fileId: string,
+  ): Promise<{ readonly documentId: string | null; readonly mediaId: string | null } | null> {
+    return this.prisma.hotelInfoRequestFile.findFirst({
+      where: { id: fileId, requestId, status: { in: ["stored", "removed"] }, deletedAt: null },
+      select: { documentId: true, mediaId: true },
+    });
   }
 
   /** The request's live contributors, oldest first. */

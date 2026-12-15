@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-11-27 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-15 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -22,7 +22,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 20 | 132 | 61 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 13 | 143 | 55 | 94 | 4 |
-| C — Hotel intelligence | 18 | 255 | 77 | 115 | 30 |
+| C — Hotel intelligence | 19 | 279 | 85 | 115 | 33 |
 | D — Hotel consultancy | 6 | 73 | 28 | 68 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
@@ -33,13 +33,13 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
 | M — Tasks, staffing and incidents | 4 | 46 | 20 | 16 | 17 |
-| N — Documents, media and identity documents | 4 | 56 | 31 | 0 | 18 |
+| N — Documents, media and identity documents | 4 | 58 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **125** | **1332** | **541** | **686** | **129** |
+| **Total** | **126** | **1358** | **549** | **686** | **132** |
 
-Fields by visibility class: CLIENT 653, INTERNAL 460, Other (per record, recipient or parent) 57, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 28, SECRET 15, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 653, INTERNAL 481, Other (per record, recipient or parent) 59, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -923,7 +923,7 @@ Created at stage: **Hotel intake** · Default editor: SYS · Default visibility:
 | `revision` | integer, 1 or more (CHECK hotel_info_request_revisions_revision_from_one) |  | SYS | INTERNAL | At creation | The request's revision plus 1 at each submit |
 | `answers_json` | one JSON object holding every section (CHECK hotel_info_request_revisions_answers_shape) |  | SYS | RESTRICTED-CONTACT | At creation | — |
 | `answers_hash` | SHA-256 of the answers' canonical JSON, 64 hex characters (CHECK hotel_info_request_revisions_answers_hash_sha256) |  | SYS | INTERNAL | At creation | Both declarations bind to it; a repeated submit with the same hash answers the same |
-| `files_json` | a JSON list of each file's id and SHA-256 (CHECK hotel_info_request_revisions_answers_shape); empty until Slice 9 |  | SYS | INTERNAL | At creation | — |
+| `files_json` | a JSON list of each kept file: id, slot, row, kind, size, SHA-256 and caption (CHECK hotel_info_request_revisions_answers_shape; core hotelFormRevisionFile) |  | SYS | INTERNAL | At creation | The hash covers the files with the answers once any is kept (D-197 §4) |
 | `submitted_by_person_id` (FK) | references hotel_info_request_people |  | SYS | INTERNAL | At creation | — |
 | `submitted_at` | timestamp (UTC) |  | SYS (when the action happens) | INTERNAL | At creation | Also set on the request, with submitted_by_person_id |
 
@@ -939,6 +939,37 @@ Created at stage: **Hotel intake** · Default editor: The hotel person, inside a
 | `message` | 1 to 2,000 characters, not blank (CHECK hotel_info_request_corrections_message_not_blank) |  | The hotel person, inside a form session (POST /hotel-form/corrections) | RESTRICTED-CONTACT | At creation | Never in an event, a notice or a log; staff are told a correction arrived, not what it says |
 | `handled_at` | set with handled_by (CHECK hotel_info_request_corrections_handled_together) |  | SA; HT (Slice 8b) | INTERNAL | With handled_by | — |
 | `handled_by` | the staff user who handled it |  | SYS (acting user) | INTERNAL | With handled_at | — |
+
+### `hotel_info_request_files`
+
+Created at stage: **Hotel intake** · Default editor: The hotel person, inside a form session (POST /hotel-form/files) · Default visibility: INTERNAL · Assumptions: D-197, D-187, D-180 · registered, then its bytes sent once and checked as every upload (D-187); never deleted automatically: a file never sent is marked expired by the hourly sweep, a removal keeps the bytes
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated; made by the page, so a retried register answers the same file |  | The page (a UUID it makes, so a retried register answers the same file) | INTERNAL | System | — |
+| `request_id` (FK) | references hotel_info_requests |  | The hotel person, inside a form session (POST /hotel-form/files) | INTERNAL | At creation | — |
+| `slot` | one of core HOTEL_FORM_FILE_SLOTS; its kinds, caps and live count from HOTEL_FORM_FILE_SLOT_RULES | fact_sheet, food_menu, beverage_menu, floor_plan, photo_property, photo_room, photo_venue, photo_dining | The hotel person, inside a form session (POST /hotel-form/files) | INTERNAL | At creation | — |
+| `row_id` | a room or venue row of the draft |  | The hotel person, inside a form session (POST /hotel-form/files) | INTERNAL | For a room's or a venue's photos only | — |
+| `original_name` | printable, 1 to 255 characters |  | The hotel person, inside a form session (POST /hotel-form/files) | RESTRICTED-CONTACT | At creation | — |
+| `declared_size_bytes` | positive, at most the slot's largest cap; the bytes sent must match it exactly |  | The hotel person, inside a form session (POST /hotel-form/files) | INTERNAL | At creation | — |
+| `declared_type` | kept as the browser declared it, never trusted |  | The hotel person, inside a form session (POST /hotel-form/files) | INTERNAL | Optional | — |
+| `status` | enum registered / stored / rejected / removed / expired | registered, stored, rejected, removed, expired | SYS | INTERNAL | At creation | stored once the checks pass; rejected with its reason; removed by a removal or a replacement; expired by hotel_form.files.expire |
+| `rejection_reason` | a content check's reason, infected or over_cap |  | SYS | INTERNAL | When rejected | — |
+| `detected_type` | the kind the bytes were found to be |  | SYS | INTERNAL | Optional | — |
+| `size_bytes` | integer, 0 or more; of the bytes kept |  | SYS | INTERNAL | When stored | — |
+| `sha256` | 64 hex characters |  | SYS | INTERNAL | When stored | — |
+| `replaces_file_id` (FK) | a stored file of the same slot and row |  | The hotel person, inside a form session (POST /hotel-form/files) | INTERNAL | Optional | Retired once this file is kept |
+| `document_id` | UUID; the document kept for it (a document slot) |  | SYS | INTERNAL | Optional | The documents row kept for a document slot's file |
+| `media_id` | UUID; the photo kept for it (a photo slot) |  | SYS | INTERNAL | Optional | The media_assets row kept for a photo slot's file |
+| `caption` | at most 255 characters |  | The hotel person, inside a form session (POST /hotel-form/files) | RESTRICTED-CONTACT | Optional | — |
+| `uploaded_by_person_id` (FK) | references hotel_info_request_people |  | SYS | INTERNAL | At creation | — |
+| `registered_until` | timestamp (UTC); a registered file's place is held until then |  | SYS | INTERNAL | At creation | The register's time plus the configured minutes |
+| `content_started_at` | timestamp (UTC); the claim of the send in flight |  | SYS | INTERNAL | System | The claim of the send in flight; a stale claim is taken over after 2 minutes |
+| `storage_key` | hotel_info_request/<request>/files/<file>; never answered |  | SYS | SECRET | Optional | — |
+| `stored_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `removed_at` | timestamp (UTC); a removal keeps the bytes |  | SYS | INTERNAL | System | Set by a removal or a replacement; the bytes are kept |
+| `removed_by_person_id` (FK) | references hotel_info_request_people |  | SYS | INTERNAL | Optional | — |
+| `retention_class` | hotel_intake |  | SYS | INTERNAL | At creation | — |
 
 ---
 
@@ -2110,7 +2141,7 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `id` (PK) | UUID v7, generated |  | SYS | Per the visibility field | System | — |
 | `project_id` (FK) | references wedding_projects; nullable |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
 | `account_id` (FK) | references client_accounts; nullable |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
-| `owner_type` | string, up to 255 characters; the record the file belongs to |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
+| `owner_type` | string, up to 255 characters; the record the file belongs to (hotel_info_request for a hotel form upload, D-197) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `owner_id` | must exist; access follows the owning record |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `title` | string, up to 255 characters |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
 | `document_type` | one of the listed options; menu is the food menu (D-187) | proposal, contract, invoice, design, menu, schedule, rooming_list, rider, ticket, consent, other, fact_sheet, beverage_menu, floor_plan | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | — |
@@ -2121,7 +2152,8 @@ Created at stage: **Any** · Default editor: Uploader; PM (a); SA; sharing per p
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | SYS | Per the visibility field | At creation | A new upload with previous_version_id increments it |
 | `previous_version_id` (FK) | references documents |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
 | `visibility` | one of the listed options | internal, client, guest, public | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | At creation | Sharing audited; guest and public need explicit permission |
-| `uploaded_by` (FK) | references users |  | SYS (acting user) | Per the visibility field | At creation | — |
+| `uploaded_by` (FK) | references users; null for a hotel form upload, which intake_file_id names |  | SYS (acting user) | Per the visibility field | At creation | — |
+| `intake_file_id` | UUID; the hotel form file it was kept for (D-197) |  | Uploader; PM (a); SA; sharing per permission-matrix §5.14; a hotel's documents per §5.3 (SA, HT) | Per the visibility field | Optional | — |
 | `retention_class` | string, up to 255 characters; A-17 |  | SYS from document_type; SA override | Per the visibility field | At creation | — |
 | `retention_until` | timestamp (UTC) |  | SYS | Per the visibility field | Optional | Retention job deletes the file after this date (A-17) |
 
@@ -2132,7 +2164,7 @@ Created at stage: **Any** · Default editor: HT (hotels); VC (vendors); CD (a) (
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | Per the visibility field | System | — |
-| `owner_type` | one of the listed options | hotel, destination, vendor, design_version, invitation_version, project, cms | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
+| `owner_type` | one of the listed options; (D-197) | hotel, destination, vendor, design_version, invitation_version, project, cms, hotel_info_request | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `owner_id` | UUID |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `kind` | one of the listed options | image, video | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | At creation | — |
 | `storage_key` | string, up to 255 characters |  | SYS | SECRET | At creation | — |
@@ -2147,7 +2179,8 @@ Created at stage: **Any** · Default editor: HT (hotels); VC (vendors); CD (a) (
 | `rights_status` | client, demo or public visibility requires owned, licensed or consent_obtained | owned, licensed, consent_required, consent_obtained | HT; VC; SM; SA | Per the visibility field | At creation | Client, demo or public visibility refused unless owned, licensed or consent_obtained |
 | `consent_source_project_id` (FK) | references wedding_projects; nullable, the wedding the media came from |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | When rights_status is consent_obtained for wedding media | — |
 | `consent_document_id` (FK) | references documents; nullable |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | When rights_status is consent_obtained | — |
-| `uploaded_by` (FK) | references users |  | SYS (acting user) | Per the visibility field | At creation | — |
+| `uploaded_by` (FK) | references users; null for a hotel form photo, which intake_file_id names |  | SYS (acting user) | Per the visibility field | At creation | — |
+| `intake_file_id` | UUID; the hotel form file it was kept for (D-197) |  | HT (hotels); VC (vendors); CD (a) (designs); SA; SM (rights, showcase) | Per the visibility field | Optional | — |
 | `upload_started_at` | timestamp (UTC); nullable; upload claim that serialises concurrent uploads (slice 5c) |  | SYS (when the action happens) | Per the visibility field | System | — |
 
 ### `identity_documents`

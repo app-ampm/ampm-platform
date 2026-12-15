@@ -56,6 +56,24 @@ export interface UploadOptions<T> {
   /** The response schema; the upload still returns the API's `{ data }` envelope. */
   readonly schema: ZodType<T>;
   readonly signal?: AbortSignal | undefined;
+  /** A token to send instead of the signed-in user's (the hotel form's session, `hfs_…`, D-197). */
+  readonly accessToken?: string | undefined;
+  /**
+   * Told the bytes sent so far and the total as the upload goes (D-197: the form's progress bar). The
+   * upload then goes through XMLHttpRequest, the only browser API that reports upload progress; where
+   * there is none (native, tests) it goes through fetch and reports only its end.
+   *
+   *   api.upload(path, { body: file, contentType, schema, accessToken, onProgress: (sent, total) => … })
+   */
+  readonly onProgress?: ((sentBytes: number, totalBytes: number) => void) | undefined;
+}
+
+/** What a sent request answered: its status and Retry-After, and its body read as JSON (null if not). */
+interface Answered {
+  readonly ok: boolean;
+  readonly status: number;
+  readonly retryAfter: string | null;
+  readonly envelope: ApiEnvelope<unknown> | null;
 }
 
 export interface ApiClient {
@@ -124,6 +142,65 @@ export function retryAfterSecondsOf(
  * `retryAfterSeconds`), a network failure becomes `network_error`, and every success is validated
  * against the shared schema.
  */
+/** Unwraps an answered envelope, maps a failure to AppError, and validates the data against the schema. */
+function settle<T>({ ok, status, retryAfter, envelope }: Answered, schema: ZodType<T>): T {
+  if (!ok || envelope === null || isApiFailure(envelope)) {
+    const failure = envelope && isApiFailure(envelope) ? envelope.error : null;
+    const code: ErrorCode = failure?.code ?? (status >= 500 ? "internal" : "validation_failed");
+    throw new AppError(
+      code,
+      failure?.message ?? unwordedFailureMessage(status),
+      failure?.details,
+      undefined,
+      retryAfterSecondsOf(retryAfter),
+    );
+  }
+  return schema.parse(envelope.data);
+}
+
+/** An upload XMLHttpRequest sends, reporting its progress. */
+interface ProgressUpload {
+  readonly url: string;
+  readonly headers: Record<string, string>;
+  readonly body: BodyInit;
+  readonly signal: AbortSignal | undefined;
+  readonly onProgress: (sentBytes: number, totalBytes: number) => void;
+}
+
+/** POSTs the body through XMLHttpRequest, telling its progress; a failure to reach the API is network. */
+function sendWithProgress(upload: ProgressUpload): Promise<Answered> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", upload.url);
+    for (const [name, value] of Object.entries(upload.headers)) xhr.setRequestHeader(name, value);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) upload.onProgress(event.loaded, event.total);
+    };
+    xhr.onload = () => resolve(answeredBy(xhr));
+    xhr.onerror = () => reject(errors.network());
+    xhr.onabort = () => reject(new DOMException("The upload was cancelled", "AbortError"));
+    upload.signal?.addEventListener("abort", () => xhr.abort(), { once: true });
+    if (upload.signal?.aborted) xhr.abort();
+    // XMLHttpRequest sends every BodyInit fetch does but a ReadableStream, which no caller sends.
+    else xhr.send(upload.body as XMLHttpRequestBodyInit);
+  });
+}
+
+/** A body read as the API's envelope, or null when it is not JSON. */
+function envelopeOf(text: string): ApiEnvelope<unknown> | null {
+  try {
+    return JSON.parse(text) as ApiEnvelope<unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function answeredBy(xhr: XMLHttpRequest): Answered {
+  const envelope = envelopeOf(xhr.responseText);
+  const ok = xhr.status >= 200 && xhr.status < 300;
+  return { ok, status: xhr.status, retryAfter: xhr.getResponseHeader("retry-after"), envelope };
+}
+
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const doFetch = options.fetch ?? fetch;
   const base = options.baseUrl.replace(/\/+$/, "");
@@ -149,19 +226,20 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       throw errors.network();
     }
     const envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
-    if (!response.ok || envelope === null || isApiFailure(envelope)) {
-      const failure = envelope && isApiFailure(envelope) ? envelope.error : null;
-      const code: ErrorCode =
-        failure?.code ?? (response.status >= 500 ? "internal" : "validation_failed");
-      throw new AppError(
-        code,
-        failure?.message ?? unwordedFailureMessage(response.status),
-        failure?.details,
-        undefined,
-        retryAfterSecondsOf(response.headers.get("retry-after")),
-      );
+    const retryAfter = response.headers.get("retry-after");
+    return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);
+  }
+
+  async function upload<T>(
+    path: string,
+    { body, contentType, schema, signal, accessToken, onProgress }: UploadOptions<T>,
+  ): Promise<T> {
+    const headers = await authHeaders({ "content-type": contentType }, false, accessToken);
+    if (onProgress && typeof XMLHttpRequest !== "undefined") {
+      const sent = { url: `${base}${path}`, headers, body, signal, onProgress };
+      return settle(await sendWithProgress(sent), schema);
     }
-    return schema.parse(envelope.data);
+    return run(path, { method: "POST", headers, body, ...(signal ? { signal } : {}) }, schema);
   }
 
   async function request<T>(
@@ -192,14 +270,6 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       },
       schema,
     );
-  }
-
-  async function upload<T>(
-    path: string,
-    { body, contentType, schema, signal }: UploadOptions<T>,
-  ): Promise<T> {
-    const headers = await authHeaders({ "content-type": contentType });
-    return run(path, { method: "POST", headers, body, ...(signal ? { signal } : {}) }, schema);
   }
 
   function mediaUrl(url: string | null | undefined): string | null {

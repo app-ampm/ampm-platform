@@ -15,6 +15,7 @@ import {
 
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { canonicalContentOf } from "./hotel-form-content.js";
+import { HotelFormFilesRepository } from "./hotel-form-files.repository.js";
 import { HotelFormLimits } from "./hotel-form-limits.js";
 import { requireOpenSession } from "./hotel-form-open-session.js";
 import { HotelFormRequestsRepository } from "./hotel-form-requests.repository.js";
@@ -51,17 +52,18 @@ const savedAs = (version: number, write: SectionWrite, saver: string): HotelForm
 });
 
 /**
- * A save's answer from the section as it stands, which may be a colleague's: completeness counted from
- * its stored answers by the current schema, its last editor and time as stored, and whether that editor
- * is the person saving now (by person, never by name).
+ * A save's answer from the section as it stands, which may be a colleague's, when it holds what this save
+ * sent (isUnchanged): completeness as this save counted it from the same answers (with the kept files,
+ * D-197 §4), its last editor and time as stored, and whether that editor is the person saving now (by
+ * person, never by name).
  */
 const savedFrom = (
-  key: HotelFormSectionKey,
   row: SectionRow,
+  write: SectionWrite,
   session: FormSession,
 ): HotelFormSectionSaved => ({
   version: row.version,
-  isComplete: isHotelFormSectionComplete(key, row.answers, row.noChanges),
+  isComplete: write.isComplete,
   contentHash: row.contentHash,
   lastEditedBy: row.lastEditedBy,
   lastEditedAt: row.lastEditedAt.toISOString(),
@@ -115,6 +117,7 @@ export class HotelFormSectionSaves {
     private readonly sections: HotelFormSectionsRepository,
     private readonly limits: HotelFormLimits,
     private readonly sessions: HotelFormSessionsRepository,
+    private readonly files: HotelFormFilesRepository,
   ) {}
 
   async save<K extends HotelFormSectionKey>(
@@ -154,17 +157,18 @@ export class HotelFormSectionSaves {
     call: SaveCall<K>,
     tx: Prisma.TransactionClient,
   ): Promise<HotelFormSectionSaved> {
-    const { session, key, body, write } = call;
+    const { session, key, body } = call;
     const requestId = session.requestId;
     const request = inForm(await this.submissions.lock(requestId, tx));
     await requireOpenSession(this.sessions, session, tx);
+    const write = await this.withFiles(key, call.write, requestId, tx);
     if (!isEditableStatus(request.status)) throw readOnlyRefusal(request);
     if (body.noChanges && request.kind !== "refresh") {
       const detail = { path: "noChanges", message: HOTEL_FORM_ERRORS.noChangesOnOnboarding };
       throw errors.validation([detail], HOTEL_FORM_ERRORS.noChangesOnOnboarding);
     }
     const current = await this.sections.find(requestId, key, tx);
-    if (current !== null) return this.saveNext(call, current, tx);
+    if (current !== null) return this.saveNext({ ...call, write }, current, tx);
     if (body.expectedVersion !== 0) {
       throw errors.validation([{ path: "expectedVersion", message: NEVER_SAVED }], NEVER_SAVED);
     }
@@ -174,8 +178,27 @@ export class HotelFormSectionSaves {
     // A colleague's first save got there first (the unique key held): theirs stands.
     const winner = await this.sections.find(requestId, key, tx);
     if (winner === null) throw errors.internal("The section could not be saved");
-    if (isUnchanged(winner, write)) return savedFrom(key, winner, session);
+    if (isUnchanged(winner, write)) return savedFrom(winner, write, session);
     throw conflictWith(key, winner);
+  }
+
+  /**
+   * The fact sheet section's completeness counts its kept fact sheets (D-197 §4), read under the
+   * request's lock, so a fact sheet kept at the same time is counted by one or the other.
+   */
+  private async withFiles(
+    key: HotelFormSectionKey,
+    write: SectionWrite,
+    requestId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<SectionWrite> {
+    if (key !== "fact_sheet_media") return write;
+    const factSheets = await this.files.countStoredFactSheets(requestId, tx);
+    const files = { factSheets };
+    return {
+      ...write,
+      isComplete: isHotelFormSectionComplete(key, write.answers, write.noChanges, files),
+    };
   }
 
   /** A later save: unchanged answers the section as it stands; else only from the current version. */
@@ -185,7 +208,7 @@ export class HotelFormSectionSaves {
     tx: Prisma.TransactionClient,
   ): Promise<HotelFormSectionSaved> {
     const requestId = session.requestId;
-    if (isUnchanged(current, write)) return savedFrom(key, current, session);
+    if (isUnchanged(current, write)) return savedFrom(current, write, session);
     if (body.expectedVersion !== current.version) throw conflictWith(key, current);
     const written = await this.sections.updateIf(requestId, key, current.version, write, tx);
     if (written === 1) return savedAs(current.version + 1, write, session.person.fullName);

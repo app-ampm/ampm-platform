@@ -137,6 +137,7 @@ export function requestSubmissionFixture(
       },
     ],
     corrections: [],
+    files: [],
     ...overrides,
   };
 }

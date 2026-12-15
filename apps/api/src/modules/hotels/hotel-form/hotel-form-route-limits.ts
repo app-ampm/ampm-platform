@@ -101,3 +101,15 @@ export const HOTEL_FORM_SIGN_OUT: RateLimitOptions = {
   windowMs: MINUTE,
   failClosed: false,
 };
+
+/**
+ * A file's register, caption, move or removal (D-197 §2), beyond each session's 60 a minute
+ * (HotelFormLimits): a hotel office may send a batch of photos at once. The bytes themselves count
+ * against the shared upload limit (@UploadRoute) and its slots.
+ */
+export const HOTEL_FORM_FILES: RateLimitOptions = {
+  name: "hotel_form.files",
+  limit: 180,
+  windowMs: MINUTE,
+  failClosed: true,
+};

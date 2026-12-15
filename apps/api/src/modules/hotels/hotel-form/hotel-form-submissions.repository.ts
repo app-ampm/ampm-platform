@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { HotelInfoRequestKind } from "@ampm/core";
+import type { HotelFormRevisionFile, HotelInfoRequestKind } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
@@ -66,11 +66,13 @@ export interface RevisionRow {
   readonly submittedAt: Date;
 }
 
-/** A new revision: every section's answers and their hash, by whom and when. */
+/** A new revision: every section's answers, the kept files, their hash, by whom and when. */
 export interface NewRevision {
   readonly requestId: string;
   readonly revision: number;
   readonly answers: Prisma.InputJsonObject;
+  /** The kept files as the revision lists them (D-197 §4), by id. */
+  readonly files: readonly HotelFormRevisionFile[];
   readonly answersHash: string;
   readonly submittedByPersonId: string;
   readonly submittedAt: Date;
@@ -129,7 +131,7 @@ export class HotelFormSubmissionsRepository {
   /** Writes a revision, immutable from then on; answers its id. */
   async createRevision(revision: NewRevision, tx: Prisma.TransactionClient): Promise<string> {
     const row = await tx.hotelInfoRequestRevision.create({
-      data: { ...revision, files: [] },
+      data: { ...revision, files: revision.files.map((file) => ({ ...file })) },
       select: { id: true },
     });
     return row.id;

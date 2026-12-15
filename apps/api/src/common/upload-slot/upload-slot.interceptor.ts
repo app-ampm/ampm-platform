@@ -27,8 +27,17 @@ export const UPLOAD_SLOT_MAX_HOLD_MS = 5 * 60_000;
 
 /** Who a slot counts against, and how a log line names them without personal data. */
 interface SlotOwner {
-  readonly key: string;
+  readonly keys: readonly string[];
   readonly logged: string;
+}
+
+/**
+ * A request a guard marked with the owners its upload counts against, instead of a principal: the hotel
+ * form's session guard names the form session and its request (D-197 §2), so a hotel office sharing one
+ * network is not held to one network's two slots, and one request cannot take more than two.
+ */
+export interface UploadOwnedRequest {
+  uploadOwners?: readonly string[];
 }
 
 /**
@@ -49,8 +58,9 @@ export class UploadSlotInterceptor implements NestInterceptor {
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const owner = slotOwner(requestContext.get());
-    const release = this.slots.tryTake(owner.key);
+    const marked = context.switchToHttp().getRequest<UploadOwnedRequest>().uploadOwners;
+    const owner = slotOwner(requestContext.get(), marked);
+    const release = this.slots.tryTakeAll(owner.keys);
     if (!release) {
       const response = context.switchToHttp().getResponse<Response>();
       response.setHeader("Retry-After", String(UPLOAD_RETRY_AFTER_SECONDS));
@@ -71,13 +81,17 @@ export class UploadSlotInterceptor implements NestInterceptor {
   }
 }
 
-/** Who a slot counts against: the signed-in user, else the client network, as the rate limit counts. */
-function slotOwner(current: RequestContext | undefined): SlotOwner {
+/**
+ * Who a slot counts against: the owners a guard marked (ids, never personal data), else the signed-in
+ * user, else the client network, as the rate limit counts.
+ */
+function slotOwner(current: RequestContext | undefined, marked?: readonly string[]): SlotOwner {
+  if (marked && marked.length > 0) return { keys: marked, logged: marked.join(",") };
   const principal = current?.principal;
   if (principal && "userId" in principal) {
     const key = `user:${principal.userId}`;
-    return { key, logged: key };
+    return { keys: [key], logged: key };
   }
   // A network is an address, personal data: it counts the slot but is never logged.
-  return { key: `ip:${clientKey(current?.ip)}`, logged: "network" };
+  return { keys: [`ip:${clientKey(current?.ip)}`], logged: "network" };
 }

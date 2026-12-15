@@ -11,6 +11,7 @@ import {
   type NotificationAdapters,
   type NotificationDelivery,
 } from "../src/modules/admin/notification/notification.adapter.js";
+import { removeFormFiles } from "./hotel-form-files-cleanup.js";
 import type { CustomiseApi } from "./start-api.js";
 import {
   requestCalls,
@@ -262,6 +263,7 @@ export async function stopFormSuite(suite: FormSuite): Promise<void> {
     data: { submittedByPersonId: null },
   });
   await prisma.hotelInfoRequestEvent.deleteMany({ where: { requestId: { in: requestIds } } });
+  await removeFormFiles(prisma, requestIds);
   await prisma.hotelInfoRequestConsent.deleteMany({ where: { personId: { in: personIds } } });
   await prisma.hotelInfoRequestChallenge.deleteMany({ where: { requestId: { in: requestIds } } });
   await prisma.hotelInfoRequestPerson.deleteMany({ where: { requestId: { in: requestIds } } });

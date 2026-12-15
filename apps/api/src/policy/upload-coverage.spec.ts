@@ -52,6 +52,7 @@ const KNOWN_UPLOADS = [
   "HotelImportController.importRooms",
   "HotelImportController.importVenues",
   "HotelImportController.importRates",
+  "HotelFormController.sendFileContent",
 ];
 
 const nameOf = (route: ControllerRoute) => `${route.cls.name}.${route.handler}`;

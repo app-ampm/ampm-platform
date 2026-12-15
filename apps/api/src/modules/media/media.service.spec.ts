@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AuditService } from "../../policy/audit.service.js";
 import type { StorageAdapter } from "../../storage/storage.types.js";
+import type { MediaIntakeRepository } from "./media-intake.repository.js";
 import type { MediaUploadService } from "./media-upload.service.js";
 import { MediaRepository, type MediaVideoRow } from "./media.repository.js";
 import { MediaService } from "./media.service.js";
@@ -19,6 +20,7 @@ function build(videos: MediaVideoRow[]) {
     {} as unknown as AuditService,
     storage as unknown as StorageAdapter,
     {} as unknown as MediaUploadService,
+    {} as unknown as MediaIntakeRepository,
   );
   return { service, repo, storage };
 }
@@ -34,6 +36,7 @@ function withHeldKeys(held: (keys: readonly string[]) => readonly string[]) {
     {} as unknown as AuditService,
     {} as unknown as StorageAdapter,
     {} as unknown as MediaUploadService,
+    {} as unknown as MediaIntakeRepository,
   );
   return { service, repo };
 }

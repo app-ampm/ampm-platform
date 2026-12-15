@@ -1,7 +1,10 @@
 import { AppError, hotelFormRevisionAnswersOf, hotelInfoRequestSubmissionView } from "@ampm/core";
 import { describe, expect, it, vi } from "vitest";
 
+import type { AuditService } from "../../policy/audit.service.js";
 import { staffPrincipal } from "../../policy/testing/staff-principal.js";
+import type { DocumentsService } from "../documents/documents.service.js";
+import type { MediaService } from "../media/media.service.js";
 import type {
   HotelInfoRequestSubmissionRepository,
   SubmissionData,
@@ -35,11 +38,27 @@ function data(over: Partial<SubmissionData> = {}): SubmissionData {
       { id: PERSON_ID, fullName: "Asha Rao", designation: "Sales", phoneVerifiedAt: null },
     ],
     corrections: [],
+    revisionFiles: [],
+    files: [],
     ...over,
   };
 }
 
-function make(opts: { present?: boolean; submission?: SubmissionData | null } = {}) {
+const FILE_ID = "0192f1a0-0000-7000-8000-0000000000f1";
+const PHOTO_ID = "0192f1a0-0000-7000-8000-0000000000f2";
+const DOCUMENT_ID = "0192f1a0-0000-7000-8000-0000000000e1";
+const MEDIA_ID = "0192f1a0-0000-7000-8000-0000000000e2";
+const SHA = "b".repeat(64);
+const LINK = { url: "/documents/links/l1/t", expiresAt: "2026-12-01T10:15:00.000Z" };
+const PHOTO_LINK = { url: "/media/blob?key=k&sig=s", expiresAt: "2026-12-01T10:15:00.000Z" };
+
+function make(
+  opts: {
+    present?: boolean;
+    submission?: SubmissionData | null;
+    file?: { documentId: string | null; mediaId: string | null } | null;
+  } = {},
+) {
   const requests = {
     findById: vi.fn(async (): Promise<RequestRow | null> =>
       opts.present === false ? null : requestRow({ id: REQUEST_ID }),
@@ -49,9 +68,19 @@ function make(opts: { present?: boolean; submission?: SubmissionData | null } = 
     read: vi.fn(async (): Promise<SubmissionData | null> =>
       opts.submission === undefined ? data() : opts.submission,
     ),
+    findFile: vi.fn(async () => (opts.file === undefined ? null : opts.file)),
   } as unknown as HotelInfoRequestSubmissionRepository;
-  const service = new HotelInfoRequestSubmissionService(requests, submissions);
-  return { service, requests, submissions };
+  const documents = { mintLink: vi.fn(async () => LINK) };
+  const media = { ownedDownloadUrl: vi.fn(async () => PHOTO_LINK) };
+  const audit = { record: vi.fn(async () => undefined) };
+  const service = new HotelInfoRequestSubmissionService(
+    requests,
+    submissions,
+    documents as unknown as DocumentsService,
+    media as unknown as MediaService,
+    audit as unknown as AuditService,
+  );
+  return { service, requests, submissions, documents, media, audit };
 }
 
 describe("HotelInfoRequestSubmissionService", () => {
@@ -106,5 +135,101 @@ describe("HotelInfoRequestSubmissionService", () => {
     const { service } = make({ submission: null });
     const refused = await service.read(REQUEST_ID, staffPrincipal(["HT"])).catch((e: unknown) => e);
     expect(refused).toMatchObject({ code: "not_found", message: NO_SUBMISSION_YET });
+  });
+
+  it("lists the revision's files as it recorded them, named from their rows (D-197)", async () => {
+    const revisionFiles = [
+      {
+        id: FILE_ID,
+        slot: "fact_sheet",
+        rowId: null,
+        kind: "pdf",
+        sizeBytes: 2048,
+        sha256: SHA,
+        caption: null,
+      },
+      {
+        id: PHOTO_ID,
+        slot: "photo_property",
+        rowId: null,
+        kind: "jpeg",
+        sizeBytes: 900,
+        sha256: SHA,
+        caption: "Lobby",
+      },
+    ];
+    const storedAt = new Date("2026-12-01T09:00:00.000Z");
+    const files = [
+      {
+        id: FILE_ID,
+        originalName: "sheet.pdf",
+        documentId: DOCUMENT_ID,
+        mediaId: null,
+        status: "stored",
+        storedAt,
+        uploadedBy: { fullName: "Asha Rao" },
+      },
+      {
+        id: PHOTO_ID,
+        originalName: "lobby.jpg",
+        documentId: null,
+        mediaId: MEDIA_ID,
+        status: "removed",
+        storedAt,
+        uploadedBy: { fullName: "Asha Rao" },
+      },
+    ];
+    const { service } = make({ submission: data({ revisionFiles, files }) });
+    const view = await service.read(REQUEST_ID, staffPrincipal(["HT"]));
+    expect(hotelInfoRequestSubmissionView.parse(view).files).toEqual([
+      expect.objectContaining({
+        id: FILE_ID,
+        name: "sheet.pdf",
+        keptAs: "document",
+        isRemoved: false,
+      }),
+      expect.objectContaining({ id: PHOTO_ID, caption: "Lobby", keptAs: "photo", isRemoved: true }),
+    ]);
+  });
+
+  it("links a document through its own link and a photo through a signed link, auditing the share", async () => {
+    const document = make({ file: { documentId: DOCUMENT_ID, mediaId: null } });
+    expect(await document.service.fileLink(REQUEST_ID, FILE_ID, staffPrincipal(["HT"]))).toEqual(
+      LINK,
+    );
+    expect(document.documents.mintLink).toHaveBeenCalledWith(
+      DOCUMENT_ID,
+      { ownerType: "hotel_info_request", ownerId: REQUEST_ID },
+      expect.any(String),
+    );
+    expect(document.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "share", entityId: FILE_ID }),
+    );
+    const photo = make({ file: { documentId: null, mediaId: MEDIA_ID } });
+    expect(await photo.service.fileLink(REQUEST_ID, PHOTO_ID, staffPrincipal(["HT"]))).toEqual(
+      PHOTO_LINK,
+    );
+    expect(photo.media.ownedDownloadUrl).toHaveBeenCalledWith(
+      MEDIA_ID,
+      "hotel_info_request",
+      REQUEST_ID,
+    );
+  });
+
+  it("refuses a file link to SM with 403 and a file the request lacks with 404", async () => {
+    const refused = make({ file: { documentId: DOCUMENT_ID, mediaId: null } });
+    await expect(
+      refused.service.fileLink(REQUEST_ID, FILE_ID, staffPrincipal(["SM"])),
+    ).rejects.toMatchObject({
+      code: "forbidden",
+    });
+    expect(refused.submissions.findFile).not.toHaveBeenCalled();
+    const absent = make({ file: null });
+    await expect(
+      absent.service.fileLink(REQUEST_ID, FILE_ID, staffPrincipal(["HT"])),
+    ).rejects.toMatchObject({
+      code: "not_found",
+    });
+    expect(absent.audit.record).not.toHaveBeenCalled();
   });
 });

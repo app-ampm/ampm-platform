@@ -1730,21 +1730,21 @@ model HotelInfoRequest {
   recipientName   String?   @map("recipient_name") @db.VarChar(255) // RESTRICTED-CONTACT
   recipientEmail  String?   @map("recipient_email") @db.VarChar(255) // RESTRICTED-CONTACT
 
-  prefillMode         HotelInfoRequestPrefillMode @default(none) @map("prefill_mode")
-  revision            Int                         @default(0)
-  submittedAt         DateTime?                   @map("submitted_at") @db.Timestamptz(6)
-  submittedByPersonId String?                     @map("submitted_by_person_id") @db.Uuid
-  reviewerUserId      String?                     @map("reviewer_user_id") @db.Uuid
-  reviewStartedAt     DateTime?                   @map("review_started_at") @db.Timestamptz(6)
-  changesRequestedAt  DateTime?                   @map("changes_requested_at") @db.Timestamptz(6)
-  changesRequestedNote String?                    @map("changes_requested_note") @db.Text // shown to the hotel in the form
-  rejectedAt          DateTime?                   @map("rejected_at") @db.Timestamptz(6)
-  rejectReason        String?                     @map("reject_reason") @db.Text // RESTRICTED-NOTES
-  mergedAt            DateTime?                   @map("merged_at") @db.Timestamptz(6)
-  mergePlanHash       String?                     @map("merge_plan_hash") @db.VarChar(64)
-  revokedAt           DateTime?                   @map("revoked_at") @db.Timestamptz(6)
-  revokeReason        String?                     @map("revoke_reason") @db.Text
-  retentionClass      String                      @default("hotel_intake") @map("retention_class") @db.VarChar(32)
+  prefillMode          HotelInfoRequestPrefillMode @default(none) @map("prefill_mode")
+  revision             Int                         @default(0)
+  submittedAt          DateTime?                   @map("submitted_at") @db.Timestamptz(6)
+  submittedByPersonId  String?                     @map("submitted_by_person_id") @db.Uuid
+  reviewerUserId       String?                     @map("reviewer_user_id") @db.Uuid
+  reviewStartedAt      DateTime?                   @map("review_started_at") @db.Timestamptz(6)
+  changesRequestedAt   DateTime?                   @map("changes_requested_at") @db.Timestamptz(6)
+  changesRequestedNote String?                     @map("changes_requested_note") @db.Text // shown to the hotel in the form
+  rejectedAt           DateTime?                   @map("rejected_at") @db.Timestamptz(6)
+  rejectReason         String?                     @map("reject_reason") @db.Text // RESTRICTED-NOTES
+  mergedAt             DateTime?                   @map("merged_at") @db.Timestamptz(6)
+  mergePlanHash        String?                     @map("merge_plan_hash") @db.VarChar(64)
+  revokedAt            DateTime?                   @map("revoked_at") @db.Timestamptz(6)
+  revokeReason         String?                     @map("revoke_reason") @db.Text
+  retentionClass       String                      @default("hotel_intake") @map("retention_class") @db.VarChar(32)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -1761,6 +1761,7 @@ model HotelInfoRequest {
   sections            HotelInfoRequestSection[]
   revisions           HotelInfoRequestRevision[]
   corrections         HotelInfoRequestCorrection[]
+  files               HotelInfoRequestFile[]
 
   @@index([hotelId])
   @@index([proposedDestinationId])
@@ -1864,6 +1865,8 @@ model HotelInfoRequestPerson {
   editedSections HotelInfoRequestSection[]
   revisions      HotelInfoRequestRevision[]
   corrections    HotelInfoRequestCorrection[]
+  uploadedFiles  HotelInfoRequestFile[]       @relation("HotelInfoRequestFileUploader")
+  removedFiles   HotelInfoRequestFile[]       @relation("HotelInfoRequestFileRemover")
 
   @@index([requestId])
   @@index([removedBy])
@@ -2059,6 +2062,95 @@ model HotelInfoRequestCorrection {
   @@index([handledBy])
   @@index([deletedAt])
   @@map("hotel_info_request_corrections")
+}
+
+// ---------------------------------------------------------------- Module C — the hotel form's files
+// (D-197 §1; docs/data-model.md §5; plan §4.5 and §6.1, Slice 9). Every file a hotel person sends through
+// the form: registered first (a reservation every quota, budget and the free-disk floor are checked
+// against), then its bytes sent, checked and kept as a request-owned document or photo (Module N, owner
+// type `hotel_info_request`, internal, with no uploader and this row's id as `intake_file_id`). Retention
+// class `hotel_intake`, following the request (D-180). The CHECKs are raw SQL in
+// 20261205000000_hotel_form_files. Keep the enums in step with core `hotel-form-files.ts`.
+
+/// Where on the form a file was sent (core HOTEL_FORM_FILE_SLOTS, D-197 §2): the three upload fields, the
+/// floor plans, and the photos of the property, a room row, a venue row or dining.
+enum HotelFormFileSlot {
+  fact_sheet
+  food_menu
+  beverage_menu
+  floor_plan
+  photo_property
+  photo_room
+  photo_venue
+  photo_dining
+}
+
+/// A file's state (D-197 §1): registered (its reservation, until `registered_until`), stored, rejected by a
+/// check (with its reason), removed by a hotel person or replaced, or expired unsent (the sweep).
+enum HotelFormFileStatus {
+  registered
+  stored
+  rejected
+  removed
+  expired
+}
+
+/// One file of a request (D-197 §1). `id` is the page's own UUID, so a register is idempotent. What the
+/// browser said (`original_name`, RESTRICTED-CONTACT and never logged or audited; `declared_size_bytes`;
+/// `declared_type`) is kept as said and never trusted; what the checks found (`detected_type`,
+/// `size_bytes` and `sha256` of the bytes kept) is set when it is stored, with exactly one of
+/// `document_id` or `media_id`. `storage_key` is planned before a byte is written (SECRET, never
+/// answered), so the sweep can remove an orphan. `content_started_at` claims the one send in flight.
+/// A replacement names the file it retires when stored (`replaces_file_id`). `row_id` is a room or venue
+/// row's `rowId` (core), for the photos of a row only.
+model HotelInfoRequestFile {
+  id                 String              @id @db.Uuid
+  requestId          String              @map("request_id") @db.Uuid
+  slot               HotelFormFileSlot
+  rowId              String?             @map("row_id") @db.Uuid
+  originalName       String              @map("original_name") @db.VarChar(255) // RESTRICTED-CONTACT
+  declaredSizeBytes  Int                 @map("declared_size_bytes")
+  declaredType       String?             @map("declared_type") @db.VarChar(127)
+  status             HotelFormFileStatus @default(registered)
+  rejectionReason    String?             @map("rejection_reason") @db.VarChar(64)
+  detectedType       String?             @map("detected_type") @db.VarChar(127)
+  sizeBytes          Int?                @map("size_bytes")
+  sha256             String?             @db.VarChar(64)
+  replacesFileId     String?             @map("replaces_file_id") @db.Uuid
+  documentId         String?             @map("document_id") @db.Uuid
+  mediaId            String?             @map("media_id") @db.Uuid
+  caption            String?             @db.VarChar(255) // RESTRICTED-CONTACT (typed by the hotel)
+  uploadedByPersonId String              @map("uploaded_by_person_id") @db.Uuid
+  registeredUntil    DateTime            @map("registered_until") @db.Timestamptz(6)
+  contentStartedAt   DateTime?           @map("content_started_at") @db.Timestamptz(6)
+  storageKey         String?             @map("storage_key") @db.VarChar(255) // SECRET
+  storedAt           DateTime?           @map("stored_at") @db.Timestamptz(6)
+  removedAt          DateTime?           @map("removed_at") @db.Timestamptz(6)
+  removedByPersonId  String?             @map("removed_by_person_id") @db.Uuid
+  retentionClass     String              @default("hotel_intake") @map("retention_class") @db.VarChar(32)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  request    HotelInfoRequest        @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  uploadedBy HotelInfoRequestPerson  @relation("HotelInfoRequestFileUploader", fields: [uploadedByPersonId], references: [id], onDelete: Restrict)
+  removedBy  HotelInfoRequestPerson? @relation("HotelInfoRequestFileRemover", fields: [removedByPersonId], references: [id], onDelete: Restrict)
+  replaces   HotelInfoRequestFile?   @relation("HotelInfoRequestFileReplaces", fields: [replacesFileId], references: [id], onDelete: Restrict)
+  replacedBy HotelInfoRequestFile[]  @relation("HotelInfoRequestFileReplaces")
+
+  // A request's files by state (the draft, the budgets), and the registered ones by expiry (the sweep).
+  @@index([requestId, status])
+  @@index([status, registeredUntil])
+  @@index([uploadedByPersonId])
+  @@index([removedByPersonId])
+  @@index([replacesFileId])
+  @@index([documentId])
+  @@index([mediaId])
+  @@index([deletedAt])
+  @@map("hotel_info_request_files")
 }
 
 // ---------------------------------------------------------------- Module D — Hotel consultancy
@@ -2385,6 +2477,7 @@ enum MediaOwnerType {
   invitation_version
   project
   cms
+  hotel_info_request
 }
 
 enum MediaKind {
@@ -2436,7 +2529,10 @@ model MediaAsset {
   rightsStatus           MediaRightsStatus @default(consent_required) @map("rights_status")
   consentSourceProjectId String?           @map("consent_source_project_id") @db.Uuid
   consentDocumentId      String?           @map("consent_document_id") @db.Uuid
-  uploadedBy             String            @map("uploaded_by") @db.Uuid
+  // Null only for a file a hotel person sent through the hotel form, which `intake_file_id` then names
+  // (a CHECK, D-197 §1): a hotel person is never a `users` row.
+  uploadedBy             String?           @map("uploaded_by") @db.Uuid
+  intakeFileId           String?           @map("intake_file_id") @db.Uuid
   // The upload-claim timestamp (feature 9.3 slice 5c): an upload holds it to serialize concurrent uploads
   // to this asset; null when no upload is in flight. A compare-and-swap acquires it (with a stale-steal TTL).
   uploadStartedAt        DateTime?         @map("upload_started_at") @db.Timestamptz(6)
@@ -2449,6 +2545,7 @@ model MediaAsset {
 
   @@index([ownerType, ownerId, sortOrder])
   @@index([scanStatus])
+  @@index([intakeFileId])
   @@index([deletedAt])
   @@map("media_assets")
 }
@@ -2504,7 +2601,10 @@ model Document {
   versionNumber     Int                @default(1) @map("version_number")
   previousVersionId String?            @map("previous_version_id") @db.Uuid
   visibility        DocumentVisibility @default(internal)
-  uploadedBy        String             @map("uploaded_by") @db.Uuid
+  // Null only for a file a hotel person sent through the hotel form, which `intake_file_id` then names
+  // (a CHECK, D-197 §1).
+  uploadedBy        String?            @map("uploaded_by") @db.Uuid
+  intakeFileId      String?            @map("intake_file_id") @db.Uuid
   retentionClass    String?            @map("retention_class") @db.VarChar(255)
   retentionUntil    DateTime?          @map("retention_until") @db.Timestamptz(6)
 
@@ -2520,6 +2620,7 @@ model Document {
   @@index([projectId])
   @@index([accountId])
   @@index([previousVersionId])
+  @@index([intakeFileId])
   @@index([deletedAt])
   @@map("documents")
 }

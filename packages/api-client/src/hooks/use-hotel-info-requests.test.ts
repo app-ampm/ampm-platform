@@ -246,7 +246,7 @@ describe("useHotelInfoRequestSubmission", () => {
       photoPermission: "yes",
       mobileChecked: false,
       contributors: [{ id: PERSON_ID, fullName: "A", designation: "Sales", mobileChecked: false }],
-      corrections: [],
+      ...{ corrections: [], files: [] },
     };
     seen.answers = [ok(payload)];
     useHotelInfoRequestSubmission(REQUEST_ID);

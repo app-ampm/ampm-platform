@@ -65,6 +65,12 @@ describe("HotelFormSectionSaves: the first save of a section", () => {
     expect(saved.isComplete).toBe(true);
   });
 
+  it("counts the fact sheet section complete only with its month and a kept fact sheet (D-197 §4)", async () => {
+    const input = { answers: { factSheetAsOf: "2026-11" }, expectedVersion: 0, noChanges: false };
+    expect((await save(build(), "fact_sheet_media", input)).isComplete).toBe(false);
+    expect((await save(build({ factSheets: 1 }), "fact_sheet_media", input)).isComplete).toBe(true);
+  });
+
   it("counts completeness from the canonical answers it stores: an all-null range is no answer", async () => {
     const built = build();
     const lawn = {

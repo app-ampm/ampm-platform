@@ -62,7 +62,23 @@ const UNREADABLE = "Check this section and save it again";
 type Answers = HotelFormSectionAnswers;
 type Missing = Omit<HotelFormMissingItem, "section">;
 type Drafts = { readonly [K in HotelFormSectionKey]: z.ZodType<Answers[K]> };
-type Complete = { readonly [K in HotelFormSectionKey]: (answers: Answers[K]) => boolean };
+/**
+ * The files a section's completeness reads (D-197 §3): how many fact sheets the request keeps. A section
+ * that reads no file ignores it.
+ */
+export interface HotelFormSectionFiles {
+  readonly factSheets: number;
+}
+
+/** No file kept: what a caller that has not read the files passes. */
+export const NO_HOTEL_FORM_FILES: HotelFormSectionFiles = { factSheets: 0 };
+
+type Complete = {
+  readonly [K in HotelFormSectionKey]: (
+    answers: Answers[K],
+    files: HotelFormSectionFiles,
+  ) => boolean;
+};
 type Required = {
   readonly [K in HotelFormSectionKey]: (
     answers: Answers[K],
@@ -121,7 +137,7 @@ const COMPLETE: Complete = {
     [a.weddingBuyoutPolicy, a.minNights, a.parallelFunctions].every(answered) &&
     (a.weddingBuyoutPolicy === "required" || answered(a.minRoomsWithoutBuyout)),
   food_beverage: (a) => answered(a.cuisines),
-  fact_sheet_media: () => true,
+  fact_sheet_media: (a, files) => answered(a.factSheetAsOf) && files.factSheets > 0,
 };
 
 const NONE = (): Missing[] => [];
@@ -192,20 +208,22 @@ function read<K extends HotelFormSectionKey>(key: K, answers: unknown): Answers[
 
 /**
  * Whether a section is complete: its answers read, and it is marked "No changes" or every question of
- * AMPM's PDF in it is answered (the fact sheet section always, until Slice 9). The API stores it as
- * `is_complete` on every save.
+ * AMPM's PDF in it is answered; the fact sheet section also needs a fact sheet kept (D-197 §3). The API
+ * stores it as `is_complete` on every save, and again when a fact sheet is kept or removed.
  *
  * @example
  * isHotelFormSectionComplete("food_beverage", { cuisines: ["Indian"] }, false); // true
+ * isHotelFormSectionComplete("fact_sheet_media", { factSheetAsOf: "2026-11" }, false, { factSheets: 1 }); // true
  */
 export function isHotelFormSectionComplete<K extends HotelFormSectionKey>(
   key: K,
   answers: unknown,
   noChanges: boolean,
+  files: HotelFormSectionFiles = NO_HOTEL_FORM_FILES,
 ): boolean {
   const draft = read(key, answers);
   if (draft === null) return false;
-  return noChanges || (COMPLETE[key](draft) && GAPS[key](draft).length === 0);
+  return noChanges || (COMPLETE[key](draft, files) && GAPS[key](draft).length === 0);
 }
 
 /**

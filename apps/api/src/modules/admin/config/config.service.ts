@@ -11,6 +11,7 @@ import {
   type FeatureFlags,
   type HotelCuisineOptions,
   type HotelFormPolicy,
+  type HotelFormUploadLimits,
   type HotelVerificationPolicy,
   type NotificationChannelDefaults,
   type NotificationTemplates,
@@ -55,6 +56,7 @@ export class ConfigService {
   get(key: "consultancy.milestone_amounts_visible"): Promise<ConsultancyMilestoneVisibilityPolicy>;
   get(key: "storage.disk_guard"): Promise<StorageDiskGuard>;
   get(key: "hotel_form.policy"): Promise<HotelFormPolicy>;
+  get(key: "hotel_form.upload_limits"): Promise<HotelFormUploadLimits>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }
