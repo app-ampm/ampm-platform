@@ -8,6 +8,8 @@ import {
   hotelFormStateOf,
   isHotelFormSectionComplete,
   type HotelFormContributor,
+  type HotelFormFileView,
+  type HotelFormSectionFiles,
   type HotelFormDraftRequest,
   type HotelFormDraftSections,
   type HotelFormDraftView,
@@ -18,6 +20,11 @@ import type { z } from "zod";
 
 import { AppLogger } from "../../../common/logger.service.js";
 import { ConfigService } from "../../admin/config/config.service.js";
+import { MediaService } from "../../media/media.service.js";
+import { HotelFormFileBudgetsRepository } from "./hotel-form-file-budgets.repository.js";
+import { budgetsOf } from "./hotel-form-file-rules.js";
+import { fileViewOf } from "./hotel-form-file-views.js";
+import { HotelFormFilesRepository, type FileRow } from "./hotel-form-files.repository.js";
 import { HotelFormPeopleRepository, type ContributorRow } from "./hotel-form-people.repository.js";
 import { HotelFormSectionsRepository, type SectionRow } from "./hotel-form-sections.repository.js";
 import type { FormSession } from "./hotel-form-sessions.service.js";
@@ -42,11 +49,15 @@ type SectionView<K extends HotelFormSectionKey> = HotelFormDraftSections[K];
 /** Told of a saved section that no longer reads under the current schema, with why. */
 type OnUnreadable = (row: SectionRow, issues: readonly UnreadableIssue[]) => void;
 
-/** What reading the sections needs beyond their rows: whose draft it is, and where a fault is told. */
+/**
+ * What reading the sections needs beyond their rows: whose draft it is, where a fault is told, and the
+ * request's kept files a section's completeness counts (D-197 §4).
+ */
 interface ReadContext {
   /** The signed-in person: a section they saved last is theirs. */
   readonly personId: string;
   readonly onUnreadable: OnUnreadable;
+  readonly files: HotelFormSectionFiles;
 }
 
 /**
@@ -58,11 +69,11 @@ interface ReadContext {
 function sectionViewOf<K extends HotelFormSectionKey>(
   key: K,
   row: SectionRow | undefined,
-  { personId, onUnreadable }: ReadContext,
+  { personId, onUnreadable, files }: ReadContext,
 ): SectionView<K> {
   if (row === undefined) {
     const answers = DRAFTS[key].parse({});
-    const isComplete = isHotelFormSectionComplete(key, answers, false);
+    const isComplete = isHotelFormSectionComplete(key, answers, false, files);
     return {
       answers,
       version: 0,
@@ -81,7 +92,7 @@ function sectionViewOf<K extends HotelFormSectionKey>(
     version: row.version,
     // Counted on every read from the answers as stored, by the current schema: the stored flag is only
     // as current as its save, and answers that no longer read are never complete.
-    isComplete: isHotelFormSectionComplete(key, row.answers, row.noChanges),
+    isComplete: isHotelFormSectionComplete(key, row.answers, row.noChanges, files),
     noChanges: row.noChanges,
     lastEditedBy: row.lastEditedBy,
     lastEditedAt: row.lastEditedAt.toISOString(),
@@ -144,7 +155,10 @@ function requestOf(request: FormSubmission): HotelFormDraftRequest {
  * answers no longer read answered empty and unreadable, and logged without its answers); the people helping, by name and designation (never a mobile; a colleague who
  * withdrew their privacy notice consent unnamed, as everywhere on the form); AMPM's label and note; the
  * request's reference, kind, status and state, and who submitted it and when; the caps; the cuisine
- * choices (configuration `hotel.cuisine_options`) and facility choices, each with its Other; and the API's
+ * choices (configuration `hotel.cuisine_options`) and facility choices, each with its Other; the request's
+ * files still on the form (waiting for their bytes, kept or refused; each kept photo with a signed
+ * 15-minute thumbnail) and their budgets (D-197 §3), the fact sheets kept counting towards their section's
+ * completeness; and the API's
  * clock when it read them, which the page measures a colleague's recent save against. It reads
  * nothing from the catalogue (plan decision 16): the draft holds only what the hotel's people typed.
  */
@@ -156,15 +170,24 @@ export class HotelFormDraft {
     private readonly people: HotelFormPeopleRepository,
     private readonly config: ConfigService,
     private readonly logger: AppLogger,
+    private readonly files: HotelFormFilesRepository,
+    private readonly budgets: HotelFormFileBudgetsRepository,
+    private readonly media: MediaService,
   ) {}
 
   async get(session: FormSession, now: Date = new Date()): Promise<HotelFormDraftView> {
-    const [request, rows, people, cuisines] = await Promise.all([
+    const [request, rows, people, cuisines, files, usage, limits] = await Promise.all([
       this.submissions.find(session.requestId),
       this.sections.list(session.requestId),
       this.people.contributors(session.requestId),
       this.config.get("hotel.cuisine_options"),
+      this.files.listForDraft(session.requestId, now),
+      this.budgets.usage(session.requestId, session.personId, now),
+      this.config.get("hotel_form.upload_limits"),
     ]);
+    const factSheets = files.filter(
+      (file) => file.slot === "fact_sheet" && file.status === "stored",
+    ).length;
     const onUnreadable: OnUnreadable = (row, issues) =>
       this.logger.warn(
         "hotel_form.section_unreadable",
@@ -172,7 +195,13 @@ export class HotelFormDraft {
       );
     return {
       request: requestOf(inForm(request)),
-      sections: sectionsOf(rows, { personId: session.personId, onUnreadable }),
+      sections: sectionsOf(rows, {
+        personId: session.personId,
+        onUnreadable,
+        files: { factSheets },
+      }),
+      files: await this.fileViews(session, files),
+      fileBudgets: budgetsOf(usage, limits),
       contributors: people.map((person) => contributorOf(person, session)),
       caps: HOTEL_FORM_CAPS,
       options: {
@@ -181,5 +210,21 @@ export class HotelFormDraft {
       },
       readAt: now.toISOString(),
     };
+  }
+
+  /** The request's files as the page sees them, each kept photo with a signed 15-minute thumbnail. */
+  private async fileViews(
+    session: FormSession,
+    rows: readonly FileRow[],
+  ): Promise<HotelFormFileView[]> {
+    const mediaIds = rows.flatMap((row) => (row.mediaId === null ? [] : [row.mediaId]));
+    const thumbnails = await this.media.ownedThumbnailUrls(
+      "hotel_info_request",
+      session.requestId,
+      mediaIds,
+    );
+    return rows.map((row) =>
+      fileViewOf(row, session.personId, thumbnails.get(row.mediaId ?? "") ?? null),
+    );
   }
 }

@@ -78,6 +78,14 @@ const draft = {
     cuisines: { options: ["Indian", "Italian"], other: HOTEL_CUISINE_OTHER },
     facilities: { options: [...HOTEL_FACILITY_OPTIONS], other: HOTEL_FACILITY_OTHER },
   },
+  files: [],
+  fileBudgets: {
+    photos: { used: 0, max: 80 },
+    documents: { used: 0, max: 20 },
+    bytes: { used: 0, max: 262_144_000 },
+    removalsToday: { used: 0, max: 20 },
+    yourBytes: { used: 0, max: 157_286_400 },
+  },
   readAt: "2026-11-26T09:31:00.000Z",
 };
 

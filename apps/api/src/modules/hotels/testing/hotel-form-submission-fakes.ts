@@ -23,6 +23,10 @@ import type {
   SectionRow,
 } from "../hotel-form/hotel-form-sections.repository.js";
 import type { HotelFormStaffNotices } from "../hotel-form/hotel-form-staff-notices.js";
+import type {
+  FileRow,
+  HotelFormFilesRepository,
+} from "../hotel-form/hotel-form-files.repository.js";
 import { HotelFormSubmission } from "../hotel-form/hotel-form-submission.service.js";
 import type {
   FormSubmission,
@@ -103,6 +107,8 @@ export interface SubmitOptions {
   readonly declared?: DeclarationRow[];
   /** Whether the session is still open under the lock (false: a withdrawal ended it meanwhile). */
   readonly open?: boolean;
+  /** The request's kept files (D-197 §4); none by default. */
+  readonly kept?: FileRow[];
 }
 
 export function buildSubmission(options: SubmitOptions = {}) {
@@ -127,6 +133,7 @@ export function buildSubmission(options: SubmitOptions = {}) {
     journal as unknown as HotelInfoRequestJournal,
     { submitted } as unknown as HotelFormStaffNotices,
     sessions.typed,
+    { listStored: vi.fn(async () => options.kept ?? []) } as unknown as HotelFormFilesRepository,
     { verify } as unknown as BotCheckAdapter,
     { PUBLIC_SITE_URL: FORM_SITE } as unknown as Env,
   );

@@ -34,13 +34,17 @@ export const HOTEL_FORM_CODE_LIMITS = {
   requestPerDay: 50,
 } as const;
 
-/** The writes that have a window: a person's own details (D-189 §5) and a section's autosave (D-190 §3). */
-export type HotelFormWriteWindow = "me" | "sections";
+/**
+ * The writes that have a window: a person's own details (D-189 §5), a section's autosave (D-190 §3), and a
+ * file's register, caption, move or removal (D-197 §2).
+ */
+export type HotelFormWriteWindow = "me" | "sections" | "files";
 
 /** The changes one session may make in a minute, by window. */
 export const HOTEL_FORM_WRITES_PER_MINUTE: Readonly<Record<HotelFormWriteWindow, number>> = {
   me: 10,
   sections: 30,
+  files: 60,
 };
 
 /** A request's section saves in an hour, across all its people and sessions (D-190 §3). */

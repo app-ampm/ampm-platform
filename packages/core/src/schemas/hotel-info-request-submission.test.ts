@@ -11,6 +11,7 @@ import { hotelInfoRequestSubmissionView } from "./hotel-info-request-submission"
 const REQUEST_ID = "0192f1a0-0000-7000-8000-0000000000b1";
 const PERSON_ID = "0192f1a0-0000-7000-8000-0000000000c1";
 const CORRECTION_ID = "0192f1a0-0000-7000-8000-0000000000d1";
+const FILE_ID = "0192f1a0-0000-7000-8000-0000000000f1";
 
 function submission() {
   return {
@@ -29,6 +30,21 @@ function submission() {
         message: "The ballroom capacity is wrong.",
         createdAt: "2026-12-02T09:00:00.000Z",
         handledAt: null,
+      },
+    ],
+    files: [
+      {
+        id: FILE_ID,
+        slot: "fact_sheet" as const,
+        rowId: null,
+        name: "fact-sheet.pdf",
+        caption: null,
+        kind: "pdf" as const,
+        sizeBytes: 2048,
+        keptAs: "document" as const,
+        uploadedBy: "Asha Rao",
+        storedAt: "2026-12-01T09:00:00.000Z",
+        isRemoved: false,
       },
     ],
   };
@@ -55,6 +71,16 @@ describe("hotelInfoRequestSubmissionView", () => {
       hotelInfoRequestSubmissionView.parse({
         ...base,
         contributors: [{ ...base.contributors[0], phone: "+919000000000" }],
+      }),
+    ).toThrow();
+  });
+
+  it("rejects a file carrying its keys or checksum (strict)", () => {
+    const base = submission();
+    expect(() =>
+      hotelInfoRequestSubmissionView.parse({
+        ...base,
+        files: [{ ...base.files[0], storageKey: "hotel_info_request/x" }],
       }),
     ).toThrow();
   });

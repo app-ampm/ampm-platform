@@ -678,8 +678,9 @@ TABLES["hotel_info_request_revisions"] = T(
     answers_hash=F(validation="SHA-256 of the answers' canonical JSON, 64 hex characters (CHECK "
                               "hotel_info_request_revisions_answers_hash_sha256)",
                    automation="Both declarations bind to it; a repeated submit with the same hash answers the same"),
-    files_json=F(validation="a JSON list of each file's id and SHA-256 (CHECK hotel_info_request_revisions_answers_"
-                            "shape); empty until Slice 9"),
+    files_json=F(validation="a JSON list of each kept file: id, slot, row, kind, size, SHA-256 and caption (CHECK "
+                            "hotel_info_request_revisions_answers_shape; core hotelFormRevisionFile)",
+                 automation="The hash covers the files with the answers once any is kept (D-197 §4)"),
     submitted_by_person_id=F(validation="references hotel_info_request_people"),
     submitted_at=F(automation="Also set on the request, with submitted_by_person_id"),
 )
@@ -696,6 +697,41 @@ TABLES["hotel_info_request_corrections"] = T(
     handled_at=F(editor="SA; HT (Slice 8b)", required="With handled_by",
                  validation="set with handled_by (CHECK hotel_info_request_corrections_handled_together)"),
     handled_by=F(editor="SYS (acting user)", required="With handled_at", validation="the staff user who handled it"),
+)
+
+TABLES["hotel_info_request_files"] = T(
+    "Hotel intake", "The hotel person, inside a form session (POST /hotel-form/files)", "INTERNAL",
+    required=["id", "request_id", "slot", "original_name", "declared_size_bytes", "status",
+              "uploaded_by_person_id", "registered_until", "retention_class"],
+    assumptions="D-197, D-187, D-180",
+    note="registered, then its bytes sent once and checked as every upload (D-187); never deleted automatically: "
+         "a file never sent is marked expired by the hourly sweep, a removal keeps the bytes",
+    id=F(editor="The page (a UUID it makes, so a retried register answers the same file)"),
+    request_id=F(validation="references hotel_info_requests"),
+    slot=F(validation="one of core HOTEL_FORM_FILE_SLOTS; its kinds, caps and live count from HOTEL_FORM_FILE_SLOT_RULES"),
+    row_id=F(required="For a room's or a venue's photos only", validation="a room or venue row of the draft"),
+    original_name=F(visibility="RESTRICTED-CONTACT", validation="printable, 1 to 255 characters"),
+    declared_size_bytes=F(validation="positive, at most the slot's largest cap; the bytes sent must match it exactly"),
+    declared_type=F(validation="kept as the browser declared it, never trusted"),
+    status=F(editor=SYS, validation="enum registered / stored / rejected / removed / expired",
+             automation="stored once the checks pass; rejected with its reason; removed by a removal or a "
+                        "replacement; expired by hotel_form.files.expire"),
+    rejection_reason=F(editor=SYS, required="When rejected", validation="a content check's reason, infected or over_cap"),
+    detected_type=F(editor=SYS, validation="the kind the bytes were found to be"),
+    size_bytes=F(editor=SYS, required="When stored"),
+    sha256=F(editor=SYS, required="When stored", validation="64 hex characters"),
+    replaces_file_id=F(validation="a stored file of the same slot and row", automation="Retired once this file is kept"),
+    document_id=F(editor=SYS, automation="The documents row kept for a document slot's file"),
+    media_id=F(editor=SYS, automation="The media_assets row kept for a photo slot's file"),
+    caption=F(visibility="RESTRICTED-CONTACT", validation="at most 255 characters"),
+    uploaded_by_person_id=F(editor=SYS, validation="references hotel_info_request_people"),
+    registered_until=F(editor=SYS, automation="The register's time plus the configured minutes"),
+    content_started_at=F(editor=SYS, automation="The claim of the send in flight; a stale claim is taken over after 2 minutes"),
+    storage_key=F(visibility="SECRET", editor=SYS, validation="hotel_info_request/<request>/files/<file>; never answered"),
+    stored_at=F(editor=SYS),
+    removed_at=F(editor=SYS, automation="Set by a removal or a replacement; the bytes are kept"),
+    removed_by_person_id=F(editor=SYS, validation="references hotel_info_request_people"),
+    retention_class=F(editor=SYS, validation="hotel_intake"),
 )
 
 # ---------------------------------------------------------------- Module D — hotel consultancy

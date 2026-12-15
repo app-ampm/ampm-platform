@@ -28,6 +28,7 @@ import {
   PUBLISHABLE_RIGHTS,
 } from "./media-content.js";
 import { MediaUploadService } from "./media-upload.service.js";
+import { MediaIntakeRepository } from "./media-intake.repository.js";
 import { MediaRepository, type MediaAssetRow, type MediaGalleryRow } from "./media.repository.js";
 import { toMediaAssetView } from "./media.view.js";
 
@@ -79,6 +80,7 @@ export class MediaService {
     private readonly audit: AuditService,
     @Inject(STORAGE_ADAPTER) private readonly storage: StorageAdapter,
     private readonly uploads: MediaUploadService,
+    private readonly intake: MediaIntakeRepository,
   ) {}
 
   async create(request: MediaAssetCreateRequest, actorId: string): Promise<MediaAssetView> {
@@ -311,6 +313,43 @@ export class MediaService {
           ? keys.thumbnailKey
           : keys.storageKey;
     if (!key) throw errors.notFound("No such media variant");
+    const signed = this.storage.signDownloadUrl(key, DOWNLOAD_TTL_SECONDS);
+    return { url: signed.url, expiresAt: signed.expiresAt.toISOString() };
+  }
+
+  /**
+   * Signed 15-minute thumbnail links to an owner's clean photos among `ids`, by asset id (the hotel form's
+   * draft, D-197 §3). Access followed the owning record: the caller checked the owner. A photo of another
+   * owner, not clean or without a thumbnail gets none.
+   *
+   * @example
+   * const thumbnails = await media.ownedThumbnailUrls("hotel_info_request", requestId, mediaIds);
+   */
+  async ownedThumbnailUrls(
+    ownerType: MediaAssetRow["ownerType"],
+    ownerId: string,
+    ids: readonly string[],
+  ): Promise<Map<string, string>> {
+    const keys = await this.intake.ownedThumbnailKeys(ownerType, ownerId, ids);
+    return new Map(
+      [...keys].map(([id, key]) => [
+        id,
+        this.storage.signDownloadUrl(key, DOWNLOAD_TTL_SECONDS).url,
+      ]),
+    );
+  }
+
+  /**
+   * A signed 15-minute link to the original of an owner's clean asset (a staff reviewer's link to a hotel
+   * form photo, D-197 §3); the same 404 as absence for another owner's, or one not clean.
+   */
+  async ownedDownloadUrl(
+    id: string,
+    ownerType: MediaAssetRow["ownerType"],
+    ownerId: string,
+  ): Promise<MediaDownloadUrl> {
+    const key = await this.intake.ownedOriginalKey(id, ownerType, ownerId);
+    if (!key) throw errors.notFound();
     const signed = this.storage.signDownloadUrl(key, DOWNLOAD_TTL_SECONDS);
     return { url: signed.url, expiresAt: signed.expiresAt.toISOString() };
   }

@@ -26,6 +26,7 @@ import {
   type HotelInfoRequestRevokeRequest,
   type HotelInfoRequestShareRecordRequest,
   type HotelInfoRequestSubmissionView,
+  type DocumentLinkView,
   type HotelInfoRequestUpdateRequest,
 } from "@ampm/core";
 import { z } from "zod";
@@ -45,6 +46,8 @@ const requestParam = z.object({ id: uuid }).strict();
 type RequestParam = z.infer<typeof requestParam>;
 const personParam = z.object({ id: uuid, personId: uuid }).strict();
 type PersonParam = z.infer<typeof personParam>;
+const fileParam = z.object({ id: uuid, fileId: uuid }).strict();
+type FileParam = z.infer<typeof fileParam>;
 const hotelParam = z.object({ hotelId: uuid }).strict();
 type HotelParam = z.infer<typeof hotelParam>;
 
@@ -120,6 +123,17 @@ export class HotelInfoRequestsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<HotelInfoRequestDetail> {
     return this.requests.get(params.id, principal);
+  }
+
+  @Post("info-requests/:id/files/:fileId/link")
+  @RequirePermission("hotels.info_requests.read")
+  @HttpCode(201)
+  @SelfAudited()
+  fileLink(
+    @ZodParams(fileParam) params: FileParam,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<DocumentLinkView> {
+    return this.submissions.fileLink(params.id, params.fileId, principal);
   }
 
   @Get("info-requests/:id/submission")

@@ -22,7 +22,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { HotelInfoRequestJournal } from "../hotel-info-request-journal.js";
 import { HotelInfoRequestsRepository } from "../hotel-info-requests.repository.js";
 import { hotelFormBotPasses, hotelFormBotRefusal } from "./hotel-form-bot-check.js";
-import type { CanonicalContent } from "./hotel-form-content.js";
+import { HotelFormFilesRepository } from "./hotel-form-files.repository.js";
 import { requireOpenSession } from "./hotel-form-open-session.js";
 import { HotelFormPeopleRepository } from "./hotel-form-people.repository.js";
 import { HotelFormRequestsRepository } from "./hotel-form-requests.repository.js";
@@ -30,6 +30,7 @@ import {
   changedSectionsOf,
   revisionHashOrNull,
   revisionOf,
+  type RevisionContent,
   savedSectionsOf,
   sectionsChangedRefusal,
 } from "./hotel-form-submission-sections.js";
@@ -94,6 +95,7 @@ export class HotelFormSubmission {
     private readonly journal: HotelInfoRequestJournal,
     private readonly notices: HotelFormStaffNotices,
     private readonly sessions: HotelFormSessionsRepository,
+    private readonly files: HotelFormFilesRepository,
     @Inject(BOT_CHECK_ADAPTER) private readonly botCheck: BotCheckAdapter,
     @Inject(ENV) private readonly env: Env,
   ) {}
@@ -137,7 +139,8 @@ export class HotelFormSubmission {
       const details = hotelFormMissingItemDetails(missing);
       throw new AppError("validation_failed", HOTEL_FORM_ERRORS.submitIncomplete, details);
     }
-    await this.record(request, revisionOf(rows), call, tx);
+    const kept = await this.files.listStored(request.id, tx);
+    await this.record(request, revisionOf(rows, kept), call, tx);
     const answer = {
       reference: request.reference,
       status: "submitted" as const,
@@ -149,7 +152,7 @@ export class HotelFormSubmission {
   /** The revision, the declarations bound to its hash, the System's move, the event and the audit. */
   private async record(
     request: FormSubmission,
-    content: CanonicalContent,
+    content: RevisionContent,
     { session, body, ip, now }: Call,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
@@ -159,7 +162,8 @@ export class HotelFormSubmission {
       {
         requestId: request.id,
         revision,
-        answers: content.json,
+        answers: content.answers,
+        files: content.files,
         answersHash: content.hash,
         submittedByPersonId: personId,
         submittedAt: now,
@@ -255,7 +259,7 @@ export class HotelFormSubmission {
       latest === null ||
       latest.revision !== request.revision ||
       changedSectionsOf(rows, body.sectionVersions).length > 0 ||
-      revisionHashOrNull(rows) !== latest.answersHash
+      revisionHashOrNull(rows, await this.files.listStored(request.id, tx)) !== latest.answersHash
     ) {
       throw alreadySubmittedRefusal(request);
     }

@@ -68,6 +68,8 @@ export interface DocumentWriteData {
   readonly checksum: string;
   readonly versionNumber: number;
   readonly previousVersionId: string | null;
+  /** The hotel form's file the document keeps (D-197 §1), when a hotel person sent it. */
+  readonly intakeFileId: string | null;
 }
 
 export interface LinkWriteData {
@@ -89,9 +91,10 @@ export interface DocumentBlobRow {
 export class DocumentsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** A new document; `uploadedBy` is null only for a hotel form file, which `intakeFileId` then names. */
   async create(
     data: DocumentWriteData,
-    uploadedBy: string,
+    uploadedBy: string | null,
     client: Prisma.TransactionClient | PrismaService = this.prisma,
   ): Promise<DocumentRow> {
     const { owner, ...fields } = data;

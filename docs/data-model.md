@@ -608,6 +608,8 @@ erDiagram
     hotel_info_request_people ||--o{ hotel_info_request_sections : last_edits
     hotel_info_request_people ||--o{ hotel_info_request_revisions : submits_revision
     hotel_info_request_people ||--o{ hotel_info_request_corrections : asks
+    hotel_info_requests ||--o{ hotel_info_request_files : receives
+    hotel_info_request_people ||--o{ hotel_info_request_files : uploads
 
     destinations {
         uuid id PK
@@ -888,7 +890,7 @@ erDiagram
         int revision "1, 2 and so on per request; unique with request_id"
         json answers_json "every section at the submit (RESTRICTED-CONTACT for contacts)"
         string answers_hash "SHA-256 of the answers' canonical JSON; the declarations bind to it"
-        json files_json "each file's id and SHA-256; empty until Slice 9"
+        json files_json "each kept file: id, slot, row, kind, size, SHA-256, caption (D-197 §4)"
         uuid submitted_by_person_id FK "the hotel person who submitted"
         datetime submitted_at
     }
@@ -900,10 +902,37 @@ erDiagram
         datetime handled_at "set by staff with handled_by (Slice 8b)"
         uuid handled_by "the staff user who handled it"
     }
+    hotel_info_request_files {
+        uuid id PK "made by the page, so a retried register answers the same file"
+        uuid request_id FK
+        string slot "enum fact_sheet / food_menu / beverage_menu / floor_plan / photo_property / photo_room / photo_venue / photo_dining"
+        uuid row_id "the room or venue row, for a row's photos only"
+        string original_name "RESTRICTED-CONTACT, as the browser gave it"
+        int declared_size_bytes "what the register said; the bytes sent must match it"
+        string declared_type "what the browser declared; kept, never trusted"
+        string status "enum registered / stored / rejected / removed / expired"
+        string rejection_reason "the content check's reason, infected or over_cap"
+        string detected_type "the kind the bytes were found to be"
+        int size_bytes "of the bytes kept"
+        string sha256 "of the bytes kept"
+        uuid replaces_file_id FK "the stored file this one retires once kept"
+        uuid document_id "the document kept for it (a document slot)"
+        uuid media_id "the photo kept for it (a photo slot)"
+        string caption "RESTRICTED-CONTACT, typed by the hotel"
+        uuid uploaded_by_person_id FK
+        datetime registered_until "a registered file's place is held until then"
+        datetime content_started_at "the claim of the send in flight"
+        string storage_key "SECRET, the planned key; never answered"
+        datetime stored_at
+        datetime removed_at "a removal keeps the bytes"
+        uuid removed_by_person_id FK
+        string retention_class "hotel_intake"
+    }
 ```
 
 Notes:
 
+- **Files** (`hotel_info_request_files`, D-197, migration `20261205000000_hotel_form_files`) are what the hotel form's people upload: fact sheets, menus, floor plans and photos, each in a slot of core `HOTEL_FORM_FILE_SLOT_RULES` with its kinds, caps and live count (per room or venue row for a row's photos). A file is registered first (`POST /hotel-form/files`, its id made by the page), holding its place and the request's budgets (photos, documents, bytes retained, removals a day, the bytes each person sent: configuration `hotel_form.upload_limits`) until `registered_until`; its bytes are then sent once (`POST /hotel-form/files/:fileId/content`, the declared size exactly, one send at a time by the `content_started_at` claim) and checked as every upload is (D-187): type by content, the slot's cap, the antivirus scan, an image re-encoded without metadata. A document is kept as a `documents` row and a photo as a `media_assets` row, both owned by the request (`owner_type = hotel_info_request`), internal, with no staff uploader and `intake_file_id` naming the file; a photo is kept at 2,560 px with its web and thumbnail renditions and `rights_status = consent_required`. A refused file is `rejected` with its reason; a file never sent is `expired` by the hourly sweep `hotel_form.files.expire` (its row kept, any bytes of a cut-off send removed). A removal (or a replacement, which retires the file it names once kept) sets the status `removed` with `removed_at` and keeps the bytes. A register repeated with the same id and declaration (a retry) answers the file it made; any other use of a taken id is refused. `storage_key` is never answered. A submit's revision lists the kept files in `files_json` and its hash covers them with the answers (core `hotelFormRevisionHashInput`, the answers alone when no file is kept, as before). Staff reach a kept file only through a 15-minute signed link (`POST /hotels-admin/info-requests/:id/files/:fileId/link`), audited as a share. The fact sheet section is complete with its month and at least one kept fact sheet.
 - **Freshness.** `hotel_verifications` is the source of truth. Recording a verification (`POST /hotels-admin/hotels/:hotelId/verifications`) sets its `next_due_at` to `verified_at` plus `maxAgeDays` from configuration `hotel.verification_policy`, and recomputes `hotels.last_verified_at` as the newest `verified_at` among the hotel's verifications, in the same transaction. So the date moves as soon as the record is saved, a backdated record never lowers it, and a failed recompute stores no verification. The request cannot set `next_due_at`, and the value is set once: a later change to `maxAgeDays` does not move stored values. A scheduled job marks verifications older than the configured age `stale`, with the rate cards they verify (`hotel_rate_cards.status = stale`), and recomputes `last_verified_at` again (SPEC §8). A rate card whose verification is older than the configured age is shown with a stale label and its items are never presented as confirmed (SPEC §12).
 - **Availability** (GP-9, A-9) is not stored as a calendar. "Availability" in `hotel_verifications.field_group` records when AMPM last confirmed general availability for a season; date-specific availability is answered inside a `hotel_enquiries` row.
 - **Compare hotels** is a view over `saved_hotels`; no table is needed. `saved_hotels` is unique on (`account_id`, `hotel_id`).
@@ -2140,7 +2169,7 @@ erDiagram
         uuid id PK
         uuid project_id FK "nullable"
         uuid account_id FK "nullable"
-        string owner_type "the record the file belongs to"
+        string owner_type "the record the file belongs to (hotel_info_request for a hotel form upload, D-197)"
         uuid owner_id
         string title
         string document_type "enum proposal / contract / invoice / design / menu / schedule / rooming_list / rider / ticket / consent / other / fact_sheet / beverage_menu / floor_plan, menu is the food menu (D-187)"
@@ -2151,13 +2180,14 @@ erDiagram
         int version_number
         uuid previous_version_id FK
         string visibility "enum internal / client / guest / public"
-        uuid uploaded_by FK
+        uuid uploaded_by FK "null for a hotel form upload, which intake_file_id names"
+        uuid intake_file_id "the hotel form file it was kept for (D-197)"
         string retention_class "A-17"
         datetime retention_until
     }
     media_assets {
         uuid id PK
-        string owner_type "enum hotel / destination / vendor / design_version / invitation_version / project / cms"
+        string owner_type "enum hotel / destination / vendor / design_version / invitation_version / project / cms / hotel_info_request (D-197)"
         uuid owner_id
         string kind "enum image / video"
         string storage_key "RESTRICTED"
@@ -2172,7 +2202,8 @@ erDiagram
         string rights_status "enum owned / licensed / consent_required / consent_obtained (GP-20)"
         uuid consent_source_project_id FK "nullable, the wedding the media came from"
         uuid consent_document_id FK "nullable"
-        uuid uploaded_by FK
+        uuid uploaded_by FK "null for a hotel form photo, which intake_file_id names"
+        uuid intake_file_id "the hotel form file it was kept for (D-197)"
         datetime upload_started_at "nullable; upload claim that serialises concurrent uploads (slice 5c)"
     }
     identity_documents {
@@ -2389,6 +2420,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | hotel_info_requests, hotel_info_request_events | C | 1 | Hotel information form requests, their links and their history (D-188) | token_hash; recipient_name, recipient_email |
 | hotel_info_request_people, hotel_info_request_challenges, hotel_info_request_consents | C | 1 | The hotel form's people, their code challenges and sessions, and their consents (D-189) | people's names, designations and phones; the claims; code_hmac, destination_hash, session_token_hash; ip_address, user_agent |
 | hotel_info_request_sections, hotel_info_request_revisions, hotel_info_request_corrections | C | 1 | The hotel form's shared draft, its submitted revisions and the corrections asked for after a submit (D-190) | the contacts in answers_json; message |
+| hotel_info_request_files | C | 1 | The hotel form's uploads: fact sheets, menus, floor plans and photos (D-197) | original_name, caption; storage_key |
 | hotel_enquiries | D | 1 | Assistance requests and consultancy | notes_internal |
 | hotel_enquiry_events | D | 1 | Enquiry timeline | internal_only rows |
 | site_visits | D | 1 | Scheduled visits | outcome_internal |
@@ -2442,7 +2474,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 
-Count: 108 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
+Count: 109 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
 
 ---
 

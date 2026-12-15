@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { MediaController } from "./media.controller.js";
 import { MediaRepository } from "./media.repository.js";
+import { MediaIntakeRepository } from "./media-intake.repository.js";
+import { MediaIntakeService } from "./media-intake.service.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaService } from "./media.service.js";
 
@@ -16,7 +18,14 @@ import { MediaService } from "./media.service.js";
   // The storage adapter, the AV scanner and the image processor are global (StorageModule): ClamAV in
   // production (AV_PROVIDER), and sharp for the metadata-stripped derivatives (feature 9.3c), one image at
   // a time for the whole process (D-187).
-  providers: [MediaService, MediaUploadService, MediaRepository],
-  exports: [MediaService],
+  providers: [
+    MediaService,
+    MediaUploadService,
+    MediaIntakeService,
+    MediaRepository,
+    MediaIntakeRepository,
+  ],
+  // MediaIntakeService keeps the hotel form's photos for their request (D-197 §3).
+  exports: [MediaService, MediaIntakeService],
 })
 export class MediaModule {}

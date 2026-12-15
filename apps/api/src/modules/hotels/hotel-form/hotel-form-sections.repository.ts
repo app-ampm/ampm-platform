@@ -116,6 +116,22 @@ export class HotelFormSectionsRepository {
     return count === 1;
   }
 
+  /**
+   * Sets a saved section's stored completeness without a new version: a file kept or removed changes the
+   * fact sheet section's (D-197 §4), which the staff inbox reads. A section never saved has no row to set.
+   */
+  async setComplete(
+    requestId: string,
+    sectionKey: HotelFormSectionKey,
+    isComplete: boolean,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.hotelInfoRequestSection.updateMany({
+      where: { requestId, sectionKey, deletedAt: null, isComplete: !isComplete },
+      data: { isComplete },
+    });
+  }
+
   /** Writes the next version while the section is still at `expectedVersion`: 1 written, 0 moved on. */
   async updateIf(
     requestId: string,

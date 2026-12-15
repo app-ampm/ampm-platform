@@ -147,8 +147,16 @@ describe("isHotelFormSectionComplete", () => {
     expect(isHotelFormSectionComplete("venues", total, false)).toBe(false);
   });
 
-  it("never counts the fact sheet section incomplete before its uploads, and No changes as complete", () => {
-    expect(isHotelFormSectionComplete("fact_sheet_media", {}, false)).toBe(true);
+  it("counts the fact sheet section complete with its month and a kept fact sheet (D-197), and No changes as complete", () => {
+    expect(isHotelFormSectionComplete("fact_sheet_media", {}, false)).toBe(false);
+    const dated = { factSheetAsOf: "2026-11" };
+    expect(isHotelFormSectionComplete("fact_sheet_media", dated, false)).toBe(false);
+    expect(isHotelFormSectionComplete("fact_sheet_media", dated, false, { factSheets: 1 })).toBe(
+      true,
+    );
+    expect(isHotelFormSectionComplete("fact_sheet_media", {}, false, { factSheets: 1 })).toBe(
+      false,
+    );
     for (const key of HOTEL_FORM_SECTION_KEYS) {
       expect(isHotelFormSectionComplete(key, {}, true), key).toBe(true);
     }

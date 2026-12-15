@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 import { errors } from "../errors";
+import { uuid } from "./common";
+import { contentKind } from "./content-kinds";
+import { hotelFormFileSlot } from "./hotel-form-files";
 import { HOTEL_FORM_SCHEMA_VERSIONS, type HotelFormSectionKey } from "./hotel-form-section-keys";
 import { HOTEL_FORM_SECTION_DRAFTS, type HotelFormSectionAnswers } from "./hotel-form-sections";
 
@@ -77,4 +80,42 @@ export function hotelFormRevisionAnswersOf(
     food_beverage: snapshot("food_beverage", sections.food_beverage),
     fact_sheet_media: snapshot("fact_sheet_media", sections.fact_sheet_media),
   };
+}
+
+/**
+ * One kept file as a revision lists it (D-197 §4; `hotel_info_request_revisions.files_json`): its id,
+ * slot and row, the kind its bytes were found to be, the size and SHA-256 of the bytes kept, and its
+ * caption. The merge (Slice 10) adopts files by id; the photo triage (Slice 11) matches a photo to a
+ * revision with a Yes to 7.5 by its SHA-256.
+ */
+export const hotelFormRevisionFile = z
+  .object({
+    id: uuid,
+    slot: hotelFormFileSlot,
+    rowId: uuid.nullable(),
+    kind: contentKind,
+    sizeBytes: z.number().int().positive(),
+    sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    caption: z.string().nullable(),
+  })
+  .strict();
+export type HotelFormRevisionFile = z.infer<typeof hotelFormRevisionFile>;
+
+/** A revision's files, by id. */
+export const hotelFormRevisionFiles = z.array(hotelFormRevisionFile);
+
+/**
+ * What a revision's hash is taken of (D-197 §4), as canonical JSON: its answers alone when it lists no
+ * file, as every revision before Slice 9 was hashed, so their declarations keep binding to them; else its
+ * answers and its files, the files by id, so the declarations cover what the hotel sent with its answers.
+ *
+ * @example
+ * const answersHash = sha256(canonicalJson(hotelFormRevisionHashInput(answers, files)));
+ */
+export function hotelFormRevisionHashInput(
+  answers: HotelFormRevisionAnswers,
+  files: readonly HotelFormRevisionFile[],
+): unknown {
+  if (files.length === 0) return answers;
+  return { answers, files: [...files].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) };
 }

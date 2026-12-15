@@ -3,6 +3,7 @@ import { vi } from "vitest";
 
 import type { HotelFormLimits } from "../hotel-form/hotel-form-limits.js";
 import type { HotelFormRequestsRepository } from "../hotel-form/hotel-form-requests.repository.js";
+import type { HotelFormFilesRepository } from "../hotel-form/hotel-form-files.repository.js";
 import { HotelFormSectionSaves } from "../hotel-form/hotel-form-section-saves.service.js";
 import type {
   HotelFormSectionsRepository,
@@ -42,6 +43,8 @@ export function build(
     readonly written?: number;
     /** Whether the session is still open under the lock (false: a withdrawal ended it meanwhile). */
     readonly open?: boolean;
+    /** How many fact sheets the request keeps (D-197 §4). */
+    readonly factSheets?: number;
   } = {},
 ): Built {
   const submissions = formSubmissions(
@@ -51,6 +54,7 @@ export function build(
   const createFirst = vi.fn(async () => options.created ?? true);
   const updateIf = vi.fn(async () => options.written ?? 1);
   const allowSectionSave = vi.fn(async () => undefined);
+  const countStoredFactSheets = vi.fn(async () => options.factSheets ?? 0);
   const sessions = formOpenSessions(options.open ?? true);
   const saves = new HotelFormSectionSaves(
     formTransactions() as unknown as HotelFormRequestsRepository,
@@ -58,6 +62,7 @@ export function build(
     { find, createFirst, updateIf } as unknown as HotelFormSectionsRepository,
     { allowSectionSave } as unknown as HotelFormLimits,
     sessions.typed,
+    { countStoredFactSheets } as unknown as HotelFormFilesRepository,
   );
   return {
     saves,

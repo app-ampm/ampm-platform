@@ -2,7 +2,6 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 
 import { Inject, Injectable } from "@nestjs/common";
 import {
-  AppError,
   CONTENT_KINDS,
   DOCUMENT_TYPE_RULES,
   documentTypeKinds,
@@ -14,7 +13,12 @@ import {
 } from "@ampm/core";
 
 import { AppLogger } from "../../common/logger.service.js";
-import { loggableDetail, uploadRefusal } from "../../common/upload-refusal.js";
+import {
+  infectedRefusal,
+  loggableDetail,
+  overCapRefusal,
+  uploadRefusal,
+} from "../../common/upload-refusal.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { AV_SCANNER, type AvScanner } from "../../storage/av-scanner.js";
@@ -56,6 +60,30 @@ export interface StoreDocumentInput {
   readonly bytes: Buffer;
   /** The document this one replaces on the same owner, if any; it gets the next version number. */
   readonly previousVersionId: string | null;
+  /**
+   * The hotel form's file this document keeps, when a hotel person sent it (D-197 §1): the document then
+   * has no uploader, and the store is called with a null actor.
+   */
+  readonly intakeFileId?: string | undefined;
+  /**
+   * Where to keep the bytes, when the caller planned it before (the hotel form records the key first, so
+   * its sweep can remove bytes a cut-off store left behind); a new key under the owner otherwise.
+   */
+  readonly storageKey?: string | undefined;
+}
+
+/** A document has an uploader, or is the hotel form's file it keeps (D-197 §1): never neither. */
+function requireUploader(input: StoreDocumentInput, actorId: string | null): void {
+  if (actorId === null && input.intakeFileId === undefined) {
+    throw errors.internal("A document needs an uploader or the hotel form's file it keeps");
+  }
+}
+
+/** What was kept of a stored document: its kind, by its bytes, and the SHA-256 of the bytes kept. */
+export interface KeptContent {
+  readonly kind: ContentKind;
+  readonly checksum: string;
+  readonly sizeBytes: number;
 }
 
 /** The bytes a link serves, with the content type and a PII-free file name for the download. */
@@ -79,6 +107,13 @@ const sha256 = (value: string | Buffer): string => createHash("sha256").update(v
  * bytes are written first, then the row, its audit and the caller's attach step commit in one
  * transaction; if that fails the bytes are removed again.
  */
+/** What `store` runs in its transaction once the row is written: the caller's own rows for the document. */
+export type AttachDocument = (
+  document: DocumentRow,
+  tx: Prisma.TransactionClient,
+  kept: KeptContent,
+) => Promise<void>;
+
 @Injectable()
 export class DocumentsService {
   constructor(
@@ -92,36 +127,36 @@ export class DocumentsService {
 
   async store(
     input: StoreDocumentInput,
-    actorId: string,
-    attach: (document: DocumentRow, tx: Prisma.TransactionClient) => Promise<void>,
+    actorId: string | null,
+    attach: AttachDocument,
   ): Promise<DocumentRow> {
+    requireUploader(input, actorId);
     const kind = await this.validate(input);
     const bytes = await this.keptBytes(input.bytes, kind);
     const previous = await this.previousVersion(input);
     const mimeType = CONTENT_KINDS[kind].mimeType;
-    const storageKey = `documents/${input.owner.ownerType}/${input.owner.ownerId}/${randomUUID()}`;
+    const storageKey = input.storageKey ?? documentStorageKey(input.owner);
+    const checksum = sha256(bytes);
+    const data = {
+      owner: input.owner,
+      accountId: input.accountId,
+      projectId: input.projectId,
+      title: input.title,
+      documentType: input.documentType,
+      storageKey,
+      mimeType,
+      sizeBytes: bytes.length,
+      checksum,
+      versionNumber: previous ? previous.versionNumber + 1 : 1,
+      previousVersionId: previous?.id ?? null,
+      intakeFileId: input.intakeFileId ?? null,
+    };
     await this.storage.putObject(storageKey, bytes, mimeType);
     try {
       return await this.repo.transaction(async (tx) => {
-        const row = await this.repo.create(
-          {
-            owner: input.owner,
-            accountId: input.accountId,
-            projectId: input.projectId,
-            title: input.title,
-            documentType: input.documentType,
-            storageKey,
-            mimeType,
-            sizeBytes: bytes.length,
-            checksum: sha256(bytes),
-            versionNumber: previous ? previous.versionNumber + 1 : 1,
-            previousVersionId: previous?.id ?? null,
-          },
-          actorId,
-          tx,
-        );
+        const row = await this.repo.create(data, actorId, tx);
         await this.auditCreate(row, tx);
-        await attach(row, tx);
+        await attach(row, tx, { kind, checksum, sizeBytes: bytes.length });
         return row;
       });
     } catch (error) {
@@ -215,11 +250,8 @@ export class DocumentsService {
     const kind = await this.kindOf(input);
     const cap = DOCUMENT_TYPE_RULES[input.documentType][kind];
     if (cap === undefined) throw uploadRefusal("type_not_accepted");
-    if (input.bytes.length > cap) throw overCap(cap);
-    if ((await this.scanner.scan(input.bytes)) !== "clean") {
-      const message = "The file failed the antivirus scan and was not stored";
-      throw errors.validation([{ path: "file", message }], message);
-    }
+    if (input.bytes.length > cap) throw overCapRefusal(cap);
+    if ((await this.scanner.scan(input.bytes)) !== "clean") throw infectedRefusal();
     return kind;
   }
 
@@ -262,11 +294,14 @@ export class DocumentsService {
   }
 }
 
-/** A file over its kind's cap for the document type: 413, naming the cap (D-187 §3). */
-function overCap(capBytes: number): AppError {
-  const mebibytes = Math.floor(capBytes / (1024 * 1024));
-  const message = `The file is larger than ${mebibytes} MB, the limit for this type of file.`;
-  return new AppError("payload_too_large", message, [{ path: "file", message }]);
+/**
+ * A new place to keep an owner's document: under its owner, by a random name.
+ *
+ * @example
+ * documentStorageKey({ ownerType: "hotel_info_request", ownerId }); // "documents/hotel_info_request/…/…"
+ */
+export function documentStorageKey(owner: DocumentOwner): string {
+  return `documents/${owner.ownerType}/${owner.ownerId}/${randomUUID()}`;
 }
 
 /** Constant-time comparison of two hex hashes (equal length by construction). */

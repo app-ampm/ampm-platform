@@ -17,7 +17,7 @@ import { Prisma } from "../../generated/prisma/client.js";
  * audience, not a hide-flag). Media is polymorphic (owner_type + owner_id, no FK), so this repository
  * scopes by owner and never joins another module's tables (architecture §5, the C→N boundary).
  */
-const MEDIA_SELECT = {
+export const MEDIA_SELECT = {
   id: true,
   ownerType: true,
   ownerId: true,
@@ -114,9 +114,14 @@ export class MediaRepository {
     });
   }
 
+  /**
+   * A live asset the staff media routes may reach by id. A hotel form photo (owner type
+   * `hotel_info_request`, D-197 §3) is left out, the same as absence: it is reached through its request
+   * alone until a reviewer adopts it (Slice 11).
+   */
   async find(id: string): Promise<MediaAssetRow | null> {
     return this.prisma.mediaAsset.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, ownerType: { not: "hotel_info_request" } },
       select: MEDIA_SELECT,
     });
   }
@@ -176,7 +181,7 @@ export class MediaRepository {
     id: string,
   ): Promise<{ storageKey: string; thumbnailKey: string | null; webKey: string | null } | null> {
     return this.prisma.mediaAsset.findFirst({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, ownerType: { not: "hotel_info_request" } },
       select: { storageKey: true, thumbnailKey: true, webKey: true },
     });
   }

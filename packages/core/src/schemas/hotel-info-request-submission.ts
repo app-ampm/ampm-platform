@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 import { isoDateTime, uuid } from "./common.js";
+import { contentKind } from "./content-kinds.js";
 import { hotelFormPhotoPermission } from "./hotel-form.js";
+import { hotelFormFileSlot } from "./hotel-form-files.js";
 import { hotelFormRevisionAnswers } from "./hotel-form-revision.js";
 
 /*
@@ -39,6 +41,29 @@ export const hotelInfoRequestCorrectionView = z
 export type HotelInfoRequestCorrectionView = z.infer<typeof hotelInfoRequestCorrectionView>;
 
 /**
+ * A file the submitted revision lists (D-197 §3), as the review shows it (RESTRICTED-CONTACT: its name and
+ * sender): its slot and row, its name as sent and caption, the kind and size of the bytes kept, whether a
+ * document or a photo keeps it, who sent it (named to staff as the contributors are) and when it was kept, and whether it has since left the form. Its bytes open through
+ * `POST /hotels-admin/info-requests/:id/files/:fileId/link`, a 15-minute link.
+ */
+export const hotelInfoRequestSubmissionFile = z
+  .object({
+    id: uuid,
+    slot: hotelFormFileSlot,
+    rowId: uuid.nullable(),
+    name: z.string(),
+    caption: z.string().nullable(),
+    kind: contentKind,
+    sizeBytes: z.number().int().positive(),
+    keptAs: z.enum(["document", "photo"]),
+    uploadedBy: z.string(),
+    storedAt: isoDateTime,
+    isRemoved: z.boolean(),
+  })
+  .strict();
+export type HotelInfoRequestSubmissionFile = z.infer<typeof hotelInfoRequestSubmissionFile>;
+
+/**
  * The read-only submission (plan §4.6). The header chips are `mobileChecked` (every contributor's mobile
  * checked by SMS; false while codes are on screen) and `photoPermission` (the submitter's answer to 7.5 on
  * this revision — `none` when they recorded none); the official-website chip is on the request's own
@@ -54,6 +79,8 @@ export const hotelInfoRequestSubmissionView = z
     mobileChecked: z.boolean(),
     contributors: z.array(hotelInfoRequestSubmissionContributor),
     corrections: z.array(hotelInfoRequestCorrectionView),
+    /** The files the revision lists, by id (D-197 §3). */
+    files: z.array(hotelInfoRequestSubmissionFile),
   })
   .strict();
 export type HotelInfoRequestSubmissionView = z.infer<typeof hotelInfoRequestSubmissionView>;

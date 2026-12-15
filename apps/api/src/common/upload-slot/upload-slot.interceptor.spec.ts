@@ -29,10 +29,14 @@ function setup() {
  * when it likes: `work.complete()` succeeds, `work.error(…)` fails. The response emits finish and close
  * as Node's would, and takes the busy answer's header.
  */
-function upload(interceptor: UploadSlotInterceptor, caller: { userId?: string; ip?: string }) {
+function upload(
+  interceptor: UploadSlotInterceptor,
+  caller: { userId?: string; ip?: string; owners?: readonly string[] },
+) {
   const response = Object.assign(new EventEmitter(), { setHeader: vi.fn() });
+  const request = { uploadOwners: caller.owners };
   const context = {
-    switchToHttp: () => ({ getResponse: () => response }),
+    switchToHttp: () => ({ getResponse: () => response, getRequest: () => request }),
     getClass: () => ({ name: "MediaController" }),
     getHandler: () => ({ name: "upload" }),
   } as unknown as ExecutionContext;
@@ -120,6 +124,20 @@ describe("UploadSlotInterceptor (D-187)", () => {
     const fifth = upload(interceptor, { userId: "u4" });
     expect(refusal(fifth.start)).toMatchObject({ code: "unavailable" });
     expect(slots.inUse()).toBe(4);
+  });
+
+  it("counts a hotel form upload against its session and its request, two each (D-197)", () => {
+    const { slots, interceptor } = setup();
+    const owners = (session: string) => [`form_session:${session}`, "request:r1"];
+    upload(interceptor, { owners: owners("s1") }).start();
+    upload(interceptor, { owners: owners("s2") }).start();
+    expect(slots.inUse("request:r1")).toBe(2);
+    expect(slots.inUse("form_session:s1")).toBe(1);
+    // A third session of the same request is refused: the request holds its two.
+    const third = upload(interceptor, { owners: owners("s3") });
+    expect(refusal(third.start)).toMatchObject({ code: "unavailable" });
+    expect(slots.inUse("form_session:s3")).toBe(0);
+    expect(slots.inUse()).toBe(2);
   });
 
   it("counts a caller with no principal by their network", () => {

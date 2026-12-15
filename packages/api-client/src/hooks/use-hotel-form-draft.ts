@@ -172,12 +172,15 @@ export function useHotelFormDraft(sessionToken: string | null) {
 function withSection<K extends HotelFormSectionKey>(
   queryClient: QueryClient,
   key: K,
-  next: (section: HotelFormDraftSections[K]) => HotelFormDraftSections[K],
+  next: (
+    section: HotelFormDraftSections[K],
+    draft: HotelFormDraftView,
+  ) => HotelFormDraftSections[K],
 ): void {
   queryClient.setQueryData<HotelFormDraftView>(HOTEL_FORM_DRAFT_QUERY_KEY, (draft) => {
     if (draft === undefined) return draft;
     const sections: HotelFormDraftSections = { ...draft.sections };
-    sections[key] = next(draft.sections[key]);
+    sections[key] = next(draft.sections[key], draft);
     return { ...draft, sections };
   });
 }
@@ -215,10 +218,14 @@ function cacheRefused<K extends HotelFormSectionKey>(
   if (!isAppError(error)) return;
   const theirs = hotelFormSectionConflictOf(error, key);
   if (theirs !== null) {
-    withSection(queryClient, key, () => ({
+    withSection(queryClient, key, (_section, draft) => ({
       answers: theirs.answers,
       version: theirs.version,
-      isComplete: isHotelFormSectionComplete(key, theirs.answers, theirs.noChanges),
+      // The fact sheet section counts the request's kept fact sheets (D-197 §4), as the draft read them.
+      isComplete: isHotelFormSectionComplete(key, theirs.answers, theirs.noChanges, {
+        factSheets: draft.files.filter((f) => f.slot === "fact_sheet" && f.status === "stored")
+          .length,
+      }),
       noChanges: theirs.noChanges,
       lastEditedBy: theirs.editedBy,
       lastEditedAt: theirs.editedAt,
