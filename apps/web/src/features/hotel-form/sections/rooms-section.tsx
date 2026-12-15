@@ -145,13 +145,7 @@ function RoomRows({ editor, max, site, draft }: RowsProps) {
       renderRow={(row) => (
         <>
           <RoomRow editor={editor} row={row} />
-          <RowPhotos
-            site={site}
-            draft={draft}
-            slot="photo_room"
-            rowId={row.rowId}
-            name={row.name}
-          />
+          <RowPhotos site={site} draft={draft} slot="photo_room" row={row} />
         </>
       )}
       onAdd={add}

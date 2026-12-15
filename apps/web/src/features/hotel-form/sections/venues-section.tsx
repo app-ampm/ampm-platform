@@ -61,13 +61,7 @@ function VenueRows({ editor, caps, site, draft }: RowsProps) {
       renderRow={(row) => (
         <>
           <VenueRow editor={editor} row={row} layoutsMax={caps.otherLayoutsPerVenue} />
-          <RowPhotos
-            site={site}
-            draft={draft}
-            slot="photo_venue"
-            rowId={row.rowId}
-            name={row.name}
-          />
+          <RowPhotos site={site} draft={draft} slot="photo_venue" row={row} />
         </>
       )}
       onAdd={add}
