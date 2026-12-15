@@ -144,8 +144,35 @@ describe("HotelFormDraft.get", () => {
       expiresAt: FORM_LATER.toISOString(),
       submittedAt: null,
       submittedBy: null,
+      changesRequestedNote: null,
     });
   });
+
+  it("answers the note staff sent the request back with while changes are requested (HF-07)", async () => {
+    const sentBack = submittedRequest({
+      status: "changes_requested",
+      changesRequestedNote: "Please add the room sizes",
+    });
+    const view = await build({ request: sentBack }).draft.get(formSession());
+    expect(view.request).toMatchObject({
+      status: "changes_requested",
+      state: "ready",
+      changesRequestedNote: "Please add the room sizes",
+    });
+  });
+
+  it.each(["open", "submitted", "in_review", "merged"] as const)(
+    "answers no changes-requested note once the request is %s, though an earlier round left one",
+    async (status) => {
+      const request = submittedRequest({
+        status,
+        changesRequestedNote: "Please add the room sizes",
+      });
+      const view = await build({ request }).draft.get(formSession());
+      expect(view.request.status).toBe(status);
+      expect(view.request.changesRequestedNote).toBeNull();
+    },
+  );
 
   it("answers who submitted and when, and the state the status says, once submitted", async () => {
     const view = await build({ request: submittedRequest() }).draft.get(formSession());

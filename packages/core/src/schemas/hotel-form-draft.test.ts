@@ -53,6 +53,7 @@ const draft = {
     expiresAt: "2026-12-26T00:00:00.000Z",
     submittedAt: null,
     submittedBy: null,
+    changesRequestedNote: null,
   },
   sections: {
     ...sections,
@@ -119,6 +120,23 @@ describe("hotelFormDraftView", () => {
     expect(hotelFormDraftView.safeParse({ ...draft, people: [] }).success).toBe(false);
     const mobile = { ...draft.contributors[0], phone: "+917000001234" };
     expect(hotelFormDraftView.safeParse({ ...draft, contributors: [mobile] }).success).toBe(false);
+  });
+
+  it("carries the note AMPM sent the request back with, and needs it said even when there is none", () => {
+    const sentBack = {
+      ...draft,
+      request: {
+        ...draft.request,
+        status: "changes_requested",
+        changesRequestedNote: "Please add the room sizes.",
+      },
+    };
+    expect(hotelFormDraftView.parse(sentBack).request.changesRequestedNote).toBe(
+      "Please add the room sizes.",
+    );
+    expect(hotelFormDraftView.parse(draft).request.changesRequestedNote).toBeNull();
+    const { changesRequestedNote: _note, ...unsaid } = draft.request;
+    expect(hotelFormDraftView.safeParse({ ...draft, request: unsaid }).success).toBe(false);
   });
 });
 

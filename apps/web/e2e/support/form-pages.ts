@@ -59,6 +59,19 @@ export async function answerWhatSubmitNeeds(page: Page, person: FormPerson): Pro
   await backToOverview(page);
 }
 
+/** The review page from the overview, its draft read. */
+export async function openReview(page: Page): Promise<void> {
+  await page.getByRole("link", { name: "Review and submit" }).click();
+  await expect(page).toHaveURL(`${SITE_URL}/hotel-form/review`);
+  await expect(page.getByRole("heading", { level: 1, name: "Review and submit." })).toBeVisible();
+}
+
+/** Submit pressed once the bot check has passed (the stand-in passes at once). */
+export async function submit(page: Page): Promise<void> {
+  await expect(page.getByText("Security check passed. You can submit.")).toBeAttached();
+  await page.getByRole("button", { name: "Submit to AMPM" }).click();
+}
+
 /** 7.4 ticked and 7.5 answered, as a person does: by the words beside each. */
 export async function declare(page: Page, answer: "Yes" | "No"): Promise<void> {
   await page.getByText(ACCURACY_STATEMENT).click();

@@ -73,7 +73,8 @@ export type HotelFormDraftSections = z.infer<typeof hotelFormDraftSections>;
 
 /**
  * The request as the draft shows it: its reference, kind, status and the page's state, AMPM's label and
- * note, when the link stops working, and who submitted it and when (null until a submit).
+ * note, when the link stops working, who submitted it and when (null until a submit), and what AMPM asked
+ * the hotel to change (HF-07).
  */
 export const hotelFormDraftRequest = z
   .object({
@@ -86,6 +87,12 @@ export const hotelFormDraftRequest = z
     expiresAt: isoDateTime,
     submittedAt: isoDateTime.nullable(),
     submittedBy: z.string().nullable(),
+    /**
+     * The note staff wrote when they sent the request back for changes (the review's `request-changes`
+     * move), so the hotel knows what to fix: only while the request is `changes_requested`, else null. A
+     * reopen of a merged request clears it (it takes no note of its own), so a reopened request has none.
+     */
+    changesRequestedNote: z.string().nullable(),
   })
   .strict();
 export type HotelFormDraftRequest = z.infer<typeof hotelFormDraftRequest>;

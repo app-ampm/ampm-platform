@@ -124,8 +124,36 @@ describe("HF-04, the overview", () => {
       data: me,
     });
     expect(html).toContain(OVERVIEW_COPY.changesRequested.heading);
-    expect(html).toContain(OVERVIEW_COPY.changesRequested.body);
+    expect(html).toContain(OVERVIEW_COPY.changesRequested.bodyWithoutNote);
+    expect(html).not.toContain(OVERVIEW_COPY.changesRequested.noteLabel);
     expect(linksIn(html)).toContainEqual(["/hotel-form/review", "Review and submit"]);
+  });
+
+  it("HF-07: quotes the note AMPM sent the request back with, under the changes-requested banner", () => {
+    const me = { ...ME, request: { ...ME.request, status: "changes_requested" as const } };
+    const note = "Please add the room sizes.\nAnd the banquet hall's capacity.";
+    const draft = draftWith({ status: "changes_requested", changesRequestedNote: note });
+    const html = overview(draftView(draft), { ...loaded, data: me });
+    const banner = /<section aria-labelledby="hf-banner"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(banner).toContain(OVERVIEW_COPY.changesRequested.heading);
+    expect(banner).toContain(OVERVIEW_COPY.changesRequested.body);
+    expect(banner).toContain(OVERVIEW_COPY.changesRequested.noteLabel);
+    expect(banner).toContain(`<blockquote id="hf-changes-note"`);
+    expect(banner).toContain(note);
+    // AMPM's own note on the request still has its own place below.
+    expect(html).toContain(DRAFT.request.staffNote!);
+  });
+
+  it("HF-07: shows no changes-requested note once the request is no longer sent back", () => {
+    const me = { ...ME, request: { ...ME.request, status: "submitted" as const } };
+    const draft = draftWith({
+      status: "submitted",
+      state: "locked",
+      changesRequestedNote: "A note from an earlier round",
+    });
+    const html = overview(draftView(draft), { ...loaded, data: me });
+    expect(html).not.toContain(OVERVIEW_COPY.changesRequested.noteLabel);
+    expect(html).not.toContain("A note from an earlier round");
   });
 
   it("says who submitted a locked request and when, leading to its status instead", () => {

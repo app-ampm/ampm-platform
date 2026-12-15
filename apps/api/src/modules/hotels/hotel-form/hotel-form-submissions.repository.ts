@@ -22,6 +22,7 @@ const SUBMISSION_SELECT = {
   revision: true,
   submittedAt: true,
   submittedBy: { select: NAMED_PERSON_SELECT },
+  changesRequestedNote: true,
 } as const satisfies Prisma.HotelInfoRequestSelect;
 
 type SubmissionRow = Prisma.HotelInfoRequestGetPayload<{ select: typeof SUBMISSION_SELECT }>;
@@ -38,10 +39,13 @@ export interface FormSubmission extends FormRequest {
    * withdrew their privacy notice consent (the form's views only: hotel-form-named-person.ts).
    */
   readonly submittedBy: string | null;
+  /** The note staff last sent the request back for changes with (HF-07); the draft shows it only then. */
+  readonly changesRequestedNote: string | null;
 }
 
 function toSubmission(row: SubmissionRow): FormSubmission {
-  const { reference, kind, revision, submittedAt, submittedBy, ...request } = row;
+  const { reference, kind, revision, submittedAt, submittedBy, changesRequestedNote, ...request } =
+    row;
   return {
     ...toFormRequest(request),
     reference,
@@ -49,6 +53,7 @@ function toSubmission(row: SubmissionRow): FormSubmission {
     revision,
     submittedAt,
     submittedBy: submittedBy === null ? null : formNameOf(submittedBy),
+    changesRequestedNote,
   };
 }
 

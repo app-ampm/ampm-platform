@@ -1,5 +1,3 @@
-import type { Page } from "@playwright/test";
-
 import { expect, test, turnstileActions } from "./support/fixtures";
 import {
   ACCURACY_STATEMENT,
@@ -9,7 +7,9 @@ import {
   expectAccessibleAtBothWidths,
   leaveAndSave,
   meStatus,
+  openReview,
   openSection,
+  submit,
 } from "./support/form-pages";
 import { SITE_URL, freshMobile } from "./support/local-api";
 import { colleagueSignedIn, sessionOf, signIn, type FormPerson } from "./support/sign-in";
@@ -26,19 +26,6 @@ const person = (fullName: string): FormPerson => ({
   designation: "Chief Engineer",
   mobile: freshMobile(),
 });
-
-/** The review page from the overview, its draft read. */
-async function openReview(page: Page): Promise<void> {
-  await page.getByRole("link", { name: "Review and submit" }).click();
-  await expect(page).toHaveURL(`${SITE_URL}/hotel-form/review`);
-  await expect(page.getByRole("heading", { level: 1, name: "Review and submit." })).toBeVisible();
-}
-
-/** Submit pressed once the bot check has passed (the stand-in passes at once). */
-async function submit(page: Page): Promise<void> {
-  await expect(page.getByText("Security check passed. You can submit.")).toBeAttached();
-  await page.getByRole("button", { name: "Submit to AMPM" }).click();
-}
 
 test("HF-06: what is missing, then a submit with both declarations; HF-07: the status", async ({
   page,

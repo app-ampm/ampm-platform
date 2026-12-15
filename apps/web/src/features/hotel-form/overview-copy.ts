@@ -38,6 +38,10 @@ export const OVERVIEW_COPY = {
   changesRequested: {
     heading: "AMPM asked for some changes",
     body: "Read AMPM's note, update the sections it mentions, then review and submit the form again.",
+    /** HF-07: the note staff sent the request back with, quoted under its own label. */
+    noteLabel: "What AMPM asked you to change",
+    /** Before the draft has said, or when the request was sent back without a note of its own. */
+    bodyWithoutNote: "Update the sections that need it, then review and submit the form again.",
   },
   locked: {
     heading: "Your answers are with AMPM",

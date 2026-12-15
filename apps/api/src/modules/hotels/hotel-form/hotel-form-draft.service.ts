@@ -116,7 +116,11 @@ function sectionsOf(rows: readonly SectionRow[], context: ReadContext): HotelFor
   };
 }
 
-/** The request as the draft shows it: its reference, kind, status and state, and who submitted. */
+/**
+ * The request as the draft shows it: its reference, kind, status and state, who submitted, and the note
+ * staff sent it back with, only while it is sent back (HF-07): a note from an earlier round is not shown
+ * once the request moves on.
+ */
 function requestOf(request: FormSubmission): HotelFormDraftRequest {
   const status = formStatusOf(request);
   return {
@@ -129,6 +133,7 @@ function requestOf(request: FormSubmission): HotelFormDraftRequest {
     expiresAt: linkClosesAt(request).toISOString(),
     submittedAt: request.submittedAt?.toISOString() ?? null,
     submittedBy: request.submittedBy,
+    changesRequestedNote: status === "changes_requested" ? request.changesRequestedNote : null,
   };
 }
 

@@ -28,6 +28,7 @@ const policyAnswer = envelope(
 );
 const destinationsAnswer = envelope(z.object({ items: z.array(z.object({ id: z.string() })) }));
 const destinationAnswer = envelope(z.object({ id: z.string() }));
+const movedAnswer = envelope(z.object({ status: z.string() }));
 const issuedAnswer = envelope(
   z.object({ request: z.object({ id: z.string() }), link: z.object({ url: z.string().url() }) }),
 );
@@ -137,6 +138,17 @@ export async function revokeTestLink(id: string): Promise<void> {
   });
   if (!response.ok && response.status !== 409)
     throw new Error(`revoking a test request answered ${response.status}`);
+}
+
+/**
+ * Sends a submitted test request back to the hotel for changes with `note`, as AMPM's Hotel team does in
+ * the staff review (Slice 8b's `request-changes` move); the form shows the note on the overview (HF-07).
+ */
+export async function requestChanges(id: string, note: string): Promise<void> {
+  await staffCall(`/hotels-admin/info-requests/${id}/request-changes`, movedAnswer, {
+    method: "POST",
+    body: { note },
+  });
 }
 
 /** Ends a form session from outside the page, as a newer session or a sign-out elsewhere would. */
