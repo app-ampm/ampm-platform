@@ -60,6 +60,7 @@ export * from "./documents";
 // What the upload content checks decide a file is (content-kinds.ts), the document types and the kinds
 // and caps each takes (document-types.ts), and a hotel's documents library (hotel-documents.ts); D-187.
 export * from "./content-kinds";
+export * from "./content-kind-words";
 export * from "./document-types";
 export * from "./hotel-documents";
 // Hotel information requests (D-188): the words the tables, the §7 machine and the contracts share.

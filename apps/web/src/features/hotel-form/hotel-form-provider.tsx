@@ -5,6 +5,8 @@ import { ApiProvider, createQueryClient } from "@ampm/api-client";
 
 import { env } from "@/env";
 
+import type { FileUploads } from "./files/file-uploads";
+import { useFileUploads } from "./files/use-file-uploads";
 import { HOTEL_FORM_ROUTES, innerPathOf } from "./hotel-form-routes";
 import type { HeldSections } from "./sections/held-sections";
 import { useHeldSections } from "./sections/use-held-sections";
@@ -18,6 +20,11 @@ export interface HotelFormSite {
    * pages (review fixes E1 and E4): a section left is still saved, and opens again as it was left.
    */
   readonly sections: HeldSections;
+  /**
+   * The files chosen on the form's pages, sent while the person moves between them (D-197); absent where
+   * a page is drawn without the layout (a test of one page), which then lists the draft's files only.
+   */
+  readonly uploads?: FileUploads | undefined;
   /** The Turnstile widget's site key, for a new code asked for on any page. */
   readonly siteKey: string;
   /** Remembers the page the person was sent to the sign-in from. */
@@ -75,6 +82,7 @@ function FlowHost({ children }: { readonly children: ReactNode }) {
   const site: HotelFormSite = {
     flow,
     sections: useHeldSections(flow),
+    uploads: useFileUploads(flow),
     siteKey: env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     ...useReturnPage(),
   };

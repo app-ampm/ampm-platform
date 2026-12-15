@@ -8,7 +8,7 @@ export const OVERVIEW_COPY = {
   loading: "Loading your request…",
   quickStart: {
     heading: "Quick start",
-    body: "Have a fact sheet or menus to hand? Start with the fact sheet section: uploads for your fact sheet, menus, photos and floor plans open there soon, and the dates they need are asked there now.",
+    body: "Have a fact sheet to hand? Start with the fact sheet section: send your fact sheet, floor plans and photos of the property there. Menus go in the food and beverage section, and each room's and venue's photos beside it.",
     link: "Go to the fact sheet section",
   },
   sections: {

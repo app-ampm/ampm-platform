@@ -152,7 +152,7 @@ describe("a section's answers in words", () => {
     ]);
   });
 
-  it("asks only the fact sheet's month until its uploads arrive", () => {
+  it("reads the fact sheet's month alone: its files are listed apart from the answers", () => {
     expect(answerLinesOf("fact_sheet_media", { factSheetAsOf: "2026-09" }).lines).toEqual([
       { label: "When was your fact sheet last updated?", value: "2026-09" },
     ]);

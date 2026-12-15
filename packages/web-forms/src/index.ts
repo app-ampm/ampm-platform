@@ -16,7 +16,9 @@
  * be cleared back to unanswered (ChoiceSegments' `clearLabel`) or say what each answer means (its
  * `description`), repeatable rows each in a fieldset with its legend (RepeatableFieldsets) and a chip group
  * with Other (ChipGroupField), and fields made read-only together (ReadOnlyFields), their text still
- * selectable.
+ * selectable. Slice 9 adds upload fields (D-197): FileSlotField with its files (FileItem: a chip per
+ * state, a bar while sending, a refusal's reason, a photo's picture and caption) and FileChooser, the
+ * pill that opens the browser's file picker.
  */
 export { CheckboxField } from "./checkbox-field";
 export type { CheckboxFieldProps } from "./checkbox-field";
@@ -28,6 +30,12 @@ export type { ChoiceLook } from "./choice-segments.styles";
 export { CodeField } from "./code-field";
 export type { CodeFieldProps } from "./code-field";
 export { CODE_LENGTH, codeDigits, codeInputHandler } from "./code-field.value";
+export { FileChooser } from "./file-chooser";
+export type { FileChooserProps } from "./file-chooser";
+export { FILE_ITEM_TONE, FileItem } from "./file-item";
+export type { FileItemAction, FileItemCaption, FileItemState, FileItemView } from "./file-item";
+export { FileSlotField } from "./file-slot-field";
+export type { FileSlotFieldProps } from "./file-slot-field";
 export { FieldMessage, fieldAria } from "./field-message";
 export type { FieldMessageOptions } from "./field-message";
 export { FieldShell } from "./field-shell";

@@ -233,7 +233,7 @@ export type HotelFormBookingTermsDraft = z.output<typeof hotelFormBookingTermsDr
 /**
  * Food and beverage (5.2 and the new Yes or No facts). Cuisines are labels from configuration
  * `hotel.cuisine_options` or Other, as the catalogue keeps them (at most 30 of 1 to 60 characters, each
- * once ignoring case); the menus are uploads (Slice 9).
+ * once ignoring case); the menus are uploads (D-197).
  */
 export const hotelFormFoodBeverageDraft = z
   .object({
@@ -251,7 +251,7 @@ export const hotelFormFoodBeverageDraft = z
   .strict();
 export type HotelFormFoodBeverageDraft = z.output<typeof hotelFormFoodBeverageDraft>;
 
-/** Fact sheet and media: when the fact sheet was last updated; the uploads arrive in Slice 9. */
+/** Fact sheet and media: when the fact sheet was last updated; its files are uploads (D-197). */
 export const hotelFormFactSheetMediaDraft = z
   .object({ factSheetAsOf: hotelFormMonth, noLongerOffered })
   .strict();

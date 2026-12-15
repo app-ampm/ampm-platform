@@ -18,6 +18,7 @@ import { ReviewActions } from "./review-actions";
 import { ReviewChips } from "./review-chips";
 import { ReviewContributors } from "./review-contributors";
 import { ReviewCorrections } from "./review-corrections";
+import { ReviewFiles } from "./review-files";
 import { canRemoveContributor, hasSubmission } from "./review-moves";
 import { ReviewSubmission } from "./review-submission";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
@@ -52,6 +53,7 @@ function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }
       />
       <ReviewCorrections corrections={data.corrections} />
       <ReviewSubmission answers={data.answers} />
+      <ReviewFiles requestId={request.id} submission={data} />
     </Stack>
   );
 }

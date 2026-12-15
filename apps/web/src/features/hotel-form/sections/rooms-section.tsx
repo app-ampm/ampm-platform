@@ -1,4 +1,4 @@
-import type { HotelFormCaps } from "@ampm/core";
+import type { HotelFormCaps, HotelFormDraftView } from "@ampm/core";
 import {
   NumberUnitField,
   RepeatableFieldsets,
@@ -7,6 +7,8 @@ import {
   TextField,
 } from "@ampm/web-forms";
 
+import { RowPhotos } from "../files/row-photos";
+import type { HotelFormSite } from "../hotel-form-provider";
 import { textField, withRow } from "./bindings";
 import { PAIR_STYLES } from "./field-group";
 import { emptyRoom, roomsId, type RoomRowFields, type RoomsFields } from "./rooms.form";
@@ -113,8 +115,16 @@ function RoomRow({ editor, row }: RowProps) {
   );
 }
 
-/** The room categories as repeatable rows, each named by its name, up to the draft's cap. */
-function RoomRows({ editor, max }: { readonly editor: Editor; readonly max: number }) {
+/** What the room rows need beyond the editor: the cap, and the draft and layout for each row's photos. */
+interface RowsProps {
+  readonly editor: Editor;
+  readonly max: number;
+  readonly site: HotelFormSite;
+  readonly draft: HotelFormDraftView;
+}
+
+/** The room categories as repeatable rows, each named by its name with its photos, up to the cap. */
+function RoomRows({ editor, max, site, draft }: RowsProps) {
   const add = () =>
     editor.update((fields) => ({ ...fields, rows: [...fields.rows, emptyRoom(editor.newKey())] }));
   const remove = (key: string) =>
@@ -132,7 +142,12 @@ function RoomRows({ editor, max }: { readonly editor: Editor; readonly max: numb
         key: row.rowId,
         legend: row.name.trim() || COPY.row(index + 1),
       }))}
-      renderRow={(row) => <RoomRow editor={editor} row={row} />}
+      renderRow={(row) => (
+        <>
+          <RoomRow editor={editor} row={row} />
+          <RowPhotos site={site} draft={draft} slot="photo_room" row={row} />
+        </>
+      )}
       onAdd={add}
       onRemove={remove}
       addLabel={COPY.add}
@@ -148,16 +163,21 @@ function RoomRows({ editor, max }: { readonly editor: Editor; readonly max: numb
 
 /**
  * Rooms (plan §5.1: 2.1 and the room table; D-190 §2): the total, then each room category as a row
- * named by its name, with its size in sq ft or m²; up to the draft's cap.
+ * named by its name, with its size in sq ft or m² and up to 6 photos of its own (D-197); up to the
+ * draft's cap.
  *
- *   <RoomsSection editor={editor} caps={draft.caps} />
+ *   <RoomsSection editor={editor} caps={draft.caps} site={site} draft={draft} />
  */
 export function RoomsSection({
   editor,
   caps,
+  site,
+  draft,
 }: {
   readonly editor: Editor;
   readonly caps: HotelFormCaps;
+  readonly site: HotelFormSite;
+  readonly draft: HotelFormDraftView;
 }) {
   return (
     <>
@@ -174,7 +194,7 @@ export function RoomsSection({
         )}
         inputMode="numeric"
       />
-      <RoomRows editor={editor} max={caps.roomRows} />
+      <RoomRows editor={editor} max={caps.roomRows} site={site} draft={draft} />
     </>
   );
 }

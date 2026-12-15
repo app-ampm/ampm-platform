@@ -172,6 +172,4 @@ export const FOOD_FIELDS_COPY = {
 export const FACT_SHEET_FIELDS_COPY = {
   factSheetAsOf: "When was your fact sheet last updated?",
   factSheetAsOfHelp: "The month, such as 2026-09",
-  uploadsSoon:
-    "Uploads for your fact sheet, menus, photos and floor plans open here soon. Keep them to hand.",
 } as const;

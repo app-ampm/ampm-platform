@@ -59,7 +59,7 @@ describe("HF-04, the overview", () => {
     expect(words[0]).toContain("In progress");
     expect(words[1]).toContain("Complete");
     expect(words[3]).toContain("Not started");
-    // The fact sheet counts as complete until its uploads arrive, but says Not started until opened.
+    // A section says Not started until something in it is saved, whatever its completeness.
     expect(words[6]).toContain("Not started");
   });
 

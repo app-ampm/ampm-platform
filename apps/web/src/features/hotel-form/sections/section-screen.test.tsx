@@ -8,7 +8,8 @@ import { DRAFT, EDITED_AT, draftWith } from "../draft.test-fixtures";
 import { HOTEL_FORM_COPY } from "../hotel-form-copy";
 import { momentOf, timeOfDay } from "../hotel-form-time";
 import { OVERVIEW_COPY } from "../overview-copy";
-import { buttonsIn, decoded, tagsWith } from "../screen.test-utils";
+import { withApi } from "../files/files.test-utils";
+import { buttonsIn, decoded, signedInSite, tagsWith } from "../screen.test-utils";
 import { SECTIONS_COPY } from "../sections-copy";
 import { editorAt } from "./editor.test-utils";
 import { ROOMS_MODEL, roomsId } from "./rooms.form";
@@ -157,7 +158,14 @@ describe("a colleague's save", () => {
 
 describe("a locked request", () => {
   const rooms = (editor: SectionEditor<typeof ROOMS>, draft = DRAFT) =>
-    screen(editor, draft, "rooms", <RoomsSection editor={editor} caps={draft.caps} />);
+    screen(
+      editor,
+      draft,
+      "rooms",
+      withApi(
+        <RoomsSection editor={editor} caps={draft.caps} site={signedInSite(draft)} draft={draft} />,
+      ),
+    );
 
   it("after a refused save, says who submitted and when, keeping the unsaved text on the page", () => {
     const readOnly = {

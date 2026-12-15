@@ -1,15 +1,12 @@
 import { HOTEL_FORM_OTHER_TEXT_MAX, type HotelFormDraftView } from "@ampm/core";
 import { ChipGroupField, ChoiceSegments } from "@ampm/web-forms";
 
-import { QuietLine } from "../form-parts";
+import { FileSlot } from "../files/file-slot";
+import type { HotelFormSite } from "../hotel-form-provider";
 import { choiceField, textField } from "./bindings";
 import { withField, type YesNo } from "./field-values";
 import { FOOD_FACTS, foodId, type FoodBeverageFields, type FoodFact } from "./food-beverage.form";
-import {
-  COMMON_FIELDS_COPY as COMMON,
-  FOOD_FIELDS_COPY as COPY,
-  FACT_SHEET_FIELDS_COPY,
-} from "./section-fields-copy";
+import { COMMON_FIELDS_COPY as COMMON, FOOD_FIELDS_COPY as COPY } from "./section-fields-copy";
 import type { SectionEditor } from "./use-section-editor";
 
 type Editor = SectionEditor<FoodBeverageFields>;
@@ -36,19 +33,33 @@ function Fact({ editor, fact }: { readonly editor: Editor; readonly fact: FoodFa
   );
 }
 
+/** The section's own state, and the layout and draft its uploads go through. */
+interface SectionProps {
+  readonly editor: Editor;
+  readonly site: HotelFormSite;
+  readonly draft: HotelFormDraftView;
+}
+
+/** Upload fields 2 and 3, the menus, then the dining photos (D-197). */
+function FoodUploads({ site, draft }: Omit<SectionProps, "editor">) {
+  return (
+    <>
+      <FileSlot site={site} draft={draft} place={{ slot: "food_menu", rowId: null }} />
+      <FileSlot site={site} draft={draft} place={{ slot: "beverage_menu", rowId: null }} />
+      <FileSlot site={site} draft={draft} place={{ slot: "photo_dining", rowId: null }} />
+    </>
+  );
+}
+
 /**
  * Food and beverage (plan §5.1: 5.2 and the new facts; D-190 §2): cuisine chips from the draft's options
- * with Other and its words, then pure vegetarian, a separate vegetarian kitchen and alcohol served.
+ * with Other and its words, then pure vegetarian, a separate vegetarian kitchen and alcohol served; then
+ * upload fields 2 and 3 (the food menu, the liquor and beverage menu, which carry 5.1 and 5.3 to 5.5) and
+ * the dining photos (D-197).
  *
- *   <FoodBeverageSection editor={editor} draft={draft} />
+ *   <FoodBeverageSection editor={editor} site={site} draft={draft} />
  */
-export function FoodBeverageSection({
-  editor,
-  draft,
-}: {
-  readonly editor: Editor;
-  readonly draft: HotelFormDraftView;
-}) {
+export function FoodBeverageSection({ editor, site, draft }: SectionProps) {
   const { fields } = editor;
   const cuisines = draft.options.cuisines;
   const otherId = foodId("cuisinesOther");
@@ -77,7 +88,7 @@ export function FoodBeverageSection({
       {FOOD_FACTS.map((fact) => (
         <Fact key={fact} editor={editor} fact={fact} />
       ))}
-      <QuietLine>{FACT_SHEET_FIELDS_COPY.uploadsSoon}</QuietLine>
+      <FoodUploads site={site} draft={draft} />
     </>
   );
 }

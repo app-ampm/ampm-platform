@@ -101,6 +101,12 @@ export type { AnswerGroup, AnswerLine, SectionAnswerLines } from "./hotel-form/a
 export { capacityText, layoutGuestsText, numberText } from "./hotel-form/answer-format";
 export { ANSWERS_COPY, REFRESH_NO_LONGER_OFFERED, SECTION_TITLES } from "./hotel-form/answer-copy";
 export {
+  HOTEL_FORM_FILE_COPY,
+  HOTEL_FORM_FILE_SLOT_NAMES,
+  hotelFormSlotTakes,
+} from "./hotel-form/file-copy";
+export { HOTEL_FORM_SLOT_SECTION, fileLinesOf } from "./hotel-form/file-lines";
+export {
   BOOKING_FIELDS_COPY,
   COMMON_FIELDS_COPY,
   CONTACT_FIELDS_COPY,

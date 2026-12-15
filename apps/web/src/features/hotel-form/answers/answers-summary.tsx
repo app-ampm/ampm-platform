@@ -2,9 +2,13 @@ import Link from "next/link";
 
 import {
   answerLinesOf,
+  fileLinesOf,
+  HOTEL_FORM_FILE_COPY,
   HOTEL_FORM_SECTION_KEYS,
   type AnswerLine,
   type HotelFormDraftSections,
+  type HotelFormDraftView,
+  type HotelFormFileView,
   type HotelFormSectionKey,
   type SectionAnswerLines,
 } from "@ampm/core";
@@ -61,6 +65,19 @@ function SectionBody({ answers }: { readonly answers: SectionAnswerLines }) {
   );
 }
 
+/** The section's kept files, under their own heading, apart from its answers (D-197). */
+function SectionFiles({ lines }: { readonly lines: readonly AnswerLine[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-3 border-t border-primary/16 pt-4">
+      <h4 className={textStyles({ variant: "subheading", tone: "primary" })}>
+        {HOTEL_FORM_FILE_COPY.filesHeading}
+      </h4>
+      <Lines lines={lines} />
+    </div>
+  );
+}
+
 /** Edit, named after its section for a screen reader ("Edit Rooms"). */
 function EditLink({ sectionKey }: { readonly sectionKey: HotelFormSectionKey }) {
   return (
@@ -80,6 +97,7 @@ function EditLink({ sectionKey }: { readonly sectionKey: HotelFormSectionKey }) 
 interface SectionProps {
   readonly sectionKey: HotelFormSectionKey;
   readonly sections: HotelFormDraftSections;
+  readonly files: readonly HotelFormFileView[];
   readonly canEdit: boolean;
   readonly isChanged: boolean;
   /** Changes the person made in the section and not saved yet, which the answers below do not show. */
@@ -106,7 +124,8 @@ function SectionMarks({ isChanged, pending }: Pick<SectionProps, "isChanged" | "
  * One section on a flat tint: its title, status and Edit, a colleague's change and changes not saved yet
  * marked, its answers.
  */
-function SectionAnswers({ sectionKey, sections, canEdit, isChanged, pending }: SectionProps) {
+function SectionAnswers(props: SectionProps) {
+  const { sectionKey, sections, canEdit, isChanged, pending } = props;
   const section = sections[sectionKey];
   const status = sectionStatusOf(section);
   const answers: SectionAnswerLines = answerLinesOf(sectionKey, section.answers);
@@ -137,12 +156,14 @@ function SectionAnswers({ sectionKey, sections, canEdit, isChanged, pending }: S
       ) : (
         <SectionBody answers={answers} />
       )}
+      <SectionFiles lines={fileLinesOf(sectionKey, props.files)} />
     </article>
   );
 }
 
 export interface AnswersSummaryProps {
-  readonly sections: HotelFormDraftSections;
+  /** The draft's sections, and its files: each section lists its kept ones under Files. */
+  readonly draft: Pick<HotelFormDraftView, "sections" | "files">;
   /** Edit links to each section's page (HF-06, while the form takes answers); none on HF-07. */
   readonly canEdit: boolean;
   /** Sections a colleague saved after the page read them (a submit's 409 sectionsChanged), marked. */
@@ -155,12 +176,13 @@ export interface AnswersSummaryProps {
  * The hotel's answers read back (D-190 §5): the seven sections in the form's order, each with its status
  * and, on HF-06, an Edit link to its page; only what was answered, a contact, room or venue under its own
  * heading. Sections a colleague changed while the person reviewed are marked, and so are sections with
- * changes the person made and has not saved yet (review fix F2).
+ * changes the person made and has not saved yet (review fix F2). Each section's kept files follow its
+ * answers (D-197): documents by name, photos counted.
  *
- *   <AnswersSummary sections={draft.sections} canEdit changed={["rooms"]} pending={{ venues: "waiting" }} />
+ *   <AnswersSummary draft={draft} canEdit changed={["rooms"]} pending={{ venues: "waiting" }} />
  */
 export function AnswersSummary({
-  sections,
+  draft: { sections, files },
   canEdit,
   changed = [],
   pending = {},
@@ -180,6 +202,7 @@ export function AnswersSummary({
           key={key}
           sectionKey={key}
           sections={sections}
+          files={files}
           canEdit={canEdit}
           isChanged={changed.includes(key)}
           pending={pending[key]}

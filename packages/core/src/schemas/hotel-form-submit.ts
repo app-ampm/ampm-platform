@@ -25,8 +25,8 @@ import { HOTEL_FORM_SECTION_DRAFTS, type HotelFormSectionAnswers } from "./hotel
  * matches rows on, and a half-filled pair needs its missing half (hotel-form-pairs.ts); a blank row is left
  * out, and a refresh section marked "No changes" asks for nothing. Empty sections only warn, through
  * completeness: a section is complete when every question AMPM's PDF asks in it is answered and no pair
- * is half-filled, or when it is marked "No changes"; the fact sheet section always is until its uploads
- * arrive (Slice 9). Both read the answers as stored through the section's draft, so a saved draft
+ * is half-filled, or when it is marked "No changes"; the fact sheet section needs its month and a kept
+ * fact sheet (D-197). Both read the answers as stored through the section's draft, so a saved draft
  * that no longer reads is named, never trusted.
  */
 

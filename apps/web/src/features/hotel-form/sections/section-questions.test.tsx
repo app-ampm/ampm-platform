@@ -5,7 +5,8 @@ import { INDIAN_STATES } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
 import { DRAFT, draftWith } from "../draft.test-fixtures";
-import { decoded, tagsWith } from "../screen.test-utils";
+import { withApi } from "../files/files.test-utils";
+import { decoded, signedInSite, tagsWith } from "../screen.test-utils";
 import { BOOKING_TERMS_MODEL } from "./booking-terms.form";
 import { BookingTermsSection } from "./booking-terms-section";
 import { CONTACT_MODEL, emptyContact, type ContactFields } from "./contact.form";
@@ -27,7 +28,8 @@ import { VenuesSection } from "./venues-section";
 const ROW = "0192f3a0-7d3e-4b1a-9c2f-000000000001";
 let next = 0;
 const newKey = () => `0192f3a0-7d3e-4b1a-9c2f-${String((next += 1) + 500).padStart(12, "0")}`;
-const html = (element: ReactElement) => decoded(renderToStaticMarkup(element));
+const html = (element: ReactElement) => decoded(renderToStaticMarkup(withApi(element)));
+const SITE = signedInSite(DRAFT);
 const labels = (markup: string) =>
   [...markup.matchAll(/<(?:label|legend)[^>]*>([^<]+)/g)].map((match) => match[1]);
 
@@ -127,7 +129,9 @@ describe("rooms", () => {
     { rows: [{ rowId: ROW, name: "Deluxe", size: { value: 60, unit: "sqm" } }] },
     newKey,
   );
-  const page = html(<RoomsSection editor={editorAt(fields)} caps={DRAFT.caps} />);
+  const page = html(
+    <RoomsSection editor={editorAt(fields)} caps={DRAFT.caps} site={SITE} draft={DRAFT} />,
+  );
 
   it("asks the total and each category's name, count, type, size with its unit, occupancy, view, beds", () => {
     expect(labels(page)).toEqual(
@@ -158,7 +162,9 @@ describe("venues", () => {
     },
     newKey,
   );
-  const page = html(<VenuesSection editor={editorAt(fields)} caps={DRAFT.caps} />);
+  const page = html(
+    <VenuesSection editor={editorAt(fields)} caps={DRAFT.caps} site={SITE} draft={DRAFT} />,
+  );
 
   it("asks each venue's setting, type, area, capacities as numbers or ranges, layouts, dimensions and more", () => {
     expect(labels(page)).toEqual(
@@ -209,7 +215,11 @@ describe("booking terms, food and beverage, the fact sheet", () => {
   it("offers the cuisine chips from the draft's options, and three Yes or No facts", () => {
     const model = foodBeverageModel("Other");
     const page = html(
-      <FoodBeverageSection editor={editorAt(model.fieldsOf({}, newKey))} draft={DRAFT} />,
+      <FoodBeverageSection
+        editor={editorAt(model.fieldsOf({}, newKey))}
+        site={SITE}
+        draft={DRAFT}
+      />,
     );
     expect(tagsWith(page, "button", "aria-pressed")).toHaveLength(
       DRAFT.options.cuisines.options.length + 1,
@@ -223,11 +233,17 @@ describe("booking terms, food and beverage, the fact sheet", () => {
     );
   });
 
-  it("asks when the fact sheet was last updated, as a month, with no upload control yet", () => {
+  it("asks when the fact sheet was last updated, as a month, then takes its three uploads", () => {
     const page = html(
-      <FactSheetSection editor={editorAt(FACT_SHEET_MODEL.fieldsOf({}, newKey))} />,
+      <FactSheetSection
+        editor={editorAt(FACT_SHEET_MODEL.fieldsOf({}, newKey))}
+        site={SITE}
+        draft={DRAFT}
+      />,
     );
     expect(tagsWith(page, "input", 'type="month"')).toHaveLength(1);
-    expect(page).not.toContain('type="file"');
+    expect(labels(page)).toEqual(
+      expect.arrayContaining(["Property fact sheet", "Floor plans", "Photos of the property"]),
+    );
   });
 });

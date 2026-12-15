@@ -67,6 +67,31 @@ describe("HF-07, a submitted request", () => {
     expect(links(host)).toContainEqual(["/hotel-form/overview", "Back to the overview"]);
   });
 
+  it("lists each section's kept files under Files, beside its answers", async () => {
+    const kept = {
+      id: "0192f3a0-0000-4000-8000-000000000001",
+      slot: "fact_sheet" as const,
+      rowId: null,
+      name: "fact-sheet.pdf",
+      caption: null,
+      status: "stored" as const,
+      rejection: null,
+      sizeBytes: 2048,
+      kind: "pdf" as const,
+      uploadedBy: "Ravi Kumar",
+      isYours: true,
+      registeredAt: EDITED_AT,
+      storedAt: EDITED_AT,
+      replacesFileId: null,
+      thumbnailUrl: null,
+    };
+    const host = await open({ ...SUBMITTED, files: [kept] });
+    const section = host.querySelector("#hf-answers-fact_sheet_media")?.closest("article");
+    expect(section?.textContent).toContain("Files");
+    expect(section?.textContent).toContain("Property fact sheet");
+    expect(section?.textContent).toContain("fact-sheet.pdf");
+  });
+
   it("names no one when the submitter withdrew their consent, and still says when", async () => {
     const host = await open(draftWith({ ...SUBMITTED.request, submittedBy: null }));
     expect(host.textContent).toContain(`Submitted ${momentOf(EDITED_AT)}.`);

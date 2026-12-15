@@ -54,7 +54,7 @@ function RoomsHost({ site, draft, reverify }: SectionHostProps) {
   const editor = useSectionEditor("rooms", ROOMS_MODEL, site, draft);
   return (
     <SectionScreen sectionKey="rooms" draft={draft} editor={editor} reverify={reverify}>
-      <RoomsSection editor={editor} caps={draft.caps} />
+      <RoomsSection editor={editor} caps={draft.caps} site={site} draft={draft} />
     </SectionScreen>
   );
 }
@@ -63,7 +63,7 @@ function VenuesHost({ site, draft, reverify }: SectionHostProps) {
   const editor = useSectionEditor("venues", VENUES_MODEL, site, draft);
   return (
     <SectionScreen sectionKey="venues" draft={draft} editor={editor} reverify={reverify}>
-      <VenuesSection editor={editor} caps={draft.caps} />
+      <VenuesSection editor={editor} caps={draft.caps} site={site} draft={draft} />
     </SectionScreen>
   );
 }
@@ -83,7 +83,7 @@ function FoodBeverageHost({ site, draft, reverify }: SectionHostProps) {
   const editor = useSectionEditor("food_beverage", model, site, draft);
   return (
     <SectionScreen sectionKey="food_beverage" draft={draft} editor={editor} reverify={reverify}>
-      <FoodBeverageSection editor={editor} draft={draft} />
+      <FoodBeverageSection editor={editor} site={site} draft={draft} />
     </SectionScreen>
   );
 }
@@ -92,7 +92,7 @@ function FactSheetHost({ site, draft, reverify }: SectionHostProps) {
   const editor = useSectionEditor("fact_sheet_media", FACT_SHEET_MODEL, site, draft);
   return (
     <SectionScreen sectionKey="fact_sheet_media" draft={draft} editor={editor} reverify={reverify}>
-      <FactSheetSection editor={editor} />
+      <FactSheetSection editor={editor} site={site} draft={draft} />
     </SectionScreen>
   );
 }

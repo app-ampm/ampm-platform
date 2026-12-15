@@ -4,6 +4,7 @@ import { byId, mount, type Mounted } from "@ampm/web-forms/testing";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import { draftView } from "../draft.test-fixtures";
+import { withApi } from "../files/files.test-utils";
 import type { IdentityStep } from "../flow";
 import { HotelFormSiteContext, type HotelFormSite } from "../hotel-form-provider";
 import { HotelFormOverviewPage } from "../overview-page";
@@ -95,7 +96,7 @@ export function siteAt(reverify: IdentityStep | null = null): HotelFormSite {
 
 /** Shows `element` as the page on screen. */
 export async function show(element: ReactElement): Promise<Mounted> {
-  shown.mounted = await mount(element);
+  shown.mounted = await mount(withApi(element));
   return shown.mounted;
 }
 
