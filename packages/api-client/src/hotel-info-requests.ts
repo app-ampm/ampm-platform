@@ -22,9 +22,15 @@ export {
   type HotelInfoRequestsToReview,
 } from "./hooks/use-hotel-info-requests";
 export {
+  useClaimHotelInfoRequest,
   useCreateHotelInfoRequest,
   useRecordHotelInfoRequestShare,
   useReissueHotelInfoRequest,
+  useRejectHotelInfoRequest,
+  useReleaseHotelInfoRequest,
+  useRemoveHotelInfoRequestContributor,
+  useReopenHotelInfoRequest,
+  useRequestHotelInfoRequestChanges,
   useRevokeHotelInfoRequest,
   useUpdateHotelInfoRequest,
   type HotelInfoRequestChange,
