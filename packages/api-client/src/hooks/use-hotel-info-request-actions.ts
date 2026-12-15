@@ -2,10 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   hotelInfoRequestDetail,
   hotelInfoRequestLinkIssued,
+  type HotelInfoRequestChangesRequest,
   type HotelInfoRequestCreateRequestInput,
   type HotelInfoRequestDetail,
   type HotelInfoRequestLinkIssued,
   type HotelInfoRequestReissueRequestInput,
+  type HotelInfoRequestRejectRequest,
   type HotelInfoRequestRevokeRequest,
   type HotelInfoRequestShareRecordRequest,
   type HotelInfoRequestUpdateRequest,
@@ -160,6 +162,138 @@ export function useRevokeHotelInfoRequest() {
       api.request(requestPath(requestId, "revoke"), {
         method: "POST",
         body,
+        schema: hotelInfoRequestDetail,
+      }),
+    onSuccess: () => refresh(),
+  });
+}
+
+/**
+ * Claim a submitted request for review (`POST …/:id/claim`): submitted → in_review, recording you as the
+ * reviewer. 409 when the request is not waiting to be reviewed.
+ *
+ *   const claim = useClaimHotelInfoRequest();
+ *   claim.mutate({ requestId });
+ */
+export function useClaimHotelInfoRequest() {
+  const api = useApiClient();
+  const refresh = useRefreshHotelInfoRequests();
+  return useMutation<HotelInfoRequestDetail, Error, { requestId: string }>({
+    mutationFn: ({ requestId }) =>
+      api.request(requestPath(requestId, "claim"), {
+        method: "POST",
+        schema: hotelInfoRequestDetail,
+      }),
+    onSuccess: () => refresh(),
+  });
+}
+
+/**
+ * Release a claim (`POST …/:id/release`): in_review → submitted, clearing the reviewer. 409 when the
+ * request is not in review.
+ *
+ *   const release = useReleaseHotelInfoRequest();
+ *   release.mutate({ requestId });
+ */
+export function useReleaseHotelInfoRequest() {
+  const api = useApiClient();
+  const refresh = useRefreshHotelInfoRequests();
+  return useMutation<HotelInfoRequestDetail, Error, { requestId: string }>({
+    mutationFn: ({ requestId }) =>
+      api.request(requestPath(requestId, "release"), {
+        method: "POST",
+        schema: hotelInfoRequestDetail,
+      }),
+    onSuccess: () => refresh(),
+  });
+}
+
+/**
+ * Request changes (`POST …/:id/request-changes`): submitted | in_review → changes_requested, with a note
+ * the hotel sees in the form. The draft unlocks and the hotel is emailed that changes were requested.
+ * 409 when the request cannot be sent back from its status.
+ *
+ *   const requestChanges = useRequestHotelInfoRequestChanges();
+ *   requestChanges.mutate({ requestId, body: { note } });
+ */
+export function useRequestHotelInfoRequestChanges() {
+  const api = useApiClient();
+  const refresh = useRefreshHotelInfoRequests();
+  return useMutation<
+    HotelInfoRequestDetail,
+    Error,
+    HotelInfoRequestChange<HotelInfoRequestChangesRequest>
+  >({
+    mutationFn: ({ requestId, body }) =>
+      api.request(requestPath(requestId, "request-changes"), {
+        method: "POST",
+        body,
+        schema: hotelInfoRequestDetail,
+      }),
+    onSuccess: () => refresh(),
+  });
+}
+
+/**
+ * Reject a submitted or in-review request (`POST …/:id/reject`), with an internal reason: the hotel sees
+ * only a neutral "AMPM has closed this request" and no email is sent by default. 409 from another status.
+ *
+ *   const reject = useRejectHotelInfoRequest();
+ *   reject.mutate({ requestId, body: { reason } });
+ */
+export function useRejectHotelInfoRequest() {
+  const api = useApiClient();
+  const refresh = useRefreshHotelInfoRequests();
+  return useMutation<
+    HotelInfoRequestDetail,
+    Error,
+    HotelInfoRequestChange<HotelInfoRequestRejectRequest>
+  >({
+    mutationFn: ({ requestId, body }) =>
+      api.request(requestPath(requestId, "reject"), {
+        method: "POST",
+        body,
+        schema: hotelInfoRequestDetail,
+      }),
+    onSuccess: () => refresh(),
+  });
+}
+
+/**
+ * Reopen a merged request (`POST …/:id/reopen`): merged → changes_requested, so the hotel can revise it.
+ * 409 when another request is already live for the hotel, or the request is not merged.
+ *
+ *   const reopen = useReopenHotelInfoRequest();
+ *   reopen.mutate({ requestId });
+ */
+export function useReopenHotelInfoRequest() {
+  const api = useApiClient();
+  const refresh = useRefreshHotelInfoRequests();
+  return useMutation<HotelInfoRequestDetail, Error, { requestId: string }>({
+    mutationFn: ({ requestId }) =>
+      api.request(requestPath(requestId, "reopen"), {
+        method: "POST",
+        schema: hotelInfoRequestDetail,
+      }),
+    onSuccess: () => refresh(),
+  });
+}
+
+/**
+ * Remove a contributor from a live request (`POST …/:id/people/:personId/revoke`): the person's sessions
+ * end and their place among the request's people is freed. 404 when the person is not on the request;
+ * 409 when the request is closed.
+ *
+ *   const remove = useRemoveHotelInfoRequestContributor();
+ *   remove.mutate({ requestId, personId });
+ */
+export function useRemoveHotelInfoRequestContributor() {
+  const api = useApiClient();
+  const refresh = useRefreshHotelInfoRequests();
+  return useMutation<HotelInfoRequestDetail, Error, { requestId: string; personId: string }>({
+    mutationFn: ({ requestId, personId }) =>
+      api.request(`${requestPath(requestId)}/people/${personId}/revoke`, {
+        method: "POST",
         schema: hotelInfoRequestDetail,
       }),
     onSuccess: () => refresh(),

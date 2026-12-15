@@ -1672,6 +1672,12 @@ enum HotelInfoRequestEventType {
   correction_requested
   consent_withdrawn
   removal_requested
+  claimed
+  released
+  changes_requested
+  rejected
+  reopened
+  person_removed
 }
 
 /// Who wrote a request event: AMPM staff, a person at the hotel, or the System.
@@ -1731,6 +1737,7 @@ model HotelInfoRequest {
   reviewerUserId      String?                     @map("reviewer_user_id") @db.Uuid
   reviewStartedAt     DateTime?                   @map("review_started_at") @db.Timestamptz(6)
   changesRequestedAt  DateTime?                   @map("changes_requested_at") @db.Timestamptz(6)
+  changesRequestedNote String?                    @map("changes_requested_note") @db.Text // shown to the hotel in the form
   rejectedAt          DateTime?                   @map("rejected_at") @db.Timestamptz(6)
   rejectReason        String?                     @map("reject_reason") @db.Text // RESTRICTED-NOTES
   mergedAt            DateTime?                   @map("merged_at") @db.Timestamptz(6)

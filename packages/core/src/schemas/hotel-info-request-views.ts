@@ -63,6 +63,10 @@ const summaryFields = {
   revokeReason: z.string().nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
+  /** How many sections the hotel has marked done or "no change" on the latest revision (TW-99). */
+  sectionsDone: z.number().int().min(0),
+  /** The latest the request or any of its sections changed: what the inbox chases by (TW-99). */
+  lastActivityAt: isoDateTime,
 };
 
 /**
@@ -108,15 +112,34 @@ export const hotelInfoRequestEventView = z
 export type HotelInfoRequestEventView = z.infer<typeof hotelInfoRequestEventView>;
 
 /**
+ * The staff review's working state (plan §4.6), in the full view only (SA, HT): who claimed the request
+ * and when, the note a "request changes" left (shown to the hotel in the form, never to a client), the
+ * internal reject reason, and when it was merged. SM and PM read the request's status, not this detail.
+ */
+export const hotelInfoRequestReview = z
+  .object({
+    reviewerUserId: uuid.nullable(),
+    reviewStartedAt: isoDateTime.nullable(),
+    changesRequestedAt: isoDateTime.nullable(),
+    changesRequestedNote: z.string().nullable(),
+    rejectedAt: isoDateTime.nullable(),
+    rejectReason: z.string().nullable(),
+    mergedAt: isoDateTime.nullable(),
+  })
+  .strict();
+export type HotelInfoRequestReview = z.infer<typeof hotelInfoRequestReview>;
+
+/**
  * A request as a holder of `hotels.info_requests.update` gets it (SA, HT): the summary, the recipient as
- * AMPM entered them, the latest expiry an extension may set (null once the request is no longer live),
- * and the latest events, newest first.
+ * AMPM entered them, the review's working state, the latest expiry an extension may set (null once the
+ * request is no longer live), and the latest events, newest first.
  */
 export const hotelInfoRequestFullView = z
   .object({
     ...summaryFields,
     recipientName: z.string().nullable(),
     recipientEmail: z.string().nullable(),
+    review: hotelInfoRequestReview,
     extendableUntil: isoDateTime.nullable(),
     events: z.array(hotelInfoRequestEventView).max(HOTEL_INFO_REQUEST_EVENTS_SHOWN),
   })

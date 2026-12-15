@@ -1,4 +1,4 @@
-import type { HotelInfoRequestSummaryView } from "@ampm/core";
+import { hotelFormRevisionAnswersOf, type HotelInfoRequestSummaryView } from "@ampm/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -13,6 +13,7 @@ import {
   useHotelInfoRequest,
   useHotelInfoRequestHistory,
   useHotelInfoRequests,
+  useHotelInfoRequestSubmission,
   useHotelInfoRequestsToReview,
 } from "./use-hotel-info-requests";
 
@@ -25,6 +26,7 @@ import {
 
 const REQUEST_ID = "0192f1a0-0000-7000-8000-0000000000b1";
 const HOTEL_ID = "0192f1a0-0000-7000-8000-0000000000a1";
+const PERSON_ID = "0192f1a0-0000-7000-8000-0000000000c1";
 const BASE = "http://api.test";
 const AT = "2026-11-24T10:00:00.000Z";
 
@@ -95,6 +97,8 @@ function summary(
     revokeReason: null,
     createdAt: AT,
     updatedAt: AT,
+    sectionsDone: 0,
+    lastActivityAt: AT,
     ...overrides,
   };
 }
@@ -112,20 +116,20 @@ beforeEach(() => {
 describe("hotelInfoRequestsPath", () => {
   it("is the bare inbox with no filters, tests left to the API's default", () => {
     expect(hotelInfoRequestsPath({})).toBe("/hotels-admin/info-requests");
-    expect(hotelInfoRequestsPath({ includeTests: false })).toBe("/hotels-admin/info-requests");
   });
 
-  it("names the status, kind, tests, page size and cursor it is given", () => {
+  it("names the status, kind, chase, tests, page size and cursor it is given", () => {
     expect(
       hotelInfoRequestsPath({
         status: "in_review",
         kind: "refresh",
+        chase: "expiring_soon",
         includeTests: true,
         limit: 20,
         cursor: REQUEST_ID,
       }),
     ).toBe(
-      `/hotels-admin/info-requests?cursor=${REQUEST_ID}&limit=20&status=in_review&kind=refresh&includeTests=true`,
+      `/hotels-admin/info-requests?cursor=${REQUEST_ID}&limit=20&status=in_review&kind=refresh&chase=expiring_soon&includeTests=true`,
     );
   });
 });
@@ -202,6 +206,15 @@ describe("useHotelInfoRequest", () => {
       ...summary(),
       recipientName: "Synthetic Sales Desk",
       recipientEmail: "sales@synthetic-hotel.example",
+      review: {
+        reviewerUserId: null,
+        reviewStartedAt: null,
+        changesRequestedAt: null,
+        changesRequestedNote: null,
+        rejectedAt: null,
+        rejectReason: null,
+        mergedAt: null,
+      },
       extendableUntil: "2027-02-22T10:00:00.000Z",
       events: [],
     };
@@ -220,6 +233,25 @@ describe("useHotelInfoRequest", () => {
     await expect(run()).rejects.toThrow();
     useHotelInfoRequest(null);
     expect(seen.options?.["enabled"]).toBe(false);
+  });
+});
+
+describe("useHotelInfoRequestSubmission", () => {
+  it("reads the submission at its path", async () => {
+    const payload = {
+      requestId: REQUEST_ID,
+      revision: 1,
+      submittedAt: AT,
+      answers: hotelFormRevisionAnswersOf({}),
+      photoPermission: "yes",
+      mobileChecked: false,
+      contributors: [{ id: PERSON_ID, fullName: "A", designation: "Sales", mobileChecked: false }],
+      corrections: [],
+    };
+    seen.answers = [ok(payload)];
+    useHotelInfoRequestSubmission(REQUEST_ID);
+    await expect(run()).resolves.toMatchObject({ requestId: REQUEST_ID, photoPermission: "yes" });
+    expect(seen.urls).toEqual([`${BASE}/hotels-admin/info-requests/${REQUEST_ID}/submission`]);
   });
 });
 

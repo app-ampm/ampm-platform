@@ -2,9 +2,15 @@ import { AppError, type HotelInfoRequestSummaryView } from "@ampm/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  useClaimHotelInfoRequest,
   useCreateHotelInfoRequest,
   useRecordHotelInfoRequestShare,
   useReissueHotelInfoRequest,
+  useRejectHotelInfoRequest,
+  useReleaseHotelInfoRequest,
+  useRemoveHotelInfoRequestContributor,
+  useReopenHotelInfoRequest,
+  useRequestHotelInfoRequestChanges,
   useRevokeHotelInfoRequest,
   useUpdateHotelInfoRequest,
 } from "./use-hotel-info-request-actions";
@@ -117,6 +123,8 @@ function summary(
     revokeReason: null,
     createdAt: AT,
     updatedAt: AT,
+    sectionsDone: 0,
+    lastActivityAt: AT,
     ...overrides,
   };
 }
@@ -237,5 +245,74 @@ describe("the changes to a request", () => {
       status: 409,
     });
     await expect(mutate({ requestId: REQUEST_ID, body })).rejects.toMatchObject({ message });
+  });
+});
+
+describe("the review moves", () => {
+  const PERSON_ID = "0192f1a0-0000-7000-8000-0000000000c1";
+
+  it("claims a submitted request for review", async () => {
+    seen.answer = ok(summary({ status: "in_review" }));
+    useClaimHotelInfoRequest();
+    await expect(mutate({ requestId: REQUEST_ID })).resolves.toMatchObject({ status: "in_review" });
+    expect(seen.calls).toEqual([{ url: `${REQUEST}/claim`, method: "POST", body: undefined }]);
+    seen.onSuccess?.();
+    expect(seen.invalidated).toEqual([HOTEL_INFO_REQUESTS_QUERY_KEY]);
+  });
+
+  it("releases a claim", async () => {
+    seen.answer = ok(summary({ status: "submitted" }));
+    useReleaseHotelInfoRequest();
+    await expect(mutate({ requestId: REQUEST_ID })).resolves.toMatchObject({ status: "submitted" });
+    expect(seen.calls).toEqual([{ url: `${REQUEST}/release`, method: "POST", body: undefined }]);
+  });
+
+  it("requests changes with a note the hotel will see", async () => {
+    seen.answer = ok(summary({ status: "changes_requested" }));
+    useRequestHotelInfoRequestChanges();
+    const body = { note: "Please add the switchboard number." };
+    await expect(mutate({ requestId: REQUEST_ID, body })).resolves.toMatchObject({
+      status: "changes_requested",
+    });
+    expect(seen.calls).toEqual([{ url: `${REQUEST}/request-changes`, method: "POST", body }]);
+    seen.onSuccess?.();
+    expect(seen.invalidated).toEqual([HOTEL_INFO_REQUESTS_QUERY_KEY]);
+  });
+
+  it("rejects with an internal reason", async () => {
+    seen.answer = ok(summary({ status: "rejected" }));
+    useRejectHotelInfoRequest();
+    const body = { reason: "Duplicate of an existing hotel." };
+    await expect(mutate({ requestId: REQUEST_ID, body })).resolves.toMatchObject({
+      status: "rejected",
+    });
+    expect(seen.calls).toEqual([{ url: `${REQUEST}/reject`, method: "POST", body }]);
+  });
+
+  it("reopens a merged request, and passes a conflict on with the API's message", async () => {
+    seen.answer = ok(summary({ status: "changes_requested" }));
+    useReopenHotelInfoRequest();
+    await expect(mutate({ requestId: REQUEST_ID })).resolves.toMatchObject({
+      status: "changes_requested",
+    });
+    expect(seen.calls).toEqual([{ url: `${REQUEST}/reopen`, method: "POST", body: undefined }]);
+    const message = "Another request is already live for this hotel";
+    seen.answer = new Response(JSON.stringify({ error: { code: "conflict", message } }), {
+      status: 409,
+    });
+    await expect(mutate({ requestId: REQUEST_ID })).rejects.toMatchObject({ message });
+  });
+
+  it("removes a contributor by person id", async () => {
+    seen.answer = ok(summary({ status: "in_review" }));
+    useRemoveHotelInfoRequestContributor();
+    await expect(mutate({ requestId: REQUEST_ID, personId: PERSON_ID })).resolves.toMatchObject({
+      status: "in_review",
+    });
+    expect(seen.calls).toEqual([
+      { url: `${REQUEST}/people/${PERSON_ID}/revoke`, method: "POST", body: undefined },
+    ]);
+    seen.onSuccess?.();
+    expect(seen.invalidated).toEqual([HOTEL_INFO_REQUESTS_QUERY_KEY]);
   });
 });

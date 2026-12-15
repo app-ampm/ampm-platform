@@ -26,6 +26,8 @@ export const HOTEL_FORM_TEMPLATE_PREFIX = "hotel_form.";
 export const HOTEL_FORM_LINK_TEMPLATE = "hotel_form.link";
 /** The template of a code sent by SMS in SMS mode (D-189 §2; built by `hotelFormCodeSms`). */
 export const HOTEL_FORM_CODE_TEMPLATE = "hotel_form.code";
+/** The template of the "changes requested" notice (plan §4.6): notify-only, no link, no typed text. */
+export const HOTEL_FORM_CHANGES_TEMPLATE = "hotel_form.changes";
 /** The entity a hotel form email is about: its request. */
 export const HOTEL_INFO_REQUEST_ENTITY = "hotel_info_request";
 

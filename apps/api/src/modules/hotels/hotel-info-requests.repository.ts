@@ -1,9 +1,18 @@
 import { Injectable } from "@nestjs/common";
-import { HOTEL_INFO_REQUEST_LIVE_STATUSES, type HotelStatus } from "@ampm/core";
+import {
+  HOTEL_INFO_REQUEST_LIVE_STATUSES,
+  type HotelInfoRequestChase,
+  type HotelStatus,
+} from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { HotelInfoRequestStatus, Prisma } from "../../generated/prisma/client.js";
 import type { HintCandidate, LiveProposal } from "./hotel-duplicate-hints.js";
+import { chaseWhere } from "./hotel-info-request-chase.js";
+import {
+  sectionsActivityOf,
+  type SectionsActivity,
+} from "./hotel-info-request-sections-activity.js";
 
 /*
  * Hotel information requests and their events (D-188 §1), for the staff routes: Module C reads the
@@ -40,6 +49,13 @@ const REQUEST_SELECT = {
   recipientEmail: true,
   revokedAt: true,
   revokeReason: true,
+  reviewerUserId: true,
+  reviewStartedAt: true,
+  changesRequestedAt: true,
+  changesRequestedNote: true,
+  rejectedAt: true,
+  rejectReason: true,
+  mergedAt: true,
   createdAt: true,
   updatedAt: true,
   hotel: { select: { name: true, destination: { select: { name: true } } } },
@@ -87,6 +103,7 @@ export interface LockedHotel {
 export interface RequestFilters {
   readonly status?: HotelInfoRequestStatus | undefined;
   readonly kind?: "onboarding" | "refresh" | undefined;
+  readonly chase?: HotelInfoRequestChase | undefined;
   readonly includeTests: boolean;
 }
 
@@ -127,12 +144,24 @@ export class HotelInfoRequestsRepository {
     if (filters.status) where.status = filters.status;
     if (filters.kind) where.kind = filters.kind;
     if (!filters.includeTests) where.isTest = false;
+    if (filters.chase) Object.assign(where, chaseWhere(filters.chase, new Date()));
     return this.page(where, limit, cursor);
   }
 
   /** One hotel's requests, newest first, tests included. */
   listForHotel(hotelId: string, limit: number, cursor?: string): Promise<RequestPage> {
     return this.page({ hotelId, deletedAt: null }, limit, cursor);
+  }
+
+  /**
+   * The section progress of the given requests (TW-99): sections done and the latest section edit, read
+   * from the request's own sections table. A request with no sections is absent from the map.
+   */
+  sectionsActivity(
+    requestIds: readonly string[],
+    tx?: Prisma.TransactionClient,
+  ): Promise<Map<string, SectionsActivity>> {
+    return sectionsActivityOf(tx ?? this.prisma, requestIds);
   }
 
   /** The latest events of a request, newest first. */

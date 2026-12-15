@@ -4,12 +4,15 @@ import {
   hotelFormModeView,
   hotelInfoRequestDetail,
   hotelInfoRequestPage,
+  hotelInfoRequestSubmissionView,
   type HotelDuplicateHints,
   type HotelDuplicateHintsQuery,
   type HotelFormMode,
+  type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
   type HotelInfoRequestKind,
   type HotelInfoRequestStatus,
+  type HotelInfoRequestSubmissionView,
   type HotelInfoRequestSummaryView,
 } from "@ampm/core";
 
@@ -39,10 +42,17 @@ export function hotelInfoRequestHistoryQueryKey(hotelId: string) {
   return [...HOTEL_INFO_REQUESTS_QUERY_KEY, "hotel", hotelId] as const;
 }
 
+/** The key of one request's submission (the read-only review). */
+export function hotelInfoRequestSubmissionQueryKey(requestId: string) {
+  return [...HOTEL_INFO_REQUESTS_QUERY_KEY, "submission", requestId] as const;
+}
+
 /** What the inbox is filtered by, and the page it asks for. */
 export interface HotelInfoRequestsQuery {
   readonly status?: HotelInfoRequestStatus | undefined;
   readonly kind?: HotelInfoRequestKind | undefined;
+  /** The chase bucket the inbox is narrowed to (TW-99); unset shows every request. */
+  readonly chase?: HotelInfoRequestChase | undefined;
   /** Test requests are left out unless this is true (the API's default). */
   readonly includeTests?: boolean | undefined;
   readonly limit?: number | undefined;
@@ -61,6 +71,7 @@ export function hotelInfoRequestsPath(query: HotelInfoRequestsQuery): string {
   if (query.limit !== undefined) params.set("limit", String(query.limit));
   if (query.status) params.set("status", query.status);
   if (query.kind) params.set("kind", query.kind);
+  if (query.chase) params.set("chase", query.chase);
   if (query.includeTests) params.set("includeTests", "true");
   const search = params.toString();
   return `/hotels-admin/info-requests${search ? `?${search}` : ""}`;
@@ -162,6 +173,31 @@ export function useHotelInfoRequest(
     queryKey: hotelInfoRequestQueryKey(requestId ?? ""),
     queryFn: ({ signal }) =>
       api.get(`/hotels-admin/info-requests/${requestId ?? ""}`, hotelInfoRequestDetail, signal),
+    enabled: enabled && requestId !== null,
+  });
+}
+
+/**
+ * The read-only submission of a request (`GET …/:id/submission`), for the staff review (plan §4.6): the
+ * submitted answers, the two chips, the contributors and the corrections. Only a holder of
+ * `hotels.info_requests.update` (SA, HT) may read it; another reader is refused (403). Waits while
+ * `requestId` is null.
+ *
+ *   const submission = useHotelInfoRequestSubmission(request.id, { enabled: isFull });
+ */
+export function useHotelInfoRequestSubmission(
+  requestId: string | null,
+  { enabled = true }: { readonly enabled?: boolean } = {},
+) {
+  const api = useApiClient();
+  return useQuery<HotelInfoRequestSubmissionView>({
+    queryKey: hotelInfoRequestSubmissionQueryKey(requestId ?? ""),
+    queryFn: ({ signal }) =>
+      api.get(
+        `/hotels-admin/info-requests/${requestId ?? ""}/submission`,
+        hotelInfoRequestSubmissionView,
+        signal,
+      ),
     enabled: enabled && requestId !== null,
   });
 }

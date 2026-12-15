@@ -17,6 +17,8 @@ import { hotelInfoRequestKind, hotelInfoRequestStatus } from "./hotel-info-reque
 export const HOTEL_INFO_REQUEST_TEXT_MAX = 10_000;
 /** The longest note on a recorded share. */
 export const HOTEL_INFO_REQUEST_SHARE_NOTE_MAX = 500;
+/** The longest note a reviewer leaves when requesting changes (shown to the hotel in the form). */
+export const HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX = 2_000;
 /**
  * The most days one extension adds: `hotel_form.policy.maxExtensionDays` at its widest. The API holds the
  * total to the configured value past the first expiry.
@@ -239,6 +241,50 @@ export const hotelInfoRequestRevokeRequest = z.object({ reason: longText }).stri
 export type HotelInfoRequestRevokeRequest = z.infer<typeof hotelInfoRequestRevokeRequest>;
 
 /**
+ * `POST …/:id/request-changes`: the §7 move to `changes_requested`, which unlocks the hotel's draft. The
+ * note is required and is shown to the hotel in the form (never in the email); staff read the hotel's own
+ * correction messages in the app.
+ *
+ * @example
+ * hotelInfoRequestChangesRequest.parse({ note: "Please add the banquet hall's dimensions" });
+ */
+export const hotelInfoRequestChangesRequest = z
+  .object({ note: storableText().min(1).max(HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX) })
+  .strict();
+export type HotelInfoRequestChangesRequest = z.infer<typeof hotelInfoRequestChangesRequest>;
+
+/**
+ * `POST …/:id/reject`: the §7 move to `rejected`, with an internal reason (RESTRICTED-NOTES). HF-07 shows
+ * the hotel a neutral "AMPM has closed this request", and no email is sent.
+ *
+ * @example
+ * hotelInfoRequestRejectRequest.parse({ reason: "Duplicate of HIR-2026-0007" });
+ */
+export const hotelInfoRequestRejectRequest = z.object({ reason: longText }).strict();
+export type HotelInfoRequestRejectRequest = z.infer<typeof hotelInfoRequestRejectRequest>;
+
+/**
+ * The chase filters of the staff inbox (TW-99; plan §4.9): where a request stands in the chase for a
+ * submission. `in_progress`, `submitted` and `changes_requested` are its status; `no_code` is an open
+ * request whose link was issued over a week ago with no code ever requested; `expiring_soon` and
+ * `expired` read a live request's link date (expiry is never a status).
+ */
+export const hotelInfoRequestChase = z.enum([
+  "no_code",
+  "in_progress",
+  "submitted",
+  "changes_requested",
+  "expiring_soon",
+  "expired",
+]);
+export type HotelInfoRequestChase = z.infer<typeof hotelInfoRequestChase>;
+
+/** No code requested this many days after the link was issued: the day-7 reminder chases it (plan §4.9). */
+export const HOTEL_INFO_REQUEST_NO_CODE_DAYS = 7;
+/** A live request expiring within this many days is "expiring soon": the 3-days-before reminder (plan §4.9). */
+export const HOTEL_INFO_REQUEST_EXPIRING_SOON_DAYS = 3;
+
+/**
  * `GET /hotels-admin/info-requests`: the inbox, newest first, by cursor; filtered by status and kind, and
  * without test requests unless `includeTests=true`.
  *
@@ -250,6 +296,7 @@ export const hotelInfoRequestListQuery = cursorQuery
     cursor: uuid.optional(),
     status: hotelInfoRequestStatus.optional(),
     kind: hotelInfoRequestKind.optional(),
+    chase: hotelInfoRequestChase.optional(),
     includeTests: z
       .enum(["true", "false"])
       .transform((value) => value === "true")
