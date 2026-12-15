@@ -1,10 +1,12 @@
 import { Controller, Get, Header, HttpCode, Patch, Post } from "@nestjs/common";
 import {
   hotelDuplicateHintsQuery,
+  hotelInfoRequestChangesRequest,
   hotelInfoRequestCreateRequest,
   hotelInfoRequestHistoryQuery,
   hotelInfoRequestListQuery,
   hotelInfoRequestReissueRequest,
+  hotelInfoRequestRejectRequest,
   hotelInfoRequestRevokeRequest,
   hotelInfoRequestShareRecordRequest,
   hotelInfoRequestUpdateRequest,
@@ -12,6 +14,7 @@ import {
   type HotelDuplicateHints,
   type HotelDuplicateHintsQuery,
   type HotelFormModeView,
+  type HotelInfoRequestChangesRequest,
   type HotelInfoRequestCreateRequest,
   type HotelInfoRequestDetail,
   type HotelInfoRequestHistoryQuery,
@@ -19,6 +22,7 @@ import {
   type HotelInfoRequestListQuery,
   type HotelInfoRequestPage,
   type HotelInfoRequestReissueRequest,
+  type HotelInfoRequestRejectRequest,
   type HotelInfoRequestRevokeRequest,
   type HotelInfoRequestShareRecordRequest,
   type HotelInfoRequestUpdateRequest,
@@ -30,11 +34,15 @@ import { HOTEL_DUPLICATE_HINTS, HOTEL_FORM_LINKS } from "../../common/rate-limit
 import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
 import { CurrentPrincipal, RequirePermission, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
+import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
 import { HotelInfoRequestsService } from "./hotel-info-requests.service.js";
 
 const requestParam = z.object({ id: uuid }).strict();
 type RequestParam = z.infer<typeof requestParam>;
+const personParam = z.object({ id: uuid, personId: uuid }).strict();
+type PersonParam = z.infer<typeof personParam>;
 const hotelParam = z.object({ hotelId: uuid }).strict();
 type HotelParam = z.infer<typeof hotelParam>;
 
@@ -48,13 +56,17 @@ const NO_STORE = ["Cache-Control", "no-store"] as const;
  * otherwise capture it. Every change is audited in its service's transaction, and issuing, reissuing and
  * recording a share with the action `share`; the link is answered only by create and reissue, which a
  * member of staff calls at most 30 times in ten minutes, and is never in an audit image, a log or an
- * event. The duplicate hints, asked as staff type, are limited to 60 a minute.
+ * event. The duplicate hints, asked as staff type, are limited to 60 a minute. The read-only review's
+ * moves (plan §4.6) — claim, release, request changes, reject, reopen, and removing a contributor — are
+ * audited the same way; reject takes `hotels.info_requests.approve`, the others `.update`.
  */
 @Controller("hotels-admin")
 export class HotelInfoRequestsController {
   constructor(
     private readonly requests: HotelInfoRequestsService,
     private readonly issue: HotelInfoRequestIssueService,
+    private readonly review: HotelInfoRequestReviewService,
+    private readonly contributors: HotelInfoRequestContributorsService,
   ) {}
 
   @Get("hotel-duplicate-hints")
@@ -154,6 +166,74 @@ export class HotelInfoRequestsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<HotelInfoRequestDetail> {
     return this.requests.revoke(params.id, body, principal);
+  }
+
+  @Post("info-requests/:id/claim")
+  @RequirePermission("hotels.info_requests.update")
+  @HttpCode(200)
+  @SelfAudited()
+  claim(
+    @ZodParams(requestParam) params: RequestParam,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
+    return this.review.claim(params.id, principal);
+  }
+
+  @Post("info-requests/:id/release")
+  @RequirePermission("hotels.info_requests.update")
+  @HttpCode(200)
+  @SelfAudited()
+  release(
+    @ZodParams(requestParam) params: RequestParam,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
+    return this.review.release(params.id, principal);
+  }
+
+  @Post("info-requests/:id/request-changes")
+  @RequirePermission("hotels.info_requests.update")
+  @HttpCode(200)
+  @SelfAudited()
+  requestChanges(
+    @ZodParams(requestParam) params: RequestParam,
+    @ZodBody(hotelInfoRequestChangesRequest) body: HotelInfoRequestChangesRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
+    return this.review.requestChanges(params.id, body, principal);
+  }
+
+  @Post("info-requests/:id/reject")
+  @RequirePermission("hotels.info_requests.approve")
+  @HttpCode(200)
+  @SelfAudited()
+  reject(
+    @ZodParams(requestParam) params: RequestParam,
+    @ZodBody(hotelInfoRequestRejectRequest) body: HotelInfoRequestRejectRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
+    return this.review.reject(params.id, body, principal);
+  }
+
+  @Post("info-requests/:id/reopen")
+  @RequirePermission("hotels.info_requests.update")
+  @HttpCode(200)
+  @SelfAudited()
+  reopen(
+    @ZodParams(requestParam) params: RequestParam,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
+    return this.review.reopen(params.id, principal);
+  }
+
+  @Post("info-requests/:id/people/:personId/revoke")
+  @RequirePermission("hotels.info_requests.update")
+  @HttpCode(200)
+  @SelfAudited()
+  removeContributor(
+    @ZodParams(personParam) params: PersonParam,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
+    return this.contributors.remove(params.id, params.personId, principal);
   }
 
   @Get("hotels/:hotelId/info-requests")

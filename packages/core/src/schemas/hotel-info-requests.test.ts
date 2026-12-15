@@ -45,6 +45,12 @@ describe("hotel information request vocabulary", () => {
       "correction_requested",
       "consent_withdrawn",
       "removal_requested",
+      "claimed",
+      "released",
+      "changes_requested",
+      "rejected",
+      "reopened",
+      "person_removed",
     ]);
   });
 

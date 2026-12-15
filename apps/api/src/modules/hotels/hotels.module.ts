@@ -17,10 +17,13 @@ import { RatesImporter } from "./hotel-import.rates.js";
 import { RateRowsWriter } from "./hotel-import.rates-write.js";
 import { HotelImportRepository } from "./hotel-import.repository.js";
 import { HotelImportService } from "./hotel-import.service.js";
+import { HotelInfoRequestContributorsRepository } from "./hotel-info-request-contributors.repository.js";
+import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
 import { HotelInfoRequestJournal } from "./hotel-info-request-journal.js";
 import { HotelInfoRequestMailer } from "./hotel-info-request-mailer.js";
 import { HotelInfoRequestReader } from "./hotel-info-request-reader.js";
+import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
 import { HotelInfoRequestRevoker } from "./hotel-info-request-revoker.js";
 import { HotelInfoRequestsController } from "./hotel-info-requests.controller.js";
 import { HotelInfoRequestsRepository } from "./hotel-info-requests.repository.js";
@@ -101,6 +104,9 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelInfoRequestReader,
     HotelInfoRequestMailer,
     HotelInfoRequestRevoker,
+    HotelInfoRequestReviewService,
+    HotelInfoRequestContributorsRepository,
+    HotelInfoRequestContributorsService,
     HotelInfoRequestIssueService,
     HotelInfoRequestsService,
     HotelFormEmailGate,

@@ -66,8 +66,12 @@ export type HotelInfoRequestPrefillMode = z.infer<typeof hotelInfoRequestPrefill
  * `person_updated` (a person changed their own name or designation). Then the form's own (D-190 §1), a
  * hotel person's too: `submitted` (a revision was submitted), `correction_requested` (a message for
  * staff after submitting), `consent_withdrawn` and `removal_requested` (a person withdrew their consent,
- * or asked to have their details removed, for a Super Admin to review). A section's autosave writes no
- * event: a request's last activity comes from its sections.
+ * or asked to have their details removed, for a Super Admin to review). Then the staff review's (Slice
+ * 8b): `claimed` (a reviewer took the request up, submitted → in_review), `released` (handed it back),
+ * `changes_requested` (sent back to the hotel; the note is a column, never the event's detail), `rejected`
+ * (closed, the reason a column too), `reopened` (a merged request reopened) and `person_removed` (a
+ * reviewer removed a contributor, the detail its person id). A section's autosave writes no event: a
+ * request's last activity comes from its sections.
  */
 export const hotelInfoRequestEventType = z.enum([
   "created",
@@ -84,6 +88,12 @@ export const hotelInfoRequestEventType = z.enum([
   "correction_requested",
   "consent_withdrawn",
   "removal_requested",
+  "claimed",
+  "released",
+  "changes_requested",
+  "rejected",
+  "reopened",
+  "person_removed",
 ]);
 export type HotelInfoRequestEventType = z.infer<typeof hotelInfoRequestEventType>;
 
