@@ -195,3 +195,35 @@ describe("select", () => {
     expect(html).not.toContain('value=""');
   });
 });
+
+describe("hidden native inputs", () => {
+  /** The class list of each input in the markup. */
+  const inputClasses = (html: string) =>
+    tagsWith(html, "input", "").map((tag) => /class="([^"]*)"/.exec(tag)?.[1]?.split(" ") ?? []);
+
+  // A 1px `sr-only` input sat outside its label (its -1px margin), so a touch screen reader's
+  // explore-by-touch never found it under the pill, and its focus box was a dot beside it (HF-G12).
+  it("cover their whole label, invisible but on top, for pills and ticks alike", () => {
+    const html =
+      markupOf(
+        <ChoiceSegments
+          name="display"
+          legend="May AMPM show your hotel's details?"
+          options={[
+            { value: "yes", label: "Yes" },
+            { value: "no", label: "No" },
+          ]}
+          value=""
+          onChange={noop}
+          look="soft"
+        />,
+      ) +
+      markupOf(<CheckboxField id="accuracy" label="I confirm" checked={false} onChange={noop} />);
+    const classes = inputClasses(html);
+    expect(classes).toHaveLength(3);
+    for (const list of classes) {
+      expect(list).toEqual(expect.arrayContaining(["peer", "absolute", "inset-0", "opacity-0"]));
+      expect(list).not.toContain("sr-only");
+    }
+  });
+});

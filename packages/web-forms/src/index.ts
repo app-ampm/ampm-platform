@@ -44,7 +44,7 @@ export { MOBILE_PREFIX, MobileField } from "./mobile-field";
 export type { MobileFieldProps } from "./mobile-field";
 export { NumberUnitField, unitSelectId } from "./number-unit-field";
 export type { NumberUnitFieldProps } from "./number-unit-field";
-export { peerFocusRingStyles } from "./peer-focus.styles";
+export { hiddenNativeInputStyles, peerFocusRingStyles } from "./peer-focus.styles";
 export { ReadOnlyFields, useIsReadOnly } from "./read-only";
 export { RepeatableFieldsets, focusTargetAfter, rowFieldsetId } from "./repeatable-fieldsets";
 export type { FocusTarget, RepeatableFieldsetsProps, RepeatableRow } from "./repeatable-fieldsets";

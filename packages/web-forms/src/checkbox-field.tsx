@@ -7,7 +7,7 @@ import {
 } from "@ampm/ui/styles";
 
 import { FieldMessage, fieldAria } from "./field-message";
-import { peerFocusRingStyles } from "./peer-focus.styles";
+import { hiddenNativeInputStyles, peerFocusRingStyles } from "./peer-focus.styles";
 import { useIsReadOnly } from "./read-only";
 
 export interface CheckboxFieldProps {
@@ -71,7 +71,7 @@ export function CheckboxField({
           checked={checked}
           onChange={onChange}
           disabled={isReadOnly || undefined}
-          className="peer sr-only"
+          className={hiddenNativeInputStyles}
         />
         <CheckboxBox checked={checked} isInvalid={Boolean(error)} />
         <span className={checkboxTextStyles}>
