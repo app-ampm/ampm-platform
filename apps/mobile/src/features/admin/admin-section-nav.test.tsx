@@ -42,6 +42,8 @@ describe("AdminSectionNav (T12)", () => {
       "Templates",
       "Configuration",
       "Audit log",
+      "Contributors",
+      "Retention",
     ]);
     expect(screen.getByRole("tab", { name: "Roles" })).toBeSelected();
     expect(screen.getByRole("tab", { name: "Users" })).not.toBeSelected();
