@@ -51,13 +51,14 @@ export class CredentialsRepository {
   }
 
   /**
-   * The active client account with exactly this mobile (E.164, as the request schema normalised it), or
-   * null; never a deleted one (D-147). The number is not unique in the table, so two active clients
-   * sharing it count as no match: a code then goes to nobody rather than to the wrong account.
+   * The active client or demo login with exactly this mobile (E.164, as the request schema normalised
+   * it), or null; never a deleted one (D-147). A demo prospect signs in the same way as a client (Q13,
+   * D-205). The number is not unique in the table, so two active logins sharing it count as no match: a
+   * code then goes to nobody rather than to the wrong account.
    */
   async findActiveClientByPhone(phone: string): Promise<CredentialRecord | null> {
     const rows = await this.prisma.user.findMany({
-      where: { phone, userType: "client", status: "active", deletedAt: null },
+      where: { phone, userType: { in: ["client", "demo"] }, status: "active", deletedAt: null },
       select: CREDENTIALS,
       take: 2,
     });
@@ -66,14 +67,14 @@ export class CredentialsRepository {
   }
 
   /**
-   * How many OTHER active client accounts have this mobile. Activation refuses a number already in use:
-   * a shared number matches no one at sign-in, so it would lock both clients out (D-147 review).
+   * How many OTHER active client or demo logins have this mobile. Activation refuses a number already in
+   * use: a shared number matches no one at sign-in, so it would lock both out (D-147 review, D-205).
    */
   countOtherActiveClients(phone: string, exceptUserId: string): Promise<number> {
     return this.prisma.user.count({
       where: {
         phone,
-        userType: "client",
+        userType: { in: ["client", "demo"] },
         status: "active",
         deletedAt: null,
         NOT: { id: exceptUserId },

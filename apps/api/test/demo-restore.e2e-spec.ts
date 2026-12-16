@@ -128,7 +128,40 @@ describe("Demo restore (e2e)", () => {
     const second = await prisma.user.findUniqueOrThrow({ where: { id: DEMO_USER.id } });
     expect(second.id).toBe(first.id);
     expect(second.email).toBe(DEMO_USER.email);
-    expect(await prisma.user.count({ where: { userType: "demo" } })).toBe(1);
+    // One seeded demo login, whatever demo logins Sales granted elsewhere in the suite (D-205).
+    expect(await prisma.user.count({ where: { userType: "demo", createdBy: null } })).toBe(1);
+  });
+
+  it("spares a demo login Sales granted to a prospect (D-205)", async () => {
+    const staff = await prisma.user.findFirstOrThrow({ where: { userType: "staff" } });
+    const granted = await prisma.user.create({
+      data: {
+        userType: "demo",
+        name: "Granted Prospect",
+        email: "demo-e2e-granted@demo.ampm.invalid",
+        identitySubject: "local:demo-granted",
+        status: "active",
+        createdBy: staff.id,
+      },
+    });
+    await prisma.session.create({
+      data: {
+        userId: granted.id,
+        tokenId: "demo-e2e-granted",
+        idleTimeoutMinutes: 43200,
+        lastSeenAt: new Date(),
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+    try {
+      await service.restore("granted-1");
+      expect(
+        await prisma.session.findUnique({ where: { tokenId: "demo-e2e-granted" } }),
+      ).not.toBeNull();
+    } finally {
+      await prisma.session.deleteMany({ where: { userId: granted.id } });
+      await prisma.user.delete({ where: { id: granted.id } });
+    }
   });
 
   it("records the run outcome on a job_runs row", async () => {

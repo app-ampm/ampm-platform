@@ -14,6 +14,7 @@ export * from "./identity";
 export * from "./notification";
 export * from "./field-note";
 export * from "./leads";
+export * from "./lead-demo"; // a lead's demo access (TW-11 Grant demo, D-205)
 export * from "./accounts";
 export * from "./plans";
 export * from "./subscriptions";

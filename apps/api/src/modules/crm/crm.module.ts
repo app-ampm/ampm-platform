@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { BotCheckModule } from "../../common/bot-check/bot-check.module.js";
 import { IdentityModule } from "../../identity/identity.module.js";
+import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { AccountContactsController } from "./accounts/account-contacts.controller.js";
 import { AccountContactsService } from "./accounts/account-contacts.service.js";
@@ -9,8 +10,11 @@ import { AccountInviteService } from "./accounts/account-invite.service.js";
 import { AccountsController } from "./accounts/accounts.controller.js";
 import { AccountsRepository } from "./accounts/accounts.repository.js";
 import { AccountsService } from "./accounts/accounts.service.js";
+import { DemoAccountsRepository } from "./accounts/demo-accounts.repository.js";
 import { HotelAssistanceDemoHandler } from "./leads/hotel-assistance-demo.handler.js";
 import { LeadActivitiesRepository } from "./leads/lead-activities.repository.js";
+import { LeadDemoController } from "./leads/lead-demo.controller.js";
+import { LeadDemoService } from "./leads/lead-demo.service.js";
 import { LeadEnquiryService } from "./leads/lead-enquiry.service.js";
 import { LeadReminderService } from "./leads/leads.reminder.service.js";
 import { LeadsController } from "./leads/leads.controller.js";
@@ -24,17 +28,20 @@ import { LeadsService } from "./leads/leads.service.js";
  * delivers the Sales, reminder and invite notices; the job seam and the policy/audit kernel are global. The
  * public enquiry's bot check comes from BotCheckModule, shared with the hotel form (D-189 §7): the stub in
  * development/staging, a real siteverify provider in production (env.ts refuses the stub there, C1).
- * Subscriptions are feature 8.3.
+ * Subscriptions are feature 8.3. A lead's demo (D-205) opens its login through IdentityModule and ends its
+ * sessions through PolicyModule's SessionService.
  */
 @Module({
-  imports: [NotificationModule, IdentityModule, BotCheckModule],
-  controllers: [LeadsController, AccountsController, AccountContactsController],
+  imports: [NotificationModule, IdentityModule, PolicyModule, BotCheckModule],
+  controllers: [LeadsController, LeadDemoController, AccountsController, AccountContactsController],
   providers: [
     LeadsService,
     LeadEnquiryService,
     LeadReminderService,
     LeadsRepository,
     LeadActivitiesRepository,
+    LeadDemoService,
+    DemoAccountsRepository,
     HotelAssistanceDemoHandler,
     AccountsService,
     AccountContactsService,

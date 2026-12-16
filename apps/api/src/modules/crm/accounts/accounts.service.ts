@@ -14,6 +14,7 @@ import {
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
+import { LeadDemoService } from "../leads/lead-demo.service.js";
 import { LeadsRepository } from "../leads/leads.repository.js";
 import { DEFAULT_CONTACT_RELATION } from "./account-constants.js";
 import { AccountInviteService, type Invitee, type MintedInvite } from "./account-invite.service.js";
@@ -49,6 +50,9 @@ interface ConvertPlan extends ConvertCouple {
   readonly actorId: string;
 }
 
+/** What the convert transaction made: the account, its invite, and the demo login it ended, if any. */
+type ConvertResult = MintedInvite & { accountId: string; endedDemoUserId: string | null };
+
 /**
  * Client accounts (Module B CRM, feature 8.2). Convert (TW-11, AC-01.8) turns a lead into a
  * `client_accounts` row with its primary contact and a portal invite, leaving the lead read-only. The
@@ -65,6 +69,7 @@ export class AccountsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly invites: AccountInviteService,
+    private readonly demos: LeadDemoService,
   ) {}
 
   async convert(
@@ -79,6 +84,7 @@ export class AccountsService {
 
     const plan = buildConvertPlan(leadId, lead, request, actorId);
     const created = await this.runConvert(plan);
+    if (created.endedDemoUserId) await this.demos.endSessions(created.endedDemoUserId);
     // Provision the sign-in account and deliver the invite after commit, best-effort (AccountInviteService).
     const inviteQueued = await this.invites.send(inviteeOf(plan), created);
 
@@ -94,7 +100,7 @@ export class AccountsService {
     };
   }
 
-  private async runConvert(plan: ConvertPlan): Promise<MintedInvite & { accountId: string }> {
+  private async runConvert(plan: ConvertPlan): Promise<ConvertResult> {
     try {
       return await this.prisma.$transaction((tx) => this.convertInTransaction(plan, tx));
     } catch (error) {
@@ -111,13 +117,15 @@ export class AccountsService {
   private async convertInTransaction(
     plan: ConvertPlan,
     tx: Prisma.TransactionClient,
-  ): Promise<MintedInvite & { accountId: string }> {
+  ): Promise<ConvertResult> {
+    // A lead's demo ends at conversion and frees the lead link for the client account (D-205).
+    const endedDemoUserId = await this.demos.endForConvert(plan.leadId, plan.actorId, tx);
     const { userId, inviteToken } = await this.invites.mint(inviteeOf(plan), tx);
     const accountId = await this.accounts.createAccount(toAccountData(plan, userId), tx);
     await this.accounts.createContact(toContactData(plan, accountId, userId), tx);
     await this.leads.markConverted(plan.leadId, accountId, plan.actorId, tx);
     await this.recordConversionAudit(tx, plan, accountId, userId);
-    return { accountId, userId, inviteToken };
+    return { accountId, userId, inviteToken, endedDemoUserId };
   }
 
   private async recordConversionAudit(
