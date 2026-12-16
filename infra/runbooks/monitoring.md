@@ -34,16 +34,20 @@ Then open `http://localhost:9090` (Prometheus: targets, rules, graph) and `http:
 
 ## Thresholds
 
-| Signal           | Normal      | Wedding-day mode | Source                                  |
-| ---------------- | ----------- | ---------------- | --------------------------------------- |
-| Disk used        | 80%         | 70%              | node-exporter                           |
-| Memory used      | 90%         | 80%              | node-exporter                           |
-| CPU busy         | 90% for 15m | —                | node-exporter                           |
-| Backup age       | 26h         | 13h              | db-metrics (job_runs)                   |
-| WAL archive lag  | 10m         | 5m               | db-metrics (pg_stat_archiver)           |
-| Cert expiry      | 14 days     | 21 days          | blackbox-exporter                       |
-| Job failures     | >5 in 15m   | —                | app `/metrics` (ampm_jobs_failed_total) |
-| Webhook failures | >0 in 15m   | —                | app `/metrics`                          |
+| Signal                   | Normal      | Wedding-day mode | Source                                  |
+| ------------------------ | ----------- | ---------------- | --------------------------------------- |
+| Disk used                | 80%         | 70%              | node-exporter                           |
+| Memory used              | 90%         | 80%              | node-exporter                           |
+| CPU busy                 | 90% for 15m | —                | node-exporter                           |
+| Backup age               | 26h         | 13h              | db-metrics (job_runs)                   |
+| WAL archive lag          | 10m         | 5m               | db-metrics (pg_stat_archiver)           |
+| Cert expiry              | 14 days     | 21 days          | blackbox-exporter                       |
+| Job failures             | >5 in 15m   | —                | app `/metrics` (ampm_jobs_failed_total) |
+| Webhook failures         | >0 in 15m   | —                | app `/metrics`                          |
+| Hotel form review wait   | 5 days      | —                | db-metrics (hotel_info_requests)        |
+| Hotel form daily jobs    | 26h         | —                | db-metrics (job_runs)                   |
+| Hotel form hourly sweeps | 3h          | —                | db-metrics (job_runs)                   |
+| Hotel form codes asked   | >50 in 1h   | —                | db-metrics (hotel_info_request_events)  |
 
 ## Wedding-day mode
 
@@ -142,6 +146,33 @@ table for the failing job; most jobs are idempotent and retry. These rules activ
 
 Outbound webhook deliveries are failing (`ampm_webhook_failures_total`). Check the destination endpoint and
 the worker logs; deliveries retry with backoff.
+
+## Hotel form alerts
+
+The hotel information form's counters (Slice 14, D-201) come from db-metrics: requests by status
+(`ampm_hotel_form_requests`), the oldest one waiting for review, request events by type and each
+`hotel_form.*` job's newest success. Test requests are left out. The worker itself alerts the Super Admin
+and the Hotel team in the app for the SMS cap, the scanner, upload refusals and the disk; these rules page
+the developer.
+
+### HotelFormReviewBacklog
+
+A submitted form has waited over five days for review. Nothing is broken: tell the Hotel team, whose
+inbox (TW-99, "Waiting for review") lists it. The daily digest carries the same count.
+
+### HotelFormJobStale
+
+A `hotel_form.*` job has not succeeded in its window (the reminders and the digest daily, the challenge and
+file sweeps hourly). Look at its newest `job_runs` rows (`status`, `error`, `detail_json`) and the
+worker's logs: the worker container may be down, Redis unreachable, or the job failing on one request (the
+reminder job marks its run failed if any reminder failed, and logs `hotel_form.reminder_failed`). The
+challenge sweep clears personal data from abandoned code challenges, so do not leave it stalled.
+
+### HotelFormCodeRequestSpike
+
+Over 50 codes were asked for in an hour. The form's caps (per network, per mobile, per request and the
+global SMS cap) still hold. Check which requests the `code_requested` events belong to: a leaked link is
+reissued from TW-99 (the old one stops at once), and a request under attack can be revoked.
 
 ## External services (wired per environment)
 
