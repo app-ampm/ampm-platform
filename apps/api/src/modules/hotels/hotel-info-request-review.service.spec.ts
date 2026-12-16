@@ -15,7 +15,7 @@ import type {
 
 /*
  * The read-only staff review's status moves (plan §4.6; permission-matrix §7 "Hotel information request",
- * lines 499 to 504 and 507): claim and release, request changes, reject, and reopen. Each is written only
+ * lines 500 to 505 and 508): claim and release, request changes, reject, and reopen. Each is written only
  * while the request still holds the status it was read on, with its history event and its audit. The
  * status a move is allowed from is checked here; `@ampm/policy` then checks the caller's role (SA, HT).
  */

@@ -152,7 +152,8 @@ function gatedOf(row: NotificationRow): GatedNotification {
   };
 }
 
-function toView(row: NotificationRow): NotificationView {
+/** A notification as its recipient sees it; the own inbox (OwnNotificationsService) shares it. */
+export function toNotificationView(row: NotificationRow): NotificationView {
   return {
     id: row.id,
     channel: row.channel,
@@ -268,7 +269,7 @@ export class NotificationService implements OnModuleInit {
       query.cursor,
     );
     return page(notificationView).parse({
-      items: result.rows.map(toView),
+      items: result.rows.map(toNotificationView),
       nextCursor: result.nextCursor,
     });
   }

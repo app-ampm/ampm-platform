@@ -1,5 +1,5 @@
 /**
- * Golden table of §6 (docs/permission-matrix.md lines 349-381), written by hand from the document
+ * Golden table of §6 (docs/permission-matrix.md lines 349-382), written by hand from the document
  * and never read from matrix.json: for every row and every column (CR, GU, DP), the actions the
  * cell allows and the facts its note needs, in full. decideReach() must allow each with its facts,
  * refuse it when a fact is missing or a list is widened, and refuse every action the cell does not
@@ -181,9 +181,10 @@ const ROWS: readonly Row[] = [
   { line: 377, label: "Upload documents (signed contract, guest list file)", CR: plain("create") },
   { line: 378, label: "Tasks flagged client-visible (pending decisions)", CR: plain("read") },
   { line: 379, label: "Notification preferences", CR: CRUD, DP: CRUD },
-  { line: 380, label: "Feedback after the wedding", CR: plain("create") },
-  { line: 381, label: "Exports" },
-  { line: 382, label: "Live chat (Q20)", CR: CRU, DP: ROUTED },
+  { line: 380, label: "Notifications (own inbox)", CR: plain("read"), DP: plain("read") },
+  { line: 381, label: "Feedback after the wedding", CR: plain("create") },
+  { line: 382, label: "Exports" },
+  { line: 383, label: "Live chat (Q20)", CR: CRU, DP: ROUTED },
 ];
 
 function expectCell(type: ReachPrincipal, label: string, cell: Cell): void {
@@ -213,7 +214,7 @@ describe("§6 golden table: client, guest and demo principals", () => {
     expect(ROWS.map((row) => [row.line, row.label])).toEqual(
       document.map((row) => [row.line, row.cells[0]]),
     );
-    expect(ROWS).toHaveLength(33);
+    expect(ROWS).toHaveLength(34);
   });
 
   for (const row of ROWS) {

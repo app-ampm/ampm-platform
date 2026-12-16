@@ -12,6 +12,9 @@ import {
 import { NotificationController } from "./notification.controller.js";
 import { NotificationRepository, PrismaNotificationRepository } from "./notification.repository.js";
 import { NotificationService } from "./notification.service.js";
+import { OwnNotificationsController } from "./own-notifications.controller.js";
+import { OwnNotificationsRepository } from "./own-notifications.repository.js";
+import { OwnNotificationsService } from "./own-notifications.service.js";
 import { GatewaySmsAdapter } from "./gateway-sms.adapter.js";
 import { smsTransportFor } from "./sms-transports.js";
 import { SmtpEmailAdapter, type MailTransport } from "./smtp-email.adapter.js";
@@ -66,10 +69,11 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
  * delivered as a readable row, every external channel sits behind the provider-neutral adapter (the
  * console stub, with email on SES/SMTP once EMAIL_PROVIDER=smtp). JobsModule and ConfigModule are
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
- * the staff alerts (StaffAlertRecipients, D-190 §4).
+ * the staff alerts (StaffAlertRecipients, D-190 §4). Every principal reads their own in-app inbox at
+ * `/me/notifications` (OwnNotificationsController, D-209).
  */
 @Module({
-  controllers: [NotificationController],
+  controllers: [NotificationController, OwnNotificationsController],
   providers: [
     { provide: NotificationRepository, useClass: PrismaNotificationRepository },
     {
@@ -78,6 +82,8 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
       inject: [ENV, AppLogger],
     },
     NotificationService,
+    OwnNotificationsRepository,
+    OwnNotificationsService,
     StaffAlertRecipients,
   ],
   exports: [NotificationService, StaffAlertRecipients],

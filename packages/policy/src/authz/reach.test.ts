@@ -22,7 +22,7 @@ const COLUMNS: readonly [ReachPrincipal, string][] = [
 describe("generated authorisation suite: §6 client, guest and demo principals", () => {
   it("covers every row of §6, as the document's text counts them", () => {
     const rows = documentRows("## 6. Permission matrix", "## 7. Status transitions");
-    expect(rows).toBe(33);
+    expect(rows).toBe(34);
     expect(MATRIX.others).toHaveLength(rows);
   });
 
