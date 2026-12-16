@@ -236,10 +236,10 @@ describe("§7 function readiness and subscriptions", () => {
     );
   });
 
-  it("§7 line 397: the System activates on payment; FA or SA manually; never Sales", () => {
+  it("§7 line 397: the System activates on payment; FA, SM or SA manually (D-125, D-202)", () => {
     expect(canTransition(system, "subscription", "pending_payment", "active")).not.toBeNull();
     expect(canTransition(staff(["FA"]), "subscription", "trial", "active")).not.toBeNull();
-    expect(canTransition(staff(["SM"]), "subscription", "pending_payment", "active")).toBeNull();
+    expect(canTransition(staff(["SM"]), "subscription", "trial", "active")).not.toBeNull();
   });
 
   it("§7 lines 403-403: a client asks to cancel through a request; an expired row is never reactivated", () => {

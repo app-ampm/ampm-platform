@@ -394,7 +394,7 @@ Status lists are the enumerations on each table in data-model.md. This section a
 ### Subscription
 | From | To | Who |
 |---|---|---|
-| pending_payment or trial | active | System on payment succeeded; FA or SA manually, with a payment record attached |
+| pending_payment or trial | active | System on payment succeeded; FA, SM or SA manually, with a payment record attached |
 | active | expiring | System, at `ends_at` minus the configured notice period |
 | expiring | expired | System, at `ends_at` |
 | active or expiring | suspended | SA, FA (non-payment, dispute) with reason |

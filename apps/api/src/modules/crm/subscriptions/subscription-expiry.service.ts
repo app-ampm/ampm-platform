@@ -7,6 +7,7 @@ import { AppLogger } from "../../../common/logger.service.js";
 import { requestContext, type RequestContext } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { ENV, type Env } from "../../../env.js";
+import type { Prisma, SubscriptionStatus } from "../../../generated/prisma/client.js";
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { AuditService } from "../../../policy/audit.service.js";
@@ -14,6 +15,7 @@ import { PrincipalService } from "../../../policy/principal.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../../admin/config/config.service.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
+import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -64,28 +66,16 @@ export class SubscriptionExpiryService implements OnModuleInit {
     });
   }
 
-  /** Past the term end: active|expiring → expired; this removes the subscription's entitlements. */
+  /**
+   * Past the term end: expired, which removes the subscription's entitlements. §7 has no
+   * active → expired move, so a subscription the notice window missed reaches expiring first.
+   */
   private async markExpired(now: Date): Promise<number> {
     const due = await this.subscriptions.findDueForExpiry(now);
     for (const ref of due) {
       await this.prisma.$transaction(async (tx) => {
-        const count = await this.subscriptions.transition(
-          ref.id,
-          ["active", "expiring"],
-          "expired",
-          tx,
-        );
-        if (count === 1) {
-          await this.audit.record(
-            {
-              action: "update",
-              entityType: "subscription",
-              entityId: ref.id,
-              after: { status: "expired" },
-            },
-            tx,
-          );
-        }
+        await this.move(ref.id, "active", "expiring", tx);
+        await this.move(ref.id, "expiring", "expired", tx);
       });
       await this.afterChange(ref.accountId, "subscription.expired", true);
     }
@@ -96,23 +86,35 @@ export class SubscriptionExpiryService implements OnModuleInit {
   private async markExpiring(now: Date, noticeBefore: Date): Promise<number> {
     const due = await this.subscriptions.findDueForExpiringNotice(now, noticeBefore);
     for (const ref of due) {
-      await this.prisma.$transaction(async (tx) => {
-        const count = await this.subscriptions.transition(ref.id, ["active"], "expiring", tx);
-        if (count === 1) {
-          await this.audit.record(
-            {
-              action: "update",
-              entityType: "subscription",
-              entityId: ref.id,
-              after: { status: "expiring" },
-            },
-            tx,
-          );
-        }
-      });
+      await this.prisma.$transaction((tx) => this.move(ref.id, "active", "expiring", tx));
       await this.afterChange(ref.accountId, "subscription.expiring", false);
     }
     return due.length;
+  }
+
+  /**
+   * One §7 move as the System (D-202): checked against the matrix, then a compare-and-swap, so a
+   * re-run or a subscription already past `from` moves and audits nothing.
+   */
+  private async move(
+    id: string,
+    from: SubscriptionStatus,
+    to: SubscriptionStatus,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    assertSubscriptionMove(requestContext.principal(), from, to);
+    const count = await this.subscriptions.transition(id, [from], to, tx);
+    if (count !== 1) return;
+    await this.audit.record(
+      {
+        action: "update",
+        entityType: "subscription",
+        entityId: id,
+        before: { status: from },
+        after: { status: to },
+      },
+      tx,
+    );
   }
 
   private async afterChange(accountId: string, key: string, invalidate: boolean): Promise<void> {

@@ -23,7 +23,7 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     from: ["pending_payment", "trial"],
     to: ["active"],
     system: true,
-    movers: ["FA", "SA"],
+    movers: ["FA", "SM", "SA"],
   },
   { line: 398, entity: "subscription", from: ["active"], to: ["expiring"], system: true },
   { line: 399, entity: "subscription", from: ["expiring"], to: ["expired"], system: true },

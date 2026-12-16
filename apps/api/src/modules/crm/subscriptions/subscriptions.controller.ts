@@ -58,7 +58,7 @@ export class SubscriptionsController {
     @ZodBody(manualPaymentRequest) body: ManualPaymentRequest,
     @CurrentPrincipal() principal: Principal,
   ): Promise<SubscriptionView> {
-    return this.subscriptions.recordManualPayment(params.subscriptionId, body, staffId(principal));
+    return this.subscriptions.recordManualPayment(params.subscriptionId, body, principal);
   }
 
   @Get("subscriptions")

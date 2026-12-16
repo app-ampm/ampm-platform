@@ -1,0 +1,70 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { AppLogger } from "../../../common/logger.service.js";
+import type { PrismaService } from "../../../db/prisma.service.js";
+import type { Env } from "../../../env.js";
+import type { SubscriptionStatus } from "../../../generated/prisma/client.js";
+import type { JobQueue } from "../../../jobs/job-queue.js";
+import type { AuditService } from "../../../policy/audit.service.js";
+import type { PrincipalService } from "../../../policy/principal.service.js";
+import type { ConfigService } from "../../admin/config/config.service.js";
+import type { NotificationService } from "../../admin/notification/notification.service.js";
+import { SubscriptionExpiryService } from "./subscription-expiry.service.js";
+import type { SubscriptionsRepository } from "./subscriptions.repository.js";
+
+const REF = { id: "sub-1", accountId: "account-1" };
+
+/** One subscription in `status`, due for expiry or for the notice as asked; the repository CASes it. */
+function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
+  let status = start;
+  const record = vi.fn(async (_event: { before?: unknown; after?: unknown }) => undefined);
+  const subscriptions = {
+    findDueForExpiry: vi.fn(async () => (due === "expiry" ? [REF] : [])),
+    findDueForExpiringNotice: vi.fn(async () => (due === "notice" ? [REF] : [])),
+    transition: vi.fn(async (_id: string, from: SubscriptionStatus[], to: SubscriptionStatus) => {
+      if (!from.includes(status)) return 0;
+      status = to;
+      return 1;
+    }),
+    accountClientUserIds: vi.fn(async () => []),
+  };
+  const service = new SubscriptionExpiryService(
+    subscriptions as unknown as SubscriptionsRepository,
+    { record } as unknown as AuditService,
+    {} as PrincipalService,
+    {} as NotificationService,
+    { get: vi.fn(async () => ({ expiryNoticeDays: 30 })) } as unknown as ConfigService,
+    { $transaction: (fn: (tx: unknown) => unknown) => fn({}) } as unknown as PrismaService,
+    {} as JobQueue,
+    { info: vi.fn(), warn: vi.fn() } as unknown as AppLogger,
+    {} as Env,
+  );
+  const audited = () => record.mock.calls.map(([event]) => [event.before, event.after]);
+  return { service, audited, current: () => status };
+}
+
+describe("SubscriptionExpiryService moves (permission-matrix §7, D-202)", () => {
+  it("steps an active subscription past its term through expiring, auditing each move", async () => {
+    const { service, audited, current } = harness("active", "expiry");
+    await service.runSweep();
+    expect(current()).toBe("expired");
+    expect(audited()).toEqual([
+      [{ status: "active" }, { status: "expiring" }],
+      [{ status: "expiring" }, { status: "expired" }],
+    ]);
+  });
+
+  it("expires an expiring subscription with one audited move", async () => {
+    const { service, audited, current } = harness("expiring", "expiry");
+    await service.runSweep();
+    expect(current()).toBe("expired");
+    expect(audited()).toEqual([[{ status: "expiring" }, { status: "expired" }]]);
+  });
+
+  it("moves an active subscription in the notice window to expiring", async () => {
+    const { service, audited, current } = harness("active", "notice");
+    await service.runSweep();
+    expect(current()).toBe("expiring");
+    expect(audited()).toEqual([[{ status: "active" }, { status: "expiring" }]]);
+  });
+});
