@@ -7,6 +7,7 @@ import { EditRequestSheet } from "./edit-request-sheet";
 import { ExtendSheet } from "./extend-sheet";
 import { RecordShareSheet } from "./record-share-sheet";
 import { ReissueSheet } from "./reissue-sheet";
+import { canRemind, RemindButton } from "./remind-button";
 import { RevokeRequestConfirm } from "./revoke-request-confirm";
 
 /** An action a live request takes; each opens its own sheet. */
@@ -59,14 +60,17 @@ const BUTTONS: readonly {
 
 /** The buttons the request's state allows; Revoke in the gold outline, never red. */
 function ActionButtons({
+  request,
   allowed,
   onOpen,
 }: {
+  readonly request: HotelInfoRequestFullView;
   readonly allowed: Record<Action, boolean>;
   readonly onOpen: (action: Action) => void;
 }) {
   return (
     <Row gap={2} wrap testID="request-actions">
+      {canRemind(request) ? <RemindButton request={request} /> : null}
       {BUTTONS.filter(({ action }) => allowed[action]).map(({ action, label, icon }) => (
         <Button
           key={action}
@@ -100,7 +104,8 @@ export interface RequestActionsProps {
 }
 
 /**
- * A live request's actions (D-188 §7), for a holder of the update key: Reissue (while the link has not
+ * A live request's actions (D-188 §7), for a holder of the update key: Remind (Slice 14: while the hotel
+ * is filling in the form, its link stands and AMPM entered a recipient), Reissue (while the link has not
  * expired), Extend (while the policy leaves room for a day more), Record share, Edit and, for an open or
  * changes-requested request, Revoke in the gold outline. Each opens its sheet; the sheets stay mounted
  * so a refresh of the request never cuts one off mid-step.
@@ -112,7 +117,7 @@ export function RequestActions({ request }: RequestActionsProps) {
   const close = (): void => setAction(null);
   return (
     <>
-      <ActionButtons allowed={requestActionsFor(request)} onOpen={setAction} />
+      <ActionButtons request={request} allowed={requestActionsFor(request)} onOpen={setAction} />
       <ReissueSheet open={action === "reissue"} request={request} onClose={close} />
       <ExtendSheet open={action === "extend"} request={request} onClose={close} />
       <RecordShareSheet

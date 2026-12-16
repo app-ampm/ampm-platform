@@ -8,7 +8,7 @@ import type {
   HotelMergePreview,
   HotelMergeSummary,
 } from "@ampm/core";
-import { Button, Card, QueryErrorState, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Card, QueryErrorState, Skeleton, Stack, Text, Toggle } from "@ampm/ui";
 
 import { MergeApply } from "./merge-apply";
 import { MergeConfirmSheet } from "./merge-confirm-sheet";
@@ -17,6 +17,7 @@ import { MergeItemRow, type MergeItemRowActions } from "./merge-item-row";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import {
   bulkTakeItems,
+  changedItems,
   mergeItemGroups,
   withBulkTake,
   withDecision,
@@ -31,16 +32,19 @@ interface ItemsProps {
   readonly preview: HotelMergePreview;
   readonly saving: boolean;
   readonly actions: MergeItemRowActions;
+  /** "Changed only": leave out the values that already match the catalogue. */
+  readonly changedOnly: boolean;
 }
 
 /** The items in their groups, one card each, rows one under another. */
-function MergeGroups({ preview, saving, actions }: ItemsProps) {
+function MergeGroups({ preview, saving, actions, changedOnly }: ItemsProps) {
   const { rows } = preview;
-  const groups = mergeItemGroups(preview.items);
+  const shown = changedOnly ? changedItems(preview.items) : preview.items;
+  const groups = mergeItemGroups(shown);
   if (groups.length === 0) {
     return (
-      <Text variant="bodySmall" tone="muted">
-        {COPY.noItems}
+      <Text variant="bodySmall" tone="muted" testID="merge-no-items">
+        {preview.items.length > 0 ? COPY.allSame : COPY.noItems}
       </Text>
     );
   }
@@ -57,6 +61,29 @@ function MergeGroups({ preview, saving, actions }: ItemsProps) {
         </Card>
       ))}
     </Stack>
+  );
+}
+
+/** "Changed only" (Slice 14), with how many values it hides; absent when none match the catalogue. */
+function ChangedOnlyToggle({
+  items,
+  value,
+  onChange,
+}: {
+  readonly items: readonly HotelMergeItem[];
+  readonly value: boolean;
+  readonly onChange: (value: boolean) => void;
+}) {
+  const hidden = items.length - changedItems(items).length;
+  if (hidden === 0) return null;
+  return (
+    <Toggle
+      label={COPY.changedOnly}
+      description={COPY.changedOnlyHelp(hidden)}
+      value={value}
+      onValueChange={onChange}
+      testID="merge-changed-only"
+    />
   );
 }
 
@@ -117,14 +144,21 @@ function useReviewActions(preview: HotelMergePreview, saver: MergeDraftSaver) {
 /** The loaded review: the bulk take, the groups, Apply, and the edit and call sheets. */
 function LoadedReview({ request, preview, reload, onMerged }: LoadedProps) {
   const saver = useMergeDraft(preview, reload);
+  const [changedOnly, setChangedOnly] = useState(true);
   const { actions, saveEdit, editing, setEditing, confirming, setConfirming } = useReviewActions(
     preview,
     saver,
   );
   return (
     <Stack gap={4}>
+      <ChangedOnlyToggle items={preview.items} value={changedOnly} onChange={setChangedOnly} />
       <BulkTake preview={preview} saver={saver} />
-      <MergeGroups preview={preview} saving={saver.saving} actions={actions} />
+      <MergeGroups
+        preview={preview}
+        saving={saver.saving}
+        actions={actions}
+        changedOnly={changedOnly}
+      />
       <MergeApply
         preview={preview}
         reference={request.reference}
@@ -157,8 +191,8 @@ export interface MergeReviewProps {
 
 /**
  * The merge review on TW-100 (D-198; plan §4.6), for a request in review: every value the catalogue can
- * take, in four columns, decided one by one (each decision saved at once), the bulk take for the simple
- * fields, the contact calls, the rooms, venues and photos with their choices (D-200), the groups to
+ * take, in four columns, decided one by one (each decision saved at once), "Changed only" (on at first:
+ * a value that already matches the catalogue needs no decision), the bulk take for the simple fields, the contact calls, the rooms, venues and photos with their choices (D-200), the groups to
  * record as verified, and Apply.
  *
  *   {request.status === "in_review" ? <MergeReview request={request} onMerged={setMerged} /> : null}

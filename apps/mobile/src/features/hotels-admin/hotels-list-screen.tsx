@@ -24,6 +24,7 @@ import {
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { InviteHotelSheet } from "../hotel-info-requests/invite-hotel-sheet";
+import { RequestUpdatesSheet } from "../hotel-info-requests/request-updates-sheet";
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
 import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
 import { hotelRowSummary } from "./hotels-admin.format";
@@ -159,7 +160,38 @@ interface ActionsProps {
   readonly onOpenDestinations: () => void;
   readonly onImport: () => void;
   readonly onInvite: (() => void) | undefined;
+  readonly onRequestUpdates: () => void;
   readonly onCreate: () => void;
+}
+
+/**
+ * For a role that may create requests: "Request updates" (Slice 14, refresh requests for many hotels at
+ * once) on glass, and Invite a new hotel in the secondary outline.
+ */
+function RequestButtons({
+  onInvite,
+  onRequestUpdates,
+}: {
+  readonly onInvite: (() => void) | undefined;
+  readonly onRequestUpdates: () => void;
+}) {
+  if (!onInvite) return null;
+  return (
+    <>
+      <Button
+        variant="glass"
+        size="sm"
+        icon="refresh"
+        onPress={onRequestUpdates}
+        testID="hotel-request-updates"
+      >
+        Request updates
+      </Button>
+      <Button variant="secondary" size="sm" icon="send" onPress={onInvite} testID="hotel-invite">
+        Invite a new hotel
+      </Button>
+    </>
+  );
 }
 
 /**
@@ -190,17 +222,7 @@ function HotelsActions(props: ActionsProps) {
       >
         Import
       </Button>
-      {props.onInvite ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="send"
-          onPress={props.onInvite}
-          testID="hotel-invite"
-        >
-          Invite a new hotel
-        </Button>
-      ) : null}
+      <RequestButtons onInvite={props.onInvite} onRequestUpdates={props.onRequestUpdates} />
       <Button variant="primary" size="sm" icon="plus" onPress={props.onCreate} testID="hotel-new">
         New hotel
       </Button>
@@ -213,10 +235,12 @@ function HotelsHeader({
   eyebrow,
   onCreate,
   onInvite,
+  onRequestUpdates,
 }: {
   readonly eyebrow: string;
   readonly onCreate: () => void;
   readonly onInvite: (() => void) | undefined;
+  readonly onRequestUpdates: () => void;
 }) {
   const router = useRouter();
   const { canReadSavedHotels } = useClientInterestPermissions();
@@ -232,6 +256,7 @@ function HotelsHeader({
           onOpenDestinations={() => router.push("/hotels-admin/destinations")}
           onImport={() => router.push("/hotels-admin/import")}
           onInvite={onInvite}
+          onRequestUpdates={onRequestUpdates}
           onCreate={onCreate}
         />
       }
@@ -248,6 +273,7 @@ function useCatalogueSheets() {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const { canCreate: canAddDestination } = useDestinationPermissions();
   const { canCreate: canInvite } = useInfoRequestPermissions();
   const addDestination = (): void => {
@@ -260,6 +286,8 @@ function useCatalogueSheets() {
     setCreating,
     inviting,
     setInviting,
+    refreshing,
+    setRefreshing,
     onInvite: canInvite ? () => setInviting(true) : undefined,
     onAddDestination: canAddDestination ? addDestination : undefined,
     openDetails: (hotelId: string): void =>
@@ -274,7 +302,7 @@ export interface HotelsListScreenProps {
 /**
  * The staff hotel catalogue (H1.1, T4): the private hotel database. Add a hotel with "New hotel", bulk-load
  * many from a CSV with "Import", ask a hotel the catalogue does not hold yet for its details with "Invite
- * a new hotel" (D-188 §7), follow the information requests ("Requests · N to review", TW-99), or tap
+ * a new hotel" (D-188 §7), ask many for their seasonal updates with "Request updates" (Slice 14), follow the information requests ("Requests · N to review", TW-99), or tap
  * one to manage it (edit its profile, add photos, rate cards). The
  * list loads 50 hotels a page, name-ordered, with "Load more" under the table while more wait; the eyebrow
  * counts the loaded ones ("Hotels · 50+"). From 1024 the table carries T4's verification and visibility
@@ -298,6 +326,7 @@ export function HotelsListScreen({ tabBar }: HotelsListScreenProps) {
           eyebrow={hotelsEyebrow(hotels)}
           onCreate={() => sheets.setCreating(true)}
           onInvite={sheets.onInvite}
+          onRequestUpdates={() => sheets.setRefreshing(true)}
         />
       }
     >
@@ -313,6 +342,11 @@ export function HotelsListScreen({ tabBar }: HotelsListScreenProps) {
         onClose={() => sheets.setInviting(false)}
         onOpenHotel={sheets.openDetails}
         onAddDestination={sheets.onAddDestination}
+      />
+      <RequestUpdatesSheet
+        open={sheets.refreshing}
+        hotels={hotels.items}
+        onClose={() => sheets.setRefreshing(false)}
       />
     </Screen>
   );

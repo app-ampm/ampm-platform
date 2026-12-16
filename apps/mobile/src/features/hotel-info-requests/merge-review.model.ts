@@ -65,6 +65,17 @@ export function mergeItemGroups(items: readonly HotelMergeItem[]): MergeItemGrou
   })).filter((group) => group.items.length > 0);
 }
 
+/**
+ * The items "Changed only" keeps (Slice 14, D-201): all but those whose value already matches the
+ * catalogue, which offer no decision and so never hold up Apply.
+ *
+ * @example
+ * changedItems(preview.items).length; // what the reviewer has to look at
+ */
+export function changedItems(items: readonly HotelMergeItem[]): HotelMergeItem[] {
+  return items.filter((item) => !item.isSame);
+}
+
 /** A contact item's row number in the form (`contact:2` is the third), for the confirm route. */
 export function contactRowRef(item: HotelMergeItem): number {
   return Number(item.key.split(":")[1] ?? "0");
