@@ -1607,12 +1607,6 @@
     "ast_hash": "216ec02cb2c2210713bf03f0c4420488",
     "semantic_hash": ""
   },
-  "apps/mobile/src/app/account.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767333,
-    "ast_hash": "0973fbc542f31adafd27e71a6e8f6731",
-    "semantic_hash": ""
-  },
   "apps/mobile/src/features/account/account-screen.tsx": {
     "mtime": 1797404707.75476,
     "seen": 1797406993.767363,
@@ -5856,9 +5850,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/account/account-details.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767362,
-    "ast_hash": "962b07c263c28d974f1204f37076a844",
+    "mtime": 1797439797.0863886,
+    "seen": 1797440182.4194822,
+    "ast_hash": "fbb3eafb5f2bb2727f468b01fd462c9c",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/agreement-card.tsx": {
@@ -6366,15 +6360,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/app-tab-bar.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767766,
-    "ast_hash": "faa8398658b902ce6396cbe662111d4f",
+    "mtime": 1797439842.8293846,
+    "seen": 1797440182.433016,
+    "ast_hash": "9bf036d2e321294915df10ccc2e84a77",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/app-tab-bar.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767767,
-    "ast_hash": "a6131139ec4ab4098da44a318e3e7a35",
+    "mtime": 1797439782.5421152,
+    "seen": 1797440182.433017,
+    "ast_hash": "22b29e287155625e4521c8f93ff9d57c",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/chrome-audience.test.ts": {
@@ -6396,9 +6390,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/client-top-nav.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767769,
-    "ast_hash": "86770315d45962a99af3f9f6e294d4ca",
+    "mtime": 1797439894.3708396,
+    "seen": 1797440182.433068,
+    "ast_hash": "270360fdb48ac24c44762a5cbc5fc00f",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/routes.ts": {
@@ -17997,6 +17991,66 @@
     "mtime": 1797438765.7077394,
     "seen": 1797439105.0926561,
     "ast_hash": "7e08100b9cb60d8d10e96ab9ae1bec37",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/account/index.tsx": {
+    "mtime": 1797404707.75476,
+    "seen": 1797440182.4185321,
+    "ast_hash": "0973fbc542f31adafd27e71a6e8f6731",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/account/notifications.tsx": {
+    "mtime": 1797439757.7817879,
+    "seen": 1797440182.4185338,
+    "ast_hash": "09cbe464eb842660d9ef084e5a07b1f7",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notice-row.tsx": {
+    "mtime": 1797439739.0786073,
+    "seen": 1797440182.431515,
+    "ast_hash": "433e65df70f755678f37629b62d26560",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notices.format.test.ts": {
+    "mtime": 1797439894.3826025,
+    "seen": 1797440182.431516,
+    "ast_hash": "47fa270b7b23297249b29d03c77a98f4",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notices.format.ts": {
+    "mtime": 1797439712.3076441,
+    "seen": 1797440182.431517,
+    "ast_hash": "a45467ad0267fbcb3f09f0008a1fc729",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notifications-entry.test.tsx": {
+    "mtime": 1797439949.3105733,
+    "seen": 1797440182.4315178,
+    "ast_hash": "5bbf55a644d0d47047f72d85a11b2b0f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notifications-screen.test.tsx": {
+    "mtime": 1797439949.3106577,
+    "seen": 1797440182.4315178,
+    "ast_hash": "62a2f074b4eeafc5cd1767f78c9af6ed",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notifications-screen.tsx": {
+    "mtime": 1797439937.5641983,
+    "seen": 1797440182.431519,
+    "ast_hash": "685689ee3b4097c448d1c685f57c678b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notifications.fixtures.ts": {
+    "mtime": 1797439894.3810484,
+    "seen": 1797440182.43152,
+    "ast_hash": "c5fde350984b01fc99565896936afad0",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/navigation/use-client-unread.ts": {
+    "mtime": 1797439724.2040064,
+    "seen": 1797440182.4333959,
+    "ast_hash": "1db65fed1c560e1491c4fb6b3ffb87b9",
     "semantic_hash": ""
   }
 }

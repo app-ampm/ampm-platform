@@ -2,10 +2,22 @@ import { useRouter, type Href } from "expo-router";
 
 import { staffRoleNames } from "@ampm/api-client";
 import type { MeResponse, PrincipalType } from "@ampm/core";
-import { Card, ListItem, Row, SplitPane, Stack, StatusChip, Text, useLayoutAt } from "@ampm/ui";
+import {
+  Badge,
+  Card,
+  ListItem,
+  Row,
+  SplitPane,
+  Stack,
+  StatusChip,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
 
+import { audienceOf } from "@/navigation/routes";
 import { SignOutButton } from "@/navigation/sign-out-button";
 import { hasStaffArea } from "@/navigation/staff-areas";
+import { useClientUnreadCount } from "@/navigation/use-client-unread";
 
 import { moduleLabel } from "../portal/portal.format";
 
@@ -126,6 +138,13 @@ function AccessCard({ me }: { readonly me: MeResponse }) {
 interface AppLink {
   readonly title: string;
   readonly href: Href;
+  /** A count beside the title (the unread notices), spoken with it. */
+  readonly badge?: number | undefined;
+}
+
+/** A row's spoken name: its title, and how many unread wait there when it has a count. */
+function spokenLink(link: AppLink): string {
+  return link.badge ? `${link.title}, ${link.badge} unread` : link.title;
 }
 
 /** The app's other pages (P10's list): rows under hairlines, the first clear of the card's stroke. */
@@ -139,8 +158,9 @@ function AppLinks({ links }: { readonly links: readonly AppLink[] }) {
           tone="plain"
           title={link.title}
           showChevron
+          trailing={link.badge ? <Badge count={link.badge} /> : undefined}
           accessibilityRole="link"
-          accessibilityLabel={link.title}
+          accessibilityLabel={spokenLink(link)}
           onPress={() => router.push(link.href)}
           className={index === 0 ? "border-t-0" : undefined}
         />
@@ -153,14 +173,28 @@ const FIELD_NOTES: AppLink = { title: "Field notes", href: "/field-notes" };
 const GALLERY: AppLink = { title: "Component gallery", href: "/gallery" };
 
 /**
- * The More screen's content (P10, M10): the profile, memberships and entitlements, the field notes
- * (staff whose roles open the Tasks area) and the component gallery, and sign-out. A phone stacks them
+ * The More list's pages for this person: a client's or demo prospect's own notifications first, with
+ * the unread count (P10's "Notifications 3", CP-39, D-210); the field notes for staff whose roles open
+ * Tasks; the component gallery.
+ */
+function useAppLinks(me: MeResponse): readonly AppLink[] {
+  const unread = useClientUnreadCount();
+  if (audienceOf(me.principal.type) === "client") {
+    return [{ title: "Notifications", href: "/account/notifications", badge: unread }, GALLERY];
+  }
+  return hasStaffArea(me, "tasks") ? [FIELD_NOTES, GALLERY] : [GALLERY];
+}
+
+/**
+ * The More screen's content (P10, M10): the profile, memberships and entitlements, a client's
+ * notifications, the field notes (staff whose roles open the Tasks area) and the component gallery,
+ * and sign-out. A phone stacks them
  * in that order. From 1024, where nothing on the page needs its full width, the person (profile,
  * links, sign-out) is a 384 column with their memberships and entitlements beside it.
  */
 export function AccountDetails({ me }: { readonly me: MeResponse }) {
   const isDesktop = useLayoutAt("lg");
-  const links = <AppLinks links={hasStaffArea(me, "tasks") ? [FIELD_NOTES, GALLERY] : [GALLERY]} />;
+  const links = <AppLinks links={useAppLinks(me)} />;
   if (!isDesktop) {
     return (
       <>

@@ -200,7 +200,8 @@ describe("AppTabBar follows the session while it stays mounted", () => {
     });
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((tab) => tab.props.accessibilityLabel)).toEqual(["More"]);
-    expect(asked).toEqual([]);
+    // The signed-in bar asked only for the unread count of More's badge, never for /me.
+    expect(asked.filter((url) => url.endsWith("/me"))).toEqual([]);
   });
 
   it("asks for /me once signing in stores a token, and shows the person's tabs", async () => {
