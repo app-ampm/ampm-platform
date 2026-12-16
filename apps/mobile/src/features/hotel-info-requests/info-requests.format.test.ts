@@ -7,6 +7,8 @@ import {
   formModeNotice,
   infoRequestChaseLabel,
   infoRequestHotelName,
+  infoRequestPhotoPermissionLabel,
+  infoRequestPhotoPermissionTone,
   infoRequestStatusLabel,
   infoRequestStatusTone,
   proposedHotelText,
@@ -215,6 +217,17 @@ describe("eventLine", () => {
     expect(line({ eventType: "consent_withdrawn", detail: { kind: "all" } })).toMatch(
       /^A person withdrew all their consents · /,
     );
+    expect(
+      line({
+        eventType: "consent_withdrawn",
+        detail: { kind: "display_authorisation", photosFlagged: 2 },
+      }),
+    ).toMatch(
+      /^A person withdrew the display authorisation \(7\.5\); 2 photos taken out of client view, to set to Internal only · /,
+    );
+    expect(
+      line({ eventType: "consent_withdrawn", detail: { kind: "all", photosFlagged: 1 } }),
+    ).toMatch(/^A person withdrew all their consents; 1 photo taken out of client view/);
     expect(line({ eventType: "removal_requested", detail: null })).toMatch(
       /^A person asked for their details to be removed · /,
     );
@@ -234,5 +247,13 @@ describe("duplicateHintReasons", () => {
         duplicateHintFixture({ reasons: ["name_variant"], deletedAt: "2026-11-01T10:00:00.000Z" }),
       ),
     ).toBe("Same as one of its other names · Deleted 1 Nov 2026");
+  });
+});
+
+describe("the submitter's 7.5 on the review's chip", () => {
+  it("reads a withdrawn Yes as withdrawn, as a warning", () => {
+    expect(infoRequestPhotoPermissionLabel("withdrawn")).toBe("Photos: permission withdrawn");
+    expect(infoRequestPhotoPermissionTone("withdrawn")).toBe("warning");
+    expect(infoRequestPhotoPermissionLabel("yes")).toBe("Photos: permission given");
   });
 });

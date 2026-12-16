@@ -171,7 +171,13 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
   ],
   // ConsultancyModule (Module D, feature 10.1) injects HotelsService for the enquiry reach check; the
   // hotel form's module (D-189) writes its requests' events through the journal, and moves a submitted
-  // request as the System through the requests' conditional write (D-190 §3).
-  exports: [HotelsService, HotelInfoRequestJournal, HotelInfoRequestsRepository],
+  // request as the System through the requests' conditional write (D-190 §3), and reads which photos are
+  // still showable when a hotel withdraws its 7.5 (plan §9.3).
+  exports: [
+    HotelsService,
+    HotelInfoRequestJournal,
+    HotelInfoRequestsRepository,
+    HotelInfoRequestMergeRowsRepository,
+  ],
 })
 export class HotelsModule {}

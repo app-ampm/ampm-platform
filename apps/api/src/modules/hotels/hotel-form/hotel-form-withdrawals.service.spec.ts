@@ -17,6 +17,7 @@ import {
 } from "../testing/hotel-form-draft-fixtures.js";
 import { HOTEL_FORM_PERSON_ENTITY } from "./hotel-form-enrolment.service.js";
 import type { HotelFormPeopleRepository } from "./hotel-form-people.repository.js";
+import type { HotelFormPhotoFlags } from "./hotel-form-photo-flags.js";
 import type { HotelFormRequestsRepository } from "./hotel-form-requests.repository.js";
 import type { HotelFormSessionsRepository, OpenSession } from "./hotel-form-sessions.repository.js";
 import type { HotelFormStaffNotices } from "./hotel-form-staff-notices.js";
@@ -50,6 +51,7 @@ function build(
     readonly live?: { id: string; kind: HotelInfoRequestConsentKind }[];
     readonly asked?: boolean;
     readonly open?: OpenSession[];
+    readonly flagged?: number;
   } = {},
 ) {
   const submissions = formSubmissions(options.request ?? submittedRequest());
@@ -63,6 +65,7 @@ function build(
   const journal = { event: vi.fn(async () => undefined) };
   const audit = { record: vi.fn(async (_input: AuditInput, _tx?: unknown) => undefined) };
   const withdrawal = vi.fn(async () => 1);
+  const flagUnshowable = vi.fn(async (_requestId: string, _tx: unknown) => options.flagged ?? 0);
   const sessions = {
     openSessionsOf: vi.fn(async (_personId: string, _tx: unknown) => options.open ?? OPEN),
     endSessions: vi.fn(async (_ids: readonly string[], _at: Date, _tx: unknown) => undefined),
@@ -75,6 +78,7 @@ function build(
     journal as unknown as HotelInfoRequestJournal,
     audit as unknown as AuditService,
     { withdrawal } as unknown as HotelFormStaffNotices,
+    { flagUnshowable } as unknown as HotelFormPhotoFlags,
   );
   return {
     withdrawals,
@@ -82,6 +86,7 @@ function build(
     journal,
     audit,
     withdrawal,
+    flagUnshowable,
     sessions,
     sub: submissions.repository,
   };
@@ -129,6 +134,32 @@ describe("HotelFormWithdrawals", () => {
       FORM_TX,
     );
     expect(built.withdrawal).toHaveBeenCalledWith(FORM_REQUEST_ID);
+  });
+
+  it("flags the photos a merge showed under the withdrawn 7.5, counting them on the event", async () => {
+    const built = build({ flagged: 2 });
+    await built.withdrawals.withdraw(
+      formSession({ state: "status_only" }),
+      { kind: "display_authorisation", requestRemoval: false },
+      FORM_NOW,
+    );
+    expect(built.flagUnshowable).toHaveBeenCalledWith(FORM_REQUEST_ID, FORM_TX);
+    expect(built.journal.event.mock.calls).toEqual([
+      [event("consent_withdrawn", { kind: "display_authorisation", photosFlagged: 2 }), FORM_TX],
+    ]);
+  });
+
+  it("looks at no photo when 7.5 was not among the consents withdrawn", async () => {
+    const built = build({ live: [{ id: "consent-notice", kind: "privacy_notice" }] });
+    await built.withdrawals.withdraw(
+      formSession({ state: "locked" }),
+      { kind: "all", requestRemoval: false },
+      FORM_NOW,
+    );
+    expect(built.flagUnshowable).not.toHaveBeenCalled();
+    expect(built.journal.event.mock.calls).toEqual([
+      [event("consent_withdrawn", { kind: "all" }), FORM_TX],
+    ]);
   });
 
   it("withdraws every consent the person gave, and asks once for their details to be removed", async () => {

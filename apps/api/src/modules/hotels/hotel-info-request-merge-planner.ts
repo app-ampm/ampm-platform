@@ -8,7 +8,6 @@ import {
   hotelFormRevisionFiles,
   hotelReviewDraft,
   planMerge,
-  type HotelFormPhotoPermission,
   type HotelReviewDraft,
   type MergeFile,
   type MergeInput,
@@ -56,11 +55,6 @@ const HOTEL_GONE = "The hotel this request is for was deleted";
 function draftOf(state: MergeStateRow): HotelReviewDraft {
   const parsed = hotelReviewDraft.safeParse(state.reviewDraft);
   return parsed.success ? parsed.data : EMPTY_HOTEL_REVIEW_DRAFT;
-}
-
-function photoPermissionOf(granted: boolean | null): HotelFormPhotoPermission {
-  if (granted === null) return "none";
-  return granted ? "yes" : "no";
 }
 
 /** The revision's files, each with what keeps it and whether the request still holds it. */
@@ -116,7 +110,7 @@ export class HotelInfoRequestMergePlanner {
       answersHash: data.answersHash,
       submittedAt: data.submittedAt.toISOString(),
       answers: hotelFormRevisionAnswers.parse(data.answers),
-      photoPermission: photoPermissionOf(data.displayGranted),
+      photoPermission: data.photoPermission,
       hotel: hotel === null ? null : { id: hotel.id, status: hotel.status, fields: hotel.fields },
       contacts: hotel === null ? [] : await this.merges.liveContacts(hotel.id, client),
       rooms: hotel === null ? [] : await this.rows.liveRooms(hotel.id, client),

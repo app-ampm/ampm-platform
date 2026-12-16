@@ -91,7 +91,8 @@ export const MERGE_REVIEW_COPY = {
     sentRow: "The one it was sent with",
     showToClients: "Show to clients",
     showHelp: "Allowed: the hotel said Yes to showing what it sent (7.5).",
-    notShowable: "Kept internal: the hotel did not say Yes to showing this photo (7.5).",
+    notShowable:
+      "Kept internal: the hotel did not say Yes to showing this photo, or took it back (7.5).",
     captionAction: "Write its caption",
     choose: "Choose",
   },
@@ -101,9 +102,9 @@ export const MERGE_REVIEW_COPY = {
   warningsTitle: "Check these",
   verifyTitle: "Record as verified by the hotel's form",
   verifyHelp: "Dated to the submission. Rates and availability are never verified this way.",
-  overrideLabel: "Why write client details the hotel said No to showing",
+  overrideLabel: "Why write client details the hotel has not agreed to show",
   overrideHelp:
-    "The hotel answered No to 7.5. Writing an active hotel's client fields needs a reason.",
+    "The hotel has no Yes to 7.5: it said No, gave no answer or took its Yes back. Writing an active hotel's client fields needs a reason.",
   newHotelTitle: "The new hotel",
   destinationLabel: "Destination",
   slugLabel: "Web address",

@@ -54,16 +54,18 @@ The export is audited. For a named contact, the data is the contact on the hotel
 
 The Super Admins get an in-app notice, without detail, and the next daily digest counts "consent withdrawals or removal requests". The request's history says which:
 
-| History line                                        | Do                                                                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| "A person withdrew the display authorisation (7.5)" | See below: the photos are not flagged for you                                                                              |
-| "A person withdrew all their consents"              | Nothing more is written as them, and their sessions have ended. No action unless they also asked for removal               |
-| "A person asked for their details to be removed"    | Erasure, as above, within the response period. There is no queue for these: the history line and the notice are the record |
+| History line                                        | Do                                                                                                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| "A person withdrew the display authorisation (7.5)" | See "Photo permission" below. The line ends "N photos taken out of client view" when a merge had shown some                                                                    |
+| "A person withdrew all their consents"              | Nothing more is written as them, and their sessions have ended. Their 7.5 goes too: act on any photos the line counts, as below. No other action unless they asked for removal |
+| "A person asked for their details to be removed"    | Erasure, as above, within the response period. There is no queue for these: the history line and the notice are the record                                                     |
 
-**Photo permission (7.5).** The plan says a withdrawn 7.5 flags the photos shown under it. **That is not built yet:** a withdrawn Yes still shows as permission given on the review screen, and the merge still offers "Show to clients" for those photos. Until it is fixed, by hand:
+**Photo permission (7.5).** A withdrawn Yes is enforced by the app:
 
-1. Before merging a request, read its history. If it has "A person withdrew the display authorisation (7.5)", leave "Show to clients" off for every photo of that request.
-2. If the request was already merged with photos shown to clients: on the hotel record's gallery, open each photo that came from that request and set "Who can see it" to "Internal only".
+- **Before the merge,** the review's chip reads "Photos: permission withdrawn", and the merge keeps every photo the Yes covered internal: "Show to clients" is refused for them.
+- **After the merge,** each photo that was shown to clients only because of that Yes goes back to "Consent needed" under "Rights" at once, which takes it out of every client view. Its "Who can see it" is left as it was. On the hotel record's gallery, open each such photo and set "Who can see it" to "Internal only", or show it again only once the hotel gives fresh consent and its rights are set to match. The photo's audit records the change.
+
+A photo that another submitter's Yes still covers, or whose rights staff set some other way, is left as it is.
 
 ## Objections from named contacts
 

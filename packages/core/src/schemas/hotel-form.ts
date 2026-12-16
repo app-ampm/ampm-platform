@@ -246,6 +246,18 @@ export const hotelFormPhotoPermission = z.enum(["yes", "no", "none"]);
 export type HotelFormPhotoPermission = z.infer<typeof hotelFormPhotoPermission>;
 
 /**
+ * The submitter's answer to 7.5 as staff read it in the review and the merge (TW-100): the form's own
+ * answer, or `withdrawn` once the Yes that revision was submitted with was taken back (plan §9.3). The
+ * hotel's own page reads a withdrawn Yes as `none` ({@link hotelFormPhotoPermission}); staff must see that
+ * it was withdrawn, since no photo it covered may be shown to clients.
+ *
+ * @example
+ * submission.photoPermission === "withdrawn"; // "Photos: permission withdrawn"
+ */
+export const hotelReviewPhotoPermission = z.enum(["yes", "no", "none", "withdrawn"]);
+export type HotelReviewPhotoPermission = z.infer<typeof hotelReviewPhotoPermission>;
+
+/**
  * `GET` and `PATCH /hotel-form/me`'s answer: the person signed in, their id on this request, the request,
  * and their own answer to 7.5 (`photoPermission`, {@link hotelFormPhotoPermission}), which HF-07 reads to
  * offer withdrawing a permission only when one was given. The id tells the page whether a new code entered

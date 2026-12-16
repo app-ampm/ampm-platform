@@ -26,8 +26,9 @@ export interface MediaAdoption extends MediaSubject {
 
 /**
  * `media_assets` writes for photos a hotel sent through its information form (D-200; plan §4.6 Apply 5):
- * re-owning one onto its hotel inside a merge's transaction, only while the request still holds it, and
- * setting a hotel photo's purpose and room or venue. Module N's table, reached by Module C only through
+ * re-owning one onto its hotel inside a merge's transaction, only while the request still holds it,
+ * setting a hotel photo's purpose and room or venue, and taking its rights back when the hotel withdraws
+ * its 7.5. Module N's table, reached by Module C only through
  * MediaAdoptionService (architecture §5).
  */
 @Injectable()
@@ -74,6 +75,23 @@ export class MediaAdoptionRepository {
     return tx.mediaAsset.update({
       where: { id },
       data: { ...subject, updatedBy: actorId },
+      select: MEDIA_SELECT,
+    });
+  }
+
+  /** A live hotel photo shown through a hotel's 7.5 (`licensed`); null when it is not, or no longer. */
+  licensedHotelPhoto(id: string, tx: Prisma.TransactionClient): Promise<MediaAssetRow | null> {
+    return tx.mediaAsset.findFirst({
+      where: { id, ownerType: "hotel", rightsStatus: "licensed", deletedAt: null },
+      select: MEDIA_SELECT,
+    });
+  }
+
+  /** Takes a photo's publishable rights back to `consent_required`; its visibility stays as staff set it. */
+  requireConsent(id: string, tx: Prisma.TransactionClient): Promise<MediaAssetRow> {
+    return tx.mediaAsset.update({
+      where: { id },
+      data: { rightsStatus: "consent_required" },
       select: MEDIA_SELECT,
     });
   }

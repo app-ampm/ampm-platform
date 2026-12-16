@@ -1,4 +1,4 @@
-import type { HotelFormPhotoPermission } from "../../schemas/hotel-form";
+import type { HotelReviewPhotoPermission } from "../../schemas/hotel-form";
 import type {
   HotelFormRevisionAnswers,
   HotelFormRevisionFile,
@@ -69,7 +69,7 @@ export interface MergeInput {
   readonly answersHash: string;
   readonly submittedAt: string;
   readonly answers: HotelFormRevisionAnswers;
-  readonly photoPermission: HotelFormPhotoPermission;
+  readonly photoPermission: HotelReviewPhotoPermission;
   readonly hotel: MergeHotel | null;
   readonly contacts: readonly MergeContact[];
   readonly rooms: readonly MergeRow[];
