@@ -214,7 +214,7 @@ describe("parseCell, §6 client, guest and demo cells", () => {
     ]);
   });
 
-  it("§6 lines 357-359 and 380: 'to confirm' and dashed cells grant nothing until AMPM answers", () => {
+  it("§6 lines 357-359 and 381: 'to confirm' and dashed cells grant nothing until AMPM answers", () => {
     expect(parseCell("To confirm (Q4); internal data never", "others")).toEqual([]);
     expect(parseCell("— (not in the first release, Q4)", "others")).toEqual([]);
     expect(parseCell("To confirm (Q4); never guest data", "others")).toEqual([]);

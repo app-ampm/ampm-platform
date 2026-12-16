@@ -82,7 +82,7 @@ describe("parseMatrix", () => {
     expect(() => parseMatrix(unknownHeader.join("\n"), "staff")).toThrow(/layout/);
   });
 
-  it("§5.15 line 322, §6 line 380: stops on an indented row, which GFM still renders in the table", () => {
+  it("§5.15 line 322, §6 line 381: stops on an indented row, which GFM still renders in the table", () => {
     const staffBlock = [
       "### 5.15 Closure, feedback and public website",
       ROLES,
@@ -100,7 +100,7 @@ describe("parseMatrix", () => {
     expect(() => parseMatrix(othersBlock, "others")).toThrow(/indented/);
   });
 
-  it("§10 lines 569, 570 and 575: stops when a §10 key names a row label the section does not have", () => {
+  it("§10 lines 570, 571 and 576: stops when a §10 key names a row label the section does not have", () => {
     const block = [
       "### 5.7 Budget and finance",
       ROLES,

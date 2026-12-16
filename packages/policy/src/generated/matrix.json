@@ -10818,6 +10818,41 @@
     {
       "section": "6",
       "module": "client",
+      "resource": "notifications",
+      "label": "Notifications (own inbox)",
+      "provisional": true,
+      "cells": {
+        "CR": "R",
+        "GU": "—",
+        "DP": "R"
+      },
+      "grants": {
+        "CR": [
+          {
+            "actions": [
+              "read"
+            ],
+            "scope": "own",
+            "conditions": []
+          }
+        ],
+        "GU": [],
+        "DP": [
+          {
+            "actions": [
+              "read"
+            ],
+            "scope": "own",
+            "conditions": []
+          }
+        ]
+      },
+      "aliases": [],
+      "exclusions": []
+    },
+    {
+      "section": "6",
+      "module": "client",
       "resource": "feedback_after_wedding",
       "label": "Feedback after the wedding",
       "provisional": true,

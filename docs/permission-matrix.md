@@ -343,7 +343,7 @@ A hotel's documents library (the fact sheets, menus, beverage menus, floor plans
 
 ## 6. Permission matrix: client, guest and demo principals
 
-Same legend as §5. "Own" means the wedding or account the principal belongs to; no client principal ever reaches another wedding. CR is the single client role after AMPM's decision (Q5): the two representatives have the same rights. Rows marked "to confirm" wait for AMPM's answer on client-facing finance (Q4).
+Same legend as §5. "Own" means the wedding or account the principal belongs to; no client principal ever reaches another wedding. CR is the single client role after AMPM's decision (Q5): the two representatives have the same rights. A principal's own inbox holds only the in-app notices addressed to them; marking one read is a read receipt, so the read grant covers it (staff read theirs through the Notifications log row, own scope). Rows marked "to confirm" wait for AMPM's answer on client-facing finance (Q4).
 
 | Resource | CR (both representatives) | GU | DP |
 |---|---|---|---|
@@ -377,6 +377,7 @@ Same legend as §5. "Own" means the wedding or account the principal belongs to;
 | Upload documents (signed contract, guest list file) | C | — | — |
 | Tasks flagged client-visible (pending decisions) | R | — | — |
 | Notification preferences | own | — | own |
+| Notifications (own inbox) | R | — | R |
 | Feedback after the wedding | C | — | — |
 | Exports | To confirm (Q4); never guest data | — | — |
 | Live chat (Q20) | CRU own conversations | — | C, routed to Sales |
