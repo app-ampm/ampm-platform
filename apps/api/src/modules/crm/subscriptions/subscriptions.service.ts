@@ -12,11 +12,13 @@ import {
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma, type PaymentStatus } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
+import { staffId, type Principal } from "../../../policy/principal.types.js";
 import { toClientMoney } from "../../../common/money.js";
 import { PAYMENT_ADAPTER, type PaymentAdapter } from "./payment.adapter.js";
 import { PaymentsRepository, type PaymentWriteData } from "./payments.repository.js";
 import { PlansRepository, type PlanRow } from "./plans.repository.js";
 import { SubscriptionActivationService } from "./subscription-activation.service.js";
+import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionsRepository, type SubscriptionRow } from "./subscriptions.repository.js";
 import { toSubscriptionView } from "./subscriptions.view.js";
 
@@ -162,18 +164,21 @@ export class SubscriptionsService {
   /**
    * Record a manual bank transfer against a pending subscription (TW-14, Finance), then run the same
    * activation step as the webhook (AC-02.4). The amount comes from the plan, not the request. Runs in
-   * the Finance user's request, so the activation audit attributes to them.
+   * the recorder's request, so the activation audit attributes to them; FA, SM or SA may (§7, D-125).
    */
   async recordManualPayment(
     subscriptionId: string,
     request: ManualPaymentRequest,
-    actorId: string,
+    principal: Principal,
   ): Promise<SubscriptionView> {
     const sub = await this.subscriptions.findById(subscriptionId);
     if (!sub) throw errors.notFound("No such subscription");
     if (sub.status !== "pending_payment") {
       throw errors.conflict("This subscription is not awaiting payment");
     }
+    // §7 before anything is written: a recorder the matrix does not name records nothing (D-202).
+    assertSubscriptionMove(principal, sub.status, "active");
+    const actorId = staffId(principal);
     const plan = await this.plans.findActiveById(sub.planId);
     if (!plan) throw errors.conflict("The subscription's plan is no longer available");
     const providerRef = `manual_${subscriptionId}`;

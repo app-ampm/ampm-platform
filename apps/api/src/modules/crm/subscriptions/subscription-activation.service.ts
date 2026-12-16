@@ -16,6 +16,7 @@ import type { Principal } from "../../../policy/principal.types.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
 import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository } from "./plans.repository.js";
+import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { WebhookEventsRepository } from "./webhook-events.repository.js";
 
@@ -133,6 +134,8 @@ export class SubscriptionActivationService implements OnModuleInit {
     if (!sub) return none;
     if (payment.status !== "succeeded") await this.markPaymentSucceeded(payment, now, tx);
     if (sub.status !== "pending_payment") return none;
+    // §7: the System on a captured payment, or FA, SM or SA recording one; a refusal rolls it all back.
+    assertSubscriptionMove(requestContext.principal(), sub.status, "active");
     const termDays = await this.plans.termDaysById(sub.planId, tx);
     const endsAt = termDays != null ? new Date(now.getTime() + termDays * DAY_MS) : null;
     const count = await this.subscriptions.activate(

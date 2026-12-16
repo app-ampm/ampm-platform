@@ -10916,7 +10916,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "System on payment succeeded; FA or SA manually, with a payment record attached",
+      "who": "System on payment succeeded; FA, SM or SA manually, with a payment record attached",
       "roles": [],
       "client": false,
       "system": true,
@@ -10934,10 +10934,14 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "System on payment succeeded; FA or SA manually, with a payment record attached",
+      "who": "System on payment succeeded; FA, SM or SA manually, with a payment record attached",
       "roles": [
         {
           "role": "FA",
+          "assigned": false
+        },
+        {
+          "role": "SM",
           "assigned": false
         },
         {
