@@ -184,10 +184,19 @@ describe("HotelsListScreen: information requests (D-188 §7)", () => {
     expect(await screen.findByTestId("invite-hotel-submit")).toBeOnTheScreen();
   });
 
+  it("opens Request updates with the loaded hotels to choose from (Slice 14)", async () => {
+    await renderWithApi(<HotelsListScreen />, requestsFetch(["HT"]));
+    expect(await screen.findByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("hotel-request-updates"));
+    expect(await screen.findByTestId("request-updates-submit")).toBeOnTheScreen();
+    expect(screen.getByRole("checkbox", { name: "The Lakeside Palace" })).toBeOnTheScreen();
+  });
+
   it("lets a Sales Manager follow the requests but invite no hotel", async () => {
     await renderWithApi(<HotelsListScreen />, requestsFetch(["SM"]));
     expect(await screen.findByTestId("hotel-requests-link")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-invite")).toBeNull();
+    expect(screen.queryByTestId("hotel-request-updates")).toBeNull();
   });
 
   it("offers Finance neither, which may not read requests", async () => {

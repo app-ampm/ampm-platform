@@ -59,6 +59,12 @@ export const MERGE_REVIEW_COPY = {
     `Use the hotel's for ${count} simple ${count === 1 ? "field" : "fields"}`,
   bulkHelp: "Skips identity fields, contacts, client text and anything with contact details in it.",
   noItems: "The hotel's answers hold nothing the catalogue can take yet.",
+  changedOnly: "Changed only",
+  changedOnlyHelp: (hidden: number) =>
+    hidden === 1
+      ? "Hides 1 value the hotel gave as the catalogue already has it. It needs no decision."
+      : `Hides ${hidden} values the hotel gave as the catalogue already has them. They need no decision.`,
+  allSame: "Every value the hotel gave matches the catalogue: nothing to decide here.",
   sections: {
     property: "Property",
     contact: "Contacts",
