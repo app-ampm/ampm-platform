@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { MeResponse } from "@ampm/core";
 import {
   Avatar,
+  Badge,
   GlassPanel,
   Row,
   Text,
@@ -16,6 +17,7 @@ import {
 
 import { activeClientArea, CLIENT_AREAS, type ClientArea } from "./client-areas";
 import { useAreaNavigation } from "./use-area-navigation";
+import { useClientUnreadCount } from "./use-client-unread";
 import { useWindowClass } from "./use-window-class";
 
 /** D4's five areas, More included, as the phone's tab bar has them; the avatar opens the account too. */
@@ -27,6 +29,14 @@ interface NavItemProps {
   readonly area: ClientArea;
   readonly active: boolean;
   readonly onPress: () => void;
+  /** Unread notices, shown on More, whose inbox opens from there (CP-39, D-210). */
+  readonly unread?: number | undefined;
+}
+
+/** What a pill says to a screen reader: its name, a lock, or how many notices wait, as a tab says it. */
+function spokenName(area: ClientArea, unread: number): string {
+  if (area.href === null) return `${area.label}, ${uiCopy.tabBar.locked}`;
+  return unread > 0 ? `${area.label}, ${uiCopy.tabBar.badge(unread)}` : area.label;
 }
 
 /** D4's tag on a locked area: a small outlined "LOCKED", read as part of the area's spoken name. */
@@ -39,13 +49,13 @@ function LockedTag() {
 }
 
 /** One area: a pill, peacock while its screen shows; a locked area is pearl 32% with D4's tag. */
-function NavItem({ area, active, onPress }: NavItemProps) {
+function NavItem({ area, active, onPress, unread = 0 }: NavItemProps) {
   const locked = area.href === null;
   const tone = active ? "onHighlight" : locked ? "inherit" : "body";
   return (
     <Pressable
       accessibilityRole={locked ? "button" : "link"}
-      accessibilityLabel={locked ? `${area.label}, ${uiCopy.tabBar.locked}` : area.label}
+      accessibilityLabel={spokenName(area, unread)}
       accessibilityState={{ selected: active }}
       {...current(active)}
       onPress={onPress}
@@ -56,6 +66,7 @@ function NavItem({ area, active, onPress }: NavItemProps) {
         {area.label}
       </Text>
       {locked ? <LockedTag /> : null}
+      <Badge count={unread} />
     </Pressable>
   );
 }
@@ -99,7 +110,7 @@ export interface ClientTopNavProps {
 /**
  * The client portal's navigation on windows 768 and wider (D4, D5): a glass pill bar with the
  * wordmark, Home and Hotels, My Wedding and Approvals tagged locked until AMPM is appointed (a toast
- * says so), More, and the person's avatar opening their account. It sits above the screens, clear of the
+ * says so), More with the count of unread notices, and the person's avatar opening their account. It sits above the screens, clear of the
  * status bar and the notch.
  */
 export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
@@ -108,6 +119,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const active = activeClientArea(pathname)?.key;
   // Below 1024 the five areas fill the bar, and More already opens the account: the avatar steps aside.
   const hasAvatar = useWindowClass().isDesktop;
+  const unread = useClientUnreadCount();
   return (
     <View style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>
       {/* On windows wider than the mocks the bar keeps the 1440 frame, centred like the pages. */}
@@ -126,6 +138,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
                 area={area}
                 active={area.key === active}
                 onPress={() => (area.href ? open(area.href) : explainLock())}
+                unread={area.key === "more" ? unread : 0}
               />
             ))}
           </Row>

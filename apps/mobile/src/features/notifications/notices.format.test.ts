@@ -1,0 +1,64 @@
+import { ENQUIRY_ID, notice } from "./notifications.fixtures";
+import { groupNoticesByDay, isUnread, noticeCopy, noticeTime } from "./notices.format";
+
+describe("noticeCopy", () => {
+  it("opens the request a status change is about", () => {
+    expect(noticeCopy(notice())).toEqual({
+      title: "Your hotel request has an update",
+      body: "Open it to see where it stands.",
+      href: `/portal/requests/${ENQUIRY_ID}`,
+    });
+  });
+
+  it("leads an agreement to the requests and a plan notice to discovery or home", () => {
+    const agreement = notice({ templateKey: "agreement.sent", entityType: "service_agreement" });
+    expect(noticeCopy(agreement).href).toBe("/portal/requests");
+    expect(noticeCopy(notice({ templateKey: "subscription.activated" })).href).toBe("/hotels");
+    expect(noticeCopy(notice({ templateKey: "subscription.expiring" })).title).toBe(
+      "Your plan ends soon",
+    );
+    expect(noticeCopy(notice({ templateKey: "subscription.expired" })).href).toBe("/portal");
+  });
+
+  it("shows a notice it has no words for plainly, with nothing to open", () => {
+    expect(noticeCopy(notice({ templateKey: "crm.something_new" }))).toEqual({
+      title: "A notice from AMPM",
+      body: null,
+      href: null,
+    });
+  });
+});
+
+describe("isUnread and noticeTime", () => {
+  it("counts every status but read as unread", () => {
+    expect(isUnread(notice())).toBe(true);
+    expect(isUnread(notice({ status: "read" }))).toBe(false);
+  });
+
+  it("gives the 24-hour time, and nothing for a bad value", () => {
+    const local = new Date(2026, 11, 16, 7, 5).toISOString();
+    expect(noticeTime(local)).toBe("07:05");
+    expect(noticeTime("not a date")).toBe("");
+  });
+});
+
+describe("groupNoticesByDay", () => {
+  const now = new Date(2026, 11, 16, 12, 0);
+  const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
+
+  it("names today and yesterday, dates the rest, and keeps the newest-first order", () => {
+    const items = [
+      notice({ id: "a", createdAt: at(16, 10) }),
+      notice({ id: "b", createdAt: at(16, 8) }),
+      notice({ id: "c", createdAt: at(15, 20) }),
+      notice({ id: "d", createdAt: at(12, 9) }),
+    ];
+    const days = groupNoticesByDay(items, now);
+    expect(days.map((day) => day.label)).toEqual(["Today", "Yesterday", "12 Dec 2026"]);
+    expect(days[0]?.notices.map((n) => n.id)).toEqual(["a", "b"]);
+  });
+
+  it("is empty for no notices", () => {
+    expect(groupNoticesByDay([], now)).toEqual([]);
+  });
+});

@@ -10,6 +10,7 @@ import { activeClientArea, CLIENT_AREAS } from "./client-areas";
 import { audienceOf, isOnRoute } from "./routes";
 import { activeStaffArea, staffAreasFor } from "./staff-areas";
 import { useAreaNavigation } from "./use-area-navigation";
+import { useClientUnreadCount } from "./use-client-unread";
 import { useWindowClass } from "./use-window-class";
 
 const TEST_ID = "app-tab-bar";
@@ -43,9 +44,14 @@ function StaffTabBar({ me, pathname }: StaffTabBarProps) {
   );
 }
 
-/** The client app's tabs (P artboards); a locked tab explains itself instead of opening. */
+/**
+ * The client app's tabs (P artboards); a locked tab explains itself instead of opening. More carries
+ * the count of unread notices, whose inbox opens from it (CP-39, D-210).
+ */
 function ClientTabBar({ pathname }: { readonly pathname: string }) {
   const { open, explainLock } = useAreaNavigation();
+  const unread = useClientUnreadCount();
+  const items = CLIENT_TABS.map((tab) => (tab.key === "more" ? { ...tab, badge: unread } : tab));
   const select = (key: string) => {
     const area = CLIENT_AREAS.find((candidate) => candidate.key === key);
     if (!area) return;
@@ -54,7 +60,7 @@ function ClientTabBar({ pathname }: { readonly pathname: string }) {
   };
   return (
     <TabBar
-      items={CLIENT_TABS}
+      items={items}
       activeKey={activeClientArea(pathname)?.key ?? ""}
       onSelect={select}
       testID={TEST_ID}
