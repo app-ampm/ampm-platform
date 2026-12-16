@@ -14,6 +14,8 @@ import {
   ServiceAgreementsRepository,
 } from "./service-agreements.repository.js";
 import { ServiceAgreementsService } from "./service-agreements.service.js";
+import type { NotificationService } from "../../admin/notification/notification.service.js";
+import type { AppLogger } from "../../../common/logger.service.js";
 
 function makeRow(over: Partial<AgreementRow> = {}): AgreementRow {
   return {
@@ -76,14 +78,17 @@ function build(row: AgreementRow = makeRow()) {
   const principals = { invalidateEntitlements: vi.fn() };
   // Resolves to makeRow()'s default account, so the happy-path create passes the ownership check.
   const enquiryLookup = { accountIdForEnquiry: vi.fn(async (): Promise<string | null> => "acc-1") };
+  const notifications = { queue: vi.fn(async (_n: { recipientId: string }) => ({})) };
   const service = new ServiceAgreementsService(
     repo as unknown as ServiceAgreementsRepository,
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
     principals as unknown as PrincipalService,
     enquiryLookup as unknown as EnquiryLookupService,
+    notifications as unknown as NotificationService,
+    { warn: vi.fn() } as unknown as AppLogger,
   );
-  return { service, repo, audit, principals, enquiryLookup };
+  return { service, repo, audit, principals, enquiryLookup, notifications };
 }
 
 describe("ServiceAgreementsService.create", () => {
@@ -234,6 +239,16 @@ describe("ServiceAgreementsService.transition (hand-rolled machine)", () => {
       expect.anything(),
     );
     expect(principals.invalidateEntitlements).not.toHaveBeenCalled();
+  });
+
+  it("tells each client login once the agreement is sent, and no one on another move (D-203)", async () => {
+    const sent = build(makeRow({ status: "draft" }));
+    await sent.service.transition(staff(), access, "agr-1", { status: "sent" });
+    const notified = sent.notifications.queue.mock.calls.map(([n]) => n.recipientId);
+    expect(notified).toEqual(["client-user-1", "client-user-2"]);
+    const cancelled = build(makeRow({ status: "draft" }));
+    await cancelled.service.transition(staff(), access, "agr-1", { status: "cancelled" });
+    expect(cancelled.notifications.queue).not.toHaveBeenCalled();
   });
 
   it("refuses an undefined move (draft → active) with a 409", async () => {

@@ -117,15 +117,30 @@ export class SubscriptionExpiryService implements OnModuleInit {
     );
   }
 
+  /**
+   * Flow 12: the client logins (whose entitlements are re-read on expiry) and the account's Sales
+   * (D-203) are told. Sales get the account as the notice's subject, so the notice leads to the client.
+   */
   private async afterChange(accountId: string, key: string, invalidate: boolean): Promise<void> {
     const userIds = await this.subscriptions.accountClientUserIds(accountId);
     for (const userId of userIds) {
       if (invalidate) this.principals.invalidateEntitlements(userId);
-      await this.notify(userId, key);
+      await this.notify(userId, key, { type: "user", id: userId });
+    }
+    const salesIds = await this.subscriptions.accountSalesUserIds(accountId).catch((error) => {
+      this.logger.warn("crm.subscription.sales_lookup_failed", { accountId, error: String(error) });
+      return [];
+    });
+    for (const salesId of salesIds) {
+      await this.notify(salesId, `${key}.sales`, { type: "client_account", id: accountId });
     }
   }
 
-  private async notify(userId: string, key: string): Promise<void> {
+  private async notify(
+    userId: string,
+    key: string,
+    subject: { type: string; id: string },
+  ): Promise<void> {
     try {
       await this.notifications.queue({
         recipientType: "user",
@@ -133,8 +148,8 @@ export class SubscriptionExpiryService implements OnModuleInit {
         channel: "in_app",
         eventType: key,
         templateKey: key,
-        entityType: "user",
-        entityId: userId,
+        entityType: subject.type,
+        entityId: subject.id,
       });
     } catch (error) {
       this.logger.warn("crm.subscription.notice_failed", { key, error: String(error) });

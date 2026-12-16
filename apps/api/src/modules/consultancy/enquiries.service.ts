@@ -26,6 +26,7 @@ import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js"
 import { BookingMilestonesRepository } from "./booking-milestones.repository.js";
 import { EnquiryEventsRepository, type EnquiryEventRow } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository, NO_EXTRAS } from "./enquiry-insights.repository.js";
+import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
 import {
   buildStaffPatch,
@@ -68,6 +69,7 @@ export class EnquiriesService {
     private readonly insights: EnquiryInsightsRepository,
     private readonly logger: AppLogger,
     private readonly assignment: EnquiryAssignmentService,
+    private readonly notices: EnquiryNotices,
   ) {}
 
   async list(
@@ -255,6 +257,10 @@ export class EnquiriesService {
         tx,
       );
     });
+    const assignee = request.assignedUserId;
+    if (assignee !== undefined && assignee !== current.assignedUserId && assignee !== actorId) {
+      await this.notices.assigned(id, assignee); // Flow 2: the new owner (D-203)
+    }
     return this.staffView(await this.requireInScope(id, principal, access), principal);
   }
 

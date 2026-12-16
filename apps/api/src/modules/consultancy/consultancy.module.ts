@@ -14,6 +14,7 @@ import { EnquiryAssignmentService } from "./enquiry-assignment.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
+import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
 import { EnquiryPipelineService } from "./enquiry-pipeline.js";
 import { SiteVisitsClientController } from "./site-visits-client.controller.js";
@@ -74,6 +75,7 @@ import { MilestoneOverdueService } from "./milestones.overdue.service.js";
     EnquiryEventsRepository,
     EnquiryInsightsRepository,
     EnquiryTransitionWriter,
+    EnquiryNotices,
     EnquiryShareAdvance,
     EnquiryPipelineService,
     SiteVisitsService,
