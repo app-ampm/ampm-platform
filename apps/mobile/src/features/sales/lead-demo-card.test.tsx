@@ -1,9 +1,10 @@
-import type { LeadDemoView, LeadView, MeResponse } from "@ampm/core";
+import type { LeadView, MeResponse } from "@ampm/core";
 
 import { fireEvent, screen } from "../../test/render";
 import { LeadDemoCard } from "./lead-demo-card";
 import {
   LEAD_ID,
+  leadDemoFixture as demoFixture,
   leadFixture,
   ok,
   renderWithApi,
@@ -13,18 +14,6 @@ import {
 
 const DEMO_PATH = `/crm/leads/${LEAD_ID}/demo`;
 type Routes = Parameters<typeof routedFetch>[0];
-
-function demoFixture(overrides: Partial<LeadDemoView> = {}): LeadDemoView {
-  return {
-    accountId: "018f0000-0000-7000-8000-0000000004ac",
-    userId: "018f0000-0000-7000-8000-0000000005ac",
-    phone: "+919911023344",
-    status: "active",
-    changedAt: "2026-12-16T10:00:00Z",
-    lastSignInAt: null,
-    ...overrides,
-  };
-}
 
 async function renderCard(
   lead: LeadView,

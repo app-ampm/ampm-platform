@@ -1,15 +1,22 @@
 import { randomUUID } from "node:crypto";
 
 import { Injectable } from "@nestjs/common";
-import type { UserStatus } from "@ampm/core";
+import { errors, type UserStatus } from "@ampm/core";
 
 import { PrismaService } from "../db/prisma.service.js";
-import type { Prisma } from "../generated/prisma/client.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 /** What CRM supplies to open a demo login for one of its leads. */
 export interface DemoUserInput {
   readonly name: string;
   readonly phone: string;
+  readonly actorId: string;
+}
+
+/** Who a demo login becomes when its lead converts (D-208). */
+export interface DemoToClientInput {
+  readonly name: string;
+  readonly email: string;
   readonly actorId: string;
 }
 
@@ -73,6 +80,35 @@ export class DemoUserService {
       where: { id: userId },
       data: { status: "disabled", updatedBy: actorId },
     });
+  }
+
+  /**
+   * Make a demo login the client login of its converted lead (D-208): the same person, the same mobile
+   * and sign-in subject, now `client` with the contact's real email. It stays active, so there is no
+   * invitation and the prospect's sessions carry on. A duplicate email is a 409, as a new client's is.
+   */
+  async becomeClient(
+    userId: string,
+    input: DemoToClientInput,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    try {
+      await tx.user.update({
+        where: { id: userId, userType: "demo" },
+        data: {
+          userType: "client",
+          name: input.name,
+          email: input.email,
+          status: "active",
+          updatedBy: input.actorId,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw errors.conflict("A user with that email already exists");
+      }
+      throw error;
+    }
   }
 
   /** The live demo login with this id, or null. */

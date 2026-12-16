@@ -20,8 +20,8 @@ const EMAIL_PREFIX = "e2e-demo";
  * a demo login and account and moves the lead to `demo_offered`; the prospect signs in with a mobile code
  * as a demo principal; a second grant and a mobile already in use are refused; a principal without
  * `crm.accounts.create` is denied (denial is absence); revoking ends the sessions and refuses sign-in;
- * granting again reopens the same login; Convert ends the demo and still converts; and demo accounts
- * stay out of the client account list.
+ * granting again reopens the same login; Convert ends a revoked demo and invites afresh (a live one
+ * carries over, demo-carry-over.e2e-spec.ts, D-208); and demo accounts stay out of the client list.
  */
 describe("Lead demo access (e2e)", () => {
   let app: NestExpressApplication;
@@ -189,7 +189,7 @@ describe("Lead demo access (e2e)", () => {
     expect((await signIn(newPhone)).status).toBe(200);
   });
 
-  it("ends the demo when the lead converts, and keeps demo accounts out of the client list", async () => {
+  it("ends a revoked demo when the lead converts, and keeps demo accounts out of the client list", async () => {
     const phone = freshPhone();
     const leadId = await createLead("Convert", phone);
     const demo = (await grant(leadId)).body.data.demo as { accountId: string; userId: string };
@@ -202,10 +202,16 @@ describe("Lead demo access (e2e)", () => {
     expect(listed).not.toContain(demo.accountId);
 
     await http()
+      .post(`/crm/leads/${leadId}/demo/revoke`)
+      .set("authorization", await sm())
+      .expect(200);
+    const converted = await http()
       .post(`/crm/leads/${leadId}/convert`)
       .set("authorization", await sm())
       .send({ primaryContact: { email: `${EMAIL_PREFIX}-convert@example.com` } })
       .expect(201);
+    expect(converted.body.data.demoCarriedOver).toBe(false);
+    expect(converted.body.data.account.id).not.toBe(demo.accountId);
     const user = await prisma.user.findUniqueOrThrow({ where: { id: demo.userId } });
     expect(user.status).toBe("disabled");
     const account = await prisma.clientAccount.findUniqueOrThrow({ where: { id: demo.accountId } });

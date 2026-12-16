@@ -1,6 +1,7 @@
 import type {
   LeadActivityView,
   LeadConvertResponse,
+  LeadDemoView,
   LeadFunnelView,
   LeadView,
   MeResponse,
@@ -118,8 +119,27 @@ export function activityFixture(overrides: Partial<LeadActivityView> = {}): Lead
 
 export const CONVERTED_AT = "2026-11-03T10:00:00Z";
 
-/** What `POST /crm/leads/:id/convert` returns: the account, its primary contact, the invite flag. */
-export function convertResultFixture(inviteQueued: boolean): LeadConvertResponse {
+/** A lead's demo as `GET /crm/leads/:id/demo` reports it: live by default (D-205). */
+export function leadDemoFixture(overrides: Partial<LeadDemoView> = {}): LeadDemoView {
+  return {
+    accountId: "018f0000-0000-7000-8000-0000000004ac",
+    userId: "018f0000-0000-7000-8000-0000000005ac",
+    phone: "+919911023344",
+    status: "active",
+    changedAt: "2026-12-16T10:00:00Z",
+    lastSignInAt: null,
+    ...overrides,
+  };
+}
+
+/**
+ * What `POST /crm/leads/:id/convert` returns: the account, its primary contact, the invite flag, and
+ * whether a live demo carried over instead (D-208).
+ */
+export function convertResultFixture(
+  inviteQueued: boolean,
+  demoCarriedOver = false,
+): LeadConvertResponse {
   const account = {
     id: ACCOUNT_ID,
     name: "Rohit Malhotra",
@@ -148,7 +168,7 @@ export function convertResultFixture(inviteQueued: boolean): LeadConvertResponse
     userId: null,
     createdAt: CONVERTED_AT,
   };
-  return { account, primaryContact, inviteQueued };
+  return { account, primaryContact, inviteQueued, demoCarriedOver };
 }
 
 /** The paths a lead's detail reads: the lead, its (empty) timeline and `/me`; `routes` add or override. */

@@ -32,8 +32,8 @@ interface GrantPlan {
  * A lead's demo access (TW-11 "Grant demo", Flow 1, D-205). Granting opens one demo login (through the
  * kernel's DemoUserService) and a demo account linked to the lead, which the prospect enters with a
  * mobile code; granting again after a revoke reopens the same pair. Revoking disables the login, closes
- * the account and ends its sessions. Convert calls `endForConvert` so the lead's link is free for its
- * client account. Every write is audited here (the controller is `@SelfAudited`) and leaves a `demo`
+ * the account and ends its sessions. Convert carries a live demo over to the client (D-208) and calls
+ * `endForConvert` for a revoked one, so the lead's link is free for its new client account. Every write is audited here (the controller is `@SelfAudited`) and leaves a `demo`
  * activity on the lead's timeline.
  */
 @Injectable()
@@ -107,9 +107,10 @@ export class LeadDemoService {
   }
 
   /**
-   * Ends the lead's demo inside Convert's transaction and frees the lead link (unique per account), so
-   * the client account can take it. Returns the demo login whose sessions the caller ends after commit,
-   * or null when the lead had no demo. Slice 1d replaces this with carrying the demo over.
+   * Ends a revoked demo inside Convert's transaction and frees the lead link (unique per account), so
+   * the new client account can take it. Returns the demo login whose sessions the caller ends after
+   * commit, or null when the lead had no demo. A live demo never reaches here: Convert carries it over
+   * to the client instead (DemoCarryOverService, D-208).
    */
   async endForConvert(
     leadId: string,

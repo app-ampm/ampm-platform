@@ -11,6 +11,7 @@ import { AccountsController } from "./accounts/accounts.controller.js";
 import { AccountsRepository } from "./accounts/accounts.repository.js";
 import { AccountsService } from "./accounts/accounts.service.js";
 import { DemoAccountsRepository } from "./accounts/demo-accounts.repository.js";
+import { DemoCarryOverService } from "./accounts/demo-carry-over.service.js";
 import { DemoContactController } from "./leads/demo-contact.controller.js";
 import { DemoContactService } from "./leads/demo-contact.service.js";
 import { HotelAssistanceDemoHandler } from "./leads/hotel-assistance-demo.handler.js";
@@ -31,7 +32,7 @@ import { LeadsService } from "./leads/leads.service.js";
  * public enquiry's bot check comes from BotCheckModule, shared with the hotel form (D-189 §7): the stub in
  * development/staging, a real siteverify provider in production (env.ts refuses the stub there, C1).
  * Subscriptions are feature 8.3. A lead's demo (D-205) opens its login through IdentityModule and ends its
- * sessions through PolicyModule's SessionService.
+ * sessions through PolicyModule's SessionService; Convert carries a live demo over to the client (D-208).
  */
 @Module({
   imports: [NotificationModule, IdentityModule, PolicyModule, BotCheckModule],
@@ -53,6 +54,7 @@ import { LeadsService } from "./leads/leads.service.js";
     DemoAccountsRepository,
     HotelAssistanceDemoHandler,
     AccountsService,
+    DemoCarryOverService,
     AccountContactsService,
     AccountInviteService,
     AccountsRepository,

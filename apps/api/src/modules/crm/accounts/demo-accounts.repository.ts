@@ -12,6 +12,26 @@ export interface DemoAccountRow {
   readonly updatedAt: Date;
 }
 
+/** The account and `self` contact details a carried-over demo account takes at Convert (D-208). */
+export interface DemoToClientData {
+  readonly account: {
+    readonly name: string;
+    readonly coupleNames: string | null;
+    readonly brideName: string | null;
+    readonly brideFatherName: string | null;
+    readonly groomName: string | null;
+    readonly groomFatherName: string | null;
+    readonly preferredLocations: string | null;
+  };
+  readonly contact: {
+    readonly name: string;
+    readonly relation: string;
+    readonly email: string;
+    readonly isDecisionMaker: boolean;
+  };
+  readonly actorId: string;
+}
+
 /** What a new demo account is made from. */
 export interface DemoAccountWriteData {
   readonly leadId: string;
@@ -104,6 +124,22 @@ export class DemoAccountsRepository {
     await tx.accountContact.updateMany({
       where: { accountId: id, relation: "self", deletedAt: null },
       data: { phone, updatedBy: actorId },
+    });
+  }
+
+  /**
+   * Make the demo account its lead's client account (D-208): the same row, so everything kept against
+   * it (saved hotels, the lead link) carries over. Its `self` contact takes the converted contact's
+   * details; the mobile stays the one the person signs in with.
+   */
+  async becomeClient(id: string, data: DemoToClientData, tx: Prisma.TransactionClient): Promise<void> {
+    await tx.clientAccount.update({
+      where: { id },
+      data: { ...data.account, isDemo: false, status: "prospect", updatedBy: data.actorId },
+    });
+    await tx.accountContact.updateMany({
+      where: { accountId: id, relation: "self", deletedAt: null },
+      data: { ...data.contact, updatedBy: data.actorId },
     });
   }
 
