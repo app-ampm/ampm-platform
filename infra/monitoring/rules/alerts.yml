@@ -146,8 +146,9 @@ groups:
           runbook: "infra/runbooks/monitoring.md#webhookfailureshigh"
 
   # The hotel information form (Slice 14, D-201; plan §4.10), from the db-metrics counters. The worker
-  # already alerts the Super Admin and the Hotel team in-app for caps, the scanner and the disk; these
-  # page the developer when the form's own work stalls.
+  # already alerts the Super Admin and the Hotel team for the SMS cap and the disk (a scanner outage and
+  # upload refusals alert no one: see deploy/app-ampmverse/runbooks); these page the developer when the
+  # form's own work stalls.
   - name: hotel-form
     rules:
       - alert: HotelFormReviewBacklog

@@ -152,8 +152,9 @@ the worker logs; deliveries retry with backoff.
 The hotel information form's counters (Slice 14, D-201) come from db-metrics: requests by status
 (`ampm_hotel_form_requests`), the oldest one waiting for review, request events by type and each
 `hotel_form.*` job's newest success. Test requests are left out. The worker itself alerts the Super Admin
-and the Hotel team in the app for the SMS cap, the scanner, upload refusals and the disk; these rules page
-the developer.
+and the Hotel team for the SMS cap (in the app) and the disk (in the app and by email); a scanner outage and
+upload refusals alert no one. These rules page the developer. They do not run on the Plesk production box
+yet; its runbooks are in [deploy/app-ampmverse/runbooks](../../deploy/app-ampmverse/runbooks/README.md).
 
 ### HotelFormReviewBacklog
 

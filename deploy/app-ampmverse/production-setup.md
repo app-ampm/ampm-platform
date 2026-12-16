@@ -1,6 +1,6 @@
 # AMPM production on the shared Plesk VPS: setup and operation
 
-Production runs on the current VPS (31.97.62.74, Hostinger India, Mumbai), beside the test stack (D-138). This is the runbook: what runs where, how it was built, and how to deploy, back up, restore and go live. The open items before AMPM pitches clients are in [docs/planning/production-readiness.md](../../docs/planning/production-readiness.md).
+Production runs on the current VPS (31.97.62.74, Hostinger India, Mumbai), beside the test stack (D-138). This is the runbook: what runs where, how it was built, and how to deploy, back up, restore and go live. The open items before AMPM pitches clients are in [docs/planning/production-readiness.md](../../docs/planning/production-readiness.md). What to do when something goes wrong with the hotel information form or personal data (a link problem, abuse and the kill switch, a scanner outage, the disk alert, a DPDP request, a breach) is in [runbooks/](runbooks/README.md).
 
 ## 1. What runs where
 
