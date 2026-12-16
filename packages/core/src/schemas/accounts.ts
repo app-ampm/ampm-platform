@@ -123,14 +123,17 @@ export const accountClientView = z
 export type AccountClientView = z.infer<typeof accountClientView>;
 
 /**
- * The result of a convert (AC-01.8): the new account, its primary contact, and whether the portal
- * invite was queued. The invite token is always minted in the convert transaction; the notification is
- * best-effort after commit, so `inviteQueued=false` means "account created, re-send the invite".
+ * The result of a convert (AC-01.8): the account, its primary contact, and how the contact reaches the
+ * portal. A lead with a live demo carries it over (`demoCarriedOver`, D-208): the demo login becomes the
+ * client login, still signed in by the same mobile, so no invite is sent and `inviteQueued` is false.
+ * Otherwise the invite token is minted in the convert transaction and the notification is best-effort
+ * after commit, so `inviteQueued=false` means "account created, re-send the invite".
  */
 export const leadConvertResponse = z.object({
   account: accountView,
   primaryContact: accountContactView,
   inviteQueued: z.boolean(),
+  demoCarriedOver: z.boolean(),
 });
 export type LeadConvertResponse = z.infer<typeof leadConvertResponse>;
 

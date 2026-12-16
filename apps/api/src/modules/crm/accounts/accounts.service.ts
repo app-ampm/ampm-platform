@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import {
-  coupleTitle,
   errors,
   type AccountDetailView,
   type AccountListQuery,
@@ -8,58 +7,51 @@ import {
   type AccountUpdateRequest,
   type LeadConvertRequest,
   type LeadConvertResponse,
-  type LeadStatus,
 } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
+import { PrincipalService } from "../../../policy/principal.service.js";
 import { LeadDemoService } from "../leads/lead-demo.service.js";
 import { LeadsRepository } from "../leads/leads.repository.js";
-import { DEFAULT_CONTACT_RELATION } from "./account-constants.js";
-import { AccountInviteService, type Invitee, type MintedInvite } from "./account-invite.service.js";
+import { AccountInviteService, type MintedInvite } from "./account-invite.service.js";
 import { accountPatchOf, beforeImage, withCoupleNaming } from "./account-patches.js";
-import {
-  AccountsRepository,
-  type AccountContactWriteData,
-  type AccountWriteData,
-} from "./accounts.repository.js";
+import { AccountsRepository } from "./accounts.repository.js";
 import { toAccountContactView, toAccountDetailView, toAccountView } from "./accounts.view.js";
+import {
+  buildConvertPlan,
+  inviteeOf,
+  toAccountData,
+  toContactData,
+  type ConvertPlan,
+} from "./convert-plan.js";
+import { type CarriedOverDemo, DemoCarryOverService } from "./demo-carry-over.service.js";
 
-/** The couple a convert names, each a name or null (an empty box is no name). */
-interface ConvertCouple {
-  readonly brideName: string | null;
-  readonly brideFatherName: string | null;
-  readonly groomName: string | null;
-  readonly groomFatherName: string | null;
-}
+/**
+ * What the convert transaction made: a carried-over demo (D-208), or a new account with its invite and
+ * the revoked demo login it ended, if any.
+ */
+type ConvertResult =
+  | (CarriedOverDemo & { readonly carriedOver: true })
+  | (MintedInvite & {
+      readonly carriedOver: false;
+      readonly accountId: string;
+      readonly endedDemoUserId: string | null;
+    });
 
-interface ConvertPlan extends ConvertCouple {
-  readonly leadId: string;
-  readonly previousStatus: LeadStatus;
-  readonly accountName: string;
-  readonly coupleNames: string | null;
-  readonly preferredLocations: string | null;
-  readonly contact: {
-    readonly name: string;
-    readonly relation: string;
-    readonly email: string;
-    readonly phone: string | null;
-    readonly isDecisionMaker: boolean;
-  };
-  readonly actorId: string;
-}
-
-/** What the convert transaction made: the account, its invite, and the demo login it ended, if any. */
-type ConvertResult = MintedInvite & { accountId: string; endedDemoUserId: string | null };
+/** How the converted contact reaches the portal. */
+type ConvertDelivery = Pick<LeadConvertResponse, "inviteQueued" | "demoCarriedOver">;
 
 /**
  * Client accounts (Module B CRM, feature 8.2). Convert (TW-11, AC-01.8) turns a lead into a
  * `client_accounts` row with its primary contact and a portal invite, leaving the lead read-only. The
  * `users` row + invite are minted through the kernel identity services (never by writing `users` here —
  * api.md), and the whole conversion is one transaction so an account never exists without its invite.
- * The hub (TW-13) edits the account's details here and its contacts in AccountContactsService; status
- * changes (suspend refuses sign-in) and Finance billing are later increments.
+ * A lead with a live demo carries it over instead (DemoCarryOverService, D-208): the prospect keeps
+ * their login and saved hotels, with no invitation. The hub (TW-13) edits the account's details here and
+ * its contacts in AccountContactsService; status changes (suspend refuses sign-in) and Finance billing
+ * are later increments.
  */
 @Injectable()
 export class AccountsService {
@@ -70,6 +62,8 @@ export class AccountsService {
     private readonly audit: AuditService,
     private readonly invites: AccountInviteService,
     private readonly demos: LeadDemoService,
+    private readonly carryOver: DemoCarryOverService,
+    private readonly principals: PrincipalService,
   ) {}
 
   async convert(
@@ -84,9 +78,7 @@ export class AccountsService {
 
     const plan = buildConvertPlan(leadId, lead, request, actorId);
     const created = await this.runConvert(plan);
-    if (created.endedDemoUserId) await this.demos.endSessions(created.endedDemoUserId);
-    // Provision the sign-in account and deliver the invite after commit, best-effort (AccountInviteService).
-    const inviteQueued = await this.invites.send(inviteeOf(plan), created);
+    const delivery = await this.afterCommit(plan, created);
 
     const detail = await this.accounts.findById(created.accountId);
     if (!detail) throw errors.notFound("No such account");
@@ -96,8 +88,22 @@ export class AccountsService {
     return {
       account: toAccountView(detail),
       primaryContact: toAccountContactView(primaryContact),
-      inviteQueued,
+      ...delivery,
     };
+  }
+
+  /**
+   * After commit: a carried-over login drops its cached demo entitlements so its next request is a
+   * client's; otherwise the revoked demo's sessions end and the invite goes out, best-effort.
+   */
+  private async afterCommit(plan: ConvertPlan, created: ConvertResult): Promise<ConvertDelivery> {
+    if (created.carriedOver) {
+      this.principals.invalidateEntitlements(created.userId);
+      return { inviteQueued: false, demoCarriedOver: true };
+    }
+    if (created.endedDemoUserId) await this.demos.endSessions(created.endedDemoUserId);
+    const inviteQueued = await this.invites.send(inviteeOf(plan), created);
+    return { inviteQueued, demoCarriedOver: false };
   }
 
   private async runConvert(plan: ConvertPlan): Promise<ConvertResult> {
@@ -106,7 +112,7 @@ export class AccountsService {
     } catch (error) {
       // The unique `client_accounts.lead_id` trips when the same lead is converted concurrently; the
       // status guard catches the sequential case, this catches the race. (A duplicate contact email is
-      // already a 409 thrown by provisionInvitedClient, so it is not a PrismaClientKnownRequestError.)
+      // already a 409 thrown by the identity services, so it is not a PrismaClientKnownRequestError.)
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
         throw errors.conflict("This lead has already been converted");
       }
@@ -118,22 +124,16 @@ export class AccountsService {
     plan: ConvertPlan,
     tx: Prisma.TransactionClient,
   ): Promise<ConvertResult> {
-    // A lead's demo ends at conversion and frees the lead link for the client account (D-205).
+    const carried = await this.carryOver.carryOver(plan, tx);
+    if (carried) {
+      await this.markConverted(tx, plan, carried.accountId);
+      return { ...carried, carriedOver: true };
+    }
+    // A revoked demo ends at conversion and frees the lead link for the client account (D-205).
     const endedDemoUserId = await this.demos.endForConvert(plan.leadId, plan.actorId, tx);
     const { userId, inviteToken } = await this.invites.mint(inviteeOf(plan), tx);
     const accountId = await this.accounts.createAccount(toAccountData(plan, userId), tx);
     await this.accounts.createContact(toContactData(plan, accountId, userId), tx);
-    await this.leads.markConverted(plan.leadId, accountId, plan.actorId, tx);
-    await this.recordConversionAudit(tx, plan, accountId, userId);
-    return { accountId, userId, inviteToken, endedDemoUserId };
-  }
-
-  private async recordConversionAudit(
-    tx: Prisma.TransactionClient,
-    plan: ConvertPlan,
-    accountId: string,
-    userId: string,
-  ): Promise<void> {
     await this.audit.record(
       {
         action: "create",
@@ -143,6 +143,17 @@ export class AccountsService {
       },
       tx,
     );
+    await this.markConverted(tx, plan, accountId);
+    return { carriedOver: false, accountId, userId, inviteToken, endedDemoUserId };
+  }
+
+  /** The lead turns read-only, pointing at its client account, with its audit. */
+  private async markConverted(
+    tx: Prisma.TransactionClient,
+    plan: ConvertPlan,
+    accountId: string,
+  ): Promise<void> {
+    await this.leads.markConverted(plan.leadId, accountId, plan.actorId, tx);
     await this.audit.record(
       {
         action: "update",
@@ -199,82 +210,4 @@ export class AccountsService {
     );
     return { items: rows.map(toAccountView), nextCursor };
   }
-}
-
-function inviteeOf(plan: ConvertPlan): Invitee {
-  const { name, email, phone } = plan.contact;
-  return { name, email, phone, actorId: plan.actorId };
-}
-
-function toAccountData(plan: ConvertPlan, userId: string): AccountWriteData {
-  return {
-    name: plan.accountName,
-    coupleNames: plan.coupleNames,
-    brideName: plan.brideName,
-    brideFatherName: plan.brideFatherName,
-    groomName: plan.groomName,
-    groomFatherName: plan.groomFatherName,
-    preferredLocations: plan.preferredLocations,
-    status: "prospect",
-    isDemo: false,
-    primaryContactUserId: userId,
-    leadId: plan.leadId,
-    createdBy: plan.actorId,
-  };
-}
-
-function toContactData(
-  plan: ConvertPlan,
-  accountId: string,
-  userId: string,
-): AccountContactWriteData {
-  return {
-    accountId,
-    name: plan.contact.name,
-    relation: plan.contact.relation,
-    email: plan.contact.email,
-    phone: plan.contact.phone,
-    isDecisionMaker: plan.contact.isDecisionMaker,
-    userId,
-    createdBy: plan.actorId,
-  };
-}
-
-function convertCoupleOf(request: LeadConvertRequest): ConvertCouple {
-  return {
-    brideName: request.brideName || null,
-    brideFatherName: request.brideFatherName || null,
-    groomName: request.groomName || null,
-    groomFatherName: request.groomFatherName || null,
-  };
-}
-
-/**
- * Build the convert plan: every field defaults from the lead, so the request may carry only the email.
- * A bride and groom given together name the account after the couple (D-158).
- */
-function buildConvertPlan(
-  leadId: string,
-  lead: NonNullable<Awaited<ReturnType<LeadsRepository["findById"]>>>,
-  request: LeadConvertRequest,
-  actorId: string,
-): ConvertPlan {
-  const couple = convertCoupleOf(request);
-  const title = coupleTitle(couple);
-  return {
-    leadId,
-    previousStatus: lead.status,
-    accountName: title ?? request.accountName ?? lead.name,
-    coupleNames: title ?? request.coupleNames ?? null,
-    ...couple,
-    preferredLocations: request.preferredLocations ?? null,
-    contact: {
-      name: request.primaryContact.name ?? lead.name,
-      relation: request.primaryContact.relation ?? DEFAULT_CONTACT_RELATION,
-      email: request.primaryContact.email,
-      phone: request.primaryContact.phone ?? lead.phone ?? null,
-      isDecisionMaker: request.primaryContact.isDecisionMaker,
-    },
-    actorId,
-  };
 }
