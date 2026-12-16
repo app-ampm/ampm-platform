@@ -5,6 +5,7 @@ import { MediaAdoptionService } from "./media-adoption.service.js";
 import { MediaController } from "./media.controller.js";
 import { MediaRepository } from "./media.repository.js";
 import { MediaIntakeRepository } from "./media-intake.repository.js";
+import { MediaIntakePurgeService } from "./media-intake-purge.service.js";
 import { MediaIntakeService } from "./media-intake.service.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaService } from "./media.service.js";
@@ -21,6 +22,7 @@ import { MediaService } from "./media.service.js";
   // production (AV_PROVIDER), and sharp for the metadata-stripped derivatives (feature 9.3c), one image at
   // a time for the whole process (D-187).
   providers: [
+    MediaIntakePurgeService,
     MediaService,
     MediaUploadService,
     MediaIntakeService,
@@ -31,6 +33,6 @@ import { MediaService } from "./media.service.js";
   ],
   // MediaIntakeService keeps the hotel form's photos for their request (D-197 §3); MediaAdoptionService
   // moves the adopted ones onto their hotel (D-200).
-  exports: [MediaService, MediaIntakeService, MediaAdoptionService],
+  exports: [MediaService, MediaIntakeService, MediaAdoptionService, MediaIntakePurgeService],
 })
 export class MediaModule {}

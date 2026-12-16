@@ -22,6 +22,9 @@ import { HotelIntakeContributorsController } from "./hotel-intake/hotel-intake-c
 import { HotelIntakeContributorsRepository } from "./hotel-intake/hotel-intake-contributors.repository.js";
 import { HotelIntakeContributorsService } from "./hotel-intake/hotel-intake-contributors.service.js";
 import { HotelIntakeMaskRepository } from "./hotel-intake/hotel-intake-mask.repository.js";
+import { HotelIntakeRetentionController } from "./hotel-intake/hotel-intake-retention.controller.js";
+import { HotelIntakeRetentionRepository } from "./hotel-intake/hotel-intake-retention.repository.js";
+import { HotelIntakeRetentionService } from "./hotel-intake/hotel-intake-retention.service.js";
 import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
 import { HotelInfoRequestBulkService } from "./hotel-info-request-bulk.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
@@ -102,6 +105,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelInfoRequestMergeController,
     HotelInfoRequestRefreshController,
     HotelIntakeContributorsController,
+    HotelIntakeRetentionController,
     HotelRowsController,
     SavedHotelsStaffController,
   ],
@@ -109,6 +113,8 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelIntakeContributorsRepository,
     HotelIntakeMaskRepository,
     HotelIntakeContributorsService,
+    HotelIntakeRetentionRepository,
+    HotelIntakeRetentionService,
     HotelsService,
     HotelsRepository,
     HotelsAdminService,
