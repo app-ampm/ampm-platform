@@ -2,7 +2,14 @@ import type { Href } from "expo-router";
 
 /** A settings section's key: the last part of its route under `/admin`. */
 export type AdminSectionKey =
-  "users" | "roles" | "notifications" | "notification-templates" | "configuration" | "audit";
+  | "users"
+  | "roles"
+  | "notifications"
+  | "notification-templates"
+  | "configuration"
+  | "audit"
+  | "hotel-contributors"
+  | "hotel-retention";
 
 export interface AdminSection {
   readonly key: AdminSectionKey;
@@ -62,5 +69,19 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Audit log",
     title: "Audit log",
     subtitle: "The append-only history of every change",
+  },
+  {
+    key: "hotel-contributors",
+    href: "/admin/hotel-contributors",
+    label: "Contributors",
+    title: "Hotel contributors",
+    subtitle: "Find, export, correct or mask the people who filled in a hotel's form",
+  },
+  {
+    key: "hotel-retention",
+    href: "/admin/hotel-retention",
+    label: "Retention",
+    title: "Retention clean-ups",
+    subtitle: "Approve the hotel form's clean-ups once their periods have run",
   },
 ];

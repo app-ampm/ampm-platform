@@ -7416,9 +7416,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-console-screen.test.tsx": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.5166888,
-    "ast_hash": "5d8721738f63f06311a6de4928f62ce8",
+    "mtime": 1797395846.707115,
+    "seen": 1797396422.4414499,
+    "ast_hash": "b0b40207c4ff4181c9ee4a18581652c4",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-console-screen.tsx": {
@@ -7554,9 +7554,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/download-csv.web.ts": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.5167081,
-    "ast_hash": "3ff91d2557441484b6cdaa77f7ce948e",
+    "mtime": 1797395846.7074902,
+    "seen": 1797396422.4419782,
+    "ast_hash": "721a77db8237a4b7b5d2249406066635",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/invite-staff-sheet.tsx": {
@@ -9168,9 +9168,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-section-nav.test.tsx": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.51669,
-    "ast_hash": "21a15af0ba65329b3d387eeabf0b20ea",
+    "mtime": 1797395846.70728,
+    "seen": 1797396422.44147,
+    "ast_hash": "76b1f4dc123cb1d6b13c06bf36ee19df",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-section-nav.tsx": {
@@ -9180,9 +9180,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-sections.ts": {
-    "mtime": 1797331160.01977,
-    "seen": 1797333684.516692,
-    "ast_hash": "7022cc780d0186c9042486200d7b2534",
+    "mtime": 1797395846.7073953,
+    "seen": 1797396422.4414878,
+    "ast_hash": "2a9a3a652d5b8c0ad666a8f15c06584d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/audit-log-desktop.test.tsx": {
@@ -17481,6 +17481,114 @@
     "mtime": 1797395369.6941867,
     "seen": 1797395390.848227,
     "ast_hash": "87147b608bdd05115c234730b3c54ee1",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/admin/hotel-contributors.tsx": {
+    "mtime": 1797395846.7069368,
+    "seen": 1797396422.4397628,
+    "ast_hash": "8fd03fb19cee30c2f31a4e1cc2f6251c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/admin/hotel-retention.tsx": {
+    "mtime": 1797395846.7070098,
+    "seen": 1797396422.439765,
+    "ast_hash": "dc24b5feaf360fda58f55cb76e66fe7f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/admin/download-file.ts": {
+    "mtime": 1797395846.7075589,
+    "seen": 1797396422.441979,
+    "ast_hash": "770821b0e813a4a8c266a103b1945a8e",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/admin/download-file.web.ts": {
+    "mtime": 1797395846.707626,
+    "seen": 1797396422.44198,
+    "ast_hash": "d43d58f88dc4944183b66dcab6798ea7",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributor-correct-sheet.tsx": {
+    "mtime": 1797395846.707769,
+    "seen": 1797396422.447584,
+    "ast_hash": "65eb788c245a328dc4b13cb34daeae65",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributor-detail-sheet.tsx": {
+    "mtime": 1797395846.7078817,
+    "seen": 1797396422.447585,
+    "ast_hash": "d85cb1d740044f281b7f94275490b040",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributor-mask-confirm.tsx": {
+    "mtime": 1797395846.707958,
+    "seen": 1797396422.447586,
+    "ast_hash": "db5c9133b83dcc5b39013fb81ae5698b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributors-screen.test.tsx": {
+    "mtime": 1797395846.7080796,
+    "seen": 1797396422.447587,
+    "ast_hash": "aedf14d615b7f339b5c9c9e051706868",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributors-screen.tsx": {
+    "mtime": 1797395846.7081995,
+    "seen": 1797396422.447587,
+    "ast_hash": "b5ac5946bc548dd2007a116a92fe77dc",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributors-table.tsx": {
+    "mtime": 1797395846.7082736,
+    "seen": 1797396422.4475882,
+    "ast_hash": "a002d51de50f17ab3120abc020ac4f35",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributors.format.test.ts": {
+    "mtime": 1797395846.708362,
+    "seen": 1797396422.4475892,
+    "ast_hash": "8727e246f616ba147bb6765a28180bc9",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/contributors.format.ts": {
+    "mtime": 1797395846.7084956,
+    "seen": 1797396422.4475899,
+    "ast_hash": "f03c1a3485e1162a0a672c7f9f7857ba",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/hotel-intake-admin.test-utils.ts": {
+    "mtime": 1797395846.708576,
+    "seen": 1797396422.4475899,
+    "ast_hash": "33f6d4b40e2867937bc44603c757c855",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/retention-group.tsx": {
+    "mtime": 1797396368.1922853,
+    "seen": 1797396422.4475908,
+    "ast_hash": "c52acfbd1f1bc0bebba39151fc230eac",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/retention-screen.test.tsx": {
+    "mtime": 1797395846.7087798,
+    "seen": 1797396422.447592,
+    "ast_hash": "3b3e39d4f25908700e05dfc554978fe5",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/retention-screen.tsx": {
+    "mtime": 1797395846.7088602,
+    "seen": 1797396422.447592,
+    "ast_hash": "d0a8cd906f73f26f43979e4d8e0eb807",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/retention.format.test.ts": {
+    "mtime": 1797395846.7089243,
+    "seen": 1797396422.447593,
+    "ast_hash": "c13fa2581d57d3a39efde227def1e707",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotel-intake-admin/retention.format.ts": {
+    "mtime": 1797395846.7089918,
+    "seen": 1797396422.447593,
+    "ast_hash": "b8ff3c34b19d0687c3359be07b94672f",
     "semantic_hash": ""
   }
 }
