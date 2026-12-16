@@ -186,10 +186,11 @@ services:
       # Sized to the uploads (D-177; measured 24 Nov 2026): media is capped at 25 MiB, documents at 20 MiB
       # and import CSVs at 5 MiB, so a 32M stream fits them all. A longer stream gets clamd's size-limit
       # error, which the API treats as no verdict (503, fail closed), so it is never stored. The scan
-      # limits are explicit, and a file past them (a ZIP that unpacks past 100M, say) is flagged by
-      # AlertExceedsMax instead of passing unscanned; the image's defaults were 100M stream and file, 400M
-      # scan, 17 levels and 10000 files, with every alert off. Office macros and encrypted archives are
-      # flagged too. AlertEncryptedDoc flags only a PDF that needs a password to open
+      # limits are explicit; the image's defaults were 100M stream and file, 400M scan, 17 levels and
+      # 10000 files, with every alert off. AlertExceedsMax does NOT stop a zip bomb: on 16 Dec 2026
+      # (HF-G6) a ZIP and a .pptx holding 300 MiB of one repeated byte came back OK from this clamd. The
+      # API's content checks refuse them first (archive_expansion, zip-inflate.ts). Office macros and
+      # encrypted archives are flagged. AlertEncryptedDoc flags only a PDF that needs a password to open
       # (Heuristics.Encrypted.PDF): a permission-locked PDF with an owner password only, as signed
       # contracts often are, passes (tested on the box with this image, clamscan and synthetic PDFs). The
       # image's /init renders these into clamd.conf even under the `command` above.
