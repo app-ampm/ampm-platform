@@ -34,6 +34,9 @@ const codeSms: GatedNotification = {
 
 const HOUR_MS = 60 * 60 * 1000;
 
+/** A reminder (Slice 14, D-201) for the same request, on its first link. */
+const reminder: GatedNotification = { ...linkEmail, templateKey: "hotel_form.reminder" };
+
 /** The request as the gate reads it: by default a live, non-test request on its first link. */
 type GateRequest = {
   isTest: boolean;
@@ -157,5 +160,13 @@ describe("HotelFormEmailGate", () => {
     expect(config.getFresh).toHaveBeenCalledTimes(2);
     expect(config.getFresh).toHaveBeenCalledWith("hotel_form.policy");
     expect(config.get).not.toHaveBeenCalled();
+  });
+
+  it("sends a reminder only while the hotel has the form to do, on its link", async () => {
+    expect(await build("on").gate.admits(reminder)).toBe(true);
+    expect(await build("on", { status: "changes_requested" }).gate.admits(reminder)).toBe(true);
+    expect(await build("on", { status: "submitted" }).gate.admits(reminder)).toBe(false);
+    expect(await build("on", { status: "in_review" }).gate.admits(reminder)).toBe(false);
+    expect(await build("on", { tokenGeneration: 2 }).gate.admits(reminder)).toBe(false);
   });
 });

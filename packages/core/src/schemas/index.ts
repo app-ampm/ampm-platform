@@ -70,6 +70,7 @@ export * from "./hotel-info-requests";
 export * from "./hotel-info-request-contracts";
 export * from "./hotel-info-request-submission";
 export * from "./hotel-info-request-views";
+export * from "./hotel-info-request-refresh";
 // The hotel form's public routes (D-189 §4): the identity step's bodies, answers and refusals.
 export * from "./hotel-form";
 export * from "./hotel-form-refusals";
