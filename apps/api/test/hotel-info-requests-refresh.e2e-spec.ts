@@ -183,4 +183,29 @@ describe("Hotel information requests: bulk refresh and reminders (e2e)", () => {
     const detail = await get("ht", quiet).expect(200);
     expect(detail.body.data.events[0]).toMatchObject({ eventType: "reminder_sent" });
   });
+
+  it("the daily job queues and records nothing while the form is off, and reminds once it is on", async () => {
+    const waiting = await requestWithRecipient("job-off");
+    const now = new Date();
+    await suite.prisma.hotelInfoRequest.update({
+      where: { id: waiting },
+      data: { linkIssuedAt: new Date(now.getTime() - 8 * DAY_MS) },
+    });
+    const queued = () =>
+      suite.prisma.notification.count({
+        where: { entityId: waiting, templateKey: "hotel_form.reminder" },
+      });
+    const job = suite.app.get(HotelInfoRequestReminderService);
+    await setFormPolicy(suite, { mode: "off" });
+    try {
+      await job.runDue(now);
+      expect(await reminders(waiting)).toEqual([]);
+      expect(await queued()).toBe(0);
+    } finally {
+      await setFormPolicy(suite, { mode: "on" });
+    }
+    await job.runDue(now);
+    expect(await reminders(waiting)).toHaveLength(1);
+    expect(await queued()).toBe(1);
+  });
 });
