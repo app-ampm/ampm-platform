@@ -28,6 +28,7 @@ export * from "./subscription-report"; // §5.16 report, every name `subscriptio
 export * from "./hotels";
 export * from "./hotel-detail-client"; // the client hotel detail, its rooms, venues, access and food (Slice 12)
 export * from "./hotels-admin";
+export * from "./hotel-demo-set"; // the demo set and its limits (TW-21, Q3, D-207)
 export * from "./hotel-catalogue"; // the D-178 hotel fields (location, access, booking terms, food)
 export * from "./hotel-rooms-venues"; // the D-178 room and venue fields (clients see them since Slice 12)
 export * from "./hotel-import"; // the staff spreadsheet import (D-181): the kinds, the hotels template, results

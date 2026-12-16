@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaService } from "../src/db/prisma.service.js";
 import { HotelsService } from "../src/modules/hotels/hotels.service.js";
 import { fakeEntitlements, fakePrincipal } from "./discovery-principals.js";
+import { ROOMY_DEMO, setDemoLimits } from "./demo-limits.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -63,6 +64,8 @@ describe("Hotel rooms, venues and units (e2e)", () => {
   beforeAll(async () => {
     let mint: (subject: string) => Promise<string>;
     ({ app, mint } = await startApi());
+    // The suite puts a hotel in the demo beyond the seeded set: raise its limits meanwhile (D-207).
+    await setDemoLimits(app, ROOMY_DEMO);
     prisma = app.get(PrismaService);
     await removeFixtures();
     admin = `Bearer ${await mint("local:admin")}`;
@@ -87,6 +90,7 @@ describe("Hotel rooms, venues and units (e2e)", () => {
 
   afterAll(async () => {
     await removeFixtures();
+    await setDemoLimits(app, null);
     await app.close();
   });
 

@@ -120,6 +120,16 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
     { path: "expiryNoticeDays", label: "Expiry notice days", kind: "int", min: 0 },
   ],
   "hotel.verification_policy": [{ path: "maxAgeDays", label: "Max age days", kind: "int", min: 1 }],
+  "demo.catalogue": [
+    { path: "maxDestinations", label: "Destinations in the demo", kind: "int", min: 1, max: 20 },
+    {
+      path: "maxHotelsPerDestination",
+      label: "Hotels per destination",
+      kind: "int",
+      min: 1,
+      max: 10,
+    },
+  ],
   "consultancy.chargeable_services": [
     {
       path: "chargeableServiceKeys",

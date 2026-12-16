@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { importCalls } from "./hotel-import-calls.js";
+import { ROOMY_DEMO, setDemoLimits } from "./demo-limits.js";
 import { startApi } from "./start-api.js";
 
 /** Every fixture's web address and destination carries this prefix, so the suite cleans up after itself. */
@@ -46,6 +47,8 @@ describe("Safe hotel import (e2e)", () => {
 
   beforeAll(async () => {
     ({ app, mint } = await startApi());
+    // The suite puts hotels in the demo beyond the seeded set: raise its limits meanwhile (D-207).
+    await setDemoLimits(app, ROOMY_DEMO);
     prisma = app.get(PrismaService);
     imports = importCalls(app);
     await removeFixtures();
@@ -54,6 +57,7 @@ describe("Safe hotel import (e2e)", () => {
 
   afterAll(async () => {
     await removeFixtures();
+    await setDemoLimits(app, null);
     await app.close();
   });
 

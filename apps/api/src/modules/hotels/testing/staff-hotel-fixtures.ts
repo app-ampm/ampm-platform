@@ -1,4 +1,5 @@
 import type { HotelCatalogueKey } from "@ampm/core";
+import { demoSetStub } from "./demo-set-stub.js";
 import { vi } from "vitest";
 
 import type { AuditService } from "../../../policy/audit.service.js";
@@ -153,6 +154,7 @@ export function buildHotelsAdminService(overrides: Partial<StaffHotelRow> = {}) 
     config as unknown as ConfigService,
     revoker as unknown as HotelInfoRequestRevoker,
     new HotelProfileChecker(config as unknown as ConfigService),
+    demoSetStub(),
   );
   return { service, repo, audit, config, revoker };
 }

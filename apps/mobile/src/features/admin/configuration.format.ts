@@ -61,6 +61,12 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     area: "Hotels",
     description: "How many days a hotel verification stays fresh before it is stale.",
   },
+  "demo.catalogue": {
+    label: "Demo hotel limits",
+    area: "Hotels",
+    description:
+      "How many destinations the demo may show, and how many hotels in each. Taking hotels out of the demo is always allowed.",
+  },
   "hotel.cuisine_options": {
     label: "Hotel cuisine options",
     area: "Hotels",

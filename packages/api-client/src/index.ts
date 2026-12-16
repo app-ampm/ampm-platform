@@ -127,6 +127,7 @@ export {
   useUpdateDestination,
   useUpdateHotel,
 } from "./hooks/use-staff-hotels";
+export * from "./hooks/use-hotel-demo-set"; // the demo set and its limits (TW-21, D-207)
 // Hotel information requests, the staff side (D-188 §3 and §7): listed in their own barrel.
 export * from "./hotel-info-requests";
 // The hotel form's public routes, the website's side (D-189 §4, §5): listed in their own barrel.

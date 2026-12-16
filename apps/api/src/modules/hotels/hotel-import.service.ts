@@ -20,6 +20,7 @@ import {
   storedPlanJson,
   type PreviewRefusal,
 } from "./hotel-import.job.js";
+import { HotelDemoSetService } from "./hotel-demo-set.service.js";
 import type { AppliedRows, KindImporter, PlannedRows } from "./hotel-import.kinds.js";
 import { RatesImporter } from "./hotel-import.rates.js";
 import { importResult, reportJson, summarise, type ImportSummary } from "./hotel-import.report.js";
@@ -71,6 +72,7 @@ export class HotelImportService {
     children: ChildRowsImporter,
     private readonly rates: RatesImporter,
     private readonly jobs: HotelImportRepository,
+    private readonly demoSet: HotelDemoSetService,
   ) {
     this.rooms = children.importerFor(ROOM_KIND);
     this.venues = children.importerFor(VENUE_KIND);
@@ -197,7 +199,10 @@ export class HotelImportService {
       }
       return { refusal };
     }
+    // A row may put a hotel in the demo: the set must still fit its limits (D-207), or nothing imports.
+    const demoBefore = await this.demoSet.snapshot(tx);
     const applied = await importer.apply(plan.rows, principal, { importJobId: jobId, actorId }, tx);
+    await this.demoSet.assertGrowthFits(demoBefore, tx);
     const summary = summarise({ ...applied, totalRows: plan.totalRows, refused: plan.refused });
     const errorReportJson = reportJson(summary, false);
     await this.jobs.finishImport(jobId, { rowCount: plan.totalRows, errorReportJson }, actorId, tx);
