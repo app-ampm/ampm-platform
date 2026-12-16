@@ -1865,6 +1865,8 @@ model HotelInfoRequestPerson {
   removedAt       DateTime?             @map("removed_at") @db.Timestamptz(6)
   removedBy       String?               @map("removed_by") @db.Uuid
   lastSeenAt      DateTime?             @map("last_seen_at") @db.Timestamptz(6)
+  maskedAt        DateTime?             @map("masked_at") @db.Timestamptz(6) // Slice 14c: details cleared
+  maskedBy        String?               @map("masked_by") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -1885,6 +1887,7 @@ model HotelInfoRequestPerson {
 
   @@index([requestId])
   @@index([removedBy])
+  @@index([maskedBy])
   @@index([deletedAt])
   @@map("hotel_info_request_people")
 }

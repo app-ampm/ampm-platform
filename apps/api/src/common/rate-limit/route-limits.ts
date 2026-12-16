@@ -87,6 +87,18 @@ export const HOTEL_FORM_REMINDERS: RateLimitOptions = {
 };
 
 /**
+ * The Super Admin's contributor tool (Slice 14c, D-201): searches, exports, corrections and masks, at most
+ * 60 calls in ten minutes. Each reads or changes a person's details, so a broken limiter fails closed.
+ */
+export const HOTEL_INTAKE_CONTRIBUTORS: RateLimitOptions = {
+  name: "hotel_intake.contributors",
+  limit: 60,
+  perIpLimit: 180,
+  windowMs: 10 * MINUTE,
+  failClosed: true,
+};
+
+/**
  * The duplicate hints of the Invite a new hotel sheet (D-188 §3): asked as staff type, after a pause, and
  * each reads the whole catalogue, so a member of staff asks at most 60 times a minute. A read, so it fails
  * open: a broken limiter never hides the hints.

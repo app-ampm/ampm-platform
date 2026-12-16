@@ -22,47 +22,47 @@ interface Golden {
 }
 
 const GOLDEN: readonly Golden[] = [
-  { line: 561, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
-  { line: 562, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
-  { line: 563, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
-  { line: 564, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
+  { line: 562, key: "hotels.profiles.update", allowed: ["SA", "HT"] },
+  { line: 563, key: "hotels.rate_cards.read", allowed: ["SA", "SM", "HT", "PM", "FA"] },
+  { line: 564, key: "hotels.contacts.read", allowed: ["SA", "SM", "HT", "PM", "HL"] },
+  { line: 565, key: "consultancy.proposals.share", allowed: ["SA", "HT", "PM"] },
   {
-    line: 565,
+    line: 566,
     key: "consultancy.proposals.read_internal_amount",
     allowed: ["SA", "HT", "PM", "FA"],
   },
-  // §10 names PM for the scoped key; SA holds the unscoped one (§5.5 line 201).
-  { line: 566, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
-  // The scope suffix does not change the row: lines 567 and 568 decide alike (§5.7 line 221; HT
+  // §10 names PM for the scoped key; SA holds the unscoped one (§5.5 line 202).
+  { line: 567, key: "projects.members.update:assigned", allowed: ["SA", "PM"] },
+  // The scope suffix does not change the row: lines 567 and 568 decide alike (§5.7 line 222; HT
   // and VC hold it for their side's lines only).
-  { line: 567, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
-  { line: 568, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
-  // §5.7 line 223 also gives PM "R (a)", which §10's holder list leaves out.
-  { line: 569, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
-  { line: 570, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
+  { line: 568, key: "budget.lines.read_internal_cost:assigned", allowed: ["SA", "PM", "FA"] },
+  { line: 569, key: "budget.lines.read_internal_cost", allowed: ["SA", "PM", "FA"] },
+  // §5.7 line 224 also gives PM "R (a)", which §10's holder list leaves out.
+  { line: 570, key: "vendors.quotes.read", allowed: ["SA", "PM", "VC", "FA"] },
+  { line: 571, key: "approvals.decisions.create_on_behalf:assigned", allowed: ["SA", "PM"] },
   {
-    line: 571,
+    line: 572,
     key: "guests.identity_documents.read:assigned",
     allowed: ["RG", "HL"],
     facts: { checks: ["check_in"] },
     grant: true,
   },
   {
-    line: 572,
+    line: 573,
     key: "guests.identity_documents.read",
     allowed: ["SA"],
     facts: { checks: ["break_glass"] },
   },
-  { line: 573, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
-  // §10 still names PM; §5.6 line 212 (Q10) leaves the authorisation to SA alone (AC-13.2).
-  { line: 574, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
+  { line: 574, key: "guests.sensitive.read:assigned", allowed: ["SA", "PM", "RG", "HL"] },
+  // §10 still names PM; §5.6 line 213 (Q10) leaves the authorisation to SA alone (AC-13.2).
+  { line: 575, key: "functions.readiness.authorise_exception:assigned", allowed: ["SA"] },
   {
-    line: 575,
+    line: 576,
     key: "projects.close:assigned",
     allowed: ["SA", "PM"],
     facts: { checks: ["closure_ready"] },
   },
-  { line: 576, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
+  { line: 577, key: "reports.budget_internal.export", allowed: ["SA", "FA"] },
 ];
 
 function member(role: StaffRole, golden: Golden): PolicyPrincipal {
@@ -78,7 +78,7 @@ function allowedRoles(golden: Golden): StaffRole[] {
 }
 
 describe("§10 permission keys as the document spells them", () => {
-  it("§10 lines 561-576: the golden table has every key of the document, in order", () => {
+  it("§10 lines 562-577: the golden table has every key of the document, in order", () => {
     const document = documentTableRows("## 10.", "## 11.");
     expect(GOLDEN.map((golden) => [golden.line, `\`${golden.key}\``])).toEqual(
       document.map((row) => [row.line, row.cells[0]]),

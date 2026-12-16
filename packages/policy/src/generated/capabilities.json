@@ -207,6 +207,48 @@
     ]
   },
   {
+    "id": "admin.hotel_form_contributors.export:all",
+    "module": "admin",
+    "resource": "hotel_form_contributors",
+    "action": "export",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Export — Hotel form contributors (find, export, correct, mask)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "admin.hotel_form_contributors.read:all",
+    "module": "admin",
+    "resource": "hotel_form_contributors",
+    "action": "read",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Read — Hotel form contributors (find, export, correct, mask)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
+    "id": "admin.hotel_form_contributors.update:all",
+    "module": "admin",
+    "resource": "hotel_form_contributors",
+    "action": "update",
+    "scope": "all",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Update — Hotel form contributors (find, export, correct, mask)",
+    "sourceRoles": [
+      "SA"
+    ]
+  },
+  {
     "id": "admin.import_jobs.create:all",
     "module": "admin",
     "resource": "import_jobs",

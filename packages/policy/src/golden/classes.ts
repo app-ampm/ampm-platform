@@ -107,12 +107,12 @@ const CONTACT: ClassGolden = {
     HT: ["hotelSide", "hotelContacts", "hotelContactsUnassigned", "venuesHotelSide"],
     SM: ["hotelSide", "hotelContacts", "hotelContactsUnassigned"],
     VC: ["vendorSide", "vendorContacts", "vendorProfiles"],
-    // §5.3 line 171 gives PM "R" on every hotel's contacts: hotels belong to no wedding.
+    // §5.3 line 172 gives PM "R" on every hotel's contacts: hotels belong to no wedding.
     PM: [
       ...["hotelContacts", "hotelContactsUnassigned", "vendorContacts", "vendorProfiles"],
       ...["venues", "venuesHotelSide", "vehicles"],
     ],
-    // §5.8 line 236 gives HL "R (a)" on vendor contacts, though §4 line 124 does not list vendors.
+    // §5.8 line 237 gives HL "R (a)" on vendor contacts, though §4 line 124 does not list vendors.
     HL: [
       ...["hotelContacts", "vendorContacts", "vendorProfiles", "venues", "venuesHotelSide"],
       "vehicles",
@@ -127,7 +127,7 @@ const BANK_CONTEXTS = {
   assignedVendor: { assigned: true, side: "vendor" },
   bankDetails: on(ROWS.bankDetails, { side: "vendor" }), // 238: SA R, FA RU; VC none (notes.ts)
   vendorProfiles: on(ROWS.vendorProfiles, { side: "vendor", assigned: true }), // 235: VC CRUD
-  accountsBilling: on(ROWS.accounts, { fields: ["billing"] }), // §5.2 line 155: FA "RU billing"
+  accountsBilling: on(ROWS.accounts, { fields: ["billing"] }), // §5.2 line 156: FA "RU billing"
 } satisfies Record<string, ClassContext>;
 
 const SENSITIVE_CONTEXTS = {

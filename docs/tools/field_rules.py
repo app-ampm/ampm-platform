@@ -543,6 +543,11 @@ TABLES["hotel_info_request_people"] = T(
                  automation="Ends the person's sessions and frees their place among maxPeople"),
     removed_by=F(editor="SYS (acting user)", required="With removed_at", validation="references users"),
     last_seen_at=F(editor=SYS, required="Optional", automation="Written at most once a minute"),
+    masked_at=F(editor="SA", required="When the Super Admin masks the person",
+                validation="CHECK hotel_info_request_people_masked_cleared",
+                automation="Empties the name, designation and phone, removes the person and clears their codes', "
+                           "consents' and change log's personal values; cannot be undone"),
+    masked_by=F(editor="SYS (acting user)", required="With masked_at", validation="references users"),
 )
 TABLES["hotel_info_request_challenges"] = T(
     "Hotel intake", SYS, "INTERNAL",

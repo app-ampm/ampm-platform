@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-15 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-16 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -22,7 +22,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 20 | 132 | 61 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 13 | 143 | 55 | 94 | 4 |
-| C — Hotel intelligence | 19 | 279 | 85 | 115 | 33 |
+| C — Hotel intelligence | 19 | 281 | 85 | 115 | 33 |
 | D — Hotel consultancy | 6 | 73 | 28 | 68 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **126** | **1361** | **549** | **686** | **132** |
+| **Total** | **126** | **1363** | **549** | **686** | **132** |
 
-Fields by visibility class: CLIENT 653, INTERNAL 481, Other (per record, recipient or parent) 62, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 653, INTERNAL 483, Other (per record, recipient or parent) 62, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -847,6 +847,8 @@ Created at stage: **Hotel intake** · Default editor: SYS · Default visibility:
 | `removed_at` | timestamp (UTC); AMPM removed the person: their sessions end and their place is freed |  | SA; HT | INTERNAL | When AMPM removes the person | Ends the person's sessions and frees their place among maxPeople |
 | `removed_by` | references users |  | SYS (acting user) | INTERNAL | With removed_at | — |
 | `last_seen_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | Written at most once a minute |
+| `masked_at` | CHECK hotel_info_request_people_masked_cleared |  | SA | INTERNAL | When the Super Admin masks the person | Empties the name, designation and phone, removes the person and clears their codes', consents' and change log's personal values; cannot be undone |
+| `masked_by` | references users |  | SYS (acting user) | INTERNAL | With masked_at | — |
 
 ### `hotel_info_request_challenges`
 

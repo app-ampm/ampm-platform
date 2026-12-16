@@ -472,6 +472,8 @@ C,hotel_info_request_people,Hotel intake,code_delivery,string,,"sms, screen",one
 C,hotel_info_request_people,Hotel intake,removed_at,datetime,,,timestamp (UTC); AMPM removed the person: their sessions end and their place is freed,SA; HT,INTERNAL,When AMPM removes the person,Ends the person's sessions and frees their place among maxPeople,"D-189, D-172, D-180"
 C,hotel_info_request_people,Hotel intake,removed_by,uuid,,,references users,SYS (acting user),INTERNAL,With removed_at,—,"D-189, D-172, D-180"
 C,hotel_info_request_people,Hotel intake,last_seen_at,datetime,,,timestamp (UTC),SYS,INTERNAL,Optional,Written at most once a minute,"D-189, D-172, D-180"
+C,hotel_info_request_people,Hotel intake,masked_at,datetime,,,CHECK hotel_info_request_people_masked_cleared,SA,INTERNAL,When the Super Admin masks the person,"Empties the name, designation and phone, removes the person and clears their codes', consents' and change log's personal values; cannot be undone","D-189, D-172, D-180"
+C,hotel_info_request_people,Hotel intake,masked_by,uuid,,,references users,SYS (acting user),INTERNAL,With masked_at,—,"D-189, D-172, D-180"
 C,hotel_info_request_challenges,Hotel intake,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"D-189, D-174, D-180"
 C,hotel_info_request_challenges,Hotel intake,request_id,uuid,FK,,references hotel_info_requests,SYS,INTERNAL,At creation,—,"D-189, D-174, D-180"
 C,hotel_info_request_challenges,Hotel intake,link_generation,int,,,"integer, 1 or more: the request's token_generation when the code was issued",SYS,INTERNAL,System,A reissued link ends the challenge and its session; a code SMS names it for the send gate,"D-189, D-174, D-180"

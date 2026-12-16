@@ -12,23 +12,23 @@ import type { RowName } from "./record-rows";
  * DOCUMENT_RESOURCES["functions.readiness"]?.section; // "5.6"
  */
 export const DOCUMENT_RESOURCES: Readonly<Record<string, RowName>> = {
-  // Lines 561-563: the hotel profile, rate card and contact rows of §5.3 (lines 169, 173, 171).
+  // Lines 562-564: the hotel profile, rate card and contact rows of §5.3 (lines 170, 174, 172).
   "hotels.profiles": { section: "5.3", label: "Hotel profiles, client fields" },
   "hotels.rate_cards": { section: "5.3", label: "Rate cards and rate items" },
   "hotels.contacts": { section: "5.3", label: "Hotel contacts" },
   // consultancy.proposals needs no bridge: feature 10.4 curated the §5.4 "Hotel proposals, client
   // amounts" row's resource to `proposals`, so `consultancy.proposals.*` resolves directly (the internal
   // total is reached through that row's `read_internal_amount` alias).
-  // Line 566: adding or removing members on a project is the §5.5 staff members row (line 201).
+  // Line 567: adding or removing members on a project is the §5.5 staff members row (line 202).
   "projects.members": { section: "5.5", label: "Project members, staff" },
-  // Lines 567-568: budget lines are the §5.7 row of line 220; `read_internal_cost` reads line 221.
+  // Lines 568-569: budget lines are the §5.7 row of line 221; `read_internal_cost` reads line 222.
   "budget.lines": { section: "5.7", label: "Budget lines, client-facing amounts" },
-  // Line 573: allergies and accessibility needs are the §5.10 sensitive fields (line 267).
+  // Line 574: allergies and accessibility needs are the §5.10 sensitive fields (line 268).
   "guests.sensitive": {
     section: "5.10",
     label: "Guest sensitive fields (allergies, accessibility)",
   },
-  // Line 574: authorising a readiness exception is the §5.6 decision of line 212.
+  // Line 575: authorising a readiness exception is the §5.6 decision of line 213.
   "functions.readiness": {
     section: "5.6",
     label: "Readiness exceptions (Q10: Eva's authorised personnel only)",
