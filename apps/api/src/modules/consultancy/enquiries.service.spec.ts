@@ -15,6 +15,7 @@ import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { makeEnquiryRow } from "./enquiry.fixtures.js";
 import { EnquiriesService } from "./enquiries.service.js";
+import type { EnquiryNotices } from "./enquiry-notices.js";
 import { BookingMilestonesRepository } from "./booking-milestones.repository.js";
 
 function makeRow(over: Partial<EnquiryRow> = {}): EnquiryRow {
@@ -97,8 +98,19 @@ function build(row: EnquiryRow = makeRow(), events: EnquiryEventRow[] = []) {
     { warn: vi.fn() } as unknown as AppLogger,
     // Who may hold an enquiry has its own spec (enquiry-assignment.spec.ts).
     { assertAssignable: vi.fn(async () => undefined) } as unknown as EnquiriesService["assignment"],
+    // The assignment notice has its own spec (enquiry-assignment-notice.spec.ts).
+    { assigned: vi.fn(async () => undefined) } as unknown as EnquiryNotices,
   );
-  return { service, repo, eventsRepo, audit, notifications, config, agreements, milestones };
+  return {
+    service,
+    repo,
+    eventsRepo,
+    audit,
+    notifications,
+    config,
+    agreements,
+    milestones,
+  };
 }
 
 describe("EnquiriesService.transition", () => {

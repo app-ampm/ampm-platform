@@ -7,6 +7,7 @@ import { EventBus } from "../../jobs/event-bus.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
+import type { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 
@@ -112,6 +113,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   const bus = { emit: vi.fn(async () => undefined) };
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
   const logger = { warn: vi.fn() };
+  const notices = { submitted: vi.fn(async () => undefined) };
   const service = new EnquiriesClientService(
     enquiries as unknown as EnquiriesRepository,
     events as unknown as EnquiryEventsRepository,
@@ -119,8 +121,9 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
     bus as unknown as EventBus,
     prisma as unknown as PrismaService,
     logger as unknown as AppLogger,
+    notices as unknown as EnquiryNotices,
   );
-  return { service, enquiries, hotels, bus, events };
+  return { service, enquiries, hotels, bus, events, notices };
 }
 
 describe("EnquiriesClientService.requestAssistance", () => {
@@ -158,6 +161,15 @@ describe("EnquiriesClientService.requestAssistance", () => {
     expect(result.kind).toBe("enquiry");
     expect(hotels.requireHotelInReach).toHaveBeenCalledOnce();
     expect(enquiries.create).toHaveBeenCalledOnce();
+  });
+
+  it("tells the Hotel team about a new enquiry, and only a new one (Flow 2, D-203)", async () => {
+    const fresh = build();
+    await fresh.service.requestAssistance(client("client", entitlements()), request);
+    expect(fresh.notices.submitted).toHaveBeenCalledWith(makeRow().id);
+    const again = build({ findOpenForAccountHotel: vi.fn(async () => makeRow()) });
+    await again.service.requestAssistance(client("client", entitlements()), request);
+    expect(again.notices.submitted).not.toHaveBeenCalled();
   });
 
   it("is idempotent: an existing open enquiry for the hotel is returned, not duplicated (AC-26)", async () => {

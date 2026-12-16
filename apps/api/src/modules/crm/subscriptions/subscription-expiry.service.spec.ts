@@ -26,13 +26,19 @@ function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
       status = to;
       return 1;
     }),
-    accountClientUserIds: vi.fn(async () => []),
+    accountClientUserIds: vi.fn(async () => ["client-1"]),
+    accountSalesUserIds: vi.fn(async () => ["sales-1"]),
   };
+  const queue = vi.fn(
+    async (_n: { recipientId: string; templateKey: string; entityId: string }) => ({
+      suppressed: false,
+    }),
+  );
   const service = new SubscriptionExpiryService(
     subscriptions as unknown as SubscriptionsRepository,
     { record } as unknown as AuditService,
-    {} as PrincipalService,
-    {} as NotificationService,
+    { invalidateEntitlements: vi.fn() } as unknown as PrincipalService,
+    { queue } as unknown as NotificationService,
     { get: vi.fn(async () => ({ expiryNoticeDays: 30 })) } as unknown as ConfigService,
     { $transaction: (fn: (tx: unknown) => unknown) => fn({}) } as unknown as PrismaService,
     {} as JobQueue,
@@ -40,7 +46,8 @@ function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
     {} as Env,
   );
   const audited = () => record.mock.calls.map(([event]) => [event.before, event.after]);
-  return { service, audited, current: () => status };
+  const told = () => queue.mock.calls.map(([n]) => [n.recipientId, n.templateKey, n.entityId]);
+  return { service, audited, told, current: () => status };
 }
 
 describe("SubscriptionExpiryService moves (permission-matrix §7, D-202)", () => {
@@ -66,5 +73,20 @@ describe("SubscriptionExpiryService moves (permission-matrix §7, D-202)", () =>
     await service.runSweep();
     expect(current()).toBe("expiring");
     expect(audited()).toEqual([[{ status: "active" }, { status: "expiring" }]]);
+  });
+
+  it("tells the client and the account's Sales, each about their own subject (Flow 12, D-203)", async () => {
+    const expiring = harness("active", "notice");
+    await expiring.service.runSweep();
+    expect(expiring.told()).toEqual([
+      ["client-1", "subscription.expiring", "client-1"],
+      ["sales-1", "subscription.expiring.sales", "account-1"],
+    ]);
+    const expired = harness("expiring", "expiry");
+    await expired.service.runSweep();
+    expect(expired.told()).toEqual([
+      ["client-1", "subscription.expired", "client-1"],
+      ["sales-1", "subscription.expired.sales", "account-1"],
+    ]);
   });
 });

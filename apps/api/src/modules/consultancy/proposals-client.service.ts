@@ -9,7 +9,8 @@ import {
 
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
-import { EnquiriesRepository } from "./enquiries.repository.js";
+import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
+import { EnquiryNotices } from "./enquiry-notices.js";
 import { type ProposalRow, ProposalsRepository } from "./proposals.repository.js";
 import { ProposalsService } from "./proposals.service.js";
 import { toProposalClientView } from "./proposals.view.js";
@@ -27,6 +28,7 @@ export class ProposalsClientService {
     private readonly proposals: ProposalsRepository,
     private readonly enquiries: EnquiriesRepository,
     private readonly service: ProposalsService,
+    private readonly notices: EnquiryNotices,
   ) {}
 
   async listForEnquiry(
@@ -53,6 +55,8 @@ export class ProposalsClientService {
     const { userId, accountId } = await this.account(principal, true);
     const proposal = await this.requireOwnShared(id, accountId);
     await this.service.decide(proposal, userId, accountId, request.decision);
+    const enquiry = await this.requireOwnEnquiry(proposal.enquiryId, accountId);
+    await this.notices.decided(enquiry.id, enquiry.assignedUserId, request.decision); // Flow 2 (D-203)
     return toProposalClientView(await this.requireOwnShared(id, accountId));
   }
 
@@ -65,9 +69,10 @@ export class ProposalsClientService {
     return row;
   }
 
-  private async requireOwnEnquiry(enquiryId: string, accountId: string): Promise<void> {
+  private async requireOwnEnquiry(enquiryId: string, accountId: string): Promise<EnquiryRow> {
     const enquiry = await this.enquiries.findByIdForAccount(enquiryId, accountId);
     if (!enquiry) throw errors.notFound();
+    return enquiry;
   }
 
   private async account(

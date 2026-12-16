@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { EnquiryLookupModule } from "../../consultancy/enquiry-lookup.module.js";
+import { NotificationModule } from "../../admin/notification/notification.module.js";
 import { DocumentsModule } from "../../documents/documents.module.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
 import { AgreementSignedCopyService } from "./agreement-signed-copy.service.js";
@@ -26,7 +27,7 @@ import { ServiceTypesService } from "./service-types.service.js";
  * An agreement signed outside the app keeps its signed copy through Module N's DocumentsService (B→N).
  */
 @Module({
-  imports: [PolicyModule, EnquiryLookupModule, DocumentsModule],
+  imports: [PolicyModule, EnquiryLookupModule, DocumentsModule, NotificationModule],
   controllers: [
     ServiceAgreementsController,
     ServiceAgreementsClientController,

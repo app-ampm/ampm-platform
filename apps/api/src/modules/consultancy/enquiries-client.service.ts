@@ -24,6 +24,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
 import { HotelsService } from "../hotels/hotels.service.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
+import { EnquiryNotices } from "./enquiry-notices.js";
 import {
   EnquiriesRepository,
   type EnquiryRow,
@@ -48,6 +49,7 @@ export class EnquiriesClientService {
     private readonly bus: EventBus,
     private readonly prisma: PrismaService,
     private readonly logger: AppLogger,
+    private readonly notices: EnquiryNotices,
   ) {}
 
   async requestAssistance(
@@ -88,7 +90,9 @@ export class EnquiriesClientService {
     request: HotelEnquiryCreateRequest,
   ): Promise<EnquiryRow> {
     try {
-      return await this.create(accountId, userId, request);
+      const row = await this.create(accountId, userId, request);
+      await this.notices.submitted(row.id); // Flow 2: the Hotel team's queue (D-203)
+      return row;
     } catch (error) {
       if (!isOpenEnquiryConflict(error)) throw error;
       const existing = await this.enquiries.findOpenForAccountHotel(accountId, request.hotelId);
