@@ -12,6 +12,7 @@ export * from "./health";
 export * from "./staff-users";
 export * from "./identity";
 export * from "./notification";
+export * from "./notification-preferences";
 export * from "./field-note";
 export * from "./leads";
 export * from "./lead-demo"; // a lead's demo access (TW-11 Grant demo, D-205)

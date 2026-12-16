@@ -191,6 +191,14 @@ export * from "./offline";
 export { createI18n, en } from "./i18n";
 export type { Locale } from "./i18n";
 
+export {
+  isMandatoryEvent,
+  NOTIFICATION_TOPICS,
+  topicOfEvent,
+  topicsFor,
+  WHATSAPP_CONSENT_NOTICE,
+} from "./notification/topics";
+export type { NotificationAudience, NotificationTopic } from "./notification/topics";
 export { renderString, renderTemplate } from "./notification/render";
 export type {
   ExternalChannel,

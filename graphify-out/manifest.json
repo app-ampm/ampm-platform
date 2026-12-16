@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768511,
-    "ast_hash": "b61bdcb8803a4607e2971c0deae00097",
+    "mtime": 1797440883.0785115,
+    "seen": 1797441728.1336598,
+    "ast_hash": "769988bf7295aff8a55b1dd0cee703d4",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "docs/permission-matrix.md": {
-    "mtime": 1797438613.8225694,
-    "seen": 1797439105.1047502,
-    "ast_hash": "3f41d5ebf0e775f682d918d798890545",
+    "mtime": 1797440883.079008,
+    "seen": 1797441728.133853,
+    "ast_hash": "b56159d2f77341f90c1f98002f7e9350",
     "semantic_hash": ""
   },
   "docs/requirements-audit.md": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797438768.4605048,
-    "seen": 1797439105.093228,
-    "ast_hash": "7c5b5e7c8e274e374845df143ad5e0f8",
+    "mtime": 1797440860.7134166,
+    "seen": 1797441728.121809,
+    "ast_hash": "37a2c79c88acd687bbeee7a59dc22a58",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -432,9 +432,9 @@
     "semantic_hash": "e9f794876d725a7d044d809b6f470d76"
   },
   "packages/core/src/index.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768167,
-    "ast_hash": "04340f3c9d9b9ae05d4313d660f5533e",
+    "mtime": 1797440688.683979,
+    "seen": 1797441728.1229792,
+    "ast_hash": "5c098717103fdb0845a7586e5d76b2c7",
     "semantic_hash": ""
   },
   "packages/core/tsconfig.json": {
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1797421634.7553282,
-    "seen": 1797422424.033967,
-    "ast_hash": "074f06a6d30d749edf40b15af34682cd",
+    "mtime": 1797440688.6699452,
+    "seen": 1797441728.124953,
+    "ast_hash": "1532649c415e8441081561b26c0ead04",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -1770,8 +1770,8 @@
     "semantic_hash": ""
   },
   "packages/policy/src/generated/matrix.json": {
-    "mtime": 1797438614.0044112,
-    "seen": 1797439105.097248,
+    "mtime": 1797440883.2941022,
+    "seen": 1797441728.12608,
     "ast_hash": "f4b7f6b33466f64fc9d44dfb7187e04d",
     "semantic_hash": ""
   },
@@ -2526,27 +2526,27 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.module.ts": {
-    "mtime": 1797438738.371202,
-    "seen": 1797439105.055242,
-    "ast_hash": "7d254b87812e3719f9eee8133ed371d5",
+    "mtime": 1797440796.494015,
+    "seen": 1797441728.082908,
+    "ast_hash": "1a183d2af9257282ad5bf74d270a840b",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.repository.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766902,
-    "ast_hash": "77f0cbf4851d14efee7f987227161eb6",
+    "mtime": 1797440823.253923,
+    "seen": 1797441728.082929,
+    "ast_hash": "8b6f9b650c22401e5ee7665da52db357",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.service.spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766903,
-    "ast_hash": "009532c03329aafc1de4fbabfc27cfd8",
+    "mtime": 1797440902.0849576,
+    "seen": 1797441728.0829499,
+    "ast_hash": "c8492963d874b3ce8d5e6bbb17adbae8",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.service.ts": {
-    "mtime": 1797438709.7338662,
-    "seen": 1797439105.055329,
-    "ast_hash": "32ea248f4bdffa1a09bf457c6bbd2266",
+    "mtime": 1797440823.25357,
+    "seen": 1797441728.0829499,
+    "ast_hash": "4e8708e913b7ad5e8d24550d46cf4d97",
     "semantic_hash": ""
   },
   "apps/api/test/notifications.e2e-spec.ts": {
@@ -2664,8 +2664,8 @@
     "semantic_hash": ""
   },
   "packages/policy/src/generated/capabilities.json": {
-    "mtime": 1797438614.0062063,
-    "seen": 1797439105.097248,
+    "mtime": 1797440883.295744,
+    "seen": 1797441728.12608,
     "ast_hash": "398283829fb14d5daca9a88cb233e3a4",
     "semantic_hash": ""
   },
@@ -10494,9 +10494,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/notification-fakes.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767309,
-    "ast_hash": "f098c922957caf5e6dd5086963719504",
+    "mtime": 1797440828.255097,
+    "seen": 1797441728.09641,
+    "ast_hash": "3fa1004e84ca77ae142b1e3cd03b3765",
     "semantic_hash": ""
   },
   "apps/api/test/partition-maintenance.e2e-spec.ts": {
@@ -18051,6 +18051,72 @@
     "mtime": 1797439724.2040064,
     "seen": 1797440182.4333959,
     "ast_hash": "1db65fed1c560e1491c4fb6b3ffb87b9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-preferences.controller.ts": {
+    "mtime": 1797440792.8628693,
+    "seen": 1797441728.082782,
+    "ast_hash": "fd4a668c1dbe95db490081f65d127490",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-preferences.repository.ts": {
+    "mtime": 1797440780.1095257,
+    "seen": 1797441728.082783,
+    "ast_hash": "ffb0f29a2dd9776e152f47cf0628ec50",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-preferences.service.ts": {
+    "mtime": 1797440960.3170016,
+    "seen": 1797441728.0827851,
+    "ast_hash": "cb73f1be34446dee60f930c2a1485bac",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-routing.spec.ts": {
+    "mtime": 1797440902.0883913,
+    "seen": 1797441728.0827851,
+    "ast_hash": "2a0b359be7f30a79773de284ce42abb8",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-routing.ts": {
+    "mtime": 1797440823.2381902,
+    "seen": 1797441728.082786,
+    "ast_hash": "caee7d956db2fd440b013fe9ec6e3b1e",
+    "semantic_hash": ""
+  },
+  "apps/api/test/notification-preferences.e2e-spec.ts": {
+    "mtime": 1797440960.3899522,
+    "seen": 1797441728.096411,
+    "ast_hash": "2ae2a4762992fcd509aac887faf4506c",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-notification-preferences.test.ts": {
+    "mtime": 1797440860.7096937,
+    "seen": 1797441728.121162,
+    "ast_hash": "fd222bc82762cc546769923bda1314c0",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-notification-preferences.ts": {
+    "mtime": 1797440860.7055326,
+    "seen": 1797441728.121163,
+    "ast_hash": "6fb36136c70782546ea670894dcc6228",
+    "semantic_hash": ""
+  },
+  "packages/core/src/notification/topics.test.ts": {
+    "mtime": 1797440688.687635,
+    "seen": 1797441728.123107,
+    "ast_hash": "b01878bdc63a41efe7505af79079ab93",
+    "semantic_hash": ""
+  },
+  "packages/core/src/notification/topics.ts": {
+    "mtime": 1797440960.428489,
+    "seen": 1797441728.123107,
+    "ast_hash": "8a044b1283290dbee8b49c3189aa4ab6",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/notification-preferences.ts": {
+    "mtime": 1797440679.0497606,
+    "seen": 1797441728.1250718,
+    "ast_hash": "bc2b3c0da9c06741ff19dc0623bd8605",
     "semantic_hash": ""
   }
 }

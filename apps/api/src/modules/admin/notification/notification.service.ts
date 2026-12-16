@@ -27,6 +27,7 @@ import {
   type NotificationResult,
 } from "./notification.adapter.js";
 import { gateRefOf, renderVariablesOf, storedDataOf } from "./notification-data.js";
+import { recipientChannel } from "./notification-routing.js";
 import {
   NotificationRepository,
   type NotificationRow,
@@ -168,7 +169,8 @@ export function toNotificationView(row: NotificationRow): NotificationView {
 }
 
 /**
- * Module A notifications. `queue` applies the recipient's channel preference, writes a `queued`
+ * Module A notifications. `queue` routes the notice by the recipient's preferences and WhatsApp
+ * opt-in (`recipientChannel`, D-211), writes a `queued`
  * row and enqueues the send job; the job renders the message, delivers an in-app notification by
  * marking it delivered (the readable row is the delivery) and every other channel through the
  * provider-neutral adapter, advancing the status. Idempotent: the send job is keyed on the row id
@@ -213,17 +215,12 @@ export class NotificationService implements OnModuleInit {
 
   async queue(input: QueueNotification): Promise<QueueResult> {
     checkExternal(input);
-    if (
-      input.recipientType === "user" &&
-      input.required !== true &&
-      !(await this.repository.isChannelEnabled(input.recipientId, input.eventType, input.channel))
-    ) {
-      return { suppressed: true };
-    }
+    const channel = await recipientChannel(input, this.repository);
+    if (channel === null) return { suppressed: true };
     const row = await this.repository.create({
       recipientType: input.recipientType,
       recipientId: input.recipientId,
-      channel: input.channel,
+      channel,
       templateKey: input.templateKey,
       entityType: input.entityType ?? null,
       entityId: input.entityId ?? null,

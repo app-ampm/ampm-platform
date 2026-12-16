@@ -30,6 +30,8 @@ export const TEMPLATES = CONFIG_REGISTRY["notification.templates"].default;
 export class FakeNotificationRepository extends NotificationRepository {
   readonly rows = new Map<string, NotificationRow>();
   readonly disabled = new Set<string>();
+  /** Users who opted in to WhatsApp (U-10). */
+  readonly whatsappOptedIn = new Set<string>();
   recipientEmailValue: string | null = "recipient@example.com";
   recipientPhoneValue: string | null = "+919876543210";
   private seq = 0;
@@ -83,6 +85,10 @@ export class FakeNotificationRepository extends NotificationRepository {
 
   async isChannelEnabled(userId: string, eventType: string, channel: string): Promise<boolean> {
     return !this.disabled.has(`${userId}|${eventType}|${channel}`);
+  }
+
+  async isWhatsappOptedIn(userId: string): Promise<boolean> {
+    return this.whatsappOptedIn.has(userId);
   }
 
   async recipientEmail(): Promise<string | null> {
