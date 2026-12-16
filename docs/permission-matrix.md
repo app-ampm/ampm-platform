@@ -146,6 +146,7 @@ Legend: **C** create, **R** read, **U** update, **D** delete (soft), **A** appro
 | Audit log | RX | — | — | R (a) | — | — | — | — | R finance entities |
 | Import jobs | CR | — | CR hotels | CR (a) guests | — | CR vendors | CR (a) guests | — | — |
 | Notifications log | R | R (o) | R (o) | R (o) | R (o) | R (o) | R (o) | R (o) | R (o) |
+| Hotel form contributors (find, export, correct, mask) | RUX | — | — | — | — | — | — | — | — |
 
 ### 5.2 CRM and commercial
 

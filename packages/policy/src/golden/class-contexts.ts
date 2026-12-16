@@ -26,7 +26,7 @@ export interface ClassGolden {
  * A context read through one row of §5, with the facts the row's cell needs.
  *
  * @example
- * on(ROWS.functions, { assigned: true, fields: ["theme"] }); // CD's §5.6 cell, line 208
+ * on(ROWS.functions, { assigned: true, fields: ["theme"] }); // CD's §5.6 cell, line 209
  */
 export const on = (resource: string, facts: ClassContext = {}): ClassContext => ({
   ...facts,
@@ -81,5 +81,5 @@ export const ROWS = {
   support: "guests.guest_support_requests", // 273
   vehicles: "rooms.vehicles_transfers_passengers", // 283
   incidents: "tasks.incidents", // 301
-  accounts: "crm.accounts", // §5.2 line 155
+  accounts: "crm.accounts", // §5.2 line 156
 } as const;

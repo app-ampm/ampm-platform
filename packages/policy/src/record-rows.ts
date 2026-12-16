@@ -41,36 +41,36 @@ const WEDDING_PROJECTS: RowName = {
  * RECORD_ROWS.find((entry) => entry.row.label === "Close the project")?.record?.section; // "5.5"
  */
 export const RECORD_ROWS: readonly RecordRow[] = [
-  // §5.6 line 212 authorises an exception on a readiness checklist item (line 211), which turns
+  // §5.6 line 213 authorises an exception on a readiness checklist item (line 212), which turns
   // `exception` with `exception_authorised_by` (data-model.md line 2136; AC-13.2, line 926).
   {
     row: { section: "5.6", label: "Readiness exceptions (Q10: Eva's authorised personnel only)" },
     record: { section: "5.6", label: "Readiness checklist items" },
   },
-  // §5.6 line 213 sets a function's `status` (line 208; data-model.md line 1120).
+  // §5.6 line 214 sets a function's `status` (line 209; data-model.md line 1120).
   {
     row: { section: "5.6", label: "Function status (planned, confirmed, cancelled)" },
     record: { section: "5.6", label: "Functions" },
   },
-  // §5.9 line 257 records the client's decision on an approval (line 256), as an
+  // §5.9 line 258 records the client's decision on an approval (line 257), as an
   // `approval_decisions` row with `recorded_on_behalf_by` (data-model.md line 1551).
   {
     row: { section: "5.9", label: "Approval decisions, on the client's behalf with evidence" },
     record: { section: "5.9", label: "Approvals, submit for decision" },
   },
-  // §5.14 line 308 sets a document's `visibility` (line 307; data-model.md line 2034).
+  // §5.14 line 309 sets a document's `visibility` (line 308; data-model.md line 2034).
   {
     row: { section: "5.14", label: "Set client visibility on a document" },
     record: { section: "5.14", label: "Documents on records the role can reach" },
   },
-  // §5.15 lines 319 and 320 close and archive the wedding of §5.5 line 198 (`closed_at` and
+  // §5.15 lines 320 and 321 close and archive the wedding of §5.5 line 199 (`closed_at` and
   // `archived_at`, data-model.md lines 1051 and 1052).
   { row: { section: "5.15", label: "Close the project" }, record: WEDDING_PROJECTS },
   {
     row: { section: "5.15", label: "Archive the project after the window (Q23)" },
     record: WEDDING_PROJECTS,
   },
-  // §5.15 line 321 approves a deletion the retention job proposed (§8 line 531): identity
+  // §5.15 line 322 approves a deletion the retention job proposed (§8 line 532): identity
   // documents, guest data or leads, so no one row's record.
   {
     row: {

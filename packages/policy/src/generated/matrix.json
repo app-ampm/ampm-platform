@@ -595,6 +595,47 @@
       "exclusions": []
     },
     {
+      "section": "5.1",
+      "module": "admin",
+      "resource": "hotel_form_contributors",
+      "label": "Hotel form contributors (find, export, correct, mask)",
+      "provisional": false,
+      "cells": {
+        "SA": "RUX",
+        "SM": "—",
+        "HT": "—",
+        "PM": "—",
+        "CD": "—",
+        "VC": "—",
+        "RG": "—",
+        "HL": "—",
+        "FA": "—"
+      },
+      "grants": {
+        "SA": [
+          {
+            "actions": [
+              "read",
+              "update",
+              "export"
+            ],
+            "scope": "all",
+            "conditions": []
+          }
+        ],
+        "SM": [],
+        "HT": [],
+        "PM": [],
+        "CD": [],
+        "VC": [],
+        "RG": [],
+        "HL": [],
+        "FA": []
+      },
+      "aliases": [],
+      "exclusions": []
+    },
+    {
       "section": "5.2",
       "module": "crm",
       "resource": "leads",
