@@ -315,33 +315,38 @@ enum HotelParallelFunctions {
 /// subject (`ampm:<id>`) maps a token the API minted back to it. The credential columns are SECRET and
 /// never serialised.
 model User {
-  id                String     @id @default(uuid(7)) @db.Uuid
-  userType          UserType   @map("user_type")
-  name              String     @db.VarChar(255)
+  id                     String     @id @default(uuid(7)) @db.Uuid
+  userType               UserType   @map("user_type")
+  name                   String     @db.VarChar(255)
   /// Unique only among LIVE rows: a partial unique index (WHERE deleted_at IS NULL) lets a person be
   /// re-created after a soft delete (B9). Prisma cannot express a partial unique, so it is a raw SQL
   /// migration (like the Q5 side index) and not an @unique here.
-  email             String     @db.VarChar(255)
-  phone             String?    @db.VarChar(32)
-  status            UserStatus @default(invited)
+  email                  String     @db.VarChar(255)
+  phone                  String?    @db.VarChar(32)
+  status                 UserStatus @default(invited)
   /// The sign-in subject (the token's `sub`: `ampm:<id>`, `local:…` in development); null until activated.
-  identitySubject   String?    @unique @map("identity_subject") @db.VarChar(255)
+  identitySubject        String?    @unique @map("identity_subject") @db.VarChar(255)
   /// Mandatory for staff (A-13); enforced by the identity service, mirrored here for reporting.
-  mfaEnabled        Boolean    @default(false) @map("mfa_enabled")
-  lastLoginAt       DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  mfaEnabled             Boolean    @default(false) @map("mfa_enabled")
+  lastLoginAt            DateTime?  @map("last_login_at") @db.Timestamptz(6)
   /// PHC-format Argon2id hash; null until the account sets a password at activation.
-  passwordHash      String?    @map("password_hash") @db.VarChar(255)
-  passwordChangedAt DateTime?  @map("password_changed_at") @db.Timestamptz(6)
+  passwordHash           String?    @map("password_hash") @db.VarChar(255)
+  passwordChangedAt      DateTime?  @map("password_changed_at") @db.Timestamptz(6)
   /// The confirmed authenticator secret, AES-256-GCM under AUTH_ENCRYPTION_KEY.
-  totpSecretEnc     String?    @map("totp_secret_enc")
+  totpSecretEnc          String?    @map("totp_secret_enc")
   /// A secret shown for enrolment and not yet confirmed with a code.
-  totpPendingEnc    String?    @map("totp_pending_enc")
-  totpConfirmedAt   DateTime?  @map("totp_confirmed_at") @db.Timestamptz(6)
+  totpPendingEnc         String?    @map("totp_pending_enc")
+  totpConfirmedAt        DateTime?  @map("totp_confirmed_at") @db.Timestamptz(6)
   /// The time step of the last accepted code: a code is never accepted twice.
-  totpLastStep      Int?       @map("totp_last_step")
+  totpLastStep           Int?       @map("totp_last_step")
   /// Consecutive wrong authenticator or recovery codes; only a correct code clears it, and at 20 the
   /// account is locked for an administrator (D-142). Passwords are throttled per email and client instead.
-  failedCodes       Int        @default(0) @map("failed_codes")
+  failedCodes            Int        @default(0) @map("failed_codes")
+  /// A client's WhatsApp opt-in (U-10, D-211): when they agreed, and to which version of the notice
+  /// (`WHATSAPP_CONSENT_NOTICE`); both null when they have not, or have opted out. The audit log keeps
+  /// every change.
+  whatsappOptInAt        DateTime?  @map("whatsapp_opt_in_at") @db.Timestamptz(6)
+  whatsappConsentVersion String?    @map("whatsapp_consent_version") @db.VarChar(64)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

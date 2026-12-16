@@ -9,6 +9,9 @@ import {
   type NotificationAdapter,
   type NotificationAdapters,
 } from "./notification.adapter.js";
+import { NotificationPreferencesController } from "./notification-preferences.controller.js";
+import { NotificationPreferencesRepository } from "./notification-preferences.repository.js";
+import { NotificationPreferencesService } from "./notification-preferences.service.js";
 import { NotificationController } from "./notification.controller.js";
 import { NotificationRepository, PrismaNotificationRepository } from "./notification.repository.js";
 import { NotificationService } from "./notification.service.js";
@@ -73,7 +76,11 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
  * `/me/notifications` (OwnNotificationsController, D-209).
  */
 @Module({
-  controllers: [NotificationController, OwnNotificationsController],
+  controllers: [
+    NotificationController,
+    OwnNotificationsController,
+    NotificationPreferencesController,
+  ],
   providers: [
     { provide: NotificationRepository, useClass: PrismaNotificationRepository },
     {
@@ -83,6 +90,8 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
     },
     NotificationService,
     OwnNotificationsRepository,
+    NotificationPreferencesRepository,
+    NotificationPreferencesService,
     OwnNotificationsService,
     StaffAlertRecipients,
   ],

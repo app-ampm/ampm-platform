@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  isMandatoryEvent,
+  NOTIFICATION_TOPICS,
+  topicOfEvent,
+  topicsFor,
+  WHATSAPP_CONSENT_NOTICE,
+} from "./topics";
+
+describe("notification topics", () => {
+  it("puts every event type in one topic at most", () => {
+    const all = NOTIFICATION_TOPICS.flatMap((topic) => topic.eventTypes);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("gives a client their account, plan, requests and agreements, and the team its own", () => {
+    expect(topicsFor("client").map((topic) => topic.key)).toEqual([
+      "account",
+      "plan",
+      "requests",
+      "agreements",
+    ]);
+    expect(topicsFor("staff").map((topic) => topic.key)).toEqual([
+      "account",
+      "enquiries",
+      "leads",
+      "client_plans",
+      "milestones",
+      "hotel_data",
+      "system",
+    ]);
+  });
+
+  it("offers WhatsApp to clients only", () => {
+    const withWhatsapp = NOTIFICATION_TOPICS.filter((topic) => topic.channels.includes("whatsapp"));
+    expect(withWhatsapp.every((topic) => topic.audiences.join() === "client")).toBe(true);
+  });
+
+  it("locks account, plan and system notices on, and leaves the rest to the person", () => {
+    expect(isMandatoryEvent("auth.client_otp")).toBe(true);
+    expect(isMandatoryEvent("subscription.expired")).toBe(true);
+    expect(isMandatoryEvent("system.disk_space")).toBe(true);
+    expect(isMandatoryEvent("enquiry.status_changed")).toBe(false);
+    expect(isMandatoryEvent("hotel_form.link")).toBe(false);
+    expect(topicOfEvent("crm.follow_up_due")?.key).toBe("leads");
+  });
+
+  it("versions the WhatsApp notice", () => {
+    expect(WHATSAPP_CONSENT_NOTICE.version).toMatch(/^wa-consent-/);
+  });
+});

@@ -1,0 +1,181 @@
+import type { NotificationChannel } from "../schemas/notification";
+
+/** Who a topic is offered to: the client portal (clients and demo prospects), the team, or both. */
+export type NotificationAudience = "client" | "staff";
+
+/**
+ * A group of notices a person turns on or off together, per channel (CP-39's "per event type"; the
+ * staff Settings list). Each lists the event types it covers (`notifications.event_type`, the key the
+ * per-user preference is stored under) and the channels a person may choose for it.
+ */
+export interface NotificationTopic {
+  readonly key: string;
+  readonly audiences: readonly NotificationAudience[];
+  readonly label: string;
+  readonly description: string;
+  readonly eventTypes: readonly string[];
+  readonly channels: readonly NotificationChannel[];
+  /**
+   * Locked on (W2 slice 2c, D-211): sent whatever the person's preferences say, and shown locked. A
+   * stored preference never silences one.
+   */
+  readonly mandatory: boolean;
+}
+
+/** What a client may choose for a topic: in the app, by email, and by WhatsApp once opted in (U-10). */
+const CLIENT_CHANNELS: readonly NotificationChannel[] = ["in_app", "email", "whatsapp"];
+/** What a team member may choose: in the app and by email. */
+const STAFF_CHANNELS: readonly NotificationChannel[] = ["in_app", "email"];
+
+/**
+ * Every topic, in the order the preferences screens list them (W2 slice 2c, D-211). An event type
+ * belongs to one topic at most; one in none (a hotel contact's form link, an external recipient) has
+ * no per-person preference.
+ */
+export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
+  {
+    key: "account",
+    audiences: ["client", "staff"],
+    label: "Account and security",
+    description: "Sign-in codes, invitations and password resets.",
+    eventTypes: ["auth.client_otp", "auth.password_reset", "client.invited", "staff.invited"],
+    channels: ["email", "sms"],
+    mandatory: true,
+  },
+  {
+    key: "plan",
+    audiences: ["client"],
+    label: "Your plan",
+    description: "When your plan starts, is about to end, and ends.",
+    eventTypes: ["subscription.activated", "subscription.expiring", "subscription.expired"],
+    channels: ["in_app"],
+    mandatory: true,
+  },
+  {
+    key: "requests",
+    audiences: ["client"],
+    label: "Hotel requests",
+    description: "Updates on the hotels you asked AMPM to check.",
+    eventTypes: ["enquiry.status_changed", "enquiry.updated"],
+    channels: CLIENT_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "agreements",
+    audiences: ["client"],
+    label: "Agreements",
+    description: "An agreement from AMPM waiting for your acceptance.",
+    eventTypes: ["agreement.sent"],
+    channels: CLIENT_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "enquiries",
+    audiences: ["staff"],
+    label: "Hotel enquiries",
+    description: "New enquiries, assignments, and clients' decisions on proposals.",
+    eventTypes: [
+      "enquiry.submitted",
+      "enquiry.assigned",
+      "enquiry.proposal_accepted",
+      "enquiry.proposal_declined",
+      "enquiry.proposal_revision_requested",
+    ],
+    channels: STAFF_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "leads",
+    audiences: ["staff"],
+    label: "Leads and demos",
+    description: "Website enquiries, demo requests, follow-ups and questions from demos.",
+    eventTypes: [
+      "crm.enquiry_received",
+      "crm.demo_requested",
+      "crm.follow_up_due",
+      "crm.demo_contact",
+      "crm.hotel_assistance_demo",
+    ],
+    channels: STAFF_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "client_plans",
+    audiences: ["staff"],
+    label: "Client plans",
+    description: "Your clients' plans about to end or ended.",
+    eventTypes: ["subscription.expiring.sales", "subscription.expired.sales"],
+    channels: STAFF_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "milestones",
+    audiences: ["staff"],
+    label: "Booking milestones",
+    description: "Hotel booking payments past their due date.",
+    eventTypes: ["consultancy.milestone_overdue"],
+    channels: STAFF_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "hotel_data",
+    audiences: ["staff"],
+    label: "Hotel data",
+    description: "Stale rates, and hotel form submissions, corrections and withdrawals.",
+    eventTypes: [
+      "hotels.rates_stale",
+      "system.hotel_form_submitted",
+      "system.hotel_form_correction",
+      "system.hotel_form_withdrawal",
+      "system.hotel_form_digest",
+    ],
+    channels: STAFF_CHANNELS,
+    mandatory: false,
+  },
+  {
+    key: "system",
+    audiences: ["staff"],
+    label: "System alerts",
+    description: "Disk space and SMS limits on AMPM's server.",
+    eventTypes: ["system.disk_space", "system.hotel_form_sms_cap"],
+    channels: STAFF_CHANNELS,
+    mandatory: true,
+  },
+];
+
+/**
+ * The topics a principal's preferences list, in order: a client's or demo prospect's, or the team's.
+ *
+ * @example
+ * topicsFor("client").map((topic) => topic.key); // ["account", "plan", "requests", "agreements"]
+ */
+export function topicsFor(audience: NotificationAudience): readonly NotificationTopic[] {
+  return NOTIFICATION_TOPICS.filter((topic) => topic.audiences.includes(audience));
+}
+
+/** The topic an event type belongs to, or undefined for one no person chooses (an external notice). */
+export function topicOfEvent(eventType: string): NotificationTopic | undefined {
+  return NOTIFICATION_TOPICS.find((topic) => topic.eventTypes.includes(eventType));
+}
+
+/**
+ * Whether an event is locked on: sent whatever the recipient's preferences say.
+ *
+ * @example
+ * isMandatoryEvent("subscription.expired"); // true
+ */
+export function isMandatoryEvent(eventType: string): boolean {
+  return topicOfEvent(eventType)?.mandatory ?? false;
+}
+
+/**
+ * The WhatsApp opt-in notice (U-10) a client agrees to, by version: the opt-in records the version it
+ * was given with, and a new text takes a new version.
+ */
+export const WHATSAPP_CONSENT_NOTICE = {
+  version: "wa-consent-2026-12-16",
+  text:
+    "AMPM may send you updates about your account, requests and wedding on WhatsApp, to the mobile " +
+    "number on your account. Message and data rates may apply. You can turn this off at any time in " +
+    "your notification preferences, and AMPM then uses email or the app instead.",
+} as const;

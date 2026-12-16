@@ -24,14 +24,14 @@ describe("NotificationService", () => {
 
   it("suppresses a channel the recipient has disabled, writing no row", async () => {
     const repo = new FakeNotificationRepository();
-    repo.disabled.add("user-1|staff.invited|email");
+    repo.disabled.add("user-1|crm.follow_up_due|email");
     const service = makeService(repo);
     const result = await service.queue({
       recipientType: "user",
       recipientId: "user-1",
       channel: "email",
-      eventType: "staff.invited",
-      templateKey: "staff.invite",
+      eventType: "crm.follow_up_due",
+      templateKey: "crm.follow_up_due",
     });
     expect(result).toEqual({ suppressed: true });
     expect(repo.rows.size).toBe(0);

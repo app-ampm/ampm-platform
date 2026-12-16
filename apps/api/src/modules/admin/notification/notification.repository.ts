@@ -68,6 +68,8 @@ export abstract class NotificationRepository {
   ): Promise<NotificationPage>;
   /** A user's channel preference; the default is enabled, so only a row set to `false` suppresses. */
   abstract isChannelEnabled(userId: string, eventType: string, channel: string): Promise<boolean>;
+  /** Whether the user has opted in to WhatsApp (U-10, D-211). */
+  abstract isWhatsappOptedIn(userId: string): Promise<boolean>;
   /** The recipient user's email, for the email channel's delivery address; null if there is none. */
   abstract recipientEmail(userId: string): Promise<string | null>;
   /** The recipient user's mobile (E.164), for the SMS channel's delivery address; null if none. */
@@ -150,6 +152,14 @@ export class PrismaNotificationRepository extends NotificationRepository {
       where: { userId_eventType_channel: { userId, eventType, channel } },
     });
     return preference ? preference.enabled : true;
+  }
+
+  async isWhatsappOptedIn(userId: string): Promise<boolean> {
+    const user = await this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null },
+      select: { whatsappOptInAt: true },
+    });
+    return user?.whatsappOptInAt != null;
   }
 
   async recipientEmail(userId: string): Promise<string | null> {
