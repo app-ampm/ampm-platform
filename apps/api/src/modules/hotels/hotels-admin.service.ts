@@ -22,6 +22,7 @@ import { settleAreas } from "./hotel-areas.js";
 import { hotelAudienceOf, requireNotesWrite } from "./hotel-audience.js";
 import { changedRequestFields, type StoredHotelValues } from "./hotel-changes.js";
 import { auditImageOf } from "./hotel-import.audit.js";
+import { HotelDemoSetService } from "./hotel-demo-set.service.js";
 import { HotelInfoRequestRevoker } from "./hotel-info-request-revoker.js";
 import { slugify } from "./hotel-import.js";
 import { HotelProfileChecker, NEW_HOTEL } from "./hotel-profile-check.js";
@@ -59,6 +60,7 @@ export class HotelsAdminService {
     private readonly config: ConfigService,
     private readonly requests: HotelInfoRequestRevoker,
     private readonly profiles: HotelProfileChecker,
+    private readonly demoSet: HotelDemoSetService,
   ) {}
 
   async list(query: HotelStaffListQuery, principal: Principal): Promise<HotelStaffPage> {
@@ -87,10 +89,14 @@ export class HotelsAdminService {
     if (await this.repo.slugExists(slug)) {
       throw errors.conflict(`A hotel with the slug "${slug}" already exists`);
     }
-    const hotelId = await this.repo.createHotel(
-      toHotelWriteData(fields, request.destinationId, slug),
-      staffId(principal),
-    );
+    const data = toHotelWriteData(fields, request.destinationId, slug);
+    // A hotel created into the demo must fit its limits (D-207), checked under the demo set's lock.
+    const hotelId = await this.repo.transaction(async (tx) => {
+      const before = data.demoVisible ? await this.demoSet.snapshot(tx) : null;
+      const id = await this.repo.createHotel(data, staffId(principal), tx);
+      if (before) await this.demoSet.assertGrowthFits(before, tx);
+      return id;
+    });
     return this.getDetail(hotelId, principal);
   }
 
@@ -118,7 +124,9 @@ export class HotelsAdminService {
       current,
     );
     await this.repo.transaction(async (tx) => {
+      const before = movesDemoSet(checked) ? await this.demoSet.snapshot(tx) : null;
       await this.repo.updateHotel(hotelId, toHotelUpdatePatch(checked), actorId, tx);
+      if (before) await this.demoSet.assertGrowthFits(before, tx);
       await this.audit.record(
         {
           action: "update",
@@ -287,4 +295,9 @@ function toDestinationPatch(request: DestinationUpdateRequest): DestinationUpdat
   if (request.status !== undefined) patch.status = request.status;
   if (request.publicVisible !== undefined) patch.publicVisible = request.publicVisible;
   return patch;
+}
+
+/** Whether an update may grow the demo set: it puts the hotel in the demo or moves it (D-207). */
+function movesDemoSet(request: HotelUpdateRequest): boolean {
+  return request.demoVisible === true || request.destinationId !== undefined;
 }

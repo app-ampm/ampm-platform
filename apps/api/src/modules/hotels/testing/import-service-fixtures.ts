@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 
+import { demoSetStub } from "./demo-set-stub.js";
 import type { ImportType, Prisma } from "../../../generated/prisma/client.js";
 import type { AuditService } from "../../../policy/audit.service.js";
 import type { ConfigService } from "../../admin/config/config.service.js";
@@ -216,6 +217,7 @@ export function buildImportService(
     ),
     ratesImporter(repo, ratesRepo, auditService),
     repo,
+    demoSetStub(),
   );
   return { service, state, imports, hotelsRepo, subresources, ratesRepo, audit, media };
 }

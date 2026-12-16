@@ -62,6 +62,16 @@ export const subscriptionPolicy = z.object({
 });
 export type SubscriptionPolicy = z.infer<typeof subscriptionPolicy>;
 
+/**
+ * The demo's catalogue limits (Q3, D-207): how many destinations the demo set may span and how many hotels
+ * it may hold in each. AMPM decided three locations with one real hotel each; the admin may change them.
+ */
+export const demoCatalogueLimits = z.object({
+  maxDestinations: z.number().int().min(1).max(20),
+  maxHotelsPerDestination: z.number().int().min(1).max(10),
+});
+export type DemoCatalogueLimits = z.infer<typeof demoCatalogueLimits>;
+
 /** Hotel verification freshness (feature 9.2, AC-04): a verification older than this many days is stale. */
 export const hotelVerificationPolicy = z.object({
   maxAgeDays: z.number().int().positive(),
@@ -208,6 +218,7 @@ export const CONFIG_REGISTRY = {
   "feature.flags": entry(featureFlags, {}),
   "subscription.policy": entry(subscriptionPolicy, { expiryNoticeDays: 7 }),
   "hotel.verification_policy": entry(hotelVerificationPolicy, { maxAgeDays: 90 }),
+  "demo.catalogue": entry(demoCatalogueLimits, { maxDestinations: 3, maxHotelsPerDestination: 1 }),
   "hotel.cuisine_options": entry(hotelCuisineOptions, {
     options: [
       "Indian",

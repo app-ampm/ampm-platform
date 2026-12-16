@@ -50,6 +50,9 @@ import { HotelReferencesRepository } from "./hotel-references.repository.js";
 import { HotelReferencesService } from "./hotel-references.service.js";
 import { HotelSubresourcesRepository } from "./hotel-subresources.repository.js";
 import { HotelSubresourcesService } from "./hotel-subresources.service.js";
+import { HotelDemoSetController } from "./hotel-demo-set.controller.js";
+import { HotelDemoSetRepository } from "./hotel-demo-set.repository.js";
+import { HotelDemoSetService } from "./hotel-demo-set.service.js";
 import { HotelsAdminController } from "./hotels-admin.controller.js";
 import { HotelsAdminRepository } from "./hotels-admin.repository.js";
 import { HotelInfoRequestMergeController } from "./hotel-info-request-merge.controller.js";
@@ -97,6 +100,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
   controllers: [
     HotelsController,
     HotelsAdminController,
+    HotelDemoSetController,
     HotelImportController,
     HotelRatesController,
     HotelReferencesController,
@@ -110,6 +114,8 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     SavedHotelsStaffController,
   ],
   providers: [
+    HotelDemoSetRepository,
+    HotelDemoSetService,
     HotelIntakeContributorsRepository,
     HotelIntakeMaskRepository,
     HotelIntakeContributorsService,

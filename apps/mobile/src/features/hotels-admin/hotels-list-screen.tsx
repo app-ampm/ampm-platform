@@ -26,6 +26,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { InviteHotelSheet } from "../hotel-info-requests/invite-hotel-sheet";
 import { RequestUpdatesSheet } from "../hotel-info-requests/request-updates-sheet";
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
+import { DemoHotelsButton } from "./demo-hotels-button";
 import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
 import { hotelRowSummary } from "./hotels-admin.format";
 import { useHotelColumns } from "./hotels-table.columns";
@@ -196,7 +197,7 @@ function RequestButtons({
 
 /**
  * The page's actions (T4): the information requests with their count to review, then Destinations and
- * Import on glass, Invite a new hotel in the secondary outline, and the one gold New hotel; before
+ * Import on glass (with Demo hotels, the demo set, before them), Invite a new hotel in the secondary outline, and the one gold New hotel; before
  * Destinations, for a role that may read clients' saved hotels, the way to every client's saves.
  */
 function HotelsActions(props: ActionsProps) {
@@ -204,6 +205,7 @@ function HotelsActions(props: ActionsProps) {
     <>
       <RequestsLink onPress={props.onOpenRequests} />
       <SavedByClientsLink onPress={props.onOpenSaved} />
+      <DemoHotelsButton />
       <Button
         variant="glass"
         size="sm"

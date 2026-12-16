@@ -74,6 +74,7 @@ describe("HotelsAdminService writes the D-178 fields", () => {
     expect(repo.createHotel).toHaveBeenCalledWith(
       expect.objectContaining({ postalCode: "313001", cuisines: ["Indian", "Other"] }),
       expect.any(String),
+      expect.anything(), // the transaction the demo limits are checked in (D-207)
     );
   });
 
@@ -139,6 +140,7 @@ describe("HotelsAdminService writes the D-178 fields", () => {
     expect(repo.createHotel).toHaveBeenCalledWith(
       expect.objectContaining({ totalEventSpaceSqft: 25833, totalEventSpaceSqm: 2400 }),
       expect.any(String),
+      expect.anything(), // the transaction the demo limits are checked in (D-207)
     );
     await service.update(HOTEL_ID, { totalEventSpaceSqm: 1200 }, HT);
     const [, patch] = repo.updateHotel.mock.calls[0] ?? [];
