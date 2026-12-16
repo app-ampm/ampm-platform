@@ -3,7 +3,9 @@
 # Postgres for backup and WAL-archive health and writes them as node-exporter textfile metrics into the
 # shared collector directory that node-exporter exposes. Backup freshness comes from the job_runs rows the
 # pgBackRest backup records (the recorded-outcome model, D-047/D-050); WAL-archive lag comes from
-# pg_stat_archiver. Runs as the db-metrics service (the postgres image, for psql + the Unix socket) in
+# pg_stat_archiver. The hotel information form's counters (Slice 14, D-201; plan §4.10) come from its
+# own tables: requests by status, the oldest one waiting for review, request events by type and the
+# newest success of each `hotel_form.*` job; test requests are left out, as from every measure. Runs as the db-metrics service (the postgres image, for psql + the Unix socket) in
 # production/staging and the local `monitoring` profile. POSIX sh (dash/busybox): no bashisms.
 #
 # On ANY query failure the whole cycle is skipped — the previous .prom file AND the heartbeat are left
@@ -28,6 +30,17 @@ DB="${DB%%\?*}"
 # shared Unix socket as the ampm role, exactly as backup.sh does.
 psql_q() { psql -h /var/run/postgresql -U ampm -d "$DB" -X -A -t -q -c "$1"; }
 
+# One labelled metric family: name, type, label, help, then "<label-value> <value>" lines on stdin's place
+# (the fifth argument). Empty input still writes HELP and TYPE, so the family exists with no series.
+labelled() {
+	printf '# HELP %s %s\n' "$1" "$4"
+	printf '# TYPE %s %s\n' "$1" "$2"
+	echo "$5" | while IFS=' ' read -r lvalue value; do
+		[ -n "$lvalue" ] || continue
+		printf '%s{%s="%s"} %s\n' "$1" "$3" "$lvalue" "$value"
+	done
+}
+
 # Emit one metrics snapshot on stdout, or return non-zero (printing nothing committable) if any query
 # fails so the caller skips the write.
 collect() {
@@ -41,6 +54,18 @@ collect() {
 	                   WHERE job_name = 'backup.pgbackrest' AND status = 'succeeded'
 	                   GROUP BY coalesce(detail_json->>'type', 'unknown')") || return 1
 	now=$(psql_q "SELECT extract(epoch from now())::bigint") || return 1
+	# The hotel form (Slice 14). Each line is "<label> <value>"; GROUP BY the label, as above.
+	hf_status=$(psql_q "SELECT status || ' ' || count(*) FROM hotel_info_requests
+	                     WHERE is_test = false AND deleted_at IS NULL GROUP BY status") || return 1
+	hf_waiting=$(psql_q "SELECT coalesce(extract(epoch from now() - min(submitted_at))::bigint, 0)
+	                       FROM hotel_info_requests
+	                      WHERE status = 'submitted' AND is_test = false AND deleted_at IS NULL") || return 1
+	hf_events=$(psql_q "SELECT e.event_type || ' ' || count(*)
+	                      FROM hotel_info_request_events e JOIN hotel_info_requests r ON r.id = e.request_id
+	                     WHERE r.is_test = false AND e.deleted_at IS NULL GROUP BY e.event_type") || return 1
+	hf_jobs=$(psql_q "SELECT job_name || ' ' || coalesce(extract(epoch from max(finished_at))::bigint, 0)
+	                    FROM job_runs WHERE job_name LIKE 'hotel_form.%' AND status = 'succeeded'
+	                   GROUP BY job_name") || return 1
 
 	printf '# HELP ampm_pg_archive_age_seconds Seconds since the last WAL segment was archived (-1 = none yet).\n'
 	printf '# TYPE ampm_pg_archive_age_seconds gauge\n'
@@ -57,6 +82,12 @@ collect() {
 		[ -n "$btype" ] || continue
 		printf 'ampm_pgbackrest_last_backup_timestamp_seconds{type="%s"} %s\n' "$btype" "$bepoch"
 	done
+	labelled ampm_hotel_form_requests gauge status "Hotel information requests by status (test requests left out)." "$hf_status"
+	printf '# HELP ampm_hotel_form_oldest_waiting_review_seconds Age of the oldest request waiting for review (0 = none).\n'
+	printf '# TYPE ampm_hotel_form_oldest_waiting_review_seconds gauge\n'
+	printf 'ampm_hotel_form_oldest_waiting_review_seconds %s\n' "$hf_waiting"
+	labelled ampm_hotel_form_events_total counter type "Hotel information request events, by type (test requests left out)." "$hf_events"
+	labelled ampm_hotel_form_job_last_success_timestamp_seconds gauge job "Unix time of each hotel_form job's newest successful run." "$hf_jobs"
 	printf '# HELP ampm_collector_last_run_timestamp_seconds Unix time this collector last wrote metrics.\n'
 	printf '# TYPE ampm_collector_last_run_timestamp_seconds gauge\n'
 	printf 'ampm_collector_last_run_timestamp_seconds %s\n' "$now"

@@ -145,6 +145,51 @@ groups:
           description: "{{ $value }} webhook delivery failures in 15m (ampm_webhook_failures_total)."
           runbook: "infra/runbooks/monitoring.md#webhookfailureshigh"
 
+  # The hotel information form (Slice 14, D-201; plan §4.10), from the db-metrics counters. The worker
+  # already alerts the Super Admin and the Hotel team in-app for caps, the scanner and the disk; these
+  # page the developer when the form's own work stalls.
+  - name: hotel-form
+    rules:
+      - alert: HotelFormReviewBacklog
+        # A submitted form has waited five days for review.
+        expr: max(ampm_hotel_form_oldest_waiting_review_seconds) > 5 * 86400
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "A hotel information form has waited over 5 days for review"
+          description: "The oldest submitted request has waited {{ $value | humanizeDuration }}; the Hotel team's inbox (TW-99) needs a look."
+          runbook: "infra/runbooks/monitoring.md#hotelformreviewbacklog"
+
+      - alert: HotelFormDailyJobStale
+        # The reminder and digest jobs run daily; a skipped quiet day still records a success.
+        expr: time() - ampm_hotel_form_job_last_success_timestamp_seconds{job=~"hotel_form.reminders|hotel_form.digest"} > 26 * 3600
+        for: 0m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.job }} has not succeeded in over 26h"
+          description: "The hotel form's daily job {{ $labels.job }} last succeeded {{ $value | humanizeDuration }} ago."
+          runbook: "infra/runbooks/monitoring.md#hotelformjobstale"
+
+      - alert: HotelFormHourlySweepStale
+        # The challenge and file sweeps run hourly and clear personal data and abandoned uploads.
+        expr: time() - ampm_hotel_form_job_last_success_timestamp_seconds{job=~"hotel_form.challenges.retire_expired|hotel_form.files.expire"} > 3 * 3600
+        for: 0m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.job }} has not succeeded in over 3h"
+          description: "The hotel form's hourly sweep {{ $labels.job }} last succeeded {{ $value | humanizeDuration }} ago."
+          runbook: "infra/runbooks/monitoring.md#hotelformjobstale"
+
+      - alert: HotelFormCodeRequestSpike
+        # Far more codes asked for in an hour than a few hotels filling in the form would ask.
+        expr: increase(ampm_hotel_form_events_total{type="code_requested"}[1h]) > 50
+        for: 0m
+        labels: { severity: warning }
+        annotations:
+          summary: "Hotel form code requests spiked"
+          description: "{{ $value }} codes were asked for in the last hour; the form's caps hold, but someone may be probing links."
+          runbook: "infra/runbooks/monitoring.md#hotelformcoderequestspike"
+
   - name: wedding-day
     rules:
       - alert: WeddingDiskPressure

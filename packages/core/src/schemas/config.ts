@@ -294,6 +294,16 @@ export const CONFIG_REGISTRY = {
         text: "Someone at {{hotelName}} asked for a correction to its submitted hotel information form (request {{reference}}).\n\nRead it in the AMPM app: {{link}}",
       },
     },
+    // The hotel form's daily digest (Slice 14, D-201; plan §4.10), to the active Super Admin and Hotel
+    // team staff, in-app and by email: the last day's request events counted, and where requests stand.
+    // Figures only, never a hotel's name or anything a hotel typed. Sent only on a day with something in it.
+    "system.hotel_form_digest": {
+      email: {
+        subject: "Hotel information form: the day in brief",
+        html: '<p>In the last day: {{created}} requests created, {{codes}} codes requested, {{submitted}} forms submitted, {{changesRequested}} sent back for changes, {{merged}} applied to the catalogue, {{reminders}} reminders sent, {{corrections}} corrections and {{withdrawals}} consent withdrawals or removal requests.</p>\n<p>Now: {{waiting}} waiting for review, {{inReview}} in review, {{expiringSoon}} links expiring within three days.</p>\n<p><a href="{{link}}">Open the requests in the AMPM app</a></p>',
+        text: "In the last day: {{created}} requests created, {{codes}} codes requested, {{submitted}} forms submitted, {{changesRequested}} sent back for changes, {{merged}} applied to the catalogue, {{reminders}} reminders sent, {{corrections}} corrections and {{withdrawals}} consent withdrawals or removal requests.\n\nNow: {{waiting}} waiting for review, {{inReview}} in review, {{expiringSoon}} links expiring within three days.\n\nOpen the requests in the AMPM app: {{link}}",
+      },
+    },
     // A hotel information request's link (D-188 §5), to the recipient AMPM entered. It carries the
     // reference, the catalogue's hotel name or the staff label, the expiry and the link: never text a
     // hotel typed. The link is a fragment link (`#k=`), so the secret stays out of server logs.

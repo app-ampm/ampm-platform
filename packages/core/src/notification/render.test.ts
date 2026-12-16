@@ -232,6 +232,30 @@ describe("the hotel form's staff notice baselines (D-190 §4)", () => {
     });
   }
 
+  it("system.hotel_form_digest emails figures and the link, and nothing a hotel typed", () => {
+    const figures = {
+      created: "1",
+      codes: "2",
+      submitted: "3",
+      changesRequested: "4",
+      merged: "5",
+      reminders: "6",
+      corrections: "7",
+      withdrawals: "8",
+      waiting: "9",
+      inReview: "10",
+      expiringSoon: "11",
+      link: "https://app.example.test/hotels-admin/requests",
+    };
+    const template = templates["system.hotel_form_digest"];
+    if (!template) throw new Error("missing baseline system.hotel_form_digest");
+    const out = renderTemplate(template, "email", figures);
+    expect(out.missing).toEqual([]);
+    if (out.content?.kind !== "email") throw new Error("expected email content");
+    expect(out.content.html).toContain(`href="${figures.link}"`);
+    expect(placeholders(template)).toEqual(new Set(Object.keys(figures)));
+  });
+
   it("system.hotel_form_withdrawal is in-app only, so it has no email to render", () => {
     expect(templates["system.hotel_form_withdrawal"]).toBeUndefined();
   });

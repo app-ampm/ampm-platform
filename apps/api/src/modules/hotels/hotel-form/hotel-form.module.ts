@@ -9,6 +9,8 @@ import { DocumentsModule } from "../../documents/documents.module.js";
 import { MediaModule } from "../../media/media.module.js";
 import { HotelsModule } from "../hotels.module.js";
 import { HotelFormChallengeSweepService } from "./hotel-form-challenge-sweep.service.js";
+import { HotelFormDigestRepository } from "./hotel-form-digest.repository.js";
+import { HotelFormDigestService } from "./hotel-form-digest.service.js";
 import { HotelFormChallengesRepository } from "./hotel-form-challenges.repository.js";
 import { HotelFormCodeIssuer } from "./hotel-form-code-issuer.service.js";
 import { HotelFormCodeVerifier } from "./hotel-form-code-verifier.service.js";
@@ -89,6 +91,8 @@ import { HotelFormController } from "./hotel-form.controller.js";
     HotelFormFiles,
     HotelFormFileContent,
     HotelFormFileSweepService,
+    HotelFormDigestRepository,
+    HotelFormDigestService,
   ],
 })
 export class HotelFormModule {}
