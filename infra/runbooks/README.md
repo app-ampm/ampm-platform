@@ -15,6 +15,8 @@ is written back the same day.
 | [incident.md](incident.md)                 | A page or outage — triage and route to the runbook above  |
 | [postgres-upgrade.md](postgres-upgrade.md) | Upgrade PostgreSQL to a new major version                 |
 
+Production runs on the shared Plesk box instead ([production-setup.md](../../deploy/app-ampmverse/production-setup.md), D-138). Its runbooks for the hotel information form and personal data (link support, abuse and the kill switch, a scanner outage, the disk alert, DPDP requests, a breach) are in [deploy/app-ampmverse/runbooks](../../deploy/app-ampmverse/runbooks/README.md).
+
 ## Recovery objectives (D-015, vps-setup §4)
 
 | Objective                          | Target    | How it is met                                                           |
