@@ -132,7 +132,11 @@ export class DemoAccountsRepository {
    * it (saved hotels, the lead link) carries over. Its `self` contact takes the converted contact's
    * details; the mobile stays the one the person signs in with.
    */
-  async becomeClient(id: string, data: DemoToClientData, tx: Prisma.TransactionClient): Promise<void> {
+  async becomeClient(
+    id: string,
+    data: DemoToClientData,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
     await tx.clientAccount.update({
       where: { id },
       data: { ...data.account, isDemo: false, status: "prospect", updatedBy: data.actorId },

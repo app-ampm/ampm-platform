@@ -211,4 +211,3 @@ export class AccountsService {
     return { items: rows.map(toAccountView), nextCursor };
   }
 }
-

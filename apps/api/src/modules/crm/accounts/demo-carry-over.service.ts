@@ -31,7 +31,10 @@ export class DemoCarryOverService {
   ) {}
 
   /** Carry the lead's live demo over to its client account; null when the lead has no live demo. */
-  async carryOver(plan: ConvertPlan, tx: Prisma.TransactionClient): Promise<CarriedOverDemo | null> {
+  async carryOver(
+    plan: ConvertPlan,
+    tx: Prisma.TransactionClient,
+  ): Promise<CarriedOverDemo | null> {
     const demo = await this.demoAccounts.findForLead(plan.leadId, tx);
     if (!demo || demo.status === "closed") return null;
     const { name, email } = plan.contact;
