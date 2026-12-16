@@ -280,6 +280,16 @@ export const CONFIG_REGISTRY = {
     // name or the staff label, and a link into the app; never text a hotel typed, so a correction is read
     // only in the app. `system.hotel_form_withdrawal` goes in-app only, so it has no block here. They sit
     // outside the `hotel_form.` family, whose send gate is for messages to a hotel.
+    // A demo prospect asked to talk (DM-01, D-206), to the lead's owner (or every Sales Manager when it
+    // has none), in-app and by email: the lead's name, what was asked and a link to the lead. Never the
+    // prospect's own words, which are read on the lead's timeline in the app.
+    "crm.demo_contact": {
+      email: {
+        subject: "{{leadName}} asked {{ask}} from the AMPM demo",
+        html: '<p>{{leadName}} asked {{ask}} from the AMPM demo.</p>\n<p><a href="{{link}}">Open the lead in the AMPM app</a></p>',
+        text: "{{leadName}} asked {{ask}} from the AMPM demo.\n\nOpen the lead in the AMPM app: {{link}}",
+      },
+    },
     "system.hotel_form_submitted": {
       email: {
         subject: "Hotel information form submitted: {{reference}}",

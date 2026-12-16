@@ -19,6 +19,7 @@ import { ApiProvider } from "@ampm/api-client";
 import { fontFaces } from "@ampm/tokens";
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
+import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { env } from "@/lib/env";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
 import { AppStack } from "@/navigation/app-stack";
@@ -65,7 +66,9 @@ export default function RootLayout() {
         <ToastProvider>
           <View className="flex-1">
             <DemoBanner />
-            <AppStack />
+            <DemoAccountFrame>
+              <AppStack />
+            </DemoAccountFrame>
           </View>
         </ToastProvider>
       </ThemeProvider>

@@ -11,6 +11,8 @@ import { AccountsController } from "./accounts/accounts.controller.js";
 import { AccountsRepository } from "./accounts/accounts.repository.js";
 import { AccountsService } from "./accounts/accounts.service.js";
 import { DemoAccountsRepository } from "./accounts/demo-accounts.repository.js";
+import { DemoContactController } from "./leads/demo-contact.controller.js";
+import { DemoContactService } from "./leads/demo-contact.service.js";
 import { HotelAssistanceDemoHandler } from "./leads/hotel-assistance-demo.handler.js";
 import { LeadActivitiesRepository } from "./leads/lead-activities.repository.js";
 import { LeadDemoController } from "./leads/lead-demo.controller.js";
@@ -33,7 +35,13 @@ import { LeadsService } from "./leads/leads.service.js";
  */
 @Module({
   imports: [NotificationModule, IdentityModule, PolicyModule, BotCheckModule],
-  controllers: [LeadsController, LeadDemoController, AccountsController, AccountContactsController],
+  controllers: [
+    LeadsController,
+    LeadDemoController,
+    DemoContactController,
+    AccountsController,
+    AccountContactsController,
+  ],
   providers: [
     LeadsService,
     LeadEnquiryService,
@@ -41,6 +49,7 @@ import { LeadsService } from "./leads/leads.service.js";
     LeadsRepository,
     LeadActivitiesRepository,
     LeadDemoService,
+    DemoContactService,
     DemoAccountsRepository,
     HotelAssistanceDemoHandler,
     AccountsService,
