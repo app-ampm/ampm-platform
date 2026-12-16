@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { ENV, type Env } from "../env.js";
 import { AuthTokenService } from "./auth-token.service.js";
 import { ClientUserService } from "./client-user.service.js";
+import { DemoUserService } from "./demo-user.service.js";
 import { IDENTITY_ADAPTER, type IdentityAdapter } from "./identity.types.js";
 import { SIGN_IN_KEYS, signInKeysFor, type SignInKeys } from "./sign-in-keys.js";
 
@@ -20,7 +21,8 @@ import { SIGN_IN_KEYS, signInKeysFor, type SignInKeys } from "./sign-in-keys.js"
     },
     AuthTokenService,
     ClientUserService,
+    DemoUserService,
   ],
-  exports: [IDENTITY_ADAPTER, SIGN_IN_KEYS, AuthTokenService, ClientUserService],
+  exports: [IDENTITY_ADAPTER, SIGN_IN_KEYS, AuthTokenService, ClientUserService, DemoUserService],
 })
 export class IdentityModule {}

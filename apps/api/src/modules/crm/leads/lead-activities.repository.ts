@@ -52,8 +52,12 @@ function toRow(activity: {
 export class LeadActivitiesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: LeadActivityWriteData, createdBy: string): Promise<LeadActivityRow> {
-    const activity = await this.prisma.leadActivity.create({
+  async create(
+    data: LeadActivityWriteData,
+    createdBy: string,
+    client: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<LeadActivityRow> {
+    const activity = await client.leadActivity.create({
       data: {
         leadId: data.leadId,
         activityType: data.activityType,

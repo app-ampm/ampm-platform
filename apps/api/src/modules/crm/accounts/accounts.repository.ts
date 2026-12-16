@@ -251,7 +251,8 @@ export class AccountsRepository {
     limit: number,
     cursor?: string,
   ): Promise<{ rows: AccountRow[]; nextCursor: string | null }> {
-    const where: Prisma.ClientAccountWhereInput = { deletedAt: null };
+    // A demo account belongs to its lead (TW-11), not to the client list (D-205).
+    const where: Prisma.ClientAccountWhereInput = { deletedAt: null, isDemo: false };
     if (filters.status) where.status = filters.status;
     if (filters.q) {
       const q = filters.q;

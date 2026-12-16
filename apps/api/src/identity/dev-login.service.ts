@@ -62,7 +62,8 @@ export class DevLoginService {
   async signInDemo(): Promise<DevLoginResponse> {
     const secret = this.localSecret();
     const user = await this.prisma.user.findFirst({
-      where: { userType: "demo", status: "active", deletedAt: null },
+      // The seeded prospect, never a demo login Sales granted to a real one (`created_by` set, D-205).
+      where: { userType: "demo", status: "active", deletedAt: null, createdBy: null },
       select: { id: true, name: true, email: true, identitySubject: true },
     });
     if (!user?.identitySubject || !user.email) {

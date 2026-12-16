@@ -22,12 +22,17 @@ export class DemoBaselineRepository {
   }
 
   /**
-   * The demo account: clear the demo users' transient and membership rows (scoped to demo user ids, so a
-   * non-demo user's are never touched), then upsert the canonical demo user. `audit_events` is append-only
-   * and left alone; the user is upserted rather than deleted because its foreign keys are ON DELETE RESTRICT.
+   * The demo account: clear the seeded demo users' transient and membership rows (scoped to demo user
+   * ids, so a non-demo user's are never touched), then upsert the canonical demo user. A demo login Sales
+   * granted to a prospect (`created_by` set, D-205) is a real person's and is spared: a nightly sign-out
+   * would cost them a paid SMS code every day. `audit_events` is append-only and left alone; the user is
+   * upserted rather than deleted because its foreign keys are ON DELETE RESTRICT.
    */
   private async restoreUsers(tx: Prisma.TransactionClient): Promise<DemoTableRestore> {
-    const demo = await tx.user.findMany({ where: { userType: "demo" }, select: { id: true } });
+    const demo = await tx.user.findMany({
+      where: { userType: "demo", createdBy: null },
+      select: { id: true },
+    });
     const ids = demo.map((user) => user.id);
     let deleted = 0;
     if (ids.length > 0) {
