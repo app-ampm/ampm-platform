@@ -10,6 +10,7 @@ import {
   type ChoiceLook,
 } from "./choice-segments.styles";
 import { FieldMessage } from "./field-message";
+import { hiddenNativeInputStyles } from "./peer-focus.styles";
 import { useIsReadOnly } from "./read-only";
 
 export interface ChoiceOption {
@@ -59,7 +60,7 @@ interface ChoiceSegmentProps extends Pick<ChoiceSegmentsProps, "name" | "onChang
   readonly inputRef?: Ref<HTMLInputElement> | undefined;
 }
 
-/** One pill: a native radio, hidden for sight only, and the pill drawn after it. */
+/** One pill: a native radio over the whole pill, hidden for sight only, and the pill drawn after it. */
 function ChoiceSegment({
   name,
   option,
@@ -83,7 +84,7 @@ function ChoiceSegment({
         required={required}
         disabled={isReadOnly || undefined}
         aria-describedby={describedBy}
-        className="peer sr-only"
+        className={hiddenNativeInputStyles}
       />
       <span className={choicePillStyles(look, isChecked)}>
         <span className={choiceLabelStyles(look, isChecked)}>{option.label}</span>
