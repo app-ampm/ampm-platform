@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useMe } from "@ampm/api-client";
 import { QueryErrorState, Screen, ScreenHeader } from "@ampm/ui";
 
+import { DemoHome } from "@/features/demo/demo-home";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
 
@@ -17,7 +18,7 @@ export interface PortalScreenProps {
 }
 
 /**
- * The client portal home, `/portal`. Until the subscription reaches every hotel it is the activation
+ * The client portal home, `/portal`. A demo prospect gets the demo home (DM-01). Otherwise, until the subscription reaches every hotel it is the activation
  * and payment page (CP-11, D2); then it is the subscriber home (CP-01, D4 and P2). `/me` decides which,
  * so it loads, fails (offline, signed out, error) and retries before either page shows. While any
  * other failure keeps `/me` unread, sign-out stays in reach under the error: the navigation has no
@@ -46,6 +47,8 @@ export function PortalScreen({ tabBar }: PortalScreenProps) {
       </Screen>
     );
   }
+  // A demo prospect gets DM-01's home: AMPM converts them when they are ready, so no plan page (D-206).
+  if (me.data.principal.type === "demo") return <DemoHome me={me.data} tabBar={tabBar} />;
   return isDiscoveryActive(me.data) ? (
     <SubscriberHome me={me.data} tabBar={tabBar} />
   ) : (

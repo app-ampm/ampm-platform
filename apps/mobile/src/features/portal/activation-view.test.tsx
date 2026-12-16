@@ -2,7 +2,6 @@ import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, waitFor } from "../../test/render";
 import {
-  ME_DEMO,
   ME_LOCKED,
   ME_SUBSCRIBER,
   PLAN,
@@ -114,7 +113,17 @@ describe("PortalScreen activation and payment (CP-11)", () => {
   });
 
   it("lets a principal with a scoped hotel set browse it before subscribing", async () => {
-    await renderPortal(portalApi(ME_DEMO));
+    // A project member reaches their own wedding's hotels without the discovery plan. (A demo
+    // prospect gets the demo home instead: demo-home.test.tsx.)
+    const scoped = {
+      ...ME_LOCKED,
+      entitlements: {
+        ...ME_LOCKED.entitlements,
+        modules: ["hotel_discovery" as const],
+        hotelReach: ["project_hotels" as const],
+      },
+    };
+    await renderPortal(portalApi(scoped));
     await fireEvent.press(await screen.findByRole("button", { name: "Browse hotels" }));
     expect(mockPush).toHaveBeenCalledWith("/hotels");
     expect(screen.getByText("Activate hotel discovery")).toBeOnTheScreen();

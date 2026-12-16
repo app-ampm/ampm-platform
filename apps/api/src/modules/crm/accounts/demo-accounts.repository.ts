@@ -48,6 +48,21 @@ export class DemoAccountsRepository {
     };
   }
 
+  /** The open demo account a demo login belongs to, with its lead; null when closed or released. */
+  async findOpenForDemoUser(demoUserId: string): Promise<{ id: string; leadId: string } | null> {
+    const account = await this.prisma.clientAccount.findFirst({
+      where: {
+        primaryContactUserId: demoUserId,
+        isDemo: true,
+        deletedAt: null,
+        status: { not: "closed" },
+        leadId: { not: null },
+      },
+      select: { id: true, leadId: true },
+    });
+    return account?.leadId ? { id: account.id, leadId: account.leadId } : null;
+  }
+
   /** Create the demo account and its `self` contact (the contact links the login to the account). */
   async create(data: DemoAccountWriteData, tx: Prisma.TransactionClient): Promise<string> {
     const account = await tx.clientAccount.create({
