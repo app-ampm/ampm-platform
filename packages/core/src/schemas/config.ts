@@ -315,6 +315,17 @@ export const CONFIG_REGISTRY = {
         text: "Hello,\n\nAMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asked for some changes before it can be accepted.\n\nPlease reopen the form through the secure link we already sent you, read the notes there, and submit it again.\n\nIf you were not expecting this email, you can ignore it.",
       },
     },
+    // A hotel information request's reminder (Slice 14, D-201), to the recipient AMPM entered: no code a
+    // week after the link was sent, the link three days from expiry, or staff's Remind. It never carries
+    // the link, which the hotel may have forwarded: it gives the date the link was sent and asks the hotel
+    // to ask AMPM for a new one if it was lost. Reference and hotel name only, never text a hotel typed.
+    "hotel_form.reminder": {
+      email: {
+        subject: "Reminder: AMPM hotel information request {{reference}}",
+        html: "<p>Hello,</p>\n<p>On {{sentOn}} AMPM sent a secure link to the hotel information form for {{hotelName}} (request {{reference}}). The link works until {{expiresOn}}.</p>\n<p>Please open the form through that link and submit it before then. If you cannot find the email, reply to this one and AMPM will send a new link: a new link stops every copy of the old one working.</p>\n<p>If you were not expecting this email, you can ignore it.</p>",
+        text: "Hello,\n\nOn {{sentOn}} AMPM sent a secure link to the hotel information form for {{hotelName}} (request {{reference}}). The link works until {{expiresOn}}.\n\nPlease open the form through that link and submit it before then. If you cannot find the email, reply to this one and AMPM will send a new link: a new link stops every copy of the old one working.\n\nIf you were not expecting this email, you can ignore it.",
+      },
+    },
     // The merge's notices (D-198; plan §4.6, §9.3): the thank-you to the address AMPM entered, the
     // notice to a contact whose phone or email the merge changed (at their previous address), and the
     // notice to a person the hotel named as a contact once AMPM adopts their details. Each carries the

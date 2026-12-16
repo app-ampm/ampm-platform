@@ -9,6 +9,7 @@ import {
   HOTEL_FORM_CONTACT_CHANGED_TEMPLATE,
   HOTEL_FORM_LINK_TEMPLATE,
   HOTEL_FORM_NAMED_CONTACT_TEMPLATE,
+  HOTEL_FORM_REMINDER_TEMPLATE,
   HOTEL_FORM_THANKS_TEMPLATE,
   HOTEL_INFO_REQUEST_ENTITY,
   modeAdmits,
@@ -48,6 +49,24 @@ export interface ChangesEmail {
   readonly recipientEmail: string | null;
   readonly reference: string;
   readonly hotelName: string;
+}
+
+/**
+ * What a reminder carries (Slice 14, D-201): the reference and hotel name, when the current link was sent
+ * and until when it works, and its generation (the gate drops the reminder once the link is reissued).
+ */
+export interface ReminderEmail extends ChangesEmail {
+  readonly sentAt: Date;
+  readonly expiresAt: Date;
+  readonly generation: number;
+}
+
+/** A linkless notice to queue: its template, address, render variables and gate reference. */
+interface Notice {
+  readonly template: string;
+  readonly address: string;
+  readonly variables: Readonly<Record<string, string>>;
+  readonly gateRef?: string;
 }
 
 /** The merge's notices (D-198): to the address AMPM entered, a changed contact, or a named one. */
@@ -110,14 +129,32 @@ export class HotelInfoRequestMailer {
    * move stands whatever it answers.
    */
   async sendChangesRequested(email: ChangesEmail): Promise<HotelInfoRequestLinkEmail> {
-    const policy = await this.policyFor(email.requestId);
-    if (policy === null) return "failed";
-    if (policy.mode === "off") return "mode_off";
-    if (!modeAdmits(policy.mode, email.isTest)) return "mode_test_only";
-    if (email.recipientEmail === null || !(await this.queueChanges(email, policy.replyTo))) {
-      return "failed";
-    }
-    return "queued";
+    if (email.recipientEmail === null) return "failed";
+    const variables = { reference: email.reference, hotelName: email.hotelName };
+    const notice = {
+      template: HOTEL_FORM_CHANGES_TEMPLATE,
+      address: email.recipientEmail,
+      variables,
+    };
+    return this.sendNotice(email, notice);
+  }
+
+  /**
+   * A reminder (Slice 14, D-201) to the recipient AMPM entered: the reference, the hotel's name, when the
+   * link was sent and until when it works, and never the link, which the hotel may have forwarded. Its gate
+   * reference is the link's generation, so a reissue before it goes drops it. Best-effort: never throws.
+   */
+  async sendReminder(email: ReminderEmail): Promise<HotelInfoRequestLinkEmail> {
+    if (email.recipientEmail === null) return "failed";
+    const variables = {
+      reference: email.reference,
+      hotelName: email.hotelName,
+      sentOn: expiryForEmail(email.sentAt),
+      expiresOn: expiryForEmail(email.expiresAt),
+    };
+    const template = HOTEL_FORM_REMINDER_TEMPLATE;
+    const gateRef = String(email.generation);
+    return this.sendNotice(email, { template, address: email.recipientEmail, variables, gateRef });
   }
 
   /**
@@ -125,31 +162,39 @@ export class HotelInfoRequestMailer {
    * contact's, carrying the reference and the hotel's name only. Queued only while the form's mode admits
    * the request. Best-effort after the merge committed: it never throws.
    */
-  async sendMergeNotice(notice: MergeNotice): Promise<HotelInfoRequestLinkEmail> {
-    const policy = await this.policyFor(notice.requestId);
+  sendMergeNotice(notice: MergeNotice): Promise<HotelInfoRequestLinkEmail> {
+    const variables = { reference: notice.reference, hotelName: notice.hotelName };
+    const template = MERGE_NOTICE_TEMPLATES[notice.kind];
+    return this.sendNotice(notice, { template, address: notice.address, variables });
+  }
+
+  /** A linkless notice to a hotel, queued while the form's mode admits its request; never throws. */
+  private async sendNotice(
+    request: { readonly requestId: string; readonly isTest: boolean },
+    notice: Notice,
+  ): Promise<HotelInfoRequestLinkEmail> {
+    const policy = await this.policyFor(request.requestId);
     if (policy === null) return "failed";
     if (policy.mode === "off") return "mode_off";
-    if (!modeAdmits(policy.mode, notice.isTest)) return "mode_test_only";
-    const template = MERGE_NOTICE_TEMPLATES[notice.kind];
+    if (!modeAdmits(policy.mode, request.isTest)) return "mode_test_only";
     try {
       await this.notifications.queue({
         recipientType: "external",
-        recipientId: notice.requestId,
+        recipientId: request.requestId,
         recipientAddress: notice.address,
         channel: "email",
-        eventType: template,
-        templateKey: template,
+        eventType: notice.template,
+        templateKey: notice.template,
         entityType: HOTEL_INFO_REQUEST_ENTITY,
-        entityId: notice.requestId,
-        variables: { reference: notice.reference, hotelName: notice.hotelName },
+        entityId: request.requestId,
+        variables: notice.variables,
         ...(policy.replyTo ? { replyTo: policy.replyTo } : {}),
+        ...(notice.gateRef === undefined ? {} : { gateRef: notice.gateRef }),
       });
       return "queued";
     } catch {
-      this.logger.warn("hotel_form.merge_notice_not_queued", {
-        requestId: notice.requestId,
-        kind: notice.kind,
-      });
+      const { requestId } = request;
+      this.logger.warn("hotel_form.notice_not_queued", { requestId, template: notice.template });
       return "failed";
     }
   }
@@ -192,27 +237,6 @@ export class HotelInfoRequestMailer {
     } catch {
       // The request and its link stand; staff copy the link or reissue it with the email.
       this.logger.warn("hotel_form.link_email_not_queued", { requestId: email.requestId });
-      return false;
-    }
-  }
-
-  private async queueChanges(email: ChangesEmail, replyTo: string | null): Promise<boolean> {
-    try {
-      await this.notifications.queue({
-        recipientType: "external",
-        recipientId: email.requestId,
-        recipientAddress: email.recipientEmail ?? "",
-        channel: "email",
-        eventType: HOTEL_FORM_CHANGES_TEMPLATE,
-        templateKey: HOTEL_FORM_CHANGES_TEMPLATE,
-        entityType: HOTEL_INFO_REQUEST_ENTITY,
-        entityId: email.requestId,
-        variables: { reference: email.reference, hotelName: email.hotelName },
-        ...(replyTo ? { replyTo } : {}),
-      });
-      return true;
-    } catch {
-      this.logger.warn("hotel_form.changes_email_not_queued", { requestId: email.requestId });
       return false;
     }
   }

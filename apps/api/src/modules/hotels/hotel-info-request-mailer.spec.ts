@@ -206,3 +206,41 @@ describe("HotelInfoRequestMailer.sendChangesRequested", () => {
     expect(notifications.queue).not.toHaveBeenCalled();
   });
 });
+
+describe("HotelInfoRequestMailer.sendReminder", () => {
+  const reminder = {
+    ...changes,
+    sentAt: new Date("2026-12-01T05:00:00.000Z"),
+    expiresAt: new Date("2026-12-24T10:00:00.000Z"),
+    generation: 2,
+  };
+
+  it("queues the reminder to the recipient with the dates sent and expiring, never a link, gated on the link", async () => {
+    const { mailer, notifications } = build("on", "desk@ampm.example");
+    expect(await mailer.sendReminder(reminder)).toBe("queued");
+    expect(notifications.queue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recipientType: "external",
+        recipientAddress: changes.recipientEmail,
+        templateKey: "hotel_form.reminder",
+        entityId: changes.requestId,
+        replyTo: "desk@ampm.example",
+        gateRef: "2",
+        variables: {
+          reference: "HIR-2026-0001",
+          hotelName: "Synthetic Lake Hotel",
+          sentOn: expect.stringContaining("1 December 2026"),
+          expiresOn: expect.stringContaining("24 December 2026"),
+        },
+      }),
+    );
+  });
+
+  it("respects the kill switch and answers failed without a recipient", async () => {
+    expect(await build("off").mailer.sendReminder(reminder)).toBe("mode_off");
+    expect(await build("test_only").mailer.sendReminder(reminder)).toBe("mode_test_only");
+    const none = build("on");
+    expect(await none.mailer.sendReminder({ ...reminder, recipientEmail: null })).toBe("failed");
+    expect(none.notifications.queue).not.toHaveBeenCalled();
+  });
+});

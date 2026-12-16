@@ -19,7 +19,11 @@ import { HotelImportRepository } from "./hotel-import.repository.js";
 import { HotelImportService } from "./hotel-import.service.js";
 import { HotelInfoRequestContributorsRepository } from "./hotel-info-request-contributors.repository.js";
 import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
+import { HotelInfoRequestBulkService } from "./hotel-info-request-bulk.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
+import { HotelInfoRequestRefreshController } from "./hotel-info-request-refresh.controller.js";
+import { HotelInfoRequestRefreshRepository } from "./hotel-info-request-refresh.repository.js";
+import { HotelInfoRequestReminderService } from "./hotel-info-request-reminder.service.js";
 import { HotelInfoRequestJournal } from "./hotel-info-request-journal.js";
 import { HotelInfoRequestMailer } from "./hotel-info-request-mailer.js";
 import { HotelInfoRequestReader } from "./hotel-info-request-reader.js";
@@ -92,6 +96,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelDocumentsController,
     HotelInfoRequestsController,
     HotelInfoRequestMergeController,
+    HotelInfoRequestRefreshController,
     HotelRowsController,
     SavedHotelsStaffController,
   ],
@@ -142,6 +147,9 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelRowRetireRepository,
     HotelInfoRequestMergeRowsRepository,
     HotelInfoRequestIssueService,
+    HotelInfoRequestBulkService,
+    HotelInfoRequestReminderService,
+    HotelInfoRequestRefreshRepository,
     HotelInfoRequestsService,
     HotelFormEmailGate,
     SavedHotelsStaffService,

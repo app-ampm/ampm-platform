@@ -52,10 +52,34 @@ export const UPLOADS: RateLimitOptions = {
 /**
  * Issuing a hotel information request's link (D-188 §5): a create or a reissue can email it to an address
  * outside AMPM, on the free email plan, so a member of staff issues at most 30 links in ten minutes (a
- * sheet at a time; Slice 14 brings bulk requests) and the routes fail closed.
+ * sheet at a time; bulk requests have their own limit) and the routes fail closed.
  */
 export const HOTEL_FORM_LINKS: RateLimitOptions = {
   name: "hotel_form.links",
+  limit: 30,
+  perIpLimit: 90,
+  windowMs: 10 * MINUTE,
+  failClosed: true,
+};
+
+/**
+ * Bulk refresh requests (Slice 14, D-201): each call issues up to 25 links, and may email each, so a
+ * member of staff makes at most 3 in ten minutes (75 links) and the route fails closed.
+ */
+export const HOTEL_FORM_BULK: RateLimitOptions = {
+  name: "hotel_form.bulk",
+  limit: 3,
+  perIpLimit: 9,
+  windowMs: 10 * MINUTE,
+  failClosed: true,
+};
+
+/**
+ * Reminders by hand (TW-99 Remind; Slice 14, D-201): each emails a hotel, and a request takes one a day
+ * anyway, so a member of staff sends at most 30 in ten minutes and the route fails closed.
+ */
+export const HOTEL_FORM_REMINDERS: RateLimitOptions = {
+  name: "hotel_form.reminders",
   limit: 30,
   perIpLimit: 90,
   windowMs: 10 * MINUTE,

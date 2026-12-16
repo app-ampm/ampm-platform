@@ -1685,6 +1685,7 @@ enum HotelInfoRequestEventType {
   person_removed
   channel_confirmed
   merged
+  reminder_sent
 }
 
 /// Who wrote a request event: AMPM staff, a person at the hotel, or the System.

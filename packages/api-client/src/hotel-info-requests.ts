@@ -45,3 +45,7 @@ export {
   useMergeHotelInfoRequest,
   useSaveHotelReviewDraft,
 } from "./hooks/use-hotel-info-request-merge";
+export {
+  useBulkRefreshHotelInfoRequests,
+  useRemindHotelInfoRequest,
+} from "./hooks/use-hotel-info-request-refresh";

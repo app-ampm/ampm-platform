@@ -70,7 +70,9 @@ export type HotelInfoRequestPrefillMode = z.infer<typeof hotelInfoRequestPrefill
  * 8b): `claimed` (a reviewer took the request up, submitted → in_review), `released` (handed it back),
  * `changes_requested` (sent back to the hotel; the note is a column, never the event's detail), `rejected`
  * (closed, the reason a column too), `reopened` (a merged request reopened) and `person_removed` (a
- * reviewer removed a contributor, the detail its person id). A section's autosave writes no event: a
+ * reviewer removed a contributor, the detail its person id). Then the merge's (`channel_confirmed`,
+ * `merged`), and Slice 14's `reminder_sent` (a reminder emailed to the recipient, by staff or the daily
+ * job; the detail its reason, link generation and expiry). A section's autosave writes no event: a
  * request's last activity comes from its sections.
  */
 export const hotelInfoRequestEventType = z.enum([
@@ -96,6 +98,7 @@ export const hotelInfoRequestEventType = z.enum([
   "person_removed",
   "channel_confirmed",
   "merged",
+  "reminder_sent",
 ]);
 export type HotelInfoRequestEventType = z.infer<typeof hotelInfoRequestEventType>;
 

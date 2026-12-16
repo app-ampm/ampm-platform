@@ -53,6 +53,7 @@ describe("hotel information request vocabulary", () => {
       "person_removed",
       "channel_confirmed",
       "merged",
+      "reminder_sent",
     ]);
   });
 

@@ -1,5 +1,9 @@
 import { Injectable, type OnModuleInit } from "@nestjs/common";
-import { isLiveHotelInfoRequestStatus, type HotelFormMode } from "@ampm/core";
+import {
+  isLiveHotelInfoRequestStatus,
+  type HotelFormMode,
+  type HotelInfoRequestStatus,
+} from "@ampm/core";
 
 import { ConfigService } from "../admin/config/config.service.js";
 import type { GatedNotification } from "../admin/notification/notification-send-gates.js";
@@ -32,6 +36,12 @@ export const HOTEL_FORM_CHANGES_TEMPLATE = "hotel_form.changes";
 export const HOTEL_FORM_THANKS_TEMPLATE = "hotel_form.thanks";
 export const HOTEL_FORM_CONTACT_CHANGED_TEMPLATE = "hotel_form.contact_changed";
 export const HOTEL_FORM_NAMED_CONTACT_TEMPLATE = "hotel_form.named_contact";
+/** A request's reminder (Slice 14, D-201): no link, and only while the hotel still has the form to do. */
+export const HOTEL_FORM_REMINDER_TEMPLATE = "hotel_form.reminder";
+
+/** The statuses in which the hotel still has the form to fill in, so a reminder may go. */
+export const HOTEL_FORM_REMINDABLE_STATUSES: ReadonlySet<HotelInfoRequestStatus> =
+  new Set<HotelInfoRequestStatus>(["open", "changes_requested"]);
 /** The entity a hotel form email is about: its request. */
 export const HOTEL_INFO_REQUEST_ENTITY = "hotel_info_request";
 
@@ -63,7 +73,8 @@ function onCurrentLink(notification: GatedNotification, request: SendGateState):
 /**
  * What a template asks of its request beyond the mode: a link email a live request on its link; a code
  * SMS a request a person can still sign in to (live, or merged inside its status-only window) on its
- * link; any other hotel form message nothing more.
+ * link; a reminder a request the hotel still has to fill in, on the link it reminds of; any other hotel
+ * form message nothing more.
  */
 function templateAdmits(
   notification: GatedNotification,
@@ -76,6 +87,11 @@ function templateAdmits(
   if (notification.templateKey === HOTEL_FORM_CODE_TEMPLATE) {
     const open = isLiveHotelInfoRequestStatus(request.status) || inStatusOnlyWindow(request, now);
     return open && onCurrentLink(notification, request);
+  }
+  if (notification.templateKey === HOTEL_FORM_REMINDER_TEMPLATE) {
+    return (
+      HOTEL_FORM_REMINDABLE_STATUSES.has(request.status) && onCurrentLink(notification, request)
+    );
   }
   return true;
 }
