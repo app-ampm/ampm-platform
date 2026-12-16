@@ -237,6 +237,19 @@ export class HotelFormFilesRepository {
     return rows.map(toFileRow);
   }
 
+  /** The request's photos a merge filed on its hotel: each one's media and content hash. */
+  async adoptedPhotos(
+    requestId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ mediaId: string; sha256: string | null }[]> {
+    const rows = await tx.hotelInfoRequestFile.findMany({
+      where: { requestId, adoptedAt: { not: null }, mediaId: { not: null }, deletedAt: null },
+      orderBy: { id: "asc" },
+      select: { mediaId: true, sha256: true },
+    });
+    return rows.flatMap((row) => (row.mediaId === null ? [] : [{ ...row, mediaId: row.mediaId }]));
+  }
+
   /** How many fact sheets the request keeps: what the fact sheet section's completeness reads. */
   countStoredFactSheets(
     requestId: string,

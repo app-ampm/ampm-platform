@@ -34,7 +34,7 @@ function data(over: Partial<SubmissionData> = {}): SubmissionData {
     submittedAt: new Date("2026-12-01T10:00:00.000Z"),
     answersHash: "a".repeat(64),
     answers,
-    displayGranted: true,
+    photoPermission: "yes",
     contributors: [
       { id: PERSON_ID, fullName: "Asha Rao", designation: "Sales", phoneVerifiedAt: null },
     ],
@@ -109,13 +109,12 @@ describe("HotelInfoRequestSubmissionService", () => {
     expect((await service.read(REQUEST_ID, staffPrincipal(["HT"]))).mobileChecked).toBe(true);
   });
 
-  it("reads a recorded No, and no consent as none", async () => {
-    const no = make({ submission: data({ displayGranted: false }) });
-    expect((await no.service.read(REQUEST_ID, staffPrincipal(["HT"]))).photoPermission).toBe("no");
-    const none = make({ submission: data({ displayGranted: null }) });
-    expect((await none.service.read(REQUEST_ID, staffPrincipal(["HT"]))).photoPermission).toBe(
-      "none",
-    );
+  it("answers the submitter's 7.5 as the repository read it, withdrawn included", async () => {
+    for (const permission of ["no", "none", "withdrawn"] as const) {
+      const made = make({ submission: data({ photoPermission: permission }) });
+      const view = await made.service.read(REQUEST_ID, staffPrincipal(["HT"]));
+      expect(view.photoPermission).toBe(permission);
+    }
   });
 
   it("refuses a reader without the full view (SM) with 403, before reading the submission", async () => {

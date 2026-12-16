@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
+import type { HotelReviewPhotoPermission } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
+import { reviewPhotoPermission } from "./hotel-display-consent.js";
 
 /*
  * The read side of a submitted request for the staff review (plan §4.6, Slice 8b): its latest revision's
@@ -44,8 +46,8 @@ export interface SubmissionData {
   readonly answersHash: string;
   /** The revision's `answers_json`; the service parses it through `hotelFormRevisionAnswers`. */
   readonly answers: unknown;
-  /** The submitter's 7.5 on this revision: true for Yes, false for No, null when none was recorded. */
-  readonly displayGranted: boolean | null;
+  /** The submitter's 7.5 on this revision, `withdrawn` once a Yes was taken back (plan §9.3). */
+  readonly photoPermission: HotelReviewPhotoPermission;
   readonly contributors: SubmissionContributorRow[];
   readonly corrections: SubmissionCorrectionRow[];
   /** The revision's `files_json`; the service parses it through `hotelFormRevisionFiles`. */
@@ -88,7 +90,7 @@ export class HotelInfoRequestSubmissionRepository {
       submittedAt: revision.submittedAt,
       answersHash: revision.answersHash,
       answers: revision.answers,
-      displayGranted: await this.displayGrantedOf(
+      photoPermission: await this.photoPermissionOf(
         revision.submittedByPersonId,
         revision.answersHash,
       ),
@@ -144,14 +146,17 @@ export class HotelInfoRequestSubmissionRepository {
     });
   }
 
-  /** The submitter's 7.5 on this revision: their display consent bound to its hash; null when none. */
-  private async displayGrantedOf(personId: string, revisionHash: string): Promise<boolean | null> {
+  /** The submitter's 7.5 on this revision: their newest display consent bound to its hash. */
+  private async photoPermissionOf(
+    personId: string,
+    revisionHash: string,
+  ): Promise<HotelReviewPhotoPermission> {
     const consent = await this.prisma.hotelInfoRequestConsent.findFirst({
       where: { personId, kind: "display_authorisation", revisionHash, deletedAt: null },
       orderBy: [{ recordedAt: "desc" }, { id: "desc" }],
-      select: { granted: true },
+      select: { granted: true, withdrawnAt: true },
     });
-    return consent === null ? null : consent.granted;
+    return reviewPhotoPermission(consent);
   }
 
   /** The request's corrections, newest first. */

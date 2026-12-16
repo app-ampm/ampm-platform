@@ -5,7 +5,6 @@ import {
   type HotelDuplicateHint,
   type HotelDuplicateHintReason,
   type HotelFormMode,
-  type HotelFormPhotoPermission,
   type HotelInfoRequestActorKind,
   type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
@@ -15,6 +14,7 @@ import {
   type HotelInfoRequestShareChannel,
   type HotelInfoRequestStatus,
   type HotelInfoRequestSummaryView,
+  type HotelReviewPhotoPermission,
 } from "@ampm/core";
 import type { CalloutKind, StatusTone } from "@ampm/ui";
 
@@ -53,24 +53,26 @@ export function infoRequestStatusTone(status: HotelInfoRequestStatus): StatusTon
   return STATUS_TONE[status];
 }
 
-const PHOTO_PERMISSION_LABEL: Record<HotelFormPhotoPermission, string> = {
+const PHOTO_PERMISSION_LABEL: Record<HotelReviewPhotoPermission, string> = {
   yes: "Photos: permission given",
   no: "Photos: permission declined",
   none: "Photos: not answered",
+  withdrawn: "Photos: permission withdrawn",
 };
 
-const PHOTO_PERMISSION_TONE: Record<HotelFormPhotoPermission, StatusTone> = {
+const PHOTO_PERMISSION_TONE: Record<HotelReviewPhotoPermission, StatusTone> = {
   yes: "success",
   no: "warning",
   none: "neutral",
+  withdrawn: "warning",
 };
 
 /** The submitter's answer to 7.5 (`photoPermission`) as a review chip reads it (TW-100). */
-export function infoRequestPhotoPermissionLabel(permission: HotelFormPhotoPermission): string {
+export function infoRequestPhotoPermissionLabel(permission: HotelReviewPhotoPermission): string {
   return PHOTO_PERMISSION_LABEL[permission];
 }
 
-export function infoRequestPhotoPermissionTone(permission: HotelFormPhotoPermission): StatusTone {
+export function infoRequestPhotoPermissionTone(permission: HotelReviewPhotoPermission): StatusTone {
   return PHOTO_PERMISSION_TONE[permission];
 }
 
@@ -297,6 +299,18 @@ function personEventWhat(event: HotelInfoRequestEventView): string {
 }
 
 /** What the form's own events did (D-190 §1): no line quotes what a hotel typed. */
+/** A withdrawal's line, with the photos it took out of client view when a merge had shown them. */
+function withdrawalWhat(detail: HotelInfoRequestEventView["detail"]): string {
+  const what =
+    textOf(detail, "kind") === "display_authorisation"
+      ? "A person withdrew the display authorisation (7.5)"
+      : "A person withdrew all their consents";
+  const flagged = detail?.["photosFlagged"];
+  if (typeof flagged !== "number" || flagged < 1) return what;
+  const photos = flagged === 1 ? "1 photo" : `${flagged} photos`;
+  return `${what}; ${photos} taken out of client view, to set to Internal only`;
+}
+
 function formEventWhat(event: HotelInfoRequestEventView): string {
   const { detail } = event;
   switch (event.eventType) {
@@ -307,9 +321,7 @@ function formEventWhat(event: HotelInfoRequestEventView): string {
     case "correction_requested":
       return "A correction was requested";
     case "consent_withdrawn":
-      return textOf(detail, "kind") === "display_authorisation"
-        ? "A person withdrew the display authorisation (7.5)"
-        : "A person withdrew all their consents";
+      return withdrawalWhat(detail);
     case "removal_requested":
       return "A person asked for their details to be removed";
     default:

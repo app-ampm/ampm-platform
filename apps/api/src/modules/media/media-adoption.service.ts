@@ -38,7 +38,7 @@ function placeImage(
 /**
  * Hotel form photos onto their hotel (D-200; plan §4.6): a merge re-owns each adopted photo inside its
  * transaction, only while the request still holds it, with its purpose, room or venue and rights; staff
- * then set a hotel photo's purpose and row. Both audited where they happen. Shown to clients only as
+ * then set a hotel photo's purpose and row; a withdrawn 7.5 takes a shown photo's rights back. Both audited where they happen. Shown to clients only as
  * `licensed`, the GP-20 rule's publishable rights; otherwise internal and `consent_required`.
  */
 @Injectable()
@@ -72,6 +72,42 @@ export class MediaAdoptionService {
       tx,
     );
     return true;
+  }
+
+  /**
+   * Flags the hotel photos shown through a 7.5 the hotel has since withdrawn (plan §9.3): each still
+   * `licensed` goes back to `consent_required`, which takes it out of every client view at once (GP-20's
+   * publishable rights) and shows staff, on the photo's Rights, that it needs consent before it is shown
+   * again. Its visibility stays for staff to set. Each change is audited; answers how many were flagged.
+   *
+   * @example
+   * await media.withdrawDisplay(mediaIdsNoLongerShowable, tx); // 1
+   */
+  async withdrawDisplay(
+    mediaIds: readonly string[],
+    tx: Prisma.TransactionClient,
+  ): Promise<number> {
+    let flagged = 0;
+    for (const mediaId of mediaIds) {
+      const before = await this.repo.licensedHotelPhoto(mediaId, tx);
+      if (before === null) continue;
+      const after = await this.repo.requireConsent(mediaId, tx);
+      // The hotel person acts here, so the audit keeps only ids and the changed field's name (D-189 §6).
+      const changedFields = ["rightsStatus"];
+      await this.audit.record(
+        {
+          action: "update",
+          entityType: "media_asset",
+          entityId: mediaId,
+          before: placeImage(before),
+          after: { ...placeImage(after), changedFields },
+          maskImages: false,
+        },
+        tx,
+      );
+      flagged += 1;
+    }
+    return flagged;
   }
 
   /** Sets a hotel photo's purpose and row; 404 when the photo is not the hotel's. */

@@ -28,7 +28,7 @@ export const HOTEL_MERGE_BLOCKER_COPY = {
   unconfirmed: "Record how you confirmed this contact's details before Apply",
   twoPrimaries: "Only one contact can be the primary",
   needsOverride:
-    "The hotel said No to showing its details: give a reason to change an active hotel's client fields",
+    "The hotel has not agreed to show its details (7.5): give a reason to change an active hotel's client fields",
   noDestination: "Choose an existing destination for the new hotel",
   slugTaken: "Another hotel has this web address: choose another",
   noName: "The new hotel needs a name",

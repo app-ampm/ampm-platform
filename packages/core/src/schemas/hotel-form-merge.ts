@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isoDateTime, uuid } from "./common.js";
-import { hotelFormPhotoPermission } from "./hotel-form.js";
+import { hotelReviewPhotoPermission } from "./hotel-form.js";
 import { hotelFormFileSlot } from "./hotel-form-files.js";
 import { HOTEL_FORM_SECTION_KEYS } from "./hotel-form-section-keys.js";
 import { hotelVenueType } from "./hotels.js";
@@ -190,7 +190,7 @@ export const hotelMergePreview = z
     requestId: uuid,
     revision: z.number().int().min(1),
     reviewVersion: z.number().int().min(0),
-    photoPermission: hotelFormPhotoPermission,
+    photoPermission: hotelReviewPhotoPermission,
     hotelId: uuid.nullable(),
     hotelStatus: hotelStatus.nullable(),
     items: z.array(hotelMergeItem),
@@ -237,7 +237,7 @@ export const hotelMergeSummary = z
     photosAdopted: z.number().int().min(0).default(0),
     photosShown: z.number().int().min(0).default(0),
     verified: z.array(hotelMergeVerifyGroup),
-    photoPermission: hotelFormPhotoPermission,
+    photoPermission: hotelReviewPhotoPermission,
     hasOverride: z.boolean(),
   })
   .strict();

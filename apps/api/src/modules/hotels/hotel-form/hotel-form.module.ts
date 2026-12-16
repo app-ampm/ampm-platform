@@ -37,6 +37,7 @@ import { HotelFormSmsCapAlert } from "./hotel-form-sms-cap-alert.js";
 import { HotelFormStaffNotices } from "./hotel-form-staff-notices.js";
 import { HotelFormSubmission } from "./hotel-form-submission.service.js";
 import { HotelFormSubmissionsRepository } from "./hotel-form-submissions.repository.js";
+import { HotelFormPhotoFlags } from "./hotel-form-photo-flags.js";
 import { HotelFormWithdrawals } from "./hotel-form-withdrawals.service.js";
 import { HotelFormController } from "./hotel-form.controller.js";
 
@@ -86,6 +87,7 @@ import { HotelFormController } from "./hotel-form.controller.js";
     HotelFormSubmission,
     HotelFormCorrections,
     HotelFormWithdrawals,
+    HotelFormPhotoFlags,
     HotelFormFilesRepository,
     HotelFormFileBudgetsRepository,
     HotelFormFiles,

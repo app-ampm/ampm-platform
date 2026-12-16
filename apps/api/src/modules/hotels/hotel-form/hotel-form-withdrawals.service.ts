@@ -14,6 +14,7 @@ import {
   HotelFormPeopleRepository,
   type WithdrawnConsent,
 } from "./hotel-form-people.repository.js";
+import { HotelFormPhotoFlags } from "./hotel-form-photo-flags.js";
 import { HotelFormRequestsRepository } from "./hotel-form-requests.repository.js";
 import { HotelFormSessionsRepository } from "./hotel-form-sessions.repository.js";
 import type { FormSession } from "./hotel-form-sessions.service.js";
@@ -55,8 +56,8 @@ const kindsOf = (withdrawn: readonly WithdrawnConsent[]): HotelInfoRequestConsen
  * Withdrawing every consent also ends every session of the person, this one included, in the same
  * transaction: without the notice's consent nothing more is written as them, and the form no longer names
  * them to the others (hotel-form-named-person.ts); a new code records the notice's consent again.
- * Withdrawing 7.5 is recorded now; the photos it flags arrive in Slice 9. A call that changes nothing
- * writes nothing and tells no one.
+ * Withdrawing 7.5 also flags the photos a merge already showed under it (HotelFormPhotoFlags), counted
+ * on the event as `photosFlagged`. A call that changes nothing writes nothing and tells no one.
  */
 @Injectable()
 export class HotelFormWithdrawals {
@@ -68,6 +69,7 @@ export class HotelFormWithdrawals {
     private readonly journal: HotelInfoRequestJournal,
     private readonly audit: AuditService,
     private readonly notices: HotelFormStaffNotices,
+    private readonly photoFlags: HotelFormPhotoFlags,
   ) {}
 
   async withdraw(
@@ -100,7 +102,8 @@ export class HotelFormWithdrawals {
     const actor: RequestActor = { kind: "hotel_person", personId: session.personId };
     const event = { requestId: request.id, actor, at: now };
     if (withdrawn.length > 0) {
-      const detail = { kind: body.kind };
+      const photosFlagged = await this.flagPhotos(request.id, withdrawn, tx);
+      const detail = { kind: body.kind, ...(photosFlagged > 0 ? { photosFlagged } : {}) };
       await this.journal.event({ ...event, eventType: "consent_withdrawn", detail }, tx);
     }
     if (removalAskedNow) await this.journal.event({ ...event, eventType: "removal_requested" }, tx);
@@ -108,6 +111,16 @@ export class HotelFormWithdrawals {
     const done = { withdrawn, removalAskedNow, removalRequested, endedSessionIds };
     if (changedAnything(done)) await this.record(session, request.id, done, tx);
     return done;
+  }
+
+  /** A withdrawn 7.5 flags the adopted photos it no longer covers (plan §9.3); how many it flagged. */
+  private async flagPhotos(
+    requestId: string,
+    withdrawn: readonly WithdrawnConsent[],
+    tx: Prisma.TransactionClient,
+  ): Promise<number> {
+    if (!withdrawn.some((consent) => consent.kind === "display_authorisation")) return 0;
+    return this.photoFlags.flagUnshowable(requestId, tx);
   }
 
   /** Ends every open session of the person (expired ones included); answers the ones it ended. */

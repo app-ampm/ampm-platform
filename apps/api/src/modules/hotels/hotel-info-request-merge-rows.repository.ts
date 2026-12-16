@@ -9,6 +9,7 @@ import {
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import type { VenuePatchData } from "./hotel-child-write.js";
+import { permitsDisplay, type DisplayConsent } from "./hotel-display-consent.js";
 import { stringListInput } from "./hotel-string-lists.js";
 import { venueLayoutsInput } from "./hotel-venue-layouts.js";
 
@@ -136,7 +137,7 @@ export class HotelInfoRequestMergeRowsRepository {
 
   /**
    * The SHA-256 of every photo in a submitted revision of the request whose submitter said Yes to 7.5
-   * on that revision (their latest display authorisation bound to its hash).
+   * on that revision and has not taken it back (their latest display authorisation bound to its hash).
    */
   async showableHashes(requestId: string, client: Client = this.prisma): Promise<string[]> {
     const revisions = await client.hotelInfoRequestRevision.findMany({
@@ -152,15 +153,18 @@ export class HotelInfoRequestMergeRowsRepository {
         personId: { in: revisions.map((revision) => revision.submittedByPersonId) },
       },
       orderBy: [{ recordedAt: "desc" }, { id: "desc" }],
-      select: { personId: true, revisionHash: true, granted: true },
+      select: { personId: true, revisionHash: true, granted: true, withdrawnAt: true },
     });
-    const latest = new Map<string, boolean>();
+    const latest = new Map<string, DisplayConsent>();
     for (const consent of consents) {
       const key = `${consent.personId}:${consent.revisionHash ?? ""}`;
-      if (!latest.has(key)) latest.set(key, consent.granted);
+      if (!latest.has(key)) latest.set(key, consent);
     }
     return revisions.flatMap((revision) => {
-      if (latest.get(`${revision.submittedByPersonId}:${revision.answersHash}`) !== true) return [];
+      // A Yes taken back shows nothing (plan §9.3): the withdrawn row is kept, so read its withdrawal.
+      if (!permitsDisplay(latest.get(`${revision.submittedByPersonId}:${revision.answersHash}`))) {
+        return [];
+      }
       const files = hotelFormRevisionFiles.safeParse(revision.files);
       return files.success ? files.data.map((file) => file.sha256) : [];
     });

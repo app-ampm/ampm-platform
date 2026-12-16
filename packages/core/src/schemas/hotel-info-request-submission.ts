@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { isoDateTime, uuid } from "./common.js";
 import { contentKind } from "./content-kinds.js";
-import { hotelFormPhotoPermission } from "./hotel-form.js";
+import { hotelReviewPhotoPermission } from "./hotel-form.js";
 import { hotelFormFileSlot } from "./hotel-form-files.js";
 import { hotelFormRevisionAnswers } from "./hotel-form-revision.js";
 
@@ -66,8 +66,8 @@ export type HotelInfoRequestSubmissionFile = z.infer<typeof hotelInfoRequestSubm
 /**
  * The read-only submission (plan §4.6). The header chips are `mobileChecked` (every contributor's mobile
  * checked by SMS; false while codes are on screen) and `photoPermission` (the submitter's answer to 7.5 on
- * this revision — `none` when they recorded none); the official-website chip is on the request's own
- * detail. `answers` is the immutable submitted revision, in the shape shared with the merge (Slice 10).
+ * this revision: `none` when they recorded none, `withdrawn` once they took a Yes back); the
+ * official-website chip is on the request's own detail. `answers` is the immutable submitted revision, in the shape shared with the merge (Slice 10).
  */
 export const hotelInfoRequestSubmissionView = z
   .object({
@@ -75,7 +75,7 @@ export const hotelInfoRequestSubmissionView = z
     revision: z.number().int().positive(),
     submittedAt: isoDateTime,
     answers: hotelFormRevisionAnswers,
-    photoPermission: hotelFormPhotoPermission,
+    photoPermission: hotelReviewPhotoPermission,
     mobileChecked: z.boolean(),
     contributors: z.array(hotelInfoRequestSubmissionContributor),
     corrections: z.array(hotelInfoRequestCorrectionView),

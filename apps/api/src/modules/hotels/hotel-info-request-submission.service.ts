@@ -4,7 +4,6 @@ import {
   hotelFormRevisionAnswers,
   hotelFormRevisionFiles,
   type DocumentLinkView,
-  type HotelFormPhotoPermission,
   type HotelInfoRequestSubmissionFile,
   type HotelInfoRequestSubmissionView,
 } from "@ampm/core";
@@ -100,7 +99,7 @@ function toSubmissionView(requestId: string, data: SubmissionData): HotelInfoReq
     revision: data.revision,
     submittedAt: data.submittedAt.toISOString(),
     answers: hotelFormRevisionAnswers.parse(data.answers),
-    photoPermission: photoPermissionFrom(data.displayGranted),
+    photoPermission: data.photoPermission,
     mobileChecked: contributors.length > 0 && contributors.every((person) => person.mobileChecked),
     contributors,
     corrections: data.corrections.map((correction) => ({
@@ -135,10 +134,4 @@ function filesOf(data: SubmissionData): HotelInfoRequestSubmissionFile[] {
       },
     ];
   });
-}
-
-/** The submitter's 7.5 as the chip reads it: `none` when they recorded none. */
-function photoPermissionFrom(granted: boolean | null): HotelFormPhotoPermission {
-  if (granted === null) return "none";
-  return granted ? "yes" : "no";
 }
