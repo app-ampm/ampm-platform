@@ -56,3 +56,8 @@ export {
   useHotelIntakeContributors,
   useMaskHotelIntakeContributor,
 } from "./hooks/use-hotel-intake-contributors";
+export {
+  HOTEL_INTAKE_RETENTION_QUERY_KEY,
+  useApproveHotelIntakeRetention,
+  useHotelIntakeRetentionCandidates,
+} from "./hooks/use-hotel-intake-retention";
