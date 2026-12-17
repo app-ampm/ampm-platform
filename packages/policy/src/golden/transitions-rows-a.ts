@@ -134,6 +134,8 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     ],
     to: ["closed"],
     movers: ["HT", "SA", "PM (a)"],
+    // D-229: the client withdraws while the enquiry is active; the service holds them to that.
+    client: true,
   },
   // Wedding project
   {

@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   hotelEnquiryPipelineView,
+  hotelEnquiryStaffCreateResponse,
   hotelEnquiryStaffDetailView,
   hotelEnquiryStaffPage,
   hotelEnquiryStaffView,
   type HotelEnquiryAssigneeFilter,
   type HotelEnquiryPipelineView,
   type HotelEnquiryStage,
+  type HotelEnquiryStaffCreateRequest,
+  type HotelEnquiryStaffCreateResponse,
   type HotelEnquiryStaffDetailView,
   type HotelEnquiryStaffPage,
   type HotelEnquiryStaffView,
@@ -108,6 +111,30 @@ export function useTransitionEnquiry(enquiryId: string) {
         method: "PATCH",
         body,
         schema: hotelEnquiryStaffView,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+    },
+  });
+}
+
+/**
+ * Open a hotel enquiry for a client (D-229; §7 `draft → submitted` on their behalf, SM or HT). Settled,
+ * the staff lists refetch, so the client hub shows it; `existing` says it joined the open one.
+ *
+ * @example
+ * const create = useCreateStaffEnquiry();
+ * create.mutate({ accountId, requesterId, hotelId, dateFrom, dateTo, guestEstimate: 200 });
+ */
+export function useCreateStaffEnquiry() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<HotelEnquiryStaffCreateResponse, Error, HotelEnquiryStaffCreateRequest>({
+    mutationFn: (body) =>
+      api.request("/consultancy-admin/enquiries", {
+        method: "POST",
+        body,
+        schema: hotelEnquiryStaffCreateResponse,
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });

@@ -3,6 +3,7 @@ import type { CustomRoleRef, MeResponse } from "@ampm/core";
 import {
   STAFF_ROLES,
   can,
+  canTransition,
   holdsKey,
   holdsKeyFor,
   resolveCustomGrants,
@@ -37,9 +38,19 @@ export interface StaffAccess {
    * grant opens (Hotel's live chat, its hotel conversations, D-223).
    */
   holdsFor(key: string, facts: ConditionFacts): boolean;
+  /**
+   * A §7 move on a record that names no wedding: `canTransition` with no context. For an action whose
+   * status rule names fewer roles than its key (an enquiry sent for a client is SM's or HT's, D-229).
+   */
+  moves(entity: string, from: string, to: string): boolean;
 }
 
-const NONE: StaffAccess = { can: () => false, holds: () => false, holdsFor: () => false };
+const NONE: StaffAccess = {
+  can: () => false,
+  holds: () => false,
+  holdsFor: () => false,
+  moves: () => false,
+};
 
 /**
  * The engine's view of a signed-in staff member, built as the API builds it (less the projects, which
@@ -67,6 +78,7 @@ export function staffPolicyPrincipal(me: StaffAccessSource): PolicyPrincipal | n
  * @example
  * staffAccessFor(me).can("crm.accounts.update"); // the hub's edit actions
  * staffAccessFor(me).holds("crm.leads.read"); // the Leads & Clients area
+ * staffAccessFor(me).moves("hotel_enquiry", "draft", "submitted"); // send one for a client
  */
 export function staffAccessFor(me: StaffAccessSource | undefined): StaffAccess {
   const principal = me ? staffPolicyPrincipal(me) : null;
@@ -75,6 +87,7 @@ export function staffAccessFor(me: StaffAccessSource | undefined): StaffAccess {
     can: (key) => can(principal, key),
     holds: (key) => holdsKey(principal, key),
     holdsFor: (key, facts) => holdsKeyFor(principal, key, facts),
+    moves: (entity, from, to) => canTransition(principal, entity, from, to) !== null,
   };
 }
 

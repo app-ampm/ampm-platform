@@ -11416,7 +11416,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "HT, SA, PM (a), with an outcome",
+      "who": "HT, SA, PM (a), with an outcome; Either CR while the enquiry is active, with the outcome withdrawn",
       "roles": [
         {
           "role": "HT",
@@ -11435,6 +11435,31 @@
       "system": false,
       "actors": [],
       "condition": "with an outcome"
+    },
+    {
+      "entity": "hotel_enquiry",
+      "from": [
+        "draft",
+        "submitted",
+        "awaiting_hotel",
+        "response_received",
+        "negotiating",
+        "visit_scheduled",
+        "proposal_received",
+        "client_decision",
+        "confirmed"
+      ],
+      "to": [
+        "closed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "HT, SA, PM (a), with an outcome; Either CR while the enquiry is active, with the outcome withdrawn",
+      "roles": [],
+      "client": true,
+      "system": false,
+      "actors": [],
+      "condition": "while the enquiry is active, with the outcome withdrawn"
     },
     {
       "entity": "wedding_project",

@@ -1,7 +1,8 @@
-import { Controller, Get, Patch, Post } from "@nestjs/common";
+import { Controller, Get, HttpCode, Patch, Post } from "@nestjs/common";
 import {
   hotelEnquiryEventCreateRequest,
   hotelEnquiryListQuery,
+  hotelEnquiryStaffCreateRequest,
   hotelEnquiryStaffUpdateRequest,
   hotelEnquiryStatusUpdateRequest,
   uuid,
@@ -11,6 +12,8 @@ import {
   type HotelEnquiryEventView,
   type HotelEnquiryListQuery,
   type HotelEnquiryPipelineView,
+  type HotelEnquiryStaffCreateRequest,
+  type HotelEnquiryStaffCreateResponse,
   type HotelEnquiryStaffDetailView,
   type HotelEnquiryStaffPage,
   type HotelEnquiryStaffUpdateRequest,
@@ -31,6 +34,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { EnquiriesService } from "./enquiries.service.js";
 import { EnquiryAssignmentService } from "./enquiry-assignment.js";
 import { EnquiryPipelineService } from "./enquiry-pipeline.js";
+import { EnquiryStaffCreate } from "./enquiry-staff-create.service.js";
 
 const enquiryParam = z.object({ enquiryId: uuid });
 
@@ -45,7 +49,23 @@ export class EnquiriesController {
     private readonly enquiries: EnquiriesService,
     private readonly pipelineCounts: EnquiryPipelineService,
     private readonly assignment: EnquiryAssignmentService,
+    private readonly staffCreate: EnquiryStaffCreate,
   ) {}
+
+  /**
+   * Open a hotel enquiry for a client (D-229): §7 `draft → submitted` on the client's behalf, SM or HT.
+   * 201 with the enquiry, `existing` when it is the account's open one for that hotel; audited in the service.
+   */
+  @Post("enquiries")
+  @HttpCode(201)
+  @RequirePermission("consultancy.enquiries.create")
+  @SelfAudited()
+  create(
+    @ZodBody(hotelEnquiryStaffCreateRequest) body: HotelEnquiryStaffCreateRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelEnquiryStaffCreateResponse> {
+    return this.staffCreate.create(principal, body);
+  }
 
   @Get("enquiries")
   @RequirePermission("consultancy.enquiries.read")

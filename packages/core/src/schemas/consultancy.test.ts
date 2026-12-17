@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   hotelEnquiryClientView,
   hotelEnquiryCreateRequest,
+  hotelEnquiryStaffCreateRequest,
   hotelEnquiryEventClientView,
   hotelEnquiryWithdrawableStatuses,
   isHotelEnquiryWithdrawable,
@@ -201,5 +202,28 @@ describe("who holds an enquiry", () => {
     expect(hotelEnquiryAssignee.safeParse({ ...hema, email: "hotel@example.com" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("hotelEnquiryStaffCreateRequest (D-229)", () => {
+  const base = {
+    accountId: "00000000-0000-7000-8000-0000000000a1",
+    requesterId: "00000000-0000-7000-8000-0000000000b1",
+    hotelId: "00000000-0000-7000-8000-000000000002",
+    dateFrom: "2027-02-14",
+    dateTo: "2027-02-16",
+    guestEstimate: 100,
+  };
+
+  it("takes CP-07's request for an account and its client", () => {
+    expect(hotelEnquiryStaffCreateRequest.parse(base).requesterId).toBe(base.requesterId);
+  });
+
+  it("keeps the request's own checks and needs whom it is for", () => {
+    expect(
+      hotelEnquiryStaffCreateRequest.safeParse({ ...base, dateTo: "2027-02-13" }).success,
+    ).toBe(false);
+    const { requesterId: _omitted, ...noRequester } = base;
+    expect(hotelEnquiryStaffCreateRequest.safeParse(noRequester).success).toBe(false);
   });
 });

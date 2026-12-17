@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
-  hotelEnquiryWithdrawableStatuses,
   isHotelEnquiryWithdrawable,
   type EntitlementModule,
   type HotelAssistanceRequestResponse,
@@ -24,6 +23,7 @@ import { HotelsService } from "../hotels/hotels.service.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
+import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { toEnquiryClientDetailView, toEnquiryClientView } from "./enquiries.view.js";
 import { isTerminalEnquiry } from "./enquiry-status.js";
@@ -46,6 +46,7 @@ export class EnquiriesClientService {
     private readonly logger: AppLogger,
     private readonly notices: EnquiryNotices,
     private readonly creator: EnquiryCreator,
+    private readonly withdrawal: EnquiryWithdrawal,
   ) {}
 
   async requestAssistance(
@@ -113,7 +114,7 @@ export class EnquiriesClientService {
 
   /**
    * Withdraw the client's own enquiry (CP-09): close it with outcome `withdrawn` while it is still in the
-   * active pipeline. A confirmed or already-closed enquiry is not withdrawable (409) — the client app
+   * active pipeline, under §7 and audited (EnquiryWithdrawal, D-229). A confirmed or already-closed enquiry is not withdrawable (409) — the client app
    * hides the action there, and this is the server's backstop. Closing frees the account to enquire about
    * the hotel again (findOpenForAccountHotel excludes closed).
    */
@@ -125,39 +126,8 @@ export class EnquiriesClientService {
     if (!isHotelEnquiryWithdrawable(current.status)) {
       throw errors.conflict("This enquiry can no longer be withdrawn");
     }
-    await this.persistWithdrawal(current.id, userId);
+    await this.withdrawal.withdraw(principal, current);
     return toEnquiryClientView(await this.requireOwn(id, accountId));
-  }
-
-  /**
-   * Close the enquiry withdrawn and append its client-visible timeline event, in one transaction. The
-   * status write is guarded to the withdrawable statuses, so a withdraw that raced a staff confirmation or
-   * a second withdraw moves 0 rows and is a 409 — never clobbering the row or doubling the event.
-   */
-  private async persistWithdrawal(id: string, userId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const moved = await this.enquiries.updateStatusFrom(
-        id,
-        hotelEnquiryWithdrawableStatuses,
-        { status: "closed", outcome: "withdrawn", closedAt: new Date() },
-        userId,
-        tx,
-      );
-      if (moved === 0) throw errors.conflict("This enquiry can no longer be withdrawn");
-      await this.events.create(
-        {
-          enquiryId: id,
-          eventType: "status_change",
-          occurredAt: new Date(),
-          userId,
-          summary: null,
-          internalOnly: false,
-          documentId: null,
-        },
-        userId,
-        tx,
-      );
-    });
   }
 
   private async requireOwn(id: string, accountId: string): Promise<EnquiryRow> {

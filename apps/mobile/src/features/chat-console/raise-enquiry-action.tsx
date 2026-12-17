@@ -7,15 +7,18 @@ import { Button } from "@ampm/ui";
 import { clientMessageOptions } from "./raise-enquiry";
 import { RaiseEnquirySheet } from "./raise-enquiry-sheet";
 
-/** The enquiry grant (§5.4: SA, SM, HT; PM on their weddings); the server decides the rest. */
+/** The enquiry grant (§5.4: SA, SM, HT; PM on their weddings); §7 then narrows who sends one. */
 const ENQUIRY_CREATE_KEY = "consultancy.enquiries.create";
 
 /**
- * "Make it an enquiry" in the console's heading (W4 slice 4e, D-225), for staff who may raise one,
- * while the conversation is about no enquiry yet and the client has written in it.
+ * "Make it an enquiry" in the console's heading (W4 slice 4e, D-225), for staff who may raise one
+ * (the create grant, and §7's `draft → submitted` for a client, SM or HT: D-229), while the
+ * conversation is about no enquiry yet and the client has written in it.
  */
 export function RaiseEnquiryAction({ conversation }: { readonly conversation: ConversationView }) {
-  const canRaise = useStaffAccess().holds(ENQUIRY_CREATE_KEY);
+  const access = useStaffAccess();
+  const canRaise =
+    access.holds(ENQUIRY_CREATE_KEY) && access.moves("hotel_enquiry", "draft", "submitted");
   const messages = useChatMessages(canRaise ? conversation.id : null);
   const [open, setOpen] = useState(false);
   const options = clientMessageOptions(messages.items);

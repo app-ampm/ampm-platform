@@ -39,6 +39,18 @@ describe("noticeCopy", () => {
     });
   });
 
+  it("opens the request AMPM opened for the client (D-229)", () => {
+    const opened = notice({
+      templateKey: "enquiry.opened_for_you",
+      entityType: "hotel_enquiry",
+      entityId: "018f0000-0000-7000-8000-0000000000e1",
+    });
+    expect(noticeCopy(opened)).toMatchObject({
+      title: "AMPM opened a hotel request for you",
+      href: "/portal/requests/018f0000-0000-7000-8000-0000000000e1",
+    });
+  });
+
   it("shows a notice it has no words for plainly, with nothing to open", () => {
     expect(noticeCopy(notice({ templateKey: "crm.something_new" }))).toEqual({
       title: "A notice from AMPM",

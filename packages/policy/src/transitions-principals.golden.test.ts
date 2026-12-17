@@ -104,6 +104,29 @@ describe("§7 'Either CR' means the representatives of that wedding or account",
     );
   });
 
+  it("§7 (D-229): the account's client withdraws its enquiry; staff submit SM or HT only", () => {
+    const accountClient: PolicyPrincipal = { type: "client", userId: "c-1", accountIds: ["a-1"] };
+    const ownAccount = { accountId: "a-1" };
+    for (const from of ["submitted", "negotiating", "client_decision"]) {
+      expect(canTransition(accountClient, "hotel_enquiry", from, "closed", ownAccount)).not.toBe(
+        null,
+      );
+    }
+    expect(
+      canTransition(accountClient, "hotel_enquiry", "submitted", "closed", { accountId: "a-2" }),
+    ).toBeNull();
+    const staffOf = (role: "SA" | "SM" | "HT" | "PM"): PolicyPrincipal => ({
+      type: "staff",
+      userId: "s-1",
+      roles: [role],
+      projectIds: [],
+    });
+    expect(canTransition(staffOf("SM"), "hotel_enquiry", "draft", "submitted")).not.toBeNull();
+    expect(canTransition(staffOf("HT"), "hotel_enquiry", "draft", "submitted")).not.toBeNull();
+    expect(canTransition(staffOf("SA"), "hotel_enquiry", "draft", "submitted")).toBeNull();
+    expect(canTransition(staffOf("PM"), "hotel_enquiry", "draft", "submitted")).toBeNull();
+  });
+
   it("§1 line 52: an account opens no wedding record its holder is not a member of", () => {
     const accountClient: PolicyPrincipal = { type: "client", userId: "c-1", accountIds: ["a-1"] };
     const weddingOfAccount = { projectId: "p-9", accountId: "a-1" };

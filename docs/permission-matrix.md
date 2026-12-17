@@ -414,7 +414,7 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | any active | proposal_received | HT |
 | proposal_received | client_decision | HT, PM (a), when a proposal is shared |
 | client_decision | confirmed | HT, SA, only when a booking milestone of type confirmed is done and a contract is signed |
-| any | closed | HT, SA, PM (a), with an outcome |
+| any | closed | HT, SA, PM (a), with an outcome; Either CR while the enquiry is active, with the outcome withdrawn |
 
 ### Wedding project
 | From | To | Who |

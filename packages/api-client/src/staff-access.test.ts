@@ -48,6 +48,19 @@ describe("staffAccessFor (D-164)", () => {
     expect(access.can("crm.accounts.update")).toBe(false);
   });
 
+  it("decides a §7 move by the roles its row names, not its key (D-229)", () => {
+    for (const role of ["SM", "HT"] as const) {
+      expect(staffAccessFor(me("staff", [role])).moves("hotel_enquiry", "draft", "submitted")).toBe(
+        true,
+      );
+    }
+    // The Super Admin may create an enquiry, but §7 sends one for a client by SM or HT only.
+    const admin = staffAccessFor(me("staff", ["SA"]));
+    expect(admin.can("consultancy.enquiries.create")).toBe(true);
+    expect(admin.moves("hotel_enquiry", "draft", "submitted")).toBe(false);
+    expect(staffAccessFor(undefined).moves("hotel_enquiry", "draft", "submitted")).toBe(false);
+  });
+
   it("grants nothing before /me answers, or to anyone who is not staff", () => {
     expect(staffAccessFor(undefined).holds("crm.leads.read")).toBe(false);
     const client = staffAccessFor(me("client", [], ["crm.leads.read:all"]));

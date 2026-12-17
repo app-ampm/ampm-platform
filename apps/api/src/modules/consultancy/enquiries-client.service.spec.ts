@@ -4,12 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { AppLogger } from "../../common/logger.service.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { EventBus } from "../../jobs/event-bus.js";
+import type { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
 import type { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
+import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 
@@ -117,6 +119,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
   const logger = { warn: vi.fn() };
   const notices = { submitted: vi.fn(async () => undefined) };
+  const audit = { record: vi.fn(async () => undefined) };
   const service = new EnquiriesClientService(
     enquiries as unknown as EnquiriesRepository,
     events as unknown as EnquiryEventsRepository,
@@ -132,8 +135,14 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       prisma as unknown as PrismaService,
       {} as unknown as EnquiryDraftsRepository,
     ),
+    new EnquiryWithdrawal(
+      enquiries as unknown as EnquiriesRepository,
+      events as unknown as EnquiryEventsRepository,
+      prisma as unknown as PrismaService,
+      audit as unknown as AuditService,
+    ),
   );
-  return { service, enquiries, hotels, bus, events, notices };
+  return { service, enquiries, hotels, bus, events, notices, audit };
 }
 
 describe("EnquiriesClientService.requestAssistance", () => {
@@ -209,10 +218,21 @@ describe("EnquiriesClientService.requestAssistance", () => {
 
 describe("EnquiriesClientService.withdrawOwn (CP-09)", () => {
   it("closes an active enquiry withdrawn and records a client-visible status event", async () => {
-    const { service, enquiries, events } = build({
+    const { service, enquiries, events, audit } = build({
       findByIdForAccount: vi.fn(async () => makeRow({ status: "negotiating" })),
     });
     const result = await service.withdrawOwn(client("client", entitlements()), "enq-1");
+    // §7 "any → closed", the client's clause (D-229): audited like every §7 move.
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "update",
+        entityType: "hotel_enquiry",
+        entityId: "enq-1",
+        before: { status: "negotiating", outcome: null },
+        after: { status: "closed", outcome: "withdrawn" },
+      }),
+      expect.anything(),
+    );
     expect(enquiries.updateStatusFrom).toHaveBeenCalledWith(
       "enq-1",
       expect.arrayContaining(["submitted", "client_decision"]),
@@ -258,6 +278,14 @@ describe("EnquiriesClientService.withdrawOwn (CP-09)", () => {
       confirmed.service.withdrawOwn(client("client", entitlements()), "enq-1"),
     ).rejects.toMatchObject({ code: "conflict" });
     expect(confirmed.enquiries.updateStatusFrom).not.toHaveBeenCalled();
+  });
+
+  it("is absence (404) for the demo, whom §7 does not let withdraw, writing nothing", async () => {
+    const { service, enquiries } = build();
+    await expect(
+      service.withdrawOwn(client("demo", entitlements()), "enq-1"),
+    ).rejects.toMatchObject({ code: "not_found" });
+    expect(enquiries.updateStatusFrom).not.toHaveBeenCalled();
   });
 
   it("is absence (404) for an enquiry on another account", async () => {

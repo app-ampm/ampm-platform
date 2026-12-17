@@ -126,6 +126,13 @@ describe("Make it an enquiry (TW-98, D-225)", () => {
     expect(screen.queryByTestId("console-raise-enquiry")).toBeNull();
   });
 
+  it("offers nothing to the Super Admin, whom §7 leaves out of sending for a client (D-229)", async () => {
+    const api = consoleApi(staff(["SA"]), [], "ok");
+    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);
+    expect(await screen.findByText("Is March free?")).toBeOnTheScreen();
+    expect(screen.queryByTestId("console-raise-enquiry")).toBeNull();
+  });
+
   it("offers nothing to a role that may only read enquiries", async () => {
     const api = consoleApi(staff(["FA"]), [], "refused");
     await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);

@@ -241,5 +241,18 @@ describe("the client hub (TW-13)", () => {
     expect(screen.queryByTestId("account-edit-details")).toBeNull();
     expect(screen.queryByTestId("contact-add")).toBeNull();
     expect(screen.queryByLabelText("Edit Anil Sharma")).toBeNull();
+    // §7: the Hotel team sends an enquiry for a client (D-229).
+    expect(screen.getByTestId("enquiry-new")).toBeOnTheScreen();
+  });
+
+  it("D-229: offers New enquiry to Sales", async () => {
+    await renderHub([], ["SM"]);
+    expect(await screen.findByTestId("enquiry-new")).toBeOnTheScreen();
+  });
+
+  it("D-229: never offers New enquiry to the Super Admin, whom §7 leaves out", async () => {
+    await renderHub([], ["SA"]);
+    expect(await screen.findByTestId("account-enquiries")).toBeOnTheScreen();
+    expect(screen.queryByTestId("enquiry-new")).toBeNull();
   });
 });
