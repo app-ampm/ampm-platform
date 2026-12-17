@@ -225,6 +225,12 @@ export class ChatRepository {
     return (await this.prisma.hotel.count({ where: { id: hotelId, deletedAt: null } })) > 0;
   }
 
+  /** A live destination, for a "help me choose" conversation about one (W5 slice 5c). */
+  async destinationExists(destinationId: string): Promise<boolean> {
+    const where = { id: destinationId, status: "active" as const, deletedAt: null };
+    return (await this.prisma.destination.count({ where })) > 0;
+  }
+
   async accountExists(accountId: string): Promise<boolean> {
     return (
       (await this.prisma.clientAccount.count({ where: { id: accountId, deletedAt: null } })) > 0

@@ -12,8 +12,10 @@ export interface ConversationAbout {
 
 /**
  * What a new conversation is about (D-220): a hotel enquiry of the same account (its hotel kept for
- * context), a listed hotel, or nothing in particular. Either makes it a hotel conversation, which the
- * Hotel team handles; an enquiry of another account is the 404 of a missing one.
+ * context), a listed hotel, a destination the client wants help choosing a hotel in (CP-07 "help me
+ * choose", W5 slice 5c, D-227), or nothing in particular. Any of the first three makes it a hotel
+ * conversation, which the Hotel team handles; an enquiry of another account is the 404 of a missing one.
+ * The destination itself is not stored: the client's first message names it.
  */
 @Injectable()
 export class ChatSubjects {
@@ -28,6 +30,12 @@ export class ChatSubjects {
     if (request.hotelId) {
       if (!(await this.chat.hotelExists(request.hotelId))) throw errors.notFound("No such hotel");
       return { topic: "hotel", hotelId: request.hotelId, hotelEnquiryId: null };
+    }
+    if (request.destinationId) {
+      if (!(await this.chat.destinationExists(request.destinationId))) {
+        throw errors.notFound("No such destination");
+      }
+      return { topic: "hotel", hotelId: null, hotelEnquiryId: null };
     }
     return { topic: "general", hotelId: null, hotelEnquiryId: null };
   }

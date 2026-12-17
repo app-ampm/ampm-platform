@@ -27,6 +27,7 @@ function enquiry(status: HotelEnquiryStatus): EnquiryRow {
     functionsSummary: null,
     contactPreference: null,
     notesClient: null,
+    requestedServices: [],
     notesInternal: null,
     submittedAt: new Date(),
     closedAt: null,

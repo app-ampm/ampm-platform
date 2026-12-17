@@ -76,17 +76,24 @@ export type ConversationPage = z.infer<typeof conversationPage>;
 
 const messageBody = storableText().min(1).max(4000);
 
-/** What a conversation is about, when it is about a hotel: at most one of the two. */
+/**
+ * What a conversation is about, when it is about hotels: one hotel, one enquiry, or a destination the
+ * client wants help choosing in (CP-07 "help me choose", W5 slice 5c). At most one of the three.
+ */
 const about = {
   hotelId: uuid.optional(),
   hotelEnquiryId: uuid.optional(),
+  destinationId: uuid.optional(),
 };
 const oneSubject = (request: {
   hotelId?: string | undefined;
   hotelEnquiryId?: string | undefined;
-}) => request.hotelId === undefined || request.hotelEnquiryId === undefined;
+  destinationId?: string | undefined;
+}) =>
+  [request.hotelId, request.hotelEnquiryId, request.destinationId].filter((id) => id !== undefined)
+    .length <= 1;
 const ONE_SUBJECT = {
-  message: "A conversation is about one hotel or one enquiry",
+  message: "A conversation is about one hotel, one enquiry or one destination",
   path: ["hotelEnquiryId"],
 };
 

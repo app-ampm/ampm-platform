@@ -2402,6 +2402,8 @@ model HotelEnquiry {
   functionsSummary   String?              @map("functions_summary") @db.Text
   contactPreference  String?              @map("contact_preference") @db.VarChar(255)
   notesClient        String?              @map("notes_client") @db.Text
+  /// The hotel-assistance services asked for, as service keys (CP-07 step 3, W5 slice 5c; CLIENT).
+  requestedServices  String[]             @default([]) @map("requested_services")
   notesInternal      String?              @map("notes_internal") @db.Text
   submittedAt        DateTime?            @map("submitted_at") @db.Timestamptz(6)
   closedAt           DateTime?            @map("closed_at") @db.Timestamptz(6)

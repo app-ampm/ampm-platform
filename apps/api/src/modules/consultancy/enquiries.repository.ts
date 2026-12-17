@@ -29,6 +29,7 @@ const ENQUIRY_SELECT = {
   functionsSummary: true,
   contactPreference: true,
   notesClient: true,
+  requestedServices: true,
   notesInternal: true,
   submittedAt: true,
   closedAt: true,
@@ -56,8 +57,16 @@ export interface EnquiryWriteData {
   readonly functionsSummary: string | null;
   readonly contactPreference: string | null;
   readonly notesClient: string | null;
+  /** The services asked for, as service keys (W5 slice 5c); [] when the request named none. */
+  readonly requestedServices: readonly string[];
   readonly submittedAt: Date | null;
 }
+
+/**
+ * Staff never see a client's draft (W5 slice 5c): it is the client's until they send it, and the Hotel
+ * team is told only then. ANDed into every staff read, whatever the guard's scope.
+ */
+export const STAFF_VISIBLE_ENQUIRY: Prisma.HotelEnquiryWhereInput = { status: { not: "draft" } };
 
 export interface EnquiryStatusPatch {
   readonly status: HotelEnquiryStatus;
@@ -110,6 +119,7 @@ export class EnquiriesRepository {
         functionsSummary: data.functionsSummary,
         contactPreference: data.contactPreference,
         notesClient: data.notesClient,
+        requestedServices: [...data.requestedServices],
         submittedAt: data.submittedAt,
         createdBy,
       },
@@ -137,7 +147,7 @@ export class EnquiriesRepository {
     scopeWhere: Prisma.HotelEnquiryWhereInput,
   ): Promise<EnquiryRow | null> {
     return this.prisma.hotelEnquiry.findFirst({
-      where: { ...scopeWhere, id, deletedAt: null },
+      where: { AND: [scopeWhere, STAFF_VISIBLE_ENQUIRY], id, deletedAt: null },
       select: ENQUIRY_SELECT,
     });
   }
@@ -179,7 +189,11 @@ export class EnquiriesRepository {
   ): Promise<{ rows: EnquiryRow[]; nextCursor: string | null }> {
     const byAccount = query.accountId ? { accountId: query.accountId } : {};
     return this.page(
-      { ...scopeWhere, ...byAccount, AND: [this.filters(query), holderWhere] },
+      {
+        ...scopeWhere,
+        ...byAccount,
+        AND: [this.filters(query), holderWhere, STAFF_VISIBLE_ENQUIRY],
+      },
       query,
     );
   }

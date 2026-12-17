@@ -26,6 +26,7 @@ export function makeEnquiryRow(over: Partial<EnquiryRow> = {}): EnquiryRow {
     functionsSummary: null,
     contactPreference: null,
     notesClient: null,
+    requestedServices: [],
     notesInternal: null,
     submittedAt: new Date(),
     closedAt: null,

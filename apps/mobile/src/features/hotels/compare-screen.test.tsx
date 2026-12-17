@@ -3,6 +3,7 @@ import type { HotelCompareItem, SavedHotelView } from "@ampm/core";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { CompareScreen } from "./compare-screen";
 import {
+  clientMe,
   COVER_URL,
   fakeApi,
   hotelFixture,
@@ -14,8 +15,9 @@ import {
 } from "./hotels.test-utils";
 
 const mockBack = jest.fn();
+const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ back: mockBack, push: mockPush, replace: jest.fn() }),
 }));
 
 const mockWindow = { width: 390 };
@@ -183,6 +185,29 @@ describe("CompareScreen", () => {
     expect(
       screen.queryByLabelText("Photo of Amber Haveli", { includeHiddenElements: true }),
     ).toBeNull();
+  });
+
+  it("requests assistance for the compared hotels, for an account that may ask (W5 slice 5c)", async () => {
+    const api = fakeApi((method, url) => {
+      if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "hotel_assistance"]));
+      if (url.pathname === "/hotels/compare") return ok({ items: [PAVILION, HAVELI] });
+      return url.pathname === "/hotels/saved" ? ok(pageOf([])) : undefined;
+    });
+    await renderWithApi(<CompareScreen ids={[PAVILION.id, HAVELI.id]} />, api.fetch);
+    await fireEvent.press(await screen.findByTestId("compare-request"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/requests/new",
+      params: { hotelIds: `${PAVILION.id},${HAVELI.id}` },
+    });
+  });
+
+  it("offers no request to an account that may not ask", async () => {
+    await renderWithApi(
+      <CompareScreen ids={[PAVILION.id, HAVELI.id]} />,
+      compareApi([PAVILION, HAVELI]).fetch,
+    );
+    await screen.findByTestId("compare-card");
+    expect(screen.queryByTestId("compare-request")).toBeNull();
   });
 
   it("prompts for a 2–4 selection when too few are chosen", async () => {
