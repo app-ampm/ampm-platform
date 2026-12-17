@@ -114,7 +114,8 @@ describe("Booking milestones (e2e)", () => {
   /** A subscriber with a fresh enquiry on the test hotel. Returns the client token and the enquiry id. */
   async function createEnquiry(suffix: string): Promise<{ token: string; enquiryId: string }> {
     const account = await prisma.clientAccount.create({
-      data: { name: `${TAG} ${suffix}`, status: "prospect" },
+      // The wedding details are confirmed, so the portal may sell a plan (D-218).
+      data: { name: `${TAG} ${suffix}`, status: "prospect", weddingDetailsAt: new Date() },
       select: { id: true },
     });
     const subject = `local:${PREFIX}-${suffix}`;

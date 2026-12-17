@@ -9,6 +9,9 @@ import { AccountContactsService } from "./accounts/account-contacts.service.js";
 import { AccountInviteService } from "./accounts/account-invite.service.js";
 import { AccountSuspensionRepository } from "./accounts/account-suspension.repository.js";
 import { AccountSuspensionService } from "./accounts/account-suspension.service.js";
+import { PortalWeddingController } from "./accounts/portal-wedding.controller.js";
+import { PortalWeddingRepository } from "./accounts/portal-wedding.repository.js";
+import { PortalWeddingService } from "./accounts/portal-wedding.service.js";
 import { AccountsController } from "./accounts/accounts.controller.js";
 import { AccountsRepository } from "./accounts/accounts.repository.js";
 import { AccountsService } from "./accounts/accounts.service.js";
@@ -40,6 +43,7 @@ import { LeadsService } from "./leads/leads.service.js";
 @Module({
   imports: [NotificationModule, IdentityModule, PolicyModule, BotCheckModule],
   controllers: [
+    PortalWeddingController,
     LeadsController,
     LeadDemoController,
     DemoContactController,
@@ -63,6 +67,8 @@ import { LeadsService } from "./leads/leads.service.js";
     AccountsRepository,
     AccountSuspensionService,
     AccountSuspensionRepository,
+    PortalWeddingService,
+    PortalWeddingRepository,
   ],
 })
 export class CrmModule {}

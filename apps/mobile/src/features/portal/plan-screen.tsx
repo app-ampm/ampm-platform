@@ -11,6 +11,7 @@ import { PaymentHistory } from "./payment-history";
 import { PlanList } from "./plan-list";
 import { PlanNotice } from "./plan-notice";
 import { PlanTermCard } from "./plan-term-card";
+import { WeddingSummary } from "./wedding-summary";
 
 export interface PlanScreenProps {
   readonly tabBar?: ReactNode;
@@ -48,7 +49,10 @@ function PlanBody() {
   return (
     <Columns ratios={[1.1, 1]} testID="plan-columns">
       <PlanColumn plan={plan.data} />
-      <PaymentHistory />
+      <Stack gap={4}>
+        <WeddingSummary />
+        <PaymentHistory />
+      </Stack>
     </Columns>
   );
 }

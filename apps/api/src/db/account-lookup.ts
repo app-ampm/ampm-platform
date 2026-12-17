@@ -86,3 +86,18 @@ async function activeSalesUsers(
   });
   return users.map((user) => user.id);
 }
+
+/**
+ * Whether the client has confirmed their wedding details (the "Your wedding" step, Q2, D-218): the
+ * portal sells a plan only after it.
+ */
+export async function weddingDetailsConfirmed(
+  prisma: AccountTables,
+  accountId: string,
+): Promise<boolean> {
+  const account = await prisma.clientAccount.findFirst({
+    where: { id: accountId, deletedAt: null },
+    select: { weddingDetailsAt: true },
+  });
+  return account?.weddingDetailsAt != null;
+}

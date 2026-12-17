@@ -1,0 +1,55 @@
+import {
+  draftOf,
+  toWeddingRequest,
+  weddingErrors,
+  type WeddingDraft,
+} from "./wedding-details.form";
+
+const DRAFT: WeddingDraft = {
+  brideName: "Priya",
+  groomName: "Arjun",
+  preferredLocations: "Udaipur",
+  dateFrom: "",
+  dateTo: "",
+  contactPreference: "whatsapp",
+};
+
+describe("the Your wedding form (D-218)", () => {
+  it("starts from what AMPM already holds", () => {
+    expect(draftOf(undefined).brideName).toBe("");
+    const view = {
+      brideName: null,
+      groomName: null,
+      preferredLocations: "Goa",
+      tentativeDateFrom: "2027-02-12",
+      tentativeDateTo: null,
+      contactPreference: "email" as const,
+      confirmedAt: null,
+    };
+    expect(draftOf(view)).toMatchObject({ preferredLocations: "Goa", dateFrom: "2027-02-12" });
+  });
+
+  it("makes a request once the couple, the place and the contact are given", () => {
+    expect(toWeddingRequest(DRAFT)).toEqual({
+      brideName: "Priya",
+      groomName: "Arjun",
+      preferredLocations: "Udaipur",
+      tentativeDateFrom: null,
+      tentativeDateTo: null,
+      contactPreference: "whatsapp",
+    });
+    expect(toWeddingRequest({ ...DRAFT, contactPreference: "" })).toBeNull();
+    expect(toWeddingRequest({ ...DRAFT, groomName: " " })).toBeNull();
+  });
+
+  it("flags dates that are not real, missing a start, or running backwards", () => {
+    expect(weddingErrors(DRAFT)).toEqual({});
+    expect(weddingErrors({ ...DRAFT, dateFrom: "12/02/2027" }).dateFrom).toMatch(/real date/);
+    expect(weddingErrors({ ...DRAFT, dateTo: "2027-02-14" })).toEqual({
+      dateFrom: "Give the first date too.",
+    });
+    expect(weddingErrors({ ...DRAFT, dateFrom: "2027-02-14", dateTo: "2027-02-12" })).toEqual({
+      dateTo: "The last date is before the first.",
+    });
+  });
+});

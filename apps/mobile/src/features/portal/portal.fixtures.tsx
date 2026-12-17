@@ -1,11 +1,28 @@
 import type { ReactNode } from "react";
 
-import type { MeResponse, PlanPublicView, PortalPlan, SubscriptionClientView } from "@ampm/core";
+import type {
+  MeResponse,
+  PlanPublicView,
+  PortalPlan,
+  SubscriptionClientView,
+  WeddingDetailsView,
+} from "@ampm/core";
 
 import { failure, jsonResponse, renderWithApi } from "../../test/api";
 import { PortalScreen } from "./portal-screen";
 
 export { failure, jsonResponse } from "../../test/api";
+
+/** The client's confirmed wedding details (D-218): the default, so the plans show. */
+export const WEDDING: WeddingDetailsView = {
+  brideName: "Ananya",
+  groomName: "Rohan",
+  preferredLocations: "Udaipur",
+  tentativeDateFrom: "2027-02-12",
+  tentativeDateTo: "2027-02-14",
+  contactPreference: "whatsapp",
+  confirmedAt: "2026-12-01T12:00:00.000Z",
+};
 
 /** The client's plan before any payment, and terms to build the others from (D-217). */
 export const NO_PLAN: PortalPlan = { current: null, next: null, renewable: false };
@@ -118,6 +135,7 @@ export function portalApi(me: MeResponse, extra: Readonly<Record<string, Handler
     "GET /hotels/saved": () => jsonResponse({ data: { items: [], nextCursor: null } }),
     "GET /hotels/destinations": () => jsonResponse({ data: { items: [] } }),
     "GET /crm/portal/plan": () => jsonResponse({ data: NO_PLAN }),
+    "GET /crm/portal/wedding": () => jsonResponse({ data: WEDDING }),
     "GET /crm/portal/payments": () => jsonResponse({ data: { items: [] } }),
     ...extra,
   });

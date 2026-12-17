@@ -105,7 +105,7 @@ export { PLANS_QUERY_KEY, usePlans } from "./hooks/use-plans";
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
 export { useVerifyPayment } from "./hooks/use-verify-payment";
-export * from "./hooks/use-portal-plan"; // the client's own plan and receipts (D-217)
+export * from "./hooks/use-portal-plan"; // own plan, receipts (D-217), "Your wedding" (D-218)
 export { HOTELS_QUERY_KEY, useHotels } from "./hooks/use-hotels";
 export { hotelQueryKey, useHotel } from "./hooks/use-hotel";
 export { SAVED_HOTELS_QUERY_KEY, useSavedHotels } from "./hooks/use-saved-hotels";

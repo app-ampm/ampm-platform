@@ -42,7 +42,8 @@ describe("Client portal (e2e)", () => {
   /** An active client with a prospect account — empty entitlements until a subscription is bought. */
   async function provisionClient(suffix: string): Promise<string> {
     const account = await prisma.clientAccount.create({
-      data: { name: `${TAG} ${suffix}`, status: "prospect" },
+      // The wedding details are confirmed, so the portal may sell a plan (D-218).
+      data: { name: `${TAG} ${suffix}`, status: "prospect", weddingDetailsAt: new Date() },
       select: { id: true },
     });
     const email = `${EMAIL_PREFIX}-${suffix}@example.com`;

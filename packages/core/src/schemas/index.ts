@@ -25,6 +25,8 @@ export * from "./subscriptions";
 export * from "./payments";
 // The client's own plan and payment history (portal-plan.ts, CP-01 and CP-11, D-217).
 export * from "./portal-plan";
+// The client's "Your wedding" step before paying (portal-wedding.ts, CP-11, Q2, D-218).
+export * from "./portal-wedding";
 export * from "./subscription-report"; // §5.16 report, every name `subscriptionReport`-prefixed (D-127)
 // Module C hotels: client discovery (hotels.ts) and the staff workspace (hotels-admin.ts, feature 9.1),
 // whose hotel is one model per audience (hotel-staff-views.ts, D-171).
