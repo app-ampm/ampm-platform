@@ -894,6 +894,12 @@ model ClientAccount {
   suspendedAt            DateTime?            @map("suspended_at") @db.Timestamptz(6)
   suspendReason          String?              @map("suspend_reason") @db.VarChar(255)
   statusBeforeSuspension ClientAccountStatus? @map("status_before_suspension")
+  /// The "Your wedding" step (Q2, D-218): roughly when, how to reach the couple, and when the client
+  /// last confirmed their wedding details. A client pays for a plan only once they are confirmed.
+  tentativeDateFrom      DateTime?            @map("tentative_date_from") @db.Date
+  tentativeDateTo        DateTime?            @map("tentative_date_to") @db.Date
+  contactPreference      ContactPreference?   @map("contact_preference")
+  weddingDetailsAt       DateTime?            @map("wedding_details_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

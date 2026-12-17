@@ -80,7 +80,8 @@ describe("Hotel compare (e2e)", () => {
   /** A client with a prospect account and an active Discovery subscription (all_hotels reach). */
   async function provisionSubscriber(suffix: string): Promise<string> {
     const account = await prisma.clientAccount.create({
-      data: { name: `${TAG} ${suffix}`, status: "prospect" },
+      // The wedding details are confirmed, so the portal may sell a plan (D-218).
+      data: { name: `${TAG} ${suffix}`, status: "prospect", weddingDetailsAt: new Date() },
       select: { id: true },
     });
     const subject = `local:${PREFIX}${suffix}`;

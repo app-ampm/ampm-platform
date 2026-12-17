@@ -83,10 +83,10 @@ describe("Hotel consultancy enquiries (e2e)", () => {
     }
     const account = await prisma.clientAccount.create({
       data: {
-        name: `${TAG} ${suffix}`,
-        status: "prospect",
+        name: `${TAG} ${suffix}`, // a prospect: the status's default
         isDemo: opts.userType === "demo",
         leadId,
+        weddingDetailsAt: new Date(), // confirmed, so the portal may sell a plan (D-218)
       },
       select: { id: true },
     });

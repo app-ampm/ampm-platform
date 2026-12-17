@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1797489735.180288,
-    "seen": 1797490067.926738,
-    "ast_hash": "3020beb893066c11eb66395a13299216",
+    "mtime": 1797491152.8152125,
+    "seen": 1797491460.363392,
+    "ast_hash": "0f47569e8bbbe47c234361524929ff9a",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797489774.717077,
-    "seen": 1797490067.914502,
-    "ast_hash": "eb018a0f92561db6b95f08bd397e3ad4",
+    "mtime": 1797490996.3212059,
+    "seen": 1797491460.348224,
+    "ast_hash": "14f04b7213311707e883af13f60146ee",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1797489314.9718878,
-    "seen": 1797490067.91777,
-    "ast_hash": "c01716ed7a524f8c241b371669208645",
+    "mtime": 1797490795.9138713,
+    "seen": 1797491460.353618,
+    "ast_hash": "cb24cda6b57235a8fba12b1871c2761b",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -3204,9 +3204,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/crm.module.ts": {
-    "mtime": 1797486156.2483916,
-    "seen": 1797486587.6145542,
-    "ast_hash": "9ce35176f472dab6b8df003389b3b9d8",
+    "mtime": 1797490868.3483205,
+    "seen": 1797491460.303243,
+    "ast_hash": "3b0588202bd5768452c684a22cc0dd30",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/lead-activities.repository.ts": {
@@ -3696,9 +3696,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/portal.service.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766996,
-    "ast_hash": "dfceb8f629dea28804223a03cc487ac2",
+    "mtime": 1797490884.413329,
+    "seen": 1797491460.304254,
+    "ast_hash": "a488bb01940dee929f37a95d0f29254a",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.controller.ts": {
@@ -3738,15 +3738,15 @@
     "semantic_hash": ""
   },
   "apps/api/test/hotels.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767305,
-    "ast_hash": "6deb877484d811f5ed7f34020b72f510",
+    "mtime": 1797490900.4788978,
+    "seen": 1797491460.315125,
+    "ast_hash": "5c9b5b53ca974d20f562ab1b6f7163ab",
     "semantic_hash": ""
   },
   "apps/api/test/portal.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767313,
-    "ast_hash": "c6dd99ebc44033af9b4c88d96038758a",
+    "mtime": 1797490900.479471,
+    "seen": 1797491460.3154829,
+    "ast_hash": "0970a32d473c14662e1b5dca55dab707",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/gallery.tsx": {
@@ -4134,9 +4134,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/hotel-compare.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7672708,
-    "ast_hash": "74986713aab4640fecf9a47dd645796f",
+    "mtime": 1797490900.478077,
+    "seen": 1797491460.314056,
+    "ast_hash": "e74fc3414878edda347bd18b7597e327",
     "semantic_hash": ""
   },
   "apps/api/test/hotel-destinations.e2e-spec.ts": {
@@ -4152,9 +4152,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/hotel-rates-client.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7672992,
-    "ast_hash": "1a70dd6d45474c0825a94082222a4c1f",
+    "mtime": 1797490900.4791653,
+    "seen": 1797491460.314943,
+    "ast_hash": "1261e8ef71edf892b246dfb473aff94b",
     "semantic_hash": ""
   },
   "apps/api/test/hotel-rates.e2e-spec.ts": {
@@ -4386,9 +4386,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/consultancy-enquiries.e2e-spec.ts": {
-    "mtime": 1797407476.4716034,
-    "seen": 1797407853.56941,
-    "ast_hash": "775bab2581eb27c2ed40aac186a0e279",
+    "mtime": 1797491227.959241,
+    "seen": 1797491460.313787,
+    "ast_hash": "06553f18a08af7fe413f1e56ef2007f1",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-hotel-enquiries.ts": {
@@ -4488,9 +4488,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/service-agreements.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7673159,
-    "ast_hash": "439b62e4f889c144899fb58d77e10b6b",
+    "mtime": 1797490900.479382,
+    "seen": 1797491460.315543,
+    "ast_hash": "38b9ed65ec8381d7b59e129ddd258a61",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-accept-service-agreement.ts": {
@@ -4566,9 +4566,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/site-visits.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767318,
-    "ast_hash": "1dbda84301276b2dffa9807e8188a6eb",
+    "mtime": 1797490900.4784234,
+    "seen": 1797491460.3156,
+    "ast_hash": "ce6911fec7c7b524154acff5e820a3b9",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-site-visits.ts": {
@@ -4656,9 +4656,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/proposals.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767313,
-    "ast_hash": "6e259d950d578db7b1ee9d51be44da29",
+    "mtime": 1797490900.4797034,
+    "seen": 1797491460.3154838,
+    "ast_hash": "a0c3d5be1df5295ce66d979be6ea6d3a",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-decide-hotel-proposal.ts": {
@@ -4782,9 +4782,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/booking-milestones.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767261,
-    "ast_hash": "cfb2389118aad73ced85bfe4d72a1abd",
+    "mtime": 1797490900.477694,
+    "seen": 1797491460.313696,
+    "ast_hash": "aaf8b74c2cec15bad3ff7b2a42ba506d",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/enquiries/[id].tsx": {
@@ -5022,9 +5022,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/service-agreements-ownership.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767315,
-    "ast_hash": "bebdbfe950c270429c9595da287ac6f3",
+    "mtime": 1797490900.479967,
+    "seen": 1797491460.315542,
+    "ast_hash": "34f343fd7a43ae9d74b017aa3308bb22",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/agreement-create-form.tsx": {
@@ -6150,9 +6150,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/activation-steps.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767723,
-    "ast_hash": "78b96eb928e7450dede363ad8e9b50c9",
+    "mtime": 1797491052.4325316,
+    "seen": 1797491460.331541,
+    "ast_hash": "9c59a4335796e99b184ed0764f00373b",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/activation-view.test.tsx": {
@@ -6162,9 +6162,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/activation-view.tsx": {
-    "mtime": 1797489613.3709517,
-    "seen": 1797490067.903,
-    "ast_hash": "f6fab4032c4a0e1a56dbc1d8270fd6b5",
+    "mtime": 1797491077.9757876,
+    "seen": 1797491460.3315682,
+    "ast_hash": "153c1bcc9aac61652f467a77a952e518",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/discovery-status-card.tsx": {
@@ -6228,9 +6228,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/portal.fixtures.tsx": {
-    "mtime": 1797489723.6919527,
-    "seen": 1797490067.903331,
-    "ast_hash": "b86fe48f89999fb9690d40484e0a563a",
+    "mtime": 1797491095.3468359,
+    "seen": 1797491460.3321931,
+    "ast_hash": "bd1523113f2c2a27c64d3fe0cf4b00db",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/portal.format.test.ts": {
@@ -8352,9 +8352,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/portal-payment.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7673118,
-    "ast_hash": "72568a1bee485007637ac8e2c7f7df12",
+    "mtime": 1797490900.478639,
+    "seen": 1797491460.31548,
+    "ast_hash": "20199b6a85faeee3f88451929908642a",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/razorpay-checkout.ts": {
@@ -11214,9 +11214,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/db/account-lookup.ts": {
-    "mtime": 1797486113.8325455,
-    "seen": 1797486587.609932,
-    "ast_hash": "4386583b4cb2032b36cab6592bbfd067",
+    "mtime": 1797490884.4127529,
+    "seen": 1797491460.298329,
+    "ast_hash": "2995191997e7d09b93a9f99b97941d6e",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/hotels-admin/destinations.tsx": {
@@ -18414,9 +18414,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/portal-plan.e2e-spec.ts": {
-    "mtime": 1797489473.7013414,
-    "seen": 1797490067.889034,
-    "ast_hash": "1bc8e342f94e8b0f44be06ddee52a1a2",
+    "mtime": 1797490900.4772925,
+    "seen": 1797491460.3154812,
+    "ast_hash": "76c988a1566f5d9d162f2bbb195ad481",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/portal/plan.tsx": {
@@ -18450,9 +18450,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/plan-screen.tsx": {
-    "mtime": 1797489590.108317,
-    "seen": 1797490067.90325,
-    "ast_hash": "e201b06af37550c2c35b7351c5615560",
+    "mtime": 1797491077.9761846,
+    "seen": 1797491460.332021,
+    "ast_hash": "2b71032714331466f1df272076136d3d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/portal/plan-status.format.test.ts": {
@@ -18474,9 +18474,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-portal-plan.ts": {
-    "mtime": 1797489500.6238077,
-    "seen": 1797490067.9139378,
-    "ast_hash": "2fdbd76fea400d29c18bec00154b811f",
+    "mtime": 1797490996.32066,
+    "seen": 1797491460.346188,
+    "ast_hash": "cf8abc38f04a54cde0947004050c03fa",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/portal-plan.test.ts": {
@@ -18489,6 +18489,114 @@
     "mtime": 1797489314.9715312,
     "seen": 1797490067.918025,
     "ast_hash": "07658ee0092a54a57c1bd0ce99725a74",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/accounts/portal-wedding.controller.ts": {
+    "mtime": 1797490868.3352463,
+    "seen": 1797491460.303238,
+    "ast_hash": "5d9d0e30bf80256a76475c732c95dac0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/accounts/portal-wedding.repository.ts": {
+    "mtime": 1797490868.330479,
+    "seen": 1797491460.3032389,
+    "ast_hash": "fd42a4cd6c58ebbd5306b8eee78d2b8d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/accounts/portal-wedding.service.ts": {
+    "mtime": 1797490868.3336287,
+    "seen": 1797491460.303241,
+    "ast_hash": "06664b9b7962f0e3016b4f44da051332",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/accounts/portal-wedding.view.spec.ts": {
+    "mtime": 1797490977.5638978,
+    "seen": 1797491460.303241,
+    "ast_hash": "ebbc7f6f833c7e633d0de68a0b350299",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/accounts/portal-wedding.view.ts": {
+    "mtime": 1797490868.3320913,
+    "seen": 1797491460.303242,
+    "ast_hash": "97d15f380014d32d4fc90bef84d711b8",
+    "semantic_hash": ""
+  },
+  "apps/api/test/portal-wedding.e2e-spec.ts": {
+    "mtime": 1797490952.6623392,
+    "seen": 1797491460.3154821,
+    "ast_hash": "9cda816123b054220d6d10ca9cc1c0b0",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/portal/wedding.tsx": {
+    "mtime": 1797491077.9619951,
+    "seen": 1797491460.317169,
+    "ast_hash": "78f8b4cd84e79f71c8b6d25793f2c3cd",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/activation-payment.tsx": {
+    "mtime": 1797491078.4694314,
+    "seen": 1797491460.3315399,
+    "ast_hash": "5e894a5312ea0e5a79a38a9f6f29165e",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/use-wedding-form.ts": {
+    "mtime": 1797491043.4892182,
+    "seen": 1797491460.332427,
+    "ast_hash": "c0312f958ddc215984e06df08144b9f9",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/wedding-details-form.tsx": {
+    "mtime": 1797491139.3286643,
+    "seen": 1797491460.332428,
+    "ast_hash": "803738189d4fea2bed6408003592c1f5",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/wedding-details.form.test.ts": {
+    "mtime": 1797491078.626956,
+    "seen": 1797491460.3324292,
+    "ast_hash": "cf63d7c5802fad4b101fd531c0c3c2b5",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/wedding-details.form.ts": {
+    "mtime": 1797491078.6294029,
+    "seen": 1797491460.3324292,
+    "ast_hash": "a2f23f58484710f569b23d6a61423f5c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/wedding-screen.tsx": {
+    "mtime": 1797491078.633273,
+    "seen": 1797491460.3324559,
+    "ast_hash": "9061dc6301e55735be09ac0a1769508d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/wedding-step.test.tsx": {
+    "mtime": 1797491139.3288305,
+    "seen": 1797491460.332457,
+    "ast_hash": "98d7130eec66e6eaa7f64f1c855eeb53",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/portal/wedding-summary.tsx": {
+    "mtime": 1797491095.3465781,
+    "seen": 1797491460.332458,
+    "ast_hash": "54178609f9e03b6252a4b1ae91b2d599",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-portal-wedding.ts": {
+    "mtime": 1797490996.306619,
+    "seen": 1797491460.346216,
+    "ast_hash": "6a3d2b8a38ff003b89bed0b4a35ab545",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/portal-wedding.test.ts": {
+    "mtime": 1797490795.8876123,
+    "seen": 1797491460.353943,
+    "ast_hash": "90316477b45c78a2996f2c7d014c52c3",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/portal-wedding.ts": {
+    "mtime": 1797490795.8843572,
+    "seen": 1797491460.353944,
+    "ast_hash": "aceab8ab65073fa432be14c7d840fcdd",
     "semantic_hash": ""
   }
 }

@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { usePortalPlan } from "@ampm/api-client";
+import { usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import { Callout, Columns, Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
 
+import { ActivationPayment } from "./activation-payment";
 import { ActivationSteps } from "./activation-steps";
 import { EnquiriesPanel } from "./enquiries-panel";
 import { PaymentHistory } from "./payment-history";
-import { PlanList } from "./plan-list";
 import { PlanNotice } from "./plan-notice";
 import { canBrowseHotels, greeting, hasHotelAssistance } from "./portal.format";
+import { WeddingSummary } from "./wedding-summary";
 
 export interface ActivationViewProps {
   readonly me: MeResponse;
@@ -22,14 +23,16 @@ export interface ActivationViewProps {
  * and, for a client who already holds them, the hotels in reach and the hotel requests. From 1024 the
  * page is D2's two columns (1 : 1.1): the header, steps and notices beside the payment card. A client
  * whose plan lapsed (ended, paused, cancelled) renews here: the banner replaces the steps and their
- * receipts follow (D-217). D2's "Your wedding" panel waits for wedding details on `/me`. A phone keeps the requests under the plans, so
- * they join the left column only when the columns stand side by side.
+ * receipts follow (D-217). Before the plans comes the "Your wedding" step (Q2, D-218); once it is done
+ * D2's "Your wedding" panel shows the details with the way to change them. A phone keeps the requests
+ * under the plans, so they join the left column only when the columns stand side by side.
  */
 export function ActivationView({ me, tabBar }: ActivationViewProps) {
   const isDesktop = useLayoutAt("lg");
   const plan = usePortalPlan().data;
   // A client whose plan ended, was paused or cancelled renews here: the banner and their receipts (D-217).
   const lapsed = plan?.current ? plan : null;
+  const weddingDone = useWeddingDetails().data?.confirmedAt != null;
   const enquiries = hasHotelAssistance(me) ? <EnquiriesPanel /> : null;
   return (
     <Screen width="wide" tabBar={tabBar}>
@@ -40,12 +43,13 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
             eyebrow={greeting(me.principal.name)}
             title={lapsed ? "Renew your plan" : "Activate hotel discovery"}
           />
-          {lapsed ? <PlanNotice plan={lapsed} /> : <ActivationSteps />}
+          {lapsed ? <PlanNotice plan={lapsed} /> : <ActivationSteps weddingDone={weddingDone} />}
+          <WeddingSummary />
           <BrowseCallout me={me} />
           {isDesktop ? enquiries : null}
           {lapsed ? <PaymentHistory /> : null}
         </Stack>
-        <PlanList />
+        <ActivationPayment />
       </Columns>
       {isDesktop ? null : enquiries}
     </Screen>

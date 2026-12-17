@@ -59,7 +59,7 @@ The decision log ([decision-log.md](decision-log.md)) records every answer. The 
 | Decision | Change in the model |
 |---|---|
 | Q9 prices are indicative ranges, with wedding package ranges and per-plate pricing; street view | `hotel_rate_items` gains `amount_max` and `is_indicative`, and `wedding_package` as an item type; `hotels` gains `street_view_ref` |
-| Q2 the client enters basic wedding details before paying | `client_accounts` gains `couple_names` and `preferred_locations` |
+| Q2 the client enters basic wedding details before paying | `client_accounts` gains `couple_names` and `preferred_locations`; the "Your wedding" step (D-218) adds `tentative_date_from`, `tentative_date_to`, `contact_preference` (CLIENT, filled from the lead until confirmed) and `wedding_details_at`, when the client last confirmed them; the portal sells a plan only once it is set (migration `20261222000000_wedding_details`) |
 | Q5 two family representatives, one per side, equal rights | `project_members.project_role` gains `client_representative` with `client_side`; the owner, approver and viewer roles are retired; `can_view_finance` and `can_approve` stay as configuration, both true for representatives |
 | Q7 RSVP links per side or one combined link; guests identify themselves; no editing after submission; corrections through the RSVP team | `rsvp_tokens` gains `link_scope` (household, side or wedding) and `side`, with `family_group_id` nullable; `guests` gains `identification_status`; `rsvp_responses` gains `locked`; `guest_support_requests` gains the `correction` type |
 | Q20 live chat alongside tracked requests | New module Q: `conversations` and `messages` (§18a) |

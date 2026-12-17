@@ -10,7 +10,7 @@ import {
 } from "@ampm/core";
 
 import { requestContext, type RequestContext } from "../../../common/request-context.js";
-import { findAccountIdForUser } from "../../../db/account-lookup.js";
+import { findAccountIdForUser, weddingDetailsConfirmed } from "../../../db/account-lookup.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { ENV, type Env } from "../../../env.js";
 import { AuditService } from "../../../policy/audit.service.js";
@@ -43,6 +43,10 @@ export class PortalService {
 
   async subscribe(userId: string, planId: string): Promise<SubscriptionCreateResponse> {
     const accountId = await this.accountIdForUser(userId);
+    // Q2: the client tells AMPM about the wedding before paying (the "Your wedding" step, D-218).
+    if (!(await weddingDetailsConfirmed(this.prisma, accountId))) {
+      throw errors.conflict("Tell us about your wedding before choosing a plan");
+    }
     const result = await this.subscriptionsService.create({ accountId, planId }, userId);
     // The staff purchase audits the subscription create via the interceptor, which does not fire for a
     // client principal — so the client self-purchase audits its own subscription create here (§9).
