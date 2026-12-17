@@ -27,6 +27,18 @@ describe("noticeCopy", () => {
     expect(extended).toMatchObject({ title: "Your plan was extended", href: "/portal" });
   });
 
+  it("opens the proposal AMPM commented on (D-228)", () => {
+    const commented = notice({
+      templateKey: "proposal.comment_from_ampm",
+      entityType: "hotel_proposal",
+      entityId: "018f0000-0000-7000-8000-0000000000c1",
+    });
+    expect(noticeCopy(commented)).toMatchObject({
+      title: "AMPM commented on your proposal",
+      href: "/portal/proposals/018f0000-0000-7000-8000-0000000000c1",
+    });
+  });
+
   it("shows a notice it has no words for plainly, with nothing to open", () => {
     expect(noticeCopy(notice({ templateKey: "crm.something_new" }))).toEqual({
       title: "A notice from AMPM",

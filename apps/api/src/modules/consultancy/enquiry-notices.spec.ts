@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AppLogger } from "../../common/logger.service.js";
 import type { NotificationService } from "../admin/notification/notification.service.js";
 import type { StaffAlertRecipients } from "../admin/notification/staff-alert-recipients.js";
+import type { EnquiriesRepository } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 
 interface Queued {
@@ -19,13 +20,15 @@ function harness(fail = false) {
   });
   const ids = vi.fn(async () => ["sa-1", "ht-1"]);
   const warn = vi.fn();
+  const accountClientUserIds = vi.fn(async () => ["cr-1", "cr-2"]);
   const notices = new EnquiryNotices(
     { queue } as unknown as NotificationService,
     { ids } as unknown as StaffAlertRecipients,
+    { accountClientUserIds } as unknown as EnquiriesRepository,
     { warn } as unknown as AppLogger,
   );
   const sent = () => queue.mock.calls.map(([n]) => [n.recipientId, n.templateKey, n.entityId]);
-  return { notices, queue, ids, warn, sent };
+  return { notices, queue, ids, warn, sent, accountClientUserIds };
 }
 
 describe("EnquiryNotices (Flow 2, D-203)", () => {
@@ -59,12 +62,32 @@ describe("EnquiryNotices (Flow 2, D-203)", () => {
     ]);
   });
 
+  it("tells the owner, or the team, of a client's comment on a proposal (D-228)", async () => {
+    const owned = harness();
+    await owned.notices.commented("enq-1", "ht-2");
+    expect(owned.sent()).toEqual([["ht-2", "proposal.comment_from_client", "enq-1"]]);
+    const unowned = harness();
+    await unowned.notices.commented("enq-1", null);
+    expect(unowned.sent().map(([who]) => who)).toEqual(["sa-1", "ht-1"]);
+  });
+
+  it("tells every client login on the account of AMPM's comment, opening the proposal", async () => {
+    const { notices, queue, accountClientUserIds, sent } = harness();
+    await notices.answered("acc-1", "prop-1");
+    expect(accountClientUserIds).toHaveBeenCalledWith("acc-1");
+    expect(sent()).toEqual([
+      ["cr-1", "proposal.comment_from_ampm", "prop-1"],
+      ["cr-2", "proposal.comment_from_ampm", "prop-1"],
+    ]);
+    expect(queue.mock.calls[0]?.[0].entityType).toBe("hotel_proposal");
+  });
+
   it("logs a queue failure instead of failing the change", async () => {
     const { notices, warn } = harness(true);
     await expect(notices.submitted("enq-1")).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith(
       "consultancy.enquiry.notice_failed",
-      expect.objectContaining({ key: "enquiry.submitted", enquiryId: "enq-1" }),
+      expect.objectContaining({ key: "enquiry.submitted", entityId: "enq-1" }),
     );
   });
 });

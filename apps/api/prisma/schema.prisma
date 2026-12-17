@@ -368,6 +368,7 @@ model User {
   recoveryCodes         UserRecoveryCode[]
   conversationsAssigned Conversation[]           @relation("ConversationAssignee")
   messagesSent          Message[]
+  commentsAuthored      Comment[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -2897,4 +2898,45 @@ model Message {
   @@index([conversationId, senderType, readAt])
   @@index([deletedAt])
   @@map("messages")
+}
+
+enum CommentEntityType {
+  design_version
+  vendor_proposal
+  menu_version
+  client_request
+  task
+  incident
+  hotel_enquiry
+  hotel_proposal
+}
+
+/// A comment on a record (data-model.md §11, Module I): one polymorphic table for every thread, scoped by
+/// its owning record (entity_type/entity_id, no Prisma relation on the owner; the owning module's
+/// repository reads it through the record). First built for the hotel-proposal thread (CP-10, W5 slice 5d,
+/// D-228). is_internal true is never client-visible; the body is CLIENT class otherwise.
+model Comment {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  entityType      CommentEntityType @map("entity_type")
+  entityId        String            @map("entity_id") @db.Uuid
+  authorUserId    String            @map("author_user_id") @db.Uuid
+  body            String            @db.VarChar(10000)
+  isInternal      Boolean           @default(false) @map("is_internal")
+  parentCommentId String?           @map("parent_comment_id") @db.Uuid
+  /// The x and y pin on a design image (Module I designs); null elsewhere.
+  annotationJson  Json?             @map("annotation_json")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  author  User      @relation(fields: [authorUserId], references: [id])
+  parent  Comment?  @relation("CommentReplies", fields: [parentCommentId], references: [id])
+  replies Comment[] @relation("CommentReplies")
+
+  @@index([entityType, entityId, id])
+  @@index([deletedAt])
+  @@map("comments")
 }

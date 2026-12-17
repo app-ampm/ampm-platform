@@ -1,0 +1,115 @@
+import { useState } from "react";
+
+import { useAddProposalComment, useProposalComments, type ProposalSide } from "@ampm/api-client";
+import { isAppError } from "@ampm/core";
+import {
+  ChatComposer,
+  LoadMore,
+  MessageBubble,
+  SectionError,
+  Skeleton,
+  Stack,
+  Text,
+  useToast,
+} from "@ampm/ui";
+
+import { COMMENT_MAX_LENGTH, commentMeta, spokenAuthor, type ThreadSide } from "./proposal.format";
+
+export interface ProposalThreadProps {
+  readonly proposalId: string;
+  /** Who is reading: the client in the portal, or AMPM's staff. */
+  readonly side: ProposalSide;
+  /** Whether the version still takes comments (shared or revision requested). */
+  readonly isOpen: boolean;
+}
+
+const readerOf = (side: ProposalSide): ThreadSide => (side === "client" ? "client" : "ampm");
+
+/** The comments, oldest first, with "More comments" under them while the thread has more. */
+function ThreadComments({ proposalId, side }: Omit<ProposalThreadProps, "isOpen">) {
+  const comments = useProposalComments(proposalId, side);
+  if (comments.isPending) return <Skeleton className="h-12 w-3/5" testID="thread-loading" />;
+  if (comments.isError)
+    return <SectionError title="Comments" error={comments.error} onRetry={comments.refetch} />;
+  if (comments.items.length === 0)
+    return (
+      <Text tone="muted" testID="thread-empty">
+        {side === "client"
+          ? "No comments yet. Ask AMPM anything about this version here."
+          : "No comments yet."}
+      </Text>
+    );
+  return (
+    <Stack gap={3}>
+      {comments.items.map((comment) => (
+        <MessageBubble
+          key={comment.id}
+          body={comment.body}
+          mine={comment.author.side === readerOf(side)}
+          meta={commentMeta(comment)}
+          spokenSender={spokenAuthor(comment, readerOf(side))}
+          testID={`comment-${comment.id}`}
+        />
+      ))}
+      <LoadMore
+        hasMore={comments.hasMore}
+        loading={comments.isLoadingMore}
+        failed={comments.loadMoreError}
+        onLoadMore={comments.loadMore}
+        label="More comments"
+      />
+    </Stack>
+  );
+}
+
+/** The field and Send; the draft clears once AMPM has the comment, and stays if it could not be sent. */
+function ThreadComposer({ proposalId, side }: Omit<ProposalThreadProps, "isOpen">) {
+  const [draft, setDraft] = useState("");
+  const toast = useToast();
+  const add = useAddProposalComment(proposalId, side);
+  const send = (text: string): void => {
+    if (add.isPending) return;
+    add.mutate(text, {
+      onSuccess: () => setDraft(""),
+      onError: (error) =>
+        toast.show({
+          title: isAppError(error) ? error.message : "Could not send your comment",
+          tone: "danger",
+        }),
+    });
+  };
+  return (
+    <ChatComposer
+      value={draft}
+      onChangeText={setDraft}
+      onSend={send}
+      sending={add.isPending}
+      maxLength={COMMENT_MAX_LENGTH}
+      placeholder="Write a comment"
+      testID="proposal-comment"
+    />
+  );
+}
+
+/**
+ * The comment thread on one proposal version (CP-10, D-228): the client and AMPM talk about it, each
+ * comment client-visible, the reader's own at the right. A decided or replaced version keeps its thread
+ * to read, without the field.
+ *
+ *   <ProposalThread proposalId={proposal.id} side="client" isOpen={isThreadOpen(proposal.status)} />
+ */
+export function ProposalThread({ proposalId, side, isOpen }: ProposalThreadProps) {
+  return (
+    <Stack gap={3} testID="proposal-thread">
+      <Text variant="heading">Comments</Text>
+      <ThreadComments proposalId={proposalId} side={side} />
+      {isOpen ? (
+        <ThreadComposer proposalId={proposalId} side={side} />
+      ) : (
+        <Text variant="bodySmall" tone="muted">
+          This version's comments are closed.
+        </Text>
+      )}
+    </Stack>
+  );
+}

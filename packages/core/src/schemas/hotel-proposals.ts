@@ -165,3 +165,15 @@ export type HotelProposalClientPage = z.infer<typeof hotelProposalClientPage>;
 
 export const hotelProposalInternalPage = page(hotelProposalInternalView);
 export type HotelProposalInternalPage = z.infer<typeof hotelProposalInternalPage>;
+
+/**
+ * A shared proposal is expired once its `valid_until` calendar day has passed: the client's decision is
+ * then refused (409) and the screen asks AMPM to refresh it (CP-10). Both sides compare the same way,
+ * as YYYY-MM-DD strings (chronological for valid dates). `today` is the caller's calendar date.
+ *
+ * @example
+ * isProposalExpired("2027-01-31", "2027-02-01"); // true
+ */
+export function isProposalExpired(validUntil: string | null, today: string): boolean {
+  return validUntil !== null && validUntil < today;
+}

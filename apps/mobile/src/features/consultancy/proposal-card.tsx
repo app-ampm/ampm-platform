@@ -1,16 +1,21 @@
-import { useDecideHotelProposal } from "@ampm/api-client";
-import { clientAmount, type HotelProposalClientView, type HotelProposalDecision } from "@ampm/core";
-import { Button, Card, Divider, MoneyText, Row, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+import { useRouter } from "expo-router";
+
+import { clientAmount, type HotelProposalClientView } from "@ampm/core";
+import { Button, Card, Divider, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { proposalBadge, proposalDates } from "./consultancy.format";
 import { useInDetailPanel } from "./enquiry-surface";
+import { ProposalDecision } from "./proposal-decision";
 
-interface ProposalProps {
+export interface ProposalProps {
   readonly proposal: HotelProposalClientView;
 }
 
 /** The version and its status; the dates in pearl 80% on the gold card (58% falls under 4.5:1 there). */
-function ProposalHeading({ proposal, isOpen }: ProposalProps & { readonly isOpen: boolean }) {
+export function ProposalHeading({
+  proposal,
+  isOpen,
+}: ProposalProps & { readonly isOpen: boolean }) {
   const badge = proposalBadge[proposal.status];
   const dates = proposalDates(proposal);
   return (
@@ -31,7 +36,7 @@ function ProposalHeading({ proposal, isOpen }: ProposalProps & { readonly isOpen
 }
 
 /** The client-visible lines and the client total; a gold hairline over the total on the gold card. */
-function ProposalLines({ proposal, isOpen }: ProposalProps & { readonly isOpen: boolean }) {
+export function ProposalLines({ proposal, isOpen }: ProposalProps & { readonly isOpen: boolean }) {
   const total = clientAmount(proposal.clientTotal.minor, proposal.clientTotal.currency);
   return (
     <Stack gap={2.5}>
@@ -57,77 +62,21 @@ function ProposalLines({ proposal, isOpen }: ProposalProps & { readonly isOpen: 
   );
 }
 
-/** Records the client's decision; a press while one is in flight is ignored. */
-function useProposalDecision(proposalId: string, enquiryId: string) {
-  const toast = useToast();
-  const decide = useDecideHotelProposal(proposalId, enquiryId);
-  const pending = decide.isPending ? decide.variables?.decision : undefined;
-  const onDecide = (decision: HotelProposalDecision): void => {
-    if (decide.isPending) return;
-    decide.mutate(
-      { decision },
-      { onError: () => toast.show({ title: "Could not record your decision", tone: "danger" }) },
-    );
-  };
-  return { pending, onDecide };
-}
-
-type Decision = ReturnType<typeof useProposalDecision>;
-
-/** Asking for a revision (secondary) and declining (the gold outline): never the gold fill. */
-function OtherDecisions({ pending, onDecide }: Decision) {
+/** To the version's own screen: its document, its other versions and the comments (CP-10). */
+function OpenProposal({ proposalId }: { readonly proposalId: string }) {
+  const router = useRouter();
   return (
-    <>
-      <Button
-        variant="secondary"
-        loading={pending === "revision_requested"}
-        onPress={() => onDecide("revision_requested")}
-      >
-        Request a revision
-      </Button>
-      <Button
-        variant="destructive"
-        loading={pending === "declined"}
-        onPress={() => onDecide("declined")}
-      >
-        Decline
-      </Button>
-    </>
-  );
-}
-
-/**
- * The client's decision on a shared proposal (CP-10): accept (the screen's gold action), ask for a
- * revision, or decline. The pressed button shows the busy state; the others ignore presses until the
- * decision is recorded. A phone gives the gold action the full width; the desktop panel sets all three
- * in one row (D8).
- */
-function ProposalDecision({ proposal, enquiryId }: ProposalProps & { readonly enquiryId: string }) {
-  const decision = useProposalDecision(proposal.id, enquiryId);
-  const inPanel = useInDetailPanel();
-  const accept = (
     <Button
-      fullWidth={!inPanel}
-      loading={decision.pending === "accepted"}
-      onPress={() => decision.onDecide("accepted")}
+      variant="ghost"
+      size="sm"
+      icon="chevron-right"
+      onPress={() =>
+        router.push({ pathname: "/portal/proposals/[id]", params: { id: proposalId } })
+      }
+      testID={`open-proposal-${proposalId}`}
     >
-      Accept proposal
+      Document and comments
     </Button>
-  );
-  if (inPanel)
-    return (
-      <Row gap={2.5} wrap>
-        {accept}
-        <OtherDecisions {...decision} />
-      </Row>
-    );
-  return (
-    <Stack gap={2.5}>
-      {accept}
-      <Row gap={2.5} wrap>
-        <OtherDecisions {...decision} />
-      </Row>
-    </Stack>
   );
 }
 
@@ -154,6 +103,7 @@ export function ProposalCard({
         <ProposalHeading proposal={proposal} isOpen={isOpen} />
         <ProposalLines proposal={proposal} isOpen={isOpen} />
         {isOpen ? <ProposalDecision proposal={proposal} enquiryId={enquiryId} /> : null}
+        <OpenProposal proposalId={proposal.id} />
       </Stack>
     </Card>
   );

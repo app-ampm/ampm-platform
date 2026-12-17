@@ -206,6 +206,24 @@ export class ProposalsRepository {
     return result.count;
   }
 
+  /**
+   * Point a draft at its new proposal document, a compare-and-swap on the draft status and the document it
+   * held, so a share or another upload in between changes nothing (the service then 409s). Rows changed.
+   */
+  async attachDocument(
+    id: string,
+    previousDocumentId: string | null,
+    documentId: string,
+    actorId: string,
+    client: Prisma.TransactionClient,
+  ): Promise<number> {
+    const result = await client.hotelProposal.updateMany({
+      where: { id, status: "draft", documentId: previousDocumentId, deletedAt: null },
+      data: { documentId, updatedBy: actorId },
+    });
+    return result.count;
+  }
+
   private filters(query: HotelProposalListQuery): Prisma.HotelProposalWhereInput {
     const where: Prisma.HotelProposalWhereInput = {};
     if (query.enquiryId) where.enquiryId = query.enquiryId;

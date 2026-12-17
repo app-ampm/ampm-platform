@@ -9779,7 +9779,7 @@
       "label": "Hotel proposals, client amounts",
       "provisional": true,
       "cells": {
-        "CR": "R, A",
+        "CR": "R, comment, A",
         "GU": "—",
         "DP": "R sample"
       },
@@ -9791,6 +9791,20 @@
             ],
             "scope": "own",
             "conditions": []
+          },
+          {
+            "actions": [
+              "create"
+            ],
+            "scope": "own",
+            "conditions": [
+              {
+                "kind": "subject",
+                "anyOf": [
+                  "comment"
+                ]
+              }
+            ]
           },
           {
             "actions": [

@@ -15,6 +15,13 @@ import { type ProposalRow, ProposalsRepository } from "./proposals.repository.js
 import { ProposalsService } from "./proposals.service.js";
 import { toProposalClientView } from "./proposals.view.js";
 
+/** A client's own shared proposal, its enquiry, and the client user asking. */
+export interface OwnProposal {
+  readonly row: ProposalRow;
+  readonly enquiry: EnquiryRow;
+  readonly userId: string;
+}
+
 /**
  * The client's window onto their enquiry's proposals (CP-10, AC-05.2): read the client total +
  * client-visible lines, and decide (accept / decline / request a revision). Gated on the
@@ -58,6 +65,20 @@ export class ProposalsClientService {
     const enquiry = await this.requireOwnEnquiry(proposal.enquiryId, accountId);
     await this.notices.decided(enquiry.id, enquiry.assignedUserId, request.decision); // Flow 2 (D-203)
     return toProposalClientView(await this.requireOwnShared(id, accountId));
+  }
+
+  /**
+   * A shared proposal of the caller's own account, with its enquiry and who is asking, for the proposal's
+   * own resources (its comment thread and document, D-228); 404 as for the proposal itself.
+   *
+   * @example
+   * const own = await clientProposals.ownShared(principal, proposalId, true);
+   */
+  async ownShared(principal: Principal, id: string, needWrite: boolean): Promise<OwnProposal> {
+    const { userId, accountId } = await this.account(principal, needWrite);
+    const row = await this.requireOwnShared(id, accountId);
+    const enquiry = await this.requireOwnEnquiry(row.enquiryId, accountId);
+    return { row, enquiry, userId };
   }
 
   /** The proposal must exist, belong to the caller's account (via its enquiry), and not be a draft

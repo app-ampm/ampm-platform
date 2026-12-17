@@ -351,7 +351,7 @@ Same legend as §5. "Own" means the wedding or account the principal belongs to;
 | Saved hotels and compare | CRUD own account | — | CRUD demo |
 | Hotel assistance requests | CRU own | — | C, routed to Sales |
 | Enquiry status, non-internal events, site visit dates, client feedback | R, U feedback | — | R sample |
-| Hotel proposals, client amounts | R, A | — | R sample |
+| Hotel proposals, client amounts | R, comment, A | — | R sample |
 | Wedding dashboard, overview, milestones | R | — | R sample |
 | Family and decision-maker contacts (`account_contacts`) | R; changes through a request | — | — |
 | Functions and shared programme | R | R invited functions only | R sample |

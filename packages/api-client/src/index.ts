@@ -231,6 +231,7 @@ export {
   useHotelProposals,
 } from "./hooks/use-hotel-proposals";
 export { useDecideHotelProposal } from "./hooks/use-decide-hotel-proposal";
+export * from "./hooks/use-proposal-thread"; // a proposal's comment thread and document (D-228)
 export {
   bookingMilestoneQueryKey,
   bookingMilestonesQueryKey,

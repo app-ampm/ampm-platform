@@ -122,7 +122,8 @@ export const SHARED_PROPOSAL: HotelProposalClientView = {
   hotelId: HOTEL_ID,
   versionNumber: 2,
   status: "shared",
-  validUntil: "2026-11-20",
+  // Far ahead, so the version is still open to a decision whenever the suite runs (CP-10 expiry).
+  validUntil: "2099-11-20",
   clientTotal: inr(705_000_000),
   currency: "INR",
   documentId: null,
