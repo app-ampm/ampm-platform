@@ -5,7 +5,7 @@ import type { Request } from "express";
 
 import { requestContext } from "../common/request-context.js";
 import { IDENTITY_ADAPTER, type IdentityAdapter } from "../identity/identity.types.js";
-import { IS_PUBLIC } from "./decorators.js";
+import { IS_PUBLIC, SOCKET_CHECKED } from "./decorators.js";
 import { PrincipalService } from "./principal.service.js";
 import { SessionService } from "./session.service.js";
 
@@ -29,6 +29,11 @@ export class AuthGuard implements CanActivate {
       context.getClass(),
     ]);
     if (isPublic) return true;
+    // A socket event has no bearer header: its gateway checks the caller itself, or it is refused.
+    if (context.getType() !== "http") {
+      if (this.reflector.get<boolean>(SOCKET_CHECKED, context.getClass())) return true;
+      throw errors.unauthenticated();
+    }
     const request = context.switchToHttp().getRequest<Request>();
     const header = request.header("authorization") ?? "";
     const [scheme, token] = header.split(" ");

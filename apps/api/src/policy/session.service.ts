@@ -47,6 +47,17 @@ export class SessionService {
     await this.audit.record({ action: "create", entityType: "session", entityId: session.id });
   }
 
+  /**
+   * Whether a token's session is still live, without counting the check as activity: an open chat
+   * socket re-checks its session on a timer (D-221), which must not keep an idle session alive.
+   */
+  async isLive(identity: VerifiedIdentity, principal: Principal, now: Date): Promise<boolean> {
+    if (principal.type === "system") return true;
+    const session = await this.repository.findByTokenId(identity.tokenId);
+    if (!session || session.userId !== principal.userId || session.revokedAt) return false;
+    return !this.isIdle(session, now);
+  }
+
   /** Ends the session of one access token (sign-out, D-142); audited like any revocation. */
   async revokeToken(tokenId: string, reason: string, now: Date = new Date()): Promise<void> {
     const id = await this.repository.revokeToken(tokenId, reason, now);

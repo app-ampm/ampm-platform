@@ -1,0 +1,230 @@
+import type { AddressInfo } from "node:net";
+
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { CHAT_SOCKET_EVENTS, type ChatSocketAck } from "@ampm/core";
+import { io, type Socket } from "socket.io-client";
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { PrismaService } from "../src/db/prisma.service.js";
+import { ChatGateway } from "../src/modules/chat/chat.gateway.js";
+import { startApi } from "./start-api.js";
+
+/** Fixtures share this account-name prefix and contact-email prefix, so cleanup is self-contained. */
+const TAG = "E2E-ChatLive";
+const EMAIL_PREFIX = "e2e-chatlive";
+const BASE = "/chat/conversations";
+/** How long a test waits to be sure an event did NOT arrive. */
+const QUIET_MS = 300;
+
+/**
+ * Live chat's real-time channel end to end (W4 slice 4b, D-221), with real sockets on a listening API:
+ * the handshake refuses a missing or bad token; a REST write tells who reaches the conversation, and
+ * no one else; joining takes the read check; messages arrive as each side sees them; typing and read
+ * receipts reach the other side; Finance may follow but not type; a socket whose session ended is cut
+ * off by the sweep.
+ */
+describe("Live chat gateway (e2e)", () => {
+  let app: NestExpressApplication;
+  let mint: (subject: string) => Promise<string>;
+  let prisma: PrismaService;
+  let url = "";
+  const subjects = { a: `local:${EMAIL_PREFIX}-a`, b: `local:${EMAIL_PREFIX}-b` };
+  const sockets: Socket[] = [];
+
+  async function removeFixtures(): Promise<void> {
+    const accounts = await prisma.clientAccount.findMany({
+      where: { name: { startsWith: TAG } },
+      select: { id: true },
+    });
+    const accountIds = accounts.map((account) => account.id);
+    const conversations = await prisma.conversation.findMany({
+      where: { accountId: { in: accountIds } },
+      select: { id: true },
+    });
+    const ids = conversations.map((row) => row.id);
+    await prisma.auditEvent.deleteMany({
+      where: { entityType: "conversation", entityId: { in: ids } },
+    });
+    await prisma.message.deleteMany({ where: { conversationId: { in: ids } } });
+    await prisma.conversation.deleteMany({ where: { id: { in: ids } } });
+    const users = await prisma.user.findMany({
+      where: { email: { startsWith: EMAIL_PREFIX } },
+      select: { id: true },
+    });
+    const userIds = users.map((user) => user.id);
+    await prisma.accountContact.deleteMany({ where: { accountId: { in: accountIds } } });
+    await prisma.clientAccount.deleteMany({ where: { id: { in: accountIds } } });
+    await prisma.session.deleteMany({ where: { userId: { in: userIds } } });
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+  }
+
+  async function provision(key: "a" | "b"): Promise<void> {
+    const account = await prisma.clientAccount.create({
+      data: { name: `${TAG} ${key}`, status: "active" },
+      select: { id: true },
+    });
+    const user = await prisma.user.create({
+      data: {
+        userType: "client",
+        name: `Client ${key.toUpperCase()}`,
+        email: `${EMAIL_PREFIX}-${key}@example.com`,
+        status: "active",
+        identitySubject: subjects[key],
+      },
+      select: { id: true },
+    });
+    await prisma.accountContact.create({
+      data: { accountId: account.id, name: `Client ${key}`, relation: "primary", userId: user.id },
+    });
+  }
+
+  /** A connected socket for a subject, or the handshake's refusal. */
+  async function connect(token: string | null): Promise<Socket> {
+    const socket = io(url, {
+      auth: token ? { token } : {},
+      transports: ["websocket"],
+      forceNew: true,
+      reconnection: false,
+    });
+    sockets.push(socket);
+    await new Promise<void>((resolve, reject) => {
+      socket.once("connect", () => resolve());
+      socket.once("connect_error", (error) => reject(error));
+    });
+    return socket;
+  }
+  const as = async (subject: string) => connect(await mint(subject));
+
+  /** The next event of a kind, or a failure after a second. */
+  function next<T>(socket: Socket, event: string): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`no ${event}`)), 1_000);
+      socket.once(event, (payload: T) => {
+        clearTimeout(timer);
+        resolve(payload);
+      });
+    });
+  }
+
+  /** Whether an event arrives within the quiet window (to prove it does not). */
+  function arrives(socket: Socket, event: string): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), QUIET_MS);
+      socket.once(event, () => {
+        clearTimeout(timer);
+        resolve(true);
+      });
+    });
+  }
+
+  const ask = (socket: Socket, event: string, conversationId: string): Promise<ChatSocketAck> =>
+    socket.timeout(1_000).emitWithAck(event, { conversationId });
+
+  const http = () => request(app.getHttpServer());
+  const bearer = async (subject: string) => `Bearer ${await mint(subject)}`;
+
+  beforeAll(async () => {
+    ({ app, mint } = await startApi());
+    prisma = app.get(PrismaService);
+    await removeFixtures();
+    await provision("a");
+    await provision("b");
+    await app.listen(0, "127.0.0.1");
+    const { port } = app.getHttpServer().address() as AddressInfo;
+    url = `http://127.0.0.1:${port}/chat`;
+  });
+
+  afterAll(async () => {
+    for (const socket of sockets) socket.disconnect();
+    await removeFixtures();
+    await app.close();
+  });
+
+  it("refuses a handshake with no token or a bad one", async () => {
+    await expect(connect(null)).rejects.toMatchObject({
+      data: { ok: false, error: { code: "unauthenticated" } },
+    });
+    await expect(connect("not-a-token")).rejects.toMatchObject({
+      data: { error: { code: "unauthenticated" } },
+    });
+  });
+
+  it("tells who reaches a conversation, lets them follow it, and carries messages, typing and reads", async () => {
+    const [clientA, clientB, sales, finance, hotel] = await Promise.all([
+      as(subjects.a),
+      as(subjects.b),
+      as("local:sm"),
+      as("local:fa"),
+      as("local:ht"),
+    ]);
+    const salesHears = next<{ conversationId: string }>(sales, CHAT_SOCKET_EVENTS.conversation);
+    const bHears = arrives(clientB, CHAT_SOCKET_EVENTS.conversation);
+    const hotelHears = arrives(hotel, CHAT_SOCKET_EVENTS.conversation);
+    const opened = await http()
+      .post(BASE)
+      .set("authorization", await bearer(subjects.a))
+      .send({ subject: "Dates", body: "Is March free?" })
+      .expect(201);
+    const id: string = opened.body.data.id;
+    expect(await salesHears).toEqual({ conversationId: id });
+    expect(await bHears).toBe(false);
+    expect(await hotelHears).toBe(false);
+
+    expect(await ask(clientB, CHAT_SOCKET_EVENTS.join, id)).toMatchObject({
+      ok: false,
+      error: { code: "not_found" },
+    });
+    expect(await ask(hotel, CHAT_SOCKET_EVENTS.join, id)).toMatchObject({
+      ok: false,
+      error: { code: "not_found" },
+    });
+    for (const socket of [clientA, sales, finance])
+      expect(await ask(socket, CHAT_SOCKET_EVENTS.join, id)).toEqual({ ok: true });
+
+    const aGets = next<{ body: string; mine: boolean }>(clientA, CHAT_SOCKET_EVENTS.message);
+    const salesGets = next<{ mine: boolean }>(sales, CHAT_SOCKET_EVENTS.message);
+    const bGets = arrives(clientB, CHAT_SOCKET_EVENTS.message);
+    await http()
+      .post(`${BASE}/${id}/messages`)
+      .set("authorization", await bearer("local:sm"))
+      .send({ body: "Yes, it is." })
+      .expect(201);
+    expect(await aGets).toMatchObject({ body: "Yes, it is.", mine: false });
+    expect(await salesGets).toMatchObject({ mine: true });
+    expect(await bGets).toBe(false);
+
+    const salesSeesTyping = next(sales, CHAT_SOCKET_EVENTS.typing);
+    expect(await ask(clientA, CHAT_SOCKET_EVENTS.typing, id)).toEqual({ ok: true });
+    expect(await salesSeesTyping).toEqual({ conversationId: id, side: "client", name: "Client A" });
+    expect(await ask(finance, CHAT_SOCKET_EVENTS.typing, id)).toMatchObject({
+      ok: false,
+      error: { code: "forbidden" },
+    });
+
+    const salesSeesRead = next<{ side: string }>(sales, CHAT_SOCKET_EVENTS.read);
+    await http()
+      .post(`${BASE}/${id}/read`)
+      .set("authorization", await bearer(subjects.a))
+      .expect(200);
+    expect(await salesSeesRead).toMatchObject({ conversationId: id, side: "client" });
+  });
+
+  it("refuses an event naming no conversation, and cuts off a socket whose session ended", async () => {
+    const client = await as(subjects.a);
+    expect(
+      await client.timeout(1_000).emitWithAck(CHAT_SOCKET_EVENTS.join, { conversationId: "x" }),
+    ).toMatchObject({ ok: false, error: { code: "validation_failed" } });
+    const user = await prisma.user.findFirstOrThrow({
+      where: { identitySubject: subjects.a },
+      select: { id: true },
+    });
+    await prisma.session.updateMany({
+      where: { userId: user.id },
+      data: { revokedAt: new Date(), revokedReason: "test" },
+    });
+    const cut = next(client, "disconnect");
+    await app.get(ChatGateway).sweep();
+    expect(await cut).toBe("io server disconnect");
+  });
+});

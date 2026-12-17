@@ -6,6 +6,14 @@ import { createApiClient, type ApiClient, type ApiClientOptions } from "./client
 
 const ApiContext = createContext<ApiClient | null>(null);
 
+/** Where the API is and how to sign in to it, for what is not a fetch (the chat socket, D-221). */
+export interface ApiConnection {
+  readonly baseUrl: string;
+  readonly getAccessToken: ApiClientOptions["getAccessToken"];
+}
+
+const ConnectionContext = createContext<ApiConnection | null>(null);
+
 /** How a client made by {@link createQueryClient} retries. */
 export interface QueryClientOptions {
   /**
@@ -48,10 +56,13 @@ export function ApiProvider({ children, queryClient, ...options }: ApiProviderPr
     () => createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl }),
     [baseUrl, getAccessToken, fetchImpl],
   );
+  const connection = useMemo(() => ({ baseUrl, getAccessToken }), [baseUrl, getAccessToken]);
   const queries = useMemo(() => queryClient ?? createQueryClient(), [queryClient]);
   return (
     <ApiContext.Provider value={client}>
-      <QueryClientProvider client={queries}>{children}</QueryClientProvider>
+      <ConnectionContext.Provider value={connection}>
+        <QueryClientProvider client={queries}>{children}</QueryClientProvider>
+      </ConnectionContext.Provider>
     </ApiContext.Provider>
   );
 }
@@ -60,4 +71,11 @@ export function useApiClient(): ApiClient {
   const client = useContext(ApiContext);
   if (!client) throw new Error("useApiClient() needs an <ApiProvider> above it");
   return client;
+}
+
+/** The API's address and token source, the same for as long as the provider's props are. */
+export function useApiConnection(): ApiConnection {
+  const connection = useContext(ConnectionContext);
+  if (!connection) throw new Error("useApiConnection() needs an <ApiProvider> above it");
+  return connection;
 }

@@ -7,13 +7,15 @@ import {
 import type { ApiSuccess } from "@ampm/core";
 import { map, type Observable } from "rxjs";
 
-/** Every success leaves as `{ data }` (api.md); controllers return the view, nothing else. */
+/** Every HTTP success leaves as `{ data }` (api.md); controllers return the view, nothing else. */
 @Injectable()
 export class EnvelopeInterceptor implements NestInterceptor {
   intercept(
-    _context: ExecutionContext,
+    context: ExecutionContext,
     next: CallHandler<unknown>,
-  ): Observable<ApiSuccess<unknown>> {
+  ): Observable<ApiSuccess<unknown> | unknown> {
+    // A socket event answers with its own acknowledgement (chatSocketAck), not the HTTP envelope.
+    if (context.getType() !== "http") return next.handle();
     return next.handle().pipe(map((data) => ({ data })));
   }
 }
