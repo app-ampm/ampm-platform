@@ -136,3 +136,30 @@ export function canTransition(
   );
   return rule ?? null;
 }
+
+/**
+ * Whether §7 has any rule that moves the entity from one status to another, whoever may make it. A
+ * service asks this first so a move the record's status rules out is a conflict (409), and only then
+ * asks canTransition whether this principal may make it (403).
+ *
+ * @example
+ * if (!hasTransition("subscription", sub.status, "suspended")) throw errors.conflict("…");
+ */
+export function hasTransition(
+  entity: string,
+  from: string,
+  to: string,
+  context: TransitionContext = {},
+): boolean {
+  const machine = Object.hasOwn(STATUS_MACHINES, entity) ? STATUS_MACHINES[entity] : undefined;
+  if (!machine || from === to) return false;
+  return MATRIX.transitions.some(
+    (candidate) =>
+      candidate.entity === entity &&
+      (candidate.roles.length > 0 ||
+        candidate.system ||
+        candidate.client ||
+        candidate.actors.length > 0) &&
+      reaches(candidate, machine, from, to, context),
+  );
+}

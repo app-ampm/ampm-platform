@@ -27,3 +27,14 @@ export function canRecordSubscriptionPayment(principal: PolicyPrincipal): boolea
   const { key, fields } = RECORD_SUBSCRIPTION_PAYMENT;
   return can(principal, key, { fields });
 }
+
+/**
+ * The route guard of every staff move of a subscription's status (W3 slice 3a, D-214): suspend,
+ * resume and cancel change the status alone, so they need what recording a payment needs. The guard
+ * lets SA, SM and FA through; §7 (`canTransition`) then decides each move: SA and FA suspend and
+ * resume, SA and SM cancel.
+ *
+ * @example
+ * \@RequirePermission(CHANGE_SUBSCRIPTION_STATUS.key, { fields: CHANGE_SUBSCRIPTION_STATUS.fields })
+ */
+export const CHANGE_SUBSCRIPTION_STATUS = RECORD_SUBSCRIPTION_PAYMENT;

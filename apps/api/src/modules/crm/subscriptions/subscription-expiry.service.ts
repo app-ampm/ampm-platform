@@ -11,11 +11,10 @@ import type { Prisma, SubscriptionStatus } from "../../../generated/prisma/clien
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { AuditService } from "../../../policy/audit.service.js";
-import { PrincipalService } from "../../../policy/principal.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../../admin/config/config.service.js";
-import { NotificationService } from "../../admin/notification/notification.service.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
+import { SubscriptionNotices } from "./subscription-notices.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,8 +34,7 @@ export class SubscriptionExpiryService implements OnModuleInit {
   constructor(
     private readonly subscriptions: SubscriptionsRepository,
     private readonly audit: AuditService,
-    private readonly principals: PrincipalService,
-    private readonly notifications: NotificationService,
+    private readonly notices: SubscriptionNotices,
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly jobs: JobQueue,
@@ -77,7 +75,7 @@ export class SubscriptionExpiryService implements OnModuleInit {
         await this.move(ref.id, "active", "expiring", tx);
         await this.move(ref.id, "expiring", "expired", tx);
       });
-      await this.afterChange(ref.accountId, "subscription.expired", true);
+      await this.notices.afterChange(ref.accountId, "subscription.expired", { invalidate: true });
     }
     return due.length;
   }
@@ -87,7 +85,7 @@ export class SubscriptionExpiryService implements OnModuleInit {
     const due = await this.subscriptions.findDueForExpiringNotice(now, noticeBefore);
     for (const ref of due) {
       await this.prisma.$transaction((tx) => this.move(ref.id, "active", "expiring", tx));
-      await this.afterChange(ref.accountId, "subscription.expiring", false);
+      await this.notices.afterChange(ref.accountId, "subscription.expiring", { invalidate: false });
     }
     return due.length;
   }
@@ -115,45 +113,6 @@ export class SubscriptionExpiryService implements OnModuleInit {
       },
       tx,
     );
-  }
-
-  /**
-   * Flow 12: the client logins (whose entitlements are re-read on expiry) and the account's Sales
-   * (D-203) are told. Sales get the account as the notice's subject, so the notice leads to the client.
-   */
-  private async afterChange(accountId: string, key: string, invalidate: boolean): Promise<void> {
-    const userIds = await this.subscriptions.accountClientUserIds(accountId);
-    for (const userId of userIds) {
-      if (invalidate) this.principals.invalidateEntitlements(userId);
-      await this.notify(userId, key, { type: "user", id: userId });
-    }
-    const salesIds = await this.subscriptions.accountSalesUserIds(accountId).catch((error) => {
-      this.logger.warn("crm.subscription.sales_lookup_failed", { accountId, error: String(error) });
-      return [];
-    });
-    for (const salesId of salesIds) {
-      await this.notify(salesId, `${key}.sales`, { type: "client_account", id: accountId });
-    }
-  }
-
-  private async notify(
-    userId: string,
-    key: string,
-    subject: { type: string; id: string },
-  ): Promise<void> {
-    try {
-      await this.notifications.queue({
-        recipientType: "user",
-        recipientId: userId,
-        channel: "in_app",
-        eventType: key,
-        templateKey: key,
-        entityType: subject.type,
-        entityId: subject.id,
-      });
-    } catch (error) {
-      this.logger.warn("crm.subscription.notice_failed", { key, error: String(error) });
-    }
   }
 
   private systemContext(): RequestContext {

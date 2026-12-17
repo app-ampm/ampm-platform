@@ -2,6 +2,7 @@ import { Controller, Get, HttpCode, Post } from "@nestjs/common";
 import {
   manualPaymentRequest,
   subscriptionCreateRequest,
+  subscriptionReasonRequest,
   subscriptionListQuery,
   uuid,
   type ManualPaymentRequest,
@@ -9,9 +10,10 @@ import {
   type SubscriptionCreateResponse,
   type SubscriptionListQuery,
   type SubscriptionPage,
+  type SubscriptionReasonRequest,
   type SubscriptionView,
 } from "@ampm/core";
-import { RECORD_SUBSCRIPTION_PAYMENT } from "@ampm/policy";
+import { CHANGE_SUBSCRIPTION_STATUS, RECORD_SUBSCRIPTION_PAYMENT } from "@ampm/policy";
 import { z } from "zod";
 
 import { ZodBody, ZodParams, ZodQuery } from "../../../common/zod.js";
@@ -22,7 +24,10 @@ import {
   SelfAudited,
 } from "../../../policy/decorators.js";
 import { type Principal, staffId } from "../../../policy/principal.types.js";
+import { SubscriptionStatusService } from "./subscription-status.service.js";
 import { SubscriptionsService } from "./subscriptions.service.js";
+
+const SUBSCRIPTION_PARAMS = z.object({ subscriptionId: uuid });
 
 /**
  * Subscriptions (Module B CRM, feature 8.3). The purchase and the Finance manual bank transfer are
@@ -33,7 +38,10 @@ import { SubscriptionsService } from "./subscriptions.service.js";
  */
 @Controller("crm")
 export class SubscriptionsController {
-  constructor(private readonly subscriptions: SubscriptionsService) {}
+  constructor(
+    private readonly subscriptions: SubscriptionsService,
+    private readonly status: SubscriptionStatusService,
+  ) {}
 
   @Post("subscriptions")
   @RequirePermission("crm.subscriptions.create")
@@ -59,6 +67,44 @@ export class SubscriptionsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<SubscriptionView> {
     return this.subscriptions.recordManualPayment(params.subscriptionId, body, principal);
+  }
+
+  /** SA or FA, with a reason (§7, D-214). The service audits the move with the reason. */
+  @Post("subscriptions/:subscriptionId/suspend")
+  @RequirePermission(CHANGE_SUBSCRIPTION_STATUS.key, { fields: CHANGE_SUBSCRIPTION_STATUS.fields })
+  @SelfAudited()
+  @HttpCode(200)
+  suspend(
+    @ZodParams(SUBSCRIPTION_PARAMS) params: { subscriptionId: string },
+    @ZodBody(subscriptionReasonRequest) body: SubscriptionReasonRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<SubscriptionView> {
+    return this.status.suspend(params.subscriptionId, body.reason, principal);
+  }
+
+  /** SA or FA (§7, D-214): a suspended subscription back to active, on the term it had. */
+  @Post("subscriptions/:subscriptionId/resume")
+  @RequirePermission(CHANGE_SUBSCRIPTION_STATUS.key, { fields: CHANGE_SUBSCRIPTION_STATUS.fields })
+  @SelfAudited()
+  @HttpCode(200)
+  resume(
+    @ZodParams(SUBSCRIPTION_PARAMS) params: { subscriptionId: string },
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<SubscriptionView> {
+    return this.status.resume(params.subscriptionId, principal);
+  }
+
+  /** SA or SM, with a reason (§7, D-214). Nothing is deleted. */
+  @Post("subscriptions/:subscriptionId/cancel")
+  @RequirePermission(CHANGE_SUBSCRIPTION_STATUS.key, { fields: CHANGE_SUBSCRIPTION_STATUS.fields })
+  @SelfAudited()
+  @HttpCode(200)
+  cancel(
+    @ZodParams(SUBSCRIPTION_PARAMS) params: { subscriptionId: string },
+    @ZodBody(subscriptionReasonRequest) body: SubscriptionReasonRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<SubscriptionView> {
+    return this.status.cancel(params.subscriptionId, body.reason, principal);
   }
 
   @Get("subscriptions")

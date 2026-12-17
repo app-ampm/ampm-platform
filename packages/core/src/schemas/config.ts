@@ -59,6 +59,11 @@ export type NotificationTemplates = z.infer<typeof notificationTemplates>;
 /** Subscription lifecycle thresholds (feature 8.3): the notice window before a term ends (AC-02.7). */
 export const subscriptionPolicy = z.object({
   expiryNoticeDays: z.number().int().nonnegative(),
+  /**
+   * How long a purchase may wait for its payment before the System cancels the `pending_payment`
+   * subscription it left (D-214). Defaulted, so a stored policy from before it still reads.
+   */
+  unpaidOrderDays: z.number().int().min(1).max(90).default(7),
 });
 export type SubscriptionPolicy = z.infer<typeof subscriptionPolicy>;
 
@@ -216,7 +221,7 @@ export const CONFIG_REGISTRY = {
     push: false,
   }),
   "feature.flags": entry(featureFlags, {}),
-  "subscription.policy": entry(subscriptionPolicy, { expiryNoticeDays: 7 }),
+  "subscription.policy": entry(subscriptionPolicy, { expiryNoticeDays: 7, unpaidOrderDays: 7 }),
   "hotel.verification_policy": entry(hotelVerificationPolicy, { maxAgeDays: 90 }),
   "demo.catalogue": entry(demoCatalogueLimits, { maxDestinations: 3, maxHotelsPerDestination: 1 }),
   "hotel.cuisine_options": entry(hotelCuisineOptions, {
