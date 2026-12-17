@@ -5850,9 +5850,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/account/account-details.tsx": {
-    "mtime": 1797439797.0863886,
-    "seen": 1797440182.4194822,
-    "ast_hash": "fbb3eafb5f2bb2727f468b01fd462c9c",
+    "mtime": 1797478116.29767,
+    "seen": 1797478430.558031,
+    "ast_hash": "7f3f1214daf120319127e9d147248970",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/agreement-card.tsx": {
@@ -18024,21 +18024,21 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/notifications-entry.test.tsx": {
-    "mtime": 1797439949.3105733,
-    "seen": 1797440182.4315178,
-    "ast_hash": "5bbf55a644d0d47047f72d85a11b2b0f",
+    "mtime": 1797478177.7620835,
+    "seen": 1797478430.570026,
+    "ast_hash": "9e98d12f95e21b422ec8fd2a3f0c2be6",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/notifications-screen.test.tsx": {
-    "mtime": 1797439949.3106577,
-    "seen": 1797440182.4315178,
-    "ast_hash": "62a2f074b4eeafc5cd1767f78c9af6ed",
+    "mtime": 1797478205.4444225,
+    "seen": 1797478430.570027,
+    "ast_hash": "2900a9e4461ecc03bf4432e51fd92d6d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/notifications-screen.tsx": {
-    "mtime": 1797439937.5641983,
-    "seen": 1797440182.431519,
-    "ast_hash": "685689ee3b4097c448d1c685f57c678b",
+    "mtime": 1797478134.5348618,
+    "seen": 1797478430.570027,
+    "ast_hash": "99fd268a33664b31cab2431878e2117e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/notifications/notifications.fixtures.ts": {
@@ -18117,6 +18117,42 @@
     "mtime": 1797440679.0497606,
     "seen": 1797441728.1250718,
     "ast_hash": "bc2b3c0da9c06741ff19dc0623bd8605",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/account/notification-preferences.tsx": {
+    "mtime": 1797478107.039596,
+    "seen": 1797478430.557068,
+    "ast_hash": "e726986134324b7d6feafa632d2b987a",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notification-preferences-screen.test.tsx": {
+    "mtime": 1797478205.4442852,
+    "seen": 1797478430.570024,
+    "ast_hash": "bf4fceb945309daec6e1bab91b55e129",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/notification-preferences-screen.tsx": {
+    "mtime": 1797478122.288876,
+    "seen": 1797478430.570025,
+    "ast_hash": "cd5ffb644f1220ea47ed6b7cfa5f7e5c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/preferences.format.ts": {
+    "mtime": 1797478079.8057837,
+    "seen": 1797478430.570047,
+    "ast_hash": "ea14ffb593616b4327e5f76dea97247e",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/topic-preferences-card.tsx": {
+    "mtime": 1797478079.807715,
+    "seen": 1797478430.570048,
+    "ast_hash": "11b1d3654468b6aac1671749d732ab0a",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/notifications/whatsapp-opt-in-card.tsx": {
+    "mtime": 1797478093.1213708,
+    "seen": 1797478430.570048,
+    "ast_hash": "f11d41f9b3a1f36b97e3ecef99202fb8",
     "semantic_hash": ""
   }
 }

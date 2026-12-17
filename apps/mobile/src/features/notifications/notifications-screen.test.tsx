@@ -10,7 +10,11 @@ import { NotificationsScreen } from "./notifications-screen";
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-const UNREAD = notice({ id: "018f0000-0000-7000-8000-000000000a01" });
+// Dated now, so it falls under "Today" whatever day the test runs.
+const UNREAD = notice({
+  id: "018f0000-0000-7000-8000-000000000a01",
+  createdAt: new Date().toISOString(),
+});
 const READ = notice({
   id: "018f0000-0000-7000-8000-000000000a02",
   templateKey: "subscription.activated",

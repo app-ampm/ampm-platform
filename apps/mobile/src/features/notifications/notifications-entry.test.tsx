@@ -81,4 +81,13 @@ describe("the unread count", () => {
     expect(screen.queryByText("Notifications")).toBeNull();
     expect(asked.some((url) => url.includes("/me/notifications"))).toBe(false);
   });
+
+  it.each(["staff", "client"] as const)(
+    "gives %s a More row to the notification preferences (D-212)",
+    async (type) => {
+      await renderWithApi(<AccountScreen />, api(type, []));
+      await fireEvent.press(await screen.findByRole("link", { name: "Notification preferences" }));
+      expect(mockPush).toHaveBeenCalledWith("/account/notification-preferences");
+    },
+  );
 });
