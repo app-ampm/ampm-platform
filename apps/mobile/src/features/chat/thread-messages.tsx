@@ -22,10 +22,12 @@ type Messages = ReturnType<typeof useChatMessages>;
 interface ThreadMessagesProps {
   readonly messages: Messages;
   readonly typing: ChatTypingNotice | null;
+  /** Staff: name the writer of their own side's messages too (several of them may answer). */
+  readonly namesOwn?: boolean | undefined;
 }
 
 /** The days of the thread, each under its name, then whoever is typing. */
-function ThreadDays({ messages, typing }: ThreadMessagesProps) {
+function ThreadDays({ messages, typing, namesOwn = false }: ThreadMessagesProps) {
   return (
     <Stack gap={3}>
       <LoadMore
@@ -46,8 +48,8 @@ function ThreadDays({ messages, typing }: ThreadMessagesProps) {
               key={message.id}
               body={message.body}
               mine={message.mine}
-              meta={messageMeta(message)}
-              spokenSender={spokenSender(message)}
+              meta={messageMeta(message, namesOwn)}
+              spokenSender={spokenSender(message, namesOwn)}
               testID={`message-${message.id}`}
             />
           ))}
@@ -62,7 +64,7 @@ function ThreadDays({ messages, typing }: ThreadMessagesProps) {
  * The thread, oldest at the top (P9, C8): it opens at the newest message and moves to each new one,
  * but stays put while earlier messages load above.
  */
-export function ThreadMessages({ messages, typing }: ThreadMessagesProps) {
+export function ThreadMessages({ messages, typing, namesOwn }: ThreadMessagesProps) {
   const goToSignIn = useGoToSignIn();
   const scroll = useRef<ScrollViewInstance>(null);
   const newest = useRef<string | null>(null);
@@ -94,7 +96,7 @@ export function ThreadMessages({ messages, typing }: ThreadMessagesProps) {
       keyboardShouldPersistTaps="handled"
       testID="thread-scroll"
     >
-      <ThreadDays messages={messages} typing={typing} />
+      <ThreadDays messages={messages} typing={typing} namesOwn={namesOwn} />
     </ScrollView>
   );
 }

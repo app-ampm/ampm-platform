@@ -1,14 +1,22 @@
 import { staffAccessFor, type StaffAccessSource } from "@ampm/api-client";
+import type { Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
 
 import { isOnRoute } from "./routes";
 
 export type StaffAreaKey =
-  "leads" | "enquiries" | "tasks" | "hotels" | "finance" | "admin" | "settings";
+  "leads" | "enquiries" | "chat" | "tasks" | "hotels" | "finance" | "admin" | "settings";
 
 /** The routes of the staff workspace's areas: each is the area's top-level screen. */
 export type StaffAreaPath =
-  "/leads" | "/enquiries" | "/field-notes" | "/hotels-admin" | "/finance" | "/admin" | "/account";
+  | "/leads"
+  | "/enquiries"
+  | "/chat"
+  | "/field-notes"
+  | "/hotels-admin"
+  | "/finance"
+  | "/admin"
+  | "/account";
 
 export interface StaffArea {
   readonly key: StaffAreaKey;
@@ -20,6 +28,11 @@ export interface StaffArea {
   readonly href: StaffAreaPath;
   /** The read key a role must grant to see the area; `null` for an area every staff member has. */
   readonly permission: string | null;
+  /**
+   * Also shown to a role whose grant of the key is limited to records about one of these subjects
+   * (`holdsFor`): Hotel's and Guest Relations' live chat (D-223).
+   */
+  readonly about?: readonly Subject[] | undefined;
 }
 
 /**
@@ -42,6 +55,16 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     icon: "hotel",
     href: "/enquiries",
     permission: "consultancy.enquiries.read",
+  },
+  {
+    key: "chat",
+    label: "Live chat",
+    tabLabel: "Chat",
+    icon: "message",
+    href: "/chat",
+    // TW-98 (D-223): every role the matrix lets read live chat (§5.9 row 259), its topics or not.
+    permission: "creative.live_chat_conversations_messages.read",
+    about: ["hotel", "guest"],
   },
   {
     key: "tasks",
@@ -104,7 +127,11 @@ export const STAFF_AREAS: readonly StaffArea[] = [
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   if (me.principal.type !== "staff") return [];
   const access = staffAccessFor(me);
-  return STAFF_AREAS.filter((area) => area.permission === null || access.holds(area.permission));
+  return STAFF_AREAS.filter((area) => {
+    const key = area.permission;
+    if (key === null || access.holds(key)) return true;
+    return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));
+  });
 }
 
 /** The area whose screen is showing, from the path: "/leads/123" is in Leads. */
@@ -127,6 +154,7 @@ const HOME_ORDER: readonly StaffAreaKey[] = [
   "finance",
   "enquiries",
   "tasks",
+  "chat",
   "hotels",
   "admin",
   "settings",

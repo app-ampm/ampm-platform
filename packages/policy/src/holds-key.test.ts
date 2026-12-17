@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveCustomGrants } from "./capabilities";
-import { holdsKey, permissionKeysForRole } from "./engine";
+import { holdsKey, holdsKeyFor, permissionKeysForRole } from "./engine";
 import { MATRIX } from "./matrix";
 import { STAFF_ROLE_CODES } from "./roles";
 
@@ -57,5 +57,22 @@ describe("holdsKey (D-164)", () => {
   it("gives nothing to a principal that is not staff, or for a key that names no row", () => {
     expect(holdsKey({ type: "client" }, "crm.leads.read")).toBe(false);
     expect(holdsKey({ type: "staff", roles: ["SA"] }, "not.a.key")).toBe(false);
+  });
+});
+
+describe("holdsKeyFor (D-223)", () => {
+  const CHAT = "creative.live_chat_conversations_messages.read";
+
+  it("counts a subject-limited grant for records about its subject only", () => {
+    const hotel = { type: "staff", roles: ["HT"] } as const;
+    expect(holdsKey(hotel, CHAT)).toBe(false);
+    expect(holdsKeyFor(hotel, CHAT, { subjects: ["hotel"] })).toBe(true);
+    expect(holdsKeyFor(hotel, CHAT, { subjects: ["guest"] })).toBe(false);
+    expect(holdsKeyFor(hotel, CHAT, {})).toBe(false);
+  });
+
+  it("answers as holdsKey for a grant with no conditions, and no for anyone not staff", () => {
+    expect(holdsKeyFor({ type: "staff", roles: ["SM"] }, CHAT, {})).toBe(true);
+    expect(holdsKeyFor({ type: "client" }, CHAT, { subjects: ["hotel"] })).toBe(false);
   });
 });

@@ -32,16 +32,22 @@ export function lastMessageLine(conversation: ConversationView): string {
   return `${who}: ${last.body}`;
 }
 
-/** Under a bubble: the reader's own with whether AMPM read it ("11:42 · Read"), AMPM's with who ("Ritu · 11:47"). */
-export function messageMeta(message: ChatMessageView): string {
+/**
+ * Under a bubble: the reader's own with whether the other side read it ("11:42 · Read"), the other
+ * side's with who ("Ritu · 11:47"). Staff name their own side's too (`namesOwn`), since several of them
+ * may write in one conversation ("Ritu · 11:42 · Read").
+ */
+export function messageMeta(message: ChatMessageView, namesOwn = false): string {
   const time = clockTime(message.createdAt);
-  if (message.mine) return `${time} · ${message.readAt ? "Read" : "Sent"}`;
+  const receipt = `${time} · ${message.readAt ? "Read" : "Sent"}`;
+  if (message.mine) return namesOwn ? `${firstName(message.senderName)} · ${receipt}` : receipt;
   return `${firstName(message.senderName)} · ${time}`;
 }
 
 /** What a screen reader says before a message. */
-export function spokenSender(message: ChatMessageView): string {
-  return message.mine ? "You said" : `${firstName(message.senderName)} said`;
+export function spokenSender(message: ChatMessageView, namesOwn = false): string {
+  if (message.mine && !namesOwn) return "You said";
+  return `${firstName(message.senderName)} said`;
 }
 
 /** One day of a thread, oldest first, under "Today", "Yesterday" or the date. */

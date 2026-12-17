@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { serviceKey } from "./service-agreements.js";
 
 /**
@@ -253,6 +254,8 @@ export const CONFIG_REGISTRY = {
   "hotel_form.policy": entry(hotelFormPolicy, hotelFormPolicy.parse({})),
   // D-197 §2: the plan's budgets, the schema's defaults as the baseline, as above.
   "hotel_form.upload_limits": entry(hotelFormUploadLimits, hotelFormUploadLimits.parse({})),
+  // D-223: the staff chat console's canned replies and the unassigned wait (TW-98).
+  "chat.console": entry(chatConsolePolicy, CHAT_CONSOLE_BASELINE),
   "notification.templates": entry(notificationTemplates, {
     "staff.invite": {
       email: {

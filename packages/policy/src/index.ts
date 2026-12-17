@@ -62,6 +62,7 @@ export {
   grantsForRole,
   holdsExplicitGrant,
   holdsKey,
+  holdsKeyFor,
   permissionKeysForRole,
   readKeyFor,
 } from "./engine";
