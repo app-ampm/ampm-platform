@@ -33,6 +33,13 @@ export {
   useAccountSubscriptions,
   useRecordPayment,
 } from "./hooks/use-subscriptions";
+export {
+  useChangeSubscription,
+  useSubscription,
+  useSubscriptionHistory,
+  type SubscriptionExtension,
+  type SubscriptionMove,
+} from "./hooks/use-subscription-detail";
 export { PAYMENTS_QUERY_KEY, usePayments, type PaymentsQuery } from "./hooks/use-payments";
 export {
   SUBSCRIPTION_REPORT_QUERY_KEY,

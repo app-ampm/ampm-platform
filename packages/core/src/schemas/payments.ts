@@ -98,6 +98,8 @@ export type ManualPaymentRequest = z.infer<typeof manualPaymentRequest>;
 export const paymentListQuery = cursorQuery.extend({
   cursor: uuid.optional(),
   accountId: uuid.optional(),
+  /** One subscription's payments (TW-14, D-216). */
+  subscriptionId: uuid.optional(),
   direction: paymentDirection.optional(),
 });
 export type PaymentListQuery = z.infer<typeof paymentListQuery>;

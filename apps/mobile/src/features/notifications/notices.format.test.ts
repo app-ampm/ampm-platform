@@ -23,6 +23,8 @@ describe("noticeCopy", () => {
     );
     expect(noticeCopy(notice({ templateKey: "subscription.resumed" })).href).toBe("/hotels");
     expect(noticeCopy(notice({ templateKey: "subscription.cancelled" })).href).toBe("/portal");
+    const extended = noticeCopy(notice({ templateKey: "subscription.extended" }));
+    expect(extended).toMatchObject({ title: "Your plan was extended", href: "/portal" });
   });
 
   it("shows a notice it has no words for plainly, with nothing to open", () => {

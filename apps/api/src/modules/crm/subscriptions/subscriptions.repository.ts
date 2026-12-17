@@ -194,6 +194,22 @@ export class SubscriptionsRepository {
     return result.count;
   }
 
+  /**
+   * Moves the end date (and, from expiring, the status) if the subscription still has the status and
+   * the end date read: two extensions at once cannot both add their days to the same end (D-216).
+   */
+  async extend(
+    from: { readonly id: string; readonly status: SubscriptionStatus; readonly endsAt: Date },
+    to: { readonly status: SubscriptionStatus; readonly endsAt: Date; readonly updatedBy: string },
+    client: Prisma.TransactionClient,
+  ): Promise<number> {
+    const result = await client.subscription.updateMany({
+      where: { id: from.id, status: from.status, endsAt: from.endsAt, deletedAt: null },
+      data: { status: to.status, endsAt: to.endsAt, updatedBy: to.updatedBy },
+    });
+    return result.count;
+  }
+
   async list(
     filters: SubscriptionListFilters,
     limit: number,

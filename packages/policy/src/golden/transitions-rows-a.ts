@@ -34,7 +34,14 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     to: ["suspended"],
     movers: ["SA", "FA"],
   },
-  { line: 402, entity: "subscription", from: ["suspended"], to: ["active"], movers: ["SA", "FA"] },
+  {
+    line: 402,
+    entity: "subscription",
+    from: ["suspended", "expiring"],
+    to: ["active"],
+    // "SA alone from expiring" (D-216): the extension's own rule, canExtendSubscription, keeps it SA's.
+    movers: ["SA", "FA"],
+  },
   {
     line: 403,
     entity: "subscription",

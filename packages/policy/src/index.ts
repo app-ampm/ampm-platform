@@ -70,6 +70,7 @@ export type { Decision, DenialReason, Reach, RoleGrant } from "./evaluate";
 export { clientReach, decideReach } from "./reach";
 export type { ReachPrincipal } from "./reach";
 export { canTransition, hasTransition } from "./transitions";
+export { EXTEND_SUBSCRIPTION_ROLES, canExtendSubscription } from "./subscription-extension";
 export {
   SUSPEND_CLIENT_ACCOUNT_GUARD,
   SUSPEND_CLIENT_ACCOUNT_ROLES,
@@ -77,6 +78,7 @@ export {
 } from "./account-suspension";
 export {
   CHANGE_SUBSCRIPTION_STATUS,
+  READ_SUBSCRIPTION_STATUS,
   RECORD_SUBSCRIPTION_PAYMENT,
   canRecordSubscriptionPayment,
 } from "./subscription-payments";

@@ -89,6 +89,42 @@ export const subscriptionReasonRequest = z.object({
 export type SubscriptionReasonRequest = z.infer<typeof subscriptionReasonRequest>;
 
 /**
+ * The Super Admin extends a subscription's end date by whole days, with a reason (TW-14, D-216). An
+ * expiring subscription carried past the notice period returns to active. Staff only.
+ */
+export const subscriptionExtendRequest = z.object({
+  days: z.number().int().min(1).max(365),
+  reason: z.string().trim().min(3).max(255),
+});
+export type SubscriptionExtendRequest = z.infer<typeof subscriptionExtendRequest>;
+
+/** What one history entry records (TW-14): the order, a status move, an extension, or anything else. */
+export const subscriptionHistoryKind = z.enum(["created", "status", "extended", "other"]);
+export type SubscriptionHistoryKind = z.infer<typeof subscriptionHistoryKind>;
+
+/**
+ * One entry of a subscription's history (TW-14, D-216), read from its audit trail and cut down to
+ * the status, the reason and the end date: never a payment's internals. Who did it is a staff
+ * member's name, or null for the System, a client's own purchase or a gateway capture (`by`).
+ */
+export const subscriptionHistoryEntry = z.object({
+  id: uuid,
+  occurredAt: isoDateTime,
+  kind: subscriptionHistoryKind,
+  by: z.enum(["staff", "system", "client"]),
+  actorName: z.string().nullable(),
+  fromStatus: subscriptionStatus.nullable(),
+  toStatus: subscriptionStatus.nullable(),
+  reason: z.string().nullable(),
+  endsAt: isoDateTime.nullable(),
+});
+export type SubscriptionHistoryEntry = z.infer<typeof subscriptionHistoryEntry>;
+
+/** A subscription's history, newest first (at most the last 100 entries). Staff only. */
+export const subscriptionHistory = z.object({ items: z.array(subscriptionHistoryEntry) });
+export type SubscriptionHistory = z.infer<typeof subscriptionHistory>;
+
+/**
  * A subscription as the account's own client sees it (CP-11 portal, when it lands). Strict and narrow;
  * no internal field. No route serialises this yet (the portal defers with the screen).
  */

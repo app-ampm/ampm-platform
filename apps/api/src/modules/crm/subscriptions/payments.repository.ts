@@ -61,6 +61,8 @@ export interface GatewayOrderRow {
 
 export interface PaymentListFilters {
   readonly accountId?: string | undefined;
+  /** One subscription's payments (TW-14, D-216). */
+  readonly subscriptionId?: string | undefined;
   readonly direction?: PaymentDirection | undefined;
 }
 
@@ -153,6 +155,10 @@ export class PaymentsRepository {
     if (filters.accountId) where.accountId = filters.accountId;
     else where.account = { isDemo: false };
     if (filters.direction) where.direction = filters.direction;
+    if (filters.subscriptionId) {
+      where.relatedType = "subscription";
+      where.relatedId = filters.subscriptionId;
+    }
     const payments = await this.prisma.payment.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],

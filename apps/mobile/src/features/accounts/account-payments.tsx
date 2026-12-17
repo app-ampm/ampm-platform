@@ -59,8 +59,28 @@ function PaymentRow({ payment }: { readonly payment: PaymentFinanceView }) {
   );
 }
 
+/** The payments, with more on request. */
+function PaymentList({ payments }: { readonly payments: ReturnType<typeof usePayments> }) {
+  return (
+    <Stack gap={4}>
+      {payments.items.map((payment) => (
+        <PaymentRow key={payment.id} payment={payment} />
+      ))}
+      <LoadMore
+        hasMore={payments.hasMore}
+        loading={payments.isLoadingMore}
+        failed={payments.loadMoreError}
+        onLoadMore={payments.loadMore}
+        testID="payments-load-more"
+      />
+    </Stack>
+  );
+}
+
 export interface AccountPaymentsProps {
   readonly accountId: string;
+  /** Narrows the ledger to one subscription's payments (TW-14, D-216). */
+  readonly subscriptionId?: string | undefined;
 }
 
 /**
@@ -69,9 +89,9 @@ export interface AccountPaymentsProps {
  * drives a forever-refused retry — the server is the real gate (denial is a 404). Amounts are internal
  * figures (`InternalPanel`), never a client-facing `MoneyText`.
  */
-export function AccountPayments({ accountId }: AccountPaymentsProps) {
+export function AccountPayments({ accountId, subscriptionId }: AccountPaymentsProps) {
   const canRead = useStaffAccess().holds(PAYMENTS_PERMISSION);
-  const payments = usePayments({ accountId }, { enabled: canRead });
+  const payments = usePayments({ accountId, subscriptionId }, { enabled: canRead });
   if (!canRead) return null;
   if (payments.isError) {
     return (
@@ -94,18 +114,7 @@ export function AccountPayments({ accountId }: AccountPaymentsProps) {
             No payments recorded yet.
           </Text>
         ) : (
-          <Stack gap={4}>
-            {items.map((payment) => (
-              <PaymentRow key={payment.id} payment={payment} />
-            ))}
-            <LoadMore
-              hasMore={payments.hasMore}
-              loading={payments.isLoadingMore}
-              failed={payments.loadMoreError}
-              onLoadMore={payments.loadMore}
-              testID="payments-load-more"
-            />
-          </Stack>
+          <PaymentList payments={payments} />
         )}
       </InternalPanel>
     </Stack>
