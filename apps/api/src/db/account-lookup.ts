@@ -47,3 +47,42 @@ export async function clientAccountExists(
   });
   return row !== null;
 }
+
+/**
+ * Sales for an account (Flow 12, D-203): the owner of the lead it converted from while they are an
+ * active Sales user; otherwise, or for an account that never was a lead, every active Sales user.
+ * The subscription notices and the account's suspension (D-215) both tell them.
+ */
+export async function findAccountSalesUserIds(
+  prisma: Pick<PrismaService, "clientAccount" | "user">,
+  accountId: string,
+): Promise<string[]> {
+  const account = await prisma.clientAccount.findUnique({
+    where: { id: accountId },
+    select: { lead: { select: { ownerUserId: true } } },
+  });
+  const ownerId = account?.lead?.ownerUserId ?? null;
+  if (ownerId) {
+    const owner = await activeSalesUsers(prisma, ownerId);
+    if (owner.length > 0) return owner;
+  }
+  return activeSalesUsers(prisma, null);
+}
+
+async function activeSalesUsers(
+  prisma: Pick<PrismaService, "user">,
+  onlyId: string | null,
+): Promise<string[]> {
+  const users = await prisma.user.findMany({
+    where: {
+      ...(onlyId ? { id: onlyId } : {}),
+      userType: "staff",
+      status: "active",
+      deletedAt: null,
+      roles: { some: { role: { roleKey: "sales", deletedAt: null } } },
+    },
+    select: { id: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return users.map((user) => user.id);
+}

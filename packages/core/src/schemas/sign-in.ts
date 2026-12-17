@@ -191,6 +191,12 @@ export const SIGN_IN_ERRORS = {
    * no client) gets this one message, so the answer never tells which numbers have accounts (D-147).
    */
   invalidClientCode: "That code didn't work or has expired. Check it, or ask for a new one.",
+  /**
+   * 401: the code was right but the account is suspended (Flow 12, D-215). Told only after a correct
+   * code, so it says nothing about a number to anyone who does not hold it.
+   */
+  accountSuspended:
+    "Your AMPM account is paused, so you can't sign in right now. Please contact AMPM to restore it.",
   /** 503: the per-number limits cannot be counted, so no code is issued (failing closed, D-147). */
   clientCodesUnavailable:
     "Sign-in codes can't be sent right now. Please try again in a few minutes.",

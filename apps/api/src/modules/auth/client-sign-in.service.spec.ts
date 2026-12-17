@@ -11,7 +11,7 @@ const CLIENT = { id: "client-1", phone: "+919876543210" };
 const NOTHING: ClientCodeSent = { expiresInSeconds: 300, resendAfterSeconds: 30 };
 
 /** The service over fakes; `release` lets a held lookup finish, to show the answer did not wait for it. */
-function harness(options: { onScreen: boolean; known: boolean }) {
+function harness(options: { onScreen: boolean; known: boolean; suspended?: boolean }) {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => (release = resolve));
   const send = vi.fn(async () => ({ ...NOTHING, screenCode: "482913" }));
@@ -26,13 +26,15 @@ function harness(options: { onScreen: boolean; known: boolean }) {
     if (!options.onScreen) await held;
     return options.known ? CLIENT : null;
   });
+  const clientAccountSuspended = vi.fn(async () => options.suspended === true);
+  const grant = vi.fn();
   const service = new ClientSignInService(
     codes as unknown as ClientCodes,
-    { findActiveClientByPhone } as unknown as CredentialsRepository,
-    { grant: vi.fn() } as unknown as SignInGrants,
+    { findActiveClientByPhone, clientAccountSuspended } as unknown as CredentialsRepository,
+    { grant } as unknown as SignInGrants,
     { warn: vi.fn() } as unknown as AppLogger,
   );
-  return { service, send, release };
+  return { service, send, release, codes, grant };
 }
 
 describe("ClientSignInService (D-147)", () => {
@@ -61,6 +63,23 @@ describe("ClientSignInService (D-147)", () => {
     const { service, release } = harness({ onScreen: false, known: false });
     release();
     await expect(service.signIn({ phone: "+919000000000", code: "123456" })).rejects.toThrow(
+      SIGN_IN_ERRORS.invalidClientCode,
+    );
+  });
+
+  it("tells a suspended account so after a correct code, and grants no session (D-215)", async () => {
+    const { service, codes, grant } = harness({ onScreen: true, known: true, suspended: true });
+    await expect(service.signIn({ phone: CLIENT.phone, code: "482913" })).rejects.toThrow(
+      SIGN_IN_ERRORS.accountSuspended,
+    );
+    expect(codes.verify).toHaveBeenCalledWith(CLIENT.id, "482913");
+    expect(grant).not.toHaveBeenCalled();
+  });
+
+  it("checks the code before the suspension, so a wrong code learns nothing of it", async () => {
+    const { service, codes } = harness({ onScreen: true, known: true, suspended: true });
+    codes.verify.mockRejectedValueOnce(new Error(SIGN_IN_ERRORS.invalidClientCode));
+    await expect(service.signIn({ phone: CLIENT.phone, code: "000000" })).rejects.toThrow(
       SIGN_IN_ERRORS.invalidClientCode,
     );
   });

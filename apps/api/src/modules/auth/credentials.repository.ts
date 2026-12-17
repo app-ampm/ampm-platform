@@ -66,6 +66,15 @@ export class CredentialsRepository {
     return rows.length === 1 && only ? only : null;
   }
 
+  /** Whether a client login's account is suspended (Flow 12, D-215): its sign-in is refused. */
+  async clientAccountSuspended(userId: string): Promise<boolean> {
+    const contact = await this.prisma.accountContact.findFirst({
+      where: { userId, deletedAt: null, account: { status: "suspended", deletedAt: null } },
+      select: { id: true },
+    });
+    return contact !== null;
+  }
+
   /**
    * How many OTHER active client or demo logins have this mobile. Activation refuses a number already in
    * use: a shared number matches no one at sign-in, so it would lock both out (D-147 review, D-205).

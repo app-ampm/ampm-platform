@@ -7,6 +7,8 @@ import { NotificationModule } from "../admin/notification/notification.module.js
 import { AccountContactsController } from "./accounts/account-contacts.controller.js";
 import { AccountContactsService } from "./accounts/account-contacts.service.js";
 import { AccountInviteService } from "./accounts/account-invite.service.js";
+import { AccountSuspensionRepository } from "./accounts/account-suspension.repository.js";
+import { AccountSuspensionService } from "./accounts/account-suspension.service.js";
 import { AccountsController } from "./accounts/accounts.controller.js";
 import { AccountsRepository } from "./accounts/accounts.repository.js";
 import { AccountsService } from "./accounts/accounts.service.js";
@@ -33,6 +35,7 @@ import { LeadsService } from "./leads/leads.service.js";
  * development/staging, a real siteverify provider in production (env.ts refuses the stub there, C1).
  * Subscriptions are feature 8.3. A lead's demo (D-205) opens its login through IdentityModule and ends its
  * sessions through PolicyModule's SessionService; Convert carries a live demo over to the client (D-208).
+ * The Super Admin or Finance suspends an account and lifts it (D-215), ending its logins' sessions.
  */
 @Module({
   imports: [NotificationModule, IdentityModule, PolicyModule, BotCheckModule],
@@ -58,6 +61,8 @@ import { LeadsService } from "./leads/leads.service.js";
     AccountContactsService,
     AccountInviteService,
     AccountsRepository,
+    AccountSuspensionService,
+    AccountSuspensionRepository,
   ],
 })
 export class CrmModule {}

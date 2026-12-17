@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { errors, type CustomRoleRef } from "@ampm/core";
+import { errors, SIGN_IN_ERRORS, type CustomRoleRef } from "@ampm/core";
 import {
   can,
   resolveClientEntitlements,
@@ -102,6 +102,9 @@ export class PrincipalService {
       return { type: "staff", ...(await this.staffAuthority(record.id, record.roles)), ...base };
     }
     const entitlements = await this.entitlementsFor(record);
+    // A suspended account's logins are refused on every request, not only at sign-in (Flow 12, D-215):
+    // a token issued before the suspension stops working at once, whatever its sessions' state.
+    if (entitlements.signInRefused) throw errors.unauthenticated(SIGN_IN_ERRORS.accountSuspended);
     return { type: record.userType, entitlements, ...base };
   }
 
@@ -184,7 +187,8 @@ export class PrincipalService {
         : "none";
     const entitlements = resolveClientEntitlements({
       isDemo: record.userType === "demo",
-      suspended: false,
+      suspended:
+        record.userType === "client" && (await this.repository.accountSuspended(record.id)),
       subscription,
       // An active hotel-assistance agreement grants the module (data-model §4, feature 10.2, GP-5).
       hotelAssistanceAgreement:

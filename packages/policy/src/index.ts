@@ -71,6 +71,11 @@ export { clientReach, decideReach } from "./reach";
 export type { ReachPrincipal } from "./reach";
 export { canTransition, hasTransition } from "./transitions";
 export {
+  SUSPEND_CLIENT_ACCOUNT_GUARD,
+  SUSPEND_CLIENT_ACCOUNT_ROLES,
+  canSuspendClientAccount,
+} from "./account-suspension";
+export {
   CHANGE_SUBSCRIPTION_STATUS,
   RECORD_SUBSCRIPTION_PAYMENT,
   canRecordSubscriptionPayment,

@@ -19,6 +19,8 @@ export function toAccountView(row: AccountRow): AccountView {
     leadId: row.leadId,
     primaryContactUserId: row.primaryContactUserId,
     internalNotes: row.internalNotes,
+    suspendedAt: row.suspendedAt?.toISOString() ?? null,
+    suspendReason: row.suspendReason,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

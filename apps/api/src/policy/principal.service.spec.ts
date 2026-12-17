@@ -1,3 +1,4 @@
+import { SIGN_IN_ERRORS } from "@ampm/core";
 import { decide } from "@ampm/policy";
 import { describe, expect, it } from "vitest";
 
@@ -47,7 +48,11 @@ class FakeRepository extends PrincipalRepository {
   accountHasActiveHotelAgreement(): Promise<boolean> {
     return Promise.resolve(this.hotelAgreement);
   }
+  accountSuspended(): Promise<boolean> {
+    return Promise.resolve(this.suspended);
+  }
   hotelAgreement = false;
+  suspended = false;
 }
 
 const env = (dynamicRoles: boolean): Env => ({ DYNAMIC_ROLES: dynamicRoles }) as unknown as Env;
@@ -100,6 +105,17 @@ describe("PrincipalService", () => {
     expect(principal.type).toBe("client");
     if (principal.type === "client")
       expect(principal.entitlements.modules).toContain("wedding_workspace");
+  });
+
+  it("refuses a client whose account is suspended, with the contact message (D-215)", async () => {
+    const repo = new FakeRepository([
+      record({ email: "client@example.com", userType: "client", roles: [], memberships: [] }),
+    ]);
+    repo.suspended = true;
+    await expect(service(repo).resolve(identity("client"))).rejects.toMatchObject({
+      code: "unauthenticated",
+      message: SIGN_IN_ERRORS.accountSuspended,
+    });
   });
 
   it("refuses unknown subjects and inactive accounts", async () => {

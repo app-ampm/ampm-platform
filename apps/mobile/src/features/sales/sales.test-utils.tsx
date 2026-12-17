@@ -154,6 +154,8 @@ export function convertResultFixture(
     leadId: LEAD_ID,
     primaryContactUserId: null,
     internalNotes: null,
+    suspendedAt: null,
+    suspendReason: null,
     createdAt: CONVERTED_AT,
     updatedAt: CONVERTED_AT,
   };

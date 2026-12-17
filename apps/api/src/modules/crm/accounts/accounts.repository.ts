@@ -23,6 +23,8 @@ export interface AccountRow {
   readonly primaryContactUserId: string | null;
   readonly leadId: string | null;
   readonly internalNotes: string | null;
+  readonly suspendedAt: Date | null;
+  readonly suspendReason: string | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -111,6 +113,8 @@ const ACCOUNT_FIELDS = {
   primaryContactUserId: true,
   leadId: true,
   internalNotes: true,
+  suspendedAt: true,
+  suspendReason: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -145,6 +149,8 @@ function toAccountRow(account: SelectedAccount): AccountRow {
     primaryContactUserId: account.primaryContactUserId,
     leadId: account.leadId,
     internalNotes: account.internalNotes,
+    suspendedAt: account.suspendedAt,
+    suspendReason: account.suspendReason,
     createdAt: account.createdAt,
     updatedAt: account.updatedAt,
   };
