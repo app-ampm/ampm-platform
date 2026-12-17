@@ -66,7 +66,12 @@ function AccountDetailContent({ accountId, account, permissions, actions }: Cont
         />
         <AccountSubscriptions accountId={accountId} onRecordPayment={actions.onRecordPayment} />
         <AccountSavedHotels accountId={accountId} canRead={permissions.canReadSavedHotels} />
-        <AccountEnquiries accountId={accountId} canRead={permissions.canReadEnquiries} />
+        <AccountEnquiries
+          accountId={accountId}
+          canRead={permissions.canReadEnquiries}
+          canCreate={permissions.canCreateEnquiry}
+          contacts={account.contacts}
+        />
         <AccountAgreements accountId={accountId} canRead={permissions.canReadAgreements} />
       </Stack>
       <Stack key="side" gap={6}>

@@ -22,7 +22,7 @@ const enquiry = (enquiryId: string): NoticeSubject => ({
 
 /**
  * The Hotel team's side of Flow 2's notices (user-flows.md, D-203): a new enquiry lands in the team's
- * queue, an assignment reaches its owner, and the client's decision on a proposal reaches the owner (the
+ * queue, an enquiry AMPM opens for a client reaches that client, an assignment reaches its owner, and the client's decision on a proposal reaches the owner (the
  * team while no one owns it); a comment on a proposal's thread reaches the other side (D-228). In-app,
  * sent after the change commits and best-effort: a queue failure is logged and never fails the change.
  * The client's status notices stay with EnquiryTransitionWriter.
@@ -48,6 +48,11 @@ export class EnquiryNotices {
       "enquiry.submitted",
       enquiry(enquiryId),
     );
+  }
+
+  /** AMPM opened an enquiry for a client from the client hub (D-229): that client is told. */
+  async openedFor(enquiryId: string, requesterId: string): Promise<void> {
+    await this.send(async () => [requesterId], "enquiry.opened_for_you", enquiry(enquiryId));
   }
 
   /** The enquiry was given to `assigneeId`, who is told; an unassignment tells no one. */

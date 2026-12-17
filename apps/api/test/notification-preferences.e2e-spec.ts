@@ -117,6 +117,7 @@ describe("Notification preferences (e2e)", () => {
       where: { userId: users[CLIENT], channel: "email" },
     });
     expect(rows.map((row) => row.eventType).sort()).toEqual([
+      "enquiry.opened_for_you",
       "enquiry.status_changed",
       "enquiry.updated",
       "proposal.comment_from_ampm",

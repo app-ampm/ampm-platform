@@ -17,7 +17,7 @@ import { z } from "zod";
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
 import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
-import { AuditExempt, CurrentPrincipal } from "../../policy/decorators.js";
+import { AuditExempt, CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 
@@ -86,9 +86,7 @@ export class EnquiriesClientController {
   @Post("enquiries/:enquiryId/withdraw")
   @HttpCode(200)
   @RateLimit(CLIENT_WRITES)
-  @AuditExempt(
-    "client withdraws their own enquiry; the enquiry row and its timeline event are the record, not a §9 internal-user action",
-  )
+  @SelfAudited()
   withdraw(
     @ZodParams(enquiryParam) params: { enquiryId: string },
     @CurrentPrincipal() principal: Principal,

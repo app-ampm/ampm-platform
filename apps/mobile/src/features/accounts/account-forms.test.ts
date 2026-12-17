@@ -133,6 +133,7 @@ describe("accountPermissionsFor", () => {
       canAddContact: true,
       canRemoveContact: true,
       canReadEnquiries: true,
+      canCreateEnquiry: true,
       canReadSavedHotels: true,
       canReadAgreements: true,
       canReadLeads: true,
@@ -142,6 +143,7 @@ describe("accountPermissionsFor", () => {
   it("leaves the hotel team reading: enquiries and saved hotels yes, edits no", () => {
     const permissions = accountPermissionsFor(access(["HT"]));
     expect(permissions.canReadEnquiries).toBe(true);
+    expect(permissions.canCreateEnquiry).toBe(true);
     expect(permissions.canReadSavedHotels).toBe(true);
     expect(permissions.canEdit).toBe(false);
     expect(permissions.canAddContact).toBe(false);
@@ -150,6 +152,12 @@ describe("accountPermissionsFor", () => {
 
   it("gives a Project Manager's assigned-only grant no edit on an account route", () => {
     expect(accountPermissionsFor(access(["PM"])).canEdit).toBe(false);
+    expect(accountPermissionsFor(access(["PM"])).canCreateEnquiry).toBe(false);
+  });
+
+  it("D-229: keeps the Super Admin from sending an enquiry for a client, which §7 gives SM and HT", () => {
+    expect(accountPermissionsFor(access(["SA"])).canReadEnquiries).toBe(true);
+    expect(accountPermissionsFor(access(["SA"])).canCreateEnquiry).toBe(false);
   });
 
   it("keeps clients' saved hotels from Finance, whose role has no read of them", () => {

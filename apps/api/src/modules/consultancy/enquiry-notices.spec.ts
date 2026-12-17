@@ -82,6 +82,13 @@ describe("EnquiryNotices (Flow 2, D-203)", () => {
     expect(queue.mock.calls[0]?.[0].entityType).toBe("hotel_proposal");
   });
 
+  it("tells the client an enquiry AMPM opened for them (D-229)", async () => {
+    const { notices, queue, sent } = harness();
+    await notices.openedFor("enq-1", "cr-1");
+    expect(sent()).toEqual([["cr-1", "enquiry.opened_for_you", "enq-1"]]);
+    expect(queue.mock.calls[0]?.[0].entityType).toBe("hotel_enquiry");
+  });
+
   it("logs a queue failure instead of failing the change", async () => {
     const { notices, warn } = harness(true);
     await expect(notices.submitted("enq-1")).resolves.toBeUndefined();

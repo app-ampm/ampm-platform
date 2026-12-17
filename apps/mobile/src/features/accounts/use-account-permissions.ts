@@ -9,6 +9,11 @@ export interface AccountPermissions {
   /** Remove a contact who has no portal login (`crm.accounts.delete`). */
   readonly canRemoveContact: boolean;
   readonly canReadEnquiries: boolean;
+  /**
+   * Open a hotel enquiry for one of the account's clients (D-229): the create key and §7's
+   * `draft → submitted` on the client's behalf, which is Sales' or the Hotel team's.
+   */
+  readonly canCreateEnquiry: boolean;
   /** The hotels the client saved while exploring (`hotels.saved_hotels.read`: SA, SM, HT). */
   readonly canReadSavedHotels: boolean;
   readonly canReadAgreements: boolean;
@@ -29,6 +34,9 @@ export function accountPermissionsFor(access: StaffAccess): AccountPermissions {
     canAddContact: access.can("crm.accounts.create"),
     canRemoveContact: access.can("crm.accounts.delete"),
     canReadEnquiries: access.can("consultancy.enquiries.read"),
+    canCreateEnquiry:
+      access.can("consultancy.enquiries.create") &&
+      access.moves("hotel_enquiry", "draft", "submitted"),
     canReadSavedHotels: access.can("hotels.saved_hotels.read"),
     canReadAgreements: access.can("crm.service_agreements.read"),
     canReadLeads: access.can("crm.leads.read"),

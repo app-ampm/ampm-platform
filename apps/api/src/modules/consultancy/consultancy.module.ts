@@ -9,6 +9,8 @@ import { HotelsModule } from "../hotels/hotels.module.js";
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryRaise } from "./enquiry-raise.service.js";
+import { EnquiryStaffCreate } from "./enquiry-staff-create.service.js";
+import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import { EnquiriesController } from "./enquiries.controller.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
@@ -88,6 +90,8 @@ import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
     EnquiriesClientService,
     EnquiryCreator,
     EnquiryRaise,
+    EnquiryStaffCreate,
+    EnquiryWithdrawal,
     EnquiriesRepository,
     EnquiryAssignmentService,
     EnquiryEventsRepository,

@@ -174,6 +174,22 @@ export const hotelEnquiryCreateRequest = withEnquiryChecks(
 );
 export type HotelEnquiryCreateRequest = z.infer<typeof hotelEnquiryCreateRequest>;
 
+/**
+ * Staff open a hotel enquiry for a client (W5 slice 5e, D-229; §7 `draft → submitted` by SM or HT on the
+ * client's behalf): CP-07's request, for the account and the client login it is raised for. The client
+ * must hold `hotel_assistance` and reach the hotel, as their own request would.
+ */
+export const hotelEnquiryStaffCreateRequest = withEnquiryChecks(
+  z.object({ accountId: uuid, requesterId: uuid, hotelId: uuid, ...enquiryDetailsShape }).strict(),
+);
+export type HotelEnquiryStaffCreateRequest = z.infer<typeof hotelEnquiryStaffCreateRequest>;
+
+/** The enquiry opened, or the account's open one for that hotel it joined (one open per hotel). */
+export const hotelEnquiryStaffCreateResponse = z
+  .object({ enquiryId: uuid, existing: z.boolean() })
+  .strict();
+export type HotelEnquiryStaffCreateResponse = z.infer<typeof hotelEnquiryStaffCreateResponse>;
+
 /** A client edits their own free-text note on an enquiry (§5.4: CR update own `notes_client`). */
 export const hotelEnquiryClientUpdateRequest = z
   .object({ notesClient: z.string().max(4000).nullable() })

@@ -243,6 +243,7 @@ export {
 export {
   STAFF_ENQUIRIES_QUERY_KEY,
   staffEnquiriesPath,
+  useCreateStaffEnquiry,
   staffEnquiryQueryKey,
   useStaffEnquiries,
   useStaffEnquiry,

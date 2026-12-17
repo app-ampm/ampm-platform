@@ -73,7 +73,12 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["client"],
     label: "Hotel requests",
     description: "Updates on the hotels you asked AMPM to check.",
-    eventTypes: ["enquiry.status_changed", "enquiry.updated", "proposal.comment_from_ampm"],
+    eventTypes: [
+      "enquiry.status_changed",
+      "enquiry.updated",
+      "enquiry.opened_for_you",
+      "proposal.comment_from_ampm",
+    ],
     channels: CLIENT_CHANNELS,
     mandatory: false,
   },
