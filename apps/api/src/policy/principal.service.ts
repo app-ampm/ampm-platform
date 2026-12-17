@@ -6,6 +6,7 @@ import {
   resolveCustomGrants,
   roleFromKey,
   type Entitlements,
+  type PolicyTarget,
   type RoleGrant,
   type StaffRole,
 } from "@ampm/policy";
@@ -117,18 +118,32 @@ export class PrincipalService {
    * handed to (an enquiry's owner, say). Decided by the same engine and the same role resolution as a
    * signed-in request, custom roles included when DYNAMIC_ROLES is on; a grant scoped to the holder's own
    * weddings or records does not count, since it would not reach an arbitrary record. Only those among
-   * `userIds` when given, so one candidate can be checked. By name.
+   * `userIds` when given, so one candidate can be checked. With `target`, decided on that record's
+   * facts, so a grant limited to a subject counts on a record about it (Hotel on a hotel conversation).
+   * By name.
    *
    * @example
    * const owners = await this.principals.staffHolding("consultancy.enquiries.update");
+   * const handlers = await this.principals.staffHolding(key, undefined, { subjects: ["hotel"] });
    */
-  async staffHolding(key: string, userIds?: readonly string[]): Promise<StaffMember[]> {
+  async staffHolding(
+    key: string,
+    userIds?: readonly string[],
+    target?: PolicyTarget,
+  ): Promise<StaffMember[]> {
     const staff = await this.repository.activeStaff(userIds);
     const holding: StaffMember[] = [];
     for (const member of staff) {
       const { roles, resolvedGrants } = await this.staffAuthority(member.id, member.roles);
       // No projects and no target: only an all-records grant reaches here.
-      if (can({ type: "staff", userId: member.id, roles, resolvedGrants, projectIds: [] }, key)) {
+      const principal = {
+        type: "staff" as const,
+        userId: member.id,
+        roles,
+        resolvedGrants,
+        projectIds: [],
+      };
+      if (can(principal, key, target)) {
         holding.push({ id: member.id, name: member.name });
       }
     }

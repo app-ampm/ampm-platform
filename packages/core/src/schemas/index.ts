@@ -21,6 +21,8 @@ export * from "./accounts";
 export * from "./plans";
 // Plan administration (plan-admin.ts, TW-92, D-219): the SA's list, create, edit, publish and retire.
 export * from "./plan-admin";
+// Live chat (chat.ts, Q20, module Q, D-220): conversations and messages, both sides.
+export * from "./chat";
 export * from "./subscriptions";
 // Payments (payments.ts): the finance ledger (`paymentFinanceView` + list/page), the client receipt and
 // the manual-payment request.
