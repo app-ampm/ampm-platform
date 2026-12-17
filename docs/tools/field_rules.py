@@ -289,6 +289,9 @@ TABLES["destinations"] = T(
     name=F(visibility="CLIENT; PUBLIC when public_visible"), slug=F(visibility="CLIENT; PUBLIC when public_visible"),
     hero_media_id=F(visibility="CLIENT; PUBLIC when public_visible"),
     public_visible=F(automation="Publishes the destination page on the website; audited"),
+    # W5 slice 5b: the client's About on CP-03.
+    best_season=F(validation="text, up to 2,000 characters; when to go"),
+    getting_there=F(validation="text, up to 2,000 characters; how to get there"),
 )
 # D-178: the hotel information form's fields. Booking terms and name variants are INTERNAL (every staff reader
 # of the profile, no client view); the CLIENT ones reach client views only when those views add them (Slice 12).

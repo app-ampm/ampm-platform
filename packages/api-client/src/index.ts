@@ -108,7 +108,7 @@ export { SAVED_HOTEL_IDS_QUERY_KEY, useSavedHotelIds } from "./hooks/use-saved-h
 export { useSaveHotel } from "./hooks/use-save-hotel";
 export { useSaveHotels } from "./hooks/use-save-hotels";
 export { useCompare } from "./hooks/use-compare";
-export { DESTINATIONS_QUERY_KEY, useDestinations } from "./hooks/use-destinations";
+export { DESTINATIONS_QUERY_KEY, useDestination, useDestinations } from "./hooks/use-destinations";
 export { useUnsaveHotel } from "./hooks/use-unsave-hotel";
 export { useUpdateSavedNote } from "./hooks/use-update-saved-note";
 // H1.1 staff hotel catalogue + photo management (Module C + Module N media). Staff-only; gated server-side.

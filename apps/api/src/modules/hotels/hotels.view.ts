@@ -1,6 +1,7 @@
 import type {
   ClientRateItemView,
   DestinationBrowseItem,
+  DestinationDetailView,
   HotelCapacityRange,
   HotelCardSummary,
   HotelCompareItem,
@@ -23,6 +24,7 @@ import {
   toRoomClientView,
   toVenueClientView,
 } from "./hotel-detail-client.view.js";
+import type { DestinationDetailRow } from "./hotel-list-where.js";
 import { toStringList } from "./hotel-string-lists.js";
 import { decimalToMoney } from "./hotel-rates.money.js";
 import type {
@@ -92,6 +94,22 @@ export function toSavedHotelView(
     hotel: toHotelView(row.hotel, coverUrl, summary),
     note: row.note,
     savedAt: row.createdAt.toISOString(),
+  };
+}
+
+/** A destination's About (CP-03, W5 slice 5b): its client fields and the in-reach hotel count. */
+export function toDestinationDetailView(row: DestinationDetailRow): DestinationDetailView {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    region: row.region,
+    state: row.state,
+    country: row.country,
+    description: row.description,
+    bestSeason: row.bestSeason,
+    gettingThere: row.gettingThere,
+    hotelCount: row.hotelCount,
   };
 }
 

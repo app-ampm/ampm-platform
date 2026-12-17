@@ -14,6 +14,7 @@ import {
 } from "./destinations.form";
 import { hasErrors } from "./hotel-form-fields";
 import { HOTEL_STATUSES, hotelStatusLabel } from "./hotels-admin.format";
+import { DestinationAboutFields } from "./destination-about-fields";
 import { MediaOptionPicker } from "./media-option-picker";
 
 const NO_ERRORS: DestinationErrors = {
@@ -23,6 +24,8 @@ const NO_ERRORS: DestinationErrors = {
   state: undefined,
   country: undefined,
   description: undefined,
+  bestSeason: undefined,
+  gettingThere: undefined,
 };
 
 type Patch = (next: Partial<DestinationDraft>) => void;
@@ -201,13 +204,14 @@ function DestinationFields({ slug, ...props }: FieldsProps & { readonly slug: st
       <PlaceFields {...props} />
       <Input
         label="Description"
-        helpText="Client-facing: what makes the place right for a wedding, and its best months."
+        helpText="Client-facing: what makes the place right for a wedding."
         value={draft.description}
         onChangeText={(description) => patch({ description })}
         errorText={errors.description}
         multiline
         testID="destination-description"
       />
+      <DestinationAboutFields draft={draft} patch={patch} errors={errors} />
       <VisibilityFields draft={draft} patch={patch} />
     </Stack>
   );

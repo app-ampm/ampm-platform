@@ -48,13 +48,56 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
+const ABOUT = {
+  id: DEST_ID,
+  name: "Udaipur",
+  slug: "udaipur",
+  region: "Mewar",
+  state: "Rajasthan",
+  country: "India",
+  description: "Palaces on the water.",
+  bestSeason: "October to March, cool and dry.",
+  gettingThere: null,
+  hotelCount: 2,
+};
+
+describe("DestinationHotelsScreen: About (CP-03, W5 slice 5b)", () => {
+  it("opens on the About, with a plain line where nothing is written, then shows the hotels", async () => {
+    const api = fakeApi((method, url) => {
+      if (url.pathname === `/hotels/destinations/${DEST_ID}`) return ok(ABOUT);
+      return method === "GET" && url.pathname === "/hotels" ? ok(pageOf([PAVILION])) : undefined;
+    });
+    await renderWithApi(<DestinationHotelsScreen destinationId={DEST_ID} />, api.fetch);
+    expect(await screen.findByText("Palaces on the water.")).toBeOnTheScreen();
+    expect(screen.getByText("October to March, cool and dry.")).toBeOnTheScreen();
+    expect(screen.getByText(/AMPM has not written this yet/)).toBeOnTheScreen();
+    expect(screen.getByText("Mewar, Rajasthan")).toBeOnTheScreen();
+    expect(screen.getByText("2 hotels you can open here.")).toBeOnTheScreen();
+    expect(api.calls.some((call) => call.startsWith("GET /hotels?"))).toBe(false);
+    await fireEvent.press(screen.getByRole("tab", { name: "Hotels" }));
+    expect(
+      await screen.findByRole("button", { name: /The Lake Pavilion in Udaipur, Rajasthan/ }),
+    ).toBeOnTheScreen();
+  });
+
+  it("shows the API's refusal when the destination is out of reach", async () => {
+    const api = fakeApi(() => undefined);
+    await renderWithApi(<DestinationHotelsScreen destinationId={DEST_ID} />, api.fetch);
+    expect(await screen.findByRole("button", { name: /try again/i })).toBeOnTheScreen();
+  });
+});
+
 describe("DestinationHotelsScreen", () => {
   it("lists the destination's hotels under its name, filtered to it", async () => {
     const api = fakeApi((method, url) =>
       method === "GET" && url.pathname === "/hotels" ? ok(pageOf([PAVILION])) : undefined,
     );
     await renderWithApi(
-      <DestinationHotelsScreen destinationId={DEST_ID} destinationName="Udaipur" />,
+      <DestinationHotelsScreen
+        destinationId={DEST_ID}
+        destinationName="Udaipur"
+        initialTab="hotels"
+      />,
       api.fetch,
     );
     expect(await screen.findByRole("header", { name: "Udaipur" })).toBeOnTheScreen();
@@ -69,7 +112,10 @@ describe("DestinationHotelsScreen", () => {
     const api = fakeApi((method, url) =>
       method === "GET" && url.pathname === "/hotels" ? ok(pageOf([PAVILION, HAVELI])) : undefined,
     );
-    await renderWithApi(<DestinationHotelsScreen destinationId={DEST_ID} />, api.fetch);
+    await renderWithApi(
+      <DestinationHotelsScreen destinationId={DEST_ID} initialTab="hotels" />,
+      api.fetch,
+    );
     await screen.findByText("2 hotels");
     const rows = screen.getByTestId("hotels-grid").children;
     expect(rows.map((row) => (typeof row === "string" ? 0 : row.children.length))).toEqual([2]);
@@ -84,7 +130,10 @@ describe("DestinationHotelsScreen", () => {
         ? ok(pageOf([PAVILION, HAVELI]))
         : undefined;
     });
-    await renderWithApi(<DestinationHotelsScreen destinationId={DEST_ID} />, api.fetch);
+    await renderWithApi(
+      <DestinationHotelsScreen destinationId={DEST_ID} initialTab="hotels" />,
+      api.fetch,
+    );
     await fireEvent.press(await screen.findByRole("button", { name: "Compare" }));
     await fireEvent.press(await screen.findByTestId(`compare-select-${PAVILION.id}`));
     await act(() => {

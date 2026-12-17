@@ -15,6 +15,10 @@ function hotelsPath(query: Partial<HotelListQuery>): string {
   if (query.minRooms) params.set("minRooms", String(query.minRooms));
   if (query.minGuestCapacity) params.set("minGuestCapacity", String(query.minGuestCapacity));
   if (query.verifiedRatesOnly) params.set("verifiedRatesOnly", "true");
+  // CP-04's last three (W5 slice 5b): a venue setting, the shortlist only, and the order.
+  if (query.venueSetting) params.set("venueSetting", query.venueSetting);
+  if (query.savedOnly) params.set("savedOnly", "true");
+  if (query.sort) params.set("sort", query.sort);
   if (query.cursor) params.set("cursor", query.cursor);
   params.set("limit", String(query.limit ?? 50));
   return `/hotels?${params.toString()}`;

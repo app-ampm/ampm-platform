@@ -1,5 +1,7 @@
 import { FilterChip, Row, Select, Stack, type InputSize, type SelectOption } from "@ampm/ui";
 
+import type { HotelListSort, HotelVenueSettingFilter } from "@ampm/core";
+
 import type { HotelFilters } from "./hotels.format";
 
 /** Star-rating options; "any" clears the filter. Hotels carry "3"/"4"/"5" (CP-04). */
@@ -25,6 +27,35 @@ const ROOMS_OPTIONS: readonly SelectOption<string>[] = [
   { value: "100", label: "100+ rooms" },
   { value: "150", label: "150+ rooms" },
 ];
+
+/** A venue's setting: indoors, or open to the sky (a lawn, a terrace, a semi-open court) (CP-04). */
+const VENUE_OPTIONS: readonly SelectOption<string>[] = [
+  { value: "any", label: "Any venue" },
+  { value: "indoor", label: "Indoor" },
+  { value: "outdoor", label: "Outdoor" },
+];
+
+/**
+ * The order (CP-04, W5 slice 5b): "any" leaves it to the API, the best match first for a search and by
+ * name for a browse.
+ */
+const SORT_OPTIONS: readonly SelectOption<string>[] = [
+  { value: "any", label: "Best match" },
+  { value: "name", label: "Name, A to Z" },
+  { value: "recently_verified", label: "Recently verified" },
+];
+
+/** A choice back to a venue setting: one of the two, else none. */
+function toVenueSetting(value: string): HotelVenueSettingFilter | undefined {
+  if (value === "indoor") return "indoor";
+  return value === "outdoor" ? "outdoor" : undefined;
+}
+
+/** A choice back to an order: one the API knows, else its own default. */
+function toSort(value: string): HotelListSort | undefined {
+  if (value === "name") return "name";
+  return value === "recently_verified" ? "recently_verified" : undefined;
+}
 
 /** A choice back to a filter minimum: "any" clears it, else the parsed count. */
 function toMinimum(value: string): number | undefined {
@@ -70,6 +101,20 @@ export const HOTEL_FILTER_FIELDS: readonly HotelFilterField[] = [
     valueOf: (filters) => fromMinimum(filters.minRooms),
     apply: (filters, next) => ({ ...filters, minRooms: toMinimum(next) }),
   },
+  {
+    label: "Venue",
+    testID: "hotel-filter-venue",
+    options: VENUE_OPTIONS,
+    valueOf: (filters) => filters.venueSetting ?? "any",
+    apply: (filters, next) => ({ ...filters, venueSetting: toVenueSetting(next) }),
+  },
+  {
+    label: "Sort",
+    testID: "hotel-filter-sort",
+    options: SORT_OPTIONS,
+    valueOf: (filters) => (filters.sort && filters.sort !== "relevance" ? filters.sort : "any"),
+    apply: (filters, next) => ({ ...filters, sort: toSort(next) }),
+  },
 ];
 
 export interface HotelFilterBarProps {
@@ -112,6 +157,19 @@ export function VerifiedRatesChip({ value, onChange }: HotelFilterBarProps) {
   );
 }
 
+/** "Saved only": the account's own shortlist among the results (CP-04, W5 slice 5b). */
+export function SavedOnlyChip({ value, onChange }: HotelFilterBarProps) {
+  return (
+    <FilterChip
+      label="Saved only"
+      icon="heart"
+      selected={value.savedOnly ?? false}
+      onPress={() => onChange({ ...value, savedOnly: value.savedOnly ? undefined : true })}
+      testID="hotel-filter-saved"
+    />
+  );
+}
+
 /**
  * The discovery refinement filters on a tablet (CP-04, feature 9.4): star rating, event capacity, hotel
  * size and verified-rates-only, live-applied over the destination/name search. Each Select's "any" row
@@ -120,7 +178,14 @@ export function VerifiedRatesChip({ value, onChange }: HotelFilterBarProps) {
  *
  *   <HotelFilterBar value={filters} onChange={setFilters} />
  */
-export function HotelFilterBar({ value, onChange }: HotelFilterBarProps) {
+export function HotelFilterBar({
+  value,
+  onChange,
+  withSaved = false,
+}: HotelFilterBarProps & {
+  /** The "Saved only" chip, for an account that keeps a shortlist. */
+  readonly withSaved?: boolean;
+}) {
   return (
     <Stack gap={2}>
       <Row gap={2} wrap>
@@ -128,7 +193,10 @@ export function HotelFilterBar({ value, onChange }: HotelFilterBarProps) {
           <HotelFilterSelect key={field.testID} field={field} value={value} onChange={onChange} />
         ))}
       </Row>
-      <VerifiedRatesChip value={value} onChange={onChange} />
+      <Row gap={2} wrap>
+        <VerifiedRatesChip value={value} onChange={onChange} />
+        {withSaved ? <SavedOnlyChip value={value} onChange={onChange} /> : null}
+      </Row>
     </Stack>
   );
 }

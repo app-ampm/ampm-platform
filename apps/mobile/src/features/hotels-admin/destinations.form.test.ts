@@ -22,6 +22,8 @@ describe("draftFromDestination", () => {
       state: "",
       country: "India",
       description: "",
+      bestSeason: "",
+      gettingThere: "",
       status: "draft",
       publicVisible: false,
     });
@@ -35,6 +37,8 @@ describe("draftFromDestination", () => {
       state: "Rajasthan",
       country: "India",
       description: "",
+      bestSeason: "",
+      gettingThere: "",
       status: "active",
       publicVisible: true,
     });
@@ -84,6 +88,8 @@ describe("request bodies", () => {
       state: "Rajasthan",
       country: "India",
       description: null,
+      bestSeason: null,
+      gettingThere: null,
       status: "draft",
       publicVisible: false,
     });
@@ -106,8 +112,22 @@ describe("request bodies", () => {
       state: null,
       country: "India",
       description: "Lakes",
+      bestSeason: null,
+      gettingThere: null,
       status: "active",
       publicVisible: true,
     });
+  });
+});
+
+describe("when to go and getting there (W5 slice 5b)", () => {
+  it("sends them trimmed, blanks as null, and refuses one past 2,000 characters", () => {
+    const body = buildDestinationUpdateBody(
+      draft({ bestSeason: "  October to March  ", gettingThere: " " }),
+    );
+    expect(body).toMatchObject({ bestSeason: "October to March", gettingThere: null });
+    const errors = validateDestination(draft({ gettingThere: "x".repeat(2_001) }), false);
+    expect(errors.gettingThere).toBe("Keep the travel note under 2,000 characters");
+    expect(errors.bestSeason).toBeUndefined();
   });
 });

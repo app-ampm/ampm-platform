@@ -49,6 +49,8 @@ const DESTINATION_SELECT = {
   state: true,
   country: true,
   description: true,
+  bestSeason: true,
+  gettingThere: true,
   status: true,
   publicVisible: true,
 } as const;

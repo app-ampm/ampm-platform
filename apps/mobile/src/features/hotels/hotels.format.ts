@@ -24,19 +24,30 @@ import type { StatusTone } from "@ampm/ui";
 
 import { hasAccessOrFood, publishedArea, venueSettingText } from "./hotel-detail.format";
 
-/** The client-set discovery filters beyond destination and name (feature 9.4, CP-04). */
+/**
+ * The client-set discovery filters beyond destination and name (feature 9.4, CP-04), and the order of
+ * the results (W5 slice 5b).
+ */
 export type HotelFilters = Pick<
   HotelListQuery,
-  "star" | "minRooms" | "minGuestCapacity" | "verifiedRatesOnly"
+  | "star"
+  | "minRooms"
+  | "minGuestCapacity"
+  | "verifiedRatesOnly"
+  | "venueSetting"
+  | "savedOnly"
+  | "sort"
 >;
 
-/** How many discovery filters are active — drives the clear-filters affordance and the empty-state hint. */
+/** How many discovery filters are active (the order is not one) — drives the clear-filters affordance and the empty-state hint. */
 export function activeFilterCount(filters: HotelFilters): number {
   return (
     (filters.star ? 1 : 0) +
     (filters.minRooms ? 1 : 0) +
     (filters.minGuestCapacity ? 1 : 0) +
-    (filters.verifiedRatesOnly ? 1 : 0)
+    (filters.verifiedRatesOnly ? 1 : 0) +
+    (filters.venueSetting ? 1 : 0) +
+    (filters.savedOnly ? 1 : 0)
   );
 }
 
