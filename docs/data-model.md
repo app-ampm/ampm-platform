@@ -2389,7 +2389,7 @@ erDiagram
 Notes:
 
 - A conversation never carries an approval. "Turn into a request" creates a `client_requests` row with the message as its description and links back, so the formal history stays on the request (AMPM's rule that chat and requests are distinguished).
-- Staff see conversations for the accounts and projects they may reach; the two family representatives see their own account's conversations. Messages are CLIENT class on both sides; internal staff notes stay in `comments` with `is_internal`.
+- Staff see conversations for the accounts and projects they may reach; the two family representatives see their own account's conversations. Messages are CLIENT class on both sides; internal staff notes stay in `comments` with `is_internal`. Built in W4 slice 4a (D-220): `conversations` also carries `topic` (general, hotel or guest: what the permission matrix's subject-limited grants read, Hotel handling hotel conversations and Guest Relations guest ones) with nullable `hotel_id` and `hotel_enquiry_id` for a conversation opened from a hotel or a hotel enquiry of the same account; `messages.attachment_document_id` and `messages.client_request_id` arrive with attachments (4c) and tracked requests.
 - Delivery is real time (architecture §0a); unanswered conversations surface on the team dashboard.
 
 ---

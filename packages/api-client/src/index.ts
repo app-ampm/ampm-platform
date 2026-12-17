@@ -20,26 +20,13 @@ export {
 export { useSubmitEnquiry } from "./hooks/use-submit-enquiry";
 export { LEADS_QUERY_KEY, useLeads } from "./hooks/use-leads";
 export { ACCOUNTS_QUERY_KEY, accountQueryKey, useAccount, useAccounts } from "./hooks/use-accounts";
-export {
-  useAccountContactInviteLink,
-  useAddAccountContact,
-  useInviteAccountContact,
-  useRemoveAccountContact,
-  useUpdateAccount,
-  useUpdateAccountContact,
-} from "./hooks/use-account-actions";
+export * from "./hooks/use-account-actions"; // edit an account and its contacts, invite links
 export {
   SUBSCRIPTIONS_QUERY_KEY,
   useAccountSubscriptions,
   useRecordPayment,
 } from "./hooks/use-subscriptions";
-export {
-  useChangeSubscription,
-  useSubscription,
-  useSubscriptionHistory,
-  type SubscriptionExtension,
-  type SubscriptionMove,
-} from "./hooks/use-subscription-detail";
+export * from "./hooks/use-subscription-detail"; // one subscription, its history, its moves
 export { PAYMENTS_QUERY_KEY, usePayments, type PaymentsQuery } from "./hooks/use-payments";
 export {
   SUBSCRIPTION_REPORT_QUERY_KEY,
@@ -81,6 +68,7 @@ export { useAuditExport } from "./hooks/use-audit-export";
 export { NOTIFICATIONS_QUERY_KEY, useNotifications } from "./hooks/use-notifications";
 export * from "./hooks/use-own-notifications";
 export * from "./hooks/use-notification-preferences";
+export * from "./hooks/use-chat"; // live chat (Q20, D-220): conversations, messages, read receipts
 export {
   NOTIFICATION_TEMPLATES_QUERY_KEY,
   useNotificationTemplates,

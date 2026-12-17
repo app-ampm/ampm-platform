@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1797491152.8152125,
-    "seen": 1797491460.363392,
-    "ast_hash": "0f47569e8bbbe47c234361524929ff9a",
+    "mtime": 1797495662.6279683,
+    "seen": 1797495982.037079,
+    "ast_hash": "5f1b9a52950d9b2ecec57299fcb54625",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/app.module.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766817,
-    "ast_hash": "cff060559e697872a26862d3f3567d6e",
+    "mtime": 1797495495.7759933,
+    "seen": 1797495981.981664,
+    "ast_hash": "d6c4cbadc81a57dcab8ec14523cb50bf",
     "semantic_hash": ""
   },
   "apps/api/src/main.ts": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797493889.3714352,
-    "seen": 1797494595.168174,
-    "ast_hash": "fc5397c0e5351e710a94ceb4089abfca",
+    "mtime": 1797495641.8788266,
+    "seen": 1797495982.0246289,
+    "ast_hash": "72f02b6fbd1f6b632a09a834f579bd07",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/policy/principal.service.ts": {
-    "mtime": 1797486295.9000762,
-    "seen": 1797486587.62641,
-    "ast_hash": "189dec484dfb7996abb2cc0e6b05db3d",
+    "mtime": 1797495498.4714727,
+    "seen": 1797495981.9959931,
+    "ast_hash": "12ca5a16bca1edced127ba6a46098d8f",
     "semantic_hash": ""
   },
   "apps/api/src/policy/principal.types.ts": {
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1797493636.0549257,
-    "seen": 1797494595.1713111,
-    "ast_hash": "a1c2e928afea13bf7d7da4b526f57a7d",
+    "mtime": 1797495256.2275877,
+    "seen": 1797495982.027911,
+    "ast_hash": "4354908ae56d380dfa8224522d7a7b92",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -18729,6 +18729,102 @@
     "mtime": 1797493645.8202322,
     "seen": 1797494595.171533,
     "ast_hash": "723db11678186ea25f8ec2b8b8622b39",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-access.ts": {
+    "mtime": 1797495514.676784,
+    "seen": 1797495981.9853399,
+    "ast_hash": "0d1045bae6ac41a738e20074f5bab923",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-cursor.ts": {
+    "mtime": 1797495498.4105418,
+    "seen": 1797495981.9853408,
+    "ast_hash": "d8214c6ec2a8251c3e30e8b04d9b24eb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-reach.spec.ts": {
+    "mtime": 1797495599.1344457,
+    "seen": 1797495981.985342,
+    "ast_hash": "44f819bf569fbd1e3d65fbb597a1de2a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-reach.ts": {
+    "mtime": 1797495498.4171126,
+    "seen": 1797495981.985343,
+    "ast_hash": "13a113a311d31f370d74a90d23904c2a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-subject.ts": {
+    "mtime": 1797495468.4307334,
+    "seen": 1797495981.985344,
+    "ast_hash": "f4c28174c1edd1cedab11338fe639122",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-writes.service.ts": {
+    "mtime": 1797495514.9487913,
+    "seen": 1797495981.985344,
+    "ast_hash": "1dedb1530fc326144ff023c85c048412",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat.controller.ts": {
+    "mtime": 1797495495.760725,
+    "seen": 1797495981.9853451,
+    "ast_hash": "063d87c3af22ae7d20a870ab44dc99c4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat.module.ts": {
+    "mtime": 1797495495.7621927,
+    "seen": 1797495981.985346,
+    "ast_hash": "b108e52832401be5c74162e26900334e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat.repository.ts": {
+    "mtime": 1797495498.4458272,
+    "seen": 1797495981.985346,
+    "ast_hash": "bb1ecd9253d9186d3c7832ff9e4c20aa",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat.service.ts": {
+    "mtime": 1797495498.4517941,
+    "seen": 1797495981.985347,
+    "ast_hash": "6ed1369a3c2f75cf798b7cd99fb8f45a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat.view.ts": {
+    "mtime": 1797495431.6348562,
+    "seen": 1797495981.985347,
+    "ast_hash": "6967d892054b4a0ddbf026c488c9b295",
+    "semantic_hash": ""
+  },
+  "apps/api/test/chat.e2e-spec.ts": {
+    "mtime": 1797495577.644461,
+    "seen": 1797495981.996608,
+    "ast_hash": "1c63d5c305b22fbc31cb1c02da99d516",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-chat.test.ts": {
+    "mtime": 1797495655.3548412,
+    "seen": 1797495982.02272,
+    "ast_hash": "296b3fafe5a24288c6aa91e68c6bf898",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-chat.ts": {
+    "mtime": 1797495655.3507547,
+    "seen": 1797495982.022721,
+    "ast_hash": "9f326d1a319241e08eb8bdd0249f828f",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/chat.test.ts": {
+    "mtime": 1797495354.162665,
+    "seen": 1797495982.026263,
+    "ast_hash": "b483494ad7d806f5d58a4607a24f81f7",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/chat.ts": {
+    "mtime": 1797495431.631801,
+    "seen": 1797495982.026264,
+    "ast_hash": "56a25a79baa2f33ea0cbb3844c69ebeb",
     "semantic_hash": ""
   }
 }
