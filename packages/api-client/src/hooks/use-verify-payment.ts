@@ -7,6 +7,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { ME_QUERY_KEY } from "./use-me";
+import { PORTAL_PAYMENTS_QUERY_KEY, PORTAL_PLAN_QUERY_KEY } from "./use-portal-plan";
 
 /**
  * Confirm a Razorpay hosted-checkout payment (`POST /crm/portal/verify-payment`). The signed-in client
@@ -26,6 +27,8 @@ export function useVerifyPayment() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: PORTAL_PLAN_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: PORTAL_PAYMENTS_QUERY_KEY });
     },
   });
 }

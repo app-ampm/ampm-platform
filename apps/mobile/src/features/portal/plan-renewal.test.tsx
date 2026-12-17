@@ -1,0 +1,92 @@
+import type { PortalPlan } from "@ampm/core";
+
+import { renderWithApi } from "../../test/api";
+import { fireEvent, screen } from "../../test/render";
+import { PlanScreen } from "./plan-screen";
+import {
+  ME_LOCKED,
+  ME_SUBSCRIBER,
+  RENEWAL,
+  TERM,
+  jsonResponse,
+  portalApi,
+  renderPortal,
+} from "./portal.fixtures";
+import type * as RouterStub from "./portal.test-router";
+
+const mockPush = jest.fn();
+// The shared Link renders Expo Router's: the stub presses it through to `push` (portal.test-router).
+jest.mock("expo-router", () =>
+  jest
+    .requireActual<typeof RouterStub>("./portal.test-router")
+    .expoRouterStub({ push: (href) => mockPush(href), replace: jest.fn(), back: jest.fn() }),
+);
+
+beforeEach(() => mockPush.mockClear());
+
+const ENDING: PortalPlan = {
+  current: { ...TERM, status: "expiring" },
+  next: null,
+  renewable: true,
+};
+const RECEIPT = {
+  id: "0190f3a0-0000-7000-8000-0000000000d1",
+  amount: { minor: 5_000_000, currency: "INR" },
+  purpose: "subscription",
+  method: "gateway",
+  status: "succeeded",
+  paidAt: "2026-01-10T12:00:00.000Z",
+  createdAt: "2026-01-10T12:00:00.000Z",
+};
+
+const withPlan = (me: typeof ME_LOCKED, plan: PortalPlan, receipts: unknown[] = []) =>
+  portalApi(me, {
+    "GET /crm/portal/plan": () => jsonResponse({ data: plan }),
+    "GET /crm/portal/payments": () => jsonResponse({ data: { items: receipts } }),
+  });
+
+describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
+  it("shows the plan's end on the home, with the banner's Renew leading to the plan page", async () => {
+    await renderPortal(withPlan(ME_SUBSCRIBER, ENDING));
+    expect(await screen.findByText("Your plan ends on 10 Jan 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Runs to 10 Jan 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Ends soon")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Renew your plan" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/plan");
+    await fireEvent.press(screen.getByTestId("manage-plan-link"));
+    expect(mockPush).toHaveBeenLastCalledWith("/portal/plan");
+  });
+
+  it("offers the plans to renew with on the plan page, beside the receipts", async () => {
+    await renderWithApi(<PlanScreen />, withPlan(ME_SUBSCRIBER, ENDING, [RECEIPT]));
+    expect(await screen.findByTestId("plan-renew")).toBeOnTheScreen();
+    expect(await screen.findByText("Pay ₹50,000")).toBeOnTheScreen();
+    expect(await screen.findByText("Plan · Paid online · 10 JAN 2026")).toBeOnTheScreen();
+    // The banner on the plan page has no Renew of its own: the plans are right there.
+    expect(screen.queryByRole("button", { name: "Renew your plan" })).toBeNull();
+  });
+
+  it("shows a paid renewal as the next term and offers no second Renew", async () => {
+    const renewed: PortalPlan = { current: ENDING.current, next: RENEWAL, renewable: false };
+    await renderWithApi(<PlanScreen />, withPlan(ME_SUBSCRIBER, renewed));
+    expect(await screen.findByText("Next term")).toBeOnTheScreen();
+    expect(screen.getByText("Your plan is renewed")).toBeOnTheScreen();
+    expect(screen.queryByTestId("plan-renew")).toBeNull();
+    expect(
+      screen.getByText("No payments yet. Your receipts show here once you pay."),
+    ).toBeOnTheScreen();
+  });
+
+  it("asks a client whose plan ended to renew, with their receipts", async () => {
+    const ended: PortalPlan = {
+      current: { ...TERM, status: "expired" },
+      next: null,
+      renewable: true,
+    };
+    await renderPortal(withPlan(ME_LOCKED, ended, [RECEIPT]));
+    expect(await screen.findByText("Renew your plan")).toBeOnTheScreen();
+    expect(screen.getByText("Your plan ended on 10 Jan 2027")).toBeOnTheScreen();
+    expect(screen.queryByTestId("activation-steps")).toBeNull();
+    expect(await screen.findByTestId(`receipt-${RECEIPT.id}`)).toBeOnTheScreen();
+  });
+});

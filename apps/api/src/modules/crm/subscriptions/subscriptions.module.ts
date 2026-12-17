@@ -20,6 +20,8 @@ import { PlansController } from "./plans.controller.js";
 import { PlansRepository } from "./plans.repository.js";
 import { PlansService } from "./plans.service.js";
 import { PortalController } from "./portal.controller.js";
+import { PortalPlanController } from "./portal-plan.controller.js";
+import { PortalPlanService } from "./portal-plan.service.js";
 import { PortalService } from "./portal.service.js";
 import { SubscriptionActivationService } from "./subscription-activation.service.js";
 import { SubscriptionExpiryService } from "./subscription-expiry.service.js";
@@ -27,6 +29,7 @@ import { SubscriptionNotices } from "./subscription-notices.js";
 import { SubscriptionStatusService } from "./subscription-status.service.js";
 import { SubscriptionExtensionService } from "./subscription-extension.service.js";
 import { SubscriptionHistoryRepository } from "./subscription-history.repository.js";
+import { SubscriptionTermsRepository } from "./subscription-terms.repository.js";
 import { SubscriptionUnpaidService } from "./subscription-unpaid.service.js";
 import { SubscriptionReportController } from "./subscription-report.controller.js";
 import { SubscriptionReportRepository } from "./subscription-report.repository.js";
@@ -52,6 +55,7 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
     PaymentWebhookController,
     PaymentsController,
     PortalController,
+    PortalPlanController,
     SubscriptionReportController,
   ],
   providers: [
@@ -67,6 +71,8 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
     SubscriptionUnpaidService,
     SubscriptionExtensionService,
     SubscriptionHistoryRepository,
+    SubscriptionTermsRepository,
+    PortalPlanService,
     PaymentsRepository,
     PaymentsService,
     SubscriptionReportRepository,

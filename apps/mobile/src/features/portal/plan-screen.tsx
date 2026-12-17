@@ -1,0 +1,72 @@
+import type { ReactNode } from "react";
+import { useRouter } from "expo-router";
+
+import { usePortalPlan } from "@ampm/api-client";
+import type { PortalPlan } from "@ampm/core";
+import { Columns, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, Text } from "@ampm/ui";
+
+import { useGoToSignIn } from "@/navigation/sign-in";
+
+import { PaymentHistory } from "./payment-history";
+import { PlanList } from "./plan-list";
+import { PlanNotice } from "./plan-notice";
+import { PlanTermCard } from "./plan-term-card";
+
+export interface PlanScreenProps {
+  readonly tabBar?: ReactNode;
+}
+
+/** The plan, its banner and, when Renew is offered, the plans to renew with. */
+function PlanColumn({ plan }: { readonly plan: PortalPlan }) {
+  return (
+    <Stack gap={4}>
+      <PlanTermCard plan={plan} />
+      <PlanNotice plan={plan} />
+      {plan.renewable ? (
+        <Stack gap={3} testID="plan-renew">
+          <Text variant="heading">Renew</Text>
+          <PlanList />
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+}
+
+function PlanBody() {
+  const plan = usePortalPlan();
+  const goToSignIn = useGoToSignIn();
+  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-lg" testID="plan-loading" />;
+  if (plan.isError) {
+    return (
+      <QueryErrorState
+        error={plan.error}
+        onRetry={() => void plan.refetch()}
+        onSignIn={goToSignIn}
+      />
+    );
+  }
+  return (
+    <Columns ratios={[1.1, 1]} testID="plan-columns">
+      <PlanColumn plan={plan.data} />
+      <PaymentHistory />
+    </Columns>
+  );
+}
+
+/**
+ * The subscriber's plan page, `/portal/plan` (CP-11, D-217): the current term and a waiting renewal,
+ * the banner, Renew with the plan cards when the term is ending or has ended, and the payment history.
+ * A renewal paid now starts when the running term ends.
+ */
+export function PlanScreen({ tabBar }: PlanScreenProps) {
+  const router = useRouter();
+  return (
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={<ScreenHeader title="Your plan" onBack={() => router.back()} />}
+    >
+      <PlanBody />
+    </Screen>
+  );
+}

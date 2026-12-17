@@ -56,6 +56,12 @@ export class SubscriptionNotices {
     }
   }
 
+  /** Re-read the account's client logins' entitlements, telling no one (a renewed client, D-217). */
+  async refresh(accountId: string): Promise<void> {
+    const userIds = await this.subscriptions.accountClientUserIds(accountId);
+    for (const userId of userIds) this.principals.invalidateEntitlements(userId);
+  }
+
   /** Finance alone, about an account (D-214): a capture on a cancelled subscription. */
   async toFinance(accountId: string, key: string): Promise<void> {
     const financeIds = await this.lookup(accountId, () => this.staff.ids(["FA"]));

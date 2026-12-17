@@ -125,12 +125,13 @@ export const subscriptionHistory = z.object({ items: z.array(subscriptionHistory
 export type SubscriptionHistory = z.infer<typeof subscriptionHistory>;
 
 /**
- * A subscription as the account's own client sees it (CP-11 portal, when it lands). Strict and narrow;
- * no internal field. No route serialises this yet (the portal defers with the screen).
+ * A subscription as the account's own client sees it (CP-01 and CP-11, D-217): its plan's name, status
+ * and term. Strict and narrow; no internal field (no reasons, activation source or account).
  */
 export const subscriptionClientView = z
   .object({
     id: uuid,
+    planName: z.string(),
     status: subscriptionStatus,
     startsAt: isoDateTime.nullable(),
     endsAt: isoDateTime.nullable(),

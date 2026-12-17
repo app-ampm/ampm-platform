@@ -1,5 +1,7 @@
 import { uiCopy } from "@ampm/ui";
 
+import type * as RouterStub from "./portal.test-router";
+
 import { fireEvent, screen, waitFor } from "../../test/render";
 import {
   ME_LOCKED,
@@ -15,9 +17,12 @@ import {
 } from "./portal.fixtures";
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn() }),
-}));
+// The shared Link renders Expo Router's: the stub presses it through to `push` (portal.test-router).
+jest.mock("expo-router", () =>
+  jest
+    .requireActual<typeof RouterStub>("./portal.test-router")
+    .expoRouterStub({ push: (href) => mockPush(href), replace: jest.fn(), back: jest.fn() }),
+);
 
 beforeEach(() => mockPush.mockClear());
 

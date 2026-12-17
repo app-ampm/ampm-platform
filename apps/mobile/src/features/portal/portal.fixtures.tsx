@@ -1,11 +1,27 @@
 import type { ReactNode } from "react";
 
-import type { MeResponse, PlanPublicView } from "@ampm/core";
+import type { MeResponse, PlanPublicView, PortalPlan, SubscriptionClientView } from "@ampm/core";
 
 import { failure, jsonResponse, renderWithApi } from "../../test/api";
 import { PortalScreen } from "./portal-screen";
 
 export { failure, jsonResponse } from "../../test/api";
+
+/** The client's plan before any payment, and terms to build the others from (D-217). */
+export const NO_PLAN: PortalPlan = { current: null, next: null, renewable: false };
+export const TERM: SubscriptionClientView = {
+  id: "0190f3a0-0000-7000-8000-0000000000c1",
+  planName: "Hotel Discovery",
+  status: "active",
+  startsAt: "2026-01-10T12:00:00.000Z",
+  endsAt: "2027-01-10T12:00:00.000Z",
+};
+export const RENEWAL: SubscriptionClientView = {
+  ...TERM,
+  id: "0190f3a0-0000-7000-8000-0000000000c2",
+  startsAt: "2027-01-10T12:00:00.000Z",
+  endsAt: "2028-01-10T12:00:00.000Z",
+};
 
 /*
  * Test fixtures for the portal screen tests: synthetic principals and the seeded discovery plan, a
@@ -101,6 +117,8 @@ export function portalApi(me: MeResponse, extra: Readonly<Record<string, Handler
     "GET /crm/plans": () => jsonResponse({ data: { items: [PLAN] } }),
     "GET /hotels/saved": () => jsonResponse({ data: { items: [], nextCursor: null } }),
     "GET /hotels/destinations": () => jsonResponse({ data: { items: [] } }),
+    "GET /crm/portal/plan": () => jsonResponse({ data: NO_PLAN }),
+    "GET /crm/portal/payments": () => jsonResponse({ data: { items: [] } }),
     ...extra,
   });
 }

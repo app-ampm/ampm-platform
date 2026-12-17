@@ -35,7 +35,7 @@ describe("subscriptionListQuery", () => {
 
 describe("subscriptionClientView", () => {
   it("is strict, so no internal subscription field reaches a client", () => {
-    const base = { id: ID, status: "active", startsAt: null, endsAt: null };
+    const base = { id: ID, planName: "Discovery", status: "active", startsAt: null, endsAt: null };
     expect(subscriptionClientView.safeParse(base).success).toBe(true);
     expect(subscriptionClientView.safeParse({ ...base, accountId: ID }).success).toBe(false);
     expect(subscriptionClientView.safeParse({ ...base, activationSource: "manual" }).success).toBe(

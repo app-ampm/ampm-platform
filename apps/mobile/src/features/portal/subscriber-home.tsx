@@ -9,6 +9,7 @@ import { DestinationChips } from "./destination-chips";
 import { DiscoveryStatusCard } from "./discovery-status-card";
 import { EnquiriesPanel } from "./enquiries-panel";
 import { EnquiriesPreview } from "./enquiries-preview";
+import { HomePlanNotice } from "./home-plan-notice";
 import { HomeSearchCard } from "./home-search-card";
 import { HotelSearchEntry } from "./hotel-search-entry";
 import { greeting, hasHotelAssistance } from "./portal.format";
@@ -66,6 +67,7 @@ export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
       header={isDesktop ? undefined : <HomeHeader name={name} />}
     >
       {isDesktop ? <DesktopSearchRow name={name} /> : <DiscoveryStatusCard />}
+      <HomePlanNotice />
       {isDesktop ? null : <HotelSearchEntry />}
       <DestinationChips />
       {/* D4's 18 between the panels; stacked, the screen's own 16. */}

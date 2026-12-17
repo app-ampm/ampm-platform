@@ -15,7 +15,8 @@ import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../../admin/config/config.service.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionNotices } from "./subscription-notices.js";
-import { SubscriptionsRepository } from "./subscriptions.repository.js";
+import { SubscriptionTermsRepository } from "./subscription-terms.repository.js";
+import { SubscriptionsRepository, type SubscriptionRef } from "./subscriptions.repository.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SYSTEM_PRINCIPAL: Principal = { type: "system", name: "subscription-expiry" };
@@ -33,6 +34,7 @@ export const subscriptionExpiryJob = defineJob("crm.subscription.expiry_sweep", 
 export class SubscriptionExpiryService implements OnModuleInit {
   constructor(
     private readonly subscriptions: SubscriptionsRepository,
+    private readonly terms: SubscriptionTermsRepository,
     private readonly audit: AuditService,
     private readonly notices: SubscriptionNotices,
     private readonly config: ConfigService,
@@ -75,7 +77,7 @@ export class SubscriptionExpiryService implements OnModuleInit {
         await this.move(ref.id, "active", "expiring", tx);
         await this.move(ref.id, "expiring", "expired", tx);
       });
-      await this.notices.afterChange(ref.accountId, "subscription.expired", { invalidate: true });
+      await this.tell(ref, now, "subscription.expired", { invalidate: true });
     }
     return due.length;
   }
@@ -85,9 +87,26 @@ export class SubscriptionExpiryService implements OnModuleInit {
     const due = await this.subscriptions.findDueForExpiringNotice(now, noticeBefore);
     for (const ref of due) {
       await this.prisma.$transaction((tx) => this.move(ref.id, "active", "expiring", tx));
-      await this.notices.afterChange(ref.accountId, "subscription.expiring", { invalidate: false });
+      await this.tell(ref, now, "subscription.expiring", { invalidate: false });
     }
     return due.length;
+  }
+
+  /**
+   * The notice of an ending term, unless the client has already renewed (D-217): a paid term that
+   * outlasts this one means nothing ends for them, so only the entitlement cache is refreshed.
+   */
+  private async tell(
+    ref: SubscriptionRef,
+    now: Date,
+    key: string,
+    options: { invalidate: boolean },
+  ): Promise<void> {
+    if (await this.terms.hasLaterTerm(ref.accountId, ref.id, now)) {
+      if (options.invalidate) await this.notices.refresh(ref.accountId);
+      return;
+    }
+    await this.notices.afterChange(ref.accountId, key, options);
   }
 
   /**
