@@ -1,4 +1,4 @@
-import type { ConditionFacts } from "./conditions";
+import { unmetConditions, type ConditionFacts } from "./conditions";
 import { decideGrants, type Decision, type Reach, type RoleGrant } from "./evaluate";
 import { documentResource } from "./document-keys";
 import { isAction, parsePermissionKey, permissionKey, type PermissionKey } from "./keys";
@@ -265,4 +265,29 @@ export function readKeyFor(key: string): string | null {
  */
 export function can(principal: PolicyPrincipal, key: string, target?: PolicyTarget): boolean {
   return decide(principal, key, target).allowed;
+}
+
+/**
+ * holdsKey for records about something: whether a staff principal holds the key in any scope for a
+ * target with these facts, through a grant with no conditions or one whose every condition the facts
+ * meet. For showing an area a subject-limited grant opens: Hotel's live chat reaches hotel
+ * conversations only, so it holds the chat key for `{ subjects: ["hotel"] }` but not outright (D-223).
+ * Like holdsKey it ignores the scope; an action on a record still asks decide().
+ *
+ * @example
+ * holdsKeyFor({ type: "staff", roles: ["HT"] }, "creative.live_chat_conversations_messages.read", {
+ *   subjects: ["hotel"],
+ * }); // true
+ */
+export function holdsKeyFor(
+  principal: PolicyPrincipal,
+  key: string,
+  facts: ConditionFacts,
+): boolean {
+  if (principal.type !== "staff") return false;
+  const base = baseKey(key);
+  if (base === null) return false;
+  return staffGrants(principal, base).some(
+    (grant) => unmetConditions(grant.conditions, facts).length === 0,
+  );
 }

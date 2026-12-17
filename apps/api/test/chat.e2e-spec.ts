@@ -237,6 +237,31 @@ describe("Live chat (e2e)", () => {
     await get("local:pm", `${BASE}/${hotel.id}`, 404);
   });
 
+  it("gives staff the console's settings and a client panel, and the client neither (D-223)", async () => {
+    const settings = (await get("local:sm", "/chat/console")).body.data;
+    expect(settings.cannedReplies.length * settings.unassignedAlertMinutes).toBeGreaterThan(0);
+    await get(clients.a.subject, "/chat/console", 404);
+    const about = await open(clients.a.subject, {
+      subject: "Visit",
+      body: "Sunday?",
+      hotelEnquiryId: enquiryId,
+    });
+    const general = await open(clients.a.subject, { subject: "Plans", body: "Hello" });
+    const panel = (await get("local:sm", `${BASE}/${about.body.data.id}/context`)).body.data;
+    expect(panel).toMatchObject({
+      account: { id: clients.a.accountId, name: `${TAG} a`, status: "active" },
+      subscription: null,
+      enquiries: [
+        { id: enquiryId, status: "submitted", dateFrom: "2027-03-24", dateTo: "2027-03-26" },
+      ],
+    });
+    expect(panel.enquiries[0].hotelName).toBe(panel.hotel.name); // the hotel the conversation is about
+    expect(JSON.stringify(panel)).not.toMatch(/budget|notes|email|phone/i);
+    await get(clients.a.subject, `${BASE}/${about.body.data.id}/context`, 404);
+    await get("local:ht", `${BASE}/${about.body.data.id}/context`);
+    await get("local:ht", `${BASE}/${general.body.data.id}/context`, 404);
+  });
+
   it("closes, reopens with a new message, and assigns only to staff who can handle it", async () => {
     const general = (await open(clients.a.subject, { subject: "Visit", body: "Can we visit?" }))
       .body.data;

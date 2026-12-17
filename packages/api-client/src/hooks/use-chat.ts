@@ -25,6 +25,8 @@ import { CHAT_QUERY_KEY } from "./chat-keys";
 export { CHAT_QUERY_KEY } from "./chat-keys";
 // The real-time side (D-221): the shared socket's live updates and typing.
 export * from "./use-chat-live";
+// The staff console (D-223): its settings and the client panel.
+export * from "./use-chat-console";
 const BASE = "/chat/conversations";
 
 /** The list's filters as a query string (the defaults left out). */

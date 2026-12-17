@@ -88,6 +88,12 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "Whether hotels can use the information form (off, test only or on), how long its links last and how far past their first expiry they may be extended, how long a merged request stays status-only, how many people may take part, the reply-to and help contact its emails and pages give, and how many codes it may send by SMS in a day.",
   },
+  "chat.console": {
+    label: "Live chat console",
+    area: "Live chat",
+    description:
+      "The canned replies the staff chat console offers (a short title and the text), and after how many minutes a conversation nobody holds, still waiting for AMPM, is highlighted in the queue.",
+  },
   "storage.disk_guard": {
     label: "Disk space alerts",
     area: "Platform",

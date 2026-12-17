@@ -4,7 +4,9 @@ import {
   STAFF_ROLES,
   can,
   holdsKey,
+  holdsKeyFor,
   resolveCustomGrants,
+  type ConditionFacts,
   type PolicyPrincipal,
 } from "@ampm/policy";
 
@@ -30,9 +32,14 @@ export interface StaffAccess {
    * can reach some of (a project manager's enquiries).
    */
   holds(key: string): boolean;
+  /**
+   * The key in any scope for records with these facts: `holdsKeyFor`. For an area a subject-limited
+   * grant opens (Hotel's live chat, its hotel conversations, D-223).
+   */
+  holdsFor(key: string, facts: ConditionFacts): boolean;
 }
 
-const NONE: StaffAccess = { can: () => false, holds: () => false };
+const NONE: StaffAccess = { can: () => false, holds: () => false, holdsFor: () => false };
 
 /**
  * The engine's view of a signed-in staff member, built as the API builds it (less the projects, which
@@ -67,6 +74,7 @@ export function staffAccessFor(me: StaffAccessSource | undefined): StaffAccess {
   return {
     can: (key) => can(principal, key),
     holds: (key) => holdsKey(principal, key),
+    holdsFor: (key, facts) => holdsKeyFor(principal, key, facts),
   };
 }
 

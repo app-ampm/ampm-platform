@@ -11,6 +11,7 @@ import {
   type FeatureFlags,
   type HotelCuisineOptions,
   type HotelFormPolicy,
+  type ChatConsolePolicy,
   type HotelFormUploadLimits,
   type DemoCatalogueLimits,
   type HotelVerificationPolicy,
@@ -59,6 +60,7 @@ export class ConfigService {
   get(key: "storage.disk_guard"): Promise<StorageDiskGuard>;
   get(key: "hotel_form.policy"): Promise<HotelFormPolicy>;
   get(key: "hotel_form.upload_limits"): Promise<HotelFormUploadLimits>;
+  get(key: "chat.console"): Promise<ChatConsolePolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

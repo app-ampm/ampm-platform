@@ -53,12 +53,13 @@ describe("staffAreasFor", () => {
 
   it("leaves out the areas a role does not grant", () => {
     // Creative reads neither leads nor enquiries (permission-matrix §5).
-    expect(areaKeys(signedIn("staff", ["CD"]))).toEqual(["tasks", "settings"]);
+    expect(areaKeys(signedIn("staff", ["CD"]))).toEqual(["chat", "tasks", "settings"]);
   });
 
   it("adds up the areas of every role held, in the rail's order", () => {
     expect(areaKeys(signedIn("staff", ["CD", "FA"]))).toEqual([
       "enquiries",
+      "chat",
       "tasks",
       "finance",
       "settings",
@@ -69,6 +70,13 @@ describe("staffAreasFor", () => {
     "gives %s Finance & Reports, whose subscription report they may run (§5.16)",
     (role) => {
       expect(areaKeys(signedIn("staff", [role]))).toContain("finance");
+    },
+  );
+
+  it.each(["SA", "SM", "HT", "PM", "RG", "HL", "CD", "VC", "FA"] as const)(
+    "gives %s the live chat console, as TW-98 lists them (D-223)",
+    (role) => {
+      expect(areaKeys(signedIn("staff", [role]))).toContain("chat");
     },
   );
 
@@ -109,6 +117,7 @@ describe("a staff member whose rights come from a custom role (D-164)", () => {
   it("adds the custom role's areas to a system role's", () => {
     expect(areaKeys(signedIn("staff", ["CD"], ["crm.leads.read:all"]))).toEqual([
       "leads",
+      "chat",
       "tasks",
       "settings",
     ]);
