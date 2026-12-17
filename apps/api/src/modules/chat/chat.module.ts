@@ -5,8 +5,10 @@ import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ChatAccess } from "./chat-access.js";
 import { ChatAwayNotices } from "./chat-away.js";
+import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { ChatConsoleController } from "./chat-console.controller.js";
 import { ChatConsoleService } from "./chat-console.service.js";
+import { ChatEnquiryService } from "./chat-enquiry.service.js";
 import { ChatContextRepository } from "./chat-context.repository.js";
 import { ChatEvents } from "./chat-events.js";
 import { ChatSocketAuth } from "./chat-socket-auth.js";
@@ -24,7 +26,7 @@ import { ChatService } from "./chat.service.js";
  * PrismaService and the audit kernel are @Global.
  */
 @Module({
-  imports: [IdentityModule, PolicyModule, NotificationModule],
+  imports: [IdentityModule, PolicyModule, NotificationModule, ConsultancyModule],
   controllers: [ChatController, ChatConsoleController],
   providers: [
     ChatRepository,
@@ -36,6 +38,7 @@ import { ChatService } from "./chat.service.js";
     ChatAwayNotices,
     ChatContextRepository,
     ChatConsoleService,
+    ChatEnquiryService,
     ChatSocketAuth,
     ChatGateway,
   ],

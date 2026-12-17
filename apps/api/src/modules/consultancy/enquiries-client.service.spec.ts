@@ -6,6 +6,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { EventBus } from "../../jobs/event-bus.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
@@ -122,6 +123,12 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
     prisma as unknown as PrismaService,
     logger as unknown as AppLogger,
     notices as unknown as EnquiryNotices,
+    new EnquiryCreator(
+      enquiries as unknown as EnquiriesRepository,
+      events as unknown as EnquiryEventsRepository,
+      notices as unknown as EnquiryNotices,
+      prisma as unknown as PrismaService,
+    ),
   );
   return { service, enquiries, hotels, bus, events, notices };
 }

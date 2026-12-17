@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { clientAccountStatus } from "./accounts.js";
 import { isoDateTime, uuid } from "./common.js";
-import { hotelEnquiryStatus } from "./consultancy.js";
+import { conversationView } from "./chat.js";
+import { hotelEnquiryCreateRequest, hotelEnquiryStatus } from "./consultancy.js";
 import { subscriptionStatus } from "./subscriptions.js";
 
 /*
@@ -87,3 +88,19 @@ export const conversationContextView = z
   })
   .strict();
 export type ConversationContextView = z.infer<typeof conversationContextView>;
+
+/**
+ * Staff turn a client's message into a hotel-assistance enquiry (W4 slice 4e, D-225): the message it
+ * comes from (its sender becomes the enquiry's requester) and the enquiry as the client would ask it
+ * (CP-07's fields). The hotel must be the conversation's when it is about one.
+ */
+export const conversationEnquiryRequest = z
+  .object({ messageId: uuid, enquiry: hotelEnquiryCreateRequest })
+  .strict();
+export type ConversationEnquiryRequest = z.infer<typeof conversationEnquiryRequest>;
+
+/** The enquiry raised (or the open one the account already had for that hotel) and the conversation. */
+export const conversationEnquiryResponse = z
+  .object({ enquiryId: uuid, existing: z.boolean(), conversation: conversationView })
+  .strict();
+export type ConversationEnquiryResponse = z.infer<typeof conversationEnquiryResponse>;

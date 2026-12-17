@@ -6,6 +6,8 @@ import { ServiceAgreementsModule } from "../crm/service-agreements/service-agree
 import { DocumentsModule } from "../documents/documents.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
+import { EnquiryCreator } from "./enquiry-creator.js";
+import { EnquiryRaise } from "./enquiry-raise.service.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import { EnquiriesController } from "./enquiries.controller.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
@@ -70,6 +72,8 @@ import { MilestoneOverdueService } from "./milestones.overdue.service.js";
   providers: [
     EnquiriesService,
     EnquiriesClientService,
+    EnquiryCreator,
+    EnquiryRaise,
     EnquiriesRepository,
     EnquiryAssignmentService,
     EnquiryEventsRepository,
@@ -90,5 +94,7 @@ import { MilestoneOverdueService } from "./milestones.overdue.service.js";
     MilestoneContractService,
     MilestoneOverdueService,
   ],
+  // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225).
+  exports: [EnquiryRaise],
 })
 export class ConsultancyModule {}

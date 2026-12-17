@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../db/prisma.service.js";
-import type { SubscriptionStatus } from "../generated/prisma/client.js";
+import type { Prisma, SubscriptionStatus } from "../generated/prisma/client.js";
 
 /**
  * A role the user holds: its key, id and display name, and whether it is one of the nine matrix-driven
@@ -42,6 +42,8 @@ export interface StaffRoleRecord {
 
 export abstract class PrincipalRepository {
   abstract findByIdentitySubject(subject: string): Promise<PrincipalRecord | null>;
+  /** The same record by user id, for deciding about someone who is not the caller (D-225). */
+  abstract findById(userId: string): Promise<PrincipalRecord | null>;
   abstract touchLastLogin(userId: string, at: Date): Promise<void>;
   /**
    * The active staff users with their roles, by name; only those among `userIds` when it is given. A
@@ -66,8 +68,16 @@ export class PrismaPrincipalRepository extends PrincipalRepository {
   }
 
   async findByIdentitySubject(subject: string): Promise<PrincipalRecord | null> {
+    return this.findRecord({ identitySubject: subject });
+  }
+
+  async findById(userId: string): Promise<PrincipalRecord | null> {
+    return this.findRecord({ id: userId });
+  }
+
+  private async findRecord(match: Prisma.UserWhereInput): Promise<PrincipalRecord | null> {
     const user = await this.prisma.user.findFirst({
-      where: { identitySubject: subject, deletedAt: null },
+      where: { ...match, deletedAt: null },
       include: {
         // A soft-deleted role grants nothing (architecture §8: deleted rows are excluded from every read).
         roles: { where: { role: { deletedAt: null } }, include: { role: true } },

@@ -123,7 +123,13 @@ function ContactFields({ form: { draft, update } }: FieldsProps) {
  * The CP-07 form on one glass card: the stay, the party, then the screen's one gold action, disabled
  * until the request is valid and busy while it is sent.
  */
-export function NewRequestForm({ form }: FieldsProps) {
+export function NewRequestForm({
+  form,
+  submitLabel = "Send request",
+}: FieldsProps & {
+  /** The button's words: the client sends their request; staff raise it for them (D-225). */
+  readonly submitLabel?: string;
+}) {
   return (
     <Card padding="lg">
       <Stack gap={4}>
@@ -138,7 +144,7 @@ export function NewRequestForm({ form }: FieldsProps) {
           onPress={form.submit}
           className="mt-1"
         >
-          Send request
+          {submitLabel}
         </Button>
       </Stack>
     </Card>

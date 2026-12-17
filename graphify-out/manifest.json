@@ -1560,21 +1560,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/policy/principal.repository.ts": {
-    "mtime": 1797486029.4871707,
-    "seen": 1797486587.6264079,
-    "ast_hash": "a48f8c53bde85882c31e1c37911765a9",
+    "mtime": 1797503479.7482371,
+    "seen": 1797504415.819841,
+    "ast_hash": "64c86813518b21901f464339d6fa9a12",
     "semantic_hash": ""
   },
   "apps/api/src/policy/principal.service.spec.ts": {
-    "mtime": 1797486212.6446202,
-    "seen": 1797486587.626409,
-    "ast_hash": "e23485795f268181c30f6264e61239fc",
+    "mtime": 1797503476.280283,
+    "seen": 1797504415.819842,
+    "ast_hash": "3208eba011d0263fce64ea91d1a27df5",
     "semantic_hash": ""
   },
   "apps/api/src/policy/principal.service.ts": {
-    "mtime": 1797496651.7522035,
-    "seen": 1797497504.1024792,
-    "ast_hash": "12ca5a16bca1edced127ba6a46098d8f",
+    "mtime": 1797503476.2803833,
+    "seen": 1797504415.819843,
+    "ast_hash": "cf97183b43078fe1832cc78d2801bc49",
     "semantic_hash": ""
   },
   "apps/api/src/policy/principal.types.ts": {
@@ -4296,9 +4296,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/consultancy.module.ts": {
-    "mtime": 1797407533.376851,
-    "seen": 1797407853.5593019,
-    "ast_hash": "0d5917675a8dc3af577328cdcee35af9",
+    "mtime": 1797503604.3928523,
+    "seen": 1797504415.809334,
+    "ast_hash": "545fd51cd6a7e6744fa9b4e92925080c",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries-client.controller.ts": {
@@ -4308,15 +4308,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries-client.service.spec.ts": {
-    "mtime": 1797407533.3769894,
-    "seen": 1797407853.559322,
-    "ast_hash": "fa161b4b154abd10fb874fdad7934639",
+    "mtime": 1797503560.8871436,
+    "seen": 1797504415.809354,
+    "ast_hash": "5f0590ec671e9242deb737fecaa892ee",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries-client.service.ts": {
-    "mtime": 1797407533.3771152,
-    "seen": 1797407853.5593228,
-    "ast_hash": "e8fce598ae8dabc8c7cdabec3f09381c",
+    "mtime": 1797503576.3102314,
+    "seen": 1797504415.809355,
+    "ast_hash": "26e5b22ad15d225632d28df485b93ac4",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries.controller.ts": {
@@ -5994,9 +5994,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/new-request-form.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7674959,
-    "ast_hash": "e310bd2406e43b09f88203b92350b96d",
+    "mtime": 1797503853.9187295,
+    "seen": 1797504415.828748,
+    "ast_hash": "18a5b0f47830852f5dcd246d0e88bb32",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/new-request-screen.test.tsx": {
@@ -18774,15 +18774,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat.module.ts": {
-    "mtime": 1797500399.729464,
-    "seen": 1797501309.525555,
-    "ast_hash": "7fd1d9e12ec282f2426d98c1529cbb68",
+    "mtime": 1797503667.4278443,
+    "seen": 1797504415.8091002,
+    "ast_hash": "fd7ed03d8093788210dff7d122679e39",
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat.repository.ts": {
-    "mtime": 1797498530.738276,
-    "seen": 1797499575.12643,
-    "ast_hash": "7b0895600ac8d561d559ca5e3a15f8c1",
+    "mtime": 1797503655.7282932,
+    "seen": 1797504415.809101,
+    "ast_hash": "7eb26a6e6b79b62675a5cd6b0b74f094",
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat.service.ts": {
@@ -19062,9 +19062,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat-console.controller.ts": {
-    "mtime": 1797500416.308217,
-    "seen": 1797501309.525335,
-    "ast_hash": "0083b0ff1bb877acd7b072c546724365",
+    "mtime": 1797503667.4274535,
+    "seen": 1797504415.808845,
+    "ast_hash": "696d37790affc2c7c8c81d8c145a5fad",
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat-console.service.ts": {
@@ -19104,9 +19104,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/chat-console.test.tsx": {
-    "mtime": 1797500924.3414168,
-    "seen": 1797501309.543411,
-    "ast_hash": "f059e92f1794a627bb1e5b0e1df7d69c",
+    "mtime": 1797503961.2578485,
+    "seen": 1797504415.8268979,
+    "ast_hash": "829d712798ecd4b4c2bf835cd6f31da2",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/chat-conversation-screen.tsx": {
@@ -19140,9 +19140,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/console-thread.tsx": {
-    "mtime": 1797500877.0608795,
-    "seen": 1797501309.543415,
-    "ast_hash": "2392ae71100650e45cb91bdee72d30c4",
+    "mtime": 1797503904.1702602,
+    "seen": 1797504415.826993,
+    "ast_hash": "4915f02a59e79bb6763e9da4ae34a556",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/console.format.test.ts": {
@@ -19158,15 +19158,15 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-chat-console.ts": {
-    "mtime": 1797500450.9356189,
-    "seen": 1797501309.562623,
-    "ast_hash": "a5363cc8e73780124d72b018041c5673",
+    "mtime": 1797503788.364675,
+    "seen": 1797504415.846698,
+    "ast_hash": "adefabc39c1249832827de46ec8865aa",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/chat-console.ts": {
-    "mtime": 1797500963.431412,
-    "seen": 1797501309.566037,
-    "ast_hash": "690231b77f4d392dd219e212b5772d6e",
+    "mtime": 1797503517.132808,
+    "seen": 1797504415.850268,
+    "ast_hash": "277f554e189f4d4a3e6286c2772779fe",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotel-search-index.service.ts": {
@@ -19197,6 +19197,66 @@
     "mtime": 1797502189.916279,
     "seen": 1797502617.151069,
     "ast_hash": "01e7d284a57928e53f38c7927ecb102e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/chat/chat-enquiry.service.ts": {
+    "mtime": 1797503679.628397,
+    "seen": 1797504415.8089,
+    "ast_hash": "eb078a43c1946dfe142c96914a1b329d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/consultancy/enquiry-creator.ts": {
+    "mtime": 1797503576.6212986,
+    "seen": 1797504415.809537,
+    "ast_hash": "87438804935f63801c424725d44c93c1",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/consultancy/enquiry-raise.service.ts": {
+    "mtime": 1797503613.6841452,
+    "seen": 1797504415.80969,
+    "ast_hash": "605734db16faf52aafe63d30c9e84d48",
+    "semantic_hash": ""
+  },
+  "apps/api/test/chat-enquiry.e2e-spec.ts": {
+    "mtime": 1797503767.1848774,
+    "seen": 1797504415.8204658,
+    "ast_hash": "4c04f6003d74dcce00750b291f4ebf9f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/chat-console/chat-console.fixtures.ts": {
+    "mtime": 1797503997.2313082,
+    "seen": 1797504415.826897,
+    "ast_hash": "2ae516870148edef0c90a6dcc1144a6b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/chat-console/enquiry-hotel-picker.tsx": {
+    "mtime": 1797503887.6010745,
+    "seen": 1797504415.82703,
+    "ast_hash": "74e6b87558ef67c9c2e6a9a56138d118",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/chat-console/raise-enquiry-action.tsx": {
+    "mtime": 1797503904.688343,
+    "seen": 1797504415.8270311,
+    "ast_hash": "55fedf44bd801df7441fba8032791106",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/chat-console/raise-enquiry-sheet.tsx": {
+    "mtime": 1797503904.6925974,
+    "seen": 1797504415.827032,
+    "ast_hash": "f4907065d6d637ac3f8eed060cc52951",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/chat-console/raise-enquiry.test.tsx": {
+    "mtime": 1797504022.0970373,
+    "seen": 1797504415.827033,
+    "ast_hash": "995a276925d7bcf3923fd2cf752e449d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/chat-console/raise-enquiry.ts": {
+    "mtime": 1797503932.839487,
+    "seen": 1797504415.827033,
+    "ast_hash": "3d904a1da1b75977429c83f17f2f8b56",
     "semantic_hash": ""
   }
 }

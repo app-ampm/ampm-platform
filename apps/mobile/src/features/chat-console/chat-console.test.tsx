@@ -1,15 +1,9 @@
-import type {
-  ChatConsoleView,
-  ConversationContextView,
-  MeResponse,
-  StaffRoleCode,
-} from "@ampm/core";
-
 import { setAccessToken } from "@/lib/session";
 
-import { failure, ok, renderWithApi, TEST_API_BASE } from "../../test/api";
+import { renderWithApi } from "../../test/api";
 import { fireEvent, screen, waitFor } from "../../test/render";
-import { chatMessage, conversation, CONVERSATION_ID } from "../chat/chat.fixtures";
+import { CONVERSATION_ID } from "../chat/chat.fixtures";
+import { consoleApi, ME_ID, OTHER_ID, staff, THREAD } from "./chat-console.fixtures";
 import { ChatConsoleScreen } from "./chat-console-screen";
 import { ChatConversationScreen } from "./chat-conversation-screen";
 
@@ -38,94 +32,6 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
-
-const ME_ID = "018f0000-0000-7000-8000-00000000f00d";
-const OTHER_ID = "018f0000-0000-7000-8000-0000000000c9";
-const BASE = "/chat/conversations";
-const THREAD = `${BASE}/${CONVERSATION_ID}`;
-
-function staff(roles: StaffRoleCode[]): MeResponse {
-  return {
-    principal: {
-      type: "staff",
-      userId: ME_ID,
-      name: "Ritu Kapoor",
-      email: null,
-      phone: null,
-      status: "active",
-      lastLoginAt: null,
-    },
-    roles,
-    customRoles: [],
-    customCapabilities: [],
-    memberships: [],
-    entitlements: {
-      modules: [],
-      readOnlyModules: [],
-      hotelReach: [],
-      financeReach: [],
-      requestTypes: { wedding: [], account: [] },
-    },
-    isDemo: false,
-  };
-}
-
-const SETTINGS: ChatConsoleView = {
-  cannedReplies: [{ title: "Ask for dates", body: "Could you share your dates?" }],
-  unassignedAlertMinutes: 15,
-};
-const CONTEXT: ConversationContextView = {
-  account: { id: "018f0000-0000-7000-8000-0000000000a1", name: "Mehra family", status: "active" },
-  subscription: { planName: "Hotel Discovery", status: "active", endsAt: null },
-  enquiries: [],
-  hotel: null,
-};
-// The client asked 30 minutes ago and nobody holds it: past the 15 configured minutes.
-const WAITING = conversation({
-  status: "open",
-  assignee: null,
-  unreadCount: 0,
-  lastMessage: {
-    senderType: "client",
-    body: "Is March free?",
-    createdAt: new Date(Date.now() - 30 * 60_000).toISOString(),
-  },
-  lastMessageAt: new Date(Date.now() - 30 * 60_000).toISOString(),
-});
-const OTHER = conversation({ id: OTHER_ID, subject: "Rooms", status: "waiting_on_client" });
-
-/** The console's API for a staff member, recording each write as "METHOD path body". */
-function consoleApi(me: MeResponse, writes: string[], assignees: "ok" | "refused" = "ok") {
-  const routes: Record<string, (body: string) => Response> = {
-    "GET /me": () => ok(me),
-    "GET /chat/console": () => ok(SETTINGS),
-    [`GET ${BASE}`]: () => ok({ items: [WAITING, OTHER], nextCursor: null }),
-    [`GET ${THREAD}`]: () => ok(WAITING),
-    [`GET ${THREAD}/messages`]: () =>
-      ok({
-        items: [
-          chatMessage({ senderType: "client", senderName: "Ananya Mehra", body: "Is March free?" }),
-        ],
-        nextCursor: null,
-      }),
-    [`GET ${THREAD}/context`]: () => ok(CONTEXT),
-    [`GET ${THREAD}/assignees`]: () =>
-      assignees === "ok"
-        ? ok({ items: [{ id: ME_ID, name: "Ritu Kapoor" }] })
-        : failure("forbidden", 403),
-    [`PATCH ${THREAD}/assignment`]: () =>
-      ok({ ...WAITING, assignee: { id: ME_ID, name: "Ritu Kapoor" } }),
-    [`POST ${THREAD}/messages`]: () => ok(chatMessage({ mine: true })),
-  };
-  return (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = String(input).replace(TEST_API_BASE, "").split("?")[0] ?? "";
-    const method = init?.method ?? "GET";
-    const body = typeof init?.body === "string" ? init.body : "";
-    if (method !== "GET") writes.push(`${method} ${path} ${body}`.trim());
-    const route = routes[`${method} ${path}`];
-    return Promise.resolve(route ? route(body) : failure("not_found", 404));
-  };
-}
 
 beforeEach(() => {
   Object.values(mockRouter).forEach((fn) => fn.mockReset());

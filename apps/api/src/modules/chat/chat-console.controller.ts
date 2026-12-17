@@ -1,13 +1,21 @@
-import { Controller, Get } from "@nestjs/common";
-import { uuid, type ChatConsoleView, type ConversationContextView } from "@ampm/core";
+import { Controller, Get, Post } from "@nestjs/common";
+import {
+  conversationEnquiryRequest,
+  uuid,
+  type ChatConsoleView,
+  type ConversationContextView,
+  type ConversationEnquiryRequest,
+  type ConversationEnquiryResponse,
+} from "@ampm/core";
 import { z } from "zod";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
-import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
-import { ZodParams } from "../../common/zod.js";
-import { CurrentPrincipal } from "../../policy/decorators.js";
+import { CLIENT_READS, CLIENT_WRITES } from "../../common/rate-limit/route-limits.js";
+import { ZodBody, ZodParams } from "../../common/zod.js";
+import { CurrentPrincipal, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ChatConsoleService } from "./chat-console.service.js";
+import { ChatEnquiryService } from "./chat-enquiry.service.js";
 
 /**
  * The staff chat console's reads (TW-98, D-223): `GET /chat/console` (canned replies, the unassigned
@@ -17,7 +25,10 @@ import { ChatConsoleService } from "./chat-console.service.js";
 @Controller("chat")
 @RateLimit(CLIENT_READS)
 export class ChatConsoleController {
-  constructor(private readonly console: ChatConsoleService) {}
+  constructor(
+    private readonly console: ChatConsoleService,
+    private readonly enquiries: ChatEnquiryService,
+  ) {}
 
   @Get("console")
   settings(@CurrentPrincipal() principal: Principal): Promise<ChatConsoleView> {
@@ -30,5 +41,17 @@ export class ChatConsoleController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<ConversationContextView> {
     return this.console.conversationContext(principal, params.id);
+  }
+
+  /** Turn into a request (W4 slice 4e, D-225): raise a hotel enquiry from a client's message. */
+  @Post("conversations/:id/enquiry")
+  @RateLimit(CLIENT_WRITES)
+  @SelfAudited()
+  raiseEnquiry(
+    @ZodParams(z.object({ id: uuid })) params: { id: string },
+    @ZodBody(conversationEnquiryRequest) body: ConversationEnquiryRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ConversationEnquiryResponse> {
+    return this.enquiries.raiseFrom(principal, params.id, body);
   }
 }

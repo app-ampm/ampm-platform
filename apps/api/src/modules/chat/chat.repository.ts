@@ -59,7 +59,8 @@ export interface NewConversation {
 /** One message as written: who sent it and what it says. */
 export interface NewMessage {
   readonly senderType: MessageSenderType;
-  readonly senderId: string;
+  /** Null for AMPM's own note in the thread (`system`). */
+  readonly senderId: string | null;
   readonly body: string;
 }
 
@@ -184,6 +185,15 @@ export class ChatRepository {
       data: { status, lastMessageAt: row.createdAt, closedAt: null, updatedBy: message.senderId },
     });
     return row;
+  }
+
+  /** Who sent a client message in this conversation (its client user); null for any other message. */
+  async clientSender(conversationId: string, messageId: string): Promise<string | null> {
+    const message = await this.prisma.message.findFirst({
+      where: { id: messageId, conversationId, senderType: "client", deletedAt: null },
+      select: { senderId: true },
+    });
+    return message?.senderId ?? null;
   }
 
   /** Mark read what the other side sent; the count of messages marked. */
