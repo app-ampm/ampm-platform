@@ -9,6 +9,10 @@ import {
   type NotificationAdapter,
   type NotificationAdapters,
 } from "./notification.adapter.js";
+import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
+import { EmailDeliveryWebhookController } from "./email-delivery-webhook.controller.js";
+import { EmailDeliveryRepository } from "./email-delivery.repository.js";
+import { EmailDeliveryService } from "./email-delivery.service.js";
 import { NotificationPreferencesController } from "./notification-preferences.controller.js";
 import { NotificationPreferencesRepository } from "./notification-preferences.repository.js";
 import { NotificationPreferencesService } from "./notification-preferences.service.js";
@@ -73,13 +77,15 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
  * console stub, with email on SES/SMTP once EMAIL_PROVIDER=smtp). JobsModule and ConfigModule are
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
  * the staff alerts (StaffAlertRecipients, D-190 §4). Every principal reads their own in-app inbox at
- * `/me/notifications` (OwnNotificationsController, D-209).
+ * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
+ * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213).
  */
 @Module({
   controllers: [
     NotificationController,
     OwnNotificationsController,
     NotificationPreferencesController,
+    EmailDeliveryWebhookController,
   ],
   providers: [
     { provide: NotificationRepository, useClass: PrismaNotificationRepository },
@@ -94,6 +100,9 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
     NotificationPreferencesService,
     OwnNotificationsService,
     StaffAlertRecipients,
+    WebhookEventsRepository,
+    EmailDeliveryRepository,
+    EmailDeliveryService,
   ],
   exports: [NotificationService, StaffAlertRecipients],
 })

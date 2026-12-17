@@ -308,10 +308,13 @@ export class NotificationService implements OnModuleInit {
     variables: Readonly<Record<string, string>>,
   ): Promise<void> {
     // Email and SMS need a delivery address; resolve it here (adapters never read persistence) and fail
-    // closed when the recipient has none, rather than hand the adapter an unsendable message.
+    // closed when the recipient has none, or when it is one AMPM no longer emails (D-213), rather than
+    // hand the adapter an unsendable message. A failed row is never retried, so nothing reaches the
+    // provider.
     const address = await this.addressFor(channel, row);
-    if ((channel === "email" || channel === "sms") && !address) {
-      this.logger.warn("notification.no_address", { templateKey: row.templateKey, channel });
+    const refusal = await this.refusal(channel, address);
+    if (refusal) {
+      this.logger.warn(refusal, { templateKey: row.templateKey, channel });
       await this.advance(row, { status: "failed", clearData: true });
       return;
     }
@@ -341,6 +344,15 @@ export class NotificationService implements OnModuleInit {
       sentAt: new Date(),
       clearData: true,
     });
+  }
+
+  /** Why an email or SMS cannot go: it has no address, or a bounce or complaint suppressed it. */
+  private async refusal(channel: ExternalChannel, address: string | null): Promise<string | null> {
+    if ((channel === "email" || channel === "sms") && !address) return "notification.no_address";
+    if (channel === "email" && address && (await this.repository.isEmailSuppressed(address))) {
+      return "notification.address_suppressed";
+    }
+    return null;
   }
 
   /**

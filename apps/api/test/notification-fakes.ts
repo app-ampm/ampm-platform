@@ -34,6 +34,8 @@ export class FakeNotificationRepository extends NotificationRepository {
   readonly whatsappOptedIn = new Set<string>();
   recipientEmailValue: string | null = "recipient@example.com";
   recipientPhoneValue: string | null = "+919876543210";
+  /** Addresses on the suppression list (D-213), lowercased. */
+  readonly suppressed = new Set<string>();
   private seq = 0;
 
   async create(data: NewNotification): Promise<NotificationRow> {
@@ -97,6 +99,10 @@ export class FakeNotificationRepository extends NotificationRepository {
 
   async recipientPhone(): Promise<string | null> {
     return this.recipientPhoneValue;
+  }
+
+  async isEmailSuppressed(address: string): Promise<boolean> {
+    return this.suppressed.has(address.trim().toLowerCase());
   }
 }
 

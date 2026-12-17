@@ -12,7 +12,8 @@
 #
 # Zones (infra/secrets/examples/ lists the keys): postgres (postgres + pgBackRest), redis, app (api +
 # worker). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
-# `set`, and the Razorpay keys with `set` or `copy`; everything else is generated here.
+# `set`, and the Razorpay keys with `set` or `copy`; everything else is generated here. The optional
+# RESEND_WEBHOOK_SECRET (D-213) is Resend's signing secret, set with `set` once the webhook is registered.
 set -euo pipefail
 umask 077
 

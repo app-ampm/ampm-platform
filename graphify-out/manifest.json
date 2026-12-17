@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1797440883.0785115,
-    "seen": 1797441728.1336598,
-    "ast_hash": "769988bf7295aff8a55b1dd0cee703d4",
+    "mtime": 1797480376.0410008,
+    "seen": 1797480643.241175,
+    "ast_hash": "790c986ade00194cc2635db004d21eff",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -2526,27 +2526,27 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.module.ts": {
-    "mtime": 1797440796.494015,
-    "seen": 1797441728.082908,
-    "ast_hash": "1a183d2af9257282ad5bf74d270a840b",
+    "mtime": 1797480205.2717354,
+    "seen": 1797480643.188382,
+    "ast_hash": "05daf11e7b31842590c19c42887a7603",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.repository.ts": {
-    "mtime": 1797440823.253923,
-    "seen": 1797441728.082929,
-    "ast_hash": "8b6f9b650c22401e5ee7665da52db357",
+    "mtime": 1797480173.650233,
+    "seen": 1797480643.188403,
+    "ast_hash": "6829e596db76e31743d40bbef6f6810f",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.service.spec.ts": {
-    "mtime": 1797440902.0849576,
-    "seen": 1797441728.0829499,
-    "ast_hash": "c8492963d874b3ce8d5e6bbb17adbae8",
+    "mtime": 1797480287.49162,
+    "seen": 1797480643.188426,
+    "ast_hash": "9018d46c9d84cdcab6bd0c578929aac4",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.service.ts": {
-    "mtime": 1797440823.25357,
-    "seen": 1797441728.0829499,
-    "ast_hash": "4e8708e913b7ad5e8d24550d46cf4d97",
+    "mtime": 1797480229.4835634,
+    "seen": 1797480643.188426,
+    "ast_hash": "e30b42678d6b10da2582d298085c5c06",
     "semantic_hash": ""
   },
   "apps/api/test/notifications.e2e-spec.ts": {
@@ -3522,9 +3522,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/payment-webhook.service.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766988,
-    "ast_hash": "7f52c1065f503af25ec71296f50d1a65",
+    "mtime": 1797480043.1162708,
+    "seen": 1797480643.191443,
+    "ast_hash": "f229afc45714a790008ccbbc1cb783e3",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/payment.adapter.spec.ts": {
@@ -3570,9 +3570,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscription-activation.service.ts": {
-    "mtime": 1797407533.3350449,
-    "seen": 1797407853.561026,
-    "ast_hash": "2275f42318f9994dfc69ffafda4bea2c",
+    "mtime": 1797480043.1177888,
+    "seen": 1797480643.191714,
+    "ast_hash": "52853ca3f49dbf802421920386c4cdda",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscription-expiry.service.ts": {
@@ -3588,9 +3588,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscriptions.module.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767004,
-    "ast_hash": "7089c6b35cb463914323e03cd89b7834",
+    "mtime": 1797480043.1195047,
+    "seen": 1797480643.191923,
+    "ast_hash": "343127a80656e4e74055b9729faad8a8",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscriptions.repository.ts": {
@@ -3609,12 +3609,6 @@
     "mtime": 1797404707.75476,
     "seen": 1797406993.767006,
     "ast_hash": "3311157fc9169b060aaa0960b6ad91cd",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/crm/subscriptions/webhook-events.repository.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7670069,
-    "ast_hash": "808352931e9b20bd4b3feea16ed67ef1",
     "semantic_hash": ""
   },
   "apps/api/test/accounts.e2e-spec.ts": {
@@ -8760,9 +8754,9 @@
     "semantic_hash": ""
   },
   "deploy/app-ampmverse/production-setup.md": {
-    "mtime": 1797415819.3634925,
-    "seen": 1797419185.596521,
-    "ast_hash": "ec63a18081e77222638a74ca587715ef",
+    "mtime": 1797480376.0416508,
+    "seen": 1797480643.241015,
+    "ast_hash": "3b3bda21f99bb03d90424be7f3a1ea0d",
     "semantic_hash": ""
   },
   "docs/engineering/sms-otp-provider-audit.md": {
@@ -10236,9 +10230,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/env.fields.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766847,
-    "ast_hash": "a8c7735a90133a42f5ca5c94dd182d4a",
+    "mtime": 1797480043.0979488,
+    "seen": 1797480643.1866481,
+    "ast_hash": "ff6c8738cb9581e8f97cb7afa536db97",
     "semantic_hash": ""
   },
   "apps/api/src/identity/dev-gate.spec.ts": {
@@ -10494,9 +10488,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/notification-fakes.ts": {
-    "mtime": 1797440828.255097,
-    "seen": 1797441728.09641,
-    "ast_hash": "3fa1004e84ca77ae142b1e3cd03b3765",
+    "mtime": 1797480173.650487,
+    "seen": 1797480643.202616,
+    "ast_hash": "e79ed8e8099a33d287c7c9465f45a9ed",
     "semantic_hash": ""
   },
   "apps/api/test/partition-maintenance.e2e-spec.ts": {
@@ -10716,9 +10710,9 @@
     "semantic_hash": ""
   },
   "deploy/app-ampmverse/prod-secrets.sh": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767971,
-    "ast_hash": "a4ce826c3cf2feb51d95be97bafa164f",
+    "mtime": 1797480376.0412755,
+    "seen": 1797480643.2255218,
+    "ast_hash": "aadfc2db994aed6649d001dc8450c476",
     "semantic_hash": ""
   },
   "deploy/redeploy-prod.sh": {
@@ -18153,6 +18147,60 @@
     "mtime": 1797478093.1213708,
     "seen": 1797478430.570048,
     "ast_hash": "f11d41f9b3a1f36b97e3ecef99202fb8",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/webhooks/svix-signature.spec.ts": {
+    "mtime": 1797480211.5065043,
+    "seen": 1797480643.186513,
+    "ast_hash": "431bf23896f382cdb7afc734b70a88db",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/webhooks/svix-signature.ts": {
+    "mtime": 1797480211.5085304,
+    "seen": 1797480643.186514,
+    "ast_hash": "bd88ca2e745fbd6676e4d8d719001324",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/webhooks/webhook-events.repository.ts": {
+    "mtime": 1797480116.7524674,
+    "seen": 1797480643.1865149,
+    "ast_hash": "35ef10b3b67eb1091a0044e5f410d96e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/email-delivery-webhook.controller.ts": {
+    "mtime": 1797480234.1795378,
+    "seen": 1797480643.188071,
+    "ast_hash": "474d2d6632aee22be41b6e0555f271bf",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/email-delivery.repository.ts": {
+    "mtime": 1797480211.3711464,
+    "seen": 1797480643.188072,
+    "ast_hash": "6b1d5aaa3514322883f47a3ba10637dd",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/email-delivery.service.ts": {
+    "mtime": 1797480234.3744814,
+    "seen": 1797480643.188073,
+    "ast_hash": "542c0d4a4f11a4b63316d6c38a222721",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/resend-events.spec.ts": {
+    "mtime": 1797480342.3800192,
+    "seen": 1797480643.18853,
+    "ast_hash": "804f1fbc82a6399edcb31a7e4f0cc742",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/resend-events.ts": {
+    "mtime": 1797480342.379927,
+    "seen": 1797480643.18853,
+    "ast_hash": "22ee2709a6b41c4e625dd8f0ed2860fd",
+    "semantic_hash": ""
+  },
+  "apps/api/test/email-delivery.e2e-spec.ts": {
+    "mtime": 1797480342.380091,
+    "seen": 1797480643.201358,
+    "ast_hash": "60774ba6f9370d425f8dbfd78a3305ff",
     "semantic_hash": ""
   }
 }

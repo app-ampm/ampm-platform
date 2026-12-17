@@ -4,6 +4,7 @@ import type { NotificationChannel, NotificationStatus, RecipientType } from "@am
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { RecordScope } from "../../../db/scoping.js";
 import { Prisma } from "../../../generated/prisma/client.js";
+import { normaliseAddress } from "./resend-events.js";
 
 export interface NotificationRow {
   readonly id: string;
@@ -74,6 +75,8 @@ export abstract class NotificationRepository {
   abstract recipientEmail(userId: string): Promise<string | null>;
   /** The recipient user's mobile (E.164), for the SMS channel's delivery address; null if none. */
   abstract recipientPhone(userId: string): Promise<string | null>;
+  /** Whether a bounce or complaint put the address on the suppression list (D-213). */
+  abstract isEmailSuppressed(address: string): Promise<boolean>;
 }
 
 @Injectable()
@@ -176,5 +179,13 @@ export class PrismaNotificationRepository extends NotificationRepository {
       select: { phone: true },
     });
     return user?.phone ?? null;
+  }
+
+  async isEmailSuppressed(address: string): Promise<boolean> {
+    const row = await this.prisma.emailSuppression.findUnique({
+      where: { address: normaliseAddress(address) },
+      select: { id: true },
+    });
+    return row !== null;
   }
 }

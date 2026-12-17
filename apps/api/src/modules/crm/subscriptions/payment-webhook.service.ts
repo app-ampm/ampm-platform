@@ -7,7 +7,7 @@ import {
   subscriptionActivationJob,
   SubscriptionActivationService,
 } from "./subscription-activation.service.js";
-import { WebhookEventsRepository } from "./webhook-events.repository.js";
+import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
 
 /**
  * Ingests a provider webhook whose signature the controller has already verified (a bad signature is a
