@@ -3,6 +3,7 @@ import { useAccountSubscriptions, usePlans } from "@ampm/api-client";
 import {
   Button,
   Card,
+  Link,
   MoneyText,
   Row,
   SectionError,
@@ -19,9 +20,24 @@ function planOf(plans: readonly PlanPublicView[], planId: string): PlanPublicVie
   return plans.find((plan) => plan.id === planId);
 }
 
+/** The way into one subscription's detail (TW-14, D-216). */
+function OpenSubscription({ id, planName }: { readonly id: string; readonly planName?: string }) {
+  return (
+    <Link
+      href={`/leads/subscriptions/${id}`}
+      variant="standalone"
+      textVariant="label"
+      accessibilityLabel={`Open the ${planName ?? "plan"} subscription`}
+      testID={`open-subscription-${id}`}
+    >
+      Subscription details →
+    </Link>
+  );
+}
+
 /**
- * One subscription: its plan + price, status and dates, plus the action to record a payment when the
- * reader may and the record header cannot carry it (more than one subscription waits).
+ * One subscription: its plan + price, status and dates, a link to its detail (TW-14), plus the action
+ * to record a payment when the reader may and the record header cannot carry it (more than one waits).
  */
 function SubscriptionRow({
   subscription,
@@ -48,6 +64,7 @@ function SubscriptionRow({
       {subscription.startsAt ? (
         <Text variant="bodySmall" tone="muted">{`Since ${formatDay(subscription.startsAt)}`}</Text>
       ) : null}
+      <OpenSubscription id={subscription.id} planName={plan?.name} />
       {onRecordPayment && isAwaitingPayment(subscription) ? (
         <Button
           variant="highlight"

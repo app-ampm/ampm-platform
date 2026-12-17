@@ -25,6 +25,8 @@ import { SubscriptionActivationService } from "./subscription-activation.service
 import { SubscriptionExpiryService } from "./subscription-expiry.service.js";
 import { SubscriptionNotices } from "./subscription-notices.js";
 import { SubscriptionStatusService } from "./subscription-status.service.js";
+import { SubscriptionExtensionService } from "./subscription-extension.service.js";
+import { SubscriptionHistoryRepository } from "./subscription-history.repository.js";
 import { SubscriptionUnpaidService } from "./subscription-unpaid.service.js";
 import { SubscriptionReportController } from "./subscription-report.controller.js";
 import { SubscriptionReportRepository } from "./subscription-report.repository.js";
@@ -63,6 +65,8 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
     SubscriptionNotices,
     SubscriptionStatusService,
     SubscriptionUnpaidService,
+    SubscriptionExtensionService,
+    SubscriptionHistoryRepository,
     PaymentsRepository,
     PaymentsService,
     SubscriptionReportRepository,

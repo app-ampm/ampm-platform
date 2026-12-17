@@ -1,4 +1,5 @@
 import type { SubscriptionView } from "@ampm/core";
+import type * as RouterStub from "../portal/portal.test-router";
 
 import { act, fireEvent, screen, within } from "../../test/render";
 import { AccountDetailScreen } from "./account-detail-screen";
@@ -18,9 +19,14 @@ import {
   type FetchFn,
 } from "./accounts.test-utils";
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
-}));
+const mockPush = jest.fn();
+
+// The shared Link renders Expo Router's: the stub presses it through to `push` (portal.test-router).
+jest.mock("expo-router", () =>
+  jest
+    .requireActual<typeof RouterStub>("../portal/portal.test-router")
+    .expoRouterStub({ push: (href) => mockPush(href), back: jest.fn(), replace: jest.fn() }),
+);
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -103,6 +109,12 @@ describe("AccountDetailScreen", () => {
     expect(await screen.findByText("Hotel discovery")).toBeOnTheScreen();
     expect(await screen.findByText(/25,000/)).toBeOnTheScreen();
     expect(await screen.findByText("Pending payment")).toBeOnTheScreen();
+  });
+
+  it("opens a subscription's detail from its row (TW-14)", async () => {
+    await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, detailFetch({}));
+    await fireEvent.press(await screen.findByTestId(`open-subscription-${SUBSCRIPTION_ID}`));
+    expect(mockPush).toHaveBeenCalledWith(`/leads/subscriptions/${SUBSCRIPTION_ID}`);
   });
 
   it("titles a client named after the couple once, with the bride and groom and their fathers", async () => {

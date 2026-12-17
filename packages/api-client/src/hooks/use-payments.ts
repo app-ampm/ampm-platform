@@ -14,12 +14,15 @@ export const PAYMENTS_QUERY_KEY = ["crm", "payments"] as const;
 
 export interface PaymentsQuery {
   readonly accountId?: string | undefined;
+  /** One subscription's payments (TW-14, D-216). */
+  readonly subscriptionId?: string | undefined;
   readonly direction?: PaymentDirection | undefined;
 }
 
 function paymentsPath(query: PaymentsQuery, cursor: string | undefined): string {
   const params = new URLSearchParams({ limit: "50" });
   if (query.accountId) params.set("accountId", query.accountId);
+  if (query.subscriptionId) params.set("subscriptionId", query.subscriptionId);
   if (query.direction) params.set("direction", query.direction);
   if (cursor) params.set("cursor", cursor);
   return `/crm/payments?${params.toString()}`;

@@ -399,7 +399,7 @@ Status lists are the enumerations on each table in data-model.md. This section a
 | active | expiring | System, at `ends_at` minus the configured notice period |
 | expiring | expired | System, at `ends_at` |
 | active or expiring | suspended | SA, FA (non-payment, dispute) with reason |
-| suspended | active | SA, FA |
+| suspended or expiring | active | SA, FA from a suspension; SA alone from expiring, by extending the end date past the notice period (D-216) |
 | any | cancelled | SA, SM with reason; a client asks for cancellation through a client request; System for a `pending_payment` subscription left unpaid past the configured window (D-214) |
 | expired or cancelled | active | New subscription row; the old one is never reactivated |
 

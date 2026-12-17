@@ -38,3 +38,17 @@ export function canRecordSubscriptionPayment(principal: PolicyPrincipal): boolea
  * \@RequirePermission(CHANGE_SUBSCRIPTION_STATUS.key, { fields: CHANGE_SUBSCRIPTION_STATUS.fields })
  */
 export const CHANGE_SUBSCRIPTION_STATUS = RECORD_SUBSCRIPTION_PAYMENT;
+
+/**
+ * The route guard of the staff subscription reads (TW-14, D-216): the list, one subscription and its
+ * history. Finance's grant is read and update of the status (permission-matrix §5.2 "RU status"), and
+ * a subscription's status is read with the subscription, so the reads ask for the status field. The
+ * guard lets SA, SM, HT and FA through; a field-blind reader of subscriptions passes as before.
+ *
+ * @example
+ * \@RequirePermission(READ_SUBSCRIPTION_STATUS.key, { fields: READ_SUBSCRIPTION_STATUS.fields })
+ */
+export const READ_SUBSCRIPTION_STATUS = {
+  key: "crm.subscriptions.read",
+  fields: ["status"],
+} as const satisfies { readonly key: string; readonly fields: readonly FieldGroup[] };

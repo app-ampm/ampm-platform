@@ -25,7 +25,11 @@ export class PaymentsService {
 
   async list(query: PaymentListQuery): Promise<PaymentPage> {
     const { rows, nextCursor } = await this.payments.list(
-      { accountId: query.accountId, direction: query.direction },
+      {
+        accountId: query.accountId,
+        subscriptionId: query.subscriptionId,
+        direction: query.direction,
+      },
       query.limit,
       query.cursor,
     );
@@ -35,6 +39,7 @@ export class PaymentsService {
       entityId: query.accountId ?? WHOLE_LEDGER,
       after: {
         accountId: query.accountId ?? null,
+        subscriptionId: query.subscriptionId ?? null,
         direction: query.direction ?? null,
         count: rows.length,
       },

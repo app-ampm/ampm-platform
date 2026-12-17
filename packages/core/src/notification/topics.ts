@@ -54,7 +54,8 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "plan",
     audiences: ["client"],
     label: "Your plan",
-    description: "When your plan starts, is about to end, ends, is paused or is cancelled.",
+    description:
+      "When your plan starts, is extended, is about to end, ends, is paused or is cancelled.",
     eventTypes: [
       "subscription.activated",
       "subscription.expiring",
@@ -62,6 +63,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "subscription.suspended",
       "subscription.resumed",
       "subscription.cancelled",
+      "subscription.extended",
     ],
     channels: ["in_app"],
     mandatory: true,
@@ -130,6 +132,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "subscription.paid_after_cancel.finance",
       "client_account.suspended.sales",
       "client_account.reinstated.sales",
+      "subscription.extended.sales",
     ],
     channels: STAFF_CHANNELS,
     mandatory: false,

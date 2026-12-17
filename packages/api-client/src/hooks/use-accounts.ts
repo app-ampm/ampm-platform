@@ -41,10 +41,12 @@ export function useAccounts(query: Partial<AccountListQuery> = {}) {
 }
 
 /** One client account with its contacts (`GET /crm/accounts/:id`). */
-export function useAccount(accountId: string) {
+export function useAccount(accountId: string, options: { readonly enabled?: boolean } = {}) {
   const api = useApiClient();
   return useQuery<AccountDetailView>({
     queryKey: accountQueryKey(accountId),
     queryFn: ({ signal }) => api.get(`/crm/accounts/${accountId}`, accountDetailView, signal),
+    // `enabled: false` for a reader without the key (TW-14's header), so it never asks to be refused.
+    enabled: options.enabled ?? true,
   });
 }

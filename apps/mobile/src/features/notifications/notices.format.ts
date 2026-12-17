@@ -59,6 +59,11 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Your saved hotels and requests are kept. Talk to AMPM to start a new plan.",
     href: "/portal",
   }),
+  "subscription.extended": () => ({
+    title: "Your plan was extended",
+    body: "AMPM moved its end date later. Your home shows the new date.",
+    href: "/portal",
+  }),
 };
 
 /** A notice the app has no words for yet still shows, plainly, with nothing to open. */

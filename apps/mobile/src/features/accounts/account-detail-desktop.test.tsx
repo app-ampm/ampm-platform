@@ -1,4 +1,5 @@
 import type * as ReactModule from "react";
+import type * as RouterStub from "../portal/portal.test-router";
 
 import { act, fireEvent, screen, within } from "../../test/render";
 import { AccountDetailScreen } from "./account-detail-screen";
@@ -14,9 +15,14 @@ import {
   subscriptionViewFixture,
 } from "./accounts.test-utils";
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
-}));
+const mockPush = jest.fn();
+
+// The shared Link renders Expo Router's: the stub presses it through to `push` (portal.test-router).
+jest.mock("expo-router", () =>
+  jest
+    .requireActual<typeof RouterStub>("../portal/portal.test-router")
+    .expoRouterStub({ push: (href) => mockPush(href), back: jest.fn(), replace: jest.fn() }),
+);
 
 /**
  * The window, as a store its readers subscribe to: a resize re-renders exactly the components that read

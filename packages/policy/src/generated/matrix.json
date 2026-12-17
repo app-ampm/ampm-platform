@@ -11053,14 +11053,15 @@
     {
       "entity": "subscription",
       "from": [
-        "suspended"
+        "suspended",
+        "expiring"
       ],
       "to": [
         "active"
       ],
       "restore": false,
       "kind": null,
-      "who": "SA, FA",
+      "who": "SA, FA from a suspension; SA alone from expiring, by extending the end date past the notice period (D-216)",
       "roles": [
         {
           "role": "SA",
@@ -11074,7 +11075,30 @@
       "client": false,
       "system": false,
       "actors": [],
-      "condition": null
+      "condition": "from a suspension"
+    },
+    {
+      "entity": "subscription",
+      "from": [
+        "suspended",
+        "expiring"
+      ],
+      "to": [
+        "active"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, FA from a suspension; SA alone from expiring, by extending the end date past the notice period (D-216)",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "alone from expiring, by extending the end date past the notice period (D-216)"
     },
     {
       "entity": "subscription",
