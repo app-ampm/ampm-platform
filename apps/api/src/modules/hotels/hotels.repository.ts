@@ -5,6 +5,8 @@ import { findAccountIdForUser } from "../../db/account-lookup.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { CLIENT_CATALOGUE_SELECT } from "./hotel-detail-client.select.js";
+import { rankedPage } from "./hotel-search-page.js";
+import type { RankedHotel } from "./hotel-search.repository.js";
 
 /*
  * CLIENT-class columns only. The RESTRICTED-NOTES columns (internal_rating, internal_notes) are never
@@ -171,6 +173,30 @@ export class HotelsRepository {
     const hasMore = hotels.length > limit;
     const rows = hasMore ? hotels.slice(0, limit) : hotels;
     return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+  }
+
+  /**
+   * A search's page (W5 slice 5a, D-224): the ranked matches the principal may reach and the filters
+   * keep, best first, a tie by name (`rankedPage`).
+   */
+  async listRanked(
+    reach: readonly HotelReach[],
+    query: HotelListQuery,
+    ranked: readonly RankedHotel[],
+  ): Promise<{ rows: HotelRow[]; nextCursor: string | null }> {
+    const { q: _text, ...filters } = query;
+    const kept = await this.prisma.hotel.findMany({
+      where: { ...this.searchWhere(reach, filters), id: { in: ranked.map((hit) => hit.hotelId) } },
+      select: { id: true, name: true },
+    });
+    const names = new Map(kept.map((hotel) => [hotel.id, hotel.name]));
+    const page = rankedPage(ranked, names, query.cursor, query.limit);
+    const hotels = await this.prisma.hotel.findMany({
+      where: { id: { in: page.ids } },
+      select: HOTEL_SELECT,
+    });
+    const byId = new Map(hotels.map((hotel) => [hotel.id, hotel]));
+    return { rows: page.ids.flatMap((id) => byId.get(id) ?? []), nextCursor: page.nextCursor };
   }
 
   /**

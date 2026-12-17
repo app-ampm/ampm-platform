@@ -23,6 +23,7 @@ import { MediaService } from "../media/media.service.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelReferencesService } from "./hotel-references.service.js";
+import { HotelSearchIndex } from "./hotel-search-index.service.js";
 import { HotelsRepository } from "./hotels.repository.js";
 import {
   toCardSummary,
@@ -59,11 +60,15 @@ export class HotelsService {
     private readonly hotels: HotelsRepository,
     private readonly media: MediaService,
     private readonly references: HotelReferencesService,
+    private readonly searchIndex: HotelSearchIndex,
   ) {}
 
   async list(principal: Principal, query: HotelListQuery): Promise<HotelPage> {
     const { ent } = this.gate(principal, "hotel_discovery", false);
-    const { rows, nextCursor } = await this.hotels.list(ent.hotelReach, query);
+    // A search ranks by relevance through the search view (W5 slice 5a, D-224); a browse, by name.
+    const { rows, nextCursor } = query.q
+      ? await this.hotels.listRanked(ent.hotelReach, query, await this.searchIndex.rank(query.q))
+      : await this.hotels.list(ent.hotelReach, query);
     const hotelIds = rows.map((row) => row.id);
     // Two batched reads for the whole page (no N+1): a client-visible cover thumbnail via Module N, and the
     // card summaries (freshness, price range, capacity) via one rate/venue read. A hotel with no eligible
