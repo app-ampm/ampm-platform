@@ -94,10 +94,19 @@ export const accountView = z.object({
   leadId: uuid.nullable(),
   primaryContactUserId: uuid.nullable(),
   internalNotes: z.string().nullable(),
+  /** When and why SA or FA suspended the account (INTERNAL, D-215); null while it is not suspended. */
+  suspendedAt: isoDateTime.nullable(),
+  suspendReason: z.string().nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
 });
 export type AccountView = z.infer<typeof accountView>;
+
+/** Suspending a client account takes a reason (Flow 12, D-215); staff only. */
+export const accountSuspendRequest = z.object({
+  reason: z.string().trim().min(3).max(255),
+});
+export type AccountSuspendRequest = z.infer<typeof accountSuspendRequest>;
 
 /** A client account plus its contacts (account detail, TW-11). */
 export const accountDetailView = accountView.extend({

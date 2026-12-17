@@ -268,6 +268,22 @@ export const CONFIG_REGISTRY = {
         text: "Hi {{name}},\n\nYou have been invited to your wedding portal on AMPM. Activate your account:\n{{activationUrl}}\n\nThis invitation expires in 7 days.",
       },
     },
+    // A client account suspended or restored by SA or FA (Flow 12, D-215), by email to its primary
+    // contact, who cannot sign in to read an in-app notice. No reason and no amount: those stay internal.
+    "client_account.suspended": {
+      email: {
+        subject: "Your AMPM account is paused",
+        html: "<p>Hi {{name}},</p>\n<p>Your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept.</p>\n<p>Please reply to this email or contact your AMPM relationship manager to restore it.</p>",
+        text: "Hi {{name}},\n\nYour AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept.\n\nPlease reply to this email or contact your AMPM relationship manager to restore it.",
+      },
+    },
+    "client_account.reinstated": {
+      email: {
+        subject: "Your AMPM account is active again",
+        html: "<p>Hi {{name}},</p>\n<p>Your AMPM account is active again. You can sign in to the app with a code sent to your mobile.</p>",
+        text: "Hi {{name}},\n\nYour AMPM account is active again. You can sign in to the app with a code sent to your mobile.",
+      },
+    },
     "auth.password_reset": {
       email: {
         subject: "Reset your AMPM password",

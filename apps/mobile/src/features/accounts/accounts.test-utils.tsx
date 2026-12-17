@@ -96,6 +96,8 @@ export function accountViewFixture(overrides: Partial<AccountView> = {}): Accoun
     leadId: null,
     primaryContactUserId: null,
     internalNotes: null,
+    suspendedAt: null,
+    suspendReason: null,
     createdAt: "2026-11-01T09:00:00Z",
     updatedAt: "2026-11-01T09:00:00Z",
     ...overrides,

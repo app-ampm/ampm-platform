@@ -21,6 +21,7 @@ import { CLIENT_TOKEN_TTL, SignInGrants } from "./sign-in-grant.js";
  *   reset does, so not even its timing tells which numbers have accounts. While codes are shown on screen
  *   (temporary, behind the curtain) a known number's answer carries its code, by design.
  * - Every refusal of a code, a number with no client included, reads the same.
+ * - A suspended account (D-215) is told so after a correct code, and no session is granted.
  */
 @Injectable()
 export class ClientSignInService {
@@ -46,6 +47,10 @@ export class ClientSignInService {
     const client = await this.credentials.findActiveClientByPhone(request.phone);
     if (!client) throw errors.unauthenticated(SIGN_IN_ERRORS.invalidClientCode);
     await this.codes.verify(client.id, request.code);
+    // Told only to whoever holds the right code, so it says nothing about the number to anyone else.
+    if (await this.credentials.clientAccountSuspended(client.id)) {
+      throw errors.unauthenticated(SIGN_IN_ERRORS.accountSuspended);
+    }
     return this.grants.grant(client, now, CLIENT_TOKEN_TTL);
   }
 

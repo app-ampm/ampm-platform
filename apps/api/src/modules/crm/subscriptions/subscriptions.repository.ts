@@ -1,6 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { clientAccountExists, findAccountClientUserIds } from "../../../db/account-lookup.js";
+import {
+  clientAccountExists,
+  findAccountClientUserIds,
+  findAccountSalesUserIds,
+} from "../../../db/account-lookup.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import {
   Prisma,
@@ -215,36 +219,9 @@ export class SubscriptionsRepository {
     return findAccountClientUserIds(this.prisma, accountId);
   }
 
-  /**
-   * Sales for an account (Flow 12, D-203): the owner of the lead it converted from while they are an
-   * active Sales user; otherwise, or for an account that never was a lead, every active Sales user.
-   */
-  async accountSalesUserIds(accountId: string): Promise<string[]> {
-    const account = await this.prisma.clientAccount.findUnique({
-      where: { id: accountId },
-      select: { lead: { select: { ownerUserId: true } } },
-    });
-    const ownerId = account?.lead?.ownerUserId ?? null;
-    if (ownerId) {
-      const owner = await this.salesUsers({ id: ownerId });
-      if (owner.length > 0) return owner;
-    }
-    return this.salesUsers({});
-  }
-
-  private async salesUsers(where: Prisma.UserWhereInput): Promise<string[]> {
-    const users = await this.prisma.user.findMany({
-      where: {
-        ...where,
-        userType: "staff",
-        status: "active",
-        deletedAt: null,
-        roles: { some: { role: { roleKey: "sales", deletedAt: null } } },
-      },
-      select: { id: true },
-      orderBy: { createdAt: "asc" },
-    });
-    return users.map((user) => user.id);
+  /** Sales for an account (Flow 12, D-203): see `findAccountSalesUserIds`. */
+  accountSalesUserIds(accountId: string): Promise<string[]> {
+    return findAccountSalesUserIds(this.prisma, accountId);
   }
 
   /** Does a live client account exist? Guards a purchase against a bad or deleted account id. */

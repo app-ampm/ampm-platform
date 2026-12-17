@@ -55,6 +55,8 @@ export abstract class PrincipalRepository {
   /** Whether the account a client belongs to holds an active hotel-assistance agreement (feature 10.2,
    *  GP-5): an active row grants the `hotel_assistance` entitlement module (data-model §4). */
   abstract accountHasActiveHotelAgreement(userId: string): Promise<boolean>;
+  /** Whether the account a client belongs to is suspended (Flow 12, D-215): its logins are refused. */
+  abstract accountSuspended(userId: string): Promise<boolean>;
 }
 
 @Injectable()
@@ -166,6 +168,14 @@ export class PrismaPrincipalRepository extends PrincipalRepository {
       select: { id: true },
     });
     return agreement !== null;
+  }
+
+  async accountSuspended(userId: string): Promise<boolean> {
+    const contact = await this.prisma.accountContact.findFirst({
+      where: { userId, deletedAt: null, account: { status: "suspended", deletedAt: null } },
+      select: { id: true },
+    });
+    return contact !== null;
   }
 
   async capabilityKeysForRoles(roleIds: readonly string[]): Promise<string[]> {
