@@ -6,6 +6,7 @@ import { Card, EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton, Stac
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { RequestForHotelsButton } from "./hotel-actions";
 import { HotelCompareTable } from "./hotel-compare-table";
 import { DISCOVERY_SIGN_IN, hotelCountLabel } from "./hotels.format";
 
@@ -99,7 +100,8 @@ function CompareBody({ ids, compare, onBack }: CompareBodyProps) {
 /**
  * The table in D7's one glass card. The compare read carries no media, but every compared hotel is on the
  * shortlist, whose rows do carry a cover: the headings borrow those (usually already cached by the time
- * the shortlist opens the compare), and keep the stand-in when there is none.
+ * the shortlist opens the compare), and keep the stand-in when there is none. Under it, the request for
+ * these hotels (CP-07, W5 slice 5c).
  */
 function CompareCard({ items }: { readonly items: readonly HotelCompareItem[] }) {
   const saved = useSavedHotels();
@@ -109,9 +111,12 @@ function CompareCard({ items }: { readonly items: readonly HotelCompareItem[] })
     ),
   );
   return (
-    <Card padding="sm" className="md:px-6 lg:px-8 lg:pb-6 lg:pt-3" testID="compare-card">
-      <HotelCompareTable items={items} covers={covers} />
-    </Card>
+    <Stack gap={4}>
+      <Card padding="sm" className="md:px-6 lg:px-8 lg:pb-6 lg:pt-3" testID="compare-card">
+        <HotelCompareTable items={items} covers={covers} />
+      </Card>
+      <RequestForHotelsButton hotelIds={items.map((item) => item.id)} />
+    </Stack>
   );
 }
 

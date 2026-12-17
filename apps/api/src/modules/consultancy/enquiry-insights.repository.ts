@@ -3,6 +3,7 @@ import type { HotelEnquiryProposalSummary, HotelEnquiryStatus } from "@ampm/core
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { STAFF_VISIBLE_ENQUIRY } from "./enquiries.repository.js";
 
 /**
  * What the staff views add to an enquiry row: who sent it, for which hotel, who holds it, and its newest
@@ -75,7 +76,7 @@ export class EnquiryInsightsRepository {
   ): Promise<ReadonlyMap<HotelEnquiryStatus, number>> {
     const groups = await this.prisma.hotelEnquiry.groupBy({
       by: ["status"],
-      where: { ...scopeWhere, deletedAt: null },
+      where: { AND: [scopeWhere, STAFF_VISIBLE_ENQUIRY], deletedAt: null },
       _count: { _all: true },
     });
     return new Map(groups.map((group) => [group.status, group._count._all]));
@@ -89,7 +90,7 @@ export class EnquiryInsightsRepository {
   ): Promise<number> {
     return this.prisma.hotelEnquiry.count({
       where: {
-        ...scopeWhere,
+        AND: [scopeWhere, STAFF_VISIBLE_ENQUIRY],
         assignedUserId,
         status: { in: [...openStatuses] },
         deletedAt: null,

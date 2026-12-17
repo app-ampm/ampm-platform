@@ -1,10 +1,12 @@
 import { useState } from "react";
 
-import { useUpdateEnquiryNote } from "@ampm/api-client";
+import { useAssistanceServices, useUpdateEnquiryNote } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
 import { Button, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { NoteEditorSheet } from "@/components/note-editor-sheet";
+
+import { serviceNames } from "./assistance-request.form";
 
 /** The longest note the API accepts (hotelEnquiryClientUpdateRequest); the editor caps input at the same length. */
 const ENQUIRY_NOTE_MAX = 4000;
@@ -15,6 +17,14 @@ function Note({ label, text }: { readonly label: string; readonly text: string }
       <Text variant="eyebrow">{label}</Text>
       <Text>{text}</Text>
     </Stack>
+  );
+}
+
+/** The services the client asked AMPM for (CP-07 step 3, W5 slice 5c), by name. */
+function RequestedServices({ keys }: { readonly keys: readonly string[] }) {
+  const services = useAssistanceServices();
+  return (
+    <Note label="Help with" text={serviceNames(keys, services.data?.items ?? []).join(", ")} />
   );
 }
 
@@ -84,13 +94,17 @@ function EnquiryNote({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailVi
 }
 
 /**
- * What the client told us about the enquiry: the functions, and their own note, which they can edit.
+ * What the client told us about the enquiry: the functions, the services asked for, and their own note,
+ * which they can edit.
  * A fragment, so the phone's summary card and the desktop detail panel each space it with the rest.
  */
 export function EnquiryAbout({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView }) {
   return (
     <>
       {enquiry.functionsSummary ? <Note label="Functions" text={enquiry.functionsSummary} /> : null}
+      {enquiry.requestedServices.length > 0 ? (
+        <RequestedServices keys={enquiry.requestedServices} />
+      ) : null}
       <EnquiryNote enquiry={enquiry} />
     </>
   );

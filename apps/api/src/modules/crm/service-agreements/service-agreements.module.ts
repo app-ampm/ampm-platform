@@ -41,6 +41,6 @@ import { ServiceTypesService } from "./service-types.service.js";
     ServiceTypesService,
     ServiceTypesRepository,
   ],
-  exports: [ServiceAgreementsService],
+  exports: [ServiceAgreementsService, ServiceTypesService],
 })
 export class ServiceAgreementsModule {}

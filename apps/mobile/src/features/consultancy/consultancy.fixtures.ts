@@ -79,6 +79,7 @@ export const ENQUIRY: HotelEnquiryClientView = {
   functionsSummary: "Sangeet, wedding, reception",
   contactPreference: null,
   notesClient: null,
+  requestedServices: [],
   outcome: null,
   submittedAt: AT,
   closedAt: null,

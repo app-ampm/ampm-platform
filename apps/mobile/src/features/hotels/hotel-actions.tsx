@@ -143,3 +143,43 @@ export function CompareButton({ hotel }: { readonly hotel: HotelView }) {
     </Button>
   );
 }
+
+/**
+ * Ask AMPM about several hotels at once (CP-06 → CP-07, W5 slice 5c): the compare table's hotels open the
+ * request wizard preselected, one request each. Only for an account that may ask.
+ */
+export function RequestForHotelsButton({ hotelIds }: { readonly hotelIds: readonly string[] }) {
+  const router = useRouter();
+  const { canRequest } = useHotelPagePermissions();
+  if (!canRequest || hotelIds.length === 0) return null;
+  const params = { hotelIds: hotelIds.join(",") };
+  return (
+    <Button
+      onPress={() => router.push({ pathname: "/portal/requests/new", params })}
+      className="self-start"
+      testID="compare-request"
+    >
+      Request assistance for these hotels
+    </Button>
+  );
+}
+
+/**
+ * No hotel yet (CP-03 → CP-07, W5 slice 5c): the request wizard opens on "help me choose" in this
+ * destination, which becomes a chat with the Hotel team. Only for an account that may ask.
+ */
+export function HelpMeChooseButton({ destinationId }: { readonly destinationId: string }) {
+  const router = useRouter();
+  const { canRequest } = useHotelPagePermissions();
+  if (!canRequest) return null;
+  return (
+    <Button
+      variant="secondary"
+      onPress={() => router.push({ pathname: "/portal/requests/new", params: { destinationId } })}
+      className="self-start"
+      testID="destination-help-choose"
+    >
+      Ask AMPM about this destination
+    </Button>
+  );
+}

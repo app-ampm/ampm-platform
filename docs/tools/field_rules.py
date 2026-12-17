@@ -752,6 +752,7 @@ TABLES["hotel_enquiries"] = T(
     status=F(automation="Per §7; confirmed requires a confirmed booking milestone and a signed contract; client notified on each change"),
     outcome=F(required="Before status closed", automation="Hotel conversion report"),
     notes_client=F(editor="CO, CA; HT"),
+    requested_services=F(editor="CO, CA", validation="hotel_assistance service keys offered (active service_types); default empty", automation="Shown on the CP-07 review and the staff detail; chargeable ones need an agreement before work (U-3)"),
     project_id=F(automation="Back-filled when the project is created (GP-27)"),
     rooms_required=F(automation="Starting point for room blocks"),
 )

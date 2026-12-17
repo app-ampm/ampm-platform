@@ -576,6 +576,7 @@ D,hotel_enquiries,Discovery (client request),budget_currency,string,,,"string, u
 D,hotel_enquiries,Discovery (client request),functions_summary,text,,,"text, up to 10,000 characters","CO, CA (client fields at creation); HT; SA; PM (a)",CLIENT,Optional,—,"A-9 (Q9), GP-5, GP-27"
 D,hotel_enquiries,Discovery (client request),contact_preference,string,,,"string, up to 255 characters","CO, CA (client fields at creation); HT; SA; PM (a)",CLIENT,Optional,—,"A-9 (Q9), GP-5, GP-27"
 D,hotel_enquiries,Discovery (client request),notes_client,text,,,"text, up to 10,000 characters","CO, CA; HT",CLIENT,Optional,—,"A-9 (Q9), GP-5, GP-27"
+D,hotel_enquiries,Discovery (client request),requested_services,string_array,,,hotel_assistance service keys offered (active service_types); default empty,"CO, CA",CLIENT,Optional,Shown on the CP-07 review and the staff detail; chargeable ones need an agreement before work (U-3),"A-9 (Q9), GP-5, GP-27"
 D,hotel_enquiries,Discovery (client request),notes_internal,text,,,"text, up to 10,000 characters","CO, CA (client fields at creation); HT; SA; PM (a)",RESTRICTED-NOTES,Optional,—,"A-9 (Q9), GP-5, GP-27"
 D,hotel_enquiries,Discovery (client request),submitted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-9 (Q9), GP-5, GP-27"
 D,hotel_enquiries,Discovery (client request),closed_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-9 (Q9), GP-5, GP-27"

@@ -23,7 +23,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | A — Identity, access and administration | 20 | 132 | 61 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 13 | 143 | 55 | 94 | 4 |
 | C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
-| D — Hotel consultancy | 6 | 73 | 28 | 68 | 3 |
+| D — Hotel consultancy | 6 | 74 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **126** | **1365** | **549** | **688** | **132** |
+| **Total** | **126** | **1366** | **549** | **689** | **132** |
 
-Fields by visibility class: CLIENT 655, INTERNAL 483, Other (per record, recipient or parent) 62, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 62, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1004,6 +1004,7 @@ Created at stage: **Discovery (client request)** · Default editor: CO, CA (clie
 | `functions_summary` | text, up to 10,000 characters |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | Optional | — |
 | `contact_preference` | string, up to 255 characters |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | Optional | — |
 | `notes_client` | text, up to 10,000 characters |  | CO, CA; HT | CLIENT | Optional | — |
+| `requested_services` | hotel_assistance service keys offered (active service_types); default empty |  | CO, CA | CLIENT | Optional | Shown on the CP-07 review and the staff detail; chargeable ones need an agreement before work (U-3) |
 | `notes_internal` | text, up to 10,000 characters |  | CO, CA (client fields at creation); HT; SA; PM (a) | RESTRICTED-NOTES | Optional | — |
 | `submitted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |

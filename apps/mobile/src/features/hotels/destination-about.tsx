@@ -5,6 +5,7 @@ import { QueryErrorState, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { HelpMeChooseButton } from "./hotel-actions";
 import { HotelSectionCard } from "./hotel-section-card";
 
 /** What the About says when AMPM has written nothing under a heading yet. */
@@ -48,7 +49,7 @@ export function DestinationAbout({
       />
     );
   }
-  const { name, description, bestSeason, gettingThere, hotelCount } = about.data;
+  const { id, name, description, bestSeason, gettingThere, hotelCount } = about.data;
   return (
     <Stack gap={4} testID="destination-about">
       <AboutSection
@@ -63,6 +64,7 @@ export function DestinationAbout({
           ? "1 hotel you can open here."
           : `${hotelCount} hotels you can open here.`}
       </Text>
+      <HelpMeChooseButton destinationId={id} />
     </Stack>
   );
 }

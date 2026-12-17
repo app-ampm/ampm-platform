@@ -80,6 +80,19 @@ describe("DestinationHotelsScreen: About (CP-03, W5 slice 5b)", () => {
     ).toBeOnTheScreen();
   });
 
+  it("asks AMPM to help choose here, for an account that may request assistance (W5 slice 5c)", async () => {
+    const api = fakeApi((method, url) => {
+      if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "hotel_assistance"]));
+      return url.pathname === `/hotels/destinations/${DEST_ID}` ? ok(ABOUT) : undefined;
+    });
+    await renderWithApi(<DestinationHotelsScreen destinationId={DEST_ID} />, api.fetch);
+    await fireEvent.press(await screen.findByTestId("destination-help-choose"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/requests/new",
+      params: { destinationId: DEST_ID },
+    });
+  });
+
   it("shows the API's refusal when the destination is out of reach", async () => {
     const api = fakeApi(() => undefined);
     await renderWithApi(<DestinationHotelsScreen destinationId={DEST_ID} />, api.fetch);

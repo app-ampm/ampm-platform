@@ -208,6 +208,11 @@ export {
   type HotelEnquiriesQuery,
 } from "./hooks/use-hotel-enquiries";
 export { useRequestHotelAssistance } from "./hooks/use-request-hotel-assistance";
+export {
+  useAssistanceServices,
+  useDiscardEnquiryDraft,
+  useSendAssistanceRequest,
+} from "./hooks/use-assistance-requests";
 export { useUpdateEnquiryNote } from "./hooks/use-update-enquiry-note";
 export { useWithdrawEnquiry } from "./hooks/use-withdraw-enquiry";
 export {

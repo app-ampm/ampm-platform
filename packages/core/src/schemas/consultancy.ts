@@ -126,34 +126,52 @@ export type HotelEnquiryEventType = z.infer<typeof hotelEnquiryEventType>;
 
 // --- Requests ---------------------------------------------------------------------------------------
 
+/**
+ * What a hotel-assistance request asks, hotel apart (CP-07 step 2 and its notes): the dates, the party,
+ * the client's own budget, the functions and how to reach them. One request for several hotels shares
+ * them (W5 slice 5c); `withEnquiryChecks` adds the cross-field rules to any object built from it.
+ */
+export const enquiryDetailsShape = {
+  dateFrom: isoDate,
+  dateTo: isoDate,
+  datesFlexible: z.boolean().default(false),
+  guestEstimate: z.number().int().min(1),
+  roomsRequired: z.number().int().min(0).nullable().default(null),
+  budgetMin: money.nullable().default(null),
+  budgetMax: money.nullable().default(null),
+  functionsSummary: z.string().max(2000).nullable().default(null),
+  contactPreference: z.string().max(255).nullable().default(null),
+  notesClient: z.string().max(4000).nullable().default(null),
+};
+
+interface EnquiryDetailsChecked {
+  dateFrom: string;
+  dateTo: string;
+  budgetMin: { minor: number } | null;
+  budgetMax: { minor: number } | null;
+}
+
+/** The dates in order and the budget in range, low not above high: the rules every request keeps. */
+export function withEnquiryChecks<T extends z.ZodType<EnquiryDetailsChecked>>(schema: T) {
+  return schema
+    .refine((v) => v.dateTo >= v.dateFrom, {
+      message: "dateTo must be on or after dateFrom",
+      path: ["dateTo"],
+    })
+    .refine((v) => budgetAmountOk(v.budgetMin) && budgetAmountOk(v.budgetMax), {
+      message: "budget is out of range",
+      path: ["budgetMax"],
+    })
+    .refine(
+      (v) => v.budgetMin === null || v.budgetMax === null || v.budgetMax.minor >= v.budgetMin.minor,
+      { message: "budgetMax must be on or above budgetMin", path: ["budgetMax"] },
+    );
+}
+
 /** CP-07 "request hotel assistance": a subscriber (or agreement/project client) opens an enquiry. */
-export const hotelEnquiryCreateRequest = z
-  .object({
-    hotelId: uuid,
-    dateFrom: isoDate,
-    dateTo: isoDate,
-    datesFlexible: z.boolean().default(false),
-    guestEstimate: z.number().int().min(1),
-    roomsRequired: z.number().int().min(0).nullable().default(null),
-    budgetMin: money.nullable().default(null),
-    budgetMax: money.nullable().default(null),
-    functionsSummary: z.string().max(2000).nullable().default(null),
-    contactPreference: z.string().max(255).nullable().default(null),
-    notesClient: z.string().max(4000).nullable().default(null),
-  })
-  .strict()
-  .refine((v) => v.dateTo >= v.dateFrom, {
-    message: "dateTo must be on or after dateFrom",
-    path: ["dateTo"],
-  })
-  .refine((v) => budgetAmountOk(v.budgetMin) && budgetAmountOk(v.budgetMax), {
-    message: "budget is out of range",
-    path: ["budgetMax"],
-  })
-  .refine(
-    (v) => v.budgetMin === null || v.budgetMax === null || v.budgetMax.minor >= v.budgetMin.minor,
-    { message: "budgetMax must be on or above budgetMin", path: ["budgetMax"] },
-  );
+export const hotelEnquiryCreateRequest = withEnquiryChecks(
+  z.object({ hotelId: uuid, ...enquiryDetailsShape }).strict(),
+);
 export type HotelEnquiryCreateRequest = z.infer<typeof hotelEnquiryCreateRequest>;
 
 /** A client edits their own free-text note on an enquiry (§5.4: CR update own `notes_client`). */
@@ -256,6 +274,8 @@ const enquiryClientFields = {
   functionsSummary: z.string().nullable(),
   contactPreference: z.string().nullable(),
   notesClient: z.string().nullable(),
+  /** The hotel-assistance services asked for (service keys, CP-07 step 3, W5 slice 5c); [] when unsaid. */
+  requestedServices: z.array(z.string()),
   outcome: hotelEnquiryOutcome.nullable(),
   submittedAt: isoDateTime.nullable(),
   closedAt: isoDateTime.nullable(),

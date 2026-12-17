@@ -156,3 +156,18 @@ export function toCreateRequest(
     notesClient: notes.length > 0 ? notes : null,
   };
 }
+
+/** A request form's state and its one action (staff raising an enquiry from chat, D-225; CP-07's field groups). */
+export interface NewRequestForm {
+  readonly draft: NewRequestDraft;
+  readonly update: <K extends keyof NewRequestDraft>(key: K, value: NewRequestDraft[K]) => void;
+  readonly errors: FormErrors;
+  /** False until the dates and the party size make a valid request. */
+  readonly canSubmit: boolean;
+  readonly isSubmitting: boolean;
+  /** The request could not reach the server; the form keeps what was typed for another try. */
+  readonly isOffline: boolean;
+  /** The API's own message when it refused the request (an AppError), shown above the form. */
+  readonly errorText: string | undefined;
+  readonly submit: () => void;
+}

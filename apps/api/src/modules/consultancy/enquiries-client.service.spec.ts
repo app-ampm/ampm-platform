@@ -6,6 +6,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { EventBus } from "../../jobs/event-bus.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import type { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
@@ -33,6 +34,7 @@ function makeRow(over: Partial<EnquiryRow> = {}): EnquiryRow {
     functionsSummary: null,
     contactPreference: null,
     notesClient: null,
+    requestedServices: [],
     notesInternal: null,
     submittedAt: new Date(),
     closedAt: null,
@@ -128,6 +130,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       events as unknown as EnquiryEventsRepository,
       notices as unknown as EnquiryNotices,
       prisma as unknown as PrismaService,
+      {} as unknown as EnquiryDraftsRepository,
     ),
   );
   return { service, enquiries, hotels, bus, events, notices };

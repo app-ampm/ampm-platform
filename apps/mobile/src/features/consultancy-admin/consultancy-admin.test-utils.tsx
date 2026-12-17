@@ -56,6 +56,7 @@ export function enquiryFixture(
     functionsSummary: "Sangeet, wedding and reception",
     contactPreference: null,
     notesClient: null,
+    requestedServices: [],
     outcome: null,
     submittedAt: SUBMITTED_AT,
     closedAt: null,

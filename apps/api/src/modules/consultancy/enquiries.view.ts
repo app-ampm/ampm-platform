@@ -44,6 +44,7 @@ export function toEnquiryClientView(row: EnquiryRow): HotelEnquiryClientView {
     functionsSummary: row.functionsSummary,
     contactPreference: row.contactPreference,
     notesClient: row.notesClient,
+    requestedServices: [...row.requestedServices],
     outcome: row.outcome,
     submittedAt: row.submittedAt ? iso(row.submittedAt) : null,
     closedAt: row.closedAt ? iso(row.closedAt) : null,

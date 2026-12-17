@@ -1,13 +1,14 @@
 import { Button, Card, Checkbox, Input, Stack } from "@ampm/ui";
 
-import type { NewRequestForm as NewRequestFormState } from "./use-new-request";
+import type { NewRequestForm as NewRequestFormState } from "./new-request.form";
 
-interface FieldsProps {
-  readonly form: NewRequestFormState;
+/** What the field groups read and write: the typed request, its setter and its inline errors. */
+export interface RequestFieldsProps {
+  readonly form: Pick<NewRequestFormState, "draft" | "update" | "errors">;
 }
 
 /** Check-in and check-out, each with its inline gold error, and whether the dates can move. */
-function StayFields({ form: { draft, update, errors } }: FieldsProps) {
+export function StayFields({ form: { draft, update, errors } }: RequestFieldsProps) {
   return (
     <>
       <Input
@@ -38,7 +39,7 @@ function StayFields({ form: { draft, update, errors } }: FieldsProps) {
 }
 
 /** The party size, the optional room count with its inline error, and optionally the functions. */
-function PartyFields({ form: { draft, update, errors } }: FieldsProps) {
+export function PartyFields({ form: { draft, update, errors } }: RequestFieldsProps) {
   return (
     <>
       <Input
@@ -71,7 +72,7 @@ function PartyFields({ form: { draft, update, errors } }: FieldsProps) {
 }
 
 /** The client's approximate budget for the stay, as an optional whole-rupee range (each inline-validated). */
-function BudgetFields({ form: { draft, update, errors } }: FieldsProps) {
+export function BudgetFields({ form: { draft, update, errors } }: RequestFieldsProps) {
   return (
     <>
       <Input
@@ -97,7 +98,7 @@ function BudgetFields({ form: { draft, update, errors } }: FieldsProps) {
 }
 
 /** How the client would like the hotel team to reach them, and anything else they want to add. */
-function ContactFields({ form: { draft, update } }: FieldsProps) {
+export function ContactFields({ form: { draft, update } }: RequestFieldsProps) {
   return (
     <>
       <Input
@@ -126,7 +127,8 @@ function ContactFields({ form: { draft, update } }: FieldsProps) {
 export function NewRequestForm({
   form,
   submitLabel = "Send request",
-}: FieldsProps & {
+}: {
+  readonly form: NewRequestFormState;
   /** The button's words: the client sends their request; staff raise it for them (D-225). */
   readonly submitLabel?: string;
 }) {

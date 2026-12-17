@@ -1091,6 +1091,7 @@ erDiagram
         text functions_summary "CLIENT"
         string contact_preference
         text notes_client "CLIENT"
+        string_array requested_services "CLIENT, hotel_assistance service keys (CP-07 step 3)"
         text notes_internal "RESTRICTED"
         datetime submitted_at
         datetime closed_at
@@ -1163,6 +1164,7 @@ Notes:
 - An enquiry is never a booking (SPEC §7). `status = confirmed` is reached only when a `booking_milestones` row of type `confirmed` is completed and a contract exists.
 - When a project is created later, `hotel_enquiries.project_id`, `saved_hotels.project_id` and `service_agreements.project_id` are back-filled for the account (GP-27, WHY §3).
 - The client sees the enquiry status, `notes_client`, non-internal events, site visit dates and their own feedback, and proposals in `shared` or later status with client amounts only.
+- A client's request for several hotels is one enquiry per hotel (W5 slice 5c, D-227). Each can be saved as a `draft` first: a draft is the client's own until they send it (no event, no notice), it never appears in a staff read, and the client may discard it (soft delete). Sending a request again for a hotel with a draft sends that draft rather than opening a second. `requested_services` holds the hotel-assistance services asked for; whether each is included or chargeable is configuration (`consultancy.chargeable_services`), never a fee.
 - `budget_amount_min`/`budget_amount_max` are the client's own estimate of what they expect to spend (CLIENT, INR). They are never an AMPM cost, margin or quote, so they are CLIENT (not RESTRICTED-FINANCE) and the separate client/internal columns of A-4 do not apply; both audiences read the one figure.
 
 ---

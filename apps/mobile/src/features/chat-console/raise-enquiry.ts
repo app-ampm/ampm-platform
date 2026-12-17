@@ -9,12 +9,12 @@ import {
 } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
-import type { NewRequestForm } from "@/features/consultancy/use-new-request";
 import {
   EMPTY_REQUEST_DRAFT,
   formErrors,
   toCreateRequest,
   type NewRequestDraft,
+  type NewRequestForm,
 } from "@/features/consultancy/new-request.form";
 
 /** How much of a client message names it in the picker. */

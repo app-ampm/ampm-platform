@@ -36,6 +36,9 @@ import { BookingMilestonesRepository } from "./booking-milestones.repository.js"
 import { BookingMilestonesService } from "./booking-milestones.service.js";
 import { MilestoneContractService } from "./milestone-contract.service.js";
 import { MilestoneOverdueService } from "./milestones.overdue.service.js";
+import { AssistanceRequestsController } from "./assistance-requests.controller.js";
+import { AssistanceRequestsService } from "./assistance-requests.service.js";
+import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 
 /**
  * Module D — Hotel consultancy. 10.1 built the enquiry pipeline (`consultancy-admin` on
@@ -60,6 +63,7 @@ import { MilestoneOverdueService } from "./milestones.overdue.service.js";
     PolicyModule,
   ],
   controllers: [
+    AssistanceRequestsController,
     EnquiriesController,
     EnquiriesClientController,
     SiteVisitsController,
@@ -70,6 +74,8 @@ import { MilestoneOverdueService } from "./milestones.overdue.service.js";
     BookingMilestonesClientController,
   ],
   providers: [
+    AssistanceRequestsService,
+    EnquiryDraftsRepository,
     EnquiriesService,
     EnquiriesClientService,
     EnquiryCreator,
