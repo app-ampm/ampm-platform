@@ -12,6 +12,7 @@ import { Card, formatMoney, InternalPanel, MoneyText, Row, Stack, Text } from "@
 import { rateItemLabel } from "./consultancy-admin.form";
 import { proposalStanding, staffProposalBadge } from "./consultancy-admin.format";
 import { ProposalActions } from "./proposal-actions";
+import { ProposalDocumentControls, StaffProposalThread } from "./proposal-document";
 import { ProposalEditForm } from "./proposal-edit-form";
 import { FigureRow, RecordHeader } from "./section-parts";
 import { useSectionCard } from "./use-section-card";
@@ -63,12 +64,14 @@ export function ProposalCard({
         <ProposalClientTotal proposal={proposal} />
         <ClientLines lines={proposal.lines.filter((line) => line.clientVisible)} />
         <ProposalInternal proposal={proposal} />
+        <ProposalDocumentControls proposal={proposal} />
         <ProposalActions
           proposal={proposal}
           enquiryId={enquiryId}
           onEdit={onEdit}
           onRevised={onRevised}
         />
+        <StaffProposalThread proposal={proposal} />
       </Stack>
     </Card>
   );

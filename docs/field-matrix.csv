@@ -928,7 +928,7 @@ I,design_versions,Planning,status,string,,"draft, shared, revision_requested, ap
 I,design_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,SPEC §12 version lock
 I,design_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,SPEC §12 version lock
 I,comments,Any,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT unless is_internal,System,—,
-I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
+I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,entity_id,uuid,,,must exist and be reachable by the author,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,author_user_id,uuid,FK,,references users,SYS (acting user),CLIENT unless is_internal,At creation,—,
 I,comments,Any,body,text,,,"text, up to 10,000 characters",Author; SA may delete,CLIENT unless is_internal,At creation,—,

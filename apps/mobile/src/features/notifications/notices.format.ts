@@ -24,6 +24,11 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Open it to see where it stands.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
+  "proposal.comment_from_ampm": (entityId) => ({
+    title: "AMPM commented on your proposal",
+    body: "Open it to read the reply.",
+    href: entityId ? `/portal/proposals/${entityId}` : "/portal/requests",
+  }),
   "agreement.sent": () => ({
     title: "AMPM sent you an agreement",
     body: "It is with your hotel requests, waiting for your acceptance.",

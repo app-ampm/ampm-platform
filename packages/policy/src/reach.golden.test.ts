@@ -70,7 +70,12 @@ const ROWS: readonly Row[] = [
     CR: { read: {}, update: { fields: ["feedback"] } },
     DP: SAMPLE,
   },
-  { line: 354, label: "Hotel proposals, client amounts", CR: plain("read", "approve"), DP: SAMPLE },
+  {
+    line: 354,
+    label: "Hotel proposals, client amounts",
+    CR: { read: {}, create: { subjects: ["comment"] }, approve: {} },
+    DP: SAMPLE,
+  },
   { line: 355, label: "Wedding dashboard, overview, milestones", CR: plain("read"), DP: SAMPLE },
   {
     line: 356,

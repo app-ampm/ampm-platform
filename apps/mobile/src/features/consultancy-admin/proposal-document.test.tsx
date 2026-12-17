@@ -1,0 +1,53 @@
+import { screen } from "../../test/render";
+import { hotelTeamMeFixture } from "./consultancy-admin.test-utils";
+import { ok, pageOf, PROPOSAL_ID, proposalFixture, renderWithApi } from "./commercial.fixtures";
+import { ProposalDocumentControls, StaffProposalThread } from "./proposal-document";
+
+const COMMENTS = `GET /consultancy-admin/proposals/${PROPOSAL_ID}/comments`;
+const ANSWER = {
+  id: "018f0000-0000-7000-8000-0000000000d2",
+  body: "Can the lawn take 150?",
+  author: { name: "Ananya Sharma", side: "client" },
+  createdAt: "2026-12-17T10:00:00.000Z",
+};
+
+describe("ProposalDocumentControls (CP-10, D-228)", () => {
+  it("asks for the document on a draft and offers to attach it", async () => {
+    await renderWithApi(<ProposalDocumentControls proposal={proposalFixture()} />, {});
+    expect(
+      screen.getByText("Attach the proposal document (PDF, JPEG or PNG) before you share it."),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Attach document" })).toBeOnTheScreen();
+  });
+
+  it("opens a shared version's document but never replaces it", async () => {
+    const shared = proposalFixture({
+      status: "shared",
+      documentId: "018f0000-0000-7000-8000-0000000000aa",
+    });
+    await renderWithApi(<ProposalDocumentControls proposal={shared} />, {});
+    expect(screen.getByRole("button", { name: "Open the proposal document" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Replace document" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Attach document" })).toBeNull();
+  });
+});
+
+describe("StaffProposalThread", () => {
+  it("shows the Hotel team the client's comments on a shared version", async () => {
+    await renderWithApi(<StaffProposalThread proposal={proposalFixture({ status: "shared" })} />, {
+      "GET /me": () => ok(hotelTeamMeFixture()),
+      [COMMENTS]: () => ok(pageOf([ANSWER])),
+    });
+    expect(await screen.findByText("Can the lawn take 150?")).toBeOnTheScreen();
+    expect(screen.getByTestId("proposal-comment")).toBeOnTheScreen();
+  });
+
+  it("shows nothing to someone without the grant, or on a draft", async () => {
+    const sent = await renderWithApi(
+      <StaffProposalThread proposal={proposalFixture({ status: "shared" })} />,
+      {},
+    );
+    expect(screen.queryByTestId("proposal-thread")).toBeNull();
+    expect(sent.some((request) => request.path.includes("/comments"))).toBe(false);
+  });
+});

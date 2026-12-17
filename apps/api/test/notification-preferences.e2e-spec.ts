@@ -119,6 +119,7 @@ describe("Notification preferences (e2e)", () => {
     expect(rows.map((row) => row.eventType).sort()).toEqual([
       "enquiry.status_changed",
       "enquiry.updated",
+      "proposal.comment_from_ampm",
     ]);
 
     expect((await setTopic(CLIENT, "plan", { channel: "in_app", enabled: false })).status).toBe(

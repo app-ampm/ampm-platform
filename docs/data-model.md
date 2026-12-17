@@ -1657,7 +1657,7 @@ erDiagram
     }
     comments {
         uuid id PK
-        string entity_type "enum design_version / vendor_proposal / menu_version / client_request / task / incident / hotel_enquiry"
+        string entity_type "enum design_version / vendor_proposal / menu_version / client_request / task / incident / hotel_enquiry / hotel_proposal"
         uuid entity_id
         uuid author_user_id FK
         text body
@@ -2566,7 +2566,7 @@ These are design choices a reviewer should confirm; each has a default in the dr
 1. **Client-visible actuals.** `budget_lines.actual_amount` is client-visible by default. If AMPM prefers clients to see only approved amounts and invoices, drop the CLIENT marker (Q4).
 2. **Vendor contacts after selection.** Vendor phone and email are restricted throughout. Some clients expect to speak to their photographer directly; a per-assignment `share_contact` flag would allow it (Q4, Q22).
 3. **Guest contact details to the client.** The client sees guest names, phones and emails because the family supplied them. Confirm this holds when AMPM adds guests on the family's behalf (Q7).
-4. **Comments table scope.** One polymorphic `comments` table serves designs, proposals, menus, requests, tasks, incidents and enquiries. Splitting it per entity is cleaner for indexing but multiplies code; the draft keeps one table with a type check constraint.
+4. **Comments table scope.** One polymorphic `comments` table serves designs, proposals, menus, requests, tasks, incidents and enquiries. Splitting it per entity is cleaner for indexing but multiplies code; the draft keeps one table with a type check constraint. Built in W5 slice 5d (D-228) for the thread on a hotel proposal, with `hotel_proposal` added to `entity_type` (a PostgreSQL enum, which is the type check).
 5. **Demo hotels.** Demo accounts see real hotels flagged `demo_visible` with rate items masked. If AMPM prefers invented sample hotels, seed them as `hotels` rows with `status = inactive` and `demo_visible = true` (A-28).
 6. **Audit granularity.** Restricted-field reads are audited for identity documents and internal cost. Auditing every read of every restricted field is possible but noisy; confirm the list in permission matrix §9.
 7. **Partitioning.** `audit_events` and `notifications` are partitioned monthly from day one, and a daily job keeps the coming six months' partitions in place (§3, partition maintenance); `guest_function_attendance` is indexed by project and function. Revisit if volumes exceed A-15.

@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ServiceAgreementsModule } from "../crm/service-agreements/service-agreements.module.js";
+import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
@@ -24,6 +25,10 @@ import { SiteVisitsClientService } from "./site-visits-client.service.js";
 import { SiteVisitsController } from "./site-visits.controller.js";
 import { SiteVisitsRepository } from "./site-visits.repository.js";
 import { SiteVisitsService } from "./site-visits.service.js";
+import { ProposalCommentsService } from "./proposal-comments.service.js";
+import { ProposalDocumentService } from "./proposal-document.service.js";
+import { ProposalThreadClientController } from "./proposal-thread-client.controller.js";
+import { ProposalThreadController } from "./proposal-thread.controller.js";
 import { ProposalsClientController } from "./proposals-client.controller.js";
 import { ProposalsClientService } from "./proposals-client.service.js";
 import { ProposalsController } from "./proposals.controller.js";
@@ -56,6 +61,7 @@ import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
  */
 @Module({
   imports: [
+    CommentsModule,
     HotelsModule,
     NotificationModule,
     ServiceAgreementsModule,
@@ -70,6 +76,8 @@ import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
     SiteVisitsClientController,
     ProposalsController,
     ProposalsClientController,
+    ProposalThreadController,
+    ProposalThreadClientController,
     BookingMilestonesController,
     BookingMilestonesClientController,
   ],
@@ -93,6 +101,8 @@ import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
     SiteVisitsRepository,
     ProposalsService,
     ProposalsClientService,
+    ProposalCommentsService,
+    ProposalDocumentService,
     ProposalsRepository,
     BookingMilestonesService,
     BookingMilestonesClientService,

@@ -1600,7 +1600,7 @@ Created at stage: **Any** · Default editor: Author; SA may delete · Default vi
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT unless is_internal | System | — |
-| `entity_type` | one of the listed options | design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry | Author; SA may delete | CLIENT unless is_internal | At creation | — |
+| `entity_type` | one of the listed options | design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `entity_id` | must exist and be reachable by the author |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `author_user_id` (FK) | references users |  | SYS (acting user) | CLIENT unless is_internal | At creation | — |
 | `body` | text, up to 10,000 characters |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |
