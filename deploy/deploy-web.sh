@@ -16,6 +16,7 @@
 #   WEB_SSH              (required) ssh target for the box; WEB_SSH_KEY adds `-i <key>` to ssh and rsync
 #   WEB_HTTPDOCS         docroot on the box (defaults per target, below)
 #   EXPO_PUBLIC_API_URL  the API base the UI calls (defaults per target, below)
+#   EXPO_PUBLIC_SITE_URL the public website, whose /access-help the sign-in screens link to (D-230)
 #   AMPM_WEB_RETARGET=1  allow switching a docroot from one target to the other (done once, deliberately)
 set -euo pipefail
 
@@ -27,12 +28,14 @@ case "$AMPM_WEB_TARGET" in
   production)
     HTTPDOCS="${WEB_HTTPDOCS:-$VHOST/httpdocs}"
     API_URL="${EXPO_PUBLIC_API_URL:-https://app.ampmverse.com/_api}"
+    SITE_URL="${EXPO_PUBLIC_SITE_URL:-https://site.ampmverse.com}"
     # AMPM's own sign-in (D-142): password + authenticator code, no third-party identity service.
     BUILD_ENV=(EXPO_PUBLIC_IDENTITY_PROVIDER=ampm)
     ;;
   test)
     HTTPDOCS="${WEB_HTTPDOCS:-$VHOST/test-app.ampmverse.com}"
     API_URL="${EXPO_PUBLIC_API_URL:-https://test-app.ampmverse.com/_api}"
+    SITE_URL="${EXPO_PUBLIC_SITE_URL:-https://site.ampmverse.com}"
     # The dev sign-in screen against the test stack's local-identity API, with the demo banner.
     BUILD_ENV=(EXPO_PUBLIC_IDENTITY_PROVIDER=local EXPO_PUBLIC_DEMO=true)
     ;;
@@ -69,9 +72,9 @@ cd "$ROOT/apps/mobile"
 # EXPO_NO_DOTENV keeps a developer's apps/mobile/.env (often a localhost API) out of the box's bundle;
 # --clear drops Metro's transform cache so nothing from an earlier checkout is reused. `env -u` drops a
 # stray EXPO_PUBLIC_DEMO / dev token from the caller's shell so only BUILD_ENV decides the build.
-echo "Exporting apps/mobile web build for $AMPM_WEB_TARGET (API=$API_URL) ..."
+echo "Exporting apps/mobile web build for $AMPM_WEB_TARGET (API=$API_URL, site=$SITE_URL) ..."
 env -u EXPO_PUBLIC_DEMO -u EXPO_PUBLIC_DEV_ACCESS_TOKEN -u EXPO_PUBLIC_IDENTITY_PROVIDER \
-  EXPO_NO_DOTENV=1 EXPO_PUBLIC_API_URL="$API_URL" "${BUILD_ENV[@]}" \
+  EXPO_NO_DOTENV=1 EXPO_PUBLIC_API_URL="$API_URL" EXPO_PUBLIC_SITE_URL="$SITE_URL" "${BUILD_ENV[@]}" \
   pnpm exec expo export --platform web --output-dir dist --clear
 
 echo "Syncing dist/ -> $WEB_SSH:$HTTPDOCS ..."

@@ -1,5 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { errors, type LeadEnquiryRequest, type LeadEnquiryResponse } from "@ampm/core";
+import {
+  ACCESS_HELP_SOURCE_KEY,
+  errors,
+  type LeadEnquiryRequest,
+  type LeadEnquiryResponse,
+} from "@ampm/core";
 
 import {
   BOT_CHECK_ADAPTER,
@@ -49,7 +54,9 @@ export class LeadEnquiryService {
 
   /** The requested campaign source if it is active, otherwise `website`; a missing source is a 500. */
   private async resolveSource(key: string | undefined): Promise<LeadSourceRef> {
-    const requested = key ? await this.leads.findActiveSourceByKey(key) : null;
+    // Access help is its own form's source (D-230), never a campaign key on the website enquiry.
+    const campaign = key && key !== ACCESS_HELP_SOURCE_KEY ? key : undefined;
+    const requested = campaign ? await this.leads.findActiveSourceByKey(campaign) : null;
     const resolved = requested ?? (await this.leads.findActiveSourceByKey(DEFAULT_SOURCE_KEY));
     if (!resolved) throw errors.internal("No active lead source is configured");
     return resolved;

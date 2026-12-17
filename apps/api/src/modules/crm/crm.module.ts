@@ -23,6 +23,8 @@ import { HotelAssistanceDemoHandler } from "./leads/hotel-assistance-demo.handle
 import { LeadActivitiesRepository } from "./leads/lead-activities.repository.js";
 import { LeadDemoController } from "./leads/lead-demo.controller.js";
 import { LeadDemoService } from "./leads/lead-demo.service.js";
+import { AccessHelpController } from "./leads/access-help.controller.js";
+import { AccessHelpService } from "./leads/access-help.service.js";
 import { LeadEnquiryService } from "./leads/lead-enquiry.service.js";
 import { LeadReminderService } from "./leads/leads.reminder.service.js";
 import { LeadsController } from "./leads/leads.controller.js";
@@ -45,6 +47,7 @@ import { LeadsService } from "./leads/leads.service.js";
   controllers: [
     PortalWeddingController,
     LeadsController,
+    AccessHelpController,
     LeadDemoController,
     DemoContactController,
     AccountsController,
@@ -53,6 +56,7 @@ import { LeadsService } from "./leads/leads.service.js";
   providers: [
     LeadsService,
     LeadEnquiryService,
+    AccessHelpService,
     LeadReminderService,
     LeadsRepository,
     LeadActivitiesRepository,

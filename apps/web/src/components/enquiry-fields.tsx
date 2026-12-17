@@ -216,19 +216,39 @@ const FAILURE_COPY: Record<SendFailure, string> = {
   other: COPY.failed,
 };
 
+/** The words of a form's foot: Send, while sending, and each failure. */
+export interface FormActionsCopy {
+  readonly submit: string;
+  readonly submitting: string;
+  readonly failures: Readonly<Record<SendFailure, string>>;
+}
+
+const ENQUIRY_ACTIONS: FormActionsCopy = {
+  submit: COPY.submit,
+  submitting: COPY.submitting,
+  failures: FAILURE_COPY,
+};
+
 export interface FormActionsProps {
   readonly isPending: boolean;
   /** False until the bot check has a token for Send to carry; Send waits, dashed, until then. */
   readonly canSend: boolean;
   /** Why the last send failed, if it did. */
   readonly failure: SendFailure | undefined;
+  /** Another form's words (access help, D-230); the enquiry's by default. */
+  readonly copy?: FormActionsCopy;
 }
 
 /**
  * The error notice (gold glass) and the gold "Send request" at the foot of the form. Send is described
  * by the bot check's status line, which says why it waits.
  */
-export function FormActions({ isPending, canSend, failure }: FormActionsProps) {
+export function FormActions({
+  isPending,
+  canSend,
+  failure,
+  copy = ENQUIRY_ACTIONS,
+}: FormActionsProps) {
   const isWaiting = !canSend && !isPending;
   return (
     <>
@@ -241,7 +261,7 @@ export function FormActions({ isPending, canSend, failure }: FormActionsProps) {
             textStyles({ variant: "bodySmall", tone: "primary" }),
           )}
         >
-          {FAILURE_COPY[failure]}
+          {copy.failures[failure]}
         </p>
       ) : null}
       <button
@@ -252,7 +272,7 @@ export function FormActions({ isPending, canSend, failure }: FormActionsProps) {
         className={buttonStyles({ size: "lg", fullWidth: true, disabled: isWaiting })}
       >
         <span className={buttonLabelStyles({ size: "lg", disabled: isWaiting })}>
-          {isPending ? COPY.submitting : COPY.submit}
+          {isPending ? copy.submitting : copy.submit}
         </span>
       </button>
     </>

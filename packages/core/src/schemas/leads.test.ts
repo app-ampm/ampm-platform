@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { indianPhone, leadEnquiryRequest } from "./leads.js";
+import { accessHelpRequest, indianPhone, leadEnquiryRequest } from "./leads.js";
 
 describe("indianPhone", () => {
   it("normalises Indian formats to E.164 with a +91 default", () => {
@@ -56,5 +56,19 @@ describe("leadEnquiryRequest", () => {
     expect(leadEnquiryRequest.safeParse({ name: "Alice", email: "not-an-email" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("accessHelpRequest (AUTH-04, D-230)", () => {
+  const base = { name: "Priya", email: " Priya@Example.com ", message: "I cannot sign in" };
+
+  it("takes a name, an email to answer at and the message, the email tidied", () => {
+    expect(accessHelpRequest.parse(base).email).toBe("priya@example.com");
+  });
+
+  it("needs the email and a message, and takes nothing else", () => {
+    expect(accessHelpRequest.safeParse({ ...base, email: undefined }).success).toBe(false);
+    expect(accessHelpRequest.safeParse({ ...base, message: "  " }).success).toBe(false);
+    expect(accessHelpRequest.safeParse({ ...base, source: "website" }).success).toBe(false);
   });
 });

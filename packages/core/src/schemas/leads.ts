@@ -123,6 +123,33 @@ export type LeadEnquiryRequest = z.infer<typeof leadEnquiryRequest>;
 export const leadEnquiryResponse = z.object({ firstName: z.string() });
 export type LeadEnquiryResponse = z.infer<typeof leadEnquiryResponse>;
 
+/**
+ * The lead source an access-help request (AUTH-04) files under (D-230): Sales follow it up as a lead,
+ * and the lead funnel leaves it out, since the people asking are often clients or lapsed demos who
+ * cannot sign in, not prospects. Never a campaign key on the public enquiry.
+ */
+export const ACCESS_HELP_SOURCE_KEY = "access_help";
+
+/**
+ * AUTH-04 "Need access? Contact AMPM", from either sign-in screen: who is asking, an email to answer
+ * them at, and what they need. Bot-checked; the answer is the same whoever asks (no account is created,
+ * and nothing says whether one exists).
+ */
+export const accessHelpRequest = z
+  .object({
+    name: enquiryName,
+    email,
+    message: z.string().trim().min(1).max(2000),
+    /** The bot-check token; verified server-side, never stored. */
+    botToken: z.string().max(4096).optional(),
+  })
+  .strict();
+export type AccessHelpRequest = z.infer<typeof accessHelpRequest>;
+
+/** The neutral receipt: the same for everyone, so it reveals nothing about existing accounts. */
+export const accessHelpResponse = z.object({ received: z.literal(true) }).strict();
+export type AccessHelpResponse = z.infer<typeof accessHelpResponse>;
+
 /** A lead created by hand in the workspace (a call, an Instagram DM): source is explicit (AC-01.4). */
 export const leadCreateRequest = z
   .object({

@@ -34,6 +34,7 @@
       "env": {
         "APP_VARIANT": "preview",
         "EXPO_PUBLIC_API_URL": "https://app.ampmverse.com/_api",
+        "EXPO_PUBLIC_SITE_URL": "https://site.ampmverse.com",
         "EXPO_PUBLIC_IDENTITY_PROVIDER": "ampm"
       },
       "android": {
@@ -46,6 +47,7 @@
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://app.ampmverse.com/_api",
+        "EXPO_PUBLIC_SITE_URL": "https://site.ampmverse.com",
         "EXPO_PUBLIC_IDENTITY_PROVIDER": "ampm"
       }
     }

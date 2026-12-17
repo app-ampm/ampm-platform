@@ -1,4 +1,5 @@
 import { ACTIVATION_ERRORS, SIGN_IN_ERRORS } from "@ampm/core";
+import { Linking } from "react-native";
 
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { AmpmActivateScreen } from "./ampm-activate-screen";
@@ -147,6 +148,35 @@ describe("AMPM's own sign-in screen: client and team", () => {
     await openTeamSignIn();
     expect(screen.getByLabelText("Authenticator code")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Client sign-in" })).toBeNull();
+  });
+});
+
+describe("access help under both sign-in cards (AUTH-04, D-230)", () => {
+  const help = () => screen.getByRole("link", { name: "Need access? Contact AMPM" });
+
+  it("opens the website's access-help page from the client card", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    mockSession.current = session({});
+    await renderWithProviders(<AmpmSignInScreen />);
+    await fireEvent.press(help());
+    expect(openURL).toHaveBeenCalledWith("http://localhost:3417/access-help");
+    openURL.mockRestore();
+  });
+
+  it("stays on the client's code step and on every staff step", async () => {
+    mockSession.current = session({ phase: { kind: "totpCode" } });
+    mockClient.current = clientSignIn({
+      phone: "9876543210",
+      sent: { expiresInSeconds: 300, resendAfterSeconds: 30 },
+    });
+    await renderWithProviders(<AmpmSignInScreen />);
+    expect(help()).toBeOnTheScreen();
+  });
+
+  it("sits under the staff card", async () => {
+    mockSession.current = session({});
+    await openTeamSignIn();
+    expect(help()).toBeOnTheScreen();
   });
 });
 

@@ -122,9 +122,11 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "leads",
     audiences: ["staff"],
     label: "Leads and demos",
-    description: "Website enquiries, demo requests, follow-ups and questions from demos.",
+    description:
+      "Website enquiries, demo requests, access-help requests, follow-ups and questions from demos.",
     eventTypes: [
       "crm.enquiry_received",
+      "crm.access_help_received",
       "crm.demo_requested",
       "crm.follow_up_due",
       "crm.demo_contact",

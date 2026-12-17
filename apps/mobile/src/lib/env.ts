@@ -10,6 +10,11 @@ const schema = z.object({
    * authenticator, D-142; clients: a code sent to their mobile, D-147), the production build.
    */
   EXPO_PUBLIC_IDENTITY_PROVIDER: z.enum(["local", "ampm"]).default("local"),
+  /**
+   * The public website's origin (D-230): "Need access? Contact AMPM" on both sign-in screens opens its
+   * access-help page (AUTH-04), which carries the site's bot check. Development: `next dev --port 3417`.
+   */
+  EXPO_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3417"),
   /** Development only: a local access token until the sign-in screens arrive (sprint 2). */
   EXPO_PUBLIC_DEV_ACCESS_TOKEN: z.string().optional(),
   /** "true" on the demo/test deploy so the app shows the demo banner; unset in a real build. */
@@ -26,6 +31,7 @@ const schema = z.object({
 export const env = parseEnv(schema, {
   EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
   EXPO_PUBLIC_IDENTITY_PROVIDER: process.env.EXPO_PUBLIC_IDENTITY_PROVIDER,
+  EXPO_PUBLIC_SITE_URL: process.env.EXPO_PUBLIC_SITE_URL,
   EXPO_PUBLIC_DEV_ACCESS_TOKEN: __DEV__ ? process.env.EXPO_PUBLIC_DEV_ACCESS_TOKEN : undefined,
   EXPO_PUBLIC_DEMO: process.env.EXPO_PUBLIC_DEMO,
 });
