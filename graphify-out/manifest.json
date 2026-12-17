@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797513802.0835142,
-    "seen": 1797514511.545269,
-    "ast_hash": "271140390e907441e07610d3061b4229",
+    "mtime": 1797516175.5958807,
+    "seen": 1797516711.444345,
+    "ast_hash": "e3126321d96d2e2103bc94ea777700f1",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/lib/env.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7677598,
-    "ast_hash": "c028550b1ef17ef21933d9aad715e5da",
+    "mtime": 1797516294.7544198,
+    "seen": 1797516711.4297118,
+    "ast_hash": "bde4721b0bb32d54cca15d6a841d0467",
     "semantic_hash": ""
   },
   "apps/mobile/src/lib/session.ts": {
@@ -3204,9 +3204,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/crm.module.ts": {
-    "mtime": 1797490868.3483205,
-    "seen": 1797491460.303243,
-    "ast_hash": "3b0588202bd5768452c684a22cc0dd30",
+    "mtime": 1797515998.2683272,
+    "seen": 1797516711.3941991,
+    "ast_hash": "4882777673bd917416fab6d0a3655a6c",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/lead-activities.repository.ts": {
@@ -3222,9 +3222,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/lead-enquiry.service.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766974,
-    "ast_hash": "b42a4e1f1edde062a6efb01a9b73cc2d",
+    "mtime": 1797515998.269596,
+    "seen": 1797516711.394377,
+    "ast_hash": "d6e59908c1f46a30a2425d02ce7db211",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/lead-status.ts": {
@@ -3246,9 +3246,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/leads.repository.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766976,
-    "ast_hash": "600e52676830e2d373fcca4eb12d40ba",
+    "mtime": 1797516002.8810189,
+    "seen": 1797516711.394442,
+    "ast_hash": "e780deebd211a0eef188b8bf90b0b786",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/leads.service.ts": {
@@ -3288,9 +3288,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/components/enquiry-fields.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7678232,
-    "ast_hash": "3a31515c6250c9f1e35c1b886b056685",
+    "mtime": 1797516175.5963476,
+    "seen": 1797516711.432197,
+    "ast_hash": "f99cb2c20de4e17f2682418374baf3ff",
     "semantic_hash": ""
   },
   "apps/web/src/components/enquiry-payload.test.ts": {
@@ -3396,21 +3396,21 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-submit-enquiry.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768119,
-    "ast_hash": "aba142ec08385a543c48840480140b24",
+    "mtime": 1797516175.5955591,
+    "seen": 1797516711.444049,
+    "ast_hash": "d5cf8fc87c9cb05de8fda76e6f1242df",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/leads.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768236,
-    "ast_hash": "1f75c158bda27159967a580f5cb47770",
+    "mtime": 1797515947.1200898,
+    "seen": 1797516711.449261,
+    "ast_hash": "ca260180b92126e2a593da0d0a569cdd",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/leads.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768237,
-    "ast_hash": "8a7da1919a54c68c7e67c2915fd3f18b",
+    "mtime": 1797515941.4132893,
+    "seen": 1797516711.4492621,
+    "ast_hash": "a666ba1dc7fec5e6e946f076c21e1881",
     "semantic_hash": ""
   },
   "docs/engineering/build-verification-2026-10-31.md": {
@@ -4926,9 +4926,9 @@
     "semantic_hash": ""
   },
   "deploy/deploy-web.sh": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7679732,
-    "ast_hash": "4f1b7b9fcf3d4a7c65120b84c83d34c6",
+    "mtime": 1797516294.754765,
+    "seen": 1797516711.439487,
+    "ast_hash": "c72d14f1f18d1de3bd2147fd832efd7e",
     "semantic_hash": ""
   },
   "docs/tools/monday_sync_test.py": {
@@ -10182,9 +10182,9 @@
     "semantic_hash": ""
   },
   "apps/api/prisma/seed-reference.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766813,
-    "ast_hash": "63d9511488bf82601b9c1b9df222fd66",
+    "mtime": 1797515972.7274249,
+    "seen": 1797516711.387171,
+    "ast_hash": "524d0fa9acf1f104cc564913f13b9f0d",
     "semantic_hash": ""
   },
   "apps/api/src/app-shutdown.redis.spec.ts": {
@@ -10494,9 +10494,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/eas.json": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767327,
-    "ast_hash": "b9e4f668bc5a336f7d249b93c0637ed5",
+    "mtime": 1797516304.4860923,
+    "seen": 1797516711.408619,
+    "ast_hash": "e5d4c403879807bc2982620932382466",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/forgot-password.tsx": {
@@ -10524,9 +10524,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/auth/ampm-auth-screens.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7674298,
-    "ast_hash": "f06dfd90ddb3568c5250346cad1c8cb9",
+    "mtime": 1797516335.4879408,
+    "seen": 1797516711.4130821,
+    "ast_hash": "7d2b4a552e39f347f209a92af2e4d3a7",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/auth/ampm-client-activation.test.tsx": {
@@ -10542,9 +10542,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/auth/ampm-sign-in-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767431,
-    "ast_hash": "1c17803a0367bae18ea3c995d977e8d2",
+    "mtime": 1797516312.9605277,
+    "seen": 1797516711.413124,
+    "ast_hash": "f332291cb25dc748ceee5cf100523206",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/auth/auth.test-utils.ts": {
@@ -18084,9 +18084,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/notification/topics.ts": {
-    "mtime": 1797513568.4335132,
-    "seen": 1797514511.546965,
-    "ast_hash": "ff9ae8fe09d20240bf6a0ea49ef5545e",
+    "mtime": 1797515941.4135556,
+    "seen": 1797516711.446177,
+    "ast_hash": "dce582733a9c0e887629c6926a293dc0",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/notification-preferences.ts": {
@@ -19533,6 +19533,60 @@
     "mtime": 1797513912.9130452,
     "seen": 1797514511.515054,
     "ast_hash": "4bda768bef432a05fe80bf6ae9b9d16a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/leads/access-help.controller.ts": {
+    "mtime": 1797515998.2398071,
+    "seen": 1797516711.3942,
+    "ast_hash": "8b39f8bdc35e385f1b79a60393c3260a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/leads/access-help.service.ts": {
+    "mtime": 1797515998.2370355,
+    "seen": 1797516711.394201,
+    "ast_hash": "d925c6e4618e15b5bac652737ccd47fb",
+    "semantic_hash": ""
+  },
+  "apps/api/test/access-help.e2e-spec.ts": {
+    "mtime": 1797516066.570717,
+    "seen": 1797516711.4057071,
+    "ast_hash": "418b0ec511f1d32db1d487025f714f2d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/auth/access-help-link.tsx": {
+    "mtime": 1797516304.4892142,
+    "seen": 1797516711.4129548,
+    "ast_hash": "546af486abf69828bbdd3c5ab0a8701a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/(site)/access-help/page.test.tsx": {
+    "mtime": 1797516248.302566,
+    "seen": 1797516711.430893,
+    "ast_hash": "350b9eb82fc8ff183777fcf23f0ba49c",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/(site)/access-help/page.tsx": {
+    "mtime": 1797516211.9613097,
+    "seen": 1797516711.4308941,
+    "ast_hash": "950a478f7b00544d45be815a400401bd",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/access-help/access-help-copy.ts": {
+    "mtime": 1797516211.9517536,
+    "seen": 1797516711.4317062,
+    "ast_hash": "26df5e77d52cc4ac4ef5360465370e52",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/access-help/access-help-form.test.tsx": {
+    "mtime": 1797516248.594242,
+    "seen": 1797516711.431707,
+    "ast_hash": "bcae4661aeb1d2efe973056263fb3d0e",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/access-help/access-help-form.tsx": {
+    "mtime": 1797516232.190818,
+    "seen": 1797516711.4317079,
+    "ast_hash": "d161cfb5492350d3dec91aca5b339f76",
     "semantic_hash": ""
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { ContactPreference, LeadStatus } from "@ampm/core";
+import { ACCESS_HELP_SOURCE_KEY, type ContactPreference, type LeadStatus } from "@ampm/core";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
@@ -269,8 +269,12 @@ export class LeadsRepository {
     return users.map((user) => user.id);
   }
 
+  /** The lead funnel; access-help leads are left out, being people who cannot sign in (D-230). */
   async funnel(from: Date | null, to: Date | null): Promise<FunnelCounts> {
-    const where: Prisma.LeadWhereInput = { deletedAt: null };
+    const where: Prisma.LeadWhereInput = {
+      deletedAt: null,
+      source: { sourceKey: { not: ACCESS_HELP_SOURCE_KEY } },
+    };
     if (from || to) {
       // The window is whole UTC days: `to` is inclusive, so filter strictly before the day after it,
       // never with `lte` on its midnight (a wedding-time-zone funnel is a later refinement).

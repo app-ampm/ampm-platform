@@ -114,6 +114,8 @@ async function seedLeadSources(db: PrismaClient): Promise<void> {
     { sourceKey: "referral", name: "Referral" },
     { sourceKey: "call", name: "Phone call" },
     { sourceKey: "other", name: "Other" },
+    // AUTH-04 access help (D-230); the migration inserts it on boxes where no seed runs.
+    { sourceKey: "access_help", name: "Access help" },
   ];
   for (const source of sources) {
     await db.leadSource.upsert({

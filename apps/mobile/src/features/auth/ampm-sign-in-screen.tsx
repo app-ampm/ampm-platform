@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 
-import { Button, SignInLayout, Text } from "@ampm/ui";
+import { Button, SignInLayout, Stack, Text } from "@ampm/ui";
+import type { ReactNode } from "react";
+import { AccessHelpLink } from "./access-help-link";
 
 import { ClientSignInCard } from "./client-sign-in-card";
 import { SignInHero } from "./sign-in-hero";
@@ -36,6 +38,16 @@ function AudienceSwitch({ label, hint, direction, onPress }: AudienceSwitchProps
   );
 }
 
+/** Under the card: the switch to the other sign-in when the step offers it, and access help (AUTH-04). */
+function SignInAside({ children }: { readonly children?: ReactNode }) {
+  return (
+    <Stack gap={2}>
+      {children}
+      <AccessHelpLink />
+    </Stack>
+  );
+}
+
 interface ClientSignInScreenProps {
   readonly signIn: AmpmClientSignIn;
   readonly onTeamSignIn: () => void;
@@ -51,14 +63,16 @@ function ClientSignInScreen({ signIn, onTeamSignIn }: ClientSignInScreenProps) {
       card={<ClientSignInCard signIn={signIn} />}
       // The code step has its own way back (Change); the switch belongs with the mobile form.
       aside={
-        signIn.sent ? undefined : (
-          <AudienceSwitch
-            label="AMPM team sign-in"
-            hint="Sign in with your work email, password and authenticator"
-            direction="forward"
-            onPress={onTeamSignIn}
-          />
-        )
+        <SignInAside>
+          {signIn.sent ? null : (
+            <AudienceSwitch
+              label="AMPM team sign-in"
+              hint="Sign in with your work email, password and authenticator"
+              direction="forward"
+              onPress={onTeamSignIn}
+            />
+          )}
+        </SignInAside>
       }
       footer="No sign-up · AMPM sets up every account"
     />
@@ -87,14 +101,16 @@ export function AmpmSignInScreen() {
         router.push("/forgot-password");
       }}
       aside={
-        team.phase.kind === "credentials" ? (
-          <AudienceSwitch
-            label="Client sign-in"
-            hint="Sign in with your mobile and a one-time code"
-            direction="back"
-            onPress={() => setAudience("client")}
-          />
-        ) : undefined
+        <SignInAside>
+          {team.phase.kind === "credentials" ? (
+            <AudienceSwitch
+              label="Client sign-in"
+              hint="Sign in with your mobile and a one-time code"
+              direction="back"
+              onPress={() => setAudience("client")}
+            />
+          ) : null}
+        </SignInAside>
       }
     />
   );
