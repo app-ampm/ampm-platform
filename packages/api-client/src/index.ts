@@ -100,12 +100,12 @@ export {
 } from "./hooks/use-cursor-list";
 export { useDemoSignIn, useDevInviteSignIn, useDevLogin } from "./hooks/use-dev-login";
 export { useCreateDemoClient, useRequestDevOtp, useVerifyDevOtp } from "./hooks/use-dev-otp";
-export { useActivate } from "./hooks/use-activate";
-export type { ActivateVariables } from "./hooks/use-activate";
+export * from "./hooks/use-activate"; // useActivate and ActivateVariables
 export { PLANS_QUERY_KEY, usePlans } from "./hooks/use-plans";
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
 export { useVerifyPayment } from "./hooks/use-verify-payment";
+export * from "./hooks/use-portal-plan"; // the client's own plan and receipts (D-217)
 export { HOTELS_QUERY_KEY, useHotels } from "./hooks/use-hotels";
 export { hotelQueryKey, useHotel } from "./hooks/use-hotel";
 export { SAVED_HOTELS_QUERY_KEY, useSavedHotels } from "./hooks/use-saved-hotels";

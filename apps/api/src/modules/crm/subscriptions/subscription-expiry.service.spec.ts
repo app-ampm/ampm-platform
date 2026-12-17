@@ -12,12 +12,13 @@ import type { NotificationService } from "../../admin/notification/notification.
 import type { StaffAlertRecipients } from "../../admin/notification/staff-alert-recipients.js";
 import { SubscriptionExpiryService } from "./subscription-expiry.service.js";
 import { SubscriptionNotices } from "./subscription-notices.js";
+import type { SubscriptionTermsRepository } from "./subscription-terms.repository.js";
 import type { SubscriptionsRepository } from "./subscriptions.repository.js";
 
 const REF = { id: "sub-1", accountId: "account-1" };
 
 /** One subscription in `status`, due for expiry or for the notice as asked; the repository CASes it. */
-function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
+function harness(start: SubscriptionStatus, due: "expiry" | "notice", renewed = false) {
   let status = start;
   const record = vi.fn(async (_event: { before?: unknown; after?: unknown }) => undefined);
   const subscriptions = {
@@ -36,12 +37,15 @@ function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
       suppressed: false,
     }),
   );
+  const invalidateEntitlements = vi.fn();
+  const terms = { hasLaterTerm: vi.fn(async () => renewed) };
   const service = new SubscriptionExpiryService(
     subscriptions as unknown as SubscriptionsRepository,
+    terms as unknown as SubscriptionTermsRepository,
     { record } as unknown as AuditService,
     new SubscriptionNotices(
       subscriptions as unknown as SubscriptionsRepository,
-      { invalidateEntitlements: vi.fn() } as unknown as PrincipalService,
+      { invalidateEntitlements } as unknown as PrincipalService,
       { queue } as unknown as NotificationService,
       { ids: vi.fn(async () => ["finance-1"]) } as unknown as StaffAlertRecipients,
       { info: vi.fn(), warn: vi.fn() } as unknown as AppLogger,
@@ -54,7 +58,7 @@ function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
   );
   const audited = () => record.mock.calls.map(([event]) => [event.before, event.after]);
   const told = () => queue.mock.calls.map(([n]) => [n.recipientId, n.templateKey, n.entityId]);
-  return { service, audited, told, current: () => status };
+  return { service, audited, told, invalidateEntitlements, current: () => status };
 }
 
 describe("SubscriptionExpiryService moves (permission-matrix §7, D-202)", () => {
@@ -95,5 +99,17 @@ describe("SubscriptionExpiryService moves (permission-matrix §7, D-202)", () =>
       ["client-1", "subscription.expired", "client-1"],
       ["sales-1", "subscription.expired.sales", "account-1"],
     ]);
+  });
+
+  it("stays quiet when the client has already renewed, refreshing access only (D-217)", async () => {
+    const expiring = harness("active", "notice", true);
+    await expiring.service.runSweep();
+    expect(expiring.current()).toBe("expiring");
+    expect(expiring.told()).toEqual([]);
+    const expired = harness("expiring", "expiry", true);
+    await expired.service.runSweep();
+    expect(expired.current()).toBe("expired");
+    expect(expired.told()).toEqual([]);
+    expect(expired.invalidateEntitlements).toHaveBeenCalledWith("client-1");
   });
 });

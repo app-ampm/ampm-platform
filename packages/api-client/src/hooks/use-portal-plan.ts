@@ -1,0 +1,33 @@
+import { useQuery } from "@tanstack/react-query";
+import { portalPaymentList, portalPlan, type PortalPaymentList, type PortalPlan } from "@ampm/core";
+
+import { useApiClient } from "../provider";
+
+/** The client's own plan and receipts; a completed payment invalidates both (D-217). */
+export const PORTAL_PLAN_QUERY_KEY = ["crm", "portal", "plan"] as const;
+export const PORTAL_PAYMENTS_QUERY_KEY = ["crm", "portal", "payments"] as const;
+
+/**
+ * The client's own plan (`GET /crm/portal/plan`, CP-01 and CP-11): the term covering today, a renewal
+ * waiting to start, and whether to offer Renew.
+ *
+ * @example
+ * const plan = usePortalPlan();
+ * if (plan.data?.renewable) showRenew();
+ */
+export function usePortalPlan() {
+  const api = useApiClient();
+  return useQuery<PortalPlan>({
+    queryKey: PORTAL_PLAN_QUERY_KEY,
+    queryFn: ({ signal }) => api.get("/crm/portal/plan", portalPlan, signal),
+  });
+}
+
+/** The client's own receipts, newest first (`GET /crm/portal/payments`, CP-11). */
+export function usePortalPayments() {
+  const api = useApiClient();
+  return useQuery<PortalPaymentList>({
+    queryKey: PORTAL_PAYMENTS_QUERY_KEY,
+    queryFn: ({ signal }) => api.get("/crm/portal/payments", portalPaymentList, signal),
+  });
+}

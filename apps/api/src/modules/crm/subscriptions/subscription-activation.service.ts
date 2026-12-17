@@ -18,6 +18,7 @@ import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository } from "./plans.repository.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionNotices } from "./subscription-notices.js";
+import { SubscriptionTermsRepository } from "./subscription-terms.repository.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
 
@@ -61,6 +62,7 @@ interface ActivationInput {
 export class SubscriptionActivationService implements OnModuleInit {
   constructor(
     private readonly subscriptions: SubscriptionsRepository,
+    private readonly terms: SubscriptionTermsRepository,
     private readonly payments: PaymentsRepository,
     private readonly plans: PlansRepository,
     private readonly webhookEvents: WebhookEventsRepository,
@@ -119,6 +121,22 @@ export class SubscriptionActivationService implements OnModuleInit {
     );
   }
 
+  /**
+   * The term a payment starts (D-217): now, or, for a renewal paid while another term on the account
+   * still runs, the end of that term, so no paid day is lost. Its length is the plan's term.
+   */
+  private async termOf(
+    sub: { id: string; accountId: string; planId: string },
+    now: Date,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ startsAt: Date; endsAt: Date | null }> {
+    const runningEnd = await this.terms.runningEnd(sub.accountId, sub.id, tx);
+    const startsAt = runningEnd !== null && runningEnd > now ? runningEnd : now;
+    const termDays = await this.plans.termDaysById(sub.planId, tx);
+    const endsAt = termDays != null ? new Date(startsAt.getTime() + termDays * DAY_MS) : null;
+    return { startsAt, endsAt };
+  }
+
   async activateByProviderRef(input: ActivationInput): Promise<ActivationResult> {
     const now = new Date();
     const result = await this.prisma.$transaction((tx) => this.activateInTx(input, now, tx));
@@ -151,11 +169,10 @@ export class SubscriptionActivationService implements OnModuleInit {
     }
     // §7: the System on a captured payment, or FA, SM or SA recording one; a refusal rolls it all back.
     assertSubscriptionMove(requestContext.principal(), sub.status, "active");
-    const termDays = await this.plans.termDaysById(sub.planId, tx);
-    const endsAt = termDays != null ? new Date(now.getTime() + termDays * DAY_MS) : null;
+    const term = await this.termOf({ ...sub, id: payment.relatedId }, now, tx);
     const count = await this.subscriptions.activate(
       payment.relatedId,
-      { startsAt: now, endsAt, activationSource: input.source, activatedByUserId: input.actorId },
+      { ...term, activationSource: input.source, activatedByUserId: input.actorId },
       tx,
     );
     if (count !== 1) return none;
