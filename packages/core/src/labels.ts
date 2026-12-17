@@ -1,4 +1,6 @@
 import { hotelRateItemType, type HotelRateItemType } from "./schemas/hotel-rates.js";
+import type { EntitlementModule } from "./schemas/identity.js";
+import type { BillingType, PlanType } from "./schemas/plans.js";
 
 /*
  * Canonical display labels for enums shared across features (code.md reuse), framework-free so each app
@@ -44,4 +46,46 @@ export function ratePercentLabel(item: {
   const low = item.amount.minor / 100;
   const high = item.amountMax ? item.amountMax.minor / 100 : low;
   return high === low ? `${low}%` : `${low}–${high}%`;
+}
+
+const ENTITLEMENT_MODULE_LABEL: Record<EntitlementModule, string> = {
+  hotel_discovery: "Hotel discovery",
+  saved_hotels: "Saved hotels",
+  hotel_assistance: "Hotel assistance",
+  wedding_workspace: "Wedding workspace",
+  client_finance: "Budget and invoices",
+  guests_rsvp: "Guests and RSVP",
+  menus: "Menus",
+  support: "Support",
+  live_chat: "Live chat",
+};
+
+/**
+ * A module as a plan's inclusions name it ("Hotel discovery"): the client's plan cards, the public
+ * plans page (PUB-07) and the Super Admin's plan editor (TW-92) all read this one copy.
+ */
+export function entitlementModuleLabel(module: EntitlementModule): string {
+  return ENTITLEMENT_MODULE_LABEL[module];
+}
+
+const BILLING_TYPE_LABEL: Record<BillingType, string> = {
+  one_time: "One-time",
+  recurring: "Recurring",
+};
+
+/** A plan's billing ("One-time"). */
+export function billingTypeLabel(billing: BillingType): string {
+  return BILLING_TYPE_LABEL[billing];
+}
+
+const PLAN_TYPE_LABEL: Record<PlanType, string> = {
+  hotel_discovery: "Hotel discovery",
+  trial: "Trial",
+  demo: "Demo",
+  package: "Package",
+};
+
+/** A plan's type ("Package"). */
+export function planTypeLabel(type: PlanType): string {
+  return PLAN_TYPE_LABEL[type];
 }

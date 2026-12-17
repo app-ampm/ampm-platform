@@ -4,6 +4,7 @@ import type { Href } from "expo-router";
 export type AdminSectionKey =
   | "users"
   | "roles"
+  | "plans"
   | "notifications"
   | "notification-templates"
   | "configuration"
@@ -41,6 +42,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Roles",
     title: "Roles and permissions",
     subtitle: "Every role and exactly what it can do",
+  },
+  {
+    key: "plans",
+    href: "/admin/plans",
+    label: "Plans",
+    title: "Plans and packages",
+    subtitle: "The plans clients buy: price, term, modules, on sale or retired",
   },
   {
     key: "notifications",

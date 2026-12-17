@@ -3,7 +3,7 @@ import { entitlementModule, type PlanModuleView, type PlanPublicView } from "@am
 import { toClientMoney } from "../../../common/money.js";
 import type { PlanModuleRow, PlanRow } from "./plans.repository.js";
 
-function toPlanModuleView(row: PlanModuleRow): PlanModuleView {
+export function toPlanModuleView(row: PlanModuleRow): PlanModuleView {
   // The stored module key must be an entitlement module; a stray value is a 500 (a bad plan row),
   // never a silent cast (code.md), matching how the serialiser treats any stored row it cannot model.
   return { moduleKey: entitlementModule.parse(row.moduleKey), accessLevel: row.accessLevel };
@@ -20,6 +20,7 @@ export function toPlanPublicView(row: PlanRow): PlanPublicView {
     price: toClientMoney(row.priceAmount),
     termDays: row.termDays,
     trialDays: row.trialDays,
+    termsVersion: row.termsVersion,
     modules: row.modules.map(toPlanModuleView),
   };
 }

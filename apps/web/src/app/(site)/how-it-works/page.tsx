@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { HowItWorksPage } from "@/features/how-it-works/how-it-works-page";
-import { fetchPlanPrice } from "@/features/how-it-works/plan-price";
+import { fetchActivePlans } from "@/features/how-it-works/plan-price";
 
 export const metadata: Metadata = {
   title: "How it works · AMPM",
@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * PUB-02 + PUB-07, how it works and the plans (W2). Hotel discovery's price is configuration, read from
- * the public plan catalogue as the page renders; without an answer the stage shows its terms alone.
+ * PUB-02 + PUB-07, how it works and the plans (W2). The plans on sale and hotel discovery's price are
+ * configuration (TW-92), read from the public plan catalogue as the page renders; without an answer
+ * the stage shows its terms alone and the plans are on request.
  */
 export default async function Page() {
-  const discoveryPrice = await fetchPlanPrice("hotel_discovery");
-  return <HowItWorksPage planPrices={{ hotel_discovery: discoveryPrice }} />;
+  return <HowItWorksPage plans={await fetchActivePlans()} />;
 }

@@ -1,4 +1,4 @@
-import type { BillingType, EntitlementModule, MeResponse } from "@ampm/core";
+import { billingTypeLabel, entitlementModuleLabel, type MeResponse } from "@ampm/core";
 
 /** The first word of the principal's name for the "Hello, Ananya" eyebrow; null when the name is blank. */
 export function firstName(name: string): string | null {
@@ -30,32 +30,11 @@ export function hasHotelAssistance(me: MeResponse): boolean {
   return me.entitlements.modules.includes("hotel_assistance");
 }
 
-const MODULE_LABEL: Record<EntitlementModule, string> = {
-  hotel_discovery: "Hotel discovery",
-  saved_hotels: "Saved hotels",
-  hotel_assistance: "Hotel assistance",
-  wedding_workspace: "Wedding workspace",
-  client_finance: "Budget and invoices",
-  guests_rsvp: "Guests and RSVP",
-  menus: "Menus",
-  support: "Support",
-  live_chat: "Live chat",
-};
-
-/** What a plan module is called on the plan card's "included" list. */
-export function moduleLabel(module: EntitlementModule): string {
-  return MODULE_LABEL[module];
-}
-
-const BILLING_LABEL: Record<BillingType, string> = {
-  one_time: "One-time",
-  recurring: "Recurring",
-};
+/** What a plan module is called on the plan card's "included" list (one copy, in @ampm/core). */
+export const moduleLabel = entitlementModuleLabel;
 
 /** The plan's billing as its chip reads it ("One-time"). */
-export function billingLabel(billing: BillingType): string {
-  return BILLING_LABEL[billing];
-}
+export const billingLabel = billingTypeLabel;
 
 /** A plan's term as the card states it ("30 days from payment"). */
 export function termLabel(days: number): string {

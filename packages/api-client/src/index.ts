@@ -101,7 +101,7 @@ export {
 export { useDemoSignIn, useDevInviteSignIn, useDevLogin } from "./hooks/use-dev-login";
 export { useCreateDemoClient, useRequestDevOtp, useVerifyDevOtp } from "./hooks/use-dev-otp";
 export * from "./hooks/use-activate"; // useActivate and ActivateVariables
-export { PLANS_QUERY_KEY, usePlans } from "./hooks/use-plans";
+export * from "./hooks/use-plan-admin"; // plan administration (TW-92) and the public catalogue
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
 export { useVerifyPayment } from "./hooks/use-verify-payment";

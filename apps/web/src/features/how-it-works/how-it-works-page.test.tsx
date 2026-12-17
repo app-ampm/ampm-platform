@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import type { PlanPublicView } from "@ampm/core";
+
 import { COMPARISON_ROWS, FAQ_ITEMS, STAGE_PLANS } from "./how-it-works-content";
 import { HowItWorksPage } from "./how-it-works-page";
 
@@ -14,10 +16,23 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#x27;");
 }
 
+const DISCOVERY: PlanPublicView = {
+  id: "01a1b268-cb1c-71e3-8582-38b042d8fc3f",
+  planKey: "discovery",
+  name: "Hotel Discovery",
+  planType: "hotel_discovery",
+  billingType: "one_time",
+  price: { minor: 5_000_000, currency: "INR" },
+  termDays: 30,
+  trialDays: null,
+  termsVersion: "2026-11",
+  modules: [{ moduleKey: "hotel_discovery", accessLevel: "full" }],
+};
+
 /** PUB-02 + PUB-07 rendered as the server sends it: the mock's copy, its plans and its links. */
 describe("how it works page", () => {
-  // The price comes from the plan catalogue at render time (plan-price.ts); here it is the seed's.
-  const html = renderToStaticMarkup(<HowItWorksPage planPrices={{ hotel_discovery: "₹50,000" }} />);
+  // The plans come from the public catalogue at render time (plan-price.ts); here, the seed's plan.
+  const html = renderToStaticMarkup(<HowItWorksPage plans={[DISCOVERY]} />);
 
   it("opens with the hero heading, the gold words emphasised", () => {
     expect(html).toMatch(/<h1 [^>]*id="how-it-works-heading"/);
@@ -29,7 +44,8 @@ describe("how it works page", () => {
   it("shows the three stages in order, with the price on hotel discovery only", () => {
     const titles = [...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]);
     expect(titles.slice(0, 3)).toEqual(STAGE_PLANS.map((stage) => stage.title));
-    expect(html.match(/₹50,000/g)).toHaveLength(1);
+    // Once on the discovery stage, once on the plan's own card.
+    expect(html.match(/₹50,000/g)).toHaveLength(2);
     expect(html.match(/>What you get<\/h3>/g)).toHaveLength(3);
     expect(html.match(/>What AMPM does<\/h3>/g)).toHaveLength(3);
     for (const stage of STAGE_PLANS)
@@ -37,12 +53,21 @@ describe("how it works page", () => {
         expect(html).toContain(`>${escapeHtml(item)}</li>`);
   });
 
-  it("leaves the price out, terms kept, when the catalogue could not say", () => {
-    const withoutPrice = renderToStaticMarkup(
-      <HowItWorksPage planPrices={{ hotel_discovery: null }} />,
-    );
+  it("leaves the price out, terms kept, and puts plans on request when the catalogue could not say", () => {
+    const withoutPrice = renderToStaticMarkup(<HowItWorksPage plans={null} />);
     expect(withoutPrice).not.toContain("₹");
     expect(withoutPrice).toContain("One month from the day it activates.");
+    expect(withoutPrice).toContain("Plans on request.");
+    expect(renderToStaticMarkup(<HowItWorksPage plans={[]} />)).toContain("Plans on request.");
+  });
+
+  it("gives each plan on sale a card: price, term, inclusions and its terms version", () => {
+    expect(html).toMatch(/<section aria-labelledby="plans-heading"/);
+    expect(html).toContain(">Hotel Discovery</h3>");
+    expect(html).toContain("One-time · 30 days from payment");
+    expect(html).toContain(">Hotel discovery</li>");
+    expect(html).toMatch(/href="\/terms">Terms, version (<!-- -->)?2026-11<\/a>/);
+    expect(html).not.toContain("Plans on request.");
   });
 
   it("compares the stages in a table named by its heading, each mark spoken as a word", () => {
