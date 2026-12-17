@@ -171,18 +171,26 @@ function AppLinks({ links }: { readonly links: readonly AppLink[] }) {
 
 const FIELD_NOTES: AppLink = { title: "Field notes", href: "/field-notes" };
 const GALLERY: AppLink = { title: "Component gallery", href: "/gallery" };
+const PREFERENCES: AppLink = {
+  title: "Notification preferences",
+  href: "/account/notification-preferences",
+};
 
 /**
  * The More list's pages for this person: a client's or demo prospect's own notifications first, with
  * the unread count (P10's "Notifications 3", CP-39, D-210); the field notes for staff whose roles open
- * Tasks; the component gallery.
+ * Tasks; everyone's notification preferences (D-212); the component gallery.
  */
 function useAppLinks(me: MeResponse): readonly AppLink[] {
   const unread = useClientUnreadCount();
   if (audienceOf(me.principal.type) === "client") {
-    return [{ title: "Notifications", href: "/account/notifications", badge: unread }, GALLERY];
+    return [
+      { title: "Notifications", href: "/account/notifications", badge: unread },
+      PREFERENCES,
+      GALLERY,
+    ];
   }
-  return hasStaffArea(me, "tasks") ? [FIELD_NOTES, GALLERY] : [GALLERY];
+  return hasStaffArea(me, "tasks") ? [FIELD_NOTES, PREFERENCES, GALLERY] : [PREFERENCES, GALLERY];
 }
 
 /**

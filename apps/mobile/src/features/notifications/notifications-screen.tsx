@@ -112,8 +112,8 @@ function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
 /**
  * CP-39's notifications (W2 slice 2b, D-210): a client's or demo prospect's own in-app notices, read and
  * unread, grouped by day, newest first. Opening one marks it read and goes to what it is about; "Mark
- * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count; the preferences half of
- * CP-39 is slice 2c.
+ * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count;
+ * Preferences opens CP-39's other half, how each topic reaches them (D-212).
  */
 export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const router = useRouter();
@@ -127,6 +127,16 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
           title="Notifications"
           onBack={() => router.back()}
           trailing={<MarkAllRead />}
+          actions={
+            <Button
+              variant="glass"
+              size="sm"
+              onPress={() => router.push("/account/notification-preferences")}
+              testID="notices-preferences"
+            >
+              Preferences
+            </Button>
+          }
         />
       }
     >
