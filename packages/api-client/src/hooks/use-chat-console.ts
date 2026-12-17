@@ -1,13 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   chatConsoleView,
   conversationContextView,
+  conversationEnquiryResponse,
   type ChatConsoleView,
   type ConversationContextView,
+  type ConversationEnquiryRequest,
+  type ConversationEnquiryResponse,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
 import { CHAT_QUERY_KEY } from "./chat-keys";
+import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
 
 /**
  * The staff chat console's settings (TW-98, D-223): the canned replies and the minutes after which an
@@ -42,5 +46,32 @@ export function useConversationContext(id: string | null) {
         signal,
       ),
     enabled: id !== null,
+  });
+}
+
+/**
+ * Turn into a request (TW-98, W4 slice 4e, D-225): staff raise a hotel-assistance enquiry from a
+ * client's message. The chat and the staff enquiry lists refetch, so the link and the new enquiry show.
+ *
+ *   raise.mutate({ id, messageId, enquiry: { hotelId, dateFrom, dateTo, guestEstimate: 200 } });
+ */
+export function useRaiseChatEnquiry() {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<
+    ConversationEnquiryResponse,
+    Error,
+    { readonly id: string } & ConversationEnquiryRequest
+  >({
+    mutationFn: ({ id, ...body }) =>
+      api.request(`/chat/conversations/${encodeURIComponent(id)}/enquiry`, {
+        method: "POST",
+        body,
+        schema: conversationEnquiryResponse,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+    },
   });
 }

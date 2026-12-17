@@ -15,21 +15,16 @@ import {
 import type { Entitlements } from "@ampm/policy";
 
 import { AppLogger } from "../../common/logger.service.js";
-import { moneyToDecimalString } from "../../common/money.js";
 import { PrismaService } from "../../db/prisma.service.js";
-import { Prisma } from "../../generated/prisma/client.js";
 import { EventBus } from "../../jobs/event-bus.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
-import {
-  EnquiriesRepository,
-  type EnquiryRow,
-  type EnquiryWriteData,
-} from "./enquiries.repository.js";
+import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { toEnquiryClientDetailView, toEnquiryClientView } from "./enquiries.view.js";
 import { isTerminalEnquiry } from "./enquiry-status.js";
 
@@ -50,6 +45,7 @@ export class EnquiriesClientService {
     private readonly prisma: PrismaService,
     private readonly logger: AppLogger,
     private readonly notices: EnquiryNotices,
+    private readonly creator: EnquiryCreator,
   ) {}
 
   async requestAssistance(
@@ -73,32 +69,15 @@ export class EnquiriesClientService {
     }
     // A client may only enquire about a hotel they can actually reach (Module D → C via the C service).
     await this.hotels.requireHotelInReach(ent.hotelReach, request.hotelId);
-    const open = await this.enquiries.findOpenForAccountHotel(accountId, request.hotelId);
-    if (open) return { kind: "enquiry", enquiry: toEnquiryClientView(open) }; // idempotent (AC-26)
-    const row = await this.createIdempotent(accountId, userId, request);
+    // One open enquiry per account and hotel (AC-26): an open one comes back rather than a second.
+    const { row } = await this.creator.submit({
+      accountId,
+      requesterId: userId,
+      actorId: userId,
+      request,
+      summary: null,
+    });
     return { kind: "enquiry", enquiry: toEnquiryClientView(row) };
-  }
-
-  /**
-   * Create the enquiry, treating the partial-unique-index violation — a concurrent double-submit for the
-   * same account+hotel (AC-26.1, the double-click the read-then-create cannot catch) — as an idempotent
-   * hit: re-read and return the enquiry the racing request created, so one record results, not two.
-   */
-  private async createIdempotent(
-    accountId: string,
-    userId: string,
-    request: HotelEnquiryCreateRequest,
-  ): Promise<EnquiryRow> {
-    try {
-      const row = await this.create(accountId, userId, request);
-      await this.notices.submitted(row.id); // Flow 2: the Hotel team's queue (D-203)
-      return row;
-    } catch (error) {
-      if (!isOpenEnquiryConflict(error)) throw error;
-      const existing = await this.enquiries.findOpenForAccountHotel(accountId, request.hotelId);
-      if (!existing) throw error;
-      return existing;
-    }
   }
 
   async listOwn(
@@ -181,34 +160,6 @@ export class EnquiriesClientService {
     });
   }
 
-  private async create(
-    accountId: string,
-    userId: string,
-    request: HotelEnquiryCreateRequest,
-  ): Promise<EnquiryRow> {
-    return this.prisma.$transaction(async (tx) => {
-      const row = await this.enquiries.create(
-        buildEnquiryWrite(accountId, userId, request),
-        userId,
-        tx,
-      );
-      await this.events.create(
-        {
-          enquiryId: row.id,
-          eventType: "submitted",
-          occurredAt: new Date(),
-          userId,
-          summary: null,
-          internalOnly: false,
-          documentId: null,
-        },
-        userId,
-        tx,
-      );
-      return row;
-    });
-  }
-
   private async requireOwn(id: string, accountId: string): Promise<EnquiryRow> {
     const row = await this.enquiries.findByIdForAccount(id, accountId);
     if (!row) throw errors.notFound();
@@ -230,34 +181,4 @@ export class EnquiriesClientService {
     if (!accountId) throw errors.notFound();
     return accountId;
   }
-}
-
-/** The one-open-enquiry-per-account+hotel partial unique index was violated (a concurrent double-submit). */
-function isOpenEnquiryConflict(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
-
-function buildEnquiryWrite(
-  accountId: string,
-  userId: string,
-  request: HotelEnquiryCreateRequest,
-): EnquiryWriteData {
-  return {
-    accountId,
-    hotelId: request.hotelId,
-    requestedByUserId: userId,
-    status: "submitted",
-    dateFrom: new Date(request.dateFrom),
-    dateTo: new Date(request.dateTo),
-    datesFlexible: request.datesFlexible,
-    guestEstimate: request.guestEstimate,
-    roomsRequired: request.roomsRequired,
-    budgetAmountMin: request.budgetMin ? moneyToDecimalString(request.budgetMin) : null,
-    budgetAmountMax: request.budgetMax ? moneyToDecimalString(request.budgetMax) : null,
-    budgetCurrency: request.budgetMin?.currency ?? request.budgetMax?.currency ?? "INR",
-    functionsSummary: request.functionsSummary,
-    contactPreference: request.contactPreference,
-    notesClient: request.notesClient,
-    submittedAt: new Date(),
-  };
 }

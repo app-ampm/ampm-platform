@@ -11,6 +11,7 @@ import type { useChatThread } from "@/features/chat/use-chat-thread";
 import { CannedReplies } from "./canned-replies";
 import { ConsoleAssign } from "./console-assign";
 import { holderLabel, queueChip } from "./console.format";
+import { RaiseEnquiryAction } from "./raise-enquiry-action";
 
 export type ConsoleThreadState = ReturnType<typeof useChatThread>;
 
@@ -37,6 +38,7 @@ export function ConsoleThreadHeading({
       <Row gap={2} align="center" wrap>
         <StatusChip label={chip.label} tone={chip.tone} size="sm" />
         <ConsoleAssign conversation={conversation} />
+        <RaiseEnquiryAction conversation={conversation} />
         {conversation.status !== "closed" ? (
           <Button
             variant="ghost"

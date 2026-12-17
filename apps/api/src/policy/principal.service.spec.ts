@@ -33,6 +33,9 @@ class FakeRepository extends PrincipalRepository {
   findByIdentitySubject(subject: string): Promise<PrincipalRecord | null> {
     return Promise.resolve(this.records.find((r) => r.email === `${subject}@example.com`) ?? null);
   }
+  findById(userId: string): Promise<PrincipalRecord | null> {
+    return Promise.resolve(this.records.find((r) => r.id === userId) ?? null);
+  }
   touchLastLogin(userId: string): Promise<void> {
     this.touched.push(userId);
     return Promise.resolve();

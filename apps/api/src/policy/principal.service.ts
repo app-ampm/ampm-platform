@@ -109,6 +109,20 @@ export class PrincipalService {
     return { type: record.userType, entitlements, ...base };
   }
 
+  /**
+   * What a client user is entitled to, as their own sign-in would resolve it (cached alike): for staff
+   * deciding on a client's behalf, so they cannot open for the client what the client could not
+   * (raising a hotel enquiry from chat, D-225). Null for anyone not an active client.
+   *
+   * @example
+   * const ent = await this.principals.clientEntitlements(requesterId); // ent?.modules
+   */
+  async clientEntitlements(userId: string): Promise<Entitlements | null> {
+    const record = await this.repository.findById(userId);
+    if (!record || record.userType !== "client" || record.status !== "active") return null;
+    return this.entitlementsFor(record);
+  }
+
   invalidateEntitlements(userId: string): void {
     this.entitlements.invalidate(userId);
   }
