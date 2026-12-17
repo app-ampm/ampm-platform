@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { PrismaService } from "../../../db/prisma.service.js";
-import { Prisma, type WebhookEventStatus } from "../../../generated/prisma/client.js";
+import { PrismaService } from "../../db/prisma.service.js";
+import { Prisma, type WebhookEventStatus } from "../../generated/prisma/client.js";
 
 export interface WebhookEventWriteData {
   readonly provider: string;
@@ -29,8 +29,9 @@ export interface WebhookEventStore {
 }
 
 /**
- * The raw provider-webhook store (api.md: "store the raw event"). Its unique (provider, event_id)
- * makes a redelivery a no-op at ingest; only signature-verified events are ever stored.
+ * The raw provider-webhook store (api.md: "store the raw event"), shared by every provider's webhook
+ * (Razorpay's payments, Resend's email delivery, D-213). Its unique (provider, event_id) makes a
+ * redelivery a no-op at ingest; only signature-verified events are ever stored.
  */
 @Injectable()
 export class WebhookEventsRepository {
@@ -66,10 +67,27 @@ export class WebhookEventsRepository {
     });
   }
 
+  /** A stored event's payload, for the job that applies it; null for an unknown id. */
+  async payloadOf(id: string): Promise<Prisma.JsonValue | null> {
+    const row = await this.prisma.webhookEvent.findUnique({
+      where: { id },
+      select: { payload: true },
+    });
+    return row ? row.payload : null;
+  }
+
   async markProcessed(id: string): Promise<void> {
     await this.prisma.webhookEvent.update({
       where: { id },
       data: { status: "processed", processedAt: new Date() },
+    });
+  }
+
+  /** A verified event the provider sends that AMPM has nothing to do with (e.g. an email opened). */
+  async markIgnored(id: string): Promise<void> {
+    await this.prisma.webhookEvent.update({
+      where: { id },
+      data: { status: "ignored", processedAt: new Date() },
     });
   }
 

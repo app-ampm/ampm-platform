@@ -169,6 +169,32 @@ describe("NotificationService", () => {
     expect(list.items.every((item) => !("data" in item))).toBe(true);
   });
 
+  it("never emails an address on the suppression list, whatever its case (D-213)", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.recipientEmailValue = "Bounced@Example.com";
+    repo.suppressed.add("bounced@example.com");
+    const sent: NotificationDelivery[] = [];
+    const service = makeService(repo, {
+      adapter: {
+        async send(delivery) {
+          sent.push(delivery);
+          return { providerRef: "nope" };
+        },
+      },
+    });
+    const result = await service.queue({
+      recipientType: "user",
+      recipientId: "user-1",
+      channel: "email",
+      eventType: "staff.invited",
+      templateKey: "staff.invite",
+      variables: { name: "Pat", activationUrl: "https://app.example/activate?token=abc" },
+    });
+    if (result.suppressed) throw new Error("unexpected preference suppression");
+    expect(repo.rows.get(result.notificationId)?.status).toBe("failed");
+    expect(sent).toHaveLength(0);
+  });
+
   it("fails closed when the email recipient has no resolvable address", async () => {
     const repo = new FakeNotificationRepository();
     repo.recipientEmailValue = null;

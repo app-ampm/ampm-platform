@@ -18,7 +18,7 @@ import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository } from "./plans.repository.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
-import { WebhookEventsRepository } from "./webhook-events.repository.js";
+import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -98,6 +98,12 @@ export const fields = z.object({
   /** The From address for outgoing email; set to a verified sender in staging/production. */
   EMAIL_FROM: z.string().min(1).default("AMPM <no-reply@localhost>"),
   /**
+   * The signing secret of the Resend webhook that reports bounces and complaints (W2 slice 2d, D-213):
+   * `whsec_` and base64, from Resend's dashboard when the webhook is registered. Optional: without it
+   * the webhook refuses every request and nothing is stored, so a deploy before it is set still starts.
+   */
+  RESEND_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+  /**
    * SMS delivery (D-147): `console` logs only the channel and template (dev, test, and production until a
    * provider is wired); `2factor` or `msg91` sends through that DLT-registered provider.
    */

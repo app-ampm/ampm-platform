@@ -29,7 +29,7 @@ import { SubscriptionReportService } from "./subscription-report.service.js";
 import { SubscriptionsController } from "./subscriptions.controller.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { SubscriptionsService } from "./subscriptions.service.js";
-import { WebhookEventsRepository } from "./webhook-events.repository.js";
+import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
 
 /**
  * Module B — CRM subscriptions (feature 8.3): the public plan catalogue, the purchase that opens a

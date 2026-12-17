@@ -646,6 +646,8 @@ model Notification {
   @@id([id, createdAt])
   @@index([recipientType, recipientId, status])
   @@index([entityType, entityId])
+  /// A provider's delivery report finds its row by the reference the send returned (D-213).
+  @@index([providerRef])
   @@map("notifications")
 }
 
@@ -1091,9 +1093,36 @@ model WebhookEvent {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
+  /// The addresses a Resend event stopped AMPM emailing (D-213).
+  suppressions EmailSuppression[]
+
   @@unique([provider, eventId])
   @@index([providerRef])
   @@map("webhook_events")
+}
+
+/// Why AMPM stopped emailing an address (W2 slice 2d, D-213).
+enum EmailSuppressionReason {
+  bounced
+  complained
+
+  @@map("email_suppression_reason")
+}
+
+/// The addresses AMPM no longer emails (W2 slice 2d, D-213): a permanent bounce or a spam complaint that
+/// Resend reported. The send job checks it before every email and fails the notification instead of
+/// sending. `address` is RESTRICTED-CONTACT, stored lowercased; one row per address, the first report's.
+/// Operational, like `webhook_events`: no soft delete; lifting one is a Super Admin's later tool.
+model EmailSuppression {
+  id             String                 @id @default(uuid(7)) @db.Uuid
+  address        String                 @unique @db.VarChar(320)
+  reason         EmailSuppressionReason
+  webhookEventId String?                @map("webhook_event_id") @db.Uuid
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  webhookEvent WebhookEvent? @relation(fields: [webhookEventId], references: [id])
+
+  @@map("email_suppressions")
 }
 
 /// A sellable paid service beyond the subscription (reference table, Super-Admin editable, data.md §1).
