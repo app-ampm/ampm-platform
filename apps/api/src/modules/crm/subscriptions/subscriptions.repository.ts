@@ -18,9 +18,19 @@ export interface SubscriptionRow {
   readonly trialEndsAt: Date | null;
   readonly autoRenew: boolean;
   readonly activationSource: ActivationSource | null;
+  readonly suspendedAt: Date | null;
+  readonly suspendReason: string | null;
+  readonly cancelledAt: Date | null;
+  readonly cancelReason: string | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
+
+/** The fields a staff or System move writes with the status (D-214). */
+export type SubscriptionMoveData = Pick<
+  Prisma.SubscriptionUpdateManyMutationInput,
+  "suspendedAt" | "suspendReason" | "cancelledAt" | "cancelReason" | "updatedBy"
+>;
 
 export interface SubscriptionWriteData {
   readonly accountId: string;
@@ -57,6 +67,10 @@ const SUBSCRIPTION_FIELDS = {
   trialEndsAt: true,
   autoRenew: true,
   activationSource: true,
+  suspendedAt: true,
+  suspendReason: true,
+  cancelledAt: true,
+  cancelReason: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -131,6 +145,25 @@ export class SubscriptionsRepository {
     });
   }
 
+  /** `pending_payment` subscriptions created before the cutoff with no succeeded payment (D-214). */
+  async findUnpaidBefore(cutoff: Date): Promise<SubscriptionRef[]> {
+    return this.prisma.subscription.findMany({
+      where: { status: "pending_payment", deletedAt: null, createdAt: { lt: cutoff } },
+      select: { id: true, accountId: true },
+    });
+  }
+
+  /** Whether any payment against the subscription has succeeded (a capture the webhook is still applying). */
+  async hasSucceededPayment(
+    subscriptionId: string,
+    client: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const count = await client.payment.count({
+      where: { relatedType: "subscription", relatedId: subscriptionId, status: "succeeded" },
+    });
+    return count > 0;
+  }
+
   /** Subscriptions whose term has ended (for expiry). */
   async findDueForExpiry(now: Date): Promise<SubscriptionRef[]> {
     return this.prisma.subscription.findMany({
@@ -139,16 +172,20 @@ export class SubscriptionsRepository {
     });
   }
 
-  /** Move a subscription to a new status only from the given statuses (idempotent re-runs). */
+  /**
+   * Move a subscription to a new status only from the given statuses (idempotent re-runs), writing the
+   * move's own fields with it (D-214).
+   */
   async transition(
     id: string,
     from: SubscriptionStatus[],
     to: SubscriptionStatus,
     client: Prisma.TransactionClient,
+    data: SubscriptionMoveData = {},
   ): Promise<number> {
     const result = await client.subscription.updateMany({
       where: { id, status: { in: from }, deletedAt: null },
-      data: { status: to },
+      data: { ...data, status: to },
     });
     return result.count;
   }

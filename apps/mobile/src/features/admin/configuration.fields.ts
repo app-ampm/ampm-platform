@@ -118,6 +118,14 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   ],
   "subscription.policy": [
     { path: "expiryNoticeDays", label: "Expiry notice days", kind: "int", min: 0 },
+    {
+      path: "unpaidOrderDays",
+      label: "Days an unpaid order waits",
+      kind: "int",
+      min: 1,
+      max: 90,
+      help: "After this many days without payment, AMPM cancels the order's subscription.",
+    },
   ],
   "hotel.verification_policy": [{ path: "maxAgeDays", label: "Max age days", kind: "int", min: 1 }],
   "demo.catalogue": [

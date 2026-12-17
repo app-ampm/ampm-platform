@@ -78,9 +78,14 @@ describe("configuration.edit", () => {
       expect(zeroMaxAge.value).toBeUndefined();
       expect(zeroMaxAge.fieldErrors.maxAgeDays).toBe("Must be at least 1");
       // The notice window is `.nonnegative()`, so zero is allowed.
-      expect(validateConfigDraft("subscription.policy", { expiryNoticeDays: "0" }).value).toEqual({
-        expiryNoticeDays: 0,
-      });
+      expect(
+        validateConfigDraft("subscription.policy", { expiryNoticeDays: "0", unpaidOrderDays: "7" })
+          .value,
+      ).toEqual({ expiryNoticeDays: 0, unpaidOrderDays: 7 });
+      expect(
+        validateConfigDraft("subscription.policy", { expiryNoticeDays: "7", unpaidOrderDays: "0" })
+          .fieldErrors.unpaidOrderDays,
+      ).toBe("Must be at least 1");
       expect(
         validateConfigDraft("subscription.policy", { expiryNoticeDays: "-3" }).fieldErrors
           .expiryNoticeDays,

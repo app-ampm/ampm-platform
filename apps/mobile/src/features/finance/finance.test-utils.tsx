@@ -172,6 +172,10 @@ function activeRowAsSubscription(id: string) {
     trialEndsAt: null,
     autoRenew: false,
     activationSource: "manual",
+    suspendedAt: null,
+    suspendReason: null,
+    cancelledAt: null,
+    cancelReason: null,
     createdAt: "2026-11-15T04:07:35.000Z",
     updatedAt: "2026-11-15T07:00:00.000Z",
   };

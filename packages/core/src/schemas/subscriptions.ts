@@ -68,10 +68,25 @@ export const subscriptionView = z.object({
   trialEndsAt: isoDateTime.nullable(),
   autoRenew: z.boolean(),
   activationSource: activationSource.nullable(),
+  /** Why and when staff suspended it (D-214); cleared when it resumes. Staff only, never the client. */
+  suspendedAt: isoDateTime.nullable(),
+  suspendReason: z.string().nullable(),
+  /** Why and when it was cancelled (D-214): by staff, or by the System for an unpaid order. */
+  cancelledAt: isoDateTime.nullable(),
+  cancelReason: z.string().nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
 });
 export type SubscriptionView = z.infer<typeof subscriptionView>;
+
+/**
+ * Suspending or cancelling a subscription takes a reason (permission-matrix §7, D-214): Finance's for
+ * a suspension (non-payment, a dispute), the Super Admin's or Sales' for a cancellation. Staff only.
+ */
+export const subscriptionReasonRequest = z.object({
+  reason: z.string().trim().min(3).max(255),
+});
+export type SubscriptionReasonRequest = z.infer<typeof subscriptionReasonRequest>;
 
 /**
  * A subscription as the account's own client sees it (CP-11 portal, when it lands). Strict and narrow;

@@ -40,6 +40,8 @@ export const TRANSITIONS_389_TO_429: readonly GoldenTransition[] = [
     entity: "subscription",
     from: ["trial", "pending_payment", "active", "expiring", "suspended"],
     to: ["cancelled"],
+    // The System cancels a pending_payment row left unpaid (D-214); the job only ever asks for that.
+    system: true,
     movers: ["SA", "SM"],
   },
   // "New subscription row; the old one is never reactivated": nobody.

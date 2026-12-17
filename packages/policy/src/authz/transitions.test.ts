@@ -156,7 +156,7 @@ describe("generated transition suite: §7", () => {
     const rows = documentRows("## 7. Status transitions", "## 8. Automation");
     expect(rows).toBe(69);
     expect(transitionRows(MATRIX.transitions)).toBe(rows);
-    expect(MATRIX.transitions).toHaveLength(75);
+    expect(MATRIX.transitions).toHaveLength(76);
   });
 
   for (const rule of MATRIX.transitions) {

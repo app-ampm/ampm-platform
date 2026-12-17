@@ -9,7 +9,9 @@ import type { AuditService } from "../../../policy/audit.service.js";
 import type { PrincipalService } from "../../../policy/principal.service.js";
 import type { ConfigService } from "../../admin/config/config.service.js";
 import type { NotificationService } from "../../admin/notification/notification.service.js";
+import type { StaffAlertRecipients } from "../../admin/notification/staff-alert-recipients.js";
 import { SubscriptionExpiryService } from "./subscription-expiry.service.js";
+import { SubscriptionNotices } from "./subscription-notices.js";
 import type { SubscriptionsRepository } from "./subscriptions.repository.js";
 
 const REF = { id: "sub-1", accountId: "account-1" };
@@ -37,8 +39,13 @@ function harness(start: SubscriptionStatus, due: "expiry" | "notice") {
   const service = new SubscriptionExpiryService(
     subscriptions as unknown as SubscriptionsRepository,
     { record } as unknown as AuditService,
-    { invalidateEntitlements: vi.fn() } as unknown as PrincipalService,
-    { queue } as unknown as NotificationService,
+    new SubscriptionNotices(
+      subscriptions as unknown as SubscriptionsRepository,
+      { invalidateEntitlements: vi.fn() } as unknown as PrincipalService,
+      { queue } as unknown as NotificationService,
+      { ids: vi.fn(async () => ["finance-1"]) } as unknown as StaffAlertRecipients,
+      { info: vi.fn(), warn: vi.fn() } as unknown as AppLogger,
+    ),
     { get: vi.fn(async () => ({ expiryNoticeDays: 30 })) } as unknown as ConfigService,
     { $transaction: (fn: (tx: unknown) => unknown) => fn({}) } as unknown as PrismaService,
     {} as JobQueue,

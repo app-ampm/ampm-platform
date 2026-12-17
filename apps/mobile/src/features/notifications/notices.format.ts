@@ -44,6 +44,21 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Renew it to open hotel discovery again.",
     href: "/portal",
   }),
+  "subscription.suspended": () => ({
+    title: "Your plan is paused",
+    body: "Hotel discovery is closed for now. AMPM will be in touch about your payment.",
+    href: "/portal",
+  }),
+  "subscription.resumed": () => ({
+    title: "Your plan is active again",
+    body: "Hotel discovery is open.",
+    href: "/hotels",
+  }),
+  "subscription.cancelled": () => ({
+    title: "Your plan was cancelled",
+    body: "Your saved hotels and requests are kept. Talk to AMPM to start a new plan.",
+    href: "/portal",
+  }),
 };
 
 /** A notice the app has no words for yet still shows, plainly, with nothing to open. */

@@ -1011,6 +1011,9 @@ model Subscription {
   activatedByUserId String?            @map("activated_by_user_id") @db.Uuid
   cancelledAt       DateTime?          @map("cancelled_at") @db.Timestamptz(6)
   cancelReason      String?            @map("cancel_reason") @db.VarChar(255)
+  /// Why and when SA or FA suspended it (D-214); cleared when it resumes, kept in the audit trail.
+  suspendedAt       DateTime?          @map("suspended_at") @db.Timestamptz(6)
+  suspendReason     String?            @map("suspend_reason") @db.VarChar(255)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

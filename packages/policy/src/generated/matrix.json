@@ -11090,7 +11090,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "SA, SM with reason; a client asks for cancellation through a client request",
+      "who": "SA, SM with reason; a client asks for cancellation through a client request; System for a `pending_payment` subscription left unpaid past the configured window (D-214)",
       "roles": [
         {
           "role": "SA",
@@ -11105,6 +11105,27 @@
       "system": false,
       "actors": [],
       "condition": "with reason; a client asks for cancellation through a client request"
+    },
+    {
+      "entity": "subscription",
+      "from": [
+        "trial",
+        "pending_payment",
+        "active",
+        "expiring",
+        "suspended"
+      ],
+      "to": [
+        "cancelled"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, SM with reason; a client asks for cancellation through a client request; System for a `pending_payment` subscription left unpaid past the configured window (D-214)",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "for a `pending_payment` subscription left unpaid past the configured window (D-214); a client asks for cancellation through a client request"
     },
     {
       "entity": "subscription",

@@ -17,6 +17,7 @@ import { NotificationService } from "../../admin/notification/notification.servi
 import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository } from "./plans.repository.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
+import { SubscriptionNotices } from "./subscription-notices.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
 
@@ -39,6 +40,8 @@ export interface ActivationResult {
   readonly activated: boolean;
   readonly accountId: string | null;
   readonly subscriptionId: string | null;
+  /** A capture landed on a subscription already cancelled, e.g. an order the unpaid sweep closed (D-214). */
+  readonly paidAfterCancel?: boolean;
 }
 
 interface ActivationInput {
@@ -64,6 +67,7 @@ export class SubscriptionActivationService implements OnModuleInit {
     private readonly audit: AuditService,
     private readonly principals: PrincipalService,
     private readonly notifications: NotificationService,
+    private readonly notices: SubscriptionNotices,
     private readonly prisma: PrismaService,
     private readonly jobs: JobQueue,
     private readonly logger: AppLogger,
@@ -119,6 +123,13 @@ export class SubscriptionActivationService implements OnModuleInit {
     const now = new Date();
     const result = await this.prisma.$transaction((tx) => this.activateInTx(input, now, tx));
     if (result.activated && result.accountId) await this.afterActivation(result.accountId);
+    if (result.paidAfterCancel && result.accountId) {
+      // Money arrived for a plan that no longer starts: Finance decides to refund or start a new one.
+      this.logger.warn("crm.subscription.paid_after_cancel", {
+        subscriptionId: result.subscriptionId,
+      });
+      await this.notices.toFinance(result.accountId, "subscription.paid_after_cancel.finance");
+    }
     return result;
   }
 
@@ -132,8 +143,12 @@ export class SubscriptionActivationService implements OnModuleInit {
     if (!payment || !payment.relatedId) return none;
     const sub = await this.subscriptions.loadForActivation(payment.relatedId, tx);
     if (!sub) return none;
-    if (payment.status !== "succeeded") await this.markPaymentSucceeded(payment, now, tx);
-    if (sub.status !== "pending_payment") return none;
+    const justPaid = payment.status !== "succeeded";
+    if (justPaid) await this.markPaymentSucceeded(payment, now, tx);
+    if (sub.status !== "pending_payment") {
+      const orphaned = justPaid && sub.status === "cancelled";
+      return orphaned ? { ...none, accountId: sub.accountId, paidAfterCancel: true } : none;
+    }
     // §7: the System on a captured payment, or FA, SM or SA recording one; a refusal rolls it all back.
     assertSubscriptionMove(requestContext.principal(), sub.status, "active");
     const termDays = await this.plans.termDaysById(sub.planId, tx);
