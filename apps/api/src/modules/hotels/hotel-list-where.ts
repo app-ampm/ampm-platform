@@ -1,0 +1,120 @@
+import type { HotelListQuery, HotelListSort, HotelReach } from "@ampm/core";
+
+import type { Prisma } from "../../generated/prisma/client.js";
+
+/*
+ * The client catalogue's WHERE and ORDER (CP-04; feature 9.4, AC-04.6; W5 slice 5b): the reach scope,
+ * always, and the optional discovery filters, each narrowing within it. Pure, so the rules read and test
+ * apart from Prisma's I/O.
+ */
+
+/**
+ * The hotels a principal's reach opens: active and not deleted; a demo reach only `demo_visible` ones; an
+ * empty reach none at all. Compose it with AND, never a spread: its `id: { in: [] }` guard would be
+ * overwritten by a sibling `id` (last key wins), reopening the catalogue to an empty reach.
+ */
+export function reachWhere(reach: readonly HotelReach[]): Prisma.HotelWhereInput {
+  const base: Prisma.HotelWhereInput = { status: "active", deletedAt: null };
+  if (reach.includes("all_hotels")) return base;
+  if (reach.includes("demo_hotels")) return { ...base, demoVisible: true };
+  return { ...base, id: { in: [] } };
+}
+
+/**
+ * The venue a hotel must have, or null when neither venue filter is set: one live venue seating at least
+ * `minGuestCapacity` (banquet or reception), of the chosen setting. Both on the SAME venue, so "500 guests,
+ * outdoor" means a lawn that seats 500, not a ballroom that does and a small lawn beside it. A venue's
+ * `is_indoor` follows its setting (semi-open counts as open air: hotel-child-write.ts).
+ */
+function venueWhere(query: HotelListQuery): Prisma.HotelVenueWhereInput | null {
+  if (!query.minGuestCapacity && !query.venueSetting) return null;
+  const venue: Prisma.HotelVenueWhereInput = { deletedAt: null };
+  if (query.minGuestCapacity) {
+    venue.OR = [
+      { capacityBanquet: { gte: query.minGuestCapacity } },
+      { capacityReception: { gte: query.minGuestCapacity } },
+    ];
+  }
+  if (query.venueSetting) venue.isIndoor = query.venueSetting === "indoor";
+  return venue;
+}
+
+/**
+ * The account whose shortlist `savedOnly` keeps: its live saved hotels. A principal with no account (none
+ * to save into) keeps nothing; the filter never widens to every shortlist.
+ */
+function savedWhere(accountId: string | null): Prisma.HotelWhereInput {
+  return accountId
+    ? { savedBy: { some: { accountId, deletedAt: null } } }
+    : { savedBy: { some: { id: { in: [] } } } };
+}
+
+/**
+ * The catalogue WHERE: the reach scope plus each discovery filter given. A `gte` on a nullable column
+ * excludes unknown values, as a filter should; the numeric filters guard on truthiness, so a 0 or an empty
+ * param (`?minRooms=`, which coerces to 0) is a no-op rather than a filter that drops every unknown value.
+ * `savedAccountId` is the caller's account, looked up by the service, and read only with `savedOnly`.
+ *
+ * @example
+ * catalogueWhere(["all_hotels"], { limit: 20, venueSetting: "outdoor" }, null).venues;
+ * // { some: { deletedAt: null, isIndoor: false } }
+ */
+export function catalogueWhere(
+  reach: readonly HotelReach[],
+  query: HotelListQuery,
+  savedAccountId: string | null,
+): Prisma.HotelWhereInput {
+  const where = reachWhere(reach);
+  if (query.destinationId) where.destinationId = query.destinationId;
+  if (query.q) where.name = { contains: query.q, mode: "insensitive" };
+  if (query.star) where.starCategory = query.star;
+  if (query.minRooms) where.totalRooms = { gte: query.minRooms };
+  const venue = venueWhere(query);
+  if (venue) where.venues = { some: venue };
+  if (query.verifiedRatesOnly) {
+    where.rateCards = {
+      some: {
+        deletedAt: null,
+        status: "verified",
+        items: { some: { deletedAt: null, clientVisible: true } },
+      },
+    };
+  }
+  return query.savedOnly ? { AND: [where, savedWhere(savedAccountId)] } : where;
+}
+
+/**
+ * The order of a page that is not ranked by relevance: by name, or the most recently verified first
+ * (never-verified hotels last); each ends on the id, so the cursor pages are stable.
+ */
+export function catalogueOrder(
+  sort: Exclude<HotelListSort, "relevance">,
+): Prisma.HotelOrderByWithRelationInput[] {
+  if (sort === "recently_verified") {
+    return [{ lastVerifiedAt: { sort: "desc", nulls: "last" } }, { name: "asc" }, { id: "asc" }];
+  }
+  return [{ name: "asc" }, { id: "asc" }];
+}
+
+/** A destination's About fields (CLIENT), for CP-03. */
+export const DESTINATION_ABOUT_SELECT = {
+  id: true,
+  name: true,
+  slug: true,
+  region: true,
+  state: true,
+  country: true,
+  description: true,
+  bestSeason: true,
+  gettingThere: true,
+} as const satisfies Prisma.DestinationSelect;
+export type DestinationDetailRow = Prisma.DestinationGetPayload<{
+  select: typeof DESTINATION_ABOUT_SELECT;
+}> & { readonly hotelCount: number };
+
+/** How a non-ranked catalogue page is read: its order, the caller's account for `savedOnly`, a search's matches. */
+export interface CatalogueListOptions {
+  readonly sort: "name" | "recently_verified";
+  readonly savedAccountId: string | null;
+  readonly ids?: readonly string[] | undefined;
+}

@@ -6,6 +6,7 @@ import {
   savedHotelNoteUpdateRequest,
   uuid,
   type DestinationBrowseResponse,
+  type DestinationDetailView,
   type HotelCompareQuery,
   type HotelCompareResponse,
   type HotelDetailView,
@@ -28,6 +29,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "./hotels.service.js";
 
 const hotelParam = z.object({ hotelId: uuid });
+const destinationParam = z.object({ destinationId: uuid });
 type HotelParam = z.infer<typeof hotelParam>;
 
 /**
@@ -68,6 +70,15 @@ export class HotelsController {
   @Get("destinations")
   browseDestinations(@CurrentPrincipal() principal: Principal): Promise<DestinationBrowseResponse> {
     return this.hotels.browseDestinations(principal);
+  }
+
+  // CP-03's About (W5 slice 5b): two segments, so it never meets the `:hotelId` route.
+  @Get("destinations/:destinationId")
+  destination(
+    @ZodParams(destinationParam) params: { destinationId: string },
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<DestinationDetailView> {
+    return this.hotels.destination(principal, params.destinationId);
   }
 
   // Declared before `:hotelId` so "compare" resolves here, not to the hotel-detail param handler.

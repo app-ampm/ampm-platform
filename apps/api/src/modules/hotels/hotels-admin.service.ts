@@ -200,6 +200,8 @@ export class HotelsAdminService {
         state: request.state ?? null,
         country: request.country,
         description: request.description ?? null,
+        bestSeason: request.bestSeason ?? null,
+        gettingThere: request.gettingThere ?? null,
         status: request.status,
         publicVisible: request.publicVisible,
       },
@@ -292,6 +294,8 @@ function toDestinationPatch(request: DestinationUpdateRequest): DestinationUpdat
   if (request.state !== undefined) patch.state = request.state ?? null;
   if (request.country !== undefined) patch.country = request.country;
   if (request.description !== undefined) patch.description = request.description ?? null;
+  if (request.bestSeason !== undefined) patch.bestSeason = request.bestSeason ?? null;
+  if (request.gettingThere !== undefined) patch.gettingThere = request.gettingThere ?? null;
   if (request.status !== undefined) patch.status = request.status;
   if (request.publicVisible !== undefined) patch.publicVisible = request.publicVisible;
   return patch;

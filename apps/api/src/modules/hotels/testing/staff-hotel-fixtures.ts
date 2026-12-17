@@ -93,6 +93,8 @@ const DESTINATION: StaffHotelDetailRow["destination"] = {
   state: null,
   country: "India",
   description: null,
+  bestSeason: null,
+  gettingThere: null,
   status: "active",
   publicVisible: false,
 };

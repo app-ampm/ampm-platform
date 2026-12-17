@@ -16,6 +16,8 @@ import { textOrNull } from "./hotel-form-fields";
 /** The field matrix's bounds (`destinations`), as the contract enforces them. */
 const TEXT_MAX = 255;
 const DESCRIPTION_MAX = 10_000;
+/** When to go and how to get there (CP-03 About, W5 slice 5b). */
+const ABOUT_MAX = 2_000;
 /** Lowercase words joined by single hyphens: the contract's slug rule. */
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** A new destination's country until someone changes it, as the API defaults it. */
@@ -28,14 +30,25 @@ export interface DestinationDraft {
   readonly state: string;
   readonly country: string;
   readonly description: string;
+  readonly bestSeason: string;
+  readonly gettingThere: string;
   readonly status: HotelStatus;
   readonly publicVisible: boolean;
 }
 
 /** One message per text field, undefined when it is fine. */
 export type DestinationErrors = {
-  readonly [K in "name" | "slug" | "region" | "state" | "country" | "description"]:
-    string | undefined;
+  readonly [
+    K in
+      | "name"
+      | "slug"
+      | "region"
+      | "state"
+      | "country"
+      | "description"
+      | "bestSeason"
+      | "gettingThere"
+  ]: string | undefined;
 };
 
 /** An edit starts from the destination's values; a new one starts as a draft in India, unpublished. */
@@ -47,6 +60,8 @@ export function draftFromDestination(destination: DestinationView | null): Desti
     state: destination?.state ?? "",
     country: destination?.country ?? DEFAULT_COUNTRY,
     description: destination?.description ?? "",
+    bestSeason: destination?.bestSeason ?? "",
+    gettingThere: destination?.gettingThere ?? "",
     status: destination?.status ?? "draft",
     publicVisible: destination?.publicVisible ?? false,
   };
@@ -81,6 +96,8 @@ export function validateDestination(draft: DestinationDraft, isNew: boolean): De
     state: tooLong(draft.state, TEXT_MAX, "state"),
     country: requiredText(draft.country, "Enter the country", "country"),
     description: tooLong(draft.description, DESCRIPTION_MAX, "description"),
+    bestSeason: tooLong(draft.bestSeason, ABOUT_MAX, "season"),
+    gettingThere: tooLong(draft.gettingThere, ABOUT_MAX, "travel note"),
   };
 }
 
@@ -92,6 +109,8 @@ function sharedFields(draft: DestinationDraft): Omit<DestinationCreateRequest, "
     state: textOrNull(draft.state),
     country: draft.country.trim(),
     description: textOrNull(draft.description),
+    bestSeason: textOrNull(draft.bestSeason),
+    gettingThere: textOrNull(draft.gettingThere),
     status: draft.status,
     publicVisible: draft.publicVisible,
   };

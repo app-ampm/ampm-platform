@@ -121,6 +121,8 @@ export function destinationViewFixture(overrides: Partial<DestinationView> = {})
     state: "Rajasthan",
     country: "India",
     description: null,
+    bestSeason: null,
+    gettingThere: null,
     status: "active",
     publicVisible: true,
     ...overrides,

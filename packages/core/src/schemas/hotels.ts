@@ -28,6 +28,20 @@ export const hotelDestinationView = z
 export type HotelDestinationView = z.infer<typeof hotelDestinationView>;
 
 /**
+ * A destination's About as the client reads it (CP-03, W5 slice 5b): its description, when to go and how to
+ * get there (CLIENT), with the count of hotels in the caller's reach, as the browse counts them.
+ */
+export const destinationDetailView = hotelDestinationView
+  .extend({
+    description: z.string().nullable(),
+    bestSeason: z.string().nullable(),
+    gettingThere: z.string().nullable(),
+    hotelCount: z.number().int(),
+  })
+  .strict();
+export type DestinationDetailView = z.infer<typeof destinationDetailView>;
+
+/**
  * A destination as the client browse shows it (CP-01/02, feature 9.4b): the client destination fields plus
  * the number of active hotels in the caller's reach (AC-04.5 — the count matches the catalogue the caller
  * can actually open: all active for a subscriber, only demo_visible for a demo prospect).
@@ -211,6 +225,23 @@ export type HotelCompareResponse = z.infer<typeof hotelCompareResponse>;
  * cursor is a 400, not a Postgres uuid-cast 500 (as subscriptionListQuery). Reach is applied in the
  * repository from the principal's entitlements — never a param a client sets.
  */
+/**
+ * The order of the client's results (CP-04, W5 slice 5b): `relevance` (a search's default; a browse has no
+ * text to rank, so it falls back to name), `name`, or `recently_verified` (the newest `last_verified_at`
+ * first, never-verified hotels last).
+ */
+export const hotelListSort = z.enum(["relevance", "name", "recently_verified"]);
+export type HotelListSort = z.infer<typeof hotelListSort>;
+
+/** A venue's setting as CP-04 filters it: indoor, or open to the sky (outdoor and semi-open alike). */
+export const hotelVenueSettingFilter = z.enum(["indoor", "outdoor"]);
+export type HotelVenueSettingFilter = z.infer<typeof hotelVenueSettingFilter>;
+
+const queryFlag = z
+  .enum(["true", "false"])
+  .transform((v) => v === "true")
+  .optional();
+
 export const hotelListQuery = cursorQuery.extend({
   cursor: uuid.optional(),
   destinationId: uuid.optional(),
@@ -222,10 +253,12 @@ export const hotelListQuery = cursorQuery.extend({
   star: z.string().trim().max(50).optional(),
   minRooms: z.coerce.number().int().min(0).optional(),
   minGuestCapacity: z.coerce.number().int().min(0).optional(),
-  verifiedRatesOnly: z
-    .enum(["true", "false"])
-    .transform((v) => v === "true")
-    .optional(),
+  verifiedRatesOnly: queryFlag,
+  // CP-04's last three (W5 slice 5b): a venue of that setting (the same venue as `minGuestCapacity` when
+  // both are given, so "a 500-seat lawn" means one lawn), the account's own shortlist only, and the order.
+  venueSetting: hotelVenueSettingFilter.optional(),
+  savedOnly: queryFlag,
+  sort: hotelListSort.optional(),
 });
 export type HotelListQuery = z.infer<typeof hotelListQuery>;
 

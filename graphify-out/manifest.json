@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "docs/tools/field_rules.py": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7679832,
-    "ast_hash": "7f16b403038cbd7bbb77ceebaf01622a",
+    "mtime": 1797506520.9106045,
+    "seen": 1797507132.3313,
+    "ast_hash": "359d5a4db6eee5c1e576ff86ff420197",
     "semantic_hash": ""
   },
   "docs/tools/git-credential-ampm.sh": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1797496651.752855,
-    "seen": 1797497504.142936,
-    "ast_hash": "5f1b9a52950d9b2ecec57299fcb54625",
+    "mtime": 1797506511.6584573,
+    "seen": 1797507132.352965,
+    "ast_hash": "3a3bf9dad7bde74c7165276e613528e8",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797496651.7872543,
-    "seen": 1797497504.130754,
-    "ast_hash": "72f02b6fbd1f6b632a09a834f579bd07",
+    "mtime": 1797506246.832161,
+    "seen": 1797507132.335443,
+    "ast_hash": "7cc908ef77e8fbf9cf9ca991dc6bdfd8",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -3702,9 +3702,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.controller.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767206,
-    "ast_hash": "6e4501ebb27918bd5c2221bd37dfde7c",
+    "mtime": 1797506116.2445538,
+    "seen": 1797507132.292524,
+    "ast_hash": "4870a88bb842d998b2389958c6a0df29",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.module.ts": {
@@ -3714,21 +3714,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.repository.ts": {
-    "mtime": 1797502146.3973787,
-    "seen": 1797502617.147873,
-    "ast_hash": "6bc9b92a7f6381d29701250a544605b8",
+    "mtime": 1797506131.3269496,
+    "seen": 1797507132.2925508,
+    "ast_hash": "5a56b55e95250453116cea3304d7f240",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.service.ts": {
-    "mtime": 1797502118.9824278,
-    "seen": 1797502617.147874,
-    "ast_hash": "a5b305adebbc8a84be4690968da07804",
+    "mtime": 1797506131.3419785,
+    "seen": 1797507132.292552,
+    "ast_hash": "d67ec94d5fc3ed51ddb930fd2fb0135e",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.view.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767209,
-    "ast_hash": "e7be3e95f36d739202ec736de942ec00",
+    "mtime": 1797506131.3611546,
+    "seen": 1797507132.292578,
+    "ast_hash": "01191301c7241684f3bedaa39fe8c6a4",
     "semantic_hash": ""
   },
   "apps/api/test/auth-dev-login.e2e-spec.ts": {
@@ -3816,9 +3816,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotels-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767711,
-    "ast_hash": "80c40a332e0173fc3a155fd2b8d1f012",
+    "mtime": 1797506278.2914495,
+    "seen": 1797507132.316973,
+    "ast_hash": "b0c68f8fc28d0f8a949a9647400c3df5",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/saved-hotels-screen.tsx": {
@@ -3870,9 +3870,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-hotels.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768099,
-    "ast_hash": "cc7bd2809277049fa6b5911786de3c1a",
+    "mtime": 1797506246.8323462,
+    "seen": 1797507132.334167,
+    "ast_hash": "3ec53193a9a2141b0b9e50be0e200df2",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-lead-activities.ts": {
@@ -3930,9 +3930,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotels.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768233,
-    "ast_hash": "57eb6bea191b140a680697be7352398f",
+    "mtime": 1797505990.3522737,
+    "seen": 1797507132.339933,
+    "ast_hash": "73b02c557e9cf1fd7a0e58caf7a01238",
     "semantic_hash": ""
   },
   "docs/engineering/build-verification-2026-11-01.md": {
@@ -4044,21 +4044,21 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels-admin.repository.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767204,
-    "ast_hash": "d80b02cf185d0b0ba835e0d3e5f34563",
+    "mtime": 1797506004.5836806,
+    "seen": 1797507132.292494,
+    "ast_hash": "013160b8e5b974859b8f04050979eba6",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels-admin.service.ts": {
-    "mtime": 1797421783.7011082,
-    "seen": 1797422424.003266,
-    "ast_hash": "06343dbb283ccfacda2924bba5807501",
+    "mtime": 1797506004.5847807,
+    "seen": 1797507132.292522,
+    "ast_hash": "8e0dfa60c9a179dc6bd889134807e425",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels-admin.view.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767206,
-    "ast_hash": "7e0fbf366357adab1dcaa862c197bffd",
+    "mtime": 1797506004.5841405,
+    "seen": 1797507132.292523,
+    "ast_hash": "21c4e9c162e472c13dd2aa028a1aae98",
     "semantic_hash": ""
   },
   "apps/api/src/modules/media/media-content.ts": {
@@ -4266,9 +4266,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotels-admin.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768231,
-    "ast_hash": "d54663f3bace2ba2020e8e075562c766",
+    "mtime": 1797505990.3519046,
+    "seen": 1797507132.339885,
+    "ast_hash": "7b0b77878bb4956b7aea3a86d8e1fc36",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/media.ts": {
@@ -6114,9 +6114,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotels-screen.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.76771,
-    "ast_hash": "e253a35dd113fb71fdf850a4240fe7ab",
+    "mtime": 1797506424.1741931,
+    "seen": 1797507132.316971,
+    "ast_hash": "498dd71cc504b156f274f67418a9e79a",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotels.format.test.ts": {
@@ -6126,9 +6126,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotels.format.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767715,
-    "ast_hash": "efbb630cea2752998cef39d5bf1d0ad8",
+    "mtime": 1797506278.6795902,
+    "seen": 1797507132.317156,
+    "ast_hash": "1cc582bdf1aad5aeaeb92154171445fc",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotels.test-utils.tsx": {
@@ -7842,9 +7842,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotels-admin.test-utils.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767637,
-    "ast_hash": "b28159ef8c007add0b171f44daa6c7e1",
+    "mtime": 1797506292.8562446,
+    "seen": 1797507132.313683,
+    "ast_hash": "fd84f43f55aae5dba79a3ce8e1731013",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotels-list-screen.test.tsx": {
@@ -8448,9 +8448,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/app/hotels/destinations/[id].tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767349,
-    "ast_hash": "46274f80ec5dfcfcbcb18388fbb85444",
+    "mtime": 1797506367.6946242,
+    "seen": 1797507132.299061,
+    "ast_hash": "de0125593435607b8f2d4009102d74bd",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/hotels/destinations/index.tsx": {
@@ -8514,15 +8514,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/destination-hotels-screen.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767683,
-    "ast_hash": "7234b47bfc24ddb40d23102e9f4b10a6",
+    "mtime": 1797506397.36009,
+    "seen": 1797507132.315789,
+    "ast_hash": "e6d0076f1e5bcf0b3f0c9dd9ff6a8a58",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/destination-hotels-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767683,
-    "ast_hash": "fdf750ca87f66f45fdde09087042fc7b",
+    "mtime": 1797506367.6860273,
+    "seen": 1797507132.3157902,
+    "ast_hash": "b6dd7895ed9b6f8702cee5316f71438f",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotel-card.test.tsx": {
@@ -8556,15 +8556,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotel-filters.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7676978,
-    "ast_hash": "9da7426118b2e2352703da4e0d30a8eb",
+    "mtime": 1797506411.2542722,
+    "seen": 1797507132.31647,
+    "ast_hash": "e9b2dd78714bc4c5eeb262ccecea38da",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotel-filters.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767699,
-    "ast_hash": "4034e7089785f91809cd930ce0b9c482",
+    "mtime": 1797506278.2909691,
+    "seen": 1797507132.316471,
+    "ast_hash": "a8fce6fc1dbc7547b394c40d7059731d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotel-results.test.tsx": {
@@ -8646,9 +8646,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-destinations.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768074,
-    "ast_hash": "10bbca07e95bc58ff1af8f538cf0d5a1",
+    "mtime": 1797506246.8319826,
+    "seen": 1797507132.333101,
+    "ast_hash": "dc7af0c0452f097ab3b7cbe68146eb89",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-dev-otp.ts": {
@@ -11232,15 +11232,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/destination-edit-sheet.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767583,
-    "ast_hash": "7d173c7c6ff38d5e4aff6dc2c891133d",
+    "mtime": 1797506318.3865633,
+    "seen": 1797507132.310667,
+    "ast_hash": "7d797725ea2c171cc014d382bcbfb9fe",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/destinations-screen.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767584,
-    "ast_hash": "7001e6e98ab9e1fec5f1b2cd6312121d",
+    "mtime": 1797506477.235417,
+    "seen": 1797507132.310668,
+    "ast_hash": "7b02af6a248b98f127119dc067b58bca",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/destinations-screen.tsx": {
@@ -11256,15 +11256,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/destinations.form.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767585,
-    "ast_hash": "b44eef9087430f3f8bcd09251c28b2b3",
+    "mtime": 1797506483.0623984,
+    "seen": 1797507132.310723,
+    "ast_hash": "f66a113789a261bee9930da8ef6df2de",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/destinations.form.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767586,
-    "ast_hash": "16aaa48a75022d1b827e6dec260fc373",
+    "mtime": 1797506318.9242892,
+    "seen": 1797507132.310724,
+    "ast_hash": "fc664a08b60730380b1a93975d4b0b65",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/destinations.format.test.ts": {
@@ -11352,9 +11352,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotel-staff-views.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.76823,
-    "ast_hash": "9955ddd48068829f4be27508e64cef0b",
+    "mtime": 1797506700.5409036,
+    "seen": 1797507132.339836,
+    "ast_hash": "1f2cb9c267f636735f0982c3438e9d80",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotel-staff-views.ts": {
@@ -11538,9 +11538,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/testing/staff-hotel-fixtures.ts": {
-    "mtime": 1797421734.4869413,
-    "seen": 1797422424.0036879,
-    "ast_hash": "98830a11439c9011af1622ffdfc1dc8e",
+    "mtime": 1797506019.3861675,
+    "seen": 1797507132.293056,
+    "ast_hash": "38675fa5066311a69e552b221cfe5602",
     "semantic_hash": ""
   },
   "apps/api/test/discovery-principals.ts": {
@@ -19164,9 +19164,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/chat-console.ts": {
-    "mtime": 1797503517.132808,
-    "seen": 1797504415.850268,
-    "ast_hash": "277f554e189f4d4a3e6286c2772779fe",
+    "mtime": 1797504435.1685128,
+    "seen": 1797507132.337701,
+    "ast_hash": "b5aea0dbbdd94b4c3db74845ddc07144",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotel-search-index.service.ts": {
@@ -19257,6 +19257,36 @@
     "mtime": 1797503932.839487,
     "seen": 1797504415.827033,
     "ast_hash": "3d904a1da1b75977429c83f17f2f8b56",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-list-where.spec.ts": {
+    "mtime": 1797506199.1640754,
+    "seen": 1797507132.291672,
+    "ast_hash": "a3e777d4e33dbc17fda4c74cc7aec2ec",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-list-where.ts": {
+    "mtime": 1797506130.9806094,
+    "seen": 1797507132.2916741,
+    "ast_hash": "538ef595a922e9d72b7e436984cbd6b8",
+    "semantic_hash": ""
+  },
+  "apps/api/test/hotel-discovery-filters.e2e-spec.ts": {
+    "mtime": 1797506181.421047,
+    "seen": 1797507132.2956018,
+    "ast_hash": "cf6fb315fb2310ccf6435b99c6f7ecac",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/destination-about-fields.tsx": {
+    "mtime": 1797506318.3867,
+    "seen": 1797507132.310664,
+    "ast_hash": "1de86589c268e3ee49890d1ae5f5ac40",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels/destination-about.tsx": {
+    "mtime": 1797506379.9341106,
+    "seen": 1797507132.3157592,
+    "ast_hash": "8da86b93aac7f9e8263664edc9fcbb37",
     "semantic_hash": ""
   }
 }

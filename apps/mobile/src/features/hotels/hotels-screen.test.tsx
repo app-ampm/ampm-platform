@@ -206,6 +206,28 @@ describe("HotelsScreen", () => {
     await waitFor(() => expect(api.calls).toContain("GET /hotels?verifiedRatesOnly=true&limit=50"));
   });
 
+  it("keeps the shortlist only, offered to an account that keeps one (W5 slice 5b)", async () => {
+    const api = catalogue([PAVILION]);
+    await renderWithApi(<HotelsScreen />, api.fetch);
+    await screen.findByText("1 hotel");
+    await fireEvent.press(screen.getByRole("button", { name: "Saved only" }));
+    await waitFor(() => expect(api.calls).toContain("GET /hotels?savedOnly=true&limit=50"));
+  });
+
+  it("sends the venue setting and the order chosen in the phone's filter sheet", async () => {
+    const api = catalogue([PAVILION]);
+    await renderWithApi(<HotelsScreen />, api.fetch);
+    await screen.findByText("1 hotel");
+    await fireEvent.press(screen.getByRole("button", { name: "Filters" }));
+    await fireEvent.press(await screen.findByTestId("hotel-filter-venue-option-indoor"));
+    await fireEvent.press(await screen.findByTestId("hotel-filter-sort-option-recently_verified"));
+    await waitFor(() =>
+      expect(api.calls).toContain(
+        "GET /hotels?venueSetting=indoor&sort=recently_verified&limit=50",
+      ),
+    );
+  });
+
   it("sends the guest-capacity minimum chosen in the phone's filter sheet (P3)", async () => {
     const api = catalogue([PAVILION]);
     await renderWithApi(<HotelsScreen />, api.fetch);

@@ -2,9 +2,11 @@ import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { HotelFilterBar } from "./hotel-filters";
 import type { HotelFilters } from "./hotels.format";
 
-async function setup(value: HotelFilters = {}) {
+async function setup(value: HotelFilters = {}, withSaved = false) {
   const onChange = jest.fn();
-  await renderWithProviders(<HotelFilterBar value={value} onChange={onChange} />);
+  await renderWithProviders(
+    <HotelFilterBar value={value} onChange={onChange} withSaved={withSaved} />,
+  );
   return { onChange };
 }
 
@@ -40,5 +42,33 @@ describe("HotelFilterBar", () => {
     const { onChange } = await setup({ verifiedRatesOnly: true });
     await fireEvent.press(screen.getByRole("button", { name: "Verified rates only" }));
     expect(onChange).toHaveBeenCalledWith({ verifiedRatesOnly: undefined });
+  });
+
+  it("keeps an indoor or outdoor venue, and 'any' clears it (W5 slice 5b)", async () => {
+    const { onChange } = await setup();
+    await fireEvent.press(screen.getByTestId("hotel-filter-venue"));
+    await fireEvent.press(await screen.findByTestId("hotel-filter-venue-option-outdoor"));
+    expect(onChange).toHaveBeenCalledWith({ venueSetting: "outdoor" });
+  });
+
+  it("orders by the most recently verified, and 'Best match' leaves it to the API", async () => {
+    const { onChange } = await setup({ sort: "name" });
+    await fireEvent.press(screen.getByTestId("hotel-filter-sort"));
+    await fireEvent.press(await screen.findByTestId("hotel-filter-sort-option-recently_verified"));
+    expect(onChange).toHaveBeenCalledWith({ sort: "recently_verified" });
+    await fireEvent.press(screen.getByTestId("hotel-filter-sort"));
+    await fireEvent.press(await screen.findByTestId("hotel-filter-sort-option-any"));
+    expect(onChange).toHaveBeenLastCalledWith({ sort: undefined });
+  });
+
+  it("offers 'Saved only' to an account with a shortlist, and toggles it", async () => {
+    const { onChange } = await setup({}, true);
+    await fireEvent.press(screen.getByRole("button", { name: "Saved only" }));
+    expect(onChange).toHaveBeenCalledWith({ savedOnly: true });
+  });
+
+  it("leaves 'Saved only' out without a shortlist", async () => {
+    await setup();
+    expect(screen.queryByRole("button", { name: "Saved only" })).toBeNull();
   });
 });

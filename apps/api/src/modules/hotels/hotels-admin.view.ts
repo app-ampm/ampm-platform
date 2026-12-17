@@ -45,6 +45,8 @@ export function toDestinationView(row: DestinationRow): DestinationView {
     state: row.state,
     country: row.country,
     description: row.description,
+    bestSeason: row.bestSeason,
+    gettingThere: row.gettingThere,
     status: row.status,
     publicVisible: row.publicVisible,
   };

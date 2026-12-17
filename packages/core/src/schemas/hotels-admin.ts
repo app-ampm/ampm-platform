@@ -63,6 +63,10 @@ export const destinationView = z
     state: z.string().nullable(),
     country: z.string(),
     description: z.string().nullable(),
+    /** When to go: the season and the weather, for the client's About (CP-03, W5 slice 5b). */
+    bestSeason: z.string().nullable(),
+    /** How to get there: airports, trains and road time, for the client's About (CP-03). */
+    gettingThere: z.string().nullable(),
     status: hotelStatus,
     publicVisible: z.boolean(),
   })
@@ -95,6 +99,8 @@ const destinationFields = {
   state: z.string().trim().max(255).nullish(),
   country: z.string().trim().min(1).max(255),
   description: z.string().trim().max(10_000).nullish(),
+  bestSeason: z.string().trim().max(2_000).nullish(),
+  gettingThere: z.string().trim().max(2_000).nullish(),
   status: hotelStatus,
   publicVisible: z.boolean(),
 };

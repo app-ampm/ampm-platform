@@ -619,6 +619,8 @@ erDiagram
         string state
         string country
         text description
+        text best_season "when to go, client About (W5 slice 5b)"
+        text getting_there "how to get there, client About (W5 slice 5b)"
         string status "enum draft / active / inactive"
         bool public_visible "shown on the public website"
         uuid hero_media_id FK

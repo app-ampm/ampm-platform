@@ -1221,6 +1221,10 @@ model Destination {
   state         String?           @db.VarChar(255)
   country       String            @db.VarChar(255)
   description   String?           @db.Text
+  /// When to go (CP-03 About, W5 slice 5b; CLIENT).
+  bestSeason    String?           @map("best_season") @db.Text
+  /// How to get there (CP-03 About, W5 slice 5b; CLIENT).
+  gettingThere  String?           @map("getting_there") @db.Text
   status        DestinationStatus @default(draft)
   publicVisible Boolean           @default(false) @map("public_visible")
   heroMediaId   String?           @map("hero_media_id") @db.Uuid

@@ -281,6 +281,8 @@ C,destinations,Hotel data entry,region,string,,,"string, up to 255 characters",H
 C,destinations,Hotel data entry,state,string,,,"string, up to 255 characters",HT; SA,CLIENT,Optional,—,A-12 (Q12)
 C,destinations,Hotel data entry,country,string,,,"string, up to 255 characters",HT; SA,CLIENT,At creation,—,A-12 (Q12)
 C,destinations,Hotel data entry,description,text,,,"text, up to 10,000 characters",HT; SA,CLIENT,Optional,—,A-12 (Q12)
+C,destinations,Hotel data entry,best_season,text,,,"text, up to 2,000 characters; when to go",HT; SA,CLIENT,Optional,—,A-12 (Q12)
+C,destinations,Hotel data entry,getting_there,text,,,"text, up to 2,000 characters; how to get there",HT; SA,CLIENT,Optional,—,A-12 (Q12)
 C,destinations,Hotel data entry,status,string,,"draft, active, inactive",one of the listed options,HT; SA,CLIENT,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,A-12 (Q12)
 C,destinations,Hotel data entry,public_visible,bool,,,true or false; shown on the public website,HT; SA,CLIENT,Optional,Publishes the destination page on the website; audited,A-12 (Q12)
 C,destinations,Hotel data entry,hero_media_id,uuid,FK,,references media_assets,HT; SA,CLIENT; PUBLIC when public_visible,Optional,—,A-12 (Q12)

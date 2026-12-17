@@ -19,7 +19,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { canBrowseHotels } from "../portal/portal.format";
 import { DestinationFilter } from "./destination-filter";
 import { HotelFiltersButton } from "./hotel-filter-sheet";
-import { HotelFilterBar, VerifiedRatesChip } from "./hotel-filters";
+import { HotelFilterBar, SavedOnlyChip, VerifiedRatesChip } from "./hotel-filters";
 import { HotelResults, HotelResultsLoading } from "./hotel-results";
 import { useHotelSearchLayout } from "./hotel-search-layout";
 import { HotelSearchPill } from "./hotel-search-pill";
@@ -109,6 +109,7 @@ function HotelsBody({ me, destination, onDestination }: HotelsBodyProps) {
  */
 function HotelSearch({ destination, onDestination }: SearchProps) {
   const router = useRouter();
+  const hasShortlist = useMe().data?.entitlements.modules.includes("saved_hotels") ?? false;
   const [query, setQuery] = useState("");
   const settledQuery = useDebouncedValue(query.trim());
   const [filters, setFilters] = useState<HotelFilters>({});
@@ -125,6 +126,7 @@ function HotelSearch({ destination, onDestination }: SearchProps) {
     destinations: destinationOptions(hotels.items, destination),
     destination,
     onDestination,
+    hasShortlist,
   };
   const results = (toolbar?: ReactNode) => (
     <HotelResults
@@ -146,6 +148,8 @@ interface SearchState extends SearchProps {
   readonly onFiltersChange: (filters: HotelFilters) => void;
   /** The destination chips on offer (`destinationOptions`). */
   readonly destinations: readonly HotelDestinationView[];
+  /** The account keeps a shortlist, so "Saved only" is offered (W5 slice 5b). */
+  readonly hasShortlist: boolean;
 }
 
 interface SearchArrangementProps {
@@ -164,7 +168,12 @@ interface SearchArrangementProps {
 function SearchArrangement({ search, results }: SearchArrangementProps) {
   const layout = useHotelSearchLayout();
   const filterProps = { value: search.filters, onChange: search.onFiltersChange };
-  const verified = <VerifiedRatesChip {...filterProps} />;
+  const verified = (
+    <>
+      <VerifiedRatesChip {...filterProps} />
+      {search.hasShortlist ? <SavedOnlyChip {...filterProps} /> : null}
+    </>
+  );
   const phoneChips = (
     <>
       <HotelFiltersButton {...filterProps} />
@@ -186,7 +195,9 @@ function SearchArrangement({ search, results }: SearchArrangementProps) {
       {isDesktop ? null : (
         <SearchChips search={search} leading={layout === "phone" ? phoneChips : undefined} />
       )}
-      {layout === "tablet" ? <HotelFilterBar {...filterProps} /> : null}
+      {layout === "tablet" ? (
+        <HotelFilterBar {...filterProps} withSaved={search.hasShortlist} />
+      ) : null}
       {results(isDesktop ? <SearchChips search={search} leading={verified} /> : undefined)}
     </>
   );

@@ -5,6 +5,14 @@ import { findAccountIdForUser } from "../../db/account-lookup.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { CLIENT_CATALOGUE_SELECT } from "./hotel-detail-client.select.js";
+import {
+  catalogueOrder,
+  catalogueWhere,
+  DESTINATION_ABOUT_SELECT,
+  reachWhere,
+  type CatalogueListOptions,
+  type DestinationDetailRow,
+} from "./hotel-list-where.js";
 import { rankedPage } from "./hotel-search-page.js";
 import type { RankedHotel } from "./hotel-search.repository.js";
 
@@ -144,28 +152,28 @@ export class HotelsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Catalogue scope (A-28, security.md). Reference data, not project-owned, so this does NOT use
-   * recordScope(): always active + not soft-deleted; a demo principal sees only demo_visible rows; a
-   * full subscription ("all_hotels") sees every active hotel. project_hotels / agreement_hotels reach is
-   * a later increment (joins via wedding projects / service agreements) — until then it is empty, never
-   * an unscoped read.
+   * A page of the catalogue in name or recently-verified order (CP-04, W5 slice 5b). `ids` keeps a
+   * search's matches when the caller sorts them by something other than relevance; the search text is
+   * then the ranking's, not a name filter. `savedAccountId` is read only with `savedOnly`.
    */
-  private reachWhere(reach: readonly HotelReach[]): Prisma.HotelWhereInput {
-    const base: Prisma.HotelWhereInput = { status: "active", deletedAt: null };
-    if (reach.includes("all_hotels")) return base;
-    if (reach.includes("demo_hotels")) return { ...base, demoVisible: true };
-    return { ...base, id: { in: [] } };
-  }
-
   async list(
     reach: readonly HotelReach[],
     query: HotelListQuery,
+    options: CatalogueListOptions,
   ): Promise<{ rows: HotelRow[]; nextCursor: string | null }> {
-    const where = this.searchWhere(reach, query);
+    const { q: _text, ...filters } = query;
+    const where = options.ids
+      ? {
+          AND: [
+            catalogueWhere(reach, filters, options.savedAccountId),
+            { id: { in: [...options.ids] } },
+          ],
+        }
+      : catalogueWhere(reach, query, options.savedAccountId);
     const limit = query.limit;
     const hotels = await this.prisma.hotel.findMany({
       where,
-      orderBy: [{ name: "asc" }, { id: "asc" }],
+      orderBy: catalogueOrder(options.sort),
       take: limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
       select: HOTEL_SELECT,
@@ -177,16 +185,19 @@ export class HotelsRepository {
 
   /**
    * A search's page (W5 slice 5a, D-224): the ranked matches the principal may reach and the filters
-   * keep, best first, a tie by name (`rankedPage`).
+   * keep, best first, a tie by name (`rankedPage`). The match list is ANDed with the reach, never spread
+   * over it, so an empty reach still matches nothing.
    */
   async listRanked(
     reach: readonly HotelReach[],
     query: HotelListQuery,
     ranked: readonly RankedHotel[],
+    savedAccountId: string | null,
   ): Promise<{ rows: HotelRow[]; nextCursor: string | null }> {
     const { q: _text, ...filters } = query;
+    const matches = { id: { in: ranked.map((hit) => hit.hotelId) } };
     const kept = await this.prisma.hotel.findMany({
-      where: { ...this.searchWhere(reach, filters), id: { in: ranked.map((hit) => hit.hotelId) } },
+      where: { AND: [catalogueWhere(reach, filters, savedAccountId), matches] },
       select: { id: true, name: true },
     });
     const names = new Map(kept.map((hotel) => [hotel.id, hotel.name]));
@@ -199,49 +210,12 @@ export class HotelsRepository {
     return { rows: page.ids.flatMap((id) => byId.get(id) ?? []), nextCursor: page.nextCursor };
   }
 
-  /**
-   * Build the catalogue WHERE: the reach scope (always) plus the optional discovery filters (feature 9.4,
-   * AC-04.6). Each narrows within the reach — `minGuestCapacity` matches a hotel with a venue (banquet or
-   * reception) seating at least N, `verifiedRatesOnly` one with a verified card carrying a client-visible
-   * item. A `gte` on a nullable column (rooms, capacities) excludes unknown values, as a filter should. The
-   * numeric filters guard on truthiness, so a 0 or an empty query param (`?minRooms=`, which coerces to 0)
-   * is a no-op — a zero minimum is meaningless and must not silently exclude every unknown-value hotel.
-   */
-  private searchWhere(reach: readonly HotelReach[], query: HotelListQuery): Prisma.HotelWhereInput {
-    const where = this.reachWhere(reach);
-    if (query.destinationId) where.destinationId = query.destinationId;
-    if (query.q) where.name = { contains: query.q, mode: "insensitive" };
-    if (query.star) where.starCategory = query.star;
-    if (query.minRooms) where.totalRooms = { gte: query.minRooms };
-    if (query.minGuestCapacity) {
-      where.venues = {
-        some: {
-          deletedAt: null,
-          OR: [
-            { capacityBanquet: { gte: query.minGuestCapacity } },
-            { capacityReception: { gte: query.minGuestCapacity } },
-          ],
-        },
-      };
-    }
-    if (query.verifiedRatesOnly) {
-      where.rateCards = {
-        some: {
-          deletedAt: null,
-          status: "verified",
-          items: { some: { deletedAt: null, clientVisible: true } },
-        },
-      };
-    }
-    return where;
-  }
-
   async findInReach(reach: readonly HotelReach[], hotelId: string): Promise<HotelRow | null> {
     // AND, never a spread: the empty-reach guard is `id: { in: [] }`, and a sibling `id: hotelId` in the
     // same object would clobber it (last key wins), reopening an out-of-reach hotel through the detail /
     // save path. Composing under AND keeps both predicates, so an empty reach still matches nothing.
     return this.prisma.hotel.findFirst({
-      where: { AND: [this.reachWhere(reach), { id: hotelId }] },
+      where: { AND: [reachWhere(reach), { id: hotelId }] },
       select: HOTEL_SELECT,
     });
   }
@@ -252,7 +226,7 @@ export class HotelsRepository {
     hotelId: string,
   ): Promise<HotelDetailRow | null> {
     return this.prisma.hotel.findFirst({
-      where: { AND: [this.reachWhere(reach), { id: hotelId }] },
+      where: { AND: [reachWhere(reach), { id: hotelId }] },
       select: DETAIL_HOTEL_SELECT,
     });
   }
@@ -268,7 +242,7 @@ export class HotelsRepository {
   ): Promise<HotelDetailRow[]> {
     if (hotelIds.length === 0) return [];
     return this.prisma.hotel.findMany({
-      where: { AND: [this.reachWhere(reach), { id: { in: [...hotelIds] } }] },
+      where: { AND: [reachWhere(reach), { id: { in: [...hotelIds] } }] },
       select: DETAIL_HOTEL_SELECT,
     });
   }
@@ -284,7 +258,7 @@ export class HotelsRepository {
   ): Promise<HotelSummaryRow[]> {
     if (hotelIds.length === 0) return [];
     return this.prisma.hotel.findMany({
-      where: { AND: [this.reachWhere(reach), { id: { in: [...hotelIds] } }] },
+      where: { AND: [reachWhere(reach), { id: { in: [...hotelIds] } }] },
       select: SUMMARY_SELECT,
     });
   }
@@ -388,7 +362,7 @@ export class HotelsRepository {
    * excluded even if it has in-reach hotels. Counted by grouping hotels, then the destinations are fetched.
    */
   async listDestinations(reach: readonly HotelReach[]): Promise<DestinationBrowseRow[]> {
-    const inReach = this.reachWhere(reach);
+    const inReach = reachWhere(reach);
     const counts = await this.prisma.hotel.groupBy({
       by: ["destinationId"],
       where: inReach,
@@ -402,5 +376,24 @@ export class HotelsRepository {
       select: { id: true, name: true, slug: true, region: true, state: true, country: true },
     });
     return destinations.map((d) => ({ ...d, hotelCount: countByDestination.get(d.id) ?? 0 }));
+  }
+
+  /**
+   * One destination's About for the client (CP-03, W5 slice 5b), with the count of its hotels in the
+   * caller's reach; null (a 404 to the caller) when it is not active or has none in reach, as the browse
+   * would not list it.
+   */
+  async findDestinationInReach(
+    reach: readonly HotelReach[],
+    destinationId: string,
+  ): Promise<DestinationDetailRow | null> {
+    const [destination, hotelCount] = await Promise.all([
+      this.prisma.destination.findFirst({
+        where: { id: destinationId, status: "active", deletedAt: null },
+        select: DESTINATION_ABOUT_SELECT,
+      }),
+      this.prisma.hotel.count({ where: { AND: [reachWhere(reach), { destinationId }] } }),
+    ]);
+    return destination && hotelCount > 0 ? { ...destination, hotelCount } : null;
   }
 }

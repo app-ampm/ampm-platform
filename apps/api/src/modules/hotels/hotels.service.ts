@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   type DestinationBrowseResponse,
+  type DestinationDetailView,
   type EntitlementModule,
   type HotelCardSummary,
   type HotelCompareQuery,
@@ -28,6 +29,7 @@ import { HotelsRepository } from "./hotels.repository.js";
 import {
   toCardSummary,
   toDestinationBrowseItem,
+  toDestinationDetailView,
   toHotelCompareItem,
   toHotelDetailView,
   toHotelView,
@@ -64,11 +66,9 @@ export class HotelsService {
   ) {}
 
   async list(principal: Principal, query: HotelListQuery): Promise<HotelPage> {
-    const { ent } = this.gate(principal, "hotel_discovery", false);
-    // A search ranks by relevance through the search view (W5 slice 5a, D-224); a browse, by name.
-    const { rows, nextCursor } = query.q
-      ? await this.hotels.listRanked(ent.hotelReach, query, await this.searchIndex.rank(query.q))
-      : await this.hotels.list(ent.hotelReach, query);
+    const { ent, userId } = this.gate(principal, "hotel_discovery", false);
+    const savedAccountId = query.savedOnly ? await this.shortlistAccount(ent, userId) : null;
+    const { rows, nextCursor } = await this.catalogue(ent.hotelReach, query, savedAccountId);
     const hotelIds = rows.map((row) => row.id);
     // Two batched reads for the whole page (no N+1): a client-visible cover thumbnail via Module N, and the
     // card summaries (freshness, price range, capacity) via one rate/venue read. A hotel with no eligible
@@ -83,6 +83,17 @@ export class HotelsService {
       ),
       nextCursor,
     };
+  }
+
+  /**
+   * One destination's About (CP-03, W5 slice 5b): the same gate and reach as the browse, so a destination
+   * the browse would not list (not active, or no hotel in reach) is a 404.
+   */
+  async destination(principal: Principal, destinationId: string): Promise<DestinationDetailView> {
+    const { ent } = this.gate(principal, "hotel_discovery", false);
+    const row = await this.hotels.findDestinationInReach(ent.hotelReach, destinationId);
+    if (!row) throw errors.notFound();
+    return toDestinationDetailView(row);
   }
 
   /**
@@ -258,6 +269,36 @@ export class HotelsService {
   }
 
   /** The caller's own account id, or a 404 when the client has none (portal.service.ts pattern). */
+  /**
+   * A page in the order asked (CP-04, W5 slice 5b). A search defaults to relevance through the search view
+   * (W5 slice 5a, D-224); sorted another way, its matches are kept and ordered like a browse. A browse has
+   * no text to rank, so relevance falls back to name.
+   */
+  private async catalogue(
+    reach: readonly HotelReach[],
+    query: HotelListQuery,
+    saved: string | null,
+  ) {
+    const sort = query.sort ?? (query.q ? "relevance" : "name");
+    if (!query.q) {
+      const order = sort === "relevance" ? "name" : sort;
+      return this.hotels.list(reach, query, { sort: order, savedAccountId: saved });
+    }
+    const ranked = await this.searchIndex.rank(query.q);
+    if (sort === "relevance") return this.hotels.listRanked(reach, query, ranked, saved);
+    const ids = ranked.map((hit) => hit.hotelId);
+    return this.hotels.list(reach, query, { sort, savedAccountId: saved, ids });
+  }
+
+  /**
+   * The account whose shortlist "saved only" keeps, or null (an empty result) when the caller may not read
+   * a shortlist (no saved_hotels module) or has no account: the filter never reveals another's.
+   */
+  private async shortlistAccount(ent: Entitlements, userId: string): Promise<string | null> {
+    if (!ent.modules.includes("saved_hotels")) return null;
+    return this.hotels.accountIdForUser(userId);
+  }
+
   private async accountIdOrThrow(userId: string): Promise<string> {
     const accountId = await this.hotels.accountIdForUser(userId);
     if (!accountId) throw errors.notFound();
