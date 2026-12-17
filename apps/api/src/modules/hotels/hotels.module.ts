@@ -72,6 +72,8 @@ import { HotelInfoRequestMergeWriter } from "./hotel-info-request-merge.writer.j
 import { HotelProfileChecker } from "./hotel-profile-check.js";
 import { HotelsAdminService } from "./hotels-admin.service.js";
 import { HotelsController } from "./hotels.controller.js";
+import { HotelSearchIndex } from "./hotel-search-index.service.js";
+import { HotelSearchRepository } from "./hotel-search.repository.js";
 import { HotelsRepository } from "./hotels.repository.js";
 import { HotelsService } from "./hotels.service.js";
 import { SavedHotelsStaffController } from "./saved-hotels-staff.controller.js";
@@ -123,6 +125,8 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelIntakeRetentionService,
     HotelsService,
     HotelsRepository,
+    HotelSearchRepository,
+    HotelSearchIndex,
     HotelsAdminService,
     HotelsAdminRepository,
     HotelProfileChecker,
