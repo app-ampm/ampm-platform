@@ -19,6 +19,9 @@ import { PaymentsRepository } from "./payments.repository.js";
 import { PlansController } from "./plans.controller.js";
 import { PlansRepository } from "./plans.repository.js";
 import { PlansService } from "./plans.service.js";
+import { PlanAdminController } from "./plan-admin.controller.js";
+import { PlanAdminRepository } from "./plan-admin.repository.js";
+import { PlanAdminService } from "./plan-admin.service.js";
 import { PortalController } from "./portal.controller.js";
 import { PortalPlanController } from "./portal-plan.controller.js";
 import { PortalPlanService } from "./portal-plan.service.js";
@@ -55,6 +58,7 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
     PaymentWebhookController,
     PaymentsController,
     PortalController,
+    PlanAdminController,
     PortalPlanController,
     SubscriptionReportController,
   ],
@@ -72,6 +76,8 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
     SubscriptionExtensionService,
     SubscriptionHistoryRepository,
     SubscriptionTermsRepository,
+    PlanAdminService,
+    PlanAdminRepository,
     PortalPlanService,
     PaymentsRepository,
     PaymentsService,

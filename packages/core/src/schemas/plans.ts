@@ -30,8 +30,9 @@ export type PlanModuleView = z.infer<typeof planModuleView>;
 
 /**
  * A plan as the public catalogue shows it (PUB-07, CP-11): PUBLIC fields only, with the price as client
- * money. Strict, so no internal field (status, isDemo, terms version, audit columns) can leak into a
- * public response (AC-12 / brief rule 8).
+ * money and the terms version clients accept (field-matrix `plans`: PUBLIC when active, D-219). Strict,
+ * so no internal field (status, isDemo, audit columns) can leak into a public response (AC-12 / brief
+ * rule 8).
  */
 export const planPublicView = z
   .object({
@@ -43,6 +44,7 @@ export const planPublicView = z
     price: money,
     termDays: z.number().int().nullable(),
     trialDays: z.number().int().nullable(),
+    termsVersion: z.string().nullable(),
     modules: z.array(planModuleView),
   })
   .strict();

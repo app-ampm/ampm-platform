@@ -19,6 +19,8 @@ export * from "./lead-demo"; // a lead's demo access (TW-11 Grant demo, D-205)
 export * from "./demo-contact"; // Talk to AMPM from the demo (DM-01, D-206)
 export * from "./accounts";
 export * from "./plans";
+// Plan administration (plan-admin.ts, TW-92, D-219): the SA's list, create, edit, publish and retire.
+export * from "./plan-admin";
 export * from "./subscriptions";
 // Payments (payments.ts): the finance ledger (`paymentFinanceView` + list/page), the client receipt and
 // the manual-payment request.

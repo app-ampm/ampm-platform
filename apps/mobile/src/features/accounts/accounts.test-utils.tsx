@@ -180,6 +180,7 @@ export function planPublicViewFixture(overrides: Partial<PlanPublicView> = {}): 
     price: { minor: 2500000, currency: "INR" },
     termDays: 365,
     trialDays: null,
+    termsVersion: "2026-11",
     modules: [],
     ...overrides,
   };

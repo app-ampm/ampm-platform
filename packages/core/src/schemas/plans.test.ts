@@ -11,6 +11,7 @@ const base = {
   price: { minor: 5_000_000, currency: "INR" },
   termDays: 30,
   trialDays: null,
+  termsVersion: "2026-11",
   modules: [{ moduleKey: "hotel_discovery", accessLevel: "full" }],
 };
 

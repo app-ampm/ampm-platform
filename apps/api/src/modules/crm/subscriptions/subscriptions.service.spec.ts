@@ -21,6 +21,7 @@ const PLAN: PlanRow = {
   currency: "INR",
   termDays: 365,
   trialDays: null,
+  termsVersion: "2026-11",
   modules: [],
 };
 const REQUEST = { accountId: "account-1", planId: PLAN.id };

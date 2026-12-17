@@ -25,6 +25,7 @@ export interface PlanRow {
   readonly currency: string;
   readonly termDays: number | null;
   readonly trialDays: number | null;
+  readonly termsVersion: string | null;
   readonly modules: PlanModuleRow[];
 }
 
@@ -38,6 +39,7 @@ const PLAN_SELECT = {
   currency: true,
   termDays: true,
   trialDays: true,
+  termsVersion: true,
   modules: {
     where: { deletedAt: null },
     orderBy: { moduleKey: "asc" },
@@ -58,6 +60,7 @@ function toPlanRow(plan: SelectedPlan): PlanRow {
     currency: plan.currency,
     termDays: plan.termDays,
     trialDays: plan.trialDays,
+    termsVersion: plan.termsVersion,
     modules: plan.modules.map((module) => ({
       moduleKey: module.moduleKey,
       accessLevel: module.accessLevel,

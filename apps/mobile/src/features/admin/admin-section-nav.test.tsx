@@ -38,6 +38,7 @@ describe("AdminSectionNav (T12)", () => {
     expect(labels).toEqual([
       "Users",
       "Roles",
+      "Plans",
       "Notifications",
       "Templates",
       "Configuration",
