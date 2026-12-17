@@ -14,11 +14,12 @@ describe("notification topics", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("gives a client their account, plan, requests and agreements, and the team its own", () => {
+  it("gives a client their account, plan, requests, chat and agreements, and the team its own", () => {
     expect(topicsFor("client").map((topic) => topic.key)).toEqual([
       "account",
       "plan",
       "requests",
+      "chat",
       "agreements",
     ]);
     expect(topicsFor("staff").map((topic) => topic.key)).toEqual([

@@ -3,6 +3,7 @@ import type {
   ChatMessagePage,
   ChatMessageQuery,
   ChatReadResult,
+  ChatUnreadCount,
   ConversationListQuery,
   ConversationPage,
   ConversationView,
@@ -63,6 +64,19 @@ export class ChatService {
         rows.length > query.limit && last
           ? encodeConversationCursor({ at: last.lastMessageAt, id: last.id })
           : null,
+    };
+  }
+
+  /** How much the reader has not read, across every conversation they reach (CP-42's badges). */
+  async unread(principal: Principal): Promise<ChatUnreadCount> {
+    const side = this.access.side(principal);
+    const counts = await this.chat.unreadAcross(
+      await this.access.reach(principal, "read"),
+      unreadFrom(side),
+    );
+    return {
+      conversations: counts.length,
+      messages: counts.reduce((sum, count) => sum + count, 0),
     };
   }
 

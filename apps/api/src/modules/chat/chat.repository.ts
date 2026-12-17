@@ -105,6 +105,43 @@ export class ChatRepository {
     return new Map(counts.map((row) => [row.conversationId, row._count._all]));
   }
 
+  /** Unread messages per conversation across the reader's reach (the badges): only those with any. */
+  async unreadAcross(
+    where: Prisma.ConversationWhereInput,
+    from: MessageSenderType[],
+  ): Promise<number[]> {
+    const counts = await this.prisma.message.groupBy({
+      by: ["conversationId"],
+      where: {
+        senderType: { in: from },
+        readAt: null,
+        deletedAt: null,
+        conversation: { AND: [where, { deletedAt: null }] },
+      },
+      _count: { _all: true },
+    });
+    return counts.map((row) => row._count._all);
+  }
+
+  /** Whether the conversation holds another unread message from AMPM besides this one. */
+  async hasOtherUnread(
+    conversationId: string,
+    messageId: string,
+    from: MessageSenderType[],
+  ): Promise<boolean> {
+    const other = await this.prisma.message.findFirst({
+      where: {
+        conversationId,
+        id: { not: messageId },
+        senderType: { in: from },
+        readAt: null,
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+    return other !== null;
+  }
+
   /** A page of a conversation's messages, newest first (uuid v7 ids are time-ordered). */
   async messages(conversationId: string, limit: number, before?: string): Promise<MessageRow[]> {
     return this.prisma.message.findMany({

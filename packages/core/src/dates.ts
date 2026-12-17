@@ -130,6 +130,33 @@ export function formatMoment(iso: string): string {
 }
 
 /**
+ * The time of day on the device's 24-hour clock: "18:02"; empty for anything that is not a date-time.
+ *
+ *   clockTime(message.createdAt) // "11:47"
+ */
+export function clockTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+}
+
+const dayKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
+/**
+ * "Today", "Yesterday", or the day itself ("12 Feb 2027"), on the device's calendar: the headings of
+ * the notices inbox (CP-39) and of a chat thread (CP-42).
+ *
+ *   relativeDay(message.createdAt, new Date()) // "Today"
+ */
+export function relativeDay(iso: string, now: Date): string {
+  const day = dayKey(new Date(iso));
+  if (day === dayKey(now)) return "Today";
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  return day === dayKey(yesterday) ? "Yesterday" : formatDay(iso);
+}
+
+/**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", one day when both ends fall on it ("12 Feb 2027"), and the
  * month in capitals as data ("12–14 FEB 2027"). The ends are read as `formatDay` reads them (with the

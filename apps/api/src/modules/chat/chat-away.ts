@@ -1,0 +1,59 @@
+import { Inject, Injectable } from "@nestjs/common";
+
+import { AppLogger } from "../../common/logger.service.js";
+import { findAccountActiveLogins } from "../../db/account-lookup.js";
+import { PrismaService } from "../../db/prisma.service.js";
+import { ENV, type Env } from "../../env.js";
+import { NotificationService } from "../admin/notification/notification.service.js";
+import { ChatEvents } from "./chat-events.js";
+import type { ConversationRow, MessageRow } from "./chat.repository.js";
+import { ChatRepository } from "./chat.repository.js";
+import { unreadFrom } from "./chat.view.js";
+
+/** The notice's event type and template (core NOTIFICATION_TOPICS "chat", CONFIG_REGISTRY templates). */
+export const CHAT_AWAY_NOTICE = "chat.message";
+
+/**
+ * Live chat's fallback (W4 slice 4c, D-222): when AMPM replies and no app of the account is open (no
+ * socket in its room, on any instance), its active logins are emailed, once per run of unread replies:
+ * only for the first reply they have not read, so a conversation sends one email until they read it.
+ * The email names who replied and the subject, never the message. Each login's preference for the
+ * "Messages from AMPM" topic decides (NotificationService). Best effort: the reply is already sent.
+ */
+@Injectable()
+export class ChatAwayNotices {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly chat: ChatRepository,
+    private readonly events: ChatEvents,
+    private readonly notifications: NotificationService,
+    private readonly logger: AppLogger,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
+
+  async afterStaffReply(conversation: ConversationRow, message: MessageRow): Promise<void> {
+    try {
+      if (await this.chat.hasOtherUnread(conversation.id, message.id, unreadFrom("client"))) return;
+      if (await this.events.isAccountOnline(conversation.accountId)) return;
+      const sender = message.sender?.name ?? "AMPM";
+      const conversationUrl = `${this.env.WEB_APP_URL}/portal/chat/${conversation.id}`;
+      for (const login of await findAccountActiveLogins(this.prisma, conversation.accountId)) {
+        await this.notifications.queue({
+          recipientType: "user",
+          recipientId: login.id,
+          channel: "email",
+          eventType: CHAT_AWAY_NOTICE,
+          templateKey: CHAT_AWAY_NOTICE,
+          entityType: "conversation",
+          entityId: conversation.id,
+          variables: { name: login.name, sender, subject: conversation.subject, conversationUrl },
+        });
+      }
+    } catch (error) {
+      this.logger.warn("chat.away_notice_failed", {
+        conversationId: conversation.id,
+        error: String(error),
+      });
+    }
+  }
+}

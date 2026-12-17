@@ -144,3 +144,9 @@ export type ChatAssigneeList = z.infer<typeof chatAssigneeList>;
 /** How many of a conversation's messages a read receipt marked. */
 export const chatReadResult = z.object({ marked: z.number().int().min(0) }).strict();
 export type ChatReadResult = z.infer<typeof chatReadResult>;
+
+/** What the reader has not read yet, for the badges (CP-42): conversations with any, and messages in all. */
+export const chatUnreadCount = z
+  .object({ conversations: z.number().int().min(0), messages: z.number().int().min(0) })
+  .strict();
+export type ChatUnreadCount = z.infer<typeof chatUnreadCount>;

@@ -12,6 +12,7 @@ import {
   type ChatMessageSend,
   type ChatMessageView,
   type ChatReadResult,
+  type ChatUnreadCount,
   type ConversationAssign,
   type ConversationCreate,
   type ConversationListQuery,
@@ -60,6 +61,12 @@ export class ChatController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<ConversationView> {
     return this.writes.open(principal, body);
+  }
+
+  /** Declared before `:id`, which would otherwise take "unread" as an id. */
+  @Get("unread")
+  unread(@CurrentPrincipal() principal: Principal): Promise<ChatUnreadCount> {
+    return this.reads.unread(principal);
   }
 
   @Get(":id")

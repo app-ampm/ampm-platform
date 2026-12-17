@@ -66,6 +66,16 @@ export class ChatEvents {
     await this.safely("chat.event.changed", (server) => this.tellReach(server, conversation));
   }
 
+  /**
+   * Whether any client login of the account has the app open: a socket in its room on any instance
+   * (Redis answers for the others). Without a socket server (the worker) nobody is known to be online.
+   */
+  async isAccountOnline(accountId: string): Promise<boolean> {
+    if (!this.server) return false;
+    const sockets = await this.server.in(accountRoom(accountId)).fetchSockets();
+    return sockets.length > 0;
+  }
+
   private async tellReach(server: Namespace, conversation: ChangedConversation): Promise<void> {
     const facts = {
       projectId: conversation.projectId ?? undefined,

@@ -14,6 +14,7 @@ import { ScreenFrameProvider, type ScreenFrame } from "@ampm/ui";
 import { useIsSignedIn } from "@/lib/session";
 
 import { chromeAudience, isAudienceRoute, routeAudience } from "./chrome-audience";
+import { ClientChatPresence } from "./client-chat";
 import { ClientTopNav } from "./client-top-nav";
 import type { Audience } from "./routes";
 import { StaffRail } from "./staff-rail";
@@ -112,6 +113,7 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
   const nav = useNavRoom(audience, !isRailExpanded);
   return (
     <View className="flex-1 bg-surface">
+      {hasSession ? <ClientChatPresence pathname={pathname} /> : null}
       <ScreenFrameProvider frame={audience ? FRAME[audience] : "none"}>
         <ScreenInsets audience={audience} navRoom={nav.room}>
           {children}

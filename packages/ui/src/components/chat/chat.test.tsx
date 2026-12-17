@@ -1,0 +1,70 @@
+import { fireEvent } from "@testing-library/react-native";
+
+import { classes, renderWithProviders, screen } from "../../test/render";
+import { ChatComposer } from "./chat-composer";
+import { MessageBubble } from "./message-bubble";
+import { TypingIndicator } from "./typing-indicator";
+
+describe("MessageBubble", () => {
+  it("reads as one element: who, what, and the meta line", async () => {
+    await renderWithProviders(
+      <MessageBubble
+        mine={false}
+        body="Saturday works."
+        meta="Ritu · 11:47"
+        spokenSender="Ritu said"
+        testID="bubble"
+      />,
+    );
+    expect(screen.getByLabelText("Ritu said. Saturday works.. Ritu · 11:47")).toBeOnTheScreen();
+    expect(screen.getByText("Ritu · 11:47")).toBeOnTheScreen();
+  });
+
+  it("puts the reader's own at the right in peacock, the other side's at the left in glass", async () => {
+    await renderWithProviders(
+      <>
+        <MessageBubble mine body="Mine" testID="mine" />
+        <MessageBubble mine={false} body="Theirs" testID="theirs" />
+      </>,
+    );
+    expect(classes(screen.getByTestId("mine").props.className)).toContain("self-end");
+    expect(classes(screen.getByTestId("theirs").props.className)).toContain("self-start");
+  });
+});
+
+describe("TypingIndicator", () => {
+  it("says who is typing, politely", async () => {
+    await renderWithProviders(<TypingIndicator name="Ritu" testID="typing" />);
+    expect(screen.getByLabelText("Ritu is typing")).toHaveProp("accessibilityLiveRegion", "polite");
+  });
+
+  it("says only that someone is typing when no name is known", async () => {
+    await renderWithProviders(<TypingIndicator />);
+    expect(screen.getByLabelText("Typing")).toBeOnTheScreen();
+  });
+});
+
+describe("ChatComposer", () => {
+  it("sends the trimmed message, and refuses a blank one", async () => {
+    const onSend = jest.fn();
+    const { rerender } = await renderWithProviders(
+      <ChatComposer value="   " onChangeText={() => undefined} onSend={onSend} />,
+    );
+    expect(screen.getByTestId("chat-composer-send")).toBeDisabled();
+    await rerender(
+      <ChatComposer value="  Hello  " onChangeText={() => undefined} onSend={onSend} />,
+    );
+    await fireEvent.press(screen.getByTestId("chat-composer-send"));
+    expect(onSend).toHaveBeenCalledWith("Hello");
+  });
+
+  it("passes the typed text up, and holds Send while a send is under way", async () => {
+    const onChangeText = jest.fn();
+    await renderWithProviders(
+      <ChatComposer value="Hi" onChangeText={onChangeText} onSend={() => undefined} sending />,
+    );
+    await fireEvent.changeText(screen.getByLabelText("Message"), "Hi there");
+    expect(onChangeText).toHaveBeenCalledWith("Hi there");
+    expect(screen.getByTestId("chat-composer-send")).toBeDisabled();
+  });
+});

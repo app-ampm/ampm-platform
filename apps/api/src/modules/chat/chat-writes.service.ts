@@ -15,6 +15,7 @@ import { AuditService } from "../../policy/audit.service.js";
 import { PrincipalService } from "../../policy/principal.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ChatAccess } from "./chat-access.js";
+import { ChatAwayNotices } from "./chat-away.js";
 import { ChatEvents } from "./chat-events.js";
 import { CHAT_KEY, staffCan, topicSubjects } from "./chat-reach.js";
 import { ChatSubjects } from "./chat-subject.js";
@@ -45,6 +46,7 @@ export class ChatWriteService {
     private readonly audit: AuditService,
     private readonly principals: PrincipalService,
     private readonly events: ChatEvents,
+    private readonly away: ChatAwayNotices,
   ) {}
 
   async open(principal: Principal, request: ConversationCreate): Promise<ConversationView> {
@@ -84,6 +86,7 @@ export class ChatWriteService {
       ),
     );
     await this.events.messageSent(conversation, row);
+    if (side === "staff") await this.away.afterStaffReply(conversation, row);
     return toMessageView(row, side);
   }
 

@@ -36,6 +36,32 @@ export async function findAccountClientUserIds(
   return contacts.flatMap((contact) => (contact.userId ? [contact.userId] : []));
 }
 
+/** An account's client login, by id and name, for a notice addressed to it. */
+export interface AccountLogin {
+  readonly id: string;
+  readonly name: string;
+}
+
+/**
+ * The active portal logins of an account, oldest first: those a notice about the account goes to
+ * (its suspension, D-215; AMPM's chat reply while they are away, D-222).
+ */
+export function findAccountActiveLogins(
+  prisma: Pick<PrismaService, "user">,
+  accountId: string,
+): Promise<AccountLogin[]> {
+  return prisma.user.findMany({
+    where: {
+      status: "active",
+      userType: "client",
+      deletedAt: null,
+      accountContacts: { some: { accountId, deletedAt: null } },
+    },
+    select: { id: true, name: true },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
 /** Whether a live (non-soft-deleted) client account exists, so a bad `account_id` is refused at the edge. */
 export async function clientAccountExists(
   prisma: AccountTables,

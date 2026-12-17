@@ -86,6 +86,12 @@ export const uiCopy = {
     // Spoken form of "₹16,000–24,000": screen readers read an en dash inconsistently.
     range: (low: string, high: string) => `${low} to ${high}`,
   },
+  chat: {
+    message: "Message",
+    send: "Send",
+    typing: (name: string) => `${name} is typing`,
+    someoneTyping: "Typing",
+  },
   badge: {
     capped: (max: number) => `${max}+`,
     cappedSpoken: (max: number) => `More than ${max}`,

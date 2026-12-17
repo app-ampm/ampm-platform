@@ -40,6 +40,9 @@ describe("Live chat (e2e)", () => {
     await prisma.auditEvent.deleteMany({
       where: { entityType: "conversation", entityId: { in: ids } },
     });
+    await prisma.notification.deleteMany({
+      where: { entityType: "conversation", entityId: { in: ids } },
+    });
     await prisma.message.deleteMany({ where: { conversationId: { in: ids } } });
     await prisma.conversation.deleteMany({ where: { id: { in: ids } } });
     await prisma.hotelEnquiry.deleteMany({ where: { accountId: { in: accountIds } } });
@@ -169,11 +172,23 @@ describe("Live chat (e2e)", () => {
       nextCursor: null,
     });
 
+    expect((await get(clients.a.subject, `${BASE}/unread`)).body.data).toEqual({
+      conversations: 1,
+      messages: 2,
+    });
+    expect((await get(clients.b.subject, `${BASE}/unread`)).body.data).toEqual({
+      conversations: 0,
+      messages: 0,
+    });
     const read = await http()
       .post(`${BASE}/${id}/read`)
       .set("authorization", await as(clients.a.subject))
       .expect(200);
     expect(read.body.data).toEqual({ marked: 2 });
+    expect((await get(clients.a.subject, `${BASE}/unread`)).body.data).toEqual({
+      conversations: 0,
+      messages: 0,
+    });
     const staffView = await get("local:sm", `${BASE}/${id}/messages`);
     expect(staffView.body.data.items[0]).toMatchObject({ mine: true, readAt: expect.any(String) });
   });

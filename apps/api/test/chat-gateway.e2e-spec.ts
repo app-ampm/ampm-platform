@@ -46,6 +46,9 @@ describe("Live chat gateway (e2e)", () => {
     await prisma.auditEvent.deleteMany({
       where: { entityType: "conversation", entityId: { in: ids } },
     });
+    await prisma.notification.deleteMany({
+      where: { entityType: "conversation", entityId: { in: ids } },
+    });
     await prisma.message.deleteMany({ where: { conversationId: { in: ids } } });
     await prisma.conversation.deleteMany({ where: { id: { in: ids } } });
     const users = await prisma.user.findMany({
@@ -208,6 +211,50 @@ describe("Live chat gateway (e2e)", () => {
       .set("authorization", await bearer(subjects.a))
       .expect(200);
     expect(await salesSeesRead).toMatchObject({ conversationId: id, side: "client" });
+  });
+
+  it("emails the client once per run of unread replies, and only while no app of theirs is open", async () => {
+    // The earlier tests' sockets would count as an open app.
+    for (const socket of sockets) socket.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const user = await prisma.user.findFirstOrThrow({
+      where: { identitySubject: subjects.b },
+      select: { id: true },
+    });
+    const sales = await bearer("local:sm");
+    const opened = await http()
+      .post(BASE)
+      .set("authorization", await bearer(subjects.b))
+      .send({ subject: "Menus", body: "Veg menu?" })
+      .expect(201);
+    const id: string = opened.body.data.id;
+    const reply = (body: string) =>
+      http().post(`${BASE}/${id}/messages`).set("authorization", sales).send({ body }).expect(201);
+    const readAll = async () =>
+      http()
+        .post(`${BASE}/${id}/read`)
+        .set("authorization", await bearer(subjects.b))
+        .expect(200);
+    const emails = () =>
+      prisma.notification.findMany({
+        where: { entityId: id, recipientId: user.id, templateKey: "chat.message" },
+        select: { id: true },
+      });
+
+    await reply("Yes, we can.");
+    await reply("Shall I send the options?");
+    // One email for the run; its words are checked in chat-away.spec (the send job clears its data).
+    expect(await emails()).toHaveLength(1);
+
+    await readAll();
+    const online = await as(subjects.b);
+    await reply("Here they are.");
+    expect(await emails()).toHaveLength(1);
+    online.disconnect();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await readAll();
+    await reply("Any thoughts?");
+    expect(await emails()).toHaveLength(2);
   });
 
   it("refuses an event naming no conversation, and cuts off a socket whose session ended", async () => {
