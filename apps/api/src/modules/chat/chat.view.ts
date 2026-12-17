@@ -1,9 +1,9 @@
-import type { ChatMessageView, ConversationView, MessageSenderType } from "@ampm/core";
+import type { ChatMessageView, ChatSide, ConversationView, MessageSenderType } from "@ampm/core";
 
 import type { ConversationRow, MessageRow } from "./chat.repository.js";
 
 /** Which side of the conversation a reader is on. */
-export type ChatSide = "client" | "staff";
+export type { ChatSide } from "@ampm/core";
 
 /** The senders whose messages a side has to read: the other side's, and AMPM's system notes for clients. */
 export function unreadFrom(side: ChatSide): MessageSenderType[] {

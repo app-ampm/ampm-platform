@@ -26,6 +26,7 @@
     "@ampm/core": "workspace:*",
     "@ampm/policy": "workspace:*",
     "@tanstack/react-query": "catalog:",
+    "socket.io-client": "^4.8.4",
     "zod": "catalog:"
   },
   "peerDependencies": {

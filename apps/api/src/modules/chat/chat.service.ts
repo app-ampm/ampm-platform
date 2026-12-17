@@ -11,6 +11,7 @@ import type {
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ChatAccess } from "./chat-access.js";
+import { ChatEvents } from "./chat-events.js";
 import { decodeConversationCursor, encodeConversationCursor } from "./chat-cursor.js";
 import { ChatRepository, type ConversationRow } from "./chat.repository.js";
 import { toConversationView, toMessageView, unreadFrom, type ChatSide } from "./chat.view.js";
@@ -43,6 +44,7 @@ export class ChatService {
   constructor(
     private readonly access: ChatAccess,
     private readonly chat: ChatRepository,
+    private readonly events: ChatEvents,
   ) {}
 
   async list(principal: Principal, query: ConversationListQuery): Promise<ConversationPage> {
@@ -86,11 +88,13 @@ export class ChatService {
     };
   }
 
-  /** Mark read what the other side sent: a read receipt, which the read grant covers. */
+  /** Mark read what the other side sent: a read receipt, which the read grant covers, told at once. */
   async markRead(principal: Principal, id: string, now = new Date()): Promise<ChatReadResult> {
     const side = this.access.side(principal);
-    await this.access.conversation(principal, id, "read");
-    return { marked: await this.chat.markRead(id, unreadFrom(side), now) };
+    const conversation = await this.access.conversation(principal, id, "read");
+    const marked = await this.chat.markRead(id, unreadFrom(side), now);
+    if (marked > 0) await this.events.read(conversation, side, now);
+    return { marked };
   }
 
   private async views(rows: ConversationRow[], side: ChatSide): Promise<ConversationView[]> {

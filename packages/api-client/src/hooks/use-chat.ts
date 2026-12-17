@@ -18,8 +18,11 @@ import {
 import { useApiClient } from "../provider";
 import { useCursorList } from "./use-cursor-list";
 
-/** Every chat query sits under this key, so a write refreshes the lists and the open thread together. */
-export const CHAT_QUERY_KEY = ["chat"] as const;
+import { CHAT_QUERY_KEY } from "./chat-keys";
+
+export { CHAT_QUERY_KEY } from "./chat-keys";
+// The real-time side (D-221): the shared socket's live updates and typing.
+export * from "./use-chat-live";
 const BASE = "/chat/conversations";
 
 /** The list's filters as a query string (the defaults left out). */

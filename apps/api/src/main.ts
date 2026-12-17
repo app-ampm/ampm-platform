@@ -5,6 +5,7 @@ import { AppModule } from "./app.module.js";
 import { AppLogger } from "./common/logger.service.js";
 import { ENV, type Env } from "./env.js";
 import { configureHttp, corsOptions, HTTP_APP_OPTIONS } from "./http.setup.js";
+import { configureSockets } from "./socket.setup.js";
 
 async function bootstrap(): Promise<void> {
   // The raw request bytes for the payment webhook's signature check, and the JSON parser only (D-187).
@@ -13,6 +14,7 @@ async function bootstrap(): Promise<void> {
     ...HTTP_APP_OPTIONS,
   });
   configureHttp(app);
+  configureSockets(app);
   const logger = app.get(AppLogger);
   app.useLogger(logger);
   app.enableShutdownHooks();

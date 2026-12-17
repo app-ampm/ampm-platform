@@ -277,4 +277,17 @@ describe("SessionService", () => {
     await service.touch(identity("tok-s"), { type: "system", name: "system" }, T0);
     expect(repository.byToken.size).toBe(0);
   });
+
+  it("tells whether a session is live without counting the check as activity (the chat sweep, D-221)", async () => {
+    const { service, repository } = makeService();
+    await service.touch(identity("tok-1"), staff, T0);
+    const later = new Date("2026-10-28T01:00:00.000Z");
+    expect(await service.isLive(identity("tok-1"), staff, later)).toBe(true);
+    expect(repository.byToken.get("tok-1")?.lastSeenAt).toEqual(T0);
+    const idle = new Date("2026-10-28T12:01:00.000Z");
+    expect(await service.isLive(identity("tok-1"), staff, idle)).toBe(false);
+    expect(await service.isLive(identity("no-session"), staff, later)).toBe(false);
+    await service.revokeToken("tok-1", "sign-out", later);
+    expect(await service.isLive(identity("tok-1"), staff, later)).toBe(false);
+  });
 });

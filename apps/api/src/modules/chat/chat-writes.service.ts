@@ -15,6 +15,7 @@ import { AuditService } from "../../policy/audit.service.js";
 import { PrincipalService } from "../../policy/principal.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ChatAccess } from "./chat-access.js";
+import { ChatEvents } from "./chat-events.js";
 import { CHAT_KEY, staffCan, topicSubjects } from "./chat-reach.js";
 import { ChatSubjects } from "./chat-subject.js";
 import { ChatRepository, type ConversationRow } from "./chat.repository.js";
@@ -43,6 +44,7 @@ export class ChatWriteService {
     private readonly reads: ChatService,
     private readonly audit: AuditService,
     private readonly principals: PrincipalService,
+    private readonly events: ChatEvents,
   ) {}
 
   async open(principal: Principal, request: ConversationCreate): Promise<ConversationView> {
@@ -66,12 +68,13 @@ export class ChatWriteService {
       );
       return conversationId;
     });
+    await this.events.changed({ id, accountId, projectId: null, topic: about.topic });
     return this.reads.get(principal, id);
   }
 
   async send(principal: Principal, id: string, request: ChatMessageSend): Promise<ChatMessageView> {
     const { side, userId } = this.access.actor(principal);
-    await this.access.conversation(principal, id, "create");
+    const conversation = await this.access.conversation(principal, id, "create");
     const row = await this.prisma.$transaction((tx) =>
       this.chat.addMessage(
         id,
@@ -80,6 +83,7 @@ export class ChatWriteService {
         tx,
       ),
     );
+    await this.events.messageSent(conversation, row);
     return toMessageView(row, side);
   }
 
@@ -95,6 +99,7 @@ export class ChatWriteService {
         tx,
       );
     });
+    await this.events.changed(row);
     return this.reads.get(principal, id);
   }
 
@@ -122,6 +127,7 @@ export class ChatWriteService {
         tx,
       );
     });
+    await this.events.changed(row);
     return this.reads.get(principal, id);
   }
 

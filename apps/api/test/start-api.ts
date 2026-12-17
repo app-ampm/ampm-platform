@@ -2,6 +2,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test, type TestingModuleBuilder } from "@nestjs/testing";
 
 import { AppModule } from "../src/app.module.js";
+import { configureSockets } from "../src/socket.setup.js";
 import { configureHttp, HTTP_APP_OPTIONS } from "../src/http.setup.js";
 import { LocalIdentityAdapter } from "../src/identity/local.adapter.js";
 
@@ -37,6 +38,7 @@ export async function startApi(customise: CustomiseApi = (builder) => builder): 
   // The options main.ts uses: the webhook's raw-body signature check (8.3) and the JSON parser only.
   const app = moduleRef.createNestApplication<NestExpressApplication>(HTTP_APP_OPTIONS);
   configureHttp(app);
+  configureSockets(app);
   await app.init();
   const adapter = new LocalIdentityAdapter(process.env["IDENTITY_LOCAL_SECRET"] ?? "");
   return { app, mint: (subject) => adapter.mint(subject) };

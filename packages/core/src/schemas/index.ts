@@ -23,6 +23,7 @@ export * from "./plans";
 export * from "./plan-admin";
 // Live chat (chat.ts, Q20, module Q, D-220): conversations and messages, both sides.
 export * from "./chat";
+export * from "./chat-socket"; // the real-time channel (D-221)
 export * from "./subscriptions";
 // Payments (payments.ts): the finance ledger (`paymentFinanceView` + list/page), the client receipt and
 // the manual-payment request.

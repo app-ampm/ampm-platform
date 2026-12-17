@@ -12,6 +12,15 @@ export const AUDITED = "ampm:audited";
 /** No principal needed: health checks, public website data, webhooks (which verify a signature instead). */
 export const Public = () => SetMetadata(IS_PUBLIC, true);
 
+export const SOCKET_CHECKED = "ampm:socket-checked";
+
+/**
+ * A WebSocket gateway that checks its own callers: the token at the handshake and again on every event,
+ * as the HTTP AuthGuard does for a request (D-221). The AuthGuard refuses every socket event of a
+ * gateway without it, so a new gateway is closed until it does those checks.
+ */
+export const SocketChecked = () => SetMetadata(SOCKET_CHECKED, true);
+
 export interface PermissionRequirement {
   readonly key: string;
   /** The route parameter that names the project the action targets (for `:assigned` grants). */
