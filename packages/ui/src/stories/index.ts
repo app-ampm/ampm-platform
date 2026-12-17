@@ -3,6 +3,7 @@ import { stories as badge } from "../components/badge/badge.stories";
 import { stories as button } from "../components/button/button.stories";
 import { stories as callout } from "../components/callout/callout.stories";
 import { stories as card } from "../components/card/card.stories";
+import { stories as chat } from "../components/chat/chat.stories";
 import { stories as checkbox } from "../components/checkbox/checkbox.stories";
 import { stories as confirmSheet } from "../components/confirm-sheet/confirm-sheet.stories";
 import { stories as dataTable } from "../components/data-table/data-table.stories";
@@ -66,6 +67,7 @@ export const allStories: readonly StoryModule[] = [
   select,
   dateRangeField,
   statusChip,
+  chat,
   badge,
   card,
   listItem,

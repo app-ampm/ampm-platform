@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { formatDay, formatDayRange, formatMoment, type DateFormatOptions } from "./dates";
+import {
+  clockTime,
+  formatDay,
+  formatDayRange,
+  formatMoment,
+  relativeDay,
+  type DateFormatOptions,
+} from "./dates";
 
 const DATA: DateFormatOptions = { style: "data" };
 const WRITTEN: DateFormatOptions = { day: "written" };
@@ -138,5 +145,16 @@ describe("formatMoment", () => {
 
   it("returns what it cannot read as given", () => {
     expect(formatMoment("not-a-date")).toBe("not-a-date");
+  });
+});
+
+describe("clockTime and relativeDay", () => {
+  it("give the 24-hour time and Today, Yesterday or the day, on the device's calendar", () => {
+    const now = new Date(2027, 1, 12, 15, 0);
+    expect(clockTime(new Date(2027, 1, 12, 9, 5).toISOString())).toBe("09:05");
+    expect(clockTime("not a date")).toBe("");
+    expect(relativeDay(new Date(2027, 1, 12, 8, 0).toISOString(), now)).toBe("Today");
+    expect(relativeDay(new Date(2027, 1, 11, 23, 0).toISOString(), now)).toBe("Yesterday");
+    expect(relativeDay("2027-02-01", now)).toBe("1 Feb 2027");
   });
 });

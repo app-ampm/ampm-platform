@@ -284,6 +284,15 @@ export const CONFIG_REGISTRY = {
         text: "Hi {{name}},\n\nYour AMPM account is active again. You can sign in to the app with a code sent to your mobile.",
       },
     },
+    // AMPM replied in live chat while no app of the account was open (W4 slice 4c, D-222). Who replied
+    // and the conversation's subject, never the message: the app shows it after sign-in.
+    "chat.message": {
+      email: {
+        subject: "AMPM replied: {{subject}}",
+        html: '<p>Hi {{name}},</p>\n<p>{{sender}} from AMPM replied in your conversation "{{subject}}".</p>\n<p><a href="{{conversationUrl}}">Open the conversation</a> to read it and reply.</p>',
+        text: 'Hi {{name}},\n\n{{sender}} from AMPM replied in your conversation "{{subject}}".\n\nOpen the conversation to read it and reply:\n{{conversationUrl}}',
+      },
+    },
     "auth.password_reset": {
       email: {
         subject: "Reset your AMPM password",

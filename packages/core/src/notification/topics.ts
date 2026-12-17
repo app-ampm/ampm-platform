@@ -78,6 +78,17 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     mandatory: false,
   },
   {
+    // Live chat's fallback (W4 slice 4c, D-222): an email when AMPM replies and no app of the account
+    // is open. In the app the conversation itself is the notice, so email is the only channel here.
+    key: "chat",
+    audiences: ["client"],
+    label: "Messages from AMPM",
+    description: "An email when AMPM replies in chat while you are away from the app.",
+    eventTypes: ["chat.message"],
+    channels: ["email"],
+    mandatory: false,
+  },
+  {
     key: "agreements",
     audiences: ["client"],
     label: "Agreements",

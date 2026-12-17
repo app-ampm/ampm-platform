@@ -2,7 +2,7 @@ import { focusManager } from "@tanstack/react-query";
 import { Text } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ApiProvider, ME_QUERY_KEY } from "@ampm/api-client";
+import { ApiProvider, CHAT_QUERY_KEY, ME_QUERY_KEY } from "@ampm/api-client";
 import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 
 import { setAccessToken } from "@/lib/session";
@@ -22,6 +22,19 @@ jest.mock("expo-router", () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({ dismissTo: mockDismissTo, replace: mockReplace }),
 }));
+
+// A client in the portal holds the chat socket (D-222); here it never connects.
+const mockSocket = {
+  connected: false,
+  active: false,
+  on: jest.fn(),
+  off: jest.fn(),
+  emit: jest.fn(),
+  connect: jest.fn(),
+  disconnect: jest.fn(),
+};
+const mockIo = jest.fn(() => mockSocket);
+jest.mock("socket.io-client", () => ({ io: () => mockIo() }));
 
 jest.mock("./use-window-class", () => ({
   useWindowClass: () => mockWindow,
@@ -55,6 +68,7 @@ function me(type: PrincipalType, roles: StaffRoleCode[], name: string): MeRespon
 
 const SALES = me("staff", ["SM"], "Sameer Sales");
 const CLIENT = me("client", [], "Rhea Client");
+const DEMO = me("demo", [], "Dev Demo");
 
 /** What the screens under the chrome are told to keep clear of. */
 function InsetsProbe() {
@@ -78,11 +92,15 @@ function chrome() {
   );
 }
 
-/** The chrome at a path, with /me in the cache (never refetched). */
-async function renderChrome(path: string, seed: MeResponse) {
+/** The chrome at a path, with /me (and the chat's unread count) in the cache (never refetched). */
+async function renderChrome(path: string, seed: MeResponse, chatUnread = 0) {
   mockPathname = path;
   const queryClient = createTestQueryClient({ staleTime: Infinity });
   queryClient.setQueryData(ME_QUERY_KEY, seed);
+  queryClient.setQueryData([...CHAT_QUERY_KEY, "unread"], {
+    conversations: chatUnread,
+    messages: chatUnread,
+  });
   await renderWithApi(chrome(), pendingFetch, { queryClient });
 }
 
@@ -171,6 +189,25 @@ describe("AppChrome for a client", () => {
     // The avatar opens the account too, but only one item says it is the current page.
     expect(bar.getByRole("link", { name: "Account, Rhea Client" })).not.toHaveProp("aria-current");
     expect(within(bar.getByTestId("client-top-nav-wedding")).getByText("Locked")).toBeOnTheScreen();
+  });
+
+  it("gives a client the Chat pill with the conversations AMPM answered, and holds the chat socket", async () => {
+    mockIo.mockClear();
+    await renderChrome("/portal/chat", CLIENT, 2);
+    const chat = screen.getByRole("link", { name: "Chat, 2 waiting" });
+    expect(chat).toBeSelected();
+    expect(screen.getByRole("link", { name: "Home" })).not.toBeSelected();
+    await fireEvent.press(chat);
+    expect(mockDismissTo).toHaveBeenCalledWith("/portal/chat");
+    expect(mockIo).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a demo prospect no Chat pill and no chat socket", async () => {
+    mockIo.mockClear();
+    await renderChrome("/portal", DEMO);
+    expect(screen.getByTestId("client-top-nav")).toBeOnTheScreen();
+    expect(screen.queryByTestId("client-top-nav-chat")).toBeNull();
+    expect(mockIo).not.toHaveBeenCalled();
   });
 
   it("leaves the avatar out below 1024, where More opens the account and the five areas fill the bar", async () => {

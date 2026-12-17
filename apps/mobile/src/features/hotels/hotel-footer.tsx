@@ -1,6 +1,8 @@
 import type { HotelDetailView, HotelRatesView } from "@ampm/core";
 import { MoneyText, Row, Stack, Text } from "@ampm/ui";
 
+import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+
 import { CheckAvailabilityButton, SaveButton, type HotelPagePermissions } from "./hotel-actions";
 import { headlineCaption, headlineRate, rateAmounts } from "./hotels.format";
 
@@ -17,6 +19,7 @@ export function HotelFooter({ hotel, permissions }: HotelFooterProps) {
   return (
     <Row gap={3} justify="between">
       <HeadlinePrice rates={hotel.rates} />
+      <AskAmpmButton about={{ hotelId: hotel.id }} compact />
       {permissions.canRequest ? (
         <CheckAvailabilityButton hotel={hotel} />
       ) : permissions.canSave ? (

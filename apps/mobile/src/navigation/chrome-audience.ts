@@ -42,3 +42,8 @@ export function routeAudience(pathname: string): Audience | null {
   );
   return audiences.length === 1 ? (audiences[0] ?? null) : null;
 }
+
+/** Whether the route is one of the portal's (`/account` included), where a client may be at work. */
+export function isPortalRoute(pathname: string): boolean {
+  return AUDIENCE_ROUTES.client.some((route) => isOnRoute(pathname, route));
+}

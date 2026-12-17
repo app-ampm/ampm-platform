@@ -15,7 +15,9 @@ import {
   uiCopy,
 } from "@ampm/ui";
 
-import { activeClientArea, CLIENT_AREAS, type ClientArea } from "./client-areas";
+import { activeClientArea, CHAT_AREA, CLIENT_AREAS, type ClientArea } from "./client-areas";
+import { useClientChatUnread, useIsChatClient } from "./client-chat";
+import { isOnRoute } from "./routes";
 import { useAreaNavigation } from "./use-area-navigation";
 import { useClientUnreadCount } from "./use-client-unread";
 import { useWindowClass } from "./use-window-class";
@@ -101,6 +103,13 @@ function AccountLink({ name, onPress }: AccountLinkProps) {
   );
 }
 
+/** The Chat pill (C8), for clients only, with the conversations holding an unread reply. */
+function useNavChat(): { readonly areas: readonly ClientArea[]; readonly unread: number } {
+  const isClient = useIsChatClient();
+  const unread = useClientChatUnread();
+  return { areas: isClient ? [CHAT_AREA] : [], unread };
+}
+
 export interface ClientTopNavProps {
   /** Not there yet while `/me` loads: the bar keeps the avatar's place until it answers. */
   readonly me: MeResponse | undefined;
@@ -110,16 +119,18 @@ export interface ClientTopNavProps {
 /**
  * The client portal's navigation on windows 768 and wider (D4, D5): a glass pill bar with the
  * wordmark, Home and Hotels, My Wedding and Approvals tagged locked until AMPM is appointed (a toast
- * says so), More with the count of unread notices, and the person's avatar opening their account. It sits above the screens, clear of the
+ * says so), More with the count of unread notices, Chat for a client with the conversations AMPM
+ * answered (D-222), and the person's avatar opening their account. It sits above the screens, clear of the
  * status bar and the notch.
  */
 export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const insets = useSafeAreaInsets();
   const { open, explainLock } = useAreaNavigation();
-  const active = activeClientArea(pathname)?.key;
+  const active = isOnRoute(pathname, "/portal/chat") ? "chat" : activeClientArea(pathname)?.key;
   // Below 1024 the five areas fill the bar, and More already opens the account: the avatar steps aside.
   const hasAvatar = useWindowClass().isDesktop;
   const unread = useClientUnreadCount();
+  const chat = useNavChat();
   return (
     <View style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>
       {/* On windows wider than the mocks the bar keeps the 1440 frame, centred like the pages. */}
@@ -132,13 +143,13 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
         >
           <Text variant="wordmark">AMPM</Text>
           <Row gap={1}>
-            {NAV_AREAS.map((area) => (
+            {[...NAV_AREAS, ...chat.areas].map((area) => (
               <NavItem
                 key={area.key}
                 area={area}
                 active={area.key === active}
                 onPress={() => (area.href ? open(area.href) : explainLock())}
-                unread={area.key === "more" ? unread : 0}
+                unread={area.key === "more" ? unread : area.key === "chat" ? chat.unread : 0}
               />
             ))}
           </Row>

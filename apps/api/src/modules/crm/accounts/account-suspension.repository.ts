@@ -1,6 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { findAccountClientUserIds, findAccountSalesUserIds } from "../../../db/account-lookup.js";
+import {
+  findAccountActiveLogins,
+  findAccountClientUserIds,
+  findAccountSalesUserIds,
+  type AccountLogin,
+} from "../../../db/account-lookup.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { ClientAccountStatus, Prisma } from "../../../generated/prisma/client.js";
 
@@ -12,11 +17,7 @@ export interface SuspendableAccount {
   readonly statusBeforeSuspension: ClientAccountStatus | null;
 }
 
-/** A client login told of the suspension or its end, by email (Flow 12). */
-export interface AccountLogin {
-  readonly id: string;
-  readonly name: string;
-}
+export type { AccountLogin } from "../../../db/account-lookup.js";
 
 /**
  * The client account's suspension (W3 slice 3b, D-215): read the account, move its status by
@@ -80,16 +81,7 @@ export class AccountSuspensionRepository {
 
   /** The logins that can sign in today, who are told by email. */
   activeLogins(accountId: string): Promise<AccountLogin[]> {
-    return this.prisma.user.findMany({
-      where: {
-        status: "active",
-        userType: "client",
-        deletedAt: null,
-        accountContacts: { some: { accountId, deletedAt: null } },
-      },
-      select: { id: true, name: true },
-      orderBy: { createdAt: "asc" },
-    });
+    return findAccountActiveLogins(this.prisma, accountId);
   }
 
   salesUserIds(accountId: string): Promise<string[]> {

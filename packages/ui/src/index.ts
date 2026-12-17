@@ -53,6 +53,7 @@ export * from "./components/date-range-field";
 
 // Status and progress.
 export * from "./components/status-chip";
+export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
 export * from "./components/stepper";

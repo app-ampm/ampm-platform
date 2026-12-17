@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { MeResponse } from "@ampm/core";
 import { Avatar, Columns, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
+import { ChatHomeCard } from "@/features/chat/chat-home-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationChips } from "./destination-chips";
@@ -50,7 +51,7 @@ function DesktopSearchRow({ name }: { readonly name: string }) {
 /**
  * Once hotel discovery is active (CP-01, P2 on a phone, D4 on a desktop): the plan's status, the
  * search, the shortlist, the hotel requests and the wedding areas that stay locked. Phones and tablets
- * stack them as P2 draws them: the header, the plan, the search pill, then the panels. From 1024 the
+ * stack them as P2 draws them: the header, the plan, the search pill, then the panels and the chat card (P5). From 1024 the
  * page is D4: the search card beside the plan (1.5 : 1), then My selection, the latest enquiries and
  * the locked card (1 : 1 : 0.9). Without hotel assistance there is no enquiries column, and the other
  * two line up under the first row.
@@ -80,6 +81,7 @@ export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
         {assisted ? enquiries : null}
         <WeddingLockedCard className="lg:flex-1" />
       </Columns>
+      <ChatHomeCard />
     </Screen>
   );
 }

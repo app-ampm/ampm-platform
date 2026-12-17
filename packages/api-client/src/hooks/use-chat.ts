@@ -4,10 +4,12 @@ import {
   chatMessagePage,
   chatMessageView,
   chatReadResult,
+  chatUnreadCount,
   conversationPage,
   conversationView,
   type ChatAssigneeList,
   type ChatMessageView,
+  type ChatUnreadCount,
   type ChatReadResult,
   type ConversationAssign,
   type ConversationCreate,
@@ -52,6 +54,21 @@ export function useConversations(query: Partial<Omit<ConversationListQuery, "cur
   return useCursorList<ConversationView>([...CHAT_QUERY_KEY, "list", query], (cursor, signal) =>
     api.get(conversationsPath({ ...query, cursor }), conversationPage, signal),
   );
+}
+
+/**
+ * How much the reader has not read across their conversations (CP-42's badges); refreshed by every
+ * chat write and live event, which invalidate the chat key.
+ *
+ *   const unread = useChatUnread({ enabled: isClient }).data?.conversations ?? 0;
+ */
+export function useChatUnread(options: { readonly enabled?: boolean | undefined } = {}) {
+  const api = useApiClient();
+  return useQuery<ChatUnreadCount>({
+    queryKey: [...CHAT_QUERY_KEY, "unread"],
+    queryFn: ({ signal }) => api.get(`${BASE}/unread`, chatUnreadCount, signal),
+    enabled: options.enabled ?? true,
+  });
 }
 
 /** One conversation, for the thread's header. */

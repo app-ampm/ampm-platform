@@ -88,6 +88,7 @@ describe("Notification preferences (e2e)", () => {
       "account",
       "plan",
       "requests",
+      "chat",
       "agreements",
     ]);
     expect(channel(client.topics, "plan", "in_app")).toEqual({

@@ -2,7 +2,9 @@ import { Module } from "@nestjs/common";
 
 import { IdentityModule } from "../../identity/identity.module.js";
 import { PolicyModule } from "../../policy/policy.module.js";
+import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ChatAccess } from "./chat-access.js";
+import { ChatAwayNotices } from "./chat-away.js";
 import { ChatEvents } from "./chat-events.js";
 import { ChatSocketAuth } from "./chat-socket-auth.js";
 import { ChatSubjects } from "./chat-subject.js";
@@ -19,7 +21,7 @@ import { ChatService } from "./chat.service.js";
  * PrismaService and the audit kernel are @Global.
  */
 @Module({
-  imports: [IdentityModule, PolicyModule],
+  imports: [IdentityModule, PolicyModule, NotificationModule],
   controllers: [ChatController],
   providers: [
     ChatRepository,
@@ -28,6 +30,7 @@ import { ChatService } from "./chat.service.js";
     ChatService,
     ChatWriteService,
     ChatEvents,
+    ChatAwayNotices,
     ChatSocketAuth,
     ChatGateway,
   ],

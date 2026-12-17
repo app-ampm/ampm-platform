@@ -7,6 +7,8 @@ import {
   SaveButton,
   type HotelPagePermissions,
 } from "./hotel-actions";
+import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+
 import { HotelFacts } from "./hotel-facts";
 import { destinationLabel } from "./hotels.format";
 
@@ -25,6 +27,7 @@ function TitleActions({ hotel, permissions }: HotelTitleBlockProps) {
     <Row gap={2.5} align="center" className="shrink-0">
       {canSave && canRequest ? <SaveButton hotel={hotel} primary={false} /> : null}
       {canSave ? <CompareButton hotel={hotel} /> : null}
+      <AskAmpmButton about={{ hotelId: hotel.id }} className="self-center" />
       {canRequest ? <CheckAvailabilityButton hotel={hotel} /> : null}
       {canSave && !canRequest ? <SaveButton hotel={hotel} /> : null}
     </Row>

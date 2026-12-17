@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
 
-import { formatDay, type NotificationView } from "@ampm/core";
+import { clockTime, relativeDay, type NotificationView } from "@ampm/core";
 
 /** What a notice says and where it leads, as the inbox shows it (CP-39, D-210). */
 export interface NoticeCopy {
@@ -85,32 +85,15 @@ export function isUnread(notice: NotificationView): boolean {
   return notice.status !== "read";
 }
 
-const twoDigits = (value: number): string => String(value).padStart(2, "0");
-
 /** The time of day a notice arrived, on the 24-hour clock of the device: "18:02". */
 export function noticeTime(createdAt: string): string {
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return "";
-  return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+  return clockTime(createdAt);
 }
 
 /** One day's notices, newest first, under the day's name. */
 export interface NoticeDay {
   readonly label: string;
   readonly notices: readonly NotificationView[];
-}
-
-function dayKey(date: Date): string {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
-/** "Today", "Yesterday", or the day itself ("12 Feb 2027"), on the device's calendar. */
-function dayLabel(createdAt: string, now: Date): string {
-  const day = dayKey(new Date(createdAt));
-  if (day === dayKey(now)) return "Today";
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  return day === dayKey(yesterday) ? "Yesterday" : formatDay(createdAt);
 }
 
 /**
@@ -125,7 +108,7 @@ export function groupNoticesByDay(
 ): readonly NoticeDay[] {
   const days: { label: string; notices: NotificationView[] }[] = [];
   for (const notice of notices) {
-    const label = dayLabel(notice.createdAt, now);
+    const label = relativeDay(notice.createdAt, now);
     const last = days[days.length - 1];
     if (last && last.label === label) last.notices.push(notice);
     else days.push({ label, notices: [notice] });

@@ -1,9 +1,9 @@
 import { isOnRoute } from "./routes";
 
-export type ClientAreaKey = "home" | "hotels" | "wedding" | "approvals" | "more";
+export type ClientAreaKey = "home" | "hotels" | "wedding" | "approvals" | "more" | "chat";
 
 /** The routes of the client portal's open areas: each is the area's top-level screen. */
-export type ClientAreaPath = "/portal" | "/hotels" | "/account";
+export type ClientAreaPath = "/portal" | "/hotels" | "/account" | "/portal/chat";
 
 export interface ClientArea {
   readonly key: ClientAreaKey;
@@ -26,6 +26,12 @@ export const CLIENT_AREAS: readonly ClientArea[] = [
   { key: "approvals", label: "Approvals", href: null },
   { key: "more", label: "More", href: "/account" },
 ];
+
+/**
+ * Live chat, a pill of the portal's top navigation only (C8, D-222): on a phone it opens from the
+ * home's chat card, and its screens sit under Home.
+ */
+export const CHAT_AREA: ClientArea = { key: "chat", label: "Chat", href: "/portal/chat" };
 
 /** The toast a locked area shows instead of opening. */
 export const LOCKED_AREA_NOTICE = "Opens once AMPM is appointed";
