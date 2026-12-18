@@ -10,6 +10,20 @@ export function isDemoRequest(type: string | string[] | undefined): boolean {
   return Array.isArray(type) ? type.includes("demo") : type === "demo";
 }
 
+/** The longest destination the enquiry takes (`destinationText` in @ampm/core's lead schema). */
+const DESTINATION_MAX = 255;
+
+/**
+ * `/contact?destination=Udaipur` (a destination page's "Plan Udaipur with AMPM") writes the place into the
+ * form; anything else leaves it blank. Trimmed and cut to what the enquiry accepts.
+ *
+ *   destinationFromQuery("Udaipur"); // "Udaipur"
+ */
+export function destinationFromQuery(value: string | string[] | undefined): string {
+  const first = Array.isArray(value) ? value[0] : value;
+  return (first ?? "").trim().slice(0, DESTINATION_MAX);
+}
+
 /** What the confirmation needs from the request the form sent: never more than the visitor typed. */
 export type ReceivedRequest = Pick<
   LeadEnquiryRequest,

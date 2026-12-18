@@ -1,4 +1,4 @@
-/** Element ids the destinations page labels its sections with. */
+/** Element ids the destinations pages label their sections with. */
 export const DESTINATIONS_HEADING_ID = "destinations-heading";
-export const FEATURED_HEADING_ID = "featured-destination-heading";
-export const FEATURED_HOTELS_ID = "featured-destination-hotels";
+export const DESTINATION_HEADING_ID = "destination-heading";
+export const DESTINATION_HOTELS_ID = "destination-hotels";

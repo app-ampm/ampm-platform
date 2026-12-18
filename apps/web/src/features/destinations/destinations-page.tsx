@@ -1,10 +1,20 @@
-import { Eyebrow, GlowOrbs, SectionHeading, SiteContainer } from "@/components/site";
+import type { PublicDestinationCard } from "@ampm/core";
+import { cn, textStyles } from "@ampm/ui/styles";
+
+import {
+  ButtonLink,
+  ENQUIRY_HREF,
+  Eyebrow,
+  GlowOrbs,
+  SectionHeading,
+  SiteContainer,
+} from "@/components/site";
 
 import { DestinationCard } from "./destination-card";
 import { DestinationsBrowser } from "./destinations-browser";
-import { DESTINATIONS, DESTINATIONS_COPY } from "./destinations-content";
+import { DESTINATIONS_COPY } from "./destinations-content";
 import { DESTINATIONS_HEADING_ID } from "./destinations-ids";
-import { FeaturedDestination } from "./featured-destination";
+import { regionsOf } from "./public-destinations";
 
 /** The page's eyebrow and its Gilda heading with the gold "we plan." (W4: 88 on a desktop). */
 function DestinationsIntro() {
@@ -23,25 +33,53 @@ function DestinationsIntro() {
   );
 }
 
+/** No destination to show: none marked public yet, or the API could not say; the enquiry is still open. */
+function NoDestinations({ message }: { readonly message: string }) {
+  return (
+    <section aria-labelledby={DESTINATIONS_HEADING_ID} className="flex flex-col gap-8">
+      <DestinationsIntro />
+      <p className={cn(textStyles({ variant: "body", tone: "body" }), "max-w-xl text-lg")}>
+        {message}
+      </p>
+      <ButtonLink href={ENQUIRY_HREF} size="lg" className="self-start">
+        {DESTINATIONS_COPY.enquire}
+      </ButtonLink>
+    </section>
+  );
+}
+
+export interface DestinationsPageProps {
+  /** The destinations the team marks public, or null when the API could not say. */
+  readonly destinations: readonly PublicDestinationCard[] | null;
+}
+
 /**
- * PUB-04, the destinations page (W4): the heading and the region pills, the nine destinations the
- * pills filter, and the featured destination with its gold call to action, under the page's glow.
- * The cards render on the server; only the filter runs in the browser.
+ * PUB-04, the destinations page (W4, D-241): the heading and the region pills, and a card for every
+ * destination the team marks public, each opening its own page; under the page's glow. The cards render
+ * on the server; only the filter runs in the browser.
  */
-export function DestinationsPage() {
+export function DestinationsPage({ destinations }: DestinationsPageProps) {
   return (
     <>
       <GlowOrbs />
       <SiteContainer className="gap-14 pb-14 pt-14 md:gap-24 md:pb-24 md:pt-28">
-        <DestinationsBrowser
-          intro={<DestinationsIntro />}
-          cards={DESTINATIONS.map((destination) => ({
-            key: destination.name,
-            region: destination.region,
-            card: <DestinationCard destination={destination} />,
-          }))}
-        />
-        <FeaturedDestination />
+        {destinations === null || destinations.length === 0 ? (
+          <NoDestinations
+            message={
+              destinations === null ? DESTINATIONS_COPY.unavailable : DESTINATIONS_COPY.empty
+            }
+          />
+        ) : (
+          <DestinationsBrowser
+            intro={<DestinationsIntro />}
+            regions={regionsOf(destinations)}
+            cards={destinations.map((destination) => ({
+              key: destination.slug,
+              region: destination.region,
+              card: <DestinationCard destination={destination} />,
+            }))}
+          />
+        )}
       </SiteContainer>
     </>
   );

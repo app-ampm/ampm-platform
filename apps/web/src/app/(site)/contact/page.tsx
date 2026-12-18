@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { reachableChannels } from "@/components/contact/contact-channels";
 import { ContactIntro } from "@/components/contact/contact-intro";
-import { isDemoRequest } from "@/components/contact/contact-request";
+import { destinationFromQuery, isDemoRequest } from "@/components/contact/contact-request";
 import { GlowOrbs, SiteContainer } from "@/components/site";
 
 export const metadata: Metadata = {
@@ -16,10 +16,11 @@ export const dynamic = "force-dynamic";
 
 /**
  * PUB-06 — the public enquiry and demo-request form (Module B CRM, feature 8.1), W6; the confirmation
- * (PUB-09, W7) replaces it in place. `?type=demo` opens it on the demo request.
+ * (PUB-09, W7) replaces it in place. `?type=demo` opens it on the demo request; `?destination=` writes
+ * the place in (a destination page's "Plan … with AMPM", D-241).
  */
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const { type } = await searchParams;
+  const { type, destination } = await searchParams;
   const channels = reachableChannels();
   return (
     <>
@@ -28,6 +29,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
         <ContactForm
           intro={<ContactIntro channels={channels} />}
           initialRequestedDemo={isDemoRequest(type)}
+          initialDestination={destinationFromQuery(destination)}
           isChatAnchor={channels.length === 0}
         />
       </SiteContainer>

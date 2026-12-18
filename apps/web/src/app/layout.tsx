@@ -2,12 +2,21 @@ import type { Metadata, Viewport } from "next";
 
 import { colors } from "@ampm/tokens";
 
+import { env, isSiteIndexable } from "@/env";
+
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
+/**
+ * The site's defaults: its title and description, its own origin as the base for every page's metadata,
+ * and, until AMPM launches (`SITE_INDEXING` off, D-241), a noindex on every page beside robots.txt's
+ * disallow. A page's own `robots` (the access help page's noindex) still wins.
+ */
 export const metadata: Metadata = {
   title: "AMPM · Destination weddings in India",
   description: "Destination weddings in India, planned and run by one team.",
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+  ...(isSiteIndexable ? {} : { robots: { index: false, follow: false } }),
 };
 
 /** The browser's own bars take the midnight canvas; Peacock Night has no light scheme. */

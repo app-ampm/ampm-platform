@@ -71,13 +71,13 @@ describe("web security middleware", () => {
     expect(responseCsp).toContain(`'nonce-${forwardedNonce}'`);
   });
 
-  it("keeps the site's pages as they were: no index rule, no cache rule, no API images", () => {
+  it("keeps the site's pages free of the form's index and cache rules, showing the API's photos (D-241)", () => {
     const response = middleware(new NextRequest("https://app.example/contact"));
     expect(response.headers.get("x-robots-tag")).toBeNull();
     expect(response.headers.get("cache-control")).toBeNull();
     // The site-wide referrer policy is next.config's, not the middleware's.
     expect(response.headers.get("referrer-policy")).toBeNull();
-    expect(directive(response, "img-src")).toBe("img-src 'self' data: blob:");
+    expect(directive(response, "img-src")).toBe("img-src 'self' data: blob: http://localhost:3900");
   });
 });
 

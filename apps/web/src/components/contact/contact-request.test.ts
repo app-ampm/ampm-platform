@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { CHAT_ANCHOR_ID } from "./contact-ids";
-import { displayPhone, isDemoRequest, reachOf } from "./contact-request";
+import { destinationFromQuery, displayPhone, isDemoRequest, reachOf } from "./contact-request";
+
+describe("destinationFromQuery (D-241)", () => {
+  it("writes the place a destination page sent into the form, trimmed and within the enquiry's limit", () => {
+    expect(destinationFromQuery("Udaipur")).toBe("Udaipur");
+    expect(destinationFromQuery(["  Goa ", "Kerala"])).toBe("Goa");
+    expect(destinationFromQuery(undefined)).toBe("");
+    expect(destinationFromQuery("x".repeat(400))).toHaveLength(255);
+  });
+});
 
 describe("isDemoRequest", () => {
   it("opens the demo request for ?type=demo only", () => {

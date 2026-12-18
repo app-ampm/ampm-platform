@@ -16,6 +16,11 @@ const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
  * - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the Cloudflare Turnstile widget the enquiry form draws, whose
  *   token is the enquiry's bot check. Public by design (it names the widget, the secret stays with the
  *   API). Production builds pass the widget "AMPM website"'s key (web.Dockerfile requires it).
+ * - `NEXT_PUBLIC_SITE_URL`: the site's own origin, for the sitemap's absolute addresses and the pages'
+ *   metadata base (D-241); web.Dockerfile defaults it to the live site.
+ * - `SITE_INDEXING`: `on` lets search engines crawl and index the site; anything else (the default)
+ *   keeps them out with robots.txt and a noindex on every page until AMPM launches (D-241). Read at run
+ *   time on the server, so it is switched on the web container without a rebuild.
  */
 export const publicEnvSchema = z.object({
   NEXT_PUBLIC_API_URL: z.string().url().default("http://localhost:3900"),
@@ -24,6 +29,8 @@ export const publicEnvSchema = z.object({
     .string()
     .regex(/^\dx[\w-]+$/, "must be a Cloudflare Turnstile site key, such as 0x4AAAAAAA…")
     .default(TURNSTILE_TEST_SITE_KEY),
+  NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3417"),
+  SITE_INDEXING: z.enum(["on", "off"]).catch("off"),
 });
 
 /**
@@ -35,4 +42,9 @@ export const env = parseEnv(publicEnvSchema, {
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   NEXT_PUBLIC_PORTAL_URL: process.env.NEXT_PUBLIC_PORTAL_URL,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  SITE_INDEXING: process.env.SITE_INDEXING,
 });
+
+/** Whether search engines may index the site (`SITE_INDEXING=on`); off until AMPM launches (D-241). */
+export const isSiteIndexable = env.SITE_INDEXING === "on";

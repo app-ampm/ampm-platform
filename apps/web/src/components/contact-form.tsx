@@ -37,6 +37,8 @@ export interface ContactFormProps {
   readonly intro: ReactNode;
   /** Opens on the demo request: the page was reached through `/contact?type=demo`. */
   readonly initialRequestedDemo: boolean;
+  /** The place a destination page's "Plan … with AMPM" wrote in (`/contact?destination=Udaipur`), or "". */
+  readonly initialDestination?: string | undefined;
   /** The form is where "Chat with AMPM" lands while AMPM's channels have no addresses. */
   readonly isChatAnchor: boolean;
 }
@@ -61,10 +63,11 @@ interface Received {
  * /contact) turns the switch to the demo request and brings the form back, keeping what was typed:
  * React's pattern for state that follows a prop.
  */
-function useEnquiryState(initialRequestedDemo: boolean) {
+function useEnquiryState(initialRequestedDemo: boolean, initialDestination: string) {
   const [fields, setFields] = useState<FormFields>({
     ...EMPTY,
     requestedDemo: initialRequestedDemo,
+    destinationText: initialDestination,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [received, setReceived] = useState<Received | null>(null);
@@ -81,9 +84,11 @@ function useEnquiryState(initialRequestedDemo: boolean) {
  * The handlers: fields change as typed; submit validates with the shared schema, then posts with the
  * bot check's token.
  */
-function useEnquiryForm(initialRequestedDemo: boolean) {
-  const { fields, setFields, errors, setErrors, received, setReceived } =
-    useEnquiryState(initialRequestedDemo);
+function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: string) {
+  const { fields, setFields, errors, setErrors, received, setReceived } = useEnquiryState(
+    initialRequestedDemo,
+    initialDestination,
+  );
   const submit = useSubmitEnquiry();
   const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
@@ -130,8 +135,13 @@ function ContactLayout({
  * The page body (W6): the intro and the glass form card; once AMPM has the request, the confirmation
  * (W7) takes the page's place.
  */
-function EnquiryForm({ intro, initialRequestedDemo, isChatAnchor }: ContactFormProps) {
-  const form = useEnquiryForm(initialRequestedDemo);
+function EnquiryForm({
+  intro,
+  initialRequestedDemo,
+  initialDestination = "",
+  isChatAnchor,
+}: ContactFormProps) {
+  const form = useEnquiryForm(initialRequestedDemo, initialDestination);
   const chatId = isChatAnchor ? CHAT_ANCHOR_ID : undefined;
   if (form.received)
     return (

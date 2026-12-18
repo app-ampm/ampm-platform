@@ -43,6 +43,7 @@ export * from "./subscription-report"; // §5.16 report, every name `subscriptio
 // Module C hotels: client discovery (hotels.ts) and the staff workspace (hotels-admin.ts, feature 9.1),
 // whose hotel is one model per audience (hotel-staff-views.ts, D-171).
 export * from "./hotels";
+export * from "./public-destinations"; // PUB-04 public destinations and showcase hotels (D-241)
 export * from "./hotel-detail-client"; // the client hotel detail, its rooms, venues, access and food (Slice 12)
 export * from "./hotels-admin";
 export * from "./hotel-demo-set"; // the demo set and its limits (TW-21, Q3, D-207)

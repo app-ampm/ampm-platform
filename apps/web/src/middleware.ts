@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { TURNSTILE_ORIGIN } from "./components/bot-check/turnstile";
 import { env } from "./env";
 
-/** The API's origin (scheme://host:port) from NEXT_PUBLIC_API_URL, for connect-src and the form's img-src. */
+/** The API's origin (scheme://host:port) from NEXT_PUBLIC_API_URL, for connect-src and img-src. */
 const API_ORIGIN = new URL(env.NEXT_PUBLIC_API_URL).origin;
 
 /** Where the hotel information form lives (D-175): `/hotel-form` and every page under it. */
@@ -31,14 +31,15 @@ export const HOTEL_FORM_HEADERS: Readonly<Record<string, string>> = {
   "cache-control": "no-store",
 };
 
-/** The policy for one response: the site's, with the API origin in img-src on the hotel form's pages. */
-function contentSecurityPolicy(nonce: string, isHotelForm: boolean): string {
+/** The policy for one response, the same on every page. */
+function contentSecurityPolicy(nonce: string): string {
   return [
     `default-src 'self'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE_ORIGIN}`,
     `style-src 'self' 'unsafe-inline'`,
-    // The hotel form shows the photos and floor plans contributors upload, served by the API (D-175).
-    `img-src 'self' data: blob:${isHotelForm ? ` ${API_ORIGIN}` : ""}`,
+    // Photos the API serves through signed links: the hotel form's uploads (D-175) and the showcase
+    // hotels' covers on the destination pages (D-241).
+    `img-src 'self' data: blob: ${API_ORIGIN}`,
     `font-src 'self'`,
     // The enquiry form (PUB-06) and the hotel form post to the API, a different origin than the site in
     // development and under Caddy, so the API origin must be allowed or the browser blocks the fetch (C2).
@@ -67,7 +68,7 @@ function contentSecurityPolicy(nonce: string, isHotelForm: boolean): string {
 export function middleware(request: NextRequest): NextResponse {
   const nonce = btoa(crypto.randomUUID());
   const isHotelForm = isHotelFormPath(request.nextUrl.pathname);
-  const csp = contentSecurityPolicy(nonce, isHotelForm);
+  const csp = contentSecurityPolicy(nonce);
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
