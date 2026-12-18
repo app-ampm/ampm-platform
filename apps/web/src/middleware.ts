@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { TURNSTILE_ORIGIN } from "./components/bot-check/turnstile";
 import { env } from "./env";
+import { analytics } from "./features/analytics/analytics";
 
 /** The API's origin (scheme://host:port) from NEXT_PUBLIC_API_URL, for connect-src and img-src. */
 const API_ORIGIN = new URL(env.NEXT_PUBLIC_API_URL).origin;
@@ -31,11 +32,16 @@ export const HOTEL_FORM_HEADERS: Readonly<Record<string, string>> = {
   "cache-control": "no-store",
 };
 
-/** The policy for one response, the same on every page. */
-function contentSecurityPolicy(nonce: string): string {
+/**
+ * The policy for one response. While the visit counter is on (D-243), `counterOrigin` is its origin:
+ * script-src lets its script load and connect-src lets it report a visit. The hotel form's pages never
+ * get it, so the counter can never run there.
+ */
+function contentSecurityPolicy(nonce: string, counterOrigin: string | null): string {
+  const counter = counterOrigin === null ? "" : ` ${counterOrigin}`;
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE_ORIGIN}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${TURNSTILE_ORIGIN}${counter}`,
     `style-src 'self' 'unsafe-inline'`,
     // Photos the API serves through signed links: the hotel form's uploads (D-175) and the showcase
     // hotels' covers on the destination pages (D-241).
@@ -43,7 +49,7 @@ function contentSecurityPolicy(nonce: string): string {
     `font-src 'self'`,
     // The enquiry form (PUB-06) and the hotel form post to the API, a different origin than the site in
     // development and under Caddy, so the API origin must be allowed or the browser blocks the fetch (C2).
-    `connect-src 'self' ${API_ORIGIN}`,
+    `connect-src 'self' ${API_ORIGIN}${counter}`,
     `frame-src ${TURNSTILE_ORIGIN}`,
     `object-src 'none'`,
     `base-uri 'self'`,
@@ -68,7 +74,7 @@ function contentSecurityPolicy(nonce: string): string {
 export function middleware(request: NextRequest): NextResponse {
   const nonce = btoa(crypto.randomUUID());
   const isHotelForm = isHotelFormPath(request.nextUrl.pathname);
-  const csp = contentSecurityPolicy(nonce);
+  const csp = contentSecurityPolicy(nonce, isHotelForm ? null : (analytics?.origin ?? null));
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);

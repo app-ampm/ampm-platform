@@ -24,6 +24,7 @@ ARG NEXT_PUBLIC_PORTAL_URL
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
 # The site's own origin, for the sitemap and the pages' metadata base (D-241): the live site unless a
 # build names another. Indexing is not a build argument: SITE_INDEXING=on on the container opens it.
+# Neither is the visit counter (D-243): the ANALYTICS_* settings on the container switch it on.
 ARG NEXT_PUBLIC_SITE_URL=https://site.ampmverse.com
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN : "${NEXT_PUBLIC_API_URL:?the build arg NEXT_PUBLIC_API_URL is required}" \

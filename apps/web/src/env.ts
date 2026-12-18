@@ -21,6 +21,11 @@ const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
  * - `SITE_INDEXING`: `on` lets search engines crawl and index the site; anything else (the default)
  *   keeps them out with robots.txt and a noindex on every page until AMPM launches (D-241). Read at run
  *   time on the server, so it is switched on the web container without a rebuild.
+ * - `ANALYTICS_PROVIDER`, `ANALYTICS_SCRIPT_URL`, `ANALYTICS_SITE_ID`: the privacy-respecting visit
+ *   counter (D-243). `off` (the default, and any value that is not a provider) loads nothing; `umami` or
+ *   `plausible` with the tool's script address and the site's id there loads its script on the
+ *   marketing pages and allows its origin in the CSP. Read at run time on the server, like
+ *   `SITE_INDEXING`; a malformed address or id leaves the counter off rather than stopping the site.
  */
 export const publicEnvSchema = z.object({
   NEXT_PUBLIC_API_URL: z.string().url().default("http://localhost:3900"),
@@ -31,6 +36,13 @@ export const publicEnvSchema = z.object({
     .default(TURNSTILE_TEST_SITE_KEY),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3417"),
   SITE_INDEXING: z.enum(["on", "off"]).catch("off"),
+  ANALYTICS_PROVIDER: z.enum(["off", "umami", "plausible"]).catch("off"),
+  ANALYTICS_SCRIPT_URL: z.string().url().optional().catch(undefined),
+  ANALYTICS_SITE_ID: z
+    .string()
+    .regex(/^[\w.-]{1,100}$/)
+    .optional()
+    .catch(undefined),
 });
 
 /**
@@ -44,6 +56,9 @@ export const env = parseEnv(publicEnvSchema, {
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   SITE_INDEXING: process.env.SITE_INDEXING,
+  ANALYTICS_PROVIDER: process.env.ANALYTICS_PROVIDER,
+  ANALYTICS_SCRIPT_URL: process.env.ANALYTICS_SCRIPT_URL,
+  ANALYTICS_SITE_ID: process.env.ANALYTICS_SITE_ID,
 });
 
 /** Whether search engines may index the site (`SITE_INDEXING=on`); off until AMPM launches (D-241). */

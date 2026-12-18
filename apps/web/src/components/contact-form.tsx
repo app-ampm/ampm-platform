@@ -5,6 +5,7 @@ import { ApiProvider, useSubmitEnquiry } from "@ampm/api-client";
 import { cardStyles, cn } from "@ampm/ui/styles";
 
 import { env } from "@/env";
+import { enquiryEvent, trackEvent } from "@/features/analytics/track-event";
 
 import { BotCheckField } from "./bot-check/bot-check-field";
 import { useBotCheck } from "./bot-check/use-bot-check";
@@ -107,7 +108,10 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
     // Send waits for the new token) if this send fails.
     botCheck.reset();
     submit.mutate(request, {
-      onSuccess: (result) => setReceived({ firstName: result.firstName, request }),
+      onSuccess: (result) => {
+        setReceived({ firstName: result.firstName, request });
+        trackEvent(enquiryEvent(request.requestedDemo === true));
+      },
     });
   }
 

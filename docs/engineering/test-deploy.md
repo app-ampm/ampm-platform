@@ -148,6 +148,12 @@ same source.
 - **Indexing** (D-241): `robots.txt` disallows everything and every page carries `noindex` until the
   container runs with `SITE_INDEXING=on` (read at run time, no rebuild). Switch it on at launch, together
   with removing the `X-Robots-Tag` header from the site's `.htaccess`.
+- **Visit counter** (D-243): off, and nothing is counted, until AMPM chooses a privacy-respecting tool.
+  Three container settings switch it on, read at run time (no rebuild): `ANALYTICS_PROVIDER` (`umami`
+  or `plausible`), `ANALYTICS_SCRIPT_URL` (the tool's script, https) and `ANALYTICS_SITE_ID` (Umami's
+  website id, or the domain for Plausible). All three are needed; then the marketing pages load the
+  script with the request's nonce, the CSP allows its origin in script-src and connect-src, and a sent
+  enquiry or demo request is counted as an event by name only. The hotel form never loads it.
 - **Destinations** (PUB-04, D-241): `/destinations` and `/destinations/<slug>` read the destinations
   marked public, through `GET /hotels/public/destinations` on the same public API URL. Until staff mark
   destinations public in the Destinations screen (and set each one's Region, which groups the filter),
