@@ -19,6 +19,7 @@ import {
   type HotelVerificationPolicy,
   type NotificationChannelDefaults,
   type NotificationTemplates,
+  type ReconciliationPolicy,
   type SessionIdleTimeouts,
   type StorageDiskGuard,
   type SubscriptionPolicy,
@@ -65,6 +66,7 @@ export class ConfigService {
   get(key: "chat.console"): Promise<ChatConsolePolicy>;
   get(key: "legal.versions"): Promise<LegalVersions>;
   get(key: "crm.lead_questionnaire"): Promise<LeadQuestionnaireTemplate>;
+  get(key: "finance.reconciliation"): Promise<ReconciliationPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

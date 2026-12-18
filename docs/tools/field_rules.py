@@ -282,6 +282,27 @@ TABLES["webhook_events"] = T(
     error=F(editor=SYS, validation="nullable; sanitised"),
     processed_at=F(editor=SYS, validation="nullable until processed"),
 )
+# TW-80 reconciliation (D-239): the gateway's settlement report, line by line, and what did not agree.
+TABLES["gateway_settlement_lines"] = T(
+    "Reconciliation", SYS, "RESTRICTED-FINANCE",
+    required=["provider", "entity_id", "line_type", "amount", "currency", "report_date"], assumptions="D-239",
+    note="fetched by the daily reconciliation job; unique (provider, entity_id); never hard-deleted",
+    entity_id=F(validation="the gateway's transaction id; unique per provider"),
+    order_id=F(validation="nullable; matched against payments.provider_ref"),
+    fee=F(validation="numeric(14,2), nullable; the gateway's charge"),
+    tax=F(validation="numeric(14,2), nullable; tax on the fee"),
+    report_date=F(validation="the settlement report's India calendar day"),
+    payment_id=F(automation="Set when a gateway payment holds the line's order id"),
+)
+TABLES["reconciliation_items"] = T(
+    "Reconciliation", "SYS; FA and SA resolve", "RESTRICTED-FINANCE",
+    required=["kind", "status", "detected_at"], assumptions="D-239",
+    note="one item per kind for a line and for a payment; never hard-deleted",
+    kind=F(editor=SYS, validation="not_in_ampm, differs or not_settled"),
+    status=F(automation="open until FA or SA resolves it with a note (audited); cleared when a later settlement answers a not_settled item"),
+    resolution_note=F(editor="FA; SA", required="To resolve", validation="3 to 500 characters"),
+    resolved_by=F(editor=SYS),
+)
 
 # ---------------------------------------------------------------- Module C — hotel intelligence
 TABLES["destinations"] = T(
