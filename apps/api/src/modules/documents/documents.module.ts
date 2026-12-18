@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { DocumentsAdminController } from "./admin/documents-admin.controller.js";
+import { DocumentsAdminRepository } from "./admin/documents-admin.repository.js";
+import { DocumentsAdminService } from "./admin/documents-admin.service.js";
 import { DocumentIntakePurgeService } from "./document-intake-purge.service.js";
 import { DocumentVersionsService } from "./document-versions.service.js";
 import { DocumentsController } from "./documents.controller.js";
@@ -18,12 +21,14 @@ import { DocumentsService } from "./documents.service.js";
  * chosen by AV_PROVIDER).
  */
 @Module({
-  controllers: [DocumentsController],
+  controllers: [DocumentsController, DocumentsAdminController],
   providers: [
     DocumentsService,
     DocumentVersionsService,
     DocumentIntakePurgeService,
     DocumentsRepository,
+    DocumentsAdminService,
+    DocumentsAdminRepository,
   ],
   exports: [DocumentsService, DocumentVersionsService, DocumentIntakePurgeService],
 })

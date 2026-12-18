@@ -58,6 +58,7 @@ export * from "./hotel-rates";
 export * from "./hotel-verification-queue";
 export * from "./hotel-client-preview";
 export * from "./reference-data";
+export * from "./documents-admin";
 export * from "./hotel-references";
 export * from "./media";
 // Module D consultancy (consultancy.ts), feature 10.1. The Module N documents/document_access_links

@@ -44,6 +44,7 @@ describe("AdminSectionNav (T12)", () => {
       "Configuration",
       "Reference data",
       "Audit log",
+      "Documents",
       "Contributors",
       "Retention",
     ]);

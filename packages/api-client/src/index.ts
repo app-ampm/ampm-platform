@@ -65,8 +65,7 @@ export {
   useUnassignStaffRole,
   useUpdateRole,
 } from "./hooks/use-staff-roles";
-export { AUDIT_EVENTS_QUERY_KEY, useAuditEvents } from "./hooks/use-audit-events";
-export { useAuditExport } from "./hooks/use-audit-export";
+export * from "./hooks/admin-records"; // the audit log, its export and the documents list
 export { NOTIFICATIONS_QUERY_KEY, useNotifications } from "./hooks/use-notifications";
 export * from "./hooks/use-own-notifications";
 export * from "./hooks/use-notification-preferences";
