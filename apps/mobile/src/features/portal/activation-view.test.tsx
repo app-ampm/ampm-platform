@@ -48,7 +48,8 @@ describe("PortalScreen activation and payment (CP-11)", () => {
     expect(await screen.findByText("Activate hotel discovery")).toBeOnTheScreen();
     expect(screen.getByText("Hello, Ananya")).toBeOnTheScreen();
     expect(screen.getByTestId("activation-steps")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Your wedding, done")).toBeOnTheScreen();
+    // The step's state comes from its own wedding-details query, which can answer after the heading.
+    expect(await screen.findByLabelText("Your wedding, done")).toBeOnTheScreen();
     expect(screen.getByLabelText("Payment, current step")).toBeOnTheScreen();
     expect(screen.getByLabelText("Discovery opens, not started")).toBeOnTheScreen();
     expect(await screen.findByText("Hotel Discovery")).toBeOnTheScreen();
