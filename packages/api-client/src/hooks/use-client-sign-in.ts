@@ -7,7 +7,7 @@ import {
   type ClientActivationConfirmRequest,
   type ClientCodeRequest,
   type ClientCodeSent,
-  type ClientSignInRequest,
+  type ClientSignInInput,
   type InvitationTokenRequest,
   type SignInGrant,
 } from "@ampm/core";
@@ -47,7 +47,7 @@ export function useRequestClientCode() {
  */
 export function useClientSignIn() {
   const api = useApiClient();
-  return useMutation<SignInGrant, Error, ClientSignInRequest>({
+  return useMutation<SignInGrant, Error, ClientSignInInput>({
     mutationFn: (body) =>
       api.request("/auth/client/sign-in", {
         method: "POST",

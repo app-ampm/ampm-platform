@@ -128,6 +128,22 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
     },
   ],
   "hotel.verification_policy": [{ path: "maxAgeDays", label: "Max age days", kind: "int", min: 1 }],
+  "legal.versions": [
+    {
+      path: "privacy",
+      label: "Privacy notice version",
+      kind: "text",
+      maxLength: 32,
+      help: "Change it when AMPM publishes a new privacy notice: everyone is asked to accept it at their next visit.",
+    },
+    {
+      path: "terms",
+      label: "Terms version",
+      kind: "text",
+      maxLength: 32,
+      help: "Change it when AMPM publishes new terms: everyone is asked to accept them at their next visit.",
+    },
+  ],
   "demo.catalogue": [
     { path: "maxDestinations", label: "Destinations in the demo", kind: "int", min: 1, max: 20 },
     {

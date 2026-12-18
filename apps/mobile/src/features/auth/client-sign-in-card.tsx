@@ -1,4 +1,4 @@
-import { Button, Stack, Text } from "@ampm/ui";
+import { Button, Checkbox, Stack, Text } from "@ampm/ui";
 
 import { ClientCodeStep, displayMobile } from "./client-code-step";
 import { MobileNumberField } from "./mobile-number-field";
@@ -21,6 +21,13 @@ function MobileForm({ signIn }: { readonly signIn: AmpmClientSignIn }) {
         onChangeText={signIn.setPhone}
         errorText={signIn.formError}
         onSubmitEditing={signIn.sendCode}
+      />
+      <Checkbox
+        label="Remember this device"
+        description="Stay signed in here for 30 days. Leave it off on a shared or public device."
+        checked={signIn.rememberDevice}
+        onCheckedChange={signIn.setRememberDevice}
+        testID="remember-device"
       />
       <Button
         fullWidth

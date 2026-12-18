@@ -361,6 +361,7 @@ model User {
   auditEvents           AuditEvent[]
   importJobs            ImportJob[]
   sessions              Session[]
+  legalAcceptances      LegalAcceptance[]
   leadsOwned            Lead[]
   leadActivities        LeadActivity[]
   clientAccountsPrimary ClientAccount[]
@@ -621,6 +622,22 @@ model Session {
   // The reaper sweeps rows whose access token has expired.
   @@index([expiresAt])
   @@map("sessions")
+}
+
+/// A person's acceptance of the privacy notice and the terms (D-231), append-only by repository
+/// convention: one row each time they accept, with the two versions they were shown (configuration
+/// `legal.versions`). The latest row is their consent; earlier rows stay as the history.
+model LegalAcceptance {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  privacyVersion String   @map("privacy_version") @db.VarChar(32)
+  termsVersion   String   @map("terms_version") @db.VarChar(32)
+  acceptedAt     DateTime @default(now()) @map("accepted_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, acceptedAt])
+  @@map("legal_acceptances")
 }
 
 /// Partitioned by month on `created_at` (raw SQL migration, data.md); the composite primary key

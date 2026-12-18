@@ -10,6 +10,11 @@ export type { ApiProviderProps, QueryClientOptions } from "./provider";
 export { useMediaUrl } from "./hooks/use-media-url";
 export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/use-me";
 export {
+  LEGAL_CONSENT_QUERY_KEY,
+  useAcceptLegalConsent,
+  useLegalConsent,
+} from "./hooks/use-legal-consent";
+export {
   staffAccessFor,
   staffPolicyPrincipal,
   staffRoleNames,

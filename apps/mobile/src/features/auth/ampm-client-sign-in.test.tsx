@@ -18,7 +18,8 @@ jest.mock("expo-router", () => ({
 }));
 const mockSetAccessToken = jest.fn();
 jest.mock("@/lib/session", () => ({
-  setAccessToken: (token: string | null) => mockSetAccessToken(token),
+  setAccessToken: (token: string | null, persistence?: string) =>
+    mockSetAccessToken(token, persistence),
 }));
 
 const MOBILE = "98765 43210";
@@ -64,9 +65,13 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Use this code" }));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
     expect(api.calls.slice(1)).toEqual([
-      { path: "/auth/client/sign-in", body: { phone: PHONE, code: "482917" } },
+      {
+        path: "/auth/client/sign-in",
+        body: { phone: PHONE, code: "482917", rememberDevice: false },
+      },
     ]);
-    expect(mockSetAccessToken).toHaveBeenCalledWith("client-token");
+    // Not remembered: kept only until the app or browser closes (D-231).
+    expect(mockSetAccessToken).toHaveBeenCalledWith("client-token", "session");
     expect(clear).toHaveBeenCalled();
   });
 
@@ -83,10 +88,28 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(screen.getByText("The code expires in 5 minutes.")).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText("Verification code"), "135790");
-    await waitFor(() => expect(mockSetAccessToken).toHaveBeenCalledWith("client-token"));
+    await waitFor(() => expect(mockSetAccessToken).toHaveBeenCalledWith("client-token", "session"));
     expect(api.calls[1]).toEqual({
       path: "/auth/client/sign-in",
-      body: { phone: PHONE, code: "135790" },
+      body: { phone: PHONE, code: "135790", rememberDevice: false },
+    });
+  });
+
+  it("asks for the 30-day session and keeps it on the device when Remember this device is ticked (D-231)", async () => {
+    const api = authFetch({
+      "/auth/client/code": () => ok(SHOWN),
+      "/auth/client/sign-in": () => ok(GRANT),
+    });
+    await renderScreen(api);
+    const remember = screen.getByRole("checkbox", { name: /Remember this device/ });
+    expect(remember.props.accessibilityState).toMatchObject({ checked: false });
+    await fireEvent.press(remember);
+    await sendCode();
+    await fireEvent.press(await screen.findByRole("button", { name: "Use this code" }));
+    await waitFor(() => expect(mockSetAccessToken).toHaveBeenCalledWith("client-token", "device"));
+    expect(api.calls[1]).toEqual({
+      path: "/auth/client/sign-in",
+      body: { phone: PHONE, code: "482917", rememberDevice: true },
     });
   });
 

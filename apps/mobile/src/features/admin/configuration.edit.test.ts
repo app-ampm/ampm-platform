@@ -167,6 +167,23 @@ describe("configuration.edit", () => {
     });
   });
 
+  describe("the legal versions (D-231)", () => {
+    it("edits both versions as text, refusing a blank one", () => {
+      expect(isEditableConfigKey("legal.versions")).toBe(true);
+      expect(configEditFields("legal.versions").map((field) => field.path)).toEqual([
+        "privacy",
+        "terms",
+      ]);
+      const valid = validateConfigDraft("legal.versions", {
+        privacy: " 2027-01 ",
+        terms: "2026-10",
+      });
+      expect(valid.value).toEqual({ privacy: "2027-01", terms: "2026-10" });
+      const blank = validateConfigDraft("legal.versions", { privacy: "", terms: "2026-10" });
+      expect(blank.value).toBeUndefined();
+    });
+  });
+
   describe("the hotel information form's policy (D-188 §6)", () => {
     const POLICY = "hotel_form.policy";
     const base = configDraftFromValue(POLICY, CONFIG_REGISTRY["hotel_form.policy"].default);

@@ -5,7 +5,11 @@ import type { AppLogger } from "../../common/logger.service.js";
 import type { ClientCodes } from "./client-codes.service.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
 import type { CredentialsRepository } from "./credentials.repository.js";
-import type { SignInGrants } from "./sign-in-grant.js";
+import {
+  CLIENT_TOKEN_TTL,
+  UNREMEMBERED_CLIENT_TOKEN_TTL,
+  type SignInGrants,
+} from "./sign-in-grant.js";
 
 const CLIENT = { id: "client-1", phone: "+919876543210" };
 const NOTHING: ClientCodeSent = { expiresInSeconds: 300, resendAfterSeconds: 30 };
@@ -62,16 +66,16 @@ describe("ClientSignInService (D-147)", () => {
   it("refuses a number with no client exactly as it refuses a wrong code", async () => {
     const { service, release } = harness({ onScreen: false, known: false });
     release();
-    await expect(service.signIn({ phone: "+919000000000", code: "123456" })).rejects.toThrow(
-      SIGN_IN_ERRORS.invalidClientCode,
-    );
+    await expect(
+      service.signIn({ phone: "+919000000000", code: "123456", rememberDevice: false }),
+    ).rejects.toThrow(SIGN_IN_ERRORS.invalidClientCode);
   });
 
   it("tells a suspended account so after a correct code, and grants no session (D-215)", async () => {
     const { service, codes, grant } = harness({ onScreen: true, known: true, suspended: true });
-    await expect(service.signIn({ phone: CLIENT.phone, code: "482913" })).rejects.toThrow(
-      SIGN_IN_ERRORS.accountSuspended,
-    );
+    await expect(
+      service.signIn({ phone: CLIENT.phone, code: "482913", rememberDevice: false }),
+    ).rejects.toThrow(SIGN_IN_ERRORS.accountSuspended);
     expect(codes.verify).toHaveBeenCalledWith(CLIENT.id, "482913");
     expect(grant).not.toHaveBeenCalled();
   });
@@ -79,8 +83,20 @@ describe("ClientSignInService (D-147)", () => {
   it("checks the code before the suspension, so a wrong code learns nothing of it", async () => {
     const { service, codes } = harness({ onScreen: true, known: true, suspended: true });
     codes.verify.mockRejectedValueOnce(new Error(SIGN_IN_ERRORS.invalidClientCode));
-    await expect(service.signIn({ phone: CLIENT.phone, code: "000000" })).rejects.toThrow(
-      SIGN_IN_ERRORS.invalidClientCode,
+    await expect(
+      service.signIn({ phone: CLIENT.phone, code: "000000", rememberDevice: false }),
+    ).rejects.toThrow(SIGN_IN_ERRORS.invalidClientCode);
+  });
+
+  it("grants the 30-day window only to a remembered device, 12 hours otherwise (D-231)", async () => {
+    const { service, grant } = harness({ onScreen: true, known: true });
+    await service.signIn({ phone: CLIENT.phone, code: "482913", rememberDevice: true });
+    expect(grant).toHaveBeenLastCalledWith(expect.anything(), expect.any(Date), CLIENT_TOKEN_TTL);
+    await service.signIn({ phone: CLIENT.phone, code: "482913", rememberDevice: false });
+    expect(grant).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.any(Date),
+      UNREMEMBERED_CLIENT_TOKEN_TTL,
     );
   });
 });

@@ -21,6 +21,9 @@ export interface AmpmClientSignIn extends CodeStep {
   readonly sendCode: () => void;
   /** The code on its way (the code step shows), or null (the mobile form shows). */
   readonly sent: ClientCodeSent | null;
+  /** "Remember this device" (D-231): keep the session here for 30 days, or only until it closes. */
+  readonly rememberDevice: boolean;
+  readonly setRememberDevice: (value: boolean) => void;
   /** Under the mobile field: not a 10-digit number, or a refusal (too many codes, offline). */
   readonly formError: string | undefined;
   readonly change: () => void;
@@ -39,11 +42,25 @@ function useMobileField() {
   return { phone, setPhone, invalid, setInvalid, checked };
 }
 
-/** Asking for a code for a number, then exchanging the number and its code for a session. */
-function useCodeExchange() {
-  const request = useRequestClientCode();
+/**
+ * Exchanging the number and a full code for a session, kept on the device as "Remember this device"
+ * says (D-231).
+ */
+function useCodeSignIn(rememberDevice: boolean) {
   const signIn = useClientSignIn();
   const startSession = useStartSession();
+  const exchange = (phone: string, code: string): void => {
+    const keep = rememberDevice ? "device" : "session";
+    const onSuccess = (grant: { accessToken: string }) => startSession(grant.accessToken, keep);
+    signIn.mutate({ phone, code, rememberDevice }, { onSuccess });
+  };
+  return { signIn, exchange };
+}
+
+/** Asking for a code for a number, then exchanging the number and its code for a session. */
+function useCodeExchange(rememberDevice: boolean) {
+  const request = useRequestClientCode();
+  const { signIn, exchange } = useCodeSignIn(rememberDevice);
   const [sent, setSent] = useState<ClientCodeSent | null>(null);
   const [sentTo, setSentTo] = useState("");
   const [code, setCode] = useState("");
@@ -60,8 +77,7 @@ function useCodeExchange() {
   };
   const confirm = (value: string): void => {
     if (!sent || value.length !== 6 || signIn.isPending) return;
-    const onSuccess = (grant: { accessToken: string }) => startSession(grant.accessToken);
-    signIn.mutate({ phone: sentTo, code: value }, { onSuccess });
+    exchange(sentTo, value);
   };
   const discard = (): void => {
     setSent(null);
@@ -93,7 +109,8 @@ function useCodeExchange() {
  */
 export function useAmpmClientSignIn(): AmpmClientSignIn {
   const field = useMobileField();
-  const exchange = useCodeExchange();
+  const [rememberDevice, setRememberDevice] = useState(false);
+  const exchange = useCodeExchange(rememberDevice);
   const { request, signIn } = exchange;
   return {
     phone: field.phone,
@@ -104,6 +121,8 @@ export function useAmpmClientSignIn(): AmpmClientSignIn {
       if (request.error) request.reset();
     },
     canSend: field.phone.trim().length > 0,
+    rememberDevice,
+    setRememberDevice,
     sendCode: () => {
       const phone = field.checked();
       if (phone) exchange.send(phone);
