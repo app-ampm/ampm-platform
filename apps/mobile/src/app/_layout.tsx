@@ -12,7 +12,7 @@ import { RozhaOne_400Regular } from "@expo-google-fonts/rozha-one";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { ApiProvider } from "@ampm/api-client";
@@ -21,6 +21,7 @@ import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { env } from "@/lib/env";
+import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
@@ -46,17 +47,18 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONTS);
   const ready = fontsLoaded || fontError !== null;
 
-  // Restore a persisted dev-login session on the web (local provider) in a client effect, so a page refresh
-  // keeps the presenter signed in during a demo. No-op where there is no localStorage.
+  // Restore a kept session (a refresh on the web, a restart on a phone, D-231) before the first screen,
+  // so the entry route never sends a signed-in person to sign-in. Client-only, in an effect.
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
-    restoreLocalSession();
+    void restoreLocalSession().finally(() => setRestored(true));
   }, []);
 
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+    if (ready && restored) void SplashScreen.hideAsync();
+  }, [ready, restored]);
 
-  if (!ready) return null;
+  if (!ready || !restored) return null;
 
   return (
     <ApiProvider baseUrl={env.EXPO_PUBLIC_API_URL} getAccessToken={getAccessToken}>
@@ -66,9 +68,11 @@ export default function RootLayout() {
         <ToastProvider>
           <View className="flex-1">
             <DemoBanner />
-            <DemoAccountFrame>
-              <AppStack />
-            </DemoAccountFrame>
+            <LegalConsentGate>
+              <DemoAccountFrame>
+                <AppStack />
+              </DemoAccountFrame>
+            </LegalConsentGate>
           </View>
         </ToastProvider>
       </ThemeProvider>

@@ -70,6 +70,8 @@ function clientSignIn(overrides: Partial<AmpmClientSignIn>): AmpmClientSignIn {
     phone: "",
     setPhone: jest.fn(),
     canSend: false,
+    rememberDevice: false,
+    setRememberDevice: jest.fn(),
     sendCode: jest.fn(),
     sent: null,
     formError: undefined,

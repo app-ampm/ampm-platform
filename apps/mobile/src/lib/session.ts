@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 import { env } from "./env";
+import { readStoredToken, storeToken, type TokenPersistence } from "./token-store";
+
+export type { TokenPersistence } from "./token-store";
 
 /** Who signs people in, fixed at build time. Either way the API mints the token and it is held here. */
 const provider = env.EXPO_PUBLIC_IDENTITY_PROVIDER;
@@ -42,51 +45,40 @@ export function getAccessToken(): string | null {
 }
 
 /**
- * Where the token is persisted on the web so a refresh keeps the session. Each provider has its own key,
- * so a stale dev-login token can never be sent as the session of an AMPM sign-in build, or the reverse.
+ * Where the token is kept so a refresh or a restart keeps the session (token-store, D-231). Each provider
+ * has its own key, so a stale dev-login token can never be sent as the session of an AMPM sign-in build,
+ * or the reverse.
  */
-const DEV_TOKEN_KEY = provider === "ampm" ? "ampm.accessToken" : "ampm.devToken";
-
-/** The persisted dev token, or null — web localStorage only, guarded for SSR / native / private mode. */
-function readPersistedToken(): string | null {
-  try {
-    return globalThis.localStorage?.getItem(DEV_TOKEN_KEY) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function persistToken(token: string | null): void {
-  try {
-    const store = globalThis.localStorage;
-    if (!store) return;
-    if (token === null) store.removeItem(DEV_TOKEN_KEY);
-    else store.setItem(DEV_TOKEN_KEY, token);
-  } catch {
-    // Private mode or no storage: the session just won't survive a refresh.
-  }
-}
+const TOKEN_KEY = provider === "ampm" ? "ampm.accessToken" : "ampm.devToken";
 
 /**
  * Store the access token a sign-in was granted, or clear it (`null`) on sign-out or when the API refuses
- * it. The token is also persisted on the web so a page refresh keeps the session (restoreLocalSession
- * reads it).
+ * it. `persistence` says how long the device keeps it: `device` (the default: staff, activation, and a
+ * client who ticked "Remember this device") across restarts; `session` only until the browser or the
+ * app closes (D-231).
+ *
+ *   setAccessToken(grant.accessToken, rememberDevice ? "device" : "session");
  */
-export function setAccessToken(token: string | null): void {
+export function setAccessToken(
+  token: string | null,
+  persistence: TokenPersistence = "device",
+): void {
   localToken = token;
-  persistToken(token);
+  storeToken(TOKEN_KEY, token, persistence);
   emit();
 }
 
 /**
- * Restore a persisted dev-login token on the web (local provider) so a refresh keeps the presenter signed
- * in. Run once from the app root in a client effect (never at module load), so the read is client-only and
- * happens after the first render; the restore then re-renders readers through setAccessToken.
+ * Restores a kept token so a refresh or a restart keeps the session. The root layout awaits it before
+ * drawing the first screen, so the entry route never sends a signed-in person to sign-in. A token already
+ * held (the dev env token) wins.
  */
-export function restoreLocalSession(): void {
+export async function restoreLocalSession(): Promise<void> {
   if (localToken !== null) return;
-  const token = readPersistedToken();
-  if (token) setAccessToken(token);
+  const token = await readStoredToken(TOKEN_KEY);
+  if (token === null || localToken !== null) return;
+  localToken = token;
+  emit();
 }
 
 /**

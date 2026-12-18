@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
+import { legalVersions } from "./legal-consent.js";
 import { serviceKey } from "./service-agreements.js";
 
 /**
@@ -256,6 +257,8 @@ export const CONFIG_REGISTRY = {
   "hotel_form.upload_limits": entry(hotelFormUploadLimits, hotelFormUploadLimits.parse({})),
   // D-223: the staff chat console's canned replies and the unassigned wait (TW-98).
   "chat.console": entry(chatConsolePolicy, CHAT_CONSOLE_BASELINE),
+  // The privacy notice's version matches the one leads record (PRIVACY_NOTICE_VERSION, AC-27.1).
+  "legal.versions": entry(legalVersions, { privacy: "2026-10", terms: "2026-10" }),
   "notification.templates": entry(notificationTemplates, {
     "staff.invite": {
       email: {

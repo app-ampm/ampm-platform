@@ -153,9 +153,19 @@ export const clientCodeSent = z.object({
 });
 export type ClientCodeSent = z.infer<typeof clientCodeSent>;
 
-/** Exchange the mobile and its code for a session (answered with a `signInGrant`). */
-export const clientSignInRequest = z.object({ phone: indianPhone, code: totpCode });
+/**
+ * Exchange the mobile and its code for a session (answered with a `signInGrant`). `rememberDevice`
+ * (D-231): ticked, the session lasts the client's 30-day window and the app keeps it on the device;
+ * left off, the token lives 12 hours and the app keeps it only until the browser or app closes.
+ */
+export const clientSignInRequest = z.object({
+  phone: indianPhone,
+  code: totpCode,
+  rememberDevice: z.boolean().default(false),
+});
 export type ClientSignInRequest = z.infer<typeof clientSignInRequest>;
+/** What the app sends: `rememberDevice` may be left out (not remembered). */
+export type ClientSignInInput = z.input<typeof clientSignInRequest>;
 
 /** An activation code was sent to the invited client's mobile, shown masked ("+91 ••••• •3210"). */
 export const clientActivationCodeSent = clientCodeSent.extend({ maskedPhone: z.string().min(1) });

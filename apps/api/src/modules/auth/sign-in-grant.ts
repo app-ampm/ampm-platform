@@ -20,8 +20,16 @@ export const STAFF_TOKEN_TTL = "12h";
  */
 export const CLIENT_TOKEN_TTL = "30d";
 
+/**
+ * How long a client's token lives when they did not tick "Remember this device" (D-231): the app keeps
+ * it only until the browser or app closes, and the server stops honouring it after 12 hours whatever
+ * happens to it.
+ */
+export const UNREMEMBERED_CLIENT_TOKEN_TTL = "12h";
+
 /** The token lifetimes a grant may carry. */
-export type GrantTtl = typeof STAFF_TOKEN_TTL | typeof CLIENT_TOKEN_TTL;
+export type GrantTtl =
+  typeof STAFF_TOKEN_TTL | typeof CLIENT_TOKEN_TTL | typeof UNREMEMBERED_CLIENT_TOKEN_TTL;
 
 /** The fields a grant needs: who the token is for, and the subject it carries. */
 export type GrantUser = Pick<CredentialRecord, "id" | "name" | "email" | "identitySubject">;
