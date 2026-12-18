@@ -10,6 +10,7 @@ import type { FinanceTab } from "./finance.format";
 const FILE_NAME: Record<FinanceTab, string> = {
   awaiting: "subscriptions-awaiting-payment.csv",
   active: "subscriptions-active.csv",
+  expiring: "subscriptions-expiring.csv",
   all: "subscriptions.csv",
 };
 

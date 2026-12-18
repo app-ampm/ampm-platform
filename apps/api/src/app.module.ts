@@ -17,6 +17,7 @@ import { CrmModule } from "./modules/crm/crm.module.js";
 import { ServiceAgreementsModule } from "./modules/crm/service-agreements/service-agreements.module.js";
 import { SubscriptionsModule } from "./modules/crm/subscriptions/subscriptions.module.js";
 import { ChatModule } from "./modules/chat/chat.module.js";
+import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
 import { DemoModule } from "./modules/demo/demo.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
 import { HotelFormModule } from "./modules/hotels/hotel-form/hotel-form.module.js";
@@ -59,6 +60,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     MediaModule,
     DocumentsModule,
     ConsultancyModule,
+    DashboardModule,
     DemoModule,
     ChatModule,
     SpikeModule,

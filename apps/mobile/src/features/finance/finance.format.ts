@@ -10,28 +10,39 @@ import { formatMoney } from "@ampm/ui";
 import { subscriptionStatusLabel } from "../accounts/accounts.format";
 import { paymentMethodLabel, paymentStatusLabel } from "../accounts/payments.format";
 
-/** The report's three views: Finance's queue first, then what is running, then everything. */
-export type FinanceTab = "awaiting" | "active" | "all";
+/**
+ * The report's views: Finance's queue first, then what is running, what is about to lapse (the
+ * dashboard's subscriptions card opens it, D-233), then everything.
+ */
+export type FinanceTab = "awaiting" | "active" | "expiring" | "all";
 
 export const FINANCE_TABS: readonly { readonly value: FinanceTab; readonly label: string }[] = [
   { value: "awaiting", label: "Awaiting payment" },
   { value: "active", label: "Active" },
+  { value: "expiring", label: "Expiring" },
   { value: "all", label: "All" },
 ];
 
 const TAB_STATUS: Record<FinanceTab, SubscriptionStatus | undefined> = {
   awaiting: "pending_payment",
   active: "active",
+  expiring: "expiring",
   all: undefined,
 };
 
-/** The report filter behind a tab: awaiting payment, active, or no status at all. */
+/** The report filter behind a tab: awaiting payment, active, expiring, or no status at all. */
 export function financeTabStatus(tab: FinanceTab): SubscriptionStatus | undefined {
   return TAB_STATUS[tab];
 }
 
 export function isFinanceTab(value: string): value is FinanceTab {
   return FINANCE_TABS.some((tab) => tab.value === value);
+}
+
+/** The tab an address names (`/finance?tab=expiring`), or the awaiting queue for none or an unknown one. */
+export function parseFinanceTab(value: string | string[] | undefined): FinanceTab {
+  const first = Array.isArray(value) ? value[0] : value;
+  return first !== undefined && isFinanceTab(first) ? first : "awaiting";
 }
 
 /** A day set as data ("15 NOV 2026"), for a table cell or a ledger line. */
@@ -76,6 +87,10 @@ const EMPTY: Record<FinanceTab, { readonly title: string; readonly description: 
   active: {
     title: "No active subscriptions",
     description: "Subscriptions show here once their payment has been received.",
+  },
+  expiring: {
+    title: "Nothing expiring",
+    description: "A subscription shows here once it is within its notice period of ending.",
   },
   all: {
     title: "No subscriptions yet",

@@ -33,6 +33,7 @@ function toQueryString(query: Partial<HotelStaffListQuery>): string {
   if (query.destinationId) params.set("destinationId", query.destinationId);
   if (query.status) params.set("status", query.status);
   if (query.q) params.set("q", query.q);
+  if (query.freshness) params.set("freshness", query.freshness);
   const search = params.toString();
   return search ? `?${search}` : "";
 }

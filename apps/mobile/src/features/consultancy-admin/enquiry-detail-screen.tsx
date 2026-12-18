@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 
 import { useStaffEnquiry } from "@ampm/api-client";
-import type { HotelEnquiryAssigneeFilter, HotelEnquiryStage } from "@ampm/core";
+import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
 import { EnquiriesSplit } from "./enquiries-split";
@@ -13,7 +13,7 @@ import {
 } from "./enquiry-heading";
 import { EnquiryPane } from "./enquiry-pane";
 import { EnquiryQueuePanel } from "./enquiry-queue-panel";
-import { queueHref } from "./queue-filter";
+import { queueHref, type QueueStage } from "./queue-filter";
 
 /**
  * The staff view of one enquiry (consultancy-admin, T6's detail). On a phone and a tablet, a detail
@@ -31,7 +31,7 @@ export function StaffEnquiryDetailScreen({
 }: {
   readonly enquiryId: string;
   /** The queue's stage filter, carried in the address beside the open enquiry. */
-  readonly stage?: HotelEnquiryStage | null;
+  readonly stage?: QueueStage | null;
   /** The queue's owner filter, carried the same way. */
   readonly assignee?: HotelEnquiryAssigneeFilter | null;
 }) {

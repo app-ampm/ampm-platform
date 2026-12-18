@@ -88,6 +88,7 @@ const ENDS = dayColumn("ends", "Ends", 110, (row) => row.endsAt);
 const COLUMNS: Record<FinanceTab, readonly Column[]> = {
   awaiting: [ACCOUNT, LAST_ATTEMPT, WAITING_SINCE, AMOUNT],
   active: [ACCOUNT, STARTED, ENDS, AMOUNT],
+  expiring: [ACCOUNT, STARTED, ENDS, AMOUNT],
   all: [ACCOUNT, STATUS, STARTED, AMOUNT],
 };
 

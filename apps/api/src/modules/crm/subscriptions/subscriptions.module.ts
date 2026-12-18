@@ -41,6 +41,7 @@ import { SubscriptionsController } from "./subscriptions.controller.js";
 import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { SubscriptionsService } from "./subscriptions.service.js";
 import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
+import { SubscriptionCounts } from "./subscription-counts.js";
 
 /**
  * Module B — CRM subscriptions (feature 8.3): the public plan catalogue, the purchase that opens a
@@ -83,6 +84,7 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
     PaymentsService,
     SubscriptionReportRepository,
     SubscriptionReportService,
+    SubscriptionCounts,
     WebhookEventsRepository,
     PaymentWebhookService,
     {
@@ -102,5 +104,7 @@ import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events
           : new StubPaymentAdapter(),
     },
   ],
+  // The staff dashboard counts subscriptions about to expire (D-233).
+  exports: [SubscriptionCounts],
 })
 export class SubscriptionsModule {}

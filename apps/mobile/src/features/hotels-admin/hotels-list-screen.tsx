@@ -8,28 +8,15 @@ import {
   type HotelInfoRequestsToReview,
 } from "@ampm/api-client";
 import type { HotelStaffView } from "@ampm/core";
-import {
-  Button,
-  Card,
-  DataTable,
-  EmptyState,
-  LoadMore,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-} from "@ampm/ui";
-
-import { useGoToSignIn } from "@/navigation/sign-in";
+import { Button, Screen, ScreenHeader } from "@ampm/ui";
 
 import { InviteHotelSheet } from "../hotel-info-requests/invite-hotel-sheet";
 import { RequestUpdatesSheet } from "../hotel-info-requests/request-updates-sheet";
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
 import { DemoHotelsButton } from "./demo-hotels-button";
 import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
-import { hotelRowSummary } from "./hotels-admin.format";
-import { useHotelColumns } from "./hotels-table.columns";
+import { HotelsBody } from "./hotels-list-body";
+import { staleQuery } from "./stale-rates-filter";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
 import { useDestinationPermissions } from "./use-destination-permissions";
 
@@ -39,87 +26,6 @@ type Hotels = CursorListResult<HotelStaffView>;
 function hotelsEyebrow(hotels: Hotels): string {
   if (hotels.isPending || hotels.isError) return "Hotels";
   return `Hotels · ${hotels.items.length}${hotels.hasMore ? "+" : ""}`;
-}
-
-function HotelsLoading() {
-  return (
-    <Stack gap={2} testID="hotels-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
-  );
-}
-
-interface TableProps {
-  readonly hotels: readonly HotelStaffView[];
-  readonly onOpen: (hotel: HotelStaffView) => void;
-}
-
-/** The catalogue as a table in a glass panel: T4's columns from 1024, today's three below it. */
-function HotelsTable({ hotels, onOpen }: TableProps) {
-  const columns = useHotelColumns();
-  return (
-    // T4's table sits 26 in from its panel's sides on a desktop.
-    <Card padding="sm" className="lg:px-6" testID="hotels-table">
-      <DataTable
-        columns={columns}
-        rows={hotels}
-        keyExtractor={(hotel) => hotel.id}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={hotelRowSummary}
-      />
-    </Card>
-  );
-}
-
-interface BodyProps {
-  readonly hotels: Hotels;
-  readonly onOpen: (hotel: HotelStaffView) => void;
-}
-
-/** The loaded hotels and, while more wait, the next-page footer (50 a page). */
-function HotelsLoaded({ hotels, onOpen }: BodyProps) {
-  return (
-    <Stack gap={4}>
-      <HotelsTable hotels={hotels.items} onOpen={onOpen} />
-      <LoadMore
-        hasMore={hotels.hasMore}
-        loading={hotels.isLoadingMore}
-        failed={hotels.loadMoreError}
-        onLoadMore={hotels.loadMore}
-        testID="hotels-load-more"
-      />
-    </Stack>
-  );
-}
-
-function HotelsBody({ hotels, onOpen }: BodyProps) {
-  const goToSignIn = useGoToSignIn();
-  if (hotels.isPending) return <HotelsLoading />;
-  if (hotels.isError) {
-    return (
-      <QueryErrorState
-        error={hotels.error}
-        onRetry={hotels.refetch}
-        onSignIn={goToSignIn}
-        signIn={{
-          title: "Sign in to view the hotel catalogue",
-          description: "Your session has ended. Sign in again to continue.",
-        }}
-      />
-    );
-  }
-  if (hotels.items.length === 0) {
-    return (
-      <EmptyState
-        icon="map"
-        title="No hotels yet"
-        description="Hotels appear here once they are added to the catalogue."
-      />
-    );
-  }
-  return <HotelsLoaded hotels={hotels} onOpen={onOpen} />;
 }
 
 /** The way to every client's saved hotels, for a role that may read them (glass, before the rest). */
@@ -299,6 +205,8 @@ function useCatalogueSheets() {
 
 export interface HotelsListScreenProps {
   readonly tabBar?: ReactNode;
+  /** The `freshness=stale` search param: only the active hotels with a stale rate card. */
+  readonly staleOnly?: boolean;
 }
 
 /**
@@ -313,9 +221,9 @@ export interface HotelsListScreenProps {
  *
  *   <HotelsListScreen tabBar={<AppTabBar />} />
  */
-export function HotelsListScreen({ tabBar }: HotelsListScreenProps) {
+export function HotelsListScreen({ tabBar, staleOnly = false }: HotelsListScreenProps) {
   const router = useRouter();
-  const hotels = useStaffHotels();
+  const hotels = useStaffHotels(staleQuery(staleOnly));
   const sheets = useCatalogueSheets();
   const open = (hotel: HotelStaffView): void =>
     router.push({ pathname: "/hotels-admin/[hotelId]", params: { hotelId: hotel.id } });
@@ -332,7 +240,7 @@ export function HotelsListScreen({ tabBar }: HotelsListScreenProps) {
         />
       }
     >
-      <HotelsBody hotels={hotels} onOpen={open} />
+      <HotelsBody hotels={hotels} onOpen={open} staleOnly={staleOnly} />
       <HotelProfileEditSheet
         open={sheets.creating}
         hotel={null}

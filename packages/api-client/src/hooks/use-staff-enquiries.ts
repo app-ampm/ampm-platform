@@ -27,6 +27,8 @@ export function staffEnquiryQueryKey(enquiryId: string) {
 
 export interface StaffEnquiriesQuery {
   readonly status?: string;
+  /** `ampm`: the enquiries waiting on AMPM (the dashboard's card, D-233). */
+  readonly waiting?: "ampm" | undefined;
   /** One pipeline stage's statuses (the queue's filter). */
   readonly stage?: HotelEnquiryStage | undefined;
   /** Who holds it: the reader's open enquiries, or the open ones nobody holds. */
@@ -49,6 +51,7 @@ export function staffEnquiriesPath(query: StaffEnquiriesQuery): string {
   if (query.status) params.set("status", query.status);
   if (query.stage) params.set("stage", query.stage);
   if (query.assignee) params.set("assignee", query.assignee);
+  if (query.waiting) params.set("waiting", query.waiting);
   if (query.hotelId) params.set("hotelId", query.hotelId);
   if (query.accountId) params.set("accountId", query.accountId);
   if (query.cursor) params.set("cursor", query.cursor);

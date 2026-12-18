@@ -117,17 +117,18 @@ describe("AppTabBar for staff", () => {
     await renderBar("/leads/018f0000-0000-7000-8000-0000000000a1", me("staff", ["SM"]));
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
     // No Tasks: its field notes need the incidents key, which Sales does not hold. Finance & Reports,
-    // whose subscription report Sales may run (§5.16), sits before More.
-    expect(labels).toEqual(["Leads", "Enquiries", "Chat", "Finance", "More"]);
+    // whose subscription report Sales may run (§5.16), sits before More. Home first, every staff
+    // member's dashboard (D-233).
+    expect(labels).toEqual(["Home", "Leads", "Enquiries", "Chat", "Finance", "More"]);
     expect(screen.getByRole("tab", { name: "Leads" })).toBeSelected();
     await fireEvent.press(screen.getByRole("tab", { name: "Enquiries" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
   });
 
-  it("gives a role without leads or enquiries only Chat, Tasks and More", async () => {
+  it("gives a role without leads or enquiries only Home, Chat, Tasks and More", async () => {
     await renderBar("/field-notes", me("staff", ["CD"]));
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
-    expect(labels).toEqual(["Chat", "Tasks", "More"]);
+    expect(labels).toEqual(["Home", "Chat", "Tasks", "More"]);
     expect(screen.getByRole("tab", { name: "Tasks" })).toBeSelected();
     await fireEvent.press(screen.getByRole("tab", { name: "Tasks" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/field-notes");

@@ -2,6 +2,7 @@ import { paymentFinanceViewFixture } from "../accounts/accounts.test-utils";
 import {
   financeTabStatus,
   lastAttemptLabel,
+  parseFinanceTab,
   paymentPillLabel,
   recordingSubject,
   reportRowSummary,
@@ -12,7 +13,15 @@ describe("finance.format", () => {
   it("maps each tab to the report's status filter, All to none", () => {
     expect(financeTabStatus("awaiting")).toBe("pending_payment");
     expect(financeTabStatus("active")).toBe("active");
+    expect(financeTabStatus("expiring")).toBe("expiring");
     expect(financeTabStatus("all")).toBeUndefined();
+  });
+
+  it("opens on the tab the address names, the awaiting queue otherwise (D-233)", () => {
+    expect(parseFinanceTab("expiring")).toBe("expiring");
+    expect(parseFinanceTab(["active"])).toBe("active");
+    expect(parseFinanceTab("lapsed")).toBe("awaiting");
+    expect(parseFinanceTab(undefined)).toBe("awaiting");
   });
 
   it("names the last payment, or says there was none", () => {

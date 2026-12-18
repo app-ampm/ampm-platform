@@ -79,6 +79,7 @@ import { HotelsService } from "./hotels.service.js";
 import { SavedHotelsStaffController } from "./saved-hotels-staff.controller.js";
 import { SavedHotelsStaffRepository } from "./saved-hotels-staff.repository.js";
 import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
+import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
 
 /**
  * Module C — Hotel intelligence (docs/data-model.md §5). Client-facing discovery: browse/search the
@@ -129,6 +130,7 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
     HotelSearchIndex,
     HotelsAdminService,
     HotelsAdminRepository,
+    HotelFreshnessCounts,
     HotelProfileChecker,
     HotelImportService,
     HotelImportRepository,
@@ -185,6 +187,8 @@ import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
   // still showable when a hotel withdraws its 7.5 (plan §9.3).
   exports: [
     HotelsService,
+    // The staff dashboard's stale-rates card (D-233).
+    HotelFreshnessCounts,
     HotelInfoRequestJournal,
     HotelInfoRequestsRepository,
     HotelInfoRequestMergeRowsRepository,

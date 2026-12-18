@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/app.module.ts": {
-    "mtime": 1797496651.7501597,
-    "seen": 1797497504.087979,
-    "ast_hash": "d6c4cbadc81a57dcab8ec14523cb50bf",
+    "mtime": 1797562000.880684,
+    "seen": 1797563558.860071,
+    "ast_hash": "7619b4512ff0632068acab577f9257da",
     "semantic_hash": ""
   },
   "apps/api/src/main.ts": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/app/index.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767352,
-    "ast_hash": "6ed3dc7d1c4cf16ae730068c8cfca6db",
+    "mtime": 1797562711.6370957,
+    "seen": 1797563558.878763,
+    "ast_hash": "9e52d90c918b4e2f592aaddc06aaa7c0",
     "semantic_hash": ""
   },
   "apps/mobile/tsconfig.json": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797559740.1481767,
-    "seen": 1797560970.5397491,
-    "ast_hash": "e418338390ea5f656ce892c92519f1d6",
+    "mtime": 1797562960.7841268,
+    "seen": 1797563558.90449,
+    "ast_hash": "492128fa57c1d10ea262a1418ef85be1",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1797559367.4242108,
-    "seen": 1797560970.550742,
-    "ast_hash": "d7c7eca07ce81465cc301a9d3c762bed",
+    "mtime": 1797561912.5324895,
+    "seen": 1797563558.9081159,
+    "ast_hash": "6001ac2f10e0f62c307e65737039d052",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -3204,9 +3204,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/crm.module.ts": {
-    "mtime": 1797515998.2683272,
-    "seen": 1797516711.3941991,
-    "ast_hash": "4882777673bd917416fab6d0a3655a6c",
+    "mtime": 1797561973.3093498,
+    "seen": 1797563558.865849,
+    "ast_hash": "880f0ae7f1a76e791ac8018053e9d1ce",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/lead-activities.repository.ts": {
@@ -3246,9 +3246,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/leads.repository.ts": {
-    "mtime": 1797516002.8810189,
-    "seen": 1797516711.394442,
-    "ast_hash": "e780deebd211a0eef188b8bf90b0b786",
+    "mtime": 1797561973.3090258,
+    "seen": 1797563558.8661199,
+    "ast_hash": "a43b7d9a7929589fa5191a718c96a032",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/leads/leads.service.ts": {
@@ -3588,9 +3588,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscriptions.module.ts": {
-    "mtime": 1797493732.7745469,
-    "seen": 1797494595.1320791,
-    "ast_hash": "f1c7ab380636cec2638cbf96075f2ab8",
+    "mtime": 1797561973.3120043,
+    "seen": 1797563558.8672562,
+    "ast_hash": "d5906d7a8942d3ce7528955bedc21888",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscriptions.repository.ts": {
@@ -3708,9 +3708,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.module.ts": {
-    "mtime": 1797502118.9812315,
-    "seen": 1797502617.147872,
-    "ast_hash": "f39f75f5ce6619c8cf085ef3743ee610",
+    "mtime": 1797561973.3110306,
+    "seen": 1797563558.873847,
+    "ast_hash": "aa013fc1c6532a990315d6a3cc04ae61",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.repository.ts": {
@@ -3780,9 +3780,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/app/leads/index.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767355,
-    "ast_hash": "d3e552057a50785163d6589cae5aa025",
+    "mtime": 1797562340.648449,
+    "seen": 1797563558.87884,
+    "ast_hash": "2772d6da621d7c8c46ceb30df7aaf8dc",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/portal/index.tsx": {
@@ -3840,9 +3840,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/sales/leads-list-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767755,
-    "ast_hash": "d60d7949439de260319bc799e53e3806",
+    "mtime": 1797563679.3750634,
+    "seen": 1797563727.376472,
+    "ast_hash": "14cbdf177583024d694d58e1ccce69be",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-complete-payment.ts": {
@@ -4044,15 +4044,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels-admin.repository.ts": {
-    "mtime": 1797506004.5836806,
-    "seen": 1797507132.292494,
-    "ast_hash": "013160b8e5b974859b8f04050979eba6",
+    "mtime": 1797562008.032904,
+    "seen": 1797563558.87379,
+    "ast_hash": "736d0aa9c9307076e5e6a905cff3e5ed",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels-admin.service.ts": {
-    "mtime": 1797506004.5847807,
-    "seen": 1797507132.292522,
-    "ast_hash": "8e0dfa60c9a179dc6bd889134807e425",
+    "mtime": 1797561973.310147,
+    "seen": 1797563558.8738098,
+    "ast_hash": "c81153c706134d83675d756e490bfbf1",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels-admin.view.ts": {
@@ -4266,9 +4266,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotels-admin.ts": {
-    "mtime": 1797505990.3519046,
-    "seen": 1797507132.339885,
-    "ast_hash": "7b0b77878bb4956b7aea3a86d8e1fc36",
+    "mtime": 1797561912.5158024,
+    "seen": 1797563558.908003,
+    "ast_hash": "70a5ee6a5fd4e2b338d7b055c46d837e",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/media.ts": {
@@ -4296,9 +4296,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/consultancy.module.ts": {
-    "mtime": 1797513615.5814297,
-    "seen": 1797514511.4949381,
-    "ast_hash": "762605bd24498962f64d3d1c64cdabf8",
+    "mtime": 1797561938.1320515,
+    "seen": 1797563558.864465,
+    "ast_hash": "a9100efc6b95d79652be02cf5f52fc10",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries-client.controller.ts": {
@@ -4332,9 +4332,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries.repository.ts": {
-    "mtime": 1797508178.3708856,
-    "seen": 1797509787.7696881,
-    "ast_hash": "ffbc98409f7bc0bf67e7186f736b3b65",
+    "mtime": 1797561938.1141374,
+    "seen": 1797563558.864556,
+    "ast_hash": "44b92211a3390d277758553f430c5ad1",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries.service.spec.ts": {
@@ -4416,9 +4416,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/consultancy.ts": {
-    "mtime": 1797513393.607803,
-    "seen": 1797514511.547612,
-    "ast_hash": "82acb98369956dc394ece34023753271",
+    "mtime": 1797561912.5154972,
+    "seen": 1797563558.906352,
+    "ast_hash": "7c3c0c32b5b377158ae636068a4ee2f7",
     "semantic_hash": ""
   },
   "docs/planning/sprint-10-phase1-hotel-consultancy-brief.md": {
@@ -4836,9 +4836,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiries-list-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7674592,
-    "ast_hash": "9d3f966a091daae0ed8f4fb0dc198b29",
+    "mtime": 1797562240.3783414,
+    "seen": 1797563558.883082,
+    "ast_hash": "c7e94a79b0beb4b7809d401fa19cb481",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-commercial.tsx": {
@@ -4848,9 +4848,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-detail-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7674649,
-    "ast_hash": "46aa2082c2bdf42b07c99a5e8e296655",
+    "mtime": 1797562239.8992176,
+    "seen": 1797563558.883265,
+    "ast_hash": "79d11275f10c95aa74c0fd5c580417c9",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-progress.tsx": {
@@ -4950,9 +4950,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-staff-enquiries.ts": {
-    "mtime": 1797513802.0832727,
-    "seen": 1797514511.544866,
-    "ast_hash": "872872669162b928440b3143a0742b2a",
+    "mtime": 1797562181.0996861,
+    "seen": 1797563558.904149,
+    "ast_hash": "94a4a49953b84399d8f6dae3b513b340",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-staff-proposals.ts": {
@@ -6336,9 +6336,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/app-tab-bar.test.tsx": {
-    "mtime": 1797500806.7058258,
-    "seen": 1797501309.5547562,
-    "ast_hash": "acd60737f10a9e18bdbf52f0871d7499",
+    "mtime": 1797562760.8275552,
+    "seen": 1797563558.894376,
+    "ast_hash": "d9c95dcb0cceb60f89d15088d8fd7fa2",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/app-tab-bar.tsx": {
@@ -6384,15 +6384,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-areas.test.ts": {
-    "mtime": 1797500801.187474,
-    "seen": 1797501309.555101,
-    "ast_hash": "89264c75b8bf943f9e2eb88488adf736",
+    "mtime": 1797562744.4081428,
+    "seen": 1797563558.894735,
+    "ast_hash": "c850bffe498f2fba205d4829f3248005",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-areas.ts": {
-    "mtime": 1797500870.5445251,
-    "seen": 1797501309.5551019,
-    "ast_hash": "c8700a2f7075d8c8d3dd16293e8c6cfd",
+    "mtime": 1797562711.633699,
+    "seen": 1797563558.8947358,
+    "ast_hash": "70101331814d2b8225d6531e6e18d847",
     "semantic_hash": ""
   },
   "apps/mobile/src/navigation/staff-rail.tsx": {
@@ -7272,9 +7272,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/app/hotels-admin/index.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7673469,
-    "ast_hash": "46df1ccd5ceba5be53dc7794df7d5922",
+    "mtime": 1797562412.4473493,
+    "seen": 1797563558.8786051,
+    "ast_hash": "09340716abddf9076eeb8a82fb1c25ac",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/leads/accounts/[accountId].tsx": {
@@ -7836,9 +7836,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotels-list-screen.tsx": {
-    "mtime": 1797421962.6394305,
-    "seen": 1797422424.017032,
-    "ast_hash": "96110e1554a50705e9fb7f1ec82ff25b",
+    "mtime": 1797562444.8006866,
+    "seen": 1797563558.889089,
+    "ast_hash": "82ae78d9ece4bf084ebf78c03db3c119",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/managed-subresource-section.tsx": {
@@ -8106,9 +8106,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-staff-hotels.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7681139,
-    "ast_hash": "1465d62334cab4a8b41df12395c6a84d",
+    "mtime": 1797562492.384394,
+    "seen": 1797563558.90415,
+    "ast_hash": "07f22788dc5f361bd02499e774be2032",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-staff-roles.ts": {
@@ -9246,9 +9246,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-queue-panel.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767473,
-    "ast_hash": "def348988adeaa807e38d342ebeb510f",
+    "mtime": 1797562240.4783936,
+    "seen": 1797563558.883507,
+    "ast_hash": "ce23e48ba2eb5c1b0b725f015efd9d75",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-queue-row.tsx": {
@@ -9258,9 +9258,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-queue-states.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767475,
-    "ast_hash": "0580ad7e08f7afe4703ebba862db8754",
+    "mtime": 1797562240.484708,
+    "seen": 1797563558.883544,
+    "ast_hash": "ce60015a5c81b3346ac28a973f4a7966",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/use-section-card.ts": {
@@ -9480,9 +9480,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscription-report.repository.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767,
-    "ast_hash": "3cf2e2330d8191f5bcd8b4d5d6ca22a8",
+    "mtime": 1797561973.3115377,
+    "seen": 1797563558.867102,
+    "ast_hash": "0d8cf8166ddf67d05512402d663f003c",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscription-report.service.ts": {
@@ -9546,9 +9546,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/app/finance.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7673411,
-    "ast_hash": "2d83e0345026e7dcf4f3ab041030ad9c",
+    "mtime": 1797562533.9383662,
+    "seen": 1797563558.878428,
+    "ast_hash": "8fcbc8333f1b31eb536235e130fe6df3",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/csv.test.ts": {
@@ -9570,9 +9570,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-columns.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767515,
-    "ast_hash": "48933f7e186ff7141feec3d046101e0a",
+    "mtime": 1797562526.8390117,
+    "seen": 1797563558.885261,
+    "ast_hash": "c29a09c3bac47105f527618e237aa4e4",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-export.test.tsx": {
@@ -9594,15 +9594,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7675169,
-    "ast_hash": "d61a2e4b6ac5dc1cb96dadfe1fdf7e8d",
+    "mtime": 1797562533.9350555,
+    "seen": 1797563558.8853152,
+    "ast_hash": "6a616510e214bafeb84524e317ba40e1",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-subscriptions.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767518,
-    "ast_hash": "89b6d65dff27bd1bca79a138c4649616",
+    "mtime": 1797562526.8391798,
+    "seen": 1797563558.8853161,
+    "ast_hash": "48db5fb5b1b43efb8e5739f2a62fcec8",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance.csv.test.ts": {
@@ -9618,15 +9618,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance.format.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767519,
-    "ast_hash": "e862be543fab99cb5f5c9ab2800a9838",
+    "mtime": 1797562549.0660136,
+    "seen": 1797563558.8853528,
+    "ast_hash": "16cb5ba836bf446875491937d01d5e46",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance.format.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.76752,
-    "ast_hash": "fda1804ec255848221b2bb31eba04f64",
+    "mtime": 1797562526.8387258,
+    "seen": 1797563558.885354,
+    "ast_hash": "03310d8097e72e6a299c892077ffb05c",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance.test-utils.tsx": {
@@ -9636,9 +9636,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/use-report-export.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7675211,
-    "ast_hash": "49edce9b4e2e0c3754984edb1dcc75cb",
+    "mtime": 1797562526.8388128,
+    "seen": 1797563558.885372,
+    "ast_hash": "82a8f539be93fb9381c9da9769d0757e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/sales/lead-activity-card.test.tsx": {
@@ -9744,9 +9744,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-stage-filter.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767476,
-    "ast_hash": "c2d3e1814b251176e2bd8c19ca1e0b05",
+    "mtime": 1797562897.1110795,
+    "seen": 1797563558.883563,
+    "ast_hash": "ce6732d7104d68ea9a395f7f3e35178b",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-actions.tsx": {
@@ -10104,9 +10104,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/queue-filter.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767485,
-    "ast_hash": "19bc8b4a1b281df5fd4cb4654c02bb94",
+    "mtime": 1797562239.8977773,
+    "seen": 1797563558.883874,
+    "ast_hash": "61f32dd61883fc902ab0ecb2795ae571",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/client-agreement-card.test.tsx": {
@@ -19791,6 +19791,150 @@
     "mtime": 1797559367.4248815,
     "seen": 1797560970.551321,
     "ast_hash": "e982923c528368e64a469f902020df86",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/consultancy/enquiry-counts.ts": {
+    "mtime": 1797561938.1180205,
+    "seen": 1797563558.864665,
+    "ast_hash": "9b8aa59b6151a51c926a4cdf0f5a2028",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/leads/lead-counts.ts": {
+    "mtime": 1797561973.3094697,
+    "seen": 1797563558.866004,
+    "ast_hash": "5e584b485cbc0689cbcf0c87c6dd4cfc",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/subscriptions/subscription-counts.ts": {
+    "mtime": 1797561973.3116388,
+    "seen": 1797563558.866911,
+    "ast_hash": "2deb8a0c1d2c752df0aa5c62bf68c919",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/dashboard/dashboard.controller.ts": {
+    "mtime": 1797562000.856708,
+    "seen": 1797563558.867336,
+    "ast_hash": "73cbba7eeebedece45576ddc6d6f2803",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/dashboard/dashboard.module.ts": {
+    "mtime": 1797562000.860204,
+    "seen": 1797563558.867337,
+    "ast_hash": "4f786d5e8a64d4f1ce4c49addcfccdb5",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/dashboard/dashboard.service.ts": {
+    "mtime": 1797562130.5192513,
+    "seen": 1797563558.867338,
+    "ast_hash": "6ff39e97ba200a4b6d5404ec1f949934",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-freshness-counts.ts": {
+    "mtime": 1797561973.310281,
+    "seen": 1797563558.871125,
+    "ast_hash": "0bfb4e1f5e9f47b3f689fac86ab10241",
+    "semantic_hash": ""
+  },
+  "apps/api/test/staff-dashboard.e2e-spec.ts": {
+    "mtime": 1797562130.5193493,
+    "seen": 1797563558.87759,
+    "ast_hash": "22bdb790386e8c9e6471d81576bc80de",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/home.tsx": {
+    "mtime": 1797562711.2447155,
+    "seen": 1797563558.878463,
+    "ast_hash": "8f934a32f5f8298ecbdb34ce3a6d06b4",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/dashboard-screen.test.tsx": {
+    "mtime": 1797562878.5520995,
+    "seen": 1797563558.8848782,
+    "ast_hash": "a647e9764e107866c4e48c77a0779bb4",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/dashboard-screen.tsx": {
+    "mtime": 1797563675.5022593,
+    "seen": 1797563727.367413,
+    "ast_hash": "b412b07739f483b7ff94dbb140b1d94d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/dashboard-stat-cards.tsx": {
+    "mtime": 1797563675.5019422,
+    "seen": 1797563727.367414,
+    "ast_hash": "45b069c9eeb6c2ffa0efc9b02e6532f9",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/dashboard.format.test.ts": {
+    "mtime": 1797562808.8682346,
+    "seen": 1797563558.8848798,
+    "ast_hash": "f4dee0e4b3910d89441e1e6f8b92f04f",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/dashboard.format.ts": {
+    "mtime": 1797562711.6139696,
+    "seen": 1797563558.8848798,
+    "ast_hash": "b767520c10e9388d1165dbd586435b35",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/hotel-database-panel.tsx": {
+    "mtime": 1797562711.2414935,
+    "seen": 1797563558.8848808,
+    "ast_hash": "4c9f96d91bf7d2a78d1cf3e4f9c64e55",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/dashboard/open-conversations-panel.tsx": {
+    "mtime": 1797562711.6218257,
+    "seen": 1797563558.8848808,
+    "ast_hash": "2b332124968d8d7c2035d7dfcd0dec06",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/hotels-list-body.tsx": {
+    "mtime": 1797562445.5456414,
+    "seen": 1797563558.88907,
+    "ast_hash": "53eaee9ed38c7f04c2728896f25e0d1b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/stale-rates-filter.test.tsx": {
+    "mtime": 1797562477.7150939,
+    "seen": 1797563558.889785,
+    "ast_hash": "17e3c6aa3141e48be04a25f77dad62f1",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/stale-rates-filter.tsx": {
+    "mtime": 1797562412.4290624,
+    "seen": 1797563558.889786,
+    "ast_hash": "0e74464e34618d9dfc8a03a505339de6",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/sales/leads-filter.ts": {
+    "mtime": 1797562340.6466887,
+    "seen": 1797563558.893718,
+    "ast_hash": "a59de17c78f625f3dd5405d0bf8032a7",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/sales/leads-new-filter.test.tsx": {
+    "mtime": 1797562382.6796417,
+    "seen": 1797563558.8937569,
+    "ast_hash": "bc306d05b5871970fda2b8d1480d38be",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-staff-dashboard.test.ts": {
+    "mtime": 1797562181.687437,
+    "seen": 1797563558.90413,
+    "ast_hash": "d1c4e2cec74671fbb5ecee47bfb9adc3",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-staff-dashboard.ts": {
+    "mtime": 1797562171.1267898,
+    "seen": 1797563558.9041312,
+    "ast_hash": "4f843cc3c6830434e8a5a4f54d5da3d4",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/dashboard.ts": {
+    "mtime": 1797561912.519312,
+    "seen": 1797563558.9064279,
+    "ast_hash": "25e7d697a47829195f9711bbff4384aa",
     "semantic_hash": ""
   }
 }

@@ -81,6 +81,16 @@ export const HOTEL_ENQUIRY_OPEN_STAGES: readonly HotelEnquiryStage[] = [
 export const HOTEL_ENQUIRY_OPEN_STATUSES: readonly HotelEnquiryStatus[] =
   HOTEL_ENQUIRY_OPEN_STAGES.flatMap((stage) => HOTEL_ENQUIRY_STAGE_STATUSES[stage]);
 
+/**
+ * The statuses where AMPM acts next (D-233): a client's submitted enquiry nobody has taken forward, and a
+ * hotel's reply waiting to be passed on. The staff dashboard counts them and the queue's
+ * `waiting=ampm` filter lists them, from this one set.
+ */
+export const HOTEL_ENQUIRY_WAITING_ON_AMPM: readonly HotelEnquiryStatus[] = [
+  "submitted",
+  "response_received",
+];
+
 /** The stage a status belongs to. */
 export function hotelEnquiryStageOf(status: HotelEnquiryStatus): HotelEnquiryStage {
   const found = hotelEnquiryStage.options.find((stage) =>
@@ -243,6 +253,8 @@ export const hotelEnquiryListQuery = cursorQuery.extend({
   accountId: uuid.optional(),
   /** Staff only: who holds it (the client's own list ignores it). */
   assignee: hotelEnquiryAssigneeFilter.optional(),
+  /** Staff only: `ampm` lists the enquiries waiting on AMPM (HOTEL_ENQUIRY_WAITING_ON_AMPM). */
+  waiting: z.enum(["ampm"]).optional(),
 });
 export type HotelEnquiryListQuery = z.infer<typeof hotelEnquiryListQuery>;
 
