@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "docs/tools/field_rules.py": {
-    "mtime": 1797508315.3786018,
-    "seen": 1797509787.8096268,
-    "ast_hash": "d1979d5590e41f1ff45c2696e7d2fb26",
+    "mtime": 1797590164.3583012,
+    "seen": 1797591423.9067929,
+    "ast_hash": "851ae21fb8484eccd097fd6b62f05e2e",
     "semantic_hash": ""
   },
   "docs/tools/git-credential-ampm.sh": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "docs/data-model.md": {
-    "mtime": 1797559856.4973981,
-    "seen": 1797560970.580895,
-    "ast_hash": "3de7c70bb5a4374db11b966a4ad479af",
+    "mtime": 1797590147.9660108,
+    "seen": 1797591423.9398751,
+    "ast_hash": "c7c6acf0b4ce72b2eb973a7abad0aa68",
     "semantic_hash": ""
   },
   "docs/decision-log.md": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797582838.6401567,
-    "seen": 1797583559.604673,
-    "ast_hash": "4f7cef41de7ca9c04752d190a389f511",
+    "mtime": 1797590237.7892804,
+    "seen": 1797591423.916053,
+    "ast_hash": "e6669c69b835a918dbfb1757bb81e2d0",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1797582602.6237006,
-    "seen": 1797583559.608139,
-    "ast_hash": "8a86b600f8cc7f53c6a9efceca693aad",
+    "mtime": 1797589877.28232,
+    "seen": 1797591423.9230552,
+    "ast_hash": "5bdb49e835f6a2021b2827bae2ffd71c",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -2430,15 +2430,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/config/config.service.ts": {
-    "mtime": 1797566703.8993208,
-    "seen": 1797567750.051873,
-    "ast_hash": "45df85aff85096ac988210c51e89fe1b",
+    "mtime": 1797589968.8076794,
+    "seen": 1797591423.822166,
+    "ast_hash": "543350e1837d5b5b22a59f1f98bf5ecf",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/config.ts": {
-    "mtime": 1797572450.3079448,
-    "seen": 1797573467.696825,
-    "ast_hash": "785764c907197c7eed4def4dbe05763b",
+    "mtime": 1797589877.2820826,
+    "seen": 1797591423.920052,
+    "ast_hash": "ba06b4281d7b8d330a6c662ad4e3a21d",
     "semantic_hash": ""
   },
   "docs/planning/sprint-3-module-a-kernel-brief.md": {
@@ -3534,9 +3534,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/payment.adapter.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766989,
-    "ast_hash": "88719958a6f22e1b0575a73efd52e36f",
+    "mtime": 1797590910.841096,
+    "seen": 1797591423.831264,
+    "ast_hash": "8ae95695ecc63bf274edc830bed6cf7e",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/payments.repository.ts": {
@@ -3588,9 +3588,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscriptions.module.ts": {
-    "mtime": 1797561973.3120043,
-    "seen": 1797563558.8672562,
-    "ast_hash": "d5906d7a8942d3ce7528955bedc21888",
+    "mtime": 1797590039.4577746,
+    "seen": 1797591423.832809,
+    "ast_hash": "5f7b4381382f838d45bb6162603502e8",
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/subscriptions/subscriptions.repository.ts": {
@@ -7506,9 +7506,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/configuration.format.ts": {
-    "mtime": 1797567436.5417361,
-    "seen": 1797567750.0731719,
-    "ast_hash": "fa84371b2566c3e7f7f7907edb322168",
+    "mtime": 1797590800.5777676,
+    "seen": 1797591423.860893,
+    "ast_hash": "34d1124bb44519e512b419f49103f5e0",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/download-csv.ts": {
@@ -9539,12 +9539,6 @@
     "ast_hash": "a597963e133b46753f4fd18d0ecb520a",
     "semantic_hash": ""
   },
-  "apps/mobile/src/app/finance.tsx": {
-    "mtime": 1797562533.9383662,
-    "seen": 1797563558.878428,
-    "ast_hash": "8fcbc8333f1b31eb536235e130fe6df3",
-    "semantic_hash": ""
-  },
   "apps/mobile/src/features/admin/csv.test.ts": {
     "mtime": 1797404707.75476,
     "seen": 1797406993.7674031,
@@ -9558,9 +9552,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-actions.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7675142,
-    "ast_hash": "ddb813422fc6facb83b7436e9dd5cd8e",
+    "mtime": 1797590419.44957,
+    "seen": 1797591423.870794,
+    "ast_hash": "3143ce95e939c8cb6b89d0f9b1d20960",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-columns.tsx": {
@@ -9588,9 +9582,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-screen.tsx": {
-    "mtime": 1797562533.9350555,
-    "seen": 1797563558.8853152,
-    "ast_hash": "6a616510e214bafeb84524e317ba40e1",
+    "mtime": 1797590419.4498928,
+    "seen": 1797591423.870948,
+    "ast_hash": "9727a4aea580a599839fea92ad991627",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/finance/finance-subscriptions.tsx": {
@@ -20571,6 +20565,150 @@
     "mtime": 1797582602.6131094,
     "seen": 1797583559.6067042,
     "ast_hash": "a0f09efab24c5f805ed6ba1567d85863",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation-run.service.ts": {
+    "mtime": 1797590003.4647672,
+    "seen": 1797591423.830488,
+    "ast_hash": "5e5a1209e14f8dcce462c0a80941eff6",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation.controller.ts": {
+    "mtime": 1797590039.9250224,
+    "seen": 1797591423.83049,
+    "ast_hash": "8781a7e4996d0e166b57b3cac46e1605",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation.repository.ts": {
+    "mtime": 1797590003.516146,
+    "seen": 1797591423.8304908,
+    "ast_hash": "6e0905c4bf8e21514ded72b6c173bb7d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation.rules.spec.ts": {
+    "mtime": 1797590002.4620945,
+    "seen": 1797591423.830492,
+    "ast_hash": "a19e9b48819a1084c3e85d0fa4448bc3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation.rules.ts": {
+    "mtime": 1797590002.4541879,
+    "seen": 1797591423.830493,
+    "ast_hash": "48b06ee84e3a2e5e9b73d1cf6d821b10",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation.service.ts": {
+    "mtime": 1797590039.9746754,
+    "seen": 1797591423.830494,
+    "ast_hash": "69ae26843412e38d55141f212986504e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/reconciliation/reconciliation.view.ts": {
+    "mtime": 1797590061.0077353,
+    "seen": 1797591423.830496,
+    "ast_hash": "8ccb1beeae4a38a2cda383378c5ec4b6",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/subscriptions/settlement-report.spec.ts": {
+    "mtime": 1797589935.5652347,
+    "seen": 1797591423.831985,
+    "ast_hash": "b1efb14f8024f7000cf0cf209a449b11",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/crm/subscriptions/settlement-report.ts": {
+    "mtime": 1797589919.294022,
+    "seen": 1797591423.831987,
+    "ast_hash": "4f5cb441a3e7b5e844e8841e498a15a5",
+    "semantic_hash": ""
+  },
+  "apps/api/test/reconciliation.e2e-spec.ts": {
+    "mtime": 1797590112.9996557,
+    "seen": 1797591423.8545642,
+    "ast_hash": "bb3ceb7fe62bacf70c54523dad121bdc",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/finance/index.tsx": {
+    "mtime": 1797562533.9383662,
+    "seen": 1797591423.85641,
+    "ast_hash": "8fcbc8333f1b31eb536235e130fe6df3",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/finance/reconciliation.tsx": {
+    "mtime": 1797590404.0064569,
+    "seen": 1797591423.856412,
+    "ast_hash": "63b4d587f6988766352a10359b112a78",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation-item-row.tsx": {
+    "mtime": 1797590345.2628067,
+    "seen": 1797591423.871163,
+    "ast_hash": "1c679b9a37f88c9c9a337ce3647681dc",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation-screen.test.tsx": {
+    "mtime": 1797590463.554212,
+    "seen": 1797591423.8711638,
+    "ast_hash": "526089de8ef6a35e98660ad94990a383",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation-screen.tsx": {
+    "mtime": 1797590733.2505908,
+    "seen": 1797591423.871166,
+    "ast_hash": "e23f462e5f4e699f0d578d93b54736d7",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation-sheet.tsx": {
+    "mtime": 1797590501.7336597,
+    "seen": 1797591423.871167,
+    "ast_hash": "4df3570071d8c42a380a820e0b6219f4",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation-summary.tsx": {
+    "mtime": 1797590345.261278,
+    "seen": 1797591423.871168,
+    "ast_hash": "af0a3c400ffeb6d1c60a4586a1bbc4f8",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation.format.test.ts": {
+    "mtime": 1797590540.3685656,
+    "seen": 1797591423.871169,
+    "ast_hash": "1b4a73a96a0f5f96aa04601853e689d1",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/finance/reconciliation.format.ts": {
+    "mtime": 1797590463.6164503,
+    "seen": 1797591423.87117,
+    "ast_hash": "6c4fe2ec6fa4064c6f1f05422fe0975c",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/finance.ts": {
+    "mtime": 1797590237.7868154,
+    "seen": 1797591423.909415,
+    "ast_hash": "f2b7073209f0d1ee253903627cbb5a6e",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-payment-reconciliation.test.ts": {
+    "mtime": 1797590256.9093096,
+    "seen": 1797591423.913837,
+    "ast_hash": "1d3687fa101c04563c57b5948656de2d",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-payment-reconciliation.ts": {
+    "mtime": 1797590237.7852135,
+    "seen": 1797591423.913839,
+    "ast_hash": "c90c5c10eade1e2937adf1c9830926bf",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/payment-reconciliation.test.ts": {
+    "mtime": 1797589878.015851,
+    "seen": 1797591423.923507,
+    "ast_hash": "7af59cb3e63e1af34967db3debd91238",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/payment-reconciliation.ts": {
+    "mtime": 1797589878.0348616,
+    "seen": 1797591423.923509,
+    "ast_hash": "7e7874d1bc907571a5aa94066a4299dd",
     "semantic_hash": ""
   }
 }

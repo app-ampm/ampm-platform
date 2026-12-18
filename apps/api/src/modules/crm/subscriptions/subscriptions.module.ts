@@ -42,6 +42,10 @@ import { SubscriptionsRepository } from "./subscriptions.repository.js";
 import { SubscriptionsService } from "./subscriptions.service.js";
 import { WebhookEventsRepository } from "../../../common/webhooks/webhook-events.repository.js";
 import { SubscriptionCounts } from "./subscription-counts.js";
+import { ReconciliationRunService } from "../reconciliation/reconciliation-run.service.js";
+import { ReconciliationController } from "../reconciliation/reconciliation.controller.js";
+import { ReconciliationRepository } from "../reconciliation/reconciliation.repository.js";
+import { ReconciliationService } from "../reconciliation/reconciliation.service.js";
 
 /**
  * Module B — CRM subscriptions (feature 8.3): the public plan catalogue, the purchase that opens a
@@ -62,6 +66,7 @@ import { SubscriptionCounts } from "./subscription-counts.js";
     PlanAdminController,
     PortalPlanController,
     SubscriptionReportController,
+    ReconciliationController,
   ],
   providers: [
     PlansService,
@@ -87,6 +92,10 @@ import { SubscriptionCounts } from "./subscription-counts.js";
     SubscriptionCounts,
     WebhookEventsRepository,
     PaymentWebhookService,
+    // TW-80 reconciliation against the gateway's settlements (D-239); it reads the adapter below.
+    ReconciliationRepository,
+    ReconciliationRunService,
+    ReconciliationService,
     {
       provide: PAYMENT_ADAPTER,
       inject: [ENV, AppLogger],

@@ -99,6 +99,12 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     area: "Sales",
     description: "The questions on a lead's Questionnaire tab; raise the version with each edit.",
   },
+  "finance.reconciliation": {
+    label: "Payment reconciliation",
+    area: "Finance",
+    description:
+      "How far back the daily settlement check looks, and when a captured payment counts as not settled.",
+  },
   "storage.disk_guard": {
     label: "Disk space alerts",
     area: "Platform",

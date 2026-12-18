@@ -240,6 +240,31 @@ enum PaymentStatus {
   cancelled
 }
 
+/// What a gateway settlement line is (TW-80, D-239): Razorpay's settlement report also carries refunds,
+/// transfers and fee adjustments beside captured payments.
+enum SettlementLineType {
+  payment
+  refund
+  transfer
+  adjustment
+  other
+}
+
+/// Why reconciliation flagged something (D-239): a settled line AMPM has no payment for, a line whose
+/// amount or status differs from its payment, or a captured payment the gateway has not settled in time.
+enum ReconciliationItemKind {
+  not_in_ampm
+  differs
+  not_settled
+}
+
+/// Open until Finance resolves it with a note; `cleared` when a later settlement answered it by itself.
+enum ReconciliationItemStatus {
+  open
+  resolved
+  cleared
+}
+
 /// A received provider webhook's lifecycle (feature 8.3). Append-only like job_runs: no soft-delete.
 enum WebhookEventStatus {
   received
@@ -1120,7 +1145,9 @@ model Payment {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  account ClientAccount @relation(fields: [accountId], references: [id])
+  account             ClientAccount           @relation(fields: [accountId], references: [id])
+  settlementLines     GatewaySettlementLine[]
+  reconciliationItems ReconciliationItem[]
 
   @@index([accountId])
   @@index([projectId])
@@ -1129,6 +1156,79 @@ model Payment {
   @@index([relatedType, relatedId])
   @@index([deletedAt])
   @@map("payments")
+}
+
+/// One line of the payment gateway's settlement report (TW-80, D-239), fetched by the daily
+/// reconciliation job and kept as the gateway sent it. Amounts are what the gateway reports (fee and tax
+/// are the gateway's charges, RESTRICTED-FINANCE). `payment_id` is the AMPM payment the line matched by
+/// order id, null when none did. The unique (provider, entity_id) makes a re-fetch a no-op, so the job
+/// can look back over several days. Finance record: never hard-deleted.
+model GatewaySettlementLine {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  provider     String             @db.VarChar(64)
+  /// The gateway's id for the line's transaction (a Razorpay `pay_`, `rfnd_` or adjustment id).
+  entityId     String             @map("entity_id") @db.VarChar(255)
+  lineType     SettlementLineType @map("line_type")
+  orderId      String?            @map("order_id") @db.VarChar(255)
+  settlementId String?            @map("settlement_id") @db.VarChar(255)
+  amount       Decimal            @db.Decimal(14, 2)
+  fee          Decimal?           @db.Decimal(14, 2)
+  tax          Decimal?           @db.Decimal(14, 2)
+  currency     String             @default("INR") @db.VarChar(3)
+  settledAt    DateTime?          @map("settled_at") @db.Timestamptz(6)
+  /// The settlement report's day (India time), which the job asked the gateway for.
+  reportDate   DateTime           @map("report_date") @db.Date
+  paymentId    String?            @map("payment_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  payment             Payment?             @relation(fields: [paymentId], references: [id])
+  reconciliationItems ReconciliationItem[]
+
+  @@unique([provider, entityId])
+  @@index([paymentId])
+  @@index([orderId])
+  @@index([reportDate])
+  @@index([deletedAt])
+  @@map("gateway_settlement_lines")
+}
+
+/// Something reconciliation found for Finance to look at (TW-80, D-239). It names the settlement line,
+/// the payment, or both. The two uniques keep one item per kind for a line and for a payment, so the
+/// daily job never files the same finding twice. Resolving records who, when and why; nothing here
+/// changes a payment. Finance record: never hard-deleted.
+model ReconciliationItem {
+  id               String                   @id @default(uuid(7)) @db.Uuid
+  kind             ReconciliationItemKind
+  status           ReconciliationItemStatus @default(open)
+  settlementLineId String?                  @map("settlement_line_id") @db.Uuid
+  paymentId        String?                  @map("payment_id") @db.Uuid
+  detectedAt       DateTime                 @default(now()) @map("detected_at") @db.Timestamptz(6)
+  resolutionNote   String?                  @map("resolution_note")
+  resolvedAt       DateTime?                @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy       String?                  @map("resolved_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  settlementLine GatewaySettlementLine? @relation(fields: [settlementLineId], references: [id])
+  payment        Payment?               @relation(fields: [paymentId], references: [id])
+
+  @@unique([kind, settlementLineId])
+  @@unique([kind, paymentId])
+  @@index([status, kind])
+  @@index([settlementLineId])
+  @@index([paymentId])
+  @@index([resolvedBy])
+  @@index([deletedAt])
+  @@map("reconciliation_items")
 }
 
 /// A received provider webhook, stored raw before processing (api.md: "store the raw event"). The

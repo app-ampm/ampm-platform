@@ -559,6 +559,35 @@ erDiagram
         datetime received_at
         datetime processed_at "nullable until processed"
     }
+    gateway_settlement_lines {
+        uuid id PK
+        string provider "e.g. razorpay"
+        string entity_id "the gateway's transaction id; unique per provider"
+        string line_type "enum payment / refund / transfer / adjustment / other"
+        string order_id "nullable; matches payments.provider_ref"
+        string settlement_id "nullable"
+        decimal amount
+        decimal fee "nullable; the gateway's charge (RESTRICTED-FINANCE)"
+        decimal tax "nullable; tax on the fee (RESTRICTED-FINANCE)"
+        string currency
+        datetime settled_at "nullable"
+        date report_date "the settlement report's India day"
+        uuid payment_id FK "nullable; the payment the line matched"
+    }
+    reconciliation_items {
+        uuid id PK
+        string kind "enum not_in_ampm / differs / not_settled"
+        string status "enum open / resolved / cleared"
+        uuid settlement_line_id FK "nullable"
+        uuid payment_id FK "nullable"
+        datetime detected_at
+        text resolution_note "nullable; required to resolve"
+        datetime resolved_at "nullable"
+        uuid resolved_by FK "nullable"
+    }
+    payments ||--o{ gateway_settlement_lines : "settled by"
+    gateway_settlement_lines ||--o{ reconciliation_items : "flagged as"
+    payments ||--o{ reconciliation_items : "flagged as"
 ```
 
 Notes:
@@ -569,6 +598,7 @@ Notes:
 - **Entitlements** (audit GP-1) are resolved as: active or trial subscription gives the `plan_modules` of its plan; an active `service_agreements` row gives its service's module; an active `project_members` row gives `wedding_workspace` for that project regardless of subscription state. Expiry removes the subscription modules and nothing else. The permission matrix §3 has the full table. A subscription that SA or FA suspends (with `suspended_at` and `suspend_reason`, cleared on resume) or that is cancelled (`cancelled_at`, `cancel_reason`: by SA or SM, or by the System for a `pending_payment` order left unpaid past `subscription.policy.unpaidOrderDays`) gives the lapsed set; the reasons are INTERNAL and every move is audited with its reason (D-214). A client account that SA or FA suspends (`client_accounts.status = suspended`, with `suspended_at`, `suspend_reason` and `status_before_suspension`, all cleared when it is lifted) keeps every record but refuses its logins: their sessions end, sign-in is refused after a correct code, and a token issued earlier is refused on its next request (D-215). The Super Admin may extend a running subscription (active, expiring or suspended) by whole days with a reason; an expiring one carried past the notice period returns to active, and the extension is audited with its days and reason (D-216). A renewal paid while another term on the account still runs (active or expiring) starts when the latest of them ends, its `starts_at` set to that end and its `ends_at` a plan term later, so no paid day is lost; the ending term then expires without telling the client, and the client reads their own terms and receipts (inbound, client-visible, paid or refunded) through the portal (D-217).
 - **Hotel assistance** (GP-5): the client's request creates a `hotel_enquiries` row (module D). If AMPM charges for it, Sales creates a `service_agreements` row that points back to the enquiry; work beyond availability checking waits for `status = active`.
 - **Payments** carry a direction and a counterparty so one table serves subscription receipts, milestone receipts, vendor payouts and refunds. `client_visible` is true only for inbound client payments.
+- **Reconciliation (TW-80, D-239).** A daily job (and Finance's Run now) asks the payment gateway for its settlement report for each of the last `finance.reconciliation.lookbackDays` India days and keeps every line in `gateway_settlement_lines`, once (unique `(provider, entity_id)`), matched to the gateway payment whose `provider_ref` is the line's `order_id`. What does not agree becomes a `reconciliation_items` row: `not_in_ampm` for a line AMPM has no payment for (refunds, transfers and adjustments included, since Q3 gives AMPM no refund flow), `differs` for a matched line whose amount, currency or status disagrees, and `not_settled` for a succeeded gateway payment with no line after `notSettledAfterDays`. The uniques `(kind, settlement_line_id)` and `(kind, payment_id)` keep a re-run from filing anything twice; a later line clears an open `not_settled` item (`cleared`). Finance resolves the rest with a note (`resolved`, audited); nothing here changes a payment. Finance and the Super Admin only; finance records, never hard-deleted.
 - **`webhook_events` (feature 8.3):** the raw provider-webhook store api.md requires ("store the raw event"). Only signature-verified events are stored (a bad signature is a 401 that writes nothing); the unique `(provider, event_id)` makes a redelivery a no-op at ingest, and durable idempotency is also enforced by `payments.provider_ref` and the activation transaction. Append-only and operational, like `job_runs`: no soft-delete. Resend's signed delivery reports are stored here too, under `provider` `resend` and their `svix-id`, keeping only the type, time, ids, recipients and bounce type, never the subject (D-213). **`email_suppressions` (D-213):** the addresses AMPM no longer emails, one row per lowercased address (RESTRICTED-CONTACT) with the reason (`bounced` for a permanent bounce, `complained` for a spam complaint) and the `webhook_events` row that added it; the send job fails an email notification to a listed address instead of sending it. `notifications.provider_ref` is indexed so a report finds its email row by Message-ID. Operational, no soft delete; lifting an entry is a later Super Admin tool.
 
 ---

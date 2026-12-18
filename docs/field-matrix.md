@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-17 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-18 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -21,7 +21,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 20 | 132 | 61 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 13 | 143 | 55 | 94 | 4 |
+| B — CRM, subscriptions and commercial agreements | 15 | 165 | 64 | 94 | 26 |
 | C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
 | D — Hotel consultancy | 6 | 74 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **126** | **1366** | **549** | **689** | **132** |
+| **Total** | **128** | **1388** | **558** | **689** | **154** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 62, RESTRICTED-NOTES 36, PUBLIC 33, RESTRICTED-FINANCE 31, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 62, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -554,6 +554,42 @@ Created at stage: **Operational** · Default editor: SYS · Default visibility: 
 | `error` | nullable; sanitised |  | SYS | INTERNAL | Optional | — |
 | `received_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | — |
 | `processed_at` | nullable until processed |  | SYS | INTERNAL | System | — |
+
+### `gateway_settlement_lines`
+
+Created at stage: **Reconciliation** · Default editor: SYS · Default visibility: RESTRICTED-FINANCE · Assumptions: D-239 · fetched by the daily reconciliation job; unique (provider, entity_id); never hard-deleted
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
+| `provider` | string, up to 255 characters; e.g. razorpay |  | SYS | RESTRICTED-FINANCE | At creation | — |
+| `entity_id` | the gateway's transaction id; unique per provider |  | SYS | RESTRICTED-FINANCE | At creation | — |
+| `line_type` | one of the listed options | payment, refund, transfer, adjustment, other | SYS | RESTRICTED-FINANCE | At creation | — |
+| `order_id` | nullable; matched against payments.provider_ref |  | SYS | RESTRICTED-FINANCE | Optional | — |
+| `settlement_id` | string, up to 255 characters; nullable |  | SYS | RESTRICTED-FINANCE | Optional | — |
+| `amount` | numeric(14,2), 0 or more |  | SYS | RESTRICTED-FINANCE | At creation | — |
+| `fee` | numeric(14,2), nullable; the gateway's charge |  | SYS | RESTRICTED-FINANCE | Optional | — |
+| `tax` | numeric(14,2), nullable; tax on the fee |  | SYS | RESTRICTED-NOTES | Optional | — |
+| `currency` | ISO 4217 code, default INR (A-16) |  | SYS | RESTRICTED-FINANCE | At creation | — |
+| `settled_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | RESTRICTED-FINANCE | System | — |
+| `report_date` | the settlement report's India calendar day |  | SYS | RESTRICTED-FINANCE | At creation | — |
+| `payment_id` (FK) | references payments; nullable; the payment the line matched |  | SYS | RESTRICTED-FINANCE | Optional | Set when a gateway payment holds the line's order id |
+
+### `reconciliation_items`
+
+Created at stage: **Reconciliation** · Default editor: SYS; FA and SA resolve · Default visibility: RESTRICTED-FINANCE · Assumptions: D-239 · one item per kind for a line and for a payment; never hard-deleted
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
+| `kind` | not_in_ampm, differs or not_settled | not_in_ampm, differs, not_settled | SYS | RESTRICTED-FINANCE | At creation | — |
+| `status` | one of the listed options | open, resolved, cleared | SYS; FA and SA resolve | RESTRICTED-FINANCE | At creation | open until FA or SA resolves it with a note (audited); cleared when a later settlement answers a not_settled item |
+| `settlement_line_id` (FK) | references see data model; nullable |  | SYS; FA and SA resolve | RESTRICTED-FINANCE | Optional | — |
+| `payment_id` (FK) | references payments; nullable |  | SYS; FA and SA resolve | RESTRICTED-FINANCE | Optional | — |
+| `detected_at` | timestamp (UTC) |  | SYS (when the action happens) | RESTRICTED-FINANCE | At creation | — |
+| `resolution_note` | 3 to 500 characters |  | FA; SA | RESTRICTED-FINANCE | To resolve | — |
+| `resolved_at` | timestamp (UTC); nullable |  | SYS (when the action happens) | RESTRICTED-FINANCE | System | — |
+| `resolved_by` (FK) | references users; nullable |  | SYS | RESTRICTED-FINANCE | System | — |
 
 ---
 

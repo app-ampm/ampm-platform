@@ -118,6 +118,7 @@ function useFinanceScreen(initialTab: FinanceTab) {
       onSelect: setPickedId,
     },
     actions: {
+      canReconcile: canReadLedger,
       canExport,
       exporting: reportExport.exporting,
       onExport: () => reportExport.run(tab, financeTabStatus(tab)),

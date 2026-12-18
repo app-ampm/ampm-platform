@@ -3,6 +3,12 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { Logger } from "@ampm/core";
 
+import {
+  fetchRazorpayRecon,
+  type GatewaySettlementRow,
+  type SettlementDay,
+} from "./settlement-report.js";
+
 /**
  * The payment gateway for subscriptions (feature 8.3, AC-02). One adapter interface, one implementation
  * behind it, chosen by configuration: the in-process stub for development and staging, Razorpay for
@@ -64,6 +70,8 @@ export interface PaymentAdapter {
   ): boolean;
   /** Parse a verified webhook body into its event type and the order/payment references. */
   parseEvent(rawBody: Buffer): ParsedWebhookEvent;
+  /** Every line of one day's settlement report (TW-80, D-239); throws when the gateway cannot answer. */
+  settlementLines(day: SettlementDay): Promise<readonly GatewaySettlementRow[]>;
 }
 
 /**
@@ -176,6 +184,16 @@ export class RazorpayPaymentAdapter implements PaymentAdapter {
   parseEvent(rawBody: Buffer): ParsedWebhookEvent {
     return parseRazorpayEvent(rawBody);
   }
+
+  async settlementLines(day: SettlementDay): Promise<readonly GatewaySettlementRow[]> {
+    const auth = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
+    try {
+      return await fetchRazorpayRecon(this.fetchImpl, `Basic ${auth}`, day);
+    } catch (error) {
+      this.logger.warn("crm.payment.settlements_failed", { error: String(error) });
+      throw new Error("payment gateway settlement report failed", { cause: error });
+    }
+  }
 }
 
 /**
@@ -216,5 +234,10 @@ export class StubPaymentAdapter implements PaymentAdapter {
 
   parseEvent(rawBody: Buffer): ParsedWebhookEvent {
     return parseRazorpayEvent(rawBody);
+  }
+
+  /** The stub settles nothing, so its captured payments read as not settled once old enough. */
+  settlementLines(_day: SettlementDay): Promise<readonly GatewaySettlementRow[]> {
+    return Promise.resolve([]);
   }
 }

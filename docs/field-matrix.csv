@@ -274,6 +274,28 @@ B,webhook_events,Operational,status,string,,"received, processed, failed, ignore
 B,webhook_events,Operational,error,string,,,nullable; sanitised,SYS,INTERNAL,Optional,—,feature 8.3
 B,webhook_events,Operational,received_at,datetime,,,timestamp (UTC),SYS,INTERNAL,Optional,—,feature 8.3
 B,webhook_events,Operational,processed_at,datetime,,,nullable until processed,SYS,INTERNAL,System,—,feature 8.3
+B,gateway_settlement_lines,Reconciliation,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,D-239
+B,gateway_settlement_lines,Reconciliation,provider,string,,,"string, up to 255 characters; e.g. razorpay",SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,gateway_settlement_lines,Reconciliation,entity_id,string,,,the gateway's transaction id; unique per provider,SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,gateway_settlement_lines,Reconciliation,line_type,string,,"payment, refund, transfer, adjustment, other",one of the listed options,SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,gateway_settlement_lines,Reconciliation,order_id,string,,,nullable; matched against payments.provider_ref,SYS,RESTRICTED-FINANCE,Optional,—,D-239
+B,gateway_settlement_lines,Reconciliation,settlement_id,string,,,"string, up to 255 characters; nullable",SYS,RESTRICTED-FINANCE,Optional,—,D-239
+B,gateway_settlement_lines,Reconciliation,amount,decimal,,,"numeric(14,2), 0 or more",SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,gateway_settlement_lines,Reconciliation,fee,decimal,,,"numeric(14,2), nullable; the gateway's charge",SYS,RESTRICTED-FINANCE,Optional,—,D-239
+B,gateway_settlement_lines,Reconciliation,tax,decimal,,,"numeric(14,2), nullable; tax on the fee",SYS,RESTRICTED-NOTES,Optional,—,D-239
+B,gateway_settlement_lines,Reconciliation,currency,string,,,"ISO 4217 code, default INR (A-16)",SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,gateway_settlement_lines,Reconciliation,settled_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),RESTRICTED-FINANCE,System,—,D-239
+B,gateway_settlement_lines,Reconciliation,report_date,date,,,the settlement report's India calendar day,SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,gateway_settlement_lines,Reconciliation,payment_id,uuid,FK,,references payments; nullable; the payment the line matched,SYS,RESTRICTED-FINANCE,Optional,Set when a gateway payment holds the line's order id,D-239
+B,reconciliation_items,Reconciliation,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,D-239
+B,reconciliation_items,Reconciliation,kind,string,,"not_in_ampm, differs, not_settled","not_in_ampm, differs or not_settled",SYS,RESTRICTED-FINANCE,At creation,—,D-239
+B,reconciliation_items,Reconciliation,status,string,,"open, resolved, cleared",one of the listed options,SYS; FA and SA resolve,RESTRICTED-FINANCE,At creation,open until FA or SA resolves it with a note (audited); cleared when a later settlement answers a not_settled item,D-239
+B,reconciliation_items,Reconciliation,settlement_line_id,uuid,FK,,references see data model; nullable,SYS; FA and SA resolve,RESTRICTED-FINANCE,Optional,—,D-239
+B,reconciliation_items,Reconciliation,payment_id,uuid,FK,,references payments; nullable,SYS; FA and SA resolve,RESTRICTED-FINANCE,Optional,—,D-239
+B,reconciliation_items,Reconciliation,detected_at,datetime,,,timestamp (UTC),SYS (when the action happens),RESTRICTED-FINANCE,At creation,—,D-239
+B,reconciliation_items,Reconciliation,resolution_note,text,,,3 to 500 characters,FA; SA,RESTRICTED-FINANCE,To resolve,—,D-239
+B,reconciliation_items,Reconciliation,resolved_at,datetime,,,timestamp (UTC); nullable,SYS (when the action happens),RESTRICTED-FINANCE,System,—,D-239
+B,reconciliation_items,Reconciliation,resolved_by,uuid,FK,,references users; nullable,SYS,RESTRICTED-FINANCE,System,—,D-239
 C,destinations,Hotel data entry,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-12 (Q12)
 C,destinations,Hotel data entry,name,string,,,"string, up to 255 characters",HT; SA,CLIENT; PUBLIC when public_visible,At creation,—,A-12 (Q12)
 C,destinations,Hotel data entry,slug,string,UK,,"lowercase letters, digits and hyphens; unique",HT; SA,CLIENT; PUBLIC when public_visible,At creation,—,A-12 (Q12)

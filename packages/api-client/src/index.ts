@@ -29,7 +29,7 @@ export {
   useRecordPayment,
 } from "./hooks/use-subscriptions";
 export * from "./hooks/use-subscription-detail"; // one subscription, its history, its moves
-export { PAYMENTS_QUERY_KEY, usePayments, type PaymentsQuery } from "./hooks/use-payments";
+export * from "./hooks/finance";
 export {
   SUBSCRIPTION_REPORT_QUERY_KEY,
   useSubscriptionReport,
