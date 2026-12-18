@@ -50,4 +50,8 @@ describe("the site's layout", () => {
   it("floats the chat pill over the page", () => {
     expect(html).toContain('href="/contact#chat"');
   });
+
+  it("loads no visit counter while it is off, the default (D-243)", () => {
+    expect(html).not.toContain("<script");
+  });
 });

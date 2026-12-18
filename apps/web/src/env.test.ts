@@ -52,4 +52,24 @@ describe("public site configuration", () => {
       /NEXT_PUBLIC_SITE_URL/,
     );
   });
+
+  it("keeps the visit counter off unless it is fully and properly set (D-243)", () => {
+    const off = parseEnv(publicEnvSchema, {});
+    expect(off.ANALYTICS_PROVIDER).toBe("off");
+    expect(off.ANALYTICS_SCRIPT_URL).toBeUndefined();
+    const bad = parseEnv(publicEnvSchema, {
+      ANALYTICS_PROVIDER: "google",
+      ANALYTICS_SCRIPT_URL: "stats",
+      ANALYTICS_SITE_ID: '"><script>',
+    });
+    expect(bad.ANALYTICS_PROVIDER).toBe("off");
+    expect(bad.ANALYTICS_SCRIPT_URL).toBeUndefined();
+    expect(bad.ANALYTICS_SITE_ID).toBeUndefined();
+    const on = parseEnv(publicEnvSchema, {
+      ANALYTICS_PROVIDER: "umami",
+      ANALYTICS_SCRIPT_URL: "https://stats.example.com/script.js",
+      ANALYTICS_SITE_ID: "4f1c2a9e-0000-4000-8000-000000000001",
+    });
+    expect(on.ANALYTICS_PROVIDER).toBe("umami");
+  });
 });
