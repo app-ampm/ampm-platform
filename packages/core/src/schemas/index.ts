@@ -19,6 +19,7 @@ export * from "./notification";
 export * from "./notification-preferences";
 export * from "./field-note";
 export * from "./leads";
+export * from "./lead-questionnaire"; // the lead questionnaire template and its answers (D-234)
 export * from "./lead-demo"; // a lead's demo access (TW-11 Grant demo, D-205)
 export * from "./demo-contact"; // Talk to AMPM from the demo (DM-01, D-206)
 export * from "./accounts";

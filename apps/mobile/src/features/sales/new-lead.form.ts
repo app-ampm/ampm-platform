@@ -1,0 +1,99 @@
+import { leadCreateRequest, type ContactPreference, type LeadCreateRequest } from "@ampm/core";
+
+/*
+ * The New lead form (TW-10, D-234): a lead Sales take by hand from a call or an Instagram message.
+ * Pure: the draft the sheet edits, and the request it builds, checked by the API's own schema so a
+ * field the API would refuse is named here first.
+ */
+
+export interface NewLeadDraft {
+  readonly name: string;
+  readonly source: string | null;
+  readonly phone: string;
+  readonly email: string;
+  readonly contactPreference: ContactPreference | null;
+  readonly wedding: { readonly from?: string | undefined; readonly to?: string | undefined };
+  readonly destinationId: string | null;
+  readonly guestEstimate: string;
+  readonly requirements: string;
+  /** Take the lead yourself; otherwise it lands unassigned, at New. */
+  readonly assignToMe: boolean;
+}
+
+export function emptyNewLeadDraft(): NewLeadDraft {
+  return {
+    name: "",
+    source: null,
+    phone: "",
+    email: "",
+    contactPreference: null,
+    wedding: {},
+    destinationId: null,
+    guestEstimate: "",
+    requirements: "",
+    assignToMe: true,
+  };
+}
+
+export type NewLeadField = "name" | "source" | "phone" | "email" | "wedding" | "guestEstimate";
+export type NewLeadErrors = Partial<Record<NewLeadField, string>>;
+
+export type NewLeadBuild =
+  | { readonly ok: true; readonly body: LeadCreateRequest }
+  | { readonly ok: false; readonly errors: NewLeadErrors };
+
+const FIELD_OF: Record<string, NewLeadField> = {
+  name: "name",
+  source: "source",
+  phone: "phone",
+  email: "email",
+  tentativeDateFrom: "wedding",
+  tentativeDateTo: "wedding",
+  guestEstimate: "guestEstimate",
+};
+
+const MESSAGES: Partial<Record<NewLeadField, string>> = {
+  name: "Enter the name",
+  source: "Choose where the lead came from",
+  email: "Enter a valid email address",
+};
+
+const text = (value: string): string | undefined => value.trim() || undefined;
+
+function guestCount(value: string): number | undefined | null {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  return /^\d{1,6}$/.test(trimmed) ? Number(trimmed) : null;
+}
+
+function candidate(draft: NewLeadDraft, meId: string | undefined, guests: number | undefined) {
+  return {
+    name: draft.name,
+    source: draft.source ?? "",
+    phone: text(draft.phone),
+    email: text(draft.email),
+    contactPreference: draft.contactPreference ?? undefined,
+    tentativeDateFrom: draft.wedding.from,
+    tentativeDateTo: draft.wedding.to,
+    destinationId: draft.destinationId ?? undefined,
+    guestEstimate: guests,
+    requirements: text(draft.requirements),
+    ownerUserId: draft.assignToMe ? meId : undefined,
+  };
+}
+
+/** The request for the draft, or the message for each field the API would refuse. */
+export function buildNewLead(draft: NewLeadDraft, meId: string | undefined): NewLeadBuild {
+  const guests = guestCount(draft.guestEstimate);
+  const parsed = leadCreateRequest.safeParse(candidate(draft, meId, guests ?? undefined));
+  const errors: NewLeadErrors = {};
+  if (guests === null) errors.guestEstimate = "Enter a number of guests";
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const field = FIELD_OF[String(issue.path[0])];
+      if (field && !errors[field]) errors[field] = MESSAGES[field] ?? issue.message;
+    }
+  }
+  if (Object.keys(errors).length > 0 || !parsed.success) return { ok: false, errors };
+  return { ok: true, body: parsed.data };
+}

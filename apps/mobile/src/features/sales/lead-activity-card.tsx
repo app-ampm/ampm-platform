@@ -12,7 +12,13 @@ function activityStep(activity: LeadActivityView): StepperStep {
     key: activity.id,
     label: activityLabel(activity.activityType),
     detail: formatMoment(activity.occurredAt),
-    content: activity.summary ? <Text variant="bodySmall">{activity.summary}</Text> : undefined,
+    content: activity.summary ? (
+      <Text variant="bodySmall">{activity.summary}</Text>
+    ) : activity.activityType === "questionnaire" ? (
+      <Text variant="bodySmall" tone="muted">
+        The answers are on the Questionnaire tab.
+      </Text>
+    ) : undefined,
   };
 }
 

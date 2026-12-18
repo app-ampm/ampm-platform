@@ -27,6 +27,8 @@ import { AccessHelpController } from "./leads/access-help.controller.js";
 import { AccessHelpService } from "./leads/access-help.service.js";
 import { LeadEnquiryService } from "./leads/lead-enquiry.service.js";
 import { LeadReminderService } from "./leads/leads.reminder.service.js";
+import { LeadWorkspaceController } from "./leads/lead-workspace.controller.js";
+import { LeadWorkspaceService } from "./leads/lead-workspace.service.js";
 import { LeadsController } from "./leads/leads.controller.js";
 import { LeadsRepository } from "./leads/leads.repository.js";
 import { LeadsService } from "./leads/leads.service.js";
@@ -48,6 +50,7 @@ import { LeadCounts } from "./leads/lead-counts.js";
   controllers: [
     PortalWeddingController,
     LeadsController,
+    LeadWorkspaceController,
     AccessHelpController,
     LeadDemoController,
     DemoContactController,
@@ -56,6 +59,7 @@ import { LeadCounts } from "./leads/lead-counts.js";
   ],
   providers: [
     LeadsService,
+    LeadWorkspaceService,
     LeadEnquiryService,
     AccessHelpService,
     LeadReminderService,

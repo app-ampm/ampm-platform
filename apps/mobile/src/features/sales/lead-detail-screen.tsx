@@ -10,6 +10,7 @@ import {
   QueryErrorState,
   Screen,
   ScreenHeader,
+  SegmentedControl,
   Skeleton,
   Stack,
   StatusChip,
@@ -25,7 +26,19 @@ import { LeadContactCard } from "./lead-contact-card";
 import { LeadDemoCard } from "./lead-demo-card";
 import { LeadInviteCard } from "./lead-invite-card";
 import { LeadManageCard } from "./lead-manage-card";
+import { LeadQuestionnaireTab } from "./lead-questionnaire-tab";
 import { isOpenLead, leadFacts, statusLabel, statusTone } from "./sales.format";
+
+/** T3's sections (TW-11): the working overview, and the questionnaire (D-234). */
+type LeadTab = "overview" | "questionnaire";
+
+const TAB_OPTIONS = [
+  { value: "overview", label: "Overview" },
+  { value: "questionnaire", label: "Questionnaire" },
+] as const;
+
+const isLeadTab = (value: string): value is LeadTab =>
+  TAB_OPTIONS.some((option) => option.value === value);
 
 interface LeadHeaderProps {
   /** The lead once it has loaded; until then the header holds the back button and a plain title. */
@@ -105,7 +118,39 @@ function DetailLoading() {
   );
 }
 
-function DetailBody({ lead }: { readonly lead: UseQueryResult<LeadView> }) {
+interface DetailBodyProps {
+  readonly lead: UseQueryResult<LeadView>;
+  readonly tab: LeadTab;
+  readonly onTab: (tab: LeadTab) => void;
+}
+
+/** The section switch above the loaded lead, and the section picked. */
+function LeadSections({
+  lead,
+  tab,
+  onTab,
+}: Omit<DetailBodyProps, "lead"> & { readonly lead: LeadView }) {
+  return (
+    <Stack gap={4}>
+      <SegmentedControl
+        options={TAB_OPTIONS}
+        value={tab}
+        onChange={(next) => {
+          if (isLeadTab(next)) onTab(next);
+        }}
+        accessibilityLabel="Lead sections"
+        testID="lead-tabs"
+      />
+      {tab === "questionnaire" ? (
+        <LeadQuestionnaireTab lead={lead} />
+      ) : (
+        <LeadDetailBody lead={lead} />
+      )}
+    </Stack>
+  );
+}
+
+function DetailBody({ lead, tab, onTab }: DetailBodyProps) {
   const goToSignIn = useGoToSignIn();
   if (lead.isPending) return <DetailLoading />;
   if (lead.isError) {
@@ -119,14 +164,15 @@ function DetailBody({ lead }: { readonly lead: UseQueryResult<LeadView> }) {
       />
     );
   }
-  return <LeadDetailBody lead={lead.data} />;
+  return <LeadSections lead={lead.data} tab={tab} onTab={onTab} />;
 }
 
 /**
  * One lead (T3, TW-11): the record header (name, stage, facts, Log activity and Advance), then the
  * activity beside demo access, the invitation that converts it into a client account (the one gold
  * action), the working actions and the contact. The log-activity sheet is held here, above the layout,
- * so it and its draft survive a resize. T3's tab strip waits for the account, agreements and history.
+ * so it and its draft survive a resize. Two sections for now: Overview and the Questionnaire (D-234);
+ * T3's other tabs wait for the account, agreements and history.
  *
  *   <LeadDetailScreen leadId={id} />
  */
@@ -134,12 +180,13 @@ export function LeadDetailScreen({ leadId }: { readonly leadId: string }) {
   const router = useRouter();
   const lead = useLead(leadId);
   const [logging, setLogging] = useState(false);
+  const [tab, setTab] = useState<LeadTab>("overview");
   const header = (
     <LeadHeader lead={lead.data} onBack={() => router.back()} onLog={() => setLogging(true)} />
   );
   return (
     <Screen width="wide" header={header}>
-      <DetailBody lead={lead} />
+      <DetailBody lead={lead} tab={tab} onTab={setTab} />
       <LeadActivitySheet leadId={logging ? leadId : null} onClose={() => setLogging(false)} />
     </Screen>
   );

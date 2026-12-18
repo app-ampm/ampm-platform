@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { cursorQuery, isoDateTime, page, uuid } from "./common.js";
+import { leadQuestionnaireResponse } from "./lead-questionnaire.js";
 
 /*
  * Contracts for lead capture (Module B CRM, feature 8.1): the public enquiry form (PUB-06), the Sales
@@ -37,20 +38,6 @@ export const leadActivityType = z.enum([
   "note",
 ]);
 export type LeadActivityType = z.infer<typeof leadActivityType>;
-
-/** A JSON value, so a stored questionnaire type-checks as JSON for persistence, not `unknown`. */
-type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-const jsonValue: z.ZodType<JsonValue> = z.lazy(() =>
-  z.union([
-    z.string(),
-    z.number(),
-    z.boolean(),
-    z.null(),
-    z.array(jsonValue),
-    z.record(z.string(), jsonValue),
-  ]),
-);
-const jsonObject = z.record(z.string(), jsonValue);
 
 /**
  * A phone number normalised to E.164 with an Indian (+91) default (AC-01.3): a bare ten-digit number,
@@ -186,9 +173,36 @@ export const leadUpdateRequest = z
   });
 export type LeadUpdateRequest = z.infer<typeof leadUpdateRequest>;
 
-/** Assign (or clear) a lead's owner from the board (AC-01.4 bulk assign uses the same body per lead). */
+/** Assign (or clear) a lead's owner from the board. */
 export const leadAssignRequest = z.object({ ownerUserId: uuid.nullable() });
 export type LeadAssignRequest = z.infer<typeof leadAssignRequest>;
+
+/**
+ * Bulk assign (TW-10, AC-01.4, D-234): one owner, or none, for up to 100 leads at once. All or nothing:
+ * a lead that cannot take the change (closed, converted, or past new and losing its owner) refuses the
+ * whole batch, named in the error.
+ */
+export const leadBulkAssignRequest = z
+  .object({
+    leadIds: z.array(uuid).min(1).max(100),
+    ownerUserId: uuid.nullable(),
+  })
+  .strict()
+  .refine((value) => new Set(value.leadIds).size === value.leadIds.length, {
+    message: "Each lead once",
+    path: ["leadIds"],
+  });
+export type LeadBulkAssignRequest = z.infer<typeof leadBulkAssignRequest>;
+
+export const leadBulkAssignResponse = z.object({ assigned: z.number().int().min(0) }).strict();
+export type LeadBulkAssignResponse = z.infer<typeof leadBulkAssignResponse>;
+
+/** An active lead source, for the New lead form and the pipeline's source filter. */
+export const leadSourceView = z.object({ sourceKey: z.string(), name: z.string() }).strict();
+export type LeadSourceView = z.infer<typeof leadSourceView>;
+
+export const leadSourceList = z.object({ items: z.array(leadSourceView) }).strict();
+export type LeadSourceList = z.infer<typeof leadSourceList>;
 
 /** Merge a duplicate into a survivor the Sales user picks; the duplicate closes as `merged` (AC-01.6). */
 export const leadMergeRequest = z.object({ survivorLeadId: uuid });
@@ -200,13 +214,14 @@ export const leadActivityCreateRequest = z
     activityType: leadActivityType,
     occurredAt: isoDateTime.optional(),
     summary: z.string().trim().max(10_000).optional(),
-    questionnaireJson: jsonObject.optional(),
+    /** The filled questionnaire (D-234): required for, and only for, a `questionnaire` activity. */
+    questionnaireJson: leadQuestionnaireResponse.optional(),
     nextFollowUpAt: isoDateTime.optional(),
   })
   .refine(
-    (value) => value.activityType !== "questionnaire" || value.questionnaireJson !== undefined,
+    (value) => (value.activityType === "questionnaire") === (value.questionnaireJson !== undefined),
     {
-      message: "A questionnaire activity needs its answers",
+      message: "A questionnaire activity carries its answers, and only a questionnaire does",
       path: ["questionnaireJson"],
     },
   );
@@ -258,14 +273,32 @@ export const leadView = z.object({
 export type LeadView = z.infer<typeof leadView>;
 
 /** List/filter the pipeline (TW-10). Cursor-paginated by lead id; `source` filters by source key, `q`
- *  searches. The cursor is a UUID, validated at the edge so a malformed cursor is a 400, not a 500. */
-export const leadListQuery = cursorQuery.extend({
-  cursor: uuid.optional(),
-  status: leadStatus.optional(),
-  ownerUserId: uuid.optional(),
-  source: z.string().trim().max(64).optional(),
-  q: z.string().trim().max(255).optional(),
-});
+ *  searches. The cursor is a UUID, validated at the edge so a malformed cursor is a 400, not a 500.
+ *  `unassigned` keeps the leads nobody owns; `weddingFrom`/`weddingTo` keep the leads whose tentative
+ *  wedding dates overlap the range (a lead without dates is left out while either is set, D-234). */
+export const leadListQuery = cursorQuery
+  .extend({
+    cursor: uuid.optional(),
+    status: leadStatus.optional(),
+    ownerUserId: uuid.optional(),
+    unassigned: z.literal("true").optional(),
+    source: z.string().trim().max(64).optional(),
+    destinationId: uuid.optional(),
+    weddingFrom: z.iso.date().optional(),
+    weddingTo: z.iso.date().optional(),
+    q: z.string().trim().max(255).optional(),
+  })
+  .refine((value) => !(value.ownerUserId && value.unassigned), {
+    message: "Choose an owner or unassigned, not both",
+    path: ["unassigned"],
+  })
+  .refine(
+    (value) => !value.weddingFrom || !value.weddingTo || value.weddingTo >= value.weddingFrom,
+    {
+      message: "The end date is before the start date",
+      path: ["weddingTo"],
+    },
+  );
 export type LeadListQuery = z.infer<typeof leadListQuery>;
 
 export const leadPage = page(leadView);

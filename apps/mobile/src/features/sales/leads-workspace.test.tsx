@@ -1,0 +1,138 @@
+import { fireEvent, screen, waitFor } from "../../test/render";
+import { LeadsListScreen } from "./leads-list-screen";
+import {
+  LEAD_ID,
+  SECOND_LEAD_ID,
+  STAFF_USER_ID,
+  leadFixture,
+  ok,
+  renderWithApi,
+  staffMeFixture,
+  type FetchFn,
+} from "./sales.test-utils";
+
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ back: jest.fn(), push: mockPush, replace: jest.fn(), setParams: jest.fn() }),
+}));
+
+// From 768 the pipeline is a board, its filters start shown, and Select picks rows from the list.
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
+}));
+
+const NEW_ID = "018f0000-0000-7000-8000-0000000004d4";
+
+interface Sent {
+  readonly method: string;
+  readonly url: string;
+  readonly body: unknown;
+}
+
+/** The workspace's API: leads, sources, staff and destinations, and every request it was sent. */
+function workspaceFetch(roles: Parameters<typeof staffMeFixture>[0] = ["SM"]) {
+  const sent: Sent[] = [];
+  const fetchImpl: FetchFn = (input, init) => {
+    const url = new URL(String(input));
+    const method = init?.method ?? "GET";
+    sent.push({
+      method,
+      url: url.pathname + url.search,
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+    });
+    const routes: Record<string, () => Response> = {
+      "GET /me": () => ok(staffMeFixture(roles)),
+      "GET /crm/leads": () =>
+        ok({
+          items: [leadFixture(), leadFixture({ id: SECOND_LEAD_ID, name: "Ananya Sharma" })],
+          nextCursor: null,
+        }),
+      "POST /crm/leads": () => ok(leadFixture({ id: NEW_ID, name: "Asha Rao" })),
+      "POST /crm/leads/bulk-assign": () => ok({ assigned: 2 }),
+      "GET /crm/lead-sources": () =>
+        ok({
+          items: [
+            { sourceKey: "call", name: "Phone call" },
+            { sourceKey: "instagram", name: "Instagram" },
+          ],
+        }),
+      "GET /admin/staff-users": () => ok({ items: [], nextCursor: null }),
+      "GET /hotels-admin/destinations": () => ok({ items: [] }),
+    };
+    const route = routes[`${method} ${url.pathname}`];
+    return Promise.resolve(route ? route() : new Response("{}", { status: 404 }));
+  };
+  return { fetchImpl, sent };
+}
+
+beforeEach(() => mockPush.mockClear());
+
+describe("the lead workspace (D-234)", () => {
+  it("adds a lead by hand, taken by me, and opens it", async () => {
+    const api = workspaceFetch();
+    await renderWithApi(<LeadsListScreen />, api.fetchImpl);
+    await fireEvent.press(await screen.findByTestId("leads-new-lead"));
+    await fireEvent.press(screen.getByTestId("new-lead-submit"));
+    expect(await screen.findByText("Enter the name")).toBeOnTheScreen();
+    expect(screen.getByText("Choose where the lead came from")).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByTestId("new-lead-name"), "Asha Rao");
+    await fireEvent.press(screen.getByTestId("new-lead-source"));
+    await fireEvent.press(await screen.findByTestId("new-lead-source-option-instagram"));
+    await fireEvent.changeText(screen.getByTestId("new-lead-phone"), "9876543210");
+    await fireEvent.press(screen.getByTestId("new-lead-submit"));
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith({ pathname: "/leads/[id]", params: { id: NEW_ID } }),
+    );
+    const created = api.sent.find((call) => call.method === "POST" && call.url === "/crm/leads");
+    expect(created?.body).toMatchObject({
+      name: "Asha Rao",
+      source: "instagram",
+      phone: "+919876543210",
+      ownerUserId: STAFF_USER_ID,
+    });
+  });
+
+  it("asks the API for the unassigned leads from the owner filter", async () => {
+    const api = workspaceFetch();
+    await renderWithApi(<LeadsListScreen />, api.fetchImpl);
+    await fireEvent.press(await screen.findByTestId("leads-filter-owner"));
+    await fireEvent.press(await screen.findByTestId("leads-filter-owner-option-unassigned"));
+    await waitFor(() =>
+      expect(
+        api.sent.some(
+          (call) => call.url.startsWith("/crm/leads?") && call.url.includes("unassigned=true"),
+        ),
+      ).toBe(true),
+    );
+    expect(await screen.findByTestId("leads-filter-clear")).toBeOnTheScreen();
+  });
+
+  it("picks leads from the list and assigns them to me in one go", async () => {
+    const api = workspaceFetch();
+    await renderWithApi(<LeadsListScreen />, api.fetchImpl);
+    await screen.findByTestId("leads-board");
+    await fireEvent.press(screen.getByTestId("leads-select"));
+    expect(screen.getByTestId("leads-list")).toBeOnTheScreen();
+    expect(screen.queryByTestId("leads-view")).toBeNull();
+    await fireEvent.press(screen.getByTestId(`lead-row-${LEAD_ID}`));
+    await fireEvent.press(screen.getByTestId(`lead-row-${SECOND_LEAD_ID}`));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(screen.getByText("2 selected")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("leads-bulk-assign"));
+    await waitFor(() => expect(screen.queryByTestId("leads-bulk-bar")).toBeNull());
+    const bulk = api.sent.find((call) => call.url === "/crm/leads/bulk-assign");
+    expect(bulk?.body).toEqual({ leadIds: [LEAD_ID, SECOND_LEAD_ID], ownerUserId: STAFF_USER_ID });
+  });
+
+  it("gives a project manager, who only reads leads, neither New lead nor Select", async () => {
+    const api = workspaceFetch(["PM"]);
+    await renderWithApi(<LeadsListScreen />, api.fetchImpl);
+    await screen.findByTestId("leads-board");
+    await waitFor(() => expect(api.sent.some((call) => call.url === "/me")).toBe(true));
+    expect(screen.queryByTestId("leads-new-lead")).toBeNull();
+    expect(screen.queryByTestId("leads-select")).toBeNull();
+    expect(screen.getByTestId("leads-filter-row")).toBeOnTheScreen();
+  });
+});

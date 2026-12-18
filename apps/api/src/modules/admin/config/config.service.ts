@@ -11,6 +11,7 @@ import {
   type FeatureFlags,
   type HotelCuisineOptions,
   type HotelFormPolicy,
+  type LeadQuestionnaireTemplate,
   type LegalVersions,
   type ChatConsolePolicy,
   type HotelFormUploadLimits,
@@ -63,6 +64,7 @@ export class ConfigService {
   get(key: "hotel_form.upload_limits"): Promise<HotelFormUploadLimits>;
   get(key: "chat.console"): Promise<ChatConsolePolicy>;
   get(key: "legal.versions"): Promise<LegalVersions>;
+  get(key: "crm.lead_questionnaire"): Promise<LeadQuestionnaireTemplate>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

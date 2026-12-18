@@ -19,31 +19,44 @@ export interface PipelineActionsProps {
   readonly onView: (view: PipelineView) => void;
   /** Only Sales and the Super Admin hold the funnel report key, so only they get its link. */
   readonly canRunFunnel: boolean;
+  /** New lead, the header's gold action, for the roles that create leads; absent for the rest. */
+  readonly onNewLead?: (() => void) | undefined;
+}
+
+/** Board or List, from 768. */
+function ViewSwitch({
+  view,
+  onView,
+}: {
+  readonly view: PipelineView;
+  readonly onView: (view: PipelineView) => void;
+}) {
+  return (
+    <SegmentedControl
+      size="sm"
+      options={VIEW_OPTIONS}
+      value={view}
+      onChange={(next) => {
+        if (isPipelineView(next)) onView(next);
+      }}
+      accessibilityLabel="Pipeline view"
+      testID="leads-view"
+    />
+  );
 }
 
 /**
  * The pipeline header's actions (T2): the Board / List switch from 768, then the Funnel report and the
  * Clients list. They sit at the right of the header and wrap under the title on a phone, inside its edge.
- * T2's gold New lead waits for a staff create flow (leads arrive from the website's enquiry form).
+ * New lead (D-234) is the gold action last, for the roles that create leads.
  *
  *   <ScreenHeader title="Pipeline" actions={<PipelineActions view="board" onView={setView} canRunFunnel />} />
  */
-export function PipelineActions({ view, onView, canRunFunnel }: PipelineActionsProps) {
+export function PipelineActions({ view, onView, canRunFunnel, onNewLead }: PipelineActionsProps) {
   const router = useRouter();
   return (
     <>
-      {view ? (
-        <SegmentedControl
-          size="sm"
-          options={VIEW_OPTIONS}
-          value={view}
-          onChange={(next) => {
-            if (isPipelineView(next)) onView(next);
-          }}
-          accessibilityLabel="Pipeline view"
-          testID="leads-view"
-        />
-      ) : null}
+      {view ? <ViewSwitch view={view} onView={onView} /> : null}
       {canRunFunnel ? (
         <Button
           variant="secondary"
@@ -64,6 +77,11 @@ export function PipelineActions({ view, onView, canRunFunnel }: PipelineActionsP
       >
         Clients
       </Button>
+      {onNewLead ? (
+        <Button size="sm" icon="user-plus" onPress={onNewLead} testID="leads-new-lead">
+          New lead
+        </Button>
+      ) : null}
     </>
   );
 }

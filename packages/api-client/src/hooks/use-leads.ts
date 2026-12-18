@@ -9,7 +9,11 @@ function leadsPath(query: Partial<LeadListQuery>): string {
   const params = new URLSearchParams();
   if (query.status) params.set("status", query.status);
   if (query.ownerUserId) params.set("ownerUserId", query.ownerUserId);
+  if (query.unassigned) params.set("unassigned", query.unassigned);
   if (query.source) params.set("source", query.source);
+  if (query.destinationId) params.set("destinationId", query.destinationId);
+  if (query.weddingFrom) params.set("weddingFrom", query.weddingFrom);
+  if (query.weddingTo) params.set("weddingTo", query.weddingTo);
   if (query.q) params.set("q", query.q);
   if (query.cursor) params.set("cursor", query.cursor);
   params.set("limit", String(query.limit ?? 50));
