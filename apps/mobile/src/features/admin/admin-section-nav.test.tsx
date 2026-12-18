@@ -42,6 +42,7 @@ describe("AdminSectionNav (T12)", () => {
       "Notifications",
       "Templates",
       "Configuration",
+      "Reference data",
       "Audit log",
       "Contributors",
       "Retention",

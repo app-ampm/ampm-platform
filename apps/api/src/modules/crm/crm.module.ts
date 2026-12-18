@@ -33,6 +33,9 @@ import { LeadsController } from "./leads/leads.controller.js";
 import { LeadsRepository } from "./leads/leads.repository.js";
 import { LeadsService } from "./leads/leads.service.js";
 import { LeadCounts } from "./leads/lead-counts.js";
+import { ReferenceDataController } from "./reference-data/reference-data.controller.js";
+import { ReferenceDataRepository } from "./reference-data/reference-data.repository.js";
+import { ReferenceDataService } from "./reference-data/reference-data.service.js";
 
 /**
  * Module B — CRM. Feature 8.1 (lead capture): the public enquiry, the Sales workspace, the follow-up
@@ -56,8 +59,11 @@ import { LeadCounts } from "./leads/lead-counts.js";
     DemoContactController,
     AccountsController,
     AccountContactsController,
+    ReferenceDataController,
   ],
   providers: [
+    ReferenceDataRepository,
+    ReferenceDataService,
     LeadsService,
     LeadWorkspaceService,
     LeadEnquiryService,

@@ -21,8 +21,8 @@ import { LEADS_QUERY_KEY } from "./use-leads";
  * board, the list and any open lead refresh together.
  */
 
-const SOURCES_KEY = ["crm", "lead-sources"] as const;
-const QUESTIONNAIRE_KEY = ["crm", "lead-questionnaire"] as const;
+export const LEAD_SOURCES_QUERY_KEY = ["crm", "lead-sources"] as const;
+export const LEAD_QUESTIONNAIRE_QUERY_KEY = ["crm", "lead-questionnaire"] as const;
 
 /** Create a lead by hand, for a call or an Instagram message (`POST /crm/leads`, `crm.leads.create`). */
 export function useCreateLead() {
@@ -64,7 +64,7 @@ export function useBulkAssignLeads() {
 export function useLeadSources() {
   const api = useApiClient();
   return useQuery<LeadSourceList>({
-    queryKey: SOURCES_KEY,
+    queryKey: LEAD_SOURCES_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/crm/lead-sources", leadSourceList, signal),
     staleTime: 5 * 60_000,
   });
@@ -74,7 +74,7 @@ export function useLeadSources() {
 export function useLeadQuestionnaire() {
   const api = useApiClient();
   return useQuery<LeadQuestionnaireTemplate>({
-    queryKey: QUESTIONNAIRE_KEY,
+    queryKey: LEAD_QUESTIONNAIRE_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/crm/lead-questionnaire", leadQuestionnaireTemplate, signal),
     staleTime: 5 * 60_000,
   });

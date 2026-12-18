@@ -8,6 +8,7 @@ export type AdminSectionKey =
   | "notifications"
   | "notification-templates"
   | "configuration"
+  | "reference-data"
   | "audit"
   | "hotel-contributors"
   | "hotel-retention";
@@ -70,6 +71,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Configuration",
     title: "Configuration",
     subtitle: "Platform thresholds, policies and feature switches",
+  },
+  {
+    key: "reference-data",
+    href: "/admin/reference-data",
+    label: "Reference data",
+    title: "Reference data",
+    subtitle: "Lead sources, service types and the lead questionnaire",
   },
   {
     key: "audit",
