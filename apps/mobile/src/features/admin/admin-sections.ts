@@ -9,6 +9,7 @@ export type AdminSectionKey =
   | "notification-templates"
   | "configuration"
   | "reference-data"
+  | "legal"
   | "audit"
   | "documents"
   | "hotel-contributors"
@@ -79,6 +80,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Reference data",
     title: "Reference data",
     subtitle: "Lead sources, service types and the lead questionnaire",
+  },
+  {
+    key: "legal",
+    href: "/admin/legal",
+    label: "Legal texts",
+    title: "Legal texts",
+    subtitle: "The privacy notice, terms and refund page the website shows",
   },
   {
     key: "audit",

@@ -12,6 +12,7 @@ import {
   ENQUIRY_HREF,
   INSTAGRAM_URL,
   PRIVACY_HREF,
+  REFUNDS_HREF,
   SITE_NAV_LINKS,
   TERMS_HREF,
   type SiteNavLink,
@@ -27,15 +28,16 @@ const QUIET_TEXT = textStyles({ variant: "bodySmall", tone: "muted" });
 
 const PRIVACY: SiteNavLink = { href: PRIVACY_HREF, label: SITE_COPY.privacy };
 const TERMS: SiteNavLink = { href: TERMS_HREF, label: SITE_COPY.terms };
+const REFUNDS: SiteNavLink = { href: REFUNDS_HREF, label: SITE_COPY.refunds };
 const SIGN_IN: SiteNavLink = { href: CLIENT_SIGN_IN_URL, label: SITE_COPY.clientSignIn };
 const INSTAGRAM: SiteNavLink[] = INSTAGRAM_URL
   ? [{ href: INSTAGRAM_URL, label: SITE_COPY.instagram }]
   : [];
 
-/** W1, W8: privacy notice, terms and client sign-in. */
-const LEGAL_LINKS: readonly SiteNavLink[] = [PRIVACY, TERMS, SIGN_IN];
+/** W1, W8: privacy notice, terms, refunds (D-242) and client sign-in. */
+const LEGAL_LINKS: readonly SiteNavLink[] = [PRIVACY, TERMS, REFUNDS, SIGN_IN];
 /** W2–W6 add Instagram, once its address is known, before client sign-in. */
-const PAGE_LEGAL_LINKS: readonly SiteNavLink[] = [PRIVACY, TERMS, ...INSTAGRAM, SIGN_IN];
+const PAGE_LEGAL_LINKS: readonly SiteNavLink[] = [PRIVACY, TERMS, REFUNDS, ...INSTAGRAM, SIGN_IN];
 /** W1's Explore column: the pages, Contact apart (it has its own column). */
 const EXPLORE_LINKS = SITE_NAV_LINKS.filter((link) => link.href !== ENQUIRY_HREF);
 

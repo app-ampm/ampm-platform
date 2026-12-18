@@ -3,7 +3,7 @@ import Link from "next/link";
 import { billingTypeLabel, entitlementModuleLabel, type PlanPublicView } from "@ampm/core";
 import { cn, textStyles } from "@ampm/ui/styles";
 
-import { GlassCard, TERMS_HREF, standaloneLinkStyles } from "@/components/site";
+import { GlassCard, REFUNDS_HREF, TERMS_HREF, standaloneLinkStyles } from "@/components/site";
 
 import { BODY_TEXT, LIST_TEXT, panelEyebrowStyles } from "./how-it-works.styles";
 import { planPriceText } from "./plan-price";
@@ -24,7 +24,7 @@ function inclusions(plan: PlanPublicView): string[] {
 
 /**
  * One plan on sale (PUB-07): its name, price, term and inclusions from `plan_modules`, and the terms
- * version a client accepts, linked to the terms. No checkout here (W-15): a client buys in the portal
+ * version a client accepts, linked to the terms, and the no-refund rule linked to the refund page (Q3). No checkout here (W-15): a client buys in the portal
  * once AMPM has activated them.
  */
 export function PlanCard({ plan }: { readonly plan: PlanPublicView }) {
@@ -48,6 +48,9 @@ export function PlanCard({ plan }: { readonly plan: PlanPublicView }) {
           Terms, version {plan.termsVersion}
         </Link>
       ) : null}
+      <Link href={REFUNDS_HREF} className={standaloneLinkStyles}>
+        Non-refundable
+      </Link>
     </GlassCard>
   );
 }

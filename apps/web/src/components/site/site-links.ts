@@ -22,11 +22,13 @@ export const ENQUIRY_HREF = "/contact";
 /** The chat pill's destination: there is no chat service yet, so it opens the contact page. */
 export const CHAT_HREF = "/contact#chat";
 /**
- * The privacy notice and the terms of use: their own pages, which hold a placeholder line until AMPM
- * publishes the documents (before the site launches).
+ * The privacy notice, the terms of use and the refund page: their own pages, showing the version the
+ * Super Admin published (D-242). Until then privacy and terms hold a placeholder line and the refund
+ * page states the no-refund rule (Q3).
  */
 export const PRIVACY_HREF = "/privacy";
 export const TERMS_HREF = "/terms";
+export const REFUNDS_HREF = "/refunds";
 
 /**
  * AMPM's Instagram profile. The design package does not give its address yet, so the footer leaves

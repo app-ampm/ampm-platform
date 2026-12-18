@@ -67,6 +67,7 @@ describe("how it works page", () => {
     expect(html).toContain("One-time · 30 days from payment");
     expect(html).toContain(">Hotel discovery</li>");
     expect(html).toMatch(/href="\/terms">Terms, version (<!-- -->)?2026-11<\/a>/);
+    expect(html).toMatch(/href="\/refunds">Non-refundable<\/a>/);
     expect(html).not.toContain("Plans on request.");
   });
 

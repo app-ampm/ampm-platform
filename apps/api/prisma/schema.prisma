@@ -387,6 +387,8 @@ model User {
   importJobs            ImportJob[]
   sessions              Session[]
   legalAcceptances      LegalAcceptance[]
+  legalDocumentsDrafted LegalDocument[]          @relation("LegalDocumentCreator")
+  legalDocumentsIssued  LegalDocument[]          @relation("LegalDocumentPublisher")
   devices               UserDevice[]
   leadsOwned            Lead[]
   leadActivities        LeadActivity[]
@@ -684,6 +686,49 @@ model LegalAcceptance {
 
   @@index([userId, acceptedAt])
   @@map("legal_acceptances")
+}
+
+/// Which legal text a version belongs to (D-242): the two the apps ask everyone to accept (D-231) and
+/// the refund page (Q3).
+enum LegalDocumentKind {
+  privacy
+  terms
+  refunds
+
+  @@map("legal_document_kind")
+}
+
+/// A version is a draft until the Super Admin publishes it; a published version never changes.
+enum LegalDocumentStatus {
+  draft
+  published
+
+  @@map("legal_document_status")
+}
+
+/// A version of a legal text (D-242), written by the Super Admin in the admin console and shown on the
+/// public site. The newest published version of a kind is the one in force; publishing a privacy or
+/// terms version also sets configuration `legal.versions`, so everyone is asked to accept it. At most
+/// one draft per kind: a partial unique index (WHERE status = 'draft'), which Prisma cannot express.
+model LegalDocument {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  kind        LegalDocumentKind
+  version     String              @db.VarChar(32)
+  /// Plain text: `## ` starts a heading, `- ` a list item, a blank line ends a paragraph.
+  body        String
+  status      LegalDocumentStatus @default(draft)
+  createdBy   String              @map("created_by") @db.Uuid
+  publishedBy String?             @map("published_by") @db.Uuid
+  publishedAt DateTime?           @map("published_at") @db.Timestamptz(6)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  creator   User  @relation("LegalDocumentCreator", fields: [createdBy], references: [id])
+  publisher User? @relation("LegalDocumentPublisher", fields: [publishedBy], references: [id])
+
+  @@unique([kind, version])
+  @@index([kind, status, publishedAt])
+  @@map("legal_documents")
 }
 
 /// Partitioned by month on `created_at` (raw SQL migration, data.md); the composite primary key

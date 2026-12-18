@@ -11,6 +11,7 @@ export * from "./notification-templates";
 export * from "./auth";
 export * from "./sign-in";
 export * from "./legal-consent"; // privacy and terms acceptance, the versions in force (D-231)
+export * from "./legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./client-logins";
 export * from "./health";
 export * from "./staff-users";

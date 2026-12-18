@@ -25,6 +25,7 @@ import {
   type SubscriptionPolicy,
 } from "@ampm/core";
 
+import type { Prisma } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { ConfigCache } from "./config.cache.js";
@@ -132,6 +133,22 @@ export class ConfigService {
    */
   async set(key: string, value: unknown): Promise<ConfigView> {
     if (!isConfigKey(key)) throw errors.notFound("Unknown configuration key");
+    // The write and its audit commit together; the cache is dropped only after the transaction commits.
+    const result = await this.prisma.$transaction((tx) => this.setWithin(key, value, tx));
+    this.cache.invalidate(key);
+    return result;
+  }
+
+  /**
+   * The same validated, audited write inside a caller's transaction, for a change that must commit with
+   * its own rows (publishing a legal text sets `legal.versions`, D-242). The caller drops the cache with
+   * `invalidate(key)` once its transaction has committed.
+   */
+  async setWithin(
+    key: ConfigKey,
+    value: unknown,
+    tx: Prisma.TransactionClient,
+  ): Promise<ConfigView> {
     const parsed = CONFIG_REGISTRY[key].schema.safeParse(value);
     if (!parsed.success) {
       throw errors.validation(
@@ -141,26 +158,21 @@ export class ConfigService {
         })),
       );
     }
-    // The write and its audit commit together; the cache is dropped only after the transaction commits.
-    const result = await this.prisma.$transaction(async (tx) => {
-      const before = await this.repository.findByKey(key, tx);
-      const row = await this.repository.upsert(key, parsed.data, tx);
-      await this.audit.record(
-        {
-          action: before ? "update" : "create",
-          entityType: "configuration",
-          entityId: row.id,
-          // No prior value means no before image (a create); config values are not PII, so do not mask.
-          before: before ? before.valueJson : undefined,
-          after: parsed.data,
-          maskImages: false,
-        },
-        tx,
-      );
-      return { key, value: parsed.data };
-    });
-    this.cache.invalidate(key);
-    return result;
+    const before = await this.repository.findByKey(key, tx);
+    const row = await this.repository.upsert(key, parsed.data, tx);
+    await this.audit.record(
+      {
+        action: before ? "update" : "create",
+        entityType: "configuration",
+        entityId: row.id,
+        // No prior value means no before image (a create); config values are not PII, so do not mask.
+        before: before ? before.valueJson : undefined,
+        after: parsed.data,
+        maskImages: false,
+      },
+      tx,
+    );
+    return { key, value: parsed.data };
   }
 
   /** Drops a key from the cache; the write path calls this after a change. */

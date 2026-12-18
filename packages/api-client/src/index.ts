@@ -10,6 +10,7 @@ export type { ApiProviderProps, QueryClientOptions } from "./provider";
 export { useMediaUrl } from "./hooks/use-media-url";
 export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/use-me";
 export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate (D-231)
+export * from "./hooks/use-legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./hooks/use-staff-dashboard"; // the staff dashboard's counts (TW-01, D-233)
 export {
   staffAccessFor,
