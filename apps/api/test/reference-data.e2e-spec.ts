@@ -6,7 +6,7 @@ import { PrismaService } from "../src/db/prisma.service.js";
 import { startApi } from "./start-api.js";
 
 const SOURCE_NAME = "E2E Refdata Wedding Fair";
-const SOURCE_KEY = "e2e_refdata_wedding_fair";
+const FAIR_SOURCE = "e2e_refdata_wedding_fair";
 const UNKNOWN_SERVICE = "e2e_refdata_unknown";
 const CHARGEABLE_KEY = "consultancy.chargeable_services";
 const MISSING = "0193a8b0-0000-7000-8000-00000000dead";
@@ -132,7 +132,7 @@ describe("Reference data (e2e)", () => {
       .send({ name: SOURCE_NAME })
       .expect(201);
     const source = made.body.data as SourceBody;
-    expect(source).toMatchObject({ sourceKey: SOURCE_KEY, isActive: true, leadCount: 0 });
+    expect(source).toMatchObject({ sourceKey: FAIR_SOURCE, isActive: true, leadCount: 0 });
     await api()
       .post("/crm/lead-sources")
       .set("Authorization", sa)
@@ -141,23 +141,23 @@ describe("Reference data (e2e)", () => {
     const audit = await prisma.auditEvent.findFirst({
       where: { entityType: "lead_source", entityId: source.id, action: "create" },
     });
-    expect(audit?.afterJson).toMatchObject({ sourceKey: SOURCE_KEY });
+    expect(audit?.afterJson).toMatchObject({ sourceKey: FAIR_SOURCE });
     const offered = await api().get("/crm/lead-sources").set("Authorization", sm).expect(200);
     const keys = (offered.body.data.items as { sourceKey: string }[]).map((s) => s.sourceKey);
-    expect(keys).toContain(SOURCE_KEY);
+    expect(keys).toContain(FAIR_SOURCE);
   });
 
   it("renames and retires a source, but never retires a system source", async () => {
-    const source = await prisma.leadSource.findUniqueOrThrow({ where: { sourceKey: SOURCE_KEY } });
+    const source = await prisma.leadSource.findUniqueOrThrow({ where: { sourceKey: FAIR_SOURCE } });
     const renamed = await api()
       .patch(`/crm/lead-sources/${source.id}`)
       .set("Authorization", sa)
       .send({ name: "E2E Refdata Fair", isActive: false })
       .expect(200);
-    expect(renamed.body.data).toMatchObject({ sourceKey: SOURCE_KEY, isActive: false });
+    expect(renamed.body.data).toMatchObject({ sourceKey: FAIR_SOURCE, isActive: false });
     const offered = await api().get("/crm/lead-sources").set("Authorization", sm).expect(200);
     const keys = (offered.body.data.items as { sourceKey: string }[]).map((s) => s.sourceKey);
-    expect(keys).not.toContain(SOURCE_KEY);
+    expect(keys).not.toContain(FAIR_SOURCE);
     const website = await prisma.leadSource.findUniqueOrThrow({ where: { sourceKey: "website" } });
     await api()
       .patch(`/crm/lead-sources/${website.id}`)
