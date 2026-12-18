@@ -1,3 +1,5 @@
+import type { PublicDestinationCard } from "@ampm/core";
+
 import { GlowOrbs, SiteContainer } from "@/components/site";
 
 import { DestinationsSection } from "./destinations-section";
@@ -12,7 +14,12 @@ import { TestimonialsSection } from "./testimonials-section";
  * selected work, destinations, two testimonials and the closing call to action, 128 apart on a desktop
  * and 56 on a phone, under the page's glow. The top bar, footer and chat pill come from the layout.
  */
-export function HomePage() {
+export function HomePage({
+  destinations,
+}: {
+  /** The destinations the team marks public (D-241), or null when the API could not say. */
+  readonly destinations: readonly PublicDestinationCard[] | null;
+}) {
   return (
     <>
       <GlowOrbs />
@@ -20,7 +27,7 @@ export function HomePage() {
         <Hero />
         <StagesSection />
         <SelectedWorkSection />
-        <DestinationsSection />
+        <DestinationsSection destinations={destinations} />
         <TestimonialsSection />
         <FinalCta />
       </SiteContainer>

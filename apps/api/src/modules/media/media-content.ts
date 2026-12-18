@@ -90,6 +90,20 @@ export const thumbnailKeyOf = (storageKey: string): string => `${storageKey}.thu
 export const CLIENT_VISIBILITIES: readonly MediaVisibility[] = ["public", "demo", "client"];
 export const DEMO_VISIBILITIES: readonly MediaVisibility[] = ["public", "demo"];
 
+/** Who a cover is for: a client, a demo prospect, or anyone on the public website (PUB-04, D-241). */
+export type MediaAudience = "client" | "demo" | "public";
+
+/**
+ * The levels an audience may see: the public website sees only media marked public.
+ *
+ * @example
+ * visibilitiesFor("public"); // ["public"]
+ */
+export function visibilitiesFor(audience: MediaAudience): readonly MediaVisibility[] {
+  if (audience === "public") return ["public"];
+  return audience === "demo" ? DEMO_VISIBILITIES : CLIENT_VISIBILITIES;
+}
+
 /** Rights statuses that may back client/demo/public visibility (GP-20). */
 export const PUBLISHABLE_RIGHTS: ReadonlySet<MediaRightsStatus> = new Set([
   "owned",

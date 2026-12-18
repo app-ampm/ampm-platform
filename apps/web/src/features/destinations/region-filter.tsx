@@ -2,18 +2,11 @@
 
 import { cn, segmentLabelStyles, segmentStyles, segmentedTrackStyles } from "@ampm/ui/styles";
 
-import {
-  DESTINATIONS_COPY,
-  REGIONS,
-  type RegionFilter as RegionFilterValue,
-} from "./destinations-content";
-
-const OPTIONS: readonly { readonly value: RegionFilterValue; readonly label: string }[] = [
-  { value: "all", label: DESTINATIONS_COPY.all },
-  ...REGIONS.map((region) => ({ value: region, label: region })),
-];
+import { DESTINATIONS_COPY, type RegionFilter as RegionFilterValue } from "./destinations-content";
 
 export interface RegionFilterProps {
+  /** The regions the team entered on the public destinations (`regionsOf`), after All. */
+  readonly regions: readonly string[];
   readonly value: RegionFilterValue;
   readonly onChange: (value: RegionFilterValue) => void;
   /** Placement in the caller's row (`xl:self-end`). */
@@ -21,11 +14,15 @@ export interface RegionFilterProps {
 }
 
 /**
- * The region pills (W4): the kit's segmented track in glass, the chosen region a peacock pill with a
+ * The region pills (W4), one per region the team entered: the kit's segmented track in glass, the chosen region a peacock pill with a
  * midnight label. Toggle buttons (aria-pressed) in a named group, each a 44px target; on a phone the
  * track scrolls sideways rather than widen the page.
  */
-export function RegionFilter({ value, onChange, className }: RegionFilterProps) {
+export function RegionFilter({ regions, value, onChange, className }: RegionFilterProps) {
+  const options = [
+    { value: "all", label: DESTINATIONS_COPY.all },
+    ...regions.map((region) => ({ value: region, label: region })),
+  ];
   return (
     <div
       role="group"
@@ -36,7 +33,7 @@ export function RegionFilter({ value, onChange, className }: RegionFilterProps) 
         className,
       )}
     >
-      {OPTIONS.map((option) => {
+      {options.map((option) => {
         const isSelected = option.value === value;
         return (
           <button

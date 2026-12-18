@@ -39,4 +39,17 @@ describe("public site configuration", () => {
         /NEXT_PUBLIC_TURNSTILE_SITE_KEY/,
       );
   });
+
+  it("keeps the site out of search engines unless SITE_INDEXING is on (D-241)", () => {
+    expect(parseEnv(publicEnvSchema, {}).SITE_INDEXING).toBe("off");
+    expect(parseEnv(publicEnvSchema, { SITE_INDEXING: "yes" }).SITE_INDEXING).toBe("off");
+    expect(parseEnv(publicEnvSchema, { SITE_INDEXING: "on" }).SITE_INDEXING).toBe("on");
+  });
+
+  it("takes the site's own origin for the sitemap, local by default", () => {
+    expect(parseEnv(publicEnvSchema, {}).NEXT_PUBLIC_SITE_URL).toBe("http://localhost:3417");
+    expect(() => parseEnv(publicEnvSchema, { NEXT_PUBLIC_SITE_URL: "site" })).toThrow(
+      /NEXT_PUBLIC_SITE_URL/,
+    );
+  });
 });

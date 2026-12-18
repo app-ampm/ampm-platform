@@ -26,6 +26,8 @@ import {
   mediaFileName,
   mimeForRef,
   PUBLISHABLE_RIGHTS,
+  visibilitiesFor,
+  type MediaAudience,
 } from "./media-content.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaIntakeRepository } from "./media-intake.repository.js";
@@ -189,10 +191,10 @@ export class MediaService {
   async clientCovers(
     ownerType: MediaOwnerType,
     ownerIds: readonly string[],
-    audience: "client" | "demo",
+    audience: MediaAudience,
   ): Promise<Map<string, string>> {
     if (ownerIds.length === 0) return new Map();
-    const visibilities = audience === "demo" ? DEMO_VISIBILITIES : CLIENT_VISIBILITIES;
+    const visibilities = visibilitiesFor(audience);
     const rows = await this.repo.listCovers(
       ownerType,
       [...new Set(ownerIds)],

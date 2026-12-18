@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { PUBLIC_DESTINATIONS } from "@/features/destinations/destinations.fixtures";
+
 import { HomePage } from "./home-page";
 
 /** PUB-01 rendered as the server sends it: the mock's copy, its destinations and its links. */
 describe("home page", () => {
-  const html = renderToStaticMarkup(<HomePage />);
+  const html = renderToStaticMarkup(<HomePage destinations={PUBLIC_DESTINATIONS} />);
 
   it("opens with the hero heading, the gold words emphasised", () => {
     expect(html).toMatch(/<h1 [^>]*id="hero-heading"/);
@@ -29,10 +31,19 @@ describe("home page", () => {
     expect(html).toContain('href="/how-it-works"');
   });
 
-  it("lists six destinations from the mock, and the link to all of them", () => {
-    for (const name of ["Udaipur", "Jaipur", "Jodhpur", "Goa", "Kerala", "Mussoorie"])
+  it("shows the first six public destinations, each opening its page, and the link to all (D-241)", () => {
+    for (const name of ["Coorg", "Goa", "Jaipur", "Kerala", "Mussoorie", "Rishikesh"])
       expect(html).toContain(`>${name}</h3>`);
+    expect(html).not.toContain(">Udaipur</h3>");
+    expect(html).toContain('href="/destinations/coorg"');
     expect(html).toContain("All destinations →");
+  });
+
+  it("leaves the destinations out while none is public or the API cannot say", () => {
+    for (const destinations of [[], null]) {
+      const page = renderToStaticMarkup(<HomePage destinations={destinations} />);
+      expect(page).not.toContain("All destinations →");
+    }
   });
 
   it("links the hero's selected-work card to the section it names", () => {

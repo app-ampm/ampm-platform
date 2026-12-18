@@ -143,6 +143,15 @@ same source.
   The third, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, is the enquiry form's Cloudflare Turnstile widget: the test
   site takes Cloudflare's always-pass test key `1x00000000000000000000AA`, whose dummy token the test API's
   stub bot check accepts; production builds take the real widget's key.
+  A fourth, `NEXT_PUBLIC_SITE_URL`, is the site's own origin for `sitemap.xml` and the pages' metadata
+  base; the Dockerfile defaults it to `https://site.ampmverse.com` (D-241).
+- **Indexing** (D-241): `robots.txt` disallows everything and every page carries `noindex` until the
+  container runs with `SITE_INDEXING=on` (read at run time, no rebuild). Switch it on at launch, together
+  with removing the `X-Robots-Tag` header from the site's `.htaccess`.
+- **Destinations** (PUB-04, D-241): `/destinations` and `/destinations/<slug>` read the destinations
+  marked public, through `GET /hotels/public/destinations` on the same public API URL. Until staff mark
+  destinations public in the Destinations screen (and set each one's Region, which groups the filter),
+  the page says the destinations are on their way and the home page leaves its destinations out.
 - **Container**: the `web` service of the box override, published on `127.0.0.1:7002` only, on a network
   of its own, read-only with a tmpfs for `.next/cache`, a 1 CPU / 1 GB limit and a healthcheck.
 

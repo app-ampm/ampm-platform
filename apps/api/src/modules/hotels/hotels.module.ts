@@ -89,6 +89,9 @@ import { SavedHotelsStaffController } from "./saved-hotels-staff.controller.js";
 import { SavedHotelsStaffRepository } from "./saved-hotels-staff.repository.js";
 import { SavedHotelsStaffService } from "./saved-hotels-staff.service.js";
 import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
+import { PublicDestinationsController } from "./public-destinations.controller.js";
+import { PublicDestinationsRepository } from "./public-destinations.repository.js";
+import { PublicDestinationsService } from "./public-destinations.service.js";
 
 /**
  * Module C — Hotel intelligence (docs/data-model.md §5). Client-facing discovery: browse/search the
@@ -110,6 +113,7 @@ import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
 @Module({
   imports: [NotificationModule, MediaModule, DocumentsModule],
   controllers: [
+    PublicDestinationsController,
     HotelVerificationQueueController,
     HotelRateCardLifecycleController,
     HotelClientPreviewController,
@@ -129,6 +133,8 @@ import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
     SavedHotelsStaffController,
   ],
   providers: [
+    PublicDestinationsRepository,
+    PublicDestinationsService,
     HotelDemoSetRepository,
     HotelDemoSetService,
     HotelIntakeContributorsRepository,

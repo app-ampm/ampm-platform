@@ -75,8 +75,7 @@ export const SELECTED_WORK: readonly WorkItem[] = [
 ];
 
 /**
- * How many of the destinations page's list (`features/destinations/destinations-content.ts`, in the
- * mock's order) the home page shows: six in three columns on a desktop (W1), the first four on a phone
+ * How many of the public destinations (name order, D-241) the home page shows: six in three columns on a desktop (W1), the first four on a phone
  * (W8).
  */
 export const HOME_DESTINATION_COUNT = 6;

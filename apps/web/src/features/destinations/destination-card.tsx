@@ -1,19 +1,26 @@
-import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
+import Link from "next/link";
+
+import type { PublicDestinationCard } from "@ampm/core";
+import { cardStyles, cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
 
 import { PhotoPlaceholder } from "@/components/site";
 
-import { DESTINATIONS_COPY, type Destination } from "./destinations-content";
+import { DESTINATIONS_COPY, destinationHref } from "./destinations-content";
 
 /**
  * One destination in the grid (W4): a glass card (radius 28, 10 inside) holding the photo placeholder
- * and, under it, the name in Gilda with the region on its right and the one-line note.
+ * and, under it, the name in Gilda with the region on its right and the first lines of what the place
+ * gives a wedding. The whole card opens the destination's page.
  */
-export function DestinationCard({ destination }: { readonly destination: Destination }) {
+export function DestinationCard({ destination }: { readonly destination: PublicDestinationCard }) {
   return (
-    <article
+    <Link
+      href={destinationHref(destination.slug)}
+      aria-label={DESTINATIONS_COPY.open(destination.name)}
       className={cn(
         cardStyles({ padding: "none" }),
-        "h-full gap-1 rounded-2xl p-2.5 md:rounded-2xl",
+        focusRingStyles,
+        "h-full gap-1 rounded-2xl p-2.5 transition-colors hover:border-brand/70 md:rounded-2xl",
       )}
     >
       <PhotoPlaceholder
@@ -25,10 +32,18 @@ export function DestinationCard({ destination }: { readonly destination: Destina
           <h2 className={cn(textStyles({ variant: "heading" }), "md:text-3xl")}>
             {destination.name}
           </h2>
-          <p className={textStyles({ variant: "eyebrow", tone: "muted" })}>{destination.region}</p>
+          {destination.region ? (
+            <p className={textStyles({ variant: "eyebrow", tone: "muted" })}>
+              {destination.region}
+            </p>
+          ) : null}
         </div>
-        <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{destination.note}</p>
+        {destination.description ? (
+          <p className={cn(textStyles({ variant: "bodySmall", tone: "body" }), "line-clamp-2")}>
+            {destination.description}
+          </p>
+        ) : null}
       </div>
-    </article>
+    </Link>
   );
 }
