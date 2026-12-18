@@ -63,6 +63,8 @@ export type DemoCatalogueLimits = z.infer<typeof demoCatalogueLimits>;
 /** Hotel verification freshness (feature 9.2, AC-04): a verification older than this many days is stale. */
 export const hotelVerificationPolicy = z.object({
   maxAgeDays: z.number().int().positive(),
+  /** The verification queue's "due soon" window in days (TW-24, D-235); unset reads as 30. */
+  dueSoonDays: z.number().int().positive().max(365).optional(),
 });
 export type HotelVerificationPolicy = z.infer<typeof hotelVerificationPolicy>;
 
@@ -205,7 +207,7 @@ export const CONFIG_REGISTRY = {
   }),
   "feature.flags": entry(featureFlags, {}),
   "subscription.policy": entry(subscriptionPolicy, { expiryNoticeDays: 7, unpaidOrderDays: 7 }),
-  "hotel.verification_policy": entry(hotelVerificationPolicy, { maxAgeDays: 90 }),
+  "hotel.verification_policy": entry(hotelVerificationPolicy, { maxAgeDays: 90, dueSoonDays: 30 }),
   "demo.catalogue": entry(demoCatalogueLimits, { maxDestinations: 3, maxHotelsPerDestination: 1 }),
   "hotel.cuisine_options": entry(hotelCuisineOptions, {
     options: [

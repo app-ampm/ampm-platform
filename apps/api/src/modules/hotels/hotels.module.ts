@@ -44,6 +44,9 @@ import { HotelInfoRequestsService } from "./hotel-info-requests.service.js";
 import { HotelRatesController } from "./hotel-rates.controller.js";
 import { HotelRatesRepository } from "./hotel-rates.repository.js";
 import { HotelRatesService } from "./hotel-rates.service.js";
+import { HotelVerificationQueueController } from "./hotel-verification-queue.controller.js";
+import { HotelVerificationQueueRepository } from "./hotel-verification-queue.repository.js";
+import { HotelVerificationQueueService } from "./hotel-verification-queue.service.js";
 import { HotelReferenceConsentService } from "./hotel-reference-consent.service.js";
 import { HotelReferencesController } from "./hotel-references.controller.js";
 import { HotelReferencesRepository } from "./hotel-references.repository.js";
@@ -101,6 +104,7 @@ import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
 @Module({
   imports: [NotificationModule, MediaModule, DocumentsModule],
   controllers: [
+    HotelVerificationQueueController,
     HotelsController,
     HotelsAdminController,
     HotelDemoSetController,
@@ -143,6 +147,8 @@ import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
     HotelSubresourcesService,
     HotelSubresourcesRepository,
     HotelRatesService,
+    HotelVerificationQueueService,
+    HotelVerificationQueueRepository,
     HotelRatesRepository,
     HotelReferencesService,
     HotelReferenceConsentService,

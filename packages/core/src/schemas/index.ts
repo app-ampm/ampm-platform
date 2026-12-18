@@ -55,6 +55,7 @@ export * from "./hotel-import-compare"; // what each kind compares and hashes in
 export * from "./hotel-staff-views";
 export * from "./saved-hotels-staff"; // staff read of clients' saved hotels, every name `savedHotelStaff`-prefixed
 export * from "./hotel-rates";
+export * from "./hotel-verification-queue";
 export * from "./hotel-references";
 export * from "./media";
 // Module D consultancy (consultancy.ts), feature 10.1. The Module N documents/document_access_links

@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import type { HotelStatus } from "@ampm/core";
+import type { HotelStaffFreshness, HotelStatus } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { HOTEL_CATALOGUE_SELECT } from "./hotel-catalogue.select.js";
+import { STALE_RATES, staffFreshnessWhere } from "./hotel-staff-freshness.js";
 import { stringListInput } from "./hotel-string-lists.js";
 import { CONTACT_SELECT, ROOM_SELECT, VENUE_SELECT } from "./hotel-subresources.repository.js";
 
@@ -107,16 +108,8 @@ export interface StaffHotelFilters {
   readonly destinationId?: string | undefined;
   readonly status?: HotelStatus | undefined;
   readonly q?: string | undefined;
-  readonly freshness?: "stale" | undefined;
+  readonly freshness?: HotelStaffFreshness | undefined;
 }
-
-/**
- * A hotel whose rates are stale: one of its live rate cards was marked stale by the nightly freshness
- * sweep (older than `hotel.verification_policy.maxAgeDays`) and has not been retired since.
- */
-const STALE_RATES = {
-  rateCards: { some: { status: "stale", deletedAt: null } },
-} satisfies Prisma.HotelWhereInput;
 
 @Injectable()
 export class HotelsAdminRepository {
@@ -131,7 +124,7 @@ export class HotelsAdminRepository {
     if (filters.destinationId) where.destinationId = filters.destinationId;
     if (filters.status) where.status = filters.status;
     if (filters.q) where.name = { contains: filters.q, mode: "insensitive" };
-    if (filters.freshness === "stale") Object.assign(where, STALE_RATES);
+    if (filters.freshness) where.AND = [staffFreshnessWhere(filters.freshness)];
     const hotels = await this.prisma.hotel.findMany({
       where,
       orderBy: [{ name: "asc" }, { id: "asc" }],
