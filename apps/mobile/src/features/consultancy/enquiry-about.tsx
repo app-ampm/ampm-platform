@@ -20,6 +20,12 @@ function Note({ label, text }: { readonly label: string; readonly text: string }
   );
 }
 
+interface EnquiryAboutProps {
+  readonly enquiry: HotelEnquiryClientDetailView;
+  /** Staff previewing the client's view (D-236): the note shows, with no editor. */
+  readonly readOnly?: boolean | undefined;
+}
+
 /** The services the client asked AMPM for (CP-07 step 3, W5 slice 5c), by name. */
 function RequestedServices({ keys }: { readonly keys: readonly string[] }) {
   const services = useAssistanceServices();
@@ -56,9 +62,9 @@ function useEnquiryNote(enquiry: HotelEnquiryClientDetailView) {
  * shared note sheet. Offered only while the enquiry is live — a closed enquiry is read-only on the server
  * (updateOwnNote returns 409), so its note still shows but cannot be edited.
  */
-function EnquiryNote({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView }) {
+function EnquiryNote({ enquiry, readOnly }: EnquiryAboutProps) {
   const { editing, open, close, save, saving } = useEnquiryNote(enquiry);
-  if (enquiry.status === "closed") {
+  if (readOnly || enquiry.status === "closed") {
     return enquiry.notesClient ? <Note label="Your note" text={enquiry.notesClient} /> : null;
   }
   return (
@@ -98,14 +104,14 @@ function EnquiryNote({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailVi
  * which they can edit.
  * A fragment, so the phone's summary card and the desktop detail panel each space it with the rest.
  */
-export function EnquiryAbout({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView }) {
+export function EnquiryAbout({ enquiry, readOnly = false }: EnquiryAboutProps) {
   return (
     <>
       {enquiry.functionsSummary ? <Note label="Functions" text={enquiry.functionsSummary} /> : null}
       {enquiry.requestedServices.length > 0 ? (
         <RequestedServices keys={enquiry.requestedServices} />
       ) : null}
-      <EnquiryNote enquiry={enquiry} />
+      <EnquiryNote enquiry={enquiry} readOnly={readOnly} />
     </>
   );
 }

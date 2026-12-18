@@ -202,3 +202,23 @@ export type RateCardUpdateRequest = z.infer<typeof rateCardUpdateRequest>;
 /** Verify a rate card against a recorded verification (AC-04.4): draft/stale -> verified. */
 export const rateCardVerifyRequest = z.object({ verificationId: uuid }).strict();
 export type RateCardVerifyRequest = z.infer<typeof rateCardVerifyRequest>;
+
+/**
+ * Copy a rate card and its live items into a new draft for another season (TW-23, D-236). The source stays
+ * as it is; the copy needs verifying before clients see it. The staff sheet fills the name and the season
+ * a year on.
+ */
+export const rateCardDuplicateRequest = z
+  .object({ name: rateCardFields.name, validFrom: isoDate.nullish(), validTo: isoDate.nullish() })
+  .strict()
+  .refine((v) => !v.validFrom || !v.validTo || v.validFrom <= v.validTo, {
+    message: "The season must end on or after it starts",
+    path: ["validTo"],
+  });
+export type RateCardDuplicateRequest = z.infer<typeof rateCardDuplicateRequest>;
+
+/** The new draft, and how many items were left behind because their room or venue was removed. */
+export const rateCardDuplicateResponse = z
+  .object({ card: rateCardView, skippedItems: z.number().int().nonnegative() })
+  .strict();
+export type RateCardDuplicateResponse = z.infer<typeof rateCardDuplicateResponse>;

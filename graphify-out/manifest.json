@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/index.ts": {
-    "mtime": 1797572653.5188963,
-    "seen": 1797573467.694456,
-    "ast_hash": "7ab1bc18e4530acd5ee8e5dc0407f1b7",
+    "mtime": 1797575555.4689918,
+    "seen": 1797576483.7627819,
+    "ast_hash": "8e3d6baf1cb68752062e00530d4d44fd",
     "semantic_hash": ""
   },
   "packages/api-client/tsconfig.json": {
@@ -1728,9 +1728,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/index.ts": {
-    "mtime": 1797572450.3083699,
-    "seen": 1797573467.6989481,
-    "ast_hash": "7a81c97bb7994ed215f62ae215cfd043",
+    "mtime": 1797575403.5493603,
+    "seen": 1797576483.7742589,
+    "ast_hash": "72e002b2314a2b4f8ac0cbf63d40d4c7",
     "semantic_hash": ""
   },
   "packages/core/tsup.config.ts": {
@@ -3708,15 +3708,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.module.ts": {
-    "mtime": 1797572557.7973032,
-    "seen": 1797573467.647541,
-    "ast_hash": "b7ddc75ba440815e321b90c766e7783e",
+    "mtime": 1797575423.656243,
+    "seen": 1797576483.702584,
+    "ast_hash": "42b302bf7404c0f145af54b032706b62",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.repository.ts": {
-    "mtime": 1797506131.3269496,
-    "seen": 1797507132.2925508,
-    "ast_hash": "5a56b55e95250453116cea3304d7f240",
+    "mtime": 1797575423.6300507,
+    "seen": 1797576483.702585,
+    "ast_hash": "1fb9f932debc40d0c25af8be11d0969a",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotels.service.ts": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotel-detail-screen.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767694,
-    "ast_hash": "b49df40e1cedd88aeaf44fbe62691cbc",
+    "mtime": 1797575734.9285743,
+    "seen": 1797576483.734588,
+    "ast_hash": "9c92c10076c12926754fd4f52b4e1155",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels/hotels-screen.tsx": {
@@ -3990,9 +3990,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotel-rates.service.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767191,
-    "ast_hash": "bd90fbe70bb18c6fa06c5189c1f739f1",
+    "mtime": 1797575299.91086,
+    "seen": 1797576483.7015328,
+    "ast_hash": "821f7e9dd791fbd1829b7e00c2161099",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotel-rates.view.ts": {
@@ -4242,9 +4242,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotel-rates.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.768227,
-    "ast_hash": "10722010cae80cc593a58e607e73f5ba",
+    "mtime": 1797575315.4398308,
+    "seen": 1797576483.773518,
+    "ast_hash": "c86d15ae9030f1253b4f627f79a0ffe2",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotel-references.test.ts": {
@@ -4785,12 +4785,6 @@
     "mtime": 1797490900.477694,
     "seen": 1797491460.313696,
     "ast_hash": "aaf8b74c2cec15bad3ff7b2a42ba506d",
-    "semantic_hash": ""
-  },
-  "apps/mobile/src/app/enquiries/[id].tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767339,
-    "ast_hash": "7adc2a5d3772271ce53fad6456475537",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/enquiries/index.tsx": {
@@ -5982,9 +5976,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/enquiry-summary.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767494,
-    "ast_hash": "f97d32d1e588aa85e3340e6e761572ce",
+    "mtime": 1797575772.519957,
+    "seen": 1797576483.722037,
+    "ast_hash": "ffd0dc4a8f6a3a78c72b9da5123c0832",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/new-request-form.tsx": {
@@ -7896,9 +7890,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/rate-card-panel.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7676501,
-    "ast_hash": "b1f8ae669e36d3a0a32242e1ab2414f7",
+    "mtime": 1797575662.9295895,
+    "seen": 1797576483.731781,
+    "ast_hash": "ea2f6c34bb0ae8ff31fa024d727b10c4",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/rate-cards.form.test.ts": {
@@ -7926,9 +7920,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/rate-item-row.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.7676532,
-    "ast_hash": "ea160e3dcb26aab30d7d4f591e3b115a",
+    "mtime": 1797575635.0385363,
+    "seen": 1797576483.731963,
+    "ast_hash": "cc2b38b7248399b7de921b25b7969cea",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/room-edit-sheet.test.tsx": {
@@ -8772,9 +8766,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/enquiry-about.tsx": {
-    "mtime": 1797508701.2664301,
-    "seen": 1797509787.7909172,
-    "ast_hash": "639ac8f178d02c854ea965592e00b410",
+    "mtime": 1797575772.5196095,
+    "seen": 1797576483.7218392,
+    "ast_hash": "a75c1d1d90ef4fe3db1a6ea79e7684dd",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/enquiry-detail-loading.tsx": {
@@ -9216,8 +9210,8 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-heading.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767466,
+    "mtime": 1797575964.30703,
+    "seen": 1797576483.720194,
     "ast_hash": "7a1892ab726b390cf88340ea7a492ee4",
     "semantic_hash": ""
   },
@@ -9318,9 +9312,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotel-record-header.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767631,
-    "ast_hash": "d7970d1648887b5cf3f9bbb573bd9d67",
+    "mtime": 1797575734.905072,
+    "seen": 1797576483.7307038,
+    "ast_hash": "6e9d8c1c7718780b5993c62030c6b383",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/hotel-record.format.test.ts": {
@@ -9708,9 +9702,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-client-card.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767463,
-    "ast_hash": "8a646c71647c2d01b2118a59175dcaee",
+    "mtime": 1797575964.75823,
+    "seen": 1797576483.720017,
+    "ast_hash": "fbc4e2ba8243b486ceb05d0b42cfd848",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-next-step.test.ts": {
@@ -20136,9 +20130,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/use-catalogue-filters.ts": {
-    "mtime": 1797572744.5384517,
-    "seen": 1797573467.673712,
-    "ast_hash": "9891638063b836d8f907bec3c41b2c0f",
+    "mtime": 1797574311.1180682,
+    "seen": 1797576483.732534,
+    "ast_hash": "11345ee7a69311b7f767106a93554d6f",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/verification-queue-filters.tsx": {
@@ -20178,9 +20172,9 @@
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-verification-queue.ts": {
-    "mtime": 1797572653.5187905,
-    "seen": 1797573467.694366,
-    "ast_hash": "97a87bfee9194c0c02ba1ce1006edc87",
+    "mtime": 1797574311.2096598,
+    "seen": 1797576483.7625751,
+    "ast_hash": "aa74816e4bed676aeb54dd198a041a3d",
     "semantic_hash": ""
   },
   "packages/core/src/schemas/hotel-verification-queue.test.ts": {
@@ -20193,6 +20187,156 @@
     "mtime": 1797573712.6289349,
     "seen": 1797574301.608431,
     "ast_hash": "1f643f5e0179c2c38689cdc147bf150d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-client-preview.controller.ts": {
+    "mtime": 1797575832.4594584,
+    "seen": 1797576483.69431,
+    "ast_hash": "5fd8bfd1d65f3f0cc4cc5725d4d9198b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-client-preview.repository.ts": {
+    "mtime": 1797575423.6403415,
+    "seen": 1797576483.694313,
+    "ast_hash": "92ce6884500b01acdac355b557bc7472",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-client-preview.service.ts": {
+    "mtime": 1797575423.6419318,
+    "seen": 1797576483.694315,
+    "ast_hash": "1dd17a7909cb2a7b1a9d61e54d999d4a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-rate-card-lifecycle.controller.ts": {
+    "mtime": 1797575342.8190448,
+    "seen": 1797576483.7013628,
+    "ast_hash": "c3c8a781d515c5a6347fca0c1d08a9e7",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-rate-card-lifecycle.repository.ts": {
+    "mtime": 1797575832.4598124,
+    "seen": 1797576483.701368,
+    "ast_hash": "f880b47230aae75b2e59ae71ab02e4b0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hotels/hotel-rate-card-lifecycle.service.ts": {
+    "mtime": 1797575342.8174586,
+    "seen": 1797576483.701369,
+    "ast_hash": "a52b53439b6c4db3c8b6eda2c88810a8",
+    "semantic_hash": ""
+  },
+  "apps/api/test/hotel-rate-card-season.e2e-spec.ts": {
+    "mtime": 1797575510.0665896,
+    "seen": 1797576483.70769,
+    "ast_hash": "7dc93d860ab67bd0f01e83624040f21c",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/enquiries/[id]/index.tsx": {
+    "mtime": 1797404707.75476,
+    "seen": 1797576483.71051,
+    "ast_hash": "7adc2a5d3772271ce53fad6456475537",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/enquiries/[id]/preview.tsx": {
+    "mtime": 1797575772.5074124,
+    "seen": 1797576483.7105122,
+    "ast_hash": "17f9c2c8711e1e63e160a99fb44b3413",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/app/hotels-admin/[hotelId]/preview.tsx": {
+    "mtime": 1797575721.7874591,
+    "seen": 1797576483.710803,
+    "ast_hash": "559f3b29c8dce838cb2be8ecaac65dd5",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/consultancy-admin/enquiry-client-preview-screen.tsx": {
+    "mtime": 1797575790.8864095,
+    "seen": 1797576483.7200189,
+    "ast_hash": "9dd31ec8807d12773899bd64891ee976",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/consultancy-admin/enquiry-client-preview.test.tsx": {
+    "mtime": 1797576094.8165863,
+    "seen": 1797576483.720021,
+    "ast_hash": "8ab6fd1be5d31e0d3b0f6f6561352b9d",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/hotel-client-preview-screen.tsx": {
+    "mtime": 1797575734.9157624,
+    "seen": 1797576483.728638,
+    "ast_hash": "c523b2ea9177bfb03c4bfe5ddbedb4fe",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/hotel-client-preview.format.ts": {
+    "mtime": 1797575734.919629,
+    "seen": 1797576483.72864,
+    "ast_hash": "440f530ad0e9c6560d7cd07c5db6635b",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/hotel-client-preview.test.tsx": {
+    "mtime": 1797576094.8148656,
+    "seen": 1797576483.728641,
+    "ast_hash": "e683d82772587c398933650bf1b7a6de",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/rate-card-duplicate-sheet.tsx": {
+    "mtime": 1797575651.6546657,
+    "seen": 1797576483.7317429,
+    "ast_hash": "3b9c2bcd198049670d20645b07b8f688",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/rate-card-header.tsx": {
+    "mtime": 1797575663.1559746,
+    "seen": 1797576483.7317781,
+    "ast_hash": "4e9cc592b87c9ad5a595fe54ebb8aaa8",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/rate-card-retire-sheet.tsx": {
+    "mtime": 1797575605.6242316,
+    "seen": 1797576483.731782,
+    "ast_hash": "4b04264ec647ff5da25557f30326f361",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/rate-card-season.form.ts": {
+    "mtime": 1797575887.8140147,
+    "seen": 1797576483.7317839,
+    "ast_hash": "fc88ee63048d20ccc2a867538b0ce96e",
+    "semantic_hash": ""
+  },
+  "apps/mobile/src/features/hotels-admin/rate-card-season.test.tsx": {
+    "mtime": 1797576028.2457619,
+    "seen": 1797576483.731785,
+    "ast_hash": "756fed09e62f3d849b76d824188a54d5",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-client-preview.ts": {
+    "mtime": 1797575555.4562392,
+    "seen": 1797576483.756248,
+    "ast_hash": "2ff3948b214666de578ad099f269b331",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-rate-card-season.test.ts": {
+    "mtime": 1797576113.867298,
+    "seen": 1797576483.760982,
+    "ast_hash": "0682d3f499bd1b403fc8f61b2d80c5b7",
+    "semantic_hash": ""
+  },
+  "packages/api-client/src/hooks/use-rate-card-season.ts": {
+    "mtime": 1797575555.454668,
+    "seen": 1797576483.760986,
+    "ast_hash": "1c1140c0e04a07d577cc4d420853778e",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/hotel-client-preview.ts": {
+    "mtime": 1797575403.536737,
+    "seen": 1797576483.770889,
+    "ast_hash": "b2add37284f6a835f3d95cc6592b0ed8",
+    "semantic_hash": ""
+  },
+  "packages/core/src/schemas/hotel-rate-card-season.test.ts": {
+    "mtime": 1797576125.021259,
+    "seen": 1797576483.773468,
+    "ast_hash": "4a5b2a94657801b724a862c172fdcf76",
     "semantic_hash": ""
   }
 }

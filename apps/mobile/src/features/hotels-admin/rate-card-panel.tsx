@@ -2,14 +2,13 @@ import { useState } from "react";
 
 import { useDeleteRateCard, useDeleteRateItem } from "@ampm/api-client";
 import type { RateCardView, RateItemView } from "@ampm/core";
-import { Button, Card, ConfirmSheet, Row, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+import { Button, Card, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
 
-import {
-  rateCardStatusLabel,
-  rateCardStatusTone,
-  type RateItemPlaces,
-} from "./hotels-admin.format";
+import type { RateItemPlaces } from "./hotels-admin.format";
+import { RateCardDuplicateSheet } from "./rate-card-duplicate-sheet";
 import { RateCardEditSheet } from "./rate-card-edit-sheet";
+import { RateCardHeader } from "./rate-card-header";
+import { RateCardRetireSheet } from "./rate-card-retire-sheet";
 import { RateItemEditSheet } from "./rate-item-edit-sheet";
 import { RateItemRow } from "./rate-item-row";
 import { VerifyCardSheet } from "./verify-card-sheet";
@@ -22,6 +21,7 @@ function useRateCardPanel(hotelId: string, card: RateCardView) {
   const [editingCard, setEditingCard] = useState<{ readonly card: RateCardView } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [deletingCard, setDeletingCard] = useState(false);
+  const [season, setSeason] = useState<"duplicate" | "retire" | null>(null);
   const [itemEditing, setItemEditing] = useState<{ readonly item: RateItemView | null } | null>(
     null,
   );
@@ -56,6 +56,8 @@ function useRateCardPanel(hotelId: string, card: RateCardView) {
     setVerifying,
     deletingCard,
     setDeletingCard,
+    season,
+    setSeason,
     itemEditing,
     setItemEditing,
     itemDeleting,
@@ -69,76 +71,12 @@ function useRateCardPanel(hotelId: string, card: RateCardView) {
 
 type Panel = ReturnType<typeof useRateCardPanel>;
 
-/** The card's name, status, validity and its edit / verify / delete actions. */
-function RateCardHeader({
-  card,
-  onEdit,
-  onVerify,
-  onDelete,
-}: {
-  readonly card: RateCardView;
-  readonly onEdit: () => void;
-  readonly onVerify: () => void;
-  readonly onDelete: () => void;
-}) {
-  const canVerify = card.status === "draft" || card.status === "stale";
-  return (
-    <Stack gap={2}>
-      <Row gap={2} align="center" justify="between">
-        <Text variant="heading" numberOfLines={1} className="flex-1">
-          {card.name}
-        </Text>
-        <StatusChip
-          label={rateCardStatusLabel(card.status)}
-          tone={rateCardStatusTone(card.status)}
-          size="sm"
-        />
-      </Row>
-      {card.validFrom || card.validTo ? (
-        <Text
-          variant="bodySmall"
-          tone="muted"
-        >{`${card.validFrom ?? "—"} to ${card.validTo ?? "—"}`}</Text>
-      ) : null}
-      <Row gap={2} wrap>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="edit"
-          onPress={onEdit}
-          testID={`rate-card-${card.id}-edit`}
-        >
-          Edit
-        </Button>
-        {canVerify ? (
-          <Button
-            variant="highlight"
-            size="sm"
-            icon="check"
-            onPress={onVerify}
-            testID={`rate-card-${card.id}-verify`}
-          >
-            Verify
-          </Button>
-        ) : null}
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="trash"
-          accessibilityLabel={`Delete ${card.name}`}
-          onPress={onDelete}
-          testID={`rate-card-${card.id}-delete`}
-        />
-      </Row>
-    </Stack>
-  );
-}
-
 interface RateItemListProps {
   readonly card: RateCardView;
   readonly places: RateItemPlaces | undefined;
-  readonly onEdit: (item: RateItemView) => void;
-  readonly onDelete: (item: RateItemView) => void;
+  /** Absent on a retired card, whose items are read-only. */
+  readonly onEdit?: ((item: RateItemView) => void) | undefined;
+  readonly onDelete?: ((item: RateItemView) => void) | undefined;
 }
 
 /** The card's rate items, each with the room or venue it prices; a hint while it has none. */
@@ -157,32 +95,60 @@ function RateItemList({ card, places, onEdit, onDelete }: RateItemListProps) {
           key={item.id}
           item={item}
           places={places}
-          onEdit={() => onEdit(item)}
-          onDelete={() => onDelete(item)}
+          onEdit={onEdit ? () => onEdit(item) : undefined}
+          onDelete={onDelete ? () => onDelete(item) : undefined}
         />
       ))}
     </Stack>
   );
 }
 
-/** The card's rate items, with an action to add one. */
-function RateCardItems({ onAdd, ...list }: RateItemListProps & { readonly onAdd: () => void }) {
+/** The card's rate items, with an action to add one unless the card is retired. */
+function RateCardItems({ onAdd, ...list }: RateItemListProps & { readonly onAdd?: () => void }) {
   return (
     <Stack gap={3}>
       <Row justify="between" align="center">
         <Text variant="label">Items</Text>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={onAdd}
-          testID={`rate-card-${list.card.id}-add-item`}
-        >
-          Add item
-        </Button>
+        {onAdd ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="plus"
+            onPress={onAdd}
+            testID={`rate-card-${list.card.id}-add-item`}
+          >
+            Add item
+          </Button>
+        ) : null}
       </Row>
       <RateItemList {...list} />
     </Stack>
+  );
+}
+
+/** Duplicate for next season, and Retire (D-236): one open at a time. */
+function RateCardSeasonSheets({
+  hotelId,
+  card,
+  panel,
+}: {
+  readonly hotelId: string;
+  readonly card: RateCardView;
+  readonly panel: Panel;
+}) {
+  return (
+    <>
+      <RateCardDuplicateSheet
+        hotelId={hotelId}
+        card={panel.season === "duplicate" ? card : null}
+        onClose={() => panel.setSeason(null)}
+      />
+      <RateCardRetireSheet
+        hotelId={hotelId}
+        card={panel.season === "retire" ? card : null}
+        onClose={() => panel.setSeason(null)}
+      />
+    </>
   );
 }
 
@@ -211,6 +177,7 @@ function RateCardSheets({
         item={panel.itemEditing?.item ?? null}
         onClose={() => panel.setItemEditing(null)}
       />
+      <RateCardSeasonSheets hotelId={hotelId} card={card} panel={panel} />
       <VerifyCardSheet
         hotelId={hotelId}
         cardId={panel.verifying ? card.id : null}
@@ -249,9 +216,13 @@ export interface RateCardPanelProps {
   readonly places: RateItemPlaces | undefined;
 }
 
-/** One rate card: its header, its items, and the editors / verify / deletes it owns. */
+/**
+ * One rate card: its header, its items, and the editors, verify, season and remove sheets it owns. A
+ * retired card's items are read-only (D-236).
+ */
 export function RateCardPanel({ hotelId, card, places }: RateCardPanelProps) {
   const panel = useRateCardPanel(hotelId, card);
+  const editable = card.status !== "retired";
   return (
     <Card testID={`rate-card-panel-${card.id}`}>
       <Stack gap={4}>
@@ -259,14 +230,16 @@ export function RateCardPanel({ hotelId, card, places }: RateCardPanelProps) {
           card={card}
           onEdit={() => panel.setEditingCard({ card })}
           onVerify={() => panel.setVerifying(true)}
+          onDuplicate={() => panel.setSeason("duplicate")}
+          onRetire={() => panel.setSeason("retire")}
           onDelete={() => panel.setDeletingCard(true)}
         />
         <RateCardItems
           card={card}
           places={places}
-          onAdd={() => panel.setItemEditing({ item: null })}
-          onEdit={(item) => panel.setItemEditing({ item })}
-          onDelete={(item) => panel.setItemDeleting(item)}
+          onAdd={editable ? () => panel.setItemEditing({ item: null }) : undefined}
+          onEdit={editable ? (item) => panel.setItemEditing({ item }) : undefined}
+          onDelete={editable ? (item) => panel.setItemDeleting(item) : undefined}
         />
       </Stack>
       <RateCardSheets hotelId={hotelId} card={card} panel={panel} />

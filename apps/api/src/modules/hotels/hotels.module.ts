@@ -44,6 +44,12 @@ import { HotelInfoRequestsService } from "./hotel-info-requests.service.js";
 import { HotelRatesController } from "./hotel-rates.controller.js";
 import { HotelRatesRepository } from "./hotel-rates.repository.js";
 import { HotelRatesService } from "./hotel-rates.service.js";
+import { HotelClientPreviewController } from "./hotel-client-preview.controller.js";
+import { HotelClientPreviewRepository } from "./hotel-client-preview.repository.js";
+import { HotelClientPreviewService } from "./hotel-client-preview.service.js";
+import { HotelRateCardLifecycleController } from "./hotel-rate-card-lifecycle.controller.js";
+import { HotelRateCardLifecycleRepository } from "./hotel-rate-card-lifecycle.repository.js";
+import { HotelRateCardLifecycleService } from "./hotel-rate-card-lifecycle.service.js";
 import { HotelVerificationQueueController } from "./hotel-verification-queue.controller.js";
 import { HotelVerificationQueueRepository } from "./hotel-verification-queue.repository.js";
 import { HotelVerificationQueueService } from "./hotel-verification-queue.service.js";
@@ -105,6 +111,8 @@ import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
   imports: [NotificationModule, MediaModule, DocumentsModule],
   controllers: [
     HotelVerificationQueueController,
+    HotelRateCardLifecycleController,
+    HotelClientPreviewController,
     HotelsController,
     HotelsAdminController,
     HotelDemoSetController,
@@ -149,6 +157,10 @@ import { HotelFreshnessCounts } from "./hotel-freshness-counts.js";
     HotelRatesService,
     HotelVerificationQueueService,
     HotelVerificationQueueRepository,
+    HotelRateCardLifecycleService,
+    HotelRateCardLifecycleRepository,
+    HotelClientPreviewService,
+    HotelClientPreviewRepository,
     HotelRatesRepository,
     HotelReferencesService,
     HotelReferenceConsentService,

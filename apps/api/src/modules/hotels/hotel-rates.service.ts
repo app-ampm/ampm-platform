@@ -39,6 +39,7 @@ interface ItemPlace {
 }
 
 const NOT_BOTH = "An item is for a room category or a venue, not both";
+const RETIRED_READ_ONLY = "A retired rate card is read-only: duplicate it for a new season";
 
 const isId = (value: string | null | undefined): value is string => typeof value === "string";
 
@@ -93,7 +94,7 @@ export class HotelRatesService {
     patch: RateCardUpdateRequest,
     actorId: string,
   ): Promise<RateCardView> {
-    await this.requireCard(hotelId, cardId);
+    await this.requireCard(hotelId, cardId, true);
     await this.repo.updateCard(cardId, patch, actorId);
     await this.auditMutation("update", "hotel_rate_card", cardId, { updated: true });
     return this.getCard(hotelId, cardId);
@@ -140,7 +141,7 @@ export class HotelRatesService {
     request: RateItemCreateRequest,
     actorId: string,
   ): Promise<RateItemView> {
-    await this.requireCard(hotelId, cardId);
+    await this.requireCard(hotelId, cardId, true);
     await this.requireItemPlace(hotelId, request, request);
     return toRateItemView(await this.repo.createItem(cardId, request, actorId));
   }
@@ -251,12 +252,15 @@ export class HotelRatesService {
     if (problem) throw errors.conflict(problem);
   }
 
+  /** The card in this hotel; for a write to it or its items, one not retired (D-236: read-only). */
   private async requireCard(
     hotelId: string,
     cardId: string,
+    editable = false,
   ): Promise<{ id: string; status: string }> {
     const card = await this.repo.findCardInHotel(hotelId, cardId);
     if (!card) throw errors.notFound("No such rate card");
+    if (editable && card.status === "retired") throw errors.conflict(RETIRED_READ_ONLY);
     return card;
   }
 
@@ -265,7 +269,7 @@ export class HotelRatesService {
     cardId: string,
     itemId: string,
   ): Promise<{ roomCategoryId: string | null; venueId: string | null }> {
-    await this.requireCard(hotelId, cardId);
+    await this.requireCard(hotelId, cardId, true);
     const item = await this.repo.findItemInCard(cardId, itemId);
     if (!item) throw errors.notFound("No such rate item");
     return item;
