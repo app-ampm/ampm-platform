@@ -174,6 +174,8 @@ export {
   useVerifyRateCard,
   verificationsQueryKey,
 } from "./hooks/use-hotel-rates";
+// The verification queue across hotels and the bulk record (TW-24, D-235).
+export * from "./hooks/use-verification-queue";
 export {
   useAttachReferenceConsent,
   useCreateHotelReference,

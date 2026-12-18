@@ -3,20 +3,22 @@ import { useRouter } from "expo-router";
 
 import {
   useHotelInfoRequestsToReview,
+  useStaffAccess,
   useStaffHotels,
   type CursorListResult,
   type HotelInfoRequestsToReview,
 } from "@ampm/api-client";
-import type { HotelStaffView } from "@ampm/core";
+import type { HotelStaffFreshness, HotelStaffView } from "@ampm/core";
 import { Button, Screen, ScreenHeader } from "@ampm/ui";
 
 import { InviteHotelSheet } from "../hotel-info-requests/invite-hotel-sheet";
 import { RequestUpdatesSheet } from "../hotel-info-requests/request-updates-sheet";
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
 import { DemoHotelsButton } from "./demo-hotels-button";
+import { HotelCatalogueFilterRow } from "./hotel-catalogue-filter-row";
 import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
 import { HotelsBody } from "./hotels-list-body";
-import { staleQuery } from "./stale-rates-filter";
+import { useCatalogueFilters, type CatalogueFilterControls } from "./use-catalogue-filters";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
 import { useDestinationPermissions } from "./use-destination-permissions";
 
@@ -61,7 +63,24 @@ function RequestsLink({ onPress }: { readonly onPress: (() => void) | undefined 
   );
 }
 
+/** The way to TW-24, what needs re-checking, for a role that records verifications (glass). */
+function VerificationQueueLink({ onPress }: { readonly onPress: (() => void) | undefined }) {
+  if (!onPress) return null;
+  return (
+    <Button
+      variant="glass"
+      size="sm"
+      icon="check-circle"
+      onPress={onPress}
+      testID="hotel-verification-queue-link"
+    >
+      Verification queue
+    </Button>
+  );
+}
+
 interface ActionsProps {
+  readonly onOpenQueue: (() => void) | undefined;
   readonly onOpenRequests: (() => void) | undefined;
   readonly onOpenSaved: (() => void) | undefined;
   readonly onOpenDestinations: () => void;
@@ -110,6 +129,7 @@ function HotelsActions(props: ActionsProps) {
   return (
     <>
       <RequestsLink onPress={props.onOpenRequests} />
+      <VerificationQueueLink onPress={props.onOpenQueue} />
       <SavedByClientsLink onPress={props.onOpenSaved} />
       <DemoHotelsButton />
       <Button
@@ -153,12 +173,14 @@ function HotelsHeader({
   const router = useRouter();
   const { canReadSavedHotels } = useClientInterestPermissions();
   const { canRead: canReadRequests } = useInfoRequestPermissions();
+  const canRecord = useStaffAccess().can("hotels.verifications.create");
   return (
     <ScreenHeader
       eyebrow={eyebrow}
       title="Hotel catalogue"
       actions={
         <HotelsActions
+          onOpenQueue={canRecord ? () => router.push("/hotels-admin/verifications") : undefined}
           onOpenRequests={canReadRequests ? () => router.push("/hotels-admin/requests") : undefined}
           onOpenSaved={canReadSavedHotels ? () => router.push("/leads/saved-hotels") : undefined}
           onOpenDestinations={() => router.push("/hotels-admin/destinations")}
@@ -203,10 +225,40 @@ function useCatalogueSheets() {
   };
 }
 
+/** The filter row (TW-21) over the catalogue's state; a row opens its hotel. */
+function CatalogueBody({
+  hotels,
+  filters,
+}: {
+  readonly hotels: Hotels;
+  readonly filters: CatalogueFilterControls;
+}) {
+  const router = useRouter();
+  const onOpen = (hotel: HotelStaffView): void =>
+    router.push({ pathname: "/hotels-admin/[hotelId]", params: { hotelId: hotel.id } });
+  return (
+    <HotelsBody
+      hotels={hotels}
+      onOpen={onOpen}
+      freshness={filters.freshness}
+      filtered={filters.filtered}
+      onClear={filters.clear}
+      filterRow={
+        <HotelCatalogueFilterRow
+          filters={filters.filters}
+          onChange={filters.setFilters}
+          freshness={filters.freshness}
+          onFreshness={filters.setFreshness}
+        />
+      }
+    />
+  );
+}
+
 export interface HotelsListScreenProps {
   readonly tabBar?: ReactNode;
-  /** The `freshness=stale` search param: only the active hotels with a stale rate card. */
-  readonly staleOnly?: boolean;
+  /** The `freshness` search param (TW-21; the dashboard's card opens `stale`), or null for none. */
+  readonly freshness?: HotelStaffFreshness | null;
 }
 
 /**
@@ -221,12 +273,10 @@ export interface HotelsListScreenProps {
  *
  *   <HotelsListScreen tabBar={<AppTabBar />} />
  */
-export function HotelsListScreen({ tabBar, staleOnly = false }: HotelsListScreenProps) {
-  const router = useRouter();
-  const hotels = useStaffHotels(staleQuery(staleOnly));
+export function HotelsListScreen({ tabBar, freshness = null }: HotelsListScreenProps) {
+  const filters = useCatalogueFilters(freshness);
+  const hotels = useStaffHotels(filters.query);
   const sheets = useCatalogueSheets();
-  const open = (hotel: HotelStaffView): void =>
-    router.push({ pathname: "/hotels-admin/[hotelId]", params: { hotelId: hotel.id } });
   return (
     <Screen
       width="wide"
@@ -240,7 +290,7 @@ export function HotelsListScreen({ tabBar, staleOnly = false }: HotelsListScreen
         />
       }
     >
-      <HotelsBody hotels={hotels} onOpen={open} staleOnly={staleOnly} />
+      <CatalogueBody hotels={hotels} filters={filters} />
       <HotelProfileEditSheet
         open={sheets.creating}
         hotel={null}

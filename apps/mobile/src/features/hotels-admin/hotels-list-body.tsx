@@ -1,12 +1,13 @@
+import type { ReactNode } from "react";
+
 import type { CursorListResult } from "@ampm/api-client";
-import type { HotelStaffView } from "@ampm/core";
+import type { HotelStaffFreshness, HotelStaffView } from "@ampm/core";
 import { Card, DataTable, EmptyState, LoadMore, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { hotelRowSummary } from "./hotels-admin.format";
 import { useHotelColumns } from "./hotels-table.columns";
-import { StaleRatesFilter } from "./stale-rates-filter";
 
 type Hotels = CursorListResult<HotelStaffView>;
 
@@ -63,11 +64,47 @@ function HotelsLoaded({ hotels, onOpen }: BodyProps) {
   );
 }
 
-/**
- * The catalogue's body: its loading rows, error, empty state (none yet, or none with stale rates under
- * that filter), or the table with its next-page footer.
- */
-function HotelsState({ hotels, onOpen, staleOnly }: BodyProps & { readonly staleOnly: boolean }) {
+/** The catalogue's filters as they stand, for its empty state. */
+interface FilterState {
+  readonly freshness: HotelStaffFreshness | null;
+  /** Any filter set, the freshness included. */
+  readonly filtered: boolean;
+  readonly onClear: () => void;
+}
+
+/** Nothing to list: none with stale rates, none matching the filters, or none yet. */
+function HotelsEmpty({ freshness, filtered, onClear }: FilterState) {
+  if (freshness === "stale") {
+    return (
+      <EmptyState
+        icon="map"
+        title="No stale rates"
+        description="Every active hotel's rate cards are within their verification age."
+      />
+    );
+  }
+  if (filtered) {
+    return (
+      <EmptyState
+        icon="map"
+        title="No hotels match"
+        description="Change or clear the filters to see more of the catalogue."
+        action={{ label: "Clear filters", onPress: onClear }}
+        testID="hotels-none-match"
+      />
+    );
+  }
+  return (
+    <EmptyState
+      icon="map"
+      title="No hotels yet"
+      description="Hotels appear here once they are added to the catalogue."
+    />
+  );
+}
+
+/** The catalogue's body: its loading rows, error, empty state, or the table with its next page. */
+function HotelsState({ hotels, onOpen, ...filters }: BodyProps & FilterState) {
   const goToSignIn = useGoToSignIn();
   if (hotels.isPending) return <HotelsLoading />;
   if (hotels.isError) {
@@ -83,32 +120,18 @@ function HotelsState({ hotels, onOpen, staleOnly }: BodyProps & { readonly stale
       />
     );
   }
-  if (hotels.items.length === 0 && staleOnly) {
-    return (
-      <EmptyState
-        icon="map"
-        title="No stale rates"
-        description="Every active hotel's rate cards are within their verification age."
-      />
-    );
-  }
-  if (hotels.items.length === 0) {
-    return (
-      <EmptyState
-        icon="map"
-        title="No hotels yet"
-        description="Hotels appear here once they are added to the catalogue."
-      />
-    );
-  }
+  if (hotels.items.length === 0) return <HotelsEmpty {...filters} />;
   return <HotelsLoaded hotels={hotels} onOpen={onOpen} />;
 }
 
-/** The stale-rates chip while that filter is on (D-233), then the catalogue's state. */
-export function HotelsBody(props: BodyProps & { readonly staleOnly: boolean }) {
+/** The filter row (TW-21), then the catalogue's state. */
+export function HotelsBody({
+  filterRow,
+  ...props
+}: BodyProps & FilterState & { readonly filterRow: ReactNode }) {
   return (
     <Stack gap={4}>
-      <StaleRatesFilter on={props.staleOnly} />
+      {filterRow}
       <HotelsState {...props} />
     </Stack>
   );
