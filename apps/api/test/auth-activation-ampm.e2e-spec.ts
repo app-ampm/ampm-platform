@@ -79,7 +79,7 @@ describe("Activation link route under the ampm provider (e2e)", () => {
       await vi.waitFor(() => expect(sent.some((d) => d.templateKey === "staff.invite")).toBe(true));
       const mail = sent.find((d) => d.templateKey === "staff.invite");
       const text = mail?.content.kind === "email" ? mail.content.text : "";
-      return /activate\?token=([^\s]+)/.exec(text)?.[1] ?? "";
+      return /activate#token=([^\s]+)/.exec(text)?.[1] ?? "";
     };
     return { inviteLink, stop: () => spy.mockRestore() };
   }

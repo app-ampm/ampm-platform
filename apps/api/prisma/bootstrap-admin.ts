@@ -7,7 +7,7 @@
  *
  * @example
  * const outcome = await bootstrapSuperAdmin(prisma, { email, name, superAdminRoleId });
- * if (outcome.kind === "invited") deliver(`${WEB_APP_URL}/activate?token=${outcome.inviteToken}`);
+ * if (outcome.kind === "invited") deliver(`${WEB_APP_URL}/activate#token=${outcome.inviteToken}`);
  */
 import type { Prisma, PrismaClient } from "../src/generated/prisma/client.js";
 import { issueInviteToken } from "../src/identity/auth-token.service.js";

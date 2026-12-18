@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { DEVICE_ID_HEADER, deviceId } from "@ampm/core";
 import type { NextFunction, Request, Response } from "express";
 
 import { requestContext } from "./request-context.js";
@@ -22,7 +23,15 @@ export function requestContextMiddleware(req: Request, res: Response, next: Next
   const incoming = req.header("x-request-id");
   const requestId = incoming && REQUEST_ID.test(incoming) ? incoming : randomUUID();
   res.setHeader("x-request-id", requestId);
-  requestContext.run({ requestId, ip: req.ip ?? null, principal: null, access: null }, () =>
-    next(),
+  const device = deviceId.safeParse(req.header(DEVICE_ID_HEADER));
+  const userAgent = req.header("user-agent")?.slice(0, 512);
+  const context = { requestId, ip: req.ip ?? null, principal: null, access: null };
+  requestContext.run(
+    {
+      ...context,
+      ...(device.success ? { deviceId: device.data } : {}),
+      ...(userAgent ? { userAgent } : {}),
+    },
+    () => next(),
   );
 }

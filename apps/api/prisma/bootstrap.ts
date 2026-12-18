@@ -67,7 +67,7 @@ async function main(): Promise<void> {
     `bootstrap: ${outcome.created ? "invited" : "re-invited"} the first Super Admin; ` +
       "the link is single-use and expires in 7 days\n",
   );
-  process.stdout.write(`${webAppUrl}/activate?token=${encodeURIComponent(outcome.inviteToken)}\n`);
+  process.stdout.write(`${webAppUrl}/activate#token=${encodeURIComponent(outcome.inviteToken)}\n`);
 }
 
 try {

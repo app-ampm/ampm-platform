@@ -67,7 +67,7 @@ describe("Staff sign-in (e2e)", () => {
       await vi.waitFor(() => expect(sent.some((d) => d.templateKey === template)).toBe(true));
       const mail = sent.find((d) => d.templateKey === template);
       const text = mail?.content.kind === "email" ? mail.content.text : "";
-      return new RegExp(`${path}\\?token=([^\\s]+)`).exec(text)?.[1] ?? "";
+      return new RegExp(`${path}#token=([^\\s]+)`).exec(text)?.[1] ?? "";
     };
     return { linkIn, stop: () => spy.mockRestore() };
   }

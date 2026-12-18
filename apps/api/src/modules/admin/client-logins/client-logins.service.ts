@@ -240,7 +240,7 @@ export class ClientLoginsService {
       entityId: userId,
       variables: {
         name,
-        activationUrl: `${this.env.WEB_APP_URL}/activate?token=${encodeURIComponent(inviteToken)}`,
+        activationUrl: `${this.env.WEB_APP_URL}/activate#token=${encodeURIComponent(inviteToken)}`,
       },
     });
   }

@@ -26,6 +26,12 @@ export interface RequestContext {
   readonly ip: string | null;
   principal: Principal | null;
   access: Access | null;
+  /** The app's device id from `x-ampm-device`, when well formed (D-232); never an identity on its own. */
+  readonly deviceId?: string;
+  /** The User-Agent, cut to 512 characters: the new-device notice names the device from it. */
+  readonly userAgent?: string;
+  /** A device id a sign-in made because the request carried none; the sign-in answer hands it back. */
+  issuedDeviceId?: string;
   /** The `jti` of the access token AuthGuard verified: the session that sign-out ends (D-142). */
   tokenId?: string;
   /**

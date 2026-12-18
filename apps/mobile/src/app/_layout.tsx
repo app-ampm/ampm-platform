@@ -22,6 +22,7 @@ import { ThemeProvider, ToastProvider } from "@ampm/ui";
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
+import { DEVICE_IDS } from "@/lib/device-id";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
@@ -61,7 +62,11 @@ export default function RootLayout() {
   if (!ready || !restored) return null;
 
   return (
-    <ApiProvider baseUrl={env.EXPO_PUBLIC_API_URL} getAccessToken={getAccessToken}>
+    <ApiProvider
+      baseUrl={env.EXPO_PUBLIC_API_URL}
+      getAccessToken={getAccessToken}
+      deviceIds={DEVICE_IDS}
+    >
       {/* Peacock Night is dark only: light status-bar content over the midnight canvas. */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />

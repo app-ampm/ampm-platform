@@ -62,7 +62,7 @@ export class PasswordResetService {
         entityId: user.id,
         variables: {
           name: user.name,
-          resetUrl: `${this.env.WEB_APP_URL}/reset-password?token=${encodeURIComponent(raw)}`,
+          resetUrl: `${this.env.WEB_APP_URL}/reset-password#token=${encodeURIComponent(raw)}`,
         },
       });
     }

@@ -4,7 +4,7 @@
  */
 
 export { createApiClient, isUnwordedFailure, retryAfterSecondsOf } from "./client";
-export type { ApiClient, ApiClientOptions, RequestOptions } from "./client";
+export type { ApiClient, ApiClientOptions, DeviceIdStore, RequestOptions } from "./client";
 export { ApiProvider, createQueryClient, useApiClient } from "./provider";
 export type { ApiProviderProps, QueryClientOptions } from "./provider";
 export { useMediaUrl } from "./hooks/use-media-url";

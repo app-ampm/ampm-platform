@@ -6,6 +6,7 @@ import { SIGN_IN_KEYS, type SignInKeys } from "../../identity/sign-in-keys.js";
 import { PrincipalService } from "../../policy/principal.service.js";
 import { SessionService } from "../../policy/session.service.js";
 import type { CredentialRecord } from "./credentials.repository.js";
+import { NewDeviceNotices } from "./new-device-notice.service.js";
 
 /**
  * How long a staff access token lives. The server-side session (D-033) also ends after 12 hours idle
@@ -32,7 +33,10 @@ export type GrantTtl =
   typeof STAFF_TOKEN_TTL | typeof CLIENT_TOKEN_TTL | typeof UNREMEMBERED_CLIENT_TOKEN_TTL;
 
 /** The fields a grant needs: who the token is for, and the subject it carries. */
-export type GrantUser = Pick<CredentialRecord, "id" | "name" | "email" | "identitySubject">;
+export type GrantUser = Pick<
+  CredentialRecord,
+  "id" | "name" | "email" | "identitySubject" | "userType"
+>;
 
 /**
  * Completes a sign-in (D-142): mints the access token and opens its server-side session at once, the
@@ -49,6 +53,7 @@ export class SignInGrants {
     @Inject(SIGN_IN_KEYS) private readonly keys: SignInKeys,
     private readonly principals: PrincipalService,
     private readonly sessions: SessionService,
+    private readonly devices: NewDeviceNotices,
   ) {}
 
   async grant(
@@ -67,6 +72,7 @@ export class SignInGrants {
     const store = requestContext.get();
     if (store) store.principal = principal;
     await this.sessions.touch(verified, principal, now);
+    await this.devices.signedIn(user, now);
     return { accessToken, user: { id: user.id, name: user.name, email: user.email } };
   }
 }

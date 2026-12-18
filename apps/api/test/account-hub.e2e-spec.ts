@@ -243,7 +243,7 @@ describe("Client account hub (e2e)", () => {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
     expect(user).toMatchObject({ userType: "client", status: "invited" });
     expect(await prisma.authToken.count({ where: { userId, purpose: "invite" } })).toBe(1);
-    expect(JSON.stringify(res.body)).not.toContain("activate?token=");
+    expect(JSON.stringify(res.body)).not.toContain("activate#token=");
   });
 
   it("refuses an invite to an email that already signs in, and adds nothing", async () => {

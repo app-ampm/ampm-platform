@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { istDateTime } from "../../common/ist-time.js";
 
 /*
  * A hotel information request's link (D-188 §4): `hfl_` and the base64url of 32 random bytes, stored
@@ -56,16 +57,6 @@ export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS);
 }
 
-const IST = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Kolkata",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
 /**
  * A link's expiry as the email states it: the date and time in India, where AMPM's hotels are, with the
  * zone named so a hotel elsewhere can tell.
@@ -74,7 +65,5 @@ const IST = new Intl.DateTimeFormat("en-GB", {
  * expiryForEmail(new Date("2026-12-24T10:00:00Z")); // "24 December 2026, 15:30 IST"
  */
 export function expiryForEmail(expiresAt: Date): string {
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    IST.formatToParts(expiresAt).find((entry) => entry.type === type)?.value ?? "";
-  return `${part("day")} ${part("month")} ${part("year")}, ${part("hour")}:${part("minute")} IST`;
+  return istDateTime(expiresAt);
 }

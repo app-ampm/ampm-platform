@@ -53,7 +53,8 @@ describe("A contact's invite link on a test build (e2e)", () => {
   const as = async (subject: string) => `Bearer ${await mint(subject)}`;
   const linkUrl = (contactId: string) =>
     `/crm/accounts/${accountId}/contacts/${contactId}/invite-link`;
-  const tokenOf = (activationUrl: string) => new URL(activationUrl).searchParams.get("token") ?? "";
+  const tokenOf = (activationUrl: string) =>
+    new URLSearchParams(new URL(activationUrl).hash.slice(1)).get("token") ?? "";
 
   beforeAll(async () => {
     ({ app, mint } = await startApi());
@@ -141,7 +142,7 @@ describe("A contact's invite link on a test build (e2e)", () => {
       .set("authorization", await as("local:sm"))
       .expect(200);
     const activationUrl = second.body.data.activationUrl as string;
-    expect(activationUrl).toMatch(/\/activate\?token=/);
+    expect(activationUrl).toMatch(/\/activate#token=/);
 
     // Only the newest link works: the earlier one was retired when this one was issued.
     await http()

@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Post } from "@nestjs/common";
+import { Controller, HttpCode, Post, UseInterceptors } from "@nestjs/common";
 import {
   clientActivationConfirmRequest,
   clientCodeRequest,
@@ -18,6 +18,7 @@ import { ZodBody } from "../../common/zod.js";
 import { AuditExempt, Public, SelfAudited } from "../../policy/decorators.js";
 import { ClientActivationService } from "./client-activation.service.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
+import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 const MINUTE = 60_000;
 
@@ -26,6 +27,7 @@ const MINUTE = 60_000;
  * per client address here, on top of the per-number limits and the per-code tries in the services.
  */
 @Controller("auth")
+@UseInterceptors(IssuedDeviceIdInterceptor)
 export class ClientSignInController {
   constructor(
     private readonly signIns: ClientSignInService,

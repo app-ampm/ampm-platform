@@ -67,7 +67,7 @@ describe("AccountContactsService.inviteLink (test builds only)", () => {
   it("reissues an invited login's link in one transaction and audits it without the token", async () => {
     const { service, issueInvite, record } = harness();
     await expect(service.inviteLink("account-1", "contact-1")).resolves.toEqual({
-      activationUrl: "https://app.example.test/activate?token=change-me%2Binvite",
+      activationUrl: "https://app.example.test/activate#token=change-me%2Binvite",
     });
     expect(issueInvite).toHaveBeenCalledWith("user-1", TX);
     expect(record).toHaveBeenCalledWith(
