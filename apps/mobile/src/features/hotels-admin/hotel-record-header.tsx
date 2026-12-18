@@ -35,19 +35,37 @@ function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
       }
     },
     back: (): void => router.dismissTo("/hotels-admin"),
+    preview: (): void =>
+      router.push({ pathname: "/hotels-admin/[hotelId]/preview", params: { hotelId } }),
   };
 }
 
-/** The record's actions: Edit profile once the hotel has loaded, then the page's own. */
+/**
+ * The record's actions: once the hotel has loaded, Preview as client (D-236) and Edit profile; then the
+ * page's own.
+ */
 function RecordActions({
   onEdit,
+  onPreview,
   actions,
 }: {
   readonly onEdit: (() => void) | undefined;
+  readonly onPreview: (() => void) | undefined;
   readonly actions: ReactNode;
 }) {
   return (
     <>
+      {onPreview ? (
+        <Button
+          variant="glass"
+          size="sm"
+          icon="eye"
+          onPress={onPreview}
+          testID="hotel-preview-as-client"
+        >
+          Preview as client
+        </Button>
+      ) : null}
       {onEdit ? (
         <Button
           variant="secondary"
@@ -87,7 +105,13 @@ export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRec
         onBack={navigation.back}
         backLabel="Back to hotels"
         actions={
-          onEdit || actions ? <RecordActions onEdit={onEdit} actions={actions} /> : undefined
+          onEdit || actions ? (
+            <RecordActions
+              onEdit={onEdit}
+              onPreview={hotel ? navigation.preview : undefined}
+              actions={actions}
+            />
+          ) : undefined
         }
       />
       <SegmentedControl

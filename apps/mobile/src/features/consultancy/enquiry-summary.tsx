@@ -14,7 +14,14 @@ import { BARE_CARD, useInDetailPanel } from "./enquiry-surface";
  * desktop panel it has no frame of its own and opens with the panel's head (name, stay, chip). The
  * same elements at both, so an open note editor survives the window crossing 1024.
  */
-export function EnquirySummary({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView }) {
+export function EnquirySummary({
+  enquiry,
+  readOnly = false,
+}: {
+  readonly enquiry: HotelEnquiryClientDetailView;
+  /** Staff previewing the client's view (D-236): nothing to edit. */
+  readonly readOnly?: boolean | undefined;
+}) {
   const inPanel = useInDetailPanel();
   const step = enquiryStep(enquiry);
   return (
@@ -35,7 +42,7 @@ export function EnquirySummary({ enquiry }: { readonly enquiry: HotelEnquiryClie
         {step === null ? null : (
           <Stepper steps={ENQUIRY_STEPS} current={step} testID="enquiry-stepper" />
         )}
-        <EnquiryAbout enquiry={enquiry} />
+        <EnquiryAbout enquiry={enquiry} readOnly={readOnly} />
       </Stack>
     </Card>
   );

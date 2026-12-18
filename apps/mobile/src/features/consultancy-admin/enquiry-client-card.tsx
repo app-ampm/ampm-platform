@@ -12,7 +12,7 @@ import { useSectionCard } from "./use-section-card";
 
 type Enquiry = Pick<
   HotelEnquiryStaffDetailView,
-  "accountId" | "accountName" | "requestedByUserId" | "contactPreference"
+  "id" | "accountId" | "accountName" | "requestedByUserId" | "contactPreference"
 >;
 
 /** The person who sent the request: their own contact row, else the account's decision maker. */
@@ -24,6 +24,37 @@ export function requesterContact(
     contacts.find((contact) => contact.userId === requestedByUserId) ??
     contacts.find((contact) => contact.isDecisionMaker) ??
     contacts[0]
+  );
+}
+
+/**
+ * Preview as client (D-236): the enquiry as the client's own view shows it; then the way into the
+ * account, once the CRM has let this role read it.
+ */
+function ClientCardActions({
+  onPreview,
+  onOpenAccount,
+}: {
+  readonly onPreview: () => void;
+  readonly onOpenAccount: (() => void) | undefined;
+}) {
+  return (
+    <Row gap={2} wrap>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon="eye"
+        onPress={onPreview}
+        testID="enquiry-preview-as-client"
+      >
+        Preview as client
+      </Button>
+      {onOpenAccount ? (
+        <Button variant="secondary" size="sm" iconEnd="arrow-right" onPress={onOpenAccount}>
+          Open client account
+        </Button>
+      ) : null}
+    </Row>
   );
 }
 
@@ -46,6 +77,8 @@ export function EnquiryClientCard({ enquiry }: { readonly enquiry: Enquiry }) {
       pathname: "/leads/accounts/[accountId]",
       params: { accountId: enquiry.accountId },
     });
+  const preview = (): void =>
+    router.push({ pathname: "/enquiries/[id]/preview", params: { id: enquiry.id } });
   return (
     <Card tone={card.tone} className={card.className} testID="enquiry-client-card">
       <Stack gap={4}>
@@ -57,13 +90,10 @@ export function EnquiryClientCard({ enquiry }: { readonly enquiry: Enquiry }) {
         {enquiry.contactPreference ? (
           <ContactLine icon="message" label="Prefers" value={enquiry.contactPreference} />
         ) : null}
-        {account.isSuccess ? (
-          <Row justify="start">
-            <Button variant="secondary" size="sm" iconEnd="arrow-right" onPress={openAccount}>
-              Open client account
-            </Button>
-          </Row>
-        ) : null}
+        <ClientCardActions
+          onPreview={preview}
+          onOpenAccount={account.isSuccess ? openAccount : undefined}
+        />
       </Stack>
     </Card>
   );

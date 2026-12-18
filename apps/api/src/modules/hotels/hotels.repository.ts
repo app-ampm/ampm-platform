@@ -44,7 +44,7 @@ const HOTEL_SELECT = {
  * backing verification's date (AC-04). The RESTRICTED card fields (source, internal_notes) are never
  * selected; draft and retired cards are excluded, so nothing unpublished reaches a client.
  */
-const DETAIL_HOTEL_SELECT = {
+export const DETAIL_HOTEL_SELECT = {
   ...HOTEL_SELECT,
   // The curated hotel-level amenity list (B14). Detail-only — the list/card/compare/saved paths stay lean.
   facilities: true,

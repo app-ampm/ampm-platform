@@ -176,6 +176,8 @@ export {
 } from "./hooks/use-hotel-rates";
 // The verification queue across hotels and the bulk record (TW-24, D-235).
 export * from "./hooks/use-verification-queue";
+export * from "./hooks/use-rate-card-season";
+export * from "./hooks/use-client-preview";
 export {
   useAttachReferenceConsent,
   useCreateHotelReference,

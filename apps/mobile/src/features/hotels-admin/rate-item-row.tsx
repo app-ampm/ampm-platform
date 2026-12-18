@@ -7,8 +7,9 @@ export interface RateItemRowProps {
   readonly item: RateItemView;
   /** The hotel's live rooms and venues, which name what an item prices; undefined until it loads. */
   readonly places: RateItemPlaces | undefined;
-  readonly onEdit: () => void;
-  readonly onDelete: () => void;
+  /** Absent on a retired card, whose items are read-only: the row then has no actions. */
+  readonly onEdit?: (() => void) | undefined;
+  readonly onDelete?: (() => void) | undefined;
 }
 
 /**
@@ -58,24 +59,26 @@ export function RateItemRow({ item, places, onEdit, onDelete }: RateItemRowProps
         </Row>
         <RateItemPrice item={item} />
       </Stack>
-      <Row gap={1}>
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="edit"
-          accessibilityLabel={`Edit ${spoken}`}
-          onPress={onEdit}
-          testID={`rate-item-${item.id}-edit`}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="trash"
-          accessibilityLabel={`Delete ${spoken}`}
-          onPress={onDelete}
-          testID={`rate-item-${item.id}-delete`}
-        />
-      </Row>
+      {onEdit && onDelete ? (
+        <Row gap={1}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="edit"
+            accessibilityLabel={`Edit ${spoken}`}
+            onPress={onEdit}
+            testID={`rate-item-${item.id}-edit`}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="trash"
+            accessibilityLabel={`Delete ${spoken}`}
+            onPress={onDelete}
+            testID={`rate-item-${item.id}-delete`}
+          />
+        </Row>
+      ) : null}
     </Row>
   );
 }
