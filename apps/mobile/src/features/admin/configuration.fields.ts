@@ -134,14 +134,14 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       label: "Privacy notice version",
       kind: "text",
       maxLength: 32,
-      help: "Change it when AMPM publishes a new privacy notice: everyone is asked to accept it at their next visit.",
+      help: "Publishing a privacy notice in Legal texts sets this. Everyone whose acceptance is behind it is asked to accept at their next visit.",
     },
     {
       path: "terms",
       label: "Terms version",
       kind: "text",
       maxLength: 32,
-      help: "Change it when AMPM publishes new terms: everyone is asked to accept them at their next visit.",
+      help: "Publishing terms in Legal texts sets this. Everyone whose acceptance is behind it is asked to accept at their next visit.",
     },
   ],
   "demo.catalogue": [

@@ -17,6 +17,7 @@ describe("site footer on every page but home (W2–W6, W8)", () => {
   it("sends privacy and terms to their own pages, with no placeholder in the footer", () => {
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
+    expect(html).toContain('href="/refunds"');
     expect(html).not.toContain("before the site launches");
   });
 
@@ -71,6 +72,7 @@ describe("site footer on the home page (W1, W8)", () => {
     expect(html).toContain("© 2026 AMPM");
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
+    expect(html).toContain('href="/refunds"');
     expect(html).toContain('href="http://localhost:8082/sign-in"');
   });
 });

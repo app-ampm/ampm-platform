@@ -29,6 +29,9 @@ export const SITE_COPY = {
   termsHeading: "Terms of use",
   termsTitle: "Terms of use · AMPM",
   termsPlaceholder: "AMPM publishes its terms of use here before the site launches.",
+  refunds: "Refunds",
+  refundsTitle: "Refunds · AMPM",
+  refundsDescription: "AMPM's hotel discovery subscription is not refundable.",
   instagram: "Instagram",
   copyright: "© 2026 AMPM",
 } as const;

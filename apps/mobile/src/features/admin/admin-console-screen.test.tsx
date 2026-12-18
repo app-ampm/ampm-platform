@@ -59,8 +59,8 @@ describe("AdminConsoleScreen arrangement", () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     const grid = screen.getByTestId("admin-sections-grid");
     expect(screen.queryByTestId("admin-sections")).toBeNull();
-    expect(within(grid).getAllByRole("button")).toHaveLength(11);
-    // Five rows of two, then the eleventh alone.
+    expect(within(grid).getAllByRole("button")).toHaveLength(12);
+    // Six rows of two.
     expect(grid.children).toHaveLength(6);
     const roles = screen.getByLabelText(
       "Roles and permissions: every role and exactly what it can do",

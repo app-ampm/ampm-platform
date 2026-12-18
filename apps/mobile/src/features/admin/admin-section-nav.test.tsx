@@ -43,6 +43,7 @@ describe("AdminSectionNav (T12)", () => {
       "Templates",
       "Configuration",
       "Reference data",
+      "Legal texts",
       "Audit log",
       "Documents",
       "Contributors",

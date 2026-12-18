@@ -17,6 +17,7 @@ export const SITE_PAGES = [
   "/contact",
   "/privacy",
   "/terms",
+  "/refunds",
 ] as const;
 
 /**
