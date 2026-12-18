@@ -84,7 +84,7 @@ export class AccountInviteService {
   }
 
   private activationUrl(inviteToken: string): string {
-    return `${this.env.WEB_APP_URL}/activate?token=${encodeURIComponent(inviteToken)}`;
+    return `${this.env.WEB_APP_URL}/activate#token=${encodeURIComponent(inviteToken)}`;
   }
 
   private async deliver(userId: string, name: string, inviteToken: string): Promise<boolean> {

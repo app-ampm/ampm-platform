@@ -51,10 +51,10 @@ export interface ApiProviderProps extends ApiClientOptions {
 }
 
 export function ApiProvider({ children, queryClient, ...options }: ApiProviderProps) {
-  const { baseUrl, getAccessToken, fetch: fetchImpl } = options;
+  const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds } = options;
   const client = useMemo(
-    () => createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl }),
-    [baseUrl, getAccessToken, fetchImpl],
+    () => createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl, deviceIds }),
+    [baseUrl, getAccessToken, fetchImpl, deviceIds],
   );
   const connection = useMemo(() => ({ baseUrl, getAccessToken }), [baseUrl, getAccessToken]);
   const queries = useMemo(() => queryClient ?? createQueryClient(), [queryClient]);

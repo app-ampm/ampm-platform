@@ -1,15 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { ResetPasswordScreen } from "@/features/auth/reset-password-screen";
+import { useLinkToken } from "@/features/auth/use-link-token";
 
-/** The link token; a repeated or blank `token` counts as the first non-blank one. */
-function tokenOf(value: string | string[] | undefined): string | undefined {
-  const values = Array.isArray(value) ? value : [value];
-  return values.map((token) => token?.trim()).find((token) => Boolean(token));
-}
-
-/** `/reset-password?token=…`, the link in the password-reset email (D-142). Reachable signed out. */
+/** `/reset-password#token=…` (`?token=…` before D-232), the link in the password-reset email (D-142). Reachable signed out. */
 export default function ResetPasswordRoute() {
-  const { token } = useLocalSearchParams<{ token?: string | string[] }>();
-  return <ResetPasswordScreen token={tokenOf(token)} />;
+  const token = useLinkToken(useLocalSearchParams<{ token?: string | string[] }>().token);
+  return <ResetPasswordScreen token={token} />;
 }

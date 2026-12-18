@@ -1,5 +1,6 @@
 import type { NestApplicationOptions } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import { DEVICE_ID_HEADER } from "@ampm/core";
 import type { NextFunction, Request, Response } from "express";
 
 import { answerParserRefusal } from "./common/app-error.filter.js";
@@ -29,7 +30,7 @@ export const HTTP_APP_OPTIONS = {
 } as const satisfies NestApplicationOptions;
 
 /** The headers a web portal may read from an API response: the request id, and a busy answer's wait. */
-const EXPOSED_HEADERS = ["x-request-id", "retry-after"];
+const EXPOSED_HEADERS = ["x-request-id", "retry-after", DEVICE_ID_HEADER];
 
 /** CORS as app.enableCors takes it, with the fields the API sets. */
 export interface ApiCorsOptions {
@@ -57,7 +58,7 @@ export function corsOptions(env: Pick<Env, "CORS_ORIGINS" | "NODE_ENV">): ApiCor
   return {
     origin: origins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["authorization", "content-type", "x-request-id"],
+    allowedHeaders: ["authorization", "content-type", "x-request-id", DEVICE_ID_HEADER],
     exposedHeaders: [...EXPOSED_HEADERS],
     maxAge: 600,
   };

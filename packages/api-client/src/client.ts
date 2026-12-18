@@ -1,5 +1,7 @@
 import {
   AppError,
+  DEVICE_ID_HEADER,
+  deviceId,
   errors,
   isApiFailure,
   MAX_RETRY_AFTER_SECONDS,
@@ -13,6 +15,19 @@ export interface ApiClientOptions {
   /** The current access token, or null when signed out. */
   readonly getAccessToken?: (() => Promise<string | null> | string | null) | undefined;
   readonly fetch?: typeof fetch | undefined;
+  /**
+   * Where the app keeps its device id (D-232): sent on every request, sign-ins included, and replaced by
+   * one the API hands back in `x-ampm-device` (a sign-in that sent none gets one).
+   *
+   *   createApiClient({ baseUrl, deviceIds: { read: readDeviceId, keep: keepDeviceId } })
+   */
+  readonly deviceIds?: DeviceIdStore | undefined;
+}
+
+/** The app's device id store: what it holds now, and keeping a new one. */
+export interface DeviceIdStore {
+  readonly read: () => Promise<string | null> | string | null;
+  readonly keep: (id: string) => Promise<void> | void;
 }
 
 export interface RequestOptions<T> {
@@ -211,6 +226,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     accessToken?: string,
   ): Promise<Record<string, string>> {
     const headers: Record<string, string> = { accept: "application/json", ...extra };
+    const device = options.deviceIds ? await options.deviceIds.read() : null;
+    if (device) headers[DEVICE_ID_HEADER] = device;
     if (anonymous) return headers;
     const token = accessToken ?? (options.getAccessToken ? await options.getAccessToken() : null);
     if (token) headers["authorization"] = `Bearer ${token}`;
@@ -225,6 +242,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     } catch {
       throw errors.network();
     }
+    const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
+    if (issued.success && options.deviceIds) await options.deviceIds.keep(issued.data);
     const envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
     const retryAfter = response.headers.get("retry-after");
     return settle({ ok: response.ok, status: response.status, retryAfter, envelope }, schema);

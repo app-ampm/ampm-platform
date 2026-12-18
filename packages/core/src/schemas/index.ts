@@ -5,6 +5,8 @@ export * from "./audit-log";
 export * from "./admin-roles";
 export * from "./permission-sets";
 export * from "./config";
+export * from "./device";
+export * from "./notification-templates";
 export * from "./auth";
 export * from "./sign-in";
 export * from "./legal-consent"; // privacy and terms acceptance, the versions in force (D-231)

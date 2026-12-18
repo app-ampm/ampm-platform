@@ -7,13 +7,14 @@ describe("the HTTP settings main.ts and the e2e suite share", () => {
     expect(HTTP_APP_OPTIONS).toEqual({ rawBody: true, bodyParser: false });
   });
 
-  it("lets the web portals read the request id and a busy answer's Retry-After (D-187)", () => {
+  it("lets the web portals read the request id, a busy answer's Retry-After (D-187) and an issued device id (D-232)", () => {
     const options = corsOptions({
       CORS_ORIGINS: ["https://app.example.test"],
       NODE_ENV: "production",
     });
     expect(options.origin).toEqual(["https://app.example.test"]);
-    expect(options.exposedHeaders).toEqual(["x-request-id", "retry-after"]);
+    expect(options.exposedHeaders).toEqual(["x-request-id", "retry-after", "x-ampm-device"]);
+    expect(options.allowedHeaders).toContain("x-ampm-device");
   });
 
   it("allows the local Metro and Next origins in development when none are configured", () => {

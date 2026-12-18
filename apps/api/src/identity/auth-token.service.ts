@@ -54,7 +54,7 @@ export interface LiveToken {
  * (prisma/bootstrap.ts) mints exactly the token the app accepts at activation.
  *
  * @example
- * const raw = await issueInviteToken(tx, user.id); // deliver `${WEB_APP_URL}/activate?token=${raw}`
+ * const raw = await issueInviteToken(tx, user.id); // deliver `${WEB_APP_URL}/activate#token=${raw}`
  */
 export async function issueInviteToken(
   client: Prisma.TransactionClient,

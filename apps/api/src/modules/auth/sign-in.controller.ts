@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Post } from "@nestjs/common";
+import { Controller, HttpCode, Post, UseInterceptors } from "@nestjs/common";
 import {
   activationConfirmRequest,
   activationPasswordRequest,
@@ -28,6 +28,7 @@ import { AuditExempt, Public, SelfAudited } from "../../policy/decorators.js";
 import { PasswordResetService } from "./password-reset.service.js";
 import { StaffActivationService } from "./staff-activation.service.js";
 import { StaffSignInService } from "./staff-sign-in.service.js";
+import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 const MINUTE = 60_000;
 
@@ -39,6 +40,7 @@ const MINUTE = 60_000;
  * Sign-out is capped per account and fails open: ending a session must always work.
  */
 @Controller("auth")
+@UseInterceptors(IssuedDeviceIdInterceptor)
 export class SignInController {
   constructor(
     private readonly signIns: StaffSignInService,

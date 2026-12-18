@@ -53,7 +53,7 @@ describe("NotificationService", () => {
       channel: "email",
       eventType: "staff.invited",
       templateKey: "staff.invite",
-      variables: { name: "Pat", activationUrl: "https://app.example/activate?token=abc" },
+      variables: { name: "Pat", activationUrl: "https://app.example/activate#token=abc" },
     });
     if (result.suppressed) throw new Error("unexpected suppression");
     const row = repo.rows.get(result.notificationId);
@@ -65,7 +65,7 @@ describe("NotificationService", () => {
     if (content?.kind !== "email") throw new Error("expected rendered email content");
     expect(content.subject).toContain("AMPM");
     expect(content.text).toContain("Pat");
-    expect(content.text).toContain("https://app.example/activate?token=abc");
+    expect(content.text).toContain("https://app.example/activate#token=abc");
     expect(content.html).toContain("Hi Pat");
   });
 
@@ -157,7 +157,7 @@ describe("NotificationService", () => {
       providerRef: "p",
       sentAt: new Date("2026-10-28T00:00:00.000Z"),
       deliveredAt: null,
-      data: { activationUrl: "https://app.example/activate?token=SECRET" },
+      data: { activationUrl: "https://app.example/activate#token=SECRET" },
       recipientAddress: null,
       replyTo: null,
       createdAt: new Date("2026-10-28T00:00:00.000Z"),
@@ -188,7 +188,7 @@ describe("NotificationService", () => {
       channel: "email",
       eventType: "staff.invited",
       templateKey: "staff.invite",
-      variables: { name: "Pat", activationUrl: "https://app.example/activate?token=abc" },
+      variables: { name: "Pat", activationUrl: "https://app.example/activate#token=abc" },
     });
     if (result.suppressed) throw new Error("unexpected preference suppression");
     expect(repo.rows.get(result.notificationId)?.status).toBe("failed");
@@ -213,7 +213,7 @@ describe("NotificationService", () => {
       channel: "email",
       eventType: "staff.invited",
       templateKey: "staff.invite",
-      variables: { name: "Pat", activationUrl: "https://app.example/activate?token=abc" },
+      variables: { name: "Pat", activationUrl: "https://app.example/activate#token=abc" },
     });
     if (result.suppressed) throw new Error("unexpected suppression");
     expect(repo.rows.get(result.notificationId)?.status).toBe("failed");
@@ -237,7 +237,7 @@ describe("NotificationService", () => {
       channel: "email",
       eventType: "staff.invited",
       templateKey: "staff.invite",
-      variables: { name: "Pat", activationUrl: "https://app.example/activate?token=abc" },
+      variables: { name: "Pat", activationUrl: "https://app.example/activate#token=abc" },
     });
     if (result.suppressed) throw new Error("unexpected suppression");
     // The send job's default policy is three attempts (defineJob): a transient failure is retried,

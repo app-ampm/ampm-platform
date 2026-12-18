@@ -13,7 +13,9 @@ import { ClientSignInController } from "./client-sign-in.controller.js";
 import { ClientSignInService } from "./client-sign-in.service.js";
 import { CredentialsRepository } from "./credentials.repository.js";
 import { PasswordResetService } from "./password-reset.service.js";
+import { NewDeviceNotices } from "./new-device-notice.service.js";
 import { SignInGrants } from "./sign-in-grant.js";
+import { UserDevicesRepository } from "./user-devices.repository.js";
 import { SignInController } from "./sign-in.controller.js";
 import { StaffActivationService } from "./staff-activation.service.js";
 import { StaffSignInService } from "./staff-sign-in.service.js";
@@ -40,6 +42,8 @@ import { StaffSignInService } from "./staff-sign-in.service.js";
     StaffActivationService,
     PasswordResetService,
     SignInGrants,
+    NewDeviceNotices,
+    UserDevicesRepository,
   ],
 })
 export class AuthModule {}

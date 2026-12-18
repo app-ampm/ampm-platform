@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { CONFIG_REGISTRY, type NotificationTemplate } from "../schemas/config.js";
+import { CONFIG_REGISTRY } from "../schemas/config.js";
+import type { NotificationTemplate } from "../schemas/notification-templates.js";
 import { renderString, renderTemplate } from "./render.js";
 
 describe("renderString", () => {

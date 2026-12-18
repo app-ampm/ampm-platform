@@ -92,7 +92,7 @@ describe("Lead conversion (e2e)", () => {
     expect(body.primaryContact.isDecisionMaker).toBe(true);
     expect(body.inviteQueued).toBe(true);
     // The raw invite token is never echoed to the caller (it lives only in the server-side notice).
-    expect(JSON.stringify(body)).not.toContain("activate?token=");
+    expect(JSON.stringify(body)).not.toContain("activate#token=");
 
     const accountId: string = body.account.id;
     const userId: string = body.primaryContact.userId;

@@ -1,4 +1,4 @@
-import { Controller, Headers, HttpCode, Post } from "@nestjs/common";
+import { Controller, Headers, HttpCode, Post, UseInterceptors } from "@nestjs/common";
 import {
   activateRequest,
   devCreateClientRequest,
@@ -22,6 +22,7 @@ import { AuditExempt, Public, SelfAudited } from "../../policy/decorators.js";
 import { ActivationService } from "../../identity/activation.service.js";
 import { DevLoginService } from "../../identity/dev-login.service.js";
 import { DevOtpService } from "../../identity/dev-otp.service.js";
+import { IssuedDeviceIdInterceptor } from "./issued-device-id.interceptor.js";
 
 /**
  * The public auth flows the API owns. `activate` (Module A, feature 5.2) is public because the
@@ -39,6 +40,7 @@ import { DevOtpService } from "../../identity/dev-otp.service.js";
  * token that the activation screen then presents to `activate` (DevLoginService.signInForInvite).
  */
 @Controller("auth")
+@UseInterceptors(IssuedDeviceIdInterceptor)
 export class ActivationController {
   constructor(
     private readonly activation: ActivationService,

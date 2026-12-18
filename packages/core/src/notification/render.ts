@@ -1,4 +1,4 @@
-import type { NotificationTemplate } from "../schemas/config.js";
+import type { NotificationTemplate } from "../schemas/notification-templates.js";
 
 /** The channels delivered through the provider adapter; in-app is delivered by the service itself. */
 export type ExternalChannel = "email" | "sms" | "whatsapp" | "push";

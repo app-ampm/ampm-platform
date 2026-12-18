@@ -362,6 +362,7 @@ model User {
   importJobs            ImportJob[]
   sessions              Session[]
   legalAcceptances      LegalAcceptance[]
+  devices               UserDevice[]
   leadsOwned            Lead[]
   leadActivities        LeadActivity[]
   clientAccountsPrimary ClientAccount[]
@@ -627,6 +628,26 @@ model Session {
 /// A person's acceptance of the privacy notice and the terms (D-231), append-only by repository
 /// convention: one row each time they accept, with the two versions they were shown (configuration
 /// `legal.versions`). The latest row is their consent; earlier rows stay as the history.
+/// A device the account has signed in on (D-232, AC-17.8): the app's random device id, kept only as its
+/// SHA-256, with the browser or app it was seen as. A sign-in from an id not listed here, on an account
+/// that already has one, emails the person a new-device notice.
+model UserDevice {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  /// SHA-256 (hex) of the device id the app sent in `x-ampm-device`.
+  deviceHash  String   @map("device_hash") @db.VarChar(64)
+  /// The device as the notice named it ("Chrome on macOS"), from the User-Agent.
+  label       String   @db.VarChar(255)
+  firstSeenAt DateTime @default(now()) @map("first_seen_at") @db.Timestamptz(6)
+  lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+
+  /// Derived data only, unlike consent or audit rows: removing the user removes its devices.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceHash])
+  @@map("user_devices")
+}
+
 model LegalAcceptance {
   id             String   @id @default(uuid(7)) @db.Uuid
   userId         String   @map("user_id") @db.Uuid
