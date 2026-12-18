@@ -59,9 +59,9 @@ describe("AdminConsoleScreen arrangement", () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     const grid = screen.getByTestId("admin-sections-grid");
     expect(screen.queryByTestId("admin-sections")).toBeNull();
-    expect(within(grid).getAllByRole("button")).toHaveLength(10);
-    // Four rows of two, then the ninth alone.
-    expect(grid.children).toHaveLength(5);
+    expect(within(grid).getAllByRole("button")).toHaveLength(11);
+    // Five rows of two, then the eleventh alone.
+    expect(grid.children).toHaveLength(6);
     const roles = screen.getByLabelText(
       "Roles and permissions: every role and exactly what it can do",
     );
@@ -72,7 +72,7 @@ describe("AdminConsoleScreen arrangement", () => {
 
   it("sets the cards three to a row from 1024", async () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
-    // Ten sections: three rows of three, then one.
+    // Eleven sections: three rows of three, then two.
     expect(screen.getByTestId("admin-sections-grid").children).toHaveLength(4);
   });
 });

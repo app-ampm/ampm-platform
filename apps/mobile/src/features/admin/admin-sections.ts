@@ -10,6 +10,7 @@ export type AdminSectionKey =
   | "configuration"
   | "reference-data"
   | "audit"
+  | "documents"
   | "hotel-contributors"
   | "hotel-retention";
 
@@ -85,6 +86,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     label: "Audit log",
     title: "Audit log",
     subtitle: "The append-only history of every change",
+  },
+  {
+    key: "documents",
+    href: "/admin/documents",
+    label: "Documents",
+    title: "Documents",
+    subtitle: "Every record's files, and the access links opened to them",
   },
   {
     key: "hotel-contributors",
