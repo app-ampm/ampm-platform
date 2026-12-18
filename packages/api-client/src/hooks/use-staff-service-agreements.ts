@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   documentLinkView,
   serviceAgreementStaffPage,
@@ -21,6 +21,17 @@ export interface StaffServiceAgreementsQuery {
   readonly hotelEnquiryId?: string;
   readonly accountId?: string;
   readonly cursor?: string;
+}
+
+/**
+ * Re-read the agreements after a change, and the enquiry it belongs to when it has one (an agreement
+ * drafted from the account for any service has none, TW-15, D-240).
+ */
+function refreshAgreements(queryClient: QueryClient, enquiryId: string | null, lists = true): void {
+  void queryClient.invalidateQueries({ queryKey: STAFF_SERVICE_AGREEMENTS_QUERY_KEY });
+  if (enquiryId === null) return;
+  void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
+  if (lists) void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
 }
 
 /** How often the list re-reads while an agreement waits on the client, so their accept shows up. */
@@ -60,8 +71,8 @@ export function useStaffServiceAgreements(
   });
 }
 
-/** Draft a new service agreement for an enquiry (`POST /crm/service-agreements`); starts `draft`. */
-export function useCreateServiceAgreement(enquiryId: string) {
+/** Draft a new service agreement, for an enquiry or straight from the account (`POST /crm/service-agreements`); starts `draft`. */
+export function useCreateServiceAgreement(enquiryId: string | null = null) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   return useMutation<ServiceAgreementStaffView, Error, ServiceAgreementCreateRequest>({
@@ -72,9 +83,7 @@ export function useCreateServiceAgreement(enquiryId: string) {
         schema: serviceAgreementStaffView,
       }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_SERVICE_AGREEMENTS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      refreshAgreements(queryClient, enquiryId);
     },
   });
 }
@@ -84,7 +93,7 @@ export function useCreateServiceAgreement(enquiryId: string) {
  * draft -> sent -> accepted -> active -> completed (or cancelled). Entering/leaving `active` flips the
  * account's hotel_assistance entitlement, so the enquiry is refreshed too.
  */
-export function useTransitionServiceAgreement(agreementId: string, enquiryId: string) {
+export function useTransitionServiceAgreement(agreementId: string, enquiryId: string | null) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   return useMutation<ServiceAgreementStaffView, Error, ServiceAgreementTransitionRequest>({
@@ -97,9 +106,7 @@ export function useTransitionServiceAgreement(agreementId: string, enquiryId: st
     // Settled, not only on success: a refused move (409, the agreement moved under a stale screen —
     // the client accepted it meanwhile) re-reads the list, so the card catches up with the truth.
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_SERVICE_AGREEMENTS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
-      void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+      refreshAgreements(queryClient, enquiryId);
     },
   });
 }
@@ -113,7 +120,7 @@ export function useTransitionServiceAgreement(agreementId: string, enquiryId: st
  * const signed = useMarkAgreementSignedOffline(agreement.id, enquiryId);
  * signed.mutate({ file: picked.file });
  */
-export function useMarkAgreementSignedOffline(agreementId: string, enquiryId: string) {
+export function useMarkAgreementSignedOffline(agreementId: string, enquiryId: string | null) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   return useMutation<ServiceAgreementStaffView, Error, { readonly file: BodyInit }>({
@@ -124,8 +131,7 @@ export function useMarkAgreementSignedOffline(agreementId: string, enquiryId: st
         schema: serviceAgreementStaffView,
       }),
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: STAFF_SERVICE_AGREEMENTS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
+      refreshAgreements(queryClient, enquiryId, false);
     },
   });
 }

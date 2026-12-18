@@ -17,7 +17,8 @@ export function AgreementCard({
   enquiryId,
 }: {
   readonly agreement: ServiceAgreementStaffView;
-  readonly enquiryId: string;
+  /** The hotel enquiry it belongs to; null for one drafted from the account (D-240). */
+  readonly enquiryId: string | null;
 }) {
   const card = useSectionCard();
   return (

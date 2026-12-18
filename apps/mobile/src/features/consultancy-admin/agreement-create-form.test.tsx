@@ -14,6 +14,7 @@ import {
 
 const SERVICE_TYPES = "GET /crm/service-types";
 const CREATE = "POST /crm/service-agreements";
+const DESIGN_TYPE_ID = "018f0000-0000-7000-8000-0000000000c6";
 const CATALOGUE = {
   items: [
     {
@@ -22,13 +23,17 @@ const CATALOGUE = {
       name: "Rate negotiation",
       category: "hotel_assistance",
     },
+    { id: DESIGN_TYPE_ID, serviceKey: "design", name: "Design", category: "design" },
   ],
 };
 
-async function renderForm(catalogue: Handler = () => ok(CATALOGUE)) {
+async function renderForm(
+  catalogue: Handler = () => ok(CATALOGUE),
+  enquiryId: string | null = ENQUIRY_ID,
+) {
   const onDone = jest.fn();
   const sent = await renderWithApi(
-    <AgreementCreateForm enquiryId={ENQUIRY_ID} accountId={ACCOUNT_ID} onDone={onDone} />,
+    <AgreementCreateForm enquiryId={enquiryId} accountId={ACCOUNT_ID} onDone={onDone} />,
     { [SERVICE_TYPES]: catalogue, [CREATE]: () => ok(agreementFixture()) },
   );
   return { onDone, sent };
@@ -61,6 +66,28 @@ describe("AgreementCreateForm", () => {
         termsVersion: null,
       },
     });
+  });
+
+  it("offers only hotel services from an enquiry, since only they can point at one (D-240)", async () => {
+    await renderForm();
+    expect(await screen.findByRole("button", { name: "Rate negotiation" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Design" })).toBeNull();
+  });
+
+  it("offers every service from the account and drafts it with no enquiry (D-240)", async () => {
+    const { onDone, sent } = await renderForm(() => ok(CATALOGUE), null);
+    await fireEvent.press(await screen.findByRole("button", { name: "Design" }));
+    await fireEvent.changeText(screen.getByTestId("agreement-scope"), "Décor concept");
+    await fireEvent.changeText(screen.getByTestId("agreement-fee"), "150000");
+    await fireEvent.press(screen.getByRole("tab", { name: "Milestones" }));
+    await fireEvent.press(submitButton());
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
+    expect(sent).toContainEqual(
+      expect.objectContaining({
+        method: "POST",
+        body: expect.objectContaining({ serviceTypeId: DESIGN_TYPE_ID, hotelEnquiryId: null }),
+      }),
+    );
   });
 
   it("marks the chosen service as selected for screen readers", async () => {

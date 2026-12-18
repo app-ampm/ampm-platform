@@ -72,7 +72,11 @@ function AccountDetailContent({ accountId, account, permissions, actions }: Cont
           canCreate={permissions.canCreateEnquiry}
           contacts={account.contacts}
         />
-        <AccountAgreements accountId={accountId} canRead={permissions.canReadAgreements} />
+        <AccountAgreements
+          accountId={accountId}
+          canRead={permissions.canReadAgreements}
+          canCreate={permissions.canCreateAgreement}
+        />
       </Stack>
       <Stack key="side" gap={6}>
         <AccountCouple account={account} />

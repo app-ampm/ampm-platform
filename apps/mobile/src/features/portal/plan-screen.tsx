@@ -8,6 +8,7 @@ import { Columns, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, Text }
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { PaymentHistory } from "./payment-history";
+import { PlanAgreements } from "./plan-agreements";
 import { PlanList } from "./plan-list";
 import { PlanNotice } from "./plan-notice";
 import { PlanTermCard } from "./plan-term-card";
@@ -23,6 +24,7 @@ function PlanColumn({ plan }: { readonly plan: PortalPlan }) {
     <Stack gap={4}>
       <PlanTermCard plan={plan} />
       <PlanNotice plan={plan} />
+      <PlanAgreements />
       {plan.renewable ? (
         <Stack gap={3} testID="plan-renew">
           <Text variant="heading">Renew</Text>
@@ -59,7 +61,8 @@ function PlanBody() {
 
 /**
  * The subscriber's plan page, `/portal/plan` (CP-11, D-217): the current term and a waiting renewal,
- * the banner, Renew with the plan cards when the term is ending or has ended, and the payment history.
+ * the banner, the agreements AMPM has sent (D-240), Renew with the plan cards when the term is ending or
+ * has ended, and the payment history.
  * A renewal paid now starts when the running term ends.
  */
 export function PlanScreen({ tabBar }: PlanScreenProps) {

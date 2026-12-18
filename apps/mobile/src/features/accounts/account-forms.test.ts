@@ -136,6 +136,7 @@ describe("accountPermissionsFor", () => {
       canCreateEnquiry: true,
       canReadSavedHotels: true,
       canReadAgreements: true,
+      canCreateAgreement: true,
       canReadLeads: true,
     });
   });
@@ -158,6 +159,11 @@ describe("accountPermissionsFor", () => {
   it("D-229: keeps the Super Admin from sending an enquiry for a client, which §7 gives SM and HT", () => {
     expect(accountPermissionsFor(access(["SA"])).canReadEnquiries).toBe(true);
     expect(accountPermissionsFor(access(["SA"])).canCreateEnquiry).toBe(false);
+  });
+
+  it("D-240: lets Finance read the account's agreements but not draft one", () => {
+    expect(accountPermissionsFor(access(["FA"])).canReadAgreements).toBe(true);
+    expect(accountPermissionsFor(access(["FA"])).canCreateAgreement).toBe(false);
   });
 
   it("keeps clients' saved hotels from Finance, whose role has no read of them", () => {
