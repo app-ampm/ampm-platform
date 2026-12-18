@@ -112,6 +112,7 @@ describe("Client account suspension (e2e)", () => {
     const email = await prisma.notification.findFirst({
       where: { recipientId: userId, templateKey: "client_account.suspended" },
     });
+    // Asked for by WhatsApp (D-244); with no WhatsApp provider live it goes by email.
     expect(email?.channel).toBe("email");
     const audit = await prisma.auditEvent.findFirst({
       where: { entityType: "client_account", entityId: accountId },

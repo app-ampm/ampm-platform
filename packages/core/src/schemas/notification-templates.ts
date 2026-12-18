@@ -40,14 +40,19 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       text: "Hi {{name}},\n\nYou have been invited to your wedding portal on AMPM. Activate your account:\n{{activationUrl}}\n\nThis invitation expires in 7 days.",
     },
   },
-  // A client account suspended or restored by SA or FA (Flow 12, D-215), by email to its primary
-  // contact, who cannot sign in to read an in-app notice. No reason and no amount: those stay internal.
+  // A client account suspended or restored by SA or FA (Flow 12, D-215), to its logins, who cannot sign
+  // in to read an in-app notice: by WhatsApp to one who opted in once it can go (D-244), else by email.
+  // No reason and no amount: those stay internal.
   "client_account.suspended": {
     email: {
       subject: "Your AMPM account is paused",
       html: "<p>Hi {{name}},</p>\n<p>Your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept.</p>\n<p>Please reply to this email or contact your AMPM relationship manager to restore it.</p>",
       text: "Hi {{name}},\n\nYour AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept.\n\nPlease reply to this email or contact your AMPM relationship manager to restore it.",
     },
+    // The WhatsApp version (D-244), sent instead of the email to a client who opted in once a provider
+    // is live and the template is approved under this name; its wording is in
+    // docs/engineering/whatsapp-templates.md, in {{1}}… order.
+    whatsapp: { providerTemplateId: "ampm_account_paused", params: ["{{name}}"] },
   },
   "client_account.reinstated": {
     email: {
@@ -55,14 +60,20 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       html: "<p>Hi {{name}},</p>\n<p>Your AMPM account is active again. You can sign in to the app with a code sent to your mobile.</p>",
       text: "Hi {{name}},\n\nYour AMPM account is active again. You can sign in to the app with a code sent to your mobile.",
     },
+    whatsapp: { providerTemplateId: "ampm_account_active", params: ["{{name}}"] },
   },
   // AMPM replied in live chat while no app of the account was open (W4 slice 4c, D-222). Who replied
-  // and the conversation's subject, never the message: the app shows it after sign-in.
+  // and the conversation's subject, never the message: the app shows it after sign-in. By WhatsApp or
+  // email, as the account notices above (D-244).
   "chat.message": {
     email: {
       subject: "AMPM replied: {{subject}}",
       html: '<p>Hi {{name}},</p>\n<p>{{sender}} from AMPM replied in your conversation "{{subject}}".</p>\n<p><a href="{{conversationUrl}}">Open the conversation</a> to read it and reply.</p>',
       text: 'Hi {{name}},\n\n{{sender}} from AMPM replied in your conversation "{{subject}}".\n\nOpen the conversation to read it and reply:\n{{conversationUrl}}',
+    },
+    whatsapp: {
+      providerTemplateId: "ampm_chat_reply",
+      params: ["{{name}}", "{{sender}}", "{{subject}}", "{{conversationUrl}}"],
     },
   },
   "auth.password_reset": {

@@ -7,8 +7,7 @@ import {
   renderTemplate,
   uuid,
   type ExternalChannel,
-  type NotificationChannel,
-  type NotificationStatus,
+  type NotificationTemplate,
   type NotificationView,
   type RenderedContent,
 } from "@ampm/core";
@@ -22,18 +21,30 @@ import { defineJob } from "../../../jobs/job.types.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../config/config.service.js";
 import {
+  DeliveryRefusedError,
   NOTIFICATION_ADAPTERS,
   type NotificationAdapters,
   type NotificationResult,
 } from "./notification.adapter.js";
-import { gateRefOf, renderVariablesOf, storedDataOf } from "./notification-data.js";
-import { recipientChannel } from "./notification-routing.js";
+import { renderVariablesOf, storedDataOf } from "./notification-data.js";
+import { emailFallbackOf, recipientChannel } from "./notification-routing.js";
 import {
   NotificationRepository,
   type NotificationRow,
   type StatusPatch,
 } from "./notification.repository.js";
-import { SendGates, type GatedNotification, type SendGate } from "./notification-send-gates.js";
+import {
+  ADDRESSED_CHANNELS,
+  canAdvance,
+  checkExternal,
+  externalChannel,
+  gatedOf,
+  type QueueNotification,
+  type QueueResult,
+} from "./notification-queue.js";
+import { SendGates, type SendGate } from "./notification-send-gates.js";
+
+export type { QueueNotification, QueueResult } from "./notification-queue.js";
 
 /** The send job: loads the row and delivers it. The payload carries only the id (nothing in Redis is the only copy). */
 export const sendNotificationJob = defineJob(
@@ -41,116 +52,9 @@ export const sendNotificationJob = defineJob(
   z.object({ notificationId: uuid }),
 );
 
-/** A user or a guest token: the delivery address is read from their record when the message is sent. */
-interface RecordRecipient {
-  readonly recipientType: "user" | "guest";
-  readonly recipientId: string;
-}
-
-/**
- * Someone outside AMPM (D-188 §5), such as the contact AMPM entered for a hotel: `recipientId` is the
- * record the message is about (a hotel information request's id) and `recipientAddress` the address it
- * goes to (an email address for email, a mobile for SMS). The address is held, RESTRICTED-CONTACT, only
- * until the row leaves `queued`; no channel preference applies, as there is no user to hold one.
- */
-interface ExternalRecipient {
-  readonly recipientType: "external";
-  readonly recipientId: string;
-  readonly recipientAddress: string;
-}
-
-/** What a caller asks to notify someone of; `eventType` keys the per-user channel preference. */
-interface NotificationMessage {
-  readonly channel: NotificationChannel;
-  readonly eventType: string;
-  readonly templateKey: string;
-  readonly entityType?: string | null;
-  readonly entityId?: string | null;
-  /** Per-notification render variables (e.g. the activation link); stored server-only on the row. */
-  readonly variables?: Readonly<Record<string, string>>;
-  /**
-   * A security message the person must get whatever their preferences say (a sign-in code, D-147):
-   * it skips the per-user channel preference.
-   */
-  readonly required?: boolean;
-  /**
-   * The email's Reply-To (D-188 §5: hotel-form email uses `hotel_form.policy.replyTo`); held on the row
-   * until it leaves `queued`, as the render variables are.
-   */
-  readonly replyTo?: string;
-  /**
-   * A non-secret reference the send gate of the template's family compares at send time (D-188 §5: a
-   * hotel form link email carries its link's generation, so a link reissued meanwhile is never sent).
-   * Held with the render variables until the row leaves `queued`; never rendered or handed to an adapter.
-   */
-  readonly gateRef?: string;
-}
-
-/**
- * A notification to queue: who it goes to and what it says.
- *
- * @example
- * await notifications.queue({ recipientType: "external", recipientId: request.id,
- *   recipientAddress: request.recipientEmail, channel: "email", eventType: "hotel_form.link",
- *   templateKey: "hotel_form.link", variables, ...(policy.replyTo ? { replyTo: policy.replyTo } : {}) });
- */
-export type QueueNotification = (RecordRecipient | ExternalRecipient) & NotificationMessage;
-
-export type QueueResult = { suppressed: true } | { suppressed: false; notificationId: string };
-
 interface NotificationList {
   readonly items: NotificationView[];
   readonly nextCursor: string | null;
-}
-
-/** The mechanics the status may move through; a notification is not a policy-governed transition (§7). */
-const ADVANCES: Record<NotificationStatus, readonly NotificationStatus[]> = {
-  queued: ["sent", "delivered", "failed"],
-  sent: ["delivered", "failed"],
-  delivered: ["read"],
-  failed: [],
-  read: [],
-};
-
-function canAdvance(from: NotificationStatus, to: NotificationStatus): boolean {
-  return ADVANCES[from].includes(to);
-}
-
-/** The channels an external recipient's address can serve: an email address, or a mobile for SMS. */
-const ADDRESSED_CHANNELS: readonly NotificationChannel[] = ["email", "sms"];
-
-/** An external recipient needs an address, on a channel that delivers to one (fails closed, D-188 §5). */
-function checkExternal(input: QueueNotification): void {
-  if (input.recipientType !== "external") return;
-  if (input.recipientAddress.trim() === "") {
-    throw errors.internal("An external notification needs the recipient's address");
-  }
-  if (!ADDRESSED_CHANNELS.includes(input.channel)) {
-    throw errors.internal(`An external notification cannot go by ${input.channel}`);
-  }
-}
-
-/** The channels delivered through the adapter; in-app is delivered by the service, so it maps to null. */
-function externalChannel(channel: NotificationChannel): ExternalChannel | null {
-  return channel === "email" || channel === "sms" || channel === "whatsapp" || channel === "push"
-    ? channel
-    : null;
-}
-
-/**
- * What a send gate reads of a row: what it is and is about, and its gate reference; never its address
- * or render variables.
- */
-function gatedOf(row: NotificationRow): GatedNotification {
-  return {
-    templateKey: row.templateKey,
-    recipientType: row.recipientType,
-    recipientId: row.recipientId,
-    channel: row.channel,
-    entityType: row.entityType,
-    entityId: row.entityId,
-    gateRef: gateRefOf(row.data),
-  };
 }
 
 /** A notification as its recipient sees it; the own inbox (OwnNotificationsService) shares it. */
@@ -215,7 +119,9 @@ export class NotificationService implements OnModuleInit {
 
   async queue(input: QueueNotification): Promise<QueueResult> {
     checkExternal(input);
-    const channel = await recipientChannel(input, this.repository);
+    const whatsappReady =
+      input.channel === "whatsapp" && (await this.whatsappReady(input.templateKey));
+    const channel = await recipientChannel(input, this.repository, whatsappReady);
     if (channel === null) return { suppressed: true };
     const row = await this.repository.create({
       recipientType: input.recipientType,
@@ -315,7 +221,7 @@ export class NotificationService implements OnModuleInit {
     const refusal = await this.refusal(channel, address);
     if (refusal) {
       this.logger.warn(refusal, { templateKey: row.templateKey, channel });
-      await this.advance(row, { status: "failed", clearData: true });
+      await this.failWithFallback(row);
       return;
     }
     let result: NotificationResult;
@@ -331,12 +237,8 @@ export class NotificationService implements OnModuleInit {
         variables,
       });
     } catch (error) {
-      // A failed external send is transient and retryable (SMTP blips, provider outages): rethrow so
-      // the job retries with backoff. Only after every attempt fails does the job dead-letter, where
-      // `failPermanently` marks the row failed and clears its render variables (B2, D-044). The row
-      // stays `queued` and re-renderable across the retries.
-      this.logger.warn("notification.send_failed", { templateKey: row.templateKey, channel });
-      throw error instanceof Error ? error : new Error(String(error));
+      await this.sendFailed(row, channel, error);
+      return;
     }
     await this.advance(row, {
       status: "sent",
@@ -346,9 +248,27 @@ export class NotificationService implements OnModuleInit {
     });
   }
 
+  /**
+   * A send that threw. The provider's final no (a WhatsApp template it rejected, a number not on
+   * WhatsApp) cannot be helped by a retry, so the notice goes by email now (D-244). Any other failure is
+   * transient (SMTP blips, provider outages): rethrown so the job retries with backoff. Only after every
+   * attempt fails does the job dead-letter, where `failIfQueued` marks the row failed and clears its
+   * render variables (B2, D-044); the row stays `queued` and re-renderable across the retries.
+   */
+  private async sendFailed(row: NotificationRow, channel: ExternalChannel, error: unknown) {
+    const fields = { templateKey: row.templateKey, channel };
+    if (error instanceof DeliveryRefusedError) {
+      this.logger.warn("notification.send_refused", fields);
+      await this.failWithFallback(row);
+      return;
+    }
+    this.logger.warn("notification.send_failed", fields);
+    throw error instanceof Error ? error : new Error(String(error));
+  }
+
   /** Why an email or SMS cannot go: it has no address, or a bounce or complaint suppressed it. */
   private async refusal(channel: ExternalChannel, address: string | null): Promise<string | null> {
-    if ((channel === "email" || channel === "sms") && !address) return "notification.no_address";
+    if (channel !== "push" && !address) return "notification.no_address";
     if (channel === "email" && address && (await this.repository.isEmailSuppressed(address))) {
       return "notification.address_suppressed";
     }
@@ -364,7 +284,9 @@ export class NotificationService implements OnModuleInit {
       return ADDRESSED_CHANNELS.includes(channel) ? row.recipientAddress : null;
     }
     if (channel === "email") return this.repository.recipientEmail(row.recipientId);
-    if (channel === "sms") return this.repository.recipientPhone(row.recipientId);
+    if (channel === "sms" || channel === "whatsapp") {
+      return this.repository.recipientPhone(row.recipientId);
+    }
     return null;
   }
 
@@ -374,11 +296,7 @@ export class NotificationService implements OnModuleInit {
     channel: ExternalChannel,
     variables: Readonly<Record<string, string>>,
   ): Promise<RenderedContent | null> {
-    const templates = await this.config.get("notification.templates");
-    // A template added in code after a database was seeded is not in its stored copy yet (the seed never
-    // overwrites a value the Super Admin may have edited), so fall back to the code default for that key.
-    const template =
-      templates[templateKey] ?? CONFIG_REGISTRY["notification.templates"].default[templateKey];
+    const template = await this.templateFor(templateKey);
     const rendered = template ? renderTemplate(template, channel, variables) : null;
     if (!rendered || !rendered.content || rendered.missing.length > 0) {
       this.logger.warn("notification.render_failed", {
@@ -392,6 +310,43 @@ export class NotificationService implements OnModuleInit {
   }
 
   /**
+   * A template by key. A template added in code after a database was seeded is not in its stored copy
+   * yet (the seed never overwrites a value the Super Admin may have edited), so fall back to the code
+   * default for that key.
+   */
+  private async templateFor(templateKey: string): Promise<NotificationTemplate | undefined> {
+    const templates = await this.config.get("notification.templates");
+    return templates[templateKey] ?? CONFIG_REGISTRY["notification.templates"].default[templateKey];
+  }
+
+  /**
+   * Whether a notice of this template can go by WhatsApp (D-244): a provider is live and the template has
+   * a WhatsApp version, named as approved on AMPM's WhatsApp Business account.
+   */
+  private async whatsappReady(templateKey: string): Promise<boolean> {
+    if (!this.adapters.isLive("whatsapp")) return false;
+    const template = await this.templateFor(templateKey);
+    return (template?.whatsapp?.providerTemplateId.trim() ?? "") !== "";
+  }
+
+  /**
+   * Fails a queued row; a WhatsApp notice is first queued again by email, with the same render data, so
+   * the client still hears (D-244). The fallback is best-effort: a failure to queue it is logged.
+   */
+  private async failWithFallback(row: NotificationRow): Promise<void> {
+    if (row.channel === "whatsapp" && row.recipientType === "user") {
+      try {
+        const fallback = await this.repository.create(emailFallbackOf(row));
+        await this.enqueueSend(fallback);
+        this.logger.info("notification.whatsapp_fell_back", { templateKey: row.templateKey });
+      } catch {
+        this.logger.warn("notification.whatsapp_fallback_failed", { templateKey: row.templateKey });
+      }
+    }
+    await this.advance(row, { status: "failed", clearData: true });
+  }
+
+  /**
    * The job's dead-letter handler (every send attempt failed), and the end of a row whose job the queue
    * refused: marks the still-`queued` row failed and clears its render variables (the invite token), an
    * external recipient's address and the Reply-To. A no-op if the row has since left `queued`.
@@ -399,7 +354,7 @@ export class NotificationService implements OnModuleInit {
   private async failIfQueued(notificationId: string): Promise<void> {
     const row = await this.repository.findById(notificationId);
     if (!row || row.status !== "queued") return;
-    await this.advance(row, { status: "failed", clearData: true });
+    await this.failWithFallback(row);
   }
 
   private async advance(row: NotificationRow, patch: StatusPatch): Promise<void> {

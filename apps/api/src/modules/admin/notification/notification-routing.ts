@@ -1,6 +1,11 @@
 import { isMandatoryEvent, type NotificationChannel } from "@ampm/core";
 
-import type { NotificationRepository } from "./notification.repository.js";
+import { gateRefOf, renderVariablesOf, storedDataOf } from "./notification-data.js";
+import type {
+  NewNotification,
+  NotificationRepository,
+  NotificationRow,
+} from "./notification.repository.js";
 
 /** The parts of a queued notice that decide how, and whether, it reaches its recipient. */
 export interface RoutedNotice {
@@ -13,24 +18,60 @@ export interface RoutedNotice {
 
 /**
  * The channel a notice goes by, or null when the recipient's preference silences it (W2 slice 2c,
- * D-211). A user gets WhatsApp only once they have opted in (U-10); otherwise the notice goes by email
- * (AC-29.7). A security message (`required`) and a mandatory topic's event (`isMandatoryEvent`) go
+ * D-211). A security message (`required`) and a mandatory topic's event (`isMandatoryEvent`) go
  * whatever the stored preference says; every other one follows it. A guest's or an external
  * recipient's notice has no per-person preference.
  *
+ * A WhatsApp notice goes by WhatsApp only when it can (D-244): `whatsappReady` (a live provider and an
+ * approved WhatsApp version of the template), the user opted in (U-10), and WhatsApp left on for the
+ * event. Otherwise it goes by email (AC-29.7), as it would have before.
+ *
  * @example
- * const channel = await recipientChannel(input, repository); // "email" for an un-opted WhatsApp notice
+ * const channel = await recipientChannel(input, repository, false); // "email": no provider yet
  */
 export async function recipientChannel(
   notice: RoutedNotice,
   repository: NotificationRepository,
+  whatsappReady = false,
 ): Promise<NotificationChannel | null> {
   if (notice.recipientType !== "user") return notice.channel;
-  const channel =
-    notice.channel === "whatsapp" && !(await repository.isWhatsappOptedIn(notice.recipientId))
-      ? "email"
-      : notice.channel;
+  if (notice.channel !== "whatsapp") return preferred(notice, notice.channel, repository);
+  if (whatsappReady && (await repository.isWhatsappOptedIn(notice.recipientId))) {
+    const whatsapp = await preferred(notice, "whatsapp", repository);
+    if (whatsapp !== null) return whatsapp;
+  }
+  return preferred(notice, "email", repository);
+}
+
+/** The channel if the user's preference lets this event through it, or null. */
+async function preferred(
+  notice: RoutedNotice,
+  channel: NotificationChannel,
+  repository: NotificationRepository,
+): Promise<NotificationChannel | null> {
   if (notice.required === true || isMandatoryEvent(notice.eventType)) return channel;
   const enabled = await repository.isChannelEnabled(notice.recipientId, notice.eventType, channel);
   return enabled ? channel : null;
+}
+
+/**
+ * The email that replaces a WhatsApp notice the provider refused or never managed to send (D-244): the
+ * same recipient, template, subject record and render data, by email. Built from the still-queued row,
+ * whose data is cleared once it fails.
+ *
+ * @example
+ * await repository.create(emailFallbackOf(row));
+ */
+export function emailFallbackOf(row: NotificationRow): NewNotification {
+  return {
+    recipientType: row.recipientType,
+    recipientId: row.recipientId,
+    channel: "email",
+    templateKey: row.templateKey,
+    entityType: row.entityType,
+    entityId: row.entityId,
+    data: storedDataOf(renderVariablesOf(row.data), gateRefOf(row.data) ?? undefined) ?? null,
+    recipientAddress: null,
+    replyTo: row.replyTo,
+  };
 }

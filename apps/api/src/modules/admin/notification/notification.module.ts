@@ -1,3 +1,4 @@
+import type { ExternalChannel } from "@ampm/core";
 import { Module } from "@nestjs/common";
 import nodemailer from "nodemailer";
 
@@ -63,11 +64,21 @@ export function buildAdapters(env: Env, logger: AppLogger): NotificationAdapters
   const sms: NotificationAdapter = smsTransport
     ? new GatewaySmsAdapter(smsTransport, logger)
     : stub;
+  // WhatsApp has no provider yet (D-244): it stays on the stub and `isLive` says so, so every WhatsApp
+  // notice goes by email. A chosen provider becomes a `WhatsappTransport` wired here through
+  // `TemplateWhatsappAdapter`, as SMS is through `GatewaySmsAdapter`.
+  const live: Readonly<Record<ExternalChannel, boolean>> = {
+    email: email !== stub,
+    sms: sms !== stub,
+    whatsapp: false,
+    push: false,
+  };
   return {
     for: (channel) => {
       if (channel === "email") return email;
       return channel === "sms" ? sms : stub;
     },
+    isLive: (channel) => live[channel],
   };
 }
 

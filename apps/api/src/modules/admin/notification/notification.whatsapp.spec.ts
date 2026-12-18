@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+
+import { FakeNotificationRepository, makeService } from "../../../../test/notification-fakes.js";
+import {
+  DeliveryRefusedError,
+  type NotificationAdapter,
+  type NotificationDelivery,
+} from "./notification.adapter.js";
+
+const CLIENT = "client-1";
+const VARIABLES = {
+  name: "Ananya",
+  sender: "Ritu",
+  subject: "Menus",
+  conversationUrl: "https://app.example.test/portal/chat/c-1",
+};
+
+/** An adapter that records every delivery and answers WhatsApp as told. */
+function recorder(whatsapp: "send" | "refuse" | "fail" = "send") {
+  const sent: NotificationDelivery[] = [];
+  const adapter: NotificationAdapter = {
+    async send(delivery) {
+      if (delivery.channel === "whatsapp" && whatsapp === "refuse") {
+        throw new DeliveryRefusedError("template_rejected");
+      }
+      if (delivery.channel === "whatsapp" && whatsapp === "fail") throw new Error("timeout");
+      sent.push(delivery);
+      return { providerRef: `ref-${sent.length}` };
+    },
+  };
+  return { adapter, sent };
+}
+
+function chatReply(repo: FakeNotificationRepository, adapter: NotificationAdapter, live: boolean) {
+  const service = makeService(repo, { adapter, live: live ? ["whatsapp"] : [] });
+  return service.queue({
+    recipientType: "user",
+    recipientId: CLIENT,
+    channel: "whatsapp",
+    eventType: "chat.message",
+    templateKey: "chat.message",
+    entityType: "conversation",
+    entityId: "c-1",
+    variables: VARIABLES,
+  });
+}
+
+function channels(repo: FakeNotificationRepository): string[] {
+  return [...repo.rows.values()].map((row) => `${row.channel}:${row.status}`);
+}
+
+describe("WhatsApp notices (D-244)", () => {
+  it("go by email while no WhatsApp provider is live, even to a client who opted in", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    const { adapter, sent } = recorder();
+    await chatReply(repo, adapter, false);
+    expect(channels(repo)).toEqual(["email:sent"]);
+    expect(sent[0]?.content.kind).toBe("email");
+  });
+
+  it("go by WhatsApp to an opted-in client once live: the approved template, its values, the mobile", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    const { adapter, sent } = recorder();
+    await chatReply(repo, adapter, true);
+    expect(channels(repo)).toEqual(["whatsapp:sent"]);
+    expect(sent[0]).toMatchObject({
+      channel: "whatsapp",
+      address: "+919876543210",
+      content: {
+        kind: "whatsapp",
+        providerTemplateId: "ampm_chat_reply",
+        params: ["Ananya", "Ritu", "Menus", "https://app.example.test/portal/chat/c-1"],
+      },
+    });
+  });
+
+  it("go by email for a template with no WhatsApp version", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    const { adapter } = recorder();
+    const service = makeService(repo, { adapter, live: ["whatsapp"] });
+    await service.queue({
+      recipientType: "user",
+      recipientId: CLIENT,
+      channel: "whatsapp",
+      eventType: "auth.new_device",
+      templateKey: "auth.new_device",
+      variables: { name: "Ananya", device: "Chrome on macOS", when: "18 Dec 2026", advice: "-" },
+    });
+    expect([...repo.rows.values()][0]?.channel).toBe("email");
+  });
+
+  it("are sent again by email, with the same values, when WhatsApp refuses them", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    const { adapter, sent } = recorder("refuse");
+    await chatReply(repo, adapter, true);
+    expect(channels(repo)).toEqual(["whatsapp:failed", "email:sent"]);
+    expect([...repo.rows.values()][0]?.data).toBeNull();
+    expect(sent[0]?.content).toMatchObject({ kind: "email", subject: "AMPM replied: Menus" });
+  });
+
+  it("are sent by email once every WhatsApp attempt has failed", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    const { adapter, sent } = recorder("fail");
+    await chatReply(repo, adapter, true);
+    expect(channels(repo)).toEqual(["whatsapp:failed", "email:sent"]);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("are sent by email when the client has no mobile on record", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(CLIENT);
+    repo.recipientPhoneValue = null;
+    const { adapter } = recorder();
+    await chatReply(repo, adapter, true);
+    expect(channels(repo)).toEqual(["whatsapp:failed", "email:sent"]);
+  });
+});
