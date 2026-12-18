@@ -40,7 +40,7 @@ export class LeadsService {
 
   async list(query: LeadListQuery): Promise<LeadPage> {
     const { rows, nextCursor } = await this.leads.list(
-      { status: query.status, ownerUserId: query.ownerUserId, source: query.source, q: query.q },
+      { ...query, unassigned: query.unassigned === "true" },
       query.limit,
       query.cursor,
     );

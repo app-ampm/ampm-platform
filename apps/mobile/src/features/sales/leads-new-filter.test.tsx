@@ -54,9 +54,10 @@ describe("the pipeline's New filter (D-233)", () => {
     expect(mockSetParams).toHaveBeenCalledWith({ status: undefined });
   });
 
-  it("keeps the phone's list free of chips while the filter is off", async () => {
+  it("offers the New chip on a phone too, off until pressed", async () => {
     await renderWithApi(<LeadsListScreen />, leadsFetch([leadFixture({ id: LEAD_ID })], []));
     await screen.findByTestId(`lead-row-${LEAD_ID}`);
-    expect(screen.queryByTestId("leads-new-filter")).toBeNull();
+    const chip = screen.getByTestId("leads-new-filter");
+    expect(chip.props.accessibilityState?.selected).toBe(false);
   });
 });

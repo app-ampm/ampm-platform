@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
+import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
 import { legalVersions } from "./legal-consent.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { serviceKey } from "./service-agreements.js";
@@ -240,6 +241,8 @@ export const CONFIG_REGISTRY = {
   // The privacy notice's version matches the one leads record (PRIVACY_NOTICE_VERSION, AC-27.1).
   "legal.versions": entry(legalVersions, { privacy: "2026-10", terms: "2026-10" }),
   "notification.templates": entry(notificationTemplates, DEFAULT_NOTIFICATION_TEMPLATES),
+  // D-234: the lead questionnaire's questions (TW-11), a starter set the Super Admin edits (TW-93).
+  "crm.lead_questionnaire": entry(leadQuestionnaireTemplate, LEAD_QUESTIONNAIRE_BASELINE),
 };
 
 /** A known configuration key. */

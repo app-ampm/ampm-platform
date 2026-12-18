@@ -6,3 +6,4 @@ export * from "./use-convert-lead";
 export * from "./use-lead-demo";
 export * from "./use-lead-actions";
 export * from "./use-lead-funnel";
+export * from "./use-lead-workspace";

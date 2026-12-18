@@ -168,7 +168,15 @@ describe("Lead capture (e2e)", () => {
     await http()
       .post(`/crm/leads/${leadId}/activities`)
       .set("authorization", await sm())
-      .send({ activityType: "questionnaire", questionnaireJson: { budget: "high", guests: 200 } })
+      .send({
+        activityType: "questionnaire",
+        questionnaireJson: {
+          templateVersion: 1,
+          answers: [
+            { key: "budget_comfort", label: "Where does their budget sit?", answer: "Premium" },
+          ],
+        },
+      })
       .expect(201);
     const timeline = await http()
       .get(`/crm/leads/${leadId}/activities`)
@@ -178,7 +186,12 @@ describe("Lead capture (e2e)", () => {
       (a: { activityType: string }) => a.activityType === "questionnaire",
     );
     expect(activity).toBeDefined();
-    expect(activity.questionnaireJson).toEqual({ budget: "high", guests: 200 });
+    expect(activity.questionnaireJson).toEqual({
+      templateVersion: 1,
+      answers: [
+        { key: "budget_comfort", label: "Where does their budget sit?", answer: "Premium" },
+      ],
+    });
   });
 
   it("refuses lead writes to a client principal (AC-12)", async () => {

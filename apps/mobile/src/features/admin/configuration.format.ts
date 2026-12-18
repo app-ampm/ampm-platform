@@ -94,6 +94,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "The canned replies the staff chat console offers (a short title and the text), and after how many minutes a conversation nobody holds, still waiting for AMPM, is highlighted in the queue.",
   },
+  "crm.lead_questionnaire": {
+    label: "Lead questionnaire",
+    area: "Sales",
+    description: "The questions on a lead's Questionnaire tab; raise the version with each edit.",
+  },
   "storage.disk_guard": {
     label: "Disk space alerts",
     area: "Platform",

@@ -3,6 +3,7 @@ import { ACCESS_HELP_SOURCE_KEY, type ContactPreference, type LeadStatus } from 
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
+import { leadListWhere, type LeadListFilters } from "./lead-list-filters.js";
 
 /** A lead with its source and owner joined, as the Sales workspace reads it (every field INTERNAL). */
 export interface LeadRow {
@@ -73,13 +74,6 @@ export interface LeadUpdatePatch {
   convertedAccountId?: string;
   convertedAt?: Date;
   duplicateOfLeadId?: string;
-}
-
-export interface LeadListFilters {
-  readonly status?: LeadStatus | undefined;
-  readonly ownerUserId?: string | undefined;
-  readonly source?: string | undefined;
-  readonly q?: string | undefined;
 }
 
 export interface LeadSourceRef {
@@ -172,18 +166,7 @@ export class LeadsRepository {
     limit: number,
     cursor?: string,
   ): Promise<{ rows: LeadRow[]; nextCursor: string | null }> {
-    const where: Prisma.LeadWhereInput = { deletedAt: null };
-    if (filters.status) where.status = filters.status;
-    if (filters.ownerUserId) where.ownerUserId = filters.ownerUserId;
-    if (filters.source) where.source = { sourceKey: filters.source };
-    if (filters.q) {
-      const q = filters.q;
-      where.OR = [
-        { name: { contains: q, mode: "insensitive" } },
-        { email: { contains: q, mode: "insensitive" } },
-        { phone: { contains: q } },
-      ];
-    }
+    const where = leadListWhere(filters);
     const leads = await this.prisma.lead.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -194,6 +177,15 @@ export class LeadsRepository {
     const hasMore = leads.length > limit;
     const rows = (hasMore ? leads.slice(0, limit) : leads).map(toRow);
     return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+  }
+
+  /** The active lead sources, by name: the New lead form's and the filter's choices (D-234). */
+  async activeSources(): Promise<{ sourceKey: string; name: string }[]> {
+    return this.prisma.leadSource.findMany({
+      where: { deletedAt: null, isActive: true },
+      orderBy: { name: "asc" },
+      select: { sourceKey: true, name: true },
+    });
   }
 
   /** The earliest existing non-deleted lead that shares the email or phone, oldest first (AC-01.6). */
@@ -220,6 +212,30 @@ export class LeadsRepository {
     client: Prisma.TransactionClient | PrismaService = this.prisma,
   ): Promise<void> {
     await client.lead.update({ where: { id }, data: { ...patch, updatedBy } });
+  }
+
+  /** The live leads among these ids, with their status and owner (bulk assign, D-234). */
+  findOwnership(
+    ids: readonly string[],
+  ): Promise<{ id: string; name: string; status: LeadStatus; ownerUserId: string | null }[]> {
+    return this.prisma.lead.findMany({
+      where: { id: { in: [...ids] }, deletedAt: null },
+      select: { id: true, name: true, status: true, ownerUserId: true },
+    });
+  }
+
+  /** Gives every one of these leads the same owner, or none; runs inside the bulk-assign transaction. */
+  async assignMany(
+    ids: readonly string[],
+    ownerUserId: string | null,
+    updatedBy: string,
+    client: Prisma.TransactionClient,
+  ): Promise<number> {
+    const result = await client.lead.updateMany({
+      where: { id: { in: [...ids] }, deletedAt: null },
+      data: { ownerUserId, updatedBy },
+    });
+    return result.count;
   }
 
   /** True when the user is a live, active staff member — the only principal a lead may be owned by (C4). */

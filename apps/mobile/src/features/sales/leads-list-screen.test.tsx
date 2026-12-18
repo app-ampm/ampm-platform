@@ -148,11 +148,13 @@ describe("LeadsListScreen on a phone", () => {
     expect(converted.getByText("+919800000000")).toBeOnTheScreen();
   });
 
-  it("keeps every lead in the one list, closed too, with no view switch or chip row", async () => {
+  it("keeps every lead in the one list, closed too, with no view switch or Closed chip", async () => {
     await renderList(leadsFetch(withClosed()));
     expect(await screen.findByTestId(`lead-row-${THIRD_LEAD_ID}`)).toBeOnTheScreen();
     expect(screen.queryByTestId("leads-view")).toBeNull();
-    expect(screen.queryByTestId("leads-filters")).toBeNull();
+    expect(screen.queryByTestId("leads-closed-filter")).toBeNull();
+    // The filters start folded on a phone, behind their chip.
+    expect(screen.queryByTestId("leads-filter-row")).toBeNull();
     expect(screen.queryByTestId("leads-board")).toBeNull();
   });
 
@@ -251,8 +253,9 @@ describe("LeadsListScreen from 768 up", () => {
 
   it("brings the closed leads back as the last column from the Closed chip", async () => {
     await renderList(leadsFetch(withClosed()));
+    // The chip counts the closed leads once they load.
     const chip = await screen.findByTestId("leads-closed-filter");
-    expect(within(chip).getByText("Closed · 1")).toBeOnTheScreen();
+    expect(await within(chip).findByText("Closed · 1")).toBeOnTheScreen();
     expect(isOn("leads-closed-filter")).toBe(false);
     await fireEvent.press(chip);
     expect(isOn("leads-closed-filter")).toBe(true);
