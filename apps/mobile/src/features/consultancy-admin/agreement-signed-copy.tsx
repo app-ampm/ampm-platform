@@ -13,7 +13,7 @@ import { errorMessage } from "./consultancy-admin.form";
 const LIMIT_MB = MAX_DOCUMENT_UPLOAD_BYTES / (1024 * 1024);
 
 /** Pick the signed copy and upload it; the size is checked here so a too-big file never uploads. */
-function useMarkSigned(agreement: ServiceAgreementStaffView, enquiryId: string) {
+function useMarkSigned(agreement: ServiceAgreementStaffView, enquiryId: string | null) {
   const toast = useToast();
   const signed = useMarkAgreementSignedOffline(agreement.id, enquiryId);
   const fail = (title: string): void => {
@@ -55,7 +55,8 @@ export function MarkSignedOfflineButton({
   enquiryId,
 }: {
   readonly agreement: ServiceAgreementStaffView;
-  readonly enquiryId: string;
+  /** The hotel enquiry it belongs to; null for one drafted from the account (D-240). */
+  readonly enquiryId: string | null;
 }) {
   const signed = useMarkSigned(agreement, enquiryId);
   return (

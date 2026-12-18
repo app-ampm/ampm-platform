@@ -43,7 +43,7 @@ export function agreementStanding(agreement: Agreement): string | null {
 }
 
 /** Moves the agreement; a refused move says why (the API's words) and the list re-reads itself. */
-function useMove(agreement: Agreement, enquiryId: string) {
+function useMove(agreement: Agreement, enquiryId: string | null) {
   const toast = useToast();
   const transition = useTransitionServiceAgreement(agreement.id, enquiryId);
   const move = (status: ServiceAgreementStatus, onDone?: () => void): void =>
@@ -72,7 +72,8 @@ export function AgreementActions({
   enquiryId,
 }: {
   readonly agreement: Agreement;
-  readonly enquiryId: string;
+  /** The hotel enquiry it belongs to; null for one drafted from the account (D-240). */
+  readonly enquiryId: string | null;
 }) {
   const { move, pending } = useMove(agreement, enquiryId);
   const standing = agreementStanding(agreement);

@@ -37,7 +37,7 @@ const EMPTY_DRAFT: AgreementDraft = {
 /** The create request when the service, scope, fee and fee structure are all given, else null. */
 function agreementRequest(
   draft: AgreementDraft,
-  enquiryId: string,
+  enquiryId: string | null,
   accountId: string,
 ): ServiceAgreementCreateRequest | null {
   const fee = moneyFromRupees(draft.fee);
@@ -56,7 +56,7 @@ function agreementRequest(
   };
 }
 
-function useAgreementForm(enquiryId: string, accountId: string, onDone: () => void) {
+function useAgreementForm(enquiryId: string | null, accountId: string, onDone: () => void) {
   const toast = useToast();
   const create = useCreateServiceAgreement(enquiryId);
   const [draft, setDraft] = useState<AgreementDraft>(EMPTY_DRAFT);
@@ -77,9 +77,11 @@ function useAgreementForm(enquiryId: string, accountId: string, onDone: () => vo
 }
 
 /**
- * Staff drafts a paid-service agreement for the enquiry (SA/SM; HT for hotel services). The service type
- * comes from the catalogue (`/crm/service-types`) and the account is the enquiry's own; the agreement is
- * linked back to the enquiry via `hotelEnquiryId` and starts `draft` (the fee is entered, never defaulted).
+ * Staff drafts a paid-service agreement (SA/SM; HT for hotel services), from a hotel enquiry or straight
+ * from the client's account (TW-15, D-240). The service type comes from the catalogue
+ * (`/crm/service-types`): from an enquiry only hotel-assistance services, which the agreement links back
+ * to through `hotelEnquiryId`; from the account every service, with no enquiry. It starts `draft` (the fee
+ * is entered, never defaulted).
  * The fee is what the client pays, a client amount: no internal figure is typed here.
  */
 export function AgreementCreateForm({
@@ -87,7 +89,8 @@ export function AgreementCreateForm({
   accountId,
   onDone,
 }: {
-  readonly enquiryId: string;
+  /** The hotel enquiry it is for; null to draft one from the account for any service (D-240). */
+  readonly enquiryId: string | null;
   readonly accountId: string;
   readonly onDone: () => void;
 }) {
@@ -104,6 +107,7 @@ export function AgreementCreateForm({
       testID="agreement-create-form"
     >
       <ServiceTypePicker
+        hotelOnly={enquiryId !== null}
         selected={draft.serviceTypeId}
         onSelect={(serviceTypeId) => set({ serviceTypeId })}
         disabled={pending}
@@ -175,40 +179,57 @@ function StructureAndTermsFields({ draft, set, pending }: AgreementFieldsProps) 
   );
 }
 
+/** The service label over a loading skeleton, a failed load, or an empty catalogue. */
+function ServiceTypesState({
+  pending,
+  failed,
+}: {
+  readonly pending: boolean;
+  readonly failed: boolean;
+}) {
+  return (
+    <Stack gap={2}>
+      <Text variant="label" tone="body">
+        Service
+      </Text>
+      {pending ? (
+        <Skeleton shape="text" className="h-10 w-full" testID="service-types-loading" />
+      ) : (
+        <Text variant="bodySmall" tone={failed ? "brand" : "muted"}>
+          {failed
+            ? "Could not load the service catalogue."
+            : "No service types are configured yet."}
+        </Text>
+      )}
+    </Stack>
+  );
+}
+
 /** The service choice, populated from the catalogue: a loading skeleton, an error line, then the options. */
 function ServiceTypePicker({
+  hotelOnly,
   selected,
   onSelect,
   disabled,
 }: {
+  /** From an enquiry: only hotel-assistance services can point at one. */
+  readonly hotelOnly: boolean;
   readonly selected: string | null;
   readonly onSelect: (value: string) => void;
   readonly disabled: boolean;
 }) {
   const query = useServiceTypes();
-  if (query.isPending || query.isError || query.data.items.length === 0) {
-    return (
-      <Stack gap={2}>
-        <Text variant="label" tone="body">
-          Service
-        </Text>
-        {query.isPending ? (
-          <Skeleton shape="text" className="h-10 w-full" testID="service-types-loading" />
-        ) : (
-          <Text variant="bodySmall" tone={query.isError ? "brand" : "muted"}>
-            {query.isError
-              ? "Could not load the service catalogue."
-              : "No service types are configured yet."}
-          </Text>
-        )}
-      </Stack>
-    );
+  const types = (query.data?.items ?? []).filter(
+    (type) => !hotelOnly || type.category === "hotel_assistance",
+  );
+  if (query.isPending || query.isError || types.length === 0) {
+    return <ServiceTypesState pending={query.isPending} failed={query.isError} />;
   }
   return (
     <ChoiceChips
       label="Service"
       required
-      options={query.data.items.map((type) => ({ value: type.id, label: type.name }))}
+      options={types.map((type) => ({ value: type.id, label: type.name }))}
       selected={selected}
       onSelect={onSelect}
       disabled={disabled}

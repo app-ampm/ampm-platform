@@ -17,6 +17,8 @@ export interface AccountPermissions {
   /** The hotels the client saved while exploring (`hotels.saved_hotels.read`: SA, SM, HT). */
   readonly canReadSavedHotels: boolean;
   readonly canReadAgreements: boolean;
+  /** Draft an agreement for any service from the account (`crm.service_agreements.create`, D-240). */
+  readonly canCreateAgreement: boolean;
   readonly canReadLeads: boolean;
 }
 
@@ -39,6 +41,7 @@ export function accountPermissionsFor(access: StaffAccess): AccountPermissions {
       access.moves("hotel_enquiry", "draft", "submitted"),
     canReadSavedHotels: access.can("hotels.saved_hotels.read"),
     canReadAgreements: access.can("crm.service_agreements.read"),
+    canCreateAgreement: access.can("crm.service_agreements.create"),
     canReadLeads: access.can("crm.leads.read"),
   };
 }
