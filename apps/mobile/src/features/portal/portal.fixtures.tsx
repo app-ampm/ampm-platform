@@ -138,6 +138,8 @@ export function portalApi(me: MeResponse, extra: Readonly<Record<string, Handler
     "GET /crm/portal/plan": () => jsonResponse({ data: NO_PLAN }),
     "GET /crm/portal/wedding": () => jsonResponse({ data: WEDDING }),
     "GET /crm/portal/payments": () => jsonResponse({ data: { items: [] } }),
+    "GET /crm/portal/service-agreements": () =>
+      jsonResponse({ data: { items: [], nextCursor: null } }),
     ...extra,
   });
 }
