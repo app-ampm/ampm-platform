@@ -102,12 +102,28 @@ export type DestinationWriteData = Omit<
 >;
 export type DestinationUpdatePatch = Partial<Omit<DestinationWriteData, "slug">>;
 
+/** The staff hotel list's filters (hotelStaffListQuery without its paging). */
+export interface StaffHotelFilters {
+  readonly destinationId?: string | undefined;
+  readonly status?: HotelStatus | undefined;
+  readonly q?: string | undefined;
+  readonly freshness?: "stale" | undefined;
+}
+
+/**
+ * A hotel whose rates are stale: one of its live rate cards was marked stale by the nightly freshness
+ * sweep (older than `hotel.verification_policy.maxAgeDays`) and has not been retired since.
+ */
+const STALE_RATES = {
+  rateCards: { some: { status: "stale", deletedAt: null } },
+} satisfies Prisma.HotelWhereInput;
+
 @Injectable()
 export class HotelsAdminRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(
-    filters: { destinationId?: string; status?: HotelStatus; q?: string },
+    filters: StaffHotelFilters,
     limit: number,
     cursor?: string,
   ): Promise<{ rows: StaffHotelRow[]; nextCursor: string | null }> {
@@ -115,6 +131,7 @@ export class HotelsAdminRepository {
     if (filters.destinationId) where.destinationId = filters.destinationId;
     if (filters.status) where.status = filters.status;
     if (filters.q) where.name = { contains: filters.q, mode: "insensitive" };
+    if (filters.freshness === "stale") Object.assign(where, STALE_RATES);
     const hotels = await this.prisma.hotel.findMany({
       where,
       orderBy: [{ name: "asc" }, { id: "asc" }],
@@ -125,6 +142,13 @@ export class HotelsAdminRepository {
     const hasMore = hotels.length > limit;
     const rows = hasMore ? hotels.slice(0, limit) : hotels;
     return { rows, nextCursor: hasMore ? rows[rows.length - 1]!.id : null };
+  }
+
+  /** Active hotels with a stale rate card: the dashboard's card, the list's `freshness=stale` (D-233). */
+  countStaleRates(): Promise<number> {
+    return this.prisma.hotel.count({
+      where: { deletedAt: null, status: "active", ...STALE_RATES },
+    });
   }
 
   findDetail(hotelId: string): Promise<StaffHotelDetailRow | null> {

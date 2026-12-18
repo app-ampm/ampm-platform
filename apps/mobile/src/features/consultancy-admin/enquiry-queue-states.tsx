@@ -1,16 +1,13 @@
 import type { ReactNode } from "react";
 
 import type { useStaffEnquiries } from "@ampm/api-client";
-import type {
-  HotelEnquiryAssigneeFilter,
-  HotelEnquiryStaffPage,
-  HotelEnquiryStage,
-} from "@ampm/core";
+import type { HotelEnquiryAssigneeFilter, HotelEnquiryStaffPage } from "@ampm/core";
 import { Card, EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { ROLE_WITHOUT_GRANT } from "./consultancy-admin.format";
+import type { QueueStage } from "./queue-filter";
 
 export interface EnquiryQueueStatesProps {
   readonly enquiries: ReturnType<typeof useStaffEnquiries>;
@@ -20,7 +17,7 @@ export interface EnquiryQueueStatesProps {
    */
   readonly inPanel?: boolean | undefined;
   /** The filters on: an empty page then means none that match, not none at all. */
-  readonly stage?: HotelEnquiryStage | null | undefined;
+  readonly stage?: QueueStage | null | undefined;
   readonly assignee?: HotelEnquiryAssigneeFilter | null | undefined;
   /** The queue, once it has enquiries. */
   readonly children: (page: HotelEnquiryStaffPage) => ReactNode;
@@ -31,10 +28,16 @@ export interface EnquiryQueueStatesProps {
  * filter on (the queue is simply empty).
  */
 export function filteredEmptyCopy(
-  stage: HotelEnquiryStage | null,
+  stage: QueueStage | null,
   assignee: HotelEnquiryAssigneeFilter | null,
 ): { readonly title: string; readonly description: string } | null {
-  const atStage = stage === null ? "" : " at this stage";
+  if (stage === "waiting" && assignee === null)
+    return {
+      title: "Nothing waiting on AMPM",
+      description:
+        "No new enquiry or hotel reply is waiting for the team. Choose All to see every one.",
+    };
+  const atStage = stage === null ? "" : stage === "waiting" ? " waiting on AMPM" : " at this stage";
   if (assignee === "me")
     return {
       title: "Nothing of yours open",

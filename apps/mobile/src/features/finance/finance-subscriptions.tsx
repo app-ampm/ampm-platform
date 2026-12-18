@@ -90,7 +90,7 @@ function ReportBody(props: BodyProps) {
 
 /**
  * T11's main panel, on Phase 1's data: the subscription report as a table in one glass card, under
- * underline tabs (Awaiting payment · Active · All). On the awaiting tab a row picks the subscription
+ * underline tabs (Awaiting payment · Active · Expiring · All). On the awaiting tab a row picks the subscription
  * the header's Record payment acts on. The table stacks into blocks below 768, as every table does.
  */
 export function FinanceSubscriptions({ onTab, ...body }: FinanceSubscriptionsProps) {

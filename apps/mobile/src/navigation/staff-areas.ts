@@ -5,10 +5,11 @@ import type { IconName } from "@ampm/ui";
 import { isOnRoute } from "./routes";
 
 export type StaffAreaKey =
-  "leads" | "enquiries" | "chat" | "tasks" | "hotels" | "finance" | "admin" | "settings";
+  "home" | "leads" | "enquiries" | "chat" | "tasks" | "hotels" | "finance" | "admin" | "settings";
 
 /** The routes of the staff workspace's areas: each is the area's top-level screen. */
 export type StaffAreaPath =
+  | "/home"
   | "/leads"
   | "/enquiries"
   | "/chat"
@@ -40,6 +41,15 @@ export interface StaffArea {
  * Hiding an area is a convenience: the server still refuses what a role may not read.
  */
 export const STAFF_AREAS: readonly StaffArea[] = [
+  {
+    // TW-01 (D-233): every staff member's dashboard, where sign-in lands; its cards follow the role.
+    key: "home",
+    label: "Home",
+    tabLabel: "Home",
+    icon: "home",
+    href: "/home",
+    permission: null,
+  },
   {
     key: "leads",
     label: "Leads & Clients",
@@ -145,27 +155,7 @@ export function hasStaffArea(me: StaffAccessSource, key: StaffAreaKey): boolean 
 }
 
 /**
- * The order in which a staff member's areas are tried for their home: the rail's, except that Finance
- * & Reports comes before the hotel enquiries Finance may also read, so Finance lands on its own work
- * (D-128). No other role holds both without also holding Leads & Clients, which comes first.
+ * Where a staff member lands after sign-in: the dashboard (TW-01, D-233), whatever their roles; it shows
+ * the cards of the lists they may read, or says what happens next when there are none.
  */
-const HOME_ORDER: readonly StaffAreaKey[] = [
-  "leads",
-  "finance",
-  "enquiries",
-  "tasks",
-  "chat",
-  "hotels",
-  "admin",
-  "settings",
-];
-
-/**
- * Where a staff member lands after sign-in: the first of their areas in `HOME_ORDER`, or Settings (the
- * account screen, every staff member's) for one whose roles grant none of the others.
- */
-export function staffHomeHref(me: StaffAccessSource): StaffAreaPath {
-  const areas = staffAreasFor(me);
-  const home = HOME_ORDER.map((key) => areas.find((area) => area.key === key)).find(Boolean);
-  return home?.href ?? "/account";
-}
+export const STAFF_HOME: StaffAreaPath = "/home";

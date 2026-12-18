@@ -2,7 +2,7 @@ import { useCallback, type ReactNode } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 
 import { useStaffEnquiries } from "@ampm/api-client";
-import type { HotelEnquiryAssigneeFilter, HotelEnquiryStage } from "@ampm/core";
+import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { Card, EmptyState, Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
 
 import { queueEyebrow } from "./consultancy-admin.format";
@@ -13,13 +13,19 @@ import { EnquiryQueuePanel } from "./enquiry-queue-panel";
 import { EnquiryQueueRow } from "./enquiry-queue-row";
 import { EnquiryQueueStates } from "./enquiry-queue-states";
 import { EnquiryStageFilter } from "./enquiry-stage-filter";
-import { enquiryHref, useSetQueueAssignee, useSetQueueStage } from "./queue-filter";
+import {
+  enquiryHref,
+  useSetQueueAssignee,
+  useSetQueueStage,
+  queueQuery,
+  type QueueStage,
+} from "./queue-filter";
 
 type EnquiriesQuery = ReturnType<typeof useStaffEnquiries>;
 
 /** The queue's filters, from the address: the pipeline stage and who holds the enquiry. */
 interface QueueFilter {
-  readonly stage: HotelEnquiryStage | null;
+  readonly stage: QueueStage | null;
   readonly assignee: HotelEnquiryAssigneeFilter | null;
 }
 
@@ -37,16 +43,13 @@ export function StaffEnquiriesListScreen({
 }: {
   readonly tabBar?: ReactNode;
   /** The `stage` search param: the queue shows only that pipeline stage. */
-  readonly stage?: HotelEnquiryStage | null;
+  readonly stage?: QueueStage | null;
   /** The `assignee` search param: only the reader's open enquiries, or the open ones nobody holds. */
   readonly assignee?: HotelEnquiryAssigneeFilter | null;
 }) {
   const isSplit = useLayoutAt("lg");
   const filter: QueueFilter = { stage, assignee };
-  const enquiries = useStaffEnquiries({
-    stage: stage ?? undefined,
-    assignee: assignee ?? undefined,
-  });
+  const enquiries = useStaffEnquiries(queueQuery(stage, assignee));
   useOpenFirstBesideQueue(isSplit, enquiries.data?.items[0]?.id, filter);
   return (
     <Screen

@@ -157,6 +157,16 @@ export class LeadsRepository {
     return lead ? toRow(lead) : null;
   }
 
+  /** Leads still at New, and those of them created since `since` (the staff dashboard, D-233). */
+  async countNew(since: Date): Promise<{ new: number; newThisWeek: number }> {
+    const fresh = { deletedAt: null, status: "new" } as const;
+    const [all, recent] = await Promise.all([
+      this.prisma.lead.count({ where: fresh }),
+      this.prisma.lead.count({ where: { ...fresh, createdAt: { gte: since } } }),
+    ]);
+    return { new: all, newThisWeek: recent };
+  }
+
   async list(
     filters: LeadListFilters,
     limit: number,

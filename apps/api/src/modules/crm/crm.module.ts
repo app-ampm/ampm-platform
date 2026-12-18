@@ -30,6 +30,7 @@ import { LeadReminderService } from "./leads/leads.reminder.service.js";
 import { LeadsController } from "./leads/leads.controller.js";
 import { LeadsRepository } from "./leads/leads.repository.js";
 import { LeadsService } from "./leads/leads.service.js";
+import { LeadCounts } from "./leads/lead-counts.js";
 
 /**
  * Module B — CRM. Feature 8.1 (lead capture): the public enquiry, the Sales workspace, the follow-up
@@ -59,6 +60,7 @@ import { LeadsService } from "./leads/leads.service.js";
     AccessHelpService,
     LeadReminderService,
     LeadsRepository,
+    LeadCounts,
     LeadActivitiesRepository,
     LeadDemoService,
     DemoContactService,
@@ -74,5 +76,7 @@ import { LeadsService } from "./leads/leads.service.js";
     PortalWeddingService,
     PortalWeddingRepository,
   ],
+  // The staff dashboard counts new leads (D-233).
+  exports: [LeadCounts],
 })
 export class CrmModule {}

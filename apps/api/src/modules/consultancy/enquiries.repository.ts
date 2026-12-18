@@ -1,5 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import { HOTEL_ENQUIRY_STAGE_STATUSES, type HotelEnquiryListQuery } from "@ampm/core";
+import {
+  HOTEL_ENQUIRY_STAGE_STATUSES,
+  HOTEL_ENQUIRY_WAITING_ON_AMPM,
+  type HotelEnquiryListQuery,
+} from "@ampm/core";
 
 import { findAccountClientUserIds, findAccountIdForUser } from "../../db/account-lookup.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -187,15 +191,30 @@ export class EnquiriesRepository {
     query: HotelEnquiryListQuery,
     holderWhere: Prisma.HotelEnquiryWhereInput = {},
   ): Promise<{ rows: EnquiryRow[]; nextCursor: string | null }> {
+    return this.page(this.staffWhere(scopeWhere, query, holderWhere), query);
+  }
+
+  /** How many rows the staff queue would list for these filters (the dashboard's cards, D-233). */
+  countStaff(
+    scopeWhere: Prisma.HotelEnquiryWhereInput,
+    query: HotelEnquiryListQuery,
+    holderWhere: Prisma.HotelEnquiryWhereInput = {},
+  ): Promise<number> {
+    const where = this.staffWhere(scopeWhere, query, holderWhere);
+    return this.prisma.hotelEnquiry.count({ where: { ...where, deletedAt: null } });
+  }
+
+  private staffWhere(
+    scopeWhere: Prisma.HotelEnquiryWhereInput,
+    query: HotelEnquiryListQuery,
+    holderWhere: Prisma.HotelEnquiryWhereInput,
+  ): Prisma.HotelEnquiryWhereInput {
     const byAccount = query.accountId ? { accountId: query.accountId } : {};
-    return this.page(
-      {
-        ...scopeWhere,
-        ...byAccount,
-        AND: [this.filters(query), holderWhere, STAFF_VISIBLE_ENQUIRY],
-      },
-      query,
-    );
+    return {
+      ...scopeWhere,
+      ...byAccount,
+      AND: [this.filters(query), holderWhere, STAFF_VISIBLE_ENQUIRY],
+    };
   }
 
   async updateStatus(
@@ -248,7 +267,8 @@ export class EnquiriesRepository {
     if (query.status) where.status = query.status;
     else if (query.stage) where.status = { in: [...HOTEL_ENQUIRY_STAGE_STATUSES[query.stage]] };
     if (query.hotelId) where.hotelId = query.hotelId;
-    return where;
+    if (query.waiting !== "ampm") return where;
+    return { AND: [where, { status: { in: [...HOTEL_ENQUIRY_WAITING_ON_AMPM] } }] };
   }
 
   private async page(

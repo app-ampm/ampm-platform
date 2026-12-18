@@ -46,6 +46,7 @@ import { MilestoneOverdueService } from "./milestones.overdue.service.js";
 import { AssistanceRequestsController } from "./assistance-requests.controller.js";
 import { AssistanceRequestsService } from "./assistance-requests.service.js";
 import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
+import { EnquiryCounts } from "./enquiry-counts.js";
 
 /**
  * Module D — Hotel consultancy. 10.1 built the enquiry pipeline (`consultancy-admin` on
@@ -113,8 +114,10 @@ import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
     BookingMilestonesRepository,
     MilestoneContractService,
     MilestoneOverdueService,
+    EnquiryCounts,
   ],
-  // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225).
-  exports: [EnquiryRaise],
+  // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard
+  // counts the enquiries waiting on AMPM (D-233).
+  exports: [EnquiryRaise, EnquiryCounts],
 })
 export class ConsultancyModule {}

@@ -66,7 +66,12 @@ export class HotelsAdminService {
   async list(query: HotelStaffListQuery, principal: Principal): Promise<HotelStaffPage> {
     const audience = hotelAudienceOf(principal);
     const { rows, nextCursor } = await this.repo.list(
-      { destinationId: query.destinationId, status: query.status, q: query.q },
+      {
+        destinationId: query.destinationId,
+        status: query.status,
+        q: query.q,
+        freshness: query.freshness,
+      },
       query.limit,
       query.cursor,
     );

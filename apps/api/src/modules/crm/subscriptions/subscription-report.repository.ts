@@ -54,6 +54,11 @@ type SelectedSubscription = Prisma.SubscriptionGetPayload<{ select: typeof REPOR
 export class SubscriptionReportRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** How many subscriptions the report would list at this status (the staff dashboard, D-233). */
+  count(status: SubscriptionStatus): Promise<number> {
+    return this.prisma.subscription.count({ where: reportQuery(status).where });
+  }
+
   async list(
     status: SubscriptionStatus | undefined,
     limit: number,

@@ -312,6 +312,8 @@ export const hotelStaffListQuery = cursorQuery.extend({
   destinationId: uuid.optional(),
   status: hotelStatus.optional(),
   q: z.string().trim().max(255).optional(),
+  /** `stale`: hotels with a live rate card the freshness sweep marked stale (D-233, TW-01's card). */
+  freshness: z.enum(["stale"]).optional(),
 });
 export type HotelStaffListQuery = z.infer<typeof hotelStaffListQuery>;
 

@@ -88,16 +88,18 @@ function FinanceBody({ me, canRun, canReadLedger, tab, onSelect, selected, ...re
 
 export interface FinanceScreenProps {
   readonly tabBar?: ReactNode;
+  /** The tab it opens on (the `tab` search param; the dashboard's card opens Expiring). */
+  readonly initialTab?: FinanceTab;
 }
 
 /** The screen's state: the tab, the subscription picked in it, the report and the open record sheet. */
-function useFinanceScreen() {
+function useFinanceScreen(initialTab: FinanceTab) {
   const me = useMe();
   const access = useStaffAccess();
   const canRun = access.holds(REPORT_PERMISSION);
   const canReadLedger = access.holds(LEDGER_PERMISSION);
   const canRecord = useCanRecordPayment();
-  const [tab, setTab] = useState<FinanceTab>("awaiting");
+  const [tab, setTab] = useState<FinanceTab>(initialTab);
   const [pickedId, setPickedId] = useState<string | undefined>(undefined);
   const [recording, setRecording] = useState<SubscriptionReportRow | null>(null);
   const report = useSubscriptionReport({ status: financeTabStatus(tab) }, { enabled: canRun });
@@ -136,8 +138,8 @@ function useFinanceScreen() {
  *
  *   <FinanceScreen tabBar={<AppTabBar />} />
  */
-export function FinanceScreen({ tabBar }: FinanceScreenProps) {
-  const { body, actions, recording, setRecording } = useFinanceScreen();
+export function FinanceScreen({ tabBar, initialTab = "awaiting" }: FinanceScreenProps) {
+  const { body, actions, recording, setRecording } = useFinanceScreen(initialTab);
   return (
     <Screen
       width="wide"

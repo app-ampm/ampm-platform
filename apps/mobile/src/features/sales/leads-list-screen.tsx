@@ -20,6 +20,7 @@ import {
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { LeadsBoard } from "./leads-board";
+import { useSetOnlyNew } from "./leads-filter";
 import { LeadsList } from "./leads-list";
 import { PipelineActions, type PipelineView } from "./pipeline-actions";
 import { isOpenLead, isShownLead } from "./sales.format";
@@ -33,6 +34,8 @@ type PipelineLayout = "phone" | PipelineView;
 export interface LeadsListScreenProps {
   /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
+  /** The `status=new` search param: only the leads still at New, as a list (the dashboard's card). */
+  readonly onlyNew?: boolean;
 }
 
 /** "Leads and clients · 24 open", with a "+" while more pages wait beyond the loaded ones. */
@@ -67,24 +70,45 @@ interface ClosedFilterProps {
   readonly leads: readonly LeadView[];
   readonly selected: boolean;
   readonly onToggle: () => void;
+  /** Whether the list shows only New leads (`?status=new`), and turning that on or off. */
+  readonly onlyNew: boolean;
+  readonly onToggleNew: () => void;
+  /** The phone's list has no Closed chip; there the New chip shows only while on, to turn it off. */
+  readonly withClosed: boolean;
 }
 
 /**
  * The chip row under the header (T2): "Closed · n" brings the closed (lost) leads back, as the board's
  * last column and in the list. The count is of the loaded leads; the check says it is on, not colour alone.
  */
-function ClosedFilter({ leads, selected, onToggle }: ClosedFilterProps) {
+function ClosedFilter({
+  leads,
+  selected,
+  onToggle,
+  onlyNew,
+  onToggleNew,
+  withClosed,
+}: ClosedFilterProps) {
   const closed = leads.filter((lead) => lead.status === "closed").length;
   return (
     <Row gap={2} wrap testID="leads-filters">
       <FilterChip
-        label="Closed"
-        count={closed}
-        selected={selected}
-        icon={selected ? "check" : undefined}
-        onPress={onToggle}
-        testID="leads-closed-filter"
+        label="New"
+        selected={onlyNew}
+        icon={onlyNew ? "check" : undefined}
+        onPress={onToggleNew}
+        testID="leads-new-filter"
       />
+      {withClosed && !onlyNew ? (
+        <FilterChip
+          label="Closed"
+          count={closed}
+          selected={selected}
+          icon={selected ? "check" : undefined}
+          onPress={onToggle}
+          testID="leads-closed-filter"
+        />
+      ) : null}
     </Row>
   );
 }
@@ -117,15 +141,25 @@ interface BodyProps {
   readonly layout: PipelineLayout;
   readonly showClosed: boolean;
   readonly onToggleClosed: () => void;
+  readonly onlyNew: boolean;
+  readonly onToggleNew: () => void;
   readonly onOpen: (leadId: string) => void;
 }
 
 /** The loaded pipeline: the chip row from 768 (a fixed slot, empty on a phone), the leads, Load more. */
-function LeadsLoaded({ leads, layout, showClosed, onToggleClosed, onOpen }: BodyProps) {
+function LeadsLoaded(props: BodyProps) {
+  const { leads, layout, showClosed, onToggleClosed, onOpen } = props;
   return (
     <Stack gap={4}>
-      {layout === "phone" ? null : (
-        <ClosedFilter leads={leads.items} selected={showClosed} onToggle={onToggleClosed} />
+      {layout === "phone" && !props.onlyNew ? null : (
+        <ClosedFilter
+          leads={leads.items}
+          selected={showClosed}
+          onToggle={onToggleClosed}
+          onlyNew={props.onlyNew}
+          onToggleNew={props.onToggleNew}
+          withClosed={layout !== "phone"}
+        />
       )}
       <PipelineLeads leads={leads.items} layout={layout} showClosed={showClosed} onOpen={onOpen} />
       <LoadMore
@@ -134,6 +168,28 @@ function LeadsLoaded({ leads, layout, showClosed, onToggleClosed, onOpen }: Body
         failed={leads.loadMoreError}
         onLoadMore={leads.loadMore}
         testID="leads-load-more"
+      />
+    </Stack>
+  );
+}
+
+/** The New filter with nothing at New: the chip stays, so turning it off is one tap. */
+function NoNewLeads({ onToggleNew }: { readonly onToggleNew: () => void }) {
+  return (
+    <Stack gap={4}>
+      <ClosedFilter
+        leads={[]}
+        selected={false}
+        onToggle={onToggleNew}
+        onlyNew
+        onToggleNew={onToggleNew}
+        withClosed={false}
+      />
+      <EmptyState
+        icon="inbox"
+        title="No new leads"
+        description="Every lead has been picked up. Turn off New to see the whole pipeline."
+        testID="leads-none-new"
       />
     </Stack>
   );
@@ -156,6 +212,8 @@ function LeadsBody(props: BodyProps) {
       />
     );
   }
+  if (leads.items.length === 0 && props.onlyNew)
+    return <NoNewLeads onToggleNew={props.onToggleNew} />;
   if (leads.items.length === 0) {
     return (
       <EmptyState
@@ -176,37 +234,52 @@ function LeadsBody(props: BodyProps) {
  *
  *   <LeadsListScreen tabBar={<AppTabBar />} />
  */
-export function LeadsListScreen({ tabBar }: LeadsListScreenProps) {
+export function LeadsListScreen({ tabBar, onlyNew = false }: LeadsListScreenProps) {
   const router = useRouter();
-  const leads = useLeads();
-  const access = useStaffAccess();
+  const setOnlyNew = useSetOnlyNew();
+  const leads = useLeads(onlyNew ? { status: "new" } : {});
   const canSwitch = useLayoutAt("md");
   const [view, setView] = useState<PipelineView>("board");
   const [showClosed, setShowClosed] = useState(false);
-  const canRunFunnel = access.holds(FUNNEL_PERMISSION);
   const openLead = (id: string): void => router.push({ pathname: "/leads/[id]", params: { id } });
-  const header = (
-    <ScreenHeader
-      eyebrow={pipelineEyebrow(leads)}
-      title="Pipeline"
-      actions={
-        <PipelineActions
-          view={canSwitch ? view : null}
-          onView={setView}
-          canRunFunnel={canRunFunnel}
-        />
-      }
-    />
-  );
+  // Only New is one column of the board: it reads as the list, with no Board / List switch.
+  const shownView = onlyNew ? "list" : view;
   return (
-    <Screen width="wide" tabBar={tabBar} header={header}>
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={
+        <PipelineHeader leads={leads} view={canSwitch && !onlyNew ? view : null} onView={setView} />
+      }
+    >
       <LeadsBody
         leads={leads}
-        layout={canSwitch ? view : "phone"}
+        layout={canSwitch ? shownView : "phone"}
         showClosed={showClosed}
         onToggleClosed={() => setShowClosed((shown) => !shown)}
+        onlyNew={onlyNew}
+        onToggleNew={() => setOnlyNew(!onlyNew)}
         onOpen={openLead}
       />
     </Screen>
+  );
+}
+
+function PipelineHeader({
+  leads,
+  view,
+  onView,
+}: {
+  readonly leads: CursorListResult<LeadView>;
+  readonly view: PipelineView | null;
+  readonly onView: (view: PipelineView) => void;
+}) {
+  const canRunFunnel = useStaffAccess().holds(FUNNEL_PERMISSION);
+  return (
+    <ScreenHeader
+      eyebrow={pipelineEyebrow(leads)}
+      title="Pipeline"
+      actions={<PipelineActions view={view} onView={onView} canRunFunnel={canRunFunnel} />}
+    />
   );
 }

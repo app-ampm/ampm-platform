@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 
 import { useStaffEnquiries } from "@ampm/api-client";
-import type { HotelEnquiryAssigneeFilter, HotelEnquiryStage } from "@ampm/core";
+import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { Card, Row, Stack, Text } from "@ampm/ui";
 
 import { queueEyebrow } from "./consultancy-admin.format";
@@ -9,7 +9,13 @@ import { EnquiryAssigneeFilter } from "./enquiry-assignee-filter";
 import { EnquiryQueueCard } from "./enquiry-queue-card";
 import { EnquiryQueueStates } from "./enquiry-queue-states";
 import { EnquiryStageFilter } from "./enquiry-stage-filter";
-import { enquiryHref, useSetQueueAssignee, useSetQueueStage } from "./queue-filter";
+import {
+  enquiryHref,
+  useSetQueueAssignee,
+  useSetQueueStage,
+  queueQuery,
+  type QueueStage,
+} from "./queue-filter";
 
 /**
  * T6's queue column on a desktop: one glass panel (22 inside, radius 26) headed "Enquiries" in Gilda 28
@@ -35,7 +41,7 @@ function useOpenInPlace(openId: string | undefined, filter: QueueFilterProps) {
 }
 
 interface QueueFilterProps {
-  readonly stage: HotelEnquiryStage | null;
+  readonly stage: QueueStage | null;
   readonly assignee?: HotelEnquiryAssigneeFilter | null | undefined;
 }
 
@@ -46,7 +52,7 @@ export function EnquiryQueuePanel({
 }: QueueFilterProps & { readonly openId: string | undefined }) {
   const setStage = useSetQueueStage();
   const setAssignee = useSetQueueAssignee();
-  const query = { stage: stage ?? undefined, assignee: assignee ?? undefined };
+  const query = queueQuery(stage, assignee);
   const enquiries = useStaffEnquiries(query);
   const onOpen = useOpenInPlace(openId, { stage, assignee });
   return (

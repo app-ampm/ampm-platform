@@ -1,11 +1,29 @@
 import { useRouter, type Href } from "expo-router";
 
+import type { StaffEnquiriesQuery } from "@ampm/api-client";
 import {
   hotelEnquiryAssigneeFilter,
   hotelEnquiryStage,
   type HotelEnquiryAssigneeFilter,
   type HotelEnquiryStage,
 } from "@ampm/core";
+
+/**
+ * The queue's stage filter: one pipeline stage, or `waiting`, the enquiries waiting on AMPM across stages
+ * (HOTEL_ENQUIRY_WAITING_ON_AMPM; the dashboard's card opens `/enquiries?stage=waiting`, D-233). One
+ * address param, so every page that carries the queue's filter carries this one too.
+ */
+export type QueueStage = HotelEnquiryStage | "waiting";
+
+/** What the queue asks the API for under its filters. */
+export function queueQuery(
+  stage: QueueStage | null,
+  assignee: HotelEnquiryAssigneeFilter | null,
+): StaffEnquiriesQuery {
+  const holder = assignee ?? undefined;
+  if (stage === "waiting") return { waiting: "ampm", assignee: holder };
+  return { stage: stage ?? undefined, assignee: holder };
+}
 
 /**
  * The queue's filters live in the address (`/enquiries?stage=proposal&assignee=me`, kept on
@@ -20,7 +38,8 @@ type Param = string | string[] | undefined;
 const first = (value: Param): string | undefined => (Array.isArray(value) ? value[0] : value);
 
 /** The `stage` search param as a stage, or null for none (or one the API would not know). */
-export function parseQueueStage(value: Param): HotelEnquiryStage | null {
+export function parseQueueStage(value: Param): QueueStage | null {
+  if (first(value) === "waiting") return "waiting";
   const parsed = hotelEnquiryStage.safeParse(first(value));
   return parsed.success ? parsed.data : null;
 }
@@ -32,14 +51,14 @@ export function parseQueueAssignee(value: Param): HotelEnquiryAssigneeFilter | n
 }
 
 /** The filters as a query string without its "?", or "" when none is on. */
-function query(stage: HotelEnquiryStage | null, assignee: HotelEnquiryAssigneeFilter | null) {
+function query(stage: QueueStage | null, assignee: HotelEnquiryAssigneeFilter | null) {
   const params = [stage ? `stage=${stage}` : null, assignee ? `assignee=${assignee}` : null];
   return params.filter(Boolean).join("&");
 }
 
 /** The queue's page, with its filters carried along: `/enquiries?stage=proposal&assignee=me`. */
 export function queueHref(
-  stage: HotelEnquiryStage | null,
+  stage: QueueStage | null,
   assignee: HotelEnquiryAssigneeFilter | null = null,
 ): Href {
   const filters = query(stage, assignee);
@@ -49,7 +68,7 @@ export function queueHref(
 /** An enquiry's page, with the queue's filters carried along: `/enquiries/abc?stage=proposal`. */
 export function enquiryHref(
   id: string,
-  stage: HotelEnquiryStage | null,
+  stage: QueueStage | null,
   assignee: HotelEnquiryAssigneeFilter | null = null,
 ): Href {
   const filters = query(stage, assignee);
@@ -57,7 +76,7 @@ export function enquiryHref(
 }
 
 /** Writes the chosen stage into the current address (no new history entry); null clears it. */
-export function useSetQueueStage(): (stage: HotelEnquiryStage | null) => void {
+export function useSetQueueStage(): (stage: QueueStage | null) => void {
   const router = useRouter();
   return (stage) => router.setParams({ stage: stage ?? undefined });
 }

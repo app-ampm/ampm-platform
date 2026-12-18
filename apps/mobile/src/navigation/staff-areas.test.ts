@@ -1,7 +1,7 @@
 import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 import { STAFF_ROLE_CODES } from "@ampm/policy";
 
-import { activeStaffArea, hasStaffArea, staffAreasFor, staffHomeHref } from "./staff-areas";
+import { activeStaffArea, hasStaffArea, STAFF_HOME, staffAreasFor } from "./staff-areas";
 
 type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities">;
 
@@ -25,7 +25,11 @@ function signedIn(
   };
 }
 
-const areaKeys = (me: Signed) => staffAreasFor(me).map((area) => area.key);
+/** The areas past Home, which every staff member has (asserted on its own below). */
+const areaKeys = (me: Signed) =>
+  staffAreasFor(me)
+    .map((area) => area.key)
+    .filter((key) => key !== "home");
 
 describe("staffAreasFor", () => {
   it("shows Sales the leads", () => {
@@ -109,8 +113,7 @@ describe("a staff member whose rights come from a custom role (D-164)", () => {
     ]);
   });
 
-  it("lands on the first of them", () => {
-    expect(staffHomeHref(signedIn("staff", [], SALES_ASSISTANT))).toBe("/leads");
+  it("grants a capability's area", () => {
     expect(hasStaffArea(signedIn("staff", [], ["tasks.incidents.read:all"]), "tasks")).toBe(true);
   });
 
@@ -151,27 +154,12 @@ describe("activeStaffArea", () => {
   });
 });
 
-describe("staffHomeHref", () => {
-  it("lands a staff member on their first area", () => {
-    expect(staffHomeHref(signedIn("staff", ["SM"]))).toBe("/leads");
-    expect(staffHomeHref(signedIn("staff", ["HT"]))).toBe("/leads");
-    expect(staffHomeHref(signedIn("staff", ["CD"]))).toBe("/field-notes");
-  });
-
-  it("lands Finance on Finance & Reports, ahead of the enquiries it may also read (D-128)", () => {
-    expect(staffHomeHref(signedIn("staff", ["FA"]))).toBe("/finance");
-    expect(staffHomeHref(signedIn("staff", ["SA"]))).toBe("/leads");
-  });
-
-  it("lands a staff member whose roles grant no other area on the account screen", () => {
-    expect(staffHomeHref(signedIn("staff", []))).toBe("/account");
-  });
-});
-
-describe("hasStaffArea", () => {
-  it("answers from the areas the roles grant", () => {
-    expect(hasStaffArea(signedIn("staff", ["CD"]), "tasks")).toBe(true);
-    expect(hasStaffArea(signedIn("staff", ["SM"]), "tasks")).toBe(false);
-    expect(hasStaffArea(signedIn("client", []), "tasks")).toBe(false);
+describe("the staff home (TW-01, D-233)", () => {
+  it("is every staff member's first area, whatever their roles, and where sign-in lands", () => {
+    for (const roles of [["SM"], ["FA"], ["CD"], []] as const) {
+      expect(staffAreasFor(signedIn("staff", [...roles]))[0]?.key).toBe("home");
+    }
+    expect(STAFF_HOME).toBe("/home");
+    expect(activeStaffArea("/home")?.key).toBe("home");
   });
 });

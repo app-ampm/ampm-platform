@@ -9,11 +9,8 @@ export { ApiProvider, createQueryClient, useApiClient } from "./provider";
 export type { ApiProviderProps, QueryClientOptions } from "./provider";
 export { useMediaUrl } from "./hooks/use-media-url";
 export { ME_QUERY_KEY, meQueryOptions, useMe, type UseMeOptions } from "./hooks/use-me";
-export {
-  LEGAL_CONSENT_QUERY_KEY,
-  useAcceptLegalConsent,
-  useLegalConsent,
-} from "./hooks/use-legal-consent";
+export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate (D-231)
+export * from "./hooks/use-staff-dashboard"; // the staff dashboard's counts (TW-01, D-233)
 export {
   staffAccessFor,
   staffPolicyPrincipal,

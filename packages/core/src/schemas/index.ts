@@ -5,6 +5,7 @@ export * from "./audit-log";
 export * from "./admin-roles";
 export * from "./permission-sets";
 export * from "./config";
+export * from "./dashboard";
 export * from "./device";
 export * from "./notification-templates";
 export * from "./auth";
