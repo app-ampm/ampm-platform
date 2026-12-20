@@ -12,3 +12,18 @@ jest.mock("expo-secure-store", () => ({
   setItemAsync: jest.fn(async () => undefined),
   deleteItemAsync: jest.fn(async () => undefined),
 }));
+
+// Push notifications: allowed, with a token, and nothing tapped. A test of the phone module itself
+// (lib/push) changes these answers; screens mock "@/lib/push/push-phone" instead.
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { DEFAULT: 5 },
+  setNotificationHandler: jest.fn(),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  getPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  getExpoPushTokenAsync: jest.fn(async () => ({ data: "ExponentPushToken[test]", type: "expo" })),
+  unregisterForNotificationsAsync: jest.fn(async () => undefined),
+  dismissAllNotificationsAsync: jest.fn(async () => undefined),
+  clearLastNotificationResponse: jest.fn(),
+  useLastNotificationResponse: jest.fn(() => null),
+}));

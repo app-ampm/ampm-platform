@@ -19,6 +19,7 @@ import {
   Stack,
 } from "@ampm/ui";
 
+import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { staffAreasFor, type StaffAreaKey } from "@/navigation/staff-areas";
 
@@ -142,6 +143,7 @@ export function DashboardScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
+      <PushOfferCard />
       {me.data ? <DashboardForMe me={me.data} /> : <DashboardLoading />}
     </Screen>
   );

@@ -20,6 +20,7 @@ import { fontFaces } from "@ampm/tokens";
 import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
+import { PushHost } from "@/features/notifications/push/push-host";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DEVICE_IDS } from "@/lib/device-id";
@@ -76,6 +77,7 @@ export default function RootLayout() {
             <LegalConsentGate>
               <DemoAccountFrame>
                 <AppStack />
+                <PushHost />
               </DemoAccountFrame>
             </LegalConsentGate>
           </View>

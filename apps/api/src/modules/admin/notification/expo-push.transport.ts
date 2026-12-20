@@ -1,3 +1,4 @@
+import { PUSH_CHANNEL_ID } from "@ampm/core";
 import { z } from "zod";
 
 import type { Env } from "../../../env.js";
@@ -11,8 +12,6 @@ import type { PushMessage, PushOutcome, PushTransport } from "./push.adapter.js"
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push";
 const TIMEOUT_MS = 10_000;
-/** The Android channel the app creates; a push to one that is not on the phone is never shown. */
-export const PUSH_CHANNEL_ID = "default";
 
 /** The fetch the transport uses; the contract tests inject a fake. */
 export type PushFetch = (url: string, init: RequestInit) => Promise<Response>;

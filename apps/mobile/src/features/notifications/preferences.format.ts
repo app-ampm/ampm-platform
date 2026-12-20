@@ -11,7 +11,7 @@ const CHANNEL_LABEL: Record<NotificationChannel, string> = {
   email: "Email",
   whatsapp: "WhatsApp",
   sms: "SMS",
-  push: "Push",
+  push: "Phone notification",
 };
 
 export function channelLabel(channel: NotificationChannel): string {

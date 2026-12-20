@@ -4,6 +4,7 @@ import type { MeResponse } from "@ampm/core";
 import { Avatar, Columns, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
 import { ChatHomeCard } from "@/features/chat/chat-home-card";
+import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationChips } from "./destination-chips";
@@ -69,6 +70,7 @@ export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
     >
       {isDesktop ? <DesktopSearchRow name={name} /> : <DiscoveryStatusCard />}
       <HomePlanNotice />
+      <PushOfferCard />
       {isDesktop ? null : <HotelSearchEntry />}
       <DestinationChips />
       {/* D4's 18 between the panels; stacked, the screen's own 16. */}
