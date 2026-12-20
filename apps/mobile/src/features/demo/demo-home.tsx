@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { DemoContactKind, MeResponse } from "@ampm/core";
 import { Columns, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
+import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { greeting } from "@/features/portal/portal.format";
 import { SavedPreview } from "@/features/portal/saved-preview";
 
@@ -38,6 +39,7 @@ export function DemoHome({ me, tabBar }: DemoHomeProps) {
         <DemoIncludesCard className="lg:flex-1" />
         <DemoTalkCard onAsk={setAsking} className="lg:flex-1" />
       </Columns>
+      <PushOfferCard />
       <DemoHotelsEntry />
       <SavedPreview />
       <DemoContactSheet kind={asking} onClose={() => setAsking(null)} />

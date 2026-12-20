@@ -1,6 +1,6 @@
-# Push notifications (D-245)
+# Push notifications (D-245, D-246)
 
-How a notice reaches a phone, and what is needed to switch it on. The API side is built (slice 8c-1). The app side, which asks for permission and registers the phone, is slice 8c-2.
+How a notice reaches a phone, and what is needed to switch it on. The API side is slice 8c-1 and the app side slice 8c-2; both are built, and both stay off until the steps under [Switching it on](#switching-it-on) are done.
 
 ## How it works
 
@@ -10,6 +10,16 @@ How a notice reaches a phone, and what is needed to switch it on. The API side i
 4. The API sends through Expo's push service, which hands the push to Apple or Google. Fifteen minutes later the worker reads Expo's receipts and forgets phones that are gone.
 
 A push is an extra. It repeats a notice that has already gone to the inbox or by email, so a failed push is never replaced by another message, and a person can switch it off for any topic, including the mandatory plan topic.
+
+## In the app
+
+Everything is in `apps/mobile/src/features/notifications/push/`, on top of `src/lib/push/push-phone`, which is the only code that touches `expo-notifications`. The web version of that file says no to everything, so nothing shows in a browser.
+
+- **The offer.** A card on the client's, the demo prospect's and the team's home, and on the client's inbox, says what the person would hear about. Only Turn on brings up the phone's own prompt. Not now puts the card away on that phone for that person. The renewal and payment page leaves it out.
+- **Changing your mind.** Notification preferences has a card for the phone in hand: turn it on or off, or open the phone's settings when those refuse.
+- **Registering.** The answer is kept on the phone, per person. For someone who said yes, the app registers again at each start and each sign-in, because Expo can issue a new token and signing out makes AMPM forget the phone.
+- **Opening.** A tapped push opens the request, proposal, conversation, enquiry or lead it is about, from a closed app too. If the session has run out, it opens after sign-in. `push-href.ts` maps each push to a screen; a new pushed template needs an entry there, or in `notices.format.ts` for clients.
+- **While the app is open** a push goes to the phone's notification list without a banner or sound.
 
 ## What is pushed
 
@@ -24,7 +34,7 @@ The team's other topics (client plans, booking milestones, hotel data, system al
 
 ## When a phone stops hearing
 
-- The person signs out on it, or turns notifications off in the app: that phone.
+- The person signs out on it, or turns notifications off in the app: that phone. Signing out also switches pushes off on the phone itself and clears the ones showing, which works with no signal, so the next person never sees them.
 - Their sessions are revoked (role change, password reset, suspension, demo ended): every phone of theirs. The app registers again at the next sign-in.
 - Someone else registers on the phone: it moves to them.
 - Expo reports the app removed.
@@ -35,12 +45,13 @@ A session that only runs out (12 hours idle for the team) does not stop pushes: 
 
 Real pushes need accounts in AMPM's own name. Never use the Expo account signed in on the development Mac; it belongs to another business.
 
-1. Create AMPM's Expo account and its project, and put the project's id in the app's configuration (slice 8c-2).
+1. Create AMPM's Expo account and its project, and put the project's id in `apps/mobile/app.json` as `"extra": { "eas": { "projectId": "..." } }`. Until it is there the app offers nothing. It is an identifier, not a secret.
 2. Give that project AMPM's Apple push key (APNs) and Google's Firebase key (FCM v1).
-3. Turn on enhanced push security in the Expo account and create an access token. Without it, anyone holding a phone's token could push to it.
-4. Set `PUSH_PROVIDER=expo` and `EXPO_ACCESS_TOKEN` for both the API and the worker. The API refuses to start with the first and not the second.
-5. Build and install the app again. `expo-notifications` is native code, so an older build cannot receive a push.
-6. Turn notifications on on a real phone, send a test notice, and check that it opens the right screen.
+3. Give Android an icon for its status bar: AMPM's mark, white on transparent, 96 by 96, as `icon` beside `defaultChannel` in `apps/mobile/app.config.ts`. Without one Android draws a plain square. The app's icons and splash image are still Expo's placeholders and need AMPM's mark too.
+4. Turn on enhanced push security in the Expo account and create an access token. Without it, anyone holding a phone's token could push to it.
+5. Set `PUSH_PROVIDER=expo` and `EXPO_ACCESS_TOKEN` for both the API and the worker. The API refuses to start with the first and not the second.
+6. Build and install the app again. `expo-notifications` is native code, so an older build cannot receive a push.
+7. On a real iPhone and a real Android phone: turn notifications on, send a test notice, and check that it arrives, opens the right screen from a closed app, and stops after signing out in airplane mode.
 
 Leaving `PUSH_PROVIDER` unset, as production is today, sends none and hides every push switch.
 

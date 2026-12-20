@@ -85,7 +85,7 @@ const UNKNOWN_NOTICE: NoticeCopy = { title: "A notice from AMPM", body: null, hr
  * @example
  * noticeCopy(notice).title; // "Your hotel request has an update"
  */
-export function noticeCopy(notice: NotificationView): NoticeCopy {
+export function noticeCopy(notice: Pick<NotificationView, "templateKey" | "entityId">): NoticeCopy {
   const template = CLIENT_NOTICES[notice.templateKey];
   return template ? template(notice.entityId) : UNKNOWN_NOTICE;
 }

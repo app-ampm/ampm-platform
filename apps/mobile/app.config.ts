@@ -30,10 +30,24 @@ function withSuffix(id: string | undefined, suffix: string): string {
   return `${id}${suffix}`;
 }
 
-export default ({ config }: ConfigContext): ExpoConfig => {
+/**
+ * Push notifications (D-246). Apple runs two push services: a development build signed on a Mac uses the
+ * development one, every build EAS distributes (preview and store) the production one. The channel is
+ * the one the API sends to (`PUSH_CHANNEL_ID`). The Expo project id the app registers with is
+ * `extra.eas.projectId` in app.json, once AMPM has its own project, and Android's status-bar icon waits
+ * for AMPM's mark (docs/engineering/push-notifications.md).
+ */
+function withPush(config: Partial<ExpoConfig>, variant: Variant | "production") {
+  const mode = variant === "development" ? "development" : "production";
+  const push: [string, unknown] = ["expo-notifications", { mode, defaultChannel: "default" }];
+  return { ...config, plugins: [...(config.plugins ?? []), push] };
+}
+
+export default ({ config: appJson }: ConfigContext): ExpoConfig => {
+  const variant = readVariant(process.env.APP_VARIANT);
+  const config = withPush(appJson, variant);
   const name = config.name ?? "AMPM";
   const slug = config.slug ?? "ampm";
-  const variant = readVariant(process.env.APP_VARIANT);
   if (variant === "production") return { ...config, name, slug };
 
   const { idSuffix, nameSuffix } = VARIANTS[variant];

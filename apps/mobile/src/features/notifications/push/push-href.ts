@@ -1,0 +1,34 @@
+import type { Href } from "expo-router";
+
+import { pushData, type PrincipalType, type PushData } from "@ampm/core";
+
+import { audienceOf } from "@/navigation/routes";
+
+import { noticeCopy } from "../notices.format";
+
+/** The team's pushes are about an enquiry or a lead; each opens on its own screen. */
+function staffHref({ entityType, entityId }: PushData): Href | null {
+  if (!entityId) return null;
+  if (entityType === "hotel_enquiry") return `/enquiries/${entityId}`;
+  if (entityType === "lead") return `/leads/${entityId}`;
+  return null;
+}
+
+/** A client's chat reply opens its conversation; every other push opens what its inbox notice opens. */
+function clientHref({ templateKey, entityId }: PushData): Href | null {
+  if (templateKey === "chat.message") return entityId ? `/portal/chat/${entityId}` : "/portal/chat";
+  return noticeCopy({ templateKey, entityId: entityId ?? null }).href;
+}
+
+/**
+ * Where a tapped push leads for the person signed in, or null when it has no screen. What was tapped
+ * comes from the phone's system, so anything that is not one of AMPM's pushes opens nothing.
+ *
+ * @example
+ * pushHref(tapped, "staff"); // "/enquiries/0192…"
+ */
+export function pushHref(tapped: unknown, principalType: PrincipalType): Href | null {
+  const pushed = pushData.safeParse(tapped);
+  if (!pushed.success) return null;
+  return audienceOf(principalType) === "staff" ? staffHref(pushed.data) : clientHref(pushed.data);
+}

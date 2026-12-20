@@ -8,6 +8,7 @@ import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, useToast } from
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { saveFailure } from "./preferences.format";
+import { PushPhoneCard } from "./push/push-phone-card";
 import { TopicPreferencesCard } from "./topic-preferences-card";
 import { WhatsappOptInCard } from "./whatsapp-opt-in-card";
 
@@ -65,6 +66,7 @@ function PreferencesBody({
   return (
     <Stack gap={4}>
       <TopicList preferences={query.data} />
+      <PushPhoneCard />
       {query.data.whatsapp ? <WhatsappOptInCard whatsapp={query.data.whatsapp} /> : null}
     </Stack>
   );
@@ -72,8 +74,8 @@ function PreferencesBody({
 
 /**
  * Notification preferences (CP-39 for clients, the team's list; W2 slice 2c-2, D-212): each topic the
- * person receives, a switch per channel, the mandatory topics locked on; for a client or demo prospect,
- * the WhatsApp opt-in with its notice. At `/account/notification-preferences`, under More, and from the
+ * person receives, a switch per channel, the mandatory topics locked on; push on the phone in hand
+ * (D-246); for a client or demo prospect, the WhatsApp opt-in with its notice. At `/account/notification-preferences`, under More, and from the
  * client's inbox. Every change saves at once and the switches show what the server kept.
  */
 export function NotificationPreferencesScreen({ tabBar }: { readonly tabBar?: ReactNode }) {

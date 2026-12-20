@@ -4,11 +4,13 @@ import { useRouter } from "expo-router";
 import { useSignOut as useServerSignOut } from "@ampm/api-client";
 
 import { env } from "@/lib/env";
+import { PUSH_PHONE } from "@/lib/push/push-phone";
 import { setAccessToken } from "@/lib/session";
 
 /**
- * Signs out: ends the session (AMPM's server-side session and its token, or the local dev-login token),
- * clears (not just invalidates) the cached server data so the next person never sees the previous one's,
+ * Signs out: stops pushes on this phone, which works without a connection, so the previous person's
+ * never reach the next one (D-246); ends the session (AMPM's server-side session and its token, or the
+ * local dev-login token); clears (not just invalidates) the cached server data so the next person never sees the previous one's,
  * and returns to sign-in. Used by the account screen and the staff rail, and through `useGoToSignIn` by
  * the screens a 401 sends back to sign-in; screens keep no sign-out of their own.
  *
@@ -24,6 +26,7 @@ export function useSignOut(): () => void {
     router.replace("/sign-in");
   };
   return () => {
+    void PUSH_PHONE.forget();
     if (env.EXPO_PUBLIC_IDENTITY_PROVIDER === "ampm") {
       // End the server-side session with the token first (best effort), then drop it here (D-142).
       void serverSignOut

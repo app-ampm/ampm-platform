@@ -23,6 +23,7 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { NoticeRow } from "./notice-row";
 import { groupNoticesByDay } from "./notices.format";
+import { PushOfferCard } from "./push/push-offer-card";
 
 type Inbox = ReturnType<typeof useOwnNotifications>;
 
@@ -140,6 +141,7 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
         />
       }
     >
+      <PushOfferCard />
       <NoticesBody inbox={inbox} />
     </Screen>
   );

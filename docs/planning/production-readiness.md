@@ -71,7 +71,7 @@ Native apps (Q1 and R17: the iOS and Android apps launch with everything else)
 - [ ] **First internal builds:** `eas build --profile preview`, then TestFlight and the Play internal track. Google Play takes the first upload by hand.
 - [x] ~~**The retired Cognito code leaves the app before the first store build**~~ (D-153): `aws-amplify`, `@aws-amplify/react-native`, `react-native-get-random-values` and AsyncStorage are out of `apps/mobile`, so no native build carries them.
 - [ ] **Export compliance** (`ITSAppUsesNonExemptEncryption`), answered at the first iOS submission once the encrypted offline store (D-026) is built.
-- [ ] **Push notifications** (architecture §0): the API side is built and off (D-245); the app's side is slice 8c-2. Switching it on needs AMPM's Expo account, an APNs key and Firebase Cloud Messaging: the steps are in `docs/engineering/push-notifications.md`.
+- [ ] **Push notifications** (architecture §0): the API and the app are built and off (D-245, D-246). Switching it on needs AMPM's Expo account, an APNs key, Firebase Cloud Messaging and AMPM's mark as the Android notification icon, then a test on a real iPhone and Android phone: the steps are in `docs/engineering/push-notifications.md`.
 - [ ] **A store-review allowance** of one to two weeks before every release in the plan (D-013).
 
 Content and legal
