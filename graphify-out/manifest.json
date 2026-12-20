@@ -2514,9 +2514,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.adapter.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.766898,
-    "ast_hash": "e459f41e759a79ce3329b3fb7ce11e4d",
+    "mtime": 1797615502.2200475,
+    "seen": 1797635166.172489,
+    "ast_hash": "6903015a927e0d2aa2db0e106d4ee9ed",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.controller.ts": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.module.ts": {
-    "mtime": 1797480205.2717354,
-    "seen": 1797480643.188382,
-    "ast_hash": "05daf11e7b31842590c19c42887a7603",
+    "mtime": 1797615534.1639402,
+    "seen": 1797635166.172568,
+    "ast_hash": "b200f11c9c0ce1a63056600b042cab84",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.repository.ts": {
@@ -2544,9 +2544,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification.service.ts": {
-    "mtime": 1797480229.4835634,
-    "seen": 1797480643.188426,
-    "ast_hash": "e30b42678d6b10da2582d298085c5c06",
+    "mtime": 1797615701.0647883,
+    "seen": 1797635166.172668,
+    "ast_hash": "584da2d461141534582477506442c57d",
     "semantic_hash": ""
   },
   "apps/api/test/notifications.e2e-spec.ts": {
@@ -10446,9 +10446,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/notification-fakes.ts": {
-    "mtime": 1797480173.650487,
-    "seen": 1797480643.202616,
-    "ast_hash": "e79ed8e8099a33d287c7c9465f45a9ed",
+    "mtime": 1797615541.7484548,
+    "seen": 1797635166.192698,
+    "ast_hash": "713ec357911310f56e38abbeebbcdff0",
     "semantic_hash": ""
   },
   "apps/api/test/partition-maintenance.e2e-spec.ts": {
@@ -14244,9 +14244,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/hotel-form-suite.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797406993.767287,
-    "ast_hash": "e6f89767c716c20953a2a9d56abe1235",
+    "mtime": 1797615561.384834,
+    "seen": 1797635166.191726,
+    "ast_hash": "57f271814a431eebb9e958ee88d195d8",
     "semantic_hash": ""
   },
   "apps/api/test/hotel-form-sweep.e2e-spec.ts": {
@@ -18024,15 +18024,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification-routing.spec.ts": {
-    "mtime": 1797440902.0883913,
-    "seen": 1797441728.0827851,
-    "ast_hash": "2a0b359be7f30a79773de284ce42abb8",
+    "mtime": 1797615625.475358,
+    "seen": 1797635166.172436,
+    "ast_hash": "01ad2733e45d78d39577e03057dca420",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/notification/notification-routing.ts": {
-    "mtime": 1797440823.2381902,
-    "seen": 1797441728.082786,
-    "ast_hash": "caee7d956db2fd440b013fe9ec6e3b1e",
+    "mtime": 1797615561.3996737,
+    "seen": 1797635166.172437,
+    "ast_hash": "fd2be8c08c6db14e219feaf8163410d9",
     "semantic_hash": ""
   },
   "apps/api/test/notification-preferences.e2e-spec.ts": {
@@ -18204,15 +18204,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/crm/accounts/account-suspension.service.ts": {
-    "mtime": 1797486156.2336385,
-    "seen": 1797486587.61443,
-    "ast_hash": "5163ef6cb8aa346fe1dcdc28424e8a67",
+    "mtime": 1797615588.7550876,
+    "seen": 1797635166.1764128,
+    "ast_hash": "7b4273b7dd2ec95c464edd1663d322ab",
     "semantic_hash": ""
   },
   "apps/api/test/account-suspension.e2e-spec.ts": {
-    "mtime": 1797486295.9883916,
-    "seen": 1797486587.6268601,
-    "ast_hash": "b2b6374e17a1230fafa5f4fb7bc512a0",
+    "mtime": 1797615625.4749014,
+    "seen": 1797635166.190399,
+    "ast_hash": "e838ed618226c61761aca26f0a48586e",
     "semantic_hash": ""
   },
   "packages/policy/src/account-suspension.test.ts": {
@@ -18876,15 +18876,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat-away.spec.ts": {
-    "mtime": 1797498618.1855657,
-    "seen": 1797499575.126264,
-    "ast_hash": "0b3f2e7921ceea214cdbc6fc2685a295",
+    "mtime": 1797615625.474664,
+    "seen": 1797635166.1740868,
+    "ast_hash": "35139e8d091254516a2282aa3d4ebdce",
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat-away.ts": {
-    "mtime": 1797498530.6249096,
-    "seen": 1797499575.126265,
-    "ast_hash": "07fd6256a907df80061839fbead6d217",
+    "mtime": 1797615595.8991604,
+    "seen": 1797635166.174088,
+    "ast_hash": "6fd0246bc2dbfa95db0899796933b590",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/portal/chat/[id].tsx": {
@@ -19764,9 +19764,9 @@
     "semantic_hash": ""
   },
   "packages/core/src/schemas/notification-templates.ts": {
-    "mtime": 1797559367.4248815,
-    "seen": 1797560970.551321,
-    "ast_hash": "e982923c528368e64a469f902020df86",
+    "mtime": 1797615588.7544944,
+    "seen": 1797635166.240591,
+    "ast_hash": "1f0e32db7808c3e1105cbe0754fa8614",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-counts.ts": {
@@ -21009,6 +21009,36 @@
     "mtime": 1797602589.4317815,
     "seen": 1797602871.270238,
     "ast_hash": "f7a3a3ef2a3a341e8ccf5ea19b08c2b5",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification-queue.ts": {
+    "mtime": 1797615701.3737416,
+    "seen": 1797635166.1724339,
+    "ast_hash": "cad70f7cf886efbfd9dd6afb94554bf3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/notification.whatsapp.spec.ts": {
+    "mtime": 1797615643.141185,
+    "seen": 1797635166.172694,
+    "ast_hash": "03fba841312c87c868a243134e4bce46",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/whatsapp.adapter.contract.spec.ts": {
+    "mtime": 1797615643.1427817,
+    "seen": 1797635166.1729732,
+    "ast_hash": "b8dc01ffc3da2b368e4ed05c422004d4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/notification/whatsapp.adapter.ts": {
+    "mtime": 1797615518.34779,
+    "seen": 1797635166.172975,
+    "ast_hash": "2cb8c0ef2ff7cecc54566f11c7d26774",
+    "semantic_hash": ""
+  },
+  "docs/engineering/whatsapp-templates.md": {
+    "mtime": 1797615724.8805315,
+    "seen": 1797635166.252962,
+    "ast_hash": "5b21b335a5a837519c473039c5e87d8e",
     "semantic_hash": ""
   }
 }

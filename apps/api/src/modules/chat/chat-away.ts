@@ -15,9 +15,10 @@ export const CHAT_AWAY_NOTICE = "chat.message";
 
 /**
  * Live chat's fallback (W4 slice 4c, D-222): when AMPM replies and no app of the account is open (no
- * socket in its room, on any instance), its active logins are emailed, once per run of unread replies:
- * only for the first reply they have not read, so a conversation sends one email until they read it.
- * The email names who replied and the subject, never the message. Each login's preference for the
+ * socket in its room, on any instance), its active logins are told, once per run of unread replies:
+ * only for the first reply they have not read, so a conversation sends one notice until they read it.
+ * It goes by WhatsApp to a login who opted in once WhatsApp can carry it, else by email (D-244), and
+ * names who replied and the subject, never the message. Each login's preference for the
  * "Messages from AMPM" topic decides (NotificationService). Best effort: the reply is already sent.
  */
 @Injectable()
@@ -41,7 +42,8 @@ export class ChatAwayNotices {
         await this.notifications.queue({
           recipientType: "user",
           recipientId: login.id,
-          channel: "email",
+          // WhatsApp when the client opted in and it can go; email otherwise (D-244).
+          channel: "whatsapp",
           eventType: CHAT_AWAY_NOTICE,
           templateKey: CHAT_AWAY_NOTICE,
           entityType: "conversation",

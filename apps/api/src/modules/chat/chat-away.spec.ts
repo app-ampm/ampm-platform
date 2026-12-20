@@ -35,13 +35,13 @@ function notices(options: { otherUnread: boolean; online: boolean }) {
 }
 
 describe("ChatAwayNotices (D-222)", () => {
-  it("emails each login who replied and about what, with a link, never the message", async () => {
+  it("tells each login who replied and about what, with a link, never the message, WhatsApp first (D-244)", async () => {
     const { away, queued } = notices({ otherUnread: false, online: false });
     await away.afterStaffReply(CONVERSATION, MESSAGE);
     expect(queued).toEqual([
       expect.objectContaining({
         recipientId: "u-1",
-        channel: "email",
+        channel: "whatsapp",
         templateKey: "chat.message",
         entityType: "conversation",
         entityId: "c-1",

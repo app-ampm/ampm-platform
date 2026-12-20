@@ -33,11 +33,27 @@ describe("recipientChannel (D-211)", () => {
   it("sends WhatsApp only to an opted-in user, and email otherwise (AC-29.7)", async () => {
     const repo = new FakeNotificationRepository();
     const whatsapp = notice({ channel: "whatsapp" });
-    expect(await recipientChannel(whatsapp, repo)).toBe("email");
-    repo.disabled.add(`${USER}|enquiry.status_changed|email`);
-    expect(await recipientChannel(whatsapp, repo)).toBeNull();
+    expect(await recipientChannel(whatsapp, repo, true)).toBe("email");
     repo.whatsappOptedIn.add(USER);
-    expect(await recipientChannel(whatsapp, repo)).toBe("whatsapp");
+    expect(await recipientChannel(whatsapp, repo, true)).toBe("whatsapp");
+  });
+
+  it("sends WhatsApp only while it can go, and email meanwhile (D-244)", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(USER);
+    // No live provider, or no approved WhatsApp version of the template.
+    expect(await recipientChannel(notice({ channel: "whatsapp" }), repo)).toBe("email");
+    expect(await recipientChannel(notice({ channel: "whatsapp" }), repo, false)).toBe("email");
+  });
+
+  it("falls back to email when WhatsApp is off for the event, and to nothing when both are", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.whatsappOptedIn.add(USER);
+    const whatsapp = notice({ channel: "whatsapp" });
+    repo.disabled.add(`${USER}|enquiry.status_changed|whatsapp`);
+    expect(await recipientChannel(whatsapp, repo, true)).toBe("email");
+    repo.disabled.add(`${USER}|enquiry.status_changed|email`);
+    expect(await recipientChannel(whatsapp, repo, true)).toBeNull();
   });
 
   it("applies no preference to an external recipient", async () => {

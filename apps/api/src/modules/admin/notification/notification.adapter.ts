@@ -37,9 +37,26 @@ export interface NotificationAdapter {
   send(delivery: NotificationDelivery): Promise<NotificationResult>;
 }
 
-/** The adapter chosen per channel; an unconfigured channel falls back to the console stub (5.3). */
+/**
+ * The adapter chosen per channel; an unconfigured channel falls back to the console stub (5.3).
+ * `isLive` says whether a channel reaches a real provider: a notice is routed to WhatsApp only while it
+ * does, so no client's notice is lost to the stub (D-244).
+ */
 export interface NotificationAdapters {
   for(channel: ExternalChannel): NotificationAdapter;
+  isLive(channel: ExternalChannel): boolean;
+}
+
+/**
+ * A provider's final no to one message (D-244): a WhatsApp template it rejected, or a number that is not
+ * on WhatsApp. Retrying cannot help, so the send path sends the notice by email instead. `code` is the
+ * provider's non-personal code; the message never carries the number or the values.
+ */
+export class DeliveryRefusedError extends Error {
+  constructor(readonly code: string) {
+    super(`delivery refused (${code})`);
+    this.name = "DeliveryRefusedError";
+  }
 }
 
 export const NOTIFICATION_ADAPTERS = Symbol("NOTIFICATION_ADAPTERS");
@@ -60,7 +77,7 @@ export function providerErrorCode(error: unknown): string {
 
 /**
  * Development and tests, and the placeholder for every external channel until the live providers
- * land in sprint 5 (SES for email, a WhatsApp BSP, a DLT SMS provider, push): it logs that a
+ * land (email over SMTP, a DLT SMS provider, a WhatsApp provider once chosen (D-244), push): it logs that a
  * delivery happened and returns a synthetic provider reference instead of sending anything. It logs
  * the channel and template only — never the body or the recipient (no personal data in logs,
  * security.md).

@@ -116,14 +116,18 @@ export class AccountSuspensionService {
     }
   }
 
-  /** The account's active logins by email (`<key>`), its Sales in-app (`<key>.sales`). Never thrown. */
+  /**
+   * The account's active logins by WhatsApp or email (`<key>`, D-244), its Sales in-app (`<key>.sales`).
+   * Never thrown.
+   */
   private async tell(accountId: string, key: string, actorId: string): Promise<void> {
     try {
       for (const login of await this.repository.activeLogins(accountId)) {
         await this.notifications.queue({
           recipientType: "user",
           recipientId: login.id,
-          channel: "email",
+          // WhatsApp when the client opted in and it can go; email otherwise (D-244).
+          channel: "whatsapp",
           eventType: key,
           templateKey: key,
           entityType: "client_account",

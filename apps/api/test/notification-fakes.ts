@@ -1,4 +1,9 @@
-import { CONFIG_REGISTRY, createMemoryLogger, type NotificationTemplates } from "@ampm/core";
+import {
+  CONFIG_REGISTRY,
+  createMemoryLogger,
+  type ExternalChannel,
+  type NotificationTemplates,
+} from "@ampm/core";
 
 import type { AppLogger } from "../src/common/logger.service.js";
 import { InlineJobDriver } from "../src/jobs/inline.driver.js";
@@ -128,13 +133,18 @@ export function makeService(
     adapter?: NotificationAdapter;
     templates?: NotificationTemplates;
     driver?: JobDriver;
+    /** The channels that reach a real provider (`NotificationAdapters.isLive`); none by default. */
+    live?: readonly ExternalChannel[];
   } = {},
 ): NotificationService {
   const { logger } = createMemoryLogger();
   const jobs = new JobQueue(options.driver ?? new InlineJobDriver(logger));
   const config = { get: async () => options.templates ?? TEMPLATES } as unknown as ConfigService;
   const adapter = options.adapter ?? new ConsoleNotificationAdapter(logger);
-  const adapters: NotificationAdapters = { for: () => adapter };
+  const adapters: NotificationAdapters = {
+    for: () => adapter,
+    isLive: (channel) => options.live?.includes(channel) ?? false,
+  };
   const service = new NotificationService(
     repo,
     jobs,
