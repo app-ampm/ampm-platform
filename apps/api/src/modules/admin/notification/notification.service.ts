@@ -1,6 +1,5 @@
 import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
 import {
-  CONFIG_REGISTRY,
   errors,
   notificationView,
   page,
@@ -33,6 +32,7 @@ import {
   type NotificationRow,
   type StatusPatch,
 } from "./notification.repository.js";
+import { templateOf } from "./notification-template.js";
 import {
   ADDRESSED_CHANNELS,
   canAdvance,
@@ -119,6 +119,26 @@ export class NotificationService implements OnModuleInit {
 
   async queue(input: QueueNotification): Promise<QueueResult> {
     checkExternal(input);
+    const result = await this.queueOne(input);
+    if (input.channel === "in_app") await this.queuePush(input);
+    return result;
+  }
+
+  /**
+   * The push that goes with an in-app notice to the person's phones (D-245), whoever sends it: only the
+   * notices with a push wording have one. An extra, so a failure to queue it is logged and never fails
+   * the notice or its caller.
+   */
+  private async queuePush(input: QueueNotification): Promise<void> {
+    try {
+      await this.queueOne({ ...input, channel: "push" });
+    } catch {
+      this.logger.warn("notification.push_not_queued", { templateKey: input.templateKey });
+    }
+  }
+
+  private async queueOne(input: QueueNotification): Promise<QueueResult> {
+    if (input.channel === "push" && !(await this.pushReady(input))) return { suppressed: true };
     const whatsappReady =
       input.channel === "whatsapp" && (await this.whatsappReady(input.templateKey));
     const channel = await recipientChannel(input, this.repository, whatsappReady);
@@ -235,6 +255,7 @@ export class NotificationService implements OnModuleInit {
         templateKey: row.templateKey,
         content,
         variables,
+        notice: { id: row.id, entityType: row.entityType, entityId: row.entityId },
       });
     } catch (error) {
       await this.sendFailed(row, channel, error);
@@ -309,14 +330,8 @@ export class NotificationService implements OnModuleInit {
     return rendered.content;
   }
 
-  /**
-   * A template by key. A template added in code after a database was seeded is not in its stored copy
-   * yet (the seed never overwrites a value the Super Admin may have edited), so fall back to the code
-   * default for that key.
-   */
   private async templateFor(templateKey: string): Promise<NotificationTemplate | undefined> {
-    const templates = await this.config.get("notification.templates");
-    return templates[templateKey] ?? CONFIG_REGISTRY["notification.templates"].default[templateKey];
+    return templateOf(await this.config.get("notification.templates"), templateKey);
   }
 
   /**
@@ -327,6 +342,13 @@ export class NotificationService implements OnModuleInit {
     if (!this.adapters.isLive("whatsapp")) return false;
     const template = await this.templateFor(templateKey);
     return (template?.whatsapp?.providerTemplateId.trim() ?? "") !== "";
+  }
+
+  /** Whether a push can go: a live provider, a push wording, and a phone the person turned it on for. */
+  private async pushReady(input: QueueNotification): Promise<boolean> {
+    if (input.recipientType !== "user" || !this.adapters.isLive("push")) return false;
+    if (!(await this.templateFor(input.templateKey))?.push) return false;
+    return this.repository.hasPushDevice(input.recipientId);
   }
 
   /**

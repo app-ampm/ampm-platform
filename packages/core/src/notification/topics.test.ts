@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isLockedOn,
   isMandatoryEvent,
   NOTIFICATION_TOPICS,
   topicOfEvent,
@@ -45,6 +46,26 @@ describe("notification topics", () => {
     expect(isMandatoryEvent("enquiry.status_changed")).toBe(false);
     expect(isMandatoryEvent("hotel_form.link")).toBe(false);
     expect(topicOfEvent("crm.follow_up_due")?.key).toBe("leads");
+  });
+
+  it("leaves a mandatory topic's push to the person, and locks its other channels", () => {
+    const plan = topicOfEvent("subscription.expired");
+    expect(isLockedOn(plan, "in_app")).toBe(true);
+    expect(isLockedOn(plan, "push")).toBe(false);
+    expect(isLockedOn(topicOfEvent("enquiry.status_changed"), "in_app")).toBe(false);
+    expect(isLockedOn(undefined, "email")).toBe(false);
+  });
+
+  it("pushes what waits on a person, never account messages, reports or alerts", () => {
+    const pushed = NOTIFICATION_TOPICS.filter((topic) => topic.channels.includes("push"));
+    expect(pushed.map((topic) => topic.key)).toEqual([
+      "plan",
+      "requests",
+      "chat",
+      "agreements",
+      "enquiries",
+      "leads",
+    ]);
   });
 
   it("versions the WhatsApp notice", () => {

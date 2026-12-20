@@ -70,12 +70,9 @@ export * from "./hooks/admin-records"; // the audit log, its export and the docu
 export { NOTIFICATIONS_QUERY_KEY, useNotifications } from "./hooks/use-notifications";
 export * from "./hooks/use-own-notifications";
 export * from "./hooks/use-notification-preferences";
+export * from "./hooks/use-push-device";
 export * from "./hooks/use-chat"; // live chat (Q20, D-220): conversations, messages, read receipts
-export {
-  NOTIFICATION_TEMPLATES_QUERY_KEY,
-  useNotificationTemplates,
-  useUpdateNotificationTemplates,
-} from "./hooks/use-notification-templates";
+export * from "./hooks/use-notification-templates";
 export {
   CONFIGURATIONS_QUERY_KEY,
   useConfigurations,

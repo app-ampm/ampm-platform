@@ -127,6 +127,13 @@ export const fields = z.object({
   /** The DLT principal-entity ID (PE ID); 2Factor takes it per message to skip a template sync delay. */
   SMS_DLT_ENTITY_ID: z.string().min(1).optional(),
   /**
+   * Push notifications (D-245): `console` sends none, and the app then never asks for permission; `expo`
+   * sends through Expo's push service, which hands them to Apple and Google.
+   */
+  PUSH_PROVIDER: z.enum(["console", "expo"]).default("console"),
+  /** The access token of AMPM's Expo account, with its push security switched on: a secret. */
+  EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
+  /**
    * TEMPORARY (D-147): also return each client sign-in code to the screen while SMS delivery is not live.
    * Anyone who knows a client's mobile can then sign in as that client, so it belongs behind the
    * pre-launch curtain only, the API warns at every boot while it is on, and turning it off is a go-live

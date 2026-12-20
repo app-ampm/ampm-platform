@@ -18,7 +18,8 @@ export const CHAT_AWAY_NOTICE = "chat.message";
  * socket in its room, on any instance), its active logins are told, once per run of unread replies:
  * only for the first reply they have not read, so a conversation sends one notice until they read it.
  * It goes by WhatsApp to a login who opted in once WhatsApp can carry it, else by email (D-244), and
- * names who replied and the subject, never the message. Each login's preference for the
+ * names who replied and the subject, never the message; a push, which names neither, goes to their phones
+ * beside it (D-245). Each login's preference for the
  * "Messages from AMPM" topic decides (NotificationService). Best effort: the reply is already sent.
  */
 @Injectable()
@@ -39,17 +40,23 @@ export class ChatAwayNotices {
       const sender = message.sender?.name ?? "AMPM";
       const conversationUrl = `${this.env.WEB_APP_URL}/portal/chat/${conversation.id}`;
       for (const login of await findAccountActiveLogins(this.prisma, conversation.accountId)) {
-        await this.notifications.queue({
+        const notice = {
           recipientType: "user",
           recipientId: login.id,
-          // WhatsApp when the client opted in and it can go; email otherwise (D-244).
-          channel: "whatsapp",
           eventType: CHAT_AWAY_NOTICE,
           templateKey: CHAT_AWAY_NOTICE,
           entityType: "conversation",
           entityId: conversation.id,
-          variables: { name: login.name, sender, subject: conversation.subject, conversationUrl },
-        });
+        } as const;
+        const variables = {
+          name: login.name,
+          sender,
+          subject: conversation.subject,
+          conversationUrl,
+        };
+        // WhatsApp when the client opted in and it can go; email otherwise (D-244).
+        await this.notifications.queue({ ...notice, channel: "whatsapp", variables });
+        await this.notifications.queue({ ...notice, channel: "push" });
       }
     } catch (error) {
       this.logger.warn("chat.away_notice_failed", {

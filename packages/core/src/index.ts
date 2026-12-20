@@ -199,6 +199,7 @@ export { createI18n, en } from "./i18n";
 export type { Locale } from "./i18n";
 
 export {
+  isLockedOn,
   isMandatoryEvent,
   NOTIFICATION_TOPICS,
   topicOfEvent,

@@ -77,6 +77,8 @@ export abstract class NotificationRepository {
   abstract recipientPhone(userId: string): Promise<string | null>;
   /** Whether a bounce or complaint put the address on the suppression list (D-213). */
   abstract isEmailSuppressed(address: string): Promise<boolean>;
+  /** Whether the user turned pushes on on any phone (D-245). */
+  abstract hasPushDevice(userId: string): Promise<boolean>;
 }
 
 @Injectable()
@@ -187,5 +189,9 @@ export class PrismaNotificationRepository extends NotificationRepository {
       select: { id: true },
     });
     return row !== null;
+  }
+
+  async hasPushDevice(userId: string): Promise<boolean> {
+    return (await this.prisma.pushToken.count({ where: { userId }, take: 1 })) > 0;
   }
 }

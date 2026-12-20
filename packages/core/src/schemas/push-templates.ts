@@ -1,0 +1,75 @@
+import type { NotificationTemplate } from "./notification-templates";
+
+function push(title: string, body: string): NotificationTemplate {
+  return { push: { title, body } };
+}
+
+/**
+ * The push wording of the live chat notice (D-245), joined to its email and WhatsApp versions in
+ * `DEFAULT_NOTIFICATION_TEMPLATES`.
+ */
+export const CHAT_PUSH = {
+  title: "AMPM replied to you",
+  body: "Open the conversation to read it.",
+} as const;
+
+/** As `CHAT_PUSH`, for a demo prospect asking to talk, which also goes by email. */
+export const DEMO_CONTACT_PUSH = {
+  title: "A demo prospect wants to talk",
+  body: "Open the lead to see what they asked.",
+} as const;
+
+/**
+ * The push version of each in-app notice that is also pushed to its person's phones (W8 slice 8c,
+ * D-245), by template key. A push shows on a locked phone and passes through Expo, Apple and Google, so
+ * it says what happened and nothing about whom: no name, hotel, amount or `{{value}}`, ever
+ * (push-templates.test.ts). The app opens the subject after the tap.
+ */
+export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>> = {
+  "enquiry.status_changed": push(
+    "Your hotel request has an update",
+    "Open it to see where it stands.",
+  ),
+  "enquiry.opened_for_you": push(
+    "AMPM opened a hotel request for you",
+    "Open it to see the details and follow it.",
+  ),
+  "proposal.comment_from_ampm": push(
+    "AMPM commented on your proposal",
+    "Open it to read the reply.",
+  ),
+  "agreement.sent": push("AMPM sent you an agreement", "It is waiting for your acceptance."),
+  "subscription.activated": push("Your plan is active", "Hotel discovery is open."),
+  "subscription.expiring": push("Your plan ends soon", "Renew it to keep hotel discovery open."),
+  "subscription.expired": push("Your plan has ended", "Renew it to open hotel discovery again."),
+  "subscription.suspended": push("Your plan is paused", "Open the app to see what to do next."),
+  "subscription.resumed": push("Your plan is active again", "Hotel discovery is open."),
+  "subscription.cancelled": push(
+    "Your plan was cancelled",
+    "Your saved hotels and requests are kept.",
+  ),
+  "subscription.extended": push("Your plan was extended", "Your home shows the new end date."),
+  "enquiry.submitted": push("New hotel enquiry", "A client sent one. Open it to start."),
+  "enquiry.assigned": push("A hotel enquiry was assigned to you", "Open it to see what is needed."),
+  "enquiry.proposal_accepted": push("A client accepted a proposal", "Open the enquiry to go on."),
+  "enquiry.proposal_declined": push(
+    "A client declined a proposal",
+    "Open the enquiry to see where it stands.",
+  ),
+  "enquiry.proposal_revision_requested": push(
+    "A client asked for changes to a proposal",
+    "Open the enquiry to see what they asked.",
+  ),
+  "proposal.comment_from_client": push(
+    "A client commented on a proposal",
+    "Open the enquiry to read it and reply.",
+  ),
+  "crm.enquiry_received": push("New website enquiry", "Open the lead to follow it up."),
+  "crm.access_help_received": push("Someone needs help signing in", "Open the lead to help them."),
+  "crm.demo_requested": push("New demo request", "Open the lead to set it up."),
+  "crm.follow_up_due": push("A follow-up is due", "Open the lead to see it."),
+  "crm.hotel_assistance_demo": push(
+    "A demo prospect asked for hotel help",
+    "Open the lead to follow it up.",
+  ),
+};
