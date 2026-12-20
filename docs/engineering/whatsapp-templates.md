@@ -19,7 +19,9 @@ Otherwise it goes by email, under the email preference. If the provider refuses 
 
 ## The templates to submit
 
-Category **Utility**, language **English**. The placeholders are filled in this order from the notice's values (`params` in `packages/core/src/schemas/notification-templates.ts`). The Super Admin can rename a template in Configuration (`notification.templates`) if Meta approves it under another name.
+Category **Utility**, language **English**. The placeholders are filled in this order from the notice's values (`params` in `packages/core/src/schemas/notification-templates.ts`). If Meta approves a template under another name, the Super Admin changes its provider template ID in the admin console's Templates section (configuration `notification.templates`).
+
+A template saved in the database wins over the one in code. A copy saved before D-244 has no WhatsApp version, so its notice stays on email: before switching a provider on, check in Templates that all three show one, and add it where it is missing.
 
 | Name | Sent for | Values | Wording to submit |
 |---|---|---|---|
