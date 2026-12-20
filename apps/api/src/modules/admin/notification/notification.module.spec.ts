@@ -5,6 +5,11 @@ import type { AppLogger } from "../../../common/logger.service.js";
 import type { Env } from "../../../env.js";
 import { ConsoleNotificationAdapter } from "./notification.adapter.js";
 import { buildAdapters } from "./notification.module.js";
+import {
+  PushNotificationAdapter,
+  type PushDeviceStore,
+  type PushTransport,
+} from "./push.adapter.js";
 import { SmtpEmailAdapter } from "./smtp-email.adapter.js";
 
 function env(overrides: Partial<Env> = {}): Env {
@@ -34,5 +39,21 @@ describe("buildAdapters (per-channel registry)", () => {
     const { logger } = createMemoryLogger();
     const registry = buildAdapters(env(), logger as unknown as AppLogger);
     expect(registry.for("email")).toBeInstanceOf(ConsoleNotificationAdapter);
+  });
+
+  it("routes push to the push adapter, and calls it live, only with a transport (D-245)", () => {
+    const logger = createMemoryLogger().logger as unknown as AppLogger;
+    const devices: PushDeviceStore = {
+      devicesOf: async () => [],
+      forget: async () => undefined,
+      awaitReceipts: async () => undefined,
+    };
+    const transport: PushTransport = { send: async () => [], receipts: async () => new Map() };
+    const live = buildAdapters(env(), logger, { transport, devices });
+    expect(live.for("push")).toBeInstanceOf(PushNotificationAdapter);
+    expect(live.isLive("push")).toBe(true);
+    const off = buildAdapters(env(), logger, { transport: null, devices });
+    expect(off.for("push")).toBeInstanceOf(ConsoleNotificationAdapter);
+    expect(off.isLive("push")).toBe(false);
   });
 });

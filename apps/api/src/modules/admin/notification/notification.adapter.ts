@@ -26,6 +26,12 @@ export interface NotificationDelivery {
    * values instead of the text (an Indian SMS under DLT, D-147). Never logged: they may hold a code.
    */
   readonly variables: Readonly<Record<string, string>>;
+  /** Which notice it is and what it is about: a push hands them to the app, which opens it (D-245). */
+  readonly notice?: {
+    readonly id: string;
+    readonly entityType: string | null;
+    readonly entityId: string | null;
+  };
 }
 
 export interface NotificationResult {
@@ -40,7 +46,7 @@ export interface NotificationAdapter {
 /**
  * The adapter chosen per channel; an unconfigured channel falls back to the console stub (5.3).
  * `isLive` says whether a channel reaches a real provider: a notice is routed to WhatsApp only while it
- * does, so no client's notice is lost to the stub (D-244).
+ * does, so no client's notice is lost to the stub (D-244), and a push is queued only while it does (D-245).
  */
 export interface NotificationAdapters {
   for(channel: ExternalChannel): NotificationAdapter;
@@ -76,8 +82,8 @@ export function providerErrorCode(error: unknown): string {
 }
 
 /**
- * Development and tests, and the placeholder for every external channel until the live providers
- * land (email over SMTP, a DLT SMS provider, a WhatsApp provider once chosen (D-244), push): it logs that a
+ * Development and tests, and the placeholder for an external channel whose provider is not configured
+ * (email over SMTP, a DLT SMS provider, a WhatsApp provider once chosen (D-244), Expo push): it logs that a
  * delivery happened and returns a synthetic provider reference instead of sending anything. It logs
  * the channel and template only — never the body or the recipient (no personal data in logs,
  * security.md).

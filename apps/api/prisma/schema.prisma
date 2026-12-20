@@ -390,6 +390,7 @@ model User {
   legalDocumentsDrafted LegalDocument[]          @relation("LegalDocumentCreator")
   legalDocumentsIssued  LegalDocument[]          @relation("LegalDocumentPublisher")
   devices               UserDevice[]
+  pushTokens            PushToken[]
   leadsOwned            Lead[]
   leadActivities        LeadActivity[]
   clientAccountsPrimary ClientAccount[]
@@ -644,7 +645,8 @@ model Session {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
+  user       User        @relation(fields: [userId], references: [id])
+  pushTokens PushToken[]
 
   @@index([userId])
   // The reaper sweeps rows whose access token has expired.
@@ -673,6 +675,51 @@ model UserDevice {
 
   @@unique([userId, deviceHash])
   @@map("user_devices")
+}
+
+enum PushPlatform {
+  ios
+  android
+}
+
+/// A phone a person turned notifications on for (D-245): the token Expo gave the app. One row per phone
+/// app; a phone that signs in as someone else moves to them. Ending the session it was registered on
+/// deletes it, as does Expo reporting the phone gone.
+model PushToken {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  userId       String       @map("user_id") @db.Uuid
+  /// The session it was registered on; null once that session's row is reaped after its expiry, when the
+  /// phone still hears until it signs out or its user's sessions are revoked.
+  sessionId    String?      @map("session_id") @db.Uuid
+  token        String       @unique @db.VarChar(255)
+  platform     PushPlatform
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  registeredAt DateTime     @default(now()) @map("registered_at") @db.Timestamptz(6)
+
+  /// Derived data only, as user_devices: removing the user removes its phones.
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session?     @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  tickets PushTicket[]
+
+  @@index([userId])
+  @@index([sessionId])
+  @@map("push_tokens")
+}
+
+/// A push Expo accepted whose outcome is still to be read (D-245): kept about 15 minutes, until the
+/// receipt says whether the phone is still there, and never longer than the 24 hours Expo keeps it.
+model PushTicket {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  /// Expo's id of the ticket, which is also its receipt's.
+  ticketRef   String   @unique @map("ticket_ref") @db.VarChar(255)
+  pushTokenId String   @map("push_token_id") @db.Uuid
+  sentAt      DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  pushToken PushToken @relation(fields: [pushTokenId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt])
+  @@index([pushTokenId])
+  @@map("push_tickets")
 }
 
 model LegalAcceptance {

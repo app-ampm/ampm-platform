@@ -17,15 +17,20 @@ export interface NotificationTopic {
   readonly channels: readonly NotificationChannel[];
   /**
    * Locked on (W2 slice 2c, D-211): sent whatever the person's preferences say, and shown locked. A
-   * stored preference never silences one.
+   * stored preference never silences one, except its push, which is an extra (`isLockedOn`).
    */
   readonly mandatory: boolean;
 }
 
-/** What a client may choose for a topic: in the app, by email, and by WhatsApp once opted in (U-10). */
-const CLIENT_CHANNELS: readonly NotificationChannel[] = ["in_app", "email", "whatsapp"];
+/**
+ * What a client may choose for a topic: in the app, by push on a phone they turned it on for (D-245), by
+ * email, and by WhatsApp once opted in (U-10).
+ */
+const CLIENT_CHANNELS: readonly NotificationChannel[] = ["in_app", "push", "email", "whatsapp"];
 /** What a team member may choose: in the app and by email. */
 const STAFF_CHANNELS: readonly NotificationChannel[] = ["in_app", "email"];
+/** The team's topics that are also pushed (D-245): what waits on a person, not reports or alerts. */
+const STAFF_PUSHED_CHANNELS: readonly NotificationChannel[] = ["in_app", "push", "email"];
 
 /**
  * Every topic, in the order the preferences screens list them (W2 slice 2c, D-211). An event type
@@ -66,7 +71,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "subscription.cancelled",
       "subscription.extended",
     ],
-    channels: ["in_app"],
+    channels: ["in_app", "push"],
     mandatory: true,
   },
   {
@@ -85,13 +90,13 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
   },
   {
     // Live chat's fallback (W4 slice 4c, D-222): an email when AMPM replies and no app of the account
-    // is open. In the app the conversation itself is the notice, so email is the only channel here.
+    // is open, and a push beside it (D-245). In the app the conversation itself is the notice.
     key: "chat",
     audiences: ["client"],
     label: "Messages from AMPM",
-    description: "An email when AMPM replies in chat while you are away from the app.",
+    description: "When AMPM replies in chat while you are away from the app.",
     eventTypes: ["chat.message"],
-    channels: ["email"],
+    channels: ["push", "email"],
     mandatory: false,
   },
   {
@@ -116,7 +121,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "enquiry.proposal_revision_requested",
       "proposal.comment_from_client",
     ],
-    channels: STAFF_CHANNELS,
+    channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,
   },
   {
@@ -133,7 +138,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "crm.demo_contact",
       "crm.hotel_assistance_demo",
     ],
-    channels: STAFF_CHANNELS,
+    channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,
   },
   {
@@ -215,6 +220,20 @@ export function topicOfEvent(eventType: string): NotificationTopic | undefined {
  */
 export function isMandatoryEvent(eventType: string): boolean {
   return topicOfEvent(eventType)?.mandatory ?? false;
+}
+
+/**
+ * Whether a topic's notices always go by a channel: a mandatory topic's do, except by push (D-245). A
+ * push only repeats a notice that has already gone another way, so it is always the person's choice.
+ *
+ * @example
+ * isLockedOn(topicOfEvent("subscription.expired"), "push"); // false
+ */
+export function isLockedOn(
+  topic: NotificationTopic | undefined,
+  channel: NotificationChannel,
+): boolean {
+  return channel !== "push" && (topic?.mandatory ?? false);
 }
 
 /**

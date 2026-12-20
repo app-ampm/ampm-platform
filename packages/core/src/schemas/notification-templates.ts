@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CHAT_PUSH, DEMO_CONTACT_PUSH, PUSH_ONLY_TEMPLATES } from "./push-templates";
+
 /**
  * Per-channel content for one notification template; `{{var}}` placeholders are filled at delivery.
  * Only the channels the service renders through the adapter are modelled; in-app is rendered by the
@@ -26,6 +28,8 @@ export type NotificationTemplates = z.infer<typeof notificationTemplates>;
  * same key replaces them. Moved out of config.ts unchanged when the registry outgrew its file (D-232).
  */
 export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
+  // The in-app notices that are also pushed to a phone (D-245).
+  ...PUSH_ONLY_TEMPLATES,
   "staff.invite": {
     email: {
       subject: "Your AMPM invitation",
@@ -75,6 +79,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       providerTemplateId: "ampm_chat_reply",
       params: ["{{name}}", "{{sender}}", "{{subject}}", "{{conversationUrl}}"],
     },
+    push: CHAT_PUSH,
   },
   "auth.password_reset": {
     email: {
@@ -122,6 +127,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       html: '<p>{{leadName}} asked {{ask}} from the AMPM demo.</p>\n<p><a href="{{link}}">Open the lead in the AMPM app</a></p>',
       text: "{{leadName}} asked {{ask}} from the AMPM demo.\n\nOpen the lead in the AMPM app: {{link}}",
     },
+    push: DEMO_CONTACT_PUSH,
   },
   "system.hotel_form_submitted": {
     email: {

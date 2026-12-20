@@ -18,6 +18,7 @@ export * from "./staff-users";
 export * from "./identity";
 export * from "./notification";
 export * from "./notification-preferences";
+export * from "./push-device";
 export * from "./field-note";
 export * from "./leads";
 export * from "./lead-questionnaire"; // the lead questionnaire template and its answers (D-234)

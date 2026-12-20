@@ -37,6 +37,8 @@ export class FakeNotificationRepository extends NotificationRepository {
   readonly disabled = new Set<string>();
   /** Users who opted in to WhatsApp (U-10). */
   readonly whatsappOptedIn = new Set<string>();
+  /** Users with a phone registered for pushes (D-245). */
+  readonly withPhone = new Set<string>();
   recipientEmailValue: string | null = "recipient@example.com";
   recipientPhoneValue: string | null = "+919876543210";
   /** Addresses on the suppression list (D-213), lowercased. */
@@ -108,6 +110,10 @@ export class FakeNotificationRepository extends NotificationRepository {
 
   async isEmailSuppressed(address: string): Promise<boolean> {
     return this.suppressed.has(address.trim().toLowerCase());
+  }
+
+  async hasPushDevice(userId: string): Promise<boolean> {
+    return this.withPhone.has(userId);
   }
 }
 

@@ -1,4 +1,4 @@
-import { isMandatoryEvent, type NotificationChannel } from "@ampm/core";
+import { isLockedOn, topicOfEvent, type NotificationChannel } from "@ampm/core";
 
 import { gateRefOf, renderVariablesOf, storedDataOf } from "./notification-data.js";
 import type {
@@ -18,7 +18,7 @@ export interface RoutedNotice {
 
 /**
  * The channel a notice goes by, or null when the recipient's preference silences it (W2 slice 2c,
- * D-211). A security message (`required`) and a mandatory topic's event (`isMandatoryEvent`) go
+ * D-211). A security message (`required`) and a mandatory topic's event (`isLockedOn`) go
  * whatever the stored preference says; every other one follows it. A guest's or an external
  * recipient's notice has no per-person preference.
  *
@@ -49,7 +49,9 @@ async function preferred(
   channel: NotificationChannel,
   repository: NotificationRepository,
 ): Promise<NotificationChannel | null> {
-  if (notice.required === true || isMandatoryEvent(notice.eventType)) return channel;
+  if (notice.required === true || isLockedOn(topicOfEvent(notice.eventType), channel)) {
+    return channel;
+  }
   const enabled = await repository.isChannelEnabled(notice.recipientId, notice.eventType, channel);
   return enabled ? channel : null;
 }

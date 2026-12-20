@@ -141,6 +141,13 @@ function smsIssues(value: EnvFields): EnvIssue[] {
   return issues;
 }
 
+/** Push (D-245): Expo needs the account's access token, so nobody else can push to AMPM's phones. */
+function pushIssues(value: EnvFields): EnvIssue[] {
+  return value.PUSH_PROVIDER === "expo" && !value.EXPO_ACCESS_TOKEN
+    ? [{ path: ["EXPO_ACCESS_TOKEN"], message: "required when PUSH_PROVIDER is expo" }]
+    : [];
+}
+
 /**
  * Jobs: production must have `REDIS_URL` (A6). Without it the inline driver runs jobs in the request,
  * the scheduled jobs (session reaper, demo restore, follow-up reminder) never run, and the rate limiter
@@ -290,6 +297,7 @@ const schema = fields.superRefine((value, ctx) => {
     ...deliveryIssues(value),
     ...siteIssues(value),
     ...smsIssues(value),
+    ...pushIssues(value),
     ...jobIssues(value),
     ...botCheckIssues(value),
     ...paymentIssues(value),

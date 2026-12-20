@@ -1,6 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import {
   errors,
+  isLockedOn,
   notificationPreferences,
   topicsFor,
   WHATSAPP_CONSENT_NOTICE,
@@ -16,6 +17,7 @@ import { decide, decideReach } from "@ampm/policy";
 
 import { AuditService } from "../../../policy/audit.service.js";
 import { type Principal, toPolicyPrincipal } from "../../../policy/principal.types.js";
+import { NOTIFICATION_ADAPTERS, type NotificationAdapters } from "./notification.adapter.js";
 import {
   NotificationPreferencesRepository,
   type OptInRow,
@@ -53,7 +55,7 @@ function topicState(
   optedIn: boolean,
 ): TopicPreference {
   const channels = topic.channels.map((channel): TopicChannelState => {
-    if (topic.mandatory) return { channel, enabled: true, locked: true };
+    if (isLockedOn(topic, channel)) return { channel, enabled: true, locked: true };
     if (channel === "whatsapp" && !optedIn) return { channel, enabled: false, locked: true };
     return { channel, enabled: isOn(topic, channel, choices), locked: false };
   });
@@ -81,6 +83,7 @@ export class NotificationPreferencesService {
   constructor(
     private readonly preferences: NotificationPreferencesRepository,
     private readonly audit: AuditService,
+    @Inject(NOTIFICATION_ADAPTERS) private readonly adapters: NotificationAdapters,
   ) {}
 
   async get(principal: Principal): Promise<NotificationPreferences> {
@@ -93,12 +96,13 @@ export class NotificationPreferencesService {
     body: SetTopicPreference,
   ): Promise<NotificationPreferences> {
     const owner = this.owner(principal, "update");
-    const topic = topicsFor(owner.audience).find((candidate) => candidate.key === topicKey);
+    const topic = this.offered(owner.audience).find((candidate) => candidate.key === topicKey);
     if (!topic) throw errors.notFound("No such notification topic");
     if (!topic.channels.includes(body.channel)) {
       throw errors.validation([{ path: "channel", message: "This topic is not sent that way" }]);
     }
-    if (topic.mandatory) throw errors.conflict("These notices cannot be turned off");
+    if (isLockedOn(topic, body.channel))
+      throw errors.conflict("These notices cannot be turned off");
     if (body.channel === "whatsapp" && body.enabled && !(await this.isOptedIn(owner.userId))) {
       throw errors.conflict("Opt in to WhatsApp before turning it on");
     }
@@ -127,8 +131,18 @@ export class NotificationPreferencesService {
     return this.view(owner);
   }
 
+  /** The audience's topics; no push switch while AMPM cannot send a push (D-245). */
+  private offered(audience: NotificationAudience): readonly NotificationTopic[] {
+    const topics = topicsFor(audience);
+    if (this.adapters.isLive("push")) return topics;
+    return topics.map((topic) => ({
+      ...topic,
+      channels: topic.channels.filter((channel) => channel !== "push"),
+    }));
+  }
+
   private async view(owner: Owner): Promise<NotificationPreferences> {
-    const topics = topicsFor(owner.audience);
+    const topics = this.offered(owner.audience);
     const choices = await this.preferences.choices(
       owner.userId,
       topics.flatMap((topic) => topic.eventTypes),

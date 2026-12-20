@@ -32,9 +32,15 @@ export abstract class SessionRepository {
   /** Opens the session for a token, idempotently: a lost create race returns the winner's row. */
   abstract openSession(data: NewSession): Promise<OpenedSession>;
   abstract touchLastSeen(id: string, at: Date): Promise<void>;
-  /** Revokes the live session of one access token (sign-out); returns its id, or null if none was live. */
+  /**
+   * Revokes the live session of one access token (sign-out); returns its id, or null if none was live.
+   * The phone registered on it for pushes is forgotten with it (D-245), so it hears nothing more.
+   */
   abstract revokeToken(tokenId: string, reason: string, at: Date): Promise<string | null>;
-  /** Revokes every live session of a user; returns the ids this call revoked, for the audit trail. */
+  /**
+   * Revokes every live session of a user; returns the ids this call revoked, for the audit trail. Every
+   * phone registered for their pushes is forgotten too (D-245), whatever session it was registered on.
+   */
   abstract revokeAllForUser(userId: string, reason: string, at: Date): Promise<string[]>;
   /** Deletes sessions whose access token has expired (so re-presenting it fails at verify); returns the count. */
   abstract reap(): Promise<number>;
@@ -74,18 +80,24 @@ export class PrismaSessionRepository extends SessionRepository {
       select: { id: true, revokedAt: true },
     });
     if (!session || session.revokedAt) return null;
-    await this.prisma.session.update({
-      where: { id: session.id },
-      data: { revokedAt: at, revokedReason: reason },
-    });
+    await this.prisma.$transaction([
+      this.prisma.session.update({
+        where: { id: session.id },
+        data: { revokedAt: at, revokedReason: reason },
+      }),
+      this.prisma.pushToken.deleteMany({ where: { sessionId: session.id } }),
+    ]);
     return session.id;
   }
 
   async revokeAllForUser(userId: string, reason: string, at: Date): Promise<string[]> {
-    await this.prisma.session.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: at, revokedReason: reason },
-    });
+    await this.prisma.$transaction([
+      this.prisma.session.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: at, revokedReason: reason },
+      }),
+      this.prisma.pushToken.deleteMany({ where: { userId } }),
+    ]);
     // Re-select exactly the rows this call revoked (its unique timestamp + reason), so the audited
     // set matches the revoked set even if a session was opened during the update.
     const revoked = await this.prisma.session.findMany({

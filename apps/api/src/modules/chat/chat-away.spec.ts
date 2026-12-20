@@ -52,6 +52,16 @@ describe("ChatAwayNotices (D-222)", () => {
           conversationUrl: "https://app.example.test/portal/chat/c-1",
         },
       }),
+      // The push beside it (D-245) names neither who replied nor the subject.
+      {
+        recipientType: "user",
+        recipientId: "u-1",
+        channel: "push",
+        eventType: "chat.message",
+        templateKey: "chat.message",
+        entityType: "conversation",
+        entityId: "c-1",
+      },
     ]);
     expect(JSON.stringify(queued)).not.toContain("The private reply");
   });
