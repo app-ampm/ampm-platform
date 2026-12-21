@@ -1,5 +1,6 @@
 /**
- * Glass: the Peacock Night panel material, and the glow orbs it refracts.
+ * Glass: Peacock Night's panel material, and the glow orbs it refracts. Festival Night retires it for solid
+ * cards (`bg-surface-elevated`, `on-paper bg-surface`); it stays until the last panel has moved over.
  *
  * Three recipes. Only top-level panels blur; anything nested inside a panel uses a flat tint
  * (`bg-surface-inset`, `bg-primary/6`) so text stays crisp. As classes (packages/ui `glassStyles`):
@@ -19,8 +20,8 @@ export const glass = {
     fallback: "#1D2440",
   },
   peacock: {
-    fill: "rgba(19, 138, 133, 0.3)",
-    stroke: "rgba(19, 138, 133, 0.7)",
+    fill: "rgba(23, 150, 143, 0.3)",
+    stroke: "rgba(23, 150, 143, 0.7)",
     rim: "rgba(241, 235, 221, 0.2)",
     fallback: "#0F4157",
   },
@@ -46,7 +47,7 @@ export const nativeBlur = { tint: "dark", intensity: 40 } as const;
  * at 55% and gold at 30%, each fading to nothing at 66% of the radius.
  */
 export const glow = {
-  peacock: { color: "#138A85", opacity: 0.55, fadeAt: 0.66 },
+  peacock: { color: "#17968F", opacity: 0.55, fadeAt: 0.66 },
   gold: { color: "#DDB861", opacity: 0.3, fadeAt: 0.66 },
 } as const;
 
@@ -58,10 +59,10 @@ export type GlowTone = keyof typeof glow;
  * orbs and stripes with react-native-svg from `glow` instead; background images do nothing there.
  */
 export const backgroundImage = {
-  "glow-peacock": "radial-gradient(circle, rgba(19, 138, 133, 0.55) 0%, rgba(19, 138, 133, 0) 66%)",
+  "glow-peacock": "radial-gradient(circle, rgba(23, 150, 143, 0.55) 0%, rgba(23, 150, 143, 0) 66%)",
   "glow-gold": "radial-gradient(circle, rgba(221, 184, 97, 0.3) 0%, rgba(221, 184, 97, 0) 66%)",
   "stripes-peacock":
-    "repeating-linear-gradient(135deg, rgba(19, 138, 133, 0.1) 0 14px, rgba(19, 138, 133, 0) 14px 28px)",
+    "repeating-linear-gradient(135deg, rgba(23, 150, 143, 0.1) 0 14px, rgba(23, 150, 143, 0) 14px 28px)",
   "stripes-gold":
     "repeating-linear-gradient(135deg, rgba(221, 184, 97, 0.14) 0 14px, rgba(221, 184, 97, 0) 14px 28px)",
 } as const;

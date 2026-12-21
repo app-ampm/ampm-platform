@@ -1,5 +1,8 @@
 # Peacock Night: the AMPM design system
 
+> **Replaced on 21 December 2026 by [Festival Night](festival-night.md).** Sections 6 (behaviour), 7 (layout)
+> and 9 (screens) still hold for a screen until it moves; the colours, type, glass and glow do not.
+
 **Status:** adopted 7 November 2026. Peacock Night is the approved visual system for every AMPM surface:
 the public website, hotel discovery, the client portal and app, the admin workspace, the team app and the
 guest RSVP pages. This guide is how the codebase implements it; read it before building any screen.

@@ -37,15 +37,15 @@ reportUncaughtErrors();
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).
 export { AppCrash as ErrorBoundary } from "@/navigation/app-crash";
 
-/** Peacock Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
+/** Festival Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
 const FONTS = {
-  [fontFaces.display]: GildaDisplay_400Regular,
+  [fontFaces.display]: RozhaOne_400Regular,
+  [fontFaces.quote]: GildaDisplay_400Regular,
   [fontFaces.sans]: Manrope_400Regular,
   [fontFaces.sansMedium]: Manrope_500Medium,
   [fontFaces.sansSemibold]: Manrope_600SemiBold,
   [fontFaces.sansBold]: Manrope_700Bold,
   [fontFaces.sansExtrabold]: Manrope_800ExtraBold,
-  [fontFaces.devanagari]: RozhaOne_400Regular,
 };
 
 export default function RootLayout() {

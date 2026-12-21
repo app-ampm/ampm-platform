@@ -3,12 +3,18 @@ import vm from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
-import { colors, contrastPairs, palette } from "../src/colors.ts";
-import { glass, glow } from "../src/glass.ts";
+import { colors, contrastPairs, palette, surfaceScopes } from "../src/colors.ts";
+import { glow } from "../src/glass.ts";
 import { opacity } from "../src/opacity.ts";
 import { webFontVariables } from "../src/typography.ts";
-import { channels, contrast } from "./contrast.ts";
-import { DARK_ROOT_SELECTOR, MIN_TEXT_CONTRAST, contrastFailures, generate } from "./generate.ts";
+import { contrast } from "./contrast.ts";
+import {
+  DARK_ROOT_SELECTOR,
+  MIN_TEXT_CONTRAST,
+  contrastFailures,
+  generate,
+  scopePairs,
+} from "./generate.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -29,24 +35,7 @@ function loadPreset(source: string): LoadedPreset {
   return module.exports as unknown as LoadedPreset;
 }
 
-const FOUR = new Set(Object.values(palette).map((hex) => hex.toUpperCase()));
-
-/** A pre-blended token is one of the four over midnight: it lies on a line from midnight to a colour. */
-function isTintOfTheFour(hex: string): boolean {
-  if (FOUR.has(hex.toUpperCase())) return true;
-  const base = channels(palette.midnight);
-  const value = channels(hex as `#${string}`);
-  return Object.values(palette).some((colour) => {
-    const target = channels(colour);
-    const alphas = value.map((v, i) => {
-      const span = (target[i] ?? 0) - (base[i] ?? 0);
-      return span === 0 ? null : (v - (base[i] ?? 0)) / span;
-    });
-    const known = alphas.filter((a): a is number => a !== null);
-    // The handoff rounded its blends, so channels may disagree by a few percent.
-    return known.every((a) => a > 0 && a < 1 && Math.abs(a - (known[0] ?? 0)) < 0.08);
-  });
-}
+const PALETTE = new Set<string>(Object.values(palette));
 
 describe("contrast", () => {
   it("measures black on white as 21:1", () => {
@@ -57,39 +46,61 @@ describe("contrast", () => {
     expect(contrastFailures()).toEqual([]);
   });
 
-  it("holds every pair to 4.5:1 except the documented midnight-on-peacock exceptions", () => {
-    const exceptions = contrastPairs.filter((pair) => (pair.min ?? MIN_TEXT_CONTRAST) < 4.5);
-    expect(exceptions.map((pair) => `${pair.text} on ${pair.on}`)).toEqual([
-      "highlight-ink on highlight",
-      "highlight-ink on success",
-    ]);
-    for (const pair of exceptions) expect(pair.min).toBe(3);
+  it("holds every pair to 4.5:1, with no exceptions", () => {
+    expect(contrastPairs.filter((pair) => pair.min !== undefined)).toEqual([]);
   });
 
-  it("checks pearl, gold and the body strength on all three surfaces", () => {
-    for (const text of ["primary", "body", "muted", "brand"] as const)
-      for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
-        expect(contrastPairs).toContainEqual(expect.objectContaining({ text, on }));
+  it("checks every text strength on all three surfaces, on night and on paper", () => {
+    for (const scope of ["on-night", "on-paper"] as const)
+      for (const text of ["primary", "body", "muted", "accent", "alert"] as const)
+        for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
+          expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text, on }));
+  });
+
+  it("checks the text and the main button on every coloured card", () => {
+    for (const scope of Object.keys(surfaceScopes)) {
+      expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text: "muted" }));
+      expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text: "brand-ink" }));
+    }
   });
 
   it("would fail a colour that drops below the gate", () => {
-    expect(contrast("#2E344D", colors.surface.dark)).toBeLessThan(MIN_TEXT_CONTRAST);
+    expect(contrast(colors["surface-inset"].dark, colors.surface.dark)).toBeLessThan(
+      MIN_TEXT_CONTRAST,
+    );
   });
 });
 
-describe("Peacock Night palette", () => {
+describe("Festival Night palette", () => {
   it("is dark only: both schemes hold the same value", () => {
     for (const token of Object.values(colors)) expect(token.light).toBe(token.dark);
   });
 
-  it("uses only the four colours, or one of them over midnight", () => {
-    const offenders = Object.entries(colors)
-      .filter(([, token]) => !isTintOfTheFour(token.dark))
-      .map(([name, token]) => `${name} ${token.dark}`);
-    expect(offenders).toEqual([]);
-    for (const recipe of Object.values(glass)) expect(isTintOfTheFour(recipe.fallback)).toBe(true);
+  it("draws the main surfaces, inks and functions straight from the palette", () => {
+    const fromPalette = ["surface", "surface-elevated", "primary", "brand", "highlight"] as const;
+    for (const name of fromPalette) expect(PALETTE).toContain(colors[name].dark);
+    for (const name of ["mehendi", "haldi", "sangeet", "wedding"] as const)
+      expect(colors[`function-${name}`].dark).toBe(palette[name]);
     expect(glow.peacock.color).toBe(palette.peacock);
     expect(glow.gold.color).toBe(palette.gold);
+  });
+
+  it("keeps the function colours out of every status and error token", () => {
+    const functions = new Set<string>([
+      palette.mehendi,
+      palette.haldi,
+      palette.sangeet,
+      palette.wedding,
+    ]);
+    const used = Object.entries(colors)
+      .filter(([name, token]) => !name.startsWith("function-") && functions.has(token.dark))
+      .map(([name]) => name);
+    expect(used).toEqual([]);
+  });
+
+  it("undoes any scope with on-night", () => {
+    for (const [name, token] of Object.entries(colors))
+      expect(surfaceScopes["on-night"]).toHaveProperty(name, token.dark);
   });
 
   it("gives the spacing steps in pixels for layout maths", async () => {
@@ -119,8 +130,9 @@ describe("generate", () => {
     expect(preset.theme.extend.letterSpacing.eyebrow).toBe("0.22em");
     expect(preset.theme.extend.backdropBlur.glass).toBe("24px");
     expect(outputs.preset).toContain('"glow-peacock": "radial-gradient(');
-    expect(preset.theme.fontFamily.display?.[0]).toBe("GildaDisplay-Regular");
-    expect(preset.plugins).toHaveLength(1);
+    expect(preset.theme.fontFamily.display?.[0]).toBe("RozhaOne-Regular");
+    expect(preset.theme.fontFamily.quote?.[0]).toBe("GildaDisplay-Regular");
+    expect(preset.plugins).toHaveLength(2);
   });
 
   it("repeats the families under extend so NativeWind's system-font extension cannot win", () => {
@@ -136,14 +148,14 @@ describe("generate", () => {
   it("emits the web preset with next/font variables and the web variant", () => {
     const preset = loadPreset(outputs.webPreset);
     expect(preset.theme.fontFamily.display?.[0]).toBe(
-      `var(${webFontVariables.display}, Gilda Display)`,
+      `var(${webFontVariables.display}, Rozha One)`,
     );
     expect(preset.theme.fontFamily["sans-semibold"]?.[0]).toBe(
       `var(${webFontVariables.sans}, Manrope)`,
     );
     expect(preset.theme.colors.surface).toBe("rgb(var(--color-surface) / <alpha-value>)");
     expect(outputs.webPreset).toContain('addVariant("web", "&")');
-    expect(preset.plugins).toHaveLength(3);
+    expect(preset.plugins).toHaveLength(4);
   });
 
   it("puts the same variables on :root and .dark:root", () => {
@@ -151,8 +163,22 @@ describe("generate", () => {
     expect(outputs.css).toMatch(/^:root \{/m);
     expect(outputs.css).toContain(`${DARK_ROOT_SELECTOR} {`);
     expect(outputs.css).toContain("--color-surface: 14 21 52;");
-    expect(outputs.css).toContain("--color-highlight: 19 138 133;");
+    expect(outputs.css).toContain("--color-highlight: 23 150 143;");
     expect(outputs.css).toContain("color-scheme: dark;");
+  });
+
+  it("writes each surface scope as a class that only re-points variables", () => {
+    for (const scope of Object.keys(surfaceScopes)) {
+      expect(outputs.css).toContain(`.${scope} {`);
+      expect(outputs.preset).toContain(`".${scope}": {`);
+      expect(outputs.webPreset).toContain(`".${scope}": {`);
+    }
+    const paper = /\.on-paper \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
+    expect(paper).toContain("--color-surface: 241 235 221;");
+    expect(paper).toContain("--color-primary: 14 21 52;");
+    expect(paper.split(";").filter((line) => line.trim() && !line.includes("--color-"))).toEqual(
+      [],
+    );
   });
 
   it("types the presets as a Tailwind Config", () => {

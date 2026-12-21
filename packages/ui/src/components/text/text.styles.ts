@@ -15,7 +15,7 @@ export const textStyles = variants("", {
       title: "font-display text-4xl", // 36 · screen titles
       heading: "font-display text-2xl", // 24 · card titles, sections in a screen
       stat: "font-display text-6xl", // 64 · countdowns and KPIs (not a heading)
-      wordmark: "font-display text-2xl tracking-wordmark", // the "AMPM" wordmark until a logo exists
+      wordmark: "font-quote text-2xl tracking-wordmark", // the "AMPM" wordmark until a logo exists
       // Manrope
       subheading: "font-sans-semibold text-lg web:font-semibold", // 16 · strong interface labels
       body: "font-sans text-base", // 15 / 1.6

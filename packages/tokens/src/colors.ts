@@ -1,26 +1,19 @@
 /**
- * Colour tokens: Peacock Night (docs/design/peacock-night.md), the approved AMPM visual system.
+ * Colour tokens: Festival Night (docs/design/festival-night.md), built on Peacock Night.
  * Semantic names only: the class is `bg-surface`, `text-primary`, `border-subtle`, `bg-brand`,
- * `bg-highlight` (.claude/rules/styling.md); the four palette names never leave this package.
+ * `bg-highlight` (.claude/rules/styling.md); the palette names never leave this package.
  *
- * Four colours exist and nothing else:
- *   Midnight #0E1534 · Peacock #138A85 · Gold #DDB861 · Pearl #F1EBDD
- * There is no white, grey, green, red or blue. Every other value is one of the four at an opacity,
- * reached one of two ways:
- *   - an opaque token below, pre-blended onto midnight (text strengths, native glass fallbacks);
- *   - an opacity modifier on a token that IS one of the four, with a step from opacity.ts:
- *     `bg-surface/50` (midnight), `border-primary/16` (pearl), `bg-brand/14` (gold),
- *     `bg-highlight/30` (peacock). Glass, strokes and tints use this form.
+ * The four approved colours, midnight, peacock, gold and pearl, carry the interface. Their supports
+ * (night card, night edge, deep peacock, pearl shade, field) are solid, so nothing depends on blur.
+ * Four function colours (`function-mehendi`…) mark a wedding function and nothing else: the
+ * function's name is always printed beside them, and they never mean an error.
  *
- * Roles: midnight is the canvas and the ink on gold and peacock; gold (`brand`) is the action colour
- * (one primary action per screen, the emphasised word, live, needs-you, focus); peacock (`highlight`)
- * is the highlight (active tab or segment, verified, done, ready, offline-safe); pearl is all text and
- * strokes. Proportion on a screen: about midnight 72%, pearl 16%, peacock 8%, gold 4%.
+ * Every screen sits on night. A card people read or decide on is paper: put `on-paper bg-surface` on it
+ * and the same classes inside (`text-primary`, `text-muted`, `bg-highlight`…) take their paper values.
+ * `surfaceScopes` holds those overrides, one scope per coloured surface; `tokens:build` writes them as
+ * `.on-paper`, `.on-gold`, … and checks every text pair on each of them.
  *
  * Dark only: `light` and `dark` hold the same value on purpose, so the scheme switch has no effect.
- * The status hues are retired: `success`, `warning`, `danger` and `info` now name the four StatusChip
- * treatments (peacock solid, gold soft, gold solid, pearl outline); the word in the chip carries the
- * meaning. `tokens:build` checks every pair in `contrastPairs` and fails below its minimum.
  */
 
 export type Hex = `#${string}`;
@@ -30,53 +23,89 @@ export interface ColorToken {
   readonly dark: Hex;
 }
 
-/** The four colours. Internal to the tokens: components use the semantic names below. */
+/** The palette. Internal to the tokens: components use the semantic names below. */
 export const palette = {
   midnight: "#0E1534",
-  peacock: "#138A85",
+  peacock: "#17968F",
   gold: "#DDB861",
   pearl: "#F1EBDD",
+  nightCard: "#1A2350",
+  nightEdge: "#2A3570",
+  deepPeacock: "#0B5F63",
+  pearlShade: "#E3DAC5",
+  field: "#FFF9EA",
+  mehendi: "#8DB33F",
+  haldi: "#F59E1B",
+  sangeet: "#C81B62",
+  wedding: "#F0532D",
 } as const satisfies Record<string, Hex>;
 
 const same = (hex: Hex): ColorToken => ({ light: hex, dark: hex });
 
 export const colors = {
-  // Surfaces. Glass (glass.ts) is the panel material; these opaque values are its native fallbacks
-  // and the flat tints for items nested inside a glass panel.
-  surface: same(palette.midnight), // midnight: page canvas, glass fill (`bg-surface/50`)
-  "surface-elevated": same("#1D2440"), // pearl 6% on midnight: base glass fallback
-  "surface-inset": same("#161D3A"), // pearl 3% on midnight: wells inside panels
+  // Surfaces: the night canvas, a solid card on it, and one step further in (tracks, nested rows)
+  surface: same(palette.midnight),
+  "surface-elevated": same(palette.nightCard),
+  "surface-inset": same(palette.nightEdge),
 
-  // Text, pearl at fixed strengths: 100% headings and values, 80% body, 58% labels and metadata.
-  // Disabled text is `text-primary/45`.
+  // Form fields: solid, with an edge that shows on paper
+  field: same(palette.nightCard),
+  "field-edge": same("#6673B8"),
+
+  // Text: headings and values, body, labels and metadata. Disabled text is `text-primary/45`.
   primary: same(palette.pearl),
-  body: same("#C6C2BD"),
-  muted: same("#9A9AA0"),
+  body: same("#D8D6DC"),
+  muted: same("#B9B8C4"),
+
+  // Coloured text: `accent` for links and the emphasised word, `alert` for late, refused, wrong
+  accent: same(palette.gold),
+  alert: same("#FFCB5C"),
 
   // Lines and focus
-  subtle: same("#2E344D"), // pearl 16%: panel strokes, dividers (translucent: `border-primary/16`)
-  strong: same("#5C6074"), // pearl 40%: outline buttons, checkboxes (translucent: `border-primary/40`)
-  focus: same(palette.gold), // gold border plus the 4px gold 18% halo (`shadow-halo`)
+  subtle: same(palette.nightEdge), // dividers
+  strong: same(palette.pearl), // outline buttons, unticked boxes
+  focus: same(palette.gold),
 
-  // Action: gold, and the midnight ink that sits on it
+  // Action: gold, and the ink that sits on it
   brand: same(palette.gold),
   "brand-ink": same(palette.midnight),
-  "brand-soft": same("#36373E"), // gold 16% on midnight: waiting chips, gold glass fallback
+  "brand-soft": same("#36373E"),
 
-  // Highlight: peacock, and the midnight ink that sits on it
+  // Highlight: peacock, where you are; deep peacock behind pearl text, what is settled
   highlight: same(palette.peacock),
   "highlight-ink": same(palette.midnight),
-  "highlight-soft": same("#0F4157"), // peacock 30% on midnight: peacock glass fallback
+  "highlight-soft": same("#0F4157"),
+  "highlight-deep": same(palette.deepPeacock),
+  "highlight-deep-ink": same(palette.pearl),
 
-  // StatusChip treatments (the word in the chip carries the meaning, never the colour alone)
-  success: same(palette.peacock), // peacock solid, midnight text: Verified, Done, Ready, Confirmed
+  // Waiting on someone else: a pale gold chip with midnight text, on any surface
+  waiting: same("#F6E3B4"),
+  "waiting-ink": same(palette.midnight),
+
+  // Status treatments (the word in the chip carries the meaning, never the colour alone)
+  success: same(palette.peacock),
   "success-soft": same("#0F4157"),
-  warning: same(palette.gold), // gold text on gold soft: Awaiting hotel, Due 15 Dec
+  warning: same(palette.gold),
   "warning-soft": same("#36373E"),
-  danger: same(palette.gold), // gold solid, midnight text: Needs approval, 2 blocked
+  danger: same(palette.gold),
   "danger-soft": same("#36373E"),
-  info: same(palette.pearl), // pearl outline: Indicative, Submitted
+  info: same(palette.pearl),
   "info-soft": same("#1D2440"),
+
+  // Internal figures: staff screens only, always dashed
+  internal: same("#2B2A33"),
+  "internal-edge": same(palette.gold),
+  "internal-ink": same(palette.gold),
+
+  // A wedding function's colour and its ink. Never an error, never without the function's name.
+  "function-mehendi": same(palette.mehendi),
+  "function-mehendi-ink": same(palette.midnight),
+  "function-haldi": same(palette.haldi),
+  "function-haldi-ink": same(palette.midnight),
+  "function-sangeet": same(palette.sangeet),
+  "function-sangeet-ink": same(palette.pearl),
+  "function-wedding": same(palette.wedding),
+  "function-wedding-ink": same(palette.midnight),
 
   // Scrim behind sheets and dialogs, used with an opacity step (`bg-overlay/70`)
   overlay: same(palette.midnight),
@@ -85,7 +114,7 @@ export const colors = {
 export type ColorName = keyof typeof colors;
 
 /** Text colours that must stay readable on every neutral surface. */
-export const textColors = ["primary", "body", "muted", "brand"] as const;
+export const textColors = ["primary", "body", "muted", "accent", "alert"] as const;
 
 /** Neutral surfaces text is placed on. */
 export const surfaceColors = ["surface", "surface-elevated", "surface-inset"] as const;
@@ -104,41 +133,123 @@ export interface ContrastPair {
   readonly use: string;
 }
 
+/** The overrides a coloured surface puts on the tokens inside it. */
+export type SurfaceScope = Readonly<Partial<Record<ColorName, Hex>>>;
+
+/** On a colour everything is one full-strength ink, and the main button is that ink filled in. */
+function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
+  return {
+    surface,
+    "surface-elevated": surface,
+    primary: ink,
+    body: ink,
+    muted: ink,
+    accent: ink,
+    alert: ink,
+    subtle: ink,
+    strong: ink,
+    focus: ink,
+    info: ink,
+    brand: ink,
+    "brand-ink": onInk,
+  };
+}
+
+/**
+ * One class per coloured surface: `.on-paper` and the rest. The class changes no property itself;
+ * it re-points the colour variables, so pair it with `bg-surface`: `<View className="on-paper bg-surface">`.
+ */
+export const surfaceScopes = {
+  "on-paper": {
+    surface: palette.pearl,
+    "surface-elevated": palette.field,
+    "surface-inset": palette.pearlShade,
+    field: palette.field,
+    "field-edge": "#B9AB8B",
+    primary: palette.midnight,
+    body: palette.midnight,
+    muted: "#4A4E66",
+    accent: palette.deepPeacock,
+    alert: "#A62B18",
+    subtle: palette.pearlShade,
+    strong: palette.midnight,
+    // Gold on pearl is 1.6:1, too faint to show where the keyboard is.
+    focus: palette.midnight,
+    highlight: palette.deepPeacock,
+    "highlight-ink": palette.pearl,
+    success: palette.deepPeacock,
+    info: palette.midnight,
+    internal: "#FBF1D3",
+    "internal-edge": "#9A7420",
+    "internal-ink": "#7A5A12",
+  },
+  // Undoes the others: a night card or sheet drawn inside a paper one.
+  "on-night": Object.fromEntries(
+    Object.entries(colors).map(([name, token]) => [name, token.dark]),
+  ) as SurfaceScope,
+  "on-gold": onColour(palette.gold, palette.midnight, palette.pearl),
+  "on-peacock": {
+    ...onColour(palette.deepPeacock, palette.pearl, palette.midnight),
+    brand: palette.gold,
+    "brand-ink": palette.midnight,
+  },
+  "on-mehendi": onColour(palette.mehendi, palette.midnight, palette.pearl),
+  "on-haldi": onColour(palette.haldi, palette.midnight, palette.pearl),
+  "on-sangeet": onColour(palette.sangeet, palette.pearl, palette.midnight),
+  "on-wedding": onColour(palette.wedding, palette.midnight, palette.pearl),
+} as const satisfies Record<string, SurfaceScope>;
+
+export type SurfaceScopeName = keyof typeof surfaceScopes;
+
 const neutralPairs: ContrastPair[] = textColors.flatMap((text) =>
   surfaceColors.map((on) => ({ text, on, use: `${text} text on ${on}` })),
 );
 
 /**
- * Every text-on-fill pair the system uses; `tokens:build` fails if one drops below its minimum.
- * The status pairs follow the StatusChip table in docs/design/peacock-night.md.
+ * Every text-on-fill pair the system uses, checked on night and again inside each scope that changes
+ * either side; `tokens:build` fails if one drops below its minimum.
  */
 export const contrastPairs: readonly ContrastPair[] = [
   ...neutralPairs,
-  // Text inside the coloured glass recipes (their opaque fallbacks are the worst case)
+  { text: "primary", on: "field", use: "what was typed in a field" },
+  { text: "muted", on: "field", use: "a field's placeholder" },
+  { text: "brand-ink", on: "brand", use: "the main button, needs-you chip" },
+  { text: "brand", on: "surface", use: "gold text and the wordmark, on night only" },
+  { text: "highlight-ink", on: "highlight", use: "active tab and segment, mark-done button" },
+  { text: "highlight-ink", on: "success", use: "verified chip" },
+  { text: "highlight-deep-ink", on: "highlight-deep", use: "settled chip: Holds 420, Approved" },
+  { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
   { text: "primary", on: "highlight-soft", use: "pearl text on peacock glass" },
-  { text: "body", on: "highlight-soft", use: "pearl 80% text on peacock glass" },
+  { text: "body", on: "highlight-soft", use: "body text on peacock glass" },
   { text: "primary", on: "brand-soft", use: "pearl text on gold glass" },
-  { text: "body", on: "brand-soft", use: "pearl 80% text on gold glass" },
-  // Actions
-  { text: "brand-ink", on: "brand", use: "primary button, needs-you chip" },
-  // Status chips
+  { text: "body", on: "brand-soft", use: "body text on gold glass" },
   { text: "info", on: "surface", use: "outline chip: Indicative, Submitted" },
-  { text: "warning", on: "warning-soft", use: "waiting chip: Awaiting hotel" },
+  { text: "warning", on: "warning-soft", use: "waiting chip in Peacock Night's treatment" },
   { text: "brand-ink", on: "danger", use: "needs-you chip: Needs approval" },
-  { text: "muted", on: "info-soft", use: "inactive chip: Stale (pearl 8% fill)" },
-  {
-    text: "highlight-ink",
-    on: "highlight",
-    min: 3,
-    use:
-      "midnight on peacock: verified chip, active tab and segment, highlight button. " +
-      "4.25:1 as approved (WCAG AA large text and UI components); below 4.5:1 for the 11–16px labels, " +
-      "pending AMPM's call between the approved peacock and #148F8A (4.53:1).",
-  },
-  {
-    text: "highlight-ink",
-    on: "success",
-    min: 3,
-    use: "verified chip (same pair as midnight on peacock)",
-  },
+  { text: "muted", on: "info-soft", use: "inactive chip: Stale" },
+  { text: "primary", on: "internal", use: "a figure only the team sees" },
+  { text: "internal-ink", on: "internal", use: "the internal panel's label" },
+  { text: "function-mehendi-ink", on: "function-mehendi", use: "text on Mehendi" },
+  { text: "function-haldi-ink", on: "function-haldi", use: "text on Haldi" },
+  { text: "function-sangeet-ink", on: "function-sangeet", use: "text on Sangeet" },
+  { text: "function-wedding-ink", on: "function-wedding", use: "text on Wedding" },
+];
+
+/** Pairs a scope never draws: `brand` is a fill there, and the glass treatments stay on night. */
+export const nightOnlyPairs: readonly string[] = [
+  "brand on surface",
+  "warning on warning-soft",
+  "primary on highlight-soft",
+  "body on highlight-soft",
+  "primary on brand-soft",
+  "body on brand-soft",
+  "muted on info-soft",
+];
+
+/** On a coloured card only the card itself, its buttons and its chips are drawn, never a well or a field. */
+export const colourScopeSurfaces: readonly ColorName[] = [
+  "surface",
+  "brand",
+  "highlight-deep",
+  "waiting",
 ];

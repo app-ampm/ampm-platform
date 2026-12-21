@@ -46,7 +46,7 @@ describe("PhotoPlaceholder", () => {
   // The tokens' stripe recipe, the same the website draws with bg-stripes-*: 14 bands at 135°.
   it("draws the tokens' stripes: gold 14% or peacock 10% bands, 14 wide", async () => {
     expect(backgroundImage["stripes-gold"]).toContain("rgba(221, 184, 97, 0.14) 0 14px");
-    expect(backgroundImage["stripes-peacock"]).toContain("rgba(19, 138, 133, 0.1) 0 14px");
+    expect(backgroundImage["stripes-peacock"]).toContain("rgba(23, 150, 143, 0.1) 0 14px");
     expect(STRIPE_BAND).toBe(14);
     await renderWithProviders(
       <>

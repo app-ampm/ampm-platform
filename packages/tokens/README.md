@@ -1,10 +1,10 @@
 # @ampm/tokens
 
-The only place theme values exist (`.claude/rules/styling.md`). The values are **Peacock Night**, the
-approved AMPM visual system (`docs/design/peacock-night.md`): four colours (midnight, peacock, gold,
-pearl), frosted glass, Gilda Display with Manrope. Plain TypeScript data in `src/`: colours and the
-contrast pairs, opacity steps, glass recipes and glow orbs, spacing, radii, type scale and fonts,
-shadows (rims and the focus halo), motion, breakpoints, stacking order.
+The only place theme values exist (`.claude/rules/styling.md`). The values are **Festival Night**
+(`docs/design/festival-night.md`): midnight, peacock, gold and pearl with their solid supports, four
+function colours, Rozha One with Manrope. Plain TypeScript data in `src/`: colours, the surface scopes and
+the contrast pairs, opacity steps, spacing, radii, type scale and fonts, shadows, motion, breakpoints,
+stacking order, and the logo's own colours.
 
 ```bash
 pnpm tokens:build
@@ -19,15 +19,19 @@ runs it before any task that needs it):
   `packages/ui` mean the same on the site as on Expo's web export.
 - `tokens.css` — the CSS variables, for the rare context without Tailwind.
 
-Colours are semantic CSS variables holding RGB channels, so any token takes an opacity step:
-`bg-surface/50` (midnight), `border-primary/16` (pearl), `bg-brand/14` (gold), `bg-highlight/30`
-(peacock). The steps in `opacity.ts` are the whole tint vocabulary. Peacock Night is dark only: both
-schemes hold the same values. The build fails if a pair in `contrastPairs` drops below its minimum
-(4.5:1, except the documented midnight-on-peacock pair at 3:1, pending AMPM's decision).
+Colours are semantic CSS variables holding RGB channels, so any token takes an opacity step
+(`bg-overlay/70`, `text-primary/45`). The steps in `opacity.ts` are the whole tint vocabulary. Festival
+Night sits on night only: both schemes hold the same values.
+
+A coloured card re-points the variables for everything inside it. `surfaceScopes` in `colors.ts` holds one
+set of overrides for each card (`on-paper`, `on-gold`, `on-peacock`, one for each function, and `on-night`
+to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
+pair in `contrastPairs` is under 4.5:1 on night or inside any scope.
 
 ```tsx
-import { breakpoints, glass, motionMs } from "@ampm/tokens"; // numbers and colours for JavaScript
-<View className="rounded-lg border border-primary/16 bg-surface/50 p-5" />
-<Text className="font-display text-4xl text-primary" />
-<Text className="font-sans-semibold text-2xs uppercase tracking-eyebrow text-muted" />
+import { breakpoints, motionMs } from "@ampm/tokens"; // numbers and colours for JavaScript
+<View className="rounded-3xl on-paper bg-surface p-7">
+  <Text className="font-display text-2xl text-primary" /> {/* midnight, by itself */}
+  <Text className="font-sans-medium text-sm text-muted" />
+</View>;
 ```

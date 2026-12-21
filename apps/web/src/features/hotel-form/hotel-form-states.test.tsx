@@ -209,7 +209,7 @@ describe("the form's frame", () => {
 
   it("draws the wordmark as plain text, the step in main, and no navigation or chat pill", () => {
     expect(html).toMatch(/^<a href="#main"/);
-    expect(html).toMatch(/<p class="[^"]*font-display[^"]*">AMPM<\/p>/);
+    expect(html).toMatch(/<p class="[^"]*font-quote[^"]*">AMPM<\/p>/);
     expect(html).toMatch(/<main id="main"[^>]*><div[^>]*><p>Step<\/p><\/div><\/main>/);
     expect(html).not.toContain("<nav");
     expect(html).not.toContain('href="/contact#chat"');

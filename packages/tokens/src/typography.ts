@@ -1,7 +1,7 @@
 /**
- * Type tokens: Peacock Night. Gilda Display for display type, Manrope for the interface and all data
- * (tabular numerals replace the retired monospace), Rozha One for Devanagari greetings only
- * ("शुभ विवाह"), never interface text.
+ * Type tokens: Festival Night. Rozha One for headlines, names and big numbers (and Devanagari
+ * greetings), Manrope for everything read or pressed and all data (tabular numerals replace the retired
+ * monospace), Gilda Display for the wordmark and quotes only.
  *
  * React Native cannot pick a weight inside a custom family, so each weight that is used is its own
  * family, named after the face (`Manrope-SemiBold`); the Expo app loads the faces under exactly these
@@ -9,7 +9,7 @@
  * Expo web export. The Next.js site loads the same families with next/font and reaches them through
  * the CSS variables in `webFontVariables` (the web preset maps every family to its variable).
  *
- * Gilda Display ships one weight (400): never synthesise a bold (`font-synthesis: none` on the web, and
+ * Rozha One and Gilda Display each ship one weight (400): never synthesise a bold (`font-synthesis: none` on the web, and
  * the Text component ignores `weight` on display variants). Sizes keep Tailwind's t-shirt names so
  * `text-lg` reads the same everywhere and tailwind-merge can tell a size from a colour.
  */
@@ -18,17 +18,20 @@ const displayFallback = ["Georgia", "serif"];
 
 /** The face names the Expo app registers; the first entry of each family below. */
 export const fontFaces = {
-  display: "GildaDisplay-Regular",
+  display: "RozhaOne-Regular",
+  quote: "GildaDisplay-Regular",
   sans: "Manrope-Regular",
   sansMedium: "Manrope-Medium",
   sansSemibold: "Manrope-SemiBold",
   sansBold: "Manrope-Bold",
   sansExtrabold: "Manrope-ExtraBold",
+  /** The same face as `display`, so it is loaded once: Rozha One draws both scripts. */
   devanagari: "RozhaOne-Regular",
 } as const;
 
 export const fontFamily = {
-  display: [fontFaces.display, "Gilda Display", ...displayFallback],
+  display: [fontFaces.display, "Rozha One", ...displayFallback],
+  quote: [fontFaces.quote, "Gilda Display", ...displayFallback],
   sans: [fontFaces.sans, "Manrope", ...sansFallback],
   "sans-medium": [fontFaces.sansMedium, "Manrope", ...sansFallback],
   "sans-semibold": [fontFaces.sansSemibold, "Manrope", ...sansFallback],
@@ -47,6 +50,7 @@ export const fontFamily = {
  */
 export const webFontVariables = {
   display: "--font-display",
+  quote: "--font-quote",
   sans: "--font-sans",
   devanagari: "--font-devanagari",
 } as const;
@@ -54,6 +58,7 @@ export const webFontVariables = {
 /** Which typeface each family uses on the web (the weight comes from the `font-*` weight class). */
 export const webFontFamilyTypeface = {
   display: "display",
+  quote: "quote",
   sans: "sans",
   "sans-medium": "sans",
   "sans-semibold": "sans",
@@ -64,7 +69,7 @@ export const webFontFamilyTypeface = {
 } as const satisfies Record<keyof typeof fontFamily, keyof typeof webFontVariables>;
 
 /**
- * `text-*`: font size with its line height, both in rem. The display steps are Gilda Display sizes:
+ * `text-*`: font size with its line height, both in rem. The display steps are Rozha One sizes:
  * card titles 24–28, screen titles 36, section headings 44, page titles 64, heroes 88.
  */
 export const fontSize = {
