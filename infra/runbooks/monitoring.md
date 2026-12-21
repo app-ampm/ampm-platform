@@ -223,7 +223,10 @@ Worker has no public address and holds one secret, `GITHUB_TOKEN`. Merging does 
    settings → Personal access tokens): this repository only, permission **Actions: Read and write** and
    nothing else, expiry one year. Put the expiry date in the calendar: on that day the timer stops.
 2. From `infra/uptime-timer`, sign in to the Cloudflare account that holds the Turnstile widget and deploy.
-   The last command asks for the token: paste it there, never on the command line.
+   The last command asks for the token: paste it there, never on the command line. On a Cloudflare account
+   that has never used Workers, open Workers & Pages in the dashboard first, or the deploy uploads the Worker
+   but fails on its schedule ("You need a workers.dev subdomain"). The schedule and the secret can also be
+   set in the dashboard: the Worker's Settings, "Trigger events" and "Variables and secrets".
 
    ```bash
    npx wrangler@4 login
