@@ -8,7 +8,9 @@ import type { AppLogger } from "./logger.service.js";
 
 function run(exception: unknown) {
   const response = { status: vi.fn().mockReturnThis(), json: vi.fn(), setHeader: vi.fn() };
-  const host = { switchToHttp: () => ({ getResponse: () => response }) };
+  const request = { method: "GET", route: { path: "/enquiries/:id" }, url: "/enquiries/1?token=x" };
+  const http = { getResponse: () => response, getRequest: () => request };
+  const host = { switchToHttp: () => http };
   const logger = { info: vi.fn(), error: vi.fn() } as unknown as AppLogger;
   new AppErrorFilter(logger).catch(exception, host as never);
   return {

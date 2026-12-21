@@ -1,6 +1,8 @@
 import { NestFactory } from "@nestjs/core";
 
 import { AppModule } from "./app.module.js";
+import { ErrorTracker } from "./common/error-tracking/error-tracker.js";
+import { reportCrashes } from "./common/error-tracking/process-crash.js";
 import { AppLogger } from "./common/logger.service.js";
 
 /**
@@ -15,6 +17,7 @@ async function bootstrap(): Promise<void> {
   process.env["JOB_WORKER"] = "true";
   const app = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
   app.useLogger(app.get(AppLogger));
+  reportCrashes(app.get(AppLogger), app.get(ErrorTracker));
   app.enableShutdownHooks();
   app.get(AppLogger).info("worker.started");
 }

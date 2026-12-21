@@ -12,6 +12,10 @@
     "./client": {
       "types": "./src/client.ts",
       "default": "./src/client.ts"
+    },
+    "./error-reporter": {
+      "types": "./src/error-reporter.ts",
+      "default": "./src/error-reporter.ts"
     }
   },
   "scripts": {

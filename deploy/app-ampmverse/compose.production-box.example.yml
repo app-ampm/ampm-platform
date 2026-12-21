@@ -189,6 +189,16 @@ services:
   caddy:
     profiles: [caddy-not-on-this-box]
 
+  # Error tracking (D-254), started by hand with `--profile errors` (infra/runbooks/monitoring.md).
+  glitchtip:
+    env_file:
+      - path: /var/www/vhosts/app.ampmverse.com/ampm-prod-secrets/errors.env
+        required: true
+  glitchtip-db:
+    env_file:
+      - path: /var/www/vhosts/app.ampmverse.com/ampm-prod-secrets/errors.env
+        required: true
+
   # The monitoring stack (feature 6.7) stays off until its alert route is configured: Alertmanager needs
   # its webhook secret, and Prometheus would scrape an API /metrics endpoint that does not exist yet.
   # Start it with `--profile monitoring` once both are in place.

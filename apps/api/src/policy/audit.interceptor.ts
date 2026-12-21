@@ -78,10 +78,11 @@ export class AuditInterceptor implements NestInterceptor {
       const input: AuditInput = { action, entityType: marker.entityType, entityId };
       await this.audit.record(input);
     } catch (error) {
-      this.logger.error("audit.backstop.failed", {
+      const fields = {
         entityType: marker.entityType,
         error: error instanceof Error ? error.message : String(error),
-      });
+      };
+      this.logger.error("audit.backstop.failed", fields, error);
     }
   }
 }

@@ -3,7 +3,9 @@ import type { LogFields, Logger } from "@ampm/core";
 import type { EnqueueOptions, JobDriver, JobPolicy } from "./job.types.js";
 
 /** The job driver only logs; this is the slice of the logger it needs. */
-type JobLogger = Pick<Logger, "info" | "warn" | "error">;
+type JobLogger = Pick<Logger, "info" | "warn"> & {
+  error(event: string, fields?: LogFields, cause?: unknown): void;
+};
 
 interface Registration {
   readonly policy: JobPolicy;
@@ -63,7 +65,7 @@ export class InlineJobDriver implements JobDriver {
         const fields: LogFields = { job: name, attempt, error: String(error) };
         if (attempt >= registration.policy.attempts) {
           await this.deadLetter(name, registration, payload);
-          this.logger.error("job.dead_lettered", fields);
+          this.logger.error("job.dead_lettered", fields, error);
           return;
         }
         this.logger.warn("job.retry", fields);
@@ -81,7 +83,8 @@ export class InlineJobDriver implements JobDriver {
     try {
       await registration.onDeadLetter(payload);
     } catch (error) {
-      this.logger.error("job.dead_letter_handler_failed", { job: name, error: String(error) });
+      const fields: LogFields = { job: name, error: String(error) };
+      this.logger.error("job.dead_letter_handler_failed", fields, error);
     }
   }
 }

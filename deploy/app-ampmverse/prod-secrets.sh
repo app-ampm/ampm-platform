@@ -6,14 +6,17 @@
 #
 #   prod-secrets.sh init                    create the directory and generate the machine secrets
 #                                           (idempotent: an existing value is never replaced)
+#   prod-secrets.sh init-errors             the error tracker's file (D-254): its own database password and
+#                                           secret, and AMPM's mail relay, taken from app.env unseen
 #   prod-secrets.sh set <zone> <KEY>        prompt without echo for KEY and store it in <zone>.env
 #   prod-secrets.sh copy <zone> <KEY> <file>  copy KEY's value from another env file, unseen
 #   prod-secrets.sh check                   list each zone's keys (names only); exit 1 if one is missing
 #
 # Zones (infra/secrets/examples/ lists the keys): postgres (postgres + pgBackRest), redis, app (api +
-# worker). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
+# worker), errors (GlitchTip, only once `init-errors` has run). The operator sets SMTP_PASSWORD (a Resend API key), EMAIL_FROM and BOT_CHECK_SECRET with
 # `set`, and the Razorpay keys with `set` or `copy`; everything else is generated here. The optional
 # RESEND_WEBHOOK_SECRET (D-213) is Resend's signing secret, set with `set` once the webhook is registered.
+# So is the optional SENTRY_DSN, GlitchTip's key, once GlitchTip runs (infra/runbooks/monitoring.md).
 set -euo pipefail
 umask 077
 
@@ -27,6 +30,9 @@ REQUIRED_redis="REDIS_PASSWORD"
 # shellcheck disable=SC2034
 REQUIRED_app="DATABASE_URL REDIS_URL MEDIA_SIGNING_SECRET AUTH_TOKEN_SECRET AUTH_ENCRYPTION_KEY SMTP_PASSWORD EMAIL_FROM BOT_CHECK_SECRET RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET"
 
+# shellcheck disable=SC2034
+REQUIRED_errors="POSTGRES_PASSWORD DATABASE_URL SECRET_KEY EMAIL_URL DEFAULT_FROM_EMAIL"
+
 die() {
   echo "prod-secrets: $*" >&2
   exit 2
@@ -34,8 +40,8 @@ die() {
 
 zone_file() {
   case "$1" in
-    app | postgres | redis) printf '%s/%s.env' "$DIR" "$1" ;;
-    *) die "unknown zone '$1' (app, postgres or redis)" ;;
+    app | postgres | redis | errors) printf '%s/%s.env' "$DIR" "$1" ;;
+    *) die "unknown zone '$1' (app, postgres, redis or errors)" ;;
   esac
 }
 
@@ -129,6 +135,26 @@ cmd_init() {
   cmd_check || true
 }
 
+cmd_init_errors() {
+  local app errors pw smtp from
+  app="$(zone_file app)"
+  errors="$(zone_file errors)"
+  smtp="$(get "$app" SMTP_PASSWORD)"
+  from="$(get "$app" EMAIL_FROM)"
+  [[ -n "$smtp" && -n "$from" ]] || die "app.env has no SMTP_PASSWORD or EMAIL_FROM yet"
+  # It goes inside a URL, and a Resend key needs no escaping there; anything else is refused.
+  [[ "$smtp" =~ ^[A-Za-z0-9_-]+$ ]] || die "SMTP_PASSWORD has characters a URL would need escaped"
+  touch "$errors"
+  chmod 600 "$errors"
+  ensure "$errors" POSTGRES_PASSWORD "$(random_secret)"
+  pw="$(get "$errors" POSTGRES_PASSWORD)"
+  ensure "$errors" DATABASE_URL "postgres://glitchtip:${pw}@glitchtip-db:5432/glitchtip"
+  ensure "$errors" SECRET_KEY "$(random_secret)"
+  ensure "$errors" EMAIL_URL "smtp+tls://resend:${smtp}@smtp.resend.com:587"
+  ensure "$errors" DEFAULT_FROM_EMAIL "$from"
+  echo "prod-secrets: the error tracker's secrets are in $errors (nothing printed)."
+}
+
 cmd_set() {
   [[ $# -eq 2 ]] || die "usage: set <zone> <KEY>"
   valid_key "$2"
@@ -155,8 +181,9 @@ cmd_copy() {
 }
 
 cmd_check() {
-  local zone file key missing=0 required
-  for zone in postgres redis app; do
+  local zone file key missing=0 required zones=(postgres redis app)
+  [[ ! -f "$(zone_file errors)" ]] || zones+=(errors)
+  for zone in "${zones[@]}"; do
     file="$(zone_file "$zone")"
     if [[ ! -f "$file" ]]; then
       echo "$zone.env: MISSING FILE"
@@ -176,8 +203,9 @@ cmd_check() {
 
 case "${1:-}" in
   init) cmd_init ;;
+  init-errors) cmd_init_errors ;;
   set) shift && cmd_set "$@" ;;
   copy) shift && cmd_copy "$@" ;;
   check) cmd_check ;;
-  *) die "usage: prod-secrets.sh init | set <zone> <KEY> | copy <zone> <KEY> <file> | check" ;;
+  *) die "usage: prod-secrets.sh init | init-errors | set <zone> <KEY> | copy <zone> <KEY> <file> | check" ;;
 esac

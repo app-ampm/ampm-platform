@@ -1,6 +1,6 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from "@nestjs/common";
 import { AppError, errors, isAppError, type ApiFailure, type ErrorCode } from "@ampm/core";
-import type { NextFunction, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 import { AppLogger } from "./logger.service.js";
 
@@ -46,12 +46,17 @@ export class AppErrorFilter implements ExceptionFilter {
   constructor(private readonly logger: AppLogger) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+    const http = host.switchToHttp();
+    const response = http.getResponse<Response>();
     const error = toAppError(exception);
     if (error.code === "internal") {
-      this.logger.error("request.failed", {
+      const { method, route } = http.getRequest<Request>();
+      const fields = {
         error: exception instanceof Error ? exception.message : String(exception),
-      });
+        // The route's pattern, never the address asked for: that can hold a token.
+        route: `${method} ${routePath(route)}`,
+      };
+      this.logger.error("request.failed", fields, exception);
     } else {
       this.logger.info("request.rejected", { code: error.code, status: error.status });
     }
@@ -99,6 +104,12 @@ export function answerParserRefusal(
   next: NextFunction,
 ): void {
   next(parserRefusal(error) ?? error);
+}
+
+/** The pattern of the matched route ("/enquiries/:id"), as Express keeps it on the request. */
+function routePath(route: unknown): string {
+  const path = typeof route === "object" && route !== null && "path" in route ? route.path : "";
+  return typeof path === "string" && path !== "" ? path : "(no route)";
 }
 
 function toAppError(exception: unknown): AppError {

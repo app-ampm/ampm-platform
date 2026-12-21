@@ -4,7 +4,9 @@ import { Redis } from "ioredis";
 
 import type { EnqueueOptions, JobDriver, JobPolicy } from "./job.types.js";
 
-type JobLogger = Pick<Logger, "info" | "warn" | "error">;
+type JobLogger = Pick<Logger, "info" | "warn"> & {
+  error(event: string, fields?: LogFields, cause?: unknown): void;
+};
 
 interface Registration {
   readonly policy: JobPolicy;
@@ -50,7 +52,7 @@ export class BullMqJobDriver implements JobDriver {
       // Release the queued state (clear the invite token, mark the row failed) before logging, so the
       // dead-letter is terminal and holds no secret at rest (D-044); a failing handler must not mask it.
       void this.deadLetter(name, job.data).finally(() =>
-        this.logger.error("job.dead_lettered", fields),
+        this.logger.error("job.dead_lettered", fields, error),
       );
     });
     this.workers.push(worker);
@@ -62,7 +64,8 @@ export class BullMqJobDriver implements JobDriver {
     try {
       await handler(payload);
     } catch (error) {
-      this.logger.error("job.dead_letter_handler_failed", { job: name, error: String(error) });
+      const fields: LogFields = { job: name, error: String(error) };
+      this.logger.error("job.dead_letter_handler_failed", fields, error);
     }
   }
 

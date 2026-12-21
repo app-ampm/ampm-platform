@@ -21,6 +21,7 @@ export {
 } from "./labels";
 export { COUPLE_PERSON_NAME_MAX, coupleSubtitle, coupleTitle } from "./couple";
 export type { CoupleNames } from "./couple";
+export { scrubText } from "./scrub-text";
 export {
   INDIA_POSTAL_CODE,
   isGoogleMapsUrl,
