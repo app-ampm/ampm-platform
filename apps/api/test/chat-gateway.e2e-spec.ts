@@ -1,3 +1,4 @@
+import { createServer, request as forward } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -83,10 +84,14 @@ describe("Live chat gateway (e2e)", () => {
   }
 
   /** A connected socket for a subject, or the handshake's refusal. */
-  async function connect(token: string | null): Promise<Socket> {
-    const socket = io(url, {
+  async function connect(
+    token: string | null,
+    via: { url: string; transports: string[] } = { url, transports: ["websocket"] },
+  ): Promise<Socket> {
+    const socket = io(via.url, {
       auth: token ? { token } : {},
-      transports: ["websocket"],
+      transports: via.transports,
+      tryAllTransports: true,
       forceNew: true,
       reconnection: false,
     });
@@ -151,6 +156,48 @@ describe("Live chat gateway (e2e)", () => {
     await expect(connect("not-a-token")).rejects.toMatchObject({
       data: { error: { code: "unauthenticated" } },
     });
+  });
+
+  it("still brings messages when a proxy refuses the WebSocket, by falling back to polling", async () => {
+    // As Plesk's nginx does on AMPM's server (D-249): ordinary requests pass, an upgrade does not.
+    const { port } = app.getHttpServer().address() as AddressInfo;
+    const proxy = createServer((req, res) => {
+      const { method, url: path, headers } = req;
+      const onward = forward({ port, host: "127.0.0.1", method, path, headers }, (answer) => {
+        res.writeHead(answer.statusCode ?? 502, answer.headers);
+        answer.pipe(res);
+      });
+      onward.on("error", () => res.destroy());
+      req.pipe(onward);
+    });
+    proxy.on("upgrade", (_req, socket) => socket.end("HTTP/1.1 400 Bad Request\r\n\r\n"));
+    await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+    const { port: proxyPort } = proxy.address() as AddressInfo;
+    try {
+      const client = await connect(await mint(subjects.a), {
+        url: `http://127.0.0.1:${proxyPort}/chat`,
+        transports: ["websocket", "polling"],
+      });
+      expect(client.io.engine.transport.name).toBe("polling");
+      const opened = await http()
+        .post(BASE)
+        .set("authorization", await bearer(subjects.a))
+        .send({ subject: "Behind a proxy", body: "Can you hear me?" })
+        .expect(201);
+      const id: string = opened.body.data.id;
+      expect(await ask(client, CHAT_SOCKET_EVENTS.join, id)).toEqual({ ok: true });
+      const hears = next<{ body: string }>(client, CHAT_SOCKET_EVENTS.message);
+      await http()
+        .post(`${BASE}/${id}/messages`)
+        .set("authorization", await bearer("local:sm"))
+        .send({ body: "Loud and clear." })
+        .expect(201);
+      expect(await hears).toMatchObject({ body: "Loud and clear." });
+      client.disconnect();
+    } finally {
+      proxy.closeAllConnections();
+      proxy.close();
+    }
   });
 
   it("tells who reaches a conversation, lets them follow it, and carries messages, typing and reads", async () => {

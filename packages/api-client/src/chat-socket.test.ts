@@ -44,7 +44,11 @@ describe("the shared chat socket", () => {
     const second = acquireChatSocket(connection);
     expect(first).toBe(second);
     expect(made).toHaveLength(1);
-    expect(made[0]?.["options"]).toMatchObject({ path: "/socket.io", transports: ["websocket"] });
+    expect(made[0]?.["options"]).toMatchObject({
+      path: "/socket.io",
+      transports: ["websocket", "polling"],
+      tryAllTransports: true,
+    });
 
     releaseChatSocket(connection);
     expect(first.disconnect).not.toHaveBeenCalled();

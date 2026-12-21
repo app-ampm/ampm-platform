@@ -8718,9 +8718,9 @@
     "semantic_hash": ""
   },
   "deploy/app-ampmverse/production-setup.md": {
-    "mtime": 1797480376.0416508,
-    "seen": 1797480643.241015,
-    "ast_hash": "3b3bda21f99bb03d90424be7f3a1ea0d",
+    "mtime": 1797822300.4672728,
+    "seen": 1797822378.880144,
+    "ast_hash": "31fa709d62b0b267e0026393f44c4e29",
     "semantic_hash": ""
   },
   "docs/engineering/sms-otp-provider-audit.md": {
@@ -18834,21 +18834,21 @@
     "semantic_hash": ""
   },
   "apps/api/test/chat-gateway.e2e-spec.ts": {
-    "mtime": 1797498613.6750433,
-    "seen": 1797499575.137741,
-    "ast_hash": "6ea3a1ed3d6cdc3379cda3e02ae449a6",
+    "mtime": 1797822300.4668128,
+    "seen": 1797822378.825595,
+    "ast_hash": "903d0e1afb23b0175d466b75d13a3311",
     "semantic_hash": ""
   },
   "packages/api-client/src/chat-socket.test.ts": {
-    "mtime": 1797497230.5264666,
-    "seen": 1797497504.128601,
-    "ast_hash": "e8a58440c1a0721a9f12b7bca979038a",
+    "mtime": 1797822288.712248,
+    "seen": 1797822378.8613608,
+    "ast_hash": "5df6296516bb31eff8885924ced93725",
     "semantic_hash": ""
   },
   "packages/api-client/src/chat-socket.ts": {
-    "mtime": 1797497187.3688588,
-    "seen": 1797497504.128602,
-    "ast_hash": "b6eaaaa6a297898b028fcfacdaa929ff",
+    "mtime": 1797822288.7120676,
+    "seen": 1797822378.861362,
+    "ast_hash": "bd2b8ebe2312bc20ca7b2533a058f514",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/chat-keys.ts": {
