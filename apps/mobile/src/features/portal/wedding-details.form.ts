@@ -1,10 +1,13 @@
 import {
   isIsoDate,
+  passedWeddingDate,
   weddingDetailsRequest,
   type ContactPreference,
   type WeddingDetailsRequest,
   type WeddingDetailsView,
 } from "@ampm/core";
+
+import { DAY_PASSED_MESSAGE } from "../consultancy/new-request.form";
 
 /** What the client has typed into the "Your wedding" step (D-218), before it becomes a request. */
 export interface WeddingDraft {
@@ -69,9 +72,13 @@ const DATE_MESSAGE = "Enter a real date, YYYY-MM-DD, or leave it blank.";
 
 /**
  * The inline errors for the optional dates: a typed date must be a real one, a last date needs a first,
- * and the last may not come before the first. Empty fields are fine (the dates are tentative).
+ * the last may not come before the first, and a day entered now is today or later (D-268). Empty fields
+ * are fine (the dates are tentative), and so are dates left as `held`, which may have passed since.
  */
-export function weddingErrors(draft: WeddingDraft): WeddingErrors {
+export function weddingErrors(
+  draft: WeddingDraft,
+  held: WeddingDraft = draftOf(undefined),
+): WeddingErrors {
   const from = draft.dateFrom.trim();
   const to = draft.dateTo.trim();
   const fromBad = from !== "" && !isIsoDate(from);
@@ -85,5 +92,10 @@ export function weddingErrors(draft: WeddingDraft): WeddingErrors {
   if (to !== "" && from === "") return { dateFrom: "Give the first date too." };
   if (from !== "" && to !== "" && to < from)
     return { dateTo: "The last date is before the first." };
-  return {};
+  const isHeld = from === held.dateFrom && to === held.dateTo;
+  const passed = isHeld
+    ? null
+    : passedWeddingDate({ tentativeDateFrom: from, tentativeDateTo: to }, new Date());
+  if (passed === null) return {};
+  return { [passed === "tentativeDateFrom" ? "dateFrom" : "dateTo"]: DAY_PASSED_MESSAGE };
 }

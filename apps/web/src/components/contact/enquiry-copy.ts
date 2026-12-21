@@ -19,6 +19,7 @@ export const ENQUIRY_COPY = {
   datesHint: "if you know",
   dateFrom: "From",
   dateTo: "To",
+  dayPassed: "This day has passed. Choose today or a later day.",
   destination: "Where are you thinking of?",
   notSure: "Not sure yet",
   elsewhere: "Somewhere else",

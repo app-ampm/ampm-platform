@@ -219,6 +219,21 @@ describe("Lead workspace workflows (e2e)", () => {
       .expect(400);
   });
 
+  it("refuses a wedding day that has passed, from the website and by hand (D-268)", async () => {
+    const past = { phone: "9876500108", tentativeDateFrom: "2020-02-12" };
+    const byHand = await http()
+      .post("/crm/leads")
+      .set("authorization", await sm())
+      .send({ name: `${TAG} Past`, source: "website", ...past })
+      .expect(400);
+    expect(byHand.body.error.details[0].path).toBe("tentativeDateFrom");
+    await http()
+      .post("/crm/enquiries")
+      .send({ name: `${TAG} Past`, botToken: "dev-bot-check", ...past })
+      .expect(400);
+    expect(await prisma.lead.count({ where: { name: `${TAG} Past` } })).toBe(0);
+  });
+
   it("sends a follow-up reminder once, idempotently (AC-01.5)", async () => {
     const created = await http()
       .post("/crm/leads")
@@ -252,6 +267,31 @@ describe("Lead workspace workflows (e2e)", () => {
         },
       }),
     ).toBe(1);
+    // The reminder leaves the call on the lead, until a note says how it went (D-268).
+    const nextCall = async () =>
+      (
+        await http()
+          .get(`/crm/leads/${leadId}`)
+          .set("authorization", await sm())
+          .expect(200)
+      ).body.data.nextFollowUpAt;
+    const addNote = async (nextFollowUpAt?: string) =>
+      http()
+        .post(`/crm/leads/${leadId}/activities`)
+        .set("authorization", await sm())
+        .send({ activityType: "call", summary: "Spoke", nextFollowUpAt })
+        .expect(201);
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+    expect(await nextCall()).toBe(past);
+    await addNote();
+    expect(await nextCall()).toBeNull();
+    // A note leaves a later call standing; planning another replaces it.
+    await addNote(inDays(7));
+    await addNote();
+    expect(await nextCall()).not.toBeNull();
+    const sooner = inDays(9);
+    await addNote(sooner);
+    expect(await nextCall()).toBe(sooner);
     // The sweep records its outcome on a job_runs row (C5, D-057).
     expect(
       await prisma.jobRun.count({ where: { jobName: "crm.lead.follow_up_reminder" } }),

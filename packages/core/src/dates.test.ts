@@ -10,6 +10,7 @@ import {
   hasDayPassed,
   indiaDate,
   indiaDay,
+  passedWeddingDate,
   relativeDay,
   type DateFormatOptions,
 } from "./dates";
@@ -174,6 +175,25 @@ describe("hasDayPassed", () => {
     expect(hasDayPassed("2026-12-21", midnight)).toBe(true);
     expect(hasDayPassed("2026-12-22", midnight)).toBe(false);
     expect(hasDayPassed("2020-02-14", midnight)).toBe(true);
+  });
+});
+
+describe("passedWeddingDate", () => {
+  const now = new Date("2026-12-21T06:30:00.000Z");
+  const passed = (from?: string | null, to?: string | null) =>
+    passedWeddingDate({ tentativeDateFrom: from, tentativeDateTo: to }, now);
+
+  it("names the first of the dates that has passed, and takes today and later", () => {
+    expect(passed("2026-12-20", "2026-12-22")).toBe("tentativeDateFrom");
+    expect(passed("2026-02-12", "2026-02-14")).toBe("tentativeDateFrom");
+    expect(passed(undefined, "2026-02-14")).toBe("tentativeDateTo");
+    expect(passed("2026-12-21", "2026-12-21")).toBeNull();
+  });
+
+  it("asks nothing of dates not given", () => {
+    expect(passed()).toBeNull();
+    expect(passed(null, null)).toBeNull();
+    expect(passed("", "")).toBeNull();
   });
 });
 

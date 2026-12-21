@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  indiaDay,
   type LeadActivityCreateRequest,
   type LeadActivityList,
   type LeadActivityView,
@@ -17,11 +18,15 @@ import {
 import { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
+import { assertWeddingAhead } from "../wedding-dates.js";
 import { LeadActivitiesRepository } from "./lead-activities.repository.js";
 import { LeadsRepository, type LeadRow, type LeadUpdatePatch } from "./leads.repository.js";
 import { PRIVACY_NOTICE_VERSION } from "./lead-constants.js";
 import { isLeadTransitionAllowed, isTerminalLead, OWNED_STATUSES } from "./lead-status.js";
 import { toActivityView, toLeadView } from "./leads.view.js";
+
+/** The last moment of today in India: a call planned for later today is answered by a note now. */
+const endOfToday = (now: Date): Date => new Date(`${indiaDay(now)}T23:59:59.999+05:30`);
 
 /**
  * The Sales lead workspace (TW-10/TW-11). Reads are gated by `crm.leads.read`, writes by
@@ -62,6 +67,7 @@ export class LeadsService {
   }
 
   async create(request: LeadCreateRequest, actorId: string): Promise<LeadView> {
+    assertWeddingAhead(request);
     const source = await this.leads.findActiveSourceByKey(request.source);
     if (!source) throw errors.validation([{ path: "source", message: "Unknown lead source" }]);
     if (request.ownerUserId != null) await this.assertOwnerIsActiveStaff(request.ownerUserId);
@@ -144,18 +150,21 @@ export class LeadsService {
   ): Promise<LeadActivityView> {
     const current = await this.require(leadId);
     this.assertEditable(current);
-    const row = await this.activities.create(
-      {
-        leadId,
-        activityType: request.activityType,
-        occurredAt: request.occurredAt ? new Date(request.occurredAt) : new Date(),
-        userId,
-        summary: request.summary ?? null,
-        questionnaireJson: request.questionnaireJson,
-        nextFollowUpAt: request.nextFollowUpAt ? new Date(request.nextFollowUpAt) : null,
-      },
+    const now = new Date();
+    const data = {
+      leadId,
+      activityType: request.activityType,
+      occurredAt: request.occurredAt ? new Date(request.occurredAt) : now,
       userId,
-    );
+      summary: request.summary ?? null,
+      questionnaireJson: request.questionnaireJson,
+      nextFollowUpAt: request.nextFollowUpAt ? new Date(request.nextFollowUpAt) : null,
+    };
+    const row = await this.prisma.$transaction(async (tx) => {
+      const isPlanningAnother = data.nextFollowUpAt !== null;
+      await this.activities.answerFollowUps(leadId, isPlanningAnother ? null : endOfToday(now), tx);
+      return this.activities.create(data, userId, tx);
+    });
     return toActivityView(row);
   }
 

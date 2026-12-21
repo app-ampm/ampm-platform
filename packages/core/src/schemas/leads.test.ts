@@ -52,6 +52,22 @@ describe("leadEnquiryRequest", () => {
     expect(result.success).toBe(false);
   });
 
+  it("says what is wrong in plain words, as the form prints it", () => {
+    const messages = (input: object) =>
+      leadEnquiryRequest.safeParse(input).error?.issues.map(({ message }) => message);
+    expect(messages({ name: "", phone: "9876543210" })).toEqual(["Enter your name"]);
+    expect(messages({ name: "Alice", email: "alice@" })).toEqual([
+      "Enter a full email address, such as name@email.com",
+    ]);
+    for (const guestEstimate of [Number.NaN, 1.5, -4]) {
+      expect(messages({ name: "Alice", phone: "9876543210", guestEstimate })).toContain(
+        "Enter a whole number, such as 250",
+      );
+    }
+    const long = { name: "a".repeat(256), phone: "9876543210", requirements: "a".repeat(10_001) };
+    for (const message of messages(long) ?? []) expect(message).toMatch(/^This is too long;/);
+  });
+
   it("rejects a malformed email", () => {
     expect(leadEnquiryRequest.safeParse({ name: "Alice", email: "not-an-email" }).success).toBe(
       false,

@@ -12,6 +12,7 @@ import {
 } from "../../../common/bot-check/bot-check.adapter.js";
 import { AppLogger } from "../../../common/logger.service.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
+import { assertWeddingAhead } from "../wedding-dates.js";
 import { DEFAULT_SOURCE_KEY, PRIVACY_NOTICE_VERSION } from "./lead-constants.js";
 import { LeadsRepository, type LeadSourceRef, type LeadWriteData } from "./leads.repository.js";
 
@@ -40,6 +41,7 @@ export class LeadEnquiryService {
         { path: "botToken", message: "Complete the bot check to continue" },
       ]);
     }
+    assertWeddingAhead(request);
     const source = await this.resolveSource(request.source);
     const email = request.email ?? null;
     const phone = request.phone ?? null;

@@ -5,7 +5,7 @@ import { Button, Callout } from "@ampm/ui";
 import { ActionBanner } from "@/components/action-banner";
 
 import { firstName, isCallDue } from "./lead-signals";
-import { isOpenLead } from "./sales.format";
+import { isOpenLead, mergedInto } from "./sales.format";
 import { useCanUpdateLead } from "./use-can-update-lead";
 import { useLeadManage } from "./use-lead-manage";
 
@@ -81,22 +81,41 @@ function Joined({ accountId }: { readonly accountId: string }) {
   );
 }
 
-/**
- * The one thing a lead needs now, in gold over its page (Admin-Lead): someone to look after it, or the
- * call that is due. A lead who joined leads on to their account, and a closed one says why; a reader who may not edit leads sees no
- * band.
- *
- *   <LeadBanner lead={lead} onAdd={() => setLogging(true)} />
- */
-export function LeadBanner({ lead, onAdd }: LeadBannerProps) {
-  const canUpdate = useCanUpdateLead();
-  if (lead.status === "closed") {
+/** Closed: why, or the lead it was merged into, where its history is now. */
+function Closed({ lead }: { readonly lead: LeadView }) {
+  const router = useRouter();
+  const originalId = mergedInto(lead);
+  if (originalId === null) {
     return (
       <Callout kind="info" title="This lead is closed">
         {lead.closedReason ?? undefined}
       </Callout>
     );
   }
+  return (
+    <Callout
+      kind="info"
+      title="Merged into another lead"
+      action={{
+        label: "Open that lead",
+        onPress: () => router.push({ pathname: "/leads/[id]", params: { id: originalId } }),
+      }}
+    >
+      It was the same person. What happened here is on that lead now.
+    </Callout>
+  );
+}
+
+/**
+ * The one thing a lead needs now, in gold over its page (Admin-Lead): someone to look after it, or the
+ * call that is due. A lead who joined leads on to their account, a merged
+ * one to the lead it joined, and a closed one says why; a reader who may not edit leads sees no band.
+ *
+ *   <LeadBanner lead={lead} onAdd={() => setLogging(true)} />
+ */
+export function LeadBanner({ lead, onAdd }: LeadBannerProps) {
+  const canUpdate = useCanUpdateLead();
+  if (lead.status === "closed") return <Closed lead={lead} />;
   if (lead.convertedAccountId) return <Joined accountId={lead.convertedAccountId} />;
   if (!canUpdate || !isOpenLead(lead.status)) return null;
   if (lead.ownerUserId === null) return <NoOwner lead={lead} />;

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { notifyManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { isAppError } from "@ampm/core";
 
@@ -38,6 +38,9 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
     if (error.code === "rate_limited") return options.retryRateLimited ?? true;
     return !NEVER_RETRIED.includes(error.code);
   };
+  // A press sends, and the button must be busy before the next press can land: TanStack tells the screen
+  // in a timer, which a fast double press beats, so tell it in the same turn instead (D-268).
+  notifyManager.setScheduler(queueMicrotask);
   return new QueryClient({
     defaultOptions: {
       queries: { staleTime: 30_000, retry: (count, error) => isRetried(error) && count < 2 },

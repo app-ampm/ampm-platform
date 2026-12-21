@@ -49,8 +49,8 @@ describe("Your wedding step (e2e)", () => {
       data: {
         sourceId,
         name: `${TAG} ${suffix} lead`,
-        tentativeDateFrom: new Date("2027-02-12T00:00:00.000Z"),
-        tentativeDateTo: new Date("2027-02-14T00:00:00.000Z"),
+        tentativeDateFrom: new Date("2099-02-12T00:00:00.000Z"),
+        tentativeDateTo: new Date("2099-02-14T00:00:00.000Z"),
         contactPreference: "whatsapp",
         destinationText: "Udaipur",
       },
@@ -106,8 +106,8 @@ describe("Your wedding step (e2e)", () => {
     brideName: "Priya",
     groomName: "Arjun",
     preferredLocations: "Udaipur or Jaipur",
-    tentativeDateFrom: "2027-02-12",
-    tentativeDateTo: "2027-02-15",
+    tentativeDateFrom: "2099-02-12",
+    tentativeDateTo: "2099-02-15",
     contactPreference: "phone",
   };
 
@@ -120,8 +120,8 @@ describe("Your wedding step (e2e)", () => {
       brideName: null,
       groomName: null,
       preferredLocations: "Udaipur",
-      tentativeDateFrom: "2027-02-12",
-      tentativeDateTo: "2027-02-14",
+      tentativeDateFrom: "2099-02-12",
+      tentativeDateTo: "2099-02-14",
       contactPreference: "whatsapp",
       confirmedAt: null,
     });
@@ -149,10 +149,30 @@ describe("Your wedding step (e2e)", () => {
     await buy().expect(201);
   });
 
+  it("refuses a day that has passed, unless it is the one the account already held (D-268)", async () => {
+    const client = await provisionClient("passed");
+    const token = await devLogin(client.email);
+    const send = (body: object) => http().put("/crm/portal/wedding").set(auth(token)).send(body);
+    const past = {
+      ...DETAILS,
+      tentativeDateFrom: "2020-02-12",
+      tentativeDateTo: "2020-02-14",
+    };
+    await send(past).expect(400);
+    await prisma.clientAccount.update({
+      where: { id: client.accountId },
+      data: {
+        tentativeDateFrom: new Date(`${past.tentativeDateFrom}T00:00:00.000Z`),
+        tentativeDateTo: new Date(`${past.tentativeDateTo}T00:00:00.000Z`),
+      },
+    });
+    await send(past).expect(200);
+  });
+
   it("refuses dates that run backwards, and answers staff as if it did not exist", async () => {
     const client = await provisionClient("backwards");
     const token = await devLogin(client.email);
-    const backwards = { ...DETAILS, tentativeDateTo: "2027-02-01" };
+    const backwards = { ...DETAILS, tentativeDateTo: "2099-02-01" };
     await http().put("/crm/portal/wedding").set(auth(token)).send(backwards).expect(400);
     const staff = await devLogin("sales@example.com");
     await http().get("/crm/portal/wedding").set(auth(staff)).expect(404);

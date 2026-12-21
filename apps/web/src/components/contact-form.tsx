@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiProvider, useSubmitEnquiry } from "@ampm/api-client";
+import { useFocusFirstError } from "@ampm/web-forms";
 
 import { env } from "@/env";
 import { enquiryEvent, trackEvent } from "@/features/analytics/track-event";
@@ -99,6 +100,7 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
     initialRequestedDemo,
     initialDestination,
   );
+  const formRef = useFocusFirstError(errors);
   const submit = useSubmitEnquiry();
   const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, { theme: "light" });
 
@@ -125,7 +127,7 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
   }
 
   const groupProps: FieldGroupProps = { fields, errors, onText, onCheck };
-  return { groupProps, onSubmit, submit, received, botCheck };
+  return { formRef, groupProps, onSubmit, submit, received, botCheck };
 }
 
 /**
@@ -167,12 +169,13 @@ interface EnquiryCardProps extends Pick<ContactFormProps, "destinations"> {
 
 /** The paper card: the fields, the demo and the news, and the bot check above Send. */
 function EnquiryCard({
-  form: { groupProps, onSubmit, submit, botCheck },
+  form: { formRef, groupProps, onSubmit, submit, botCheck },
   destinations,
   chatId,
 }: EnquiryCardProps) {
   return (
     <form
+      ref={formRef}
       id={chatId}
       noValidate
       onSubmit={onSubmit}

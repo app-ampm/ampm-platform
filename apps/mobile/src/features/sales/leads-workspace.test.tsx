@@ -79,6 +79,7 @@ describe("the lead workspace (D-234)", () => {
     await fireEvent.press(await screen.findByTestId("leads-new-lead"));
     await fireEvent.press(screen.getByTestId("new-lead-submit"));
     expect(await screen.findByText("Enter the name")).toBeOnTheScreen();
+    expect(screen.getByText("Something above still needs filling in or fixing.")).toBeOnTheScreen();
     expect(screen.getByText("Choose where the lead came from")).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByTestId("new-lead-name"), "Asha Rao");
