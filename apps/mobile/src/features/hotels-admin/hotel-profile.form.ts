@@ -48,7 +48,7 @@ export { hasErrors } from "./hotel-form-fields";
  * the create/update body built from a valid draft. The draft is the hotel's identity and details here,
  * plus the location and access, food and beverage, and booking terms parts, each in its own module. The
  * server re-validates every field (bounds, URL, the PIN rule, slug uniqueness, that the destination
- * exists) and is the authority. Latitude and longitude are edited here; streetViewRef stays untouched.
+ * exists) and is the authority. Latitude and longitude are edited here.
  * Every field the editor shows is seeded from the hotel; an update sends only the fields the draft
  * changes, so a save never writes back a value it did not touch, which an import or another editor may
  * have changed meanwhile. The INTERNAL name variants and booking terms ride the profile model every
@@ -209,7 +209,7 @@ export function validateDraft(
 /**
  * The request body from a valid draft: trimmed text or null for empties, parsed numbers, "not known"
  * and "not set" as null, the event space's m² worked out from its sq ft when that is filled. slug is omitted (the server derives it from the name on create, and it is
- * immutable after), and so is streetViewRef. A create sends it whole; an update sends the part
+ * immutable after). A create sends it whole; an update sends the part
  * {@link hotelUpdateBody} picks. The internal rating and notes are left out: {@link internalNotesBody}
  * adds them for someone who may.
  */

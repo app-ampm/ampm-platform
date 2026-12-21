@@ -119,7 +119,7 @@ export const hotelView = z
     description: z.string().nullable(), // hotels.description_client (CLIENT; data-model.md §5)
     website: z.string().nullable(),
     totalRooms: z.number().int().nullable(),
-    streetViewRef: z.string().nullable(), // map / street-view reference (Q9; data-model.md §5)
+    streetViewRef: z.string().nullable(), // the Google Street View link (Q9, D-248; data-model.md §5)
     lastVerifiedAt: isoDateTime.nullable(), // freshness label (data-model.md §5)
     // A short-lived signed link to a thumbnail of the hotel's primary client-visible image (the card
     // cover) — the same gated derivative the detail gallery serves, never an object key (security.md).

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { uuid } from "./common.js";
-import { hotelCatalogueRequestFields } from "./hotel-catalogue.js";
+import { hotelCatalogueRequestFields, hotelMapsUrl } from "./hotel-catalogue.js";
 import {
   RATE_IMPORT_BOOLEAN_COLUMNS,
   RATE_IMPORT_COLUMNS,
@@ -178,7 +178,7 @@ export const hotelImportRow = z
     address: z.string().trim().max(10_000).optional(),
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
-    streetViewRef: z.string().trim().max(255).optional(),
+    streetViewRef: hotelMapsUrl.optional(), // the Street View link (D-248)
     website: z.string().trim().url().max(255).optional(),
     descriptionClient: z.string().trim().max(10_000).optional(),
     totalRooms: z.number().int().min(0).max(100_000).optional(),

@@ -46,7 +46,7 @@ export const HOTEL_IMPORT_COMPARED_FIELDS: HotelFieldKinds<HotelImportComparedFi
   latitude: "number",
   longitude: "number",
   mapsUrl: "url",
-  streetViewRef: "text",
+  streetViewRef: "url",
   website: "url",
   descriptionClient: "text",
   totalRooms: "number",

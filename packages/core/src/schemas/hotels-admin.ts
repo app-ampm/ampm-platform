@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { cursorQuery, storableText, uuid } from "./common.js";
-import { hotelCatalogueRequestFields } from "./hotel-catalogue.js";
+import { hotelCatalogueRequestFields, hotelMapsUrl } from "./hotel-catalogue.js";
 import {
   hotelVenueSetting,
   roomCatalogueRequestFields,
@@ -284,7 +284,7 @@ const hotelProfileFields = {
   internalRating: z.number().int().min(1).max(5).nullish(),
   internalNotes: z.string().trim().max(10_000).nullish(),
   totalRooms: z.number().int().min(0).max(100_000).nullish(),
-  streetViewRef: z.string().trim().max(255).nullish(),
+  streetViewRef: hotelMapsUrl.nullish(), // the Street View link (D-248)
   facilities: facilityLabels.nullish(),
   ...hotelCatalogueRequestFields, // location, access, event space, booking terms, food (D-178)
 };

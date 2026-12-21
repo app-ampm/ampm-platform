@@ -157,6 +157,21 @@ TABLES["sessions"] = T(
     revoked_at=F(editor=SYS, automation="Set on sign-out or a role or membership change; idle is enforced against last_seen_at, not written"),
 )
 
+TABLES["push_tokens"] = T(
+    "System", SYS, "Not shown", required=["user_id", "token", "platform", "registered_at"],
+    assumptions="D-245",
+    token=F(editor=SYS, visibility="Not shown", validation="Expo's token of the phone app; unique; never logged, never in a view",
+            automation="Moves to whoever registers the phone last; deleted when Expo says the app is gone"),
+    session_id=F(automation="The session it was registered on; null once that row is reaped"),
+    registered_at=F(automation="Set each time the phone registers"),
+)
+TABLES["push_tickets"] = T(
+    "System", SYS, "Not shown", required=["ticket_ref", "push_token_id", "sent_at"],
+    assumptions="D-245",
+    note="deleted once its receipt is read",
+    ticket_ref=F(validation="Expo's id of an accepted push; unique"),
+)
+
 TABLES["job_runs"] = T(
     "Operational", SYS, required=["job_name", "idempotency_key", "status"],
     note="append-only; the recorded outcome of a background job run (D-047)",
@@ -339,6 +354,8 @@ TABLES["hotels"] = T(
     description_client=F(required="Before status active"),
     latitude=F(validation="decimal between -90 and 90, stored to 6 decimal places", visibility=STAFF_COORDINATES),
     longitude=F(validation="decimal between -180 and 180, stored to 6 decimal places", visibility=STAFF_COORDINATES),
+    street_view_ref=F(validation="an https Google Maps link, up to 2048 characters; checked like maps_url and never "
+                                 "fetched by the server (D-248)"),
     maps_url=F(validation="https Google Maps link (google.com/maps or google.co.in/maps, with or without www; "
                           "maps.google.com or maps.google.co.in, at the root or under /maps; maps.app.goo.gl; "
                           "goo.gl/maps), up to 2,048 characters; no '..' path segment or backslash",

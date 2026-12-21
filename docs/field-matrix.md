@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-18 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-21 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -20,7 +20,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
-| A — Identity, access and administration | 20 | 132 | 61 | 10 | 7 |
+| A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 165 | 64 | 94 | 26 |
 | C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
 | D — Hotel consultancy | 6 | 74 | 28 | 69 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **128** | **1388** | **558** | **689** | **154** |
+| **Total** | **130** | **1399** | **565** | **689** | **154** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 62, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -241,6 +241,31 @@ Created at stage: **User self-service** · Default editor: Owner user · Default
 | `event_type` | string, up to 255 characters |  | Owner user | Owner only | At creation | — |
 | `channel` | string, up to 255 characters |  | Owner user | Owner only | At creation | — |
 | `enabled` | true or false |  | Owner user | Owner only | At creation | — |
+
+### `push_tokens`
+
+Created at stage: **System** · Default editor: SYS · Default visibility: Not shown · Assumptions: D-245
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | Not shown | System | — |
+| `user_id` (FK) | references see data model |  | SYS | Not shown | At creation | — |
+| `session_id` (FK) | references see data model; the session it was registered on (D-245); null once that row is reaped |  | SYS | Not shown | Optional | The session it was registered on; null once that row is reaped |
+| `token` (unique) | Expo's token of the phone app; unique; never logged, never in a view |  | SYS | Not shown | At creation | Moves to whoever registers the phone last; deleted when Expo says the app is gone |
+| `platform` | one of the listed options | ios, android | SYS | Not shown | At creation | — |
+| `created_at` | timestamp (UTC) |  | SYS (when the action happens) | Not shown | System | — |
+| `registered_at` | timestamp (UTC) |  | SYS (when the action happens) | Not shown | At creation | Set each time the phone registers |
+
+### `push_tickets`
+
+Created at stage: **System** · Default editor: SYS · Default visibility: Not shown · Assumptions: D-245 · deleted once its receipt is read
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | Not shown | System | — |
+| `ticket_ref` (unique) | Expo's id of an accepted push; unique |  | SYS | Not shown | At creation | — |
+| `push_token_id` (FK) | references see data model |  | SYS | Not shown | At creation | — |
+| `sent_at` | timestamp (UTC) |  | SYS (when the action happens) | Not shown | At creation | — |
 
 ### `audit_events`
 
@@ -664,7 +689,7 @@ Created at stage: **Hotel data entry** · Default editor: HT; SA · Default visi
 | `is_pure_vegetarian` | true or false; empty when the hotel has not said |  | HT; SA | CLIENT | Optional | — |
 | `has_separate_veg_kitchen` | true or false; empty when the hotel has not said |  | HT; SA | CLIENT | Optional | — |
 | `serves_alcohol` | true or false; empty when the hotel has not said |  | HT; SA | CLIENT | Optional | — |
-| `street_view_ref` | string, up to 255 characters; map or street view reference (Q9) |  | HT; SA | CLIENT | Optional | — |
+| `street_view_ref` | an https Google Maps link, up to 2048 characters; checked like maps_url and never fetched by the server (D-248) |  | HT; SA | CLIENT | Optional | — |
 | `facilities_json` | valid JSON matching the registered schema |  | HT; SA | CLIENT | Optional | — |
 | `last_verified_at` | timestamp (UTC); denormalised from hotel_verifications |  | SYS | CLIENT | System | Recomputed when a verification is recorded, in the same transaction, and by the daily freshness job; drives the freshness label |
 

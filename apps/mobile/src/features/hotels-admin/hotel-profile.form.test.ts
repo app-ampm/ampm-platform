@@ -29,6 +29,7 @@ const FILLED = hotelStaffViewFixture({
   city: "Udaipur",
   postalCode: "313001",
   mapsUrl: "https://maps.app.goo.gl/SyntheticPin1",
+  streetViewRef: "https://maps.app.goo.gl/SyntheticView1",
   latitude: 12.345678,
   longitude: 76.54321,
   airportDistanceKm: 22.5,
@@ -197,7 +198,6 @@ describe("hotel profile form", () => {
         longitude: -76.54321,
       });
       expect("slug" in body).toBe(false);
-      expect("streetViewRef" in body).toBe(false);
       // D-171: the internal rating and notes join the body only through internalNotesBody.
       expect("internalRating" in body).toBe(false);
       expect("internalNotes" in body).toBe(false);
@@ -209,6 +209,7 @@ describe("hotel profile form", () => {
         nameAliases: ["The Lakeside", "Lakeside Palace Hotel"],
         city: "Udaipur",
         mapsUrl: "https://maps.app.goo.gl/SyntheticPin1",
+        streetViewRef: "https://maps.app.goo.gl/SyntheticView1",
         airportDistanceKm: 22.5,
         totalEventSpaceSqft: 12917,
         weddingBuyoutPolicy: "depends",

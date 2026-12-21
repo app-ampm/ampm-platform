@@ -35,6 +35,8 @@ describe("hotel-location.form", () => {
         "https://maps.google.co.in/?q=12.3,76.5",
       ]) {
         expect(validateLocation({ ...empty, mapsUrl: link }, null).mapsUrl).toBeUndefined();
+        const streetView = validateLocation({ ...empty, streetViewRef: link }, null);
+        expect(streetView.streetViewRef).toBeUndefined();
       }
       for (const link of [
         "http://maps.app.goo.gl/SyntheticPin1",
@@ -45,6 +47,8 @@ describe("hotel-location.form", () => {
         expect(validateLocation({ ...empty, mapsUrl: link }, null).mapsUrl).toBe(
           "Use an https Google Maps link (google.com/maps or maps.app.goo.gl)",
         );
+        const streetView = validateLocation({ ...empty, streetViewRef: link }, null);
+        expect(streetView.streetViewRef).toMatch(/Google Maps link/);
       }
     });
 
@@ -119,6 +123,7 @@ describe("hotel-location.form", () => {
       state: null,
       postalCode: "313001",
       mapsUrl: null,
+      streetViewRef: null,
       latitude: 12.345678,
       longitude: null,
       airportName: null,

@@ -30,6 +30,7 @@ describe("the D-178 hotel fields", () => {
       state: "Rajasthan",
       postalCode: "313001",
       mapsUrl: "https://maps.app.goo.gl/AbC123xyz",
+      streetViewRef: "https://maps.app.goo.gl/ViEw456xyz",
       airportName: "Synthetic Airport",
       airportDistanceKm: 22.5,
       airportDriveMinutes: 35,
@@ -56,6 +57,8 @@ describe("the D-178 hotel fields", () => {
   it.each([
     ["an http Maps link", { mapsUrl: "http://maps.google.com/?q=1,2" }],
     ["a non-Google link", { mapsUrl: "https://example.com/maps" }],
+    ["a non-Google Street View link", { streetViewRef: "https://example.com/maps" }],
+    ["Street View coordinates, not a link", { streetViewRef: "24.5760,73.6833" }],
     ["a distance over 999.9 km", { airportDistanceKm: 1000 }],
     ["a distance with two decimals", { railwayDistanceKm: 4.25 }],
     ["a negative distance", { cityCentreDistanceKm: -1 }],
