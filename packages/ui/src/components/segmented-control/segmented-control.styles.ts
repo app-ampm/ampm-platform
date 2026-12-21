@@ -27,13 +27,42 @@ export const segmentedTrackStyles = variants("", {
   defaultVariants: { variant: "pill", fullWidth: false },
 });
 
-/** The scrollable strip (the hotel page tabs): the track spans the width, segments scroll inside. */
-export const segmentedScrollStyles = variants("grow-0 self-stretch overflow-hidden", {
+/**
+ * Around the scrollable strip (the hotel page tabs): it spans the width, or shrinks to the room its
+ * neighbours leave, and its arrows stand on it.
+ */
+export const segmentedScrollFrameStyles = "relative shrink self-stretch";
+
+/**
+ * The scrollable strip: segments scroll inside the track. Only a phone's build clips it to its round
+ * ends: in a browser `overflow-hidden` would replace the scroll view's own sideways scrolling, which
+ * clips to the same round ends by itself.
+ */
+export const segmentedScrollStyles = variants("native:overflow-hidden grow-0", {
   variants: {
     variant: { pill: TRACK_FRAME, tabs: "", nav: "" },
   },
   defaultVariants: { variant: "pill" },
 });
+
+/**
+ * Where a strip's arrow stands: over the strip, at the end that hides segments, on a base in the colour
+ * behind the segments. The base is round where segments run under it and, for a strip without a track,
+ * square at the strip's end, so no corner of a tab shows beside the arrow.
+ */
+export const stripArrowStyles = variants("absolute inset-y-0 justify-center p-px", {
+  variants: {
+    side: { start: "left-0", end: "right-0" },
+    variant: { pill: "rounded-full bg-track", tabs: "bg-surface", nav: "bg-surface" },
+  },
+  compoundVariants: [
+    { variant: ["tabs", "nav"], side: "start", className: "rounded-r-full" },
+    { variant: ["tabs", "nav"], side: "end", className: "rounded-l-full" },
+  ],
+  defaultVariants: { variant: "pill" },
+});
+/** Solid, so the segments passing under it do not show through. */
+export const stripArrowButtonStyles = "bg-surface-elevated";
 
 /**
  * The strip's scrolling content. It keeps the track's 4 around the segments, except that a small

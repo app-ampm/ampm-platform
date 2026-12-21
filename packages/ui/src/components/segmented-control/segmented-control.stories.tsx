@@ -3,7 +3,8 @@ import { useState } from "react";
 import { defineStories } from "../../stories/define";
 import { Stack } from "../layout";
 import { Text } from "../text";
-import { SegmentedControl, type SegmentedControlProps } from "./segmented-control";
+import { SegmentedControl } from "./segmented-control";
+import type { SegmentedControlProps } from "./segmented-control.types";
 
 type DemoProps = Omit<SegmentedControlProps, "value" | "onChange"> & { readonly initial: string };
 
@@ -91,7 +92,8 @@ export const stories = defineStories({
     },
     {
       name: "Scrollable strip",
-      description: "The hotel page tabs: scroll sideways; the selected tab stays centred.",
+      description:
+        "The hotel page tabs: scroll sideways, the selected tab stays centred, and an arrow stands at an end that hides some.",
       render: () => (
         <Demo
           accessibilityLabel="Hotel sections"

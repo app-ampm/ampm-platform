@@ -1,0 +1,108 @@
+import { useState } from "react";
+
+import { uiCopy } from "../../copy";
+import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
+import { SegmentedControl } from "./segmented-control";
+import { stripArrowStyles } from "./segmented-control.styles";
+import { centredScrollX, hiddenEdges, pagedScrollX } from "./use-scroll-strip";
+
+const HOTEL_TABS = [
+  { value: "overview", label: "Overview" },
+  { value: "rooms", label: "Rooms" },
+  { value: "venues", label: "Venues" },
+  { value: "rates", label: "Rates" },
+];
+
+function HotelTabs({ initial }: { readonly initial: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <SegmentedControl
+      accessibilityLabel="Hotel sections"
+      scrollable
+      options={HOTEL_TABS}
+      value={value}
+      onChange={setValue}
+      testID="tabs"
+    />
+  );
+}
+
+describe("a scrolling strip", () => {
+  it("scrolls inside a full-width track when scrollable", async () => {
+    await renderWithProviders(<HotelTabs initial="rates" />);
+    const strip = screen.getByTestId("tabs");
+    expect(strip).toHaveProp("accessibilityRole", "tablist");
+    expect(strip).toHaveProp("horizontal", true);
+    expect(classes(strip.props.className)).toEqual(
+      expect.arrayContaining(["rounded-full", "native:overflow-hidden"]),
+    );
+    // In a browser a plain overflow-hidden turns off the scroll view's own sideways scrolling, and a
+    // phone could not reach a hotel's Rates tab.
+    expect(classes(strip.props.className)).not.toContain("overflow-hidden");
+    expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
+  });
+
+  it("shows an arrow only at an end that hides segments", async () => {
+    await renderWithProviders(<HotelTabs initial="overview" />);
+    // Hidden from screen readers, which swipe through the tabs themselves.
+    const arrow = (side: string) =>
+      screen.queryByTestId(`tabs-arrow-${side}`, { includeHiddenElements: true });
+    const strip = screen.getByTestId("tabs");
+    const scrolled = (x: number) =>
+      fireEvent(strip, "scroll", { nativeEvent: { contentOffset: { x, y: 0 } } });
+    expect(arrow("start")).toBeNull();
+    expect(arrow("end")).toBeNull();
+
+    // A phone's row: Rates is 68 past the end.
+    await fireEvent(strip, "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 302 } } });
+    await fireEvent(strip, "contentSizeChange", 370, 48);
+    expect(arrow("start")).toBeNull();
+    expect(arrow("end")).toHaveProp("accessibilityLabel", uiCopy.segmentedControl.arrow.end);
+    expect(screen.queryByTestId("tabs-arrow-end")).toBeNull();
+
+    await scrolled(30);
+    expect(arrow("start")).toBeOnTheScreen();
+    expect(arrow("end")).toBeOnTheScreen();
+    await scrolled(68);
+    expect(arrow("start")).toBeOnTheScreen();
+    expect(arrow("end")).toBeNull();
+
+    // A tablet's width: everything fits, whatever was scrolled before.
+    await fireEvent(strip, "layout", { nativeEvent: { layout: { x: 0, y: 0, width: 600 } } });
+    expect(arrow("start")).toBeNull();
+    expect(arrow("end")).toBeNull();
+  });
+
+  it("moves a strip most of its width along, and never past its ends", () => {
+    expect(pagedScrollX({ offset: 0, viewport: 700, content: 1500 }, 1)).toBe(490);
+    expect(pagedScrollX({ offset: 490, viewport: 700, content: 1500 }, 1)).toBe(800);
+    expect(pagedScrollX({ offset: 490, viewport: 700, content: 1500 }, -1)).toBe(0);
+    expect(pagedScrollX({ offset: 0, viewport: 700, content: 600 }, 1)).toBe(0);
+    // The track's own padding and a browser's fraction of a pixel hide nothing.
+    expect(hiddenEdges({ offset: 797.5, viewport: 700, content: 1500 })).toEqual({
+      start: true,
+      end: false,
+    });
+    expect(hiddenEdges({ offset: 0, viewport: 0, content: 1500 })).toEqual({
+      start: false,
+      end: false,
+    });
+  });
+
+  it("centres the selected segment of a scrolling strip, never before its start", () => {
+    expect(centredScrollX({ x: 300, width: 80 }, 200)).toBe(240);
+    expect(centredScrollX({ x: 4, width: 92 }, 354)).toBe(0);
+    expect(centredScrollX(undefined, 354)).toBeNull();
+    expect(centredScrollX({ x: 300, width: 80 }, 0)).toBeNull();
+  });
+
+  it("covers a tab's corners at the strip's end, where there is no track to round them", () => {
+    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-full");
+    const end = classes(stripArrowStyles({ variant: "tabs", side: "end" }));
+    expect(end).toEqual(expect.arrayContaining(["rounded-l-full", "bg-surface"]));
+    expect(end).not.toContain("rounded-full");
+    expect(classes(stripArrowStyles({ variant: "nav", side: "start" }))).toContain(
+      "rounded-r-full",
+    );
+  });
+});

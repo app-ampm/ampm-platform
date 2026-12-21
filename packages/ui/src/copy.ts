@@ -110,6 +110,8 @@ export const uiCopy = {
   },
   segmentedControl: {
     withBadge: (label: string, badge: number | string) => `${label}, ${badge}`,
+    // The arrow at an end of a scrolling strip.
+    arrow: { start: "Earlier tabs", end: "More tabs" },
   },
   select: {
     placeholder: "Select…",
