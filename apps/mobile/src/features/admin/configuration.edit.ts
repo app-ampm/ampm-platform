@@ -46,9 +46,9 @@ export function configEditFields(key: string): readonly ConfigEditField[] {
   return CONFIG_EDIT_FIELDS[key] ?? [];
 }
 
-/** A human label for an option (`site_visit` → "Site visit", `test_only` → "Test only"). */
+/** An option in words: `site_visit` is "Site visit", `test_only` is "Only in tests". */
 export function configOptionLabel(option: string): string {
-  return prettifyIdentifier(option);
+  return option === "test_only" ? "Only in tests" : prettifyIdentifier(option);
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -97,17 +97,19 @@ function intFromDraft(field: ConfigEditField, raw: ConfigDraftValue): FieldOutco
   if (!INT_PATTERN.test(text)) return { error: "Enter a whole number" };
   const parsed = Number.parseInt(text, 10);
   if (field.min !== undefined && parsed < field.min) {
-    return { error: field.min <= 0 ? "Cannot be negative" : `Must be at least ${field.min}` };
+    return {
+      error: field.min <= 0 ? "This can’t be less than 0" : `This has to be ${field.min} or more`,
+    };
   }
   if (field.max !== undefined && parsed > field.max)
-    return { error: `Must be at most ${field.max}` };
+    return { error: `This has to be ${field.max} or less` };
   return { value: parsed };
 }
 
 function choiceFromDraft(field: ConfigEditField, raw: ConfigDraftValue): FieldOutcome {
   return typeof raw === "string" && (field.options ?? []).includes(raw)
     ? { value: raw }
-    : { error: "Choose one of the options" };
+    : { error: "Choose one" };
 }
 
 /** A text field's value: trimmed, a blank as none (null), held to its length. */
@@ -115,7 +117,7 @@ function textFromDraft(field: ConfigEditField, raw: ConfigDraftValue): FieldOutc
   const text = typeof raw === "string" ? raw.trim() : "";
   if (text === "") return { value: null };
   if (field.maxLength !== undefined && text.length > field.maxLength) {
-    return { error: `Keep it to ${field.maxLength} characters at most` };
+    return { error: `Keep it to ${field.maxLength} characters` };
   }
   return { value: text };
 }
@@ -127,8 +129,8 @@ function flagRecordFromDraft(raw: ConfigDraftValue): FieldOutcome {
   const record: Record<string, boolean> = {};
   for (const row of rows) {
     const name = row.name.trim();
-    if (name.length === 0) return { error: "Give every flag a name" };
-    if (Object.hasOwn(record, name)) return { error: "Flag names must be unique" };
+    if (name.length === 0) return { error: "Give every feature a name" };
+    if (Object.hasOwn(record, name)) return { error: "Two features can’t have the same name" };
     record[name] = row.enabled;
   }
   return { value: record };
@@ -170,7 +172,7 @@ function parsedBySchema(
     if (field?.invalid) fieldErrors[field.path] ??= field.invalid;
   }
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
-  return { fieldErrors, formError: "That value isn't valid for this setting" };
+  return { fieldErrors, formError: "That doesn’t work for this rule. Check each part again." };
 }
 
 /**

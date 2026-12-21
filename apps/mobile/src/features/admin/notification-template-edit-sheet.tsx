@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
 import { useUpdateNotificationTemplates } from "@ampm/api-client";
-import type { NotificationTemplates } from "@ampm/core";
+import { listInWords, type NotificationTemplates } from "@ampm/core";
 import { Button, Callout, Input, Sheet, Stack, Text, Toggle, useToast } from "@ampm/ui";
 
+import { messageName } from "./message-names";
 import {
-  notificationTemplateLabel,
   templateChannelLabel,
   templatePlaceholders,
   TEMPLATE_CHANNELS,
@@ -22,6 +22,11 @@ import {
   type TemplateDraft,
   type TemplateValidation,
 } from "./notification-template.edit";
+
+/** The parts as they are written in the words: "{{name}} and {{link}}". */
+function filledIn(names: readonly string[]): string {
+  return listInWords(names.map((name) => `{{${name}}}`));
+}
 
 type SetEnabled = (channel: TemplateChannel, enabled: boolean) => void;
 type SetField = (channel: TemplateChannel, key: string, value: string) => void;
@@ -71,10 +76,10 @@ function useTemplateEditForm(
       { ...allTemplates, [entry.key]: result.value },
       {
         onSuccess: () => {
-          toast.show({ title: "Template saved", tone: "success" });
+          toast.show({ title: "Message saved", tone: "success" });
           onClose();
         },
-        onError: () => toast.show({ title: "Could not save the template", tone: "danger" }),
+        onError: () => toast.show({ title: "We couldn’t save the message", tone: "danger" }),
       },
     );
   };
@@ -125,10 +130,9 @@ export interface NotificationTemplateEditSheetProps {
 }
 
 /**
- * Edit one notification template (`admin.configurations.update`, Super Admin). Each channel has a switch
- * and, when on, its content fields (email subject/HTML/text, SMS message, WhatsApp id + parameters, push
- * title/body); the `{{variables}}` the content references are shown live. On save the edited template is
- * merged into the record and written through the config endpoint; the server remains the real gate.
+ * Change one message's words (`admin.configurations.update`, Super Admin). Each way out has a switch and,
+ * when on, its own fields; the parts AMPM fills in are listed as they are typed. On save the message is
+ * put back into the whole record and written through the configuration endpoint; the server decides.
  *
  *   <NotificationTemplateEditSheet entry={editing} allTemplates={all} onClose={close} />
  */
@@ -147,7 +151,7 @@ export function NotificationTemplateEditSheet({
     <Sheet
       open={entry !== null}
       onClose={onClose}
-      title={entry ? `Edit ${notificationTemplateLabel(entry.key)}` : "Edit template"}
+      title={entry ? messageName(entry.key) : "Message"}
       size="full"
       testID="notification-template-edit"
       footer={
@@ -157,14 +161,14 @@ export function NotificationTemplateEditSheet({
           onPress={submit}
           testID="notification-template-edit-submit"
         >
-          Save changes
+          Save
         </Button>
       }
     >
       {entry && draft ? (
         <Stack gap={4}>
           {variables.length > 0 ? (
-            <Text variant="bodySmall" tone="muted">{`Variables: ${variables.join(", ")}`}</Text>
+            <Text tone="muted">{`AMPM fills in ${filledIn(variables)}. Keep the double brackets.`}</Text>
           ) : null}
           {validation.formError ? <Callout kind="danger" title={validation.formError} /> : null}
           {TEMPLATE_CHANNELS.map((channel) => (

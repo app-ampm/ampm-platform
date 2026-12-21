@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useRouter, type Href } from "expo-router";
 
-import { Card, Grid, ListItem, Screen, ScreenHeader, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Card, Grid, ListItem, Screen, ScreenHeader, Text, useLayoutAt } from "@ampm/ui";
 
 import { ADMIN_SECTIONS, type AdminSection } from "./admin-sections";
 
@@ -14,32 +14,33 @@ interface SectionsProps {
   readonly onOpen: (href: Href) => void;
 }
 
-/** What a section reads as for a screen reader: its name, then its one line. */
+/** What a page reads as for a screen reader: its name, then its one line. */
 function sectionLabel(section: AdminSection): string {
-  return `${section.title}: ${section.subtitle.charAt(0).toLowerCase()}${section.subtitle.slice(1)}`;
+  return `${section.label}: ${section.subtitle.charAt(0).toLowerCase()}${section.subtitle.slice(1)}`;
 }
 
-/** A phone's settings menu: the sections as rows in one glass panel. */
+/** A phone's settings: the pages as rows on one night card, as More draws its links. */
 function SectionList({ onOpen }: SectionsProps) {
   return (
-    <Card padding="sm" testID="admin-sections">
-      <Stack gap={2}>
-        {ADMIN_SECTIONS.map((section) => (
-          <ListItem
-            key={section.key}
-            title={section.title}
-            subtitle={section.subtitle}
-            onPress={() => onOpen(section.href)}
-            accessibilityLabel={sectionLabel(section)}
-            testID={`admin-section-${section.key}`}
-          />
-        ))}
-      </Stack>
+    <Card padding="none" className="px-4 py-1" testID="admin-sections">
+      {ADMIN_SECTIONS.map((section, index) => (
+        <ListItem
+          key={section.key}
+          tone="plain"
+          title={section.label}
+          subtitle={section.subtitle}
+          showChevron
+          onPress={() => onOpen(section.href)}
+          accessibilityLabel={sectionLabel(section)}
+          className={index === 0 ? "border-t-0" : undefined}
+          testID={`admin-section-${section.key}`}
+        />
+      ))}
     </Card>
   );
 }
 
-/** From 768: each section on its own glass card, two across and three from 1024. */
+/** From 768: each page on its own night card, two across and three from 1024. */
 function SectionGrid({ onOpen }: SectionsProps) {
   return (
     <Grid columns={{ md: 2, lg: 3 }} testID="admin-sections-grid">
@@ -47,13 +48,15 @@ function SectionGrid({ onOpen }: SectionsProps) {
         <Card
           key={section.key}
           padding="lg"
-          className="flex-1 gap-1.5"
+          className="flex-1 gap-1"
           onPress={() => onOpen(section.href)}
           accessibilityLabel={sectionLabel(section)}
           testID={`admin-section-${section.key}`}
         >
-          <Text variant="subheading">{section.title}</Text>
-          <Text variant="bodySmall" tone="muted">
+          <Text weight="extrabold" className="text-lg">
+            {section.label}
+          </Text>
+          <Text tone="muted" className="text-md">
             {section.subtitle}
           </Text>
         </Card>
@@ -63,9 +66,9 @@ function SectionGrid({ onOpen }: SectionsProps) {
 }
 
 /**
- * The admin console landing — the Settings area (TW-90–96): the sections a Super Admin runs the
- * platform from, each opening its own screen, where the section strip (T12) moves between them. A
- * phone lists them; from 768 they are a grid of cards. Neither holds state, so the switch is free.
+ * The settings of whoever runs the platform (TW-90 to TW-96), as a list of pages. The open staff menu
+ * lists the same pages, so this is where a phone, and a window whose menu is folded to icons, choose one:
+ * rows on a phone, a grid of cards from 768.
  *
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
  */
@@ -77,7 +80,7 @@ export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={<ScreenHeader eyebrow="Admin console" title="Settings" />}
+      header={<ScreenHeader title="Settings" subtitle="How AMPM runs, and who runs it" />}
     >
       {isTablet ? <SectionGrid onOpen={open} /> : <SectionList onOpen={open} />}
     </Screen>

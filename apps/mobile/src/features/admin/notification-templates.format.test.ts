@@ -2,11 +2,14 @@ import type { NotificationTemplate } from "@ampm/core";
 
 import {
   definedChannels,
-  notificationTemplateLabel,
+  placeholderWords,
   templateChannelLabel,
   templateChannelsSummary,
+  templateEntries,
+  templateLine,
   templatePlaceholders,
   templateSummary,
+  withWords,
 } from "./notification-templates.format";
 
 const emailOnly: NotificationTemplate = {
@@ -19,16 +22,11 @@ const multi: NotificationTemplate = {
 };
 
 describe("notification-templates.format", () => {
-  it("prettifies a template key", () => {
-    expect(notificationTemplateLabel("staff.invite")).toBe("Staff invite");
-    expect(notificationTemplateLabel("")).toBe("");
-  });
-
-  it("labels each external channel", () => {
+  it("names each way out", () => {
     expect(templateChannelLabel("email")).toBe("Email");
-    expect(templateChannelLabel("sms")).toBe("SMS");
+    expect(templateChannelLabel("sms")).toBe("Text message");
     expect(templateChannelLabel("whatsapp")).toBe("WhatsApp");
-    expect(templateChannelLabel("push")).toBe("Push");
+    expect(templateChannelLabel("push")).toBe("Phone alert");
   });
 
   it("lists the channels a template defines, in display order", () => {
@@ -38,8 +36,8 @@ describe("notification-templates.format", () => {
 
   it("summarises the defined channels, and says when there are none", () => {
     expect(templateChannelsSummary(emailOnly)).toBe("Email");
-    expect(templateChannelsSummary(multi)).toBe("SMS · WhatsApp · Push");
-    expect(templateChannelsSummary({})).toBe("No channels");
+    expect(templateChannelsSummary(multi)).toBe("Text message, WhatsApp and phone alert");
+    expect(templateChannelsSummary({})).toBe("Not sent any way");
   });
 
   it("collects the distinct {{variables}} across channels in first-seen order", () => {
@@ -49,6 +47,39 @@ describe("notification-templates.format", () => {
   });
 
   it("summarises a row for the screen reader", () => {
-    expect(templateSummary("staff.invite", emailOnly)).toBe("Staff invite, Email");
+    expect(templateSummary("staff.invite", emailOnly)).toBe(
+      "Invite to the team, Email. When you invite a colleague",
+    );
+  });
+
+  it("puts how and when under a message's name, and only how for one it doesn't know", () => {
+    expect(templateLine({ key: "staff.invite", template: emailOnly })).toBe(
+      "Email. When you invite a colleague",
+    );
+    expect(templateLine({ key: "booking.reminder", template: emailOnly })).toBe("Email");
+  });
+
+  it("writes the parts AMPM fills in as words", () => {
+    expect(placeholderWords("activationUrl")).toBe("activation link");
+    expect(placeholderWords("hotel_name")).toBe("hotel name");
+    expect(withWords("Hi {{name}}, open {{ activationUrl }}.")).toBe(
+      "Hi [name], open [activation link].",
+    );
+  });
+
+  it("lists the messages of one group by name", () => {
+    const templates = {
+      "subscription.expired": multi,
+      "staff.invite": emailOnly,
+      "auth.new_device": multi,
+    };
+    expect(templateEntries(templates, "all").map((entry) => entry.key)).toEqual([
+      "staff.invite",
+      "auth.new_device",
+      "subscription.expired",
+    ]);
+    expect(templateEntries(templates, "plans").map((entry) => entry.key)).toEqual([
+      "subscription.expired",
+    ]);
   });
 });

@@ -1,24 +1,31 @@
 import {
+  channelsInWords,
   formatMoment,
   notificationChannelLabel,
   notificationStatusLabel,
   notificationStatusTone,
   notificationSummary,
-  notificationTemplateLabel,
 } from "./notifications.format";
 import { notificationFixture } from "./admin.test-utils";
 
 describe("notifications.format", () => {
   it("labels every channel", () => {
-    expect(notificationChannelLabel("in_app")).toBe("In-app");
+    expect(notificationChannelLabel("in_app")).toBe("In the app");
     expect(notificationChannelLabel("email")).toBe("Email");
     expect(notificationChannelLabel("whatsapp")).toBe("WhatsApp");
-    expect(notificationChannelLabel("sms")).toBe("SMS");
-    expect(notificationChannelLabel("push")).toBe("Push");
+    expect(notificationChannelLabel("sms")).toBe("Text message");
+    expect(notificationChannelLabel("push")).toBe("Phone alert");
   });
 
-  it("labels statuses and tones a failure danger, a delivery success, a queue neutral", () => {
-    expect(notificationStatusLabel("queued")).toBe("Queued");
+  it("joins the ways a message goes out, keeping WhatsApp's own capitals", () => {
+    expect(channelsInWords(["email"])).toBe("Email");
+    expect(channelsInWords(["email", "whatsapp", "push"])).toBe("Email, WhatsApp and phone alert");
+  });
+
+  it("says where a message is, in gold when it was not sent and peacock once it arrived", () => {
+    expect(notificationStatusLabel("queued")).toBe("Waiting");
+    expect(notificationStatusLabel("delivered")).toBe("Arrived");
+    expect(notificationStatusLabel("failed")).toBe("Not sent");
     expect(notificationStatusLabel("read")).toBe("Read");
     expect(notificationStatusTone("failed")).toBe("danger");
     expect(notificationStatusTone("delivered")).toBe("success");
@@ -27,21 +34,14 @@ describe("notifications.format", () => {
     expect(notificationStatusTone("queued")).toBe("neutral");
   });
 
-  it("prettifies a template key and leaves an empty one as itself", () => {
-    expect(notificationTemplateLabel("client.invite")).toBe("Client invite");
-    expect(notificationTemplateLabel("lead.follow_up-due")).toBe("Lead follow up due");
-    expect(notificationTemplateLabel("")).toBe("");
-  });
-
   it("summarises a row for a screen reader", () => {
-    const summary = notificationSummary(notificationFixture());
-    expect(summary).toContain("Client invite");
-    expect(summary).toContain("Email");
-    expect(summary).toContain("Delivered");
+    expect(notificationSummary(notificationFixture())).toBe(
+      "Invite to a client, Email, Arrived, 5 Nov 2026, 18:00",
+    );
   });
 
   it("formats a moment and leaves a bad date untouched", () => {
-    expect(formatMoment(notificationFixture().createdAt)).toMatch(/^5 Nov 2026, \d\d:\d\d$/);
+    expect(formatMoment(notificationFixture().createdAt)).toBe("5 Nov 2026, 18:00");
     expect(formatMoment("not-a-date")).toBe("not-a-date");
   });
 });

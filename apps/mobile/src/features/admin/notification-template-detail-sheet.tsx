@@ -1,113 +1,48 @@
-import type { NotificationTemplate } from "@ampm/core";
 import { Button, Sheet, Stack, Text } from "@ampm/ui";
 
-import { Field } from "./detail-field";
-import {
-  definedChannels,
-  notificationTemplateLabel,
-  templateChannelLabel,
-  templateChannelsSummary,
-  templatePlaceholders,
-  type TemplateChannel,
-  type TemplateEntry,
-} from "./notification-templates.format";
-
-/** The label/value fields for one channel's content blocks. */
-function channelFields(
-  channel: TemplateChannel,
-  template: NotificationTemplate,
-): { label: string; value: string }[] {
-  if (channel === "email" && template.email) {
-    return [
-      { label: "Subject", value: template.email.subject },
-      { label: "HTML", value: template.email.html },
-      { label: "Text", value: template.email.text },
-    ];
-  }
-  if (channel === "sms" && template.sms) {
-    return [{ label: "Message", value: template.sms.text }];
-  }
-  if (channel === "whatsapp" && template.whatsapp) {
-    return [
-      { label: "Provider template ID", value: template.whatsapp.providerTemplateId },
-      { label: "Parameters", value: template.whatsapp.params.join(", ") || "—" },
-    ];
-  }
-  if (channel === "push" && template.push) {
-    return [
-      { label: "Title", value: template.push.title },
-      { label: "Body", value: template.push.body },
-    ];
-  }
-  return [];
-}
-
-function ChannelSection({
-  channel,
-  template,
-}: {
-  readonly channel: TemplateChannel;
-  readonly template: NotificationTemplate;
-}) {
-  return (
-    <Stack gap={2}>
-      <Text variant="label" tone="primary">
-        {templateChannelLabel(channel)}
-      </Text>
-      {channelFields(channel, template).map((field) => (
-        <Field key={field.label} label={field.label} value={field.value} />
-      ))}
-    </Stack>
-  );
-}
+import { MessageContent } from "./message-content";
+import { messageName, messageWhen } from "./message-names";
+import type { TemplateEntry } from "./notification-templates.format";
 
 export interface NotificationTemplateDetailSheetProps {
   readonly entry: TemplateEntry | null;
   readonly onClose: () => void;
-  /** Present only for a Super Admin; opens the template editor. */
+  /** Present only for a Super Admin; opens the editor. */
   readonly onEdit?: (() => void) | undefined;
 }
 
 /**
- * The full content of one notification template: its key, the channels it defines, the `{{variables}}`
- * it fills, and each channel's message blocks (email subject/HTML/text, SMS, WhatsApp, push). Read-only
- * for everyone; a Super Admin gets an Edit action (`onEdit`) that opens the editor
- * (`admin.configurations.update`). Finance and other readers see no Edit action — the server is the gate.
+ * One message in full, where there is no room for it beside the list: when it goes out and what it says.
+ * A Super Admin can change its words from here (`onEdit`, `admin.configurations.update`); Finance and the
+ * other readers get no button, and the server refuses them either way.
+ *
+ *   <NotificationTemplateDetailSheet entry={open} onClose={close} onEdit={edit} />
  */
 export function NotificationTemplateDetailSheet({
   entry,
   onClose,
   onEdit,
 }: NotificationTemplateDetailSheetProps) {
-  const variables = entry ? templatePlaceholders(entry.template) : [];
+  const when = entry ? messageWhen(entry.key) : null;
   return (
     <Sheet
       open={entry !== null}
       onClose={onClose}
-      title={entry ? notificationTemplateLabel(entry.key) : "Template"}
+      title={entry ? messageName(entry.key) : "Message"}
       size="full"
       testID="notification-template-detail"
       footer={
         onEdit ? (
-          <Button
-            fullWidth
-            variant="secondary"
-            onPress={onEdit}
-            testID="notification-template-edit-open"
-          >
-            Edit
+          <Button fullWidth onPress={onEdit} testID="notification-template-edit-open">
+            Change the words
           </Button>
         ) : undefined
       }
     >
       {entry ? (
-        <Stack gap={3}>
-          <Field label="Key" value={entry.key} />
-          <Field label="Channels" value={templateChannelsSummary(entry.template)} />
-          <Field label="Variables" value={variables.length > 0 ? variables.join(", ") : "—"} />
-          {definedChannels(entry.template).map((channel) => (
-            <ChannelSection key={channel} channel={channel} template={entry.template} />
-          ))}
+        <Stack gap={4}>
+          {when ? <Text tone="muted">{when}</Text> : null}
+          <MessageContent key={entry.key} entry={entry} />
         </Stack>
       ) : null}
     </Sheet>

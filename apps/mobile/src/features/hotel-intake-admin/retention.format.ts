@@ -8,8 +8,8 @@ import {
 } from "@ampm/core";
 
 /*
- * The words of the retention clean-ups screen (Slice 14d, D-201; plan decision 20): each category's
- * title and what approving it does, the candidates grouped by category, and what an approval did.
+ * The words of the clean-ups page (Slice 14d, D-201; plan decision 20): each kind's title and what it
+ * takes away, the forms grouped by kind, and what a yes did.
  */
 
 interface CategoryCopy {
@@ -20,24 +20,24 @@ interface CategoryCopy {
 
 const COPY: Record<HotelIntakeRetentionCategory, CategoryCopy> = {
   traces: {
-    title: "Code and consent traces",
-    effect: "Clears the addresses, browsers and claimed details kept with old codes and consents.",
+    title: "Traces of old codes",
+    effect: "Takes away the addresses, browsers and details kept with old codes and old yeses.",
   },
   expired_people: {
-    title: "People on expired requests",
-    effect: "Masks the people on requests that expired without being submitted.",
+    title: "People on forms that ran out",
+    effect: "Clears the details of people whose form ran out before it was sent.",
   },
   closed_requests: {
-    title: "Rejected and revoked requests",
-    effect: "Masks the people and deletes the files the request still holds, bytes and all.",
+    title: "Forms we turned down or closed",
+    effect: "Clears the people’s details and deletes the files still on the form.",
   },
   declined_files: {
-    title: "Files a merge declined",
-    effect: "Deletes the files a merge did not take, bytes and all.",
+    title: "Files we did not take",
+    effect: "Deletes the files we left out when we added the form to a hotel.",
   },
   merged_contributors: {
-    title: "Contributors on merged requests",
-    effect: "Masks the people who filled in a request that was merged.",
+    title: "People on forms we used",
+    effect: "Clears the details of people who filled in a form we added to a hotel.",
   },
 };
 
@@ -47,7 +47,7 @@ export function retentionTitle(category: HotelIntakeRetentionCategory): string {
 
 /** What approving does and after how long, for the category's card. */
 export function retentionEffect(category: HotelIntakeRetentionCategory): string {
-  return `${COPY[category].effect} After ${HOTEL_INTAKE_RETENTION_MONTHS[category]} months.`;
+  return `${COPY[category].effect} We keep them for ${HOTEL_INTAKE_RETENTION_MONTHS[category]} months.`;
 }
 
 /** A category with its candidates, in the contract's order; categories with none are left out. */
@@ -72,7 +72,7 @@ const plural = (count: number, one: string, many: string): string =>
  * What approving a candidate would clear, zeros left out.
  *
  * @example
- * candidateClears({ people: 1, files: 2, traces: 0 }); // "1 person · 2 files"
+ * candidateClears({ people: 1, files: 2, traces: 0 }); // "1 person, 2 files"
  */
 export function candidateClears(
   counts: Pick<HotelIntakeRetentionCandidate, "people" | "files" | "traces">,
@@ -82,25 +82,25 @@ export function candidateClears(
     counts.files > 0 ? plural(counts.files, "file", "files") : null,
     counts.traces > 0 ? plural(counts.traces, "trace", "traces") : null,
   ];
-  return parts.filter((part) => part !== null).join(" · ") || "Nothing left to clear";
+  return parts.filter((part) => part !== null).join(", ") || "Nothing left to clear";
 }
 
 /** A candidate's line: its hotel, reference and the day its period ran from. */
 export function candidateLabel(candidate: HotelIntakeRetentionCandidate): string {
-  return `${candidate.hotelName} · ${candidate.reference} · since ${formatDay(candidate.since)}`;
+  return `${candidate.hotelName}, ${candidate.reference}, since ${formatDay(candidate.since)}`;
 }
 
 /**
  * What an approval did, for the toast.
  *
  * @example
- * approvalText(items); // "Applied to 2 requests; 1 was no longer due"
+ * approvalText(items); // "Cleared 2 forms. 1 was no longer due."
  */
 export function approvalText(items: readonly HotelIntakeRetentionApplied[]): string {
   const applied = items.filter((item) => item.outcome === "applied").length;
   const skipped = items.length - applied;
-  const done = `Applied to ${plural(applied, "request", "requests")}`;
+  const done = `Cleared ${plural(applied, "form", "forms")}`;
   return skipped === 0
     ? done
-    : `${done}; ${skipped} ${skipped === 1 ? "was" : "were"} no longer due`;
+    : `${done}. ${skipped} ${skipped === 1 ? "was" : "were"} no longer due.`;
 }

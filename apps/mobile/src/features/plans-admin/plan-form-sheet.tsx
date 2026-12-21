@@ -10,9 +10,9 @@ export interface PlanFormSheetProps {
 }
 
 /**
- * Create a plan or edit one (TW-92, `crm.plans.create` / `crm.plans.update`, Super Admin). A new plan
- * is saved as a draft and goes on sale only when published from its detail; an edit to a plan on sale
- * shows on the public page and the client's plan list at once. The server is the gate.
+ * Add a plan or change one (TW-92, `crm.plans.create` / `crm.plans.update`, Super Admin). A new plan is
+ * saved as a draft and goes on sale only from its card; a change to one on sale shows on the website and
+ * in the client's list at once. The server is the gate.
  *
  *   <PlanFormSheet target={{ kind: "new" }} onClose={close} />
  */
@@ -23,7 +23,7 @@ export function PlanFormSheet({ target, onClose }: PlanFormSheetProps) {
     <Sheet
       open={target !== null}
       onClose={onClose}
-      title={isNew ? "New plan" : `Edit ${target.plan.name}`}
+      title={isNew ? "Add a plan" : `Change ${target.plan.name}`}
       size="full"
       testID="plan-form"
       footer={
@@ -34,7 +34,7 @@ export function PlanFormSheet({ target, onClose }: PlanFormSheetProps) {
           onPress={form.submit}
           testID="plan-form-submit"
         >
-          {isNew ? "Create draft" : "Save changes"}
+          {isNew ? "Save as a draft" : "Save changes"}
         </Button>
       }
     >

@@ -1,5 +1,9 @@
+import { View } from "react-native";
+
 import type { HotelIntakeContributor } from "@ampm/core";
-import { Card, DataTable, Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { DataTable, StatusChip, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+
+import { TableCard } from "../admin/table-card";
 
 import {
   contributorName,
@@ -7,65 +11,69 @@ import {
   contributorStateLabel,
   contributorStateTone,
   contributorSummary,
+  requestName,
 } from "./contributors.format";
 
-const COLUMNS: DataTableColumn<HotelIntakeContributor>[] = [
-  {
-    key: "name",
-    header: "Contributor",
-    width: 200,
-    grow: true,
-    render: (row) => (
-      <Stack gap={0}>
-        <Text variant="bodySmall" tone="primary" numberOfLines={1}>
-          {contributorName(row)}
+interface TwoLinesProps {
+  readonly first: string;
+  readonly second: string;
+}
+
+function TwoLines({ first, second }: TwoLinesProps) {
+  return (
+    <View className="min-w-0">
+      <Text weight="extrabold" numberOfLines={2}>
+        {first}
+      </Text>
+      {second ? (
+        <Text tone="muted" className="text-md" numberOfLines={1}>
+          {second}
         </Text>
-        {row.designation ? (
-          <Text variant="bodySmall" tone="muted" numberOfLines={1}>
-            {row.designation}
-          </Text>
-        ) : null}
-      </Stack>
-    ),
-  },
-  {
-    key: "hotel",
-    header: "Hotel and request",
-    width: 220,
-    grow: true,
-    render: (row) => (
-      <Stack gap={0}>
-        <Text variant="bodySmall" numberOfLines={1}>
-          {row.hotelName}
-        </Text>
-        <Text variant="data" tone="muted">
-          {row.isTest ? `${row.reference} · TEST` : row.reference}
-        </Text>
-      </Stack>
-    ),
-  },
-  {
-    key: "mobile",
-    header: "Mobile",
-    width: 150,
-    render: (row) => <Text variant="data">{row.phone || "—"}</Text>,
-  },
-  {
-    key: "state",
-    header: "State",
-    width: 140,
-    render: (row) => {
-      const state = contributorState(row);
-      return (
-        <StatusChip
-          label={contributorStateLabel(state)}
-          tone={contributorStateTone(state)}
-          size="sm"
-        />
-      );
+      ) : null}
+    </View>
+  );
+}
+
+// The widths add up to 600, inside the card at 768 beside the folded menu.
+function columnsAt(isDesktop: boolean): DataTableColumn<HotelIntakeContributor>[] {
+  return [
+    {
+      key: "name",
+      header: "Name",
+      width: isDesktop ? 220 : 150,
+      grow: true,
+      render: (row) => <TwoLines first={contributorName(row)} second={row.designation} />,
     },
-  },
-];
+    {
+      key: "hotel",
+      header: "Hotel",
+      width: isDesktop ? 240 : 170,
+      grow: true,
+      render: (row) => <TwoLines first={row.hotelName} second={requestName(row)} />,
+    },
+    {
+      key: "mobile",
+      header: "Mobile",
+      width: isDesktop ? 180 : 150,
+      render: (row) => <Text className="tabular-nums">{row.phone || "—"}</Text>,
+    },
+    {
+      key: "state",
+      header: "Now",
+      width: 130,
+      render: (row) => {
+        const state = contributorState(row);
+        return (
+          <StatusChip
+            label={contributorStateLabel(state)}
+            tone={contributorStateTone(state)}
+            size="sm"
+          />
+        );
+      },
+    },
+  ];
+}
 
 export interface ContributorsTableProps {
   readonly rows: readonly HotelIntakeContributor[];
@@ -73,21 +81,22 @@ export interface ContributorsTableProps {
 }
 
 /**
- * The contributors a search found, newest first: who, for which hotel and request, their mobile and
- * whether they are still on the request. Tap a row for the contributor's record and its actions.
+ * The people a search found, newest first: who, for which hotel and form, their mobile and whether they
+ * are still on it. A row opens what AMPM keeps about them.
  *
  *   <ContributorsTable rows={found.data.items} onOpen={open} />
  */
 export function ContributorsTable({ rows, onOpen }: ContributorsTableProps) {
+  const isDesktop = useLayoutAt("lg");
   return (
-    <Card padding="sm" testID="contributors-table">
+    <TableCard testID="contributors-table">
       <DataTable
-        columns={COLUMNS}
+        columns={columnsAt(isDesktop)}
         rows={rows}
         keyExtractor={(row) => row.id}
         onRowPress={onOpen}
         rowAccessibilityLabel={contributorSummary}
       />
-    </Card>
+    </TableCard>
   );
 }

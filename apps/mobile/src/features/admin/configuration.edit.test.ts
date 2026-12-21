@@ -76,7 +76,7 @@ describe("configuration.edit", () => {
     it("enforces each field's own bound: positive for max-age, non-negative for the notice window", () => {
       const zeroMaxAge = validateConfigDraft("hotel.verification_policy", { maxAgeDays: "0" });
       expect(zeroMaxAge.value).toBeUndefined();
-      expect(zeroMaxAge.fieldErrors.maxAgeDays).toBe("Must be at least 1");
+      expect(zeroMaxAge.fieldErrors.maxAgeDays).toBe("This has to be 1 or more");
       // The notice window is `.nonnegative()`, so zero is allowed.
       expect(
         validateConfigDraft("subscription.policy", { expiryNoticeDays: "0", unpaidOrderDays: "7" })
@@ -85,11 +85,11 @@ describe("configuration.edit", () => {
       expect(
         validateConfigDraft("subscription.policy", { expiryNoticeDays: "7", unpaidOrderDays: "0" })
           .fieldErrors.unpaidOrderDays,
-      ).toBe("Must be at least 1");
+      ).toBe("This has to be 1 or more");
       expect(
         validateConfigDraft("subscription.policy", { expiryNoticeDays: "-3" }).fieldErrors
           .expiryNoticeDays,
-      ).toBe("Cannot be negative");
+      ).toBe("This can’t be less than 0");
     });
 
     it("assembles booleans and an enum set", () => {
@@ -123,7 +123,7 @@ describe("configuration.edit", () => {
         flags: [{ name: "  ", enabled: true }],
       });
       expect(blank.value).toBeUndefined();
-      expect(blank.formError).toBe("Give every flag a name");
+      expect(blank.formError).toBe("Give every feature a name");
 
       const duplicate = validateConfigDraft("feature.flags", {
         flags: [
@@ -132,7 +132,7 @@ describe("configuration.edit", () => {
         ],
       });
       expect(duplicate.value).toBeUndefined();
-      expect(duplicate.formError).toBe("Flag names must be unique");
+      expect(duplicate.formError).toBe("Two features can’t have the same name");
     });
 
     it("round-trips a value through the draft and back", () => {
@@ -148,7 +148,7 @@ describe("configuration.edit", () => {
         chargeableServiceKeys: ["not_a_real_service"],
       });
       expect(result.value).toBeUndefined();
-      expect(result.formError).toBe("That value isn't valid for this setting");
+      expect(result.formError).toBe("That doesn’t work for this rule. Check each part again.");
     });
 
     it("edits the disk guard in whole GiB, refusing a floor under 9 or a warning level not above it", () => {
@@ -160,10 +160,10 @@ describe("configuration.edit", () => {
       const valid = validateConfigDraft("storage.disk_guard", { floorGiB: "10", warnGiB: "15" });
       expect(valid.value).toEqual({ floorGiB: 10, warnGiB: 15 });
       const lowFloor = validateConfigDraft("storage.disk_guard", { floorGiB: "8", warnGiB: "12" });
-      expect(lowFloor.fieldErrors["floorGiB"]).toBe("Must be at least 9");
+      expect(lowFloor.fieldErrors["floorGiB"]).toBe("This has to be 9 or more");
       const level = validateConfigDraft("storage.disk_guard", { floorGiB: "12", warnGiB: "12" });
       expect(level.value).toBeUndefined();
-      expect(level.formError).toBe("That value isn't valid for this setting");
+      expect(level.formError).toBe("That doesn’t work for this rule. Check each part again.");
     });
   });
 
@@ -201,7 +201,7 @@ describe("configuration.edit", () => {
         ["smsDailyCap", "int"],
       ]);
       expect(configEditFields(POLICY)[0]?.options).toEqual(["off", "test_only", "on"]);
-      expect(configOptionLabel("test_only")).toBe("Test only");
+      expect(configOptionLabel("test_only")).toBe("Only in tests");
     });
 
     it("starts from the stored value, empty text where none is set", () => {
@@ -240,9 +240,9 @@ describe("configuration.edit", () => {
       const raised = validateConfigDraft(POLICY, { ...base, smsDailyCap: "450" });
       expect(raised.value).toMatchObject({ smsDailyCap: 450 });
       const bounds = validateConfigDraft(POLICY, { ...base, smsDailyCap: "0" });
-      expect(bounds.fieldErrors).toEqual({ smsDailyCap: "Must be at least 1" });
+      expect(bounds.fieldErrors).toEqual({ smsDailyCap: "This has to be 1 or more" });
       const over = validateConfigDraft(POLICY, { ...base, smsDailyCap: "10001" });
-      expect(over.fieldErrors).toEqual({ smsDailyCap: "Must be at most 10000" });
+      expect(over.fieldErrors).toEqual({ smsDailyCap: "This has to be 10000 or less" });
     });
 
     it("holds each number to its bounds, in words", () => {
@@ -255,10 +255,10 @@ describe("configuration.edit", () => {
       });
       expect(result.value).toBeUndefined();
       expect(result.fieldErrors).toEqual({
-        linkValidityDays: "Must be at most 90",
-        maxExtensionDays: "Must be at most 60",
-        statusOnlyDays: "Cannot be negative",
-        maxPeople: "Must be at least 1",
+        linkValidityDays: "This has to be 90 or less",
+        maxExtensionDays: "This has to be 60 or less",
+        statusOnlyDays: "This can’t be less than 0",
+        maxPeople: "This has to be 1 or more",
       });
     });
 
@@ -271,8 +271,8 @@ describe("configuration.edit", () => {
       });
       expect(result.value).toBeUndefined();
       expect(result.fieldErrors).toEqual({
-        mode: "Choose one of the options",
-        helpContact: "Keep it to 300 characters at most",
+        mode: "Choose one",
+        helpContact: "Keep it to 300 characters",
       });
       const email = validateConfigDraft(POLICY, { ...base, replyTo: "desk" });
       expect(email.value).toBeUndefined();

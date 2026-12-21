@@ -8,12 +8,18 @@ import type { LeadQuestionnaireTemplate, QuestionKind, QuestionnaireQuestion } f
  */
 
 export const QUESTION_KIND_LABEL: Record<QuestionKind, string> = {
-  text: "Short answer",
-  long_text: "Paragraph",
-  number: "Number",
-  choice: "One option",
-  multi_choice: "Several options",
+  text: "A few words",
+  long_text: "A longer answer",
+  number: "A number",
+  choice: "One of these",
+  multi_choice: "Any of these",
 };
+
+/** How a question is answered: "A number", "One of these: Royal, Beach". */
+export function questionSummary(question: QuestionnaireQuestion): string {
+  const kind = QUESTION_KIND_LABEL[question.kind];
+  return question.options ? `${kind}: ${question.options.join(", ")}` : kind;
+}
 
 export const QUESTION_KINDS: readonly QuestionKind[] = [
   "text",
@@ -69,12 +75,12 @@ function optionLines(text: string): string[] {
 function optionsError(draft: QuestionDraft): string | undefined {
   if (!isChoiceKind(draft.kind)) return undefined;
   const options = optionLines(draft.options);
-  if (options.length < 2) return "List at least two options, one per line";
-  if (options.length > OPTIONS_MAX) return `List at most ${OPTIONS_MAX} options`;
+  if (options.length < 2) return "Give at least two answers, one on each line";
+  if (options.length > OPTIONS_MAX) return `Give at most ${OPTIONS_MAX} answers`;
   if (options.some((option) => option.length > OPTION_MAX)) {
-    return `Keep each option within ${OPTION_MAX} characters`;
+    return `Keep each answer to ${OPTION_MAX} characters`;
   }
-  return new Set(options).size === options.length ? undefined : "Each option once";
+  return new Set(options).size === options.length ? undefined : "Give each answer only once";
 }
 
 export function validateQuestion(draft: QuestionDraft): QuestionErrors {
@@ -83,10 +89,10 @@ export function validateQuestion(draft: QuestionDraft): QuestionErrors {
     label === ""
       ? "Write the question"
       : label.length > LABEL_MAX
-        ? `Keep it within ${LABEL_MAX} characters`
+        ? `Keep it to ${LABEL_MAX} characters`
         : undefined;
   const helpError =
-    draft.help.trim().length > HELP_MAX ? `Keep it within ${HELP_MAX} characters` : undefined;
+    draft.help.trim().length > HELP_MAX ? `Keep it to ${HELP_MAX} characters` : undefined;
   return { label: labelError, options: optionsError(draft), help: helpError };
 }
 

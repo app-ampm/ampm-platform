@@ -10,46 +10,41 @@ import {
 import { isAppError, type ReconciliationItemStatus, type ReconciliationItemView } from "@ampm/core";
 import {
   Button,
-  Card,
   EmptyState,
+  FilterChip,
+  InternalPanel,
   LoadMore,
   QueryErrorState,
   Row,
   Screen,
   ScreenHeader,
-  SegmentedControl,
   Select,
   Skeleton,
   Stack,
-  Text,
   useToast,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
+import { RowsLoading } from "../admin/rows-loading";
 import { ReconciliationItemRow } from "./reconciliation-item-row";
 import { ReconciliationSheet } from "./reconciliation-sheet";
 import { ReconciliationSummary } from "./reconciliation-summary";
-import {
-  isReconciliationStatus,
-  KIND_OPTIONS,
-  runToast,
-  STATUS_OPTIONS,
-  type KindFilter,
-} from "./reconciliation.format";
+import { KIND_OPTIONS, runToast, STATUS_OPTIONS, type KindFilter } from "./reconciliation.format";
 
 const READ_PERMISSION = "crm.payments.read";
 const RESOLVE_PERMISSION = "crm.payments_inbound.update";
 
 const EMPTY_COPY: Record<ReconciliationItemStatus, { title: string; description: string }> = {
   open: {
-    title: "Nothing to reconcile",
-    description: "Every settlement the gateway reported matches a payment in AMPM.",
+    title: "Everything matches",
+    description: "Every payment that reached the bank is in AMPM.",
   },
-  resolved: { title: "Nothing resolved yet", description: "Findings you resolve appear here." },
+  resolved: { title: "Nothing sorted yet", description: "What you mark as sorted shows here." },
   cleared: {
-    title: "Nothing cleared yet",
-    description: "Payments the gateway settled late appear here once it does.",
+    title: "Nothing has cleared yet",
+    description: "A payment that reaches the bank late shows here once it does.",
   },
 };
 
@@ -61,21 +56,23 @@ interface Filters {
 function ItemsFilters({ value, onChange }: { value: Filters; onChange: (next: Filters) => void }) {
   return (
     <Row gap={3} align="end" justify="between" wrap>
-      <SegmentedControl
-        variant="tabs"
-        accessibilityLabel="Findings to show"
-        options={STATUS_OPTIONS}
-        value={value.status}
-        onChange={(next) => {
-          if (isReconciliationStatus(next)) onChange({ ...value, status: next });
-        }}
-        testID="recon-status"
-      />
+      <Row gap={2} wrap testID="recon-status">
+        {STATUS_OPTIONS.map(({ value: status, label }) => (
+          <FilterChip
+            key={status}
+            label={label}
+            selected={value.status === status}
+            onPress={() => onChange({ ...value, status })}
+            testID={`recon-status-${status}`}
+          />
+        ))}
+      </Row>
       <Select
-        label="Kind"
+        label="What’s wrong"
         value={value.kind}
         options={KIND_OPTIONS}
         onChange={(kind) => onChange({ ...value, kind })}
+        className="w-full md:w-56"
         testID="recon-kind"
       />
     </Row>
@@ -99,7 +96,7 @@ function ItemsList({
         error={items.error}
         onRetry={items.refetch}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view reconciliation" }}
+        signIn={{ title: "Sign in to check the payments" }}
       />
     );
   }
@@ -107,7 +104,7 @@ function ItemsList({
     return <EmptyState {...EMPTY_COPY[filters.status]} testID="recon-empty" />;
   }
   return (
-    <Stack gap={1}>
+    <Stack gap={2}>
       {items.items.map((item) => (
         <ReconciliationItemRow key={item.id} item={item} onOpen={onOpen} />
       ))}
@@ -127,7 +124,6 @@ function RunNow() {
   const run = useRunReconciliation();
   return (
     <Button
-      size="sm"
       icon="refresh"
       loading={run.isPending}
       onPress={() =>
@@ -135,14 +131,14 @@ function RunNow() {
           onSuccess: (result) => toast.show({ title: runToast(result), tone: "success" }),
           onError: (error) =>
             toast.show({
-              title: isAppError(error) ? error.message : "Could not run reconciliation",
+              title: isAppError(error) ? error.message : "We couldn’t check the payments",
               tone: "danger",
             }),
         })
       }
       testID="recon-run"
     >
-      Run now
+      Check now
     </Button>
   );
 }
@@ -151,20 +147,20 @@ function ReconciliationBody({ canResolve }: { readonly canResolve: boolean }) {
   const [filters, setFilters] = useState<Filters>({ status: "open", kind: "all" });
   const [opened, setOpened] = useState<ReconciliationItemView | null>(null);
   return (
-    <Stack gap={3.5}>
+    <Stack gap={5}>
       <ReconciliationSummary />
-      <Card padding="sm" testID="recon-items">
-        <Stack gap={3}>
-          <ItemsFilters value={filters} onChange={setFilters} />
+      <Stack gap={4}>
+        <ItemsFilters value={filters} onChange={setFilters} />
+        <InternalPanel testID="recon-items">
           <ItemsList filters={filters} onOpen={setOpened} />
-        </Stack>
-      </Card>
+        </InternalPanel>
+      </Stack>
       <ReconciliationSheet item={opened} canResolve={canResolve} onClose={() => setOpened(null)} />
     </Stack>
   );
 }
 
-/** Who is asking: loading, signed out, not Finance, or the reconciliation itself. */
+/** Who is asking: loading, signed out, not Finance, or the page itself. */
 function Gate({
   canRead,
   canResolve,
@@ -174,22 +170,24 @@ function Gate({
 }) {
   const me = useMe();
   const goToSignIn = useGoToSignIn();
-  if (me.isPending) return <Skeleton className="h-64 w-full" testID="recon-me-loading" />;
+  if (me.isPending) return <RowsLoading testID="recon-me-loading" />;
   if (me.isError) {
     return (
       <QueryErrorState
         error={me.error}
         onRetry={() => void me.refetch()}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view reconciliation" }}
+        signIn={{ title: "Sign in to check the payments" }}
       />
     );
   }
   if (!canRead) {
     return (
-      <Text variant="body" tone="muted" testID="recon-forbidden">
-        Reconciliation is for Finance and the Super Admin.
-      </Text>
+      <EmptyState
+        title="Not for your role"
+        description="Checking payments is for Finance and the Super Admin."
+        testID="recon-forbidden"
+      />
     );
   }
   return <ReconciliationBody canResolve={canResolve} />;
@@ -200,15 +198,16 @@ export interface ReconciliationScreenProps {
 }
 
 /**
- * TW-80 reconciliation (W7 slice 7e-1, D-239): the payment gateway's settlements against AMPM's
- * payments. A daily job reads the settlement report; this screen shows what it found (a settlement AMPM
- * has no payment for, one that differs, a payment not settled in time), and Finance resolves each with a
- * note. Finance and the Super Admin only; the server refuses anyone else.
+ * Check against the bank (TW-80, W7 slice 7e-1, D-239): what the payment company sent to the bank beside
+ * AMPM's payments. A daily job reads its report; this page shows what does not agree (money AMPM has no
+ * payment for, an amount that differs, a payment that never arrived), and Finance marks each as sorted
+ * with a note. Finance and the Super Admin only; the server refuses anyone else.
  *
  *   <ReconciliationScreen tabBar={<AppTabBar />} />
  */
 export function ReconciliationScreen({ tabBar }: ReconciliationScreenProps) {
   const router = useRouter();
+  const { isRailExpanded } = useWindowClass();
   const access = useStaffAccess();
   const canRead = access.holds(READ_PERMISSION);
   const canResolve = access.holds(RESOLVE_PERMISSION);
@@ -218,10 +217,10 @@ export function ReconciliationScreen({ tabBar }: ReconciliationScreenProps) {
       tabBar={tabBar}
       header={
         <ScreenHeader
-          eyebrow="Finance & Reports"
-          title="Reconciliation"
-          onBack={() => router.navigate("/finance")}
-          backLabel="Back to Finance"
+          title="Check against the bank"
+          subtitle="What the payment company sent to the bank, beside what AMPM has"
+          onBack={isRailExpanded ? undefined : () => router.navigate("/finance")}
+          backLabel="Payments"
           actions={canRead && canResolve ? <RunNow /> : null}
           testID="recon-header"
         />

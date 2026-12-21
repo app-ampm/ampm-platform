@@ -4,13 +4,10 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useNotifications } from "@ampm/api-client";
 import type { NotificationPage, NotificationView } from "@ampm/core";
 import {
-  Card,
   DataTable,
   EmptyState,
   QueryErrorState,
   Screen,
-  ScreenHeader,
-  Skeleton,
   Stack,
   StatusChip,
   Text,
@@ -19,70 +16,61 @@ import {
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { AdminSectionNav } from "./admin-section-nav";
+import { messageName } from "./message-names";
 import { NotificationDetailSheet } from "./notification-detail-sheet";
 import {
-  formatMoment,
   notificationChannelLabel,
   notificationStatusLabel,
   notificationStatusTone,
   notificationSummary,
-  notificationTemplateLabel,
 } from "./notifications.format";
+import { RowsLoading } from "./rows-loading";
+import { SettingsHeader } from "./settings-header";
+import { TableCard } from "./table-card";
+import { whenLabel } from "./when.format";
 
-const COLUMNS: DataTableColumn<NotificationView>[] = [
-  {
-    key: "when",
-    header: "When",
-    width: 170,
-    render: (notification) => <Text variant="data">{formatMoment(notification.createdAt)}</Text>,
-  },
-  {
-    key: "channel",
-    header: "Channel",
-    width: 100,
-    render: (notification) => (
-      <Text variant="bodySmall">{notificationChannelLabel(notification.channel)}</Text>
-    ),
-  },
-  {
-    key: "template",
-    header: "Template",
-    width: 180,
-    grow: true,
-    render: (notification) => (
-      <Text variant="bodySmall" numberOfLines={1}>
-        {notificationTemplateLabel(notification.templateKey)}
-      </Text>
-    ),
-  },
-  {
-    key: "status",
-    header: "Status",
-    width: 120,
-    render: (notification) => (
-      <StatusChip
-        label={notificationStatusLabel(notification.status)}
-        tone={notificationStatusTone(notification.status)}
-        size="sm"
-      />
-    ),
-  },
-];
-
-function notificationsEyebrow(page: NotificationPage | undefined): string {
-  if (!page) return "Admin console";
-  return `Notifications · ${page.items.length}${page.nextCursor ? "+" : ""}`;
-}
-
-function NotificationsLoading() {
-  return (
-    <Stack gap={2} testID="notifications-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
-  );
+function columnsAt(now: Date): DataTableColumn<NotificationView>[] {
+  return [
+    {
+      key: "when",
+      header: "When",
+      width: 150,
+      render: (notification) => (
+        <Text tone="muted" weight="bold" className="text-md">
+          {whenLabel(notification.createdAt, now)}
+        </Text>
+      ),
+    },
+    {
+      key: "message",
+      header: "Message",
+      width: 180,
+      grow: true,
+      render: (notification) => (
+        <Text weight="bold" numberOfLines={2}>
+          {messageName(notification.templateKey)}
+        </Text>
+      ),
+    },
+    {
+      key: "channel",
+      header: "How",
+      width: 130,
+      render: (notification) => <Text>{notificationChannelLabel(notification.channel)}</Text>,
+    },
+    {
+      key: "status",
+      header: "Where it is",
+      width: 130,
+      render: (notification) => (
+        <StatusChip
+          label={notificationStatusLabel(notification.status)}
+          tone={notificationStatusTone(notification.status)}
+          size="sm"
+        />
+      ),
+    },
+  ];
 }
 
 interface BodyProps {
@@ -92,7 +80,7 @@ interface BodyProps {
 
 function NotificationsBody({ notifications, onOpen }: BodyProps) {
   const goToSignIn = useGoToSignIn();
-  if (notifications.isPending) return <NotificationsLoading />;
+  if (notifications.isPending) return <RowsLoading testID="notifications-loading" />;
   if (notifications.isError) {
     return (
       <QueryErrorState
@@ -100,42 +88,43 @@ function NotificationsBody({ notifications, onOpen }: BodyProps) {
         onRetry={() => void notifications.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to view notifications",
+          title: "Sign in to see the sent messages",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
     );
   }
-  if (notifications.data.items.length === 0) {
+  const { items, nextCursor } = notifications.data;
+  if (items.length === 0) {
     return (
-      <EmptyState
-        title="No notifications yet"
-        description="Notices sent across the platform's channels appear here as they go out."
-      />
+      <EmptyState title="Nothing sent yet" description="Every message AMPM sends shows here." />
     );
   }
   return (
-    <Card padding="sm" testID="notifications-table">
-      <DataTable
-        columns={COLUMNS}
-        rows={notifications.data.items}
-        keyExtractor={(notification) => notification.id}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={notificationSummary}
-      />
-    </Card>
+    <Stack gap={4.5}>
+      <TableCard testID="notifications-table">
+        <DataTable
+          columns={columnsAt(new Date())}
+          rows={items}
+          keyExtractor={(notification) => notification.id}
+          onRowPress={onOpen}
+          rowAccessibilityLabel={notificationSummary}
+        />
+      </TableCard>
+      {nextCursor ? <Text tone="muted">{`These are the newest ${items.length}.`}</Text> : null}
+    </Stack>
   );
 }
 
 export interface NotificationsLogScreenProps {
+  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
 }
 
 /**
- * The notifications log: the delivery history of every notice the platform sent — channel,
- * template, lifecycle status and timestamps — newest first, in a table. Tap a row for the full
- * record. A normal staff role reads its own notices; the Super Admin reads the whole log (the server
- * is the gate, by `admin.notifications.read` scope). Filters by channel/status/date are a later slice.
+ * The messages AMPM has sent, newest first, in the look of the history: what it was, how it went and
+ * whether it arrived. A row opens the whole record. The team reads its own; the Super Admin reads
+ * everyone's (the server decides, by `admin.notifications.read`).
  *
  *   <NotificationsLogScreen tabBar={<AppTabBar />} />
  */
@@ -147,10 +136,9 @@ export function NotificationsLogScreen({ tabBar }: NotificationsLogScreenProps) 
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          eyebrow={notificationsEyebrow(notifications.data)}
-          title="Notifications"
-          actions={<AdminSectionNav current="notifications" />}
+        <SettingsHeader
+          title="Sent messages"
+          subtitle="What AMPM has sent, and whether it arrived"
         />
       }
     >

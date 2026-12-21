@@ -10,18 +10,13 @@ import {
 } from "@ampm/core";
 import { Button, Input, InternalPanel, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
-import { Field } from "../admin/detail-field";
-import { paymentAmountLabel } from "../accounts/payments.format";
-import {
-  itemAmounts,
-  itemReference,
-  itemTitle,
-  itemWhen,
-  kindHelp,
-  kindLabel,
-} from "./reconciliation.format";
+import { FactRows, type FactRow } from "@/components/fact-rows";
 
-/** The note form: validated by the same schema the API uses, then resolved. */
+import { paymentAmountLabel } from "../accounts/payments.format";
+import { paymentStateLabel } from "./finance.format";
+import { itemReference, itemTitle, itemWhen, kindHelp, kindLabel } from "./reconciliation.format";
+
+/** The note: checked by the same schema the API uses, then saved as sorted. */
 function useResolveForm(item: ReconciliationItemView | null, onClose: () => void) {
   const toast = useToast();
   const resolve = useResolveReconciliationItem();
@@ -39,12 +34,12 @@ function useResolveForm(item: ReconciliationItemView | null, onClose: () => void
       { id: item.id, note: parsed.data.note },
       {
         onSuccess: () => {
-          toast.show({ title: "Marked resolved", tone: "success" });
+          toast.show({ title: "Marked as sorted", tone: "success" });
           onClose();
         },
         onError: (failure) =>
           toast.show({
-            title: isAppError(failure) ? failure.message : "Could not resolve this",
+            title: isAppError(failure) ? failure.message : "We couldn’t save that",
             tone: "danger",
           }),
       },
@@ -53,7 +48,7 @@ function useResolveForm(item: ReconciliationItemView | null, onClose: () => void
   return { note, setNote, error, pending: resolve.isPending, submit };
 }
 
-/** The account and subscription a finding's payment belongs to, where Finance fixes the money. */
+/** The client and the plan a payment belongs to, where Finance puts the money right. */
 function RelatedLinks({
   payment,
   onClose,
@@ -65,7 +60,7 @@ function RelatedLinks({
   const subscriptionId = payment.relatedType === "subscription" ? payment.relatedId : null;
   const go = (open: () => void) => () => (onClose(), open());
   return (
-    <Row gap={2} wrap>
+    <Row gap={2.5} wrap>
       <Button
         variant="secondary"
         size="sm"
@@ -77,7 +72,7 @@ function RelatedLinks({
         )}
         testID="recon-open-account"
       >
-        Open account
+        Open the client
       </Button>
       {subscriptionId ? (
         <Button
@@ -86,28 +81,41 @@ function RelatedLinks({
           onPress={go(() => router.push(`/leads/subscriptions/${subscriptionId}`))}
           testID="recon-open-subscription"
         >
-          Open subscription
+          Open the plan
         </Button>
       ) : null}
     </Row>
   );
 }
 
-/** The gateway's figures (fee and tax are internal amounts) and the related records. */
+function factsOf(item: ReconciliationItemView): readonly FactRow[] {
+  const { line, payment } = item;
+  return [
+    ...(line
+      ? [{ key: "line", label: "To the bank", value: paymentAmountLabel(line.amount) }]
+      : []),
+    ...(payment
+      ? [
+          {
+            key: "payment",
+            label: "In AMPM",
+            value: paymentAmountLabel(payment.amount),
+            detail: paymentStateLabel(payment.status),
+          },
+        ]
+      : []),
+    ...(line?.fee ? [{ key: "fee", label: "Their fee", value: paymentAmountLabel(line.fee) }] : []),
+    { key: "reference", label: "Look up", value: itemReference(item) },
+  ];
+}
+
+/** Both sides' figures (the payment company's fee is an internal amount) and the records behind them. */
 function ItemFacts({ item, onClose }: { item: ReconciliationItemView; onClose: () => void }) {
   return (
     <Stack gap={3}>
-      <Text variant="bodySmall" tone="muted">
-        {kindHelp(item.kind)}
-      </Text>
-      <InternalPanel label="Gateway and ledger">
-        <Stack gap={2}>
-          <Field label="Amounts" value={itemAmounts(item)} />
-          <Field label="Reference" value={itemReference(item)} />
-          {item.line?.fee ? (
-            <Field label="Gateway fee" value={paymentAmountLabel(item.line.fee)} />
-          ) : null}
-        </Stack>
+      <Text>{kindHelp(item.kind)}</Text>
+      <InternalPanel>
+        <FactRows items={factsOf(item)} />
       </InternalPanel>
       {item.payment ? <RelatedLinks payment={item.payment} onClose={onClose} /> : null}
     </Stack>
@@ -115,17 +123,19 @@ function ItemFacts({ item, onClose }: { item: ReconciliationItemView; onClose: (
 }
 
 export interface ReconciliationSheetProps {
-  /** The finding to look at, or null when the sheet is closed. */
+  /** The payment to look at, or null when the sheet is closed. */
   readonly item: ReconciliationItemView | null;
-  /** Finance and the Super Admin resolve; the sheet is read-only to anyone else. */
+  /** Finance and the Super Admin mark it as sorted; anyone else only reads. */
   readonly canResolve: boolean;
   readonly onClose: () => void;
 }
 
 /**
- * A finding in full, and resolving it with a note (TW-80, D-239). Resolving changes no payment: Finance
- * fixes the money where it lives (Open account, Open subscription) and says here why it needs nothing
- * more. The note is audited.
+ * One payment that needs a look, and marking it as sorted with a note (TW-80, D-239). That changes no
+ * payment: Finance puts the money right where it lives (Open the client, Open the plan) and says here why
+ * it needs nothing more. The note is kept in the history.
+ *
+ *   <ReconciliationSheet item={opened} canResolve={canResolve} onClose={close} />
  */
 export function ReconciliationSheet({ item, canResolve, onClose }: ReconciliationSheetProps) {
   const form = useResolveForm(item, onClose);
@@ -139,7 +149,7 @@ export function ReconciliationSheet({ item, canResolve, onClose }: Reconciliatio
       footer={
         open ? (
           <Button fullWidth loading={form.pending} onPress={form.submit} testID="recon-resolve">
-            Mark resolved
+            Mark as sorted
           </Button>
         ) : undefined
       }
@@ -153,13 +163,16 @@ export function ReconciliationSheet({ item, canResolve, onClose }: Reconciliatio
               required
               value={form.note}
               onChangeText={form.setNote}
-              placeholder="Refunded at the bank, discount agreed by Sales, …"
+              placeholder="Paid back at the bank, or a discount Sales agreed"
               errorText={form.error}
               multiline
               testID="recon-note"
             />
           ) : (
-            <Field label={itemWhen(item)} value={item.resolutionNote ?? "No note"} />
+            <FactRows
+              items={[{ key: "note", label: itemWhen(item), value: item.resolutionNote }]}
+              isStacked
+            />
           )}
         </Stack>
       ) : null}

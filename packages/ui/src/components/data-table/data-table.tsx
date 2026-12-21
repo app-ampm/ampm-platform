@@ -91,6 +91,11 @@ interface DataRowProps<Row> {
   readonly selected: boolean;
 }
 
+/**
+ * One row's cells. The table scrolls, so on the web it is as wide as its longest line: the growing cell's
+ * content counts for nothing in that sum (`w-0`) and then fills its column, so a long name wraps instead
+ * of pushing the last column out of the card.
+ */
 function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "columns">) {
   return columns.map((column) => {
     const layout = cellLayout(column);
@@ -104,7 +109,11 @@ function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "column
           column.align === "end" && "items-end",
         )}
       >
-        {column.render(row)}
+        {column.grow ? (
+          <View className="w-0 min-w-full">{column.render(row)}</View>
+        ) : (
+          column.render(row)
+        )}
       </View>
     );
   });
@@ -154,8 +163,8 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
  * Every column declares a fixed width so the header and cells line up; mark the primary column `grow` so
  * the table fills the width of its card on a desktop. On a phone (below `stackBelow`, 768 by default)
  * each row stacks instead of running off the edge: the first column leads, then the others as label
- * and value, so put the record's name first. Presentational only: data in via `rows`, a tap out via `onRowPress`; loading, empty and
- * error states belong to the caller. Right-align dates, counts and money with `align: "end"`.
+ * and value, so put the record's name first. Presentational only: data in via `rows`, a tap out via
+ * `onRowPress`; loading, empty and error states belong to the caller. Right-align dates, counts and money with `align: "end"`.
  * `selectedKey` marks the row whose detail is open beside the table.
  *
  *   <DataTable columns={columns} rows={page.items} keyExtractor={(e) => e.id} onRowPress={open} />

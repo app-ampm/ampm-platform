@@ -1,9 +1,9 @@
+import { FactRows, type FactRow } from "@/components/fact-rows";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useDocumentAdmin, useRevokeDocumentLink } from "@ampm/api-client";
 import type { DocumentAdminDetail, DocumentAdminView } from "@ampm/core";
-import { EmptyState, QueryErrorState, Sheet, Skeleton, Stack, Text, useToast } from "@ampm/ui";
+import { QueryErrorState, Sheet, Skeleton, Stack, Text, useToast } from "@ampm/ui";
 
-import { Field } from "./detail-field";
 import { DocumentLinkRow } from "./document-link-row";
 import {
   documentOwnerLabel,
@@ -13,27 +13,32 @@ import {
   visibilityLabel,
 } from "./documents-admin.format";
 
+/** What a visibility does not decide yet, said beside it (D-238). */
 const VISIBILITY_NOTE =
-  "Shown for the record. A client reaches a file through their own proposal or agreement, whatever this says; it becomes a setting with the client documents screen.";
+  "For the record only. A client opens a file from their own proposal or agreement, whatever this says.";
 
-function FileFacts({ document }: { readonly document: DocumentAdminView }) {
-  return (
-    <Stack gap={3}>
-      <Field label="File" value={fileFacts(document)} />
-      <Field label="Type" value={documentTypeLabel(document.documentType)} />
-      <Field
-        label="Belongs to"
-        value={`${documentOwnerLabel(document.ownerType)} · ${document.ownerId}`}
-      />
-      <Field label="Added" value={formatMoment(document.createdAt)} />
-      <Stack gap={1}>
-        <Field label="Visibility" value={visibilityLabel(document.visibility)} />
-        <Text variant="caption" tone="muted">
-          {VISIBILITY_NOTE}
-        </Text>
-      </Stack>
-    </Stack>
-  );
+function factsOf(document: DocumentAdminView): readonly FactRow[] {
+  return [
+    {
+      key: "type",
+      label: "What it is",
+      value: documentTypeLabel(document.documentType),
+      detail: fileFacts(document),
+    },
+    {
+      key: "owner",
+      label: "Belongs to",
+      value: documentOwnerLabel(document.ownerType),
+      detail: document.ownerId,
+    },
+    { key: "added", label: "Added", value: formatMoment(document.createdAt) },
+    {
+      key: "visibility",
+      label: "Who can open it",
+      value: visibilityLabel(document.visibility),
+      detail: VISIBILITY_NOTE,
+    },
+  ];
 }
 
 function useRevoke(documentId: string) {
@@ -41,8 +46,8 @@ function useRevoke(documentId: string) {
   const revoke = useRevokeDocumentLink(documentId);
   const run = (linkId: string): void => {
     revoke.mutate(linkId, {
-      onSuccess: () => toast.show({ title: "Link revoked", tone: "success" }),
-      onError: () => toast.show({ title: "Could not revoke the link", tone: "danger" }),
+      onSuccess: () => toast.show({ title: "Link closed", tone: "success" }),
+      onError: () => toast.show({ title: "We couldn’t close the link", tone: "danger" }),
     });
   };
   return { run, pendingId: revoke.isPending ? revoke.variables : undefined };
@@ -51,15 +56,12 @@ function useRevoke(documentId: string) {
 function LinksList({ detail }: { readonly detail: DocumentAdminDetail }) {
   const revoke = useRevoke(detail.document.id);
   return (
-    <Stack gap={2} testID="document-links">
-      <Text variant="eyebrow" tone="muted">
-        Access links
+    <Stack gap={2.5} testID="document-links">
+      <Text variant="heading" accessibilityRole="header">
+        Links to it
       </Text>
       {detail.links.length === 0 ? (
-        <EmptyState
-          title="No links yet"
-          description="A link is made each time someone opens the file from its record."
-        />
+        <Text tone="muted">None yet. A link is made each time someone opens the file.</Text>
       ) : (
         detail.links.map((link) => (
           <DocumentLinkRow
@@ -88,8 +90,8 @@ function SheetBody({ documentId }: { readonly documentId: string }) {
     );
   }
   return (
-    <Stack gap={4}>
-      <FileFacts document={detail.data.document} />
+    <Stack gap={5}>
+      <FactRows items={factsOf(detail.data.document)} />
       <LinksList detail={detail.data} />
     </Stack>
   );
@@ -100,13 +102,17 @@ export interface DocumentLinksSheetProps {
   readonly onClose: () => void;
 }
 
-/** A file's facts and its access links, newest first, each still-open link with Revoke. */
+/**
+ * One file: what it is, and the links made to it, newest first. A link still open can be closed.
+ *
+ *   <DocumentLinksSheet document={selected} onClose={close} />
+ */
 export function DocumentLinksSheet({ document, onClose }: DocumentLinksSheetProps) {
   return (
     <Sheet
       open={document !== null}
       onClose={onClose}
-      title={document?.title ?? "Document"}
+      title={document?.title ?? "File"}
       size="full"
       testID="document-sheet"
     >

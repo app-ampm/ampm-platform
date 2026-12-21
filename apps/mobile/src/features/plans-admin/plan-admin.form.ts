@@ -98,19 +98,19 @@ export function planDraftErrors(draft: PlanDraft): PlanDraftErrors {
   const errors: { -readonly [K in keyof PlanDraftErrors]: string } = {};
   const key = draft.planKey.trim();
   if (key !== "" && !/^[a-z][a-z0-9_]{1,63}$/.test(key)) {
-    errors.planKey = "Lowercase letters, digits and underscores, starting with a letter";
+    errors.planKey = "Use small letters, numbers and _ only, and start with a letter";
   }
   if (draft.price.trim() !== "" && moneyFromRupees(draft.price) === null) {
-    errors.price = "An amount in rupees, like 75000";
+    errors.price = "Write the amount in rupees, like 75000";
   }
   const term = daysOf(draft.termDays);
-  if (term === undefined || term === 0) errors.termDays = "A whole number of days, 1 or more";
+  if (term === undefined || term === 0) errors.termDays = "Write a whole number, 1 or more";
   const trial = daysOf(draft.trialDays);
-  if (trial === undefined || trial === 0) errors.trialDays = "A whole number of days, 1 or more";
+  if (trial === undefined || trial === 0) errors.trialDays = "Write a whole number, 1 or more";
   return errors;
 }
 
-/** Turn a module on at an access level, or off (`null`), keeping the rest. */
+/** Open one part at an access level, or close it (`null`), keeping the rest. */
 export function withModule(
   modules: readonly PlanModuleView[],
   moduleKey: PlanModuleView["moduleKey"],

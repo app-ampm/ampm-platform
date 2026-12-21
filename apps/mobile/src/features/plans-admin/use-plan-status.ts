@@ -3,11 +3,11 @@ import { isAppError, type PlanAdminView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 const DONE: Record<PlanStatusMove, string> = {
-  publish: "Plan published: it is on sale",
-  retire: "Plan retired: no longer sold",
+  publish: "The plan is on sale",
+  retire: "The plan is no longer sold",
 };
 
-/** Publish or retire the plan open in the detail, with a toast either way (TW-92). */
+/** Put a plan on sale or stop selling it, with a toast either way (TW-92). */
 export function usePlanStatus(plan: PlanAdminView | null, onDone: () => void) {
   const toast = useToast();
   const move = usePlanStatusMove();
@@ -22,7 +22,7 @@ export function usePlanStatus(plan: PlanAdminView | null, onDone: () => void) {
         },
         onError: (error) =>
           toast.show({
-            title: isAppError(error) ? error.message : "Could not change the plan",
+            title: isAppError(error) ? error.message : "We couldn’t change the plan",
             tone: "danger",
           }),
       },

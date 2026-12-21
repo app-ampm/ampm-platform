@@ -3,94 +3,57 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useStaffUser } from "@ampm/api-client";
 import { formatDay, type StaffUserView } from "@ampm/core";
-import {
-  Card,
-  Columns,
-  Divider,
-  QueryErrorState,
-  Row,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-} from "@ampm/ui";
+import { Columns, QueryErrorState, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
 
+import { FactRows, type FactRow } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import {
-  authenticatorLabel,
-  lastSignInLabel,
+  lastHereLabel,
   roleSummary,
+  signInCodeLabel,
   userStatusLabel,
   userStatusTone,
 } from "./admin.format";
+import { RowsLoading } from "./rows-loading";
 import { StaffUserActions } from "./staff-user-actions";
 import { StaffUserRoles } from "./staff-user-roles";
 
-/** One fact on the record: the label in pearl 58%, the value in pearl, read aloud as one line. */
-function Fact({ label, value }: { readonly label: string; readonly value: string }) {
-  return (
-    <Row gap={4.5} align="start" accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text variant="bodySmall" tone="muted" className="w-32">
-        {label}
-      </Text>
-      <Text variant="body" tone="primary" className="flex-1">
-        {value}
-      </Text>
-    </Row>
-  );
-}
-
-/** The staff user's record on glass: who they are, the access they hold, and their activity. */
-function StaffUserCard({ user }: { readonly user: StaffUserView }) {
-  return (
-    <Card className="md:p-6" testID="staff-user-card">
-      <Stack gap={3}>
-        <Text variant="subheading">Account</Text>
-        <Fact label="Email" value={user.email} />
-        <Fact label="Phone" value={user.phone ?? "—"} />
-        <Divider />
-        <Fact label="Roles" value={roleSummary(user)} />
-        <Fact label="Status" value={userStatusLabel(user.status)} />
-        <Fact label="Authenticator" value={authenticatorLabel(user.mfaEnabled)} />
-        <Divider />
-        <Fact label="Last sign-in" value={lastSignInLabel(user.lastLoginAt)} />
-        <Fact label="Added" value={formatDay(user.createdAt)} />
-      </Stack>
-    </Card>
-  );
-}
-
-function DetailLoading() {
-  return (
-    <Stack gap={4} testID="staff-user-loading">
-      <Skeleton className="h-72 w-full" />
-    </Stack>
-  );
+function personFacts(user: StaffUserView): readonly FactRow[] {
+  return [
+    { key: "email", label: "Email", value: user.email },
+    { key: "phone", label: "Phone", value: user.phone },
+    { key: "last-here", label: "Last here", value: lastHereLabel(user.lastLoginAt, new Date()) },
+    { key: "code", label: "Sign-in code", value: signInCodeLabel(user) },
+    { key: "added", label: "Added", value: formatDay(user.createdAt) },
+  ];
 }
 
 function DetailBody({ user }: { readonly user: UseQueryResult<StaffUserView> }) {
   const goToSignIn = useGoToSignIn();
-  if (user.isPending) return <DetailLoading />;
+  if (user.isPending) return <RowsLoading testID="staff-user-loading" />;
   if (user.isError) {
     return (
       <QueryErrorState
         error={user.error}
         onRetry={() => void user.refetch()}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view this staff user" }}
-        notFound={{ title: "Staff user not found", description: "They may have been removed." }}
+        signIn={{ title: "Sign in to see this person" }}
+        notFound={{
+          title: "We can’t find this person",
+          description: "Their account may have been removed.",
+        }}
       />
     );
   }
-  // T3's record arrangement: the account facts in the main column, the roles and the actions in the
-  // side one. Columns keeps the same tree at every width, so a role change still in flight (its
-  // checkboxes held) carries on when the window crosses 1024.
+  // Columns keeps the same tree at every width, so a role change still saving (its boxes held) carries
+  // on when the window crosses 1024.
   return (
-    <Columns ratios={[1.3, 1]} align="start" testID="staff-user-columns">
-      <StaffUserCard user={user.data} />
+    <Columns ratios={[1, 1]} align="start" testID="staff-user-columns">
+      <Panel title="About them" testID="staff-user-card">
+        <FactRows items={personFacts(user.data)} />
+      </Panel>
       <Stack gap={4.5}>
         <StaffUserRoles user={user.data} />
         <StaffUserActions user={user.data} />
@@ -99,15 +62,10 @@ function DetailBody({ user }: { readonly user: UseQueryResult<StaffUserView> }) 
   );
 }
 
-/** "eva@example.com · Super Admin, Finance / Accounts": the record's facts line under the name. */
-function recordFacts(user: StaffUserView): string {
-  return `${user.email} · ${roleSummary(user)}`;
-}
-
 /**
- * One staff user's record (TW-90 detail, T3's pattern): a record header on its own glass (the name
- * with the account status after it, the email and roles under it), then the account facts beside the
- * roles checklist and the management actions from 1024, stacked below it.
+ * One person of the team (Admin-People): their name with the state of the account after it and their
+ * roles under it, then how to reach them beside what they can open and what a Super Admin can do about
+ * their sign-in, stacked below 1024.
  *
  *   <StaffUserDetailScreen userId={id} />
  */
@@ -117,17 +75,16 @@ export function StaffUserDetailScreen({ userId }: { readonly userId: string }) {
   const data = user.data;
   const header = (
     <ScreenHeader
-      variant="panel"
       testID="staff-user-header"
-      onBack={() => router.back()}
-      eyebrow="Users and roles"
-      title={data?.name ?? "Staff user"}
+      onBack={() => router.dismissTo("/admin/users")}
+      backLabel="Everyone"
+      title={data?.name ?? "Your team"}
       badge={
         data ? (
           <StatusChip label={userStatusLabel(data.status)} tone={userStatusTone(data.status)} />
         ) : undefined
       }
-      subtitle={data ? recordFacts(data) : undefined}
+      subtitle={data ? roleSummary(data) : undefined}
     />
   );
   return (

@@ -19,17 +19,17 @@ function RevokeActions({ link, revoking, onRevoke }: DocumentLinkRowProps) {
         variant="secondary"
         size="sm"
         onPress={() => setConfirming(true)}
-        accessibilityLabel={`Revoke the link made ${formatMoment(link.createdAt)}`}
+        accessibilityLabel={`Close the link made on ${formatMoment(link.createdAt)}`}
         testID={`link-revoke-${link.id}`}
       >
-        Revoke
+        Close this link
       </Button>
     );
   }
   return (
-    <Row gap={2} wrap>
-      <Button variant="ghost" size="sm" onPress={() => setConfirming(false)}>
-        Keep it
+    <Row gap={2.5} wrap>
+      <Button variant="secondary" size="sm" onPress={() => setConfirming(false)}>
+        Keep it open
       </Button>
       <Button
         variant="destructive"
@@ -38,32 +38,37 @@ function RevokeActions({ link, revoking, onRevoke }: DocumentLinkRowProps) {
         onPress={() => onRevoke(link.id)}
         testID={`link-revoke-confirm-${link.id}`}
       >
-        Revoke now
+        Close it now
       </Button>
     </Row>
   );
 }
 
 /**
- * One access link to a file: where it stands, when it was made and runs out, and its downloads. A link
- * still open can be revoked, after a second tap; the next fetch through it is then refused.
+ * One link to a file: where it stands, when it was made and runs out, and how often it was opened. One
+ * still open can be closed, after a second press; the next try through it is then refused.
+ *
+ *   <DocumentLinkRow link={link} revoking={false} onRevoke={close} />
  */
 export function DocumentLinkRow(props: DocumentLinkRowProps) {
   const { link } = props;
   const chip = linkChip(link.status);
   return (
-    <Stack gap={2} className="rounded bg-surface-inset p-3" testID={`link-${link.id}`}>
+    <Stack
+      gap={2}
+      align="start"
+      className="rounded-lg bg-surface-inset p-4"
+      testID={`link-${link.id}`}
+    >
       <Row gap={2} align="center" wrap>
         <StatusChip label={chip.label} tone={chip.tone} size="sm" />
-        <Text variant="bodySmall" tone="muted">
-          {downloadsLabel(link)}
-        </Text>
+        <Text tone="muted">{downloadsLabel(link)}</Text>
       </Row>
-      <Text variant="data" tone="body">
-        {`Made ${formatMoment(link.createdAt)} · ${
+      <Text>
+        {`Made on ${formatMoment(link.createdAt)}. ${
           link.revokedAt
-            ? `revoked ${formatMoment(link.revokedAt)}`
-            : `runs out ${formatMoment(link.expiresAt)}`
+            ? `Closed on ${formatMoment(link.revokedAt)}.`
+            : `${link.status === "active" ? "It runs" : "It ran"} out on ${formatMoment(link.expiresAt)}.`
         }`}
       </Text>
       {link.status === "active" ? <RevokeActions {...props} /> : null}

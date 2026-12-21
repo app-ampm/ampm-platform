@@ -2,21 +2,23 @@ import type { ReactNode } from "react";
 
 import { uiCopy } from "@ampm/ui";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { AuditLogScreen } from "./audit-log-screen";
 import {
   auditEventFixture,
   failure,
+  meFixture,
   ok,
   renderWithApi,
   routedFetch,
+  staffUserFixture,
   type FetchFn,
 } from "./admin.test-utils";
 import { downloadCsv } from "./download-csv";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: mockReplace, push: jest.fn() }),
 }));
 
 jest.mock("./download-csv", () => ({ downloadCsv: jest.fn(() => true) }));
@@ -26,6 +28,11 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
+
+/** What the fixture's event reads as in the table. */
+const DEED = "Changed a colleague’s account";
+
+const MINE_ID = "018f0000-0000-7000-8000-0000000007a2";
 
 const eventsFetch = (items = [auditEventFixture()], nextCursor: string | null = null): FetchFn =>
   routedFetch({ "/admin/audit-events": () => ok({ items, nextCursor }) });
@@ -43,27 +50,52 @@ describe("AuditLogScreen", () => {
   it("shows skeletons while the log loads", async () => {
     await renderLog(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("audit-loading")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Audit log" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "History" })).toBeOnTheScreen();
   });
 
-  it("lists events with action, entity and time, and counts them", async () => {
+  it("lists what was done, by whom, and which details changed", async () => {
     await renderLog(eventsFetch());
-    expect(await screen.findByText("Update")).toBeOnTheScreen();
-    expect(screen.getByText("staff_user")).toBeOnTheScreen();
-    expect(screen.getByText("Audit log · 1")).toBeOnTheScreen();
+    expect(await screen.findByText(DEED)).toBeOnTheScreen();
+    const table = within(screen.getByTestId("audit-table"));
+    // Nobody but the team has a name here: the log holds only an id.
+    expect(table.getByText("Someone signed in")).toBeOnTheScreen();
+    expect(table.getByText("Status")).toBeOnTheScreen();
+  });
+
+  it("names a colleague, and calls the reader You", async () => {
+    const me = meFixture();
+    const mine = auditEventFixture({ id: MINE_ID, actorUserId: me.principal.userId });
+    await renderLog(
+      routedFetch({
+        "/admin/audit-events": () => ok({ items: [auditEventFixture(), mine], nextCursor: null }),
+        "/admin/staff-users": () =>
+          ok({ items: [staffUserFixture({ name: "Asha Rao" })], nextCursor: null }),
+        "/me": () => ok(me),
+      }),
+    );
+    expect(await screen.findByText("Asha Rao")).toBeOnTheScreen();
+    expect(await screen.findByText("You")).toBeOnTheScreen();
+  });
+
+  it("says how to reach the rest while there is more than one page", async () => {
+    await renderLog(eventsFetch([auditEventFixture()], "next"));
+    expect(await screen.findByText(/^These are the newest 1\./)).toBeOnTheScreen();
   });
 
   it("opens an event's full record (with before/after) from its row", async () => {
     await renderLog(eventsFetch());
-    await fireEvent.press(await screen.findByLabelText(/Update staff_user by Staff/));
-    expect(await screen.findByText("Audit event")).toBeOnTheScreen();
-    expect(screen.getByText("Before")).toBeOnTheScreen();
-    expect(screen.getByText("After")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByLabelText(/^Someone signed in: changed a colleague/));
+    const sheet = within(await screen.findByTestId("audit-event-detail-content"));
+    expect(sheet.getByText("5 Nov 2026, 18:00")).toBeOnTheScreen();
+    expect(sheet.getByText("staff_user")).toBeOnTheScreen();
+    expect(sheet.getByText("203.0.113.4")).toBeOnTheScreen();
+    expect(sheet.getByText("Before")).toBeOnTheScreen();
+    expect(sheet.getByText("After")).toBeOnTheScreen();
   });
 
   it("says when there are no events yet", async () => {
     await renderLog(eventsFetch([]));
-    expect(await screen.findByText("No audit events yet")).toBeOnTheScreen();
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
   });
 
   it("shows the error state when the API fails", async () => {
@@ -73,7 +105,7 @@ describe("AuditLogScreen", () => {
 
   it("asks to sign in again once the session has ended", async () => {
     await renderLog(routedFetch({ "/admin/audit-events": () => failure("unauthenticated", 401) }));
-    expect(await screen.findByText("Sign in to view the audit log")).toBeOnTheScreen();
+    expect(await screen.findByText("Sign in to see the history")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Sign in"));
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
   });
@@ -85,7 +117,7 @@ describe("AuditLogScreen", () => {
       return Promise.resolve(ok({ items: [auditEventFixture()], nextCursor: null }));
     };
     await renderLog(fetchImpl);
-    expect(await screen.findByText("Update")).toBeOnTheScreen();
+    expect(await screen.findByText(DEED)).toBeOnTheScreen();
     // The initial load carries no date bounds.
     expect(urls.some((url) => url.includes("from="))).toBe(false);
     await fireEvent.press(screen.getByTestId("audit-range"));
@@ -100,24 +132,28 @@ describe("AuditLogScreen", () => {
     });
   });
 
-  it("filters the log by action", async () => {
+  it("narrows the history to one kind of deed, and to who signed in", async () => {
     const urls: string[] = [];
     const fetchImpl: FetchFn = (input) => {
       urls.push(String(input));
       return Promise.resolve(ok({ items: [auditEventFixture()], nextCursor: null }));
     };
     await renderLog(fetchImpl);
-    expect(await screen.findByText("Update")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("audit-action"));
-    await fireEvent.press(screen.getByTestId("audit-action-option-delete"));
+    expect(await screen.findByText(DEED)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Removed" }));
     await waitFor(() => {
       expect(urls.some((url) => url.includes("action=delete"))).toBe(true);
+    });
+    expect(screen.getByTestId("audit-action-option-delete")).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Signing in" }));
+    await waitFor(() => {
+      expect(urls.some((url) => url.includes("entityType=session"))).toBe(true);
     });
   });
 
   const exportSnapshot = { generatedAt: "2026-11-05T18:02:00.000Z", truncated: false, filters: {} };
 
-  it("exports the filtered audit log to a CSV download, carrying the current filters", async () => {
+  it("downloads the history as it is narrowed", async () => {
     const urls: string[] = [];
     const exportFetch: FetchFn = (input) => {
       const url = String(input);
@@ -128,11 +164,10 @@ describe("AuditLogScreen", () => {
       return Promise.resolve(ok({ items: [auditEventFixture()], nextCursor: null }));
     };
     await renderLog(exportFetch);
-    expect(await screen.findByText("Update")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("audit-action"));
+    expect(await screen.findByText(DEED)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("audit-action-option-delete"));
     await fireEvent.press(screen.getByTestId("audit-export"));
-    expect(await screen.findByText("Exported 1 events")).toBeOnTheScreen();
+    expect(await screen.findByText("Downloaded 1 row")).toBeOnTheScreen();
     expect(jest.mocked(downloadCsv)).toHaveBeenCalledWith(
       "audit-log.csv",
       expect.stringContaining("When (UTC)"),
@@ -152,10 +187,10 @@ describe("AuditLogScreen", () => {
           : ok({ items: [auditEventFixture()], nextCursor: null }),
       );
     await renderLog(exportFetch);
-    expect(await screen.findByText("Update")).toBeOnTheScreen();
+    expect(await screen.findByText(DEED)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("audit-export"));
-    expect(await screen.findByText("Export from the web workspace")).toBeOnTheScreen();
-    expect(screen.queryByText("Exported 1 events")).toBeNull();
+    expect(await screen.findByText("Download this from the website version")).toBeOnTheScreen();
+    expect(screen.queryByText("Downloaded 1 row")).toBeNull();
   });
 
   it("shows an error toast when the export request fails", async () => {
@@ -164,9 +199,9 @@ describe("AuditLogScreen", () => {
         ? Promise.resolve(failure("internal", 500))
         : Promise.resolve(ok({ items: [auditEventFixture()], nextCursor: null }));
     await renderLog(exportFetch);
-    expect(await screen.findByText("Update")).toBeOnTheScreen();
+    expect(await screen.findByText(DEED)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("audit-export"));
-    expect(await screen.findByText("Could not export the audit log")).toBeOnTheScreen();
+    expect(await screen.findByText("We couldn’t download the history")).toBeOnTheScreen();
     expect(jest.mocked(downloadCsv)).not.toHaveBeenCalled();
   });
 });

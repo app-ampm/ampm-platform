@@ -1,116 +1,75 @@
-import type { CapabilityView, RoleView } from "@ampm/core";
-import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import type { RoleView } from "@ampm/core";
+import { Button, Stack, Text } from "@ampm/ui";
+
+import { FactRows } from "@/components/fact-rows";
 
 import {
   capabilityGroups,
   permissionCountLabel,
+  roleSubjects,
   roleTypeLabel,
-  roleTypeTone,
+  type CapabilityGroup,
 } from "./roles.format";
 
-/** One capability, with a tag when it is an escalation-locked (administrative) power. */
-function CapabilityRow({ capability }: { readonly capability: CapabilityView }) {
+/** One part of AMPM, and what the role may do with each kind of record in it. */
+function RolePart({ group }: { readonly group: CapabilityGroup }) {
   return (
-    <Row gap={2} justify="between" accessible accessibilityLabel={capability.label}>
-      <Text variant="bodySmall" tone="body" className="flex-1">
-        {capability.label}
+    <Stack gap={1}>
+      <Text variant="heading" className="text-xl">
+        {group.label}
       </Text>
-      {capability.isEscalationLocked ? (
-        <StatusChip label="Elevated" tone="warning" size="sm" />
-      ) : null}
-    </Row>
-  );
-}
-
-/** One module's capabilities under its heading and count. */
-function ModuleGroup({
-  label,
-  capabilities,
-}: {
-  readonly label: string;
-  readonly capabilities: readonly CapabilityView[];
-}) {
-  return (
-    <Stack gap={2}>
-      <Row gap={2} justify="between">
-        <Text variant="eyebrow" tone="muted">
-          {label}
-        </Text>
-        <Text variant="eyebrow" tone="muted">
-          {String(capabilities.length)}
-        </Text>
-      </Row>
-      <Stack gap={2}>
-        {capabilities.map((capability) => (
-          <CapabilityRow key={capability.id} capability={capability} />
-        ))}
-      </Stack>
+      <FactRows
+        items={roleSubjects(group).map((subject) => ({
+          key: subject.key,
+          label: subject.actions,
+          value: subject.label,
+          detail: subject.note,
+        }))}
+      />
     </Stack>
   );
 }
 
 /**
- * What one role can do: its kind, how many permissions it grants, and every one grouped by module.
- * The body of the role's sheet on a phone and of its side column from 1024.
+ * Everything one role can do, by the part of AMPM it is in: a line for each kind of record with what the
+ * role may do to it.
  *
  *   <RoleDetail role={role} />
  */
 export function RoleDetail({ role }: { readonly role: RoleView }) {
   const groups = capabilityGroups(role.capabilities);
   return (
-    <Stack gap={4}>
-      <Row gap={2}>
-        <StatusChip
-          label={roleTypeLabel(role.isSystem)}
-          tone={roleTypeTone(role.isSystem)}
-          size="sm"
-        />
-        <Text variant="bodySmall" tone="muted">
-          {permissionCountLabel(role.capabilities.length)}
-        </Text>
-      </Row>
-      {groups.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
-          This role grants no permissions.
-        </Text>
-      ) : (
-        groups.map((group) => (
-          <ModuleGroup key={group.module} label={group.label} capabilities={group.capabilities} />
-        ))
-      )}
+    <Stack gap={5}>
+      <Text tone="muted">
+        {`${roleTypeLabel(role.isSystem)}. ${permissionCountLabel(role.capabilities.length)}.`}
+      </Text>
+      {groups.map((group) => (
+        <RolePart key={group.module} group={group} />
+      ))}
     </Stack>
   );
 }
 
 export interface RoleManageActionsProps {
   readonly role: RoleView;
-  /** Provided where custom roles can be managed; a system role is always read-only. */
-  readonly onEdit?: ((role: RoleView) => void) | undefined;
-  readonly onDelete?: ((role: RoleView) => void) | undefined;
+  readonly onEdit: (role: RoleView) => void;
+  readonly onDelete: (role: RoleView) => void;
 }
 
-/** Edit and delete for a custom role; nothing for a system role, which is immutable. */
+/** Change or remove a role the team made. */
 export function RoleManageActions({ role, onEdit, onDelete }: RoleManageActionsProps) {
-  if (role.isSystem || !onEdit || !onDelete) return null;
   return (
     <Stack gap={2}>
-      <Button
-        fullWidth
-        variant="secondary"
-        icon="edit"
-        onPress={() => onEdit(role)}
-        testID="role-manage-edit"
-      >
-        Edit role
+      <Button fullWidth onPress={() => onEdit(role)} testID="role-manage-edit">
+        Change this role
       </Button>
       <Button
         fullWidth
         variant="destructive"
-        icon="trash"
         onPress={() => onDelete(role)}
         testID="role-manage-delete"
       >
-        Delete role
+        Remove it
       </Button>
     </Stack>
   );

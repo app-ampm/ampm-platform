@@ -1,0 +1,77 @@
+import { CONFIG_REGISTRY } from "@ampm/core";
+
+import { ruleGroups, ruleName } from "./rules";
+import { channelsOn, duration, megabytes, switchesOn } from "./rules.values";
+
+/** The page's value for one rule. */
+function valueOf(key: string, value: unknown, path: string): string | undefined {
+  return ruleGroups([{ key, value }])
+    .flatMap((group) => group.lines)
+    .find((line) => line.path === path)?.value;
+}
+
+describe("ruleGroups", () => {
+  it("sorts the stored values into their panels, in the page's order, and leaves out empty ones", () => {
+    const groups = ruleGroups([
+      { key: "hotel_form.policy", value: { mode: "test_only" } },
+      { key: "session.idle_timeouts", value: { staffMinutes: 720 } },
+      { key: "hotel.verification_policy", value: { maxAgeDays: 90 } },
+    ]);
+    expect(groups.map((group) => group.title)).toEqual(["Hotels", "Signing in", "The hotel form"]);
+    expect(groups[0]?.lines[0]).toEqual({
+      settingKey: "hotel.verification_policy",
+      path: "maxAgeDays",
+      name: "Rates count as old after",
+      note: "Counted from the day someone checked them",
+      value: "90 days",
+    });
+  });
+
+  it("shows a setting or a field it has no words for, under Other", () => {
+    const groups = ruleGroups([
+      { key: "brand.new_key", value: { isOpen: true } },
+      { key: "hotel.verification_policy", value: { maxAgeDays: 90, graceDays: 3 } },
+    ]);
+    expect(groups.at(-1)?.title).toBe("Other");
+    expect(groups.at(-1)?.lines.map(({ name, note, value }) => [name, note, value])).toEqual([
+      ["Is open", "Brand new key", "On"],
+      ["Grace days", "Hotel verification policy", "3"],
+    ]);
+  });
+
+  it("has words for every value the platform stores today", () => {
+    const entries = Object.entries(CONFIG_REGISTRY)
+      .filter(([key]) => key !== "notification.templates")
+      .map(([key, entry]) => ({ key, value: entry.default }));
+    expect(ruleGroups(entries).find((group) => group.key === "other")).toBeUndefined();
+  });
+
+  it("says a value that is missing is not set", () => {
+    expect(valueOf("hotel.verification_policy", {}, "maxAgeDays")).toBe("Not set");
+    expect(valueOf("hotel_form.policy", { replyTo: null }, "replyTo")).toBe("Not set");
+  });
+
+  it("names a field as the page does", () => {
+    expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
+    expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");
+  });
+});
+
+describe("rules.values", () => {
+  it("writes minutes in the largest whole unit", () => {
+    expect([720, 43200, 45, 60].map(duration)).toEqual([
+      "12 hours",
+      "30 days",
+      "45 minutes",
+      "1 hour",
+    ]);
+  });
+
+  it("writes a size, the ways out and the switches in words", () => {
+    expect(megabytes(20 * 1024 * 1024)).toBe("20 MB");
+    expect(channelsOn({ inApp: true, email: true, sms: false })).toBe("In the app and email");
+    expect(channelsOn({})).toBe("None");
+    expect(switchesOn({ beta: true, legacy: false })).toBe("1 on");
+    expect(switchesOn({})).toBe("None on");
+  });
+});

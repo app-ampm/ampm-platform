@@ -18,102 +18,89 @@ export type AdminSectionKey =
 export interface AdminSection {
   readonly key: AdminSectionKey;
   readonly href: Extract<Href, string>;
-  /** The short name in the menu and on the section strip. */
+  /** The page's name in the menu and on the settings list. */
   readonly label: string;
-  /** The name on the console's landing, and its one line below. */
-  readonly title: string;
+  /** What the page is for, in one line on the settings list. */
   readonly subtitle: string;
 }
 
 /*
- * The admin console's settings sections, in the console's order. The landing lists them and every
- * section page carries them as its strip, so the two can never disagree. The console shows every
- * section to everyone who reaches it (the menu gates the console itself); the server refuses a
- * section a role may not read.
+ * The settings pages of whoever runs the platform, in the menu's order. The staff menu lists them under
+ * Settings (navigation/staff-areas.ts) and the settings list shows them where the menu has no room for
+ * its labels, so the two can never disagree. Hiding a page is a convenience: the server refuses what a
+ * role may not read.
  */
 export const ADMIN_SECTIONS: readonly AdminSection[] = [
   {
     key: "users",
     href: "/admin/users",
     label: "People",
-    title: "Users and roles",
-    subtitle: "Staff accounts, roles, authenticator and access",
+    subtitle: "Your team, and what each of them can open",
   },
   {
     key: "roles",
     href: "/admin/roles",
     label: "Roles",
-    title: "Roles and permissions",
-    subtitle: "Every role and exactly what it can do",
+    subtitle: "What each role can open",
   },
   {
     key: "plans",
     href: "/admin/plans",
     label: "Plans and demo",
-    title: "Plans and packages",
-    subtitle: "The plans clients buy: price, term, modules, on sale or retired",
+    subtitle: "What clients pay for, and for how long",
   },
   {
     key: "reference-data",
     href: "/admin/reference-data",
     label: "Lists",
-    title: "Reference data",
-    subtitle: "Lead sources, service types and the lead questionnaire",
+    subtitle: "How leads find us, the services we offer, and what we ask a new lead",
   },
   {
     key: "notification-templates",
     href: "/admin/notification-templates",
     label: "Messages",
-    title: "Notification templates",
-    subtitle: "The message templates sent on each channel",
+    subtitle: "The words of every message AMPM sends",
   },
   {
     key: "configuration",
     href: "/admin/configuration",
     label: "Rules",
-    title: "Configuration",
-    subtitle: "Platform thresholds, policies and feature switches",
+    subtitle: "The limits AMPM works by",
   },
   {
     key: "audit",
     href: "/admin/audit",
     label: "History",
-    title: "Audit log",
-    subtitle: "The append-only history of every change",
+    subtitle: "Everything anyone changed, opened or downloaded",
   },
   {
     key: "notifications",
     href: "/admin/notifications",
     label: "Sent messages",
-    title: "Notifications",
-    subtitle: "Every notice the platform sent, and how it was delivered",
+    subtitle: "Every message that went out, and whether it arrived",
   },
   {
     key: "legal",
     href: "/admin/legal",
     label: "Legal texts",
-    title: "Legal texts",
-    subtitle: "The privacy notice, terms and refund page the website shows",
+    subtitle: "The privacy notice, the terms and the refund page",
   },
   {
     key: "documents",
     href: "/admin/documents",
     label: "Files",
-    title: "Documents",
-    subtitle: "Every record's files, and the access links opened to them",
+    subtitle: "Every file AMPM keeps, and the links that open them",
   },
   {
     key: "hotel-contributors",
     href: "/admin/hotel-contributors",
     label: "Hotel contributors",
-    title: "Hotel contributors",
-    subtitle: "Find, export, correct or mask the people who filled in a hotel's form",
+    subtitle: "The people who filled in a hotel’s form",
   },
   {
     key: "hotel-retention",
     href: "/admin/hotel-retention",
     label: "Clean-ups",
-    title: "Retention clean-ups",
-    subtitle: "Approve the hotel form's clean-ups once their periods have run",
+    subtitle: "Details whose keeping time has run out, for you to approve",
   },
 ];

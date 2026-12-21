@@ -47,10 +47,10 @@ function useConfigEditForm(entry: ConfigEntry | null, onClose: () => void) {
       { key: entry.key, value: result.value },
       {
         onSuccess: () => {
-          toast.show({ title: "Setting saved", tone: "success" });
+          toast.show({ title: "Rule saved", tone: "success" });
           onClose();
         },
-        onError: () => toast.show({ title: "Could not save the setting", tone: "danger" }),
+        onError: () => toast.show({ title: "We couldn’t save the rule", tone: "danger" }),
       },
     );
   };
@@ -63,7 +63,7 @@ export interface ConfigurationEditSheetProps {
 }
 
 /**
- * Edit one configuration value as a typed form (`admin.configurations.update`, Super Admin). Each field
+ * Change one stored setting as a form (`admin.configurations.update`, Super Admin). Each field
  * renders by its kind — a whole-number input, an on/off switch, a single choice, a text, a set of chips,
  * or a map of named flags — and the assembled value is validated against the key's own `@ampm/core` schema before it is sent,
  * so the client and the server agree on what is valid. The server remains the real gate.
@@ -78,22 +78,18 @@ export function ConfigurationEditSheet({ entry, onClose }: ConfigurationEditShee
     <Sheet
       open={entry !== null}
       onClose={onClose}
-      title={entry ? `Edit ${configLabel(entry.key)}` : "Edit setting"}
+      title={entry ? configLabel(entry.key) : "Rule"}
       size="full"
       testID="configuration-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="configuration-edit-submit">
-          Save changes
+          Save
         </Button>
       }
     >
       {entry ? (
         <Stack gap={4}>
-          {description.length > 0 ? (
-            <Text variant="bodySmall" tone="muted">
-              {description}
-            </Text>
-          ) : null}
+          {description.length > 0 ? <Text tone="muted">{description}</Text> : null}
           {validation.formError ? <Callout kind="danger" title={validation.formError} /> : null}
           {fields.map((field) => (
             <ConfigFieldControl

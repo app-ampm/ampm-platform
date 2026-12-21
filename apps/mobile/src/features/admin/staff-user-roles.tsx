@@ -2,7 +2,9 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAssignableRoles, useAssignStaffRole, useUnassignStaffRole } from "@ampm/api-client";
 import type { RoleView, StaffUserView } from "@ampm/core";
-import { Button, Card, Checkbox, Skeleton, Stack, Text, useToast } from "@ampm/ui";
+import { Button, Checkbox, Skeleton, Stack, Text, useToast } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 interface RolesBodyProps {
   readonly roles: UseQueryResult<RoleView[]>;
@@ -11,7 +13,7 @@ interface RolesBodyProps {
   readonly onToggle: (role: RoleView, assigned: boolean) => void;
 }
 
-/** The roles catalogue as a checklist: a box per role, checked when the user holds it. */
+/** Every role as a box, ticked when the person holds it. */
 function RolesBody({ roles, assignedKeys, pending, onToggle }: RolesBodyProps) {
   if (roles.isPending) {
     return <Skeleton className="h-28 w-full" testID="staff-roles-loading" />;
@@ -19,11 +21,9 @@ function RolesBody({ roles, assignedKeys, pending, onToggle }: RolesBodyProps) {
   if (roles.isError) {
     return (
       <Stack gap={2}>
-        <Text variant="bodySmall" tone="muted">
-          Could not load the roles.
-        </Text>
-        <Button variant="ghost" size="sm" onPress={() => void roles.refetch()}>
-          Retry
+        <Text tone="muted">We couldn’t load the roles.</Text>
+        <Button variant="secondary" size="sm" onPress={() => void roles.refetch()}>
+          Try again
         </Button>
       </Stack>
     );
@@ -48,9 +48,9 @@ function RolesBody({ roles, assignedKeys, pending, onToggle }: RolesBodyProps) {
 }
 
 /**
- * Assign or unassign a staff member's roles (TW-90, the "and roles" half): every role as a checkbox,
- * checked when they hold it. Toggling calls the server (which revokes their sessions so the change
- * takes effect at once) and confirms by toast; the record refreshes to the server's truth.
+ * A person's roles (Admin-People): every role as a box, ticked when they hold it. A tick calls the server,
+ * which signs them out so the change counts at once, and says so in a toast; the page then shows what the
+ * server kept.
  *
  *   <StaffUserRoles user={user} />
  */
@@ -61,7 +61,7 @@ export function StaffUserRoles({ user }: { readonly user: StaffUserView }) {
   const unassign = useUnassignStaffRole(user.id);
   const pending = assign.isPending || unassign.isPending;
   const onError = (): void =>
-    void toast.show({ title: "Could not change the role", tone: "danger" });
+    void toast.show({ title: "We couldn’t change the role", tone: "danger" });
   const toggle = (role: RoleView, assigned: boolean): void => {
     if (pending) return;
     const added = (): void => void toast.show({ title: `${role.name} added`, tone: "success" });
@@ -70,11 +70,11 @@ export function StaffUserRoles({ user }: { readonly user: StaffUserView }) {
     else assign.mutate({ roleId: role.id }, { onSuccess: added, onError });
   };
   return (
-    <Card className="md:p-6" testID="staff-user-roles">
-      <Stack gap={3}>
-        <Text variant="subheading">Roles</Text>
-        <RolesBody roles={roles} assignedKeys={user.roles} pending={pending} onToggle={toggle} />
-      </Stack>
-    </Card>
+    <Panel title="What they can open" testID="staff-user-roles">
+      <RolesBody roles={roles} assignedKeys={user.roles} pending={pending} onToggle={toggle} />
+      <Text tone="muted" className="text-md">
+        Changing a role signs them out, so it counts from the next time they sign in.
+      </Text>
+    </Panel>
   );
 }

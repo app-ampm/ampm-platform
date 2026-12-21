@@ -1,10 +1,6 @@
 import { notificationTemplate, type NotificationTemplate } from "@ampm/core";
 
-import {
-  TEMPLATE_CHANNELS,
-  templateChannelLabel,
-  type TemplateChannel,
-} from "./notification-templates.format";
+import { TEMPLATE_CHANNELS, type TemplateChannel } from "./notification-templates.format";
 
 /*
  * The editor model for one notification template (admin console): the per-channel draft the form edits,
@@ -12,7 +8,7 @@ import {
  * fetching. The assembled template is parsed by the key's own `@ampm/core` schema (`notificationTemplate`
  * — the same shape the API enforces), and each enabled channel must carry its primary content (an enabled
  * channel with a blank subject/message would send an empty notification). WhatsApp parameters are edited
- * as one-per-line text. Editing covers existing templates' content and which channels they use; the set of
+ * as one-per-line text. Editing covers existing templates’ content and which channels they use; the set of
  * template keys is code (the sends reference them), so keys are not added or removed here.
  */
 
@@ -30,17 +26,22 @@ export interface TemplateChannelField {
 export const CHANNEL_FIELDS: Record<TemplateChannel, readonly TemplateChannelField[]> = {
   email: [
     { key: "subject", label: "Subject", primary: true },
-    { key: "html", label: "HTML body", multiline: true },
-    { key: "text", label: "Text body", multiline: true },
+    { key: "html", label: "The page (HTML)", multiline: true },
+    { key: "text", label: "The words alone", multiline: true },
   ],
   sms: [{ key: "text", label: "Message", multiline: true, primary: true }],
   whatsapp: [
-    { key: "providerTemplateId", label: "Provider template ID", primary: true },
-    { key: "params", label: "Parameters", multiline: true, help: "One parameter per line." },
+    { key: "providerTemplateId", label: "Its name in WhatsApp", primary: true },
+    {
+      key: "params",
+      label: "What it fills in",
+      multiline: true,
+      help: "One on each line, in order.",
+    },
   ],
   push: [
     { key: "title", label: "Title", primary: true },
-    { key: "body", label: "Body", multiline: true },
+    { key: "body", label: "Message", multiline: true },
   ],
 };
 
@@ -141,13 +142,14 @@ export function validateTemplateDraft(draft: TemplateDraft): TemplateValidation 
     for (const field of CHANNEL_FIELDS[channel]) {
       if (field.primary && (draft[channel].fields[field.key] ?? "").trim().length === 0) {
         fieldErrors[templateFieldKey(channel, field.key)] =
-          `Add the ${field.label.toLowerCase()} for ${templateChannelLabel(channel)}`;
+          `Add the ${field.key === "providerTemplateId" ? "name it has in WhatsApp" : field.label.toLowerCase()}`;
       }
     }
   }
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
   const value = templateFromDraft(draft);
   const parsed = notificationTemplate.safeParse(value);
-  if (!parsed.success) return { fieldErrors, formError: "This template isn't valid" };
+  if (!parsed.success)
+    return { fieldErrors, formError: "Something here isn’t right. Check each part again." };
   return { value: parsed.data, fieldErrors };
 }

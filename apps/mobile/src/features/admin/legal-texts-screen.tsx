@@ -3,21 +3,14 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useLegalDocuments, useStaffAccess } from "@ampm/api-client";
 import type { LegalDocumentAdminList, LegalDocumentKind } from "@ampm/core";
-import {
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  SegmentedControl,
-  Skeleton,
-  Stack,
-  Text,
-} from "@ampm/ui";
+import { QueryErrorState, Screen, SegmentedControl, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { AdminSectionNav } from "./admin-section-nav";
 import { LegalTextPanel } from "./legal-text-panel";
 import { isLegalTab, LEGAL_TABS, versionsOf } from "./legal-texts.format";
+import { RowsLoading } from "./rows-loading";
+import { SettingsHeader } from "./settings-header";
 
 /** Finance reads the legal texts; only the Super Admin drafts and publishes. */
 const CONFIG_UPDATE_PERMISSION = "admin.configurations.update";
@@ -30,7 +23,7 @@ interface BodyProps {
 
 function LegalBody({ kind, data, canEdit }: BodyProps) {
   const goToSignIn = useGoToSignIn();
-  if (data.isPending) return <Skeleton className="h-40 w-full" testID="legal-texts-loading" />;
+  if (data.isPending) return <RowsLoading testID="legal-texts-loading" />;
   if (data.isError) {
     return (
       <QueryErrorState
@@ -38,7 +31,7 @@ function LegalBody({ kind, data, canEdit }: BodyProps) {
         onRetry={() => void data.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to view the legal texts",
+          title: "Sign in to see the legal texts",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
@@ -50,12 +43,13 @@ function LegalBody({ kind, data, canEdit }: BodyProps) {
 }
 
 export interface LegalTextsScreenProps {
+  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
 }
 
 /**
  * The legal texts (D-242): the privacy notice, the terms and the refund page the website shows. The
- * Super Admin writes a draft, previews it as the website lays it out, and publishes it; publishing a
+ * Super Admin writes the next version, sees it as the website lays it out, and publishes it; publishing a
  * privacy notice or terms asks everyone to accept it (D-231). Finance reads. The server is the gate.
  *
  *   <LegalTextsScreen tabBar={<AppTabBar />} />
@@ -69,17 +63,13 @@ export function LegalTextsScreen({ tabBar }: LegalTextsScreenProps) {
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          eyebrow="Admin console"
+        <SettingsHeader
           title="Legal texts"
-          actions={<AdminSectionNav current="legal" />}
+          subtitle="The privacy notice, the terms and the refund page on AMPM’s website"
         />
       }
     >
-      <Stack gap={4}>
-        <Text tone="muted">
-          What the website shows as AMPM&apos;s privacy notice, terms and refund page.
-        </Text>
+      <Stack gap={4.5}>
         <SegmentedControl
           options={LEGAL_TABS}
           value={kind}

@@ -16,15 +16,15 @@ describe("retention.format", () => {
   });
 
   it("says what a candidate would clear, zeros left out, and the category's period", () => {
-    expect(candidateClears({ people: 1, files: 2, traces: 0 })).toBe("1 person · 2 files");
+    expect(candidateClears({ people: 1, files: 2, traces: 0 })).toBe("1 person, 2 files");
     expect(candidateClears({ people: 0, files: 0, traces: 0 })).toBe("Nothing left to clear");
-    expect(retentionEffect("merged_contributors")).toMatch(/After 24 months\.$/);
+    expect(retentionEffect("merged_contributors")).toMatch(/We keep them for 24 months\.$/);
   });
 
   it("says what an approval did, counting the skipped", () => {
     const applied = { requestId: "a", outcome: "applied" as const, people: 1, files: 0, traces: 0 };
     const skipped = { ...applied, requestId: "b", outcome: "skipped" as const };
-    expect(approvalText([applied])).toBe("Applied to 1 request");
-    expect(approvalText([applied, skipped])).toBe("Applied to 1 request; 1 was no longer due");
+    expect(approvalText([applied])).toBe("Cleared 1 form");
+    expect(approvalText([applied, skipped])).toBe("Cleared 1 form. 1 was no longer due.");
   });
 });

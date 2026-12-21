@@ -1,95 +1,24 @@
 import { useMemo, useState, type ReactNode } from "react";
 
+import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useDocumentsAdmin, type DocumentsAdminFilters as Filters } from "@ampm/api-client";
 import type { DocumentAdminView } from "@ampm/core";
-import {
-  Card,
-  DataTable,
-  EmptyState,
-  LoadMore,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-  useDebouncedValue,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { EmptyState, LoadMore, QueryErrorState, Screen, Stack } from "@ampm/ui";
 
-import { AdminSectionNav } from "./admin-section-nav";
 import { DocumentLinksSheet } from "./document-links-sheet";
 import {
   DocumentsAdminFilters,
   NO_DOCUMENT_FILTERS,
   type DocumentFilterValues,
 } from "./documents-admin-filters";
-import {
-  documentOwnerLabel,
-  documentSummary,
-  documentTypeLabel,
-  fileFacts,
-  formatMoment,
-  openLinksLabel,
-  visibilityLabel,
-  visibilityTone,
-} from "./documents-admin.format";
+import { DocumentsTable } from "./documents-table";
+import { RowsLoading } from "./rows-loading";
+import { SettingsHeader } from "./settings-header";
 
-const COLUMNS: DataTableColumn<DocumentAdminView>[] = [
-  {
-    key: "title",
-    header: "File",
-    width: 220,
-    grow: true,
-    render: (document) => (
-      <Stack gap={0}>
-        <Text variant="bodySmall" tone="primary" numberOfLines={1}>
-          {document.title}
-        </Text>
-        <Text variant="caption" tone="muted" numberOfLines={1}>
-          {`${documentTypeLabel(document.documentType)} · ${fileFacts(document)}`}
-        </Text>
-      </Stack>
-    ),
-  },
-  {
-    key: "owner",
-    header: "Belongs to",
-    width: 150,
-    render: (document) => <Text variant="bodySmall">{documentOwnerLabel(document.ownerType)}</Text>,
-  },
-  {
-    key: "visibility",
-    header: "Visibility",
-    width: 110,
-    render: (document) => (
-      <StatusChip
-        label={visibilityLabel(document.visibility)}
-        tone={visibilityTone(document.visibility)}
-        size="sm"
-      />
-    ),
-  },
-  {
-    key: "links",
-    header: "Links",
-    width: 120,
-    render: (document) => <Text variant="bodySmall">{openLinksLabel(document.activeLinks)}</Text>,
-  },
-  {
-    key: "added",
-    header: "Added",
-    width: 160,
-    render: (document) => <Text variant="data">{formatMoment(document.createdAt)}</Text>,
-  },
-];
-
-function queryOf(values: DocumentFilterValues, search: string): Filters {
-  const q = search.trim();
+function queryOf(values: DocumentFilterValues, words: string): Filters {
   return {
-    ...(q.length > 0 ? { q } : {}),
+    ...(words.length > 0 ? { q: words } : {}),
     ...(values.owner === "all" ? {} : { ownerType: values.owner }),
     ...(values.type === "all" ? {} : { documentType: values.type }),
     ...(values.visibility === "all" ? {} : { visibility: values.visibility }),
@@ -104,7 +33,7 @@ interface BodyProps {
 
 function DocumentsBody({ documents, isFiltered, onOpen }: BodyProps) {
   const goToSignIn = useGoToSignIn();
-  if (documents.isPending) return <Skeleton className="h-40 w-full" testID="documents-loading" />;
+  if (documents.isPending) return <RowsLoading testID="documents-loading" />;
   if (documents.isError) {
     return (
       <QueryErrorState error={documents.error} onRetry={documents.refetch} onSignIn={goToSignIn} />
@@ -114,24 +43,16 @@ function DocumentsBody({ documents, isFiltered, onOpen }: BodyProps) {
     return isFiltered ? (
       <EmptyState
         reason="noMatch"
-        title="No files match"
-        description="Try another title or filter."
+        title="No files like that"
+        description="Try another name, or choose fewer things."
       />
     ) : (
-      <EmptyState title="No files yet" description="Files added to any record appear here." />
+      <EmptyState title="No files yet" description="Every file you add anywhere shows here." />
     );
   }
   return (
     <Stack gap={3}>
-      <Card padding="sm" testID="documents-table">
-        <DataTable
-          columns={COLUMNS}
-          rows={documents.items}
-          keyExtractor={(document) => document.id}
-          onRowPress={onOpen}
-          rowAccessibilityLabel={documentSummary}
-        />
-      </Card>
+      <DocumentsTable documents={documents.items} onOpen={onOpen} />
       <LoadMore
         hasMore={documents.hasMore}
         loading={documents.isLoadingMore}
@@ -144,35 +65,40 @@ function DocumentsBody({ documents, isFiltered, onOpen }: BodyProps) {
 }
 
 export interface DocumentsAdminScreenProps {
+  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
 }
 
 /**
- * TW-44 documents (D-238), Super Admin only: the latest version of every file across the records that
- * own them, newest first; tap a file for its access links and revoke one still open. Files still open
- * from their own records for every other role.
+ * Every file AMPM keeps (Admin-Files, TW-44, D-238), Super Admin only: the latest version of each, newest
+ * first. A file opens the links made to it, and one still open can be closed. Everyone else opens a file
+ * from the record it belongs to.
  *
  *   <DocumentsAdminScreen tabBar={<AppTabBar />} />
  */
 export function DocumentsAdminScreen({ tabBar }: DocumentsAdminScreenProps) {
   const [values, setValues] = useState<DocumentFilterValues>(NO_DOCUMENT_FILTERS);
-  const search = useDebouncedValue(values.search);
-  const filters = useMemo(() => queryOf(values, search), [values, search]);
+  const [words, setWords] = useState("");
+  const filters = useMemo(() => queryOf(values, words), [values, words]);
   const documents = useDocumentsAdmin(filters);
   const [selected, setSelected] = useState<DocumentAdminView | null>(null);
-  return (
-    <Screen
-      width="wide"
-      tabBar={tabBar}
-      header={
-        <ScreenHeader
-          eyebrow="Admin console"
-          title="Documents"
-          actions={<AdminSectionNav current="documents" />}
+  const header = (
+    <SettingsHeader
+      title="Files"
+      subtitle="Every file AMPM keeps. A link to one works for 15 minutes."
+      actions={
+        <SearchField
+          label="Name of a file"
+          onSearch={setWords}
+          className="w-full md:w-56 xl:w-80"
+          testID="documents-search"
         />
       }
-    >
-      <Stack gap={3}>
+    />
+  );
+  return (
+    <Screen width="wide" tabBar={tabBar} header={header}>
+      <Stack gap={4.5}>
         <DocumentsAdminFilters value={values} onChange={setValues} />
         <DocumentsBody
           documents={documents}

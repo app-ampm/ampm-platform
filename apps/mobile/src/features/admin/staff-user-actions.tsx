@@ -6,7 +6,9 @@ import {
   useSetStaffUserStatus,
 } from "@ampm/api-client";
 import type { StaffUserView } from "@ampm/core";
-import { Button, Card, ConfirmSheet, Stack, Text, useToast } from "@ampm/ui";
+import { Button, ConfirmSheet, Stack, Text, useToast } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 type Confirm = "disable" | "reset" | null;
 
@@ -18,8 +20,7 @@ interface StatusActionProps {
   readonly pending: boolean;
 }
 
-/** The lifecycle action for the current status: enable a disabled account, explain a locked one, or
- *  (invited/active) resend the invitation and/or disable the account. */
+/** What the account's state allows: turn it back on, wait out a lock, or invite again and turn it off. */
 function StatusAction({ user, onDisable, onEnable, onResend, pending }: StatusActionProps) {
   if (user.status === "disabled") {
     return (
@@ -30,15 +31,14 @@ function StatusAction({ user, onDisable, onEnable, onResend, pending }: StatusAc
         onPress={onEnable}
         testID="enable-account"
       >
-        Enable account
+        Turn the account back on
       </Button>
     );
   }
   if (user.status === "locked") {
     return (
-      <Text variant="bodySmall" tone="muted">
-        Locked by the identity service after failed sign-ins. Reset the authenticator if they have
-        lost their device.
+      <Text tone="muted">
+        Locked after too many wrong tries. Reset their sign-in if they have lost their phone.
       </Text>
     );
   }
@@ -52,11 +52,11 @@ function StatusAction({ user, onDisable, onEnable, onResend, pending }: StatusAc
           onPress={onResend}
           testID="resend-invite"
         >
-          Resend invitation
+          Send the invite again
         </Button>
       ) : null}
       <Button variant="destructive" fullWidth onPress={onDisable} testID="disable-account">
-        Disable account
+        Turn the account off
       </Button>
     </Stack>
   );
@@ -83,28 +83,34 @@ function useStaffUserActions(user: StaffUserView) {
     disable: (): void =>
       setStatus.mutate(
         { status: "disabled" },
-        { onSuccess: done("Account disabled"), onError: failed("Could not disable the account") },
+        {
+          onSuccess: done("Account turned off"),
+          onError: failed("We couldn’t turn the account off"),
+        },
       ),
     enable: (): void =>
       setStatus.mutate(
         { status: "active" },
-        { onSuccess: done("Account enabled"), onError: failed("Could not enable the account") },
+        {
+          onSuccess: done("Account turned back on"),
+          onError: failed("We couldn’t turn the account back on"),
+        },
       ),
     // Clears the authenticator and recovery codes and signs the account out everywhere (D-142).
     resetAuthenticator: (): void =>
       resetMfa.mutate(undefined, {
-        onSuccess: done("Sign-in reset · invitation sent"),
-        onError: failed("Could not reset the authenticator"),
+        onSuccess: done("Sign-in reset, and a new invite sent"),
+        onError: failed("We couldn’t reset their sign-in"),
       }),
     resend: (): void =>
       reinvite.mutate(undefined, {
-        onSuccess: done("Invitation resent"),
-        onError: failed("Could not resend the invitation"),
+        onSuccess: done("Invite sent again"),
+        onError: failed("We couldn’t send the invite"),
       }),
   };
 }
 
-/** The two destructive confirmations (disable, reset authenticator) on bottom sheets. */
+/** The two steps that ask first: turning the account off, and resetting the sign-in. */
 function StaffUserConfirmSheets({
   user,
   actions,
@@ -120,9 +126,9 @@ function StaffUserConfirmSheets({
         open={confirm === "disable"}
         onClose={close}
         destructive
-        title={`Disable ${user.name}?`}
-        description="They lose access to the workspace immediately. You can enable the account again later."
-        confirmLabel="Disable account"
+        title={`Turn off ${user.name}’s account?`}
+        description="They’re signed out on every device straight away. You can turn the account back on later."
+        confirmLabel="Turn the account off"
         loading={statusPending}
         onConfirm={disable}
         testID="confirm-disable"
@@ -131,9 +137,9 @@ function StaffUserConfirmSheets({
         open={confirm === "reset"}
         onClose={close}
         destructive
-        title="Reset authenticator?"
-        description={`${user.name} is signed out everywhere, their password, authenticator and recovery codes are cleared, and we email them a new invitation to set them up again.`}
-        confirmLabel="Reset authenticator"
+        title={`Reset ${user.name}’s sign-in?`}
+        description="They’re signed out on every device, and their password, code and recovery codes are cleared. We email them a new invite to set them up again."
+        confirmLabel="Reset their sign-in"
         loading={resetPending}
         onConfirm={resetAuthenticator}
         testID="confirm-reset"
@@ -143,9 +149,9 @@ function StaffUserConfirmSheets({
 }
 
 /**
- * The Super-Admin management actions on a staff user's record (TW-90): enable or disable the account,
- * resend a pending invitation, and reset the authenticator (forcing re-enrolment). Destructive steps
- * confirm on a sheet; every outcome is a toast. Role assignment is the next slice.
+ * What a Super Admin can do about a person's sign-in (Admin-People): invite again, turn the account off
+ * or back on, and reset the code when a phone is lost. Turning off and resetting ask first; each outcome
+ * is a toast.
  *
  *   <StaffUserActions user={user} />
  */
@@ -153,9 +159,8 @@ export function StaffUserActions({ user }: { readonly user: StaffUserView }) {
   const actions = useStaffUserActions(user);
   const { setConfirm, statusPending, reinvitePending, enable, resend } = actions;
   return (
-    <Card className="md:p-6" testID="staff-user-actions">
-      <Stack gap={3.5}>
-        <Text variant="subheading">Manage</Text>
+    <Panel title="Their sign-in" testID="staff-user-actions">
+      <Stack gap={2}>
         <StatusAction
           user={user}
           onDisable={() => setConfirm("disable")}
@@ -165,16 +170,16 @@ export function StaffUserActions({ user }: { readonly user: StaffUserView }) {
         />
         {user.mfaEnabled ? (
           <Button
-            variant="destructive"
+            variant="secondary"
             fullWidth
             onPress={() => setConfirm("reset")}
             testID="reset-authenticator"
           >
-            Reset authenticator
+            Reset their sign-in
           </Button>
         ) : null}
       </Stack>
       <StaffUserConfirmSheets user={user} actions={actions} />
-    </Card>
+    </Panel>
   );
 }

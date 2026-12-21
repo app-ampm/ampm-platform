@@ -39,17 +39,17 @@ interface QuestionFieldsProps {
   readonly errors: QuestionErrors | null;
 }
 
-/** The options, one per line, for a question answered by picking. */
+/** The answers to pick from, one on each line. */
 function OptionsField({ draft, patch, errors }: QuestionFieldsProps) {
   if (!isChoiceKind(draft.kind)) return null;
   return (
     <Input
-      label="Options"
+      label="Answers to pick from"
       required
       multiline
       value={draft.options}
       onChangeText={(options) => patch({ options })}
-      helpText="One per line"
+      helpText="One on each line"
       errorText={errors?.options}
       testID="question-options"
     />
@@ -68,7 +68,7 @@ function QuestionFields({ draft, patch, errors }: QuestionFieldsProps) {
         testID="question-label"
       />
       <Select<QuestionKind>
-        label="Answered as"
+        label="How it’s answered"
         value={draft.kind}
         options={KIND_OPTIONS}
         onChange={(kind) => patch({ kind })}
@@ -76,10 +76,10 @@ function QuestionFields({ draft, patch, errors }: QuestionFieldsProps) {
       />
       <OptionsField draft={draft} patch={patch} errors={errors} />
       <Input
-        label="Help for Sales"
+        label="A tip for whoever asks"
         value={draft.help}
         onChangeText={(help) => patch({ help })}
-        helpText="Optional, shown under the question"
+        helpText="Shown under the question. You can leave it empty."
         errorText={errors?.help}
         testID="question-help"
       />
@@ -109,7 +109,7 @@ export function QuestionSheet({ target, takenKeys, onDone, onClose }: QuestionSh
     <Sheet
       open={target !== null}
       onClose={onClose}
-      title={target?.question ? "Edit question" : "Add question"}
+      title={target?.question ? "Change the question" : "Add a question"}
       testID="question-sheet"
       footer={
         <Button fullWidth onPress={done} testID="question-done">

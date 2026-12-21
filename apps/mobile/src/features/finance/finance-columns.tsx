@@ -1,33 +1,76 @@
 import { clientAmount, type SubscriptionReportRow } from "@ampm/core";
-import { MoneyText, Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { MoneyText, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
 
 import { subscriptionStatusLabel, subscriptionStatusTone } from "../accounts/accounts.format";
 import { financeDay, lastAttemptLabel, type FinanceTab } from "./finance.format";
 
 type Column = DataTableColumn<SubscriptionReportRow>;
 
-/** The account, and the plan under it: the row's lead, which a phone's stacked row opens with. */
-const ACCOUNT: Column = {
+export interface FinanceColumnsAt {
+  readonly now: Date;
+  /** From 1024, where the columns have room to breathe. */
+  readonly isDesktop: boolean;
+}
+
+const from = (isDesktop: boolean): Column => ({
   key: "account",
-  header: "Account",
-  width: 180,
+  header: "From",
+  width: isDesktop ? 220 : 150,
   grow: true,
   render: (row) => (
-    <Stack gap={1}>
-      <Text variant="body" weight="semibold" numberOfLines={1}>
-        {row.accountName}
-      </Text>
-      <Text variant="bodySmall" tone="muted" numberOfLines={1}>
-        {row.planName}
-      </Text>
-    </Stack>
+    <Text weight="bold" numberOfLines={2}>
+      {row.accountName}
+    </Text>
   ),
+});
+
+const plan = (isDesktop: boolean): Column => ({
+  key: "plan",
+  header: "For",
+  width: isDesktop ? 200 : 120,
+  grow: isDesktop,
+  render: (row) => <Text numberOfLines={2}>{row.planName}</Text>,
+});
+
+/** A day column: the day, or a dash while the plan has none. */
+function day(
+  key: string,
+  header: string,
+  width: number,
+  isoOf: (row: SubscriptionReportRow) => string | null,
+  now: Date,
+): Column {
+  return {
+    key,
+    header,
+    width,
+    render: (row) => {
+      const iso = isoOf(row);
+      return <Text className="tabular-nums">{iso ? financeDay(iso, now) : "—"}</Text>;
+    },
+  };
+}
+
+/** The plan's price: what a payment records, a client-facing amount. */
+const AMOUNT: Column = {
+  key: "amount",
+  header: "Amount",
+  width: 110,
+  align: "end",
+  render: (row) => <MoneyText amount={clientAmount(row.amount.minor)} weight="extrabold" />,
 };
+
+const lastTry = (isDesktop: boolean): Column => ({
+  key: "last-payment",
+  header: "Last try",
+  width: isDesktop ? 200 : 120,
+  render: (row) => <Text numberOfLines={3}>{lastAttemptLabel(row)}</Text>,
+});
 
 const STATUS: Column = {
   key: "status",
-  header: "Status",
-  width: 120,
+  header: "Now",
+  width: 130,
   render: (row) => (
     <StatusChip
       label={subscriptionStatusLabel(row.status)}
@@ -37,62 +80,26 @@ const STATUS: Column = {
   ),
 };
 
-const LAST_ATTEMPT: Column = {
-  key: "last-payment",
-  header: "Last payment",
-  width: 150,
-  render: (row) => (
-    <Text variant="bodySmall" tone="body" numberOfLines={1}>
-      {lastAttemptLabel(row)}
-    </Text>
-  ),
-};
-
-/** A day column: the value, or a dash when the subscription has none yet. */
-function dayColumn(
-  key: string,
-  header: string,
-  width: number,
-  day: (row: SubscriptionReportRow) => string | null,
-) {
-  return {
-    key,
-    header,
-    width,
-    render: (row: SubscriptionReportRow) => {
-      const iso = day(row);
-      return (
-        <Text variant="data" tone="body">
-          {iso ? financeDay(iso) : "—"}
-        </Text>
-      );
-    },
-  } satisfies Column;
-}
-
-/** The plan's price: the sum a manual payment records, a client-facing amount. */
-const AMOUNT: Column = {
-  key: "amount",
-  header: "Amount",
-  width: 110,
-  align: "end",
-  render: (row) => <MoneyText amount={clientAmount(row.amount.minor)} variant="data" />,
-};
-
-const WAITING_SINCE = dayColumn("waiting", "Waiting since", 130, (row) => row.createdAt);
-const STARTED = dayColumn("started", "Started", 110, (row) => row.startsAt);
-const ENDS = dayColumn("ends", "Ends", 110, (row) => row.endsAt);
-
-// Each tab's widths add up to at most 570, inside the card at 768 beside the collapsed rail (where the
-// payments panel sits below the table); from 1024 the Account column takes the spare width.
-const COLUMNS: Record<FinanceTab, readonly Column[]> = {
-  awaiting: [ACCOUNT, LAST_ATTEMPT, WAITING_SINCE, AMOUNT],
-  active: [ACCOUNT, STARTED, ENDS, AMOUNT],
-  expiring: [ACCOUNT, STARTED, ENDS, AMOUNT],
-  all: [ACCOUNT, STATUS, STARTED, AMOUNT],
-};
-
-/** The report table's columns for a tab: what Finance needs to act on that view. */
-export function financeColumns(tab: FinanceTab): readonly Column[] {
-  return COLUMNS[tab];
+/**
+ * The table's columns for a view: what Finance needs to act on it. Each view's widths add up to at most
+ * 600, inside the card at 768 beside the folded menu.
+ *
+ *   <DataTable columns={financeColumns("awaiting", { now: new Date(), isDesktop })} … />
+ */
+export function financeColumns(
+  tab: FinanceTab,
+  { now, isDesktop }: FinanceColumnsAt,
+): readonly Column[] {
+  const lead = [from(isDesktop), plan(isDesktop)];
+  const width = isDesktop ? 150 : 100;
+  const began = day("started", "Began", width, (row) => row.startsAt, now);
+  const ends = day("ends", "Ends", width, (row) => row.endsAt, now);
+  if (tab === "awaiting") {
+    const since = day("waiting", "Since", width, (row) => row.createdAt, now);
+    return [...lead, since, AMOUNT, lastTry(isDesktop)];
+  }
+  if (tab === "all") {
+    return isDesktop ? [...lead, began, ends, AMOUNT, STATUS] : [...lead, AMOUNT, STATUS];
+  }
+  return [...lead, began, ends, AMOUNT];
 }

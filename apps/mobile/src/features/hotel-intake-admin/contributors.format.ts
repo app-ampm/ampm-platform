@@ -1,5 +1,4 @@
 import {
-  formatDay,
   hotelIntakeContributorCorrection,
   hotelIntakeContributorMask,
   isAppError,
@@ -10,8 +9,8 @@ import {
 import type { StatusTone } from "@ampm/ui";
 
 /*
- * The words of the Super Admin's contributor tool (Slice 14d, D-201): a contributor's state, the row's
- * spoken summary, the export's file name, the correction a draft makes and what masking cleared.
+ * The words of the Hotel contributors page (Slice 14d, D-201): where someone stands, the row's spoken
+ * summary, the export's file name, the correction a draft makes and what clearing took away.
  */
 
 /** Where a contributor stands: masked for good, removed from the request, or on it. */
@@ -24,15 +23,15 @@ export function contributorState(contributor: HotelIntakeContributor): Contribut
 }
 
 const STATE_LABEL: Record<ContributorState, string> = {
-  masked: "Masked",
-  removed: "Removed",
-  active: "On the request",
+  masked: "Cleared",
+  removed: "Taken off",
+  active: "On the form",
 };
 
 const STATE_TONE: Record<ContributorState, StatusTone> = {
   masked: "neutral",
   removed: "neutral",
-  active: "success",
+  active: "info",
 };
 
 export function contributorStateLabel(state: ContributorState): string {
@@ -43,19 +42,26 @@ export function contributorStateTone(state: ContributorState): StatusTone {
   return STATE_TONE[state];
 }
 
-/** A masked contributor's name, which the record no longer holds. */
-export const MASKED_NAME = "Masked contributor";
+/** What stands for the name once someone's details are cleared. */
+export const MASKED_NAME = "Details cleared";
 
 /** The name to show: the record's, or what masking left. */
 export function contributorName(contributor: HotelIntakeContributor): string {
   return contributor.maskedAt ? MASKED_NAME : contributor.fullName;
 }
 
+/** The form someone filled in, by its number; a test one says so. */
+export function requestName(
+  contributor: Pick<HotelIntakeContributor, "reference" | "isTest">,
+): string {
+  return contributor.isTest ? `${contributor.reference}, a test` : contributor.reference;
+}
+
 /**
  * A contributor's row read as one phrase.
  *
  * @example
- * contributorSummary(row); // "Asha Rao, Front office manager, Hotel Lake View, HIR-0042, On the request"
+ * contributorSummary(row); // "Asha Rao, Front office manager, Hotel Lake View, HIR-0042, On the form"
  */
 export function contributorSummary(contributor: HotelIntakeContributor): string {
   const parts = [contributorName(contributor), contributor.designation, contributor.hotelName];
@@ -126,11 +132,6 @@ export function maskedText(cleared: HotelIntakeContributorMasked["cleared"]): st
     `${plural(cleared.corrections, "correction", "corrections")} and ` +
     `${plural(cleared.changes, "change", "changes")}`
   );
-}
-
-/** A moment as a day, or a dash when there is none. */
-export function dayOrDash(iso: string | null): string {
-  return iso ? formatDay(iso) : "—";
 }
 
 /** A correction's errors, by field. */

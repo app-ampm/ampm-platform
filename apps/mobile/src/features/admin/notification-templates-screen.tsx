@@ -4,170 +4,159 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useNotificationTemplates, useStaffAccess } from "@ampm/api-client";
 import type { NotificationTemplates } from "@ampm/core";
 import {
-  Card,
-  DataTable,
+  Columns,
   EmptyState,
+  FilterChip,
   QueryErrorState,
+  Row,
   Screen,
-  ScreenHeader,
-  Skeleton,
   Stack,
-  Text,
-  type DataTableColumn,
+  useLayoutAt,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { AdminSectionNav } from "./admin-section-nav";
+import { MessageList } from "./message-list";
+import { MESSAGE_AREAS, type MessageArea } from "./message-names";
+import { MessagePanel } from "./message-panel";
 import { NotificationTemplateDetailSheet } from "./notification-template-detail-sheet";
 import { NotificationTemplateEditSheet } from "./notification-template-edit-sheet";
-import {
-  notificationTemplateLabel,
-  templateChannelsSummary,
-  templateSummary,
-  type TemplateEntry,
-} from "./notification-templates.format";
+import { templateEntries, type TemplateEntry } from "./notification-templates.format";
+import { RowsLoading } from "./rows-loading";
+import { SettingsHeader } from "./settings-header";
 
-/** The capability a Super Admin needs to edit templates; Finance may read them but not write. */
+/** The capability a Super Admin needs to change a message; Finance may read them but not write. */
 const CONFIG_UPDATE_PERMISSION = "admin.configurations.update";
 
-/** The templates record as sorted, keyed rows for the table (stable order by template key). */
-function toEntries(templates: NotificationTemplates): TemplateEntry[] {
-  return Object.entries(templates)
-    .map(([key, template]) => ({ key, template }))
-    .sort((a, b) => a.key.localeCompare(b.key));
+type AreaChoice = MessageArea | "all";
+
+interface AreaChipsProps {
+  readonly templates: NotificationTemplates;
+  readonly area: AreaChoice;
+  readonly onArea: (area: AreaChoice) => void;
 }
 
-const COLUMNS: DataTableColumn<TemplateEntry>[] = [
-  {
-    key: "template",
-    header: "Template",
-    width: 200,
-    grow: true,
-    render: (entry) => (
-      <Text variant="bodySmall" numberOfLines={1}>
-        {notificationTemplateLabel(entry.key)}
-      </Text>
-    ),
-  },
-  {
-    key: "channels",
-    header: "Channels",
-    width: 180,
-    render: (entry) => (
-      <Text variant="bodySmall" tone="muted">
-        {templateChannelsSummary(entry.template)}
-      </Text>
-    ),
-  },
-];
-
-function templatesEyebrow(templates: NotificationTemplates | undefined): string {
-  if (!templates) return "Admin console";
-  return `Templates · ${Object.keys(templates).length}`;
-}
-
-function TemplatesLoading() {
+/** The groups that have a message in them, with how many each has. */
+function AreaChips({ templates, area, onArea }: AreaChipsProps) {
+  const areas = [{ area: "all", label: "All messages" } as const, ...MESSAGE_AREAS]
+    .map((option) => ({ ...option, count: templateEntries(templates, option.area).length }))
+    .filter((option) => option.count > 0);
   return (
-    <Stack gap={2} testID="notification-templates-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
+    <Row gap={2} wrap testID="template-areas">
+      {areas.map((option) => (
+        <FilterChip
+          key={option.area}
+          label={option.label}
+          count={option.count}
+          selected={area === option.area}
+          onPress={() => onArea(option.area)}
+          testID={`template-area-${option.area}`}
+        />
+      ))}
+    </Row>
+  );
+}
+
+interface MessagesProps {
+  readonly templates: NotificationTemplates;
+  readonly canEdit: boolean;
+}
+
+/** The list, the open message beside it at a desk or in a sheet, and the editor. */
+function Messages({ templates, canEdit }: MessagesProps) {
+  const isSplit = useLayoutAt("lg");
+  const [area, setArea] = useState<AreaChoice>("all");
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [editing, setEditing] = useState<TemplateEntry | null>(null);
+  const entries = templateEntries(templates, area);
+  const open = entries.find((entry) => entry.key === openKey);
+  const beside = isSplit ? (open ?? entries[0]) : undefined;
+  const edit = (entry: TemplateEntry | undefined) =>
+    canEdit && entry
+      ? () => {
+          setEditing(entry);
+          if (!isSplit) setOpenKey(null);
+        }
+      : undefined;
+  return (
+    <Stack gap={4.5}>
+      <AreaChips templates={templates} area={area} onArea={setArea} />
+      <Columns align="start" ratios={[1, 1.04]}>
+        <MessageList
+          entries={entries}
+          openKey={beside?.key}
+          onOpen={(entry) => setOpenKey(entry.key)}
+        />
+        {beside ? <MessagePanel entry={beside} onEdit={edit(beside)} /> : null}
+      </Columns>
+      <NotificationTemplateDetailSheet
+        entry={isSplit ? null : (open ?? null)}
+        onClose={() => setOpenKey(null)}
+        onEdit={edit(open)}
+      />
+      <NotificationTemplateEditSheet
+        entry={editing}
+        allTemplates={templates}
+        onClose={() => setEditing(null)}
+      />
     </Stack>
   );
 }
 
-interface BodyProps {
-  readonly templates: UseQueryResult<NotificationTemplates>;
-  readonly onOpen: (entry: TemplateEntry) => void;
-}
-
-function TemplatesBody({ templates, onOpen }: BodyProps) {
+function TemplatesBody({ query }: { readonly query: UseQueryResult<NotificationTemplates> }) {
   const goToSignIn = useGoToSignIn();
-  if (templates.isPending) return <TemplatesLoading />;
-  if (templates.isError) {
+  const canEdit = useStaffAccess().holds(CONFIG_UPDATE_PERMISSION);
+  if (query.isPending) return <RowsLoading testID="notification-templates-loading" />;
+  if (query.isError) {
     return (
       <QueryErrorState
-        error={templates.error}
-        onRetry={() => void templates.refetch()}
+        error={query.error}
+        onRetry={() => void query.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to view templates",
+          title: "Sign in to see the messages",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
     );
   }
-  const entries = toEntries(templates.data);
-  if (entries.length === 0) {
+  if (Object.keys(query.data).length === 0) {
     return (
       <EmptyState
-        title="No templates yet"
-        description="The message templates the platform sends on each channel appear here."
+        title="No messages yet"
+        description="The words of every message AMPM sends show here."
       />
     );
   }
-  return (
-    <Card padding="sm" testID="notification-templates-table">
-      <DataTable
-        columns={COLUMNS}
-        rows={entries}
-        keyExtractor={(entry) => entry.key}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={(entry) => templateSummary(entry.key, entry.template)}
-      />
-    </Card>
-  );
+  return <Messages templates={query.data} canEdit={canEdit} />;
 }
 
 export interface NotificationTemplatesScreenProps {
+  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
 }
 
 /**
- * The notification templates (TW-94): the per-channel message bodies the platform sends — email,
- * SMS, WhatsApp and push — one row per `templateKey`. Tap a row to read the full content and the
- * `{{variables}}` it fills; a Super Admin can edit it from there. The server is the gate — reads by
- * `admin.configurations.read` (Super Admin and Finance), edits by `admin.configurations.update` (Super
- * Admin). Finance sees no Edit action.
+ * The messages AMPM sends (Admin-Messages, TW-94): each one's words, how it goes out and when. At a desk
+ * the open message stands beside the list; below it opens in a sheet. The Super Admin changes the words;
+ * Finance reads them (the server decides, by `admin.configurations.read` and `.update`).
  *
  *   <NotificationTemplatesScreen tabBar={<AppTabBar />} />
  */
 export function NotificationTemplatesScreen({ tabBar }: NotificationTemplatesScreenProps) {
   const templates = useNotificationTemplates();
-  const canEdit = useStaffAccess().holds(CONFIG_UPDATE_PERMISSION);
-  const [selected, setSelected] = useState<TemplateEntry | null>(null);
-  const [editing, setEditing] = useState<TemplateEntry | null>(null);
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          eyebrow={templatesEyebrow(templates.data)}
-          title="Notification templates"
-          actions={<AdminSectionNav current="notification-templates" />}
+        <SettingsHeader
+          title="Messages we send"
+          subtitle="Written once here, sent by AMPM at the right moment"
         />
       }
     >
-      <TemplatesBody templates={templates} onOpen={setSelected} />
-      <NotificationTemplateDetailSheet
-        entry={selected}
-        onClose={() => setSelected(null)}
-        onEdit={
-          canEdit && selected !== null
-            ? () => {
-                setEditing(selected);
-                setSelected(null);
-              }
-            : undefined
-        }
-      />
-      <NotificationTemplateEditSheet
-        entry={editing}
-        allTemplates={templates.data ?? {}}
-        onClose={() => setEditing(null)}
-      />
+      <TemplatesBody query={templates} />
     </Screen>
   );
 }

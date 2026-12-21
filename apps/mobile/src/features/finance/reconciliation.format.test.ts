@@ -50,35 +50,35 @@ const ITEM: ReconciliationItemView = {
   resolvedByName: null,
 };
 
-describe("reconciliation format (D-239)", () => {
-  it("names the account, else what the gateway moved", () => {
+describe("Check against the bank, in words (D-239)", () => {
+  it("names the client, else what the payment company moved", () => {
     expect(itemTitle(ITEM)).toBe("Kapoor wedding");
     expect(itemTitle({ ...ITEM, payment: null, line: { ...LINE, lineType: "refund" } })).toBe(
-      "Refund with no AMPM payment",
+      "Money back, not in AMPM",
     );
   });
 
   it("shows both sides and the order to look up", () => {
-    expect(itemAmounts(ITEM)).toBe("Settled ₹4,500 · AMPM ₹4,999 Succeeded");
+    expect(itemAmounts(ITEM)).toBe("Sent to the bank: ₹4,500. In AMPM: ₹4,999, paid");
     expect(itemReference(ITEM)).toBe("Order order_1");
     expect(itemReference({ ...ITEM, payment: null, line: { ...LINE, orderId: null } })).toBe(
       "Transaction pay_1",
     );
   });
 
-  it("marks open findings and how closed ones ended", () => {
+  it("marks what is still open, and says how the rest ended", () => {
     expect(itemTone(ITEM)).toBe("danger");
     expect(itemTone({ ...ITEM, kind: "not_settled" })).toBe("warning");
     expect(itemTone({ ...ITEM, status: "resolved" })).toBe("neutral");
     const resolved = { ...ITEM, status: "resolved" as const, resolvedAt: ITEM.detectedAt };
-    expect(itemWhen({ ...resolved, resolvedByName: "Farah" })).toMatch(/^Resolved .+ by Farah$/);
+    expect(itemWhen({ ...resolved, resolvedByName: "Farah" })).toMatch(/^Sorted on .+ by Farah$/);
   });
 
-  it("summarises matching and a run", () => {
+  it("says how much matched and what a check found", () => {
     const summary = { ...SUMMARY, linesLast30Days: 14, matchedLast30Days: 12 };
-    expect(matchedCaption(summary)).toBe("12 of 14 lines matched in 30 days");
+    expect(matchedCaption(summary)).toBe("12 of 14 payments matched in the last 30 days.");
     expect(runToast({ newLines: 3, newItems: 1, failedDays: 1 })).toBe(
-      "3 new lines, 1 new finding; 1 day could not be read",
+      "3 new payments read, 1 to look at. We couldn’t read 1 day.",
     );
   });
 });

@@ -46,6 +46,21 @@ describe("DataTable", () => {
     expect(screen.getByText("7")).toBeOnTheScreen();
   });
 
+  it("wraps a long name in the growing column, so the last column stays in the card", async () => {
+    const [name, count] = COLUMNS as [DataTableColumn<Row>, DataTableColumn<Row>];
+    await renderWithProviders(
+      <DataTable
+        columns={[{ ...name, grow: true }, count]}
+        rows={ROWS}
+        keyExtractor={(row) => row.id}
+      />,
+    );
+    const classesAround = (words: string) =>
+      String(screen.getByText(words).parent?.props.className ?? "").split(" ");
+    expect(classesAround("Alpha")).toEqual(expect.arrayContaining(["w-0", "min-w-full"]));
+    expect(classesAround("3")).not.toContain("w-0");
+  });
+
   it("calls onRowPress with the row when a row is pressed", async () => {
     const onRowPress = jest.fn();
     await renderWithProviders(

@@ -5,7 +5,7 @@ import { AuditLogScreen } from "./audit-log-screen";
 import { auditEventFixture, ok, renderWithApi, type FetchFn } from "./admin.test-utils";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
 }));
 
 jest.mock("./download-csv", () => ({ downloadCsv: jest.fn(() => true) }));
@@ -55,51 +55,43 @@ function logFetch(urls: string[]): FetchFn {
 
 async function renderLog(urls: string[] = []): Promise<void> {
   await renderWithApi(<AuditLogScreen />, logFetch(urls));
-  await screen.findByText("Update");
+  await screen.findByText("Changed a colleague’s account");
 }
 
 beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("AuditLogScreen filters from 768", () => {
-  it("keeps the filters at fixed widths on one row, Export closing it at the right", async () => {
+describe("AuditLogScreen from 768", () => {
+  it("sets the history as a table: when, who, what they did, what changed", async () => {
     await renderLog();
-    const row = screen.getByTestId("audit-filters");
-    expect(row.props.className).toContain("items-end");
-    const exportButton = within(row).getByTestId("audit-export");
-    expect(exportButton.props.className).toContain("ml-auto");
-    // The row's children in order: the date range, the action and Export.
-    const [range, action] = row.children.map((child) =>
-      typeof child === "string" ? "" : String(child.props.className),
-    );
-    expect(range).toContain("md:w-64 md:flex-none");
-    expect(action).toContain("md:w-48 md:flex-none");
+    const table = within(screen.getByTestId("audit-table"));
+    for (const header of ["When", "Who", "What they did", "What changed"]) {
+      expect(table.getByText(header)).toBeOnTheScreen();
+    }
   });
 
-  it("gives Export its own line on a phone, the filters sharing the width", async () => {
-    mockWindow.width = 390;
+  it("puts the dates at the end of the row of views, and Download in the header", async () => {
     await renderLog();
     const row = screen.getByTestId("audit-filters");
+    expect(row.props.className).toContain("md:flex-row");
+    expect(within(row).getByTestId("audit-action")).toBeOnTheScreen();
+    expect(within(row).getByTestId("audit-range")).toBeOnTheScreen();
     expect(within(row).queryByTestId("audit-export")).toBeNull();
-    expect(screen.getByTestId("audit-export")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("audit-export")).toHaveLength(1);
   });
 });
 
 describe("AuditLogScreen across 768", () => {
-  it("keeps the chosen action when the window widens, and exports with it", async () => {
+  it("keeps the chosen view when the window widens, and downloads with it", async () => {
     mockWindow.width = 390;
     const urls: string[] = [];
     await renderLog(urls);
-    await fireEvent.press(screen.getByTestId("audit-action"));
     await fireEvent.press(screen.getByTestId("audit-action-option-delete"));
     await resizeTo(1440);
-    expect(
-      within(screen.getByTestId("audit-filters")).getByTestId("audit-export"),
-    ).toBeOnTheScreen();
-    expect(within(screen.getByTestId("audit-filters")).getByText("Delete")).toBeOnTheScreen();
+    expect(screen.getByTestId("audit-action-option-delete")).toBeSelected();
     await fireEvent.press(screen.getByTestId("audit-export"));
-    expect(await screen.findByText("Exported 1 events")).toBeOnTheScreen();
+    expect(await screen.findByText("Downloaded 1 row")).toBeOnTheScreen();
     expect(urls.find((url) => url.includes("/admin/audit-events/export"))).toContain(
       "action=delete",
     );

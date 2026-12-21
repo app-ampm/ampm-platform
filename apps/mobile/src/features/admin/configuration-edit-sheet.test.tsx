@@ -32,7 +32,7 @@ describe("ConfigurationEditSheet", () => {
     );
     await fireEvent.changeText(await screen.findByTestId("config-field-staffMinutes"), "600");
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Setting saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({ value: { ...idleValue, staffMinutes: 600 } });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -50,7 +50,7 @@ describe("ConfigurationEditSheet", () => {
     // Zero fails the schema's `.positive()`; the editor shows it inline before any request.
     await fireEvent.changeText(await screen.findByTestId("config-field-staffMinutes"), "0");
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Must be at least 1")).toBeOnTheScreen();
+    expect(await screen.findByText("This has to be 1 or more")).toBeOnTheScreen();
     expect(captured.put).toBeUndefined();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -58,11 +58,11 @@ describe("ConfigurationEditSheet", () => {
   it("shows an error and stays open when the save fails on the server", async () => {
     const onClose = await renderSheet(routedFetch({ [IDLE_PATH]: () => failure("internal", 500) }));
     await fireEvent.press(await screen.findByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Could not save the setting")).toBeOnTheScreen();
+    expect(await screen.findByText("We couldn’t save the rule")).toBeOnTheScreen();
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("edits a feature-flag map — toggling one off and adding another — then saves the record", async () => {
+  it("switches one feature on trial off, adds another, and saves them all", async () => {
     const captured: Captured = {};
     await renderSheet(
       routedFetch({
@@ -77,7 +77,7 @@ describe("ConfigurationEditSheet", () => {
     await fireEvent.changeText(screen.getByTestId("config-flag-name"), "gamma");
     await fireEvent.press(screen.getByTestId("config-flag-add"));
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Setting saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({ value: { beta: false, gamma: true } });
   });
 
@@ -94,7 +94,7 @@ describe("ConfigurationEditSheet", () => {
     );
     await fireEvent.press(await screen.findByTestId("config-option-site_visit"));
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Setting saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({
       value: { chargeableServiceKeys: ["negotiation", "site_visit"] },
     });
@@ -116,7 +116,7 @@ describe("ConfigurationEditSheet", () => {
     );
     await fireEvent.press(await screen.findByTestId("config-option-negotiation"));
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Setting saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({ value: { chargeableServiceKeys: ["site_visit"] } });
   });
 
@@ -133,7 +133,7 @@ describe("ConfigurationEditSheet", () => {
     );
     await fireEvent.press(await screen.findByTestId("config-flag-remove-legacy"));
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Setting saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({ value: { beta: true } });
   });
 
@@ -141,13 +141,13 @@ describe("ConfigurationEditSheet", () => {
     await renderSheet(routedFetch({ [IDLE_PATH]: () => ok({ key: IDLE_KEY, value: idleValue }) }));
     await fireEvent.changeText(await screen.findByTestId("config-field-staffMinutes"), "0");
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Must be at least 1")).toBeOnTheScreen();
+    expect(await screen.findByText("This has to be 1 or more")).toBeOnTheScreen();
     // Correcting the value drops the stale message straight away, without pressing Save again.
     await fireEvent.changeText(screen.getByTestId("config-field-staffMinutes"), "600");
-    expect(screen.queryByText("Must be at least 1")).toBeNull();
+    expect(screen.queryByText("This has to be 1 or more")).toBeNull();
   });
 
-  it("keeps the New flag field when the name already exists (no false 'added')", async () => {
+  it("keeps the name typed when a feature already has it, so it never looks added", async () => {
     await renderSheet(
       routedFetch({
         "/admin/configurations/feature.flags": () => ok({ key: "feature.flags", value: {} }),
@@ -182,13 +182,11 @@ describe("ConfigurationEditSheet", () => {
       { key: "hotel_form.policy", value },
     );
     await fireEvent.press(await screen.findByTestId("config-field-mode"));
-    expect(
-      await screen.findByText("Only requests marked as tests reach a hotel."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Only forms marked as tests reach a hotel.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("config-field-mode-option-test_only"));
     await fireEvent.changeText(screen.getByTestId("config-field-replyTo"), "desk@ampm.example");
     await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
-    expect(await screen.findByText("Setting saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({
       value: { ...value, mode: "test_only", replyTo: "desk@ampm.example" },
     });
