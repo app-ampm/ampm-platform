@@ -21,6 +21,10 @@ export const STAFF_USER_ID = "018f0000-0000-7000-8000-0000000005a1";
 export const SECOND_STAFF_USER_ID = "018f0000-0000-7000-8000-0000000005a2";
 const CREATED_AT = "2026-10-01T09:00:00Z";
 
+/** A moment in November 2026 on the machine's own clock, so a page says the same time in any zone. */
+const inNovember = (day: number, hour: number, second = 0): string =>
+  new Date(2026, 10, day, hour, 0, second).toISOString();
+
 /** An active Super Admin with an authenticator enrolled; override for the other states. */
 export function staffUserFixture(overrides: Partial<StaffUserView> = {}): StaffUserView {
   return {
@@ -30,7 +34,7 @@ export function staffUserFixture(overrides: Partial<StaffUserView> = {}): StaffU
     phone: "+919900000000",
     status: "active",
     mfaEnabled: true,
-    lastLoginAt: "2026-11-02T08:30:00Z",
+    lastLoginAt: inNovember(2, 14),
     roles: ["super_admin"],
     // Empty, as from an API older than the field: the directory then names system roles from the codes.
     roleNames: [],
@@ -103,7 +107,7 @@ export function auditEventFixture(overrides: Partial<AuditEventView> = {}): Audi
     after: { status: "active" },
     ipAddress: "203.0.113.4",
     requestId: "req_abc123",
-    occurredAt: "2026-11-05T12:30:00Z",
+    occurredAt: inNovember(5, 18),
     ...overrides,
   };
 }
@@ -117,9 +121,9 @@ export function notificationFixture(overrides: Partial<NotificationView> = {}): 
     status: "delivered",
     entityType: "client_account",
     entityId: STAFF_USER_ID,
-    createdAt: "2026-11-05T12:30:00Z",
-    sentAt: "2026-11-05T12:30:05Z",
-    deliveredAt: "2026-11-05T12:30:09Z",
+    createdAt: inNovember(5, 18),
+    sentAt: inNovember(5, 18, 5),
+    deliveredAt: inNovember(5, 18, 9),
     ...overrides,
   };
 }

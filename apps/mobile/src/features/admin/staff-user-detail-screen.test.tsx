@@ -1,3 +1,4 @@
+import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { StaffUserDetailScreen } from "./staff-user-detail-screen";
 import {
@@ -30,6 +31,7 @@ async function renderDetail(fetchImpl?: FetchFn): Promise<void> {
 }
 
 beforeEach(() => {
+  setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 390;
 });
 

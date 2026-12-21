@@ -48,9 +48,10 @@ describe("admin.format", () => {
   });
 
   it("says when they were last here, or 'Never' when they have not signed in", () => {
-    const now = new Date("2026-11-02T12:00:00Z");
+    const now = new Date(2026, 10, 2, 17, 30);
+    const earlier = new Date(2026, 10, 2, 14, 0).toISOString();
     expect(lastHereLabel(null, now)).toBe("Never");
-    expect(lastHereLabel("2026-11-02T08:30:00Z", now)).toBe("Today, 14:00");
+    expect(lastHereLabel(earlier, now)).toBe("Today, 14:00");
   });
 
   it("says whether they sign in with a code, in gold while it still has to be set up", () => {

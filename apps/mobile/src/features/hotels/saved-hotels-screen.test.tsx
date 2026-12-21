@@ -4,6 +4,7 @@ import { ME_QUERY_KEY } from "@ampm/api-client";
 import type { EntitlementModule, SavedHotelView } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
+import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HAVELI, PAVILION, SUBSCRIBER } from "./hotels-screen.fixtures";
 import {
@@ -53,7 +54,10 @@ function savedApi(
 
 const show = (fetchImpl: typeof fetch) => renderWithApi(<SavedHotelsScreen />, fetchImpl);
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  setToday("2026-12-21T06:30:00.000Z");
+  jest.clearAllMocks();
+});
 
 describe("SavedHotelsScreen (CP-06)", () => {
   it("lists each saved hotel as the search's card, which opens it", async () => {

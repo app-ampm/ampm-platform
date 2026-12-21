@@ -2,6 +2,7 @@ import type * as ReactModule from "react";
 
 import type { StaffUserView } from "@ampm/core";
 
+import { setToday } from "../../test/clock";
 import { act, fireEvent, screen, within } from "../../test/render";
 import { StaffUsersScreen } from "./staff-users-screen";
 import {
@@ -69,6 +70,7 @@ async function renderDirectory(): Promise<void> {
 }
 
 beforeEach(() => {
+  setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 1440;
   mockPush.mockClear();
 });

@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import type { StaffUserView } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
+import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { StaffUsersScreen } from "./staff-users-screen";
 import {
@@ -59,6 +60,7 @@ async function renderList(fetchImpl: FetchFn, tabBar?: ReactNode): Promise<void>
 }
 
 beforeEach(() => {
+  setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 390;
   mockPush.mockClear();
   mockReplace.mockClear();
