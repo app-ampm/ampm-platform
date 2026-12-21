@@ -11670,9 +11670,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/disk-check/disk-check.service.spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797865185.547106,
-    "ast_hash": "693e959aed0ad6445637ac453f27c31c",
+    "mtime": 1797876718.8948026,
+    "seen": 1797877079.299912,
+    "ast_hash": "505ef89357d10ac4af9166173ebfc03f",
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/disk-check/disk-check.service.ts": {
@@ -11682,9 +11682,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/admin/disk-check/disk-space.probe.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797865185.5471082,
-    "ast_hash": "ab0c88ccb81ca73eddd5bc7b61ac6117",
+    "mtime": 1797876718.8941414,
+    "seen": 1797877079.2999418,
+    "ast_hash": "fa93d3d6c0cad6d41b929e2ef725733e",
     "semantic_hash": ""
   },
   "apps/api/test/disk-check.e2e-spec.ts": {
@@ -24033,6 +24033,12 @@
     "mtime": 1797875934.6016278,
     "seen": 1797875970.912537,
     "ast_hash": "f87d2e3929baf5ffcba31bed97143c34",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/admin/disk-check/disk-space.probe.spec.ts": {
+    "mtime": 1797876705.0872817,
+    "seen": 1797877079.299941,
+    "ast_hash": "cfb85d8bfe025fa18eae3d0b9f45f17d",
     "semantic_hash": ""
   }
 }
