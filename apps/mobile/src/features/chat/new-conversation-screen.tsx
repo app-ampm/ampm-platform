@@ -7,6 +7,7 @@ import { isAppError } from "@ampm/core";
 import { Button, Callout, Card, Input, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
+import { FormGate } from "@/components/form-gate";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatSide } from "./chat-side";
@@ -103,12 +104,7 @@ function NewConversationFields({ form }: { readonly form: ReturnType<typeof useN
   );
 }
 
-/**
- * CP-42: start a conversation with AMPM (D-222): what it is about and the first message. Opened from a
- * hotel or an enquiry, it is about that one and starts from its name. A form screen: a way back, no tab
- * bar. At `/portal/chat/new`.
- */
-export function NewConversationScreen({ about }: { readonly about: ConversationAbout }) {
+function NewConversation({ about }: { readonly about: ConversationAbout }) {
   const router = useRouter();
   const { isWide, isDesktop } = useWindowClass();
   const form = useNewConversation(about);
@@ -144,5 +140,18 @@ export function NewConversationScreen({ about }: { readonly about: ConversationA
         {isDesktop ? <ChatSide /> : null}
       </View>
     </Screen>
+  );
+}
+
+/**
+ * CP-42: start a conversation with AMPM (D-222): what it is about and the first message. Opened from a
+ * hotel or an enquiry, it is about that one and starts from its name. Signed out, it asks for the
+ * sign-in first. A form screen: a way back, no tab bar. At `/portal/chat/new`.
+ */
+export function NewConversationScreen({ about }: { readonly about: ConversationAbout }) {
+  return (
+    <FormGate title="Ask AMPM" signInTitle="Sign in to write to AMPM">
+      <NewConversation about={about} />
+    </FormGate>
   );
 }

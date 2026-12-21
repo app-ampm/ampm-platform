@@ -15,10 +15,12 @@ import {
   Text,
 } from "@ampm/ui";
 
+import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
+import { ASKING_CLOSED } from "./consultancy.format";
 import { EnquiryPaperCard, EnquiryRow } from "./enquiry-card";
 import { isSettled } from "./enquiry.format";
 
@@ -99,6 +101,7 @@ function EnquiryList({ enquiries }: { readonly enquiries: Enquiries }) {
 
 function EnquiriesBody({ enquiries }: { readonly enquiries: Enquiries }) {
   const goToSignIn = useGoToSignIn();
+  const planNeeded = usePlanNeeded(ASKING_CLOSED);
   if (enquiries.isPending) return <EnquiriesLoading />;
   if (enquiries.isError)
     return (
@@ -107,6 +110,7 @@ function EnquiriesBody({ enquiries }: { readonly enquiries: Enquiries }) {
         onRetry={() => void enquiries.refetch()}
         onSignIn={goToSignIn}
         signIn={{ title: "Sign in to see your enquiries" }}
+        notFound={planNeeded}
       />
     );
   if (enquiries.items.length === 0) return <NoEnquiries />;

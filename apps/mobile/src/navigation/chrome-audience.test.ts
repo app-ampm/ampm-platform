@@ -1,4 +1,4 @@
-import { chromeAudience, isAudienceRoute, routeAudience } from "./chrome-audience";
+import { chromeAudience, homeInstead, isAudienceRoute, routeAudience } from "./chrome-audience";
 
 describe("chromeAudience", () => {
   it("draws the staff rail on the workspace's areas and their detail screens", () => {
@@ -27,6 +27,32 @@ describe("chromeAudience", () => {
     for (const path of ["/sign-in", "/activate", "/gallery", "/"]) {
       expect(chromeAudience(path, "staff")).toBeNull();
       expect(chromeAudience(path, "client")).toBeNull();
+    }
+  });
+});
+
+describe("homeInstead (D-266)", () => {
+  it("takes each audience off the other's pages to its own home", () => {
+    expect(homeInstead("/home", "client")).toBe("/portal");
+    expect(homeInstead("/leads/accounts", "demo")).toBe("/portal");
+    expect(homeInstead("/portal/plan", "staff")).toBe("/home");
+    expect(homeInstead("/hotels/saved", "staff")).toBe("/home");
+  });
+
+  it("takes a demo home from the pages only an account has", () => {
+    for (const path of ["/portal/plan", "/portal/chat/new", "/portal/wedding/details"])
+      expect(homeInstead(path, "demo")).toBe("/portal");
+    expect(homeInstead("/portal/plan", "client")).toBeNull();
+  });
+
+  it("leaves people where they are on their own pages and on everyone's", () => {
+    for (const path of ["/portal", "/portal/wedding", "/portal/requests", "/hotels/saved"])
+      expect(homeInstead(path, "demo")).toBeNull();
+    for (const path of ["/home", "/admin/audit", "/leads"])
+      expect(homeInstead(path, "staff")).toBeNull();
+    for (const path of ["/account", "/sign-in", "/gallery", "/"]) {
+      expect(homeInstead(path, "staff")).toBeNull();
+      expect(homeInstead(path, "client")).toBeNull();
     }
   });
 });

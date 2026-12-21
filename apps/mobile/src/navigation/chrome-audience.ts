@@ -2,7 +2,7 @@ import type { PrincipalType } from "@ampm/core";
 
 import { CLIENT_AREAS } from "./client-areas";
 import { audienceOf, isOnRoute, type Audience } from "./routes";
-import { STAFF_ROUTES } from "./staff-areas";
+import { STAFF_HOME, STAFF_ROUTES } from "./staff-areas";
 
 /** The workspace's routes (the areas and their detail screens), and the portal's. */
 const AUDIENCE_ROUTES: Record<Audience, readonly string[]> = {
@@ -18,6 +18,33 @@ const AUDIENCE_ROUTES: Record<Audience, readonly string[]> = {
 export function chromeAudience(pathname: string, principalType: PrincipalType): Audience | null {
   const audience = audienceOf(principalType);
   return AUDIENCE_ROUTES[audience].some((route) => isOnRoute(pathname, route)) ? audience : null;
+}
+
+/**
+ * The portal's pages a demo has nothing on: AMPM turns a demo into an account, so it has no plan to
+ * pay for, no wedding details and no chat (D-206, D-222). Its home says who to ask.
+ */
+const CLOSED_TO_A_DEMO: readonly string[] = [
+  "/portal/plan",
+  "/portal/chat",
+  "/portal/wedding/details",
+];
+
+/**
+ * Where a person goes instead of a page that is not theirs: their own home from the other audience's
+ * routes (an address typed or kept, a link meant for someone else) and a demo's home from the pages a
+ * demo has nothing on. Null where the page is theirs, or belongs to nobody (sign-in, the gallery).
+ */
+export function homeInstead(
+  pathname: string,
+  principalType: PrincipalType,
+): typeof STAFF_HOME | "/portal" | null {
+  const isTheirs = chromeAudience(pathname, principalType) !== null;
+  if (isAudienceRoute(pathname) && !isTheirs)
+    return audienceOf(principalType) === "staff" ? STAFF_HOME : "/portal";
+  const isClosed =
+    principalType === "demo" && CLOSED_TO_A_DEMO.some((route) => isOnRoute(pathname, route));
+  return isClosed ? "/portal" : null;
 }
 
 /**

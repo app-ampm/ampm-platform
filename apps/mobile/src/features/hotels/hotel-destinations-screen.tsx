@@ -11,8 +11,9 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationRegions } from "./destination-regions";
 import { DestinationTile } from "./destination-tile";
-import { DISCOVERY_CLOSED, DISCOVERY_SIGN_IN } from "./hotels.format";
+import { DISCOVERY_SIGN_IN } from "./hotels.format";
 import { placeRegion, placeRegions, placesTitle } from "./places.format";
+import { usePlanNeeded } from "./use-plan-needed";
 
 export interface HotelDestinationsScreenProps {
   /** The app's tab bar; the route supplies it and the screen only gives it room. */
@@ -61,6 +62,7 @@ export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps
 function DestinationList({ onOpen }: { readonly onOpen: (item: DestinationBrowseItem) => void }) {
   const destinations = useDestinations();
   const goToSignIn = useGoToSignIn();
+  const planNeeded = usePlanNeeded();
   if (destinations.isPending) return <DestinationsLoading />;
   if (destinations.isError)
     return (
@@ -69,7 +71,7 @@ function DestinationList({ onOpen }: { readonly onOpen: (item: DestinationBrowse
         onRetry={() => void destinations.refetch()}
         onSignIn={goToSignIn}
         signIn={DISCOVERY_SIGN_IN}
-        notFound={DISCOVERY_CLOSED}
+        notFound={planNeeded}
       />
     );
   const { items } = destinations.data;

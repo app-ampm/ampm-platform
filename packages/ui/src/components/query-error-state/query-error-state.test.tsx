@@ -75,8 +75,6 @@ describe("QueryErrorState", () => {
 
   it.each([
     ["a 401 the screen cannot sign in from", errors.unauthenticated()],
-    ["a 404 the screen gives no meaning", errors.notFound()],
-    ["a 403 the screen gives no meaning", errors.forbidden()],
     ["a server failure", errors.internal('relation "leads" does not exist')],
     ["a failure that is not the API's", new Error("Unexpected token < in JSON")],
   ])("shows the generic error with a retry for %s, never its message", async (_case, error) => {
@@ -87,6 +85,36 @@ describe("QueryErrorState", () => {
     await fireEvent.press(screen.getByRole("button", { name: uiCopy.retry }));
     expect(onRetry).toHaveBeenCalled();
   });
+
+  it("offers the way on a screen gives with its meaning", async () => {
+    const onPress = jest.fn();
+    await renderWithProviders(
+      <QueryErrorState
+        error={errors.notFound()}
+        notFound={{ ...LEAD_GONE, action: { label: "See plans", onPress } }}
+      />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    expect(onPress).toHaveBeenCalled();
+  });
+
+  it.each([
+    ["404", errors.notFound()],
+    ["403", errors.forbidden()],
+  ])(
+    "says a %s the screen gives no words for isn't open, with nothing to retry",
+    async (_code, error) => {
+      await renderWithProviders(
+        <QueryErrorState error={error} onRetry={jest.fn()} errorFooter={<Text>{SIGN_OUT}</Text>} />,
+      );
+      expect(
+        screen.getByRole("header", { name: uiCopy.queryError.notOpen.title }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText(uiCopy.error.title)).toBeNull();
+      expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+      expect(screen.getByText(SIGN_OUT)).toBeOnTheScreen();
+    },
+  );
 
   it("puts the footer under the generic error", async () => {
     await renderWithProviders(

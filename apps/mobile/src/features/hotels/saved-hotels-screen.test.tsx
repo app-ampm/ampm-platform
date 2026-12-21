@@ -60,6 +60,18 @@ beforeEach(() => {
 });
 
 describe("SavedHotelsScreen (CP-06)", () => {
+  it("offers the plans to a client without one, with nothing to retry (D-266)", async () => {
+    await show(
+      fakeApi((_method, url) =>
+        url.pathname === "/me" ? ok(clientMe([])) : fail("not_found", 404),
+      ).fetch,
+    );
+    expect(await screen.findByText("Save hotels once you have a plan")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
+  });
+
   it("lists each saved hotel as the search's card, which opens it", async () => {
     await show(savedApi([ENTRY]).fetch);
     const card = await screen.findByRole("button", { name: CARD_NAME });

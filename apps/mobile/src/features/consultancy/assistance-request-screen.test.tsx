@@ -4,7 +4,7 @@ import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { conversation, CONVERSATION_ID } from "../chat/chat.fixtures";
-import { hotelFixture, savedFixture } from "../hotels/hotels.test-utils";
+import { clientMe, hotelFixture, savedFixture } from "../hotels/hotels.test-utils";
 import { AssistanceRequestScreen, type AssistanceRequestStart } from "./assistance-request-screen";
 import {
   ENQUIRY,
@@ -20,7 +20,12 @@ import {
   type FakeResponse,
 } from "./consultancy.fixtures";
 
-const mockRouter = { back: jest.fn(), replace: jest.fn(), push: jest.fn() };
+const mockRouter = {
+  back: jest.fn(),
+  replace: jest.fn(),
+  push: jest.fn(),
+  dismissTo: jest.fn(),
+};
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 const mockWindow = { width: 1440 };
@@ -78,6 +83,16 @@ beforeEach(() => {
   jest.clearAllMocks();
   setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 1440;
+});
+
+describe("AssistanceRequestScreen for someone who cannot ask (D-266)", () => {
+  it("offers the plans instead of a form to a client without one", async () => {
+    await renderAsk(FOR_ONE, askApi({ "GET /me": ok(clientMe([])) }));
+    expect(await screen.findByText("Ask hotels once you have a plan")).toBeOnTheScreen();
+    expect(screen.queryByTestId("request-send")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
+  });
 });
 
 describe("AssistanceRequestScreen", () => {

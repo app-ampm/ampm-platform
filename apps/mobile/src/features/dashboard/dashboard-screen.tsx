@@ -9,13 +9,15 @@ import {
   type CursorListResult,
 } from "@ampm/api-client";
 import type { ConversationView, MeResponse } from "@ampm/core";
-import { Button, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
+import { Button, QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { SignOutButton } from "@/navigation/sign-out-button";
 import { staffAreasFor, type StaffAreaKey } from "@/navigation/staff-areas";
 
-import { DashboardBody, DashboardLoading } from "./dashboard-body";
+import { DashboardBody, DashboardLoading, DAY_SIGN_IN } from "./dashboard-body";
 import { chatSummary, greeting, today, type ChatSummary } from "./dashboard.format";
 
 const CREATE_LEAD = "crm.leads.create";
@@ -44,6 +46,23 @@ function DashboardForMe({ me }: { readonly me: MeResponse }) {
     <WithChats>
       {(chats) => <DashboardBody dashboard={dashboard} areas={areas} chats={chats} />}
     </WithChats>
+  );
+}
+
+/** Who is looking decides the page, so it waits for `/me`; without it, the way back in or out. */
+function DashboardForWhoever() {
+  const me = useMe();
+  const goToSignIn = useGoToSignIn();
+  if (me.data) return <DashboardForMe me={me.data} />;
+  if (me.isPending) return <DashboardLoading />;
+  return (
+    <QueryErrorState
+      error={me.error}
+      onRetry={() => void me.refetch()}
+      onSignIn={goToSignIn}
+      signIn={DAY_SIGN_IN}
+      errorFooter={<SignOutButton className="md:self-center" />}
+    />
   );
 }
 
@@ -92,7 +111,7 @@ export function DashboardScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
       <PushOfferCard />
-      {me.data ? <DashboardForMe me={me.data} /> : <DashboardLoading />}
+      <DashboardForWhoever />
       <NewLeadSheet open={isAdding} onClose={() => setAdding(false)} />
     </Screen>
   );

@@ -71,6 +71,16 @@ describe("staffAreasFor", () => {
     expect(areaKeys(signedIn("staff", [role]))).not.toContain("tasks");
   });
 
+  it("keeps the lists about every client from a role limited to its own weddings (D-266)", () => {
+    // The server refuses both to a Project Manager until weddings have such lists of their own.
+    const manager = signedIn("staff", ["PM"]);
+    expect(areaKeys(manager)).not.toContain("enquiries");
+    const leads = staffAreasFor(manager).find((area) => area.key === "leads");
+    expect(leads?.pages?.map((page) => page.href)).toEqual(["/leads"]);
+    const sales = staffAreasFor(signedIn("staff", ["SM"])).find((area) => area.key === "leads");
+    expect(sales?.pages?.map((page) => page.href)).toEqual(["/leads", "/leads/accounts"]);
+  });
+
   it("leaves out the areas a role does not grant", () => {
     // Creative reads neither leads nor enquiries (permission-matrix §5).
     expect(areaKeys(signedIn("staff", ["CD"]))).toEqual(["chat", "tasks", "settings"]);

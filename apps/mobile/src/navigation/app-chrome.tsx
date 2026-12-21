@@ -16,6 +16,7 @@ import { useIsSignedIn } from "@/lib/session";
 import { chromeAudience, isAudienceRoute, routeAudience } from "./chrome-audience";
 import { ClientChatPresence } from "./client-chat";
 import { ClientTopNav } from "./client-top-nav";
+import { OwnSideGuard } from "./own-side-guard";
 import type { Audience } from "./routes";
 import { StaffRail } from "./staff-rail";
 import { useWindowClass } from "./use-window-class";
@@ -113,6 +114,7 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
   return (
     <View className="flex-1 bg-surface">
       {hasSession ? <ClientChatPresence pathname={pathname} /> : null}
+      {hasSession ? <OwnSideGuard pathname={pathname} /> : null}
       <ScreenFrameProvider frame={audience ? FRAME[audience] : "none"}>
         <ScreenInsets audience={audience} navRoom={nav.room}>
           {children}

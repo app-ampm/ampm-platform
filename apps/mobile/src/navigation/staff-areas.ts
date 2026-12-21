@@ -29,6 +29,7 @@ export interface StaffPage {
   readonly href: Extract<Href, string>;
   /** The key a role must grant to see the page; `null` for everyone who has the area. */
   readonly permission: string | null;
+  readonly isAboutEveryone?: boolean | undefined;
 }
 
 export interface StaffArea {
@@ -46,6 +47,12 @@ export interface StaffArea {
    * (`holdsFor`): Hotel's and Guest Relations' live chat (D-223).
    */
   readonly about?: readonly Subject[] | undefined;
+  /**
+   * The list behind it covers every client, so the server refuses a grant limited to the person's own
+   * weddings (`can`, not `holds`): the entry stays out of their menu until weddings have such lists of
+   * their own (a Project Manager's enquiries and client accounts).
+   */
+  readonly isAboutEveryone?: boolean | undefined;
   readonly pages?: readonly StaffPage[] | undefined;
 }
 
@@ -99,6 +106,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     icon: "bell-ring",
     href: "/enquiries",
     permission: "consultancy.enquiries.read",
+    isAboutEveryone: true,
   },
   {
     key: "leads",
@@ -109,7 +117,12 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     permission: "crm.leads.read",
     pages: [
       { label: "Leads", href: "/leads", permission: null },
-      { label: "Client accounts", href: "/leads/accounts", permission: null },
+      {
+        label: "Client accounts",
+        href: "/leads/accounts",
+        permission: "crm.accounts.read",
+        isAboutEveryone: true,
+      },
     ],
   },
   {
@@ -187,18 +200,27 @@ export const STAFF_AREAS: readonly StaffArea[] = [
   },
 ];
 
+/** Whether the role opens an entry of the menu: any grant of its key, or one that reaches every client. */
+function opens(
+  access: StaffAccess,
+  { permission, isAboutEveryone }: Pick<StaffPage, "permission" | "isAboutEveryone">,
+): boolean {
+  if (permission === null) return true;
+  return isAboutEveryone ? access.can(permission) : access.holds(permission);
+}
+
 function grants(access: StaffAccess, area: StaffArea): boolean {
   if (area.key === "tasks" && !showsTrialScreens()) return false;
   const key = area.permission;
-  if (key === null || access.holds(key)) return true;
+  if (key === null || opens(access, area)) return true;
   return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));
 }
 
 /**
  * The areas a signed-in principal sees, each with the pages their role opens: a staff member's granted
  * areas; nothing for anyone else. An area shows when the person holds its key in any scope (`holds`),
- * from a system role or a custom role's capabilities (D-164): a project manager sees the enquiries of
- * their own weddings. Tasks, whose only screen is the field-notes trial, is left out of a production
+ * from a system role or a custom role's capabilities (D-164), and one whose list is about every client
+ * only when the grant reaches every client (`isAboutEveryone`). Tasks, whose only screen is the field-notes trial, is left out of a production
  * build (D-247).
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
@@ -206,7 +228,7 @@ export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   const access = staffAccessFor(me);
   return STAFF_AREAS.filter((area) => grants(access, area)).map((area) => ({
     ...area,
-    pages: area.pages?.filter((page) => page.permission === null || access.holds(page.permission)),
+    pages: area.pages?.filter((page) => opens(access, page)),
   }));
 }
 

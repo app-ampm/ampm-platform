@@ -9,8 +9,9 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 import { canBrowseHotels } from "../portal/portal.format";
 import { HotelCardsLoading } from "./hotel-cards-loading";
 import { HotelSearchPage } from "./hotel-search-page";
-import { DISCOVERY_CLOSED, DISCOVERY_SIGN_IN } from "./hotels.format";
+import { DISCOVERY_SIGN_IN } from "./hotels.format";
 import type { HotelSearchStart } from "./use-hotel-search";
+import { usePlanNeeded } from "./use-plan-needed";
 
 export interface HotelsScreenProps {
   /** The app's tab bar; the route supplies it and the screen only gives it room. */
@@ -41,6 +42,7 @@ function HotelsFrame({ tabBar, trailing, children }: HotelsFrameProps) {
 /** Hotel discovery is not open: the way to the plans, and to the saved hotels an ended plan keeps. */
 function DiscoveryClosed({ tabBar, keepsSaved }: { tabBar: ReactNode; keepsSaved: boolean }) {
   const router = useRouter();
+  const planNeeded = usePlanNeeded();
   return (
     <HotelsFrame
       tabBar={tabBar}
@@ -57,14 +59,7 @@ function DiscoveryClosed({ tabBar, keepsSaved }: { tabBar: ReactNode; keepsSaved
         ) : undefined
       }
     >
-      <EmptyState
-        {...DISCOVERY_CLOSED}
-        action={{
-          label: "See plans",
-          variant: "primary",
-          onPress: () => router.dismissTo("/portal"),
-        }}
-      />
+      <EmptyState {...planNeeded} />
     </HotelsFrame>
   );
 }

@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 
-import { useHotel, useHotelEnquiries, useHotelEnquiry, useWeddingDetails } from "@ampm/api-client";
+import {
+  useHotel,
+  useHotelEnquiries,
+  useHotelEnquiry,
+  useMe,
+  useWeddingDetails,
+} from "@ampm/api-client";
 import {
   Callout,
   Columns,
@@ -16,10 +22,14 @@ import {
 } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
+import { FormGate } from "@/components/form-gate";
+import { useHotelPagePermissions } from "@/features/hotels/hotel-actions";
+import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { knownRequest, stateFromDraft, type RequestTarget } from "./assistance-request.form";
+import { ASKING_CLOSED } from "./consultancy.format";
 import { RequestHotelsCard } from "./request-hotels-card";
 import { RequestMoreCard } from "./request-more-card";
 import { RequestLinks, RequestSendButton } from "./request-send";
@@ -159,9 +169,24 @@ export interface AssistanceRequestStart {
 /**
  * CP-07 (App-AskHotel, Portal-Ask): one page, filled in from what AMPM already knows, that asks about one
  * hotel or several, each its own enquiry, sent or saved for later; or, with no hotel yet, starts a chat
- * with the hotel team about a place. A form screen: a way back, no tab bar.
+ * with the hotel team about a place. A client whose plan does not include asking is shown the plans
+ * instead of a form they could not send. A form screen: a way back, no tab bar.
  */
 export function AssistanceRequestScreen({ start }: { readonly start: AssistanceRequestStart }) {
-  if (start.draftId) return <ResumeDraft draftId={start.draftId} />;
-  return <AskPage start={{ target: start.target }} />;
+  const isKnown = useMe().data !== undefined;
+  const { canRequest } = useHotelPagePermissions();
+  const planNeeded = usePlanNeeded(ASKING_CLOSED);
+  return (
+    <FormGate
+      title="Ask about your dates"
+      signInTitle="Sign in to ask about your dates"
+      closed={isKnown && !canRequest ? planNeeded : undefined}
+    >
+      {start.draftId ? (
+        <ResumeDraft draftId={start.draftId} />
+      ) : (
+        <AskPage start={{ target: start.target }} />
+      )}
+    </FormGate>
+  );
 }

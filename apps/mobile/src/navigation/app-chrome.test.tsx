@@ -82,6 +82,28 @@ beforeEach(() => {
   setAccessToken("signed-in-token");
 });
 
+describe("AppChrome on a page that is not the person's (D-266)", () => {
+  it.each([
+    ["a client on the team's home", "/home", CLIENT, "/portal"],
+    ["staff on the portal", "/portal/plan", SALES, "/home"],
+    ["a demo on the plan page", "/portal/plan", DEMO, "/portal"],
+  ])("takes %s to their own", async (_who, path, seed, home) => {
+    await renderChrome(path, seed);
+    expect(mockReplace).toHaveBeenCalledWith(home);
+  });
+
+  it("does so on a phone too, where no navigation is drawn", async () => {
+    mockWindow = { isWide: false, isDesktop: false, isRailExpanded: false };
+    await renderChrome("/home", CLIENT);
+    expect(mockReplace).toHaveBeenCalledWith("/portal");
+  });
+
+  it("leaves a person on their own page", async () => {
+    await renderChrome("/portal/plan", CLIENT);
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+});
+
 describe("AppChrome for staff", () => {
   it("draws the rail of the granted areas beside the stack, the area of the path selected", async () => {
     await renderChrome("/leads/018f0000-0000-7000-8000-0000000000a1", SALES);

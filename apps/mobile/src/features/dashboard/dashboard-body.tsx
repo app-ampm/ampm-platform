@@ -16,6 +16,12 @@ import {
 } from "./dashboard.format";
 import { WaitingChats } from "./waiting-chats";
 
+/** The sign-in prompt, whether `/me` or the day itself finds the session gone. */
+export const DAY_SIGN_IN = {
+  title: "Sign in to see your day",
+  description: "Your session has ended. Sign in again to continue.",
+} as const;
+
 /** Placeholders in the shape of the page: two cards, then the way into each list. */
 export function DashboardLoading() {
   return (
@@ -110,10 +116,7 @@ export function DashboardBody({ dashboard, areas, chats }: DashboardBodyProps) {
         error={dashboard.error}
         onRetry={() => void dashboard.refetch()}
         onSignIn={goToSignIn}
-        signIn={{
-          title: "Sign in to see your day",
-          description: "Your session has ended. Sign in again to continue.",
-        }}
+        signIn={DAY_SIGN_IN}
       />
     );
   }

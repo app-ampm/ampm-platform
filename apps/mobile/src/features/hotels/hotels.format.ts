@@ -93,6 +93,12 @@ export const DISCOVERY_CLOSED = {
   description: "Hotel discovery opens once your plan is active.",
 } as const;
 
+/** The saved hotels of a client whose plan does not open them. */
+export const SAVED_CLOSED = {
+  title: "Save hotels once you have a plan",
+  description: "Your plan opens every hotel. The ones you like then wait for you here.",
+} as const;
+
 /** The search's sign-in prompt, whether `/me` or the search itself finds the session gone. */
 export const DISCOVERY_SIGN_IN = { title: "Sign in to browse hotels" } as const;
 
