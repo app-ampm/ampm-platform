@@ -12,6 +12,8 @@ export interface SectionPanelProps<T> {
   readonly createLabel: string;
   /** The form it opens, on a card of its own under the records; `done` closes it. */
   readonly createForm: (done: () => void) => ReactNode;
+  /** Whether the reader may add one; the button is left out otherwise. */
+  readonly canCreate: boolean;
   readonly loadingTestID?: string | undefined;
   readonly children: (data: T) => ReactNode;
 }
@@ -22,12 +24,12 @@ export interface SectionPanelProps<T> {
  * offers another try, and a part the reader may not see is left out. The button is secondary, so the
  * screen's one gold action stays with its next step.
  *
- *   <SectionPanel title="Site visits" query={visits} createLabel="New site visit" createForm={…}>
+ *   <SectionPanel title="Site visits" query={visits} createLabel="New site visit" createForm={…} canCreate>
  *     {({ items }) => <VisitSteps visits={items} />}
  *   </SectionPanel>
  */
 export function SectionPanel<T>(props: SectionPanelProps<T>) {
-  const { title, query, createLabel, createForm, loadingTestID, children } = props;
+  const { title, query, createLabel, createForm, canCreate, loadingTestID, children } = props;
   const [isCreating, setIsCreating] = useState(false);
   if (query.isPending)
     return (
@@ -41,7 +43,7 @@ export function SectionPanel<T>(props: SectionPanelProps<T>) {
     <>
       <Panel title={title}>
         {children(query.data)}
-        {isCreating ? null : (
+        {isCreating || !canCreate ? null : (
           <Button variant="secondary" size="sm" icon="plus" onPress={() => setIsCreating(true)}>
             {createLabel}
           </Button>

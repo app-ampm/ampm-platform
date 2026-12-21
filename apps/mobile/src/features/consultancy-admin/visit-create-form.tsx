@@ -1,24 +1,24 @@
 import { useState } from "react";
 
 import { useCreateSiteVisit } from "@ampm/api-client";
-import { InternalPanel, useToast } from "@ampm/ui";
+import { useToast } from "@ampm/ui";
 
 import { errorMessage, isIsoDate, isoDateTimeFromDate } from "./consultancy-admin.form";
-import { FormCard, FormDateInput, FormInput } from "./consultancy-admin.form-widgets";
+import { FormCard } from "./consultancy-admin.form-widgets";
+import { noteOrNull, VisitFields, type VisitDraft } from "./visit-fields";
 
 function useVisitForm(enquiryId: string, onDone: () => void) {
   const toast = useToast();
   const create = useCreateSiteVisit(enquiryId);
-  const [date, setDate] = useState("");
-  const [attendees, setAttendees] = useState("");
-  const ready = isIsoDate(date.trim());
+  const [draft, setDraft] = useState<VisitDraft>({ date: "", attendees: "", outcome: "" });
+  const ready = isIsoDate(draft.date.trim());
   const submit = (): void => {
     if (!ready || create.isPending) return;
     create.mutate(
       {
         enquiryId,
-        scheduledAt: isoDateTimeFromDate(date.trim()),
-        attendeesText: attendees.trim().length > 0 ? attendees.trim() : null,
+        scheduledAt: isoDateTimeFromDate(draft.date.trim()),
+        attendeesText: noteOrNull(draft.attendees),
       },
       {
         onSuccess: () => {
@@ -33,7 +33,8 @@ function useVisitForm(enquiryId: string, onDone: () => void) {
       },
     );
   };
-  return { date, setDate, attendees, setAttendees, ready, pending: create.isPending, submit };
+  const set = (patch: Partial<VisitDraft>): void => setDraft((prev) => ({ ...prev, ...patch }));
+  return { draft, set, ready, pending: create.isPending, submit };
 }
 
 /**
@@ -60,33 +61,7 @@ export function VisitCreateForm({
       onCancel={onDone}
       testID="visit-create-form"
     >
-      <VisitFields form={form} />
+      <VisitFields draft={form.draft} set={form.set} />
     </FormCard>
-  );
-}
-
-function VisitFields({ form }: { readonly form: ReturnType<typeof useVisitForm> }) {
-  return (
-    <>
-      <FormDateInput
-        label="Date"
-        field="visit date"
-        required
-        testID="visit-date"
-        value={form.date}
-        onChange={form.setDate}
-      />
-      <InternalPanel testID="visit-form-internal">
-        <FormInput
-          label="Attendees"
-          multiline
-          testID="visit-attendees"
-          value={form.attendees}
-          onChangeText={form.setAttendees}
-          placeholder="Couple, planner, hotel GM"
-          helpText="Optional"
-        />
-      </InternalPanel>
-    </>
   );
 }

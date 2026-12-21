@@ -1,5 +1,6 @@
 import { Button, Callout, Stack, Text, cn } from "@ampm/ui";
 
+import { AskAmpmButton } from "../chat/ask-ampm-button";
 import type { PlanPurchase } from "./use-plan-purchase";
 
 export interface PlanActionProps {
@@ -18,6 +19,7 @@ export interface PlanActionProps {
  */
 function PendingPayment({ purchase }: { readonly purchase: PlanPurchase }) {
   const isActivating = purchase.phase === "activating";
+  if (purchase.byTransfer) return <TransferWaiting purchase={purchase} />;
   return (
     <Stack gap={3}>
       <Callout
@@ -32,6 +34,21 @@ function PendingPayment({ purchase }: { readonly purchase: PlanPurchase }) {
         onPress={purchase.completePayment}
       >
         {purchase.demo ? "Complete payment (demo)" : "Resume payment"}
+      </Button>
+    </Stack>
+  );
+}
+
+/** The plan waits for a bank transfer: how to get the account details, and the way back to paying online. */
+function TransferWaiting({ purchase }: { readonly purchase: PlanPurchase }) {
+  return (
+    <Stack gap={3} testID="plan-by-transfer">
+      <Callout kind="awaiting-confirmation" title="We’ll send you the bank details">
+        Ask us in the chat. Your hotels open once your transfer reaches us and we have recorded it.
+      </Callout>
+      <AskAmpmButton about={{}} label="Ask for the bank details" />
+      <Button variant="link" onPress={purchase.completePayment}>
+        Pay online instead
       </Button>
     </Stack>
   );
@@ -65,6 +82,14 @@ export function PlanAction({
       >
         Secure payment by Razorpay. It can’t be refunded, and it won’t renew by itself.
       </Text>
+      <Button
+        variant="link"
+        disabled={purchase.subscribing}
+        onPress={purchase.payByTransfer}
+        className="self-center md:self-start"
+      >
+        Pay by bank transfer
+      </Button>
     </Stack>
   );
 }

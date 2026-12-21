@@ -183,6 +183,22 @@ describe("Hotel assistance requests (e2e)", () => {
     expect(Object.keys(items[0] ?? {}).sort()).toEqual(["chargeable", "key", "name"]);
   });
 
+  it("names the services to staff who read enquiries, and to no one else on the team", async () => {
+    const asked = async (who: string) => {
+      const login = await http()
+        .post("/auth/dev-login")
+        .send({ email: `${who}@example.com` });
+      const token = login.body.data.accessToken as string;
+      return http().get("/consultancy/assistance-services").set("authorization", auth(token));
+    };
+    const sales = await asked("sales");
+    expect(sales.status).toBe(200);
+    expect(sales.body.data.items).toContainEqual(
+      expect.objectContaining({ key: "negotiation", name: "Rate negotiation" }),
+    );
+    expect((await asked("creative")).status).toBe(404);
+  });
+
   it("keeps drafts from staff, then sends the same enquiries, one per hotel", async () => {
     const { subject, accountId } = await provision("drafter");
     const [first = "", second = ""] = hotels;

@@ -19,8 +19,8 @@ const HOUR = 60 * 60 * 1000;
 
 /**
  * CP-07 in full for the client (W5 slice 5c, D-227): the services it offers, the request for one or more
- * hotels (sent or kept a draft), and a draft discarded. Client and demo principals only, gated in the
- * service; the enquiry rows and their events are the record.
+ * hotels (sent or kept a draft), and a draft discarded. Client and demo principals only, but for the
+ * services' names, which staff who read enquiries see too (D-275); gated in the service; the enquiry rows and their events are the record.
  */
 @Controller("consultancy")
 @RateLimit(CLIENT_READS)

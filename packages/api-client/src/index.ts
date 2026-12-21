@@ -275,6 +275,7 @@ export {
   useCreateSiteVisit,
   useStaffSiteVisits,
   useTransitionSiteVisit,
+  useUpdateSiteVisit,
 } from "./hooks/use-staff-site-visits";
 export {
   STAFF_MILESTONES_QUERY_KEY,
@@ -284,6 +285,7 @@ export {
   useMilestoneContractLink,
   useStaffBookingMilestones,
   useTransitionBookingMilestone,
+  useUpdateBookingMilestone,
 } from "./hooks/use-staff-booking-milestones";
 export {
   AGREEMENT_WAITING_REFRESH_MS,
@@ -293,6 +295,7 @@ export {
   useMarkAgreementSignedOffline,
   useStaffServiceAgreements,
   useTransitionServiceAgreement,
+  useUpdateServiceAgreement,
   type StaffServiceAgreementsQuery,
 } from "./hooks/use-staff-service-agreements";
 export { SERVICE_TYPES_QUERY_KEY, useServiceTypes } from "./hooks/use-service-types";

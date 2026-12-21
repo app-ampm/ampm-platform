@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   ENQUIRY_ID,
   MILESTONE_ID,
+  hotelTeamMeFixture,
   jsonResponse,
   milestoneFixture,
   ok,
@@ -43,7 +44,12 @@ const pdf = (sizeBytes = 2_048) => ({
 });
 
 async function renderSection(routes: Record<string, Route>, sent: SentRequest[] = []) {
-  await renderWithApi(<MilestonesSection enquiryId={ENQUIRY_ID} />, routedFetch(routes, sent));
+  const signedIn = { "GET /me": () => ok(hotelTeamMeFixture()) };
+  await renderWithApi(
+    <MilestonesSection enquiryId={ENQUIRY_ID} />,
+    routedFetch({ ...signedIn, ...routes }, sent),
+  );
+  await screen.findByRole("button", { name: "New milestone" });
   return screen.findByTestId("milestones");
 }
 
@@ -64,8 +70,10 @@ describe("MilestonesSection: the signed contract on a contract_signed milestone 
     expect(
       within(milestones).getByRole("button", { name: "Attach signed contract" }),
     ).toBeOnTheScreen();
-    expect(within(milestones).queryByRole("button", { name: "Done" })).toBeNull();
-    expect(within(milestones).getByRole("button", { name: "Cancelled" })).toBeOnTheScreen();
+    expect(within(milestones).queryByRole("button", { name: /^Done/ })).toBeNull();
+    expect(
+      within(milestones).getByRole("button", { name: "Cancelled: Contract signed" }),
+    ).toBeOnTheScreen();
   });
 
   it("uploads the picked file to the milestone, narrowing the picker to PDF, JPEG and PNG", async () => {
@@ -133,7 +141,7 @@ describe("MilestonesSection: the signed contract on a contract_signed milestone 
     });
     expect(within(milestones).getByText("Contract attached")).toBeOnTheScreen();
     expect(within(milestones).getByRole("button", { name: "Replace contract" })).toBeOnTheScreen();
-    expect(within(milestones).getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    expect(within(milestones).getByRole("button", { name: /^Done/ })).toBeOnTheScreen();
     await fireEvent.press(within(milestones).getByRole("button", { name: "View contract" }));
     // The root-relative link is opened from the API base, not the app's own origin.
     await waitFor(() => expect(open).toHaveBeenCalledWith(`http://api.test${LINK_PATH}`));
@@ -146,12 +154,12 @@ describe("MilestonesSection: the signed contract on a contract_signed milestone 
     });
     expect(within(milestones).getByRole("button", { name: "View contract" })).toBeOnTheScreen();
     expect(within(milestones).queryByRole("button", { name: "Replace contract" })).toBeNull();
-    expect(within(milestones).queryByRole("button", { name: "Done" })).toBeNull();
+    expect(within(milestones).queryByRole("button", { name: /^Done/ })).toBeNull();
   });
 
   it("adds nothing to a milestone of another type", async () => {
     const milestones = await renderSection({ [MILESTONES]: () => page([milestoneFixture()]) });
     expect(within(milestones).queryByRole("button", { name: "Attach signed contract" })).toBeNull();
-    expect(within(milestones).getByRole("button", { name: "Done" })).toBeOnTheScreen();
+    expect(within(milestones).getByRole("button", { name: /^Done/ })).toBeOnTheScreen();
   });
 });

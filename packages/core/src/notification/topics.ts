@@ -43,10 +43,11 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["client", "staff"],
     label: "Account and security",
     description:
-      "Sign-in codes, invitations, password resets, sign-ins from a new device, and your account paused or restored.",
+      "Sign-in codes, invitations, password resets and changes, sign-ins from a new device, and your account paused or restored.",
     eventTypes: [
       "auth.client_otp",
       "auth.password_reset",
+      "auth.password_changed",
       "auth.new_device",
       "auth.email_changed",
       "client.invited",

@@ -285,11 +285,18 @@ describe("Site visits (e2e)", () => {
       .set("authorization", auth(b.token))
       .send({ clientFeedback: "I should not be able to write this." })
       .expect(404);
-    // A's own client can.
+    // A's own client can, once they have been: AMPM moves the visit to a day that has come (D-274).
+    const theirs = () =>
+      http()
+        .patch(`/consultancy/visits/${visitId}/feedback`)
+        .set("authorization", auth(a.token))
+        .send({ clientFeedback: "Our visit was lovely." });
+    expect((await theirs()).status).toBe(409);
     await http()
-      .patch(`/consultancy/visits/${visitId}/feedback`)
-      .set("authorization", auth(a.token))
-      .send({ clientFeedback: "Our visit was lovely." })
+      .patch(`/consultancy-admin/site-visits/${visitId}`)
+      .set("authorization", await ht())
+      .send({ scheduledAt: new Date().toISOString() })
       .expect(200);
+    expect((await theirs()).status).toBe(200);
   });
 });

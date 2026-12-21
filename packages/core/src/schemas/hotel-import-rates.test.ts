@@ -110,7 +110,7 @@ describe("rateImportRow", () => {
       expect.objectContaining({ field: "validFrom" }),
     ]);
     expect(issuesOf({ ...ROW, validFrom: "2027-04-01", validTo: "2027-03-31" })).toEqual([
-      { field: "validTo", message: "validTo must not be before validFrom" },
+      { field: "validTo", message: "The rates end before they start: check validFrom and validTo" },
     ]);
     expect(issuesOf({ ...ROW, validFrom: "2027-04-01", validTo: "2027-04-01" })).toEqual([]);
   });
