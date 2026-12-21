@@ -246,6 +246,7 @@ describe("Subscription purchase and activation (e2e)", () => {
       where: { relatedType: "subscription", relatedId: subscriptionId, method: "bank_transfer" },
     });
     expect(payment.status).toBe("succeeded");
+    expect(payment.reference).toBe("NEFT-TEST-0001");
     expect(
       await prisma.auditEvent.count({
         where: { entityType: "subscription", entityId: subscriptionId, action: "update" },

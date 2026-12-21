@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   errors,
+  indiaDay,
   type ManualPaymentRequest,
   type SubscriptionCreateRequest,
   type SubscriptionCreateResponse,
@@ -154,6 +155,8 @@ export class SubscriptionsService {
             purpose: data.purpose,
             method: data.method,
             amount: data.amount.toString(),
+            // What Finance typed, on a payment recorded by hand: the trail shows what was entered (D-262).
+            ...(data.reference === null ? {} : { reference: data.reference, paidAt: data.paidAt }),
           },
         },
         tx,
@@ -163,8 +166,9 @@ export class SubscriptionsService {
 
   /**
    * Record a manual bank transfer against a pending subscription (TW-14, Finance), then run the same
-   * activation step as the webhook (AC-02.4). The amount comes from the plan, not the request. Runs in
-   * the recorder's request, so the activation audit attributes to them; FA, SM or SA may (§7, D-125).
+   * activation step as the webhook (AC-02.4). The amount comes from the plan, not the request; the bank's
+   * reference is kept with the payment, and a day still to come is refused (D-262). Runs in the recorder's
+   * request, so the activation audit attributes to them; FA, SM or SA may (§7, D-125).
    */
   async recordManualPayment(
     subscriptionId: string,
@@ -178,6 +182,7 @@ export class SubscriptionsService {
     }
     // §7 before anything is written: a recorder the matrix does not name records nothing (D-202).
     assertSubscriptionMove(principal, sub.status, "active");
+    assertReceived(request.paidAt);
     const actorId = staffId(principal);
     const plan = await this.plans.findActiveById(sub.planId);
     if (!plan) throw errors.conflict("The subscription's plan is no longer available");
@@ -232,12 +237,21 @@ function gatewayPaymentData(
     method: "gateway",
     provider: "razorpay",
     providerRef: orderId,
+    reference: null,
     status: "initiated",
     paidAt: null,
     recordedBy: null,
     clientVisible: true,
     createdBy: actorId,
   };
+}
+
+/** Money received has a day that has come: a date after today in India is a slip of the keyboard (D-262). */
+function assertReceived(paidAt: string | undefined): void {
+  if (paidAt === undefined || indiaDay(new Date(paidAt)) <= indiaDay(new Date())) return;
+  throw errors.validation([
+    { path: "paidAt", message: "The day the payment was received can't be in the future" },
+  ]);
 }
 
 /** The inbound, client-visible manual payment Finance records (already succeeded, off-gateway). */
@@ -260,6 +274,7 @@ function manualPaymentData(
     method: request.method,
     provider: null,
     providerRef,
+    reference: request.reference,
     status: "succeeded",
     paidAt: request.paidAt ? new Date(request.paidAt) : new Date(),
     recordedBy: actorId,

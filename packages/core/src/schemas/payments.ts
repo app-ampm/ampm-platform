@@ -68,7 +68,10 @@ export const paymentFinanceView = z.object({
   method: paymentMethod,
   status: paymentStatus,
   provider: z.string().nullable(),
+  /** The gateway's order id; for a payment recorded by hand, AMPM's own key against recording it twice. */
   providerRef: z.string().nullable(),
+  /** What the bank printed on a payment recorded by hand: a UTR, a UPI id or a cheque number (D-262). */
+  reference: z.string().nullable(),
   relatedType: z.string().nullable(),
   relatedId: uuid.nullable(),
   paidAt: isoDateTime.nullable(),
@@ -80,7 +83,8 @@ export type PaymentFinanceView = z.infer<typeof paymentFinanceView>;
 /**
  * Record a manual bank transfer against a pending subscription (TW-14, Finance). The amount is taken
  * from the plan, not the request, so it cannot disagree with the price; Finance supplies the bank
- * reference and, optionally, when it was received. Runs the same activation step as the webhook.
+ * reference, kept with the payment, and, optionally, when it was received, which the API refuses when it
+ * is a day still to come in India (D-262). Runs the same activation step as the webhook.
  */
 export const manualPaymentRequest = z.object({
   reference: z.string().trim().min(1).max(255),

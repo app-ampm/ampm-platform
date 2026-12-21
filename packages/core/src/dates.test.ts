@@ -5,6 +5,7 @@ import {
   formatDay,
   formatDayRange,
   formatMoment,
+  indiaDay,
   relativeDay,
   type DateFormatOptions,
 } from "./dates";
@@ -134,6 +135,24 @@ describe("time zones", () => {
         "31 Jan – 2 Feb 2027",
       );
     }
+  });
+});
+
+describe("indiaDay", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("turns over at midnight in India, whatever zone the reader or the server keeps", () => {
+    for (const zone of ["UTC", "Asia/Kolkata", "America/Los_Angeles"]) {
+      vi.stubEnv("TZ", zone);
+      expect(indiaDay(new Date("2026-11-25T18:29:59.000Z"))).toBe("2026-11-25");
+      expect(indiaDay(new Date("2026-11-25T18:30:00.000Z"))).toBe("2026-11-26");
+    }
+  });
+
+  it("reads a day picked on a form, sent as midnight UTC, as that same day", () => {
+    expect(indiaDay(new Date("2026-12-31T00:00:00.000Z"))).toBe("2026-12-31");
   });
 });
 

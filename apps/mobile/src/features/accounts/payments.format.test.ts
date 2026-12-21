@@ -5,6 +5,7 @@ import {
   paymentMethodLabel,
   paymentPaidLabel,
   paymentPurposeLabel,
+  paymentReferenceLabel,
   paymentStatusLabel,
   paymentStatusTone,
 } from "./payments.format";
@@ -23,6 +24,25 @@ describe("payments.format", () => {
     expect(paymentMethodLabel("gateway")).toBe("Gateway");
     expect(paymentMethodLabel("bank_transfer")).toBe("Bank transfer");
     expect(paymentMethodLabel("upi")).toBe("UPI");
+  });
+
+  it("names a payment by what the bank or the gateway calls it, never by AMPM's own key", () => {
+    expect(
+      paymentReferenceLabel({
+        method: "bank_transfer",
+        providerRef: "manual_018f",
+        reference: "UTR 4021",
+      }),
+    ).toBe("Ref UTR 4021");
+    expect(
+      paymentReferenceLabel({ method: "gateway", providerRef: "order_9A", reference: null }),
+    ).toBe("Ref order_9A");
+    expect(
+      paymentReferenceLabel({ method: "cash", providerRef: "manual_018f", reference: null }),
+    ).toBe("No reference on record");
+    expect(
+      paymentReferenceLabel({ method: "gateway", providerRef: null, reference: null }),
+    ).toBeNull();
   });
 
   it("labels and tones the status", () => {

@@ -50,6 +50,7 @@ describe("FinanceScreen (TW-80 on T11, D-128)", () => {
     expect(reportAsks(api.asked)[0]).toContain("status=pending_payment");
     const payments = await screen.findByTestId("finance-payments");
     expect(await within(payments).findByText("Meera & Dev")).toBeOnTheScreen();
+    expect(within(payments).getByText("Ref UTR-9001")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("finance-header")).getByText("Record payment"),
     ).toBeOnTheScreen();

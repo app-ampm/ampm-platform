@@ -365,8 +365,8 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-02.4 Manual bank transfer activates through the same step
 - **Type and priority.** End to end, P1, Phase 1, automated.
 - **Principal.** FA.
-- **Steps.** On TW-14 record a manual payment with method bank transfer, reference and evidence document.
-- **Expected.** Payment succeeded with `recorded_by`; subscription active; identical entitlements to AC-02.1; audit event on the payment and the status change.
+- **Steps.** On TW-14 record a manual payment with method bank transfer, reference and evidence document. Record another dated tomorrow.
+- **Expected.** Payment succeeded with `recorded_by` and the reference as typed, which the ledger shows to Finance and the client's receipt leaves out; the one dated tomorrow is refused and writes nothing; subscription active; identical entitlements to AC-02.1; audit event on the payment and the status change.
 - **References.** Flow 1; TW-14, TW-80; A-2 (Q2).
 
 #### AC-02.5 Duplicate webhook is processed once

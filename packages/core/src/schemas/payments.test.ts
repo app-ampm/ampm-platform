@@ -24,6 +24,7 @@ describe("paymentClientView (AC-12.3)", () => {
     expect(paymentClientView.safeParse({ ...base, provider: "razorpay" }).success).toBe(false);
     expect(paymentClientView.safeParse({ ...base, providerRef: "pay_x" }).success).toBe(false);
     expect(paymentClientView.safeParse({ ...base, recordedBy: ID }).success).toBe(false);
+    expect(paymentClientView.safeParse({ ...base, reference: "UTR 4021" }).success).toBe(false);
   });
 });
 

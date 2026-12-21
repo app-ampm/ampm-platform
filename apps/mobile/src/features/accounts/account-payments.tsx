@@ -18,6 +18,7 @@ import {
   paymentMethodLabel,
   paymentPaidLabel,
   paymentPurposeLabel,
+  paymentReferenceLabel,
   paymentStatusLabel,
   paymentStatusTone,
 } from "./payments.format";
@@ -26,6 +27,7 @@ const PAYMENTS_PERMISSION = "crm.payments.read";
 
 /** One payment in the finance ledger: amount + status, direction, purpose/method/date, and its reference. */
 function PaymentRow({ payment }: { readonly payment: PaymentFinanceView }) {
+  const reference = paymentReferenceLabel(payment);
   return (
     <Stack gap={2} testID={`payment-${payment.id}`}>
       <Row gap={2} align="center" justify="between">
@@ -48,12 +50,10 @@ function PaymentRow({ payment }: { readonly payment: PaymentFinanceView }) {
           {`${paymentPurposeLabel(payment.purpose)} · ${paymentMethodLabel(payment.method)} · ${paymentPaidLabel(payment.paidAt)}`}
         </Text>
       </Row>
-      {payment.providerRef ? (
-        <Text
-          variant="bodySmall"
-          tone="muted"
-          numberOfLines={1}
-        >{`Ref ${payment.providerRef}`}</Text>
+      {reference ? (
+        <Text variant="bodySmall" tone="muted">
+          {reference}
+        </Text>
       ) : null}
     </Stack>
   );
