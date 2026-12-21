@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { DESTINATIONS_COPY, inRegion } from "./destinations-content";
+import { DESTINATIONS_COPY, inRegion, listNames } from "./destinations-content";
 import { PUBLIC_DESTINATIONS } from "./destinations.fixtures";
 import { DestinationsPage } from "./destinations-page";
 import { regionsOf } from "./public-destinations";
@@ -11,19 +11,20 @@ import { RegionFilter } from "./region-filter";
 describe("destinations page (D-241)", () => {
   const html = renderToStaticMarkup(<DestinationsPage destinations={PUBLIC_DESTINATIONS} />);
 
-  it("opens with the heading, the gold words emphasised", () => {
-    expect(html).toMatch(/<h1 [^>]*id="destinations-heading"/);
-    expect(html).toContain('Where <span class="text-brand">we plan.</span>');
+  it("opens with the page's one h1, then counts the places", () => {
+    expect(html.match(/<h1 /g)).toHaveLength(1);
+    expect(html).toMatch(/<h1 [^>]*id="destinations-heading"[^>]*>Where we plan<\/h1>/);
+    expect(html).toContain(">Seven places we know well</h2>");
   });
 
   it("shows every public destination, each card opening its page", () => {
-    const names = [...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1]);
+    const names = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
     expect(names).toEqual(PUBLIC_DESTINATIONS.map((destination) => destination.name));
-    expect(html).toMatch(
-      /<a aria-label="Udaipur: see the destination"[^>]*href="\/destinations\/udaipur"/,
-    );
+    expect(html).toMatch(/<a [^>]*href="\/destinations\/udaipur"/);
+    expect(html).not.toContain("aria-current");
     expect(html).toContain("Forts and painted courtyards");
-    expect(html).toContain('alt="Illustration of Rishikesh"');
+    // The drawing is decoration: the card's own words name the place.
+    expect(html).toMatch(/<img[^>]*src="\/art\/lake.svg"[^>]*alt=""|<img[^>]*alt=""[^>]*lake.svg"/);
   });
 
   it("offers the regions the team entered, with All pressed until one is chosen", () => {
@@ -82,6 +83,14 @@ describe("region filter", () => {
     );
     expect(html).toMatch(/aria-pressed="true"[^>]*><span[^>]*>South<\/span>/);
     expect(html).toMatch(/aria-pressed="false"[^>]*><span[^>]*>All<\/span>/);
+  });
+
+  it("counts in words up to twelve and lists names as a sentence does", () => {
+    expect(DESTINATIONS_COPY.count(1)).toBe("One place we know well");
+    expect(DESTINATIONS_COPY.count(14)).toBe("14 places we know well");
+    expect(DESTINATIONS_COPY.seeAll(9)).toBe("All nine destinations");
+    expect(listNames(["A", "B", "C"])).toBe("A, B and C");
+    expect(listNames(["A"])).toBe("A");
   });
 
   it("reads out how many destinations a filter leaves", () => {

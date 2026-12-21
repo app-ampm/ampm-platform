@@ -1,108 +1,66 @@
-import type { SceneName } from "@ampm/ui/styles";
-
-import type { GlassCardTone } from "@/components/site";
+import type { CardTone, SceneName } from "@ampm/ui/styles";
 
 /*
- * The home page's lists (PUB-01), copied from the approved mock's data script and artboards
- * (`Peacock Night 1 - Website.dc.html`, W1 and W8). The selected work and the testimonials are the
- * mock's sample content: AMPM replaces them with its own weddings and its clients' words, with their
- * permission, before the site launches.
+ * The home page's lists (PUB-01, the boards Web-Home and WebM-Home). The board also draws weddings AMPM
+ * has run and a family's words: both are samples, so neither is here until AMPM supplies its own, with
+ * the families' permission.
  */
 
 export interface Stage {
-  readonly number: string;
   readonly title: string;
-  /** The desktop card's description (W1). */
   readonly summary: string;
-  /** The phone card's shorter line (W8). */
+  /** The phone card's shorter line. */
   readonly summaryShort: string;
-  /** How the stage is paid for, at the foot of the desktop card. */
+  /** How the stage is paid for, at the foot of its card. */
   readonly terms: string;
-  /** The strip runs base glass, gold glass, peacock glass. */
-  readonly tone: GlassCardTone;
+  readonly tone: CardTone;
+  readonly scene: SceneName;
 }
 
 export const STAGES: readonly Stage[] = [
   {
-    number: "01",
     title: "Discover hotels",
     summary:
       "Two hundred hotels across India with venues, rooms, menus and indicative rates, each marked with the date AMPM last checked it.",
     summaryShort: "200 hotels, each rate dated.",
-    terms: "Subscription · one month",
-    tone: "glass",
+    terms: "Subscription, one month",
+    tone: "peacock",
+    scene: "lake",
   },
   {
-    number: "02",
     title: "Hotel assistance",
     summary:
       "We check availability with the property, negotiate, arrange site visits and bring you proposals to approve.",
     summaryShort: "Availability, negotiation and site visits.",
-    terms: "Included · or by agreement",
-    tone: "gold",
+    terms: "Included, or by agreement",
+    tone: "night",
+    scene: "haveli",
   },
   {
-    number: "03",
     title: "Complete management",
     summary:
       "Functions, vendors, designs, guests, rooms, transport and the wedding day itself, run by one team.",
     summaryShort: "Functions, vendors, guests and the day.",
     terms: "Fee agreed with AMPM",
-    tone: "peacock",
+    // The wedding's own colour: this stage is the wedding.
+    tone: "wedding",
+    scene: "wedding",
   },
 ];
 
-export interface WorkItem {
-  readonly title: string;
-  readonly meta: string;
-  /** The drawing that stands for it, until AMPM has cleared a photograph. */
-  readonly scene: SceneName;
+export interface FunctionPanel {
+  readonly key: "mehendi" | "haldi" | "sangeet" | "wedding";
+  readonly name: string;
+  readonly line: string;
 }
 
-/** The wedding the hero's card shows and the selected work opens with (W1). */
-export const FEATURED_WORK: WorkItem = {
-  title: "Three days by the lake",
-  meta: "Udaipur · 320 guests · 4 functions",
-  scene: "lake",
-};
-
-export const SELECTED_WORK: readonly WorkItem[] = [
-  FEATURED_WORK,
-  {
-    title: "A courtyard sangeet",
-    meta: "Jaipur · 180 guests · 3 functions",
-    scene: "sangeet",
-  },
-  { title: "Vows at sunset", meta: "Goa · 140 guests · 3 functions", scene: "beach" },
+/** The four functions, each in its own colour with its own drawing. */
+export const FUNCTION_PANELS: readonly FunctionPanel[] = [
+  { key: "mehendi", name: "Mehendi", line: "Afternoon in the shade, swings, green and yellow." },
+  { key: "haldi", name: "Haldi", line: "Morning sun, brass, petals on everyone." },
+  { key: "sangeet", name: "Sangeet", line: "Both families on stage, lights over the water." },
+  { key: "wedding", name: "Wedding", line: "The mandap at dusk, and the pheras." },
 ];
 
-/**
- * How many of the public destinations (name order, D-241) the home page shows: six in three columns on a desktop (W1), the first four on a phone
- * (W8).
- */
+/** How many of the public destinations (name order, D-241) the home page shows. */
 export const HOME_DESTINATION_COUNT = 6;
-export const PHONE_DESTINATION_COUNT = 4;
-
-export interface Testimonial {
-  readonly quote: string;
-  readonly source: string;
-  /** The phone's shorter quote and source (W8); a testimonial without them shows on desktop only. */
-  readonly phone?: { readonly quote: string; readonly source: string } | undefined;
-}
-
-export const TESTIMONIALS: readonly Testimonial[] = [
-  {
-    quote:
-      "We saw every version of the décor before anything was built, and approved each one from our phones.",
-    source: "The bride's family · Udaipur · Feb 2026",
-  },
-  {
-    quote:
-      "Three hotels side by side, and every price had a date beside it. Choosing took a weekend.",
-    source: "The groom's family · Jaipur · Dec 2025",
-    phone: {
-      quote: "Every price had a date beside it. Choosing took a weekend.",
-      source: "The groom's family · Jaipur",
-    },
-  },
-];

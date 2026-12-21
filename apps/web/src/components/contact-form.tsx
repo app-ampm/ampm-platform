@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiProvider, useSubmitEnquiry } from "@ampm/api-client";
-import { cardStyles, cn } from "@ampm/ui/styles";
 
 import { env } from "@/env";
 import { enquiryEvent, trackEvent } from "@/features/analytics/track-event";
@@ -11,14 +10,20 @@ import { BotCheckField } from "./bot-check/bot-check-field";
 import { useBotCheck } from "./bot-check/use-bot-check";
 import { BOT_CHECK_ID, CHAT_ANCHOR_ID, CONTACT_HEADING_ID } from "./contact/contact-ids";
 import type { ReceivedRequest } from "./contact/contact-request";
-import { formGridStyles } from "./contact/contact.styles";
+import {
+  formCardStyles,
+  formGridStyles,
+  formIntroStyles,
+  formLayoutStyles,
+} from "./contact/contact.styles";
 import { ENQUIRY_COPY } from "./contact/enquiry-copy";
+import { PrivacyLine } from "./contact/privacy-line";
 import {
   ConsentFields,
   EMPTY,
   FormActions,
   IdentityFields,
-  RequestTypeField,
+  ReplyFields,
   ThankYou,
   WeddingFields,
   type FieldGroupProps,
@@ -36,6 +41,10 @@ import { sendFailureOf, submitStep } from "./enquiry-payload";
 export interface ContactFormProps {
   /** The page's left column (heading, channels), rendered on the server; the form lays the page out. */
   readonly intro: ReactNode;
+  /** The drawing beside the thanks, rendered on the server too. */
+  readonly receivedArt: ReactNode;
+  /** The names of the destinations the team marks public, for the place's pills (D-241). */
+  readonly destinations: readonly string[];
   /** Opens on the demo request: the page was reached through `/contact?type=demo`. */
   readonly initialRequestedDemo: boolean;
   /** The place a destination page's "Plan … with AMPM" wrote in (`/contact?destination=Udaipur`), or "". */
@@ -61,7 +70,7 @@ interface Received {
 
 /**
  * The form's state. A demo link followed while the page is open (the bar's "Request a demo" on
- * /contact) turns the switch to the demo request and brings the form back, keeping what was typed:
+ * /contact) ticks the demo request and brings the form back, keeping what was typed:
  * React's pattern for state that follows a prop.
  */
 function useEnquiryState(initialRequestedDemo: boolean, initialDestination: string) {
@@ -91,7 +100,7 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
     initialDestination,
   );
   const submit = useSubmitEnquiry();
-  const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, { theme: "light" });
 
   const onText: FieldGroupProps["onText"] = (key) => (event) =>
     setFields((prev) => ({ ...prev, [key]: event.target.value }));
@@ -119,28 +128,14 @@ function useEnquiryForm(initialRequestedDemo: boolean, initialDestination: strin
   return { groupProps, onSubmit, submit, received, botCheck };
 }
 
-/** The intro beside the form from 1024 (the mock's 1fr / 1.12fr), above it on a phone and tablet. */
-function ContactLayout({
-  intro,
-  children,
-}: {
-  readonly intro: ReactNode;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-10 md:gap-14 lg:flex-row lg:items-start lg:gap-16">
-      <div className="flex flex-col lg:min-w-0 lg:flex-1 lg:pt-5">{intro}</div>
-      {children}
-    </div>
-  );
-}
-
 /**
- * The page body (W6): the intro and the glass form card; once AMPM has the request, the confirmation
- * (W7) takes the page's place.
+ * The page body (Web-Contact): the intro beside the paper form from 1024 and above it below that; once
+ * AMPM has the request, the confirmation (Web-Thanks) takes the page's place.
  */
 function EnquiryForm({
   intro,
+  receivedArt,
+  destinations,
   initialRequestedDemo,
   initialDestination = "",
   isChatAnchor,
@@ -150,24 +145,30 @@ function EnquiryForm({
   if (form.received)
     return (
       <div id={chatId}>
-        <ThankYou firstName={form.received.firstName} request={form.received.request} />
+        <ThankYou
+          firstName={form.received.firstName}
+          request={form.received.request}
+          art={receivedArt}
+        />
       </div>
     );
   return (
-    <ContactLayout intro={intro}>
-      <EnquiryCard form={form} chatId={chatId} />
-    </ContactLayout>
+    <div className={formLayoutStyles}>
+      <div className={formIntroStyles}>{intro}</div>
+      <EnquiryCard form={form} destinations={destinations} chatId={chatId} />
+    </div>
   );
 }
 
-interface EnquiryCardProps {
+interface EnquiryCardProps extends Pick<ContactFormProps, "destinations"> {
   readonly form: ReturnType<typeof useEnquiryForm>;
   readonly chatId: string | undefined;
 }
 
-/** The glass form card: the request switch at its top, the fields, and the bot check above Send. */
+/** The paper card: the fields, the demo and the news, and the bot check above Send. */
 function EnquiryCard({
   form: { groupProps, onSubmit, submit, botCheck },
+  destinations,
   chatId,
 }: EnquiryCardProps) {
   return (
@@ -176,15 +177,12 @@ function EnquiryCard({
       noValidate
       onSubmit={onSubmit}
       aria-labelledby={CONTACT_HEADING_ID}
-      className={cn(
-        cardStyles({ padding: "none" }),
-        "gap-5.5 rounded-lg p-5 md:rounded-2xl md:p-8 lg:w-1/2 lg:shrink-0 xl:p-10",
-      )}
+      className={formCardStyles}
     >
-      <RequestTypeField {...groupProps} />
       <div className={formGridStyles}>
         <IdentityFields {...groupProps} />
-        <WeddingFields {...groupProps} />
+        <WeddingFields {...groupProps} destinations={destinations} />
+        <ReplyFields {...groupProps} />
       </div>
       <ConsentFields {...groupProps} />
       <BotCheckField
@@ -198,6 +196,11 @@ function EnquiryCard({
         isPending={submit.isPending}
         canSend={botCheck.token !== null}
         failure={sendFailureOf(submit.error)}
+      />
+      <PrivacyLine
+        text={ENQUIRY_COPY.privacy}
+        linkLabel={ENQUIRY_COPY.privacyLink}
+        newTab={ENQUIRY_COPY.newTab}
       />
     </form>
   );

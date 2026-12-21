@@ -1,36 +1,32 @@
 import type { PublicDestinationCard } from "@ampm/core";
 
-import { GlowOrbs, SiteContainer } from "@/components/site";
+import { ClosingBand } from "@/components/site";
 
 import { DestinationsSection } from "./destinations-section";
-import { FinalCta } from "./final-cta";
+import { FunctionsSection } from "./functions-section";
 import { Hero } from "./hero";
-import { SelectedWorkSection } from "./selected-work-section";
+import { FINAL_CTA_HEADING_ID } from "./home-ids";
+import { PromisesSection } from "./promises-section";
 import { StagesSection } from "./stages-section";
-import { TestimonialsSection } from "./testimonials-section";
 
-/**
- * PUB-01, the home page: W1 at 1440 and W8 at 390 in one responsive page. The hero, the three stages,
- * selected work, destinations, two testimonials and the closing call to action, 128 apart on a desktop
- * and 56 on a phone, under the page's glow. The top bar, footer and chat pill come from the layout.
- */
-export function HomePage({
-  destinations,
-}: {
+export interface HomePageProps {
   /** The destinations the team marks public (D-241), or null when the API could not say. */
   readonly destinations: readonly PublicDestinationCard[] | null;
-}) {
+}
+
+/**
+ * PUB-01, the home page (Web-Home, WebM-Home): the palace at night, the three stages, the four functions
+ * in their colours, what AMPM holds itself to, the destinations and the closing band.
+ */
+export function HomePage({ destinations }: HomePageProps) {
   return (
     <>
-      <GlowOrbs />
-      <SiteContainer className="gap-14 pb-14 pt-14 md:gap-32 md:pb-20 md:pt-28">
-        <Hero />
-        <StagesSection />
-        <SelectedWorkSection />
-        <DestinationsSection destinations={destinations} />
-        <TestimonialsSection />
-        <FinalCta />
-      </SiteContainer>
+      <Hero />
+      <StagesSection />
+      <FunctionsSection />
+      <PromisesSection />
+      <DestinationsSection destinations={destinations} />
+      <ClosingBand headingId={FINAL_CTA_HEADING_ID} />
     </>
   );
 }

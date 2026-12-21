@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 
 import { DestinationPage } from "@/features/destinations/destination-page";
 import { DESTINATION_COPY } from "@/features/destinations/destinations-content";
-import { fetchPublicDestination } from "@/features/destinations/public-destinations";
+import {
+  fetchPublicDestination,
+  fetchPublicDestinations,
+} from "@/features/destinations/public-destinations";
 
 // Matches the layout's per-request rendering so the strict-nonce CSP reaches Next's scripts (D-046).
 export const dynamic = "force-dynamic";
@@ -21,11 +24,14 @@ export async function generateMetadata({
 
 /**
  * One destination's page (PUB-04, D-241): a destination the team marks public, with the hotels AMPM shows
- * there. One that is not public, or does not exist, is the site's not-found page. Next reuses the API's
+ * there and every other public destination. One that is not public, or does not exist, is the site's not-found page. Next reuses the API's
  * answer between the metadata and the page.
  */
 export default async function Page({ params }: PageProps<"/destinations/[slug]">) {
-  const destination = await fetchPublicDestination((await params).slug);
+  const [destination, all] = await Promise.all([
+    fetchPublicDestination((await params).slug),
+    fetchPublicDestinations(),
+  ]);
   if (!destination) notFound();
-  return <DestinationPage destination={destination} />;
+  return <DestinationPage destination={destination} all={all} />;
 }

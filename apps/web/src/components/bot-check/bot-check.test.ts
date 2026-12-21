@@ -44,7 +44,7 @@ function reports() {
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 describe("renderBotCheck", () => {
-  it("draws the site key's Managed widget in the dark theme, its token kept out of the form's fields", () => {
+  it("draws the site key's Managed widget in the dark theme by default, its token out of the form", () => {
     const turnstile = fakeTurnstile();
     renderBotCheck(turnstile.api, TARGET, () => undefined);
     const options = turnstile.options();
@@ -52,6 +52,12 @@ describe("renderBotCheck", () => {
     expect(options.theme).toBe("dark");
     expect(options["response-field"]).toBe(false);
     expect(options.size).toBe("flexible");
+  });
+
+  it("draws the light theme for a check on a paper card", () => {
+    const turnstile = fakeTurnstile();
+    renderBotCheck(turnstile.api, { ...TARGET, theme: "light" }, () => undefined);
+    expect(turnstile.options().theme).toBe("light");
   });
 
   it("names no action unless the form gives one", () => {

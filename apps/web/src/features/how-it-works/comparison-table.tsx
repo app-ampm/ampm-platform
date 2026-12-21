@@ -1,4 +1,7 @@
 import { cn, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
+
+import { SectionHeading } from "@/components/site";
 
 import {
   COMPARISON_MARK_LABELS,
@@ -6,70 +9,35 @@ import {
   COMPARISON_STAGES,
   type ComparisonRow,
 } from "./how-it-works-content";
+import { COMPARISON_HEADING_ID } from "./how-it-works-ids";
 
-const COLUMN_HEADER = cn(
-  textStyles({ variant: "eyebrow", tone: "muted" }),
-  "px-1 pb-3 text-center md:py-5 md:text-xs",
-);
-
-const ROW_LABEL = cn(
-  textStyles({ variant: "body", tone: "primary" }),
-  "col-span-3 text-left font-normal md:py-4.5 md:pr-6 md:text-lg",
-);
-
-/** ✓ in a peacock circle with a midnight check, or a pearl 45% dash; screen readers hear the word. */
+/** A check in a deep peacock circle, or "Not included" in words: never a mark or a colour alone. */
 function ComparisonMark({ isIncluded }: { readonly isIncluded: boolean }) {
-  if (!isIncluded) {
+  if (!isIncluded)
     return (
-      <span className="inline-flex h-7 items-center">
-        <span aria-hidden className={cn(textStyles({ tone: "disabled" }), "text-lg")}>
-          —
-        </span>
-        <span className="sr-only">{COMPARISON_MARK_LABELS.excluded}</span>
+      <span className={textStyles({ tone: "muted", weight: "semibold" })}>
+        {COMPARISON_MARK_LABELS.excluded}
       </span>
     );
-  }
   return (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-highlight">
-      <span
-        aria-hidden
-        className={textStyles({ variant: "label", tone: "onHighlight", weight: "bold" })}
-      >
-        ✓
-      </span>
+    <span className="on-peacock inline-flex size-9 items-center justify-center rounded-full bg-surface">
+      <SiteIcon name="check" className="size-5 text-primary" />
       <span className="sr-only">{COMPARISON_MARK_LABELS.included}</span>
     </span>
   );
 }
 
-/** The stages across the top. The corner cell stays for screen readers but leaves the phone's grid. */
-function ComparisonHead() {
-  return (
-    <thead role="rowgroup" className="block md:table-header-group">
-      <tr role="row" className="grid grid-cols-3 md:table-row">
-        <td role="cell" className="sr-only md:not-sr-only md:w-2/5 xl:w-1/3" />
-        {COMPARISON_STAGES.map((stage) => (
-          <th key={stage} role="columnheader" scope="col" className={COLUMN_HEADER}>
-            {stage}
-          </th>
-        ))}
-      </tr>
-    </thead>
-  );
-}
-
-/** One line of the comparison: across the row on a tablet and desktop, label over marks on a phone. */
 function ComparisonBodyRow({ row }: { readonly row: ComparisonRow }) {
   return (
-    <tr
-      role="row"
-      className="grid grid-cols-3 gap-y-2.5 border-t border-subtle py-4 md:table-row md:py-0"
-    >
-      <th role="rowheader" scope="row" className={ROW_LABEL}>
+    <tr className="border-t-1.5 border-subtle">
+      <th
+        scope="row"
+        className={cn(textStyles({ weight: "bold" }), "py-3.5 pl-5 pr-4 text-left lg:text-lg")}
+      >
         {row.label}
       </th>
       {COMPARISON_STAGES.map((stage, index) => (
-        <td key={stage} role="cell" className="text-center md:py-4.5">
+        <td key={stage} className="px-2 py-3.5 text-center align-middle">
           <ComparisonMark isIncluded={row.included[index] === true} />
         </td>
       ))}
@@ -78,26 +46,39 @@ function ComparisonBodyRow({ row }: { readonly row: ComparisonRow }) {
 }
 
 /**
- * What each stage includes, side by side (W2). A real table with row and column headers; tablets and
- * desktops draw it as the mock does (the label column a third from 1280, two fifths below that so the
- * labels keep to a line, the stages sharing the rest), and a phone gives each row's label the full
- * width with its three marks beneath the stage names. The roles are spelled out because the phone
- * layout turns the rows into grids, and some browsers drop a table's own semantics once its parts
- * are no longer displayed as a table.
+ * "Side by side" (PUB-07): what each stage includes, as a table on a cream card. From a tablet only, as
+ * the boards have it: a phone has just read the same three lists one under the other.
  */
-export function ComparisonTable({ labelledBy }: { readonly labelledBy: string }) {
+export function ComparisonTable() {
   return (
-    <table
-      role="table"
-      aria-labelledby={labelledBy}
-      className="block w-full md:table md:table-fixed"
-    >
-      <ComparisonHead />
-      <tbody role="rowgroup" className="block md:table-row-group">
-        {COMPARISON_ROWS.map((row) => (
-          <ComparisonBodyRow key={row.label} row={row} />
-        ))}
-      </tbody>
-    </table>
+    <section aria-labelledby={COMPARISON_HEADING_ID} className="hidden flex-col gap-10 md:flex">
+      <SectionHeading id={COMPARISON_HEADING_ID}>Side by side</SectionHeading>
+      <div className="overflow-hidden rounded-2xl bg-surface-elevated">
+        <table aria-labelledby={COMPARISON_HEADING_ID} className="w-full table-fixed">
+          <thead>
+            <tr>
+              <td className="w-2/5" />
+              {COMPARISON_STAGES.map((stage) => (
+                <th
+                  key={stage}
+                  scope="col"
+                  className={cn(
+                    textStyles({ variant: "heading", align: "center" }),
+                    "px-2 pb-3.5 pt-5 text-xl font-normal lg:text-2xl",
+                  )}
+                >
+                  {stage}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARISON_ROWS.map((row) => (
+              <ComparisonBodyRow key={row.label} row={row} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

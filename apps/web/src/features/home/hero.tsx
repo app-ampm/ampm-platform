@@ -1,53 +1,91 @@
+import Link from "next/link";
+
 import { cn, textStyles } from "@ampm/ui/styles";
 
-import { ButtonLink, DEMO_HREF, Eyebrow, SectionHeading, metaStyles } from "@/components/site";
+import {
+  Artwork,
+  ButtonLink,
+  DEMO_HREF,
+  SectionHeading,
+  siteColumnStyles,
+  siteGutterStyles,
+  textLinkStyles,
+} from "@/components/site";
 
-import { HeroShowcase } from "./hero-showcase";
 import { HERO_HEADING_ID } from "./home-ids";
 
-const LEAD = cn(textStyles({ variant: "body", tone: "body" }), "text-lg md:max-w-xl md:text-xl");
+const PALACE = "A lake palace at night, lamps lit in its windows";
+
+/** The stars behind the top bar and the heading. */
+function Sky() {
+  return (
+    <Artwork
+      name="sky-wide"
+      lazy={false}
+      // Absolute: the sky lies behind the whole opening, from the top of the page.
+      className="absolute inset-x-0 top-0 hidden h-auto w-full md:block"
+    />
+  );
+}
 
 /**
- * The opening of the home page. Desktop (W1): a 1.25fr / 1fr grid (five ninths and four) with the
- * headline, the two actions and the demo note on the left and the photo on the right. Tablet: the
- * same pieces stacked, the photo full width beneath. Phone (W8): the headline, a shorter lead and
- * the two actions stacked full width, no photo.
+ * The palace on its lake, edge to edge, with the moon over it. From a desk it stands behind the lower
+ * half of the words, so the drawing's empty sky is where they are read.
+ */
+function Palace() {
+  return (
+    <div className="relative mt-3 md:-mt-14 lg:-mt-64 xl:-mt-80">
+      {/* Absolute: the moon hangs in the drawing's sky, half off the edge on a phone. */}
+      <span
+        aria-hidden
+        className="absolute -right-11 -top-16 size-36 rounded-full bg-primary md:-top-40 md:right-10 lg:-top-20 lg:size-40 xl:-top-36 xl:right-20 xl:size-52"
+      />
+      <Artwork
+        name="home-front"
+        label={PALACE}
+        lazy={false}
+        className="relative h-80 w-full object-bottom md:hidden"
+      />
+      <Artwork
+        name="wide-front"
+        label={PALACE}
+        lazy={false}
+        className="relative hidden h-auto w-full md:block"
+      />
+    </div>
+  );
+}
+
+/**
+ * The opening of the home page: the heading across the night sky, what AMPM does in one line, the demo
+ * request and the destinations, over the palace on its lake.
  */
 export function Hero() {
   return (
     <section
       aria-labelledby={HERO_HEADING_ID}
-      className="flex flex-col md:gap-10 lg:grid lg:grid-cols-9 lg:items-end lg:gap-16"
+      // Pulled up under the top bar, so the stars run behind it.
+      className="relative -mt-20 overflow-hidden pt-20 lg:-mt-24 lg:pt-24"
     >
-      <div className="flex flex-col gap-5 px-1.5 md:gap-7 md:px-0 lg:col-span-5">
-        <Eyebrow size="md">Destination weddings · India</Eyebrow>
-        <SectionHeading
-          as="h1"
-          id={HERO_HEADING_ID}
-          emphasis="end to end."
-          className="text-5xl tracking-tight md:text-6xl lg:text-7xl"
-        >
-          Weddings, planned
-        </SectionHeading>
-        <p className={cn(LEAD, "md:hidden")}>
-          Find the right hotel with rates we've checked ourselves, then let one team run every
-          function.
-        </p>
-        <p className={cn(LEAD, "hidden md:block")}>
-          Find the right hotel with rates we've checked ourselves, hand over the details, and let
-          one team run every function, from the first enquiry to the last departure.
-        </p>
-        <div className="flex flex-col gap-2.5 md:flex-row md:gap-3">
-          <ButtonLink href={DEMO_HREF} size="lg" fullWidth>
+      <Sky />
+      <div className={cn("relative z-raised pt-4 md:pt-10 xl:pt-13", siteGutterStyles)}>
+        <div className={cn(siteColumnStyles, "items-start gap-4 md:gap-6.5")}>
+          <SectionHeading as="h1" id={HERO_HEADING_ID} className="max-w-5xl text-5.5xl">
+            Weddings, planned end to end
+          </SectionHeading>
+          <p className={cn(textStyles({ weight: "semibold" }), "max-w-xs text-lg md:text-xl")}>
+            Find the right hotel with rates we’ve checked ourselves, then let one team run every
+            function.
+          </p>
+          <ButtonLink href={DEMO_HREF} size="xl">
             Request a demo
           </ButtonLink>
-          <ButtonLink href="/destinations" variant="secondary" size="lg" fullWidth>
+          <Link href="/destinations" className={cn(textLinkStyles("primary"), "hidden md:flex")}>
             Explore destinations
-          </ButtonLink>
+          </Link>
         </div>
-        <p className={cn(metaStyles, "hidden md:block")}>Demo by mobile number · No sign-up form</p>
       </div>
-      <HeroShowcase className="hidden md:flex lg:col-span-4" />
+      <Palace />
     </section>
   );
 }

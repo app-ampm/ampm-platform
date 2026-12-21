@@ -53,11 +53,20 @@ describe("legal pages", () => {
   it("show the version in force with its date, its headings, paragraphs and lists as text", async () => {
     fetchLegalDocument.mockResolvedValue(PUBLISHED);
     const terms = renderToStaticMarkup(await TermsPage());
-    expect(terms).toContain("Version 2027-01 · in force from 2 Jan 2027");
+    expect(terms).toContain("Version 2027-01, in force from 2 Jan 2027");
     expect(terms).toMatch(/<h2 [^>]*>Using AMPM<\/h2>/);
     expect(terms).toContain("Be kind &lt;b&gt;always&lt;/b&gt;.");
     expect(terms).toMatch(/<ul [^>]*><li [^>]*>one<\/li><li [^>]*>two<\/li><\/ul>/);
     expect(terms).not.toContain("sample wording");
+  });
+
+  it("offer a way to ask, and the text that goes with each", async () => {
+    fetchLegalDocument.mockResolvedValue(PUBLISHED);
+    const privacy = renderToStaticMarkup(await PrivacyPage());
+    expect(privacy).toMatch(/<aside aria-labelledby="legal-questions"/);
+    expect(privacy).toMatch(/href="\/contact"[^>]*><span[^>]*>Write to us<\/span>/);
+    expect(privacy).toMatch(/href="\/terms"[^>]*><span/);
+    expect(renderToStaticMarkup(await TermsPage())).toMatch(/href="\/privacy"[^>]*><span/);
   });
 
   it("state the no-refund rule until a refund page is published, then show that page", async () => {

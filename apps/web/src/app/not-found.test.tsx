@@ -7,34 +7,30 @@ import NotFound, { metadata } from "./not-found";
 describe("not-found route", () => {
   it("is titled as the missing page, with its one line as the description", () => {
     expect(metadata.title).toBe("Page not found · AMPM");
-    expect(metadata.description).toMatch(/^The link may be out of date/);
+    expect(metadata.description).toMatch(/^It may have moved/);
   });
 
-  it("says the page isn't here, as the page's one h1 with its gold ending", () => {
+  it("says it can't find the page, as the page's one h1", () => {
     const html = renderToStaticMarkup(<NotFound />);
     expect(html.match(/<h1 /g)).toHaveLength(1);
-    expect(html).toMatch(
-      /<h1 [^>]*>This page <span class="text-brand">isn&#x27;t here\.<\/span><\/h1>/,
-    );
-    expect(html).toContain("Page not found");
+    expect(html).toMatch(/<h1 [^>]*>We can’t find that page<\/h1>/);
   });
 
-  it("keeps the site's frame: the top bar, the footer and the chat pill", () => {
+  it("keeps the site's frame: the top bar and the footer", () => {
     const html = renderToStaticMarkup(<NotFound />);
     expect(html).toContain("<header");
     expect(html).toContain("<footer");
-    expect(html).toContain('href="/contact#chat"');
   });
 
-  it("leads back to the home page (the gold action) and on to the contact page", () => {
+  it("leads back to the home page (the gold action) and on to the destinations", () => {
     const main = /<main[^>]*>([\s\S]*)<\/main>/.exec(renderToStaticMarkup(<NotFound />))?.[1] ?? "";
     const links = [...main.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map((m) => [
       m[1],
       m[2]?.replace(/<[^>]+>/g, ""),
     ]);
     expect(links).toEqual([
-      ["/", "Back to home"],
-      ["/contact", "Contact us"],
+      ["/", "Go to the home page"],
+      ["/destinations", "See destinations"],
     ]);
   });
 });

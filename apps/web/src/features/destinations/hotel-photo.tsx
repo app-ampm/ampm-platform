@@ -17,12 +17,5 @@ export interface HotelPhotoProps {
  */
 export function HotelPhoto({ url, label, scene, className }: HotelPhotoProps) {
   if (!url) return <PhotoPlaceholder scene={scene} className={className} />;
-  return (
-    <img
-      src={url}
-      alt={label}
-      loading="lazy"
-      className={cn("rounded-lg border border-subtle object-cover md:rounded-xl", className)}
-    />
-  );
+  return <img src={url} alt={label} loading="lazy" className={cn("object-cover", className)} />;
 }

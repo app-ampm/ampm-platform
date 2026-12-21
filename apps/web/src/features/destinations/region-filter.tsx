@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, segmentLabelStyles, segmentStyles, segmentedTrackStyles } from "@ampm/ui/styles";
+import { cn, filterChipLabelStyles, filterChipStyles } from "@ampm/ui/styles";
 
 import { DESTINATIONS_COPY, type RegionFilter as RegionFilterValue } from "./destinations-content";
 
@@ -9,25 +9,19 @@ export interface RegionFilterProps {
   readonly regions: readonly string[];
   readonly value: RegionFilterValue;
   readonly onChange: (value: RegionFilterValue) => void;
-  /** Placement in the caller's row (`xl:self-end`). */
-  readonly className?: string | undefined;
 }
 
 /**
- * The region pills (W4), one per region the team entered: the kit's segmented track, the chosen region filled. Toggle buttons (aria-pressed) in a named group, each a 44px target; on a phone the
- * track scrolls sideways rather than widen the page.
+ * The region pills, one per region the team entered: outlined, the chosen one filled in midnight.
+ * Toggle buttons (aria-pressed) in a named group, wrapping on a phone.
  */
-export function RegionFilter({ regions, value, onChange, className }: RegionFilterProps) {
+export function RegionFilter({ regions, value, onChange }: RegionFilterProps) {
   const options = [
     { value: "all", label: DESTINATIONS_COPY.all },
     ...regions.map((region) => ({ value: region, label: region })),
   ];
   return (
-    <div
-      role="group"
-      aria-label={DESTINATIONS_COPY.filterLabel}
-      className={cn(segmentedTrackStyles(), "max-w-full shrink-0 overflow-x-auto", className)}
-    >
+    <div role="group" aria-label={DESTINATIONS_COPY.filterLabel} className="flex flex-wrap gap-2">
       {options.map((option) => {
         const isSelected = option.value === value;
         return (
@@ -36,16 +30,13 @@ export function RegionFilter({ regions, value, onChange, className }: RegionFilt
             type="button"
             aria-pressed={isSelected}
             onClick={() => onChange(option.value)}
-            className={cn(segmentStyles({ selected: isSelected }), "min-h-touch shrink-0")}
+            className={cn(
+              filterChipStyles({ selected: isSelected }),
+              "border-strong",
+              !isSelected && "bg-transparent",
+            )}
           >
-            <span
-              className={cn(
-                segmentLabelStyles({ state: isSelected ? "selected" : "default" }),
-                "whitespace-nowrap",
-              )}
-            >
-              {option.label}
-            </span>
+            <span className={filterChipLabelStyles({ selected: isSelected })}>{option.label}</span>
           </button>
         );
       })}

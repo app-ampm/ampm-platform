@@ -5,9 +5,9 @@ import { analytics } from "@/features/analytics/analytics";
 import { AnalyticsScript } from "@/features/analytics/analytics-script";
 
 /**
- * The marketing pages' frame (W1–W8): every page in this group sits between the glass top bar and the
- * footer, with the chat pill floating over it (SiteFrame). The group adds nothing to the address. The
- * visit counter's script is drawn here, and only while it is switched on (D-243).
+ * The marketing pages' frame: every page in this group sits between the top bar and the footer
+ * (SiteFrame). The group adds nothing to the address. The visit counter's script is drawn here, and only
+ * while it is switched on (D-243).
  */
 export default function SiteLayout({ children }: { readonly children: ReactNode }) {
   return (

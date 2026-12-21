@@ -1,5 +1,5 @@
 import { cn, fieldLabelStyles, fieldStyles, fieldTextStyles, textStyles } from "@ampm/ui/styles";
-import { FieldMessage, fieldAria } from "@ampm/web-forms";
+import { FieldMessage, SiteIcon, fieldAria } from "@ampm/web-forms";
 
 /** One end of the range: its own input, spoken name and error. */
 export interface DateBound {
@@ -13,6 +13,8 @@ export interface DateBound {
 
 export interface DateRangeFieldProps {
   readonly legend: string;
+  /** A quiet word after the legend ("Rough dates, if you know"). */
+  readonly optionalText?: string | undefined;
   readonly from: DateBound;
   readonly to: DateBound;
   /** Placement in the form's grid. */
@@ -34,19 +36,24 @@ function DateInput({ bound }: { readonly bound: DateBound }) {
 }
 
 /**
- * Tentative dates as one pill (W6): the start and the end with an arrow between them, under one
- * legend. A range error (the end before the start) shows once under the pill, tied to its input.
+ * Rough dates in one field: the start and the end with an arrow between them, under one legend. A
+ * range error (the end before the start) shows once under the field, tied to its input.
  */
-export function DateRangeField({ legend, from, to, className }: DateRangeFieldProps) {
+export function DateRangeField({ legend, optionalText, from, to, className }: DateRangeFieldProps) {
   const failing = to.error ? to : from.error ? from : undefined;
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <legend className={cn(fieldLabelStyles, "mb-2")}>{legend}</legend>
+      <legend className={cn(fieldLabelStyles, "mb-2")}>
+        {legend}
+        {optionalText ? (
+          <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
+            {`, ${optionalText}`}
+          </span>
+        ) : null}
+      </legend>
       <div className={cn(fieldStyles({ state: failing ? "error" : "default" }), "gap-2")}>
         <DateInput bound={from} />
-        <span aria-hidden className={textStyles({ variant: "body", tone: "muted" })}>
-          →
-        </span>
+        <SiteIcon name="arrow-right" className="size-4.5 text-field-muted" />
         <DateInput bound={to} />
       </div>
       {failing ? <FieldMessage id={failing.id} error={failing.error} /> : null}

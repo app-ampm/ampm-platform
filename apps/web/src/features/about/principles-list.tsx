@@ -1,29 +1,28 @@
-import { cn, textStyles } from "@ampm/ui/styles";
-
-import { GlassCard } from "@/components/site";
+import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
 
 import { PRINCIPLES } from "./about-content";
 
-/**
- * The three principles (W5): base, gold and peacock glass cards in a row from 1024, stacked below,
- * each a Gilda title over a line of body text.
- */
+/** The three principles: a card each in its own colour, in a row from a desk and stacked below that. */
 export function PrinciplesList() {
   return (
-    <ul className="flex flex-col gap-3 md:gap-5 lg:grid lg:grid-cols-3">
+    <ul className="flex flex-col gap-3.5 md:gap-6 lg:grid lg:grid-cols-3">
       {PRINCIPLES.map((principle) => (
-        <GlassCard
+        <li
           key={principle.title}
-          as="li"
-          tone={principle.tone}
-          padding="none"
-          className="gap-3 p-6 md:gap-4 md:p-9"
+          className={cn(
+            cardStyles({ tone: principle.tone, padding: "none" }),
+            "gap-3 px-5.5 pb-7 pt-6 md:gap-3.5 md:rounded-3xl md:px-7.5 md:pb-9.5 md:pt-8",
+          )}
         >
-          <h2 className={cn(textStyles({ variant: "heading" }), "md:text-3xl")}>
+          <SiteIcon name={principle.icon} className="size-7 text-primary md:size-10" />
+          <h2
+            className={cn(textStyles({ variant: "heading" }), "mt-2 text-balance text-3xl md:mt-5")}
+          >
             {principle.title}
           </h2>
-          <p className={textStyles({ variant: "body", tone: "body" })}>{principle.body}</p>
-        </GlassCard>
+          <p className={cn(textStyles(), "md:text-lg")}>{principle.body}</p>
+        </li>
       ))}
     </ul>
   );

@@ -13,7 +13,7 @@ describe("error boundaries (D-160)", () => {
   it("draws the error page inside the site's frame for a page that throws", () => {
     const html = renderToStaticMarkup(<RouteError error={ERROR} retry={() => undefined} />);
     expect(html).not.toMatch(/<html|<body/);
-    expect(html).toMatch(/<h1 [^>]*>We couldn&#x27;t load/);
+    expect(html).toMatch(/<h1 [^>]*>We couldn’t load/);
     expect(html).toContain("Try again");
   });
 
@@ -23,8 +23,8 @@ describe("error boundaries (D-160)", () => {
     expect(html).toMatch(
       /^<html lang="en" class="font-variables"><head><title>Something went wrong · AMPM<\/title><\/head><body class="[^"]*bg-surface[^"]*">/,
     );
-    expect(html).toMatch(/<main class="relative isolate[^"]*">/);
-    expect(html).toMatch(/<h1 [^>]*>We couldn&#x27;t load/);
+    expect(html).toMatch(/<main class="[^"]*min-h-screen[^"]*">/);
+    expect(html).toMatch(/<h1 [^>]*>We couldn’t load/);
     expect(html).not.toContain("A page bug");
   });
 });

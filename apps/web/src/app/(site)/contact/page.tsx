@@ -4,7 +4,9 @@ import { ContactForm } from "@/components/contact-form";
 import { reachableChannels } from "@/components/contact/contact-channels";
 import { ContactIntro } from "@/components/contact/contact-intro";
 import { destinationFromQuery, isDemoRequest } from "@/components/contact/contact-request";
-import { GlowOrbs, SiteContainer } from "@/components/site";
+import { ENQUIRY_COPY } from "@/components/contact/enquiry-copy";
+import { Artwork, Band } from "@/components/site";
+import { fetchPublicDestinations } from "@/features/destinations/public-destinations";
 
 export const metadata: Metadata = {
   title: "Contact · AMPM",
@@ -15,24 +17,33 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /**
- * PUB-06 — the public enquiry and demo-request form (Module B CRM, feature 8.1), W6; the confirmation
- * (PUB-09, W7) replaces it in place. `?type=demo` opens it on the demo request; `?destination=` writes
- * the place in (a destination page's "Plan … with AMPM", D-241).
+ * PUB-06 — the public enquiry and demo-request form (Module B CRM, feature 8.1), Web-Contact; the
+ * confirmation (PUB-09, Web-Thanks) replaces it in place. `?type=demo` opens it with the demo ticked;
+ * `?destination=` chooses the place (a destination page's "Plan … with AMPM", D-241).
  */
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
-  const { type, destination } = await searchParams;
+  const [{ type, destination }, places] = await Promise.all([
+    searchParams,
+    fetchPublicDestinations(),
+  ]);
   const channels = reachableChannels();
   return (
-    <>
-      <GlowOrbs />
-      <SiteContainer className="pb-14 pt-14 md:pb-24 md:pt-24">
-        <ContactForm
-          intro={<ContactIntro channels={channels} />}
-          initialRequestedDemo={isDemoRequest(type)}
-          initialDestination={destinationFromQuery(destination)}
-          isChatAnchor={channels.length === 0}
-        />
-      </SiteContainer>
-    </>
+    <Band className="pt-2 md:pt-10 xl:pt-10">
+      <ContactForm
+        intro={
+          <ContactIntro
+            title={ENQUIRY_COPY.title}
+            lead={ENQUIRY_COPY.lead}
+            note={ENQUIRY_COPY.note}
+            channels={channels}
+          />
+        }
+        receivedArt={<Artwork name="peacock" lazy={false} className="h-auto w-full" />}
+        destinations={places?.map((place) => place.name) ?? []}
+        initialRequestedDemo={isDemoRequest(type)}
+        initialDestination={destinationFromQuery(destination)}
+        isChatAnchor={channels.length === 0}
+      />
+    </Band>
   );
 }

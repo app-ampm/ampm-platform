@@ -22,6 +22,9 @@ export type BotCheckStatus = BotCheck["status"];
 /** The check before its first token, and after every token it drops. */
 export const CHECKING: BotCheck = { status: "checking" };
 
+/** Turnstile's looks the site uses, one for each kind of ground. */
+export type BotCheckTheme = "light" | "dark";
+
 /** Where the widget goes and what it checks. */
 export interface BotCheckTarget {
   /** The widget's container: an element, or a selector. */
@@ -31,6 +34,8 @@ export interface BotCheckTarget {
   readonly siteKey: string;
   /** The action the API checks the token for (the hotel form's `hf_code`); none by default. */
   readonly action?: string | undefined;
+  /** Dark on night (the default), light on a paper card. */
+  readonly theme?: BotCheckTheme | undefined;
 }
 
 /** One rendered widget. */
@@ -44,8 +49,8 @@ export interface BotCheckWidget {
 const FLEXIBLE_MIN_WIDTH = 300;
 
 /**
- * Draws the widget and reports every change of its token: Managed mode as the site key sets it, in
- * Turnstile's dark theme (Peacock Night is dark only). An expired token, an interactive challenge
+ * Draws the widget and reports every change of its token: Managed mode as the site key sets it, in the
+ * theme of the ground it stands on. An expired token, an interactive challenge
  * that timed out and an error each drop the token at once, and Turnstile's own recovery runs the
  * check again (`refresh-expired`, `refresh-timeout` and `retry` keep their `auto` defaults; after an
  * error it tries again every 8 seconds). A reset from the error callback would spin instead on an
@@ -64,7 +69,7 @@ export function renderBotCheck(
   const widgetId = turnstile.render(target.container, {
     sitekey: target.siteKey,
     ...(target.action ? { action: target.action } : {}),
-    theme: "dark",
+    theme: target.theme ?? "dark",
     size: target.width >= FLEXIBLE_MIN_WIDTH ? "flexible" : "compact",
     "response-field": false,
     callback: (token) => report({ status: "passed", token }),

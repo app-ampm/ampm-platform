@@ -35,7 +35,7 @@ describe("/how-it-works route", () => {
   it("renders the How it works page with the catalogue's plans and discovery price", async () => {
     const html = renderToStaticMarkup(await Page());
     expect(html).toMatch(/<h1 [^>]*id="how-it-works-heading"/);
-    expect(html.match(/₹50,000/g)).toHaveLength(2);
+    expect(html.match(/>₹<\/span>50,000/g)).toHaveLength(2);
     expect(html).toContain(">Hotel Discovery</h3>");
   });
 });
