@@ -47,6 +47,8 @@ function photoItem(file: MergeFile, input: MergeInput): HotelMergeItem {
     flags: file.caption === null ? [] : textFlags(file.caption),
     suggested: null,
     match: null,
+    currentHash: null,
+    isMoved: false,
     needsConfirmation: false,
     isConfirmed: false,
     slot: file.slot,

@@ -26,6 +26,8 @@ function fileItem(file: MergeFile, input: MergeInput): HotelMergeItem {
     flags: [],
     suggested: null,
     match: null,
+    currentHash: null,
+    isMoved: false,
     needsConfirmation: false,
     isConfirmed: false,
     slot: file.slot,

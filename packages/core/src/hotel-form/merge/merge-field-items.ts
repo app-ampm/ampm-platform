@@ -8,6 +8,7 @@ import type {
   HotelMergeItem,
 } from "../../schemas/hotel-form-merge";
 import { HOTEL_MERGE_FIELDS, type MergeFieldRule, TOTAL_EVENT_SPACE } from "./merge-fields";
+import { checkOurs, oursParts } from "./merge-ours";
 import { textFlags } from "./merge-text-flags";
 import { liveDecision, type MergeCatalogue, type MergeInput } from "./merge-types";
 
@@ -85,8 +86,8 @@ function fieldItem(entry: MergeFieldRule, input: MergeInput): HotelMergeItem | n
   const options = optionsOf(entry, isSame);
   const valueHash = input.hash(canonicalJson({ key, incoming }));
   const stored = liveDecision(input.draft.decisions[key], valueHash, options);
-  const decision = stored?.decision === "edit" && !fitsField(entry, stored.value) ? null : stored;
-  const suggested = isSame ? null : suggestedOf(entry, current, flags);
+  const fitting = stored?.decision === "edit" && !fitsField(entry, stored.value) ? null : stored;
+  const ours = checkOurs(input, key, current, fitting);
   return {
     key,
     kind: "field",
@@ -101,9 +102,7 @@ function fieldItem(entry: MergeFieldRule, input: MergeInput): HotelMergeItem | n
     isEditOnly: entry.isClientText,
     flags,
     options,
-    suggested,
-    decision,
-    resolved: isSame ? null : (decision?.decision ?? suggested),
+    ...oursParts(ours, isSame, suggestedOf(entry, current, flags)),
     match: null,
     needsConfirmation: false,
     isConfirmed: false,

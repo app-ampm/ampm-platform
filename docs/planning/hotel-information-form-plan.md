@@ -648,6 +648,7 @@ New contacts on a new draft hotel follow the lighter rule. Only one contact can 
 - Each decision is stored with the revision and a hash of the submitted value it was made on.
 - When the hotel resubmits (after Request changes or Reopen), decisions whose value changed go back to undecided.
 - The plan hash includes the revision and the answer hashes, so merge-preview and merge answer 409 if any decision no longer matches.
+- A decision also rests on AMPM's own value (D-271). The review keeps a hash of AMPM's side of each item as the reviewer last saw it. When a colleague changes that value meanwhile, "Use the hotel's" and "Edit" go back to undecided, nothing about the item stands by default, and the screen says "Ours changed, so choose again". "Keep" holds, since it writes over nothing. After a merge the hashes are taken again, so a reopened form keeps its decisions except where staff have edited the hotel since.
 
 **Apply**
 
@@ -660,7 +661,7 @@ Apply runs as one transaction with a 30-second timeout:
    - each child row's `updated_at`, compared at millisecond precision;
    - the set of rows.
 
-   If a staff edit landed since the review opened, the answer is 409 naming the entries. The screen refreshes them and the reviewer decides them again.
+   If a staff edit landed since the review opened, the answer is 409 naming the entries. The screen sends back what it showed, so what changed is marked and the reviewer decides it again (D-271).
 4. Update child rows only where the id, the hotel and `updated_at` still match (`updateMany`; the count must be 1).
 5. Re-own adopted documents and media, only if the request still owns them.
 6. Record a verification for each field group the reviewer ticks:
