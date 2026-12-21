@@ -2,6 +2,7 @@ import { Controller, Get, Header, HttpCode, Patch, Post } from "@nestjs/common";
 import {
   hotelDuplicateHintsQuery,
   hotelInfoRequestChangesRequest,
+  hotelInfoRequestCorrectionUpdate,
   hotelInfoRequestCreateRequest,
   hotelInfoRequestHistoryQuery,
   hotelInfoRequestListQuery,
@@ -15,6 +16,8 @@ import {
   type HotelDuplicateHintsQuery,
   type HotelFormModeView,
   type HotelInfoRequestChangesRequest,
+  type HotelInfoRequestCorrectionUpdate,
+  type HotelInfoRequestCorrectionView,
   type HotelInfoRequestCreateRequest,
   type HotelInfoRequestDetail,
   type HotelInfoRequestHistoryQuery,
@@ -37,6 +40,7 @@ import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
 import { CurrentPrincipal, RequirePermission, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
+import { HotelInfoRequestCorrectionsService } from "./hotel-info-request-corrections.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
 import { HotelInfoRequestReviewService } from "./hotel-info-request-review.service.js";
 import { HotelInfoRequestSubmissionService } from "./hotel-info-request-submission.service.js";
@@ -46,6 +50,8 @@ const requestParam = z.object({ id: uuid }).strict();
 type RequestParam = z.infer<typeof requestParam>;
 const personParam = z.object({ id: uuid, personId: uuid }).strict();
 type PersonParam = z.infer<typeof personParam>;
+const correctionParam = z.object({ id: uuid, correctionId: uuid }).strict();
+type CorrectionParam = z.infer<typeof correctionParam>;
 const fileParam = z.object({ id: uuid, fileId: uuid }).strict();
 type FileParam = z.infer<typeof fileParam>;
 const hotelParam = z.object({ hotelId: uuid }).strict();
@@ -62,8 +68,9 @@ const NO_STORE = ["Cache-Control", "no-store"] as const;
  * recording a share with the action `share`; the link is answered only by create and reissue, which a
  * member of staff calls at most 30 times in ten minutes, and is never in an audit image, a log or an
  * event. The duplicate hints, asked as staff type, are limited to 60 a minute. The read-only review's
- * moves (plan §4.6) — claim, release, request changes, reject, reopen, and removing a contributor — are
- * audited the same way; reject takes `hotels.info_requests.approve`, the others `.update`.
+ * moves (plan §4.6) — claim, release, request changes, reject, reopen, and removing a contributor — and
+ * marking a correction done (D-272) are audited the same way; reject takes
+ * `hotels.info_requests.approve`, the others `.update`.
  */
 @Controller("hotels-admin")
 export class HotelInfoRequestsController {
@@ -72,6 +79,7 @@ export class HotelInfoRequestsController {
     private readonly issue: HotelInfoRequestIssueService,
     private readonly review: HotelInfoRequestReviewService,
     private readonly contributors: HotelInfoRequestContributorsService,
+    private readonly corrections: HotelInfoRequestCorrectionsService,
     private readonly submissions: HotelInfoRequestSubmissionService,
   ) {}
 
@@ -260,6 +268,17 @@ export class HotelInfoRequestsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<HotelInfoRequestDetail> {
     return this.contributors.remove(params.id, params.personId, principal);
+  }
+
+  @Patch("info-requests/:id/corrections/:correctionId")
+  @RequirePermission("hotels.info_requests.update")
+  @SelfAudited()
+  updateCorrection(
+    @ZodParams(correctionParam) params: CorrectionParam,
+    @ZodBody(hotelInfoRequestCorrectionUpdate) body: HotelInfoRequestCorrectionUpdate,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<HotelInfoRequestCorrectionView> {
+    return this.corrections.setHandled(params.id, params.correctionId, body.isHandled, principal);
   }
 
   @Get("hotels/:hotelId/info-requests")

@@ -1169,6 +1169,7 @@ Hotel-driven moves are written as System movers, because the transitions generat
 | `POST …/:id/{claim, release, request-changes, reopen, revoke}` | `info_requests.update` | §7 transitions |
 | `POST …/:id/reject` | `info_requests.approve` | Rejects with an internal reason |
 | `POST …/:id/people/:personId/revoke` | `info_requests.update` | Removes a contributor; their sessions end |
+| `PATCH …/:id/corrections/:correctionId` | `info_requests.update` | Marks a correction the hotel sent done, or puts it back to do, whatever the request's status (D-272) |
 | `POST …/:id/contacts/:rowRef/confirm-channel` | `info_requests.update` | Records the out-of-band confirmation of a contact-channel change |
 | `POST …/:id/files/:fileId/link` | `info_requests.read` | A 15-minute link, served as an attachment except for PDFs and images |
 | `PUT …/:id/review-draft` | `info_requests.update` | Saves decisions with their revision and value hashes, checked against the review version |

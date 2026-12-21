@@ -40,6 +40,10 @@ export const hotelInfoRequestCorrectionView = z
   .strict();
 export type HotelInfoRequestCorrectionView = z.infer<typeof hotelInfoRequestCorrectionView>;
 
+/** `PATCH …/:id/corrections/:correctionId`: staff have dealt with it, or put it back to do. */
+export const hotelInfoRequestCorrectionUpdate = z.object({ isHandled: z.boolean() }).strict();
+export type HotelInfoRequestCorrectionUpdate = z.infer<typeof hotelInfoRequestCorrectionUpdate>;
+
 /**
  * A file the submitted revision lists (D-197 §3), as the review shows it (RESTRICTED-CONTACT: its name and
  * sender): its slot and row, its name as sent and caption, the kind and size of the bytes kept, whether a
