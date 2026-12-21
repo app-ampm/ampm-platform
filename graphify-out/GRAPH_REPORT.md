@@ -1,7 +1,7 @@
-# Graph Report - dev-progress-overview-9f52ff  (2026-12-21)
+# Graph Report - dev-progress-overview-9f52ff  (2026-12-22)
 
 ## Corpus Check
-- 4039 files · ~2,229,201 words
+- 4039 files · ~2,229,267 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 34 file(s) not represented in the graph (top: (none) 11, .example 6, .conf 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5c78fdcf`
+- Built from commit: `f3f56881`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2844,14 +2844,14 @@ Nodes (3): scheduled(), startCheck(), run()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Recording a confirmation from AMPM` connect `site_build.mjs` to `re`, `memory_hook.sh`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `Principal` connect `Principal` to `legal-documents.controller.ts`, `core/src/index.ts`, `principal.types.ts`, `ref_vitest`, `dashboard.service.ts`, `SessionService`, `hotel-form-code-issuer.service.ts`, `HotelSearchIndex`, `hotel-catalogue-fields.e2e-spec.ts`, `upload-coverage.spec.ts`, `import-service-fixtures.ts`, `site-visits.service.ts`, `crm.module.ts`, `service-agreements.service.ts`, `HotelInfoRequestsRepository`, `leads-list-screen.tsx`, `.get`, `RateCardView`, `permission-sets.service.ts`, `audit-log.service.ts`, `PrismaService`, `portal-wedding.service.ts`, `client-logins.service.ts`, `notification.adapter.ts`, `@nestjs/common`, `hotel-documents.service.ts`, `hotel-import.hotels.ts`, `hotels-admin.service.ts`, `StaffRole`, `hotel-search.e2e-spec.ts`, `The Questions Still Open, Short Version (R1 to R19)`, `chat-writes.service.ts`, `session.service.spec.ts`, `hotels-admin.service.ts`, `Upgraded guest RSVP flow`, `audit-log.service.ts`, `T1 List and filter template`, `apps_api_src_generated_prisma_client`, `enquiries.service.ts`, `hotels/hotel-import.ts`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **What connects `RFC-2606`, `RFC-6238`, `RFC-6238` to the rest of the system?**
   _284 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `hotel-form-code-issuer.service.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.038171200683663295 - nodes in this community are weakly interconnected._
-- **Why does `Principal` connect `Principal` to `legal-documents.controller.ts`, `core/src/index.ts`, `principal.types.ts`, `ref_vitest`, `dashboard.service.ts`, `SessionService`, `hotel-form-code-issuer.service.ts`, `HotelSearchIndex`, `hotel-catalogue-fields.e2e-spec.ts`, `upload-coverage.spec.ts`, `import-service-fixtures.ts`, `site-visits.service.ts`, `crm.module.ts`, `service-agreements.service.ts`, `HotelInfoRequestsRepository`, `leads-list-screen.tsx`, `.get`, `RateCardView`, `permission-sets.service.ts`, `audit-log.service.ts`, `PrismaService`, `portal-wedding.service.ts`, `client-logins.service.ts`, `notification.adapter.ts`, `@nestjs/common`, `hotel-documents.service.ts`, `hotel-import.hotels.ts`, `hotels-admin.service.ts`, `StaffRole`, `hotel-search.e2e-spec.ts`, `The Questions Still Open, Short Version (R1 to R19)`, `chat-writes.service.ts`, `session.service.spec.ts`, `hotels-admin.service.ts`, `Upgraded guest RSVP flow`, `audit-log.service.ts`, `T1 List and filter template`, `apps_api_src_generated_prisma_client`, `enquiries.service.ts`, `hotels/hotel-import.ts`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `PrismaService` connect `PrismaService` to `legal-documents.controller.ts`, `StorageAdapter`, `hotels.repository.ts`, `canonicalJson`, `.warn`, `ref_vitest`, `core/src/index.ts`, `principal.types.ts`, `hotel-documents-suite.ts`, `Team workspace area: Weddings (TW-3x and TW-4x)`, `hotel-search.repository.ts`, `dashboard.service.ts`, `hotel-form-code-issuer.service.ts`, `SessionService`, `HotelSearchIndex`, `hotel-catalogue-fields.e2e-spec.ts`, `hotels.format.ts`, `demo-restore.service.ts`, `accounts.repository.ts`, `import-service-fixtures.ts`, `crm.module.ts`, `site-visits.service.ts`, `service-agreements.service.ts`, `HotelInfoRequestsRepository`, `leads-list-screen.tsx`, `reconciliation.e2e-spec.ts`, `PrismaPrincipalRepository`, `.get`, `RateCardView`, `permission-sets.service.ts`, `scripts`, `account-contacts.service.ts`, `audit-log.service.ts`, `portal-wedding.service.ts`, `documents.service.ts`, `Select`, `auth-activation-ampm.e2e-spec.ts`, `accounts.service.ts`, `@nestjs/common`, `PrismaRolesRepository`, `hotel-documents.service.ts`, `merge-row-extras.tsx`, `DocumentIntakePurgeService`, `app-error.filter.ts`, `chat-gateway.e2e-spec.ts`, `media.service.ts`, `ref_node_fs`, `hotel-import.hotels.ts`, `hotel-audiences.e2e-spec.ts`, `hotel-form-submission.service.ts`, `hotels-admin.service.ts`, `booking-notices.e2e-spec.ts`, `hotel-rates-client.e2e-spec.ts`, `saved-hotels-staff.e2e-spec.ts`, `hotel-search.e2e-spec.ts`, `Architecture changes from AMPM decisions of 25 October 2026`, `auth-token.service.spec.ts`, `session.service.spec.ts`, `chat-writes.service.ts`, `hotels-admin.service.ts`, `reconciliation.repository.ts`, `redact_secrets.py`, `account-details-sheet.tsx`, `app.module.ts`, `audit-log.service.ts`, `use-push-switch.ts`, `hotel-info-request-merge-planner.ts`, `hotel-row-retire.service.ts`, `hotel-form-fixtures.ts`, `T1 List and filter template`, `apps_api_src_generated_prisma_client`, `hotel-references.controller.ts`, `hotel-client-preview.service.ts`, `ref_node_crypto`, `MediaAdoptionRepository`, `enquiries.service.ts`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `AMPM Developer Technical Specification v1.0 (20 October 2026)` be split into smaller, more focused modules?**
   _Cohesion score 0.03122229882793263 - nodes in this community are weakly interconnected._
 

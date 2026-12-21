@@ -83,6 +83,11 @@ describe("how it works page", () => {
     expect(html.match(/>Not included<\/span>/g)).toHaveLength(8);
   });
 
+  it("claims no number of hotels, which only the catalogue can say", () => {
+    expect(html).toContain("Search and filter hotels across India");
+    expect(html).not.toMatch(/(\d|hundred|thousand)\+? hotels/i);
+  });
+
   it("closes with the demo, said to be opened by AMPM, and one request for it", () => {
     expect(html).toMatch(/<h2[^>]*>Try it before you buy<\/h2>/);
     expect(html).toContain("three destinations with one real hotel in each");

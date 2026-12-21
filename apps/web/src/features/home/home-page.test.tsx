@@ -65,6 +65,11 @@ describe("home page", () => {
     expect(html).not.toMatch(/<blockquote|selected-work|Weddings we/);
   });
 
+  it("claims no number of hotels, which only the catalogue can say", () => {
+    expect(html).toContain("Hotels across India");
+    expect(html).not.toMatch(/(\d|hundred|thousand)\+? hotels/i);
+  });
+
   it("closes with the enquiry and the demo request", () => {
     expect(html).toContain('href="/contact"');
     expect(html).toContain("Send an enquiry");
