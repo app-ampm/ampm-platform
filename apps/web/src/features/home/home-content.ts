@@ -3,7 +3,8 @@ import type { CardTone, SceneName } from "@ampm/ui/styles";
 /*
  * The home page's lists (PUB-01, the boards Web-Home and WebM-Home). The board also draws weddings AMPM
  * has run and a family's words: both are samples, so neither is here until AMPM supplies its own, with
- * the families' permission.
+ * the families' permission. Nor is there a count of hotels, here or on How it works: it would have to
+ * match what the catalogue really holds.
  */
 
 export interface Stage {
@@ -21,8 +22,8 @@ export const STAGES: readonly Stage[] = [
   {
     title: "Discover hotels",
     summary:
-      "Two hundred hotels across India with venues, rooms, menus and indicative rates, each marked with the date AMPM last checked it.",
-    summaryShort: "200 hotels, each rate dated.",
+      "Hotels across India with venues, rooms, menus and indicative rates, each marked with the date AMPM last checked it.",
+    summaryShort: "Hotels across India, each rate dated.",
     terms: "Subscription, one month",
     tone: "peacock",
     scene: "lake",

@@ -35,7 +35,7 @@ export const STAGE_PLANS: readonly StagePlan[] = [
     planType: "hotel_discovery",
     terms: "One month from the day it activates. Renewal is a new purchase.",
     youGet: [
-      "Search and filter 200 hotels",
+      "Search and filter hotels across India",
       "Venues, rooms, menus and photographs",
       "Indicative rates with the date they were checked",
       "Save, compare and enquire",
@@ -97,7 +97,7 @@ export interface ComparisonRow {
 }
 
 export const COMPARISON_ROWS: readonly ComparisonRow[] = [
-  { label: "Search 200 hotels with dated rates", included: [true, true, true] },
+  { label: "Search hotels with dated rates", included: [true, true, true] },
   { label: "Save, compare and enquire", included: [true, true, true] },
   { label: "Availability checks with the property", included: [true, true, true] },
   { label: "Negotiation and site visits", included: [false, true, true] },
