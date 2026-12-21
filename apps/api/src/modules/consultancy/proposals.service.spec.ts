@@ -11,6 +11,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
+import { ProposalHistory } from "./proposal-history.js";
 import {
   type ProposalRow,
   ProposalsRepository,
@@ -118,6 +119,7 @@ function build(proposal: ProposalRow = makeProposal(), enquiry: EnquiryRow = mak
   };
   const enquiriesRepo = { findByIdInScope: vi.fn(async (): Promise<EnquiryRow | null> => enquiry) };
   const shareAdvance = { advance: vi.fn(async () => undefined) };
+  const history = { sent: vi.fn(async () => undefined), answered: vi.fn(async () => undefined) };
   const notices = { shared: vi.fn(async () => undefined) };
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
   const audit = { record: vi.fn(async () => undefined) };
@@ -127,13 +129,14 @@ function build(proposal: ProposalRow = makeProposal(), enquiry: EnquiryRow = mak
     proposals as unknown as ProposalsRepository,
     enquiriesRepo as unknown as EnquiriesRepository,
     shareAdvance as unknown as EnquiryShareAdvance,
+    history as unknown as ProposalHistory,
     notices as unknown as EnquiryNotices,
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
     bus as unknown as EventBus,
     logger as unknown as AppLogger,
   );
-  return { service, proposals, shareAdvance, notices, bus };
+  return { service, proposals, shareAdvance, history, notices, bus };
 }
 
 describe("ProposalsService.get — internal total gated on read_internal_amount", () => {
@@ -256,8 +259,10 @@ describe("ProposalsService.revise", () => {
 
 describe("ProposalsService.decide", () => {
   it("accepts a shared proposal and records who decided", async () => {
-    const { service, proposals } = build();
-    await service.decide(makeProposal({ status: "shared" }), "client-1", "acc-1", "accepted");
+    const { service, proposals, history } = build();
+    const shared = makeProposal({ status: "shared" });
+    await service.decide(shared, "client-1", "acc-1", "accepted");
+    expect(history.answered).toHaveBeenCalledWith(shared, "accepted", "client-1", {});
     expect(proposals.updateStatus).toHaveBeenCalledWith(
       "prop-1",
       "shared",

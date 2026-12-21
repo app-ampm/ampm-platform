@@ -34,6 +34,8 @@ export interface InputProps extends Omit<TextInputProps, "editable" | "className
   readonly leadingIcon?: IconName | undefined;
   /** Fixed text before the value, such as "+91", muted with a divider after it. */
   readonly prefix?: string | undefined;
+  /** What stands at the field's end inside its frame: the way to a calendar. */
+  readonly trailing?: ReactNode | undefined;
   readonly ref?: Ref<ComponentRef<typeof TextInput>> | undefined;
   /** Classes for the whole field block (label, frame, message). */
   readonly className?: string | undefined;
@@ -56,7 +58,15 @@ function FieldPrefix({ text, disabled }: { readonly text: string; readonly disab
 
 interface TextFieldProps extends Omit<
   InputProps,
-  "helpText" | "errorText" | "required" | "className" | "size" | "look" | "leadingIcon" | "prefix"
+  | "helpText"
+  | "errorText"
+  | "required"
+  | "className"
+  | "size"
+  | "look"
+  | "leadingIcon"
+  | "prefix"
+  | "trailing"
 > {
   readonly look: FieldLook;
   readonly labelId: string;
@@ -114,6 +124,7 @@ interface ControlProps extends TextFieldProps {
   readonly size: InputSize;
   readonly leadingIcon: IconName | undefined;
   readonly prefix: string | undefined;
+  readonly trailing?: ReactNode;
 }
 
 function fieldState(disabled: boolean, hasError: boolean, focused: boolean): FieldState {
@@ -165,6 +176,7 @@ function FieldControl({
   look,
   leadingIcon,
   prefix,
+  trailing,
   onFocus,
   onBlur,
   ...input
@@ -173,7 +185,12 @@ function FieldControl({
   const isMultiline = input.multiline === true;
   const state = fieldState(input.disabled, input.hasError, focus.focused);
   return (
-    <View className={fieldStyles({ look, state, size, multiline: isMultiline })}>
+    <View
+      className={cn(
+        fieldStyles({ look, state, size, multiline: isMultiline }),
+        trailing ? "gap-1 pr-1" : undefined,
+      )}
+    >
       {leadingIcon ? (
         // On a multiline field the icon lines up with the first line of text, not the middle.
         <Icon
@@ -191,6 +208,7 @@ function FieldControl({
           onBlur={focus.handleBlur}
         />
       </FieldWords>
+      {trailing}
     </View>
   );
 }

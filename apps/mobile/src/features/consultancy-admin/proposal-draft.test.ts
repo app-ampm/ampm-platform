@@ -5,6 +5,7 @@ import {
   proposalWithoutGrant,
 } from "./commercial.fixtures";
 import {
+  changeLine,
   clientLinesTotalMinor,
   draftFromProposal,
   EMPTY_TOTALS,
@@ -36,6 +37,29 @@ function line(overrides: Partial<LineDraft> = {}): LineDraft {
 }
 
 const TOTALS = { ...EMPTY_TOTALS, clientTotal: "1850000", internalTotal: "17,00,000" };
+
+describe("changeLine", () => {
+  it("works the line's total out from the count and the price of one, as they are typed", () => {
+    const priced = changeLine({ ...emptyLine(0), quantity: "60" }, { unitAmount: "12,000" });
+    expect(priced.totalAmount).toBe("720000");
+    expect(changeLine(priced, { quantity: "2.5" }).totalAmount).toBe("30000");
+    // Half typed: no figure rather than a wrong one, and it comes back.
+    const emptied = changeLine(priced, { quantity: "" });
+    expect(emptied.totalAmount).toBe("");
+    expect(changeLine(emptied, { quantity: "61" }).totalAmount).toBe("732000");
+  });
+
+  it("leaves a total someone typed as theirs, and follows again once it is taken out", () => {
+    const own = changeLine(line(), { totalAmount: "700000" });
+    expect(changeLine(own, { quantity: "61" }).totalAmount).toBe("700000");
+    const cleared = changeLine(own, { totalAmount: "" });
+    expect(changeLine(cleared, { quantity: "61" }).totalAmount).toBe("732000");
+  });
+
+  it("touches no figure when the words of a line change", () => {
+    expect(changeLine(line(), { description: "Suites" }).totalAmount).toBe("7,20,000");
+  });
+});
 
 describe("lineToInput", () => {
   it("parses a complete line to the wire shape, amounts in paise", () => {

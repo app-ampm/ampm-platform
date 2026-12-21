@@ -118,8 +118,7 @@ function MilestoneFields({ draft, set, pending }: MilestoneFieldsProps) {
         testID="milestone-due"
         value={draft.due}
         onChange={(due) => set({ due })}
-        placeholder="2027-01-31"
-        helpText="Optional. Year, month, day."
+        helpText="Optional"
       />
       <AmountInput
         label="Amount"

@@ -4,7 +4,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
-import { clientAnswer } from "./client-answer.js";
+import { clientAnswer, clientHistory, SECOND_ACCEPTED } from "./client-answer.js";
 import { startApi } from "./start-api.js";
 
 const TAG = "E2E-Prop";
@@ -290,6 +290,7 @@ describe("Hotel proposals (e2e)", () => {
       .send({ decision: "accepted" })
       .expect(200);
     expect(await answer()).toBe("accepted");
+    expect((await clientHistory(app, enquiryId, auth(token))).slice(0, 4)).toEqual(SECOND_ACCEPTED);
 
     const v1After = await http()
       .get(`/consultancy-admin/proposals/${v1}`)

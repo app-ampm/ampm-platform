@@ -1,4 +1,4 @@
-import type { ContactPreference } from "@ampm/core";
+import { indiaDay, type ContactPreference } from "@ampm/core";
 import { Button, Checkbox, DateRangeField, Input, Select, Sheet, Stack, Text } from "@ampm/ui";
 
 import { useDestinationOptions, useSourceOptions } from "./lead-pickers";
@@ -92,6 +92,7 @@ function WeddingFields({ form }: { readonly form: NewLeadForm }) {
         value={draft.wedding}
         onChange={(wedding) => patch({ wedding })}
         presets={NO_DATES_PRESETS}
+        earliest={indiaDay(new Date())}
         errorText={errors.wedding}
         sheetTitle="Wedding dates"
         testID="new-lead-wedding"

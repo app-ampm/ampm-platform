@@ -27,7 +27,7 @@ export type PaymentErrors = {
 /** What is wrong with the day the payment was received; nothing for a blank, which means now. */
 function paidAtError(paidAt: string, now: Date): string | undefined {
   if (paidAt === "") return undefined;
-  if (!isIsoDate(paidAt)) return "Enter the date as YYYY-MM-DD";
+  if (!isIsoDate(paidAt)) return "Enter a whole date, like 12 Feb 2027";
   return paidAt > indiaDay(now)
     ? "This day hasn't come yet. Enter today or an earlier day."
     : undefined;

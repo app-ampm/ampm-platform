@@ -19,6 +19,7 @@ import { EnquiryAssignmentService } from "./enquiry-assignment.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
+import { ProposalHistory } from "./proposal-history.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryTimeline } from "./enquiry-timeline.service.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
@@ -104,6 +105,7 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     EnquiryTimeline,
     EnquiryNotices,
     EnquiryShareAdvance,
+    ProposalHistory,
     EnquiryPipelineService,
     SiteVisitsService,
     SiteVisitsClientService,

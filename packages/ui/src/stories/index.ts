@@ -10,6 +10,7 @@ import { stories as choiceRow } from "../components/choice-row/choice-row.storie
 import { stories as checkbox } from "../components/checkbox/checkbox.stories";
 import { stories as confirmSheet } from "../components/confirm-sheet/confirm-sheet.stories";
 import { stories as dataTable } from "../components/data-table/data-table.stories";
+import { stories as calendar } from "../components/calendar/calendar.stories";
 import { stories as dateInput } from "../components/date-input/date-input.stories";
 import { stories as dateRangeField } from "../components/date-range-field/date-range-field.stories";
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
@@ -70,6 +71,7 @@ export const allStories: readonly StoryModule[] = [
   toggle,
   checkbox,
   select,
+  calendar,
   dateInput,
   dateRangeField,
   statusChip,
