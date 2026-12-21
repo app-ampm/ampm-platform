@@ -37,6 +37,7 @@ export { useLargeText } from "./hooks/use-large-text";
 export { useIsClient } from "./hooks/use-is-client";
 export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-announce";
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";
+export { useDelayed } from "./hooks/use-delayed";
 export { uiCopy } from "./copy";
 
 // Foundations: type, inner rows and the focus ring, icons, layout.
@@ -96,7 +97,9 @@ export * from "./components/error-state";
 export * from "./components/offline-state";
 export * from "./components/query-error-state";
 export * from "./components/section-error";
+export * from "./components/scroll-row";
 export * from "./components/sheet";
+export * from "./components/drawer";
 export * from "./components/confirm-sheet";
 export * from "./components/toast";
 

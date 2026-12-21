@@ -52,8 +52,11 @@ export const tabBarLabelTone = {
   locked: "inherit",
 } as const satisfies Record<TabBarItemState, "primary" | "body" | "inherit">;
 
-/** Pearl 45%: what isn't open yet, in the tab bar and in the client's top navigation. */
-export const tabBarLockedText = "text-primary/45";
+/**
+ * Pearl 70%, 7 to 1 on the bar: what isn't open yet, in the tab bar and in the client's top navigation. It
+ * opens a page, so its name has to be read; the lock on its icon says the rest.
+ */
+export const tabBarLockedText = "text-primary/70";
 
 /** Where a count rides on a tab: the pill's top-right corner. Absolute, so it never moves the icon. */
 export const tabBarBadgeStyles = "absolute -top-1 right-0.5";

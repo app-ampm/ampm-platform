@@ -18,7 +18,7 @@ import {
 } from "../comments/comments.repository.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
-import { proposalScope } from "./proposals.helpers.js";
+import { proposalComment, proposalScope } from "./proposals.helpers.js";
 import { ProposalsClientService } from "./proposals-client.service.js";
 import { type ProposalRow, ProposalsRepository } from "./proposals.repository.js";
 
@@ -133,10 +133,7 @@ export class ProposalCommentsService {
     body: string,
   ): Promise<ProposalCommentView> {
     const row = await this.prisma.$transaction((tx) =>
-      this.comments.create(
-        { subject: subjectOf(proposalId), authorUserId, body, isInternal: false },
-        tx,
-      ),
+      this.comments.create(proposalComment(proposalId, authorUserId, body), tx),
     );
     return toCommentView(row);
   }

@@ -2,6 +2,7 @@ import { Redirect } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
 
+import { StartLoading } from "@/components/start-loading";
 import { useIsSignedIn } from "@/lib/session";
 import { STAFF_HOME } from "@/navigation/staff-areas";
 
@@ -18,7 +19,7 @@ export default function IndexRoute() {
 /** Reads `/me` (always, once signed in) and redirects by principal type and roles. */
 function AuthedRedirect() {
   const me = useMe();
-  if (me.isPending) return null;
+  if (me.isPending) return <StartLoading />;
   if (me.isError) return <Redirect href="/sign-in" />;
   return <Redirect href={me.data.principal.type === "staff" ? STAFF_HOME : "/portal"} />;
 }

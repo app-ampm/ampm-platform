@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   type HotelProposalCreateRequest,
-  type HotelProposalDecision,
+  type HotelProposalDecisionRequest,
   type HotelProposalInternalPage,
   type HotelProposalInternalView,
   type HotelProposalListQuery,
@@ -207,13 +207,15 @@ export class ProposalsService {
   }
 
   /** The decision primitive the client service reuses (and a staff on-behalf path, if added). A decision
-   *  moves a `shared` proposal; accept/decline are blocked once `valid_until` has passed (expiry guard). */
+   *  moves a `shared` proposal; accept/decline are blocked once `valid_until` has passed (expiry guard).
+   *  ProposalHistory writes the answer down, with what the client asks to have changed. */
   async decide(
     current: ProposalRow,
     deciderUserId: string,
     accountId: string,
-    decision: HotelProposalDecision,
+    answer: HotelProposalDecisionRequest,
   ): Promise<void> {
+    const { decision } = answer;
     if (current.status !== "shared") {
       throw errors.conflict(`A ${current.status} proposal cannot be decided`);
     }
@@ -238,7 +240,7 @@ export class ProposalsService {
         { status: "shared" },
         { status: decision },
       );
-      await this.history.answered(current, decision, deciderUserId, tx);
+      await this.history.answered(current, answer, deciderUserId, tx);
     });
     if (decision === "accepted")
       await emitProposalEvent(this.bus, this.logger, proposalAccepted, current, accountId);

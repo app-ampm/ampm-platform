@@ -223,3 +223,14 @@ export function clientMe(modules: readonly EntitlementModule[]): MeResponse {
     isDemo: false,
   };
 }
+
+/** Someone trying the app before AMPM has made them a client: they search among the few hotels a demo shows. */
+export const DEMO: MeResponse["principal"] = {
+  type: "demo",
+  userId: "018f0000-0000-7000-8000-0000000000d4",
+  name: "Dev Demo",
+  email: "dev@example.com",
+  phone: null,
+  status: "active",
+  lastLoginAt: null,
+};

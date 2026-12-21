@@ -39,6 +39,8 @@ import { stories as signInLayout } from "../components/sign-in-layout/sign-in-la
 import { stories as screen } from "../components/screen/screen.stories";
 import { stories as segmentedControl } from "../components/segmented-control/segmented-control.stories";
 import { stories as select } from "../components/select/select.stories";
+import { stories as drawer } from "../components/drawer/drawer.stories";
+import { stories as scrollRow } from "../components/scroll-row/scroll-row.stories";
 import { stories as sheet } from "../components/sheet/sheet.stories";
 import { stories as skeleton } from "../components/skeleton/skeleton.stories";
 import { stories as stat } from "../components/stat/stat.stories";
@@ -101,7 +103,9 @@ export const allStories: readonly StoryModule[] = [
   states,
   queryErrorState,
   sectionError,
+  scrollRow,
   sheet,
+  drawer,
   confirmSheet,
   toast,
   screenHeader,

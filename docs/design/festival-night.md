@@ -154,17 +154,21 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | Disabled `Button` | A dashed 2px `border-field-edge` and muted text **that says what would open it**: "Go live opens at 10 of 10" |
 | `StatusChip` | 28 tall, 12 sideways, 13 weight 700, **always an icon and a word**. Treatments in section 6 |
 | `Badge` | Gold with midnight figures. On the active rail or nav item, midnight with gold figures |
-| `Input`, `Select`, `DateInput`, `DateRangeField` | Cream `bg-field` on every ground, 1.5px `border-field-line`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box stays a pill: `look="search"`. `look="bar"` and `look="row"` stand inside a filter bar or a table row |
+| `Input`, `Select`, `DateInput`, `DateRangeField` | Cream `bg-field` on every ground, 1.5px `border-field-line`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box stays a pill: `look="search"`. `look="bar"` and `look="row"` stand inside a filter bar or a table row. A press anywhere on the field, its icon and label included, starts typing |
+| `DateInput` | A date is chosen from the calendar its button opens, or typed the way anyone writes one ("12 Feb 2027", "12/2/2027"), and reads back as "12 Feb 2027" (D-273). `earliest` and `latest` are the days it offers |
+| `Calendar` | A month of days, 44 tall, with the months either side: the chosen one deep peacock, today ringed, a day that can't be chosen struck through |
 | Field error | An icon and one line under the field that names the fix, in `text-alert`. The border turns `border-alert`. What was typed stays |
 | Focus | A 3px ring, 2 away. **Midnight on paper and on light colours, gold on night** (`border-focus` does this by itself) |
 | `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong` |
 | `Toggle` | 52 × 32. On: `bg-highlight-deep`. Off: `bg-field-edge`. Pearl knob (`bg-highlight-deep-ink`) |
 | `SegmentedControl` | `variant` is `pill` (default, a track), `tabs` (no track, the active one pearl) or `nav` (the pages of an area, where only the one you are on has a fill). On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text. `scrollable`: a long strip scrolls sideways, keeps the open tab centred and shows a round arrow at each end that hides tabs (D-263) |
+| `ScrollRow` | A row of chips or tiles longer than the window, with the same round arrow at each end that hides some. From 768 a row of chips wraps instead |
 | `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted. That is `kind="view"`; `kind="filter"`, for several on at once, turns peacock with a tick, and `of` gives a function's filter its own colour |
 | `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned |
 | `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table, each internal figure sits in its own small dashed box |
 | `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill, which doesn't slide between tabs. At most five tabs |
-| `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it |
+| `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it. Folded it is 80 wide: each icon with a short name under it and its count, and a button that opens the whole menu over the page. Longer than the window, it shows an arrow at each end that hides rows |
+| `Drawer` | The whole menu over the page from the left, on a scrim; it closes on a choice, the cross, the scrim or Escape |
 | Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right |
 | `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
@@ -257,10 +261,15 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **Admin rail:** Home, Inbox, Enquiries, a line, then Leads and clients, Hotels, Weddings, Guests, Vendors, Tasks and operations, Finance and reports, Settings. Show only areas that exist and that the person's role grants. The admin console's pages move under Settings.
 - **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), plain muted figures otherwise.
 - **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
-- **Client top navigation:** Home, Hotels, Wedding, Approvals, Requests, with chat at the right. "More" stays until the requests module exists.
+- **The rail between 768 and 1199** folds to icons with their names. Its button opens the whole menu, with each area's pages, so every page is a press or two away at any width (D-276).
+- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
+- **The hotel pages** (Search, Places, Saved) are tabs over each other at every width, so what a client kept is always a press away. The side by side lies under Saved.
+- **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
 - **The inbox** opens on who waits (`waiting`), longest wait first; the other views are the person's own, no owner, everyone and closed.
-- **A locked tab opens a page** that shows what's inside and who to ask (App-WeddingLocked). It is never just greyed out.
+- **A locked tab opens a page** that shows what's inside and who to ask (App-WeddingLocked). It is never just greyed out, and its name stays readable.
+- **Asking for changes asks what.** One tap opens "What should change?", and the answer goes to the team as the client's comment on that version.
+- **A slow start says so.** After 600 ms with no answer the app shows its name and "Opening AMPM…", never an empty page.
 
 ### Words
 
@@ -292,7 +301,11 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Card radii 20, 22, 26, 34 | 16, 24, 28 or 32 | The nearest token |
 | Jaipur and Goa cards in their own orange and yellow (App-Demo, Web-Home, Web-Destinations) | Paper cards with the picture on top, or deep peacock for the chosen one | A colour for each place would never end, and yellow is haldi's |
 | Avatars and "Quiet for 6 days" in a light peacock, `#5CC2B4` | `bg-highlight` for the avatar, `text-alert` for the words | No token for it, and a quiet lead needs someone |
-| Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/45` | The nearest token |
+| Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/70` | The nearest token; at 45 the name was 3.4:1, too faint to read |
+| Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
+| The bell for the team's Enquiries (Admin-Home) | A clipboard, as in the client's own menu | A bell says notifications, which are somewhere else |
+| The folded rail as icons alone | Each icon with its name | Nine icons without names have to be learned |
+| "Hotel discovery is yours already" on the locked Wedding tab (App-WeddingLocked) | "Finding the hotel comes first" | Someone without a plan, or in a demo, reads this page too |
 | Names, hotels, prices, dates, counts | From the API | All sample data. The quote slot on Web-Home is a marked gap for a real family's words |
 | "It's free", "Kabir will be told", "Search anything", a note to the team inside a chat, files in chat, and other details the API has no field for | Left out, listed in the pull request | A screen shows only what is true |
 | Privacy and terms wording | AMPM's own text | The boards show layout only |
@@ -303,12 +316,12 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Window | The team | A client in a browser | Which hook |
 |---|---|---|---|
 | Under 768 | Docked `TabBar`, one column | Docked `TabBar`, one column | |
-| 768 to 1023 | `NavRail` folded to icons | Top navigation, columns where two fit | `isWide` |
+| 768 to 1023 | `NavRail` folded to icons with their names | Top navigation, columns where two fit | `isWide` |
 | 1024 to 1199 | `NavRail` folded, the desktop boards | The desktop boards | `isDesktop` |
 | 1200 and up | `NavRail` open, 268 | The desktop boards, 1440 at most | `isRailExpanded` |
 
 - Every screen is a `Screen` with a `ScreenHeader`. `width="wide"` is a page, `"split"` a page in columns, `"content"` (768) one form or one reading column. The screen takes its side gaps from the navigation around it.
-- Panels stand side by side through `Columns`, `Grid`, `SplitPane` and `MasterDetail`, never a screen's own `lg:flex-row`.
+- Panels stand side by side through `Columns`, `Grid`, `SplitPane` and `MasterDetail`, never a screen's own `lg:flex-row`. `Grid` takes `xl` columns too, for what fits side by side only from 1280.
 - The rail and the tabs show only the areas the person's role grants. The server still refuses the rest.
 
 Building one:

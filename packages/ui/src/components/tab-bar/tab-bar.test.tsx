@@ -54,7 +54,7 @@ describe("TabBar", () => {
     expect(
       screen.getByRole("tab", { name: "Wedding, opens when AMPM is appointed" }),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Wedding").props.className).toContain("text-primary/45");
+    expect(screen.getByText("Wedding").props.className).toContain("text-primary/70");
   });
 
   it("shows a count and speaks it", async () => {

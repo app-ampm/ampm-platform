@@ -16,7 +16,6 @@ import {
 } from "@ampm/ui";
 
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
-import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -26,7 +25,10 @@ import { isSettled } from "./enquiry.format";
 
 type Enquiries = ReturnType<typeof useHotelEnquiries>;
 
-/** On a phone, the way to a new one from the list; a desk has the hotel pages beside it. */
+/**
+ * On a phone, the way to a new one from the list; a desk has the hotel pages beside it. Left out where
+ * the list says what stands in the way (no plan yet, no connection): the new one would say it again.
+ */
 function NewEnquiry() {
   const router = useRouter();
   return (
@@ -131,13 +133,12 @@ export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) 
       tabBar={tabBar}
       header={
         <Stack gap={5}>
-          <DiscoveryTabs current="enquiries" />
           <ScreenHeader
             size="display"
             titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
             title="My enquiries"
             subtitle={isWide ? "We chase the hotels. You see where each one stands." : undefined}
-            trailing={isWide ? undefined : <NewEnquiry />}
+            trailing={isWide || enquiries.isError ? undefined : <NewEnquiry />}
           />
         </Stack>
       }

@@ -21,35 +21,28 @@ export function EnquiriesLink() {
   );
 }
 
-/** The way into the chat, with how many conversations hold a reply the client has not read (CP-42). */
-function ChatLink() {
-  const router = useRouter();
-  const waiting = useClientChatUnread();
-  return (
-    <ListItem
-      tone="plain"
-      title="Chat with AMPM"
-      subtitle={waiting > 0 ? "We replied" : "Ask a quick question"}
-      leading={<Icon name="message" />}
-      trailing={<Badge count={waiting} />}
-      showChevron
-      onPress={() => router.push("/portal/chat")}
-      testID="chat-link"
-    />
-  );
-}
-
 /**
- * The foot of a phone's home: the enquiries and the chat, which the portal's top navigation and page
- * tabs carry from 768.
+ * The way into the chat at the foot of a phone's home, with how many conversations hold a reply the
+ * client has not read (CP-42); the portal's top navigation carries it from 768.
  */
-export function HomeLinks({ canAsk }: { readonly canAsk: boolean }) {
+export function ChatCard() {
+  const router = useRouter();
   const canChat = useIsChatClient();
-  if (!canAsk && !canChat) return null;
+  const waiting = useClientChatUnread();
+  if (!canChat) return null;
   return (
     <Card padding="none" className="px-4 py-1" testID="home-links">
-      {canAsk ? <EnquiriesLink /> : null}
-      {canChat ? <ChatLink /> : null}
+      <ListItem
+        tone="plain"
+        title="Chat with AMPM"
+        subtitle={waiting > 0 ? "We replied" : "Ask a quick question"}
+        leading={<Icon name="message" />}
+        trailing={<Badge count={waiting} />}
+        showChevron
+        onPress={() => router.push("/portal/chat")}
+        className="border-t-0"
+        testID="chat-link"
+      />
     </Card>
   );
 }

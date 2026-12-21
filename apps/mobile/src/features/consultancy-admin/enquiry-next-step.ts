@@ -62,7 +62,7 @@ const PROPOSAL_STEPS: Record<ProposalStatus, ((n: number) => NextStep) | null> =
   }),
   revision_requested: (n) => ({
     title: "The client asked for changes",
-    detail: `Revise version ${n} as a new version, change it and send it again.`,
+    detail: `Their comments say what. Revise version ${n} as a new version, change it and send it again.`,
     tab: "enquiry",
   }),
   shared: (n) => ({

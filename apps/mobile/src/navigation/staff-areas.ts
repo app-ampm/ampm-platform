@@ -103,7 +103,8 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     key: "enquiries",
     label: "Enquiries",
     tabLabel: "Enquiries",
-    icon: "bell-ring",
+    // Not the board's bell, which every person reads as their notices.
+    icon: "clipboard",
     href: "/enquiries",
     permission: "consultancy.enquiries.read",
     isAboutEveryone: true,

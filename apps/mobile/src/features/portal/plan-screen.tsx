@@ -3,8 +3,18 @@ import { useRouter } from "expo-router";
 
 import { usePortalPlan } from "@ampm/api-client";
 import type { PortalPlan } from "@ampm/core";
-import { Columns, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, Text } from "@ampm/ui";
+import {
+  Columns,
+  EmptyState,
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Stack,
+  Text,
+} from "@ampm/ui";
 
+import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { PaymentHistory } from "./payment-history";
@@ -18,11 +28,21 @@ export interface PlanScreenProps {
   readonly tabBar?: ReactNode;
 }
 
+const NO_PLAN = {
+  title: "You don’t have a plan yet",
+  description: "With one you see every hotel and its rates, and we talk to the hotels for you.",
+} as const;
+
+/** Before the first payment: what a plan opens, and the way to it. */
+function NoPlan() {
+  return <EmptyState {...usePlanNeeded(NO_PLAN)} testID="plan-none" />;
+}
+
 /** The plan, its banner and, when Renew is offered, the plans to renew with. */
 function PlanColumn({ plan }: { readonly plan: PortalPlan }) {
   return (
     <Stack gap={4}>
-      <PlanTermCard plan={plan} />
+      {plan.current || plan.next ? <PlanTermCard plan={plan} /> : <NoPlan />}
       <PlanNotice plan={plan} />
       <PlanAgreements />
       {plan.renewable ? (

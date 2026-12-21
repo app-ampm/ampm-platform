@@ -1,8 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import { ME_QUERY_KEY } from "@ampm/api-client";
-import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
+import type { EntitlementModule, MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 
+import { WAITING } from "@/features/chat-console/chat-console.fixtures";
+import { ENQUIRY } from "@/features/consultancy/consultancy.fixtures";
 import { setAccessToken } from "@/lib/session";
 
 import {
@@ -31,7 +33,11 @@ jest.mock("./use-window-class", () => ({
   useWindowClass: () => ({ isWide: mockIsWide, isDesktop: false, isRailExpanded: false }),
 }));
 
-function me(type: PrincipalType, roles: StaffRoleCode[]): MeResponse {
+function me(
+  type: PrincipalType,
+  roles: StaffRoleCode[],
+  modules: EntitlementModule[] = [],
+): MeResponse {
   return {
     principal: {
       type,
@@ -47,7 +53,7 @@ function me(type: PrincipalType, roles: StaffRoleCode[]): MeResponse {
     customCapabilities: [],
     memberships: [],
     entitlements: {
-      modules: [],
+      modules,
       readOnlyModules: [],
       hotelReach: [],
       financeReach: [],
@@ -56,6 +62,13 @@ function me(type: PrincipalType, roles: StaffRoleCode[]): MeResponse {
     isDemo: false,
   };
 }
+
+const OTHER_ENQUIRY_ID = "018f0000-0000-7000-8000-0000000000e9";
+const OTHER_CHAT_ID = "018f0000-0000-7000-8000-0000000000c7";
+const THIRD_CHAT_ID = "018f0000-0000-7000-8000-0000000000c8";
+
+/** A client whose plan holds the enquiries. */
+const ASSISTED = me("client", [], ["hotel_discovery", "saved_hotels", "hotel_assistance"]);
 
 type FetchFn = typeof fetch;
 /**
@@ -79,31 +92,62 @@ beforeEach(() => {
   setAccessToken("signed-in-token");
 });
 
+const tabLabels = () => screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
+
 describe("AppTabBar for a client", () => {
   it("shows the five client tabs with the area of the path selected", async () => {
-    await renderBar("/portal/requests/018f0000-0000-7000-8000-0000000000e1", me("client", []));
-    const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
-    expect(labels).toEqual(["Home", "Hotels", "Wedding, Locked", "Approvals, Locked", "More"]);
-    // What was asked of a hotel is in Hotels, wherever it sits in the address.
-    expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+    await renderBar("/portal/requests/018f0000-0000-7000-8000-0000000000e1", ASSISTED);
+    expect(tabLabels()).toEqual(["Home", "Hotels", "Enquiries", "Wedding, Locked", "More"]);
+    expect(screen.getByRole("tab", { name: "Enquiries" })).toBeSelected();
     expect(screen.getByRole("tab", { name: "Home" })).not.toBeSelected();
   });
 
-  it.each(["/hotels/saved", "/portal/requests", "/portal/proposals/p1"])(
-    "selects Hotels on %s",
-    async (path) => {
-      await renderBar(path, me("client", []));
-      expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
-    },
-  );
+  it.each([
+    ["Hotels", "/hotels/saved"],
+    ["Hotels", "/hotels/compare"],
+    ["Enquiries", "/portal/requests"],
+    // A proposal is part of its enquiry, and the plan opens from More, wherever they sit in the address.
+    ["Enquiries", "/portal/proposals/p1"],
+    ["More", "/portal/plan"],
+    ["Home", "/portal/chat"],
+  ])("selects %s on %s", async (name, path) => {
+    await renderBar(path, ASSISTED);
+    expect(screen.getByRole("tab", { name })).toBeSelected();
+    expect(screen.getAllByRole("tab", { selected: true })).toHaveLength(1);
+  });
+
+  it("counts the proposals waiting for the client's answer, from the API", async () => {
+    const enquiries: FetchFn = (input) =>
+      Promise.resolve(
+        String(input).includes("/consultancy/enquiries")
+          ? ok({
+              items: [
+                { ...ENQUIRY, status: "client_decision", proposalAnswer: null },
+                { ...ENQUIRY, id: OTHER_ENQUIRY_ID, proposalAnswer: "revision_requested" },
+              ],
+              nextCursor: null,
+            })
+          : ok({ count: 0 }),
+      );
+    await renderBar("/portal", ASSISTED, enquiries);
+    expect(await screen.findByRole("tab", { name: "Enquiries, 1 waiting" })).toBeOnTheScreen();
+  });
+
+  it("locks the enquiries of an account whose plan does not hold them, on the page that says so", async () => {
+    await renderBar("/portal", me("client", []));
+    expect(tabLabels()).toEqual(["Home", "Hotels", "Enquiries, Locked", "Wedding, Locked", "More"]);
+    await fireEvent.press(screen.getByRole("tab", { name: "Enquiries, Locked" }));
+    expect(mockDismissTo).toHaveBeenCalledWith("/portal/requests");
+  });
 
   it("selects Home on the portal itself", async () => {
     await renderBar("/portal", me("client", []));
     expect(screen.getByRole("tab", { name: "Home" })).toBeSelected();
   });
 
-  it("gives a demo prospect the client tabs, More selected on the account", async () => {
+  it("gives a demo prospect the tabs it has something on, More selected on the account", async () => {
     await renderBar("/account", me("demo", []));
+    expect(tabLabels()).toEqual(["Home", "Hotels", "Wedding, Locked", "More"]);
     expect(screen.getByRole("tab", { name: "More" })).toBeSelected();
   });
 
@@ -117,8 +161,7 @@ describe("AppTabBar for a client", () => {
   it("opens the page that explains a locked tab", async () => {
     await renderBar("/portal", me("client", []));
     await fireEvent.press(screen.getByRole("tab", { name: "Wedding, Locked" }));
-    await fireEvent.press(screen.getByRole("tab", { name: "Approvals, Locked" }));
-    expect(mockDismissTo.mock.calls).toEqual([["/portal/wedding"], ["/portal/wedding"]]);
+    expect(mockDismissTo.mock.calls).toEqual([["/portal/wedding"]]);
   });
 
   it("selects Wedding on its own page, not Home above it", async () => {
@@ -155,7 +198,14 @@ describe("AppTabBar for staff", () => {
               hotels: null,
               subscriptions: null,
             })
-          : ok({ conversations: 3, messages: 5 }),
+          : ok({
+              items: [
+                WAITING,
+                { ...WAITING, id: OTHER_CHAT_ID },
+                { ...WAITING, id: THIRD_CHAT_ID },
+              ],
+              nextCursor: null,
+            }),
       );
     await renderBar("/home", me("staff", ["SM"]), counts);
     expect(await screen.findByRole("tab", { name: "Enquiries, 7 waiting" })).toBeOnTheScreen();

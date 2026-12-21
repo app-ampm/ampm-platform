@@ -10,6 +10,7 @@ function StaticTrack({
   options,
   value,
   onChange,
+  onReselect,
   size,
   variant,
   fullWidth,
@@ -24,7 +25,7 @@ function StaticTrack({
       testID={testID}
       {...rest}
     >
-      <SegmentRow {...{ options, value, onChange, size, variant, fullWidth, testID }} />
+      <SegmentRow {...{ options, value, onChange, onReselect, size, variant, fullWidth, testID }} />
     </View>
   );
 }

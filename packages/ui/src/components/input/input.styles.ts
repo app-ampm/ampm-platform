@@ -53,9 +53,15 @@ export const fieldStyles = variants(
   },
 );
 
-/** The text inside the frame: Manrope 600 at 16 in the ink of its look. */
+/**
+ * The text inside the frame: Manrope 600 at 16 in the ink of its look. It may shrink: a browser's own
+ * least width for a text box would push what stands after it out of a narrow field.
+ */
 export const fieldTextStyles = variants(
-  ["flex-1 bg-transparent py-3 font-sans-semibold text-base web:font-semibold", "web:outline-none"],
+  [
+    "min-w-0 flex-1 bg-transparent py-3 font-sans-semibold text-base web:font-semibold",
+    "web:outline-none",
+  ],
   {
     variants: {
       look: {

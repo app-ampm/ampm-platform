@@ -4,6 +4,7 @@ import type { EntitlementModule, MeResponse } from "@ampm/core";
 import { FORT, HAVELI, PAVILION, searchApi } from "../features/hotels/hotels-screen.fixtures";
 import {
   clientMe,
+  DEMO,
   hotelFixture,
   pendingFetch,
   savedFixture,
@@ -74,15 +75,20 @@ describe("DiscoveryTabs", () => {
     await show(clientMe(FULL));
     expect(await screen.findByRole("tab", { name: "Search" })).toBeSelected();
     for (const [name, href] of [
-      ["Find a venue", "/portal"],
       ["Places", "/hotels/destinations"],
-      ["My enquiries", "/portal/requests"],
+      ["Saved", "/hotels/saved"],
     ] as const) {
       await fireEvent.press(screen.getByRole("tab", { name }));
       expect(mockDismissTo).toHaveBeenLastCalledWith(href);
     }
-    await fireEvent.press(screen.getByRole("tab", { name: "Compare" }));
-    expect(mockDismissTo).toHaveBeenLastCalledWith(compareHref(SAVED));
+  });
+
+  it("marks Saved on the side by side, and goes back to the saved hotels from there", async () => {
+    await show(clientMe(FULL), "compare");
+    const saved = await screen.findByRole("tab", { name: "Saved" });
+    expect(saved).toBeSelected();
+    await fireEvent.press(saved);
+    expect(mockDismissTo).toHaveBeenCalledWith("/hotels/saved");
   });
 
   it("stays where it is when the page on screen is pressed", async () => {
@@ -94,17 +100,24 @@ describe("DiscoveryTabs", () => {
   it("offers only the pages the plan holds", async () => {
     await show(clientMe(["hotel_discovery"]));
     await screen.findByTestId("discovery-tabs");
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
-    expect(screen.queryByRole("tab", { name: "Compare" })).toBeNull();
-    expect(screen.queryByRole("tab", { name: "My enquiries" })).toBeNull();
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(screen.queryByRole("tab", { name: "Saved" })).toBeNull();
   });
 
-  it("is not on a phone, which has its tab bar", async () => {
+  it("is on a phone too, where the saved hotels were hard to find", async () => {
     mockWindow.width = 390;
-    await expectNoTabs(clientMe(FULL));
+    await show(clientMe(FULL));
+    expect(await screen.findByRole("tab", { name: "Saved" })).toBeOnTheScreen();
   });
 
-  it("is only for a client whose search is open", async () => {
+  it("is for a demo too, who keeps hotels out of the few it sees", async () => {
+    const me = clientMe(FULL);
+    const reach = { ...me.entitlements, hotelReach: ["demo_hotels" as const] };
+    await show({ ...me, principal: DEMO, entitlements: reach, isDemo: true });
+    expect(await screen.findByRole("tab", { name: "Saved" })).toBeOnTheScreen();
+  });
+
+  it("is only for someone whose search is open", async () => {
     const me = clientMe(FULL);
     await expectNoTabs({ ...me, entitlements: { ...me.entitlements, hotelReach: [] } });
     await screen.unmount();

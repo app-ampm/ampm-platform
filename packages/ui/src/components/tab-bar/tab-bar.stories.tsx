@@ -9,8 +9,8 @@ import type { TabBarItem } from "./tab-bar-item";
 const SUBSCRIBER: TabBarItem[] = [
   { key: "home", label: "Home", icon: "home" },
   { key: "hotels", label: "Hotels", icon: "hotel" },
+  { key: "enquiries", label: "Enquiries", icon: "clipboard", badge: 1 },
   { key: "wedding", label: "Wedding", icon: "heart", locked: true },
-  { key: "approvals", label: "Approvals", icon: "stamp", locked: true },
   { key: "more", label: "More", icon: "menu" },
 ];
 
@@ -25,7 +25,7 @@ const APPOINTED: TabBarItem[] = [
 const TEAM: TabBarItem[] = [
   { key: "home", label: "Home", icon: "home" },
   { key: "chat", label: "Inbox", icon: "messages", badge: 3 },
-  { key: "enquiries", label: "Enquiries", icon: "bell-ring", badge: 7 },
+  { key: "enquiries", label: "Enquiries", icon: "clipboard", badge: 7 },
   { key: "leads", label: "Clients", icon: "contact" },
   { key: "more", label: "More", icon: "menu" },
 ];
@@ -47,7 +47,7 @@ export const stories = defineStories({
   title: "Tab bar",
   stories: [
     {
-      name: "Client app: subscriber, Wedding and Approvals locked",
+      name: "Client app: subscriber, an enquiry to answer, Wedding locked",
       render: () => <TabBar items={SUBSCRIBER} activeKey="home" onSelect={noop} docked={false} />,
     },
     {

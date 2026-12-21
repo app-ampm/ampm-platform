@@ -131,6 +131,14 @@ describe("hotelProposalDecisionRequest", () => {
     expect(hotelProposalDecisionRequest.safeParse({ decision }).success).toBe(true);
   });
 
+  it("takes a note with a request for changes only, and never a blank one", () => {
+    const parse = (body: object) => hotelProposalDecisionRequest.safeParse(body);
+    const asked = parse({ decision: "revision_requested", note: "  Ten rooms fewer  " });
+    expect(asked.data).toEqual({ decision: "revision_requested", note: "Ten rooms fewer" });
+    expect(parse({ decision: "revision_requested", note: "  " }).success).toBe(false);
+    expect(parse({ decision: "accepted", note: "Lovely" }).success).toBe(false);
+  });
+
   it("rejects an unknown decision", () => {
     expect(hotelProposalDecisionRequest.safeParse({ decision: "maybe" }).success).toBe(false);
   });

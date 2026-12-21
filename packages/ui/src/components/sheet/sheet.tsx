@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { Modal, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { uiCopy } from "../../copy";
@@ -8,6 +8,7 @@ import { cn } from "../../lib/cn";
 import { Button } from "../button";
 import { useLayoutAt } from "../layout/use-layout-at";
 import { Text } from "../text";
+import { SheetScrim } from "./sheet-scrim";
 
 export interface SheetProps {
   readonly open: boolean;
@@ -74,31 +75,13 @@ function SheetHeader({
   );
 }
 
-interface ScrimProps {
-  readonly onClose: () => void;
-  readonly label: string;
-  readonly testID: string | undefined;
-}
-
-function SheetScrim({ onClose, label, testID }: ScrimProps) {
-  return (
-    <Pressable
-      // Absolute: the midnight 70% scrim fills the screen behind the panel and closes the sheet.
-      className="absolute inset-0 bg-overlay/70"
-      onPress={onClose}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      testID={testID ? `${testID}-scrim` : undefined}
-    />
-  );
-}
-
 function SheetBody({ children, footer }: { children: ReactNode; footer: ReactNode | undefined }) {
   return (
     <>
       <ScrollView
-        className="shrink"
-        contentContainerClassName="gap-3 pb-2"
+        // Wider than its content by the ring round a field in focus, which the scrolling would cut off.
+        className="-mx-1.5 shrink"
+        contentContainerClassName="gap-3 px-1.5 pb-2"
         keyboardShouldPersistTaps="handled"
       >
         {children}

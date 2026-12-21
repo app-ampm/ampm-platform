@@ -1,6 +1,7 @@
 import { useId, type ComponentRef, type ReactNode, type Ref } from "react";
-import { TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, TextInput, View, type TextInputProps } from "react-native";
 
+import { useMergedRef } from "../../hooks/use-merged-ref";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
@@ -170,7 +171,30 @@ const ICON_TONE = {
   row: "muted",
 } as const;
 
-/** The frame with the optional icon or prefix and the text input; owns the focus state. */
+interface LeadingIconProps {
+  readonly name: IconName | undefined;
+  readonly look: FieldLook;
+  readonly isMultiline: boolean;
+  readonly disabled: boolean;
+}
+
+/** On a multiline field the icon lines up with the first line of text, not the middle. */
+function LeadingIcon({ name, look, isMultiline, disabled }: LeadingIconProps) {
+  if (!name) return null;
+  return (
+    <Icon
+      name={name}
+      tone={disabled ? "muted" : ICON_TONE[look]}
+      className={isMultiline ? "mt-3.5" : undefined}
+    />
+  );
+}
+
+/**
+ * The frame with the optional icon or prefix and the text input; owns the focus state. A press anywhere
+ * on it, its icon and label included, starts typing, as on a plain field. It is no button of its own: a
+ * screen reader and the Tab key go to the text input.
+ */
 function FieldControl({
   size,
   look,
@@ -179,37 +203,37 @@ function FieldControl({
   trailing,
   onFocus,
   onBlur,
+  ref,
   ...input
 }: ControlProps) {
+  const field = useMergedRef(ref);
   const focus = useFocused(onFocus, onBlur);
   const isMultiline = input.multiline === true;
   const state = fieldState(input.disabled, input.hasError, focus.focused);
   return (
-    <View
+    <Pressable
+      accessible={false}
+      tabIndex={-1}
+      onPress={input.disabled ? undefined : () => field.own.current?.focus()}
       className={cn(
         fieldStyles({ look, state, size, multiline: isMultiline }),
+        "web:cursor-text",
         trailing ? "gap-1 pr-1" : undefined,
       )}
     >
-      {leadingIcon ? (
-        // On a multiline field the icon lines up with the first line of text, not the middle.
-        <Icon
-          name={leadingIcon}
-          tone={input.disabled ? "muted" : ICON_TONE[look]}
-          className={isMultiline ? "mt-3.5" : undefined}
-        />
-      ) : null}
+      <LeadingIcon {...{ name: leadingIcon, look, isMultiline, disabled: input.disabled }} />
       {prefix ? <FieldPrefix text={prefix} disabled={input.disabled} /> : null}
       <FieldWords look={look} label={input.label}>
         <FieldTextInput
           {...input}
+          ref={field.attach}
           look={look}
           onFocus={focus.handleFocus}
           onBlur={focus.handleBlur}
         />
       </FieldWords>
       {trailing}
-    </View>
+    </Pressable>
   );
 }
 
@@ -240,6 +264,7 @@ export function Input({
   leadingIcon,
   look = leadingIcon === "search" ? "search" : "field",
   prefix,
+  trailing,
   className,
   ...control
 }: InputProps) {
@@ -271,6 +296,7 @@ export function Input({
         look={look}
         leadingIcon={leadingIcon}
         prefix={prefix}
+        trailing={trailing}
       />
       <FieldMessage id={messageId} text={message} isError={hasError} isHidden={isHidden} />
     </View>

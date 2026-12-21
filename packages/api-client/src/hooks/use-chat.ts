@@ -18,7 +18,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { useCursorList } from "./use-cursor-list";
+import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 
 import { CHAT_QUERY_KEY } from "./chat-keys";
 
@@ -51,10 +51,15 @@ export function conversationPath(id: string, rest = ""): string {
  *
  *   const conversations = useConversations({ status: "active" });
  */
-export function useConversations(query: Partial<Omit<ConversationListQuery, "cursor">> = {}) {
+export function useConversations(
+  query: Partial<Omit<ConversationListQuery, "cursor">> = {},
+  options: CursorListOptions = {},
+) {
   const api = useApiClient();
-  return useCursorList<ConversationView>([...CHAT_QUERY_KEY, "list", query], (cursor, signal) =>
-    api.get(conversationsPath({ ...query, cursor }), conversationPage, signal),
+  return useCursorList<ConversationView>(
+    [...CHAT_QUERY_KEY, "list", query],
+    (cursor, signal) => api.get(conversationsPath({ ...query, cursor }), conversationPage, signal),
+    options,
   );
 }
 

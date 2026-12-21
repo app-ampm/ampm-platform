@@ -179,6 +179,27 @@ describe("Grid", () => {
     expect(String(cellOf("Goa")?.props.className)).toContain("flex-1");
   });
 
+  it("takes more columns from 1280 where asked to, and as many as from 1024 otherwise", async () => {
+    mockWindow.width = 1100;
+    const places = ["Goa", "Jaipur", "Udaipur", "Kerala"].map((name) => (
+      <Text key={name}>{name}</Text>
+    ));
+    await renderWithProviders(
+      <>
+        <Grid columns={{ lg: 2, xl: 4 }} testID="wider">
+          {places}
+        </Grid>
+        <Grid columns={{ lg: 2 }} testID="same">
+          {places}
+        </Grid>
+      </>,
+    );
+    expect(screen.getByTestId("wider").children).toHaveLength(2);
+    await resizeTo(1280);
+    expect(screen.getByTestId("wider").children).toHaveLength(1);
+    expect(screen.getByTestId("same").children).toHaveLength(2);
+  });
+
   it("is one column on a phone", async () => {
     mockWindow.width = 390;
     await renderWithProviders(

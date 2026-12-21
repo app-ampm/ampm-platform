@@ -45,7 +45,7 @@ function spokenLabel(
 }
 
 /**
- * The phone's tab bar, for the client app (Home, Hotels, Wedding, Approvals, More) and the team app
+ * The phone's tab bar, for the client app (Home, Hotels, Enquiries, Wedding, More) and the team app
  * (their first four areas and More). Presentational: it shows `activeKey` and reports presses; the app
  * owns navigation. Every tab has an icon and a label; the open one sits in a peacock pill, a locked one
  * shows a lock and stays pressable, and counts are gold.
@@ -56,8 +56,8 @@ function spokenLabel(
  *     items={[
  *       { key: "home", label: "Home", icon: "home" },
  *       { key: "hotels", label: "Hotels", icon: "hotel" },
+ *       { key: "enquiries", label: "Enquiries", icon: "clipboard", badge: toAnswer },
  *       { key: "wedding", label: "Wedding", icon: "heart", locked: !appointed },
- *       { key: "approvals", label: "Approvals", icon: "stamp", locked: !appointed, badge: pending },
  *       { key: "more", label: "More", icon: "menu" },
  *     ]}
  *   />

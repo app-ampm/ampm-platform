@@ -32,6 +32,7 @@ jest.mock("expo-router", () =>
 beforeEach(() => {
   mockPush.mockClear();
   mockReplace.mockClear();
+  setAccessToken(null);
 });
 
 describe("PortalScreen while /me loads or fails", () => {
@@ -79,22 +80,19 @@ describe("PortalScreen subscriber home (CP-01)", () => {
     expect(screen.queryByRole("button", { name: /^Pay / })).toBeNull();
   });
 
-  it("opens the search, the dates and the enquiries", async () => {
+  it("opens the search, the dates and the chat", async () => {
+    setAccessToken("signed-in-token");
     await renderPortal(portalApi(ME_SUBSCRIBER));
     await fireEvent.press(await screen.findByRole("button", { name: "Show hotels" }));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: "/hotels", params: {} });
     await fireEvent.press(await screen.findByRole("button", { name: "Dates: 12–14 Feb 2027" }));
     expect(mockPush).toHaveBeenLastCalledWith("/portal/wedding/details");
-    await fireEvent.press(screen.getByTestId("enquiries-link"));
-    expect(mockPush).toHaveBeenLastCalledWith("/portal/requests");
+    await fireEvent.press(screen.getByTestId("chat-link"));
+    expect(mockPush).toHaveBeenLastCalledWith("/portal/chat");
   });
 
-  it("keeps the enquiries for clients entitled to hotel assistance", async () => {
-    const withoutAssistance = {
-      ...ME_SUBSCRIBER,
-      entitlements: { ...ME_SUBSCRIBER.entitlements, modules: ["hotel_discovery" as const] },
-    };
-    await renderPortal(portalApi(withoutAssistance));
+  it("leaves the enquiries to their tab, and signing out to More", async () => {
+    await renderPortal(portalApi(ME_SUBSCRIBER));
     expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(screen.queryByTestId("enquiries-link")).toBeNull();
     // Sign-out lives on the account (More) screen.

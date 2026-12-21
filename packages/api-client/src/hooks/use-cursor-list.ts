@@ -16,6 +16,8 @@ export interface CursorListOptions {
    * skeleton. A fresh key with no previous data still shows the pending state (first load is not masked).
    */
   readonly keepPreviousData?: boolean | undefined;
+  /** How often to ask again, in milliseconds, for a list counted in a menu that stays on screen. */
+  readonly refetchInterval?: number | undefined;
 }
 
 /** A cursor-paginated list flattened for the UI: the loaded items plus the load-more affordances. */
@@ -58,6 +60,7 @@ export function useCursorList<T>(
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval ?? false,
     // Hold the last list while a changed key loads (filter/search), like useQuery's keepPreviousData; the
     // first load of a key (no previous pages) still shows the pending state.
     ...(options.keepPreviousData ? { placeholderData: keepPreviousData } : {}),

@@ -6,6 +6,7 @@ import { PlanScreen } from "./plan-screen";
 import {
   ME_LOCKED,
   ME_SUBSCRIBER,
+  NO_PLAN,
   RENEWAL,
   TERM,
   jsonResponse,
@@ -15,11 +16,15 @@ import {
 import type * as RouterStub from "./portal.test-router";
 
 const mockPush = jest.fn();
+const mockDismissTo = jest.fn();
 // The shared Link renders Expo Router's: the stub presses it through to `push` (portal.test-router).
 jest.mock("expo-router", () =>
-  jest
-    .requireActual<typeof RouterStub>("./portal.test-router")
-    .expoRouterStub({ push: (href) => mockPush(href), replace: jest.fn(), back: jest.fn() }),
+  jest.requireActual<typeof RouterStub>("./portal.test-router").expoRouterStub({
+    push: (href) => mockPush(href),
+    dismissTo: (href) => mockDismissTo(href),
+    replace: jest.fn(),
+    back: jest.fn(),
+  }),
 );
 
 beforeEach(() => mockPush.mockClear());
@@ -63,6 +68,13 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     expect(await screen.findByText("Plan, paid online, 10 Jan 2026")).toBeOnTheScreen();
     // The banner on the plan page has no Renew of its own: the plans are right there.
     expect(screen.queryByRole("button", { name: "Renew your plan" })).toBeNull();
+  });
+
+  it("shows a client without a plan the way to one, over the empty receipts", async () => {
+    await renderWithApi(<PlanScreen />, withPlan(ME_LOCKED, NO_PLAN));
+    expect(await screen.findByText("You don’t have a plan yet")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    expect(mockDismissTo).toHaveBeenCalledWith("/portal");
   });
 
   it("shows a paid renewal as the next term and offers no second Renew", async () => {

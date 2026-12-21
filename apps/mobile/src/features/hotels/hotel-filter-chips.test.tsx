@@ -7,7 +7,7 @@ import type { HotelFilters } from "./hotels.format";
 async function setup(props: Partial<HotelFilterChipsProps> = {}) {
   const onChange = jest.fn();
   await renderWithProviders(
-    <HotelFilterChips filters={{}} onChange={onChange} canSave={false} scrolls {...props} />,
+    <HotelFilterChips filters={{}} onChange={onChange} scrolls {...props} />,
   );
   return onChange;
 }
@@ -19,26 +19,20 @@ describe("HotelFilterChips", () => {
     ["Rates checked", { verifiedRatesOnly: true }],
     ["Outdoor venue", { venueSetting: "outdoor" }],
     ["5-star", { star: "5" }],
-    ["Saved", { savedOnly: true }],
     ["Holds 1,200+", { minGuestCapacity: 1200 }],
   ])("switches '%s' on and off, keeping the other filters", async (label, on) => {
     const held = { minRooms: 100 };
-    const onChange = await setup({ filters: held, canSave: true, guests: 1200 });
+    const onChange = await setup({ filters: held, guests: 1200 });
     expect(screen.getByRole("button", { name: label })).not.toBeSelected();
     await press(label);
     expect(onChange).toHaveBeenCalledWith({ ...held, ...on });
     await screen.unmount();
 
-    const onChangeBack = await setup({ filters: { ...held, ...on }, canSave: true, guests: 1200 });
+    const onChangeBack = await setup({ filters: { ...held, ...on }, guests: 1200 });
     expect(screen.getByRole("button", { name: label })).toBeSelected();
     await press(label);
     const [key] = Object.keys(on);
     expect(onChangeBack).toHaveBeenCalledWith({ ...held, [String(key)]: undefined });
-  });
-
-  it("offers 'Saved' only to an account that keeps saved hotels", async () => {
-    await setup();
-    expect(screen.queryByTestId("hotel-filter-saved")).toBeNull();
   });
 
   it("offers the guests only where the page passes their number", async () => {

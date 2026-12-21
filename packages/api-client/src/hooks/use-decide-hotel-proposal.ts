@@ -8,12 +8,13 @@ import {
 import { useApiClient } from "../provider";
 import { HOTEL_ENQUIRIES_QUERY_KEY, hotelEnquiryQueryKey } from "./use-hotel-enquiries";
 import { hotelProposalQueryKey, hotelProposalsQueryKey } from "./use-hotel-proposals";
+import { proposalCommentsQueryKey } from "./use-proposal-thread";
 
 /**
  * Record the client's decision on a shared proposal (`POST /consultancy/proposals/:id/decision`, CP-10):
- * accept, decline, or request a revision. `enquiryId` is the proposal's enquiry, so success refreshes the
+ * accept, decline, or request a revision, saying what should change. `enquiryId` is the proposal's enquiry, so success refreshes the
  * proposal, the enquiry's proposal list, and the enquiry itself — the decision moves its status and appends
- * a timeline event the detail header and list both read.
+ * a timeline event the detail header and list both read; what should change joins the comments.
  */
 export function useDecideHotelProposal(proposalId: string, enquiryId: string) {
   const api = useApiClient();
@@ -30,6 +31,9 @@ export function useDecideHotelProposal(proposalId: string, enquiryId: string) {
       void queryClient.invalidateQueries({ queryKey: hotelProposalsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: hotelEnquiryQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: HOTEL_ENQUIRIES_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: proposalCommentsQueryKey(proposalId, "client"),
+      });
     },
   });
 }

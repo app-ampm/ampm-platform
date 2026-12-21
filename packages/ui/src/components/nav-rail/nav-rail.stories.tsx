@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { View } from "react-native";
 
 import { defineStories } from "../../stories/define";
 import { Avatar } from "../avatar";
@@ -11,10 +12,11 @@ import type { NavRailItem } from "./nav-rail-item";
 const AREAS: NavRailItem[] = [
   { key: "home", label: "Home", icon: "home" },
   { key: "chat", label: "Inbox", icon: "messages", badge: 3 },
-  { key: "enquiries", label: "Enquiries", icon: "bell-ring", badge: 7 },
+  { key: "enquiries", label: "Enquiries", icon: "clipboard", badge: 7 },
   {
     key: "leads",
     label: "Leads and clients",
+    shortLabel: "Clients",
     icon: "contact",
     startsGroup: true,
     pages: [
@@ -26,8 +28,8 @@ const AREAS: NavRailItem[] = [
   { key: "weddings", label: "Weddings", icon: "heart", count: 18 },
   { key: "guests", label: "Guests", icon: "users-round" },
   { key: "vendors", label: "Vendors", icon: "truck" },
-  { key: "tasks", label: "Tasks and operations", icon: "list-checks" },
-  { key: "finance", label: "Finance and reports", icon: "rupee" },
+  { key: "tasks", label: "Tasks and operations", shortLabel: "Tasks", icon: "list-checks" },
+  { key: "finance", label: "Finance and reports", shortLabel: "Finance", icon: "rupee" },
   { key: "settings", label: "Settings", icon: "settings" },
 ];
 
@@ -49,7 +51,7 @@ function Person({ compact }: { compact: boolean }) {
   );
 }
 
-/** Press the chevron to collapse the rail to icons and back. */
+/** Press the button under the wordmark to fold the menu and open it again. */
 function CollapsibleRail() {
   const [collapsed, setCollapsed] = useState(false);
   const [page, setPage] = useState("leads");
@@ -84,11 +86,11 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "An open area with its pages, and a collapse toggle",
+      name: "An open area with its pages, and the button that folds the menu",
       render: () => <CollapsibleRail />,
     },
     {
-      name: "Collapsed: icons only (768–1199)",
+      name: "Folded: icons with short names (768–1199)",
       render: () => (
         <NavRail
           items={AREAS}
@@ -99,6 +101,14 @@ export const stories = defineStories({
           header={<Text variant="wordmark">A</Text>}
           footer={<Person compact />}
         />
+      ),
+    },
+    {
+      name: "Longer than the window: an arrow at the end that hides some",
+      render: () => (
+        <View className="h-96">
+          <NavRail items={AREAS} activeKey="home" onSelect={noop} className="flex-1" />
+        </View>
       ),
     },
   ],

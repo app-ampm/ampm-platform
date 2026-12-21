@@ -16,10 +16,9 @@ import {
 } from "@ampm/ui";
 
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
-import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { HomeLinks } from "./home-links";
+import { ChatCard } from "./home-links";
 import { HomePlanNotice } from "./home-plan-notice";
 import { nextStep } from "./next-step";
 import { NextStepCard } from "./next-step-card";
@@ -78,7 +77,7 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
       {step?.kind === "proposal" ? <NextStepCard step={step} /> : null}
       <PushOfferCard />
       <StartPlaces />
-      <HomeLinks canAsk={canAsk} />
+      <ChatCard />
     </Screen>
   );
 }
@@ -91,7 +90,6 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
   const showsYours = yours.isPending || yours.hotels.length > 0;
   return (
     <Screen width="split">
-      <DiscoveryTabs current="venue" />
       <VenueHero name={me.principal.name} search={search} />
       <HomePlanNotice />
       <Columns ratios={showsYours && step ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">

@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
 
-import { useChatConsole, useConversations } from "@ampm/api-client";
+import { useChatConsole } from "@ampm/api-client";
 import { ScreenHeader, SegmentedControl, Stack } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { CONSOLE_VIEWS, inboxTitle, lateRule, viewQuery, type ConsoleView } from "./console.format";
+import { CONSOLE_VIEWS, inboxTitle, lateRule, type ConsoleView } from "./console.format";
+import { useWaitingChats } from "./use-waiting-chats";
 
 /**
  * The inbox's header (Admin-Inbox, Team-Inbox): how many clients wait for AMPM, when a chat is late,
@@ -14,7 +15,7 @@ import { CONSOLE_VIEWS, inboxTitle, lateRule, viewQuery, type ConsoleView } from
 export function ConsoleHeader({ view }: { readonly view: ConsoleView }) {
   const router = useRouter();
   const { isWide, isDesktop } = useWindowClass();
-  const waiting = useConversations(viewQuery("waiting"));
+  const waiting = useWaitingChats();
   const alertMinutes = useChatConsole().data?.unassignedAlertMinutes;
   const views = (
     <SegmentedControl
@@ -28,10 +29,7 @@ export function ConsoleHeader({ view }: { readonly view: ConsoleView }) {
   );
   const header = (
     <ScreenHeader
-      title={inboxTitle(
-        waiting.isPending || waiting.isError ? null : waiting.items.length,
-        waiting.hasMore,
-      )}
+      title={inboxTitle(waiting.count, waiting.isFloor)}
       subtitle={alertMinutes === undefined ? undefined : lateRule(alertMinutes)}
       actions={isDesktop ? views : undefined}
     />

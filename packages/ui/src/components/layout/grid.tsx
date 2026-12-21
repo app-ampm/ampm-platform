@@ -6,11 +6,13 @@ import { useIsClient } from "../../hooks/use-is-client";
 import { cn } from "../../lib/cn";
 import { gapClass, type Gap } from "./layout.styles";
 
-/** Columns per window: on a phone, from 768 and from 1024. */
+/** Columns per window: on a phone, from 768, from 1024 and from 1280. */
 export interface GridColumns {
   readonly base?: number | undefined;
   readonly md?: number | undefined;
   readonly lg?: number | undefined;
+  /** As many as from 1024 unless said. */
+  readonly xl?: number | undefined;
 }
 
 export interface GridProps extends Omit<ViewProps, "children"> {
@@ -28,7 +30,9 @@ function useColumnCount(columns: GridColumns | undefined): number {
   const base = columns?.base ?? 1;
   const md = columns?.md ?? 2;
   if (!isClient || !atLeast("md")) return Math.max(1, base);
-  return Math.max(1, atLeast("lg") ? (columns?.lg ?? 3) : md);
+  if (!atLeast("lg")) return Math.max(1, md);
+  const lg = columns?.lg ?? 3;
+  return Math.max(1, atLeast("xl") ? (columns?.xl ?? lg) : lg);
 }
 
 /** The children in rows of `count`; the last row is padded so every cell keeps the same width. */

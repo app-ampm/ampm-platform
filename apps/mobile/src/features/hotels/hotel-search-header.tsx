@@ -1,4 +1,4 @@
-import { Button, Row, ScreenHeader } from "@ampm/ui";
+import { Button, ScreenHeader } from "@ampm/ui";
 
 import { foundLine } from "./search.format";
 
@@ -10,14 +10,13 @@ export interface HotelSearchHeaderProps {
   /** "14 hotels", or null until the search answers. */
   readonly count: string | null;
   readonly filtersOn: number;
-  readonly onOpenPlaces: () => void;
   readonly onOpenFilters: () => void;
 }
 
 /**
  * The search's title on a phone (App-Search): where, when, for how many and how many hotels, with the
- * places and the filters as round buttons beside it. The filters' button is peacock while any is on, and
- * says how many.
+ * filters as a round button beside it, peacock while any is on, which says how many. The places are a tab
+ * over the page.
  */
 export function HotelSearchHeader({
   title,
@@ -25,7 +24,6 @@ export function HotelSearchHeader({
   guests,
   count,
   filtersOn,
-  onOpenPlaces,
   onOpenFilters,
 }: HotelSearchHeaderProps) {
   return (
@@ -34,23 +32,14 @@ export function HotelSearchHeader({
       titleClassName="text-5xl"
       subtitle={foundLine({ dates, guests, count }) || undefined}
       trailing={
-        <Row gap={2}>
-          <Button
-            variant="night"
-            size="sm"
-            icon="map"
-            accessibilityLabel="Choose a place"
-            onPress={onOpenPlaces}
-          />
-          <Button
-            variant={filtersOn > 0 ? "here" : "night"}
-            size="sm"
-            icon="sliders"
-            accessibilityLabel={filtersOn > 0 ? `Filters, ${filtersOn} on` : "Filters"}
-            onPress={onOpenFilters}
-            testID="hotel-filters-button"
-          />
-        </Row>
+        <Button
+          variant={filtersOn > 0 ? "here" : "night"}
+          size="sm"
+          icon="sliders"
+          accessibilityLabel={filtersOn > 0 ? `Filters, ${filtersOn} on` : "Filters"}
+          onPress={onOpenFilters}
+          testID="hotel-filters-button"
+        />
       }
     />
   );
