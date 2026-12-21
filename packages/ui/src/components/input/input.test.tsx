@@ -189,6 +189,8 @@ describe("Input", () => {
     expect(classes(fieldTextStyles())).toEqual(
       expect.arrayContaining(["py-3", "font-sans-semibold", "text-base", "text-field-ink"]),
     );
+    // A browser gives a text box a least width of its own, which would push a button after it out of the field.
+    expect(classes(fieldTextStyles())).toContain("min-w-0");
   });
 
   it("is a pill without an edge for a search, its label for screen readers only", async () => {

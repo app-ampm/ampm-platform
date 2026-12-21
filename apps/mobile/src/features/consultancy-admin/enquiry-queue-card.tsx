@@ -29,7 +29,7 @@ function Standing({ enquiry, now }: Pick<EnquiryQueueCardProps, "enquiry" | "now
       <Text
         weight={isOurs ? "extrabold" : "semibold"}
         tone={isOurs ? "accent" : "muted"}
-        numberOfLines={1}
+        numberOfLines={2}
         className="min-w-0 flex-1 text-sm"
       >
         {text}

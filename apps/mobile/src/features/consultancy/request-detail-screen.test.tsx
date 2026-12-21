@@ -108,17 +108,24 @@ describe("RequestDetailScreen", () => {
     expect(calls.some((call) => call.route === DECISION)).toBe(false);
   });
 
-  it("asks for changes at once, and says no only when asked twice", async () => {
+  it("asks what should change before asking for it, and says no only when asked twice", async () => {
     const calls: FakeCall[] = [];
     await renderDetail(enquiryApi({}, calls));
     await fireEvent.press(await screen.findByRole("button", { name: "Ask for changes" }));
+    expect(await screen.findByText("What should change?")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("proposal-changes-sheet-confirm"));
+    expect(screen.getByText("Tell us what you’d like changed.")).toBeOnTheScreen();
+    expect(calls.some((call) => call.route === DECISION)).toBe(false);
+    await fireEvent.changeText(screen.getByTestId("proposal-changes-note"), "Ten rooms fewer ");
+    await fireEvent.press(screen.getByTestId("proposal-changes-sheet-confirm"));
     await waitFor(() =>
-      expect(calls).toContainEqual({ route: DECISION, body: { decision: "revision_requested" } }),
+      expect(calls).toContainEqual({
+        route: DECISION,
+        body: { decision: "revision_requested", note: "Ten rooms fewer" },
+      }),
     );
     // A press while a decision is in flight is ignored, so wait for the first one to settle.
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Ask for changes" })).not.toBeBusy(),
-    );
+    await waitFor(() => expect(screen.queryByText("What should change?")).toBeNull());
     await fireEvent.press(screen.getByTestId("proposal-decline"));
     expect(await screen.findByText("Say no to this proposal?")).toBeOnTheScreen();
     expect(calls.filter((call) => call.route === DECISION)).toHaveLength(1);
@@ -131,18 +138,22 @@ describe("RequestDetailScreen", () => {
   it("says so when an answer does not reach AMPM, and keeps the buttons", async () => {
     await renderDetail(enquiryApi({ [DECISION]: fail(500, "internal") }));
     await fireEvent.press(await screen.findByRole("button", { name: "Ask for changes" }));
+    await fireEvent.changeText(screen.getByTestId("proposal-changes-note"), "Ten rooms fewer");
+    await fireEvent.press(screen.getByTestId("proposal-changes-sheet-confirm"));
     expect(await screen.findByText("Your answer didn’t reach us. Try again.")).toBeOnTheScreen();
+    expect(screen.getByTestId("proposal-changes-note").props.value).toBe("Ten rooms fewer");
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByRole("button", { name: "Accept proposal" })).toBeEnabled();
   });
 
-  it("asks what to change once the client wants changes, on the version's own page", async () => {
+  it("leads to the comments once the client has asked for changes, on the version's own page", async () => {
     const asked = { ...SHARED_PROPOSAL, status: "revision_requested" as const };
     await renderDetail(
       enquiryApi({ [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([asked])) }),
     );
     expect(await screen.findByTestId("proposal-answered")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Accept proposal" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Tell us what to change" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Open the comments" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]",
       params: { id: PROPOSAL_ID },

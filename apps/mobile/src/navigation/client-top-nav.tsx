@@ -15,39 +15,39 @@ import {
   uiCopy,
 } from "@ampm/ui";
 
-import { activeClientArea, CHAT_AREA, CLIENT_AREAS, type ClientArea } from "./client-areas";
+import { activeClientArea, CHAT_AREA, clientAreasFor, type ClientArea } from "./client-areas";
 import { useClientChatUnread, useIsChatClient } from "./client-chat";
 import { isOnRoute } from "./routes";
 import { useAreaNavigation } from "./use-area-navigation";
-import { useUnreadNoticeCount } from "./use-unread-notices";
+import { useClientWaiting } from "./use-client-waiting";
 import { useWindowClass } from "./use-window-class";
 
 const current = (active: boolean) => (active ? { "aria-current": "page" as const } : {});
 
 /** What a pill says to a screen reader: its name, a lock, or how many wait, as a tab says it. */
-function spokenName(area: ClientArea, unread: number): string {
+function spokenName(area: ClientArea, waiting: number): string {
   if (area.locked) return `${area.label}, ${uiCopy.tabBar.locked}`;
-  return unread > 0 ? `${area.label}, ${uiCopy.tabBar.badge(unread)}` : area.label;
+  return waiting > 0 ? `${area.label}, ${uiCopy.tabBar.badge(waiting)}` : area.label;
 }
 
 interface NavItemProps {
   readonly area: ClientArea;
   readonly active: boolean;
   readonly onPress: () => void;
-  /** Unread notices, shown on More, whose inbox opens from there (CP-39, D-210). */
-  readonly unread: number;
+  /** What waits for them there: a proposal to answer, notices they have not seen. */
+  readonly waiting: number;
   /** The icon beside the name, where the window has room for it. */
   readonly hasIcon: boolean;
 }
 
 /** One area: a pill, peacock while its screen shows; a locked one is muted and opens its page. */
-function NavItem({ area, active, onPress, unread, hasIcon }: NavItemProps) {
+function NavItem({ area, active, onPress, waiting, hasIcon }: NavItemProps) {
   const isMuted = area.locked === true && !active;
   const tone = active ? "onHighlight" : isMuted ? "inherit" : "primary";
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={spokenName(area, unread)}
+      accessibilityLabel={spokenName(area, waiting)}
       accessibilityState={{ selected: active }}
       {...current(active)}
       onPress={onPress}
@@ -60,7 +60,7 @@ function NavItem({ area, active, onPress, unread, hasIcon }: NavItemProps) {
       <Text weight="bold" tone={tone} className={cn(isMuted && tabBarLockedText)}>
         {area.label}
       </Text>
-      <Badge count={unread} size="md" tone={active ? "active" : "brand"} />
+      <Badge count={waiting} size="md" tone={active ? "active" : "brand"} />
     </Pressable>
   );
 }
@@ -129,17 +129,15 @@ function ChatLink({ active, unread, hasWords, onPress }: ChatLinkProps) {
   );
 }
 
-/** The five areas on one night pill. */
-function AreaPills({
-  pathname,
-  isOnChat,
-}: {
-  readonly pathname: string;
+interface AreaPillsProps extends ClientTopNavProps {
   readonly isOnChat: boolean;
-}) {
+}
+
+/** The person's areas on one night pill. */
+function AreaPills({ me, pathname, isOnChat }: AreaPillsProps) {
   const { open } = useAreaNavigation();
   const { isDesktop } = useWindowClass();
-  const unread = useUnreadNoticeCount();
+  const waiting = useClientWaiting();
   const active = isOnChat ? undefined : activeClientArea(pathname)?.key;
   return (
     <Row
@@ -148,13 +146,13 @@ function AreaPills({
       accessibilityLabel="Portal navigation"
       className="on-night rounded-full bg-surface-elevated p-1.25"
     >
-      {CLIENT_AREAS.map((area) => (
+      {clientAreasFor(me).map((area) => (
         <NavItem
           key={area.key}
           area={area}
           active={area.key === active}
           onPress={() => open(area.href)}
-          unread={area.key === "more" ? unread : 0}
+          waiting={waiting[area.key] ?? 0}
           hasIcon={isDesktop}
         />
       ))}
@@ -170,7 +168,7 @@ export interface ClientTopNavProps {
 
 /**
  * The client portal's navigation on windows 768 and wider: the wordmark, the five areas on a night
- * pill (Wedding and Approvals muted until AMPM is appointed, each opening the page that explains it),
+ * pill (Wedding muted until AMPM is appointed, opening the page that explains it),
  * Chat with the conversations AMPM answered, for a client (D-222), and the person's avatar opening their
  * account. It stays above the screens, clear of the status bar and the notch.
  */
@@ -190,7 +188,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
       <View className="w-full max-w-frame flex-row items-center gap-3 self-center px-8 py-5 lg:gap-6 lg:px-10">
         <Text variant="wordmark">AMPM</Text>
         <View className="flex-1 items-center">
-          <AreaPills pathname={pathname} isOnChat={isOnChat} />
+          <AreaPills me={me} pathname={pathname} isOnChat={isOnChat} />
         </View>
         {isChatClient ? (
           <ChatLink

@@ -61,7 +61,7 @@ export class ProposalsClientService {
   ): Promise<HotelProposalClientView> {
     const { userId, accountId } = await this.account(principal, true);
     const proposal = await this.requireOwnShared(id, accountId);
-    await this.service.decide(proposal, userId, accountId, request.decision);
+    await this.service.decide(proposal, userId, accountId, request);
     const enquiry = await this.requireOwnEnquiry(proposal.enquiryId, accountId);
     await this.notices.decided(enquiry.id, enquiry.assignedUserId, request.decision); // Flow 2 (D-203)
     return toProposalClientView(await this.requireOwnShared(id, accountId));

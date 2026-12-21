@@ -38,7 +38,7 @@ describe("NavRail on the web", () => {
       />
     );
     const { container, rerender } = await renderOnWeb(rail(false));
-    expect(button(container, "Collapse navigation")?.getAttribute("aria-expanded")).toBe("true");
+    expect(button(container, "Close the menu")?.getAttribute("aria-expanded")).toBe("true");
     await rerender(rail(true));
     const expand = allByRole(container, "button").find((each) =>
       each.hasAttribute("aria-expanded"),

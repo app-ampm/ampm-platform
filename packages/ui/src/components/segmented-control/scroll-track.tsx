@@ -16,6 +16,7 @@ export function ScrollTrack({
   options,
   value,
   onChange,
+  onReselect,
   size,
   variant,
   className,
@@ -44,7 +45,7 @@ export function ScrollTrack({
         {...rest}
       >
         <SegmentRow
-          {...{ options, value, onChange, size, variant, testID, fullWidth: false }}
+          {...{ options, value, onChange, onReselect, size, variant, testID, fullWidth: false }}
           {...row}
         />
       </ScrollView>

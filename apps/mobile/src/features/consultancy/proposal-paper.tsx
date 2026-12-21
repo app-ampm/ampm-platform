@@ -67,7 +67,7 @@ function ProposalDocument({ proposal }: PaperProps) {
   );
 }
 
-/** What the client answered, once they have; and for changes, where to say which. */
+/** What the client answered, once they have; and for changes, the way to the comments that say which. */
 function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
   const router = useRouter();
   const line = answerLine(proposal, new Date());
@@ -84,7 +84,7 @@ function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
           }
           testID="proposal-say-changes"
         >
-          Tell us what to change
+          Open the comments
         </Button>
       ) : null}
     </View>

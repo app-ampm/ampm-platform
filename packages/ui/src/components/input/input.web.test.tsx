@@ -1,3 +1,6 @@
+import { act, createRef, type ComponentRef } from "react";
+import type { TextInput } from "react-native";
+
 import { renderOnWeb } from "../../test/web";
 import { Input } from "./input";
 
@@ -27,5 +30,23 @@ describe("Input on the web", () => {
   it("leaves an optional field unmarked", async () => {
     const { container } = await renderOnWeb(<Input label="Company" />);
     expect(container.querySelector("input")?.getAttribute("aria-required")).toBe("false");
+  });
+
+  it("starts typing from a press anywhere on the frame, its label included, and hands on the ref", async () => {
+    const ref = createRef<ComponentRef<typeof TextInput>>();
+    const { container } = await renderOnWeb(
+      <Input look="bar" label="Hotel’s name" leadingIcon="search" ref={ref} testID="name" />,
+    );
+    const field = container.querySelector("input");
+    expect(ref.current).toBe(field);
+    const label = [...container.querySelectorAll('[aria-hidden="true"]')].find(
+      (part) => part.textContent === "Hotel’s name",
+    );
+    await act(async () => {
+      label?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(field);
+    // The frame is not a stop of its own for the Tab key.
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(0);
   });
 });

@@ -14,7 +14,7 @@ describe("discovery filters", () => {
         verifiedRatesOnly: true,
       }),
     ).toBe(4);
-    expect(activeFilterCount({ venueSetting: "outdoor", savedOnly: true })).toBe(2);
+    expect(activeFilterCount({ venueSetting: "outdoor", minRooms: 20 })).toBe(2);
     // The order is not a filter: clearing the filters keeps no hotel out because of it.
     expect(activeFilterCount({ sort: "name" })).toBe(0);
     // verifiedRatesOnly counts only when on; a 0 minimum is not a real filter (the backend ignores it).

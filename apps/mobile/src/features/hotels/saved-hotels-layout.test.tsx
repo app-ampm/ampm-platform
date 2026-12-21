@@ -68,13 +68,12 @@ describe("SavedHotelsScreen's arrangement", () => {
     expect(rows()).toEqual(expected);
   });
 
-  it("has the hotel pages' tabs at a desk and the round back button on a phone", async () => {
+  it("is the Saved tab of the hotel pages, at a desk and on a phone, with no way back", async () => {
     await show();
-    expect(await screen.findByTestId("discovery-tabs")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: uiCopy.screenHeader.back })).toBeNull();
+    expect(await screen.findByRole("tab", { name: "Saved" })).toBeSelected();
     await resizeTo(390);
-    expect(screen.queryByTestId("discovery-tabs")).toBeNull();
-    expect(screen.getByRole("button", { name: uiCopy.screenHeader.back })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Saved" })).toBeSelected();
+    expect(screen.queryByRole("button", { name: uiCopy.screenHeader.back })).toBeNull();
   });
 });
 

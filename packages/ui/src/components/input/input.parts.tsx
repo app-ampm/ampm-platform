@@ -55,7 +55,12 @@ export function FieldLabel({
       {...spoken}
     >
       {label}
-      {required ? <Text aria-hidden>{" *"}</Text> : null}
+      {required ? (
+        // The label's own size, or the line would stand taller than an optional field's beside it.
+        <Text variant="label" className="text-md" aria-hidden>
+          {" *"}
+        </Text>
+      ) : null}
     </Text>
   );
 }

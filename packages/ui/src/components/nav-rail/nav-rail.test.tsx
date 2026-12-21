@@ -1,4 +1,4 @@
-import { Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { NavRail } from "./nav-rail";
@@ -117,14 +117,45 @@ describe("NavRail", () => {
     expect(screen.getByText("Eva M.")).toBeOnTheScreen();
   });
 
-  it("keeps only icons when collapsed, with the labels as spoken names", async () => {
+  it("names each icon when collapsed, by its short name, and speaks the whole one", async () => {
+    const areas = [
+      ...AREAS,
+      {
+        key: "finance",
+        label: "Finance and reports",
+        shortLabel: "Finance",
+        icon: "rupee",
+      } as const,
+    ];
     await renderWithProviders(
-      <NavRail items={AREAS} activeKey="home" onSelect={() => undefined} collapsed testID="rail" />,
+      <NavRail items={areas} activeKey="home" onSelect={() => undefined} collapsed testID="rail" />,
     );
-    expect(screen.queryByText("Hotels")).toBeNull();
+    expect(screen.getByText("Hotels")).toBeOnTheScreen();
+    expect(screen.getByText("Finance")).toBeOnTheScreen();
+    expect(screen.queryByText("Finance and reports")).toBeNull();
+    expect(screen.getByRole("button", { name: "Finance and reports" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Hotels, 200" })).toBeOnTheScreen();
     expect(screen.getByTestId("rail").props.className).toContain("w-20");
-    expect(screen.getByTestId("rail-home").props.className).toContain("w-touch");
+    expect(screen.getByTestId("rail-home").props.className).toContain("h-14");
+  });
+
+  it("shows an arrow at the end of a list longer than the window, and moves it along", async () => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype, "scrollTo")
+      .mockImplementation(() => undefined);
+    await renderWithProviders(
+      <NavRail items={AREAS} activeKey="home" onSelect={() => undefined} testID="rail" />,
+    );
+    expect(screen.queryByTestId("rail-more-end", hidden)).toBeNull();
+    const list = screen.getByTestId("rail-list");
+    await fireEvent(list, "layout", {
+      nativeEvent: { layout: { x: 0, y: 0, width: 240, height: 300 } },
+    });
+    await fireEvent(list, "contentSizeChange", 240, 700);
+    expect(screen.queryByTestId("rail-more-start", hidden)).toBeNull();
+    await fireEvent.press(screen.getByTestId("rail-more-end", hidden));
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ y: expect.any(Number) }));
+    scrollTo.mockRestore();
   });
 
   it("offers a collapse toggle only when it can be handled", async () => {
@@ -137,12 +168,12 @@ describe("NavRail", () => {
         onToggleCollapsed={onToggle}
       />,
     );
-    const toggle = screen.getByRole("button", { name: "Collapse navigation" });
+    const toggle = screen.getByRole("button", { name: "Close the menu" });
     expect(toggle).toBeExpanded();
     await fireEvent.press(toggle);
     expect(onToggle).toHaveBeenCalledTimes(1);
     await screen.rerender(<NavRail items={AREAS} activeKey="home" onSelect={() => undefined} />);
-    expect(screen.queryByRole("button", { name: "Collapse navigation" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close the menu" })).toBeNull();
   });
 
   it("names the toggle for expanding when collapsed", async () => {

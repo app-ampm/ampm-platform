@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Artwork, Button, Card, Text } from "@ampm/ui";
+import { Artwork, Button, Card, Columns, Text } from "@ampm/ui";
 
 import { firstName } from "./portal.format";
 import type { VenueSearch } from "./use-venue-search";
@@ -11,19 +11,18 @@ export interface VenueHeroProps {
   readonly search: VenueSearch;
 }
 
-/** The three choices and the gold button in one bar, across the foot of the picture. */
+/** The three choices and the gold button across the foot of the picture: one bar, two rows on a tablet. */
 function VenueSearchBar({ search }: { readonly search: VenueSearch }) {
   return (
-    <Card
-      tone="paper"
-      padding="none"
-      className="flex-row items-center p-2 md:rounded-full"
-      testID="venue-search"
-    >
-      <VenueSearchFields search={search} look="bar" />
-      <Button size="lg" onPress={search.show} className="flex-1 self-stretch" testID="venue-show">
-        {search.showLabel}
-      </Button>
+    <Card tone="paper" padding="none" className="p-2 lg:rounded-full" testID="venue-search">
+      <Columns ratios={[3, 1]} gap={2}>
+        <View className="flex-row items-center">
+          <VenueSearchFields search={search} look="bar" />
+        </View>
+        <Button size="lg" fullWidth onPress={search.show} className="flex-1" testID="venue-show">
+          {search.showLabel}
+        </Button>
+      </Columns>
     </Card>
   );
 }

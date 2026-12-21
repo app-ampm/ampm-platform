@@ -7,7 +7,6 @@ import { EmptyState, Grid, QueryErrorState, Screen, ScreenHeader, Skeleton, Stac
 
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationRegions } from "./destination-regions";
 import { DestinationTile } from "./destination-tile";
@@ -21,7 +20,7 @@ export interface HotelDestinationsScreenProps {
 }
 
 /** One column on a phone, four at a desk: as many as keep a card near its board's 325. */
-const TILE_COLUMNS = { base: 1, md: 2, lg: 4 } as const;
+const TILE_COLUMNS = { base: 1, md: 2, lg: 3, xl: 4 } as const;
 
 /**
  * The places page (CP-02, Portal-Places): every place the account can open hotels in, each with its
@@ -29,7 +28,6 @@ const TILE_COLUMNS = { base: 1, md: 2, lg: 4 } as const;
  */
 export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps) {
   const router = useRouter();
-  const { isWide } = useWindowClass();
   const places = useDestinations().data?.items.length;
   return (
     <Screen
@@ -42,7 +40,6 @@ export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps
             size="display"
             title={placesTitle(places)}
             subtitle="Tap one to see its hotels, when to go and how to get there."
-            onBack={isWide ? undefined : () => router.back()}
           />
         </Stack>
       }

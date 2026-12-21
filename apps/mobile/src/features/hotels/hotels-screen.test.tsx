@@ -81,20 +81,21 @@ describe("HotelsScreen (Module C)", () => {
     announce.mockRestore();
   });
 
-  it("leads to the places and to the saved hotels", async () => {
+  it("leads to the places and to the saved hotels from the tabs over it, on a phone too", async () => {
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION]).fetch);
-    await fireEvent.press(await screen.findByRole("button", { name: "Choose a place" }));
-    expect(mockRouter.push).toHaveBeenCalledWith("/hotels/destinations");
-    await fireEvent.press(screen.getByRole("link", { name: "Your saved hotels" }));
-    expect(mockRouter.push).toHaveBeenCalledWith("/hotels/saved");
+    await fireEvent.press(await screen.findByRole("tab", { name: "Places" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Saved" }));
+    expect(mockRouter.dismissTo.mock.calls).toEqual([["/hotels/destinations"], ["/hotels/saved"]]);
+    // The tab opens the places, so the title needs no button for them.
+    expect(screen.queryByRole("button", { name: "Choose a place" })).toBeNull();
   });
 
   it("offers no saved hotels to an account that keeps none", async () => {
     const me = clientMe(["hotel_discovery"]);
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION], { me }).fetch);
     await screen.findByRole("button", { name: /^The Lake Pavilion/ });
-    expect(screen.queryByTestId("saved-hotels-link")).toBeNull();
-    expect(screen.queryByTestId("hotel-filter-saved")).toBeNull();
+    expect(screen.getByRole("tab", { name: "Places" })).toBeOnTheScreen();
+    expect(screen.queryByRole("tab", { name: "Saved" })).toBeNull();
   });
 
   it("says when nothing matches", async () => {

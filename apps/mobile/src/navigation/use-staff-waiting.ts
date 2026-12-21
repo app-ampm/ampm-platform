@@ -1,5 +1,7 @@
-import { useChatUnread, useStaffDashboard } from "@ampm/api-client";
+import { useStaffDashboard } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
+
+import { useWaitingChats } from "@/features/chat-console/use-waiting-chats";
 
 import { hasStaffArea, type StaffAreaKey } from "./staff-areas";
 
@@ -7,8 +9,8 @@ import { hasStaffArea, type StaffAreaKey } from "./staff-areas";
 const REFRESH_MS = 60_000;
 
 /**
- * How many people are waiting on AMPM, for the gold counts of the menu and the phone's tabs: chats with
- * something unread, and enquiries waiting for the hotel team. Asked only for the areas the person has;
+ * How many people are waiting on AMPM, for the gold counts of the menu and the phone's tabs: clients
+ * whose chat AMPM has still to answer, as the inbox counts them, and enquiries waiting for the hotel team. Asked only for the areas the person has;
  * nothing while a count is unknown.
  *
  *   const waiting = useStaffWaiting(me);
@@ -19,10 +21,10 @@ export function useStaffWaiting(
 ): Readonly<Partial<Record<StaffAreaKey, number>>> {
   const hasChat = me !== undefined && hasStaffArea(me, "chat");
   const hasEnquiries = me !== undefined && hasStaffArea(me, "enquiries");
-  const chats = useChatUnread({ enabled: hasChat, refetchInterval: REFRESH_MS });
+  const chats = useWaitingChats({ enabled: hasChat, refetchInterval: REFRESH_MS });
   const dashboard = useStaffDashboard({ enabled: hasEnquiries });
   return {
-    chat: hasChat ? (chats.data?.conversations ?? 0) : 0,
+    chat: hasChat ? (chats.count ?? 0) : 0,
     enquiries: hasEnquiries ? (dashboard.data?.enquiries?.waiting ?? 0) : 0,
   };
 }

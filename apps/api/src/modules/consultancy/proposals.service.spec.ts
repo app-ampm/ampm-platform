@@ -9,6 +9,7 @@ import { EventBus } from "../../jobs/event-bus.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
+import { makeEnquiryRow } from "./enquiry.fixtures.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { ProposalHistory } from "./proposal-history.js";
@@ -18,38 +19,6 @@ import {
   type ProposalWriteData,
 } from "./proposals.repository.js";
 import { ProposalsService } from "./proposals.service.js";
-
-function makeEnquiry(over: Partial<EnquiryRow> = {}): EnquiryRow {
-  return {
-    id: "enq-1",
-    accountId: "acc-1",
-    projectId: null,
-    hotelId: "hot-1",
-    requestedByUserId: "usr-1",
-    assignedUserId: null,
-    serviceAgreementId: null,
-    status: "proposal_received",
-    dateFrom: new Date("2027-02-14"),
-    dateTo: new Date("2027-02-16"),
-    datesFlexible: false,
-    guestEstimate: 120,
-    roomsRequired: 40,
-    budgetAmountMin: null,
-    budgetAmountMax: null,
-    budgetCurrency: "INR",
-    functionsSummary: null,
-    contactPreference: null,
-    notesClient: null,
-    requestedServices: [],
-    notesInternal: null,
-    submittedAt: new Date(),
-    closedAt: null,
-    outcome: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    ...over,
-  };
-}
 
 function makeProposal(over: Partial<ProposalRow> = {}): ProposalRow {
   return {
@@ -104,7 +73,10 @@ function staff(roles: StaffRole[], userId = "sa-1"): Principal {
 const access: Access = { key: "consultancy.proposals.update", scope: "all" };
 const INR = (minor: number) => ({ minor, currency: "INR" as const });
 
-function build(proposal: ProposalRow = makeProposal(), enquiry: EnquiryRow = makeEnquiry()) {
+function build(
+  proposal: ProposalRow = makeProposal(),
+  enquiry: EnquiryRow = makeEnquiryRow({ status: "proposal_received" }),
+) {
   const created = makeProposal({ id: "prop-2", versionNumber: 2, supersedesProposalId: "prop-1" });
   const proposals = {
     nextVersion: vi.fn(async () => 2),
@@ -261,8 +233,8 @@ describe("ProposalsService.decide", () => {
   it("accepts a shared proposal and records who decided", async () => {
     const { service, proposals, history } = build();
     const shared = makeProposal({ status: "shared" });
-    await service.decide(shared, "client-1", "acc-1", "accepted");
-    expect(history.answered).toHaveBeenCalledWith(shared, "accepted", "client-1", {});
+    await service.decide(shared, "client-1", "acc-1", { decision: "accepted" });
+    expect(history.answered).toHaveBeenCalledWith(shared, { decision: "accepted" }, "client-1", {});
     expect(proposals.updateStatus).toHaveBeenCalledWith(
       "prop-1",
       "shared",
@@ -275,10 +247,12 @@ describe("ProposalsService.decide", () => {
   it("blocks accept/decline of an expired proposal (409) but allows a revision request", async () => {
     const { service, proposals } = build();
     const expired = makeProposal({ status: "shared", validUntil: new Date("2020-01-01") });
-    await expect(service.decide(expired, "client-1", "acc-1", "accepted")).rejects.toMatchObject({
+    await expect(
+      service.decide(expired, "client-1", "acc-1", { decision: "accepted" }),
+    ).rejects.toMatchObject({
       code: "conflict",
     });
-    await service.decide(expired, "client-1", "acc-1", "revision_requested");
+    await service.decide(expired, "client-1", "acc-1", { decision: "revision_requested" });
     expect(proposals.updateStatus).toHaveBeenCalledWith(
       "prop-1",
       "shared",
@@ -288,10 +262,20 @@ describe("ProposalsService.decide", () => {
     );
   });
 
+  it("hands what should change to the history with the answer", async () => {
+    const { service, history } = build();
+    const shared = makeProposal({ status: "shared" });
+    const answer = { decision: "revision_requested", note: "Ten rooms fewer, please." } as const;
+    await service.decide(shared, "client-1", "acc-1", answer);
+    expect(history.answered).toHaveBeenCalledWith(shared, answer, "client-1", {});
+  });
+
   it("refuses to decide a non-shared proposal", async () => {
     const { service } = build();
     await expect(
-      service.decide(makeProposal({ status: "draft" }), "client-1", "acc-1", "accepted"),
+      service.decide(makeProposal({ status: "draft" }), "client-1", "acc-1", {
+        decision: "accepted",
+      }),
     ).rejects.toMatchObject({
       code: "conflict",
     });
@@ -301,7 +285,9 @@ describe("ProposalsService.decide", () => {
     const { service, proposals } = build();
     proposals.updateStatus.mockResolvedValueOnce(0);
     await expect(
-      service.decide(makeProposal({ status: "shared" }), "client-1", "acc-1", "accepted"),
+      service.decide(makeProposal({ status: "shared" }), "client-1", "acc-1", {
+        decision: "accepted",
+      }),
     ).rejects.toMatchObject({
       code: "conflict",
     });

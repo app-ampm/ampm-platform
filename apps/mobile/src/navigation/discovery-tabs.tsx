@@ -1,13 +1,28 @@
 import { useRouter, type Href } from "expo-router";
 
-import { useMe, useSavedHotels } from "@ampm/api-client";
-import { HOTEL_COMPARE_MAX, HOTEL_COMPARE_MIN, type SavedHotelView } from "@ampm/core";
+import { useMe } from "@ampm/api-client";
+import {
+  HOTEL_COMPARE_MAX,
+  HOTEL_COMPARE_MIN,
+  type MeResponse,
+  type SavedHotelView,
+} from "@ampm/core";
 import { SegmentedControl } from "@ampm/ui";
 
-import { useWindowClass } from "./use-window-class";
+type DiscoveryTab = "search" | "places" | "saved";
 
-/** The pages of the portal's hotel search, over which the tabs run. */
-export type DiscoveryPage = "venue" | "places" | "search" | "compare" | "enquiries";
+/** The pages of the hotel search: the three tabs, and the side by side, which is part of Saved. */
+export type DiscoveryPage = DiscoveryTab | "compare";
+
+const TABS: readonly {
+  readonly value: DiscoveryTab;
+  readonly label: string;
+  readonly href: Href;
+}[] = [
+  { value: "search", label: "Search", href: "/hotels" },
+  { value: "places", label: "Places", href: "/hotels/destinations" },
+  { value: "saved", label: "Saved", href: "/hotels/saved" },
+];
 
 /**
  * Where "Compare" goes: straight to the table for the two to four hotels it can hold, otherwise to the
@@ -21,56 +36,49 @@ export function compareHref(saved: readonly SavedHotelView[]): Href {
   };
 }
 
-interface TabStripProps {
-  readonly current: DiscoveryPage;
-  readonly canSave: boolean;
-  readonly canAsk: boolean;
+/**
+ * The tabs run over the hotel pages of a client whose search is open, and of a demo, who keeps hotels
+ * out of the few it sees.
+ */
+const hasTabs = (me: MeResponse | undefined): me is MeResponse => {
+  if (me?.principal.type === "demo") return true;
+  return me?.principal.type === "client" && me.entitlements.hotelReach.includes("all_hotels");
+};
+
+/**
+ * Whether the hotel pages carry their tabs for the person signed in: where they do, a page needs no way
+ * back of its own on a phone.
+ */
+export function useHasDiscoveryTabs(): boolean {
+  return hasTabs(useMe().data);
 }
 
-function TabStrip({ current, canSave, canAsk }: TabStripProps) {
+/**
+ * The hotel pages side by side over each of them, at every width: the search, the places and the saved
+ * hotels, so what a client kept is always a press away. Only where the search is open (a client's
+ * plan, a demo), and only the pages the person's access holds.
+ *
+ *   <DiscoveryTabs current="places" />
+ */
+export function DiscoveryTabs({ current }: { readonly current: DiscoveryPage }) {
   const router = useRouter();
-  const saved = useSavedHotels();
-  const pages: readonly { value: DiscoveryPage; label: string; href: Href; open: boolean }[] = [
-    { value: "venue", label: "Find a venue", href: "/portal", open: true },
-    { value: "places", label: "Places", href: "/hotels/destinations", open: true },
-    { value: "search", label: "Search", href: "/hotels", open: true },
-    { value: "compare", label: "Compare", href: compareHref(saved.items), open: canSave },
-    { value: "enquiries", label: "My enquiries", href: "/portal/requests", open: canAsk },
-  ];
-  const offered = pages.filter((page) => page.open);
+  const me = useMe().data;
+  if (!hasTabs(me)) return null;
+  const canSave = me.entitlements.modules.includes("saved_hotels");
+  const offered = TABS.filter(({ value }) => value !== "saved" || canSave);
   return (
     <SegmentedControl
       variant="nav"
       accessibilityLabel="Hotel pages"
       options={offered}
-      value={current}
+      value={current === "compare" ? "saved" : current}
       onChange={(value) => {
-        const page = offered.find((candidate) => candidate.value === value);
-        if (page && page.value !== current) router.dismissTo(page.href);
+        const tab = offered.find((candidate) => candidate.value === value);
+        if (tab) router.dismissTo(tab.href);
       }}
+      // The side by side lies under Saved: pressing its tab goes back to the saved hotels.
+      onReselect={current === "compare" ? () => router.dismissTo("/hotels/saved") : undefined}
       testID="discovery-tabs"
-    />
-  );
-}
-
-/**
- * The portal's hotel pages side by side over each of them, from 768: a phone reaches them from its home,
- * its Hotels tab and the pages themselves. Only for a client whose search is open, and only the pages
- * their plan holds.
- *
- *   <DiscoveryTabs current="places" />
- */
-export function DiscoveryTabs({ current }: { readonly current: DiscoveryPage }) {
-  const { isWide } = useWindowClass();
-  const me = useMe();
-  if (!isWide || me.data?.principal.type !== "client") return null;
-  const { modules, hotelReach } = me.data.entitlements;
-  if (!hotelReach.includes("all_hotels")) return null;
-  return (
-    <TabStrip
-      current={current}
-      canSave={modules.includes("saved_hotels")}
-      canAsk={modules.includes("hotel_assistance")}
     />
   );
 }

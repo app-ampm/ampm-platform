@@ -157,6 +157,13 @@ describe("Proposal thread and document (e2e)", () => {
 
   const comment = (path: string, token: string, body: string) =>
     http().post(`${path}/comments`).set("authorization", token).send({ body });
+  const thread = (path: string, token: string) =>
+    http().get(`${path}/comments`).set("authorization", token);
+  const decide = (id: string, token: string, body: object) =>
+    http()
+      .post(`${clientPath(id)}/decision`)
+      .set("authorization", token)
+      .send(body);
   const clientPath = (id: string) => `/consultancy/proposals/${id}`;
   const staffPath = (id: string) => `/consultancy-admin/proposals/${id}`;
 
@@ -215,12 +222,9 @@ describe("Proposal thread and document (e2e)", () => {
       }),
     ).toBe(2); // in the app, and by email beside it (D-250)
 
-    const thread = await http()
-      .get(`${clientPath(id)}/comments`)
-      .set("authorization", token)
-      .expect(200);
+    const kept = await thread(clientPath(id), token).expect(200);
     expect(
-      thread.body.data.items.map((c: { body: string; author: { side: string } }) => [
+      kept.body.data.items.map((c: { body: string; author: { side: string } }) => [
         c.author.side,
         c.body,
       ]),
@@ -228,10 +232,7 @@ describe("Proposal thread and document (e2e)", () => {
       ["client", "Can the lawn take 150?"],
       ["ampm", "Yes, with the terrace."],
     ]);
-    const staffThread = await http()
-      .get(`${staffPath(id)}/comments`)
-      .set("authorization", await ht())
-      .expect(200);
+    const staffThread = await thread(staffPath(id), await ht()).expect(200);
     expect(staffThread.body.data.items).toHaveLength(2);
   });
 
@@ -239,15 +240,9 @@ describe("Proposal thread and document (e2e)", () => {
     const { token, enquiryId } = await client("absence");
     const other = await client("other");
     const id = await proposal(enquiryId);
-    await http()
-      .get(`${staffPath(id)}/comments`)
-      .set("authorization", await sm())
-      .expect(404);
+    await thread(staffPath(id), await sm()).expect(404);
     await comment(staffPath(id), await sm(), "Hello").expect(404);
-    await http()
-      .get(`${clientPath(id)}/comments`)
-      .set("authorization", other.token)
-      .expect(404);
+    await thread(clientPath(id), other.token).expect(404);
     await comment(clientPath(id), other.token, "Hello").expect(404);
     await comment(clientPath(id), token, "   ").expect(400);
     const draft = await proposal(other.enquiryId, false); // one live proposal per enquiry
@@ -255,22 +250,33 @@ describe("Proposal thread and document (e2e)", () => {
     await comment(staffPath(draft), await ht(), "Not yet shared").expect(409);
   });
 
+  it("puts what should change on the thread with the request, and takes it with no other answer", async () => {
+    const { token, enquiryId } = await client("changes");
+    const id = await proposal(enquiryId);
+    await decide(id, token, { decision: "accepted", note: "Lovely" }).expect(400);
+    await decide(id, token, { decision: "revision_requested", note: "Ten rooms fewer" }).expect(
+      200,
+    );
+    const kept = await thread(staffPath(id), await ht()).expect(200);
+    expect(kept.body.data.items).toMatchObject([
+      { body: "Ten rooms fewer", author: { side: "client" } },
+    ]);
+    // Already answered: neither the answer nor its words are taken twice.
+    await decide(id, token, { decision: "revision_requested", note: "And the terrace" }).expect(
+      409,
+    );
+    await comment(clientPath(id), token, "And the terrace, if we can").expect(201);
+  });
+
   it("closes a decided version's thread but keeps it to read", async () => {
     const { token, enquiryId } = await client("closed");
     const id = await proposal(enquiryId);
     await comment(clientPath(id), token, "Looks right").expect(201);
-    await http()
-      .post(`${clientPath(id)}/decision`)
-      .set("authorization", token)
-      .send({ decision: "accepted" })
-      .expect(200);
+    await decide(id, token, { decision: "accepted" }).expect(200);
     await comment(clientPath(id), token, "One more thing").expect(409);
     await comment(staffPath(id), await ht(), "Thank you").expect(409);
-    const thread = await http()
-      .get(`${clientPath(id)}/comments`)
-      .set("authorization", token)
-      .expect(200);
-    expect(thread.body.data.items).toHaveLength(1);
+    const kept = await thread(clientPath(id), token).expect(200);
+    expect(kept.body.data.items).toHaveLength(1);
   });
 
   it("attaches the document to a draft only and serves it to the client through a minted link", async () => {

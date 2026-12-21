@@ -6,6 +6,7 @@ import { Prisma } from "../../generated/prisma/client.js";
 import type { DomainEvent, EventBus } from "../../jobs/event-bus.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { moneyToDecimalString } from "../../common/money.js";
+import type { CommentCreate } from "../comments/comments.repository.js";
 import type { ProposalEvent } from "./proposals.events.js";
 import type {
   ProposalLineRow,
@@ -119,4 +120,18 @@ export async function emitProposalEvent(
     .catch(() =>
       logger.warn("consultancy.proposal.event_failed", { proposalId: row.id, event: event.name }),
     );
+}
+
+/** A comment both sides read on a proposal's thread (D-228); the team's private notes stay on the enquiry. */
+export function proposalComment(
+  proposalId: string,
+  authorUserId: string,
+  body: string,
+): CommentCreate {
+  return {
+    subject: { entityType: "hotel_proposal", entityId: proposalId },
+    authorUserId,
+    body,
+    isInternal: false,
+  };
 }

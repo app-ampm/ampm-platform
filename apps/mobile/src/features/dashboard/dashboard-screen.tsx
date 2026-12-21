@@ -11,6 +11,7 @@ import {
 import type { ConversationView, MeResponse } from "@ampm/core";
 import { Button, QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
+import { viewQuery } from "@/features/chat-console/console.format";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -31,9 +32,9 @@ function summaryOf(
   return chatSummary(conversations.items, conversations.hasMore, alertMinutes, new Date());
 }
 
-/** Reads the console's open conversations, for a role whose areas include live chat. */
+/** Reads the chats that wait for AMPM, as the inbox and the menu count them, for a role whose areas include live chat. */
 function WithChats({ children }: { readonly children: (chats: ChatSummary | null) => ReactNode }) {
-  const conversations = useConversations({ status: "open" });
+  const conversations = useConversations(viewQuery("waiting"));
   const alertMinutes = useChatConsole().data?.unassignedAlertMinutes ?? 15;
   return children(summaryOf(conversations, alertMinutes));
 }

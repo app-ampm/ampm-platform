@@ -5,7 +5,7 @@ import { uiCopy } from "@ampm/ui";
 
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { clientMe } from "../hotels/hotels.test-utils";
 import {
   CLOSED_ENQUIRY,
@@ -146,6 +146,7 @@ describe("RequestsListScreen", () => {
     await renderList(fakeApi({ [LIST]: fail(404, "not_found") }));
     expect(await screen.findByText("Ask hotels once you have a plan")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+    expect(screen.queryByRole("button", { name: "New enquiry" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
   });
@@ -221,9 +222,10 @@ describe("RequestsListScreen at a desk", () => {
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
 
-  it("stands among the hotel pages' tabs, with no way back and no phone button", async () => {
+  it("is an area of its own: none of the hotel pages' tabs, no way back and no phone button", async () => {
     await renderList(listApi([ENQUIRY], { "GET /me": ok(clientMe(["hotel_assistance"])) }));
-    await waitFor(() => expect(screen.getByTestId("discovery-tabs")).toBeOnTheScreen());
+    await card(ENQUIRY_ID);
+    expect(screen.queryByTestId("discovery-tabs")).toBeNull();
     expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
     expect(screen.queryByTestId("request-new")).toBeNull();
   });

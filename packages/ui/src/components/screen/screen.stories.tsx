@@ -30,8 +30,8 @@ function Frame({ children }: { readonly children: ReactNode }) {
 const TABS: readonly TabBarItem[] = [
   { key: "home", label: "Home", icon: "home" },
   { key: "hotels", label: "Hotels", icon: "hotel" },
+  { key: "enquiries", label: "Enquiries", icon: "clipboard" },
   { key: "wedding", label: "Wedding", icon: "heart", locked: true },
-  { key: "approvals", label: "Approvals", icon: "stamp", locked: true },
   { key: "more", label: "More", icon: "menu" },
 ];
 
@@ -66,7 +66,7 @@ function SubscriberHome() {
           />
         </Card>
         <Panel title="Your hotels" detail="Raj Niwas Palace, Udaipur" />
-        <Panel title="Planning the whole wedding?" detail="Wedding and Approvals open later." />
+        <Panel title="Planning the whole wedding?" detail="Wedding opens later." />
       </Screen>
     </Frame>
   );

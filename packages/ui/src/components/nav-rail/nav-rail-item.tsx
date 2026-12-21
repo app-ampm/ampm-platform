@@ -1,10 +1,11 @@
-import { Pressable, View } from "react-native";
+import { Pressable, View, type LayoutChangeEvent } from "react-native";
 
 import { Badge } from "../badge";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
   navRailCollapsedBadgeStyles,
+  navRailCollapsedPillStyles,
   navRailItemStyles,
   navRailPageStyles,
   navRailToggleStyles,
@@ -14,7 +15,8 @@ export interface NavRailItem {
   /** Stable identity, handed back to `onSelect`. */
   readonly key: string;
   readonly label: string;
-  /** Always given: the collapsed rail shows icons only. */
+  /** The name under the icon while the rail is folded: one short word, as a phone's tab has it. */
+  readonly shortLabel?: string | undefined;
   readonly icon: IconName;
   /** A needs-you count in a gold Badge ("Approvals 2"); keep gold for what needs the person. */
   readonly badge?: number | undefined;
@@ -68,15 +70,28 @@ function DrawnBadge({
   );
 }
 
-function CollapsedIcon({ item, active }: { item: NavRailItem; active: boolean }) {
+/** The folded rail's entry: the icon in its pill with the short name under it, as a phone's tab. */
+function CollapsedContent({ item, active }: { item: NavRailItem; active: boolean }) {
   return (
-    <View className="relative">
-      <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
-      {/* Absolute: the count rides the icon's corner inside the 44 circle. */}
-      {hasBadge(item) ? (
-        <DrawnBadge count={item.badge} active={active} className={navRailCollapsedBadgeStyles} />
-      ) : null}
-    </View>
+    <>
+      <View className={navRailCollapsedPillStyles({ active })}>
+        <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
+        {/* Absolute: the count rides the pill's corner, clear of the icon. */}
+        {hasBadge(item) ? (
+          <DrawnBadge count={item.badge} active={false} className={navRailCollapsedBadgeStyles} />
+        ) : null}
+      </View>
+      <Text
+        weight={active ? "extrabold" : "semibold"}
+        tone={active ? "primary" : "body"}
+        numberOfLines={1}
+        // The rail's width is fixed: its names scale with the system text size, but only so far.
+        maxFontSizeMultiplier={1.3}
+        className="text-2xs lg:text-2xs"
+      >
+        {item.shortLabel ?? item.label}
+      </Text>
+    </>
   );
 }
 
@@ -134,7 +149,7 @@ export function NavRailEntry({
       testID={testID}
     >
       {collapsed ? (
-        <CollapsedIcon item={item} active={active} />
+        <CollapsedContent item={item} active={active} />
       ) : (
         <ExpandedContent item={item} active={active} />
       )}
@@ -146,11 +161,18 @@ export interface NavRailPageLinkProps {
   readonly page: NavRailPage;
   readonly active: boolean;
   readonly onSelect: (key: string) => void;
+  readonly onLayout?: ((event: LayoutChangeEvent) => void) | undefined;
   readonly testID: string | undefined;
 }
 
 /** A page of the open area, under it: "Client accounts" under Leads and clients. */
-export function NavRailPageLink({ page, active, onSelect, testID }: NavRailPageLinkProps) {
+export function NavRailPageLink({
+  page,
+  active,
+  onSelect,
+  onLayout,
+  testID,
+}: NavRailPageLinkProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -158,6 +180,7 @@ export function NavRailPageLink({ page, active, onSelect, testID }: NavRailPageL
       accessibilityState={{ selected: active }}
       {...(active ? { "aria-current": "page" as const } : {})}
       onPress={() => onSelect(page.key)}
+      onLayout={onLayout}
       className={navRailPageStyles}
       testID={testID}
     >
@@ -181,8 +204,8 @@ export interface NavRailToggleProps {
 }
 
 /**
- * Collapses the rail to icons or expands it again; says which, and whether the rail is expanded
- * (aria-expanded, which React Native maps to the native state and react-native-web writes).
+ * Opens the whole menu from the folded rail, or closes it again; says which, and whether the menu is
+ * open (aria-expanded, which React Native maps to the native state and react-native-web writes).
  */
 export function NavRailToggle({ collapsed, label, onPress, testID }: NavRailToggleProps) {
   return (
@@ -191,10 +214,10 @@ export function NavRailToggle({ collapsed, label, onPress, testID }: NavRailTogg
       accessibilityLabel={label}
       aria-expanded={!collapsed}
       onPress={onPress}
-      className={navRailToggleStyles({ collapsed })}
+      className={navRailToggleStyles}
       testID={testID}
     >
-      <Icon name={collapsed ? "chevron-right" : "chevron-left"} size="md" tone="muted" />
+      <Icon name={collapsed ? "menu" : "x"} />
     </Pressable>
   );
 }

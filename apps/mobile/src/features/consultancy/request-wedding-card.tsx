@@ -207,7 +207,7 @@ function StayFields({ form }: RequestFormProps) {
       <Text variant="heading" accessibilityRole="header" className="text-2xl">
         Your wedding
       </Text>
-      <Grid columns={{ base: 2, md: 2, lg: 4 }} gap={3}>
+      <Grid columns={{ base: 2, md: 2, lg: 2, xl: 4 }} gap={3}>
         <FirstNight form={form} />
         <LastNight form={form} />
         <GuestsField form={form} isWide />

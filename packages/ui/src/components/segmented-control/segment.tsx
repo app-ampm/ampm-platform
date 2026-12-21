@@ -21,6 +21,8 @@ export interface SegmentProps {
   readonly variant: SegmentedControlVariant;
   readonly fullWidth: boolean;
   readonly onChange: (value: string) => void;
+  /** The segment was pressed while it is the selected one. */
+  readonly onReselect?: (() => void) | undefined;
   readonly onLayout: (event: LayoutChangeEvent) => void;
   /** The Tab key moved here: a pointer that presses a segment does not count. */
   readonly onKeyboardReach: () => void;
@@ -32,10 +34,13 @@ type PillProps = Pick<
   "option" | "selected" | "indicator" | "size" | "variant" | "fullWidth" | "testID"
 >;
 
+/** "Waiting, 4", or the name alone where there is no count. */
+const wordsOf = ({ label, badge }: SegmentedControlOption): string =>
+  badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge);
+
 /** The visible pill and its label; the pressable around it takes focus, hover and press. */
 function SegmentPill({ option, selected, indicator, size, variant, fullWidth, testID }: PillProps) {
   const disabled = option.disabled === true;
-  const { label, badge } = option;
   return (
     <View
       className={segmentStyles({
@@ -59,7 +64,7 @@ function SegmentPill({ option, selected, indicator, size, variant, fullWidth, te
           size,
         })}
       >
-        {badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge)}
+        {wordsOf(option)}
       </Text>
     </View>
   );
@@ -76,14 +81,15 @@ export function Segment({
   size,
   fullWidth,
   onChange,
+  onReselect,
   onLayout,
   onKeyboardReach,
   ...pill
 }: SegmentProps) {
   const disabled = option.disabled === true;
-  const { label, badge } = option;
   const select = () => {
-    if (!pill.selected) onChange(option.value);
+    if (pill.selected) onReselect?.();
+    else onChange(option.value);
   };
   const space = spacePress(disabled ? undefined : select);
   // Tab goes down on the element it leaves and comes up on the one it reaches.
@@ -96,9 +102,7 @@ export function Segment({
       accessibilityRole="tab"
       aria-selected={pill.selected}
       aria-disabled={disabled}
-      accessibilityLabel={
-        badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge)
-      }
+      accessibilityLabel={wordsOf(option)}
       {...space}
       onKeyUp={onKeyUp}
       disabled={disabled}

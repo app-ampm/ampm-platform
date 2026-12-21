@@ -28,13 +28,7 @@ import { publishedArea, venueSettingText } from "./hotel-detail.format";
  */
 export type HotelFilters = Pick<
   HotelListQuery,
-  | "star"
-  | "minRooms"
-  | "minGuestCapacity"
-  | "verifiedRatesOnly"
-  | "venueSetting"
-  | "savedOnly"
-  | "sort"
+  "star" | "minRooms" | "minGuestCapacity" | "verifiedRatesOnly" | "venueSetting" | "sort"
 >;
 
 /** How many discovery filters are active (the order is not one) — drives the clear-filters affordance and the empty-state hint. */
@@ -44,8 +38,7 @@ export function activeFilterCount(filters: HotelFilters): number {
     (filters.minRooms ? 1 : 0) +
     (filters.minGuestCapacity ? 1 : 0) +
     (filters.verifiedRatesOnly ? 1 : 0) +
-    (filters.venueSetting ? 1 : 0) +
-    (filters.savedOnly ? 1 : 0)
+    (filters.venueSetting ? 1 : 0)
   );
 }
 

@@ -59,7 +59,7 @@ function useAccept(proposal: HotelProposalClientView) {
   const toast = useToast();
   const { pending, decide } = useProposalDecision(proposal);
   const accept = (): void =>
-    decide("accepted", () => {
+    decide({ decision: "accepted" }, () => {
       toast.show({ title: "You said yes. We’re booking it.", tone: "success" });
       router.dismissTo({
         pathname: "/portal/requests/[id]",

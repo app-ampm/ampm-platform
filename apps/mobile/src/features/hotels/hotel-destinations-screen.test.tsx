@@ -38,9 +38,12 @@ const GOA_D: DestinationBrowseItem = {
   hotelCount: 2,
 };
 
-function placesApi(items: readonly DestinationBrowseItem[]) {
+function placesApi(
+  items: readonly DestinationBrowseItem[],
+  me = clientMe(["hotel_discovery", "saved_hotels"]),
+) {
   return fakeApi((method, url) => {
-    if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "saved_hotels"]));
+    if (url.pathname === "/me") return ok(me);
     if (url.pathname === "/hotels/saved") return ok(pageOf([]));
     return method === "GET" && url.pathname === "/hotels/destinations" ? ok({ items }) : undefined;
   });
@@ -97,17 +100,15 @@ describe("HotelDestinationsScreen (CP-02)", () => {
     expect(screen.queryByLabelText("Regions")).toBeNull();
   });
 
-  it("has the round back button on a phone and the hotel pages' tabs at a desk", async () => {
-    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D]).fetch);
-    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
-    expect(mockRouter.back).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId("discovery-tabs")).toBeNull();
-    await screen.unmount();
-    mockWindow.width = 1440;
-    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D]).fetch);
-    expect(await screen.findByTestId("discovery-tabs")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: uiCopy.screenHeader.back })).toBeNull();
-  });
+  it.each([390, 1440])(
+    "stands among the hotel pages' tabs at %i, with no way back",
+    async (width) => {
+      mockWindow.width = width;
+      await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D]).fetch);
+      expect(await screen.findByTestId("discovery-tabs")).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: uiCopy.screenHeader.back })).toBeNull();
+    },
+  );
 });
 
 describe("HotelDestinationsScreen in every other state", () => {

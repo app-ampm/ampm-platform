@@ -66,8 +66,8 @@ function WhatOpens({ onAsk }: { readonly onAsk: () => void }) {
       <Stack gap={2.5}>
         <Text variant="title">This opens when AMPM plans your wedding</Text>
         <Text tone="body">
-          Hotel discovery is yours already. Appoint AMPM and this tab becomes the whole wedding, in
-          one place.
+          Finding the hotel comes first. Appoint AMPM and this tab becomes the whole wedding, in one
+          place.
         </Text>
       </Stack>
       <Stack gap={1.5}>

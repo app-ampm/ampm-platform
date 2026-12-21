@@ -1,8 +1,13 @@
-import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
+import type { EntitlementModule, MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 
 /* Who is signed in, for the chrome's tests. Synthetic people only (security.md); never bundled. */
 
-function me(type: PrincipalType, roles: StaffRoleCode[], name: string): MeResponse {
+function me(
+  type: PrincipalType,
+  roles: StaffRoleCode[],
+  name: string,
+  modules: EntitlementModule[] = [],
+): MeResponse {
   return {
     principal: {
       type,
@@ -18,7 +23,7 @@ function me(type: PrincipalType, roles: StaffRoleCode[], name: string): MeRespon
     customCapabilities: [],
     memberships: [],
     entitlements: {
-      modules: [],
+      modules,
       readOnlyModules: [],
       hotelReach: [],
       financeReach: [],
@@ -28,6 +33,12 @@ function me(type: PrincipalType, roles: StaffRoleCode[], name: string): MeRespon
   };
 }
 
+export const ADMIN = me("staff", ["SA"], "Asha Admin");
 export const SALES = me("staff", ["SM"], "Sameer Sales");
-export const CLIENT = me("client", [], "Rhea Client");
+/** Whose plan holds hotel discovery, the saved hotels and the enquiries. */
+export const CLIENT = me("client", [], "Rhea Client", [
+  "hotel_discovery",
+  "saved_hotels",
+  "hotel_assistance",
+]);
 export const DEMO = me("demo", [], "Dev Demo");

@@ -5,7 +5,7 @@ import { useMe, useSavedHotels } from "@ampm/api-client";
 import { HOTEL_COMPARE_MIN } from "@ampm/core";
 import { Button, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
-import { DiscoveryTabs } from "@/navigation/discovery-tabs";
+import { DiscoveryTabs, useHasDiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { canBrowseHotels } from "../portal/portal.format";
@@ -87,16 +87,17 @@ interface SavedHeaderProps {
 function SavedHeader({ compare, canCompare, count }: SavedHeaderProps) {
   const router = useRouter();
   const { isWide } = useWindowClass();
+  const hasTabs = useHasDiscoveryTabs();
   const { comparing } = compare;
   return (
     <Stack gap={5}>
-      <DiscoveryTabs current="compare" />
+      <DiscoveryTabs current="saved" />
       <ScreenHeader
         size="display"
         titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
         title="Saved hotels"
         subtitle={count}
-        onBack={isWide ? undefined : () => router.back()}
+        onBack={isWide || hasTabs ? undefined : () => router.back()}
         trailing={
           canCompare ? (
             <Button

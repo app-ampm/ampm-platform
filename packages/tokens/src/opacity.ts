@@ -5,8 +5,8 @@
  *
  *   5 to 16    a fill under the pointer, a press on a button with no fill of its own
  *   24 to 30   the divider of a faint list, a drawing behind words
- *   45         disabled and locked
- *   50 to 75   the scrim behind a sheet, a picture's shade under its words
+ *   45         disabled
+ *   50 to 75   the scrim behind a sheet, a picture's shade under its words, a locked tab's name (70)
  *   80 to 90   a press or a hover on a solid button or a card
  */
 export const opacity = {

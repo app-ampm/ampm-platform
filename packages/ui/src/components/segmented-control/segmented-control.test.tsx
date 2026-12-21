@@ -269,4 +269,24 @@ describe("SegmentedControl", () => {
       expect.arrayContaining(["text-track-active-ink", "font-sans-bold"]),
     );
   });
+
+  it("says when the selected segment is pressed again, for the caller that asks", async () => {
+    const onChange = jest.fn();
+    const onReselect = jest.fn();
+    await renderWithProviders(
+      <SegmentedControl
+        accessibilityLabel="Hotel pages"
+        options={[
+          { value: "search", label: "Search" },
+          { value: "saved", label: "Saved" },
+        ]}
+        value="saved"
+        onChange={onChange}
+        onReselect={onReselect}
+      />,
+    );
+    await fireEvent.press(screen.getByRole("tab", { name: "Saved" }));
+    expect(onReselect).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

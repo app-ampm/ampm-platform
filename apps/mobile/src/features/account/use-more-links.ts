@@ -1,13 +1,13 @@
-import { useHotelEnquiries, usePortalPlan } from "@ampm/api-client";
+import { usePortalPlan } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 
 import { hasHotelAssistance } from "@/features/portal/portal.format";
-import { isWaitingOnClient } from "@/features/portal/next-step";
 import { untilLabel } from "@/features/portal/plan-status.format";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useClientChatUnread } from "@/navigation/client-chat";
 import { ADMIN_CONSOLE, hasAdminConsole, phoneAreasFor } from "@/navigation/staff-areas";
 import { showsTrialScreens } from "@/navigation/trial-screens";
+import { useEnquiriesToAnswer } from "@/navigation/use-client-waiting";
 import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
 
 import type { MoreLink } from "./more-links";
@@ -41,20 +41,19 @@ export function accountLinks(): readonly MoreLink[] {
 
 /** What a client keeps coming back for (App-More's first card): the enquiries, the chat, the notices. */
 export function useClientLinks(me: MeResponse): readonly MoreLink[] {
-  const canAsk = hasHotelAssistance(me);
-  const toAnswer = useHotelEnquiries({}, { enabled: canAsk }).items.filter(
-    isWaitingOnClient,
-  ).length;
+  const isClient = me.principal.type === "client";
+  // A demo may ask too, but what it asks goes to Sales, so it never has an enquiry to come back to.
+  const hasEnquiries = isClient && hasHotelAssistance(me);
+  const toAnswer = useEnquiriesToAnswer();
   const replies = useClientChatUnread();
   const notices = useNoticesLink();
-  const isClient = me.principal.type === "client";
   return [
-    ...(canAsk
+    ...(hasEnquiries
       ? [
           {
             title: "My enquiries",
             href: "/portal/requests",
-            icon: "message",
+            icon: "clipboard",
             waiting: toAnswer > 0 ? `${toAnswer} to answer` : undefined,
           } as const,
         ]

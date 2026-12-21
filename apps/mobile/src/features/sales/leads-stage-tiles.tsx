@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import type { LeadStatus } from "@ampm/core";
-import { cn, focusRingStyles, Text } from "@ampm/ui";
+import { cn, focusRingStyles, ScrollRow, Text } from "@ampm/ui";
 
 import { statusLabel } from "./sales.format";
 
@@ -62,17 +62,15 @@ function StageTile({
 
 /**
  * A phone's way through the stages (Team-Leads): a tile for each that holds leads, its count in Rozha and
- * its name under it. More than fit scroll sideways.
+ * its name under it. More than fit scroll sideways, with an arrow where some are hidden.
  *
  *   <LeadsStageTiles stages={stages} selected="demo_offered" onSelect={setStage} />
  */
 export function LeadsStageTiles({ stages, selected, onSelect }: LeadsStageTilesProps) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      className="-mx-4.5 grow-0"
-      contentContainerClassName="min-w-full gap-1 px-4.5"
+    <ScrollRow
+      bleeds
+      contentClassName="min-w-full gap-1"
       accessibilityLabel="Stages"
       testID="leads-stages"
     >
@@ -84,6 +82,6 @@ export function LeadsStageTiles({ stages, selected, onSelect }: LeadsStageTilesP
           onPress={() => onSelect(stage.status)}
         />
       ))}
-    </ScrollView>
+    </ScrollRow>
   );
 }

@@ -30,7 +30,8 @@ export type ProposalCommentPage = z.infer<typeof proposalCommentPage>;
 export const proposalCommentListQuery = cursorQuery.extend({ cursor: uuid.optional() });
 export type ProposalCommentListQuery = z.infer<typeof proposalCommentListQuery>;
 
-export const proposalCommentCreate = z
-  .object({ body: z.string().trim().min(1).max(PROPOSAL_COMMENT_MAX) })
-  .strict();
+/** What either side writes: some words, and not a book of them. */
+export const proposalCommentBody = z.string().trim().min(1).max(PROPOSAL_COMMENT_MAX);
+
+export const proposalCommentCreate = z.object({ body: proposalCommentBody }).strict();
 export type ProposalCommentCreate = z.infer<typeof proposalCommentCreate>;

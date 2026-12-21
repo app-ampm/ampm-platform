@@ -78,7 +78,7 @@ export const DEMO: MeResponse = {
   memberships: [],
   entitlements: {
     ...NO_ENTITLEMENTS,
-    modules: ["hotel_discovery"],
+    modules: ["hotel_discovery", "saved_hotels", "hotel_assistance"],
     hotelReach: ["demo_hotels"],
   },
   isDemo: true,

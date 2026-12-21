@@ -20,7 +20,7 @@ export interface TabBarItem {
   readonly label: string;
   readonly icon: IconName;
   /**
-   * Shown but not open yet (Wedding and Approvals until AMPM is appointed): quieter, with a lock.
+   * Shown but not open yet (Wedding until AMPM is appointed): quieter, with a lock.
    * Still pressable, so the app can open the page that explains it; screen readers hear "locked".
    */
   readonly locked?: boolean | undefined;

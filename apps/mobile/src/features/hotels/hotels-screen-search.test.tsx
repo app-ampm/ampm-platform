@@ -75,8 +75,8 @@ describe("searching on a phone (App-Search)", () => {
     await waitFor(() => expect(api.calls).toContain("GET /hotels?verifiedRatesOnly=true&limit=50"));
     expect(screen.getByRole("button", { name: "Filters, 1 on" })).toBeOnTheScreen();
     await press("Rates checked");
-    await press("Saved");
-    await waitFor(() => expect(api.calls).toContain("GET /hotels?savedOnly=true&limit=50"));
+    await press("Outdoor venue");
+    await waitFor(() => expect(api.calls).toContain("GET /hotels?venueSetting=outdoor&limit=50"));
   });
 
   it("applies the sheet's choices as they are made, and its button closes over what they found", async () => {

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { cursorQuery, isoDateTime, money, page, uuid } from "./common.js";
 import { hotelRateItemType } from "./hotel-rates.js";
+import { proposalCommentBody } from "./proposal-comments.js";
 
 /**
  * Module D — hotel proposals (docs/data-model.md §6, permission-matrix §5.4, feature 10.4, AC-05.2/AC-09).
@@ -93,8 +94,18 @@ export const hotelProposalUpdateRequest = z
   );
 export type HotelProposalUpdateRequest = z.infer<typeof hotelProposalUpdateRequest>;
 
-/** The client's decision on a shared proposal (their own enquiry's proposal only; entitlement-gated). */
-export const hotelProposalDecisionRequest = z.object({ decision: hotelProposalDecision }).strict();
+/**
+ * The client's decision on a shared proposal (their own enquiry's proposal only; entitlement-gated). A
+ * request for changes says what should change in `note`, which joins the proposal's comments. It stays
+ * optional: an app installed before it sends none, and an expired proposal is only asked for again.
+ */
+export const hotelProposalDecisionRequest = z
+  .object({ decision: hotelProposalDecision, note: proposalCommentBody.optional() })
+  .strict()
+  .refine((v) => v.note === undefined || v.decision === "revision_requested", {
+    message: "only a request for changes takes a note",
+    path: ["note"],
+  });
 export type HotelProposalDecisionRequest = z.infer<typeof hotelProposalDecisionRequest>;
 
 export const hotelProposalListQuery = cursorQuery.extend({

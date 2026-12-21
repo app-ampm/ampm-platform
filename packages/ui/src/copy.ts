@@ -63,8 +63,10 @@ export const uiCopy = {
   },
   navRail: {
     label: "Workspace navigation",
-    collapse: "Collapse navigation",
-    expand: "Expand navigation",
+    collapse: "Close the menu",
+    expand: "Open the menu",
+    // The arrow at an end of a menu longer than the window.
+    more: { start: "Earlier in the menu", end: "More of the menu" },
     badge: (count: number) => `${count} waiting`,
   },
   link: {

@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 
 import { HOTEL_COMPARE_MIN, type MeResponse } from "@ampm/core";
-import { FilterChip, Link, Row, Screen, Stack, Text, useAnnounce } from "@ampm/ui";
+import { FilterChip, Row, Screen, Stack, Text, useAnnounce, useLayoutAt } from "@ampm/ui";
 
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -75,9 +75,13 @@ function CompareChip({ compare }: { readonly compare: HotelCompareSelection }) {
   );
 }
 
-/** The switches under the title: on one sideways line on a phone, with the order beside them at a desk. */
+/**
+ * The switches under the title: on one sideways line on a phone, with the order beside them at a desk. On
+ * a tablet the order stays behind "More filters", which it would push to a line of its own.
+ */
 function SearchChips({ page, isWide }: { readonly page: SearchPage; readonly isWide: boolean }) {
-  const { choices, change, canSave, canCompare, compare, facts } = page;
+  const { choices, change, canCompare, compare, facts } = page;
+  const saysOrder = useLayoutAt("lg");
   const setFilters = (filters: HotelFilters) => change({ filters });
   const more = MORE_FILTERS.filter(
     (field) => field.testID !== "hotel-filter-sort" && field.valueOf(choices.filters) !== ANY,
@@ -86,7 +90,6 @@ function SearchChips({ page, isWide }: { readonly page: SearchPage; readonly isW
     <HotelFilterChips
       filters={choices.filters}
       onChange={setFilters}
-      canSave={canSave}
       guests={isWide ? undefined : facts.guests}
       scrolls={!isWide}
     >
@@ -107,29 +110,32 @@ function SearchChips({ page, isWide }: { readonly page: SearchPage; readonly isW
   return (
     <Row gap={4} align="center" justify="between" testID="hotels-toolbar">
       {chips}
-      <Text weight="semibold" tone="muted">
-        {sortLabel(choices.filters)}
-      </Text>
+      {saysOrder ? (
+        <Text weight="semibold" tone="muted">
+          {sortLabel(choices.filters)}
+        </Text>
+      ) : null}
     </Row>
   );
 }
 
-/** What stands over the hotels: a phone's title and round buttons, or a desk's pages and search bar. */
+/** What stands over the hotels: their pages, then a phone's title and round buttons or a desk's search bar. */
 function SearchTop({ page, isWide }: { readonly page: SearchPage; readonly isWide: boolean }) {
   const { choices, change, facts } = page;
-  const router = useRouter();
   const title = page.place ?? "Hotels";
   if (!isWide)
     return (
-      <HotelSearchHeader
-        title={title}
-        dates={facts.dates}
-        guests={choices.filters.minGuestCapacity}
-        count={page.countLabel}
-        filtersOn={activeFilterCount(choices.filters) + (choices.name.trim() ? 1 : 0)}
-        onOpenPlaces={() => router.push("/hotels/destinations")}
-        onOpenFilters={() => page.setSheetOpen(true)}
-      />
+      <Stack gap={4.5}>
+        <DiscoveryTabs current="search" />
+        <HotelSearchHeader
+          title={title}
+          dates={facts.dates}
+          guests={choices.filters.minGuestCapacity}
+          count={page.countLabel}
+          filtersOn={activeFilterCount(choices.filters) + (choices.name.trim() ? 1 : 0)}
+          onOpenFilters={() => page.setSheetOpen(true)}
+        />
+      </Stack>
     );
   return (
     <Stack gap={4.5}>
@@ -148,26 +154,19 @@ function SearchTop({ page, isWide }: { readonly page: SearchPage; readonly isWid
   );
 }
 
-/** What the search found, and the way to the hotels already saved. */
+/** What the search found. */
 function SearchResults({ page }: { readonly page: SearchPage }) {
   const router = useRouter();
   return (
-    <>
-      <HotelResults
-        hotels={page.hotels}
-        onOpen={(id) => router.push({ pathname: "/hotels/[id]", params: { id } })}
-        guests={page.guests}
-        canSave={page.canSave}
-        compare={page.compare}
-        filtersActive={activeFilterCount(page.choices.filters) > 0}
-        onClearFilters={() => page.change({ filters: {} })}
-      />
-      {page.canSave ? (
-        <Link href="/hotels/saved" variant="standalone" testID="saved-hotels-link">
-          Your saved hotels
-        </Link>
-      ) : null}
-    </>
+    <HotelResults
+      hotels={page.hotels}
+      onOpen={(id) => router.push({ pathname: "/hotels/[id]", params: { id } })}
+      guests={page.guests}
+      canSave={page.canSave}
+      compare={page.compare}
+      filtersActive={activeFilterCount(page.choices.filters) > 0}
+      onClearFilters={() => page.change({ filters: {} })}
+    />
   );
 }
 

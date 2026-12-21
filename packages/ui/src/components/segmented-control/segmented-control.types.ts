@@ -16,6 +16,8 @@ export interface SegmentedControlProps extends Omit<ViewProps, "children"> {
   /** The selected option's value. */
   readonly value: string;
   readonly onChange: (value: string) => void;
+  /** The selected segment was pressed again: a page further in goes back to its tab's own with it. */
+  readonly onReselect?: (() => void) | undefined;
   /** `sm` tightens the padding; both keep a 44px target. */
   readonly size?: SegmentedControlSize | undefined;
   /**

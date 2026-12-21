@@ -6,6 +6,7 @@ import { Button, Callout, Columns, ConfirmSheet, Row, Stack } from "@ampm/ui";
 import { useKeptFlag } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
 
+import { AskForChanges, type AskForChangesProps } from "./ask-for-changes";
 import { isExpiredForDecision } from "./proposal.format";
 import { useProposalDecision, type ProposalDecisions } from "./use-proposal-decision";
 
@@ -13,12 +14,8 @@ export interface ProposalDecisionProps {
   readonly proposal: HotelProposalClientView;
 }
 
-interface AnswersProps extends ProposalDecisions {
-  readonly proposalId: string;
-}
-
 /** Saying no settles the proposal and cannot be undone in the app, so it takes a second press (D-250). */
-function SayNo({ proposalId, pending, decide }: AnswersProps) {
+function SayNo({ proposalId, pending, decide }: AskForChangesProps) {
   const [isAsking, setIsAsking] = useKeptFlag(`decline-${proposalId}`);
   const close = () => setIsAsking(false);
   return (
@@ -41,7 +38,7 @@ function SayNo({ proposalId, pending, decide }: AnswersProps) {
         confirmLabel="Say no"
         destructive
         loading={pending === "declined"}
-        onConfirm={() => decide("declined", close)}
+        onConfirm={() => decide({ decision: "declined" }, close)}
         testID="proposal-decline-sheet"
       />
     </>
@@ -49,30 +46,20 @@ function SayNo({ proposalId, pending, decide }: AnswersProps) {
 }
 
 /** Changes and no, side by side: even on a phone, the longer words wider at a desk. */
-function OtherAnswers(answers: AnswersProps) {
+function OtherAnswers(answers: AskForChangesProps) {
   const { isWide } = useWindowClass();
-  const changes = (
-    <Button
-      variant="secondary"
-      fullWidth
-      loading={answers.pending === "revision_requested"}
-      onPress={() => answers.decide("revision_requested")}
-      className="flex-1"
-      testID="proposal-changes"
-    >
-      Ask for changes
-    </Button>
-  );
   if (!isWide)
     return (
       <Row gap={2.5}>
-        {changes}
+        <AskForChanges {...answers} />
         <SayNo {...answers} />
       </Row>
     );
   return (
     <Columns ratios={[1.4, 1]} at="md" gap={2.5}>
-      <Row gap={0}>{changes}</Row>
+      <Row gap={0}>
+        <AskForChanges {...answers} />
+      </Row>
       <Row gap={0}>
         <SayNo {...answers} />
       </Row>
@@ -86,7 +73,10 @@ function ExpiredProposal({ decide }: ProposalDecisions) {
     <Callout
       kind="warning"
       title="This proposal has expired"
-      action={{ label: "Ask AMPM to refresh", onPress: () => decide("revision_requested") }}
+      action={{
+        label: "Ask AMPM to refresh",
+        onPress: () => decide({ decision: "revision_requested" }),
+      }}
     >
       The hotel no longer holds these prices. We can ask for new ones.
     </Callout>
@@ -95,7 +85,7 @@ function ExpiredProposal({ decide }: ProposalDecisions) {
 
 /**
  * The client's answer to a shared proposal (App-Enquiry, Portal-Enquiry): accept, the page's gold action,
- * which opens the page that asks once more; ask for changes; or say no. It takes its colours from the card
+ * which opens the page that asks once more; ask for changes, saying which; or say no. It takes its colours from the card
  * or the ground it stands on.
  *
  *   {proposal.status === "shared" ? <ProposalDecision proposal={proposal} /> : null}

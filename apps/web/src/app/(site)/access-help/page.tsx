@@ -46,13 +46,17 @@ function AccessHelpFooter() {
   );
 }
 
-/** The other half of the page at a desk: the palace under its stars, as the sign-in screens have it. */
+/**
+ * The other half of the page at a desk: the palace under its stars, as the sign-in screens have it. The
+ * form beside it can be taller than the window, so the palace keeps to the window's foot until the page's
+ * own end comes up; else it would open on an empty sky.
+ */
 function PalacePicture() {
   return (
-    <div className="on-night relative hidden w-1/2 overflow-hidden bg-surface-elevated lg:block">
-      {/* Absolute: the sky and the palace fill the half however tall the form beside them grows. */}
-      <Artwork name="sky-wide" className="absolute inset-0 h-full w-full" />
-      <Artwork name="wide-front" className="absolute inset-x-0 bottom-0 h-auto w-full" />
+    <div className="on-night relative hidden w-1/2 flex-col justify-end overflow-clip bg-surface-elevated lg:flex">
+      {/* Absolute: the stars lie behind, from the top of the picture. */}
+      <Artwork name="sky-wide" className="absolute inset-x-0 top-0 h-auto w-full" />
+      <Artwork name="wide-front" className="sticky bottom-0 h-auto w-full" />
     </div>
   );
 }
