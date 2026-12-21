@@ -76,14 +76,15 @@ Native apps (Q1 and R17: the iOS and Android apps launch with everything else)
 
 Content and legal
 - [ ] Remove the `X-Robots-Tag: noindex, nofollow` lines from both production `.htaccess` files at launch (D-148).
-- [ ] Privacy notice and terms, more urgent now the public website takes enquiries (D-148) (placeholders today; consent already cites versions "2026-10" and "2026-11"), a refund policy, and the contact channels.
+- [ ] Privacy notice and terms, more urgent now the public website takes enquiries (D-148) (sample wording marked as a sample since D-253, to be replaced by counsel's before launch; consent already cites versions "2026-10" and "2026-11"), a refund policy, and the contact channels.
 - [ ] Real hotels, photos and verified rate cards loaded by the Hotel team.
 
 Security and operations
 - [x] ~~**A real antivirus scan.**~~ Built 20 Nov 2026 (D-151). Every upload is streamed to ClamAV's clamd (`ClamAvScanner`, INSTREAM over TCP) and stored only if it comes back clean. An error or a timeout refuses the upload with a 503 (fail closed), and production refuses the stub. clamd runs alone on the internal network, and freshclam fetches the signatures over egress (runbook, "Antivirus"). **Live on production since 20 Nov 2026 14:09 UTC (`cfd98fe`):** the override carries `AV_PROVIDER: clamav` and `CLAMAV_HOST: clamav`. The smoke test passed: ClamAV 1.5.5, the EICAR PDF stream caught, a clean file OK, clamd at about 950 MB. The first start downloads 113 MB of signatures.
-- [ ] Enforce the portal CSP (switch Report-Only to enforcing once the console is clean in the live app).
+- [ ] Enforce the portal CSP. The reference `.htaccess` enforces it since D-253, checked on a local production build with nothing blocked; the live file is hand-placed, so its header name still has to change, with AMPM's yes, after the next app deploy.
 - [ ] Error tracking (D-254): built, off until GlitchTip is started on the server and `SENTRY_DSN` is set (`infra/runbooks/monitoring.md`, "Error tracking"). Then the alert route (Alertmanager's webhook), so the monitoring profile can start.
 - [x] ~~An external uptime monitor and an API `/metrics` endpoint~~ (built 21 Dec 2026, D-247). `.github/workflows/uptime.yml` checks the website, the app and the API every five minutes and opens a GitHub issue while one is down. The API's metrics are on an internal port; they reach production with the next deploy.
+- [x] ~~Deploy the uptime check's timer (D-252)~~ (live 21 Dec 2026, first run 05:00 UTC). GitHub's own schedule started no run in the hours after the merge, so a Cloudflare timer starts the check every five minutes. Its GitHub token expires after about a year and the timer stops that day: renew it with `infra/runbooks/monitoring.md`, "The timer".
 - [ ] **Live Razorpay keys at launch (D-247):** production refuses a test key unless `compose.box.yml` sets `RAZORPAY_TEST_MODE_ALLOWED: "true"`. Add that line before the next deploy (`redeploy-prod.sh` stops without it); delete it when the live keys go in.
 - [x] ~~Log-table partitions end in January 2027 (`audit_events`, `notifications`), and no roll-forward job exists yet. Without one, rows land in the DEFAULT partition from February 2027.~~ Done on 20 Nov 2026 (D-150, data-model §3 "Partition maintenance"); live on production since 14:03 UTC that day (`53bba8d`). Both tables have monthly partitions through December 2027.
   - Migration `20261120133309_partition_audit_notifications_2027` adds February to December 2027.

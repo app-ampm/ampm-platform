@@ -109,7 +109,12 @@ describe("Booking-milestone overdue sweep (e2e)", () => {
 
     await sweep.runSweep(now); // a rerun marks nothing and does not re-notify
     const notices = await prisma.notification.count({
-      where: { recipientId: htUserId, templateKey: OVERDUE_TEMPLATE, entityId: milestone.id },
+      where: {
+        recipientId: htUserId,
+        templateKey: OVERDUE_TEMPLATE,
+        entityId: milestone.id,
+        channel: "in_app",
+      },
     });
     expect(notices).toBe(1);
     expect(await prisma.jobRun.count({ where: { jobName: OVERDUE_JOB } })).toBeGreaterThanOrEqual(

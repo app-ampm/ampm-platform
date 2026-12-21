@@ -200,7 +200,11 @@ describe("Proposal thread and document (e2e)", () => {
     await comment(clientPath(id), token, "  Can the lawn take 150?  ").expect(201);
     expect(
       await prisma.notification.count({
-        where: { recipientId: htUserId, templateKey: "proposal.comment_from_client" },
+        where: {
+          recipientId: htUserId,
+          templateKey: "proposal.comment_from_client",
+          channel: "in_app",
+        },
       }),
     ).toBe(1); // the enquiry has no owner yet, so the team hears
     const answer = await comment(staffPath(id), await ht(), "Yes, with the terrace.").expect(201);

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { CLIENT_NOTICE_TEMPLATES } from "./client-notice-emails";
 import { CHAT_PUSH, DEMO_CONTACT_PUSH, PUSH_ONLY_TEMPLATES } from "./push-templates";
+import { STAFF_NOTICE_TEMPLATES } from "./staff-notices";
 
 /**
  * Per-channel content for one notification template; `{{var}}` placeholders are filled at delivery.
@@ -33,6 +34,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
   ...PUSH_ONLY_TEMPLATES,
   // The clients' own among them, which also go by email (D-250).
   ...CLIENT_NOTICE_TEMPLATES,
+  // And the team's (D-253).
+  ...STAFF_NOTICE_TEMPLATES,
   "staff.invite": {
     email: {
       subject: "Your AMPM invitation",

@@ -14,7 +14,7 @@
 #   tools         docs/tools, hooks   the redactor, memory-hook, checkpoint and Claude Code hook self-tests
 #   deploy        deploy changed      shellcheck the deploy scripts + the source-ship, redeploy-prune and media-snapshot tests
 #   secrets-scan  always              refuse any committed plaintext secret (feature 6.4)
-#   infra         infra changed       shellcheck + Compose/Caddy/monitoring validation + three stack smokes (heavy)
+#   infra         infra changed       shellcheck + uptime-timer test + Compose/Caddy/monitoring validation + three stack smokes (heavy)
 # `ci-ok` is a single stable status (green when every job that ran passed; skipped jobs are fine) so
 # branch protection can require one check regardless of which jobs a given change triggers.
 name: CI
@@ -379,6 +379,9 @@ jobs:
       # preinstalled on ubuntu-latest and supersedes a bare `sh -n` syntax check.
       - name: shellcheck the infra scripts
         run: find infra -type f -name '*.sh' -print0 | xargs -0r shellcheck
+      # The Cloudflare timer that starts the uptime check (D-252); it has no dependencies to install.
+      - name: infra/uptime-timer against a stubbed GitHub
+        run: node --test infra/uptime-timer/worker.test.mjs
       # Dummy values so the production/staging stacks (which require AMPM_IMAGE/AMPM_POSTGRES_IMAGE/
       # AMPM_DOMAIN/ACME_EMAIL with no default) validate.
       - name: Validate Compose files (local, production, staging)

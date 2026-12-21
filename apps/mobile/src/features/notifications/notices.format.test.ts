@@ -1,8 +1,7 @@
-import { topicsFor } from "@ampm/core";
+import { noticeEmailPath, STAFF_NOTICES } from "@ampm/core";
 
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
 import { groupNoticesByDay, isUnread, noticeCopy, noticeTime } from "./notices.format";
-import { STAFF_NOTICES } from "./staff-notices.format";
 
 describe("noticeCopy", () => {
   it("opens the request a status change is about", () => {
@@ -67,10 +66,13 @@ describe("noticeCopy", () => {
   });
 
   it("has words for every notice the team is sent, and opens what it is about (D-250)", () => {
-    const keys = topicsFor("staff")
-      .filter((topic) => topic.key !== "account")
-      .flatMap((topic) => topic.eventTypes);
-    expect(Object.keys(STAFF_NOTICES).sort()).toEqual([...keys].sort());
+    for (const templateKey of Object.keys(STAFF_NOTICES)) {
+      const copy = noticeCopy(notice({ templateKey }));
+      expect(copy.title).not.toBe("A notice from AMPM");
+      // The email beside it opens the same screen (D-253); one about nothing opens the inbox.
+      const emailed = noticeEmailPath(templateKey, ENQUIRY_ID);
+      if (emailed !== null) expect(copy.href ?? "/account/notifications").toBe(emailed);
+    }
     expect(noticeCopy(notice({ templateKey: "enquiry.submitted" }))).toEqual({
       title: "New hotel enquiry",
       body: "A client sent one. Open it to start.",

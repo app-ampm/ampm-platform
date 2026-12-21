@@ -167,7 +167,11 @@ describe("Subscription suspend, resume, cancel and the unpaid sweep (e2e)", () =
     ]);
     const sales = await prisma.user.findFirstOrThrow({ where: { identitySubject: "local:sm" } });
     const salesKeys = await prisma.notification.findMany({
-      where: { recipientId: sales.id, entityId: suspended.body.data.accountId },
+      where: {
+        recipientId: sales.id,
+        entityId: suspended.body.data.accountId,
+        channel: "in_app",
+      },
       select: { templateKey: true },
     });
     expect(salesKeys.map((row) => row.templateKey).sort()).toEqual([
@@ -240,6 +244,7 @@ describe("Subscription suspend, resume, cancel and the unpaid sweep (e2e)", () =
         recipientId: finance.id,
         templateKey: "subscription.paid_after_cancel.finance",
         entityId: stale.accountId,
+        channel: "in_app",
       },
     });
     expect(told).toBe(1);

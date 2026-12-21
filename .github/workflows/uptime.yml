@@ -4,8 +4,9 @@ name: uptime
 # one does not, one "AMPM is down" issue stays open, assigned to the repository's owner, so GitHub emails
 # them once; it closes itself when everything answers again.
 #
-# GitHub may start a scheduled run some minutes late, and switches schedules off after 60 days without a
-# commit. This repository is public, so the issue holds only public addresses and what they answered.
+# A Cloudflare timer starts it (infra/uptime-timer, D-252). GitHub's own schedule is only the backup: it may
+# start late or never, and stops after 60 days without a commit. This repository is public, so the issue
+# holds only public addresses and what they answered.
 
 on:
   schedule:
