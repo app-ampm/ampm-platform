@@ -126,7 +126,9 @@ describe("The hotel form's codes by SMS (e2e, D-189 §2 and §3)", () => {
     await setPolicy(suite, { smsDailyCap: 2 });
     suite.store.clear();
     const alerts = () =>
-      suite.prisma.notification.count({ where: { templateKey: "system.hotel_form_sms_cap" } });
+      suite.prisma.notification.count({
+        where: { templateKey: "system.hotel_form_sms_cap", channel: "in_app" },
+      });
     const before = await alerts();
     await calls.codes(claimFor(link.secret, freshMobile())).expect(200);
     await calls.codes(claimFor(link.secret, freshMobile())).expect(200);

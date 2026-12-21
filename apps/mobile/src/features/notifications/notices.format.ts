@@ -2,7 +2,7 @@ import type { Href } from "expo-router";
 
 import { clockTime, relativeDay, type NotificationView } from "@ampm/core";
 
-import { STAFF_NOTICES } from "./staff-notices.format";
+import { staffNoticeCopy } from "./staff-notices.format";
 
 /** What a notice says and where it leads, as the inbox shows it (CP-39, D-210). */
 export interface NoticeCopy {
@@ -101,9 +101,7 @@ export function noticeCopy(notice: Pick<NotificationView, "templateKey" | "entit
   const { templateKey, entityId } = notice;
   const template = CLIENT_NOTICES[templateKey];
   if (template) return template(entityId);
-  const staff = STAFF_NOTICES[templateKey];
-  if (staff) return { title: staff.title, body: staff.body, href: staff.href(entityId) };
-  return UNKNOWN_NOTICE;
+  return staffNoticeCopy(templateKey, entityId) ?? UNKNOWN_NOTICE;
 }
 
 /** Unread until its reader opens it or marks every notice read. */

@@ -20,7 +20,7 @@ import { defineJob } from "../../../jobs/job.types.js";
 import { ENV, type Env } from "../../../env.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../config/config.service.js";
-import { noticeBeside } from "./client-notice-email.js";
+import { noticeBeside } from "./notice-email.js";
 import {
   DeliveryRefusedError,
   NOTIFICATION_ADAPTERS,
@@ -132,7 +132,7 @@ export class NotificationService implements OnModuleInit {
 
   /**
    * The push that goes with an in-app notice to the person's phones (D-245), and the email that goes with
-   * a client's (D-250), whoever sends it: only the notices with such a wording have one. An extra, so a
+   * it (D-250, D-253), whoever sends it: only the notices with such a wording have one. An extra, so a
    * failure to queue it is logged and never fails the notice or its caller.
    */
   private async queueBeside(input: QueueNotification, channel: "push" | "email"): Promise<void> {
