@@ -45,7 +45,7 @@ A session that only runs out (12 hours idle for the team) does not stop pushes: 
 
 Real pushes need accounts in AMPM's own name. Never use the Expo account signed in on the development Mac; it belongs to another business.
 
-1. Create AMPM's Expo account and its project, and put the project's id in `apps/mobile/app.json` as `"extra": { "eas": { "projectId": "..." } }`. Until it is there the app offers nothing. It is an identifier, not a secret.
+1. Done on 21 December 2026: AMPM's Expo project is `@appampms-team/ampm`, and its id is in `apps/mobile/app.json` under `extra.eas.projectId`. It is an identifier, not a secret. The app still offers nothing until step 5, because the API answers that push is not available.
 2. Give that project AMPM's Apple push key (APNs) and Google's Firebase key (FCM v1).
 3. Give Android an icon for its status bar: AMPM's mark, white on transparent, 96 by 96, as `icon` beside `defaultChannel` in `apps/mobile/app.config.ts`. Without one Android draws a plain square. The app's icons and splash image are still Expo's placeholders and need AMPM's mark too.
 4. Turn on enhanced push security in the Expo account and create an access token. Without it, anyone holding a phone's token could push to it.

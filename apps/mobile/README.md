@@ -37,7 +37,7 @@ Native builds link Expo's precompiled modules, which must match one another, so 
 pnpm --filter mobile native:prebuild
 ```
 
-EAS builds (`eas.json`) need an Expo account for AMPM and one `npx eas-cli@latest init` in this folder, which writes the project id into the app config; store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on Node 24 with corepack's pnpm.
+EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, whose owner and id are in `app.json`. Sign the CLI in to an account that belongs to that team, and check with `npx eas-cli@latest whoami` first: a Mac can be signed in to another business's account. Store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on Node 24 with corepack's pnpm.
 
 | Profile              | Builds                                                                   |
 | -------------------- | ------------------------------------------------------------------------ |
