@@ -1083,7 +1083,7 @@ Created at stage: **Consultancy** · Default editor: HT; SA; PM (a); SYS for sta
 | `occurred_at` | timestamp (UTC) |  | HT; SA | CLIENT unless internal_only | At creation | — |
 | `user_id` (FK) | references see data model |  | SYS (acting user) | CLIENT unless internal_only | System | — |
 | `summary` | text, up to 10,000 characters |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | — |
-| `internal_only` | true or false; true hides the event from the client entirely |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | Hidden from the client serialiser; defaults to true for negotiation_note |
+| `internal_only` | true or false; true hides the event from the client entirely |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | Hidden from the client serialiser; always true for sent_to_hotel, hotel_response and negotiation_note, whatever is sent (D-261) |
 | `document_id` (FK) | references see data model |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | — |
 
 ### `site_visits`

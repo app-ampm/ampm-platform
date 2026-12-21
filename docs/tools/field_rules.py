@@ -797,7 +797,7 @@ TABLES["hotel_enquiries"] = T(
 TABLES["hotel_enquiry_events"] = T(
     "Consultancy", "HT; SA; PM (a); SYS for status changes", "CLIENT unless internal_only",
     required=["enquiry_id", "event_type", "occurred_at", "user_id"], assumptions="SPEC §12 negotiation test",
-    internal_only=F(automation="Hidden from the client serialiser; defaults to true for negotiation_note"),
+    internal_only=F(automation="Hidden from the client serialiser; always true for sent_to_hotel, hotel_response and negotiation_note, whatever is sent (D-261)"),
     occurred_at=F(editor="HT; SA", required="At creation"),
     user_id=F(editor="SYS (acting user)", required="System"),
 )

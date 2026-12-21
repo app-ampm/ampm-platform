@@ -56,6 +56,15 @@ describe("enquiry status chips", () => {
 });
 
 describe("enquiryStep", () => {
+  it("says the hotel replied, never that it is available: a full hotel replies too (D-261)", () => {
+    const step = enquiryStep({
+      status: "response_received",
+      outcome: null,
+      proposalAnswer: null,
+    });
+    expect(ENQUIRY_STEPS.find((_, index) => index === step)?.label).toBe("Hotel replied");
+  });
+
   it("places each status on the five client steps, in the machine's order", () => {
     const at = (status: Parameters<typeof enquiryStep>[0]["status"]) =>
       enquiryStep({ status, outcome: null, proposalAnswer: null });

@@ -620,7 +620,7 @@ D,hotel_enquiry_events,Consultancy,event_type,string,,"submitted, sent_to_hotel,
 D,hotel_enquiry_events,Consultancy,occurred_at,datetime,,,timestamp (UTC),HT; SA,CLIENT unless internal_only,At creation,—,SPEC §12 negotiation test
 D,hotel_enquiry_events,Consultancy,user_id,uuid,FK,,references see data model,SYS (acting user),CLIENT unless internal_only,System,—,SPEC §12 negotiation test
 D,hotel_enquiry_events,Consultancy,summary,text,,,"text, up to 10,000 characters",HT; SA; PM (a); SYS for status changes,CLIENT unless internal_only,Optional,—,SPEC §12 negotiation test
-D,hotel_enquiry_events,Consultancy,internal_only,bool,,,true or false; true hides the event from the client entirely,HT; SA; PM (a); SYS for status changes,CLIENT unless internal_only,Optional,Hidden from the client serialiser; defaults to true for negotiation_note,SPEC §12 negotiation test
+D,hotel_enquiry_events,Consultancy,internal_only,bool,,,true or false; true hides the event from the client entirely,HT; SA; PM (a); SYS for status changes,CLIENT unless internal_only,Optional,"Hidden from the client serialiser; always true for sent_to_hotel, hotel_response and negotiation_note, whatever is sent (D-261)",SPEC §12 negotiation test
 D,hotel_enquiry_events,Consultancy,document_id,uuid,FK,,references see data model,HT; SA; PM (a); SYS for status changes,CLIENT unless internal_only,Optional,—,SPEC §12 negotiation test
 D,site_visits,Consultancy,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 D,site_visits,Consultancy,enquiry_id,uuid,FK,,references hotel_enquiries,"HT; SA; PM (a); CO, CA for client_feedback",CLIENT,At creation,—,

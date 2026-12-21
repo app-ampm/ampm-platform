@@ -4,6 +4,7 @@ import { formatDay, type HotelEnquiryStaffDetailView } from "@ampm/core";
 import { Card, InternalPanel, SegmentedControl, Stack, Text } from "@ampm/ui";
 
 import { eventLabel } from "../consultancy/consultancy.format";
+import { ActivityComposer } from "./activity-composer";
 import { countNotes, EnquiryNotes, passesFilter, type ThreadFilter } from "./enquiry-notes";
 import { useFrameCard } from "./use-section-card";
 
@@ -20,21 +21,39 @@ function isThreadFilter(value: string): value is ThreadFilter {
 }
 
 /**
- * The enquiry's thread, first under its header as T6 sets it: the All · Client-visible · Internal
- * switch, then the standing notes and the full event timeline, newest first, including the
- * internal-only events a client never sees. Internal items sit in InternalPanels, so the two kinds
- * stay apart at a glance as well as by the switch. On a phone the thread is one glass card; in the
- * desktop pane its rows sit straight on the panel.
+ * The enquiry's activity: what the team may add (ActivityComposer), then the thread.
  */
 export function EnquiryActivity({ enquiry }: { readonly enquiry: HotelEnquiryStaffDetailView }) {
-  const [filter, setFilter] = useState<ThreadFilter>("all");
-  const frame = useFrameCard();
-  if (enquiry.events.length === 0 && countNotes(enquiry, "all") === 0) return <NoActivity />;
-  const shown = enquiry.events.filter((event) => passesFilter(event.internalOnly, filter));
-  const isEmpty = shown.length === 0 && countNotes(enquiry, filter) === 0;
+  const isEmpty = enquiry.events.length === 0 && countNotes(enquiry, "all") === 0;
   return (
     <Stack gap={3}>
       <Text variant="heading">Activity</Text>
+      <ActivityComposer enquiry={enquiry} />
+      {isEmpty ? (
+        <Text variant="bodySmall" tone="muted">
+          Nothing logged yet. Hotel replies, notes and status changes appear here.
+        </Text>
+      ) : (
+        <Thread enquiry={enquiry} />
+      )}
+    </Stack>
+  );
+}
+
+/**
+ * The enquiry's thread, as T6 sets it: the All · Client-visible · Internal switch, then the standing
+ * notes and the full event timeline, newest first, including the internal-only events a client never
+ * sees. Internal items sit in InternalPanels, so the two kinds stay apart at a glance as well as by the
+ * switch. On a phone the thread is one glass card; in the desktop pane its rows sit straight on the
+ * panel.
+ */
+function Thread({ enquiry }: { readonly enquiry: HotelEnquiryStaffDetailView }) {
+  const [filter, setFilter] = useState<ThreadFilter>("all");
+  const frame = useFrameCard();
+  const shown = enquiry.events.filter((event) => passesFilter(event.internalOnly, filter));
+  const isEmpty = shown.length === 0 && countNotes(enquiry, filter) === 0;
+  return (
+    <>
       <SegmentedControl
         accessibilityLabel="Show activity"
         size="sm"
@@ -56,18 +75,7 @@ export function EnquiryActivity({ enquiry }: { readonly enquiry: HotelEnquirySta
           )}
         </Stack>
       </Card>
-    </Stack>
-  );
-}
-
-function NoActivity() {
-  return (
-    <Stack gap={3}>
-      <Text variant="heading">Activity</Text>
-      <Text variant="bodySmall" tone="muted">
-        Nothing logged yet. Hotel replies, notes and status changes appear here.
-      </Text>
-    </Stack>
+    </>
   );
 }
 

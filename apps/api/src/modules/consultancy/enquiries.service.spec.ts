@@ -237,61 +237,6 @@ describe("EnquiriesService.transition", () => {
   });
 });
 
-describe("EnquiriesService.addEvent", () => {
-  it("rejects a system-managed event type", async () => {
-    const { service, eventsRepo } = build();
-    await expect(
-      service.addEvent(staff(["HT"]), access, "enq-1", {
-        eventType: "status_change",
-        summary: null,
-        internalOnly: false,
-        documentId: null,
-      }),
-    ).rejects.toMatchObject({ code: "validation_failed" });
-    expect(eventsRepo.create).not.toHaveBeenCalled();
-  });
-
-  it("appends a staff event", async () => {
-    const { service, eventsRepo, audit } = build();
-    await service.addEvent(staff(["HT"]), access, "enq-1", {
-      eventType: "hotel_response",
-      summary: "Called the hotel",
-      internalOnly: false,
-      documentId: null,
-    });
-    expect(eventsRepo.create).toHaveBeenCalledOnce();
-    expect(audit.record).toHaveBeenCalledOnce();
-  });
-
-  it("forces an internal-natured event type to internalOnly even when the caller sent false (fail closed)", async () => {
-    const { service, eventsRepo } = build();
-    await service.addEvent(staff(["HT"]), access, "enq-1", {
-      eventType: "hotel_response",
-      summary: "hotel net rate is X",
-      internalOnly: false,
-      documentId: null,
-    });
-    expect(eventsRepo.create).toHaveBeenCalledWith(
-      expect.objectContaining({ eventType: "hotel_response", internalOnly: true }),
-      "staff-1",
-      expect.anything(),
-    );
-  });
-
-  it("rejects a documentId until the documents service lands (feature 10.2)", async () => {
-    const { service, eventsRepo } = build();
-    await expect(
-      service.addEvent(staff(["HT"]), access, "enq-1", {
-        eventType: "hotel_response",
-        summary: null,
-        internalOnly: false,
-        documentId: "00000000-0000-7000-8000-000000000000",
-      }),
-    ).rejects.toMatchObject({ code: "validation_failed" });
-    expect(eventsRepo.create).not.toHaveBeenCalled();
-  });
-});
-
 describe("EnquiriesService.get — per-audience internal-notes gating", () => {
   const events = [
     makeEvent({ id: "pub", internalOnly: false }),

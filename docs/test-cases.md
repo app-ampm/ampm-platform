@@ -575,9 +575,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-05.1 Internal-only events are absent from the client timeline
 - **Type and priority.** API integration, P1, Phase 1, automated.
 - **Principal.** HT; CO.
-- **Steps.** Add a negotiation note with `internal_only` true and a hotel response with it false on TW-27; read CP-09 as CO.
-- **Expected.** The client response contains the hotel response and not the negotiation note; the note's text does not appear anywhere in the response body.
-- **References.** Flow 2; TW-27, CP-09; SPEC §12.
+- **Steps.** On TW-27, for an enquiry at `awaiting_hotel`: add a hotel response with words for the client, sending `internal_only` false; add a negotiation note; read CP-09 as CO. On a second enquiry, add a hotel response with no words for the client.
+- **Expected.** First enquiry: the client response contains the words written for them, as an update from AMPM; the hotel's own words and the note's text appear nowhere in the response body; the status is `response_received`; each client login has one notice. Second enquiry: the client sees no event, no change of status and no notice.
+- **References.** Flow 2; TW-27, CP-09; SPEC §12; D-261.
 
 #### AC-05.2 Restricted enquiry fields never serialise to clients
 - **Type and priority.** Schema assertion over every enquiry route, P1, Phase 1, automated.

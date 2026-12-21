@@ -256,6 +256,8 @@ export {
   useTransitionEnquiry,
   type StaffEnquiriesQuery,
 } from "./hooks/use-staff-enquiries";
+// TW-27: a hotel's reply, a negotiation note or an update for the client, onto the timeline (D-261).
+export { useAddEnquiryEvent } from "./hooks/use-add-enquiry-event";
 // Who holds an enquiry: the owner picker's team list and the internal-fields edit that assigns it.
 export {
   ENQUIRY_ASSIGNEES_QUERY_KEY,

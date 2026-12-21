@@ -2,8 +2,6 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   type HotelEnquiryClientDetailView,
-  type HotelEnquiryEventCreateRequest,
-  type HotelEnquiryEventView,
   type HotelEnquiryListQuery,
   type HotelEnquiryStaffDetailView,
   type HotelEnquiryStaffPage,
@@ -24,7 +22,7 @@ import { ServiceAgreementsService } from "../crm/service-agreements/service-agre
 import { assigneeWhere, EnquiryAssignmentService } from "./enquiry-assignment.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { BookingMilestonesRepository } from "./booking-milestones.repository.js";
-import { EnquiryEventsRepository, type EnquiryEventRow } from "./enquiry-events.repository.js";
+import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository, NO_EXTRAS } from "./enquiry-insights.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
@@ -33,11 +31,9 @@ import {
   buildStatusPatch,
   guardChargeableStage,
   guardConfirmedReady,
-  isInherentlyInternalEvent,
 } from "./enquiries.helpers.js";
 import {
   toEnquiryClientDetailView,
-  toEnquiryEventView,
   toEnquiryStaffDetailView,
   toEnquiryStaffView,
 } from "./enquiries.view.js";
@@ -163,68 +159,6 @@ export class EnquiriesService {
       assigneeId: current.assignedUserId ?? undefined,
       requesterId: current.requestedByUserId,
     };
-  }
-
-  async addEvent(
-    principal: Principal,
-    access: Access,
-    id: string,
-    request: HotelEnquiryEventCreateRequest,
-  ): Promise<HotelEnquiryEventView> {
-    await this.requireInScope(id, principal, access);
-    if (request.eventType === "submitted" || request.eventType === "status_change") {
-      throw errors.validation([
-        {
-          path: "eventType",
-          message: "That event type is recorded by the system, not added by hand",
-        },
-      ]);
-    }
-    if (request.documentId !== null) {
-      // The documents service lands in feature 10.2; until then a supplied id would dangle — reject it.
-      throw errors.validation([
-        { path: "documentId", message: "Document attachments arrive in feature 10.2" },
-      ]);
-    }
-    return toEnquiryEventView(await this.persistEvent(id, request, staffId(principal)));
-  }
-
-  private async persistEvent(
-    id: string,
-    request: HotelEnquiryEventCreateRequest,
-    actorId: string,
-  ): Promise<EnquiryEventRow> {
-    return this.prisma.$transaction(async (tx) => {
-      const created = await this.events.create(
-        {
-          enquiryId: id,
-          eventType: request.eventType,
-          occurredAt: new Date(),
-          userId: actorId,
-          summary: request.summary,
-          // Fail closed: negotiation-bearing event types are internal regardless of the flag sent.
-          internalOnly: isInherentlyInternalEvent(request.eventType) || request.internalOnly,
-          documentId: null,
-        },
-        actorId,
-        tx,
-      );
-      await this.audit.record(
-        {
-          action: "create",
-          entityType: "hotel_enquiry_event",
-          entityId: created.id,
-          after: {
-            enquiryId: id,
-            eventType: created.eventType,
-            internalOnly: created.internalOnly,
-          },
-          maskImages: false,
-        },
-        tx,
-      );
-      return created;
-    });
   }
 
   async updateStaffFields(
