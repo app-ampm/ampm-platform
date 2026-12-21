@@ -31,6 +31,17 @@ describe("nextStep", () => {
     expect(nextStep(enquiry())).toMatchObject({ title: "New request", tab: "overview" });
   });
 
+  it("points at Activity while the hotel's answer is awaited, unless a proposal leads", () => {
+    expect(nextStep(enquiry({ status: "awaiting_hotel" }))).toMatchObject({
+      title: "Waiting for the hotel",
+      tab: "activity",
+    });
+    expect(
+      nextStep(enquiry({ status: "awaiting_hotel", latestProposal: version(1, "draft") })).tab,
+    ).toBe("proposals");
+    expect(nextStep(enquiry({ status: "response_received" })).title).toBe("With the hotel");
+  });
+
   it("asks for the client's proposal once the hotel has quoted", () => {
     expect(nextStep(enquiry({ status: "proposal_received" }))).toMatchObject({
       title: "Draft the client's proposal",

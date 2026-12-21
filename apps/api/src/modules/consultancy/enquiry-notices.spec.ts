@@ -49,6 +49,16 @@ describe("EnquiryNotices (Flow 2, D-203)", () => {
     expect(sent()).toEqual([["ht-2", "enquiry.assigned", "enq-1"]]);
   });
 
+  it("tells every client login of an update AMPM wrote them (D-261)", async () => {
+    const { notices, sent, accountClientUserIds } = harness();
+    await notices.updated("acc-1", "enq-1");
+    expect(accountClientUserIds).toHaveBeenCalledWith("acc-1");
+    expect(sent()).toEqual([
+      ["cr-1", "enquiry.status_changed", "enq-1"],
+      ["cr-2", "enquiry.status_changed", "enq-1"],
+    ]);
+  });
+
   it("tells the owner of the client's decision, or the team while no one owns it", async () => {
     const owned = harness();
     await owned.notices.decided("enq-1", "ht-2", "accepted");

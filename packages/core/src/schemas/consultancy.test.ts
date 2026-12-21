@@ -5,6 +5,7 @@ import {
   hotelEnquiryCreateRequest,
   hotelEnquiryStaffCreateRequest,
   hotelEnquiryEventClientView,
+  hotelEnquiryEventCreateRequest,
   hotelEnquiryWithdrawableStatuses,
   isHotelEnquiryWithdrawable,
   HOTEL_ENQUIRY_OPEN_STAGES,
@@ -226,5 +227,31 @@ describe("hotelEnquiryStaffCreateRequest (D-229)", () => {
     ).toBe(false);
     const { requesterId: _omitted, ...noRequester } = base;
     expect(hotelEnquiryStaffCreateRequest.safeParse(noRequester).success).toBe(false);
+  });
+});
+
+describe("hotelEnquiryEventCreateRequest (D-261)", () => {
+  it("takes a hotel's reply with the client's own words beside it, trimmed", () => {
+    const parsed = hotelEnquiryEventCreateRequest.parse({
+      eventType: "hotel_response",
+      summary: "Free on the 13th, net 18,000",
+      clientSummary: "  Your dates are free.  ",
+    });
+    expect(parsed.clientSummary).toBe("Your dates are free.");
+  });
+
+  it("keeps the client's words off every other type, and off a blank box", () => {
+    const entry = (eventType: string, clientSummary: string) =>
+      hotelEnquiryEventCreateRequest.safeParse({ eventType, summary: "x", clientSummary });
+    expect(entry("negotiation_note", "Good news").success).toBe(false);
+    expect(entry("client_update", "Good news").success).toBe(false);
+    expect(entry("hotel_response", "   ").success).toBe(false);
+  });
+
+  it("needs no words for the client", () => {
+    expect(
+      hotelEnquiryEventCreateRequest.parse({ eventType: "hotel_response", summary: "Free" })
+        .clientSummary,
+    ).toBeNull();
   });
 });

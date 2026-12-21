@@ -1011,12 +1011,12 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 ### TW-27 Enquiry detail
 **Purpose.** Run an enquiry end to end while keeping internal work internal (SPEC §12).
 **Who.** HT, SA edit; PM (a); SM read; FA amounts. **Template.** T2 with T7 timeline.
-**Regions.** Header (account, hotel, dates, status with transition control, owner, agreement link, Preview as client). Tabs: Timeline (events with an Internal badge and an internal-only toggle on the composer, defaulting on for negotiation notes; status changes); Request (the client's fields and services requested); Internal notes (RESTRICTED-NOTES); Site visits (schedule, attendees, internal outcome, client feedback); Proposals (versions → TW-28); Booking (milestones with due, done, amount, contract, document); Agreement (create or link TW-15 when chargeable services are requested); Budget (linked budget lines when a project exists).
+**Regions.** Header (account, hotel, dates, status with transition control, owner, agreement link, Preview as client). Tabs: Timeline (events with an Internal badge; status changes; a composer with three kinds of entry: Hotel's reply, Negotiation note, Update for the client. A hotel's reply has two boxes: What the hotel said, in the internal panel and never sent to the client, and Tell the client, optional, which is what the client reads of it); Request (the client's fields and services requested); Internal notes (RESTRICTED-NOTES); Site visits (schedule, attendees, internal outcome, client feedback); Proposals (versions → TW-28); Booking (milestones with due, done, amount, contract, document); Agreement (create or link TW-15 when chargeable services are requested); Budget (linked budget lines when a project exists).
 **Fields.** `hotel_enquiries`, `hotel_enquiry_events`, `site_visits`, `hotel_proposals`, `booking_milestones`, `service_agreements`, `budget_lines`.
-**Actions.** Add event (internal or client-visible); Schedule visit; New proposal; Add milestone; Transition status (guards: confirmed needs a done confirmed milestone and a signed contract); Close with outcome; Preview as client (CP-09).
+**Actions.** Add to activity (a hotel's reply, a negotiation note or an update for the client); add, edit or remove the internal note; Schedule visit; New proposal; Add milestone; Transition status (guards: confirmed needs a done confirmed milestone and a signed contract); Close with outcome; Preview as client (CP-09).
 **States.** Awaiting hotel beyond N days: nudge. Proposal shared and unanswered: reminder action.
-**Rules.** The internal badge is unmistakable; the preview proves what the client sees.
-**Phase and references.** 1 · U-3, A-4 (Q4).
+**Rules.** The internal badge is unmistakable; the preview proves what the client sees. The server keeps a hotel's reply and a negotiation note from the client whatever the request says, so a private rate cannot be shared by a wrong choice; the client's words are saved beside the reply as an update of their own. Telling the client notifies every client login on the account once and, while the enquiry waits for the hotel, moves it to Response received; a reply kept to staff does neither. A closed enquiry takes no new entry.
+**Phase and references.** 1 · U-3, A-4 (Q4), D-261.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1025,14 +1025,16 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 |                                                  [Preview as client]  |
 +------------------------------------------+---------------------------+
 | [Timeline] [Request] [Internal notes] [Site visits] [Proposals]       |
-| [Booking] [Agreement] [Budget]           |  Add event                |
-|  22 Oct  INTERNAL  Negotiation note       |  [Internal only (x)]      |
-|          "Hotel will drop lawn rental to  |  Type [negotiation v]     |
-|           5.5L if 120 rooms confirmed"    |  [                      ] |
-|  21 Oct  Client-visible  Hotel response   |  [Attach] [Add]           |
-|          "Dates available, holding until  |                           |
-|           31 Oct"                         |                           |
-|  20 Oct  Client-visible  Sent to hotel    |                           |
+| [Booking] [Agreement] [Budget]           |  Add to activity          |
+|  22 Oct  INTERNAL  Negotiation note       |  (Hotel's reply) (Note)   |
+|          "Hotel will drop lawn rental to  |  (Update for the client)  |
+|           5.5L if 120 rooms confirmed"    |  INTERNAL                 |
+|  21 Oct  Client-visible  Update from AMPM |  What the hotel said      |
+|          "Your dates are free. The hotel  |  [                      ] |
+|           will hold them until 31 Oct."   |  Tell the client          |
+|  21 Oct  INTERNAL  Hotel responded        |  [                      ] |
+|          "Free, held to 31 Oct, net rate" |         [Cancel] [Save]   |
+|  20 Oct  INTERNAL  Sent to hotel          |                           |
 |  19 Oct  Client-visible  Submitted        |                           |
 +------------------------------------------+---------------------------+
 ```

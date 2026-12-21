@@ -35,6 +35,7 @@ import { EnquiriesService } from "./enquiries.service.js";
 import { EnquiryAssignmentService } from "./enquiry-assignment.js";
 import { EnquiryPipelineService } from "./enquiry-pipeline.js";
 import { EnquiryStaffCreate } from "./enquiry-staff-create.service.js";
+import { EnquiryTimeline } from "./enquiry-timeline.service.js";
 
 const enquiryParam = z.object({ enquiryId: uuid });
 
@@ -50,6 +51,7 @@ export class EnquiriesController {
     private readonly pipelineCounts: EnquiryPipelineService,
     private readonly assignment: EnquiryAssignmentService,
     private readonly staffCreate: EnquiryStaffCreate,
+    private readonly timeline: EnquiryTimeline,
   ) {}
 
   /**
@@ -141,6 +143,7 @@ export class EnquiriesController {
     return this.enquiries.updateStaffFields(principal, access, params.enquiryId, body);
   }
 
+  /** Add to the timeline (D-261): a hotel's reply, a negotiation note, or an update for the client. */
   @Post("enquiries/:enquiryId/events")
   @RequirePermission("consultancy.enquiries.update")
   @SelfAudited()
@@ -150,6 +153,6 @@ export class EnquiriesController {
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
   ): Promise<HotelEnquiryEventView> {
-    return this.enquiries.addEvent(principal, access, params.enquiryId, body);
+    return this.timeline.add(principal, access, params.enquiryId, body);
   }
 }
