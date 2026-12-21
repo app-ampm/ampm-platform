@@ -8,6 +8,7 @@ import {
   type ServiceAgreementStaffPage,
   type ServiceAgreementStaffView,
   type ServiceAgreementTransitionRequest,
+  type ServiceAgreementUpdateRequest,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
@@ -84,6 +85,29 @@ export function useCreateServiceAgreement(enquiryId: string | null = null) {
       }),
     onSuccess: () => {
       refreshAgreements(queryClient, enquiryId);
+    },
+  });
+}
+
+/**
+ * Correct a draft agreement's terms (`PATCH /crm/service-agreements/:id`); once it is sent they stand.
+ *
+ * @example
+ * const update = useUpdateServiceAgreement(agreement.id, enquiryId);
+ * update.mutate({ fee: { minor: 3_000_000, currency: "INR" } });
+ */
+export function useUpdateServiceAgreement(agreementId: string, enquiryId: string | null) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<ServiceAgreementStaffView, Error, ServiceAgreementUpdateRequest>({
+    mutationFn: (body) =>
+      api.request(`/crm/service-agreements/${agreementId}`, {
+        method: "PATCH",
+        body,
+        schema: serviceAgreementStaffView,
+      }),
+    onSettled: () => {
+      refreshAgreements(queryClient, enquiryId, false);
     },
   });
 }

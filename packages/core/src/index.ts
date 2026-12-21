@@ -46,6 +46,7 @@ export {
 } from "./hotel-row-text";
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
 export { maskPhone } from "./phone-mask";
+export { canReviewVisit, type VisitStanding } from "./site-visit";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and
 // the form's merge share.
 export {

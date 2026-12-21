@@ -8,7 +8,8 @@ import type {
   SiteVisitStaffView,
 } from "@ampm/core";
 
-import { failure, renderWithApi as renderUnderApi, TEST_API_BASE } from "../../test/api";
+import { failure, ok, renderWithApi as renderUnderApi, TEST_API_BASE } from "../../test/api";
+import { hotelTeamMeFixture } from "./consultancy-admin.test-utils";
 
 export { failure, ok } from "../../test/api";
 
@@ -176,12 +177,17 @@ export interface SentRequest {
   readonly body: unknown;
 }
 
+const superAdmin = (): Response => ok({ ...hotelTeamMeFixture(), roles: ["SA"] });
+
 function urlOf(input: string | Request | URL): string {
   if (typeof input === "string") return input;
   return input instanceof Request ? input.url : input.href;
 }
 
-/** A fetch that routes by method, path and query, 404s anything else, and records every request. */
+/**
+ * A fetch that routes by method, path and query, 404s anything else, and records every request. The
+ * Super Admin is signed in unless a test answers `GET /me` itself.
+ */
 export function fakeApi(handlers: Readonly<Record<string, Handler>>) {
   const sent: SentRequest[] = [];
   const fetchImpl: typeof fetch = async (input, init) => {
@@ -189,7 +195,8 @@ export function fakeApi(handlers: Readonly<Record<string, Handler>>) {
     const path = urlOf(input).replace(TEST_API_BASE, "");
     const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
     sent.push({ method, path, body });
-    const handler = handlers[`${method} ${path}`];
+    const routes: Readonly<Record<string, Handler>> = { "GET /me": superAdmin, ...handlers };
+    const handler = routes[`${method} ${path}`];
     return handler ? handler() : failure("not_found", 404);
   };
   return { fetchImpl, sent };

@@ -4,8 +4,11 @@ import { useTransitionServiceAgreement } from "@ampm/api-client";
 import { formatDay, type ServiceAgreementStaffView, type ServiceAgreementStatus } from "@ampm/core";
 import { Button, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
 
+import { AgreementEditForm } from "./agreement-edit-form";
 import { MarkSignedOfflineButton, ViewSignedCopyButton } from "./agreement-signed-copy";
 import { errorMessage } from "./consultancy-admin.form";
+import { EditRecord } from "./edit-record";
+import { useRecordAccess } from "./use-record-access";
 
 type Agreement = ServiceAgreementStaffView;
 
@@ -61,24 +64,27 @@ function useMove(agreement: Agreement, enquiryId: string | null) {
   return { move, pending: transition.isPending };
 }
 
-/**
- * What staff can do with an agreement, per the feature 10.2 design: send a draft; while it is sent, wait
- * for the client to accept in the portal, or mark it signed offline with its signed copy (staff never
- * accept it themselves); activate an accepted one, which starts the work and unlocks the chargeable
- * stages; complete an active one. Cancelling is final, so it asks first.
- */
-export function AgreementActions({
-  agreement,
-  enquiryId,
-}: {
+interface AgreementActionsProps {
   readonly agreement: Agreement;
   /** The hotel enquiry it belongs to; null for one drafted from the account (D-240). */
   readonly enquiryId: string | null;
-}) {
-  const { move, pending } = useMove(agreement, enquiryId);
+}
+
+/**
+ * What staff can do with an agreement, per the feature 10.2 design: edit or send a draft; while it is sent, wait
+ * for the client to accept in the portal, or mark it signed offline with its signed copy (staff never
+ * accept it themselves); activate an accepted one, which starts the work and unlocks the chargeable
+ * stages; complete an active one. Cancelling is final, so it asks first. Someone who
+ * only reads agreements sees where it stands and its signed copy.
+ */
+export function AgreementActions({ agreement, enquiryId }: AgreementActionsProps) {
+  const { canUpdate } = useRecordAccess(
+    "crm.service_agreements",
+    enquiryId === null ? "service" : "hotel",
+  );
   const standing = agreementStanding(agreement);
-  const forward = FORWARD[agreement.status];
-  if (!OPEN.has(agreement.status) && !agreement.documentId) return null;
+  const isOpen = OPEN.has(agreement.status);
+  if (!isOpen && !agreement.documentId) return null;
   return (
     <Stack gap={3}>
       {standing ? (
@@ -87,24 +93,48 @@ export function AgreementActions({
         </Text>
       ) : null}
       <Row gap={2} wrap>
-        {forward ? (
-          <Button variant="highlight" size="sm" loading={pending} onPress={() => move(forward.to)}>
-            {forward.label}
-          </Button>
-        ) : null}
-        {agreement.status === "sent" ? (
-          <MarkSignedOfflineButton agreement={agreement} enquiryId={enquiryId} />
-        ) : null}
-        {agreement.documentId ? <ViewSignedCopyButton agreementId={agreement.id} /> : null}
-        {OPEN.has(agreement.status) ? (
-          <CancelAgreement
-            name={agreement.serviceName}
-            pending={pending}
-            onCancel={(done) => move("cancelled", done)}
-          />
+        {canUpdate && isOpen ? (
+          <AgreementMoves agreement={agreement} enquiryId={enquiryId} />
+        ) : agreement.documentId ? (
+          <ViewSignedCopyButton agreementId={agreement.id} />
         ) : null}
       </Row>
     </Stack>
+  );
+}
+
+/** What someone who works agreements can do with one still open, the way on first. */
+function AgreementMoves({ agreement, enquiryId }: AgreementActionsProps) {
+  const { move, pending } = useMove(agreement, enquiryId);
+  const forward = FORWARD[agreement.status];
+  return (
+    <>
+      {forward ? (
+        <Button variant="highlight" size="sm" loading={pending} onPress={() => move(forward.to)}>
+          {forward.label}
+        </Button>
+      ) : null}
+      {agreement.status === "draft" ? (
+        <EditRecord
+          of={`the ${agreement.serviceName} agreement`}
+          title="Edit the agreement"
+          testID="agreement-edit"
+        >
+          {(done) => (
+            <AgreementEditForm agreement={agreement} enquiryId={enquiryId} onDone={done} />
+          )}
+        </EditRecord>
+      ) : null}
+      {agreement.status === "sent" ? (
+        <MarkSignedOfflineButton agreement={agreement} enquiryId={enquiryId} />
+      ) : null}
+      {agreement.documentId ? <ViewSignedCopyButton agreementId={agreement.id} /> : null}
+      <CancelAgreement
+        name={agreement.serviceName}
+        pending={pending}
+        onCancel={(done) => move("cancelled", done)}
+      />
+    </>
   );
 }
 

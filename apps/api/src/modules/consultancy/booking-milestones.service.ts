@@ -107,7 +107,7 @@ export class BookingMilestonesService {
       throw errors.conflict(`A ${current.status} milestone is read-only`);
     }
     const actorId = staffId(principal);
-    const patch = buildMilestoneEditPatch(request, current);
+    const patch = buildMilestoneEditPatch(request, current, new Date());
     const image = editMilestoneAuditImage(current, patch);
     await this.prisma.$transaction(async (tx) => {
       assertMilestoneChanged(await this.milestones.update(id, current.status, patch, actorId, tx));

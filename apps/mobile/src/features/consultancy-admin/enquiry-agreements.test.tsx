@@ -39,7 +39,7 @@ describe("AgreementSection", () => {
     expect(
       await screen.findByText("No agreement yet. Draft one when the client asks for a service."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "New agreement" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "New agreement" })).toBeOnTheScreen();
   });
 
   it("shows the offline state when the network is down", async () => {
