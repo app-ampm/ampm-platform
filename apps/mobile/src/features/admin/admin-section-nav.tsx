@@ -17,9 +17,9 @@ export interface AdminSectionNavProps {
 /**
  * The settings sections as a pill strip (T12), for a section page's header `actions`: the current
  * section selected, another opening in its place (`replace`, so Back leaves the console rather than
- * walking every section visited). It scrolls sideways on a phone, where it spans the width under the
- * title. Beside the title on a tablet it is capped so the title keeps its room, the rest of the strip
- * a scroll away; from 1024 it shows every section.
+ * walking every section visited). It scrolls sideways, with an arrow at each end that hides sections:
+ * across the width under the title on a phone, capped beside the title on a tablet so the title keeps
+ * its room, and in all the room the title leaves from 1024, which is still not enough for every one.
  *
  *   <ScreenHeader title="Audit log" actions={<AdminSectionNav current="audit" />} />
  */

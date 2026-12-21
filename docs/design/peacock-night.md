@@ -166,7 +166,7 @@ Every component is a folder with its test and stories; the Gallery shows every v
 | `Link` | Gold, Manrope 700, often with " →"; nav links pearl that turn gold on hover. |
 | `Input` | Pill, midnight 50% fill, pearl 20% stroke, padding 14 × 18. Focus: gold stroke plus halo. Error: gold stroke and a gold helper line. `prefix` ("+91" in pearl 60% with a divider). Multiline inputs use radius 22. |
 | `OtpInput` | Six cells 48 × 56 (the mocks' 46 × 54 on the 4px scale), radius 16. Filled: peacock 25% fill, peacock 70% stroke. Active: gold stroke plus halo. Empty: pearl 20% stroke. |
-| `SegmentedControl` | Pill track (midnight 50%, pearl 16% stroke, 4px padding); the active segment is a peacock pill with midnight text. Also the tab strip (hotel page tabs), scrollable. `variant="underline"`: no track, a sliding 2px gold line under the selected tab in pearl 100%, for a record's sections (T3, T5). |
+| `SegmentedControl` | Pill track (midnight 50%, pearl 16% stroke, 4px padding); the active segment is a peacock pill with midnight text. Also the tab strip (hotel page tabs), `scrollable`: it scrolls sideways, keeps the selected tab centred, and shows a round arrow on `surface-elevated` at each end that hides tabs. `variant="underline"`: no track, a sliding 2px gold line under the selected tab in pearl 100%, for a record's sections (T3, T5). |
 | `FilterChip` | Selectable pill: pearl 30% outline; selected is peacock with midnight text. |
 | `Toggle` | 48 × 28 track. On: gold track, midnight knob. Off: pearl 12% track, pearl 45% knob. |
 | `Checkbox` | 22, radius 7. Checked: peacock fill with a midnight ✓. Unchecked: pearl 34% stroke. |

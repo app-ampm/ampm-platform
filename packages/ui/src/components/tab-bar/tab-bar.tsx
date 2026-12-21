@@ -68,7 +68,10 @@ interface TabRowProps {
 
 /** The tabs and the sliding pill behind the active one, in the row the pill is measured against. */
 function TabRow({ items, activeKey, onSelect, lockedLabel, badgeLabel, testID }: TabRowProps) {
-  const indicator = useTabIndicator(activeKey);
+  const indicator = useTabIndicator(
+    activeKey,
+    items.map((item) => item.key),
+  );
   const withIcons = items.some((item) => item.icon !== undefined);
   return (
     <View className={tabBarRowStyles}>

@@ -6,17 +6,13 @@ import { motionMs } from "@ampm/tokens";
 import { uiCopy } from "../../copy";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { focusRingStyles, groupFocusRingStyles } from "../glass-panel";
-import {
-  SegmentedControl,
-  centredScrollX,
-  type SegmentedControlOption,
-  type SegmentedControlProps,
-} from "./segmented-control";
+import { SegmentedControl } from "./segmented-control";
 import {
   segmentLabelStyles,
   segmentStyles,
   segmentedTrackStyles,
 } from "./segmented-control.styles";
+import type { SegmentedControlOption, SegmentedControlProps } from "./segmented-control.types";
 
 const HOTEL_TABS: readonly SegmentedControlOption[] = [
   { value: "overview", label: "Overview" },
@@ -243,31 +239,6 @@ describe("SegmentedControl", () => {
       expect(height).toBeGreaterThanOrEqual(44);
     },
   );
-
-  it("scrolls inside a full-width track when scrollable", async () => {
-    await renderWithProviders(
-      <Harness
-        accessibilityLabel="Hotel sections"
-        scrollable
-        options={HOTEL_TABS}
-        initial="rates"
-      />,
-    );
-    const strip = screen.getByTestId("tabs");
-    expect(strip).toHaveProp("accessibilityRole", "tablist");
-    expect(strip).toHaveProp("horizontal", true);
-    expect(classes(strip.props.className)).toEqual(
-      expect.arrayContaining(["rounded-full", "overflow-hidden", "self-stretch"]),
-    );
-    expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
-  });
-
-  it("centres the selected segment of a scrolling strip, never before its start", () => {
-    expect(centredScrollX({ x: 300, width: 80 }, 200)).toBe(240);
-    expect(centredScrollX({ x: 4, width: 92 }, 354)).toBe(0);
-    expect(centredScrollX(undefined, 354)).toBeNull();
-    expect(centredScrollX({ x: 300, width: 80 }, 0)).toBeNull();
-  });
 
   it("draws the track and segments from the tokens", () => {
     expect(classes(segmentedTrackStyles())).toEqual(

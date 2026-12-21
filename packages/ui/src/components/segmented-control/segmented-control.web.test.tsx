@@ -1,7 +1,9 @@
 import { useState } from "react";
 
-import { allByRole, byRole, pressKey, renderOnWeb } from "../../test/web";
-import { SegmentedControl, type SegmentedControlOption } from "./segmented-control";
+import { act, allByRole, byRole, pressKey, renderOnWeb } from "../../test/web";
+import { fakeLayout, reportLayout } from "../../test/web-layout";
+import { SegmentedControl } from "./segmented-control";
+import type { SegmentedControlOption } from "./segmented-control.types";
 
 const OPTIONS: readonly SegmentedControlOption[] = [
   { value: "waiting", label: "Waiting", badge: 4 },
@@ -65,5 +67,61 @@ describe("SegmentedControl on the web", () => {
     const { container } = await renderOnWeb(<Harness onChange={onChange} />);
     await pressKey(tab(container, 2), " ");
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+// Every element here is 300 wide except the strip's content, 700: more than half of it is hidden.
+const isContent = (node: HTMLElement) => node.parentElement?.getAttribute("role") === "tablist";
+
+describe("a scrolling strip's arrows on the web", () => {
+  const scroll = jest.fn();
+  beforeAll(() => {
+    fakeLayout({
+      widthOf: (node) => (isContent(node) ? 700 : 300),
+      leftOf: (node) => (node.getAttribute("aria-label") === "Decided, 11" ? 400 : 0),
+    });
+    // jsdom has no element scrolling at all.
+    Object.defineProperty(Element.prototype, "scroll", { configurable: true, value: scroll });
+  });
+
+  it("moves the strip on a click, and keeps out of the keyboard's and screen readers' way", async () => {
+    const { container } = await renderOnWeb(
+      <SegmentedControl
+        accessibilityLabel="Hotel sections"
+        scrollable
+        options={OPTIONS}
+        value="waiting"
+        onChange={() => undefined}
+      />,
+    );
+    await reportLayout();
+    const arrow = byRole(container, "button");
+    expect(arrow.getAttribute("aria-label")).toBe("More tabs");
+    expect(arrow.tabIndex).toBe(-1);
+    expect(arrow.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(byRole(container, "tablist").contains(arrow)).toBe(false);
+
+    scroll.mockClear();
+    await act(async () => arrow.click());
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ left: 210 }));
+  });
+
+  it("brings a tab the keyboard moves to clear of the arrows, and leaves Space alone", async () => {
+    const { container } = await renderOnWeb(
+      <SegmentedControl
+        accessibilityLabel="Hotel sections"
+        scrollable
+        options={OPTIONS}
+        value="waiting"
+        onChange={() => undefined}
+      />,
+    );
+    await reportLayout();
+    scroll.mockClear();
+    await pressKey(tab(container, 1), " ");
+    expect(scroll).not.toHaveBeenCalled();
+    // The second tab starts at 400 and is 300 wide in a strip 300 wide: its middle goes to the middle.
+    await pressKey(tab(container, 1), "Tab");
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ left: 400 }));
   });
 });

@@ -1,9 +1,8 @@
-import { Pressable, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, View, type KeyUpEvent, type LayoutChangeEvent } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { spacePress } from "../../lib/space-press";
 import { Text } from "../text";
-import type { SegmentedControlOption } from "./segmented-control";
 import {
   segmentLabelStyles,
   segmentStyles,
@@ -11,6 +10,7 @@ import {
   type SegmentedControlSize,
   type SegmentedControlVariant,
 } from "./segmented-control.styles";
+import type { SegmentedControlOption } from "./segmented-control.types";
 
 export interface SegmentProps {
   readonly option: SegmentedControlOption;
@@ -22,6 +22,8 @@ export interface SegmentProps {
   readonly fullWidth: boolean;
   readonly onChange: (value: string) => void;
   readonly onLayout: (event: LayoutChangeEvent) => void;
+  /** The Tab key moved here: a pointer that presses a segment does not count. */
+  readonly onKeyboardReach: () => void;
   readonly testID: string | undefined;
 }
 
@@ -60,11 +62,25 @@ function SegmentPill({ option, selected, indicator, size, variant, testID }: Pil
  * them to the native state, and react-native-web (which drops accessibilityState) writes them for the
  * browser. Internal to the SegmentedControl.
  */
-export function Segment({ option, size, fullWidth, onChange, onLayout, ...pill }: SegmentProps) {
+export function Segment({
+  option,
+  size,
+  fullWidth,
+  onChange,
+  onLayout,
+  onKeyboardReach,
+  ...pill
+}: SegmentProps) {
   const disabled = option.disabled === true;
   const { label, badge } = option;
   const select = () => {
     if (!pill.selected) onChange(option.value);
+  };
+  const space = spacePress(disabled ? undefined : select);
+  // Tab goes down on the element it leaves and comes up on the one it reaches.
+  const onKeyUp = (event: KeyUpEvent) => {
+    space.onKeyUp?.(event);
+    if (event.nativeEvent.key === "Tab") onKeyboardReach();
   };
   return (
     <Pressable
@@ -74,7 +90,8 @@ export function Segment({ option, size, fullWidth, onChange, onLayout, ...pill }
       accessibilityLabel={
         badge === undefined ? label : uiCopy.segmentedControl.spokenWithBadge(label, badge)
       }
-      {...spacePress(disabled ? undefined : select)}
+      {...space}
+      onKeyUp={onKeyUp}
       disabled={disabled}
       onPress={select}
       onLayout={onLayout}
