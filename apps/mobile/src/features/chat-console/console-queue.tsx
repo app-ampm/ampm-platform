@@ -83,12 +83,8 @@ function QueueRow({ conversation, selected, alertMinutes, onOpen }: RowProps) {
       title={conversation.subject}
       subtitle={who}
       meta={lastActivity(conversation, now)}
-      trailing={
-        <Row gap={2} align="center">
-          <StatusChip label={chip.label} tone={chip.tone} size="sm" />
-          <Badge count={unread} />
-        </Row>
-      }
+      footer={<StatusChip label={chip.label} tone={chip.tone} size="sm" />}
+      trailing={unread > 0 ? <Badge count={unread} /> : undefined}
       onPress={() => onOpen(conversation.id)}
       accessibilityLabel={selected ? `${said}. Open` : said}
       className={cn("rounded-lg border-t-0 px-3", selected && "bg-highlight/10")}

@@ -77,7 +77,8 @@ const PROPOSAL_STEPS: Record<ProposalStatus, ((n: number) => NextStep) | null> =
   accepted: (n) => ({
     kind: "success",
     title: `The client accepted version ${n}`,
-    detail: "Record the booking milestones, then confirm the enquiry.",
+    detail:
+      "Mark two booking milestones done, Contract signed (with the signed contract attached) and Confirmed booking, then confirm the enquiry.",
     tab: "booking",
   }),
   declined: (n) => ({

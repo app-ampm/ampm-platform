@@ -71,7 +71,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "subscription.cancelled",
       "subscription.extended",
     ],
-    channels: ["in_app", "push"],
+    channels: ["in_app", "push", "email"],
     mandatory: true,
   },
   {
@@ -82,7 +82,9 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     eventTypes: [
       "enquiry.status_changed",
       "enquiry.updated",
+      "enquiry.confirmed",
       "enquiry.opened_for_you",
+      "proposal.shared",
       "proposal.comment_from_ampm",
     ],
     channels: CLIENT_CHANNELS,
@@ -145,8 +147,10 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "client_plans",
     audiences: ["staff"],
     label: "Client plans",
-    description: "Your clients' plans and accounts: ending, ended, paused, resumed or cancelled.",
+    description:
+      "Your clients' plans and accounts: started, ending, ended, paused, resumed or cancelled.",
     eventTypes: [
+      "subscription.activated.sales",
       "subscription.expiring.sales",
       "subscription.expired.sales",
       "subscription.suspended.sales",

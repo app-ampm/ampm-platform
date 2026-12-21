@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 
 import {
   useMarkAllNotificationsRead,
+  useMe,
   useOwnNotifications,
   useOwnUnreadCount,
 } from "@ampm/api-client";
@@ -19,6 +20,7 @@ import {
   Text,
 } from "@ampm/ui";
 
+import { audienceOf } from "@/navigation/routes";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { NoticeRow } from "./notice-row";
@@ -73,6 +75,24 @@ function NoticeDays({ inbox }: { readonly inbox: Inbox }) {
   );
 }
 
+/** The empty inbox, in the reader's own terms. */
+function NoNotices() {
+  const me = useMe();
+  const isStaff = me.data ? audienceOf(me.data.principal.type) === "staff" : false;
+  return (
+    <EmptyState
+      icon="inbox"
+      title="No notifications yet"
+      description={
+        isStaff
+          ? "New enquiries, clients' decisions and follow-ups for you arrive here."
+          : "AMPM tells you here when a request moves on or your plan changes."
+      }
+      testID="notices-empty"
+    />
+  );
+}
+
 /** Loading, error and empty, then the notices. */
 function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
   const goToSignIn = useGoToSignIn();
@@ -98,20 +118,13 @@ function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
     );
   }
   if (inbox.items.length === 0) {
-    return (
-      <EmptyState
-        icon="inbox"
-        title="No notifications yet"
-        description="AMPM tells you here when a request moves on or your plan changes."
-        testID="notices-empty"
-      />
-    );
+    return <NoNotices />;
   }
   return <NoticeDays inbox={inbox} />;
 }
 
 /**
- * CP-39's notifications (W2 slice 2b, D-210): a client's or demo prospect's own in-app notices, read and
+ * CP-39's notifications (W2 slice 2b, D-210; staff too, D-250): a person's own in-app notices, read and
  * unread, grouped by day, newest first. Opening one marks it read and goes to what it is about; "Mark
  * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count;
  * Preferences opens CP-39's other half, how each topic reaches them (D-212).

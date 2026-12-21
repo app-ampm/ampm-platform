@@ -140,6 +140,26 @@ describe("Lead demo access (e2e)", () => {
     expect(read.body.data.demo.lastSignInAt).not.toBeNull();
   });
 
+  it("emails the prospect the link when the lead has an email, and nobody when it has none (D-250)", async () => {
+    const invitations = (leadId: string) =>
+      prisma.notification.findMany({
+        where: { templateKey: "crm.demo_granted", entityId: leadId },
+        select: { channel: true, recipientType: true, status: true },
+      });
+    const silent = await createLead("NoEmail", freshPhone());
+    expect((await grant(silent)).status).toBe(200);
+    expect(await invitations(silent)).toEqual([]);
+
+    const leadId = await createLead("Invited", freshPhone());
+    const email = `${EMAIL_PREFIX}-invited@example.com`;
+    await prisma.lead.update({ where: { id: leadId }, data: { email } });
+    expect((await grant(leadId)).status).toBe(200);
+    expect(await invitations(leadId)).toEqual([
+      { channel: "email", recipientType: "external", status: "sent" },
+    ]);
+    await prisma.notification.deleteMany({ where: { entityId: leadId } });
+  });
+
   it("refuses a second grant, a lead with no mobile, and a mobile another login uses", async () => {
     const phone = freshPhone();
     const leadId = await createLead("Twice", phone);

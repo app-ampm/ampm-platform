@@ -161,7 +161,8 @@ describe("Flow 2 notices (e2e)", () => {
       .set("Authorization", await sa())
       .send({ status: "sent" });
     expect(res.status).toBe(200);
-    expect(await notices(ids.client, "agreement.sent", ids.agreement)).toBe(1);
+    // In the app, and by email beside it (D-250).
+    expect(await notices(ids.client, "agreement.sent", ids.agreement)).toBe(2);
   });
 
   it("finds an account's Sales: the converting lead's owner, otherwise every active Sales user", async () => {

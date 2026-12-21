@@ -18,7 +18,7 @@ import { audienceOf } from "@/navigation/routes";
 import { SignOutButton } from "@/navigation/sign-out-button";
 import { hasStaffArea } from "@/navigation/staff-areas";
 import { showsTrialScreens } from "@/navigation/trial-screens";
-import { useClientUnreadCount } from "@/navigation/use-client-unread";
+import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
 
 import { moduleLabel } from "../portal/portal.format";
 
@@ -178,23 +178,24 @@ const PREFERENCES: AppLink = {
 };
 
 /**
- * The More list's pages for this person: a client's or demo prospect's own notifications first, with
- * the unread count (P10's "Notifications 3", CP-39, D-210); the field notes for staff whose roles open
+ * The More list's pages for this person: their own notifications first, with the unread count (P10's
+ * "Notifications 3", CP-39, D-210; staff too, D-250); the field notes for staff whose roles open
  * Tasks; everyone's notification preferences (D-212); the component gallery, in development (D-247).
  */
 function useAppLinks(me: MeResponse): readonly AppLink[] {
-  const unread = useClientUnreadCount();
+  const unread = useUnreadNoticeCount();
+  const notifications = {
+    title: "Notifications",
+    href: "/account/notifications",
+    badge: unread,
+  } as const;
   const trials = showsTrialScreens() ? [GALLERY] : [];
   if (audienceOf(me.principal.type) === "client") {
-    return [
-      { title: "Notifications", href: "/account/notifications", badge: unread },
-      PREFERENCES,
-      ...trials,
-    ];
+    return [notifications, PREFERENCES, ...trials];
   }
   return hasStaffArea(me, "tasks")
-    ? [FIELD_NOTES, PREFERENCES, ...trials]
-    : [PREFERENCES, ...trials];
+    ? [notifications, FIELD_NOTES, PREFERENCES, ...trials]
+    : [notifications, PREFERENCES, ...trials];
 }
 
 /**

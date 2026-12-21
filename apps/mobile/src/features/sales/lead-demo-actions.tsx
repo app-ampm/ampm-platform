@@ -45,6 +45,8 @@ interface LeadDemoGrantProps {
   readonly leadId: string;
   /** The mobile to start from: the revoked demo's, else the lead's own. */
   readonly initialPhone: string;
+  /** Whether the lead has an email, where the link to the demo goes (D-250). */
+  readonly hasEmail: boolean;
   /** Whether a demo was granted before and revoked: the action then reads "Grant again". */
   readonly isRegrant: boolean;
 }
@@ -54,14 +56,17 @@ interface LeadDemoGrantProps {
  * to the demo with a code sent to this mobile (AUTH-06), so it starts from the lead's number and Sales
  * may change it first.
  *
- *   <LeadDemoGrant leadId={lead.id} initialPhone={lead.phone ?? ""} isRegrant={false} />
+ *   <LeadDemoGrant leadId={lead.id} initialPhone={lead.phone ?? ""} hasEmail isRegrant={false} />
  */
-export function LeadDemoGrant({ leadId, initialPhone, isRegrant }: LeadDemoGrantProps) {
+export function LeadDemoGrant({ leadId, initialPhone, hasEmail, isRegrant }: LeadDemoGrantProps) {
   const form = useGrantForm(leadId, initialPhone);
   return (
     <Stack gap={3.5}>
       <Text variant="bodySmall">
-        The prospect signs in to the demo with a code sent to this mobile. The demo has no end date.
+        The prospect signs in to the demo with a code sent to this mobile. The demo has no end date.{" "}
+        {hasEmail
+          ? "AMPM emails them the link to it."
+          : "This lead has no email, so send them the link yourself."}
       </Text>
       <Input
         label="Prospect's mobile"

@@ -62,7 +62,7 @@ export async function guardChargeableStage(
 /**
  * The AC-05.6 confirmed-guard: an enquiry reaches `confirmed` only when a `confirmed` booking milestone is
  * done AND a signed contract exists (interim: a done `contract_signed` milestone carrying an uploaded
- * document). Each missing item throws its own 409 so the message names it. Only the move to `confirmed`
+ * document). The 409 names everything missing at once, in the milestones' own names. Only the move to `confirmed`
  * is gated; every other transition passes through.
  */
 export async function guardConfirmedReady(
@@ -71,12 +71,16 @@ export async function guardConfirmedReady(
   to: HotelEnquiryStatus,
 ): Promise<void> {
   if (to !== "confirmed") return;
-  if (!(await milestones.hasDoneMilestone(enquiryId, "confirmed"))) {
-    throw errors.conflict("Confirming an enquiry needs a completed 'confirmed' booking milestone");
-  }
-  if (!(await milestones.hasSignedContract(enquiryId))) {
-    throw errors.conflict("Confirming an enquiry needs a signed contract");
-  }
+  const [isBooked, isSigned] = await Promise.all([
+    milestones.hasDoneMilestone(enquiryId, "confirmed"),
+    milestones.hasSignedContract(enquiryId),
+  ]);
+  const missing = [
+    ...(isSigned ? [] : ['"Contract signed" with the signed contract attached']),
+    ...(isBooked ? [] : ['"Confirmed booking"']),
+  ];
+  if (missing.length === 0) return;
+  throw errors.conflict(`Mark these booking milestones done first: ${missing.join(" and ")}`);
 }
 
 const INHERENTLY_INTERNAL_EVENTS: ReadonlySet<string> = new Set([

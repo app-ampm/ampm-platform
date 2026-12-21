@@ -43,6 +43,23 @@ export function toWeddingRequest(draft: WeddingDraft): WeddingDetailsRequest | n
   return parsed.success ? parsed.data : null;
 }
 
+/**
+ * What the step still needs, as one line under the form, or null once it can be sent: the button waits
+ * for these, so it says so (D-250).
+ *
+ * @example
+ * stillNeeded(draft); // "Still needed: where you'd like to marry, the best way to reach you."
+ */
+export function stillNeeded(draft: WeddingDraft): string | null {
+  const missing = [
+    draft.brideName.trim() === "" ? "the bride's name" : null,
+    draft.groomName.trim() === "" ? "the groom's name" : null,
+    draft.preferredLocations.trim() === "" ? "where you'd like to marry" : null,
+    draft.contactPreference === "" ? "the best way to reach you" : null,
+  ].filter((part) => part !== null);
+  return missing.length > 0 ? `Still needed: ${missing.join(", ")}.` : null;
+}
+
 export interface WeddingErrors {
   readonly dateFrom?: string | undefined;
   readonly dateTo?: string | undefined;

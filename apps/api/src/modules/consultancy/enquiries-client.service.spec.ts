@@ -10,6 +10,7 @@ import { HotelsService } from "../hotels/hotels.service.js";
 import type { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
+import type { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
@@ -119,6 +120,11 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
   const logger = { warn: vi.fn() };
   const notices = { submitted: vi.fn(async () => undefined) };
+  const insights = {
+    hotelNamesInOrder: vi.fn(async () => ["Lake Pavilion"]),
+    answerFor: vi.fn(async () => null),
+    answersFor: vi.fn(async () => new Map()),
+  };
   const audit = { record: vi.fn(async () => undefined) };
   const service = new EnquiriesClientService(
     enquiries as unknown as EnquiriesRepository,
@@ -141,6 +147,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       prisma as unknown as PrismaService,
       audit as unknown as AuditService,
     ),
+    insights as unknown as EnquiryInsightsRepository,
   );
   return { service, enquiries, hotels, bus, events, notices, audit };
 }
@@ -171,6 +178,11 @@ describe("EnquiriesClientService.requestAssistance", () => {
     const result = await service.requestAssistance(client("demo", entitlements()), request);
     expect(result).toEqual({ kind: "routed_to_sales" });
     expect(bus.emit).toHaveBeenCalledTimes(1);
+    // Sales reads what was asked for on the lead, since there is no enquiry to open (D-250).
+    expect(bus.emit).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ requestNote: expect.stringMatching(/^Lake Pavilion\. .*guests/) }),
+    );
     expect(enquiries.create).not.toHaveBeenCalled();
   });
 

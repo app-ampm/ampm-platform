@@ -31,6 +31,8 @@ export interface FormCardProps {
   readonly submitLabel: string;
   /** False keeps the submit disabled: a required field is missing or will not parse. */
   readonly ready: boolean;
+  /** Why the submit waits, said beside it while `ready` is false. */
+  readonly notReadyHint?: string | undefined;
   readonly pending: boolean;
   readonly onSubmit: () => void;
   readonly onCancel: () => void;
@@ -66,12 +68,18 @@ export function FormCard({ title, description, children, testID, ...actions }: F
 
 type FormActionsProps = Pick<
   FormCardProps,
-  "submitLabel" | "ready" | "pending" | "onSubmit" | "onCancel"
+  "submitLabel" | "ready" | "notReadyHint" | "pending" | "onSubmit" | "onCancel"
 >;
 
-function FormActions({ submitLabel, ready, pending, onSubmit, onCancel }: FormActionsProps) {
+function FormActions(props: FormActionsProps) {
+  const { submitLabel, ready, notReadyHint, pending, onSubmit, onCancel } = props;
   return (
-    <Row gap={2} justify="end" wrap>
+    <Row gap={2} justify="end" align="center" wrap>
+      {!ready && notReadyHint ? (
+        <Text variant="bodySmall" tone="muted" className="min-w-0 flex-1">
+          {notReadyHint}
+        </Text>
+      ) : null}
       <Button variant="secondary" disabled={pending} onPress={onCancel}>
         Cancel
       </Button>

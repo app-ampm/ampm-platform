@@ -22,8 +22,10 @@ const enquiry = (enquiryId: string): NoticeSubject => ({
 
 /**
  * The Hotel team's side of Flow 2's notices (user-flows.md, D-203): a new enquiry lands in the team's
- * queue, an enquiry AMPM opens for a client reaches that client, an assignment reaches its owner, and the client's decision on a proposal reaches the owner (the
- * team while no one owns it); a comment on a proposal's thread reaches the other side (D-228). In-app,
+ * queue, an enquiry AMPM opens for a client reaches that client, an assignment reaches its owner, and the
+ * client's decision on a proposal reaches the owner (the team while no one owns it); a proposal AMPM
+ * shares reaches the client (D-250), and a comment on its thread the other side (D-228). In-app (a
+ * client's own also go by email, NotificationService),
  * sent after the change commits and best-effort: a queue failure is logged and never fails the change.
  * The client's status notices stay with EnquiryTransitionWriter.
  */
@@ -77,16 +79,21 @@ export class EnquiryNotices {
     await this.send(who, "proposal.comment_from_client", enquiry(enquiryId));
   }
 
+  /** AMPM shared a proposal, a revised version too: every client login on the account is told (D-250). */
+  async shared(accountId: string, proposalId: string): Promise<void> {
+    await this.toClient(accountId, "proposal.shared", proposalId);
+  }
+
   /** AMPM commented on a proposal: every client login on the account is told, and it opens the proposal. */
   async answered(accountId: string, proposalId: string): Promise<void> {
-    await this.send(
-      () => this.enquiries.accountClientUserIds(accountId),
-      "proposal.comment_from_ampm",
-      {
-        entityType: "hotel_proposal",
-        entityId: proposalId,
-      },
-    );
+    await this.toClient(accountId, "proposal.comment_from_ampm", proposalId);
+  }
+
+  private async toClient(accountId: string, key: string, proposalId: string): Promise<void> {
+    await this.send(() => this.enquiries.accountClientUserIds(accountId), key, {
+      entityType: "hotel_proposal",
+      entityId: proposalId,
+    });
   }
 
   private async send(

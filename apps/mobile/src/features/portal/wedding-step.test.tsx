@@ -57,10 +57,14 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
     // What the enquiry said is already filled in.
     expect(screen.getByDisplayValue("Udaipur")).toBeOnTheScreen();
     expect(screen.getByTestId("wedding-submit")).toBeDisabled();
+    expect(screen.getByTestId("wedding-needed")).toHaveTextContent(
+      /the bride's name, the groom's name/,
+    );
 
     await fireEvent.changeText(screen.getByTestId("wedding-bride"), "Ananya");
     await fireEvent.changeText(screen.getByTestId("wedding-groom"), "Rohan");
     await fireEvent.press(screen.getByRole("tab", { name: "Call" }));
+    expect(screen.queryByTestId("wedding-needed")).toBeNull();
     await fireEvent.press(screen.getByTestId("wedding-submit"));
 
     expect(await screen.findByText("Pay ₹50,000")).toBeOnTheScreen();

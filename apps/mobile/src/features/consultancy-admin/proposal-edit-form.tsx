@@ -5,7 +5,7 @@ import { useToast } from "@ampm/ui";
 import { errorMessage } from "./consultancy-admin.form";
 import { FormCard } from "./consultancy-admin.form-widgets";
 import { draftFromProposal, proposalUpdateRequest } from "./proposal-draft";
-import { ProposalFields, useProposalDraft } from "./proposal-form-fields";
+import { PROPOSAL_NOT_READY, ProposalFields, useProposalDraft } from "./proposal-form-fields";
 
 /**
  * Staff edits a DRAFT proposal in place (SA/HT): the same fields as a new one, opened on the saved
@@ -29,6 +29,7 @@ export function ProposalEditForm({
       description="Still a draft: the client sees nothing until you share it."
       submitLabel="Save changes"
       ready={form.ready}
+      notReadyHint={PROPOSAL_NOT_READY}
       pending={form.pending}
       onSubmit={form.submit}
       onCancel={onDone}

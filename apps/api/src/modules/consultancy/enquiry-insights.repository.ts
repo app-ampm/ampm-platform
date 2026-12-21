@@ -1,5 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import type { HotelEnquiryProposalSummary, HotelEnquiryStatus } from "@ampm/core";
+import type {
+  HotelEnquiryProposalSummary,
+  HotelEnquiryStatus,
+  HotelProposalDecision,
+  HotelProposalStatus,
+} from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -22,6 +27,14 @@ export const NO_EXTRAS: EnquiryStaffExtras = {
   assignedUserName: null,
   latestProposal: null,
 };
+
+/** A version's status as the client's answer: a replaced version is one AMPM is redoing for them. */
+function answerOf(status: HotelProposalStatus): HotelProposalDecision | null {
+  if (status === "superseded") return "revision_requested";
+  return status === "accepted" || status === "declined" || status === "revision_requested"
+    ? status
+    : null;
+}
 
 interface EnquiryKeys {
   readonly id: string;
@@ -63,6 +76,34 @@ export class EnquiryInsightsRepository {
         },
       ]),
     );
+  }
+
+  /**
+   * What the client last answered on each enquiry's proposal, by enquiry id (D-250); no entry while
+   * nothing is answered or the newest version waits for them. A draft is AMPM's own, so it is left out.
+   */
+  async answersFor(enquiryIds: readonly string[]): Promise<Map<string, HotelProposalDecision>> {
+    const newest = await this.prisma.hotelProposal.findMany({
+      where: {
+        enquiryId: { in: [...enquiryIds] },
+        status: { not: "draft" },
+        deletedAt: null,
+      },
+      orderBy: [{ enquiryId: "asc" }, { versionNumber: "desc" }],
+      distinct: ["enquiryId"],
+      select: { enquiryId: true, status: true },
+    });
+    return new Map(
+      newest.flatMap(({ enquiryId, status }): [string, HotelProposalDecision][] => {
+        const answer = answerOf(status);
+        return answer ? [[enquiryId, answer]] : [];
+      }),
+    );
+  }
+
+  /** The client's standing answer on one enquiry, or null. */
+  async answerFor(enquiryId: string): Promise<HotelProposalDecision | null> {
+    return (await this.answersFor([enquiryId])).get(enquiryId) ?? null;
   }
 
   /** The extras for one row (an enquiry's detail, or the record a write returns). */
@@ -114,6 +155,12 @@ export class EnquiryInsightsRepository {
       select: { id: true, name: true },
     });
     return new Map(users.map((user) => [user.id, user.name]));
+  }
+
+  /** The hotels' names in the order asked for; one that is gone is left out. */
+  async hotelNamesInOrder(ids: readonly string[]): Promise<string[]> {
+    const names = await this.hotelNames(ids);
+    return ids.flatMap((id) => names.get(id) ?? []);
   }
 
   private async hotelNames(ids: readonly string[]): Promise<Map<string, string>> {

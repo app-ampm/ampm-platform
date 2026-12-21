@@ -193,13 +193,13 @@ describe("Booking milestones (e2e)", () => {
       data: { status: "client_decision" },
     });
 
-    // No milestones → 409 naming the confirmed milestone.
+    // No milestones → 409 naming both at once (D-250).
     const noMilestone = await http()
       .patch(`/consultancy-admin/enquiries/${enquiryId}/status`)
       .set("authorization", await ht())
       .send({ status: "confirmed", outcome: null, summary: null })
       .expect(409);
-    expect(noMilestone.body.error.message).toMatch(/milestone/i);
+    expect(noMilestone.body.error.message).toMatch(/"Contract signed".*"Confirmed booking"/);
 
     // A done `confirmed` milestone, but no signed contract → 409 naming the contract.
     const confirmedMilestone = await http()
@@ -217,7 +217,7 @@ describe("Booking milestones (e2e)", () => {
       .set("authorization", await ht())
       .send({ status: "confirmed", outcome: null, summary: null })
       .expect(409);
-    expect(noContract.body.error.message).toMatch(/contract/i);
+    expect(noContract.body.error.message).toMatch(/^(?!.*Confirmed booking).*contract/i);
 
     // Upload the signed contract to a `contract_signed` milestone, mark it done → confirm succeeds.
     const contract = await http()

@@ -1,8 +1,10 @@
 import type { AccountContactView } from "@ampm/core";
 import { Button, Card, ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
+import { relationLabel } from "./accounts.format";
+
 function contactMeta(contact: AccountContactView): string {
-  return [contact.relation, contact.phone, contact.email]
+  return [relationLabel(contact.relation), contact.phone, contact.email]
     .filter((v): v is string => Boolean(v))
     .join(" · ");
 }

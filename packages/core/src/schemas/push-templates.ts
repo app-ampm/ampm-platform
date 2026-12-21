@@ -30,10 +30,12 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Your hotel request has an update",
     "Open it to see where it stands.",
   ),
+  "enquiry.confirmed": push("Your hotel booking is confirmed", "Open it to see its milestones."),
   "enquiry.opened_for_you": push(
     "AMPM opened a hotel request for you",
     "Open it to see the details and follow it.",
   ),
+  "proposal.shared": push("Your hotel proposal is ready", "Open it to read it and decide."),
   "proposal.comment_from_ampm": push(
     "AMPM commented on your proposal",
     "Open it to read the reply.",

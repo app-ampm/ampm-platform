@@ -2,6 +2,7 @@ import { createRef, type ComponentRef } from "react";
 import { Text, type View } from "react-native";
 
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
+import { StatusChip } from "../status-chip";
 import { ListItem } from "./list-item";
 import { listItemStyles } from "./list-item.styles";
 
@@ -56,6 +57,17 @@ describe("ListItem", () => {
     expect(screen.getByText("thumb", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText("Submitted")).toBeOnTheScreen();
     expect(screen.getByTestId("row-chevron", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it("puts a footer under the text, inside the text block", async () => {
+    await renderWithProviders(
+      <ListItem
+        title="About Lake Pavilion"
+        footer={<StatusChip label="Waiting" tone="warning" />}
+      />,
+    );
+    expect(screen.getByText("About Lake Pavilion")).toBeOnTheScreen();
+    expect(screen.getByText("Waiting")).toBeOnTheScreen();
   });
 
   it("maps the flat and plain tones to tokens", async () => {

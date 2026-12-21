@@ -212,7 +212,8 @@ describe("AppTabBar follows the session while it stays mounted", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(1);
     await act(() => setAccessToken("signed-in-token"));
     expect(await screen.findByRole("tab", { name: "Leads" })).toBeSelected();
-    expect(asked).toEqual([`${TEST_API_BASE}/me`]);
+    // Beside More's unread count, /me is asked for once.
+    expect(asked.filter((url) => url.endsWith("/me"))).toEqual([`${TEST_API_BASE}/me`]);
   });
 });
 

@@ -74,12 +74,13 @@ describe("the unread count", () => {
     expect(mockPush).toHaveBeenCalledWith("/account/notifications");
   });
 
-  it("is never asked for staff, whose More has no inbox row", async () => {
-    const asked: string[] = [];
-    await renderWithApi(<AccountScreen />, api("staff", asked));
-    expect(await screen.findByText("Component gallery")).toBeOnTheScreen();
-    expect(screen.queryByText("Notifications")).toBeNull();
-    expect(asked.some((url) => url.includes("/me/notifications"))).toBe(false);
+  it("stands beside Notifications for staff too, on their More and its tab (D-250)", async () => {
+    await renderWithApi(<AccountScreen />, api("staff", []));
+    const row = await screen.findByRole("link", { name: "Notifications, 3 unread" });
+    await fireEvent.press(row);
+    expect(mockPush).toHaveBeenCalledWith("/account/notifications");
+    await renderWithApi(<AppTabBar />, api("staff", []));
+    expect(await screen.findByRole("tab", { name: "More, 3 waiting" })).toBeOnTheScreen();
   });
 
   it.each(["staff", "client"] as const)(

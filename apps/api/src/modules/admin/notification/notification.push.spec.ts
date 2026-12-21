@@ -29,6 +29,8 @@ interface Setup {
 
 function setup({ live = ["push"], phone = true, templates, refuse = false }: Setup = {}) {
   const repo = new FakeNotificationRepository();
+  // No email address, so only the push goes beside a client's notice (client-notice-email.spec.ts).
+  repo.recipientEmailValue = null;
   if (phone) repo.withPhone.add(CLIENT);
   const sent: NotificationDelivery[] = [];
   const adapter: NotificationAdapter = {
@@ -76,7 +78,8 @@ describe("push notices (D-245)", () => {
   });
 
   it("goes once for a notice that is also emailed", async () => {
-    const { service, rows } = setup();
+    const { repo, service, rows } = setup();
+    repo.recipientEmailValue = "sales@example.com";
     const contact = { ...UPDATE, eventType: "crm.demo_contact", templateKey: "crm.demo_contact" };
     const variables = { leadName: "Ananya", ask: "to talk", link: "https://app.example.test" };
     await service.queue({ ...contact, variables });

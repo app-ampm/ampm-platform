@@ -131,7 +131,7 @@ describe("Subscription suspend, resume, cancel and the unpaid sweep (e2e)", () =
   const noticesTo = async (userId: string) =>
     (
       await prisma.notification.findMany({
-        where: { recipientId: userId },
+        where: { channel: "in_app", recipientId: userId },
         orderBy: { createdAt: "asc" },
       })
     ).map((row) => row.templateKey);
@@ -171,6 +171,7 @@ describe("Subscription suspend, resume, cancel and the unpaid sweep (e2e)", () =
       select: { templateKey: true },
     });
     expect(salesKeys.map((row) => row.templateKey).sort()).toEqual([
+      "subscription.activated.sales",
       "subscription.resumed.sales",
       "subscription.suspended.sales",
     ]);

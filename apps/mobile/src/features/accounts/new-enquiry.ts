@@ -13,6 +13,8 @@ import {
   type NewRequestForm,
 } from "@/features/consultancy/new-request.form";
 
+import { relationLabel } from "./accounts.format";
+
 /** A client the enquiry can be opened for, as the picker lists them. */
 export interface EnquiryClientOption {
   readonly value: string;
@@ -31,7 +33,7 @@ export function enquiryClientOptions(
 ): EnquiryClientOption[] {
   return contacts.flatMap((contact) =>
     contact.userId
-      ? [{ value: contact.userId, label: `${contact.name} (${contact.relation})` }]
+      ? [{ value: contact.userId, label: `${contact.name} (${relationLabel(contact.relation)})` }]
       : [],
   );
 }

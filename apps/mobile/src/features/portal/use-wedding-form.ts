@@ -6,6 +6,7 @@ import { useToast } from "@ampm/ui";
 
 import {
   draftOf,
+  stillNeeded,
   toWeddingRequest,
   weddingErrors,
   type WeddingDraft,
@@ -18,6 +19,8 @@ export interface WeddingForm {
   readonly errors: WeddingErrors;
   /** False until the couple, the place and how to reach them make a valid request. */
   readonly canSubmit: boolean;
+  /** What is still to fill in, while the button waits for it. */
+  readonly needed: string | null;
   readonly isSubmitting: boolean;
   /** The API's own message when it refused the details (an AppError), shown above the button. */
   readonly errorText: string | undefined;
@@ -50,6 +53,7 @@ export function useWeddingForm(view: WeddingDetailsView, onSaved: () => void): W
     update: (key, value) => setDraft((current) => ({ ...current, [key]: value })),
     errors: weddingErrors(draft),
     canSubmit: request !== null,
+    needed: stillNeeded(draft),
     isSubmitting: confirm.isPending,
     errorText: failure ? failure.message : undefined,
     submit,

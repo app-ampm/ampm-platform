@@ -7,6 +7,7 @@ import {
   type BookingMilestoneType,
   type HotelEnquiryOutcome,
   type HotelEnquiryStatus,
+  type HotelProposalDecision,
   type HotelProposalStatus,
   type Money,
   type ServiceAgreementStatus,
@@ -48,14 +49,27 @@ const CLOSED_BADGE: Record<HotelEnquiryOutcome, Badge> = {
   withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
+/** Once the client has answered, the request waits for AMPM, not for them (D-250). */
+const ANSWERED_BADGE: Record<HotelProposalDecision, Badge> = {
+  accepted: { label: "Proposal accepted", tone: "success" },
+  declined: { label: "Proposal declined", tone: "neutral" },
+  revision_requested: { label: "Revision requested", tone: "warning" },
+};
+
 interface EnquiryState {
   readonly status: HotelEnquiryStatus;
   readonly outcome: HotelEnquiryOutcome | null;
+  readonly proposalAnswer: HotelProposalDecision | null;
 }
 
-/** The chip for one of the client's enquiries: its status, or for a closed one its outcome. */
+/**
+ * The chip for one of the client's enquiries: its status, for a closed one its outcome, and while the
+ * decision is theirs, what they answered.
+ */
 export function enquiryChip(enquiry: EnquiryState): Badge {
   if (enquiry.status === "closed" && enquiry.outcome) return CLOSED_BADGE[enquiry.outcome];
+  if (enquiry.status === "client_decision" && enquiry.proposalAnswer)
+    return ANSWERED_BADGE[enquiry.proposalAnswer];
   return enquiryBadge[enquiry.status];
 }
 
@@ -156,6 +170,9 @@ const ENQUIRY_STEP_AT: Record<HotelEnquiryStatus, number> = {
  */
 export function enquiryStep(enquiry: EnquiryState): number | null {
   if (enquiry.status === "closed" && enquiry.outcome !== "booked") return null;
+  // Accepted: the client has nothing left to decide, though AMPM has yet to confirm the booking.
+  if (enquiry.status === "client_decision" && enquiry.proposalAnswer === "accepted")
+    return ENQUIRY_STEPS.length;
   return ENQUIRY_STEP_AT[enquiry.status];
 }
 

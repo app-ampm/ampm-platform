@@ -28,7 +28,18 @@ function dateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function toEnquiryClientView(row: EnquiryRow): HotelEnquiryClientView {
+/** What a client view adds to the shared fields: the client's own standing answer (D-250). */
+type ProposalAnswer = HotelEnquiryClientView["proposalAnswer"];
+
+export function toEnquiryClientView(
+  row: EnquiryRow,
+  proposalAnswer: ProposalAnswer,
+): HotelEnquiryClientView {
+  return { ...clientFieldsOf(row), proposalAnswer };
+}
+
+/** The CLIENT-class fields both audiences read. */
+function clientFieldsOf(row: EnquiryRow): Omit<HotelEnquiryClientView, "proposalAnswer"> {
   return {
     id: row.id,
     hotelId: row.hotelId,
@@ -64,7 +75,7 @@ export function toEnquiryStaffView(
   extras: EnquiryStaffExtras,
 ): HotelEnquiryStaffView {
   const base: HotelEnquiryStaffView = {
-    ...toEnquiryClientView(row),
+    ...clientFieldsOf(row),
     accountId: row.accountId,
     accountName: extras.accountName,
     hotelName: extras.hotelName,
@@ -102,10 +113,11 @@ export function toEnquiryEventView(event: EnquiryEventRow): HotelEnquiryEventVie
 
 export function toEnquiryClientDetailView(
   row: EnquiryRow,
+  proposalAnswer: ProposalAnswer,
   events: readonly EnquiryEventRow[],
 ): HotelEnquiryClientDetailView {
   return {
-    ...toEnquiryClientView(row),
+    ...toEnquiryClientView(row, proposalAnswer),
     events: events.filter((event) => !event.internalOnly).map(toEnquiryEventClientView),
   };
 }

@@ -9,6 +9,7 @@ import { EventBus } from "../../jobs/event-bus.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
+import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import {
   type ProposalRow,
@@ -117,6 +118,7 @@ function build(proposal: ProposalRow = makeProposal(), enquiry: EnquiryRow = mak
   };
   const enquiriesRepo = { findByIdInScope: vi.fn(async (): Promise<EnquiryRow | null> => enquiry) };
   const shareAdvance = { advance: vi.fn(async () => undefined) };
+  const notices = { shared: vi.fn(async () => undefined) };
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
   const audit = { record: vi.fn(async () => undefined) };
   const bus = { emit: vi.fn(async () => undefined) };
@@ -125,12 +127,13 @@ function build(proposal: ProposalRow = makeProposal(), enquiry: EnquiryRow = mak
     proposals as unknown as ProposalsRepository,
     enquiriesRepo as unknown as EnquiriesRepository,
     shareAdvance as unknown as EnquiryShareAdvance,
+    notices as unknown as EnquiryNotices,
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
     bus as unknown as EventBus,
     logger as unknown as AppLogger,
   );
-  return { service, proposals, shareAdvance, bus };
+  return { service, proposals, shareAdvance, notices, bus };
 }
 
 describe("ProposalsService.get — internal total gated on read_internal_amount", () => {
@@ -200,8 +203,11 @@ describe("ProposalsService.update — draft-only (AC-09)", () => {
 
 describe("ProposalsService.share", () => {
   it("shares a draft, moves the enquiry on to the client's decision and emits the event", async () => {
-    const { service, proposals, shareAdvance, bus } = build(makeProposal({ status: "draft" }));
+    const { service, proposals, shareAdvance, notices, bus } = build(
+      makeProposal({ status: "draft" }),
+    );
     await service.share(staff(["HT", "SA"]), access, "prop-1");
+    expect(notices.shared).toHaveBeenCalledWith("acc-1", "prop-1");
     expect(proposals.updateStatus).toHaveBeenCalledWith(
       "prop-1",
       "draft",

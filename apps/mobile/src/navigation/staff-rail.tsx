@@ -8,6 +8,7 @@ import { Avatar, Button, NavRail, Row, Stack, Text } from "@ampm/ui";
 import { useSignOut } from "./sign-out";
 import { activeStaffArea, staffAreasFor } from "./staff-areas";
 import { useAreaNavigation } from "./use-area-navigation";
+import { useUnreadNoticeCount } from "./use-unread-notices";
 
 export interface StaffRailProps {
   /** Not there yet while `/me` loads: the rail's frame is drawn, its areas and person once it answers. */
@@ -62,12 +63,14 @@ function RailPerson({ me, collapsed }: PersonProps) {
 /**
  * The admin workspace's rail on windows 768 and wider (T artboards): the wordmark, the areas the
  * person's roles grant (packages/policy; the server still refuses the rest), the area showing in
- * peacock, and the person with sign-out at the foot. It runs the window's height, clear of the
+ * peacock, the unread notices counted on Settings (D-250),
+ * and the person with sign-out at the foot. It runs the window's height, clear of the
  * status bar, the home indicator and a landscape notch.
  */
 export function StaffRail({ me, pathname, collapsed }: StaffRailProps) {
   const insets = useSafeAreaInsets();
   const { open } = useAreaNavigation();
+  const unread = useUnreadNoticeCount();
   const areas = me ? staffAreasFor(me) : [];
   const select = (key: string) => {
     const area = areas.find((candidate) => candidate.key === key);
@@ -79,7 +82,12 @@ export function StaffRail({ me, pathname, collapsed }: StaffRailProps) {
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left }}
     >
       <NavRail
-        items={areas.map(({ key, label, icon }) => ({ key, label, icon }))}
+        items={areas.map(({ key, label, icon }) => ({
+          key,
+          label,
+          icon,
+          ...(key === "settings" ? { badge: unread } : {}),
+        }))}
         activeKey={activeStaffArea(pathname)?.key ?? ""}
         onSelect={select}
         collapsed={collapsed}

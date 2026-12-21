@@ -30,7 +30,8 @@ function summaryFor(to: HotelEnquiryStatus, versionNumber: number): string {
  * Sharing a proposal puts the decision with the client, so the share moves the enquiry to
  * `client_decision` (D-131). It walks only edges the §7 graph defines: from any status before the
  * decision, through `proposal_received` (the hotel has quoted) when the enquiry is not there yet, then
- * to `client_decision`. Each step writes its own event and audit row, and the client gets one notice.
+ * to `client_decision`. Each step writes its own event and audit row, and the client hears
+ * of the proposal itself, once, from the share (EnquiryNotices.shared, D-250).
  *
  * The move is a consequence of the share, which the API has already permission-checked
  * (`consultancy.proposals.share`, in scope), so it does not ask again whether the sharer may make
@@ -62,13 +63,6 @@ export class EnquiryShareAdvance {
     } catch {
       this.logger.warn("consultancy.proposal.enquiry_advance_failed", { enquiryId: enquiry.id });
     }
-    // One notice for however far it got; none if nothing moved.
-    if (current.status === enquiry.status) return;
-    await this.writer
-      .notifyClient(enquiry.accountId, enquiry.id)
-      .catch(() =>
-        this.logger.warn("consultancy.enquiry.notify_failed", { enquiryId: enquiry.id }),
-      );
   }
 
   /** The defined steps from `from` to the decision, or none if the graph has no such route. */

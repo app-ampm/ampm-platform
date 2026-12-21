@@ -19,6 +19,7 @@ import { DemoAccountsRepository } from "./accounts/demo-accounts.repository.js";
 import { DemoCarryOverService } from "./accounts/demo-carry-over.service.js";
 import { DemoContactController } from "./leads/demo-contact.controller.js";
 import { DemoContactService } from "./leads/demo-contact.service.js";
+import { DemoGrantedEmail } from "./leads/demo-granted-email.js";
 import { HotelAssistanceDemoHandler } from "./leads/hotel-assistance-demo.handler.js";
 import { LeadActivitiesRepository } from "./leads/lead-activities.repository.js";
 import { LeadDemoController } from "./leads/lead-demo.controller.js";
@@ -73,6 +74,7 @@ import { ReferenceDataService } from "./reference-data/reference-data.service.js
     LeadCounts,
     LeadActivitiesRepository,
     LeadDemoService,
+    DemoGrantedEmail,
     DemoContactService,
     DemoAccountsRepository,
     HotelAssistanceDemoHandler,

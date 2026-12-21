@@ -4,6 +4,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
+import { clientAnswer } from "./client-answer.js";
 import { startApi } from "./start-api.js";
 
 const TAG = "E2E-Prop";
@@ -248,6 +249,9 @@ describe("Hotel proposals (e2e)", () => {
   it("locks a shared version (409 on edit), supersedes it on revision, then accepts the new version", async () => {
     const { token, enquiryId } = await enquiryAtProposalReceived("version");
     const v1 = await shareProposal(enquiryId);
+    // What the client's own request says they answered (D-250).
+    const answer = () => clientAnswer(app, enquiryId, auth(token));
+    expect(await answer()).toBeNull();
 
     // AC-09: a shared version is immutable.
     await http()
@@ -268,16 +272,24 @@ describe("Hotel proposals (e2e)", () => {
       .expect(201);
     const v2 = revised.body.data.id as string;
     expect(revised.body.data.versionNumber).toBe(2);
+    // The draft is AMPM's own: the client still reads that a revision is on its way.
+    expect(await answer()).toBe("revision_requested");
     expect(revised.body.data.supersedesProposalId).toBe(v1);
     await http()
       .post(`/consultancy-admin/proposals/${v2}/share`)
       .set("authorization", await ht())
       .expect(200);
+    expect(await answer()).toBeNull();
+    // The second version is told to the client as the first was, in the app and by email (D-250).
+    const shared = { templateKey: "proposal.shared", entityId: v2 };
+    const told = await prisma.notification.findMany({ where: shared });
+    expect(told.map((notice) => notice.channel).sort()).toEqual(["email", "in_app"]);
     await http()
       .post(`/consultancy/proposals/${v2}/decision`)
       .set("authorization", auth(token))
       .send({ decision: "accepted" })
       .expect(200);
+    expect(await answer()).toBe("accepted");
 
     const v1After = await http()
       .get(`/consultancy-admin/proposals/${v1}`)

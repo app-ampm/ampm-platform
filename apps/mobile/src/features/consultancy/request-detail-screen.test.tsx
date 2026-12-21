@@ -65,6 +65,10 @@ describe("RequestDetailScreen", () => {
     const calls: FakeCall[] = [];
     await renderDetail(enquiryApi({}, calls));
     await fireEvent.press(await screen.findByRole("button", { name: "Accept proposal" }));
+    // One tap only asks (D-250); the yes in the sheet records it.
+    expect(await screen.findByText("Accept this proposal?")).toBeOnTheScreen();
+    expect(calls.some((call) => call.route === DECISION)).toBe(false);
+    await fireEvent.press(screen.getByRole("button", { name: "Yes, accept it" }));
     await waitFor(() =>
       expect(calls).toContainEqual({ route: DECISION, body: { decision: "accepted" } }),
     );
@@ -82,6 +86,7 @@ describe("RequestDetailScreen", () => {
       expect(screen.getByRole("button", { name: "Request a revision" })).not.toBeBusy(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Decline" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Yes, decline it" }));
     await waitFor(() =>
       expect(calls).toContainEqual({ route: DECISION, body: { decision: "declined" } }),
     );

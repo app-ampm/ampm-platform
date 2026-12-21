@@ -36,7 +36,7 @@ export class HotelAssistanceDemoHandler implements OnModuleInit {
     this.jobs.register(hotelAssistanceDemoJob, (payload) => this.handle(payload));
     this.bus.on(hotelAssistanceDemoRequested, (payload) =>
       this.jobs.enqueue(hotelAssistanceDemoJob, payload, {
-        idempotencyKey: `crm.hotel_assistance_demo.${payload.accountId}.${payload.hotelId}`,
+        idempotencyKey: `crm.hotel_assistance_demo.${payload.requestId}`,
       }),
     );
   }

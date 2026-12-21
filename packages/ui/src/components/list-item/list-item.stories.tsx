@@ -98,6 +98,19 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Narrow column, the chip under the text",
+      render: () => (
+        <ListItem
+          tone="plain"
+          title="About Lake Pavilion, Udaipur"
+          subtitle="Ira & Kunal · Unassigned"
+          meta="09:12"
+          footer={<StatusChip label="Waiting 3 min" tone="warning" size="sm" />}
+          onPress={() => undefined}
+        />
+      ),
+    },
+    {
       name: "Leading icon, static rows",
       render: () => (
         <Stack gap={2}>

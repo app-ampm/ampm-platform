@@ -82,6 +82,16 @@ describe("EnquiryNotices (Flow 2, D-203)", () => {
     expect(queue.mock.calls[0]?.[0].entityType).toBe("hotel_proposal");
   });
 
+  it("tells every client login of a shared proposal, opening it (D-250)", async () => {
+    const { notices, queue, sent } = harness();
+    await notices.shared("acc-1", "prop-2");
+    expect(sent()).toEqual([
+      ["cr-1", "proposal.shared", "prop-2"],
+      ["cr-2", "proposal.shared", "prop-2"],
+    ]);
+    expect(queue.mock.calls[0]?.[0].entityType).toBe("hotel_proposal");
+  });
+
   it("tells the client an enquiry AMPM opened for them (D-229)", async () => {
     const { notices, queue, sent } = harness();
     await notices.openedFor("enq-1", "cr-1");

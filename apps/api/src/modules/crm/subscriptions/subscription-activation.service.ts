@@ -11,9 +11,7 @@ import type { ActivationSource, Prisma } from "../../../generated/prisma/client.
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { AuditService } from "../../../policy/audit.service.js";
-import { PrincipalService } from "../../../policy/principal.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
-import { NotificationService } from "../../admin/notification/notification.service.js";
 import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository } from "./plans.repository.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
@@ -67,8 +65,6 @@ export class SubscriptionActivationService implements OnModuleInit {
     private readonly plans: PlansRepository,
     private readonly webhookEvents: WebhookEventsRepository,
     private readonly audit: AuditService,
-    private readonly principals: PrincipalService,
-    private readonly notifications: NotificationService,
     private readonly notices: SubscriptionNotices,
     private readonly prisma: PrismaService,
     private readonly jobs: JobQueue,
@@ -140,7 +136,13 @@ export class SubscriptionActivationService implements OnModuleInit {
   async activateByProviderRef(input: ActivationInput): Promise<ActivationResult> {
     const now = new Date();
     const result = await this.prisma.$transaction((tx) => this.activateInTx(input, now, tx));
-    if (result.activated && result.accountId) await this.afterActivation(result.accountId);
+    if (result.activated && result.accountId) {
+      // The client hears by email too, and the account's Sales in-app (Flow 1's payment notice, D-250).
+      await this.notices.afterChange(result.accountId, "subscription.activated", {
+        invalidate: true,
+        actorId: input.actorId,
+      });
+    }
     if (result.paidAfterCancel && result.accountId) {
       // Money arrived for a plan that no longer starts: Finance decides to refund or start a new one.
       this.logger.warn("crm.subscription.paid_after_cancel", {
@@ -207,31 +209,6 @@ export class SubscriptionActivationService implements OnModuleInit {
       },
       tx,
     );
-  }
-
-  /** After commit: recompute entitlements (bust the cache) and send the client an in-app confirmation. */
-  private async afterActivation(accountId: string): Promise<void> {
-    const userIds = await this.subscriptions.accountClientUserIds(accountId);
-    for (const userId of userIds) {
-      this.principals.invalidateEntitlements(userId);
-      await this.notify(userId, "subscription.activated");
-    }
-  }
-
-  private async notify(userId: string, key: string): Promise<void> {
-    try {
-      await this.notifications.queue({
-        recipientType: "user",
-        recipientId: userId,
-        channel: "in_app",
-        eventType: key,
-        templateKey: key,
-        entityType: "user",
-        entityId: userId,
-      });
-    } catch (error) {
-      this.logger.warn("crm.subscription.notice_failed", { key, error: String(error) });
-    }
   }
 
   private systemContext(): RequestContext {

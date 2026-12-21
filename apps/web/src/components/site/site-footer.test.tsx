@@ -80,10 +80,10 @@ describe("site footer on the home page (W1, W8)", () => {
 describe("chat pill", () => {
   const html = renderToStaticMarkup(<ChatPill />);
 
-  it("opens the contact page's chat section, with the online line", () => {
+  it("opens the contact page, promising no live chat the site does not have (D-250)", () => {
     expect(html).toContain('href="/contact#chat"');
-    expect(html).toContain("Chat with AMPM");
-    expect(html).toContain("We&#x27;re online");
+    expect(html).toContain("Message AMPM");
+    expect(html).not.toContain("online");
   });
 
   it("wears gold glass with a gold dot, gold being the colour of what is live (W1, W8)", () => {

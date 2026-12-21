@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
 import {
   errors,
@@ -20,8 +22,10 @@ import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import { demoRequestNote } from "./demo-request-note.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
+import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
@@ -47,6 +51,7 @@ export class EnquiriesClientService {
     private readonly notices: EnquiryNotices,
     private readonly creator: EnquiryCreator,
     private readonly withdrawal: EnquiryWithdrawal,
+    private readonly insights: EnquiryInsightsRepository,
   ) {}
 
   async requestAssistance(
@@ -60,10 +65,15 @@ export class EnquiriesClientService {
       // handler failure must not fail the prospect's request (the lead-enquiry notify pattern).
       await this.bus
         .emit(hotelAssistanceDemoRequested, {
+          requestId: randomUUID(),
           accountId,
           hotelId: request.hotelId,
           demoUserId: userId,
-          requestNote: request.notesClient ?? request.functionsSummary ?? null,
+          requestNote: demoRequestNote({
+            hotels: await this.insights.hotelNamesInOrder([request.hotelId]),
+            services: [],
+            details: request,
+          }),
         })
         .catch(() => this.logger.warn("consultancy.demo_request_failed", { accountId }));
       return { kind: "routed_to_sales" };
@@ -78,7 +88,10 @@ export class EnquiriesClientService {
       request,
       summary: null,
     });
-    return { kind: "enquiry", enquiry: toEnquiryClientView(row) };
+    return {
+      kind: "enquiry",
+      enquiry: toEnquiryClientView(row, await this.insights.answerFor(row.id)),
+    };
   }
 
   async listOwn(
@@ -88,7 +101,11 @@ export class EnquiriesClientService {
     const { userId } = this.gate(principal, "hotel_assistance", false);
     const accountId = await this.accountIdOrThrow(userId);
     const { rows, nextCursor } = await this.enquiries.listForAccount(accountId, query);
-    return { items: rows.map(toEnquiryClientView), nextCursor };
+    const answers = await this.insights.answersFor(rows.map((row) => row.id));
+    return {
+      items: rows.map((row) => toEnquiryClientView(row, answers.get(row.id) ?? null)),
+      nextCursor,
+    };
   }
 
   async getOwn(principal: Principal, id: string): Promise<HotelEnquiryClientDetailView> {
@@ -96,7 +113,7 @@ export class EnquiriesClientService {
     const accountId = await this.accountIdOrThrow(userId);
     const row = await this.requireOwn(id, accountId);
     const events = await this.events.listByEnquiry(row.id);
-    return toEnquiryClientDetailView(row, events);
+    return toEnquiryClientDetailView(row, await this.insights.answerFor(row.id), events);
   }
 
   async updateOwnNote(
@@ -109,7 +126,10 @@ export class EnquiriesClientService {
     const row = await this.requireOwn(id, accountId);
     if (isTerminalEnquiry(row.status)) throw errors.conflict("A closed enquiry is read-only");
     await this.enquiries.updateNotesClient(id, request.notesClient, userId);
-    return toEnquiryClientView(await this.requireOwn(id, accountId));
+    return toEnquiryClientView(
+      await this.requireOwn(id, accountId),
+      await this.insights.answerFor(id),
+    );
   }
 
   /**
@@ -127,7 +147,10 @@ export class EnquiriesClientService {
       throw errors.conflict("This enquiry can no longer be withdrawn");
     }
     await this.withdrawal.withdraw(principal, current);
-    return toEnquiryClientView(await this.requireOwn(id, accountId));
+    return toEnquiryClientView(
+      await this.requireOwn(id, accountId),
+      await this.insights.answerFor(id),
+    );
   }
 
   private async requireOwn(id: string, accountId: string): Promise<EnquiryRow> {

@@ -118,7 +118,7 @@ export class EnquiriesService {
   ): Promise<HotelEnquiryClientDetailView> {
     const row = await this.requireInScope(id, principal, access);
     const events = await this.events.listByEnquiry(row.id);
-    return toEnquiryClientDetailView(row, events);
+    return toEnquiryClientDetailView(row, await this.insights.answerFor(row.id), events);
   }
 
   async transition(
@@ -148,7 +148,7 @@ export class EnquiriesService {
     await this.writer.write(current, patch, to, request.summary, staffId(principal));
     if (isClientVisibleStatus(to)) {
       await this.writer
-        .notifyClient(current.accountId, current.id)
+        .notifyClient(current.accountId, current.id, to)
         .catch(() =>
           this.logger.warn("consultancy.enquiry.notify_failed", { enquiryId: current.id }),
         );

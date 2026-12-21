@@ -72,6 +72,7 @@ describe("StaffEnquiryDetailScreen: pipeline and overview", () => {
   it("names who sent it on the overview, with the request laid out", async () => {
     const detail = detailFixture({
       roomsRequired: 60,
+      requestedServices: ["availability_check", "site_visit"],
       contactPreference: "WhatsApp after 6pm",
       notesClient: "Is the lake lawn free on the 13th?",
     });
@@ -83,6 +84,10 @@ describe("StaffEnquiryDetailScreen: pipeline and overview", () => {
     expect(within(request).getByLabelText("Hotel: The Lake Pavilion")).toBeOnTheScreen();
     expect(within(request).getByLabelText("Guests: 300 guests")).toBeOnTheScreen();
     expect(within(request).getByLabelText("Rooms: 60 rooms")).toBeOnTheScreen();
+    // The services the client ticked (D-250), worded from their keys until the list answers.
+    expect(
+      within(request).getByLabelText(/^Help with: availability check, site visit$/i),
+    ).toBeOnTheScreen();
     expect(within(request).getByText("Is the lake lawn free on the 13th?")).toBeOnTheScreen();
   });
 });

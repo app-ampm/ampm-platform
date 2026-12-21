@@ -4,7 +4,7 @@ import { useToast } from "@ampm/ui";
 import { errorMessage } from "./consultancy-admin.form";
 import { FormCard } from "./consultancy-admin.form-widgets";
 import { proposalRequest } from "./proposal-draft";
-import { ProposalFields, useProposalDraft } from "./proposal-form-fields";
+import { PROPOSAL_NOT_READY, ProposalFields, useProposalDraft } from "./proposal-form-fields";
 
 /**
  * Staff drafts a new proposal (SA/HT). Both the client total and the internal total are entered (A-4) —
@@ -39,6 +39,7 @@ export function ProposalCreateForm({
       description="It starts as a draft. Enter both totals; the margin is worked out from them."
       submitLabel="Draft proposal"
       ready={request !== null}
+      notReadyHint={PROPOSAL_NOT_READY}
       pending={create.isPending}
       onSubmit={submit}
       onCancel={onDone}
