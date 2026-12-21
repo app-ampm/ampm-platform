@@ -23,7 +23,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 166 | 64 | 94 | 27 |
 | C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
-| D — Hotel consultancy | 6 | 74 | 28 | 69 | 3 |
+| D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1400** | **565** | **689** | **155** |
+| **Total** | **130** | **1402** | **565** | **689** | **155** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 485, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1096,11 +1096,12 @@ Created at stage: **Consultancy** · Default editor: HT; SA; PM (a); CO, CA for 
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `enquiry_id` (FK) | references hotel_enquiries |  | HT; SA; PM (a); CO, CA for client_feedback | CLIENT | At creation | — |
 | `hotel_id` (FK) | references hotels |  | HT; SA; PM (a); CO, CA for client_feedback | CLIENT | At creation | — |
-| `scheduled_at` | timestamp (UTC) |  | HT; PM (a) | CLIENT | At creation | Reminder to attendees; enquiry status visit_scheduled |
+| `scheduled_at` | timestamp (UTC) |  | HT; PM (a) | CLIENT | At creation | The client is told of a new day and reminded before it (D-265); enquiry status visit_scheduled |
 | `status` | one of the listed options | proposed, confirmed, completed, cancelled | HT; SA; PM (a); CO, CA for client_feedback | CLIENT | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
 | `attendees_text` | text, up to 10,000 characters |  | HT; SA; PM (a); CO, CA for client_feedback | CLIENT | Optional | — |
 | `outcome_internal` | text, up to 10,000 characters |  | HT; SA; PM (a); CO, CA for client_feedback | RESTRICTED-NOTES | Optional | — |
 | `client_feedback` | text, up to 10,000 characters |  | CO, CA | CLIENT | Optional | — |
+| `client_reminded_at` | timestamp (UTC); nullable; when the client was reminded of this day (D-265) |  | SYS | INTERNAL | System | Set when the reminder is sent; cleared when the day moves (D-265) |
 
 ### `hotel_proposals`
 
@@ -1149,8 +1150,9 @@ Created at stage: **Consultancy / booking** · Default editor: HT; SA; PM (a); F
 | `enquiry_id` (FK) | references hotel_enquiries |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | At creation | — |
 | `project_id` (FK) | references wedding_projects; nullable |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
 | `milestone_type` | one of the listed options | hold_placed, contract_sent, contract_signed, advance_paid, rooming_list_due, balance_due, confirmed | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | At creation | — |
-| `due_at` | timestamp (UTC) |  | HT; PM (a) | CLIENT | Optional | Overdue items appear on dashboards (SPEC §8) |
+| `due_at` | timestamp (UTC) |  | HT; PM (a) | CLIENT | Optional | The client is reminded before a step of theirs; overdue once the day is over in India (D-265) |
 | `completed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `client_reminded_at` | timestamp (UTC); nullable; when the client was reminded of this due date (D-265) |  | SYS | INTERNAL | System | Set when the reminder is sent; cleared when the due date moves (D-265) |
 | `status` | one of the listed options | pending, done, overdue, cancelled | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | At creation | done on the confirmed milestone enables enquiry status confirmed |
 | `amount` | numeric(14,2), 0 or more |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT when the client pays the hotel directly; confirm (Q4) | Optional | — |
 | `currency` | ISO 4217 code, default INR (A-16) |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |

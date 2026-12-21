@@ -1,19 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import type { HotelProposalDecision } from "@ampm/core";
 
-import { AppLogger } from "../../common/logger.service.js";
-import { NotificationService } from "../admin/notification/notification.service.js";
+import { NoticeSender, type NoticeSubject } from "../admin/notification/notice-sender.js";
 import {
   HOTEL_TEAM_ALERT_ROLES,
   StaffAlertRecipients,
 } from "../admin/notification/staff-alert-recipients.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
-
-/** The record a notice opens. */
-interface NoticeSubject {
-  readonly entityType: "hotel_enquiry" | "hotel_proposal";
-  readonly entityId: string;
-}
 
 const enquiry = (enquiryId: string): NoticeSubject => ({
   entityType: "hotel_enquiry",
@@ -27,15 +20,15 @@ const enquiry = (enquiryId: string): NoticeSubject => ({
  * shares reaches the client (D-250), an update AMPM writes them too (D-261), and a comment on its thread
  * the other side (D-228). In-app (a client's own also go by email, NotificationService), sent after the
  * change commits and best-effort: a queue failure is logged and never fails the change.
- * The client's status notices stay with EnquiryTransitionWriter.
+ * The client's status notices stay with EnquiryTransitionWriter, and what they hear of their visits and
+ * booking steps with BookingNotices (D-265).
  */
 @Injectable()
 export class EnquiryNotices {
   constructor(
-    private readonly notifications: NotificationService,
+    private readonly sender: NoticeSender,
     private readonly recipients: StaffAlertRecipients,
     private readonly enquiries: EnquiriesRepository,
-    private readonly logger: AppLogger,
   ) {}
 
   /**
@@ -110,27 +103,6 @@ export class EnquiryNotices {
     key: string,
     subject: NoticeSubject,
   ): Promise<void> {
-    try {
-      const ids = await recipientIds();
-      await Promise.all(
-        ids.map((recipientId) =>
-          this.notifications.queue({
-            recipientType: "user",
-            recipientId,
-            channel: "in_app",
-            eventType: key,
-            templateKey: key,
-            entityType: subject.entityType,
-            entityId: subject.entityId,
-          }),
-        ),
-      );
-    } catch (error) {
-      this.logger.warn("consultancy.enquiry.notice_failed", {
-        key,
-        entityId: subject.entityId,
-        error: String(error),
-      });
-    }
+    await this.sender.tell(recipientIds, key, subject, "consultancy.enquiry.notice_failed");
   }
 }

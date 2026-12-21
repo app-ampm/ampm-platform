@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import { indiaDate } from "@ampm/core";
 import { z } from "zod";
 
 import { AppLogger } from "../../common/logger.service.js";
@@ -80,12 +81,14 @@ export class MilestoneOverdueService implements OnModuleInit {
   }
 
   private async sweepDue(now: Date): Promise<{ due: number; marked: number; failed: number }> {
-    const due = await this.milestones.findDueMilestones(now);
+    // A due date is a day, and stands until that day is over in India (D-265).
+    const today = indiaDate(now);
+    const due = await this.milestones.findDueMilestones(today);
     let marked = 0;
     let failed = 0;
     for (const milestone of due) {
       try {
-        if (await this.surface(milestone, now)) marked += 1;
+        if (await this.surface(milestone, today)) marked += 1;
       } catch (error) {
         failed += 1;
         this.logger.warn("consultancy.milestone_overdue_failed", {
@@ -102,9 +105,9 @@ export class MilestoneOverdueService implements OnModuleInit {
    * winning, best-effort notifies the enquiry's assignee and emits `due` — a notice failure is logged, not
    * fatal, and never undoes the committed mark. Returns whether this call marked it.
    */
-  private async surface(milestone: DueMilestone, now: Date): Promise<boolean> {
+  private async surface(milestone: DueMilestone, today: Date): Promise<boolean> {
     const marked = await this.prisma.$transaction(async (tx) => {
-      if (!(await this.milestones.markOverdue(milestone.id, now, tx))) return false;
+      if (!(await this.milestones.markOverdue(milestone.id, today, tx))) return false;
       await this.audit.record(
         {
           action: "update",

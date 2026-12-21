@@ -17,6 +17,7 @@ import { EmailDeliveryService } from "./email-delivery.service.js";
 import { NotificationPreferencesController } from "./notification-preferences.controller.js";
 import { NotificationPreferencesRepository } from "./notification-preferences.repository.js";
 import { NotificationPreferencesService } from "./notification-preferences.service.js";
+import { NoticeSender } from "./notice-sender.js";
 import { NotificationController } from "./notification.controller.js";
 import { NotificationRepository, PrismaNotificationRepository } from "./notification.repository.js";
 import { NotificationService } from "./notification.service.js";
@@ -113,7 +114,8 @@ export function buildAdapters(
  * delivered as a readable row, every external channel sits behind the provider-neutral adapter (the
  * console stub, with email on SES/SMTP once EMAIL_PROVIDER=smtp). JobsModule and ConfigModule are
  * global, so JobQueue and ConfigService are available here. It also exports the one recipient query of
- * the staff alerts (StaffAlertRecipients, D-190 §4). Every principal reads their own in-app inbox at
+ * the staff alerts (StaffAlertRecipients, D-190 §4) and the one best-effort way to tell people of a change
+ * (NoticeSender, D-265). Every principal reads their own in-app inbox at
  * `/me/notifications` (OwnNotificationsController, D-209). Resend reports bounces and complaints at
  * `/notifications/webhooks/resend`, which feeds the suppression list the send job checks (D-213). A
  * phone registers for pushes at `/me/push-device` (D-245).
@@ -143,6 +145,7 @@ export function buildAdapters(
     PushDeviceService,
     PushReceiptsService,
     NotificationService,
+    NoticeSender,
     OwnNotificationsRepository,
     NotificationPreferencesRepository,
     NotificationPreferencesService,
@@ -152,6 +155,6 @@ export function buildAdapters(
     EmailDeliveryRepository,
     EmailDeliveryService,
   ],
-  exports: [NotificationService, StaffAlertRecipients],
+  exports: [NotificationService, NoticeSender, StaffAlertRecipients],
 })
 export class NotificationModule {}

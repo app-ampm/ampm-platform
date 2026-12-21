@@ -93,8 +93,28 @@ export class FakeNotificationRepository extends NotificationRepository {
     return { rows: [...this.rows.values()], nextCursor: null };
   }
 
-  async isChannelEnabled(userId: string, eventType: string, channel: string): Promise<boolean> {
-    return !this.disabled.has(`${userId}|${eventType}|${channel}`);
+  async isChannelEnabled(
+    userId: string,
+    eventTypes: readonly string[],
+    channel: string,
+  ): Promise<boolean> {
+    return !eventTypes.some((type) => this.disabled.has(`${userId}|${type}|${channel}`));
+  }
+
+  async toldSince(
+    userIds: readonly string[],
+    templateKey: string,
+    entityId: string,
+    since: Date,
+  ): Promise<ReadonlySet<string>> {
+    const told = [...this.rows.values()].filter(
+      (row) =>
+        userIds.includes(row.recipientId) &&
+        row.templateKey === templateKey &&
+        row.entityId === entityId &&
+        row.createdAt >= since,
+    );
+    return new Set(told.map((row) => row.recipientId));
   }
 
   async isWhatsappOptedIn(userId: string): Promise<boolean> {

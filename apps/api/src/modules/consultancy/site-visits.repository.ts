@@ -3,6 +3,7 @@ import type { SiteVisitListQuery } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma, type SiteVisitStatus } from "../../generated/prisma/client.js";
+import type { ReminderDue, ReminderWindow } from "./client-reminders.window.js";
 
 const SITE_VISIT_SELECT = {
   id: true,
@@ -29,6 +30,8 @@ export interface SiteVisitWriteData {
 
 export interface SiteVisitEditPatch {
   readonly scheduledAt?: Date;
+  /** Cleared when the day moves, so the client is reminded of the new one (D-265). */
+  readonly clientRemindedAt?: null;
   readonly attendeesText?: string | null;
   readonly outcomeInternal?: string | null;
 }
@@ -128,6 +131,29 @@ export class SiteVisitsRepository {
       where: { id },
       data: { clientFeedback, updatedBy: actorId },
     });
+  }
+
+  /** Confirmed visits in the window whose client has not been reminded, on a request still open (D-265). */
+  async dueReminders(window: ReminderWindow): Promise<ReminderDue[]> {
+    return this.prisma.siteVisit.findMany({
+      where: {
+        status: "confirmed",
+        clientRemindedAt: null,
+        deletedAt: null,
+        scheduledAt: { gte: window.from, lt: window.before },
+        enquiry: { deletedAt: null, status: { not: "closed" } },
+      },
+      select: { id: true, enquiryId: true },
+    });
+  }
+
+  /** Marks the reminder sent; false when another run marked it first, or the visit is no longer on. */
+  async claimReminder(id: string, now: Date): Promise<boolean> {
+    const { count } = await this.prisma.siteVisit.updateMany({
+      where: { id, status: "confirmed", clientRemindedAt: null },
+      data: { clientRemindedAt: now },
+    });
+    return count === 1;
   }
 
   private filters(query: SiteVisitListQuery): Prisma.SiteVisitWhereInput {

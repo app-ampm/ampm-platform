@@ -588,9 +588,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-05.3 Client-visible status changes notify the client
 - **Type and priority.** API integration, P2, Phase 1, automated.
-- **Steps.** Move the enquiry through `awaiting_hotel`, `response_received`, `visit_scheduled`, `proposal_received`.
-- **Expected.** One notification per transition to the client by their preferred channel; the timeline shows each change.
-- **References.** Flow 2; permission-matrix §8; AC-29.
+- **Steps.** Move the enquiry through `awaiting_hotel`, `response_received`, `visit_scheduled`, `proposal_received`. Add three booking milestones in a row and mark two done. Run the reminder job three days before a pending `advance_paid` milestone is due, twice.
+- **Expected.** One notification per transition to the client by their preferred channel; the timeline shows each change. One notice for the milestones added, one for those done, and one reminder; none for a milestone that is AMPM's or the hotel's to do.
+- **References.** Flow 2; permission-matrix §8; AC-29; D-265.
 
 #### AC-05.4 Preview as client equals the real client response
 - **Type and priority.** API integration, P1, Phase 1, automated.
@@ -601,9 +601,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-05.5 Site visit scheduling and client feedback
 - **Type and priority.** End to end, P2, Phase 1, automated.
-- **Steps.** Schedule a visit on TW-27; complete it with `outcome_internal`; submit feedback on CP-09 as CO.
-- **Expected.** Client sees date, status and their own feedback; `outcome_internal` absent; attendees reminded.
-- **References.** TW-27, CP-09.
+- **Steps.** Schedule a visit on TW-27; confirm it; move it to another day; run the reminder job the day before, twice; complete it with `outcome_internal`; submit feedback on CP-09 as CO. Record a visit whose day is already over.
+- **Expected.** Client sees date, status and their own feedback; `outcome_internal` absent; each client login has one notice for the visit planned, confirmed and moved, and one reminder; none for the visit completed or already over.
+- **References.** TW-27, CP-09; D-265.
 
 #### AC-05.6 Confirmed requires a done confirmed milestone and a signed contract
 - **Type and priority.** API integration, P1, Phase 1, automated.

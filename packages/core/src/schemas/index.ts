@@ -40,6 +40,7 @@ export * from "./subscriptions";
 // Payments (payments.ts): the finance ledger (`paymentFinanceView` + list/page), the client receipt and
 // the manual-payment request.
 export * from "./payments";
+export * from "./client-booking-notices"; // when a client hears of visits and booking steps (D-265)
 export * from "./payment-reconciliation"; // TW-80 settlement lines and what reconciliation found (D-239)
 // The client's own plan and payment history (portal-plan.ts, CP-01 and CP-11, D-217).
 export * from "./portal-plan";

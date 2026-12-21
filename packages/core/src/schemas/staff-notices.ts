@@ -134,6 +134,12 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "account",
     "beside",
   ),
+  "agreement.accepted": say(
+    "A client accepted an agreement",
+    "Open the client to activate it.",
+    "account",
+    "beside",
+  ),
   "client_account.suspended.sales": say(
     "Your client's account was suspended",
     "Open the client to see the reason.",

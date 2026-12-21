@@ -141,6 +141,8 @@ describe("noticeIcon", () => {
     expect(noticeIcon("enquiry.status_changed")).toBe("hotel");
     expect(noticeIcon("proposal.shared")).toBe("file");
     expect(noticeIcon("agreement.sent")).toBe("handshake");
+    expect(noticeIcon("visit.confirmed")).toBe("calendar-check");
+    expect(noticeIcon("booking.step_added")).toBe("list-checks");
     expect(noticeIcon("subscription.expiring")).toBe("wallet");
     expect(noticeIcon("something.else")).toBe("bell");
   });

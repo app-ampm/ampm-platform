@@ -2705,15 +2705,17 @@ model HotelEnquiryEvent {
 /// (INTERNAL) and `outcome_internal` (RESTRICTED-NOTES) are ABSENT from the client view, never a
 /// hide-flag — and never reach a client/guest/demo principal. Standard columns per data.md §1.
 model SiteVisit {
-  id              String          @id @default(uuid(7)) @db.Uuid
-  enquiryId       String          @map("enquiry_id") @db.Uuid
+  id               String          @id @default(uuid(7)) @db.Uuid
+  enquiryId        String          @map("enquiry_id") @db.Uuid
   /// The enquiry's hotel (Module C); a plain column, no Prisma relation (cross-module).
-  hotelId         String          @map("hotel_id") @db.Uuid
-  scheduledAt     DateTime        @map("scheduled_at") @db.Timestamptz(6)
-  status          SiteVisitStatus @default(proposed)
-  attendeesText   String?         @map("attendees_text") @db.Text
-  outcomeInternal String?         @map("outcome_internal") @db.Text
-  clientFeedback  String?         @map("client_feedback") @db.Text
+  hotelId          String          @map("hotel_id") @db.Uuid
+  scheduledAt      DateTime        @map("scheduled_at") @db.Timestamptz(6)
+  status           SiteVisitStatus @default(proposed)
+  attendeesText    String?         @map("attendees_text") @db.Text
+  outcomeInternal  String?         @map("outcome_internal") @db.Text
+  clientFeedback   String?         @map("client_feedback") @db.Text
+  /// When the client was reminded of this day (D-265); null until then, and again when the day moves.
+  clientRemindedAt DateTime?       @map("client_reminded_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -2810,19 +2812,21 @@ model HotelProposalLine {
 /// `contract_id` (Module G) and `document_id` (Module N) are plain columns until those modules land.
 /// Standard columns per data.md §1.
 model BookingMilestone {
-  id            String                 @id @default(uuid(7)) @db.Uuid
-  enquiryId     String                 @map("enquiry_id") @db.Uuid
-  projectId     String?                @map("project_id") @db.Uuid
-  milestoneType BookingMilestoneType   @map("milestone_type")
-  status        BookingMilestoneStatus @default(pending)
-  dueAt         DateTime?              @map("due_at") @db.Timestamptz(6)
-  completedAt   DateTime?              @map("completed_at") @db.Timestamptz(6)
-  amount        Decimal?               @db.Decimal(14, 2)
-  currency      String?                @db.VarChar(3)
+  id               String                 @id @default(uuid(7)) @db.Uuid
+  enquiryId        String                 @map("enquiry_id") @db.Uuid
+  projectId        String?                @map("project_id") @db.Uuid
+  milestoneType    BookingMilestoneType   @map("milestone_type")
+  status           BookingMilestoneStatus @default(pending)
+  dueAt            DateTime?              @map("due_at") @db.Timestamptz(6)
+  completedAt      DateTime?              @map("completed_at") @db.Timestamptz(6)
+  /// When the client was reminded of this due date (D-265); null until then, and again when it moves.
+  clientRemindedAt DateTime?              @map("client_reminded_at") @db.Timestamptz(6)
+  amount           Decimal?               @db.Decimal(14, 2)
+  currency         String?                @db.VarChar(3)
   /// Gains its FK when contracts (module G) land; a plain column meanwhile (brief §2.3).
-  contractId    String?                @map("contract_id") @db.Uuid
+  contractId       String?                @map("contract_id") @db.Uuid
   /// Gains its FK when the documents service (module N) lands; a plain column meanwhile.
-  documentId    String?                @map("document_id") @db.Uuid
+  documentId       String?                @map("document_id") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

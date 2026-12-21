@@ -51,6 +51,14 @@ describe("ruleGroups", () => {
     expect(valueOf("hotel_form.policy", { replyTo: null }, "replyTo")).toBe("Not set");
   });
 
+  it("says a reminder that is turned off never goes", () => {
+    const reminders = { visitReminderDays: 0, stepReminderDays: 3, stepsTogetherMinutes: 60 };
+    const said = (path: string) => valueOf("consultancy.client_notices", reminders, path);
+    expect(said("visitReminderDays")).toBe("Never");
+    expect(said("stepReminderDays")).toBe("3 days before");
+    expect(said("stepsTogetherMinutes")).toBe("1 hour");
+  });
+
   it("names a field as the page does", () => {
     expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
     expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");

@@ -5,6 +5,7 @@ import {
   daysBefore,
   duration,
   howMany,
+  neverAtZero,
   switchesOn,
   text,
   yesNo,
@@ -143,6 +144,30 @@ export const MESSAGE_RULES: readonly RuleWords[] = [
     name: "Questions for a new lead",
     note: "You change them in Lists",
     show: howMany("question", "questions"),
+  },
+  {
+    group: "messages",
+    setting: "consultancy.client_notices",
+    path: "visitReminderDays",
+    name: "We remind a client of a hotel visit",
+    note: "Only a confirmed visit",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "messages",
+    setting: "consultancy.client_notices",
+    path: "stepReminderDays",
+    name: "We remind a client of a booking step",
+    note: "Signing, paying and the rooming list",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "messages",
+    setting: "consultancy.client_notices",
+    path: "stepsTogetherMinutes",
+    name: "Booking steps share one message for",
+    note: "Steps added, or done, close together",
+    show: neverAtZero(duration),
   },
 ];
 

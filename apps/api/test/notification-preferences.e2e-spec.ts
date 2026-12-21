@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { WHATSAPP_CONSENT_NOTICE } from "@ampm/core";
+import { topicsFor, WHATSAPP_CONSENT_NOTICE } from "@ampm/core";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -116,14 +116,10 @@ describe("Notification preferences (e2e)", () => {
     const rows = await prisma.notificationPreference.findMany({
       where: { userId: users[CLIENT], channel: "email" },
     });
-    expect(rows.map((row) => row.eventType).sort()).toEqual([
-      "enquiry.confirmed",
-      "enquiry.opened_for_you",
-      "enquiry.status_changed",
-      "enquiry.updated",
-      "proposal.comment_from_ampm",
-      "proposal.shared",
-    ]);
+    const requests = topicsFor("client").find((topic) => topic.key === "requests");
+    expect(rows.map((row) => row.eventType).sort()).toEqual(
+      [...(requests?.eventTypes ?? [])].sort(),
+    );
 
     expect((await setTopic(CLIENT, "plan", { channel: "in_app", enabled: false })).status).toBe(
       409,

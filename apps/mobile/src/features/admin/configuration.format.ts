@@ -60,6 +60,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     label: "Services a client pays for",
     description: "Each of these needs an agreement with the client before you start.",
   },
+  "consultancy.client_notices": {
+    label: "Reminders to a client",
+    description:
+      "How early AMPM reminds a client of a hotel visit or a booking step, and how long new steps share one message.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

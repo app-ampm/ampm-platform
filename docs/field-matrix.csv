@@ -626,11 +626,12 @@ D,hotel_enquiry_events,Consultancy,document_id,uuid,FK,,references see data mode
 D,site_visits,Consultancy,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 D,site_visits,Consultancy,enquiry_id,uuid,FK,,references hotel_enquiries,"HT; SA; PM (a); CO, CA for client_feedback",CLIENT,At creation,—,
 D,site_visits,Consultancy,hotel_id,uuid,FK,,references hotels,"HT; SA; PM (a); CO, CA for client_feedback",CLIENT,At creation,—,
-D,site_visits,Consultancy,scheduled_at,datetime,,,timestamp (UTC),HT; PM (a),CLIENT,At creation,Reminder to attendees; enquiry status visit_scheduled,
+D,site_visits,Consultancy,scheduled_at,datetime,,,timestamp (UTC),HT; PM (a),CLIENT,At creation,The client is told of a new day and reminded before it (D-265); enquiry status visit_scheduled,
 D,site_visits,Consultancy,status,string,,"proposed, confirmed, completed, cancelled",one of the listed options,"HT; SA; PM (a); CO, CA for client_feedback",CLIENT,At creation,Transitions per permission-matrix §7; each transition audited; notifications per §8,
 D,site_visits,Consultancy,attendees_text,text,,,"text, up to 10,000 characters","HT; SA; PM (a); CO, CA for client_feedback",CLIENT,Optional,—,
 D,site_visits,Consultancy,outcome_internal,text,,,"text, up to 10,000 characters","HT; SA; PM (a); CO, CA for client_feedback",RESTRICTED-NOTES,Optional,—,
 D,site_visits,Consultancy,client_feedback,text,,,"text, up to 10,000 characters","CO, CA",CLIENT,Optional,—,
+D,site_visits,Consultancy,client_reminded_at,datetime,,,timestamp (UTC); nullable; when the client was reminded of this day (D-265),SYS,INTERNAL,System,Set when the reminder is sent; cleared when the day moves (D-265),
 D,hotel_proposals,Consultancy,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,"A-4 (Q4), P-3 (Q4)"
 D,hotel_proposals,Consultancy,enquiry_id,uuid,FK,,references hotel_enquiries,HT; SA; PM (a),CLIENT when shared,At creation,—,"A-4 (Q4), P-3 (Q4)"
 D,hotel_proposals,Consultancy,hotel_id,uuid,FK,,references hotels,HT; SA; PM (a),CLIENT when shared,At creation,—,"A-4 (Q4), P-3 (Q4)"
@@ -658,8 +659,9 @@ D,booking_milestones,Consultancy / booking,id,uuid,PK,,"UUID v7, generated",SYS,
 D,booking_milestones,Consultancy / booking,enquiry_id,uuid,FK,,references hotel_enquiries,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,At creation,—,A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,project_id,uuid,FK,,references wedding_projects; nullable,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,Optional,—,A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,milestone_type,string,,"hold_placed, contract_sent, contract_signed, advance_paid, rooming_list_due, balance_due, confirmed",one of the listed options,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,At creation,—,A-4 (Q4) for amounts
-D,booking_milestones,Consultancy / booking,due_at,datetime,,,timestamp (UTC),HT; PM (a),CLIENT,Optional,Overdue items appear on dashboards (SPEC §8),A-4 (Q4) for amounts
+D,booking_milestones,Consultancy / booking,due_at,datetime,,,timestamp (UTC),HT; PM (a),CLIENT,Optional,The client is reminded before a step of theirs; overdue once the day is over in India (D-265),A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,completed_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,A-4 (Q4) for amounts
+D,booking_milestones,Consultancy / booking,client_reminded_at,datetime,,,timestamp (UTC); nullable; when the client was reminded of this due date (D-265),SYS,INTERNAL,System,Set when the reminder is sent; cleared when the due date moves (D-265),A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,status,string,,"pending, done, overdue, cancelled",one of the listed options,HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,At creation,done on the confirmed milestone enables enquiry status confirmed,A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,amount,decimal,,,"numeric(14,2), 0 or more",HT; SA; PM (a); FA for amounts and paid milestones,CLIENT when the client pays the hotel directly; confirm (Q4),Optional,—,A-4 (Q4) for amounts
 D,booking_milestones,Consultancy / booking,currency,string,,,"ISO 4217 code, default INR (A-16)",HT; SA; PM (a); FA for amounts and paid milestones,CLIENT,Optional,—,A-4 (Q4) for amounts

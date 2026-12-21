@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
+import { consultancyClientNotices } from "./client-booking-notices.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
 import { legalVersions } from "./legal-consent.js";
 import { reconciliationPolicy } from "./payment-reconciliation.js";
@@ -248,6 +249,8 @@ export const CONFIG_REGISTRY = {
   "crm.lead_questionnaire": entry(leadQuestionnaireTemplate, LEAD_QUESTIONNAIRE_BASELINE),
   // D-239: when a captured payment counts as not settled, and how far back each run looks (TW-80).
   "finance.reconciliation": entry(reconciliationPolicy, reconciliationPolicy.parse({})),
+  // D-265: how long before a visit or a booking step the client is reminded, and which steps make one notice.
+  "consultancy.client_notices": entry(consultancyClientNotices, consultancyClientNotices.parse({})),
 };
 
 /** A known configuration key. */

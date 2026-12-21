@@ -67,8 +67,19 @@ export abstract class NotificationRepository {
     limit: number,
     cursor?: string,
   ): Promise<NotificationPage>;
-  /** A user's channel preference; the default is enabled, so only a row set to `false` suppresses. */
-  abstract isChannelEnabled(userId: string, eventType: string, channel: string): Promise<boolean>;
+  /** A user's channel preference for a topic's event types: on, unless one of them was turned off. */
+  abstract isChannelEnabled(
+    userId: string,
+    eventTypes: readonly string[],
+    channel: string,
+  ): Promise<boolean>;
+  /** Which of these users were sent this notice about this record since `since`, on any channel. */
+  abstract toldSince(
+    userIds: readonly string[],
+    templateKey: string,
+    entityId: string,
+    since: Date,
+  ): Promise<ReadonlySet<string>>;
   /** Whether the user has opted in to WhatsApp (U-10, D-211). */
   abstract isWhatsappOptedIn(userId: string): Promise<boolean>;
   /** The recipient user's email, for the email channel's delivery address; null if there is none. */
@@ -154,11 +165,36 @@ export class PrismaNotificationRepository extends NotificationRepository {
     return { rows: page, nextCursor: hasMore ? (page[page.length - 1]?.id ?? null) : null };
   }
 
-  async isChannelEnabled(userId: string, eventType: string, channel: string): Promise<boolean> {
-    const preference = await this.prisma.notificationPreference.findUnique({
-      where: { userId_eventType_channel: { userId, eventType, channel } },
+  async isChannelEnabled(
+    userId: string,
+    eventTypes: readonly string[],
+    channel: string,
+  ): Promise<boolean> {
+    const turnedOff = await this.prisma.notificationPreference.findFirst({
+      where: { userId, eventType: { in: [...eventTypes] }, channel, enabled: false },
+      select: { id: true },
     });
-    return preference ? preference.enabled : true;
+    return turnedOff === null;
+  }
+
+  async toldSince(
+    userIds: readonly string[],
+    templateKey: string,
+    entityId: string,
+    since: Date,
+  ): Promise<ReadonlySet<string>> {
+    const rows = await this.prisma.notification.findMany({
+      where: {
+        recipientType: "user",
+        recipientId: { in: [...userIds] },
+        templateKey,
+        entityId,
+        createdAt: { gte: since },
+      },
+      select: { recipientId: true },
+      distinct: ["recipientId"],
+    });
+    return new Set(rows.map((row) => row.recipientId));
   }
 
   async isWhatsappOptedIn(userId: string): Promise<boolean> {

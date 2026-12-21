@@ -5,6 +5,7 @@ import {
   clientAccountExists,
   findAccountClientUserIds,
   findAccountIdForUser,
+  findAccountSalesUserIds,
 } from "../../../db/account-lookup.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import {
@@ -93,6 +94,11 @@ export class ServiceAgreementsRepository {
   /** The client users (portal logins) on an account, for the entitlement-cache bust + a status notice. */
   async accountClientUserIds(accountId: string): Promise<string[]> {
     return findAccountClientUserIds(this.prisma, accountId);
+  }
+
+  /** The Sales users an account's agreements belong to (Flow 12's rule), for a notice to them. */
+  async accountSalesUserIds(accountId: string): Promise<string[]> {
+    return findAccountSalesUserIds(this.prisma, accountId);
   }
 
   /** Whether a live (non-soft-deleted) client account exists, so a create with a bad `account_id` is a

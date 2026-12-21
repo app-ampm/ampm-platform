@@ -15,6 +15,10 @@ export function count(one: string, many: string, after = "") {
 
 export const days = count("day", "days");
 export const daysBefore = count("day", "days", " before");
+/** A reminder or a grouping that 0 turns off: "Never", or the value as `show` says it. */
+export function neverAtZero(show: (value: unknown) => string) {
+  return (value: unknown): string => (value === 0 ? "Never" : show(value));
+}
 export const yesNo = (value: unknown): string => (value === true ? "Yes" : "No");
 export const text = (value: unknown): string =>
   typeof value === "string" && value.length > 0 ? value : NOT_SET;

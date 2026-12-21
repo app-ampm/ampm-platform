@@ -23,6 +23,13 @@ describe("recipientChannel (D-211)", () => {
     expect(await recipientChannel(notice(), repo)).toBeNull();
   });
 
+  it("keeps a notice added to a topic later off for someone who turned the topic off (D-265)", async () => {
+    const repo = new FakeNotificationRepository();
+    repo.disabled.add(`${USER}|enquiry.status_changed|in_app`);
+    expect(await recipientChannel(notice({ eventType: "visit.confirmed" }), repo)).toBeNull();
+    expect(await recipientChannel(notice({ eventType: "agreement.sent" }), repo)).toBe("in_app");
+  });
+
   it("sends a mandatory topic's notice whatever a stored preference says", async () => {
     const repo = new FakeNotificationRepository();
     repo.disabled.add(`${USER}|subscription.expired|in_app`);

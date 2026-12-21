@@ -93,6 +93,7 @@ export {
   formatMoment,
   formatShortDay,
   hasDayPassed,
+  indiaDate,
   indiaDay,
   relativeDay,
   formatShortDayRange,

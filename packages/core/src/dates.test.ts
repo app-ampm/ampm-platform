@@ -8,6 +8,7 @@ import {
   formatMoment,
   formatShortDay,
   hasDayPassed,
+  indiaDate,
   indiaDay,
   relativeDay,
   type DateFormatOptions,
@@ -152,6 +153,16 @@ describe("indiaDay", () => {
 
   it("reads a day picked on a form, sent as midnight UTC, as that same day", () => {
     expect(indiaDay(new Date("2026-12-31T00:00:00.000Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("indiaDate", () => {
+  it("is today in India, or a day after it, as a picked day is stored", () => {
+    const lastMinute = new Date("2026-12-31T18:29:59.000Z");
+    const midnight = new Date("2026-12-31T18:30:00.000Z");
+    expect(indiaDate(lastMinute)).toEqual(new Date("2026-12-31T00:00:00.000Z"));
+    expect(indiaDate(midnight)).toEqual(new Date("2027-01-01T00:00:00.000Z"));
+    expect(indiaDate(midnight, 31)).toEqual(new Date("2027-02-01T00:00:00.000Z"));
   });
 });
 
