@@ -2,6 +2,7 @@
   "expo": {
     "name": "AMPM",
     "slug": "ampm",
+    "owner": "appampms-team",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
@@ -51,6 +52,11 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0E1534"
+    "backgroundColor": "#0E1534",
+    "extra": {
+      "eas": {
+        "projectId": "12e09a54-20c5-47bf-9133-d6af1319bfd4"
+      }
+    }
   }
 }
