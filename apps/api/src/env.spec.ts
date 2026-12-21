@@ -20,7 +20,8 @@ const prodValid = {
   BOT_CHECK_URL: "https://challenges.cloudflare.com/turnstile/v0/siteverify",
   BOT_CHECK_SECRET: "bot-secret",
   PAYMENT_PROVIDER: "razorpay",
-  RAZORPAY_KEY_ID: "rzp_test_key",
+  // A live key id, built at run time: production refuses a test key without the allowance (D-247).
+  RAZORPAY_KEY_ID: ["rzp", "live", "key"].join("_"),
   RAZORPAY_KEY_SECRET: "rzp-key-secret",
   RAZORPAY_WEBHOOK_SECRET: "rzp-webhook-secret",
   STORAGE_PROVIDER: "s3",

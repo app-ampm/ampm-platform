@@ -72,6 +72,12 @@ fi
   die "$OVR lacks 'PUBLIC_SITE_URL: https://<the website>' (not localhost) in every block that sets it: copy it from deploy/app-ampmverse/compose.production-box.example.yml"
 AMPM_PROD_SECRETS="$SECRETS" bash deploy/app-ampmverse/prod-secrets.sh check ||
   die "secrets incomplete: set the missing keys with deploy/app-ampmverse/prod-secrets.sh set"
+# Production refuses a Razorpay test key unless the override allows it before launch (D-247): stop here,
+# not at the health gate after the build and the migration. Reads only the key's prefix.
+if grep -Eq '^RAZORPAY_KEY_ID=["'\'']?rzp_test_' "$SECRETS/app.env" &&
+  ! grep -Eq '^[[:space:]]+RAZORPAY_TEST_MODE_ALLOWED:[[:space:]]*"true"[[:space:]]*(#.*)?$' "$OVR"; then
+  die "app.env holds a Razorpay test key: set the live keys, or before launch add 'RAZORPAY_TEST_MODE_ALLOWED: \"true\"' to $OVR (see deploy/app-ampmverse/compose.production-box.example.yml)"
+fi
 free_gb="$(df -BG --output=avail / | tail -1 | tr -dc 0-9)"
 if ((free_gb < 15)); then
   log "only ${free_gb}G free: pruning dangling Docker build cache (never volumes or images in use)"

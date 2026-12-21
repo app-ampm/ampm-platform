@@ -27,12 +27,14 @@ import { PermissionSetsModule } from "./modules/admin/permission-sets/permission
 import { RolesModule } from "./modules/admin/roles/roles.module.js";
 import { StaffUsersModule } from "./modules/admin/staff-users/staff-users.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
+import { MetricsModule } from "./modules/metrics/metrics.module.js";
 import { SpikeModule } from "./modules/spike/spike.module.js";
 import { AuditModule } from "./policy/audit.module.js";
 import { PolicyModule } from "./policy/policy.module.js";
 
 @Module({
-  // SpikeModule is the sprint 2 offline spike (build-plan §11.4); remove it when the real records land.
+  // SpikeModule is the sprint 2 offline spike (build-plan §11.4): refused in production (D-247), removed
+  // when the real records land.
   imports: [
     PlatformModule,
     DbModule,
@@ -42,6 +44,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     StorageModule,
     PolicyModule,
     HealthModule,
+    MetricsModule,
     AdminModule,
     AuthModule,
     NotificationModule,

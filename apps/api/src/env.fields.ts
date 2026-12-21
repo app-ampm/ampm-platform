@@ -165,6 +165,15 @@ export const fields = z.object({
   RAZORPAY_KEY_SECRET: z.string().min(1).optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().min(1).optional(),
   /**
+   * Lets production run on a Razorpay test key (`rzp_test_`) before launch, while AMPM has no live keys
+   * (D-247): test cards only, no money moves. Off by default, so a test key is refused in production;
+   * the API warns at every start while it is on. Remove it with the live keys at launch.
+   */
+  RAZORPAY_TEST_MODE_ALLOWED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+  /**
    * Media object store (feature 9.3, AC-20). `local` writes under STORAGE_LOCAL_DIR and signs 15-minute
    * download URLs with MEDIA_SIGNING_SECRET (media's own key, security.md three-key rule) — development
    * and staging only; production is refused below (the C1 pattern). `s3` is the Mumbai bucket + CDN,
@@ -193,6 +202,12 @@ export const fields = z.object({
   CLAMAV_HOST: z.string().min(1).optional(),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   CLAMAV_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
+  /**
+   * The port of the API's Prometheus metrics (D-247), a listener of its own beside PORT so the public
+   * proxy, which forwards PORT only, never reaches it. Unset: no metrics listener (development, tests
+   * and the worker). The Compose files set 9464 for the api service.
+   */
+  METRICS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
 });
 
 export type EnvFields = z.infer<typeof fields>;

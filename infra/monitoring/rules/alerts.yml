@@ -141,8 +141,8 @@ groups:
         for: 10m
         labels: { severity: warning }
         annotations:
-          summary: "Outbound webhook deliveries are failing"
-          description: "{{ $value }} webhook delivery failures in 15m (ampm_webhook_failures_total)."
+          summary: "Incoming webhook events are failing to process"
+          description: "{{ $value }} webhook events (payments, email delivery) failed in 15m (ampm_webhook_failures_total)."
           runbook: "infra/runbooks/monitoring.md#webhookfailureshigh"
 
   # The hotel information form (Slice 14, D-201; plan §4.10), from the db-metrics counters. The worker

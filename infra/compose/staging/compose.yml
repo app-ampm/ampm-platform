@@ -153,6 +153,8 @@ services:
     stop_grace_period: 30s
     environment:
       NODE_ENV: production
+      # Prometheus metrics on a port of their own (D-247): on the Compose network only, never published.
+      METRICS_PORT: "9464"
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

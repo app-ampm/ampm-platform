@@ -54,6 +54,8 @@ x-prod-env: &prod-env
   # Razorpay: the key id, key secret and webhook secret come from app.env. They hold the TEST keys until
   # AMPM starts selling (test cards only, no money moves); going live replaces all three there.
   PAYMENT_PROVIDER: razorpay
+  # Production refuses a test key without this (D-247). Before launch only: delete it with the test keys.
+  RAZORPAY_TEST_MODE_ALLOWED: "true"
   # Local media on a persistent, backed-up host directory (D-106); MEDIA_SIGNING_SECRET is in app.env.
   STORAGE_PROVIDER: local
   STORAGE_LOCAL_DIR: /data/storage

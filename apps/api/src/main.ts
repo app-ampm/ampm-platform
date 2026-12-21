@@ -3,7 +3,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { AppModule } from "./app.module.js";
 import { AppLogger } from "./common/logger.service.js";
-import { ENV, type Env } from "./env.js";
+import { ENV, isRazorpayTestKey, type Env } from "./env.js";
 import { configureHttp, corsOptions, HTTP_APP_OPTIONS } from "./http.setup.js";
 import { configureSockets } from "./socket.setup.js";
 
@@ -30,6 +30,12 @@ async function bootstrap(): Promise<void> {
     identityProvider: env.IDENTITY_PROVIDER,
     nodeEnv: env.NODE_ENV,
   });
+  // Allowed only before launch (D-247): say so at every start, so it is not forgotten.
+  if (env.NODE_ENV === "production" && isRazorpayTestKey(env)) {
+    logger.warn("payments.test_mode", {
+      reason: "RAZORPAY_TEST_MODE_ALLOWED is on: test cards only",
+    });
+  }
 }
 
 await bootstrap();

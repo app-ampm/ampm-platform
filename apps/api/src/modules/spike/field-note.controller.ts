@@ -1,4 +1,4 @@
-import { Controller, Get, Post } from "@nestjs/common";
+import { Controller, Get, Post, UseGuards } from "@nestjs/common";
 import {
   fieldNoteUpsert,
   uuid,
@@ -18,6 +18,7 @@ import {
   RequirePermission,
 } from "../../policy/decorators.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { NotInProductionGuard } from "./not-in-production.guard.js";
 import { FieldNoteService } from "./field-note.service.js";
 
 const projectParams = z.object({ projectId: uuid });
@@ -30,9 +31,10 @@ type ProjectParams = z.infer<typeof projectParams>;
  * an assigned wedding — offline.md's example of a write that must work with no signal); the service
  * asks for the update key before a write changes a note that exists. The project
  * id and the body are validated at the edge (api.md) by the Zod decorators; a bad value is the
- * typed validation_failed error AppErrorFilter answers as a 400. Removed when the real operational records
- * arrive.
+ * typed validation_failed error AppErrorFilter answers as a 400. In production it answers 404 (D-247);
+ * removed when the real operational records arrive.
  */
+@UseGuards(NotInProductionGuard)
 @Controller("spike/projects/:projectId/field-notes")
 export class FieldNoteController {
   constructor(private readonly notes: FieldNoteService) {}
