@@ -27,7 +27,7 @@ export type PaymentErrors = {
 /** What is wrong with the day the payment was received; nothing for a blank, which means now. */
 function paidAtError(paidAt: string, now: Date): string | undefined {
   if (paidAt === "") return undefined;
-  if (!isIsoDate(paidAt)) return "Enter the date as YYYY-MM-DD";
+  if (!isIsoDate(paidAt)) return "Enter a whole date, like 12 Feb 2027";
   return paidAt > indiaDay(now)
     ? "This day hasn't come yet. Enter today or an earlier day."
     : undefined;
@@ -51,4 +51,14 @@ export function buildPaymentBody(draft: PaymentDraft): ManualPaymentRequest {
 
 export function hasPaymentErrors(errors: PaymentErrors): boolean {
   return errors.reference !== undefined || errors.paidAt !== undefined;
+}
+
+/**
+ * A reason staff give for pausing an account or changing a plan, 3 to 255 characters as the server
+ * asks; the message, or undefined when it is fine.
+ */
+export function reasonError(reason: string): string | undefined {
+  const length = reason.trim().length;
+  if (length < 3) return "Give a reason of at least 3 characters.";
+  return length > 255 ? "Keep the reason under 255 characters." : undefined;
 }

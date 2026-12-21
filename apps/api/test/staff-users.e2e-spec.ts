@@ -24,6 +24,7 @@ describe("Staff users (e2e)", () => {
       select: { id: true },
     });
     for (const user of users) {
+      await prisma.notification.deleteMany({ where: { recipientId: user.id } });
       await prisma.authToken.deleteMany({ where: { userId: user.id } });
       await prisma.session.deleteMany({ where: { userId: user.id } });
       await prisma.userRole.deleteMany({ where: { userId: user.id } });
@@ -133,6 +134,57 @@ describe("Staff users (e2e)", () => {
     expect(sessions.length).toBeGreaterThan(0);
     expect(sessions.every((s) => s.revokedAt !== null)).toBe(true);
     await http().get("/me").set("authorization", token).expect(401);
+  });
+
+  it("corrects a sign-in email: the old invite dies, a taken one is refused, an active one signs out", async () => {
+    const admin = await sa();
+    const created = await http()
+      .post("/admin/staff-users")
+      .set("authorization", admin)
+      .send({ name: "Tara Typo", email: `typo${DOMAIN}` })
+      .expect(201);
+    const id: string = created.body.data.id;
+    const edit = (body: Record<string, unknown>, status: number, as = admin) =>
+      http().patch(`/admin/staff-users/${id}`).set("authorization", as).send(body).expect(status);
+
+    await edit({ email: `pm-made${DOMAIN}` }, 403, `Bearer ${await mint("local:pm")}`);
+    await edit({ email: "not an email" }, 400);
+    const fixed = await edit({ email: `tara${DOMAIN}`, phone: "+919800000001" }, 200);
+    expect(fixed.body.data).toMatchObject({
+      email: `tara${DOMAIN}`,
+      phone: "+919800000001",
+      status: "invited",
+    });
+    const invites = await prisma.authToken.findMany({ where: { userId: id, purpose: "invite" } });
+    expect(invites).toHaveLength(2);
+    expect(invites.filter((invite) => invite.usedAt === null)).toHaveLength(1);
+
+    const subject = "local:staff-email-e2e";
+    const colleague = await prisma.user.create({
+      data: {
+        userType: "staff",
+        name: "Esha Email",
+        email: `esha${DOMAIN}`,
+        status: "active",
+        identitySubject: subject,
+      },
+    });
+    // Taken whatever the capitals: sign-in ignores them, and would match two people and let in neither.
+    await edit({ email: `ESHA${DOMAIN}` }, 409);
+    await edit({ email: `TARA${DOMAIN}` }, 200);
+    const token = `Bearer ${await mint(subject)}`;
+    await http().get("/me").set("authorization", token).expect(200);
+    await http()
+      .patch(`/admin/staff-users/${colleague.id}`)
+      .set("authorization", admin)
+      .send({ email: `esha.rao${DOMAIN}` })
+      .expect(200);
+    const sessions = await prisma.session.findMany({ where: { userId: colleague.id } });
+    expect(sessions.map((session) => session.revokedReason)).toEqual(["email_changed"]);
+    const told = await prisma.notification.findFirst({
+      where: { recipientId: colleague.id, templateKey: "auth.email_changed" },
+    });
+    expect(told?.channel).toBe("email");
   });
 
   it("locks out a soft-deleted user", async () => {

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import type { AuditEventView } from "@ampm/core";
-import { Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Sheet, Stack, Text } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 
@@ -51,21 +51,42 @@ export interface AuditEventDetailSheetProps {
   readonly event: AuditEventView | null;
   readonly people: AuditPeople;
   readonly onClose: () => void;
+  /** Shows everything this person did; not offered for what AMPM did by itself. */
+  readonly onPerson: (userId: string) => void;
 }
 
 /**
  * One line of the history in full: when, who, which record, the address it came from, and the record
- * before and after.
+ * before and after. A person's line leads to everything else they did, which is how to follow a client or
+ * a colleague who has left: neither is in the team's list of names.
  *
- *   <AuditEventDetailSheet event={selected} people={people} onClose={close} />
+ *   <AuditEventDetailSheet event={selected} people={people} onClose={close} onPerson={narrowTo} />
  */
-export function AuditEventDetailSheet({ event, people, onClose }: AuditEventDetailSheetProps) {
+export function AuditEventDetailSheet({
+  event,
+  people,
+  onClose,
+  onPerson,
+}: AuditEventDetailSheetProps) {
+  const personId = event?.actorUserId ?? null;
   return (
     <Sheet
       open={event !== null}
       onClose={onClose}
       title={event ? auditDeed(event) : "History"}
       size="full"
+      footer={
+        personId ? (
+          <Button
+            variant="secondary"
+            fullWidth
+            onPress={() => onPerson(personId)}
+            testID="audit-event-person"
+          >
+            {personId === people.me ? "See everything you did" : "See everything they did"}
+          </Button>
+        ) : undefined
+      }
       testID="audit-event-detail"
     >
       {event ? (

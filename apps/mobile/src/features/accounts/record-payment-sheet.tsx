@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useRecordPayment } from "@ampm/api-client";
-import { isAppError } from "@ampm/core";
+import { indiaDay, isAppError } from "@ampm/core";
 import { Button, DateInput, FilterChip, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { PAYMENT_METHODS, paymentMethodLabel, type ManualPaymentMethod } from "./accounts.format";
@@ -122,6 +122,7 @@ function PaymentFields({
         label="Received on"
         value={draft.paidAt}
         onChange={(paidAt) => patch({ paidAt })}
+        latest={indiaDay(new Date())}
         helpText="Today or earlier. Leave it empty for today."
         errorText={errors.paidAt}
         testID="payment-paid-at"

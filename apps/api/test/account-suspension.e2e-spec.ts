@@ -143,6 +143,38 @@ describe("Client account suspension (e2e)", () => {
     await act("local:fa", accountId, "reinstate", 409);
   });
 
+  it("tells Finance where an account stands and nothing else about it", async () => {
+    const { accountId } = await provision("standing");
+    await prisma.clientAccount.update({
+      where: { id: accountId },
+      data: { internalNotes: "Father decides", brideName: "Riya" },
+    });
+    const standing = async (as: string, status: number) =>
+      request(app.getHttpServer())
+        .get(`/crm/accounts/${accountId}/standing`)
+        .set("authorization", await bearer(as))
+        .expect(status);
+    const expected = {
+      id: accountId,
+      name: `${TAG} standing`,
+      status: "active",
+      isDemo: false,
+      suspendedAt: null,
+      suspendReason: null,
+    };
+    expect((await standing("local:fa", 200)).body.data).toEqual(expected);
+    // Pausing answers with the same few fields: Finance may not read the couple, contacts or notes.
+    const paused = await act("local:fa", accountId, "suspend", 200, "Cheque bounced");
+    expect(paused.body.data).toEqual({
+      ...expected,
+      status: "suspended",
+      suspendedAt: expect.any(String),
+      suspendReason: "Cheque bounced",
+    });
+    await standing("local:sm", 403);
+    await standing("local:client", 404);
+  });
+
   it("refuses Sales with a 403, a demo with a 409, and an unknown account with a 404", async () => {
     const { accountId, subject } = await provision("sm");
     await act("local:sm", accountId, "suspend", 403, "Not theirs to do");

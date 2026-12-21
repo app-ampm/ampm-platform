@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import SiteNotFound from "./(site)/not-found";
 import NotFound, { metadata } from "./not-found";
 
 /** Every address without a page lands here, inside the site's frame, which it draws itself. */
@@ -20,6 +21,12 @@ describe("not-found route", () => {
     const html = renderToStaticMarkup(<NotFound />);
     expect(html).toContain("<header");
     expect(html).toContain("<footer");
+  });
+
+  it("is the page alone inside the site, whose layout draws the frame already", () => {
+    const html = renderToStaticMarkup(<SiteNotFound />);
+    expect(html).toContain("We can’t find that page");
+    expect(html).not.toMatch(/<header|<footer|<main/);
   });
 
   it("leads back to the home page (the gold action) and on to the destinations", () => {

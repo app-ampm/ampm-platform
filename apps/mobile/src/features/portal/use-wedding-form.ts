@@ -35,7 +35,9 @@ export function useWeddingForm(view: WeddingDetailsView, onSaved: () => void): W
   const toast = useToast();
   const confirm = useConfirmWedding();
   const [draft, setDraft] = useState<WeddingDraft>(() => draftOf(view));
-  const request = toWeddingRequest(draft);
+  const errors = weddingErrors(draft, draftOf(view));
+  const hasErrors = Boolean(errors.dateFrom ?? errors.dateTo);
+  const request = hasErrors ? null : toWeddingRequest(draft);
 
   const submit = (): void => {
     if (!request || confirm.isPending) return;
@@ -51,7 +53,7 @@ export function useWeddingForm(view: WeddingDetailsView, onSaved: () => void): W
   return {
     draft,
     update: (key, value) => setDraft((current) => ({ ...current, [key]: value })),
-    errors: weddingErrors(draft),
+    errors,
     canSubmit: request !== null,
     needed: stillNeeded(draft),
     isSubmitting: confirm.isPending,

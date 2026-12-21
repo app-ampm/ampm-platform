@@ -12,8 +12,11 @@ import type { ClientAccountStatus, Prisma } from "../../../generated/prisma/clie
 /** What a suspension or its lifting needs to know of an account (D-215). */
 export interface SuspendableAccount {
   readonly id: string;
+  readonly name: string;
   readonly status: ClientAccountStatus;
   readonly isDemo: boolean;
+  readonly suspendedAt: Date | null;
+  readonly suspendReason: string | null;
   readonly statusBeforeSuspension: ClientAccountStatus | null;
 }
 
@@ -30,7 +33,15 @@ export class AccountSuspensionRepository {
   findAccount(id: string): Promise<SuspendableAccount | null> {
     return this.prisma.clientAccount.findFirst({
       where: { id, deletedAt: null },
-      select: { id: true, status: true, isDemo: true, statusBeforeSuspension: true },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        isDemo: true,
+        suspendedAt: true,
+        suspendReason: true,
+        statusBeforeSuspension: true,
+      },
     });
   }
 

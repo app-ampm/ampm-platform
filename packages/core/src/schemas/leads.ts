@@ -60,10 +60,26 @@ export const indianPhone = z
     message: "Enter a valid phone number",
   });
 
-const enquiryName = z.string().trim().min(1).max(255);
-const email = z.string().trim().toLowerCase().email().max(255);
-const requirements = z.string().max(10_000);
-const destinationText = z.string().trim().max(255);
+const TOO_LONG = "This is too long; keep it under 250 characters";
+
+// The public forms print these messages as they are, so each one is a plain sentence (never Zod's own).
+const personName = (missing: string) => z.string().trim().min(1, missing).max(255, TOO_LONG);
+const ownName = personName("Enter your name");
+const enquiryName = personName("Enter the name");
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Enter a full email address, such as name@email.com")
+  .max(255, TOO_LONG);
+const requirements = z.string().max(10_000, "This is too long; keep it under 10,000 characters");
+const destinationText = z.string().trim().max(255, TOO_LONG);
+const GUESTS_MESSAGE = "Enter a whole number, such as 250";
+const guestEstimate = z
+  .number(GUESTS_MESSAGE)
+  .int(GUESTS_MESSAGE)
+  .min(0, GUESTS_MESSAGE)
+  .max(100_000, "Enter 100,000 or fewer");
 
 /** The shared enquiry fields PUB-06 and a manual lead both carry (everything but who owns/sources it). */
 const enquiryFields = {
@@ -74,7 +90,7 @@ const enquiryFields = {
   tentativeDateTo: z.iso.date().optional(),
   destinationId: uuid.optional(),
   destinationText: destinationText.optional(),
-  guestEstimate: z.number().int().min(0).max(100_000).optional(),
+  guestEstimate: guestEstimate.optional(),
   requirements: requirements.optional(),
   requestedDemo: z.boolean().optional(),
 };
@@ -94,7 +110,7 @@ const datesOk = (v: {
  */
 export const leadEnquiryRequest = z
   .object({
-    name: enquiryName,
+    name: ownName,
     source: z.string().trim().max(64).optional(),
     consentMarketing: z.boolean().default(false),
     /** The bot-check (CAPTCHA) token the public form carries; verified server-side, never stored. */
@@ -124,9 +140,13 @@ export const ACCESS_HELP_SOURCE_KEY = "access_help";
  */
 export const accessHelpRequest = z
   .object({
-    name: enquiryName,
+    name: ownName,
     email,
-    message: z.string().trim().min(1).max(2000),
+    message: z
+      .string()
+      .trim()
+      .min(1, "Tell us what happens when you sign in")
+      .max(2000, "This is too long; keep it under 2,000 characters"),
     /** The bot-check token; verified server-side, never stored. */
     botToken: z.string().max(4096).optional(),
   })
@@ -162,7 +182,7 @@ export const leadUpdateRequest = z
     tentativeDateTo: z.iso.date().nullish(),
     destinationId: uuid.nullish(),
     destinationText: destinationText.nullish(),
-    guestEstimate: z.number().int().min(0).max(100_000).nullish(),
+    guestEstimate: guestEstimate.nullish(),
     requirements: requirements.nullish(),
     status: leadStatus.optional(),
     ownerUserId: uuid.nullish(),

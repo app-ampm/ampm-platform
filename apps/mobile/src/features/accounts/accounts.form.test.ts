@@ -2,6 +2,7 @@ import {
   buildPaymentBody,
   emptyPaymentDraft,
   hasPaymentErrors,
+  reasonError,
   validatePayment,
 } from "./accounts.form";
 
@@ -44,5 +45,13 @@ describe("record-payment form", () => {
       method: "cheque",
       paidAt: "2027-01-05T00:00:00.000Z",
     });
+  });
+});
+
+describe("reasonError", () => {
+  it("asks for 3 to 255 characters, as the API does", () => {
+    expect(reasonError(" ok ")).toBeDefined();
+    expect(reasonError("Cheque bounced")).toBeUndefined();
+    expect(reasonError("x".repeat(256))).toBeDefined();
   });
 });

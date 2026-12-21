@@ -86,7 +86,20 @@ describe("the New lead form (D-234)", () => {
     if (built.ok) return;
     expect(built.errors.name).toBe("Enter the name");
     expect(built.errors.source).toBe("Choose where the lead came from");
-    expect(built.errors.email ?? built.errors.phone).toBeTruthy();
+    expect(built.errors.phone).toBe("Give an email or a phone number");
+    // An email left empty is optional, not wrong.
+    expect(built.errors.email).toBeUndefined();
+  });
+
+  it("names an email that is typed wrong, and a wedding day that has passed", () => {
+    const draft = { ...emptyNewLeadDraft(), name: "Asha", source: "call" };
+    const badEmail = buildNewLead({ ...draft, email: "asha@" }, STAFF_USER_ID);
+    expect(!badEmail.ok && badEmail.errors.email).toMatch(/^Enter a full email address/);
+    const past = { ...draft, phone: "9876543210", wedding: { from: "2020-02-12" } };
+    const built = buildNewLead(past, STAFF_USER_ID);
+    expect(built.ok ? undefined : built.errors).toEqual({
+      wedding: "This day has passed. Enter today or a later day.",
+    });
   });
 
   it("builds the request, normalising the phone and taking the lead for me", () => {

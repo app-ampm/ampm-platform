@@ -4,6 +4,7 @@ import { StaffUserDetailScreen } from "./staff-user-detail-screen";
 import {
   STAFF_USER_ID,
   failure,
+  meFixture,
   ok,
   renderWithApi,
   rolesCatalogue,
@@ -22,12 +23,17 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-const detailFetch = (fetchImpl?: FetchFn): FetchFn =>
-  fetchImpl ??
-  routedFetch({ [`/admin/staff-users/${STAFF_USER_ID}`]: () => ok(staffUserFixture()) });
+const PERSON = `/admin/staff-users/${STAFF_USER_ID}`;
 
-async function renderDetail(fetchImpl?: FetchFn): Promise<void> {
-  await renderWithApi(<StaffUserDetailScreen userId={STAFF_USER_ID} />, detailFetch(fetchImpl));
+/** The page as a Super Admin opens it, or as `role` does. */
+async function renderDetail(
+  routes: Parameters<typeof routedFetch>[0] = { [PERSON]: () => ok(staffUserFixture()) },
+  role: "SA" | "PM" = "SA",
+): Promise<void> {
+  await renderWithApi(
+    <StaffUserDetailScreen userId={STAFF_USER_ID} />,
+    routedFetch({ "/me": () => ok(meFixture([role])), ...routes }),
+  );
 }
 
 beforeEach(() => {
@@ -37,7 +43,8 @@ beforeEach(() => {
 
 describe("StaffUserDetailScreen", () => {
   it("shows a skeleton while the record loads", async () => {
-    await renderDetail(() => new Promise<Response>(() => {}));
+    const never: FetchFn = () => new Promise<Response>(() => {});
+    await renderWithApi(<StaffUserDetailScreen userId={STAFF_USER_ID} />, never);
     expect(screen.getByTestId("staff-user-loading")).toBeOnTheScreen();
   });
 
@@ -57,31 +64,22 @@ describe("StaffUserDetailScreen", () => {
   });
 
   it("says when nobody has that page", async () => {
-    await renderDetail(
-      routedFetch({ [`/admin/staff-users/${STAFF_USER_ID}`]: () => failure("not_found", 404) }),
-    );
+    await renderDetail({ [PERSON]: () => failure("not_found", 404) });
     expect(await screen.findByText("We can’t find this person")).toBeOnTheScreen();
   });
 
   it("asks to sign in again once the session has ended", async () => {
-    await renderDetail(
-      routedFetch({
-        [`/admin/staff-users/${STAFF_USER_ID}`]: () => failure("unauthenticated", 401),
-      }),
-    );
+    await renderDetail({ [PERSON]: () => failure("unauthenticated", 401) });
     expect(await screen.findByText("Sign in to see this person")).toBeOnTheScreen();
   });
 });
 
 describe("StaffUserDetailScreen sign-in", () => {
   it("offers turning off and resetting for an active account, and turns it off after asking", async () => {
-    await renderDetail(
-      routedFetch({
-        [`/admin/staff-users/${STAFF_USER_ID}`]: () => ok(staffUserFixture()),
-        [`/admin/staff-users/${STAFF_USER_ID}/status`]: () =>
-          ok(staffUserFixture({ status: "disabled" })),
-      }),
-    );
+    await renderDetail({
+      [PERSON]: () => ok(staffUserFixture()),
+      [`${PERSON}/status`]: () => ok(staffUserFixture({ status: "disabled" })),
+    });
     expect(await screen.findByTestId("reset-authenticator")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("disable-account"));
     await fireEvent.press(await screen.findByTestId("confirm-disable-confirm"));
@@ -89,38 +87,42 @@ describe("StaffUserDetailScreen sign-in", () => {
   });
 
   it("offers turning an account back on", async () => {
-    await renderDetail(
-      routedFetch({
-        [`/admin/staff-users/${STAFF_USER_ID}`]: () => ok(staffUserFixture({ status: "disabled" })),
-      }),
-    );
+    await renderDetail({
+      [PERSON]: () => ok(staffUserFixture({ status: "disabled" })),
+    });
     expect(await screen.findByTestId("enable-account")).toBeOnTheScreen();
   });
 
   it("offers sending the invite again while they have not signed in", async () => {
-    await renderDetail(
-      routedFetch({
-        [`/admin/staff-users/${STAFF_USER_ID}`]: () => ok(staffUserFixture({ status: "invited" })),
-      }),
-    );
+    await renderDetail({
+      [PERSON]: () => ok(staffUserFixture({ status: "invited" })),
+    });
     expect(await screen.findByTestId("resend-invite")).toBeOnTheScreen();
   });
 });
 
 describe("StaffUserDetailScreen roles", () => {
   it("lists the roles catalogue and assigns one the user lacks", async () => {
-    await renderDetail(
-      routedFetch({
-        [`/admin/staff-users/${STAFF_USER_ID}`]: () => ok(staffUserFixture()),
-        "/admin/roles/assignable": () => ok(rolesCatalogue()),
-        [`/admin/users/${STAFF_USER_ID}/roles`]: () => ok(null),
-      }),
-    );
+    await renderDetail({
+      [PERSON]: () => ok(staffUserFixture()),
+      "/admin/roles/assignable": () => ok(rolesCatalogue()),
+      [`/admin/users/${STAFF_USER_ID}/roles`]: () => ok(null),
+    });
     expect(await screen.findByTestId("role-super_admin")).toBeOnTheScreen();
     expect(screen.getByTestId("role-finance")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("role-finance"));
     expect(await screen.findByText("Finance / Accounts added")).toBeOnTheScreen();
     // Let the checklist settle once the save is done, so no update lands after the test.
     await waitFor(() => expect(screen.getByTestId("role-finance")).toBeEnabled());
+  });
+});
+
+describe("StaffUserDetailScreen for a colleague who can't change people", () => {
+  it("shows the person and none of the changes", async () => {
+    await renderDetail(undefined, "PM");
+    expect(await screen.findByTestId("staff-user-card")).toBeOnTheScreen();
+    expect(screen.queryByTestId("edit-staff-open")).toBeNull();
+    expect(screen.queryByTestId("staff-user-roles")).toBeNull();
+    expect(screen.queryByTestId("staff-user-actions")).toBeNull();
   });
 });

@@ -49,10 +49,29 @@ describe("what has happened to it", () => {
     expect(latestMessage([])).toBeUndefined();
   });
 
+  it("doesn't read the client's own answer back as AMPM's words", () => {
+    const answer = event("e3", "proposal", "Changes asked for on proposal version 1");
+    expect(latestMessage([answer, ...events])?.id).toBe("e1");
+  });
+
   it("puts each beside its day, in the order it came", () => {
     expect(enquiryHistory(events, NOW)).toEqual([
       { key: "e2", label: "3 Nov", title: "Status changed", detail: undefined },
       { key: "e1", label: "3 Nov", title: "Hotel responded", detail: "The lawn is free." },
+    ]);
+  });
+
+  it("says what changed, and what they answered to a proposal", () => {
+    const history = enquiryHistory(
+      [
+        event("e2", "proposal", "Changes asked for on proposal version 1"),
+        event("e1", "status_change", "Proposal version 1 is ready to read"),
+      ],
+      NOW,
+    );
+    expect(history.map(({ title, detail }) => [title, detail])).toEqual([
+      ["Answer on the proposal", "Changes asked for on proposal version 1"],
+      ["Proposal version 1 is ready to read", undefined],
     ]);
   });
 });

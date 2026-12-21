@@ -17,16 +17,25 @@ export interface DateRangeFieldProps {
   readonly optionalText?: string | undefined;
   readonly from: DateBound;
   readonly to: DateBound;
+  /** The first day the browser's calendar offers ("2026-12-21"); every day while it is not given. */
+  readonly min?: string | undefined;
   /** Placement in the form's grid. */
   readonly className?: string | undefined;
 }
 
-function DateInput({ bound }: { readonly bound: DateBound }) {
+function DateInput({
+  bound,
+  min,
+}: {
+  readonly bound: DateBound;
+  readonly min: string | undefined;
+}) {
   return (
     <input
       id={bound.id}
       {...fieldAria(bound.id, { error: bound.error })}
       type="date"
+      min={min}
       aria-label={bound.label}
       value={bound.value}
       onChange={bound.onChange}
@@ -39,7 +48,14 @@ function DateInput({ bound }: { readonly bound: DateBound }) {
  * Rough dates in one field: the start and the end with an arrow between them, under one legend. A
  * range error (the end before the start) shows once under the field, tied to its input.
  */
-export function DateRangeField({ legend, optionalText, from, to, className }: DateRangeFieldProps) {
+export function DateRangeField({
+  legend,
+  optionalText,
+  from,
+  to,
+  min,
+  className,
+}: DateRangeFieldProps) {
   const failing = to.error ? to : from.error ? from : undefined;
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-2", className)}>
@@ -52,9 +68,9 @@ export function DateRangeField({ legend, optionalText, from, to, className }: Da
         ) : null}
       </legend>
       <div className={cn(fieldStyles({ state: failing ? "error" : "default" }), "gap-2")}>
-        <DateInput bound={from} />
+        <DateInput bound={from} min={min} />
         <SiteIcon name="arrow-right" className="size-4.5 text-field-muted" />
-        <DateInput bound={to} />
+        <DateInput bound={to} min={from.value || min} />
       </div>
       {failing ? <FieldMessage id={failing.id} error={failing.error} /> : null}
     </fieldset>

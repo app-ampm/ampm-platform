@@ -31,7 +31,12 @@ export abstract class StaffUsersRepository {
   ): Promise<{ id: string }>;
   abstract update(
     id: string,
-    data: { readonly name?: string; readonly phone?: string | null; readonly mfaEnabled?: boolean },
+    data: {
+      readonly name?: string;
+      readonly email?: string;
+      readonly phone?: string | null;
+      readonly mfaEnabled?: boolean;
+    },
     updatedBy: string,
     client: Prisma.TransactionClient,
   ): Promise<void>;
@@ -52,8 +57,11 @@ export abstract class StaffUsersRepository {
     cursor: string | undefined,
     status: UserStatus | undefined,
   ): Promise<{ rows: StaffUserRow[]; nextCursor: string | null }>;
-  /** True when a LIVE (non-deleted) user already holds this email; a soft-deleted holder frees it (B9). */
-  abstract emailExists(email: string): Promise<boolean>;
+  /**
+   * True when a LIVE (non-deleted) user other than `exceptId` holds this email, whatever its capitals; a
+   * soft-deleted holder frees it (B9).
+   */
+  abstract emailExists(email: string, exceptId?: string): Promise<boolean>;
   /** True when the user has linked an identity subject (has activated) — used to gate re-activation (B4). */
   abstract isActivated(id: string): Promise<boolean>;
 }
@@ -126,12 +134,13 @@ export class PrismaStaffUsersRepository extends StaffUsersRepository {
 
   async update(
     id: string,
-    data: { name?: string; phone?: string | null; mfaEnabled?: boolean },
+    data: { name?: string; email?: string; phone?: string | null; mfaEnabled?: boolean },
     updatedBy: string,
     client: Prisma.TransactionClient,
   ): Promise<void> {
     const patch: Prisma.UserUpdateInput = { updatedBy };
     if (data.name !== undefined) patch.name = data.name;
+    if (data.email !== undefined) patch.email = data.email;
     if (data.phone !== undefined) patch.phone = data.phone;
     if (data.mfaEnabled !== undefined) patch.mfaEnabled = data.mfaEnabled;
     await client.user.update({ where: { id }, data: patch });
@@ -178,10 +187,15 @@ export class PrismaStaffUsersRepository extends StaffUsersRepository {
     return { rows: pageRows.map(toRow), nextCursor: hasMore && last ? last.id : null };
   }
 
-  async emailExists(email: string): Promise<boolean> {
-    // Only a LIVE holder blocks the email; a soft-deleted user frees it (B9, partial unique index).
-    const count = await this.prisma.user.count({ where: { email, deletedAt: null } });
-    return count > 0;
+  async emailExists(email: string, exceptId?: string): Promise<boolean> {
+    // Compared as sign-in compares it (CredentialsRepository.findStaffByEmail): there, two live accounts
+    // whose addresses differ only in capitals match each other, and neither can sign in (D-267).
+    const except = exceptId ? Prisma.sql`AND id <> ${exceptId}::uuid` : Prisma.empty;
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM users
+      WHERE lower(email) = lower(${email.trim()}) AND deleted_at IS NULL ${except}
+      LIMIT 1`;
+    return rows.length > 0;
   }
 
   async isActivated(id: string): Promise<boolean> {

@@ -8,7 +8,7 @@ import {
 } from "@ampm/core";
 import type { IconName } from "@ampm/ui";
 
-import { isOpenLead, leadPlan, statusLabel } from "./sales.format";
+import { isOpenLead, leadPlan, mergedInto, statusLabel } from "./sales.format";
 
 /*
  * What a lead needs next, worked out from its own fields: the line at the foot of its card, the leads to
@@ -58,7 +58,8 @@ function endedSignal(lead: LeadView, now: number): LeadSignal {
     const day = lead.convertedAt ? ` ${formatShortDay(lead.convertedAt, new Date(now))}` : "";
     return { key: "joined", icon: "check", text: `Joined${day}`, isAlert: false };
   }
-  return { key: "closed", icon: "x", text: lead.closedReason ?? "Closed", isAlert: false };
+  const reason = mergedInto(lead) === null ? lead.closedReason : "Merged into another lead";
+  return { key: "closed", icon: "x", text: reason ?? "Closed", isAlert: false };
 }
 
 /**

@@ -1,5 +1,5 @@
-import type { ContactPreference } from "@ampm/core";
-import { Button, Checkbox, DateRangeField, Input, Select, Sheet, Stack } from "@ampm/ui";
+import { indiaDay, type ContactPreference } from "@ampm/core";
+import { Button, Checkbox, DateRangeField, Input, Select, Sheet, Stack, Text } from "@ampm/ui";
 
 import { useDestinationOptions, useSourceOptions } from "./lead-pickers";
 import { useNewLeadForm, type NewLeadForm } from "./use-new-lead-form";
@@ -92,6 +92,7 @@ function WeddingFields({ form }: { readonly form: NewLeadForm }) {
         value={draft.wedding}
         onChange={(wedding) => patch({ wedding })}
         presets={NO_DATES_PRESETS}
+        earliest={indiaDay(new Date())}
         errorText={errors.wedding}
         sheetTitle="Wedding dates"
         testID="new-lead-wedding"
@@ -154,9 +155,16 @@ function NewLeadBody({ form }: { readonly form: NewLeadForm }) {
 /** The sheet's content, mounted only while it is open so each opening starts empty. */
 function NewLeadContent({ onClose }: { readonly onClose: () => void }) {
   const form = useNewLeadForm(onClose);
+  const hasErrors = Object.keys(form.errors).length > 0;
   return (
     <>
       <NewLeadBody form={form} />
+      {hasErrors ? (
+        // The fields it speaks of may have scrolled away above.
+        <Text tone="alert" accessibilityLiveRegion="polite" testID="new-lead-check">
+          Something above still needs filling in or fixing.
+        </Text>
+      ) : null}
       <Button fullWidth loading={form.pending} onPress={form.submit} testID="new-lead-submit">
         Add lead
       </Button>

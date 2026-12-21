@@ -57,3 +57,4 @@ export { TextAreaField } from "./text-area-field";
 export type { TextAreaFieldProps } from "./text-area-field";
 export { TextField } from "./text-field";
 export type { TextFieldProps } from "./text-field";
+export { useFocusFirstError } from "./use-focus-first-error";

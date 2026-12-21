@@ -32,7 +32,7 @@ export function paymentMethodLabel(method: ManualPaymentMethod): string {
 const ACCOUNT_STATUS_LABEL: Record<ClientAccountStatus, string> = {
   prospect: "Prospect",
   active: "Active",
-  suspended: "Suspended",
+  suspended: "Paused",
   closed: "Closed",
 };
 const ACCOUNT_STATUS_TONE: Record<ClientAccountStatus, StatusTone> = {

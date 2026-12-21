@@ -108,6 +108,22 @@ export const accountSuspendRequest = z.object({
 });
 export type AccountSuspendRequest = z.infer<typeof accountSuspendRequest>;
 
+/**
+ * Where a client account stands, for those who may pause it (the Super Admin and Finance, D-267): its
+ * name and status, and since when and why it is paused. Finance may not read the account itself, so
+ * pausing one and restoring it answer with this and never with the couple, the contacts or the notes.
+ */
+export const accountStandingView = z.object({
+  id: uuid,
+  name: z.string(),
+  status: clientAccountStatus,
+  /** A demo is ended from its lead, never paused. */
+  isDemo: z.boolean(),
+  suspendedAt: isoDateTime.nullable(),
+  suspendReason: z.string().nullable(),
+});
+export type AccountStandingView = z.infer<typeof accountStandingView>;
+
 /** A client account plus its contacts (account detail, TW-11). */
 export const accountDetailView = accountView.extend({
   contacts: z.array(accountContactView),

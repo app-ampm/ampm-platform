@@ -7,6 +7,7 @@ import { act, fireEvent, screen, within } from "../../test/render";
 import { StaffUsersScreen } from "./staff-users-screen";
 import {
   SECOND_STAFF_USER_ID,
+  meFixture,
   ok,
   renderWithApi,
   routedFetch,
@@ -65,7 +66,10 @@ function directory(): StaffUserView[] {
 async function renderDirectory(): Promise<void> {
   await renderWithApi(
     <StaffUsersScreen />,
-    routedFetch({ "/admin/staff-users": () => ok({ items: directory(), nextCursor: null }) }),
+    routedFetch({
+      "/admin/staff-users": () => ok({ items: directory(), nextCursor: null }),
+      "/me": () => ok(meFixture()),
+    }),
   );
 }
 

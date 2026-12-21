@@ -82,6 +82,16 @@ export function isOpenLead(status: LeadStatus): boolean {
   return !TERMINAL_STATUSES.includes(status);
 }
 
+/** The reason the server keeps on a lead closed by a merge (AC-01.6). */
+const MERGED_REASON = "merged";
+
+/** The lead a merged one joined, where its history is now; null for any other lead. */
+export function mergedInto(lead: LeadView): string | null {
+  return lead.status === "closed" && lead.closedReason === MERGED_REASON
+    ? lead.duplicateOfLeadId
+    : null;
+}
+
 export function activityLabel(type: LeadActivityType): string {
   return ACTIVITY_LABEL[type];
 }

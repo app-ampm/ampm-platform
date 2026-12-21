@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { useStaffUsers } from "@ampm/api-client";
+import { useStaffAccess, useStaffUsers } from "@ampm/api-client";
 import type { StaffUserPage, StaffUserView } from "@ampm/core";
 import {
   Button,
@@ -58,11 +58,13 @@ function TeamNotes({ users }: { readonly users: readonly StaffUserView[] }) {
 interface LoadedProps {
   readonly page: StaffUserPage;
   readonly words: string;
+  /** Whether the reader may change people: who has not signed in yet, and what to do when one leaves. */
+  readonly canChange: boolean;
   readonly onOpen: (userId: string) => void;
 }
 
 /** The team as a table, or as rows on a phone, narrowed to the search. */
-function StaffUsersLoaded({ page, words, onOpen }: LoadedProps) {
+function StaffUsersLoaded({ page, words, canChange, onOpen }: LoadedProps) {
   const isTable = useLayoutAt("md");
   const Directory = isTable ? StaffUsersTable : StaffUsersList;
   const found = peopleMatching(page.items, words);
@@ -84,7 +86,7 @@ function StaffUsersLoaded({ page, words, onOpen }: LoadedProps) {
       {page.nextCursor ? (
         <Text tone="muted">{`These are the newest ${page.items.length} people.`}</Text>
       ) : null}
-      <TeamNotes users={page.items} />
+      {canChange ? <TeamNotes users={page.items} /> : null}
     </Stack>
   );
 }
@@ -112,10 +114,34 @@ function StaffUsersBody({ users, ...loaded }: BodyProps) {
   return <StaffUsersLoaded page={users.data} {...loaded} />;
 }
 
+interface HeaderActionsProps {
+  readonly onSearch: (words: string) => void;
+  /** Opens the invite; undefined for a reader who may not invite, who is not offered it. */
+  readonly onInvite: (() => void) | undefined;
+}
+
+function HeaderActions({ onSearch, onInvite }: HeaderActionsProps) {
+  return (
+    <>
+      <SearchField
+        label="Name or email"
+        onSearch={onSearch}
+        className="w-full md:w-56 xl:w-80"
+        testID="staff-users-search"
+      />
+      {onInvite ? (
+        <Button icon="plus" onPress={onInvite} testID="invite-staff-open">
+          Invite someone
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * The team (Admin-People, TW-90): everyone with a staff account, what they do, when they were last here
  * and whether they sign in with a code; then whoever has not taken up their invite, and what to do when
- * someone leaves. Only a Super Admin invites and changes people: the server refuses the rest. The
+ * someone leaves. Only a Super Admin invites and changes people, so only they are offered it. The
  * invite sheet stands above the table and the phone's rows, so a draft survives a turned tablet.
  *
  *   <StaffUsersScreen tabBar={<AppTabBar />} />
@@ -125,6 +151,7 @@ export function StaffUsersScreen({ tabBar }: StaffUsersScreenProps) {
   const users = useStaffUsers();
   const [words, setWords] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
+  const access = useStaffAccess();
   const openUser = (userId: string): void =>
     router.push({ pathname: "/admin/users/[userId]", params: { userId } });
   const header = (
@@ -133,23 +160,21 @@ export function StaffUsersScreen({ tabBar }: StaffUsersScreenProps) {
       subtitle="Your team, and what each of them can open"
       testID="staff-users-header"
       actions={
-        <>
-          <SearchField
-            label="Name or email"
-            onSearch={setWords}
-            className="w-full md:w-56 xl:w-80"
-            testID="staff-users-search"
-          />
-          <Button icon="plus" onPress={() => setInviteOpen(true)} testID="invite-staff-open">
-            Invite someone
-          </Button>
-        </>
+        <HeaderActions
+          onSearch={setWords}
+          onInvite={access.can("admin.staff_users.create") ? () => setInviteOpen(true) : undefined}
+        />
       }
     />
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      <StaffUsersBody users={users} words={words} onOpen={openUser} />
+      <StaffUsersBody
+        users={users}
+        words={words}
+        canChange={access.can("admin.staff_users.update")}
+        onOpen={openUser}
+      />
       <InviteStaffSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
     </Screen>
   );

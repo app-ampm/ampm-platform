@@ -29,6 +29,15 @@ describe("auditDeed", () => {
     expect(auditDeed({ action: "create", entityType: "session" })).toBe("Signed in");
     expect(auditDeed({ action: "delete", entityType: "session" })).toBe("Signed out");
   });
+
+  it("tells your own sign-out from signing somebody else out", () => {
+    const ended = (revokedReason: string) =>
+      auditDeed({ action: "update", entityType: "session", after: { revokedReason } });
+    expect(ended("signed_out")).toBe("Signed out");
+    expect(ended("password_reset")).toBe("Signed out");
+    expect(ended("account_suspended")).toBe("Signed someone out");
+    expect(ended("role_changed")).toBe("Signed someone out");
+  });
 });
 
 describe("auditWho", () => {
