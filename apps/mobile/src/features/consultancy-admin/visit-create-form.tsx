@@ -75,8 +75,6 @@ function VisitFields({ form }: { readonly form: ReturnType<typeof useVisitForm> 
         testID="visit-date"
         value={form.date}
         onChange={form.setDate}
-        placeholder="2027-01-20"
-        helpText="Year, month, day."
       />
       <InternalPanel testID="visit-form-internal">
         <FormInput

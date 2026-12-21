@@ -123,6 +123,8 @@ export function RateCardEditSheet(props: RateCardEditSheetProps) {
           label="Last day"
           value={draft.validTo}
           onChange={(validTo) => patch({ validTo })}
+          earliest={draft.validFrom}
+          opensAt={draft.validFrom}
           helpText="Leave empty if it has none"
           errorText={errors.validTo}
           testID="rate-card-valid-to"

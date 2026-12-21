@@ -40,7 +40,9 @@ describe("MilestoneCreateForm", () => {
     const due = screen.getByTestId("milestone-due");
     await fireEvent.changeText(due, "2027-02-30");
     await fireEvent(due, "blur");
-    expect(screen.getByRole("alert")).toHaveTextContent("Enter the due date as YYYY-MM-DD");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter the whole due date, like 12 Feb 2027",
+    );
     expect(submitButton()).toBeDisabled();
     await fireEvent.changeText(due, "2027-01-31");
     await fireEvent.changeText(screen.getByTestId("milestone-amount"), "2,50,000");

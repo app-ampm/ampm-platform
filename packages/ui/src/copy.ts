@@ -119,12 +119,19 @@ export const uiCopy = {
     empty: "No options",
     noMatches: "No matches",
   },
+  calendar: {
+    placeholder: "12 Feb 2027",
+    open: "choose from a calendar",
+    earlier: "Earlier month",
+    later: "Later month",
+    today: "today",
+    clear: "Clear this date",
+  },
   dateRange: {
     custom: "Custom range",
     from: "From",
     to: "To",
-    datePlaceholder: "YYYY-MM-DD",
-    invalidDate: "Enter the date as YYYY-MM-DD.",
+    invalidDate: "Enter a whole date, like 12 Feb 2027.",
     apply: "Apply range",
     orderError: "The end date is before the start date.",
     presets: {

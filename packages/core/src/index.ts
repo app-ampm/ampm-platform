@@ -87,6 +87,16 @@ export type {
 } from "./hotel-row-match";
 
 export {
+  addMonths,
+  dayInFull,
+  monthOf,
+  monthTitle,
+  monthWeeks,
+  readDay,
+  WEEKDAY_NAMES,
+} from "./calendar";
+export type { CalendarMonth } from "./calendar";
+export {
   clockTime,
   formatDay,
   formatDayRange,

@@ -37,11 +37,14 @@ export function isSettled(enquiry: Pick<HotelEnquiryClientView, "status">): bool
   return enquiry.status === "confirmed" || enquiry.status === "closed";
 }
 
+/** What the client did themself, which is not a message from AMPM. */
+const OWN_EVENTS: readonly string[] = ["submitted", "proposal"];
+
 /** The last thing AMPM wrote on an enquiry; the API sends its events newest first. */
 export function latestMessage(
   events: readonly HotelEnquiryEventClientView[],
 ): HotelEnquiryEventClientView | undefined {
-  return events.find((event) => event.summary);
+  return events.find((event) => event.summary && !OWN_EVENTS.includes(event.eventType));
 }
 
 /** Everything that has happened to an enquiry, each beside its day. */
@@ -49,12 +52,14 @@ export function enquiryHistory(
   events: readonly HotelEnquiryEventClientView[],
   now: Date,
 ): readonly FactListItem[] {
-  return events.map((event) => ({
-    key: event.id,
-    label: formatShortDay(event.occurredAt, now),
-    title: eventLabel(event.eventType),
-    detail: event.summary ?? undefined,
-  }));
+  return events.map((event) => {
+    const label = formatShortDay(event.occurredAt, now);
+    // What changed says more than that something did.
+    if (event.eventType === "status_change" && event.summary)
+      return { key: event.id, label, title: event.summary };
+    const title = eventLabel(event.eventType);
+    return { key: event.id, label, title, detail: event.summary ?? undefined };
+  });
 }
 
 /** The budget the client gave: one amount, a range, or null when they gave none. */
