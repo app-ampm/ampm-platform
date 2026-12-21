@@ -1314,9 +1314,9 @@
     "semantic_hash": ""
   },
   "packages/ui/src/copy.ts": {
-    "mtime": 1797498405.2798185,
-    "seen": 1797845538.407159,
-    "ast_hash": "e9107c951a66e440f0cbf932bcfbbe2c",
+    "mtime": 1797849732.3411584,
+    "seen": 1797851336.568403,
+    "ast_hash": "ef42deef4c94a342bf133d0b27b3b4a4",
     "semantic_hash": ""
   },
   "packages/ui/src/gallery/gallery.tsx": {
@@ -5592,33 +5592,33 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/index.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.40711,
-    "ast_hash": "dd78a245645e0e06008567ae1542a1a6",
+    "mtime": 1797849732.3407247,
+    "seen": 1797851336.5642,
+    "ast_hash": "080cd2a19896e71f1ae34a96ad146e36",
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/segmented-control.stories.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407111,
-    "ast_hash": "adb44d6b260d0bfae8431bd050eed8b6",
+    "mtime": 1797849765.5804968,
+    "seen": 1797851336.564213,
+    "ast_hash": "c7664a5d7079d752a6d82ac8c75f98cb",
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/segmented-control.styles.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407112,
-    "ast_hash": "35a3de8986492daabb6d2aedd7ad11bb",
+    "mtime": 1797850403.5423958,
+    "seen": 1797851336.564215,
+    "ast_hash": "70f0732e0745cfd20f71ad379792e3d2",
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/segmented-control.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407112,
-    "ast_hash": "3aaa46fb4790f3b94d391bc16e787687",
+    "mtime": 1797849803.6310678,
+    "seen": 1797851336.564217,
+    "ast_hash": "c3a0a9ea92f0279c3a28a20055a7c6a7",
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/segmented-control.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407113,
-    "ast_hash": "f98ae8668d36a24499607971532662ef",
+    "mtime": 1797849732.3397472,
+    "seen": 1797851336.564219,
+    "ast_hash": "d9a324888471a5d5af71d53562943889",
     "semantic_hash": ""
   },
   "packages/ui/src/components/skeleton/skeleton.styles.ts": {
@@ -5730,9 +5730,9 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/tab-bar/tab-bar.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.4071438,
-    "ast_hash": "f7444b6d459dcffe6261b244e9e89f6f",
+    "mtime": 1797849492.9799104,
+    "seen": 1797851336.566998,
+    "ast_hash": "e7df5fca9f0f4e02b2c4ff203fe8e56b",
     "semantic_hash": ""
   },
   "packages/ui/src/components/toast/toast.styles.ts": {
@@ -5814,9 +5814,9 @@
     "semantic_hash": ""
   },
   "docs/design/peacock-night.md": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407229,
-    "ast_hash": "c81801b5dc741d2f3d854aef86ed5a74",
+    "mtime": 1797849944.2181084,
+    "seen": 1797851336.574077,
+    "ast_hash": "db67dc62c451b83b1add0217c547597b",
     "semantic_hash": ""
   },
   "reference_docs/design/peacock-night/README.md": {
@@ -6960,15 +6960,15 @@
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/segment.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.40711,
-    "ast_hash": "a67a31d578a6f897cdbc6a4621d02817",
+    "mtime": 1797850403.5431883,
+    "seen": 1797851336.56421,
+    "ast_hash": "fff6f75960f3f13c48465a15cc18910c",
     "semantic_hash": ""
   },
   "packages/ui/src/components/segmented-control/segmented-control.web.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407114,
-    "ast_hash": "736b5e2c8546f6c0b96307d28bf3aeba",
+    "mtime": 1797850403.5435646,
+    "seen": 1797851336.564223,
+    "ast_hash": "d1dff4904b4bc1a5c95764d72833d191",
     "semantic_hash": ""
   },
   "packages/ui/src/components/stepper/stepper.web.test.tsx": {
@@ -6996,9 +6996,9 @@
     "semantic_hash": ""
   },
   "packages/ui/src/hooks/use-tab-indicator.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.407167,
-    "ast_hash": "88bd3d31eaa9048d7592ca2f3f444d8a",
+    "mtime": 1797850403.5427492,
+    "seen": 1797851336.569054,
+    "ast_hash": "343279882184967da67dc4bb9fc06112",
     "semantic_hash": ""
   },
   "packages/ui/src/lib/live-region.ts": {
@@ -9114,15 +9114,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-section-nav.test.tsx": {
-    "mtime": 1797597929.0978928,
-    "seen": 1797845538.4057128,
-    "ast_hash": "973eb2af7568e631a3b137705c3405d7",
+    "mtime": 1797850201.045732,
+    "seen": 1797851336.470252,
+    "ast_hash": "7c63c5e0e5a320af409401fc74419e91",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-section-nav.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.4057128,
-    "ast_hash": "1515c9d13ce9574da30dc8569fbb3d57",
+    "mtime": 1797849944.2176917,
+    "seen": 1797851336.4702542,
+    "ast_hash": "5c92f8e59e2602343107b29dedc24af9",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/admin/admin-sections.ts": {
@@ -21711,6 +21711,66 @@
     "mtime": 1797844673.9626334,
     "seen": 1797845538.406658,
     "ast_hash": "fe003c64ecd06a7d5b5b67ee406a9016",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/components/segmented-control/scroll-track.test.tsx": {
+    "mtime": 1797849803.6313019,
+    "seen": 1797851336.564203,
+    "ast_hash": "f7e1194ce0f97f6add2c896f3f91e314",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/components/segmented-control/scroll-track.tsx": {
+    "mtime": 1797850455.609547,
+    "seen": 1797851336.5642052,
+    "ast_hash": "dee5975ba5e7f4c78910afe86f9f0107",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/components/segmented-control/segment-row.tsx": {
+    "mtime": 1797850428.6513908,
+    "seen": 1797851336.564208,
+    "ast_hash": "dc51db85bef45d2e4f8fc68b048bb0b5",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/components/segmented-control/segmented-control.types.ts": {
+    "mtime": 1797849732.3050945,
+    "seen": 1797851336.564221,
+    "ast_hash": "77b152c83ba3b400e8a4cd368627d77f",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/components/segmented-control/strip-arrows.tsx": {
+    "mtime": 1797849944.217079,
+    "seen": 1797851336.564227,
+    "ast_hash": "b4e67065b6d8b759a7f9115dcfcd920c",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/components/segmented-control/use-scroll-strip.ts": {
+    "mtime": 1797850495.6021285,
+    "seen": 1797851336.564229,
+    "ast_hash": "4d414349937f5beaceb014cd1e7b5c66",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/hooks/use-tab-indicator.web.test.tsx": {
+    "mtime": 1797849911.497633,
+    "seen": 1797851336.569057,
+    "ast_hash": "0651ac76a00d638ea775175ee185a2af",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/lib/tab-positions.ts": {
+    "mtime": 1797849492.9413805,
+    "seen": 1797851336.570415,
+    "ast_hash": "8b5c2c87b51d1f4fe123594818a1db3e",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/lib/tab-positions.web.ts": {
+    "mtime": 1797849526.4000354,
+    "seen": 1797851336.570417,
+    "ast_hash": "e868fddce7a0f393110ecd950bd05cad",
+    "semantic_hash": ""
+  },
+  "packages/ui/src/test/web-layout.ts": {
+    "mtime": 1797849911.4698746,
+    "seen": 1797851336.571025,
+    "ast_hash": "2dddb98bdb5121f9c4fa29899c93d380",
     "semantic_hash": ""
   }
 }
