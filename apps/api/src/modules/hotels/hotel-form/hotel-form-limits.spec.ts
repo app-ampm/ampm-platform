@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../../../common/logger.service.js";
 import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
-import { HotelFormLimits, istDayOf, msUntilNextIstDay } from "./hotel-form-limits.js";
+import { HotelFormLimits, msUntilNextIstDay } from "./hotel-form-limits.js";
 import type { HotelFormSmsCapAlert } from "./hotel-form-sms-cap-alert.js";
 
 /*
@@ -321,9 +321,7 @@ describe("HotelFormLimits.allowCorrection: 5 corrections per request a day (D-19
 });
 
 describe("the India day", () => {
-  it("names the day in India and the time left in it", () => {
-    expect(istDayOf(new Date("2026-11-25T18:29:59.000Z"))).toBe("2026-11-25");
-    expect(istDayOf(new Date("2026-11-25T18:30:00.000Z"))).toBe("2026-11-26");
+  it("knows the time left in it", () => {
     expect(msUntilNextIstDay(new Date("2026-11-25T18:29:59.000Z"))).toBe(SECOND);
     expect(msUntilNextIstDay(new Date("2026-11-25T18:30:00.000Z"))).toBe(24 * HOUR);
   });

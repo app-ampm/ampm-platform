@@ -879,7 +879,7 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Who.** SM, SA; FA for status after payment; SYS. **Template.** T2.
 **Regions.** Plan (from TW-92), status chip with allowed transitions, dates, activation source, payments; actions.
 **Fields.** `subscriptions`, `plans`, `payments`.
-**Actions.** Create (choose plan; status pending_payment; invite to pay); Record manual payment (FA: amount, method, reference, evidence; activates); Suspend and resume (SA, FA); Cancel with reason (SA, SM); Extend end date (SA, audited); Start trial (SM, on trial plans).
+**Actions.** Create (choose plan; status pending_payment; invite to pay); Record manual payment (FA: amount, method, reference, evidence, the day received, never a future one; activates); Suspend and resume (SA, FA); Cancel with reason (SA, SM); Extend end date (SA, audited); Start trial (SM, on trial plans).
 **States.** Each status with its explanation and what the client can see (permission-matrix §3).
 **Rules.** Activation never happens without a succeeded payment row except trials (SPEC §8).
 **Phase and references.** 1 · A-2, A-3 (Q2, Q3).
@@ -1423,7 +1423,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 ### TW-80 Payments ledger
 **Purpose.** Inbound and outbound money with reconciliation (SPEC §2.4 "Permitted payment records, reconciliation").
 **Who.** FA, SA edit; SM, PM (a), VC, HT read per direction. **Template.** T1 with a reconciliation view.
-**Regions.** Ledger (direction, counterparty, purpose, amount, method, provider reference, status, date, related record); Record manual payment (inbound or outbound, evidence); Refund (gateway, reason); Reconciliation (gateway settlements against the ledger: matched, unmatched, actions). Milestones due are listed in TW-82.
+**Regions.** Ledger (direction, counterparty, purpose, amount, method, the bank's or the gateway's reference, status, date, related record); Record manual payment (inbound or outbound, evidence); Refund (gateway, reason); Reconciliation (gateway settlements against the ledger: matched, unmatched, actions). Milestones due are listed in TW-82.
 **Fields.** `payments`.
 **Rules.** Outbound rows are RESTRICTED-FINANCE.
 **Phase and references.** 1 · A-2, GP-17 (Q2).

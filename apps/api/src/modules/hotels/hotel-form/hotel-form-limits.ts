@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { errors, HOTEL_FORM_ERRORS } from "@ampm/core";
+import { errors, HOTEL_FORM_ERRORS, indiaDay } from "@ampm/core";
 
 import { clientKey } from "../../../common/rate-limit/client-key.js";
 import { RateLimitStore, type RateLimitHit } from "../../../common/rate-limit/rate-limit.store.js";
@@ -58,11 +58,6 @@ export interface CodeRequestScope {
   readonly ip: string | null;
   readonly destinationHash: string;
   readonly requestId: string;
-}
-
-/** The day in India at `now`, as YYYY-MM-DD: the SMS budget's day. */
-export function istDayOf(now: Date): string {
-  return new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 /** The milliseconds from `now` to the next midnight in India. */
@@ -130,7 +125,7 @@ export class HotelFormLimits {
    * Hotel team; an alert that cannot be sent is logged and the refusal stands.
    */
   async allowSms(cap: number, now: Date): Promise<void> {
-    const day = istDayOf(now);
+    const day = indiaDay(now);
     const left = msUntilNextIstDay(now);
     const hit = await this.count(
       `hotel_form:sms:day:${day}`,

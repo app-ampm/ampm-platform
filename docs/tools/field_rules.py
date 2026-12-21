@@ -284,8 +284,11 @@ TABLES["payments"] = T(
     amount=F(validation="numeric(14,2), more than 0", automation="Finance reports; refunds reduce the net"),
     provider=F(editor=SYS, required="When method is gateway"),
     provider_ref=F(editor=SYS, validation="gateway transaction id; unique", required="When method is gateway"),
+    reference=F(editor="FA; SA; SM", visibility="RESTRICTED-FINANCE", required="When recorded by hand",
+                validation="the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262)"),
     status=F(automation="succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id"),
-    paid_at=F(editor="SYS from the gateway; FA for manual records", required="Before status succeeded"),
+    paid_at=F(editor="SYS from the gateway; FA for manual records", required="Before status succeeded",
+              validation="never a day still to come in India on a manual record (D-262)"),
     refund_of_payment_id=F(validation="references payments; must be a succeeded payment; refund total never exceeds it"),
     client_visible=F(automation="true only for inbound client payments (A-4)"),
 )

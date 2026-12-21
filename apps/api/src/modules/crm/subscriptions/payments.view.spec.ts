@@ -16,7 +16,8 @@ function row(overrides: Partial<PaymentRow> = {}): PaymentRow {
     method: "bank_transfer",
     status: "succeeded",
     provider: null,
-    providerRef: "UTR-1",
+    providerRef: "manual_0192f3a0-7d3e-7b1a-9c2f-000000000003",
+    reference: "UTR-1",
     relatedType: "subscription",
     relatedId: "0192f3a0-7d3e-7b1a-9c2f-000000000003",
     paidAt: new Date("2026-11-08T10:00:00.000Z"),
@@ -35,7 +36,9 @@ describe("toPaymentFinanceView", () => {
     expect(view.paidAt).toBe("2026-11-08T10:00:00.000Z");
     expect(view.createdAt).toBe("2026-11-08T09:00:00.000Z");
     expect(view.direction).toBe("inbound");
-    expect(view.providerRef).toBe("UTR-1");
+    expect(view.providerRef).toBe("manual_0192f3a0-7d3e-7b1a-9c2f-000000000003");
+    // What Finance matches to the bank statement (D-262).
+    expect(view.reference).toBe("UTR-1");
     expect(view.recordedBy).toBe("0192f3a0-7d3e-7b1a-9c2f-000000000004");
     // Finance cannot read accounts, so the ledger row names whose payment it is (D-127).
     expect(view.accountName).toBe("The Sharmas");
@@ -43,11 +46,12 @@ describe("toPaymentFinanceView", () => {
 
   it("passes nullable finance fields through unchanged", () => {
     const view = toPaymentFinanceView(
-      row({ paidAt: null, provider: null, providerRef: null, recordedBy: null }),
+      row({ paidAt: null, provider: null, providerRef: null, reference: null, recordedBy: null }),
     );
     expect(view.paidAt).toBeNull();
     expect(view.provider).toBeNull();
     expect(view.providerRef).toBeNull();
+    expect(view.reference).toBeNull();
     expect(view.recordedBy).toBeNull();
   });
 });
