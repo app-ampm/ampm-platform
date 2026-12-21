@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../db/prisma.service.js";
-import type { Prisma, SubscriptionStatus } from "../generated/prisma/client.js";
+import type { Prisma } from "../generated/prisma/client.js";
+import type { SubscriptionTerm } from "./subscription-state.js";
 
 /**
  * A role the user holds: its key, id and display name, and whether it is one of the nine matrix-driven
@@ -52,8 +53,8 @@ export abstract class PrincipalRepository {
   abstract activeStaff(userIds?: readonly string[]): Promise<StaffRoleRecord[]>;
   /** The capability keys a custom role grants, directly and through its permission sets (D-036). */
   abstract capabilityKeysForRoles(roleIds: readonly string[]): Promise<string[]>;
-  /** The statuses of the subscriptions on the account a client user belongs to (feature 8.3 gating). */
-  abstract accountSubscriptionStatuses(userId: string): Promise<SubscriptionStatus[]>;
+  /** The subscriptions on the account a client user belongs to: where each stands and its end (feature 8.3). */
+  abstract accountSubscriptions(userId: string): Promise<SubscriptionTerm[]>;
   /** Whether the account a client belongs to holds an active hotel-assistance agreement (feature 10.2,
    *  GP-5): an active row grants the `hotel_assistance` entitlement module (data-model §4). */
   abstract accountHasActiveHotelAgreement(userId: string): Promise<boolean>;
@@ -145,21 +146,20 @@ export class PrismaPrincipalRepository extends PrincipalRepository {
   }
 
   /**
-   * The subscription statuses on the account a client user belongs to (via its account contact). Drives
+   * The subscriptions on the account a client user belongs to (via its account contact). Drives
    * the subscription dimension of the client's entitlements (feature 8.3); empty when the user is on no
    * account or the account has no subscription, which grants nothing extra.
    */
-  async accountSubscriptionStatuses(userId: string): Promise<SubscriptionStatus[]> {
+  async accountSubscriptions(userId: string): Promise<SubscriptionTerm[]> {
     const contact = await this.prisma.accountContact.findFirst({
       where: { userId, deletedAt: null },
       select: { accountId: true },
     });
     if (!contact) return [];
-    const subscriptions = await this.prisma.subscription.findMany({
+    return this.prisma.subscription.findMany({
       where: { accountId: contact.accountId, deletedAt: null },
-      select: { status: true },
+      select: { status: true, endsAt: true },
     });
-    return subscriptions.map((subscription) => subscription.status);
   }
 
   async accountHasActiveHotelAgreement(userId: string): Promise<boolean> {

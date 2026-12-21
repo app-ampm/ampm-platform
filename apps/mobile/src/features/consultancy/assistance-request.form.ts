@@ -1,5 +1,6 @@
 import {
   ASSISTANCE_REQUEST_MAX_HOTELS,
+  capitalised,
   formatDayRange,
   listInWords,
   type AssistanceRequestInput,
@@ -201,14 +202,20 @@ export function serviceNote(service: Pick<AssistanceServiceView, "chargeable">):
   return service.chargeable ? "May be chargeable, AMPM will confirm" : "Included in your plan";
 }
 
-/** The names of the services asked for, in the catalogue's order; an unknown key keeps its key. */
+/**
+ * The names of the services asked for, in the catalogue's order. One no longer offered, or not read yet, is
+ * named from its key.
+ *
+ * @example
+ * serviceNames(["negotiation", "site_visit"], [negotiation]); // ["Rate negotiation", "Site visit"]
+ */
 export function serviceNames(
   keys: readonly string[],
   catalogue: readonly AssistanceServiceView[],
 ): string[] {
   const known = catalogue.filter((service) => keys.includes(service.key)).map((s) => s.name);
   const unknown = keys.filter((key) => !catalogue.some((service) => service.key === key));
-  return [...known, ...unknown];
+  return [...known, ...unknown.map((key) => capitalised(key.replaceAll("_", " ")))];
 }
 
 /**

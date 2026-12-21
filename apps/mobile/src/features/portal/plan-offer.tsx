@@ -52,7 +52,7 @@ export function PlanOffer({ plan, phase, hasName, startsAfter, className }: Plan
             {plan.name}
           </Text>
         ) : null}
-        <Row gap={2} justify="between">
+        <Row gap={2} justify="between" wrap>
           <MoneyText amount={price} variant="stat" className="shrink md:text-5.5xl" />
           <StatusChip
             label={isPending ? "Payment pending" : billingLabel(plan.billingType)}

@@ -29,8 +29,8 @@ export interface FinanceSubscriptionsProps {
   readonly report: CursorListResult<SubscriptionReportRow>;
   /** The unpaid plan the header's Record a payment acts on; none in the other views. */
   readonly selectedId: string | undefined;
-  /** Picks an unpaid plan; absent where a row is not something to record against. */
-  readonly onSelect: ((subscriptionId: string) => void) | undefined;
+  /** A row pressed: an unpaid plan is picked, any other opens its page. */
+  readonly onSelect: (subscriptionId: string) => void;
 }
 
 type BodyProps = Omit<FinanceSubscriptionsProps, "onTab">;
@@ -55,7 +55,7 @@ function ReportTable({ tab, report, selectedId, onSelect }: BodyProps) {
         columns={financeColumns(tab, { now: new Date(), isDesktop })}
         rows={report.items}
         keyExtractor={(row) => row.subscriptionId}
-        onRowPress={onSelect ? (row) => onSelect(row.subscriptionId) : undefined}
+        onRowPress={(row) => onSelect(row.subscriptionId)}
         rowAccessibilityLabel={reportRowSummary}
         selectedKey={selectedId}
         testID="finance-table"
@@ -93,7 +93,8 @@ function ReportBody(props: BodyProps) {
 
 /**
  * What clients owe and hold (Admin-Payments' "From clients"): who, for which plan, since when, how much.
- * In the Not paid yet view a row picks whose payment the header's gold button records. Below 768 each row
+ * In the Not paid yet view a row picks whose payment the header's gold button records; in the others it
+ * opens the plan, where Finance can pause it. Below 768 each row
  * is a block of its own, as every table's is.
  *
  *   <FinanceSubscriptions tab={tab} onTab={setTab} report={report} selectedId={id} onSelect={pick} />
