@@ -1,6 +1,6 @@
 # Incident response (feature 6.8, D-056)
 
-Triggered by a page — the external uptime monitor, Sentry, or Alertmanager (feature 6.7). The job is to
+Triggered by a page — the external uptime monitor, GlitchTip, or Alertmanager (feature 6.7). The job is to
 triage fast, route to the right runbook, and keep the project lead informed when a wedding is live.
 
 ## First, if a wedding is live

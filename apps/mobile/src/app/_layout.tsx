@@ -25,10 +25,12 @@ import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DEVICE_IDS } from "@/lib/device-id";
 import { getAccessToken, restoreLocalSession } from "@/lib/session";
+import { reportUncaughtErrors } from "@/lib/uncaught-errors";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
 
 SplashScreen.preventAutoHideAsync();
+reportUncaughtErrors();
 
 // A crash outside every screen (providers, chrome, demo banner) replaces this layout with AppCrash;
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).

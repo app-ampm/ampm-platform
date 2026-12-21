@@ -181,11 +181,6 @@ reissued from TW-99 (the old one stops at once), and a request under attack can 
 
 These run off-box by design — an on-box monitor cannot page when the box itself is down.
 
-- **Sentry** (api/worker/app errors): hosted. The api + worker read `SENTRY_DSN` from the app secret zone
-  (see [`infra/secrets/examples/app.yaml`](../secrets/examples/app.yaml)); use a separate Sentry project
-  per environment. The client Expo app reports with its OWN Sentry DSN, which is a public build-time value
-  (not a backend secret), so it ships with the web/mobile build config, not this sops zone. Both the SDK
-  wiring and the client DSN are a later app feature; the backend DSN seam is prepared here.
 - **Uptime check** (tells the developer from outside, D-247): `.github/workflows/uptime.yml` asks the
   website, the app and the API's health every five minutes from GitHub's machines. It is the backstop for
   NodeExporterDown / a dead box, and it independently validates the public TLS chain. See below.
@@ -209,6 +204,38 @@ Ask by hand with `bash infra/scripts/uptime-check.sh`, or run the workflow from 
 page. GitHub can start a scheduled run some minutes late, and switches schedules off after 60 days without
 a commit: switch it back on from the Actions page. The repository is public, so the issue is too; it holds
 only public addresses. When AMPM moves to its final domains, change them in the script.
+
+## Error tracking
+
+GlitchTip (D-254) collects the errors of the API, the worker, the app and the website, and emails when a new
+one appears. It runs beside the app, in the `errors` profile: about 250 MB of memory measured, 1.15 GB at
+most, and 1.5 GB of disk for its two images. A deploy never starts it, and nothing waits for it.
+
+- **What reaches it.** Everything the API and the worker log as an error, with the thrown error's stack, and an
+  error that stops either process. The app and the website send theirs to `POST /error-reports`, which passes
+  them on. A phone reports a crashed screen, not an error in a button's handler.
+- **What does not.** Emails, phone numbers, tokens and the query of an address are masked first. A name typed
+  into a message would not be, so error messages must not quote what a person typed. The signed-in person is
+  told by record id only.
+- **Limits.** At most 30 errors a minute from each source are sent; the log holds them all.
+
+Set it up once, on the box, with the `compose.box.yml` lines from
+[`compose.production-box.example.yml`](../../deploy/app-ampmverse/compose.production-box.example.yml) in place:
+
+1. Check that the memory is free (`free -m`) and that nothing else uses port 7103.
+2. `bash deploy/app-ampmverse/prod-secrets.sh init-errors` makes `errors.env`.
+3. In `infra/compose/production`, with both Compose files: `docker compose -f compose.yml -f compose.box.yml
+--profile errors up -d --wait glitchtip`.
+4. Make the one account, typing the password yourself: `docker compose -f compose.yml -f compose.box.yml exec
+glitchtip python manage.py createsuperuser`.
+5. On your computer, `ssh -L 7103:localhost:7103 <host>`, open `http://localhost:7103` and sign in. Turn on
+   two-factor sign-in under Profile. Make the organisation "AMPM" and one project, "platform".
+6. In the project's alerts, add one that emails you for a new issue.
+7. Copy the project's DSN and change its host to `glitchtip:8000` (`http://<key>@glitchtip:8000/1`). Store it
+   with `bash deploy/app-ampmverse/prod-secrets.sh set app SENTRY_DSN`, then recreate the api and the worker.
+8. Test it: open `http://localhost:7103` after sending one report to the API's `/error-reports`.
+
+If errors stop arriving, look for `error_tracking.failed` in the api's log: it names the reason once a minute.
 
 ## The API's metrics
 

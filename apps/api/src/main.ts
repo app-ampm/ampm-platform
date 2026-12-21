@@ -2,6 +2,8 @@ import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { AppModule } from "./app.module.js";
+import { ErrorTracker } from "./common/error-tracking/error-tracker.js";
+import { reportCrashes } from "./common/error-tracking/process-crash.js";
 import { AppLogger } from "./common/logger.service.js";
 import { ENV, isRazorpayTestKey, type Env } from "./env.js";
 import { configureHttp, corsOptions, HTTP_APP_OPTIONS } from "./http.setup.js";
@@ -17,6 +19,7 @@ async function bootstrap(): Promise<void> {
   configureSockets(app);
   const logger = app.get(AppLogger);
   app.useLogger(logger);
+  reportCrashes(logger, app.get(ErrorTracker));
   app.enableShutdownHooks();
   const env = app.get<Env>(ENV);
   // Trust the configured number of proxy hops (Caddy) so req.ip — the rate-limit and audit key — is the

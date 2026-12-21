@@ -5,6 +5,8 @@
 
 export { createApiClient, isUnwordedFailure, retryAfterSecondsOf } from "./client";
 export type { ApiClient, ApiClientOptions, DeviceIdStore, RequestOptions } from "./client";
+export { createErrorReporter, watchUncaughtErrors } from "./error-reporter"; // D-254
+export type { ErrorReporter, ErrorReporterOptions } from "./error-reporter";
 export { ApiProvider, createQueryClient, useApiClient } from "./provider";
 export type { ApiProviderProps, QueryClientOptions } from "./provider";
 export { useMediaUrl } from "./hooks/use-media-url";

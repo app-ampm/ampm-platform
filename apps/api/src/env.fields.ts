@@ -208,6 +208,16 @@ export const fields = z.object({
    * and the worker). The Compose files set 9464 for the api service.
    */
   METRICS_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  /**
+   * Where errors are tracked (D-254): the DSN of a GlitchTip project, `http://<key>@glitchtip:8000/1` for
+   * the `glitchtip` Compose service. Unset, errors stay in the log alone.
+   */
+  SENTRY_DSN: z
+    .string()
+    .regex(/^https?:\/\/[^:@/\s]+@[^/\s]+\/\d+$/, "must be a DSN: http://<key>@<host>/<project>")
+    .optional(),
+  /** What runs, told with each error: the image's tag, set by the Compose file. */
+  APP_RELEASE: z.string().min(1).max(200).optional(),
 });
 
 export type EnvFields = z.infer<typeof fields>;

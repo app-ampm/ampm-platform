@@ -2,10 +2,13 @@ import { createMemoryLogger } from "@ampm/core";
 
 import { logCrash } from "./crash-log";
 
+const reporter = { report: jest.fn() };
+
 describe("logCrash", () => {
-  it("logs where the crash was caught with the error's name and message, nothing more", () => {
+  it("logs where the crash was caught with the error's name and message, nothing more, and reports it", () => {
     const { logger, entries } = createMemoryLogger();
-    logCrash("screen", new TypeError("Cannot read properties of undefined"), logger);
+    const error = new TypeError("Cannot read properties of undefined");
+    logCrash("screen", error, logger, reporter);
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({
       level: "error",
@@ -17,5 +20,6 @@ describe("logCrash", () => {
       },
     });
     expect(Object.keys(entries[0]?.fields ?? {})).toEqual(["scope", "name", "message"]);
+    expect(reporter.report).toHaveBeenCalledWith("screen", error);
   });
 });

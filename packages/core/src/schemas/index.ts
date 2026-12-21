@@ -11,6 +11,7 @@ export { clientNoticePath } from "./client-notice-emails";
 export * from "./notification-templates";
 export * from "./auth";
 export * from "./sign-in";
+export * from "./error-reports"; // errors the app and website tell the API (D-254)
 export * from "./legal-consent"; // privacy and terms acceptance, the versions in force (D-231)
 export * from "./legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./client-logins";

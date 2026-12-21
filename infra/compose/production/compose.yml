@@ -248,10 +248,12 @@ services:
       NODE_ENV: production
       # Prometheus metrics on a port of their own (D-247): on the Compose network only, never published.
       METRICS_PORT: "9464"
+      # Told with each error (D-254). SENTRY_DSN, in app.env, turns the tracking on.
+      APP_RELEASE: ${AMPM_IMAGE}
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
-    networks: [internal, edge]
+    networks: [internal, edge, errors]
     healthcheck:
       test:
         - CMD
@@ -275,9 +277,10 @@ services:
     environment:
       NODE_ENV: production
       JOB_WORKER: "true"
+      APP_RELEASE: ${AMPM_IMAGE}
     # egress: the worker is what sends mail (SES over SMTP) and makes outbound provider calls from jobs,
     # so it needs outbound internet like postgres/pgbackrest/alertmanager; `internal` alone has none (F1, D-050).
-    networks: [internal, egress]
+    networks: [internal, egress, errors]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -325,6 +328,74 @@ services:
     deploy:
       resources:
         limits: { cpus: "0.5", memory: 256m }
+
+  # --- Error tracking (W8 slice 8d-2, D-254) ------------------------------------------------------------
+  # GlitchTip and a small database of its own, behind the `errors` profile, so a deploy never starts or
+  # needs them. The api and the worker send errors to http://glitchtip:8000 over the `errors` network,
+  # which holds nothing else: GlitchTip cannot reach AMPM's database or Redis. Its page is on loopback
+  # only (`ssh -L 7103:localhost:7103 <host>`). Set-up: infra/runbooks/monitoring.md, "Error tracking".
+  glitchtip:
+    image: glitchtip/glitchtip:7.0.1@sha256:21e73ff06844268d9410c5bf3585fe125452608d1ff88f98d9a0405b9d9d2876
+    profiles: [errors]
+    depends_on:
+      glitchtip-db: { condition: service_healthy }
+    # DATABASE_URL, SECRET_KEY, EMAIL_URL and DEFAULT_FROM_EMAIL.
+    env_file:
+      - path: ./errors.env
+        required: false
+    environment:
+      # No Valkey: GlitchTip keeps its queue in its own database, which is enough for one small team.
+      VALKEY_URL: ""
+      GLITCHTIP_URL: http://localhost:7103
+      # One organisation, one project, and nobody signs up: the first account is made by hand.
+      ENABLE_ORGANIZATION_CREATION: "false"
+      ENABLE_USER_REGISTRATION: "false"
+      GLITCHTIP_ENABLE_LOGS: "false"
+      GLITCHTIP_ENABLE_UPTIME: "false"
+      GLITCHTIP_RETENTION_DAYS: "90"
+    # errors: the api and worker, and its database. egress: its alert emails, through AMPM's mail relay.
+    networks: [errors, egress]
+    ports: ["127.0.0.1:7103:8000"]
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 768m }
+
+  # Errors only, kept 90 days and backed up nowhere: losing them loses no record of AMPM's.
+  glitchtip-db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    profiles: [errors]
+    # GlitchTip partitions its tables, and one query can lock them all; its install guide asks for 512.
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    # POSTGRES_PASSWORD, from the same file.
+    env_file:
+      - path: ./errors.env
+        required: false
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip-data:/var/lib/postgresql
+    networks: [errors]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 384m }
 
   # --- Monitoring and alerts (feature 6.7, D-054; vps-setup §7) ---------------------------------------
   # node-exporter (host CPU/memory/disk/load + the db-metrics textfile), blackbox-exporter (an in-box probe
@@ -449,6 +520,7 @@ services:
         limits: { cpus: "0.2", memory: 128m }
 
 volumes:
+  glitchtip-data:
   pgdata:
   pg-run:
   caddy-data:
@@ -460,6 +532,8 @@ volumes:
 
 networks:
   internal: { internal: true }
+  # The api and the worker to GlitchTip, and GlitchTip to its database (D-254).
+  errors: { internal: true }
   edge: {}
   # Outbound-only: Postgres and pgBackRest reach the S3 backup repo in Mumbai. Nothing publishes a port
   # on it, so it grants no inbound access from outside the host (unlike `internal`, it is not sealed off
