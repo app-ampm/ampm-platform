@@ -4,21 +4,14 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAccount } from "@ampm/api-client";
 import type { AccountContactView, AccountDetailView } from "@ampm/core";
-import { Columns, InternalPanel, QueryErrorState, Screen, Skeleton, Stack, Text } from "@ampm/ui";
+import { QueryErrorState, Screen, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { AccountAgreements } from "./account-agreements";
 import { AccountContactSheet, type ContactTarget } from "./account-contact-sheet";
-import { AccountContacts } from "./account-contacts";
+import { AccountDetailContent, type AccountActions } from "./account-detail-content";
 import { AccountDetailsSheet } from "./account-details-sheet";
-import { AccountEnquiries } from "./account-enquiries";
-import { AccountCouple } from "./account-couple";
-import { AccountFacts } from "./account-facts";
 import { AccountHeader } from "./account-header";
-import { AccountPayments } from "./account-payments";
-import { AccountSavedHotels } from "./account-saved-hotels";
-import { AccountSubscriptions } from "./account-subscriptions";
 import { RecordPaymentSheet } from "./record-payment-sheet";
 import { RemoveContactConfirm } from "./remove-contact-confirm";
 import { useAccountPermissions, type AccountPermissions } from "./use-account-permissions";
@@ -27,70 +20,10 @@ import { useSolePendingSubscription } from "./use-pending-subscription";
 
 function DetailLoading() {
   return (
-    <Stack gap={4} testID="account-detail-loading">
-      <Skeleton className="h-28 w-full" />
-      <Skeleton className="h-20 w-full" />
+    <Stack gap={4.5} testID="account-detail-loading">
+      <Skeleton className="h-56 w-full rounded-3xl" />
+      <Skeleton className="h-40 w-full rounded-3xl" />
     </Stack>
-  );
-}
-
-/** What the hub's panels open; each is undefined for a reader who may not do it. */
-interface HubActions {
-  readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
-  readonly onEditContact: ((contact: AccountContactView) => void) | undefined;
-  readonly onAddContact: (() => void) | undefined;
-}
-
-interface ContentProps {
-  readonly accountId: string;
-  readonly account: AccountDetailView;
-  readonly permissions: AccountPermissions;
-  readonly actions: HubActions;
-}
-
-/**
- * The loaded account in T3's `1.3 : 1` columns from 1024. Main: the people and what they bought, saved
- * and asked for (contacts, subscriptions, saved hotels, hotel enquiries, service agreements). Side: the
- * couple (bride and groom with their fathers), the facts with the originating lead, the Finance ledger
- * and the internal notes, the reference panels a record keeps beside its working ones. Stacked, that is
- * the phone's order.
- */
-function AccountDetailContent({ accountId, account, permissions, actions }: ContentProps) {
-  return (
-    <Columns ratios={[1.3, 1]} gap={6} align="start" testID="account-columns">
-      <Stack key="main" gap={6}>
-        <AccountContacts
-          contacts={account.contacts}
-          onEdit={actions.onEditContact}
-          onAdd={actions.onAddContact}
-        />
-        <AccountSubscriptions accountId={accountId} onRecordPayment={actions.onRecordPayment} />
-        <AccountSavedHotels accountId={accountId} canRead={permissions.canReadSavedHotels} />
-        <AccountEnquiries
-          accountId={accountId}
-          canRead={permissions.canReadEnquiries}
-          canCreate={permissions.canCreateEnquiry}
-          contacts={account.contacts}
-        />
-        <AccountAgreements
-          accountId={accountId}
-          canRead={permissions.canReadAgreements}
-          canCreate={permissions.canCreateAgreement}
-        />
-      </Stack>
-      <Stack key="side" gap={6}>
-        <AccountCouple account={account} />
-        <AccountFacts account={account} canOpenLead={permissions.canReadLeads} />
-        <AccountPayments accountId={accountId} />
-        {account.internalNotes ? (
-          <InternalPanel>
-            <Text variant="body" tone="body">
-              {account.internalNotes}
-            </Text>
-          </InternalPanel>
-        ) : null}
-      </Stack>
-    </Columns>
   );
 }
 
@@ -98,7 +31,7 @@ interface BodyProps {
   readonly accountId: string;
   readonly account: UseQueryResult<AccountDetailView>;
   readonly permissions: AccountPermissions;
-  readonly actions: HubActions;
+  readonly actions: AccountActions;
 }
 
 function AccountDetailBody({ accountId, account, permissions, actions }: BodyProps) {
@@ -208,7 +141,7 @@ function hubActions(
   sheets: HubSheets,
   permissions: AccountPermissions,
   canRecordPayment: boolean,
-): HubActions {
+): AccountActions {
   return {
     onRecordPayment: canRecordPayment ? sheets.setPayingSubscriptionId : undefined,
     onEditContact: permissions.canEdit
@@ -219,12 +152,10 @@ function hubActions(
 }
 
 /**
- * One client account, the hub for the client (TW-13): a header panel with its name, status and facts
- * (Edit details; Record payment while one subscription waits), then its contacts, subscriptions, saved
- * hotels, hotel enquiries and service agreements beside its details with the originating lead, payment ledger and
- * internal notes. Sales and the Super Admin keep the details and contacts up to date (add, edit, invite
- * to the portal, remove one without a login); every reader sees only what their role may, and the
- * server decides the same way.
+ * One client account (Admin-Account, TW-13): the header with Edit details, and Record payment while one
+ * subscription waits, over everything the team keeps on the client. Sales and the Super Admin keep the
+ * details and contacts up to date (add, edit, invite, remove one without a sign-in); every reader sees
+ * only what their role may, and the server decides the same way.
  *
  *   <AccountDetailScreen accountId={id} tabBar={<AppTabBar />} />
  */

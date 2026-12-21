@@ -1,20 +1,12 @@
+import { View } from "react-native";
+
 import { usePayments, useStaffAccess } from "@ampm/api-client";
 import type { PaymentFinanceView } from "@ampm/core";
-import {
-  InternalPanel,
-  LoadMore,
-  Row,
-  SectionError,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-} from "@ampm/ui";
+import { InternalPanel, LoadMore, Row, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
 
 import {
   paymentAmountLabel,
   paymentDirectionLabel,
-  paymentDirectionTone,
   paymentMethodLabel,
   paymentPaidLabel,
   paymentPurposeLabel,
@@ -24,12 +16,31 @@ import {
 
 const PAYMENTS_PERMISSION = "crm.payments.read";
 
-/** One payment in the finance ledger: amount + status, direction, purpose/method/date, and its reference. */
-function PaymentRow({ payment }: { readonly payment: PaymentFinanceView }) {
+/** "Paid in, plan, UPI, 6 Nov 2026": which way the money went, what for, how and when. */
+function paymentLine(payment: PaymentFinanceView): string {
+  return [
+    paymentDirectionLabel(payment.direction),
+    paymentPurposeLabel(payment.purpose).toLowerCase(),
+    paymentMethodLabel(payment.method),
+    paymentPaidLabel(payment.paidAt),
+  ].join(", ");
+}
+
+/** One payment in the ledger: the amount and where it stands, then what it was and its reference. */
+function PaymentRow({
+  payment,
+  isFirst,
+}: {
+  readonly payment: PaymentFinanceView;
+  readonly isFirst: boolean;
+}) {
   return (
-    <Stack gap={2} testID={`payment-${payment.id}`}>
-      <Row gap={2} align="center" justify="between">
-        <Text variant="body" numberOfLines={1} className="flex-1">
+    <View
+      className={isFirst ? "gap-0.5 pb-2.5" : "gap-0.5 border-t border-subtle py-2.5"}
+      testID={`payment-${payment.id}`}
+    >
+      <Row gap={2} justify="between">
+        <Text weight="extrabold" className="flex-1 text-lg tabular-nums">
           {paymentAmountLabel(payment.amount)}
         </Text>
         <StatusChip
@@ -38,33 +49,24 @@ function PaymentRow({ payment }: { readonly payment: PaymentFinanceView }) {
           size="sm"
         />
       </Row>
-      <Row gap={2} align="center" wrap>
-        <StatusChip
-          label={paymentDirectionLabel(payment.direction)}
-          tone={paymentDirectionTone(payment.direction)}
-          size="sm"
-        />
-        <Text variant="bodySmall" tone="muted">
-          {`${paymentPurposeLabel(payment.purpose)} · ${paymentMethodLabel(payment.method)} · ${paymentPaidLabel(payment.paidAt)}`}
-        </Text>
-      </Row>
+      <Text tone="muted" className="text-md">
+        {paymentLine(payment)}
+      </Text>
       {payment.providerRef ? (
-        <Text
-          variant="bodySmall"
-          tone="muted"
-          numberOfLines={1}
-        >{`Ref ${payment.providerRef}`}</Text>
+        <Text tone="muted" numberOfLines={1} className="text-md">
+          {`Reference ${payment.providerRef}`}
+        </Text>
       ) : null}
-    </Stack>
+    </View>
   );
 }
 
 /** The payments, with more on request. */
 function PaymentList({ payments }: { readonly payments: ReturnType<typeof usePayments> }) {
   return (
-    <Stack gap={4}>
-      {payments.items.map((payment) => (
-        <PaymentRow key={payment.id} payment={payment} />
+    <View>
+      {payments.items.map((payment, index) => (
+        <PaymentRow key={payment.id} payment={payment} isFirst={index === 0} />
       ))}
       <LoadMore
         hasMore={payments.hasMore}
@@ -73,7 +75,7 @@ function PaymentList({ payments }: { readonly payments: ReturnType<typeof usePay
         onLoadMore={payments.loadMore}
         testID="payments-load-more"
       />
-    </Stack>
+    </View>
   );
 }
 
@@ -86,8 +88,10 @@ export interface AccountPaymentsProps {
 /**
  * The account's payment ledger (RESTRICTED-FINANCE). Shown only to a role that holds `crm.payments.read`
  * (FA/SA): the section is hidden for everyone else and its query is disabled, so a denied role never
- * drives a forever-refused retry — the server is the real gate (denial is a 404). Amounts are internal
+ * drives a forever-refused retry; the server is the real gate (denial is a 404). Amounts are internal
  * figures (`InternalPanel`), never a client-facing `MoneyText`.
+ *
+ *   <AccountPayments accountId={account.id} />
  */
 export function AccountPayments({ accountId, subscriptionId }: AccountPaymentsProps) {
   const canRead = useStaffAccess().holds(PAYMENTS_PERMISSION);
@@ -102,21 +106,15 @@ export function AccountPayments({ accountId, subscriptionId }: AccountPaymentsPr
       />
     );
   }
-  const items = payments.items;
   return (
-    <Stack gap={2} testID="account-payments">
-      <Text variant="heading">Payments</Text>
-      <InternalPanel label="Finance only — not shown to clients">
-        {payments.isPending ? (
-          <Skeleton className="h-16 w-full" />
-        ) : items.length === 0 ? (
-          <Text variant="bodySmall" tone="muted">
-            No payments recorded yet.
-          </Text>
-        ) : (
-          <PaymentList payments={payments} />
-        )}
-      </InternalPanel>
-    </Stack>
+    <InternalPanel label="Payments, for Finance and the Super Admin" testID="account-payments">
+      {payments.isPending ? (
+        <Skeleton className="h-16 w-full" />
+      ) : payments.items.length === 0 ? (
+        <Text tone="muted">No payments recorded yet.</Text>
+      ) : (
+        <PaymentList payments={payments} />
+      )}
+    </InternalPanel>
   );
 }

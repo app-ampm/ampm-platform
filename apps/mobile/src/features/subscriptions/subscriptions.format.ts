@@ -1,9 +1,4 @@
-import {
-  formatDay,
-  type ActivationSource,
-  type SubscriptionHistoryEntry,
-  type SubscriptionStatus,
-} from "@ampm/core";
+import { formatDay, type SubscriptionHistoryEntry, type SubscriptionStatus } from "@ampm/core";
 
 import { subscriptionStatusLabel } from "@/features/accounts/accounts.format";
 
@@ -27,14 +22,7 @@ export function subscriptionStatusNote(status: SubscriptionStatus): string {
   return STATUS_NOTES[status];
 }
 
-/** How the plan was activated, or that it has not been yet. */
-export function activationSourceLabel(source: ActivationSource | null): string {
-  if (source === "gateway_webhook") return "Paid online";
-  if (source === "manual") return "Payment recorded by staff";
-  return "Not activated yet";
-}
-
-/** A day of the term, or a dash when there is none yet ("Not set"). */
+/** A day of the term, or "Not set" when there is none yet. */
 export function termDay(iso: string | null): string {
   return iso ? formatDay(iso) : "Not set";
 }
@@ -58,15 +46,10 @@ export function historyTitle(entry: SubscriptionHistoryEntry): string {
   return "Updated";
 }
 
-/** Who did it and when: a staff member by name, the client, or AMPM's own schedule. */
-export function historyByline(entry: SubscriptionHistoryEntry): string {
-  const who =
-    entry.by === "staff"
-      ? (entry.actorName ?? "Staff")
-      : entry.by === "client"
-        ? "The client"
-        : "AMPM, automatically";
-  return `${who} · ${formatDay(entry.occurredAt)}`;
+/** Who did it: a staff member by name, the client, or AMPM's own schedule. */
+export function historyBy(entry: SubscriptionHistoryEntry): string {
+  if (entry.by === "staff") return entry.actorName ?? "The team";
+  return entry.by === "client" ? "The client" : "AMPM, by itself";
 }
 
 /** A reason is 3 to 255 characters (the API's rule); the message, or undefined when it is fine. */

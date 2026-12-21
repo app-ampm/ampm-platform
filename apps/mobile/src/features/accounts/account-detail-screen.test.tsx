@@ -101,14 +101,14 @@ describe("AccountDetailScreen", () => {
     await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, detailFetch({}));
     // The screen fans out three independent queries (account, plans, subscriptions); await each
     // one's content rather than reading it synchronously off the first to resolve.
-    expect(await screen.findByText(/Client account · Priya & Arjun · Added/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Priya & Arjun, client since/)).toBeOnTheScreen();
     // The name reads once, as the record header's title; no second overview card repeats it.
     expect(screen.getAllByText("The Sharma wedding")).toHaveLength(1);
     expect(screen.getByText("Udaipur, Jaipur")).toBeOnTheScreen();
     expect(screen.getByText("Priya Sharma")).toBeOnTheScreen();
     expect(await screen.findByText("Hotel discovery")).toBeOnTheScreen();
-    expect(await screen.findByText(/25,000/)).toBeOnTheScreen();
-    expect(await screen.findByText("Pending payment")).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/^Price: .*25,000$/)).toBeOnTheScreen();
+    expect(await screen.findByText("Not paid yet")).toBeOnTheScreen();
   });
 
   it("opens a subscription's detail from its row (TW-14)", async () => {
@@ -137,13 +137,13 @@ describe("AccountDetailScreen", () => {
     const header = await screen.findByTestId("account-header");
     expect(await within(header).findByText("Priya & Arjun")).toBeOnTheScreen();
     // The facts line does not repeat the couple the title already names.
-    expect(within(header).getByText(/^Client account · Added/)).toBeOnTheScreen();
-    const bride = screen.getByTestId("account-bride");
+    expect(within(header).getByText(/^Client since/)).toBeOnTheScreen();
+    const bride = screen.getByTestId("fact-bride");
     expect(within(bride).getByText("Priya")).toBeOnTheScreen();
-    expect(within(bride).getByText("Father: Rahul Sharma")).toBeOnTheScreen();
-    const groom = screen.getByTestId("account-groom");
+    expect(within(bride).getByText("Father, Rahul Sharma")).toBeOnTheScreen();
+    const groom = screen.getByTestId("fact-groom");
     expect(within(groom).getByText("Arjun")).toBeOnTheScreen();
-    expect(within(groom).queryByText(/^Father:/)).toBeNull();
+    expect(within(groom).queryByText(/^Father/)).toBeNull();
   });
 
   it("records a manual payment on a pending subscription", async () => {
@@ -162,7 +162,8 @@ describe("AccountDetailScreen", () => {
     expect(
       await within(header).findByTestId(`record-payment-${SUBSCRIPTION_ID}`),
     ).toBeOnTheScreen();
-    expect(within(header).getByText("Active")).toBeOnTheScreen();
+    // An active account carries no chip: only a prospect, a pause or a closed one is worth saying.
+    expect(within(header).queryByText("Active")).toBeNull();
     expect(screen.getAllByRole("button", { name: "Record payment" })).toHaveLength(1);
   });
 
@@ -190,7 +191,7 @@ describe("AccountDetailScreen", () => {
         <AccountDetailScreen accountId={ACCOUNT_ID} />,
         detailFetch({}, subscriptions, roles),
       );
-      expect(await screen.findAllByText("Pending payment")).toHaveLength(subscriptions.length);
+      expect(await screen.findAllByText("Not paid yet")).toHaveLength(subscriptions.length);
       await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     }
 
@@ -243,8 +244,9 @@ describe("AccountDetailScreen", () => {
     expect(await screen.findByText("The Sharma wedding")).toBeOnTheScreen();
     expect(await screen.findByTestId("account-payments")).toBeOnTheScreen();
     expect(await screen.findByTestId(`payment-${PAYMENT_ID}`)).toBeOnTheScreen();
-    expect(screen.getByText("Inbound")).toBeOnTheScreen();
-    expect(screen.getByText(/25,000/)).toBeOnTheScreen();
+    const payment = within(screen.getByTestId(`payment-${PAYMENT_ID}`));
+    expect(payment.getByText(/25,000/)).toBeOnTheScreen();
+    expect(payment.getByText(/^Paid in, /)).toBeOnTheScreen();
   });
 
   it("loads more payments from the ledger footer and hides it at the end", async () => {
@@ -266,7 +268,7 @@ describe("AccountDetailScreen", () => {
     await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, spyFetch);
     expect(await screen.findByText("The Sharma wedding")).toBeOnTheScreen();
     // /me is read (the gate needs the role), but the RESTRICTED-FINANCE ledger is neither shown nor fetched.
-    await screen.findByText("Subscriptions");
+    await screen.findByTestId("account-subscriptions");
     expect(paths.some((p) => p.includes("/me"))).toBe(true);
     expect(screen.queryByTestId("account-payments")).toBeNull();
     expect(paths.some((p) => p.includes("/crm/payments"))).toBe(false);

@@ -71,8 +71,8 @@ function NameField({ draft, patch, errors }: FieldsProps) {
       onChangeText={(name) => patch({ name })}
       helpText={
         coupleName === null
-          ? "Becomes the couple's names once the bride and groom are given."
-          : "Follows the bride's and the groom's names."
+          ? "Becomes the couple’s names once the bride and groom are given."
+          : "Follows the bride’s and the groom’s names."
       }
       maxLength={255}
       errorText={errors.name}

@@ -59,10 +59,10 @@ export function LeadInviteEmail({ leadId, currentEmail, onDone }: LeadInviteEmai
   const isCorrection = currentEmail !== undefined;
   return (
     <Stack gap={3.5}>
-      <Text variant="bodySmall">
+      <Text>
         {isCorrection
-          ? "Correct the email before the invite goes out."
-          : "The portal invite goes by email. Add the couple's email to convert this lead."}
+          ? "Correct the email before the invitation goes out."
+          : "The invitation goes by email, so add the couple’s first."}
       </Text>
       <Input
         label="Email"

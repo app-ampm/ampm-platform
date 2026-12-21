@@ -1,9 +1,8 @@
 import type { SubscriptionHistoryEntry } from "@ampm/core";
 
 import {
-  activationSourceLabel,
   daysError,
-  historyByline,
+  historyBy,
   historyTitle,
   reasonError,
   subscriptionStatusNote,
@@ -28,8 +27,6 @@ describe("subscriptions.format", () => {
       /read-only access until the plan is resumed/,
     );
     expect(subscriptionStatusNote("pending_payment")).toMatch(/sees nothing of the plan/);
-    expect(activationSourceLabel("manual")).toBe("Payment recorded by staff");
-    expect(activationSourceLabel(null)).toBe("Not activated yet");
   });
 
   it("titles the history by what happened and who did it", () => {
@@ -42,11 +39,10 @@ describe("subscriptions.format", () => {
     expect(historyTitle(entry({ kind: "extended", endsAt: "2027-03-01T06:00:00.000Z" }))).toMatch(
       /^Extended to 1 Mar 2027$/i,
     );
-    expect(historyByline(entry({}))).toMatch(/^Farah Finance · /);
-    expect(historyByline(entry({ by: "system", actorName: null }))).toMatch(
-      /^AMPM, automatically · /,
-    );
-    expect(historyByline(entry({ by: "client", actorName: null }))).toMatch(/^The client · /);
+    expect(historyBy(entry({}))).toBe("Farah Finance");
+    expect(historyBy(entry({ actorName: null }))).toBe("The team");
+    expect(historyBy(entry({ by: "system", actorName: null }))).toBe("AMPM, by itself");
+    expect(historyBy(entry({ by: "client", actorName: null }))).toBe("The client");
   });
 
   it("checks a reason and the days as the API does", () => {

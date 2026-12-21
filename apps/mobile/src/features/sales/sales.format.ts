@@ -34,18 +34,18 @@ const TERMINAL_STATUSES: readonly LeadStatus[] = ["converted", "closed"];
 const STATUS_LABEL: Record<LeadStatus, string> = {
   new: "New",
   contacted: "Contacted",
-  introduction_shared: "Introduction shared",
+  introduction_shared: "Introduced",
   demo_offered: "Demo offered",
-  demo_accessed: "Demo accessed",
+  demo_accessed: "Demo used",
   follow_up: "Follow-up",
-  converted: "Converted",
+  converted: "Joined",
   closed: "Closed",
 };
 
 /**
- * The chip treatment per stage (docs/design/peacock-night.md §8): gold solid where Sales must act
- * (a first contact, a due follow-up), gold soft while the lead has the next move, peacock once won,
- * pearl for a closed lead and an outline for the steps in between.
+ * The chip per stage (docs/design/festival-night.md §4): gold where Sales must act (a first contact, a
+ * due follow-up), pale gold while the lead has the next move, deep peacock once they have joined, and
+ * quiet for a closed lead and the steps in between.
  */
 const STATUS_TONE: Record<LeadStatus, StatusTone> = {
   new: "danger",
@@ -69,13 +69,6 @@ const ACTIVITY_LABEL: Record<LeadActivityType, string> = {
   call_request: "Call request",
   note: "Note",
 };
-
-const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
-const WEEK_MS = 7 * DAY_MS;
-/** Past eight weeks an age in weeks stops reading well; the date says it better. */
-const AGE_AS_DATE_AFTER_MS = 8 * WEEK_MS;
 
 export function statusLabel(status: LeadStatus): string {
   return STATUS_LABEL[status];
@@ -105,17 +98,6 @@ export function nextLeadStatus(status: LeadStatus): LeadStatus | null {
   return PIPELINE_STATUSES[index + 1] ?? null;
 }
 
-/** What the list says about a lead after its name: its stage and the flags Sales acts on. */
-export function leadSummary(lead: LeadView): string {
-  return [
-    statusLabel(lead.status),
-    lead.requestedDemo ? "demo requested" : null,
-    lead.duplicateOfLeadId ? "possible duplicate" : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
 /**
  * A lead's tentative dates: "12–14 Feb 2027", "28 Feb – 2 Mar 2027",
  * "30 Dec 2027 – 2 Jan 2028", or the one date given. Null when the lead has no dates.
@@ -130,44 +112,28 @@ export function formatStay(from: string | null, to: string | null): string | nul
 // so the sales screens import every one of their formatters from this one module.
 export { formatMoment };
 
-/**
- * How long ago a lead arrived, as the board cards show it: "45m", "2h", "3d", "5w", then the date
- * itself once it is more than eight weeks old.
- */
-export function formatAge(iso: string, now: number): string {
-  const created = new Date(iso).getTime();
-  if (Number.isNaN(created)) return "";
-  const elapsed = Math.max(0, now - created);
-  if (elapsed < HOUR_MS) return `${Math.max(1, Math.floor(elapsed / MINUTE_MS))}m`;
-  if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)}h`;
-  if (elapsed < WEEK_MS) return `${Math.floor(elapsed / DAY_MS)}d`;
-  if (elapsed < AGE_AS_DATE_AFTER_MS) return `${Math.floor(elapsed / WEEK_MS)}w`;
-  return formatDay(iso);
-}
-
-/**
- * A lead's facts as its record header's line (T3): "Udaipur or Goa · 12–14 Dec 2027 · About 250 guests ·
- * Source: Instagram · Owner: Sana Verma". What the lead does not say is left out; source and owner always
- * show, an owner as "Unassigned" until someone claims the lead.
- */
-export function leadFacts(lead: LeadView): string {
-  return [
-    lead.destinationText,
-    formatStay(lead.tentativeDateFrom, lead.tentativeDateTo),
-    lead.guestEstimate === null ? null : `About ${lead.guestEstimate} guests`,
-    `Source: ${lead.source.name}`,
-    `Owner: ${lead.ownerName ?? "Unassigned"}`,
-  ]
-    .filter((part): part is string => Boolean(part))
-    .join(" · ");
-}
-
-/** Where and when, as one data line: "Udaipur or Goa · 12–14 Feb 2027 · 250 guests". */
-export function leadPlan(lead: LeadView): string | null {
+/** Where, when and how many, for a lead's own page: "Udaipur or Goa, 12–14 Dec 2027, about 250 guests". */
+export function leadFacts(lead: LeadView): string | undefined {
   const parts = [
     lead.destinationText,
     formatStay(lead.tentativeDateFrom, lead.tentativeDateTo),
+    lead.guestEstimate === null ? null : `about ${lead.guestEstimate} guests`,
+  ].filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join(", ") : undefined;
+}
+
+/** The month a lead has in mind, "Dec 2027": a card's room for its dates. Null when none is given. */
+function weddingMonth(lead: LeadView): string | null {
+  const day = lead.tentativeDateFrom ?? lead.tentativeDateTo;
+  return day ? formatDay(day).split(" ").slice(1).join(" ") : null;
+}
+
+/** Where, when and how many on a card: "Udaipur or Goa, Dec 2027, 250 guests". */
+export function leadPlan(lead: LeadView): string {
+  const parts = [
+    lead.destinationText,
+    weddingMonth(lead),
     lead.guestEstimate === null ? null : `${lead.guestEstimate} guests`,
   ].filter((part): part is string => Boolean(part));
-  return parts.length > 0 ? parts.join(" · ") : null;
+  return parts.length > 0 ? parts.join(", ") : "No plans given yet";
 }

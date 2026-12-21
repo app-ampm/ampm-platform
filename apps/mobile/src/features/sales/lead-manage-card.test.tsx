@@ -4,6 +4,7 @@ import { fireEvent, screen } from "../../test/render";
 import { LeadManageCard } from "./lead-manage-card";
 import {
   LEAD_ID,
+  STAFF_USER_ID,
   leadFixture,
   ok,
   renderWithApi,
@@ -23,7 +24,37 @@ async function renderCard(lead: LeadView, routes: Routes = {}): Promise<void> {
   await renderWithApi(<LeadManageCard lead={lead} />, manageFetch(routes));
 }
 
-describe("LeadManageCard — close and merge", () => {
+describe("LeadManageCard, who looks after the lead", () => {
+  it("says nobody does yet, and gives it to me", async () => {
+    const bodies: unknown[] = [];
+    await renderCard(leadFixture(), {
+      [`${LEAD_PATH}/owner`]: (init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return ok(leadFixture({ ownerUserId: STAFF_USER_ID, ownerName: "Sameer Sales" }));
+      },
+    });
+    expect(await screen.findByText("Nobody yet")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("lead-assign-me"));
+    expect(await screen.findByText("You look after this lead now")).toBeOnTheScreen();
+    expect(bodies).toEqual([{ ownerUserId: STAFF_USER_ID }]);
+  });
+
+  it("names me when I do, and hands it back", async () => {
+    const bodies: unknown[] = [];
+    await renderCard(leadFixture({ ownerUserId: STAFF_USER_ID, ownerName: "Sameer Sales" }), {
+      [`${LEAD_PATH}/owner`]: (init) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return ok(leadFixture());
+      },
+    });
+    expect(await screen.findByText("Sameer Sales")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("lead-unassign"));
+    expect(await screen.findByText("Handed back")).toBeOnTheScreen();
+    expect(bodies).toEqual([{ ownerUserId: null }]);
+  });
+});
+
+describe("LeadManageCard, closing and merging", () => {
   it("closes a lead with a required reason", async () => {
     const bodies: unknown[] = [];
     await renderCard(leadFixture(), {

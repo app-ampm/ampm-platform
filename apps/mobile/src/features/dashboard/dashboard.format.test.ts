@@ -5,13 +5,13 @@ import {
   attentionCard,
   chatSummary,
   dashboardCards,
-  dayEyebrow,
   greeting,
+  today,
   type ChatSummary,
 } from "./dashboard.format";
 
 const NOW = new Date(2026, 10, 6, 9, 30);
-const ALL_AREAS = { leads: true, enquiries: true, finance: true };
+const ALL_AREAS = { leads: true, enquiries: true, finance: true, hotels: true };
 
 const DATA: StaffDashboard = {
   leads: { new: 6, newThisWeek: 2 },
@@ -36,11 +36,11 @@ const waiting = (id: string, minutes: number) =>
 const NO_CHATS: ChatSummary = { waiting: [], overdue: 0, alertMinutes: 15, isFloor: false };
 
 describe("dashboard.format (TW-01, D-233)", () => {
-  it("dates and greets as T1 does", () => {
-    expect(dayEyebrow(NOW)).toBe("Friday · 6 Nov 2026");
-    expect(greeting(NOW, "Eva Mehta")).toBe("Good morning, Eva.");
-    expect(greeting(new Date(2026, 10, 6, 14), "Eva")).toBe("Good afternoon, Eva.");
-    expect(greeting(new Date(2026, 10, 6, 19), " ")).toBe("Good evening.");
+  it("dates the day and greets the person", () => {
+    expect(today(NOW)).toBe("Friday 6 November");
+    expect(greeting(NOW, "Eva Mehta")).toBe("Good morning, Eva");
+    expect(greeting(new Date(2026, 10, 6, 14), "Eva")).toBe("Good afternoon, Eva");
+    expect(greeting(new Date(2026, 10, 6, 19), " ")).toBe("Good evening");
   });
 
   it("counts the conversations waiting on AMPM, longest wait first, and those past the alert", () => {
@@ -58,21 +58,71 @@ describe("dashboard.format (TW-01, D-233)", () => {
 
   it("builds a card per list the role reads, each opening its filtered list", () => {
     const cards = dashboardCards(DATA, NO_CHATS, ALL_AREAS);
-    expect(cards.map((card) => [card.key, card.value, card.caption, card.href])).toEqual([
-      ["leads", "6", "2 this week", "/leads?status=new"],
-      ["enquiries", "5", "1 hotel reply to read", "/enquiries?stage=waiting"],
-      ["chat", "0", "None past reply time", "/chat"],
-      ["subscriptions", "4", "Within 7 days", "/finance?tab=expiring"],
+    expect(cards.map((card) => [card.key, card.title, card.detail, card.href])).toEqual([
+      ["chat", "No chat is late", "Nobody has taken them yet", "/chat"],
+      [
+        "enquiries",
+        "Five enquiries are waiting on us",
+        "One hotel has replied",
+        "/enquiries?stage=waiting",
+      ],
+      [
+        "hotels",
+        "Three hotels have old rates",
+        "Last checked more than 90 days ago",
+        "/hotels-admin?freshness=stale",
+      ],
+      ["leads", "Six new leads", "Two came in this week", "/leads?status=new"],
+      [
+        "subscriptions",
+        "Four subscriptions end soon",
+        "Within seven days",
+        "/finance?tab=expiring",
+      ],
+    ]);
+  });
+
+  it("says plainly when a list has nothing in it", () => {
+    const quiet: StaffDashboard = {
+      leads: { new: 0, newThisWeek: 0 },
+      enquiries: { waiting: 0, hotelReplied: 0 },
+      hotels: { staleRates: 0, maxAgeDays: 90 },
+      subscriptions: { expiring: 0, noticeDays: 1 },
+    };
+    expect(dashboardCards(quiet, null, ALL_AREAS).map((card) => [card.title, card.detail])).toEqual(
+      [
+        ["No enquiry is waiting on us", "No hotel’s reply to read"],
+        ["Every hotel’s rates are fresh", "All checked in the last 90 days"],
+        ["No new leads", "None came in this week"],
+        ["No subscription ends soon", "Within one day"],
+      ],
+    );
+  });
+
+  it("speaks of one as one", () => {
+    const one = { ...NO_CHATS, overdue: 1 };
+    const [chat, enquiry] = dashboardCards(
+      { ...DATA, enquiries: { waiting: 1, hotelReplied: 0 } },
+      one,
+      ALL_AREAS,
+    );
+    expect([chat?.title, chat?.detail, chat?.action]).toEqual([
+      "One chat has waited over 15 minutes",
+      "Nobody has taken it yet",
+      "Answer it",
+    ]);
+    expect([enquiry?.title, enquiry?.action]).toEqual([
+      "One enquiry is waiting on us",
+      "Answer it",
     ]);
   });
 
   it("leaves out what the server withheld, what the areas hide, and chat without the console", () => {
     const pm: StaffDashboard = { ...DATA, enquiries: null, subscriptions: null };
-    const keys = dashboardCards(pm, null, { ...ALL_AREAS, finance: false }).map((card) => card.key);
-    expect(keys).toEqual(["leads"]);
-    expect(
-      dashboardCards(DATA, null, { leads: false, enquiries: true, finance: false }),
-    ).toHaveLength(1);
+    const areas = { ...ALL_AREAS, finance: false, hotels: false };
+    expect(dashboardCards(pm, null, areas).map((card) => card.key)).toEqual(["leads"]);
+    const only = { leads: false, enquiries: true, finance: false, hotels: false };
+    expect(dashboardCards(DATA, null, only)).toHaveLength(1);
   });
 
   it("golds one card: overdue chats, else enquiries waiting, else none", () => {

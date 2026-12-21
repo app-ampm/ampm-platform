@@ -27,7 +27,7 @@ function NewEnquiryBody({
   return (
     <Stack gap={4}>
       <Text tone="muted">
-        The enquiry is the client&apos;s: they follow it in their portal and are told it is open.
+        The enquiry is theirs: they follow it where they sign in, and we tell them it’s open.
       </Text>
       <Select
         label="For"
@@ -40,9 +40,9 @@ function NewEnquiryBody({
       <EnquiryHotelPicker hotelId={form.hotelId} onChoose={form.chooseHotel} />
       {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
       {form.isOffline ? (
-        <Callout kind="offline" title="You're offline. What you typed is kept; try again." />
+        <Callout kind="offline" title="You’re offline. What you typed is kept, so try again." />
       ) : null}
-      <NewRequestForm form={form} submitLabel="Send enquiry" />
+      <NewRequestForm form={form} />
     </Stack>
   );
 }
@@ -57,8 +57,8 @@ export function NewEnquirySheet({ open, onClose, accountId, contacts }: NewEnqui
   return (
     <Sheet open={open} onClose={onClose} title="New enquiry" size="full" testID="new-enquiry-sheet">
       {!open ? null : options.length === 0 ? (
-        <Callout kind="info" title="No one on this account signs in to the portal yet">
-          Invite a contact first; the enquiry is theirs to follow.
+        <Callout kind="info" title="Nobody on this account can sign in yet">
+          Invite someone first, so they can follow the enquiry.
         </Callout>
       ) : (
         <NewEnquiryBody accountId={accountId} options={options} onClose={onClose} />

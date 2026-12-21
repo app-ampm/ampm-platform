@@ -1,17 +1,11 @@
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
-import {
-  Card,
-  ListItem,
-  LoadMore,
-  SectionError,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-} from "@ampm/ui";
+import { Icon, ListItem, LoadMore, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import {
   savedHotelDay,
@@ -23,35 +17,37 @@ import {
 } from "./saved-hotels.format";
 
 /**
- * One hotel the client saved: its name (the client is the page), where it is with the client's note,
- * and the day they saved it; a chip when the catalogue no longer shows it to clients. Opens the hotel's
- * profile in the staff catalogue.
+ * One hotel the client saved: its name, where it is with their note, and the day; a chip when the
+ * catalogue no longer shows it to clients. Opens the hotel's page in the staff catalogue.
  */
 function AccountSavedHotelRow({
   item,
+  isFirst,
   onPress,
 }: {
   readonly item: SavedHotelStaffView;
+  readonly isFirst: boolean;
   readonly onPress: () => void;
 }) {
   const chip = savedHotelStatusChip(item.hotel);
-  const note = savedHotelNote(item.note);
-  const place = savedHotelPlace(item.hotel);
   return (
     <ListItem
+      tone="plain"
+      leading={<Icon name="heart" tone="muted" />}
       title={item.hotel.name}
-      subtitle={note ? `${place} · ${note}` : place}
-      meta={savedHotelDay(item.savedAt)}
+      subtitle={`${savedHotelPlace(item.hotel)}, saved ${savedHotelDay(item.savedAt)}`}
+      meta={savedHotelNote(item.note) ?? undefined}
       trailing={chip ? <StatusChip label={chip.label} tone={chip.tone} size="sm" /> : undefined}
       showChevron
       onPress={onPress}
       accessibilityLabel={savedHotelSummary(item)}
+      className={isFirst ? "border-t-0" : undefined}
       testID={`account-saved-hotel-${item.id}`}
     />
   );
 }
 
-/** The loaded saves in one card, newest first, with a footer that loads the rest of the list. */
+/** The loaded saves, newest first, with a button that loads the rest of the list. */
 function SavedHotelList({
   saved,
   onOpen,
@@ -60,20 +56,23 @@ function SavedHotelList({
   readonly onOpen: (hotelId: string) => void;
 }) {
   return (
-    <Card padding="sm">
-      <Stack gap={2}>
-        {saved.items.map((item) => (
-          <AccountSavedHotelRow key={item.id} item={item} onPress={() => onOpen(item.hotel.id)} />
-        ))}
-        <LoadMore
-          hasMore={saved.hasMore}
-          loading={saved.isLoadingMore}
-          failed={saved.loadMoreError}
-          onLoadMore={saved.loadMore}
-          testID="account-saved-hotels-load-more"
+    <View>
+      {saved.items.map((item, index) => (
+        <AccountSavedHotelRow
+          key={item.id}
+          item={item}
+          isFirst={index === 0}
+          onPress={() => onOpen(item.hotel.id)}
         />
-      </Stack>
-    </Card>
+      ))}
+      <LoadMore
+        hasMore={saved.hasMore}
+        loading={saved.isLoadingMore}
+        failed={saved.loadMoreError}
+        onLoadMore={saved.loadMore}
+        testID="account-saved-hotels-load-more"
+      />
+    </View>
   );
 }
 
@@ -84,10 +83,11 @@ export interface AccountSavedHotelsProps {
 }
 
 /**
- * The hotels the client saved while exploring on their discovery subscription (TW-13 Hotels: "saved
- * hotels and enquiries"), newest first: what they are interested in before they ask for help with any.
- * Read-only; the client alone changes the list. Hidden for a role without the grant; a refused load
- * hides it too (SectionError), a failed one retries.
+ * The hotels the client saved (Admin-Account's "Hotels"), newest first: what they are interested in
+ * before they ask for help with any. Read-only; the client alone changes the list. Hidden for a role
+ * without the grant; a refused load hides it too (SectionError), a failed one retries.
+ *
+ *   <AccountSavedHotels accountId={id} canRead={permissions.canReadSavedHotels} />
  */
 export function AccountSavedHotels({ accountId, canRead }: AccountSavedHotelsProps) {
   const router = useRouter();
@@ -98,22 +98,22 @@ export function AccountSavedHotels({ accountId, canRead }: AccountSavedHotelsPro
   }
   const openHotel = (hotelId: string): void =>
     router.push({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } });
+  const isEmpty = !saved.isPending && saved.items.length === 0;
   return (
-    <Stack gap={2} testID="account-saved-hotels">
-      <Text variant="heading">
-        {saved.isPending
-          ? "Saved hotels"
-          : savedHotelsCount("Saved hotels", saved.items.length, saved.hasMore)}
-      </Text>
-      {saved.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : saved.items.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
-          No saved hotels yet. Hotels appear here as the client saves them while exploring.
-        </Text>
-      ) : (
-        <SavedHotelList saved={saved} onOpen={openHotel} />
-      )}
-    </Stack>
+    <Panel
+      title="Saved hotels"
+      trailing={
+        saved.isPending || isEmpty ? undefined : (
+          <Text weight="bold" tone="muted">
+            {savedHotelsCount(saved.items.length, saved.hasMore)}
+          </Text>
+        )
+      }
+      testID="account-saved-hotels"
+    >
+      {saved.isPending ? <Skeleton className="h-16 w-full" /> : null}
+      {isEmpty ? <Text tone="muted">None yet. A hotel shows here when they save it.</Text> : null}
+      {saved.items.length > 0 ? <SavedHotelList saved={saved} onOpen={openHotel} /> : null}
+    </Panel>
   );
 }

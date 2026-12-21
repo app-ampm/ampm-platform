@@ -62,7 +62,7 @@ function RaiseEnquiryBody({
       {form.isOffline ? (
         <Callout kind="offline" title="You're offline. What you typed is kept; try again." />
       ) : null}
-      <NewRequestForm form={form} submitLabel="Raise enquiry" />
+      <NewRequestForm form={form} />
     </Stack>
   );
 }

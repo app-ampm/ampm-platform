@@ -3,20 +3,15 @@ import { leadStatus } from "@ampm/core";
 import {
   PIPELINE_STATUSES,
   activityLabel,
-  formatAge,
   formatMoment,
   formatStay,
   isOpenLead,
   leadFacts,
   leadPlan,
-  leadSummary,
   statusLabel,
   statusTone,
 } from "./sales.format";
 import { leadFixture } from "./sales.test-utils";
-
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
 
 describe("the pipeline", () => {
   it("runs in the status machine's order, New to Closed", () => {
@@ -61,23 +56,6 @@ describe("formatStay", () => {
   });
 });
 
-describe("formatAge", () => {
-  const now = Date.UTC(2026, 10, 7, 12, 0);
-  const ago = (ms: number) => new Date(now - ms).toISOString();
-
-  it("counts minutes, hours, days and weeks", () => {
-    expect(formatAge(ago(0), now)).toBe("1m");
-    expect(formatAge(ago(30 * 60_000), now)).toBe("30m");
-    expect(formatAge(ago(2 * HOUR), now)).toBe("2h");
-    expect(formatAge(ago(3 * DAY), now)).toBe("3d");
-    expect(formatAge(ago(15 * DAY), now)).toBe("2w");
-  });
-
-  it("gives the date once a lead is more than eight weeks old", () => {
-    expect(formatAge(ago(70 * DAY), now)).toMatch(/^\d{1,2} (Aug|Sep) 2026$/);
-  });
-});
-
 describe("formatMoment", () => {
   it("writes the device's day and time", () => {
     expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 Nov 2026, 18:02");
@@ -85,53 +63,22 @@ describe("formatMoment", () => {
 });
 
 describe("lead lines", () => {
-  it("joins where and when, leaving out what the lead did not give", () => {
-    expect(leadPlan(leadFixture())).toBe("Udaipur or Goa · 12–14 Dec 2027 · 250 guests");
-    expect(
-      leadPlan(
-        leadFixture({ destinationText: null, tentativeDateFrom: null, tentativeDateTo: null }),
-      ),
-    ).toBe("250 guests");
-    expect(
-      leadPlan(
-        leadFixture({
-          destinationText: null,
-          tentativeDateFrom: null,
-          tentativeDateTo: null,
-          guestEstimate: null,
-        }),
-      ),
-    ).toBeNull();
+  const nothing = {
+    destinationText: null,
+    tentativeDateFrom: null,
+    tentativeDateTo: null,
+    guestEstimate: null,
+  };
+
+  it("joins where, the month and how many on a card, leaving out what the lead did not give", () => {
+    expect(leadPlan(leadFixture())).toBe("Udaipur or Goa, Dec 2027, 250 guests");
+    expect(leadPlan(leadFixture({ ...nothing, guestEstimate: 250 }))).toBe("250 guests");
+    expect(leadPlan(leadFixture(nothing))).toBe("No plans given yet");
   });
 
-  it("lines up a lead's facts for its record header, owner and source always", () => {
-    expect(leadFacts(leadFixture())).toBe(
-      "Udaipur or Goa · 12–14 Dec 2027 · About 250 guests · Source: Instagram · Owner: Unassigned",
-    );
-    expect(
-      leadFacts(
-        leadFixture({
-          destinationText: null,
-          tentativeDateFrom: null,
-          tentativeDateTo: null,
-          guestEstimate: null,
-          ownerName: "Sana Verma",
-        }),
-      ),
-    ).toBe("Source: Instagram · Owner: Sana Verma");
-  });
-
-  it("sums a lead up as its stage and flags", () => {
-    expect(leadSummary(leadFixture())).toBe("New, demo requested");
-    expect(
-      leadSummary(
-        leadFixture({
-          status: "demo_offered",
-          requestedDemo: false,
-          duplicateOfLeadId: "018f0000-0000-7000-8000-0000000001ff",
-        }),
-      ),
-    ).toBe("Demo offered, possible duplicate");
+  it("gives the days on the lead's own page, or nothing", () => {
+    expect(leadFacts(leadFixture())).toBe("Udaipur or Goa, 12–14 Dec 2027, about 250 guests");
+    expect(leadFacts(leadFixture(nothing))).toBeUndefined();
   });
 
   it("names every activity type", () => {

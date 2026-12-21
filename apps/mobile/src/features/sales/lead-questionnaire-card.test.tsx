@@ -38,7 +38,7 @@ const SAVED = activityFixture({
   },
 });
 
-async function openTab(lead = leadFixture(), items: unknown[] = []) {
+async function openLead(lead = leadFixture(), items: unknown[] = []) {
   const posted: unknown[] = [];
   await renderWithApi(
     <LeadDetailScreen leadId={LEAD_ID} />,
@@ -53,13 +53,12 @@ async function openTab(lead = leadFixture(), items: unknown[] = []) {
       "/crm/lead-questionnaire": () => ok(LEAD_QUESTIONNAIRE_BASELINE),
     }),
   );
-  await fireEvent.press(await screen.findByTestId("lead-tabs-questionnaire"));
   return posted;
 }
 
-describe("the lead's Questionnaire tab (D-234)", () => {
+describe("LeadQuestionnaireCard (D-234)", () => {
   it("says it is not answered yet, and saves a round from the configured questions", async () => {
-    const posted = await openTab();
+    const posted = await openLead();
     expect(await screen.findByTestId("questionnaire-empty")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("questionnaire-open"));
     await fireEvent.press(await screen.findByText("Intimate"));
@@ -81,16 +80,18 @@ describe("the lead's Questionnaire tab (D-234)", () => {
     });
   });
 
-  it("shows the latest answers under the questions as they were asked", async () => {
-    await openTab(leadFixture(), [SAVED]);
+  it("shows the latest answers beside the questions as they were asked", async () => {
+    await openLead(leadFixture(), [SAVED]);
     expect(await screen.findByTestId("questionnaire-answers")).toBeOnTheScreen();
-    expect(screen.getByText("What kind of wedding are they planning?")).toBeOnTheScreen();
-    expect(screen.getByText("Mehndi, Sangeet")).toBeOnTheScreen();
-    expect(screen.getByText("Update answers")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("What kind of wedding are they planning?: Destination"),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText("Which functions are planned?: Mehndi, Sangeet")).toBeTruthy();
+    expect(await screen.findByLabelText("Update the answers")).toBeOnTheScreen();
   });
 
-  it("only reads the answers of a converted lead", async () => {
-    await openTab(leadFixture({ status: "converted" }), [SAVED]);
+  it("only reads the answers of a lead that has joined", async () => {
+    await openLead(leadFixture({ status: "converted" }), [SAVED]);
     expect(await screen.findByTestId("questionnaire-answers")).toBeOnTheScreen();
     expect(screen.queryByTestId("questionnaire-open")).toBeNull();
   });

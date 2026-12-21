@@ -1,11 +1,11 @@
 import { uiCopy } from "@ampm/ui";
 
+import { setToday } from "../../test/clock";
 import { fireEvent, screen, within } from "../../test/render";
 import { LeadDetailScreen } from "./lead-detail-screen";
 import {
   ACCOUNT_ID,
   CONVERTED_AT,
-  convertResultFixture,
   LEAD_ID,
   STAFF_USER_ID,
   activityFixture,
@@ -15,13 +15,15 @@ import {
   ok,
   renderWithApi,
   routedFetch,
+  staffMeFixture,
   type FetchFn,
 } from "./sales.test-utils";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, push: jest.fn() }),
+  useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush }),
 }));
 
 // The window's width picks the layout; lead-detail-desktop.test.tsx resizes it mid-task.
@@ -41,17 +43,12 @@ async function renderDetail(fetchImpl: FetchFn): Promise<void> {
   await renderWithApi(<LeadDetailScreen leadId={LEAD_ID} />, fetchImpl);
 }
 
-/** Presses the one gold action and waits for its toast; then dismisses it, so no timer outlives the test. */
-async function convertAndReadToast(title: string): Promise<void> {
-  await fireEvent.press(await screen.findByText("Create account and invite"));
-  expect(await screen.findByText(title)).toBeOnTheScreen();
-  await fireEvent.press(screen.getByLabelText(uiCopy.dismiss));
-}
-
 beforeEach(() => {
   mockWindow.width = 390;
   mockBack.mockClear();
   mockReplace.mockClear();
+  mockPush.mockClear();
+  setToday("2026-12-21T06:30:00.000Z");
 });
 
 describe("LeadDetailScreen", () => {
@@ -62,129 +59,59 @@ describe("LeadDetailScreen", () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
-  it("heads the lead with T3's record panel: name, stage, facts line and actions", async () => {
+  it("heads the lead with who, where and when, the ways to reach them and the invitation", async () => {
     await renderDetail(detailFetch(leadFixture()));
     const header = within(await screen.findByTestId("lead-header"));
     expect(await header.findByText("Rohit Malhotra")).toBeOnTheScreen();
-    expect(header.getByLabelText("New")).toBeOnTheScreen();
-    expect(
-      header.getByText(
-        "Udaipur or Goa · 12–14 Dec 2027 · About 250 guests · Source: Instagram · Owner: Unassigned",
-      ),
-    ).toBeOnTheScreen();
-    expect(header.getByRole("button", { name: "Log activity" })).toBeOnTheScreen();
-    // The invitation's send button is the one gold action, so it stays out of the header.
-    expect(header.queryByText("Create account and invite")).toBeNull();
+    expect(header.getByText("Udaipur or Goa, 12–14 Dec 2027, about 250 guests")).toBeOnTheScreen();
+    expect(header.getByTestId("lead-contact-call")).toBeOnTheScreen();
+    expect(header.getByTestId("lead-contact-whatsapp")).toBeOnTheScreen();
+    expect(await header.findByTestId("lead-invite-open")).toBeOnTheScreen();
   });
 
-  it("keeps the contact and requirements on their own card", async () => {
+  it("marks the stage the lead is at", async () => {
+    await renderDetail(detailFetch(leadFixture({ status: "demo_offered" })));
+    // On a phone the stage's name stands over bars that carry none.
+    const stages = within(await screen.findByTestId("lead-stages"));
+    expect(stages.getAllByText("Demo offered")).not.toHaveLength(0);
+    expect(within(screen.getByTestId("lead-demo")).getByText("Offered")).toBeOnTheScreen();
+  });
+
+  it("keeps the contact and what they asked for on their own card", async () => {
     await renderDetail(detailFetch(leadFixture()));
     const contact = within(await screen.findByTestId("lead-contact"));
+    expect(contact.getByText("About Rohit")).toBeOnTheScreen();
     expect(contact.getByLabelText("Email: rohit@example.com")).toBeOnTheScreen();
-    expect(contact.getByLabelText("Phone: +919911023344")).toBeOnTheScreen();
-    expect(contact.getByLabelText("Marketing consent: No")).toBeOnTheScreen();
+    expect(contact.getByLabelText("Mobile: +919911023344")).toBeOnTheScreen();
+    expect(contact.getByLabelText("News from us: Said no")).toBeOnTheScreen();
     expect(
-      contact.getByLabelText("Requirements: Lakeside venue for three functions."),
+      contact.getByLabelText("Asked for: Lakeside venue for three functions."),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText("Demo requested: Yes")).toBeOnTheScreen();
-  });
-
-  it("offers one invitation action that names the email it goes to", async () => {
-    await renderDetail(detailFetch(leadFixture()));
-    const invite = within(await screen.findByTestId("lead-invite"));
     expect(
-      invite.getByText(
-        "Creates the client account and invites rohit@example.com to the client portal.",
-      ),
-    ).toBeOnTheScreen();
-    expect(invite.getByRole("button", { name: "Create account and invite" })).toBeOnTheScreen();
+      within(screen.getByTestId("lead-demo")).getByText("They asked for a demo."),
+    ).toBeTruthy();
   });
 
-  it("shows where a live demo stands", async () => {
-    await renderDetail(detailFetch(leadFixture({ status: "demo_offered" })));
-    const demo = within(await screen.findByTestId("lead-demo"));
-    expect(demo.getByText("Offered")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Demo offered")).toBeOnTheScreen();
+  it("offers no invitation to a role that cannot open accounts", async () => {
+    await renderDetail(detailFetch(leadFixture(), { "/me": () => ok(staffMeFixture(["HT"])) }));
+    expect(await screen.findByTestId("lead-contact")).toBeOnTheScreen();
+    expect(screen.queryByTestId("lead-invite-open")).toBeNull();
   });
 
-  it("converts the lead with its email as the primary contact", async () => {
-    const bodies: unknown[] = [];
-    const routes: Routes = {
-      [`${LEAD_PATH}/convert`]: (init) => {
-        bodies.push(JSON.parse(String(init?.body)));
-        return ok(convertResultFixture(true));
-      },
-    };
-    await renderDetail(detailFetch(leadFixture(), routes));
-    await convertAndReadToast("Converted — invite sent");
-    expect(bodies).toEqual([
-      { primaryContact: { email: "rohit@example.com", isDecisionMaker: true } },
-    ]);
-  });
-
-  it("converts with the couple and their fathers, saying the client will be named after them", async () => {
-    const bodies: unknown[] = [];
-    const routes: Routes = {
-      [`${LEAD_PATH}/convert`]: (init) => {
-        bodies.push(JSON.parse(String(init?.body)));
-        return ok(convertResultFixture(true));
-      },
-    };
-    await renderDetail(detailFetch(leadFixture(), routes));
-    await fireEvent.changeText(await screen.findByTestId("convert-bride-name"), "Priya");
-    await fireEvent.changeText(screen.getByTestId("convert-bride-father"), "Rahul Sharma");
-    await fireEvent.changeText(screen.getByTestId("convert-groom-name"), "Rohan");
-    await fireEvent.changeText(screen.getByTestId("convert-groom-father"), "Vikram Malhotra");
-    expect(screen.getByText("The client will be named Priya & Rohan.")).toBeOnTheScreen();
-    await convertAndReadToast("Converted — invite sent");
-    expect(bodies).toEqual([
-      {
-        primaryContact: { email: "rohit@example.com", isDecisionMaker: true },
-        brideName: "Priya",
-        brideFatherName: "Rahul Sharma",
-        groomName: "Rohan",
-        groomFatherName: "Vikram Malhotra",
-      },
-    ]);
-  });
-
-  it("says when the invite is still pending after the account exists", async () => {
-    const routes: Routes = { [`${LEAD_PATH}/convert`]: () => ok(convertResultFixture(false)) };
-    await renderDetail(detailFetch(leadFixture(), routes));
-    await convertAndReadToast("Converted — invite pending");
-  });
-
-  it("says a refused convert was converted already or its email has an account", async () => {
-    const routes: Routes = { [`${LEAD_PATH}/convert`]: () => failure("conflict", 409) };
-    await renderDetail(detailFetch(leadFixture(), routes));
-    await fireEvent.press(await screen.findByText("Create account and invite"));
-    expect(
-      await screen.findByText(
-        "It was converted already, or this email already has an AMPM account.",
-      ),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Could not convert the lead")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByLabelText(uiCopy.dismiss));
-  });
-
-  it("reports any other failure to convert, without guessing why", async () => {
-    const routes: Routes = { [`${LEAD_PATH}/convert`]: () => failure("internal", 500) };
-    await renderDetail(detailFetch(leadFixture(), routes));
-    await fireEvent.press(await screen.findByText("Create account and invite"));
-    expect(await screen.findByText("Could not convert the lead")).toBeOnTheScreen();
-    expect(screen.queryByText(/already has an AMPM account/)).toBeNull();
-    await fireEvent.press(screen.getByLabelText(uiCopy.dismiss));
-  });
-
-  it("shows a converted lead as done, without the action", async () => {
+  it("shows a lead that joined as done, and opens its client account", async () => {
     const lead = leadFixture({
       status: "converted",
       convertedAccountId: ACCOUNT_ID,
       convertedAt: CONVERTED_AT,
     });
     await renderDetail(detailFetch(lead));
-    expect(await screen.findByText("Converted to a client account")).toBeOnTheScreen();
-    expect(screen.queryByText("Create account and invite")).toBeNull();
+    expect(await screen.findByText("They’ve joined")).toBeOnTheScreen();
+    expect(screen.queryByTestId("lead-invite-open")).toBeNull();
+    await fireEvent.press(screen.getByText("Open the client account"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/leads/accounts/[accountId]",
+      params: { accountId: ACCOUNT_ID },
+    });
   });
 
   it("explains a closed lead with its reason", async () => {
@@ -192,10 +119,10 @@ describe("LeadDetailScreen", () => {
     await renderDetail(detailFetch(lead));
     expect(await screen.findByText("This lead is closed")).toBeOnTheScreen();
     expect(screen.getByText("Chose another planner.")).toBeOnTheScreen();
-    expect(screen.queryByText("Create account and invite")).toBeNull();
+    expect(screen.queryByTestId("lead-invite-open")).toBeNull();
   });
 
-  it("shows the activity timeline when the lead has activity", async () => {
+  it("says what has happened, newest first, back to where they came from", async () => {
     const items = [
       activityFixture({ occurredAt: new Date(2026, 10, 2, 11, 30).toISOString() }),
       activityFixture({
@@ -210,12 +137,13 @@ describe("LeadDetailScreen", () => {
     // The panel renders before its activities load: wait for the first one.
     const timeline = within(await screen.findByTestId("lead-activity"));
     expect(await timeline.findByText("Call")).toBeOnTheScreen();
-    expect(timeline.getByText("2 Nov 2026, 11:30")).toBeOnTheScreen();
+    expect(timeline.getByText("2 Nov")).toBeOnTheScreen();
     expect(timeline.getByText("Wedding in December 2027, about 250 guests.")).toBeOnTheScreen();
     expect(timeline.getByText("Note")).toBeOnTheScreen();
+    expect(timeline.getByText("Came to us through Instagram")).toBeOnTheScreen();
   });
 
-  it("logs an activity from the detail and sends it to the server", async () => {
+  it("adds a note and sends it to the server", async () => {
     mockWindow.width = 1280;
     const bodies: unknown[] = [];
     const routes: Routes = {
@@ -229,13 +157,14 @@ describe("LeadDetailScreen", () => {
     };
     await renderDetail(detailFetch(leadFixture(), routes));
     await fireEvent.press(await screen.findByTestId("lead-activity-add"));
-    await fireEvent.press(await screen.findByText("WhatsApp"));
+    const sheet = within(await screen.findByTestId("lead-activity-sheet"));
+    await fireEvent.press(sheet.getByText("WhatsApp"));
     await fireEvent.press(screen.getByTestId("lead-activity-submit"));
-    expect(await screen.findByText("Activity logged")).toBeOnTheScreen();
+    expect(await screen.findByText("Note added")).toBeOnTheScreen();
     expect(bodies).toEqual([{ activityType: "whatsapp" }]);
   });
 
-  it("advances an owned lead one funnel stage from the record header", async () => {
+  it("moves an owned lead on one stage", async () => {
     const owned = leadFixture({ ownerUserId: STAFF_USER_ID, ownerName: "Sameer Sales" });
     const bodies: unknown[] = [];
     const routes: Routes = {
@@ -248,42 +177,72 @@ describe("LeadDetailScreen", () => {
       },
     };
     await renderDetail(detailFetch(owned, routes));
-    const header = within(await screen.findByTestId("lead-header"));
-    await fireEvent.press(await header.findByTestId("lead-advance"));
+    await fireEvent.press(await screen.findByText("Move to contacted"));
     expect(await screen.findByText("Moved to Contacted")).toBeOnTheScreen();
     expect(bodies).toEqual([{ status: "contacted" }]);
   });
 
-  it("hides Advance on an unowned lead and points to assigning an owner first", async () => {
-    // The server refuses a move past `new` without an owner, so the UI gates Advance on ownership.
+  it("keeps an unowned lead at New and says it needs someone first", async () => {
+    // The server refuses a move past `new` without an owner, so the way on waits for one.
     await renderDetail(detailFetch(leadFixture()));
     expect(await screen.findByTestId("lead-advance-needs-owner")).toBeOnTheScreen();
     expect(screen.queryByTestId("lead-advance")).toBeNull();
     expect(await screen.findByTestId("lead-assign-me")).toBeOnTheScreen();
   });
 
-  it("assigns the unowned lead to the signed-in salesperson", async () => {
-    const bodies: unknown[] = [];
-    const routes: Routes = {
-      [`${LEAD_PATH}/owner`]: (init) => {
-        bodies.push(JSON.parse(String(init?.body)));
-        return ok(leadFixture({ ownerUserId: STAFF_USER_ID, ownerName: "Sameer Sales" }));
-      },
-    };
-    await renderDetail(detailFetch(leadFixture(), routes));
-    await fireEvent.press(await screen.findByTestId("lead-assign-me"));
-    expect(await screen.findByText("Assigned to you")).toBeOnTheScreen();
-    expect(bodies).toEqual([{ ownerUserId: STAFF_USER_ID }]);
+  it.each([["lead-assign-me"], ["lead-banner-take"]])(
+    "gives the unowned lead to the signed-in salesperson (%s)",
+    async (button) => {
+      const bodies: unknown[] = [];
+      const routes: Routes = {
+        [`${LEAD_PATH}/owner`]: (init) => {
+          bodies.push(JSON.parse(String(init?.body)));
+          return ok(leadFixture({ ownerUserId: STAFF_USER_ID, ownerName: "Sameer Sales" }));
+        },
+      };
+      await renderDetail(detailFetch(leadFixture(), routes));
+      await fireEvent.press(await screen.findByTestId(button));
+      expect(await screen.findByText("You look after this lead now")).toBeOnTheScreen();
+      expect(bodies).toEqual([{ ownerUserId: STAFF_USER_ID }]);
+    },
+  );
+
+  it.each([
+    ["2026-12-19T05:00:00.000Z", "The call was due 19 Dec"],
+    ["2026-12-21T10:00:00.000Z", "Call Rohit today"],
+  ])("puts a due call (%s) first, and opens the note it is answered with", async (due, title) => {
+    const lead = leadFixture({
+      status: "contacted",
+      ownerUserId: STAFF_USER_ID,
+      ownerName: "Sameer Sales",
+      nextFollowUpAt: due,
+    });
+    await renderDetail(detailFetch(lead));
+    const banner = within(await screen.findByTestId("lead-banner"));
+    expect(banner.getByText(title)).toBeOnTheScreen();
+    await fireEvent.press(banner.getByTestId("lead-banner-note"));
+    expect(await screen.findByTestId("lead-activity-sheet")).toBeOnTheScreen();
   });
 
-  it("hides the working actions on a terminal lead", async () => {
+  it("shows no banner while an owned lead has nothing due", async () => {
+    const lead = leadFixture({
+      ownerUserId: STAFF_USER_ID,
+      ownerName: "Sameer Sales",
+      nextFollowUpAt: "2026-12-24T10:00:00.000Z",
+    });
+    await renderDetail(detailFetch(lead));
+    expect(await screen.findByTestId("lead-advance")).toBeOnTheScreen();
+    expect(screen.queryByTestId("lead-banner")).toBeNull();
+  });
+
+  it("hides the working actions once a lead has joined", async () => {
     const lead = leadFixture({
       status: "converted",
       convertedAccountId: ACCOUNT_ID,
       convertedAt: CONVERTED_AT,
     });
     await renderDetail(detailFetch(lead));
-    expect(await screen.findByText("Converted to a client account")).toBeOnTheScreen();
+    expect(await screen.findByText("They’ve joined")).toBeOnTheScreen();
     expect(screen.queryByTestId("lead-manage")).toBeNull();
     expect(screen.queryByTestId("lead-activity-add")).toBeNull();
   });

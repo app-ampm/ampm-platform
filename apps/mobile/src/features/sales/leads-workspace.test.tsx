@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { LeadsListScreen } from "./leads-list-screen";
 import {
@@ -14,9 +16,11 @@ import {
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn(), push: mockPush, replace: jest.fn(), setParams: jest.fn() }),
+  // The shared Link renders Expo Router's with `asChild`: the pressable it wraps is what shows.
+  Link: ({ children }: { readonly children: ReactNode }) => children,
 }));
 
-// From 768 the pipeline is a board, its filters start shown, and Select picks rows from the list.
+// From 768 the leads are a board, its filters open from their button, and picking several uses the list.
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
   default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
@@ -94,11 +98,10 @@ describe("the lead workspace (D-234)", () => {
     });
   });
 
-  it("asks the API for the unassigned leads from the owner filter", async () => {
+  it("asks the API for the leads nobody has from their chip", async () => {
     const api = workspaceFetch();
     await renderWithApi(<LeadsListScreen />, api.fetchImpl);
-    await fireEvent.press(await screen.findByTestId("leads-filter-owner"));
-    await fireEvent.press(await screen.findByTestId("leads-filter-owner-option-unassigned"));
+    await fireEvent.press(await screen.findByTestId("leads-view-unowned"));
     await waitFor(() =>
       expect(
         api.sent.some(
@@ -106,16 +109,36 @@ describe("the lead workspace (D-234)", () => {
         ),
       ).toBe(true),
     );
-    expect(await screen.findByTestId("leads-filter-clear")).toBeOnTheScreen();
+    expect(screen.queryByTestId("leads-filter-row")).toBeNull();
+  });
+
+  it("asks the API for one source from the filters, which can be cleared", async () => {
+    const api = workspaceFetch();
+    await renderWithApi(<LeadsListScreen />, api.fetchImpl);
+    await fireEvent.press(await screen.findByTestId("leads-filters-toggle"));
+    await fireEvent.press(await screen.findByTestId("leads-filter-source"));
+    await fireEvent.press(await screen.findByTestId("leads-filter-source-option-instagram"));
+    await waitFor(() =>
+      expect(api.sent.some((call) => call.url.includes("source=instagram"))).toBe(true),
+    );
+    expect(screen.getByLabelText("Filters, 1 on")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("leads-filter-clear"));
+    expect(screen.getByLabelText("Filters")).toBeOnTheScreen();
+  });
+
+  it("searches the leads by name, mobile or email", async () => {
+    const api = workspaceFetch();
+    await renderWithApi(<LeadsListScreen />, api.fetchImpl);
+    await fireEvent.changeText(await screen.findByTestId("leads-search"), "rohit");
+    await waitFor(() => expect(api.sent.some((call) => call.url.includes("q=rohit"))).toBe(true));
   });
 
   it("picks leads from the list and assigns them to me in one go", async () => {
     const api = workspaceFetch();
     await renderWithApi(<LeadsListScreen />, api.fetchImpl);
     await screen.findByTestId("leads-board");
-    await fireEvent.press(screen.getByTestId("leads-select"));
+    await fireEvent.press(await screen.findByTestId("leads-select"));
     expect(screen.getByTestId("leads-list")).toBeOnTheScreen();
-    expect(screen.queryByTestId("leads-view")).toBeNull();
     await fireEvent.press(screen.getByTestId(`lead-row-${LEAD_ID}`));
     await fireEvent.press(screen.getByTestId(`lead-row-${SECOND_LEAD_ID}`));
     expect(mockPush).not.toHaveBeenCalled();
@@ -126,13 +149,13 @@ describe("the lead workspace (D-234)", () => {
     expect(bulk?.body).toEqual({ leadIds: [LEAD_ID, SECOND_LEAD_ID], ownerUserId: STAFF_USER_ID });
   });
 
-  it("gives a project manager, who only reads leads, neither New lead nor Select", async () => {
+  it("gives a project manager, who only reads leads, neither New lead nor picking", async () => {
     const api = workspaceFetch(["PM"]);
     await renderWithApi(<LeadsListScreen />, api.fetchImpl);
     await screen.findByTestId("leads-board");
     await waitFor(() => expect(api.sent.some((call) => call.url === "/me")).toBe(true));
     expect(screen.queryByTestId("leads-new-lead")).toBeNull();
     expect(screen.queryByTestId("leads-select")).toBeNull();
-    expect(screen.getByTestId("leads-filter-row")).toBeOnTheScreen();
+    expect(screen.getByTestId("leads-filters-toggle")).toBeOnTheScreen();
   });
 });

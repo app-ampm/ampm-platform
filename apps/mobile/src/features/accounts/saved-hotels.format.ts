@@ -9,10 +9,10 @@ import { starLabel } from "../hotels/hotels.format";
  * all-clients list and a hotel's "Saved by" panel in the catalogue). No fetching, no rules.
  */
 
-/** Where the hotel is and its stars: "Udaipur · 5-star", or the destination alone. */
+/** Where the hotel is and its stars: "Udaipur, 5-star", or the destination alone. */
 export function savedHotelPlace(hotel: SavedHotelStaffHotel): string {
   return hotel.starCategory
-    ? `${hotel.destinationName} · ${starLabel(hotel.starCategory)}`
+    ? `${hotel.destinationName}, ${starLabel(hotel.starCategory)}`
     : hotel.destinationName;
 }
 
@@ -53,9 +53,9 @@ export function savedHotelSummary(item: SavedHotelStaffView, withClient = false)
   return parts.filter((part): part is string => part !== null).join(", ");
 }
 
-/** "Saved hotels · 6", with a "+" while more pages wait beyond the loaded ones. */
-export function savedHotelsCount(label: string, count: number, hasMore: boolean): string {
-  return `${label} · ${count}${hasMore ? "+" : ""}`;
+/** "6", or "50+" while more pages wait beyond the loaded ones. */
+export function savedHotelsCount(count: number, hasMore: boolean): string {
+  return `${count}${hasMore ? "+" : ""}`;
 }
 
 /**

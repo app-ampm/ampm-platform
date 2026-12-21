@@ -34,7 +34,7 @@ const MESSAGES: Record<ContactField, string> = {
   phone: "Enter a valid phone number",
 };
 
-const INVITE_NEEDS_EMAIL = "Give an email to send the portal invite to";
+const INVITE_NEEDS_EMAIL = "Give an email to send the invitation to";
 
 /** The draft for a new contact, or for editing one as it stands. */
 export function contactDraftOf(contact?: AccountContactView): ContactDraft {

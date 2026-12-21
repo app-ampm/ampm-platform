@@ -1,69 +1,32 @@
-import type { LeadView } from "@ampm/core";
-import { FilterChip, Row, Stack } from "@ampm/ui";
+import { ScrollView, View } from "react-native";
+
+import { useStaffAccess } from "@ampm/api-client";
+import { Button, FilterChip, Link, Row, Stack } from "@ampm/ui";
 
 import { LeadBulkAssignBar } from "./lead-bulk-assign-bar";
 import { activeFilterCount } from "./lead-filters";
 import { LeadsFilterRow } from "./leads-filter-row";
+import { LeadsViewChips, type LeadsViewChipsProps } from "./leads-view-chips";
+import { useCanUpdateLead } from "./use-can-update-lead";
 import type { PipelineState } from "./use-pipeline-state";
 
-export interface LeadsToolbarProps {
-  /** The loaded leads, for the Closed count. */
-  readonly leads: readonly LeadView[];
+/** The lead funnel report (`lead_source_conversion_funnel`, TW-83), which only Sales and SA hold. */
+const FUNNEL_PERMISSION = "reports.lead_source_conversion_funnel.read";
+
+export interface LeadsToolbarProps extends LeadsViewChipsProps {
   readonly state: PipelineState;
-  /** The phone reads every lead in one list, so it has no Closed chip. */
+  /** A phone reads the leads stage by stage, so it has no board or list to choose. */
   readonly isPhone: boolean;
-  readonly onlyNew: boolean;
-  readonly onToggleNew: () => void;
-  /** Bulk assign is for the roles that edit leads (`crm.leads.update`). */
-  readonly canAssign: boolean;
 }
 
-interface ChipsProps extends LeadsToolbarProps {
-  readonly closedCount: number;
-}
+const filtersLabel = (count: number): string => (count === 0 ? "Filters" : `Filters, ${count} on`);
 
-/** Select: pick leads for bulk assign; pressed again, it leaves the picking. */
-function SelectChip({ state }: { readonly state: PipelineState }) {
-  return (
-    <FilterChip
-      label="Select"
-      selected={state.selecting}
-      icon={state.selecting ? "check" : "list-checks"}
-      onPress={state.selecting ? state.stopSelecting : state.startSelecting}
-      testID="leads-select"
-    />
-  );
-}
-
-/** The chip row: New, Closed, Filters with its count, and Select for bulk assign. Checks, not colour. */
-function ToolbarChips({
-  state,
-  isPhone,
-  onlyNew,
-  onToggleNew,
-  canAssign,
-  closedCount,
-}: ChipsProps) {
+/** A phone's tools, at the end of the chips it scrolls through. */
+function PhoneTools({ state }: { readonly state: PipelineState }) {
   const filterCount = activeFilterCount(state.filters);
+  const canAssign = useCanUpdateLead();
   return (
-    <Row gap={2} wrap testID="leads-filters">
-      <FilterChip
-        label="New"
-        selected={onlyNew}
-        icon={onlyNew ? "check" : undefined}
-        onPress={onToggleNew}
-        testID="leads-new-filter"
-      />
-      {!isPhone && !onlyNew ? (
-        <FilterChip
-          label="Closed"
-          count={closedCount}
-          selected={state.showClosed}
-          icon={state.showClosed ? "check" : undefined}
-          onPress={state.toggleClosed}
-          testID="leads-closed-filter"
-        />
-      ) : null}
+    <>
       <FilterChip
         label="Filters"
         count={filterCount > 0 ? filterCount : undefined}
@@ -72,25 +35,103 @@ function ToolbarChips({
         onPress={state.toggleFilters}
         testID="leads-filters-toggle"
       />
-      {canAssign ? <SelectChip state={state} /> : null}
+      {canAssign ? (
+        <FilterChip
+          label="Pick several"
+          selected={state.selecting}
+          icon="list-checks"
+          onPress={state.selecting ? state.stopSelecting : state.startSelecting}
+          testID="leads-select"
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** A desk's tools as round buttons: the filters, picking several, and the board or the list. */
+function DeskTools({ state }: { readonly state: PipelineState }) {
+  const filterCount = activeFilterCount(state.filters);
+  const canAssign = useCanUpdateLead();
+  const isBoard = state.view === "board";
+  return (
+    <Row gap={2}>
+      <Button
+        variant={state.filtersOpen || filterCount > 0 ? "paper" : "night"}
+        size="sm"
+        icon="sliders"
+        accessibilityLabel={filtersLabel(filterCount)}
+        aria-expanded={state.filtersOpen}
+        onPress={state.toggleFilters}
+        testID="leads-filters-toggle"
+      />
+      {canAssign ? (
+        <Button
+          variant={state.selecting ? "paper" : "night"}
+          size="sm"
+          icon="list-checks"
+          accessibilityLabel={state.selecting ? "Stop picking leads" : "Pick several leads"}
+          onPress={state.selecting ? state.stopSelecting : state.startSelecting}
+          testID="leads-select"
+        />
+      ) : null}
+      <Button
+        variant="night"
+        size="sm"
+        icon={isBoard ? "menu" : "columns"}
+        accessibilityLabel={isBoard ? "Show as a list" : "Show as a board"}
+        onPress={() => state.setView(isBoard ? "list" : "board")}
+        testID="leads-view"
+      />
     </Row>
   );
 }
 
+/** How the leads turn into clients: the funnel report, for the roles that hold it. */
+function FunnelLink() {
+  if (!useStaffAccess().holds(FUNNEL_PERMISSION)) return null;
+  return (
+    <Link href="/leads/funnel" variant="nav" tone="accent" testID="leads-funnel-link">
+      How leads turn into weddings
+    </Link>
+  );
+}
+
 /**
- * Above the leads (T2, TW-10, D-234): the chips, the filters when shown, and the bulk-assign bar while
- * leads are being picked.
+ * Over the leads (Admin-Leads, TW-10, D-234): the ways to look at them with their counts, the tools
+ * (filters, picking several, board or list) and the way to the funnel report; then the filters while they
+ * are open, and the assign bar while leads are being picked. A phone scrolls one row of chips.
  *
- *   <LeadsToolbar leads={items} state={state} isPhone={false} onlyNew={false} onToggleNew={toggle} canAssign />
+ *   <LeadsToolbar all={leads.items} view="everyone" onView={setView} state={state} isPhone={false} />
  */
-export function LeadsToolbar(props: LeadsToolbarProps) {
-  const { state } = props;
-  const closedCount = props.leads.filter((lead) => lead.status === "closed").length;
+export function LeadsToolbar({ state, isPhone, ...chips }: LeadsToolbarProps) {
   return (
     <Stack gap={3}>
-      <ToolbarChips {...props} closedCount={closedCount} />
+      {isPhone ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="-mx-4.5 grow-0"
+          contentContainerClassName="gap-2 px-4.5"
+          testID="leads-filters"
+        >
+          <LeadsViewChips {...chips} />
+          <PhoneTools state={state} />
+        </ScrollView>
+      ) : (
+        <Row gap={2} wrap testID="leads-filters">
+          <LeadsViewChips {...chips} />
+          <View className="flex-1" />
+          <DeskTools state={state} />
+          <FunnelLink />
+        </Row>
+      )}
       {state.filtersOpen ? (
-        <LeadsFilterRow filters={state.filters} onChange={state.setFilters} />
+        <LeadsFilterRow
+          filters={state.filters}
+          onChange={state.setFilters}
+          showClosed={isPhone ? undefined : state.showClosed}
+          onToggleClosed={state.toggleClosed}
+        />
       ) : null}
       {state.selecting ? (
         <LeadBulkAssignBar

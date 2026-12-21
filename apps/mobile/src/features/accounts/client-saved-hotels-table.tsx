@@ -1,5 +1,7 @@
+import { View } from "react-native";
+
 import type { SavedHotelStaffView } from "@ampm/core";
-import { Card, DataTable, Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import { Avatar, Card, DataTable, Row, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
 
 import {
   savedHotelDay,
@@ -12,29 +14,32 @@ import {
 function HotelCell({ item }: { readonly item: SavedHotelStaffView }) {
   const chip = savedHotelStatusChip(item.hotel);
   return (
-    <Stack gap={1}>
-      <Text variant="body" numberOfLines={2}>
+    <View className="items-start gap-1">
+      <Text weight="bold" numberOfLines={2}>
         {item.hotel.name}
       </Text>
-      <Text variant="bodySmall" tone="muted" numberOfLines={1}>
+      <Text tone="muted" numberOfLines={1} className="text-md">
         {savedHotelPlace(item.hotel)}
       </Text>
       {chip ? <StatusChip label={chip.label} tone={chip.tone} size="sm" /> : null}
-    </Stack>
+    </View>
   );
 }
 
-// The widths add up to 580, inside the card's 591 at 768 beside the collapsed rail, so a tablet shows the
-// whole table without scrolling it sideways; from 1024 the Note column takes the spare width.
+// The widths add up to 610, inside the card at 768 beside the folded menu, so a tablet shows the whole
+// table without scrolling it sideways; from 1024 the Note column takes the spare width.
 const COLUMNS: DataTableColumn<SavedHotelStaffView>[] = [
   {
     key: "client",
     header: "Client",
-    width: 150,
+    width: 190,
     render: (item) => (
-      <Text variant="body" weight="semibold" numberOfLines={2}>
-        {item.account.name}
-      </Text>
+      <Row gap={3}>
+        <Avatar name={item.account.name} tone="highlight" />
+        <Text weight="extrabold" numberOfLines={2} className="min-w-0 flex-1">
+          {item.account.name}
+        </Text>
+      </Row>
     ),
   },
   {
@@ -45,43 +50,43 @@ const COLUMNS: DataTableColumn<SavedHotelStaffView>[] = [
   },
   {
     key: "note",
-    header: "Client's note",
-    width: 150,
+    header: "What they wrote",
+    width: 120,
     grow: true,
     render: (item) => (
-      <Text variant="bodySmall" tone={item.note ? "body" : "muted"} numberOfLines={3}>
-        {savedHotelNote(item.note) ?? "—"}
+      <Text tone={item.note ? "primary" : "muted"} numberOfLines={3}>
+        {savedHotelNote(item.note) ?? "Nothing"}
       </Text>
     ),
   },
   {
     key: "saved",
     header: "Saved",
-    width: 110,
-    align: "end",
-    render: (item) => (
-      <Text variant="data" tone="body">
-        {savedHotelDay(item.savedAt)}
-      </Text>
-    ),
+    width: 130,
+    render: (item) => <Text className="tabular-nums">{savedHotelDay(item.savedAt)}</Text>,
   },
 ];
 
 export interface ClientSavedHotelsTableProps {
   /** The loaded saves across every client, newest first. */
   readonly items: readonly SavedHotelStaffView[];
-  /** Opens the client's hub, where their whole list sits beside their enquiries. */
+  /** Opens the client's page, where their whole list sits beside their enquiries. */
   readonly onOpenClient: (accountId: string) => void;
 }
 
 /**
- * Every client's saved hotels in one glass card (the T4 table pattern): who saved it, the hotel and where
- * it is, the client's note and the day. From 768 a table; below it each row stacks with the client first.
- * A row opens the client's hub.
+ * Every client's saved hotels on one paper card: who saved it, the hotel and where it is, what they
+ * wrote and the day. From 768 a table; below it each row stacks with the client first. A row opens the
+ * client's page.
  */
 export function ClientSavedHotelsTable({ items, onOpenClient }: ClientSavedHotelsTableProps) {
   return (
-    <Card padding="sm" testID="client-saved-hotels-table">
+    <Card
+      tone="paper"
+      padding="none"
+      className="px-4 pb-3 pt-4 md:rounded-3xl"
+      testID="client-saved-hotels-table"
+    >
       <DataTable
         columns={COLUMNS}
         rows={items}

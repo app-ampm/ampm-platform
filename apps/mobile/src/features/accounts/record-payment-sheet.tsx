@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useRecordPayment } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import { Button, FilterChip, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
+import { Button, DateInput, FilterChip, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { PAYMENT_METHODS, paymentMethodLabel, type ManualPaymentMethod } from "./accounts.format";
 import {
@@ -89,7 +89,7 @@ export interface RecordPaymentSheetProps {
   readonly subscriptionId: string | null;
   readonly onClose: () => void;
   /**
-   * Whose payment it is ("Nisha & Arjun · Hotel Discovery · ₹50,000"), where the screen around the sheet
+   * Whose payment it is ("Nisha & Arjun, Hotel Discovery, ₹50,000"), where the screen around the sheet
    * does not already say: Finance & Reports opens it from a list of many accounts' subscriptions.
    */
   readonly subject?: string | undefined;
@@ -112,16 +112,16 @@ function PaymentFields({
         required
         value={draft.reference}
         onChangeText={(reference) => patch({ reference })}
-        placeholder="Bank reference / UTR"
+        placeholder="The bank’s reference or UTR"
         errorText={errors.reference}
         testID="payment-reference"
       />
       <MethodPicker value={draft.method} onChange={(method) => patch({ method })} />
-      <Input
+      <DateInput
         label="Received on"
         value={draft.paidAt}
-        onChangeText={(paidAt) => patch({ paidAt })}
-        helpText="YYYY-MM-DD (optional; defaults to now)"
+        onChange={(paidAt) => patch({ paidAt })}
+        helpText="Leave it empty for today."
         errorText={errors.paidAt}
         testID="payment-paid-at"
       />

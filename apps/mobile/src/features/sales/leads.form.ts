@@ -34,7 +34,7 @@ export const FOLLOW_UP_CHOICES: readonly FollowUpChoice[] = [
 ];
 
 const FOLLOW_UP_LABEL: Record<FollowUpChoice, string> = {
-  none: "No follow-up",
+  none: "Not planned",
   tomorrow: "Tomorrow",
   in_three_days: "In 3 days",
   next_week: "Next week",

@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
 import {
+  Card,
   EmptyState,
   LoadMore,
   QueryErrorState,
@@ -16,7 +17,6 @@ import {
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { ClientSavedHotelsTable } from "./client-saved-hotels-table";
-import { savedHotelsCount } from "./saved-hotels.format";
 
 interface BodyProps {
   readonly saved: CursorListResult<SavedHotelStaffView>;
@@ -25,11 +25,13 @@ interface BodyProps {
 
 function SavedLoading() {
   return (
-    <Stack gap={2} testID="client-saved-hotels-loading">
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-    </Stack>
+    <Card tone="paper" padding="lg" testID="client-saved-hotels-loading">
+      <Stack gap={4}>
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </Stack>
+    </Card>
   );
 }
 
@@ -53,12 +55,12 @@ function SavedBody({ saved, onOpenClient }: BodyProps) {
     return (
       <EmptyState
         title="No saved hotels yet"
-        description="Hotels appear here as clients save them while exploring on their subscription."
+        description="Hotels appear here as clients save them."
       />
     );
   }
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       <ClientSavedHotelsTable items={saved.items} onOpenClient={onOpenClient} />
       <LoadMore
         hasMore={saved.hasMore}
@@ -94,13 +96,8 @@ export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps
       tabBar={tabBar}
       header={
         <ScreenHeader
-          eyebrow={
-            saved.isPending
-              ? "Hotels saved"
-              : savedHotelsCount("Hotels saved", saved.items.length, saved.hasMore)
-          }
           title="Saved hotels"
-          subtitle="What each client has saved while exploring hotels, newest first."
+          subtitle="What each client has kept while looking, newest first."
           onBack={() => router.back()}
         />
       }

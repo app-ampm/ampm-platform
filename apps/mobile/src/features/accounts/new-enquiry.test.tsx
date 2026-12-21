@@ -41,9 +41,9 @@ function sheetFetch(sent: unknown[], create: () => Response) {
 
 async function fillAndSend(): Promise<void> {
   await fireEvent.press(await screen.findByTestId(`raise-enquiry-hotel-${HOTEL_ID}`));
-  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-14"), "2027-11-20");
-  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-16"), "2027-11-22");
-  await fireEvent.changeText(screen.getByPlaceholderText("120"), "250");
+  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2027-11-20");
+  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2027-11-22");
+  await fireEvent.changeText(screen.getByTestId("request-guests"), "250");
   await fireEvent.press(screen.getByText("Send enquiry"));
 }
 
@@ -110,9 +110,7 @@ describe("New enquiry on the client hub (D-229)", () => {
       <NewEnquirySheet open onClose={jest.fn()} accountId={ACCOUNT_ID} contacts={noLogins} />,
       sheetFetch([], () => ok({})),
     );
-    expect(
-      await screen.findByText("No one on this account signs in to the portal yet"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Nobody on this account can sign in yet")).toBeOnTheScreen();
     expect(screen.queryByText("Send enquiry")).toBeNull();
   });
 });

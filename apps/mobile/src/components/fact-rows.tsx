@@ -1,0 +1,73 @@
+import type { ReactNode } from "react";
+import { View } from "react-native";
+
+import { cn, Text } from "@ampm/ui";
+
+export interface FactRow {
+  readonly key: string;
+  readonly label: string;
+  /** What it is; null shows a dash and is read as "not given". */
+  readonly value: string | null;
+  /** A quieter line under the value. */
+  readonly detail?: string | undefined;
+  /** At the end of the row: a chip, a link. */
+  readonly trailing?: ReactNode;
+}
+
+export interface FactRowsProps {
+  readonly items: readonly FactRow[];
+  readonly className?: string | undefined;
+  readonly testID?: string | undefined;
+}
+
+function FactLine({ item, isFirst }: { readonly item: FactRow; readonly isFirst: boolean }) {
+  const { label, value, detail, trailing } = item;
+  return (
+    <View
+      role="listitem"
+      className={cn(
+        "flex-row items-center gap-3 py-2.5",
+        isFirst ? "pt-0.5" : "border-t border-subtle",
+      )}
+      testID={`fact-${item.key}`}
+    >
+      <View
+        accessible
+        accessibilityLabel={[`${label}: ${value ?? "not given"}`, detail]
+          .filter(Boolean)
+          .join(", ")}
+        className="min-w-0 flex-1 flex-row items-baseline gap-3.5"
+      >
+        <Text weight="semibold" tone="muted" className="w-24 shrink-0 text-md md:w-28">
+          {label}
+        </Text>
+        <View className="min-w-0 flex-1">
+          <Text weight="bold">{value ?? "—"}</Text>
+          {detail ? (
+            <Text tone="muted" className="text-md">
+              {detail}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      {trailing}
+    </View>
+  );
+}
+
+/**
+ * Facts one under another with a line between: a quiet label at the left, the fact in bold beside it
+ * (Admin-Account's "Hotel discovery", Admin-Lead's "About"). Each reads as one element ("Paid: …").
+ * What has happened, by date, is a `FactList` instead.
+ *
+ *   <FactRows items={[{ key: "email", label: "Email", value: lead.email }]} />
+ */
+export function FactRows({ items, className, testID }: FactRowsProps) {
+  return (
+    <View accessibilityRole="list" className={cn("flex-col", className)} testID={testID}>
+      {items.map((item, index) => (
+        <FactLine key={item.key} item={item} isFirst={index === 0} />
+      ))}
+    </View>
+  );
+}

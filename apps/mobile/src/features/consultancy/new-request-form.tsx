@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, DateInput, Input, Stack } from "@ampm/ui";
+import { Button, Checkbox, DateInput, Input, Stack } from "@ampm/ui";
 
 import type { NewRequestForm as NewRequestFormState } from "./new-request.form";
 
@@ -17,6 +17,7 @@ export function StayFields({ form: { draft, update, errors } }: RequestFieldsPro
         onChange={(value) => update("dateFrom", value)}
         errorText={errors.dateFrom}
         required
+        testID="request-first-night"
       />
       <DateInput
         label="Last night"
@@ -25,6 +26,7 @@ export function StayFields({ form: { draft, update, errors } }: RequestFieldsPro
         placeholder="2027-02-14"
         errorText={errors.dateTo}
         required
+        testID="request-last-night"
       />
       <Checkbox
         label="The dates can move by a few days"
@@ -40,12 +42,13 @@ export function PartyFields({ form: { draft, update, errors } }: RequestFieldsPr
   return (
     <>
       <Input
-        label="Approx. guests"
+        label="About how many guests"
         value={draft.guests}
         onChangeText={(value) => update("guests", value)}
         placeholder="120"
         keyboardType="number-pad"
         required
+        testID="request-guests"
       />
       <Input
         label="Rooms needed (optional)"
@@ -118,34 +121,28 @@ export function ContactFields({ form: { draft, update } }: RequestFieldsProps) {
 }
 
 /**
- * The CP-07 form on one glass card: the stay, the party, then the screen's one gold action, disabled
- * until the request is valid and busy while it is sent.
+ * The enquiry staff send for a client, inside a sheet (D-225, D-229): the stay, the party, the budget and
+ * how to reach them, then its one gold action, disabled until the enquiry is valid and busy while it is
+ * sent. The client's own is the ask page (`AssistanceRequestScreen`).
+ *
+ *   <NewRequestForm form={form} />
  */
-export function NewRequestForm({
-  form,
-  submitLabel = "Send request",
-}: {
-  readonly form: NewRequestFormState;
-  /** The button's words: the client sends their request; staff raise it for them (D-225). */
-  readonly submitLabel?: string;
-}) {
+export function NewRequestForm({ form }: { readonly form: NewRequestFormState }) {
   return (
-    <Card padding="lg">
-      <Stack gap={4}>
-        <StayFields form={form} />
-        <PartyFields form={form} />
-        <BudgetFields form={form} />
-        <ContactFields form={form} />
-        <Button
-          fullWidth
-          loading={form.isSubmitting}
-          disabled={!form.canSubmit}
-          onPress={form.submit}
-          className="mt-1"
-        >
-          {submitLabel}
-        </Button>
-      </Stack>
-    </Card>
+    <Stack gap={4}>
+      <StayFields form={form} />
+      <PartyFields form={form} />
+      <BudgetFields form={form} />
+      <ContactFields form={form} />
+      <Button
+        fullWidth
+        loading={form.isSubmitting}
+        disabled={!form.canSubmit}
+        onPress={form.submit}
+        className="mt-1"
+      >
+        Send enquiry
+      </Button>
+    </Stack>
   );
 }

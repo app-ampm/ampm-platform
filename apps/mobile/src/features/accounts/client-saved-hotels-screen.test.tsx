@@ -58,7 +58,6 @@ describe("ClientSavedHotelsScreen", () => {
     expect(await screen.findByText("The Sharma wedding")).toBeOnTheScreen();
     expect(screen.getByText("The Verma wedding")).toBeOnTheScreen();
     expect(screen.getByText("“Loved the lake-facing lawn”")).toBeOnTheScreen();
-    expect(screen.getByText("Hotels saved · 2")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("The Sharma wedding"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/leads/accounts/[accountId]",
@@ -66,9 +65,8 @@ describe("ClientSavedHotelsScreen", () => {
     });
   });
 
-  it("marks the count as a floor while more pages wait", async () => {
+  it("offers more while more pages wait", async () => {
     await renderWithApi(<ClientSavedHotelsScreen />, savedFetch(undefined, "cursor-2"));
-    expect(await screen.findByText("Hotels saved · 1+")).toBeOnTheScreen();
-    expect(screen.getByTestId("client-saved-hotels-load-more")).toBeOnTheScreen();
+    expect(await screen.findByTestId("client-saved-hotels-load-more")).toBeOnTheScreen();
   });
 });

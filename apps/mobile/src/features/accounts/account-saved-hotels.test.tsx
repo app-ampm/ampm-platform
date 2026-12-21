@@ -55,11 +55,11 @@ describe("AccountSavedHotels", () => {
       <AccountSavedHotels accountId={ACCOUNT_ID} canRead />,
       savedFetch(asked, page),
     );
-    expect(await screen.findByText("Saved hotels · 2")).toBeOnTheScreen();
-    expect(screen.getByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("Udaipur · 5-star · “Loved the lake-facing lawn”")).toBeOnTheScreen();
-    expect(screen.getByText("20 Nov 2026")).toBeOnTheScreen();
-    expect(screen.getByText("Jaipur")).toBeOnTheScreen();
+    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(screen.getByText("2")).toBeOnTheScreen();
+    expect(screen.getByText("Udaipur, 5-star, saved 20 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("“Loved the lake-facing lawn”")).toBeOnTheScreen();
+    expect(screen.getByText("Jaipur, saved 18 Nov 2026")).toBeOnTheScreen();
     expect(screen.getByText("Inactive")).toBeOnTheScreen();
     expect(asked[0]).toContain(`accountId=${ACCOUNT_ID}`);
   });
@@ -82,7 +82,7 @@ describe("AccountSavedHotels", () => {
       <AccountSavedHotels accountId={ACCOUNT_ID} canRead />,
       savedFetch([], { items: [], nextCursor: null }),
     );
-    expect(await screen.findByText(/No saved hotels yet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^None yet/)).toBeOnTheScreen();
   });
 
   it("shows a skeleton while loading and a retry when the load fails", async () => {

@@ -1,25 +1,33 @@
-import type { LeadView } from "@ampm/core";
-import { Card, Divider, Stack, Text } from "@ampm/ui";
+import { formatDay, type LeadView } from "@ampm/core";
 
-import { LeadFactRow } from "./lead-fact-row";
+import { FactRows } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
+
+import { firstName } from "./lead-signals";
 
 /**
- * How to reach a lead and what they asked for, on glass (T3's side column): the facts that do not fit
- * the record header's line (where, when, guests, source and owner live there).
+ * How to reach a lead, where they came from and what they asked for (Admin-Lead's "About"): the facts
+ * that do not fit the line under their name.
  *
  *   <LeadContactCard lead={lead} />
  */
 export function LeadContactCard({ lead }: { readonly lead: LeadView }) {
   return (
-    <Card className="md:p-6" testID="lead-contact">
-      <Stack gap={3}>
-        <Text variant="subheading">Contact</Text>
-        <LeadFactRow label="Email" value={lead.email} />
-        <LeadFactRow label="Phone" value={lead.phone} isData />
-        <LeadFactRow label="Marketing consent" value={lead.consentMarketing ? "Yes" : "No"} />
-        <Divider />
-        <LeadFactRow label="Requirements" value={lead.requirements} layout="stacked" />
-      </Stack>
-    </Card>
+    <Panel title={`About ${firstName(lead.name)}`} testID="lead-contact">
+      <FactRows
+        items={[
+          { key: "phone", label: "Mobile", value: lead.phone },
+          { key: "email", label: "Email", value: lead.email },
+          { key: "source", label: "Found us on", value: lead.source.name },
+          { key: "since", label: "Since", value: formatDay(lead.createdAt) },
+          { key: "wants", label: "Asked for", value: lead.requirements },
+          {
+            key: "news",
+            label: "News from us",
+            value: lead.consentMarketing ? "Said yes" : "Said no",
+          },
+        ]}
+      />
+    </Panel>
   );
 }

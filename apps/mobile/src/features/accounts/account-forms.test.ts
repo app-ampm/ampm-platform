@@ -41,11 +41,11 @@ describe("buildContactCreate", () => {
     expect(built.errors.relation).toMatch(/Say who they are/);
   });
 
-  it("asks for an email before a portal invite (AUTH-02)", () => {
+  it("asks for an email before an invitation (AUTH-02)", () => {
     const built = buildContactCreate({ ...draft, invite: true });
     expect(built.ok).toBe(false);
     if (built.ok) return;
-    expect(built.errors.email).toBe("Give an email to send the portal invite to");
+    expect(built.errors.email).toBe("Give an email to send the invitation to");
   });
 });
 
@@ -81,7 +81,7 @@ describe("account details form", () => {
 
   it("refuses an emptied name", () => {
     expect(validateDetails({ ...detailsDraftOf(account), name: "  " }).name).toBe(
-      "Enter the client's name",
+      "Enter the client’s name",
     );
   });
 
@@ -109,7 +109,7 @@ describe("account details form", () => {
   it("keeps the name required while only one of the couple is given", () => {
     const draft = { ...detailsDraftOf(account), name: " ", brideName: "Priya" };
     expect(draftCoupleTitle(draft)).toBeNull();
-    expect(validateDetails(draft).name).toBe("Enter the client's name");
+    expect(validateDetails(draft).name).toBe("Enter the client’s name");
   });
 });
 

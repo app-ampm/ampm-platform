@@ -1,6 +1,7 @@
 import {
   coupleSubtitle,
   formatDay,
+  type ActivationSource,
   type ClientAccountStatus,
   type ManualPaymentRequest,
   type SubscriptionStatus,
@@ -50,11 +51,11 @@ export function accountStatusTone(status: ClientAccountStatus): StatusTone {
 
 const SUBSCRIPTION_STATUS_LABEL: Record<SubscriptionStatus, string> = {
   trial: "Trial",
-  pending_payment: "Pending payment",
-  active: "Active",
-  expiring: "Expiring",
-  expired: "Expired",
-  suspended: "Suspended",
+  pending_payment: "Not paid yet",
+  active: "Open",
+  expiring: "Ends soon",
+  expired: "Ended",
+  suspended: "Paused",
   cancelled: "Cancelled",
 };
 const SUBSCRIPTION_STATUS_TONE: Record<SubscriptionStatus, StatusTone> = {
@@ -74,6 +75,13 @@ export function subscriptionStatusTone(status: SubscriptionStatus): StatusTone {
   return SUBSCRIPTION_STATUS_TONE[status];
 }
 
+/** How the plan was activated, or that it has not been yet. */
+export function activationSourceLabel(source: ActivationSource | null): string {
+  if (source === "gateway_webhook") return "Paid online";
+  if (source === "manual") return "Recorded by the team";
+  return "Not activated yet";
+}
+
 /** The account's creation day, set as data ("3 Nov 2026"), for a list row's meta line. */
 export function accountCreatedLabel(createdAt: string): string {
   return `Added ${accountDay(createdAt)}`;
@@ -90,13 +98,13 @@ export function accountRowSummary(name: string, status: ClientAccountStatus): st
 }
 
 /** A demo account (sales demos and tests) reads apart from a paying client's. */
-export function accountTypeLabel(isDemo: boolean): string {
-  return isDemo ? "Demo account" : "Client account";
+function accountTypeLabel(isDemo: boolean): string {
+  return isDemo ? "demo" : "client";
 }
 
 /**
- * The record header's facts line (T3's meta line): the kind of account, the couple when the title is not
- * already theirs, and when it was added: "Client account · Priya & Arjun · Added 1 Nov 2026".
+ * The line under a client's name (Admin-Account): the couple when the title is not already theirs, and
+ * since when they are a client, or a demo: "Priya & Arjun, client since 1 Nov 2026".
  */
 export function accountFactsLine(account: {
   readonly isDemo: boolean;
@@ -104,13 +112,9 @@ export function accountFactsLine(account: {
   readonly coupleNames: string | null;
   readonly createdAt: string;
 }): string {
-  return [
-    accountTypeLabel(account.isDemo),
-    coupleSubtitle(account),
-    accountCreatedLabel(account.createdAt),
-  ]
-    .filter((part): part is string => Boolean(part))
-    .join(" · ");
+  const couple = coupleSubtitle(account);
+  const since = `${accountTypeLabel(account.isDemo)} since ${accountDay(account.createdAt)}`;
+  return couple ? `${couple}, ${since}` : `${since.charAt(0).toUpperCase()}${since.slice(1)}`;
 }
 
 /** What Convert and a granted demo record for the person themselves, when nobody named a relation. */

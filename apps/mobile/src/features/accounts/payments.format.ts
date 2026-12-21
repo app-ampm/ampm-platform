@@ -15,20 +15,12 @@ import { paymentMethodLabel as manualPaymentMethodLabel } from "./accounts.forma
 /* Presentation for the finance payment ledger (RESTRICTED-FINANCE; the account detail, FA/SA). */
 
 const DIRECTION_LABEL: Record<PaymentDirection, string> = {
-  inbound: "Inbound",
-  outbound: "Outbound",
-};
-const DIRECTION_TONE: Record<PaymentDirection, StatusTone> = {
-  inbound: "success",
-  outbound: "info",
+  inbound: "Paid in",
+  outbound: "Paid out",
 };
 export function paymentDirectionLabel(direction: PaymentDirection): string {
   return DIRECTION_LABEL[direction];
 }
-export function paymentDirectionTone(direction: PaymentDirection): StatusTone {
-  return DIRECTION_TONE[direction];
-}
-
 const PURPOSE_LABEL: Record<PaymentPurpose, string> = {
   subscription: "Subscription",
   service_fee: "Service fee",

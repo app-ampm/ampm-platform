@@ -1,12 +1,14 @@
 import { useLeadDemo, useStaffAccess } from "@ampm/api-client";
 import { formatDay, type LeadDemoView, type LeadStatus, type LeadView } from "@ampm/core";
-import { Card, Row, Stack, StatusChip, Text, type StatusTone } from "@ampm/ui";
+import { StatusChip, Text, type StatusTone } from "@ampm/ui";
+
+import { FactRows } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
 
 import { LeadDemoGrant, LeadDemoRevoke } from "./lead-demo-actions";
-import { LeadFactRow } from "./lead-fact-row";
 import { isOpenLead } from "./sales.format";
 
-/** Granting opens a demo account, so it needs the account-create key (D-205), as Convert does. */
+/** Granting opens a demo account, so it needs the account-create key (D-205), as an invitation does. */
 const DEMO_GRANT = "crm.accounts.create";
 const DEMO_REVOKE = "crm.accounts.update";
 
@@ -16,32 +18,21 @@ interface DemoStage {
 }
 
 /**
- * Where the demo stands: a live or revoked demo says so; otherwise the lead's stage does, offered (the
- * lead has the next move) or accessed (done). Other stages do not say.
+ * Where the demo stands: an open or closed demo says so; otherwise the lead's stage does, offered (the
+ * lead has the next move) or used (done). Other stages do not say.
  */
 const LEAD_STAGE: Partial<Record<LeadStatus, DemoStage>> = {
   demo_offered: { label: "Offered", tone: "warning" },
-  demo_accessed: { label: "Accessed", tone: "success" },
+  demo_accessed: { label: "Used", tone: "success" },
 };
 
 function stageOf(lead: LeadView, demo: LeadDemoView | null): DemoStage | undefined {
-  if (demo?.status === "active") return { label: "Live", tone: "success" };
-  if (demo?.status === "revoked") return { label: "Revoked", tone: "neutral" };
+  if (demo?.status === "active") return { label: "Open", tone: "success" };
+  if (demo?.status === "revoked") return { label: "Closed", tone: "neutral" };
   return LEAD_STAGE[lead.status];
 }
 
-/** The demo's mobile and its last sign-in, once there is a demo. */
-function DemoFacts({ demo, labelTone }: { demo: LeadDemoView; labelTone: "muted" | "body" }) {
-  const lastSignIn = demo.lastSignInAt ? formatDay(demo.lastSignInAt) : "Not yet";
-  return (
-    <>
-      <LeadFactRow label="Demo mobile" value={demo.phone} isData labelTone={labelTone} />
-      <LeadFactRow label="Last signed in" value={lastSignIn} isData labelTone={labelTone} />
-    </>
-  );
-}
-
-/** Grant, grant again or revoke, as the role and the demo allow; nothing on a closed lead. */
+/** Open it, open it again or close it, as the role and the demo allow; nothing on a closed lead. */
 function DemoAction({ lead, demo }: { lead: LeadView; demo: LeadDemoView | null }) {
   const access = useStaffAccess();
   if (!isOpenLead(lead.status)) return null;
@@ -60,34 +51,34 @@ function DemoAction({ lead, demo }: { lead: LeadView; demo: LeadDemoView | null 
 }
 
 /**
- * Demo access on T3 (TW-11, Flow 1, D-205): gold glass while a demo is live or the lead is at the demo
- * stage, base glass otherwise. It says whether the enquiry asked for a demo, the demo's mobile and last
- * sign-in once granted, and offers Grant demo or Revoke to Sales.
+ * The lead's demo (Admin-Lead, TW-11, Flow 1, D-205): whether it is open, the mobile that signs in to it
+ * and when it last did, or whether they asked for one; and for Sales the button that opens or closes it.
  *
  *   <LeadDemoCard lead={lead} />
  */
 export function LeadDemoCard({ lead }: { readonly lead: LeadView }) {
   const demo = useLeadDemo(lead.id).data?.demo ?? null;
   const stage = stageOf(lead, demo);
-  const isGold = stage !== undefined && demo?.status !== "revoked";
-  const labelTone = isGold ? "body" : "muted";
+  const lastSignIn = demo?.lastSignInAt ? formatDay(demo.lastSignInAt) : "Not yet";
   return (
-    <Card tone={isGold ? "gold" : "night"} className="md:p-6" testID="lead-demo">
-      <Stack gap={3.5}>
-        <Row gap={2} justify="between">
-          <Text variant="subheading" className="flex-1">
-            Demo access
-          </Text>
-          {stage ? <StatusChip label={stage.label} tone={stage.tone} size="sm" /> : null}
-        </Row>
-        <LeadFactRow
-          label="Demo requested"
-          value={lead.requestedDemo ? "Yes" : "No"}
-          labelTone={labelTone}
+    <Panel
+      title="Their demo"
+      trailing={stage ? <StatusChip label={stage.label} tone={stage.tone} size="sm" /> : undefined}
+      testID="lead-demo"
+    >
+      {demo ? (
+        <FactRows
+          items={[
+            { key: "demo-mobile", label: "Mobile", value: demo.phone },
+            { key: "demo-last", label: "Last sign-in", value: lastSignIn },
+          ]}
         />
-        {demo ? <DemoFacts demo={demo} labelTone={labelTone} /> : null}
-        <DemoAction lead={lead} demo={demo} />
-      </Stack>
-    </Card>
+      ) : (
+        <Text tone="muted">
+          {lead.requestedDemo ? "They asked for a demo." : "They haven’t asked for a demo."}
+        </Text>
+      )}
+      <DemoAction lead={lead} demo={demo} />
+    </Panel>
   );
 }

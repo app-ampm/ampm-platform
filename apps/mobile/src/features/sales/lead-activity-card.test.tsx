@@ -1,24 +1,66 @@
-import { failure, pendingFetch, renderWithApi } from "../../test/api";
-import { screen, waitFor } from "../../test/render";
+import { failure, ok, pendingFetch, renderWithApi, routedFetch } from "../../test/api";
+import { setToday } from "../../test/clock";
+import { fireEvent, screen } from "../../test/render";
 import { LeadActivityCard } from "./lead-activity-card";
+import { LEAD_ID, activityFixture, leadFixture, staffMeFixture } from "./sales.test-utils";
 
-const LEAD_ID = "018f0000-0000-7000-8000-0000000000c1";
+const PATH = `/crm/leads/${LEAD_ID}/activities`;
+const mockAdd = jest.fn();
 
-describe("LeadActivityCard (T3)", () => {
-  it("holds the timeline's place with a skeleton while the activities load", async () => {
-    await renderWithApi(<LeadActivityCard leadId={LEAD_ID} />, pendingFetch);
-    expect(screen.getByText("Activity")).toBeOnTheScreen();
+const card = (lead = leadFixture()) => <LeadActivityCard lead={lead} onAdd={mockAdd} />;
+
+beforeEach(() => {
+  mockAdd.mockClear();
+  setToday("2026-12-21T06:30:00.000Z");
+});
+
+describe("LeadActivityCard (Admin-Lead)", () => {
+  it("holds the list's place with a skeleton while it loads", async () => {
+    await renderWithApi(card(), pendingFetch);
+    expect(screen.getByText("What’s happened")).toBeOnTheScreen();
     expect(screen.getByTestId("lead-activity-loading")).toBeOnTheScreen();
   });
 
-  it("drops the timeline quietly when the activities fail: it is secondary context", async () => {
-    await renderWithApi(<LeadActivityCard leadId={LEAD_ID} />, () =>
-      Promise.resolve(failure("internal", 500)),
+  it("ends with where the lead came from and what they asked for", async () => {
+    await renderWithApi(card(), routedFetch({ [PATH]: () => ok({ items: [] }) }));
+    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
+    expect(screen.getByText("Asked for a demo")).toBeOnTheScreen();
+    expect(screen.getByText("1 Nov")).toBeOnTheScreen();
+  });
+
+  it("points a round of answers to their own card", async () => {
+    const answers = activityFixture({ activityType: "questionnaire", summary: null });
+    await renderWithApi(card(), routedFetch({ [PATH]: () => ok({ items: [answers] }) }));
+    expect(await screen.findByText("The answers are kept below")).toBeOnTheScreen();
+  });
+
+  it("says when it could not load, and tries again", async () => {
+    let isDown = true;
+    await renderWithApi(
+      card(),
+      routedFetch({ [PATH]: () => (isDown ? failure("internal", 500) : ok({ items: [] })) }),
     );
-    await waitFor(() =>
-      expect(screen.queryByTestId("lead-activity-loading")).not.toBeOnTheScreen(),
+    const retry = await screen.findByText("Try again");
+    isDown = false;
+    await fireEvent.press(retry);
+    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
+  });
+
+  it("offers a note to who may edit an open lead", async () => {
+    await renderWithApi(
+      card(),
+      routedFetch({ [PATH]: () => ok({ items: [] }), "/me": () => ok(staffMeFixture(["SM"])) }),
     );
-    expect(screen.getByText("Activity")).toBeOnTheScreen();
-    expect(screen.queryByTestId("lead-activity-timeline")).not.toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("lead-activity-add"));
+    expect(mockAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes no more notes once the lead has closed", async () => {
+    await renderWithApi(
+      card(leadFixture({ status: "closed" })),
+      routedFetch({ [PATH]: () => ok({ items: [] }), "/me": () => ok(staffMeFixture(["SM"])) }),
+    );
+    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
+    expect(screen.queryByTestId("lead-activity-add")).toBeNull();
   });
 });
