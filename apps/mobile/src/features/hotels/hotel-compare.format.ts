@@ -3,6 +3,7 @@ import {
   formatDay,
   formatShortAmount,
   formatShortDay,
+  starsLabel,
   type ClientRateItemView,
   type HotelCompareItem,
   type HotelRateItemType,
@@ -17,7 +18,6 @@ import {
   percentLabel,
   priceRangeUnit,
   rateAmounts,
-  starLabel,
 } from "./hotels.format";
 
 /** One hotel's answer on a line of the side by side. */
@@ -183,10 +183,10 @@ export function compareLines(items: readonly HotelCompareItem[], now: Date): Com
         spoken: destinationLabel(item.destination),
       })),
     );
-  if (differs(items, (item) => item.starCategory))
+  if (differs(items, (item) => item.starCategory && starsLabel(item.starCategory)))
     lines.push(
       line("stars", "Stars", items, (item) =>
-        item.starCategory ? { text: starLabel(item.starCategory) } : NOT_GIVEN,
+        item.starCategory ? { text: starsLabel(item.starCategory) } : NOT_GIVEN,
       ),
     );
   lines.push(line("checked", "Rate checked", items, (item) => checkedReading(item, now), "more"));

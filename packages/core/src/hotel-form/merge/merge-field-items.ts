@@ -1,5 +1,6 @@
 import { canonicalJson } from "../../canonical-json";
 import { canonicalFieldValue, fieldChanges } from "../../hotel-change-set";
+import { catalogueStars } from "../../hotel-stars";
 import type {
   HotelMergeDecision,
   HotelMergeEditValue,
@@ -35,6 +36,9 @@ function isSameValue(entry: MergeFieldRule, current: unknown, incoming: unknown)
     const given: Record<string, unknown> =
       incoming !== null && typeof incoming === "object" ? { ...incoming } : {};
     return Object.entries(given).every(([unit, value]) => stored[unit] === value);
+  }
+  if (entry.field === "starCategory" && typeof current === "string") {
+    return catalogueStars(current) === incoming;
   }
   const fields = { v: entry.kind };
   return fieldChanges({ v: current }, { v: incoming }, fields).length === 0;

@@ -142,7 +142,7 @@ export class HotelReferencesService {
   private assertPublishable(clientVisible: boolean, consentDocumentId: string | null): void {
     if (clientVisible && !consentDocumentId) {
       throw errors.conflict(
-        "A previous-wedding reference needs recorded consent before client visibility (GP-20)",
+        "Clients can see this wedding only once the couple's consent is on file",
       );
     }
   }

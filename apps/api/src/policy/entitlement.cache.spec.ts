@@ -22,6 +22,18 @@ describe("EntitlementCache", () => {
     expect(cache.get("u-1")).toBeUndefined();
   });
 
+  it("never keeps an entry past the plan's end", () => {
+    let now = 1_000;
+    const cache = new EntitlementCache(FIVE_MINUTES, () => now);
+    cache.set("u-1", VALUE, new Date(now + 60_000));
+    cache.set("u-2", VALUE, new Date(now + 2 * FIVE_MINUTES));
+    now += 60_000;
+    expect(cache.get("u-1")).toBeUndefined();
+    expect(cache.get("u-2")).toBe(VALUE);
+    now += FIVE_MINUTES;
+    expect(cache.get("u-2")).toBeUndefined();
+  });
+
   it("drops an entry on invalidation, as a role or membership change requires", () => {
     const cache = new EntitlementCache(FIVE_MINUTES, () => 0);
     cache.set("u-1", VALUE);

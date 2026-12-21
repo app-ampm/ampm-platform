@@ -407,7 +407,7 @@ export class MediaService {
     const isPublic = visibility === "client" || visibility === "demo" || visibility === "public";
     if (isPublic && !PUBLISHABLE_RIGHTS.has(rightsStatus)) {
       throw errors.conflict(
-        "Media needs recorded consent or ownership before client, demo or public visibility (GP-20)",
+        "Clients can see this only once its rights are on file: owned, licensed or with consent",
       );
     }
   }

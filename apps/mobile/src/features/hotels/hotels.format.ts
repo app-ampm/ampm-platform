@@ -71,11 +71,6 @@ export function roomsLabel(rooms: number): string {
   return rooms === 1 ? "1 room" : `${rooms} rooms`;
 }
 
-/** The star category as its chip reads it: "5-star". */
-export function starLabel(starCategory: string): string {
-  return `${starCategory}-star`;
-}
-
 /** "14 hotels", or "50+ hotels" when the page stops before the end of the list. */
 export function hotelCountLabel(count: number, hasMore: boolean): string {
   if (hasMore) return `${count}+ hotels`;

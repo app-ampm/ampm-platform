@@ -3,18 +3,18 @@ import type { HotelFormFileSlot } from "../../schemas/hotel-form-files";
 import type { HotelMergeItem } from "../../schemas/hotel-form-merge";
 import type { MediaPurpose } from "../../schemas/media";
 import { HOTEL_FORM_SLOT_SECTION } from "../file-lines";
+import { fileSides } from "./merge-file-sides";
 import { textFlags } from "./merge-text-flags";
-import { liveDecision, type MergeFile, type MergeInput } from "./merge-types";
+import type { MergeFile, MergeInput } from "./merge-types";
 
 /*
  * The review's photo items (D-200; plan §4.6 Files): each photo the revision lists and the request still
- * holds, adopted onto the hotel or declined, with no default. Its purpose defaults from its slot, and a
+ * holds, adopted onto the hotel or declined, with no default; one an earlier merge filed on the hotel
+ * needs no decision. Its purpose defaults from its slot, and a
  * room or venue photo shows the row the hotel sent it on unless the reviewer names another. "Show to
  * clients" is allowed only when the photo's SHA-256 is in a submitted revision with a Yes to 7.5; the
  * hotel's caption is client free text, so it is shown, never written.
  */
-
-const PHOTO_OPTIONS = ["adopt", "decline"] as const;
 
 /** The purpose each photo slot gives a photo, until the reviewer chooses another. */
 export const PHOTO_SLOT_PURPOSE: Readonly<Partial<Record<HotelFormFileSlot, MediaPurpose>>> = {
@@ -34,29 +34,18 @@ function rowKeyOf(file: MergeFile): string | null {
 function photoItem(file: MergeFile, input: MergeInput): HotelMergeItem {
   const key = `photo:${file.id}`;
   const valueHash = input.hash(canonicalJson({ key, sha256: file.sha256, rowId: file.rowId }));
-  const decision = liveDecision(input.draft.decisions[key], valueHash, PHOTO_OPTIONS);
   return {
     key,
     kind: "photo",
     section: HOTEL_FORM_SLOT_SECTION[file.slot],
     field: null,
     audience: "internal",
-    current: null,
-    incoming: {
-      name: file.name,
-      kind: file.kind,
-      sizeBytes: file.sizeBytes,
-      caption: file.caption,
-    },
+    ...fileSides(file, valueHash, input.draft.decisions[key]),
     valueHash,
-    isSame: false,
     isIdentity: false,
     isEditOnly: false,
     flags: file.caption === null ? [] : textFlags(file.caption),
-    options: [...PHOTO_OPTIONS],
     suggested: null,
-    decision,
-    resolved: decision?.decision ?? null,
     match: null,
     currentHash: null,
     isMoved: false,

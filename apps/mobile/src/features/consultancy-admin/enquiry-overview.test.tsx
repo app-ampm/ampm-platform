@@ -24,8 +24,14 @@ function enquiryFetch(detail: Detail): FetchFn {
     "GET /crm/service-agreements": () => page([]),
     "GET /consultancy-admin/site-visits": () => page([]),
     "GET /consultancy-admin/booking-milestones": () => page([]),
+    "GET /consultancy/assistance-services": () => ok({ items: SERVICES }),
   });
 }
+
+const SERVICES = [
+  { key: "availability_check", name: "Availability check", chargeable: false },
+  { key: "site_visit", name: "Accompanied site visit", chargeable: true },
+];
 
 async function renderDetail(fetchImpl: FetchFn): Promise<void> {
   await renderWithApi(<StaffEnquiryDetailScreen enquiryId={ENQUIRY_ID} />, fetchImpl);
@@ -81,9 +87,9 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     expect(
       within(asked).getByLabelText("Planning: Sangeet, wedding and reception"),
     ).toBeOnTheScreen();
-    // The services the client ticked (D-250), worded from their keys until the list answers.
+    // The services the client ticked (D-250), by the client's names for them.
     expect(
-      within(asked).getByLabelText(/^Help with: availability check, site visit$/i),
+      await within(asked).findByLabelText("Help with: Availability check, Accompanied site visit"),
     ).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("enquiry-client-note")).getByText(
