@@ -1,7 +1,20 @@
 import type { ReactNode } from "react";
 import { useRouter, type Href } from "expo-router";
 
-import { Card, Grid, ListItem, Screen, ScreenHeader, Text, useLayoutAt } from "@ampm/ui";
+import { useMe } from "@ampm/api-client";
+import {
+  Card,
+  EmptyState,
+  Grid,
+  ListItem,
+  Screen,
+  ScreenHeader,
+  Text,
+  uiCopy,
+  useLayoutAt,
+} from "@ampm/ui";
+
+import { hasAdminConsole } from "@/navigation/staff-areas";
 
 import { ADMIN_SECTIONS, type AdminSection } from "./admin-sections";
 
@@ -68,13 +81,16 @@ function SectionGrid({ onOpen }: SectionsProps) {
 /**
  * The settings of whoever runs the platform (TW-90 to TW-96), as a list of pages. The open staff menu
  * lists the same pages, so this is where a phone, and a window whose menu is folded to icons, choose one:
- * rows on a phone, a grid of cards from 768.
+ * rows on a phone, a grid of cards from 768. Anyone else who reaches it is told it isn't open to them,
+ * rather than shown twelve pages that each refuse.
  *
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
  */
 export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
   const router = useRouter();
   const isTablet = useLayoutAt("md");
+  const me = useMe().data;
+  const isClosed = me !== undefined && !hasAdminConsole(me);
   const open = (href: Href): void => router.push(href);
   return (
     <Screen
@@ -82,7 +98,13 @@ export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
       tabBar={tabBar}
       header={<ScreenHeader title="Settings" subtitle="How AMPM runs, and who runs it" />}
     >
-      {isTablet ? <SectionGrid onOpen={open} /> : <SectionList onOpen={open} />}
+      {isClosed ? (
+        <EmptyState icon="lock" {...uiCopy.queryError.notOpen} testID="admin-closed" />
+      ) : isTablet ? (
+        <SectionGrid onOpen={open} />
+      ) : (
+        <SectionList onOpen={open} />
+      )}
     </Screen>
   );
 }

@@ -12,7 +12,8 @@ import {
   HotelCompareCheckbox,
   type HotelCompareSelection,
 } from "./hotel-compare-select";
-import { DISCOVERY_CLOSED, DISCOVERY_SIGN_IN, destinationLabel } from "./hotels.format";
+import { DISCOVERY_SIGN_IN, destinationLabel } from "./hotels.format";
+import { usePlanNeeded } from "./use-plan-needed";
 
 export interface HotelResultsProps {
   readonly hotels: ReturnType<typeof useHotels>;
@@ -34,6 +35,7 @@ export interface HotelResultsProps {
 export function HotelResults(props: HotelResultsProps) {
   const { hotels } = props;
   const goToSignIn = useGoToSignIn();
+  const planNeeded = usePlanNeeded();
   if (hotels.isPending) return <HotelCardsLoading testID="hotels-loading" />;
   if (hotels.isError)
     return (
@@ -42,7 +44,7 @@ export function HotelResults(props: HotelResultsProps) {
         onRetry={() => void hotels.refetch()}
         onSignIn={goToSignIn}
         signIn={DISCOVERY_SIGN_IN}
-        notFound={DISCOVERY_CLOSED}
+        notFound={planNeeded}
       />
     );
   if (hotels.items.length === 0) return <NothingFound {...props} />;

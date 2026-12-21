@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { isAppError, type ErrorCode } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
-import { EmptyState } from "../empty-state";
+import { EmptyState, type EmptyStateProps } from "../empty-state";
 import { ErrorState } from "../error-state";
 import type { IconName } from "../icon";
 import { OfflineState } from "../offline-state";
@@ -14,6 +14,8 @@ export interface QueryErrorMeaning {
   readonly title: string;
   readonly description?: string | undefined;
   readonly icon?: IconName | undefined;
+  /** The way on, where there is one: "See plans" for a page the person's plan does not open. */
+  readonly action?: EmptyStateProps["action"];
 }
 
 /** The sign-in state's words; each falls back to `uiCopy.queryError.signIn`. */
@@ -40,13 +42,13 @@ export interface QueryErrorStateProps extends StateBaseProps {
    */
   readonly onSignIn?: (() => void) | undefined;
   readonly signIn?: QueryErrorSignIn | undefined;
-  /** What a 404 means on this screen; without it a 404 is the generic error. */
+  /** What a 404 means on this screen; without it, that the page is not open to this account. */
   readonly notFound?: QueryErrorMeaning | undefined;
-  /** What a 403 means on this screen (a role without the grant); without it, the generic error. */
+  /** What a 403 means on this screen (a role without the grant); without it, as for a 404. */
   readonly forbidden?: QueryErrorMeaning | undefined;
   /**
-   * Under the generic error only: the way out a screen keeps in reach while it cannot load, such as
-   * sign-out when the account itself cannot be read.
+   * Under the generic error, and under a refusal the screen gives no words for: the way out a screen
+   * keeps in reach while it cannot load, such as sign-out when the account itself cannot be read.
    */
   readonly errorFooter?: ReactNode;
 }
@@ -73,6 +75,11 @@ function SignInState({ onSignIn, copy, ...rest }: SignInStateProps) {
   );
 }
 
+/** A refusal, whichever way the API says it: "denial equals absence" makes a closed page a 404 too. */
+function isRefusal(code: ErrorCode | null): boolean {
+  return code === "not_found" || code === "forbidden";
+}
+
 /** The screen's meaning for a 404 or a 403, with the icon each one defaults to; none otherwise. */
 function meaningOf(
   code: ErrorCode | null,
@@ -85,9 +92,10 @@ function meaningOf(
 
 /**
  * A failed query in the shared states (code.md: every screen handles error and offline): offline
- * with a retry; signed out, with the gold way back to sign-in, where the screen gives one; what a 404
- * or a 403 means, where the screen says; otherwise the generic error with a retry, which never shows
- * the raw message. The strings default from `uiCopy`; screens pass their own.
+ * with a retry; signed out, with the gold way back to sign-in, where the screen gives one; a 404 or a
+ * 403 as the screen words it, else as "This isn't open to you", with nothing to retry; otherwise the
+ * generic error with a retry, which never shows the raw message. The strings default from `uiCopy`;
+ * screens pass their own.
  *
  *   <QueryErrorState
  *     error={lead.error}
@@ -114,12 +122,15 @@ export function QueryErrorState({
   }
   const meaning = meaningOf(code, { notFound, forbidden });
   if (meaning) {
-    const { icon, title, description } = meaning;
-    return <EmptyState icon={icon} title={title} description={description} {...rest} />;
+    return <EmptyState {...meaning} {...rest} />;
   }
   return (
     <>
-      <ErrorState onRetry={onRetry} {...rest} />
+      {isRefusal(code) ? (
+        <EmptyState icon="lock" {...uiCopy.queryError.notOpen} {...rest} />
+      ) : (
+        <ErrorState onRetry={onRetry} {...rest} />
+      )}
       {errorFooter}
     </>
   );

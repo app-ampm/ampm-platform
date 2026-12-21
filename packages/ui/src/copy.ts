@@ -142,5 +142,11 @@ export const uiCopy = {
       title: "Sign in to continue",
       action: "Sign in",
     },
+    // Refused, or not there for this account (the API answers both the same way): trying again never
+    // helps, so it says so instead of offering a retry.
+    notOpen: {
+      title: "This isn’t open to you",
+      description: "Your account doesn’t include it. If you think it should, ask the AMPM team.",
+    },
   },
 } as const;

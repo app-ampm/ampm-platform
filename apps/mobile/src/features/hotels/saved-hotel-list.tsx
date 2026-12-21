@@ -5,8 +5,9 @@ import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { HOTEL_CARD_COLUMNS, HotelCardsLoading } from "./hotel-cards-loading";
 import { HotelCompareCheckbox, type HotelCompareSelection } from "./hotel-compare-select";
-import { destinationLabel } from "./hotels.format";
+import { destinationLabel, SAVED_CLOSED } from "./hotels.format";
 import { SavedHotelCard } from "./saved-hotel-card";
+import { usePlanNeeded } from "./use-plan-needed";
 
 export interface SavedHotelListProps {
   readonly saved: ReturnType<typeof useSavedHotels>;
@@ -19,10 +20,11 @@ export interface SavedHotelListProps {
   readonly onBrowse: (() => void) | undefined;
 }
 
-/** The saved hotels in every state: loading, offline, signed out, failed, none yet, or their cards. */
+/** The saved hotels in every state: loading, offline, signed out, no plan, failed, none yet, or their cards. */
 export function SavedHotelList(props: SavedHotelListProps) {
   const { saved, onBrowse } = props;
   const goToSignIn = useGoToSignIn();
+  const planNeeded = usePlanNeeded(SAVED_CLOSED);
   if (saved.isPending) return <HotelCardsLoading testID="saved-hotels-loading" />;
   if (saved.isError)
     return (
@@ -31,6 +33,7 @@ export function SavedHotelList(props: SavedHotelListProps) {
         onRetry={() => void saved.refetch()}
         onSignIn={goToSignIn}
         signIn={{ title: "Sign in to see your saved hotels" }}
+        notFound={planNeeded}
       />
     );
   if (saved.items.length === 0)

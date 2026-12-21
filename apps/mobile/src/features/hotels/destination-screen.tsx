@@ -12,7 +12,8 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationDesk } from "./destination-desk";
 import { DestinationPhone } from "./destination-phone";
-import { DISCOVERY_CLOSED, DISCOVERY_SIGN_IN } from "./hotels.format";
+import { DISCOVERY_SIGN_IN } from "./hotels.format";
+import { usePlanNeeded } from "./use-plan-needed";
 
 export interface DestinationScreenProps {
   readonly destinationId: string;
@@ -69,6 +70,7 @@ export interface DestinationPageProps {
 export function DestinationScreen({ destinationId, destinationName }: DestinationScreenProps) {
   const router = useRouter();
   const goToSignIn = useGoToSignIn();
+  const planNeeded = usePlanNeeded();
   const { isWide } = useWindowClass();
   const place = useDestination(destinationId);
   if (place.isPending)
@@ -85,7 +87,7 @@ export function DestinationScreen({ destinationId, destinationName }: Destinatio
           onRetry={() => void place.refetch()}
           onSignIn={goToSignIn}
           signIn={DISCOVERY_SIGN_IN}
-          notFound={DISCOVERY_CLOSED}
+          notFound={planNeeded}
         />
       </DestinationFrame>
     );

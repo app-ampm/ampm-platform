@@ -142,6 +142,14 @@ describe("RequestsListScreen", () => {
     expect(mockRouter.replace).toHaveBeenCalledWith("/sign-in");
   });
 
+  it("offers the plans to a client without one, with nothing to retry (D-266)", async () => {
+    await renderList(fakeApi({ [LIST]: fail(404, "not_found") }));
+    expect(await screen.findByText("Ask hotels once you have a plan")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
+  });
+
   it("shows the retryable error state when the list fails", async () => {
     await renderList(fakeApi({ [LIST]: fail(500, "internal") }));
     expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();

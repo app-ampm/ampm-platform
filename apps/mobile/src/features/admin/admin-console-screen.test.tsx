@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from "../../test/render";
+import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { AdminConsoleScreen } from "./admin-console-screen";
-import { renderWithApi, routedFetch } from "./admin.test-utils";
+import { ok, renderWithApi, routedFetch } from "./admin.test-utils";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -41,6 +42,17 @@ describe("AdminConsoleScreen", () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-audit"));
     expect(mockPush).toHaveBeenCalledWith("/admin/audit");
+  });
+});
+
+describe("AdminConsoleScreen for someone who does not run the platform (D-266)", () => {
+  it("says it isn't open to them instead of listing pages that refuse", async () => {
+    await renderWithApi(
+      <AdminConsoleScreen />,
+      routedFetch({ "/me": () => ok(staffMeFixture(["HT"])) }),
+    );
+    expect(await screen.findByTestId("admin-closed")).toBeOnTheScreen();
+    expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
   });
 });
 

@@ -2,15 +2,16 @@ import type { ReactNode } from "react";
 
 import type { MeResponse, StaffDashboard } from "@ampm/core";
 
-import { ok, renderWithApi, routedFetch, type FetchFn } from "../../test/api";
+import { failure, ok, renderWithApi, routedFetch, type FetchFn } from "../../test/api";
 import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { conversation } from "../chat/chat.fixtures";
 import { DashboardScreen } from "./dashboard-screen";
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: mockReplace }),
   // The shared Link renders Expo Router's with `asChild`: the pressable it wraps is what shows.
   Link: ({ children }: { readonly children: ReactNode }) => children,
 }));
@@ -64,6 +65,16 @@ describe("DashboardScreen (TW-01, D-233)", () => {
   it("greets the person by their first name", async () => {
     await renderWithApi(<DashboardScreen />, api(staffMeFixture(["FA"]), DATA));
     expect(await screen.findByText(/^Good (morning|afternoon|evening), Farah$/)).toBeOnTheScreen();
+  });
+
+  it("asks a signed-out person to sign in instead of loading for ever (D-266)", async () => {
+    await renderWithApi(<DashboardScreen />, () =>
+      Promise.resolve(failure("unauthenticated", 401)),
+    );
+    expect(await screen.findByText("Sign in to see your day")).toBeOnTheScreen();
+    expect(screen.queryByTestId("dashboard-loading")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+    expect(mockReplace).toHaveBeenCalledWith("/sign-in");
   });
 
   it("shows Finance its cards and no hotels, which its areas do not include", async () => {

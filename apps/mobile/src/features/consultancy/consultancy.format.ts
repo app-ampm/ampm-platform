@@ -22,6 +22,12 @@ export interface Badge {
   readonly tone: StatusTone;
 }
 
+/** What asking a hotel says to a client whose plan does not open it. */
+export const ASKING_CLOSED = {
+  title: "Ask hotels once you have a plan",
+  description: "Then pick any hotel and your dates, and we talk to them for you.",
+} as const;
+
 interface EnquiryState {
   readonly status: HotelEnquiryStatus;
   readonly outcome: HotelEnquiryOutcome | null;
