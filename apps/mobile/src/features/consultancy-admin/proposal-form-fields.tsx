@@ -6,15 +6,26 @@ import { AmountInput, DateInput } from "./consultancy-admin.form-widgets";
 import {
   EMPTY_TOTALS,
   emptyLine,
+  hasValidUntilPassed,
   type LineDraft,
   type LinePatch,
   type TotalsDraft,
 } from "./proposal-draft";
 import { LinesEditor } from "./proposal-lines-editor";
 
-/** Why "Draft proposal" and "Save changes" wait: the marks are on the totals and on every line. */
-export const PROPOSAL_NOT_READY =
+const REQUIRED_MISSING =
   "Fill in everything marked *, on each line too: what it is, its amount and who sees it.";
+const VALID_UNTIL_PASSED =
+  "The valid-until day has passed. Enter today or a later day, or leave it blank.";
+
+/**
+ * Why "Draft proposal" and "Save changes" wait. A passed valid-until day comes first: a revision opens
+ * with the last day of the version before it, already filled in, so nothing else says what is wrong
+ * (D-264). Otherwise the marks are on the totals and on every line.
+ */
+export function proposalNotReadyHint({ validUntil }: TotalsDraft): string {
+  return hasValidUntilPassed(validUntil) ? VALID_UNTIL_PASSED : REQUIRED_MISSING;
+}
 
 export interface ProposalDraftState {
   readonly lines: {
@@ -108,11 +119,12 @@ function TermsFields({
       <DateInput
         label="Valid until"
         field="valid-until date"
+        upcoming
         testID="proposal-valid-until"
         value={totals.validUntil}
         onChangeText={(validUntil) => setTotal({ validUntil })}
         placeholder="2027-01-31"
-        helpText="Optional · YYYY-MM-DD"
+        helpText="Optional · YYYY-MM-DD · today or later"
       />
     </>
   );

@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "docs/tools/field_rules.py": {
-    "mtime": 1797846468.0452938,
-    "seen": 1797846832.692302,
-    "ast_hash": "42e78b53404bdcfdcd6a07fbd47c210a",
+    "mtime": 1797853209.7719707,
+    "seen": 1797854333.582722,
+    "ast_hash": "20684682c2cdeaf6e166755b5d2bf0d7",
     "semantic_hash": ""
   },
   "docs/tools/git-credential-ampm.sh": {
@@ -432,9 +432,9 @@
     "semantic_hash": "e9f794876d725a7d044d809b6f470d76"
   },
   "packages/core/src/index.ts": {
-    "mtime": 1797846385.0713394,
-    "seen": 1797846832.699614,
-    "ast_hash": "700b93b2416068941693244be402e2d0",
+    "mtime": 1797853000.9751208,
+    "seen": 1797854333.5911329,
+    "ast_hash": "76d184cfbe1238bc8114bc89370b143f",
     "semantic_hash": ""
   },
   "packages/core/tsconfig.json": {
@@ -4014,9 +4014,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotel-references.service.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.40543,
-    "ast_hash": "e8664bdc9df5594c133bbf97b804221e",
+    "mtime": 1797853000.9782553,
+    "seen": 1797854333.5255911,
+    "ast_hash": "ca4e53b7320d9eb5299617bf3d32033d",
     "semantic_hash": ""
   },
   "apps/api/src/modules/hotels/hotel-references.view.ts": {
@@ -4170,9 +4170,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/hotel-references.e2e-spec.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.405579,
-    "ast_hash": "d83acd7346b285d0062b01effaf12b10",
+    "mtime": 1797852946.6894038,
+    "seen": 1797854333.5326521,
+    "ast_hash": "7852fbcb07e9ff8c4f691fcc87de7d63",
     "semantic_hash": ""
   },
   "apps/api/test/hotel-search.e2e-spec.ts": {
@@ -4308,15 +4308,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries-client.service.spec.ts": {
-    "mtime": 1797825400.4786355,
-    "seen": 1797845538.405078,
-    "ast_hash": "c6705dacb3866857a1d2412286fd1a24",
+    "mtime": 1797853093.3997085,
+    "seen": 1797854333.504054,
+    "ast_hash": "d290f107d75111168d69035b66b409f2",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries-client.service.ts": {
-    "mtime": 1797825207.1534324,
-    "seen": 1797845538.4050791,
-    "ast_hash": "8133b6f9fe1a7843ea4df1c595139247",
+    "mtime": 1797853000.9762032,
+    "seen": 1797854333.504056,
+    "ast_hash": "78553c309c8d7fcd5e2d30a898ac472b",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiries.controller.ts": {
@@ -4386,9 +4386,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/consultancy-enquiries.e2e-spec.ts": {
-    "mtime": 1797830825.85785,
-    "seen": 1797845538.4055302,
-    "ast_hash": "c62bc42c4ed6f3cc11ce2378894c2838",
+    "mtime": 1797852922.6264782,
+    "seen": 1797854333.530325,
+    "ast_hash": "0c4292ca9ced39b853a81350a03fab92",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-hotel-enquiries.ts": {
@@ -4488,9 +4488,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/service-agreements.e2e-spec.ts": {
-    "mtime": 1797490900.479382,
-    "seen": 1797845538.405608,
-    "ast_hash": "38b9ed65ec8381d7b59e129ddd258a61",
+    "mtime": 1797852922.6231418,
+    "seen": 1797854333.533841,
+    "ast_hash": "9572aa1deda4f5346281cc7c1c684731",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-accept-service-agreement.ts": {
@@ -4566,9 +4566,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/site-visits.e2e-spec.ts": {
-    "mtime": 1797490900.4784234,
-    "seen": 1797845538.40561,
-    "ast_hash": "ce6911fec7c7b524154acff5e820a3b9",
+    "mtime": 1797852922.6196067,
+    "seen": 1797854333.533928,
+    "ast_hash": "d11e32a9a558852824eb892d759adde8",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-site-visits.ts": {
@@ -4638,15 +4638,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/proposals.service.spec.ts": {
-    "mtime": 1797825016.9735367,
-    "seen": 1797845538.405111,
+    "mtime": 1797853093.3601568,
+    "seen": 1797854333.5057878,
     "ast_hash": "d7f059676c04e437172d1c38968327ae",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/proposals.service.ts": {
-    "mtime": 1797824900.4607296,
-    "seen": 1797845538.405112,
-    "ast_hash": "ef3548bddcdeae43df09b0cfc710c232",
+    "mtime": 1797853000.9757783,
+    "seen": 1797854333.50579,
+    "ast_hash": "4d4f0d55d23fbbb2e1adeefaa19e6226",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/proposals.view.ts": {
@@ -4656,9 +4656,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/proposals.e2e-spec.ts": {
-    "mtime": 1797826178.7654443,
-    "seen": 1797845538.405601,
-    "ast_hash": "8b274b54aeec4563096d25c0b5e71f69",
+    "mtime": 1797853138.2402835,
+    "seen": 1797854333.533609,
+    "ast_hash": "a83eb69528a02acddc90a112b6a07c91",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-decide-hotel-proposal.ts": {
@@ -4782,9 +4782,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/booking-milestones.e2e-spec.ts": {
-    "mtime": 1797826036.7828314,
-    "seen": 1797845538.405524,
-    "ast_hash": "ddccb6a5a859d5b45cc21d84e594c2a9",
+    "mtime": 1797852922.617901,
+    "seen": 1797854333.530085,
+    "ast_hash": "fed74dd2b952e25f91e936da5a93451b",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/enquiries/index.tsx": {
@@ -4812,9 +4812,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/consultancy-admin.form.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.4058309,
-    "ast_hash": "0698d185ff96ef332efd6109c6c731c7",
+    "mtime": 1797853000.9789057,
+    "seen": 1797854333.5445151,
+    "ast_hash": "7d4fbc0fdb0b68d745a46b2c34eb20e2",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/consultancy-admin.format.ts": {
@@ -4866,9 +4866,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-create-form.tsx": {
-    "mtime": 1797825170.2755709,
-    "seen": 1797845538.4058628,
-    "ast_hash": "5669fd8fd1d5b780b5ef6a2a65cc7c79",
+    "mtime": 1797853000.980322,
+    "seen": 1797854333.546061,
+    "ast_hash": "5147c399201780a1524bb9d277f78ada",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/transition-row.tsx": {
@@ -5010,9 +5010,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/service-agreements-ownership.e2e-spec.ts": {
-    "mtime": 1797490900.479967,
-    "seen": 1797845538.405607,
-    "ast_hash": "34f343fd7a43ae9d74b017aa3308bb22",
+    "mtime": 1797852922.6251028,
+    "seen": 1797854333.533839,
+    "ast_hash": "2f1cdcd9c59f2821220c930e6994539d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/agreement-create-form.tsx": {
@@ -5850,21 +5850,21 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/commercial.fixtures.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.4058292,
-    "ast_hash": "a95311e61edd0b764fd5e77b7f4dd46b",
+    "mtime": 1797852946.6938179,
+    "seen": 1797854333.54451,
+    "ast_hash": "5f16cce2f3dc1433f39359f539ad4edf",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/consultancy-admin.form-widgets.tsx": {
-    "mtime": 1797825170.2754934,
-    "seen": 1797845538.40583,
-    "ast_hash": "3cc11cef3cba8b08ade8eb168619e9ca",
+    "mtime": 1797853000.9792922,
+    "seen": 1797854333.544512,
+    "ast_hash": "494152fe63318c4c75a715318a6a1a4e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/consultancy-admin.form.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.40583,
-    "ast_hash": "8767f9a4e857da97ea7cff489a2e476d",
+    "mtime": 1797852946.6959362,
+    "seen": 1797854333.544514,
+    "ast_hash": "cdccaf3b1230a2fb8c94850eb32cc91f",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/consultancy-admin.format.test.ts": {
@@ -5898,9 +5898,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-commercial.test.tsx": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.405843,
-    "ast_hash": "8168116eff9f3c1b200334a4e3d79fa3",
+    "mtime": 1797852946.696211,
+    "seen": 1797854333.545064,
+    "ast_hash": "fd2df84264a8183aa8bd6e8f815e2fa9",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/enquiry-detail-screen.test.tsx": {
@@ -5928,15 +5928,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-draft.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.405865,
-    "ast_hash": "aab7c61a4f0f8b6e04e7d17267a16511",
+    "mtime": 1797852946.6960564,
+    "seen": 1797854333.5461252,
+    "ast_hash": "e4b6fe25036b42912ddb3a5c41b1aaa1",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-draft.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.405866,
-    "ast_hash": "8c3c331886ef3504c6ad83133590a588",
+    "mtime": 1797853016.6132836,
+    "seen": 1797854333.546127,
+    "ast_hash": "0fdd6f6cd701f4ba0d4ef173aa67f6ea",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-lines-editor.tsx": {
@@ -5988,15 +5988,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/new-request.form.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.405886,
-    "ast_hash": "0757e325abdca988602dd96b50da7880",
+    "mtime": 1797852946.6953735,
+    "seen": 1797854333.546976,
+    "ast_hash": "8819b0bd0cee908a987ceb68df26c158",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/new-request.form.ts": {
-    "mtime": 1797508660.964707,
-    "seen": 1797845538.405887,
-    "ast_hash": "bd63e6a25d4fe990acec716d307faa72",
+    "mtime": 1797853093.400271,
+    "seen": 1797854333.546978,
+    "ast_hash": "8d169111f1e7ca3292bfa7219464396d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/proposal-card.tsx": {
@@ -7098,15 +7098,15 @@
     "semantic_hash": ""
   },
   "packages/core/src/dates.test.ts": {
-    "mtime": 1797846385.0610456,
-    "seen": 1797846832.698324,
-    "ast_hash": "5beb88c68554ea3ba318f55ef2ec8cfb",
+    "mtime": 1797852922.6378021,
+    "seen": 1797854333.589638,
+    "ast_hash": "b5a99285768b9762bb8376dd42002d8b",
     "semantic_hash": ""
   },
   "packages/core/src/dates.ts": {
-    "mtime": 1797846311.9032526,
-    "seen": 1797846832.698325,
-    "ast_hash": "79c9a4138f81dedd998296ac81aeddc3",
+    "mtime": 1797853000.9748547,
+    "seen": 1797854333.58964,
+    "ast_hash": "ced254e0c133816dabc4bc02aad8503f",
     "semantic_hash": ""
   },
   "packages/api-client/src/hooks/use-me.test.ts": {
@@ -9486,9 +9486,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/demo-account.e2e-spec.ts": {
-    "mtime": 1797825457.2448118,
-    "seen": 1797845538.405531,
-    "ast_hash": "922855a280f60f5d982e953ef7cb12fd",
+    "mtime": 1797852922.633403,
+    "seen": 1797854333.530356,
+    "ast_hash": "ffa959853430ed8fa84f3369c0eaeade",
     "semantic_hash": ""
   },
   "apps/api/test/subscription-report.e2e-spec.ts": {
@@ -9726,15 +9726,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-edit-form.tsx": {
-    "mtime": 1797825195.9785552,
-    "seen": 1797845538.405866,
-    "ast_hash": "1e43049efe191996d08f7173eb7f04c4",
+    "mtime": 1797853000.9800863,
+    "seen": 1797854333.5461278,
+    "ast_hash": "c535199cbcf383704a389ae55886b204",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy-admin/proposal-form-fields.tsx": {
-    "mtime": 1797825195.978484,
-    "seen": 1797845538.405867,
-    "ast_hash": "b2618181d364c8b5b25f459623bafe6f",
+    "mtime": 1797853016.6134603,
+    "seen": 1797854333.546129,
+    "ast_hash": "004a3513fba70e57d8dbcbeea0bc38bf",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-share-advance.spec.ts": {
@@ -11094,15 +11094,15 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/references.form.test.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.406094,
-    "ast_hash": "5762c6f6009ef5a5327be7f1511672cc",
+    "mtime": 1797852946.6968777,
+    "seen": 1797854333.5575092,
+    "ast_hash": "322a09a11d70bd409dce398711d5567a",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/references.form.ts": {
-    "mtime": 1797404707.75476,
-    "seen": 1797845538.406095,
-    "ast_hash": "8c6b0e820e0d54bd8b27f0325af93dfb",
+    "mtime": 1797853093.4004529,
+    "seen": 1797854333.5575109,
+    "ast_hash": "984400594dafb975e2796cbd6b9bae36",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/hotels-admin/references.format.test.ts": {
@@ -19146,9 +19146,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/chat/chat-enquiry.service.ts": {
-    "mtime": 1797503679.628397,
-    "seen": 1797845538.405053,
-    "ast_hash": "eb078a43c1946dfe142c96914a1b329d",
+    "mtime": 1797853000.9775286,
+    "seen": 1797854333.502422,
+    "ast_hash": "3653f8d076b9041363929306223eee63",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-creator.ts": {
@@ -19158,15 +19158,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-raise.service.ts": {
-    "mtime": 1797513634.4457922,
-    "seen": 1797845538.405094,
-    "ast_hash": "bde7ffd64ef298509975b82d27a46fe8",
+    "mtime": 1797853000.9771473,
+    "seen": 1797854333.505055,
+    "ast_hash": "7126b98f9c1f3cc37ab7aa9a61f83991",
     "semantic_hash": ""
   },
   "apps/api/test/chat-enquiry.e2e-spec.ts": {
-    "mtime": 1797503767.1848774,
-    "seen": 1797845538.405525,
-    "ast_hash": "4c04f6003d74dcce00750b291f4ebf9f",
+    "mtime": 1797852922.6338048,
+    "seen": 1797854333.530117,
+    "ast_hash": "c0f3b14aed3d877af0a622282204138d",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/chat-console.fixtures.ts": {
@@ -19194,9 +19194,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/raise-enquiry.test.tsx": {
-    "mtime": 1797514548.4028115,
-    "seen": 1797845538.405814,
-    "ast_hash": "0f4b202029fe28da0e8e499b40cafd2f",
+    "mtime": 1797852946.6911216,
+    "seen": 1797854333.543788,
+    "ast_hash": "11ced081791cbd7bea781dbfea1d692f",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/chat-console/raise-enquiry.ts": {
@@ -19242,9 +19242,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/assistance-requests.service.ts": {
-    "mtime": 1797825195.9790058,
-    "seen": 1797845538.405067,
-    "ast_hash": "a9994e86e26002c22ae90dacdefc435e",
+    "mtime": 1797853000.9766772,
+    "seen": 1797854333.503327,
+    "ast_hash": "0fe746a5d1d9ff875053d7998d2d9063",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-creator.spec.ts": {
@@ -19260,15 +19260,15 @@
     "semantic_hash": ""
   },
   "apps/api/test/assistance-requests.e2e-spec.ts": {
-    "mtime": 1797509251.2514982,
-    "seen": 1797845538.405519,
-    "ast_hash": "bc65bf6a72198ecdd577f9b168c952de",
+    "mtime": 1797852922.6341276,
+    "seen": 1797854333.5299141,
+    "ast_hash": "5045ce4290e9da331f83e0432093a77b",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/assistance-request-screen.test.tsx": {
-    "mtime": 1797508824.2739227,
-    "seen": 1797845538.4058728,
-    "ast_hash": "50c570fd9301b54bb341bbf29c68e2bf",
+    "mtime": 1797852946.690351,
+    "seen": 1797854333.546391,
+    "ast_hash": "21b9ef4548b3a4f68abe6ed3eb7ef4b9",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/assistance-request-screen.tsx": {
@@ -19278,9 +19278,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/assistance-request.form.test.ts": {
-    "mtime": 1797508824.5521586,
-    "seen": 1797845538.405874,
-    "ast_hash": "fccf909f19f5afa377490096e4cd2a49",
+    "mtime": 1797852946.692463,
+    "seen": 1797854333.5464242,
+    "ast_hash": "151b49503638be73f56e5234e06616d4",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/consultancy/assistance-request.form.ts": {
@@ -19380,9 +19380,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/proposal-thread.e2e-spec.ts": {
-    "mtime": 1797830825.8589196,
-    "seen": 1797845538.405601,
-    "ast_hash": "8170328c726ef81346cdc122b6043b43",
+    "mtime": 1797852922.6206548,
+    "seen": 1797854333.533605,
+    "ast_hash": "c747841e4d0612f90d4e87f228c734aa",
     "semantic_hash": ""
   },
   "apps/mobile/src/app/portal/proposals/[id].tsx": {
@@ -19464,9 +19464,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-staff-create.service.ts": {
-    "mtime": 1797513568.4394903,
-    "seen": 1797845538.405096,
-    "ast_hash": "81d067b02bddb5b8073d71bec0e69e82",
+    "mtime": 1797853000.977854,
+    "seen": 1797854333.5051231,
+    "ast_hash": "840696be194a0eb5e8d9c2f2e24d3062",
     "semantic_hash": ""
   },
   "apps/api/src/modules/consultancy/enquiry-withdrawal.ts": {
@@ -19476,9 +19476,9 @@
     "semantic_hash": ""
   },
   "apps/api/test/staff-enquiry.e2e-spec.ts": {
-    "mtime": 1797513751.011638,
-    "seen": 1797845538.405612,
-    "ast_hash": "8c381826d1eb06adc8a17bb57ae24404",
+    "mtime": 1797852922.63361,
+    "seen": 1797854333.533958,
+    "ast_hash": "da7248fa58437fba9c2eaeb9ee56498e",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/accounts/new-enquiry-sheet.tsx": {
@@ -19488,9 +19488,9 @@
     "semantic_hash": ""
   },
   "apps/mobile/src/features/accounts/new-enquiry.test.tsx": {
-    "mtime": 1797513990.815483,
-    "seen": 1797845538.405704,
-    "ast_hash": "78866365fd56fad2fe15e79525447998",
+    "mtime": 1797852946.6918275,
+    "seen": 1797854333.538414,
+    "ast_hash": "6332cc2b41c63ff21c499638a32a9b11",
     "semantic_hash": ""
   },
   "apps/mobile/src/features/accounts/new-enquiry.ts": {
@@ -21771,6 +21771,24 @@
     "mtime": 1797849911.4698746,
     "seen": 1797851336.571025,
     "ast_hash": "2dddb98bdb5121f9c4fa29899c93d380",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/consultancy/day-checks.spec.ts": {
+    "mtime": 1797853093.411216,
+    "seen": 1797854333.503895,
+    "ast_hash": "9042360615d308805ae2671f120aa244",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/consultancy/day-checks.ts": {
+    "mtime": 1797853000.97522,
+    "seen": 1797854333.5038972,
+    "ast_hash": "1bb49ac202213544bbb419287362b25e",
+    "semantic_hash": ""
+  },
+  "apps/api/test/proposal-validity.e2e-spec.ts": {
+    "mtime": 1797853138.2405927,
+    "seen": 1797854333.533607,
+    "ast_hash": "2f1b7c00da2d5547ad7a4f5e9f995f71",
     "semantic_hash": ""
   }
 }

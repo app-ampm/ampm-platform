@@ -50,8 +50,8 @@ async function renderWizard(start: AssistanceRequestStart, fetchImpl: typeof fet
 const next = () => screen.getByTestId("request-next");
 
 async function fillDetails(): Promise<void> {
-  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-14"), "2027-02-14");
-  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-16"), "2027-02-16");
+  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-14"), "2099-02-14");
+  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-16"), "2099-02-16");
   await fireEvent.changeText(screen.getByPlaceholderText("120"), "150");
 }
 
@@ -89,7 +89,7 @@ describe("AssistanceRequestScreen", () => {
     expect(sent?.body).toMatchObject({
       hotelIds: [HOTEL_ID],
       services: ["availability_check", "negotiation"],
-      details: { dateFrom: "2027-02-14", dateTo: "2027-02-16", guestEstimate: 150 },
+      details: { dateFrom: "2099-02-14", dateTo: "2099-02-16", guestEstimate: 150 },
       asDraft: false,
     });
     await dismissToast();

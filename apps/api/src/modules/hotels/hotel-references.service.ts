@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  indiaDay,
   type WeddingReferenceClientItem,
   type WeddingReferenceCreateRequest,
   type WeddingReferenceRemovedResponse,
@@ -23,6 +24,14 @@ function consentImage(row: WeddingReferenceRow): Record<string, unknown> {
     projectId: row.projectId,
     eventYear: row.eventYear,
   };
+}
+
+/** A previous wedding has been held: a year after this one in India is a slip of the keyboard (D-264). */
+function assertHeld(eventYear: number | undefined): void {
+  if (eventYear === undefined || eventYear <= Number(indiaDay(new Date()).slice(0, 4))) return;
+  throw errors.validation([
+    { path: "eventYear", message: "The year of the wedding can't be in the future" },
+  ]);
 }
 
 /**
@@ -55,6 +64,7 @@ export class HotelReferencesService {
     actorId: string,
   ): Promise<WeddingReferenceView> {
     await this.requireHotel(hotelId);
+    assertHeld(request.eventYear);
     this.assertPublishable(request.clientVisible, null); // a new reference has no consent yet
     return toWeddingReferenceView(await this.repo.create(hotelId, request, actorId));
   }
@@ -66,6 +76,7 @@ export class HotelReferencesService {
     actorId: string,
   ): Promise<WeddingReferenceView> {
     const current = await this.requireReference(hotelId, referenceId);
+    assertHeld(patch.eventYear);
     // Gate the RESULTING state, whatever the patch lands on (a visibility flip, a consent clear, both).
     // A patch may only clear `consentDocumentId` (null), so an explicit null must win over the current
     // value — hence the `!== undefined` check rather than `??` (which would keep the old consent).

@@ -473,7 +473,7 @@ TABLES["hotel_wedding_references"] = T(
     "Hotel data entry", "HT; SA", "CLIENT when client_visible", required=["hotel_id", "event_year"], assumptions="GP-20 (Q9)",
     client_visible=F(validation="true only when consent_document_id is set", automation="Sharing audited"),
     consent_document_id=F(required="Before client_visible"),
-    event_year=F(validation="four-digit year"),
+    event_year=F(validation="four-digit year; this year or earlier, in India (D-264)"),
 )
 TABLES["saved_hotels"] = T(
     "Discovery (client)", "CO, CA, CV (own account); DP (demo); SYS back-fills project_id", "CLIENT",
@@ -793,6 +793,7 @@ TABLES["hotel_enquiries"] = T(
     status=F(automation="Per §7; confirmed requires a confirmed booking milestone and a signed contract; client notified on each change"),
     outcome=F(required="Before status closed", automation="Hotel conversion report"),
     notes_client=F(editor="CO, CA; HT"),
+    date_from=F(validation_extra="today or later in India when asked or saved as a draft (D-264)"),
     requested_services=F(editor="CO, CA", validation="hotel_assistance service keys offered (active service_types); default empty", automation="Shown on the CP-07 review and the staff detail; chargeable ones need an agreement before work (U-3)"),
     project_id=F(automation="Back-filled when the project is created (GP-27)"),
     rooms_required=F(automation="Starting point for room blocks"),
@@ -814,7 +815,7 @@ TABLES["hotel_proposals"] = T(
     assumptions="A-4 (Q4), P-3 (Q4)",
     client_total_amount=F(required="Before status shared", automation="Client decision and budget line"),
     internal_total_amount=F(automation="Hotel margin report"),
-    valid_until=F(automation="Expired proposals flagged on the enquiry"),
+    valid_until=F(validation_extra="today or later in India when drafted, edited or shared (D-264)", automation="Expired proposals flagged on the enquiry"),
     status=F(automation="shared notifies client approvers; accepted locks the version; a new version supersedes"),
     document_id=F(required="Before status shared"),
     approval_id=F(editor=SYS), supersedes_proposal_id=F(editor=SYS),

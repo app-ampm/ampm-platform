@@ -23,6 +23,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
 import { HotelsService } from "../hotels/hotels.service.js";
 import { demoRequestNote } from "./demo-request-note.js";
+import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
@@ -59,6 +60,7 @@ export class EnquiriesClientService {
     request: HotelEnquiryCreateRequest,
   ): Promise<HotelAssistanceRequestResponse> {
     const { ent, userId } = this.gate(principal, "hotel_assistance", true);
+    assertStayAhead(request.dateFrom, "dateFrom");
     const accountId = await this.accountIdOrThrow(userId);
     if (principal.type === "demo") {
       // Best-effort after the account is resolved: CRM logs the activity + notifies synchronously, but a

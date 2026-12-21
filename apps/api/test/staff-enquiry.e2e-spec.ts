@@ -8,7 +8,7 @@ import { startApi } from "./start-api.js";
 const TAG = "E2E-StaffEnquiry";
 const PREFIX = "e2e-staffenquiry";
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ENQUIRY = { dateFrom: "2027-11-20", dateTo: "2027-11-22", guestEstimate: 250 };
+const ENQUIRY = { dateFrom: "2099-11-20", dateTo: "2099-11-22", guestEstimate: 250 };
 
 /**
  * W5 slice 5e (D-229). Staff open a hotel enquiry for a client from the client hub: §7 `draft →
@@ -166,7 +166,7 @@ describe("Staff open an enquiry for a client; the client withdraws it (e2e)", ()
     ).toBe(1);
   });
 
-  it("refuses the Super Admin (§7), a PM, a reader, the client, and a client who cannot ask", async () => {
+  it("refuses the Super Admin (§7), a PM, a reader, the client, a client who cannot ask and a past stay", async () => {
     // §7: the Super Admin may create (§5.4) but not submit for the client.
     await open("local:admin", forA(), 403);
     // A PM's create grant reaches their weddings only; an account route is absence to it.
@@ -178,6 +178,9 @@ describe("Staff open an enquiry for a client; the client withdraws it (e2e)", ()
     expect(refused.body.error.details[0].path).toBe("requesterId");
     const stranger = { ...forA(), requesterId: clients.b.userId };
     await open("local:sm", stranger, 400);
+    const gone = { ...forA(), dateFrom: "2020-11-20", dateTo: "2020-11-22" };
+    const past = await open("local:sm", gone, 400);
+    expect(past.body.error.details[0].path).toBe("dateFrom");
   });
 
   it("the client withdraws it under §7, audited; a second withdraw is a conflict", async () => {

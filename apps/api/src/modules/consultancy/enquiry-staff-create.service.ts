@@ -33,6 +33,7 @@ export class EnquiryStaffCreate {
       summary: "Opened by AMPM for the client",
       requesterField: "requesterId",
       hotelField: "hotelId",
+      dateField: "dateFrom",
     });
     if (!existing) {
       const after = { accountId, requesterId, hotelId: row.hotelId, status: "submitted" };

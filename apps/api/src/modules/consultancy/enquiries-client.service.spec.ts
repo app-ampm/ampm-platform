@@ -88,8 +88,8 @@ const staff: Principal = {
 
 const request = {
   hotelId: "hot-1",
-  dateFrom: "2027-02-14",
-  dateTo: "2027-02-16",
+  dateFrom: "2099-02-14",
+  dateTo: "2099-02-16",
   datesFlexible: false,
   guestEstimate: 120,
   roomsRequired: 40,
@@ -184,6 +184,15 @@ describe("EnquiriesClientService.requestAssistance", () => {
       expect.objectContaining({ requestNote: expect.stringMatching(/^Lake Pavilion\. .*guests/) }),
     );
     expect(enquiries.create).not.toHaveBeenCalled();
+  });
+
+  it.each(["client", "demo"] as const)("refuses a %s's passed stay (D-264)", async (type) => {
+    const { service, enquiries, bus } = build();
+    const past = { ...request, dateFrom: "2020-02-14" };
+    const asked = service.requestAssistance(client(type, entitlements()), past);
+    await expect(asked).rejects.toMatchObject({ details: [{ path: "dateFrom" }] });
+    expect(enquiries.create).not.toHaveBeenCalled();
+    expect(bus.emit).not.toHaveBeenCalled();
   });
 
   it("creates an enquiry for a subscriber and checks the hotel is in reach", async () => {

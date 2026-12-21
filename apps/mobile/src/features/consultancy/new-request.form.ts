@@ -1,4 +1,4 @@
-import { isIsoDate, type HotelEnquiryCreateRequest, type Money } from "@ampm/core";
+import { hasDayPassed, isIsoDate, type HotelEnquiryCreateRequest, type Money } from "@ampm/core";
 
 /** What the person has typed into the CP-07 form, before it becomes a request. Budgets are whole rupees. */
 export interface NewRequestDraft {
@@ -46,12 +46,16 @@ export { isIsoDate };
 const ROOM_COUNT = /^\d+$/;
 const ROOMS_MESSAGE = "Enter rooms as a whole number, or leave it blank.";
 
+/** A day that has to be ahead and isn't, by India's calendar (D-264): what the field says. */
+export const DAY_PASSED_MESSAGE = "This day has passed. Enter today or a later day.";
+
 /**
  * The inline errors for the two dates, each naming its field. They appear once both dates are entered
- * (nothing shows while the first is still being typed); check-out before check-in is check-out's error.
+ * (nothing shows while the first is still being typed); check-out before check-in is check-out's error,
+ * and a check-in that has already passed is check-in's (the server refuses it too, D-264).
  * String comparison is chronological for valid YYYY-MM-DD values.
  */
-export function dateErrors(dateFrom: string, dateTo: string): DateErrors {
+export function dateErrors(dateFrom: string, dateTo: string, now: Date = new Date()): DateErrors {
   const from = dateFrom.trim();
   const to = dateTo.trim();
   if (from === "" || to === "") return {};
@@ -63,7 +67,10 @@ export function dateErrors(dateFrom: string, dateTo: string): DateErrors {
     };
   }
   if (!fromValid) return { dateFrom: "Enter check-in as a real date, YYYY-MM-DD." };
-  return to < from ? { dateTo: "Check-out must be on or after check-in." } : {};
+  return {
+    ...(hasDayPassed(from, now) ? { dateFrom: DAY_PASSED_MESSAGE } : {}),
+    ...(to < from ? { dateTo: "Check-out must be on or after check-in." } : {}),
+  };
 }
 
 /**
@@ -118,8 +125,8 @@ export function formErrors(draft: NewRequestDraft): FormErrors {
 
 /**
  * The request to send for this hotel, or null while the form is incomplete or invalid (the submit
- * stays disabled): two valid dates in order, at least one guest, and — if a rooms count was typed — a
- * whole number. Rooms, contact preference and notes are optional; blank ones are sent as null.
+ * stays disabled): two valid dates in order and still ahead, at least one guest, and — if a rooms
+ * count was typed — a whole number. Rooms, contact preference and notes are optional; blank ones are sent as null.
  */
 export function toCreateRequest(
   hotelId: string,
@@ -130,7 +137,8 @@ export function toCreateRequest(
   const rooms = draft.rooms.trim();
   const guestEstimate = Number.parseInt(draft.guests, 10);
   const datesValid = isIsoDate(dateFrom) && isIsoDate(dateTo) && dateTo >= dateFrom;
-  if (!datesValid || !Number.isInteger(guestEstimate) || guestEstimate < 1) return null;
+  if (!datesValid || hasDayPassed(dateFrom, new Date())) return null;
+  if (!Number.isInteger(guestEstimate) || guestEstimate < 1) return null;
   if (rooms !== "" && !ROOM_COUNT.test(rooms)) return null;
   const budgetMinStr = draft.budgetMin.trim();
   const budgetMaxStr = draft.budgetMax.trim();
