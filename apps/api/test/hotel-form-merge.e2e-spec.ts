@@ -173,7 +173,7 @@ describe("Merging a hotel form (e2e, D-198)", () => {
     await calls.saveDraft("ht", link.id, draft).expect(409);
   });
 
-  it("names a staff edit made since the preview, then merges an existing hotel from a fresh preview", async () => {
+  it("names a staff edit made since the preview, then merges an existing hotel once it is chosen again", async () => {
     const { id, hotelId } = await claimedExisting("merge-stale");
     const preview = await decide(id);
     expect(preview).toMatchObject({ hotelId, hotelStatus: "draft", canMerge: true });
@@ -190,7 +190,13 @@ describe("Merging a hotel form (e2e, D-198)", () => {
       "in_review",
     );
 
-    const fresh: HotelMergePreview = (await calls.preview("ht", id).expect(200)).body.data;
+    const open: HotelMergePreview = (await calls.preview("ht", id).expect(200)).body.data;
+    expect(open.items.find((item) => item.key === "field:name")).toMatchObject({
+      current: "E2E Renamed Meanwhile",
+      resolved: null,
+      isMoved: true,
+    });
+    const fresh = await decide(id, { decisions: open.draft.decisions });
     const merged = await calls
       .merge("ht", id, { planHash: fresh.planHash, seen: fresh.seen })
       .expect(200);

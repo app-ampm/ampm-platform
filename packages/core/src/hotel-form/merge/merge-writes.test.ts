@@ -94,6 +94,7 @@ describe("mergeWrites", () => {
       documentId: "0190a3b4-0000-7000-8000-0000000000d1",
       mediaId: null,
       isRemoved: false,
+      isAdopted: false,
     };
     const input = inputOf({ files: [file] });
     const valueHash = planMerge(input).items[0]?.valueHash ?? "";

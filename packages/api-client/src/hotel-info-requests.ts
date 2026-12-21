@@ -25,6 +25,10 @@ export {
 } from "./hooks/use-hotel-info-requests";
 export { useHotelInfoRequestFileLink } from "./hooks/use-hotel-info-request-files";
 export {
+  useMarkHotelInfoRequestCorrection,
+  type HotelInfoRequestCorrectionChange,
+} from "./hooks/use-hotel-info-request-corrections";
+export {
   useClaimHotelInfoRequest,
   useCreateHotelInfoRequest,
   useRecordHotelInfoRequestShare,

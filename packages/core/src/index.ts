@@ -79,6 +79,7 @@ export {
 export { canonicalJson, isCanonicalBlank, utf8ByteLength } from "./canonical-json";
 export { isCommonPassword } from "./common-password";
 export { matchContact, matchRowsByName, similarRows, suggestVenueType } from "./hotel-row-match";
+export { catalogueStars, starsLabel } from "./hotel-stars";
 export type {
   HotelContactMatch,
   HotelContactMatchKey,
@@ -153,6 +154,7 @@ export {
   TOTAL_EVENT_SPACE,
   type MergeFieldRule,
 } from "./hotel-form/merge/merge-fields";
+export { fillOurs, withOurs } from "./hotel-form/merge/merge-ours";
 export { textFlags } from "./hotel-form/merge/merge-text-flags";
 export {
   hotelMergeFieldLabel,

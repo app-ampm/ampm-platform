@@ -4,6 +4,7 @@ import {
   hotelFormReadOnlyOf,
   hotelFormSectionConflictOf,
 } from "@ampm/core";
+import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { CONTACT, draftCalls, firstSave, PROPERTY } from "./hotel-form-draft-suite.js";
@@ -16,6 +17,7 @@ import {
   type FormSuite,
   type IssuedLink,
 } from "./hotel-form-suite.js";
+import type { Role } from "./hotel-info-requests-suite.js";
 
 /*
  * What a hotel's people can do once the form is submitted, end to end (D-190 §3 and §4): ask for a
@@ -148,6 +150,41 @@ describe("Corrections and withdrawal (e2e, D-190 §3)", () => {
       .save(sessionToken, "rooms", firstSave({ totalRooms: 1 }))
       .expect(409);
     expect(locked.body.error.message).toBe(HOTEL_FORM_ERRORS.readOnly);
+  });
+
+  it("lets the Hotel team mark a correction done and put it back, after the merge too (D-272)", async () => {
+    const { link, sessionToken } = await submitted();
+    await calls.correct(sessionToken, { message: MESSAGE, botToken: "dev-bot-check" }).expect(200);
+    await suite.prisma.hotelInfoRequest.update({
+      where: { id: link.id },
+      data: { status: "merged", statusOnlyUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+    });
+    const { id } = await suite.prisma.hotelInfoRequestCorrection.findFirstOrThrow({
+      where: { requestId: link.id },
+    });
+    const mark = (role: Role, requestId: string, isHandled: boolean) =>
+      request(suite.app.getHttpServer())
+        .patch(`/hotels-admin/info-requests/${requestId}/corrections/${id}`)
+        .set("Authorization", suite.bearer[role])
+        .send({ isHandled });
+
+    await mark("sm", link.id, true).expect(403);
+    const done = await mark("ht", link.id, true).expect(200);
+    expect(done.body.data).toMatchObject({ id, handledAt: expect.any(String) });
+    const repeat = await mark("sa", link.id, true).expect(200);
+    expect(repeat.body.data.handledAt).toBe(done.body.data.handledAt);
+    const row = await suite.prisma.hotelInfoRequestCorrection.findUniqueOrThrow({ where: { id } });
+    expect(row.handledBy).not.toBeNull();
+    const audits = await suite.prisma.auditEvent.findMany({
+      where: { entityId: id, action: "update" },
+    });
+    expect(audits).toHaveLength(1);
+    expect(JSON.stringify(audits)).not.toContain("lawn seats");
+
+    const back = await mark("ht", link.id, false).expect(200);
+    expect(back.body.data.handledAt).toBeNull();
+    const other = await testLink(suite);
+    await mark("ht", other.id, true).expect(404);
   });
 
   it("withdraws 7.5 as the contributor's own act, telling the Super Admins alone, in-app", async () => {

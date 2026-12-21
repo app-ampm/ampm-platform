@@ -35,8 +35,13 @@ export interface SubmissionFileRow {
   readonly mediaId: string | null;
   readonly status: string;
   readonly storedAt: Date | null;
+  /** When a merge filed it on the hotel, which owns it since; null while the request does. */
+  readonly adoptedAt: Date | null;
   readonly uploadedBy: { readonly fullName: string };
 }
+
+/** What a link to one of the request's files needs: what keeps it, and whether a merge filed it. */
+export type SubmissionFileLinkRow = Pick<SubmissionFileRow, "documentId" | "mediaId" | "adoptedAt">;
 
 /** The submission's raw rows; the service shapes them into the view. */
 export interface SubmissionData {
@@ -118,6 +123,7 @@ export class HotelInfoRequestSubmissionRepository {
         mediaId: true,
         status: true,
         storedAt: true,
+        adoptedAt: true,
         uploadedBy: { select: { fullName: true } },
       },
     });
@@ -127,13 +133,10 @@ export class HotelInfoRequestSubmissionRepository {
    * A request's file the review may open (D-197 §3): kept or since removed, with what keeps it; null for
    * one the request does not have, the same as absence.
    */
-  findFile(
-    requestId: string,
-    fileId: string,
-  ): Promise<{ readonly documentId: string | null; readonly mediaId: string | null } | null> {
+  findFile(requestId: string, fileId: string): Promise<SubmissionFileLinkRow | null> {
     return this.prisma.hotelInfoRequestFile.findFirst({
       where: { id: fileId, requestId, status: { in: ["stored", "removed"] }, deletedAt: null },
-      select: { documentId: true, mediaId: true },
+      select: { documentId: true, mediaId: true, adoptedAt: true },
     });
   }
 

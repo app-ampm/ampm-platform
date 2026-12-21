@@ -18,7 +18,6 @@
   "66": "Shared Base TSConfig",
   "70": "Platform, Subscription and Access Decisions",
   "72": "API TSConfig",
-  "73": "Standards, Contributing & Handover",
   "76": "Root Workspace & Turbo",
   "77": "config/package.json",
   "81": "Data Platform & Identity Options",
@@ -33,7 +32,6 @@
   "112": "policy/tsconfig.json",
   "114": "Q9/Q15 — Hotel Data & Scale",
   "116": "Lefthook Git Hooks",
-  "117": "ui/package.json",
   "119": "First Release Scope",
   "121": "Q2 — Account Payment (Razorpay)",
   "122": "Q5 — Family-Rep Logins",
@@ -47,7 +45,6 @@
   "140": "Q17 — Privacy & Retention",
   "141": "Q4 — Fees & Internal Costs",
   "142": "Q7 — Guest Invitations & RSVP",
-  "146": "devDependencies",
   "149": "Q11 — Communication Channels",
   "150": "Q12 — No In-App Website Editing",
   "151": "Q25 — Material-Change Thresholds",
@@ -110,6 +107,5 @@
   "215": "Obsidian Vault",
   "225": "api-client/tsconfig.json",
   "226": "core/tsconfig.json",
-  "227": "scripts",
-  "229": "nativewind"
+  "227": "scripts"
 }

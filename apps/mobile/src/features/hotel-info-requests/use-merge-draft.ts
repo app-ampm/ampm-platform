@@ -1,5 +1,5 @@
 import { useSaveHotelReviewDraft } from "@ampm/api-client";
-import { isAppError, type HotelMergePreview, type HotelReviewDraft } from "@ampm/core";
+import { isAppError, withOurs, type HotelMergePreview, type HotelReviewDraft } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { refusalOf } from "./info-request.refusal";
@@ -15,7 +15,8 @@ export interface MergeDraftSaver {
  * Saves each new review draft at once, over the preview's version (D-198; plan §4.6), and the answer
  * replaces the preview in the cache. While one save runs every control waits, so two drafts never race;
  * a colleague's save in between (409) reloads the review and says so, and another refusal is shown with
- * the API's own words.
+ * the API's own words. Each save says what of ours the reviewer had in front of them, so a colleague's
+ * edit to the hotel meanwhile is asked about again and never written over (D-271).
  *
  * @example
  * const { save, saving } = useMergeDraft(preview, preview.refetch);
@@ -29,7 +30,7 @@ export function useMergeDraft(
   const saveDraft = useSaveHotelReviewDraft();
   const save = (next: HotelReviewDraft, onSaved?: () => void): void => {
     if (preview === undefined || saveDraft.isPending) return;
-    const body = { baseVersion: preview.reviewVersion, draft: next };
+    const body = { baseVersion: preview.reviewVersion, draft: withOurs(preview, next) };
     saveDraft.mutate(
       { requestId: preview.requestId, body },
       {

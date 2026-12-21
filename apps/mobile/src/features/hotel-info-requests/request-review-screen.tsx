@@ -63,7 +63,7 @@ function ReviewMain({ request, submission }: LoadedProps) {
       {!merged && request.status === "in_review" ? (
         <MergeReview request={request} onMerged={setMerged} />
       ) : null}
-      <ReviewCorrections corrections={submission.corrections} />
+      <ReviewCorrections requestId={request.id} corrections={submission.corrections} />
       <ReviewSubmission answers={submission.answers} />
       <ReviewFiles requestId={request.id} submission={submission} />
     </Stack>

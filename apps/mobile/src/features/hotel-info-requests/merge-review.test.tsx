@@ -22,6 +22,7 @@ import {
   mergeSummaryFixture,
   MERGE_HASH,
   MERGE_HOTEL_ID,
+  MERGE_OURS,
   MERGE_ROWS,
   mergePhotoFixture,
   mergeRoomFixture,
@@ -112,6 +113,7 @@ describe("MergeReview (TW-100)", () => {
             draft: {
               decisions: { "field:city": { decision: "take", valueHash: MERGE_HASH } },
               verify: [],
+              ours: { "field:city": MERGE_OURS },
             },
           },
         },
@@ -131,7 +133,8 @@ describe("MergeReview (TW-100)", () => {
     await waitFor(() => expect(sent).toHaveLength(1));
     const body = sent[0]?.body;
     expect(body).toMatchObject({ draft: { decisions: { "field:city": { decision: "take" } } } });
-    expect(JSON.stringify(body)).not.toContain("field:name");
+    expect(JSON.stringify(body)).not.toContain('"field:name":{');
+    expect(body).toMatchObject({ draft: { ours: { "field:name": MERGE_OURS } } });
   });
 
   it("applies behind a ConfirmSheet that warns of a live hotel, then shows what the merge did", async () => {
@@ -221,6 +224,36 @@ describe("MergeReview (TW-100)", () => {
     await fireEvent.press(within(row).getByRole("tab", { name: "Keep" }));
     expect(await screen.findByText(MERGE_REVIEW_COPY.draftMoved)).toBeOnTheScreen();
     await waitFor(() => expect(reads).toBe(2));
+  });
+
+  it("sends back what it showed when the hotel changed under it, and marks what to choose again", async () => {
+    const sent: Sent[] = [];
+    const moved = mergeItemFixture({ current: "Udaipur Old City", isMoved: true });
+    const stale = {
+      error: { code: "conflict", message: "Stale", details: [{ path: "hotel", message: "Moved" }] },
+    };
+    await renderReview(DECIDED, sent, {
+      [`${REQUEST}/merge`]: () => new Response(JSON.stringify(stale), { status: 409 }),
+      [`${REQUEST}/review-draft`]: (init) => {
+        const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+        sent.push({ path: "review-draft", method: init?.method ?? "GET", body });
+        return ok(mergePreviewFixture({ items: [moved], draft: DECIDED.draft, reviewVersion: 5 }));
+      },
+    });
+    await fireEvent.press(await screen.findByTestId("merge-apply"));
+    await fireEvent.press(await screen.findByTestId("merge-apply-confirm-confirm"));
+    expect(await screen.findByText(MERGE_REVIEW_COPY.hotelMoved)).toBeOnTheScreen();
+    const row = await screen.findByTestId("merge-item-field:city");
+    expect(await within(row).findByText(MERGE_REVIEW_COPY.moved)).toBeOnTheScreen();
+    expect(within(row).getByText(MERGE_REVIEW_COPY.undecided)).toBeOnTheScreen();
+    expect(screen.getByTestId("merge-apply")).toBeDisabled();
+    expect(sent).toEqual([
+      {
+        path: "review-draft",
+        method: "PUT",
+        body: { baseVersion: 4, draft: { ...DECIDED.draft, ours: { "field:city": MERGE_OURS } } },
+      },
+    ]);
   });
 
   it("chooses a new venue's type, shows a photo to clients, and picks the row a take updates", async () => {

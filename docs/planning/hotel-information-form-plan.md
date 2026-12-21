@@ -592,6 +592,7 @@ Each field shows four columns: what AMPM has now, what the hotel says, Keep / Us
 
 - Where the catalogue is empty, the default is the hotel's value. A blank answer never clears a value.
 - Where the values differ there is no default, and Apply stays disabled until each one is decided.
+- A plain star rating is written as the catalogue keeps it, as its number: "5 star" becomes "5", and the two count as the same. "5 star deluxe", "Heritage" and "Not star-rated" stay as the hotel said (D-270).
 - Identity fields (name, address, destination, website, Maps link) and contact channels need a decision each. A bulk "Use the hotel's" skips them.
 - A merge never writes the web address, status, demo or showcase flags, or internal rating and notes. A destination can only be chosen from existing ones.
 - Client free text (description, access notes, capacity notes, room and venue notes, photo captions) is edit-only. Values that contain a phone number, an email address or a URL are flagged and kept out of bulk accept, because they would put contact details in front of clients.
@@ -633,6 +634,7 @@ New contacts on a new draft hotel follow the lighter rule. Only one contact can 
 - Photos get a purpose and a room or venue.
 - "Show to clients" (rights: licensed) is offered only for a photo whose SHA-256 is in a submitted revision where 7.5 was Yes.
 - Brand imagery, renders and photos of identifiable guests stay `consent_required`.
+- A file an earlier merge filed on the hotel is AMPM's already (D-269): after a Reopen it reads "Same as ours", needs no decision, and a later merge leaves the hotel's copy as staff keep it. It still opens from the request, as the hotel's. A file the reviewer declined is offered again.
 
 **If 7.5 is No**
 
@@ -646,6 +648,7 @@ New contacts on a new draft hotel follow the lighter rule. Only one contact can 
 - Each decision is stored with the revision and a hash of the submitted value it was made on.
 - When the hotel resubmits (after Request changes or Reopen), decisions whose value changed go back to undecided.
 - The plan hash includes the revision and the answer hashes, so merge-preview and merge answer 409 if any decision no longer matches.
+- A decision also rests on AMPM's own value (D-271). The review keeps a hash of AMPM's side of each item as the reviewer last saw it. When a colleague changes that value meanwhile, "Use the hotel's" and "Edit" go back to undecided, nothing about the item stands by default, and the screen says "Ours changed, so choose again". "Keep" holds, since it writes over nothing. After a merge the hashes are taken again, so a reopened form keeps its decisions except where staff have edited the hotel since.
 
 **Apply**
 
@@ -658,7 +661,7 @@ Apply runs as one transaction with a 30-second timeout:
    - each child row's `updated_at`, compared at millisecond precision;
    - the set of rows.
 
-   If a staff edit landed since the review opened, the answer is 409 naming the entries. The screen refreshes them and the reviewer decides them again.
+   If a staff edit landed since the review opened, the answer is 409 naming the entries. The screen sends back what it showed, so what changed is marked and the reviewer decides it again (D-271).
 4. Update child rows only where the id, the hotel and `updated_at` still match (`updateMany`; the count must be 1).
 5. Re-own adopted documents and media, only if the request still owns them.
 6. Record a verification for each field group the reviewer ticks:
@@ -1166,6 +1169,7 @@ Hotel-driven moves are written as System movers, because the transitions generat
 | `POST …/:id/{claim, release, request-changes, reopen, revoke}` | `info_requests.update` | §7 transitions |
 | `POST …/:id/reject` | `info_requests.approve` | Rejects with an internal reason |
 | `POST …/:id/people/:personId/revoke` | `info_requests.update` | Removes a contributor; their sessions end |
+| `PATCH …/:id/corrections/:correctionId` | `info_requests.update` | Marks a correction the hotel sent done, or puts it back to do, whatever the request's status (D-272) |
 | `POST …/:id/contacts/:rowRef/confirm-channel` | `info_requests.update` | Records the out-of-band confirmation of a contact-channel change |
 | `POST …/:id/files/:fileId/link` | `info_requests.read` | A 15-minute link, served as an attachment except for PDFs and images |
 | `PUT …/:id/review-draft` | `info_requests.update` | Saves decisions with their revision and value hashes, checked against the review version |

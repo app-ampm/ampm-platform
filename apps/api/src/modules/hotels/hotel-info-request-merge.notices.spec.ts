@@ -126,6 +126,8 @@ function full(part: Pick<HotelMergeItem, "kind" | "resolved" | "decision">): Hot
     current: null,
     incoming: null,
     valueHash: "a".repeat(64),
+    currentHash: null,
+    isMoved: false,
     isSame: false,
     isIdentity: false,
     isEditOnly: false,
