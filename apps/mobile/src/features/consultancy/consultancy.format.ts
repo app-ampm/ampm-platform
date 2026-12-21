@@ -89,7 +89,8 @@ const EVENT_LABEL: Record<string, string> = {
   client_update: "Update from AMPM",
   status_change: "Status changed",
   visit: "Site visit",
-  proposal: "Proposal",
+  // What the client said to a proposal; one AMPM sends is an update from AMPM (D-273).
+  proposal: "Answer on the proposal",
 };
 
 /** A human label for a client-visible timeline event type. */

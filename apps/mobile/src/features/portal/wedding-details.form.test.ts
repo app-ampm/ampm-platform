@@ -52,7 +52,7 @@ describe("the Your wedding form (D-218)", () => {
 
   it("flags dates that are not real, missing a start, or running backwards", () => {
     expect(weddingErrors(DRAFT)).toEqual({});
-    expect(weddingErrors({ ...DRAFT, dateFrom: "12/02/2027" }).dateFrom).toMatch(/real date/);
+    expect(weddingErrors({ ...DRAFT, dateFrom: "12/02/2027" }).dateFrom).toMatch(/whole date/);
     expect(weddingErrors({ ...DRAFT, dateTo: "2027-02-14" })).toEqual({
       dateFrom: "Give the first date too.",
     });

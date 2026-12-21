@@ -45,13 +45,13 @@ export function isClientVisibleStatus(status: HotelEnquiryStatus): boolean {
 
 /** What the timeline says, to the client and the team, of each move the client sees. */
 const CLIENT_STATUS_SUMMARY: Partial<Record<HotelEnquiryStatus, string>> = {
-  submitted: "Request sent to AMPM",
+  submitted: "Enquiry sent to AMPM",
   response_received: "The hotel has replied",
   visit_scheduled: "Hotel visit planned",
   proposal_received: "Proposal in preparation",
   client_decision: "Proposal ready for a decision",
   confirmed: "Booking confirmed",
-  closed: "Request closed",
+  closed: "Enquiry closed",
 };
 
 /**

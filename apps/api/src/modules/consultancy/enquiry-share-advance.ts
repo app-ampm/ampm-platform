@@ -19,10 +19,19 @@ const BEFORE_DECISION: ReadonlySet<HotelEnquiryStatus> = new Set([
 const HOTEL_QUOTED: HotelEnquiryStatus = "proposal_received";
 const CLIENT_DECIDES: HotelEnquiryStatus = "client_decision";
 
+/** A version is with the client: read by the team and by the client, so it speaks to both. */
+export const proposalSentSummary = (versionNumber: number): string =>
+  `Proposal version ${versionNumber} is ready to read`;
+
+/** Whether sharing a proposal still moves an enquiry at `status` on; past the decision nothing moves. */
+export function movesOnShare(status: HotelEnquiryStatus): boolean {
+  return BEFORE_DECISION.has(status);
+}
+
 /** The timeline's words for each step a share causes. */
 function summaryFor(to: HotelEnquiryStatus, versionNumber: number): string {
   return to === CLIENT_DECIDES
-    ? `Proposal version ${versionNumber} shared with the client`
+    ? proposalSentSummary(versionNumber)
     : `Proposal version ${versionNumber} prepared`;
 }
 
@@ -47,7 +56,7 @@ export class EnquiryShareAdvance {
   ) {}
 
   async advance(enquiry: EnquiryRow, actorId: string, versionNumber: number): Promise<void> {
-    if (!BEFORE_DECISION.has(enquiry.status)) return;
+    if (!movesOnShare(enquiry.status)) return;
     let current = enquiry;
     try {
       for (const to of this.path(enquiry.status)) {

@@ -4,6 +4,8 @@
  * Dates are YYYY-MM-DD (inclusive); ISO strings compare lexicographically. No React, no I/O.
  */
 
+import { formatDay } from "@ampm/core";
+
 export interface DateRange {
   /** Inclusive start, YYYY-MM-DD; absent means open-ended (whole history before `to`). */
   readonly from?: string | undefined;
@@ -61,8 +63,8 @@ export function matchPreset(range: DateRange, now: number): DateRangePresetKey |
 }
 
 /**
- * The trigger label: the matched preset's label, or the two bounds joined by `separator` for a custom
- * range. The visible label uses "→"; pass " to " for the spoken (accessibility) label, since screen
+ * The trigger label: the matched preset's label, or the two days joined by `separator` for a custom
+ * range ("12 Feb 2027 → 14 Feb 2027"), or the one day it starts or ends at. The visible label uses "→"; pass " to " for the spoken (accessibility) label, since screen
  * readers announce the arrow glyph inconsistently (as MoneyText does for its en dash).
  */
 export function rangeLabel(
@@ -73,7 +75,9 @@ export function rangeLabel(
 ): string {
   const key = matchPreset(range, now);
   if (key) return presets.find((preset) => preset.key === key)?.label ?? key;
-  return `${range.from ?? "…"} ${separator} ${range.to ?? "…"}`;
+  const [from, to] = [range.from, range.to].map((day) => day && formatDay(day, { day: "written" }));
+  if (from && to) return `${from} ${separator} ${to}`;
+  return from ? `From ${from}` : `Until ${to ?? ""}`;
 }
 
 /** Whether `from` is on or before `to`; an open-ended bound is always ordered. */

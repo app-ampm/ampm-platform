@@ -1,5 +1,5 @@
-import { contactPreference, type WeddingDetailsView } from "@ampm/core";
-import { Button, Card, Grid, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
+import { contactPreference, indiaDay, type WeddingDetailsView } from "@ampm/core";
+import { Button, Card, DateInput, Grid, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
 
 import { useWeddingForm, type WeddingForm } from "./use-wedding-form";
 
@@ -49,20 +49,19 @@ function WhenAndHowFields({ form: { draft, update, errors } }: { readonly form: 
   return (
     <>
       <Grid columns={{ base: 1, md: 2, lg: 2 }} gap={4}>
-        <Input
-          label="First date, if you know it (YYYY-MM-DD)"
+        <DateInput
+          label="First date, if you know it"
           value={draft.dateFrom}
-          onChangeText={(value) => update("dateFrom", value)}
-          placeholder="2027-02-12"
-          autoCapitalize="none"
+          onChange={(value) => update("dateFrom", value)}
+          earliest={indiaDay(new Date())}
           errorText={errors.dateFrom}
         />
-        <Input
-          label="Last date (YYYY-MM-DD)"
+        <DateInput
+          label="Last date"
           value={draft.dateTo}
-          onChangeText={(value) => update("dateTo", value)}
-          placeholder="2027-02-14"
-          autoCapitalize="none"
+          onChange={(value) => update("dateTo", value)}
+          earliest={draft.dateFrom}
+          opensAt={draft.dateFrom}
           errorText={errors.dateTo}
         />
       </Grid>

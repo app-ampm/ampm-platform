@@ -44,11 +44,11 @@ export function amountError(text: string, field: string, required: boolean): str
     : undefined;
 }
 
-/** A calendar date typed as YYYY-MM-DD. */
+/** A whole calendar date, as the field hands it over (YYYY-MM-DD). */
 export function dateError(text: string, field: string, required: boolean): string | undefined {
   const trimmed = text.trim();
   if (trimmed === "") return required ? `Enter the ${field}` : undefined;
-  return isIsoDate(trimmed) ? undefined : `Enter the ${field} as YYYY-MM-DD`;
+  return isIsoDate(trimmed) ? undefined : `Enter the whole ${field}, like 12 Feb 2027`;
 }
 
 /** `dateError`, for a day that also has to be ahead: today in India or later (D-264). */

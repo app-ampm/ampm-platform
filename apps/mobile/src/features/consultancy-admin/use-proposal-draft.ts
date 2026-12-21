@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 
 import {
+  changeLine,
   EMPTY_TOTALS,
   emptyLine,
   type LineDraft,
@@ -40,7 +41,7 @@ export function useProposalDraft(
   };
   const remove = (key: number): void => setLines((prev) => prev.filter((line) => line.key !== key));
   const update = (key: number, patch: LinePatch): void =>
-    setLines((prev) => prev.map((line) => (line.key === key ? { ...line, ...patch } : line)));
+    setLines((prev) => prev.map((line) => (line.key === key ? changeLine(line, patch) : line)));
   const setTotal = (patch: Partial<TotalsDraft>): void =>
     setTotals((prev) => ({ ...prev, ...patch }));
   return { lines: { items: lines, add, remove, update }, totals, setTotal };

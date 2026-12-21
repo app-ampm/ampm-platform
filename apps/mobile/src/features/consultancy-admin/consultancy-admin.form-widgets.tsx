@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 
+import { indiaDay } from "@ampm/core";
 import {
   Button,
   DateInput,
@@ -133,7 +134,7 @@ interface CheckedDateProps extends Omit<DateInputProps, "errorText"> {
   readonly upcoming?: boolean | undefined;
 }
 
-/** A day typed as 2027-02-12 and read back in words, checked as a real one once the field is left. */
+/** A day, checked as a real one once the field is left; an `upcoming` one is offered from today on. */
 export function FormDateInput({
   field,
   required = false,
@@ -149,6 +150,7 @@ export function FormDateInput({
       {...input}
       required={required}
       value={value}
+      earliest={upcoming ? indiaDay(new Date()) : undefined}
       errorText={isLeft ? check(value, field, required) : undefined}
       onBlur={(event) => {
         setLeft(true);

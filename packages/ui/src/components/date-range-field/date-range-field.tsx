@@ -7,8 +7,8 @@ import { uiCopy } from "../../copy";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
+import { DateInput } from "../date-input";
 import { Icon } from "../icon";
-import { Input } from "../input";
 import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
 import { fieldStyles, type FieldState, type InputSize } from "../input/input.styles";
 import { Stack } from "../layout";
@@ -36,6 +36,8 @@ export interface DateRangeFieldProps {
   /** Injected for deterministic presets/labels; defaults to Date.now() at render. */
   readonly now?: number | undefined;
   readonly presets?: readonly DateRangePreset[] | undefined;
+  /** The first day its calendars offer: today, for a wedding still to come. */
+  readonly earliest?: string | undefined;
   readonly helpText?: string | undefined;
   readonly errorText?: string | undefined;
   readonly required?: boolean | undefined;
@@ -103,6 +105,7 @@ function RangeTrigger(props: RangeTriggerProps) {
 /** The custom from/to entry; it lives inside the sheet, so it reseeds from `value` on every open. */
 function CustomRange(props: {
   readonly value: DateRange;
+  readonly earliest: string | undefined;
   readonly onApply: (range: DateRange) => void;
   readonly testID: string | undefined;
 }) {
@@ -119,23 +122,20 @@ function CustomRange(props: {
       <Text variant="heading" className="pt-2">
         {uiCopy.dateRange.custom}
       </Text>
-      <Input
+      <DateInput
         label={uiCopy.dateRange.from}
         value={from}
-        onChangeText={setFrom}
-        placeholder={uiCopy.dateRange.datePlaceholder}
-        autoCapitalize="none"
-        autoCorrect={false}
+        onChange={setFrom}
+        earliest={props.earliest}
         errorText={fromValid ? undefined : uiCopy.dateRange.invalidDate}
         testID={id("from")}
       />
-      <Input
+      <DateInput
         label={uiCopy.dateRange.to}
         value={to}
-        onChangeText={setTo}
-        placeholder={uiCopy.dateRange.datePlaceholder}
-        autoCapitalize="none"
-        autoCorrect={false}
+        onChange={setTo}
+        earliest={from || props.earliest}
+        opensAt={from}
         errorText={
           !ordered
             ? uiCopy.dateRange.orderError
@@ -165,6 +165,7 @@ function DateRangeSheet(props: {
   readonly value: DateRange;
   readonly now: number;
   readonly presets: readonly DateRangePreset[];
+  readonly earliest: string | undefined;
   readonly onChange: (range: DateRange) => void;
   readonly testID: string | undefined;
 }) {
@@ -188,7 +189,12 @@ function DateRangeSheet(props: {
           />
         ))}
       </View>
-      <CustomRange value={props.value} onApply={choose} testID={props.testID} />
+      <CustomRange
+        value={props.value}
+        earliest={props.earliest}
+        onApply={choose}
+        testID={props.testID}
+      />
     </Sheet>
   );
 }
@@ -199,7 +205,7 @@ function DateRangeSheet(props: {
  * from/to entry. It shares the Input field frame and parts and emits a `{ from, to }` of YYYY-MM-DD
  * bounds; "All time" is the empty range. The preset labels (via `presets`) and the field label, help
  * and error are overridable; the custom-entry labels default from uiCopy, and `now` is injectable for
- * tests. For a single date, use an Input; for a small fixed choice, a Select.
+ * tests. For a single date, use a DateInput; for a small fixed choice, a Select.
  *
  *   <DateRangeField label="Date range" value={range} onChange={setRange} />
  */
@@ -245,6 +251,7 @@ export function DateRangeField(props: DateRangeFieldProps) {
         value={value}
         now={now}
         presets={presets}
+        earliest={props.earliest}
         onChange={props.onChange}
         testID={props.testID}
       />

@@ -21,6 +21,7 @@ import { type Principal, staffId, toPolicyPrincipal } from "../../policy/princip
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
+import { ProposalHistory } from "./proposal-history.js";
 import { moneyToDecimalString } from "../../common/money.js";
 import { assertOfferStands, assertValidUntilAhead } from "./day-checks.js";
 import {
@@ -59,6 +60,7 @@ export class ProposalsService {
     private readonly proposals: ProposalsRepository,
     private readonly enquiriesRepo: EnquiriesRepository,
     private readonly shareAdvance: EnquiryShareAdvance,
+    private readonly history: ProposalHistory,
     private readonly notices: EnquiryNotices,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
@@ -169,6 +171,7 @@ export class ProposalsService {
         ),
       );
       await this.auditProposal(tx, "update", id, { status: "draft" }, { status: "shared" });
+      await this.history.sent(current, enquiry, actorId, tx);
     });
     const row = await this.requireInScope(id, principal, access);
     await this.shareAdvance.advance(enquiry, actorId, row.versionNumber);
@@ -235,6 +238,7 @@ export class ProposalsService {
         { status: "shared" },
         { status: decision },
       );
+      await this.history.answered(current, decision, deciderUserId, tx);
     });
     if (decision === "accepted")
       await emitProposalEvent(this.bus, this.logger, proposalAccepted, current, accountId);

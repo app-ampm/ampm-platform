@@ -60,6 +60,29 @@ function parseQuantity(text: string): number | null {
   return Number.isFinite(quantity) && quantity > 0 ? quantity : null;
 }
 
+/** What so many at that price each come to, in paise; null until both are there. */
+function lineProductMinor({ quantity, unitAmount }: LineDraft): number | null {
+  const count = parseQuantity(quantity);
+  const each = rupeesToMinor(unitAmount.trim());
+  return count === null || each === null ? null : Math.round(count * each);
+}
+
+/**
+ * A line with a change made to it. Its total follows the count and the price of one, until someone types
+ * a total of their own (a package price, a rounding): from then on theirs stays.
+ *
+ *   changeLine({ ...line, quantity: "60", unitAmount: "" }, { unitAmount: "12000" }).totalAmount // "720000"
+ */
+export function changeLine(line: LineDraft, patch: LinePatch): LineDraft {
+  const next = { ...line, ...patch };
+  const total = line.totalAmount.trim();
+  const isTheirOwn = total !== "" && rupeesToMinor(total) !== lineProductMinor(line);
+  const isRepriced = patch.quantity !== undefined || patch.unitAmount !== undefined;
+  if (!isRepriced || isTheirOwn) return next;
+  const product = lineProductMinor(next);
+  return { ...next, totalAmount: product === null ? "" : rupeesFromMinor(product) };
+}
+
 /** Parse a line draft to the wire input, or null when any field is missing or out of range. */
 export function lineToInput(draft: LineDraft): HotelProposalLineInput | null {
   const description = draft.description.trim();

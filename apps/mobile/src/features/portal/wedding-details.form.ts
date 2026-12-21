@@ -68,7 +68,7 @@ export interface WeddingErrors {
   readonly dateTo?: string | undefined;
 }
 
-const DATE_MESSAGE = "Enter a real date, YYYY-MM-DD, or leave it blank.";
+const DATE_MESSAGE = "Enter a whole date, like 12 Feb 2027, or leave it blank.";
 
 /**
  * The inline errors for the optional dates: a typed date must be a real one, a last date needs a first,
