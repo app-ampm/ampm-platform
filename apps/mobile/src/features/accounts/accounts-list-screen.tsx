@@ -1,54 +1,52 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import { useAccounts, type CursorListResult } from "@ampm/api-client";
-import type { AccountView } from "@ampm/core";
+import type { AccountView, ClientAccountStatus } from "@ampm/core";
 import {
-  Button,
+  Card,
   EmptyState,
   LoadMore,
   QueryErrorState,
   Screen,
-  ScreenHeader,
   Skeleton,
   Stack,
+  Text,
   useLayoutAt,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { AccountsHeader } from "./accounts-header";
 import { AccountsList } from "./accounts-list";
 import { AccountsTable } from "./accounts-table";
-import { useAccountPermissions } from "./use-account-permissions";
-
-/** "Clients · 12", with a "+" while more pages wait beyond the loaded ones. */
-function clientsEyebrow(accounts: CursorListResult<AccountView>): string {
-  if (accounts.isPending) return "Clients";
-  return `Clients · ${accounts.items.length}${accounts.hasMore ? "+" : ""}`;
-}
 
 function AccountsLoading() {
   return (
-    <Stack gap={2} testID="accounts-loading">
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-    </Stack>
+    <Card tone="paper" padding="lg" testID="accounts-loading">
+      <Stack gap={4}>
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </Stack>
+    </Card>
   );
 }
 
 interface BodyProps {
   readonly accounts: CursorListResult<AccountView>;
+  /** Whether a search or a status narrows the list, which the empty message says. */
+  readonly isNarrowed: boolean;
   readonly onOpen: (accountId: string) => void;
 }
 
-/** The loaded accounts and the next-page footer. */
+/** The loaded accounts and the next-page button. */
 function AccountsLoaded({ accounts, onOpen }: BodyProps) {
   // A table from 768, phone rows below it. The loaded pages live in the query above the switch, so a
   // window crossing 768 shows the same accounts in the other form.
   const isTable = useLayoutAt("md");
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       {isTable ? (
         <AccountsTable accounts={accounts.items} onOpen={onOpen} />
       ) : (
@@ -61,11 +59,16 @@ function AccountsLoaded({ accounts, onOpen }: BodyProps) {
         onLoadMore={accounts.loadMore}
         testID="accounts-load-more"
       />
+      <Text tone="muted">
+        An account opens when you invite a lead. When a month ends, the client keeps reading what
+        they saved.
+      </Text>
     </Stack>
   );
 }
 
-function AccountsBody({ accounts, onOpen }: BodyProps) {
+function AccountsBody(props: BodyProps) {
+  const { accounts, isNarrowed } = props;
   const goToSignIn = useGoToSignIn();
   if (accounts.isPending) return <AccountsLoading />;
   if (accounts.isError) {
@@ -82,15 +85,20 @@ function AccountsBody({ accounts, onOpen }: BodyProps) {
     );
   }
   if (accounts.items.length === 0) {
-    return (
+    return isNarrowed ? (
       <EmptyState
-        icon="briefcase"
+        title="Nobody matches"
+        description="Change the search, or choose Everyone."
+        testID="accounts-none-match"
+      />
+    ) : (
+      <EmptyState
         title="No client accounts yet"
-        description="Accounts appear here once Sales converts a lead into a client."
+        description="An account opens when you invite a lead to subscribe."
       />
     );
   }
-  return <AccountsLoaded accounts={accounts} onOpen={onOpen} />;
+  return <AccountsLoaded {...props} />;
 }
 
 export interface AccountsListScreenProps {
@@ -98,45 +106,30 @@ export interface AccountsListScreenProps {
 }
 
 /**
- * The client accounts directory (the "Clients" half of Leads & Clients): every converted account, newest
- * first, opening the account's record with its contacts and subscriptions. Staff with CRM access read it;
- * the server refuses the rest. Reached from the leads workspace. A role that may read clients' saved
- * hotels also gets the link to every client's saved hotels.
+ * The client accounts (Admin-Accounts), newest first: a search and the status chips over a table, or
+ * rows on a phone, each opening the client's page. Staff with CRM access read it; the server refuses the
+ * rest.
  *
  *   <AccountsListScreen tabBar={<AppTabBar />} />
  */
 export function AccountsListScreen({ tabBar }: AccountsListScreenProps) {
   const router = useRouter();
-  const accounts = useAccounts();
-  const { canReadSavedHotels } = useAccountPermissions();
+  const [status, setStatus] = useState<ClientAccountStatus | undefined>(undefined);
+  const [words, setWords] = useState("");
+  const accounts = useAccounts({ ...(status ? { status } : {}), ...(words ? { q: words } : {}) });
   const openAccount = (accountId: string): void =>
     router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
-      header={
-        <ScreenHeader
-          eyebrow={clientsEyebrow(accounts)}
-          title="Clients"
-          onBack={() => router.back()}
-          actions={
-            canReadSavedHotels ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                icon="heart"
-                onPress={() => router.push("/leads/saved-hotels")}
-                testID="accounts-saved-hotels-link"
-              >
-                Saved hotels
-              </Button>
-            ) : undefined
-          }
-        />
-      }
+      header={<AccountsHeader status={status} onStatus={setStatus} onSearch={setWords} />}
     >
-      <AccountsBody accounts={accounts} onOpen={openAccount} />
+      <AccountsBody
+        accounts={accounts}
+        isNarrowed={status !== undefined || words !== ""}
+        onOpen={openAccount}
+      />
     </Screen>
   );
 }

@@ -1,6 +1,13 @@
 import { useRef, type Ref } from "react";
 
-import { buttonLabelStyles, buttonStyles, cn, fieldLabelStyles, textStyles } from "@ampm/ui/styles";
+import {
+  buttonLabelStyles,
+  buttonStyles,
+  cn,
+  fieldLabelStyles,
+  textStyles,
+  type OutlineName,
+} from "@ampm/ui/styles";
 
 import {
   choiceLabelStyles,
@@ -12,10 +19,13 @@ import {
 import { FieldMessage } from "./field-message";
 import { hiddenNativeInputStyles } from "./peer-focus.styles";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 
 export interface ChoiceOption {
   readonly value: string;
   readonly label: string;
+  /** An outline before the word ("WhatsApp"); decoration, the word carries the meaning. */
+  readonly icon?: OutlineName | undefined;
 }
 
 export interface ChoiceSegmentsProps {
@@ -33,7 +43,7 @@ export interface ChoiceSegmentsProps {
   /** The chosen option's value, or "" while none is. */
   readonly value: string;
   readonly onChange: (event: { target: { value: string } }) => void;
-  /** solid for a switch, soft for a field's value (see choice-segments.styles.ts). */
+  /** solid for a switch, soft or outline for a field's value (see choice-segments.styles.ts). */
   readonly look?: ChoiceLook | undefined;
   readonly error?: string | undefined;
   /** A line under the pills while there is no error. */
@@ -87,6 +97,12 @@ function ChoiceSegment({
         className={hiddenNativeInputStyles}
       />
       <span className={choicePillStyles(look, isChecked)}>
+        {option.icon ? (
+          <SiteIcon
+            name={option.icon}
+            className={cn(choiceLabelStyles(look, isChecked), "size-4.5")}
+          />
+        ) : null}
         <span className={choiceLabelStyles(look, isChecked)}>{option.label}</span>
       </span>
     </label>
@@ -147,7 +163,7 @@ function describedByOf(
 }
 
 /**
- * A one-of choice as pills in a track (W6: the enquiry or demo switch, the best way to reach you; the
+ * A one-of choice as pills (W6: the enquiry or demo switch, the best way to reach you; the
  * hotel form's Yes, No or Depends): native radios in a fieldset, so arrow keys move the choice and the
  * legend names the group. With `clearLabel`, a chosen answer can be cleared again; with `description`,
  * paragraphs under the question say what each answer means.
@@ -177,7 +193,7 @@ export function ChoiceSegments(props: ChoiceSegmentsProps) {
       {description && description.length > 0 ? (
         <ChoiceDescription id={`${name}-description`} paragraphs={description} />
       ) : null}
-      <div className={choiceTrackStyles}>
+      <div className={choiceTrackStyles(look)}>
         {options.map((option, index) => (
           <ChoiceSegment
             key={option.value}

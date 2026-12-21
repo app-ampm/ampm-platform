@@ -85,9 +85,9 @@ describe("VenueEditSheet", () => {
     await fireEvent.changeText(await screen.findByTestId("venue-name"), "Synthetic Terrace");
     expect(screen.getByTestId("venue-setting-indoor")).not.toBeChecked();
     await fireEvent.press(screen.getByTestId("venue-edit-submit"));
-    expect(await screen.findByText("Setting: Choose the venue's setting")).toBeOnTheScreen();
+    expect(await screen.findByText("Setting: Say whether it is indoors or out")).toBeOnTheScreen();
     expect(screen.getByTestId("venue-setting-error")).toHaveTextContent(
-      "Choose the venue's setting",
+      "Say whether it is indoors or out",
     );
     expect(captured.created).toBeUndefined();
   });
@@ -153,7 +153,7 @@ describe("VenueEditSheet", () => {
     await fireEvent.changeText(screen.getByTestId("venue-theatre"), "420");
     await fireEvent.press(screen.getByTestId("venue-setting-semi_open"));
     await fireEvent.press(screen.getByTestId("venue-edit-submit"));
-    expect(await screen.findByText("Venue updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Venue saved")).toBeOnTheScreen();
     expect(captured.updated).toEqual({ capacityTheatre: 420, setting: "semi_open" });
   });
 });

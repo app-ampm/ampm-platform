@@ -60,7 +60,7 @@ function useSend(
   const send = (body: HotelInfoRequestCreateRequestInput): void => {
     sending.current = true;
     create.mutate(body, {
-      onError: (error) => onRefused(refusalOf(error, "Could not create the request")),
+      onError: (error) => onRefused(refusalOf(error, "Could not make the form")),
       onSettled: () => {
         sending.current = false;
       },

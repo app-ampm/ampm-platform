@@ -1,3 +1,4 @@
+import { uiCopy } from "../../copy";
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { LoadMore } from "./load-more";
 
@@ -32,7 +33,7 @@ describe("LoadMore", () => {
   it("labels itself as a retry after a failed attempt and keeps the footer", async () => {
     const onLoadMore = jest.fn();
     await renderWithProviders(<LoadMore hasMore loading={false} failed onLoadMore={onLoadMore} />);
-    expect(screen.getByText("Couldn't load more — tap to retry")).toBeOnTheScreen();
+    expect(screen.getByText(uiCopy.loadMoreRetry)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("load-more"));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
   });

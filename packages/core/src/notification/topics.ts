@@ -77,7 +77,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
   {
     key: "requests",
     audiences: ["client"],
-    label: "Hotel requests",
+    label: "Your enquiries",
     description:
       "Updates on the hotels you asked AMPM to check, with your visits and the steps to book one.",
     eventTypes: [

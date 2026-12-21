@@ -91,7 +91,7 @@ test("HF-01 to HF-03: the link opens the welcome, the details ask for a code, th
 
   // HF-01
   await expect(
-    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel." }),
+    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
   ).toBeVisible();
   await expect(page.getByText("about 20 minutes")).toBeVisible();
   await expect(page.getByText(`Need help? ${E2E_HELP_CONTACT}`)).toBeVisible();
@@ -126,7 +126,7 @@ test("HF-01 to HF-03: the link opens the welcome, the details ask for a code, th
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/overview`);
   await expect(page.getByRole("heading", { level: 1, name: "E2E seasonal refresh" })).toBeVisible();
   await expect(page.getByText("Synthetic request for the site's end-to-end tests.")).toBeVisible();
-  await expect(page.getByText("Asha Rao · Chief Engineer")).toBeVisible();
+  await expect(page.getByText("Asha Rao, Chief Engineer")).toBeVisible();
   expect(await sessionStorageValue(page, SESSION_KEY)).toMatch(/^hfs_[\w-]{43}$/);
   await expectAccessible(page);
 
@@ -146,9 +146,9 @@ test("a reload keeps the tab signed in, and Sign out returns to the welcome", as
   await expect(page.getByRole("heading", { level: 1, name: "E2E seasonal refresh" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form`);
-  await expect(page.getByText("You're signed out.")).toBeVisible();
+  await expect(page.getByText("You’re signed out.")).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel." }),
+    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
   ).toBeVisible();
   expect(await sessionStorageValue(page, SESSION_KEY)).toBeNull();
 });
@@ -200,7 +200,7 @@ test("an ended session asks for a new code in place, keeping what was typed, and
   // The edit kept its words through the new code, and saves now.
   await expect(page.locator("#hf-edit-name")).toHaveValue("Asha R. (e2e)");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Asha R. (e2e) · Chief Engineer")).toBeVisible();
+  await expect(page.getByText("Asha R. (e2e), Chief Engineer")).toBeVisible();
 });
 
 test("a link pasted while the page still opens is taken out of the address bar and opened", async ({
@@ -223,7 +223,7 @@ test("a link pasted while the page still opens is taken out of the address bar a
     await page.evaluate((secret) => (window.location.hash = `k=${secret}`), pasted.secret);
     await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel." }),
+      page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
     ).toBeVisible();
     expect(await sessionStorageValue(page, LINK_KEY)).toBe(pasted.secret);
   } finally {
@@ -237,7 +237,7 @@ test("HF-08: a link that is not active, and a page opened without its link", asy
 }) => {
   await page.goto(`/hotel-form#k=hfl_${"z".repeat(43)}`);
   await expect(
-    page.getByRole("heading", { level: 1, name: "This link isn't active." }),
+    page.getByRole("heading", { level: 1, name: "This link isn’t active" }),
   ).toBeVisible();
   await expect(page.getByText(E2E_HELP_CONTACT)).toBeVisible();
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form`);
@@ -246,19 +246,19 @@ test("HF-08: a link that is not active, and a page opened without its link", asy
   await page.evaluate(() => window.sessionStorage.clear());
   await page.goto("/hotel-form");
   await expect(
-    page.getByRole("heading", { level: 1, name: "This page needs your link." }),
+    page.getByRole("heading", { level: 1, name: "This page needs your link" }),
   ).toBeVisible();
   await expectAccessible(page);
 
   // A link that worked a moment ago, then revoked by AMPM: the same page on the next open.
   await page.goto(formLink.url);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel." }),
+    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
   ).toBeVisible();
   await revokeTestLink(formLink.id);
   await page.reload();
   await expect(
-    page.getByRole("heading", { level: 1, name: "This link isn't active." }),
+    page.getByRole("heading", { level: 1, name: "This link isn’t active" }),
   ).toBeVisible();
 });
 
@@ -267,7 +267,7 @@ test("the welcome reads well at 768 and 1440 wide too", async ({ page, formLink 
     await page.setViewportSize({ width, height: 900 });
     await page.goto(formLink.url);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel." }),
+      page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
     ).toBeVisible();
     await expectAccessible(page);
   }

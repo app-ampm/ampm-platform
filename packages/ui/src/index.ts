@@ -1,13 +1,19 @@
 /*
  * @ampm/ui: universal components and UI-only hooks on React Native primitives, react-native-web
  * and NativeWind, styled with @ampm/tokens classes only (.claude/rules/ui.md). The components are the
- * Peacock Night kit (docs/design/peacock-night.md §6); the website takes the same class recipes,
+ * Festival Night kit (docs/design/festival-night.md §5); the website takes the same class recipes,
  * without React Native, from `@ampm/ui/styles`.
  */
 
 export { cn } from "./lib/cn";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";
+export {
+  flatTintStyles,
+  focusRingStyles,
+  groupFocusRingStyles,
+  internalPanelStyles,
+} from "./lib/surface-styles";
 export { isHiddenFromVoiceOver } from "./lib/accessibility-hidden";
 export type { VoiceOverHiding } from "./lib/accessibility-hidden";
 export type { VariantProps } from "./lib/variants";
@@ -15,6 +21,9 @@ export { AnimatedView } from "./lib/animated-view";
 export { pickFile } from "./lib/pick-file";
 export type { PickedFile } from "./lib/pick-file";
 export { copyText } from "./lib/copy-text";
+export { archPath, garland } from "./lib/shapes";
+export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
+export type { PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
 export { shareText } from "./lib/share-text";
 
 export { ThemeProvider, useTheme } from "./theme/theme-provider";
@@ -24,16 +33,14 @@ export type { ThemePreference, ResolvedTheme, ThemeContextValue } from "./theme/
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
 export type { Breakpoint, BreakpointInfo } from "./hooks/use-breakpoint";
 export { useReducedMotion } from "./hooks/use-reduced-motion";
-export { useGlassBlur } from "./hooks/use-glass-blur";
+export { useLargeText } from "./hooks/use-large-text";
 export { useIsClient } from "./hooks/use-is-client";
 export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-announce";
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";
 export { uiCopy } from "./copy";
 
-// Foundations: type, glass, the glow behind a screen, icons, layout.
+// Foundations: type, inner rows and the focus ring, icons, layout.
 export * from "./components/text";
-export * from "./components/glass-panel";
-export * from "./components/glow-backdrop";
 export * from "./components/icon";
 export * from "./components/layout";
 
@@ -42,6 +49,7 @@ export * from "./components/button";
 export * from "./components/link";
 export * from "./components/filter-chip";
 export * from "./components/segmented-control";
+export * from "./components/choice-row";
 
 // Forms.
 export * from "./components/input";
@@ -49,6 +57,7 @@ export * from "./components/otp-input";
 export * from "./components/toggle";
 export * from "./components/checkbox";
 export * from "./components/select";
+export * from "./components/date-input";
 export * from "./components/date-range-field";
 
 // Status and progress.
@@ -56,6 +65,7 @@ export * from "./components/status-chip";
 export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
+export * from "./components/garland";
 export * from "./components/stepper";
 
 // Surfaces and content.
@@ -67,7 +77,11 @@ export * from "./components/internal-panel";
 export * from "./components/stat";
 export * from "./components/avatar";
 export * from "./components/money-text";
+export * from "./components/artwork";
 export * from "./components/photo-placeholder";
+export * from "./components/arch-image";
+export * from "./components/fact-list";
+export * from "./components/function-mark";
 export * from "./components/image";
 export * from "./components/video";
 

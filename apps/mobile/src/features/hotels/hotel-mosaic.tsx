@@ -1,37 +1,30 @@
-import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { HotelDetailView, MediaGalleryItem } from "@ampm/core";
-import { Button, Columns, PhotoPlaceholder, Stack, type PhotoPlaceholderTone } from "@ampm/ui";
+import { Artwork, Button, Row, type SceneName } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
-import { HotelBackButton } from "./hotel-hero";
+import { picturesLabel, type HotelSection } from "./hotel-page.format";
+import { HotelPicture } from "./hotel-picture";
 import { galleryImages } from "./hotels.format";
-import { mediaCountLabel } from "./hotels.format.desktop";
 
 export interface HotelMosaicProps {
   readonly hotel: HotelDetailView;
-  readonly onBack: () => void;
-  /** Opens the gallery (or the videos) from the "All N photos" pill. */
-  readonly onShowAll: () => void;
+  /** Opens the photos (or the videos) from the count over the first picture. */
+  readonly onShowAll: (section: HotelSection) => void;
 }
 
-interface TileProps {
+/** A small picture beside the first: the hotel's own, or a drawing, which is decoration. */
+function SidePicture({
+  image,
+  scene,
+}: {
   readonly image: MediaGalleryItem | undefined;
-  /** The stand-in's bands when there is no picture: D6 alternates gold and peacock. */
-  readonly tone: PhotoPlaceholderTone;
-  /** Floats over the tile's foot: the "All N photos" pill. */
-  readonly overlay?: ReactNode;
-}
-
-/**
- * A small tile: the picture, or the striped stand-in. The stand-ins are decoration (the hero already
- * names the hotel's photo for screen readers), so they stay out of the accessibility tree.
- */
-function SmallTile({ image, tone, overlay }: TileProps) {
+  readonly scene: SceneName;
+}) {
   return (
-    <View className="h-56 overflow-hidden rounded-lg border border-primary/14">
+    <View className="flex-1 overflow-hidden rounded-2xl">
       {image ? (
         <MediaImage
           uri={image.webUrl}
@@ -40,77 +33,38 @@ function SmallTile({ image, tone, overlay }: TileProps) {
           className="h-full w-full"
         />
       ) : (
-        <View
-          aria-hidden
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          className="h-full w-full"
-        >
-          <PhotoPlaceholder
-            label=""
-            tone={tone}
-            showLabel={false}
-            className="h-full w-full rounded-none"
-          />
-        </View>
+        <Artwork name={scene} className="h-full w-full" />
       )}
-      {/* Absolute: the pill sits on the last tile's foot, as D6 draws it. */}
-      {overlay ? <View className="absolute bottom-3 right-3">{overlay}</View> : null}
-    </View>
-  );
-}
-
-/** The large first tile, two rows tall, with the back button over its top-left corner. */
-function HeroTile({ hotel, onBack }: Pick<HotelMosaicProps, "hotel" | "onBack">) {
-  const photo = galleryImages(hotel)[0];
-  return (
-    <View className="flex-1 overflow-hidden rounded-xl border border-primary/14">
-      {photo ? (
-        <MediaImage
-          uri={photo.webUrl}
-          alt={photo.caption ?? `Photo of ${hotel.name}`}
-          radius="none"
-          className="h-full w-full"
-        />
-      ) : (
-        <PhotoPlaceholder
-          label={`Hotel photo · ${hotel.destination.name}`}
-          showLabel={false}
-          className="h-full w-full rounded-none"
-        />
-      )}
-      {/* Absolute: the back button floats over the photo's corner, as on the phone (P4). */}
-      <View className="absolute left-4 top-4">
-        <HotelBackButton onPress={onBack} />
-      </View>
     </View>
   );
 }
 
 /**
- * D6's photo mosaic across the page: the first picture in a 2fr tile two rows tall, the next four in
- * 1fr tiles beside it (column by column, as D6's grid flows them), 10 apart, with the striped stand-in
- * wherever the media library has no picture yet, and the photo and video count on the last tile.
+ * The pictures across the top of the hotel's page at a desk: the first one large, two more beside it, and
+ * the way to all of them on the first.
  */
-export function HotelMosaic({ hotel, onBack, onShowAll }: HotelMosaicProps) {
+export function HotelMosaic({ hotel, onShowAll }: HotelMosaicProps) {
   const images = galleryImages(hotel);
-  const count = mediaCountLabel(hotel);
-  const pill = count ? (
-    <Button variant="glass" size="sm" onPress={onShowAll}>
-      {count}
-    </Button>
-  ) : null;
+  const label = picturesLabel(hotel, "desk");
   return (
-    <Columns ratios={[2, 1, 1]} gap={2.5} testID="hotel-mosaic">
-      <HeroTile hotel={hotel} onBack={onBack} />
-      <Stack gap={2.5}>
-        <SmallTile image={images[1]} tone="peacock" />
-        <SmallTile image={images[3]} tone="gold" />
-      </Stack>
-      <Stack gap={2.5}>
-        <SmallTile image={images[2]} tone="gold" />
-        <SmallTile image={images[4]} tone="peacock" overlay={pill} />
-      </Stack>
-    </Columns>
+    <Row gap={3.5} align="stretch" className="h-96 xl:h-112" testID="hotel-mosaic">
+      <View className="flex-1 justify-end overflow-hidden rounded-3xl p-5.5">
+        {/* The picture fills the card behind the button, so it stands out of the layout's flow. */}
+        <HotelPicture hotel={hotel} className="absolute inset-0" />
+        {label ? (
+          <Button
+            variant="paper"
+            icon="images"
+            onPress={() => onShowAll(images.length > 0 ? "photos" : "videos")}
+          >
+            {label}
+          </Button>
+        ) : null}
+      </View>
+      <View className="w-64 gap-3.5 xl:w-72">
+        <SidePicture image={images[1]} scene="sangeet" />
+        <SidePicture image={images[2]} scene="thali" />
+      </View>
+    </Row>
   );
 }

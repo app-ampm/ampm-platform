@@ -106,29 +106,30 @@ async function openTeamSignIn() {
 }
 
 describe("AMPM's own sign-in screen: client and team", () => {
-  it("opens on the client card, with the team's sign-in under it and the way back", async () => {
+  it("opens on the client's form, with the team's sign-in under it and the way back", async () => {
     mockSession.current = session({});
     await renderWithProviders(<AmpmSignInScreen />);
-    expect(screen.getByRole("header", { name: "Sign in with your mobile" })).toBeOnTheScreen();
-    expect(screen.getByText("Sign in with your mobile and a one-time code.")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mobile")).toBeOnTheScreen();
     expect(screen.queryByText("Work email")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "AMPM team sign-in" }));
     expect(screen.getByText("Work email")).toBeOnTheScreen();
-    expect(screen.queryByRole("header", { name: "Sign in with your mobile" })).toBeNull();
+    expect(screen.queryByRole("header", { name: "Welcome back" })).toBeNull();
+    expect(screen.getByRole("header", { name: "Good to see you" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Client sign-in" }));
-    expect(screen.getByRole("header", { name: "Sign in with your mobile" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
   });
 
-  it("keeps one gold action, Send code; the switch is a text button that says where it goes", async () => {
+  it("keeps one gold action, Text me a code; the switch is a text button that says where it goes", async () => {
     mockSession.current = session({});
     mockClient.current = clientSignIn({ phone: "9876543210", canSend: true });
     await renderWithProviders(<AmpmSignInScreen />);
     const gold = screen
       .getAllByRole("button")
       .filter((button) => classes(button.props.className).includes("bg-brand"));
-    expect(gold.map((button) => button.props.accessibilityLabel)).toEqual(["Send code"]);
+    expect(gold.map((button) => button.props.accessibilityLabel)).toEqual(["Text me a code"]);
     expect(screen.getByRole("button", { name: "AMPM team sign-in" }).props.accessibilityHint).toBe(
       "Sign in with your work email, password and authenticator",
     );
@@ -141,7 +142,7 @@ describe("AMPM's own sign-in screen: client and team", () => {
       sent: { expiresInSeconds: 300, resendAfterSeconds: 30 },
     });
     await renderWithProviders(<AmpmSignInScreen />);
-    expect(screen.getByRole("button", { name: "Change" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Change the number" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "AMPM team sign-in" })).toBeNull();
   });
 
@@ -153,10 +154,10 @@ describe("AMPM's own sign-in screen: client and team", () => {
   });
 });
 
-describe("access help under both sign-in cards (AUTH-04, D-230)", () => {
+describe("access help under both sign-in forms (AUTH-04, D-230)", () => {
   const help = () => screen.getByRole("link", { name: "Need access? Contact AMPM" });
 
-  it("opens the website's access-help page from the client card", async () => {
+  it("opens the website's access-help page from the client's form", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     mockSession.current = session({});
     await renderWithProviders(<AmpmSignInScreen />);
@@ -165,14 +166,14 @@ describe("access help under both sign-in cards (AUTH-04, D-230)", () => {
     openURL.mockRestore();
   });
 
-  it("stays on the client's code step and on every staff step", async () => {
+  it("stays on the client's code step", async () => {
     mockSession.current = session({ phase: { kind: "totpCode" } });
     mockClient.current = clientSignIn({
       phone: "9876543210",
       sent: { expiresInSeconds: 300, resendAfterSeconds: 30 },
     });
     await renderWithProviders(<AmpmSignInScreen />);
-    expect(help()).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "No code? Contact AMPM" })).toBeOnTheScreen();
   });
 
   it("sits under the staff card", async () => {
@@ -186,15 +187,15 @@ describe("AMPM's own staff sign-in screen", () => {
   it("offers a forgotten-password link on the first step", async () => {
     mockSession.current = session({});
     await openTeamSignIn();
-    await fireEvent.press(screen.getByText("Forgot password?"));
+    await fireEvent.press(screen.getByText("Forgot your password?"));
     expect(mockPush).toHaveBeenCalledWith("/forgot-password");
   });
 
-  it("offers a recovery code in place of the authenticator code", async () => {
+  it("offers a spare code in place of the authenticator code", async () => {
     const toggleRecoveryCode = jest.fn();
     mockSession.current = session({ phase: { kind: "totpCode" }, toggleRecoveryCode });
     await openTeamSignIn();
-    await fireEvent.press(screen.getByText("Use a recovery code instead"));
+    await fireEvent.press(screen.getByText("I don’t have my phone"));
     expect(toggleRecoveryCode).toHaveBeenCalled();
   });
 });
@@ -216,10 +217,10 @@ describe("AMPM's own activation screen", () => {
     };
     mockActivation.current = activation({ kind: "password" });
     await renderWithProviders(<AmpmActivateScreen inviteToken="invite" />);
-    expect(
-      screen.getByText("Welcome, Sana. Choose a password for sana@ampm.example."),
-    ).toBeTruthy();
-    expect(screen.getByText("Continue")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Choose a password" })).toBeOnTheScreen();
+    expect(screen.getByText(/Welcome, Sana. This one is for sana@ampm.example/)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Password, current step")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
 
   it("sends an already-active account to sign-in", async () => {
@@ -234,7 +235,7 @@ describe("AMPM's own activation screen", () => {
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
   });
 
-  it("shows the recovery codes once and enters the app only when they are saved", async () => {
+  it("shows the spare codes once and enters the app only when they are saved", async () => {
     mockApi.preview = {
       ...mockApi.preview,
       data: { name: "Sana", email: "sana@ampm.example", userType: "staff" },
@@ -261,6 +262,22 @@ describe("password recovery screens", () => {
     await fireEvent.changeText(screen.getByLabelText("Work email"), " sana@ampm.example ");
     await fireEvent.press(screen.getByText("Email me a link"));
     expect(mockApi.forgot.mutate).toHaveBeenCalledWith({ email: "sana@ampm.example" });
+  });
+
+  it("saves a new password only once it is long enough and typed twice", async () => {
+    mockApi.reset = { ...mockApi.reset, isError: false, isSuccess: false };
+    await renderWithProviders(<ResetPasswordScreen token="reset" />);
+    const save = () => screen.getByRole("button", { name: "Save my password" });
+    await fireEvent.changeText(screen.getByLabelText("New password"), "lantern river");
+    expect(screen.getByText("13 letters or numbers")).toBeOnTheScreen();
+    expect(save()).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText("Type it again"), "lantern river");
+    expect(screen.getByText("Both are the same")).toBeOnTheScreen();
+    await fireEvent.press(save());
+    expect(mockApi.reset.mutate).toHaveBeenCalledWith({
+      token: "reset",
+      password: "lantern river",
+    });
   });
 
   it("offers a new link when the reset link has expired", async () => {

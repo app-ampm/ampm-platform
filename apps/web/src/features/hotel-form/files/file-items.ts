@@ -2,6 +2,7 @@ import {
   CONTENT_KIND_FAMILY,
   HOTEL_FORM_FILE_COPY,
   HOTEL_FORM_FILE_SLOT_RULES,
+  fileSizeText,
   type HotelFormFileSlot,
   type HotelFormFileView,
 } from "@ampm/core";
@@ -36,12 +37,13 @@ const inPlace =
   (file: { readonly slot: HotelFormFileSlot; readonly rowId: string | null }) =>
     file.slot === slot && file.rowId === rowId;
 
-/** "2.4 MB · PDF", and who sent it when it was not the person signed in. */
+/** "2.4 MB, PDF", and who sent it when it was not the person signed in. */
 function keptDetail(file: HotelFormFileView): string {
-  const detail = COPY.detail(file.sizeBytes, file.kind ? CONTENT_KIND_FAMILY[file.kind] : null);
+  const size = fileSizeText(file.sizeBytes);
+  const detail = file.kind ? `${size}, ${CONTENT_KIND_FAMILY[file.kind]}` : size;
   return file.isYours || file.uploadedBy === null
     ? detail
-    : `${detail} · ${COPY.sentBy(file.uploadedBy)}`;
+    : `${detail}. ${COPY.sentBy(file.uploadedBy)}`;
 }
 
 /** A kept file's presses: Replace (where files can be sent), then Remove, each named after the file. */
@@ -72,7 +74,7 @@ function draftItem(file: HotelFormFileView, handlers: FileItemHandlers): FileIte
     return {
       key: file.id,
       name: file.name,
-      detail: COPY.detail(file.sizeBytes, null),
+      detail: fileSizeText(file.sizeBytes),
       state: "unfinished",
       stateText: COPY.states.unfinished,
       message: file.isYours ? COPY.unfinishedYours : COPY.unfinishedTheirs,
@@ -129,7 +131,7 @@ function uploadItem(upload: LocalUpload, handlers: FileItemHandlers): FileItemVi
   return {
     key: upload.id,
     name: upload.name,
-    detail: COPY.detail(upload.sizeBytes, null),
+    detail: fileSizeText(upload.sizeBytes),
     state: ITEM_STATE[upload.phase],
     stateText: uploadStateText(upload),
     progress: upload.phase === "sending" ? sentPercent(upload) / 100 : null,

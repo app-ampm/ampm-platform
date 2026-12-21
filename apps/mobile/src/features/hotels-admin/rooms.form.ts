@@ -73,7 +73,7 @@ export type RoomField = (typeof ROOM_FIELD_ORDER)[number];
 export const ROOM_FIELD_LABEL: Readonly<Record<RoomField, string>> = {
   name: "Name",
   roomCount: "Number of rooms",
-  maxOccupancy: "Max occupancy",
+  maxOccupancy: "Most guests",
   sizeSqm: "Size (m²)",
   sizeSqft: "Size (sq ft)",
   facilities: "Facilities",
@@ -92,13 +92,13 @@ const MAX_OCCUPANCY_RULE: NumberRule = {
   min: 1,
   max: 100,
   places: 0,
-  message: "Max occupancy is a whole number from 1 to 100",
+  message: "Most guests is a whole number from 1 to 100",
 };
 
 export function validateRoom(draft: RoomDraft): RoomErrors {
   const size = areaErrors(draft.sizeSqm, draft.sizeSqft, ROOM_SIZE_AREA);
   return {
-    name: withoutNul(draft.name).trim() === "" ? "Give the room category a name" : undefined,
+    name: withoutNul(draft.name).trim() === "" ? "Give the room a name" : undefined,
     roomCount: numberRuleError(draft.roomCount, ROOM_COUNT_RULE),
     maxOccupancy: numberRuleError(draft.maxOccupancy, MAX_OCCUPANCY_RULE),
     sizeSqm: size.sqm,

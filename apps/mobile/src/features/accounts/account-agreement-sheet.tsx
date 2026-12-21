@@ -33,7 +33,9 @@ export function AccountAgreementSheet({ agreement, onClose }: AccountAgreementSh
           />
           <Text>{agreement.scopeText}</Text>
           <Stack gap={1}>
-            <Text variant="eyebrow">{`Fee · ${feeStructureLabel(agreement.feeStructure)}`}</Text>
+            <Text variant="label" tone="muted">
+              {`Fee, ${feeStructureLabel(agreement.feeStructure).toLowerCase()}`}
+            </Text>
             <MoneyText
               amount={clientAmount(agreement.fee.minor, agreement.fee.currency)}
               variant="heading"

@@ -27,12 +27,12 @@ export function DemoBanner({ show = isDemoEnvironment() }: DemoBannerProps = {})
     <View
       accessible
       accessibilityLabel="Demo environment: sample data, not real bookings."
-      className="flex-row items-center justify-center gap-2 border-b border-highlight/30 bg-highlight/16 px-4 py-2"
+      className="flex-row items-center justify-center gap-2 bg-surface-elevated px-4 py-2"
       testID="demo-banner"
     >
       <Icon name="info" tone="highlight" size="sm" />
       <Text variant="label" tone="primary" className="shrink text-center">
-        Demo environment — sample data, not real bookings
+        Demo environment: sample data, not real bookings
       </Text>
     </View>
   );

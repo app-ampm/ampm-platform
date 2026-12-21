@@ -45,11 +45,18 @@ beforeEach(() => {
   setAccessToken("signed-in-token");
 });
 
+/** On a phone, what a chat may become is in the client's sheet; it is there once the client's part is. */
+async function showClient() {
+  await fireEvent.press(await screen.findByTestId("console-show-client"));
+  await screen.findByTestId("console-client-panel");
+}
+
 async function openSheet() {
+  await showClient();
   await fireEvent.press(await screen.findByTestId("console-raise-enquiry"));
-  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-14"), "2099-11-20");
-  await fireEvent.changeText(screen.getByPlaceholderText("2027-02-16"), "2099-11-22");
-  await fireEvent.changeText(screen.getByPlaceholderText("120"), "250");
+  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2099-11-20");
+  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-11-22");
+  await fireEvent.changeText(screen.getByTestId("request-guests"), "250");
 }
 
 describe("Make it an enquiry (TW-98, D-225)", () => {
@@ -66,10 +73,10 @@ describe("Make it an enquiry (TW-98, D-225)", () => {
       },
       ABOUT_HOTEL,
     );
-    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);
+    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="waiting" />, api);
     await openSheet();
-    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText("Raise enquiry"));
+    expect((await screen.findAllByText("The Lake Pavilion")).length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByText("Send enquiry"));
     await waitFor(() => expect(writes.some((write) => write.startsWith("POST"))).toBe(true));
     const sent = JSON.parse(
       writes
@@ -108,11 +115,11 @@ describe("Make it an enquiry (TW-98, D-225)", () => {
           400,
         ),
     });
-    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);
+    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="waiting" />, api);
     await openSheet();
-    expect(screen.getByText("Raise enquiry")).toBeDisabled();
+    expect(screen.getByText("Send enquiry")).toBeDisabled();
     await fireEvent.press(await screen.findByTestId(`raise-enquiry-hotel-${HOTEL_ID}`));
-    await fireEvent.press(screen.getByText("Raise enquiry"));
+    await fireEvent.press(screen.getByText("Send enquiry"));
     expect(
       await screen.findByText("This client cannot request hotel assistance"),
     ).toBeOnTheScreen();
@@ -121,22 +128,25 @@ describe("Make it an enquiry (TW-98, D-225)", () => {
   it("offers nothing once the conversation is about an enquiry", async () => {
     const linked = { ...ABOUT_HOTEL, hotelEnquiryId: ENQUIRY_ID };
     const api = consoleApi(staff(["SM"]), [], "ok", {}, linked);
-    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);
+    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="waiting" />, api);
     expect(await screen.findByText("Is March free?")).toBeOnTheScreen();
+    await showClient();
     expect(screen.queryByTestId("console-raise-enquiry")).toBeNull();
   });
 
   it("offers nothing to the Super Admin, whom §7 leaves out of sending for a client (D-229)", async () => {
     const api = consoleApi(staff(["SA"]), [], "ok");
-    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);
+    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="waiting" />, api);
     expect(await screen.findByText("Is March free?")).toBeOnTheScreen();
+    await showClient();
     expect(screen.queryByTestId("console-raise-enquiry")).toBeNull();
   });
 
   it("offers nothing to a role that may only read enquiries", async () => {
     const api = consoleApi(staff(["FA"]), [], "refused");
-    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="active" />, api);
+    await renderWithApi(<ChatConversationScreen conversationId={WAITING.id} view="waiting" />, api);
     expect(await screen.findByText("Is March free?")).toBeOnTheScreen();
+    await showClient();
     expect(screen.queryByTestId("console-raise-enquiry")).toBeNull();
   });
 });

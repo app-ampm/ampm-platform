@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import {
   answerLinesOf,
   fileLinesOf,
@@ -12,53 +10,42 @@ import {
   type HotelFormSectionKey,
   type SectionAnswerLines,
 } from "@ampm/core";
-import { cn, flatTintStyles, linkLabelStyles, linkStyles, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
+import { ButtonLink } from "@/components/site/button-link";
 import { Chip } from "@/components/site/chip";
 
+import { formCardStyles } from "../form-card.styles";
 import { sectionPath } from "../hotel-form-routes";
 import { PendingLine } from "../pending-line";
-import { SECTION_TONE, sectionStatusOf } from "../section-status";
+import { REVIEW_COPY } from "../review/review-copy";
+import { sectionStatusOf } from "../section-status";
+import { SectionStatusChip } from "../section-status-chip";
 import type { HeldPending } from "../sections/held-section";
 import type { HeldStatuses } from "../sections/held-sections";
 import { SECTION_TITLES, SECTIONS_COPY } from "../sections-copy";
+import { AnswerLines } from "./answer-lines";
 import { ANSWERS_COPY as COPY } from "./answers-copy";
 
 /** The summary's heading id: the page's h2 over the seven sections. */
 export const ANSWERS_HEADING_ID = "hf-answers-heading";
 
-/** A section's heading id in the summary, which the missing items and Edit links point near. */
+/** A section's heading id in the summary, which the missing items and Change links point near. */
 export const answersSectionId = (key: HotelFormSectionKey): string => `hf-answers-${key}`;
-
-/** Questions and answers as a definition list: the question muted, the answer in pearl. */
-function Lines({ lines }: { readonly lines: readonly AnswerLine[] }) {
-  return (
-    <dl className="flex flex-col gap-3">
-      {lines.map((line) => (
-        <div key={line.label} className="flex min-w-0 flex-col gap-0.5">
-          <dt className={textStyles({ variant: "label", tone: "muted" })}>{line.label}</dt>
-          <dd className={cn(textStyles({ variant: "body", tone: "primary" }), "break-words")}>
-            {line.value}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 /** A section's answers: its own questions, then each row under its heading, or nothing yet. */
 function SectionBody({ answers }: { readonly answers: SectionAnswerLines }) {
   if (answers.lines.length === 0 && answers.groups.length === 0)
-    return <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{COPY.nothingYet}</p>;
+    return <p className={textStyles({ tone: "muted" })}>{COPY.nothingYet}</p>;
   return (
     <div className="flex flex-col gap-4">
-      {answers.lines.length > 0 ? <Lines lines={answers.lines} /> : null}
+      {answers.lines.length > 0 ? <AnswerLines lines={answers.lines} /> : null}
       {answers.groups.map((group) => (
-        <div key={group.key} className="flex flex-col gap-3 border-t border-primary/16 pt-4">
+        <div key={group.key} className="flex flex-col gap-1 border-t-1.5 border-subtle pt-4">
           <h4 className={textStyles({ variant: "subheading", tone: "primary" })}>
             {group.heading}
           </h4>
-          <Lines lines={group.lines} />
+          <AnswerLines lines={group.lines} />
         </div>
       ))}
     </div>
@@ -69,28 +56,27 @@ function SectionBody({ answers }: { readonly answers: SectionAnswerLines }) {
 function SectionFiles({ lines }: { readonly lines: readonly AnswerLine[] }) {
   if (lines.length === 0) return null;
   return (
-    <div className="flex flex-col gap-3 border-t border-primary/16 pt-4">
+    <div className="flex flex-col gap-1 border-t-1.5 border-subtle pt-4">
       <h4 className={textStyles({ variant: "subheading", tone: "primary" })}>
         {HOTEL_FORM_FILE_COPY.filesHeading}
       </h4>
-      <Lines lines={lines} />
+      <AnswerLines lines={lines} />
     </div>
   );
 }
 
-/** Edit, named after its section for a screen reader ("Edit Rooms"). */
-function EditLink({ sectionKey }: { readonly sectionKey: HotelFormSectionKey }) {
+/** Change, named after its section for a screen reader ("Change Rooms"). */
+function ChangeLink({ sectionKey }: { readonly sectionKey: HotelFormSectionKey }) {
   return (
-    <Link
+    <ButtonLink
       href={sectionPath(sectionKey)}
-      className={cn(
-        linkStyles({ variant: "standalone" }),
-        linkLabelStyles({ variant: "standalone" }),
-      )}
+      variant="secondary"
+      size="sm"
+      className="shrink-0 self-start"
     >
-      {COPY.edit}
+      {REVIEW_COPY.change}
       <span className="sr-only">{` ${SECTION_TITLES[sectionKey].title}`}</span>
-    </Link>
+    </ButtonLink>
   );
 }
 
@@ -113,21 +99,45 @@ function SectionMarks({ isChanged, pending }: Pick<SectionProps, "isChanged" | "
           <PendingLine pending={pending} />
         </p>
       ) : null}
-      {isChanged ? (
-        <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>{COPY.changedLine}</p>
-      ) : null}
+      {isChanged ? <p className={textStyles({ tone: "primary" })}>{COPY.changedLine}</p> : null}
     </>
   );
 }
 
+/** A section's title and status, a colleague's change marked, and Change at its end. */
+function SectionHead({
+  sectionKey,
+  sections,
+  canEdit,
+  isChanged,
+}: Pick<SectionProps, "sectionKey" | "sections" | "canEdit" | "isChanged">) {
+  return (
+    <div className="flex flex-row items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-col gap-2">
+        <h3 id={answersSectionId(sectionKey)} className={textStyles({ variant: "heading" })}>
+          {SECTION_TITLES[sectionKey].title}
+        </h3>
+        <div className="flex flex-row flex-wrap items-center gap-2">
+          <SectionStatusChip status={sectionStatusOf(sections[sectionKey])} />
+          {isChanged ? (
+            <Chip tone="danger" size="lg">
+              {COPY.changed}
+            </Chip>
+          ) : null}
+        </div>
+      </div>
+      {canEdit ? <ChangeLink sectionKey={sectionKey} /> : null}
+    </div>
+  );
+}
+
 /**
- * One section on a flat tint: its title, status and Edit, a colleague's change and changes not saved yet
+ * One section on its card: its title, status and Change, a colleague's change and changes not saved yet
  * marked, its answers.
  */
 function SectionAnswers(props: SectionProps) {
-  const { sectionKey, sections, canEdit, isChanged, pending } = props;
+  const { sectionKey, sections, isChanged, pending } = props;
   const section = sections[sectionKey];
-  const status = sectionStatusOf(section);
   const answers: SectionAnswerLines = answerLinesOf(sectionKey, section.answers);
   const refreshNote = answers.lines.filter(
     (line) => line.label === SECTIONS_COPY.refresh.noLongerOffered,
@@ -135,23 +145,14 @@ function SectionAnswers(props: SectionProps) {
   return (
     <article
       aria-labelledby={answersSectionId(sectionKey)}
-      className={cn(flatTintStyles, "flex min-w-0 flex-col gap-3 rounded p-4 md:p-5")}
+      className={cn(formCardStyles, "gap-3.5 lg:last:odd:col-span-2")}
     >
-      <div className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <h3 id={answersSectionId(sectionKey)} className={textStyles({ variant: "heading" })}>
-          {SECTION_TITLES[sectionKey].title}
-        </h3>
-        <div className="flex flex-row flex-wrap items-center gap-3">
-          {isChanged ? <Chip tone="danger">{COPY.changed}</Chip> : null}
-          <Chip tone={SECTION_TONE[status]}>{SECTIONS_COPY.status[status]}</Chip>
-          {canEdit ? <EditLink sectionKey={sectionKey} /> : null}
-        </div>
-      </div>
+      <SectionHead {...props} />
       <SectionMarks isChanged={isChanged} pending={pending} />
       {section.noChanges ? (
         <>
-          <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{COPY.noChanges}</p>
-          {refreshNote.length > 0 ? <Lines lines={refreshNote} /> : null}
+          <p className={textStyles({ tone: "body" })}>{COPY.noChanges}</p>
+          {refreshNote.length > 0 ? <AnswerLines lines={refreshNote} /> : null}
         </>
       ) : (
         <SectionBody answers={answers} />
@@ -164,7 +165,7 @@ function SectionAnswers(props: SectionProps) {
 export interface AnswersSummaryProps {
   /** The draft's sections, and its files: each section lists its kept ones under Files. */
   readonly draft: Pick<HotelFormDraftView, "sections" | "files">;
-  /** Edit links to each section's page (HF-06, while the form takes answers); none on HF-07. */
+  /** Change links to each section's page (HF-06, while the form takes answers); none on HF-07. */
   readonly canEdit: boolean;
   /** Sections a colleague saved after the page read them (a submit's 409 sectionsChanged), marked. */
   readonly changed?: readonly HotelFormSectionKey[] | undefined;
@@ -173,8 +174,8 @@ export interface AnswersSummaryProps {
 }
 
 /**
- * The hotel's answers read back (D-190 §5): the seven sections in the form's order, each with its status
- * and, on HF-06, an Edit link to its page; only what was answered, a contact, room or venue under its own
+ * The hotel's answers read back (D-190 §5; Hotel-4-Review): the seven sections in the form's order, two
+ * cards abreast at a desk, each with its status and, on HF-06, a Change link to its page; only what was answered, a contact, room or venue under its own
  * heading. Sections a colleague changed while the person reviewed are marked, and so are sections with
  * changes the person made and has not saved yet (review fix F2). Each section's kept files follow its
  * answers (D-197): documents by name, photos counted.
@@ -197,17 +198,19 @@ export function AnswersSummary({
       >
         {COPY.heading}
       </h2>
-      {HOTEL_FORM_SECTION_KEYS.map((key) => (
-        <SectionAnswers
-          key={key}
-          sectionKey={key}
-          sections={sections}
-          files={files}
-          canEdit={canEdit}
-          isChanged={changed.includes(key)}
-          pending={pending[key]}
-        />
-      ))}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {HOTEL_FORM_SECTION_KEYS.map((key) => (
+          <SectionAnswers
+            key={key}
+            sectionKey={key}
+            sections={sections}
+            files={files}
+            canEdit={canEdit}
+            isChanged={changed.includes(key)}
+            pending={pending[key]}
+          />
+        ))}
+      </div>
     </section>
   );
 }

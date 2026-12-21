@@ -1,6 +1,7 @@
 import type { HotelInfoRequestDetail, HotelInfoRequestSubmissionView } from "@ampm/core";
+import { uiCopy } from "@ampm/ui";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { RequestReviewScreen } from "./request-review-screen";
 import {
   failure,
@@ -68,11 +69,11 @@ async function renderReview(seen: Seen, setup: Setup = {}): Promise<void> {
 }
 
 describe("RequestReviewScreen (TW-100)", () => {
-  it("shows the Hotel team the submission: chips, the people and the sections", async () => {
+  it("shows the Hotel team the submission: what to check, the people and the sections", async () => {
     await renderReview({});
     expect(await screen.findByTestId("review-mobile-checked")).toBeOnTheScreen();
     expect(screen.getByTestId("review-photo-permission")).toHaveTextContent(
-      "Photos: permission given",
+      "We may show their photos",
     );
     expect(screen.getByText("Asha Rao")).toBeOnTheScreen();
     expect(screen.getByText("General Manager")).toBeOnTheScreen();
@@ -81,7 +82,9 @@ describe("RequestReviewScreen (TW-100)", () => {
 
   it("offers a submitted request Claim, Request changes and Reject, not Release or Reopen", async () => {
     await renderReview({});
-    expect(await screen.findByTestId("review-claim")).toBeOnTheScreen();
+    const waiting = await screen.findByTestId("review-waiting");
+    expect(within(waiting).getByText("The Lakeside Palace sent its form back")).toBeOnTheScreen();
+    expect(within(waiting).getByTestId("review-claim")).toBeOnTheScreen();
     expect(screen.getByTestId("review-request-changes")).toBeOnTheScreen();
     expect(screen.getByTestId("review-reject")).toBeOnTheScreen();
     expect(screen.queryByTestId("review-release")).toBeNull();
@@ -140,6 +143,6 @@ describe("RequestReviewScreen (TW-100)", () => {
       [REQUEST]: () => failure("internal", 500),
     });
     await renderWithApi(<RequestReviewScreen requestId={REQUEST_ID} />, fetch);
-    expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
+    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
   });
 });

@@ -77,11 +77,11 @@ export function validateRateCard(draft: RateCardDraft): RateCardErrors {
   // comparison is chronological for valid YYYY-MM-DD values), mirroring the enquiry date-range form.
   const reversed = from !== "" && to !== "" && isIsoDate(from) && isIsoDate(to) && to < from;
   return {
-    name: draft.name.trim() === "" ? "Give the rate card a name" : undefined,
+    name: draft.name.trim() === "" ? "Give the season a name" : undefined,
     validFrom: isoDateError(draft.validFrom),
     validTo:
       isoDateError(draft.validTo) ??
-      (reversed ? "Valid-to must be on or after valid-from" : undefined),
+      (reversed ? "The last day must be on or after the first" : undefined),
   };
 }
 

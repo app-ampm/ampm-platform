@@ -9,8 +9,8 @@ import {
 } from "react";
 import { Linking, Pressable, type PressableProps } from "react-native";
 
+import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
-import { Icon } from "../icon";
 import { Text, type TextVariant } from "../text";
 import {
   linkDefaultTone,
@@ -29,20 +29,20 @@ export interface LinkProps extends Omit<
 > {
   /** A route of the app, or a full URL with `external`. */
   readonly href: Href | string;
-  /** The words, with any arrow the design asks for ("Sign in →"); nothing is appended. */
+  /** The words, nothing is appended. */
   readonly children: string;
   /**
-   * `inline` sits in running text (gold, underlined); `standalone` is a gold action with a 44px
-   * target; `nav` is site and workspace navigation (pearl 80%, gold on hover).
+   * `inline` sits in running text (the accent, underlined); `standalone` is an action with a 44px
+   * target; `nav` is site and workspace navigation (plain text, the accent on hover).
    */
   readonly variant?: LinkVariant | undefined;
-  /** Gold by default (pearl 80% for `nav`); any other tone turns gold on hover. */
+  /** The accent by default (`body` for `nav`); any other tone takes the accent on hover. */
   readonly tone?: LinkTone | undefined;
   readonly textVariant?: TextVariant | undefined;
   /** Opens the system browser instead of navigating in the app. */
   readonly external?: boolean | undefined;
   /**
-   * The link to the page on screen, in site and workspace navigation: gold, and marked for screen
+   * The link to the page on screen, in site and workspace navigation: the accent, and marked for screen
    * readers (aria-current="page" on the web, selected on iOS and Android), never by colour alone.
    */
   readonly current?: boolean | undefined;
@@ -56,26 +56,19 @@ export interface LinkProps extends Omit<
 interface ContentProps {
   readonly children: string;
   readonly variant: LinkVariant;
-  readonly external: boolean;
   readonly tone: LinkTone;
   readonly textVariant: TextVariant | undefined;
 }
 
-function LinkContent({ children, variant, external, tone, textVariant }: ContentProps) {
+function LinkContent({ children, variant, tone, textVariant }: ContentProps) {
   return (
-    <>
-      <Text
-        variant={textVariant ?? linkTextVariant[variant]}
-        tone="inherit"
-        className={linkLabelStyles({ variant, tone, textVariant })}
-      >
-        {children}
-      </Text>
-      {/* Leaving the app is worth a cue; inline links keep the sentence clean. */}
-      {external && variant !== "inline" ? (
-        <Icon name="external-link" size="sm" tone={tone} />
-      ) : null}
-    </>
+    <Text
+      variant={textVariant ?? linkTextVariant[variant]}
+      tone="inherit"
+      className={linkLabelStyles({ variant, tone, textVariant })}
+    >
+      {children}
+    </Text>
   );
 }
 
@@ -118,12 +111,12 @@ const CURRENT = { "aria-current": "page", accessibilityState: { selected: true }
 
 /**
  * The only way to navigate from shared UI: Expo Router inside the app, the browser for external
- * URLs. Links read as links to screen readers. Gold Manrope 700; nav links pearl 80%, gold on hover
- * and gold while `current`; the focus border and halo on the web. Other Pressable props (a hint, a
+ * URLs. Links read as links to screen readers. Manrope 700 in the accent (gold on
+ * night, deep peacock on paper); nav links are plain text that takes it on hover and while `current`. Other Pressable props (a hint, a
  * nativeID, aria attributes) reach the link itself. The website reuses `linkStyles` and
  * `linkLabelStyles`.
  *
- *   <Link href="/sign-in" variant="standalone">Sign in →</Link>
+ *   <Link href="/sign-in" variant="standalone">Sign in</Link>
  *   <Link href="/how-it-works" variant="nav" current={pathname === "/how-it-works"}>How it works</Link>
  *   <Text>Read the <Link href="/privacy">privacy notice</Link> first.</Text>
  *   <Link href="https://ampm.example" external variant="standalone" onPress={closeMenu}>Website</Link>
@@ -148,12 +141,14 @@ export const Link: ForwardRefExoticComponent<LinkProps & RefAttributes<Pressable
   ref,
 ) {
   const pressable = {
+    // Leaving the app is worth saying; the words around the link say where it goes.
+    ...(external ? { accessibilityHint: uiCopy.link.external } : {}),
     ...rest,
     className: cn(linkStyles({ variant }), className),
     accessibilityLabel: accessibilityLabel ?? children,
     ...(current ? CURRENT : {}),
   };
-  const ink = current ? "brand" : (tone ?? linkDefaultTone[variant]);
+  const ink = current ? "accent" : (tone ?? linkDefaultTone[variant]);
   return (
     <LinkTarget
       href={href}
@@ -162,7 +157,7 @@ export const Link: ForwardRefExoticComponent<LinkProps & RefAttributes<Pressable
       onPress={onPress}
       pressable={pressable}
     >
-      <LinkContent variant={variant} external={external} tone={ink} textVariant={textVariant}>
+      <LinkContent variant={variant} tone={ink} textVariant={textVariant}>
         {children}
       </LinkContent>
     </LinkTarget>

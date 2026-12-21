@@ -35,8 +35,8 @@ describe("hotel-booking-terms.form", () => {
     expect(
       validateBookingTerms({ ...draft, minRoomsWithoutBuyout: "10001", minNights: "0" }),
     ).toEqual({
-      minRoomsWithoutBuyout: "Minimum rooms is a whole number, from 0 to 10,000",
-      minNights: "Minimum nights is a whole number, from 1 to 60",
+      minRoomsWithoutBuyout: "Fewest rooms is a whole number, from 0 to 10,000",
+      minNights: "Fewest nights is a whole number, from 1 to 60",
     });
     expect(validateBookingTerms({ ...draft, minRoomsWithoutBuyout: "0", minNights: "60" })).toEqual(
       {

@@ -1,49 +1,76 @@
-import type { ReactNode } from "react";
+import {
+  Avatar,
+  Button,
+  Icon,
+  Row,
+  SignInLayout,
+  Stack,
+  Text,
+  useSignInLayoutMode,
+} from "@ampm/ui";
 
-import { SignInLayout, Text, useSignInLayoutMode } from "@ampm/ui";
-
-import { SignInHero } from "./sign-in-hero";
+import { AccessHelpLink } from "./access-help-link";
 import type { Phase, StaffSignIn } from "./staff-sign-in.types";
-import { CodeForm, CredentialsForm, RecoveryCodeForm } from "./staff-sign-in-forms";
+import { CodeForm, CredentialsForm, SpareCodeForm } from "./staff-sign-in-forms";
 
-const SUBTITLES: Record<Phase["kind"], string> = {
-  credentials: "Sign in with your work email and password.",
-  totpCode: "Enter the 6-digit code from your authenticator app.",
-  recoveryCode: "Enter one of the recovery codes you saved when you set up your authenticator.",
+const HEADINGS: Record<Phase["kind"], { readonly title: string; readonly subtitle: string }> = {
+  credentials: {
+    title: "Good to see you",
+    subtitle: "For the AMPM team. Clients sign in with their mobile.",
+  },
+  totpCode: {
+    title: "Now the code",
+    subtitle: "Open your authenticator app and type the six numbers under AMPM.",
+  },
+  recoveryCode: {
+    title: "Use a spare code",
+    subtitle: "Type one of the spare codes you saved when you set up AMPM. Each one works once.",
+  },
 };
 
-/** The second step: the authenticator code, or a recovery code in its place. */
-function SecondStepForm({ session }: { readonly session: StaffSignIn }) {
-  const { phase, pending, error } = session;
-  if (phase.kind === "recoveryCode") {
-    return (
-      <RecoveryCodeForm
-        onSubmit={session.submitRecoveryCode}
-        onBack={session.toggleRecoveryCode}
-        pending={pending}
-        errorText={error}
-      />
-    );
-  }
+/** The first step's two ways on: a forgotten password, and across to the clients' sign-in. */
+function CredentialsLinks({
+  onForgot,
+  onClientSignIn,
+}: Pick<StaffSignInScreenProps, "onForgot" | "onClientSignIn">) {
   return (
-    <CodeForm
-      label="Authenticator code"
-      cta="Verify"
-      onSubmit={session.submitChallenge}
-      pending={pending}
-      errorText={error}
-      onUseRecoveryCode={session.toggleRecoveryCode}
-    />
+    <Row justify="between" wrap>
+      <Button variant="link" size="sm" onPress={onForgot}>
+        Forgot your password?
+      </Button>
+      <Button
+        variant="link"
+        size="sm"
+        accessibilityHint="Sign in with your mobile and a one-time code"
+        onPress={onClientSignIn}
+      >
+        Client sign-in
+      </Button>
+    </Row>
   );
 }
 
-function PhaseForm({
-  session,
-  onForgot,
-}: {
-  readonly session: StaffSignIn;
-  readonly onForgot?: () => void;
-}) {
+/** Whose code it is, once the password was right. */
+function PasswordAccepted({ email }: { readonly email: string }) {
+  return (
+    <Row gap={3} align="center" testID="password-accepted">
+      <Avatar name={email} size="md" />
+      <Stack className="flex-1">
+        <Text weight="bold" numberOfLines={1}>
+          {email}
+        </Text>
+        <Row gap={1} align="center">
+          <Icon name="check" size="sm" tone="muted" />
+          <Text variant="bodySmall" tone="muted">
+            Password accepted
+          </Text>
+        </Row>
+      </Stack>
+    </Row>
+  );
+}
+
+function PhaseForm({ session, ...links }: StaffSignInScreenProps) {
   const { phase, pending, error } = session;
   switch (phase.kind) {
     case "credentials":
@@ -54,40 +81,65 @@ function PhaseForm({
           onSubmit={session.signIn}
           pending={pending}
           errorText={error}
-          onForgot={onForgot}
+          links={<CredentialsLinks {...links} />}
         />
       );
     case "totpCode":
+      return (
+        <CodeForm
+          cta="Sign in"
+          onSubmit={session.submitChallenge}
+          pending={pending}
+          errorText={error}
+          onUseSpareCode={session.toggleRecoveryCode}
+        />
+      );
     case "recoveryCode":
-      return <SecondStepForm session={session} />;
+      return (
+        <SpareCodeForm
+          onSubmit={session.submitRecoveryCode}
+          onBack={session.toggleRecoveryCode}
+          pending={pending}
+          errorText={error}
+        />
+      );
   }
 }
 
 interface StaffSignInScreenProps {
   readonly session: StaffSignIn;
-  /** "Forgot password?" on the first step. */
-  readonly onForgot?: () => void;
-  /** Quieter ways in under the card: AMPM's own sign-in offers the way back to the client sign-in. */
-  readonly aside?: ReactNode;
+  /** "Forgot your password?" on the first step. */
+  readonly onForgot: () => void;
+  /** Back to the clients' sign-in, from the first step. */
+  readonly onClientSignIn: () => void;
 }
 
 /**
- * The staff sign-in screen (AMPM's own sign-in, D-142): the email and password, then the authenticator
- * code or a recovery code. Clients sign in by mobile + OTP through a separate flow. P1 on a phone, one
- * centred card from 768, D1's split from 1024 with the phase's form alone in the glass card.
+ * The staff sign-in (AMPM's own, D-142): the work email and password, then the authenticator code or a
+ * spare code. Clients sign in by mobile and code through a page of their own.
+ *
+ *   <StaffSignInScreen session={useAmpmSignIn()} onForgot={…} onClientSignIn={…} />
  */
-export function StaffSignInScreen({ session, onForgot, aside }: StaffSignInScreenProps) {
+export function StaffSignInScreen(props: StaffSignInScreenProps) {
+  const { session } = props;
   const mode = useSignInLayoutMode();
+  const { kind } = session.phase;
+  const isPhoneCode = mode === "phone" && kind === "totpCode";
   return (
     <SignInLayout
       testID="sign-in"
-      brand={<Text variant="wordmark">AMPM</Text>}
-      hero={<SignInHero subtitle={SUBTITLES[session.phase.kind]} />}
-      // D1's card has a title; P1's staff form never had one, so a phone and the centred card keep none.
-      cardTitle={mode === "split" ? "Staff sign-in" : undefined}
-      card={<PhaseForm session={session} {...(onForgot ? { onForgot } : {})} />}
-      aside={aside}
-      footer="No sign-up · AMPM sets up every account"
-    />
+      audience="team"
+      {...HEADINGS[kind]}
+      {...(isPhoneCode ? { title: "Now the code from your authenticator app" } : {})}
+      steps={kind === "credentials" ? undefined : <PasswordAccepted email={session.email} />}
+      aside={
+        <AccessHelpLink
+          label={kind === "credentials" ? "Need access? Contact AMPM" : "No code? Contact AMPM"}
+          className="self-center"
+        />
+      }
+    >
+      <PhaseForm {...props} />
+    </SignInLayout>
   );
 }

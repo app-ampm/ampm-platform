@@ -7,6 +7,7 @@ import {
   correctionOf,
   maskedText,
   maskReasonError,
+  requestName,
 } from "./contributors.format";
 import { contributorFixture } from "./hotel-intake-admin.test-utils";
 
@@ -25,11 +26,14 @@ describe("contributors.format", () => {
     });
     expect(contributorState(masked)).toBe("masked");
     expect(contributorSummary(contributorFixture())).toBe(
-      "Asha Rao, Front office manager, Hotel Lake View, HIR-0042, On the request",
+      "Asha Rao, Front office manager, Hotel Lake View, HIR-0042, On the form",
     );
-    expect(contributorSummary(masked)).toBe(
-      "Masked contributor, Hotel Lake View, HIR-0042, Masked",
-    );
+    expect(contributorSummary(masked)).toBe("Details cleared, Hotel Lake View, HIR-0042, Cleared");
+  });
+
+  it("names the form by its number, and says when it is a test", () => {
+    expect(requestName(contributorFixture())).toBe("HIR-0042");
+    expect(requestName(contributorFixture({ isTest: true }))).toBe("HIR-0042, a test");
   });
 
   it("names the export by the request and the day, never the person", () => {

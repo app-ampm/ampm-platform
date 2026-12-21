@@ -3,24 +3,22 @@ import { Platform, type ViewStyle } from "react-native";
 import { uiCopy } from "../../copy";
 import { spyOnAnnounce } from "../../test/announce";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { glassRecipes } from "../glass-panel";
 import { OfflineBanner } from "./offline-banner";
-import { offlineBannerDotStyles } from "./offline-banner.styles";
 
 const DISPLAY_NONE: ViewStyle = { display: "none" };
 
 describe("OfflineBanner", () => {
-  it("says how many updates are queued and that they sync later", async () => {
+  it("says what is safe first, and that it sends itself later", async () => {
     await renderWithProviders(<OfflineBanner queuedCount={3} />);
-    expect(screen.getByText("Offline · 3 updates queued")).toBeOnTheScreen();
+    expect(screen.getByText("3 updates saved on this phone")).toBeOnTheScreen();
     expect(screen.getByText(uiCopy.offlineBanner.description)).toBeOnTheScreen();
-    // Read with a pause, not "middle dot".
-    expect(screen.getByLabelText("Offline, 3 updates queued")).toBeOnTheScreen();
+    // The icon's meaning is spoken before it.
+    expect(screen.getByLabelText("No signal, 3 updates saved on this phone")).toBeOnTheScreen();
   });
 
   it("counts one update in the singular", async () => {
     await renderWithProviders(<OfflineBanner queuedCount={1} />);
-    expect(screen.getByText("Offline · 1 update queued")).toBeOnTheScreen();
+    expect(screen.getByText("1 update saved on this phone")).toBeOnTheScreen();
   });
 
   it("shows the title alone, and a fitting second line, with nothing queued", async () => {
@@ -32,28 +30,20 @@ describe("OfflineBanner", () => {
 
   it("takes its strings as props", async () => {
     await renderWithProviders(
-      <OfflineBanner queuedCount={2} title="No signal" description="Nothing is lost." />,
+      <OfflineBanner queuedCount={2} title="No Wi-Fi" description="Nothing is lost." />,
     );
-    expect(screen.getByText("No signal · 2 updates queued")).toBeOnTheScreen();
+    expect(screen.getByLabelText("No Wi-Fi, 2 updates saved on this phone")).toBeOnTheScreen();
     expect(screen.getByText("Nothing is lost.")).toBeOnTheScreen();
   });
 
-  it("is a peacock glass pill with a pearl dot, a bold pearl title and pearl 80% text", async () => {
+  it("is a paper pill with a bold title and a quieter second line", async () => {
     await renderWithProviders(<OfflineBanner queuedCount={3} testID="banner" />);
     const pill = classes(screen.getByTestId("banner").props.className);
-    expect(pill).toEqual(
-      expect.arrayContaining([glassRecipes.peacock.stroke, "rounded-full", "px-4", "py-2.5"]),
-    );
-    const tree = JSON.stringify(screen.toJSON());
-    expect(tree).toContain(glassRecipes.peacock.fill);
-    expect(tree).toContain(offlineBannerDotStyles);
-    expect(classes(offlineBannerDotStyles)).toEqual(
-      expect.arrayContaining(["h-1.5", "w-1.5", "rounded-full", "bg-primary"]),
-    );
-    const title = classes(screen.getByText("Offline · 3 updates queued").props.className);
-    expect(title).toEqual(expect.arrayContaining(["font-sans-bold", "text-sm", "text-primary"]));
+    expect(pill).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
+    const title = classes(screen.getByText("3 updates saved on this phone").props.className);
+    expect(title).toEqual(expect.arrayContaining(["font-sans-bold", "text-primary"]));
     const body = classes(screen.getByText(uiCopy.offlineBanner.description).props.className);
-    expect(body).toEqual(expect.arrayContaining(["text-sm", "text-body"]));
+    expect(body).toEqual(expect.arrayContaining(["text-body"]));
   });
 
   // Android speaks the banner's own live region. iOS ignores live regions, and on the web a region
@@ -72,12 +62,12 @@ describe("OfflineBanner", () => {
     }
   });
 
-  it("offers a gold retry with a 44px target", async () => {
+  it("offers a retry with a 44px target", async () => {
     const onRetry = jest.fn();
     await renderWithProviders(<OfflineBanner queuedCount={3} onRetry={onRetry} />);
     const retry = screen.getByRole("button", { name: uiCopy.retry });
     expect(classes(retry.props.className)).toContain("min-h-touch");
-    expect(classes(screen.getByText(uiCopy.retry).props.className)).toContain("text-brand");
+    expect(classes(screen.getByText(uiCopy.retry).props.className)).toContain("text-accent");
     await fireEvent.press(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -102,7 +92,7 @@ describe("OfflineBanner", () => {
       await renderWithProviders(<OfflineBanner queuedCount={3} />);
       expect(announce).toHaveBeenCalledTimes(1);
       expect(announce).toHaveBeenCalledWith(
-        `Offline. 3 updates queued. ${uiCopy.offlineBanner.description}`,
+        `No signal. 3 updates saved on this phone. ${uiCopy.offlineBanner.description}`,
         { queue: true },
       );
     });
@@ -114,7 +104,7 @@ describe("OfflineBanner", () => {
       await rerender(<OfflineBanner queuedCount={4} />);
       expect(announce).toHaveBeenCalledTimes(2);
       expect(announce).toHaveBeenLastCalledWith(
-        `Offline. 4 updates queued. ${uiCopy.offlineBanner.description}`,
+        `No signal. 4 updates saved on this phone. ${uiCopy.offlineBanner.description}`,
         { queue: true },
       );
     });

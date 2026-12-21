@@ -19,9 +19,9 @@ import {
 import { emailOutcomeText, infoRequestHotelName } from "./info-requests.format";
 import { RecordShareForm } from "./record-share-form";
 
-const WARNING_TITLE = "Shown only now";
+const WARNING_TITLE = "You see this link only now";
 const WARNING_TEXT =
-  "Copy or share this link now: AMPM keeps no copy of it. If it is lost, reissue it from the request, and this one stops working.";
+  "Copy or share it before you close. We keep no copy. If it is lost, make a new one and this one stops working.";
 
 /** What the last copy did: on the clipboard, refused by the browser, or not tried yet. */
 type CopyOutcome = "copied" | "failed" | null;
@@ -59,12 +59,12 @@ function CopyFeedback({ copy }: { readonly copy: CopyOutcome }) {
     return (
       <Text
         variant="bodySmall"
-        tone="brand"
+        tone="alert"
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
         testID="issued-link-copy-failed"
       >
-        Could not copy: select the link above and copy it.
+        Could not copy it. Select the link above and copy it.
       </Text>
     );
   }
@@ -110,19 +110,19 @@ function LinkFacts({ issued }: { readonly issued: HotelInfoRequestLinkIssued }) 
   return (
     <Stack gap={2}>
       <Text variant="label">
-        {request.reference} · {infoRequestHotelName(request)}
+        {infoRequestHotelName(request)}, {request.reference}
       </Text>
-      <View className="rounded bg-primary/6 px-3.5 py-3">
+      <View className="rounded bg-surface-inset px-3.5 py-3">
         <Text variant="data" selectable testID="issued-link-url">
           {link.url}
         </Text>
       </View>
       <Text variant="bodySmall" tone="muted">
-        Valid until {formatDay(link.expiresAt)}
+        It works until {formatDay(link.expiresAt)}
       </Text>
       <Text
         variant="bodySmall"
-        tone={email === "failed" ? "brand" : "body"}
+        tone={email === "failed" ? "alert" : "body"}
         testID="issued-link-email"
       >
         {emailOutcomeText(email, request)}
@@ -157,7 +157,6 @@ export function IssuedLink({ issued, canRecordShare }: IssuedLinkProps) {
       <Callout
         kind="warning"
         title={WARNING_TITLE}
-        blur={false}
         testID="issued-link-warning"
         {...politeLiveRegion()}
       >

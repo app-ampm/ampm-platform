@@ -1,9 +1,9 @@
 import { createRef, type ComponentRef } from "react";
-import { Text, type View } from "react-native";
+import { Dimensions, Text, type View } from "react-native";
 
-import { fireEvent, renderWithProviders, screen } from "../../test/render";
+import { act, fireEvent, renderWithProviders, screen, within } from "../../test/render";
 import { StatusChip } from "../status-chip";
-import { ListItem } from "./list-item";
+import { ListItem, type ListItemProps } from "./list-item";
 import { listItemStyles } from "./list-item.styles";
 
 describe("ListItem", () => {
@@ -12,13 +12,13 @@ describe("ListItem", () => {
       <ListItem
         title="Bagh Mahal Retreat"
         subtitle="Asked the property on 4 Nov"
-        meta="12–14 FEB 2027 · 300 GUESTS"
+        meta="12–14 Feb 2027 · 300 GUESTS"
         testID="row"
       />,
     );
     expect(screen.getByText("Bagh Mahal Retreat").props.numberOfLines).toBe(1);
     expect(screen.getByText("Asked the property on 4 Nov").props.className).toContain("text-muted");
-    expect(screen.getByText("12–14 FEB 2027 · 300 GUESTS").props.className).toContain(
+    expect(screen.getByText("12–14 Feb 2027 · 300 GUESTS").props.className).toContain(
       "tabular-nums",
     );
     expect(screen.queryByRole("button")).toBeNull();
@@ -59,6 +59,19 @@ describe("ListItem", () => {
     expect(screen.getByTestId("row-chevron", { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
+  it("gives a sentence two lines and sets a time beside its first", async () => {
+    const row = (props: Pick<ListItemProps, "titleLines" | "trailingAlign">) => (
+      <ListItem title="Your enquiry moved" trailing={<Text>07:05</Text>} {...props} />
+    );
+    const { rerender } = await renderWithProviders(row({}));
+    const trailing = () => String(screen.getByText("07:05").parent?.props.className);
+    expect(screen.getByText("Your enquiry moved").props.numberOfLines).toBe(1);
+    expect(trailing()).not.toContain("self-start");
+    await rerender(row({ titleLines: 2, trailingAlign: "start" }));
+    expect(screen.getByText("Your enquiry moved").props.numberOfLines).toBe(2);
+    expect(trailing()).toContain("self-start");
+  });
+
   it("puts a footer under the text, inside the text block", async () => {
     await renderWithProviders(
       <ListItem
@@ -78,23 +91,22 @@ describe("ListItem", () => {
       </>,
     );
     const flat = screen.getByTestId("flat").props.className;
-    expect(flat).toContain("bg-primary/6");
-    expect(flat).toContain("border-primary/12");
+    expect(flat).toContain("bg-surface-inset");
     expect(flat).toContain("rounded");
     expect(flat).toContain("px-3.5");
     const plain = screen.getByTestId("plain").props.className;
     expect(plain).toContain("border-t");
-    expect(plain).toContain("border-primary/16");
-    expect(plain).not.toContain("bg-primary/6");
+    expect(plain).toContain("border-subtle");
+    expect(plain).not.toContain("bg-surface-inset");
   });
 
-  it("gives pressable rows the 44px target, the hover stroke and the focus halo", () => {
+  it("gives pressable rows the 44px target, the press tint and the focus ring", () => {
     const pressable = listItemStyles({ pressable: true });
     expect(pressable).toContain("min-h-touch");
-    expect(pressable).toContain("web:hover:border-primary/24");
     expect(pressable).toContain("web:focus-visible:shadow-halo");
-    expect(pressable).toContain("active:bg-primary/12");
-    expect(listItemStyles({ tone: "plain", pressable: true })).toContain("active:bg-primary/6");
+    expect(listItemStyles({ tone: "plain", pressable: true })).toContain("active:bg-primary/8");
+    expect(listItemStyles({ tone: "paper" })).toContain("on-paper");
+    expect(listItemStyles({ tone: "night" })).toContain("on-night");
     expect(listItemStyles()).toContain("flex");
   });
 
@@ -102,5 +114,24 @@ describe("ListItem", () => {
     const ref = createRef<ComponentRef<typeof View>>();
     await renderWithProviders(<ListItem ref={ref} title="Raj Niwas Palace" onPress={jest.fn()} />);
     expect(ref.current).not.toBeNull();
+  });
+
+  it("says the whole name once the phone's text is large, with the chip underneath", async () => {
+    const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
+    Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } });
+    await renderWithProviders(
+      <ListItem
+        title="My enquiries"
+        subtitle="Four hotels"
+        trailing={<StatusChip label="1 to answer" tone="danger" />}
+        testID="row"
+      />,
+    );
+    expect(screen.getByText("My enquiries").props.numberOfLines).toBeUndefined();
+    expect(screen.getByText("Four hotels").props.numberOfLines).toBeUndefined();
+    // The words and the chip share the row's one block, so neither squeezes the other.
+    expect(screen.getByTestId("row").children).toHaveLength(1);
+    expect(within(screen.getByTestId("row")).getByText("1 to answer")).toBeOnTheScreen();
+    await act(() => Dimensions.set(sizes));
   });
 });

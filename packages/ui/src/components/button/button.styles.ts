@@ -1,25 +1,26 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles, glassRecipes } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 import type { IconSize, IconTone } from "../icon/icon.types";
 import { textStyles, type TextTone } from "../text/text.styles";
 
-const glass = glassRecipes.base;
-
 /**
- * Peacock Night buttons (docs/design/peacock-night.md §6): pills in Manrope 700.
+ * Festival Night's buttons (docs/design/festival-night.md §5): pills in Manrope 700, 52 tall.
  *
- *   primary      gold fill, midnight label, hovered and pressed gold 85%      one per screen
- *   secondary    pearl 40% outline, pearl label, hover pearl 8%               Explore palaces
- *   highlight    peacock fill, midnight label, hovered and pressed 85%        Approve version 3
- *   glass        base glass without blur, pearl label, hover stroke 24%       over photos, back
- *   ghost        text only, pearl label, hover pearl 8%                       Not now
- *   destructive  gold outline, gold label (Peacock Night has no red)          Remove hotel
+ *   primary      gold, midnight label; on a coloured card the card's ink    one per screen
+ *   secondary    a 1.5 outline and a plain label                            Ask for changes
+ *   highlight    deep peacock, pearl label, a tick                          Mark done, Approve
+ *   here         peacock, midnight label                          a round button for what is on
+ *   ink          a midnight pill on a paper card                         look inside, read it
+ *   night        a night-card pill, whatever it sits on                     back, map, filters
+ *   paper        a pearl pill, whatever it sits on                          the heart on a photo
+ *   ghost        text only                                                  Not now
+ *   link         underlined, in the accent, no padding            Change, Resend, See all
+ *   destructive  outline and label in the alert colour                      Remove hotel
  *
- * Every variant carries a 1px stroke (transparent on the fills), so all of them stand the same size
- * and the focus border shows. Disabled is one look for every variant: transparent, dashed pearl 26%,
- * pearl 45% label. The hover and pressed tints are compound variants of the enabled state, so a
- * disabled button never lights up under the pointer. Icon-only buttons are circles.
+ * Every variant carries the 1.5 line (transparent on the fills), so all of them stand the same size.
+ * Disabled is one look for every variant, a dashed line and muted text, and the label says what would
+ * open it: "Go live opens at 10 of 10". Icon-only buttons are circles.
  *
  * The website (plain DOM) uses the same recipes on a <button> or an <a>, which is why the base
  * carries `flex`:
@@ -30,64 +31,84 @@ const glass = glassRecipes.base;
  */
 export const buttonStyles = variants(
   [
-    "flex flex-row items-center justify-center gap-2 rounded-full border py-2",
+    "flex flex-row items-center justify-center gap-2 rounded-full border-1.5 border-transparent py-2",
     "web:transition-colors web:duration-base web:motion-reduce:transition-none",
     focusRingStyles,
   ],
   {
     variants: {
       variant: {
-        primary: "border-transparent bg-brand",
-        secondary: "border-primary/40 bg-transparent",
-        highlight: "border-transparent bg-highlight",
-        glass: `${glass.stroke} ${glass.fill}`,
-        ghost: "border-transparent bg-transparent",
-        destructive: "border-brand/50 bg-transparent",
+        primary: "bg-brand",
+        secondary: "border-strong bg-transparent",
+        highlight: "bg-highlight-deep",
+        here: "bg-highlight",
+        // Their own scope comes with their fill, below: a disabled one has neither.
+        ink: "",
+        night: "",
+        paper: "",
+        ghost: "bg-transparent",
+        link: "bg-transparent",
+        destructive: "border-alert bg-transparent",
       },
-      // The 44px minimum target in every size; `sm` only tightens the padding and the type.
       size: {
-        sm: "min-h-touch px-5",
-        md: "min-h-touch px-6",
-        lg: "min-h-12 px-7",
+        sm: "min-h-touch px-4.5",
+        md: "min-h-13 px-5",
+        lg: "min-h-14 px-7",
       },
       fullWidth: { true: "self-stretch", false: "self-start" },
       iconOnly: { true: "px-0", false: "" },
-      disabled: { true: "border-dashed border-primary/26 bg-transparent", false: "" },
+      disabled: { true: "border-2 border-dashed border-field-edge bg-transparent", false: "" },
     },
     compoundVariants: [
       {
         variant: "primary",
         disabled: false,
-        className: "active:bg-brand/85 web:hover:bg-brand/85",
+        className: "active:bg-brand/85 web:hover:bg-brand/90",
       },
       {
-        variant: "secondary",
+        variant: ["secondary", "ghost"],
         disabled: false,
         className: "active:bg-primary/12 web:hover:bg-primary/8",
       },
       {
         variant: "highlight",
         disabled: false,
-        className: "active:bg-highlight/85 web:hover:bg-highlight/85",
+        className: "active:bg-highlight-deep/85 web:hover:bg-highlight-deep/90",
       },
       {
-        variant: "glass",
+        variant: "here",
         disabled: false,
-        className: `${glass.webRim} active:bg-surface/70 web:hover:border-primary/24`,
+        className: "active:bg-highlight/85 web:hover:bg-highlight/90",
       },
       {
-        variant: "ghost",
+        variant: "ink",
         disabled: false,
-        className: "active:bg-primary/12 web:hover:bg-primary/8",
+        className: "on-night bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
+      },
+      {
+        variant: "night",
+        disabled: false,
+        className:
+          "on-night bg-surface-elevated active:bg-surface-inset web:hover:bg-surface-inset",
+      },
+      {
+        variant: "paper",
+        disabled: false,
+        className: "on-paper bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
       },
       {
         variant: "destructive",
         disabled: false,
-        className: "active:bg-brand/14 web:hover:bg-brand/8",
+        className: "active:bg-alert/14 web:hover:bg-alert/8",
       },
+      // In a line of words: the target is 44 tall, the words stand flush with what is around them.
+      { variant: "link", className: "px-0" },
+      { variant: "link", disabled: false, className: "active:opacity-70 web:hover:opacity-80" },
+      { variant: "link", disabled: true, className: "border-1.5 border-transparent" },
       // Icon-only: a circle as tall as the size.
-      { iconOnly: true, size: ["sm", "md"], className: "h-touch w-touch" },
-      { iconOnly: true, size: "lg", className: "h-12 w-12" },
+      { iconOnly: true, size: "sm", className: "h-touch w-touch" },
+      { iconOnly: true, size: "md", className: "h-13 w-13" },
+      { iconOnly: true, size: "lg", className: "h-14 w-14" },
     ],
     defaultVariants: {
       variant: "primary",
@@ -107,16 +128,20 @@ export type ButtonSize = NonNullable<ButtonStyleProps["size"]>;
 export const buttonLabelTone = {
   primary: "onBrand",
   secondary: "primary",
-  highlight: "onHighlight",
-  glass: "primary",
+  highlight: "onHighlightDeep",
+  here: "onHighlight",
+  ink: "primary",
+  night: "primary",
+  paper: "primary",
   ghost: "primary",
-  destructive: "brand",
+  link: "accent",
+  destructive: "alert",
 } as const satisfies Record<ButtonVariant, TextTone & IconTone>;
 
 const LABEL_SIZE = {
-  sm: "text-sm",
-  md: "text-base",
-  lg: "text-lg",
+  sm: "text-md lg:text-md",
+  md: "text-base lg:text-base",
+  lg: "text-lg lg:text-lg",
 } as const satisfies Record<ButtonSize, string>;
 
 export interface ButtonLabelStyleProps {
@@ -126,8 +151,8 @@ export interface ButtonLabelStyleProps {
 }
 
 /**
- * The label's classes: Manrope 700 at 13 (sm), 15 (md) or 16 (lg) in the variant's ink, pearl 45%
- * when disabled. Built from the Text styles, so the website's <span> and the Button's Text match.
+ * The label's classes: Manrope 700 at 15 (sm), 16 (md) or 17 (lg) in the variant's ink, muted when
+ * disabled. Built from the Text styles, so the website's <span> and the Button's Text match.
  *
  *   <span className={buttonLabelStyles({ variant: "highlight", size: "lg" })}>Approve version 3</span>
  */
@@ -136,15 +161,16 @@ export function buttonLabelStyles({
   size = "md",
   disabled = false,
 }: ButtonLabelStyleProps = {}): string {
-  const tone = disabled ? "disabled" : buttonLabelTone[variant];
+  const tone = disabled ? "muted" : buttonLabelTone[variant];
   return cn(
-    textStyles({ variant: "label", tone, weight: "bold", align: "center" }),
+    textStyles({ variant: "label", tone, align: "center" }),
     LABEL_SIZE[size],
+    variant === "link" && !disabled && "underline",
   );
 }
 
-/** Icons beside a label follow the type (16, or 20 on lg); an icon-only circle carries 20 or 24. */
+/** Icons beside a label are 16 on `sm`, 20 above it; an icon-only circle carries 20 or 24. */
 export function buttonIconSize(size: ButtonSize, iconOnly: boolean): IconSize {
   if (iconOnly) return size === "lg" ? "lg" : "md";
-  return size === "lg" ? "md" : "sm";
+  return size === "sm" ? "sm" : "md";
 }

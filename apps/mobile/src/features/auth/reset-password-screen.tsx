@@ -4,32 +4,16 @@ import { SIGN_IN_ERRORS } from "@ampm/core";
 import { useResetPassword } from "@ampm/api-client";
 import { Button, SignInLayout, Stack, Text } from "@ampm/ui";
 
-import { SignInHero } from "./sign-in-hero";
-import { NewPasswordForm } from "./staff-sign-in-forms";
+import { MIN_PASSWORD_LENGTH, NewPasswordForm } from "./new-password-form";
 
-function ResetForm({ token }: { readonly token: string | undefined }) {
+function ResetForm({
+  token,
+  reset,
+}: {
+  readonly token: string;
+  readonly reset: ReturnType<typeof useResetPassword>;
+}) {
   const router = useRouter();
-  const reset = useResetPassword();
-  if (!token) {
-    return (
-      <Text variant="body">
-        This reset link is incomplete. Open the link from your email again.
-      </Text>
-    );
-  }
-  if (reset.isSuccess) {
-    return (
-      <Stack gap={4}>
-        <Text variant="body">
-          Your password is changed and every session was signed out. Sign in with the new password
-          and your authenticator code.
-        </Text>
-        <Button fullWidth onPress={() => router.replace("/sign-in")}>
-          Go to sign-in
-        </Button>
-      </Stack>
-    );
-  }
   const expired = reset.isError && reset.error.message === SIGN_IN_ERRORS.invalidResetLink;
   return (
     <Stack gap={4}>
@@ -37,16 +21,45 @@ function ResetForm({ token }: { readonly token: string | undefined }) {
         onSubmit={(password) => reset.mutate({ token, password })}
         pending={reset.isPending}
         errorText={reset.isError ? reset.error.message : undefined}
-        cta="Change password"
+        cta="Save my password"
       />
+      <Text tone="muted">
+        You’ll be signed out everywhere. Your authenticator app stays as it is.
+      </Text>
       {expired ? (
-        <Button variant="ghost" onPress={() => router.replace("/forgot-password")}>
+        <Button variant="link" size="sm" onPress={() => router.replace("/forgot-password")}>
           Send me a new link
         </Button>
       ) : null}
     </Stack>
   );
 }
+
+/** The way on once the password is changed: it signs nobody in, so it leads back to the sign-in. */
+function SignInAgain() {
+  const router = useRouter();
+  return (
+    <Button fullWidth size="lg" onPress={() => router.replace("/sign-in")}>
+      Go to sign-in
+    </Button>
+  );
+}
+
+const HEADINGS = {
+  form: {
+    title: "Choose a new password",
+    subtitle: `At least ${MIN_PASSWORD_LENGTH} letters or numbers. Three random words work well.`,
+  },
+  done: {
+    title: "Your password is changed",
+    subtitle:
+      "Every session was signed out. Sign in with the new password and your authenticator code.",
+  },
+  noToken: {
+    title: "This link is incomplete",
+    subtitle: "Open the link from your email again.",
+  },
+} as const;
 
 /**
  * Choosing a new staff password from the emailed link (`/reset-password?token=…`, D-142). The link works
@@ -55,14 +68,11 @@ function ResetForm({ token }: { readonly token: string | undefined }) {
  *   <ResetPasswordScreen token={token} />
  */
 export function ResetPasswordScreen({ token }: { readonly token: string | undefined }) {
+  const reset = useResetPassword();
+  const step = !token ? "noToken" : reset.isSuccess ? "done" : "form";
   return (
-    <SignInLayout
-      testID="reset-password"
-      brand={<Text variant="wordmark">AMPM</Text>}
-      hero={<SignInHero subtitle="Choose a new password for your AMPM account." />}
-      cardTitle="New password"
-      card={<ResetForm token={token} />}
-      footer="Each link works once"
-    />
+    <SignInLayout testID="reset-password" audience="team" {...HEADINGS[step]}>
+      {token && step === "form" ? <ResetForm token={token} reset={reset} /> : <SignInAgain />}
+    </SignInLayout>
   );
 }

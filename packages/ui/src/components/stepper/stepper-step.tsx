@@ -5,10 +5,12 @@ import { cn } from "../../lib/cn";
 import { Icon } from "../icon";
 import { Text } from "../text";
 import {
+  stepBarStyles,
   stepConnectorStyles,
   stepCurrentDotStyles,
   stepLabelTone,
   stepMarkerStyles,
+  stepNumberStyles,
   type StepConnectorState,
   type StepState,
 } from "./stepper.styles";
@@ -16,6 +18,8 @@ import {
 /** What one step draws, worked out by the Stepper from its position and `current`. */
 export interface StepView {
   readonly key: string;
+  /** Its place in the order, from 1: the `inline` marker shows it until the step is done. */
+  readonly number: number;
   readonly label: string;
   readonly detail: string | undefined;
   readonly content: ReactNode;
@@ -28,6 +32,8 @@ export interface StepView {
   readonly before: StepConnectorState;
   readonly after: StepConnectorState;
   readonly isLast: boolean;
+  /** Off for `bars` too many to name under each: the label is then only spoken. */
+  readonly isLabelled: boolean;
   readonly testID: string | undefined;
 }
 
@@ -119,12 +125,70 @@ export function VerticalStep({ step }: { step: StepView }) {
         <View
           accessible
           accessibilityLabel={step.spoken}
-          className="flex min-h-5.5 flex-col justify-center gap-0.5"
+          className="flex min-h-6 flex-col justify-center gap-0.5"
         >
           <StepText step={step} centred={false} />
         </View>
         {step.content}
       </View>
+    </View>
+  );
+}
+
+/**
+ * One of a few steps on one line, over a form that is filled in page by page (setting up an account):
+ * a tick or the step's number, then its name.
+ */
+export function InlineStep({ step }: { step: StepView }) {
+  return (
+    <View
+      role="listitem"
+      accessible
+      accessibilityLabel={step.spoken}
+      className="flex flex-row items-center gap-1.5 md:gap-2"
+      testID={step.testID}
+    >
+      <View className={stepMarkerStyles({ size: "lg", state: step.state })}>
+        {step.state === "done" ? (
+          <Icon name="check" size="sm" tone="onHighlight" />
+        ) : (
+          <Text variant="label" tone="inherit" className={stepNumberStyles({ state: step.state })}>
+            {step.number}
+          </Text>
+        )}
+      </View>
+      <Text variant="label" weight="bold" tone={step.state === "upcoming" ? "muted" : "primary"}>
+        {step.label}
+      </Text>
+      <Text className="native:hidden web:sr-only">{`, ${step.stateWord}`}</Text>
+    </View>
+  );
+}
+
+/** One step as a length of bar with its name under it, for a record's progress in a list (Portal-Enquiries). */
+export function BarStep({ step }: { step: StepView }) {
+  const isCurrent = step.state === "current";
+  return (
+    <View
+      role="listitem"
+      accessible
+      accessibilityLabel={step.spoken}
+      className="flex min-w-0 flex-1 flex-col gap-1.5"
+      testID={step.testID}
+    >
+      <View className={stepBarStyles({ state: step.state })} />
+      {step.isLabelled ? (
+        <Text
+          variant="caption"
+          weight={isCurrent ? "extrabold" : "semibold"}
+          tone={step.state === "upcoming" ? "muted" : "primary"}
+        >
+          {step.label}
+        </Text>
+      ) : (
+        <Text className="native:hidden web:sr-only">{step.label}</Text>
+      )}
+      <Text className="native:hidden web:sr-only">{`, ${step.stateWord}`}</Text>
     </View>
   );
 }

@@ -6,10 +6,11 @@ import {
   type HotelFormMeUpdateRequest,
   type HotelFormPerson,
 } from "@ampm/core";
-import { cn, flatTintStyles, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 import { SelectField, TextField } from "@ampm/web-forms";
 
 import { detailsFromPerson, type DetailsErrors } from "./details.form";
+import { formCardStyles } from "./form-card.styles";
 import { FormButton, WaitButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { meChangeStep, type PersonFields } from "./person.form";
@@ -139,20 +140,17 @@ function EditForm({ edit }: { readonly edit: ReturnType<typeof useEdit> }) {
 export function YourDetails({ person, canEdit, onSave }: YourDetailsProps) {
   const edit = useEdit(person, onSave);
   return (
-    <section
-      aria-labelledby="hf-your-details"
-      className={cn(flatTintStyles, "flex flex-col gap-3 rounded p-4")}
-    >
-      <h2 id="hf-your-details" className={textStyles({ variant: "label", tone: "primary" })}>
+    <section aria-labelledby="hf-your-details" className={cn(formCardStyles, "gap-3.5")}>
+      <h2 id="hf-your-details" className={textStyles({ variant: "heading" })}>
         {COPY.detailsHeading}
       </h2>
       {edit.fields === null ? (
         <>
-          <p className={textStyles({ variant: "body", tone: "body" })}>
-            {`${person.fullName} · ${person.designation}`}
+          <p className={cn(textStyles({ tone: "body" }), "break-words")}>
+            {`${person.fullName}, ${person.designation}`}
           </p>
           {canEdit ? (
-            <FormButton variant="secondary" onClick={edit.start}>
+            <FormButton variant="secondary" size="sm" onClick={edit.start}>
               {COPY.edit}
             </FormButton>
           ) : null}

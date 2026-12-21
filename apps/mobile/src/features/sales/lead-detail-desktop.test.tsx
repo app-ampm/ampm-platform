@@ -20,7 +20,7 @@ jest.mock("expo-router", () => ({
 /**
  * The window, as a store its readers subscribe to: a resize re-renders exactly the components that read
  * the width, as React Native's own hook does (a plain mock would let React Compiler skip the re-render).
- * Its width picks the layout: one column below 1024, T3's two columns from there.
+ * Its width picks the layout: one column below 1024, Admin-Lead's two columns from there.
  */
 const mockWindow = { width: 1440, listeners: new Set<() => void>() };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
@@ -59,69 +59,57 @@ async function renderDetail(fetchImpl: FetchFn): Promise<void> {
   await renderWithApi(<LeadDetailScreen leadId={LEAD_ID} />, fetchImpl);
 }
 
-/** The composition's direction: T3's columns side by side, or stacked. */
+/** The composition's direction: its columns side by side, or stacked. */
 const direction = (): string => String(screen.getByTestId("lead-columns").props.className);
 
 /** The lead's panels in reading order. */
 const panelOrder = (): unknown[] =>
   screen
-    .getAllByTestId(/^lead-(activity|demo|invite|manage|contact)$/)
+    .getAllByTestId(/^lead-(activity|questionnaire|demo|manage|contact)$/)
     .map((panel) => panel.props.testID);
 
 beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("LeadDetailScreen layout (T3)", () => {
-  it("stacks the actions first below 1024: demo, invite, manage, contact, then the activity", async () => {
+describe("LeadDetailScreen layout (Admin-Lead)", () => {
+  it("stacks what happened first below 1024, then the demo, the contact and who looks after it", async () => {
     mockWindow.width = 900;
     await renderDetail(leadDetailFetch(leadFixture()));
     await screen.findByTestId("lead-contact");
-    expect(screen.getByTestId("lead-columns").props.className).toContain("flex-col");
-    expect(panelOrder()).toEqual([
-      "lead-demo",
-      "lead-invite",
-      "lead-manage",
-      "lead-contact",
-      "lead-activity",
-    ]);
+    expect(direction()).toContain("flex-col");
+    expect(panelOrder()).toEqual(["lead-activity", "lead-demo", "lead-contact", "lead-manage"]);
   });
 
-  it("sets the activity, filling its column, beside the side panels from 1024", async () => {
+  it("sets what happened beside the demo, the contact and the owner from 1024", async () => {
     await renderDetail(leadDetailFetch(leadFixture()));
     await screen.findByTestId("lead-contact");
     const columns = screen.getByTestId("lead-columns");
     expect(columns.props.className).toContain("flex-row");
-    const [main, side] = columns.children as unknown as Parameters<typeof within>[0][];
-    expect(within(main).getByTestId("lead-activity").props.className).toEqual(
-      expect.stringContaining("flex-1"),
-    );
+    const [main] = columns.children as unknown as Parameters<typeof within>[0][];
+    expect(within(main).getByTestId("lead-activity")).toBeOnTheScreen();
     expect(
-      within(side)
-        .getAllByTestId(/^lead-(demo|invite|manage|contact)$/)
+      within(screen.getByTestId("lead-side"))
+        .getAllByTestId(/^lead-(demo|manage|contact)$/)
         .map((panel) => panel.props.testID),
-    ).toEqual(["lead-demo", "lead-invite", "lead-manage", "lead-contact"]);
+    ).toEqual(["lead-demo", "lead-contact", "lead-manage"]);
   });
 
-  it("puts Log activity and Advance in the record header, glass beside the one gold action", async () => {
+  it("puts the next stage beside the stages, and only the invitation in gold in the header", async () => {
     await renderDetail(leadDetailFetch(OWNED));
-    // Settled: the timeline has loaded and /me says the signed-in rep owns the lead.
-    expect(await screen.findByText("No activity logged yet.")).toBeOnTheScreen();
     expect(await screen.findByTestId("lead-unassign")).toBeOnTheScreen();
+    const stages = within(screen.getByTestId("lead-stages"));
+    expect(stages.getByRole("button", { name: "Move to introduced" })).toBeOnTheScreen();
     const header = within(screen.getByTestId("lead-header"));
-    expect(header.getByRole("button", { name: "Log activity" })).toBeOnTheScreen();
-    expect(header.getByRole("button", { name: "Advance to Introduction shared" })).toBeTruthy();
-    expect(header.queryByText("Create account and invite")).toBeNull();
+    expect(header.getByRole("button", { name: "Invite to subscribe" })).toBeOnTheScreen();
     expect(
-      within(screen.getByTestId("lead-invite")).getByRole("button", {
-        name: "Create account and invite",
-      }),
+      within(screen.getByTestId("lead-activity")).getByRole("button", { name: "Add a note" }),
     ).toBeOnTheScreen();
   });
 });
 
 describe("LeadDetailScreen across 1024", () => {
-  it("keeps the log-activity sheet open with its draft when the window narrows and widens", async () => {
+  it("keeps the note sheet open with its draft when the window narrows and widens", async () => {
     const bodies: unknown[] = [];
     const activities = (init: RequestInit | undefined) => {
       if (init?.method !== "POST") return ok({ items: [] });
@@ -130,27 +118,28 @@ describe("LeadDetailScreen across 1024", () => {
     };
     await renderDetail(leadDetailFetch(OWNED, { [ACTIVITIES_PATH]: activities }));
     await fireEvent.press(await screen.findByTestId("lead-activity-add"));
-    await fireEvent.press(await screen.findByText("WhatsApp"));
-    await fireEvent.changeText(screen.getByTestId("activity-summary"), "Sent the shortlist");
+    const sheet = within(await screen.findByTestId("lead-activity-sheet"));
+    await fireEvent.press(sheet.getByText("WhatsApp"));
+    await fireEvent.changeText(screen.getByTestId("activity-summary"), "Sent three hotels");
     // The columns swap places but stay the same instances: moved, never remounted.
     const activity = screen.getByTestId("lead-activity");
     const side = screen.getByTestId("lead-side");
     expect(direction()).toContain("flex-row");
     await resizeTo(900);
     expect(direction()).toContain("flex-col");
-    expect(panelOrder().at(-1)).toBe("lead-activity");
+    expect(panelOrder()[0]).toBe("lead-activity");
     expect(screen.getByTestId("lead-activity")).toBe(activity);
     expect(screen.getByTestId("lead-side")).toBe(side);
-    expect(screen.getByTestId("activity-summary")).toHaveDisplayValue("Sent the shortlist");
+    expect(screen.getByTestId("activity-summary")).toHaveDisplayValue("Sent three hotels");
     await resizeTo(1440);
     expect(direction()).toContain("flex-row");
     expect(panelOrder()[0]).toBe("lead-activity");
     expect(screen.getByTestId("lead-activity")).toBe(activity);
     expect(screen.getByTestId("lead-side")).toBe(side);
-    expect(screen.getByTestId("activity-summary")).toHaveDisplayValue("Sent the shortlist");
+    expect(screen.getByTestId("activity-summary")).toHaveDisplayValue("Sent three hotels");
     await fireEvent.press(screen.getByTestId("lead-activity-submit"));
-    expect(await screen.findByText("Activity logged")).toBeOnTheScreen();
-    expect(bodies).toEqual([{ activityType: "whatsapp", summary: "Sent the shortlist" }]);
+    expect(await screen.findByText("Note added")).toBeOnTheScreen();
+    expect(bodies).toEqual([{ activityType: "whatsapp", summary: "Sent three hotels" }]);
   });
 
   it("keeps the close-lead sheet and its typed reason across 1024", async () => {

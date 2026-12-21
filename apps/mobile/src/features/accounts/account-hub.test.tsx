@@ -163,7 +163,7 @@ describe("the client hub (TW-13)", () => {
     ]);
   });
 
-  it("adds a contact and sends the portal invite with it", async () => {
+  it("adds a contact and sends the invitation with it", async () => {
     const sent: Sent[] = [];
     await renderHub(sent);
     await fireEvent.press(await screen.findByTestId("contact-add"));
@@ -180,9 +180,9 @@ describe("the client hub (TW-13)", () => {
     });
   });
 
-  it("keeps a portal user's sign-in email and offers no removal", async () => {
+  it("keeps the email someone signs in with and offers no removal", async () => {
     await renderHub();
-    await fireEvent.press(await screen.findByLabelText("Edit Priya Sharma"));
+    await fireEvent.press(await screen.findByLabelText(/^Edit Priya Sharma/));
     expect(await screen.findByTestId("contact-email")).toBeDisabled();
     expect(screen.getByTestId("contact-has-login")).toBeOnTheScreen();
     expect(screen.queryByTestId("contact-remove")).toBeNull();
@@ -191,7 +191,7 @@ describe("the client hub (TW-13)", () => {
   it("hands Sales a test build's invite link for a contact with a login", async () => {
     const sent: Sent[] = [];
     await renderHub(sent);
-    await fireEvent.press(await screen.findByLabelText("Edit Priya Sharma"));
+    await fireEvent.press(await screen.findByLabelText(/^Edit Priya Sharma/));
     expect(screen.queryByTestId("contact-invite-link-url")).toBeNull();
     await fireEvent.press(await screen.findByTestId("contact-get-invite-link"));
     expect(await screen.findByText(INVITE_LINK)).toBeOnTheScreen();
@@ -201,24 +201,24 @@ describe("the client hub (TW-13)", () => {
 
   it("offers no invite link to a contact without a login", async () => {
     await renderHub();
-    await fireEvent.press(await screen.findByLabelText("Edit Anil Sharma"));
+    await fireEvent.press(await screen.findByLabelText(/^Edit Anil Sharma/));
     expect(await screen.findByTestId("contact-send-invite")).toBeOnTheScreen();
     expect(screen.queryByTestId("contact-invite-link")).toBeNull();
   });
 
-  it("invites an existing contact to the portal", async () => {
+  it("invites an existing contact to sign in", async () => {
     const sent: Sent[] = [];
     await renderHub(sent);
-    await fireEvent.press(await screen.findByLabelText("Edit Anil Sharma"));
+    await fireEvent.press(await screen.findByLabelText(/^Edit Anil Sharma/));
     await fireEvent.press(await screen.findByTestId("contact-send-invite"));
-    expect(await screen.findByText("Portal invite sent")).toBeOnTheScreen();
+    expect(await screen.findByText("Invitation sent")).toBeOnTheScreen();
     expect(sent).toEqual([{ method: "POST", path: "invite", body: undefined }]);
   });
 
   it("removes a contact without a login after confirming", async () => {
     const sent: Sent[] = [];
     await renderHub(sent);
-    await fireEvent.press(await screen.findByLabelText("Edit Anil Sharma"));
+    await fireEvent.press(await screen.findByLabelText(/^Edit Anil Sharma/));
     await fireEvent.press(await screen.findByTestId("contact-remove"));
     await fireEvent.press(await screen.findByTestId("remove-contact-confirm"));
     expect(await screen.findByText("Contact removed")).toBeOnTheScreen();
@@ -240,7 +240,7 @@ describe("the client hub (TW-13)", () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(screen.queryByTestId("account-edit-details")).toBeNull();
     expect(screen.queryByTestId("contact-add")).toBeNull();
-    expect(screen.queryByLabelText("Edit Anil Sharma")).toBeNull();
+    expect(screen.queryByLabelText(/^Edit Anil Sharma/)).toBeNull();
     // §7: the Hotel team sends an enquiry for a client (D-229).
     expect(screen.getByTestId("enquiry-new")).toBeOnTheScreen();
   });

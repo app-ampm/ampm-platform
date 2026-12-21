@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { useStaffDestinations } from "@ampm/api-client";
-import { hotelStaffFreshness, hotelStatus, type HotelStaffFreshness } from "@ampm/core";
-import { Button, Row, Select, Stack, Text } from "@ampm/ui";
+import { hotelStatus, type HotelStaffFreshness } from "@ampm/core";
+import { Button, FilterChip, Row, Select, Stack, Text } from "@ampm/ui";
 
 import {
   ANY,
   catalogueFilterCount,
   FRESHNESS_LABELS,
-  NO_CATALOGUE_FILTERS,
+  FRESHNESS_ORDER,
   STATUS_LABELS,
   type CatalogueFilters,
 } from "./hotel-catalogue-filters";
@@ -19,37 +19,43 @@ export interface HotelCatalogueFilterRowProps {
   readonly onChange: (filters: CatalogueFilters) => void;
   readonly freshness: HotelStaffFreshness | null;
   readonly onFreshness: (freshness: HotelStaffFreshness | null) => void;
+  /** How many hotels have old rates, for that chip; undefined when the reader's dashboard has no count. */
+  readonly oldRates?: number | undefined;
+  readonly onClear: () => void;
 }
 
 function Slot({ children }: { readonly children: ReactNode }) {
-  return <View className="min-w-40 flex-1 md:w-48 md:flex-none">{children}</View>;
+  return <View className="min-w-40 flex-1 md:w-52 md:flex-none">{children}</View>;
 }
-
-const FRESHNESS_OPTIONS = [
-  { value: ANY, label: "Any freshness" },
-  ...hotelStaffFreshness.options.map((value) => ({ value, label: FRESHNESS_LABELS[value].label })),
-];
 
 const STATUS_OPTIONS = [
   { value: ANY, label: "Every status" },
   ...hotelStatus.options.map((value) => ({ value, label: STATUS_LABELS[value] })),
 ];
 
-function FreshnessPicker({ freshness, onFreshness }: HotelCatalogueFilterRowProps) {
+type ChipsProps = Pick<HotelCatalogueFilterRowProps, "freshness" | "onFreshness" | "oldRates">;
+
+/** How well a hotel's facts are kept: one chip each, the chosen one in cream. */
+function FreshnessChips({ freshness, onFreshness, oldRates }: ChipsProps) {
   return (
-    <Slot>
-      <Select
-        label="Freshness"
-        value={freshness ?? ANY}
-        options={FRESHNESS_OPTIONS}
-        onChange={(value) => {
-          const parsed = hotelStaffFreshness.safeParse(value);
-          onFreshness(parsed.success ? parsed.data : null);
-        }}
-        sheetTitle="Freshness"
-        testID="hotels-filter-freshness"
+    <Row gap={2} wrap testID="hotels-freshness">
+      <FilterChip
+        label="All"
+        selected={freshness === null}
+        onPress={() => onFreshness(null)}
+        testID="hotels-freshness-any"
       />
-    </Slot>
+      {FRESHNESS_ORDER.map((value) => (
+        <FilterChip
+          key={value}
+          label={FRESHNESS_LABELS[value].label}
+          count={value === "stale" ? oldRates : undefined}
+          selected={freshness === value}
+          onPress={() => onFreshness(value)}
+          testID={`hotels-freshness-${value}`}
+        />
+      ))}
+    </Row>
   );
 }
 
@@ -87,32 +93,32 @@ function StatusPicker({ filters, onChange }: HotelCatalogueFilterRowProps) {
 }
 
 /**
- * The catalogue's filters (TW-21): freshness, destination and status, then Clear filters while any is
- * set, and under them what the chosen freshness means.
+ * The catalogue's filters (Admin-Hotels, TW-21): a chip for how well the hotels are kept, with what the
+ * chosen one means under them, then destination and status, and Clear while any is set.
+ *
+ *   <HotelCatalogueFilterRow filters={filters} onChange={setFilters} freshness={null}
+ *     onFreshness={setFreshness} onClear={clear} />
  */
 export function HotelCatalogueFilterRow(props: HotelCatalogueFilterRowProps) {
-  const count = catalogueFilterCount(props.filters, props.freshness);
-  const clear = (): void => {
-    props.onChange(NO_CATALOGUE_FILTERS);
-    props.onFreshness(null);
-  };
+  const { filters, freshness, onClear } = props;
+  const count = catalogueFilterCount({ ...filters, words: "" }, freshness);
   return (
-    <Stack gap={2} testID="hotels-filter-row">
+    <Stack gap={3} testID="hotels-filter-row">
+      <FreshnessChips {...props} />
+      {freshness ? (
+        <Text tone="muted" testID="hotels-freshness-note">
+          {FRESHNESS_LABELS[freshness].note}
+        </Text>
+      ) : null}
       <Row gap={3} align="end" wrap>
-        <FreshnessPicker {...props} />
         <DestinationPicker {...props} />
         <StatusPicker {...props} />
         {count > 0 ? (
-          <Button variant="ghost" size="sm" icon="x" onPress={clear} testID="hotels-filter-clear">
+          <Button variant="ghost" size="sm" icon="x" onPress={onClear} testID="hotels-filter-clear">
             Clear filters
           </Button>
         ) : null}
       </Row>
-      {props.freshness ? (
-        <Text variant="bodySmall" tone="muted" testID="hotels-freshness-note">
-          {FRESHNESS_LABELS[props.freshness].note}
-        </Text>
-      ) : null}
     </Stack>
   );
 }

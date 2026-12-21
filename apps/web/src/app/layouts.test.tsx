@@ -9,7 +9,7 @@ vi.mock("./fonts", () => ({ fontVariables: "font-variables" }));
 
 /*
  * The site's frame and the root document are apart (D-189 §8): the root layout is the document alone,
- * so a section of the site with a frame of its own (the hotel form) gets no top bar, footer or chat pill;
+ * so a section of the site with a frame of its own (the hotel form) gets no top bar and no footer;
  * the marketing pages take theirs from the (site) group's layout.
  */
 describe("root layout", () => {
@@ -29,7 +29,6 @@ describe("root layout", () => {
   it("draws no chrome of its own", () => {
     expect(html).not.toContain("<header");
     expect(html).not.toContain("<footer");
-    expect(html).not.toContain('href="/contact#chat"');
   });
 });
 
@@ -45,10 +44,6 @@ describe("the site's layout", () => {
     expect(html).toContain("<header");
     expect(html).toMatch(/<main id="main"[^>]*><p>Page<\/p><\/main>/);
     expect(html).toContain("<footer");
-  });
-
-  it("floats the chat pill over the page", () => {
-    expect(html).toContain('href="/contact#chat"');
   });
 
   it("loads no visit counter while it is off, the default (D-243)", () => {

@@ -1,5 +1,6 @@
 import { hotelInfoRequestQueryKey } from "@ampm/api-client";
 import type * as UiModule from "@ampm/ui";
+import { uiCopy } from "@ampm/ui";
 
 import { act, fireEvent, screen, waitFor } from "../../test/render";
 import {
@@ -70,7 +71,7 @@ describe("RequestDetailSheet", () => {
     );
     expect(reads.count).toBe(2);
     expect(screen.getByTestId("request-actions")).toBeOnTheScreen();
-    expect(screen.queryByText("Something went wrong")).toBeNull();
+    expect(screen.queryByText(uiCopy.error.title)).toBeNull();
   });
 
   it("keeps a link just reissued when the refetch that follows the reissue fails", async () => {
@@ -84,13 +85,13 @@ describe("RequestDetailSheet", () => {
     );
     expect(reads.count).toBeGreaterThan(1);
     expect(screen.getByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText("Shown only now")).toBeOnTheScreen();
+    expect(screen.getByText("You see this link only now")).toBeOnTheScreen();
   });
 
   it("says why the request did not load when there is none to show", async () => {
     const fetch = routedFetch({ [REQUEST]: () => failure("internal", 500) });
     await renderWithApi(sheet, fetch);
-    expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
+    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
     expect(screen.queryByTestId("request-actions")).toBeNull();
   });
 });

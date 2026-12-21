@@ -10,15 +10,22 @@ import {
   visibilityTone,
 } from "./media.format";
 
-/** A photo or video's scan, who-can-see-it and rights, as chips that wrap. */
+/**
+ * Who can see a photo or video and whether AMPM may use it, as chips that wrap; its virus check too while
+ * that is not done, since a file that passed needs no chip.
+ *
+ *   <MediaChips media={media} />
+ */
 export function MediaChips({ media }: { readonly media: MediaAssetView }) {
   return (
-    <Row gap={1} wrap>
-      <StatusChip
-        label={scanStatusLabel(media.scanStatus)}
-        tone={scanStatusTone(media.scanStatus)}
-        size="sm"
-      />
+    <Row gap={1.5} wrap>
+      {media.scanStatus === "clean" ? null : (
+        <StatusChip
+          label={scanStatusLabel(media.scanStatus)}
+          tone={scanStatusTone(media.scanStatus)}
+          size="sm"
+        />
+      )}
       <StatusChip
         label={visibilityLabel(media.visibility)}
         tone={visibilityTone(media.visibility)}

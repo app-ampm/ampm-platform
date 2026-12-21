@@ -140,7 +140,7 @@ Visibility (`.claude/rules/security.md`): budget, locations, date options and ro
 
 ## 6. UI changes
 
-Client form (`apps/mobile/src/features/consultancy/…`, web via Expo web export, **Peacock Night** — read `docs/design/peacock-night.md`):
+Client form (`apps/mobile/src/features/consultancy/…`, web via Expo web export, **Festival Night** — read `docs/design/festival-night.md`):
 
 - **Budget** — an optional "approximate budget" range (two amount fields, INR), using the shared money input and tokens.
 - **Preferred locations** — a multi-select checklist of published destinations (reuse the Module C destination list already in `apps/mobile/src/features/hotels/`); shown when no hotel is pre-selected, optional when a hotel is.

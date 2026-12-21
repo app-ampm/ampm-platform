@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 
-import { Button, Columns, Screen, ScreenHeader, Sheet, useLayoutAt } from "@ampm/ui";
+import { Screen, useBreakpoint, useLayoutAt } from "@ampm/ui";
 
 import { useChatThread } from "@/features/chat/use-chat-thread";
 
-import { ConsoleClientPanel } from "./console-client-panel";
-import { ConsoleConversation } from "./console-conversation";
-import { ConsoleQueue } from "./console-queue";
-import { ConsoleComposer } from "./console-thread";
+import { ConsoleClientPanel, ConsoleClientSheet } from "./console-client-panel";
+import { ConsoleComposer } from "./console-composer";
+import { DeskConversation, PageConversation } from "./console-conversation";
+import { ConsoleColumn, ConsoleFrame } from "./console-frame";
 import { consoleHref, type ConsoleView } from "./console.format";
 
 interface ScreenProps {
@@ -16,95 +16,77 @@ interface ScreenProps {
   readonly view: ConsoleView;
 }
 
-/** The open conversation's column; keyed by the conversation, so a draft never carries to the next. */
-function DesktopConversation({ conversationId }: { readonly conversationId: string }) {
+/** The open chat and who the client is: a column from 1280, a sheet behind a button below that. */
+function DeskChat({ conversationId }: Pick<ScreenProps, "conversationId">) {
   const thread = useChatThread(conversationId);
-  return <ConsoleConversation conversationId={conversationId} thread={thread} withComposer />;
-}
-
-/** From 1024: the queue, the conversation with its composer, and the client panel, side by side. */
-function DesktopConsole({ conversationId, view }: ScreenProps) {
-  const router = useRouter();
+  const hasColumn = useBreakpoint().atLeast("xl");
+  const [showClient, setShowClient] = useState(false);
   return (
-    <Screen width="wide" scroll={false}>
-      <Columns ratios={[1, 1.6, 0.8]} gap={3.5} className="flex-1" testID="console-columns">
-        <ConsoleQueue
-          view={view}
-          openId={conversationId}
-          onOpen={(id) => router.setParams({ id })}
-          inPanel
+    <>
+      <DeskConversation
+        conversationId={conversationId}
+        thread={thread}
+        onShowClient={hasColumn ? undefined : () => setShowClient(true)}
+      />
+      {hasColumn ? (
+        <ConsoleColumn>
+          <ConsoleClientPanel thread={thread} look="cards" />
+        </ConsoleColumn>
+      ) : (
+        <ConsoleClientSheet
+          thread={thread}
+          open={showClient}
+          onClose={() => setShowClient(false)}
         />
-        <DesktopConversation key={conversationId} conversationId={conversationId} />
-        <ConsoleClientPanel
-          conversationId={conversationId}
-          onOpenEnquiry={(id) => router.push(`/enquiries/${id}`)}
-        />
-      </Columns>
-    </Screen>
+      )}
+    </>
   );
 }
 
-/** The page's header: back to the queue (with its view), and the client panel's sheet. */
-function PhoneHeader({
-  view,
-  onShowClient,
-}: {
-  readonly view: ConsoleView;
-  readonly onShowClient: () => void;
-}) {
+/** From 1024: the queue, the chat and the client side by side (Admin-Inbox). */
+function DeskConsole({ conversationId, view }: ScreenProps) {
   const router = useRouter();
   return (
-    <ScreenHeader
-      title="Conversation"
-      onBack={() => router.dismissTo(consoleHref(view))}
-      backLabel="Back to live chat"
-      actions={
-        <Button variant="glass" size="sm" onPress={onShowClient} testID="console-show-client">
-          Client
-        </Button>
-      }
-    />
+    <ConsoleFrame view={view} openId={conversationId} onOpen={(id) => router.setParams({ id })}>
+      {/* Keyed by the conversation, so a draft never carries to the next. */}
+      <DeskChat key={conversationId} conversationId={conversationId} />
+    </ConsoleFrame>
   );
 }
 
-/** A phone or a tablet: the conversation's page, the composer in the footer, the client panel in a sheet. */
+/** A phone or a tablet (Team-Chat): the chat has the page, the answer its paper footer. */
 function PhoneConsole({ conversationId, view }: ScreenProps) {
   const router = useRouter();
   const thread = useChatThread(conversationId);
   const [showClient, setShowClient] = useState(false);
-  const loaded = thread.conversation.isSuccess;
   return (
     <Screen
       width="wide"
       scroll={false}
-      header={<PhoneHeader view={view} onShowClient={() => setShowClient(true)} />}
-      footer={loaded ? <ConsoleComposer thread={thread} /> : undefined}
+      footerTone="paper"
+      footer={thread.conversation.isSuccess ? <ConsoleComposer thread={thread} /> : undefined}
     >
-      <ConsoleConversation conversationId={conversationId} thread={thread} withComposer={false} />
-      <Sheet
-        open={showClient}
-        onClose={() => setShowClient(false)}
-        title="Client"
-        testID="console-client-sheet"
-      >
-        <ConsoleClientPanel
-          conversationId={conversationId}
-          onOpenEnquiry={(id) => router.push(`/enquiries/${id}`)}
-        />
-      </Sheet>
+      <PageConversation
+        conversationId={conversationId}
+        thread={thread}
+        onBack={() => router.dismissTo(consoleHref(view))}
+        onShowClient={() => setShowClient(true)}
+      />
+      <ConsoleClientSheet thread={thread} open={showClient} onClose={() => setShowClient(false)} />
     </Screen>
   );
 }
 
 /**
- * One conversation in TW-98 (W4 slice 4d, D-223), at `/chat/[id]`: read and reply, with canned replies,
- * assign or transfer, close, and the client's context beside it. Choosing another conversation in the
- * desktop's queue changes the address in place, so Back leaves the console rather than walking it.
+ * One chat of the team's inbox (Admin-Inbox, Team-Chat; W4 slice 4d, D-223), at `/chat/[id]`: read and
+ * answer, with saved replies, take it or hand it over, close it, and who the client is beside it.
+ * Choosing another in the desk's queue changes the address in place, so Back leaves the inbox rather
+ * than walking it.
  */
 export function ChatConversationScreen(props: ScreenProps) {
   const isSplit = useLayoutAt("lg");
   return isSplit ? (
-    <DesktopConsole {...props} />
+    <DeskConsole {...props} />
   ) : (
     <PhoneConsole key={props.conversationId} {...props} />
   );

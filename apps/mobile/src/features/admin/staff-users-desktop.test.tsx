@@ -2,6 +2,7 @@ import type * as ReactModule from "react";
 
 import type { StaffUserView } from "@ampm/core";
 
+import { setToday } from "../../test/clock";
 import { act, fireEvent, screen, within } from "../../test/render";
 import { StaffUsersScreen } from "./staff-users-screen";
 import {
@@ -14,7 +15,7 @@ import {
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: mockPush }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: mockPush }),
 }));
 
 /**
@@ -69,25 +70,28 @@ async function renderDirectory(): Promise<void> {
 }
 
 beforeEach(() => {
+  setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 1440;
   mockPush.mockClear();
 });
 
 describe("StaffUsersScreen from 768", () => {
-  it("sets the directory as a table on glass: name, email, roles, status, authenticator, sign-in", async () => {
+  it("sets the team as a table: the person, their role, when they were last here, their code", async () => {
     await renderDirectory();
     const table = await screen.findByTestId("staff-users-table");
     expect(screen.queryByTestId("staff-users-list")).toBeNull();
-    for (const header of ["Name", "Email", "Roles", "Status", "Authenticator", "Last sign-in"]) {
+    for (const header of ["Person", "Role", "Last here", "Sign-in code"]) {
       expect(within(table).getByText(header)).toBeOnTheScreen();
     }
     const imran = within(table).getByLabelText(
-      "Imran Qureshi: Sales / Relationship Manager, Disabled",
+      "Imran Qureshi: Sales / Relationship Manager, Turned off",
     );
     expect(within(imran).getByText("imran@example.com")).toBeOnTheScreen();
-    expect(within(imran).getByText("Disabled")).toBeOnTheScreen();
-    expect(within(imran).getByText("No authenticator")).toBeOnTheScreen();
-    expect(within(imran).getByText("Never")).toBeOnTheScreen();
+    expect(within(imran).getByText("Turned off")).toBeOnTheScreen();
+    expect(within(imran).getByText("No")).toBeOnTheScreen();
+    const eva = within(table).getByLabelText("Eva Menon: Super Admin, Active");
+    expect(within(eva).getByText("2 Nov, 14:00")).toBeOnTheScreen();
+    expect(within(eva).getByText("Yes")).toBeOnTheScreen();
   });
 
   it("opens a person's record from their row", async () => {
@@ -99,17 +103,23 @@ describe("StaffUsersScreen from 768", () => {
     });
   });
 
-  it("leaves the header's right to the section strip and puts Invite above the table", async () => {
+  it("puts the search and the one invite button in the header, and no way back while the menu is open", async () => {
     await renderDirectory();
     await screen.findByTestId("staff-users-table");
-    expect(
-      within(screen.getByTestId("staff-users-header")).queryByTestId("invite-staff-open"),
-    ).toBeNull();
+    const header = within(screen.getByTestId("staff-users-header"));
+    expect(header.getByTestId("invite-staff-open")).toBeOnTheScreen();
+    expect(header.getByTestId("staff-users-search")).toBeOnTheScreen();
     expect(screen.getAllByTestId("invite-staff-open")).toHaveLength(1);
-    expect(screen.getByRole("tab", { name: "Users" })).toBeSelected();
+    expect(screen.queryByRole("button", { name: "All settings" })).toBeNull();
   });
 
-  it("keeps the phone's rows, with Invite beside the title, below 768", async () => {
+  it("offers the way back to the settings where the menu is folded to icons", async () => {
+    mockWindow.width = 1024;
+    await renderDirectory();
+    expect(await screen.findByRole("button", { name: "All settings" })).toBeOnTheScreen();
+  });
+
+  it("keeps the phone's rows below 768", async () => {
     mockWindow.width = 390;
     await renderDirectory();
     expect(await screen.findByTestId("staff-users-list")).toBeOnTheScreen();

@@ -13,7 +13,6 @@
     "@expo/ui": "~58.0.29",
     "@tanstack/react-query": "catalog:",
     "expo": "~58.0.26",
-    "expo-blur": "~58.0.6",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.21",
     "expo-device": "~58.0.5",

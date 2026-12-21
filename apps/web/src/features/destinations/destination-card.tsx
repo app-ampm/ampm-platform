@@ -1,49 +1,67 @@
 import Link from "next/link";
 
 import type { PublicDestinationCard } from "@ampm/core";
-import { cardStyles, cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { cn, focusRingStyles, sceneFor, textStyles } from "@ampm/ui/styles";
 
 import { PhotoPlaceholder } from "@/components/site";
 
-import { DESTINATIONS_COPY, destinationHref } from "./destinations-content";
+import { destinationHref } from "./destinations-content";
+
+export interface DestinationCardProps {
+  readonly destination: PublicDestinationCard;
+  /** The destination this page is about: its card is deep peacock, and says so to a screen reader. */
+  readonly isChosen?: boolean | undefined;
+}
+
+/** The name and its line. The name is underlined while the pointer is anywhere on the card. */
+function CardWords({ name, description }: Pick<PublicDestinationCard, "name" | "description">) {
+  return (
+    <div className="flex flex-col gap-1 px-3.5 pb-3.5 pt-2.5 md:gap-1.5 md:px-6 md:pb-6 md:pt-4.5">
+      <h3
+        className={cn(
+          textStyles({ variant: "heading" }),
+          "decoration-2 underline-offset-4 group-hover:underline md:text-3xl xl:text-4xl",
+        )}
+      >
+        {name}
+      </h3>
+      {description ? (
+        <p
+          className={cn(
+            textStyles({ variant: "bodySmall", weight: "semibold" }),
+            "line-clamp-2 md:text-base lg:text-base",
+          )}
+        >
+          {description}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 /**
- * One destination in the grid (W4): a glass card (radius 28, 10 inside) holding the photo placeholder
- * and, under it, the name in Gilda with the region on its right and the first lines of what the place
- * gives a wedding. The whole card opens the destination's page.
+ * A destination: its drawing, its name and a line on what the place gives a wedding. The whole card
+ * opens the destination's page. It stands on a paper band, so the focus ring is the band's midnight one.
  */
-export function DestinationCard({ destination }: { readonly destination: PublicDestinationCard }) {
+export function DestinationCard({ destination, isChosen = false }: DestinationCardProps) {
   return (
     <Link
       href={destinationHref(destination.slug)}
-      aria-label={DESTINATIONS_COPY.open(destination.name)}
-      className={cn(
-        cardStyles({ padding: "none" }),
-        focusRingStyles,
-        "h-full gap-1 rounded-2xl p-2.5 transition-colors hover:border-brand/70 md:rounded-2xl",
-      )}
+      aria-current={isChosen ? "page" : undefined}
+      className={cn(focusRingStyles, "group block h-full rounded-xl md:rounded-2xl")}
     >
-      <PhotoPlaceholder
-        label={DESTINATIONS_COPY.photo(destination.name)}
-        className="h-48 rounded md:h-56 md:rounded"
-      />
-      <div className="flex flex-col gap-1.5 px-3.5 pb-3.5 pt-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className={cn(textStyles({ variant: "heading" }), "md:text-3xl")}>
-            {destination.name}
-          </h2>
-          {destination.region ? (
-            <p className={textStyles({ variant: "eyebrow", tone: "muted" })}>
-              {destination.region}
-            </p>
-          ) : null}
-        </div>
-        {destination.description ? (
-          <p className={cn(textStyles({ variant: "bodySmall", tone: "body" }), "line-clamp-2")}>
-            {destination.description}
-          </p>
-        ) : null}
-      </div>
+      <article
+        className={cn(
+          isChosen ? "on-peacock bg-surface" : "bg-surface-elevated",
+          "flex h-full flex-col overflow-hidden rounded-xl md:rounded-2xl",
+        )}
+      >
+        <PhotoPlaceholder
+          scene={sceneFor(destination.name)}
+          className="h-32 w-full md:h-56 xl:h-72"
+        />
+        <CardWords name={destination.name} description={destination.description} />
+      </article>
     </Link>
   );
 }

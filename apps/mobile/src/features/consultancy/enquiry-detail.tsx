@@ -1,45 +1,155 @@
-import { useHotelEnquiry } from "@ampm/api-client";
-import { Card, QueryErrorState } from "@ampm/ui";
+import { useHotelProposals } from "@ampm/api-client";
+import type { HotelEnquiryClientDetailView, HotelProposalClientView } from "@ampm/core";
+import { Columns, SectionError, Skeleton, Stack } from "@ampm/ui";
 
-import { useGoToSignIn } from "@/navigation/sign-in";
+import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+import { KeepState } from "@/lib/kept-state";
+import { useWindowClass } from "@/navigation/use-window-class";
 
-import { EnquiryDetailLoading } from "./enquiry-detail-loading";
-import { EnquirySummary } from "./enquiry-summary";
-import { BARE_CARD, DETAIL_PANEL, useInDetailPanel } from "./enquiry-surface";
-import { RequestSections } from "./request-sections";
+import { EnquiryAbout } from "./enquiry-about";
+import { EnquiryActivity } from "./enquiry-activity";
+import { EnquiryAgreement } from "./enquiry-agreement";
+import { EnquiryDraftActions } from "./enquiry-draft-actions";
+import { EnquiryBubble, EnquiryMessageCard } from "./enquiry-message";
+import { EnquiryNoteSheet } from "./enquiry-note-sheet";
+import { EnquiryPicture } from "./enquiry-picture";
+import { EnquiryStanding, EnquiryStandingPaper } from "./enquiry-standing";
+import { EnquiryWithdraw } from "./enquiry-withdraw";
+import { enquiryLine } from "./enquiry.format";
+import { ProposalPaper } from "./proposal-paper";
+import { OtherVersions, ProposalChanges } from "./proposal-versions";
+import { versionsNewestFirst } from "./proposal.format";
+import { MilestonesSection, VisitsSection } from "./request-progress";
+import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useEnquiryNote } from "./use-enquiry-note";
 
-/**
- * One enquiry and everything hanging off it: its summary, then the agreement, proposals, visits,
- * milestones, activity and the withdraw action. On a phone and a tablet the sections stack 24 apart as
- * glass cards of their own; on a desktop they fold into D8's one glass panel, their cards flat on it.
- * Only the frame's props change between the two, never the elements, so what the client has under way
- * (a note being written, feedback typed, a withdraw being confirmed) survives the window crossing 1024.
- * The live-chat thread and composer D8 draws in the panel are not built (B24).
- */
-export function EnquiryDetail({ enquiryId }: { readonly enquiryId: string }) {
-  const enquiry = useHotelEnquiry(enquiryId);
-  const inPanel = useInDetailPanel();
-  const goToSignIn = useGoToSignIn();
-  if (enquiry.isPending) return <EnquiryDetailLoading />;
-  if (enquiry.isError)
+interface DetailProps {
+  readonly enquiry: HotelEnquiryClientDetailView;
+}
+
+type Proposals = ReturnType<typeof useHotelProposals>;
+
+interface RecordsProps extends DetailProps {
+  readonly onEditNote: () => void;
+}
+
+interface PageProps extends RecordsProps {
+  readonly proposals: Proposals;
+  readonly versions: readonly HotelProposalClientView[];
+}
+
+function ProposalOrState({ proposals, versions, enquiry }: PageProps) {
+  const { isWide } = useWindowClass();
+  const [proposal] = versions;
+  // A phone says where it stands above everything else.
+  const standing = isWide ? <EnquiryStandingPaper enquiry={enquiry} /> : null;
+  if (proposals.isPending)
+    return <Skeleton className="h-64 w-full rounded-xl md:rounded-3xl" testID="proposal-loading" />;
+  if (proposals.isError)
     return (
-      <QueryErrorState
-        error={enquiry.error}
-        onRetry={() => void enquiry.refetch()}
-        onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view this request" }}
-        notFound={{ title: "Request not found" }}
-      />
+      <>
+        <SectionError
+          title="We couldn’t load the proposal"
+          error={proposals.error}
+          onRetry={() => void proposals.refetch()}
+        />
+        {standing}
+      </>
     );
+  if (proposal) return <ProposalPaper key={proposal.id} proposal={proposal} />;
+  return standing;
+}
+
+/** What is told, read and followed, in one order at every width. */
+function Records({ enquiry, onEditNote }: RecordsProps) {
   return (
-    <Card
-      padding="none"
-      tone={inPanel ? "glass" : "flat"}
-      className={inPanel ? DETAIL_PANEL : `${BARE_CARD} gap-6`}
-      testID={inPanel ? "request-detail-panel" : undefined}
-    >
-      <EnquirySummary enquiry={enquiry.data} />
-      <RequestSections enquiry={enquiry.data} />
-    </Card>
+    <>
+      <VisitsSection enquiryId={enquiry.id} />
+      <MilestonesSection enquiryId={enquiry.id} />
+      <EnquiryAbout enquiry={enquiry} onEditNote={onEditNote} />
+      <EnquiryActivity events={enquiry.events} />
+    </>
+  );
+}
+
+function Changes({ versions }: Pick<PageProps, "versions">) {
+  const [proposal] = versions;
+  return proposal ? <ProposalChanges proposal={proposal} versions={versions} /> : null;
+}
+
+function Earlier({ versions }: Pick<PageProps, "versions">) {
+  const [proposal] = versions;
+  return proposal ? <OtherVersions proposal={proposal} versions={versions} /> : null;
+}
+
+/** App-Enquiry: one column, the proposal and the answer to it right under where it stands. */
+function PhonePage(props: PageProps) {
+  const { enquiry, versions, onEditNote } = props;
+  return (
+    <Stack gap={4}>
+      <EnquiryStanding enquiry={enquiry} />
+      <EnquiryBubble events={enquiry.events} />
+      <ProposalOrState {...props} />
+      <Changes versions={versions} />
+      <EnquiryAgreement enquiryId={enquiry.id} />
+      <Records enquiry={enquiry} onEditNote={onEditNote} />
+      <Earlier versions={versions} />
+      <AskAmpmButton about={{ enquiryId: enquiry.id }} label="Ask AMPM something" />
+      <EnquiryWithdraw enquiry={enquiry} />
+    </Stack>
+  );
+}
+
+/** Portal-Enquiry: the hotel and what is known at the left, the proposal and the answer at the right. */
+function DeskPage(props: PageProps) {
+  const { enquiry, versions, onEditNote } = props;
+  const hotel = useEnquiryHotel(enquiry.hotelId);
+  return (
+    <Columns ratios={[1.2, 1]} gap={5.5} align="start">
+      <Stack gap={5}>
+        <EnquiryPicture {...hotel} line={enquiryLine(enquiry, new Date())} />
+        <EnquiryMessageCard enquiryId={enquiry.id} events={enquiry.events} />
+        <Changes versions={versions} />
+        <Records enquiry={enquiry} onEditNote={onEditNote} />
+      </Stack>
+      <Stack gap={5}>
+        <ProposalOrState {...props} />
+        <EnquiryAgreement enquiryId={enquiry.id} />
+        <Earlier versions={versions} />
+        <EnquiryWithdraw enquiry={enquiry} />
+      </Stack>
+    </Columns>
+  );
+}
+
+/** A draft has not reached AMPM: only what it says so far, and finishing or discarding it. */
+function DraftPage({ enquiry, onEditNote }: RecordsProps) {
+  return (
+    <Stack gap={4}>
+      <EnquiryDraftActions enquiry={enquiry} />
+      <EnquiryAbout enquiry={enquiry} onEditNote={onEditNote} />
+    </Stack>
+  );
+}
+
+function SentPage({ enquiry, onEditNote }: RecordsProps) {
+  const { isWide } = useWindowClass();
+  const proposals = useHotelProposals(enquiry.id);
+  const versions = versionsNewestFirst(proposals.data?.items ?? []);
+  const Page = isWide ? DeskPage : PhonePage;
+  return (
+    <Page enquiry={enquiry} proposals={proposals} versions={versions} onEditNote={onEditNote} />
+  );
+}
+
+/** One enquiry and everything that hangs off it, once it has loaded. */
+export function EnquiryDetail({ enquiry }: DetailProps) {
+  const note = useEnquiryNote(enquiry);
+  const Page = enquiry.status === "draft" ? DraftPage : SentPage;
+  return (
+    <KeepState>
+      <Page enquiry={enquiry} onEditNote={note.open} />
+      <EnquiryNoteSheet enquiry={enquiry} note={note} />
+    </KeepState>
   );
 }

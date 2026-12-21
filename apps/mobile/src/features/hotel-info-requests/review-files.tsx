@@ -1,6 +1,8 @@
 import { useHotelInfoRequestFileLink } from "@ampm/api-client";
 import { HOTEL_FORM_FILE_COPY, type HotelInfoRequestSubmissionView } from "@ampm/core";
-import { Card, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { OpenLinkButton, type LinkMint } from "../hotels-admin/open-link-button";
 import { fileFacts, fileGroupsOf, opensFileInBrowser } from "./review-files.format";
@@ -12,17 +14,13 @@ function FileRow({ file, link }: { readonly file: SubmissionFile; readonly link:
   return (
     <Row gap={3} justify="between" align="center" wrap testID="review-file">
       <Stack gap={1} className="min-w-0 flex-1">
-        <Text variant="label">{file.name}</Text>
-        {file.caption ? (
-          <Text variant="bodySmall" tone="body">
-            {file.caption}
-          </Text>
-        ) : null}
-        <Text variant="caption" tone="muted">
+        <Text weight="extrabold">{file.name}</Text>
+        {file.caption ? <Text>{file.caption}</Text> : null}
+        <Text tone="muted" className="text-md">
           {fileFacts(file)}
         </Text>
         {file.isRemoved ? (
-          <StatusChip label="Removed from the form since" tone="neutral" size="sm" />
+          <StatusChip label="They took this out later" tone="neutral" size="sm" />
         ) : null}
       </Stack>
       <OpenLinkButton
@@ -65,9 +63,8 @@ export function ReviewFiles({ requestId, submission }: ReviewFilesProps) {
   const groups = fileGroupsOf(submission.files, submission.answers);
   if (groups.length === 0) return null;
   return (
-    <Card tone="flat" testID="review-files">
+    <Panel title={HOTEL_FORM_FILE_COPY.filesHeading} testID="review-files">
       <Stack gap={4}>
-        <Text variant="heading">{HOTEL_FORM_FILE_COPY.filesHeading}</Text>
         {groups.map((group) => (
           <Stack key={group.key} gap={3}>
             <Text variant="subheading">{group.heading}</Text>
@@ -77,6 +74,6 @@ export function ReviewFiles({ requestId, submission }: ReviewFilesProps) {
           </Stack>
         ))}
       </Stack>
-    </Card>
+    </Panel>
   );
 }

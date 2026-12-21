@@ -11,6 +11,7 @@ import {
 import type { ChoiceOption } from "./choice-segments";
 import { FieldMessage } from "./field-message";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 import { TextField } from "./text-field";
 
 /** The Other chip, and the words it asks for once chosen. */
@@ -79,8 +80,8 @@ interface ChipProps {
 }
 
 /**
- * One chip: a toggle button that is the 44px target, the 38px pill inside it (the kit's FilterChip
- * nested in its target), with the gold ring when the button has keyboard focus.
+ * One chip: a toggle button that is the 44px target, the pill inside it (the kit's FilterChip nested in
+ * its target, a tick before the word while it is chosen), with the focus ring on keyboard focus.
  */
 function Chip({ option, isChosen, describedBy, onPress, onBlur, buttonRef }: ChipProps) {
   const isReadOnly = useIsReadOnly();
@@ -96,8 +97,11 @@ function Chip({ option, isChosen, describedBy, onPress, onBlur, buttonRef }: Chi
         disabled={isReadOnly || undefined}
         className="group -my-1 flex cursor-pointer py-1 outline-none"
       >
-        <span className={filterChipStyles({ selected: isChosen, nested: true })}>
-          <span className={filterChipLabelStyles({ selected: isChosen })}>{option.label}</span>
+        <span className={filterChipStyles({ kind: "filter", selected: isChosen, nested: true })}>
+          {isChosen ? <SiteIcon name="check" className="size-4 text-highlight-ink" /> : null}
+          <span className={filterChipLabelStyles({ kind: "filter", selected: isChosen })}>
+            {option.label}
+          </span>
         </span>
       </button>
     </li>

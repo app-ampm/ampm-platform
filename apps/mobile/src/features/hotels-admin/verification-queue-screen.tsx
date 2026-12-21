@@ -9,49 +9,44 @@ import {
 } from "@ampm/api-client";
 import type { VerificationQueueItem } from "@ampm/core";
 import {
-  Card,
+  Columns,
   DataTable,
   EmptyState,
   LoadMore,
   QueryErrorState,
   Screen,
   ScreenHeader,
-  Skeleton,
   Stack,
-  Text,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
+import { QueueFirstCard } from "./queue-first-card";
 import { RecordVerificationsSheet, type RecordTarget } from "./record-verifications-sheet";
-import { VERIFICATION_QUEUE_COLUMNS } from "./verification-queue.columns";
-import { hotelQueueRows, queueRowSummary } from "./verification-queue.format";
+import { TableCard, TableLoading } from "./table-card";
 import { VerificationQueueFilterRow } from "./verification-queue-filters";
+import { useQueueColumns } from "./verification-queue.columns";
+import {
+  hotelQueueRows,
+  queueNote,
+  queueRowSummary,
+  queueTitle,
+} from "./verification-queue.format";
 
-function QueueLoading() {
-  return (
-    <Stack gap={2} testID="queue-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
-  );
-}
-
-/** Nothing to re-check: the default list says the window, Show all says none recorded. */
+/** Nothing waits: the default list says the window, Show all says none was ever recorded. */
 function QueueEmpty({
-  all,
+  isAll,
   dueSoonDays,
 }: {
-  readonly all: boolean;
-  readonly dueSoonDays?: number;
+  readonly isAll: boolean;
+  readonly dueSoonDays: number | undefined;
 }) {
-  if (all) {
+  if (isAll) {
     return (
       <EmptyState
-        icon="check-circle"
-        title="No verifications yet"
-        description="Verifications recorded for active hotels appear here."
+        title="No checks yet"
+        description="Each time the team checks a hotel, it shows here."
         testID="queue-none"
       />
     );
@@ -59,8 +54,8 @@ function QueueEmpty({
   return (
     <EmptyState
       icon="check-circle"
-      title="Nothing to re-check"
-      description={`No field group is stale or due within ${dueSoonDays ?? 30} days.`}
+      title="Nothing is old"
+      description={`Nothing turns old within ${dueSoonDays ?? 30} days either.`}
       testID="queue-clear"
     />
   );
@@ -68,58 +63,71 @@ function QueueEmpty({
 
 interface BodyProps {
   readonly queue: VerificationQueueResult;
-  readonly all: boolean;
+  readonly isAll: boolean;
+  readonly canRecord: boolean;
   readonly onPress: (item: VerificationQueueItem) => void;
 }
 
-function QueueBody({ queue, all, onPress }: BodyProps) {
+/** The rows, with the hotel to start with beside them for the roles that record checks. */
+function QueueBody({ queue, isAll, canRecord, onPress }: BodyProps) {
+  const columns = useQueueColumns();
   const goToSignIn = useGoToSignIn();
-  if (queue.isPending) return <QueueLoading />;
+  if (queue.isPending) return <TableLoading testID="queue-loading" />;
   if (queue.isError) {
     return <QueryErrorState error={queue.error} onRetry={queue.refetch} onSignIn={goToSignIn} />;
   }
-  if (queue.items.length === 0) return <QueueEmpty all={all} dueSoonDays={queue.dueSoonDays} />;
+  const [first] = queue.items;
+  if (!first) return <QueueEmpty isAll={isAll} dueSoonDays={queue.dueSoonDays} />;
   return (
-    <Stack gap={4}>
-      <Card padding="sm" className="lg:px-6" testID="queue-table">
-        <DataTable
-          columns={VERIFICATION_QUEUE_COLUMNS}
-          rows={queue.items}
-          keyExtractor={(item) => item.id}
-          onRowPress={onPress}
-          rowAccessibilityLabel={queueRowSummary}
+    <Columns ratios={[2.3, 1]} gap={4.5} align="start">
+      <Stack key="main" gap={4}>
+        <TableCard testID="queue-table">
+          <DataTable
+            columns={columns}
+            rows={queue.items}
+            keyExtractor={(item) => item.id}
+            onRowPress={onPress}
+            rowAccessibilityLabel={queueRowSummary}
+          />
+        </TableCard>
+        <LoadMore
+          hasMore={queue.hasMore}
+          loading={queue.isLoadingMore}
+          failed={queue.loadMoreError}
+          onLoadMore={queue.loadMore}
+          testID="queue-load-more"
         />
-      </Card>
-      <LoadMore
-        hasMore={queue.hasMore}
-        loading={queue.isLoadingMore}
-        failed={queue.loadMoreError}
-        onLoadMore={queue.loadMore}
-        testID="queue-load-more"
-      />
-    </Stack>
+      </Stack>
+      {canRecord && !isAll ? (
+        <QueueFirstCard
+          key="side"
+          first={first}
+          items={queue.items}
+          onCheck={() => onPress(first)}
+        />
+      ) : null}
+    </Columns>
   );
 }
 
-/** What the list shows, in a line under the filters. */
-function QueueNote({ all, dueSoonDays }: { readonly all: boolean; readonly dueSoonDays?: number }) {
-  return (
-    <Text variant="bodySmall" tone="muted" testID="queue-note">
-      {all
-        ? "Every field group's latest verification for active hotels, soonest due first."
-        : `Field groups of active hotels that are stale or due within ${dueSoonDays ?? 30} days, soonest first.`}
-    </Text>
-  );
-}
-
-function QueueHeader() {
+/** What the page holds as its title, and the way back while the menu's Hotels list is folded away. */
+function QueueHeader({
+  queue,
+  isAll,
+}: {
+  readonly queue: VerificationQueueResult;
+  readonly isAll: boolean;
+}) {
   const router = useRouter();
+  const { isRailExpanded } = useWindowClass();
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/hotels-admin"));
+  const count = queue.isPending || queue.isError ? null : queue.items.length;
   return (
     <ScreenHeader
-      eyebrow="Hotels"
-      title="Verification queue"
-      onBack={() => (router.canGoBack() ? router.back() : router.replace("/hotels-admin"))}
-      backLabel="Back to the hotel catalogue"
+      title={queueTitle({ count, hasMore: queue.hasMore, isAll })}
+      subtitle={queueNote(isAll, queue.dueSoonDays)}
+      onBack={isRailExpanded ? undefined : goBack}
+      backLabel="Back to hotels"
     />
   );
 }
@@ -129,10 +137,10 @@ export interface VerificationQueueScreenProps {
 }
 
 /**
- * What needs re-checking across hotels (TW-24; D-235): each active hotel's field groups that are stale or
- * due soon, soonest first, filtered by destination and field group, or every group with Show all. A row
- * opens the record sheet for its hotel, where several groups are recorded at once, for the roles that
- * record (HT, SA); for anyone else it opens the hotel. Gated server-side.
+ * What needs checking again across the hotels (Admin-Checks, TW-24; D-235): each active hotel's details
+ * that are old or soon will be, the oldest first, filtered by destination and by what is checked, or every
+ * check with Show all. A row opens the record sheet for its hotel, where several things are marked at
+ * once, for the roles that record (HT, SA); for anyone else it opens the hotel. Gated server-side.
  *
  *   <VerificationQueueScreen tabBar={<AppTabBar />} />
  */
@@ -142,7 +150,7 @@ export function VerificationQueueScreen({ tabBar }: VerificationQueueScreenProps
   const [target, setTarget] = useState<RecordTarget | null>(null);
   const queue = useVerificationQueue(filters);
   const canRecord = useStaffAccess().can("hotels.verifications.create");
-  const all = filters.all === "true";
+  const isAll = filters.all === "true";
   const openHotel = (hotelId: string): void => {
     setTarget(null);
     router.push({ pathname: "/hotels-admin/[hotelId]", params: { hotelId } });
@@ -152,11 +160,10 @@ export function VerificationQueueScreen({ tabBar }: VerificationQueueScreenProps
     setTarget({ hotelId: item.hotelId, hotelName: item.hotelName, group: item.fieldGroup });
   };
   return (
-    <Screen width="wide" tabBar={tabBar} header={<QueueHeader />}>
-      <Stack gap={4}>
+    <Screen width="wide" tabBar={tabBar} header={<QueueHeader queue={queue} isAll={isAll} />}>
+      <Stack gap={4.5}>
         <VerificationQueueFilterRow filters={filters} onChange={setFilters} />
-        <QueueNote all={all} dueSoonDays={queue.dueSoonDays} />
-        <QueueBody queue={queue} all={all} onPress={onPress} />
+        <QueueBody queue={queue} isAll={isAll} canRecord={canRecord} onPress={onPress} />
       </Stack>
       <RecordVerificationsSheet
         target={target}

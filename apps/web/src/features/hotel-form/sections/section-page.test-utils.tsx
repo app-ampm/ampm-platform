@@ -124,11 +124,12 @@ export function leavePage(): void {
 
 /** The save line of the section on screen. */
 export const saveLine = () =>
-  shown.mounted?.host.querySelector('p[role="status"][aria-live="polite"]')?.textContent;
+  shown.mounted?.host.querySelector('#hf-save-line[role="status"][aria-live="polite"]')
+    ?.textContent;
 
 /** The words of the overview's row for a section, by its page's address. */
 export const rowOf = (key: string) =>
-  shown.mounted?.host.querySelector(`a[href="/hotel-form/sections/${key}"]`)?.textContent ?? "";
+  shown.mounted?.host.querySelector(`ol a[href="/hotel-form/sections/${key}"]`)?.textContent ?? "";
 
 /** Types into a field as a person does: the input event React listens for. */
 export async function type(id: string, text: string): Promise<void> {

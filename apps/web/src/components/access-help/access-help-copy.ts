@@ -2,11 +2,11 @@ import type { FormActionsCopy } from "../enquiry-fields";
 
 /** AUTH-04's words (D-230), pending the public site's i18n. */
 export const ACCESS_HELP_COPY = {
-  eyebrow: "Access help",
-  heading: "Can't sign in?",
-  emphasis: "We'll help.",
+  heading: "Can’t sign in? We’ll help.",
   lead: "Tell us who you are and what happens when you try. Someone from AMPM will reply by email.",
-  note: "AMPM creates every account after we've spoken; this form does not create one.",
+  noteTitle: "No account yet?",
+  note: "AMPM creates every account after we’ve spoken; this form does not create one.",
+  backToSignIn: "Back to sign in",
   name: "Your name",
   email: "Email to reply to",
   emailPlaceholder: "you@example.com",
@@ -15,7 +15,7 @@ export const ACCESS_HELP_COPY = {
   privacy: "We use these details only to help you sign in.",
   privacyLink: "Privacy notice",
   newTab: "(opens in a new tab)",
-  thanksTitle: (first: string) => `Thank you, ${first}.`,
+  thanksTitle: (first: string) => `We’ve got it, ${first}. Thank you.`,
   received: "We have your message.",
   reachVia: {
     call: "Someone from AMPM will call you on",
@@ -24,8 +24,8 @@ export const ACCESS_HELP_COPY = {
   },
   purpose: "to help you sign in.",
   steps: [
-    "We read your message and check your access",
-    "We reply by email, with a fresh invitation if you need one",
+    { title: "We read your message and check your access" },
+    { title: "We reply by email", detail: "With a fresh invitation if you need one." },
   ],
   backHome: "Back to home",
 } as const;

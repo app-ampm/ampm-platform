@@ -3,86 +3,43 @@ import type { ReactNode } from "react";
 
 import { cn } from "@ampm/ui/styles";
 
-import { Eyebrow } from "./eyebrow";
 import { SectionHeading } from "./section-heading";
-import { standaloneLinkStyles } from "./site.styles";
-
-export interface SectionIntroAction {
-  readonly href: string;
-  /** With the arrow the design draws ("How it works →"). */
-  readonly label: string;
-}
+import { textLinkStyles } from "./site.styles";
 
 export interface SectionIntroProps {
-  /** The heading's words; a part only the desktop shows can sit in a `hidden md:inline` span. */
   readonly title: ReactNode;
-  /** The gold word at the end of the heading. */
-  readonly emphasis?: ReactNode;
-  readonly eyebrow?: string | undefined;
-  /** The heading's id, for the section's `aria-labelledby`. */
-  readonly headingId?: string | undefined;
-  /** A gold link at the far end of the row ("All destinations →"). */
-  readonly action?: SectionIntroAction | undefined;
-  /** The phone layout (W8) keeps only the heading: the eyebrow and the link show from a tablet. */
-  readonly compactOnPhone?: boolean | undefined;
-  readonly className?: string | undefined;
-}
-
-interface IntroActionProps {
-  readonly action: SectionIntroAction;
-  readonly compactOnPhone: boolean;
-}
-
-/** The gold link at the row's far end, kept on one line with its arrow. */
-function IntroAction({ action, compactOnPhone }: IntroActionProps) {
-  return (
-    <Link
-      href={action.href}
-      className={cn(
-        standaloneLinkStyles,
-        compactOnPhone && "hidden md:flex",
-        "shrink-0 whitespace-nowrap md:self-end",
-      )}
-    >
-      {action.label}
-    </Link>
-  );
+  /** The heading's id, for the band's `labelledBy`. */
+  readonly headingId: string;
+  /** The way on from this part of the page ("How it works"). */
+  readonly action: { readonly href: string; readonly label: string };
+  /** What the heading opens. The link stands beside the heading at a desk and below this on a phone. */
+  readonly children: ReactNode;
 }
 
 /**
- * The opening of a page section (W1): an eyebrow over a Gilda heading on the left and a gold link on
- * the right, the two aligned on their last line.
+ * A part of a page that leads to another: its heading, what it shows, and the link to the rest. The
+ * link comes last in the page's order, so a keyboard reaches it after the cards it sums up.
  *
- *   <SectionIntro eyebrow="Destinations" title="Where we plan" headingId="destinations-heading"
- *     action={{ href: "/destinations", label: "All destinations →" }} compactOnPhone />
+ *   <SectionIntro title="Where we plan" headingId="destinations-heading"
+ *     action={{ href: "/destinations", label: "All destinations" }}>…cards…</SectionIntro>
  */
-export function SectionIntro({
-  title,
-  emphasis,
-  eyebrow,
-  headingId,
-  action,
-  compactOnPhone = false,
-  className,
-}: SectionIntroProps) {
+export function SectionIntro({ title, headingId, action, children }: SectionIntroProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-12",
-        className,
-      )}
-    >
-      <div className="flex flex-col gap-3">
-        {eyebrow ? (
-          <Eyebrow size="md" className={cn(compactOnPhone && "hidden md:block")}>
-            {eyebrow}
-          </Eyebrow>
-        ) : null}
-        <SectionHeading id={headingId} emphasis={emphasis}>
-          {title}
-        </SectionHeading>
-      </div>
-      {action ? <IntroAction action={action} compactOnPhone={compactOnPhone} /> : null}
+    <div className="relative flex flex-col gap-6 md:gap-12">
+      <SectionHeading id={headingId} className="md:pr-64">
+        {title}
+      </SectionHeading>
+      {children}
+      <Link
+        href={action.href}
+        className={cn(
+          textLinkStyles(),
+          // Absolute from a tablet: level with the heading's foot, while the reading order stays.
+          "md:absolute md:right-0 md:top-3 xl:top-5",
+        )}
+      >
+        {action.label}
+      </Link>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { renderWithApi } from "../../test/api";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { ME_LOCKED, WEDDING, jsonResponse, portalApi, renderPortal } from "./portal.fixtures";
 import type * as RouterStub from "./portal.test-router";
+import { WeddingDetailsScreen } from "./wedding-details-screen";
 import { WeddingScreen } from "./wedding-screen";
 
 const mockPush = jest.fn();
@@ -52,13 +53,13 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
     const api = weddingApi(FROM_ENQUIRY);
     await renderPortal(api.fetchImpl);
     expect(await screen.findByTestId("wedding-form")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Your wedding, current step")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Opening your hotels, 0 of 3 done")).toBeOnTheScreen();
     expect(screen.queryByText("Pay ₹50,000")).toBeNull();
     // What the enquiry said is already filled in.
     expect(screen.getByDisplayValue("Udaipur")).toBeOnTheScreen();
     expect(screen.getByTestId("wedding-submit")).toBeDisabled();
     expect(screen.getByTestId("wedding-needed")).toHaveTextContent(
-      /the bride's name, the groom's name/,
+      /the bride’s name, the groom’s name/,
     );
 
     await fireEvent.changeText(screen.getByTestId("wedding-bride"), "Ananya");
@@ -78,25 +79,37 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
         contactPreference: "phone",
       },
     ]);
-    expect(screen.getByLabelText("Your wedding, done")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Opening your hotels, 1 of 3 done")).toBeOnTheScreen();
     expect(screen.getByText("Ananya & Rohan")).toBeOnTheScreen();
   });
 
   it("shows the confirmed details with the way to change them", async () => {
     await renderPortal(weddingApi(WEDDING).fetchImpl);
     expect(await screen.findByTestId("wedding-summary")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb 2027")).toBeOnTheScreen();
-    expect(screen.getByText("We'll reach you by WhatsApp")).toBeOnTheScreen();
+    expect(screen.getByText("12–14 Feb 2027, Udaipur")).toBeOnTheScreen();
+    expect(screen.getByText("We’ll reach you by WhatsApp")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("edit-wedding-link"));
-    expect(mockPush).toHaveBeenCalledWith("/portal/wedding");
+    expect(mockPush).toHaveBeenCalledWith("/portal/wedding/details");
   });
 
   it("saves a change on its own page and goes back", async () => {
     const api = weddingApi(WEDDING);
-    await renderWithApi(<WeddingScreen />, api.fetchImpl);
+    await renderWithApi(<WeddingDetailsScreen />, api.fetchImpl);
     await fireEvent.changeText(await screen.findByDisplayValue("Udaipur"), "Udaipur or Goa");
     await fireEvent.press(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
     expect(api.sent).toEqual([expect.objectContaining({ preferredLocations: "Udaipur or Goa" })]);
+  });
+});
+
+describe("the Wedding tab until AMPM is appointed (App-WeddingLocked)", () => {
+  it("shows what opens and takes a client to the chat to ask", async () => {
+    await renderWithApi(<WeddingScreen />, portalApi(ME_LOCKED));
+    expect(
+      screen.getByRole("header", { name: "This opens when AMPM plans your wedding" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Guests, rooms and travel")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Talk to AMPM about it" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/chat/new");
   });
 });

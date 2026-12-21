@@ -1,54 +1,68 @@
-import { cardStyles, cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
 
 import { SectionHeading } from "@/components/site";
 
 import { FAQ_ITEMS, type FaqItem } from "./how-it-works-content";
 import { FAQ_HEADING_ID } from "./how-it-works-ids";
-import { BODY_TEXT } from "./how-it-works.styles";
+
+const QUESTION = cn(textStyles({ variant: "heading" }), "text-balance");
+const ANSWER = cn(textStyles({ tone: "muted" }), "md:text-lg");
 
 /**
- * One question in a base glass panel: a native details and summary, so the keyboard (Tab, then Enter
- * or Space) and screen readers get the disclosure without script, with the browser's own marker.
- * It opens with the answer showing, as the mock draws every answer; from a tablet the question and
- * the answer sit side by side (the mock's 1fr / 1.4fr as halves) and a folded question takes the
- * full width. Browsers that cannot lay out a details element as a grid stack the two.
+ * One question on a phone: a native details and summary, so the keyboard (Tab, then Enter or Space) and
+ * screen readers get the disclosure without script. Closed, as the board has it.
  */
-function FaqQuestion({ item }: { readonly item: FaqItem }) {
+function FoldedQuestion({ item }: { readonly item: FaqItem }) {
   return (
-    <details
-      open
-      className={cn(
-        cardStyles({ padding: "none" }),
-        "group block px-5.5 py-3 md:grid md:grid-cols-2 md:gap-x-10 md:px-9 md:py-5",
-      )}
-    >
+    <details className="group border-t-1.5 border-subtle py-1.5">
       <summary
         className={cn(
-          textStyles({ variant: "heading" }),
-          "cursor-pointer rounded border border-transparent py-2.5 md:col-span-2 md:group-open:col-span-1",
-          "transition-colors duration-base hover:text-brand motion-reduce:transition-none",
-          // The browser's own disclosure marker, smaller and in pearl 58% beside the Gilda question.
-          "marker:text-sm marker:text-muted",
+          "flex min-h-12 cursor-pointer list-none items-center justify-between gap-2.5 rounded-sm",
           focusRingStyles,
         )}
       >
-        {item.question}
+        <h3 className={QUESTION}>{item.question}</h3>
+        <SiteIcon
+          name="chevron-down"
+          className="size-5 shrink-0 text-primary transition-transform duration-base group-open:rotate-180 motion-reduce:transition-none"
+        />
       </summary>
-      <p className={cn(BODY_TEXT, "pb-2.5 pt-1 md:py-2.5 md:text-lg")}>{item.answer}</p>
+      <p className={cn(ANSWER, "pb-3.5 pt-0.5")}>{item.answer}</p>
     </details>
   );
 }
 
-/** "Questions" (W2): three answers to what people ask before they subscribe. */
+/**
+ * "Questions people ask": the answers folded on a phone and all in view beside the heading from a
+ * tablet. The browser draws one of the two lists and hides the other from everyone, screen readers
+ * included.
+ */
 export function FaqSection() {
   return (
-    <section aria-labelledby={FAQ_HEADING_ID} className="flex flex-col gap-3 md:gap-3.5">
-      <SectionHeading id={FAQ_HEADING_ID} className="px-1.5 pb-2 md:px-0 md:pb-4.5">
-        Questions
+    <section
+      aria-labelledby={FAQ_HEADING_ID}
+      className="flex flex-col gap-4.5 lg:grid lg:grid-cols-5 lg:gap-16"
+    >
+      <SectionHeading id={FAQ_HEADING_ID} className="lg:col-span-2">
+        Questions people ask
       </SectionHeading>
-      {FAQ_ITEMS.map((item) => (
-        <FaqQuestion key={item.question} item={item} />
-      ))}
+      <div className="md:hidden">
+        {FAQ_ITEMS.map((item) => (
+          <FoldedQuestion key={item.question} item={item} />
+        ))}
+      </div>
+      <ul className="hidden flex-col md:flex lg:col-span-3">
+        {FAQ_ITEMS.map((item) => (
+          <li
+            key={item.question}
+            className="flex flex-col gap-2.5 border-t-1.5 border-subtle py-5.5"
+          >
+            <h3 className={QUESTION}>{item.question}</h3>
+            <p className={ANSWER}>{item.answer}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

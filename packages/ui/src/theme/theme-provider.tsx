@@ -17,7 +17,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export interface ThemeProviderProps {
   readonly children: ReactNode;
-  /** Initial preference. Peacock Night is dark only, so the default is dark and the schemes are identical. */
+  /** Initial preference. The design is on night only, so the default is dark and the schemes are identical. */
   readonly initialPreference?: ThemePreference;
   /** Called when the user changes the preference, so the app can store it. */
   readonly onPreferenceChange?: (preference: ThemePreference) => void;

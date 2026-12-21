@@ -1,16 +1,17 @@
+import { FactRows, type FactRow } from "@/components/fact-rows";
 import { useExportHotelIntakeContributor } from "@ampm/api-client";
-import { formatMoment, type HotelIntakeContributor } from "@ampm/core";
-import { Button, Callout, Sheet, Stack, useToast } from "@ampm/ui";
+import { formatDay, formatMoment, type HotelIntakeContributor } from "@ampm/core";
+import { Button, Callout, Sheet, Stack, StatusChip, useToast } from "@ampm/ui";
 
-import { Field } from "../admin/detail-field";
 import { downloadFile } from "../admin/download-file";
 import {
   contributorExportFilename,
   contributorName,
   contributorState,
   contributorStateLabel,
-  dayOrDash,
+  contributorStateTone,
   refusalMessage,
+  requestName,
 } from "./contributors.format";
 
 /** Export: everything held about the contributor, saved as JSON on the web; audited on the server. */
@@ -29,12 +30,12 @@ function useExportContributor(contributor: HotelIntakeContributor) {
         );
         toast.show(
           saved
-            ? { title: `Saved ${name}`, tone: "success" }
-            : { title: "Open the web workspace to save exports", tone: "warning" },
+            ? { title: "Downloaded", tone: "success" }
+            : { title: "Download this from the website version", tone: "warning" },
         );
       },
       onError: (error) =>
-        toast.show({ title: refusalMessage(error, "Could not export"), tone: "danger" }),
+        toast.show({ title: refusalMessage(error, "We couldn’t download it"), tone: "danger" }),
     });
   };
   return { run, pending: exportIt.isPending };
@@ -59,7 +60,7 @@ function ContributorActions({ contributor, onCorrect, onMask }: ActionsProps) {
         onPress={exportIt.run}
         testID="contributor-export"
       >
-        Export everything held
+        Download what we hold
       </Button>
       {masked ? null : (
         <>
@@ -70,7 +71,7 @@ function ContributorActions({ contributor, onCorrect, onMask }: ActionsProps) {
             onPress={onCorrect}
             testID="contributor-correct"
           >
-            Correct details
+            Put details right
           </Button>
           <Button
             variant="destructive"
@@ -79,7 +80,7 @@ function ContributorActions({ contributor, onCorrect, onMask }: ActionsProps) {
             onPress={onMask}
             testID="contributor-mask"
           >
-            Mask contributor
+            Clear their details
           </Button>
         </>
       )}
@@ -87,24 +88,32 @@ function ContributorActions({ contributor, onCorrect, onMask }: ActionsProps) {
   );
 }
 
-function ContributorFields({ contributor }: { readonly contributor: HotelIntakeContributor }) {
-  return (
-    <Stack gap={3}>
-      <Field label="Name" value={contributorName(contributor)} />
-      <Field label="Designation" value={contributor.designation || "—"} />
-      <Field label="Mobile" value={contributor.phone || "—"} />
-      <Field label="Hotel" value={contributor.hotelName} />
-      <Field
-        label="Request"
-        value={contributor.isTest ? `${contributor.reference} (test)` : contributor.reference}
-      />
-      <Field label="State" value={contributorStateLabel(contributorState(contributor))} />
-      <Field label="Code entered" value={formatMoment(contributor.codeEnteredAt)} />
-      <Field label="Last seen" value={dayOrDash(contributor.lastSeenAt)} />
-      <Field label="Removed" value={dayOrDash(contributor.removedAt)} />
-      <Field label="Masked" value={dayOrDash(contributor.maskedAt)} />
-    </Stack>
-  );
+const dayOf = (iso: string | null): string | null => (iso ? formatDay(iso) : null);
+
+function factsOf(contributor: HotelIntakeContributor): readonly FactRow[] {
+  const state = contributorState(contributor);
+  return [
+    { key: "job", label: "Job", value: contributor.designation || null },
+    { key: "mobile", label: "Mobile", value: contributor.phone || null },
+    {
+      key: "hotel",
+      label: "Hotel",
+      value: contributor.hotelName,
+      detail: requestName(contributor),
+      trailing: (
+        <StatusChip
+          label={contributorStateLabel(state)}
+          tone={contributorStateTone(state)}
+          size="sm"
+        />
+      ),
+    },
+    { key: "entered", label: "Began", value: formatMoment(contributor.codeEnteredAt) },
+    { key: "seen", label: "Last here", value: dayOf(contributor.lastSeenAt) },
+    ...(contributor.removedAt
+      ? [{ key: "removed", label: "Taken off", value: dayOf(contributor.removedAt) }]
+      : []),
+  ];
 }
 
 export interface ContributorDetailSheetProps {
@@ -115,9 +124,9 @@ export interface ContributorDetailSheetProps {
 }
 
 /**
- * One contributor's record for the Super Admin (Slice 14d, D-201): who they are, the request they
- * filled in, and the tool's actions: export everything held (audited), correct the details, or mask
- * them for good. A masked contributor can only be exported.
+ * One person who filled in a hotel's form (Slice 14d, D-201): who they are, the form, and what a Super
+ * Admin can do: download everything AMPM holds about them (kept in the history), put the details right,
+ * or clear them for good. Once cleared, only the download is left.
  *
  *   <ContributorDetailSheet contributor={selected} onClose={close} onCorrect={…} onMask={…} />
  */
@@ -131,7 +140,7 @@ export function ContributorDetailSheet({
     <Sheet
       open={contributor !== null}
       onClose={onClose}
-      title="Contributor"
+      title={contributor ? contributorName(contributor) : "Contributor"}
       size="full"
       footer={
         contributor ? (
@@ -143,11 +152,11 @@ export function ContributorDetailSheet({
       {contributor ? (
         <Stack gap={4}>
           {contributor.maskedAt ? (
-            <Callout kind="info" title="Masked" blur={false}>
-              Their details were cleared and cannot be brought back. The export shows what is left.
+            <Callout kind="info" title={`Cleared on ${formatDay(contributor.maskedAt)}`}>
+              Their details can’t be brought back. The download shows what is left.
             </Callout>
           ) : null}
-          <ContributorFields contributor={contributor} />
+          <FactRows items={factsOf(contributor)} />
         </Stack>
       ) : null}
     </Sheet>

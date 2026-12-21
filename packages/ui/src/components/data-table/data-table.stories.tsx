@@ -11,9 +11,9 @@ interface Event {
 }
 
 const EVENTS: Event[] = [
-  { id: "1", when: "5 NOV 2026 · 18:02", action: "Update", entity: "staff_user" },
-  { id: "2", when: "5 NOV 2026 · 17:40", action: "Create", entity: "hotel" },
-  { id: "3", when: "4 NOV 2026 · 09:15", action: "Delete", entity: "rate_card" },
+  { id: "1", when: "5 Nov 2026, 18:02", action: "Update", entity: "staff_user" },
+  { id: "2", when: "5 Nov 2026, 17:40", action: "Create", entity: "hotel" },
+  { id: "3", when: "4 Nov 2026, 09:15", action: "Delete", entity: "rate_card" },
 ];
 
 const COLUMNS: DataTableColumn<Event>[] = [

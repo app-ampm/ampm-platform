@@ -1,0 +1,55 @@
+import type { useStaffEnquiries } from "@ampm/api-client";
+import { Stack, Text } from "@ampm/ui";
+
+import { EnquiryQueueCard } from "./enquiry-queue-card";
+import { EnquiryQueueStates } from "./enquiry-queue-states";
+import type { QueueFilter } from "./queue-filter";
+import { useHotelPlaces } from "./use-hotel-places";
+
+export interface EnquiryQueueListProps extends QueueFilter {
+  readonly enquiries: ReturnType<typeof useStaffEnquiries>;
+  /** The enquiry open beside the list; none on a phone. */
+  readonly openId?: string | undefined;
+  readonly onOpen: (enquiryId: string) => void;
+  readonly testID?: string | undefined;
+}
+
+/**
+ * The enquiries as cards, newest first as the API sends them, or why there are none. The API hands over
+ * the newest; when there are older ones, the foot of the list says how to reach them.
+ */
+export function EnquiryQueueList({
+  enquiries,
+  stage,
+  assignee,
+  openId,
+  onOpen,
+  testID,
+}: EnquiryQueueListProps) {
+  const placeOf = useHotelPlaces();
+  return (
+    <Stack gap={2.5} testID={testID}>
+      <EnquiryQueueStates enquiries={enquiries} stage={stage} assignee={assignee}>
+        {(page) => (
+          <>
+            {page.items.map((enquiry) => (
+              <EnquiryQueueCard
+                key={enquiry.id}
+                enquiry={enquiry}
+                place={placeOf(enquiry.hotelId)}
+                now={Date.now()}
+                selected={enquiry.id === openId}
+                onOpen={() => onOpen(enquiry.id)}
+              />
+            ))}
+            {page.nextCursor === null ? null : (
+              <Text tone="muted" className="px-2 text-sm">
+                These are the newest. Choose a stage to see older ones.
+              </Text>
+            )}
+          </>
+        )}
+      </EnquiryQueueStates>
+    </Stack>
+  );
+}

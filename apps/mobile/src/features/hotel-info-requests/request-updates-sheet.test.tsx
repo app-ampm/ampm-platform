@@ -32,13 +32,13 @@ describe("bulk refresh words", () => {
       reason: "live_request",
       reference: "HIR-2026-0007",
     } as const;
-    expect(bulkLineText(skipped)).toBe("Skipped: it already has a live request (HIR-2026-0007)");
-    expect(bulkSummaryText([skipped])).toBe("0 requests created, 1 skipped");
+    expect(bulkLineText(skipped)).toBe("Left out, because it already has a form (HIR-2026-0007)");
+    expect(bulkSummaryText([skipped])).toBe("0 forms made, 1 left out");
   });
 });
 
 describe("RequestUpdatesSheet", () => {
-  it("sends the hotels chosen, then shows each link once or why a hotel was skipped", async () => {
+  it("sends the hotels chosen, then shows each link once or why a hotel was left out", async () => {
     const posted: unknown[] = [];
     const items = [
       {
@@ -77,13 +77,13 @@ describe("RequestUpdatesSheet", () => {
     await fireEvent.press(screen.getByTestId(`request-updates-hotel-${FORT.id}`));
     await fireEvent.press(screen.getByTestId("request-updates-email-it"));
     expect(screen.getByText(chosenText(2))).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Send 2 requests" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Send 2 forms" }));
     await waitFor(() => expect(posted).toEqual([{ hotelIds: [LAKE.id, FORT.id], emailIt: true }]));
-    expect(await screen.findByText("1 request created, 1 skipped")).toBeOnTheScreen();
+    expect(await screen.findByText("1 form made, 1 left out")).toBeOnTheScreen();
     expect(screen.getByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText(/Emailed to the hotel's last recipient/)).toBeOnTheScreen();
+    expect(screen.getByText(/Emailed to the person who had the last one/)).toBeOnTheScreen();
     expect(
-      screen.getByText("Skipped: it already has a live request (HIR-2026-0007)"),
+      screen.getByText("Left out, because it already has a form (HIR-2026-0007)"),
     ).toBeOnTheScreen();
   });
 });

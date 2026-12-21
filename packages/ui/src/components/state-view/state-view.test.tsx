@@ -1,16 +1,15 @@
 import { Platform } from "react-native";
 
-import { colors } from "@ampm/tokens";
-
 import { uiCopy } from "../../copy";
 import { spyOnAnnounce } from "../../test/announce";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { EmptyState } from "../empty-state";
 import { ErrorState } from "../error-state";
-import { glassRecipes } from "../glass-panel";
 import { OfflineState } from "../offline-state";
 import { StateView } from "./state-view";
-import { stateIconStyles } from "./state-view.styles";
+
+/** The picture is decoration, so screen readers skip it. */
+const HIDDEN = { includeHiddenElements: true } as const;
 
 interface Region {
   readonly prop: "accessibilityRole" | "accessibilityLiveRegion";
@@ -31,58 +30,65 @@ function regionAround(text: string, { prop, value }: Region) {
 }
 
 describe("state views", () => {
-  it("draws the state on base glass, centred, with the icon in a pearl disc", async () => {
+  it("draws the state on a paper card, from the left, under a large icon", async () => {
     await renderWithProviders(
       <StateView
-        icon="inbox"
-        title="No hotels found"
-        description="Try a different search."
+        icon="lock"
+        title="Finance isn't part of your role"
+        description="Ask a Super Admin."
         testID="state"
       />,
     );
     const panel = classes(screen.getByTestId("state").props.className);
     expect(panel).toEqual(
-      expect.arrayContaining([
-        glassRecipes.base.stroke,
-        "rounded-xl",
-        "p-6",
-        "items-center",
-        "gap-3",
-      ]),
+      expect.arrayContaining(["on-paper", "bg-surface", "p-6", "items-start", "gap-3"]),
     );
-    const tree = JSON.stringify(screen.toJSON());
-    expect(tree).toContain(glassRecipes.base.fill);
-    expect(tree).toContain(stateIconStyles);
-    expect(stateIconStyles).toContain("bg-primary/8");
-    expect(stateIconStyles).toContain("border-primary/16");
-    expect(classes(screen.getByText("Try a different search.").props.className)).toContain(
-      "text-body",
-    );
+    expect(
+      screen.getByRole("header", { name: "Finance isn't part of your role" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Ask a Super Admin.")).toBeOnTheScreen();
   });
 
-  // The Button aligns itself to the start unless it is full width, which pinned the action to the
-  // panel's left edge under a centred icon and title.
-  it("centres the action under the icon and title", async () => {
+  it("pictures an empty list in the arch: one for nothing yet, one for no match", async () => {
+    await renderWithProviders(<EmptyState title="No requests yet" />);
+    expect(screen.getByTestId("artwork-invite", HIDDEN)).toBeOnTheScreen();
+    await renderWithProviders(<EmptyState reason="noMatch" title="No hotels like that" />);
+    expect(screen.getByTestId("artwork-dunes", HIDDEN)).toBeOnTheScreen();
+    await renderWithProviders(<EmptyState icon="lock" title="Not part of your role" />);
+    expect(screen.queryByTestId(/^artwork-/, HIDDEN)).toBeNull();
+  });
+
+  it("offers a second, quieter way forward beside the first", async () => {
+    const onClear = jest.fn();
     await renderWithProviders(
-      <StateView
-        icon="inbox"
-        title="No requests"
-        action={{ label: "New request", onPress: jest.fn() }}
+      <EmptyState
+        reason="noMatch"
+        title="No hotels like that"
+        action={{ label: "Show those two", onPress: jest.fn() }}
+        secondaryAction={{ label: "Clear filters", onPress: onClear }}
       />,
     );
-    const action = classes(screen.getByRole("button", { name: "New request" }).props.className);
-    expect(action).toContain("self-center");
-    expect(action).not.toContain("self-start");
+    const first = classes(screen.getByRole("button", { name: "Show those two" }).props.className);
+    expect(first).toEqual(expect.arrayContaining(["on-night"]));
+    await fireEvent.press(screen.getByRole("button", { name: "Clear filters" }));
+    expect(onClear).toHaveBeenCalledTimes(1);
   });
 
-  it("goes flat inside another panel", async () => {
-    await renderWithProviders(<StateView icon="inbox" title="Nothing yet" />);
-    expect(JSON.stringify(screen.toJSON())).toContain("ExpoBlur");
-    await renderWithProviders(<StateView icon="inbox" title="Nothing yet" blur={false} />);
-    expect(JSON.stringify(screen.toJSON())).not.toContain("ExpoBlur");
+  it("takes the card it is told: paper by default, flat inside another card, or night", async () => {
+    const card = () => classes(screen.getByTestId("state").props.className);
+    await renderWithProviders(<StateView icon="inbox" title="Nothing yet" testID="state" />);
+    expect(card()).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
+    await renderWithProviders(
+      <StateView icon="inbox" title="Nothing yet" tone="flat" testID="state" />,
+    );
+    expect(card()).toContain("bg-surface-inset");
+    await renderWithProviders(
+      <StateView icon="inbox" title="Nothing yet" tone="night" testID="state" />,
+    );
+    expect(card()).toContain("on-night");
   });
 
-  it("keeps the action secondary unless the screen makes it its gold primary", async () => {
+  it("keeps the action plain unless the screen makes it its gold primary", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
       <StateView icon="inbox" title="No requests" action={{ label: "New request", onPress }} />,
@@ -102,13 +108,12 @@ describe("state views", () => {
     );
   });
 
-  it("colours the icon per state: pearl empty, gold error, peacock offline", async () => {
-    await renderWithProviders(<EmptyState title="No requests yet" />);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.primary.light}"`);
+  // It is AMPM's side that failed, not something the person did wrong: no red.
+  it("draws an error and no signal in the text's own colour, never as an alarm", async () => {
     await renderWithProviders(<ErrorState />);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.brand.light}"`);
+    expect(JSON.stringify(screen.toJSON())).not.toContain("text-alert");
     await renderWithProviders(<OfflineState />);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.highlight.light}"`);
+    expect(JSON.stringify(screen.toJSON())).not.toContain("text-alert");
   });
 
   it("renders an empty state with its action", async () => {

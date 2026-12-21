@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { uiCopy } from "@ampm/ui";
 
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { RolesScreen } from "./roles-screen";
 import {
   capabilityViewFixture,
@@ -16,7 +16,7 @@ import {
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: mockReplace, push: jest.fn() }),
 }));
 
 const mockWindow = { width: 1280 };
@@ -68,24 +68,26 @@ describe("RolesScreen", () => {
   it("shows skeletons while roles load", async () => {
     await renderRoles(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("roles-loading")).toBeOnTheScreen();
-    expect(screen.getByText("Roles and permissions")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "What each role can open" })).toBeOnTheScreen();
   });
 
-  it("lists roles with their type", async () => {
+  it("lists the roles, and says which ones the team made", async () => {
     await renderRoles(rolesFetch());
     expect(await screen.findByText("Sales / Relationship Manager")).toBeOnTheScreen();
     expect(screen.getByText("Config editor")).toBeOnTheScreen();
-    expect(screen.getByText("System")).toBeOnTheScreen();
-    expect(screen.getByText("Custom")).toBeOnTheScreen();
+    expect(screen.getAllByText("Made by your team")).toHaveLength(1);
   });
 
-  it("opens a role's permissions, grouped by module, from its row", async () => {
+  it("opens everything a role can do, by the part of AMPM it is in, from its row", async () => {
     await renderRoles(rolesFetch());
     await fireEvent.press(
-      await screen.findByLabelText(/Sales \/ Relationship Manager, system role/),
+      await screen.findByLabelText("Sales / Relationship Manager, built in, 1 permission"),
     );
-    expect(await screen.findByText("Read — Weddings (assigned)")).toBeOnTheScreen();
-    expect(screen.getByText("Weddings")).toBeOnTheScreen();
+    const sheet = within(await screen.findByTestId("role-detail-content"));
+    expect(sheet.getByText("Built in. 1 permission.")).toBeOnTheScreen();
+    expect(sheet.getByRole("header", { name: "Weddings" })).toBeOnTheScreen();
+    expect(sheet.getByText("See")).toBeOnTheScreen();
+    expect(sheet.getByText("Only on the weddings they’re on")).toBeOnTheScreen();
   });
 
   it("says when there are no roles", async () => {
@@ -102,7 +104,7 @@ describe("RolesScreen", () => {
     await renderRoles(
       routedFetch({ "/admin/roles/assignable": () => failure("unauthenticated", 401) }),
     );
-    expect(await screen.findByText("Sign in to view roles")).toBeOnTheScreen();
+    expect(await screen.findByText("Sign in to see the roles")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Sign in"));
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
   });

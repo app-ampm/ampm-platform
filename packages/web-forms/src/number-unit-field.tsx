@@ -7,13 +7,13 @@ import {
   fieldStyles,
   fieldTextStyles,
   focusRingStyles,
-  textStyles,
 } from "@ampm/ui/styles";
 
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { useIsReadOnly } from "./read-only";
 import type { SelectOption } from "./select-field";
+import { SiteIcon } from "./site-icon";
 import { frameStateOf } from "./text-field";
 
 export interface NumberUnitFieldProps {
@@ -61,28 +61,23 @@ type UnitListProps = Pick<
 /** The list's look: the field's text in a target at least 44px wide, room for the chevron, its own ring. */
 const UNIT_LIST_STYLES = cn(
   fieldTextStyles(),
-  "min-w-touch cursor-pointer appearance-none rounded-full border border-transparent pl-3 pr-8",
+  "min-w-touch cursor-pointer appearance-none rounded border border-transparent pl-3 pr-8",
   focusRingStyles,
 );
 
 /** The chevron, for sight only, over the list's own box: part of its target, presses pass through. */
 function UnitChevron() {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        textStyles({ variant: "body", tone: "muted" }),
-        "pointer-events-none absolute inset-y-0 right-3 flex items-center",
-      )}
-    >
-      ▾
-    </span>
+    <SiteIcon
+      name="chevron-down"
+      className="pointer-events-none absolute inset-y-0 right-3 my-auto text-field-muted"
+    />
   );
 }
 
 /**
  * The unit list itself: a native select with a name of its own, at least 44px wide and the field's height,
- * ringed in gold on its own when it has keyboard focus (the field's ring says the field has it), and the
+ * ringed on its own when it has keyboard focus (the field's ring says the field has it), and the
  * chevron drawn inside its box, so pressing the chevron opens the list too.
  */
 function UnitList({
@@ -118,7 +113,7 @@ function UnitList({
   );
 }
 
-/** The unit list after the number, past a pearl rule. */
+/** The unit list after the number, past a rule. */
 function UnitSelect(props: UnitListProps) {
   return (
     <>
@@ -131,7 +126,7 @@ function UnitSelect(props: UnitListProps) {
 }
 
 /**
- * A number with its unit in one field pill (peacock-night.md §6, Input): the number as typed, then a rule
+ * A number with its unit in one field: the number as typed, then a rule
  * and a native list of units, so an area is given in sq ft or m² as the hotel's fact sheet gives it. Both
  * controls carry the field's error or help, and the list has a name of its own.
  *

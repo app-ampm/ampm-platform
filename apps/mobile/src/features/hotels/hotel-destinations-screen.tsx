@@ -1,46 +1,49 @@
 import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useDestinations } from "@ampm/api-client";
 import type { DestinationBrowseItem } from "@ampm/core";
-import {
-  Card,
-  EmptyState,
-  Grid,
-  Icon,
-  ListItem,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-} from "@ampm/ui";
+import { EmptyState, Grid, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
+import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
+import { DestinationRegions } from "./destination-regions";
 import { DestinationTile } from "./destination-tile";
-import { useHotelSearchLayout } from "./hotel-search-layout";
-import { destinationBrowseSubtitle, DISCOVERY_CLOSED, DISCOVERY_SIGN_IN } from "./hotels.format";
+import { DISCOVERY_CLOSED, DISCOVERY_SIGN_IN } from "./hotels.format";
+import { placeRegion, placeRegions, placesTitle } from "./places.format";
 
 export interface HotelDestinationsScreenProps {
   /** The app's tab bar; the route supplies it and the screen only gives it room. */
   readonly tabBar?: ReactNode;
 }
 
+/** One column on a phone, four at a desk: as many as keep a card near its board's 325. */
+const TILE_COLUMNS = { base: 1, md: 2, lg: 4 } as const;
+
 /**
- * Browse hotels by destination (CP-02, feature 9.4b): the destinations the account can reach, each with its
- * hotel count, opening that destination's hotels. A bounded reference set — a handful of places, not a feed.
- * No artboard of its own: a list on a phone and a tablet, D3's three-across tiles from 1024, on D5's split
- * width so it lines up with the search it is reached from.
+ * The places page (CP-02, Portal-Places): every place the account can open hotels in, each with its
+ * picture and its number of hotels, by region once there are two.
  */
 export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps) {
   const router = useRouter();
+  const { isWide } = useWindowClass();
+  const places = useDestinations().data?.items.length;
   return (
     <Screen
       tabBar={tabBar}
       width="split"
       header={
-        <ScreenHeader eyebrow="Hotel discovery" title="Destinations" onBack={() => router.back()} />
+        <Stack gap={5}>
+          <DiscoveryTabs current="places" />
+          <ScreenHeader
+            size="display"
+            title={placesTitle(places)}
+            subtitle="Tap one to see its hotels, when to go and how to get there."
+            onBack={isWide ? undefined : () => router.back()}
+          />
+        </Stack>
       }
     >
       <DestinationList
@@ -73,9 +76,8 @@ function DestinationList({ onOpen }: { readonly onOpen: (item: DestinationBrowse
   if (items.length === 0)
     return (
       <EmptyState
-        icon="map-pin"
-        title="No destinations yet"
-        description="Destinations appear here once hotels are added to them."
+        title="No places yet"
+        description="A place shows here once it has a hotel you can open."
         announce
       />
     );
@@ -87,53 +89,36 @@ interface DestinationCardsProps {
   readonly onOpen: (item: DestinationBrowseItem) => void;
 }
 
-/** The destinations as spaced glass rows, or tiles from 1024, each opening that destination's hotels. */
+/** The places as cards, narrowed to a region where the client picks one. */
 function DestinationCards({ items, onOpen }: DestinationCardsProps) {
-  const isDesktop = useHotelSearchLayout() === "desktop";
-  if (isDesktop)
-    return (
-      <Grid columns={{ md: 2, lg: 3 }} testID="destination-tiles">
-        {items.map((item) => (
+  const [region, setRegion] = useState<string | null>(null);
+  const shown = region === null ? items : items.filter((item) => placeRegion(item) === region);
+  return (
+    <Stack gap={5}>
+      <DestinationRegions
+        total={items.length}
+        regions={placeRegions(items)}
+        selected={region}
+        onSelect={setRegion}
+      />
+      <Grid columns={TILE_COLUMNS} testID="destination-tiles">
+        {shown.map((item) => (
           <DestinationTile key={item.id} item={item} onPress={() => onOpen(item)} />
         ))}
       </Grid>
-    );
-  return (
-    <Card padding="sm" className="md:p-6">
-      <Stack gap={2}>
-        {items.map((item) => (
-          <ListItem
-            key={item.id}
-            title={item.name}
-            subtitle={destinationBrowseSubtitle(item)}
-            leading={<Icon name="map-pin" />}
-            accessibilityLabel={`${item.name}, ${destinationBrowseSubtitle(item)}`}
-            onPress={() => onOpen(item)}
-          />
-        ))}
-      </Stack>
-    </Card>
+    </Stack>
   );
 }
 
-const LOADING_ROWS = ["first", "second", "third"] as const;
+const LOADING_TILES = ["first", "second", "third", "fourth"] as const;
 
-/** Three rows, or three tiles from 1024, the size of what arrives. */
+/** Four cards the size of what arrives. */
 function DestinationsLoading() {
-  const isDesktop = useHotelSearchLayout() === "desktop";
-  if (isDesktop)
-    return (
-      <Grid columns={{ md: 2, lg: 3 }} testID="destinations-loading">
-        {LOADING_ROWS.map((key) => (
-          <Skeleton key={key} className="h-80 w-full rounded-xl" />
-        ))}
-      </Grid>
-    );
   return (
-    <Stack gap={2} testID="destinations-loading">
-      {LOADING_ROWS.map((key) => (
-        <Skeleton key={key} className="h-14 w-full" />
+    <Grid columns={TILE_COLUMNS} testID="destinations-loading">
+      {LOADING_TILES.map((key) => (
+        <Skeleton key={key} className="h-64 w-full rounded-3xl md:h-80" />
       ))}
-    </Stack>
+    </Grid>
   );
 }

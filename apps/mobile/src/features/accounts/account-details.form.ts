@@ -59,7 +59,7 @@ export function draftCoupleTitle(draft: DetailsDraft): string | null {
 export function validateDetails(draft: DetailsDraft): DetailsErrors {
   const isNamedByCouple = draftCoupleTitle(draft) !== null;
   return {
-    name: !isNamedByCouple && draft.name.trim() === "" ? "Enter the client's name" : undefined,
+    name: !isNamedByCouple && draft.name.trim() === "" ? "Enter the client’s name" : undefined,
   };
 }
 

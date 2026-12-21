@@ -101,6 +101,38 @@ export function leadFixture(overrides: Partial<LeadView> = {}): LeadView {
   };
 }
 
+/** A demo-requesting new lead flagged as a duplicate, and a converted one owned by Sana. */
+export function pipelineFixture(): LeadView[] {
+  return [
+    leadFixture({
+      duplicateOfLeadId: "018f0000-0000-7000-8000-0000000001ff",
+      createdAt: new Date().toISOString(),
+    }),
+    leadFixture({
+      id: SECOND_LEAD_ID,
+      name: "Ananya Sharma",
+      email: null,
+      phone: "+919800000000",
+      status: "converted",
+      requestedDemo: false,
+      ownerName: "Sana Verma",
+      ownerUserId: STAFF_USER_ID,
+    }),
+  ];
+}
+
+/** Answers the leads list with these, and more waiting when a cursor is given. */
+export const leadsFetch = (items: LeadView[], nextCursor: string | null = null): FetchFn =>
+  routedFetch({ "/crm/leads": () => ok({ items, nextCursor }) });
+
+export const THIRD_LEAD_ID = "018f0000-0000-7000-8000-0000000003c3";
+
+/** The pipeline plus one lead closed as lost. */
+export const pipelineWithClosed = (): LeadView[] => [
+  ...pipelineFixture(),
+  leadFixture({ id: THIRD_LEAD_ID, name: "Priya Nair", status: "closed", requestedDemo: false }),
+];
+
 /** One logged activity on the lead's timeline. */
 export function activityFixture(overrides: Partial<LeadActivityView> = {}): LeadActivityView {
   return {

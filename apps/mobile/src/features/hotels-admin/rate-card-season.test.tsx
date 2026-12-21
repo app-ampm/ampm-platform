@@ -89,16 +89,16 @@ describe("rate card season helpers", () => {
     });
   });
 
-  it("says when items were left behind with their removed room", () => {
-    expect(duplicatedToast("Next", 0)).toEqual({ title: "Next added as a draft" });
+  it("says when lines were left behind with their removed room", () => {
+    expect(duplicatedToast("Next", 0)).toEqual({ title: "Next was added" });
     expect(duplicatedToast("Next", 2).description).toBe(
-      "2 items were left out: the room or venue it priced was removed.",
+      "2 lines were left out: the room or venue it priced was removed.",
     );
   });
 });
 
 describe("rate card season on the rates screen", () => {
-  it("duplicates a card for next season, prefilled a year on", async () => {
+  it("copies a season to the next, prefilled a year on", async () => {
     const captured: Captured = {};
     await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-duplicate`));
@@ -107,7 +107,7 @@ describe("rate card season on the rates screen", () => {
     );
     await fireEvent.changeText(screen.getByTestId("rate-card-duplicate-to"), "2028-04-15");
     await fireEvent.press(screen.getByTestId("rate-card-duplicate-submit"));
-    expect(await screen.findByText("Wedding season 2027-28 added as a draft")).toBeOnTheScreen();
+    expect(await screen.findByText("Wedding season 2027-28 was added")).toBeOnTheScreen();
     expect(captured.duplicated).toEqual({
       name: "Wedding season 2027-28",
       validFrom: "2027-10-01",
@@ -121,25 +121,27 @@ describe("rate card season on the rates screen", () => {
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-duplicate`));
     await fireEvent.changeText(await screen.findByTestId("rate-card-duplicate-to"), "2027-01-01");
     await fireEvent.press(screen.getByTestId("rate-card-duplicate-submit"));
-    expect(await screen.findByText("Valid-to must be on or after valid-from")).toBeOnTheScreen();
+    expect(await screen.findByText("The last day must be on or after the first")).toBeOnTheScreen();
     expect(captured.duplicated).toBeUndefined();
   });
 
-  it("retires a card after confirming", async () => {
+  it("closes a season after confirming", async () => {
     const captured: Captured = {};
     await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch(captured));
     await fireEvent.press(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-retire`));
-    expect(await screen.findByText(/Retire Wedding season 2026-27/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Close Wedding season 2026-27/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("rate-card-retire-confirm"));
-    expect(await screen.findByText("Wedding season 2026-27 retired")).toBeOnTheScreen();
+    expect(await screen.findByText("Wedding season 2026-27 is closed")).toBeOnTheScreen();
     expect(captured.retired).toBe("POST");
   });
 
-  it("shows a retired card read-only: no edit, verify, retire or item changes", async () => {
+  it("shows a season that is over read-only: no edit, check, close or line changes", async () => {
     const items = [rateItemViewFixture()];
     const retired = card({ status: "retired", items });
     await renderWithApi(<HotelRatesScreen hotelId={HOTEL_ID} />, seasonFetch({}, [retired]));
-    expect(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-retired-note`)).toBeOnTheScreen();
+    expect(await screen.findByTestId(`rate-card-${RATE_CARD_ID}-note`)).toHaveTextContent(
+      /This season is over/,
+    );
     expect(screen.getByTestId(`rate-card-${RATE_CARD_ID}-duplicate`)).toBeOnTheScreen();
     expect(screen.getByTestId(`rate-card-${RATE_CARD_ID}-delete`)).toBeOnTheScreen();
     for (const action of ["edit", "verify", "retire", "add-item"]) {

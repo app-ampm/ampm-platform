@@ -5,7 +5,7 @@ import { statusWords } from "./consultancy-admin.format";
 /**
  * A record's status moves as a row of buttons, shared by the staff sections, each named by the status
  * it moves to ("Confirmed", "Cancelled") unless `label` says otherwise. Callers list the step forward
- * first (confirm, complete, done, send): it is a peacock `highlight`, Peacock Night's confirm action,
+ * first (confirm, complete, done, send): it is deep peacock (`highlight`),
  * and the rest (cancel) are secondary, so the screen's one gold action stays free. When the set holds
  * no step forward (`hasForward` false: a contract_signed milestone still waiting for its contract),
  * every button is secondary, so a lone "Cancelled" never looks like the way on. An empty set (a

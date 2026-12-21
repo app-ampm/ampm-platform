@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { formatCountdown } from "@ampm/core";
-import { calloutStyles, cn, glassStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import { useCountdown } from "./use-countdown";
 
@@ -23,7 +23,7 @@ export interface FocusNoticeProps {
 }
 
 /**
- * The notice in glass, its message announced as it appears (a refusal assertively, a confirmation
+ * The notice on its colour, its message announced as it appears (a refusal assertively, a confirmation
  * politely), then the way on.
  *
  *   <FocusNotice id="hf-submit-notice" shown={notice.shown} message={notice.message}>…</FocusNotice>
@@ -37,14 +37,13 @@ export function FocusNotice({ id, shown, message, tone = "gold", children }: Foc
       ref={box}
       tabIndex={-1}
       className={cn(
-        glassStyles({ recipe: tone, blur: false }),
-        calloutStyles,
+        calloutStyles({ look: tone === "gold" ? "needs" : "good" }),
         "flex-col gap-3 outline-none",
       )}
     >
       <p
         role={tone === "gold" ? "alert" : "status"}
-        className={textStyles({ variant: "bodySmall", tone: "primary" })}
+        className={textStyles({ variant: "body", tone: "primary" })}
       >
         {message}
       </p>

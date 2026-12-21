@@ -30,14 +30,13 @@ export function ErrorPage({ error, retry, scope }: ErrorPageProps) {
     <>
       <title>{COPY.metaTitle}</title>
       <StatusPage
-        eyebrow={COPY.eyebrow}
+        scene="hills"
         title={COPY.title}
-        emphasis={COPY.emphasis}
         body={COPY.body}
         actions={
           <>
             <RetryButton onRetry={retry}>{COPY.retry}</RetryButton>
-            <ButtonLink href="/" variant="secondary" size="lg">
+            <ButtonLink href="/" variant="secondary" size="xl" fullWidth>
               {COPY.home}
             </ButtonLink>
           </>

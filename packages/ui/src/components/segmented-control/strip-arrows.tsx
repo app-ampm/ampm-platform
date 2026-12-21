@@ -27,7 +27,7 @@ function StripArrow({ side, variant, onPress, testID }: StripArrowProps) {
       aria-hidden
     >
       <Button
-        variant="glass"
+        variant="secondary"
         size="sm"
         icon={side === "end" ? "chevron-right" : "chevron-left"}
         accessibilityLabel={uiCopy.segmentedControl.arrow[side]}

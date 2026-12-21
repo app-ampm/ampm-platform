@@ -12,8 +12,9 @@ import {
   type FetchFn,
 } from "./admin.test-utils";
 
+const mockDismissTo = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: mockDismissTo, replace: jest.fn(), push: jest.fn() }),
 }));
 
 /**
@@ -67,23 +68,21 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("StaffUserDetailScreen record header (T3)", () => {
-  it("sets the name, the status after it and the email and roles under it on its own glass", async () => {
+describe("StaffUserDetailScreen header", () => {
+  it("sets the state after the name and the roles under it, with the way back to everyone", async () => {
     await renderWithApi(<StaffUserDetailScreen userId={STAFF_USER_ID} />, recordFetch());
     const header = await screen.findByTestId("staff-user-header");
     await screen.findByTestId("role-super_admin");
-    expect(header.props.className).toContain("rounded-xl");
     expect(within(header).getByRole("header", { name: "Eva Menon" })).toBeOnTheScreen();
     expect(within(header).getByText("Active")).toBeOnTheScreen();
-    expect(
-      within(header).getByText("eva@example.com · Super Admin, Finance / Accounts"),
-    ).toBeOnTheScreen();
-    expect(within(header).getByRole("button", { name: "Back" })).toBeOnTheScreen();
+    expect(within(header).getByText("Super Admin, Finance / Accounts")).toBeOnTheScreen();
+    await fireEvent.press(within(header).getByRole("button", { name: "Everyone" }));
+    expect(mockDismissTo).toHaveBeenCalledWith("/admin/users");
   });
 });
 
-describe("StaffUserDetailScreen columns (T3, 1.3 : 1)", () => {
-  it("sets the account facts beside the roles and the actions from 1024", async () => {
+describe("StaffUserDetailScreen columns", () => {
+  it("sets how to reach them beside their roles and their sign-in from 1024", async () => {
     await renderWithApi(<StaffUserDetailScreen userId={STAFF_USER_ID} />, recordFetch());
     const columns = await screen.findByTestId("staff-user-columns");
     expect(columns.props.className).toContain("flex-row");

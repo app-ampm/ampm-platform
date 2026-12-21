@@ -53,7 +53,7 @@ describe("NotificationTemplateEditSheet", () => {
       "Welcome to AMPM",
     );
     await fireEvent.press(screen.getByTestId("notification-template-edit-submit"));
-    expect(await screen.findByText("Template saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Message saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({
       value: {
         "staff.invite": {
@@ -79,7 +79,7 @@ describe("NotificationTemplateEditSheet", () => {
     await renderSheet(savingFetch(captured));
     await fireEvent.press(await screen.findByTestId("template-channel-email"));
     await fireEvent.press(screen.getByTestId("notification-template-edit-submit"));
-    expect(await screen.findByText("Template saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Message saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({
       value: { "staff.invite": {}, "booking.reminder": bookingReminder },
     });
@@ -92,7 +92,7 @@ describe("NotificationTemplateEditSheet", () => {
     await fireEvent.changeText(screen.getByTestId("template-field-push-title"), "You're invited");
     await fireEvent.changeText(screen.getByTestId("template-field-push-body"), "Tap to activate");
     await fireEvent.press(screen.getByTestId("notification-template-edit-submit"));
-    expect(await screen.findByText("Template saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Message saved")).toBeOnTheScreen();
     expect(captured.put).toEqual({
       value: {
         "staff.invite": {
@@ -111,7 +111,7 @@ describe("NotificationTemplateEditSheet", () => {
   it("shows an error and stays open when the save fails on the server", async () => {
     const onClose = await renderSheet(routedFetch({ [PATH]: () => failure("internal", 500) }));
     await fireEvent.press(await screen.findByTestId("notification-template-edit-submit"));
-    expect(await screen.findByText("Could not save the template")).toBeOnTheScreen();
+    expect(await screen.findByText("We couldn’t save the message")).toBeOnTheScreen();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -131,7 +131,7 @@ describe("NotificationTemplateEditSheet", () => {
       "Welcome",
     );
     await fireEvent.press(screen.getByTestId("notification-template-edit-submit"));
-    expect(await screen.findByText("Template saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Message saved")).toBeOnTheScreen();
     // Templates live under the config key the inventory also reads, so both queries are invalidated.
     expect(spy).toHaveBeenCalledWith({ queryKey: NOTIFICATION_TEMPLATES_QUERY_KEY });
     expect(spy).toHaveBeenCalledWith({ queryKey: CONFIGURATIONS_QUERY_KEY });

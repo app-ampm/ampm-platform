@@ -31,9 +31,9 @@ export interface ToggleProps extends Omit<
 > {
   readonly value: boolean;
   readonly onValueChange: (value: boolean) => void;
-  /** Manrope 600 13 in pearl, before the switch. Without it, give `accessibilityLabel`. */
+  /** Manrope 700, before the switch. Without it, give `accessibilityLabel`. */
   readonly label?: string | undefined;
-  /** A line under the label in pearl 58%; screen readers hear it after the label. */
+  /** A quieter line under the label; screen readers hear it after the label. */
   readonly description?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly ref?: Ref<ComponentRef<typeof Pressable>> | undefined;
@@ -85,7 +85,7 @@ function ToggleTrack({ value, disabled, testID }: ToggleTrackProps) {
         style={{ transform: [{ translateX }] }}
         testID={testID ? `${testID}-knob` : undefined}
       >
-        <View className={toggleKnobStyles({ on: value })} />
+        <View className={toggleKnobStyles} />
       </Animated.View>
     </View>
   );
@@ -117,11 +117,10 @@ function ToggleText({ label, description, descriptionId, disabled }: ToggleTextP
 }
 
 /**
- * An on/off switch in Peacock Night: a 48 × 28 pill, gold with a midnight knob when on, pearl 12%
- * with a pearl 45% knob when off; the knob slides over the fast duration (it jumps under reduced
- * motion). The whole row is the target (at least 44 tall) with the label first and the switch at the
- * end, as in "Remember this device" (D1, P1); it is a switch to screen readers, with its state, and
- * shows the gold border and halo on keyboard focus on the web, where Space toggles it too.
+ * An on/off switch: a 52 × 32 pill, deep peacock when on, the field edge's colour when off, with a
+ * pearl knob that slides over the fast duration (it jumps under reduced motion). The whole row is the target (at least 44 tall) with the label first and the switch at the
+ * end, as in "Remember this device"; it is a switch to screen readers, with its state, and
+ * shows the focus ring on the web, where Space toggles it too.
  *
  *   <Toggle label="Remember this device" value={remember} onValueChange={setRemember} />
  *   <Toggle accessibilityLabel="Show to clients" value={isPublic} onValueChange={setPublic} />

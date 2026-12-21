@@ -6,8 +6,8 @@ import {
   buttonStyles,
   calloutStyles,
   cn,
-  glassStyles,
   textStyles,
+  type ButtonSize,
   type ButtonVariant,
 } from "@ampm/ui/styles";
 
@@ -17,7 +17,7 @@ import { useCountdown } from "./use-countdown";
 
 /*
  * The small pieces every step of the hotel form shares: its buttons, the notice that carries a refusal,
- * and the help line. Plain DOM with the kit's recipes (peacock-night.md §6).
+ * and the help line. Plain DOM with the kit's recipes (festival-night.md §5).
  */
 
 export interface FormButtonProps {
@@ -26,8 +26,10 @@ export interface FormButtonProps {
   readonly id?: string | undefined;
   readonly onClick?: (() => void) | undefined;
   readonly type?: "button" | "submit" | undefined;
-  /** primary (gold, one per step), secondary (pearl outline) or ghost. */
+  /** primary (gold, one per step), secondary (outline) or ghost. */
   readonly variant?: ButtonVariant | undefined;
+  /** The kit's size: lg for the primary, md for the rest, unless a card needs it smaller. */
+  readonly size?: ButtonSize | undefined;
   readonly isDisabled?: boolean | undefined;
   readonly isBusy?: boolean | undefined;
   readonly describedBy?: string | undefined;
@@ -35,8 +37,8 @@ export interface FormButtonProps {
 }
 
 /**
- * A pill button: the kit's Button recipe on a DOM button, 48 tall and full width for the primary on a
- * phone. While disabled it is the kit's dashed pill, and it says why in its words.
+ * A pill button: the kit's Button recipe on a DOM button, the primary as wide as its card. While
+ * disabled it is the kit's dashed pill, and it says why in its words.
  *
  *   <FormButton type="submit" isDisabled={!canSend}>Send me a code</FormButton>
  */
@@ -46,13 +48,14 @@ export function FormButton({
   onClick,
   type = "button",
   variant = "primary",
+  size: askedSize,
   isDisabled = false,
   isBusy = false,
   describedBy,
   label,
 }: FormButtonProps) {
   const isPrimary = variant === "primary";
-  const size = isPrimary ? "lg" : "md";
+  const size = askedSize ?? (isPrimary ? "lg" : "md");
   return (
     <button
       id={id}
@@ -101,18 +104,15 @@ export function WaitButton({
 }
 
 /**
- * A refusal or a reason to ask again, in gold glass, announced as it appears. A changed privacy notice
+ * A refusal or a reason to ask again, on gold, announced as it appears. A changed privacy notice
  * adds the way on: reloading the page (the link stays in the tab).
  *
  *   <FormNotice notice={state.notice} />
  */
 export function FormNotice({ notice }: { readonly notice: StepNotice }) {
   return (
-    <div
-      role="alert"
-      className={cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col")}
-    >
-      <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>{notice.message}</p>
+    <div role="alert" className={cn(calloutStyles({ look: "needs" }), "flex-col")}>
+      <p className={textStyles({ variant: "body", tone: "primary" })}>{notice.message}</p>
       {notice.isReload ? (
         <FormButton variant="secondary" onClick={() => window.location.reload()}>
           {COPY.errors.reload}

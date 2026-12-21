@@ -37,7 +37,7 @@ function AccessPointFields({
   const isNamed = point !== "cityCentre";
   return (
     <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className={cn(textStyles({ variant: "label", tone: "primary" }), "mb-1")}>
+      <legend className={cn(textStyles({ variant: "subheading", tone: "primary" }), "mb-3")}>
         {COPY.access[point].legend}
       </legend>
       <div className={isNamed ? TRIO_STYLES : PAIR_STYLES}>

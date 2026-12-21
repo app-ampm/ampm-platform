@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { CHECKING, mountBotCheck, type BotCheck, type BotCheckMount } from "./bot-check";
+import {
+  CHECKING,
+  mountBotCheck,
+  type BotCheck,
+  type BotCheckMount,
+  type BotCheckTheme,
+} from "./bot-check";
 
 /** The bot check as a form uses it. */
 export interface BotCheckControl {
@@ -17,6 +23,8 @@ export interface BotCheckControl {
 export interface BotCheckOptions {
   /** The action the API checks the token for (the hotel form's `hf_code`, D-189 §3); none by default. */
   readonly action?: string | undefined;
+  /** The ground the widget stands on: "dark" for night (the default), "light" for a paper card. */
+  readonly theme?: BotCheckTheme | undefined;
 }
 
 /**
@@ -27,7 +35,10 @@ export interface BotCheckOptions {
  *   const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY, { action: "hf_code" });
  *   <div ref={botCheck.ref} />
  */
-export function useBotCheck(siteKey: string, { action }: BotCheckOptions = {}): BotCheckControl {
+export function useBotCheck(
+  siteKey: string,
+  { action, theme }: BotCheckOptions = {},
+): BotCheckControl {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [check, setCheck] = useState<BotCheck>(CHECKING);
   // Counts the reloads asked for after the script failed to load: there is no widget to reset then.
@@ -37,7 +48,7 @@ export function useBotCheck(siteKey: string, { action }: BotCheckOptions = {}): 
   useEffect(() => {
     if (!container) return undefined;
     const current = mountBotCheck(
-      { container, width: container.clientWidth, siteKey, action },
+      { container, width: container.clientWidth, siteKey, action, theme },
       setCheck,
     );
     mount.current = current;
@@ -47,7 +58,7 @@ export function useBotCheck(siteKey: string, { action }: BotCheckOptions = {}): 
       // No widget, no token: whatever comes next starts from a fresh check.
       setCheck(CHECKING);
     };
-  }, [container, siteKey, action, reloads]);
+  }, [container, siteKey, action, theme, reloads]);
 
   const reset = useCallback(() => {
     setCheck(CHECKING);

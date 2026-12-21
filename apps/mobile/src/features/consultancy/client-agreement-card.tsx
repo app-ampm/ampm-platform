@@ -1,26 +1,15 @@
-import { useState } from "react";
-
 import { useAcceptServiceAgreement } from "@ampm/api-client";
 import {
   clientAmount,
   type ServiceAgreementClientView,
   type ServiceFeeStructure,
 } from "@ampm/core";
-import {
-  Button,
-  Callout,
-  Card,
-  Checkbox,
-  MoneyText,
-  Row,
-  Stack,
-  StatusChip,
-  Text,
-  useToast,
-} from "@ampm/ui";
+import { Button, Callout, Checkbox, MoneyText, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
+import { useKeptFlag } from "@/lib/kept-state";
 
 import { agreementBadge } from "./consultancy.format";
-import { useInDetailPanel } from "./enquiry-surface";
 
 const FEE_STRUCTURE: Record<ServiceFeeStructure, string> = {
   fixed: "Fixed fee",
@@ -36,21 +25,23 @@ function reason(error: unknown, fallback: string): string {
 /**
  * Accepting a `sent` agreement (feature 10.2: "client accepts in-app, terms checkbox"): the client ticks
  * that they agree to the scope, fee and terms before the button does anything, and that tick is the
- * explicit consent the API records (`termsAccepted`, security.md). Accepting is a confirmation, so its
- * button is peacock (highlight): the screen's one gold action stays the proposal's "Accept proposal".
+ * explicit consent the API records (`termsAccepted`, security.md). The button is midnight: the page's one
+ * gold action stays the proposal's.
  */
 function AcceptAgreement({ agreement }: { readonly agreement: ServiceAgreementClientView }) {
   const toast = useToast();
   const accept = useAcceptServiceAgreement(agreement.id);
-  const inPanel = useInDetailPanel();
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useKeptFlag(`agreement-${agreement.id}`);
   const terms = agreement.termsVersion ? ` (terms ${agreement.termsVersion})` : "";
   const onAccept = (): void =>
     accept.mutate(
       { termsAccepted: true },
       {
         onError: (error) =>
-          toast.show({ title: reason(error, "Could not accept the agreement"), tone: "danger" }),
+          toast.show({
+            title: reason(error, "We couldn’t record that. Try again."),
+            tone: "danger",
+          }),
       },
     );
   return (
@@ -58,13 +49,13 @@ function AcceptAgreement({ agreement }: { readonly agreement: ServiceAgreementCl
       <Checkbox
         checked={agreed}
         onCheckedChange={setAgreed}
-        label={`I agree to this scope, the fee and AMPM's terms${terms}`}
+        label={`I agree to this work, the fee and AMPM’s terms${terms}`}
         disabled={accept.isPending}
         testID="agreement-terms"
       />
       <Button
-        variant="highlight"
-        fullWidth={!inPanel}
+        variant="ink"
+        fullWidth
         disabled={!agreed}
         loading={accept.isPending}
         onPress={onAccept}
@@ -80,48 +71,39 @@ function AgreementAction({ agreement }: { readonly agreement: ServiceAgreementCl
   if (agreement.status === "sent") return <AcceptAgreement agreement={agreement} />;
   if (agreement.status === "accepted")
     return (
-      <Callout
-        kind="awaiting-confirmation"
-        title="Accepted. AMPM will activate it shortly."
-        blur={false}
-      />
+      <Callout kind="awaiting-confirmation" title="You accepted it. We’ll start it shortly." />
     );
-  if (agreement.status === "active")
-    return <Callout kind="success" title="Active. AMPM is working on it." blur={false} />;
+  if (agreement.status === "active") return <Callout kind="success" title="We’re working on it." />;
   return null;
 }
 
-/** The agreement's service, scope and fee, and what the client can do with it. */
+/** The work AMPM would do for a fee: what it is, what it costs, and what the client can do with it. */
 export function ClientAgreementCard({
   agreement,
 }: {
   readonly agreement: ServiceAgreementClientView;
 }) {
   const badge = agreementBadge[agreement.status];
-  const inPanel = useInDetailPanel();
   return (
-    <Card
-      padding="lg"
-      tone={inPanel ? "flat" : "glass"}
+    <Panel
+      title={agreement.serviceName}
+      trailing={<StatusChip label={badge.label} tone={badge.tone} />}
       testID={`client-agreement-${agreement.id}`}
     >
       <Stack gap={3.5}>
-        <Row gap={3} justify="between" align="start">
-          <Text variant="heading" className="flex-1">
-            {agreement.serviceName}
-          </Text>
-          <StatusChip label={badge.label} tone={badge.tone} size="sm" />
-        </Row>
         <Text>{agreement.scopeText}</Text>
         <Stack gap={1}>
-          <Text variant="eyebrow">{FEE_STRUCTURE[agreement.feeStructure]}</Text>
+          <Text weight="bold" tone="muted" className="text-md">
+            {FEE_STRUCTURE[agreement.feeStructure]}
+          </Text>
           <MoneyText
             amount={clientAmount(agreement.fee.minor, agreement.fee.currency)}
-            variant="subheading"
+            variant="title"
+            className="text-3xl"
           />
         </Stack>
         <AgreementAction agreement={agreement} />
       </Stack>
-    </Card>
+    </Panel>
   );
 }

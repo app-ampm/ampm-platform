@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type * as ReactModule from "react";
 
-import { act, fireEvent, screen, waitFor, within } from "../../test/render";
+import { act, fireEvent, screen, waitFor } from "../../test/render";
 import {
   CLIENT_NAME,
   ENQUIRY_ID,
@@ -64,17 +64,15 @@ async function resizeTo(width: number): Promise<void> {
   });
 }
 
-/** The composition did switch: the queue and the pane from 1024, the page's header below it. */
+/** The composition did switch: the queue beside the enquiry from 1024, the way back below it. */
 async function expectDesktop(): Promise<void> {
   expect(await screen.findByTestId("enquiry-queue-panel")).toBeOnTheScreen();
-  expect(screen.getByTestId("enquiry-pane")).toBeOnTheScreen();
   expect(screen.queryByLabelText("Back to enquiries")).toBeNull();
 }
 
 async function expectPhone(): Promise<void> {
   expect(await screen.findByLabelText("Back to enquiries")).toBeOnTheScreen();
   expect(screen.queryByTestId("enquiry-queue-panel")).toBeNull();
-  expect(screen.queryByTestId("enquiry-pane")).toBeNull();
 }
 
 const EVENTS = [
@@ -96,24 +94,23 @@ async function renderDetail(width: number): Promise<void> {
 }
 
 /** Opens one of the enquiry's tabs. */
-async function openTab(name: "Overview" | "Proposals" | "Activity" | "Booking"): Promise<void> {
+async function openTab(name: "Enquiry" | "Booking" | "Activity"): Promise<void> {
   await fireEvent.press(await screen.findByRole("tab", { name }));
 }
 
 beforeEach(() => jest.clearAllMocks());
 
 describe("The open enquiry across 1024", () => {
-  it("keeps a proposal being drafted, both ways", async () => {
+  it("keeps the team's note being written, both ways", async () => {
     await renderDetail(1440);
-    await openTab("Proposals");
-    await fireEvent.press(await screen.findByRole("button", { name: "Draft a proposal" }));
-    await fireEvent.changeText(screen.getByTestId("proposal-client-total"), "18,50,000");
+    await fireEvent.press(await screen.findByRole("button", { name: "Add a team note" }));
+    await fireEvent.changeText(screen.getByTestId("internal-note-text"), "GM away until Monday");
     await resizeTo(390);
     await expectPhone();
-    expect(screen.getByTestId("proposal-client-total")).toHaveDisplayValue("18,50,000");
+    expect(screen.getByTestId("internal-note-text")).toHaveDisplayValue("GM away until Monday");
     await resizeTo(1440);
     await expectDesktop();
-    expect(screen.getByTestId("proposal-client-total")).toHaveDisplayValue("18,50,000");
+    expect(screen.getByTestId("internal-note-text")).toHaveDisplayValue("GM away until Monday");
   });
 
   it("keeps an agreement being drafted, both ways", async () => {
@@ -163,33 +160,33 @@ describe("The open enquiry across 1024", () => {
   it("keeps the open tab and the thread's switch where they were set, both ways", async () => {
     await renderDetail(1440);
     await openTab("Activity");
-    await fireEvent.press(screen.getByRole("tab", { name: "Internal" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Team only" }));
     expect(screen.queryByText("The lawn is free on the 13th.")).toBeNull();
     await resizeTo(390);
     await expectPhone();
     expect(screen.getByRole("tab", { name: "Activity" })).toBeSelected();
-    expect(screen.getByRole("tab", { name: "Internal" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Team only" })).toBeSelected();
     expect(screen.getByText("15% off for 60 rooms.")).toBeOnTheScreen();
     expect(screen.queryByText("The lawn is free on the 13th.")).toBeNull();
     await resizeTo(1440);
     await expectDesktop();
-    expect(screen.getByRole("tab", { name: "Internal" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Team only" })).toBeSelected();
     expect(screen.queryByText("The lawn is free on the 13th.")).toBeNull();
   });
 });
 
 describe("The open enquiry as a route", () => {
-  it("keeps a proposal draft while an iPad turns: 1440 → 820 → 1440", async () => {
+  it("keeps a hotel's reply being added while an iPad turns: 1440 → 820 → 1440", async () => {
     await renderDetail(1440);
-    await openTab("Proposals");
-    await fireEvent.press(await screen.findByRole("button", { name: "Draft a proposal" }));
-    await fireEvent.changeText(screen.getByTestId("proposal-client-total"), "18,50,000");
+    await openTab("Activity");
+    await fireEvent.press(await screen.findByRole("button", { name: "Add to activity" }));
+    await fireEvent.changeText(screen.getByTestId("activity-team-words"), "Free, net rate 18,000");
     await resizeTo(820);
     await expectPhone();
-    expect(screen.getByTestId("proposal-client-total")).toHaveDisplayValue("18,50,000");
+    expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue("Free, net rate 18,000");
     await resizeTo(1440);
     await expectDesktop();
-    expect(screen.getByTestId("proposal-client-total")).toHaveDisplayValue("18,50,000");
+    expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue("Free, net rate 18,000");
   });
 
   it("opens the first enquiry's page when the queue's page widens past 1024", async () => {
@@ -218,29 +215,23 @@ describe("The open enquiry as a route", () => {
     // Open the second first, so its record is cached when the selection comes back to it: the
     // pane then has its data at once, and only its key keeps the first one's draft from following.
     await renderWithApi(<SelectionHarness startId={SECOND_ENQUIRY_ID} />, routedFetch(routes));
-    const firstPane = await screen.findByTestId("enquiry-pane");
-    expect(
-      await within(await within(firstPane).findByTestId("enquiry-heading")).findByText(
-        "Engagement lunch",
-      ),
-    ).toBeOnTheScreen();
+    expect(await screen.findByTestId("enquiry-request-card")).toHaveTextContent(/Engagement lunch/);
     await fireEvent.press(screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`));
     expect(mockRouter.setParams).toHaveBeenCalledWith({ id: ENQUIRY_ID });
-    await openTab("Proposals");
-    await fireEvent.press(await screen.findByRole("button", { name: "Draft a proposal" }));
-    await fireEvent.changeText(screen.getByTestId("proposal-client-total"), "18,50,000");
+    await waitFor(() =>
+      expect(screen.getByTestId("enquiry-request-card")).toHaveTextContent(/Sangeet, wedding/),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Add a team note" }));
+    await fireEvent.changeText(screen.getByTestId("internal-note-text"), "GM away until Monday");
     await fireEvent.press(screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`));
     expect(mockRouter.setParams).toHaveBeenLastCalledWith({ id: SECOND_ENQUIRY_ID });
     expect(mockRouter.push).not.toHaveBeenCalled();
-    const pane = await screen.findByTestId("enquiry-pane");
-    expect(
-      await within(await within(pane).findByTestId("enquiry-heading")).findByText(
-        "Engagement lunch",
-      ),
-    ).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(screen.getByTestId("enquiry-request-card")).toHaveTextContent(/Engagement lunch/),
+    );
     expect(screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`)).toBeSelected();
-    // The first enquiry's unsaved draft does not follow into the second.
-    expect(screen.queryByTestId("proposal-client-total")).toBeNull();
+    // The first enquiry's unsaved note does not follow into the second.
+    expect(screen.queryByTestId("internal-note-text")).toBeNull();
   });
 });
 

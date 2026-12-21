@@ -15,6 +15,12 @@ import {
  */
 export type QueueStage = HotelEnquiryStage | "waiting";
 
+/** The queue's filters, from the address: the pipeline stage and who holds the enquiry. */
+export interface QueueFilter {
+  readonly stage: QueueStage | null;
+  readonly assignee: HotelEnquiryAssigneeFilter | null;
+}
+
 /** What the queue asks the API for under its filters. */
 export function queueQuery(
   stage: QueueStage | null,
@@ -73,6 +79,20 @@ export function enquiryHref(
 ): Href {
   const filters = query(stage, assignee);
   return filters ? `/enquiries/${id}?${filters}` : `/enquiries/${id}`;
+}
+
+/**
+ * Where a proposal is written: `/enquiries/abc/proposal` for a new one, with `?version=` for a draft
+ * already saved.
+ */
+export function proposalEditorHref(enquiryId: string, proposalId?: string): Href {
+  const page = `/enquiries/${enquiryId}/proposal` as const;
+  return proposalId ? `${page}?version=${proposalId}` : page;
+}
+
+/** The enquiry as its client sees it: `/enquiries/abc/preview`. */
+export function clientPreviewHref(enquiryId: string): Href {
+  return `/enquiries/${enquiryId}/preview`;
 }
 
 /** Writes the chosen stage into the current address (no new history entry); null clears it. */

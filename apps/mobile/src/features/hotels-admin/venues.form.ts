@@ -159,7 +159,7 @@ export function validateVenue(draft: VenueDraft): VenueErrors {
   );
   return {
     name: withoutNul(draft.name).trim() === "" ? "Give the venue a name" : undefined,
-    setting: hasSetting(draft) ? undefined : "Choose the venue's setting",
+    setting: hasSetting(draft) ? undefined : "Say whether it is indoors or out",
     areaSqm: area.sqm,
     areaSqft: area.sqft,
     lengthM: numberRuleError(draft.lengthM, RULES.lengthM),

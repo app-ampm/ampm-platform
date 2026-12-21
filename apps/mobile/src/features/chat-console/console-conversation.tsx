@@ -1,52 +1,53 @@
-import { QueryErrorState, Skeleton, Stack } from "@ampm/ui";
+import { useChatMessages } from "@ampm/api-client";
+import { Card } from "@ampm/ui";
 
-import { useGoToSignIn } from "@/navigation/sign-in";
+import { ThreadMessages } from "@/features/chat/thread-messages";
 
-import {
-  ConsoleThreadHeading,
-  ConsoleThreadMessages,
-  type ConsoleThreadState,
-} from "./console-thread";
+import { ConsoleComposer, type ConsoleThreadState } from "./console-composer";
+import { ConsoleThreadHeader, type ConsoleThreadHeaderProps } from "./console-thread-header";
+import { ConversationGate } from "./conversation-gate";
 
-/**
- * One conversation in the console: its heading (state, holder, Close), then the thread, and on a
- * desktop the composer under it. Loading and refusal keep the column's shape.
- */
-export function ConsoleConversation({
-  conversationId,
-  thread,
-  withComposer,
-}: {
+export interface ConsoleConversationProps extends Pick<
+  ConsoleThreadHeaderProps,
+  "onBack" | "onShowClient"
+> {
   readonly conversationId: string;
   readonly thread: ConsoleThreadState;
-  readonly withComposer: boolean;
-}) {
-  const goToSignIn = useGoToSignIn();
-  const conversation = thread.conversation;
-  if (conversation.isPending)
-    return (
-      <Stack gap={3} testID="console-thread-loading">
-        <Skeleton className="h-10 w-3/5" />
-        <Skeleton className="h-24 w-full" />
-      </Stack>
-    );
-  if (conversation.isError)
-    return (
-      <QueryErrorState
-        error={conversation.error}
-        onRetry={conversation.refetch}
-        onSignIn={goToSignIn}
-        notFound={{ title: "Conversation not found" }}
-      />
-    );
+}
+
+/** The words themselves, staff's own naming who wrote them. */
+function Words({ conversationId, thread }: ConsoleConversationProps) {
+  const messages = useChatMessages(conversationId);
+  return <ThreadMessages messages={messages} typing={thread.typing} namesOwn />;
+}
+
+/** A phone's and a tablet's chat (Team-Chat): it has the page, and the answer sits in the footer. */
+export function PageConversation(props: ConsoleConversationProps) {
   return (
-    <Stack gap={4} className="flex-1">
-      <ConsoleThreadHeading conversation={conversation.data} thread={thread} />
-      <ConsoleThreadMessages
-        conversationId={conversationId}
-        thread={thread}
-        withComposer={withComposer}
-      />
-    </Stack>
+    <ConversationGate thread={props.thread}>
+      {(conversation) => (
+        <>
+          <ConsoleThreadHeader {...props} conversation={conversation} />
+          <Words {...props} />
+        </>
+      )}
+    </ConversationGate>
+  );
+}
+
+/** The desk's chat (Admin-Inbox): its own night card, with the answer on paper at its foot. */
+export function DeskConversation(props: ConsoleConversationProps) {
+  return (
+    <Card className="min-h-0 min-w-0 flex-1 gap-3.5 rounded-3xl md:px-5.5 md:py-5">
+      <ConversationGate thread={props.thread}>
+        {(conversation) => (
+          <>
+            <ConsoleThreadHeader {...props} conversation={conversation} />
+            <Words {...props} />
+            <ConsoleComposer thread={props.thread} />
+          </>
+        )}
+      </ConversationGate>
+    </Card>
   );
 }

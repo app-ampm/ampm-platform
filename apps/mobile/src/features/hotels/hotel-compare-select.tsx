@@ -16,10 +16,10 @@ export interface HotelCompareSelection {
 }
 
 /**
- * Compare-mode state shared by the shortlist (CP-06) and discovery (B12b): which hotels are picked (2–4,
+ * Compare-mode state shared by the saved hotels (CP-06) and discovery (B12b): which hotels are picked (2–4,
  * capped at the maximum) and opening the side-by-side with them. `beforeOpen` runs just before navigating —
  * discovery passes the save step, because the compare endpoint returns only saved hotels, so a hotel picked
- * from a browse card is put on the shortlist first; the shortlist, whose hotels are already saved, passes
+ * from a browse card is saved first; the saved hotels page passes
  * nothing. If `beforeOpen` rejects the picks are kept (the caller has reported the failure) so the user can
  * try again, and the compare never opens with hotels the server would silently drop.
  */
@@ -73,8 +73,8 @@ export interface HotelCompareCheckboxProps {
   readonly selected: readonly string[];
   readonly onToggle: (hotelId: string) => void;
   /**
-   * Shown instead of the name and destination where they are already on screen (a desktop shortlist
-   * column): "Compare". The spoken name still ends with the hotel's, so each pick stays unambiguous.
+   * Shown instead of the name and destination where they are already on screen (a saved
+   * hotel's card): "Compare". The spoken name still ends with the hotel's, so each pick stays unambiguous.
    */
   readonly label?: string | undefined;
 }
@@ -98,7 +98,7 @@ export function HotelCompareCheckbox({
       onCheckedChange={() => onToggle(hotelId)}
       disabled={!checked && selected.length >= HOTEL_COMPARE_MAX}
       testID={`compare-select-${hotelId}`}
-      className="border-t border-primary/16 py-3"
+      className={label ? undefined : "on-paper grow rounded-xl bg-surface px-4.5 py-3.5"}
     />
   );
 }
@@ -118,12 +118,17 @@ export function CompareBar({ count, opening = false, onCompare }: CompareBarProp
     count === 0
       ? `Pick ${HOTEL_COMPARE_MIN}–${HOTEL_COMPARE_MAX} hotels to compare`
       : atMax
-        ? `Maximum ${HOTEL_COMPARE_MAX} — uncheck one to swap`
+        ? `That is ${HOTEL_COMPARE_MAX}, the most at once. Untick one to swap it.`
         : `${count} selected`;
   useAnnounce(atMax ? message : undefined, atMax, { web: true });
   return (
-    <Row gap={3} justify="between" align="center" className="border-t border-primary/16 pt-3">
-      <Text variant="caption" tone="muted" className="shrink" {...politeLiveRegion()}>
+    <Row
+      gap={3}
+      justify="between"
+      align="center"
+      className="rounded-xl bg-surface-elevated py-3 pl-4.5 pr-3"
+    >
+      <Text weight="semibold" className="shrink" {...politeLiveRegion()}>
         {message}
       </Text>
       <Button

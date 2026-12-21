@@ -1,73 +1,36 @@
-import { useState } from "react";
-import { useRouter } from "expo-router";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 
-import type { ConversationView } from "@ampm/core";
-import {
-  Button,
-  Callout,
-  ChatComposer,
-  ConfirmSheet,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  StatusChip,
-} from "@ampm/ui";
 import { useChatMessages } from "@ampm/api-client";
+import { Callout, Card, ChatComposer, ConfirmSheet, QueryErrorState, Screen } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
-import { conversationChip, MESSAGE_MAX_LENGTH } from "./chat.format";
+import { composerPlaceholder, MESSAGE_MAX_LENGTH } from "./chat.format";
+import { ChatSide } from "./chat-side";
+import { ChatThreadHeader } from "./chat-thread-header";
 import { ThreadMessages } from "./thread-messages";
 import { useChatThread } from "./use-chat-thread";
 
 type Thread = ReturnType<typeof useChatThread>;
 
-/** The subject, who at AMPM is answering, the state, and Close while it is open. */
-function ThreadHeader({
-  conversation,
-  onClose,
-}: {
-  readonly conversation: ConversationView | undefined;
-  readonly onClose: () => void;
-}) {
-  const router = useRouter();
-  const chip = conversation ? conversationChip(conversation.status) : null;
-  const answering = conversation?.assignee ? `${conversation.assignee.name} · AMPM` : "AMPM team";
-  return (
-    <ScreenHeader
-      eyebrow={conversation ? answering : undefined}
-      title={conversation?.subject ?? "Conversation"}
-      onBack={() => router.back()}
-      trailing={chip ? <StatusChip label={chip.label} tone={chip.tone} size="sm" /> : null}
-      actions={
-        conversation && conversation.status !== "closed" ? (
-          <Button variant="ghost" size="sm" onPress={onClose} testID="thread-close">
-            Close conversation
-          </Button>
-        ) : null
-      }
-    />
-  );
-}
-
-/** Asks before closing; a new message opens the conversation again. */
-function CloseSheet({
-  thread,
-  open,
-  onDone,
-}: {
+interface CloseSheetProps {
   readonly thread: Thread;
   readonly open: boolean;
   readonly onDone: () => void;
-}) {
+}
+
+/** Asks before closing; a new message opens the conversation again. */
+function CloseSheet({ thread, open, onDone }: CloseSheetProps) {
   const id = thread.conversation.data?.id;
   return (
     <ConfirmSheet
       open={open}
       onClose={onDone}
       title="Close this conversation?"
-      description="You can write in it again at any time; that opens it again."
-      confirmLabel="Close conversation"
+      description="Write in it again whenever you like, and it opens again."
+      confirmLabel="Close it"
       loading={thread.close.isPending}
       onConfirm={() => {
         if (id) thread.close.mutate(id, { onSettled: onDone });
@@ -79,13 +42,16 @@ function CloseSheet({
 
 /** The composer, with the closed conversation's note above it. */
 function ThreadFooter({ thread }: { readonly thread: Thread }) {
-  const closed = thread.conversation.data?.status === "closed";
+  const { isWide } = useWindowClass();
+  const isClosed = thread.conversation.data?.status === "closed";
   return (
-    <>
-      {closed ? (
-        <Callout kind="info" title="This conversation is closed. Write to open it again." />
+    <View className="gap-3">
+      {isClosed ? (
+        <Callout kind="info" title="This one is closed. Write to open it again." />
       ) : null}
       <ChatComposer
+        look={isWide ? "pill" : "bar"}
+        placeholder={composerPlaceholder(thread.conversation.data, isWide)}
         value={thread.draft}
         onChangeText={thread.changeDraft}
         onSend={thread.sendDraft}
@@ -93,30 +59,66 @@ function ThreadFooter({ thread }: { readonly thread: Thread }) {
         disabled={!thread.conversation.data}
         maxLength={MESSAGE_MAX_LENGTH}
       />
-    </>
+    </View>
+  );
+}
+
+interface FrameProps {
+  readonly conversationId: string;
+  readonly header: ReactNode;
+  readonly footer: ReactNode;
+  readonly children: ReactNode;
+}
+
+/** App-Chat: the name at the top, the words, and the field at the foot of the screen. */
+function PhoneThread({ header, footer, children }: FrameProps) {
+  return (
+    <Screen width="content" scroll={false} header={header} footer={footer} testID="chat-thread">
+      {children}
+    </Screen>
+  );
+}
+
+/** Portal-Chat: all of it on one night card, beside what the chat is for. */
+function DeskThread({ conversationId, header, footer, children }: FrameProps) {
+  const { isDesktop } = useWindowClass();
+  return (
+    <Screen width="split" scroll={false} testID="chat-thread">
+      <View className="min-h-0 flex-1 flex-row gap-5.5">
+        <Card className="min-h-0 min-w-0 flex-1 gap-4 rounded-3xl md:px-6.5 md:pb-5 md:pt-5.5">
+          {header}
+          {children}
+          {footer}
+        </Card>
+        {isDesktop ? <ChatSide currentId={conversationId} hasOthers /> : null}
+      </View>
+    </Screen>
   );
 }
 
 /**
- * CP-42's thread (P9 on a phone, C8 on a desktop; W4 slice 4c, D-222): the messages oldest first by
- * day, AMPM's typing, and the composer at the foot. AMPM's replies are marked read as they show; new
- * ones, typing and read receipts arrive through the chat socket. At `/portal/chat/[id]`.
+ * CP-42's thread (App-Chat, Portal-Chat): the messages oldest first by day, AMPM's typing, and the field
+ * at the foot. AMPM's replies are marked read as they show; new ones, typing and read receipts arrive
+ * through the chat socket. At `/portal/chat/[id]`.
  */
 export function ChatThreadScreen({ conversationId }: { readonly conversationId: string }) {
   const goToSignIn = useGoToSignIn();
+  const { isWide } = useWindowClass();
   const thread = useChatThread(conversationId);
   const messages = useChatMessages(conversationId);
-  const [closing, setClosing] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const failed = thread.conversation.isError ? thread.conversation.error : null;
+  const Frame = isWide ? DeskThread : PhoneThread;
   return (
-    <Screen
-      width="content"
-      scroll={false}
+    <Frame
+      conversationId={conversationId}
       header={
-        <ThreadHeader conversation={thread.conversation.data} onClose={() => setClosing(true)} />
+        <ChatThreadHeader
+          conversation={thread.conversation.data}
+          onClose={() => setIsClosing(true)}
+        />
       }
       footer={failed ? undefined : <ThreadFooter thread={thread} />}
-      testID="chat-thread"
     >
       {failed ? (
         <QueryErrorState
@@ -127,7 +129,7 @@ export function ChatThreadScreen({ conversationId }: { readonly conversationId: 
       ) : (
         <ThreadMessages messages={messages} typing={thread.typing} />
       )}
-      <CloseSheet thread={thread} open={closing} onDone={() => setClosing(false)} />
-    </Screen>
+      <CloseSheet thread={thread} open={isClosing} onDone={() => setIsClosing(false)} />
+    </Frame>
   );
 }

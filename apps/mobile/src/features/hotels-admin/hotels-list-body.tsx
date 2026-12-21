@@ -1,58 +1,32 @@
-import type { ReactNode } from "react";
-
-import type { CursorListResult } from "@ampm/api-client";
+import { useStaffDestinations, type CursorListResult } from "@ampm/api-client";
 import type { HotelStaffFreshness, HotelStaffView } from "@ampm/core";
-import { Card, DataTable, EmptyState, LoadMore, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
+import { EmptyState, LoadMore, QueryErrorState, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { hotelRowSummary } from "./hotels-admin.format";
-import { useHotelColumns } from "./hotels-table.columns";
+import { HotelsTable } from "./hotels-table";
+import { TableLoading } from "./table-card";
 
-type Hotels = CursorListResult<HotelStaffView>;
-
-function HotelsLoading() {
-  return (
-    <Stack gap={2} testID="hotels-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
-  );
-}
-
-interface TableProps {
-  readonly hotels: readonly HotelStaffView[];
+export interface HotelsBodyProps {
+  readonly hotels: CursorListResult<HotelStaffView>;
   readonly onOpen: (hotel: HotelStaffView) => void;
+  readonly freshness: HotelStaffFreshness | null;
+  /** Any filter set, the freshness and the search included. */
+  readonly filtered: boolean;
+  readonly onClear: () => void;
 }
 
-/** The catalogue as a table in a glass panel: T4's columns from 1024, today's three below it. */
-function HotelsTable({ hotels, onOpen }: TableProps) {
-  const columns = useHotelColumns();
+/** The loaded hotels with their places' names and, while more wait, the next-page button. */
+function HotelsLoaded({ hotels, onOpen }: Pick<HotelsBodyProps, "hotels" | "onOpen">) {
+  const destinations = useStaffDestinations();
+  const names = new Map(destinations.data?.map(({ id, name }) => [id, name]));
+  const rows = hotels.items.map((hotel) => ({
+    hotel,
+    place: names.get(hotel.destinationId) ?? null,
+  }));
   return (
-    // T4's table sits 26 in from its panel's sides on a desktop.
-    <Card padding="sm" className="lg:px-6" testID="hotels-table">
-      <DataTable
-        columns={columns}
-        rows={hotels}
-        keyExtractor={(hotel) => hotel.id}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={hotelRowSummary}
-      />
-    </Card>
-  );
-}
-
-interface BodyProps {
-  readonly hotels: Hotels;
-  readonly onOpen: (hotel: HotelStaffView) => void;
-}
-
-/** The loaded hotels and, while more wait, the next-page footer (50 a page). */
-function HotelsLoaded({ hotels, onOpen }: BodyProps) {
-  return (
-    <Stack gap={4}>
-      <HotelsTable hotels={hotels.items} onOpen={onOpen} />
+    <Stack gap={4.5}>
+      <HotelsTable rows={rows} onOpen={onOpen} />
       <LoadMore
         hasMore={hotels.hasMore}
         loading={hotels.isLoadingMore}
@@ -64,31 +38,27 @@ function HotelsLoaded({ hotels, onOpen }: BodyProps) {
   );
 }
 
-/** The catalogue's filters as they stand, for its empty state. */
-interface FilterState {
-  readonly freshness: HotelStaffFreshness | null;
-  /** Any filter set, the freshness included. */
-  readonly filtered: boolean;
-  readonly onClear: () => void;
-}
-
-/** Nothing to list: none with stale rates, none matching the filters, or none yet. */
-function HotelsEmpty({ freshness, filtered, onClear }: FilterState) {
+/** Nothing to list: none with old rates, none matching the filters, or none yet. */
+function HotelsEmpty({
+  freshness,
+  filtered,
+  onClear,
+}: Pick<HotelsBodyProps, "freshness" | "filtered" | "onClear">) {
   if (freshness === "stale") {
     return (
       <EmptyState
-        icon="map"
-        title="No stale rates"
-        description="Every active hotel's rate cards are within their verification age."
+        icon="check-circle"
+        title="No old rates"
+        description="Every active hotel’s rates were checked recently enough."
       />
     );
   }
   if (filtered) {
     return (
       <EmptyState
-        icon="map"
+        reason="noMatch"
         title="No hotels match"
-        description="Change or clear the filters to see more of the catalogue."
+        description="Change the search, or clear the filters."
         action={{ label: "Clear filters", onPress: onClear }}
         testID="hotels-none-match"
       />
@@ -96,17 +66,19 @@ function HotelsEmpty({ freshness, filtered, onClear }: FilterState) {
   }
   return (
     <EmptyState
-      icon="map"
       title="No hotels yet"
-      description="Hotels appear here once they are added to the catalogue."
+      description="Add the first one, or bring a list in from a spreadsheet."
     />
   );
 }
 
-/** The catalogue's body: its loading rows, error, empty state, or the table with its next page. */
-function HotelsState({ hotels, onOpen, ...filters }: BodyProps & FilterState) {
+/**
+ * The hotels page under its filters: the rows loading, a failed load, nothing to list, or the table with
+ * its next page (50 a page).
+ */
+export function HotelsBody({ hotels, onOpen, ...filters }: HotelsBodyProps) {
   const goToSignIn = useGoToSignIn();
-  if (hotels.isPending) return <HotelsLoading />;
+  if (hotels.isPending) return <TableLoading testID="hotels-loading" />;
   if (hotels.isError) {
     return (
       <QueryErrorState
@@ -114,7 +86,7 @@ function HotelsState({ hotels, onOpen, ...filters }: BodyProps & FilterState) {
         onRetry={hotels.refetch}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to view the hotel catalogue",
+          title: "Sign in to view the hotels",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
@@ -122,17 +94,4 @@ function HotelsState({ hotels, onOpen, ...filters }: BodyProps & FilterState) {
   }
   if (hotels.items.length === 0) return <HotelsEmpty {...filters} />;
   return <HotelsLoaded hotels={hotels} onOpen={onOpen} />;
-}
-
-/** The filter row (TW-21), then the catalogue's state. */
-export function HotelsBody({
-  filterRow,
-  ...props
-}: BodyProps & FilterState & { readonly filterRow: ReactNode }) {
-  return (
-    <Stack gap={4}>
-      {filterRow}
-      <HotelsState {...props} />
-    </Stack>
-  );
 }

@@ -14,9 +14,9 @@ import {
 export interface AvatarProps extends Omit<ViewProps, "children"> {
   /** The person's name: the circle shows its initials and screen readers read it. */
   readonly name: string;
-  /** sm 32 · md 40 (default) · lg 48 · xl 56. */
+  /** sm 32 · md 44 (default) · lg 48 · xl 56. */
   readonly size?: AvatarSize | undefined;
-  /** Gold (default) or peacock fill; the initials are midnight on both. */
+  /** Gold (default) or peacock fill. */
   readonly tone?: AvatarTone | undefined;
   /** Defaults to the name. */
   readonly accessibilityLabel?: string | undefined;
@@ -25,7 +25,7 @@ export interface AvatarProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * A person as initials in a gold or peacock circle (Manrope 700, 800 at the smallest size), read
+ * A person as initials in a gold or peacock circle, read
  * aloud as their name. Not pressable: wrap it in a Button or a pressable Card for an action.
  *
  *   <Avatar name="Ananya Sharma" tone="highlight" />
@@ -50,7 +50,7 @@ export function Avatar({
       <Text
         variant="label"
         tone={avatarInitialsTone[tone]}
-        weight={size === "sm" ? "extrabold" : "bold"}
+        weight="extrabold"
         className={avatarInitialsSize[size]}
         numberOfLines={1}
         maxFontSizeMultiplier={1.3}

@@ -7,17 +7,20 @@ import {
 } from "react";
 import { Pressable, View, type ViewProps } from "react-native";
 
+import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
 import { Icon } from "../icon";
 import { Text } from "../text";
 import { listItemStyles, type ListItemTone } from "./list-item.styles";
 
 export interface ListItemProps extends Omit<ViewProps, "children"> {
-  /** One line, Manrope 600 in pearl. */
+  /** Manrope 700, on one line unless `titleLines` allows more; in full once the phone's text is large. */
   readonly title: string;
-  /** Up to two lines under the title, pearl 58%. */
+  /** How many lines the title may take: 2 where it is a sentence ("Your request is being checked"). */
+  readonly titleLines?: 1 | 2 | undefined;
+  /** Up to two lines under the title, muted. */
   readonly subtitle?: string | undefined;
-  /** Data under the subtitle, tabular: a price range, dates ("12–14 FEB"), a count. */
+  /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
   readonly meta?: string | undefined;
   /**
    * A thumbnail (PhotoPlaceholder, Image) or an avatar before the text. Decorative: screen readers
@@ -26,6 +29,8 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly leading?: ReactNode;
   /** A StatusChip or a figure after the text. Keep buttons out of a pressable row. */
   readonly trailing?: ReactNode;
+  /** `start` sets it beside the title instead of the row's middle: the time of a message. */
+  readonly trailingAlign?: "center" | "start" | undefined;
   /**
    * A StatusChip under the text instead of after it, for a row in a narrow column whose title must
    * stay readable (the chat queue).
@@ -35,7 +40,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly showChevron?: boolean | undefined;
   /** Makes the whole row a button. */
   readonly onPress?: (() => void) | undefined;
-  /** `flat` (default) tinted row with radius 16, `plain` row under a hairline. */
+  /** `flat` (default) inside a card, `plain` under a rule, `night` or `paper` as a card on the page. */
   readonly tone?: ListItemTone | undefined;
   readonly accessibilityLabel?: string | undefined;
   readonly className?: string;
@@ -44,28 +49,32 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
 
 interface TextBlockProps {
   readonly title: string;
+  readonly titleLines: 1 | 2 | undefined;
   readonly subtitle: string | undefined;
   readonly meta: string | undefined;
   readonly footer: ReactNode;
 }
 
-function ListItemText({ title, subtitle, meta, footer }: TextBlockProps) {
+function ListItemText({ title, titleLines = 1, subtitle, meta, footer }: TextBlockProps) {
+  // Large text runs to as many lines as it needs: a name cut to "My e…" names nothing.
+  const isLargeText = useLargeText();
+  const lines = (count: number) => (isLargeText ? undefined : count);
   return (
     <View className="min-w-0 flex-1 gap-0.5">
-      <Text variant="body" weight="semibold" tone="primary" numberOfLines={1}>
+      <Text variant="subheading" accessibilityRole="none" numberOfLines={lines(titleLines)}>
         {title}
       </Text>
       {subtitle ? (
-        <Text variant="bodySmall" tone="muted" numberOfLines={2}>
+        <Text variant="bodySmall" tone="muted" numberOfLines={lines(2)}>
           {subtitle}
         </Text>
       ) : null}
       {meta ? (
-        <Text variant="data" tone="muted" numberOfLines={1}>
+        <Text variant="data" tone="muted" numberOfLines={lines(1)}>
           {meta}
         </Text>
       ) : null}
-      {footer ? <View className="mt-1.5 flex-row">{footer}</View> : null}
+      {footer ? <View className="mt-1.5 flex-row flex-wrap gap-2">{footer}</View> : null}
     </View>
   );
 }
@@ -112,12 +121,13 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
 /**
  * A row inside a panel: a saved hotel in "My selection", an enquiry, a lead. Title, subtitle and
  * data meta, with an optional thumbnail or avatar before and a chip after. With `onPress` the row
- * is a button (44px target, hover stroke, pressed tint, gold focus halo).
+ * is a button (44px target, hover and pressed fills, the focus ring). Once the phone's text is large the
+ * words run in full and what stands after them goes underneath.
  *
  *   <ListItem
  *     title="Raj Niwas Palace"
- *     subtitle="Udaipur · Lake Pichola"
- *     leading={<PhotoPlaceholder label="Raj Niwas Palace" showLabel={false} className="h-10 w-12 rounded-sm" />}
+ *     subtitle="Udaipur, Lake Pichola"
+ *     leading={<PhotoPlaceholder scene="lake" className="h-10 w-12 rounded-sm" />}
  *     trailing={<StatusChip label="Available" tone="success" size="sm" />}
  *     onPress={() => openHotel(hotel.id)}
  *   />
@@ -127,10 +137,12 @@ export const ListItem: ForwardRefExoticComponent<
 > = forwardRef<ComponentRef<typeof View>, ListItemProps>(function ListItem(
   {
     title,
+    titleLines,
     subtitle,
     meta,
     leading,
     trailing,
+    trailingAlign = "center",
     footer,
     showChevron = false,
     onPress,
@@ -142,11 +154,31 @@ export const ListItem: ForwardRefExoticComponent<
   ref,
 ) {
   const classes = cn(listItemStyles({ tone, pressable: Boolean(onPress) }), className);
+  const isStacked = useLargeText();
+  const under =
+    isStacked && trailing ? (
+      <>
+        {trailing}
+        {footer}
+      </>
+    ) : (
+      footer
+    );
   return (
     <ListItemRoot ref={ref} onPress={onPress} className={classes} testID={testID} {...rest}>
       {leading ? <ListItemLeading>{leading}</ListItemLeading> : null}
-      <ListItemText title={title} subtitle={subtitle} meta={meta} footer={footer} />
-      {trailing ? <View className="shrink-0">{trailing}</View> : null}
+      <ListItemText
+        title={title}
+        titleLines={titleLines}
+        subtitle={subtitle}
+        meta={meta}
+        footer={under}
+      />
+      {trailing && !isStacked ? (
+        <View className={cn("shrink-0", trailingAlign === "start" && "self-start pt-1")}>
+          {trailing}
+        </View>
+      ) : null}
       {showChevron ? (
         <Icon
           name="chevron-right"

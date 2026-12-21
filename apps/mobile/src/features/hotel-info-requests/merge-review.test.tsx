@@ -149,7 +149,7 @@ describe("MergeReview (TW-100)", () => {
     await fireEvent.press(screen.getByTestId("merge-apply-confirm-confirm"));
     const result = await screen.findByTestId("merge-result");
     expect(within(result).getByText(MERGE_REVIEW_COPY.result.existingHotel)).toBeOnTheScreen();
-    expect(within(result).getByText("1 field · 1 contact · 1 document")).toBeOnTheScreen();
+    expect(within(result).getByText("1 field, 1 contact, 1 document")).toBeOnTheScreen();
     expect(sent).toEqual([
       { path: "merge", method: "POST", body: { planHash: DECIDED.planHash, seen: DECIDED.seen } },
     ]);

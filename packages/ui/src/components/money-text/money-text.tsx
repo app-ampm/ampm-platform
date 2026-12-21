@@ -1,4 +1,4 @@
-import { formatAmount, type ClientAmount } from "@ampm/core";
+import { formatAmount, formatShortAmount, type ClientAmount } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
@@ -12,6 +12,11 @@ export interface MoneyTextProps extends Omit<TextProps, "children"> {
    * `₹16,000–24,000`, one rupee sign and an en dash. Null, or equal to `amount`, shows one value.
    */
   readonly amountMax?: ClientAmount | null | undefined;
+  /**
+   * "₹18–24K" for a sticky bar, a headline or a narrow column: rounded, so the full figure is what is
+   * spoken, and belongs somewhere on the same page.
+   */
+  readonly short?: boolean | undefined;
 }
 
 const EN_DASH = "–";
@@ -42,7 +47,7 @@ export function formatMoney(
 
 /**
  * A client-facing amount in Manrope 600 with tabular figures and Indian grouping (`₹46,80,000`), or
- * an indicative range (`₹16,000–24,000`). Values are pearl 100%; the `data` variant (13) by default,
+ * an indicative range (`₹16,000–24,000`). The `data` variant (14) by default,
  * any Text variant for bigger figures. A figure is read as text, never as a heading, whatever its
  * size (the title and display variants would otherwise be headers, an <h1> on the web). It never
  * receives an internal amount: cost, margin and vendor prices stay on staff screens, inside
@@ -55,6 +60,7 @@ export function formatMoney(
 export function MoneyText({
   amount,
   amountMax,
+  short = false,
   variant = "data",
   weight = "semibold",
   tone = "primary",
@@ -72,7 +78,7 @@ export function MoneyText({
       className={cn("tabular-nums", className)}
       {...rest}
     >
-      {text}
+      {short ? formatShortAmount(amount, amountMax) : text}
     </Text>
   );
 }

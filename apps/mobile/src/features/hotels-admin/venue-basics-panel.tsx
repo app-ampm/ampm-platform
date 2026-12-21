@@ -23,7 +23,7 @@ const NAME_MAX = 255;
 export function VenueBasicsPanel(props: VenueFieldsProps) {
   const { draft, patch, errors } = props;
   return (
-    <ProfileSection title="Venue" testID="venue-basics">
+    <ProfileSection title="The venue" testID="venue-basics">
       <Input
         label={VENUE_FIELD_LABEL.name}
         required

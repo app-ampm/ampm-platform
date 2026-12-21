@@ -1,7 +1,7 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
-/** A stat's column: eyebrow label, big Gilda number, caption, 8 apart, left or centred. */
-export const statStyles = variants("flex flex-col gap-2", {
+/** A stat's column: the label, the big number, the caption, left or centred. */
+export const statStyles = variants("flex flex-col gap-1", {
   variants: {
     align: { left: "items-start", center: "items-center" },
   },
@@ -11,19 +11,18 @@ export const statStyles = variants("flex flex-col gap-2", {
 export type StatStyleProps = VariantProps<typeof statStyles>;
 export type StatAlign = NonNullable<StatStyleProps["align"]>;
 
-/** md 44 for KPI cards (T1), lg 64 for the countdowns and days-left meters (C1, D4, P5). */
+/** md 44 for a count on a card, lg 64 (88 at a desk) for a countdown. */
 export type StatSize = "md" | "lg";
-export const statValueSize: Record<StatSize, string> = { md: "text-5xl", lg: "text-6xl" };
+export const statValueSize: Record<StatSize, string> = {
+  md: "text-5xl lg:text-5xl",
+  lg: "text-6xl lg:text-7xl",
+};
 
 /**
- * The number's colour: pearl for counts, gold for countdowns, peacock for done and ready totals
+ * The number's colour: plain for counts, the accent for countdowns, peacock for done and ready totals
  * (display size only: peacock is never small text).
  */
-export type StatTone = "primary" | "brand" | "highlight";
+export type StatTone = "primary" | "accent" | "highlight";
 
-/**
- * The label and caption: pearl 58% on midnight and base glass; pearl 80% (`body`) on peacock glass,
- * where pearl 58% falls under 4.5:1 (only pearl 100% and 80% are approved there, tokens
- * `contrastPairs`); gold when the stat sits on gold glass (needs-you KPIs).
- */
-export type StatDetailTone = "muted" | "body" | "brand";
+/** The label and caption: muted (default), or plain body text. A coloured card's scope inks both. */
+export type StatDetailTone = "muted" | "body";

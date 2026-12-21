@@ -8,7 +8,7 @@ export interface FieldShellProps extends FieldMessageOptions {
   /** The control's id: the label points at it and the error and help lines are named after it. */
   readonly id: string;
   readonly label: string;
-  /** A quiet word after the label, in pearl 58% ("Email · optional"). */
+  /** A quiet word after the label ("Email, optional"). */
   readonly optionalText?: string | undefined;
   /** Placement in the form's grid. */
   readonly className?: string | undefined;
@@ -17,8 +17,8 @@ export interface FieldShellProps extends FieldMessageOptions {
 }
 
 /**
- * A field of the site's forms (W6): the label in Manrope 600 13, the control in its pill, and under it
- * the gold error or the help line.
+ * A field of the site's forms: the label, the control in its frame, and under it the error or the help
+ * line.
  *
  *   <FieldShell id="email" label="Email" optionalText="optional" error={error}>
  *     <div className={fieldStyles()}><input id="email" … /></div>
@@ -39,7 +39,7 @@ export function FieldShell({
         {label}
         {optionalText ? (
           <span className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-            {` · ${optionalText}`}
+            {`, ${optionalText}`}
           </span>
         ) : null}
       </label>

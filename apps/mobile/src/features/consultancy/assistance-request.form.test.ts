@@ -1,16 +1,26 @@
-import { EMPTY_REQUEST_DRAFT } from "./new-request.form";
+import type { WeddingDetailsView } from "@ampm/core";
+
 import {
+  functionsFrom,
+  functionsText,
   helpMeChooseMessage,
   hotelIdsFrom,
   initialTarget,
+  knownRequest,
   othersSummary,
+  requestNeeds,
+  requestReady,
+  saysMore,
   serviceNames,
-  stepAfter,
-  stepComplete,
+  stateFromDraft,
   toAssistanceRequest,
+  toggleFunction,
   toggleHotel,
-  type AssistanceWizardState,
+  toggleService,
+  type AssistanceRequestState,
 } from "./assistance-request.form";
+import { ENQUIRY } from "./consultancy.fixtures";
+import { EMPTY_REQUEST_DRAFT } from "./new-request.form";
 
 const DRAFT = {
   ...EMPTY_REQUEST_DRAFT,
@@ -18,13 +28,14 @@ const DRAFT = {
   dateTo: "2099-02-16",
   guests: "120",
 };
-const STATE: AssistanceWizardState = {
+const STATE: AssistanceRequestState = {
   target: { kind: "hotels", hotelIds: ["h1", "h2"] },
   services: ["availability_check"],
+  functions: [],
   draft: DRAFT,
 };
 
-describe("assistance request helpers", () => {
+describe("who the request is for", () => {
   it("reads hotel ids from the route once each, capped at six", () => {
     expect(hotelIdsFrom("a,b,a", "c")).toEqual(["a", "b", "c"]);
     expect(hotelIdsFrom(undefined, undefined)).toEqual([]);
@@ -40,14 +51,27 @@ describe("assistance request helpers", () => {
     expect(toggleHotel(["a"], "a")).toEqual([]);
     expect(toggleHotel(["1", "2", "3", "4", "5", "6"], "7")).toHaveLength(6);
   });
+});
 
-  it("holds the step moves to the four steps", () => {
-    expect(stepAfter(0, -1)).toBe(0);
-    expect(stepAfter(3, 1)).toBe(3);
-    expect(stepAfter(1, 1)).toBe(2);
+describe("what is still missing", () => {
+  it("names each thing in one sentence, and nothing once it can go", () => {
+    expect(requestNeeds(STATE)).toBeNull();
+    expect(requestNeeds({ ...STATE, draft: { ...DRAFT, guests: "" } })).toBe(
+      "Add how many guests are coming to send this.",
+    );
+    expect(
+      requestNeeds({
+        ...STATE,
+        target: { kind: "choose", destinationId: null },
+        services: [],
+        draft: EMPTY_REQUEST_DRAFT,
+      }),
+    ).toBe(
+      "Add a place, your dates, how many guests are coming and one thing AMPM can help with to send this.",
+    );
   });
 
-  it("builds the request only when every step is complete", () => {
+  it("builds the request only when everything is there", () => {
     expect(toAssistanceRequest(STATE, true)).toMatchObject({
       hotelIds: ["h1", "h2"],
       services: ["availability_check"],
@@ -56,21 +80,132 @@ describe("assistance request helpers", () => {
     });
     expect(toAssistanceRequest({ ...STATE, services: [] }, false)).toBeNull();
     expect(toAssistanceRequest({ ...STATE, draft: EMPTY_REQUEST_DRAFT }, false)).toBeNull();
-    expect(stepComplete(0, { ...STATE, target: { kind: "choose", destinationId: null } })).toBe(
-      false,
-    );
+    expect(
+      toAssistanceRequest({ ...STATE, target: { kind: "hotels", hotelIds: [] } }, false),
+    ).toBeNull();
   });
 
-  it("names services and the other hotels, and words a help-me-choose message", () => {
+  it("does not take a mistake for an answer", () => {
+    expect(requestReady({ ...STATE, draft: { ...DRAFT, dateTo: "2027-02-10" } })).toBe(false);
+    expect(requestReady({ ...STATE, draft: { ...DRAFT, rooms: "forty" } })).toBe(false);
+    expect(requestReady({ ...STATE, target: { kind: "choose", destinationId: null } })).toBe(false);
+    expect(requestReady(STATE)).toBe(true);
+  });
+});
+
+describe("the functions", () => {
+  it("become chips, and what no chip covers stays in words", () => {
+    expect(functionsFrom("Sangeet, wedding, reception")).toEqual({
+      functions: ["sangeet", "wedding"],
+      others: "reception",
+    });
+    expect(functionsFrom(null)).toEqual({ functions: [], others: "" });
+  });
+
+  it("go out as one line, in the order they happen", () => {
+    const functions = toggleFunction(toggleFunction([], "wedding"), "mehendi");
+    const state = { functions, draft: { ...DRAFT, functions: " Reception " } };
+    expect(functionsText(state)).toBe("Mehendi, Wedding, Reception");
+    expect(toAssistanceRequest({ ...STATE, ...state }, false)?.details.functionsSummary).toBe(
+      "Mehendi, Wedding, Reception",
+    );
+    expect(toggleFunction(functions, "wedding")).toEqual(["mehendi"]);
+  });
+});
+
+describe("what AMPM already knows", () => {
+  // Only its dates are read here.
+  const wedding = (from: string | null, to: string | null): WeddingDetailsView => ({
+    brideName: null,
+    groomName: null,
+    preferredLocations: null,
+    tentativeDateFrom: from,
+    tentativeDateTo: to,
+    contactPreference: null,
+    confirmedAt: null,
+  });
+
+  it("fills in the wedding's dates, and the rest from the last request", () => {
+    expect(knownRequest(wedding("2027-12-01", "2027-12-03"), ENQUIRY)).toEqual({
+      functions: ["sangeet", "wedding"],
+      draft: {
+        dateFrom: "2027-12-01",
+        dateTo: "2027-12-03",
+        guests: "300",
+        rooms: "80",
+        functions: "reception",
+      },
+    });
+  });
+
+  it("takes one day for a wedding with one, and the last request's dates without any", () => {
+    expect(knownRequest(wedding("2027-12-01", null), undefined).draft).toEqual({
+      dateFrom: "2027-12-01",
+      dateTo: "2027-12-01",
+    });
+    expect(knownRequest(wedding(null, null), ENQUIRY).draft).toMatchObject({
+      dateFrom: "2027-02-12",
+      dateTo: "2027-02-14",
+    });
+    expect(knownRequest(undefined, undefined)).toEqual({ functions: [], draft: {} });
+  });
+
+  it("opens a saved draft in the form's own words", () => {
+    const state = stateFromDraft({
+      ...ENQUIRY,
+      requestedServices: ["negotiation", "not_a_service"],
+      budgetMin: { minor: 50_000_000, currency: "INR" },
+      notesClient: "Two wheelchairs",
+    });
+    expect(state.services).toEqual(["negotiation"]);
+    expect(state.functions).toEqual(["sangeet", "wedding"]);
+    expect(state.draft).toMatchObject({
+      functions: "reception",
+      budgetMin: "500000",
+      budgetMax: "",
+      notes: "Two wheelchairs",
+    });
+  });
+});
+
+describe("the services", () => {
+  it("are switched on and off, and named as the catalogue does", () => {
+    expect(toggleService(["availability_check"], "negotiation")).toEqual([
+      "availability_check",
+      "negotiation",
+    ]);
+    expect(toggleService(["negotiation"], "negotiation")).toEqual([]);
     const catalogue = [{ key: "negotiation" as const, name: "Negotiate rates", chargeable: true }];
     expect(serviceNames(["negotiation", "site_visit"], catalogue)).toEqual([
       "Negotiate rates",
       "site_visit",
     ]);
+  });
+
+  it("open with the page only when the request says more than the usual", () => {
+    expect(saysMore(STATE)).toBe(false);
+    expect(saysMore({ ...STATE, services: ["availability_check", "negotiation"] })).toBe(true);
+    expect(saysMore({ ...STATE, draft: { ...DRAFT, budgetMax: "800000" } })).toBe(true);
+  });
+});
+
+describe("the words that go with it", () => {
+  it("counts the other hotels a request named", () => {
     expect(othersSummary(1)).toBeNull();
+    expect(othersSummary(2)).toBe("and 1 other hotel");
     expect(othersSummary(3)).toBe("and 2 other hotels");
-    const message = helpMeChooseMessage("Jaipur", STATE, ["Check availability"]);
+  });
+
+  it("writes the first message of a chat about a place", () => {
+    const state: AssistanceRequestState = {
+      ...STATE,
+      functions: ["sangeet"],
+      draft: { ...DRAFT, datesFlexible: true },
+    };
+    const message = helpMeChooseMessage("Jaipur", state, ["Check availability"]);
     expect(message).toContain("Please help me choose a hotel in Jaipur.");
+    expect(message).toContain("Dates: 14–16 Feb 2099, can move by a few days");
+    expect(message).toContain("Functions: Sangeet");
     expect(message).toContain("Help with: Check availability");
     expect(message).not.toContain("Budget");
   });

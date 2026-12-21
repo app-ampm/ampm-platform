@@ -1,168 +1,105 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+
+import { useHotelRateCards, useStaffHotel } from "@ampm/api-client";
+import type { HotelStaffDetail } from "@ampm/core";
+import { Button, Columns, QueryErrorState, Screen, Skeleton, Stack } from "@ampm/ui";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 
-import { useDeleteContact, useRetireHotelRow, useStaffHotel } from "@ampm/api-client";
-import type { HotelContactView, HotelStaffDetail } from "@ampm/core";
-import { QueryErrorState, Screen, Skeleton, SplitPane, Stack, useLayoutAt } from "@ampm/ui";
-
+import { FactRows } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { HotelRequestPanel } from "../hotel-info-requests/hotel-request-panel";
-import { ContactEditSheet } from "./contact-edit-sheet";
+import { clientRateItems } from "./client-rates";
+import { goodToKnowFacts } from "./hotel-facts.format";
+import { HotelPhotosCard } from "./hotel-photos-card";
+import { HotelPictures } from "./hotel-pictures";
+import { HotelRatesCard } from "./hotel-rates-card";
 import { HotelRecordHeader } from "./hotel-record-header";
+import { HotelRooms } from "./hotel-rooms";
 import { HotelSavedByClients } from "./hotel-saved-by-clients";
-import { ManagedSection, type RemoveAction, type RemoveCopy } from "./managed-subresource-section";
-import { RoomEditSheet } from "./room-edit-sheet";
-import { contactSummary, roomSummary, venueSummary } from "./subresources.format";
+import { HotelTeamPanel } from "./hotel-team-panel";
+import { HotelVenues } from "./hotel-venues";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
-import { VenueEditSheet } from "./venue-edit-sheet";
 
 function DetailsLoading() {
   return (
-    <Stack gap={4} testID="details-loading">
-      <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-24 w-full" />
+    <Stack gap={4.5} testID="details-loading">
+      <Skeleton className="h-52 w-full rounded-2xl" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
     </Stack>
   );
 }
 
-/**
- * A room or venue is retired, not deleted (D-200): taken off the hotel while past records keep it, and
- * refused while live rate cards still price it.
- */
-const RETIRE_COPY: RemoveCopy = {
-  verb: "Retire",
-  done: "retired",
-  description: (noun) =>
-    `The ${noun} is taken off the hotel; past records keep it. One that live rate cards still price cannot be retired: retire or edit those cards first.`,
-};
-
-/** Retire as each section's removal, a room or a venue by its id. */
-function useRetireOf(hotelId: string): (kind: "room" | "venue") => RemoveAction {
-  const retire = useRetireHotelRow(hotelId);
-  return (kind) => ({
-    isPending: retire.isPending,
-    mutate: (id, callbacks) => retire.mutate({ kind, id }, callbacks),
-  });
-}
-
-interface SectionsProps {
+interface PartProps {
   readonly hotelId: string;
   readonly hotel: HotelStaffDetail;
 }
 
-/**
- * The hotel's room categories and event venues: the main column. A row's summary (both units, the
- * venue's setting, capacities and dimensions) may wrap to a second line before it is cut off, and a
- * venue's to a third below 1024: on a phone its type, setting and area in both units can fill most of
- * two, and the capacities come after them.
- */
-function RoomsAndVenues({ hotelId, hotel }: SectionsProps) {
-  const retireOf = useRetireOf(hotelId);
-  const isDesktop = useLayoutAt("lg");
+/** What the hotel is: its pictures, its venues, its rooms, and the night card of small facts. */
+function AboutTheHotel({ hotelId, hotel }: PartProps) {
+  const cards = useHotelRateCards(hotelId);
+  const clientItems = cards.data ? clientRateItems(cards.data) : undefined;
+  const facts = goodToKnowFacts(hotel);
   return (
-    <Stack gap={8}>
-      <ManagedSection
-        title="Room categories"
-        items={hotel.rooms}
-        summaryOf={roomSummary}
-        summaryLines={2}
-        addLabel="Add room"
-        emptyText="No room categories yet. Add the room types this hotel offers."
-        noun="room category"
-        testIdPrefix="room"
-        remove={retireOf("room")}
-        removeCopy={RETIRE_COPY}
-        renderEditor={({ open, item, onClose }) => (
-          <RoomEditSheet hotelId={hotelId} open={open} room={item} onClose={onClose} />
-        )}
+    <>
+      <HotelPictures hotel={hotel} />
+      <HotelVenues
+        hotelId={hotelId}
+        place={hotel.destination.name}
+        venues={hotel.venues}
+        clientItems={clientItems}
       />
-      <ManagedSection
-        title="Venues"
-        items={hotel.venues}
-        summaryOf={venueSummary}
-        summaryLines={isDesktop ? 2 : 3}
-        addLabel="Add venue"
-        emptyText="No venues yet. Add the event spaces this hotel offers."
-        noun="venue"
-        testIdPrefix="venue"
-        remove={retireOf("venue")}
-        removeCopy={RETIRE_COPY}
-        renderEditor={({ open, item, onClose }) => (
-          <VenueEditSheet hotelId={hotelId} open={open} venue={item} onClose={onClose} />
-        )}
-      />
-    </Stack>
+      <HotelRooms hotelId={hotelId} rooms={hotel.rooms} clientItems={clientItems} />
+      {facts.length > 0 ? (
+        <Panel title="Good to know" tone="night" testID="hotel-good-to-know">
+          <FactRows items={facts} />
+        </Panel>
+      ) : null}
+    </>
+  );
+}
+
+/** The way from the About page's checklist to the photos themselves. */
+function OpenPhotosButton({ hotelId }: { readonly hotelId: string }) {
+  const router = useRouter();
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      onPress={() => router.replace({ pathname: "/hotels-admin/[hotelId]", params: { hotelId } })}
+      className="self-start"
+      testID="hotel-open-photos"
+    >
+      Open the photos
+    </Button>
   );
 }
 
 /**
- * The hotel's contacts (RESTRICTED-CONTACT): T5's side column from 1024, under the venues below it.
- * In the 288 column the title steps down to fit beside its action, and a contact's role, phone and
- * email wrap rather than cut off; a phone keeps its layout.
+ * How the hotel stands with AMPM: its rates and photos, what only the team sees, its form, and the clients
+ * who saved it (for a role that may read them).
  */
-function HotelContacts({
-  hotelId,
-  contacts,
-}: {
-  readonly hotelId: string;
-  readonly contacts: readonly HotelContactView[];
-}) {
-  const deleteContact = useDeleteContact(hotelId);
-  const isDesktop = useLayoutAt("lg");
-  return (
-    <View testID="hotel-contacts-column">
-      <ManagedSection
-        title="Hotel contacts"
-        items={contacts}
-        summaryOf={contactSummary}
-        summaryLines={isDesktop ? 3 : 1}
-        compact={isDesktop}
-        tagOf={(contact) => (contact.isPrimary ? "Primary" : undefined)}
-        addLabel="Add contact"
-        emptyText="No contacts yet. Add the hotel's key events and reservations contacts."
-        internalNote="Never shown to clients"
-        noun="contact"
-        testIdPrefix="contact"
-        remove={deleteContact}
-        renderEditor={({ open, item, onClose }) => (
-          <ContactEditSheet hotelId={hotelId} open={open} contact={item} onClose={onClose} />
-        )}
-      />
-    </View>
-  );
-}
-
-/**
- * Rooms and venues beside the hotel's information request, the contacts and the clients who saved the
- * hotel; every section stays in its slot at every width. The request panel shows to a reader of requests
- * (D-188 §7). The contacts come only to a reader of them (D-171): for anyone else the response has none,
- * and the section is left out rather than shown empty.
- */
-function HotelSubresources({ hotelId, hotel }: SectionsProps) {
+function AboutTheWork({ hotelId, hotel }: PartProps) {
   const { canReadSavedHotels, canOpenClient } = useClientInterestPermissions();
   return (
-    <SplitPane
-      sideWidth="sm"
-      side={
-        // Stacked, 14 more than the split's 18 keeps the phone's 32 between the venues and the side.
-        <Stack gap={8} className="mt-3.5 lg:mt-0">
-          <HotelRequestPanel hotelId={hotelId} hotel={hotel} />
-          {"contacts" in hotel ? (
-            <HotelContacts hotelId={hotelId} contacts={hotel.contacts} />
-          ) : null}
-          <HotelSavedByClients
-            hotelId={hotelId}
-            canRead={canReadSavedHotels}
-            canOpenClient={canOpenClient}
-          />
-        </Stack>
-      }
-      testID="details-split"
-    >
-      <RoomsAndVenues hotelId={hotelId} hotel={hotel} />
-    </SplitPane>
+    <>
+      <HotelRatesCard hotelId={hotelId} />
+      <HotelPhotosCard
+        hotelId={hotelId}
+        hotel={hotel}
+        action={<OpenPhotosButton hotelId={hotelId} />}
+      />
+      <HotelTeamPanel hotelId={hotelId} hotel={hotel} />
+      <HotelRequestPanel hotelId={hotelId} hotel={hotel} />
+      <HotelSavedByClients
+        hotelId={hotelId}
+        canRead={canReadSavedHotels}
+        canOpenClient={canOpenClient}
+      />
+    </>
   );
 }
 
@@ -182,13 +119,22 @@ function HotelDetailsBody({
         onRetry={() => void hotel.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to manage this hotel",
+          title: "Sign in to open this hotel",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
     );
   }
-  return <HotelSubresources hotelId={hotelId} hotel={hotel.data} />;
+  return (
+    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="details-split">
+      <Stack key="main" gap={4.5}>
+        <AboutTheHotel hotelId={hotelId} hotel={hotel.data} />
+      </Stack>
+      <Stack key="side" gap={4.5}>
+        <AboutTheWork hotelId={hotelId} hotel={hotel.data} />
+      </Stack>
+    </Columns>
+  );
 }
 
 export interface HotelDetailsScreenProps {
@@ -197,12 +143,10 @@ export interface HotelDetailsScreenProps {
 }
 
 /**
- * The staff hotel detail workspace (H1.1): the hotel's room categories, event venues and contacts, each
- * with inline add / edit / remove. Reads the nested collections from the staff hotel detail; writes go
- * through the hotels-admin subresource endpoints. Contacts are RESTRICTED-CONTACT — never sent to
- * clients, and to staff only when their grants read them (D-171) — and sit in T5's side column from
- * 1024, above the clients who saved the hotel (a role that may read clients' saved hotels). Hotel team
- * and Super Admin only, gated server-side.
+ * A hotel's own page for the team (Admin-Hotel, H1.1): its pictures, venues, rooms and small facts, and
+ * beside them its rates, its photos with the website switch, what only the team sees, its form and the
+ * clients who saved it. Contacts are RESTRICTED-CONTACT: never sent to clients, and to staff only when
+ * their grants read them (D-171). Every change is gated server-side.
  *
  *   <HotelDetailsScreen hotelId={id} tabBar={<AppTabBar />} />
  */

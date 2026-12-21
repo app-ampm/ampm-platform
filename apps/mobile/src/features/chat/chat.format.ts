@@ -1,22 +1,29 @@
 import {
   clockTime,
+  formatShortDay,
   relativeDay,
   type ChatMessageView,
   type ConversationStatus,
   type ConversationView,
 } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui";
 
 /** The longest message the API takes (chatMessageSend). */
 export const MESSAGE_MAX_LENGTH = 4000;
 /** The longest subject the API takes (conversationCreate). */
 export const SUBJECT_MAX_LENGTH = 255;
 
-/** A conversation's state as the client reads it: AMPM's reply waits for them in gold. */
-export function conversationChip(status: ConversationStatus): { label: string; tone: StatusTone } {
-  if (status === "waiting_on_client") return { label: "AMPM replied", tone: "warning" };
-  if (status === "closed") return { label: "Closed", tone: "neutral" };
-  return { label: "Waiting for AMPM", tone: "info" };
+/** Whose turn it is, in words: read out with a conversation in the list. */
+export function conversationState(status: ConversationStatus): string {
+  if (status === "waiting_on_client") return "AMPM replied";
+  return status === "closed" ? "Closed" : "Waiting for AMPM";
+}
+
+/** What the empty field says: "Message Hema" on a phone, "Write a message" at a desk. */
+export function composerPlaceholder(
+  conversation: ConversationView | undefined,
+  isWide: boolean,
+): string {
+  return isWide ? "Write a message" : `Message ${firstName(conversation?.assignee?.name ?? null)}`;
 }
 
 /** The first name of whoever wrote, or AMPM for its system notes and an unnamed member of staff. */
@@ -33,15 +40,22 @@ export function lastMessageLine(conversation: ConversationView): string {
 }
 
 /**
- * Under a bubble: the reader's own with whether the other side read it ("11:42 · Read"), the other
- * side's with who ("Ritu · 11:47"). Staff name their own side's too (`namesOwn`), since several of them
- * may write in one conversation ("Ritu · 11:42 · Read").
+ * Under a bubble: the reader's own with whether the other side read it ("Read, 11:42"), the other side's
+ * with who ("Ritu, 11:47"). Staff name their own side's too (`namesOwn`), since several of them may write
+ * in one conversation ("Ritu, 11:42, read").
  */
 export function messageMeta(message: ChatMessageView, namesOwn = false): string {
   const time = clockTime(message.createdAt);
-  const receipt = `${time} · ${message.readAt ? "Read" : "Sent"}`;
-  if (message.mine) return namesOwn ? `${firstName(message.senderName)} · ${receipt}` : receipt;
-  return `${firstName(message.senderName)} · ${time}`;
+  const receipt = message.readAt ? "Read" : "Sent";
+  if (!message.mine) return `${firstName(message.senderName)}, ${time}`;
+  return namesOwn
+    ? `${firstName(message.senderName)}, ${time}, ${receipt.toLowerCase()}`
+    : `${receipt}, ${time}`;
+}
+
+/** Whoever at AMPM is answering, or AMPM until someone has taken the conversation. */
+export function answeringName(conversation: ConversationView | undefined): string {
+  return conversation?.assignee?.name ?? "AMPM";
 }
 
 /** What a screen reader says before a message. */
@@ -80,5 +94,6 @@ export function threadDays(
 /** When the list row last moved: the time today, otherwise the day. */
 export function lastActivity(conversation: ConversationView, now: Date): string {
   const day = relativeDay(conversation.lastMessageAt, now);
-  return day === "Today" ? clockTime(conversation.lastMessageAt) : day;
+  if (day === "Today") return clockTime(conversation.lastMessageAt);
+  return day === "Yesterday" ? day : formatShortDay(conversation.lastMessageAt, now);
 }

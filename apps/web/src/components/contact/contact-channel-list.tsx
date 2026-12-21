@@ -1,11 +1,18 @@
-import { cn, focusRingStyles, glassStyles, textStyles } from "@ampm/ui/styles";
+import { cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
 
 import type { ReachableChannel } from "./contact-channels";
 import { CHAT_ANCHOR_ID } from "./contact-ids";
 
+const CHANNEL_LINK = cn(
+  "group flex min-h-13 items-center justify-center gap-2.5 rounded-full border-1.5 border-strong px-4",
+  "md:min-h-16 md:justify-start md:gap-4 md:rounded-sm md:border-0 md:border-t md:border-subtle md:px-0",
+  focusRingStyles,
+);
+
 /**
- * AMPM's channels as glass rows with an arrow (W6), radius 22, the stroke rising under the pointer.
- * The list is where "Chat with AMPM" lands; with no channel to show it renders nothing.
+ * AMPM's channels: outlined pills two across on a phone, a list with a line over each from a tablet. The
+ * list is where the site's message links land; with no channel to show it renders nothing.
  */
 export function ContactChannelList({
   channels,
@@ -14,22 +21,23 @@ export function ContactChannelList({
 }) {
   if (channels.length === 0) return null;
   return (
-    <ul id={CHAT_ANCHOR_ID} className="flex flex-col gap-2.5 pt-2.5">
+    <ul
+      id={CHAT_ANCHOR_ID}
+      className="grid grid-cols-2 gap-2.5 md:flex md:flex-col md:gap-0 md:pt-2"
+    >
       {channels.map((channel) => (
         <li key={channel.key}>
-          <a
-            href={channel.href}
-            className={cn(
-              glassStyles({ recipe: "base" }),
-              "flex min-h-touch items-center justify-between gap-4 rounded-lg px-5.5 py-4.5",
-              "transition-colors duration-base hover:border-primary/24 motion-reduce:transition-none",
-              focusRingStyles,
-            )}
-          >
-            <span className={textStyles({ variant: "subheading" })}>{channel.label}</span>
-            <span aria-hidden className={textStyles({ variant: "body", tone: "primary" })}>
-              →
+          <a href={channel.href} className={CHANNEL_LINK}>
+            <SiteIcon name={channel.icon} className="size-5 text-accent md:size-6" />
+            <span
+              className={cn(
+                textStyles({ weight: "bold" }),
+                "group-hover:underline md:flex-1 md:text-xl",
+              )}
+            >
+              {channel.label}
             </span>
+            <SiteIcon name="arrow-right" className="hidden size-5 text-primary md:block" />
           </a>
         </li>
       ))}

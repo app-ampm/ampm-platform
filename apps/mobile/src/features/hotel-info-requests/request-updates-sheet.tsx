@@ -38,7 +38,7 @@ function useRequestUpdates(open: boolean, onClose: () => void) {
       { hotelIds: [...chosen], emailIt },
       {
         onError: (error) => {
-          const { message } = refusalOf(error, "Could not create the requests");
+          const { message } = refusalOf(error, "Could not make the forms");
           toast.show({ title: message, tone: "danger" });
         },
         onSettled: () => {
@@ -103,7 +103,7 @@ function HotelChoices({
       </Text>
       {shown.length === 0 ? (
         <Text variant="bodySmall" tone="muted">
-          No loaded hotel matches. Load more on the list, or change the search.
+          No hotel on the page matches. Load more on the list, or change the search.
         </Text>
       ) : null}
       <HotelCheckboxes state={state} hotels={shown} />
@@ -121,13 +121,13 @@ function RequestUpdatesForm({
 }) {
   return (
     <Stack gap={4}>
-      <Callout kind="info" title="One refresh request per hotel" blur={false}>
-        Each hotel gets its own link to update what changed. A hotel that already has a live request
-        is skipped.
+      <Callout kind="info" title="One form for each hotel">
+        Each gets its own link to change what is out of date. A hotel that already has a form is
+        left out.
       </Callout>
       <Toggle
-        label="Email it"
-        description="AMPM emails each link to the recipient of the hotel's last request, when the hotel form's mode allows. A hotel with none gets its link to copy."
+        label="Email them"
+        description="Each link goes to the person who had the hotel’s last form. Where there is none, you copy the link."
         value={state.emailIt}
         onValueChange={state.setEmailIt}
         testID="request-updates-email-it"
@@ -155,7 +155,7 @@ function RequestUpdatesFooter({ state }: { readonly state: RequestUpdates }) {
       onPress={state.submit}
       testID="request-updates-submit"
     >
-      {count === 1 ? "Send 1 request" : `Send ${count} requests`}
+      {count === 1 ? "Send 1 form" : `Send ${count} forms`}
     </Button>
   );
 }
@@ -182,7 +182,7 @@ export function RequestUpdatesSheet({ open, hotels, onClose }: RequestUpdatesShe
     <Sheet
       open={open}
       onClose={state.close}
-      title={answer ? "Refresh requests" : "Request updates"}
+      title={answer ? "The forms are ready" : "Ask hotels for updates"}
       size="full"
       footer={<RequestUpdatesFooter state={state} />}
       testID="request-updates"

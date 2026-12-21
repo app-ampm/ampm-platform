@@ -25,8 +25,8 @@ function useRoleForm(open: boolean, role: RoleView | null, onClose: () => void) 
   const update = useUpdateRole();
   const [draft, setDraft] = useState<RoleDraft>(() => draftFromRole(role));
   const [showErrors, setShowErrors] = useState(false);
-  // Re-seed the draft each time the sheet opens, so "New role" starts clean and editing a role shows
-  // its current name and capabilities.
+  // Re-seed the draft each time the sheet opens, so a new role starts clean and changing one shows its
+  // current name and permissions.
   useEffect(() => {
     if (open) {
       setDraft(draftFromRole(role));
@@ -35,9 +35,10 @@ function useRoleForm(open: boolean, role: RoleView | null, onClose: () => void) 
   }, [open, role]);
   const name = draft.name.trim();
   const pending = create.isPending || update.isPending;
-  const onError = (): void => void toast.show({ title: "Could not save the role", tone: "danger" });
+  const onError = (): void =>
+    void toast.show({ title: "We couldn’t save the role", tone: "danger" });
   const onSuccess = (): void => {
-    toast.show({ title: role ? "Role updated" : "Role created", tone: "success" });
+    toast.show({ title: role ? "Role changed" : "Role added", tone: "success" });
     onClose();
   };
   const submit = (): void => {
@@ -65,9 +66,8 @@ export interface RoleEditSheetProps {
 }
 
 /**
- * Create a custom role, or edit one (D-036): a name and a multi-select of the catalog capabilities a
- * custom role may hold. The server generates the role key and enforces that only assignable (never
- * escalation-locked) capabilities are granted; this is the Super-Admin editor over that surface.
+ * Adds a role of the team's own, or changes one (D-036): its name, and what it can open. The server makes
+ * the role's key and refuses a permission only the built-in roles may hold.
  *
  *   <RoleEditSheet open={open} role={editing} onClose={close} />
  */
@@ -81,22 +81,22 @@ export function RoleEditSheet({ open, role, onClose }: RoleEditSheetProps) {
     <Sheet
       open={open}
       onClose={onClose}
-      title={role ? "Edit custom role" : "New custom role"}
+      title={role ? `Change ${role.name}` : "Add a role"}
       size="full"
       testID="role-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="role-edit-submit">
-          {role ? "Save changes" : "Create role"}
+          {role ? "Save" : "Add the role"}
         </Button>
       }
     >
       <Stack gap={4}>
         <Input
-          label="Role name"
+          label="What it’s called"
           required
           value={draft.name}
           onChangeText={setName}
-          placeholder="e.g. Finance viewer"
+          placeholder="Sales assistant"
           errorText={nameError}
           autoCapitalize="words"
           testID="role-name"

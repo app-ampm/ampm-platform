@@ -23,9 +23,12 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
 }));
 
+/** The boards' width, where every column has room; narrower windows fold the size under the name. */
+const BOARD = 1440;
+let mockWidth = BOARD;
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
-  default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
+  default: () => ({ width: mockWidth, height: 900, scale: 2, fontScale: 1 }),
 }));
 
 interface Captured {
@@ -57,6 +60,10 @@ function detailFetch(captured: Captured): FetchFn {
 }
 
 describe("HotelDetailsScreen", () => {
+  beforeEach(() => {
+    mockWidth = BOARD;
+  });
+
   it("shows the loading state while the hotel loads", async () => {
     await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, pendingFetch);
     expect(await screen.findByTestId("details-loading")).toBeOnTheScreen();
@@ -70,22 +77,31 @@ describe("HotelDetailsScreen", () => {
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
   });
 
-  it("lists the rooms, venues and contacts, the primary contact tagged", async () => {
+  it("lists the rooms, venues and contacts, the person to ask first tagged", async () => {
     await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
-    expect(await screen.findByText("Room categories")).toBeOnTheScreen();
+    expect(await screen.findByText("One kind of room")).toBeOnTheScreen();
     expect(screen.getByText("Deluxe Lake View")).toBeOnTheScreen();
-    expect(screen.getByText("20 rooms · sleeps 3 · 45 m²")).toBeOnTheScreen();
+    expect(screen.getByText("20 rooms")).toBeOnTheScreen();
+    expect(screen.getByText("Sleeps 3, 45 m²")).toBeOnTheScreen();
     expect(screen.getByText("Grand Ballroom")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Ballroom · Indoor · 500 m² · 300 seated · 500 floating · 400 theatre"),
-    ).toBeOnTheScreen();
-    expect(
-      screen.getByText("Events Manager · +911234567801 · priya@lakeside.example"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Ballroom, indoor, seats 300")).toBeOnTheScreen();
+    expect(screen.getByText("500 standing, 400 in rows, 500 m²")).toBeOnTheScreen();
+    expect(screen.getByText("Events Manager")).toBeOnTheScreen();
+    expect(screen.getByText("+911234567801, priya@lakeside.example")).toBeOnTheScreen();
     expect(screen.getByText("Priya Sharma")).toBeOnTheScreen();
-    expect(screen.getByText("Primary")).toBeOnTheScreen();
-    // The RESTRICTED-CONTACT marker persists once contacts are populated, not only in the empty state.
-    expect(screen.getByText("Never shown to clients")).toBeOnTheScreen();
+    expect(screen.getByText("Ask first")).toBeOnTheScreen();
+    // The RESTRICTED-CONTACT marker stays once there are contacts, not only while there are none.
+    const contacts = screen.getByTestId("hotel-contacts-column");
+    expect(within(contacts).getByText("Only the team sees this")).toBeOnTheScreen();
+  });
+
+  it("folds a venue's size under its name where the table has no room for it", async () => {
+    mockWidth = 768;
+    await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, detailFetch({}));
+    expect(
+      await screen.findByText("Ballroom, indoor, seats 300, 500 standing, 400 in rows, 500 m²"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("500 standing, 400 in rows, 500 m²")).toBeNull();
   });
 
   it("leaves the contacts out, not empty, for a reader without the contacts grant (D-171)", async () => {
@@ -93,10 +109,9 @@ describe("HotelDetailsScreen", () => {
     const fetch = routedFetch({ [`/hotels-admin/hotels/${HOTEL_ID}`]: () => ok(detail) });
     await renderWithApi(<HotelDetailsScreen hotelId={HOTEL_ID} />, fetch);
     expect(await screen.findByText("Deluxe Lake View")).toBeOnTheScreen();
-    expect(screen.getByText("Venues")).toBeOnTheScreen();
+    expect(screen.getByTestId("venue-section")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-contacts-column")).toBeNull();
-    expect(screen.queryByText("Hotel contacts")).toBeNull();
-    expect(screen.queryByText(/No contacts yet/)).toBeNull();
+    expect(screen.queryByText("People to ring")).toBeNull();
   });
 
   it("adds a room from the rooms section", async () => {
@@ -105,7 +120,7 @@ describe("HotelDetailsScreen", () => {
     await fireEvent.press(await screen.findByTestId("room-section-add"));
     await fireEvent.changeText(await screen.findByTestId("room-name"), "Garden Suite");
     await fireEvent.press(screen.getByTestId("room-edit-submit"));
-    expect(await screen.findByText("Room category added")).toBeOnTheScreen();
+    expect(await screen.findByText("Room added")).toBeOnTheScreen();
     expect(captured.createdRoom).toMatchObject({ name: "Garden Suite" });
   });
 

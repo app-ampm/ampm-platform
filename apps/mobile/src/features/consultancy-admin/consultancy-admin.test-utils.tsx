@@ -197,10 +197,10 @@ export function hotelTeamMeFixture(): MeResponse {
 const OTHER_HOTEL_ID = "018f0000-0000-7000-8000-00000000b0b0";
 
 /**
- * The queue T6 sets beside the open enquiry: this file's enquiry at The Lake Pavilion for Ananya Sharma,
+ * The list beside the open enquiry: this file's enquiry at The Lake Pavilion for Ananya Sharma,
  * then one for another client waiting on another hotel, held by the team, its proposal with the client.
  */
-export function queueFixture(): HotelEnquiryStaffView[] {
+function queueFixture(): HotelEnquiryStaffView[] {
   return [
     enquiryFixture(),
     enquiryFixture({

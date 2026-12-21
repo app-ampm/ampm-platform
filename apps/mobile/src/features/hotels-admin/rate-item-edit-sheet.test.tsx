@@ -39,7 +39,7 @@ function itemFetch(captured: Captured): FetchFn {
 const noop = (): void => {};
 
 describe("RateItemEditSheet", () => {
-  it("adds a rate item: the amount and range convert to wire paise", async () => {
+  it("adds a line: the amount and range convert to wire paise", async () => {
     const captured: Captured = {};
     await renderWithApi(
       <RateItemEditSheet
@@ -55,7 +55,7 @@ describe("RateItemEditSheet", () => {
     await fireEvent.changeText(screen.getByTestId("rate-item-amount-max"), "24000");
     await fireEvent.press(screen.getByTestId("rate-item-client-visible"));
     await fireEvent.press(screen.getByTestId("rate-item-edit-submit"));
-    expect(await screen.findByText("Rate item added")).toBeOnTheScreen();
+    expect(await screen.findByText("Line added")).toBeOnTheScreen();
     expect(captured.created).toMatchObject({
       amount: { minor: 1600000, currency: "INR" },
       amountMax: { minor: 2400000, currency: "INR" },
@@ -84,7 +84,7 @@ describe("RateItemEditSheet", () => {
     expect(captured.created).toBeUndefined();
   });
 
-  it("edits a rate item: seeds rupees from the stored paise and patches", async () => {
+  it("edits a line: seeds rupees from the stored paise and patches", async () => {
     const captured: Captured = {};
     await renderWithApi(
       <RateItemEditSheet
@@ -99,7 +99,7 @@ describe("RateItemEditSheet", () => {
     await screen.findByDisplayValue("16000");
     await fireEvent.changeText(screen.getByTestId("rate-item-amount"), "18000");
     await fireEvent.press(screen.getByTestId("rate-item-edit-submit"));
-    expect(await screen.findByText("Rate item updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Line updated")).toBeOnTheScreen();
     expect(captured.updated).toMatchObject({ amount: { minor: 1800000, currency: "INR" } });
   });
 
@@ -128,7 +128,7 @@ describe("RateItemEditSheet", () => {
     expect(screen.getByTestId("rate-item-unit-percent")).toBeChecked();
     await fireEvent.changeText(screen.getByTestId("rate-item-amount"), "12.5");
     await fireEvent.press(screen.getByTestId("rate-item-edit-submit"));
-    expect(await screen.findByText("Rate item updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Line updated")).toBeOnTheScreen();
     expect(captured.updated).toMatchObject({
       unit: "percent",
       amount: { minor: 1250, currency: "INR" },
@@ -156,7 +156,7 @@ describe("RateItemEditSheet", () => {
     expect(await screen.findByText("Enter the percentage as a number, e.g. 18")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("rate-item-amount"), "10");
     await fireEvent.press(screen.getByTestId("rate-item-edit-submit"));
-    expect(await screen.findByText("Rate item added")).toBeOnTheScreen();
+    expect(await screen.findByText("Line added")).toBeOnTheScreen();
     expect(captured.created).toMatchObject({
       unit: "percent",
       amount: { minor: 1000, currency: "INR" },

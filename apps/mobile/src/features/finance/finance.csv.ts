@@ -1,14 +1,47 @@
-import type { SubscriptionReportRow } from "@ampm/core";
+import type {
+  PaymentMethod,
+  PaymentStatus,
+  SubscriptionReportRow,
+  SubscriptionStatus,
+} from "@ampm/core";
 
-import { subscriptionStatusLabel } from "../accounts/accounts.format";
-import { paymentMethodLabel, paymentStatusLabel } from "../accounts/payments.format";
 import { csvText } from "../admin/csv";
 
 /*
  * The subscription report as a CSV snapshot (a header row, one row per subscription). Times are the raw
- * ISO values, precise for a record; the amount is in rupees as a plain number a spreadsheet can sum;
- * statuses and methods are their labels. Every field is the report row's own (CLIENT-class). No fetching.
+ * ISO values, precise for a record; the amount is in rupees as a plain number a spreadsheet can sum.
+ * Every field is the report row's own (CLIENT-class). No fetching.
+ *
+ * The words for a status and a method are the file's own, not the screens': people sort and filter these
+ * files, so the words in them stay when the screens' change.
  */
+
+const SUBSCRIPTION_STATUS_WORD: Record<SubscriptionStatus, string> = {
+  trial: "Trial",
+  pending_payment: "Pending payment",
+  active: "Active",
+  expiring: "Expiring",
+  expired: "Expired",
+  suspended: "Suspended",
+  cancelled: "Cancelled",
+};
+
+const METHOD_WORD: Record<PaymentMethod, string> = {
+  gateway: "Gateway",
+  bank_transfer: "Bank transfer",
+  upi: "UPI",
+  cheque: "Cheque",
+  cash: "Cash",
+};
+
+const PAYMENT_STATUS_WORD: Record<PaymentStatus, string> = {
+  initiated: "Initiated",
+  pending: "Pending",
+  succeeded: "Succeeded",
+  failed: "Failed",
+  refunded: "Refunded",
+  cancelled: "Cancelled",
+};
 
 const HEADERS = [
   "Account",
@@ -36,13 +69,13 @@ function csvRow(row: SubscriptionReportRow): readonly string[] {
   return [
     row.accountName,
     row.planName,
-    subscriptionStatusLabel(row.status),
+    SUBSCRIPTION_STATUS_WORD[row.status],
     rupees(row.amount.minor),
     row.createdAt,
     row.startsAt ?? "",
     row.endsAt ?? "",
-    row.lastPayment ? paymentMethodLabel(row.lastPayment.method) : "",
-    row.lastPayment ? paymentStatusLabel(row.lastPayment.status) : "",
+    row.lastPayment ? METHOD_WORD[row.lastPayment.method] : "",
+    row.lastPayment ? PAYMENT_STATUS_WORD[row.lastPayment.status] : "",
     row.lastPayment?.paidAt ?? "",
     row.subscriptionId,
     row.accountId,

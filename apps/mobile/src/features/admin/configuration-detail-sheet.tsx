@@ -1,60 +1,67 @@
-import { Button, Sheet, Stack, Text } from "@ampm/ui";
+import { View } from "react-native";
+
+import { Sheet, Stack, Text } from "@ampm/ui";
 
 import {
   configDescription,
-  configFields,
   configLabel,
+  formatConfigScalar,
   type ConfigEntry,
 } from "./configuration.format";
-import { Field } from "./detail-field";
+import { ruleName } from "./rules";
+import { asRecord } from "./rules.values";
+
+/** One stored value written out in full: a list line by line, anything else as it reads. */
+function StoredValue({ name, value }: { readonly name: string; readonly value: unknown }) {
+  const lines = Array.isArray(value) ? value.map(formatConfigScalar) : [formatConfigScalar(value)];
+  return (
+    <View className="gap-0.5">
+      <Text tone="muted" weight="semibold" className="text-md">
+        {name}
+      </Text>
+      {(lines.length > 0 ? lines : ["None"]).map((line, index) => (
+        <Text key={`${index}-${line}`} weight="bold">
+          {line}
+        </Text>
+      ))}
+    </View>
+  );
+}
 
 export interface ConfigurationDetailSheetProps {
   readonly entry: ConfigEntry | null;
   readonly onClose: () => void;
-  /** Present only for a Super Admin on an editable key; opens the edit form. */
-  readonly onEdit?: (() => void) | undefined;
 }
 
 /**
- * The full value of one configuration key: its key, what it controls, and each field of the value
- * rendered readably (booleans as On/Off, lists joined). Read-only for everyone; a Super Admin gets an
- * Edit action (`onEdit`) that opens the typed editor (`admin.configurations.update`). Finance and other
- * readers see no Edit action — the server is the real gate either way.
+ * One stored setting in full, for a reader who can't change it, and for the few settings with no form of
+ * their own: what it decides and everything it holds. The server refuses a change from anyone but the
+ * Super Admin either way.
+ *
+ *   <ConfigurationDetailSheet entry={reading} onClose={close} />
  */
-export function ConfigurationDetailSheet({
-  entry,
-  onClose,
-  onEdit,
-}: ConfigurationDetailSheetProps) {
-  const fields = entry ? configFields(entry.value) : [];
+export function ConfigurationDetailSheet({ entry, onClose }: ConfigurationDetailSheetProps) {
   const description = entry ? configDescription(entry.key) : "";
+  const fields = Object.entries(asRecord(entry?.value));
   return (
     <Sheet
       open={entry !== null}
       onClose={onClose}
-      title={entry ? configLabel(entry.key) : "Configuration"}
+      title={entry ? configLabel(entry.key) : "Rule"}
       size="full"
       testID="configuration-detail"
-      footer={
-        onEdit ? (
-          <Button fullWidth variant="secondary" onPress={onEdit} testID="configuration-edit-open">
-            Edit
-          </Button>
-        ) : undefined
-      }
     >
       {entry ? (
-        <Stack gap={3}>
-          <Field label="Key" value={entry.key} />
-          {description.length > 0 ? <Field label="About" value={description} /> : null}
+        <Stack gap={4}>
+          {description ? <Text tone="muted">{description}</Text> : null}
           {fields.length > 0 ? (
-            fields.map((field, index) => (
-              <Field key={`${field.label}-${index}`} label={field.label} value={field.value} />
+            fields.map(([path, value]) => (
+              <StoredValue key={path} name={ruleName(entry.key, path)} value={value} />
             ))
           ) : (
-            <Text variant="bodySmall" tone="muted">
-              Nothing configured — the default applies.
-            </Text>
+            <View className="rounded bg-surface-inset p-3.5">
+              <Text>Nothing is set here.</Text>
+            </View>
           )}
         </Stack>
       ) : null}

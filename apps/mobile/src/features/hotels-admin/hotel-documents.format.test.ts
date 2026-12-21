@@ -45,10 +45,10 @@ describe("documentGroups", () => {
 });
 
 describe("a version's line", () => {
-  it("names the kind, the size and the day it was uploaded", () => {
-    expect(versionFacts(documentVersionFixture())).toBe("PDF · 1.2 MB · 3 OCT 2026");
-    expect(documentMeta(hotelDocumentFixture())).toBe("Version 2 · PDF · 2.4 MB · 12 NOV 2026");
-    expect(documentMeta(factSheetFixture())).toBe("Version 1 · PowerPoint · 5 MB · 12 NOV 2026");
+  it("names the kind, the size and the day, with a version only once there are two", () => {
+    expect(versionFacts(documentVersionFixture())).toBe("PDF, 1.2 MB, added 3 Oct 2026");
+    expect(documentMeta(hotelDocumentFixture())).toBe("Version 2, PDF, 2.4 MB, added 12 Nov 2026");
+    expect(documentMeta(factSheetFixture())).toBe("PowerPoint, 5 MB, added 12 Nov 2026");
   });
 
   it("reads Office kinds by their program, and anything unknown as a file", () => {
@@ -161,7 +161,7 @@ describe("the checks of a picked file before an upload", () => {
   it("says what the type takes when the file is a kind it does not take, whatever its size", () => {
     const workbook = file("menu.xlsx", CONTENT_KINDS.xlsx.mimeType, 1);
     expect(documentFileError("floor_plan", workbook)).toBe("Floor plans take PDF, JPEG or PNG");
-    expect(documentFileError("other", workbook)).toBe("Other documents take PDF, JPEG or PNG");
+    expect(documentFileError("other", workbook)).toBe("Other files take PDF, JPEG or PNG");
     expect(documentFileError("fact_sheet", file("plan.png", "image/png", 1))).toBe(
       "Fact sheets take PDF or PowerPoint",
     );
@@ -179,7 +179,7 @@ describe("the checks of a picked file before an upload", () => {
   });
 });
 
-describe("the draft F&B card a menu starts", () => {
+describe("the season a menu starts", () => {
   it("is offered on food and beverage menus only", () => {
     expect(isMenuType("menu")).toBe(true);
     expect(isMenuType("beverage_menu")).toBe(true);
@@ -189,13 +189,13 @@ describe("the draft F&B card a menu starts", () => {
 
   it("is named after the menu, its restricted source naming the document and its version", () => {
     expect(fbCardPrefill(hotelDocumentFixture())).toEqual({
-      name: "F&B · Banquet menu",
+      name: "Food and drink, Banquet menu",
       source: `Food menu v2 (document ${DOCUMENT_ID})`,
     });
     expect(
       fbCardPrefill(hotelDocumentFixture({ documentType: "beverage_menu", title: "Bar list" })),
     ).toEqual({
-      name: "F&B · Bar list",
+      name: "Food and drink, Bar list",
       source: `Beverage menu v2 (document ${DOCUMENT_ID})`,
     });
   });
@@ -218,7 +218,7 @@ describe("the tab's messages", () => {
   });
 
   it("counts the documents against the library's cap", () => {
-    expect(documentCount(1)).toBe("1 of 100 documents");
-    expect(documentCount(42)).toBe("42 of 100 documents");
+    expect(documentCount(1)).toBe("1 of 100 files");
+    expect(documentCount(42)).toBe("42 of 100 files");
   });
 });

@@ -49,9 +49,8 @@ describe("ActivateScreen (local provider)", () => {
 
   it("opens on the invitation: the welcome, the card's title and the one gold action", async () => {
     await renderWithProviders(<ActivateScreen inviteToken={INVITE} />);
-    expect(screen.getByRole("header", { name: "Welcome aboard." })).toBeOnTheScreen();
-    const card = within(screen.getByTestId("activate-card"));
-    expect(card.getByText("Activate your account")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Welcome aboard" })).toBeOnTheScreen();
+    const card = within(screen.getByTestId("activate-form"));
     expect(card.getByRole("button", { name: "Activate account" })).toBeEnabled();
     expect(mockExchange).not.toHaveBeenCalled();
   });

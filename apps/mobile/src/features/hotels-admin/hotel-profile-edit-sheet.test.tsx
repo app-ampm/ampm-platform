@@ -32,7 +32,7 @@ function withoutNotes() {
 async function saveRoomsChange(): Promise<void> {
   await fireEvent.changeText(await screen.findByTestId("hotel-rooms"), "150");
   await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
-  expect(await screen.findByText("Hotel updated")).toBeOnTheScreen();
+  expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
 }
 
 describe("HotelProfileEditSheet", () => {
@@ -85,7 +85,7 @@ describe("HotelProfileEditSheet", () => {
     expect(
       screen.getByText("Use an https Google Maps link (google.com/maps or maps.app.goo.gl)"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Minimum nights is a whole number, from 1 to 60")).toBeOnTheScreen();
+    expect(screen.getByText("Fewest nights is a whole number, from 1 to 60")).toBeOnTheScreen();
     expect(captured.updated).toBeUndefined();
   });
 
@@ -104,7 +104,7 @@ describe("HotelProfileEditSheet", () => {
     expect(captured.updated).toBeUndefined();
     await fireEvent.changeText(screen.getByTestId("hotel-postal-code"), "313 001");
     await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
-    expect(await screen.findByText("Hotel updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
     expect(captured.updated).toEqual({ postalCode: "313 001" });
   });
 
@@ -117,7 +117,7 @@ describe("HotelProfileEditSheet", () => {
     await screen.findByDisplayValue("The Lakeside Palace");
     await fireEvent.changeText(screen.getByTestId("hotel-rooms"), "150");
     await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
-    expect(await screen.findByText("Hotel updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
     // An untouched field is left out, so the save cannot write back a value an import set meanwhile.
     expect(captured.updated).toEqual({ totalRooms: 150 });
   });
@@ -155,7 +155,9 @@ describe("HotelProfileEditSheet", () => {
       <HotelProfileEditSheet open hotel={null} onClose={noop} />,
       routedFetch({ "/hotels-admin/destinations": () => ok({ items: [] }) }),
     );
-    expect(await screen.findByText("Add a destination before filing a hotel.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Every hotel belongs to a place. Add one first."),
+    ).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-destination")).toBeNull();
     // No way to Destinations unless the screen hands one over (a role that may add destinations).
     expect(screen.queryByTestId("hotel-destination-add")).toBeNull();

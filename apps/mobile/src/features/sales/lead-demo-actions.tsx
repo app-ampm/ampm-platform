@@ -27,14 +27,14 @@ function useGrantForm(leadId: string, initialPhone: string) {
   const onGrant = (): void => {
     const parsed = indianPhone.safeParse(phone);
     if (!parsed.success) {
-      setError("Enter the prospect's mobile number");
+      setError("Enter their mobile number");
       return;
     }
     grant.mutate(
       { phone: parsed.data },
       {
-        onSuccess: () => toast.show({ title: "Demo granted", tone: "success" }),
-        onError: failed("Could not grant the demo"),
+        onSuccess: () => toast.show({ title: "Demo opened", tone: "success" }),
+        onError: failed("Could not open the demo"),
       },
     );
   };
@@ -47,12 +47,12 @@ interface LeadDemoGrantProps {
   readonly initialPhone: string;
   /** Whether the lead has an email, where the link to the demo goes (D-250). */
   readonly hasEmail: boolean;
-  /** Whether a demo was granted before and revoked: the action then reads "Grant again". */
+  /** Whether a demo was granted before and revoked: the button then opens it again. */
   readonly isRegrant: boolean;
 }
 
 /**
- * Grant a lead's demo (TW-11, `crm.accounts.create`, which the server enforces). The prospect signs in
+ * Opens a lead's demo (TW-11, `crm.accounts.create`, which the server enforces). The prospect signs in
  * to the demo with a code sent to this mobile (AUTH-06), so it starts from the lead's number and Sales
  * may change it first.
  *
@@ -62,14 +62,14 @@ export function LeadDemoGrant({ leadId, initialPhone, hasEmail, isRegrant }: Lea
   const form = useGrantForm(leadId, initialPhone);
   return (
     <Stack gap={3.5}>
-      <Text variant="bodySmall">
-        The prospect signs in to the demo with a code sent to this mobile. The demo has no end date.{" "}
+      <Text tone="muted" className="text-md">
+        They sign in to it with a code sent to this mobile, and it has no end date.{" "}
         {hasEmail
-          ? "AMPM emails them the link to it."
+          ? "We email them the link."
           : "This lead has no email, so send them the link yourself."}
       </Text>
       <Input
-        label="Prospect's mobile"
+        label="Their mobile"
         value={form.phone}
         onChangeText={form.onChange}
         keyboardType="phone-pad"
@@ -78,15 +78,22 @@ export function LeadDemoGrant({ leadId, initialPhone, hasEmail, isRegrant }: Lea
         errorText={form.error}
         testID="lead-demo-phone"
       />
-      <Button loading={form.isPending} onPress={form.onGrant} testID="lead-demo-grant">
-        {isRegrant ? "Grant demo again" : "Grant demo"}
+      <Button
+        variant="secondary"
+        size="sm"
+        className="self-start"
+        loading={form.isPending}
+        onPress={form.onGrant}
+        testID="lead-demo-grant"
+      >
+        {isRegrant ? "Open the demo again" : "Open a demo"}
       </Button>
     </Stack>
   );
 }
 
 /**
- * Revoke a live demo (`crm.accounts.update`): the prospect is signed out at once, after a confirm.
+ * Closes an open demo (`crm.accounts.update`): they are signed out at once, after a confirm.
  *
  *   <LeadDemoRevoke leadId={lead.id} demo={demo} />
  */
@@ -99,21 +106,27 @@ export function LeadDemoRevoke({ leadId, demo }: { leadId: string; demo: LeadDem
     revoke.mutate(undefined, {
       onSuccess: () => {
         setOpen(false);
-        toast.show({ title: "Demo revoked", tone: "success" });
+        toast.show({ title: "Demo closed", tone: "success" });
       },
-      onError: failed("Could not revoke the demo"),
+      onError: failed("Could not close the demo"),
     });
   return (
     <>
-      <Button variant="secondary" onPress={() => setOpen(true)} testID="lead-demo-revoke">
-        Revoke demo
+      <Button
+        variant="destructive"
+        size="sm"
+        className="self-start"
+        onPress={() => setOpen(true)}
+        testID="lead-demo-revoke"
+      >
+        Close the demo
       </Button>
       <ConfirmSheet
         open={open}
         onClose={() => setOpen(false)}
-        title="Revoke this demo?"
-        description={`${demo.phone ?? "The prospect"} is signed out and can no longer open the demo. You can grant it again later.`}
-        confirmLabel="Revoke demo"
+        title="Close this demo?"
+        description={`${demo.phone ?? "Their mobile"} is signed out and can no longer open the demo. You can open it again later.`}
+        confirmLabel="Close the demo"
         destructive
         loading={revoke.isPending}
         onConfirm={onConfirm}

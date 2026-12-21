@@ -4,8 +4,11 @@ import {
   activeFilterCount,
   leadListFilters,
   NO_LEAD_FILTERS,
+  OWNER_ANY,
   OWNER_ME,
   OWNER_UNASSIGNED,
+  ownerOfView,
+  viewOf,
 } from "./lead-filters";
 import {
   answerText,
@@ -27,7 +30,7 @@ const TEMPLATE: LeadQuestionnaireTemplate = {
 };
 
 describe("the pipeline filters (D-234)", () => {
-  it("asks for nothing when no filter is set, and counts the ones that are", () => {
+  it("asks for nothing when no filter is set, and counts the ones no chip stands for", () => {
     expect(leadListFilters(NO_LEAD_FILTERS, STAFF_USER_ID, false)).toEqual({});
     expect(activeFilterCount(NO_LEAD_FILTERS)).toBe(0);
     const set = {
@@ -36,7 +39,9 @@ describe("the pipeline filters (D-234)", () => {
       destination: "d1",
       wedding: { from: "2027-02-01" },
     };
-    expect(activeFilterCount(set)).toBe(4);
+    // "No owner" is one of the chips over the list, so it is not counted among the filters.
+    expect(activeFilterCount(set)).toBe(3);
+    expect(activeFilterCount({ ...set, owner: STAFF_USER_ID })).toBe(4);
     expect(leadListFilters(set, STAFF_USER_ID, true)).toEqual({
       status: "new",
       unassigned: "true",
@@ -50,6 +55,27 @@ describe("the pipeline filters (D-234)", () => {
     const mine = { ...NO_LEAD_FILTERS, owner: OWNER_ME };
     expect(leadListFilters(mine, STAFF_USER_ID, false)).toEqual({ ownerUserId: STAFF_USER_ID });
     expect(leadListFilters(mine, undefined, false)).toEqual({});
+  });
+});
+
+describe("the views over the pipeline (Admin-Leads)", () => {
+  it("stands for an owner, and is read back from the filters", () => {
+    expect(ownerOfView("mine")).toBe(OWNER_ME);
+    expect(ownerOfView("unowned")).toBe(OWNER_UNASSIGNED);
+    expect(ownerOfView("call")).toBe(OWNER_ANY);
+    expect(viewOf(OWNER_ANY, false, false)).toBe("everyone");
+    expect(viewOf(OWNER_ME, false, false)).toBe("mine");
+    expect(viewOf(OWNER_UNASSIGNED, false, false)).toBe("unowned");
+    expect(viewOf(OWNER_ANY, true, false)).toBe("new");
+    expect(viewOf(OWNER_ANY, false, true)).toBe("call");
+  });
+
+  it("has none on while one colleague's leads are picked", () => {
+    expect(viewOf(STAFF_USER_ID, false, false)).toBeNull();
+  });
+
+  it("sends the words searched for", () => {
+    expect(leadListFilters(NO_LEAD_FILTERS, STAFF_USER_ID, false, "rohit")).toEqual({ q: "rohit" });
   });
 });
 

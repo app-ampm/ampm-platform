@@ -54,9 +54,9 @@ export interface RoomForm extends RoomFieldsProps {
 }
 
 const MESSAGES = {
-  added: "Room category added",
-  updated: "Room category updated",
-  failed: "Could not save the room category",
+  added: "Room added",
+  updated: "Room saved",
+  failed: "Could not save the room",
 };
 
 /**

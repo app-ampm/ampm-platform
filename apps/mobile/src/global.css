@@ -4,7 +4,7 @@
 @tailwind utilities;
 
 /*
- * Web export: Peacock Night is dark only, Gilda Display ships one weight (the browser must never fake a
+ * Web export: Festival Night is dark only, Gilda Display ships one weight (the browser must never fake a
  * bold), and the page behind the screens is the midnight canvas through the tokens' variables.
  */
 @layer base {

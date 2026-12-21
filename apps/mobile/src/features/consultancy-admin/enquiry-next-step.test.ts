@@ -1,6 +1,6 @@
 import type { HotelEnquiryStaffView } from "@ampm/core";
 
-import { initialTab, nextStep, PIPELINE_STEPS, pipelineIndex } from "./enquiry-next-step";
+import { nextStep, PIPELINE_STEPS, pipelineIndex } from "./enquiry-next-step";
 
 type Enquiry = Pick<HotelEnquiryStaffView, "status" | "outcome" | "latestProposal">;
 
@@ -27,8 +27,8 @@ describe("pipelineIndex", () => {
 });
 
 describe("nextStep", () => {
-  it("asks the team to pick up a new request on its overview", () => {
-    expect(nextStep(enquiry())).toMatchObject({ title: "New request", tab: "overview" });
+  it("asks the team to read a new enquiry and contact the hotel", () => {
+    expect(nextStep(enquiry())).toMatchObject({ title: "A new enquiry", tab: "enquiry" });
   });
 
   it("points at Activity while the hotel's answer is awaited, unless a proposal leads", () => {
@@ -38,18 +38,18 @@ describe("nextStep", () => {
     });
     expect(
       nextStep(enquiry({ status: "awaiting_hotel", latestProposal: version(1, "draft") })).tab,
-    ).toBe("proposals");
+    ).toBe("enquiry");
     expect(nextStep(enquiry({ status: "response_received" })).title).toBe("With the hotel");
   });
 
   it("asks for the client's proposal once the hotel has quoted", () => {
     expect(nextStep(enquiry({ status: "proposal_received" }))).toMatchObject({
-      title: "Draft the client's proposal",
-      tab: "proposals",
+      title: "Draft the client’s proposal",
+      tab: "enquiry",
     });
   });
 
-  it("follows the newest proposal: a draft to share, changes to make, the client to wait on", () => {
+  it("follows the newest proposal: a draft to send, changes to make, the client to wait on", () => {
     expect(nextStep(enquiry({ latestProposal: version(3, "draft") })).title).toBe(
       "Version 3 is a draft",
     );
@@ -57,10 +57,13 @@ describe("nextStep", () => {
       nextStep(
         enquiry({ status: "client_decision", latestProposal: version(2, "revision_requested") }),
       ),
-    ).toMatchObject({ title: "The client asked for changes", kind: "danger", tab: "proposals" });
+    ).toMatchObject({ title: "The client asked for changes", tab: "enquiry" });
     expect(
-      nextStep(enquiry({ status: "client_decision", latestProposal: version(2, "shared") })).detail,
-    ).toBe("Version 2 is with the client to accept, decline or ask for changes.");
+      nextStep(enquiry({ status: "client_decision", latestProposal: version(2, "shared") })),
+    ).toMatchObject({
+      title: "Waiting for the client",
+      detail: "Version 2 is with them to accept, decline or ask for changes.",
+    });
     expect(
       nextStep(enquiry({ status: "client_decision", latestProposal: version(2, "accepted") })),
     ).toMatchObject({ title: "The client accepted version 2", tab: "booking" });
@@ -68,7 +71,7 @@ describe("nextStep", () => {
 
   it("says a closed enquiry's outcome and sends nowhere", () => {
     expect(nextStep(enquiry({ status: "closed", outcome: "no_availability" }))).toMatchObject({
-      title: "Closed · No availability",
+      title: "Closed, no availability",
       tab: null,
     });
   });
@@ -77,15 +80,5 @@ describe("nextStep", () => {
     expect(
       nextStep(enquiry({ status: "confirmed", latestProposal: version(1, "accepted") })),
     ).toMatchObject({ title: "Booking confirmed", tab: "booking" });
-  });
-});
-
-describe("initialTab", () => {
-  it("opens on the proposals only when there is one to work on", () => {
-    expect(initialTab(enquiry({ status: "proposal_received" }))).toBe("overview");
-    expect(initialTab(enquiry({ latestProposal: version(1, "draft") }))).toBe("proposals");
-    expect(initialTab(enquiry({ status: "closed", latestProposal: version(1, "declined") }))).toBe(
-      "overview",
-    );
   });
 });

@@ -1,50 +1,43 @@
 import { useSubscriptionHistory } from "@ampm/api-client";
-import type { SubscriptionHistoryEntry } from "@ampm/core";
-import { Card, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
+import { formatShortDay, type SubscriptionHistoryEntry } from "@ampm/core";
+import { FactList, SectionError, Skeleton, Text, type FactListItem } from "@ampm/ui";
 
-import { historyByline, historyTitle } from "./subscriptions.format";
+import { Panel } from "@/components/panel";
 
-function HistoryRow({ entry }: { readonly entry: SubscriptionHistoryEntry }) {
-  return (
-    <Stack gap={1} testID={`history-${entry.id}`}>
-      <Text variant="body">{historyTitle(entry)}</Text>
-      <Text variant="bodySmall" tone="muted">
-        {historyByline(entry)}
-      </Text>
-      {entry.reason ? (
-        <Text variant="bodySmall" tone="body">{`Reason: ${entry.reason}`}</Text>
-      ) : null}
-    </Stack>
-  );
+import { historyBy, historyTitle } from "./subscriptions.format";
+
+function historyItem(entry: SubscriptionHistoryEntry, now: Date): FactListItem {
+  return {
+    key: entry.id,
+    label: formatShortDay(entry.occurredAt, now),
+    title: historyTitle(entry),
+    detail: entry.reason ? `${historyBy(entry)}. ${entry.reason}` : historyBy(entry),
+  };
 }
 
-/** What happened to the subscription, newest first, with who did it and why (TW-14, D-216). */
+/**
+ * What has happened to the subscription, newest first, with who did it and why (TW-14, D-216).
+ *
+ *   <SubscriptionHistory subscriptionId={id} />
+ */
 export function SubscriptionHistory({ subscriptionId }: { readonly subscriptionId: string }) {
   const history = useSubscriptionHistory(subscriptionId);
   if (history.isError) {
     return (
-      <SectionError title="History" error={history.error} onRetry={() => void history.refetch()} />
+      <SectionError
+        title="What’s happened"
+        error={history.error}
+        onRetry={() => void history.refetch()}
+      />
     );
   }
   const items = history.data?.items ?? [];
+  const now = new Date();
   return (
-    <Stack gap={2} testID="subscription-history">
-      <Text variant="heading">History</Text>
-      <Card padding="sm">
-        {history.isPending ? (
-          <Skeleton className="h-16 w-full" />
-        ) : items.length === 0 ? (
-          <Text variant="bodySmall" tone="muted">
-            Nothing has happened to this plan yet.
-          </Text>
-        ) : (
-          <Stack gap={4}>
-            {items.map((entry) => (
-              <HistoryRow key={entry.id} entry={entry} />
-            ))}
-          </Stack>
-        )}
-      </Card>
-    </Stack>
+    <Panel title="What’s happened" testID="subscription-history">
+      {history.isPending ? <Skeleton className="h-16 w-full" /> : null}
+      {!history.isPending && items.length === 0 ? <Text tone="muted">Nothing yet.</Text> : null}
+      {items.length > 0 ? <FactList items={items.map((entry) => historyItem(entry, now))} /> : null}
+    </Panel>
   );
 }

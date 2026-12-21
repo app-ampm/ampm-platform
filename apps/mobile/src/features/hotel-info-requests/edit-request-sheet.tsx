@@ -36,11 +36,11 @@ function useEditRequest(open: boolean, request: HotelInfoRequestFullView, onClos
     }
   }
   const onSuccess = (): void => {
-    toast.show({ title: "Request updated", tone: "success" });
+    toast.show({ title: "Saved", tone: "success" });
     onClose();
   };
   const onError = (error: unknown): void => {
-    const refused = refusalOf(error, "Could not save the request");
+    const refused = refusalOf(error, "Could not save it");
     setErrors({ ...refused.fields, form: refused.message });
     toast.show({ title: refused.message, tone: "danger" });
   };
@@ -68,7 +68,7 @@ function EditRecipientFields({ draft, patch, errors }: EditFieldsProps) {
   return (
     <>
       <Input
-        label="Recipient's name"
+        label="Who it goes to"
         value={draft.recipientName}
         onChangeText={(recipientName) => patch({ recipientName })}
         errorText={errors.recipientName}
@@ -76,7 +76,7 @@ function EditRecipientFields({ draft, patch, errors }: EditFieldsProps) {
         testID="edit-request-recipient-name"
       />
       <Input
-        label="Recipient's email"
+        label="Their email"
         value={draft.recipientEmail}
         onChangeText={(recipientEmail) => patch({ recipientEmail })}
         errorText={errors.recipientEmail}
@@ -94,11 +94,11 @@ function EditFields({ draft, patch, errors }: EditFieldsProps) {
   return (
     <Stack gap={4}>
       {errors.form ? (
-        <Callout kind="danger" title={errors.form} blur={false} testID="edit-request-refusal" />
+        <Callout kind="danger" title={errors.form} testID="edit-request-refusal" />
       ) : null}
       <Input
-        label="Label"
-        helpText="The hotel sees it, in the email and on the form."
+        label="What we call the hotel"
+        helpText="The hotel sees this in the email and on the form."
         value={draft.displayLabel}
         onChangeText={(displayLabel) => patch({ displayLabel })}
         errorText={errors.displayLabel}
@@ -106,7 +106,7 @@ function EditFields({ draft, patch, errors }: EditFieldsProps) {
       />
       <Input
         label="Note to the hotel"
-        helpText="The hotel sees it on the form's first page."
+        helpText="The hotel sees this on the form’s first page."
         value={draft.staffNote}
         onChangeText={(staffNote) => patch({ staffNote })}
         errorText={errors.staffNote}
@@ -130,11 +130,11 @@ export function EditRequestSheet({ open, request, onClose }: EditRequestSheetPro
     <Sheet
       open={open}
       onClose={onClose}
-      title={`Edit ${request.reference}`}
+      title="Edit this form"
       size="full"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="edit-request-submit">
-          Save changes
+          Save
         </Button>
       }
       testID="edit-request"

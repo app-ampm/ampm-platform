@@ -34,7 +34,7 @@ describe("Sheet", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it("is a glass panel on a midnight 70% scrim, radius 28 on top", async () => {
+  it("is a paper panel on a midnight 70% scrim, radius 32 on top", async () => {
     await renderWithProviders(
       <Sheet open onClose={() => undefined} title="Filters" testID="sheet" size="half">
         <Text>Body</Text>
@@ -44,15 +44,12 @@ describe("Sheet", () => {
     expect(scrim.props.className).toContain("bg-overlay/70");
     const panel = screen.getByTestId("sheet-panel");
     expect(panel.props.accessibilityViewIsModal).toBe(true);
-    expect(panel.props.className).toContain("rounded-t-2xl");
-    expect(panel.props.className).toContain("border-t");
-    expect(panel.props.className).toContain("border-primary/16");
+    expect(panel.props.className).toContain("rounded-t-3xl");
+    expect(panel.props.className).toContain("on-paper bg-surface");
     expect(panel.props.className).toContain("h-1/2");
-    // The glass fill sits in the panel (BlurView under midnight 50% where the platform can blur).
-    expect(JSON.stringify(screen.toJSON())).toContain("bg-surface/50");
   });
 
-  it("draws the pearl handle and a round glass close button", async () => {
+  it("draws the handle and a round close button", async () => {
     await renderWithProviders(
       <Sheet open onClose={() => undefined} title="Filters" closeLabel="Close filters">
         <Text>Body</Text>
@@ -61,7 +58,7 @@ describe("Sheet", () => {
     const close = screen.getByRole("button", { name: "Close filters" });
     expect(close.props.className).toContain("rounded-full");
     expect(close.props.className).toContain("w-touch");
-    expect(JSON.stringify(screen.toJSON())).toContain("bg-primary/26");
+    expect(JSON.stringify(screen.toJSON())).toContain("bg-field-edge");
   });
 
   it("keeps 16 above the home indicator: the inset in style, the 16 a spacing class", async () => {
@@ -83,6 +80,6 @@ describe("Sheet", () => {
       </Sheet>,
     );
     expect(screen.getByTestId("sheet-panel").props.className).toContain("rounded-t-none");
-    expect(screen.getByTestId("sheet-panel").props.className).not.toContain("rounded-t-2xl");
+    expect(screen.getByTestId("sheet-panel").props.className).not.toContain("rounded-t-3xl");
   });
 });

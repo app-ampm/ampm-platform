@@ -9,11 +9,11 @@ export interface MediaItemActionsProps {
   readonly onDelete: (media: MediaAssetView) => void;
 }
 
-/** Edit and delete for one photo or video, named after it for screen readers. */
+/** Edit and remove for one photo or video, named after it for screen readers. */
 export function MediaItemActions({ media, onEdit, onDelete }: MediaItemActionsProps) {
   const name = mediaName(media);
   return (
-    <Row gap={1}>
+    <Row>
       <Button
         variant="ghost"
         size="sm"
@@ -26,7 +26,7 @@ export function MediaItemActions({ media, onEdit, onDelete }: MediaItemActionsPr
         variant="ghost"
         size="sm"
         icon="trash"
-        accessibilityLabel={`Delete ${name}`}
+        accessibilityLabel={`Remove ${name}`}
         onPress={() => onDelete(media)}
         testID={`media-delete-${media.id}`}
       />

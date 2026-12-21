@@ -11,7 +11,7 @@ jest.mock("expo-router", () => ({ useRouter: () => ({ back: jest.fn(), push: jes
 
 const OPT_IN_AT = "2026-12-16T10:00:00.000Z";
 
-/** A client's preferences: the plan locked on, requests on in the app and by email, WhatsApp waiting. */
+/** A client's preferences: the plan locked on, enquiries on in the app and by email, WhatsApp waiting. */
 function clientView(overrides: Partial<NotificationPreferences> = {}): NotificationPreferences {
   return {
     topics: [
@@ -35,7 +35,7 @@ function clientView(overrides: Partial<NotificationPreferences> = {}): Notificat
   };
 }
 
-/** The view with requests by email turned off. */
+/** The view with enquiries by email turned off. */
 function emailOff(): NotificationPreferences {
   const view = clientView();
   return {
@@ -89,9 +89,10 @@ describe("NotificationPreferencesScreen", () => {
     expect(await screen.findByText("Your plan")).toBeOnTheScreen();
     expect(switchOf("Your plan: In the app")).toBeChecked();
     expect(switchOf("Your plan: In the app")).toBeDisabled();
-    expect(switchOf("Hotel requests: Email")).toBeChecked();
-    expect(switchOf("Hotel requests: WhatsApp")).toBeDisabled();
-    expect(screen.getByText("Opt in to WhatsApp below to use it.")).toBeOnTheScreen();
+    expect(screen.getByText("Always on, so we can reach you about it.")).toBeOnTheScreen();
+    expect(switchOf("Your enquiries: Email")).toBeChecked();
+    expect(switchOf("Your enquiries: WhatsApp")).toBeDisabled();
+    expect(screen.getByText("Say yes to WhatsApp on this page first.")).toBeOnTheScreen();
     expect(screen.getByTestId("whatsapp-notice")).toHaveTextContent(WHATSAPP_CONSENT_NOTICE.text);
   });
 
@@ -102,7 +103,7 @@ describe("NotificationPreferencesScreen", () => {
       api(clientView(), sent, () => ok(emailOff())),
     );
     await fireEvent.press(await screen.findByTestId("topic-requests-email"));
-    await waitFor(() => expect(switchOf("Hotel requests: Email")).not.toBeChecked());
+    await waitFor(() => expect(switchOf("Your enquiries: Email")).not.toBeChecked());
     expect(sent).toEqual([
       { path: "requests", method: "PUT", body: { channel: "email", enabled: false } },
     ]);

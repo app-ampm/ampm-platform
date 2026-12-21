@@ -103,12 +103,13 @@ beforeEach(() => {
 });
 
 describe("HotelMediaScreen", () => {
-  it("lists a hotel's photos with their scan, visibility and rights state", async () => {
+  it("lists a hotel's photos with who sees them and whether we may show them", async () => {
     await renderManager({});
     expect(await screen.findByText("Lobby at dusk")).toBeOnTheScreen();
-    expect(screen.getByText("Ready")).toBeOnTheScreen();
-    expect(screen.getByText("Internal only")).toBeOnTheScreen();
-    expect(screen.getByText("Consent needed")).toBeOnTheScreen();
+    expect(screen.getByText("Only the team")).toBeOnTheScreen();
+    expect(screen.getByText("Needs consent")).toBeOnTheScreen();
+    // A photo that passed its check says nothing of it: only one still being checked does.
+    expect(screen.queryByText("Ready")).toBeNull();
   });
 
   it("opens the profile editor from the hotel's screen", async () => {
@@ -214,13 +215,13 @@ describe("HotelMediaScreen", () => {
     expect((captured.registered as { kind?: string }).kind).toBe("video");
   });
 
-  it("tells the user to use the web workspace when nothing can be picked", async () => {
+  it("points at the website when nothing can be picked", async () => {
     const captured: Captured = {};
     jest.mocked(pickFile).mockResolvedValue(null);
     await renderManager(captured);
     await fireEvent.press(await screen.findByTestId("media-add"));
     await fireEvent.press(await screen.findByTestId("media-add-choose"));
-    expect(await screen.findByText("Add media from the web workspace")).toBeOnTheScreen();
+    expect(await screen.findByText("Add photos from the website")).toBeOnTheScreen();
     expect(captured.registered).toBeUndefined();
   });
 
@@ -275,13 +276,13 @@ describe("HotelMediaScreen", () => {
     await fireEvent.press(await screen.findByTestId(`media-delete-${CLEAN_ID}`));
     expect(await screen.findByText(/Remove Lobby at dusk/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("media-remove-confirm"));
-    expect(await screen.findByText("Lobby at dusk removed")).toBeOnTheScreen();
+    expect(await screen.findByText("Lobby at dusk was removed")).toBeOnTheScreen();
     expect(captured.deletedId).toBe(CLEAN_ID);
   });
 
-  it("says when there is no media yet", async () => {
+  it("says when there are no photos yet", async () => {
     await renderManager({}, []);
-    expect(await screen.findByText("No media yet")).toBeOnTheScreen();
+    expect(await screen.findByText("No photos yet")).toBeOnTheScreen();
   });
 
   it("asks to sign in once the session has ended", async () => {
@@ -289,6 +290,6 @@ describe("HotelMediaScreen", () => {
       <HotelMediaScreen hotelId={HOTEL_ID} />,
       routedFetch({ "/media": () => failure("unauthenticated", 401) }),
     );
-    expect(await screen.findByText("Sign in to manage media")).toBeOnTheScreen();
+    expect(await screen.findByText("Sign in to open the photos")).toBeOnTheScreen();
   });
 });

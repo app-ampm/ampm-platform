@@ -43,21 +43,17 @@ const PAY = { name: "Pay ₹50,000" } as const;
 const COMPLETE = { name: "Complete payment (demo)" } as const;
 
 describe("PortalScreen activation and payment (CP-11)", () => {
-  it("shows the steps, then the plan with its price, inclusions, term and terms", async () => {
+  it("shows where they stand, then the plan with its price, what it opens and the terms", async () => {
     await renderPortal(portalApi(ME_LOCKED));
-    expect(await screen.findByText("Activate hotel discovery")).toBeOnTheScreen();
-    expect(screen.getByText("Hello, Ananya")).toBeOnTheScreen();
+    expect(await screen.findByText("Open every hotel for a month")).toBeOnTheScreen();
     expect(screen.getByTestId("activation-steps")).toBeOnTheScreen();
-    // The step's state comes from its own wedding-details query, which can answer after the heading.
-    expect(await screen.findByLabelText("Your wedding, done")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Payment, current step")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Discovery opens, not started")).toBeOnTheScreen();
-    expect(await screen.findByText("Hotel Discovery")).toBeOnTheScreen();
-    expect(screen.getByText("₹50,000")).toBeOnTheScreen();
-    expect(screen.getByText("One-time")).toBeOnTheScreen();
-    expect(screen.getByText("Hotel assistance")).toBeOnTheScreen();
-    expect(screen.getByText("30 days from payment")).toBeOnTheScreen();
-    expect(screen.getByText(/non-refundable/)).toBeOnTheScreen();
+    // The count comes from its own wedding-details query, which can answer after the title.
+    expect(await screen.findByLabelText("Opening your hotels, 1 of 3 done")).toBeOnTheScreen();
+    expect(await screen.findByText("₹50,000")).toBeOnTheScreen();
+    expect(screen.getByText("One time")).toBeOnTheScreen();
+    expect(screen.getByText("We check your dates with the hotel")).toBeOnTheScreen();
+    expect(screen.getByText(/^Open from today, /)).toBeOnTheScreen();
+    expect(screen.getByText(/can’t be refunded/)).toBeOnTheScreen();
     expect(screen.getByRole("button", PAY)).toBeOnTheScreen();
   });
 
@@ -77,11 +73,11 @@ describe("PortalScreen activation and payment (CP-11)", () => {
     await fireEvent.press(await screen.findByRole("button", PAY));
     expect(await screen.findByText("Payment pending")).toBeOnTheScreen();
     expect(
-      screen.getByText("Complete the payment to activate your subscription."),
+      screen.getByText("Finish the payment and the hotels open straight away."),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", PAY)).toBeNull();
     await fireEvent.press(screen.getByRole("button", COMPLETE));
-    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
   });
 
   it("keeps the payment from being sent twice while it activates", async () => {
@@ -130,9 +126,9 @@ describe("PortalScreen activation and payment (CP-11)", () => {
       },
     };
     await renderPortal(portalApi(scoped));
-    await fireEvent.press(await screen.findByRole("button", { name: "Browse hotels" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Look at them" }));
     expect(mockPush).toHaveBeenCalledWith("/hotels");
-    expect(screen.getByText("Activate hotel discovery")).toBeOnTheScreen();
+    expect(screen.getByText("Open every hotel for a month")).toBeOnTheScreen();
   });
 
   it("offers the hotel requests to a client entitled to hotel assistance", async () => {
@@ -141,7 +137,7 @@ describe("PortalScreen activation and payment (CP-11)", () => {
       entitlements: { ...ME_LOCKED.entitlements, modules: ["hotel_assistance" as const] },
     };
     await renderPortal(portalApi(agreement));
-    await fireEvent.press(await screen.findByRole("button", { name: /Your hotel requests/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /Your enquiries/ }));
     expect(mockPush).toHaveBeenCalledWith("/portal/requests");
   });
 });
@@ -174,5 +170,7 @@ describe("PortalScreen plan catalogue states", () => {
     const two: Handler = () => jsonResponse({ data: { items: [PLAN, second] } });
     await renderPortal(portalApi(ME_LOCKED, { "GET /crm/plans": two }));
     expect(await screen.findAllByRole("button", PAY)).toHaveLength(2);
+    // Each says which it is; one plan alone needs no name.
+    expect(screen.getAllByRole("header", { name: "Hotel Discovery" })).toHaveLength(2);
   });
 });

@@ -32,11 +32,11 @@ export const stories = defineStories({
     },
     {
       name: "Partly filled",
-      description: "With focus, the next cell takes the gold stroke and halo.",
+      description: "With focus, the next cell takes the focus line.",
       render: () => <Demo label="Six-digit code" initial="482" />,
     },
     {
-      name: "Error: gold, keeps the digits",
+      name: "Error: keeps the digits",
       render: () => (
         <Demo
           label="Six-digit code"
@@ -44,6 +44,10 @@ export const stories = defineStories({
           errorText="That code didn't match. Check the SMS and try again."
         />
       ),
+    },
+    {
+      name: "A desktop's six fields, the label for screen readers only",
+      render: () => <Demo look="field" label="Six-digit code" hideLabel initial="482" />,
     },
     {
       name: "Disabled",

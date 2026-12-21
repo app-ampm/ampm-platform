@@ -23,12 +23,12 @@ export interface CheckboxProps extends Omit<
 > {
   readonly checked: boolean;
   readonly onCheckedChange: (checked: boolean) => void;
-  /** Manrope 13 in pearl 80%, beside the box; also the name screen readers hear. */
+  /** Beside the box; also the name screen readers hear. */
   readonly label: string;
-  /** A line under the label in pearl 58%. */
+  /** A quieter line under the label. */
   readonly description?: string | undefined;
   readonly disabled?: boolean | undefined;
-  /** Turns the box's stroke gold and shows the message in gold under the label; announced. */
+  /** Turns the box's line the alert colour and shows the message under the label; announced. */
   readonly errorText?: string | undefined;
   readonly ref?: Ref<ComponentRef<typeof Pressable>> | undefined;
   /** Classes for the whole block (the row and its message). */
@@ -48,7 +48,7 @@ function CheckboxBox({ checked, invalid, disabled, testID }: BoxProps) {
       className={checkboxBoxStyles({ checked, invalid, disabled })}
       testID={testID ? `${testID}-box` : undefined}
     >
-      {checked ? <Icon name="check" size="sm" tone="onHighlight" /> : null}
+      {checked ? <Icon name="check" size="sm" tone="onHighlightDeep" /> : null}
     </View>
   );
 }
@@ -85,7 +85,7 @@ interface ErrorProps {
 function CheckboxError({ id, text, isHidden }: ErrorProps) {
   return (
     <View className="flex-row gap-3">
-      <View className="w-5.5" />
+      <View className="w-6.5" />
       <View className="flex-1">
         <FieldMessage id={id} text={text} isError isHidden={isHidden} />
       </View>
@@ -163,11 +163,11 @@ function CheckboxRow({
 }
 
 /**
- * A tick box in Peacock Night: 22 at radius 7, peacock with a midnight check when ticked, a pearl 34%
- * stroke when not, the label beside it in pearl 80%. An error turns the stroke and a message under
- * the label gold (there is no red) and is announced. The whole row is the target, at least 44 tall;
+ * A tick box: 26 at radius 9, deep peacock with a pearl tick when ticked, a 2.5 line when not, the
+ * label beside it. An error turns the line and a message under the label the alert colour and is
+ * announced. The whole row is the target, at least 44 tall;
  * screen readers hear a checkbox with its state, the description and the error; the web shows the
- * gold halo on keyboard focus.
+ * ring on keyboard focus.
  *
  *   <Checkbox label="I'd like a demo of hotel discovery" checked={demo} onCheckedChange={setDemo} />
  *   <Checkbox label="I've read the privacy notice" checked={consent} onCheckedChange={setConsent} errorText={errors.consent} />

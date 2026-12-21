@@ -9,7 +9,14 @@ import { AccessHelpForm, accessHelpStep } from "./access-help-form";
  */
 
 const html = () =>
-  renderToStaticMarkup(<AccessHelpForm intro={<h1 id="contact-heading">Help</h1>} />);
+  renderToStaticMarkup(
+    <AccessHelpForm
+      intro={<h1 id="contact-heading">Help</h1>}
+      footer={<p>No account yet?</p>}
+      picture={<span>Palace</span>}
+      receivedArt={<span>Peacock</span>}
+    />,
+  );
 
 describe("access help form", () => {
   it("asks for a name, an email to reply to and what goes wrong, named by the heading", () => {
@@ -27,6 +34,13 @@ describe("access help form", () => {
       /<button type="submit" disabled=""[^>]*aria-describedby="bot-check-status"/,
     );
     expect(page.indexOf('id="bot-check"')).toBeGreaterThan(page.indexOf('id="message"'));
+  });
+
+  it("stands beside its picture with who opens accounts under it, the thanks waiting", () => {
+    const page = html();
+    expect(page).toContain("Palace");
+    expect(page.indexOf("No account yet?")).toBeGreaterThan(page.indexOf('type="submit"'));
+    expect(page).not.toContain("Peacock");
   });
 
   it("opens the privacy notice in a new tab", () => {

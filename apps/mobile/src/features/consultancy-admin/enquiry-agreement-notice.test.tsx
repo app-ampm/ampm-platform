@@ -8,7 +8,7 @@ describe("EnquiryAgreementNotice", () => {
   it("tells the team a client-accepted agreement needs activating, and opens Booking", async () => {
     const onOpenBooking = jest.fn();
     await renderWithApi(
-      <EnquiryAgreementNotice enquiryId={ENQUIRY_ID} onOpenBooking={onOpenBooking} blur={false} />,
+      <EnquiryAgreementNotice enquiryId={ENQUIRY_ID} onOpenBooking={onOpenBooking} />,
       {
         [LIST]: () =>
           ok(
@@ -29,15 +29,10 @@ describe("EnquiryAgreementNotice", () => {
   });
 
   it("says nothing while no accepted agreement waits", async () => {
-    const sent = await renderWithApi(
-      <EnquiryAgreementNotice enquiryId={ENQUIRY_ID} blur={false} />,
-      {
-        [LIST]: () =>
-          ok(
-            pageOf([agreementFixture({ status: "sent" }), agreementFixture({ status: "active" })]),
-          ),
-      },
-    );
+    const sent = await renderWithApi(<EnquiryAgreementNotice enquiryId={ENQUIRY_ID} />, {
+      [LIST]: () =>
+        ok(pageOf([agreementFixture({ status: "sent" }), agreementFixture({ status: "active" })])),
+    });
     // The list has been read and settled (React Query resolves before the next assertion's tick).
     await waitFor(() => expect(sent).toHaveLength(1));
     await waitFor(() => expect(screen.queryByTestId("enquiry-agreement-notice")).toBeNull());

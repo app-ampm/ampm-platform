@@ -24,7 +24,7 @@ describe("layout", () => {
     expect(screen.getByText("b")).toBeOnTheScreen();
   });
 
-  it("takes Peacock Night's half steps as gaps and spacers", async () => {
+  it("takes the scale's half steps as gaps and spacers", async () => {
     await renderWithProviders(
       <Stack gap={4.5} testID="stack">
         <Row gap={2.5} testID="row">
@@ -42,11 +42,11 @@ describe("layout", () => {
 });
 
 describe("Divider", () => {
-  it("is a pearl 16% hairline that screen readers skip", async () => {
+  it("is a 1px rule that screen readers skip", async () => {
     await renderWithProviders(<Divider testID="rule" />);
     expect(screen.queryByTestId("rule")).toBeNull();
     const rule = screen.getByTestId("rule", { includeHiddenElements: true });
-    expect(rule.props.className).toContain("bg-primary/16");
+    expect(rule.props.className).toContain("bg-subtle");
     expect(rule.props.className).toContain("h-px");
     expect(rule.props.className).toContain("self-stretch");
   });

@@ -15,15 +15,15 @@ function useInvite(accountId: string, contactId: string, onDone: () => void) {
       onSuccess: (result) => {
         toast.show({
           title: result.inviteQueued
-            ? "Portal invite sent"
-            : "Portal login created. The invite was not sent; try again later.",
+            ? "Invitation sent"
+            : "The sign-in is made, but the invitation was not sent. Try again later.",
           tone: result.inviteQueued ? "success" : "warning",
         });
         onDone();
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not send the invite",
+          title: isAppError(error) ? error.message : "Could not send the invitation",
           tone: "danger",
         }),
     });
@@ -57,12 +57,12 @@ function AccessButtons({
           onPress={onInvite}
           testID="contact-send-invite"
         >
-          Send portal invite
+          Send an invitation
         </Button>
       ) : null}
       {canRemove ? (
         <Button variant="destructive" size="sm" onPress={onRemove} testID="contact-remove">
-          Remove contact
+          Remove them
         </Button>
       ) : null}
     </Row>
@@ -81,8 +81,8 @@ function HasLogin({
 }) {
   return (
     <Stack gap={4}>
-      <Text variant="bodySmall" tone="muted" testID="contact-has-login">
-        Has portal access. A contact who signs in cannot be removed here.
+      <Text tone="muted" testID="contact-has-login">
+        They have their own sign-in. Someone who signs in can’t be removed here.
       </Text>
       {canGetLink ? <DevInviteLink accountId={accountId} contactId={contactId} /> : null}
     </Stack>
@@ -125,12 +125,10 @@ export function ContactAccess({
   return (
     <Stack gap={2} testID="contact-access">
       <Text variant="label" tone="muted">
-        Portal access
+        Signing in
       </Text>
       {permissions.canAddContact && contact.email === null ? (
-        <Text variant="bodySmall" tone="muted">
-          Save an email to invite them to the portal.
-        </Text>
+        <Text tone="muted">Save an email to invite them.</Text>
       ) : null}
       <AccessButtons
         canInvite={canInvite}

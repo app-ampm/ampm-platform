@@ -1,88 +1,86 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import {
-  flatTintStyles,
-  focusRingStyles,
-  glassStyles,
-  internalPanelStyles,
-  type GlassRecipeName,
-} from "../glass-panel/glass-panel.styles";
+import { flatTintStyles, internalPanelStyles } from "../../lib/surface-styles";
 
-/** Glass cards: radius 22 on a phone, 24 on a desktop. */
-const GLASS_SHAPE = "rounded-lg md:rounded-xl";
-/** Cards nested in a panel are rows: radius 16. */
+/** Any card is 24 round on a phone; at a desk a night card is 28 and a coloured one 32. */
+const NIGHT_SHAPE = "rounded-xl md:rounded-2xl";
+const COLOUR_SHAPE = "rounded-xl md:rounded-3xl";
+/** An inner card or a row: 16. */
 const NESTED_SHAPE = "rounded";
 
-const PRESSABLE = cn(
+/**
+ * A coloured card sits on night, so its focus ring is the night one (`shadow-halo-night`), not its own
+ * scope's: a midnight ring round a paper card would vanish into the background.
+ */
+const PRESSABLE = [
   "web:cursor-pointer web:transition-colors web:duration-base web:motion-reduce:transition-none",
-  focusRingStyles,
-);
+  "web:focus-visible:shadow-halo-night web:focus-visible:outline-none",
+].join(" ");
 
 /**
- * The card's frame: shape, stroke, padding and, when pressable, the web hover and focus states (the
- * stroke rises on hover, pearl 16% to 24% on base glass; focus is the gold border plus halo). The glass
- * tones carry only their stroke here: Card draws the fill, rim and blur with a GlassPanel behind the
- * content, and `cardStyles` adds them for one-element surfaces. No drop shadows (Peacock Night).
+ * A card: one solid colour with the scope that makes everything inside it readable, no outline, no
+ * shadow (docs/design/festival-night.md §3 and §5). The words, chips and fields inside keep their usual
+ * classes on every tone; never write a second set for paper.
+ *
+ *   night     what you pass through (the default)
+ *   paper     what you read or decide on
+ *   gold      the one thing that needs you
+ *   peacock   what is settled
+ *   mehendi, haldi, sangeet, wedding   that wedding function, with its name on the card
+ *   flat      a row or an inner card, one step further in than the card around it
+ *   internal  figures only the team sees: dashed gold, staff screens only
+ *
+ * One element is the whole card, so the website uses the same recipe:
+ *
+ *   <article className={cardStyles({ tone: "paper", padding: "lg" })}>…</article>
+ *   <a href="/destinations/udaipur" className={cardStyles({ tone: "paper", pressable: true })}>…</a>
  */
 export const cardFrameStyles = variants("flex flex-col overflow-hidden", {
   variants: {
     tone: {
-      glass: `${GLASS_SHAPE} border border-primary/16`,
-      peacock: `${GLASS_SHAPE} border border-highlight/70`,
-      gold: `${GLASS_SHAPE} border border-brand/50`,
+      night: `${NIGHT_SHAPE} on-night bg-surface-elevated`,
+      paper: `${COLOUR_SHAPE} on-paper bg-surface`,
+      gold: `${COLOUR_SHAPE} on-gold bg-surface`,
+      peacock: `${COLOUR_SHAPE} on-peacock bg-surface`,
+      mehendi: `${COLOUR_SHAPE} on-mehendi bg-surface`,
+      haldi: `${COLOUR_SHAPE} on-haldi bg-surface`,
+      sangeet: `${COLOUR_SHAPE} on-sangeet bg-surface`,
+      wedding: `${COLOUR_SHAPE} on-wedding bg-surface`,
       flat: `${NESTED_SHAPE} ${flatTintStyles}`,
       internal: `${NESTED_SHAPE} ${internalPanelStyles}`,
     },
-    // Phone padding; desktop callers add more by class (`md:p-7`, `md:p-9`).
-    padding: { none: "p-0", sm: "p-4", md: "p-5", lg: "p-6" },
+    // A row, a phone card, a desk card. Callers add more by class where a board does (`md:p-9`).
+    padding: { none: "p-0", sm: "px-3.5 py-3 md:px-4", md: "p-4.5 md:p-5.5", lg: "p-5 md:p-7" },
     pressable: { true: PRESSABLE, false: "" },
   },
   compoundVariants: [
-    { pressable: true, tone: ["glass", "flat"], class: "web:hover:border-primary/24" },
-    { pressable: true, tone: "peacock", class: "web:hover:border-highlight" },
-    { pressable: true, tone: ["gold", "internal"], class: "web:hover:border-brand/70" },
+    { pressable: true, tone: "night", class: "web:hover:bg-surface-inset" },
+    { pressable: true, tone: "paper", class: "web:hover:bg-surface-elevated" },
+    { pressable: true, tone: "flat", class: "web:hover:bg-surface-inset/80" },
+    {
+      pressable: true,
+      tone: ["gold", "peacock", "mehendi", "haldi", "sangeet", "wedding"],
+      class: "web:hover:bg-surface/90",
+    },
   ],
-  defaultVariants: { tone: "glass", padding: "md", pressable: false },
+  defaultVariants: { tone: "night", padding: "md", pressable: false },
 });
 
 export type CardFrameStyleProps = VariantProps<typeof cardFrameStyles>;
 export type CardTone = NonNullable<CardFrameStyleProps["tone"]>;
 export type CardPadding = NonNullable<CardFrameStyleProps["padding"]>;
 
-/** The glass recipe behind each tone; flat and internal are flat tints, never blurred. */
-export const cardGlassRecipe: Readonly<Record<CardTone, GlassRecipeName | null>> = {
-  glass: "base",
-  peacock: "peacock",
-  gold: "gold",
-  flat: null,
-  internal: null,
-};
-
 export interface CardStyleOptions {
   readonly tone?: CardTone | undefined;
   readonly padding?: CardPadding | undefined;
-  /** Glass tones only: false for a card inside another panel (only top-level panels blur). */
-  readonly blur?: boolean | undefined;
   readonly pressable?: boolean | undefined;
 }
 
-/**
- * The whole card on one element, for DOM surfaces such as the public website: the frame plus the
- * glass fill, rim and backdrop blur, and a pressed state for clickable cards.
- *
- *   <article className={cardStyles({ tone: "gold", padding: "lg" })}>…</article>
- *   <a href="/destinations/udaipur" className={cardStyles({ pressable: true })}>…</a>
- */
+/** The whole card for DOM surfaces such as the public website, with a pressed state for clickable ones. */
 export function cardStyles({
-  tone = "glass",
+  tone = "night",
   padding = "md",
-  blur = true,
   pressable = false,
 }: CardStyleOptions = {}): string {
-  const recipe = cardGlassRecipe[tone];
-  return cn(
-    cardFrameStyles({ tone, padding, pressable }),
-    recipe ? glassStyles({ recipe, blur }) : null,
-    pressable && "active:opacity-90",
-  );
+  return cn(cardFrameStyles({ tone, padding, pressable }), pressable && "active:opacity-90");
 }

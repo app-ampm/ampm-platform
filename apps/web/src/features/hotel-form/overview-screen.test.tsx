@@ -43,9 +43,9 @@ function linksIn(html: string): [string, string][] {
 
 describe("HF-04, the overview", () => {
   it("lists the seven sections in order, each a link with its status as a word", () => {
-    const links = linksIn(overview()).filter(([href]) => href.startsWith("/hotel-form/sections/"));
+    const list = /<ol[^>]*>([\s\S]*?)<\/ol>/.exec(overview())?.[1] ?? "";
+    const links = linksIn(list);
     expect(links.map(([href]) => href)).toEqual([
-      "/hotel-form/sections/fact_sheet_media",
       "/hotel-form/sections/property",
       "/hotel-form/sections/contact",
       "/hotel-form/sections/rooms",
@@ -54,10 +54,10 @@ describe("HF-04, the overview", () => {
       "/hotel-form/sections/food_beverage",
       "/hotel-form/sections/fact_sheet_media",
     ]);
-    const words = links.slice(1).map(([, text]) => text);
+    const words = links.map(([, text]) => text);
     expect(words[0]).toContain("Property and location");
-    expect(words[0]).toContain("In progress");
-    expect(words[1]).toContain("Complete");
+    expect(words[0]).toContain("Started");
+    expect(words[1]).toContain("Done");
     expect(words[3]).toContain("Not started");
     // A section says Not started until something in it is saved, whatever its completeness.
     expect(words[6]).toContain("Not started");
@@ -66,7 +66,7 @@ describe("HF-04, the overview", () => {
   it("says who saved each section last and when, and how many sections are done", () => {
     const html = overview();
     expect(html).toContain(`Last saved by Ravi Kumar ${momentOf(EDITED_AT)}`);
-    expect(html).toContain("1 of 7 sections complete");
+    expect(html).toContain("1 of 7 sections done");
   });
 
   it("says you saved a section you saved last, told by person: not by a name a colleague may share", () => {
@@ -75,19 +75,23 @@ describe("HF-04, the overview", () => {
     expect(html).not.toContain(`Last saved by Asha Rao`);
   });
 
-  it("starts with Quick start, pointing to the fact sheet section, with no upload control yet", () => {
+  it("offers to send files first when time is short, in the fact sheet section, with no upload control yet", () => {
     const html = overview();
     expect(html).toContain(OVERVIEW_COPY.quickStart.heading);
-    expect(html).toMatch(
-      /<a [^>]*href="\/hotel-form\/sections\/fact_sheet_media"[^>]*>Go to the fact sheet section →<\/a>/,
-    );
+    expect(linksIn(html)).toContainEqual([
+      "/hotel-form/sections/fact_sheet_media",
+      "Send files first",
+    ]);
     expect(html).not.toContain('type="file"');
   });
 
   it("names who else is helping, and marks the person as you", () => {
     const html = overview();
-    expect(html).toContain("Asha Rao (you) · General Manager");
-    expect(html).toContain("Ravi Kumar · Director of Sales");
+    const people = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((item) =>
+      [...(item[1] ?? "").matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map((line) => line[1]),
+    );
+    expect(people).toContainEqual(["Asha Rao, you", "General Manager"]);
+    expect(people).toContainEqual(["Ravi Kumar", "Director of Sales"]);
     expect(html).not.toContain(OVERVIEW_COPY.helpers.onlyYou);
     const alone = overview(draftView({ ...DRAFT, contributors: [DRAFT.contributors[0]!] }));
     expect(alone).toContain(OVERVIEW_COPY.helpers.onlyYou);
@@ -110,11 +114,33 @@ describe("HF-04, the overview", () => {
     expect(html).not.toContain(OVERVIEW_COPY.helpers.onlyYou);
   });
 
-  it("leads on to Review and submit, the page's one gold action, while the form is open", () => {
+  it("leads on to the first section not done, the page's gold action, and to the check, while the form is open", () => {
     const html = overview();
-    expect(linksIn(html)).toContainEqual(["/hotel-form/review", "Review and submit"]);
+    expect(linksIn(html)[0]).toEqual([
+      "/hotel-form/sections/property",
+      "Carry on with property and location",
+    ]);
+    expect(linksIn(html)).toContainEqual(["/hotel-form/review", "Check and send"]);
     expect(html.match(/bg-brand(?![\w/-])/g)?.length ?? 0).toBeGreaterThan(0);
     expect(buttonsIn(html)).toEqual(["Edit your details", "Sign out"]);
+  });
+
+  it("leads on to the check alone once every section is done", () => {
+    const done = { version: 2, isComplete: true };
+    const { sections } = DRAFT;
+    const all = {
+      property: { ...sections.property, ...done },
+      contact: { ...sections.contact, ...done },
+      rooms: { ...sections.rooms, ...done },
+      venues: { ...sections.venues, ...done },
+      booking_terms: { ...sections.booking_terms, ...done },
+      food_beverage: { ...sections.food_beverage, ...done },
+      fact_sheet_media: { ...sections.fact_sheet_media, ...done },
+    };
+    const html = overview(draftView({ ...DRAFT, sections: all }));
+    expect(html).toContain("7 of 7 sections done");
+    const checks = linksIn(html).filter(([href]) => href === "/hotel-form/review");
+    expect(checks).toEqual([["/hotel-form/review", "Check and send"]]);
   });
 
   it("says when AMPM asked for changes", () => {
@@ -126,7 +152,7 @@ describe("HF-04, the overview", () => {
     expect(html).toContain(OVERVIEW_COPY.changesRequested.heading);
     expect(html).toContain(OVERVIEW_COPY.changesRequested.bodyWithoutNote);
     expect(html).not.toContain(OVERVIEW_COPY.changesRequested.noteLabel);
-    expect(linksIn(html)).toContainEqual(["/hotel-form/review", "Review and submit"]);
+    expect(linksIn(html)).toContainEqual(["/hotel-form/review", "Check and send"]);
   });
 
   it("HF-07: quotes the note AMPM sent the request back with, under the changes-requested banner", () => {

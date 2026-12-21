@@ -1,0 +1,247 @@
+import {
+  channelsOn,
+  count,
+  days,
+  daysBefore,
+  duration,
+  howMany,
+  neverAtZero,
+  switchesOn,
+  text,
+  yesNo,
+} from "./rules.values";
+
+/*
+ * The rules page's own words (Admin-Rules): what each stored value is called, and a note where the name
+ * alone would leave a question. The form hotels fill in has its own file.
+ */
+
+export type RuleGroupKey =
+  "hotels" | "signing-in" | "messages" | "server" | "money" | "form" | "other";
+
+/** One value of a stored setting, and how the page says it. */
+export interface RuleWords {
+  readonly group: RuleGroupKey;
+  readonly setting: string;
+  readonly path: string;
+  readonly name: string;
+  readonly note?: string;
+  readonly show: (value: unknown) => string;
+}
+
+/** The whole setting is one line, not one of its fields. */
+export const WHOLE = "";
+
+export const HOTEL_RULES: readonly RuleWords[] = [
+  {
+    group: "hotels",
+    setting: "hotel.verification_policy",
+    path: "maxAgeDays",
+    name: "Rates count as old after",
+    note: "Counted from the day someone checked them",
+    show: days,
+  },
+  {
+    group: "hotels",
+    setting: "hotel.verification_policy",
+    path: "dueSoonDays",
+    name: "We ask you to check them",
+    note: "In the list of hotels to check",
+    show: daysBefore,
+  },
+  {
+    group: "hotels",
+    setting: "hotel.cuisine_options",
+    path: "options",
+    name: "Cuisines a hotel can have",
+    note: "“Other” is always there too",
+    show: howMany("kind", "kinds"),
+  },
+  {
+    group: "hotels",
+    setting: "demo.catalogue",
+    path: "maxDestinations",
+    name: "Places in the demo",
+    show: count("place", "places"),
+  },
+  {
+    group: "hotels",
+    setting: "demo.catalogue",
+    path: "maxHotelsPerDestination",
+    name: "Hotels in each of them",
+    show: count("hotel", "hotels"),
+  },
+];
+
+export const SIGN_IN_RULES: readonly RuleWords[] = [
+  {
+    group: "signing-in",
+    setting: "session.idle_timeouts",
+    path: "staffMinutes",
+    name: "Your team is signed out after",
+    note: "Of not using AMPM",
+    show: duration,
+  },
+  {
+    group: "signing-in",
+    setting: "session.idle_timeouts",
+    path: "clientMinutes",
+    name: "Clients are signed out after",
+    show: duration,
+  },
+  {
+    group: "signing-in",
+    setting: "session.idle_timeouts",
+    path: "demoMinutes",
+    name: "Demo visitors are signed out after",
+    show: duration,
+  },
+  {
+    group: "signing-in",
+    setting: "legal.versions",
+    path: "privacy",
+    name: "Privacy notice to say yes to",
+    note: "Publishing one in Legal texts changes this",
+    show: text,
+  },
+  {
+    group: "signing-in",
+    setting: "legal.versions",
+    path: "terms",
+    name: "Terms to say yes to",
+    note: "Publishing them in Legal texts changes this",
+    show: text,
+  },
+];
+
+export const MESSAGE_RULES: readonly RuleWords[] = [
+  {
+    group: "messages",
+    setting: "notification.default_channels",
+    path: WHOLE,
+    name: "On for everyone to begin with",
+    note: "Until they choose for themselves",
+    show: channelsOn,
+  },
+  {
+    group: "messages",
+    setting: "chat.console",
+    path: "unassignedAlertMinutes",
+    name: "A chat nobody took stands out after",
+    show: count("minute", "minutes"),
+  },
+  {
+    group: "messages",
+    setting: "chat.console",
+    path: "cannedReplies",
+    name: "Ready-made replies in chat",
+    show: howMany("reply", "replies"),
+  },
+  {
+    group: "messages",
+    setting: "crm.lead_questionnaire",
+    path: "questions",
+    name: "Questions for a new lead",
+    note: "You change them in Lists",
+    show: howMany("question", "questions"),
+  },
+  {
+    group: "messages",
+    setting: "consultancy.client_notices",
+    path: "visitReminderDays",
+    name: "We remind a client of a hotel visit",
+    note: "Only a confirmed visit",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "messages",
+    setting: "consultancy.client_notices",
+    path: "stepReminderDays",
+    name: "We remind a client of a booking step",
+    note: "Signing, paying and the rooming list",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "messages",
+    setting: "consultancy.client_notices",
+    path: "stepsTogetherMinutes",
+    name: "Booking steps share one message for",
+    note: "Steps added, or done, close together",
+    show: neverAtZero(duration),
+  },
+];
+
+export const SERVER_RULES: readonly RuleWords[] = [
+  {
+    group: "server",
+    setting: "storage.disk_guard",
+    path: "warnGiB",
+    name: "We warn you when space is under",
+    note: "The Super Admin and the hotel team",
+    show: count("GB", "GB"),
+  },
+  {
+    group: "server",
+    setting: "storage.disk_guard",
+    path: "floorGiB",
+    name: "Hotels can’t send files under",
+    show: count("GB", "GB"),
+  },
+  {
+    group: "server",
+    setting: "feature.flags",
+    path: WHOLE,
+    name: "Features on trial",
+    show: switchesOn,
+  },
+];
+
+export const MONEY_RULES: readonly RuleWords[] = [
+  {
+    group: "money",
+    setting: "subscription.policy",
+    path: "expiryNoticeDays",
+    name: "We say a plan ends soon",
+    note: "To the client and their salesperson",
+    show: daysBefore,
+  },
+  {
+    group: "money",
+    setting: "subscription.policy",
+    path: "unpaidOrderDays",
+    name: "An unpaid order is cancelled after",
+    show: days,
+  },
+  {
+    group: "money",
+    setting: "consultancy.chargeable_services",
+    path: "chargeableServiceKeys",
+    name: "Services a client pays for",
+    note: "They need an agreement before you start",
+    show: howMany("service", "services"),
+  },
+  {
+    group: "money",
+    setting: "consultancy.milestone_amounts_visible",
+    path: "milestoneAmountsVisible",
+    name: "Clients see each booking step’s amount",
+    note: "For when they pay the hotel themselves",
+    show: yesNo,
+  },
+  {
+    group: "money",
+    setting: "finance.reconciliation",
+    path: "lookbackDays",
+    name: "We check the payments of the last",
+    note: "Every day, against the payment company",
+    show: days,
+  },
+  {
+    group: "money",
+    setting: "finance.reconciliation",
+    path: "notSettledAfterDays",
+    name: "A payment should reach the bank within",
+    note: "After that it shows in the payment checks",
+    show: days,
+  },
+];

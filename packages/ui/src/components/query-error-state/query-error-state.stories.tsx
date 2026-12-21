@@ -17,7 +17,7 @@ export const stories = defineStories({
     },
     {
       name: "Signed out",
-      description: "A 401 with the gold way back to sign-in; the app navigates in onSignIn.",
+      description: "A 401 with the way back to sign-in; the app navigates in onSignIn.",
       render: () => <QueryErrorState error={errors.unauthenticated()} onSignIn={noop} />,
     },
     {

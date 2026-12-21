@@ -1,17 +1,19 @@
 import type { AccountDetailView } from "@ampm/core";
-import { Card, Link, Stack, Text } from "@ampm/ui";
+import { Link } from "@ampm/ui";
+
+import { FactRows } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
 
 import { accountDay } from "./accounts.format";
 
-function FactRow({ label, value }: { readonly label: string; readonly value: string }) {
-  return (
-    <Stack gap={1}>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      <Text variant="body">{value}</Text>
-    </Stack>
-  );
+/** One of the couple as a row: their name, and their father's under it once given. */
+function partner(key: string, label: string, name: string | null, fatherName: string | null) {
+  return {
+    key,
+    label,
+    value: name,
+    detail: fatherName ? `Father, ${fatherName}` : undefined,
+  };
 }
 
 export interface AccountFactsProps {
@@ -21,34 +23,27 @@ export interface AccountFactsProps {
 }
 
 /**
- * The record's facts that do not fit the header's one line: the preferred locations (free text, often
- * a list), when the account last changed, and the lead it was converted from. A location not yet given
- * says so, rather than leaving the side column without its first panel.
+ * The couple with their fathers' names, the places they like, when the account last changed and the lead
+ * it came from. Staff fill them in under Edit details; what is not given yet says so.
+ *
+ *   <AccountFacts account={account} canOpenLead />
  */
 export function AccountFacts({ account, canOpenLead }: AccountFactsProps) {
   return (
-    <Stack gap={2} testID="account-facts">
-      <Text variant="heading">Details</Text>
-      <Card padding="sm">
-        <Stack gap={3}>
-          <FactRow
-            label="Preferred locations"
-            value={account.preferredLocations ?? "Not given yet"}
-          />
-          <FactRow label="Last updated" value={accountDay(account.updatedAt)} />
-          {account.leadId && canOpenLead ? (
-            <Link
-              href={`/leads/${account.leadId}`}
-              variant="standalone"
-              textVariant="label"
-              accessibilityLabel="Open the lead this client came from"
-              testID="account-lead-link"
-            >
-              Originating lead →
-            </Link>
-          ) : null}
-        </Stack>
-      </Card>
-    </Stack>
+    <Panel title="The couple" testID="account-facts">
+      <FactRows
+        items={[
+          partner("bride", "Bride", account.brideName, account.brideFatherName),
+          partner("groom", "Groom", account.groomName, account.groomFatherName),
+          { key: "places", label: "Where", value: account.preferredLocations },
+          { key: "changed", label: "Last change", value: accountDay(account.updatedAt) },
+        ]}
+      />
+      {account.leadId && canOpenLead ? (
+        <Link href={`/leads/${account.leadId}`} variant="standalone" testID="account-lead-link">
+          Open the lead they came from
+        </Link>
+      ) : null}
+    </Panel>
   );
 }

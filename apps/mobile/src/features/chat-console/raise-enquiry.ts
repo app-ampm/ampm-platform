@@ -74,7 +74,7 @@ function useRaiseSubmit(
       { id: conversationId, messageId, enquiry: payload },
       {
         onSuccess: (result) => {
-          const title = result.existing ? "Linked to the open enquiry" : "Enquiry raised";
+          const title = result.existing ? "Joined to their open enquiry" : "Enquiry sent";
           toast.show({ title, tone: "success" });
           onDone();
         },

@@ -1,10 +1,10 @@
 import {
-  billingTypeLabel,
   clientAmount,
   entitlementModule,
   entitlementModuleLabel,
   formatAmount,
   type EntitlementModule,
+  type HotelDemoSetView,
   type PlanAdminView,
   type PlanModuleView,
   type PlanStatus,
@@ -17,7 +17,7 @@ export const PLAN_MODULES: readonly EntitlementModule[] = entitlementModule.opti
 const STATUS: Record<PlanStatus, { label: string; tone: StatusTone }> = {
   draft: { label: "Draft", tone: "info" },
   active: { label: "On sale", tone: "success" },
-  retired: { label: "Retired", tone: "neutral" },
+  retired: { label: "Not sold now", tone: "neutral" },
 };
 
 /** The plan's status as its chip reads it: a word, never a colour alone. */
@@ -25,36 +25,53 @@ export function planStatusChip(status: PlanStatus): { label: string; tone: Statu
   return STATUS[status];
 }
 
-/** The price a client is charged ("₹75,000"). */
+/** The price a client is charged, in rupees. */
 export function planPriceText(plan: Pick<PlanAdminView, "price">): string {
   return formatAmount(clientAmount(plan.price.minor, plan.price.currency));
 }
 
-/** How long the plan runs and how it is billed ("One-time · 365 days"). */
-export function planTermText(plan: Pick<PlanAdminView, "billingType" | "termDays">): string {
-  const term = plan.termDays === null ? "no term set" : `${plan.termDays} days`;
-  return `${billingTypeLabel(plan.billingType)} · ${term}`;
+/** How long the plan runs ("30 days"); null while nobody has said. */
+export function planTermText(plan: Pick<PlanAdminView, "termDays">): string | null {
+  if (plan.termDays === null) return null;
+  return plan.termDays === 1 ? "1 day" : `${plan.termDays} days`;
 }
 
-/** The modules a plan grants, one phrase ("Hotel discovery, Support (read only)"); "None" when empty. */
+/** What happens at the end of it, in one line. */
+export function planRenewText(plan: Pick<PlanAdminView, "billingType">): string {
+  return plan.billingType === "recurring"
+    ? "They pay again each time it ends"
+    : "Clients choose to renew each time";
+}
+
+/** What a plan opens, one phrase ("Hotel discovery, Support (to read)"); "Nothing yet" when empty. */
 export function planModulesText(modules: readonly PlanModuleView[]): string {
-  if (modules.length === 0) return "None";
+  if (modules.length === 0) return "Nothing yet";
   return modules
     .map(
       (item) =>
-        `${entitlementModuleLabel(item.moduleKey)}${item.accessLevel === "read" ? " (read only)" : ""}`,
+        `${entitlementModuleLabel(item.moduleKey)}${item.accessLevel === "read" ? " (to read)" : ""}`,
     )
     .join(", ");
 }
 
-/** How many clients hold the plan now ("2 running subscriptions"). */
-export function planHoldersText(count: number): string {
-  if (count === 0) return "No running subscriptions";
-  return count === 1 ? "1 running subscription" : `${count} running subscriptions`;
+/** How many clients are on the plan now ("2 clients"). */
+export function planClientsText(count: number): string {
+  if (count === 0) return "Nobody now";
+  return count === 1 ? "1 client" : `${count} clients`;
 }
 
-/** The row as a screen reader announces it. */
-export function planRowSummary(plan: PlanAdminView): string {
-  const status = planStatusChip(plan.status).label;
-  return `${plan.name}, ${status}, ${planPriceText(plan)}, ${planTermText(plan)}`;
+/** What stopping the sale means for whoever is on the plan now. */
+export function planHoldersText(count: number): string {
+  if (count === 0) return "Nobody is on it now.";
+  return count === 1
+    ? "The 1 client on it keeps it until it ends."
+    : `The ${count} clients on it keep it until it ends.`;
+}
+
+/** How many hotels a demo may hold ("Up to 3 places, with 1 hotel in each."). */
+export function demoLimitsText(limits: HotelDemoSetView["limits"]): string {
+  const places = limits.maxDestinations === 1 ? "1 place" : `${limits.maxDestinations} places`;
+  const hotels =
+    limits.maxHotelsPerDestination === 1 ? "1 hotel" : `${limits.maxHotelsPerDestination} hotels`;
+  return `Up to ${places}, with ${hotels} in each.`;
 }

@@ -1,10 +1,9 @@
-import { TextInput, View } from "react-native";
-import { colors } from "@ampm/tokens";
+import type { ReactNode } from "react";
+import { Platform, TextInput, View } from "react-native";
 
 import { uiCopy } from "../../copy";
-import { useTheme } from "../../theme/theme-provider";
 import { Button } from "../button";
-import { composerFieldStyles, composerStyles } from "./chat.styles";
+import { composerFieldStyles, composerStyles, type ComposerLook } from "./chat.styles";
 
 export interface ChatComposerProps {
   readonly value: string;
@@ -16,14 +15,71 @@ export interface ChatComposerProps {
   /** The longest message the API takes; the field stops there. */
   readonly maxLength?: number | undefined;
   readonly placeholder?: string | undefined;
+  /**
+   * `bar` (default) at the foot of a screen · `pill` inside a card, with Send in the field's own pill ·
+   * `paper` on a paper footer · `desk` a paper card of its own, with `tools` beside a named Send.
+   */
+  readonly look?: ComposerLook | undefined;
+  /** What Send says: its spoken name, and its label in the `desk` look ("Send to Rohit"). */
+  readonly sendLabel?: string | undefined;
+  /** The `desk` look only: beside Send, what helps to write (saved replies). */
+  readonly tools?: ReactNode;
   readonly testID?: string | undefined;
 }
 
+const CHARACTERS_A_LINE = 44;
+const MOST_LINES = 5;
+/** The desk's card shows two lines from the start, room to write a proper answer. */
+const DESK_LINES = 2;
+
+/** How many lines the draft needs, up to five: a web text area does not grow by itself. */
+function draftLines(draft: string, look: ComposerLook): number {
+  const lines = draft
+    .split("\n")
+    .reduce((total, line) => total + Math.max(1, Math.ceil(line.length / CHARACTERS_A_LINE)), 0);
+  return Math.min(Math.max(lines, look === "desk" ? DESK_LINES : 1), MOST_LINES);
+}
+
+/** Send: a round button, or named at the end of the tools in the `desk` look. */
+function SendButton({
+  look,
+  label,
+  loading,
+  disabled,
+  onPress,
+  testID,
+}: {
+  readonly look: ComposerLook;
+  readonly label: string;
+  readonly loading: boolean;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+  readonly testID: string;
+}) {
+  const isOnPaper = look === "paper" || look === "desk";
+  return (
+    <Button
+      variant={isOnPaper ? "ink" : "primary"}
+      size={look === "desk" ? "sm" : undefined}
+      icon="send"
+      accessibilityLabel={label}
+      loading={loading}
+      disabled={disabled}
+      onPress={onPress}
+      testID={testID}
+    >
+      {look === "desk" ? label : undefined}
+    </Button>
+  );
+}
+
 /**
- * The message field and the gold Send of a chat (CP-42 P9, TW-98): a glass pill whose field grows to
- * a few lines. Send is disabled while the text is blank or a send is under way.
+ * The message field and Send of a chat (CP-42 P9, TW-98): a night pill that grows to a few lines with a
+ * round gold button beside it, or the team's paper card with its tools and a named Send. Send is disabled
+ * while the text is blank or a send is under way.
  *
  *   <ChatComposer value={draft} onChangeText={setDraft} onSend={send} sending={isSending} maxLength={4000} />
+ *   <ChatComposer look="desk" sendLabel="Send to Rohit" tools={<SavedReplies />} … />
  */
 export function ChatComposer({
   value,
@@ -33,35 +89,45 @@ export function ChatComposer({
   disabled = false,
   maxLength,
   placeholder = uiCopy.chat.message,
+  look = "bar",
+  sendLabel = uiCopy.chat.send,
+  tools,
   testID = "chat-composer",
 }: ChatComposerProps) {
-  const { resolved } = useTheme();
   const text = value.trim();
   const canSend = text.length > 0 && !sending && !disabled;
+  const send = (
+    <SendButton
+      look={look}
+      label={sendLabel}
+      loading={sending}
+      disabled={!canSend}
+      onPress={() => onSend(text)}
+      testID={`${testID}-send`}
+    />
+  );
   return (
-    <View className={composerStyles} testID={testID}>
+    <View className={composerStyles({ look })} testID={testID}>
       <TextInput
-        className={composerFieldStyles}
+        className={composerFieldStyles({ look })}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.muted[resolved]}
-        selectionColor={colors.brand[resolved]}
         accessibilityLabel={uiCopy.chat.message}
         editable={!disabled}
         multiline
+        {...(Platform.OS === "web" ? { rows: draftLines(value, look) } : {})}
         maxLength={maxLength}
         testID={`${testID}-field`}
       />
-      <Button
-        size="sm"
-        loading={sending}
-        disabled={!canSend}
-        onPress={() => onSend(text)}
-        testID={`${testID}-send`}
-      >
-        {uiCopy.chat.send}
-      </Button>
+      {look === "desk" ? (
+        <View className="flex-row items-center justify-between gap-2.5">
+          {tools ?? <View />}
+          {send}
+        </View>
+      ) : (
+        send
+      )}
     </View>
   );
 }

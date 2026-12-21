@@ -3,16 +3,16 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiProvider, useRequestAccessHelp } from "@ampm/api-client";
 import { accessHelpRequest, type AccessHelpRequest } from "@ampm/core";
-import { cardStyles, cn, linkLabelStyles, linkStyles, textStyles } from "@ampm/ui/styles";
 import { TextAreaField, TextField } from "@ampm/web-forms";
 
-import { PRIVACY_HREF } from "@/components/site/site-links";
+import { Band } from "@/components/site/band";
 import { env } from "@/env";
 
 import { BotCheckField } from "../bot-check/bot-check-field";
 import { useBotCheck } from "../bot-check/use-bot-check";
 import { BOT_CHECK_ID, CONTACT_HEADING_ID } from "../contact/contact-ids";
 import { ENQUIRY_COPY } from "../contact/enquiry-copy";
+import { PrivacyLine } from "../contact/privacy-line";
 import { RequestReceived } from "../contact/request-received";
 import { FormActions } from "../enquiry-fields";
 import { sendFailureOf } from "../enquiry-payload";
@@ -65,27 +65,6 @@ function useAccessHelpForm() {
   return { fields, errors, onText, onSubmit, send, botCheck, sent };
 }
 
-/** What the details are used for, with the privacy notice in a new tab so nothing typed is lost. */
-function PrivacyLine() {
-  return (
-    <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-      {`${COPY.privacy} `}
-      <a
-        href={PRIVACY_HREF}
-        target="_blank"
-        rel="noreferrer"
-        className={cn(
-          linkStyles({ variant: "inline" }),
-          linkLabelStyles({ variant: "inline", textVariant: "bodySmall" }),
-        )}
-      >
-        {COPY.privacyLink}
-        <span className="sr-only">{COPY.newTab}</span>
-      </a>
-    </p>
-  );
-}
-
 /** Who is asking, where to answer them, and what goes wrong. */
 function AccessHelpFields({
   fields,
@@ -126,21 +105,17 @@ function AccessHelpFields({
   );
 }
 
-/** The glass card: name, email and message, the bot check above Send. */
-function AccessHelpCard({ form }: { readonly form: ReturnType<typeof useAccessHelpForm> }) {
+/** The form: name, email and message, the bot check above Send. */
+function AccessHelpEntry({ form }: { readonly form: ReturnType<typeof useAccessHelpForm> }) {
   const { fields, errors, onText, onSubmit, send, botCheck } = form;
   return (
     <form
       noValidate
       onSubmit={onSubmit}
       aria-labelledby={CONTACT_HEADING_ID}
-      className={cn(
-        cardStyles({ padding: "none" }),
-        "gap-5.5 rounded-lg p-5 md:rounded-2xl md:p-8 lg:w-1/2 lg:shrink-0 xl:p-10",
-      )}
+      className="flex flex-col gap-4.5"
     >
       <AccessHelpFields fields={fields} errors={errors} onText={onText} />
-      <PrivacyLine />
       <BotCheckField
         id={BOT_CHECK_ID}
         copy={ENQUIRY_COPY.botCheck}
@@ -154,44 +129,65 @@ function AccessHelpCard({ form }: { readonly form: ReturnType<typeof useAccessHe
         failure={sendFailureOf(send.error)}
         copy={ACCESS_HELP_ACTIONS}
       />
+      <PrivacyLine text={COPY.privacy} linkLabel={COPY.privacyLink} newTab={COPY.newTab} />
     </form>
   );
 }
 
-/** The page body: the intro beside the form from 1024; the same receipt for everyone once sent. */
-function AccessHelpBody({ intro }: { readonly intro: ReactNode }) {
+export interface AccessHelpFormProps {
+  /** The heading and what happens, over the form; rendered on the server like the rest. */
+  readonly intro: ReactNode;
+  /** The help under the form. */
+  readonly footer: ReactNode;
+  /** The palace that fills the page's other half at a desk. */
+  readonly picture: ReactNode;
+  /** The drawing beside the thanks. */
+  readonly receivedArt: ReactNode;
+}
+
+/** The page body: the picture beside the form at a desk; the same receipt for everyone once sent. */
+function AccessHelpBody({ intro, footer, picture, receivedArt }: AccessHelpFormProps) {
   const form = useAccessHelpForm();
   if (form.sent) {
     const first = form.sent.name.trim().split(/\s+/)[0] ?? form.sent.name;
     return (
-      <RequestReceived
-        title={COPY.thanksTitle(first)}
-        lead={COPY.received}
-        reach={{ channel: "email", address: form.sent.email }}
-        reachVia={COPY.reachVia}
-        purpose={COPY.purpose}
-        steps={COPY.steps}
-        backLabel={COPY.backHome}
-      />
+      <Band className="pt-2 md:pt-10 xl:pt-10">
+        <RequestReceived
+          title={COPY.thanksTitle(first)}
+          lead={COPY.received}
+          reach={{ channel: "email", address: form.sent.email }}
+          reachVia={COPY.reachVia}
+          purpose={COPY.purpose}
+          steps={COPY.steps}
+          action={{ label: COPY.backHome, href: "/" }}
+          art={receivedArt}
+        />
+      </Band>
     );
   }
   return (
-    <div className="flex flex-col gap-10 md:gap-14 lg:flex-row lg:items-start lg:gap-16">
-      <div className="flex flex-col lg:min-w-0 lg:flex-1 lg:pt-5">{intro}</div>
-      <AccessHelpCard form={form} />
+    <div className="flex flex-1">
+      {picture}
+      <div className="flex flex-1 flex-col items-center px-5 pb-13 pt-2 md:px-10 md:py-10">
+        <div className="flex w-full max-w-md flex-col gap-4.5">
+          {intro}
+          <AccessHelpEntry form={form} />
+          {footer}
+        </div>
+      </div>
     </div>
   );
 }
 
 /**
- * AUTH-04 access help (W6 slice 6a, D-230): "Need access? Contact AMPM" from either sign-in screen
- * lands here. Name, email and message go to Sales as a lead under Access help; no account is created,
- * and the receipt is the same whoever asks. Bot-checked by Turnstile, as the enquiry form is.
+ * AUTH-04 access help (W6 slice 6a, D-230; Staff-Help): "Need access? Contact AMPM" from either sign-in
+ * screen lands here. Name, email and message go to Sales as a lead under Access help; no account is
+ * created, and the receipt is the same whoever asks. Bot-checked by Turnstile, as the enquiry form is.
  */
-export function AccessHelpForm({ intro }: { readonly intro: ReactNode }) {
+export function AccessHelpForm(props: AccessHelpFormProps) {
   return (
     <ApiProvider baseUrl={env.NEXT_PUBLIC_API_URL}>
-      <AccessHelpBody intro={intro} />
+      <AccessHelpBody {...props} />
     </ApiProvider>
   );
 }

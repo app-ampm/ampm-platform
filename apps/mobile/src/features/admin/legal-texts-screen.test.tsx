@@ -5,7 +5,7 @@ import { meFixture, ok, renderWithApi, routedFetch, type FetchFn } from "./admin
 import { LegalTextsScreen } from "./legal-texts-screen";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
 }));
 
 const mockWindow = { width: 1280 };
@@ -92,14 +92,14 @@ function legalFetch(sent: Sent[], roles: ("SA" | "FA")[] = ["SA"]): FetchFn {
 }
 
 describe("LegalTextsScreen (D-242)", () => {
-  it("shows the privacy notice in force, its draft and the earlier versions", async () => {
+  it("shows the privacy notice on the website, the next version and the earlier ones", async () => {
     await renderWithApi(<LegalTextsScreen />, legalFetch([]));
     expect(
-      await screen.findByText("Version 2027-01 · published 2 Jan 2027 by Asha Rao"),
+      await screen.findByText("Version 2027-01, published on 2 Jan 2027 by Asha Rao"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Version 2027-02 · last changed 5 Jan 2027")).toBeOnTheScreen();
+    expect(screen.getByText("Version 2027-02, last changed on 5 Jan 2027")).toBeOnTheScreen();
     expect(
-      screen.getByText("Version 2026-12 · published 1 Dec 2026 by Asha Rao"),
+      screen.getByText("Version 2026-12, published on 1 Dec 2026 by Asha Rao"),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("legal-text-read"));
     expect(screen.getByText("Who we are")).toBeOnTheScreen();
@@ -112,15 +112,15 @@ describe("LegalTextsScreen (D-242)", () => {
     await fireEvent.press(await screen.findByText("Terms"));
     expect(
       screen.getByText(
-        "Nothing published yet: the website says AMPM publishes this text before launch.",
+        "Nothing here yet. The website says AMPM publishes this text before launch.",
       ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("legal-text-new"));
     await fireEvent.press(screen.getByTestId("legal-text-save"));
-    expect(screen.getByText("Name the version, for example 2027-01")).toBeOnTheScreen();
+    expect(screen.getByText("Give the version a name, such as 2027-01")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("legal-text-version"), " 2027-01 ");
     await fireEvent.changeText(screen.getByTestId("legal-text-body"), "## Using AMPM\nBe kind.");
-    await fireEvent.press(screen.getByText("Preview"));
+    await fireEvent.press(screen.getByText("How it looks"));
     expect(screen.getByText("Using AMPM")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("legal-text-save"));
     await waitFor(() =>
@@ -140,7 +140,7 @@ describe("LegalTextsScreen (D-242)", () => {
     await fireEvent.press(await screen.findByTestId("legal-text-publish"));
     expect(
       screen.getByText(
-        "Version 2027-02 goes on the website at once, and everyone who signs in (you included) is asked to accept it before they continue.",
+        "Version 2027-02 goes on the website straight away. Everyone who signs in, you included, is asked to say yes to it before they go on.",
       ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("legal-text-publish-confirm-confirm"));
@@ -149,7 +149,9 @@ describe("LegalTextsScreen (D-242)", () => {
 
   it("lets Finance read without drafting or publishing", async () => {
     await renderWithApi(<LegalTextsScreen />, legalFetch([], ["FA"]));
-    expect(await screen.findByText("Version 2027-02 · last changed 5 Jan 2027")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Version 2027-02, last changed on 5 Jan 2027"),
+    ).toBeOnTheScreen();
     expect(screen.queryByTestId("legal-text-publish")).toBeNull();
     expect(screen.queryByTestId("legal-text-edit")).toBeNull();
   });

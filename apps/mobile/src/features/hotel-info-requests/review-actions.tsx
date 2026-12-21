@@ -2,9 +2,12 @@ import { useState } from "react";
 
 import { useClaimHotelInfoRequest, useReleaseHotelInfoRequest } from "@ampm/api-client";
 import type { HotelInfoRequestFullView } from "@ampm/core";
-import { Button, Row, useToast, type IconName } from "@ampm/ui";
+import { Button, Row, Stack, useToast, type IconName } from "@ampm/ui";
+
+import { ActionBanner } from "@/components/action-banner";
 
 import { refusalOf } from "./info-request.refusal";
+import { infoRequestHotelName, sectionsText } from "./info-requests.format";
 import { RejectRequestConfirm } from "./reject-request-confirm";
 import { ReopenRequestConfirm } from "./reopen-request-confirm";
 import { RequestChangesSheet } from "./request-changes-sheet";
@@ -22,25 +25,18 @@ function ClaimButton({ request }: { readonly request: HotelInfoRequestFullView }
     claim.mutate(
       { requestId: request.id },
       {
-        onSuccess: () => toast.show({ title: `Reviewing ${request.reference}`, tone: "success" }),
+        onSuccess: () => toast.show({ title: "You are reading it now", tone: "success" }),
         onError: (refused) =>
           toast.show({
-            title: refusalOf(refused, "Could not claim the request").message,
+            title: refusalOf(refused, "Could not start reading it").message,
             tone: "danger",
           }),
       },
     );
   };
   return (
-    <Button
-      variant="primary"
-      size="sm"
-      icon="check"
-      loading={claim.isPending}
-      onPress={run}
-      testID="review-claim"
-    >
-      Claim for review
+    <Button variant="ink" loading={claim.isPending} onPress={run} testID="review-claim">
+      Start reading
     </Button>
   );
 }
@@ -54,25 +50,18 @@ function ReleaseButton({ request }: { readonly request: HotelInfoRequestFullView
     release.mutate(
       { requestId: request.id },
       {
-        onSuccess: () => toast.show({ title: `Released ${request.reference}`, tone: "success" }),
+        onSuccess: () => toast.show({ title: "Someone else can read it now", tone: "success" }),
         onError: (refused) =>
           toast.show({
-            title: refusalOf(refused, "Could not release the request").message,
+            title: refusalOf(refused, "Could not hand it back").message,
             tone: "danger",
           }),
       },
     );
   };
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon="arrow-left"
-      loading={release.isPending}
-      onPress={run}
-      testID="review-release"
-    >
-      Release
+    <Button variant="ghost" loading={release.isPending} onPress={run} testID="review-release">
+      Let someone else read it
     </Button>
   );
 }
@@ -87,21 +76,21 @@ const SHEET_MOVES: readonly {
 }[] = [
   {
     sheet: "requestChanges",
-    label: "Request changes",
-    icon: "edit",
+    label: "Ask for changes",
+    icon: "message",
     variant: "secondary",
     testID: "review-request-changes",
   },
   {
     sheet: "reject",
-    label: "Reject",
+    label: "Turn it down",
     icon: "x-circle",
     variant: "destructive",
     testID: "review-reject",
   },
   {
     sheet: "reopen",
-    label: "Reopen",
+    label: "Open it again",
     icon: "refresh",
     variant: "secondary",
     testID: "review-reopen",
@@ -114,25 +103,35 @@ interface MoveButtonsProps {
   readonly onOpen: (sheet: Sheet) => void;
 }
 
-/** The move buttons the status allows; the gold primary is Claim while a request waits to be reviewed. */
+/** The moves the status allows. A form no one has read yet is the page's one gold band. */
 function MoveButtons({ allowed, request, onOpen }: MoveButtonsProps) {
   return (
-    <Row gap={2} wrap testID="review-actions">
-      {allowed.claim ? <ClaimButton request={request} /> : null}
-      {allowed.release ? <ReleaseButton request={request} /> : null}
-      {SHEET_MOVES.filter((move) => allowed[move.sheet]).map((move) => (
-        <Button
-          key={move.sheet}
-          variant={move.variant}
-          size="sm"
-          icon={move.icon}
-          onPress={() => onOpen(move.sheet)}
-          testID={move.testID}
+    <Stack gap={3} testID="review-actions">
+      {allowed.claim ? (
+        <ActionBanner
+          icon="clipboard"
+          title={`${infoRequestHotelName(request)} sent its form back`}
+          action={<ClaimButton request={request} />}
+          testID="review-waiting"
         >
-          {move.label}
-        </Button>
-      ))}
-    </Row>
+          {`${sectionsText(request)} sections are done. Read it, then choose what to keep.`}
+        </ActionBanner>
+      ) : null}
+      <Row gap={2} align="center" wrap>
+        {SHEET_MOVES.filter((move) => allowed[move.sheet]).map((move) => (
+          <Button
+            key={move.sheet}
+            variant={move.variant}
+            icon={move.icon}
+            onPress={() => onOpen(move.sheet)}
+            testID={move.testID}
+          >
+            {move.label}
+          </Button>
+        ))}
+        {allowed.release ? <ReleaseButton request={request} /> : null}
+      </Row>
+    </Stack>
   );
 }
 
@@ -143,8 +142,8 @@ export interface ReviewActionsProps {
 
 /**
  * The staff review's moves (plan §4.6, TW-100), each only where the status allows it (reviewActionsFor):
- * Claim and Release (one tap), Request changes and Reject (with a note or reason), and Reopen for a merged
- * request. Nothing shows once the status allows no move. The sheets stay mounted so a refresh of the
+ * Start reading (the gold band) and handing it back (one tap), Ask for changes and Turn it down (with a
+ * note or reason), and Open it again for one already in the list. Nothing shows once the status allows no move. The sheets stay mounted so a refresh of the
  * request never cuts one off mid-step.
  *
  *   {canUpdate && full ? <ReviewActions request={full} /> : null}

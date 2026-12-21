@@ -28,7 +28,7 @@ function PlanColumn({ plan }: { readonly plan: PortalPlan }) {
       {plan.renewable ? (
         <Stack gap={3} testID="plan-renew">
           <Text variant="heading">Renew</Text>
-          <PlanList />
+          <PlanList startsAfter={plan.current?.endsAt} />
         </Stack>
       ) : null}
     </Stack>
@@ -38,7 +38,7 @@ function PlanColumn({ plan }: { readonly plan: PortalPlan }) {
 function PlanBody() {
   const plan = usePortalPlan();
   const goToSignIn = useGoToSignIn();
-  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-lg" testID="plan-loading" />;
+  if (plan.isPending) return <Skeleton className="h-48 w-full rounded-xl" testID="plan-loading" />;
   if (plan.isError) {
     return (
       <QueryErrorState
@@ -49,7 +49,7 @@ function PlanBody() {
     );
   }
   return (
-    <Columns ratios={[1.1, 1]} testID="plan-columns">
+    <Columns ratios={[1.1, 1]} gap={5.5} align="start" testID="plan-columns">
       <PlanColumn plan={plan.data} />
       <Stack gap={4}>
         <WeddingSummary />
@@ -69,7 +69,7 @@ export function PlanScreen({ tabBar }: PlanScreenProps) {
   const router = useRouter();
   return (
     <Screen
-      width="wide"
+      width="split"
       tabBar={tabBar}
       header={<ScreenHeader title="Your plan" onBack={() => router.back()} />}
     >

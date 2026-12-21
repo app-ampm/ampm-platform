@@ -73,41 +73,41 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("AccountDetailScreen from 1024 (the T3 pattern)", () => {
-  it("sets the record header on its own panel: the name once, its status and the facts line", async () => {
+describe("AccountDetailScreen's layout (Admin-Account)", () => {
+  it("heads the page with the name once and who they are", async () => {
     await renderDetail();
     const header = await screen.findByTestId("account-header");
     expect(await within(header).findByText("The Sharma wedding")).toBeOnTheScreen();
-    expect(within(header).getByText("Active")).toBeOnTheScreen();
-    expect(within(header).getByText(/^Client account · Priya & Arjun · Added/)).toBeOnTheScreen();
-    expect(header.props.className).toContain("rounded-xl");
+    expect(within(header).getByText(/^Priya & Arjun, client since/)).toBeOnTheScreen();
     expect(screen.getAllByText("The Sharma wedding")).toHaveLength(1);
   });
 
-  it("puts contacts and subscriptions beside the facts, the ledger and the notes", async () => {
+  it("puts the subscription beside who can sign in, the couple, the ledger and the notes", async () => {
     await renderDetail();
     const columns = await screen.findByTestId("account-columns");
     expect(columns.props.className).toContain("flex-row");
     // Tree order is reading order: the main column's sections, then the side column's.
     expect(await screen.findByTestId("account-payments")).toBeOnTheScreen();
     const order = screen
-      .getAllByTestId(/^account-(contacts|subscriptions|facts|payments)$/)
+      .getAllByTestId(/^account-(contacts|subscriptions|facts|payments|notes)$/)
       .map((section) => section.props.testID);
     expect(order).toEqual([
-      "account-contacts",
       "account-subscriptions",
+      "account-contacts",
       "account-facts",
       "account-payments",
+      "account-notes",
     ]);
     expect(screen.getByText("Prefers calls after 6 pm.")).toBeOnTheScreen();
   });
 
-  it("stacks the same sections on a phone, contacts first", async () => {
+  it("stacks the same sections on a phone, the subscription first", async () => {
     mockWindow.width = 390;
     await renderDetail();
     const columns = await screen.findByTestId("account-columns");
     expect(columns.props.className).toContain("flex-col");
-    expect(screen.getByTestId("account-contacts")).toBeOnTheScreen();
+    const [first] = screen.getAllByTestId(/^account-(contacts|subscriptions)$/);
+    expect(first?.props.testID).toBe("account-subscriptions");
   });
 
   it("keeps the record-payment sheet and its typed values when the window crosses 1024", async () => {
@@ -121,7 +121,7 @@ describe("AccountDetailScreen from 1024 (the T3 pattern)", () => {
     // The layout did switch, and the sheet kept what was typed.
     expect(screen.getByTestId("account-columns").props.className).toContain("flex-row");
     expect(screen.getByTestId("payment-reference")).toHaveDisplayValue("UTR-4471");
-    expect(screen.getByTestId("payment-paid-at")).toHaveDisplayValue("2026-11-12");
+    expect(screen.getByTestId("payment-paid-at")).toHaveDisplayValue("12 Nov 2026");
     expect(screen.getByRole("button", { name: "UPI" })).toBeSelected();
     await resizeTo(390);
     expect(screen.getByTestId("account-columns").props.className).toContain("flex-col");

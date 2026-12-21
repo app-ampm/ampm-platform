@@ -1,8 +1,9 @@
 import { useState } from "react";
 
+import { Panel } from "@/components/panel";
 import { useApproveHotelIntakeRetention } from "@ampm/api-client";
 import type { HotelIntakeRetentionCandidate } from "@ampm/core";
-import { Button, Card, Checkbox, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
+import { Button, Checkbox, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { refusalMessage } from "./contributors.format";
 import {
@@ -50,7 +51,7 @@ function useGroupApproval(group: RetentionGroup) {
         },
         onError: (error) =>
           toast.show({
-            title: refusalMessage(error, "Could not approve the clean-up"),
+            title: refusalMessage(error, "We couldn’t clear them"),
             tone: "danger",
           }),
       },
@@ -93,23 +94,23 @@ function GroupButtons({
 }) {
   const count = state.choice.live.length;
   return (
-    <Row gap={2} wrap>
+    <Row gap={2.5} wrap>
       <Button
         variant="secondary"
         size="sm"
         onPress={state.choice.toggleAll}
         testID={`retention-all-${group.category}`}
       >
-        {state.choice.all ? "Clear choice" : "Choose all"}
+        {state.choice.all ? "Choose none" : "Choose all"}
       </Button>
       <Button
-        variant="highlight"
+        variant="ink"
         size="sm"
         disabled={count === 0}
         onPress={() => state.setConfirming(true)}
         testID={`retention-approve-${group.category}`}
       >
-        {count === 0 ? "Approve clean-up" : `Approve clean-up (${count})`}
+        {count === 0 ? "Clear them" : `Clear ${count}`}
       </Button>
     </Row>
   );
@@ -127,9 +128,9 @@ function GroupConfirm({
     <ConfirmSheet
       open={state.confirming}
       onClose={() => state.setConfirming(false)}
-      title={count === 1 ? "Approve this clean-up?" : `Approve ${count} clean-ups?`}
-      description={`${retentionEffect(group.category)} This cannot be undone, and it is recorded in the audit log.`}
-      confirmLabel="Approve clean-up"
+      title={count === 1 ? "Clear this one?" : `Clear these ${count}?`}
+      description={`${retentionEffect(group.category)} This can’t be undone, and it is kept in the history.`}
+      confirmLabel={count === 1 ? "Clear it" : "Clear them"}
       destructive
       loading={state.pending}
       onConfirm={state.confirm}
@@ -143,9 +144,9 @@ export interface RetentionGroupCardProps {
 }
 
 /**
- * One category's candidates (Slice 14d, D-201; plan decision 20): what approving it does, a checkbox
- * per request with what it would clear, and the approval behind a confirm, since it cannot be undone.
- * The server checks each request again and skips one that is no longer due.
+ * One kind of clean-up (Slice 14d, D-201; plan decision 20): what it takes away, a box to tick for each
+ * form with what would go, and the yes behind a second question, since it can't be undone. The server
+ * checks each form again and skips one whose time has not come.
  *
  *   <RetentionGroupCard group={group} />
  */
@@ -153,17 +154,11 @@ export function RetentionGroupCard({ group }: RetentionGroupCardProps) {
   const state = useGroupApproval(group);
   return (
     <>
-      <Card testID={`retention-group-${group.category}`}>
-        <Stack gap={3}>
-          <Stack gap={1}>
-            <Text variant="heading">{retentionTitle(group.category)}</Text>
-            <Text variant="bodySmall">{retentionEffect(group.category)}</Text>
-          </Stack>
-          <CandidateList group={group} state={state} />
-          <GroupButtons group={group} state={state} />
-        </Stack>
-      </Card>
-      {/* Outside the card: a sheet inside a glass panel would draw see-through over it. */}
+      <Panel title={retentionTitle(group.category)} testID={`retention-group-${group.category}`}>
+        <Text tone="muted">{retentionEffect(group.category)}</Text>
+        <CandidateList group={group} state={state} />
+        <GroupButtons group={group} state={state} />
+      </Panel>
       <GroupConfirm group={group} state={state} />
     </>
   );

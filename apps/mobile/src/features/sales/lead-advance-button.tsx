@@ -5,10 +5,9 @@ import { Button, useToast } from "@ampm/ui";
 import { nextLeadStatus, statusLabel } from "./sales.format";
 
 /**
- * Moves an owned, open lead one funnel stage (`crm.leads.update`): a record-header action on T3, glass
- * because the invitation's send button is the page's one gold action. Reversible, so it does not confirm.
- * Hidden where there is no linear next stage, and until someone owns the lead: the server refuses a move
- * past `new` without an owner, and the manage card says so.
+ * Moves an owned, open lead one stage on (`crm.leads.update`), beside the stages themselves. Reversible,
+ * so it does not confirm. Hidden where there is no next stage in line, and until someone looks after the
+ * lead: the server refuses a move past `new` without an owner, and the manage card says so.
  *
  *   <LeadAdvanceButton lead={lead} />
  */
@@ -33,13 +32,14 @@ export function LeadAdvanceButton({ lead }: { readonly lead: LeadView }) {
   };
   return (
     <Button
-      variant="glass"
+      variant="secondary"
+      size="sm"
       icon="arrow-right"
       loading={update.isPending}
       onPress={advance}
       testID="lead-advance"
     >
-      {`Advance to ${statusLabel(next)}`}
+      {`Move to ${statusLabel(next).toLowerCase()}`}
     </Button>
   );
 }

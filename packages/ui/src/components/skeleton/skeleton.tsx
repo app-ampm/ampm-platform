@@ -16,7 +16,7 @@ const PULSE_MS = motionMs.slow * 2;
 const PULSE_EASING = Easing.bezier(...motionBezier.standard);
 
 export interface SkeletonProps extends ViewProps {
-  /** `rect` (radius 16), `circle` (avatars) or `text` (a 16-tall pill per line). */
+  /** `rect` for a block, `circle` for an avatar, `text` for a 16-tall line. */
   readonly shape?: SkeletonShape | undefined;
   /** Size through classes: `h-4 w-32`, `h-12 w-12`, `h-28 w-full`. */
   readonly className?: string;
@@ -54,7 +54,7 @@ function Shimmer({ testID }: { testID: string | undefined }) {
 }
 
 /**
- * A placeholder in pearl 6% with a pearl 10% shimmer while content loads. It never changes size (the
+ * A placeholder with a slow shimmer while content loads, in the shape of what is coming. It never changes size (the
  * caller's classes set it), stands still under reduced motion, and is hidden from screen readers (the
  * screen announces its own loading state).
  *

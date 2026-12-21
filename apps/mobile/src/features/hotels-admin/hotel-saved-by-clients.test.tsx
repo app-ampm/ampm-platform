@@ -55,7 +55,7 @@ describe("HotelSavedByClients", () => {
     );
     expect(await screen.findByText("Saved by 2 clients")).toBeOnTheScreen();
     expect(screen.getByText("The Verma wedding")).toBeOnTheScreen();
-    expect(screen.getByText("21 NOV 2026")).toBeOnTheScreen();
+    expect(screen.getByText("21 Nov 2026")).toBeOnTheScreen();
     expect(screen.getByText("The Sharma wedding")).toBeOnTheScreen();
     expect(screen.getByText("“Loved the lake-facing lawn”")).toBeOnTheScreen();
     expect(
@@ -112,7 +112,7 @@ describe("HotelSavedByClients", () => {
       saversFetch([], page([])),
     );
     expect(await screen.findByText("Saved by no clients yet")).toBeOnTheScreen();
-    expect(screen.getByText(/Clients appear here as they save this hotel/)).toBeOnTheScreen();
+    expect(screen.getByText(/Clients who save this hotel show here/)).toBeOnTheScreen();
   });
 
   it("keeps its title over a placeholder while the savers load", async () => {

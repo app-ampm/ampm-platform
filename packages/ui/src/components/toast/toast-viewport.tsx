@@ -10,7 +10,6 @@ import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { AnimatedView } from "../../lib/animated-view";
 import { Button } from "../button";
 import { TextAction } from "../callout/text-action";
-import { GlassPanel } from "../glass-panel";
 import { Icon, type IconName, type IconTone } from "../icon";
 import { Text } from "../text";
 import { toastFrameStyles, toastRowStyles, toastStyles, toastViewportStyles } from "./toast.styles";
@@ -19,17 +18,17 @@ import type { ToastItem, ToastTone } from "./toast.types";
 // react-native-web has no native animated module; the JS driver is the only one on the web.
 const NATIVE_DRIVER = Platform.OS !== "web";
 
-/** Glass panels arrive from 8 points away (the toast drops in from above), easing out. */
+/** A toast drops in from 8 points above, easing out. */
 const ENTER_OFFSET = -8;
 const ENTER_EASING = Easing.bezier(...motionBezier.decelerate);
 
-/** The leading icon carries the tone: peacock for done, gold for a problem, pearl for a note. */
+/** The leading icon carries the tone: peacock for done, the alert colour for a problem, plain for a note. */
 export const toastIcons: Record<ToastTone, { readonly name: IconName; readonly tone: IconTone }> = {
   neutral: { name: "info", tone: "primary" },
   info: { name: "info", tone: "primary" },
   success: { name: "check-circle", tone: "highlight" },
-  warning: { name: "alert-triangle", tone: "brand" },
-  danger: { name: "alert-circle", tone: "brand" },
+  warning: { name: "alert-triangle", tone: "alert" },
+  danger: { name: "alert-circle", tone: "alert" },
 };
 
 interface ToastViewportProps {
@@ -39,7 +38,7 @@ interface ToastViewportProps {
 }
 
 /**
- * Where ToastProvider draws its toasts: newest first, under the status bar, each on base glass with
+ * Where ToastProvider draws its toasts: newest first, under the status bar, each a paper card with
  * its tone icon. Mounted by the provider only; screens call `useToast().show(...)`.
  *
  *   <ToastViewport items={items} onDismiss={dismiss} />
@@ -69,7 +68,7 @@ export function ToastViewport({
 function ToastBody({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) => void }) {
   return (
     <View className="flex-1 gap-0.5">
-      <Text variant="label" tone="primary">
+      <Text variant="subheading" accessibilityRole="none">
         {item.title}
       </Text>
       {item.description ? (
@@ -112,11 +111,7 @@ function useEnterProgress(): Animated.Value {
   return progress;
 }
 
-/**
- * One toast. It rises 8 as it arrives while its contents fade in: the glass itself is never under an
- * animated opacity, because an ancestor below opacity 1 switches the web's backdrop blur off until it
- * reaches 1 (the blur would pop in) and an iOS BlurView under a translucent parent draws wrongly.
- */
+/** One toast: the card drops 8 as it arrives while its contents fade in. */
 function ToastCard({ item, onDismiss, dismissLabel }: ToastCardProps) {
   const icon = toastIcons[item.tone ?? "neutral"];
   const progress = useEnterProgress();
@@ -131,7 +126,7 @@ function ToastCard({ item, onDismiss, dismissLabel }: ToastCardProps) {
       style={{ transform: [{ translateY: rise }] }}
       testID={`toast-${item.id}`}
     >
-      <GlassPanel className={toastStyles} testID={`toast-${item.id}-panel`}>
+      <View className={toastStyles} testID={`toast-${item.id}-panel`}>
         <AnimatedView
           className={toastRowStyles}
           style={{ opacity: progress }}
@@ -149,7 +144,7 @@ function ToastCard({ item, onDismiss, dismissLabel }: ToastCardProps) {
             onPress={() => onDismiss(item.id)}
           />
         </AnimatedView>
-      </GlassPanel>
+      </View>
     </AnimatedView>
   );
 }

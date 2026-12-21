@@ -19,7 +19,7 @@ export function DestinationAboutFields({
     <>
       <Input
         label="When to go"
-        helpText="Client-facing: the best months, and the weather then."
+        helpText="Clients read this: the best months, and the weather then."
         value={draft.bestSeason}
         onChangeText={(bestSeason) => patch({ bestSeason })}
         errorText={errors.bestSeason}
@@ -29,7 +29,7 @@ export function DestinationAboutFields({
       />
       <Input
         label="Getting there"
-        helpText="Client-facing: the nearest airport and station, and the time by road."
+        helpText="Clients read this: the nearest airport and station, and the time by road."
         value={draft.gettingThere}
         onChangeText={(gettingThere) => patch({ gettingThere })}
         errorText={errors.gettingThere}

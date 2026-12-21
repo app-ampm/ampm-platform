@@ -1,0 +1,930 @@
+diff --git a/apps/mobile/src/app/_layout.tsx b/apps/mobile/src/app/_layout.tsx
+index a60dd1a..2bf9a81 100644
+--- a/apps/mobile/src/app/_layout.tsx
++++ b/apps/mobile/src/app/_layout.tsx
+@@ -34,15 +34,15 @@ SplashScreen.preventAutoHideAsync();
+ // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).
+ export { AppCrash as ErrorBoundary } from "@/navigation/app-crash";
+ 
+-/** Peacock Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
++/** Festival Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
+ const FONTS = {
+-  [fontFaces.display]: GildaDisplay_400Regular,
++  [fontFaces.display]: RozhaOne_400Regular,
++  [fontFaces.quote]: GildaDisplay_400Regular,
+   [fontFaces.sans]: Manrope_400Regular,
+   [fontFaces.sansMedium]: Manrope_500Medium,
+   [fontFaces.sansSemibold]: Manrope_600SemiBold,
+   [fontFaces.sansBold]: Manrope_700Bold,
+   [fontFaces.sansExtrabold]: Manrope_800ExtraBold,
+-  [fontFaces.devanagari]: RozhaOne_400Regular,
+ };
+ 
+ export default function RootLayout() {
+diff --git a/apps/web/src/app/fonts.test.ts b/apps/web/src/app/fonts.test.ts
+index 72d4973..0278cec 100644
+--- a/apps/web/src/app/fonts.test.ts
++++ b/apps/web/src/app/fonts.test.ts
+@@ -14,7 +14,7 @@ describe("site fonts", () => {
+       expect(source).toContain(`variable: "${variable}"`);
+   });
+ 
+-  it("loads the Peacock Night typefaces", () => {
++  it("loads the Festival Night typefaces", () => {
+     expect(source).toMatch(
+       /import \{ Gilda_Display, Manrope, Rozha_One \} from "next\/font\/google"/,
+     );
+diff --git a/apps/web/src/app/fonts.ts b/apps/web/src/app/fonts.ts
+index b82ad50..6fe21f4 100644
+--- a/apps/web/src/app/fonts.ts
++++ b/apps/web/src/app/fonts.ts
+@@ -1,19 +1,26 @@
+ import { Gilda_Display, Manrope, Rozha_One } from "next/font/google";
+ 
+ /*
+- * Peacock Night's three typefaces (packages/tokens/src/typography.ts), self-hosted by next/font at build
++ * Festival Night's three typefaces (packages/tokens/src/typography.ts), self-hosted by next/font at build
+  * time, so the site makes no request to Google and the CSP's `font-src 'self'` holds. Each loader
+  * declares the CSS variable the tokens' web preset points its families at (`webFontVariables`);
+  * next/font only accepts literal options, so the names are spelled out here and fonts.test.ts checks
+  * them against the tokens. Manrope is a variable font: every weight from 200 to 800 comes in one file.
+  */
+-const display = Gilda_Display({
++const display = Rozha_One({
+   weight: "400",
+   subsets: ["latin"],
+   display: "swap",
+   variable: "--font-display",
+ });
+ 
++const quote = Gilda_Display({
++  weight: "400",
++  subsets: ["latin"],
++  display: "swap",
++  variable: "--font-quote",
++});
++
+ const sans = Manrope({
+   subsets: ["latin"],
+   display: "swap",
+@@ -27,5 +34,10 @@ const devanagari = Rozha_One({
+   variable: "--font-devanagari",
+ });
+ 
+-/** The classes that declare the three variables; the root layout puts them on <html>. */
+-export const fontVariables = [display.variable, sans.variable, devanagari.variable].join(" ");
++/** The classes that declare the four variables; the root layout puts them on <html>. */
++export const fontVariables = [
++  display.variable,
++  quote.variable,
++  sans.variable,
++  devanagari.variable,
++].join(" ");
+diff --git a/apps/web/src/features/hotel-form/hotel-form-states.test.tsx b/apps/web/src/features/hotel-form/hotel-form-states.test.tsx
+index c7f56ad..662c243 100644
+--- a/apps/web/src/features/hotel-form/hotel-form-states.test.tsx
++++ b/apps/web/src/features/hotel-form/hotel-form-states.test.tsx
+@@ -209,7 +209,7 @@ describe("the form's frame", () => {
+ 
+   it("draws the wordmark as plain text, the step in main, and no navigation or chat pill", () => {
+     expect(html).toMatch(/^<a href="#main"/);
+-    expect(html).toMatch(/<p class="[^"]*font-display[^"]*">AMPM<\/p>/);
++    expect(html).toMatch(/<p class="[^"]*font-quote[^"]*">AMPM<\/p>/);
+     expect(html).toMatch(/<main id="main"[^>]*><div[^>]*><p>Step<\/p><\/div><\/main>/);
+     expect(html).not.toContain("<nav");
+     expect(html).not.toContain('href="/contact#chat"');
+diff --git a/packages/tokens/scripts/generate.test.ts b/packages/tokens/scripts/generate.test.ts
+index 0dc2d85..76b2813 100644
+--- a/packages/tokens/scripts/generate.test.ts
++++ b/packages/tokens/scripts/generate.test.ts
+@@ -3,12 +3,18 @@ import vm from "node:vm";
+ 
+ import { describe, expect, it } from "vitest";
+ 
+-import { colors, contrastPairs, palette } from "../src/colors.ts";
+-import { glass, glow } from "../src/glass.ts";
++import { colors, contrastPairs, palette, surfaceScopes } from "../src/colors.ts";
++import { glow } from "../src/glass.ts";
+ import { opacity } from "../src/opacity.ts";
+ import { webFontVariables } from "../src/typography.ts";
+-import { channels, contrast } from "./contrast.ts";
+-import { DARK_ROOT_SELECTOR, MIN_TEXT_CONTRAST, contrastFailures, generate } from "./generate.ts";
++import { contrast } from "./contrast.ts";
++import {
++  DARK_ROOT_SELECTOR,
++  MIN_TEXT_CONTRAST,
++  contrastFailures,
++  generate,
++  scopePairs,
++} from "./generate.ts";
+ 
+ const require = createRequire(import.meta.url);
+ 
+@@ -29,24 +35,7 @@ function loadPreset(source: string): LoadedPreset {
+   return module.exports as unknown as LoadedPreset;
+ }
+ 
+-const FOUR = new Set(Object.values(palette).map((hex) => hex.toUpperCase()));
+-
+-/** A pre-blended token is one of the four over midnight: it lies on a line from midnight to a colour. */
+-function isTintOfTheFour(hex: string): boolean {
+-  if (FOUR.has(hex.toUpperCase())) return true;
+-  const base = channels(palette.midnight);
+-  const value = channels(hex as `#${string}`);
+-  return Object.values(palette).some((colour) => {
+-    const target = channels(colour);
+-    const alphas = value.map((v, i) => {
+-      const span = (target[i] ?? 0) - (base[i] ?? 0);
+-      return span === 0 ? null : (v - (base[i] ?? 0)) / span;
+-    });
+-    const known = alphas.filter((a): a is number => a !== null);
+-    // The handoff rounded its blends, so channels may disagree by a few percent.
+-    return known.every((a) => a > 0 && a < 1 && Math.abs(a - (known[0] ?? 0)) < 0.08);
+-  });
+-}
++const PALETTE = new Set<string>(Object.values(palette));
+ 
+ describe("contrast", () => {
+   it("measures black on white as 21:1", () => {
+@@ -57,41 +46,63 @@ describe("contrast", () => {
+     expect(contrastFailures()).toEqual([]);
+   });
+ 
+-  it("holds every pair to 4.5:1 except the documented midnight-on-peacock exceptions", () => {
+-    const exceptions = contrastPairs.filter((pair) => (pair.min ?? MIN_TEXT_CONTRAST) < 4.5);
+-    expect(exceptions.map((pair) => `${pair.text} on ${pair.on}`)).toEqual([
+-      "highlight-ink on highlight",
+-      "highlight-ink on success",
+-    ]);
+-    for (const pair of exceptions) expect(pair.min).toBe(3);
++  it("holds every pair to 4.5:1, with no exceptions", () => {
++    expect(contrastPairs.filter((pair) => pair.min !== undefined)).toEqual([]);
+   });
+ 
+-  it("checks pearl, gold and the body strength on all three surfaces", () => {
+-    for (const text of ["primary", "body", "muted", "brand"] as const)
+-      for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
+-        expect(contrastPairs).toContainEqual(expect.objectContaining({ text, on }));
++  it("checks every text strength on all three surfaces, on night and on paper", () => {
++    for (const scope of ["on-night", "on-paper"] as const)
++      for (const text of ["primary", "body", "muted", "accent", "alert"] as const)
++        for (const on of ["surface", "surface-elevated", "surface-inset"] as const)
++          expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text, on }));
++  });
++
++  it("checks the text and the main button on every coloured card", () => {
++    for (const scope of Object.keys(surfaceScopes)) {
++      expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text: "muted" }));
++      expect(scopePairs()).toContainEqual(expect.objectContaining({ scope, text: "brand-ink" }));
++    }
+   });
+ 
+   it("would fail a colour that drops below the gate", () => {
+-    expect(contrast("#2E344D", colors.surface.dark)).toBeLessThan(MIN_TEXT_CONTRAST);
++    expect(contrast(colors["surface-inset"].dark, colors.surface.dark)).toBeLessThan(
++      MIN_TEXT_CONTRAST,
++    );
+   });
+ });
+ 
+-describe("Peacock Night palette", () => {
++describe("Festival Night palette", () => {
+   it("is dark only: both schemes hold the same value", () => {
+     for (const token of Object.values(colors)) expect(token.light).toBe(token.dark);
+   });
+ 
+-  it("uses only the four colours, or one of them over midnight", () => {
+-    const offenders = Object.entries(colors)
+-      .filter(([, token]) => !isTintOfTheFour(token.dark))
+-      .map(([name, token]) => `${name} ${token.dark}`);
+-    expect(offenders).toEqual([]);
+-    for (const recipe of Object.values(glass)) expect(isTintOfTheFour(recipe.fallback)).toBe(true);
++  it("draws the main surfaces, inks and functions straight from the palette", () => {
++    const fromPalette = ["surface", "surface-elevated", "primary", "brand", "highlight"] as const;
++    for (const name of fromPalette) expect(PALETTE).toContain(colors[name].dark);
++    for (const name of ["mehendi", "haldi", "sangeet", "wedding"] as const)
++      expect(colors[`function-${name}`].dark).toBe(palette[name]);
+     expect(glow.peacock.color).toBe(palette.peacock);
+     expect(glow.gold.color).toBe(palette.gold);
+   });
+ 
++  it("keeps the function colours out of every status and error token", () => {
++    const functions = new Set<string>([
++      palette.mehendi,
++      palette.haldi,
++      palette.sangeet,
++      palette.wedding,
++    ]);
++    const used = Object.entries(colors)
++      .filter(([name, token]) => !name.startsWith("function-") && functions.has(token.dark))
++      .map(([name]) => name);
++    expect(used).toEqual([]);
++  });
++
++  it("undoes any scope with on-night", () => {
++    for (const [name, token] of Object.entries(colors))
++      expect(surfaceScopes["on-night"]).toHaveProperty(name, token.dark);
++  });
++
+   it("gives the spacing steps in pixels for layout maths", async () => {
+     const { spacingPx } = await import("../src/spacing.ts");
+     expect(spacingPx["6.5"]).toBe(26);
+@@ -119,8 +130,9 @@ describe("generate", () => {
+     expect(preset.theme.extend.letterSpacing.eyebrow).toBe("0.22em");
+     expect(preset.theme.extend.backdropBlur.glass).toBe("24px");
+     expect(outputs.preset).toContain('"glow-peacock": "radial-gradient(');
+-    expect(preset.theme.fontFamily.display?.[0]).toBe("GildaDisplay-Regular");
+-    expect(preset.plugins).toHaveLength(1);
++    expect(preset.theme.fontFamily.display?.[0]).toBe("RozhaOne-Regular");
++    expect(preset.theme.fontFamily.quote?.[0]).toBe("GildaDisplay-Regular");
++    expect(preset.plugins).toHaveLength(2);
+   });
+ 
+   it("repeats the families under extend so NativeWind's system-font extension cannot win", () => {
+@@ -136,14 +148,14 @@ describe("generate", () => {
+   it("emits the web preset with next/font variables and the web variant", () => {
+     const preset = loadPreset(outputs.webPreset);
+     expect(preset.theme.fontFamily.display?.[0]).toBe(
+-      `var(${webFontVariables.display}, Gilda Display)`,
++      `var(${webFontVariables.display}, Rozha One)`,
+     );
+     expect(preset.theme.fontFamily["sans-semibold"]?.[0]).toBe(
+       `var(${webFontVariables.sans}, Manrope)`,
+     );
+     expect(preset.theme.colors.surface).toBe("rgb(var(--color-surface) / <alpha-value>)");
+     expect(outputs.webPreset).toContain('addVariant("web", "&")');
+-    expect(preset.plugins).toHaveLength(3);
++    expect(preset.plugins).toHaveLength(4);
+   });
+ 
+   it("puts the same variables on :root and .dark:root", () => {
+@@ -151,10 +163,24 @@ describe("generate", () => {
+     expect(outputs.css).toMatch(/^:root \{/m);
+     expect(outputs.css).toContain(`${DARK_ROOT_SELECTOR} {`);
+     expect(outputs.css).toContain("--color-surface: 14 21 52;");
+-    expect(outputs.css).toContain("--color-highlight: 19 138 133;");
++    expect(outputs.css).toContain("--color-highlight: 23 150 143;");
+     expect(outputs.css).toContain("color-scheme: dark;");
+   });
+ 
++  it("writes each surface scope as a class that only re-points variables", () => {
++    for (const scope of Object.keys(surfaceScopes)) {
++      expect(outputs.css).toContain(`.${scope} {`);
++      expect(outputs.preset).toContain(`".${scope}": {`);
++      expect(outputs.webPreset).toContain(`".${scope}": {`);
++    }
++    const paper = /\.on-paper \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
++    expect(paper).toContain("--color-surface: 241 235 221;");
++    expect(paper).toContain("--color-primary: 14 21 52;");
++    expect(paper.split(";").filter((line) => line.trim() && !line.includes("--color-"))).toEqual(
++      [],
++    );
++  });
++
+   it("types the presets as a Tailwind Config", () => {
+     expect(outputs.types).toContain("export = preset;");
+   });
+diff --git a/packages/tokens/scripts/generate.ts b/packages/tokens/scripts/generate.ts
+index 5e78cd8..b93e5f7 100644
+--- a/packages/tokens/scripts/generate.ts
++++ b/packages/tokens/scripts/generate.ts
+@@ -8,11 +8,22 @@
+  *
+  * Colours become CSS variables holding RGB channels (`--color-brand: 221 184 97`) and the presets map
+  * them as `rgb(var(--color-brand) / <alpha-value>)`, so `bg-brand/14` works with any step in
+- * opacity.ts. Peacock Night is dark only: `:root` and `.dark:root` (the selector NativeWind's compiler
++ * opacity.ts. Festival Night is dark only: `:root` and `.dark:root` (the selector NativeWind's compiler
+  * recognises for class dark mode) hold the same values, so the scheme switch changes nothing.
+  */
+ import { breakpoints } from "../src/breakpoints.ts";
+-import { MIN_TEXT_CONTRAST, colors, contrastPairs } from "../src/colors.ts";
++import {
++  MIN_TEXT_CONTRAST,
++  colors,
++  colourScopeSurfaces,
++  contrastPairs,
++  nightOnlyPairs,
++  surfaceScopes,
++  type ColorName,
++  type Hex,
++  type SurfaceScope,
++  type SurfaceScopeName,
++} from "../src/colors.ts";
+ import { backdropBlur, backdropSaturate, backgroundImage } from "../src/glass.ts";
+ import { layers } from "../src/layers.ts";
+ import { duration, easing } from "../src/motion.ts";
+@@ -44,9 +55,49 @@ export interface Outputs {
+   readonly css: string;
+ }
+ 
+-/** Every pair in `contrastPairs`, in both schemes, against its own minimum (4.5:1 unless it says otherwise). */
++export interface MeasuredPair {
++  readonly scope: SurfaceScopeName;
++  readonly text: ColorName;
++  readonly on: ColorName;
++  readonly ratio: number;
++  readonly min: number;
++  readonly use: string;
++}
++
++/** Every pair each scope draws, measured with the scope's own values. */
++export function scopePairs(): MeasuredPair[] {
++  return (Object.entries(surfaceScopes) as [SurfaceScopeName, SurfaceScope][]).flatMap(
++    ([scope, overrides]) => {
++      const value = (name: ColorName): Hex => overrides[name] ?? colors[name].dark;
++      const isColour = scope !== "on-paper" && scope !== "on-night";
++      return contrastPairs
++        .filter(
++          (pair) => scope === "on-night" || !nightOnlyPairs.includes(`${pair.text} on ${pair.on}`),
++        )
++        .filter((pair) => !isColour || colourScopeSurfaces.includes(pair.on))
++        .map((pair) => ({
++          scope,
++          text: pair.text,
++          on: pair.on,
++          ratio: contrast(value(pair.text), value(pair.on)),
++          min: pair.min ?? MIN_TEXT_CONTRAST,
++          use: pair.use,
++        }));
++    },
++  );
++}
++
++/**
++ * Every pair in `contrastPairs`, in both schemes and inside each surface scope, against its own minimum
++ * (4.5:1 unless it says otherwise).
++ */
+ export function contrastFailures(): string[] {
+-  const failures: string[] = [];
++  const failures: string[] = scopePairs()
++    .filter((pair) => pair.ratio < pair.min)
++    .map(
++      (pair) =>
++        `${pair.scope}: ${pair.text} on ${pair.on} is ${pair.ratio.toFixed(2)}:1, needs ${pair.min}:1 (${pair.use})`,
++    );
+   for (const scheme of ["light", "dark"] as const) {
+     for (const pair of contrastPairs) {
+       const min = pair.min ?? MIN_TEXT_CONTRAST;
+@@ -167,6 +218,17 @@ function variables(): Record<string, Record<string, string>> {
+   };
+ }
+ 
++/** `.on-paper { --color-surface: …; }`: each scope re-points the variables for what it holds. */
++function scopeClasses(): Record<string, Record<string, string>> {
++  const out: Record<string, Record<string, string>> = {};
++  for (const [scope, overrides] of Object.entries(surfaceScopes)) {
++    out[`.${scope}`] = Object.fromEntries(
++      Object.entries(overrides).map(([name, hex]) => [`--color-${name}`, channels(hex).join(" ")]),
++    );
++  }
++  return out;
++}
++
+ const header =
+   "/* Generated by `pnpm tokens:build` from packages/tokens/src. Do not edit; change the tokens and rebuild. */";
+ 
+@@ -180,14 +242,20 @@ function presetSource(): string {
+     '"use strict";',
+     'const plugin = require("tailwindcss/plugin");',
+     "",
+-    "/** The colour variables; Peacock Night is dark only, so both schemes hold the same values. */",
++    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
+     `const variables = ${JSON.stringify(variables(), null, 2)};`,
+     "",
++    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
++    `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
++    "",
+     '/** @type {import("tailwindcss").Config} */',
+     "module.exports = {",
+     '  darkMode: "class",',
+     `  theme: ${json(theme(fontFamily))},`,
+-    "  plugins: [plugin(({ addBase }) => addBase(variables))],",
++    "  plugins: [",
++    "    plugin(({ addBase }) => addBase(variables)),",
++    "    plugin(({ addComponents }) => addComponents(scopes)),",
++    "  ],",
+     "};",
+     "",
+   ].join("\n");
+@@ -199,9 +267,12 @@ function webPresetSource(): string {
+     '"use strict";',
+     'const plugin = require("tailwindcss/plugin");',
+     "",
+-    "/** The colour variables; Peacock Night is dark only, so both schemes hold the same values. */",
++    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
+     `const variables = ${JSON.stringify(variables(), null, 2)};`,
+     "",
++    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
++    `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
++    "",
+     "/** A weight family also sets its weight here: next/font serves one family for every weight. */",
+     `const weightUtilities = ${JSON.stringify(WEB_WEIGHT_UTILITIES, null, 2)};`,
+     "",
+@@ -211,6 +282,7 @@ function webPresetSource(): string {
+     `  theme: ${json(theme(webFontFamily()))},`,
+     "  plugins: [",
+     "    plugin(({ addBase }) => addBase(variables)),",
++    "    plugin(({ addComponents }) => addComponents(scopes)),",
+     "    // The site is always the web: `web:` classes shared with packages/ui apply, as on Expo's web export.",
+     '    plugin(({ addVariant }) => addVariant("web", "&")),',
+     "    plugin(({ addUtilities }) => addUtilities(weightUtilities)),",
+@@ -240,6 +312,7 @@ function cssSource(): string {
+     header,
+     block(LIGHT_ROOT_SELECTOR, root),
+     block(DARK_ROOT_SELECTOR, colorVariables("dark")),
++    ...Object.entries(scopeClasses()).map(([selector, vars]) => block(selector, vars)),
+     "",
+   ].join("\n\n");
+ }
+diff --git a/packages/tokens/src/colors.ts b/packages/tokens/src/colors.ts
+index 67af92d..616fade 100644
+--- a/packages/tokens/src/colors.ts
++++ b/packages/tokens/src/colors.ts
+@@ -1,26 +1,19 @@
+ /**
+- * Colour tokens: Peacock Night (docs/design/peacock-night.md), the approved AMPM visual system.
++ * Colour tokens: Festival Night (docs/design/festival-night.md), built on Peacock Night.
+  * Semantic names only: the class is `bg-surface`, `text-primary`, `border-subtle`, `bg-brand`,
+- * `bg-highlight` (.claude/rules/styling.md); the four palette names never leave this package.
++ * `bg-highlight` (.claude/rules/styling.md); the palette names never leave this package.
+  *
+- * Four colours exist and nothing else:
+- *   Midnight #0E1534 · Peacock #138A85 · Gold #DDB861 · Pearl #F1EBDD
+- * There is no white, grey, green, red or blue. Every other value is one of the four at an opacity,
+- * reached one of two ways:
+- *   - an opaque token below, pre-blended onto midnight (text strengths, native glass fallbacks);
+- *   - an opacity modifier on a token that IS one of the four, with a step from opacity.ts:
+- *     `bg-surface/50` (midnight), `border-primary/16` (pearl), `bg-brand/14` (gold),
+- *     `bg-highlight/30` (peacock). Glass, strokes and tints use this form.
++ * The four approved colours, midnight, peacock, gold and pearl, carry the interface. Their supports
++ * (night card, night edge, deep peacock, pearl shade, field) are solid, so nothing depends on blur.
++ * Four function colours (`function-mehendi`…) mark a wedding function and nothing else: the
++ * function's name is always printed beside them, and they never mean an error.
+  *
+- * Roles: midnight is the canvas and the ink on gold and peacock; gold (`brand`) is the action colour
+- * (one primary action per screen, the emphasised word, live, needs-you, focus); peacock (`highlight`)
+- * is the highlight (active tab or segment, verified, done, ready, offline-safe); pearl is all text and
+- * strokes. Proportion on a screen: about midnight 72%, pearl 16%, peacock 8%, gold 4%.
++ * Every screen sits on night. A card people read or decide on is paper: put `on-paper bg-surface` on it
++ * and the same classes inside (`text-primary`, `text-muted`, `bg-highlight`…) take their paper values.
++ * `surfaceScopes` holds those overrides, one scope per coloured surface; `tokens:build` writes them as
++ * `.on-paper`, `.on-gold`, … and checks every text pair on each of them.
+  *
+  * Dark only: `light` and `dark` hold the same value on purpose, so the scheme switch has no effect.
+- * The status hues are retired: `success`, `warning`, `danger` and `info` now name the four StatusChip
+- * treatments (peacock solid, gold soft, gold solid, pearl outline); the word in the chip carries the
+- * meaning. `tokens:build` checks every pair in `contrastPairs` and fails below its minimum.
+  */
+ 
+ export type Hex = `#${string}`;
+@@ -30,54 +23,90 @@ export interface ColorToken {
+   readonly dark: Hex;
+ }
+ 
+-/** The four colours. Internal to the tokens: components use the semantic names below. */
++/** The palette. Internal to the tokens: components use the semantic names below. */
+ export const palette = {
+   midnight: "#0E1534",
+-  peacock: "#138A85",
++  peacock: "#17968F",
+   gold: "#DDB861",
+   pearl: "#F1EBDD",
++  nightCard: "#1A2350",
++  nightEdge: "#2A3570",
++  deepPeacock: "#0B5F63",
++  pearlShade: "#E3DAC5",
++  field: "#FFF9EA",
++  mehendi: "#8DB33F",
++  haldi: "#F59E1B",
++  sangeet: "#C81B62",
++  wedding: "#F0532D",
+ } as const satisfies Record<string, Hex>;
+ 
+ const same = (hex: Hex): ColorToken => ({ light: hex, dark: hex });
+ 
+ export const colors = {
+-  // Surfaces. Glass (glass.ts) is the panel material; these opaque values are its native fallbacks
+-  // and the flat tints for items nested inside a glass panel.
+-  surface: same(palette.midnight), // midnight: page canvas, glass fill (`bg-surface/50`)
+-  "surface-elevated": same("#1D2440"), // pearl 6% on midnight: base glass fallback
+-  "surface-inset": same("#161D3A"), // pearl 3% on midnight: wells inside panels
+-
+-  // Text, pearl at fixed strengths: 100% headings and values, 80% body, 58% labels and metadata.
+-  // Disabled text is `text-primary/45`.
++  // Surfaces: the night canvas, a solid card on it, and one step further in (tracks, nested rows)
++  surface: same(palette.midnight),
++  "surface-elevated": same(palette.nightCard),
++  "surface-inset": same(palette.nightEdge),
++
++  // Form fields: solid, with an edge that shows on paper
++  field: same(palette.nightCard),
++  "field-edge": same("#6673B8"),
++
++  // Text: headings and values, body, labels and metadata. Disabled text is `text-primary/45`.
+   primary: same(palette.pearl),
+-  body: same("#C6C2BD"),
+-  muted: same("#9A9AA0"),
++  body: same("#D8D6DC"),
++  muted: same("#B9B8C4"),
++
++  // Coloured text: `accent` for links and the emphasised word, `alert` for late, refused, wrong
++  accent: same(palette.gold),
++  alert: same("#FFCB5C"),
+ 
+   // Lines and focus
+-  subtle: same("#2E344D"), // pearl 16%: panel strokes, dividers (translucent: `border-primary/16`)
+-  strong: same("#5C6074"), // pearl 40%: outline buttons, checkboxes (translucent: `border-primary/40`)
+-  focus: same(palette.gold), // gold border plus the 4px gold 18% halo (`shadow-halo`)
++  subtle: same(palette.nightEdge), // dividers
++  strong: same(palette.pearl), // outline buttons, unticked boxes
++  focus: same(palette.gold),
+ 
+-  // Action: gold, and the midnight ink that sits on it
++  // Action: gold, and the ink that sits on it
+   brand: same(palette.gold),
+   "brand-ink": same(palette.midnight),
+-  "brand-soft": same("#36373E"), // gold 16% on midnight: waiting chips, gold glass fallback
++  "brand-soft": same("#36373E"),
+ 
+-  // Highlight: peacock, and the midnight ink that sits on it
++  // Highlight: peacock, where you are; deep peacock behind pearl text, what is settled
+   highlight: same(palette.peacock),
+   "highlight-ink": same(palette.midnight),
+-  "highlight-soft": same("#0F4157"), // peacock 30% on midnight: peacock glass fallback
++  "highlight-soft": same("#0F4157"),
++  "highlight-deep": same(palette.deepPeacock),
++  "highlight-deep-ink": same(palette.pearl),
+ 
+-  // StatusChip treatments (the word in the chip carries the meaning, never the colour alone)
+-  success: same(palette.peacock), // peacock solid, midnight text: Verified, Done, Ready, Confirmed
++  // Waiting on someone else: a pale gold chip with midnight text, on any surface
++  waiting: same("#F6E3B4"),
++  "waiting-ink": same(palette.midnight),
++
++  // Status treatments (the word in the chip carries the meaning, never the colour alone)
++  success: same(palette.peacock),
+   "success-soft": same("#0F4157"),
+-  warning: same(palette.gold), // gold text on gold soft: Awaiting hotel, Due 15 Dec
++  warning: same(palette.gold),
+   "warning-soft": same("#36373E"),
+-  danger: same(palette.gold), // gold solid, midnight text: Needs approval, 2 blocked
++  danger: same(palette.gold),
+   "danger-soft": same("#36373E"),
+-  info: same(palette.pearl), // pearl outline: Indicative, Submitted
++  info: same(palette.pearl),
+   "info-soft": same("#1D2440"),
+ 
++  // Internal figures: staff screens only, always dashed
++  internal: same("#2B2A33"),
++  "internal-edge": same(palette.gold),
++  "internal-ink": same(palette.gold),
++
++  // A wedding function's colour and its ink. Never an error, never without the function's name.
++  "function-mehendi": same(palette.mehendi),
++  "function-mehendi-ink": same(palette.midnight),
++  "function-haldi": same(palette.haldi),
++  "function-haldi-ink": same(palette.midnight),
++  "function-sangeet": same(palette.sangeet),
++  "function-sangeet-ink": same(palette.pearl),
++  "function-wedding": same(palette.wedding),
++  "function-wedding-ink": same(palette.midnight),
++
+   // Scrim behind sheets and dialogs, used with an opacity step (`bg-overlay/70`)
+   overlay: same(palette.midnight),
+ } as const satisfies Record<string, ColorToken>;
+@@ -85,7 +114,7 @@ export const colors = {
+ export type ColorName = keyof typeof colors;
+ 
+ /** Text colours that must stay readable on every neutral surface. */
+-export const textColors = ["primary", "body", "muted", "brand"] as const;
++export const textColors = ["primary", "body", "muted", "accent", "alert"] as const;
+ 
+ /** Neutral surfaces text is placed on. */
+ export const surfaceColors = ["surface", "surface-elevated", "surface-inset"] as const;
+@@ -104,41 +133,123 @@ export interface ContrastPair {
+   readonly use: string;
+ }
+ 
++/** The overrides a coloured surface puts on the tokens inside it. */
++export type SurfaceScope = Readonly<Partial<Record<ColorName, Hex>>>;
++
++/** On a colour everything is one full-strength ink, and the main button is that ink filled in. */
++function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
++  return {
++    surface,
++    "surface-elevated": surface,
++    primary: ink,
++    body: ink,
++    muted: ink,
++    accent: ink,
++    alert: ink,
++    subtle: ink,
++    strong: ink,
++    focus: ink,
++    info: ink,
++    brand: ink,
++    "brand-ink": onInk,
++  };
++}
++
++/**
++ * One class per coloured surface: `.on-paper` and the rest. The class changes no property itself;
++ * it re-points the colour variables, so pair it with `bg-surface`: `<View className="on-paper bg-surface">`.
++ */
++export const surfaceScopes = {
++  "on-paper": {
++    surface: palette.pearl,
++    "surface-elevated": palette.field,
++    "surface-inset": palette.pearlShade,
++    field: palette.field,
++    "field-edge": "#B9AB8B",
++    primary: palette.midnight,
++    body: palette.midnight,
++    muted: "#4A4E66",
++    accent: palette.deepPeacock,
++    alert: "#A62B18",
++    subtle: palette.pearlShade,
++    strong: palette.midnight,
++    // Gold on pearl is 1.6:1, too faint to show where the keyboard is.
++    focus: palette.midnight,
++    highlight: palette.deepPeacock,
++    "highlight-ink": palette.pearl,
++    success: palette.deepPeacock,
++    info: palette.midnight,
++    internal: "#FBF1D3",
++    "internal-edge": "#9A7420",
++    "internal-ink": "#7A5A12",
++  },
++  // Undoes the others: a night card or sheet drawn inside a paper one.
++  "on-night": Object.fromEntries(
++    Object.entries(colors).map(([name, token]) => [name, token.dark]),
++  ) as SurfaceScope,
++  "on-gold": onColour(palette.gold, palette.midnight, palette.pearl),
++  "on-peacock": {
++    ...onColour(palette.deepPeacock, palette.pearl, palette.midnight),
++    brand: palette.gold,
++    "brand-ink": palette.midnight,
++  },
++  "on-mehendi": onColour(palette.mehendi, palette.midnight, palette.pearl),
++  "on-haldi": onColour(palette.haldi, palette.midnight, palette.pearl),
++  "on-sangeet": onColour(palette.sangeet, palette.pearl, palette.midnight),
++  "on-wedding": onColour(palette.wedding, palette.midnight, palette.pearl),
++} as const satisfies Record<string, SurfaceScope>;
++
++export type SurfaceScopeName = keyof typeof surfaceScopes;
++
+ const neutralPairs: ContrastPair[] = textColors.flatMap((text) =>
+   surfaceColors.map((on) => ({ text, on, use: `${text} text on ${on}` })),
+ );
+ 
+ /**
+- * Every text-on-fill pair the system uses; `tokens:build` fails if one drops below its minimum.
+- * The status pairs follow the StatusChip table in docs/design/peacock-night.md.
++ * Every text-on-fill pair the system uses, checked on night and again inside each scope that changes
++ * either side; `tokens:build` fails if one drops below its minimum.
+  */
+ export const contrastPairs: readonly ContrastPair[] = [
+   ...neutralPairs,
+-  // Text inside the coloured glass recipes (their opaque fallbacks are the worst case)
++  { text: "primary", on: "field", use: "what was typed in a field" },
++  { text: "muted", on: "field", use: "a field's placeholder" },
++  { text: "brand-ink", on: "brand", use: "the main button, needs-you chip" },
++  { text: "brand", on: "surface", use: "gold text and the wordmark, on night only" },
++  { text: "highlight-ink", on: "highlight", use: "active tab and segment, mark-done button" },
++  { text: "highlight-ink", on: "success", use: "verified chip" },
++  { text: "highlight-deep-ink", on: "highlight-deep", use: "settled chip: Holds 420, Approved" },
++  { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
+   { text: "primary", on: "highlight-soft", use: "pearl text on peacock glass" },
+-  { text: "body", on: "highlight-soft", use: "pearl 80% text on peacock glass" },
++  { text: "body", on: "highlight-soft", use: "body text on peacock glass" },
+   { text: "primary", on: "brand-soft", use: "pearl text on gold glass" },
+-  { text: "body", on: "brand-soft", use: "pearl 80% text on gold glass" },
+-  // Actions
+-  { text: "brand-ink", on: "brand", use: "primary button, needs-you chip" },
+-  // Status chips
++  { text: "body", on: "brand-soft", use: "body text on gold glass" },
+   { text: "info", on: "surface", use: "outline chip: Indicative, Submitted" },
+-  { text: "warning", on: "warning-soft", use: "waiting chip: Awaiting hotel" },
++  { text: "warning", on: "warning-soft", use: "waiting chip in Peacock Night's treatment" },
+   { text: "brand-ink", on: "danger", use: "needs-you chip: Needs approval" },
+-  { text: "muted", on: "info-soft", use: "inactive chip: Stale (pearl 8% fill)" },
+-  {
+-    text: "highlight-ink",
+-    on: "highlight",
+-    min: 3,
+-    use:
+-      "midnight on peacock: verified chip, active tab and segment, highlight button. " +
+-      "4.25:1 as approved (WCAG AA large text and UI components); below 4.5:1 for the 11–16px labels, " +
+-      "pending AMPM's call between the approved peacock and #148F8A (4.53:1).",
+-  },
+-  {
+-    text: "highlight-ink",
+-    on: "success",
+-    min: 3,
+-    use: "verified chip (same pair as midnight on peacock)",
+-  },
++  { text: "muted", on: "info-soft", use: "inactive chip: Stale" },
++  { text: "primary", on: "internal", use: "a figure only the team sees" },
++  { text: "internal-ink", on: "internal", use: "the internal panel's label" },
++  { text: "function-mehendi-ink", on: "function-mehendi", use: "text on Mehendi" },
++  { text: "function-haldi-ink", on: "function-haldi", use: "text on Haldi" },
++  { text: "function-sangeet-ink", on: "function-sangeet", use: "text on Sangeet" },
++  { text: "function-wedding-ink", on: "function-wedding", use: "text on Wedding" },
++];
++
++/** Pairs a scope never draws: `brand` is a fill there, and the glass treatments stay on night. */
++export const nightOnlyPairs: readonly string[] = [
++  "brand on surface",
++  "warning on warning-soft",
++  "primary on highlight-soft",
++  "body on highlight-soft",
++  "primary on brand-soft",
++  "body on brand-soft",
++  "muted on info-soft",
++];
++
++/** On a coloured card only the card itself, its buttons and its chips are drawn, never a well or a field. */
++export const colourScopeSurfaces: readonly ColorName[] = [
++  "surface",
++  "brand",
++  "highlight-deep",
++  "waiting",
+ ];
+diff --git a/packages/tokens/src/glass.ts b/packages/tokens/src/glass.ts
+index 36a5c0f..eb5825c 100644
+--- a/packages/tokens/src/glass.ts
++++ b/packages/tokens/src/glass.ts
+@@ -1,5 +1,6 @@
+ /**
+- * Glass: the Peacock Night panel material, and the glow orbs it refracts.
++ * Glass: Peacock Night's panel material, and the glow orbs it refracts. Festival Night retires it for solid
++ * cards (`bg-surface-elevated`, `on-paper bg-surface`); it stays until the last panel has moved over.
+  *
+  * Three recipes. Only top-level panels blur; anything nested inside a panel uses a flat tint
+  * (`bg-surface-inset`, `bg-primary/6`) so text stays crisp. As classes (packages/ui `glassStyles`):
+@@ -19,8 +20,8 @@ export const glass = {
+     fallback: "#1D2440",
+   },
+   peacock: {
+-    fill: "rgba(19, 138, 133, 0.3)",
+-    stroke: "rgba(19, 138, 133, 0.7)",
++    fill: "rgba(23, 150, 143, 0.3)",
++    stroke: "rgba(23, 150, 143, 0.7)",
+     rim: "rgba(241, 235, 221, 0.2)",
+     fallback: "#0F4157",
+   },
+@@ -46,7 +47,7 @@ export const nativeBlur = { tint: "dark", intensity: 40 } as const;
+  * at 55% and gold at 30%, each fading to nothing at 66% of the radius.
+  */
+ export const glow = {
+-  peacock: { color: "#138A85", opacity: 0.55, fadeAt: 0.66 },
++  peacock: { color: "#17968F", opacity: 0.55, fadeAt: 0.66 },
+   gold: { color: "#DDB861", opacity: 0.3, fadeAt: 0.66 },
+ } as const;
+ 
+@@ -58,10 +59,10 @@ export type GlowTone = keyof typeof glow;
+  * orbs and stripes with react-native-svg from `glow` instead; background images do nothing there.
+  */
+ export const backgroundImage = {
+-  "glow-peacock": "radial-gradient(circle, rgba(19, 138, 133, 0.55) 0%, rgba(19, 138, 133, 0) 66%)",
++  "glow-peacock": "radial-gradient(circle, rgba(23, 150, 143, 0.55) 0%, rgba(23, 150, 143, 0) 66%)",
+   "glow-gold": "radial-gradient(circle, rgba(221, 184, 97, 0.3) 0%, rgba(221, 184, 97, 0) 66%)",
+   "stripes-peacock":
+-    "repeating-linear-gradient(135deg, rgba(19, 138, 133, 0.1) 0 14px, rgba(19, 138, 133, 0) 14px 28px)",
++    "repeating-linear-gradient(135deg, rgba(23, 150, 143, 0.1) 0 14px, rgba(23, 150, 143, 0) 14px 28px)",
+   "stripes-gold":
+     "repeating-linear-gradient(135deg, rgba(221, 184, 97, 0.14) 0 14px, rgba(221, 184, 97, 0) 14px 28px)",
+ } as const;
+diff --git a/packages/tokens/src/index.ts b/packages/tokens/src/index.ts
+index 24a9501..4f4ccaa 100644
+--- a/packages/tokens/src/index.ts
++++ b/packages/tokens/src/index.ts
+@@ -1,6 +1,6 @@
+ /*
+  * @ampm/tokens: the only place theme values exist. Plain data, no framework. The values are the
+- * Peacock Night design system (docs/design/peacock-night.md).
++ * Festival Night design system (docs/design/festival-night.md).
+  * `pnpm tokens:build` (scripts/build.ts) turns these files into dist/tailwind.preset.cjs (the preset
+  * the Expo app uses with NativeWind), dist/tailwind.preset.web.cjs (the Next.js site's preset) and
+  * dist/tokens.css (the CSS variables).
+@@ -8,13 +8,21 @@
+ 
+ export {
+   colors,
++  surfaceScopes,
+   contrastPairs,
+   textColors,
+   surfaceColors,
+   statusColors,
+   MIN_TEXT_CONTRAST,
+ } from "./colors";
+-export type { Hex, ColorToken, ColorName, ContrastPair } from "./colors";
++export type {
++  Hex,
++  ColorToken,
++  ColorName,
++  ContrastPair,
++  SurfaceScope,
++  SurfaceScopeName,
++} from "./colors";
+ export { spacing, spacingPx, sizes } from "./spacing";
+ export { radii } from "./radii";
+ export {
+diff --git a/packages/tokens/src/typography.ts b/packages/tokens/src/typography.ts
+index fec8f42..0b5ced1 100644
+--- a/packages/tokens/src/typography.ts
++++ b/packages/tokens/src/typography.ts
+@@ -1,7 +1,7 @@
+ /**
+- * Type tokens: Peacock Night. Gilda Display for display type, Manrope for the interface and all data
+- * (tabular numerals replace the retired monospace), Rozha One for Devanagari greetings only
+- * ("शुभ विवाह"), never interface text.
++ * Type tokens: Festival Night. Rozha One for headlines, names and big numbers (and Devanagari
++ * greetings), Manrope for everything read or pressed and all data (tabular numerals replace the retired
++ * monospace), Gilda Display for the wordmark and quotes only.
+  *
+  * React Native cannot pick a weight inside a custom family, so each weight that is used is its own
+  * family, named after the face (`Manrope-SemiBold`); the Expo app loads the faces under exactly these
+@@ -9,7 +9,7 @@
+  * Expo web export. The Next.js site loads the same families with next/font and reaches them through
+  * the CSS variables in `webFontVariables` (the web preset maps every family to its variable).
+  *
+- * Gilda Display ships one weight (400): never synthesise a bold (`font-synthesis: none` on the web, and
++ * Rozha One and Gilda Display each ship one weight (400): never synthesise a bold (`font-synthesis: none` on the web, and
+  * the Text component ignores `weight` on display variants). Sizes keep Tailwind's t-shirt names so
+  * `text-lg` reads the same everywhere and tailwind-merge can tell a size from a colour.
+  */
+@@ -18,17 +18,20 @@ const displayFallback = ["Georgia", "serif"];
+ 
+ /** The face names the Expo app registers; the first entry of each family below. */
+ export const fontFaces = {
+-  display: "GildaDisplay-Regular",
++  display: "RozhaOne-Regular",
++  quote: "GildaDisplay-Regular",
+   sans: "Manrope-Regular",
+   sansMedium: "Manrope-Medium",
+   sansSemibold: "Manrope-SemiBold",
+   sansBold: "Manrope-Bold",
+   sansExtrabold: "Manrope-ExtraBold",
++  /** The same face as `display`, so it is loaded once: Rozha One draws both scripts. */
+   devanagari: "RozhaOne-Regular",
+ } as const;
+ 
+ export const fontFamily = {
+-  display: [fontFaces.display, "Gilda Display", ...displayFallback],
++  display: [fontFaces.display, "Rozha One", ...displayFallback],
++  quote: [fontFaces.quote, "Gilda Display", ...displayFallback],
+   sans: [fontFaces.sans, "Manrope", ...sansFallback],
+   "sans-medium": [fontFaces.sansMedium, "Manrope", ...sansFallback],
+   "sans-semibold": [fontFaces.sansSemibold, "Manrope", ...sansFallback],
+@@ -47,6 +50,7 @@ export const fontFamily = {
+  */
+ export const webFontVariables = {
+   display: "--font-display",
++  quote: "--font-quote",
+   sans: "--font-sans",
+   devanagari: "--font-devanagari",
+ } as const;
+@@ -54,6 +58,7 @@ export const webFontVariables = {
+ /** Which typeface each family uses on the web (the weight comes from the `font-*` weight class). */
+ export const webFontFamilyTypeface = {
+   display: "display",
++  quote: "quote",
+   sans: "sans",
+   "sans-medium": "sans",
+   "sans-semibold": "sans",
+@@ -64,7 +69,7 @@ export const webFontFamilyTypeface = {
+ } as const satisfies Record<keyof typeof fontFamily, keyof typeof webFontVariables>;
+ 
+ /**
+- * `text-*`: font size with its line height, both in rem. The display steps are Gilda Display sizes:
++ * `text-*`: font size with its line height, both in rem. The display steps are Rozha One sizes:
+  * card titles 24–28, screen titles 36, section headings 44, page titles 64, heroes 88.
+  */
+ export const fontSize = {
+diff --git a/packages/ui/src/components/photo-placeholder/photo-placeholder.test.tsx b/packages/ui/src/components/photo-placeholder/photo-placeholder.test.tsx
+index b9b6399..3603e55 100644
+--- a/packages/ui/src/components/photo-placeholder/photo-placeholder.test.tsx
++++ b/packages/ui/src/components/photo-placeholder/photo-placeholder.test.tsx
+@@ -46,7 +46,7 @@ describe("PhotoPlaceholder", () => {
+   // The tokens' stripe recipe, the same the website draws with bg-stripes-*: 14 bands at 135°.
+   it("draws the tokens' stripes: gold 14% or peacock 10% bands, 14 wide", async () => {
+     expect(backgroundImage["stripes-gold"]).toContain("rgba(221, 184, 97, 0.14) 0 14px");
+-    expect(backgroundImage["stripes-peacock"]).toContain("rgba(19, 138, 133, 0.1) 0 14px");
++    expect(backgroundImage["stripes-peacock"]).toContain("rgba(23, 150, 143, 0.1) 0 14px");
+     expect(STRIPE_BAND).toBe(14);
+     await renderWithProviders(
+       <>
+diff --git a/packages/ui/src/components/text/text.styles.ts b/packages/ui/src/components/text/text.styles.ts
+index 711e35c..e87ce12 100644
+--- a/packages/ui/src/components/text/text.styles.ts
++++ b/packages/ui/src/components/text/text.styles.ts
+@@ -15,7 +15,7 @@ export const textStyles = variants("", {
+       title: "font-display text-4xl", // 36 · screen titles
+       heading: "font-display text-2xl", // 24 · card titles, sections in a screen
+       stat: "font-display text-6xl", // 64 · countdowns and KPIs (not a heading)
+-      wordmark: "font-display text-2xl tracking-wordmark", // the "AMPM" wordmark until a logo exists
++      wordmark: "font-quote text-2xl tracking-wordmark", // the "AMPM" wordmark until a logo exists
+       // Manrope
+       subheading: "font-sans-semibold text-lg web:font-semibold", // 16 · strong interface labels
+       body: "font-sans text-base", // 15 / 1.6

@@ -7,7 +7,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { useCursorList } from "./use-cursor-list";
+import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 
 export const HOTEL_ENQUIRIES_QUERY_KEY = ["consultancy", "enquiries"] as const;
 
@@ -28,12 +28,16 @@ function hotelEnquiriesPath(query: HotelEnquiriesQuery, cursor: string | undefin
   return `/consultancy/enquiries${suffix ? `?${suffix}` : ""}`;
 }
 
-/** The caller's own hotel enquiries (`GET /consultancy/enquiries`), cursor-paginated with a "Load more" footer (B10); CLIENT fields only. */
-export function useHotelEnquiries(query: HotelEnquiriesQuery = {}) {
+/** The caller's own hotel enquiries (`GET /consultancy/enquiries`), cursor-paginated with a "Load more" footer (B10); CLIENT fields only. `enabled: false` for an account without hotel assistance, which may not read them. */
+export function useHotelEnquiries(
+  query: HotelEnquiriesQuery = {},
+  options: Pick<CursorListOptions, "enabled"> = {},
+) {
   const api = useApiClient();
   return useCursorList<HotelEnquiryClientView>(
     [...HOTEL_ENQUIRIES_QUERY_KEY, query],
     (cursor, signal) => api.get(hotelEnquiriesPath(query, cursor), hotelEnquiryClientPage, signal),
+    options,
   );
 }
 

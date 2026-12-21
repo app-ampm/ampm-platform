@@ -14,7 +14,7 @@ function CuisinesFetchError({ onRetry }: { readonly onRetry: () => void }) {
     <Stack gap={2}>
       <Text
         variant="bodySmall"
-        tone="brand"
+        tone="alert"
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
       >
@@ -76,7 +76,7 @@ export function CuisineChips({ open, chosen, saved, onChange, error }: CuisineCh
       {options.isPending ? <Skeleton className="h-10 w-full" /> : null}
       {options.isError ? <CuisinesFetchError onRetry={() => void options.refetch()} /> : null}
       {error ? (
-        <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+        <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
           {error}
         </Text>
       ) : null}

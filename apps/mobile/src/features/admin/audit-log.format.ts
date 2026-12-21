@@ -1,62 +1,138 @@
 import {
   formatMoment,
+  listInWords,
   type AuditActionName,
   type AuditActorType,
   type AuditEventView,
 } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui";
 
 /*
- * Presentation helpers for the audit log (TW-96): the label and chip treatment per action, the actor
- * kind, and a moment in the device's time. No fetching, no rules.
+ * The words of the history page (Admin-History): what somebody did, as a short sentence made from the
+ * action and the kind of record, who it was, and which of the record's details changed. No fetching, no
+ * rules.
  */
 
-const ACTION_LABEL: Record<AuditActionName, string> = {
-  create: "Create",
-  update: "Update",
-  delete: "Delete",
-  approve: "Approve",
-  share: "Share",
-  export: "Export",
-  restricted_read: "Restricted read",
-};
-
-/** Peacock for additions/approvals, gold for a deletion, gold-soft for a restricted read, outline else. */
-const ACTION_TONE: Record<AuditActionName, StatusTone> = {
-  create: "success",
-  update: "info",
-  delete: "danger",
-  approve: "success",
-  share: "info",
-  export: "info",
-  restricted_read: "warning",
-};
-
-const ACTOR_LABEL: Record<AuditActorType, string> = {
-  user: "Staff",
-  guest_token: "Guest",
-  system: "System",
-};
-
-export function auditActionLabel(action: AuditActionName): string {
-  return ACTION_LABEL[action];
-}
-
-export function auditActionTone(action: AuditActionName): StatusTone {
-  return ACTION_TONE[action];
-}
-
-export function auditActorLabel(actorType: AuditActorType): string {
-  return ACTOR_LABEL[actorType];
-}
-
-// A moment in the device's time, uppercase like the mocks ("5 NOV 2026 · 18:02"): the shared formatter,
-// re-exported so the audit screens import every one of their formatters from this one module.
+// A moment in full ("5 Nov 2026, 18:02"), for the sheet; the pages of settings share it.
 export { formatMoment };
 
-/** A screen-reader summary of one event row. */
-export function auditEventSummary(event: AuditEventView): string {
-  return `${auditActionLabel(event.action)} ${event.entityType} by ${auditActorLabel(
-    event.actorType,
-  )}, ${formatMoment(event.occurredAt)}`;
+const DID: Record<AuditActionName, string> = {
+  create: "Added",
+  update: "Changed",
+  delete: "Removed",
+  approve: "Approved",
+  share: "Shared",
+  export: "Downloaded",
+  restricted_read: "Opened",
+};
+
+/** The kinds of record whose own name would puzzle a reader; the rest read as they are written. */
+const RECORD_WORDS: Record<string, string> = {
+  user: "person’s account",
+  user_role: "person’s role",
+  staff_user: "colleague’s account",
+  client_account: "client account",
+  legal_acceptance: "yes to the terms",
+  payment_ledger: "list of payments",
+  configuration: "rule",
+  audit_event: "history",
+};
+
+/** "a lead", "an enquiry", from the record's stored name. */
+function aRecord(entityType: string): string {
+  const words = RECORD_WORDS[entityType] ?? entityType.replace(/[._-]+/g, " ").toLowerCase();
+  return `${/^[aeiou]/.test(words) ? "an" : "a"} ${words}`;
+}
+
+/** What they did: "Changed a lead", "Signed in". */
+export function auditDeed(event: Pick<AuditEventView, "action" | "entityType">): string {
+  if (event.entityType === "session") {
+    return event.action === "create" ? "Signed in" : "Signed out";
+  }
+  return `${DID[event.action]} ${aRecord(event.entityType)}`;
+}
+
+/** People by their id, for the names of the team; anyone else is a client. */
+export interface AuditPeople {
+  /** The reader's own id: "You". */
+  readonly me: string | undefined;
+  readonly names: ReadonlyMap<string, string>;
+}
+
+const ACTOR_WORDS: Record<AuditActorType, string> = {
+  user: "Someone signed in",
+  guest_token: "A guest",
+  system: "AMPM, by itself",
+};
+
+/** Who did it: "You", a colleague by name, or what kind of visitor it was. */
+export function auditWho(
+  event: Pick<AuditEventView, "actorType" | "actorUserId">,
+  people: AuditPeople,
+): string {
+  const id = event.actorUserId;
+  if (id && id === people.me) return "You";
+  return (id && people.names.get(id)) || ACTOR_WORDS[event.actorType];
+}
+
+type Snapshot = Readonly<Record<string, unknown>>;
+
+function isSnapshot(value: unknown): value is Snapshot {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** A stored name in words: "wedding_date" and "weddingDate" are both "wedding date". */
+function inWords(key: string): string {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[._-]+/g, " ")
+    .toLowerCase();
+}
+
+/** The details named in the table before the rest are only counted. */
+const NAMED_DETAILS = 2;
+
+/** Which details a change touched: "Status", "Owner and status", "Owner, status and 3 more". */
+export function auditChanged(event: Pick<AuditEventView, "before" | "after">): string | null {
+  const { before, after } = event;
+  if (!isSnapshot(before) || !isSnapshot(after)) return null;
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    .map(inWords);
+  if (keys.length === 0) return null;
+  const more = keys.length - NAMED_DETAILS;
+  const named = more > 0 ? [...keys.slice(0, NAMED_DETAILS), `${more} more`] : keys;
+  const text = listInWords(named);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** The ways to look at the history: everything, one kind of deed, or who signed in. */
+export type AuditView = AuditActionName | "everything" | "signing_in";
+
+export const AUDIT_VIEWS: readonly { readonly view: AuditView; readonly label: string }[] = [
+  { view: "everything", label: "Everything" },
+  { view: "create", label: "Added" },
+  { view: "update", label: "Changed" },
+  { view: "delete", label: "Removed" },
+  { view: "approve", label: "Approved" },
+  { view: "share", label: "Shared" },
+  { view: "export", label: "Downloads" },
+  { view: "restricted_read", label: "Private details" },
+  { view: "signing_in", label: "Signing in" },
+];
+
+/** What a view asks the server for: an action, or the sessions. */
+export function auditViewFilter(view: AuditView): {
+  readonly action?: AuditActionName;
+  readonly entityType?: string;
+} {
+  if (view === "everything") return {};
+  return view === "signing_in" ? { entityType: "session" } : { action: view };
+}
+
+/** What a screen reader hears for a row: who, what they did and when. */
+export function auditEventSummary(event: AuditEventView, people: AuditPeople): string {
+  const deed = auditDeed(event);
+  return `${auditWho(event, people)}: ${deed.charAt(0).toLowerCase()}${deed.slice(1)}, ${formatMoment(
+    event.occurredAt,
+  )}`;
 }

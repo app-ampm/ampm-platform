@@ -6,7 +6,7 @@ import { ScreenCrash } from "./screen-crash";
 
 /**
  * The navigator's own background stays transparent on the web, so nothing it draws can show through
- * as a light flash while a screen mounts. Peacock Night's two schemes hold the same values, so the
+ * as a light flash while a screen mounts. Festival Night's two schemes hold the same values, so the
  * remaining theme colours are the same whichever one is read before hydration.
  */
 const WEB_THEME = navigationTheme("dark", "transparent");

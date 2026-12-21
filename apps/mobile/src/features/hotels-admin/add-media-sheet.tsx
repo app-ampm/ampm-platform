@@ -16,7 +16,7 @@ function kindOf(file: PickedFile): MediaKind {
 
 /** The chosen file's name and kind, or a placeholder when nothing is picked yet. */
 function fileLabel(picked: PickedFile | null, kind: MediaKind | null): string {
-  return picked ? `${picked.name} · ${kind === "video" ? "Video" : "Photo"}` : "No file chosen";
+  return picked ? `${picked.name}, ${kind === "video" ? "a video" : "a photo"}` : "No file chosen";
 }
 
 /** The register+upload input from the chosen file and the drafted detail (caption/visibility/rights). */
@@ -36,7 +36,7 @@ function inputFrom(picked: PickedFile, kind: MediaKind, draft: MediaDraft): AddH
 async function chooseFile(toast: ReturnType<typeof useToast>): Promise<PickedFile | null> {
   const file = await pickFile("image/*,video/*");
   if (!file) {
-    toast.show({ title: "Add media from the web workspace", tone: "info" });
+    toast.show({ title: "Add photos from the website", tone: "info" });
     return null;
   }
   if (file.sizeBytes > MAX_MEDIA_UPLOAD_BYTES) {
@@ -100,7 +100,7 @@ function FilePickerRow({
 }) {
   return (
     <Stack gap={2}>
-      <Text variant="eyebrow" tone="muted">
+      <Text variant="label" tone="muted">
         File
       </Text>
       <Row gap={3} align="center" justify="between">
@@ -117,11 +117,11 @@ function FilePickerRow({
           variant="secondary"
           size="sm"
           icon="upload"
-          accessibilityLabel={picked ? "Change the chosen file" : "Select a file to upload"}
+          accessibilityLabel={picked ? "Change the chosen file" : "Choose a file"}
           onPress={onChoose}
           testID="media-add-choose"
         >
-          {picked ? "Change" : "Select file"}
+          {picked ? "Change" : "Choose a file"}
         </Button>
       </Row>
     </Stack>
@@ -150,7 +150,7 @@ export function AddMediaSheet({ hotelId, open, onClose }: AddMediaSheetProps) {
     <Sheet
       open={open}
       onClose={form.dismiss}
-      title="Add media"
+      title="Add a photo or video"
       size="full"
       testID="media-add-sheet"
       footer={
@@ -161,7 +161,7 @@ export function AddMediaSheet({ hotelId, open, onClose }: AddMediaSheetProps) {
           onPress={form.submit}
           testID="media-add-submit"
         >
-          {form.picked ? `Add ${noun}` : "Add media"}
+          {form.picked ? `Add ${noun}` : "Add"}
         </Button>
       }
     >

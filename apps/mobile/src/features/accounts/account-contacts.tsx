@@ -1,28 +1,26 @@
 import type { AccountContactView } from "@ampm/core";
-import { Button, Card, ListItem, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Avatar, Button, ListItem, Text } from "@ampm/ui";
+import { View } from "react-native";
+
+import { Panel } from "@/components/panel";
 
 import { relationLabel } from "./accounts.format";
 
-function contactMeta(contact: AccountContactView): string {
-  return [relationLabel(contact.relation), contact.phone, contact.email]
-    .filter((v): v is string => Boolean(v))
-    .join(" · ");
+/** "Bride, own sign-in, decides": who they are to the wedding, then what they may do. */
+function roleLine(contact: AccountContactView): string {
+  return [
+    relationLabel(contact.relation),
+    contact.userId === null ? "no sign-in yet" : "own sign-in",
+    contact.isDecisionMaker ? "decides" : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(", ");
 }
 
-/** The contact's chips: a decision maker, and one who can sign in to the portal. */
-function ContactChips({ contact }: { readonly contact: AccountContactView }) {
-  if (!contact.isDecisionMaker && contact.userId === null) return null;
-  return (
-    <Stack gap={1} align="end">
-      {contact.isDecisionMaker ? (
-        <StatusChip label="Decision maker" tone="neutral" size="sm" />
-      ) : null}
-      {contact.userId !== null ? <StatusChip label="Portal access" tone="info" size="sm" /> : null}
-    </Stack>
-  );
-}
+const reachLine = ({ phone, email }: AccountContactView): string | undefined =>
+  [phone, email].filter((part): part is string => Boolean(part)).join(", ") || undefined;
 
-/** The contacts in one card; a row opens the contact when the reader may edit it. */
+/** The contacts as rows; a row opens the contact when the reader may edit it. */
 function ContactList({
   contacts,
   onEdit,
@@ -31,21 +29,22 @@ function ContactList({
   readonly onEdit: ((contact: AccountContactView) => void) | undefined;
 }) {
   return (
-    <Card padding="sm">
-      <Stack gap={2}>
-        {contacts.map((contact) => (
-          <ListItem
-            key={contact.id}
-            title={contact.name}
-            subtitle={contactMeta(contact)}
-            trailing={<ContactChips contact={contact} />}
-            onPress={onEdit ? () => onEdit(contact) : undefined}
-            accessibilityLabel={onEdit ? `Edit ${contact.name}` : undefined}
-            testID={`contact-${contact.id}`}
-          />
-        ))}
-      </Stack>
-    </Card>
+    <View>
+      {contacts.map((contact, index) => (
+        <ListItem
+          key={contact.id}
+          tone="plain"
+          leading={<Avatar name={contact.name} tone="highlight" />}
+          title={contact.name}
+          subtitle={roleLine(contact)}
+          meta={reachLine(contact)}
+          onPress={onEdit ? () => onEdit(contact) : undefined}
+          accessibilityLabel={onEdit ? `Edit ${contact.name}, ${roleLine(contact)}` : undefined}
+          className={index === 0 ? "border-t-0" : undefined}
+          testID={`contact-${contact.id}`}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -58,34 +57,32 @@ export interface AccountContactsProps {
 }
 
 /**
- * The account's contacts (TW-13 Overview: family contacts with decision-maker flags and who has portal
- * access). A role that may edit opens a contact to change it, invite it or remove it; one that may add
- * gets Add contact beside the heading.
+ * The people on a client account (Admin-Account's "Who can sign in"): who each is to the wedding, whether
+ * they have a sign-in of their own, and how to reach them. A role that may edit opens one to change,
+ * invite or remove them; one that may add gets the button under the list.
+ *
+ *   <AccountContacts contacts={account.contacts} onEdit={openContact} onAdd={addContact} />
  */
 export function AccountContacts({ contacts, onEdit, onAdd }: AccountContactsProps) {
   return (
-    <Stack gap={2} testID="account-contacts">
-      <Row gap={2} align="center" justify="between">
-        <Text variant="heading">Contacts</Text>
-        {onAdd ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="user-plus"
-            onPress={onAdd}
-            testID="contact-add"
-          >
-            Add contact
-          </Button>
-        ) : null}
-      </Row>
+    <Panel title="Who can sign in" testID="account-contacts">
       {contacts.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
-          No contacts yet.
-        </Text>
+        <Text tone="muted">Nobody yet.</Text>
       ) : (
         <ContactList contacts={contacts} onEdit={onEdit} />
       )}
-    </Stack>
+      {onAdd ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          icon="plus"
+          onPress={onAdd}
+          className="self-start"
+          testID="contact-add"
+        >
+          Add a family member
+        </Button>
+      ) : null}
+    </Panel>
   );
 }

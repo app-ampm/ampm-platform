@@ -1,31 +1,36 @@
 /*
- * The enquiry form's words (PUB-06, PUB-09; W6, W7), in one place until the public site's i18n
- * arrives. The validation messages are the shared schema's.
+ * The contact page's words (PUB-06, PUB-09; Web-Contact, Web-Thanks), in one place until the public
+ * site's i18n arrives. The validation messages are the shared schema's.
  */
 export const ENQUIRY_COPY = {
-  requestType: "Type of request",
-  enquiry: "Send an enquiry",
-  demoRequest: "Request a demo",
-  name: "Full name",
+  title: "Tell us about the wedding",
+  lead: "Rough is fine. Someone from AMPM will call you to fill in the rest.",
+  note: "AMPM creates every account after we’ve spoken, so there’s no sign-up form.",
+  name: "Your name",
   phone: "Mobile number",
   phonePrefix: "+91",
   email: "Email",
   optional: "optional",
   emailPlaceholder: "name@email.com",
-  contactHelp: "Mobile or email is enough; you don't need both.",
-  contact: "Best way to reach you",
+  contactHelp: "Mobile or email is enough; you don’t need both.",
+  contact: "How should we reach you?",
   reachOptions: { whatsapp: "WhatsApp", phone: "Call", email: "Email", any: "Any" },
-  dates: "Tentative dates",
+  dates: "Rough dates",
+  datesHint: "if you know",
   dateFrom: "From",
   dateTo: "To",
-  destination: "Destination",
+  destination: "Where are you thinking of?",
+  notSure: "Not sure yet",
+  elsewhere: "Somewhere else",
+  elsewhereLabel: "Which place?",
   guests: "About how many guests?",
+  guestsHint: "A guess is fine.",
   requirements: "Anything else we should know?",
-  demo: "I'd like a demo of hotel discovery",
+  demo: "I’d like a demo of hotel discovery",
   consent: "Send me occasional news from AMPM",
-  privacy: "We use these details only to contact you about your wedding.",
+  privacy: "We’ll use these details only to contact you about your wedding.",
   privacyLink: "Privacy notice",
-  newTab: " (opens in a new tab)",
+  newTab: "(opens in a new tab)",
   botCheck: {
     checking: "Running a quick security check before you send…",
     passed: "Security check passed. You can send your request.",
@@ -39,7 +44,7 @@ export const ENQUIRY_COPY = {
   rateLimited: "You have sent several enquiries. Please wait a moment and try again.",
   botCheckRefused:
     "We could not confirm the security check. Please wait for it to finish, then send again.",
-  thanksTitle: (first: string) => `Thank you, ${first}.`,
+  thanksTitle: (first: string) => `We’ve got it, ${first}. Thank you.`,
   receivedDemo: "We have your demo request.",
   receivedEnquiry: "We have your enquiry.",
   reachVia: {
@@ -50,11 +55,14 @@ export const ENQUIRY_COPY = {
   purposeDemo: "to set it up.",
   purposeEnquiry: "to fill in the rest.",
   demoSteps: [
-    "We call to understand the wedding",
-    "We authorise your demo; you sign in with your mobile number",
-    "A 15–20 minute Zoom walkthrough, if you'd like one",
+    { title: "We call to understand the wedding" },
+    { title: "We open the demo for you", detail: "You sign in with your mobile number." },
+    { title: "We walk you through it", detail: "15 to 20 minutes on Zoom, if you’d like that." },
   ],
-  enquirySteps: ["We call to understand the wedding", "If you'd like a demo, we'll set it up"],
-  chat: "Chat with AMPM",
-  backHome: "Back to home",
+  enquirySteps: [
+    { title: "We call to understand the wedding" },
+    { title: "We set up a demo", detail: "Only if you’d like one." },
+  ],
+  destinations: "Look at destinations",
+  chat: "Message us now",
 } as const;

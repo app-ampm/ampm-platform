@@ -114,11 +114,9 @@ describe("the missing items", () => {
     });
     const where = (section: "venues" | "contact" | "property", field: string | null) =>
       missingItemWhere({ section, field, message: "" }, draft.sections);
-    expect(where("venues", "rows.0.seated.max")).toBe("Venues · Synthetic Lawn");
-    expect(where("venues", "rows.0.otherLayouts.0.max")).toBe(
-      "Venues · Synthetic Lawn · Classroom",
-    );
-    expect(where("contact", "contacts.0.name")).toBe("Contact for weddings and events · Contact 1");
+    expect(where("venues", "rows.0.seated.max")).toBe("Venues, Synthetic Lawn");
+    expect(where("venues", "rows.0.otherLayouts.0.max")).toBe("Venues, Synthetic Lawn, Classroom");
+    expect(where("contact", "contacts.0.name")).toBe("Contact for weddings and events, Contact 1");
     expect(where("property", "name")).toBe("Property and location");
     expect(where("venues", null)).toBe("Venues");
   });

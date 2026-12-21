@@ -9,7 +9,7 @@ const EXPANDED_RAIL_FROM = 1200;
 export interface WindowClass {
   /** 768 and wider: the layout draws the rail or the top navigation, and screens get no tab bar. */
   readonly isWide: boolean;
-  /** 1024 and wider: the desktop artboards (D, T); the client bar has room for the avatar. */
+  /** 1024 and wider: the desktop boards; the client bar has room for the avatar. */
   readonly isDesktop: boolean;
   /** 1200 and wider: the staff rail shows its labels. */
   readonly isRailExpanded: boolean;

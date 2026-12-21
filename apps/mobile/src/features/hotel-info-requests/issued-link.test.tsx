@@ -34,7 +34,9 @@ describe("IssuedLink", () => {
     expect(screen.getByTestId("issued-link-warning")).toBeOnTheScreen();
     expect(announce).toHaveBeenCalledTimes(1);
     expect(announce).toHaveBeenCalledWith(
-      expect.stringMatching(/^Shown only now\. Copy or share this link now: AMPM keeps no copy/),
+      expect.stringMatching(
+        /^You see this link only now\. Copy or share it before you close\. We keep no copy/,
+      ),
       { queue: true },
     );
     expect(JSON.stringify(announce.mock.calls)).not.toContain(ISSUED_URL);

@@ -55,7 +55,7 @@ export function usePlanForm(target: PlanFormTarget | null, onSaved: () => void):
       return;
     }
     const body = toPlanCreate(draft);
-    if (body) create.mutate(body, { onSuccess: done("Plan created as a draft") });
+    if (body) create.mutate(body, { onSuccess: done("Plan saved as a draft") });
   };
   const failure = [create.error, edit.error].find((error) => isAppError(error));
   return {

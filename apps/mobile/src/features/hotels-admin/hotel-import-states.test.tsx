@@ -1,3 +1,5 @@
+import { uiCopy } from "@ampm/ui";
+
 import { failure, offlineFetch, ok, TEST_API_BASE, type FetchFn } from "../../test/api";
 import { fireEvent, screen } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
@@ -41,7 +43,7 @@ describe("HotelImportScreen when /me fails", () => {
 
   it("says it is offline, with a retry, when the API cannot be reached", async () => {
     await renderWithApi(<HotelImportScreen />, offlineFetch);
-    expect(await screen.findByText("You are offline")).toBeOnTheScreen();
+    expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-import-none")).toBeNull();
   });
 });
@@ -54,10 +56,11 @@ describe("HotelImportScreen while a request is under way", () => {
     await fireEvent.press(screen.getByTestId("hotel-import-validate"));
     expect(screen.getByTestId("hotel-import-kind-rooms")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("hotel-import-kind-rooms"));
-    expect(screen.getByText("Hotels CSV columns")).toBeOnTheScreen();
+    expect(screen.getByText("Import hotels")).toBeOnTheScreen();
     held.answer();
-    expect(await screen.findByText("2 hotels to add or update")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-import-kind-rooms")).toBeEnabled();
-    expect(screen.getByText("Hotels CSV columns")).toBeOnTheScreen();
+    expect(await screen.findByText("Two hotels ready")).toBeOnTheScreen();
+    expect(screen.getByText("Import hotels")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("hotel-import-change"));
+    expect(await screen.findByTestId("hotel-import-kind-rooms")).toBeEnabled();
   });
 });

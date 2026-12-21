@@ -29,16 +29,24 @@ export interface SegmentProps {
 
 type PillProps = Pick<
   SegmentProps,
-  "option" | "selected" | "indicator" | "size" | "variant" | "testID"
+  "option" | "selected" | "indicator" | "size" | "variant" | "fullWidth" | "testID"
 >;
 
 /** The visible pill and its label; the pressable around it takes focus, hover and press. */
-function SegmentPill({ option, selected, indicator, size, variant, testID }: PillProps) {
+function SegmentPill({ option, selected, indicator, size, variant, fullWidth, testID }: PillProps) {
   const disabled = option.disabled === true;
   const { label, badge } = option;
   return (
     <View
-      className={segmentStyles({ size, variant, selected, indicator, disabled, nested: true })}
+      className={segmentStyles({
+        size,
+        variant,
+        selected,
+        indicator,
+        disabled,
+        fullWidth,
+        nested: true,
+      })}
       testID={testID ? `${testID}-pill` : undefined}
     >
       <Text
@@ -48,6 +56,7 @@ function SegmentPill({ option, selected, indicator, size, variant, testID }: Pil
         className={segmentLabelStyles({
           state: selected ? "selected" : disabled ? "disabled" : "default",
           variant,
+          size,
         })}
       >
         {badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge)}
@@ -88,7 +97,7 @@ export function Segment({
       aria-selected={pill.selected}
       aria-disabled={disabled}
       accessibilityLabel={
-        badge === undefined ? label : uiCopy.segmentedControl.spokenWithBadge(label, badge)
+        badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge)
       }
       {...space}
       onKeyUp={onKeyUp}
@@ -98,7 +107,7 @@ export function Segment({
       className={segmentTargetStyles({ size, disabled, fullWidth })}
       testID={pill.testID}
     >
-      <SegmentPill option={option} size={size} {...pill} />
+      <SegmentPill option={option} size={size} fullWidth={fullWidth} {...pill} />
     </Pressable>
   );
 }

@@ -8,16 +8,25 @@
  *
  * Colours become CSS variables holding RGB channels (`--color-brand: 221 184 97`) and the presets map
  * them as `rgb(var(--color-brand) / <alpha-value>)`, so `bg-brand/14` works with any step in
- * opacity.ts. Peacock Night is dark only: `:root` and `.dark:root` (the selector NativeWind's compiler
+ * opacity.ts. Festival Night is dark only: `:root` and `.dark:root` (the selector NativeWind's compiler
  * recognises for class dark mode) hold the same values, so the scheme switch changes nothing.
  */
 import { breakpoints } from "../src/breakpoints.ts";
-import { MIN_TEXT_CONTRAST, colors, contrastPairs } from "../src/colors.ts";
-import { backdropBlur, backdropSaturate, backgroundImage } from "../src/glass.ts";
+import {
+  MIN_TEXT_CONTRAST,
+  colors,
+  colourScopeSurfaces,
+  contrastPairs,
+  surfaceScopes,
+  type ColorName,
+  type Hex,
+  type SurfaceScope,
+  type SurfaceScopeName,
+} from "../src/colors.ts";
 import { layers } from "../src/layers.ts";
 import { duration, easing } from "../src/motion.ts";
 import { opacity } from "../src/opacity.ts";
-import { radii } from "../src/radii.ts";
+import { borderWidth, radii } from "../src/radii.ts";
 import { shadows } from "../src/shadows.ts";
 import { sizes, spacing } from "../src/spacing.ts";
 import {
@@ -44,9 +53,47 @@ export interface Outputs {
   readonly css: string;
 }
 
-/** Every pair in `contrastPairs`, in both schemes, against its own minimum (4.5:1 unless it says otherwise). */
+export interface MeasuredPair {
+  readonly scope: SurfaceScopeName;
+  readonly text: ColorName;
+  readonly on: ColorName;
+  readonly ratio: number;
+  readonly min: number;
+  readonly use: string;
+}
+
+/** Every pair each scope draws, measured with the scope's own values. */
+export function scopePairs(): MeasuredPair[] {
+  return (Object.entries(surfaceScopes) as [SurfaceScopeName, SurfaceScope][]).flatMap(
+    ([scope, overrides]) => {
+      const value = (name: ColorName): Hex => overrides[name] ?? colors[name].dark;
+      const isColour = scope !== "on-paper" && scope !== "on-night";
+      return contrastPairs
+        .filter((pair) => scope === "on-night" || !pair.nightOnly)
+        .filter((pair) => !isColour || colourScopeSurfaces.includes(pair.on))
+        .map((pair) => ({
+          scope,
+          text: pair.text,
+          on: pair.on,
+          ratio: contrast(value(pair.text), value(pair.on)),
+          min: pair.min ?? MIN_TEXT_CONTRAST,
+          use: pair.use,
+        }));
+    },
+  );
+}
+
+/**
+ * Every pair in `contrastPairs`, in both schemes and inside each surface scope, against its own minimum
+ * (4.5:1 unless it says otherwise).
+ */
 export function contrastFailures(): string[] {
-  const failures: string[] = [];
+  const failures: string[] = scopePairs()
+    .filter((pair) => pair.ratio < pair.min)
+    .map(
+      (pair) =>
+        `${pair.scope}: ${pair.text} on ${pair.on} is ${pair.ratio.toFixed(2)}:1, needs ${pair.min}:1 (${pair.use})`,
+    );
   for (const scheme of ["light", "dark"] as const) {
     for (const pair of contrastPairs) {
       const min = pair.min ?? MIN_TEXT_CONTRAST;
@@ -133,6 +180,7 @@ function theme(families: Record<string, readonly string[]>) {
     colors: presetColors(),
     spacing,
     borderRadius: radii,
+    borderWidth,
     fontFamily: families,
     fontSize,
     fontWeight,
@@ -153,9 +201,6 @@ function theme(families: Record<string, readonly string[]>) {
       minWidth: sizes,
       maxWidth: sizes,
       letterSpacing,
-      backdropBlur,
-      backdropSaturate,
-      backgroundImage,
     },
   };
 }
@@ -165,6 +210,17 @@ function variables(): Record<string, Record<string, string>> {
     [LIGHT_ROOT_SELECTOR]: colorVariables("light"),
     [DARK_ROOT_SELECTOR]: colorVariables("dark"),
   };
+}
+
+/** `.on-paper { --color-surface: …; }`: each scope re-points the variables for what it holds. */
+function scopeClasses(): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [scope, overrides] of Object.entries(surfaceScopes)) {
+    out[`.${scope}`] = Object.fromEntries(
+      Object.entries(overrides).map(([name, hex]) => [`--color-${name}`, channels(hex).join(" ")]),
+    );
+  }
+  return out;
 }
 
 const header =
@@ -180,14 +236,20 @@ function presetSource(): string {
     '"use strict";',
     'const plugin = require("tailwindcss/plugin");',
     "",
-    "/** The colour variables; Peacock Night is dark only, so both schemes hold the same values. */",
+    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
+    "",
+    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
+    `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
     "",
     '/** @type {import("tailwindcss").Config} */',
     "module.exports = {",
     '  darkMode: "class",',
     `  theme: ${json(theme(fontFamily))},`,
-    "  plugins: [plugin(({ addBase }) => addBase(variables))],",
+    "  plugins: [",
+    "    plugin(({ addBase }) => addBase(variables)),",
+    "    plugin(({ addComponents }) => addComponents(scopes)),",
+    "  ],",
     "};",
     "",
   ].join("\n");
@@ -199,8 +261,11 @@ function webPresetSource(): string {
     '"use strict";',
     'const plugin = require("tailwindcss/plugin");',
     "",
-    "/** The colour variables; Peacock Night is dark only, so both schemes hold the same values. */",
+    "/** The colour variables; Festival Night is dark only, so both schemes hold the same values. */",
     `const variables = ${JSON.stringify(variables(), null, 2)};`,
+    "",
+    "/** What a coloured surface changes for everything inside it (`on-paper bg-surface`). */",
+    `const scopes = ${JSON.stringify(scopeClasses(), null, 2)};`,
     "",
     "/** A weight family also sets its weight here: next/font serves one family for every weight. */",
     `const weightUtilities = ${JSON.stringify(WEB_WEIGHT_UTILITIES, null, 2)};`,
@@ -211,6 +276,7 @@ function webPresetSource(): string {
     `  theme: ${json(theme(webFontFamily()))},`,
     "  plugins: [",
     "    plugin(({ addBase }) => addBase(variables)),",
+    "    plugin(({ addComponents }) => addComponents(scopes)),",
     "    // The site is always the web: `web:` classes shared with packages/ui apply, as on Expo's web export.",
     '    plugin(({ addVariant }) => addVariant("web", "&")),',
     "    plugin(({ addUtilities }) => addUtilities(weightUtilities)),",
@@ -240,6 +306,7 @@ function cssSource(): string {
     header,
     block(LIGHT_ROOT_SELECTOR, root),
     block(DARK_ROOT_SELECTOR, colorVariables("dark")),
+    ...Object.entries(scopeClasses()).map(([selector, vars]) => block(selector, vars)),
     "",
   ].join("\n\n");
 }

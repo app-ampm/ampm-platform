@@ -1,0 +1,171 @@
+/*
+ * What each message AMPM sends is called, and when it goes out (Admin-Messages). The keys are the code's:
+ * a message is written once in the settings and sent by the code that names it. No fetching. A key with no
+ * entry still reads, from its own words.
+ */
+
+/** The groups the page sorts the messages into, in the order it shows them. */
+export const MESSAGE_AREAS = [
+  { area: "accounts", label: "Signing in" },
+  { area: "plans", label: "Plans" },
+  { area: "enquiries", label: "Hotel enquiries" },
+  { area: "leads", label: "Leads" },
+  { area: "hotels", label: "To hotels" },
+  { area: "system", label: "To the team" },
+] as const;
+export type MessageArea = (typeof MESSAGE_AREAS)[number]["area"];
+
+interface MessageMeta {
+  readonly name: string;
+  readonly when: string;
+}
+
+const MESSAGES: Readonly<Record<string, MessageMeta>> = {
+  "auth.client_otp": { name: "Sign-in code", when: "When a client signs in with their phone" },
+  "auth.new_device": { name: "New sign-in", when: "When an account is opened on a new device" },
+  "auth.password_reset": { name: "Password reset", when: "When someone forgets their password" },
+  "staff.invite": { name: "Invite to the team", when: "When you invite a colleague" },
+  "client.invite": { name: "Invite to a client", when: "When you invite a client to the app" },
+  "client_account.suspended": { name: "Account paused", when: "When a client’s account is paused" },
+  "client_account.reinstated": {
+    name: "Account open again",
+    when: "When a paused account is opened again",
+  },
+  "agreement.sent": { name: "Agreement to accept", when: "When an agreement is sent to a client" },
+  "chat.message": { name: "Reply in chat", when: "When you reply and the client is away" },
+  "subscription.activated": { name: "Plan started", when: "When a client’s plan starts" },
+  "subscription.expiring": { name: "Plan ends soon", when: "Some days before a plan ends" },
+  "subscription.expired": { name: "Plan ended", when: "When a plan ends" },
+  "subscription.suspended": { name: "Plan paused", when: "When a plan is paused" },
+  "subscription.resumed": { name: "Plan open again", when: "When a paused plan is opened again" },
+  "subscription.cancelled": { name: "Plan cancelled", when: "When a plan is cancelled" },
+  "subscription.extended": { name: "Plan extended", when: "When a plan’s end date moves later" },
+  "subscription.paid_after_cancel": {
+    name: "Payment for a cancelled plan",
+    when: "When money comes in after a plan was cancelled",
+  },
+  "enquiry.submitted": { name: "New hotel enquiry", when: "When a client sends an enquiry" },
+  "enquiry.assigned": { name: "Enquiry given to you", when: "When an enquiry is given to someone" },
+  "enquiry.opened_for_you": {
+    name: "Enquiry opened for a client",
+    when: "When you open an enquiry for a client",
+  },
+  "enquiry.status_changed": {
+    name: "Enquiry moved on",
+    when: "When an enquiry reaches its next step",
+  },
+  "enquiry.confirmed": { name: "Booking confirmed", when: "When a hotel booking is confirmed" },
+  "enquiry.proposal_accepted": { name: "Proposal accepted", when: "When a client says yes" },
+  "enquiry.proposal_declined": { name: "Proposal declined", when: "When a client says no" },
+  "enquiry.proposal_revision_requested": {
+    name: "Changes to a proposal",
+    when: "When a client asks for changes",
+  },
+  "proposal.shared": { name: "Proposal ready", when: "When a proposal is shared with a client" },
+  "proposal.comment_from_ampm": {
+    name: "Your comment on a proposal",
+    when: "When you write to a client about a proposal",
+  },
+  "proposal.comment_from_client": {
+    name: "Client’s comment on a proposal",
+    when: "When a client writes about a proposal",
+  },
+  "consultancy.milestone_overdue": {
+    name: "Booking step overdue",
+    when: "When a step of a booking passes its date",
+  },
+  "crm.enquiry_received": {
+    name: "New website enquiry",
+    when: "When someone writes on the website",
+  },
+  "crm.demo_requested": { name: "New demo request", when: "When someone asks for a demo" },
+  "crm.demo_granted": { name: "Demo ready", when: "When you open a demo for someone" },
+  "crm.demo_contact": { name: "Question from a demo", when: "When someone writes from the demo" },
+  "crm.hotel_assistance_demo": {
+    name: "Hotel help from a demo",
+    when: "When someone in the demo asks for hotel help",
+  },
+  "crm.access_help_received": {
+    name: "Help signing in",
+    when: "When someone asks for help signing in",
+  },
+  "crm.follow_up_due": { name: "Follow-up due", when: "When a follow-up with a lead is due" },
+  "hotel_form.code": { name: "Hotel form code", when: "When a hotel opens its form" },
+  "hotel_form.link": { name: "Hotel form link", when: "When you ask a hotel for its details" },
+  "hotel_form.reminder": { name: "Hotel form reminder", when: "When a hotel has not answered yet" },
+  "hotel_form.changes": { name: "Changes to a hotel form", when: "When you send a form back" },
+  "hotel_form.thanks": { name: "Hotel form accepted", when: "When you accept a hotel’s answers" },
+  "hotel_form.named_contact": {
+    name: "Named as a contact",
+    when: "When a hotel names someone as its contact",
+  },
+  "hotel_form.contact_changed": {
+    name: "Contact details changed",
+    when: "When a contact’s details are changed",
+  },
+  "hotels.rates_stale": { name: "Hotel rates out of date", when: "When hotel rates grow old" },
+  "system.disk_low": { name: "Server space is low", when: "When the server’s disk fills up" },
+  "system.disk_critical": {
+    name: "Server space has run out",
+    when: "When the server’s disk is almost full",
+  },
+  "system.hotel_form_digest": { name: "Hotel form, the day in brief", when: "Once a day" },
+  "system.hotel_form_submitted": {
+    name: "Hotel form sent in",
+    when: "When a hotel sends its form",
+  },
+  "system.hotel_form_correction": {
+    name: "Correction to a hotel form",
+    when: "When a hotel asks to correct its form",
+  },
+  "system.hotel_form_sms_cap": {
+    name: "Hotel form text limit",
+    when: "When the day’s limit of text messages is reached",
+  },
+};
+
+/** The copy of a message for a team: "Plan started, for sales". */
+const FOR_TEAM: Readonly<Record<string, string>> = { sales: "sales", finance: "finance" };
+
+function parts(key: string): { readonly base: string; readonly team: string | undefined } {
+  const team = FOR_TEAM[key.slice(key.lastIndexOf(".") + 1)];
+  return team ? { base: key.slice(0, key.lastIndexOf(".")), team } : { base: key, team: undefined };
+}
+
+/** A key as words, for one this list doesn't know: "booking.reminder" is "Booking reminder". */
+function inWords(key: string): string {
+  const words = key.replace(/[._-]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : key;
+}
+
+/** What a message is called: "Plan ends soon", or "Plan ends soon, for sales" for the team's own copy. */
+export function messageName(key: string): string {
+  const { base, team } = parts(key);
+  const name = MESSAGES[base]?.name ?? inWords(base);
+  return team ? `${name}, for ${team}` : name;
+}
+
+/** When it goes out: "When a proposal is shared with a client"; null for a key this list doesn't know. */
+export function messageWhen(key: string): string | null {
+  return MESSAGES[parts(key).base]?.when ?? null;
+}
+
+const AREA_OF_PREFIX: Readonly<Record<string, MessageArea>> = {
+  auth: "accounts",
+  staff: "accounts",
+  client: "accounts",
+  client_account: "accounts",
+  subscription: "plans",
+  enquiry: "enquiries",
+  proposal: "enquiries",
+  consultancy: "enquiries",
+  agreement: "enquiries",
+  chat: "enquiries",
+  crm: "leads",
+  hotel_form: "hotels",
+};
+
+/** The group a message belongs to; one with none of the known beginnings is the team's own. */
+export function messageArea(key: string): MessageArea {
+  return AREA_OF_PREFIX[key.split(".")[0] ?? ""] ?? "system";
+}

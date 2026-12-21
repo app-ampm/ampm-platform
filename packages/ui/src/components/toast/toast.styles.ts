@@ -9,11 +9,8 @@ export const toastViewportStyles =
 /** The card's width: the full gutter on a phone, at most 448 on a tablet or desktop. */
 export const toastFrameStyles = "w-full max-w-md";
 
-/**
- * The card on its glass (base recipe, a phone card's radius 22). No stroke accent and no shadow: the
- * icon carries the tone.
- */
-export const toastStyles = "rounded-lg py-3 pl-4 pr-1";
+/** The card: paper, radius 22, no outline and no shadow. The icon carries the tone. */
+export const toastStyles = "on-paper rounded-lg bg-surface py-3 pl-4 pr-1";
 
 /** The card's row, the part that fades in: the tone icon, the text, and the dismiss button at the end. */
 export const toastRowStyles = "flex flex-row items-start gap-3";

@@ -1,6 +1,14 @@
 import type { Href } from "expo-router";
 
-import { clockTime, relativeDay, type NotificationView } from "@ampm/core";
+import {
+  capitalised,
+  clockTime,
+  countWord,
+  formatShortDay,
+  relativeDay,
+  type NotificationView,
+} from "@ampm/core";
+import type { IconName } from "@ampm/ui";
 
 import { staffNoticeCopy } from "./staff-notices.format";
 
@@ -22,7 +30,7 @@ type NoticeTemplate = (entityId: string | null) => NoticeCopy;
  */
 const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   "enquiry.status_changed": (entityId) => ({
-    title: "Your hotel request has an update",
+    title: "News about your enquiry",
     body: "Open it to see where it stands.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
@@ -37,8 +45,8 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     href: entityId ? `/portal/proposals/${entityId}` : "/portal/requests",
   }),
   "enquiry.opened_for_you": (entityId) => ({
-    title: "AMPM opened a hotel request for you",
-    body: "Open it to see the details and follow it.",
+    title: "AMPM asked a hotel for you",
+    body: "Open it to see where it stands.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "proposal.comment_from_ampm": (entityId) => ({
@@ -48,47 +56,47 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   }),
   "visit.proposed": (entityId) => ({
     title: "A hotel visit is planned for you",
-    body: "Open your request to see the day. AMPM will confirm it with you.",
+    body: "Open your enquiry to see the day. AMPM will confirm it with you.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "visit.confirmed": (entityId) => ({
     title: "Your hotel visit is confirmed",
-    body: "Open your request to see the day.",
+    body: "Open your enquiry to see the day.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "visit.moved": (entityId) => ({
     title: "Your hotel visit has a new day",
-    body: "Open your request to see it.",
+    body: "Open your enquiry to see it.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "visit.cancelled": (entityId) => ({
     title: "Your hotel visit was cancelled",
-    body: "Open your request to see where it stands.",
+    body: "Open your enquiry to see where it stands.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "visit.reminder": (entityId) => ({
     title: "Your hotel visit is coming up",
-    body: "Open your request to see the day.",
+    body: "Open your enquiry to see the day.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "booking.step_added": (entityId) => ({
     title: "Your booking has new steps",
-    body: "Open your request to see each one and when it is due.",
+    body: "Open your enquiry to see each one and when it is due.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "booking.step_done": (entityId) => ({
     title: "A step of your booking is done",
-    body: "Open your request to see what is left.",
+    body: "Open your enquiry to see what is left.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "booking.step_due_soon": (entityId) => ({
     title: "A step of your booking is due soon",
-    body: "Open your request to see which one and when.",
+    body: "Open your enquiry to see which one and when.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
   }),
   "agreement.sent": () => ({
     title: "AMPM sent you an agreement",
-    body: "It is with your hotel requests, waiting for your acceptance.",
+    body: "It’s with your enquiries, waiting for your yes.",
     href: "/portal/requests",
   }),
   "subscription.activated": () => ({
@@ -118,7 +126,7 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   }),
   "subscription.cancelled": () => ({
     title: "Your plan was cancelled",
-    body: "Your saved hotels and requests are kept. Talk to AMPM to start a new plan.",
+    body: "Your saved hotels and enquiries are kept. Talk to AMPM to start a new plan.",
     href: "/portal",
   }),
   "subscription.extended": () => ({
@@ -135,7 +143,7 @@ const UNKNOWN_NOTICE: NoticeCopy = { title: "A notice from AMPM", body: null, hr
  * The words and the link of one notice, a client's or the team's (their keys never overlap).
  *
  * @example
- * noticeCopy(notice).title; // "Your hotel request has an update"
+ * noticeCopy(notice).title; // "News about your enquiry"
  */
 export function noticeCopy(notice: Pick<NotificationView, "templateKey" | "entityId">): NoticeCopy {
   const { templateKey, entityId } = notice;
@@ -149,33 +157,53 @@ export function isUnread(notice: NotificationView): boolean {
   return notice.status !== "read";
 }
 
-/** The time of day a notice arrived, on the 24-hour clock of the device: "18:02". */
-export function noticeTime(createdAt: string): string {
-  return clockTime(createdAt);
+/** When it came: the time today, the day before that ("4 Nov"). */
+export function noticeTime(createdAt: string, now: Date): string {
+  return relativeDay(createdAt, now) === "Today"
+    ? clockTime(createdAt)
+    : formatShortDay(createdAt, now);
 }
 
-/** One day's notices, newest first, under the day's name. */
-export interface NoticeDay {
-  readonly label: string;
-  readonly notices: readonly NotificationView[];
+/** What a notice is about, from the first word of its key: "proposal.shared" is about a proposal. */
+const ICONS: Readonly<Record<string, IconName>> = {
+  enquiry: "hotel",
+  proposal: "file",
+  agreement: "handshake",
+  visit: "calendar-check",
+  booking: "list-checks",
+  subscription: "wallet",
+  crm: "users",
+  lead: "user-plus",
+  hotel: "hotel",
+  payment: "rupee",
+};
+
+/** The icon on a notice's tile; a bell for one the app has no picture for. */
+export function noticeIcon(templateKey: string): IconName {
+  return ICONS[templateKey.split(".")[0] ?? ""] ?? "bell";
+}
+
+/** The notices still to see, and the ones already seen. */
+export interface NoticeGroups {
+  readonly unseen: readonly NotificationView[];
+  readonly earlier: readonly NotificationView[];
 }
 
 /**
- * The inbox grouped by day (CP-39), keeping the API's newest-first order.
+ * The inbox as App-Notifications reads it: what the person has not seen first, then the rest, each in the
+ * API's newest-first order.
  *
  * @example
- * groupNoticesByDay(items, new Date()); // [{ label: "Today", notices: [...] }, ...]
+ * groupNotices(items).unseen.length; // 3
  */
-export function groupNoticesByDay(
-  notices: readonly NotificationView[],
-  now: Date,
-): readonly NoticeDay[] {
-  const days: { label: string; notices: NotificationView[] }[] = [];
-  for (const notice of notices) {
-    const label = relativeDay(notice.createdAt, now);
-    const last = days[days.length - 1];
-    if (last && last.label === label) last.notices.push(notice);
-    else days.push({ label, notices: [notice] });
-  }
-  return days;
+export function groupNotices(notices: readonly NotificationView[]): NoticeGroups {
+  return {
+    unseen: notices.filter(isUnread),
+    earlier: notices.filter((notice) => !isUnread(notice)),
+  };
+}
+
+/** "Three you haven’t seen", "One you haven’t seen". */
+export function unseenTitle(count: number): string {
+  return `${capitalised(countWord(count))} you haven’t seen`;
 }

@@ -1,5 +1,5 @@
 import type { HotelImportKind } from "@ampm/core";
-import { SegmentedControl, Stack, Text } from "@ampm/ui";
+import { SegmentedControl, Stack, Text, useLayoutAt } from "@ampm/ui";
 
 import { IMPORT_KIND_COPY, isImportKind } from "./hotel-import.kinds";
 
@@ -14,7 +14,7 @@ export interface ImportKindPickerProps {
 
 /**
  * What the file imports (TW-25): Hotels, Rooms, Venues or Rates, as pill segments spanning the column;
- * only the kinds the staff member's grants allow. Changing it locks Import until the file is validated as the
+ * only the kinds the staff member's grants allow. Changing it means the file is checked again as the
  * new kind; while a request is under way the other kinds are disabled, the chosen one still shown.
  *
  *   <ImportKindPicker kinds={kinds} value={kind} onChange={changeKind} disabled={pending} />
@@ -25,10 +25,12 @@ export function ImportKindPicker({
   onChange,
   disabled = false,
 }: ImportKindPickerProps) {
+  // Four choices share a phone's width only at the smaller size.
+  const isRoomy = useLayoutAt("md");
   return (
     <Stack gap={2}>
-      <Text variant="eyebrow" tone="muted">
-        What to import
+      <Text variant="label" tone="muted">
+        What is in the file?
       </Text>
       <SegmentedControl
         options={kinds.map((kind) => ({
@@ -41,7 +43,8 @@ export function ImportKindPicker({
           if (isImportKind(next)) onChange(next);
         }}
         fullWidth
-        accessibilityLabel="What to import"
+        size={isRoomy ? "md" : "sm"}
+        accessibilityLabel="What is in the file?"
         testID="hotel-import-kind"
       />
     </Stack>

@@ -20,9 +20,10 @@ import { LoadingStep } from "../loading-step";
 import { ReverifyPage, ReverifyPanel, reverifyOf, useFocusAfterPanel } from "../reverify-panel";
 import { useHeldStatuses } from "../sections/use-held-sections";
 import { StepShell } from "../step-shell";
+import { MissingPanel } from "./missing-panel";
 import { REVIEW_COPY as COPY } from "./review-copy";
 import { ReviewDeclarations, SUBMIT_ID } from "./review-declarations";
-import { ChangedNotice, ColleagueWarning, MissingPanel } from "./review-notices";
+import { ChangedNotice, ColleagueWarning } from "./review-notices";
 import { colleagueSavesOf, incompleteSectionsOf, missingItemsOf } from "./review.form";
 import { useReviewSnapshot } from "./use-review-snapshot";
 import { useReviewSubmit } from "./use-review-submit";
@@ -65,7 +66,7 @@ function Review({
 }) {
   const { flow, siteKey } = site;
   const identity = reverifyOf(flow);
-  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_SUBMIT_ACTION });
+  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_SUBMIT_ACTION, theme: "light" });
   const { shown: draft, submit, changed, showLatest } = useReviewState(site, latest, botCheck);
   // Changes made in a section and not saved yet: the summary does not show them (review fix F2).
   const pending = useHeldStatuses(site.sections);
@@ -75,14 +76,7 @@ function Review({
   const apiOpenedAt = openedAt + flow.draft.clockSkewMs;
   useFocusAfterPanel(identity !== null, BACK_AFTER_PANEL, REVIEW_HEADING_ID);
   return (
-    <StepShell
-      headingId={REVIEW_HEADING_ID}
-      eyebrow={COPY.eyebrow}
-      title={COPY.title}
-      emphasis={COPY.emphasis}
-      lead={COPY.lead}
-      width="form"
-    >
+    <StepShell headingId={REVIEW_HEADING_ID} title={COPY.title} lead={COPY.lead} layout="page">
       {identity ? <ReverifyPanel flow={flow} identity={identity} siteKey={siteKey} /> : null}
       <ChangedNotice changed={changed} onShowLatest={showLatest} />
       <ColleagueWarning saves={colleagueSavesOf(draft, apiOpenedAt)} />
@@ -93,7 +87,12 @@ function Review({
       />
       <AnswersSummary draft={draft} canEdit changed={changed} pending={pending} />
       <ReviewDeclarations submit={submit} botCheck={botCheck} sections={draft.sections} />
-      <ButtonLink href={HOTEL_FORM_ROUTES.overview} variant="secondary" size="lg">
+      <ButtonLink
+        href={HOTEL_FORM_ROUTES.overview}
+        variant="ghost"
+        size="lg"
+        className="self-stretch md:self-start"
+      >
         {COPY.back}
       </ButtonLink>
     </StepShell>
@@ -115,8 +114,8 @@ function useLeaveWhenLocked(site: HotelFormSite): boolean {
 }
 
 /**
- * HF-06, Review and submit (D-190 §5; plan §4.4 and §8), once signed in: a colleague's change while the
- * page was open, a colleague's recent save, what is still needed, the answers with Edit links (the draft as
+ * HF-06, the check before sending (D-190 §5; plan §4.4 and §8; Hotel-4-Review), once signed in: a colleague's change while the
+ * page was open, a colleague's recent save, what is still needed, the answers with Change links (the draft as
  * the page opened with it, each section with changes not saved yet marked), 7.4 and 7.5, Turnstile and
  * Submit. While the draft loads, skeleton; when it could not load, why, with Try again; a refused session
  * asks for a new code in place (the page itself when there is nothing yet to keep). A request that no
@@ -134,12 +133,7 @@ export function ReviewScreen({ site }: { readonly site: HotelFormSite }) {
   if (identity) return <ReverifyPage flow={flow} identity={identity} siteKey={siteKey} />;
   if (flow.draft.error)
     return (
-      <StepShell
-        headingId={REVIEW_HEADING_ID}
-        title={COPY.title}
-        emphasis={COPY.emphasis}
-        lead={COPY.failed}
-      >
+      <StepShell headingId={REVIEW_HEADING_ID} title={COPY.title} lead={COPY.failed}>
         <FormNotice notice={{ message: flow.draft.error, retryAt: null, isReload: false }} />
         <FormButton onClick={flow.draft.retry}>{HOTEL_FORM_COPY.errors.retry}</FormButton>
       </StepShell>

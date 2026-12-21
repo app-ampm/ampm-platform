@@ -7,12 +7,12 @@ import { useToast } from "@ampm/ui";
 import { destinationLabel } from "./hotels.format";
 
 export interface SavedHotelRemoval {
-  /** Takes the hotel off the shortlist; a failure is reported with a toast. */
+  /** Takes the hotel off the saved hotels; a failure is reported with a toast. */
   readonly remove: () => void;
   readonly removing: boolean;
 }
 
-/** Removing a shortlist entry, shared by the phone row and the desktop column. */
+/** Removing a saved hotel from its card. */
 export function useSavedHotelRemoval(item: SavedHotelView): SavedHotelRemoval {
   const toast = useToast();
   const unsave = useUnsaveHotel(item.hotel.id);
@@ -25,7 +25,7 @@ export function useSavedHotelRemoval(item: SavedHotelView): SavedHotelRemoval {
 }
 
 export interface SavedNoteEditor {
-  /** The shortlist entry whose note is (or was last) being edited; kept while the sheet closes. */
+  /** The saved hotel whose note is (or was last) being edited; kept while the sheet closes. */
   readonly entryId: string | null;
   readonly open: boolean;
   readonly start: (entryId: string) => void;
@@ -33,9 +33,8 @@ export interface SavedNoteEditor {
 }
 
 /**
- * Which entry's note sheet is open. The screen holds it above the phone list / desktop grid switch, so
- * crossing 1024 (which swaps those trees) keeps the sheet and its draft. Closing keeps the entry, so the
- * sheet can play its exit before it empties.
+ * Which entry's note sheet is open. The screen holds it, so the sheet and its draft outlive the
+ * card. Closing keeps the entry, so the sheet can play its exit before it empties.
  */
 export function useSavedNoteEditor(): SavedNoteEditor {
   const [state, setState] = useState<{ readonly entryId: string | null; readonly open: boolean }>({

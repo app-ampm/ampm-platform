@@ -14,7 +14,7 @@ import { SECTION_TITLES } from "./sections-copy";
  */
 export function SectionLinks({ sections }: { readonly sections: readonly HotelFormSectionKey[] }) {
   return (
-    <ul className="flex flex-col">
+    <ul className="flex flex-col md:flex-row md:flex-wrap md:gap-x-6">
       {sections.map((key) => (
         <li key={key}>
           <Link

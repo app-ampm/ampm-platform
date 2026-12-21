@@ -1,5 +1,6 @@
 import type * as ReactModule from "react";
 
+import { setToday } from "../../test/clock";
 import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { FinanceScreen } from "./finance-screen";
 import { fakeFinanceApi, NISHA_ID, renderWithApi } from "./finance.test-utils";
@@ -32,15 +33,18 @@ async function resizeTo(width: number): Promise<void> {
 }
 
 const row = (name: RegExp) => screen.getByRole("button", { name });
+const stackedPlans = () =>
+  within(screen.getByTestId("finance-subscriptions")).queryByTestId("data-table-stacked");
 const reportAsks = (asked: readonly string[]) =>
   asked.filter((path) => path.startsWith("/crm/reports/subscriptions"));
 
-describe("FinanceScreen (TW-80 on T11, D-128)", () => {
+describe("FinanceScreen (Admin-Payments, TW-80, D-128)", () => {
   beforeEach(() => {
     mockWindow.width = 1440;
+    setToday("2026-11-16T06:00:00.000Z");
   });
 
-  it("gives Finance the awaiting queue beside its payments, the oldest picked for Record payment", async () => {
+  it("gives Finance what is not paid yet, then what has come in, the oldest picked to record", async () => {
     const api = fakeFinanceApi({ roles: ["FA"] });
     await renderWithApi(<FinanceScreen />, api.fetch);
     expect(await screen.findByText("Prasad & Partner")).toBeOnTheScreen();
@@ -52,18 +56,18 @@ describe("FinanceScreen (TW-80 on T11, D-128)", () => {
     expect(await within(payments).findByText("Meera & Dev")).toBeOnTheScreen();
     expect(within(payments).getByText("Ref UTR-9001")).toBeOnTheScreen();
     expect(
-      within(screen.getByTestId("finance-header")).getByText("Record payment"),
+      within(screen.getByTestId("finance-header")).getByText("Record a payment"),
     ).toBeOnTheScreen();
   });
 
-  it("records against the picked subscription, naming it, and the queue and payments refresh", async () => {
+  it("records against the picked plan, naming it, and both tables refresh", async () => {
     const api = fakeFinanceApi({ roles: ["FA"] });
     await renderWithApi(<FinanceScreen />, api.fetch);
     await fireEvent.press(await screen.findByRole("button", { name: /^Nisha & Arjun/ }));
     expect(row(/^Nisha & Arjun/)).toBeSelected();
     await fireEvent.press(screen.getByTestId("finance-record-payment"));
     expect(await screen.findByTestId("record-payment-subject")).toHaveTextContent(
-      "Nisha & Arjun · Hotel Discovery · ₹50,000",
+      "Nisha & Arjun, Hotel Discovery, ₹50,000",
     );
     await fireEvent.changeText(screen.getByTestId("payment-reference"), "NEFT-0002");
     await fireEvent.press(screen.getByTestId("record-payment-submit"));
@@ -71,7 +75,7 @@ describe("FinanceScreen (TW-80 on T11, D-128)", () => {
     expect(api.recorded).toEqual([
       { subscriptionId: NISHA_ID, body: expect.objectContaining({ reference: "NEFT-0002" }) },
     ]);
-    // The report and the ledger are asked again: Nisha leaves the queue, her payment heads the panel.
+    // The report and the ledger are asked again: Nisha leaves the first table and heads the second.
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: /^Nisha & Arjun/ })).toBeNull(),
     );
@@ -88,22 +92,23 @@ describe("FinanceScreen (TW-80 on T11, D-128)", () => {
     expect(screen.getByTestId("finance-record-payment")).toBeOnTheScreen();
   });
 
-  it("lists the active subscriptions with their term, with nothing to record", async () => {
+  it("lists the open plans with when they end, and nothing to record", async () => {
     const api = fakeFinanceApi({ roles: ["FA"] });
     await renderWithApi(<FinanceScreen />, api.fetch);
     await screen.findByText("Prasad & Partner");
-    await fireEvent.press(screen.getByRole("tab", { name: "Active" }));
-    // Meera & Dev is in the payments panel too, so wait for her row's term in the table itself.
-    expect(await screen.findByText("15 DEC 2026")).toBeOnTheScreen();
-    expect(within(screen.getByTestId("finance-table")).getByText("Meera & Dev")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("finance-tab-active"));
+    // Meera & Dev is among the payments too, so read her row in the table itself.
+    const plans = within(screen.getByTestId("finance-subscriptions"));
+    expect(await plans.findByText("Meera & Dev")).toBeOnTheScreen();
+    expect(plans.getByText("15 Dec")).toBeOnTheScreen();
     expect(reportAsks(api.asked).at(-1)).toContain("status=active");
     expect(screen.queryByTestId("finance-record-payment")).toBeNull();
   });
 
-  it("says when nothing awaits payment, and has nothing for Record payment to act on", async () => {
+  it("says when everyone has paid, with nothing for Record a payment to act on", async () => {
     const api = fakeFinanceApi({ roles: ["FA"], awaiting: [] });
     await renderWithApi(<FinanceScreen />, api.fetch);
-    expect(await screen.findByText("Nothing awaiting payment")).toBeOnTheScreen();
+    expect(await screen.findByText("Everyone has paid")).toBeOnTheScreen();
     expect(screen.getByTestId("finance-record-payment")).toBeDisabled();
   });
 
@@ -128,14 +133,14 @@ describe("FinanceScreen (TW-80 on T11, D-128)", () => {
     expect(screen.queryByTestId("finance-record-payment")).toBeNull();
   });
 
-  it("stacks on a phone, the payments after the table, and keeps the pick across 1024", async () => {
+  it("stacks the rows on a phone, and keeps the pick when the window widens", async () => {
     mockWindow.width = 390;
     const api = fakeFinanceApi({ roles: ["SA"] });
     await renderWithApi(<FinanceScreen />, api.fetch);
     await fireEvent.press(await screen.findByRole("button", { name: /^Nisha & Arjun/ }));
-    expect(screen.getByTestId("data-table-stacked")).toBeOnTheScreen();
+    expect(stackedPlans()).toBeOnTheScreen();
     await resizeTo(1440);
-    expect(screen.queryByTestId("data-table-stacked")).toBeNull();
+    expect(stackedPlans()).toBeNull();
     expect(row(/^Nisha & Arjun/)).toBeSelected();
     expect(row(/^Prasad & Partner/)).not.toBeSelected();
     await fireEvent.press(screen.getByTestId("finance-record-payment"));

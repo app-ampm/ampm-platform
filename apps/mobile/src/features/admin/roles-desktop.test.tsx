@@ -11,7 +11,7 @@ import {
 } from "./admin.test-utils";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
 }));
 
 /**
@@ -57,15 +57,33 @@ const custom = roleViewFixture({
   ],
 });
 
+const planner = roleViewFixture({
+  roleKey: "project_manager",
+  name: "Wedding Project Manager",
+  capabilities: [
+    capabilityViewFixture({
+      id: "projects.wedding_projects.read:assigned",
+      module: "projects",
+      resource: "wedding_projects",
+    }),
+    capabilityViewFixture({
+      id: "vendors.vendor_proposals_internal_cost.read:all",
+      module: "vendors",
+      resource: "vendor_proposals_internal_cost",
+      scope: "all",
+    }),
+  ],
+});
+
 async function renderRoles(): Promise<void> {
   await renderWithApi(
     <RolesScreen />,
-    routedFetch({ "/admin/roles/assignable": () => ok([roleViewFixture(), custom]) }),
+    routedFetch({ "/admin/roles/assignable": () => ok([planner, custom]) }),
   );
 }
 
 async function pickConfigEditor(): Promise<void> {
-  await fireEvent.press(await screen.findByLabelText(/Config editor, custom role/));
+  await fireEvent.press(await screen.findByLabelText(/Config editor, made by your team/));
 }
 
 /** The role's sheet is open: its content is on screen. */
@@ -75,64 +93,65 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("RolesScreen from 1024 (T12)", () => {
-  it("opens the picked role in the 300 side column instead of a sheet", async () => {
+describe("RolesScreen from 1280", () => {
+  it("sets every role against the eight things people ask about, with a key under it", async () => {
     await renderRoles();
-    expect(await screen.findByTestId("role-side-panel-empty")).toBeOnTheScreen();
-    await pickConfigEditor();
-    const panel = screen.getByTestId("role-side-panel");
-    expect(panel.parent?.props.className).toContain("w-72");
-    expect(within(panel).getByRole("header", { name: "Config editor" })).toBeOnTheScreen();
-    expect(within(panel).getByText("Update — Configuration")).toBeOnTheScreen();
-    expect(within(panel).getByTestId("role-manage-edit")).toBeOnTheScreen();
-    expect(sheetOpen()).toBe(false);
-    // The table says which role the column shows: its row is the current one, the others are not.
-    expect(screen.getByLabelText(/Config editor, custom role/)).toHaveProp("aria-current", "true");
-    expect(screen.getAllByTestId("data-table-selected-mark")).toHaveLength(1);
+    const table = await screen.findByTestId("roles-table");
+    for (const header of [
+      "Role",
+      "Leads",
+      "Hotels",
+      "Weddings",
+      "Guests",
+      "Vendors",
+      "Money",
+      "Hotel cost",
+      "Vendor cost",
+    ]) {
+      expect(within(table).getByText(header)).toBeOnTheScreen();
+    }
+    const row = within(within(table).getByLabelText(/^Wedding Project Manager,/));
+    expect(row.getByText("Theirs")).toBeOnTheScreen();
+    // What we pay is a plain yes, marked in gold.
+    expect(row.getByText("Yes")).toBeOnTheScreen();
+    expect(row.getAllByText("No")).toHaveLength(6);
+    const legend = within(screen.getByTestId("roles-legend"));
+    expect(legend.getByText("Sees what we pay")).toBeOnTheScreen();
   });
 
-  it("clears the pick from the side column's close", async () => {
-    await renderRoles();
-    await pickConfigEditor();
-    await fireEvent.press(screen.getByRole("button", { name: "Close Config editor" }));
-    expect(screen.queryByTestId("role-side-panel")).toBeNull();
-    expect(screen.queryByTestId("data-table-selected-mark")).toBeNull();
-    expect(screen.getByTestId("role-side-panel-empty")).toBeOnTheScreen();
-  });
-
-  it("puts New role above the table, leaving the header's right to the section strip", async () => {
-    await renderRoles();
-    await screen.findByLabelText(/Config editor, custom role/);
-    expect(screen.getAllByTestId("role-new")).toHaveLength(1);
-    expect(screen.getByRole("tab", { name: "Roles" })).toBeSelected();
-  });
-});
-
-describe("RolesScreen below 1024", () => {
-  it("opens the picked role on a sheet, with no side column", async () => {
-    mockWindow.width = 768;
+  it("opens a role from its row, and closes it again", async () => {
     await renderRoles();
     await pickConfigEditor();
     expect(sheetOpen()).toBe(true);
-    expect(screen.queryByTestId("role-side-panel")).toBeNull();
-    expect(screen.queryByTestId("role-side-panel-empty")).toBeNull();
+    expect(screen.getByTestId("role-manage-edit")).toBeOnTheScreen();
+    await fireEvent.press(screen.getAllByRole("button", { name: "Close" })[0]!);
+    expect(sheetOpen()).toBe(false);
+  });
+
+  it("keeps the one Add a role in the header", async () => {
+    await renderRoles();
+    await screen.findByLabelText(/Config editor, made by your team/);
+    expect(screen.getAllByTestId("role-new")).toHaveLength(1);
   });
 });
 
-describe("RolesScreen across 1024", () => {
-  it("keeps the picked role open in whichever form fits", async () => {
+describe("RolesScreen below 1280", () => {
+  it("reads each role in words instead of the table", async () => {
+    mockWindow.width = 1024;
+    await renderRoles();
+    expect(await screen.findByText("Reads: vendor cost. Theirs: weddings.")).toBeOnTheScreen();
+    expect(screen.getByText("None of the eight main areas")).toBeOnTheScreen();
+    expect(screen.queryByTestId("roles-legend")).toBeNull();
+  });
+
+  it("keeps the picked role open when the window changes size", async () => {
     await renderRoles();
     await pickConfigEditor();
-    expect(screen.getByTestId("role-side-panel")).toBeOnTheScreen();
     await resizeTo(390);
     expect(sheetOpen()).toBe(true);
-    expect(
-      within(screen.getByTestId("role-detail-content")).getByText("Update — Configuration"),
-    ).toBeOnTheScreen();
     await resizeTo(1440);
-    expect(sheetOpen()).toBe(false);
     expect(
-      within(screen.getByTestId("role-side-panel")).getByText("Update — Configuration"),
+      within(screen.getByTestId("role-detail-content")).getByText("Settings and history"),
     ).toBeOnTheScreen();
   });
 });

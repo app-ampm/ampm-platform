@@ -66,7 +66,13 @@ const NOT_RECIPES: ReadonlySet<string> = new Set([
   "cn",
   "variants",
   "initialsOf",
-  "glassRecipes",
+  "chipInk",
+  "iconOutlines",
+  "archPath",
+  "garland",
+  "PLACE_SCENES",
+  "WEDDING_SCENES",
+  "sceneFor",
   "DEFAULT_TONE",
   "SINGLE_WEIGHT_VARIANTS",
   "statValueSize",
@@ -121,7 +127,7 @@ describe("@ampm/ui/styles", () => {
         "lib/cn.ts",
         "lib/variants.ts",
         "components/button/button.styles.ts",
-        "components/glass-panel/glass-panel.styles.ts",
+        "lib/surface-styles.ts",
         "components/text/text.styles.ts",
       ]),
     );
@@ -146,7 +152,6 @@ describe("@ampm/ui/styles", () => {
     expect(Object.keys(styles)).toEqual(
       expect.arrayContaining([
         "textStyles",
-        "glassStyles",
         "focusRingStyles",
         "buttonStyles",
         "buttonLabelStyles",
@@ -166,7 +171,7 @@ describe("@ampm/ui/styles", () => {
       ]),
     );
     expect(styles.buttonStyles({ variant: "primary" })).toContain("bg-brand");
-    expect(styles.cardStyles({ tone: "gold" })).toContain("bg-brand/14");
-    expect(styles.chipTextStyles({ tone: "success" })).toContain("text-highlight-ink");
+    expect(styles.cardStyles({ tone: "gold" })).toContain("on-gold bg-surface");
+    expect(styles.chipTextStyles({ tone: "success" })).toContain("text-highlight-deep-ink");
   });
 });

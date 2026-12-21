@@ -1,9 +1,9 @@
 import { uiCopy } from "@ampm/ui";
 
-import { act, fireEvent, screen } from "../../test/render";
+import { act, fireEvent, screen, waitFor } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { requestSummaryFixture } from "../hotel-info-requests/info-requests.test-utils";
-import { HotelsListScreen, requestsLabel } from "./hotels-list-screen";
+import { HotelsListScreen } from "./hotels-list-screen";
 import {
   destinationListItemFixture,
   failure,
@@ -53,12 +53,18 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
+/** Opens the More sheet, which holds the page's other tasks and pages. */
+const openMore = async (): Promise<void> => {
+  await fireEvent.press(await screen.findByTestId("hotels-more"));
+  await screen.findByTestId("hotel-destinations-link");
+};
+
 describe("HotelsListScreen", () => {
-  it("lists hotels and opens one's photos from its row", async () => {
+  it("lists hotels and opens one's page from its row", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch());
     await fireEvent.press(await screen.findByLabelText(/The Lakeside Palace, active/));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/hotels-admin/[hotelId]",
+      pathname: "/hotels-admin/[hotelId]/details",
       params: { hotelId: HOTEL_ID },
     });
   });
@@ -66,18 +72,44 @@ describe("HotelsListScreen", () => {
   it("loads the next page from the footer, appends it, and hides the footer at the end", async () => {
     await renderWithApi(<HotelsListScreen />, pagedHotelsFetch());
     expect(await screen.findByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
-    expect(screen.getByText("Hotels · 1+")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId("hotels-load-more"));
     expect(await screen.findByLabelText(/The Desert Fort, active/)).toBeOnTheScreen();
     expect(screen.getByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
-    expect(screen.getByText("Hotels · 2")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotels-load-more")).toBeNull();
   });
 
   it("offers no next page when the catalogue fits in one", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch());
-    expect(await screen.findByText("Hotels · 1")).toBeOnTheScreen();
+    expect(await screen.findByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
     expect(screen.queryByTestId("hotels-load-more")).toBeNull();
+  });
+
+  it("counts the hotels of every place in its title, and says in how many places", async () => {
+    const fetchImpl = routedFetch({
+      "/hotels-admin/hotels": () => ok({ items: [hotelStaffViewFixture()], nextCursor: null }),
+      "/hotels-admin/destinations": () =>
+        ok({
+          items: [
+            destinationListItemFixture({ hotelCount: 120 }),
+            destinationListItemFixture({ id: SECOND_HOTEL_ID, name: "Goa", hotelCount: 80 }),
+          ],
+        }),
+      "/me": () => ok(staffMeFixture(["HT"])),
+    });
+    await renderWithApi(<HotelsListScreen />, fetchImpl);
+    expect(await screen.findByText("200 hotels")).toBeOnTheScreen();
+    expect(screen.getByText(/In 2 destinations/)).toBeOnTheScreen();
+  });
+
+  it("asks the API for the words typed in the search", async () => {
+    const asked: string[] = [];
+    const fetchImpl: FetchFn = (input, init) => {
+      asked.push(String(input));
+      return hotelsFetch()(input, init);
+    };
+    await renderWithApi(<HotelsListScreen />, fetchImpl);
+    await fireEvent.changeText(await screen.findByTestId("hotels-search"), "lake");
+    await waitFor(() => expect(asked.some((url) => url.includes("q=lake"))).toBe(true));
   });
 
   it("says when there are no hotels", async () => {
@@ -91,13 +123,14 @@ describe("HotelsListScreen", () => {
     expect(await screen.findByTestId("hotel-profile-submit")).toBeOnTheScreen();
   });
 
-  it("navigates to the destinations from the header", async () => {
+  it("opens the destinations from More", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch());
-    await fireEvent.press(await screen.findByTestId("hotel-destinations-link"));
+    await openMore();
+    await fireEvent.press(screen.getByTestId("hotel-destinations-link"));
     expect(mockPush).toHaveBeenCalledWith("/hotels-admin/destinations");
   });
 
-  it("sends the Hotel team from an empty New hotel form to Destinations, closing the form", async () => {
+  it("sends the Hotel team from an empty Add a hotel form to Destinations, closing the form", async () => {
     const noDestinations = routedFetch({
       "/hotels-admin/hotels": () => ok({ items: [], nextCursor: null }),
       "/hotels-admin/destinations": () => ok({ items: [] }),
@@ -116,8 +149,9 @@ describe("HotelsListScreen", () => {
     expect(mockPush).toHaveBeenCalledWith("/hotels-admin/import");
   });
 
-  it("links the Hotel team to every client's saved hotels from the header", async () => {
+  it("links the Hotel team to every client's saved hotels from More", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch());
+    await openMore();
     await fireEvent.press(await screen.findByTestId("hotels-saved-by-clients-link"));
     expect(mockPush).toHaveBeenCalledWith("/leads/saved-hotels");
   });
@@ -126,6 +160,7 @@ describe("HotelsListScreen", () => {
     // A Project Manager's saved-hotels grant is scoped to assigned weddings, which this route has none of.
     await renderWithApi(<HotelsListScreen />, hotelsFetch(undefined, ["PM"]));
     expect(await screen.findByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
+    await openMore();
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(screen.getByTestId("hotel-import-link")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotels-saved-by-clients-link")).toBeNull();
@@ -144,7 +179,7 @@ describe("HotelsListScreen", () => {
       <HotelsListScreen />,
       routedFetch({ "/hotels-admin/hotels": () => failure("unauthenticated", 401) }),
     );
-    expect(await screen.findByText("Sign in to view the hotel catalogue")).toBeOnTheScreen();
+    expect(await screen.findByText("Sign in to view the hotels")).toBeOnTheScreen();
   });
 });
 
@@ -166,52 +201,49 @@ function requestsFetch(roles: Roles, waiting: Record<string, number> = {}): Fetc
   };
 }
 
-describe("HotelsListScreen: information requests (D-188 §7)", () => {
-  it("counts the requests to review on the way to TW-99, and opens it", async () => {
+describe("HotelsListScreen: hotel forms (D-188 §7)", () => {
+  it("counts the forms to read under its title, and opens them from More", async () => {
     await renderWithApi(
       <HotelsListScreen />,
       requestsFetch(["HT"], { submitted: 2, in_review: 1 }),
     );
-    expect(await screen.findByText("Requests · 3 to review")).toBeOnTheScreen();
+    expect(await screen.findByText(/3 hotel forms to read/)).toBeOnTheScreen();
+    await openMore();
     await fireEvent.press(screen.getByTestId("hotel-requests-link"));
     expect(mockPush).toHaveBeenCalledWith("/hotels-admin/requests");
   });
 
-  it("opens Invite a new hotel beside the one gold New hotel", async () => {
+  it("sends a new hotel a form from More, and says nothing of forms while none waits", async () => {
     await renderWithApi(<HotelsListScreen />, requestsFetch(["HT"]));
-    expect(await screen.findByText("Requests · 0 to review")).toBeOnTheScreen();
+    await openMore();
+    expect(screen.queryByText(/forms to read/)).toBeNull();
     await fireEvent.press(screen.getByTestId("hotel-invite"));
     expect(await screen.findByTestId("invite-hotel-submit")).toBeOnTheScreen();
   });
 
-  it("opens Request updates with the loaded hotels to choose from (Slice 14)", async () => {
+  it("asks hotels for updates with the loaded hotels to choose from (Slice 14)", async () => {
     await renderWithApi(<HotelsListScreen />, requestsFetch(["HT"]));
     expect(await screen.findByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("hotel-request-updates"));
+    await openMore();
+    await fireEvent.press(await screen.findByTestId("hotel-request-updates"));
     expect(await screen.findByTestId("request-updates-submit")).toBeOnTheScreen();
     expect(screen.getByRole("checkbox", { name: "The Lakeside Palace" })).toBeOnTheScreen();
   });
 
-  it("lets a Sales Manager follow the requests but invite no hotel", async () => {
+  it("lets a Sales Manager follow the forms but send none", async () => {
     await renderWithApi(<HotelsListScreen />, requestsFetch(["SM"]));
+    await openMore();
     expect(await screen.findByTestId("hotel-requests-link")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-invite")).toBeNull();
     expect(screen.queryByTestId("hotel-request-updates")).toBeNull();
   });
 
-  it("offers Finance neither, which may not read requests", async () => {
+  it("offers Finance neither, which may not read forms", async () => {
     await renderWithApi(<HotelsListScreen />, requestsFetch(["FA"]));
     expect(await screen.findByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
+    await openMore();
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(screen.queryByTestId("hotel-requests-link")).toBeNull();
     expect(screen.queryByTestId("hotel-invite")).toBeNull();
-  });
-});
-
-describe("requestsLabel", () => {
-  it("names the count waiting for review, with a + past a page, and nothing before it loads", () => {
-    expect(requestsLabel(undefined)).toBe("Requests");
-    expect(requestsLabel({ count: 0, isCapped: false })).toBe("Requests · 0 to review");
-    expect(requestsLabel({ count: 200, isCapped: true })).toBe("Requests · 200+ to review");
   });
 });

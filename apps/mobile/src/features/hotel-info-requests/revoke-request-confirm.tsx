@@ -22,11 +22,11 @@ function useRevoke(open: boolean, request: HotelInfoRequestFullView, onClose: ()
     }
   }
   const onSuccess = (): void => {
-    toast.show({ title: `${request.reference} revoked`, tone: "success" });
+    toast.show({ title: `${request.reference} was stopped`, tone: "success" });
     onClose();
   };
   const onError = (refused: unknown): void => {
-    const { message } = refusalOf(refused, "Could not revoke the request");
+    const { message } = refusalOf(refused, "Could not stop it");
     setError(message);
     toast.show({ title: message, tone: "danger" });
   };
@@ -65,18 +65,18 @@ export function RevokeRequestConfirm({ open, request, onClose }: RevokeRequestCo
     <ConfirmSheet
       open={open}
       onClose={onClose}
-      title={`Revoke ${request.reference}?`}
-      description="Its link stops working at once, for everyone who has it. This cannot be undone: a new request starts again."
-      confirmLabel="Revoke request"
+      title="Stop this form?"
+      description="The link stops working at once, for everyone who has it. You can’t undo this. A new form starts from the beginning."
+      confirmLabel="Stop it"
       destructive
       loading={state.pending}
       onConfirm={state.confirm}
       testID="revoke-request"
     >
       <Input
-        label="Reason"
+        label="Why"
         required
-        helpText="Kept on the request's record."
+        helpText="Only the team sees this."
         value={state.reason}
         onChangeText={state.change}
         errorText={state.error}

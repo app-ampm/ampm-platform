@@ -118,7 +118,7 @@ describe("a draft read again under the review page", () => {
       expect(roomsCard()).toContain("40");
       expect(roomsCard()).not.toContain("44");
       expect(roomsCard()).toContain("Changed by a colleague");
-      expect(announced(page.host)).toContain("A colleague changed Rooms while you were reviewing");
+      expect(announced(page.host)).toContain("A colleague changed Rooms while you were checking");
       expect(buttonNamed(page.host, "Show the latest answers")).toBeTruthy();
       await declare(page.host);
       await pressSubmit(page.host);

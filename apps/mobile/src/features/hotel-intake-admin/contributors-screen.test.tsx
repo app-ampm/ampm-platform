@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { ContributorsScreen } from "./contributors-screen";
 import {
   CONTRIBUTOR_ID,
@@ -12,7 +12,7 @@ import {
 /* The Super Admin's contributor tool (Slice 14d, D-201). Synthetic data only. */
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
 }));
 
 const BASE = `/admin/hotel-intake/contributors`;
@@ -58,23 +58,25 @@ function contributorsApi(calls: Call[]): FetchFn {
 
 async function findAsha(calls: Call[]): Promise<void> {
   await renderWithApi(<ContributorsScreen />, contributorsApi(calls));
-  expect(screen.getByText("Find a contributor")).toBeOnTheScreen();
+  expect(screen.getByText("Find someone")).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByLabelText("Name or mobile"), "As");
   await fireEvent.press(await screen.findByLabelText(/^Asha Rao, Front office manager/));
-  expect(await screen.findByText("Contributor")).toBeOnTheScreen();
+  const sheet = within(await screen.findByTestId("contributor-detail-content"));
+  expect(sheet.getByText("+919876543210")).toBeOnTheScreen();
+  expect(sheet.getByText("On the form")).toBeOnTheScreen();
 }
 
 describe("ContributorsScreen", () => {
-  it("asks nothing below two characters, then finds and corrects a contributor", async () => {
+  it("asks nothing below two letters, then finds someone and puts their details right", async () => {
     const calls: Call[] = [];
     await renderWithApi(<ContributorsScreen />, contributorsApi(calls));
     await fireEvent.changeText(screen.getByLabelText("Name or mobile"), "A");
-    expect(screen.getByText("Find a contributor")).toBeOnTheScreen();
+    expect(screen.getByText("Find someone")).toBeOnTheScreen();
     expect(calls).toEqual([]);
     await fireEvent.changeText(screen.getByLabelText("Name or mobile"), "As");
     await fireEvent.press(await screen.findByLabelText(/^Asha Rao, Front office manager/));
     await fireEvent.press(await screen.findByTestId("contributor-correct"));
-    await fireEvent.changeText(await screen.findByLabelText("Designation"), "General manager");
+    await fireEvent.changeText(await screen.findByLabelText("Job"), "General manager");
     await fireEvent.press(screen.getByTestId("contributor-correct-submit"));
     await waitFor(() =>
       expect(calls.find((call) => call.method === "PATCH")).toEqual({
@@ -83,10 +85,11 @@ describe("ContributorsScreen", () => {
         body: { designation: "General manager" },
       }),
     );
+    expect(await screen.findByText("Details saved")).toBeOnTheScreen();
     expect(await screen.findByText("General manager")).toBeOnTheScreen();
   });
 
-  it("will not save a correction that changes nothing", async () => {
+  it("won't save when nothing has changed", async () => {
     const calls: Call[] = [];
     await findAsha(calls);
     await fireEvent.press(screen.getByTestId("contributor-correct"));
@@ -95,7 +98,7 @@ describe("ContributorsScreen", () => {
     expect(calls.filter((call) => call.method === "PATCH")).toEqual([]);
   });
 
-  it("masks a contributor only with a reason, then shows them masked with only Export left", async () => {
+  it("clears someone only with a reason, and then leaves only the download", async () => {
     const calls: Call[] = [];
     await findAsha(calls);
     await fireEvent.press(screen.getByTestId("contributor-mask"));
@@ -113,7 +116,7 @@ describe("ContributorsScreen", () => {
         body: { reason: "Asked by email to be removed" },
       }),
     );
-    expect(await screen.findByText("Masked contributor")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Details cleared" })).toBeOnTheScreen();
     expect(screen.getByTestId("contributor-export")).toBeOnTheScreen();
     expect(screen.queryByTestId("contributor-mask")).toBeNull();
   });

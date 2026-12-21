@@ -1,18 +1,25 @@
 import { noticeEmailPath, STAFF_NOTICES } from "@ampm/core";
 
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
-import { groupNoticesByDay, isUnread, noticeCopy, noticeTime } from "./notices.format";
+import {
+  groupNotices,
+  isUnread,
+  noticeCopy,
+  noticeIcon,
+  noticeTime,
+  unseenTitle,
+} from "./notices.format";
 
 describe("noticeCopy", () => {
-  it("opens the request a status change is about", () => {
+  it("opens the enquiry a status change is about", () => {
     expect(noticeCopy(notice())).toEqual({
-      title: "Your hotel request has an update",
+      title: "News about your enquiry",
       body: "Open it to see where it stands.",
       href: `/portal/requests/${ENQUIRY_ID}`,
     });
   });
 
-  it("leads an agreement to the requests and a plan notice to discovery or home", () => {
+  it("leads an agreement to the enquiries and a plan notice to discovery or home", () => {
     const agreement = notice({ templateKey: "agreement.sent", entityType: "service_agreement" });
     expect(noticeCopy(agreement).href).toBe("/portal/requests");
     expect(noticeCopy(notice({ templateKey: "subscription.activated" })).href).toBe("/hotels");
@@ -41,14 +48,14 @@ describe("noticeCopy", () => {
     });
   });
 
-  it("opens the request AMPM opened for the client (D-229)", () => {
+  it("opens the enquiry AMPM opened for the client (D-229)", () => {
     const opened = notice({
       templateKey: "enquiry.opened_for_you",
       entityType: "hotel_enquiry",
       entityId: "018f0000-0000-7000-8000-0000000000e1",
     });
     expect(noticeCopy(opened)).toMatchObject({
-      title: "AMPM opened a hotel request for you",
+      title: "AMPM asked a hotel for you",
       href: "/portal/requests/018f0000-0000-7000-8000-0000000000e1",
     });
   });
@@ -97,30 +104,46 @@ describe("isUnread and noticeTime", () => {
     expect(isUnread(notice({ status: "read" }))).toBe(false);
   });
 
-  it("gives the 24-hour time, and nothing for a bad value", () => {
-    const local = new Date(2026, 11, 16, 7, 5).toISOString();
-    expect(noticeTime(local)).toBe("07:05");
-    expect(noticeTime("not a date")).toBe("");
+  it("gives the time today and the day before that", () => {
+    const now = new Date(2026, 11, 16, 12, 0);
+    const at = (day: number, month = 11) => new Date(2026, month, day, 7, 5).toISOString();
+    expect(noticeTime(at(16), now)).toBe("07:05");
+    expect(noticeTime(at(15), now)).toBe("15 Dec");
+    expect(noticeTime(at(4, 10), now)).toBe("4 Nov");
   });
 });
 
-describe("groupNoticesByDay", () => {
-  const now = new Date(2026, 11, 16, 12, 0);
-  const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
-
-  it("names today and yesterday, dates the rest, and keeps the newest-first order", () => {
+describe("the inbox's groups", () => {
+  it("puts what was not seen first, each in the order it came", () => {
     const items = [
-      notice({ id: "a", createdAt: at(16, 10) }),
-      notice({ id: "b", createdAt: at(16, 8) }),
-      notice({ id: "c", createdAt: at(15, 20) }),
-      notice({ id: "d", createdAt: at(12, 9) }),
+      notice({ id: "a", status: "read" }),
+      notice({ id: "b" }),
+      notice({ id: "c", status: "read" }),
+      notice({ id: "d", status: "sent" }),
     ];
-    const days = groupNoticesByDay(items, now);
-    expect(days.map((day) => day.label)).toEqual(["Today", "Yesterday", "12 Dec 2026"]);
-    expect(days[0]?.notices.map((n) => n.id)).toEqual(["a", "b"]);
+    const { unseen, earlier } = groupNotices(items);
+    expect(unseen.map(({ id }) => id)).toEqual(["b", "d"]);
+    expect(earlier.map(({ id }) => id)).toEqual(["a", "c"]);
+    expect(groupNotices([])).toEqual({ unseen: [], earlier: [] });
   });
 
-  it("is empty for no notices", () => {
-    expect(groupNoticesByDay([], now)).toEqual([]);
+  it("counts them in words", () => {
+    expect([1, 3, 12].map(unseenTitle)).toEqual([
+      "One you haven’t seen",
+      "Three you haven’t seen",
+      "12 you haven’t seen",
+    ]);
+  });
+});
+
+describe("noticeIcon", () => {
+  it("shows what a notice is about, and a bell for one it has no picture for", () => {
+    expect(noticeIcon("enquiry.status_changed")).toBe("hotel");
+    expect(noticeIcon("proposal.shared")).toBe("file");
+    expect(noticeIcon("agreement.sent")).toBe("handshake");
+    expect(noticeIcon("visit.confirmed")).toBe("calendar-check");
+    expect(noticeIcon("booking.step_added")).toBe("list-checks");
+    expect(noticeIcon("subscription.expiring")).toBe("wallet");
+    expect(noticeIcon("something.else")).toBe("bell");
   });
 });

@@ -45,7 +45,7 @@ async function renderNew(captured: Captured): Promise<void> {
 }
 
 describe("ContactEditSheet", () => {
-  it("adds a contact: marks it primary, lower-cases the email and saves the phone in E.164", async () => {
+  it("adds a contact: marks them the person to ask first, lower-cases the email and saves the phone in E.164", async () => {
     const captured: Captured = {};
     await renderNew(captured);
     await fireEvent.changeText(await screen.findByTestId("contact-name"), "Asha Rao");
@@ -64,11 +64,9 @@ describe("ContactEditSheet", () => {
     });
   });
 
-  it("says making a contact primary replaces the current one", async () => {
+  it("says only one person at a hotel is asked first", async () => {
     await renderNew({});
-    expect(
-      await screen.findByText("Making this the primary contact replaces the current one"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Only one person at a hotel is asked first")).toBeOnTheScreen();
   });
 
   it("shows why a phone is refused as it is typed, and blocks the save on it", async () => {
@@ -103,7 +101,7 @@ describe("ContactEditSheet", () => {
     expect(screen.getByText("Saved as 12345 678 ext 9")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("contact-role"), "General Manager");
     await fireEvent.press(screen.getByTestId("contact-edit-submit"));
-    expect(await screen.findByText("Contact updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Contact saved")).toBeOnTheScreen();
     expect(captured.updated).toEqual({ roleTitle: "General Manager" });
   });
 
@@ -120,7 +118,7 @@ describe("ContactEditSheet", () => {
     );
     await fireEvent.changeText(await screen.findByTestId("contact-phone"), "+91 12345 67802");
     await fireEvent.press(screen.getByTestId("contact-edit-submit"));
-    expect(await screen.findByText("Contact updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Contact saved")).toBeOnTheScreen();
     expect(captured.updated).toEqual({ phone: "+911234567802" });
   });
 });

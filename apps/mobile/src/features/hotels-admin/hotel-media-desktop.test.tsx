@@ -75,10 +75,10 @@ beforeEach(() => {
 });
 
 describe("HotelMediaScreen across 768 and 1024", () => {
-  it("tiles the media four across from 1024, three from 768, and keeps rows on a phone", async () => {
+  it("tiles the photos three across from 768, and keeps rows on a phone", async () => {
     await renderManager();
     expect(await screen.findByTestId(`media-tile-${idOf(1)}`)).toBeOnTheScreen();
-    expect(gridRows()).toBe(1);
+    expect(gridRows()).toBe(2);
     await resizeTo(768);
     expect(gridRows()).toBe(2);
     await resizeTo(390);
@@ -86,19 +86,19 @@ describe("HotelMediaScreen across 768 and 1024", () => {
     expect(screen.getByTestId(`media-row-${idOf(1)}`)).toBeOnTheScreen();
   });
 
-  it("gives each tile the photo's name, chips, and its own edit and delete", async () => {
+  it("gives each tile the photo's name, chips, and its own edit and remove", async () => {
     await renderManager();
     const tile = await screen.findByTestId(`media-tile-${idOf(2)}`);
     expect(within(tile).getByText("Photo 2")).toBeOnTheScreen();
-    expect(within(tile).getByText("Scanning")).toBeOnTheScreen();
+    expect(within(tile).getByText("Being checked")).toBeOnTheScreen();
     expect(within(tile).getByRole("button", { name: "Edit Photo 2" })).toBeOnTheScreen();
-    expect(within(tile).getByRole("button", { name: "Delete Photo 2" })).toBeOnTheScreen();
+    expect(within(tile).getByRole("button", { name: "Remove Photo 2" })).toBeOnTheScreen();
   });
 
-  it("sits under the hotel's record header, with Media the selected tab", async () => {
+  it("sits under the hotel's record header, with Photos the selected tab", async () => {
     await renderManager();
     expect(await screen.findByRole("header", { name: "The Lakeside Palace" })).toBeOnTheScreen();
-    expect(screen.getByRole("tab", { name: "Media" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Photos" })).toBeSelected();
     expect(screen.queryByTestId("hotel-details-link")).toBeNull();
     expect(screen.queryByTestId("hotel-rates-link")).toBeNull();
   });

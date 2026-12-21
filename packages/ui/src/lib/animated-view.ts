@@ -11,6 +11,6 @@ cssInterop(Animated.View, { className: "style" });
  * Animated.View that takes `className` like View does. Use it whenever an animated view carries
  * classes; the animated values stay in `style`.
  *
- *   <AnimatedView className="absolute inset-0 bg-primary/5" style={{ opacity }} />
+ *   <AnimatedView className="absolute inset-0 bg-primary/8" style={{ opacity }} />
  */
 export const AnimatedView: typeof Animated.View = Animated.View;

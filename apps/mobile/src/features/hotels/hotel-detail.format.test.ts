@@ -59,10 +59,10 @@ const photo = (id: string, subjectId: string | null): MediaGalleryItem => ({
 describe("rooms and venues in the hotel's units", () => {
   it("counts a room category in its noun and leads with the published sq ft", () => {
     const cottage = { ...ROOM, unitType: "cottage" as const, sizeSqft: 484 };
-    expect(roomMetaLine(cottage)).toBe("8 cottages · Sleeps 3 · 484 sq ft (45 m²)");
+    expect(roomMetaLine(cottage)).toBe("8 cottages, sleeps 3, 484 sq ft (45 m²)");
     expect(
       roomKindLine({ ...cottage, viewLabel: "Garden view", bedConfiguration: "Twin beds" }),
-    ).toBe("Cottage · Garden view · Twin beds");
+    ).toBe("Cottage, Garden view, Twin beds");
     expect(roomKindLine(ROOM)).toBe("");
   });
 
@@ -101,7 +101,7 @@ describe("getting there and food", () => {
     };
     expect(accessLines(access)).toEqual([
       { label: "Locality", text: "Synthetic Ghat, Udaipur, Rajasthan 313001" },
-      { label: "Airport", text: "Synthetic Airport · 22.5 km · 40 min drive" },
+      { label: "Airport", text: "Synthetic Airport, 22.5 km, 40 min drive" },
       { label: "City centre", text: "10 min drive" },
     ]);
     expect(accessLines(NO_ACCESS)).toEqual([]);
@@ -129,7 +129,9 @@ describe("the map link, the verification and the photo groups", () => {
   });
 
   it("dates the verification, and says nothing when never verified", () => {
-    expect(profileVerifiedLabel("2026-12-01T06:30:00.000Z")).toMatch(/^Verified on .+ by AMPM$/);
+    expect(profileVerifiedLabel("2026-12-01T06:30:00.000Z")).toBe(
+      "Details checked by AMPM on 1 Dec 2026",
+    );
     expect(profileVerifiedLabel(null)).toBeNull();
   });
 

@@ -15,7 +15,7 @@ describe("ProposalDocumentControls (CP-10, D-228)", () => {
   it("asks for the document on a draft and offers to attach it", async () => {
     await renderWithApi(<ProposalDocumentControls proposal={proposalFixture()} />, {});
     expect(
-      screen.getByText("Attach the proposal document (PDF, JPEG or PNG) before you share it."),
+      screen.getByText("Attach the proposal document (PDF, JPEG or PNG) before you send it."),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Attach document" })).toBeOnTheScreen();
   });

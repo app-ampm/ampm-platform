@@ -21,11 +21,12 @@ export const PORTAL_PAYMENTS_QUERY_KEY = ["crm", "portal", "payments"] as const;
  * const plan = usePortalPlan();
  * if (plan.data?.renewable) showRenew();
  */
-export function usePortalPlan() {
+export function usePortalPlan({ enabled = true }: { readonly enabled?: boolean } = {}) {
   const api = useApiClient();
   return useQuery<PortalPlan>({
     queryKey: PORTAL_PLAN_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/crm/portal/plan", portalPlan, signal),
+    enabled,
   });
 }
 

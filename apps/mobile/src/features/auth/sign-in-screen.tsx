@@ -2,11 +2,10 @@ import { useState } from "react";
 
 import { useDemoSignIn, useDevLogin } from "@ampm/api-client";
 import { isAppError, type DevLoginResponse } from "@ampm/core";
-import { SignInLayout, Text } from "@ampm/ui";
+import { SignInLayout } from "@ampm/ui";
 
 import { DevSignInShortcuts } from "./dev-sign-in-shortcuts";
-import { ClientAccessCard } from "./mobile-otp-sign-in";
-import { SignInHero } from "./sign-in-hero";
+import { accessHeading, ClientAccessForm } from "./mobile-otp-sign-in";
 import { useClientAccess } from "./use-client-access";
 import { useStartSession } from "./use-start-session";
 
@@ -48,13 +47,12 @@ function useDevSignIn() {
 }
 
 /**
- * Development sign-in for the demo. The glass card is the client's: a Sign in / Sign up switch, the
- * mobile (and, to sign up, a name first), then the one-time code shown on screen. Under it, "Explore
- * the demo" enters the seeded demo prospect (P-7) via `/auth/dev-login/demo`, and one tap on a seeded
- * staff or client account exchanges its email for a local token via `/auth/dev-login`. All of it is
- * refused outside a local, non-production config; the production sign-in is AMPM's own
- * (`AmpmSignInScreen`), with no sign-up.
- * P1 on a phone, one centred card from 768, D1's split from 1024.
+ * Development sign-in for the demo. The form is the client's: a Sign in / Sign up switch, the mobile
+ * (and, to sign up, a name first), then the one-time code shown on screen. Under it, "Explore the demo"
+ * enters the seeded demo prospect (P-7) via `/auth/dev-login/demo`, and one tap on a seeded staff or
+ * client account exchanges its email for a local token via `/auth/dev-login`. All of it is refused
+ * outside a local, non-production config; the production sign-in is AMPM's own (`AmpmSignInScreen`),
+ * with no sign-up.
  */
 export function SignInScreen() {
   const session = useDevSignIn();
@@ -62,16 +60,11 @@ export function SignInScreen() {
   return (
     <SignInLayout
       testID="sign-in"
-      brand={<Text variant="wordmark">AMPM</Text>}
-      hero={
-        <SignInHero
-          headline={access.mode}
-          subtitle="Sign in or sign up with your mobile and a one-time code."
-        />
-      }
-      card={<ClientAccessCard access={access} />}
+      audience="client"
+      {...accessHeading(access)}
       aside={<DevSignInShortcuts {...session} />}
-      footer="Demo build · codes appear on screen, no SMS"
-    />
+    >
+      <ClientAccessForm access={access} />
+    </SignInLayout>
   );
 }

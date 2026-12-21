@@ -6,9 +6,8 @@ import { useStaffDestinations } from "@ampm/api-client";
 import type { DestinationListItemView } from "@ampm/core";
 import {
   Button,
-  Card,
-  DataTable,
   EmptyState,
+  Grid,
   QueryErrorState,
   Screen,
   ScreenHeader,
@@ -16,56 +15,98 @@ import {
   Stack,
 } from "@ampm/ui";
 
+import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
+import { DestinationCard } from "./destination-card";
 import { DestinationEditSheet } from "./destination-edit-sheet";
-import { destinationRowSummary } from "./destinations.format";
-import { useDestinationColumns } from "./destinations-table.columns";
+import { destinationsTitle, onWebsiteNote, searchDestinations } from "./destinations.format";
 import { useDestinationPermissions } from "./use-destination-permissions";
 
+type Row = DestinationListItemView;
 /** The sheet's state: shut, adding a destination (null), or editing one. */
 type Editing = { readonly open: false } | { readonly open: true; readonly destination: Row | null };
-type Row = DestinationListItemView;
 
-function DestinationsLoading() {
+/** Two rows of four, as the board opens; the rest come with "Show 6 more". */
+const FIRST_CARDS = 8;
+
+/** Four across beside the full menu, three on a small desktop, two on a tablet, one on a phone. */
+function PlaceGrid({
+  children,
+  testID,
+}: {
+  readonly children: ReactNode;
+  readonly testID: string;
+}) {
+  const { isRailExpanded } = useWindowClass();
   return (
-    <Stack gap={2} testID="destinations-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
+    <Grid columns={{ base: 1, md: 2, lg: isRailExpanded ? 4 : 3 }} gap={4} testID={testID}>
+      {children}
+    </Grid>
   );
 }
 
-/** The destinations in T4's table on a glass panel; a row opens its editor for a role that may edit. */
-function DestinationsTable({
-  destinations,
-  onOpen,
-}: {
-  readonly destinations: readonly Row[];
-  readonly onOpen: ((destination: Row) => void) | undefined;
-}) {
-  const columns = useDestinationColumns();
+function DestinationsLoading() {
   return (
-    <Card padding="sm" className="lg:px-6" testID="destinations-table">
-      <DataTable
-        columns={columns}
-        rows={destinations}
-        keyExtractor={(destination) => destination.id}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={destinationRowSummary}
+    <PlaceGrid testID="destinations-loading">
+      <Skeleton className="h-72 w-full rounded-2xl" />
+      <Skeleton className="h-72 w-full rounded-2xl" />
+      <Skeleton className="h-72 w-full rounded-2xl" />
+      <Skeleton className="h-72 w-full rounded-2xl" />
+    </PlaceGrid>
+  );
+}
+
+interface PlacesProps {
+  readonly destinations: readonly Row[];
+  readonly words: string;
+  readonly onOpen: ((destination: Row) => void) | undefined;
+}
+
+/** The places' cards: the first eight, then the rest on request; a search shows every match. */
+function Places({ destinations, words, onOpen }: PlacesProps) {
+  const [showsAll, setShowsAll] = useState(false);
+  const found = searchDestinations(destinations, words);
+  if (found.length === 0) {
+    return (
+      <EmptyState
+        title="No place matches"
+        description="Try fewer letters, or the state’s name."
+        testID="destinations-none-match"
       />
-    </Card>
+    );
+  }
+  const shown = showsAll || words !== "" ? found : found.slice(0, FIRST_CARDS);
+  return (
+    <Stack gap={5}>
+      <PlaceGrid testID="destinations-grid">
+        {shown.map((destination) => (
+          <DestinationCard key={destination.id} destination={destination} onOpen={onOpen} />
+        ))}
+      </PlaceGrid>
+      {shown.length < found.length ? (
+        <Button
+          variant="night"
+          onPress={() => setShowsAll(true)}
+          className="self-center"
+          testID="destinations-show-more"
+        >
+          {`Show ${found.length - shown.length} more`}
+        </Button>
+      ) : null}
+    </Stack>
   );
 }
 
 interface BodyProps {
   readonly destinations: UseQueryResult<Row[]>;
+  readonly words: string;
   readonly onAdd: (() => void) | undefined;
   readonly onOpen: ((destination: Row) => void) | undefined;
 }
 
-function DestinationsBody({ destinations, onAdd, onOpen }: BodyProps) {
+function DestinationsBody({ destinations, words, onAdd, onOpen }: BodyProps) {
   const goToSignIn = useGoToSignIn();
   if (destinations.isPending) return <DestinationsLoading />;
   if (destinations.isError) {
@@ -84,38 +125,61 @@ function DestinationsBody({ destinations, onAdd, onOpen }: BodyProps) {
   if (destinations.data.length === 0) {
     return (
       <EmptyState
-        icon="map-pin"
         title="No destinations yet"
-        description="Destinations group the catalogue by place. Add one, then file hotels under it."
-        action={onAdd ? { label: "Add a destination", onPress: onAdd } : undefined}
+        description="Every hotel belongs to a place. Add the first one, then its hotels."
+        action={onAdd ? { label: "Add a place", onPress: onAdd } : undefined}
         testID="destinations-empty"
       />
     );
   }
-  return <DestinationsTable destinations={destinations.data} onOpen={onOpen} />;
+  return <Places destinations={destinations.data} words={words} onOpen={onOpen} />;
 }
 
-/**
- * The page's header (T4): back to the hotel catalogue (or there, when opened straight from a link), and
- * the gold New destination for a role that may add one.
- */
-function DestinationsHeader({ onAdd }: { readonly onAdd: (() => void) | undefined }) {
+interface HeaderProps {
+  readonly destinations: readonly Row[] | undefined;
+  readonly onSearch: (words: string) => void;
+  readonly onAdd: (() => void) | undefined;
+}
+
+/** The count, how many the website lists, the search, and the gold Add a place for a role that may. */
+function DestinationsHeader({ destinations, onSearch, onAdd }: HeaderProps) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
-  return (
-    <ScreenHeader
-      eyebrow="Hotels"
-      title="Destinations"
-      onBack={() => (canGoBack ? router.back() : router.replace("/hotels-admin"))}
-      backLabel="Back to the hotel catalogue"
-      actions={
-        onAdd ? (
-          <Button variant="primary" size="sm" icon="plus" onPress={onAdd} testID="destination-new">
-            New destination
-          </Button>
-        ) : undefined
-      }
+  const { isDesktop, isRailExpanded } = useWindowClass();
+  const search = (
+    <SearchField
+      label="Search places"
+      onSearch={onSearch}
+      className={isDesktop ? "w-72" : undefined}
+      testID="destinations-search"
     />
+  );
+  return (
+    <Stack gap={4}>
+      <ScreenHeader
+        title={destinationsTitle(destinations)}
+        subtitle={onWebsiteNote(destinations)}
+        // The full menu lists the hotels above this page, so only narrower windows need the way back.
+        onBack={
+          isRailExpanded
+            ? undefined
+            : () => (canGoBack ? router.back() : router.replace("/hotels-admin"))
+        }
+        backLabel="Back to hotels"
+        actions={
+          <>
+            {isDesktop ? search : null}
+            {/* With no place yet, the empty page's one button adds the first. */}
+            {onAdd && destinations?.length !== 0 ? (
+              <Button icon="plus" onPress={onAdd} testID="destination-new">
+                Add a place
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+      {isDesktop ? null : search}
+    </Stack>
   );
 }
 
@@ -124,23 +188,30 @@ export interface DestinationsScreenProps {
 }
 
 /**
- * The destination catalogue (TW-20, in T4's frame): every place a hotel can be filed under, with its
- * status, web address, place, website flag and how many hotels it holds. The Hotel team and Super Admin
- * add one with "New destination" and edit one from its row; every other role reads. Gated server-side.
+ * The places a hotel can be filed under (Admin-Destinations, TW-20): a picture card each, with how many
+ * hotels it has and whether the website lists it. The Hotel team and Super Admin add one, edit one from its
+ * card and switch it on or off the website; every other role reads. Gated server-side.
  *
  *   <DestinationsScreen tabBar={<AppTabBar />} />
  */
 export function DestinationsScreen({ tabBar }: DestinationsScreenProps) {
   const destinations = useStaffDestinations();
   const { canCreate, canUpdate } = useDestinationPermissions();
+  const [words, setWords] = useState("");
   const [editing, setEditing] = useState<Editing>({ open: false });
   const add = canCreate ? () => setEditing({ open: true, destination: null }) : undefined;
   const open = canUpdate
     ? (destination: Row) => setEditing({ open: true, destination })
     : undefined;
   return (
-    <Screen width="wide" tabBar={tabBar} header={<DestinationsHeader onAdd={add} />}>
-      <DestinationsBody destinations={destinations} onAdd={add} onOpen={open} />
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={
+        <DestinationsHeader destinations={destinations.data} onSearch={setWords} onAdd={add} />
+      }
+    >
+      <DestinationsBody destinations={destinations} words={words} onAdd={add} onOpen={open} />
       <DestinationEditSheet
         open={editing.open}
         destination={editing.open ? editing.destination : null}

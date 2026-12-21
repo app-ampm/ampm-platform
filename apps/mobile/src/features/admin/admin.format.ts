@@ -1,25 +1,22 @@
-import { formatDay, type StaffUserView, type UserStatus } from "@ampm/core";
+import { countWord, type StaffUserPage, type StaffUserView, type UserStatus } from "@ampm/core";
 import { STAFF_ROLES } from "@ampm/policy";
 import type { StatusTone } from "@ampm/ui";
 
+import { whenLabel } from "./when.format";
+
 /*
- * Presentation helpers for the admin console's staff directory (TW-90): the labels and chip treatments
- * for an account's status and authenticator state, and role keys as their display names. No data
- * fetching and no business rules — the status machine lives on the server.
+ * The words of the people pages (Admin-People): an account's state, whether they sign in with a code, and
+ * role keys as their names. No data fetching and no rules: what may change to what lives on the server.
  */
 
 const STATUS_LABEL: Record<UserStatus, string> = {
   invited: "Invited",
   active: "Active",
-  disabled: "Disabled",
-  locked: "Locked",
+  disabled: "Turned off",
+  locked: "Locked out",
 };
 
-/**
- * The chip treatment per account status (docs/design/peacock-night.md §8): peacock once active, gold
- * soft while an invite is outstanding, gold solid when the identity service has locked the account
- * (it needs attention), pearl once disabled.
- */
+/** Deep peacock once they are in, pale gold while we wait for them, gold when they need a hand. */
 const STATUS_TONE: Record<UserStatus, StatusTone> = {
   invited: "warning",
   active: "success",
@@ -41,7 +38,7 @@ const ROLE_NAME_BY_KEY = new Map<string, string>(
   Object.values(STAFF_ROLES).map((role) => [role.key, role.name]),
 );
 
-/** A role key as its display name ("super_admin" → "Super Admin"); an unknown key shows as itself. */
+/** A role key as its display name ("super_admin" is "Super Admin"); an unknown key shows as itself. */
 export function roleName(roleKey: string): string {
   return ROLE_NAME_BY_KEY.get(roleKey) ?? roleKey;
 }
@@ -56,21 +53,45 @@ export function roleSummary(user: Pick<StaffUserView, "roles" | "roleNames">): s
   return user.roles.map((key, i) => user.roleNames[i] ?? roleName(key)).join(", ");
 }
 
-/** Last sign-in as a data date ("2 NOV 2026"), or "Never" when they have not signed in. */
-export function lastSignInLabel(lastLoginAt: string | null): string {
-  return lastLoginAt ? formatDay(lastLoginAt, { style: "data" }) : "Never";
+/** When they were last here: "Today, 09:10", or "Never" while they have not signed in. */
+export function lastHereLabel(lastLoginAt: string | null, now: Date): string {
+  return lastLoginAt ? whenLabel(lastLoginAt, now) : "Never";
 }
 
-/** The authenticator-app enrolment as a short chip label (staff sign in with a password plus a code). */
-export function authenticatorLabel(mfaEnabled: boolean): string {
-  return mfaEnabled ? "Authenticator on" : "No authenticator";
+/** Whether they sign in with a code from their authenticator app, after the password. */
+export function signInCodeLabel(user: Pick<StaffUserView, "mfaEnabled" | "status">): string {
+  if (user.mfaEnabled) return "Yes";
+  return user.status === "disabled" ? "No" : "Not set up";
 }
 
-export function authenticatorTone(mfaEnabled: boolean): StatusTone {
-  return mfaEnabled ? "success" : "info";
+/** Gold when it still has to be set up, and quiet for an account nobody can use. */
+export function signInCodeTone(user: Pick<StaffUserView, "mfaEnabled" | "status">): StatusTone {
+  if (user.mfaEnabled) return "success";
+  return user.status === "disabled" ? "neutral" : "danger";
 }
 
-/** What a directory row reads after the name, for a screen reader: the roles and the status. */
+/** What a row reads after the name, for a screen reader: the roles and the state of the account. */
 export function staffUserSummary(user: StaffUserView): string {
   return `${roleSummary(user)}, ${userStatusLabel(user.status)}`;
+}
+
+/** The page's title: "14 people" once every one of them is loaded, and "People" before that. */
+export function peopleTitle(page: StaffUserPage | undefined): string {
+  if (!page || page.nextCursor || page.items.length === 0) return "People";
+  return page.items.length === 1 ? "One person" : `${page.items.length} people`;
+}
+
+/** The people whose name or email has these words in it; everyone for no words. */
+export function peopleMatching(
+  users: readonly StaffUserView[],
+  words: string,
+): readonly StaffUserView[] {
+  const wanted = words.trim().toLowerCase();
+  if (!wanted) return users;
+  return users.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(wanted));
+}
+
+/** The heading over whoever still has to accept: "Waiting for one person", "Waiting for 12 people". */
+export function waitingTitle(count: number): string {
+  return `Waiting for ${countWord(count)} ${count === 1 ? "person" : "people"}`;
 }

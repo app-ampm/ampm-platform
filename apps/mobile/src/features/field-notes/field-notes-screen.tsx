@@ -76,7 +76,7 @@ function FieldNotesHeader({ controller }: { readonly controller: FieldNotesContr
     <ScreenHeader
       title="Field notes"
       subtitle={`${spike}. Notes save on the device and sync when the API is reachable.`}
-      trailing={isSynced ? <StatusChip label="Synced" tone="success" dot /> : undefined}
+      trailing={isSynced ? <StatusChip label="Synced" tone="success" /> : undefined}
     />
   );
 }

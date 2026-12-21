@@ -1,9 +1,17 @@
 import { setAccessToken } from "@/lib/session";
 
-import { renderWithApi } from "../../test/api";
+import { ok, renderWithApi } from "../../test/api";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { CONVERSATION_ID } from "../chat/chat.fixtures";
-import { consoleApi, ME_ID, OTHER_ID, staff, THREAD } from "./chat-console.fixtures";
+import {
+  consoleApi,
+  CONTEXT,
+  ME_ID,
+  OTHER_ID,
+  staff,
+  THREAD,
+  WAITING_ONLY,
+} from "./chat-console.fixtures";
 import { ChatConsoleScreen } from "./chat-console-screen";
 import { ChatConversationScreen } from "./chat-conversation-screen";
 
@@ -40,15 +48,49 @@ beforeEach(() => {
 });
 
 describe("ChatConsoleScreen (TW-98)", () => {
-  it("marks the conversation nobody has answered past the configured minutes, and switches views", async () => {
+  it("counts who waits, marks the one nobody has taken in time, and switches views", async () => {
     await renderWithApi(<ChatConsoleScreen view="active" />, consoleApi(staff(["SM"]), []));
-    expect(await screen.findByText("Unanswered 30 min")).toBeOnTheScreen();
-    expect(screen.getByText("With the client")).toBeOnTheScreen();
-    expect(screen.getAllByText("Mehra family · Unassigned").length).toBeGreaterThan(0);
-    await fireEvent.press(screen.getByTestId("console-view-mine"));
+    expect(await screen.findByText("One waiting")).toBeOnTheScreen();
+    expect(await screen.findByText("Late after 15 minutes with nobody on it")).toBeOnTheScreen();
+    expect(await screen.findByText("30 min")).toBeOnTheScreen();
+    expect(screen.getByText("Is March free?")).toBeOnTheScreen();
+    expect(screen.getByText("Answered")).toBeOnTheScreen();
+    expect(screen.getAllByText("No owner").length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByTestId("console-views-mine"));
     expect(mockRouter.setParams).toHaveBeenCalledWith({ view: "mine" });
+    await fireEvent.press(screen.getByTestId("console-views-waiting"));
+    expect(mockRouter.setParams).toHaveBeenLastCalledWith({ view: undefined });
     await fireEvent.press(screen.getByTestId(`console-row-${CONVERSATION_ID}`));
     expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/chat/[id]",
+      params: { id: CONVERSATION_ID, view: "active" },
+    });
+  });
+
+  it("reads a row as one sentence: who, what about, how long, that it is late, and the words", async () => {
+    await renderWithApi(<ChatConsoleScreen view="waiting" />, consoleApi(staff(["SM"]), []));
+    const row = await screen.findByTestId(`console-row-${CONVERSATION_ID}`);
+    expect(row.props.accessibilityLabel).toMatch(
+      /^Mehra family\. .+\. Waiting 30 min\. Late\. No owner\. Is March free\?$/,
+    );
+  });
+
+  it("says everyone has an answer when nobody waits", async () => {
+    const nobody = { [`GET ${WAITING_ONLY}`]: () => ok({ items: [], nextCursor: null }) };
+    await renderWithApi(
+      <ChatConsoleScreen view="waiting" />,
+      consoleApi(staff(["SM"]), [], "ok", nobody),
+    );
+    expect(await screen.findByText("Everyone has an answer")).toBeOnTheScreen();
+    expect(screen.getByText("Nobody’s waiting")).toBeOnTheScreen();
+  });
+
+  it("asks for a choice beside the queue at a desk, and opens it in place of the page", async () => {
+    mockWindow.width = 1440;
+    await renderWithApi(<ChatConsoleScreen view="waiting" />, consoleApi(staff(["SM"]), []));
+    expect(await screen.findByText("Choose a chat")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId(`console-row-${CONVERSATION_ID}`));
+    expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: "/chat/[id]",
       params: { id: CONVERSATION_ID },
     });
@@ -56,7 +98,7 @@ describe("ChatConsoleScreen (TW-98)", () => {
 });
 
 describe("ChatConversationScreen (TW-98)", () => {
-  it("takes the conversation, fills a canned reply and sends it", async () => {
+  it("takes the chat, fills a quick answer and sends it", async () => {
     const writes: string[] = [];
     await renderWithApi(
       <ChatConversationScreen conversationId={CONVERSATION_ID} view="active" />,
@@ -77,15 +119,16 @@ describe("ChatConversationScreen (TW-98)", () => {
     );
   });
 
-  it("tells a role that may only read that it cannot reply, and offers no assign", async () => {
+  it("tells a role that may only read that it cannot reply, and offers no change of owner", async () => {
     await renderWithApi(
       <ChatConversationScreen conversationId={CONVERSATION_ID} view="active" />,
       consoleApi(staff(["FA"]), [], "refused"),
     );
-    expect(
-      await screen.findByText("You can read this conversation but not reply."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("You can read this chat, but not reply.")).toBeOnTheScreen();
     expect(screen.queryByTestId("console-composer")).toBeNull();
+    expect(screen.queryByTestId("console-take")).toBeNull();
+    await fireEvent.press(screen.getByTestId("console-show-client"));
+    expect(await screen.findByLabelText("Owner: Nobody")).toBeOnTheScreen();
     expect(screen.queryByTestId("console-assign")).toBeNull();
   });
 
@@ -100,5 +143,48 @@ describe("ChatConversationScreen (TW-98)", () => {
     expect(screen.getByTestId("console-composer")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId(`console-row-${OTHER_ID}`));
     expect(mockRouter.setParams).toHaveBeenCalledWith({ id: OTHER_ID });
+  });
+
+  it("fills a saved reply from its sheet at a desk, and sends it", async () => {
+    mockWindow.width = 1440;
+    const writes: string[] = [];
+    await renderWithApi(
+      <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" />,
+      consoleApi(staff(["SM"]), writes),
+    );
+    await fireEvent.press(await screen.findByTestId("console-saved-replies"));
+    await fireEvent.press(await screen.findByTestId("console-saved-0"));
+    await fireEvent.press(screen.getByRole("button", { name: "Send reply" }));
+    await waitFor(() =>
+      expect(writes).toContain(`POST ${THREAD}/messages {"body":"Could you share your dates?"}`),
+    );
+  });
+
+  it("hands the chat over, closes it, and opens the client's account from beside it", async () => {
+    mockWindow.width = 1440;
+    const writes: string[] = [];
+    await renderWithApi(
+      <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" />,
+      consoleApi(staff(["SM"]), writes),
+    );
+    await fireEvent.press(await screen.findByTestId("console-assign"));
+    await fireEvent.press(await screen.findByTestId(`console-assign-option-${ME_ID}`));
+    await waitFor(() =>
+      expect(writes).toContain(`PATCH ${THREAD}/assignment {"assignedUserId":"${ME_ID}"}`),
+    );
+    await fireEvent.press(screen.getByTestId("console-close"));
+    await waitFor(() => expect(writes.some((write) => write.includes("close"))).toBe(true));
+    await fireEvent.press(screen.getByTestId("console-open-account"));
+    expect(mockRouter.push).toHaveBeenCalledWith(`/leads/accounts/${CONTEXT.account.id}`);
+  });
+
+  it("keeps who the client is behind a button where there is no room for a column", async () => {
+    mockWindow.width = 1100;
+    await renderWithApi(
+      <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" />,
+      consoleApi(staff(["SM"]), []),
+    );
+    await fireEvent.press(await screen.findByTestId("console-show-client"));
+    expect(await screen.findByText("Hotel Discovery")).toBeOnTheScreen();
   });
 });

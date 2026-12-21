@@ -52,11 +52,6 @@ export function hotelRowSummary(hotel: HotelStaffView): string {
   return `${hotel.name}, ${hotelStatusLabel(hotel.status).toLowerCase()}`;
 }
 
-/** A yes / no flag as a table cell reads it (Public, Demo), in words rather than colour. */
-export function yesNo(flag: boolean): string {
-  return flag ? "Yes" : "No";
-}
-
 /** A destination's name with its state (e.g. "Udaipur, Rajasthan"), for the hotel editor's picker. */
 export function destinationOption(destination: DestinationView): string {
   return destination.state ? `${destination.name}, ${destination.state}` : destination.name;
@@ -117,14 +112,14 @@ export function parallelChoiceLabel(choice: ParallelChoice): string {
 
 const RATE_CARD_STATUS_LABEL: Record<HotelRateCardStatus, string> = {
   draft: "Draft",
-  verified: "Verified",
-  stale: "Stale",
-  retired: "Retired",
+  verified: "Checked",
+  stale: "Old",
+  retired: "Closed",
 };
 const RATE_CARD_STATUS_TONE: Record<HotelRateCardStatus, StatusTone> = {
-  draft: "neutral",
+  draft: "info",
   verified: "success",
-  stale: "warning",
+  stale: "neutral",
   retired: "neutral",
 };
 
@@ -160,9 +155,10 @@ export interface RateItemPlaces {
   readonly venues: readonly Pick<VenueView, "id" | "name">[];
 }
 
-/** A rate item's name on its row: as shown, and as its actions speak it (no separator glyph). */
+/** What a rate line prices: its type, the room or venue it is for (if any), and both as one phrase. */
 export interface RateItemName {
-  readonly title: string;
+  readonly type: string;
+  readonly place: string | null;
   readonly spoken: string;
 }
 
@@ -189,7 +185,7 @@ function rateItemPlace(
  * A rate item's type, then the room category or venue it prices (TW-23).
  *
  * @example
- * rateItemName(suiteRate, hotel).title; // "Room rate · Lake View Suite"
+ * rateItemName(suiteRate, hotel).place; // "Lake View Suite"
  * rateItemName(suiteRate, hotel).spoken; // "Room rate for Lake View Suite"
  */
 export function rateItemName(
@@ -198,8 +194,7 @@ export function rateItemName(
 ): RateItemName {
   const type = rateItemTypeLabel(item.itemType);
   const place = rateItemPlace(item, places);
-  if (place === null) return { title: type, spoken: type };
-  return { title: `${type} · ${place}`, spoken: `${type} for ${place}` };
+  return { type, place, spoken: place === null ? type : `${type} for ${place}` };
 }
 
 /** Every source a verification can carry: the staff's own, and the hotel's form once merged (D-198). */

@@ -63,12 +63,11 @@ function firstName(comment: ProposalCommentView): string {
   return givenName(comment) ?? (comment.author.side === "ampm" ? "AMPM" : "Client");
 }
 
-/** The line under a comment: who wrote it (staff marked "AMPM") and when. */
+/** The line under a comment: who wrote it (staff marked "AMPM") and when, "Meera from AMPM, 5 Nov 2026, 18:02". */
 export function commentMeta(comment: ProposalCommentView): string {
   const name = givenName(comment);
-  const who =
-    comment.author.side === "ampm" ? (name ? `${name} · AMPM` : "AMPM") : firstName(comment);
-  return `${who} · ${formatMoment(comment.createdAt)}`;
+  const who = comment.author.side === "ampm" && name ? `${name} from AMPM` : firstName(comment);
+  return `${who}, ${formatMoment(comment.createdAt)}`;
 }
 
 /** What a screen reader says before a comment. */

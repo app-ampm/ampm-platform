@@ -1,66 +1,28 @@
-import Link from "next/link";
-
-import {
-  type HotelFormDraftSections,
-  type HotelFormMissingItem,
-  type HotelFormSectionKey,
-} from "@ampm/core";
-import {
-  calloutStyles,
-  cn,
-  flatTintStyles,
-  glassStyles,
-  linkLabelStyles,
-  linkStyles,
-  textStyles,
-} from "@ampm/ui/styles";
+import type { HotelFormDraftSections, HotelFormSectionKey } from "@ampm/core";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
 import { FormButton } from "../form-parts";
 import { HOTEL_FORM_COPY } from "../hotel-form-copy";
-import { sectionPath } from "../hotel-form-routes";
 import { timeOfDay } from "../hotel-form-time";
 import { SectionLinks } from "../section-links";
 import { SECTION_TITLES } from "../sections-copy";
 import { REVIEW_COPY as COPY } from "./review-copy";
-import { missingItemWhere, type ColleagueSave } from "./review.form";
+import { MissingItemLinks } from "./missing-item-links";
+import type { ColleagueSave } from "./review.form";
 import type { ShownNotice } from "./use-review-submit";
 
 /*
- * HF-06's notices (D-190 §5): a colleague's recent save, what is still needed before submitting (and the
- * sections not complete, which only warn), and the notice beside Submit that says why it did not go
- * through, with the way on: the sections to see to, a reload or a wait.
+ * HF-06's notices (D-190 §5): a colleague's recent save, a colleague's change while the page was open, and
+ * the notice beside Submit that says why it did not go through, with the way on: the sections to see to, a
+ * reload or a wait. What is still needed has a panel of its own (missing-panel.tsx).
  */
 
 /** The notice beside Submit: it takes focus each time it is shown. */
 export const SUBMIT_NOTICE_ID = "hf-submit-notice";
 
-const LINK_STYLES = cn(
-  linkStyles({ variant: "standalone" }),
-  linkLabelStyles({ variant: "standalone" }),
-);
-const GOLD_CALLOUT = cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col");
-
-/** Each item a submit needs, a link to its section saying where it is and what to do. */
-function MissingItemLinks({
-  items,
-  sections,
-}: {
-  readonly items: readonly HotelFormMissingItem[];
-  readonly sections: HotelFormDraftSections;
-}) {
-  return (
-    <ul className="flex flex-col">
-      {items.map((item, place) => (
-        <li key={`${item.section}.${item.field ?? ""}.${place}`}>
-          <Link href={sectionPath(item.section)} className={LINK_STYLES}>
-            {COPY.missing.item(missingItemWhere(item, sections), item.message)}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const GOLD_CALLOUT = cn(calloutStyles({ look: "needs" }), "flex-col md:px-6");
+const HEADING_STYLES = cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg");
 
 /** One save in words, a colleague who withdrew their consent unnamed. */
 function saveLine({ section, editedBy, editedAt }: ColleagueSave): string {
@@ -81,19 +43,17 @@ export function ColleagueWarning({ saves }: { readonly saves: readonly Colleague
   if (saves.length === 0) return null;
   return (
     <section aria-labelledby="hf-colleagues-heading" className={cn(GOLD_CALLOUT, "gap-2")}>
-      <h2 id="hf-colleagues-heading" className={textStyles({ variant: "label", tone: "primary" })}>
+      <h2 id="hf-colleagues-heading" className={HEADING_STYLES}>
         {COPY.colleagues.heading}
       </h2>
       <ul className="flex flex-col gap-1">
         {saves.map((save) => (
-          <li key={save.section} className={textStyles({ variant: "bodySmall", tone: "primary" })}>
+          <li key={save.section} className={textStyles({ tone: "primary" })}>
             {saveLine(save)}
           </li>
         ))}
       </ul>
-      <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>
-        {COPY.colleagues.body}
-      </p>
+      <p className={textStyles({ tone: "primary" })}>{COPY.colleagues.body}</p>
     </section>
   );
 }
@@ -120,62 +80,16 @@ export function ChangedNotice({
       </p>
       {changed.length > 0 ? (
         <section aria-labelledby="hf-changed-heading" className={cn(GOLD_CALLOUT, "gap-3")}>
-          <h2 id="hf-changed-heading" className={textStyles({ variant: "label", tone: "primary" })}>
+          <h2 id="hf-changed-heading" className={HEADING_STYLES}>
             {COPY.changed.heading}
           </h2>
-          <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>
-            {COPY.changed.body}
-          </p>
+          <p className={textStyles({ tone: "primary" })}>{COPY.changed.body}</p>
           <FormButton variant="secondary" onClick={onShowLatest}>
             {COPY.changed.showLatest}
           </FormButton>
         </section>
       ) : null}
     </>
-  );
-}
-
-export interface MissingPanelProps {
-  readonly items: readonly HotelFormMissingItem[];
-  /** Sections not complete: a warning only, empty sections never block a submit. */
-  readonly incomplete: readonly HotelFormSectionKey[];
-  readonly sections: HotelFormDraftSections;
-}
-
-/**
- * "Needed before you submit": core's missing items for the request's kind, each a link to its section,
- * or that nothing is missing; then the other sections not complete, which only warn.
- *
- *   <MissingPanel items={missingItemsOf(draft)} incomplete={incompleteSectionsOf(draft)} sections={draft.sections} />
- */
-export function MissingPanel({ items, incomplete, sections }: MissingPanelProps) {
-  // A section with an item above is already listed there.
-  const warned = incomplete.filter((key) => !items.some((item) => item.section === key));
-  return (
-    <section
-      aria-labelledby="hf-missing-heading"
-      className={cn(flatTintStyles, "flex flex-col gap-2 rounded p-4")}
-    >
-      <h2 id="hf-missing-heading" className={textStyles({ variant: "label", tone: "primary" })}>
-        {COPY.missing.heading}
-      </h2>
-      {items.length === 0 ? (
-        <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{COPY.missing.none}</p>
-      ) : (
-        <MissingItemLinks items={items} sections={sections} />
-      )}
-      {warned.length > 0 ? (
-        <>
-          <h3 className={cn(textStyles({ variant: "label", tone: "primary" }), "mt-2")}>
-            {COPY.incomplete.heading}
-          </h3>
-          <p className={textStyles({ variant: "bodySmall", tone: "body" })}>
-            {COPY.incomplete.body}
-          </p>
-          <SectionLinks sections={warned} />
-        </>
-      ) : null}
-    </section>
   );
 }
 
@@ -207,7 +121,7 @@ function NoticeWayOn({
 }
 
 /**
- * Why Submit did not go through, beside it, in gold glass: the message (announced as it appears), then the
+ * Why Submit did not go through, beside it, on gold: the message (announced as it appears), then the
  * way on. It takes focus each time it is shown, a repeat included, so a keyboard and a screen reader are
  * where the answer is.
  *

@@ -1,5 +1,5 @@
 import { pendingFetch } from "../../test/api";
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { AccountsListScreen } from "./accounts-list-screen";
 import {
   ACCOUNT_ID,
@@ -62,8 +62,9 @@ describe("AccountsListScreen", () => {
   it("lists accounts and opens one", async () => {
     await renderWithApi(<AccountsListScreen />, accountsFetch());
     expect(await screen.findByText("The Sharma wedding")).toBeOnTheScreen();
-    expect(screen.getByText("Active")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId(`account-row-${ACCOUNT_ID}`));
+    const row = screen.getByTestId(`account-row-${ACCOUNT_ID}`);
+    expect(within(row).getByText("Active")).toBeOnTheScreen();
+    await fireEvent.press(row);
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/leads/accounts/[accountId]",
       params: { accountId: ACCOUNT_ID },
@@ -91,13 +92,25 @@ describe("AccountsListScreen", () => {
     expect(mockPush).toHaveBeenCalledWith("/leads/saved-hotels");
   });
 
-  it("marks the client count as a floor while more pages wait", async () => {
-    await renderWithApi(
-      <AccountsListScreen />,
-      routedFetch({
-        "/crm/accounts": () => ok({ items: [accountViewFixture()], nextCursor: "cursor-2" }),
-      }),
+  it("asks the API for one status, and for the words searched", async () => {
+    const asked: string[] = [];
+    const fetchImpl: FetchFn = (input) => {
+      asked.push(new URL(String(input)).search);
+      return Promise.resolve(ok({ items: [accountViewFixture()], nextCursor: null }));
+    };
+    await renderWithApi(<AccountsListScreen />, fetchImpl);
+    await fireEvent.press(await screen.findByTestId("accounts-status-prospect"));
+    await waitFor(() => expect(asked.some((q) => q.includes("status=prospect"))).toBe(true));
+    await fireEvent.changeText(screen.getByTestId("accounts-search"), "sharma");
+    await waitFor(() =>
+      expect(asked.some((q) => q.includes("status=prospect") && q.includes("q=sharma"))).toBe(true),
     );
-    expect(await screen.findByText("Clients · 1+")).toBeOnTheScreen();
+  });
+
+  it("says nobody matches rather than that there are no clients", async () => {
+    await renderWithApi(<AccountsListScreen />, accountsFetch([]));
+    await fireEvent.press(await screen.findByTestId("accounts-status-closed"));
+    expect(await screen.findByText("Nobody matches")).toBeOnTheScreen();
+    expect(screen.queryByText("No client accounts yet")).toBeNull();
   });
 });

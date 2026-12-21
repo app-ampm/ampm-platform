@@ -1,0 +1,275 @@
+# Festival Night: the design spec
+
+Festival Night is Peacock Night turned up. The four approved colours stay. They now fill whole cards instead of tinting glass, four wedding colours join them, and headlines move to a typeface with some weight.
+
+**Status:** designed, not yet approved by AMPM. The approvals needed are in [BUILD-PLAN.md](BUILD-PLAN.md#before-you-start-ampm-says-yes).
+
+**What wins when two sources disagree:** the token files, then this document, then the boards. The boards were drawn by hand, so their sizes wander by a pixel or two. The known differences are [listed at the end](#9-where-a-board-and-this-document-differ).
+
+## 1. Colour
+
+### The four approved colours
+
+| Name | Hex | Class | Used for |
+|---|---|---|---|
+| Midnight | `#0E1534` | `bg-surface` | The night behind everything, and text on light colours |
+| Pearl | `#F1EBDD` | `text-primary`; the fill of a paper card | Text on night. As a card, anything people read or decide on |
+| Gold | `#DDB861` | `bg-brand` | The one main action on a screen, and what needs you |
+| Peacock | `#17968F` | `bg-highlight` | Where you are: the active tab, the selected segment |
+
+Peacock was `#138A85`. The new value is slightly lighter, so midnight text on it reads at 4.9:1 instead of 4.25:1. If AMPM agrees, that closes the open contrast decision, D-077.
+
+### Their supports
+
+| Name | Hex | Class | Used for |
+|---|---|---|---|
+| Night card | `#1A2350` | `bg-surface-elevated` | Lists, navigation, quiet cards. Solid, in place of glass |
+| Night edge | `#2A3570` | `bg-surface-inset`, `border-subtle` | Tracks, dividers, a row inside a night card |
+| Deep peacock | `#0B5F63` | `bg-highlight-deep` | What is settled: approved, holds 420, done. Pearl text |
+| Pale gold | `#F6E3B4` | `bg-waiting` | Waiting on someone else. Midnight text |
+| Pearl shade | `#E3DAC5` | `bg-surface-inset` on paper | Quiet chips and rules on paper |
+| Field | `#FFF9EA` | `bg-field` on paper | Form fields, and a card inside a paper card |
+
+### One colour for each function
+
+| Function | Hex | Class | Text on it |
+|---|---|---|---|
+| Mehendi | `#8DB33F` | `bg-function-mehendi` | Midnight |
+| Haldi | `#F59E1B` | `bg-function-haldi` | Midnight |
+| Sangeet | `#C81B62` | `bg-function-sangeet` | Pearl |
+| Wedding | `#F0532D` | `bg-function-wedding` | Midnight |
+
+- The colour follows a function everywhere: the couple's app, the team's cue sheet, the guest's reply, the admin table.
+- The function's name is always printed beside it.
+- None of the four ever means an error, a warning or a status.
+- A function that isn't one of the four (a welcome dinner, a reception) uses deep peacock with pearl text.
+
+### Paper and the other coloured cards
+
+This is the idea the rest depends on. A coloured card carries a **scope** class that re-points the colour variables for everything inside it:
+
+```tsx
+<View className="on-paper bg-surface rounded-3xl p-6">
+  <Text variant="heading">Raj Niwas Palace</Text>   {/* midnight, by itself */}
+  <Text tone="muted">Checked 2 Nov</Text>           {/* #4A4E66, by itself */}
+</View>
+```
+
+Components keep writing `text-primary` and `text-muted`. They never ask which card they are on.
+
+| Scope | Card | Text inside | Main button inside |
+|---|---|---|---|
+| `on-paper` | Pearl | Midnight, muted `#4A4E66` | Gold, midnight text |
+| `on-gold` | Gold | Midnight, all one strength | Midnight, pearl text |
+| `on-peacock` | Deep peacock | Pearl, all one strength | Gold, midnight text |
+| `on-mehendi`, `on-haldi`, `on-wedding` | The function's colour | Midnight | Midnight, pearl text |
+| `on-sangeet` | Sangeet | Pearl | Pearl, midnight text |
+| `on-night` | A night card inside any of these | Back to pearl | Gold, midnight text |
+
+Always pair the scope with `bg-surface` on the same element. Checked in this repository: the scopes work through NativeWind's native runtime, on the same element, nested, and undone by `on-night`. The proof is [code/surface-scope.proof.test.tsx](code/surface-scope.proof.test.tsx). They have not been seen on a real phone yet.
+
+**A colour read in JavaScript does not follow a scope.** `Icon`, the button's spinner, and the placeholder and cursor colours in `Input` and `ChatComposer` read `colors[…]` today, so they would stay pearl on paper. Give them their colour through a class instead:
+
+```tsx
+cssInterop(Glyph, { className: { target: false, nativeStyleToProp: { color: true } } });
+// then <Glyph className="text-primary" size={20} />
+```
+
+The proof test covers this too.
+
+### Which card for what
+
+| Card | When |
+|---|---|
+| **Paper** | Something to read closely or decide on: a proposal, a table, a form, an approval, a price |
+| **Night card** | Something to pass through: a list row, a chat bubble, a filter, navigation |
+| **Gold** | The one thing that needs you now. At most one on a screen |
+| **Deep peacock** | Good news or a settled fact: "Holds 420, so your 300 fit" |
+| **Function colour** | That function's card, header or cue. Nothing else |
+| **Dashed** | Money and notes only the team sees. Staff screens only |
+
+Rough share of a screen: night 55%, paper 30%, colour 15%. If a screen is all night cards it looks dull again. If it is all paper it stops being Festival Night.
+
+## 2. Type
+
+| Typeface | Class | Used for |
+|---|---|---|
+| **Rozha One** | `font-display` | Headlines, names of people and places, big numbers. 20px and up, one weight, never bolded |
+| **Manrope** | `font-sans-*` | Everything read or pressed |
+| **Gilda Display** | `font-quote` | The AMPM wordmark and quotes, nothing else |
+
+| Text variant | Phone | Desktop | Face |
+|---|---|---|---|
+| `hero` (website, sign-in) | 46 | 64 to 88 | Rozha One |
+| `display` (page title, portal) | 38 | 52 | Rozha One |
+| `title` (screen title) | 34 | 42 | Rozha One |
+| `heading` (card title) | 23 | 26 | Rozha One |
+| `stat` (countdown, big number) | 36 to 66 | 44 to 92 | Rozha One |
+| `subheading` (row title) | 16, weight 700 | 16 to 17, weight 700 | Manrope |
+| `body` | 15 to 16, weight 500 | 16, weight 500 | Manrope |
+| `bodySmall`, `label` | 14, weight 500 to 700 | 15, weight 500 to 700 | Manrope |
+| `caption`, chips | 13, weight 700 | 13 to 14, weight 700 | Manrope |
+| Tab labels | 12, weight 600, 800 when active | n/a | Manrope |
+
+- **Nothing smaller than 13**, except tab labels and count badges at 12. Today's 10 and 11 sizes go.
+- **No small capitals.** The tracked uppercase labels (`eyebrow`: "NEW LEADS", "HOTEL DISCOVERY") become sentence case, 14, weight 600, muted. Dates too: "12–14 Feb 2027", not "12–14 FEB 2027".
+- Data keeps `tabular-nums`.
+- In a price at headline size, set the ₹ in Manrope 700 at 0.8 of the size. Rozha One's own ₹ is too heavy beside the figures.
+- Expo loads Rozha One already. Step 1 moves it to `display`.
+
+## 3. Shape, space and depth
+
+- **Solid cards.** No blur, no glass, no rim, no glow behind the content, no shadow. A card is told from the background by its colour.
+- **No outline on a night or paper card.** Outlines are for the secondary button, a field, a checkbox and the dashed panel.
+- **Radii:** paper card 32 on a desktop (new token `3xl`, `2rem`) and 24 on a phone (`xl`); night card 28 (`2xl`) and 24; fields and small tiles 16; checkbox 9; buttons, chips, tabs, search and segmented controls stay pills.
+- **Padding:** paper card 22 × 28 on a desktop, 16 to 18 on a phone. Night card 20 × 24, and 12 × 14 for a row. Dashed panel 18 × 24, and 12 × 16.
+- **Between cards:** 18 to 22 on a desktop, 12 to 16 on a phone. Phone gutter 18, admin 32, portal 40.
+- **Rules inside a card:** 1px `border-subtle`. Rows 50 to 58 tall.
+
+## 4. The three signatures
+
+**The arch.** A cusped arch frames a hotel, a function or a day. `archPath(width, height, { cusps })` in [code/shapes.ts](code/shapes.ts) returns the outline: 4 cusps for pictures, 3 for marks under 50 wide. Gold edge on midnight, pearl edge on a colour, 3px. In a table a small filled arch in the function's colour stands beside its name.
+
+**The garland.** Progress you can count: the RSVP steps, the checks before going live, an enquiry's steps. One marigold for each step, done ones in colour. `garland(steps, done, width)` in the same file gives the positions, and `art/marigold.svg`, `marigold-dim.svg` (night) and `marigold-dim-light.svg` (paper) are the flowers. Give it the accessible name "3 of 7 done". Ten steps at most; above that use a bar.
+
+**The moon.** The countdown to the wedding, a pearl disc with the number in it. Once per wedding, on its home screen.
+
+### Pictures
+
+The 31 illustrations in [art/](art/) replace the striped placeholders. They stand in until a hotel has a photo AMPM is cleared to use, and a real photo always wins.
+
+| Picture | Stands for |
+|---|---|
+| `lake`, `fort`, `beach`, `hills`, `backwater`, `aravalli`, `haveli`, `garden`, `ganga`, `dunes`, `coffee` | A place, or a hotel in it |
+| `mehendi`, `haldi`, `sangeet`, `wedding` | A function |
+| `thali`, `invite`, `photo` | A menu, an invitation, photography |
+| `sky`, `sky-wide`, `home-front`, `wide-front`, `toran`, `toran-wide`, `peacock`, `feather` | Backdrops and trims |
+
+- Choose the picture from the hotel's destination, so the same hotel always gets the same one: Udaipur `lake`, Jaipur and Jodhpur `fort`, Goa `beach`, Mussoorie `hills`, Kerala `backwater`, Jaisalmer `dunes`, Rishikesh `ganga`, Coorg `coffee`, anything else `haveli`.
+- Never caption one with a hotel's name as if it were a photo. The accessible name is "Illustration of Udaipur".
+
+## 5. Parts (`packages/ui`)
+
+Open [Guide-Parts](screens/pictures/Guide-Parts.jpg) beside this table.
+
+| Component | What changes |
+|---|---|
+| `Card` | Tones become `night` (default, replaces `glass`), `paper`, `gold`, `peacock`, `mehendi`, `haldi`, `sangeet`, `wedding`, `flat`, `internal`. Each coloured tone is its scope plus `bg-surface`. `flat` is `bg-surface-inset`. The `blur` prop goes |
+| `GlassPanel` | Draws solid fills: `base` night card, `peacock` deep peacock, `gold` gold. Keep the export until step 12, so screens move one at a time |
+| `Text` | Variants and sizes from section 2. New tones `accent` (links, the emphasised word: gold on night, deep peacock on paper) and `alert` (late, refused, wrong). `tone="brand"` becomes `accent`, because gold text can't be read on paper |
+| `Button` | 52 tall (`sm` 44), 20 sideways, Manrope 700 at 16. `primary` `bg-brand text-brand-ink`. `secondary` transparent with a 1.5px `border-strong`. `highlight` (mark done, approve) `bg-highlight-deep`, pearl text, a tick. `ghost` text only. 60 and up on the live console |
+| Disabled `Button` | A dashed 2px `border-field-edge` and muted text **that says what would open it**: "Go live opens at 10 of 10" |
+| `StatusChip` | 28 tall, 12 sideways, 13 weight 700, **always an icon and a word**. Treatments in section 6 |
+| `Badge` | Gold with midnight figures. On the active rail or nav item, midnight with gold figures |
+| `Input`, `Select`, `DateRangeField` | On paper: `bg-field`, 1.5px `border-field-edge`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box on night stays a pill: `bg-surface-elevated`, no border |
+| Field error | An icon and one line under the field that names the fix, in `text-alert`. The border turns `border-alert`. What was typed stays |
+| Focus | A 3px ring, 2 away. **Midnight on paper and on light colours, gold on night** (`border-focus` does this by itself) |
+| `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong` |
+| `Toggle` | 52 × 32. On: `bg-highlight-deep`. Off: `bg-field-edge`. Pearl knob (`bg-highlight-deep-ink`) |
+| `SegmentedControl` | On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text |
+| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted |
+| `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned |
+| `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table, each internal figure sits in its own small dashed box |
+| `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill. At most five tabs |
+| `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it |
+| Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right |
+| `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge |
+| `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
+| `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
+| `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone" |
+| `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
+| `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners |
+| `PhotoPlaceholder` | Draws an illustration by `scene`. The stripes go |
+| `GlowBackdrop` | Draws nothing, then goes in step 12 |
+| `Avatar` | 42 to 48. Gold, or `bg-highlight` with `text-highlight-ink` |
+| **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
+| **New: `Garland`** | Section 4 |
+| **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name |
+
+The website uses the same recipes through `@ampm/ui/styles`, so every recipe stays plain classes.
+
+## 6. Status
+
+| Meaning | `tone` | Looks like | Icon | Example |
+|---|---|---|---|---|
+| Settled, verified, done | `success` | Deep peacock, pearl text | check | "Holds 420", "Checked 2 Nov" |
+| Waiting on someone else | `warning` | Pale gold, midnight text | clock | "Asked hotel" |
+| Needs you, late, blocked | `danger` | Gold, midnight text | clock or alert | "26 h late", "2 blocked" |
+| Old, closed | `neutral` | Pearl shade, midnight text | history | "Old rate, 14 Jun" |
+| Plain fact | `info`, `brand` | `bg-surface-inset`, `text-primary` | a fitting one | "Saved", "5-star" |
+
+Late text without a chip (a list row, a table cell) is `text-alert`: `#A62B18` on paper, `#FFCB5C` on night. That is the only red in the product, and it is text, never a fill.
+
+## 7. Movement
+
+- A flower drops onto the garland when a check or a decision is done: 300 ms.
+- A function's card grows into its own screen when opened: 250 ms.
+- Everything else keeps `motion.ts`. With Reduce Motion on, all of it jumps to the end state.
+
+## 8. How it should behave
+
+The boards fix sixteen things that slowed people down ([Guide-Review](screens/pictures/Guide-Review.jpg)). A screen isn't done until its fix is in.
+
+**For couples and guests**
+
+| # | Before | Now | Board |
+|---|---|---|---|
+| 1 | Saying yes to ₹70 lakh was one tap | A page before it shows the deposit, the dates and how to back out | App-Accept, Portal-Accept |
+| 2 | "Ask for changes" went nowhere | It asks what's wrong, takes a photo and goes to a named person | App-Changes |
+| 3 | Vendors had no price | Price first, two side by side, and an undo after skipping one | App-VendorPick, Portal-Vendor |
+| 4 | Approvals said when they were sent | Each says when to answer by; the soonest is first | App-Approvals, Portal-Approvals |
+| 5 | The browser menu hid things under "More" | Requests has its own place; the rest sits under Wedding | Portal-Home |
+| 6 | Asking about a hotel took several steps | One page, already filled in from the search | App-AskHotel, Portal-Ask |
+| 7 | No signal meant an empty app | The programme, files and guest numbers still open | App-Offline |
+| 8 | A broken guest link was a dead end | One button sends a fresh link to the number the family gave | Rsvp-Problem |
+
+**For the AMPM team**
+
+| # | Before | Now | Board |
+|---|---|---|---|
+| 1 | Home treated everything as equal | It opens with what's late, then your own list for today | Admin-Home |
+| 2 | Chats sat low in the menu | Inbox and Enquiries are at the top with counts, longest wait first | Admin-Inbox |
+| 3 | A lead card didn't say what to do next | Each has its next step, and is marked when it goes quiet | Admin-Leads |
+| 4 | Our cost sat in plain sight beside the client's price | It's in a dashed box, and "See what Ananya sees" checks before you send | Admin-Proposal, Admin-Enquiries |
+| 5 | A hotel could go live with uncleared photos | The switch stays locked until they are cleared | Admin-Hotel |
+| 6 | 342 guests, one at a time | Pick many, then remind, call or hand over in one go | Admin-Guests |
+| 7 | Changing wedding meant starting again | The wedding's name stays on top; tap it to switch, and the tabs stay put | Admin-Wedding |
+| 8 | Blank screens when something was empty or broke | Six ready answers, each with a way forward | Admin-States |
+
+### Navigation
+
+- **Admin rail:** Home, Inbox, Enquiries, a line, then Leads and clients, Hotels, Weddings, Guests, Vendors, Tasks and operations, Finance and reports, Settings. Show only areas that exist and that the person's role grants. The admin console's pages move under Settings.
+- **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), plain muted figures otherwise.
+- **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
+- **Client top navigation:** Home, Hotels, Wedding, Approvals, Requests, with chat at the right. "More" stays until the requests module exists.
+- **A locked tab opens a page** that shows what's inside and who to ask (App-WeddingLocked). It is never just greyed out.
+
+### Words
+
+- Sentence case everywhere. Short, plain and in the second person: "Four things need your yes".
+- Titles say what is true, not what the page is called: "Seven to answer", not "Hotel enquiries queue".
+- A button says what will happen: "Send version 1 to Ananya", not "Submit".
+- An error names the fix and what was kept.
+- Copy defaults live in `packages/ui/src/copy.ts`.
+
+### Rules that don't move
+
+- A client screen never shows a cost, a margin or an internal note, and the server never sends one. This design changes nothing in the API or the permission matrix.
+- Never colour alone: a word is always there.
+- Touch targets are at least 44.
+- Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
+
+## 9. Where a board and this document differ
+
+| On the board | In the code | Why |
+|---|---|---|
+| Gold edge on a focused field on paper (Guide-Parts) | A midnight ring | Gold on pearl is 1.6:1, too faint to show where the keyboard is |
+| "Reply by 13 Nov" in the sangeet colour (Main, Portal-Home) | `text-alert`, or the gold chip | Function colours never carry a deadline |
+| The token name `surface-raised` (Guide-Parts) | `surface-elevated` | The token exists already under that name |
+| Card radii 20, 22, 26, 34 | 16, 24, 28 or 32 | The nearest token |
+| Jaipur and Goa cards in their own orange and yellow (App-Demo, Web-Home, Web-Destinations) | Paper cards with the picture on top, or deep peacock for the chosen one | A colour for each place would never end, and yellow is haldi's |
+| Avatars and "Quiet for 6 days" in a light peacock, `#5CC2B4` | `bg-highlight` for the avatar, `text-alert` for the words | No token for it, and a quiet lead needs someone |
+| Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/45` | The nearest token |
+| Names, hotels, prices, dates, counts | From the API | All sample data. The quote slot on Web-Home is a marked gap for a real family's words |
+| Privacy and terms wording | AMPM's own text | The boards show layout only |
+| A chat reply promised within 30 minutes, an enquiry within 24 hours, a deposit due in 7 days and refundable for 21, 12-hour shifts | Whatever AMPM confirms, from configuration | Assumed, to draw the screens |

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { uiCopy } from "../../copy";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { SegmentedControl } from "./segmented-control";
+import { stripArrowStyles } from "./segmented-control.styles";
 import { centredScrollX, hiddenEdges, pagedScrollX } from "./use-scroll-strip";
 
 const HOTEL_TABS = [
@@ -93,5 +94,15 @@ describe("a scrolling strip", () => {
     expect(centredScrollX({ x: 4, width: 92 }, 354)).toBe(0);
     expect(centredScrollX(undefined, 354)).toBeNull();
     expect(centredScrollX({ x: 300, width: 80 }, 0)).toBeNull();
+  });
+
+  it("covers a tab's corners at the strip's end, where there is no track to round them", () => {
+    expect(classes(stripArrowStyles({ variant: "pill", side: "end" }))).toContain("rounded-full");
+    const end = classes(stripArrowStyles({ variant: "tabs", side: "end" }));
+    expect(end).toEqual(expect.arrayContaining(["rounded-l-full", "bg-surface"]));
+    expect(end).not.toContain("rounded-full");
+    expect(classes(stripArrowStyles({ variant: "nav", side: "start" }))).toContain(
+      "rounded-r-full",
+    );
   });
 });

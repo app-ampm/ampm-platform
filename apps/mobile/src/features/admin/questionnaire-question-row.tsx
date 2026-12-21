@@ -1,9 +1,11 @@
+import { View } from "react-native";
+
 import type { QuestionnaireQuestion } from "@ampm/core";
-import { Button, Row, Stack, Text, useBreakpoint } from "@ampm/ui";
+import { Button, cn, Row, Text } from "@ampm/ui";
 
-import { QUESTION_KIND_LABEL } from "./questionnaire.edit";
+import { questionSummary } from "./questionnaire.edit";
 
-/** What a row can do; absent for a reader who may not edit. */
+/** What a row can do; absent for a reader who may not change the questions. */
 export interface QuestionRowActions {
   readonly onEdit: () => void;
   readonly onUp: (() => void) | undefined;
@@ -17,22 +19,16 @@ export interface QuestionnaireQuestionRowProps {
   readonly actions: QuestionRowActions | undefined;
 }
 
-function questionSummary(question: QuestionnaireQuestion): string {
-  const kind = QUESTION_KIND_LABEL[question.kind];
-  return question.options ? `${kind}: ${question.options.join(", ")}` : kind;
-}
-
-function RowActions({
-  actions,
-  label,
-}: {
+interface RowActionsProps {
   readonly actions: QuestionRowActions;
   readonly label: string;
-}) {
+}
+
+function RowActions({ actions, label }: RowActionsProps) {
   const buttons = [
     { icon: "chevron-up", spoken: "Move up", onPress: actions.onUp, id: "up" },
     { icon: "chevron-down", spoken: "Move down", onPress: actions.onDown, id: "down" },
-    { icon: "edit", spoken: "Edit", onPress: actions.onEdit, id: "edit" },
+    { icon: "edit", spoken: "Change", onPress: actions.onEdit, id: "edit" },
     { icon: "trash", spoken: "Remove", onPress: actions.onRemove, id: "remove" },
   ] as const;
   return (
@@ -54,37 +50,32 @@ function RowActions({
 }
 
 /**
- * One question of the working copy: its number, wording, how it is answered, and its moves. On a phone the
- * moves sit under the question, so the wording keeps the row's width.
+ * One question of the working copy: its number, its words, how it is answered, and its moves, which sit
+ * under it on a phone so the words keep the row's width.
+ *
+ *   <QuestionnaireQuestionRow question={question} position={1} actions={actions} />
  */
 export function QuestionnaireQuestionRow({
   question,
   position,
   actions,
 }: QuestionnaireQuestionRowProps) {
-  const { isPhone } = useBreakpoint();
-  const text = (
-    <Stack gap={1} className={isPhone ? undefined : "flex-1"}>
-      <Text variant="bodySmall">{`${position}. ${question.label}`}</Text>
-      <Text variant="caption" tone="muted">
-        {questionSummary(question)}
-      </Text>
-    </Stack>
-  );
-  const moves = actions ? <RowActions actions={actions} label={question.label} /> : null;
-  const testID = `question-row-${question.key}`;
-  if (isPhone) {
-    return (
-      <Stack gap={1} className="py-2" testID={testID}>
-        {text}
-        {moves}
-      </Stack>
-    );
-  }
   return (
-    <Row gap={3} align="center" className="py-2" testID={testID}>
-      {text}
-      {moves}
-    </Row>
+    <View
+      role="listitem"
+      className={cn(
+        "gap-1 py-3 md:flex-row md:items-center md:gap-4",
+        position > 1 && "border-t border-subtle",
+      )}
+      testID={`question-row-${question.key}`}
+    >
+      <View className="min-w-0 gap-0.5 md:flex-1">
+        <Text weight="bold">{`${position}. ${question.label}`}</Text>
+        <Text tone="muted" className="text-md">
+          {questionSummary(question)}
+        </Text>
+      </View>
+      {actions ? <RowActions actions={actions} label={question.label} /> : null}
+    </View>
   );
 }

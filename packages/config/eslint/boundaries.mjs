@@ -31,7 +31,7 @@ const presentational = {
 // refused one.
 const PLAIN_DOM_MESSAGE =
   "web-forms is plain DOM: take the kit's recipes from @ampm/ui/styles, never React Native.";
-const plainDomUi = { regex: "^@ampm/ui(?!/styles$)(/.*)?$", message: PLAIN_DOM_MESSAGE };
+const plainDomUi = { regex: "^@ampm/ui(?!/(styles$|art/))(/.*)?$", message: PLAIN_DOM_MESSAGE };
 const plainDomNative = {
   group: ["react-native", "react-native-*", "nativewind", "expo", "expo-*"],
   message: PLAIN_DOM_MESSAGE,

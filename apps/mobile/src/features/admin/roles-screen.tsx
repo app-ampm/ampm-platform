@@ -1,88 +1,32 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { useAssignableRoles, useDeleteRole } from "@ampm/api-client";
+import { useAssignableRoles } from "@ampm/api-client";
 import type { RoleView } from "@ampm/core";
-import {
-  Button,
-  Card,
-  ConfirmSheet,
-  DataTable,
-  EmptyState,
-  QueryErrorState,
-  Row,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  SplitPane,
-  Stack,
-  StatusChip,
-  Text,
-  useLayoutAt,
-  useToast,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { Button, ConfirmSheet, EmptyState, QueryErrorState, Screen } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
-import { AdminSectionNav } from "./admin-section-nav";
-import { RoleDetailPanel } from "./role-detail-panel";
+
 import { RoleDetailSheet } from "./role-detail-sheet";
 import { RoleEditSheet } from "./role-edit-sheet";
-import { roleSummary, roleTypeLabel, roleTypeTone } from "./roles.format";
+import { RolesTable } from "./roles-table";
+import { RowsLoading } from "./rows-loading";
+import { SettingsHeader } from "./settings-header";
+import { useRolesEditor } from "./use-roles-editor";
 
-const COLUMNS: DataTableColumn<RoleView>[] = [
-  {
-    key: "role",
-    header: "Role",
-    width: 220,
-    grow: true,
-    render: (role) => (
-      <Text variant="body" numberOfLines={1}>
-        {role.name}
-      </Text>
-    ),
-  },
-  {
-    key: "type",
-    header: "Type",
-    width: 110,
-    render: (role) => (
-      <StatusChip
-        label={roleTypeLabel(role.isSystem)}
-        tone={roleTypeTone(role.isSystem)}
-        size="sm"
-      />
-    ),
-  },
-  {
-    key: "permissions",
-    header: "Permissions",
-    width: 140,
-    align: "end",
-    render: (role) => <Text variant="data">{String(role.capabilities.length)}</Text>,
-  },
-];
-
-function RolesLoading() {
-  return (
-    <Stack gap={2} testID="roles-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
-  );
+export interface RolesScreenProps {
+  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
+  readonly tabBar?: ReactNode;
 }
 
 interface RolesBodyProps {
   readonly roles: UseQueryResult<RoleView[]>;
   readonly onOpen: (role: RoleView) => void;
-  /** The role open in the side column, marked in the table; none while it opens on a sheet. */
-  readonly openId: string | undefined;
 }
 
-function RolesBody({ roles, onOpen, openId }: RolesBodyProps) {
+function RolesBody({ roles, onOpen }: RolesBodyProps) {
   const goToSignIn = useGoToSignIn();
-  if (roles.isPending) return <RolesLoading />;
+  if (roles.isPending) return <RowsLoading testID="roles-loading" />;
   if (roles.isError) {
     return (
       <QueryErrorState
@@ -90,7 +34,7 @@ function RolesBody({ roles, onOpen, openId }: RolesBodyProps) {
         onRetry={() => void roles.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to view roles",
+          title: "Sign in to see the roles",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
@@ -98,80 +42,21 @@ function RolesBody({ roles, onOpen, openId }: RolesBodyProps) {
   }
   if (roles.data.length === 0) {
     return (
-      <EmptyState
-        icon="key"
-        title="No roles yet"
-        description="Roles appear here once they are configured."
-      />
+      <EmptyState title="No roles yet" description="Add one to choose what someone can open." />
     );
   }
-  return (
-    <Card padding="sm" testID="roles-table">
-      <DataTable
-        columns={COLUMNS}
-        rows={roles.data}
-        keyExtractor={(role) => role.id}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={roleSummary}
-        selectedKey={openId}
-      />
-    </Card>
-  );
+  return <RolesTable roles={roles.data} onOpen={onOpen} />;
 }
 
-interface Editing {
-  readonly role: RoleView | null;
-}
-
-/** The detail / create / edit / delete sheet state for the custom-role editor, kept out of the view. */
-function useRolesEditor() {
-  const toast = useToast();
-  const remove = useDeleteRole();
-  const [selected, setSelected] = useState<RoleView | null>(null);
-  const [editing, setEditing] = useState<Editing | null>(null);
-  const [deleting, setDeleting] = useState<RoleView | null>(null);
-  const confirmDelete = (): void => {
-    if (!deleting || remove.isPending) return;
-    const { id, name } = deleting;
-    remove.mutate(id, {
-      onSuccess: () => {
-        toast.show({ title: `${name} deleted`, tone: "success" });
-        setDeleting(null);
-      },
-      onError: () => toast.show({ title: "Could not delete the role", tone: "danger" }),
-    });
-  };
-  return {
-    selected,
-    editing,
-    deleting,
-    deletePending: remove.isPending,
-    openDetail: (role: RoleView): void => setSelected(role),
-    closeDetail: (): void => setSelected(null),
-    startCreate: (): void => setEditing({ role: null }),
-    startEdit: (role: RoleView): void => {
-      setSelected(null);
-      setEditing({ role });
-    },
-    startDelete: (role: RoleView): void => {
-      setSelected(null);
-      setDeleting(role);
-    },
-    closeEditor: (): void => setEditing(null),
-    cancelDelete: (): void => setDeleting(null),
-    confirmDelete,
-  };
-}
-
-/** The confirmation before a custom role is deleted. */
+/** The question before a role is removed: it changes what people can open at once. */
 function RoleDeleteConfirm({ editor }: { readonly editor: ReturnType<typeof useRolesEditor> }) {
   return (
     <ConfirmSheet
       open={editor.deleting !== null}
       onClose={editor.cancelDelete}
-      title={editor.deleting ? `Delete ${editor.deleting.name}?` : "Delete role?"}
-      description="This removes the role for everyone who holds it, and signs them out."
-      confirmLabel="Delete role"
+      title={editor.deleting ? `Remove ${editor.deleting.name}?` : "Remove this role?"}
+      description="Everyone who has it loses it straight away, and is signed out."
+      confirmLabel="Remove the role"
       destructive
       loading={editor.deletePending}
       onConfirm={editor.confirmDelete}
@@ -180,68 +65,36 @@ function RoleDeleteConfirm({ editor }: { readonly editor: ReturnType<typeof useR
   );
 }
 
-export interface RolesScreenProps {
-  readonly tabBar?: ReactNode;
-}
-
-/** The page's gold action: create a custom role. */
-function NewRoleButton({ onPress }: { readonly onPress: () => void }) {
-  return (
-    <Button variant="primary" size="sm" icon="plus" onPress={onPress} testID="role-new">
-      New role
-    </Button>
-  );
-}
-
-/** The title with the section strip at its right; New role sits beside the title on a phone only. */
-function RolesHeader({ newRole }: { readonly newRole: ReactNode }) {
-  return (
-    <ScreenHeader
-      eyebrow="Admin console"
-      title="Roles and permissions"
-      trailing={newRole}
-      actions={<AdminSectionNav current="roles" />}
-    />
-  );
-}
-
 /**
- * The roles-and-permissions surface (TW-91, T12): every role in a table (pick one for its
- * permissions, grouped by module), plus the custom-role editor (D-036) — a Super Admin creates a role
- * from the capability pick-list, and edits or deletes a custom one from its detail. System roles are
- * read-only. All of it is Super-Admin only, gated server-side.
- *
- * The picked role opens on a sheet below 1024 and in T12's 300 side column from there. The pick is
- * held here, above that switch, so crossing 1024 keeps it open in whichever form fits. New role sits
- * beside the title on a phone and above the table from 768, where the strip takes the header's right.
+ * What each role can open (Admin-Roles, TW-91): every role against the eight things people ask about, and
+ * behind each row everything the role can do. A Super Admin adds roles of the team's own and changes or
+ * removes them (D-036); the built-in ones can't be changed. The server refuses everyone else.
  *
  *   <RolesScreen tabBar={<AppTabBar />} />
  */
 export function RolesScreen({ tabBar }: RolesScreenProps) {
   const roles = useAssignableRoles();
   const editor = useRolesEditor();
-  const isTablet = useLayoutAt("md");
-  const isDesktop = useLayoutAt("lg");
-  const newRole = <NewRoleButton onPress={editor.startCreate} />;
-  const openId = isDesktop ? editor.selected?.id : undefined;
-  const manage = {
-    onClose: editor.closeDetail,
-    onEdit: editor.startEdit,
-    onDelete: editor.startDelete,
-  };
-  const header = <RolesHeader newRole={isTablet ? undefined : newRole} />;
+  const header = (
+    <SettingsHeader
+      title="What each role can open"
+      subtitle="What someone can’t open, they don’t see at all"
+      actions={
+        <Button icon="plus" onPress={editor.startCreate} testID="role-new">
+          Add a role
+        </Button>
+      }
+    />
+  );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      <Stack gap={4}>
-        {isTablet ? <Row justify="end">{newRole}</Row> : null}
-        <SplitPane
-          sideWidth="sm"
-          side={isDesktop ? <RoleDetailPanel role={editor.selected} {...manage} /> : null}
-        >
-          <RolesBody roles={roles} onOpen={editor.openDetail} openId={openId} />
-        </SplitPane>
-      </Stack>
-      <RoleDetailSheet role={isDesktop ? null : editor.selected} {...manage} />
+      <RolesBody roles={roles} onOpen={editor.openDetail} />
+      <RoleDetailSheet
+        role={editor.selected}
+        onClose={editor.closeDetail}
+        onEdit={editor.startEdit}
+        onDelete={editor.startDelete}
+      />
       <RoleEditSheet
         open={editor.editing !== null}
         role={editor.editing?.role ?? null}

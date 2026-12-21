@@ -5,9 +5,9 @@ import { TabBar } from "./tab-bar";
 import type { TabBarItem } from "./tab-bar-item";
 
 const TABS: TabBarItem[] = [
-  { key: "home", label: "Home" },
-  { key: "hotels", label: "Hotels" },
-  { key: "approvals", label: "Approvals", badge: 2 },
+  { key: "home", label: "Home", icon: "home" },
+  { key: "hotels", label: "Hotels", icon: "hotel" },
+  { key: "approvals", label: "Approvals", icon: "stamp", badge: 2 },
 ];
 
 function Harness({ onSelect }: { readonly onSelect?: (key: string) => void }) {
@@ -16,7 +16,7 @@ function Harness({ onSelect }: { readonly onSelect?: (key: string) => void }) {
     <TabBar
       items={TABS}
       activeKey={active}
-      floating={false}
+      docked={false}
       onSelect={(key) => {
         onSelect?.(key);
         setActive(key);
@@ -58,6 +58,7 @@ describe("TabBar on the web", () => {
   it("keeps the drawn count away from screen readers: the tab's name says it", async () => {
     const { container } = await renderOnWeb(<Harness />);
     const approvals = allByRole(container, "tab")[2];
-    expect(approvals?.querySelector('[aria-hidden="true"]')?.textContent).toBe("2");
+    const hidden = [...(approvals?.querySelectorAll('[aria-hidden="true"]') ?? [])];
+    expect(hidden.map((node) => node.textContent)).toContain("2");
   });
 });

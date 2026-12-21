@@ -10,7 +10,7 @@ import {
   pageOf,
   renderWithApi,
 } from "./commercial.fixtures";
-import { AgreementSection } from "./enquiry-commercial";
+import { AgreementSection } from "./enquiry-agreements";
 
 const LIST = `GET /crm/service-agreements?hotelEnquiryId=${ENQUIRY_ID}`;
 const STATUS = `PATCH /crm/service-agreements/${AGREEMENT_ID}/status`;
@@ -30,7 +30,7 @@ function renderAgreement(
 const statusBodies = (sent: readonly { method: string; path: string; body: unknown }[]) =>
   sent.filter((request) => request.method === "PATCH").map((request) => request.body);
 
-describe("AgreementActions — who does what (feature 10.2)", () => {
+describe("AgreementActions: who does what (feature 10.2)", () => {
   it("sends a draft to the client", async () => {
     const sent = await renderAgreement(() => ok(pageOf([agreementFixture()])), {
       [STATUS]: () => ok(agreementFixture({ status: "sent" })),
@@ -42,9 +42,9 @@ describe("AgreementActions — who does what (feature 10.2)", () => {
   it("never offers staff an accept: a sent agreement waits on the client, or is marked signed offline", async () => {
     await renderAgreement(() => ok(pageOf([agreementFixture({ status: "sent" })])));
     expect(
-      await screen.findByText("Sent · waiting for the client to accept it in their portal."),
+      await screen.findByText("Sent. Waiting for the client to accept it in their portal."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Sent · awaiting client")).toBeOnTheScreen();
+    expect(screen.getByText("With the client")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Mark signed offline" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Accept/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Activate/ })).toBeNull();
@@ -64,7 +64,7 @@ describe("AgreementActions — who does what (feature 10.2)", () => {
         "Accepted by the client on 15 Nov 2026. Activate it to start the paid work.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Accepted · activate it")).toBeOnTheScreen();
+    expect(screen.getByText("Ready to activate")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Activate: start the work" }));
     await waitFor(() => expect(statusBodies(sent)).toEqual([{ status: "active" }]));
   });
@@ -128,7 +128,7 @@ describe("AgreementActions — who does what (feature 10.2)", () => {
   it("offers nothing on a finished agreement", () => {
     expect(agreementStanding(agreementFixture({ status: "completed" }))).toBeNull();
     expect(agreementStanding(agreementFixture({ status: "active" }))).toBe(
-      "Active · the paid work can go ahead.",
+      "Active. The paid work can go ahead.",
     );
   });
 });

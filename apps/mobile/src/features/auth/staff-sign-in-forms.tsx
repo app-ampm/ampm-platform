@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import { Button, Input, OtpInput, Stack, Text } from "@ampm/ui";
+import { Button, Input, OtpInput, Stack, Text, useSignInLayoutMode } from "@ampm/ui";
 
 const TOTP_LENGTH = 6;
-/** The shortest password AMPM's own sign-in accepts (D-142). */
-export const MIN_PASSWORD_LENGTH = 12;
+/** The shortest spare code: ten characters, with or without its dash. */
+const MIN_SPARE_CODE_LENGTH = 10;
 
 interface FormState {
   readonly pending: boolean;
@@ -15,22 +15,23 @@ interface CredentialsFormProps extends FormState {
   readonly email: string;
   readonly setEmail: (value: string) => void;
   readonly onSubmit: (password: string) => void;
-  /** Shown as "Forgot password?" under the button when given (AMPM's own sign-in). */
-  readonly onForgot?: (() => void) | undefined;
+  /** Under the button: a forgotten password, the clients' sign-in. */
+  readonly links: ReactNode;
 }
 
 /** The work email and password: the first step of a staff sign-in. */
 export function CredentialsForm(props: CredentialsFormProps) {
-  const { email, setEmail, onSubmit, pending, errorText, onForgot } = props;
+  const { email, setEmail, onSubmit, pending, errorText, links } = props;
   const [password, setPassword] = useState("");
   const submit = (): void => {
     onSubmit(password);
   };
   const ready = email.trim().length > 0 && password.length > 0;
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       <Input
         label="Work email"
+        size="lg"
         value={email}
         onChangeText={setEmail}
         placeholder="name@ampmverse.com"
@@ -40,6 +41,7 @@ export function CredentialsForm(props: CredentialsFormProps) {
       />
       <Input
         label="Password"
+        size="lg"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -51,37 +53,28 @@ export function CredentialsForm(props: CredentialsFormProps) {
       <Button fullWidth size="lg" loading={pending} disabled={!ready} onPress={submit}>
         Sign in
       </Button>
-      {onForgot ? (
-        <Button variant="ghost" onPress={onForgot}>
-          Forgot password?
-        </Button>
-      ) : null}
+      {links}
     </Stack>
   );
 }
 
 interface CodeFormProps extends FormState {
-  readonly label: string;
   readonly cta: string;
   readonly onSubmit: (code: string) => void;
-  /** Offers a recovery code instead, when given (AMPM's own sign-in). */
-  readonly onUseRecoveryCode?: (() => void) | undefined;
+  /** Offers a spare code instead, when given (a sign-in; not while the phone is being added). */
+  readonly onUseSpareCode?: (() => void) | undefined;
 }
 
-/** A six-digit authenticator code. */
-export function CodeForm({
-  label,
-  cta,
-  onSubmit,
-  pending,
-  errorText,
-  onUseRecoveryCode,
-}: CodeFormProps) {
+/** The six-digit authenticator code. The page asks for it, so the cells are named for screen readers only. */
+export function CodeForm({ cta, onSubmit, pending, errorText, onUseSpareCode }: CodeFormProps) {
+  const mode = useSignInLayoutMode();
   const [code, setCode] = useState("");
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       <OtpInput
-        label={label}
+        label="Authenticator code"
+        hideLabel
+        look={mode === "phone" ? "boxes" : "field"}
         length={TOTP_LENGTH}
         value={code}
         onChangeText={setCode}
@@ -100,30 +93,34 @@ export function CodeForm({
       >
         {cta}
       </Button>
-      {onUseRecoveryCode ? (
-        <Button variant="ghost" onPress={onUseRecoveryCode}>
-          Use a recovery code instead
+      <Text tone="muted">
+        The numbers change every 30 seconds. If one doesn’t work, wait for the next.
+      </Text>
+      {onUseSpareCode ? (
+        <Button variant="link" size="sm" onPress={onUseSpareCode}>
+          I don’t have my phone
         </Button>
       ) : null}
     </Stack>
   );
 }
 
-interface RecoveryCodeFormProps extends FormState {
+interface SpareCodeFormProps extends FormState {
   readonly onSubmit: (code: string) => void;
   readonly onBack: () => void;
 }
 
-/** One of the recovery codes saved at enrolment, in place of the authenticator code. */
-export function RecoveryCodeForm({ onSubmit, onBack, pending, errorText }: RecoveryCodeFormProps) {
+/** One of the spare codes saved when the phone was added, in place of the authenticator code. */
+export function SpareCodeForm({ onSubmit, onBack, pending, errorText }: SpareCodeFormProps) {
   const [code, setCode] = useState("");
   const submit = (): void => {
     onSubmit(code.trim());
   };
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       <Input
-        label="Recovery code"
+        label="Spare code"
+        size="lg"
         value={code}
         onChangeText={setCode}
         placeholder="ABCDE-23456"
@@ -132,57 +129,17 @@ export function RecoveryCodeForm({ onSubmit, onBack, pending, errorText }: Recov
         errorText={errorText}
         onSubmitEditing={submit}
       />
-      <Text variant="caption">Each recovery code works once.</Text>
       <Button
         fullWidth
         size="lg"
         loading={pending}
-        disabled={code.trim().length < 10}
+        disabled={code.trim().length < MIN_SPARE_CODE_LENGTH}
         onPress={submit}
       >
-        Verify
+        Sign in
       </Button>
-      <Button variant="ghost" onPress={onBack}>
-        Use the authenticator code instead
-      </Button>
-    </Stack>
-  );
-}
-
-interface NewPasswordFormProps extends FormState {
-  readonly onSubmit: (password: string) => void;
-  readonly cta?: string | undefined;
-}
-
-/** A new password: at activation, or after a reset. The minimum length is enforced on the button. */
-export function NewPasswordForm({ onSubmit, pending, errorText, cta }: NewPasswordFormProps) {
-  const [password, setPassword] = useState("");
-  const submit = (): void => {
-    onSubmit(password);
-  };
-  return (
-    <Stack gap={4}>
-      <Input
-        label="New password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="new-password"
-        errorText={errorText}
-        onSubmitEditing={submit}
-      />
-      <Text variant="caption">
-        At least {MIN_PASSWORD_LENGTH} characters. A short sentence works well.
-      </Text>
-      <Button
-        fullWidth
-        size="lg"
-        loading={pending}
-        disabled={password.length < MIN_PASSWORD_LENGTH}
-        onPress={submit}
-      >
-        {cta ?? "Set password"}
+      <Button variant="link" size="sm" onPress={onBack}>
+        Use my authenticator app instead
       </Button>
     </Stack>
   );

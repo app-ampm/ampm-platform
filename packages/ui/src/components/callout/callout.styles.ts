@@ -1,7 +1,29 @@
+import { variants, type VariantProps } from "../../lib/variants";
+
 /**
- * The callout's frame on top of its glass recipe (`glassStyles` from glass-panel): a phone card's
- * radius 22, the icon beside the text, padding 14 × 16. `flex` keeps the row on the web's DOM too.
+ * A notice inside a page or a card (docs/design/festival-night.md §5): one solid colour with the scope
+ * that makes its text readable, radius 22, the icon beside the text.
  *
- *   <div className={cn(glassStyles({ recipe: "gold" }), calloutStyles)}>…</div>
+ *   note     a night card, pearl shade on paper      something worth knowing
+ *   waiting  pale gold                               waiting on someone else
+ *   needs    gold                                    needs you
+ *   good     deep peacock                            verified, safe
+ *
+ *   <div className={calloutStyles({ look: "needs" })}>…</div>
  */
-export const calloutStyles = "flex flex-row items-start gap-3 self-stretch rounded-lg px-4 py-3.5";
+export const calloutStyles = variants(
+  "flex flex-row items-start gap-3 self-stretch rounded-lg px-4 py-3.5",
+  {
+    variants: {
+      look: {
+        note: "bg-track",
+        waiting: "on-gold bg-waiting",
+        needs: "on-gold bg-surface",
+        good: "on-peacock bg-surface",
+      },
+    },
+    defaultVariants: { look: "note" },
+  },
+);
+
+export type CalloutLook = NonNullable<VariantProps<typeof calloutStyles>["look"]>;

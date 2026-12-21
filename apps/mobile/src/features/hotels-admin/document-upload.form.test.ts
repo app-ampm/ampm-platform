@@ -36,7 +36,7 @@ describe("the upload sheet's draft", () => {
 
   it("asks for a type and a file before anything is sent", () => {
     expect(validateDocumentUpload(draftForUpload(null))).toEqual({
-      type: "Choose what this document is",
+      type: "Choose what this file is",
       title: undefined,
       file: "Choose the file to upload",
     });
@@ -134,7 +134,7 @@ describe("an upload's refusal", () => {
       "A newer version was filed",
     );
     expect(uploadRefusalMessage(new Error("socket hang up"))).toBe(
-      "Could not upload the document. Try again.",
+      "Could not upload the file. Try again.",
     );
   });
 

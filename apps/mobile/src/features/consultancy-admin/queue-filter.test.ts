@@ -1,4 +1,11 @@
-import { enquiryHref, parseQueueAssignee, parseQueueStage, queueHref } from "./queue-filter";
+import {
+  clientPreviewHref,
+  enquiryHref,
+  parseQueueAssignee,
+  parseQueueStage,
+  proposalEditorHref,
+  queueHref,
+} from "./queue-filter";
 
 describe("the queue's filters in the address", () => {
   it("reads a known stage, and nothing for a missing or unknown one", () => {
@@ -26,5 +33,16 @@ describe("the queue's filters in the address", () => {
     expect(queueHref(null, "me")).toBe("/enquiries?assignee=me");
     expect(queueHref("new", "unassigned")).toBe("/enquiries?stage=new&assignee=unassigned");
     expect(enquiryHref("abc", "proposal", "me")).toBe("/enquiries/abc?stage=proposal&assignee=me");
+  });
+});
+
+describe("the pages of one enquiry", () => {
+  it("opens the proposal's page for a new one, or for a draft already saved", () => {
+    expect(proposalEditorHref("abc")).toBe("/enquiries/abc/proposal");
+    expect(proposalEditorHref("abc", "v2")).toBe("/enquiries/abc/proposal?version=v2");
+  });
+
+  it("opens what the client sees", () => {
+    expect(clientPreviewHref("abc")).toBe("/enquiries/abc/preview");
   });
 });

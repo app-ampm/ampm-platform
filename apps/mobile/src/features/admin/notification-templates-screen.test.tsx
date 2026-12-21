@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { MeResponse } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { NotificationTemplatesScreen } from "./notification-templates-screen";
 import {
   failure,
@@ -17,7 +17,7 @@ import {
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: mockReplace, push: jest.fn() }),
 }));
 
 const mockWindow = { width: 1280 };
@@ -38,6 +38,7 @@ async function renderScreen(fetchImpl: FetchFn, tabBar?: ReactNode): Promise<voi
 }
 
 beforeEach(() => {
+  mockWindow.width = 1280;
   mockReplace.mockClear();
 });
 
@@ -45,29 +46,62 @@ describe("NotificationTemplatesScreen", () => {
   it("shows skeletons while the templates load", async () => {
     await renderScreen(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("notification-templates-loading")).toBeOnTheScreen();
-    expect(screen.getByText("Notification templates")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Messages we send" })).toBeOnTheScreen();
   });
 
-  it("lists each template with its channels, and counts them", async () => {
+  it("lists each message with how it goes out and when, and counts them by group", async () => {
     await renderScreen(templatesFetch());
-    expect(await screen.findByText("Staff invite")).toBeOnTheScreen();
-    expect(screen.getByText("Booking reminder")).toBeOnTheScreen();
-    expect(screen.getByText("Email")).toBeOnTheScreen();
-    expect(screen.getByText("SMS · Push")).toBeOnTheScreen();
-    expect(screen.getByText("Templates · 2")).toBeOnTheScreen();
+    const list = within(await screen.findByTestId("notification-templates-table"));
+    expect(list.getByText("Invite to the team")).toBeOnTheScreen();
+    expect(list.getByText("Email. When you invite a colleague")).toBeOnTheScreen();
+    // A message the list of names does not know still reads, from its own key.
+    expect(list.getByText("Booking reminder")).toBeOnTheScreen();
+    expect(list.getByText("Text message and phone alert")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("template-area-all")).getByText("2")).toBeOnTheScreen();
+    // No plan message in these, so there is no group for them.
+    expect(screen.queryByTestId("template-area-plans")).toBeNull();
   });
 
-  it("opens a template's full content and variables from its row", async () => {
+  it("narrows the list to one group", async () => {
     await renderScreen(templatesFetch());
-    await fireEvent.press(await screen.findByLabelText(/Staff invite, Email/));
-    expect(await screen.findByText("Subject")).toBeOnTheScreen();
-    expect(screen.getByText("Your AMPM invitation")).toBeOnTheScreen();
-    expect(screen.getByText("name, activationUrl")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("template-area-accounts"));
+    expect(screen.getByTestId("template-row-staff.invite")).toBeOnTheScreen();
+    expect(screen.queryByTestId("template-row-booking.reminder")).toBeNull();
   });
 
-  it("says when there are no templates yet", async () => {
+  it("shows the first message beside the list, and the one pressed after that", async () => {
+    await renderScreen(templatesFetch());
+    const open = () => within(screen.getByTestId("notification-template-detail"));
+    await screen.findByTestId("notification-templates-table");
+    expect(open().getByRole("header", { name: "Booking reminder" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("template-row-staff.invite"));
+    expect(open().getByRole("header", { name: "Invite to the team" })).toBeOnTheScreen();
+  });
+
+  it("switches between the ways one message goes out", async () => {
+    await renderScreen(templatesFetch());
+    await fireEvent.press(await screen.findByTestId("template-row-booking.reminder"));
+    expect(screen.getByText("Your site visit is on [date].")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("tab", { name: "Phone alert" }));
+    expect(screen.getByText("Tomorrow at [time].")).toBeOnTheScreen();
+  });
+
+  it("shows what a message says, and what AMPM fills in", async () => {
+    await renderScreen(templatesFetch());
+    await fireEvent.press(await screen.findByTestId("template-row-staff.invite"));
+    expect(await screen.findByText("Your AMPM invitation")).toBeOnTheScreen();
+    expect(screen.getByText("Hi [name], activate at [activation link].")).toBeOnTheScreen();
+    expect(screen.getByText("AMPM fills in")).toBeOnTheScreen();
+    expect(screen.getByText("activation link")).toBeOnTheScreen();
+    // The email's page stays folded away until somebody asks for it.
+    expect(screen.queryByText(/<p>/)).toBeNull();
+    await fireEvent.press(screen.getByTestId("template-html"));
+    expect(screen.getByText(/^<p>Hi \{\{name\}\}/)).toBeOnTheScreen();
+  });
+
+  it("says when there are no messages yet", async () => {
     await renderScreen(templatesFetch({ key: "notification.templates", value: {} }));
-    expect(await screen.findByText("No templates yet")).toBeOnTheScreen();
+    expect(await screen.findByText("No messages yet")).toBeOnTheScreen();
   });
 
   it("shows the error state when the API fails", async () => {
@@ -77,25 +111,23 @@ describe("NotificationTemplatesScreen", () => {
 
   it("asks to sign in again once the session has ended", async () => {
     await renderScreen(routedFetch({ [CONFIG_PATH]: () => failure("unauthenticated", 401) }));
-    expect(await screen.findByText("Sign in to view templates")).toBeOnTheScreen();
+    expect(await screen.findByText("Sign in to see the messages")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Sign in"));
     expect(mockReplace).toHaveBeenCalledWith("/sign-in");
   });
 
-  it("lets a Super Admin open the template editor from a row", async () => {
+  it("lets a Super Admin change the words", async () => {
     await renderScreen(templatesFetch());
-    await fireEvent.press(await screen.findByLabelText(/Staff invite, Email/));
+    await fireEvent.press(await screen.findByTestId("template-row-staff.invite"));
     await fireEvent.press(await screen.findByTestId("notification-template-edit-open"));
-    // The read sheet gives way to the editor, with the channel's content fields.
     expect(await screen.findByTestId("template-field-email-subject")).toBeOnTheScreen();
     expect(screen.getByTestId("notification-template-edit-submit")).toBeOnTheScreen();
   });
 
-  it("offers no Edit action to Finance (read-only)", async () => {
+  it("lets Finance read a message, with no way to change it", async () => {
     await renderScreen(templatesFetch(notificationTemplatesConfig(), meFixture(["FA"])));
-    await fireEvent.press(await screen.findByLabelText(/Staff invite, Email/));
-    // The read sheet opens (its Key field shows the raw key), but Finance gets no Edit action.
-    expect(await screen.findByText("staff.invite")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("template-row-staff.invite"));
+    expect(await screen.findByText("Your AMPM invitation")).toBeOnTheScreen();
     expect(screen.queryByTestId("notification-template-edit-open")).toBeNull();
   });
 
@@ -110,7 +142,7 @@ describe("NotificationTemplatesScreen", () => {
       "/me": () => ok(meFixture()),
     });
     await renderScreen(fetchImpl);
-    await fireEvent.press(await screen.findByLabelText(/Staff invite, Email/));
+    await fireEvent.press(await screen.findByTestId("template-row-staff.invite"));
     await fireEvent.press(await screen.findByTestId("notification-template-edit-open"));
     await fireEvent.changeText(
       await screen.findByTestId("template-field-email-subject"),
@@ -118,8 +150,22 @@ describe("NotificationTemplatesScreen", () => {
     );
     const before = getHits;
     await fireEvent.press(screen.getByTestId("notification-template-edit-submit"));
-    expect(await screen.findByText("Template saved")).toBeOnTheScreen();
+    expect(await screen.findByText("Message saved")).toBeOnTheScreen();
     // Saving invalidates the templates query, so the active list refetches.
     await waitFor(() => expect(getHits).toBeGreaterThan(before));
+  });
+
+  it("opens a message on a sheet where there is no room beside the list", async () => {
+    mockWindow.width = 390;
+    await renderScreen(templatesFetch());
+    await screen.findByTestId("notification-templates-table");
+    expect(screen.queryByTestId("notification-template-detail-content")).toBeNull();
+    await fireEvent.press(screen.getByTestId("template-row-staff.invite"));
+    const sheet = within(await screen.findByTestId("notification-template-detail-content"));
+    expect(sheet.getByText("Your AMPM invitation")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("notification-template-edit-open"));
+    // The message gives way to its editor.
+    expect(await screen.findByTestId("template-field-email-subject")).toBeOnTheScreen();
+    expect(screen.queryByTestId("notification-template-detail-content")).toBeNull();
   });
 });

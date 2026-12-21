@@ -10,7 +10,7 @@ import {
 } from "./admin.test-utils";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
 }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -87,24 +87,24 @@ async function renderEditor(captured: Captured): Promise<void> {
   await renderWithApi(<RolesScreen />, editorFetch(captured));
 }
 
-describe("RolesScreen custom-role editor", () => {
-  it("creates a custom role from a name and picked capabilities", async () => {
+describe("RolesScreen, a role of the team's own", () => {
+  it("adds a role from a name and what it can open", async () => {
     const captured: Captured = { deleted: false };
     await renderEditor(captured);
     await fireEvent.press(await screen.findByTestId("role-new"));
-    expect(await screen.findByText("New custom role")).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Add a role" })).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("role-name"), "Finance viewer");
     await fireEvent.press(await screen.findByTestId("capability-module-crm"));
     await fireEvent.press(await screen.findByTestId("capability-crm.leads.read:all"));
     await fireEvent.press(screen.getByTestId("role-edit-submit"));
-    expect(await screen.findByText("Role created")).toBeOnTheScreen();
+    expect(await screen.findByText("Role added")).toBeOnTheScreen();
     expect(captured.post).toEqual({
       name: "Finance viewer",
       capabilityIds: ["crm.leads.read:all"],
     });
   });
 
-  it("validates that a role needs a name", async () => {
+  it("asks for a name", async () => {
     const captured: Captured = { deleted: false };
     await renderEditor(captured);
     await fireEvent.press(await screen.findByTestId("role-new"));
@@ -113,40 +113,40 @@ describe("RolesScreen custom-role editor", () => {
     expect(captured.post).toBeUndefined();
   });
 
-  it("keeps a system role read-only (no edit or delete)", async () => {
+  it("keeps a built-in role as it is: no way to change or remove it", async () => {
     const captured: Captured = { deleted: false };
     await renderEditor(captured);
-    await fireEvent.press(await screen.findByLabelText(/Super Admin, system role/));
-    expect(await screen.findByText("Update — Roles")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByLabelText(/Super Admin, built in/));
+    expect(await screen.findByText("Settings and history")).toBeOnTheScreen();
     expect(screen.queryByTestId("role-manage-edit")).toBeNull();
     expect(screen.queryByTestId("role-manage-delete")).toBeNull();
   });
 
-  it("edits a custom role, preserving its existing capabilities", async () => {
+  it("changes a role and keeps what it could already open", async () => {
     const captured: Captured = { deleted: false };
     await renderEditor(captured);
-    await fireEvent.press(await screen.findByLabelText(/Config editor, custom role/));
+    await fireEvent.press(await screen.findByLabelText(/Config editor, made by your team/));
     await fireEvent.press(await screen.findByTestId("role-manage-edit"));
-    expect(await screen.findByText("Edit custom role")).toBeOnTheScreen();
+    expect(await screen.findByText("Change Config editor")).toBeOnTheScreen();
     // The name field is pre-filled from the role, so wait for it before changing it.
     await screen.findByDisplayValue("Config editor");
     await fireEvent.changeText(screen.getByTestId("role-name"), "Config manager");
     await fireEvent.press(screen.getByTestId("role-edit-submit"));
-    expect(await screen.findByText("Role updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Role changed")).toBeOnTheScreen();
     expect(captured.patch).toEqual({
       name: "Config manager",
       capabilityIds: ["admin.configurations.update:all"],
     });
   });
 
-  it("deletes a custom role after confirming", async () => {
+  it("removes a role after asking", async () => {
     const captured: Captured = { deleted: false };
     await renderEditor(captured);
-    await fireEvent.press(await screen.findByLabelText(/Config editor, custom role/));
+    await fireEvent.press(await screen.findByLabelText(/Config editor, made by your team/));
     await fireEvent.press(await screen.findByTestId("role-manage-delete"));
-    expect(await screen.findByText("Delete Config editor?")).toBeOnTheScreen();
+    expect(await screen.findByText("Remove Config editor?")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("role-delete-confirm"));
-    expect(await screen.findByText("Config editor deleted")).toBeOnTheScreen();
+    expect(await screen.findByText("Config editor removed")).toBeOnTheScreen();
     expect(captured.deleted).toBe(true);
   });
 });

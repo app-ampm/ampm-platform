@@ -48,8 +48,8 @@ describe("rooms.form", () => {
 
   it("names the missing name and refuses a max occupancy of 0", () => {
     const errors = validateRoom({ ...draftFromRoom(null), maxOccupancy: "0" });
-    expect(errors.name).toBe("Give the room category a name");
-    expect(errors.maxOccupancy).toBe("Max occupancy is a whole number from 1 to 100");
+    expect(errors.name).toBe("Give the room a name");
+    expect(errors.maxOccupancy).toBe("Most guests is a whole number from 1 to 100");
     expect(validateRoom({ ...filled, maxOccupancy: "1" }).maxOccupancy).toBeUndefined();
     expect(validateRoom({ ...filled, maxOccupancy: "101" }).maxOccupancy).toBeDefined();
     expect(validateRoom({ ...filled, roomCount: "100001" }).roomCount).toBe(
@@ -121,9 +121,7 @@ describe("rooms.form", () => {
       facilities: ["wifi, minibar", "Balcony", "Bathtub"],
       description: "Quiet",
     });
-    expect(validateRoom({ ...filled, name: ` ${NUL} ` }).name).toBe(
-      "Give the room category a name",
-    );
+    expect(validateRoom({ ...filled, name: ` ${NUL} ` }).name).toBe("Give the room a name");
   });
 
   it("updates only what changed, so a save keeps what an import wrote meanwhile", () => {

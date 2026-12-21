@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useUpdateServiceType } from "@ampm/api-client";
-import { isAppError, type ReferenceServiceType, type ServiceTypeUpdateRequest } from "@ampm/core";
+import type { ReferenceServiceType, ServiceTypeUpdateRequest } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text, Toggle, useToast } from "@ampm/ui";
 
 import { SERVICE_CATEGORY_LABEL } from "./reference-data.format";
@@ -42,7 +42,9 @@ function useServiceForm({ service, onClose }: ServiceTypeSheetProps) {
   }, [service]);
   const nameTrimmed = draft.name.trim();
   const error =
-    nameTrimmed.length < 2 || nameTrimmed.length > 80 ? "Name it in 2 to 80 characters" : undefined;
+    nameTrimmed.length < 2 || nameTrimmed.length > 80
+      ? "Give it a name of 2 to 80 characters"
+      : undefined;
   const submit = (): void => {
     if (!service || update.isPending || error) return;
     const body = serviceChanges(service, draft);
@@ -54,9 +56,9 @@ function useServiceForm({ service, onClose }: ServiceTypeSheetProps) {
           toast.show({ title: `${saved.name} saved`, tone: "success" });
           onClose();
         },
-        onError: (failure) =>
+        onError: () =>
           toast.show({
-            title: isAppError(failure) ? failure.message : "Could not save",
+            title: "We couldn’t save it",
             tone: "danger",
           }),
       },
@@ -74,9 +76,7 @@ interface ServiceFieldsProps {
 function ServiceFields({ service, form }: ServiceFieldsProps) {
   return (
     <Stack gap={4}>
-      <Text tone="muted">
-        {service ? `${SERVICE_CATEGORY_LABEL[service.category]} · ${service.serviceKey}` : ""}
-      </Text>
+      {service ? <Text tone="muted">{SERVICE_CATEGORY_LABEL[service.category]}</Text> : null}
       <Input
         label="Name"
         required
@@ -86,18 +86,18 @@ function ServiceFields({ service, form }: ServiceFieldsProps) {
         testID="service-type-name"
       />
       <Toggle
-        label="On offer"
-        description="Retired services leave the enquiry form and the agreement picker"
+        label="People can pick it"
+        description="Turned off, nobody can ask for it or put it in an agreement"
         value={form.draft.isActive}
         onValueChange={(isActive) => form.patch({ isActive })}
         testID="service-type-active"
       />
       <Toggle
-        label="Charged on top of the plan"
+        label="Paid for on top of the plan"
         description={
           service?.canBeChargeable === false
-            ? "The platform has no key for this service, so it cannot be charged"
-            : "Clients confirm a quote and agreement before AMPM starts it"
+            ? "AMPM can’t take a price for this one yet"
+            : "The client says yes to a price and an agreement before you start"
         }
         value={form.draft.chargeable}
         onValueChange={(chargeable) => form.patch({ chargeable })}
@@ -109,7 +109,7 @@ function ServiceFields({ service, form }: ServiceFieldsProps) {
 }
 
 /**
- * Rename or retire a service type, and say whether it is charged on top of the plan (TW-93, D-237).
+ * Rename a service, stop offering it, and say whether it costs extra (TW-93, D-237).
  * The chargeable switch writes the `consultancy.chargeable_services` configuration the enquiry form
  * reads; a service the platform has no key for cannot be marked.
  */
@@ -120,7 +120,7 @@ export function ServiceTypeSheet(props: ServiceTypeSheetProps) {
     <Sheet
       open={service !== null}
       onClose={props.onClose}
-      title={service?.name ?? "Service type"}
+      title={service?.name ?? "Service"}
       testID="service-type-sheet"
       footer={
         <Button fullWidth loading={form.pending} onPress={form.submit} testID="service-type-save">

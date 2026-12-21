@@ -20,7 +20,7 @@ export interface AvatarGroupProps extends Omit<ViewProps, "children"> {
   readonly names: readonly string[];
   /** How many avatars to draw before the rest collapse into one "+n" circle; all by default. */
   readonly max?: number | undefined;
-  /** sm 32 (default) · md 40 · lg 48 · xl 56. */
+  /** sm 32 (default) · md 44 · lg 48 · xl 56. */
   readonly size?: AvatarSize | undefined;
   /** Defaults to the names shown and how many more ("Ravi Kumar, Isha Shah, 5 more"). */
   readonly accessibilityLabel?: string | undefined;
@@ -61,7 +61,7 @@ function OverflowCount({ count, size, overlaps }: OverflowCountProps) {
 
 /**
  * People in a row of overlapping circles (a wedding team, a function's crew): each circle wears a
- * 2px midnight ring and tucks 8px under the next, and past `max` the rest become one "+n" circle.
+ * 2px ring and tucks 8px under the next, and past `max` the rest become one "+n" circle.
  * The group reads as one image named by everyone in it.
  *
  *   <AvatarGroup names={["Ananya Sharma", "Kabir Mehta"]} />

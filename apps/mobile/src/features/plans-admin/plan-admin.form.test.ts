@@ -59,9 +59,9 @@ describe("the plan form", () => {
       trialDays: "7",
     };
     expect(planDraftErrors(draft)).toEqual({
-      planKey: "Lowercase letters, digits and underscores, starting with a letter",
-      price: "An amount in rupees, like 75000",
-      termDays: "A whole number of days, 1 or more",
+      planKey: "Use small letters, numbers and _ only, and start with a letter",
+      price: "Write the amount in rupees, like 75000",
+      termDays: "Write a whole number, 1 or more",
     });
   });
 

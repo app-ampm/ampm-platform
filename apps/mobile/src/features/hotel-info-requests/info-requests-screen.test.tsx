@@ -1,18 +1,23 @@
 import { uiCopy } from "@ampm/ui";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { InfoRequestsScreen } from "./info-requests-screen";
 import {
   newHotelRequestFixture,
   NEW_REQUEST_ID,
   ok,
   renderWithApi,
+  REQUEST_ID,
+  requestFullFixture,
   requestSummaryFixture,
   staffMeFixture,
   type FetchFn,
 } from "./info-requests.test-utils";
 
 const mockPush = jest.fn();
+const PHONE = 390;
+const DESKTOP = 1280;
+let mockWidth = DESKTOP;
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
   useCanGoBack: () => true,
@@ -20,7 +25,7 @@ jest.mock("expo-router", () => ({
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
-  default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
+  default: () => ({ width: mockWidth, height: 900, scale: 2, fontScale: 1 }),
 }));
 
 type Roles = ReturnType<typeof staffMeFixture>["roles"];
@@ -55,6 +60,13 @@ function queueApi(
       if (url.pathname === `/hotels-admin/info-requests/${NEW_REQUEST_ID}`) {
         return Promise.resolve(ok(NEW_HOTEL));
       }
+      if (url.pathname === `/hotels-admin/info-requests/${REQUEST_ID}`) {
+        return Promise.resolve(ok(requestFullFixture()));
+      }
+      if (url.pathname === "/hotels-admin/hotel-form-mode") {
+        return Promise.resolve(ok({ mode: "on" }));
+      }
+      if (url.pathname === "/hotels-admin/destinations") return Promise.resolve(ok({ items: [] }));
       return Promise.resolve(new Response(null, { status: 404 }));
     },
   };
@@ -63,15 +75,21 @@ function queueApi(
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockWidth = DESKTOP;
 });
 
-describe("InfoRequestsScreen (TW-99)", () => {
-  it("lists the requests and opens a hotel's record from its row", async () => {
+describe("InfoRequestsScreen (TW-99): on a phone", () => {
+  beforeEach(() => {
+    mockWidth = PHONE;
+  });
+
+  it("lists the forms and opens a hotel's page from its row", async () => {
     await renderWithApi(<InfoRequestsScreen />, queueApi().fetch);
-    // TW-99's columns show sections done out of the seven and the last activity.
-    expect((await screen.findAllByTestId("request-sections-done"))[0]).toHaveTextContent("0 / 7");
+    // Sections done out of the seven, and where the form stands.
+    expect((await screen.findAllByTestId("request-sections-done"))[0]).toHaveTextContent("0 of 7");
+    expect(screen.getAllByText("Not started").length).toBeGreaterThan(0);
     await fireEvent.press(
-      await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, open"),
+      await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, with the hotel"),
     );
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/details",
@@ -79,14 +97,14 @@ describe("InfoRequestsScreen (TW-99)", () => {
     });
   });
 
-  it("opens the staff review from a request the hotel has submitted", async () => {
+  it("opens the review from a form the hotel has sent back", async () => {
     const submitted = requestSummaryFixture({ status: "submitted" });
     await renderWithApi(
       <InfoRequestsScreen />,
       queueApi(["HT"], () => ({ items: [submitted], nextCursor: null })).fetch,
     );
     await fireEvent.press(
-      await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, submitted"),
+      await screen.findByLabelText("HIR-2026-0001, The Lakeside Palace, Udaipur, to read"),
     );
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels-admin/requests/[requestId]",
@@ -94,25 +112,74 @@ describe("InfoRequestsScreen (TW-99)", () => {
     });
   });
 
-  it("shows a new hotel's proposed name and destination, and opens its request on a sheet", async () => {
+  it("shows a new hotel's proposed name and place, and opens its form on a sheet", async () => {
     await renderWithApi(<InfoRequestsScreen />, queueApi(["PM"]).fetch);
-    const row = await screen.findByLabelText("HIR-2026-0002, The Desert Fort, Jaisalmer, open");
-    expect(screen.getByText("Jaisalmer · New hotel")).toBeOnTheScreen();
+    const row = await screen.findByLabelText(
+      "HIR-2026-0002, The Desert Fort, Jaisalmer, with the hotel",
+    );
     await fireEvent.press(row);
     expect(await screen.findByTestId("request-card")).toBeOnTheScreen();
     expect(screen.getByTestId("request-proposed-hotel")).toHaveTextContent(
-      "The Desert Fort · Jaisalmer · https://desert-fort.example",
+      "The Desert Fort, Jaisalmer, https://desert-fort.example",
     );
     expect(mockPush).not.toHaveBeenCalled();
     // A Project Manager reads the summary: no action on the sheet.
     expect(screen.queryByTestId("request-actions")).toBeNull();
   });
+});
 
-  it("asks the API for the status, round and chase chosen, and for every request again", async () => {
+describe("InfoRequestsScreen (TW-99): beside the list on a desktop", () => {
+  it("shows the first form, then the one chosen, and opens its hotel", async () => {
+    await renderWithApi(<InfoRequestsScreen />, queueApi().fetch);
+    const side = await screen.findByTestId("request-side");
+    expect(within(side).getByRole("header", { name: "The Lakeside Palace" })).toBeOnTheScreen();
+    expect(await within(side).findByTestId("request-actions")).toBeOnTheScreen();
+    await fireEvent.press(within(side).getByTestId("request-side-hotel"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/[hotelId]/details",
+      params: { hotelId: LIVE.hotelId },
+    });
+    await fireEvent.press(await screen.findByLabelText(/^HIR-2026-0002, The Desert Fort/));
+    const chosen = await screen.findByTestId("request-side");
+    expect(within(chosen).getByRole("header", { name: "The Desert Fort" })).toBeOnTheScreen();
+    // A new hotel has no page of its own to open yet.
+    expect(within(chosen).queryByTestId("request-side-hotel")).toBeNull();
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it("leads to the review once the hotel has sent its form back", async () => {
+    const submitted = requestSummaryFixture({ status: "submitted" });
+    await renderWithApi(
+      <InfoRequestsScreen />,
+      queueApi(["HT"], () => ({ items: [submitted], nextCursor: null })).fetch,
+    );
+    await fireEvent.press(await screen.findByTestId("request-side-read"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/requests/[requestId]",
+      params: { requestId: submitted.id },
+    });
+  });
+});
+
+describe("InfoRequestsScreen (TW-99): filters and the list", () => {
+  it("narrows the list with a quick view, one at a time", async () => {
     const api = queueApi();
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
     await screen.findByTestId("requests-table");
-    await fireEvent.press(screen.getByTestId("requests-status-submitted"));
+    await fireEvent.press(screen.getByTestId("requests-view-to-read"));
+    await waitFor(() => expect(api.inbox).toContain("?status=submitted"));
+    await fireEvent.press(screen.getByTestId("requests-view-not-opened"));
+    await waitFor(() => expect(api.inbox).toContain("?chase=no_code"));
+    await fireEvent.press(screen.getByTestId("requests-view-in-list"));
+    await waitFor(() => expect(api.inbox).toContain("?status=merged"));
+  });
+
+  it("asks for every other filter from the sheet, and counts them on its chip", async () => {
+    const api = queueApi();
+    await renderWithApi(<InfoRequestsScreen />, api.fetch);
+    await screen.findByTestId("requests-table");
+    await fireEvent.press(screen.getByTestId("requests-more-filters"));
+    await fireEvent.press(await screen.findByTestId("requests-status-submitted"));
     await waitFor(() => expect(api.inbox).toContain("?status=submitted"));
     await fireEvent.press(screen.getByTestId("requests-kind-refresh"));
     await waitFor(() => expect(api.inbox).toContain("?status=submitted&kind=refresh"));
@@ -122,19 +189,37 @@ describe("InfoRequestsScreen (TW-99)", () => {
     );
     await fireEvent.press(screen.getByTestId("requests-status-all"));
     await waitFor(() => expect(api.inbox).toContain("?kind=refresh&chase=expiring_soon"));
+    await fireEvent.press(screen.getByTestId("requests-filter-done"));
+    expect(screen.getByTestId("requests-more-filters")).toHaveTextContent("More filters2");
   });
 
-  it("lets the Super Admin show the test requests", async () => {
+  it("lets the Super Admin show the test forms", async () => {
     const api = queueApi(["SA"]);
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
+    await screen.findByTestId("requests-table");
+    await fireEvent.press(screen.getByTestId("requests-more-filters"));
     await fireEvent.press(await screen.findByTestId("requests-tests"));
     await waitFor(() => expect(api.inbox).toContain("?includeTests=true"));
   });
 
-  it("offers the Hotel team no test requests switch", async () => {
+  it("offers the Hotel team no test forms switch", async () => {
     await renderWithApi(<InfoRequestsScreen />, queueApi(["HT"]).fetch);
     await screen.findByTestId("requests-table");
+    await fireEvent.press(screen.getByTestId("requests-more-filters"));
+    expect(await screen.findByTestId("requests-status-submitted")).toBeOnTheScreen();
     expect(screen.queryByTestId("requests-tests")).toBeNull();
+  });
+
+  it("sends a new hotel a form, for the roles that may", async () => {
+    await renderWithApi(<InfoRequestsScreen />, queueApi(["HT"]).fetch);
+    await fireEvent.press(await screen.findByTestId("requests-send"));
+    expect(await screen.findByTestId("invite-hotel-name")).toBeOnTheScreen();
+  });
+
+  it("offers a Project Manager no Send a form, which needs the create key", async () => {
+    await renderWithApi(<InfoRequestsScreen />, queueApi(["PM"]).fetch);
+    await screen.findByTestId("requests-table");
+    expect(screen.queryByTestId("requests-send")).toBeNull();
   });
 
   it("loads the next page from the footer", async () => {
@@ -151,14 +236,14 @@ describe("InfoRequestsScreen (TW-99)", () => {
     expect(screen.queryByTestId("requests-load-more")).toBeNull();
   });
 
-  it("says when there is no request yet, and when the filters match none", async () => {
+  it("says when there is no form yet, and when the filters match none", async () => {
     const api = queueApi(["HT"], () => ({ items: [], nextCursor: null }));
     await renderWithApi(<InfoRequestsScreen />, api.fetch);
-    expect(await screen.findByText("No information requests yet")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("requests-status-revoked"));
-    expect(await screen.findByText("No requests match these filters")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText("Show every request"));
-    expect(await screen.findByText("No information requests yet")).toBeOnTheScreen();
+    expect(await screen.findByText("No forms yet")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("requests-view-to-read"));
+    expect(await screen.findByText("No forms match")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText("Show them all"));
+    expect(await screen.findByText("No forms yet")).toBeOnTheScreen();
   });
 
   it("shows the error state when the inbox fails", async () => {

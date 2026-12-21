@@ -23,9 +23,10 @@ jest.mock("expo-router", () => ({
   useCanGoBack: () => mockCanGoBack,
 }));
 
+let mockWidth = 1280;
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
-  default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
+  default: () => ({ width: mockWidth, height: 900, scale: 2, fontScale: 1 }),
 }));
 
 const LIST = "/hotels-admin/destinations";
@@ -73,22 +74,45 @@ beforeEach(() => {
   mockBack.mockClear();
   mockReplace.mockClear();
   mockCanGoBack = true;
+  mockWidth = 1280;
 });
 
 describe("DestinationsScreen: the list", () => {
-  it("lists each destination with its web address, place, status, hotels and website flag", async () => {
+  it("shows each place with where it is, its hotels and whether the website has it", async () => {
     await renderWithApi(
       <DestinationsScreen />,
       destinationsFetch([destinationListItemFixture({ region: "Mewar", hotelCount: 12 })]),
     );
     expect(
-      await screen.findByLabelText("Udaipur, Mewar, Rajasthan, India, active, 12 hotels"),
+      await screen.findByLabelText("Edit Udaipur, Mewar, Rajasthan, India, active, 12 hotels"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("udaipur")).toBeOnTheScreen();
     expect(screen.getByText("Mewar, Rajasthan, India")).toBeOnTheScreen();
-    expect(screen.getByText("Active")).toBeOnTheScreen();
-    expect(screen.getByText("12")).toBeOnTheScreen();
-    expect(screen.getByText("Yes")).toBeOnTheScreen();
+    expect(screen.getByText("12 hotels")).toBeOnTheScreen();
+    expect(screen.getByText("On the website")).toBeOnTheScreen();
+    expect(screen.getByText("1 destination")).toBeOnTheScreen();
+    expect(screen.getByText("All are on the website")).toBeOnTheScreen();
+    // Only a place that is not active says its status.
+    expect(screen.queryByText("Active")).toBeNull();
+  });
+
+  it("shows eight places, then the rest when asked, and searches them all", async () => {
+    const items = Array.from({ length: 10 }, (_, index) =>
+      destinationListItemFixture({
+        id: `018f0000-0000-7000-8000-0000000d${1000 + index}`,
+        name: `Place ${index + 1}`,
+      }),
+    );
+    await renderWithApi(<DestinationsScreen />, destinationsFetch(items));
+    expect(await screen.findByText("Place 8")).toBeOnTheScreen();
+    expect(screen.queryByText("Place 9")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("destinations-search"), "place 10");
+    expect(await screen.findByText("Place 10")).toBeOnTheScreen();
+    expect(screen.queryByText("Place 8")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("destinations-search"), "nowhere");
+    expect(await screen.findByTestId("destinations-none-match")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("destinations-search"), "");
+    await fireEvent.press(await screen.findByText("Show 2 more"));
+    expect(screen.getByText("Place 9")).toBeOnTheScreen();
   });
 
   it("shows the error with a retry when the list fails to load", async () => {
@@ -99,17 +123,20 @@ describe("DestinationsScreen: the list", () => {
     expect(await screen.findByText("Try again")).toBeOnTheScreen();
   });
 
-  it("goes back to where the person came from", async () => {
+  // The full menu lists the hotels above this page, so only narrower windows offer the way back.
+  it("goes back to where the person came from on a narrower window", async () => {
+    mockWidth = 1000;
     await renderWithApi(<DestinationsScreen />, destinationsFetch([destinationListItemFixture()]));
-    await fireEvent.press(await screen.findByLabelText("Back to the hotel catalogue"));
+    await fireEvent.press(await screen.findByLabelText("Back to hotels"));
     expect(mockBack).toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("goes to the hotel catalogue when opened straight from a link", async () => {
+  it("goes to the hotels when opened straight from a link", async () => {
     mockCanGoBack = false;
+    mockWidth = 1000;
     await renderWithApi(<DestinationsScreen />, destinationsFetch([destinationListItemFixture()]));
-    await fireEvent.press(await screen.findByLabelText("Back to the hotel catalogue"));
+    await fireEvent.press(await screen.findByLabelText("Back to hotels"));
     expect(mockReplace).toHaveBeenCalledWith("/hotels-admin");
     expect(mockBack).not.toHaveBeenCalled();
   });
@@ -120,11 +147,11 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
     const sent: Sent[] = [];
     await renderWithApi(<DestinationsScreen />, destinationsFetch([], { sent }));
     expect(await screen.findByText("No destinations yet")).toBeOnTheScreen();
-    await fireEvent.press(await screen.findByText("Add a destination"));
+    await fireEvent.press(await screen.findByText("Add a place"));
     await fireEvent.changeText(await screen.findByTestId("destination-name"), "Udaipur");
     await fireEvent.changeText(screen.getByTestId("destination-state"), "Rajasthan");
     await fireEvent.press(screen.getByTestId("destination-edit-submit"));
-    expect(await screen.findByText("Destination added")).toBeOnTheScreen();
+    expect(await screen.findByText("Place added")).toBeOnTheScreen();
     expect(sent).toEqual([
       {
         method: "POST",
@@ -144,18 +171,18 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
     ]);
   });
 
-  it("edits a destination from its row, never sending the web address", async () => {
+  it("edits a place from its card, never sending the web address", async () => {
     const sent: Sent[] = [];
     await renderWithApi(
       <DestinationsScreen />,
       destinationsFetch([destinationListItemFixture()], { sent }),
     );
-    await fireEvent.press(await screen.findByLabelText(/^Udaipur, Rajasthan, India/));
+    await fireEvent.press(await screen.findByLabelText(/^Edit Udaipur, Rajasthan, India/));
     expect(await screen.findByTestId("destination-slug-fixed")).toHaveTextContent("udaipur");
     expect(screen.queryByTestId("destination-slug")).toBeNull();
     await fireEvent.press(screen.getByTestId("destination-status-inactive"));
     await fireEvent.press(screen.getByTestId("destination-edit-submit"));
-    expect(await screen.findByText("Destination updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Place updated")).toBeOnTheScreen();
     expect(sent).toEqual([
       {
         method: "PATCH",
@@ -175,13 +202,27 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
     ]);
   });
 
+  it("puts a place on the website, or takes it off, from its card's switch", async () => {
+    const sent: Sent[] = [];
+    await renderWithApi(
+      <DestinationsScreen />,
+      destinationsFetch([destinationListItemFixture()], { sent }),
+    );
+    await fireEvent.press(await screen.findByLabelText("Udaipur on the website"));
+    expect(await screen.findByText("Udaipur is off the website")).toBeOnTheScreen();
+    expect(sent).toEqual([{ method: "PATCH", path: ONE, body: { publicVisible: false } }]);
+  });
+
   it("checks the name and a typed web address before sending anything", async () => {
     const sent: Sent[] = [];
-    await renderWithApi(<DestinationsScreen />, destinationsFetch([], { sent }));
+    await renderWithApi(
+      <DestinationsScreen />,
+      destinationsFetch([destinationListItemFixture()], { sent }),
+    );
     await fireEvent.press(await screen.findByTestId("destination-new"));
     await fireEvent.changeText(await screen.findByTestId("destination-slug"), "North Goa");
     await fireEvent.press(screen.getByTestId("destination-edit-submit"));
-    expect(await screen.findByText("Enter the destination's name")).toBeOnTheScreen();
+    expect(await screen.findByText("Enter the place’s name")).toBeOnTheScreen();
     expect(
       screen.getByText("Use lowercase letters, numbers and single hyphens, e.g. north-goa"),
     ).toBeOnTheScreen();
@@ -191,7 +232,9 @@ describe("DestinationsScreen: the Hotel team adds and edits", () => {
   it("shows the server's refusal when the web address is already in use", async () => {
     await renderWithApi(
       <DestinationsScreen />,
-      destinationsFetch([], { onCreate: () => failure("conflict", 409) }),
+      destinationsFetch([destinationListItemFixture()], {
+        onCreate: () => failure("conflict", 409),
+      }),
     );
     await fireEvent.press(await screen.findByTestId("destination-new"));
     await fireEvent.changeText(await screen.findByTestId("destination-name"), "Udaipur");
@@ -211,6 +254,8 @@ describe("DestinationsScreen: a role that only reads", () => {
     expect(await screen.findByText("Udaipur")).toBeOnTheScreen();
     await settle();
     expect(screen.queryByTestId("destination-new")).toBeNull();
+    expect(screen.queryByLabelText("Udaipur on the website")).toBeNull();
+    expect(screen.getByText("On the website")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Udaipur"));
     expect(screen.queryByTestId("destination-edit-submit")).toBeNull();
   });
@@ -219,6 +264,6 @@ describe("DestinationsScreen: a role that only reads", () => {
     await renderWithApi(<DestinationsScreen />, destinationsFetch([], { roles: ["SM"] }));
     expect(await screen.findByText("No destinations yet")).toBeOnTheScreen();
     await settle();
-    expect(screen.queryByText("Add a destination")).toBeNull();
+    expect(screen.queryByText("Add a place")).toBeNull();
   });
 });

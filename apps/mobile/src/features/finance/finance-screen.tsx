@@ -8,12 +8,13 @@ import {
   type CursorListResult,
 } from "@ampm/api-client";
 import type { MeResponse, SubscriptionReportRow } from "@ampm/core";
-import { QueryErrorState, Screen, ScreenHeader, Skeleton, SplitPane, Text } from "@ampm/ui";
+import { EmptyState, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { RecordPaymentSheet } from "../accounts/record-payment-sheet";
 import { useCanRecordPayment } from "../accounts/use-can-record-payment";
+import { RowsLoading } from "../admin/rows-loading";
 import { FinanceActions } from "./finance-actions";
 import { FinancePayments } from "./finance-payments";
 import { FinanceSubscriptions } from "./finance-subscriptions";
@@ -25,8 +26,8 @@ const EXPORT_PERMISSION = "reports.subscription_status_payment_history.export";
 const LEDGER_PERMISSION = "crm.payments.read";
 
 /**
- * The awaiting subscription Record payment acts on: the one picked, while it is still in the queue,
- * else the oldest awaiting (the queue's first row). None on the other tabs.
+ * The unpaid plan Record a payment acts on: the one picked, while it is still unpaid, else the one that
+ * has waited longest (the first row). None in the other views.
  */
 function selectedAwaiting(
   tab: FinanceTab,
@@ -50,7 +51,7 @@ interface BodyProps {
 
 function FinanceBody({ me, canRun, canReadLedger, tab, onSelect, selected, ...rest }: BodyProps) {
   const goToSignIn = useGoToSignIn();
-  if (me.isPending) return <Skeleton className="h-64 w-full" testID="finance-me-loading" />;
+  if (me.isPending) return <RowsLoading testID="finance-me-loading" />;
   // A failed /me is a session or network problem, not a refusal: offer sign-in and retry.
   if (me.isError) {
     return (
@@ -58,41 +59,40 @@ function FinanceBody({ me, canRun, canReadLedger, tab, onSelect, selected, ...re
         error={me.error}
         onRetry={() => void me.refetch()}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view Finance & Reports" }}
+        signIn={{ title: "Sign in to see the payments" }}
       />
     );
   }
   if (!canRun) {
     return (
-      <Text variant="body" tone="muted" testID="finance-forbidden">
-        {"Finance & Reports is for Finance, Sales and the Super Admin."}
-      </Text>
+      <EmptyState
+        title="Not for your role"
+        description="Payments are for Finance, Sales and the Super Admin."
+        testID="finance-forbidden"
+      />
     );
   }
-  const subscriptions = (
-    <FinanceSubscriptions
-      {...rest}
-      tab={tab}
-      selectedId={selected?.subscriptionId}
-      onSelect={tab === "awaiting" ? onSelect : undefined}
-    />
-  );
-  // Sales runs the report but not the ledger: the panel is left out, not greyed out (W-5).
-  if (!canReadLedger) return subscriptions;
   return (
-    <SplitPane side={<FinancePayments />} sideWidth="md" gap={3.5} testID="finance-split">
-      {subscriptions}
-    </SplitPane>
+    <Stack gap={5}>
+      <FinanceSubscriptions
+        {...rest}
+        tab={tab}
+        selectedId={selected?.subscriptionId}
+        onSelect={tab === "awaiting" ? onSelect : undefined}
+      />
+      {/* Sales reads what clients owe but not the ledger: it is left out, not greyed out (W-5). */}
+      {canReadLedger ? <FinancePayments /> : null}
+    </Stack>
   );
 }
 
 export interface FinanceScreenProps {
   readonly tabBar?: ReactNode;
-  /** The tab it opens on (the `tab` search param; the dashboard's card opens Expiring). */
+  /** The view it opens on (the `tab` search param; the home page's card opens Ends soon). */
   readonly initialTab?: FinanceTab;
 }
 
-/** The screen's state: the tab, the subscription picked in it, the report and the open record sheet. */
+/** The screen's state: the view, the plan picked in it, the report and the open record sheet. */
 function useFinanceScreen(initialTab: FinanceTab) {
   const me = useMe();
   const access = useStaffAccess();
@@ -132,10 +132,10 @@ function useFinanceScreen(initialTab: FinanceTab) {
 }
 
 /**
- * Finance & Reports (TW-80 on T11's frame, D-128): the subscription status report (§5.16) beside the
- * payments received. Finance, Sales and the Super Admin may run the report; only Finance and the Super
- * Admin read the ledger and export the report. Record payment opens the shared record sheet for the
- * awaiting subscription picked in the table, and appears to whoever may record one (D-125).
+ * Payments (Admin-Payments, TW-80, D-128): what clients owe and hold (the subscription report, §5.16),
+ * then the money that has come in. Finance, Sales and the Super Admin may read the first; only Finance and
+ * the Super Admin read the second and download the report. Record a payment opens the shared sheet for the
+ * unpaid plan picked in the table, for whoever may record one (D-125).
  *
  *   <FinanceScreen tabBar={<AppTabBar />} />
  */
@@ -147,8 +147,8 @@ export function FinanceScreen({ tabBar, initialTab = "awaiting" }: FinanceScreen
       tabBar={tabBar}
       header={
         <ScreenHeader
-          eyebrow="Finance & Reports"
-          title="Subscriptions and payments"
+          title="Payments"
+          subtitle="What clients owe, and what has come in"
           actions={<FinanceActions {...actions} />}
           testID="finance-header"
         />

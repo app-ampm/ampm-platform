@@ -1,17 +1,15 @@
-import { colors } from "@ampm/tokens";
-
 import { classes, renderWithProviders, screen } from "../../test/render";
 import { StatusChip } from "./status-chip";
-import { chipDotStyles, chipStyles, chipTextStyles, type StatusTone } from "./status-chip.styles";
+import { chipInk, chipStyles, chipTextStyles, type StatusTone } from "./status-chip.styles";
 
-/** The six treatments of docs/design/peacock-night.md §8: fill or stroke, then the label's ink. */
+/** The six treatments of docs/design/festival-night.md §5: the fill, then the ink of icon and label. */
 const TREATMENTS: readonly (readonly [StatusTone, readonly string[], string])[] = [
-  ["success", ["bg-success"], "text-highlight-ink"],
-  ["info", ["border-primary/40", "bg-transparent"], "text-primary"],
-  ["warning", ["bg-brand/16"], "text-brand"],
+  ["success", ["bg-highlight-deep"], "text-highlight-deep-ink"],
+  ["info", ["bg-surface-inset"], "text-primary"],
+  ["warning", ["bg-waiting"], "text-waiting-ink"],
   ["danger", ["bg-brand"], "text-brand-ink"],
-  ["neutral", ["bg-primary/8"], "text-primary/62"],
-  ["brand", ["bg-highlight/30", "border-highlight/70"], "text-primary"],
+  ["neutral", ["bg-quiet"], "text-quiet-ink"],
+  ["brand", ["bg-surface-inset"], "text-primary"],
 ];
 
 describe("StatusChip", () => {
@@ -52,26 +50,26 @@ describe("StatusChip", () => {
   });
 
   it("tightens the padding at the small size", () => {
-    expect(classes(chipStyles({ size: "sm" }))).toEqual(expect.arrayContaining(["px-2.5", "py-1"]));
-    expect(classes(chipStyles({ size: "md" }))).toEqual(expect.arrayContaining(["px-3", "py-1.5"]));
+    expect(classes(chipStyles({ size: "sm" }))).toEqual(
+      expect.arrayContaining(["px-2.5", "min-h-6"]),
+    );
+    expect(classes(chipStyles({ size: "md" }))).toEqual(
+      expect.arrayContaining(["px-3", "min-h-7"]),
+    );
   });
 
-  it("draws the leading dot in the label's colour only when asked", async () => {
-    await renderWithProviders(<StatusChip label="Synced" tone="success" testID="plain" />);
-    expect(screen.queryByTestId("plain-dot")).toBeNull();
-    await renderWithProviders(
-      <StatusChip label="Verified 2 Nov" tone="success" dot testID="dot" />,
-    );
-    expect(classes(screen.getByTestId("dot-dot").props.className)).toContain("bg-highlight-ink");
-    expect(classes(chipDotStyles({ tone: "warning" }))).toContain("bg-brand");
-    expect(classes(chipDotStyles({ tone: "neutral" }))).toContain("bg-primary/62");
-  });
-
-  it("colours the icon like the label", async () => {
-    await renderWithProviders(
-      <StatusChip label="Needs approval" tone="danger" icon="alert-circle" />,
-    );
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors["brand-ink"].light}"`);
+  // Colour is never the only cue: a status has an icon beside its word, in the same ink.
+  it("draws the tone's icon in the label's ink, another when named, or none", async () => {
+    const tree = () => JSON.stringify(screen.toJSON());
+    await renderWithProviders(<StatusChip label="Holds 420" tone="success" testID="chip" />);
+    expect(tree()).toContain("RNSVGSvgView");
+    expect(tree().split(chipInk.success).length - 1).toBeGreaterThanOrEqual(2);
+    await renderWithProviders(<StatusChip label="26 h late" tone="danger" icon="clock" />);
+    expect(tree()).toContain("RNSVGSvgView");
+    await renderWithProviders(<StatusChip label="Asked hotel" tone="warning" icon={null} />);
+    expect(tree()).not.toContain("RNSVGSvgView");
+    await renderWithProviders(<StatusChip label="Submitted" tone="info" />);
+    expect(tree()).not.toContain("RNSVGSvgView");
   });
 
   it("passes className and view props to the pill", async () => {

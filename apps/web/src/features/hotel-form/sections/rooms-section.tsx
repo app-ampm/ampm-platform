@@ -10,6 +10,7 @@ import {
 import { RowPhotos } from "../files/row-photos";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { textField, withRow } from "./bindings";
+import { FieldCard } from "./field-card";
 import { PAIR_STYLES } from "./field-group";
 import { emptyRoom, roomsId, type RoomRowFields, type RoomsFields } from "./rooms.form";
 import { COMMON_FIELDS_COPY as COMMON, ROOM_FIELDS_COPY as COPY } from "./section-fields-copy";
@@ -181,19 +182,21 @@ export function RoomsSection({
 }) {
   return (
     <>
-      <TextField
-        label={COPY.totalRooms}
-        {...textField(
-          editor,
-          roomsId("totalRooms"),
-          editor.fields.totalRooms,
-          (fields, totalRooms) => ({
-            ...fields,
-            totalRooms,
-          }),
-        )}
-        inputMode="numeric"
-      />
+      <FieldCard>
+        <TextField
+          label={COPY.totalRooms}
+          {...textField(
+            editor,
+            roomsId("totalRooms"),
+            editor.fields.totalRooms,
+            (fields, totalRooms) => ({
+              ...fields,
+              totalRooms,
+            }),
+          )}
+          inputMode="numeric"
+        />
+      </FieldCard>
       <RoomRows editor={editor} max={caps.roomRows} site={site} draft={draft} />
     </>
   );

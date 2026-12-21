@@ -1,18 +1,22 @@
 import { useState } from "react";
 
 import { NO_LEAD_FILTERS, type LeadFilters } from "./lead-filters";
-import type { PipelineView } from "./pipeline-actions";
+
+/** The two ways a desk shows the leads: columns by stage, or rows. */
+export type PipelineView = "board" | "list";
 
 /**
- * The pipeline's screen state (T2, TW-10): the view, the Closed chip, the filters and whether they are
- * shown, the New lead sheet, and the leads picked for bulk assign. Held above every width, so a window
- * crossing 768 or 1024 keeps it. `wide` only sets whether the filters start shown.
+ * The leads' screen state (TW-10): board or list, whether closed leads show, the search, the filters
+ * and whether they are open, "Needs a call", the New lead sheet, and the leads picked for bulk assign.
+ * Held above every width, so a window crossing 768 or 1024 keeps it.
  */
-export function usePipelineState(wide: boolean) {
+export function usePipelineState() {
   const [view, setView] = useState<PipelineView>("board");
   const [showClosed, setShowClosed] = useState(false);
   const [filters, setFilters] = useState<LeadFilters>(NO_LEAD_FILTERS);
-  const [filtersOpen, setFiltersOpen] = useState(wide);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [words, setWords] = useState("");
+  const [onlyDue, setOnlyDue] = useState(false);
   const [adding, setAdding] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
@@ -31,6 +35,10 @@ export function usePipelineState(wide: boolean) {
     setFilters,
     filtersOpen,
     toggleFilters: () => setFiltersOpen((open) => !open),
+    words,
+    setWords,
+    onlyDue,
+    setOnlyDue,
     adding,
     setAdding,
     selecting,

@@ -1,11 +1,8 @@
 import { StyleSheet } from "react-native";
 
-import { colors } from "@ampm/tokens";
-
 import { spyOnAnnounce } from "../../test/announce";
 import { act, classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Button } from "../button";
-import { glassRecipes } from "../glass-panel";
 import { DEFAULT_TOAST_DURATION_MS, useToast } from "./toast-provider";
 import { toastIcons } from "./toast-viewport";
 import type { ToastOptions } from "./toast.types";
@@ -60,26 +57,26 @@ describe("Toast", () => {
     expect(screen.queryByText("Saved")).toBeNull();
   });
 
-  it("sits on base glass with no stroke accent and no shadow", async () => {
+  it("is a paper card with no accent stroke and no shadow", async () => {
     await renderWithProviders(<Trigger sticky />);
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
     const panel = screen.getByTestId("toast-1-panel").props.className;
-    expect(panel).toContain(glassRecipes.base.stroke);
+    expect(classes(panel)).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
     expect(panel).toContain("rounded-lg");
     expect(panel).not.toContain("border-l-4");
     expect(panel).not.toContain("shadow");
     expect(screen.getByText("Saved").props.className).toContain("text-primary");
   });
 
-  it("lets the icon carry the tone: peacock done, gold problems, pearl notes", async () => {
+  it("lets the icon carry the tone: peacock done, the alert colour problems, plain notes", async () => {
     expect(toastIcons.success.tone).toBe("highlight");
-    expect(toastIcons.danger.tone).toBe("brand");
-    expect(toastIcons.warning.tone).toBe("brand");
+    expect(toastIcons.danger.tone).toBe("alert");
+    expect(toastIcons.warning.tone).toBe("alert");
     expect(toastIcons.info.tone).toBe("primary");
     expect(toastIcons.neutral.tone).toBe("primary");
     await renderWithProviders(<Trigger sticky />);
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.highlight.light}"`);
+    expect(JSON.stringify(screen.toJSON())).toContain("text-highlight");
   });
 
   // WCAG 2.2.1: a keyboard or screen reader user must be able to reach "View" before it goes.
@@ -97,9 +94,7 @@ describe("Toast", () => {
     expect(screen.queryByText("Copied")).toBeNull();
   });
 
-  // An ancestor below opacity 1 switches the web's backdrop blur off, and an iOS BlurView under a
-  // translucent parent draws wrongly: the card rises, its contents fade, the glass never does.
-  it("rises the card and fades its contents in, never the glass", async () => {
+  it("rises the card and fades its contents in, never the card itself", async () => {
     await renderWithProviders(<Trigger sticky />);
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
     const card = StyleSheet.flatten(screen.getByTestId("toast-1").props.style);
@@ -112,13 +107,13 @@ describe("Toast", () => {
     );
   });
 
-  it("runs the gold action and dismisses the toast", async () => {
+  it("runs the action and dismisses the toast", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
       <Trigger sticky toast={{ title: "Request sent", action: { label: "View", onPress } }} />,
     );
     await fireEvent.press(screen.getByRole("button", { name: "Show" }));
-    expect(screen.getByText("View").props.className).toContain("text-brand");
+    expect(screen.getByText("View").props.className).toContain("text-accent");
     await fireEvent.press(screen.getByRole("button", { name: "View" }));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Request sent")).toBeNull();

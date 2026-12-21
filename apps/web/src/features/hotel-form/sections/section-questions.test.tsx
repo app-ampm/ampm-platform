@@ -30,8 +30,9 @@ let next = 0;
 const newKey = () => `0192f3a0-7d3e-4b1a-9c2f-${String((next += 1) + 500).padStart(12, "0")}`;
 const html = (element: ReactElement) => decoded(renderToStaticMarkup(withApi(element)));
 const SITE = signedInSite(DRAFT);
+/** Each label's and legend's words, past any tag that wraps them. */
 const labels = (markup: string) =>
-  [...markup.matchAll(/<(?:label|legend)[^>]*>([^<]+)/g)].map((match) => match[1]);
+  [...markup.matchAll(/<(?:label|legend)[^>]*>(?:<[^>]+>)*([^<]+)/g)].map((match) => match[1]);
 
 describe("property and location", () => {
   const fields = PROPERTY_MODEL.fieldsOf({ isChain: true, state: "Goa" }, newKey);
@@ -78,11 +79,11 @@ describe("property and location", () => {
     expect(tagsWith(page, "input", `id="${propertyId("name")}"`)[0]).toContain(
       'aria-required="true"',
     );
-    expect(page).toContain("Needed before you submit");
+    expect(page).toContain("Needed before you send the form");
     const refresh = html(
       <PropertySection editor={editorAt(fields)} draft={draftWith({ kind: "refresh" })} />,
     );
-    expect(refresh).not.toContain("Needed before you submit");
+    expect(refresh).not.toContain("Needed before you send the form");
   });
 
   it("answers Yes or No to a chain, and can be cleared", () => {

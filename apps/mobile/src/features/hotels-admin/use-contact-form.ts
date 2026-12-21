@@ -27,7 +27,7 @@ export interface ContactForm {
 
 const MESSAGES = {
   added: "Contact added",
-  updated: "Contact updated",
+  updated: "Contact saved",
   failed: "Could not save the contact",
 };
 

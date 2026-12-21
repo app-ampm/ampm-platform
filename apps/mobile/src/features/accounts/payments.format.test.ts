@@ -1,7 +1,6 @@
 import {
   paymentAmountLabel,
   paymentDirectionLabel,
-  paymentDirectionTone,
   paymentMethodLabel,
   paymentPaidLabel,
   paymentPurposeLabel,
@@ -12,10 +11,8 @@ import {
 
 describe("payments.format", () => {
   it("labels and tones the direction", () => {
-    expect(paymentDirectionLabel("inbound")).toBe("Inbound");
-    expect(paymentDirectionLabel("outbound")).toBe("Outbound");
-    expect(paymentDirectionTone("inbound")).toBe("success");
-    expect(paymentDirectionTone("outbound")).toBe("info");
+    expect(paymentDirectionLabel("inbound")).toBe("Paid in");
+    expect(paymentDirectionLabel("outbound")).toBe("Paid out");
   });
 
   it("labels the purpose and the method, including the online gateway", () => {
@@ -57,7 +54,7 @@ describe("payments.format", () => {
   });
 
   it("formats the settled date, or marks a pending payment (direction-neutral)", () => {
-    expect(paymentPaidLabel("2026-11-08T10:00:00Z")).toMatch(/NOV 2026/);
+    expect(paymentPaidLabel("2026-11-08T10:00:00Z")).toMatch(/Nov 2026/);
     expect(paymentPaidLabel(null)).toBe("Pending");
   });
 });

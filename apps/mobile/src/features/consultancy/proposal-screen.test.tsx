@@ -3,13 +3,16 @@ import { Linking } from "react-native";
 import type { HotelProposalClientView, ProposalCommentView } from "@ampm/core";
 
 import { renderWithApi } from "../../test/api";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { setToday } from "../../test/clock";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   API_BASE,
   DECISION_ROUTE,
   ENQUIRY_ID,
   fakeApi,
   fail,
+  HOTEL,
+  HOTEL_ID,
   ok,
   page,
   PROPOSAL_ID,
@@ -26,6 +29,12 @@ const mockRouter = {
   canGoBack: jest.fn(() => true),
 };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+}));
 
 const NEWER_ID = "018f0000-0000-7000-8000-0000000000c2";
 const PROPOSAL_PATH = `/consultancy/proposals/${PROPOSAL_ID}`;
@@ -56,6 +65,7 @@ function proposalApi(
   return fakeApi(
     {
       [`GET ${PROPOSAL_PATH}`]: ok(proposal),
+      [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
       [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([proposal])),
       [COMMENTS_ROUTE]: ok(page([comment({}), ANSWER])),
       [ADD_COMMENT_ROUTE]: { status: 201, body: { data: comment({ body: "And parking?" }) } },
@@ -74,22 +84,76 @@ async function renderProposal(fetchImpl: typeof fetch): Promise<void> {
   await renderWithApi(<ProposalScreen proposalId={PROPOSAL_ID} />, fetchImpl);
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  setToday("2026-12-21T06:30:00.000Z");
+  mockWindow.width = 390;
+});
 
 describe("ProposalScreen (CP-10)", () => {
   it("shows the version, its client lines and total, and the decision while it is open", async () => {
     await renderProposal(proposalApi(SHARED_PROPOSAL));
-    expect(await screen.findByText("Version 2")).toBeOnTheScreen();
-    expect(screen.getByText("Rooms, 3 nights × 80")).toBeOnTheScreen();
+    expect(await screen.findByText("The hotel’s proposal, version 2")).toBeOnTheScreen();
+    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(screen.getByText("Rooms, 3 nights")).toBeOnTheScreen();
     expect(screen.getByText("₹70,50,000")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Accept proposal" })).toBeOnTheScreen();
+    // The comments are on this page, so nothing leads to them.
+    expect(screen.queryByTestId(`open-proposal-${PROPOSAL_ID}`)).toBeNull();
+  });
+
+  it("says what changed since the version before it", async () => {
+    const [rooms] = SHARED_PROPOSAL.lines;
+    const first = {
+      ...SHARED_PROPOSAL,
+      id: NEWER_ID,
+      versionNumber: 1,
+      status: "superseded" as const,
+      lines: rooms
+        ? [{ ...rooms, quantity: 85, totalAmount: { ...rooms.totalAmount, minor: 497_250_000 } }]
+        : [],
+    };
+    await renderProposal(
+      proposalApi(SHARED_PROPOSAL, {
+        [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([SHARED_PROPOSAL, first])),
+      }),
+    );
+    const changes = within(await screen.findByTestId("proposal-changes-list"));
+    expect(changes.getByText("What changed since version 1")).toBeOnTheScreen();
+    expect(changes.getByText("₹2,92,500 less than version 1")).toBeOnTheScreen();
+    expect(changes.getByText("80 instead of 85")).toBeOnTheScreen();
+  });
+
+  it("goes back to where the client was, or to the enquiry when nothing is behind", async () => {
+    await renderProposal(proposalApi(SHARED_PROPOSAL));
+    await screen.findByText("The Lake Pavilion");
+    await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+    expect(mockRouter.back).toHaveBeenCalled();
+    mockRouter.canGoBack.mockReturnValueOnce(false);
+    await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+    expect(mockRouter.replace).toHaveBeenCalledWith({
+      pathname: "/portal/requests/[id]",
+      params: { id: ENQUIRY_ID },
+    });
+  });
+
+  it("holds the same at a desk: the answer on the paper, the comments beside it", async () => {
+    mockWindow.width = 1440;
+    await renderProposal(proposalApi(SHARED_PROPOSAL));
+    const paper = within(await screen.findByTestId(`proposal-${PROPOSAL_ID}`));
+    expect(paper.getByRole("button", { name: "Accept this proposal" })).toBeOnTheScreen();
+    expect(paper.getByText("If you say yes")).toBeOnTheScreen();
+    expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
+    expect(screen.getByTestId("proposal-comment-field")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("link", { name: "Back" }));
+    expect(mockRouter.back).toHaveBeenCalled();
   });
 
   it("reads the thread with each side's name and posts a comment", async () => {
     const calls: FakeCall[] = [];
     await renderProposal(proposalApi(SHARED_PROPOSAL, {}, calls));
     expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
-    expect(screen.getByText(/^Meera · AMPM · /)).toBeOnTheScreen();
+    expect(screen.getByText(/^Meera from AMPM, 17 Dec 2026/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("proposal-comment-field"), "And parking?");
     await fireEvent.press(screen.getByTestId("proposal-comment-send"));
     await waitFor(() =>
@@ -98,6 +162,16 @@ describe("ProposalScreen (CP-10)", () => {
     await waitFor(() =>
       expect(screen.getByTestId("proposal-comment-field")).toHaveDisplayValue(""),
     );
+  });
+
+  it("keeps a comment being written when the page is laid out for a wider window", async () => {
+    const fetchImpl = proposalApi(SHARED_PROPOSAL);
+    await renderProposal(fetchImpl);
+    await fireEvent.changeText(await screen.findByTestId("proposal-comment-field"), "And parking?");
+    mockWindow.width = 844;
+    // Any change to the page reads the window again, and the comments move to the left column.
+    await fireEvent.press(screen.getByTestId("proposal-decline"));
+    expect(screen.getByTestId("proposal-comment-field")).toHaveDisplayValue("And parking?");
   });
 
   it("opens the document through a minted link", async () => {
@@ -134,7 +208,7 @@ describe("ProposalScreen (CP-10)", () => {
       }),
     );
     expect(await screen.findByText("A newer version replaced this one")).toBeOnTheScreen();
-    expect(screen.getByText("This version's comments are closed.")).toBeOnTheScreen();
+    expect(screen.getByText("This version’s comments are closed.")).toBeOnTheScreen();
     expect(screen.queryByTestId("proposal-comment")).toBeNull();
     await fireEvent.press(await screen.findByText("Open version 3"));
     expect(mockRouter.push).toHaveBeenCalledWith({
@@ -148,6 +222,6 @@ describe("ProposalScreen (CP-10)", () => {
     await renderProposal(
       proposalApi(SHARED_PROPOSAL, { [`GET ${PROPOSAL_PATH}`]: fail(404, "not_found") }),
     );
-    expect(await screen.findByText("Proposal not found")).toBeOnTheScreen();
+    expect(await screen.findByText("We can’t find this proposal")).toBeOnTheScreen();
   });
 });

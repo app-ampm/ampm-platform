@@ -1,4 +1,4 @@
-import { renderWithProviders, screen } from "../../test/render";
+import { classes, renderWithProviders, screen } from "../../test/render";
 import { ProgressBar, clampProgress } from "./progress-bar";
 import {
   progressFillStyles,
@@ -39,7 +39,7 @@ describe("ProgressBar", () => {
     );
     const filled = segments.filter((segment) => segment.props.className.includes("bg-highlight"));
     expect(filled).toHaveLength(3);
-    expect(segments[3]?.props.className).toContain("bg-primary/12");
+    expect(segments[3]?.props.className).toContain("bg-surface-inset");
     expect(screen.queryByTestId("rsvp-fill")).toBeNull();
   });
 
@@ -57,15 +57,28 @@ describe("ProgressBar", () => {
   });
 
   it("maps size and tone to the token classes", () => {
-    expect(progressTrackStyles({ size: "sm" })).toContain("h-1");
-    expect(progressTrackStyles({ size: "md" })).toContain("h-1.5");
-    expect(progressTrackStyles({ size: "lg" })).toContain("h-2");
-    expect(progressTrackStyles({})).toContain("bg-primary/12");
+    expect(progressTrackStyles({ size: "sm" })).toContain("h-1.5");
+    expect(progressTrackStyles({ size: "md" })).toContain("h-2");
+    expect(progressTrackStyles({ size: "lg" })).toContain("h-2.5");
+    expect(progressTrackStyles({})).toContain("bg-surface-inset");
     expect(progressTrackStyles({})).toContain("rounded-full");
     expect(progressFillStyles({ tone: "highlight" })).toContain("bg-highlight");
     expect(progressFillStyles({ tone: "brand" })).toContain("bg-brand");
     expect(progressSegmentStyles({ filled: true, tone: "brand" })).toContain("bg-brand");
     expect(progressSegmentStyles({ filled: false, tone: "brand" })).not.toContain("bg-brand");
+  });
+
+  it("goes quiet, not to an alarm, for a measure that falls short", async () => {
+    await renderWithProviders(
+      <ProgressBar value={0.4} tone="quiet" label="The Lake Terrace" valueText="Holds 180" />,
+    );
+    expect(screen.getByRole("progressbar", { name: "The Lake Terrace" })).toHaveAccessibilityValue({
+      text: "Holds 180",
+    });
+    const quiet = progressFillStyles({ tone: "quiet" });
+    for (const loud of ["bg-highlight", "bg-brand", "bg-alert"])
+      expect(classes(quiet)).not.toContain(loud);
+    expect(classes(quiet).some((name) => name.startsWith("bg-"))).toBe(true);
   });
 
   it("passes the size and tone through to what it draws", async () => {

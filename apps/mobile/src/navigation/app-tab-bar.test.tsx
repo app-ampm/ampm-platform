@@ -84,12 +84,22 @@ describe("AppTabBar for a client", () => {
     await renderBar("/portal/requests/018f0000-0000-7000-8000-0000000000e1", me("client", []));
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
     expect(labels).toEqual(["Home", "Hotels", "Wedding, Locked", "Approvals, Locked", "More"]);
-    expect(screen.getByRole("tab", { name: "Home" })).toBeSelected();
+    // What was asked of a hotel is in Hotels, wherever it sits in the address.
+    expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Home" })).not.toBeSelected();
   });
 
-  it("selects Hotels on the saved hotels", async () => {
-    await renderBar("/hotels/saved", me("client", []));
-    expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+  it.each(["/hotels/saved", "/portal/requests", "/portal/proposals/p1"])(
+    "selects Hotels on %s",
+    async (path) => {
+      await renderBar(path, me("client", []));
+      expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+    },
+  );
+
+  it("selects Home on the portal itself", async () => {
+    await renderBar("/portal", me("client", []));
+    expect(screen.getByRole("tab", { name: "Home" })).toBeSelected();
   });
 
   it("gives a demo prospect the client tabs, More selected on the account", async () => {
@@ -104,11 +114,17 @@ describe("AppTabBar for a client", () => {
     expect(mockDismissTo.mock.calls).toEqual([["/hotels"], ["/account"]]);
   });
 
-  it("explains a locked tab with a toast instead of navigating", async () => {
+  it("opens the page that explains a locked tab", async () => {
     await renderBar("/portal", me("client", []));
     await fireEvent.press(screen.getByRole("tab", { name: "Wedding, Locked" }));
-    expect(await screen.findByText("Opens once AMPM is appointed")).toBeOnTheScreen();
-    expect(mockDismissTo).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("tab", { name: "Approvals, Locked" }));
+    expect(mockDismissTo.mock.calls).toEqual([["/portal/wedding"], ["/portal/wedding"]]);
+  });
+
+  it("selects Wedding on its own page, not Home above it", async () => {
+    await renderBar("/portal/wedding", me("client", []));
+    expect(screen.getByRole("tab", { name: "Wedding, Locked" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Home" })).not.toBeSelected();
   });
 });
 
@@ -116,19 +132,40 @@ describe("AppTabBar for staff", () => {
   it("shows Sales its areas with the area of the path selected", async () => {
     await renderBar("/leads/018f0000-0000-7000-8000-0000000000a1", me("staff", ["SM"]));
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
-    // No Tasks: its field notes need the incidents key, which Sales does not hold. Finance & Reports,
-    // whose subscription report Sales may run (§5.16), sits before More. Home first, every staff
-    // member's dashboard (D-233).
-    expect(labels).toEqual(["Home", "Leads", "Enquiries", "Chat", "Finance", "More"]);
-    expect(screen.getByRole("tab", { name: "Leads" })).toBeSelected();
+    // Home first, every staff member's dashboard (D-233), then who is waiting on AMPM. Hotels and
+    // Finance don't fit beside them on a phone, so they are in More.
+    expect(labels).toEqual(["Home", "Inbox", "Enquiries", "Clients", "More"]);
+    expect(screen.getByRole("tab", { name: "Clients" })).toBeSelected();
     await fireEvent.press(screen.getByRole("tab", { name: "Enquiries" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
   });
 
-  it("gives a role without leads or enquiries only Home, Chat, Tasks and More", async () => {
+  it("shows More as open on an area that waits there", async () => {
+    await renderBar("/finance", me("staff", ["SM"]));
+    expect(screen.getByRole("tab", { name: "More" })).toBeSelected();
+  });
+
+  it("counts who is waiting on AMPM, from the API", async () => {
+    const counts: FetchFn = (input) =>
+      Promise.resolve(
+        String(input).endsWith("/dashboard")
+          ? ok({
+              leads: null,
+              enquiries: { waiting: 7, hotelReplied: 2 },
+              hotels: null,
+              subscriptions: null,
+            })
+          : ok({ conversations: 3, messages: 5 }),
+      );
+    await renderBar("/home", me("staff", ["SM"]), counts);
+    expect(await screen.findByRole("tab", { name: "Enquiries, 7 waiting" })).toBeOnTheScreen();
+    expect(await screen.findByRole("tab", { name: "Inbox, 3 waiting" })).toBeOnTheScreen();
+  });
+
+  it("gives a role without leads or enquiries only Home, Inbox, Tasks and More", async () => {
     await renderBar("/field-notes", me("staff", ["CD"]));
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
-    expect(labels).toEqual(["Home", "Chat", "Tasks", "More"]);
+    expect(labels).toEqual(["Home", "Inbox", "Tasks", "More"]);
     expect(screen.getByRole("tab", { name: "Tasks" })).toBeSelected();
     await fireEvent.press(screen.getByRole("tab", { name: "Tasks" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/field-notes");
@@ -211,7 +248,7 @@ describe("AppTabBar follows the session while it stays mounted", () => {
     await renderBar("/leads", undefined, answering(asked, me("staff", ["SM"])));
     expect(screen.getAllByRole("tab")).toHaveLength(1);
     await act(() => setAccessToken("signed-in-token"));
-    expect(await screen.findByRole("tab", { name: "Leads" })).toBeSelected();
+    expect(await screen.findByRole("tab", { name: "Clients" })).toBeSelected();
     // Beside More's unread count, /me is asked for once.
     expect(asked.filter((url) => url.endsWith("/me"))).toEqual([`${TEST_API_BASE}/me`]);
   });

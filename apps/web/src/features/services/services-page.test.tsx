@@ -14,13 +14,13 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#x27;");
 }
 
-/** PUB-03 rendered as the server sends it: the mock's four services, their pills and their links. */
+/** PUB-03 rendered as the server sends it: the board's four services, their tags and their links. */
 describe("services page", () => {
   const html = renderToStaticMarkup(<ServicesPage />);
 
-  it("opens with the hero heading, the gold words emphasised", () => {
-    expect(html).toMatch(/<h1 [^>]*id="services-heading"/);
-    expect(html).toContain('What we <span class="text-brand">take off your hands.</span>');
+  it("opens with the page's one h1", () => {
+    expect(html.match(/<h1 /g)).toHaveLength(1);
+    expect(html).toMatch(/<h1 [^>]*id="services-heading"[^>]*>What we take off your hands<\/h1>/);
   });
 
   it("shows the four services in order, then the closing question", () => {
@@ -33,35 +33,36 @@ describe("services page", () => {
       "Not sure which you need?",
     ]);
     for (const service of SERVICES) {
-      expect(html).toContain(`>Service ${service.number}</p>`);
       expect(html).toContain(`>${escapeHtml(service.description)}</p>`);
       for (const tag of service.tags) expect(html).toContain(`>${escapeHtml(tag)}</li>`);
     }
   });
 
-  it("sends each service's gold link to the enquiry form, the arrow hidden from screen readers", () => {
-    for (const { enquiry } of SERVICES)
+  it("sends each service to the enquiry form, naming it for a screen reader", () => {
+    for (const { title } of SERVICES)
       expect(html).toMatch(
-        new RegExp(`<a [^>]*href="/contact"[^>]*>${enquiry}<span aria-hidden="true">→</span></a>`),
+        new RegExp(
+          `<a [^>]*href="/contact"[^>]*><span[^>]*>Ask about this<span class="sr-only">: ${title}</span>`,
+        ),
       );
   });
 
-  it("names every photo placeholder and puts every second photo on the right from 1024", () => {
-    const photos = [...html.matchAll(/<div role="img" aria-label="([^"]+)" class="([^"]+)"/g)];
-    expect(photos.map((match) => match[1])).toEqual([
-      "Site visit photo",
-      "Décor render",
-      "Vendor at work",
-      "Wedding day",
-    ]);
-    const isOnRight = photos.map((match) => match[2]?.split(" ").includes("lg:order-last"));
+  it("stands each service on its own colour, every second drawing on the right from 1024", () => {
+    const bands = [...html.matchAll(/<li class="([^"]*on-(\w+) bg-surface[^"]*)">/g)];
+    expect(bands.map((match) => match[2])).toEqual(SERVICES.map((service) => service.ground));
+    const isOnRight = bands.map((match) => match[1]?.split(" ").includes("lg:flex-row-reverse"));
     expect(isOnRight).toEqual([false, true, false, true]);
+    const drawings = [...html.matchAll(/<img[^>]* src="\/art\/([a-z-]+)\.svg"/g)];
+    expect(drawings.slice(0, 4).map((match) => match[1])).toEqual([
+      "haveli",
+      "sangeet",
+      "photo",
+      "wedding",
+    ]);
   });
 
-  it("closes with the page's one gold action, to how it works", () => {
-    const goldLinks = html.match(/<a [^>]*class="(?:[^"]*\s)?bg-brand(?:\s[^"]*)?"[^>]*>/g);
-    expect(goldLinks).toHaveLength(1);
-    expect(goldLinks?.[0]).toContain('href="/how-it-works"');
+  it("closes with the demo request, starting from hotel discovery", () => {
     expect(html).toContain("Start with hotel discovery. Everything else can follow.");
+    expect(html).toMatch(/href="\/contact\?type=demo"[^>]*><span[^>]*>Request a demo<\/span>/);
   });
 });

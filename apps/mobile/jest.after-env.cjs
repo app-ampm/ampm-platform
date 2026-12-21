@@ -8,3 +8,12 @@
 const { configure } = require("@testing-library/react-native");
 
 configure({ asyncUtilTimeout: 5000 });
+
+// React Native's own Jest setup reports a phone with its text at twice the size, where parts stack
+// (packages/ui `useLargeText`). The tests describe the ordinary size; a test of large text sets its own.
+const { Dimensions } = require("react-native");
+
+Dimensions.set({
+  window: { ...Dimensions.get("window"), fontScale: 1 },
+  screen: { ...Dimensions.get("screen"), fontScale: 1 },
+});

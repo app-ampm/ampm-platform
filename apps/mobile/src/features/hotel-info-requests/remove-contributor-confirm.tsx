@@ -37,7 +37,7 @@ export function RemoveContributorConfirm({
       { requestId, personId: contributor.id },
       {
         onSuccess: () => {
-          toast.show({ title: `${contributor.fullName} removed`, tone: "success" });
+          toast.show({ title: `${contributor.fullName} was removed`, tone: "success" });
           onClose();
         },
         onError: (refused) =>
@@ -52,9 +52,9 @@ export function RemoveContributorConfirm({
     <ConfirmSheet
       open={open}
       onClose={onClose}
-      title={contributor ? `Remove ${contributor.fullName}?` : "Remove contributor?"}
-      description="Their sessions end at once and their place on the request is freed. They can be invited again with a new code."
-      confirmLabel="Remove"
+      title={contributor ? `Remove ${contributor.fullName}?` : "Remove this person?"}
+      description="They are signed out of the form at once. They can come back with a new code."
+      confirmLabel="Remove them"
       destructive
       loading={remove.isPending}
       onConfirm={confirm}

@@ -1,52 +1,69 @@
 import type { HotelInfoRequestSubmissionView } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Icon, Row, Text, type IconName } from "@ampm/ui";
 
-import {
-  infoRequestPhotoPermissionLabel,
-  infoRequestPhotoPermissionTone,
-} from "./info-requests.format";
+import { Panel } from "@/components/panel";
+
+import { infoRequestPhotoPermissionLabel } from "./info-requests.format";
 
 export interface ReviewChipsProps {
   readonly submission: HotelInfoRequestSubmissionView;
-  /** AMPM's reference official website, from the request's own detail (null when none is held). */
+  /** The hotel's own website as AMPM noted it, from the form's detail (null when none is held). */
   readonly officialWebsite: string | null;
 }
 
+interface CheckProps {
+  readonly isGood: boolean;
+  readonly label: string;
+  readonly detail?: string | undefined;
+  readonly testID: string;
+}
+
+const ICON: Record<"good" | "look", IconName> = { good: "check-circle", look: "alert-circle" };
+
+/** One thing to know before taking an answer: settled with a tick, or worth a look. */
+function Check({ isGood, label, detail, testID }: CheckProps) {
+  return (
+    <Row gap={3} align="center" className="border-t border-subtle py-2.5" testID={testID}>
+      <Icon name={isGood ? ICON.good : ICON.look} label={isGood ? "Fine" : "Look at this"} />
+      <Text weight="bold" className="min-w-0 flex-1">
+        {label}
+        {detail ? (
+          <Text tone="muted" className="text-md">
+            {`\n${detail}`}
+          </Text>
+        ) : null}
+      </Text>
+    </Row>
+  );
+}
+
 /**
- * The staff review's header chips (plan §4.6): whether every contributor's mobile was checked by SMS, the
- * submitter's photo permission (7.5), and whether AMPM holds an official website for the hotel, with the
- * address itself below when it does.
+ * What to know before using the answers (plan §4.6), as a short list: whether every person's mobile was
+ * checked by SMS, whether we may show their photos (question 7.5), and whether AMPM holds the hotel's own
+ * website, with the address under it when it does.
  *
  *   <ReviewChips submission={submission} officialWebsite={request.officialWebsite} />
  */
 export function ReviewChips({ submission, officialWebsite }: ReviewChipsProps) {
+  const { mobileChecked, photoPermission } = submission;
   return (
-    <Stack gap={2} testID="review-chips">
-      <Row gap={2} wrap align="center">
-        <StatusChip
-          label={submission.mobileChecked ? "Mobiles checked by SMS" : "Mobiles not checked"}
-          tone={submission.mobileChecked ? "success" : "warning"}
-          size="sm"
-          testID="review-mobile-checked"
-        />
-        <StatusChip
-          label={infoRequestPhotoPermissionLabel(submission.photoPermission)}
-          tone={infoRequestPhotoPermissionTone(submission.photoPermission)}
-          size="sm"
-          testID="review-photo-permission"
-        />
-        <StatusChip
-          label={officialWebsite ? "Official website on file" : "No official website"}
-          tone={officialWebsite ? "info" : "neutral"}
-          size="sm"
-          testID="review-official-website"
-        />
-      </Row>
-      {officialWebsite ? (
-        <Text variant="bodySmall" tone="muted">
-          {officialWebsite}
-        </Text>
-      ) : null}
-    </Stack>
+    <Panel title="Before you use it" testID="review-chips">
+      <Check
+        isGood={mobileChecked}
+        label={mobileChecked ? "Their mobiles are checked" : "Their mobiles are not checked"}
+        testID="review-mobile-checked"
+      />
+      <Check
+        isGood={photoPermission === "yes"}
+        label={infoRequestPhotoPermissionLabel(photoPermission)}
+        testID="review-photo-permission"
+      />
+      <Check
+        isGood={officialWebsite !== null}
+        label={officialWebsite ? "We have their website" : "We don’t have their website"}
+        detail={officialWebsite ?? undefined}
+        testID="review-official-website"
+      />
+    </Panel>
   );
 }

@@ -1,13 +1,6 @@
-import {
-  buttonLabelStyles,
-  buttonStyles,
-  calloutStyles,
-  cn,
-  glassStyles,
-  linkLabelStyles,
-  linkStyles,
-  textStyles,
-} from "@ampm/ui/styles";
+import type { ReactNode } from "react";
+
+import { buttonLabelStyles, buttonStyles, calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 import {
   CheckboxField,
   ChoiceSegments,
@@ -16,21 +9,20 @@ import {
   type ChoiceOption,
 } from "@ampm/web-forms";
 
-import { PRIVACY_HREF } from "@/components/site/site-links";
-
 import { channelHref } from "./contact/contact-channels";
 import { BOT_CHECK_STATUS_ID } from "./contact/contact-ids";
 import { fullRowStyles } from "./contact/contact.styles";
 import { reachOf, type ReceivedRequest } from "./contact/contact-request";
 import { DateRangeField } from "./contact/date-range-field";
+import { DestinationField } from "./contact/destination-field";
 import { ENQUIRY_COPY as COPY } from "./contact/enquiry-copy";
 import { RequestReceived } from "./contact/request-received";
 
 /*
- * PUB-06 form parts: the field groups the enquiry form composes, drawn with the site's Peacock Night
- * fields from @ampm/web-forms and the pieces in ./contact (W6, W7). Kept apart from the form's state so each piece stays small (code.md). Their
- * words are ENQUIRY_COPY (./contact/enquiry-copy) pending the public site's i18n; the validation
- * messages are the shared schema's.
+ * PUB-06 form parts: the field groups the enquiry form composes, drawn with the site's fields from
+ * @ampm/web-forms and the pieces in ./contact (Web-Contact, Web-Thanks). Kept apart from the form's state
+ * so each piece stays small (code.md). Their words are ENQUIRY_COPY (./contact/enquiry-copy) pending the
+ * public site's i18n; the validation messages are the shared schema's.
  */
 
 export interface FormFields {
@@ -61,20 +53,15 @@ export const EMPTY: FormFields = {
   consentMarketing: false,
 };
 
-const REQUEST_TYPES: readonly ChoiceOption[] = [
-  { value: "enquiry", label: COPY.enquiry },
-  { value: "demo", label: COPY.demoRequest },
-];
-
 /**
- * The reply channels (`contactPreference`) in the mock's order, then "Any": no preference, the value
+ * The reply channels (`contactPreference`) in the board's order, then "Any": no preference, the value
  * "" that `toPayload` sends as none. It is chosen until the visitor picks a channel, and it lets a
- * mis-tap be taken back (a radio cannot be cleared). Short, so the four pills fit the field's column.
+ * mis-tap be taken back (a radio cannot be cleared).
  */
 const REACH_OPTIONS: readonly ChoiceOption[] = [
-  { value: "whatsapp", label: COPY.reachOptions.whatsapp },
-  { value: "phone", label: COPY.reachOptions.phone },
-  { value: "email", label: COPY.reachOptions.email },
+  { value: "whatsapp", label: COPY.reachOptions.whatsapp, icon: "message-circle" },
+  { value: "phone", label: COPY.reachOptions.phone, icon: "phone" },
+  { value: "email", label: COPY.reachOptions.email, icon: "mail" },
   { value: "", label: COPY.reachOptions.any },
 ];
 
@@ -94,22 +81,7 @@ function bindText({ fields, errors, onText }: FieldGroupProps, key: TextKey) {
   return { id: key, value: fields[key], onChange: onText(key), error: errors[key] };
 }
 
-/** The switch at the top of the form (W6): an enquiry or a demo request, which is `requestedDemo`. */
-export function RequestTypeField({ fields, onCheck }: FieldGroupProps) {
-  const setDemo = onCheck("requestedDemo");
-  return (
-    <ChoiceSegments
-      name="requestType"
-      legend={COPY.requestType}
-      isLegendHidden
-      options={REQUEST_TYPES}
-      value={fields.requestedDemo ? "demo" : "enquiry"}
-      onChange={(event) => setDemo({ target: { checked: event.target.value === "demo" } })}
-    />
-  );
-}
-
-/** Who they are and how to reach them (a mobile number or an email is required). */
+/** Who they are (a mobile number or an email is required). */
 export function IdentityFields(props: FieldGroupProps) {
   return (
     <>
@@ -122,6 +94,43 @@ export function IdentityFields(props: FieldGroupProps) {
         inputMode="tel"
         autoComplete="tel-national"
       />
+    </>
+  );
+}
+
+export interface WeddingFieldsProps extends FieldGroupProps {
+  /** The public destinations' names, for the pills; none while the API cannot say. */
+  readonly destinations: readonly string[];
+}
+
+/** The celebration: the place, rough dates and how many people. */
+export function WeddingFields({ destinations, ...props }: WeddingFieldsProps) {
+  return (
+    <>
+      <DestinationField {...bindText(props, "destinationText")} names={destinations} />
+      <DateRangeField
+        legend={COPY.dates}
+        optionalText={COPY.datesHint}
+        from={{ ...bindText(props, "tentativeDateFrom"), label: COPY.dateFrom }}
+        to={{ ...bindText(props, "tentativeDateTo"), label: COPY.dateTo }}
+        className={fullRowStyles}
+      />
+      <TextField
+        {...bindText(props, "guestEstimate")}
+        label={COPY.guests}
+        help={COPY.guestsHint}
+        type="number"
+        min={0}
+        inputMode="numeric"
+      />
+    </>
+  );
+}
+
+/** How AMPM answers: their email, the way they would rather be reached, and anything else to say. */
+export function ReplyFields(props: FieldGroupProps) {
+  return (
+    <>
       <TextField
         {...bindText(props, "email")}
         label={COPY.email}
@@ -134,33 +143,12 @@ export function IdentityFields(props: FieldGroupProps) {
       <ChoiceSegments
         name="contactPreference"
         legend={COPY.contact}
-        look="soft"
+        look="outline"
         options={REACH_OPTIONS}
         value={props.fields.contactPreference}
         onChange={props.onText("contactPreference")}
         error={props.errors["contactPreference"]}
-      />
-    </>
-  );
-}
-
-/** The celebration: tentative dates, destination, size and anything else. */
-export function WeddingFields(props: FieldGroupProps) {
-  return (
-    <>
-      <DateRangeField
-        legend={COPY.dates}
-        from={{ ...bindText(props, "tentativeDateFrom"), label: COPY.dateFrom }}
-        to={{ ...bindText(props, "tentativeDateTo"), label: COPY.dateTo }}
         className={fullRowStyles}
-      />
-      <TextField {...bindText(props, "destinationText")} label={COPY.destination} />
-      <TextField
-        {...bindText(props, "guestEstimate")}
-        label={COPY.guests}
-        type="number"
-        min={0}
-        inputMode="numeric"
       />
       <TextAreaField
         {...bindText(props, "requirements")}
@@ -171,7 +159,7 @@ export function WeddingFields(props: FieldGroupProps) {
   );
 }
 
-/** The demo request, the marketing consent (AC-01.1/AC-01.2) and what the details are used for. */
+/** The demo request and the marketing consent (AC-01.1/AC-01.2). */
 export function ConsentFields({ fields, onCheck }: FieldGroupProps) {
   return (
     <div className="flex flex-col">
@@ -187,22 +175,6 @@ export function ConsentFields({ fields, onCheck }: FieldGroupProps) {
         checked={fields.consentMarketing}
         onChange={onCheck("consentMarketing")}
       />
-      <p className={cn(textStyles({ variant: "bodySmall", tone: "muted" }), "pt-2")}>
-        {`${COPY.privacy} `}
-        {/* A new tab, so reading the notice never loses what the visitor has typed. */}
-        <a
-          href={PRIVACY_HREF}
-          target="_blank"
-          rel="noreferrer"
-          className={cn(
-            linkStyles({ variant: "inline" }),
-            linkLabelStyles({ variant: "inline", textVariant: "bodySmall" }),
-          )}
-        >
-          {COPY.privacyLink}
-          <span className="sr-only">{COPY.newTab}</span>
-        </a>
-      </p>
     </div>
   );
 }
@@ -240,7 +212,7 @@ export interface FormActionsProps {
 }
 
 /**
- * The error notice (gold glass) and the gold "Send request" at the foot of the form. Send is described
+ * The error notice and the gold "Send request" at the foot of the form. Send is described
  * by the bot check's status line, which says why it waits.
  */
 export function FormActions({
@@ -256,8 +228,7 @@ export function FormActions({
         <p
           role="alert"
           className={cn(
-            glassStyles({ recipe: "gold", blur: false }),
-            calloutStyles,
+            calloutStyles({ look: "needs" }),
             textStyles({ variant: "bodySmall", tone: "primary" }),
           )}
         >
@@ -269,7 +240,10 @@ export function FormActions({
         disabled={isPending || !canSend}
         aria-busy={isPending}
         aria-describedby={BOT_CHECK_STATUS_ID}
-        className={buttonStyles({ size: "lg", fullWidth: true, disabled: isWaiting })}
+        className={cn(
+          buttonStyles({ size: "lg", fullWidth: true, disabled: isWaiting }),
+          "min-h-14.5 md:min-h-16",
+        )}
       >
         <span className={buttonLabelStyles({ size: "lg", disabled: isWaiting })}>
           {isPending ? copy.submitting : copy.submit}
@@ -283,13 +257,14 @@ export interface ThankYouProps {
   readonly firstName: string;
   /** The request as sent, for the line naming how AMPM will reach them; never read from the URL. */
   readonly request: ReceivedRequest;
+  readonly art: ReactNode;
 }
 
 /**
- * PUB-09 — the confirmation shown after a successful request (W7). Its gold "Chat with AMPM" opens
- * AMPM's WhatsApp while there is no chat service, so it shows only once AMPM has given the number.
+ * PUB-09 — the confirmation shown after a successful request (Web-Thanks). "Message us now" opens AMPM's
+ * WhatsApp, so it shows only once AMPM has given the number.
  */
-export function ThankYou({ firstName, request }: ThankYouProps) {
+export function ThankYou({ firstName, request, art }: ThankYouProps) {
   const isDemo = request.requestedDemo === true;
   const whatsApp = channelHref("whatsapp");
   return (
@@ -300,8 +275,9 @@ export function ThankYou({ firstName, request }: ThankYouProps) {
       reachVia={COPY.reachVia}
       purpose={isDemo ? COPY.purposeDemo : COPY.purposeEnquiry}
       steps={isDemo ? COPY.demoSteps : COPY.enquirySteps}
+      action={{ label: COPY.destinations, href: "/destinations" }}
       chat={whatsApp ? { label: COPY.chat, href: whatsApp } : undefined}
-      backLabel={COPY.backHome}
+      art={art}
     />
   );
 }

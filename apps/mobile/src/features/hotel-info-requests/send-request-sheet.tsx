@@ -20,7 +20,7 @@ type Hotel = Pick<HotelStaffDetail, "id" | "name" | "status">;
 function testSwitchFor(canMakeTests: boolean, status: HotelStaffDetail["status"]): TestSwitch {
   return {
     shown: canMakeTests,
-    refusal: status === "draft" ? undefined : "Only a draft hotel can have a test request.",
+    refusal: status === "draft" ? undefined : "Only a draft hotel can have a test.",
   };
 }
 
@@ -37,7 +37,7 @@ function SendRequestForm({
   const fields = { draft: sheet.draft, patch: sheet.patch, errors: sheet.errors };
   return (
     <CreateSheetForm
-      intro={`A link for ${hotel.name} to fill in the hotel information form. You see the link once, when the request is created.`}
+      intro={`A private link for ${hotel.name} to fill in its own details. You see the link once, when the form is made.`}
       refusal={sheet.refusal?.message}
     >
       <RecipientFields {...fields} mode={sheet.mode} />
@@ -73,7 +73,7 @@ export function SendRequestSheet({ open, hotel, onClose }: SendRequestSheetProps
     <Sheet
       open={open}
       onClose={sheet.close}
-      title={sheet.issued ? "Request created" : "Send request"}
+      title={sheet.issued ? "The form is ready" : "Send a form"}
       size="full"
       footer={<CreateSheetFooter sheet={sheet} testID="send-request" />}
       testID="send-request"

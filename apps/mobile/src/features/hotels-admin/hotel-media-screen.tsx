@@ -1,18 +1,19 @@
 import { useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { View } from "react-native";
 
 import { useDeleteMedia, useHotelMedia, useStaffHotel } from "@ampm/api-client";
 import { type MediaAssetPage, type MediaAssetView } from "@ampm/core";
 import {
   Button,
   Card,
+  Columns,
   ConfirmSheet,
   EmptyState,
   Grid,
   QueryErrorState,
   Screen,
   Skeleton,
-  Stack,
   useLayoutAt,
   useToast,
 } from "@ampm/ui";
@@ -20,6 +21,7 @@ import {
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { AddMediaSheet } from "./add-media-sheet";
+import { HotelPhotosCard } from "./hotel-photos-card";
 import { HotelRecordHeader } from "./hotel-record-header";
 import { MediaEditSheet } from "./media-edit-sheet";
 import { MediaRow } from "./media-row";
@@ -34,10 +36,10 @@ function useMediaManager(hotelId: string) {
   const confirmDelete = (): void => {
     if (!deleting || remove.isPending) return;
     const noun = deleting.kind === "video" ? "video" : "photo";
-    const name = deleting.caption ?? (deleting.kind === "video" ? "Video" : "Photo");
+    const name = deleting.caption ?? (deleting.kind === "video" ? "The video" : "The photo");
     remove.mutate(deleting.id, {
       onSuccess: () => {
-        toast.show({ title: `${name} removed`, tone: "success" });
+        toast.show({ title: `${name} was removed`, tone: "success" });
         setDeleting(null);
       },
       onError: () => toast.show({ title: `Could not remove the ${noun}`, tone: "danger" }),
@@ -57,10 +59,11 @@ function useMediaManager(hotelId: string) {
 
 function MediaLoading() {
   return (
-    <Stack gap={2} testID="media-loading">
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-    </Stack>
+    <Grid columns={{ base: 1, md: 3 }} gap={4} testID="media-loading">
+      <Skeleton className="h-56 w-full rounded-2xl" />
+      <Skeleton className="h-56 w-full rounded-2xl" />
+      <Skeleton className="h-56 w-full rounded-2xl" />
+    </Grid>
   );
 }
 
@@ -80,7 +83,7 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
         onRetry={() => void media.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to manage media",
+          title: "Sign in to open the photos",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
@@ -89,9 +92,8 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
   if (media.data.items.length === 0) {
     return (
       <EmptyState
-        icon="image"
-        title="No media yet"
-        description="Add photos and videos to show this hotel in client discovery."
+        title="No photos yet"
+        description="Add photos and videos of this hotel. Until then, clients see a drawing of the place."
       />
     );
   }
@@ -99,9 +101,9 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
 }
 
 /**
- * The hotel's photos and videos: rows on a phone, a grid of tiles from 768 (three across, four from
- * 1024). Rows and tiles hold no state of their own (the editor and the confirm live on the screen), so
- * swapping them when the window crosses 768 loses nothing.
+ * The hotel's photos and videos: one card of rows on a phone, picture cards three across from 768. Rows and
+ * cards hold no state of their own (the editor and the confirm live on the screen), so swapping them when
+ * the window crosses 768 loses nothing.
  */
 function MediaList({
   items,
@@ -109,35 +111,42 @@ function MediaList({
   onDelete,
 }: Omit<BodyProps, "media"> & { readonly items: readonly MediaAssetView[] }) {
   const isWide = useLayoutAt("md");
+  if (!isWide) {
+    return (
+      <Card tone="paper" padding="none" className="px-4.5 py-1.5" testID="media-list">
+        {items.map((item, index) => (
+          <MediaRow
+            key={item.id}
+            media={item}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            isFirst={index === 0}
+          />
+        ))}
+      </Card>
+    );
+  }
   return (
-    <Card testID="media-list">
-      {isWide ? (
-        <Grid columns={{ md: 3, lg: 4 }} gap={4} testID="media-grid">
-          {items.map((item) => (
-            <MediaTile key={item.id} media={item} onEdit={onEdit} onDelete={onDelete} />
-          ))}
-        </Grid>
-      ) : (
-        <Stack gap={4}>
-          {items.map((item) => (
-            <MediaRow key={item.id} media={item} onEdit={onEdit} onDelete={onDelete} />
-          ))}
-        </Stack>
-      )}
-    </Card>
+    <View testID="media-list">
+      <Grid columns={{ md: 3 }} gap={4} testID="media-grid">
+        {items.map((item) => (
+          <MediaTile key={item.id} media={item} onEdit={onEdit} onDelete={onDelete} />
+        ))}
+      </Grid>
+    </View>
   );
 }
 
 type MediaManager = ReturnType<typeof useMediaManager>;
 
 /**
- * The media manager's gold action: open the add-media modal, where staff choose the file and fill in its
- * caption, visibility and rights before anything is saved (#127).
+ * The page's gold action: choose a file and say who sees it and whether AMPM may use it, before anything is
+ * saved (#127).
  */
 function AddMediaButton({ onPress }: { readonly onPress: () => void }) {
   return (
     <Button variant="primary" size="sm" icon="plus" onPress={onPress} testID="media-add">
-      Add media
+      Add a photo or video
     </Button>
   );
 }
@@ -150,9 +159,9 @@ function DeleteMediaConfirm({ manager }: { readonly manager: MediaManager }) {
       open={manager.deleting !== null}
       onClose={manager.cancelDelete}
       title={
-        manager.deleting ? `Remove ${manager.deleting.caption ?? `this ${noun}`}?` : "Remove media?"
+        manager.deleting ? `Remove ${manager.deleting.caption ?? `this ${noun}`}?` : "Remove it?"
       }
-      description="This removes it from the hotel. It will no longer appear to clients."
+      description="It leaves the hotel, and clients no longer see it."
       confirmLabel={`Remove ${noun}`}
       destructive
       loading={manager.deletePending}
@@ -185,10 +194,10 @@ function useAddSheet(hotelId: string) {
 }
 
 /**
- * The hotel media manager (H1.1): add photos and videos (register → upload → fail-closed scan), caption
- * them and set who sees them and their rights. A scan-clean, client-visible, rights-cleared photo shows in
- * the client's hotel gallery and a video in its Video tab automatically. Hotel team and Super Admin only,
- * gated server-side.
+ * A hotel's Photos tab (H1.1): add photos and videos (registered, uploaded, then scanned, and refused when
+ * the scan fails), caption them and say who sees them and whether AMPM may use them. One that is scanned,
+ * cleared and shown to clients appears on the client's hotel page by itself. Beside them, what still needs a
+ * yes and the website switch. Hotel team and Super Admin only, gated server-side.
  *
  *   <HotelMediaScreen hotelId={id} tabBar={<AppTabBar />} />
  */
@@ -210,7 +219,15 @@ export function HotelMediaScreen({ hotelId, tabBar }: HotelMediaScreenProps) {
         />
       }
     >
-      <MediaBody media={media} onEdit={manager.startEdit} onDelete={manager.startDelete} />
+      <Columns ratios={[2.4, 1]} gap={4.5} align="start" testID="media-split">
+        <MediaBody
+          key="main"
+          media={media}
+          onEdit={manager.startEdit}
+          onDelete={manager.startDelete}
+        />
+        {media.isError ? null : <HotelPhotosCard key="side" hotelId={hotelId} hotel={hotel.data} />}
+      </Columns>
       {/* At screen level, outside the rows-or-tiles switch, so an open modal survives a resize. */}
       {addSheet.sheet}
       <MediaEditSheet hotelId={hotelId} media={manager.editing} onClose={manager.closeEdit} />

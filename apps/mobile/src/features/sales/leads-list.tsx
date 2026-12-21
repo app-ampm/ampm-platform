@@ -1,8 +1,8 @@
 import type { LeadView } from "@ampm/core";
-import { Card, Icon, ListItem, Stack, StatusChip } from "@ampm/ui";
+import { Avatar, Card, Icon, ListItem, StatusChip } from "@ampm/ui";
 
-import { LeadFlagChips } from "./lead-flag-chips";
-import { formatStay, leadSummary, statusLabel, statusTone } from "./sales.format";
+import { leadCardLabel, leadSignals } from "./lead-signals";
+import { leadPlan, statusLabel, statusTone } from "./sales.format";
 
 export interface LeadsListProps {
   /** The loaded leads, newest first. */
@@ -19,55 +19,54 @@ export interface LeadSelection {
 
 /** The pick mark: a check when picked, a plus to pick; the label says which, not the icon alone. */
 function PickMark({ picked }: { readonly picked: boolean }) {
-  return <Icon name={picked ? "check-circle" : "plus"} tone={picked ? "primary" : "muted"} />;
-}
-
-/** The stay and the source as one data line: "12–14 FEB 2027 · Website". */
-function rowMeta(lead: LeadView): string {
-  return [formatStay(lead.tentativeDateFrom, lead.tentativeDateTo), lead.source.name]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-/** The stage as a chip, the flags under it. */
-function RowChips({ lead }: { readonly lead: LeadView }) {
   return (
-    <Stack gap={1} align="end">
-      <StatusChip label={statusLabel(lead.status)} tone={statusTone(lead.status)} size="sm" />
-      <LeadFlagChips lead={lead} />
-    </Stack>
+    <Icon name={picked ? "check-circle" : "plus"} size="lg" tone={picked ? "primary" : "muted"} />
   );
 }
 
 /**
- * The pipeline on a phone: one glass panel of lead rows, newest first, each with its contact, stay
- * and source, and its stage as a chip. Each row opens the lead, or, while leads are being picked for
- * bulk assign, picks it.
+ * The leads as rows on one paper card, newest first: who, where and when, what is next, and the stage. A
+ * row opens its lead or, while leads are being picked for bulk assign, picks it.
  *
  *   <LeadsList leads={page.items} onOpen={openLead} />
  */
 export function LeadsList({ leads, onOpen, selection }: LeadsListProps) {
+  const now = Date.now();
   return (
-    <Card padding="sm" testID="leads-list">
-      <Stack gap={2}>
-        {leads.map((lead) => {
-          const picked = selection?.selected.includes(lead.id) ?? false;
-          const summary = `Lead from ${lead.name}: ${leadSummary(lead)}`;
-          return (
-            <ListItem
-              key={lead.id}
-              title={lead.name}
-              subtitle={lead.email ?? lead.phone ?? "No contact"}
-              meta={rowMeta(lead)}
-              leading={selection ? <PickMark picked={picked} /> : undefined}
-              trailing={<RowChips lead={lead} />}
-              onPress={() => (selection ? selection.onToggle(lead.id) : onOpen(lead.id))}
-              accessibilityLabel={selection ? `${picked ? "Picked" : "Pick"}. ${summary}` : summary}
-              testID={`lead-row-${lead.id}`}
-            />
-          );
-        })}
-      </Stack>
+    <Card tone="paper" padding="none" className="px-4.5 py-2 md:px-7" testID="leads-list">
+      {leads.map((lead, index) => {
+        const picked = selection?.selected.includes(lead.id) ?? false;
+        const summary = leadCardLabel(lead, now);
+        return (
+          <ListItem
+            key={lead.id}
+            tone="plain"
+            title={lead.name}
+            subtitle={leadPlan(lead)}
+            meta={leadSignals(lead, now)
+              .map(({ text }) => text)
+              .join(", ")}
+            leading={
+              selection ? (
+                <PickMark picked={picked} />
+              ) : (
+                <Avatar name={lead.name} tone="highlight" />
+              )
+            }
+            trailing={
+              <StatusChip
+                label={statusLabel(lead.status)}
+                tone={statusTone(lead.status)}
+                size="sm"
+              />
+            }
+            onPress={() => (selection ? selection.onToggle(lead.id) : onOpen(lead.id))}
+            accessibilityLabel={selection ? `${picked ? "Picked" : "Pick"}. ${summary}` : summary}
+            className={index === 0 ? "border-t-0" : undefined}
+            testID={`lead-row-${lead.id}`}
+          />
+        );
+      })}
     </Card>
   );
 }

@@ -6,9 +6,10 @@ import {
   greeting,
   hasHotelAssistance,
   isDiscoveryActive,
-  moduleLabel,
   paymentPhase,
-  termLabel,
+  planPromise,
+  termSpan,
+  termWords,
 } from "./portal.format";
 
 describe("portal.format", () => {
@@ -31,11 +32,25 @@ describe("portal.format", () => {
   });
 
   it("names the plan's modules, billing and term for the card", () => {
-    expect(moduleLabel("hotel_assistance")).toBe("Hotel assistance");
-    expect(billingLabel("one_time")).toBe("One-time");
+    expect(planPromise("hotel_assistance").text).toBe("We check your dates with the hotel");
+    expect(planPromise("menus").text).toBe("Menus");
+    expect(billingLabel("one_time")).toBe("One time");
     expect(billingLabel("recurring")).toBe("Recurring");
-    expect(termLabel(30)).toBe("30 days from payment");
-    expect(termLabel(1)).toBe("1 day from payment");
+    expect([termWords(30), termWords(365), termWords(10), termWords(1)]).toEqual([
+      "a month",
+      "a year",
+      "10 days",
+      "a day",
+    ]);
+  });
+
+  it("says when a plan bought today opens and closes, or that it waits for the running one", () => {
+    const now = new Date("2026-11-06T09:00:00.000Z");
+    expect(termSpan(29, now)).toBe("Open from today, 6 Nov, to 5 Dec.");
+    expect(termSpan(29, now, "2026-11-01T09:00:00.000Z")).toBe("Open from today, 6 Nov, to 5 Dec.");
+    expect(termSpan(30, now, "2026-12-05T09:00:00.000Z")).toBe(
+      "Starts 5 Dec, when this one ends, and runs to 4 Jan.",
+    );
   });
 
   it("follows a purchase from not started to pending to activating", () => {

@@ -22,10 +22,10 @@ export function reminderOutcomeText(
   email: HotelInfoRequestLinkEmail,
   recipientEmail: string | null,
 ): string {
-  if (email === "queued") return `Reminder emailed to ${recipientEmail ?? "the recipient"}`;
-  if (email === "mode_off") return "Not sent: the hotel form is off";
-  if (email === "mode_test_only") return "Not sent: in test mode only test requests are emailed";
-  return "The reminder could not be queued. Try again later";
+  if (email === "queued") return `Reminder emailed to ${recipientEmail ?? "the hotel"}`;
+  if (email === "mode_off") return "Not sent, because hotel forms are off";
+  if (email === "mode_test_only") return "Not sent, because only test forms are emailed for now";
+  return "The reminder did not go. Try again later";
 }
 
 export interface RemindButtonProps {

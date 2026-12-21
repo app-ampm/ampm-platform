@@ -54,11 +54,11 @@ const links = (host: HTMLElement) =>
 describe("HF-07, a submitted request", () => {
   it("gives the reference, the status in plain words, who submitted and when, and the answers read-only", async () => {
     const host = await open(SUBMITTED);
-    expect(host.querySelector("h1")?.textContent).toBe("Your answers are with AMPM.");
+    expect(host.querySelector("h1")?.textContent).toBe("Thank you, Asha. It’s with us.");
     expect(host.textContent).toContain("HIR-2026-0042");
-    expect(host.textContent).toContain("Submitted");
-    expect(host.textContent).toContain(`Submitted by Ravi Kumar ${momentOf(EDITED_AT)}.`);
-    expect(host.textContent).toContain("AMPM's Hotel team has your answers and will review them.");
+    expect(host.textContent).toContain("Status Sent");
+    expect(host.textContent).toContain(`Sent by Ravi Kumar ${momentOf(EDITED_AT)}.`);
+    expect(host.textContent).toContain("AMPM’s Hotel team has your answers and will check them.");
     expect(host.textContent).toContain("Synthetic Lake Palace");
     // Read-only: no Edit link, no field to type in but the correction's.
     expect(links(host).map(([href]) => href)).not.toContain("/hotel-form/sections/property");
@@ -94,8 +94,8 @@ describe("HF-07, a submitted request", () => {
 
   it("names no one when the submitter withdrew their consent, and still says when", async () => {
     const host = await open(draftWith({ ...SUBMITTED.request, submittedBy: null }));
-    expect(host.textContent).toContain(`Submitted ${momentOf(EDITED_AT)}.`);
-    expect(host.textContent).not.toContain("Ravi Kumar submitted");
+    expect(host.textContent).toContain(`Sent ${momentOf(EDITED_AT)}.`);
+    expect(host.textContent).not.toContain("Ravi Kumar sent");
     expect(host.textContent).not.toContain("null");
   });
 
@@ -118,15 +118,15 @@ describe("HF-07, a submitted request", () => {
   });
 });
 
-describe("Showing your hotel's photographs, as the person answered 7.5", () => {
+describe("Showing your hotel’s photographs, as the person answered 7.5", () => {
   const buttons = (host: HTMLElement) =>
     [...host.querySelectorAll("button")].map((button) => button.textContent);
   const ANSWERED_NO =
-    "You answered No, so AMPM uses your answers only for its own planning and shows none of your hotel's photographs.";
+    "You answered No, so AMPM uses your answers only for its own planning and shows none of your hotel’s photographs.";
 
   it("yes: what the permission covers, and the button to withdraw it", async () => {
     const host = await open(SUBMITTED, statusSite(SUBMITTED, {}, "yes"));
-    expect(host.textContent).toContain("Showing your hotel's photographs");
+    expect(host.textContent).toContain("Showing your hotel’s photographs");
     expect(buttons(host)).toContain("Withdraw my permission to show photos");
     expect(host.textContent).not.toContain(ANSWERED_NO);
   });
@@ -134,14 +134,14 @@ describe("Showing your hotel's photographs, as the person answered 7.5", () => {
   it("no: one plain line in its place, and nothing to withdraw", async () => {
     const host = await open(SUBMITTED, statusSite(SUBMITTED, {}, "no"));
     expect(host.textContent).toContain(ANSWERED_NO);
-    expect(host.textContent).not.toContain("Showing your hotel's photographs");
+    expect(host.textContent).not.toContain("Showing your hotel’s photographs");
     expect(buttons(host)).not.toContain("Withdraw my permission to show photos");
     expect(buttons(host)).toContain("Remove my details");
   });
 
   it("none (a colleague who did not submit, or a permission withdrawn earlier): no photographs block", async () => {
     const host = await open(SUBMITTED, statusSite(SUBMITTED, {}, "none"));
-    expect(host.textContent).not.toContain("Showing your hotel's photographs");
+    expect(host.textContent).not.toContain("Showing your hotel’s photographs");
     expect(host.textContent).not.toContain(ANSWERED_NO);
     expect(buttons(host)).not.toContain("Withdraw my permission to show photos");
     expect(buttons(host)).toContain("Remove my details");
@@ -151,10 +151,10 @@ describe("Showing your hotel's photographs, as the person answered 7.5", () => {
 describe("HF-07 in the other states", () => {
   it("in review and complete: the status in words, a correction still offered", async () => {
     let host = await open(draftWith({ ...SUBMITTED.request, status: "in_review" }));
-    expect(host.querySelector("h1")?.textContent).toBe("AMPM is reviewing your answers.");
+    expect(host.querySelector("h1")?.textContent).toBe("AMPM is checking your answers");
     expect(host.textContent).toContain("Request a correction");
     host = await open(draftWith({ ...SUBMITTED.request, status: "merged", state: "status_only" }));
-    expect(host.querySelector("h1")?.textContent).toBe("This request is complete.");
+    expect(host.querySelector("h1")?.textContent).toBe("This request is complete");
     expect(host.textContent).toContain("Complete");
     expect(host.textContent).toContain("Request a correction");
   });
@@ -163,7 +163,7 @@ describe("HF-07 in the other states", () => {
     const host = await open(
       draftWith({ ...SUBMITTED.request, status: "changes_requested", state: "ready" }),
     );
-    expect(host.querySelector("h1")?.textContent).toBe("AMPM asked for some changes.");
+    expect(host.querySelector("h1")?.textContent).toBe("AMPM asked for some changes");
     expect(links(host)).toContainEqual(["/hotel-form/overview", "Update your answers"]);
     expect(host.textContent).not.toContain("Request a correction");
     expect(host.textContent).toContain("Remove my details");
@@ -171,12 +171,10 @@ describe("HF-07 in the other states", () => {
 
   it("never submitted: says so, leads back to the overview, and offers nothing to withdraw yet", async () => {
     const host = await open(DRAFT);
-    expect(host.querySelector("h1")?.textContent).toBe("Not submitted yet.");
+    expect(host.querySelector("h1")?.textContent).toBe("Not sent yet");
     expect(links(host)).toContainEqual(["/hotel-form/overview", "Update your answers"]);
     expect(host.textContent).not.toContain("Request a correction");
     expect(host.textContent).not.toContain("Remove my details");
-    expect(host.textContent).toContain(
-      "After the form is submitted, you can ask AMPM for a correction",
-    );
+    expect(host.textContent).toContain("After the form is sent, you can ask AMPM for a correction");
   });
 });

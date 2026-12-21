@@ -6,7 +6,7 @@ import { downloadCsv } from "../admin/download-csv";
 import { subscriptionReportCsv } from "./finance.csv";
 import type { FinanceTab } from "./finance.format";
 
-/** The file a tab's export saves as: "subscriptions-awaiting-payment.csv". */
+/** The file a view downloads as: "subscriptions-awaiting-payment.csv". */
 const FILE_NAME: Record<FinanceTab, string> = {
   awaiting: "subscriptions-awaiting-payment.csv",
   active: "subscriptions-active.csv",
@@ -14,19 +14,19 @@ const FILE_NAME: Record<FinanceTab, string> = {
   all: "subscriptions.csv",
 };
 
-/** The toast after an export: saved (noting a truncation), or where to export from on a device. */
+/** The toast after a download: saved (saying when it was cut short), or where to do it on a phone. */
 function exportToast(saved: boolean, rowCount: number, truncated: boolean): ToastOptions {
-  if (!saved) return { title: "Export from the web workspace", tone: "info" };
-  const noun = rowCount === 1 ? "subscription" : "subscriptions";
+  if (!saved) return { title: "Download this from the website version", tone: "info" };
+  const noun = rowCount === 1 ? "row" : "rows";
   const title = truncated
-    ? `Exported the first ${rowCount} ${noun}`
-    : `Exported ${rowCount} ${noun}`;
+    ? `Downloaded the first ${rowCount} ${noun}`
+    : `Downloaded ${rowCount} ${noun}`;
   return { title, tone: "success" };
 }
 
 /**
- * Export the tab's subscriptions as a CSV (§5.16: Super Admin and Finance; the server audits it). The
- * file is saved on the web workspace; a phone build says to export from there.
+ * Download the view's plans as a CSV (§5.16: Super Admin and Finance; the server audits it). The website
+ * version saves the file; a phone says to do it there.
  *
  *   const report = useReportExport();
  *   report.run("awaiting", "pending_payment");
@@ -43,7 +43,7 @@ export function useReportExport() {
           const saved = downloadCsv(FILE_NAME[tab], subscriptionReportCsv(snapshot.rows));
           toast.show(exportToast(saved, snapshot.rowCount, snapshot.truncated));
         },
-        onError: () => toast.show({ title: "Could not export the subscriptions", tone: "danger" }),
+        onError: () => toast.show({ title: "We couldn’t download the payments", tone: "danger" }),
       },
     );
   };

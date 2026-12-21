@@ -11,14 +11,14 @@ export function hotelPreviewNotice(
   if (preview.visibleToClients) {
     return {
       kind: "info",
-      title: "Preview as client",
-      text: "This is the hotel page a paying client sees. Their own actions, like Save and Check availability, are left out.",
+      title: "This is what clients see",
+      text: "The buttons they use to save it and to ask us about dates are left out.",
     };
   }
   const status = preview.status === "draft" ? "a draft" : "inactive";
   return {
     kind: "warning",
-    title: "Clients can't see this hotel yet",
-    text: `The hotel is ${status}, so no client can open it. This is the page they will see once it is active.`,
+    title: "Clients can’t see this hotel yet",
+    text: `It is ${status}. This is the page they will see once it is active.`,
   };
 }

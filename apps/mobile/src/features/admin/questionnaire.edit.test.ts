@@ -5,6 +5,7 @@ import {
   hasQuestionErrors,
   moveQuestion,
   nextTemplate,
+  questionSummary,
   questionDraft,
   questionKeyFor,
   upsertQuestion,
@@ -28,11 +29,16 @@ describe("questionnaire editing (D-237)", () => {
     expect(questionKeyFor("x".repeat(60), []).length).toBeLessThanOrEqual(40);
   });
 
-  it("asks a choice question for two distinct options, one per line", () => {
+  it("says how a question is answered", () => {
+    expect(questionSummary(BUDGET)).toBe("A number");
+    expect(questionSummary(STYLE)).toBe("One of these: Royal, Beach");
+  });
+
+  it("asks a choice question for two different answers, one on each line", () => {
     const draft = { ...questionDraft(), label: "Style", kind: "choice" as const, options: "Royal" };
-    expect(validateQuestion(draft).options).toBe("List at least two options, one per line");
+    expect(validateQuestion(draft).options).toBe("Give at least two answers, one on each line");
     expect(validateQuestion({ ...draft, options: "Royal\nRoyal" }).options).toBe(
-      "Each option once",
+      "Give each answer only once",
     );
     expect(hasQuestionErrors(validateQuestion({ ...draft, options: "Royal\n\n Beach " }))).toBe(
       false,

@@ -26,8 +26,8 @@ import { UNIT_TYPE_CHOICES, VENUE_SETTINGS, VENUE_TYPES } from "./subresources.f
 /** The largest file, as the help and the size check say it: "5 MB". */
 export const MAX_SIZE_TEXT = `${HOTEL_IMPORT_MAX_BYTES / (1024 * 1024)} MB`;
 
-/** How long a preview can be imported, as the screen says it. */
-export const PREVIEW_TTL_TEXT = `A preview can be imported for ${HOTEL_IMPORT_PREVIEW_TTL_HOURS} hours`;
+/** How long a checked file can still be added, as the page says it. */
+export const PREVIEW_TTL_TEXT = `A check keeps for ${HOTEL_IMPORT_PREVIEW_TTL_HOURS} hours`;
 
 /** "a, b or c". */
 function either(values: readonly string[]): string {
@@ -38,7 +38,7 @@ function either(values: readonly string[]): string {
 /** What a new record needs beyond the required columns (the server refuses its row without them). */
 const NEW_RECORD_NEEDS: Partial<Record<HotelImportKind, string>> = {
   venues: "a new venue also needs venueType and setting",
-  rates: "a new item also needs amount and unit",
+  rates: "a new line also needs amount and unit",
 };
 
 function requiredRule(kind: HotelImportKind): string {
@@ -62,7 +62,7 @@ function listRules(kind: HotelImportKind): readonly string[] {
   if (listColumns.length === 0) return [];
   return [
     `Separate the entries of a list cell (${listColumns.join(", ")}) with ` +
-      `"${HOTEL_IMPORT_LIST_SEPARATOR}" or a line break; a comma stays inside an entry.`,
+      `“${HOTEL_IMPORT_LIST_SEPARATOR}” or a line break; a comma stays inside an entry.`,
   ];
 }
 
@@ -77,14 +77,14 @@ function matchRule(noun: string): string {
 }
 
 const HOTEL_RULES: readonly string[] = [
-  "On a hotel already in the catalogue a blank cell leaves its value unchanged; status and the demo, " +
+  "On a hotel AMPM already has, a blank cell leaves its value unchanged; status and the demo, " +
     "showcase and internal columns change only when filled.",
   "Yes-or-no columns take true or false (yes and no, or 1 and 0, work too).",
   unitsRule(HOTEL_AREA_PAIRS),
 ];
 
 const ROOM_RULES: readonly string[] = [
-  matchRule("room category"),
+  matchRule("room"),
   `unitType takes ${either(UNIT_TYPE_CHOICES.filter((choice) => choice !== "unset"))}, ${ENUM_CASE}.`,
   unitsRule(ROOM_AREA_PAIRS),
 ];
@@ -103,21 +103,21 @@ const VENUE_RULES: readonly string[] = [
 // The rates loader (D-184): draft cards only, hidden items, a card verified in the staff app (D-170).
 const RATE_RULES: readonly string[] = [
   "Each row names its hotel by web address (hotelSlug), its rate card by name (cardName) and its " +
-    "item by itemType with roomName or venueName: an item the card has is updated, a new one is " +
-    "added. An import never renames or removes a card or an item; on an item already there a blank " +
+    "line by itemType with roomName or venueName: a line the card has is updated, a new one is " +
+    "added. An import never renames or removes a card or a line; on a line already there a blank " +
     "cell leaves its value unchanged.",
-  'A second row for the same item on the same card is refused ("Line N already names this item"), ' +
-    "so two prices for one room go on separate cards.",
-  "Rates load only into draft cards: a row naming a verified or stale card is refused, so give the " +
-    "file a new card name. A name none of the hotel's current cards has (a retired card's is free) " +
+  'A second row for the same line on the same card is refused ("Line N already names this item"), ' +
+    "so two prices for one room go in separate seasons.",
+  "Rates load only into draft cards: a row naming a checked or an old card is refused, so give the " +
+    "file a new card name. A name none of the hotel’s current cards has (a closed card’s is free) " +
     "adds a draft card, dated by the validFrom and validTo (YYYY-MM-DD) of the first of its rows " +
-    "that can be imported. An import never changes a card's dates: on every other row leave them " +
-    "blank or give the card's own.",
-  "New items start hidden from clients, and an import never changes whether clients see an item. A " +
-    "card reaches clients once it is verified on the hotel's Rate cards tab against a rates " +
-    "verification, and an item once it is shown to clients there.",
-  "roomName names one of the hotel's room categories and venueName one of its venues, by name: an " +
-    "item is for a room, a venue or neither, never both.",
+    "that can be imported. An import never changes a card’s dates: on every other row leave them " +
+    "blank or give the card’s own.",
+  "New lines start hidden from clients, and an import never changes whether clients see a line. A " +
+    "card reaches clients once it is marked as checked on the hotel’s Rates tab, and a line once " +
+    "it is set to show there.",
+  "roomName names one of the hotel’s rooms and venueName one of its venues, by name: a line " +
+    "is for a room, a venue or neither, never both.",
   "amount and amountMax are in rupees as a number, such as 12500 or 12,500.50, with no ₹, Rs or " +
     "INR; for a range put its lower bound in amount and its upper bound in amountMax. With the unit " +
     "percent, amount is the percentage.",
@@ -125,7 +125,7 @@ const RATE_RULES: readonly string[] = [
     `${either(hotelRateItemUnit.options.map(rateUnitCell))}; both in any case, with a hyphen or an ` +
     "underscore for a space.",
   "minQuantity is the fewest guests or rooms the rate needs, a whole number; isIndicative takes " +
-    "true or false (yes and no, or 1 and 0, work too), a new item being indicative when it is blank; " +
+    "true or false (yes and no, or 1 and 0, work too), a new line being indicative when it is blank; " +
     "inclusions says what the rate covers.",
 ];
 
@@ -147,9 +147,9 @@ export function importRules(kind: HotelImportKind): readonly string[] {
     requiredRule(kind),
     ...KIND_RULES[kind],
     ...listRules(kind),
-    "Use the template's column names: an unknown column is refused.",
+    "Use the template’s column names: an unknown column is refused.",
     `Up to ${MAX_SIZE_TEXT} and ${HOTEL_IMPORT_MAX_ROWS.toLocaleString("en-IN")} rows. Save the file ` +
       "as CSV UTF-8 (in Excel: CSV UTF-8): plain CSV turns ₹ and Indic names into question marks.",
-    `Validate first: it checks the file and saves nothing. ${PREVIEW_TTL_TEXT}.`,
+    `Checking a file saves nothing. ${PREVIEW_TTL_TEXT}.`,
   ];
 }

@@ -1,23 +1,20 @@
-import type { NotificationTemplate } from "@ampm/core";
+import type { NotificationTemplate, NotificationTemplates } from "@ampm/core";
 
-// Reuse the channel label and the template-key prettifier from the notifications-log formatter (same
-// admin feature), re-exporting the prettifier so a templates screen has one import home.
-import { notificationChannelLabel, notificationTemplateLabel } from "./notifications.format";
-
-export { notificationTemplateLabel };
+import { messageArea, messageName, messageWhen, type MessageArea } from "./message-names";
+import { channelsInWords, notificationChannelLabel } from "./notifications.format";
 
 /*
- * Presentation helpers for the notification templates (admin console): which channels a template
- * defines, a readable summary of them, and the `{{var}}` placeholders it references. No fetching.
+ * The words of the messages page (Admin-Messages): how a message goes out, what it says with the parts
+ * AMPM fills in written as words, and the group it is listed in. No fetching.
  */
 
-/** One template keyed by its `templateKey`, as the screen and the detail sheet pass it around. */
+/** One message keyed by its `templateKey`, as the screen and its sheets pass it around. */
 export interface TemplateEntry {
   readonly key: string;
   readonly template: NotificationTemplate;
 }
 
-/** The external channels a template can carry a block for, in display order (in-app has no template). */
+/** The ways out a message can have words for, in display order (the app's own notices need none here). */
 export const TEMPLATE_CHANNELS = ["email", "sms", "whatsapp", "push"] as const;
 export type TemplateChannel = (typeof TEMPLATE_CHANNELS)[number];
 
@@ -25,15 +22,22 @@ export function templateChannelLabel(channel: TemplateChannel): string {
   return notificationChannelLabel(channel);
 }
 
-/** The channels this template actually defines a block for, in display order. */
+/** The ways this message actually goes out, in display order. */
 export function definedChannels(template: NotificationTemplate): TemplateChannel[] {
   return TEMPLATE_CHANNELS.filter((channel) => template[channel] !== undefined);
 }
 
-/** A short summary of the defined channels, e.g. "Email · SMS"; "No channels" when a template is empty. */
+/** "Email and phone alert"; "Not sent any way" when every one is off. */
 export function templateChannelsSummary(template: NotificationTemplate): string {
-  const labels = definedChannels(template).map(templateChannelLabel);
-  return labels.length > 0 ? labels.join(" · ") : "No channels";
+  const channels = definedChannels(template);
+  return channels.length > 0 ? channelsInWords(channels) : "Not sent any way";
+}
+
+/** The line under a message's name: "Email and phone alert. When a plan ends". */
+export function templateLine(entry: TemplateEntry): string {
+  const when = messageWhen(entry.key);
+  const how = templateChannelsSummary(entry.template);
+  return when ? `${how}. ${when}` : how;
 }
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
@@ -48,18 +52,44 @@ function channelTexts(template: NotificationTemplate): string[] {
   return texts;
 }
 
-/** The distinct `{{var}}` names a template references across its channels, in first-seen order. */
+/** The names of the parts AMPM fills in, across every way out, in the order they first appear. */
 export function templatePlaceholders(template: NotificationTemplate): string[] {
   const names: string[] = [];
   for (const text of channelTexts(template)) {
     for (const match of text.matchAll(PLACEHOLDER)) {
-      if (!names.includes(match[1])) names.push(match[1]);
+      const name = match[1];
+      if (name && !names.includes(name)) names.push(name);
     }
   }
   return names;
 }
 
-/** A screen-reader summary of one template row. */
+/** A filled-in part as words: "activationUrl" is "activation link", "hotelName" is "hotel name". */
+export function placeholderWords(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/_+/g, " ")
+    .toLowerCase()
+    .replace(/\burl\b/g, "link");
+}
+
+/** A text as it reads, with each filled-in part in brackets: "Hi [name], …". */
+export function withWords(text: string): string {
+  return text.replace(PLACEHOLDER, (_match, name: string) => `[${placeholderWords(name)}]`);
+}
+
+/** Every message, sorted by name, for the group chosen (or all of them). */
+export function templateEntries(
+  templates: NotificationTemplates,
+  area: MessageArea | "all",
+): TemplateEntry[] {
+  return Object.entries(templates)
+    .map(([key, template]) => ({ key, template }))
+    .filter((entry) => area === "all" || messageArea(entry.key) === area)
+    .sort((a, b) => messageName(a.key).localeCompare(messageName(b.key)));
+}
+
+/** What a screen reader hears for one message in the list. */
 export function templateSummary(key: string, template: NotificationTemplate): string {
-  return `${notificationTemplateLabel(key)}, ${templateChannelsSummary(template)}`;
+  return `${messageName(key)}, ${templateLine({ key, template })}`;
 }

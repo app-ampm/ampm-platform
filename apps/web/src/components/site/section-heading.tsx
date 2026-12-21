@@ -1,46 +1,55 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { cn, textStyles } from "@ampm/ui/styles";
 
+/**
+ * How big a heading stands: `page` opens a page or closes one (44 on a phone, 64 on a tablet, 88 at a
+ * desk), `band` opens a part of it (36, 52, 64).
+ */
+const SIZES = {
+  page: "text-5xl md:text-6xl xl:text-7xl",
+  band: "text-4xl md:text-5.5xl xl:text-6xl",
+} as const;
+
 export interface SectionHeadingProps {
-  /** The heading's words before the gold one. */
   readonly children: ReactNode;
-  /** The one emphasised word or phrase at the end, in gold ("end to end."). At most one per heading. */
-  readonly emphasis?: ReactNode;
-  /** h2 for a section (default); h1 for the page's own heading; h3 inside a section. */
-  readonly as?: "h1" | "h2" | "h3" | undefined;
+  /** h2 for a part of the page (default); h1 for the page's own heading. */
+  readonly as?: "h1" | "h2" | undefined;
+  /** `page` for an h1, `band` for an h2, unless a caller says otherwise. */
+  readonly size?: keyof typeof SIZES | undefined;
   readonly id?: string | undefined;
-  /** Size changes by class: the hero takes `text-5xl md:text-6xl lg:text-7xl`. */
+  /** For a heading that takes focus when its page replaces another in place: it becomes focusable. */
+  readonly headingRef?: Ref<HTMLHeadingElement> | undefined;
   readonly className?: string | undefined;
 }
 
 /**
- * A Gilda Display heading with an optional gold trailing word (peacock-night.md §4): the kit's
- * `title` type, 36 on a phone and 44 from a tablet, balanced across its lines.
+ * A Rozha One heading, balanced across its lines.
  *
- *   <SectionHeading as="h1" emphasis="end to end." className="text-5xl md:text-6xl lg:text-7xl">
- *     Weddings, planned
- *   </SectionHeading>
+ *   <SectionHeading as="h1" id="services-heading">What we take off your hands</SectionHeading>
  */
 export function SectionHeading({
   children,
-  emphasis,
   as: Heading = "h2",
+  size = Heading === "h1" ? "page" : "band",
   id,
+  headingRef,
   className,
 }: SectionHeadingProps) {
   return (
     <Heading
+      ref={headingRef}
       id={id}
-      className={cn(textStyles({ variant: "title" }), "text-balance md:text-5xl", className)}
+      tabIndex={headingRef ? -1 : undefined}
+      className={cn(
+        textStyles({ variant: "title" }),
+        "text-balance",
+        SIZES[size],
+        headingRef && "outline-none",
+        className,
+      )}
     >
       {children}
-      {emphasis ? (
-        <>
-          {" "}
-          <span className="text-brand">{emphasis}</span>
-        </>
-      ) : null}
     </Heading>
   );
 }

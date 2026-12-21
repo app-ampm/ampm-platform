@@ -34,8 +34,8 @@ beforeEach(() => {
   mockDownloadCsv.mockReturnValue(true);
 });
 
-/** Pastes the CSV and presses Validate, waiting for its report. */
-async function validate(csv = IMPORT_CSV): Promise<void> {
+/** Pastes the CSV and checks it, waiting for its report. */
+async function check(csv = IMPORT_CSV): Promise<void> {
   await fireEvent.changeText(await screen.findByTestId("hotel-import-content"), csv);
   await fireEvent.press(screen.getByTestId("hotel-import-validate"));
   await screen.findByTestId("hotel-import-result");
@@ -70,11 +70,11 @@ describe("HotelImportScreen downloads", () => {
     ]);
   });
 
-  it("downloads the per-row report of a validate, the rejected rows with their reasons", async () => {
+  it("downloads the per-row report of a check, the rejected rows with their reasons", async () => {
     const requests: ImportRequest[] = [];
     await renderWithApi(<HotelImportScreen />, importFetch(requests));
-    await validate();
-    expect(screen.getByTestId("hotel-import-report")).toHaveTextContent("Download error report");
+    await check();
+    expect(screen.getByTestId("hotel-import-report")).toHaveTextContent("Download the list");
     await fireEvent.press(screen.getByTestId("hotel-import-report"));
     const [filename, csv] = mockDownloadCsv.mock.calls[0]!;
     expect(filename).toBe("hotels-import-report.csv");
@@ -87,10 +87,10 @@ describe("HotelImportScreen downloads", () => {
     expect(requests).toHaveLength(1);
   });
 
-  it("downloads a rooms report with each row's hotel and room category", async () => {
+  it("downloads a rooms report with each row's hotel and room", async () => {
     await renderWithApi(<HotelImportScreen />, importFetch([]));
     await fireEvent.press(await screen.findByTestId("hotel-import-kind-rooms"));
-    await validate(ROOMS_CSV);
+    await check(ROOMS_CSV);
     await fireEvent.press(screen.getByTestId("hotel-import-report"));
     const [filename, csv] = mockDownloadCsv.mock.calls[0]!;
     expect(filename).toBe("rooms-import-report.csv");
@@ -105,19 +105,19 @@ describe("HotelImportScreen downloads", () => {
     mockDownloadCsv.mockReturnValue(false);
     await renderWithApi(<HotelImportScreen />, importFetch([]));
     await fireEvent.press(await screen.findByTestId("hotel-import-template"));
-    expect(await screen.findByText("Download from the web workspace")).toBeOnTheScreen();
+    expect(await screen.findByText("Download it from the website")).toBeOnTheScreen();
   });
 
-  it("lists at most 20 changing rows on screen and points at the report for the rest", async () => {
+  it("lists at most 20 changing rows on screen and points at the download for the rest", async () => {
     const dry = dryRunResult({ totalRows: 25, updated: 25, created: 0, rejected: [] });
     await renderWithApi(
       <HotelImportScreen />,
       importFetch([], { dry: { hotels: { ...dry, rows: manyUpdates(25) } } }),
     );
-    await validate();
-    expect(screen.getByText("25 hotels to add or update")).toBeOnTheScreen();
+    await check();
+    expect(screen.getByText("25 hotels ready")).toBeOnTheScreen();
     expect(screen.getByTestId("hotel-import-row-21")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-import-row-22")).toBeNull();
-    expect(screen.getByText("5 more in the downloaded report.")).toBeOnTheScreen();
+    expect(screen.getByText("5 more in the list you can download")).toBeOnTheScreen();
   });
 });

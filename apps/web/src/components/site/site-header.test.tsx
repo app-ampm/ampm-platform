@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./site-header";
 
 /**
- * The top bar (W1, W8) rendered to static markup, as the server sends it: every link's destination
+ * The top bar (Web-Home, WebM-Home) rendered to static markup, as the server sends it: every link's destination
  * and the phone menu's closed state. Opening the menu is browser behaviour (Playwright, later).
  */
 function hrefsIn(html: string): string[] {
@@ -14,7 +14,7 @@ function hrefsIn(html: string): string[] {
 describe("site header", () => {
   const html = renderToStaticMarkup(<SiteHeader />);
 
-  it("links the five pages in the mock's order", () => {
+  it("links the five pages in the boards' order", () => {
     const pages = hrefsIn(html).filter((href) =>
       ["/how-it-works", "/destinations", "/services", "/about", "/contact"].includes(href),
     );

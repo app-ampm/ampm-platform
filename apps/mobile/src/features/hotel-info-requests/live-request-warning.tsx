@@ -13,9 +13,9 @@ function LiveRequestRow({ request }: { readonly request: HotelDuplicateLiveReque
   ].filter(Boolean);
   return (
     <Stack gap={1} testID={`duplicate-live-request-${request.requestId}`}>
-      <Text variant="body">{`${request.reference} · ${request.proposedName}`}</Text>
+      <Text variant="body">{`${request.proposedName}, ${request.reference}`}</Text>
       <Text variant="bodySmall" tone="muted">
-        {facts.join(" · ")}
+        {facts.join(", ")}
       </Text>
     </Stack>
   );
@@ -41,7 +41,7 @@ export function LiveRequestWarning({ requests }: LiveRequestWarningProps) {
       <Stack gap={3}>
         <Row gap={2} align="center">
           <Icon name="alert-triangle" tone="warning" size="sm" />
-          <Text variant="bodySmall" tone="brand" accessibilityLiveRegion="polite">
+          <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
             {liveRequestsHeading(requests.length, first.destinationName)}
           </Text>
         </Row>

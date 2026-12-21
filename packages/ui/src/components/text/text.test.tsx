@@ -21,18 +21,19 @@ describe("Text", () => {
     expect(screen.queryByRole("header", { name: "Body" })).toBeNull();
   });
 
-  it("maps variants, tones and weights to Peacock Night token classes", () => {
+  it("maps variants, tones and weights to Festival Night token classes", () => {
     expect(textStyles({ variant: "title" })).toContain("font-display");
-    expect(textStyles({ variant: "eyebrow" })).toContain("tracking-eyebrow");
+    expect(textStyles({ variant: "eyebrow" })).not.toContain("uppercase");
     expect(textStyles({ variant: "data" })).toContain("tabular-nums");
     expect(textStyles({ variant: "greeting" })).toContain("font-devanagari");
-    // Needs-you is gold: Peacock Night has no red.
-    expect(textStyles({ tone: "danger" })).toContain("text-brand");
+    // Red, on paper only, and only ever in text; pale gold on night.
+    expect(textStyles({ tone: "danger" })).toContain("text-alert");
+    expect(textStyles({ tone: "accent" })).toContain("text-accent");
     expect(textStyles({ weight: "semibold" })).toContain("font-sans-semibold");
     expect(textStyles({ weight: "semibold" })).not.toContain("font-sans ");
   });
 
-  it("never bolds Gilda Display and gives body text its 80% strength", async () => {
+  it("never bolds the display face, and sets body text in its own tone", async () => {
     await renderWithProviders(
       <>
         <Text variant="title" weight="bold">

@@ -49,8 +49,7 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
   it("shows the plan's end on the home, with the banner's Renew leading to the plan page", async () => {
     await renderPortal(withPlan(ME_SUBSCRIBER, ENDING));
     expect(await screen.findByText("Your plan ends on 10 Jan 2027")).toBeOnTheScreen();
-    expect(screen.getByText("Runs to 10 Jan 2027")).toBeOnTheScreen();
-    expect(screen.getByText("Ends soon")).toBeOnTheScreen();
+    expect(screen.getByTestId("manage-plan-link")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Renew your plan" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/plan");
     await fireEvent.press(screen.getByTestId("manage-plan-link"));
@@ -61,7 +60,7 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     await renderWithApi(<PlanScreen />, withPlan(ME_SUBSCRIBER, ENDING, [RECEIPT]));
     expect(await screen.findByTestId("plan-renew")).toBeOnTheScreen();
     expect(await screen.findByText("Pay ₹50,000")).toBeOnTheScreen();
-    expect(await screen.findByText("Plan · Paid online · 10 JAN 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Plan, paid online, 10 Jan 2026")).toBeOnTheScreen();
     // The banner on the plan page has no Renew of its own: the plans are right there.
     expect(screen.queryByRole("button", { name: "Renew your plan" })).toBeNull();
   });
@@ -84,9 +83,21 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
       renewable: true,
     };
     await renderPortal(withPlan(ME_LOCKED, ended, [RECEIPT]));
-    expect(await screen.findByText("Renew your plan")).toBeOnTheScreen();
-    expect(screen.getByText("Your plan ended on 10 Jan 2027")).toBeOnTheScreen();
+    expect(await screen.findByText("Your plan ended. Everything is still here.")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Renew for ₹50,000" })).toBeOnTheScreen();
+    expect(screen.getByText("Another month, from the day you pay.")).toBeOnTheScreen();
     expect(screen.queryByTestId("activation-steps")).toBeNull();
     expect(await screen.findByTestId(`receipt-${RECEIPT.id}`)).toBeOnTheScreen();
+  });
+
+  it("sells nothing over a plan AMPM has paused", async () => {
+    const paused: PortalPlan = {
+      current: { ...TERM, status: "suspended" },
+      next: null,
+      renewable: false,
+    };
+    await renderPortal(withPlan(ME_LOCKED, paused));
+    expect(await screen.findByText("Your plan is paused")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^(Pay|Renew) / })).toBeNull();
   });
 });

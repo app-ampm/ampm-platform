@@ -35,13 +35,13 @@ function useMask(
       {
         onSuccess: (masked) => {
           toast.show({
-            title: "Contributor masked",
+            title: "Details cleared",
             description: maskedText(masked.cleared),
             tone: "success",
           });
           onDone(masked.contributor);
         },
-        onError: (refused) => setError(refusalMessage(refused, "Could not mask the contributor")),
+        onError: (refused) => setError(refusalMessage(refused, "We couldn’t clear the details")),
       },
     );
   };
@@ -79,18 +79,18 @@ export function ContributorMaskConfirm({
     <ConfirmSheet
       open={contributor !== null}
       onClose={onClose}
-      title={`Mask ${name}?`}
-      description="Their name, designation and mobile are cleared everywhere AMPM keeps them, their sessions end and they leave the request. This cannot be undone; what they entered on the form stays."
-      confirmLabel="Mask contributor"
+      title={`Clear what we hold about ${name}?`}
+      description="Their name, job and mobile go everywhere AMPM keeps them, they are signed out, and they leave the form. This can’t be undone. What they wrote on the form stays."
+      confirmLabel="Clear the details"
       destructive
       loading={state.pending}
       onConfirm={state.confirm}
       testID="contributor-mask-confirm"
     >
       <Input
-        label="Reason"
+        label="Why"
         required
-        helpText="Kept in the audit log, for example how they asked."
+        helpText="Kept in the history, for example how they asked"
         value={state.reason}
         onChangeText={state.change}
         errorText={state.error}

@@ -63,7 +63,7 @@ export interface VenueForm extends VenueFieldsProps {
 
 const MESSAGES = {
   added: "Venue added",
-  updated: "Venue updated",
+  updated: "Venue saved",
   failed: "Could not save the venue",
 };
 

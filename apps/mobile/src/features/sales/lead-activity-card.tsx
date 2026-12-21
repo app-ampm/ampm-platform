@@ -1,31 +1,21 @@
 import { useLeadActivities } from "@ampm/api-client";
-import type { LeadActivityView } from "@ampm/core";
-import { Card, cn, Skeleton, Stack, Stepper, Text, type StepperStep } from "@ampm/ui";
+import { formatShortDay, type LeadActivityView, type LeadView } from "@ampm/core";
+import { Button, FactList, SectionError, Skeleton, Stack, type FactListItem } from "@ampm/ui";
 
-import { activityLabel, formatMoment } from "./sales.format";
+import { Panel } from "@/components/panel";
 
-/** Every activity has happened: read each step as "Call, logged, …" rather than "done". */
-const STATE_LABELS = { done: "logged" } as const;
+import { activityLabel, isOpenLead } from "./sales.format";
+import { useCanUpdateLead } from "./use-can-update-lead";
 
-function activityStep(activity: LeadActivityView): StepperStep {
-  return {
-    key: activity.id,
-    label: activityLabel(activity.activityType),
-    detail: formatMoment(activity.occurredAt),
-    content: activity.summary ? (
-      <Text variant="bodySmall">{activity.summary}</Text>
-    ) : activity.activityType === "questionnaire" ? (
-      <Text variant="bodySmall" tone="muted">
-        The answers are on the Questionnaire tab.
-      </Text>
-    ) : undefined,
-  };
-}
-
-/** Three lines in the timeline's place while it loads, so the card does not jump when it arrives. */
-function TimelineSkeleton() {
+/** Three lines in the list's place while it loads, so the card does not jump when it arrives. */
+function ActivitySkeleton() {
   return (
-    <Stack gap={3} testID="lead-activity-loading" accessible accessibilityLabel="Loading activity">
+    <Stack
+      gap={3}
+      testID="lead-activity-loading"
+      accessible
+      accessibilityLabel="Loading what has happened"
+    >
       <Skeleton shape="text" className="w-40" />
       <Skeleton shape="text" className="w-56" />
       <Skeleton shape="text" className="w-32" />
@@ -33,49 +23,76 @@ function TimelineSkeleton() {
   );
 }
 
-/** The timeline itself, newest first; secondary context, so nothing shows if it fails. */
-function Timeline({ leadId }: { readonly leadId: string }) {
-  const activities = useLeadActivities(leadId);
-  if (activities.isPending) return <TimelineSkeleton />;
-  if (activities.isError) return null;
-  if (activities.data.items.length === 0) {
+function activityItem(activity: LeadActivityView, now: Date): FactListItem {
+  const isAnswers = activity.activityType === "questionnaire" && !activity.summary;
+  return {
+    key: activity.id,
+    label: formatShortDay(activity.occurredAt, now),
+    title: activityLabel(activity.activityType),
+    detail: isAnswers ? "The answers are kept below" : (activity.summary ?? undefined),
+  };
+}
+
+/** Where the lead began: the last line, whatever has happened since. */
+function beginning(lead: LeadView, now: Date): FactListItem {
+  return {
+    key: "began",
+    label: formatShortDay(lead.createdAt, now),
+    title: `Came to us through ${lead.source.name}`,
+    detail: lead.requestedDemo ? "Asked for a demo" : undefined,
+  };
+}
+
+function Activity({ lead }: { readonly lead: LeadView }) {
+  const activities = useLeadActivities(lead.id);
+  const now = new Date();
+  if (activities.isPending) return <ActivitySkeleton />;
+  if (activities.isError) {
     return (
-      <Text variant="bodySmall" tone="muted">
-        No activity logged yet.
-      </Text>
+      <SectionError
+        title="What’s happened"
+        error={activities.error}
+        onRetry={() => void activities.refetch()}
+      />
     );
   }
-  const steps = activities.data.items.map(activityStep);
-  return (
-    <Stepper
-      orientation="vertical"
-      steps={steps}
-      current={steps.length}
-      stateLabels={STATE_LABELS}
-      testID="lead-activity-timeline"
-    />
-  );
+  const items = activities.data.items.map((activity) => activityItem(activity, now));
+  return <FactList items={[...items, beginning(lead, now)]} testID="lead-activity-timeline" />;
 }
 
 export interface LeadActivityCardProps {
-  readonly leadId: string;
-  /** Layout from the screen: `flex-1` fills T3's main column to the height of the side one. */
-  readonly className?: string | undefined;
+  readonly lead: LeadView;
+  /** Opens the note sheet. */
+  readonly onAdd: () => void;
 }
 
 /**
- * A lead's activity timeline (T3), newest first. Logging a touch is the record header's action, so the
- * card only reads; it always shows, saying so when nothing is logged yet.
+ * What has happened with a lead (Admin-Lead), newest first, down to where it came from. Sales add a note
+ * of a call or a message while the lead is open.
  *
- *   <LeadActivityCard leadId={lead.id} />
+ *   <LeadActivityCard lead={lead} onAdd={() => setLogging(true)} />
  */
-export function LeadActivityCard({ leadId, className }: LeadActivityCardProps) {
+export function LeadActivityCard({ lead, onAdd }: LeadActivityCardProps) {
+  const canAdd = useCanUpdateLead() && isOpenLead(lead.status);
   return (
-    <Card className={cn("md:p-6", className)} testID="lead-activity">
-      <Stack gap={4}>
-        <Text variant="subheading">Activity</Text>
-        <Timeline leadId={leadId} />
-      </Stack>
-    </Card>
+    <Panel
+      title="What’s happened"
+      trailing={
+        canAdd ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="plus"
+            onPress={onAdd}
+            testID="lead-activity-add"
+          >
+            Add a note
+          </Button>
+        ) : undefined
+      }
+      testID="lead-activity"
+    >
+      <Activity lead={lead} />
+    </Panel>
   );
 }

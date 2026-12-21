@@ -54,7 +54,7 @@ describe("validateDestination", () => {
 
   it("asks for the name and the country", () => {
     const errors = validateDestination(draft({ name: "  ", country: "" }), true);
-    expect(errors.name).toBe("Enter the destination's name");
+    expect(errors.name).toBe("Enter the place’s name");
     expect(errors.country).toBe("Enter the country");
   });
 

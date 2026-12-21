@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { Pressable, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
 import { spacePress } from "../../lib/space-press";
@@ -7,12 +6,11 @@ import { Badge } from "../badge";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
+  tabBarBadgeStyles,
   tabBarItemStyles,
   tabBarLabelTone,
-  tabBarLockMarkerStyles,
-  tabBarLockedIcon,
   tabBarLockedText,
-  tabBarMarkerStyles,
+  tabBarPillStyles,
   type TabBarItemState,
 } from "./tab-bar.styles";
 
@@ -20,72 +18,22 @@ export interface TabBarItem {
   /** Stable identity, handed back to `onSelect`. */
   readonly key: string;
   readonly label: string;
-  /** Optional: the mocks show labels only; with icons, every tab gets the same icon row. */
-  readonly icon?: IconName | undefined;
+  readonly icon: IconName;
   /**
-   * Shown but not open yet (My Wedding and Approvals until AMPM is appointed). Still pressable, so the
-   * app can explain the lock; screen readers hear "locked".
+   * Shown but not open yet (Wedding and Approvals until AMPM is appointed): quieter, with a lock.
+   * Still pressable, so the app can open the page that explains it; screen readers hear "locked".
    */
   readonly locked?: boolean | undefined;
-  /** A needs-you count, drawn as a gold Badge on the tab's corner ("Approvals 2"). */
+  /** A needs-you count, drawn as a gold Badge on the tab's icon ("Approvals 2"). */
   readonly badge?: number | undefined;
 }
 
 export interface TabBarTabProps {
   readonly item: TabBarItem;
   readonly active: boolean;
-  /** Paint the peacock pill on the tab itself (before the sliding pill is ready). */
-  readonly filled: boolean;
-  /** Five or more tabs: 11px labels, so "Approvals" fits a 360-wide phone. */
-  readonly compact: boolean;
-  /** Whether the bar has an icon row (any tab has an icon). */
-  readonly withIcons: boolean;
   readonly spoken: string;
   readonly onSelect: (key: string) => void;
-  readonly onTabLayout: (key: string, event: LayoutChangeEvent) => void;
   readonly testID: string | undefined;
-}
-
-type MarkerPlace = keyof typeof tabBarMarkerStyles;
-
-function Marked({
-  at,
-  marker,
-  children,
-}: {
-  at: MarkerPlace;
-  marker: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <View className="relative">
-      {children}
-      {marker ? (
-        // The tab's spoken label already carries the count or the lock. aria-hidden hides it on the
-        // web too, which ignores the two native props.
-        <View
-          className={tabBarMarkerStyles[at]}
-          pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          aria-hidden
-        >
-          {marker}
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function LockGlyph({ active, small }: { active: boolean; small: boolean }) {
-  return (
-    <Icon
-      name="lock"
-      size="sm"
-      tone={active ? "onHighlight" : "primary"}
-      className={cn(!active && tabBarLockedIcon, small && tabBarLockMarkerStyles)}
-    />
-  );
 }
 
 function stateOf(item: TabBarItem, active: boolean): TabBarItemState {
@@ -93,57 +41,40 @@ function stateOf(item: TabBarItem, active: boolean): TabBarItemState {
   return item.locked ? "locked" : "inactive";
 }
 
-function TabIcon({ item, active }: { item: TabBarItem; active: boolean }) {
-  if (item.locked) return <LockGlyph active={active} small={false} />;
-  if (!item.icon) return <View className="h-4 w-4" />;
-  return <Icon name={item.icon} size="sm" tone={active ? "onHighlight" : "body"} />;
+function TabIcon({ item, state }: { readonly item: TabBarItem; readonly state: TabBarItemState }) {
+  return (
+    <Icon
+      name={item.locked ? "lock" : item.icon}
+      tone={state === "active" ? "onHighlight" : tabBarLabelTone[state]}
+      className={cn(state === "locked" && tabBarLockedText)}
+    />
+  );
 }
 
-function TabLabel({
-  item,
-  active,
-  compact,
-}: {
-  item: TabBarItem;
-  active: boolean;
-  compact: boolean;
-}) {
-  const state = stateOf(item, active);
+/** The count for the eye only: the tab's spoken label already carries it. */
+function TabCount({ count }: { readonly count: number }) {
   return (
-    <Text
-      variant={compact ? "caption" : "label"}
-      weight={active ? "bold" : "medium"}
-      tone={tabBarLabelTone[state]}
-      className={cn(state === "locked" && tabBarLockedText)}
-      numberOfLines={1}
-      // Tab labels share a fixed bar: they scale with the system text size, but only so far.
-      maxFontSizeMultiplier={1.3}
+    <View
+      className={tabBarBadgeStyles}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden
     >
-      {item.label}
-    </Text>
+      <Badge count={count} />
+    </View>
   );
 }
 
 /**
- * One tab of the TabBar: role tab with its selected state, the label (and icon), and a corner marker
- * for a count or a lock. The state is aria-selected, which React Native maps to the native state and
- * react-native-web writes for the browser (it drops accessibilityState); Space selects on the web as
- * Enter does. Internal to the TabBar.
+ * One tab of the TabBar: role tab with its selected state, the icon in its pill and the label under it.
+ * The state is aria-selected, which React Native maps to the native state and react-native-web writes
+ * for the browser (it drops accessibilityState); Space selects on the web as Enter does. Internal to the
+ * TabBar.
  */
-export function TabBarTab({
-  item,
-  active,
-  filled,
-  compact,
-  withIcons,
-  spoken,
-  onSelect,
-  onTabLayout,
-  testID,
-}: TabBarTabProps) {
+export function TabBarTab({ item, active, spoken, onSelect, testID }: TabBarTabProps) {
+  const state = stateOf(item, active);
   const count = !item.locked && item.badge !== undefined ? item.badge : 0;
-  const badge = count > 0 ? <Badge count={count} /> : null;
-  const lock = item.locked && !withIcons ? <LockGlyph active={active} small /> : null;
   const select = () => onSelect(item.key);
   return (
     <Pressable
@@ -152,21 +83,23 @@ export function TabBarTab({
       aria-selected={active}
       {...spacePress(select)}
       onPress={select}
-      onLayout={(event) => onTabLayout(item.key, event)}
-      className={tabBarItemStyles({ state: stateOf(item, active), filled })}
+      className={cn("group", tabBarItemStyles)}
       testID={testID}
     >
-      {withIcons ? (
-        <Marked at="badgeOnIcon" marker={badge}>
-          <TabIcon item={item} active={active} />
-        </Marked>
-      ) : null}
-      <Marked
-        at={lock ? "lockOnLabel" : "badgeOnLabel"}
-        marker={withIcons ? null : (badge ?? lock)}
+      <View className={tabBarPillStyles({ state })}>
+        <TabIcon item={item} state={state} />
+        {count > 0 ? <TabCount count={count} /> : null}
+      </View>
+      <Text
+        weight={active ? "extrabold" : "semibold"}
+        tone={tabBarLabelTone[state]}
+        className={cn("text-2xs lg:text-2xs", state === "locked" && tabBarLockedText)}
+        numberOfLines={1}
+        // Tab labels share a fixed bar: they scale with the system text size, but only so far.
+        maxFontSizeMultiplier={1.3}
       >
-        <TabLabel item={item} active={active} compact={compact} />
-      </Marked>
+        {item.label}
+      </Text>
     </Pressable>
   );
 }

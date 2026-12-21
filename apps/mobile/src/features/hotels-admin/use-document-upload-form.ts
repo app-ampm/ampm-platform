@@ -115,7 +115,7 @@ export function useDocumentUploadForm({
   const choose = async (): Promise<void> => {
     const picked = await pickFile(documentAccept(state.draft.type));
     if (!picked) {
-      toast.show({ title: "Upload documents from the web workspace", tone: "info" });
+      toast.show({ title: "Upload files from the website", tone: "info" });
       return;
     }
     state.patch({ file: picked });

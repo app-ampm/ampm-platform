@@ -1,21 +1,22 @@
-import { GlowOrbs, SiteContainer } from "@/components/site";
+import { ClosingBand } from "@/components/site";
 
-import { ServicesNextStep } from "./services-next-step";
+import { SERVICES_NEXT_STEP_HEADING_ID } from "./services-ids";
 import { ServicesSection } from "./services-section";
 
 /**
- * PUB-03, Services (W3 at 1440, stacked on a phone as W8 stacks the home page): the opening and the
- * four services, then the closing card, 96 apart on a desktop and 56 on a phone, under the page glow
- * (gold top right, as W3 draws it). The top bar, footer and chat pill come from the layout.
+ * PUB-03, Services (Web-Services, WebM-Services): the four services as bands, then on paper what to do
+ * when none of them is the obvious one.
  */
 export function ServicesPage() {
   return (
     <>
-      <GlowOrbs />
-      <SiteContainer className="gap-14 pb-14 pt-14 md:gap-24 md:pb-24 md:pt-28">
-        <ServicesSection />
-        <ServicesNextStep />
-      </SiteContainer>
+      <ServicesSection />
+      <ClosingBand
+        headingId={SERVICES_NEXT_STEP_HEADING_ID}
+        ground="paper"
+        title="Not sure which you need?"
+        body="Start with hotel discovery. Everything else can follow."
+      />
     </>
   );
 }
