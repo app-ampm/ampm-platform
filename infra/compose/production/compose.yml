@@ -347,14 +347,16 @@ services:
       # No Valkey: GlitchTip keeps its queue in its own database, which is enough for one small team.
       VALKEY_URL: ""
       GLITCHTIP_URL: http://localhost:7103
+      ALLOWED_HOSTS: localhost,127.0.0.1,glitchtip
       # One organisation, one project, and nobody signs up: the first account is made by hand.
       ENABLE_ORGANIZATION_CREATION: "false"
       ENABLE_USER_REGISTRATION: "false"
       GLITCHTIP_ENABLE_LOGS: "false"
       GLITCHTIP_ENABLE_UPTIME: "false"
       GLITCHTIP_RETENTION_DAYS: "90"
-    # errors: the api and worker, and its database. egress: its alert emails, through AMPM's mail relay.
-    networks: [errors, egress]
+    # errors: the api and worker, and its database. errors-egress: its alert emails, through AMPM's mail
+    # relay. Not `egress`: postgres is on that one, and GlitchTip must not reach it.
+    networks: [errors, errors-egress]
     ports: ["127.0.0.1:7103:8000"]
     healthcheck:
       test: ["CMD", "python", "healthcheck.py"]
@@ -534,6 +536,7 @@ networks:
   internal: { internal: true }
   # The api and the worker to GlitchTip, and GlitchTip to its database (D-254).
   errors: { internal: true }
+  errors-egress: {}
   edge: {}
   # Outbound-only: Postgres and pgBackRest reach the S3 backup repo in Mumbai. Nothing publishes a port
   # on it, so it grants no inbound access from outside the host (unlike `internal`, it is not sealed off
