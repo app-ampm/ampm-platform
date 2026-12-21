@@ -69,7 +69,9 @@ describe("Staff sign-in (e2e)", () => {
       const text = mail?.content.kind === "email" ? mail.content.text : "";
       return new RegExp(`${path}#token=([^\\s]+)`).exec(text)?.[1] ?? "";
     };
-    return { linkIn, stop: () => spy.mockRestore() };
+    const arrived = (template: string) =>
+      vi.waitFor(() => expect(sent.map((d) => d.templateKey)).toContain(template));
+    return { linkIn, arrived, stop: () => spy.mockRestore() };
   }
 
   async function invite(email = `signin-${randomUUID()}@example.com`) {
@@ -230,9 +232,10 @@ describe("Staff sign-in (e2e)", () => {
     const answer = await post("/auth/password/forgot", { email: invited.email });
     expect(answer.body.data).toEqual({ ok: true });
     const token = await emails.linkIn("auth.password_reset", "reset-password");
-    emails.stop();
     const newPassword = "an entirely new passphrase";
     expect((await post("/auth/password/reset", { token, password: newPassword })).status).toBe(200);
+    await emails.arrived("auth.password_changed");
+    emails.stop();
     expect((await me(grant.accessToken)).status).toBe(401);
     expect((await post("/auth/password/reset", { token, password: newPassword })).status).toBe(401);
     expect((await signIn(invited.email)).status).toBe(401);

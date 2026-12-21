@@ -26,13 +26,10 @@ export const DEMO_CONTACT_PUSH = {
  * (push-templates.test.ts). The app opens the subject after the tap.
  */
 export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>> = {
-  "enquiry.status_changed": push(
-    "Your hotel request has an update",
-    "Open it to see where it stands.",
-  ),
+  "enquiry.status_changed": push("Your enquiry has an update", "Open it to see where it stands."),
   "enquiry.confirmed": push("Your hotel booking is confirmed", "Open it to see its milestones."),
   "enquiry.opened_for_you": push(
-    "AMPM opened a hotel request for you",
+    "AMPM opened an enquiry for you",
     "Open it to see the details and follow it.",
   ),
   "proposal.shared": push("Your hotel proposal is ready", "Open it to read it and decide."),
@@ -62,7 +59,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "subscription.resumed": push("Your plan is active again", "Hotel discovery is open."),
   "subscription.cancelled": push(
     "Your plan was cancelled",
-    "Your saved hotels and requests are kept.",
+    "Your saved hotels and enquiries are kept.",
   ),
   "subscription.extended": push("Your plan was extended", "Your home shows the new end date."),
   "enquiry.submitted": push("New hotel enquiry", "A client sent one. Open it to start."),

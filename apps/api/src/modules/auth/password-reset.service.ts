@@ -7,6 +7,7 @@ import {
   type ResetPasswordRequest,
 } from "@ampm/core";
 
+import { istDateTime } from "../../common/ist-time.js";
 import { AppLogger } from "../../common/logger.service.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { ENV, type Env } from "../../env.js";
@@ -24,7 +25,8 @@ import { CredentialsRepository } from "./credentials.repository.js";
  * - Only an active account with a confirmed authenticator gets a link: a password alone never opens an
  *   account, so one without an authenticator activates from an invitation instead.
  * - A reset signs out every session and cancels any sign-in already in progress, keeps the
- *   authenticator (the next sign-in still asks for its code) and never clears the code-failure count.
+ *   authenticator (the next sign-in still asks for its code), never clears the code-failure count, and
+ *   tells the account's email that its password changed (D-274).
  */
 @Injectable()
 export class PasswordResetService {
@@ -94,6 +96,25 @@ export class PasswordResetService {
       );
     });
     await this.sessions.revokeAllForUser(user.id, "password_reset", now);
+    await this.tellChanged(user, now);
     return { ok: true };
+  }
+
+  /** Says the password changed, in case it wasn't them; the new one stands even if the email can't go. */
+  private async tellChanged(user: { id: string; name: string }, now: Date): Promise<void> {
+    await this.notifications
+      .queue({
+        recipientType: "user",
+        recipientId: user.id,
+        channel: "email",
+        eventType: "auth.password_changed",
+        templateKey: "auth.password_changed",
+        entityType: "user",
+        entityId: user.id,
+        variables: { name: user.name, when: istDateTime(now) },
+      })
+      .catch((error: unknown) =>
+        this.logger.warn("auth.password_changed_notice_failed", { error: String(error) }),
+      );
   }
 }

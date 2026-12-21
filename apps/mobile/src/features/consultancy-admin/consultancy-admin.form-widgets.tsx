@@ -63,12 +63,14 @@ export function FormCard({ title, description, children, testID, ...actions }: F
   );
 }
 
-type FormActionsProps = Pick<
+/** What a form's Cancel and submit need. */
+export type FormActionsProps = Pick<
   FormCardProps,
   "submitLabel" | "ready" | "notReadyHint" | "pending" | "onSubmit" | "onCancel"
 >;
 
-function FormActions(props: FormActionsProps) {
+/** Cancel, then the submit, with what is still missing beside them. */
+export function FormActions(props: FormActionsProps) {
   const { submitLabel, ready, notReadyHint, pending, onSubmit, onCancel } = props;
   return (
     <Row gap={2} justify="end" align="center" wrap>

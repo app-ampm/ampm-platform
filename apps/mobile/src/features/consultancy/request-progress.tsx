@@ -1,5 +1,6 @@
 import { useBookingMilestones, useSiteVisits, useUpdateSiteVisitFeedback } from "@ampm/api-client";
 import {
+  canReviewVisit,
   clientAmount,
   type BookingMilestoneClientView,
   type SiteVisitClientView,
@@ -13,6 +14,7 @@ import {
   Stack,
   StatusChip,
   Stepper,
+  Text,
   useToast,
   type StepperStep,
 } from "@ampm/ui";
@@ -28,7 +30,7 @@ import {
   visitBadge,
 } from "./consultancy.format";
 
-/** The visits to the hotel: the day, whether it stands, and what the client thought of it. */
+/** The visits to the hotel: the day, whether it stands, and, once they have been, what they thought. */
 export function VisitsSection({ enquiryId }: { readonly enquiryId: string }) {
   const visits = useSiteVisits(enquiryId);
   if (visits.isPending) return null;
@@ -67,7 +69,6 @@ function useVisitFeedback({ visit, enquiryId }: VisitProps) {
 }
 
 function VisitCard({ visit, enquiryId }: VisitProps) {
-  const { text, setText, save, isSaving } = useVisitFeedback({ visit, enquiryId });
   const badge = visitBadge[visit.status];
   return (
     <Panel
@@ -75,19 +76,35 @@ function VisitCard({ visit, enquiryId }: VisitProps) {
       trailing={<StatusChip label={badge.label} tone={badge.tone} />}
       testID={`visit-${visit.id}`}
     >
-      <Stack gap={3.5}>
-        <Input
-          label="What did you think of it?"
-          value={text}
-          onChangeText={setText}
-          placeholder="We loved the lawn"
-          multiline
-        />
-        <Button variant="secondary" size="sm" loading={isSaving} onPress={save} testID="visit-save">
-          Save
-        </Button>
-      </Stack>
+      {canReviewVisit(visit, new Date()) ? (
+        <VisitFeedback visit={visit} enquiryId={enquiryId} />
+      ) : (
+        <Text tone="muted">
+          {visit.status === "cancelled"
+            ? "This visit isn’t happening. Tell AMPM if you’d like another day."
+            : "Once you’ve been, tell us here what you thought of it."}
+        </Text>
+      )}
     </Panel>
+  );
+}
+
+/** What the client thought of the visit, asked once they have been. */
+function VisitFeedback(props: VisitProps) {
+  const { text, setText, save, isSaving } = useVisitFeedback(props);
+  return (
+    <Stack gap={3.5}>
+      <Input
+        label="What did you think of it?"
+        value={text}
+        onChangeText={setText}
+        placeholder="We loved the lawn"
+        multiline
+      />
+      <Button variant="secondary" size="sm" loading={isSaving} onPress={save} testID="visit-save">
+        Save
+      </Button>
+    </Stack>
   );
 }
 

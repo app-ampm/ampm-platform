@@ -54,7 +54,7 @@ describe("push notices (D-245)", () => {
     expect(sent[0]).toMatchObject({
       channel: "push",
       address: null,
-      content: { kind: "push", title: "Your hotel request has an update" },
+      content: { kind: "push", title: "Your enquiry has an update" },
       notice: { entityType: "hotel_enquiry", entityId: "enquiry-1" },
     });
   });
