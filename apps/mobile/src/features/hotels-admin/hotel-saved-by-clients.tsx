@@ -2,16 +2,10 @@ import { useRouter } from "expo-router";
 
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
-import {
-  Card,
-  ListItem,
-  LoadMore,
-  SectionError,
-  Skeleton,
-  Stack,
-  Text,
-  useLayoutAt,
-} from "@ampm/ui";
+import { ListItem, LoadMore, SectionError, Skeleton, Text } from "@ampm/ui";
+import { View } from "react-native";
+
+import { Panel } from "@/components/panel";
 
 import {
   savedByClientSummary,
@@ -20,7 +14,7 @@ import {
   savedHotelNote,
 } from "../accounts/saved-hotels.format";
 
-/** The loaded savers in one card, newest save first, with a footer that loads the rest. */
+/** The loaded savers, newest save first, with a footer that loads the rest. */
 function SaverList({
   saved,
   onOpenClient,
@@ -29,29 +23,29 @@ function SaverList({
   readonly onOpenClient: ((accountId: string) => void) | undefined;
 }) {
   return (
-    <Card padding="sm">
-      <Stack gap={2}>
-        {saved.items.map((item) => (
-          <ListItem
-            key={item.id}
-            title={item.account.name}
-            subtitle={savedHotelNote(item.note) ?? undefined}
-            meta={savedHotelDay(item.savedAt)}
-            showChevron={onOpenClient !== undefined}
-            onPress={onOpenClient ? () => onOpenClient(item.account.id) : undefined}
-            accessibilityLabel={savedByClientSummary(item)}
-            testID={`hotel-saver-${item.id}`}
-          />
-        ))}
-        <LoadMore
-          hasMore={saved.hasMore}
-          loading={saved.isLoadingMore}
-          failed={saved.loadMoreError}
-          onLoadMore={saved.loadMore}
-          testID="hotel-savers-load-more"
+    <View>
+      {saved.items.map((item, index) => (
+        <ListItem
+          key={item.id}
+          tone="plain"
+          title={item.account.name}
+          subtitle={savedHotelNote(item.note) ?? undefined}
+          meta={savedHotelDay(item.savedAt)}
+          showChevron={onOpenClient !== undefined}
+          onPress={onOpenClient ? () => onOpenClient(item.account.id) : undefined}
+          accessibilityLabel={savedByClientSummary(item)}
+          className={index === 0 ? "border-t-0" : undefined}
+          testID={`hotel-saver-${item.id}`}
         />
-      </Stack>
-    </Card>
+      ))}
+      <LoadMore
+        hasMore={saved.hasMore}
+        loading={saved.isLoadingMore}
+        failed={saved.loadMoreError}
+        onLoadMore={saved.loadMore}
+        testID="hotel-savers-load-more"
+      />
+    </View>
   );
 }
 
@@ -68,13 +62,11 @@ export interface HotelSavedByClientsProps {
  * much interest the hotel draws and from whom, with each client's note. A row opens the client's hub,
  * where their whole list sits beside their enquiries. Read-only; the clients alone change their lists.
  * Hidden for a role without the grant; a refused load hides it too (SectionError), a failed one retries.
- * In T5's side column from 1024 its title steps down to interface type, as the contacts' does.
  *
  *   <HotelSavedByClients hotelId={hotelId} canRead={canReadSavedHotels} canOpenClient={canOpenClient} />
  */
 export function HotelSavedByClients({ hotelId, canRead, canOpenClient }: HotelSavedByClientsProps) {
   const router = useRouter();
-  const isDesktop = useLayoutAt("lg");
   const saved = useClientSavedHotels({ hotelId }, { enabled: canRead });
   if (!canRead) return null;
   if (saved.isError) {
@@ -83,21 +75,22 @@ export function HotelSavedByClients({ hotelId, canRead, canOpenClient }: HotelSa
   const openClient = (accountId: string): void =>
     router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
   return (
-    <Stack gap={2} testID="hotel-saved-by-clients">
-      <Text variant={isDesktop ? "subheading" : "heading"} accessibilityRole="header">
-        {saved.isPending
+    <Panel
+      title={
+        saved.isPending
           ? "Saved by clients"
-          : savedByClientsHeading(saved.items.length, saved.hasMore)}
-      </Text>
+          : savedByClientsHeading(saved.items.length, saved.hasMore)
+      }
+      tone="night"
+      testID="hotel-saved-by-clients"
+    >
       {saved.isPending ? (
         <Skeleton className="h-16 w-full" />
       ) : saved.items.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
-          Clients appear here as they save this hotel while exploring on their subscription.
-        </Text>
+        <Text tone="muted">Clients who save this hotel show here, newest first.</Text>
       ) : (
         <SaverList saved={saved} onOpenClient={canOpenClient ? openClient : undefined} />
       )}
-    </Stack>
+    </Panel>
   );
 }

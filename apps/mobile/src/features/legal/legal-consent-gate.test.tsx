@@ -83,7 +83,7 @@ describe("the legal consent gate (D-231)", () => {
     });
     await renderGate(api);
     expect(
-      await screen.findByRole("header", { name: "We've updated our terms" }),
+      await screen.findByRole("header", { name: "We’ve updated our terms" }),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "Terms (version 2027-01)" }));
     expect(openURL).toHaveBeenCalledWith("http://localhost:3417/terms");

@@ -13,7 +13,7 @@ export function useCsvDownload(): (filename: string, csv: string) => void {
   const toast = useToast();
   return (filename, csv) => {
     if (!downloadCsv(filename, csv)) {
-      toast.show({ title: "Download from the web workspace", tone: "info" });
+      toast.show({ title: "Download it from the website", tone: "info" });
     }
   };
 }

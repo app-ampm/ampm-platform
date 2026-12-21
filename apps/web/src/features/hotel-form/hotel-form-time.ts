@@ -22,11 +22,13 @@ export function timeOfDay(iso: string): string {
 }
 
 /**
- * A moment in words, for a sentence: "on 26 Nov 2026 at 10:42".
+ * A moment in words, for a sentence: "on 26 Nov 2026 at 10:42", or "today at 10:42" on the day itself.
  *
  * @example
  * `Last saved by Asha Rao ${momentOf(section.lastEditedAt)}`;
  */
 export function momentOf(iso: string): string {
+  const isToday = new Date(iso).toDateString() === new Date().toDateString();
+  if (isToday) return HOTEL_FORM_COPY.today(timeOfDay(iso));
   return HOTEL_FORM_COPY.moment(formatDay(iso), timeOfDay(iso));
 }

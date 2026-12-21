@@ -9,47 +9,52 @@ import { HotelFoodFields } from "./hotel-food-fields";
 import { LONG_TEXT_MAX } from "./hotel-form-fields";
 import { HotelIdentityFields } from "./hotel-identity-fields";
 import { HotelLocationFields } from "./hotel-location-fields";
+import { HotelWebsiteField } from "./hotel-website-field";
 import { checkedField, type ProfileFieldsProps } from "./hotel-profile.bindings";
 import { useHotelProfileForm } from "./use-hotel-profile-form";
 
 /** The longest hotel name the contract takes. */
 const NAME_MAX = 255;
 
-function FlagFields({ draft, patch }: Pick<ProfileFieldsProps, "draft" | "patch">) {
+/** Who else sees the hotel: demo visitors, and the public website once its photos are cleared. */
+function FlagFields({
+  draft,
+  patch,
+  hotel,
+}: Pick<ProfileFieldsProps, "draft" | "patch"> & { readonly hotel: HotelStaffListItem | null }) {
   return (
     <Stack gap={3}>
       <Toggle
-        label="Visible in demo apps"
+        label="Show it in demos"
         value={draft.demoVisible}
         onValueChange={(demoVisible) => patch({ demoVisible })}
         testID="hotel-demo"
       />
-      <Toggle
-        label="Feature on the public website"
+      <HotelWebsiteField
         value={draft.publicShowcase}
-        onValueChange={(publicShowcase) => patch({ publicShowcase })}
-        testID="hotel-showcase"
+        onChange={(publicShowcase) => patch({ publicShowcase })}
+        hotel={hotel}
       />
     </Stack>
   );
 }
 
 /**
- * Staff-only fields (RESTRICTED-NOTES) inside the shared InternalPanel, whose dashed-gold frame and
- * "INTERNAL · NEVER SENT TO CLIENTS" header keep them unmistakable from the client-facing fields above.
+ * Staff-only fields (RESTRICTED-NOTES) inside the shared InternalPanel, whose frame and heading keep
+ * them unmistakable from the client-facing fields above.
  */
 function InternalFields(props: ProfileFieldsProps) {
   return (
     <InternalPanel testID="hotel-internal">
       <Stack gap={3}>
         <Input
-          label="Internal rating (1–5)"
+          label="Our rating (1 to 5)"
           {...checkedField(props, "internalRating")}
           keyboardType="number-pad"
           testID="hotel-internal-rating"
         />
         <Input
-          label="Internal notes"
+          label="Our notes"
           {...checkedField(props, "internalNotes")}
           multiline
           maxLength={LONG_TEXT_MAX}
@@ -62,6 +67,7 @@ function InternalFields(props: ProfileFieldsProps) {
 
 interface HotelProfileFieldsProps extends ProfileFieldsProps {
   readonly open: boolean;
+  readonly hotel: HotelStaffListItem | null;
   readonly onAddDestination: (() => void) | undefined;
   readonly notesEditable: boolean;
   readonly savedCuisines: readonly string[];
@@ -70,14 +76,15 @@ interface HotelProfileFieldsProps extends ProfileFieldsProps {
 /**
  * The name and destination first, then who the hotel is and its details, its location and access, its
  * event space, its food and beverage, its flags and its booking terms, and the internal rating and notes
- * last for someone who edits them (the order of TW-22's Profile tab). The destination picker mounts only
- * while the sheet is open (its query runs then), and offers the way to Destinations when there is none.
+ * last for someone who edits them (the order of TW-22's Profile tab). The place picker and the website
+ * switch mount only while the sheet is open (their queries run then), and the picker, and offers the way to Destinations when there is none.
  */
 function HotelProfileFields({
   open,
   onAddDestination,
   notesEditable,
   savedCuisines,
+  hotel,
   ...fields
 }: HotelProfileFieldsProps) {
   const { draft, patch, errors } = fields;
@@ -104,7 +111,7 @@ function HotelProfileFields({
       <HotelLocationFields {...fields} />
       <HotelEventSpaceFields {...fields} />
       <HotelFoodFields open={open} savedCuisines={savedCuisines} {...fields} />
-      <FlagFields draft={draft} patch={patch} />
+      {open ? <FlagFields draft={draft} patch={patch} hotel={hotel} /> : null}
       <HotelBookingTermsFields {...fields} />
       {notesEditable ? <InternalFields {...fields} /> : null}
     </Stack>
@@ -142,17 +149,18 @@ export function HotelProfileEditSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={hotel ? "Edit hotel" : "New hotel"}
+      title={hotel ? "Edit this hotel" : "Add a hotel"}
       size="full"
       testID="hotel-profile-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="hotel-profile-submit">
-          {hotel ? "Save changes" : "Add hotel"}
+          {hotel ? "Save" : "Add hotel"}
         </Button>
       }
     >
       <HotelProfileFields
         open={open}
+        hotel={hotel}
         onAddDestination={onAddDestination}
         savedCuisines={hotel?.cuisines ?? []}
         {...form}

@@ -4,8 +4,8 @@ import { useChatConsole } from "@ampm/api-client";
 import { FilterChip } from "@ampm/ui";
 
 /**
- * The console's canned replies (configuration `chat.console`, D-223) as a row of chips over the
- * composer: choosing one puts its text in the draft, to send as it is or change first.
+ * Quick answers over the field on a phone (Team-Chat; configuration `chat.console`, D-223): one press
+ * puts a saved reply in the draft, to send as it is or change first.
  */
 export function CannedReplies({ onPick }: { readonly onPick: (body: string) => void }) {
   const replies = useChatConsole().data?.cannedReplies ?? [];
@@ -14,15 +14,14 @@ export function CannedReplies({ onPick }: { readonly onPick: (body: string) => v
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerClassName="gap-2 py-1"
-      accessibilityLabel="Canned replies"
+      contentContainerClassName="gap-2"
+      accessibilityLabel="Quick answers"
       testID="console-canned"
     >
       {replies.map((reply, index) => (
         <FilterChip
           key={`${reply.title}-${index}`}
           label={reply.title}
-          icon="copy"
           onPress={() => onPick(reply.body)}
           testID={`console-canned-${index}`}
         />

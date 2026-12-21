@@ -101,20 +101,20 @@ describe("ReconciliationScreen (TW-80, D-239)", () => {
     mockNavigate.mockClear();
   });
 
-  it("shows Finance the open findings and where reconciliation stands", async () => {
+  it("shows Finance what needs a look and how much matched", async () => {
     const api = fakeReconciliationApi(["FA"]);
     await renderWithApi(<ReconciliationScreen />, api.fetch);
     expect(await screen.findByText("Kapoor wedding")).toBeOnTheScreen();
-    expect(screen.getByTestId("recon-matched")).toHaveTextContent(/^13 of 14 lines matched/);
+    expect(screen.getByTestId("recon-matched")).toHaveTextContent(/^13 of 14 payments matched/);
     expect(
-      within(screen.getByTestId(`recon-item-${ITEM_ID}`)).getByText("Differs"),
+      within(screen.getByTestId(`recon-item-${ITEM_ID}`)).getByText("Doesn’t match"),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("recon-run"));
-    expect(await screen.findByText("2 new lines, 0 new findings")).toBeOnTheScreen();
+    expect(await screen.findByText("2 new payments read, 0 to look at")).toBeOnTheScreen();
     expect(api.server.runs).toBe(1);
   });
 
-  it("resolves a finding with a note, refusing one too short", async () => {
+  it("marks one as sorted with a note, refusing one too short", async () => {
     const api = fakeReconciliationApi(["FA"]);
     await renderWithApi(<ReconciliationScreen />, api.fetch);
     await fireEvent.press(await screen.findByTestId(`recon-item-${ITEM_ID}`));
@@ -122,12 +122,12 @@ describe("ReconciliationScreen (TW-80, D-239)", () => {
     expect(await screen.findByText("Say why in a few words")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("recon-note"), "Discount agreed by Sales");
     await fireEvent.press(screen.getByTestId("recon-resolve"));
-    expect(await screen.findByText("Marked resolved")).toBeOnTheScreen();
+    expect(await screen.findByText("Marked as sorted")).toBeOnTheScreen();
     expect(api.server.resolved).toEqual([{ note: "Discount agreed by Sales" }]);
-    expect(await screen.findByText("Nothing to reconcile")).toBeOnTheScreen();
+    expect(await screen.findByText("Everything matches")).toBeOnTheScreen();
   });
 
-  it("opens the subscription behind a finding", async () => {
+  it("opens the plan behind one", async () => {
     const api = fakeReconciliationApi(["SA"]);
     await renderWithApi(<ReconciliationScreen />, api.fetch);
     await fireEvent.press(await screen.findByTestId(`recon-item-${ITEM_ID}`));

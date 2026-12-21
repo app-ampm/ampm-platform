@@ -10,8 +10,9 @@ import {
   type FetchFn,
 } from "./sales.test-utils";
 
+const mockBack = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ back: mockBack, dismissTo: jest.fn(), push: jest.fn(), replace: jest.fn() }),
 }));
 
 // The window's width picks the layout: the sections stacked below 1024, side by side from there.
@@ -35,27 +36,29 @@ function funnelFetch(roles: ReturnType<typeof staffMeFixture>["roles"]): FetchFn
 }
 
 describe("LeadFunnelScreen", () => {
-  it("shows the total and the bars by stage and source for Sales", async () => {
+  it("shows Sales how far the leads got, and where they came from, each bar with its count", async () => {
     await renderWithApi(<LeadFunnelScreen />, funnelFetch(["SM"]));
-    expect(await screen.findByTestId("funnel-total")).toBeOnTheScreen();
-    expect(screen.getByText("12")).toBeOnTheScreen();
     const stages = within(await screen.findByTestId("funnel-by-stage"));
-    expect(stages.getByText("New")).toBeOnTheScreen();
-    expect(stages.getByText("Contacted")).toBeOnTheScreen();
-    const sources = within(await screen.findByTestId("funnel-by-source"));
-    expect(sources.getByText("Instagram")).toBeOnTheScreen();
-    expect(sources.getByText("Referral")).toBeOnTheScreen();
+    expect(stages.getByLabelText("New: 6")).toBeOnTheScreen();
+    expect(stages.getByLabelText("Contacted: 3")).toBeOnTheScreen();
+    const sources = within(screen.getByTestId("funnel-by-source"));
+    expect(sources.getByLabelText("Instagram: 7")).toBeOnTheScreen();
+    expect(sources.getByLabelText("Referral: 5")).toBeOnTheScreen();
   });
 
-  it("reads the total as a glass KPI card: eyebrow, numeral, and the open and converted", async () => {
+  it("titles each card with what its numbers show, and adds them up in a note", async () => {
     await renderWithApi(<LeadFunnelScreen />, funnelFetch(["SM"]));
-    const kpi = within(await screen.findByTestId("funnel-kpi"));
-    expect(kpi.getByText("Leads in range")).toBeOnTheScreen();
-    expect(kpi.getByText("12")).toBeOnTheScreen();
-    expect(kpi.getByText("9 open · 2 converted")).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("header", { name: "1 in 6 leads becomes a client" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Instagram brings the most leads" })).toBeTruthy();
+    expect(screen.getByTestId("funnel-total")).toHaveTextContent(
+      "12 leads in all: 9 still open, 2 now clients and 1 closed.",
+    );
+    expect(screen.getByText("Every lead we have had")).toBeOnTheScreen();
   });
 
-  it("sets By stage beside By source from 1024, so no bar spans the desktop", async () => {
+  it("sets the two cards side by side from 1024, so no bar spans the desktop", async () => {
     await renderWithApi(<LeadFunnelScreen />, funnelFetch(["SM"]));
     const columns = await screen.findByTestId("funnel-columns");
     expect(columns.props.className).toEqual(expect.stringContaining("flex-row"));
@@ -64,15 +67,26 @@ describe("LeadFunnelScreen", () => {
     expect(within(source).getByTestId("funnel-by-source")).toBeOnTheScreen();
   });
 
-  it("stacks the sections on a phone, the range switch in the header", async () => {
+  it("stacks the cards on a phone, the choice of days over them and a way back", async () => {
     mockWindow.width = 390;
     await renderWithApi(<LeadFunnelScreen />, funnelFetch(["SM"]));
     const columns = await screen.findByTestId("funnel-columns");
     expect(columns.props.className).toEqual(expect.stringContaining("flex-col"));
-    expect(within(screen.getByTestId("funnel-header")).getByTestId("funnel-window")).toBeTruthy();
+    const header = within(screen.getByTestId("funnel-header"));
+    expect(header.queryByTestId("funnel-window")).toBeNull();
+    expect(screen.getByTestId("funnel-window")).toBeOnTheScreen();
+    await fireEvent.press(header.getByRole("button", { name: "Back" }));
+    expect(mockBack).toHaveBeenCalled();
   });
 
-  it("hides the funnel from a role without the report key — and never queries it", async () => {
+  it("keeps the choice of days beside the title on a desktop, with no back button", async () => {
+    await renderWithApi(<LeadFunnelScreen />, funnelFetch(["SM"]));
+    const header = within(await screen.findByTestId("funnel-header"));
+    expect(header.getByTestId("funnel-window")).toBeOnTheScreen();
+    expect(header.queryByRole("button", { name: "Back" })).toBeNull();
+  });
+
+  it("hides the report from a role without its key, and never asks for it", async () => {
     const paths: string[] = [];
     const base = funnelFetch(["HT"]);
     const spy: FetchFn = (input, init) => {
@@ -85,7 +99,7 @@ describe("LeadFunnelScreen", () => {
     expect(paths.some((p) => p.includes("/crm/reports/lead-funnel"))).toBe(false);
   });
 
-  it("refetches with a date window when it changes", async () => {
+  it("asks again for the days chosen", async () => {
     const urls: string[] = [];
     const base = funnelFetch(["SM"]);
     const spy: FetchFn = (input, init) => {
@@ -98,17 +112,17 @@ describe("LeadFunnelScreen", () => {
     expect(urls.some((url) => url.includes("/crm/reports/lead-funnel?from="))).toBe(true);
   });
 
-  it("offers sign-in — not the denial line — when the session has ended (/me fails)", async () => {
+  it("offers signing in, not the refusal, when the session has ended (/me fails)", async () => {
     const fetch = routedFetch({
       "/me": () => failure("unauthenticated", 401),
       [FUNNEL_PATH]: () => ok(leadFunnelViewFixture()),
     });
     await renderWithApi(<LeadFunnelScreen />, fetch);
-    expect(await screen.findByText("Sign in to view the funnel")).toBeOnTheScreen();
+    expect(await screen.findByText("Sign in to see the report")).toBeOnTheScreen();
     expect(screen.queryByTestId("funnel-forbidden")).toBeNull();
   });
 
-  it("shows an empty line when there are no leads in the window", async () => {
+  it("says so when no lead came in those days", async () => {
     const fetch = routedFetch({
       "/me": () => ok(staffMeFixture(["SM"])),
       [FUNNEL_PATH]: () => ok(leadFunnelViewFixture({ total: 0, byStatus: [], bySource: [] })),

@@ -1,16 +1,18 @@
 import { useEffect, useRef } from "react";
 import { AppState, Linking } from "react-native";
 
-import { Button, Card, Stack, Text } from "@ampm/ui";
+import { Button, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import type { PushStatus } from "./push-status";
 import { usePhonePush, type PhonePush } from "./use-phone-push";
 import { usePushSwitch } from "./use-push-switch";
 
 const LINE: Record<Exclude<PushStatus, "unavailable">, string> = {
-  on: "On. Turn phone notifications off for any topic above, or all of them here.",
+  on: "On. Turn them off for one topic, or for all of them here.",
   off: "Off. Turn them on to hear from AMPM when the app is closed.",
-  blocked: "Your phone is not allowing AMPM's notifications. Allow them in its settings.",
+  blocked: "Your phone is not allowing AMPM’s notifications. Allow them in its settings.",
 };
 
 /** Reads the phone again when the person comes back to the app, perhaps from its settings. */
@@ -43,7 +45,7 @@ function Action({ phone }: { readonly phone: PhonePush }) {
     );
   }
   return phone.status === "on" ? (
-    <Button variant="ghost" size="sm" loading={isBusy} onPress={turnOff} testID="push-turn-off">
+    <Button variant="secondary" size="sm" loading={isBusy} onPress={turnOff} testID="push-turn-off">
       Turn off on this phone
     </Button>
   ) : (
@@ -65,14 +67,9 @@ export function PushPhoneCard() {
   useRefreshOnReturn(phone.refresh);
   if (phone.status === "unavailable") return null;
   return (
-    <Card testID="push-phone-card">
-      <Stack gap={3}>
-        <Text variant="heading" accessibilityRole="header">
-          Notifications on this phone
-        </Text>
-        <Text tone="muted">{LINE[phone.status]}</Text>
-        <Action phone={phone} />
-      </Stack>
-    </Card>
+    <Panel title="On this phone" testID="push-phone-card">
+      <Text tone="muted">{LINE[phone.status]}</Text>
+      <Action phone={phone} />
+    </Panel>
   );
 }

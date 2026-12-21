@@ -8,7 +8,7 @@ import { cn } from "./cn";
  * next to the component (.claude/rules/styling.md):
  *
  *   export const buttonStyles = variants("h-touch rounded px-4", {
- *     variants: { tone: { brand: "bg-brand", danger: "bg-danger" }, size: { md: "px-4", lg: "px-6" } },
+ *     variants: { tone: { gold: "bg-brand", peacock: "bg-highlight" }, size: { md: "px-4", lg: "px-6" } },
  *     defaultVariants: { tone: "brand", size: "md" },
  *   });
  *   export type ButtonStyleProps = VariantProps<typeof buttonStyles>;

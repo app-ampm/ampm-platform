@@ -24,8 +24,8 @@ function keyOf(child: ReturnType<typeof Children.toArray>[number], index: number
 }
 
 /**
- * Panels side by side in shares of the row, as the desktop artboards lay them (D2 1 : 1.1, D4 1.5 : 1
- * then 1 : 1 : 0.9, D6 1.6 : 1, T3 1.3 : 1), stacked in order on narrower windows. Each child is one
+ * Panels side by side in shares of the row, as the desktop boards lay them (Portal-Enquiry
+ * 1.2 : 1, Portal-Home 1.5 : 1), stacked in order on narrower windows. Each child is one
  * column; empty children (null, false) take none. The tree is the same at every width, so a column
  * keeps its state when the window crosses the breakpoint.
  *

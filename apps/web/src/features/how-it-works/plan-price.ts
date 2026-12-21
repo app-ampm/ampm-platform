@@ -51,13 +51,23 @@ export function planPriceText(plan: Pick<PlanPublicView, "price">): string {
 }
 
 /**
- * The price of the cheapest plan of a type on sale (the catalogue lists cheapest first), or null when
- * none is or the catalogue could not be read.
+ * The cheapest plan of a type on sale (the catalogue lists cheapest first), or null when none is or the
+ * catalogue could not be read.
  */
-export function priceOfType(
+export function planOfType(
   plans: readonly PlanPublicView[] | null,
   type: PlanType,
-): string | null {
-  const plan = plans?.find((item) => item.planType === type);
-  return plan ? planPriceText(plan) : null;
+): PlanPublicView | null {
+  return plans?.find((item) => item.planType === type) ?? null;
+}
+
+/** The days a calendar month can have: a plan that runs one of these is sold as a month. */
+const MONTH_DAYS = { min: 28, max: 31 } as const;
+
+/** How long a plan's price buys ("for one month", "for 90 days"), or null for a plan with no term. */
+export function planTermText(plan: Pick<PlanPublicView, "termDays">): string | null {
+  const { termDays } = plan;
+  if (termDays === null) return null;
+  const isMonth = termDays >= MONTH_DAYS.min && termDays <= MONTH_DAYS.max;
+  return isMonth ? "for one month" : `for ${termDays} days`;
 }

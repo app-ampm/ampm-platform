@@ -7,9 +7,9 @@ import { navRailItemStyles, navRailStyles } from "./nav-rail.styles";
 
 const AREAS: NavRailItem[] = [
   { key: "home", label: "Home", icon: "home" },
-  { key: "leads", label: "Leads & Clients", icon: "users", count: 24 },
+  { key: "leads", label: "Leads and clients", icon: "contact", count: 24 },
   { key: "hotels", label: "Hotels", icon: "hotel", count: 200 },
-  { key: "tasks", label: "Tasks & Operations", icon: "list-checks", badge: 3 },
+  { key: "tasks", label: "Tasks and operations", icon: "list-checks", badge: 3 },
 ];
 
 const hidden = { includeHiddenElements: true } as const;
@@ -39,18 +39,20 @@ describe("NavRail", () => {
   it("reports the pressed area's key", async () => {
     const onSelect = jest.fn();
     await renderWithProviders(<NavRail items={AREAS} activeKey="home" onSelect={onSelect} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Leads & Clients, 24" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Leads and clients, 24" }));
     expect(onSelect).toHaveBeenCalledWith("leads");
   });
 
-  it("paints the active area peacock with midnight text, the others pearl 80%", async () => {
+  it("paints the open area peacock with midnight text, the others pearl", async () => {
     await renderWithProviders(
       <NavRail items={AREAS} activeKey="home" onSelect={() => undefined} testID="rail" />,
     );
     expect(screen.getByTestId("rail-home").props.className).toContain("bg-highlight");
     expect(screen.getByText("Home").props.className).toContain("text-highlight-ink");
-    expect(screen.getByText("Hotels").props.className).toContain("text-body");
-    expect(screen.getByTestId("rail-hotels").props.className).toContain("web:hover:bg-primary/8");
+    expect(screen.getByText("Hotels").props.className).toContain("text-primary");
+    expect(screen.getByTestId("rail-hotels").props.className).toContain(
+      "web:hover:bg-surface-inset",
+    );
   });
 
   it("draws a count quietly and a badge in gold, and speaks the badge", async () => {
@@ -58,9 +60,47 @@ describe("NavRail", () => {
       <NavRail items={AREAS} activeKey="home" onSelect={() => undefined} />,
     );
     expect(screen.getByText("200").props.className).toContain("text-muted");
-    expect(screen.getByRole("button", { name: "Tasks & Operations, 3 waiting" })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Tasks and operations, 3 waiting" }),
+    ).toBeOnTheScreen();
     expect(screen.getByText("3", hidden)).toBeOnTheScreen();
     expect(JSON.stringify(screen.toJSON())).toContain("bg-brand");
+  });
+
+  const PAGED: NavRailItem[] = [
+    { key: "home", label: "Home", icon: "home" },
+    {
+      key: "leads",
+      label: "Leads and clients",
+      icon: "contact",
+      startsGroup: true,
+      pages: [
+        { key: "/leads", label: "Leads" },
+        { key: "/leads/accounts", label: "Client accounts" },
+      ],
+    },
+  ];
+
+  it("lists the open area's pages under it, and only while it is open and wide", async () => {
+    const onSelectPage = jest.fn();
+    const rail = (activeKey: string, collapsed = false) => (
+      <NavRail
+        items={PAGED}
+        activeKey={activeKey}
+        onSelect={() => undefined}
+        activePageKey="/leads"
+        onSelectPage={onSelectPage}
+        collapsed={collapsed}
+      />
+    );
+    await renderWithProviders(rail("leads"));
+    expect(screen.getByRole("button", { name: "Leads" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Client accounts" }));
+    expect(onSelectPage).toHaveBeenCalledWith("/leads/accounts");
+    await screen.rerender(rail("home"));
+    expect(screen.queryByRole("button", { name: "Client accounts" })).toBeNull();
+    await screen.rerender(rail("leads", true));
+    expect(screen.queryByRole("button", { name: "Client accounts" })).toBeNull();
   });
 
   it("shows the header and footer", async () => {
@@ -121,10 +161,10 @@ describe("NavRail", () => {
 
   it("maps the rail and item states to the token classes", () => {
     expect(navRailStyles({ collapsed: false })).toContain("w-rail");
-    expect(navRailStyles({})).toContain("rounded-2xl");
+    expect(navRailStyles({})).toContain("on-night");
     expect(navRailItemStyles({ active: true })).toContain("bg-highlight");
-    expect(navRailItemStyles({ active: false })).toContain("active:bg-primary/8");
-    expect(navRailItemStyles({})).toContain("min-h-touch");
+    expect(navRailItemStyles({ active: false })).toContain("active:bg-surface-inset");
+    expect(navRailItemStyles({})).toContain("min-h-11.5");
     expect(navRailItemStyles({})).toContain("rounded-full");
     expect(navRailItemStyles({})).toContain("web:focus-visible:shadow-halo");
   });

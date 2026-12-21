@@ -1,58 +1,95 @@
 import {
-  formatAmount,
+  figureText,
   formatDay,
+  formatShortAmount,
+  formatShortDay,
   type ClientRateItemView,
   type HotelCompareItem,
-  type HotelRateFreshness,
   type HotelRateItemType,
   type HotelRatesView,
 } from "@ampm/core";
+import { formatMoney } from "@ampm/ui";
 
+import { rateLine } from "./hotel-page.format";
 import {
-  capacityRangeLabel,
   destinationLabel,
   hasRateAmounts,
   percentLabel,
+  priceRangeUnit,
   rateAmounts,
-  rateFreshnessChip,
-  rateItemLabel,
-  rateUnitLabel,
-  roomsLabel,
-  type RateChip,
+  starLabel,
 } from "./hotels.format";
 
-/**
- * One row of the side by side (D7): a plain value, one rate type's indicative amounts, or the rates'
- * freshness chip. `label` heads the row and names the field in every cell's spoken label.
- */
-export type CompareAttr =
-  | {
-      readonly kind: "text";
-      readonly key: string;
-      readonly label: string;
-      readonly text: (item: HotelCompareItem) => string;
-    }
-  | {
-      readonly kind: "rate";
-      readonly key: string;
-      readonly label: string;
-      readonly type: HotelRateItemType;
-    }
-  | { readonly kind: "freshness"; readonly key: string; readonly label: string };
+/** One hotel's answer on a line of the side by side. */
+export interface CompareCell {
+  readonly hotelId: string;
+  /** Short enough for a third of a phone: "₹18–24K", "420", "2 Nov". */
+  readonly text: string;
+  /** The same in full, for a screen reader. */
+  readonly spoken: string;
+  /** The best of the hotels on this line; false on every hotel when they are level. */
+  readonly isBest: boolean;
+}
 
-/** The rate rows a planner weighs, in D7's order (room, then catering, then the package and charges). */
-const RATE_ROWS: readonly HotelRateItemType[] = [
+export interface CompareLine {
+  readonly key: string;
+  readonly label: string;
+  readonly cells: readonly CompareCell[];
+}
+
+/** What a line reads from a hotel, with a number to rank it by; null when it cannot be ranked. */
+interface Reading {
+  readonly text: string;
+  readonly spoken?: string;
+  readonly score?: number | null;
+}
+
+type Better = "less" | "more" | "neither";
+
+/** The rates a family weighs, in the order the hotel page lists them. */
+const RATE_LINES: readonly HotelRateItemType[] = [
   "room_rate",
-  "venue_rental",
   "per_plate_veg",
   "per_plate_non_veg",
+  "venue_rental",
   "wedding_package",
   "beverage_package",
   "service_charge",
   "tax",
 ];
 
-const EM_DASH = "—";
+const NOT_GIVEN: Reading = { text: "Not given" };
+
+/** The winning score, when at least two hotels can be ranked and they are not all level. */
+function bestScore(scores: readonly (number | null | undefined)[], better: Better): number | null {
+  const known = scores.filter((score): score is number => typeof score === "number");
+  if (better === "neither" || known.length < 2 || new Set(known).size === 1) return null;
+  return better === "less" ? Math.min(...known) : Math.max(...known);
+}
+
+function line(
+  key: string,
+  label: string,
+  items: readonly HotelCompareItem[],
+  read: (item: HotelCompareItem) => Reading,
+  better: Better = "neither",
+): CompareLine {
+  const readings = items.map((item) => ({ hotelId: item.id, ...read(item) }));
+  const best = bestScore(
+    readings.map(({ score }) => score),
+    better,
+  );
+  return {
+    key,
+    label,
+    cells: readings.map(({ hotelId, text, spoken, score }) => ({
+      hotelId,
+      text,
+      spoken: spoken ?? text,
+      isBest: best !== null && score === best,
+    })),
+  };
+}
 
 /**
  * A rate type's indicative range across the hotel's items of that type (a hotel may price several room
@@ -76,81 +113,87 @@ export function rateForType(
   };
 }
 
-/** A rate as one line of text with its unit: "₹22,000–₹32,000 per night", "18% on the total". */
-export function rateValueText(item: ClientRateItemView): string {
-  if (item.unit === "percent") return `${percentLabel(item)} ${rateUnitLabel(item.unit)}`;
-  const { amount, amountMax } = rateAmounts(item);
-  const money = amountMax
-    ? `${formatAmount(amount)}–${formatAmount(amountMax)}`
-    : formatAmount(amount);
-  return `${money} ${rateUnitLabel(item.unit)}`;
+/** A hotel's rate on a line: ranked by the middle of its range, and only when quoted in the line's unit. */
+function rateReading(
+  rates: HotelRatesView,
+  type: HotelRateItemType,
+  unit: ClientRateItemView["unit"],
+): Reading {
+  if (!hasRateAmounts(rates)) return { text: "On request" };
+  const rate = rateForType(rates, type);
+  if (!rate) return NOT_GIVEN;
+  const middle = (rate.amount.minor + (rate.amountMax ?? rate.amount).minor) / 2;
+  const score = rate.unit === unit ? middle : null;
+  if (rate.unit === "percent") return { text: percentLabel(rate), score };
+  const { amount, amountMax } = rateAmounts(rate);
+  const short = formatShortAmount(amount, amountMax);
+  return {
+    // A hotel that quotes another way says so, since the line's own unit would be wrong for it.
+    text: rate.unit === unit ? short : `${short} ${priceRangeUnit(rate.unit)}`,
+    spoken: `${formatMoney(amount, amountMax).label} ${priceRangeUnit(rate.unit)}`,
+    score,
+  };
 }
+
+function rateLines(items: readonly HotelCompareItem[]): CompareLine[] {
+  return RATE_LINES.flatMap((type) => {
+    const priced = items
+      .map((item) => rateForType(item.rates, type))
+      .find((rate): rate is ClientRateItemView => rate !== null);
+    if (!priced) return [];
+    const read = (item: HotelCompareItem) => rateReading(item.rates, type, priced.unit);
+    return [line(type, rateLine(priced), items, read, "less")];
+  });
+}
+
+/** When AMPM last checked the rates: the latest is the one to trust; an old one never wins. */
+function checkedReading({ rates }: HotelCompareItem, now: Date): Reading {
+  if (rates.status === "on_request" || !rates.asOf) return { text: "On request" };
+  const day = formatShortDay(rates.asOf, now);
+  const full = formatDay(rates.asOf);
+  if (rates.status === "stale") return { text: `Old, ${day}`, spoken: `old rate, checked ${full}` };
+  // Ranked by the day, not the minute: two rates checked on one day are level.
+  return { text: day, spoken: `checked ${full}`, score: Date.parse(rates.asOf.slice(0, 10)) };
+}
+
+const count = (value: number | null): Reading =>
+  value === null ? NOT_GIVEN : { text: figureText(value), score: value };
+
+/** Whether the hotels differ on something, so the line is worth reading. */
+const differs = (items: readonly HotelCompareItem[], of: (item: HotelCompareItem) => unknown) =>
+  new Set(items.map(of)).size > 1;
 
 /**
- * The compare cell's freshness chip: D7's short "Verified 2 Nov 2026" (a column has no room for the
- * detail's full sentence, which the cell still speaks); stale and on request read as on the detail.
+ * The lines of the side by side (App-Compare, Portal-Compare): what each hotel charges, how many it holds
+ * and sleeps, and when AMPM last checked. A line no hotel has an answer for is left out, and so are the
+ * place and the stars when they are the same everywhere.
  */
-export function compareFreshnessChip(rates: HotelRatesView): RateChip {
-  return shortFreshnessChip(rates.status, rates.asOf);
+export function compareLines(items: readonly HotelCompareItem[], now: Date): CompareLine[] {
+  const lines = rateLines(items);
+  if (items.some((item) => item.summary.capacity))
+    lines.push(
+      line("holds", "Holds", items, (item) => count(item.summary.capacity?.max ?? null), "more"),
+    );
+  if (items.some((item) => item.totalRooms !== null))
+    lines.push(line("rooms", "Rooms on site", items, (item) => count(item.totalRooms), "more"));
+  if (differs(items, (item) => item.destination.id))
+    lines.push(
+      line("place", "Place", items, (item) => ({
+        text: item.destination.name,
+        spoken: destinationLabel(item.destination),
+      })),
+    );
+  if (differs(items, (item) => item.starCategory))
+    lines.push(
+      line("stars", "Stars", items, (item) =>
+        item.starCategory ? { text: starLabel(item.starCategory) } : NOT_GIVEN,
+      ),
+    );
+  lines.push(line("checked", "Rate checked", items, (item) => checkedReading(item, now), "more"));
+  return lines;
 }
 
-/** The same short chip from a freshness and its day alone, as a shortlist entry's card summary carries them. */
-export function shortFreshnessChip(status: HotelRateFreshness, asOf: string | null): RateChip {
-  if (status === "verified" && asOf)
-    return { label: `Verified ${formatDay(asOf)}`, tone: "success", dot: true };
-  // The detail's wording reads only the state and the day, so no items are needed to ask for it.
-  return rateFreshnessChip({ status, asOf, items: [] });
-}
-
-/** A rate row's heading: the room rate reads "Room rate", every other type its rate-card label. */
-function rateRowLabel(type: HotelRateItemType): string {
-  return type === "room_rate" ? "Room rate" : rateItemLabel(type);
-}
-
-/**
- * The rows for these hotels (D7): where each is, its seating and rooms, then a row per rate type at least
- * one of them prices, then the rates' freshness. A row no hotel has data for is left out rather than shown
- * empty (no hotel's venue count, late licence or availability reaches the client yet).
- */
-export function compareAttrs(items: readonly HotelCompareItem[]): CompareAttr[] {
-  const seats = items.some((item) => item.summary.capacity !== null);
-  const rooms = items.some((item) => item.totalRooms != null);
-  const priced = RATE_ROWS.filter((type) =>
-    items.some((item) => rateForType(item.rates, type) !== null),
-  );
-  const attrs: CompareAttr[] = [
-    {
-      kind: "text",
-      key: "destination",
-      label: "Destination",
-      text: (item) => destinationLabel(item.destination),
-    },
-  ];
-  if (seats)
-    attrs.push({
-      kind: "text",
-      key: "capacity",
-      label: "Capacity",
-      text: (item) => (item.summary.capacity ? capacityRangeLabel(item.summary.capacity) : EM_DASH),
-    });
-  if (rooms)
-    attrs.push({
-      kind: "text",
-      key: "rooms",
-      label: "Rooms",
-      text: (item) => (item.totalRooms != null ? roomsLabel(item.totalRooms) : EM_DASH),
-    });
-  for (const type of priced)
-    attrs.push({ kind: "rate", key: type, label: rateRowLabel(type), type });
-  attrs.push({ kind: "freshness", key: "rates", label: "Rates" });
-  return attrs;
-}
-
-/** A cell's value as words, for its spoken label and as the plain text a text row shows. */
-export function compareCellText(attr: CompareAttr, item: HotelCompareItem): string {
-  if (attr.kind === "text") return attr.text(item);
-  if (attr.kind === "freshness") return rateFreshnessChip(item.rates).label;
-  if (!hasRateAmounts(item.rates)) return "On request";
-  const rate = rateForType(item.rates, attr.type);
-  return rate ? rateValueText(rate) : EM_DASH;
+/** A cell as one spoken line: "The Lake Pavilion, Holds: 900, the best of these". */
+export function cellSpoken(hotelName: string, label: string, cell: CompareCell): string {
+  return `${hotelName}, ${label}: ${cell.spoken}${cell.isBest ? ", the best of these" : ""}`;
 }

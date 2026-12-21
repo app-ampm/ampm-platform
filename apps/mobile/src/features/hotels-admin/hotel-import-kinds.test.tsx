@@ -18,7 +18,7 @@ jest.mock("expo-router", () => ({
 
 jest.mock("./pick-csv-file", () => ({ pickCsvFile: jest.fn() }));
 
-async function validate(csv: string): Promise<void> {
+async function check(csv: string): Promise<void> {
   await fireEvent.changeText(await screen.findByTestId("hotel-import-content"), csv);
   await fireEvent.press(screen.getByTestId("hotel-import-validate"));
 }
@@ -33,7 +33,7 @@ describe("HotelImportScreen's kinds", () => {
       "hotel-import-kind-venues",
       "hotel-import-kind-rates",
     ]);
-    expect(screen.getByText("Hotels CSV columns")).toBeOnTheScreen();
+    expect(screen.getByText("Import hotels")).toBeOnTheScreen();
   });
 
   it("offers only the kinds a custom role may import (D-164)", async () => {
@@ -42,7 +42,7 @@ describe("HotelImportScreen's kinds", () => {
     expect(await screen.findByTestId("hotel-import-kind-rooms")).toBeOnTheScreen();
     expect(screen.getByTestId("hotel-import-kind-venues")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-import-kind-hotels")).toBeNull();
-    expect(screen.getByText("Rooms CSV columns")).toBeOnTheScreen();
+    expect(screen.getByText("Import rooms")).toBeOnTheScreen();
   });
 
   it("says there is nothing to import for a role that may import no kind", async () => {
@@ -51,37 +51,35 @@ describe("HotelImportScreen's kinds", () => {
     expect(screen.queryByTestId("hotel-import-content")).toBeNull();
   });
 
-  it("previews rooms at their own address, with each row's room named", async () => {
+  it("checks rooms at their own address, with each row's room named", async () => {
     const requests: ImportRequest[] = [];
     await renderWithApi(<HotelImportScreen />, importFetch(requests));
     await fireEvent.press(await screen.findByTestId("hotel-import-kind-rooms"));
     expect(screen.getByTestId("hotel-import-columns-list")).toHaveTextContent(
       ROOM_IMPORT_COLUMNS.join(", "),
     );
-    await validate(ROOMS_CSV);
-    expect(await screen.findByText("2 room categories to add or update")).toBeOnTheScreen();
+    await check(ROOMS_CSV);
+    expect(await screen.findByText("Two rooms ready")).toBeOnTheScreen();
     expect(requests[0]?.path).toBe("/hotels-admin/imports/rooms");
-    expect(screen.getByTestId("hotel-import-row-2")).toHaveTextContent(
-      "Line 2 · synthetic-lake-hotel · Synthetic Garden Suite · Update: sizeSqm, sizeSqft",
-    );
-    expect(screen.getByTestId("hotel-import-row-3")).toHaveTextContent(
-      "Line 3 · synthetic-lake-hotel · Synthetic Tent · New room category: name, unitType",
-    );
+    expect(screen.getByText("Synthetic Garden Suite")).toBeOnTheScreen();
+    expect(screen.getAllByText("synthetic-lake-hotel")).toHaveLength(2);
+    expect(screen.getByTestId("hotel-import-row-2")).toHaveTextContent("UpdatesizeSqm, sizeSqft");
+    expect(screen.getByTestId("hotel-import-row-3")).toHaveTextContent("New roomname, unitType");
     await fireEvent.press(screen.getByTestId("hotel-import-run"));
-    expect(await screen.findByText("Room categories imported")).toBeOnTheScreen();
+    expect(await screen.findByText("Rooms added")).toBeOnTheScreen();
     expect(requests[1]?.path).toBe(`/hotels-admin/imports/rooms/${IMPORT_JOB_ID}/apply`);
   });
 
-  it("locks Import and clears the report when the kind changes after a Validate", async () => {
+  it("clears the check when the kind changes after it, keeping the file", async () => {
     const requests: ImportRequest[] = [];
     await renderWithApi(<HotelImportScreen />, importFetch(requests));
-    await validate(IMPORT_CSV);
-    expect(await screen.findByTestId("hotel-import-result")).toBeOnTheScreen();
+    await check(IMPORT_CSV);
+    await fireEvent.press(await screen.findByTestId("hotel-import-change"));
     await fireEvent.press(screen.getByTestId("hotel-import-kind-venues"));
     expect(screen.queryByTestId("hotel-import-result")).toBeNull();
-    expect(screen.getByTestId("hotel-import-run")).toBeDisabled();
+    expect(screen.queryByTestId("hotel-import-back")).toBeNull();
+    expect(screen.queryByTestId("hotel-import-run")).toBeNull();
     expect(screen.getByTestId("hotel-import-content")).toHaveDisplayValue(IMPORT_CSV);
-    await fireEvent.press(screen.getByTestId("hotel-import-run"));
     expect(requests).toHaveLength(1);
   });
 
@@ -93,7 +91,7 @@ describe("HotelImportScreen's kinds", () => {
     expect(rules).toHaveTextContent(/Each capacity cell takes one number/);
     expect(rules).toHaveTextContent(/Classroom: 120 \| U-shape: 30-40/);
     expect(rules).toHaveTextContent(/areaSqft gives areaSqm/);
-    expect(rules).toHaveTextContent(/A preview can be imported for 24 hours/);
+    expect(rules).toHaveTextContent(/A check keeps for 24 hours/);
   });
 });
 
@@ -109,19 +107,19 @@ describe("HotelImportScreen when an import is refused", () => {
     ],
     ["not_found", 404, "Not found"],
   ])(
-    "clears the validation on a %s (%i) and says why, until Validate runs again",
+    "clears the check on a %s (%i) and says why, until the file is checked again",
     async (code, status, message) => {
       const requests: ImportRequest[] = [];
       await renderWithApi(
         <HotelImportScreen />,
         importFetch(requests, { applied: { code, message, status } }),
       );
-      await validate(IMPORT_CSV);
+      await check(IMPORT_CSV);
       await screen.findByTestId("hotel-import-result");
       await fireEvent.press(screen.getByTestId("hotel-import-run"));
       expect(await screen.findByTestId("hotel-import-locked")).toHaveTextContent(message);
       expect(screen.queryByTestId("hotel-import-result")).toBeNull();
-      expect(screen.getByTestId("hotel-import-run")).toBeDisabled();
+      expect(screen.queryByTestId("hotel-import-run")).toBeNull();
       await fireEvent.press(screen.getByTestId("hotel-import-validate"));
       await screen.findByTestId("hotel-import-result");
       expect(screen.getByTestId("hotel-import-run")).toBeEnabled();
@@ -133,10 +131,10 @@ describe("HotelImportScreen when an import is refused", () => {
     },
   );
 
-  it("keeps the preview importable after a failure that does not spend it", async () => {
+  it("keeps a check to add after a failure that does not spend it", async () => {
     const applied = { code: "internal", message: "Something went wrong", status: 500 };
     await renderWithApi(<HotelImportScreen />, importFetch([], { applied }));
-    await validate(IMPORT_CSV);
+    await check(IMPORT_CSV);
     await screen.findByTestId("hotel-import-result");
     await fireEvent.press(screen.getByTestId("hotel-import-run"));
     expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();

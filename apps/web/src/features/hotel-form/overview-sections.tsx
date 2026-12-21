@@ -5,106 +5,80 @@ import {
   type HotelFormDraftSections,
   type HotelFormSectionKey,
 } from "@ampm/core";
-import {
-  cn,
-  flatTintStyles,
-  linkLabelStyles,
-  linkStyles,
-  listItemStyles,
-  skeletonStyles,
-  textStyles,
-} from "@ampm/ui/styles";
+import { cn, focusRingStyles, skeletonStyles, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
 
-import { Chip } from "@/components/site/chip";
-
+import { formCardStyles } from "./form-card.styles";
 import { FormButton, FormNotice } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { sectionPath } from "./hotel-form-routes";
-import { momentOf } from "./hotel-form-time";
+import { lastSavedLine } from "./last-saved";
 import { OVERVIEW_COPY as COPY } from "./overview-copy";
 import { PendingLine } from "./pending-line";
+import { SectionStatusChip } from "./section-status-chip";
+import { sectionStatusOf } from "./section-status";
 import type { HeldPending } from "./sections/held-section";
 import type { HeldSections } from "./sections/held-sections";
 import { useHeldStatuses } from "./sections/use-held-sections";
-import { SECTION_TITLES, SECTIONS_COPY } from "./sections-copy";
-import { SECTION_TONE, doneSectionsOf, sectionStatusOf } from "./section-status";
+import { SECTION_TITLES } from "./sections-copy";
 import type { DraftView } from "./use-hotel-form-flow";
 
 /*
- * HF-04's form (D-190 §5; plan §4.4): "Quick start" pointing to the fact sheet section, then the seven
- * sections with their status and who saved each last, each a link to its page; a section left with
- * changes not saved yet says so (review fix E1).
+ * HF-04's form (D-190 §5; plan §4.4; Hotel-2-Overview): the seven sections with their status and who
+ * saved each last, each a link to its page; a section left with changes not saved yet says so (review
+ * fix E1).
  */
 
-/** "Quick start": the fact sheet section first, where the fact sheet, floor plans and photos are sent. */
-export function QuickStart() {
+const ROW_STYLES = cn(
+  focusRingStyles,
+  "flex min-h-20 flex-row items-center gap-3.5 rounded-sm py-3.5 md:gap-4.5",
+  "web:transition-colors web:duration-base web:hover:bg-primary/8 web:motion-reduce:transition-none",
+);
+
+interface SectionRowProps {
+  readonly sectionKey: HotelFormSectionKey;
+  /** 1 to 7: its place in the form, drawn before its title. */
+  readonly number: number;
+  readonly sections: HotelFormDraftSections;
+  readonly pending: HeldPending | undefined;
+}
+
+/** What a section asks (from a tablet), who saved it last, and what waits to be saved. */
+function SectionWords({ sectionKey, sections, pending }: Omit<SectionRowProps, "number">) {
+  const saved = lastSavedLine(sections[sectionKey]);
+  const quiet = textStyles({ variant: "bodySmall", tone: "muted" });
   return (
-    <section
-      aria-labelledby="hf-quick-start"
-      className={cn(flatTintStyles, "flex flex-col gap-2 rounded p-4")}
-    >
-      <h2 id="hf-quick-start" className={textStyles({ variant: "label", tone: "primary" })}>
-        {COPY.quickStart.heading}
-      </h2>
-      <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{COPY.quickStart.body}</p>
-      <Link
-        href={sectionPath("fact_sheet_media")}
-        className={cn(
-          linkStyles({ variant: "standalone" }),
-          linkLabelStyles({ variant: "standalone" }),
-        )}
-      >
-        {`${COPY.quickStart.link} →`}
-      </Link>
-    </section>
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className={cn(textStyles({ variant: "subheading", tone: "primary" }), "md:text-lg")}>
+        {SECTION_TITLES[sectionKey].title}
+      </span>
+      <span className={cn(quiet, "hidden md:block")}>{SECTION_TITLES[sectionKey].lead}</span>
+      {saved ? <span className={quiet}>{saved}</span> : null}
+      {pending ? <PendingLine pending={pending} /> : null}
+    </span>
   );
 }
 
-/**
- * Who saved a section last and when: you (told by the API by person, never by name), a colleague by name,
- * or a colleague who withdrew their consent unnamed; null if never.
- */
-function lastSavedLine(section: HotelFormDraftSections[HotelFormSectionKey]): string | null {
-  if (section.lastEditedAt === null) return null;
-  const moment = momentOf(section.lastEditedAt);
-  if (section.isLastSaveYours) return COPY.sections.lastSavedByYou(moment);
-  return section.lastEditedBy === null
-    ? COPY.sections.lastSavedUnnamed(moment)
-    : COPY.sections.lastSaved(section.lastEditedBy, moment);
-}
-
-/** One section: its title as the link, its status as a word, who saved it last, and what waits. */
-function SectionRow({
-  sectionKey,
-  sections,
-  pending,
-}: {
-  readonly sectionKey: HotelFormSectionKey;
-  readonly sections: HotelFormDraftSections;
-  readonly pending: HeldPending | undefined;
-}) {
-  const section = sections[sectionKey];
-  const status = sectionStatusOf(section);
-  const saved = lastSavedLine(section);
+/** One section, the whole row its link: its number, its words, its status, the way in. */
+function SectionRow({ number, ...section }: SectionRowProps) {
+  const status = sectionStatusOf(section.sections[section.sectionKey]);
   return (
-    <li>
-      <Link
-        href={sectionPath(sectionKey)}
-        className={cn(
-          listItemStyles({ tone: "flat", pressable: true }),
-          "flex-wrap justify-between",
-        )}
-      >
-        <span className="flex min-w-0 flex-col gap-1">
-          <span className={textStyles({ variant: "label", tone: "primary" })}>
-            {SECTION_TITLES[sectionKey].title}
-          </span>
-          {saved ? (
-            <span className={textStyles({ variant: "caption", tone: "muted" })}>{saved}</span>
-          ) : null}
-          {pending ? <PendingLine pending={pending} /> : null}
+    <li className="border-b-1.5 border-subtle last:border-b-0">
+      <Link href={sectionPath(section.sectionKey)} className={ROW_STYLES}>
+        <span
+          aria-hidden
+          className={cn(
+            textStyles({ variant: "heading", tone: "accent" }),
+            "w-7 shrink-0 self-start text-3xl md:self-auto",
+          )}
+        >
+          {number}
         </span>
-        <Chip tone={SECTION_TONE[status]}>{SECTIONS_COPY.status[status]}</Chip>
+        <span className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4">
+          <SectionWords {...section} />
+          <SectionStatusChip status={status} className="md:self-center" />
+        </span>
+        <SiteIcon name="chevron-right" className="size-5.5" />
       </Link>
     </li>
   );
@@ -113,7 +87,7 @@ function SectionRow({
 /** The seven sections while the draft loads: rows of skeleton, the words for screen readers. */
 function SectionsLoading() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn(formCardStyles, "gap-3")}>
       <p role="status" className={textStyles({ variant: "bodySmall", tone: "muted" })}>
         {COPY.sections.loading}
       </p>
@@ -128,10 +102,28 @@ function SectionsLoading() {
   );
 }
 
+/** The sections could not be read: why, and Try again. */
+function SectionsFailed({
+  message,
+  onRetry,
+}: {
+  readonly message: string;
+  readonly onRetry: () => void;
+}) {
+  return (
+    <div className={cn(formCardStyles, "gap-3")}>
+      <FormNotice notice={{ message, retryAt: null, isReload: false }} />
+      <FormButton variant="secondary" onClick={onRetry}>
+        {HOTEL_FORM_COPY.errors.retry}
+      </FormButton>
+    </div>
+  );
+}
+
 /**
- * The form's seven sections with their status, how many are done, and a way to each, saying which still
- * have changes not saved (`sections`, the layout's held sections); while the draft loads, skeleton rows;
- * when it could not load, why, with Try again.
+ * The form's seven sections on one card, with their status and a way to each, saying which still have
+ * changes not saved (`sections`, the layout's held sections); while the draft loads, skeleton rows; when
+ * it could not load, why, with Try again.
  *
  *   <OverviewSections draft={flow.draft} sections={site.sections} />
  */
@@ -143,30 +135,27 @@ export function OverviewSections({
   readonly sections?: HeldSections | undefined;
 }) {
   const pending = useHeldStatuses(sections);
-  if (draft.error)
-    return (
-      <div className="flex flex-col gap-3">
-        <FormNotice notice={{ message: draft.error, retryAt: null, isReload: false }} />
-        <FormButton variant="secondary" onClick={draft.retry}>
-          {HOTEL_FORM_COPY.errors.retry}
-        </FormButton>
-      </div>
-    );
+  if (draft.error) return <SectionsFailed message={draft.error} onRetry={draft.retry} />;
   if (draft.data === undefined) return draft.isLoading ? <SectionsLoading /> : null;
   const drafted = draft.data.sections;
   return (
-    <section aria-labelledby="hf-sections-heading" className="flex flex-col gap-3">
-      <div className="flex flex-row flex-wrap items-baseline justify-between gap-2">
-        <h2 id="hf-sections-heading" className={textStyles({ variant: "heading" })}>
-          {COPY.sections.heading}
-        </h2>
-        <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>
-          {COPY.sections.progress(doneSectionsOf(drafted), HOTEL_FORM_SECTION_KEYS.length)}
-        </p>
-      </div>
-      <ol className="flex flex-col gap-2">
-        {HOTEL_FORM_SECTION_KEYS.map((key) => (
-          <SectionRow key={key} sectionKey={key} sections={drafted} pending={pending[key]} />
+    <section
+      aria-labelledby="hf-sections-heading"
+      className={cn(formCardStyles, "px-4.5 py-1 md:py-2.5")}
+    >
+      {/* Seen as the list under the bar; heard as the page's first part. */}
+      <h2 id="hf-sections-heading" className="sr-only">
+        {COPY.sections.heading}
+      </h2>
+      <ol className="flex flex-col">
+        {HOTEL_FORM_SECTION_KEYS.map((key, place) => (
+          <SectionRow
+            key={key}
+            number={place + 1}
+            sectionKey={key}
+            sections={drafted}
+            pending={pending[key]}
+          />
         ))}
       </ol>
     </section>

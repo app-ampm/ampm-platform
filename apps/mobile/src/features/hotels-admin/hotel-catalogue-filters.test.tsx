@@ -58,11 +58,14 @@ describe("the catalogue's filters (TW-21; D-233, D-235)", () => {
       freshness: "stale",
       status: "active",
     });
-    expect(catalogueQuery({ destinationId: "any", status: "draft" }, "stale")).toEqual({
+    expect(catalogueQuery({ destinationId: "any", status: "draft", words: "" }, "stale")).toEqual({
       freshness: "stale",
       status: "draft",
     });
-    expect(catalogueQuery({ destinationId: "d1", status: "any" }, "never_verified")).toEqual({
+    expect(
+      catalogueQuery({ destinationId: "d1", status: "any", words: "lake" }, "never_verified"),
+    ).toEqual({
+      q: "lake",
       destinationId: "d1",
       freshness: "never_verified",
     });
@@ -89,8 +92,7 @@ describe("the catalogue's filters (TW-21; D-233, D-235)", () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch([hotelStaffViewFixture()], asked));
     await screen.findByTestId("hotels-table");
     expect(screen.queryByTestId("hotels-filter-clear")).toBeNull();
-    await fireEvent.press(screen.getByTestId("hotels-filter-freshness"));
-    await fireEvent.press(await screen.findByTestId("hotels-filter-freshness-option-any_stale"));
+    await fireEvent.press(screen.getByTestId("hotels-freshness-any_stale"));
     expect(mockSetParams).toHaveBeenCalledWith({ freshness: "any_stale" });
     await fireEvent.press(screen.getByTestId("hotels-filter-status"));
     await fireEvent.press(await screen.findByTestId("hotels-filter-status-option-draft"));
@@ -98,9 +100,9 @@ describe("the catalogue's filters (TW-21; D-233, D-235)", () => {
     expect(asked.some((params) => params.get("status") === "draft")).toBe(true);
   });
 
-  it("says so when no active hotel has stale rates", async () => {
+  it("says so when no active hotel has old rates", async () => {
     await renderWithApi(<HotelsListScreen freshness="stale" />, hotelsFetch([], []));
-    expect(await screen.findByText("No stale rates")).toBeOnTheScreen();
+    expect(await screen.findByText("No old rates")).toBeOnTheScreen();
   });
 
   it("offers to clear the filters when none match", async () => {

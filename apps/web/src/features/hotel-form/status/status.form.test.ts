@@ -26,10 +26,10 @@ describe("where the request stands", () => {
   it("says who submitted it and when, the time alone for a submitter who withdrew consent", () => {
     expect(submittedLineOf(request)).toBeNull();
     expect(submittedLineOf({ ...request, submittedBy: "Ravi Kumar", submittedAt: EDITED_AT })).toBe(
-      `Submitted by Ravi Kumar ${momentOf(EDITED_AT)}.`,
+      `Sent by Ravi Kumar ${momentOf(EDITED_AT)}.`,
     );
     expect(submittedLineOf({ ...request, submittedBy: null, submittedAt: EDITED_AT })).toBe(
-      `Submitted ${momentOf(EDITED_AT)}.`,
+      `Sent ${momentOf(EDITED_AT)}.`,
     );
   });
 

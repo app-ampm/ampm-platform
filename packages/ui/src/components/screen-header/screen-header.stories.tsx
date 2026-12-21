@@ -10,7 +10,7 @@ export const stories = defineStories({
   title: "ScreenHeader",
   stories: [
     {
-      name: "One gold word (P1 sign in)",
+      name: "One emphasised word",
       render: () => (
         <ScreenHeader
           title="Welcome"
@@ -47,7 +47,7 @@ export const stories = defineStories({
           eyebrow="Friday · 6 Nov 2026"
           title="Good morning, Eva."
           trailing={
-            <Button variant="glass" size="sm" icon="bell">
+            <Button variant="night" size="sm" icon="bell">
               Alerts
             </Button>
           }
@@ -62,7 +62,7 @@ export const stories = defineStories({
           title="Pipeline"
           actions={
             <>
-              <Button variant="glass" size="sm">
+              <Button variant="night" size="sm">
                 Funnel
               </Button>
               <Button variant="primary" size="sm">
@@ -83,7 +83,7 @@ export const stories = defineStories({
           subtitle="Delhi · Udaipur or Goa · Dec 2027 · About 250 guests · Source: Instagram"
           actions={
             <>
-              <Button variant="glass" size="sm">
+              <Button variant="night" size="sm">
                 Log activity
               </Button>
               <Button variant="primary" size="sm">

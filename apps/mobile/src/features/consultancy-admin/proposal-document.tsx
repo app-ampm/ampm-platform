@@ -88,7 +88,7 @@ export function ProposalDocumentControls({ proposal }: ProposalProps) {
     <Stack gap={2}>
       {isDraft && !hasDocument ? (
         <Text variant="bodySmall" tone="body">
-          Attach the proposal document (PDF, JPEG or PNG) before you share it.
+          Attach the proposal document (PDF, JPEG or PNG) before you send it.
         </Text>
       ) : null}
       <Row gap={2} wrap>

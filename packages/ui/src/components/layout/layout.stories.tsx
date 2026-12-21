@@ -80,7 +80,7 @@ export const stories = defineStories({
           <Row gap={3}>
             <Text variant="data">UDAIPUR</Text>
             <Divider orientation="vertical" />
-            <Text variant="data">12–14 FEB 2027</Text>
+            <Text variant="data">12–14 Feb 2027</Text>
             <Divider orientation="vertical" />
             <Text variant="data">300 GUESTS</Text>
           </Row>

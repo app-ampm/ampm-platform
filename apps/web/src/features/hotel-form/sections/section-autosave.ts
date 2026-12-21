@@ -77,7 +77,7 @@ export interface SectionAutosave<K extends HotelFormSectionKey> {
   readonly rebase: (payload: SectionPayload<K>) => void;
   /** Saves now: a field or the section was left, or the page was hidden (with keepalive). */
   readonly flush: (options?: SendOptions) => void;
-  /** Not saved – retry. */
+  /** Not saved: retry. */
   readonly retry: () => void;
   /** A colleague saved first: save these answers on their version. */
   readonly keepMine: () => void;

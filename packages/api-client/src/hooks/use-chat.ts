@@ -64,12 +64,19 @@ export function useConversations(query: Partial<Omit<ConversationListQuery, "cur
  *
  *   const unread = useChatUnread({ enabled: isClient }).data?.conversations ?? 0;
  */
-export function useChatUnread(options: { readonly enabled?: boolean | undefined } = {}) {
+export function useChatUnread(
+  options: {
+    readonly enabled?: boolean | undefined;
+    /** For a reader without the live socket (the staff menu's count), how often to ask again. */
+    readonly refetchInterval?: number | undefined;
+  } = {},
+) {
   const api = useApiClient();
   return useQuery<ChatUnreadCount>({
     queryKey: [...CHAT_QUERY_KEY, "unread"],
     queryFn: ({ signal }) => api.get(`${BASE}/unread`, chatUnreadCount, signal),
     enabled: options.enabled ?? true,
+    ...(options.refetchInterval ? { refetchInterval: options.refetchInterval } : {}),
   });
 }
 

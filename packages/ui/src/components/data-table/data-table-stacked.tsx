@@ -31,7 +31,7 @@ export function DataTableStacked<Row>({
       {rows.map((row, index) => (
         <DataTableRowFrame
           key={keyExtractor(row)}
-          className="gap-2 px-1 py-3.5"
+          className="gap-1.5 px-1 py-3.5"
           last={index === rows.length - 1}
           selected={selectedKey !== undefined && keyExtractor(row) === selectedKey}
           onPress={onRowPress ? () => onRowPress(row) : undefined}

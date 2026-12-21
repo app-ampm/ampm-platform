@@ -66,17 +66,17 @@ beforeEach(() => {
 });
 
 describe("AccountsListScreen from 768", () => {
-  it("lists the accounts as a table: client, locations, status and the day added", async () => {
+  it("lists the accounts as a table: client, status, places and since when", async () => {
     await renderWithApi(<AccountsListScreen />, paginatedAccountsFetch());
     const table = await screen.findByTestId("accounts-table");
-    for (const header of ["Client", "Locations", "Status", "Added"]) {
+    for (const header of ["Client", "Status", "Where", "Client since"]) {
       expect(within(table).getByText(header)).toBeOnTheScreen();
     }
     expect(within(table).getByText("The Sharma wedding")).toBeOnTheScreen();
     expect(within(table).getByText("Priya & Arjun")).toBeOnTheScreen();
     expect(within(table).getByText("Udaipur, Jaipur")).toBeOnTheScreen();
     expect(within(table).getByText("Active")).toBeOnTheScreen();
-    expect(within(table).getByText(/^\d+ NOV 2026$/)).toBeOnTheScreen();
+    expect(within(table).getByText(/^\d+ Nov 2026$/)).toBeOnTheScreen();
     expect(screen.queryByTestId("accounts-list")).toBeNull();
   });
 

@@ -1,14 +1,8 @@
 import { useRouter, type Href } from "expo-router";
 
-import { useToast } from "@ampm/ui";
-
-import { LOCKED_AREA_NOTICE } from "./client-areas";
-
 export interface AreaNavigation {
-  /** Opens an area's top-level screen from a tab, the rail or the top navigation. */
+  /** Opens an area's top-level screen, or a page of it, from a tab, the menu or the top navigation. */
   readonly open: (href: Href) => void;
-  /** Says why a locked area does not open (a toast), instead of navigating. */
-  readonly explainLock: () => void;
 }
 
 /**
@@ -18,11 +12,5 @@ export interface AreaNavigation {
  */
 export function useAreaNavigation(): AreaNavigation {
   const router = useRouter();
-  const toast = useToast();
-  return {
-    open: (href) => router.dismissTo(href),
-    explainLock: () => {
-      toast.show({ title: LOCKED_AREA_NOTICE, tone: "info" });
-    },
-  };
+  return { open: (href) => router.dismissTo(href) };
 }

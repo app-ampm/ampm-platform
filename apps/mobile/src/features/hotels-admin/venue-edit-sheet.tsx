@@ -17,7 +17,7 @@ export interface VenueEditSheetProps {
 }
 
 /**
- * Add or edit a hotel event venue (TW-22; D-178), in flat panels inside the glass sheet: its name, type
+ * Add or edit a hotel event venue (TW-22; D-178), in flat panels inside the sheet: its name, type
  * and setting; its size (area in both units, length, width, ceiling height); the seated, theatre and
  * floating capacities with notes; other layouts; and the pre-function area and amenities. A blocked
  * save names the first field to fix and focuses it. Hotel team / Super Admin only, gated server-side.
@@ -30,12 +30,12 @@ export function VenueEditSheet({ hotelId, open, venue, onClose }: VenueEditSheet
     <Sheet
       open={open}
       onClose={onClose}
-      title={venue ? "Edit venue" : "New venue"}
+      title={venue ? "Edit this venue" : "Add a venue"}
       size="full"
       testID="venue-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="venue-edit-submit">
-          {venue ? "Save changes" : "Add venue"}
+          {venue ? "Save" : "Add venue"}
         </Button>
       }
     >

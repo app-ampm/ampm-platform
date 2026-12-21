@@ -134,7 +134,7 @@ function Basics({ editor, row }: RowProps) {
       <ChoiceSegments
         legend={COPY.setting}
         options={SETTINGS}
-        look="soft"
+        look="outline"
         clearLabel={COMMON.clear}
         {...choiceField(editor, venuesId(row.rowId, "setting"), row.setting, (fields, setting) =>
           withVenue(fields, row.rowId, (venue) => ({ ...venue, setting })),

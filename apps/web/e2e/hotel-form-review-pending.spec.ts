@@ -39,11 +39,11 @@ test("HF-06: Submit saves a section's changes first, sends nothing, then submits
   await openSection(page, "Rooms");
   await page.getByLabel("Total rooms in the hotel").fill("45");
   await page.keyboard.press("Tab");
-  await expect(page.getByText("Not saved –", { exact: false })).toBeVisible();
+  await expect(page.getByText("Not saved.", { exact: false })).toBeVisible();
   await backToOverview(page);
   await expect(page.getByRole("link", { name: /^Rooms/ })).toContainText(NOT_SAVED);
 
-  await page.getByRole("link", { name: "Review and submit" }).click();
+  await page.getByRole("link", { name: "Check and send" }).click();
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/review`);
   const rooms = page.getByRole("article", { name: "Rooms" });
   await expect(rooms).toContainText(NOT_SAVED);
@@ -52,12 +52,10 @@ test("HF-06: Submit saves a section's changes first, sends nothing, then submits
 
   // The connection is back. Submit saves Rooms first, says so, and sends nothing.
   await page.unroute(ROOMS_SAVE);
-  await expect(page.getByText("Security check passed. You can submit.")).toBeAttached();
-  await page.getByRole("button", { name: "Submit to AMPM" }).click();
+  await expect(page.getByText("Security check passed. You can send the form.")).toBeAttached();
+  await page.getByRole("button", { name: "Send to AMPM" }).click();
   const notice = page.locator("#hf-submit-notice");
-  await expect(notice).toContainText(
-    "Some of your changes aren't saved yet, so nothing was submitted.",
-  );
+  await expect(notice).toContainText("Some of your changes aren’t saved yet, so nothing was sent.");
   await expect(notice).toBeFocused();
   await expect(notice.getByRole("link", { name: "Rooms" })).toBeVisible();
   await expect(rooms).not.toContainText("Changes not saved");
@@ -66,10 +64,10 @@ test("HF-06: Submit saves a section's changes first, sends nothing, then submits
   await expectAccessibleAtBothWidths(page);
 
   // Saved: Submit sends the form, Rooms at the version that save made (else a 409 would keep it here).
-  await page.getByRole("button", { name: "Submit to AMPM" }).click();
+  await page.getByRole("button", { name: "Send to AMPM" }).click();
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/status`);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your answers are with AMPM." }),
+    page.getByRole("heading", { level: 1, name: "Thank you, Asha. It’s with us." }),
   ).toBeVisible();
   await expect(page.getByRole("article", { name: "Rooms" })).toContainText("45");
   expect(submits).toHaveLength(1);

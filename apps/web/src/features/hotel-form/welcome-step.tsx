@@ -1,5 +1,6 @@
 import { formatDay } from "@ampm/core";
-import { calloutStyles, cn, glassStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
 
 import type { OpenedLink, StepNotice } from "./flow";
 import { FormButton, FormNotice, HelpLine, QuietLine } from "./form-parts";
@@ -27,9 +28,8 @@ function StateLine({ link }: { readonly link: OpenedLink | null }) {
   return (
     <p
       className={cn(
-        glassStyles({ recipe: "peacock", blur: false }),
-        calloutStyles,
-        textStyles({ variant: "bodySmall", tone: "primary" }),
+        calloutStyles({ look: "good" }),
+        textStyles({ variant: "body", tone: "primary" }),
       )}
     >
       {text}
@@ -37,14 +37,14 @@ function StateLine({ link }: { readonly link: OpenedLink | null }) {
   );
 }
 
-/** What the form asks and how it works, as three short facts. */
+/** How the form works, as three short facts, each behind a tick (Hotel-1-Start). */
 function Facts() {
   return (
     <ul className="flex flex-col gap-3">
       {COPY.facts.map((fact) => (
         <li key={fact} className="flex flex-row items-start gap-3">
-          <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-highlight" />
-          <span className={textStyles({ variant: "bodySmall", tone: "body" })}>{fact}</span>
+          <SiteIcon name="check" className="mt-0.5 text-accent" />
+          <span className={textStyles({ variant: "body", tone: "primary" })}>{fact}</span>
         </li>
       ))}
     </ul>
@@ -61,13 +61,7 @@ function Facts() {
  */
 export function WelcomeStep({ link, helpContact, notice, onStart }: WelcomeStepProps) {
   return (
-    <StepShell
-      headingId={WELCOME_HEADING_ID}
-      step={1}
-      title={COPY.title}
-      emphasis={COPY.emphasis}
-      lead={COPY.lead}
-    >
+    <StepShell headingId={WELCOME_HEADING_ID} step={1} title={COPY.title} lead={COPY.lead}>
       {notice ? <FormNotice notice={notice} /> : null}
       <StateLine link={link} />
       <Facts />

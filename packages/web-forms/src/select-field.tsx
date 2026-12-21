@@ -1,8 +1,9 @@
-import { cn, fieldStyles, fieldTextStyles, textStyles } from "@ampm/ui/styles";
+import { cn, fieldStyles, fieldTextStyles } from "@ampm/ui/styles";
 
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 import { frameStateOf } from "./text-field";
 
 /** One choice of a select: what the form keeps, and what the person reads. */
@@ -52,7 +53,7 @@ function SelectControl({
       className={cn(
         fieldTextStyles(),
         "min-w-0 cursor-pointer appearance-none",
-        value === "" && "text-muted",
+        value === "" && "text-field-muted",
       )}
     >
       {placeholder === undefined ? null : (
@@ -61,7 +62,7 @@ function SelectControl({
         </option>
       )}
       {options.map((option) => (
-        <option key={option.value} value={option.value} className="bg-surface text-primary">
+        <option key={option.value} value={option.value} className="bg-field text-field-ink">
           {option.label}
         </option>
       ))}
@@ -70,9 +71,9 @@ function SelectControl({
 }
 
 /**
- * A labelled native select in the field's pill (peacock-night.md §6, Input): the platform's own list
- * (the phone's wheel, the keyboard's type-ahead), the browser's arrow replaced by a pearl 58% chevron
- * drawn for sight only. The placeholder reads in pearl 58% until a choice is made.
+ * A labelled native select in the field's frame: the platform's own list
+ * (the phone's wheel, the keyboard's type-ahead), the browser's arrow replaced by a chevron drawn for
+ * sight only. The placeholder is muted until a choice is made.
  *
  *   <SelectField id="designation" label="Designation" placeholder="Choose one"
  *     options={[{ value: "General Manager", label: "General Manager" }, …]} value={value} onChange={…} />
@@ -84,12 +85,7 @@ export function SelectField({ label, className, ...control }: SelectFieldProps) 
     <FieldShell {...{ id, label, error, help, className }}>
       <div className={fieldStyles({ state: frameStateOf(error, isReadOnly) })}>
         <SelectControl {...control} />
-        <span
-          aria-hidden
-          className={cn(textStyles({ variant: "body", tone: "muted" }), "pointer-events-none")}
-        >
-          ▾
-        </span>
+        <SiteIcon name="chevron-down" className="pointer-events-none text-field-muted" />
       </div>
     </FieldShell>
   );

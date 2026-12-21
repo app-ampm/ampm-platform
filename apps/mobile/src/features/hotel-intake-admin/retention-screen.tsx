@@ -2,35 +2,19 @@ import type { ReactNode } from "react";
 
 import { useHotelIntakeRetentionCandidates } from "@ampm/api-client";
 import { formatMoment } from "@ampm/core";
-import {
-  Callout,
-  EmptyState,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-} from "@ampm/ui";
+import { Callout, EmptyState, QueryErrorState, Screen, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { AdminSectionNav } from "../admin/admin-section-nav";
+import { RowsLoading } from "../admin/rows-loading";
+import { SettingsHeader } from "../admin/settings-header";
 import { RetentionGroupCard } from "./retention-group";
 import { retentionGroups } from "./retention.format";
-
-function RetentionLoading() {
-  return (
-    <Stack gap={3} testID="retention-loading">
-      <Skeleton className="h-32 w-full" />
-      <Skeleton className="h-32 w-full" />
-    </Stack>
-  );
-}
 
 function RetentionBody() {
   const goToSignIn = useGoToSignIn();
   const candidates = useHotelIntakeRetentionCandidates();
-  if (candidates.isPending) return <RetentionLoading />;
+  if (candidates.isPending) return <RowsLoading testID="retention-loading" />;
   if (candidates.isError) {
     return (
       <QueryErrorState
@@ -38,7 +22,7 @@ function RetentionBody() {
         onRetry={() => void candidates.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to review clean-ups",
+          title: "Sign in to see the clean-ups",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
@@ -49,13 +33,13 @@ function RetentionBody() {
     return (
       <EmptyState
         icon="check-circle"
-        title="Nothing is due"
-        description={`No clean-up's period has run, as of ${formatMoment(candidates.data.asOf)}. Requests appear here once it has.`}
+        title="Nothing to clear"
+        description={`Nothing has been kept long enough yet. We last looked on ${formatMoment(candidates.data.asOf)}.`}
       />
     );
   }
   return (
-    <Stack gap={4}>
+    <Stack gap={4.5}>
       {groups.map((group) => (
         <RetentionGroupCard key={group.category} group={group} />
       ))}
@@ -68,9 +52,9 @@ export interface RetentionScreenProps {
 }
 
 /**
- * The hotel form's retention clean-ups for the Super Admin (Slice 14d, D-201; plan decision 20): the
- * requests each approved period has run out on, by category, with what approving would clear. Nothing
- * is deleted until approved here; the server checks each request again and audits what it did.
+ * The hotel form's clean-ups, for a Super Admin (Slice 14d, D-201; plan decision 20): the forms each
+ * agreed period has run out on, by kind, with what would go. Nothing is deleted until someone says so
+ * here; the server checks each form again and keeps what it did in the history.
  *
  *   <RetentionScreen tabBar={<AppTabBar />} />
  */
@@ -80,17 +64,16 @@ export function RetentionScreen({ tabBar }: RetentionScreenProps) {
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          eyebrow="Admin console"
-          title="Retention clean-ups"
-          actions={<AdminSectionNav current="hotel-retention" />}
+        <SettingsHeader
+          title="Clean-ups"
+          subtitle="Old details from hotel forms that can go now, once you say so"
         />
       }
     >
-      <Stack gap={4}>
-        <Callout kind="info" title="Nothing is deleted on its own">
-          Each clean-up waits here for your approval. A lawyer confirms the legal minimums for logs
-          before the first one.
+      <Stack gap={4.5}>
+        <Callout kind="info" title="Nothing goes on its own">
+          Each one waits here for your yes. Before the first, a lawyer confirms how long the law
+          asks us to keep records.
         </Callout>
         <RetentionBody />
       </Stack>

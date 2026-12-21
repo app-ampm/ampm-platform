@@ -1,39 +1,40 @@
 import {
   HOTEL_RECORD_TABS,
-  hotelRecordEyebrow,
+  hotelRecordFacts,
   hotelRecordSection,
+  hotelSeats,
   visibleHotelRecordTabs,
 } from "./hotel-record.format";
-import { hotelStaffDetailViewFixture } from "./hotels-admin.test-utils";
+import { hotelStaffDetailViewFixture, venueViewFixture } from "./hotels-admin.test-utils";
 
 const holds = (...keys: string[]) => ({ can: (key: string) => keys.includes(key) });
 const labels = (tabs: readonly { readonly label: string }[]) => tabs.map((tab) => tab.label);
 
 describe("hotel-record.format", () => {
-  it("offers the five sections that have a page, in T5's order with Documents in Menus' place", () => {
+  it("offers the five sections that have a page, in the board's order", () => {
     expect(labels(HOTEL_RECORD_TABS)).toEqual([
-      "Rooms, venues & contacts",
-      "Rate cards",
-      "Documents",
-      "Media",
-      "References",
+      "About",
+      "Rates",
+      "Photos",
+      "Past weddings",
+      "Files",
     ]);
   });
 
-  it("shows the Documents tab only to a role that reads documents (D-187 §6)", () => {
+  it("shows the Files tab only to a role that reads documents (D-187 §6)", () => {
     expect(labels(visibleHotelRecordTabs(holds(), "rates"))).toEqual([
-      "Rooms, venues & contacts",
-      "Rate cards",
-      "Media",
-      "References",
+      "About",
+      "Rates",
+      "Photos",
+      "Past weddings",
     ]);
     expect(labels(visibleHotelRecordTabs(holds("hotels.hotel_documents.read"), "rates"))).toContain(
-      "Documents",
+      "Files",
     );
   });
 
   it("keeps the open section's tab in the strip before the person's grants are known", () => {
-    expect(labels(visibleHotelRecordTabs(holds(), "documents"))).toContain("Documents");
+    expect(labels(visibleHotelRecordTabs(holds(), "documents"))).toContain("Files");
   });
 
   it("reads a tab's value back as a section, and nothing else", () => {
@@ -42,8 +43,23 @@ describe("hotel-record.format", () => {
     expect(hotelRecordSection("menus")).toBeUndefined();
   });
 
-  it("puts the hotel's destination in the eyebrow once it has loaded", () => {
-    expect(hotelRecordEyebrow(hotelStaffDetailViewFixture())).toBe("Hotels · Udaipur");
-    expect(hotelRecordEyebrow(undefined)).toBe("Hotels");
+  it("says where the hotel is, how many rooms it has and how many its largest venue seats", () => {
+    const hotel = hotelStaffDetailViewFixture({
+      locality: "Lake Pichola",
+      totalRooms: 80,
+      venues: [
+        venueViewFixture({ capacityBanquet: 300 }),
+        venueViewFixture({ capacityBanquet: 1200 }),
+      ],
+    });
+    expect(hotelRecordFacts(hotel)).toBe("Lake Pichola, Udaipur. 80 rooms, holds 1,200.");
+  });
+
+  it("leaves out a size the hotel has not given", () => {
+    const venues = [venueViewFixture({ capacityBanquet: null })];
+    expect(hotelSeats(venues)).toBeNull();
+    const hotel = hotelStaffDetailViewFixture({ locality: null, totalRooms: null, venues });
+    expect(hotelRecordFacts(hotel)).toBe("Udaipur");
+    expect(hotelRecordFacts({ ...hotel, totalRooms: 1 })).toBe("Udaipur. 1 room.");
   });
 });

@@ -3,7 +3,9 @@ import { View } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { DemoContactKind } from "@ampm/core";
-import { Button, Icon, Row, Text } from "@ampm/ui";
+import { Button, Text } from "@ampm/ui";
+
+import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DemoContactSheet } from "./demo-contact-sheet";
 import { useIsDemoProspect } from "./use-is-demo-prospect";
@@ -14,24 +16,31 @@ interface DemoAccountStripProps {
   readonly onTalk: () => void;
 }
 
-/** DM-01's persistent strip: a demo account, and Talk to AMPM one press away on every portal screen. */
+/** DM-01's persistent strip: this is a demo, and AMPM is one press away on every portal screen. */
 function DemoAccountStrip({ topInset, onTalk }: DemoAccountStripProps) {
+  const { isWide } = useWindowClass();
   return (
     <View
       // The inset is the device's own measure, so it is a style, not a class (styling.md).
       style={{ paddingTop: topInset }}
-      className="border-b border-highlight/30 bg-highlight/16 px-4"
+      className="bg-surface px-4.5 md:px-0"
       testID="demo-account-strip"
     >
-      <Row gap={3} justify="center" className="py-1">
-        <Icon name="sparkles" tone="highlight" size="sm" />
-        <Text variant="label" tone="primary" className="shrink">
-          Demo account: a few of our hotels, indicative prices
+      <View className="on-gold my-2 flex-row items-center gap-2.5 rounded bg-surface py-2.5 pl-4 pr-2.5 md:my-0 md:justify-center md:gap-4.5 md:rounded-none md:py-1.5">
+        <Text
+          variant="label"
+          weight={isWide ? "bold" : "extrabold"}
+          tone="primary"
+          className="flex-1 md:flex-none"
+        >
+          {isWide
+            ? "This is a demo AMPM set up for you. Nothing here is booked."
+            : "This is a demo AMPM set up for you"}
         </Text>
-        <Button variant="ghost" size="sm" onPress={onTalk} testID="demo-account-talk">
-          Talk to AMPM
+        <Button size="sm" onPress={onTalk} testID="demo-account-talk">
+          Talk to us
         </Button>
-      </Row>
+      </View>
     </View>
   );
 }

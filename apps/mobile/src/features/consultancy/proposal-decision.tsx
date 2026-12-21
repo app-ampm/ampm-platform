@@ -1,127 +1,123 @@
-import { useState } from "react";
+import { useRouter } from "expo-router";
 
-import { useDecideHotelProposal } from "@ampm/api-client";
-import type { HotelProposalClientView, HotelProposalDecision } from "@ampm/core";
-import { Button, Callout, Row, Stack, useToast } from "@ampm/ui";
+import type { HotelProposalClientView } from "@ampm/core";
+import { Button, Callout, Columns, ConfirmSheet, Row, Stack } from "@ampm/ui";
 
-import { useInDetailPanel } from "./enquiry-surface";
-import { ProposalDecisionConfirm, type FinalDecision } from "./proposal-decision-confirm";
+import { useKeptFlag } from "@/lib/kept-state";
+import { useWindowClass } from "@/navigation/use-window-class";
+
 import { isExpiredForDecision } from "./proposal.format";
+import { useProposalDecision, type ProposalDecisions } from "./use-proposal-decision";
 
-interface DecisionProps {
+export interface ProposalDecisionProps {
   readonly proposal: HotelProposalClientView;
-  readonly enquiryId: string;
 }
 
-/** Records the client's decision, a final one after a yes; a press while one is in flight is ignored. */
-function useProposalDecision(proposalId: string, enquiryId: string) {
-  const toast = useToast();
-  const decide = useDecideHotelProposal(proposalId, enquiryId);
-  const [asking, setAsking] = useState<FinalDecision | null>(null);
-  const pending = decide.isPending ? decide.variables?.decision : undefined;
-  const onDecide = (decision: HotelProposalDecision): void => {
-    if (decide.isPending) return;
-    decide.mutate(
-      { decision },
-      {
-        onError: () => toast.show({ title: "Could not record your decision", tone: "danger" }),
-        onSettled: () => setAsking(null),
-      },
-    );
-  };
-  const onAsk = (decision: FinalDecision): void => {
-    if (!decide.isPending) setAsking(decision);
-  };
-  return { pending, onDecide, asking, onAsk, onClose: () => setAsking(null) };
+interface AnswersProps extends ProposalDecisions {
+  readonly proposalId: string;
 }
 
-type Decision = ReturnType<typeof useProposalDecision>;
-
-/** Asking for a revision (secondary) and declining (the gold outline): never the gold fill. */
-function OtherDecisions({ pending, onDecide, onAsk }: Decision) {
+/** Saying no settles the proposal and cannot be undone in the app, so it takes a second press (D-250). */
+function SayNo({ proposalId, pending, decide }: AnswersProps) {
+  const [isAsking, setIsAsking] = useKeptFlag(`decline-${proposalId}`);
+  const close = () => setIsAsking(false);
   return (
     <>
       <Button
         variant="secondary"
-        loading={pending === "revision_requested"}
-        onPress={() => onDecide("revision_requested")}
-      >
-        Request a revision
-      </Button>
-      <Button
-        variant="destructive"
+        fullWidth
         loading={pending === "declined"}
-        onPress={() => onAsk("declined")}
+        onPress={() => setIsAsking(true)}
+        className="flex-1"
+        testID="proposal-decline"
       >
-        Decline
+        Say no
       </Button>
+      <ConfirmSheet
+        open={isAsking}
+        onClose={close}
+        title="Say no to this proposal?"
+        description="If only some of it is wrong, ask for changes instead. You can’t change your answer here afterwards."
+        confirmLabel="Say no"
+        destructive
+        loading={pending === "declined"}
+        onConfirm={() => decide("declined", close)}
+        testID="proposal-decline-sheet"
+      />
     </>
   );
 }
 
-/** The three decisions: the gold accept full width on a phone, all three in a row in the panel (D8). */
-function DecisionButtons({ decision }: { readonly decision: Decision }) {
-  const inPanel = useInDetailPanel();
-  const accept = (
+/** Changes and no, side by side: even on a phone, the longer words wider at a desk. */
+function OtherAnswers(answers: AnswersProps) {
+  const { isWide } = useWindowClass();
+  const changes = (
     <Button
-      fullWidth={!inPanel}
-      loading={decision.pending === "accepted"}
-      onPress={() => decision.onAsk("accepted")}
+      variant="secondary"
+      fullWidth
+      loading={answers.pending === "revision_requested"}
+      onPress={() => answers.decide("revision_requested")}
+      className="flex-1"
+      testID="proposal-changes"
     >
-      Accept proposal
+      Ask for changes
     </Button>
   );
-  if (inPanel)
+  if (!isWide)
     return (
-      <Row gap={2.5} wrap>
-        {accept}
-        <OtherDecisions {...decision} />
+      <Row gap={2.5}>
+        {changes}
+        <SayNo {...answers} />
       </Row>
     );
   return (
-    <Stack gap={2.5}>
-      {accept}
-      <Row gap={2.5} wrap>
-        <OtherDecisions {...decision} />
+    <Columns ratios={[1.4, 1]} at="md" gap={2.5}>
+      <Row gap={0}>{changes}</Row>
+      <Row gap={0}>
+        <SayNo {...answers} />
       </Row>
-    </Stack>
+    </Columns>
   );
 }
 
-/**
- * The client's decision on a shared proposal (CP-10): accept (the screen's gold action), ask for a
- * revision, or decline. Accepting and declining ask for a yes first (D-250). The pressed button shows the busy state; the others ignore presses until the
- * decision is recorded. Once the version's validity has passed, accepting and declining are closed
- * (the API refuses them) and the client can only ask AMPM to refresh it, which asks for a revision.
- *
- *   {proposal.status === "shared" ? <ProposalDecision proposal={proposal} enquiryId={enquiryId} /> : null}
- */
-export function ProposalDecision({ proposal, enquiryId }: DecisionProps) {
-  const decision = useProposalDecision(proposal.id, enquiryId);
-  if (!isExpiredForDecision(proposal, new Date()))
-    return (
-      <>
-        <DecisionButtons decision={decision} />
-        <ProposalDecisionConfirm
-          asking={decision.asking}
-          loading={decision.pending !== undefined}
-          onClose={decision.onClose}
-          onConfirm={decision.onDecide}
-        />
-      </>
-    );
+/** Past its day, the API takes neither a yes nor a no: AMPM can only be asked to bring it up to date. */
+function ExpiredProposal({ decide }: ProposalDecisions) {
   return (
     <Callout
       kind="warning"
       title="This proposal has expired"
-      blur={false}
-      action={{
-        label: "Ask AMPM to refresh",
-        onPress: () => decision.onDecide("revision_requested"),
-      }}
+      action={{ label: "Ask AMPM to refresh", onPress: () => decide("revision_requested") }}
     >
-      Its prices are no longer held, so it can't be accepted. AMPM can refresh them in a new
-      version.
+      The hotel no longer holds these prices. We can ask for new ones.
     </Callout>
+  );
+}
+
+/**
+ * The client's answer to a shared proposal (App-Enquiry, Portal-Enquiry): accept, the page's gold action,
+ * which opens the page that asks once more; ask for changes; or say no. It takes its colours from the card
+ * or the ground it stands on.
+ *
+ *   {proposal.status === "shared" ? <ProposalDecision proposal={proposal} /> : null}
+ */
+export function ProposalDecision({ proposal }: ProposalDecisionProps) {
+  const router = useRouter();
+  const { isWide } = useWindowClass();
+  const decisions = useProposalDecision(proposal);
+  if (isExpiredForDecision(proposal, new Date())) return <ExpiredProposal {...decisions} />;
+  return (
+    <Stack gap={isWide ? 3.5 : 2.5}>
+      <Button
+        size={isWide ? "lg" : "md"}
+        fullWidth
+        onPress={() =>
+          router.push({ pathname: "/portal/proposals/[id]/accept", params: { id: proposal.id } })
+        }
+        testID="proposal-accept"
+      >
+        {isWide ? "Accept this proposal" : "Accept proposal"}
+      </Button>
+      <OtherAnswers {...decisions} proposalId={proposal.id} />
+    </Stack>
   );
 }

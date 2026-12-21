@@ -30,11 +30,11 @@ export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
 /** Each field's label as the editor shows it; one entry per key, so a new check cannot be missed. */
 const FIELD_LABEL: Record<ProfileFieldKey, string> = {
   name: "Hotel name",
-  destinationId: "Destination",
-  nameAliases: "Name variants",
+  destinationId: "Place",
+  nameAliases: "Other names",
   totalRooms: "Total rooms",
-  website: "Website",
-  descriptionClient: "Client description",
+  website: "Its own website",
+  descriptionClient: "About the hotel",
   facilities: "Facilities",
   postalCode: "PIN code",
   mapsUrl: "Google Maps link",
@@ -50,10 +50,10 @@ const FIELD_LABEL: Record<ProfileFieldKey, string> = {
   totalEventSpaceSqm: "Total event space (m²)",
   totalEventSpaceSqft: "Total event space (sq ft)",
   cuisines: "Cuisines",
-  minRoomsWithoutBuyout: "Minimum rooms without a buyout",
-  minNights: "Minimum nights",
-  internalRating: "Internal rating (1–5)",
-  internalNotes: "Internal notes",
+  minRoomsWithoutBuyout: "Fewest rooms without taking it all",
+  minNights: "Fewest nights",
+  internalRating: "Our rating",
+  internalNotes: "Our notes",
 };
 
 /** The fields in the order the editor shows them, top to bottom. */

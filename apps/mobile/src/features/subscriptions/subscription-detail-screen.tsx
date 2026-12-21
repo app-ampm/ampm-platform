@@ -9,7 +9,7 @@ import { AccountPayments } from "@/features/accounts/account-payments";
 import { RecordPaymentSheet } from "@/features/accounts/record-payment-sheet";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { useSubscriptionActions } from "./subscription-actions";
+import { useSubscriptionActions, type SubscriptionActions } from "./subscription-actions";
 import { SubscriptionChangeSheet, type SubscriptionChange } from "./subscription-change-sheet";
 import { SubscriptionFacts } from "./subscription-facts";
 import { SubscriptionHeader } from "./subscription-header";
@@ -17,24 +17,35 @@ import { SubscriptionHistory } from "./subscription-history";
 
 function DetailLoading() {
   return (
-    <Stack gap={4} testID="subscription-detail-loading">
-      <Skeleton className="h-28 w-full" />
-      <Skeleton className="h-20 w-full" />
+    <Stack gap={4.5} testID="subscription-detail-loading">
+      <Skeleton className="h-72 w-full rounded-3xl" />
+      <Skeleton className="h-40 w-full rounded-3xl" />
     </Stack>
   );
 }
 
-/** The loaded subscription: its details and history, beside its payments (Finance and the Super Admin). */
-function DetailContent({ subscription }: { readonly subscription: SubscriptionView }) {
+interface ContentProps {
+  readonly subscription: SubscriptionView;
+  readonly actions: SubscriptionActions;
+  readonly onChange: (change: SubscriptionChange) => void;
+}
+
+/** The loaded subscription: its dates and history, beside its payments (Finance and the Super Admin). */
+function DetailContent({ subscription, actions, onChange }: ContentProps) {
   const plans = usePlans();
   const plan = plans.data?.items.find((item) => item.id === subscription.planId);
   return (
-    <Columns ratios={[1.3, 1]} gap={6} align="start" testID="subscription-columns">
-      <Stack key="main" gap={6}>
-        <SubscriptionFacts subscription={subscription} plan={plan} />
+    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="subscription-columns">
+      <Stack key="main" gap={4.5}>
+        <SubscriptionFacts
+          subscription={subscription}
+          plan={plan}
+          actions={actions}
+          onChange={onChange}
+        />
         <SubscriptionHistory subscriptionId={subscription.id} />
       </Stack>
-      <Stack key="side" gap={6}>
+      <Stack key="side" gap={4.5}>
         <AccountPayments accountId={subscription.accountId} subscriptionId={subscription.id} />
       </Stack>
     </Columns>
@@ -43,7 +54,8 @@ function DetailContent({ subscription }: { readonly subscription: SubscriptionVi
 
 function DetailBody({
   subscription,
-}: {
+  ...content
+}: Omit<ContentProps, "subscription"> & {
   readonly subscription: ReturnType<typeof useSubscription>;
 }) {
   const goToSignIn = useGoToSignIn();
@@ -62,7 +74,7 @@ function DetailBody({
       />
     );
   }
-  return <DetailContent subscription={subscription.data} />;
+  return <DetailContent subscription={subscription.data} {...content} />;
 }
 
 /** The client's name for the header, read only by a role that may open the client. */
@@ -85,9 +97,9 @@ export interface SubscriptionDetailScreenProps {
 
 /**
  * One subscription (TW-14, W3 slice 3c, D-216): its plan and status with what the client sees, its
- * term and how it was activated, its history with who changed it and why, and its payments for Finance
- * and the Super Admin. The header carries what the reader may do, decided as the server decides:
- * record a manual payment, pause and resume (SA, FA), cancel (SA, SM), extend (SA).
+ * term and how it was paid, its history with who changed it and why, and its payments for Finance and
+ * the Super Admin. What the reader may do is decided as the server decides: record a manual payment,
+ * pause and resume (SA, FA), cancel (SA, SM), add days (SA).
  *
  *   <SubscriptionDetailScreen subscriptionId={id} tabBar={<AppTabBar />} />
  */
@@ -113,12 +125,12 @@ export function SubscriptionDetailScreen({
           accountName={accountName}
           actions={actions}
           onRecordPayment={() => setPaying(true)}
-          onChange={setChange}
+          onResume={() => setChange("resume")}
           onBack={() => router.back()}
         />
       }
     >
-      <DetailBody subscription={subscription} />
+      <DetailBody subscription={subscription} actions={actions} onChange={setChange} />
       <SubscriptionChangeSheet
         subscriptionId={subscriptionId}
         change={change}

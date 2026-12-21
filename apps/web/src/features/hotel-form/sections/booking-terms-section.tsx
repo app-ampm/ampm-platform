@@ -2,6 +2,7 @@ import { ChoiceSegments, TextAreaField, TextField } from "@ampm/web-forms";
 
 import { choiceField, textField } from "./bindings";
 import { asksMinRooms, bookingId, type BookingTermsFields } from "./booking-terms.form";
+import { FieldCard } from "./field-card";
 import { PAIR_STYLES } from "./field-group";
 import { withField } from "./field-values";
 import { BOOKING_FIELDS_COPY as COPY, COMMON_FIELDS_COPY as COMMON } from "./section-fields-copy";
@@ -39,11 +40,11 @@ const bind = (editor: Editor, key: TextKey) =>
 export function BookingTermsSection({ editor }: { readonly editor: Editor }) {
   const { fields } = editor;
   return (
-    <>
+    <FieldCard>
       <ChoiceSegments
         legend={COPY.buyout}
         options={BUYOUT}
-        look="soft"
+        look="outline"
         clearLabel={COMMON.clear}
         {...choiceField(editor, bookingId("buyout"), fields.buyout, (all, buyout) =>
           withField(all, "buyout", buyout),
@@ -58,13 +59,13 @@ export function BookingTermsSection({ editor }: { readonly editor: Editor }) {
       <ChoiceSegments
         legend={COPY.parallel}
         options={PARALLEL}
-        look="soft"
+        look="outline"
         clearLabel={COMMON.clear}
         {...choiceField(editor, bookingId("parallel"), fields.parallel, (all, parallel) =>
           withField(all, "parallel", parallel),
         )}
       />
       <TextAreaField label={COPY.notes} rows={3} {...bind(editor, "notes")} />
-    </>
+    </FieldCard>
   );
 }

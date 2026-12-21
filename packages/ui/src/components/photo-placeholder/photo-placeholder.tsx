@@ -1,111 +1,39 @@
-import { useId } from "react";
-import { View, type ViewProps } from "react-native";
-import Svg, { Defs, Pattern, Rect } from "react-native-svg";
-
-import { colors } from "@ampm/tokens";
+import type { ImageContentPosition } from "expo-image";
+import type { ViewProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
-import { useTheme } from "../../theme/theme-provider";
-import { Text } from "../text";
-import {
-  STRIPE_BAND,
-  photoCaptionStyles,
-  photoPlaceholderStyles,
-  photoStripes,
-  type PhotoPlaceholderTone,
-} from "./photo-placeholder.styles";
+import type { SceneName } from "../../lib/scenes";
+import { Artwork } from "../artwork";
 
 export interface PhotoPlaceholderProps extends Omit<ViewProps, "children"> {
-  /** What the photo will show ("Palace photo · Lake Pichola"): the caption and the image's name. */
-  readonly label: string;
-  /** The bands' colour: gold (default), peacock, or midnight (pearl on a neutral pearl 6% well). */
-  readonly tone?: PhotoPlaceholderTone | undefined;
-  /** False hides the caption (thumbnails); the label still names the image for screen readers. */
-  readonly showLabel?: boolean | undefined;
-  /** Size, aspect and radius: `h-40 w-full`, `aspect-video rounded-2xl`. Default radius 22. */
+  /** The drawing: `sceneFor(hotel.destination, hotel.id)`, or a function's own scene. */
+  readonly scene: SceneName;
+  /**
+   * The place it draws, for its spoken name ("Illustration of Udaipur"). Never a hotel's name: a
+   * drawing says nothing about how a hotel looks. Without it the picture is decoration.
+   */
+  readonly place?: string | undefined;
+  readonly position?: ImageContentPosition | undefined;
+  /** Size, aspect and radius: `h-40 w-full`, `aspect-video rounded-2xl`. Square corners by default. */
   readonly className?: string;
   readonly testID?: string | undefined;
 }
 
-/** The period: a band and the empty gap after it, as the tokens' 135° stripe recipe repeats. */
-const PERIOD = 2 * STRIPE_BAND;
-
 /**
- * The bands, drawn with SVG from the same tokens the website's `bg-stripes-*` uses: SVG takes its
- * colour and opacity as values, so they come from @ampm/tokens instead of classes. The pattern's
- * vertical bands turned 45° run as the gradient's do.
- */
-function Stripes({ tone }: { readonly tone: PhotoPlaceholderTone }) {
-  const { resolved } = useTheme();
-  const stripe = photoStripes[tone];
-  // SVG references need an id without the punctuation React puts in useId values.
-  const id = `photo-stripes-${useId().replace(/[^\w-]/g, "")}`;
-  return (
-    // Absolute: the stripes cover the whole placeholder, under the caption.
-    <View className="absolute inset-0">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <Pattern
-            id={id}
-            patternUnits="userSpaceOnUse"
-            width={PERIOD}
-            height={PERIOD}
-            patternTransform="rotate(45)"
-          >
-            <Rect
-              x={0}
-              y={0}
-              width={STRIPE_BAND}
-              height={PERIOD}
-              fill={colors[stripe.color][resolved]}
-              fillOpacity={stripe.opacity}
-            />
-          </Pattern>
-        </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
-
-function Caption({ label }: { readonly label: string }) {
-  return (
-    // Absolute: the caption sits top-left, clear of the overlays screens put along the foot.
-    <View className="absolute inset-x-3 top-3 flex-row">
-      <View className={photoCaptionStyles}>
-        <Text variant="eyebrow" numberOfLines={1}>
-          {label}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-/**
- * The striped stand-in for photography in every Peacock Night mock (gold 14% bands by default),
- * captioned with what the photo will be. It is an image to screen readers, named by its label.
+ * The drawing that stands in until AMPM has cleared a photograph. It is always the drawing of a place
+ * or a function, never captioned with a hotel's name.
  *
- *   <PhotoPlaceholder label="Palace photo · Lake Pichola" className="h-72 w-full md:rounded-xl" />
- *   <PhotoPlaceholder label="Raj Niwas Palace" tone="peacock" showLabel={false} className="h-10 w-12 rounded-sm" />
+ *   <PhotoPlaceholder scene={sceneFor(hotel.destination, hotel.id)} place={hotel.destination} className="h-40 w-full" />
+ *   <PhotoPlaceholder scene="sangeet" className="h-12 w-14 rounded" />
  */
-export function PhotoPlaceholder({
-  label,
-  tone = "gold",
-  showLabel = true,
-  className,
-  ...rest
-}: PhotoPlaceholderProps) {
+export function PhotoPlaceholder({ scene, place, className, ...rest }: PhotoPlaceholderProps) {
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label || uiCopy.photo.placeholder}
-      className={cn(photoPlaceholderStyles({ tone }), className)}
+    <Artwork
+      name={scene}
+      label={place ? uiCopy.photo.illustration(place) : undefined}
+      className={cn("relative", className)}
       {...rest}
-    >
-      <Stripes tone={tone} />
-      {showLabel && label ? <Caption label={label} /> : null}
-    </View>
+    />
   );
 }

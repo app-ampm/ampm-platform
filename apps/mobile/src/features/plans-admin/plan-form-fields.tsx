@@ -1,13 +1,9 @@
-import { billingType, billingTypeLabel, planType, planTypeLabel } from "@ampm/core";
-import { Input, Select, SegmentedControl, Stack, Text, Toggle } from "@ampm/ui";
+import { planType, planTypeLabel } from "@ampm/core";
+import { Input, Select, Toggle } from "@ampm/ui";
 
 import type { PlanForm } from "./use-plan-form";
 
 const TYPE_OPTIONS = planType.options.map((value) => ({ value, label: planTypeLabel(value) }));
-const BILLING_OPTIONS = billingType.options.map((value) => ({
-  value,
-  label: billingTypeLabel(value),
-}));
 
 interface FieldsProps {
   readonly form: PlanForm;
@@ -15,26 +11,7 @@ interface FieldsProps {
   readonly isNew: boolean;
 }
 
-/** One-time or recurring. */
-function BillingField({ form: { draft, update } }: Omit<FieldsProps, "isNew">) {
-  return (
-    <Stack gap={2}>
-      <Text variant="label">Billing</Text>
-      <SegmentedControl
-        options={BILLING_OPTIONS}
-        value={draft.billingType}
-        onChange={(value) => {
-          const parsed = billingType.safeParse(value);
-          if (parsed.success) update("billingType", parsed.data);
-        }}
-        accessibilityLabel="Billing"
-        testID="plan-billing"
-      />
-    </Stack>
-  );
-}
-
-/** The plan's name, key, type and billing. */
+/** The plan's name, its key and its kind. */
 export function PlanIdentityFields({ form, isNew }: FieldsProps) {
   const { draft, update, errors } = form;
   return (
@@ -49,7 +26,8 @@ export function PlanIdentityFields({ form, isNew }: FieldsProps) {
       />
       {isNew ? (
         <Input
-          label="Key (fixed once created)"
+          label="Short name for the system"
+          helpText="It can’t be changed later"
           value={draft.planKey}
           onChangeText={(value) => update("planKey", value)}
           placeholder="discovery_plus"
@@ -61,17 +39,16 @@ export function PlanIdentityFields({ form, isNew }: FieldsProps) {
         />
       ) : null}
       <Select
-        label="Type"
+        label="Kind of plan"
         value={draft.planType}
         options={TYPE_OPTIONS}
         onChange={(value) => update("planType", value)}
       />
-      <BillingField form={form} />
     </>
   );
 }
 
-/** What a client pays, and for how long. */
+/** What a client pays, for how long, and whether it renews by itself. */
 export function PlanTermsFields({ form: { draft, update, errors } }: Omit<FieldsProps, "isNew">) {
   return (
     <>
@@ -86,21 +63,28 @@ export function PlanTermsFields({ form: { draft, update, errors } }: Omit<Fields
         testID="plan-price"
       />
       <Input
-        label="Days the plan runs"
+        label="How many days it runs"
         value={draft.termDays}
         onChangeText={(value) => update("termDays", value)}
-        helpText="Needed before a one-time plan is published"
+        helpText="Needed before it goes on sale"
         keyboardType="number-pad"
         errorText={errors.termDays}
         testID="plan-term"
       />
       <Input
-        label="Trial days (optional)"
+        label="Free days first, if any"
         value={draft.trialDays}
         onChangeText={(value) => update("trialDays", value)}
         keyboardType="number-pad"
         errorText={errors.trialDays}
         testID="plan-trial"
+      />
+      <Toggle
+        label="Renews by itself"
+        description="Off: clients choose to renew each time"
+        value={draft.billingType === "recurring"}
+        onValueChange={(value) => update("billingType", value ? "recurring" : "one_time")}
+        testID="plan-billing"
       />
     </>
   );
@@ -111,16 +95,17 @@ export function PlanTermsVersionFields({ form: { draft, update } }: Omit<FieldsP
   return (
     <>
       <Input
-        label="Terms version"
+        label="Version of the terms"
         value={draft.termsVersion}
         onChangeText={(value) => update("termsVersion", value)}
         placeholder="2027-01"
-        helpText="The terms clients accept; needed before publishing"
+        helpText="What clients say yes to. Needed before it goes on sale."
         maxLength={255}
         testID="plan-terms"
       />
       <Toggle
-        label="Demo plan (never charges, never real data)"
+        label="For a demo only"
+        description="Nobody is charged, and no real data shows"
         value={draft.isDemo}
         onValueChange={(value) => update("isDemo", value)}
         testID="plan-demo"

@@ -1,11 +1,11 @@
 import type { ReferenceDataView } from "@ampm/core";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { meFixture, ok, renderWithApi, routedFetch, type FetchFn } from "./admin.test-utils";
 import { ReferenceDataScreen } from "./reference-data-screen";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ dismissTo: jest.fn(), replace: jest.fn(), push: jest.fn() }),
 }));
 
 const mockWindow = { width: 1280 };
@@ -85,44 +85,51 @@ function referenceFetch(sent: Sent[], roles: ("SA" | "FA")[] = ["SA"]): FetchFn 
   });
 }
 
+/** The questions of the panel, in the order they are asked. */
+async function questions(): Promise<string[]> {
+  const panel = within(await screen.findByTestId("questionnaire-panel"));
+  return panel.getAllByText(/^\d\. /).map((node) => String(node.props.children));
+}
+
 describe("ReferenceDataScreen (TW-93, D-237)", () => {
-  it("lists the lead sources with their keys, lead counts and status", async () => {
+  it("shows the ways leads find us, saying which is no longer offered", async () => {
     await renderWithApi(<ReferenceDataScreen />, referenceFetch([]));
-    expect(await screen.findByText("Website")).toBeOnTheScreen();
-    expect(screen.getByText("website · 12 leads")).toBeOnTheScreen();
-    expect(screen.getByText("Platform")).toBeOnTheScreen();
-    expect(screen.getByText("Retired")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Website, 12 leads")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Fair, 1 lead, no longer offered")).toBeOnTheScreen();
+    expect(screen.getByText(/^A dashed one is no longer offered/)).toBeOnTheScreen();
   });
 
-  it("adds a lead source, showing the key it will be filed under", async () => {
+  it("adds a way leads find us, once it has a name", async () => {
     const sent: Sent[] = [];
     await renderWithApi(<ReferenceDataScreen />, referenceFetch(sent));
     await fireEvent.press(await screen.findByTestId("lead-source-add"));
+    await fireEvent.press(screen.getByTestId("lead-source-save"));
+    expect(screen.getByText("Give it a name of two letters or more")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("lead-source-name"), "Wedding Expo 2027");
-    expect(screen.getByText("Filed as wedding_expo_2027")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("lead-source-save"));
     await waitFor(() =>
       expect(sent).toEqual([
         { path: "/crm/lead-sources", method: "POST", body: { name: "Wedding Expo 2027" } },
       ]),
     );
+    expect(await screen.findByText("Expo added")).toBeOnTheScreen();
   });
 
-  it("keeps a platform source on offer", async () => {
+  it("keeps the ones AMPM uses itself", async () => {
     await renderWithApi(<ReferenceDataScreen />, referenceFetch([]));
     await fireEvent.press(await screen.findByTestId("lead-source-website"));
-    expect(
-      screen.getByText("The platform files leads under this source itself, so it stays on offer"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("AMPM uses this one itself, so it always stays")).toBeOnTheScreen();
+    expect(screen.getByTestId("lead-source-active")).toBeDisabled();
   });
 
-  it("sends only what changed on a service type", async () => {
+  it("groups the services by whether the client pays for them, and sends only what changed", async () => {
     const sent: Sent[] = [];
     await renderWithApi(<ReferenceDataScreen />, referenceFetch(sent));
-    await fireEvent.press(await screen.findByText("Service types"));
-    expect(
-      await screen.findByText("Hotel assistance · Charged on top of the plan"),
-    ).toBeOnTheScreen();
+    const services = within(await screen.findByTestId("service-types-panel"));
+    expect(services.getByText("Paid for on top of it")).toBeOnTheScreen();
+    // Nothing here comes with the plan, so that group has no heading.
+    expect(services.queryByText("In the plan")).toBeNull();
+    expect(services.getByLabelText("Site visit, Paid for on top of the plan")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("service-type-site_visit"));
     await fireEvent(screen.getByTestId("service-type-chargeable"), "press");
     await fireEvent.press(screen.getByTestId("service-type-save"));
@@ -131,13 +138,13 @@ describe("ReferenceDataScreen (TW-93, D-237)", () => {
     );
   });
 
-  it("reorders the questionnaire and saves it as the next version", async () => {
+  it("moves a question, and saves them all as the next version", async () => {
     const sent: Sent[] = [];
     await renderWithApi(<ReferenceDataScreen />, referenceFetch(sent));
-    await fireEvent.press(await screen.findByText("Questionnaire"));
-    expect(await screen.findByText("1. Budget?")).toBeOnTheScreen();
+    expect(await questions()).toEqual(["1. Budget?", "2. Style"]);
+    expect(screen.getByTestId("questionnaire-save")).toBeDisabled();
     await fireEvent.press(screen.getByLabelText("Move up: Style"));
-    expect(screen.getByText("1. Style")).toBeOnTheScreen();
+    expect(await questions()).toEqual(["1. Style", "2. Budget?"]);
     await fireEvent.press(screen.getByTestId("questionnaire-save"));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({
@@ -147,12 +154,21 @@ describe("ReferenceDataScreen (TW-93, D-237)", () => {
     });
   });
 
+  it("puts the questions back as they were", async () => {
+    await renderWithApi(<ReferenceDataScreen />, referenceFetch([]));
+    await questions();
+    await fireEvent.press(screen.getByLabelText("Move up: Style"));
+    await fireEvent.press(screen.getByTestId("questionnaire-discard"));
+    expect(await questions()).toEqual(["1. Budget?", "2. Style"]);
+    expect(screen.queryByTestId("questionnaire-discard")).toBeNull();
+  });
+
   it("lets Finance read without changing anything", async () => {
     await renderWithApi(<ReferenceDataScreen />, referenceFetch([], ["FA"]));
     expect(await screen.findByText("Website")).toBeOnTheScreen();
     expect(screen.queryByTestId("lead-source-add")).toBeNull();
-    await fireEvent.press(screen.getByText("Questionnaire"));
-    expect(await screen.findByText("1. Budget?")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Website/ })).toBeNull();
+    expect(await questions()).toEqual(["1. Budget?", "2. Style"]);
     expect(screen.queryByTestId("questionnaire-save")).toBeNull();
   });
 });

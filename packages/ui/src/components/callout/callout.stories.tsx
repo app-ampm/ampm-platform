@@ -1,5 +1,5 @@
 import { defineStories } from "../../stories/define";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Stack } from "../layout";
 import { Text } from "../text";
 import { Callout, type CalloutKind } from "./callout";
@@ -40,7 +40,7 @@ export const stories = defineStories({
     {
       name: "Every kind",
       description:
-        "Base glass for notes, gold for waiting and needs-you, peacock for verified and offline-safe.",
+        "A quiet card for notes, pale gold for waiting, gold for needs-you, deep peacock for verified and safe.",
       render: () => (
         <Stack gap={3}>
           {EXAMPLES.map(({ kind, body }) => (
@@ -79,18 +79,14 @@ export const stories = defineStories({
     },
     {
       name: "Nested in a panel",
-      description:
-        "Inside another glass panel a callout passes blur={false}: only top-level panels blur.",
+      description: "The same notices on a paper card.",
       render: () => (
-        <GlassPanel className="gap-3 p-5">
+        <Card tone="paper" className="gap-3">
           <Text variant="heading">Raj Niwas Palace</Text>
-          <Callout kind="verified" blur={false}>
-            Rates verified on 2 Nov 2026 by the hotel team.
-          </Callout>
-          <Callout kind="requested" blur={false}>
-            Availability for 12–14 Feb is with the hotel.
-          </Callout>
-        </GlassPanel>
+          <Callout kind="info">Rates are per night, before tax.</Callout>
+          <Callout kind="verified">Rates verified on 2 Nov 2026 by the hotel team.</Callout>
+          <Callout kind="requested">Availability for 12–14 Feb is with the hotel.</Callout>
+        </Card>
       ),
     },
   ],

@@ -1,21 +1,18 @@
-import { formatDayRange, type HotelEnquiryStaffView } from "@ampm/core";
-import { Card, cn, Row, StatusChip, Text } from "@ampm/ui";
+import { View } from "react-native";
 
-import type { Badge } from "../consultancy/consultancy.format";
-import { ViewingMark } from "../consultancy/viewing-mark";
-import {
-  enquiryClientTitle,
-  enquiryQueueLine,
-  holderBadge,
-  holderSpoken,
-  proposalTag,
-  staffEnquiryBadge,
-} from "./consultancy-admin.format";
+import type { HotelEnquiryStaffView } from "@ampm/core";
+import { Card, cn, Icon, PhotoPlaceholder, Row, sceneFor, Text } from "@ampm/ui";
+
+import { enquiryClientTitle, holderBadge } from "./consultancy-admin.format";
+import { enquirySignal, queueCardLabel, stayLine } from "./enquiry-signal";
 
 export interface EnquiryQueueCardProps {
   readonly enquiry: HotelEnquiryStaffView;
-  /** The enquiry open beside the queue. */
-  readonly selected: boolean;
+  /** Where the hotel is, which picks its drawing; null while the places load. */
+  readonly place: string | null;
+  readonly now: number;
+  /** The enquiry open beside the list: on paper. */
+  readonly selected?: boolean | undefined;
   readonly onOpen: () => void;
 }
 
@@ -23,67 +20,72 @@ export interface EnquiryQueueCardProps {
 const current = (selected: boolean) =>
   selected ? { "aria-current": "true" as const, accessibilityState: { selected: true } } : {};
 
-/**
- * One enquiry in T6's desktop queue, a flat card on the queue's glass. It leads with who sent it — the
- * client account — and its status; under that the hotel and the stay; then the party and the enquiry's
- * age, with the newest proposal's version and standing, who holds it ("Hema H.", or the gold
- * "Unassigned" while nobody does) and "Viewing" on the open card. The open card also takes a peacock
- * stroke over a peacock tint, but the word marks it, never the colour alone.
- */
-export function EnquiryQueueCard({ enquiry, selected, onOpen }: EnquiryQueueCardProps) {
-  const badge = staffEnquiryBadge[enquiry.status];
-  const title = enquiryClientTitle(enquiry);
-  const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo);
-  const where = [enquiry.hotelName, stay].filter(Boolean).join(" · ");
-  const line = enquiryQueueLine(enquiry);
-  const proposal = proposalTag(enquiry.latestProposal);
-  const holder = holderBadge(enquiry);
-  const spoken = [title, badge.label, where, line, proposal?.label, holderSpoken(enquiry)];
+/** Where it stands, and who holds it. What waits on AMPM has a clock and the accent. */
+function Standing({ enquiry, now }: Pick<EnquiryQueueCardProps, "enquiry" | "now">) {
+  const { text, isOurs } = enquirySignal(enquiry, now);
   return (
-    <Card
-      tone="flat"
-      padding="none"
-      onPress={onOpen}
-      accessibilityLabel={spoken.filter(Boolean).join(", ")}
-      {...current(selected)}
-      className={cn(
-        "gap-1.5 rounded-lg bg-transparent px-4 py-3.5",
-        selected && "border-highlight/70 bg-highlight/10",
-      )}
-      testID={`enquiry-card-${enquiry.id}`}
-    >
-      <Row gap={3} justify="between" align="center">
-        <Text weight="semibold" numberOfLines={1} className="flex-1">
-          {title}
-        </Text>
-        <StatusChip label={badge.label} tone={badge.tone} size="sm" />
-      </Row>
-      <Text variant="bodySmall" tone="body" numberOfLines={1}>
-        {where}
+    <Row gap={1.5} align="center" className="pt-0.5">
+      {isOurs ? <Icon name="clock" size="xs" tone="accent" /> : null}
+      <Text
+        weight={isOurs ? "extrabold" : "semibold"}
+        tone={isOurs ? "accent" : "muted"}
+        numberOfLines={1}
+        className="min-w-0 flex-1 text-sm"
+      >
+        {text}
       </Text>
-      <Text variant="data" tone="muted" numberOfLines={1} className="text-xs">
-        {line}
+      <Text
+        weight="semibold"
+        tone="muted"
+        className="shrink-0 text-sm"
+        testID="enquiry-card-holder"
+      >
+        {holderBadge(enquiry).label}
       </Text>
-      <CardTags proposal={proposal} holder={holder} selected={selected} />
-    </Card>
+    </Row>
   );
 }
 
-/** The card's last row: the proposal tag when there is one, the holder, and "Viewing". */
-function CardTags({
-  proposal,
-  holder,
-  selected,
-}: {
-  readonly proposal: Badge | null;
-  readonly holder: Badge;
-  readonly selected: boolean;
-}) {
+/**
+ * One enquiry in the list (Admin-Enquiries, and the same card on a phone): the hotel's place in a small
+ * drawing, the hotel, who asked and for when, and where it stands with who holds it. The open one is on
+ * paper and is read as the current one.
+ *
+ *   <EnquiryQueueCard enquiry={enquiry} place="Udaipur" now={Date.now()} selected onOpen={open} />
+ */
+export function EnquiryQueueCard({
+  enquiry,
+  place,
+  now,
+  selected = false,
+  onOpen,
+}: EnquiryQueueCardProps) {
   return (
-    <Row gap={2} align="center" wrap>
-      {proposal ? <StatusChip label={proposal.label} tone={proposal.tone} size="sm" /> : null}
-      <StatusChip label={holder.label} tone={holder.tone} size="sm" testID="enquiry-card-holder" />
-      <ViewingMark selected={selected} />
-    </Row>
+    <Card
+      tone={selected ? "paper" : "night"}
+      padding="none"
+      onPress={onOpen}
+      accessibilityLabel={queueCardLabel(enquiry, now)}
+      {...current(selected)}
+      className={cn("flex-row items-center gap-3.5 rounded-lg p-2.5 md:rounded-lg")}
+      testID={`enquiry-card-${enquiry.id}`}
+    >
+      <PhotoPlaceholder
+        scene={sceneFor(place, enquiry.hotelId)}
+        className="h-20 w-16 shrink-0 overflow-hidden rounded-md"
+      />
+      <View className="min-w-0 flex-1 pr-1">
+        <Text weight="extrabold" numberOfLines={1}>
+          {enquiry.hotelName ?? "Hotel enquiry"}
+        </Text>
+        <Text weight="medium" tone="muted" numberOfLines={1} className="text-sm">
+          {enquiryClientTitle(enquiry)}
+        </Text>
+        <Text weight="medium" tone="muted" numberOfLines={1} className="text-sm">
+          {stayLine(enquiry)}
+        </Text>
+        <Standing enquiry={enquiry} now={now} />
+      </View>
+    </Card>
   );
 }

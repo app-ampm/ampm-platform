@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useInviteStaffUser } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import { Button, Input, Sheet, Stack, useToast } from "@ampm/ui";
+import { Button, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 /** A pragmatic check so the field catches an obvious typo; the server re-validates the address. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,8 +22,8 @@ export interface InviteStaffSheetProps {
 
 function inviteErrorTitle(error: unknown): string {
   return isAppError(error) && error.code === "conflict"
-    ? "A staff member with that email already exists"
-    : "Could not send the invitation";
+    ? "Someone on the team already uses that email"
+    : "We couldn’t send the invite";
 }
 
 /** The invite form's state, validation and submission; kept out of the view so each stays small. */
@@ -40,7 +40,7 @@ function useInviteForm(onClose: () => void) {
     onClose();
   };
   const onSuccess = (user: { email: string }): void => {
-    toast.show({ title: `Invitation sent to ${user.email}`, tone: "success" });
+    toast.show({ title: `Invite sent to ${user.email}`, tone: "success" });
     close();
   };
   const submit = (): void => {
@@ -58,8 +58,8 @@ function useInviteForm(onClose: () => void) {
   return {
     draft,
     set: (patch: Partial<InviteDraft>): void => setDraft((prev) => ({ ...prev, ...patch })),
-    nameError: showErrors && name.length === 0 ? "Enter the person's name" : undefined,
-    emailError: showErrors && !EMAIL.test(email) ? "Enter a valid email address" : undefined,
+    nameError: showErrors && name.length === 0 ? "Enter their name" : undefined,
+    emailError: showErrors && !EMAIL.test(email) ? "Enter an email address that works" : undefined,
     pending: invite.isPending,
     submit,
     close,
@@ -77,6 +77,10 @@ interface InviteFieldsProps {
 function InviteFields({ draft, set, nameError, emailError }: InviteFieldsProps) {
   return (
     <Stack gap={3}>
+      <Text tone="muted">
+        We email them a link to choose a password and set up their sign-in code. Give them a role on
+        their page once they’re added.
+      </Text>
       <Input
         label="Name"
         required
@@ -113,9 +117,9 @@ function InviteFields({ draft, set, nameError, emailError }: InviteFieldsProps) 
 }
 
 /**
- * Invite a new staff member (TW-90): name, email and an optional phone. The person starts `invited`;
- * feature 5.2 sends the invitation and activates them. On success a toast confirms and the directory
- * refreshes; a duplicate email is named, not shown as a generic failure.
+ * Invites someone to the team (Admin-People): their name, their email and a phone number if we have it.
+ * They stay `invited` until they take up the emailed link. A toast confirms and the list refreshes; an
+ * email already in use is named rather than shown as a general failure.
  *
  *   <InviteStaffSheet open={open} onClose={() => setOpen(false)} />
  */
@@ -125,11 +129,11 @@ export function InviteStaffSheet({ open, onClose }: InviteStaffSheetProps) {
     <Sheet
       open={open}
       onClose={close}
-      title="Invite a staff member"
+      title="Invite someone"
       testID="invite-staff"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="invite-staff-submit">
-          Send invitation
+          Send the invite
         </Button>
       }
     >

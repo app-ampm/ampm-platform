@@ -14,23 +14,23 @@ function GalleryLink() {
       accessibilityLabel="Component gallery"
       className="self-center"
     >
-      Component gallery →
+      Component gallery
     </Link>
   );
 }
 
 /**
- * The development-only ways in after the client card: the demo prospect, the seeded accounts and the
- * gallery link. Each is a card of its own, glass on a phone (P1) and a flat tint inside the centred
- * card and under D1's card, quieter than the client form.
+ * The development-only ways in after the client's form: the demo prospect, the seeded accounts and the
+ * gallery link. Each is a card of its own, quieter than the client form: a step into the paper
+ * sheet on a phone, a night card beside the picture.
  */
 export function DevSignInShortcuts(session: DevSignInShortcutsProps) {
   const mode = useSignInLayoutMode();
-  const tone = mode === "phone" ? "glass" : "flat";
+  const tone = mode === "phone" ? "flat" : "night";
   return (
     <>
       <DemoProspectEntry {...session} tone={tone} />
-      <DevAccounts {...session} tone={tone} columns={mode === "split" ? 2 : 1} />
+      <DevAccounts {...session} tone={tone} columns={mode === "phone" ? 1 : 2} />
       <GalleryLink />
     </>
   );

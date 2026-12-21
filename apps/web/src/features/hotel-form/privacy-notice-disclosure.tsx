@@ -10,14 +10,14 @@ export interface PrivacyNoticeDisclosureProps {
 
 /**
  * The privacy notice (plan §9.3) behind a native disclosure, on the welcome page and again beside the
- * details page's tick, so it can be read before it is accepted. The summary is a gold 44px target with
- * the focus halo; the notice opens in a flat tint with a heading for each part.
+ * details page's tick, so it can be read before it is accepted. The summary is a 44px target with
+ * the focus ring; the notice opens in a flat tint with a heading for each part.
  *
  *   <PrivacyNoticeDisclosure helpContact={state.helpContact} />
  */
 export function PrivacyNoticeDisclosure({ helpContact }: PrivacyNoticeDisclosureProps) {
   return (
-    <details className={cn(flatTintStyles, "rounded px-4")}>
+    <details className={cn(flatTintStyles, "rounded-lg px-4")}>
       <summary
         className={cn(
           linkLabelStyles({ variant: "standalone", textVariant: "bodySmall" }),

@@ -18,7 +18,7 @@ export function VenueCapacityPanel(props: VenueFieldsProps) {
   const { draft, patch } = props;
   return (
     <ProfileSection
-      title="Capacity"
+      title="How many it holds"
       description="One number each: the most guests. Put a range or a condition in the notes."
       testID="venue-capacity"
     >

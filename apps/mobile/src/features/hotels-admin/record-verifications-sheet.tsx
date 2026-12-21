@@ -9,6 +9,7 @@ import {
 import { Button, Checkbox, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { VERIFICATION_SOURCES, verificationSourceLabel } from "./hotels-admin.format";
+import { FieldAlert } from "./field-alert";
 import { MediaOptionPicker } from "./media-option-picker";
 import {
   buildRecordVerifications,
@@ -29,7 +30,7 @@ export interface RecordTarget {
 export interface RecordVerificationsSheetProps {
   /** Null while the sheet is closed. */
   readonly target: RecordTarget | null;
-  /** The hotel's rows on the queue, by group, to say which are stale or due. */
+  /** The hotel's rows on the queue, by group, to say which are old or soon will be. */
   readonly queued: ReadonlyMap<HotelVerificationFieldGroup, VerificationQueueItem>;
   readonly onClose: () => void;
   readonly onOpenHotel: (hotelId: string) => void;
@@ -83,7 +84,7 @@ function useRecordSheet(target: RecordTarget | null, onClose: () => void) {
         onClose();
       },
       onError: (failure) =>
-        setError(isAppError(failure) ? failure.message : "Could not record the verification"),
+        setError(isAppError(failure) ? failure.message : "Could not mark it as checked"),
     });
   };
   return { draft, setDraft, error, submit, pending: record.isPending };
@@ -101,10 +102,10 @@ function RecordFooter({
   return (
     <Row gap={3} justify="end">
       <Button variant="secondary" onPress={onOpenHotel} testID="record-open-hotel">
-        Open hotel
+        Open the hotel
       </Button>
       <Button loading={form.pending} onPress={form.submit} testID="record-submit">
-        Record
+        Mark as checked
       </Button>
     </Row>
   );
@@ -137,14 +138,10 @@ function RecordFields({
         value={form.draft.notes}
         onChangeText={(notes) => form.setDraft((prev) => ({ ...prev, notes }))}
         multiline
-        helpText="Optional; kept with each verification"
+        helpText="Optional. The team can read it beside the check."
         testID="record-notes"
       />
-      {form.error ? (
-        <Text variant="bodySmall" tone="danger" testID="record-error">
-          {form.error}
-        </Text>
-      ) : null}
+      {form.error ? <FieldAlert text={form.error} testID="record-error" /> : null}
     </Stack>
   );
 }
@@ -160,7 +157,7 @@ export function RecordVerificationsSheet(props: RecordVerificationsSheetProps) {
     <Sheet
       open={target !== null}
       onClose={onClose}
-      title={target ? `Record verification · ${target.hotelName}` : "Record verification"}
+      title={target ? `Check ${target.hotelName}` : "Check a hotel"}
       testID="record-verifications"
       footer={
         <RecordFooter form={form} onOpenHotel={() => target && onOpenHotel(target.hotelId)} />

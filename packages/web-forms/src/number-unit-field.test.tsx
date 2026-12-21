@@ -53,19 +53,18 @@ describe("number with its unit", () => {
       'aria-describedby="size-error"',
     );
     expect(html).toContain('<p id="size-error" role="alert"');
-    expect(html).toContain("border-brand");
+    expect(html).toContain("border-alert");
   });
 
   it("gives the unit list a focus ring of its own and a 44px target with the chevron inside it", () => {
     const html = field();
     const [select] = tagsWith(html, "select", 'id="size-unit"');
-    // Its own gold border and halo on keyboard focus, apart from the field's ring around both controls.
-    expect(select).toContain("web:focus-visible:border-brand");
+    // Its own ring on keyboard focus, apart from the field's ring around both controls.
     expect(select).toContain("web:focus-visible:shadow-halo");
     expect(select).toContain("min-w-touch");
     // The chevron is drawn inside the list's own box, so pressing it opens the list too.
     expect(html).toMatch(
-      /<span class="relative[^"]*"><select id="size-unit"[^>]*>[\s\S]*?<\/select><span aria-hidden="true"[^>]*pointer-events-none[^>]*>▾<\/span><\/span>/,
+      /<span class="relative[^"]*"><select id="size-unit"[^>]*>[\s\S]*?<\/select><svg aria-hidden="true"[^>]*pointer-events-none[^>]*>[\s\S]*?<\/svg><\/span>/,
     );
   });
 

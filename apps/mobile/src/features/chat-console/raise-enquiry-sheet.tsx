@@ -30,7 +30,7 @@ function HotelChoice({
     <Stack gap={1}>
       <Text variant="label">Hotel</Text>
       <Text testID="raise-enquiry-hotel">
-        {context.data?.hotel?.name ?? "This conversation's hotel"}
+        {context.data?.hotel?.name ?? "The hotel they’re asking about"}
       </Text>
     </Stack>
   );
@@ -46,29 +46,28 @@ function RaiseEnquiryBody({
   return (
     <Stack gap={4}>
       <Text tone="muted">
-        The enquiry is the client&apos;s: they follow it under Enquiries, and the Hotel team is
-        told.
+        The enquiry is theirs: they follow it under Enquiries, and we tell the hotel team.
       </Text>
       <Select
-        label="From the client's message"
+        label="From their message"
         value={form.messageId ?? ""}
         options={options.map(({ value, label }) => ({ value, label }))}
         onChange={form.chooseMessage}
-        sheetTitle="Raise it from"
+        sheetTitle="Which message?"
         testID="raise-enquiry-message"
       />
       <HotelChoice conversation={conversation} hotelId={form.hotelId} onChoose={form.chooseHotel} />
       {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
       {form.isOffline ? (
-        <Callout kind="offline" title="You're offline. What you typed is kept; try again." />
+        <Callout kind="offline" title="You’re offline. What you typed is kept, so try again." />
       ) : null}
-      <NewRequestForm form={form} submitLabel="Raise enquiry" />
+      <NewRequestForm form={form} />
     </Stack>
   );
 }
 
 /**
- * Turn into a request (TW-98, W4 slice 4e, D-225): raise the client's hotel-assistance enquiry from one
+ * Make it an enquiry (TW-98, W4 slice 4e, D-225): raise the client's hotel-assistance enquiry from one
  * of their messages, with CP-07's fields. Done, the conversation is linked to it and the client is told.
  */
 export function RaiseEnquirySheet({

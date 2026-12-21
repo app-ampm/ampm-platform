@@ -11,7 +11,7 @@ import {
 import { DateRangeField } from "./date-range-field";
 
 /*
- * The contact page's own Peacock Night parts, rendered as the server sends them (W6). The fields it
+ * The contact page's own parts, rendered as the server sends them (Web-Contact). The fields it
  * shares with the hotel form (pill choices, checkbox, text fields) are tested in @ampm/web-forms.
  */
 
@@ -21,8 +21,8 @@ describe("contact channels", () => {
   it("lists only the channels AMPM has given an address for", () => {
     expect(reachableChannels(CONTACT_CHANNELS).every((channel) => channel.href)).toBe(true);
     const channels = reachableChannels([
-      { key: "phone", label: "Call us", href: "tel:+910000000000" },
-      { key: "whatsapp", label: "WhatsApp", href: null },
+      { key: "phone", label: "Call us", icon: "phone", href: "tel:+910000000000" },
+      { key: "whatsapp", label: "WhatsApp", icon: "message-circle", href: null },
     ]);
     expect(channels.map((channel) => channel.label)).toEqual(["Call us"]);
   });
@@ -30,21 +30,27 @@ describe("contact channels", () => {
   it("gives one channel's address only once AMPM has given it", () => {
     expect(channelHref("whatsapp")).toBeNull();
     const withNumber: readonly ContactChannel[] = [
-      { key: "whatsapp", label: "WhatsApp", href: "https://wa.me/910000000000" },
+      {
+        key: "whatsapp",
+        label: "WhatsApp",
+        icon: "message-circle",
+        href: "https://wa.me/910000000000",
+      },
     ];
     expect(channelHref("whatsapp", withNumber)).toBe("https://wa.me/910000000000");
     expect(channelHref("email", withNumber)).toBeNull();
   });
 
-  it("draws each channel as a link with an arrow, where the chat link lands", () => {
+  it("draws each channel as a link with its icon, where the chat link lands", () => {
     const html = renderToStaticMarkup(
       <ContactChannelList
-        channels={[{ key: "email", label: "Email", href: "mailto:team@example.com" }]}
+        channels={[{ key: "email", label: "Email", icon: "mail", href: "mailto:team@example.com" }]}
       />,
     );
     expect(html).toMatch(/<ul id="chat"/);
-    expect(html).toMatch(/<a href="mailto:team@example.com"[^>]*><span[^>]*>Email<\/span>/);
-    expect(html).toContain('<span aria-hidden="true"');
+    expect(html).toMatch(
+      /<a href="mailto:team@example.com"[^>]*><svg[^>]*aria-hidden="true".*?<span[^>]*>Email<\/span>/,
+    );
   });
 
   it("draws nothing without a channel", () => {

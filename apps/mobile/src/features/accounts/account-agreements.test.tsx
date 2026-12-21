@@ -42,12 +42,12 @@ describe("AccountAgreements (TW-15, D-240)", () => {
 
   it("drafts an agreement for any service from the account, with no enquiry", async () => {
     const sent = await render([]);
-    expect(await screen.findByText(/^No agreements yet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^None yet/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("account-agreement-new"));
     await fireEvent.press(await screen.findByRole("button", { name: "Design" }));
     await fireEvent.changeText(screen.getByTestId("agreement-scope"), "Décor concept");
     await fireEvent.changeText(screen.getByTestId("agreement-fee"), "150000");
-    await fireEvent.press(screen.getByRole("tab", { name: "Fixed" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Fixed" }));
     await fireEvent.press(screen.getByRole("button", { name: "Draft agreement" }));
     await waitFor(() => expect(screen.queryByTestId("agreement-create-form")).toBeNull());
     expect(sent).toContainEqual(

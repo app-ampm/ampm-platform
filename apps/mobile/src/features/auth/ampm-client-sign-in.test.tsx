@@ -39,7 +39,7 @@ async function renderScreen(api: ReturnType<typeof authFetch>) {
 
 async function sendCode(mobile = MOBILE) {
   await fireEvent.changeText(screen.getByPlaceholderText(MOBILE), mobile);
-  await fireEvent.press(screen.getByRole("button", { name: "Send code" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Text me a code" }));
 }
 
 beforeEach(() => jest.clearAllMocks());
@@ -53,13 +53,11 @@ describe("AMPM's own client sign-in (D-147)", () => {
     const { clear } = await renderScreen(api);
     await sendCode();
 
-    expect(await screen.findByText(`We sent a 6-digit code to +91 ${MOBILE}`)).toBeOnTheScreen();
+    expect(await screen.findByText(`+91 ${MOBILE}`)).toBeOnTheScreen();
     expect(api.calls).toEqual([{ path: "/auth/client/code", body: { phone: PHONE } }]);
     expect(screen.getByText("482917")).toBeOnTheScreen();
     expect(
-      screen.getByText(
-        "Sent by SMS too, and shown here while SMS delivery isn't live yet. It expires in 5 minutes.",
-      ),
+      screen.getByText("Sent by SMS too, and shown here while SMS delivery isn’t live yet."),
     ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Use this code" }));
@@ -83,9 +81,9 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(api);
     await sendCode();
 
-    expect(await screen.findByText(`We sent a 6-digit code to +91 ${MOBILE}`)).toBeOnTheScreen();
+    expect(await screen.findByText(`+91 ${MOBILE}`)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Use this code" })).toBeNull();
-    expect(screen.getByText("The code expires in 5 minutes.")).toBeOnTheScreen();
+    expect(screen.getByText("It lasts 5 minutes.")).toBeOnTheScreen();
 
     await fireEvent.changeText(screen.getByLabelText("Verification code"), "135790");
     await waitFor(() => expect(mockSetAccessToken).toHaveBeenCalledWith("client-token", "session"));
@@ -95,13 +93,13 @@ describe("AMPM's own client sign-in (D-147)", () => {
     });
   });
 
-  it("asks for the 30-day session and keeps it on the device when Remember this device is ticked (D-231)", async () => {
+  it("asks for the 30-day session and keeps it on the device when Remember this device is on (D-231)", async () => {
     const api = authFetch({
       "/auth/client/code": () => ok(SHOWN),
       "/auth/client/sign-in": () => ok(GRANT),
     });
     await renderScreen(api);
-    const remember = screen.getByRole("checkbox", { name: /Remember this device/ });
+    const remember = screen.getByRole("switch", { name: /Remember this device/ });
     expect(remember.props.accessibilityState).toMatchObject({ checked: false });
     await fireEvent.press(remember);
     await sendCode();
@@ -120,10 +118,10 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(api);
     await sendCode();
     expect(await screen.findByText(SIGN_IN_ERRORS.clientCodeTooSoon)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Send code" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Text me a code" })).toBeOnTheScreen();
   });
 
-  it("says under Send a new code when another code is refused, keeping the step", async () => {
+  it("says under Resend when another code is refused, keeping the step", async () => {
     let asked = 0;
     const api = authFetch({
       "/auth/client/code": () =>
@@ -152,10 +150,10 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("marks Send code busy while the code is on its way", async () => {
+  it("marks Text me a code busy while the code is on its way", async () => {
     await renderScreen(authFetch({ "/auth/client/code": neverAnswers }));
     await sendCode();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Send code" })).toBeBusy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Text me a code" })).toBeBusy());
   });
 
   it("marks Verify busy while the code is checked, holding Change and resend meanwhile", async () => {
@@ -166,10 +164,8 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(api);
     await sendCode();
     await fireEvent.changeText(await screen.findByLabelText("Verification code"), "135790");
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Verify and sign in" })).toBeBusy(),
-    );
-    expect(screen.getByRole("button", { name: "Change" })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Verify" })).toBeBusy());
+    expect(screen.getByRole("button", { name: "Change the number" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send a new code" })).toBeDisabled();
   });
 
@@ -185,7 +181,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
     const api = authFetch({ "/auth/client/code": () => ok(SHOWN) });
     await renderScreen(api);
     await sendCode();
-    await fireEvent.press(await screen.findByRole("button", { name: "Change" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Change the number" }));
     expect(screen.queryByText("482917")).toBeNull();
     expect(screen.getByPlaceholderText(MOBILE).props.value).toBe(MOBILE);
   });
@@ -194,7 +190,9 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await renderScreen(authFetch({}));
     await fireEvent.changeText(screen.getByPlaceholderText(MOBILE), MOBILE);
     await fireEvent.press(screen.getByRole("button", { name: "AMPM team sign-in" }));
-    expect(screen.getByText("Sign in with your work email and password.")).toBeOnTheScreen();
+    expect(
+      screen.getByText("For the AMPM team. Clients sign in with their mobile."),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText("Work email")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Client sign-in" }));
@@ -213,14 +211,14 @@ describe("AMPM's own client sign-in: the wait before another code", () => {
 
     const waiting = await screen.findByRole("button", { name: "Send a new code in 30 seconds" });
     expect(waiting).toBeDisabled();
-    expect(screen.getByText("Send a new code in 0:30")).toBeOnTheScreen();
+    expect(screen.getByText("Resend 0:30")).toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTime(30_000));
     const ready = screen.getByRole("button", { name: "Send a new code" });
     expect(ready).toBeEnabled();
     await fireEvent.press(ready);
 
-    expect(await screen.findByText("Send a new code in 0:30")).toBeOnTheScreen();
+    expect(await screen.findByText("Resend 0:30")).toBeOnTheScreen();
     expect(api.calls.map((call) => call.path)).toEqual(["/auth/client/code", "/auth/client/code"]);
   });
 });

@@ -28,14 +28,14 @@ function Receipts() {
   if (payments.isPending) {
     return (
       <View testID="payment-history-loading" accessible accessibilityLabel="Loading your payments">
-        <Skeleton className="h-16 w-full rounded-md" />
+        <Skeleton className="h-16 w-full rounded" />
       </View>
     );
   }
   if (payments.isError) {
     return (
       <SectionError
-        title="Couldn't load your payments"
+        title="Couldn’t load your payments"
         error={payments.error}
         onRetry={() => void payments.refetch()}
       />
@@ -53,10 +53,18 @@ function Receipts() {
   );
 }
 
+export interface PaymentHistoryProps {
+  readonly className?: string | undefined;
+  /** Nothing at all, until there is a receipt: where the receipts are not what the page is about. */
+  readonly hidesWhenEmpty?: boolean | undefined;
+}
+
 /** The client's own payment history (CP-11, D-217): the receipts AMPM shows them, newest first. */
-export function PaymentHistory({ className }: { readonly className?: string | undefined }) {
+export function PaymentHistory({ className, hidesWhenEmpty = false }: PaymentHistoryProps) {
+  const payments = usePortalPayments();
+  if (hidesWhenEmpty && (payments.data?.items.length ?? 0) === 0) return null;
   return (
-    <Card className={className} testID="payment-history">
+    <Card tone="paper" className={className} testID="payment-history">
       <Stack gap={4}>
         <Text variant="heading">Payments</Text>
         <Receipts />

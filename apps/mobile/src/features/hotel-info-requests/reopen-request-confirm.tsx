@@ -30,12 +30,12 @@ export function ReopenRequestConfirm({
       { requestId },
       {
         onSuccess: () => {
-          toast.show({ title: `${reference} reopened`, tone: "success" });
+          toast.show({ title: `${reference} is open again`, tone: "success" });
           onClose();
         },
         onError: (refused) =>
           toast.show({
-            title: refusalOf(refused, "Could not reopen the request").message,
+            title: refusalOf(refused, "Could not open it again").message,
             tone: "danger",
           }),
       },
@@ -45,9 +45,9 @@ export function ReopenRequestConfirm({
     <ConfirmSheet
       open={open}
       onClose={onClose}
-      title={`Reopen ${reference}?`}
-      description="The hotel's form unlocks so they can revise their answers and submit again. The merged record stays until they resubmit."
-      confirmLabel="Reopen"
+      title="Open this form again?"
+      description="The hotel can change its answers and send it back again. Our own details stay as they are until then."
+      confirmLabel="Open it again"
       loading={reopen.isPending}
       onConfirm={confirm}
       testID="reopen-request"

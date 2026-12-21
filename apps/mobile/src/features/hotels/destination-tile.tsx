@@ -1,7 +1,10 @@
-import type { DestinationBrowseItem } from "@ampm/core";
-import { Card, Icon, PhotoPlaceholder, Row, Stack, Text } from "@ampm/ui";
+import { View } from "react-native";
 
-import { destinationBrowseSubtitle, hotelCountLabel } from "./hotels.format";
+import type { DestinationBrowseItem } from "@ampm/core";
+import { Card, PhotoPlaceholder, Row, Text, sceneFor } from "@ampm/ui";
+
+import { hotelCountLabel } from "./hotels.format";
+import { placeRegion } from "./places.format";
 
 export interface DestinationTileProps {
   readonly item: DestinationBrowseItem;
@@ -9,36 +12,38 @@ export interface DestinationTileProps {
 }
 
 /**
- * A destination as a desktop tile, in D3's tile pattern: a glass card padded 10 around a 192 photo well
- * (destinations carry no photo yet, so it is the striped stand-in), then the name in Gilda, the region,
- * and the hotel count over a hairline. The whole tile opens the destination's hotels.
+ * A place on the places page (Portal-Places): its picture on a paper card, its name, how many hotels it
+ * has and where it is. The whole card opens the place. The home draws a smaller night card (`PlaceCard`).
  *
  *   <DestinationTile item={udaipur} onPress={() => open(udaipur)} />
  */
 export function DestinationTile({ item, onPress }: DestinationTileProps) {
-  const where = item.region ?? item.state;
+  const hotels = hotelCountLabel(item.hotelCount, false);
+  const region = placeRegion(item);
   return (
     <Card
+      tone="paper"
       padding="none"
       onPress={onPress}
-      accessibilityLabel={`${item.name}, ${destinationBrowseSubtitle(item)}`}
-      className="grow p-2.5 lg:rounded-2xl"
+      accessibilityLabel={[item.name, hotels, region].filter(Boolean).join(", ")}
+      className="grow rounded-3xl"
     >
-      <PhotoPlaceholder label={`Destination photo · ${item.name}`} className="h-48 w-full" />
-      <Stack gap={2.5} className="px-3 pb-2.5 pt-4.5">
-        <Text variant="heading" numberOfLines={1}>
-          {item.name}
-        </Text>
-        {where ? (
-          <Text variant="bodySmall" tone="muted" numberOfLines={1}>
-            {where}
+      <PhotoPlaceholder
+        scene={sceneFor(item.name)}
+        place={item.name}
+        className="h-40 w-full rounded-none md:h-52"
+      />
+      <View className="gap-1 px-5.5 pb-5 pt-4">
+        <Row gap={2.5} align="center">
+          <Text variant="heading" numberOfLines={1} className="flex-1 md:text-3xl">
+            {item.name}
           </Text>
-        ) : null}
-        <Row justify="between" align="center" className="border-t border-primary/12 pt-2.5">
-          <Text variant="data">{hotelCountLabel(item.hotelCount, false)}</Text>
-          <Icon name="arrow-right" tone="muted" />
+          <Text weight="bold" tone="muted" className="text-md">
+            {hotels}
+          </Text>
         </Row>
-      </Stack>
+        {region ? <Text weight="semibold">{region}</Text> : null}
+      </View>
     </Card>
   );
 }

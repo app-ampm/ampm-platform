@@ -23,7 +23,7 @@ function useRequestChanges(
     setError(undefined);
   });
   const onError = (refused: unknown): void => {
-    const { message } = refusalOf(refused, "Could not request changes");
+    const { message } = refusalOf(refused, "Could not ask for changes");
     setError(message);
     toast.show({ title: message, tone: "danger" });
   };
@@ -35,7 +35,7 @@ function useRequestChanges(
       { requestId, body: { note: note.trim() } },
       {
         onSuccess: () => {
-          toast.show({ title: `Changes requested on ${reference}`, tone: "success" });
+          toast.show({ title: "The hotel is asked for changes", tone: "success" });
           onClose();
         },
         onError,
@@ -74,9 +74,9 @@ export function RequestChangesSheet({
     <ConfirmSheet
       open={open}
       onClose={onClose}
-      title={`Request changes on ${reference}?`}
-      description="The hotel's form unlocks and they are emailed that changes were requested. They read your note in the form."
-      confirmLabel="Request changes"
+      title="Ask for changes?"
+      description="The form opens for the hotel again and we email them. They read your note in the form."
+      confirmLabel="Ask for changes"
       loading={state.pending}
       onConfirm={state.confirm}
       testID="request-changes"

@@ -103,7 +103,7 @@ function objectText(value: Readonly<Record<string, unknown>>): string {
   }
   if ("name" in value && "sizeBytes" in value) return String(value["name"]);
   const parts = Object.values(value).filter((part) => part !== null && part !== undefined);
-  return parts.length === 0 ? COPY.empty : parts.map((part) => mergeValueText(part)).join(" · ");
+  return parts.length === 0 ? COPY.empty : parts.map((part) => mergeValueText(part)).join(", ");
 }
 
 /** A room's or venue's values as one line, its name (the title) and description (edited apart) left out. */
@@ -115,7 +115,7 @@ function rowSideText(value: Readonly<Record<string, unknown>>): string {
       const text = mergeValueText(part);
       return /(Sqm|Sqft|M)$/.test(key) ? `${text} ${label}` : `${label} ${text}`;
     });
-  return parts.length === 0 ? COPY.empty : parts.join(" · ");
+  return parts.length === 0 ? COPY.empty : parts.join(", ");
 }
 
 /**
@@ -141,7 +141,7 @@ export function mergeValueText(value: unknown): string {
  * `mergeValueText` reads it.
  *
  * @example
- * mergeSideText(roomItem, roomItem.incoming); // "Rooms 10 · Size 450 sq ft"
+ * mergeSideText(roomItem, roomItem.incoming); // "Rooms 10, Size 450 sq ft"
  */
 export function mergeSideText(item: HotelMergeItem, value: unknown): string {
   if (!isRowItem(item) || value === null || typeof value !== "object" || Array.isArray(value)) {

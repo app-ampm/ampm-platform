@@ -6,7 +6,6 @@ import { ActivityComposer } from "./activity-composer";
 import {
   detailFixture,
   ENQUIRY_ID,
-  enquiryFixture,
   eventFixture,
   failure,
   hotelTeamMeFixture,
@@ -18,7 +17,6 @@ import {
 } from "./consultancy-admin.test-utils";
 
 const EVENTS = `POST /consultancy-admin/enquiries/${ENQUIRY_ID}/events`;
-const ENQUIRY = `PATCH /consultancy-admin/enquiries/${ENQUIRY_ID}`;
 const RATE = "Free, net rate 18,000";
 const NEWS = "Your dates are free.";
 
@@ -31,7 +29,6 @@ async function renderComposer(
   const answers = {
     "GET /me": () => ok(me),
     [EVENTS]: () => ok(eventFixture({ eventType: "hotel_response", internalOnly: true })),
-    [ENQUIRY]: () => ok(enquiryFixture()),
     ...routes,
   };
   await renderWithApi(
@@ -92,7 +89,7 @@ describe("ActivityComposer: a hotel's reply", () => {
     expect(screen.getByTestId("activity-client-words")).toHaveDisplayValue("");
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     // Changing back finds what was typed.
-    await press("Hotel's reply");
+    await press("Hotel’s reply");
     expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue(RATE);
   });
 
@@ -103,34 +100,6 @@ describe("ActivityComposer: a hotel's reply", () => {
     await press("Save");
     await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
     expect(screen.getByTestId("activity-team-words")).toHaveDisplayValue(RATE);
-  });
-});
-
-describe("ActivityComposer: the internal note", () => {
-  it("writes the first note", async () => {
-    const sent = await renderComposer();
-    await press("Add an internal note");
-    await type("internal-note-text", " GM away until Monday ");
-    await press("Save note");
-    expect(await screen.findByText("Internal note saved")).toBeOnTheScreen();
-    expect(writes(sent)).toEqual([{ notesInternal: "GM away until Monday" }]);
-  });
-
-  it("changes a note, and an empty box removes it", async () => {
-    const sent = await renderComposer({ notesInternal: "GM away" });
-    await press("Edit the internal note");
-    expect(screen.getByTestId("internal-note-text")).toHaveDisplayValue("GM away");
-    expect(screen.getByRole("button", { name: "Save note" })).toBeDisabled();
-    await type("internal-note-text", "");
-    await press("Remove note");
-    expect(await screen.findByText("Internal note removed")).toBeOnTheScreen();
-    expect(writes(sent)).toEqual([{ notesInternal: null }]);
-  });
-
-  it("offers no note to someone the server does not send it to", async () => {
-    await renderComposer({ notesInternal: undefined });
-    expect(await screen.findByRole("button", { name: "Add to activity" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /internal note/ })).toBeNull();
   });
 });
 

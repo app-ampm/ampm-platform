@@ -1,4 +1,12 @@
-import { billingTypeLabel, entitlementModuleLabel, type MeResponse } from "@ampm/core";
+import {
+  billingTypeLabel,
+  entitlementModuleLabel,
+  formatShortDay,
+  type BillingType,
+  type EntitlementModule,
+  type MeResponse,
+} from "@ampm/core";
+import type { IconName } from "@ampm/ui";
 
 /** The first word of the principal's name for the "Hello, Ananya" eyebrow; null when the name is blank. */
 export function firstName(name: string): string | null {
@@ -30,15 +38,46 @@ export function hasHotelAssistance(me: MeResponse): boolean {
   return me.entitlements.modules.includes("hotel_assistance");
 }
 
-/** What a plan module is called on the plan card's "included" list (one copy, in @ampm/core). */
-export const moduleLabel = entitlementModuleLabel;
+/** What a client gets from a plan's module, in a sentence; the rest go by their own names. */
+const PROMISE: Partial<Record<EntitlementModule, { icon: IconName; text: string }>> = {
+  hotel_discovery: { icon: "hotel", text: "Every hotel, with the date we checked its rates" },
+  saved_hotels: { icon: "columns", text: "Save and compare the ones you like" },
+  hotel_assistance: { icon: "calendar-check", text: "We check your dates with the hotel" },
+  live_chat: { icon: "message", text: "Ask our hotel team anything" },
+};
 
-/** The plan's billing as its chip reads it ("One-time"). */
-export const billingLabel = billingTypeLabel;
+/** One line of what a plan includes. */
+export function planPromise(module: EntitlementModule): { icon: IconName; text: string } {
+  return PROMISE[module] ?? { icon: "check", text: entitlementModuleLabel(module) };
+}
 
-/** A plan's term as the card states it ("30 days from payment"). */
-export function termLabel(days: number): string {
-  return days === 1 ? "1 day from payment" : `${days} days from payment`;
+/** The plan's billing as its chip reads it: "One time". */
+export function billingLabel(billing: BillingType): string {
+  return billing === "one_time" ? "One time" : billingTypeLabel(billing);
+}
+
+/** A plan's length as people say it: "a month" for its 28 to 31 days, "a year", else "10 days". */
+export function termWords(days: number): string {
+  if (days >= 28 && days <= 31) return "a month";
+  if (days === 365 || days === 366) return "a year";
+  return days === 1 ? "a day" : `${days} days`;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * When a plan bought now would run: "Open from today, 6 Nov, to 5 Dec.", or, bought before the running
+ * one ends, "Starts 6 Dec, when this one ends, and runs to 5 Jan."
+ */
+export function termSpan(days: number, now: Date, startsAfter?: string | null): string {
+  const waits = startsAfter ? Date.parse(startsAfter) > now.getTime() : false;
+  const start = waits && startsAfter ? new Date(startsAfter) : now;
+  const end = new Date(start.getTime() + days * DAY_MS).toISOString();
+  const from = formatShortDay(start.toISOString(), now);
+  const to = formatShortDay(end, now);
+  return waits
+    ? `Starts ${from}, when this one ends, and runs to ${to}.`
+    : `Open from today, ${from}, to ${to}.`;
 }
 
 /**

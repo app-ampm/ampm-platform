@@ -51,13 +51,13 @@ export function validateBookingTerms(draft: BookingTermsDraft): BookingTermsErro
       min: 0,
       max: 10_000,
       places: 0,
-      message: "Minimum rooms is a whole number, from 0 to 10,000",
+      message: "Fewest rooms is a whole number, from 0 to 10,000",
     }),
     minNights: numberRuleError(draft.minNights, {
       min: 1,
       max: 60,
       places: 0,
-      message: "Minimum nights is a whole number, from 1 to 60",
+      message: "Fewest nights is a whole number, from 1 to 60",
     }),
   };
 }

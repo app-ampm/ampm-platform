@@ -53,7 +53,7 @@ describe("RoomEditSheet", () => {
     await fireEvent.changeText(screen.getByTestId("room-count"), "8");
     await fireEvent.changeText(screen.getByTestId("room-facilities"), "wifi, minibar\nBalcony");
     await fireEvent.press(screen.getByTestId("room-edit-submit"));
-    expect(await screen.findByText("Room category added")).toBeOnTheScreen();
+    expect(await screen.findByText("Room added")).toBeOnTheScreen();
     expect(captured.created).toMatchObject({
       name: "Synthetic Garden Suite",
       unitType: "suite",
@@ -75,7 +75,7 @@ describe("RoomEditSheet", () => {
     expect(screen.getByTestId("room-size")).toBeDisabled();
     expect(screen.getByText("Worked out from sq ft")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("room-edit-submit"));
-    expect(await screen.findByText("Room category added")).toBeOnTheScreen();
+    expect(await screen.findByText("Room added")).toBeOnTheScreen();
     expect(captured.created).toMatchObject({ sizeSqm: 60, sizeSqft: 650 });
   });
 
@@ -89,15 +89,15 @@ describe("RoomEditSheet", () => {
     expect(screen.queryByText("Worked out from sq ft")).toBeNull();
   });
 
-  it("blocks a save with no name or a max occupancy of 0, naming the first in a toast", async () => {
+  it("blocks a save with no name or a most guests of 0, naming the first in a toast", async () => {
     const captured: Captured = {};
     await renderNew(captured);
     await fireEvent.changeText(await screen.findByTestId("room-occupancy"), "0");
     await fireEvent.press(screen.getByTestId("room-edit-submit"));
     expect(await screen.findByText("Check the highlighted fields")).toBeOnTheScreen();
-    expect(screen.getByText("Name: Give the room category a name")).toBeOnTheScreen();
-    expect(screen.getByText("Give the room category a name")).toBeOnTheScreen();
-    expect(screen.getByText("Max occupancy is a whole number from 1 to 100")).toBeOnTheScreen();
+    expect(screen.getByText("Name: Give the room a name")).toBeOnTheScreen();
+    expect(screen.getByText("Give the room a name")).toBeOnTheScreen();
+    expect(screen.getByText("Most guests is a whole number from 1 to 100")).toBeOnTheScreen();
     expect(captured.created).toBeUndefined();
   });
 
@@ -116,7 +116,7 @@ describe("RoomEditSheet", () => {
     expect(captured.created).toBeUndefined();
   });
 
-  it("edits a room category: seeds from it and sends only the change", async () => {
+  it("edits a kind of room: seeds from it and sends only the change", async () => {
     const captured: Captured = {};
     await renderWithApi(
       <RoomEditSheet hotelId={HOTEL_ID} open room={roomCategoryViewFixture()} onClose={noop} />,
@@ -127,7 +127,7 @@ describe("RoomEditSheet", () => {
     expect(screen.getByTestId("room-unit-type-unset")).toBeChecked();
     await fireEvent.changeText(screen.getByTestId("room-count"), "25");
     await fireEvent.press(screen.getByTestId("room-edit-submit"));
-    expect(await screen.findByText("Room category updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Room saved")).toBeOnTheScreen();
     expect(captured.updated).toEqual({ roomCount: 25 });
   });
 });

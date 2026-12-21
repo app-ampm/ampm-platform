@@ -49,6 +49,28 @@ export const stories = defineStories({
       render: () => <Stepper steps={REQUEST} current={1} />,
     },
     {
+      name: "Inline: setting up an account",
+      render: () => (
+        <Stepper
+          orientation="inline"
+          current={1}
+          steps={[
+            { key: "password", label: "Password" },
+            { key: "phone", label: "Phone" },
+            { key: "codes", label: "Spare codes" },
+          ]}
+        />
+      ),
+    },
+    {
+      name: "Bars: an enquiry on its card in a list",
+      render: () => <Stepper orientation="bars" steps={ENQUIRY} current={2} />,
+    },
+    {
+      name: "Bars without names, for more steps than a phone has room for",
+      render: () => <Stepper orientation="bars" steps={ENQUIRY} current={2} hasLabels={false} />,
+    },
+    {
       name: "Vertical: booking milestones",
       render: () => <Stepper steps={MILESTONES} current={2} orientation="vertical" />,
     },

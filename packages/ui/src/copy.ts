@@ -9,7 +9,7 @@ export const uiCopy = {
   dismiss: "Dismiss",
   retry: "Try again",
   loadMore: "Load more",
-  loadMoreRetry: "Couldn't load more — tap to retry",
+  loadMoreRetry: "Couldn't load more. Tap to try again",
   required: "required",
   callout: {
     indicative: "Indicative",
@@ -24,24 +24,25 @@ export const uiCopy = {
     danger: "Something needs attention",
   },
   offline: {
-    title: "You are offline",
-    description:
-      "What you see may be out of date. Changes you make are kept and sent when you are back online.",
+    title: "No signal",
+    description: "This opens as soon as you're back online.",
   },
   error: {
-    title: "Something went wrong",
-    description: "Please try again. If it keeps happening, tell the AMPM team.",
+    title: "We couldn’t load this",
+    description: "It's us, not you. Try again, and tell the AMPM team if it keeps happening.",
   },
-  // Peacock Night components. Each component owns its section; strings are fallbacks for props.
+  // Each component owns its section; strings are fallbacks for props.
   offlineBanner: {
-    title: "Offline",
-    queued: (count: number) => (count === 1 ? "1 update queued" : `${count} updates queued`),
-    description: "They sync when signal returns.",
+    title: "No signal",
+    // What is safe comes first; the title is spoken before it.
+    queued: (count: number) =>
+      count === 1 ? "1 update saved on this phone" : `${count} updates saved on this phone`,
+    description: "They send themselves when you're back online.",
     // With nothing queued yet, "They" has nothing to refer to.
-    idleDescription: "Changes you make sync when signal returns.",
+    idleDescription: "What you do is saved on this phone and sent when you're back online.",
   },
   internalPanel: {
-    label: "Internal · never sent to clients",
+    label: "Only the team sees this",
   },
   screenHeader: {
     back: "Back",
@@ -66,6 +67,10 @@ export const uiCopy = {
     expand: "Expand navigation",
     badge: (count: number) => `${count} waiting`,
   },
+  link: {
+    // Spoken after an external link's words.
+    external: "Opens in your browser",
+  },
   otp: {
     // One labelled field: the cells are drawn for sight and hidden from screen readers.
     label: "Verification code",
@@ -80,7 +85,11 @@ export const uiCopy = {
     steps: (filled: number, total: number) => `${filled} of ${total}`,
   },
   photo: {
-    placeholder: "Photo",
+    // A drawing stands for the place, never for a hotel.
+    illustration: (place: string) => `Illustration of ${place}`,
+  },
+  garland: {
+    count: (done: number, steps: number) => `${done} of ${steps} done`,
   },
   moneyText: {
     // Spoken form of "₹16,000–24,000": screen readers read an en dash inconsistently.
@@ -97,13 +106,10 @@ export const uiCopy = {
     cappedSpoken: (max: number) => `More than ${max}`,
   },
   filterChip: {
-    withCount: (label: string, count: number) => `${label} · ${count}`,
     spokenWithCount: (label: string, count: number) => `${label}, ${count}`,
   },
   segmentedControl: {
-    // "Waiting · 4" (P7, C4); screen readers hear "Waiting, 4" instead of the middle dot.
-    withBadge: (label: string, badge: number | string) => `${label} · ${badge}`,
-    spokenWithBadge: (label: string, badge: number | string) => `${label}, ${badge}`,
+    withBadge: (label: string, badge: number | string) => `${label}, ${badge}`,
     // The arrow at an end of a scrolling strip.
     arrow: { start: "Earlier tabs", end: "More tabs" },
   },

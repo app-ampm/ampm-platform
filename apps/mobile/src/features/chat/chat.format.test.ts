@@ -1,7 +1,11 @@
-import type { ChatMessageView, ConversationView } from "@ampm/core";
+import type { ChatMessageView } from "@ampm/core";
 
+import { conversation } from "./chat.fixtures";
 import {
-  conversationChip,
+  answeringName,
+  composerPlaceholder,
+  conversationState,
+  lastActivity,
   lastMessageLine,
   messageMeta,
   spokenSender,
@@ -22,23 +26,39 @@ const message = (overrides: Partial<ChatMessageView>): ChatMessageView => ({
 
 describe("chat.format", () => {
   it("names a conversation's state as the client reads it", () => {
-    expect(conversationChip("waiting_on_client")).toEqual({
-      label: "AMPM replied",
-      tone: "warning",
-    });
-    expect(conversationChip("open").label).toBe("Waiting for AMPM");
-    expect(conversationChip("closed").label).toBe("Closed");
+    expect(conversationState("waiting_on_client")).toBe("AMPM replied");
+    expect(conversationState("open")).toBe("Waiting for AMPM");
+    expect(conversationState("closed")).toBe("Closed");
+  });
+
+  it("names whoever answers, or AMPM until someone has taken it", () => {
+    const untaken = conversation({ assignee: null });
+    expect(answeringName(conversation())).toBe("Ritu Kapoor");
+    expect(answeringName(untaken)).toBe("AMPM");
+    expect(answeringName(undefined)).toBe("AMPM");
+    expect(composerPlaceholder(conversation(), false)).toBe("Message Ritu");
+    expect(composerPlaceholder(untaken, false)).toBe("Message AMPM");
+    expect(composerPlaceholder(conversation(), true)).toBe("Write a message");
   });
 
   it("writes who said a message and when, and whether AMPM read the client's own", () => {
-    expect(messageMeta(message({}))).toBe("Ritu · 11:47");
-    expect(messageMeta(message({ mine: true, senderType: "client" }))).toBe("11:47 · Sent");
-    expect(messageMeta(message({ mine: true, readAt: new Date().toISOString() }))).toBe(
-      "11:47 · Read",
-    );
-    expect(messageMeta(message({ senderType: "system", senderName: null }))).toBe("AMPM · 11:47");
+    const mine = message({ mine: true, senderType: "client", senderName: "Ananya Mehra" });
+    const read = { ...mine, readAt: new Date().toISOString() };
+    expect(messageMeta(message({}))).toBe("Ritu, 11:47");
+    expect(messageMeta(mine)).toBe("Sent, 11:47");
+    expect(messageMeta(read)).toBe("Read, 11:47");
+    expect(messageMeta(message({ senderType: "system", senderName: null }))).toBe("AMPM, 11:47");
     expect(spokenSender(message({ mine: true }))).toBe("You said");
     expect(spokenSender(message({}))).toBe("Ritu said");
+  });
+
+  it("names the writer among AMPM's own, since several of them may answer", () => {
+    const own = message({ mine: true });
+    expect(messageMeta(own, true)).toBe("Ritu, 11:47, sent");
+    expect(messageMeta({ ...own, readAt: new Date().toISOString() }, true)).toBe(
+      "Ritu, 11:47, read",
+    );
+    expect(spokenSender(own, true)).toBe("Ritu said");
   });
 
   it("puts the thread oldest first, by day", () => {
@@ -52,11 +72,23 @@ describe("chat.format", () => {
   });
 
   it("says who wrote last on the list row", () => {
-    const base = { assignee: { id: "u", name: "Ritu Kapoor" } } as ConversationView;
     const last = { body: "Saturday works.", createdAt: "", senderType: "staff" as const };
-    expect(lastMessageLine({ ...base, lastMessage: last })).toBe("Ritu: Saturday works.");
-    expect(lastMessageLine({ ...base, lastMessage: { ...last, senderType: "client" } })).toBe(
+    expect(lastMessageLine(conversation({ lastMessage: last }))).toBe("Ritu: Saturday works.");
+    expect(lastMessageLine(conversation({ lastMessage: { ...last, senderType: "client" } }))).toBe(
       "You: Saturday works.",
     );
+    expect(lastMessageLine(conversation({ lastMessage: null }))).toBe("");
+  });
+
+  it("says when it last moved: the time today, then the day", () => {
+    const now = new Date(2027, 1, 12, 15, 0);
+    const at = (day: number, hour: number) =>
+      lastActivity(
+        conversation({ lastMessageAt: new Date(2027, 1, day, hour, 5).toISOString() }),
+        now,
+      );
+    expect(at(12, 9)).toBe("09:05");
+    expect(at(11, 20)).toBe("Yesterday");
+    expect(at(3, 9)).toBe("3 Feb");
   });
 });

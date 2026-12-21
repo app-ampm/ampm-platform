@@ -1,7 +1,7 @@
 import { Text, useAnnounce } from "@ampm/ui";
 
 /**
- * An error that answers an action, in gold under it (Peacock Night has no red). A polite alert, as the
+ * An error that answers an action, under it, in the alert colour. A polite alert, as the
  * fields' own error lines are: the live region speaks on Android, role alert on the web, and VoiceOver
  * hears it through `useAnnounce`, since neither speaks on iOS.
  *
@@ -13,7 +13,7 @@ export function InlineAlert({ text }: { readonly text: string | undefined }) {
   return (
     <Text
       variant="bodySmall"
-      tone="brand"
+      tone="alert"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >

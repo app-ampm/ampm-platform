@@ -56,11 +56,12 @@ describe("signed in", () => {
   it("shows AMPM's label and note, the status as a word, your details, and Sign out", () => {
     const html = decoded(signedIn());
     expect(html).toMatch(/<h1 [^>]*>Seasonal refresh 2027<\/h1>/);
-    expect(html).toContain("Signed in as Asha Rao");
     expect(html).toContain("A note from AMPM");
     expect(html).toContain("Please add the new banquet hall.");
-    expect(html).toMatch(/Status<\/span><span class="[^"]*"><span class="[^"]*">Open<\/span>/);
-    expect(html).toContain("Asha Rao · General Manager");
+    expect(html).toMatch(
+      /Status <\/span><span class="[^"]*">(<svg.*?<\/svg>)?<span class="[^"]*">Open<\/span>/,
+    );
+    expect(html).toContain("Asha Rao, General Manager");
     expect(buttonsIn(html)).toEqual(["Edit your details", "Sign out"]);
   });
 
@@ -164,9 +165,7 @@ describe("HF-08, Link not active", () => {
 
   it("says the link is not active, with AMPM's help contact", () => {
     const html = gone(null);
-    expect(html).toMatch(
-      /<h1 [^>]*>This link <span class="text-brand">isn't active\.<\/span><\/h1>/,
-    );
+    expect(html).toMatch(/<h1 [^>]*>This link isn’t active<\/h1>/);
     expect(html).toContain(HOTEL_FORM_COPY.gone.body);
     expect(html).toContain("Contact AMPM");
     expect(html).toContain(HELP);
@@ -209,7 +208,7 @@ describe("the form's frame", () => {
 
   it("draws the wordmark as plain text, the step in main, and no navigation or chat pill", () => {
     expect(html).toMatch(/^<a href="#main"/);
-    expect(html).toMatch(/<p class="[^"]*font-display[^"]*">AMPM<\/p>/);
+    expect(html).toMatch(/<p class="[^"]*font-quote[^"]*">AMPM<\/p>/);
     expect(html).toMatch(/<main id="main"[^>]*><div[^>]*><p>Step<\/p><\/div><\/main>/);
     expect(html).not.toContain("<nav");
     expect(html).not.toContain('href="/contact#chat"');

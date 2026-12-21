@@ -9,10 +9,13 @@ import {
   draftFromProposal,
   EMPTY_TOTALS,
   emptyLine,
+  hasWritten,
+  isDraftChanged,
   lineToInput,
   proposalRequest,
   proposalUpdateRequest,
   quantityError,
+  sendChecks,
   type LineDraft,
 } from "./proposal-draft";
 
@@ -169,5 +172,60 @@ describe("proposalUpdateRequest", () => {
     expect(proposalUpdateRequest({ ...totals, clientTotal: "" }, [], true)).toBeNull();
     expect(proposalUpdateRequest({ ...totals, internalTotal: "" }, [], true)).toBeNull();
     expect(proposalUpdateRequest(totals, [emptyLine(0)], true)).toBeNull();
+  });
+});
+
+describe("isDraftChanged", () => {
+  const saved = proposalFixture();
+  const kept = draftFromProposal(saved);
+
+  it("reads amounts, not their text: the saved figure retyped with commas is no change", () => {
+    expect(isDraftChanged(saved, kept, true)).toBe(false);
+    const retyped = { ...kept, totals: { ...kept.totals, clientTotal: "18,50,000" } };
+    expect(isDraftChanged(saved, retyped, true)).toBe(false);
+  });
+
+  it("sees a new figure, a line gone and a field that will not parse", () => {
+    const totals = (clientTotal: string) => ({ ...kept, totals: { ...kept.totals, clientTotal } });
+    expect(isDraftChanged(saved, totals("1900000"), true)).toBe(true);
+    expect(isDraftChanged(saved, totals(""), true)).toBe(true);
+    expect(isDraftChanged(saved, { ...kept, lines: kept.lines.slice(1) }, true)).toBe(true);
+  });
+
+  it("does not ask a reader without the internal amounts for the one they never saw", () => {
+    const withheld = proposalWithoutGrant();
+    expect(isDraftChanged(withheld, draftFromProposal(withheld), false)).toBe(false);
+  });
+});
+
+describe("hasWritten", () => {
+  it("is false on an untouched page, true once anything is on it", () => {
+    expect(hasWritten({ totals: EMPTY_TOTALS, lines: [] })).toBe(false);
+    expect(hasWritten({ totals: { ...EMPTY_TOTALS, validUntil: " " }, lines: [] })).toBe(false);
+    expect(hasWritten({ totals: { ...EMPTY_TOTALS, clientTotal: "1" }, lines: [] })).toBe(true);
+    expect(hasWritten({ totals: EMPTY_TOTALS, lines: [emptyLine(0)] })).toBe(true);
+  });
+});
+
+describe("sendChecks", () => {
+  const done = (...args: Parameters<typeof sendChecks>) =>
+    sendChecks(...args)
+      .filter((check) => check.isDone)
+      .map((check) => check.key);
+  const totals = { clientTotal: "7,20,000", internalTotal: "", validUntil: "2099-01-31" };
+
+  it("ticks what is in place, the sum against the total the client is asked for", () => {
+    expect(done({ totals, lines: [line()] }, true)).toEqual([
+      "prices",
+      "sum",
+      "validity",
+      "document",
+    ]);
+    const short = { ...totals, clientTotal: "8,00,000" };
+    expect(done({ totals: short, lines: [line()] }, true)).not.toContain("sum");
+  });
+
+  it("ticks nothing on an empty proposal, not even a sum of no lines", () => {
+    expect(done({ totals: EMPTY_TOTALS, lines: [] }, false)).toEqual([]);
   });
 });

@@ -90,7 +90,8 @@ describe("repeatable fieldsets, as the server sends them", () => {
     expect(html).toMatch(/<fieldset id="rooms"[^>]*><legend[^>]*>Room categories<\/legend>/);
     expect(html).toMatch(
       new RegExp(
-        `<fieldset id="${rowFieldsetId("rooms", "r1")}"[^>]*><legend[^>]*>Deluxe</legend>`,
+        // The name in spans of its own, so a picture may stand before it; nothing else in the legend.
+        `<fieldset id="${rowFieldsetId("rooms", "r1")}"[^>]*><legend[^>]*>(?:<span[^>]*>)*Deluxe(?:</span>)*</legend>`,
       ),
     );
     expect(html).toContain('<p id="rooms-help"');

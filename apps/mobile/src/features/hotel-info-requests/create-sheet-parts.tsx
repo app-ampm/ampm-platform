@@ -27,7 +27,7 @@ export function CreateSheetFooter<D extends RequestDraft>({
   }
   return (
     <Button fullWidth loading={sheet.pending} onPress={sheet.submit} testID={`${testID}-submit`}>
-      Create request
+      Make the form
     </Button>
   );
 }
@@ -52,9 +52,7 @@ export function CreateSheetForm({
       <Text variant="bodySmall" tone="body">
         {intro}
       </Text>
-      {refusal ? (
-        <Callout kind="danger" title={refusal} blur={false} testID="request-refusal" />
-      ) : null}
+      {refusal ? <Callout kind="danger" title={refusal} testID="request-refusal" /> : null}
       {children}
     </Stack>
   );

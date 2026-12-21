@@ -1,46 +1,42 @@
 import type { SavedHotelView } from "@ampm/core";
 import { Button, Row } from "@ampm/ui";
 
-import type { SavedHotelRemoval } from "./use-saved-hotel-controls";
+import { useSavedHotelRemoval } from "./use-saved-hotel-controls";
 
 export interface SavedHotelActionsProps {
   readonly item: SavedHotelView;
-  readonly removal: SavedHotelRemoval;
   /** Opens the screen's note sheet for this entry. */
   readonly onEditNote: () => void;
-  /** `icons` beside a phone row; `labelled` under a desktop column, where the words fit. */
-  readonly variant: "icons" | "labelled";
 }
 
 /**
- * A shortlist entry's note and remove buttons, kept BESIDE the pressable hotel and never inside it. Each
- * spoken name carries the hotel, so a list of them stays unambiguous (WCAG 2.4.4), and starts with the
- * visible words when they show (2.5.3).
+ * A saved hotel's note and remove buttons. Each spoken name carries the hotel, so a list of them stays
+ * unambiguous (WCAG 2.4.4), and starts with the visible words (2.5.3).
  */
-export function SavedHotelActions({ item, removal, onEditNote, variant }: SavedHotelActionsProps) {
+export function SavedHotelActions({ item, onEditNote }: SavedHotelActionsProps) {
   const { hotel } = item;
-  const labelled = variant === "labelled";
+  const removal = useSavedHotelRemoval(item);
   const noteWords = item.note ? "Edit note" : "Add a note";
   return (
-    <Row gap={1} align="center" justify={labelled ? "end" : "start"}>
+    <Row gap={2} align="center" wrap>
       <Button
-        variant="ghost"
-        size={labelled ? "sm" : undefined}
+        variant="secondary"
+        size="sm"
         icon="edit"
         onPress={onEditNote}
         accessibilityLabel={`${noteWords} for ${hotel.name}`}
       >
-        {labelled ? noteWords : undefined}
+        {noteWords}
       </Button>
       <Button
         variant="ghost"
-        size={labelled ? "sm" : undefined}
+        size="sm"
         icon="x"
         loading={removal.removing}
         onPress={removal.remove}
-        accessibilityLabel={`Remove ${hotel.name} from your shortlist`}
+        accessibilityLabel={`Remove ${hotel.name} from your saved hotels`}
       >
-        {labelled ? "Remove" : undefined}
+        Remove
       </Button>
     </Row>
   );

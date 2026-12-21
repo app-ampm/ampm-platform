@@ -4,6 +4,7 @@ export interface RouterStub {
   readonly push: (href: unknown) => void;
   readonly replace?: ((href: unknown) => void) | undefined;
   readonly back?: (() => void) | undefined;
+  readonly dismissTo?: ((href: unknown) => void) | undefined;
 }
 
 interface StubLinkProps {

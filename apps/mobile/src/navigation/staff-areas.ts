@@ -1,30 +1,41 @@
-import { staffAccessFor, type StaffAccessSource } from "@ampm/api-client";
+import type { Href } from "expo-router";
+
+import { staffAccessFor, type StaffAccess, type StaffAccessSource } from "@ampm/api-client";
 import type { Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
+
+import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
 
 import { isOnRoute } from "./routes";
 import { showsTrialScreens } from "./trial-screens";
 
 export type StaffAreaKey =
-  "home" | "leads" | "enquiries" | "chat" | "tasks" | "hotels" | "finance" | "admin" | "settings";
+  "home" | "chat" | "enquiries" | "leads" | "hotels" | "tasks" | "finance" | "settings";
 
 /** The routes of the staff workspace's areas: each is the area's top-level screen. */
 export type StaffAreaPath =
   | "/home"
-  | "/leads"
-  | "/enquiries"
   | "/chat"
-  | "/field-notes"
+  | "/enquiries"
+  | "/leads"
   | "/hotels-admin"
+  | "/field-notes"
   | "/finance"
-  | "/admin"
   | "/account";
+
+/** A page inside an area: the menu lists it under the area while the area is open. */
+export interface StaffPage {
+  readonly label: string;
+  readonly href: Extract<Href, string>;
+  /** The key a role must grant to see the page; `null` for everyone who has the area. */
+  readonly permission: string | null;
+}
 
 export interface StaffArea {
   readonly key: StaffAreaKey;
-  /** The rail's name for the area (the T artboards). */
+  /** The menu's name for the area. */
   readonly label: string;
-  /** The phone tab's short name (the M artboards). */
+  /** The phone tab's short name. */
   readonly tabLabel: string;
   readonly icon: IconName;
   readonly href: StaffAreaPath;
@@ -35,10 +46,30 @@ export interface StaffArea {
    * (`holdsFor`): Hotel's and Guest Relations' live chat (D-223).
    */
   readonly about?: readonly Subject[] | undefined;
+  readonly pages?: readonly StaffPage[] | undefined;
 }
 
+/** The staff-management key only the Super Admin holds: the admin pages of Settings (TW-90, "Who: SA"). */
+const ADMIN_PERMISSION = "admin.staff_users.update";
+
+/** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
+export const ADMIN_CONSOLE = "/admin";
+
+/** Whether the person runs the platform: the admin pages of Settings. */
+export function hasAdminConsole(me: StaffAccessSource): boolean {
+  return staffAccessFor(me).holds(ADMIN_PERMISSION);
+}
+
+/** What every person has in Settings, then the admin pages for whoever runs the platform. */
+const SETTINGS_PAGES: readonly StaffPage[] = [
+  { label: "Your account", href: "/account", permission: null },
+  { label: "Notifications", href: "/account/notifications", permission: null },
+  ...ADMIN_SECTIONS.map(({ label, href }) => ({ label, href, permission: ADMIN_PERMISSION })),
+];
+
 /**
- * The admin workspace areas that exist today, in the rail's order (docs/design/peacock-night.md §7).
+ * The admin workspace areas that exist today, in the menu's order (docs/design/festival-night.md §8):
+ * what is waiting on AMPM first, then the rest. Weddings, Guests and Vendors join with their modules.
  * Hiding an area is a convenience: the server still refuses what a role may not read.
  */
 export const STAFF_AREAS: readonly StaffArea[] = [
@@ -52,34 +83,69 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     permission: null,
   },
   {
-    key: "leads",
-    label: "Leads & Clients",
-    tabLabel: "Leads",
-    icon: "users",
-    href: "/leads",
-    permission: "crm.leads.read",
-  },
-  {
-    key: "enquiries",
-    label: "Hotel enquiries",
-    tabLabel: "Enquiries",
-    icon: "hotel",
-    href: "/enquiries",
-    permission: "consultancy.enquiries.read",
-  },
-  {
     key: "chat",
-    label: "Live chat",
-    tabLabel: "Chat",
-    icon: "message",
+    label: "Inbox",
+    tabLabel: "Inbox",
+    icon: "messages",
     href: "/chat",
     // TW-98 (D-223): every role the matrix lets read live chat (§5.9 row 259), its topics or not.
     permission: "creative.live_chat_conversations_messages.read",
     about: ["hotel", "guest"],
   },
   {
+    key: "enquiries",
+    label: "Enquiries",
+    tabLabel: "Enquiries",
+    icon: "bell-ring",
+    href: "/enquiries",
+    permission: "consultancy.enquiries.read",
+  },
+  {
+    key: "leads",
+    label: "Leads and clients",
+    tabLabel: "Clients",
+    icon: "contact",
+    href: "/leads",
+    permission: "crm.leads.read",
+    pages: [
+      { label: "Leads", href: "/leads", permission: null },
+      { label: "Client accounts", href: "/leads/accounts", permission: null },
+    ],
+  },
+  {
+    key: "hotels",
+    label: "Hotels",
+    tabLabel: "Hotels",
+    icon: "hotel",
+    href: "/hotels-admin",
+    // The catalogue + photo manager is the Hotel team's and Super Admin's surface (SM may manage media
+    // rights too). Hotel-profile reads reach every role for look-ups, so the area is gated on a
+    // media-management key only those roles hold.
+    permission: "hotels.hotel_media_rights_status.update",
+    pages: [
+      { label: "All hotels", href: "/hotels-admin", permission: null },
+      { label: "Destinations", href: "/hotels-admin/destinations", permission: null },
+      {
+        label: "Rates to check",
+        href: "/hotels-admin/verifications",
+        permission: "hotels.verifications.create",
+      },
+      {
+        label: "Hotel forms",
+        href: "/hotels-admin/requests",
+        permission: "hotels.info_requests.read",
+      },
+      { label: "Import", href: "/hotels-admin/import", permission: null },
+      {
+        label: "Saved by clients",
+        href: "/leads/saved-hotels",
+        permission: "hotels.saved_hotels.read",
+      },
+    ],
+  },
+  {
     key: "tasks",
-    label: "Tasks & Operations",
+    label: "Tasks and operations",
     tabLabel: "Tasks",
     icon: "list-checks",
     href: "/field-notes",
@@ -88,37 +154,27 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     permission: "tasks.incidents.read",
   },
   {
-    key: "hotels",
-    label: "Hotel catalogue",
-    tabLabel: "Hotels",
-    icon: "landmark",
-    href: "/hotels-admin",
-    // The catalogue + photo manager is the Hotel team's and Super Admin's surface (SM may manage media
-    // rights too). Hotel-profile reads reach every role for look-ups, so the area is gated on a
-    // media-management key only those roles hold, as the admin console is on a staff-management key.
-    permission: "hotels.hotel_media_rights_status.update",
-  },
-  {
     key: "finance",
-    label: "Finance & Reports",
+    label: "Finance and reports",
     tabLabel: "Finance",
-    icon: "receipt",
+    icon: "rupee",
     href: "/finance",
     // The area's screen is the subscription status report (permission-matrix §5.16: SA, SM, FA), the
     // read Finance has, where its field-conditioned CRM grants refuse every list (D-127, D-128).
     permission: "reports.subscription_status_payment_history.read",
-  },
-  {
-    key: "admin",
-    label: "Admin console",
-    tabLabel: "Admin",
-    icon: "shield-check",
-    href: "/admin",
-    // The console is the Super Admin's surface (TW-90 "Who: SA"; the Settings area only SA sees in
-    // full). The directory read is open to every role for incidental look-ups, so the area is gated on
-    // a staff-management key only SA holds; sections other roles may see (e.g. reference data for
-    // Finance) will reveal themselves per-section once they are built.
-    permission: "admin.staff_users.update",
+    pages: [
+      { label: "Payments", href: "/finance", permission: null },
+      {
+        label: "Check against the bank",
+        href: "/finance/reconciliation",
+        permission: "crm.payments.read",
+      },
+      {
+        label: "Where leads come from",
+        href: "/leads/funnel",
+        permission: "reports.lead_source_conversion_funnel.read",
+      },
+    ],
   },
   {
     key: "settings",
@@ -127,29 +183,90 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     icon: "settings",
     href: "/account",
     permission: null,
+    pages: SETTINGS_PAGES,
   },
 ];
 
+function grants(access: StaffAccess, area: StaffArea): boolean {
+  if (area.key === "tasks" && !showsTrialScreens()) return false;
+  const key = area.permission;
+  if (key === null || access.holds(key)) return true;
+  return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));
+}
+
 /**
- * The areas a signed-in principal sees: a staff member's granted areas; nothing for anyone else. An area
- * shows when the person holds its key in any scope (`holds`), from a system role or a custom role's
- * capabilities (D-164): a project manager sees the enquiries of their own weddings. Tasks, whose only
- * screen is the field-notes trial, is left out of a production build (D-247).
+ * The areas a signed-in principal sees, each with the pages their role opens: a staff member's granted
+ * areas; nothing for anyone else. An area shows when the person holds its key in any scope (`holds`),
+ * from a system role or a custom role's capabilities (D-164): a project manager sees the enquiries of
+ * their own weddings. Tasks, whose only screen is the field-notes trial, is left out of a production
+ * build (D-247).
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   if (me.principal.type !== "staff") return [];
   const access = staffAccessFor(me);
-  return STAFF_AREAS.filter((area) => {
-    if (area.key === "tasks" && !showsTrialScreens()) return false;
-    const key = area.permission;
-    if (key === null || access.holds(key)) return true;
-    return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));
-  });
+  return STAFF_AREAS.filter((area) => grants(access, area)).map((area) => ({
+    ...area,
+    pages: area.pages?.filter((page) => page.permission === null || access.holds(page.permission)),
+  }));
 }
 
-/** The area whose screen is showing, from the path: "/leads/123" is in Leads. */
+/** A phone's bar holds five tabs: these many areas, then More. */
+const PHONE_AREAS = 4;
+
+/**
+ * How a phone shares out the areas: the person's first four are tabs, the rest wait in More, which is
+ * Settings under its phone name.
+ */
+export function phoneAreasFor(me: StaffAccessSource): {
+  readonly tabs: readonly StaffArea[];
+  readonly inMore: readonly StaffArea[];
+} {
+  const areas = staffAreasFor(me);
+  const work = areas.filter((area) => area.key !== "settings");
+  const more = areas.filter((area) => area.key === "settings");
+  return { tabs: [...work.slice(0, PHONE_AREAS), ...more], inMore: work.slice(PHONE_AREAS) };
+}
+
+/** The areas a staff member's roles leave out, which More names instead of drawing them locked. */
+export function otherStaffAreas(me: StaffAccessSource): readonly StaffArea[] {
+  const mine = new Set(staffAreasFor(me).map((area) => area.key));
+  return STAFF_AREAS.filter((area) => area.key !== "tasks" && !mine.has(area.key));
+}
+
+/** The routes an area answers for: its own, its pages', and the admin landing for Settings. */
+function routesOf(area: StaffArea): readonly string[] {
+  const pages = (area.pages ?? []).map((page) => page.href);
+  return [area.href, ...pages, ...(area.key === "settings" ? [ADMIN_CONSOLE] : [])];
+}
+
+/** The longest of the routes the path is on, or null: "/leads/funnel" is a page of Finance, not a lead. */
+function closestRoute(pathname: string, routes: readonly string[]): string | null {
+  return routes
+    .filter((route) => isOnRoute(pathname, route))
+    .reduce<string | null>(
+      (best, route) => (route.length > (best?.length ?? 0) ? route : best),
+      null,
+    );
+}
+
+/** Every route of the workspace, for the chrome around it. */
+export const STAFF_ROUTES: readonly string[] = [...new Set(STAFF_AREAS.flatMap(routesOf))];
+
+/** The area whose screen is showing, from the path: "/leads/123" is in Leads and clients. */
 export function activeStaffArea(pathname: string): StaffArea | undefined {
-  return STAFF_AREAS.find((area) => isOnRoute(pathname, area.href));
+  const route = closestRoute(pathname, STAFF_ROUTES);
+  return route === null ? undefined : STAFF_AREAS.find((area) => routesOf(area).includes(route));
+}
+
+/** The page of that area the path is on: "/leads/accounts/7" is in Client accounts. */
+export function activeStaffPage(pathname: string): string | undefined {
+  const pages = activeStaffArea(pathname)?.pages ?? [];
+  return (
+    closestRoute(
+      pathname,
+      pages.map((page) => page.href),
+    ) ?? undefined
+  );
 }
 
 /** Whether the person's roles grant the area (`staffAreasFor`): the account screen's field-notes link. */

@@ -1,23 +1,23 @@
 import { useLayoutAt } from "../layout/use-layout-at";
 
 /**
- * How `SignInLayout` arranges the page: `phone` below 768 (P1: the header, then glass cards), `card`
- * from 768 to 1023 (one centred glass card holding everything; two columns of 384 are too narrow for
- * D1) and `split` from 1024 (D1: the headline column beside the form column).
+ * How `SignInLayout` arranges the page: `phone` below 768 (a picture, and the form on a sheet that rises
+ * over it), `band` from 768 to 1023 (the picture across the top, the form in a column under it; half of
+ * 768 is too narrow for a form) and `split` from 1024 (the picture beside the form).
  */
-export type SignInLayoutMode = "phone" | "card" | "split";
+export type SignInLayoutMode = "phone" | "band" | "split";
 
 /**
- * The arrangement `SignInLayout` uses at the current window, for slot content that changes with it:
- * the headline's size, or a glass card on a phone that is a flat tint once it sits under the form
- * card. A server render knows no window, so it is a phone until the client takes over.
+ * The arrangement `SignInLayout` uses at the current window, for content that changes with it: a code's
+ * cells (six boxes on a phone, six fields at a desk) or a card's tone. A server render knows no window, so
+ * it is a phone until the client takes over.
  *
  *   const mode = useSignInLayoutMode();
- *   <ScreenHeader size={mode === "split" ? "hero" : "title"} title="Welcome" emphasis="back." />
+ *   <OtpInput look={mode === "phone" ? "boxes" : "field"} … />
  */
 export function useSignInLayoutMode(): SignInLayoutMode {
   const isSplit = useLayoutAt("lg");
-  const isCard = useLayoutAt("md");
+  const isBand = useLayoutAt("md");
   if (isSplit) return "split";
-  return isCard ? "card" : "phone";
+  return isBand ? "band" : "phone";
 }

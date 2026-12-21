@@ -33,7 +33,7 @@ export function ScrollTrack({
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
         className={segmentedScrollStyles({ variant })}
-        contentContainerClassName={segmentedScrollContentStyles({ size })}
+        contentContainerClassName={segmentedScrollContentStyles({ size, variant })}
         scrollEventThrottle={SCROLL_THROTTLE_MS}
         testID={testID}
         onLayout={(event) => {

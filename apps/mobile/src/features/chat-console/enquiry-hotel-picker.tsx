@@ -33,7 +33,7 @@ export function EnquiryHotelPicker({
       />
       {hotels.items.length === 0 && !hotels.isPending ? (
         <Text variant="caption" tone="muted">
-          No active hotel matches.
+          No hotel by that name.
         </Text>
       ) : null}
       <Row gap={2} wrap>

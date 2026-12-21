@@ -46,14 +46,14 @@ interface RunState {
 
 const NO_RUN: RunState = { result: null, resultCsv: null, checked: null, notice: null };
 
-const LOCKED = "Validate the CSV first: Import applies the rows you validated.";
-const NOTHING_TO_IMPORT = "Nothing to import: every row is unchanged or rejected.";
+const LOCKED = "Check the file first: only checked rows are added.";
+const NOTHING_TO_IMPORT = "Nothing to add: every row is the same as ours, or needs a look.";
 
 function previewToast(result: HotelImportResult): ToastOptions {
   const note = dryRunDestinationsNote(result);
   const rejected = hasRejections(result);
   return {
-    title: rejected ? "Validated — some rows rejected" : "Validated — all rows valid",
+    title: rejected ? "Checked. Some rows need a look." : "Checked. Every row can be read.",
     tone: rejected ? "warning" : "success",
     ...(note ? { description: note } : {}),
   };
@@ -62,11 +62,11 @@ function previewToast(result: HotelImportResult): ToastOptions {
 function importedToast(result: HotelImportResult): ToastOptions {
   if (result.applied)
     return { title: IMPORT_KIND_COPY[result.kind].importedTitle, tone: "success" };
-  return { title: "Nothing imported", tone: hasRejections(result) ? "danger" : "info" };
+  return { title: "Nothing was added", tone: hasRejections(result) ? "danger" : "info" };
 }
 
 function failureToast(error: unknown): ToastOptions {
-  return { title: isAppError(error) ? error.message : "Could not run the import", tone: "danger" };
+  return { title: isAppError(error) ? error.message : "Could not check the file", tone: "danger" };
 }
 
 /** A refusal that means the preview cannot be imported any more, so it is validated again. */
@@ -89,7 +89,12 @@ function useImportState(kinds: readonly HotelImportKind[]) {
     setContentText(value);
     setRun((prev) => ({ ...prev, notice: null }));
   };
-  return { kind, changeKind, content, setContent, run, setRun };
+  /** Back to an empty file; the kind stays. */
+  const startAgain = (): void => {
+    setContentText("");
+    setRun(NO_RUN);
+  };
+  return { kind, changeKind, content, setContent, startAgain, run, setRun };
 }
 
 type ImportState = ReturnType<typeof useImportState>;
@@ -171,6 +176,9 @@ export function useHotelImportForm(kinds: readonly HotelImportKind[]) {
     changeKind: state.changeKind,
     content: state.content,
     setContent: state.setContent,
+    startAgain: state.startAgain,
+    /** The server's word when it no longer takes a file that was checked, until the next check or edit. */
+    notice: state.run.notice,
     result,
     isStale: result !== null && resultCsv !== state.content.trim(),
     validate: () => (pending ? undefined : validate()),
@@ -181,3 +189,5 @@ export function useHotelImportForm(kinds: readonly HotelImportKind[]) {
     pending,
   };
 }
+
+export type HotelImportForm = ReturnType<typeof useHotelImportForm>;

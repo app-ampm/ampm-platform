@@ -18,7 +18,7 @@ export function FieldAlert({ text, testID }: FieldAlertProps) {
   return (
     <Text
       variant="bodySmall"
-      tone="brand"
+      tone="alert"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       testID={testID}

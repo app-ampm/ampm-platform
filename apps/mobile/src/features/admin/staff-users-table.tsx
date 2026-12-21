@@ -1,106 +1,114 @@
+import { View } from "react-native";
+
 import type { StaffUserView } from "@ampm/core";
-import { Card, DataTable, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import {
+  Avatar,
+  DataTable,
+  Row,
+  StatusChip,
+  Text,
+  useLayoutAt,
+  type DataTableColumn,
+} from "@ampm/ui";
 
 import {
-  authenticatorLabel,
-  authenticatorTone,
-  lastSignInLabel,
+  lastHereLabel,
   roleSummary,
+  signInCodeLabel,
+  signInCodeTone,
   staffUserSummary,
   userStatusLabel,
   userStatusTone,
 } from "./admin.format";
+import { TableCard } from "./table-card";
 
-// The phone row's facts as columns: the name takes the spare width; the authenticator chip keeps
-// what the phone row shows beside the status.
-const COLUMNS: DataTableColumn<StaffUserView>[] = [
-  {
-    key: "name",
-    header: "Name",
-    width: 180,
-    grow: true,
-    render: (user) => (
-      <Text variant="body" numberOfLines={1}>
-        {user.name}
-      </Text>
-    ),
-  },
-  {
-    key: "email",
-    header: "Email",
-    width: 220,
-    render: (user) => (
-      <Text variant="bodySmall" tone="body" numberOfLines={1}>
-        {user.email}
-      </Text>
-    ),
-  },
-  {
-    key: "roles",
-    header: "Roles",
-    width: 230,
-    render: (user) => (
-      <Text variant="bodySmall" tone="body" numberOfLines={1}>
-        {roleSummary(user)}
-      </Text>
-    ),
-  },
-  {
-    key: "status",
-    header: "Status",
-    width: 110,
-    render: (user) => (
+function PersonCell({ user }: { readonly user: StaffUserView }) {
+  return (
+    <Row gap={3}>
+      <Avatar name={user.name} tone="highlight" />
+      <View className="min-w-0 flex-1">
+        <Text weight="extrabold" numberOfLines={1}>
+          {user.name}
+        </Text>
+        <Text tone="muted" numberOfLines={1} className="text-md">
+          {user.email}
+        </Text>
+      </View>
+    </Row>
+  );
+}
+
+/** When they were last here, or why they can't be: an invite not taken up, an account turned off. */
+function LastHereCell({ user, now }: { readonly user: StaffUserView; readonly now: Date }) {
+  if (user.status !== "active") {
+    return (
       <StatusChip
         label={userStatusLabel(user.status)}
         tone={userStatusTone(user.status)}
         size="sm"
       />
-    ),
-  },
-  {
-    key: "authenticator",
-    header: "Authenticator",
-    width: 170,
-    render: (user) => (
-      <StatusChip
-        label={authenticatorLabel(user.mfaEnabled)}
-        tone={authenticatorTone(user.mfaEnabled)}
-        size="sm"
-      />
-    ),
-  },
-  {
-    key: "last-sign-in",
-    header: "Last sign-in",
-    width: 130,
-    align: "end",
-    render: (user) => <Text variant="data">{lastSignInLabel(user.lastLoginAt)}</Text>,
-  },
-];
+    );
+  }
+  return <Text>{lastHereLabel(user.lastLoginAt, now)}</Text>;
+}
+
+// The widths add up to 600, inside the card at 768 beside the folded menu; from 1024 the columns share
+// the spare width as the board does, instead of leaving it all to the person's.
+function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<StaffUserView>[] {
+  return [
+    {
+      key: "person",
+      header: "Person",
+      width: 190,
+      grow: true,
+      render: (user) => <PersonCell user={user} />,
+    },
+    {
+      key: "role",
+      header: "Role",
+      width: isDesktop ? 240 : 170,
+      render: (user) => <Text numberOfLines={3}>{roleSummary(user)}</Text>,
+    },
+    {
+      key: "last-here",
+      header: "Last here",
+      width: isDesktop ? 180 : 122,
+      render: (user) => <LastHereCell user={user} now={now} />,
+    },
+    {
+      key: "code",
+      header: "Sign-in code",
+      width: isDesktop ? 180 : 118,
+      render: (user) => (
+        <StatusChip label={signInCodeLabel(user)} tone={signInCodeTone(user)} size="sm" />
+      ),
+    },
+  ];
+}
 
 export interface StaffUsersTableProps {
-  /** The loaded staff users, newest first. */
+  /** The people to show, newest first. */
   readonly users: readonly StaffUserView[];
   readonly onOpen: (userId: string) => void;
 }
 
 /**
- * The staff directory as a table on glass (TW-90, from 768): name, email, roles, status,
- * authenticator and last sign-in; a row opens the person's record. A phone keeps the rows of
- * `StaffUsersList`.
+ * The team as a table from 768 (Admin-People): the person, their role, when they were last here and
+ * whether they sign in with a code. A row opens their page. A phone has `StaffUsersList`.
  *
- *   <StaffUsersTable users={page.items} onOpen={openUser} />
+ *   <StaffUsersTable users={people} onOpen={openPerson} />
  */
 export function StaffUsersTable({ users, onOpen }: StaffUsersTableProps) {
+  const isDesktop = useLayoutAt("lg");
   return (
-    <Card padding="sm" testID="staff-users-table">
+    <TableCard testID="staff-users-table">
       <DataTable
-        columns={COLUMNS}
+        columns={columnsAt(new Date(), isDesktop)}
         rows={users}
         keyExtractor={(user) => user.id}
         onRowPress={(user) => onOpen(user.id)}
         rowAccessibilityLabel={(user) => `${user.name}: ${staffUserSummary(user)}`}
       />
-    </Card>
+    </TableCard>
   );
 }

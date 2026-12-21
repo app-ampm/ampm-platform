@@ -4,9 +4,10 @@ import { Text, TextInput } from "react-native";
 
 import { act, classes, fireEvent, renderWithProviders, screen, within } from "../../test/render";
 import { SignInLayout } from "./sign-in-layout";
+import type { SignInAudience } from "./sign-in-picture";
 import { useSignInLayoutMode } from "./use-sign-in-layout-mode";
 
-// The window's width picks the arrangement: P1 below 768, one card to 1023, D1's split from 1024.
+// The window's width picks the arrangement: a sheet below 768, a band to 1023, beside each other from 1024.
 const mockWindow = { width: 1440, listeners: new Set<() => void>() };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
   const react = jest.requireActual<typeof ReactModule>("react");
@@ -44,108 +45,87 @@ function Field() {
   return <TextInput accessibilityLabel="Mobile number" value={value} onChangeText={setValue} />;
 }
 
-const renderLayout = () =>
+const renderLayout = (audience: SignInAudience) =>
   renderWithProviders(
     <SignInLayout
       testID="sign-in"
-      brand={<Text>AMPM</Text>}
-      hero={<Text>Welcome back.</Text>}
-      cardTitle="Client sign-in"
-      card={<Text>Mobile number</Text>}
-      aside={
-        <>
-          <Text>Work email</Text>
-          <Mode />
-        </>
-      }
-      footer="No sign-up · AMPM invites every client"
-    />,
+      audience={audience}
+      title="Welcome back"
+      subtitle="Type the mobile number AMPM has for you."
+      steps={<Text>Step 2 of 3</Text>}
+      aside={<Mode />}
+    >
+      <Field />
+    </SignInLayout>,
   );
 
+const pictures = () =>
+  within(screen.getByTestId("sign-in-picture", { includeHiddenElements: true }))
+    .queryAllByTestId(/^artwork-/, { includeHiddenElements: true })
+    .map((node) => String(node.props.testID).replace("artwork-", ""));
+
 describe("SignInLayout", () => {
-  it("lays D1's split from 1024: the headline column beside the form column", async () => {
+  it("stands the picture beside the form from 1024, both as tall as the window", async () => {
     mockWindow.width = 1440;
-    await renderLayout();
-    expect(className("sign-in-columns")).toContain("flex-row");
-    const columns = within(screen.getByTestId("sign-in-columns"));
-    expect(columns.getByTestId("sign-in-hero")).toBeOnTheScreen();
-    expect(columns.getByTestId("sign-in-form")).toBeOnTheScreen();
-    expect(className("sign-in-hero")).toEqual(
-      expect.arrayContaining(["justify-between", "lg:px-18", "lg:py-14"]),
-    );
+    await renderLayout("client");
+    expect(className("sign-in-frame")).toContain("flex-row");
+    expect(screen.getByTestId("sign-in-frame").props.style).toEqual({ minHeight: 900 });
     expect(className("sign-in-form")).toEqual(
-      expect.arrayContaining(["items-center", "justify-center", "lg:p-14"]),
+      expect.arrayContaining(["flex-1", "items-center", "justify-center"]),
     );
-    // Both columns fill at least the first view from the top, so a long form never stretches the
-    // headline column.
-    expect(className("sign-in-columns")).toContain("items-start");
-    expect(screen.getByTestId("sign-in-hero").props.style).toEqual({ minHeight: 900 });
-    expect(screen.getByTestId("sign-in-form").props.style).toEqual({ minHeight: 900 });
-    // The screen's own gutters give way to the columns' padding, inside the 1440 frame.
-    expect(className("sign-in-content")).toEqual(
-      expect.arrayContaining(["lg:p-0", "lg:max-w-frame", "grow"]),
-    );
-  });
-
-  it("keeps only the title and the form in the split's card, the rest under it", async () => {
-    mockWindow.width = 1440;
-    await renderLayout();
-    const card = within(screen.getByTestId("sign-in-card"));
-    expect(className("sign-in-card")).toEqual(
-      expect.arrayContaining(["max-w-lg", "lg:p-11", "lg:rounded-2xl"]),
-    );
-    expect(card.getByRole("header", { name: "Client sign-in" })).toBeOnTheScreen();
-    expect(card.getByText("Mobile number")).toBeOnTheScreen();
-    expect(card.queryByText("Welcome back.")).toBeNull();
-    expect(card.queryByText("Work email")).toBeNull();
-    expect(within(screen.getByTestId("sign-in-aside")).getByText("Work email")).toBeOnTheScreen();
+    expect(className("sign-in-column")).toContain("max-w-md");
     expect(screen.getByText("mode split")).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("sign-in-hero")).getByText(
-        "No sign-up · AMPM invites every client",
-      ),
-    ).toBeOnTheScreen();
+    // The screen's own gutters give way: the picture runs to the edges.
+    expect(className("sign-in-content")).toEqual(expect.arrayContaining(["p-0", "lg:px-0"]));
   });
 
-  it("holds everything in one centred glass card from 768 to 1023, with no foot eyebrow", async () => {
+  it("runs the picture across the top from 768 to 1023", async () => {
     mockWindow.width = 900;
-    await renderLayout();
-    expect(className("sign-in-columns")).toEqual(expect.arrayContaining(["flex-col", "gap-6"]));
-    const frame = within(screen.getByTestId("sign-in-frame"));
-    expect(className("sign-in-frame")).toEqual(
-      expect.arrayContaining(["border", "p-6", "max-w-md", "md:p-9"]),
-    );
-    expect(frame.getByText("AMPM")).toBeOnTheScreen();
-    expect(frame.getByText("Welcome back.")).toBeOnTheScreen();
-    expect(frame.getByText("Client sign-in")).toBeOnTheScreen();
-    expect(frame.queryByRole("header", { name: "Client sign-in" })).toBeNull();
-    expect(frame.getByText("Work email")).toBeOnTheScreen();
-    expect(frame.getByText("mode card")).toBeOnTheScreen();
-    // Inside the glass card the form is bare: only top-level panels are glass.
-    expect(className("sign-in-card")).not.toContain("border");
-    expect(screen.queryByText("No sign-up · AMPM invites every client")).toBeNull();
+    await renderLayout("client");
+    expect(className("sign-in-frame")).toContain("flex-col");
+    expect(className("sign-in-picture")).toContain("h-72");
+    expect(className("sign-in-form")).not.toContain("on-paper");
+    expect(screen.getByText("mode band")).toBeOnTheScreen();
   });
 
-  it("heads a phone screen with the headline, the form card and the rest after it (P1)", async () => {
+  it("raises a client's form over the picture on a paper sheet, and the team's on a night one", async () => {
     mockWindow.width = 390;
-    await renderLayout();
-    const content = screen.getByTestId("sign-in-content");
-    expect(within(content).getByText("Welcome back.")).toBeOnTheScreen();
-    const card = within(screen.getByTestId("sign-in-card"));
-    expect(card.queryByText("Welcome back.")).toBeNull();
-    expect(card.getByText("Client sign-in")).toBeOnTheScreen();
-    expect(card.queryByText("Work email")).toBeNull();
-    expect(screen.getByText("mode phone")).toBeOnTheScreen();
-    expect(className("sign-in-card")).toEqual(expect.arrayContaining(["border", "p-5"]));
-    expect(className("sign-in-frame")).not.toContain("border");
-    expect(screen.queryByText("No sign-up · AMPM invites every client")).toBeNull();
+    const { unmount } = await renderLayout("client");
+    expect(className("sign-in-form")).toEqual(
+      expect.arrayContaining(["on-paper", "bg-surface", "rounded-t-3xl", "grow"]),
+    );
+    expect(screen.getByText("AMPM")).toBeOnTheScreen();
+    await unmount();
+    await renderLayout("team");
+    expect(className("sign-in-form")).toEqual(expect.arrayContaining(["bg-surface", "-mt-8"]));
+    expect(className("sign-in-form")).not.toContain("on-paper");
+    expect(screen.getByText("AMPM team")).toBeOnTheScreen();
+  });
+
+  it.each([
+    [390, "client", ["peacock"]],
+    [1440, "client", ["lake"]],
+    [390, "team", ["fort"]],
+    [1440, "team", ["sky-wide", "wide-front"]],
+  ] as const)("shows at %i, for the %s, %j", async (width, audience, expected) => {
+    mockWindow.width = width;
+    await renderLayout(audience);
+    expect(pictures()).toEqual(expected);
+  });
+
+  it("reads the title as the page's heading, with the steps over it and the line under it", async () => {
+    mockWindow.width = 390;
+    await renderLayout("team");
+    const column = within(screen.getByTestId("sign-in-column"));
+    expect(column.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
+    expect(column.getByText("Step 2 of 3")).toBeOnTheScreen();
+    expect(column.getByText("Type the mobile number AMPM has for you.")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("sign-in-aside")).getByText("mode phone")).toBeOnTheScreen();
   });
 
   it("keeps what the form holds when the window crosses 768 and 1024", async () => {
     mockWindow.width = 900;
-    await renderWithProviders(
-      <SignInLayout testID="sign-in" hero={<Text>Welcome back.</Text>} card={<Field />} />,
-    );
+    await renderLayout("client");
     await fireEvent.changeText(screen.getByLabelText("Mobile number"), "98765 43210");
 
     // A tablet turning to landscape, then a window narrowed to a phone's width, then back.
@@ -155,9 +135,8 @@ describe("SignInLayout", () => {
       [900, "flex-col"],
     ] as const) {
       await resizeTo(width);
-      expect(className("sign-in-columns")).toContain(direction);
+      expect(className("sign-in-frame")).toContain(direction);
       expect(screen.getByLabelText("Mobile number").props.value).toBe("98765 43210");
     }
-    expect(className("sign-in-frame")).toContain("max-w-md");
   });
 });

@@ -1,6 +1,8 @@
 import { useWhatsappOptIn, useWhatsappOptOut } from "@ampm/api-client";
 import { formatDay, WHATSAPP_CONSENT_NOTICE, type WhatsappOptIn } from "@ampm/core";
-import { Button, Card, Stack, Text, useToast } from "@ampm/ui";
+import { Button, Stack, Text, useToast } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { saveFailure } from "./preferences.format";
 
@@ -17,15 +19,15 @@ function OptedIn({ whatsapp }: { readonly whatsapp: WhatsappOptIn }) {
   const since = whatsapp.optedInAt ? ` on ${formatDay(whatsapp.optedInAt)}` : "";
   return (
     <Stack gap={3}>
-      <Text tone="muted">{`You opted in${since}. Turn WhatsApp off for any topic above, or opt out here.`}</Text>
+      <Text tone="muted">{`You said yes${since}. Turn it off for one topic, or for all of them here.`}</Text>
       <Button
-        variant="ghost"
+        variant="secondary"
         size="sm"
         loading={optOut.isPending}
         onPress={() => optOut.mutate(undefined, { onError })}
         testID="whatsapp-opt-out"
       >
-        Opt out of WhatsApp
+        Stop WhatsApp messages
       </Button>
     </Stack>
   );
@@ -63,17 +65,12 @@ function NotOptedIn({ hasMobile }: { readonly hasMobile: boolean }) {
  */
 export function WhatsappOptInCard({ whatsapp }: { readonly whatsapp: WhatsappOptIn }) {
   return (
-    <Card testID="whatsapp-card">
-      <Stack gap={2}>
-        <Text variant="heading" accessibilityRole="header">
-          WhatsApp
-        </Text>
-        {whatsapp.optedIn ? (
-          <OptedIn whatsapp={whatsapp} />
-        ) : (
-          <NotOptedIn hasMobile={whatsapp.hasMobile} />
-        )}
-      </Stack>
-    </Card>
+    <Panel title="WhatsApp" testID="whatsapp-card">
+      {whatsapp.optedIn ? (
+        <OptedIn whatsapp={whatsapp} />
+      ) : (
+        <NotOptedIn hasMobile={whatsapp.hasMobile} />
+      )}
+    </Panel>
   );
 }

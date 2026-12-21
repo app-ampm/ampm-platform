@@ -1,11 +1,4 @@
-import {
-  buttonLabelStyles,
-  buttonStyles,
-  calloutStyles,
-  cn,
-  glassStyles,
-  textStyles,
-} from "@ampm/ui/styles";
+import { buttonLabelStyles, buttonStyles, calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import type { BotCheck, BotCheckStatus } from "./bot-check";
 
@@ -36,8 +29,7 @@ export function botCheckStatusId(id: string): string {
 }
 
 const NOTICE_STYLES = cn(
-  glassStyles({ recipe: "gold", blur: false }),
-  calloutStyles,
+  calloutStyles({ look: "needs" }),
   textStyles({ variant: "bodySmall", tone: "primary" }),
 );
 

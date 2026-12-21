@@ -17,7 +17,7 @@ function Term({
         <Text variant="eyebrow" tone="body">
           {eyebrow}
         </Text>
-        <StatusChip label={chip.label} tone={chip.tone} size="sm" />
+        <StatusChip label={chip.label} tone={chip.tone} />
       </Row>
       <Text variant="heading">{term.planName}</Text>
       <Text tone="body">{planTermLine(term)}</Text>

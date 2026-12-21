@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { useBookingMilestones, useSiteVisits, useUpdateSiteVisitFeedback } from "@ampm/api-client";
 import {
   clientAmount,
@@ -8,17 +6,19 @@ import {
 } from "@ampm/core";
 import {
   Button,
-  Card,
   Input,
   MoneyText,
   Row,
+  SectionError,
   Stack,
   StatusChip,
   Stepper,
-  Text,
   useToast,
   type StepperStep,
 } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
+import { useKeptText } from "@/lib/kept-state";
 
 import {
   formatPickedDay,
@@ -27,80 +27,67 @@ import {
   milestoneTypeLabel,
   visitBadge,
 } from "./consultancy.format";
-import { useInDetailPanel } from "./enquiry-surface";
-import { SectionError } from "./section-error";
-import { SectionSkeleton } from "./section-skeleton";
 
-/** The site visits for this enquiry — the client reads date/status and leaves their own feedback. */
+/** The visits to the hotel: the day, whether it stands, and what the client thought of it. */
 export function VisitsSection({ enquiryId }: { readonly enquiryId: string }) {
   const visits = useSiteVisits(enquiryId);
-  if (visits.isPending) return <SectionSkeleton title="Site visits" />;
+  if (visits.isPending) return null;
   if (visits.isError)
     return (
       <SectionError
-        title="Site visits"
+        title="We couldn’t load your visits"
         error={visits.error}
         onRetry={() => void visits.refetch()}
       />
     );
-  if (visits.data.items.length === 0) return null;
-  return (
-    <Stack gap={3}>
-      <Text variant="heading">Site visits</Text>
-      {visits.data.items.map((visit) => (
-        <VisitCard key={visit.id} visit={visit} enquiryId={enquiryId} />
-      ))}
-    </Stack>
-  );
+  return visits.data.items.map((visit) => (
+    <VisitCard key={visit.id} visit={visit} enquiryId={enquiryId} />
+  ));
 }
 
-function VisitHeading({ visit }: { readonly visit: SiteVisitClientView }) {
-  const badge = visitBadge[visit.status];
-  return (
-    <Row gap={3} justify="between" align="start">
-      <Text variant="heading" className="flex-1">
-        {formatPickedDay(visit.scheduledAt)}
-      </Text>
-      <StatusChip label={badge.label} tone={badge.tone} size="sm" />
-    </Row>
-  );
-}
-
-function VisitCard({
-  visit,
-  enquiryId,
-}: {
+interface VisitProps {
   readonly visit: SiteVisitClientView;
   readonly enquiryId: string;
-}) {
+}
+
+/** What the client thought of a visit: the text in hand, and its save, whose result a toast says. */
+function useVisitFeedback({ visit, enquiryId }: VisitProps) {
   const toast = useToast();
   const feedback = useUpdateSiteVisitFeedback(visit.id, enquiryId);
-  const inPanel = useInDetailPanel();
-  const [text, setText] = useState(visit.clientFeedback ?? "");
-  const onSave = (): void =>
+  const [text, setText] = useKeptText(`visit-${visit.id}`, visit.clientFeedback ?? "");
+  const save = (): void =>
     feedback.mutate(
       { clientFeedback: text.trim().length > 0 ? text : null },
       {
-        onError: () => toast.show({ title: "Could not save your feedback", tone: "danger" }),
-        onSuccess: () => toast.show({ title: "Feedback saved", tone: "success" }),
+        onError: () => toast.show({ title: "We couldn’t save that. Try again.", tone: "danger" }),
+        onSuccess: () => toast.show({ title: "Saved. We’ve got it.", tone: "success" }),
       },
     );
+  return { text, setText, save, isSaving: feedback.isPending };
+}
+
+function VisitCard({ visit, enquiryId }: VisitProps) {
+  const { text, setText, save, isSaving } = useVisitFeedback({ visit, enquiryId });
+  const badge = visitBadge[visit.status];
   return (
-    <Card padding="lg" tone={inPanel ? "flat" : "glass"}>
+    <Panel
+      title={`Your visit, ${formatPickedDay(visit.scheduledAt)}`}
+      trailing={<StatusChip label={badge.label} tone={badge.tone} />}
+      testID={`visit-${visit.id}`}
+    >
       <Stack gap={3.5}>
-        <VisitHeading visit={visit} />
         <Input
-          label="Your feedback"
+          label="What did you think of it?"
           value={text}
           onChangeText={setText}
-          placeholder="How was the visit?"
+          placeholder="We loved the lawn"
           multiline
         />
-        <Button variant="secondary" loading={feedback.isPending} onPress={onSave}>
-          Save feedback
+        <Button variant="secondary" size="sm" loading={isSaving} onPress={save} testID="visit-save">
+          Save
         </Button>
       </Stack>
-    </Card>
+    </Panel>
   );
 }
 
@@ -109,7 +96,7 @@ function MilestoneMeta({ milestone }: { readonly milestone: BookingMilestoneClie
   const badge = milestoneBadge[milestone.status];
   return (
     <Row gap={3} wrap>
-      <StatusChip label={badge.label} tone={badge.tone} size="sm" />
+      <StatusChip label={badge.label} tone={badge.tone} />
       {milestone.amount ? (
         <MoneyText amount={clientAmount(milestone.amount.minor, milestone.amount.currency)} />
       ) : null}
@@ -126,37 +113,36 @@ function milestoneSteps(milestones: readonly BookingMilestoneClientView[]): Step
   return milestones.map((milestone, index) => ({
     key: milestone.id,
     label: milestoneTypeLabel(milestone.milestoneType),
-    detail: milestone.dueAt ? `Due ${formatPickedDay(milestone.dueAt)}` : undefined,
+    detail: milestone.dueAt ? `By ${formatPickedDay(milestone.dueAt)}` : undefined,
     state: states[index],
     content: <MilestoneMeta milestone={milestone} />,
   }));
 }
 
-/** The booking milestones for this enquiry — read-only for the client (amount shown only where W-14 is on). */
+/**
+ * The steps of the booking, for the client to follow: the contract, the payments and the rest, each with
+ * its day (and its amount only where W-14 is on).
+ */
 export function MilestonesSection({ enquiryId }: { readonly enquiryId: string }) {
   const milestones = useBookingMilestones(enquiryId);
-  const inPanel = useInDetailPanel();
-  if (milestones.isPending) return <SectionSkeleton title="Booking milestones" />;
+  if (milestones.isPending) return null;
   if (milestones.isError)
     return (
       <SectionError
-        title="Booking milestones"
+        title="We couldn’t load the booking’s steps"
         error={milestones.error}
         onRetry={() => void milestones.refetch()}
       />
     );
   if (milestones.data.items.length === 0) return null;
   return (
-    <Stack gap={3}>
-      <Text variant="heading">Booking milestones</Text>
-      <Card padding="lg" tone={inPanel ? "flat" : "glass"}>
-        <Stepper
-          orientation="vertical"
-          current={-1}
-          steps={milestoneSteps(milestones.data.items)}
-          testID="booking-milestones"
-        />
-      </Card>
-    </Stack>
+    <Panel title="Your booking, step by step">
+      <Stepper
+        orientation="vertical"
+        current={-1}
+        steps={milestoneSteps(milestones.data.items)}
+        testID="booking-milestones"
+      />
+    </Panel>
   );
 }

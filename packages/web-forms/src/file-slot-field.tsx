@@ -24,7 +24,7 @@ export interface FileSlotFieldProps {
   readonly look?: "documents" | "photos" | undefined;
   /** Said politely as files are kept, refused or removed. */
   readonly announcement?: string | undefined;
-  /** A refusal of the choice itself (too many files, a type it does not take), in gold. */
+  /** A refusal of the choice itself (too many files, a type it does not take), in the alert colour. */
   readonly error?: string | undefined;
   readonly onChoose: (files: readonly File[]) => void;
   readonly className?: string | undefined;
@@ -49,6 +49,7 @@ function SlotFooter(props: FileSlotFieldProps) {
       label={`${props.chooseText}: ${props.legend}`}
       accept={props.accept}
       multiple={props.multiple}
+      icon={props.look === "photos" ? "image" : "upload"}
       describedBy={describedBy || undefined}
       onChoose={props.onChoose}
     />
@@ -56,7 +57,7 @@ function SlotFooter(props: FileSlotFieldProps) {
 }
 
 /**
- * An upload field of the website's forms (D-197; peacock-night.md, the website's form fields): a fieldset
+ * An upload field of the website's forms (D-197; Hotel-3-Section): a fieldset
  * named by its legend, what it takes, its files (each a {@link FileItem}: documents in one column, photos
  * in a grid of two from 768 wide and three from 1024), then the chooser, which gives way to a quiet line
  * at the cap. Presentational: the page sends the files chosen, words every state and decides each press;

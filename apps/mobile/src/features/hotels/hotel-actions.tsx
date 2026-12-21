@@ -1,12 +1,26 @@
 import { useRouter } from "expo-router";
 
-import { useMe, useSaveHotel, useSavedHotelIds, useUnsaveHotel } from "@ampm/api-client";
-import { HOTEL_COMPARE_MIN, type EntitlementModule, type HotelView } from "@ampm/core";
+import {
+  useMe,
+  useSaveHotel,
+  useSavedHotelIds,
+  useSavedHotels,
+  useUnsaveHotel,
+} from "@ampm/api-client";
+import {
+  countWord,
+  HOTEL_COMPARE_MAX,
+  HOTEL_COMPARE_MIN,
+  type EntitlementModule,
+  type HotelView,
+} from "@ampm/core";
 import { Button, useToast } from "@ampm/ui";
+
+import { compareHref } from "@/navigation/discovery-tabs";
 
 /** What the account may do from the hotel page. The interface only hides; the server still decides. */
 export interface HotelPagePermissions {
-  /** It keeps a shortlist it may change (a read-only one, after a downgrade, shows no save). */
+  /** It keeps saved hotels it may change (a read-only list, after a downgrade, shows no save). */
   readonly canSave: boolean;
   /** It may open a hotel-assistance request (CP-07), which is a write too. */
   readonly canRequest: boolean;
@@ -23,13 +37,13 @@ export function useHotelPagePermissions(): HotelPagePermissions {
 }
 
 /**
- * Whether the hotel is on the shortlist, and the toggle that adds or removes it. `isSaved` comes from the
- * complete saved-ids lookup (useSavedHotelIds), so a hotel saved anywhere on the shortlist — not only its
- * first page — reads as saved. While the lookup loads or if it fails the hotel reads as unsaved, a brief and
+ * Whether the hotel is saved, and the toggle that adds or removes it. `isSaved` comes from the
+ * complete saved-ids lookup (useSavedHotelIds), so a hotel saved anywhere on the list, not only on its
+ * first page, reads as saved. While the lookup loads or if it fails the hotel reads as unsaved, a brief and
  * benign default (saving again is a server-idempotent no-op). Saving or removing invalidates the
  * `["hotels","saved"]` prefix, which the ids lookup shares, so the heart flips once the mutation settles.
  */
-function useShortlistToggle(hotel: HotelView) {
+function useSavedToggle(hotel: HotelView) {
   const toast = useToast();
   const savedIds = useSavedHotelIds();
   const save = useSaveHotel(hotel.id);
@@ -38,7 +52,7 @@ function useShortlistToggle(hotel: HotelView) {
   const toggle = (): void => {
     const mutation = isSaved ? unsave : save;
     mutation.mutate(undefined, {
-      onError: () => toast.show({ title: "Could not update your shortlist", tone: "danger" }),
+      onError: () => toast.show({ title: "Could not update your saved hotels", tone: "danger" }),
     });
   };
   return { isSaved, toggle, pending: save.isPending || unsave.isPending };
@@ -48,118 +62,145 @@ function useShortlistToggle(hotel: HotelView) {
 const savedLabel = (isSaved: boolean, hotelName?: string): string =>
   hotelName
     ? isSaved
-      ? `${hotelName} saved to shortlist`
+      ? `${hotelName}, saved`
       : `Save ${hotelName}`
     : isSaved
-      ? "Saved to shortlist"
+      ? "Saved"
       : "Save hotel";
 
 export interface SaveButtonProps {
   readonly hotel: HotelView;
   /**
-   * True (default) when the save is the page's one gold action; false beside a gold "Check
-   * availability" (D6's title actions), where an unsaved hotel shows the pearl outline instead.
+   * Fills its bar or card: `flex-1`, `self-stretch`.
    */
-  readonly primary?: boolean | undefined;
+  readonly className?: string | undefined;
 }
 
 /**
- * The shortlist toggle as a labelled pill: the footer's gold action for an account that may save but
- * not ask for availability, or D6's "Saved" beside the title. Saved, it turns peacock, the colour of
- * what is selected (D6 "Saved"); pressing it again removes the hotel.
+ * The save as the page's one main action, for an account that may keep a list but not ask about dates.
+ * Saved, it turns peacock; pressing it again removes the hotel.
  */
-export function SaveButton({ hotel, primary = true }: SaveButtonProps) {
-  const { isSaved, toggle, pending } = useShortlistToggle(hotel);
+export function SaveButton({ hotel, className }: SaveButtonProps) {
+  const { isSaved, toggle, pending } = useSavedToggle(hotel);
   return (
     <Button
-      variant={isSaved ? "highlight" : primary ? "primary" : "secondary"}
+      variant={isSaved ? "highlight" : "primary"}
       icon="heart"
+      iconFilled={isSaved}
       loading={pending}
       onPress={toggle}
-      className="self-center"
+      className={className}
     >
       {savedLabel(isSaved)}
     </Button>
   );
 }
 
+export interface SaveHeartButtonProps {
+  readonly hotel: HotelView;
+  /** In a list, the spoken name says which hotel. */
+  readonly namedLabel?: boolean;
+  /** `sm` over a picture, `lg` beside the name on a paper card, where only an outline shows. */
+  readonly size?: "sm" | "lg";
+}
+
 /**
- * The same toggle as P4's heart over the photo, when the footer's gold action is the availability
- * check: a glass circle, peacock once the hotel is saved (D6 "♥ Saved"). On a result card (B12) pass
+ * The same toggle as the heart over a picture: a pearl circle, gold with a filled heart once the hotel is
+ * saved. On a result card (B12) pass
  * `namedLabel` so the accessible name carries the hotel, since the list repeats the control (WCAG 2.4.4).
  */
-export function SaveHeartButton({
-  hotel,
-  namedLabel = false,
-}: {
-  readonly hotel: HotelView;
-  readonly namedLabel?: boolean;
-}) {
-  const { isSaved, toggle, pending } = useShortlistToggle(hotel);
+export function SaveHeartButton({ hotel, namedLabel = false, size = "sm" }: SaveHeartButtonProps) {
+  const { isSaved, toggle, pending } = useSavedToggle(hotel);
   return (
     <Button
-      variant={isSaved ? "highlight" : "glass"}
+      variant={isSaved ? "primary" : size === "lg" ? "secondary" : "paper"}
+      size={size}
       icon="heart"
+      iconFilled={isSaved}
       loading={pending}
       accessibilityLabel={savedLabel(isSaved, namedLabel ? hotel.name : undefined)}
       onPress={toggle}
+      className="self-end"
     />
   );
 }
 
+export interface AskAboutDatesButtonProps {
+  readonly hotel: Pick<HotelView, "id">;
+  /** "Ask about my dates", or the dates themselves where there is room. */
+  readonly label: string;
+  /** Fills its bar or card: `flex-1`, `self-stretch`. */
+  readonly className?: string | undefined;
+}
+
 /**
- * The hotel page's one gold action for an account that may ask (D6, P4 "Check availability"): it opens
- * a hotel-assistance request for this hotel (CP-07), where the hotel team checks the dates.
+ * The hotel page's one main action for an account that may ask: it opens an enquiry about this hotel
+ * (CP-07), and AMPM's hotel team checks the dates.
  */
-export function CheckAvailabilityButton({ hotel }: { readonly hotel: HotelView }) {
+export function AskAboutDatesButton({ hotel, label, className }: AskAboutDatesButtonProps) {
   const router = useRouter();
   return (
     <Button
+      size="lg"
       onPress={() => router.push(`/portal/requests/new?hotelId=${hotel.id}`)}
-      className="self-center"
+      className={className}
+      testID="hotel-ask"
     >
-      Check availability
+      {label}
     </Button>
   );
 }
 
 /**
- * D6's "Compare" beside the title: the side-by-side compare is picked from the shortlist (CP-06, the
- * compare endpoint only takes saved hotels), so it opens the shortlist, and shows only once this hotel
- * is on it with at least one other to compare it with.
+ * "Compare my three": the saved hotels side by side (CP-06, the compare takes only saved ones), or the
+ * list to pick from when there are too many. Only once this hotel is saved with another beside it.
  */
 export function CompareButton({ hotel }: { readonly hotel: HotelView }) {
   const router = useRouter();
   const savedIds = useSavedHotelIds();
-  if (!savedIds.ids.has(hotel.id) || savedIds.ids.size < HOTEL_COMPARE_MIN) return null;
+  const saved = useSavedHotels();
+  const count = savedIds.ids.size;
+  if (!savedIds.ids.has(hotel.id) || count < HOTEL_COMPARE_MIN) return null;
   return (
     <Button
       variant="secondary"
-      accessibilityLabel="Compare on your shortlist"
-      onPress={() => router.push("/hotels/saved")}
-      className="self-center"
+      onPress={() => router.push(compareHref(saved.items))}
+      className="self-stretch"
+      testID="hotel-compare"
     >
-      Compare
+      {count > HOTEL_COMPARE_MAX ? "Compare saved hotels" : `Compare my ${countWord(count)}`}
     </Button>
   );
 }
 
+export interface RequestForHotelsButtonProps {
+  readonly hotelIds: readonly string[];
+  /** "Ask about all three". */
+  readonly label: string;
+  readonly size?: "sm" | "md";
+}
+
 /**
- * Ask AMPM about several hotels at once (CP-06 → CP-07, W5 slice 5c): the compare table's hotels open the
- * request wizard preselected, one request each. Only for an account that may ask.
+ * Ask AMPM about several hotels at once (CP-06 → CP-07, W5 slice 5c): the hotels side by side open the
+ * enquiry preselected, one enquiry each. Only for an account that may ask.
  */
-export function RequestForHotelsButton({ hotelIds }: { readonly hotelIds: readonly string[] }) {
+export function RequestForHotelsButton({
+  hotelIds,
+  label,
+  size = "md",
+}: RequestForHotelsButtonProps) {
   const router = useRouter();
   const { canRequest } = useHotelPagePermissions();
   if (!canRequest || hotelIds.length === 0) return null;
   const params = { hotelIds: hotelIds.join(",") };
   return (
     <Button
+      variant="secondary"
+      size={size}
       onPress={() => router.push({ pathname: "/portal/requests/new", params })}
-      className="self-start"
       testID="compare-request"
     >
-      Request assistance for these hotels
+      {label}
     </Button>
   );
 }
@@ -168,7 +209,13 @@ export function RequestForHotelsButton({ hotelIds }: { readonly hotelIds: readon
  * No hotel yet (CP-03 → CP-07, W5 slice 5c): the request wizard opens on "help me choose" in this
  * destination, which becomes a chat with the Hotel team. Only for an account that may ask.
  */
-export function HelpMeChooseButton({ destinationId }: { readonly destinationId: string }) {
+export function HelpMeChooseButton({
+  destinationId,
+  fullWidth = false,
+}: {
+  readonly destinationId: string;
+  readonly fullWidth?: boolean;
+}) {
   const router = useRouter();
   const { canRequest } = useHotelPagePermissions();
   if (!canRequest) return null;
@@ -176,10 +223,10 @@ export function HelpMeChooseButton({ destinationId }: { readonly destinationId: 
     <Button
       variant="secondary"
       onPress={() => router.push({ pathname: "/portal/requests/new", params: { destinationId } })}
-      className="self-start"
+      fullWidth={fullWidth}
       testID="destination-help-choose"
     >
-      Ask AMPM about this destination
+      Ask AMPM about this place
     </Button>
   );
 }

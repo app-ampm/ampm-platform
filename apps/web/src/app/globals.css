@@ -4,8 +4,8 @@
 @tailwind utilities;
 
 /*
- * Peacock Night is dark only, and Gilda Display ships one weight: the browser must never fake a bold
- * or an italic. The page behind everything is the midnight canvas.
+ * Festival Night stands on midnight, and Rozha One and Gilda Display ship one weight each: the browser
+ * must never fake a bold or an italic. The page behind everything is the midnight canvas.
  */
 @layer base {
   html {
@@ -14,5 +14,11 @@
   }
   body {
     background-color: rgb(var(--color-surface));
+  }
+  /* A field is cream on every ground, so the browser draws its own parts (the calendar button) for light. */
+  input,
+  select,
+  textarea {
+    color-scheme: light;
   }
 }

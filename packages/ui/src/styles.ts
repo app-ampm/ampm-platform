@@ -7,19 +7,24 @@
  * This file imports only `*.styles.ts` files and `src/lib/*`; src/styles.test.ts walks the whole
  * import graph and fails if React or React Native is ever reached.
  *
- *   import { buttonLabelStyles, buttonStyles, cn, glassStyles, calloutStyles } from "@ampm/ui/styles";
+ *   import { buttonLabelStyles, buttonStyles, calloutStyles } from "@ampm/ui/styles";
  *
  *   <a href="/demo" className={buttonStyles({ variant: "primary" })}>
  *     <span className={buttonLabelStyles({ variant: "primary" })}>Request a demo</span>
  *   </a>
- *   <aside className={cn(glassStyles({ recipe: "gold" }), calloutStyles)}>…</aside>
+ *   <aside className={calloutStyles({ look: "needs" })}>…</aside>
  */
 export { cn } from "./lib/cn";
+export { archPath, garland } from "./lib/shapes";
+export type { ArchOptions, Garland as GarlandDrawing } from "./lib/shapes";
+export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
+export type { ArtName, OrnamentName, PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
+export { iconOutlines, type IconShape, type OutlineName } from "./lib/icon-outlines";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";
 export type { VariantProps } from "./lib/variants";
 
-// Type: Gilda Display for display sizes (one weight), Manrope for everything else.
+// Type: Rozha One for headlines and big numbers (one weight), Manrope for everything else.
 export { DEFAULT_TONE, SINGLE_WEIGHT_VARIANTS, textStyles } from "./components/text/text.styles";
 export type {
   TextAlign,
@@ -29,16 +34,13 @@ export type {
   TextWeight,
 } from "./components/text/text.styles";
 
-// Glass, flat tints, the internal panel and the focus halo.
+// Inner rows, the internal panel and the focus ring.
 export {
   flatTintStyles,
   focusRingStyles,
-  glassRecipes,
-  glassStyles,
   groupFocusRingStyles,
   internalPanelStyles,
-} from "./components/glass-panel/glass-panel.styles";
-export type { GlassRecipeName, GlassStyleProps } from "./components/glass-panel/glass-panel.styles";
+} from "./lib/surface-styles";
 export { dividerStyles } from "./components/layout/layout.styles";
 export type { DividerOrientation } from "./components/layout/layout.styles";
 
@@ -52,10 +54,14 @@ export type {
 export { linkLabelStyles, linkStyles } from "./components/link/link.styles";
 export type { LinkLabelStyleProps, LinkTone, LinkVariant } from "./components/link/link.styles";
 export {
+  filterChipCountStyles,
   filterChipLabelStyles,
   filterChipStyles,
 } from "./components/filter-chip/filter-chip.styles";
-export type { FilterChipStyleProps } from "./components/filter-chip/filter-chip.styles";
+export type {
+  FilterChipKind,
+  FilterChipStyleProps,
+} from "./components/filter-chip/filter-chip.styles";
 export {
   segmentLabelStyles,
   segmentStyles,
@@ -77,7 +83,12 @@ export {
   fieldStyles,
   fieldTextStyles,
 } from "./components/input/input.styles";
-export type { FieldState, FieldStyleProps, InputSize } from "./components/input/input.styles";
+export type {
+  FieldLook,
+  FieldState,
+  FieldStyleProps,
+  InputSize,
+} from "./components/input/input.styles";
 export {
   checkboxBoxStyles,
   checkboxRowStyles,
@@ -85,11 +96,7 @@ export {
 } from "./components/checkbox/checkbox.styles";
 
 // Status and progress.
-export {
-  chipDotStyles,
-  chipStyles,
-  chipTextStyles,
-} from "./components/status-chip/status-chip.styles";
+export { chipInk, chipStyles, chipTextStyles } from "./components/status-chip/status-chip.styles";
 export type {
   ChipSize,
   ChipStyleProps,
@@ -131,10 +138,8 @@ export type { AvatarSize, AvatarTone } from "./components/avatar/avatar.styles";
 
 // Feedback: notices, loading and full-area states.
 export { calloutStyles } from "./components/callout/callout.styles";
-export {
-  offlineBannerDotStyles,
-  offlineBannerStyles,
-} from "./components/offline-banner/offline-banner.styles";
+export type { CalloutLook } from "./components/callout/callout.styles";
+export { offlineBannerStyles } from "./components/offline-banner/offline-banner.styles";
 export { shimmerStyles, skeletonStyles } from "./components/skeleton/skeleton.styles";
 export type { SkeletonShape } from "./components/skeleton/skeleton.styles";
-export { stateIconStyles, stateViewStyles } from "./components/state-view/state-view.styles";
+export { stateViewStyles } from "./components/state-view/state-view.styles";

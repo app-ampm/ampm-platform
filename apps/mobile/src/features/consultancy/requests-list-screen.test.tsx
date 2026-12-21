@@ -1,11 +1,12 @@
-import type * as ReactModule from "react";
 import type { ReactNode } from "react";
 import { Text } from "react-native";
 
 import { uiCopy } from "@ampm/ui";
 
-import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { renderWithApi } from "../../test/api";
+import { setToday } from "../../test/clock";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { clientMe } from "../hotels/hotels.test-utils";
 import {
   CLOSED_ENQUIRY,
   CLOSED_ENQUIRY_ID,
@@ -16,43 +17,53 @@ import {
   HOTEL,
   HOTEL_ID,
   ok,
+  OTHER_HOTEL_ID,
   page,
+  SHARED_PROPOSAL,
+  type FakeCall,
+  type FakeResponse,
 } from "./consultancy.fixtures";
 import { RequestsListScreen } from "./requests-list-screen";
 
-const mockRouter = { back: jest.fn(), replace: jest.fn(), push: jest.fn(), setParams: jest.fn() };
+const mockRouter = {
+  back: jest.fn(),
+  replace: jest.fn(),
+  push: jest.fn(),
+  dismissTo: jest.fn(),
+  canGoBack: jest.fn(() => true),
+};
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-jest.mock("expo-router", () => {
-  const react = jest.requireActual<typeof ReactModule>("react");
-  return {
-    useRouter: () => mockRouter,
-    // The screen under test is the focused one: its focus effect runs as an effect does.
-    useFocusEffect: function useMockFocusEffect(effect: () => void) {
-      react.useEffect(effect, [effect]);
-    },
-  };
-});
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+}));
 
-/**
- * The window, as a store its readers subscribe to: a resize re-renders exactly the components that read
- * the width, as React Native's own hook does. Its width picks the layout: the list on its own page below
- * 1024, D8's list beside the open enquiry from there.
- */
-const mockWindow = { width: 390, listeners: new Set<() => void>() };
-jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
-  const react = jest.requireActual<typeof ReactModule>("react");
-  const subscribe = (listener: () => void) => {
-    mockWindow.listeners.add(listener);
-    return () => mockWindow.listeners.delete(listener);
-  };
-  return {
-    __esModule: true,
-    default: function useMockWindowDimensions() {
-      const width = react.useSyncExternalStore(subscribe, () => mockWindow.width);
-      return { width, height: 900, scale: 2, fontScale: 1 };
+const LIST = "GET /consultancy/enquiries";
+const DRAFT_ID = "018f0000-0000-7000-8000-0000000000e3";
+const DRAFT = { ...ENQUIRY, id: DRAFT_ID, status: "draft" as const, submittedAt: null };
+const ASKED_ID = "018f0000-0000-7000-8000-0000000000e4";
+const ASKED = { ...ENQUIRY, id: ASKED_ID, status: "awaiting_hotel" as const };
+
+/** The client's enquiries, newest first, and the hotels and proposals behind them. */
+const listApi = (
+  items: readonly unknown[],
+  routes: Readonly<Record<string, FakeResponse>> = {},
+  calls: FakeCall[] = [],
+): typeof fetch =>
+  fakeApi(
+    {
+      [LIST]: ok(page(items)),
+      [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
+      [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(
+        page([{ ...SHARED_PROPOSAL, validUntil: "2027-01-09" }]),
+      ),
+      "GET /hotels/saved": ok(page([])),
+      ...routes,
     },
-  };
-});
+    calls,
+  );
 
 async function renderList(fetchImpl: typeof fetch, tabBar?: ReactNode): Promise<void> {
   await renderWithApi(<RequestsListScreen tabBar={tabBar} />, fetchImpl);
@@ -60,61 +71,63 @@ async function renderList(fetchImpl: typeof fetch, tabBar?: ReactNode): Promise<
 
 beforeEach(() => {
   jest.clearAllMocks();
+  setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 390;
 });
 
-/** The API behind D8's list on a desktop: the enquiries, newest first, and their hotel. */
-function desktopApi(): typeof fetch {
-  return fakeApi({
-    "GET /consultancy/enquiries": ok(page([ENQUIRY, CLOSED_ENQUIRY])),
-    [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
-  });
-}
-
 describe("RequestsListScreen", () => {
-  it("shows the loading panel while the enquiries are pending", async () => {
+  it("shows the loading rows while the enquiries are pending", async () => {
     await renderList(() => new Promise<Response>(() => {}));
-    expect(screen.getByText("Enquiries")).toBeOnTheScreen();
+    expect(screen.getByText("My enquiries")).toBeOnTheScreen();
     expect(screen.getByTestId("requests-loading")).toBeOnTheScreen();
   });
 
   it("lists each enquiry with its hotel, stay, party and a status chip", async () => {
-    await renderList(
-      fakeApi({
-        "GET /consultancy/enquiries": ok(page([ENQUIRY, CLOSED_ENQUIRY])),
-        [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
-      }),
-    );
+    await renderList(listApi([ENQUIRY, CLOSED_ENQUIRY]));
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 Feb 2027")).toBeOnTheScreen();
-    expect(screen.getByText("300 guests")).toBeOnTheScreen();
-    expect(screen.getByText("Your decision")).toBeOnTheScreen();
-    // The second hotel is out of reach (404): the row keeps its generic title, and says how it closed.
-    expect(screen.getByText("Hotel request")).toBeOnTheScreen();
-    expect(screen.getByText("28 Feb – 2 Mar 2027")).toBeOnTheScreen();
-    expect(screen.getByText("1 guest")).toBeOnTheScreen();
-    expect(screen.getByText("Not available")).toBeOnTheScreen();
+    expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
+    expect(screen.getByText("Proposal")).toBeOnTheScreen();
+    // The second hotel is out of reach (404): the row keeps a general name, and says how it closed.
+    expect(screen.getByText("Your hotel")).toBeOnTheScreen();
+    expect(screen.getByText("28 Feb – 2 Mar, 1 guest")).toBeOnTheScreen();
+    expect(screen.getByText("Not free")).toBeOnTheScreen();
   });
 
-  it("opens an enquiry when its row is pressed", async () => {
-    await renderList(
-      fakeApi({
-        "GET /consultancy/enquiries": ok(page([ENQUIRY])),
-        [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
-      }),
-    );
+  it("keeps what is closed apart, under a word that says so", async () => {
+    await renderList(listApi([ENQUIRY]));
+    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(screen.queryByText("Settled")).toBeNull();
+    await screen.unmount();
+    await renderList(listApi([CLOSED_ENQUIRY]));
+    expect(await screen.findByRole("header", { name: "Settled" })).toBeOnTheScreen();
+  });
+
+  it("opens an enquiry from its row, which reads as one line", async () => {
+    await renderList(listApi([ENQUIRY]));
     const row = await screen.findByRole("button", {
-      name: "The Lake Pavilion, Your decision, 12–14 Feb 2027, 300 guests",
+      name: "The Lake Pavilion, Proposal, 12–14 Feb, 300 guests, 80 rooms, updated 3 Nov",
     });
     await fireEvent.press(row);
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
 
-  it("offers to browse hotels when there are no requests yet", async () => {
-    await renderList(fakeApi({ "GET /consultancy/enquiries": ok(page([])) }));
-    expect(await screen.findByText("No hotel requests yet")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Browse hotels" }));
+  it("starts a new enquiry from its header", async () => {
+    await renderList(listApi([ENQUIRY]));
+    await fireEvent.press(screen.getByRole("button", { name: "New enquiry" }));
+    expect(mockRouter.push).toHaveBeenCalledWith("/portal/requests/new");
+  });
+
+  it("offers the hotels when nothing has been asked yet", async () => {
+    await renderList(listApi([]));
+    expect(await screen.findByText("You haven’t asked a hotel yet")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Look at hotels" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/hotels");
+  });
+
+  it("loads the next page on demand", async () => {
+    const first = { items: [ENQUIRY], nextCursor: "next" };
+    await renderList(listApi([], { [LIST]: ok(first) }));
+    expect(await screen.findByTestId("requests-load-more")).toBeOnTheScreen();
   });
 
   it("shows the offline state on a network failure", async () => {
@@ -123,95 +136,87 @@ describe("RequestsListScreen", () => {
   });
 
   it("asks the person to sign in when the session is missing", async () => {
-    await renderList(
-      fakeApi({ "GET /consultancy/enquiries": fail(401, "unauthenticated", "Sign in") }),
-    );
-    expect(await screen.findByText("Sign in to view your requests")).toBeOnTheScreen();
+    await renderList(fakeApi({ [LIST]: fail(401, "unauthenticated", "Sign in") }));
+    expect(await screen.findByText("Sign in to see your enquiries")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
     expect(mockRouter.replace).toHaveBeenCalledWith("/sign-in");
   });
 
   it("shows the retryable error state when the list fails", async () => {
-    await renderList(fakeApi({ "GET /consultancy/enquiries": fail(500, "internal") }));
+    await renderList(fakeApi({ [LIST]: fail(500, "internal") }));
     expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
   });
 
-  it("draws the tab bar the route supplies, and goes back from its header", async () => {
+  it("draws the tab bar the route supplies", async () => {
     await renderList(() => new Promise<Response>(() => {}), <Text testID="tab-bar">Tabs</Text>);
     expect(screen.getByTestId("tab-bar")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Back" }));
-    expect(mockRouter.back).toHaveBeenCalled();
   });
 });
 
-describe("RequestsListScreen from 1024 (D8)", () => {
+describe("RequestsListScreen at a desk", () => {
   beforeEach(() => {
     mockWindow.width = 1440;
   });
 
-  it("is replaced by the most recent enquiry's page once the list has loaded", async () => {
-    await renderList(desktopApi());
-    const panel = await screen.findByTestId("requests-panel");
-    expect(within(panel).getByText("Enquiries")).toBeOnTheScreen();
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`),
+  const card = async (id: string) => within(await screen.findByTestId(`request-${id}`));
+
+  it("shows how far each enquiry has come, and the day an answer is due", async () => {
+    await renderList(listApi([ENQUIRY]));
+    const enquiry = await card(ENQUIRY_ID);
+    expect(await enquiry.findByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(enquiry.getByLabelText("Proposal, done")).toBeOnTheScreen();
+    expect(enquiry.getByLabelText("Your yes, current step")).toBeOnTheScreen();
+    expect(
+      await enquiry.findByText("They have your dates. Read the proposal and decide by 9 Jan."),
+    ).toBeOnTheScreen();
+    await fireEvent.press(
+      enquiry.getByRole("button", { name: "Read the proposal, The Lake Pavilion" }),
     );
-    expect(mockRouter.push).not.toHaveBeenCalled();
-    // Until that page arrives, the enquiry's shapes stand beside the list; nothing is selected yet.
-    expect(screen.getByTestId("request-detail-loading")).toBeOnTheScreen();
-    expect(await screen.findByTestId(`request-card-${ENQUIRY_ID}`)).not.toBeSelected();
-    // Both panels run to the taller one's foot, as D8's grid row does.
-    expect(screen.getByTestId("requests-split").props.className).toContain("items-stretch");
-    // The title moved into the panel: no page header, so no back button.
-    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
 
-  it("opens a pressed card's enquiry in place of the list's page", async () => {
-    await renderList(desktopApi());
-    await fireEvent.press(await screen.findByTestId(`request-card-${CLOSED_ENQUIRY_ID}`));
-    expect(mockRouter.replace).toHaveBeenCalledWith(`/portal/requests/${CLOSED_ENQUIRY_ID}`);
-    expect(mockRouter.push).not.toHaveBeenCalled();
+  it("asks for a proposal's day only where an answer is due", async () => {
+    const calls: FakeCall[] = [];
+    await renderList(listApi([ASKED], {}, calls));
+    const enquiry = await card(ASKED_ID);
+    expect(await enquiry.findByText("We asked on 3 Nov.")).toBeOnTheScreen();
+    expect(
+      await enquiry.findByRole("button", { name: "See the details, The Lake Pavilion" }),
+    ).toBeOnTheScreen();
+    expect(calls.some(({ route }) => route.endsWith("/proposals"))).toBe(false);
   });
 
-  it("opens the most recent enquiry's page when the list's page widens past 1024", async () => {
-    mockWindow.width = 820;
-    await renderList(desktopApi());
-    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
-    await act(() => {
-      mockWindow.width = 1180;
-      mockWindow.listeners.forEach((listener) => listener());
+  it("finishes a draft, and asks again about other dates", async () => {
+    await renderList(listApi([DRAFT, CLOSED_ENQUIRY]));
+    const draft = await card(DRAFT_ID);
+    // Neither has steps to show: one was never sent, the other is over.
+    expect(draft.queryByLabelText(/current step/)).toBeNull();
+    await fireEvent.press(draft.getByTestId(`request-action-${DRAFT_ID}`));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({
+      pathname: "/portal/requests/new",
+      params: { draftId: DRAFT_ID },
     });
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`),
-    );
+    const closed = await card(CLOSED_ENQUIRY_ID);
+    expect(closed.getByText("They aren’t free on your dates.")).toBeOnTheScreen();
+    await fireEvent.press(closed.getByRole("button", { name: "Try other dates, Your hotel" }));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({
+      pathname: "/portal/requests/new",
+      params: { hotelId: OTHER_HOTEL_ID },
+    });
   });
 
-  it("shows the list's loading rows in the panel, and the enquiry's skeleton beside them", async () => {
-    await renderList(() => new Promise<Response>(() => {}));
-    const panel = screen.getByTestId("requests-panel");
-    expect(within(panel).getByTestId("requests-loading")).toBeOnTheScreen();
-    expect(screen.getByTestId("request-detail-loading")).toBeOnTheScreen();
+  it("opens the enquiry from the hotel's name", async () => {
+    await renderList(listApi([ENQUIRY]));
+    const enquiry = await card(ENQUIRY_ID);
+    await enquiry.findByText("The Lake Pavilion");
+    await fireEvent.press(enquiry.getByRole("link"));
+    expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
 
-  it("keeps the empty state and its gold action in the list panel, nothing open beside it", async () => {
-    await renderList(fakeApi({ "GET /consultancy/enquiries": ok(page([])) }));
-    const panel = await screen.findByTestId("requests-panel");
-    expect(await within(panel).findByText("No hotel requests yet")).toBeOnTheScreen();
-    expect(
-      within(screen.getByTestId("request-none-open")).getByText("No request open"),
-    ).toBeOnTheScreen();
-    expect(screen.queryByTestId("request-detail-loading")).toBeNull();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
-    await fireEvent.press(within(panel).getByRole("button", { name: "Browse hotels" }));
-    expect(mockRouter.push).toHaveBeenCalledWith("/hotels");
-  });
-
-  it("says nothing can open beside a list that failed to load", async () => {
-    await renderList(fakeApi({ "GET /consultancy/enquiries": fail(500, "internal") }));
-    expect(
-      await screen.findByText("Nothing can open here until your requests load."),
-    ).toBeOnTheScreen();
-    expect(mockRouter.replace).not.toHaveBeenCalled();
+  it("stands among the hotel pages' tabs, with no way back and no phone button", async () => {
+    await renderList(listApi([ENQUIRY], { "GET /me": ok(clientMe(["hotel_assistance"])) }));
+    await waitFor(() => expect(screen.getByTestId("discovery-tabs")).toBeOnTheScreen());
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    expect(screen.queryByTestId("request-new")).toBeNull();
   });
 });

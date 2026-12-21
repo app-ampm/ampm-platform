@@ -1,124 +1,115 @@
 import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { useLeads, useStaffAccess, type CursorListResult } from "@ampm/api-client";
+import { useLeads, type CursorListResult } from "@ampm/api-client";
 import type { LeadView } from "@ampm/core";
-import { Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
+import { Screen, Stack, useLayoutAt } from "@ampm/ui";
 
-import { activeFilterCount, leadListFilters } from "./lead-filters";
+import {
+  activeFilterCount,
+  leadListFilters,
+  OWNER_ANY,
+  ownerOfView,
+  viewOf,
+  type LeadsView,
+} from "./lead-filters";
 import { useMyUserId } from "./lead-pickers";
+import { isCallDue } from "./lead-signals";
 import { useSetOnlyNew } from "./leads-filter";
-import type { LeadSelection } from "./leads-list";
-import { PipelineBody, type EmptyReason } from "./leads-pipeline-body";
+import { LeadsHeader } from "./leads-header";
+import { PipelineBody, type EmptyReason, type PipelineLayout } from "./leads-pipeline-body";
 import { LeadsToolbar } from "./leads-toolbar";
 import { NewLeadSheet } from "./new-lead-sheet";
-import { PipelineActions, type PipelineView } from "./pipeline-actions";
-import { isOpenLead } from "./sales.format";
-import { useCanUpdateLead } from "./use-can-update-lead";
 import { usePipelineState, type PipelineState } from "./use-pipeline-state";
 
-/** The lead-funnel report key (§5.16): Sales and the Super Admin only, so the Funnel link is theirs. */
-const FUNNEL_PERMISSION = "reports.lead_source_conversion_funnel.read";
-/** A manual New lead is for the roles that create leads (Sales and the Super Admin). */
-const CREATE_PERMISSION = "crm.leads.create";
-
 export interface LeadsListScreenProps {
-  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
-  /** The `status=new` search param: only the leads still at New, as a list (the dashboard's card). */
-  readonly onlyNew?: boolean;
-}
-
-/** "Leads and clients · 24 open", with a "+" while more pages wait beyond the loaded ones. */
-function pipelineEyebrow(leads: CursorListResult<LeadView>): string {
-  if (leads.isPending) return "Leads and clients";
-  const open = leads.items.filter((lead) => isOpenLead(lead.status)).length;
-  return `Leads and clients · ${open}${leads.hasMore ? "+" : ""} open`;
+  /** Only the leads still at New (`/leads?status=new`, the dashboard's leads card, D-233). */
+  readonly onlyNew?: boolean | undefined;
 }
 
 function emptyReason(onlyNew: boolean, state: PipelineState): EmptyReason {
-  if (activeFilterCount(state.filters) > 0) return "no_match";
+  const isNarrowed =
+    activeFilterCount(state.filters) > 0 || state.words !== "" || state.filters.owner !== OWNER_ANY;
+  if (isNarrowed) return "no_match";
+  if (state.onlyDue) return "none_due";
   return onlyNew ? "none_new" : "none";
 }
 
-/** The view the body shows: the list on a phone, while New is on, or while leads are being picked. */
-function shownLayout(canSwitch: boolean, onlyNew: boolean, state: PipelineState) {
-  if (!canSwitch) return "phone" as const;
-  return onlyNew || state.selecting ? ("list" as const) : state.view;
-}
-
-function selectionOf(state: PipelineState): LeadSelection | undefined {
-  return state.selecting ? { selected: state.selected, onToggle: state.toggleSelected } : undefined;
-}
-
-interface HeaderProps {
-  readonly leads: CursorListResult<LeadView>;
-  readonly view: PipelineView | null;
-  readonly onView: (view: PipelineView) => void;
-  readonly onNewLead: () => void;
-}
-
-function PipelineHeader({ leads, view, onView, onNewLead }: HeaderProps) {
-  const access = useStaffAccess();
-  return (
-    <ScreenHeader
-      eyebrow={pipelineEyebrow(leads)}
-      title="Pipeline"
-      actions={
-        <PipelineActions
-          view={view}
-          onView={onView}
-          canRunFunnel={access.holds(FUNNEL_PERMISSION)}
-          onNewLead={access.holds(CREATE_PERMISSION) ? onNewLead : undefined}
-        />
-      }
-    />
-  );
+/** What the body shows: a phone's stages; the list while leads are being picked; else the view chosen. */
+function shownLayout(isWide: boolean, state: PipelineState): PipelineLayout {
+  if (!isWide) return "phone";
+  return state.selecting ? "list" : state.view;
 }
 
 /**
- * The Sales pipeline (T2, TW-10): incoming enquiries (the first page, newest first). From 768 the header
- * switches between the board of stages and the list, and a chip brings back the closed leads; a phone
- * reads the list. The chips, the filters (owner, source, destination, wedding dates) and Select for bulk
- * assign sit above the leads; New lead is the header's gold action for the roles that create leads
+ * The leads of the view, and every lead whatever the view (what the title, the chips' counts and "Needs a
+ * call" are worked out from). They are one request until a chip or an owner narrows the list.
+ */
+function usePipelineLeads(state: PipelineState, onlyNew: boolean) {
+  const myUserId = useMyUserId();
+  const everyone = { ...state.filters, owner: OWNER_ANY };
+  const all = useLeads(leadListFilters(everyone, myUserId, false, state.words));
+  const leads = useLeads(leadListFilters(state.filters, myUserId, onlyNew, state.words));
+  return { all, leads };
+}
+
+/** Picks a view: New lives in the address (Back and a refresh keep it), the rest in the screen. */
+function useChooseView(state: PipelineState, onlyNew: boolean): (view: LeadsView) => void {
+  const setOnlyNew = useSetOnlyNew();
+  return (view) => {
+    if ((view === "new") !== onlyNew) setOnlyNew(view === "new");
+    state.setOnlyDue(view === "call");
+    state.setFilters({ ...state.filters, owner: ownerOfView(view) });
+  };
+}
+
+function shownOf(leads: CursorListResult<LeadView>, state: PipelineState): readonly LeadView[] {
+  if (!state.onlyDue) return leads.items;
+  const now = Date.now();
+  return leads.items.filter((lead) => isCallDue(lead, now));
+}
+
+/**
+ * The leads (Admin-Leads, Team-Leads, TW-10), newest first: how many are open and who needs a call, the
+ * search and New lead; chips for everyone's, the new ones, yours, those that need a call and those with
+ * no owner; then a board of stages or a list at a desk, and a stage at a time on a phone. The filters
+ * (owner, source, destination, wedding dates, closed) and picking several to assign sit behind buttons
  * (D-234). The state lives here, above every width, so a window crossing 768 or 1024 keeps it.
  *
  *   <LeadsListScreen tabBar={<AppTabBar />} />
  */
 export function LeadsListScreen({ tabBar, onlyNew = false }: LeadsListScreenProps) {
   const router = useRouter();
-  const setOnlyNew = useSetOnlyNew();
-  const canSwitch = useLayoutAt("md");
-  const state = usePipelineState(canSwitch);
-  const leads = useLeads(leadListFilters(state.filters, useMyUserId(), onlyNew));
-  const canAssign = useCanUpdateLead();
-  const openLead = (id: string): void => router.push({ pathname: "/leads/[id]", params: { id } });
+  const isWide = useLayoutAt("md");
+  const state = usePipelineState();
+  const { all, leads } = usePipelineLeads(state, onlyNew);
+  const chooseView = useChooseView(state, onlyNew);
   const header = (
-    <PipelineHeader
-      leads={leads}
-      view={canSwitch && !onlyNew && !state.selecting ? state.view : null}
-      onView={state.setView}
-      onNewLead={() => state.setAdding(true)}
-    />
+    <LeadsHeader leads={all} onSearch={state.setWords} onNewLead={() => state.setAdding(true)} />
   );
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      <Stack gap={4}>
+      <Stack gap={4.5}>
         <LeadsToolbar
-          leads={leads.items}
+          all={all.isPending || all.isError || all.hasMore ? null : all.items}
+          view={viewOf(state.filters.owner, onlyNew, state.onlyDue)}
+          onView={chooseView}
           state={state}
-          isPhone={!canSwitch}
-          onlyNew={onlyNew}
-          onToggleNew={() => setOnlyNew(!onlyNew)}
-          canAssign={canAssign}
+          isPhone={!isWide}
         />
         <PipelineBody
           leads={leads}
-          layout={shownLayout(canSwitch, onlyNew, state)}
+          shownLeads={shownOf(leads, state)}
+          layout={shownLayout(isWide, state)}
           showClosed={state.showClosed}
           emptyReason={emptyReason(onlyNew, state)}
-          selection={selectionOf(state)}
-          onOpen={openLead}
+          selection={
+            state.selecting
+              ? { selected: state.selected, onToggle: state.toggleSelected }
+              : undefined
+          }
+          onOpen={(id) => router.push({ pathname: "/leads/[id]", params: { id } })}
         />
       </Stack>
       <NewLeadSheet open={state.adding} onClose={() => state.setAdding(false)} />

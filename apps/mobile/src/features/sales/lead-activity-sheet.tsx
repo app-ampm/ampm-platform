@@ -27,12 +27,12 @@ function useAddActivityForm(leadId: string, open: boolean, onClose: () => void) 
     if (add.isPending) return;
     add.mutate(buildActivityBody(draft, Date.now()), {
       onSuccess: () => {
-        toast.show({ title: "Activity logged", tone: "success" });
+        toast.show({ title: "Note added", tone: "success" });
         onClose();
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not log the activity",
+          title: isAppError(error) ? error.message : "Could not add the note",
           tone: "danger",
         }),
     });
@@ -82,7 +82,7 @@ export interface LeadActivitySheetProps {
   readonly onClose: () => void;
 }
 
-/** Log an activity on a lead's timeline (Sales): the type, a free-text note, and an optional follow-up. */
+/** Add a note to what has happened with a lead (Sales): what it was, the words, and when to call again. */
 export function LeadActivitySheet({ leadId, onClose }: LeadActivitySheetProps) {
   const { draft, patch, pending, submit } = useAddActivityForm(
     leadId ?? "",
@@ -93,17 +93,17 @@ export function LeadActivitySheet({ leadId, onClose }: LeadActivitySheetProps) {
     <Sheet
       open={leadId !== null}
       onClose={onClose}
-      title="Log activity"
+      title="Add a note"
       testID="lead-activity-sheet"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="lead-activity-submit">
-          Log activity
+          Add the note
         </Button>
       }
     >
       <Stack gap={4}>
         <ChipRow
-          label="Type"
+          label="What it was"
           options={LOGGABLE_ACTIVITY_TYPES}
           value={draft.activityType}
           labelOf={activityLabel}
@@ -114,12 +114,12 @@ export function LeadActivitySheet({ leadId, onClose }: LeadActivitySheetProps) {
           label="Note"
           value={draft.summary}
           onChangeText={(summary) => patch({ summary })}
-          placeholder="What happened on this touch?"
+          placeholder="What did they say?"
           multiline
           testID="activity-summary"
         />
         <ChipRow
-          label="Schedule a follow-up"
+          label="Call again"
           options={FOLLOW_UP_CHOICES}
           value={draft.followUp}
           labelOf={followUpLabel}

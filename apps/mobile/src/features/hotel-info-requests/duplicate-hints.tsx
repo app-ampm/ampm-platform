@@ -18,13 +18,13 @@ import { LiveRequestWarning } from "./live-request-warning";
 
 /** A hinted hotel's name and status, where it is, and why it is a hint. */
 function HintFacts({ hint }: { readonly hint: HotelDuplicateHint }) {
-  const place = [hint.destinationName, hint.website].filter(Boolean).join(" · ");
+  const place = [hint.destinationName, hint.website].filter(Boolean).join(", ");
   return (
     <Stack gap={1} className="flex-1">
       <Row gap={2} align="center" wrap>
         <Text variant="body">{hint.name}</Text>
         <StatusChip
-          label={hint.deletedAt ? "Deleted" : hotelStatusLabel(hint.status)}
+          label={hint.deletedAt ? "Removed" : hotelStatusLabel(hint.status)}
           tone={hint.deletedAt ? "neutral" : hotelStatusTone(hint.status)}
           size="sm"
         />
@@ -77,10 +77,10 @@ function HintsList({
   return (
     <Card tone="flat" padding="sm">
       <Stack gap={3}>
-        <Text variant="bodySmall" tone="brand" accessibilityLiveRegion="polite">
+        <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
           {hints.length === 1
-            ? "1 hotel in the catalogue may be this one"
-            : `${hints.length} hotels in the catalogue may be this one`}
+            ? "1 hotel in our list may be this one"
+            : `${hints.length} hotels in our list may be this one`}
         </Text>
         {hints.map((hint) => (
           <HintRow key={hint.hotelId} hint={hint} onOpenHotel={onOpenHotel} />
@@ -103,7 +103,7 @@ function CatalogueHints({
       <Row gap={2} align="center">
         <Icon name="check-circle" tone="primary" size="sm" />
         <Text variant="bodySmall" accessibilityLiveRegion="polite">
-          No hotel in the catalogue matches so far.
+          No hotel in our list matches so far.
         </Text>
       </Row>
     );
@@ -121,8 +121,8 @@ function HintsBody({
   if (hints.isError) {
     return (
       <Row gap={2} align="center" wrap>
-        <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
-          Could not check the catalogue for this hotel.
+        <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
+          Could not check our list for this hotel.
         </Text>
         <Button variant="ghost" size="sm" onPress={() => void hints.refetch()}>
           Try again
@@ -176,8 +176,8 @@ export function DuplicateHints({
   if (hints.fetchStatus === "idle" && !hints.data && !hints.isError) return null;
   return (
     <Stack gap={2} testID="duplicate-hints">
-      <Text variant="eyebrow" tone="muted" accessibilityRole="header">
-        Already in the catalogue?
+      <Text variant="subheading" accessibilityRole="header">
+        Already in our list?
       </Text>
       <HintsBody hints={hints} onOpenHotel={onOpenHotel} />
     </Stack>

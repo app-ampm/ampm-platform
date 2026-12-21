@@ -2,7 +2,7 @@
  * @ampm/core: pure TypeScript shared by the apps and the API; no React, no I/O (code.md).
  */
 
-export { clientAmount, formatAmount, internalAmount } from "./money";
+export { clientAmount, formatAmount, formatShortAmount, internalAmount } from "./money";
 export type { ClientAmount, Currency, InternalAmount } from "./money";
 export {
   isIsoDate,
@@ -91,11 +91,14 @@ export {
   formatDay,
   formatDayRange,
   formatMoment,
+  formatShortDay,
   hasDayPassed,
   indiaDay,
   relativeDay,
+  formatShortDayRange,
 } from "./dates";
-export type { DateFormatOptions, DateStyle, DayReading } from "./dates";
+export type { DateFormatOptions, DayReading } from "./dates";
+export { capitalised, countWord, listInWords } from "./words";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";
 
 export {

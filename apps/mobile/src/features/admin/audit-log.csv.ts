@@ -1,13 +1,29 @@
-import type { AuditEventView } from "@ampm/core";
+import type { AuditActionName, AuditActorType, AuditEventView } from "@ampm/core";
 
-import { auditActionLabel, auditActorLabel } from "./audit-log.format";
 import { csvText } from "./csv";
 
 /*
  * The filtered audit events as a CSV snapshot (a header row + one row per event). The timestamp is the
- * raw ISO `occurredAt` (precise and unambiguous for a record), the action and actor are their labels.
+ * raw ISO `occurredAt` (precise and unambiguous for a record). The action and the actor keep the words the
+ * file has always had, whatever the page calls them: people sort and filter saved files by them.
  * Fields are escaped by `csvText` (RFC-4180, formulas kept as text). No fetching.
  */
+
+const ACTION_WORD: Record<AuditActionName, string> = {
+  create: "Create",
+  update: "Update",
+  delete: "Delete",
+  approve: "Approve",
+  share: "Share",
+  export: "Export",
+  restricted_read: "Restricted read",
+};
+
+const ACTOR_WORD: Record<AuditActorType, string> = {
+  user: "Staff",
+  guest_token: "Guest",
+  system: "System",
+};
 
 const HEADERS = [
   "When (UTC)",
@@ -22,8 +38,8 @@ const HEADERS = [
 function csvRow(event: AuditEventView): readonly string[] {
   return [
     event.occurredAt,
-    auditActionLabel(event.action),
-    auditActorLabel(event.actorType),
+    ACTION_WORD[event.action],
+    ACTOR_WORD[event.actorType],
     event.entityType,
     event.entityId,
     event.ipAddress ?? "",

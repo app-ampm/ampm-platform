@@ -93,8 +93,8 @@ describe("the Invite a new hotel body", () => {
     const body = newHotelBody({ ...EMPTY_NEW_HOTEL_DRAFT, proposedWebAddress: "  " });
     expect(body).not.toHaveProperty("proposedWebAddress");
     expect(requestErrors(body)).toEqual({
-      proposedName: "Enter the hotel's name",
-      proposedDestinationId: "Choose the hotel's destination",
+      proposedName: "Enter the hotel’s name",
+      proposedDestinationId: "Choose where the hotel is",
     });
   });
 
@@ -177,17 +177,17 @@ describe("extendPreview", () => {
     expect(extendPreview(request, "60", now).expiresAt).toBe("2027-02-22T10:00:00.000Z");
     const capped = { ...request, extendableUntil: "2027-01-31T10:00:00.000Z" };
     expect(extendPreview(capped, "40", now).error).toBe(
-      "This link can be extended to 31 Jan 2027 at the latest",
+      "This link can run to 31 Jan 2027 at the latest",
     );
     expect(extendPreview({ ...request, extendableUntil: null }, "1", now).error).toBe(
-      "This request can no longer be extended",
+      "This form can’t have more time",
     );
   });
 });
 
 describe("revokeReasonError", () => {
   it("asks for a reason", () => {
-    expect(revokeReasonError("  ")).toBe("Say why the request is revoked");
+    expect(revokeReasonError("  ")).toBe("Say why you are stopping it");
     expect(revokeReasonError("Sent to the wrong hotel")).toBeUndefined();
   });
 });

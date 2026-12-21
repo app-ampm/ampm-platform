@@ -24,8 +24,8 @@ async function renderCard(
   await renderWithApi(<LeadDemoCard lead={lead} />, fetch);
 }
 
-describe("LeadDemoCard — grant and revoke (TW-11, D-205)", () => {
-  it("grants a demo to the lead's mobile", async () => {
+describe("LeadDemoCard, opening and closing (TW-11, D-205)", () => {
+  it("opens a demo on the lead's mobile", async () => {
     const bodies: unknown[] = [];
     await renderCard(leadFixture(), {
       [DEMO_PATH]: (init) => {
@@ -36,11 +36,11 @@ describe("LeadDemoCard — grant and revoke (TW-11, D-205)", () => {
     });
     expect(await screen.findByDisplayValue("+919911023344")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId("lead-demo-grant"));
-    expect(await screen.findByText("Demo granted")).toBeOnTheScreen();
+    expect(await screen.findByText("Demo opened")).toBeOnTheScreen();
     expect(bodies).toEqual([{ phone: "+919911023344" }]);
   });
 
-  it("asks for a mobile before granting, and sends nothing without one", async () => {
+  it("asks for a mobile before opening one, and sends nothing without one", async () => {
     const bodies: unknown[] = [];
     await renderCard(leadFixture({ phone: null }), {
       [DEMO_PATH]: (init) => {
@@ -49,11 +49,11 @@ describe("LeadDemoCard — grant and revoke (TW-11, D-205)", () => {
       },
     });
     await fireEvent.press(await screen.findByTestId("lead-demo-grant"));
-    expect(await screen.findByText("Enter the prospect's mobile number")).toBeOnTheScreen();
+    expect(await screen.findByText("Enter their mobile number")).toBeOnTheScreen();
     expect(bodies).toEqual([]);
   });
 
-  it("shows a live demo and revokes it after a confirm", async () => {
+  it("shows an open demo and closes it after a confirm", async () => {
     const revoked: string[] = [];
     await renderCard(leadFixture({ status: "demo_offered" }), {
       [DEMO_PATH]: () => ok({ demo: demoFixture() }),
@@ -62,20 +62,20 @@ describe("LeadDemoCard — grant and revoke (TW-11, D-205)", () => {
         return ok({ demo: demoFixture({ status: "revoked" }) });
       },
     });
-    expect(await screen.findByText("Live")).toBeOnTheScreen();
-    expect(screen.getByText("Not yet")).toBeOnTheScreen();
+    expect(await screen.findByText("Open")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Last sign-in: Not yet")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId("lead-demo-revoke"));
     await fireEvent.press(await screen.findByTestId("lead-demo-revoke-confirm-confirm"));
-    expect(await screen.findByText("Demo revoked")).toBeOnTheScreen();
+    expect(await screen.findByText("Demo closed")).toBeOnTheScreen();
     expect(revoked).toEqual(["revoke"]);
   });
 
-  it("offers Grant demo again on a revoked demo", async () => {
+  it("offers to open a closed demo again", async () => {
     await renderCard(leadFixture({ status: "demo_offered" }), {
       [DEMO_PATH]: () => ok({ demo: demoFixture({ status: "revoked" }) }),
     });
-    expect(await screen.findByText("Grant demo again")).toBeOnTheScreen();
-    expect(screen.getByText("Revoked")).toBeOnTheScreen();
+    expect(await screen.findByText("Open the demo again")).toBeOnTheScreen();
+    expect(screen.getByText("Closed")).toBeOnTheScreen();
   });
 
   it("offers no action to a role that only reads leads", async () => {

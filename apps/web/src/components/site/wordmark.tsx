@@ -1,19 +1,17 @@
 import Link from "next/link";
 
-import { cn, linkLabelStyles, linkStyles } from "@ampm/ui/styles";
+import { cn, linkStyles, textStyles } from "@ampm/ui/styles";
 
 import { SITE_COPY } from "./site-copy";
 
 export interface WordmarkProps {
   /** Runs before navigating (the phone menu closes itself). */
   readonly onNavigate?: (() => void) | undefined;
+  /** The footer's is larger: `text-3xl md:text-4xl`. */
   readonly className?: string | undefined;
 }
 
-/**
- * "AMPM" in Gilda Display with the wordmark tracking (0.1em) until a logo exists: 18 on a phone, 24
- * on a desktop. It links home and turns gold under the pointer like every link.
- */
+/** "AMPM" in Gilda Display, linking home: 24 on a phone, 30 at a desk. */
 export function Wordmark({ onNavigate, className }: WordmarkProps) {
   return (
     <Link
@@ -22,8 +20,8 @@ export function Wordmark({ onNavigate, className }: WordmarkProps) {
       onClick={onNavigate}
       className={cn(
         linkStyles({ variant: "nav" }),
-        linkLabelStyles({ variant: "nav", tone: "primary", textVariant: "wordmark" }),
-        "self-center text-xl lg:text-2xl",
+        textStyles({ variant: "wordmark" }),
+        "self-center lg:text-3xl",
         className,
       )}
     >

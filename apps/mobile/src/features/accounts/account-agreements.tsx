@@ -1,104 +1,56 @@
 import { useState } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useStaffServiceAgreements } from "@ampm/api-client";
 import { clientAmount, type ServiceAgreementStaffView } from "@ampm/core";
-import {
-  Button,
-  Card,
-  ListItem,
-  MoneyText,
-  Row,
-  SectionError,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-} from "@ampm/ui";
+import { Button, ListItem, MoneyText, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { AgreementCreateForm } from "../consultancy-admin/agreement-create-form";
 import { feeStructureLabel } from "../consultancy-admin/consultancy-admin.form";
 import { staffAgreementBadge } from "../consultancy-admin/consultancy-admin.format";
+
 import { AccountAgreementSheet } from "./account-agreement-sheet";
+
+const TITLE = "Agreements";
 
 /**
  * One agreement: the service and how its fee is charged, the fee (a client amount: what the client
- * agreed to pay) and the status.
+ * agreed to pay) and where it stands.
  */
 function AgreementRow({
   agreement,
+  isFirst,
   onPress,
 }: {
   readonly agreement: ServiceAgreementStaffView;
+  readonly isFirst: boolean;
   readonly onPress: () => void;
 }) {
   const badge = staffAgreementBadge[agreement.status];
   const structure = feeStructureLabel(agreement.feeStructure);
   return (
     <ListItem
+      tone="plain"
       title={agreement.serviceName}
-      subtitle={agreement.hotelEnquiryId ? `${structure} · hotel enquiry` : structure}
+      subtitle={agreement.hotelEnquiryId ? `${structure}, for a hotel enquiry` : structure}
       trailing={
-        <Stack gap={1} align="end">
-          <MoneyText amount={clientAmount(agreement.fee.minor, agreement.fee.currency)} />
+        <View className="items-end gap-1 md:flex-row md:items-center md:gap-4">
+          <MoneyText
+            amount={clientAmount(agreement.fee.minor, agreement.fee.currency)}
+            variant="body"
+          />
           <StatusChip label={badge.label} tone={badge.tone} size="sm" />
-        </Stack>
+        </View>
       }
       showChevron
       onPress={onPress}
       accessibilityLabel={`${agreement.serviceName}, ${badge.label}, ${structure}`}
+      className={isFirst ? "border-t-0" : undefined}
       testID={`account-agreement-${agreement.id}`}
     />
-  );
-}
-
-/** The loaded agreements in one card: one for a hotel enquiry opens it, any other opens its sheet. */
-function AgreementList({
-  items,
-  onOpen,
-}: {
-  readonly items: readonly ServiceAgreementStaffView[];
-  readonly onOpen: (agreement: ServiceAgreementStaffView) => void;
-}) {
-  return (
-    <Card padding="sm">
-      <Stack gap={2}>
-        {items.map((agreement) => (
-          <AgreementRow
-            key={agreement.id}
-            agreement={agreement}
-            onPress={() => onOpen(agreement)}
-          />
-        ))}
-      </Stack>
-    </Card>
-  );
-}
-
-export interface AccountAgreementsProps {
-  readonly accountId: string;
-  /** Whether the reader may see agreements (`crm.service_agreements.read`); no request otherwise. */
-  readonly canRead: boolean;
-  /** Whether the reader may draft one here for any service (`crm.service_agreements.create`). */
-  readonly canCreate: boolean;
-}
-
-function AgreementsHeader({ onNew }: { readonly onNew: (() => void) | undefined }) {
-  return (
-    <Row gap={2} align="center" justify="between">
-      <Text variant="heading">Service agreements</Text>
-      {onNew ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="plus"
-          onPress={onNew}
-          testID="account-agreement-new"
-        >
-          New agreement
-        </Button>
-      ) : null}
-    </Row>
   );
 }
 
@@ -113,19 +65,38 @@ function AgreementsBody({
   const items = agreements.data?.items ?? [];
   if (items.length === 0) {
     return (
-      <Text variant="bodySmall" tone="muted">
-        No agreements yet. Draft one here for any service, or from a hotel enquiry.
-      </Text>
+      <Text tone="muted">None yet. Draft one here for any service, or from a hotel enquiry.</Text>
     );
   }
-  return <AgreementList items={items} onOpen={onOpen} />;
+  return (
+    <View>
+      {items.map((agreement, index) => (
+        <AgreementRow
+          key={agreement.id}
+          agreement={agreement}
+          isFirst={index === 0}
+          onPress={() => onOpen(agreement)}
+        />
+      ))}
+    </View>
+  );
+}
+
+export interface AccountAgreementsProps {
+  readonly accountId: string;
+  /** Whether the reader may see agreements (`crm.service_agreements.read`); no request otherwise. */
+  readonly canRead: boolean;
+  /** Whether the reader may draft one here for any service (`crm.service_agreements.create`). */
+  readonly canCreate: boolean;
 }
 
 /**
- * The client's paid-service agreements (TW-13 Agreements, TW-15). Sales drafts one here for any service
- * (D-240); one for a hotel enquiry opens that enquiry, where it is worked (TW-27 Agreement), and any other
- * opens a sheet with the same actions. Hidden for a role without the grant; a refused load hides it too
+ * The client's paid-service agreements (Admin-Account, TW-15). Sales drafts one here for any service
+ * (D-240); one for a hotel enquiry opens that enquiry, where it is worked, and any other opens a sheet
+ * with the same actions. Hidden for a role without the grant; a refused load hides it too
  * (SectionError), a failed one retries.
+ *
+ *   <AccountAgreements accountId={id} canRead canCreate />
  */
 export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgreementsProps) {
   const router = useRouter();
@@ -136,7 +107,7 @@ export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgre
   if (agreements.isError) {
     return (
       <SectionError
-        title="Service agreements"
+        title={TITLE}
         error={agreements.error}
         onRetry={() => void agreements.refetch()}
       />
@@ -146,11 +117,28 @@ export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgre
     if (agreement.hotelEnquiryId) router.push(`/enquiries/${agreement.hotelEnquiryId}`);
     else setOpenId(agreement.id);
   };
+  const newButton = (
+    <Button
+      variant="secondary"
+      size="sm"
+      icon="plus"
+      onPress={() => setCreating(true)}
+      testID="account-agreement-new"
+    >
+      New agreement
+    </Button>
+  );
   // The sheet reads the agreement from the list, so a move it makes shows as soon as the list re-reads.
   const opened = agreements.data?.items.find((agreement) => agreement.id === openId) ?? null;
   return (
-    <Stack gap={2} testID="account-agreements">
-      <AgreementsHeader onNew={canCreate && !creating ? () => setCreating(true) : undefined} />
+    <>
+      <Panel
+        title={TITLE}
+        trailing={canCreate && !creating ? newButton : undefined}
+        testID="account-agreements"
+      >
+        <AgreementsBody agreements={agreements} onOpen={open} />
+      </Panel>
       {creating ? (
         <AgreementCreateForm
           enquiryId={null}
@@ -158,8 +146,7 @@ export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgre
           onDone={() => setCreating(false)}
         />
       ) : null}
-      <AgreementsBody agreements={agreements} onOpen={open} />
       <AccountAgreementSheet agreement={opened} onClose={() => setOpenId(null)} />
-    </Stack>
+    </>
   );
 }

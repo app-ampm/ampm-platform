@@ -1,89 +1,115 @@
 import type { ReactNode } from "react";
+import { useRouter } from "expo-router";
+import { Pressable } from "react-native";
 
 import type { MeResponse } from "@ampm/core";
-import { Avatar, Columns, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
+import {
+  Avatar,
+  Columns,
+  Row,
+  Screen,
+  ScreenHeader,
+  Stack,
+  Text,
+  cn,
+  focusRingStyles,
+} from "@ampm/ui";
 
-import { ChatHomeCard } from "@/features/chat/chat-home-card";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
+import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { DestinationChips } from "./destination-chips";
-import { DiscoveryStatusCard } from "./discovery-status-card";
-import { EnquiriesPanel } from "./enquiries-panel";
-import { EnquiriesPreview } from "./enquiries-preview";
+import { HomeLinks } from "./home-links";
 import { HomePlanNotice } from "./home-plan-notice";
-import { HomeSearchCard } from "./home-search-card";
-import { HotelSearchEntry } from "./hotel-search-entry";
+import { nextStep } from "./next-step";
+import { NextStepCard } from "./next-step-card";
+import { PlanLine } from "./plan-line";
 import { greeting, hasHotelAssistance } from "./portal.format";
-import { SavedPreview } from "./saved-preview";
-import { WeddingLockedCard } from "./wedding-locked-card";
+import { StartPlaces } from "./start-places";
+import { useVenueSearch } from "./use-venue-search";
+import { useYourHotels } from "./use-your-hotels";
+import { VenueHero } from "./venue-hero";
+import { VenueSearchCard } from "./venue-search-card";
+import { YourHotelsArches } from "./your-hotels-arches";
+import { YourHotelsCard } from "./your-hotels-card";
 
 export interface SubscriberHomeProps {
   readonly me: MeResponse;
   readonly tabBar?: ReactNode;
 }
 
-/**
- * The greeting and title, with the client's avatar at the right on a phone (P2). On the windows where
- * the app's top navigation carries the avatar (D4, `useWindowClass().isWide`), the header leaves it out.
- */
-function HomeHeader({ name }: { readonly name: string }) {
-  const { isWide } = useWindowClass();
-  const showAvatar = !isWide && name.trim() !== "";
+/** A phone's greeting with the way to the account, and the page's question under it. */
+function PhoneHeader({ name }: { readonly name: string }) {
+  const router = useRouter();
   return (
-    <ScreenHeader
-      eyebrow={greeting(name)}
-      title="Find your venue"
-      trailing={showAvatar ? <Avatar name={name} tone="highlight" /> : undefined}
-    />
+    <Stack gap={1}>
+      <Row justify="between" align="center" gap={3} className="min-h-touch">
+        <Text variant="eyebrow" className="text-base">
+          {greeting(name) ?? "Hello"}
+        </Text>
+        {name.trim() === "" ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Your account"
+            onPress={() => router.navigate("/account")}
+            className={cn("rounded-full active:opacity-80", focusRingStyles)}
+          >
+            <Avatar name={name} />
+          </Pressable>
+        )}
+      </Row>
+      <ScreenHeader title="Where will it happen?" />
+    </Stack>
   );
 }
 
-/** D4's first row: the greeting, title and search on one glass card beside the plan, equal heights. */
-function DesktopSearchRow({ name }: { readonly name: string }) {
+function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
+  const canAsk = hasHotelAssistance(me);
+  const search = useVenueSearch(canAsk);
+  const yours = useYourHotels(canAsk);
+  const step = nextStep(yours.saved, yours.enquiries, canAsk);
   return (
-    <Columns ratios={[1.5, 1]} testID="home-search-row">
-      <HomeSearchCard name={name} className="flex-1" />
-      <DiscoveryStatusCard className="flex-1 justify-between lg:px-9 lg:py-8" />
-    </Columns>
-  );
-}
-
-/**
- * Once hotel discovery is active (CP-01, P2 on a phone, D4 on a desktop): the plan's status, the
- * search, the shortlist, the hotel requests and the wedding areas that stay locked. Phones and tablets
- * stack them as P2 draws them: the header, the plan, the search pill, then the panels and the chat card (P5). From 1024 the
- * page is D4: the search card beside the plan (1.5 : 1), then My selection, the latest enquiries and
- * the locked card (1 : 1 : 0.9). Without hotel assistance there is no enquiries column, and the other
- * two line up under the first row.
- */
-export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
-  const isDesktop = useLayoutAt("lg");
-  const name = me.principal.name;
-  const assisted = hasHotelAssistance(me);
-  const enquiries = isDesktop ? <EnquiriesPreview className="flex-1" /> : <EnquiriesPanel />;
-  return (
-    <Screen
-      width="wide"
-      tabBar={tabBar}
-      header={isDesktop ? undefined : <HomeHeader name={name} />}
-    >
-      {isDesktop ? <DesktopSearchRow name={name} /> : <DiscoveryStatusCard />}
+    <Screen width="wide" tabBar={tabBar} header={<PhoneHeader name={me.principal.name} />}>
+      <VenueSearchCard search={search} />
+      <PlanLine />
       <HomePlanNotice />
+      <YourHotelsArches yours={yours} />
+      {/* A phone's one gold card is what waits for their answer; the rest is a tab away. */}
+      {step?.kind === "proposal" ? <NextStepCard step={step} /> : null}
       <PushOfferCard />
-      {isDesktop ? null : <HotelSearchEntry />}
-      <DestinationChips />
-      {/* D4's 18 between the panels; stacked, the screen's own 16. */}
-      <Columns
-        ratios={assisted ? [1, 1, 0.9] : [1.5, 1]}
-        gap={isDesktop ? 4.5 : 4}
-        testID="home-panels"
-      >
-        <SavedPreview className="lg:flex-1" />
-        {assisted ? enquiries : null}
-        <WeddingLockedCard className="lg:flex-1" />
-      </Columns>
-      <ChatHomeCard />
+      <StartPlaces />
+      <HomeLinks canAsk={canAsk} />
     </Screen>
   );
+}
+
+function DeskHome({ me }: { readonly me: MeResponse }) {
+  const canAsk = hasHotelAssistance(me);
+  const search = useVenueSearch(canAsk);
+  const yours = useYourHotels(canAsk);
+  const step = yours.isPending ? null : nextStep(yours.saved, yours.enquiries, canAsk);
+  const showsYours = yours.isPending || yours.hotels.length > 0;
+  return (
+    <Screen width="split">
+      <DiscoveryTabs current="venue" />
+      <VenueHero name={me.principal.name} search={search} />
+      <HomePlanNotice />
+      <Columns ratios={showsYours && step ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
+        {showsYours ? <YourHotelsCard yours={yours} className="lg:flex-1" /> : null}
+        {step ? <NextStepCard step={step} className="lg:flex-1" /> : null}
+      </Columns>
+      <StartPlaces />
+    </Screen>
+  );
+}
+
+/**
+ * The client's home once hotel discovery is active (CP-01, App-FindVenue and Portal-Start): where the
+ * wedding will happen, the hotels they kept with what each hotel said, the one thing to do next, and the
+ * places to start from. A phone adds the plan's days, the enquiries and the chat, which the portal's
+ * navigation carries from 768.
+ */
+export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
+  const { isWide } = useWindowClass();
+  return isWide ? <DeskHome me={me} /> : <PhoneHome me={me} tabBar={tabBar} />;
 }

@@ -158,7 +158,7 @@ function nameAliasesError(value: string): string | undefined {
     return `Each name variant is at most ${NAME_ALIAS_MAX_LENGTH} characters`;
   }
   const distinct = new Set(aliases.map((alias) => alias.toLowerCase()));
-  return distinct.size === aliases.length ? undefined : "Give each name variant once";
+  return distinct.size === aliases.length ? undefined : "Give each name once";
 }
 
 function validateIdentity(draft: IdentityDraft): IdentityErrors {
@@ -169,7 +169,7 @@ function validateIdentity(draft: IdentityDraft): IdentityErrors {
   );
   return {
     name: draft.name.trim() === "" ? "Give the hotel a name" : undefined,
-    destinationId: draft.destinationId === "" ? "Choose a destination" : undefined,
+    destinationId: draft.destinationId === "" ? "Choose a place" : undefined,
     nameAliases: nameAliasesError(draft.nameAliases),
     totalRooms: numberRuleError(draft.totalRooms, {
       min: 0,

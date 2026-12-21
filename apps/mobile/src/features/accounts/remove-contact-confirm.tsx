@@ -35,7 +35,7 @@ export function RemoveContactConfirm({ accountId, contact, onClose }: RemoveCont
       open={contact !== null}
       onClose={onClose}
       title={contact ? `Remove ${contact.name}?` : "Remove contact?"}
-      description="They leave this client's contacts. Anything already recorded with them stays."
+      description="They leave this client’s family list. Anything already recorded with them stays."
       confirmLabel="Remove contact"
       destructive
       loading={remove.isPending}

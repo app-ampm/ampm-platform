@@ -28,77 +28,53 @@ describe("Card", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it("draws base glass behind the content by default, with the stroke on the card", async () => {
+  it("is a solid night card without an outline by default", async () => {
     await renderWithProviders(
       <Card testID="card">
         <Text>Raj Niwas Palace</Text>
       </Card>,
     );
-    const card = screen.getByTestId("card");
-    expect(card.props.className).toContain("border-primary/16");
-    expect(card.props.className).toContain("rounded-lg");
-    expect(card.props.className).toContain("md:rounded-xl");
-    expect(card.props.className).toContain("p-5");
-    expect(JSON.stringify(screen.toJSON())).toContain("bg-surface/50");
+    const card = classes(screen.getByTestId("card").props.className);
+    expect(card).toEqual(
+      expect.arrayContaining(["on-night", "bg-surface-elevated", "rounded-xl", "p-4.5", "flex"]),
+    );
+    expect(card.filter((name) => name.startsWith("border"))).toEqual([]);
   });
 
-  it("draws the peacock and gold recipes for those tones", async () => {
-    await renderWithProviders(
-      <>
-        <Card tone="peacock" testID="verified" />
-        <Card tone="gold" testID="live" />
-      </>,
-    );
-    expect(screen.getByTestId("verified").props.className).toContain("border-highlight/70");
-    expect(screen.getByTestId("live").props.className).toContain("border-brand/50");
-    const tree = JSON.stringify(screen.toJSON());
-    expect(tree).toContain("bg-highlight/30");
-    expect(tree).toContain("bg-brand/14");
+  // The scope beside the fill is what keeps text readable: the classes inside a card never change.
+  it("sets each colour with its scope", () => {
+    for (const tone of [
+      "paper",
+      "gold",
+      "peacock",
+      "mehendi",
+      "haldi",
+      "sangeet",
+      "wedding",
+    ] as const)
+      expect(classes(cardStyles({ tone }))).toEqual(
+        expect.arrayContaining([`on-${tone}`, "bg-surface"]),
+      );
   });
 
-  it("uses flat tints, not glass, for nested and internal cards", async () => {
-    await renderWithProviders(
-      <>
-        <Card tone="flat" testID="nested" />
-        <Card tone="internal" testID="internal" />
-      </>,
+  it("steps in from its card when nested, and is dashed when internal", () => {
+    const nested = classes(cardStyles({ tone: "flat" }));
+    expect(nested).toEqual(expect.arrayContaining(["bg-surface-inset", "rounded"]));
+    expect(nested.filter((name) => name.startsWith("on-"))).toEqual([]);
+    expect(classes(cardStyles({ tone: "internal" }))).toEqual(
+      expect.arrayContaining(["border-dashed", "bg-internal"]),
     );
-    // Whole classes: rows inside panels are radius 16 ("rounded"), not the glass card's
-    // "rounded-lg", which a substring match would let through.
-    const nested = classes(screen.getByTestId("nested").props.className);
-    expect(nested).toEqual(expect.arrayContaining(["bg-primary/6", "rounded"]));
-    expect(nested).not.toContain("rounded-lg");
-    expect(classes(screen.getByTestId("internal").props.className)).toEqual(
-      expect.arrayContaining(["border-dashed", "bg-brand/6"]),
-    );
-    expect(JSON.stringify(screen.toJSON())).not.toContain("bg-surface/50");
   });
 
-  it("maps padding, hover and focus to tokens, with no drop shadows", () => {
-    expect(cardFrameStyles({ padding: "sm" })).toContain("p-4");
-    expect(cardFrameStyles({ padding: "lg" })).toContain("p-6");
+  it("maps padding, hover and focus to tokens, with no blur or shadow", () => {
+    expect(cardFrameStyles({ padding: "sm" })).toContain("px-3.5");
     expect(cardFrameStyles({ padding: "none" })).toContain("p-0");
     const pressable = cardFrameStyles({ pressable: true });
-    expect(pressable).toContain("web:hover:border-primary/24");
+    expect(pressable).toContain("web:hover:bg-surface-inset");
     expect(pressable).toContain("web:focus-visible:shadow-halo");
-    expect(cardFrameStyles({ tone: "peacock", pressable: true })).toContain(
-      "web:hover:border-highlight",
-    );
     expect(cardFrameStyles()).not.toContain("web:hover");
-    for (const tone of ["glass", "peacock", "gold", "flat", "internal"] as const)
-      expect(cardStyles({ tone, pressable: true })).not.toMatch(/shadow-(sm|md|lg|xl)/);
-  });
-
-  it("gives the website the whole glass card on one element", () => {
-    const glass = cardStyles();
-    expect(glass).toContain("bg-surface/50");
-    expect(glass).toContain("border-primary/16");
-    expect(glass).toContain("web:shadow-rim");
-    expect(glass).toContain("web:backdrop-blur-glass");
-    expect(glass).toContain("flex");
-    expect(cardStyles({ blur: false })).not.toContain("backdrop-blur");
-    expect(cardStyles({ tone: "flat" })).not.toContain("bg-surface/50");
-    expect(cardStyles({ pressable: true })).toContain("active:opacity-90");
+    for (const tone of ["night", "paper", "peacock", "gold", "flat", "internal"] as const)
+      expect(cardStyles({ tone })).not.toMatch(/shadow|blur/);
   });
 
   it("passes the caller's classes through", async () => {

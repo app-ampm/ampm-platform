@@ -1,14 +1,16 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import { textStyles } from "../text/text.styles";
 
-const TRACK_FRAME = "rounded-full border border-primary/16 bg-surface/50";
+const TRACK_FRAME = "rounded-full bg-track";
 const TRACK_LAYOUT = "flex flex-row gap-1 p-1";
-/** The underline strip has no track: the tabs sit on the canvas, 8 apart (T3, T5). */
-const UNDERLINE_LAYOUT = "flex flex-row gap-2";
+/** Tabs have no track: each is a pill of its own on the page or the card, 8 apart. */
+const TABS_LAYOUT = "flex flex-row gap-2";
+/** An area's pages: only the page you are on has a fill, so the pills stand 2 apart. */
+const NAV_LAYOUT = "flex flex-row gap-0.5";
 
 /**
- * The pill track: midnight 50% with a pearl 16% stroke and 4 inside, segments 4 apart. It hugs its
+ * The pill track: a night card on night, pearl shade on paper, 4 inside, segments 4 apart. It hugs its
  * segments, or spans the width with `fullWidth` and shares it equally between them.
  *
  *   <div role="tablist" className={segmentedTrackStyles({ fullWidth: true })}>
@@ -19,7 +21,7 @@ const UNDERLINE_LAYOUT = "flex flex-row gap-2";
  */
 export const segmentedTrackStyles = variants("", {
   variants: {
-    variant: { pill: [TRACK_FRAME, TRACK_LAYOUT], underline: UNDERLINE_LAYOUT },
+    variant: { pill: [TRACK_FRAME, TRACK_LAYOUT], tabs: TABS_LAYOUT, nav: NAV_LAYOUT },
     fullWidth: { true: "self-stretch", false: "self-start" },
   },
   defaultVariants: { variant: "pill", fullWidth: false },
@@ -38,26 +40,27 @@ export const segmentedScrollFrameStyles = "relative shrink self-stretch";
  */
 export const segmentedScrollStyles = variants("native:overflow-hidden grow-0", {
   variants: {
-    variant: { pill: TRACK_FRAME, underline: "" },
+    variant: { pill: TRACK_FRAME, tabs: "", nav: "" },
   },
   defaultVariants: { variant: "pill" },
 });
 
 /**
- * Where a strip's arrow stands: over the strip, at the end that hides segments, on a round midnight
- * base that fills the strip's end. On a pill track the base redraws the end of the track's own stroke:
- * a phone paints a scrolling label under that stroke, and slivers of letters showed along it.
+ * Where a strip's arrow stands: over the strip, at the end that hides segments, on a base in the colour
+ * behind the segments. The base is round where segments run under it and, for a strip without a track,
+ * square at the strip's end, so no corner of a tab shows beside the arrow.
  */
-export const stripArrowStyles = variants(
-  "absolute inset-y-0 justify-center rounded-full bg-surface p-px",
-  {
-    variants: {
-      side: { start: "left-0", end: "right-0" },
-      variant: { pill: "border border-primary/16", underline: "" },
-    },
-    defaultVariants: { variant: "pill" },
+export const stripArrowStyles = variants("absolute inset-y-0 justify-center p-px", {
+  variants: {
+    side: { start: "left-0", end: "right-0" },
+    variant: { pill: "rounded-full bg-track", tabs: "bg-surface", nav: "bg-surface" },
   },
-);
+  compoundVariants: [
+    { variant: ["tabs", "nav"], side: "start", className: "rounded-r-full" },
+    { variant: ["tabs", "nav"], side: "end", className: "rounded-l-full" },
+  ],
+  defaultVariants: { variant: "pill" },
+});
 /** Solid, so the segments passing under it do not show through. */
 export const stripArrowButtonStyles = "bg-surface-elevated";
 
@@ -69,8 +72,9 @@ export const stripArrowButtonStyles = "bg-surface-elevated";
 export const segmentedScrollContentStyles = variants("flex flex-row", {
   variants: {
     size: { sm: "px-1 py-1.5", md: "p-1" },
+    variant: { pill: "", tabs: "px-0", nav: "px-0" },
   },
-  defaultVariants: { size: "md" },
+  defaultVariants: { size: "md", variant: "pill" },
 });
 
 /**
@@ -79,29 +83,25 @@ export const segmentedScrollContentStyles = variants("flex flex-row", {
  */
 export const segmentedRowStyles = variants("relative flex grow flex-row", {
   variants: {
-    variant: { pill: "gap-1", underline: "gap-2" },
+    variant: { pill: "gap-1", tabs: "gap-2", nav: "gap-0.5" },
   },
   defaultVariants: { variant: "pill" },
 });
 
 /**
- * The selection mark that slides to the next selection: the peacock pill behind the selected segment,
- * or a 2px gold line under the selected tab of an underline strip (T3 Activity, T5 Rate cards).
+ * The selection mark that slides to the next selection: the pill behind the selected segment, peacock on
+ * night and midnight on paper, or behind the selected tab, pearl on night and midnight on paper.
  */
-export const segmentIndicatorStyles = variants("absolute left-0", {
+export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounded-full", {
   variants: {
-    variant: {
-      pill: "inset-y-0 rounded-full bg-highlight",
-      underline: "bottom-0 h-0.5 rounded-full bg-brand",
-    },
+    variant: { pill: "bg-track-active", tabs: "bg-primary", nav: "bg-primary" },
   },
   defaultVariants: { variant: "pill" },
 });
 
 /**
- * A segment: a pill, peacock when selected; a pearl 8% fill on hover (web) or press when not; the gold
- * border and halo on keyboard focus (web), on a stroke that is transparent until then. `sm` tightens
- * the padding only, so the label stays Manrope 600 13: the pill is 38 tall (md) or 34 (sm).
+ * A segment: a pill with the active fill when selected, a tint on hover (web) or press when not, and
+ * the ring on keyboard focus (web). The pill is 44 tall on a track, 46 as a tab, and 36 for `sm`.
  *
  * The website's segment is one element: the pill is the button, with its own hover, press and focus.
  * In the app the pill sits inside its 44px target (`segmentTargetStyles`), which takes focus, hover and
@@ -109,13 +109,13 @@ export const segmentIndicatorStyles = variants("absolute left-0", {
  */
 export const segmentStyles = variants(
   [
-    "flex min-w-touch flex-row items-center justify-center rounded-full border border-transparent",
-    "bg-transparent web:transition-colors web:duration-fast web:motion-reduce:transition-none",
+    "flex min-w-touch flex-row items-center justify-center rounded-full bg-transparent",
+    "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
   ],
   {
     variants: {
-      size: { sm: "px-3 py-1.5", md: "px-4 py-2" },
-      variant: { pill: "", underline: "" },
+      size: { sm: "min-h-9 px-3 py-1", md: "min-h-touch px-4 py-2 md:px-5" },
+      variant: { pill: "", tabs: "", nav: "" },
       selected: { true: "", false: "" },
       indicator: { true: "", false: "" },
       disabled: { true: "web:cursor-not-allowed", false: "web:cursor-pointer" },
@@ -123,8 +123,14 @@ export const segmentStyles = variants(
       nested: { true: groupFocusRingStyles, false: focusRingStyles },
     },
     compoundVariants: [
-      // An underline tab is marked by its label until the gold line is measured under it.
-      { variant: "pill", selected: true, indicator: false, className: "bg-highlight" },
+      { variant: "pill", selected: true, indicator: false, className: "bg-track-active" },
+      { variant: ["tabs", "nav"], selected: true, indicator: false, className: "bg-primary" },
+      { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
+      // Sharing a phone's width, the words need the room more than the ends do.
+      { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-5" },
+      // Inside its target it is the target that takes the share.
+      { fullWidth: true, nested: true, className: "flex-none" },
+      { variant: "tabs", selected: false, className: "bg-track" },
       {
         selected: false,
         disabled: false,
@@ -151,42 +157,38 @@ export const segmentStyles = variants(
 );
 
 /**
- * The pressable around a segment's pill in the app: at least 44 tall (8 or 12 more than the 38 or 34
- * pill), while the negative margins keep the row as tall as the pills, so the track keeps its 4 around
- * them. It takes keyboard focus as the `group` the pill shows the ring for. Every target reaches the
- * edge of the track's padding (md) or 2 past it (sm, which a static track does not clip).
+ * The pressable around a segment's pill in the app: at least 44 tall, while the negative margins keep
+ * the row as tall as the pills, so the track keeps its 4 around them. It takes keyboard focus as the
+ * `group` the pill shows the ring for.
  */
 export const segmentTargetStyles = variants("group flex web:outline-none", {
   variants: {
-    size: { sm: "-my-1.5 py-1.5", md: "-my-1 py-1" },
+    size: { sm: "-my-1 py-1", md: "" },
     disabled: { true: "web:cursor-not-allowed", false: "web:cursor-pointer" },
     fullWidth: { true: "flex-1", false: "" },
   },
   defaultVariants: { size: "md", disabled: false, fullWidth: false },
 });
 
-/**
- * The label: midnight on the peacock pill, pearl 80% beside it, pearl 45% when disabled. On an underline
- * strip the selected tab's label is pearl 100% over its gold line.
- */
+/** The label: the active fill's ink on the selected segment, plain beside it, muted when disabled. */
 export const segmentLabelStyles = variants(
   textStyles({ variant: "label", tone: "inherit", align: "center" }),
   {
     variants: {
-      state: {
-        selected: "text-highlight-ink",
-        default: "text-body",
-        disabled: "text-primary/45",
-      },
-      variant: { pill: "", underline: "" },
+      size: { sm: "text-sm lg:text-sm", md: "text-md md:text-base lg:text-base" },
+      state: { selected: "", default: "text-primary", disabled: "text-muted" },
+      variant: { pill: "", tabs: "", nav: "" },
     },
-    compoundVariants: [{ variant: "underline", state: "selected", className: "text-primary" }],
-    defaultVariants: { state: "default", variant: "pill" },
+    compoundVariants: [
+      { variant: "pill", state: "selected", className: "text-track-active-ink" },
+      { variant: ["tabs", "nav"], state: "selected", className: "text-surface" },
+    ],
+    defaultVariants: { size: "md", state: "default", variant: "pill" },
   },
 );
 
 export type SegmentStyleProps = VariantProps<typeof segmentStyles>;
 export type SegmentedControlSize = NonNullable<SegmentStyleProps["size"]>;
-/** pill (default): the peacock pill on a track · underline: tabs over a sliding gold line (T3, T5). */
+/** `pill` (default) on a shared track, `tabs` as separate pills over a record's sections, `nav` over an area's pages. */
 export type SegmentedControlVariant = NonNullable<SegmentStyleProps["variant"]>;
 export type SegmentLabelState = NonNullable<VariantProps<typeof segmentLabelStyles>["state"]>;

@@ -4,7 +4,7 @@ import { fail, fakeApi, HOTEL, HOTEL_ID, ok } from "../consultancy/consultancy.f
 import { HotelClientPreviewScreen } from "./hotel-client-preview-screen";
 import { hotelPreviewNotice } from "./hotel-client-preview.format";
 
-const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -25,7 +25,7 @@ describe("hotelPreviewNotice", () => {
   it("says what the page is for an active hotel, and that clients cannot open a draft or inactive one", () => {
     expect(hotelPreviewNotice({ status: "active", visibleToClients: true }).kind).toBe("info");
     const draft = hotelPreviewNotice({ status: "draft", visibleToClients: false });
-    expect(draft).toMatchObject({ kind: "warning", title: "Clients can't see this hotel yet" });
+    expect(draft).toMatchObject({ kind: "warning", title: "Clients can’t see this hotel yet" });
     expect(draft.text).toContain("is a draft");
     expect(hotelPreviewNotice({ status: "inactive", visibleToClients: false }).text).toContain(
       "is inactive",
@@ -37,14 +37,17 @@ describe("HotelClientPreviewScreen", () => {
   it("shows the client's hotel page under the preview notice, without the client's actions", async () => {
     await renderPreview(ok({ hotel: HOTEL, status: "active", visibleToClients: true }));
     expect(await screen.findByTestId("hotel-preview-notice")).toBeOnTheScreen();
-    expect(screen.getByText("Preview as client")).toBeOnTheScreen();
+    expect(screen.getByText("This is what clients see")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Back" })).toBeOnTheScreen();
     expect(screen.getByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.queryByText("Check availability")).toBeNull();
+    // Staff look; they neither ask about dates nor keep a list of saved hotels.
+    expect(screen.queryByTestId("hotel-ask")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Saved?( hotel)?$/ })).toBeNull();
   });
 
   it("warns that clients cannot open a draft hotel yet", async () => {
     await renderPreview(ok({ hotel: HOTEL, status: "draft", visibleToClients: false }));
-    expect(await screen.findByText("Clients can't see this hotel yet")).toBeOnTheScreen();
+    expect(await screen.findByText("Clients can’t see this hotel yet")).toBeOnTheScreen();
   });
 
   it("says when the hotel is not there", async () => {

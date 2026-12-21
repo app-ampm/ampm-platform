@@ -1,70 +1,69 @@
-import type { LeadView } from "@ampm/core";
-import { Avatar, Card, Row, Stack, Text } from "@ampm/ui";
+import { View } from "react-native";
 
-import { hasLeadFlags, LeadFlagChips } from "./lead-flag-chips";
-import { formatAge, leadPlan, leadSummary } from "./sales.format";
+import type { LeadView } from "@ampm/core";
+import { Artwork, Avatar, Card, sceneFor, Stack, StatusChip, Text } from "@ampm/ui";
+
+import { leadCardLabel } from "./lead-signals";
+import { LeadSignalLines } from "./lead-signal-lines";
+import { leadPlan } from "./sales.format";
 
 export interface LeadBoardCardProps {
   readonly lead: LeadView;
-  /** The time ages are measured to, in milliseconds: the board reads the clock once for every card. */
+  /** The time due calls are measured against, in milliseconds: the board reads the clock once. */
   readonly now: number;
+  /** The lead to start with: gold, one on the board. */
+  readonly isFirst: boolean;
   readonly onPress: () => void;
 }
 
-/** What the card says to a screen reader: the card is one button, so its label carries what it shows. */
-function cardLabel(lead: LeadView, plan: string | null): string {
-  return [
-    `Lead from ${lead.name}: ${leadSummary(lead)}`,
-    plan,
-    `Source ${lead.source.name}`,
-    lead.ownerName ? `Owner ${lead.ownerName}` : null,
-  ]
-    .filter(Boolean)
-    .join(". ");
+/** Gold for the one to start with, deep peacock for one who has joined, paper for the rest. */
+function toneOf(lead: LeadView, isFirst: boolean): "gold" | "peacock" | "paper" {
+  if (isFirst) return "gold";
+  return lead.status === "converted" ? "peacock" : "paper";
+}
+
+/** The place they have in mind, with who looks after the lead on its corner. */
+function CardPicture({ lead }: { readonly lead: LeadView }) {
+  return (
+    <View className="h-18">
+      <Artwork name={sceneFor(lead.destinationText, lead.id)} className="h-full w-full" />
+      {/* Absolute: the owner sits on the picture's corner, as on the board. */}
+      <View className="absolute bottom-2 right-2">
+        {lead.ownerName ? (
+          <Avatar name={lead.ownerName} size="sm" tone="ink" />
+        ) : (
+          <StatusChip label="No owner" tone="danger" icon={null} size="sm" />
+        )}
+      </View>
+    </View>
+  );
 }
 
 /**
- * One lead in a pipeline column (T2): the name, where and when as data, the flags Sales acts on, then
- * the source and age with the owner's initials. Flat, since the column around it is the glass.
+ * One lead in a stage's column (Admin-Leads): the place as a picture with its owner on the corner, the
+ * name, where, when and how many, and what is next or late.
  *
- *   <LeadBoardCard lead={lead} now={Date.now()} onPress={() => openLead(lead.id)} />
+ *   <LeadBoardCard lead={lead} now={Date.now()} isFirst={false} onPress={() => openLead(lead.id)} />
  */
-export function LeadBoardCard({ lead, now, onPress }: LeadBoardCardProps) {
-  const plan = leadPlan(lead);
+export function LeadBoardCard({ lead, now, isFirst, onPress }: LeadBoardCardProps) {
   return (
     <Card
-      tone="flat"
+      tone={toneOf(lead, isFirst)}
       padding="none"
-      className="px-2.5 py-3"
+      className="rounded-lg md:rounded-lg"
       onPress={onPress}
-      accessibilityLabel={cardLabel(lead, plan)}
+      accessibilityLabel={leadCardLabel(lead, now)}
       testID={`lead-card-${lead.id}`}
     >
-      <Stack gap={1.5}>
-        {/* Columns can be narrow on a laptop: a long name wraps once rather than losing its end. */}
-        <Text variant="label" numberOfLines={2}>
+      <CardPicture lead={lead} />
+      <Stack className="gap-0.5 px-3.5 pb-3 pt-2.5">
+        <Text variant="heading" accessibilityRole="none" numberOfLines={2} className="text-xl">
           {lead.name}
         </Text>
-        {plan ? (
-          <Text variant="data" tone="muted" numberOfLines={2}>
-            {plan}
-          </Text>
-        ) : null}
-        {hasLeadFlags(lead) ? (
-          <Row gap={1.5} wrap>
-            <LeadFlagChips lead={lead} />
-          </Row>
-        ) : null}
-        {/* A narrow column (seven stages share a laptop's width) wraps the owner under the source and
-            age, at the end, rather than cutting the age off. */}
-        <Row gap={2} justify="between" wrap className="pt-1">
-          <Text variant="eyebrow" className="shrink">
-            {`${lead.source.name} · ${formatAge(lead.createdAt, now)}`}
-          </Text>
-          {lead.ownerName ? (
-            <Avatar name={lead.ownerName} size="sm" tone="highlight" className="ml-auto" />
-          ) : null}
-        </Row>
+        <Text weight="semibold" tone="muted" className="text-sm">
+          {leadPlan(lead)}
+        </Text>
+        <LeadSignalLines lead={lead} now={now} />
       </Stack>
     </Card>
   );

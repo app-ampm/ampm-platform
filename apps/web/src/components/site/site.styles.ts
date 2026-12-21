@@ -1,84 +1,75 @@
 import {
   cn,
-  focusRingStyles,
   linkLabelStyles,
   linkStyles,
-  textStyles,
+  variants,
   type LinkTone,
-  type TextVariant,
+  type VariantProps,
 } from "@ampm/ui/styles";
-
-import type { GlassCardTone } from "./glass-card";
 
 /**
  * The site's own recipes, built from the kit's (`@ampm/ui/styles`) so the website and the apps match.
  * Everything here is DOM classes for the Next.js site; nothing imports React Native.
  */
 
-/**
- * The tone of quiet text (labels, metadata) on a glass recipe: pearl 58% on the canvas and on base
- * glass, pearl 80% on gold and peacock glass, where the tokens' contrast gate clears only pearl and
- * pearl 80% for text (packages/tokens/src/colors.ts `contrastPairs`).
- */
-export function quietToneOn(tone: GlassCardTone): "muted" | "body" {
-  return tone === "glass" ? "muted" : "body";
-}
-
-/**
- * Small uppercase metadata ("Subscription · one month", "The bride's family · Udaipur"): Manrope 600
- * at 11 with the label tracking (0.16em), in the quiet tone of the glass it sits on.
- */
-export function metaStylesOn(tone: GlassCardTone): string {
-  return cn(
-    textStyles({ variant: "caption", tone: quietToneOn(tone), weight: "semibold" }),
-    "uppercase tracking-label",
-  );
-}
-
-/** Metadata on the canvas or on base glass: pearl 58%. */
-export const metaStyles = metaStylesOn("glass");
-
-/** The page column: the phone gutter (16), 40 on a tablet, 80 on a desktop, centred at 1280. */
-export const siteGutterStyles = "w-full px-4 md:px-10 lg:px-20";
+/** The page's gutter: 20 on a phone, 40 on a tablet, 56 then 80 at a desk. */
+export const siteGutterStyles = "w-full px-5 md:px-10 lg:px-14 xl:px-20";
+/** The page's column: centred at 1280, the 1440 boards less their gutters. */
 export const siteColumnStyles = "mx-auto flex w-full max-w-7xl flex-col";
 
+/**
+ * A band's ground: the scope that makes everything on it readable, and its fill. Pages are stacks of
+ * bands, edge to edge; `night` is the page's own midnight.
+ */
+export const bandGroundStyles = variants("text-primary", {
+  variants: {
+    ground: {
+      night: "",
+      card: "on-night bg-surface-elevated",
+      paper: "on-paper bg-surface",
+      peacock: "on-peacock bg-surface",
+      mehendi: "on-mehendi bg-surface",
+      haldi: "on-haldi bg-surface",
+      sangeet: "on-sangeet bg-surface",
+      wedding: "on-wedding bg-surface",
+    },
+  },
+  defaultVariants: { ground: "night" },
+});
+
+export type BandGround = NonNullable<VariantProps<typeof bandGroundStyles>["ground"]>;
+
 export interface NavLinkStyleOptions {
-  /** The page on screen: pearl with a gold underline (W2), never colour alone. */
+  /** The page on screen: heavier, over a gold underline, never colour alone. */
   readonly isCurrent?: boolean | undefined;
   readonly tone?: LinkTone | undefined;
-  readonly textVariant?: TextVariant | undefined;
 }
 
-/**
- * A navigation link on one DOM element: the kit's `nav` link (pearl 80%, gold on hover, 44px target,
- * the focus halo), and for the current page pearl 100% with a gold underline as the mock draws it.
- */
+/** A navigation link on one DOM element: Manrope 16, a 44px target, gold under the pointer. */
 export function navLinkStyles({
   isCurrent = false,
-  tone = "body",
-  textVariant,
+  tone = "primary",
 }: NavLinkStyleOptions = {}): string {
   return cn(
     linkStyles({ variant: "nav" }),
-    linkLabelStyles({ variant: "nav", tone: isCurrent ? "primary" : tone, textVariant }),
-    isCurrent && "underline decoration-brand underline-offset-8",
+    linkLabelStyles({ variant: "nav", tone }),
+    "whitespace-nowrap font-sans-semibold web:font-semibold",
+    isCurrent &&
+      "font-sans-extrabold underline decoration-brand decoration-2 underline-offset-8 web:font-extrabold",
   );
 }
 
-/** A gold standalone link ("How it works →"): the kit's `standalone` link on one element. */
-export const standaloneLinkStyles = cn(
-  linkStyles({ variant: "standalone" }),
-  linkLabelStyles({ variant: "standalone" }),
-);
+/** An underlined link on its own line ("How it works"): the accent, or the plain ink with `primary`. */
+export function textLinkStyles(tone: LinkTone = "accent"): string {
+  return cn(
+    linkStyles({ variant: "standalone" }),
+    linkLabelStyles({ variant: "standalone", tone }),
+    "text-lg",
+  );
+}
 
 /**
- * The phone bar's round MENU and CLOSE buttons (W8): a 44px circle with a pearl 24% stroke, the word
- * in Manrope 600 at 10, a pearl 8% fill under the pointer and the gold focus halo.
+ * The focus ring of a pearl pill on a dark ground. The pill carries the paper scope, whose ring is
+ * midnight and would not show on the night around it, so it takes the ring made for night.
  */
-export const roundButtonStyles = cn(
-  "flex h-touch w-touch shrink-0 items-center justify-center rounded-full border border-primary/24",
-  "transition-colors duration-base hover:bg-primary/8 active:bg-primary/12 motion-reduce:transition-none",
-  textStyles({ variant: "caption", tone: "primary", weight: "semibold" }),
-  "text-2xs uppercase",
-  focusRingStyles,
-);
+export const paperPillRingStyles = "web:focus-visible:shadow-halo-night";

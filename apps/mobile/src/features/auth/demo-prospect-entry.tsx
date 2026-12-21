@@ -7,13 +7,13 @@ export interface DemoProspectEntryProps {
   readonly enterDemo: () => void;
   readonly demoPending: boolean;
   readonly demoErrorText: string | undefined;
-  /** Glass on a phone, a flat tint inside the centred card and under D1's card. */
+  /** Flat on a phone's paper sheet, night beside the picture. */
   readonly tone: CardTone;
 }
 
 /**
  * The demo prospect's way in, on a card of its own: what the demo is, then one tap. Secondary, since
- * the client card's action is the screen's one gold button.
+ * the client form's action is the screen's one gold button.
  */
 export function DemoProspectEntry({
   enterDemo,
@@ -25,11 +25,13 @@ export function DemoProspectEntry({
     <Card tone={tone} padding="md" testID="demo-entry">
       <Stack gap={4}>
         <Row gap={3} align="center">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight/14">
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-inset">
             <Icon name="sparkles" size="md" tone="highlight" />
           </View>
           <Stack gap={1} className="flex-1">
-            <Text variant="eyebrow">Demo prospect</Text>
+            <Text variant="caption" tone="muted">
+              Demo prospect
+            </Text>
             <Text variant="subheading">Explore AMPM as a guest</Text>
           </Stack>
         </Row>
@@ -37,7 +39,7 @@ export function DemoProspectEntry({
           Browse a curated set of hotels with indicative prices. No account or code needed.
         </Text>
         {demoErrorText ? (
-          <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+          <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
             {demoErrorText}
           </Text>
         ) : null}

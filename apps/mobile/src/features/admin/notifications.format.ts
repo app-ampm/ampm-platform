@@ -1,38 +1,54 @@
-import type { NotificationChannel, NotificationStatus, NotificationView } from "@ampm/core";
+import {
+  listInWords,
+  type NotificationChannel,
+  type NotificationStatus,
+  type NotificationView,
+} from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
 import { formatMoment } from "./audit-log.format";
+import { messageName } from "./message-names";
 
 /*
- * Presentation helpers for the notifications log: the label per channel, the chip treatment per
- * delivery status, and a readable template name. No fetching, no rules.
+ * The words of the sent messages: how each one went, and whether it arrived. No fetching, no rules.
  */
 
-// A notification's timestamps read in the same device-time form as the audit log's; re-exported so a
-// notification screen imports every one of its formatters from this one module.
+// A message's times read as the history's do; re-exported so a screen imports every one of its
+// formatters from this one module.
 export { formatMoment };
 
 const CHANNEL_LABEL: Record<NotificationChannel, string> = {
-  in_app: "In-app",
+  in_app: "In the app",
   email: "Email",
   whatsapp: "WhatsApp",
-  sms: "SMS",
-  push: "Push",
+  sms: "Text message",
+  push: "Phone alert",
 };
 
 export function notificationChannelLabel(channel: NotificationChannel): string {
   return CHANNEL_LABEL[channel];
 }
 
+/** "Email and phone alert", the first one in capitals only. */
+export function channelsInWords(channels: readonly NotificationChannel[]): string {
+  return listInWords(
+    channels.map((channel, index) => {
+      const label = CHANNEL_LABEL[channel];
+      const isName = channel === "whatsapp";
+      return index === 0 || isName ? label : `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+    }),
+  );
+}
+
 const STATUS_LABEL: Record<NotificationStatus, string> = {
-  queued: "Queued",
+  queued: "Waiting",
   sent: "Sent",
-  delivered: "Delivered",
-  failed: "Failed",
+  delivered: "Arrived",
+  failed: "Not sent",
   read: "Read",
 };
 
-/** Peacock once delivered or read, gold for a failure, outline while it is still on its way. */
+/** Deep peacock once it arrived or was read, gold when it was not sent, quiet while it is on its way. */
 const STATUS_TONE: Record<NotificationStatus, StatusTone> = {
   queued: "neutral",
   sent: "info",
@@ -49,15 +65,9 @@ export function notificationStatusTone(status: NotificationStatus): StatusTone {
   return STATUS_TONE[status];
 }
 
-/** A template key as a readable label: "client.invite" → "Client invite". */
-export function notificationTemplateLabel(templateKey: string): string {
-  const words = templateKey.replace(/[._-]+/g, " ").trim();
-  return words ? words.charAt(0).toUpperCase() + words.slice(1) : templateKey;
-}
-
-/** A screen-reader summary of one notification row. */
+/** What a screen reader hears for one sent message. */
 export function notificationSummary(notification: NotificationView): string {
-  return `${notificationTemplateLabel(notification.templateKey)} by ${notificationChannelLabel(
+  return `${messageName(notification.templateKey)}, ${notificationChannelLabel(
     notification.channel,
   )}, ${notificationStatusLabel(notification.status)}, ${formatMoment(notification.createdAt)}`;
 }

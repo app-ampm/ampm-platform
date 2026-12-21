@@ -1,7 +1,8 @@
 import { useState } from "react";
 
-import { hotelFormStateOf, type HotelFormDraftView } from "@ampm/core";
+import { hotelFormStateOf, type HotelFormDraftRequest, type HotelFormDraftView } from "@ampm/core";
 
+import { Artwork } from "@/components/site/artwork";
 import { ButtonLink } from "@/components/site/button-link";
 
 import { AnswersSummary } from "../answers/answers-summary";
@@ -15,8 +16,9 @@ import { SignOutButton } from "../sign-out-button";
 import { StepShell } from "../step-shell";
 import { ConsentPanel } from "./consent-panel";
 import { CorrectionForm } from "./correction-form";
-import { StatusCard } from "./status-card";
+import { greetingNameOf } from "./greeting-name";
 import { STATUS_COPY as COPY } from "./status-copy";
+import { StatusSummary } from "./status-summary";
 import { hasBeenSubmitted, takesCorrections } from "./status.form";
 
 /** The status page's heading: where focus goes back to once a new code was entered in place. */
@@ -31,7 +33,7 @@ export interface StatusScreenProps {
 }
 
 /**
- * The way back to the overview (when the card does not already lead there), and Sign out, which asks first
+ * The way back to the overview (when the heading's action does not already lead there), and Sign out, which asks first
  * while a section has changes not saved yet (its question on a line of its own).
  */
 function StatusFooter({ site, draft }: StatusScreenProps & { readonly draft: HotelFormDraftView }) {
@@ -47,6 +49,27 @@ function StatusFooter({ site, draft }: StatusScreenProps & { readonly draft: Hot
   );
 }
 
+/** The page's heading: a person whose form was just sent is thanked by name. */
+function titleOf(request: HotelFormDraftRequest, fullName: string | undefined): string {
+  if (request.status !== "submitted" || fullName === undefined)
+    return COPY.status[request.status].title;
+  return COPY.thanks(greetingNameOf(fullName));
+}
+
+/**
+ * Beside the heading: while the form takes answers (never sent, or AMPM asked for changes) the page's one
+ * gold action, back to the overview to update them; once it is with AMPM, a marigold (Hotel-5-Status).
+ */
+function BesideHeading({ request }: { readonly request: HotelFormDraftRequest }) {
+  if (hotelFormStateOf(request.status) !== "ready")
+    return <Artwork name="marigold" className="hidden size-40 shrink-0 md:block" />;
+  return (
+    <ButtonLink href={HOTEL_FORM_ROUTES.overview} size="lg" className="shrink-0">
+      {COPY.update}
+    </ButtonLink>
+  );
+}
+
 /** HF-07 once its draft is read: everything below the in-place new code, when one is asked for. */
 function Status({
   site,
@@ -58,22 +81,20 @@ function Status({
   // Words a refused submit carried here (an earlier submit), read once as the page opens.
   const [carried] = useState(() => site.carriedNotice(HOTEL_FORM_ROUTES.status));
   const { request } = draft;
-  const words = COPY.status[request.status];
-  const name = flow.me.data?.person.fullName;
   useFocusAfterPanel(identity !== null, NOTHING_TO_GO_BACK_TO, STATUS_HEADING_ID);
   return (
     <StepShell
       headingId={STATUS_HEADING_ID}
-      eyebrow={name === undefined ? undefined : HOTEL_FORM_COPY.signedIn.eyebrow(name)}
-      title={words.title}
-      emphasis={words.emphasis}
-      width="form"
+      title={titleOf(request, flow.me.data?.person.fullName)}
+      lead={COPY.status[request.status].body}
+      beside={<BesideHeading request={request} />}
+      layout="page"
     >
       {identity ? <ReverifyPanel flow={flow} identity={identity} siteKey={siteKey} /> : null}
       {carried ? (
         <FormNotice notice={{ message: carried, retryAt: null, isReload: false }} />
       ) : null}
-      <StatusCard request={request} />
+      <StatusSummary request={request} />
       <AnswersSummary draft={draft} canEdit={false} />
       {takesCorrections(request.status) ? <CorrectionForm site={site} /> : null}
       {hasBeenSubmitted(request) ? (
@@ -87,8 +108,8 @@ function Status({
 }
 
 /**
- * HF-07, where the request stands (D-190 §5; plan §4.4, §8 and §9.3), once signed in: the reference, the
- * status in plain words, who submitted it and when, the answers read-only, "Request a correction" while
+ * HF-07, where the request stands (D-190 §5; plan §4.4, §8 and §9.3; Hotel-5-Status), once signed in: the
+ * status in plain words, the reference, who sent it and when, the answers read-only, "Request a correction" while
  * the answers can't be edited, and, once submitted, withdrawing 7.5 or removing your details. While the
  * draft loads, skeleton; when it could not load, why, with Try again; a refused session asks for a new
  * code in place (the page itself when there is nothing yet to keep).

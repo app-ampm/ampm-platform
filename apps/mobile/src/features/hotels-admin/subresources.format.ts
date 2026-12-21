@@ -1,9 +1,10 @@
 import {
   areaText,
+  capitalised,
+  countWord,
   figureText,
   roomUnitsText,
   venueDimensionsText,
-  type HotelContactView,
   type HotelVenueSetting,
   type HotelVenueType,
   type RoomCategoryView,
@@ -16,8 +17,7 @@ import type { UnitTypeChoice } from "./rooms.form";
 /*
  * Labels and row summaries for a hotel's room categories, venues and contacts (TW-22; D-178): the venue
  * types in the order the pickers offer them, the unit types and settings, what each capacity counts
- * (decision 11), and the one-line summaries of the "Rooms, venues & contacts" rows, which give staff
- * both units. No fetching, no rules.
+ * (decision 11), and the lines of the hotel page's rooms and venues, which give staff both units. No fetching, no rules.
  */
 
 const VENUE_TYPE_LABEL: Record<HotelVenueType, string> = {
@@ -116,20 +116,29 @@ function unitsText({ roomCount, unitType }: RoomCategoryView): string | null {
   return roomUnitsText(roomCount, unitType);
 }
 
-function joined(parts: readonly (string | null)[]): string {
-  return parts.filter((part): part is string => part !== null && part !== "").join(" · ");
+/** The parts a hotel gave, as one line: capital first, commas between; "" when it gave none. */
+function line(parts: readonly (string | null)[]): string {
+  const text = parts.filter((part): part is string => part !== null && part !== "").join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /**
- * A room category's summary for its row: how many (in its unit type's noun), occupancy, size in both
- * units, view and bed configuration.
+ * How many of a room category there are, in its unit type's noun: "20 rooms", "4 villas"; "Not given"
+ * when the hotel has not said.
+ */
+export function roomCountText(room: RoomCategoryView): string {
+  return unitsText(room) ?? "Not given";
+}
+
+/**
+ * What a room category is like, for the line under its name: who sleeps in it, its size in both units, the
+ * view and the beds.
  *
  * @example
- * roomSummary(room); // "4 villas · sleeps 3 · 120 m² (1,292 sq ft) · Lake view · King bed"
+ * roomDetail(room); // "Sleeps 3, 120 m² (1,292 sq ft), Lake view, King bed"
  */
-export function roomSummary(room: RoomCategoryView): string {
-  return joined([
-    unitsText(room),
+export function roomDetail(room: RoomCategoryView): string {
+  return line([
     room.maxOccupancy === null ? null : `sleeps ${room.maxOccupancy}`,
     areaText(room.sizeSqm, room.sizeSqft),
     room.viewLabel,
@@ -148,29 +157,46 @@ function layoutsText(layouts: readonly VenueOtherLayout[] | null): string | null
 }
 
 /**
- * A venue's summary for its row, in TW-22's order: type, setting, area in both units, then the seated,
- * floating and theatre capacities, and after them the dimensions, other layouts and pre-function area.
- * The capacities come before the details, so a row whose summary is cut short loses the details first.
+ * A venue under its name: what kind it is, its setting and how many it seats at tables.
  *
  * @example
- * venueSummary(venue); // "Terrace · Covered or semi-open · 500 m² (5,382 sq ft) · 300 seated · 500 floating"
+ * venueDetail(venue); // "Terrace, covered or semi-open, seats 300"
  */
-export function venueSummary(venue: VenueView): string {
-  const prefunction = areaText(venue.prefunctionAreaSqm, venue.prefunctionAreaSqft);
-  return joined([
+export function venueDetail(venue: VenueView): string {
+  return line([
     venueTypeLabel(venue.venueType),
-    venueSettingLabel(venue.setting),
+    venueSettingLabel(venue.setting).toLowerCase(),
+    venue.capacityBanquet === null ? null : `seats ${figureText(venue.capacityBanquet)}`,
+  ]);
+}
+
+/**
+ * How else a venue is used and how big it is: standing and in rows, its area in both units, then its
+ * dimensions, other layouts and pre-function area. "" when the hotel gave none.
+ *
+ * @example
+ * venueSize(venue); // "500 standing, 400 in rows, 500 m² (5,382 sq ft)"
+ */
+export function venueSize(venue: VenueView): string {
+  const prefunction = areaText(venue.prefunctionAreaSqm, venue.prefunctionAreaSqft);
+  return line([
+    capacityText(venue.capacityReception, "standing"),
+    capacityText(venue.capacityTheatre, "in rows"),
     areaText(venue.areaSqm, venue.areaSqft),
-    capacityText(venue.capacityBanquet, "seated"),
-    capacityText(venue.capacityReception, "floating"),
-    capacityText(venue.capacityTheatre, "theatre"),
     venueDimensionsText(venue),
     layoutsText(venue.otherLayouts),
     prefunction ? `pre-function ${prefunction}` : null,
   ]);
 }
 
-/** A contact's summary for its row: role, phone (in E.164 once saved since Slice 3) and email. */
-export function contactSummary(contact: HotelContactView): string {
-  return joined([contact.roleTitle, contact.phone, contact.email]);
+/**
+ * A list's heading with its count in words: "Four venues", "One kind of room", or the plain name while
+ * there are none.
+ *
+ * @example
+ * countHeading(venues.length, "venue", "venues"); // "Four venues"
+ */
+export function countHeading(count: number, one: string, many: string): string {
+  if (count === 0) return capitalised(many);
+  return `${capitalised(countWord(count))} ${count === 1 ? one : many}`;
 }

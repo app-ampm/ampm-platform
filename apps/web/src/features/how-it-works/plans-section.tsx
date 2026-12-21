@@ -1,25 +1,20 @@
-import Link from "next/link";
-
 import type { PlanPublicView } from "@ampm/core";
-import { cn } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
-import { ENQUIRY_HREF, GlassCard, SectionHeading, standaloneLinkStyles } from "@/components/site";
+import { ButtonLink, ENQUIRY_HREF, SectionHeading } from "@/components/site";
 
 import { PLANS_HEADING_ID } from "./how-it-works-ids";
-import { BODY_TEXT, LARGE_PANEL_RADIUS } from "./how-it-works.styles";
 import { PlanCard } from "./plan-card";
 
 /** No plan on sale, or the catalogue could not be read: plans are on request (PUB-07 states). */
 function PlansOnRequest() {
   return (
-    <GlassCard padding="none" className={cn("gap-4 p-6 md:p-10", LARGE_PANEL_RADIUS)}>
-      <p className={BODY_TEXT}>
+    <div className="flex flex-col items-start gap-5 rounded-xl bg-surface-elevated p-5 md:rounded-2xl md:p-8">
+      <p className={cn(textStyles(), "max-w-xl md:text-lg")}>
         Plans on request. Tell us about your wedding and we will send you the plans and their fees.
       </p>
-      <Link href={ENQUIRY_HREF} className={standaloneLinkStyles}>
-        Ask about plans
-      </Link>
-    </GlassCard>
+      <ButtonLink href={ENQUIRY_HREF}>Ask about plans</ButtonLink>
+    </div>
   );
 }
 
@@ -35,12 +30,10 @@ export interface PlansSectionProps {
  */
 export function PlansSection({ plans }: PlansSectionProps) {
   return (
-    <section aria-labelledby={PLANS_HEADING_ID} className="flex flex-col gap-5 md:gap-8">
-      <SectionHeading id={PLANS_HEADING_ID} emphasis="today." className="px-1.5 md:px-0">
-        Plans you can buy
-      </SectionHeading>
+    <section aria-labelledby={PLANS_HEADING_ID} className="flex flex-col gap-6 md:gap-10">
+      <SectionHeading id={PLANS_HEADING_ID}>Plans you can buy today</SectionHeading>
       {plans && plans.length > 0 ? (
-        <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+        <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-6 xl:grid-cols-3">
           {plans.map((plan) => (
             <PlanCard key={plan.id} plan={plan} />
           ))}

@@ -15,16 +15,14 @@ describe("ErrorPage", () => {
   it("titles the tab and says what happened as the page's h1, never the raw error", () => {
     const html = renderErrorPage();
     expect(html).toContain("<title>Something went wrong · AMPM</title>");
-    expect(html).toMatch(
-      /<h1 [^>]*>We couldn&#x27;t load <span class="text-brand">this page\.<\/span><\/h1>/,
-    );
+    expect(html).toMatch(/<h1 [^>]*>We couldn’t load this page<\/h1>/);
     expect(html).not.toContain("ECONNREFUSED");
   });
 
   it("offers Try again as a real button first, then the way back to the home page", () => {
     const html = renderErrorPage();
     expect(html).toMatch(/<button type="button"[^>]*><span[^>]*>Try again<\/span><\/button>/);
-    expect(html).toMatch(/<a [^>]*href="\/"[^>]*><span[^>]*>Back to home<\/span><\/a>/);
-    expect(html.indexOf("Try again")).toBeLessThan(html.indexOf("Back to home"));
+    expect(html).toMatch(/<a [^>]*href="\/"[^>]*><span[^>]*>Go to the home page<\/span><\/a>/);
+    expect(html.indexOf("Try again")).toBeLessThan(html.indexOf("Go to the home page"));
   });
 });

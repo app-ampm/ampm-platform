@@ -15,7 +15,8 @@ import {
   subscriptionViewFixture,
 } from "@/features/accounts/accounts.test-utils";
 
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { setToday } from "../../test/clock";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { SubscriptionDetailScreen } from "./subscription-detail-screen";
 
 jest.mock("expo-router", () =>
@@ -73,6 +74,8 @@ function detailFetch(roles: Roles, status: "active" | "suspended", sent: Sent = 
 }
 
 describe("SubscriptionDetailScreen (TW-14)", () => {
+  afterEach(() => jest.useRealTimers());
+
   it("shows the plan, what the status means, the history with its reason, and the payments to Finance", async () => {
     await renderWithApi(
       <SubscriptionDetailScreen subscriptionId={SUBSCRIPTION_ID} />,
@@ -81,8 +84,9 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     expect(await screen.findByTestId("subscription-status-note")).toHaveTextContent(
       /read-only access until the plan is resumed/,
     );
-    expect(await screen.findByText("Paused")).toBeOnTheScreen();
-    expect(screen.getByText("Reason: Cheque bounced")).toBeOnTheScreen();
+    const history = within(await screen.findByTestId("subscription-history"));
+    expect(await history.findByText("Paused")).toBeOnTheScreen();
+    expect(history.getByText("Farah Finance. Cheque bounced")).toBeOnTheScreen();
     expect(await screen.findByTestId("account-payments")).toBeOnTheScreen();
     // Finance resumes a paused plan; it may not cancel or extend.
     expect(await screen.findByTestId("subscription-resume")).toBeOnTheScreen();
@@ -105,7 +109,7 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     expect(sent.body).toEqual({ reason: "Cheque bounced" });
   });
 
-  it("lets the Super Admin extend by days, and hides the ledger from Sales", async () => {
+  it("lets the Super Admin add days", async () => {
     const sent: Sent = {};
     await renderWithApi(
       <SubscriptionDetailScreen subscriptionId={SUBSCRIPTION_ID} />,
@@ -117,6 +121,19 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     await fireEvent.press(screen.getByTestId("subscription-change-submit"));
     await waitFor(() => expect(sent.path).toBe("extend"));
     expect(sent.body).toEqual({ days: 14, reason: "Goodwill" });
+  });
+
+  it("says how long is left, the days it runs and how it was paid", async () => {
+    setToday("2027-05-03T06:30:00.000Z");
+    await renderWithApi(
+      <SubscriptionDetailScreen subscriptionId={SUBSCRIPTION_ID} />,
+      detailFetch(["FA"], "active"),
+    );
+    const dates = within(await screen.findByTestId("subscription-facts"));
+    expect(dates.getByText("28 days left")).toBeOnTheScreen();
+    expect(dates.getByLabelText("Starts: 1 Jan 2027")).toBeOnTheScreen();
+    expect(dates.getByLabelText("Ends: 1 Jun 2027")).toBeOnTheScreen();
+    expect(dates.getByLabelText("Paid: Recorded by the team")).toBeOnTheScreen();
   });
 
   it("shows Sales the plan without the Finance ledger, with Cancel but no Pause", async () => {

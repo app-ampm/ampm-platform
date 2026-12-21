@@ -153,7 +153,7 @@ describe("hotel profile form", () => {
       );
       expect(
         validateDraft({ ...valid, nameAliases: "The Lakeside\nthe lakeside" }).nameAliases,
-      ).toBe("Give each name variant once");
+      ).toBe("Give each name once");
       expect(validateDraft({ ...valid, nameAliases: "x".repeat(256) }).nameAliases).toBe(
         "Each name variant is at most 255 characters",
       );

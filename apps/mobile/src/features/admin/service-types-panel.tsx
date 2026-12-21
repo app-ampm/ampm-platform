@@ -1,9 +1,12 @@
 import { useState } from "react";
 
 import type { ReferenceServiceType } from "@ampm/core";
-import { Card, ListItem, Stack, StatusChip, Text } from "@ampm/ui";
+import { Row, Stack, Text } from "@ampm/ui";
 
-import { activeChip, chargeLabel, SERVICE_CATEGORY_LABEL } from "./reference-data.format";
+import { Panel } from "@/components/panel";
+
+import { ListChip } from "./list-chip";
+import { chargeLabel, choiceSummary, RETIRED_NOTE } from "./reference-data.format";
 import { ServiceTypeSheet } from "./service-type-sheet";
 
 export interface ServiceTypesPanelProps {
@@ -11,35 +14,66 @@ export interface ServiceTypesPanelProps {
   readonly canEdit: boolean;
 }
 
+interface ServiceGroupProps {
+  readonly title: string;
+  readonly services: readonly ReferenceServiceType[];
+  readonly onOpen: ((service: ReferenceServiceType) => void) | undefined;
+}
+
+function ServiceGroup({ title, services, onOpen }: ServiceGroupProps) {
+  if (services.length === 0) return null;
+  return (
+    <Stack gap={2}>
+      <Text weight="bold" className="text-md">
+        {title}
+      </Text>
+      <Row gap={2} wrap>
+        {services.map((service) => (
+          <ListChip
+            key={service.id}
+            label={service.name}
+            isRetired={!service.isActive}
+            onPress={onOpen ? () => onOpen(service) : undefined}
+            accessibilityLabel={choiceSummary(service.name, service.isActive, chargeLabel(service))}
+            testID={`service-type-${service.serviceKey}`}
+          />
+        ))}
+      </Row>
+    </Stack>
+  );
+}
+
 /**
- * The services AMPM sells (TW-93, D-237), each with its category and whether the client pays for it on
- * top of the plan. The Super Admin opens one to rename it, retire it or change what it costs.
+ * The services AMPM offers (Admin-Lists, TW-93, D-237), as pills: those a client's plan includes, and
+ * those they pay for on top of it. The Super Admin opens one to rename it, stop offering it or move it to
+ * the other group.
+ *
+ *   <ServiceTypesPanel services={view.serviceTypes} canEdit={canEdit} />
  */
 export function ServiceTypesPanel({ services, canEdit }: ServiceTypesPanelProps) {
   const [open, setOpen] = useState<ReferenceServiceType | null>(null);
+  const onOpen = canEdit ? setOpen : undefined;
   return (
-    <Stack gap={3} testID="service-types-panel">
-      <Text tone="muted">
-        A chargeable service needs a quote and an agreement before AMPM starts it.
-      </Text>
-      <Card padding="sm">
-        {services.map((service) => {
-          const chip = activeChip(service.isActive);
-          return (
-            <ListItem
-              key={service.id}
-              title={service.name}
-              subtitle={`${SERVICE_CATEGORY_LABEL[service.category]} · ${chargeLabel(service)}`}
-              trailing={<StatusChip label={chip.label} tone={chip.tone} size="sm" />}
-              showChevron={canEdit}
-              onPress={canEdit ? () => setOpen(service) : undefined}
-              accessibilityLabel={`${service.name}, ${chargeLabel(service)}, ${chip.label}`}
-              testID={`service-type-${service.serviceKey}`}
-            />
-          );
-        })}
-      </Card>
+    <Panel title="What we do for clients" testID="service-types-panel">
+      <Text tone="muted">Used in enquiries and in agreements</Text>
+      <Stack gap={3.5} className="pt-1">
+        <ServiceGroup
+          title="In the plan"
+          services={services.filter((service) => !service.chargeable)}
+          onOpen={onOpen}
+        />
+        <ServiceGroup
+          title="Paid for on top of it"
+          services={services.filter((service) => service.chargeable)}
+          onOpen={onOpen}
+        />
+      </Stack>
+      {services.some((service) => !service.isActive) ? (
+        <Text tone="muted" className="text-md">
+          {RETIRED_NOTE}
+        </Text>
+      ) : null}
       <ServiceTypeSheet service={open} onClose={() => setOpen(null)} />
-    </Stack>
+    </Panel>
   );
 }

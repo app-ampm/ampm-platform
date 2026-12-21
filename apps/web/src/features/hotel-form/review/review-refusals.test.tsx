@@ -109,7 +109,7 @@ describe("Submit's refusals, each with focus on its message", () => {
     expect(document.activeElement).toBe(notice);
     expect(notice?.textContent).toContain(HOTEL_FORM_ERRORS.submitIncomplete);
     expect(notice?.querySelector('a[href="/hotel-form/sections/venues"]')?.textContent).toBe(
-      "Venues · Venue 1: Give the most guests seated",
+      "Venues, Venue 1: Give the most guests seated",
     );
   });
 
@@ -155,7 +155,7 @@ describe("Submit's refusals, each with focus on its message", () => {
       new AppError("rate_limited", "Too many requests", undefined, 429, 3),
     );
     expect(notice?.textContent).toContain("Too many tries in a short time.");
-    expect(notice?.textContent).toContain("You can submit again in 0:03");
+    expect(notice?.textContent).toContain("You can send again in 0:03");
     const host = mounted?.host ?? document.body;
     await pressSubmit(host);
     expect(api.submit).toHaveBeenCalledTimes(1);
@@ -179,6 +179,6 @@ describe("Submit's refusals, each with focus on its message", () => {
 
   it("a lost connection says so in the page's words", async () => {
     const notice = await refusedWith(new AppError("network_error", "Failed to fetch"));
-    expect(notice?.textContent).toContain("We couldn't reach AMPM.");
+    expect(notice?.textContent).toContain("We couldn’t reach AMPM.");
   });
 });

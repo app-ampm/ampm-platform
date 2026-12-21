@@ -15,15 +15,15 @@ function CreatedLine({ item }: { readonly item: Created }) {
   return (
     <Stack gap={2} testID={`bulk-line-${item.hotelId}`}>
       <Text variant="label">
-        {item.reference} · {item.hotelName}
+        {item.hotelName}, {item.reference}
       </Text>
-      <View className="rounded bg-primary/6 px-3.5 py-3">
+      <View className="rounded bg-surface-inset px-3.5 py-3">
         <Text variant="data" selectable>
           {item.link.url}
         </Text>
       </View>
       <Text variant="bodySmall" tone="muted">
-        Valid until {formatDay(item.link.expiresAt)}. {bulkLineText(item)}
+        It works until {formatDay(item.link.expiresAt)}. {bulkLineText(item)}
       </Text>
       {copyText ? (
         <Button
@@ -38,8 +38,8 @@ function CreatedLine({ item }: { readonly item: Created }) {
         </Button>
       ) : null}
       {copied === false ? (
-        <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
-          Could not copy: select the link above and copy it.
+        <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
+          Could not copy it. Select the link above and copy it.
         </Text>
       ) : null}
     </Stack>
@@ -50,7 +50,7 @@ function CreatedLine({ item }: { readonly item: Created }) {
 function SkippedLine({ item }: { readonly item: HotelInfoRequestBulkItem }) {
   return (
     <Stack gap={1} testID={`bulk-line-${item.hotelId}`}>
-      <Text variant="label">{item.hotelName ?? "A hotel no longer in the catalogue"}</Text>
+      <Text variant="label">{item.hotelName ?? "A hotel no longer in our list"}</Text>
       <Text variant="bodySmall" tone="muted">
         {bulkLineText(item)}
       </Text>
@@ -76,14 +76,13 @@ export function BulkRefreshResults({ items }: BulkRefreshResultsProps) {
     <Stack gap={4} testID="bulk-results">
       <Text variant="heading">{bulkSummaryText(items)}</Text>
       {anyLink ? (
-        <Callout kind="warning" title="Links shown only now" blur={false}>
-          AMPM keeps no copy of these links. Copy any that were not emailed before closing; a lost
-          one can be reissued from its request.
+        <Callout kind="warning" title="You see these links only now">
+          We keep no copy. Copy any that were not emailed before you close. For a lost one, make a
+          new link from its form.
         </Callout>
       ) : null}
       {items.map((item) => (
-        // A flat rim, not a Card: only the sheet's own panel blurs.
-        <View key={item.hotelId} className="rounded border border-primary/16 p-3">
+        <View key={item.hotelId} className="rounded border border-subtle p-3">
           {item.outcome === "created" ? <CreatedLine item={item} /> : <SkippedLine item={item} />}
         </View>
       ))}

@@ -21,7 +21,7 @@ export interface DataTableRowFrameProps {
 
 /**
  * One row of a DataTable, as a table line or a phone's stacked block: the divider under it, and, for
- * the open row, a peacock tint plus a bar at its start (a shape as well as a colour, never colour
+ * the open row, a deeper fill plus a bar at its start (a shape as well as a colour, never colour
  * alone; absolute, so it takes no cell's width). A row that opens something is one pressable named by
  * its label. Internal to the DataTable.
  */
@@ -35,11 +35,7 @@ export function DataTableRowFrame({
 }: DataTableRowFrameProps) {
   const body = (
     <View
-      className={cn(
-        className,
-        !last && "border-b border-primary/12",
-        selected && "bg-highlight/10",
-      )}
+      className={cn(className, !last && "border-b border-subtle", selected && "bg-surface-inset")}
     >
       {selected ? (
         <View

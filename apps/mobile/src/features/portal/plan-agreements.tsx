@@ -16,7 +16,7 @@ function PlanAgreement({ agreement }: { readonly agreement: ServiceAgreementClie
           textVariant="label"
           testID={`plan-agreement-request-${agreement.id}`}
         >
-          Open the hotel request
+          Open the enquiry
         </Link>
       ) : null}
     </Stack>

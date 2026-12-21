@@ -2,27 +2,19 @@ import { createRef, type ComponentRef } from "react";
 import { type Pressable } from "react-native";
 
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { focusRingStyles } from "../glass-panel";
+import { focusRingStyles } from "../../lib/surface-styles";
 import { TextAction } from "./text-action";
 
 describe("TextAction", () => {
-  it("is a gold button with a 44px target and the focus border and halo", async () => {
+  it("is a bold accent button with a 44px target and the focus ring", async () => {
     const onPress = jest.fn();
     await renderWithProviders(<TextAction label="Retry now" onPress={onPress} />);
     const action = screen.getByRole("button", { name: "Retry now" });
-    // The stroke exists before focus (transparent), so web:focus-visible:border-brand has a border
-    // to colour and focus never moves the text.
     expect(classes(action.props.className)).toEqual(
-      expect.arrayContaining([
-        "min-h-touch",
-        "min-w-touch",
-        "border",
-        "border-transparent",
-        ...classes(focusRingStyles),
-      ]),
+      expect.arrayContaining(["min-h-touch", "min-w-touch", ...classes(focusRingStyles)]),
     );
     expect(classes(screen.getByText("Retry now").props.className)).toEqual(
-      expect.arrayContaining(["text-brand", "font-sans-bold"]),
+      expect.arrayContaining(["text-accent", "font-sans-bold"]),
     );
     await fireEvent.press(action);
     expect(onPress).toHaveBeenCalledTimes(1);

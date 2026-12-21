@@ -11,7 +11,7 @@ import {
 import { Button, Input, SegmentedControl, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { LegalBlocks } from "./legal-blocks";
-import { LEGAL_FORMAT_HELP, LEGAL_KIND_LABEL } from "./legal-texts.format";
+import { LEGAL_FORMAT_HELP, LEGAL_KIND_NAME } from "./legal-texts.format";
 
 /** Starting a draft of a text, or changing its draft; null closes the sheet. */
 export type LegalTextSheetMode =
@@ -27,7 +27,7 @@ export interface LegalTextSheetProps {
 const VERSION_MAX = 32;
 const VIEWS = [
   { value: "write", label: "Write" },
-  { value: "preview", label: "Preview" },
+  { value: "preview", label: "How it looks" },
 ] as const;
 
 function textOf(mode: LegalTextSheetMode): LegalDocumentKind | null {
@@ -41,9 +41,9 @@ function errorsOf(version: string, body: string) {
   return {
     version:
       v === ""
-        ? "Name the version, for example 2027-01"
+        ? "Give the version a name, such as 2027-01"
         : v.length > VERSION_MAX
-          ? "Keep it within 32 characters"
+          ? "Keep it to 32 characters"
           : undefined,
     body:
       b === "" ? "Write the text" : b.length > LEGAL_BODY_MAX ? "This text is too long" : undefined,
@@ -72,7 +72,13 @@ function useLegalForm({ mode, onClose }: LegalTextSheetProps) {
   const draft = useLegalDraft(mode);
   const errors = errorsOf(draft.version, draft.body);
   const failed = (error: Error) =>
-    toast.show({ title: isAppError(error) ? error.message : "Could not save", tone: "danger" });
+    toast.show({
+      title:
+        isAppError(error) && error.code === "conflict"
+          ? "That version name is taken. Choose another."
+          : "We couldn’t save the draft",
+      tone: "danger",
+    });
   const saved = () => {
     toast.show({ title: "Draft saved", tone: "success" });
     onClose();
@@ -96,11 +102,11 @@ function LegalFields({ form }: { readonly form: ReturnType<typeof useLegalForm> 
   return (
     <Stack gap={4}>
       <Input
-        label="Version"
+        label="Version name"
         required
         value={form.version}
         onChangeText={form.setVersion}
-        helpText="A new name for each published version, for example 2027-01"
+        helpText="A new name each time, such as 2027-01"
         errorText={form.errors.version}
         testID="legal-text-version"
       />
@@ -108,7 +114,7 @@ function LegalFields({ form }: { readonly form: ReturnType<typeof useLegalForm> 
         options={VIEWS}
         value={form.view}
         onChange={(next) => form.setView(next === "preview" ? "preview" : "write")}
-        accessibilityLabel="Write or preview"
+        accessibilityLabel="Write it, or see how it looks"
         testID="legal-text-view"
       />
       {form.view === "write" ? (
@@ -125,7 +131,7 @@ function LegalFields({ form }: { readonly form: ReturnType<typeof useLegalForm> 
       ) : blocks.length > 0 ? (
         <LegalBlocks blocks={blocks} testID="legal-text-preview" />
       ) : (
-        <Text tone="muted">Nothing written yet.</Text>
+        <Text tone="muted">Nothing written yet</Text>
       )}
     </Stack>
   );
@@ -142,11 +148,11 @@ export function LegalTextSheet(props: LegalTextSheetProps) {
     <Sheet
       open={props.mode !== null}
       onClose={props.onClose}
-      title={text ? `${LEGAL_KIND_LABEL[text]} draft` : "Draft"}
+      title={text ? `The next ${LEGAL_KIND_NAME[text]}` : "Draft"}
       testID="legal-text-sheet"
       footer={
         <Button fullWidth loading={form.pending} onPress={form.submit} testID="legal-text-save">
-          Save draft
+          Save the draft
         </Button>
       }
     >

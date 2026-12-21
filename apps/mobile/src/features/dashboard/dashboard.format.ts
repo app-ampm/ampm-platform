@@ -1,24 +1,32 @@
 import type { Href } from "expo-router";
 
-import type { ConversationView, StaffDashboard } from "@ampm/core";
+import { capitalised, countWord, type ConversationView, type StaffDashboard } from "@ampm/core";
+import type { SceneName } from "@ampm/ui";
 
 import { isOverdue, waitingMinutes } from "../chat-console/console.format";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
-/** The dashboard's eyebrow (T1): "Friday · 6 Nov 2026", on the device's own clock. */
-export function dayEyebrow(now: Date): string {
-  const day = `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-  return `${WEEKDAYS[now.getDay()]} · ${day}`;
-}
-
-/** The dashboard's greeting (T1): "Good morning, Eva.", by the hour, to the first name. */
+/** The dashboard's greeting: "Good morning, Eva", by the hour, to the first name. */
 export function greeting(now: Date, name: string): string {
   const hour = now.getHours();
   const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   const first = name.trim().split(/\s+/)[0];
-  return first ? `Good ${part}, ${first}.` : `Good ${part}.`;
+  return first ? `Good ${part}, ${first}` : `Good ${part}`;
 }
 
 /** The open conversations waiting on a reply from AMPM, from the console's first page. */
@@ -48,41 +56,54 @@ export function chatSummary(
   return { waiting, overdue, alertMinutes, isFloor: hasMore };
 }
 
-export type DashboardCardKey = "leads" | "enquiries" | "chat" | "subscriptions";
+export type DashboardCardKey = "leads" | "enquiries" | "chat" | "subscriptions" | "hotels";
 
-/** One stat card: what it counts, what that means, and the filtered list it opens. */
+/** One list the person looks after: what it holds now, and the filtered list it opens. */
 export interface DashboardCard {
   readonly key: DashboardCardKey;
-  readonly label: string;
-  readonly value: string;
-  readonly caption: string;
+  readonly title: string;
+  readonly detail: string;
+  /** The button's words when this is the card that needs someone now. */
+  readonly action: string;
   readonly href: Href;
+  readonly scene: SceneName;
 }
 
-const plural = (count: number, one: string, many: string): string =>
-  `${count} ${count === 1 ? one : many}`;
+/** "Four enquiries", "One enquiry", "No enquiries". */
+function counted(count: number, one: string, many: string): string {
+  if (count === 0) return `No ${many}`;
+  return `${capitalised(countWord(count))} ${count === 1 ? one : many}`;
+}
 
 function leadsCard(leads: NonNullable<StaffDashboard["leads"]>): DashboardCard {
   return {
     key: "leads",
-    label: "New leads",
-    value: String(leads.new),
-    caption: `${leads.newThisWeek} this week`,
+    title: counted(leads.new, "new lead", "new leads"),
+    detail:
+      leads.newThisWeek === 0
+        ? "None came in this week"
+        : `${capitalised(countWord(leads.newThisWeek))} came in this week`,
+    action: "Read them",
     href: "/leads?status=new",
+    scene: "haveli",
   };
 }
 
 function enquiriesCard(enquiries: NonNullable<StaffDashboard["enquiries"]>): DashboardCard {
-  const replies = enquiries.hotelReplied;
+  const { waiting, hotelReplied } = enquiries;
   return {
     key: "enquiries",
-    label: "Waiting on AMPM",
-    value: String(enquiries.waiting),
-    caption:
-      replies > 0
-        ? `${plural(replies, "hotel reply", "hotel replies")} to read`
-        : "No hotel replies",
+    title:
+      waiting === 0
+        ? "No enquiry is waiting on us"
+        : `${counted(waiting, "enquiry is", "enquiries are")} waiting on us`,
+    detail:
+      hotelReplied > 0
+        ? `${counted(hotelReplied, "hotel has", "hotels have")} replied`
+        : "No hotel’s reply to read",
+    action: waiting === 1 ? "Answer it" : "Answer them",
     href: "/enquiries?stage=waiting",
+    scene: "garden",
   };
 }
 
@@ -90,22 +111,53 @@ function chatCard(chats: ChatSummary): DashboardCard {
   const late = chats.overdue;
   return {
     key: "chat",
-    label: "Unanswered chats",
-    value: `${chats.waiting.length}${chats.isFloor ? "+" : ""}`,
-    caption: late > 0 ? `${late} past ${chats.alertMinutes} min` : "None past reply time",
+    title:
+      late === 0
+        ? "No chat is late"
+        : `${counted(late, "chat has", "chats have")} waited over ${chats.alertMinutes} minutes`,
+    detail: late === 1 ? "Nobody has taken it yet" : "Nobody has taken them yet",
+    action: late === 1 ? "Answer it" : "Answer them",
     href: "/chat",
+    scene: "garden",
   };
 }
 
 function subscriptionsCard(
   subscriptions: NonNullable<StaffDashboard["subscriptions"]>,
 ): DashboardCard {
+  const { expiring, noticeDays } = subscriptions;
   return {
     key: "subscriptions",
-    label: "Expiring subscriptions",
-    value: String(subscriptions.expiring),
-    caption: `Within ${plural(subscriptions.noticeDays, "day", "days")}`,
+    title:
+      expiring === 0
+        ? "No subscription ends soon"
+        : `${counted(expiring, "subscription ends", "subscriptions end")} soon`,
+    detail: `Within ${countWord(noticeDays)} ${noticeDays === 1 ? "day" : "days"}`,
+    action: "See them",
     href: "/finance?tab=expiring",
+    scene: "wedding",
+  };
+}
+
+function hotelsCard(hotels: NonNullable<StaffDashboard["hotels"]>): DashboardCard {
+  const { staleRates, maxAgeDays } = hotels;
+  if (staleRates === 0) {
+    return {
+      key: "hotels",
+      title: "Every hotel’s rates are fresh",
+      detail: `All checked in the last ${maxAgeDays} days`,
+      action: "See the hotels",
+      href: "/hotels-admin",
+      scene: "aravalli",
+    };
+  }
+  return {
+    key: "hotels",
+    title: `${counted(staleRates, "hotel has", "hotels have")} old rates`,
+    detail: `Last checked more than ${maxAgeDays} days ago`,
+    action: "Check them",
+    href: "/hotels-admin?freshness=stale",
+    scene: "aravalli",
   };
 }
 
@@ -114,11 +166,12 @@ export interface CardAreas {
   readonly leads: boolean;
   readonly enquiries: boolean;
   readonly finance: boolean;
+  readonly hotels: boolean;
 }
 
 /**
- * The stat cards a person sees (TW-01): a count the server sent (null is not theirs to see) whose list
- * their areas show, and the chat card when their console is there. Hotels are a panel, not a card.
+ * The cards a person sees (TW-01): a list the server counted (null is not theirs to see) that their
+ * areas show, and the chats when their console is there.
  */
 export function dashboardCards(
   data: StaffDashboard,
@@ -126,16 +179,17 @@ export function dashboardCards(
   areas: CardAreas,
 ): DashboardCard[] {
   return [
-    data.leads && areas.leads ? leadsCard(data.leads) : null,
-    data.enquiries && areas.enquiries ? enquiriesCard(data.enquiries) : null,
     chats ? chatCard(chats) : null,
+    data.enquiries && areas.enquiries ? enquiriesCard(data.enquiries) : null,
+    data.hotels && areas.hotels ? hotelsCard(data.hotels) : null,
+    data.leads && areas.leads ? leadsCard(data.leads) : null,
     data.subscriptions && areas.finance ? subscriptionsCard(data.subscriptions) : null,
   ].filter((card): card is DashboardCard => card !== null);
 }
 
 /**
- * The one card in gold (gold is action, one per screen): overdue chats first, then enquiries waiting on
- * AMPM; none when nothing is waiting.
+ * The one card in gold (gold is action, one per screen): chats nobody has taken in time first, then the
+ * enquiries waiting on AMPM; none when nothing is waiting.
  */
 export function attentionCard(
   data: StaffDashboard,
@@ -144,4 +198,9 @@ export function attentionCard(
   if (chats && chats.overdue > 0) return "chat";
   if (data.enquiries && data.enquiries.waiting > 0) return "enquiries";
   return null;
+}
+
+/** The line under the greeting: "Friday 6 November", on the device's own clock. */
+export function today(now: Date): string {
+  return `${WEEKDAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
 }

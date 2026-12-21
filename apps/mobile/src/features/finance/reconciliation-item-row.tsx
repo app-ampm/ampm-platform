@@ -15,14 +15,19 @@ export interface ReconciliationItemRowProps {
   readonly onOpen: (item: ReconciliationItemView) => void;
 }
 
-/** One finding: whose money, the two amounts, the order to look up, and its kind. */
+/**
+ * One payment that needs a look: whose money, both amounts, the order to look up, and what is wrong. It
+ * stands in the page's `InternalPanel`, since its amounts are finance figures.
+ *
+ *   <ReconciliationItemRow item={item} onOpen={open} />
+ */
 export function ReconciliationItemRow({ item, onOpen }: ReconciliationItemRowProps) {
   return (
     <ListItem
       title={itemTitle(item)}
       subtitle={itemAmounts(item)}
-      meta={`${itemReference(item)} · ${itemWhen(item)}`}
-      trailing={<StatusChip label={kindLabel(item.kind)} tone={itemTone(item)} size="sm" />}
+      meta={`${itemReference(item)}. ${itemWhen(item)}.`}
+      footer={<StatusChip label={kindLabel(item.kind)} tone={itemTone(item)} size="sm" />}
       showChevron
       onPress={() => onOpen(item)}
       accessibilityLabel={`${kindLabel(item.kind)}: ${itemTitle(item)}, ${itemAmounts(item)}`}

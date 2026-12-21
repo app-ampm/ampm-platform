@@ -6,12 +6,12 @@ import { cn, Icon } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
-/** row: the 64 square beside a row's text · tile: the full width of a grid tile, at 16:9. */
+/** row: the 80 square beside a row's text; tile: the full width of a picture card, at 16:9. */
 export type MediaThumbSize = "row" | "tile";
 
 const SIZE_CLASS: Record<MediaThumbSize, string> = {
-  row: "h-16 w-16",
-  tile: "aspect-video w-full",
+  row: "h-20 w-20 rounded",
+  tile: "aspect-video w-full rounded-none",
 };
 
 export interface MediaThumbProps {
@@ -32,7 +32,7 @@ export function MediaThumb({ media, size }: MediaThumbProps) {
         uri={link.data.url}
         alt={media.caption ?? ""}
         className={SIZE_CLASS[size]}
-        radius="md"
+        radius={size === "row" ? "md" : "none"}
         testID={`media-thumb-${media.id}`}
       />
     );
@@ -40,7 +40,7 @@ export function MediaThumb({ media, size }: MediaThumbProps) {
   const placeholder = media.scanStatus === "rejected" ? "x-circle" : isVideo ? "video" : "image";
   return (
     <View
-      className={cn("items-center justify-center rounded-md bg-primary/6", SIZE_CLASS[size])}
+      className={cn("shrink-0 items-center justify-center bg-surface-inset", SIZE_CLASS[size])}
       testID={`media-thumb-${media.id}`}
     >
       <Icon name={placeholder} tone="muted" label={isVideo ? "Video" : undefined} />

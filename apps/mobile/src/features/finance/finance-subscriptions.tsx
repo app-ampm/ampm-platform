@@ -1,23 +1,24 @@
+import { Panel } from "@/components/panel";
+import { useGoToSignIn } from "@/navigation/sign-in";
 import type { CursorListResult } from "@ampm/api-client";
 import type { SubscriptionReportRow } from "@ampm/core";
 import {
-  Card,
   DataTable,
   EmptyState,
+  FilterChip,
   LoadMore,
   QueryErrorState,
-  SegmentedControl,
+  Row,
   Skeleton,
   Stack,
+  Text,
+  useLayoutAt,
 } from "@ampm/ui";
-
-import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { financeColumns } from "./finance-columns";
 import {
   FINANCE_TABS,
   financeEmptyCopy,
-  isFinanceTab,
   reportRowSummary,
   type FinanceTab,
 } from "./finance.format";
@@ -26,9 +27,9 @@ export interface FinanceSubscriptionsProps {
   readonly tab: FinanceTab;
   readonly onTab: (tab: FinanceTab) => void;
   readonly report: CursorListResult<SubscriptionReportRow>;
-  /** The awaiting subscription the header's Record payment acts on; none outside that tab. */
+  /** The unpaid plan the header's Record a payment acts on; none in the other views. */
   readonly selectedId: string | undefined;
-  /** Picks an awaiting subscription; absent where a row is not something to record against. */
+  /** Picks an unpaid plan; absent where a row is not something to record against. */
   readonly onSelect: ((subscriptionId: string) => void) | undefined;
 }
 
@@ -36,20 +37,22 @@ type BodyProps = Omit<FinanceSubscriptionsProps, "onTab">;
 
 function ReportLoading() {
   return (
-    <Stack gap={2} testID="finance-loading">
-      <Skeleton className="h-14 w-full" />
-      <Skeleton className="h-14 w-full" />
-      <Skeleton className="h-14 w-full" />
+    <Stack gap={4} testID="finance-loading">
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
     </Stack>
   );
 }
 
 /** The loaded rows and the next-page footer. */
 function ReportTable({ tab, report, selectedId, onSelect }: BodyProps) {
+  const isDesktop = useLayoutAt("lg");
   return (
     <Stack gap={4}>
       <DataTable
-        columns={financeColumns(tab)}
+        className="md:-mx-3"
+        columns={financeColumns(tab, { now: new Date(), isDesktop })}
         rows={report.items}
         keyExtractor={(row) => row.subscriptionId}
         onRowPress={onSelect ? (row) => onSelect(row.subscriptionId) : undefined}
@@ -78,37 +81,46 @@ function ReportBody(props: BodyProps) {
         error={report.error}
         onRetry={report.refetch}
         onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view subscriptions" }}
+        signIn={{ title: "Sign in to see the payments" }}
       />
     );
   }
   if (report.items.length === 0) {
-    return <EmptyState icon="receipt" {...financeEmptyCopy(tab)} testID="finance-empty" />;
+    return <EmptyState {...financeEmptyCopy(tab)} testID="finance-empty" />;
   }
   return <ReportTable {...props} />;
 }
 
 /**
- * T11's main panel, on Phase 1's data: the subscription report as a table in one glass card, under
- * underline tabs (Awaiting payment · Active · Expiring · All). On the awaiting tab a row picks the subscription
- * the header's Record payment acts on. The table stacks into blocks below 768, as every table does.
+ * What clients owe and hold (Admin-Payments' "From clients"): who, for which plan, since when, how much.
+ * In the Not paid yet view a row picks whose payment the header's gold button records. Below 768 each row
+ * is a block of its own, as every table's is.
+ *
+ *   <FinanceSubscriptions tab={tab} onTab={setTab} report={report} selectedId={id} onSelect={pick} />
  */
 export function FinanceSubscriptions({ onTab, ...body }: FinanceSubscriptionsProps) {
   return (
-    <Card padding="sm" testID="finance-subscriptions">
-      <Stack gap={3}>
-        <SegmentedControl
-          variant="underline"
-          accessibilityLabel="Subscriptions to show"
-          options={FINANCE_TABS}
-          value={body.tab}
-          onChange={(next) => {
-            if (isFinanceTab(next)) onTab(next);
-          }}
-          testID="finance-tabs"
-        />
+    <Stack gap={4.5}>
+      <Row gap={2} wrap testID="finance-tabs">
+        {FINANCE_TABS.map(({ value, label }) => (
+          <FilterChip
+            key={value}
+            label={label}
+            selected={body.tab === value}
+            onPress={() => onTab(value)}
+            testID={`finance-tab-${value}`}
+          />
+        ))}
+      </Row>
+      <Panel title="From clients" testID="finance-subscriptions">
         <ReportBody {...body} />
-      </Stack>
-    </Card>
+        {body.tab === "awaiting" ? (
+          <Text tone="muted" className="text-md">
+            A plan opens by itself when a client pays online. Record a bank transfer once it reaches
+            the bank.
+          </Text>
+        ) : null}
+      </Panel>
+    </Stack>
   );
 }

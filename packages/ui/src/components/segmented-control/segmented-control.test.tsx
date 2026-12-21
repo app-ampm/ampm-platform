@@ -5,7 +5,7 @@ import { motionMs } from "@ampm/tokens";
 
 import { uiCopy } from "../../copy";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import { SegmentedControl } from "./segmented-control";
 import {
   segmentLabelStyles,
@@ -97,7 +97,7 @@ describe("SegmentedControl", () => {
     expect(menus).toBeDisabled();
     await fireEvent.press(menus);
     expect(onChange).not.toHaveBeenCalled();
-    expect(classes(screen.getByText("Menus").props.className)).toContain("text-primary/45");
+    expect(classes(screen.getByText("Menus").props.className)).toContain("text-muted");
   });
 
   it("shows a count after the label, spoken without the middle dot", async () => {
@@ -116,19 +116,19 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("tab", { name: "Decided, 11" })).toBeOnTheScreen();
   });
 
-  it("puts the selected tab on a peacock pill with a midnight label", async () => {
+  it("fills the selected tab with the track's active colour and its ink", async () => {
     await renderWithProviders(
       <Harness accessibilityLabel="Hotel sections" options={HOTEL_TABS} initial="rooms" />,
     );
     // Before the segments are measured, the selected pill paints itself.
     expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).toContain(
-      "bg-highlight",
+      "bg-track-active",
     );
-    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-highlight-ink");
+    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-track-active-ink");
     expect(classes(screen.getByTestId("tabs-rates-pill").props.className)).not.toContain(
-      "bg-highlight",
+      "bg-track-active",
     );
-    expect(classes(screen.getByText("Rates").props.className)).toContain("text-body");
+    expect(classes(screen.getByText("Rates").props.className)).toContain("text-primary");
     expect(screen.queryByTestId("tabs-indicator")).toBeNull();
   });
 
@@ -140,36 +140,33 @@ describe("SegmentedControl", () => {
     const indicator = await screen.findByTestId("tabs-indicator");
     expect(indicator).toHaveStyle({ width: 80, transform: [{ translateX: 84 }] });
     expect(classes(indicator.props.className)).toEqual(
-      expect.arrayContaining(["absolute", "inset-y-0", "rounded-full", "bg-highlight"]),
+      expect.arrayContaining(["absolute", "inset-y-0", "rounded-full", "bg-track-active"]),
     );
     expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).not.toContain(
-      "bg-highlight",
+      "bg-track-active",
     );
-    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-highlight-ink");
+    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-track-active-ink");
   });
 
-  it("marks an underline tab with a gold line under it, not a peacock pill", async () => {
+  it("draws tabs as separate pills, the open one filled with the text colour", async () => {
     await renderWithProviders(
       <Harness
         accessibilityLabel="Hotel record"
-        variant="underline"
+        variant="tabs"
         options={HOTEL_TABS}
         initial="rooms"
       />,
     );
-    expect(classes(screen.getByTestId("tabs").props.className)).not.toContain("border");
-    expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).not.toContain(
-      "bg-highlight",
-    );
-    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-primary");
-    expect(classes(screen.getByText("Rates").props.className)).toContain("text-body");
+    expect(classes(screen.getByTestId("tabs").props.className)).not.toContain("bg-track");
+    expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).toContain("bg-primary");
+    expect(classes(screen.getByTestId("tabs-rates-pill").props.className)).toContain("bg-track");
+    expect(classes(screen.getByText("Rooms").props.className)).toContain("text-surface");
+    expect(classes(screen.getByText("Rates").props.className)).toContain("text-primary");
     await measureSegments(HOTEL_TABS);
     const indicator = await screen.findByTestId("tabs-indicator");
-    expect(indicator).toHaveStyle({ width: 80, transform: [{ translateX: 84 }] });
     expect(classes(indicator.props.className)).toEqual(
-      expect.arrayContaining(["absolute", "bottom-0", "h-0.5", "bg-brand"]),
+      expect.arrayContaining(["absolute", "inset-y-0", "bg-primary"]),
     );
-    expect(classes(indicator.props.className)).not.toContain("inset-y-0");
   });
 
   it("slides the pill to the next selection over the base duration", async () => {
@@ -217,13 +214,17 @@ describe("SegmentedControl", () => {
     );
     expect(classes(screen.getByTestId("tabs").props.className)).toContain("self-stretch");
     expect(classes(screen.getByTestId("tabs-enquiry").props.className)).toContain("flex-1");
+    // The ends give their room to the words, so four choices fit across a phone.
+    const pill = classes(screen.getByTestId("tabs-enquiry-pill").props.className);
+    expect(pill).toEqual(expect.arrayContaining(["px-2", "flex-none"]));
+    expect(pill).not.toContain("flex-1");
   });
 
   // The pressable is the target itself, so the web (where Pressable has no hitSlop) gets 44 too: a
-  // 20 line in a pill with a 1px stroke, plus the target's own padding above and below.
+  // md pill is 44 itself, an sm one 36 with the target's own 4 above and below.
   it.each([
-    { size: "md", pill: ["px-4", "py-2"], target: ["-my-1", "py-1"], height: 20 + 2 * (8 + 1 + 4) },
-    { size: "sm", pill: ["px-3", "py-1.5"], target: ["-my-1.5", "py-1.5"], height: 20 + 2 * 13 },
+    { size: "md", pill: ["px-4", "min-h-touch"], target: [], height: 44 },
+    { size: "sm", pill: ["px-3", "min-h-9"], target: ["-my-1", "py-1"], height: 36 + 2 * 4 },
   ] as const)(
     "makes the $size pressable at least 44 tall",
     async ({ size, pill, target, height }) => {
@@ -234,7 +235,7 @@ describe("SegmentedControl", () => {
       expect(tab).not.toHaveProp("hitSlop");
       expect(classes(tab.props.className)).toEqual(expect.arrayContaining(["group", ...target]));
       expect(classes(screen.getByTestId("tabs-rooms-pill").props.className)).toEqual(
-        expect.arrayContaining(["min-w-touch", "border", "border-transparent", ...pill]),
+        expect.arrayContaining(["min-w-touch", ...pill]),
       );
       expect(height).toBeGreaterThanOrEqual(44);
     },
@@ -242,31 +243,19 @@ describe("SegmentedControl", () => {
 
   it("draws the track and segments from the tokens", () => {
     expect(classes(segmentedTrackStyles())).toEqual(
-      expect.arrayContaining([
-        "flex",
-        "rounded-full",
-        "border-primary/16",
-        "bg-surface/50",
-        "p-1",
-        "gap-1",
-      ]),
+      expect.arrayContaining(["flex", "rounded-full", "bg-track", "p-1", "gap-1"]),
     );
     expect(classes(segmentStyles({ selected: true }))).toEqual(
-      expect.arrayContaining(["bg-highlight", "rounded-full", "px-4", "py-2", "flex"]),
+      expect.arrayContaining(["bg-track-active", "rounded-full", "px-4", "py-2", "flex"]),
     );
     // Under the sliding pill the selected segment is clear, so the pill shows through.
     expect(classes(segmentStyles({ selected: true, indicator: true }))).toContain("bg-transparent");
     expect(classes(segmentStyles({ selected: false }))).toContain("web:hover:bg-primary/8");
     expect(classes(segmentStyles({ selected: true }))).not.toContain("web:hover:bg-primary/8");
-    // Focus: the gold border (on a stroke that is always there) and the halo, on the pill itself on
-    // the website and through the 44px target's group in the app.
+    // Focus: the ring, on the pill itself on the website and through the 44px target's group in the
+    // app.
     expect(classes(segmentStyles())).toEqual(
-      expect.arrayContaining([
-        "border",
-        "border-transparent",
-        ...classes(focusRingStyles),
-        "active:bg-primary/8",
-      ]),
+      expect.arrayContaining([...classes(focusRingStyles), "active:bg-primary/8"]),
     );
     expect(classes(segmentStyles({ nested: true }))).toEqual(
       expect.arrayContaining([
@@ -275,11 +264,9 @@ describe("SegmentedControl", () => {
         "web:group-hover:bg-primary/8",
       ]),
     );
-    expect(classes(segmentStyles({ nested: true }))).not.toContain(
-      "web:focus-visible:border-brand",
-    );
+    expect(classes(segmentStyles({ nested: true }))).not.toContain("web:focus-visible:shadow-halo");
     expect(classes(segmentLabelStyles({ state: "selected" }))).toEqual(
-      expect.arrayContaining(["text-highlight-ink", "font-sans-semibold", "text-sm"]),
+      expect.arrayContaining(["text-track-active-ink", "font-sans-bold"]),
     );
   });
 });

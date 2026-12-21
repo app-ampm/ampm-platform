@@ -1,5 +1,7 @@
 import { Linking } from "react-native";
 
+import { uiCopy } from "@ampm/ui";
+
 import { jsonResponse, offlineFetch, pendingFetch } from "../../test/api";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HotelDocumentsScreen } from "./hotel-documents-screen";
@@ -58,46 +60,63 @@ describe("HotelDocumentsScreen: states", () => {
 
   it("says it is offline, with a retry, when the API cannot be reached", async () => {
     await untilSettled(await renderTab(offlineFetch));
-    expect(screen.getByText("You are offline")).toBeOnTheScreen();
+    expect(screen.getByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 
   // Denial equals absence: a role without the read key gets the same 404 as a removed hotel.
-  it("reads a 404 as documents this person cannot see, or a hotel that has gone", async () => {
+  it("reads a 404 as files this person cannot see, or a hotel that has gone", async () => {
     await untilSettled(
       await renderTab(routedFetch({ [DOCUMENTS]: () => failure("not_found", 404) })),
     );
-    expect(screen.getByText("No documents to show")).toBeOnTheScreen();
+    expect(screen.getByText("No files to show")).toBeOnTheScreen();
   });
 
   it("tells the Hotel team what creates the first document, with the upload at hand", async () => {
     await renderLibrary({ documents: [], roles: ["HT"] });
-    expect(screen.getByText("No documents yet")).toBeOnTheScreen();
+    expect(screen.getByText("No files yet")).toBeOnTheScreen();
     expect(
-      screen.getByText(/Upload the hotel's fact sheet, menus and floor plans/),
+      screen.getByText(/Upload the hotel’s fact sheet, menus and floor plans/),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Upload document" })).toBeOnTheScreen();
-    expect(screen.getByText("0 of 100 documents")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Upload" })).toBeOnTheScreen();
+    expect(screen.getByText("0 of 100 files")).toBeOnTheScreen();
   });
 
-  it("says what each type takes beside the library, and that it is internal", async () => {
-    await renderLibrary();
+  it("says what each kind takes beside the files, and that only the team can open them", async () => {
+    await renderLibrary({ documents: [factSheetFixture()] });
+    expect(
+      within(screen.getByTestId("documents-internal")).getByText(/Only the team can open these/),
+    ).toBeOnTheScreen();
     const guide = screen.getByTestId("documents-guide");
     expect(within(guide).getByText("PDF up to 20 MB, or PowerPoint up to 25 MB")).toBeOnTheScreen();
-    expect(within(guide).getByText(/Word files are not taken/)).toBeOnTheScreen();
-    expect(within(guide).getByText("Internal · never shown to clients")).toBeOnTheScreen();
+    expect(within(guide).getByText(/Save a Word file as a PDF first/)).toBeOnTheScreen();
   });
 });
 
 describe("HotelDocumentsScreen: the library", () => {
-  it("groups the documents by type, each with its version, kind, size and day", async () => {
+  it("lists the files kind by kind, each with its version, kind, size and day", async () => {
     await renderLibrary({ documents: [factSheetFixture(), hotelDocumentFixture()] });
-    expect(screen.getByRole("header", { name: "Fact sheets" })).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Food menus" })).toBeOnTheScreen();
-    expect(screen.queryByRole("header", { name: "Floor plans" })).toBeNull();
+    expect(screen.getByTestId("documents-fact_sheet")).toBeOnTheScreen();
+    expect(screen.getByTestId("documents-menu")).toBeOnTheScreen();
+    expect(screen.queryByTestId("documents-floor_plan")).toBeNull();
     const menu = screen.getByTestId(`document-${DOCUMENT_ID}`);
     expect(within(menu).getByText("Banquet menu")).toBeOnTheScreen();
-    expect(within(menu).getByText("Version 2 · PDF · 2.4 MB · 12 NOV 2026")).toBeOnTheScreen();
-    expect(screen.getByText("2 of 100 documents")).toBeOnTheScreen();
+    expect(within(menu).getByText("Version 2, PDF, 2.4 MB, added 12 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("2 of 100 files")).toBeOnTheScreen();
+  });
+
+  it("narrows the files to one kind with its chip, and back to everything", async () => {
+    await renderLibrary({ documents: [factSheetFixture(), hotelDocumentFixture()] });
+    expect(screen.getByTestId("documents-filter-all")).toHaveTextContent("Everything2");
+    await fireEvent.press(screen.getByTestId("documents-filter-menu"));
+    expect(screen.getByTestId(`document-${DOCUMENT_ID}`)).toBeOnTheScreen();
+    expect(screen.queryByTestId("documents-fact_sheet")).toBeNull();
+    await fireEvent.press(screen.getByTestId("documents-filter-all"));
+    expect(screen.getByTestId("documents-fact_sheet")).toBeOnTheScreen();
+  });
+
+  it("offers no chips while the hotel has one kind of file", async () => {
+    await renderLibrary({ documents: [hotelDocumentFixture()] });
+    expect(screen.queryByTestId("documents-filter")).toBeNull();
   });
 
   it("opens a document's latest version through a minted 15-minute link, in a new tab", async () => {
@@ -140,7 +159,7 @@ describe("HotelDocumentsScreen: the library", () => {
     const earlier = screen.getByTestId(`document-version-${EARLIER_VERSION_ID}`);
     expect(within(earlier).getByText("Version 1")).toBeOnTheScreen();
     expect(within(earlier).getByText("Banquet menu 2025")).toBeOnTheScreen();
-    expect(within(earlier).getByText("PDF · 1.2 MB · 3 OCT 2026")).toBeOnTheScreen();
+    expect(within(earlier).getByText("PDF, 1.2 MB, added 3 Oct 2026")).toBeOnTheScreen();
     await fireEvent.press(
       within(earlier).getByRole("button", { name: "Open version 1 of Banquet menu" }),
     );
@@ -163,7 +182,7 @@ describe("HotelDocumentsScreen: the library", () => {
       ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("document-delete-confirm"));
-    expect(await screen.findByText("Banquet menu deleted")).toBeOnTheScreen();
+    expect(await screen.findByText("Banquet menu was deleted")).toBeOnTheScreen();
     expect(sent).toEqual([
       {
         method: "DELETE",
@@ -195,7 +214,7 @@ describe("HotelDocumentsScreen: a refused delete or link", () => {
     await fireEvent.press(await screen.findByTestId("document-delete-confirm"));
     expect(await screen.findByText(newer)).toBeOnTheScreen();
     expect(screen.queryByText("Delete Banquet menu?")).toBeNull();
-    expect(await screen.findByText("Version 3 · PDF · 2.4 MB · 12 NOV 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Version 3, PDF, 2.4 MB, added 12 Nov 2026")).toBeOnTheScreen();
     await untilSettled(client);
   });
 

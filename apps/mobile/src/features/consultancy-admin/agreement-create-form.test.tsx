@@ -49,7 +49,7 @@ describe("AgreementCreateForm", () => {
     await fireEvent.changeText(screen.getByTestId("agreement-fee"), "25,000");
     // The fee structure is chosen on purpose, never defaulted.
     expect(submitButton()).toBeDisabled();
-    await fireEvent.press(screen.getByRole("tab", { name: "Fixed" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Fixed" }));
     expect(submitButton()).toBeEnabled();
     await fireEvent.press(submitButton());
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
@@ -79,7 +79,7 @@ describe("AgreementCreateForm", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Design" }));
     await fireEvent.changeText(screen.getByTestId("agreement-scope"), "Décor concept");
     await fireEvent.changeText(screen.getByTestId("agreement-fee"), "150000");
-    await fireEvent.press(screen.getByRole("tab", { name: "Milestones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Milestones" }));
     await fireEvent.press(submitButton());
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
     expect(sent).toContainEqual(

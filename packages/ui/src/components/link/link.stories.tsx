@@ -1,5 +1,5 @@
 import { defineStories } from "../../stories/define";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Row, Stack } from "../layout";
 import { Text } from "../text";
 import { Link } from "./link";
@@ -9,7 +9,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "Standalone",
-      description: "Gold Manrope 700 on a 44px target; the arrow is part of the copy.",
+      description: "Bold in the accent, on a 44px target: gold on night, deep peacock on paper.",
       render: () => (
         <Stack gap={1}>
           <Link href="/" variant="standalone">
@@ -35,9 +35,9 @@ export const stories = defineStories({
     },
     {
       name: "Navigation",
-      description: "Pearl 80%, gold on hover, the focus halo on the web.",
+      description: "Plain text, the accent on hover, the focus ring on the web.",
       render: () => (
-        <GlassPanel className="rounded-full px-6">
+        <Card padding="none" className="rounded-full px-6">
           <Row gap={6} wrap>
             <Link href="/" variant="nav">
               How it works
@@ -55,7 +55,7 @@ export const stories = defineStories({
               Client sign-in
             </Link>
           </Row>
-        </GlassPanel>
+        </Card>
       ),
     },
     {

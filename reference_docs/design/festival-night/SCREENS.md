@@ -1,0 +1,231 @@
+# Screen map
+
+All 182 boards, each with the route and the file it belongs to. 92 boards belong to screens that are in the code today; 87 wait for a module that has no API yet; 3 are the style guide. File paths were checked against `origin/main` at `a9846c3e` (21 December 2026).
+
+- **Picture**: open it to see the screen. **html**: open it to read exact sizes, colours and words.
+- **Step** is the step of [BUILD-PLAN.md](BUILD-PLAN.md) that builds it. **Card** is the key on the monday board (`docs/tools/monday_board_map.json`).
+- Paths under `features/` are in `apps/mobile/src/`; paths marked *web* are in `apps/web/src/`.
+
+## Client app and client portal: in the code today
+
+One Expo route draws both: the `App-` board is the phone, the `Portal-` board is the browser from 768 up.
+
+| Boards | Wireframe | Route | File | Step | Note |
+|---|---|---|---|---|---|
+| [App-SignIn](screens/pictures/App-SignIn.jpg) ([html](screens/html/App-SignIn.html))<br>[Portal-SignIn](screens/pictures/Portal-SignIn.jpg) ([html](screens/html/Portal-SignIn.html)) | AUTH-06 | /sign-in | `features/auth/ampm-sign-in-screen.tsx`<br>`features/auth/sign-in-screen.tsx`<br>`features/auth/client-sign-in-card.tsx` | 4 |  |
+| [App-Demo](screens/pictures/App-Demo.jpg) ([html](screens/html/App-Demo.html))<br>[Portal-Demo](screens/pictures/Portal-Demo.jpg) ([html](screens/html/Portal-Demo.html)) | DM-01 | /portal (demo account) | `features/demo/demo-home.tsx` | 4 |  |
+| [App-Activate](screens/pictures/App-Activate.jpg) ([html](screens/html/App-Activate.html))<br>[Portal-Activate](screens/pictures/Portal-Activate.jpg) ([html](screens/html/Portal-Activate.html)) | CP-11 | /portal (no plan yet) | `features/portal/activation-view.tsx` | 4 |  |
+| [App-FindVenue](screens/pictures/App-FindVenue.jpg) ([html](screens/html/App-FindVenue.html))<br>[Portal-Start](screens/pictures/Portal-Start.jpg) ([html](screens/html/Portal-Start.html)) | CP-01 | /portal | `features/portal/subscriber-home.tsx` | 4 |  |
+| [Portal-Places](screens/pictures/Portal-Places.jpg) ([html](screens/html/Portal-Places.html)) | CP-02 | /hotels/destinations | `features/hotels/hotel-destinations-screen.tsx` | 4 | No phone board: stack the same cards in one column |
+| [App-Place](screens/pictures/App-Place.jpg) ([html](screens/html/App-Place.html))<br>[Portal-Place](screens/pictures/Portal-Place.jpg) ([html](screens/html/Portal-Place.html)) | CP-03 | /hotels/destinations/[id] | `features/hotels/destination-hotels-screen.tsx` | 4 |  |
+| [App-Search](screens/pictures/App-Search.jpg) ([html](screens/html/App-Search.html))<br>[Portal-Search](screens/pictures/Portal-Search.jpg) ([html](screens/html/Portal-Search.html)) | CP-04 | /hotels | `features/hotels/hotels-screen.tsx`<br>`features/hotels/hotel-card.tsx` | 4 |  |
+| [App-Hotel](screens/pictures/App-Hotel.jpg) ([html](screens/html/App-Hotel.html))<br>[Portal-Hotel](screens/pictures/Portal-Hotel.jpg) ([html](screens/html/Portal-Hotel.html)) | CP-05 | /hotels/[id] | `features/hotels/hotel-detail-screen.tsx` | 4 |  |
+| [App-Compare](screens/pictures/App-Compare.jpg) ([html](screens/html/App-Compare.html))<br>[Portal-Compare](screens/pictures/Portal-Compare.jpg) ([html](screens/html/Portal-Compare.html)) | CP-06 | /hotels/compare, /hotels/saved | `features/hotels/compare-screen.tsx`<br>`features/hotels/saved-hotels-screen.tsx` | 4 |  |
+| [App-AskHotel](screens/pictures/App-AskHotel.jpg) ([html](screens/html/App-AskHotel.html))<br>[Portal-Ask](screens/pictures/Portal-Ask.jpg) ([html](screens/html/Portal-Ask.html)) | CP-07 | /portal/requests/new | `features/consultancy/assistance-request-screen.tsx` | 5 | Steps become one page, filled in from the search |
+| [Portal-Enquiries](screens/pictures/Portal-Enquiries.jpg) ([html](screens/html/Portal-Enquiries.html)) | CP-08 | /portal/requests | `features/consultancy/requests-list-screen.tsx` | 5 | No phone board: use the list from App-Requests |
+| [App-Enquiry](screens/pictures/App-Enquiry.jpg) ([html](screens/html/App-Enquiry.html))<br>[Portal-Enquiry](screens/pictures/Portal-Enquiry.jpg) ([html](screens/html/Portal-Enquiry.html)) | CP-09, CP-10 | /portal/requests/[id], /portal/proposals/[id] | `features/consultancy/request-detail-screen.tsx`<br>`features/consultancy/proposal-screen.tsx` | 5 |  |
+| [App-Accept](screens/pictures/App-Accept.jpg) ([html](screens/html/App-Accept.html))<br>[Portal-Accept](screens/pictures/Portal-Accept.jpg) ([html](screens/html/Portal-Accept.html)) | CP-10 | /portal/proposals/[id] | `features/consultancy/proposal-decision-confirm.tsx` | 5 | The confirm becomes a full page before yes |
+| [App-Ended](screens/pictures/App-Ended.jpg) ([html](screens/html/App-Ended.html))<br>[Portal-Ended](screens/pictures/Portal-Ended.jpg) ([html](screens/html/Portal-Ended.html)) | CP-11 | /portal (plan ended) | `features/portal/plan-notice.tsx`<br>`features/portal/home-plan-notice.tsx` | 4 |  |
+| [App-WeddingLocked](screens/pictures/App-WeddingLocked.jpg) ([html](screens/html/App-WeddingLocked.html)) | CP-01 | /portal/wedding | `features/portal/wedding-screen.tsx` | 4 |  |
+| [App-Chat](screens/pictures/App-Chat.jpg) ([html](screens/html/App-Chat.html))<br>[Portal-Chat](screens/pictures/Portal-Chat.jpg) ([html](screens/html/Portal-Chat.html)) | CP-42 | /portal/chat/[id] | `features/chat/chat-thread-screen.tsx` | 5 |  |
+| [App-Notifications](screens/pictures/App-Notifications.jpg) ([html](screens/html/App-Notifications.html)) | CP-39 | /account/notifications | `features/notifications/notifications-screen.tsx` | 5 | No browser board: same list on one paper card |
+| [App-More](screens/pictures/App-More.jpg) ([html](screens/html/App-More.html))<br>[Portal-Account](screens/pictures/Portal-Account.jpg) ([html](screens/html/Portal-Account.html)) | CP-39 | /account | `features/account/account-screen.tsx` | 5 |  |
+
+## Client app and client portal: waits for the wedding module
+
+No API and no route yet. Build these from the boards when the module's sprint comes, not now.
+
+| Boards | Wireframe | Card | Note |
+|---|---|---|---|
+| [Main](screens/pictures/Main.jpg) ([html](screens/html/Main.html))<br>[Portal-Home](screens/pictures/Portal-Home.jpg) ([html](screens/html/Portal-Home.html)) | CP-20 | `projects` |  |
+| [App-Programme](screens/pictures/App-Programme.jpg) ([html](screens/html/App-Programme.html))<br>[Portal-Wedding](screens/pictures/Portal-Wedding.jpg) ([html](screens/html/Portal-Wedding.html)) | CP-21, CP-22 | `projects` |  |
+| [App-Function](screens/pictures/App-Function.jpg) ([html](screens/html/App-Function.html))<br>[Portal-Function](screens/pictures/Portal-Function.jpg) ([html](screens/html/Portal-Function.html)) | CP-23 | `projects` |  |
+| [App-Documents](screens/pictures/App-Documents.jpg) ([html](screens/html/App-Documents.html))<br>[Portal-Files](screens/pictures/Portal-Files.jpg) ([html](screens/html/Portal-Files.html)) | CP-38 | `projects` |  |
+| [App-Vendors](screens/pictures/App-Vendors.jpg) ([html](screens/html/App-Vendors.html))<br>[Portal-Vendors](screens/pictures/Portal-Vendors.jpg) ([html](screens/html/Portal-Vendors.html)) | CP-26 | `vendors` |  |
+| [App-VendorPick](screens/pictures/App-VendorPick.jpg) ([html](screens/html/App-VendorPick.html))<br>[Portal-Vendor](screens/pictures/Portal-Vendor.jpg) ([html](screens/html/Portal-Vendor.html)) | CP-27 | `vendors` |  |
+| [App-Budget](screens/pictures/App-Budget.jpg) ([html](screens/html/App-Budget.html))<br>[Portal-Budget](screens/pictures/Portal-Budget.jpg) ([html](screens/html/Portal-Budget.html)) | CP-24, CP-25 | `budget` |  |
+| [App-Approvals](screens/pictures/App-Approvals.jpg) ([html](screens/html/App-Approvals.html))<br>[Portal-Approvals](screens/pictures/Portal-Approvals.jpg) ([html](screens/html/Portal-Approvals.html)) | CP-35 | `creative` |  |
+| [App-Approve](screens/pictures/App-Approve.jpg) ([html](screens/html/App-Approve.html))<br>[Portal-Approve](screens/pictures/Portal-Approve.jpg) ([html](screens/html/Portal-Approve.html)) | CP-29 | `creative` |  |
+| [App-Changes](screens/pictures/App-Changes.jpg) ([html](screens/html/App-Changes.html)) | CP-29 | `creative` | Browser: the same questions in a sheet |
+| [App-Approved](screens/pictures/App-Approved.jpg) ([html](screens/html/App-Approved.html)) | CP-29 | `creative` | Browser: a confirmation on Portal-Approve |
+| [App-Invite](screens/pictures/App-Invite.jpg) ([html](screens/html/App-Invite.html))<br>[Portal-Invites](screens/pictures/Portal-Invites.jpg) ([html](screens/html/Portal-Invites.html)) | CP-30 | `creative` |  |
+| [App-Requests](screens/pictures/App-Requests.jpg) ([html](screens/html/App-Requests.html))<br>[Portal-Requests](screens/pictures/Portal-Requests.jpg) ([html](screens/html/Portal-Requests.html)) | CP-36 | `creative` |  |
+| [App-NewRequest](screens/pictures/App-NewRequest.jpg) ([html](screens/html/App-NewRequest.html)) | CP-36 | `creative` | Browser: the form is on Portal-Requests |
+| [App-Request](screens/pictures/App-Request.jpg) ([html](screens/html/App-Request.html))<br>[Portal-Request](screens/pictures/Portal-Request.jpg) ([html](screens/html/Portal-Request.html)) | CP-37 | `creative` |  |
+| [App-Menu](screens/pictures/App-Menu.jpg) ([html](screens/html/App-Menu.html))<br>[Portal-Menu](screens/pictures/Portal-Menu.jpg) ([html](screens/html/Portal-Menu.html)) | CP-34 | `menus-id` |  |
+| [App-Guests](screens/pictures/App-Guests.jpg) ([html](screens/html/App-Guests.html))<br>[Portal-Guests](screens/pictures/Portal-Guests.jpg) ([html](screens/html/Portal-Guests.html)) | CP-31, CP-33 | `guests` |  |
+| [App-Offline](screens/pictures/App-Offline.jpg) ([html](screens/html/App-Offline.html)) | CP-20 | `offline-first` | The banner itself is `OfflineBanner`, restyled in step 2 |
+| [App-After](screens/pictures/App-After.jpg) ([html](screens/html/App-After.html))<br>[Portal-After](screens/pictures/Portal-After.jpg) ([html](screens/html/Portal-After.html)) | CP-40, CP-41 | `closure` |  |
+
+## Admin workspace: in the code today
+
+| Boards | Wireframe | Route | File | Step | Note |
+|---|---|---|---|---|---|
+| [Admin-Home](screens/pictures/Admin-Home.jpg) ([html](screens/html/Admin-Home.html)) | TW-01 | /home | `features/dashboard/dashboard-screen.tsx` | 6 | Build what has data today: the late enquiries card, waiting replies, old rates. “Yours today” needs tasks and “The next 14 days” needs run-of-show, so leave them out, not faked |
+| [Admin-Inbox](screens/pictures/Admin-Inbox.jpg) ([html](screens/html/Admin-Inbox.html)) | TW-98 | /chat | `features/chat-console/chat-console-screen.tsx` | 7 |  |
+| [Admin-Enquiries](screens/pictures/Admin-Enquiries.jpg) ([html](screens/html/Admin-Enquiries.html)) | TW-26, TW-27 | /enquiries, /enquiries/[id] | `features/consultancy-admin/enquiries-list-screen.tsx`<br>`features/consultancy-admin/enquiry-detail-screen.tsx` | 7 |  |
+| [Admin-Proposal](screens/pictures/Admin-Proposal.jpg) ([html](screens/html/Admin-Proposal.html)) | TW-28 | /enquiries/[id] | `features/consultancy-admin/proposal-create-form.tsx`<br>`features/consultancy-admin/proposal-edit-form.tsx` | 7 |  |
+| [Admin-Leads](screens/pictures/Admin-Leads.jpg) ([html](screens/html/Admin-Leads.html)) | TW-10 | /leads | `features/sales/leads-list-screen.tsx`<br>`features/sales/leads-board.tsx` | 6 |  |
+| [Admin-Lead](screens/pictures/Admin-Lead.jpg) ([html](screens/html/Admin-Lead.html)) | TW-11 | /leads/[id] | `features/sales/lead-detail-screen.tsx` | 6 |  |
+| [Admin-Accounts](screens/pictures/Admin-Accounts.jpg) ([html](screens/html/Admin-Accounts.html)) | TW-12 | /leads/accounts | `features/accounts/accounts-list-screen.tsx` | 6 |  |
+| [Admin-Account](screens/pictures/Admin-Account.jpg) ([html](screens/html/Admin-Account.html)) | TW-13, TW-14 | /leads/accounts/[accountId] | `features/accounts/account-detail-screen.tsx` | 6 |  |
+| [Admin-Hotels](screens/pictures/Admin-Hotels.jpg) ([html](screens/html/Admin-Hotels.html)) | TW-21 | /hotels-admin | `features/hotels-admin/hotels-list-screen.tsx` | 8 |  |
+| [Admin-Hotel](screens/pictures/Admin-Hotel.jpg) ([html](screens/html/Admin-Hotel.html)) | TW-22 | /hotels-admin/[hotelId], …/details | `features/hotels-admin/hotel-media-screen.tsx`<br>`features/hotels-admin/hotel-details-screen.tsx` | 8 |  |
+| [Admin-Rates](screens/pictures/Admin-Rates.jpg) ([html](screens/html/Admin-Rates.html)) | TW-23 | /hotels-admin/[hotelId]/rates | `features/hotels-admin/hotel-rates-screen.tsx` | 8 | Our cost only in the dashed panel |
+| [Admin-Checks](screens/pictures/Admin-Checks.jpg) ([html](screens/html/Admin-Checks.html)) | TW-24 | /hotels-admin/verifications | `features/hotels-admin/verification-queue-screen.tsx` | 8 |  |
+| [Admin-Destinations](screens/pictures/Admin-Destinations.jpg) ([html](screens/html/Admin-Destinations.html)) | TW-20 | /hotels-admin/destinations | `features/hotels-admin/destinations-screen.tsx` | 8 |  |
+| [Admin-Forms](screens/pictures/Admin-Forms.jpg) ([html](screens/html/Admin-Forms.html)) | TW-99 | /hotels-admin/requests | `features/hotel-info-requests/info-requests-screen.tsx` | 8 |  |
+| [Admin-Import](screens/pictures/Admin-Import.jpg) ([html](screens/html/Admin-Import.html)) | TW-25 | /hotels-admin/import | `features/hotels-admin/hotel-import-screen.tsx` | 8 |  |
+| [Admin-Payments](screens/pictures/Admin-Payments.jpg) ([html](screens/html/Admin-Payments.html)) | TW-80 | /finance, /finance/reconciliation | `features/finance/finance-screen.tsx`<br>`features/finance/reconciliation-screen.tsx` | 9 | Subscription payments exist; wedding milestones wait for `budget` |
+| [Admin-Reports](screens/pictures/Admin-Reports.jpg) ([html](screens/html/Admin-Reports.html)) | TW-83 | /finance, /leads/funnel | `features/finance/finance-screen.tsx`<br>`features/sales/lead-funnel-screen.tsx` | 9 | Only the two reports that exist today |
+| [Admin-People](screens/pictures/Admin-People.jpg) ([html](screens/html/Admin-People.html)) | TW-90 | /admin/users, /admin/users/[userId] | `features/admin/staff-users-screen.tsx`<br>`features/admin/staff-user-detail-screen.tsx` | 9 |  |
+| [Admin-Roles](screens/pictures/Admin-Roles.jpg) ([html](screens/html/Admin-Roles.html)) | TW-91 | /admin/roles | `features/admin/roles-screen.tsx` | 9 |  |
+| [Admin-Plans](screens/pictures/Admin-Plans.jpg) ([html](screens/html/Admin-Plans.html)) | TW-92 | /admin/plans | `features/plans-admin/plans-screen.tsx` | 9 |  |
+| [Admin-Lists](screens/pictures/Admin-Lists.jpg) ([html](screens/html/Admin-Lists.html)) | TW-93 | /admin/reference-data | `features/admin/reference-data-screen.tsx` | 9 |  |
+| [Admin-Messages](screens/pictures/Admin-Messages.jpg) ([html](screens/html/Admin-Messages.html)) | TW-94 | /admin/notification-templates | `features/admin/notification-templates-screen.tsx` | 9 |  |
+| [Admin-Rules](screens/pictures/Admin-Rules.jpg) ([html](screens/html/Admin-Rules.html)) | TW-95 | /admin/configuration | `features/admin/configuration-screen.tsx` | 9 |  |
+| [Admin-History](screens/pictures/Admin-History.jpg) ([html](screens/html/Admin-History.html)) | TW-96 | /admin/audit | `features/admin/audit-log-screen.tsx` | 9 |  |
+| [Staff-SignIn](screens/pictures/Staff-SignIn.jpg) ([html](screens/html/Staff-SignIn.html))<br>[Staff-Code](screens/pictures/Staff-Code.jpg) ([html](screens/html/Staff-Code.html))<br>[Team-SignIn](screens/pictures/Team-SignIn.jpg) ([html](screens/html/Team-SignIn.html)) | AUTH-01 | /sign-in | `features/auth/staff-sign-in-screen.tsx`<br>`features/auth/staff-sign-in-forms.tsx` | 4 |  |
+| [Staff-Setup](screens/pictures/Staff-Setup.jpg) ([html](screens/html/Staff-Setup.html)) | AUTH-05 | /activate | `features/auth/ampm-activate-screen.tsx`<br>`features/auth/authenticator-forms.tsx` | 4 |  |
+| [Staff-Reset](screens/pictures/Staff-Reset.jpg) ([html](screens/html/Staff-Reset.html)) | AUTH-03 | /reset-password | `features/auth/reset-password-screen.tsx` | 4 |  |
+| [Staff-Help](screens/pictures/Staff-Help.jpg) ([html](screens/html/Staff-Help.html)) | AUTH-04 | website /access-help | *web* `components/access-help` | 10 |  |
+| [Admin-States](screens/pictures/Admin-States.jpg) ([html](screens/html/Admin-States.html)) | every screen | every route | `packages/ui/src/components/state-view`<br>`packages/ui/src/components/empty-state`<br>`packages/ui/src/components/error-state` | 3 | The six states are shared components |
+
+## Admin workspace: waits for its module
+
+No API and no route yet.
+
+| Boards | Wireframe | Card | Note |
+|---|---|---|---|
+| [Admin-Weddings](screens/pictures/Admin-Weddings.jpg) ([html](screens/html/Admin-Weddings.html)) | TW-30 | `projects` |  |
+| [Admin-NewWedding](screens/pictures/Admin-NewWedding.jpg) ([html](screens/html/Admin-NewWedding.html)) | TW-31 | `projects` |  |
+| [Admin-Wedding](screens/pictures/Admin-Wedding.jpg) ([html](screens/html/Admin-Wedding.html)) | TW-32 | `projects` |  |
+| [Admin-Members](screens/pictures/Admin-Members.jpg) ([html](screens/html/Admin-Members.html)) | TW-33 | `projects` |  |
+| [Admin-Function](screens/pictures/Admin-Function.jpg) ([html](screens/html/Admin-Function.html)) | TW-34, TW-35 | `projects` |  |
+| [Admin-Files](screens/pictures/Admin-Files.jpg) ([html](screens/html/Admin-Files.html)) | TW-44 | `projects` |  |
+| [Admin-Calendar](screens/pictures/Admin-Calendar.jpg) ([html](screens/html/Admin-Calendar.html)) | TW-02 | `projects` |  |
+| [Admin-Budget](screens/pictures/Admin-Budget.jpg) ([html](screens/html/Admin-Budget.html)) | TW-36, TW-37 | `budget` |  |
+| [Admin-Invoices](screens/pictures/Admin-Invoices.jpg) ([html](screens/html/Admin-Invoices.html)) | TW-81, TW-82 | `budget` |  |
+| [Admin-VendorOptions](screens/pictures/Admin-VendorOptions.jpg) ([html](screens/html/Admin-VendorOptions.html)) | TW-38, TW-39 | `vendors` |  |
+| [Admin-Vendors](screens/pictures/Admin-Vendors.jpg) ([html](screens/html/Admin-Vendors.html)) | TW-60 | `vendors` |  |
+| [Admin-Vendor](screens/pictures/Admin-Vendor.jpg) ([html](screens/html/Admin-Vendor.html)) | TW-61, TW-62, TW-63 | `vendors` |  |
+| [Admin-Designs](screens/pictures/Admin-Designs.jpg) ([html](screens/html/Admin-Designs.html)) | TW-40 | `creative` |  |
+| [Admin-Invitations](screens/pictures/Admin-Invitations.jpg) ([html](screens/html/Admin-Invitations.html)) | TW-41 | `creative` |  |
+| [Admin-Requests](screens/pictures/Admin-Requests.jpg) ([html](screens/html/Admin-Requests.html)) | TW-42 | `creative` |  |
+| [Admin-Approvals](screens/pictures/Admin-Approvals.jpg) ([html](screens/html/Admin-Approvals.html)) | TW-43 | `creative` |  |
+| [Admin-Tasks](screens/pictures/Admin-Tasks.jpg) ([html](screens/html/Admin-Tasks.html)) | TW-70 | `tasks` |  |
+| [Admin-Task](screens/pictures/Admin-Task.jpg) ([html](screens/html/Admin-Task.html)) | TW-71 | `tasks` |  |
+| [Admin-Guests](screens/pictures/Admin-Guests.jpg) ([html](screens/html/Admin-Guests.html)) | TW-50 | `guests` |  |
+| [Admin-Household](screens/pictures/Admin-Household.jpg) ([html](screens/html/Admin-Household.html)) | TW-51 | `guests` |  |
+| [Admin-GuestImport](screens/pictures/Admin-GuestImport.jpg) ([html](screens/html/Admin-GuestImport.html)) | TW-58 | `guests` |  |
+| [Admin-Attendance](screens/pictures/Admin-Attendance.jpg) ([html](screens/html/Admin-Attendance.html)) | TW-52 | `rsvp` |  |
+| [Admin-Calls](screens/pictures/Admin-Calls.jpg) ([html](screens/html/Admin-Calls.html)) | TW-53, TW-54 | `rsvp` |  |
+| [Admin-GuestHelp](screens/pictures/Admin-GuestHelp.jpg) ([html](screens/html/Admin-GuestHelp.html)) | TW-57 | `rsvp` |  |
+| [Admin-Rooms](screens/pictures/Admin-Rooms.jpg) ([html](screens/html/Admin-Rooms.html)) | TW-55 | `rooms-travel` |  |
+| [Admin-Travel](screens/pictures/Admin-Travel.jpg) ([html](screens/html/Admin-Travel.html)) | TW-56 | `rooms-travel` |  |
+| [Admin-Production](screens/pictures/Admin-Production.jpg) ([html](screens/html/Admin-Production.html)) | TW-64 | `run-of-show` |  |
+| [Admin-RunOfShow](screens/pictures/Admin-RunOfShow.jpg) ([html](screens/html/Admin-RunOfShow.html)) | TW-73 | `run-of-show` |  |
+| [Admin-Readiness](screens/pictures/Admin-Readiness.jpg) ([html](screens/html/Admin-Readiness.html)) | TW-74 | `run-of-show` |  |
+| [Admin-Incidents](screens/pictures/Admin-Incidents.jpg) ([html](screens/html/Admin-Incidents.html)) | TW-75 | `staffing` |  |
+| [Admin-Roster](screens/pictures/Admin-Roster.jpg) ([html](screens/html/Admin-Roster.html)) | TW-72 | `staffing` |  |
+| [Admin-Closing](screens/pictures/Admin-Closing.jpg) ([html](screens/html/Admin-Closing.html)) | TW-45, TW-84 | `closure` |  |
+
+## Team app: in the code today
+
+The staff routes below 768. Same data as the admin boards, phone layout.
+
+| Boards | Wireframe | Route | File | Step | Note |
+|---|---|---|---|---|---|
+| [Team-Leads](screens/pictures/Team-Leads.jpg) ([html](screens/html/Team-Leads.html)) | TW-10 | /leads | `features/sales/leads-list-screen.tsx`<br>`features/sales/leads-list.tsx` | 6 |  |
+| [Team-Inbox](screens/pictures/Team-Inbox.jpg) ([html](screens/html/Team-Inbox.html)) | TW-98 | /chat | `features/chat-console/chat-console-screen.tsx` | 7 |  |
+| [Team-Chat](screens/pictures/Team-Chat.jpg) ([html](screens/html/Team-Chat.html)) | TW-98 | /chat/[id] | `features/chat-console/chat-conversation-screen.tsx` | 7 |  |
+| [Team-Enquiry](screens/pictures/Team-Enquiry.jpg) ([html](screens/html/Team-Enquiry.html)) | TW-27 | /enquiries/[id] | `features/consultancy-admin/enquiry-detail-screen.tsx` | 7 |  |
+| [Team-More](screens/pictures/Team-More.jpg) ([html](screens/html/Team-More.html)) | — | /account | `features/account/account-screen.tsx` | 7 | The sync list waits for `offline-first` |
+
+## Team app: waits for its module
+
+| Boards | Wireframe | Card | Note |
+|---|---|---|---|
+| [Team-Weddings](screens/pictures/Team-Weddings.jpg) ([html](screens/html/Team-Weddings.html)) | TW-30 | `projects` |  |
+| [Team-Wedding](screens/pictures/Team-Wedding.jpg) ([html](screens/html/Team-Wedding.html)) | TW-32 | `projects` |  |
+| [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | `/field-notes` is the offline trial, not this screen |
+| [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` |  |
+| [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` |  |
+| [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` |  |
+| [Team-Live](screens/pictures/Team-Live.jpg) ([html](screens/html/Team-Live.html)) | TW-73, TW-76 | `run-of-show` |  |
+| [Team-Readiness](screens/pictures/Team-Readiness.jpg) ([html](screens/html/Team-Readiness.html)) | TW-74 | `run-of-show` |  |
+| [Team-Exception](screens/pictures/Team-Exception.jpg) ([html](screens/html/Team-Exception.html)) | TW-74 | `run-of-show` |  |
+| [Team-Incident](screens/pictures/Team-Incident.jpg) ([html](screens/html/Team-Incident.html)) | TW-75 | `staffing` |  |
+| [Team-Console](screens/pictures/Team-Console.jpg) ([html](screens/html/Team-Console.html)) | TW-76 | `staffing` |  |
+
+## Guest RSVP: waits for its module
+
+Paper from edge to edge, no sign-in.
+
+| Boards | Wireframe | Card | Note |
+|---|---|---|---|
+| [Rsvp-1-Welcome](screens/pictures/Rsvp-1-Welcome.jpg) ([html](screens/html/Rsvp-1-Welcome.html)) | GR-01 | `rsvp` |  |
+| [Rsvp-2-Household](screens/pictures/Rsvp-2-Household.jpg) ([html](screens/html/Rsvp-2-Household.html)) | GR-02 | `rsvp` |  |
+| [Rsvp-3-Coming](screens/pictures/Rsvp-3-Coming.jpg) ([html](screens/html/Rsvp-3-Coming.html))<br>[Rsvp-Laptop](screens/pictures/Rsvp-Laptop.jpg) ([html](screens/html/Rsvp-Laptop.html)) | GR-03 | `rsvp` |  |
+| [Rsvp-4-Meals](screens/pictures/Rsvp-4-Meals.jpg) ([html](screens/html/Rsvp-4-Meals.html)) | GR-04 | `rsvp` |  |
+| [Rsvp-5-Travel](screens/pictures/Rsvp-5-Travel.jpg) ([html](screens/html/Rsvp-5-Travel.html)) | GR-05 | `rsvp` |  |
+| [Rsvp-6-Review](screens/pictures/Rsvp-6-Review.jpg) ([html](screens/html/Rsvp-6-Review.html)) | GR-06 | `rsvp` |  |
+| [Rsvp-7-Done](screens/pictures/Rsvp-7-Done.jpg) ([html](screens/html/Rsvp-7-Done.html)) | GR-07 | `rsvp` |  |
+| [Rsvp-Problem](screens/pictures/Rsvp-Problem.jpg) ([html](screens/html/Rsvp-Problem.html)) | GR-08 | `rsvp` |  |
+| [Rsvp-Correction](screens/pictures/Rsvp-Correction.jpg) ([html](screens/html/Rsvp-Correction.html)) | GR-09 | `rsvp` |  |
+
+## Website: in the code today
+
+`Web-` is 1440 wide, `WebM-` is 390.
+
+| Boards | Wireframe | Route | File | Step | Note |
+|---|---|---|---|---|---|
+| [Web-Home](screens/pictures/Web-Home.jpg) ([html](screens/html/Web-Home.html))<br>[WebM-Home](screens/pictures/WebM-Home.jpg) ([html](screens/html/WebM-Home.html)) | PUB-01 | / | *web* `features/home/home-page.tsx` | 10 |  |
+| [Web-How](screens/pictures/Web-How.jpg) ([html](screens/html/Web-How.html))<br>[WebM-How](screens/pictures/WebM-How.jpg) ([html](screens/html/WebM-How.html)) | PUB-02, PUB-07 | /how-it-works | *web* `features/how-it-works/how-it-works-page.tsx` | 10 | The price still comes from the API |
+| [Web-Services](screens/pictures/Web-Services.jpg) ([html](screens/html/Web-Services.html))<br>[WebM-Services](screens/pictures/WebM-Services.jpg) ([html](screens/html/WebM-Services.html)) | PUB-03 | /services | *web* `features/services/services-page.tsx` | 10 |  |
+| [Web-Destinations](screens/pictures/Web-Destinations.jpg) ([html](screens/html/Web-Destinations.html))<br>[WebM-Destinations](screens/pictures/WebM-Destinations.jpg) ([html](screens/html/WebM-Destinations.html)) | PUB-04 | /destinations, /destinations/[slug] | *web* `features/destinations/destinations-page.tsx`<br>*web* `features/destinations/destination-page.tsx` | 10 |  |
+| [Web-About](screens/pictures/Web-About.jpg) ([html](screens/html/Web-About.html))<br>[WebM-About](screens/pictures/WebM-About.jpg) ([html](screens/html/WebM-About.html)) | PUB-05 | /about | *web* `features/about/about-page.tsx` | 10 |  |
+| [Web-Contact](screens/pictures/Web-Contact.jpg) ([html](screens/html/Web-Contact.html))<br>[WebM-Contact](screens/pictures/WebM-Contact.jpg) ([html](screens/html/WebM-Contact.html)) | PUB-06 | /contact | *web* `components/contact-form.tsx` | 10 |  |
+| [Web-Thanks](screens/pictures/Web-Thanks.jpg) ([html](screens/html/Web-Thanks.html))<br>[WebM-Thanks](screens/pictures/WebM-Thanks.jpg) ([html](screens/html/WebM-Thanks.html)) | PUB-09 | /contact (sent) | *web* `components/contact/request-received.tsx` | 10 |  |
+| [Web-Privacy](screens/pictures/Web-Privacy.jpg) ([html](screens/html/Web-Privacy.html))<br>[Web-Terms](screens/pictures/Web-Terms.jpg) ([html](screens/html/Web-Terms.html)) | PUB-08 | /privacy, /terms, /refunds | *web* `features/legal/legal-document-page.tsx` | 10 | Layout only. The words are AMPM's |
+| [Web-NotFound](screens/pictures/Web-NotFound.jpg) ([html](screens/html/Web-NotFound.html)) | — | any wrong address | *web* `features/errors/not-found-page.tsx` | 10 |  |
+| [WebM-Menu](screens/pictures/WebM-Menu.jpg) ([html](screens/html/WebM-Menu.html)) | — | the menu on a phone | *web* `components/site/mobile-menu-panel.tsx` | 10 |  |
+| [Hotel-1-Start](screens/pictures/Hotel-1-Start.jpg) ([html](screens/html/Hotel-1-Start.html)) | HF-01 to HF-03 | /hotel-form | *web* `features/hotel-form/welcome-step.tsx`<br>*web* `features/hotel-form/identity-step.tsx` | 11 |  |
+| [Hotel-2-Overview](screens/pictures/Hotel-2-Overview.jpg) ([html](screens/html/Hotel-2-Overview.html))<br>[Hotel-2-Phone](screens/pictures/Hotel-2-Phone.jpg) ([html](screens/html/Hotel-2-Phone.html)) | HF-04 | /hotel-form/overview | *web* `features/hotel-form/overview-screen.tsx` | 11 |  |
+| [Hotel-3-Section](screens/pictures/Hotel-3-Section.jpg) ([html](screens/html/Hotel-3-Section.html)) | HF-05 | /hotel-form/sections/[section] | *web* `features/hotel-form/sections` | 11 |  |
+| [Hotel-4-Review](screens/pictures/Hotel-4-Review.jpg) ([html](screens/html/Hotel-4-Review.html)) | HF-06 | /hotel-form/review | *web* `features/hotel-form/review` | 11 |  |
+| [Hotel-5-Status](screens/pictures/Hotel-5-Status.jpg) ([html](screens/html/Hotel-5-Status.html)) | HF-07 | /hotel-form/status | *web* `features/hotel-form/status` | 11 |  |
+
+## Style guide
+
+| Board | What it shows |
+|---|---|
+| [Guide-Look](screens/pictures/Guide-Look.jpg) ([html](screens/html/Guide-Look.html)) | Colours, function colours, arch, garland, moon, type |
+| [Guide-Parts](screens/pictures/Guide-Parts.jpg) ([html](screens/html/Guide-Parts.html)) | Buttons, chips, tab bar, fields, states, internal panel |
+| [Guide-Review](screens/pictures/Guide-Review.jpg) ([html](screens/html/Guide-Review.html)) | The sixteen usability fixes and the screen that carries each |
+
+## Routes with no board of their own
+
+These screens exist but weren't drawn. Restyle them with the same parts, taking the layout from the board named here.
+
+| Route | File | Follow | Step |
+|---|---|---|---|
+| /account/notification-preferences | `features/notifications/notification-preferences-screen.tsx` | [Portal-Account](screens/pictures/Portal-Account.jpg) ([html](screens/html/Portal-Account.html)) | 5 |
+| /portal/plan | `features/portal/plan-screen.tsx` | [Portal-Activate](screens/pictures/Portal-Activate.jpg) ([html](screens/html/Portal-Activate.html)) | 5 |
+| /portal/chat, /portal/chat/new | `features/chat/chat-list-screen.tsx` | [Portal-Chat](screens/pictures/Portal-Chat.jpg) ([html](screens/html/Portal-Chat.html)) | 5 |
+| /hotels/saved | `features/hotels/saved-hotels-screen.tsx` | [App-Compare](screens/pictures/App-Compare.jpg) ([html](screens/html/App-Compare.html)) | 4 |
+| /enquiries/[id]/preview | `features/consultancy-admin/enquiry-client-preview-screen.tsx` | [Portal-Enquiry](screens/pictures/Portal-Enquiry.jpg) ([html](screens/html/Portal-Enquiry.html)) | 7 |
+| /leads/funnel | `features/sales/lead-funnel-screen.tsx` | [Admin-Reports](screens/pictures/Admin-Reports.jpg) ([html](screens/html/Admin-Reports.html)) | 9 |
+| /leads/saved-hotels | `features/accounts/client-saved-hotels-screen.tsx` | [Admin-Accounts](screens/pictures/Admin-Accounts.jpg) ([html](screens/html/Admin-Accounts.html)) | 6 |
+| /leads/subscriptions/[subscriptionId] | `features/subscriptions/subscription-detail-screen.tsx` | [Admin-Account](screens/pictures/Admin-Account.jpg) ([html](screens/html/Admin-Account.html)) | 6 |
+| /hotels-admin/[hotelId]/documents | `features/hotels-admin/hotel-documents-screen.tsx` | [Admin-Files](screens/pictures/Admin-Files.jpg) ([html](screens/html/Admin-Files.html)) | 8 |
+| /hotels-admin/[hotelId]/references | `features/hotels-admin/hotel-references-screen.tsx` | [Admin-Hotel](screens/pictures/Admin-Hotel.jpg) ([html](screens/html/Admin-Hotel.html)) | 8 |
+| /hotels-admin/[hotelId]/preview | `features/hotels-admin/hotel-client-preview-screen.tsx` | [Portal-Hotel](screens/pictures/Portal-Hotel.jpg) ([html](screens/html/Portal-Hotel.html)) | 8 |
+| /hotels-admin/requests/[requestId] | `features/hotel-info-requests/request-review-screen.tsx` | [Admin-Enquiries](screens/pictures/Admin-Enquiries.jpg) ([html](screens/html/Admin-Enquiries.html)) | 8 |
+| /finance/reconciliation | `features/finance/reconciliation-screen.tsx` | [Admin-Payments](screens/pictures/Admin-Payments.jpg) ([html](screens/html/Admin-Payments.html)) | 9 |
+| /admin | `features/admin/admin-console-screen.tsx` | [Admin-People](screens/pictures/Admin-People.jpg) ([html](screens/html/Admin-People.html)) | 9 |
+| /admin/documents | `features/admin/documents-admin-screen.tsx` | [Admin-Files](screens/pictures/Admin-Files.jpg) ([html](screens/html/Admin-Files.html)) | 9 |
+| /admin/legal | `features/admin/legal-texts-screen.tsx` | [Admin-Messages](screens/pictures/Admin-Messages.jpg) ([html](screens/html/Admin-Messages.html)) | 9 |
+| /admin/notifications | `features/admin/notifications-log-screen.tsx` | [Admin-History](screens/pictures/Admin-History.jpg) ([html](screens/html/Admin-History.html)) | 9 |
+| /admin/hotel-contributors, /admin/hotel-retention | `features/hotel-intake-admin/contributors-screen.tsx` | [Admin-History](screens/pictures/Admin-History.jpg) ([html](screens/html/Admin-History.html)) | 9 |
+| /forgot-password | `features/auth/forgot-password-screen.tsx` | [Staff-Reset](screens/pictures/Staff-Reset.jpg) ([html](screens/html/Staff-Reset.html)) | 4 |

@@ -44,7 +44,7 @@ export interface DevAccountsProps {
   readonly emailOpen: boolean;
   readonly setEmailOpen: (open: boolean) => void;
   readonly tone: CardTone;
-  /** Two beside each other under D1's card; one a row in the narrower centred card and on a phone. */
+  /** Two beside each other from 768; one a row on a phone. */
   readonly columns: 1 | 2;
 }
 
@@ -137,7 +137,7 @@ export function DevAccounts(props: DevAccountsProps) {
           </Text>
         </Stack>
         {props.errorText ? (
-          <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+          <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
             {props.errorText}
           </Text>
         ) : null}

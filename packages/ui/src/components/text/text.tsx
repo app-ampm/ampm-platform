@@ -13,13 +13,13 @@ import {
 
 export interface TextProps extends NativeTextProps {
   /**
-   * Family and size: hero, display, title, heading and stat in Gilda Display; body, label, eyebrow and
-   * data in Manrope; greeting in Rozha One (Devanagari greetings only).
+   * Family and size: hero, display, title, heading and stat in Rozha One; body, label, eyebrow and data
+   * in Manrope; wordmark and quote in Gilda Display; greeting for Devanagari greetings only.
    */
   readonly variant?: TextVariant | undefined;
-  /** Defaults to pearl for headings and values, pearl 80% for body, pearl 58% for captions and eyebrows. */
+  /** Defaults to `primary` for headings and values, `body` for reading, `muted` for captions and eyebrows. */
   readonly tone?: TextTone | undefined;
-  /** Applies to the Manrope variants; Gilda Display and Rozha One have one weight. */
+  /** Applies to the Manrope variants; Rozha One and Gilda Display have one weight. */
   readonly weight?: TextWeight | undefined;
   readonly align?: TextAlign | undefined;
   readonly className?: string;
@@ -54,7 +54,7 @@ function isTabular(variant: TextVariant, className: string | undefined): boolean
  * font scaling stays on (accessibility rules), capped for the display sizes so layouts survive.
  *
  *   <Text variant="title">Find your venue</Text>
- *   <Text variant="eyebrow">Total discovery</Text>
+ *   <Text variant="eyebrow">Hotel discovery</Text>
  *   <Text variant="data">₹16,000–24,000</Text>
  *   <Text tone="muted" weight="medium">Indicative range, verified 12 March</Text>
  */

@@ -17,11 +17,11 @@ export interface LinkGoneStepProps {
 /** Whom to ask: AMPM's help contact, or the colleague who sent the link while AMPM has set none. */
 function HelpContact({ helpContact }: { readonly helpContact: string | null }) {
   return (
-    <div className={cn(flatTintStyles, "flex flex-col gap-1 rounded p-4")}>
+    <div className={cn(flatTintStyles, "flex flex-col gap-1 rounded-lg px-4 py-3.5")}>
       <p className={textStyles({ variant: "label", tone: "primary" })}>
         {HOTEL_FORM_COPY.gone.contact}
       </p>
-      <p className={textStyles({ variant: "bodySmall", tone: "body" })}>
+      <p className={textStyles({ variant: "body", tone: "body" })}>
         {helpContact ?? HOTEL_FORM_COPY.helpFallback}
       </p>
     </div>
@@ -38,12 +38,7 @@ function HelpContact({ helpContact }: { readonly helpContact: string | null }) {
 export function LinkGoneStep({ variant, message, helpContact }: LinkGoneStepProps) {
   const copy = variant === "gone" ? HOTEL_FORM_COPY.gone : HOTEL_FORM_COPY.noLink;
   return (
-    <StepShell
-      headingId="hf-gone-heading"
-      eyebrow={copy.eyebrow}
-      title={copy.title}
-      emphasis={copy.emphasis}
-    >
+    <StepShell headingId="hf-gone-heading" title={copy.title}>
       <p className={textStyles({ variant: "body", tone: "body" })}>{message ?? copy.body}</p>
       <HelpContact helpContact={helpContact} />
     </StepShell>
@@ -67,12 +62,7 @@ export function UnreachableStep({ message, retryAt, onRetry }: UnreachableStepPr
   const left = useCountdown(retryAt);
   const copy = HOTEL_FORM_COPY.unreachable;
   return (
-    <StepShell
-      headingId="hf-unreachable-heading"
-      eyebrow={copy.eyebrow}
-      title={copy.title}
-      emphasis={copy.emphasis}
-    >
+    <StepShell headingId="hf-unreachable-heading" title={copy.title}>
       <FormNotice notice={{ message, retryAt, isReload: false }} />
       <FormButton onClick={onRetry} isDisabled={left > 0}>
         {left > 0

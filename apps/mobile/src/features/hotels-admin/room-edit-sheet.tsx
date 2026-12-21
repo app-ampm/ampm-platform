@@ -17,7 +17,7 @@ const LABEL_MAX = 255;
 function RoomIdentityPanel(props: RoomFieldsProps) {
   const { draft, patch } = props;
   return (
-    <ProfileSection title="Room category" testID="room-identity">
+    <ProfileSection title="The room" testID="room-identity">
       <Input
         label={ROOM_FIELD_LABEL.name}
         required
@@ -27,7 +27,7 @@ function RoomIdentityPanel(props: RoomFieldsProps) {
         testID="room-name"
       />
       <MediaOptionPicker
-        label="Unit type"
+        label="Kind"
         value={draft.unitType}
         options={UNIT_TYPE_CHOICES}
         optionLabel={unitTypeLabel}
@@ -43,7 +43,7 @@ function RoomIdentityPanel(props: RoomFieldsProps) {
         testID="room-view"
       />
       <Input
-        label="Bed configuration"
+        label="Beds"
         value={draft.bedConfiguration}
         onChangeText={(bedConfiguration) => patch({ bedConfiguration })}
         maxLength={LABEL_MAX}
@@ -57,7 +57,7 @@ function RoomIdentityPanel(props: RoomFieldsProps) {
 /** How many there are, how many each sleeps, and their size in both units. */
 function RoomSizePanel(props: RoomFieldsProps) {
   return (
-    <ProfileSection title="Size and occupancy" testID="room-size-panel">
+    <ProfileSection title="How big, and for how many" testID="room-size-panel">
       <Input
         label={ROOM_FIELD_LABEL.roomCount}
         {...roomField(props, "roomCount")}
@@ -88,10 +88,10 @@ function RoomSizePanel(props: RoomFieldsProps) {
 function RoomAmenitiesPanel(props: RoomFieldsProps) {
   const { draft, patch } = props;
   return (
-    <ProfileSection title="Amenities and notes" testID="room-amenities">
+    <ProfileSection title="What it has" testID="room-amenities">
       <Input
         label={ROOM_FIELD_LABEL.facilities}
-        helpText="One per line; a | also separates two."
+        helpText="One per line. A | also separates two."
         {...roomField(props, "facilities")}
         multiline
         testID="room-facilities"
@@ -129,12 +129,12 @@ export function RoomEditSheet({ hotelId, open, room, onClose }: RoomEditSheetPro
     <Sheet
       open={open}
       onClose={onClose}
-      title={room ? "Edit room category" : "New room category"}
+      title={room ? "Edit this room" : "Add a kind of room"}
       size="full"
       testID="room-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="room-edit-submit">
-          {room ? "Save changes" : "Add room category"}
+          {room ? "Save" : "Add room"}
         </Button>
       }
     >

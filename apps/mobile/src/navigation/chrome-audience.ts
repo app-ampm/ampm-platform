@@ -2,12 +2,12 @@ import type { PrincipalType } from "@ampm/core";
 
 import { CLIENT_AREAS } from "./client-areas";
 import { audienceOf, isOnRoute, type Audience } from "./routes";
-import { STAFF_AREAS } from "./staff-areas";
+import { STAFF_ROUTES } from "./staff-areas";
 
 /** The workspace's routes (the areas and their detail screens), and the portal's. */
 const AUDIENCE_ROUTES: Record<Audience, readonly string[]> = {
-  staff: STAFF_AREAS.map((area) => area.href),
-  client: CLIENT_AREAS.flatMap((area) => (area.href ? [area.href] : [])),
+  staff: STAFF_ROUTES,
+  client: CLIENT_AREAS.map((area) => area.href),
 };
 
 /**

@@ -107,13 +107,15 @@ describe("HotelReferencesScreen: states", () => {
 
   it("offers the first reference to the Hotel team when there is none", async () => {
     await renderTab(referencesFetch([], ["HT"]));
-    expect(await screen.findByText(/No past weddings yet/)).toBeOnTheScreen();
+    expect(
+      await screen.findByText(/None yet. Add a wedding this hotel has held/),
+    ).toBeOnTheScreen();
     expect(await screen.findByTestId("reference-section-add")).toBeOnTheScreen();
-    expect(screen.getByText("None shown to clients yet")).toBeOnTheScreen();
+    expect(screen.getByText("Clients see none of these yet")).toBeOnTheScreen();
   });
 });
 
-describe("HotelReferencesScreen: the Hotel team manages references", () => {
+describe("HotelReferencesScreen: the Hotel team manages past weddings", () => {
   it("adds a reference that starts internal", async () => {
     const sent: Sent[] = [];
     await renderTab(referencesFetch([], ["HT"], sent));
@@ -121,7 +123,7 @@ describe("HotelReferencesScreen: the Hotel team manages references", () => {
     await fireEvent.changeText(await screen.findByTestId("reference-year"), "2023");
     await fireEvent.changeText(screen.getByTestId("reference-guests"), "150");
     await fireEvent.press(screen.getByTestId("reference-edit-submit"));
-    expect(await screen.findByText("Reference added")).toBeOnTheScreen();
+    expect(await screen.findByText("Wedding added")).toBeOnTheScreen();
     expect(writes(sent)).toEqual([
       {
         method: "POST",
@@ -136,12 +138,12 @@ describe("HotelReferencesScreen: the Hotel team manages references", () => {
     const row = await screen.findByTestId(`reference-${REFERENCE_ID}`);
     expect(within(row).getByText("2024 wedding")).toBeOnTheScreen();
     expect(within(row).getByText("320 guests")).toBeOnTheScreen();
-    expect(within(row).getByText("Internal")).toBeOnTheScreen();
-    expect(within(row).getByText("No consent yet")).toBeOnTheScreen();
-    expect(within(row).getByText(/Attach the couple's consent/)).toBeOnTheScreen();
-    expect(within(row).getByRole("button", { name: "Attach consent" })).toBeOnTheScreen();
+    expect(within(row).getByText("Only the team")).toBeOnTheScreen();
+    expect(within(row).getByText("Needs consent")).toBeOnTheScreen();
+    expect(within(row).getByText(/Add the couple’s written yes/)).toBeOnTheScreen();
+    expect(within(row).getByRole("button", { name: "Add the consent" })).toBeOnTheScreen();
     expect(within(row).queryByRole("button", { name: "Show to clients" })).toBeNull();
-    expect(within(row).queryByRole("button", { name: "View consent" })).toBeNull();
+    expect(within(row).queryByRole("button", { name: "Open the consent" })).toBeNull();
   });
 
   it("uploads the picked consent to the reference, narrowing the picker to PDF, JPEG and PNG", async () => {
@@ -160,7 +162,7 @@ describe("HotelReferencesScreen: the Hotel team manages references", () => {
         { method: "POST", path: `${REFERENCE}/consent`, body: null }, // raw bytes, not JSON
       ]),
     );
-    expect(await screen.findByText("Consent attached")).toBeOnTheScreen();
+    expect(await screen.findByText("Consent added")).toBeOnTheScreen();
   });
 
   it("refuses a consent file over the limit without uploading it", async () => {
@@ -181,7 +183,7 @@ describe("HotelReferencesScreen: the Hotel team manages references", () => {
     const sent: Sent[] = [];
     await renderTab(referencesFetch([consented()], ["HT"], sent));
     await fireEvent.press(await screen.findByRole("button", { name: "Show to clients" }));
-    expect(await screen.findByText("Now shown to clients")).toBeOnTheScreen();
+    expect(await screen.findByText("Clients see it now")).toBeOnTheScreen();
     expect(writes(sent)).toEqual([
       { method: "PATCH", path: REFERENCE, body: { clientVisible: true } },
     ]);
@@ -190,9 +192,9 @@ describe("HotelReferencesScreen: the Hotel team manages references", () => {
   it("hides a reference clients see", async () => {
     const sent: Sent[] = [];
     await renderTab(referencesFetch([consented({ clientVisible: true })], ["HT"], sent));
-    expect(await screen.findByText("1 of 1 shown to clients")).toBeOnTheScreen();
+    expect(await screen.findByText("Clients see 1 of 1")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Hide from clients" }));
-    expect(await screen.findByText("Hidden from clients")).toBeOnTheScreen();
+    expect(await screen.findByText("Clients no longer see it")).toBeOnTheScreen();
     expect(writes(sent)).toEqual([
       { method: "PATCH", path: REFERENCE, body: { clientVisible: false } },
     ]);
@@ -218,25 +220,25 @@ describe("HotelReferencesScreen: the Hotel team manages references", () => {
     const open = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await renderTab(referencesFetch([consented()], ["HT"]));
     const row = await screen.findByTestId(`reference-${REFERENCE_ID}`);
-    await fireEvent.press(await within(row).findByRole("button", { name: "View consent" }));
+    await fireEvent.press(await within(row).findByRole("button", { name: "Open the consent" }));
     // The root-relative link is opened from the API base, not the app's own origin.
     await waitFor(() => expect(open).toHaveBeenCalledWith(`http://api.test${LINK_PATH}`));
     open.mockRestore();
   });
 });
 
-describe("HotelReferencesScreen: a Sales Manager reads references", () => {
+describe("HotelReferencesScreen: a Sales Manager reads past weddings", () => {
   it("sees what clients see and whether consent is on file, but never opens it or changes anything", async () => {
     await renderTab(referencesFetch([consented({ clientVisible: true })], ["SM"]));
     const row = await screen.findByTestId(`reference-${REFERENCE_ID}`);
-    expect(within(row).getByText("Shown to clients")).toBeOnTheScreen();
-    expect(within(row).getByText("Consent on file")).toBeOnTheScreen();
+    expect(within(row).getByText("Clients see it")).toBeOnTheScreen();
+    expect(within(row).getByText("Consent given")).toBeOnTheScreen();
     // The consent names the couple: the API refuses SM the link, so the row offers none.
-    expect(within(row).queryByRole("button", { name: "View consent" })).toBeNull();
+    expect(within(row).queryByRole("button", { name: "Open the consent" })).toBeNull();
     expect(screen.queryByTestId("reference-section-add")).toBeNull();
     expect(within(row).queryByTestId(`reference-${REFERENCE_ID}-edit`)).toBeNull();
     expect(within(row).queryByTestId(`reference-${REFERENCE_ID}-delete`)).toBeNull();
-    expect(within(row).queryByRole("button", { name: "Replace consent" })).toBeNull();
+    expect(within(row).queryByRole("button", { name: "Replace the consent" })).toBeNull();
     expect(within(row).queryByRole("button", { name: "Hide from clients" })).toBeNull();
   });
 });

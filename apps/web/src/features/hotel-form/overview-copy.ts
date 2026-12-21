@@ -4,32 +4,37 @@
  * and the names and designations of the people helping. The sections' own words are in sections-copy.ts.
  */
 
+/** A section's title inside a sentence: "Booking terms" → "booking terms". */
+const lowerFirst = (title: string): string => title.charAt(0).toLowerCase() + title.slice(1);
+
 export const OVERVIEW_COPY = {
   loading: "Loading your request…",
   quickStart: {
-    heading: "Quick start",
-    body: "Have a fact sheet to hand? Start with the fact sheet section: send your fact sheet, floor plans and photos of the property there. Menus go in the food and beverage section, and each room's and venue's photos beside it.",
-    link: "Go to the fact sheet section",
+    heading: "Short on time?",
+    body: "Send your fact sheet, floor plans and photos first. Menus go under food and beverage, and each room’s and venue’s photos beside it.",
+    link: "Send files first",
   },
   sections: {
     heading: "Your form",
-    progress: (done: number, all: number) => `${done} of ${all} sections complete`,
+    progress: (done: number, all: number) => `${done} of ${all} sections done`,
     lastSaved: (name: string, moment: string) => `Last saved by ${name} ${moment}`,
     /** The person's own last save, told by the API by person, never by matching names. */
     lastSavedByYou: (moment: string) => `Last saved by you ${moment}`,
     /** A colleague who withdrew their consent is never named. */
     lastSavedUnnamed: (moment: string) => `Last saved by a colleague ${moment}`,
+    /** The way on while sections are left: the first one not done, named. */
+    carryOn: (title: string) => `Carry on with ${lowerFirst(title)}`,
+    startWith: (title: string) => `Start with ${lowerFirst(title)}`,
     loading: "Loading your sections…",
-    failed: "We couldn't load your sections.",
+    failed: "We couldn’t load your sections.",
     /** A section left with changes still to be saved, which save by themselves (review fix E1). */
     waiting: "Changes waiting to be saved",
     /** A section left with changes that did not save and need the person; its page says why. */
     unsaved: "Changes not saved: open the section to see why",
   },
   helpers: {
-    heading: "Who is helping",
-    you: (name: string) => `${name} (you)`,
-    person: (name: string, designation: string) => `${name} · ${designation}`,
+    heading: "Who’s helping",
+    you: (name: string) => `${name}, you`,
     /** A colleague who withdrew their consent: still helping, never named. */
     unnamed: "A colleague",
     onlyYou:
@@ -37,23 +42,23 @@ export const OVERVIEW_COPY = {
   },
   changesRequested: {
     heading: "AMPM asked for some changes",
-    body: "Read AMPM's note, update the sections it mentions, then review and submit the form again.",
+    body: "Read AMPM’s note, update the sections it mentions, then check and send the form again.",
     /** HF-07: the note staff sent the request back with, quoted under its own label. */
     noteLabel: "What AMPM asked you to change",
     /** Before the draft has said, or when the request was sent back without a note of its own. */
-    bodyWithoutNote: "Update the sections that need it, then review and submit the form again.",
+    bodyWithoutNote: "Update the sections that need it, then check and send the form again.",
   },
   locked: {
     heading: "Your answers are with AMPM",
     submitted: (name: string, moment: string) =>
-      `${name} submitted this form ${moment}. AMPM is reviewing it, so the answers can't be changed here.`,
+      `${name} sent this form ${moment}. AMPM is checking it, so the answers can’t be changed here.`,
     submittedPlain:
-      "This form was submitted. AMPM is reviewing it, so the answers can't be changed here.",
+      "This form was sent. AMPM is checking it, so the answers can’t be changed here.",
   },
   complete: {
     heading: "This request is complete",
-    body: "AMPM has your hotel's information. You can still see where the request stands.",
+    body: "AMPM has your hotel’s information. You can still see where the request stands.",
   },
-  review: "Review and submit",
+  review: "Check and send",
   status: "See where your request stands",
 } as const;

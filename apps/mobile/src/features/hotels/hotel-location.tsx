@@ -1,29 +1,45 @@
 import type { HotelDetailView } from "@ampm/core";
 import { Icon, Row, Stack, Text } from "@ampm/ui";
 
-import { HotelAccess } from "./hotel-access";
+import { accessLines } from "./hotel-detail.format";
 import { HotelLinks } from "./hotel-links";
-import { hasHotelLocation } from "./hotels.format.desktop";
 
 /**
- * Where the hotel is: its address, how to get there (Slice 12), then the links to its website and to a
- * map, the hotel's own Google Maps link first (CP-05). The phone's
- * overview ends with it; the desktop page keeps it in the side column's Location card (D6). Nothing
- * when the hotel has no address, no access detail and no link.
+ * Where the hotel is (CP-05): its address, how far the airport, the station and the city are, and the
+ * links to its website and to a map. Links out, never a picture of a map (D-248).
  */
 export function HotelLocation({ hotel }: { readonly hotel: HotelDetailView }) {
-  if (!hasHotelLocation(hotel)) return null;
+  const lines = accessLines(hotel.access);
   return (
-    <Stack gap={3}>
+    <Stack gap={4} testID="hotel-location">
       {hotel.address ? (
-        <Row gap={2} align="start">
-          <Icon name="map-pin" size="sm" tone="muted" />
-          <Text variant="bodySmall" tone="muted" className="flex-1">
+        <Row gap={2.5} align="start">
+          <Icon name="map-pin" />
+          <Text weight="semibold" className="flex-1">
             {hotel.address}
           </Text>
         </Row>
       ) : null}
-      <HotelAccess hotel={hotel} />
+      {lines.length > 0 ? (
+        <Stack gap={0}>
+          {lines.map((line) => (
+            <Row
+              key={line.label}
+              gap={3}
+              justify="between"
+              align="center"
+              className="min-h-11 border-t border-subtle py-2"
+            >
+              <Text tone="muted" className="text-md">
+                {line.label}
+              </Text>
+              <Text weight="bold" className="flex-1 text-right text-md">
+                {line.text}
+              </Text>
+            </Row>
+          ))}
+        </Stack>
+      ) : null}
       <HotelLinks hotel={hotel} />
     </Stack>
   );

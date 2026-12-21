@@ -12,8 +12,7 @@ export interface ProfileSectionProps {
 }
 
 /**
- * A titled group of fields inside an editor sheet: a flat card (the sheet is the only glass, so nested
- * sections never blur) with a subheading, then its fields stacked. The hotel profile editor groups its
+ * A titled group of fields inside an editor sheet: a flat card with a subheading, then its fields stacked. The hotel profile editor groups its
  * location and access, and its food and beverage, this way.
  *
  *   <ProfileSection title="Food and beverage" testID="hotel-food">…fields…</ProfileSection>

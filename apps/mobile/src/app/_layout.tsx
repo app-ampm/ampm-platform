@@ -21,6 +21,7 @@ import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
+import { Opening } from "@/features/opening/opening";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DEVICE_IDS } from "@/lib/device-id";
@@ -36,15 +37,15 @@ reportUncaughtErrors();
 // a crash inside one screen stays in that screen (AppStack's per-screen boundary, D-160).
 export { AppCrash as ErrorBoundary } from "@/navigation/app-crash";
 
-/** Peacock Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
+/** Festival Night's faces as the tokens name them (packages/tokens/src/typography.ts), loaded under exactly those names. */
 const FONTS = {
-  [fontFaces.display]: GildaDisplay_400Regular,
+  [fontFaces.display]: RozhaOne_400Regular,
+  [fontFaces.quote]: GildaDisplay_400Regular,
   [fontFaces.sans]: Manrope_400Regular,
   [fontFaces.sansMedium]: Manrope_500Medium,
   [fontFaces.sansSemibold]: Manrope_600SemiBold,
   [fontFaces.sansBold]: Manrope_700Bold,
   [fontFaces.sansExtrabold]: Manrope_800ExtraBold,
-  [fontFaces.devanagari]: RozhaOne_400Regular,
 };
 
 export default function RootLayout() {
@@ -70,7 +71,7 @@ export default function RootLayout() {
       getAccessToken={getAccessToken}
       deviceIds={DEVICE_IDS}
     >
-      {/* Peacock Night is dark only: light status-bar content over the midnight canvas. */}
+      {/* Festival Night is dark only: light status-bar content over the midnight canvas. */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
         <ToastProvider>
@@ -82,6 +83,8 @@ export default function RootLayout() {
                 <PushHost />
               </DemoAccountFrame>
             </LegalConsentGate>
+            {/* Over everything, from the splash screen's picture to the first screen. */}
+            <Opening />
           </View>
         </ToastProvider>
       </ThemeProvider>

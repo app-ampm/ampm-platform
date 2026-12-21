@@ -1,63 +1,45 @@
+import { sceneFor } from "../../lib/scenes";
 import { defineStories } from "../../stories/define";
 import { Row, Stack } from "../layout";
-import { Text } from "../text";
 import { PhotoPlaceholder } from "./photo-placeholder";
+
+const HOTELS = ["hotel-1", "hotel-2", "hotel-3", "hotel-4"];
 
 export const stories = defineStories({
   title: "PhotoPlaceholder",
   stories: [
     {
-      name: "Gold, peacock, midnight",
-      render: () => (
-        <Stack gap={3}>
-          <PhotoPlaceholder label="Palace photo · Lake Pichola" className="h-40 w-full" />
-          <Row gap={3}>
-            <PhotoPlaceholder label="Lake view" tone="peacock" className="h-28 flex-1" />
-            <PhotoPlaceholder label="Map · Udaipur" tone="midnight" className="h-28 flex-1" />
-          </Row>
-        </Stack>
-      ),
-    },
-    {
-      name: "Hero, desktop radius",
+      name: "A place",
       render: () => (
         <PhotoPlaceholder
-          label="Hero · lake facade"
-          className="aspect-video w-full rounded-2xl md:rounded-xl"
+          scene={sceneFor("Udaipur")}
+          place="Udaipur"
+          className="h-56 w-full rounded-xl"
         />
       ),
     },
     {
-      name: "In a card: photo above the title",
+      name: "The hotels of one place share its drawings",
       render: () => (
-        <Stack gap={2.5}>
-          <PhotoPlaceholder label="Décor render" className="h-32 w-full rounded" />
-          <Text variant="heading">Raj Niwas Palace</Text>
-          <Text variant="bodySmall">Udaipur · Lake Pichola</Text>
-        </Stack>
+        <Row gap={3} wrap>
+          {HOTELS.map((hotel) => (
+            <PhotoPlaceholder
+              key={hotel}
+              scene={sceneFor("Udaipur", hotel)}
+              place="Udaipur"
+              className="h-32 w-40 rounded"
+            />
+          ))}
+        </Row>
       ),
     },
     {
-      name: "Thumbnails without a caption",
+      name: "Small, in a row",
       render: () => (
-        <Row gap={3}>
-          <PhotoPlaceholder
-            label="Raj Niwas Palace"
-            showLabel={false}
-            className="h-10 w-12 rounded-sm"
-          />
-          <PhotoPlaceholder
-            label="Bagh Mahal Retreat"
-            tone="peacock"
-            showLabel={false}
-            className="h-10 w-12 rounded-sm"
-          />
-          <PhotoPlaceholder
-            label="Aravalli Lake Resort"
-            showLabel={false}
-            className="h-14 w-14 rounded-full"
-          />
-        </Row>
+        <Stack gap={2}>
+          <PhotoPlaceholder scene="sangeet" className="h-12 w-16 rounded" />
+          <PhotoPlaceholder scene="thali" className="h-12 w-16 rounded" />
+        </Stack>
       ),
     },
   ],

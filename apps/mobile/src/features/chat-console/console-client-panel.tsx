@@ -1,118 +1,94 @@
 import { useConversationContext } from "@ampm/api-client";
-import { formatDay, formatDayRange, type ConversationContextView } from "@ampm/core";
-import { Card, ListItem, QueryErrorState, Skeleton, Stack, StatusChip, Text } from "@ampm/ui";
+import type { ConversationContextView, ConversationView } from "@ampm/core";
+import { QueryErrorState, Sheet, Skeleton, Stack, Text } from "@ampm/ui";
 
-import {
-  accountStatusLabel,
-  accountStatusTone,
-  subscriptionStatusLabel,
-  subscriptionStatusTone,
-} from "@/features/accounts/accounts.format";
-import { staffEnquiryBadge } from "@/features/consultancy-admin/consultancy-admin.format";
+import { Panel } from "@/components/panel";
 
-type Context = ConversationContextView;
+import { ClientEnquiries } from "./client-enquiries";
+import { ClientFacts } from "./client-facts";
+import type { ConsoleThreadState } from "./console-composer";
+import { ConversationActions } from "./conversation-actions";
 
-/** The account's name and state, and its latest plan with when it ends. */
-function AccountSection({ context }: { readonly context: Context }) {
-  const { account, subscription } = context;
+interface PartsProps {
+  readonly conversation: ConversationView;
+  readonly context: ConversationContextView;
+  readonly thread: ConsoleThreadState;
+}
+
+/** Beside the chat at a desk (Admin-Inbox): who they are on paper, then their enquiries on night. */
+function SideCards({ conversation, context, thread }: PartsProps) {
   return (
-    <Stack gap={2}>
-      <Text variant="eyebrow">Client</Text>
-      <Text variant="heading">{account.name}</Text>
-      <StatusChip
-        label={accountStatusLabel(account.status)}
-        tone={accountStatusTone(account.status)}
-        size="sm"
-      />
-      {subscription ? (
-        <Stack gap={1} testID="console-client-plan">
-          <Text variant="label">{subscription.planName}</Text>
-          <StatusChip
-            label={subscriptionStatusLabel(subscription.status)}
-            tone={subscriptionStatusTone(subscription.status)}
-            size="sm"
-          />
-          {subscription.endsAt ? (
-            <Text variant="caption">Ends {formatDay(subscription.endsAt)}</Text>
-          ) : null}
-        </Stack>
-      ) : (
-        <Text variant="bodySmall" tone="muted">
-          No plan yet.
-        </Text>
-      )}
+    <Stack gap={3.5} testID="console-client-panel">
+      <Panel title={context.account.name}>
+        <ClientFacts conversation={conversation} context={context} />
+      </Panel>
+      <Panel title="Their enquiries" tone="night">
+        <ClientEnquiries enquiries={context.enquiries} />
+      </Panel>
+      <ConversationActions conversation={conversation} thread={thread} />
     </Stack>
   );
 }
 
-/** The account's latest hotel enquiries, each opening its staff page. */
-function EnquiriesSection({
-  context,
-  onOpenEnquiry,
-}: {
-  readonly context: Context;
-  readonly onOpenEnquiry: (id: string) => void;
-}) {
+/** The same in one column, on a sheet's paper. */
+function SheetParts({ conversation, context, thread }: PartsProps) {
   return (
-    <Stack gap={1}>
-      <Text variant="eyebrow">Hotel enquiries</Text>
-      {context.enquiries.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
-          None yet.
+    <Stack gap={5} testID="console-client-panel">
+      <ClientFacts conversation={conversation} context={context} />
+      <Stack gap={1}>
+        <Text variant="heading" accessibilityRole="header" className="text-xl">
+          Their enquiries
         </Text>
-      ) : (
-        context.enquiries.map((enquiry) => {
-          const badge = staffEnquiryBadge[enquiry.status];
-          return (
-            <ListItem
-              key={enquiry.id}
-              tone="plain"
-              title={enquiry.hotelName}
-              subtitle={formatDayRange(enquiry.dateFrom, enquiry.dateTo)}
-              footer={<StatusChip label={badge.label} tone={badge.tone} size="sm" />}
-              showChevron
-              onPress={() => onOpenEnquiry(enquiry.id)}
-              className="border-t-0 px-0"
-              testID={`console-client-enquiry-${enquiry.id}`}
-            />
-          );
-        })
-      )}
+        <ClientEnquiries enquiries={context.enquiries} />
+      </Stack>
+      <ConversationActions conversation={conversation} thread={thread} />
     </Stack>
   );
+}
+
+export interface ConsoleClientPanelProps {
+  readonly thread: ConsoleThreadState;
+  /** `cards` beside the chat at a desk; `sheet` for the inside of a sheet. */
+  readonly look: "cards" | "sheet";
 }
 
 /**
- * TW-98's side panel: who the client is, their plan, and their latest hotel enquiries, so a reply has
- * its context (D-223). Names, states and dates only. "About" names the hotel the conversation is on.
+ * Who the client is, their plan, who answers, their latest hotel enquiries, and what the chat may
+ * become (TW-98's side panel, D-223). Nothing until the chat itself is here.
  */
-export function ConsoleClientPanel({
-  conversationId,
-  onOpenEnquiry,
-}: {
-  readonly conversationId: string;
-  readonly onOpenEnquiry: (id: string) => void;
-}) {
-  const context = useConversationContext(conversationId);
-  if (context.isPending)
+export function ConsoleClientPanel({ thread, look }: ConsoleClientPanelProps) {
+  const conversation = thread.conversation.data;
+  const context = useConversationContext(conversation?.id ?? null);
+  if (!conversation || context.isPending)
     return (
-      <Card testID="console-client-loading">
-        <Skeleton className="h-24 w-full" />
-      </Card>
+      <Stack gap={3.5} testID="console-client-loading">
+        <Skeleton className="h-64 w-full rounded-3xl" />
+        <Skeleton className="h-40 w-full rounded-3xl" />
+      </Stack>
     );
   if (context.isError) return <QueryErrorState error={context.error} onRetry={context.refetch} />;
+  const parts = { conversation, context: context.data, thread };
+  return look === "cards" ? <SideCards {...parts} /> : <SheetParts {...parts} />;
+}
+
+/** The panel in a sheet, for a phone and a narrower desk. */
+export function ConsoleClientSheet({
+  thread,
+  open,
+  onClose,
+}: {
+  readonly thread: ConsoleThreadState;
+  readonly open: boolean;
+  readonly onClose: () => void;
+}) {
   return (
-    <Card testID="console-client-panel">
-      <Stack gap={6}>
-        <AccountSection context={context.data} />
-        {context.data.hotel ? (
-          <Stack gap={1}>
-            <Text variant="eyebrow">About</Text>
-            <Text variant="label">{context.data.hotel.name}</Text>
-          </Stack>
-        ) : null}
-        <EnquiriesSection context={context.data} onOpenEnquiry={onOpenEnquiry} />
-      </Stack>
-    </Card>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={thread.conversation.data?.accountName ?? "The client"}
+      testID="console-client-sheet"
+    >
+      {open ? <ConsoleClientPanel thread={thread} look="sheet" /> : null}
+    </Sheet>
   );
 }

@@ -82,7 +82,7 @@ describe("DocumentUploadSheet: a new document", () => {
     await fireEvent.press(screen.getByTestId("document-upload-choose"));
     // The picker offers the food menu's kinds by media type and extension, Excel included.
     expect(pickFile).toHaveBeenCalledWith(documentAccept("menu"));
-    expect(await screen.findByText("menu.pdf · 2 MB")).toBeOnTheScreen();
+    expect(await screen.findByText("menu.pdf, 2 MB")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("document-upload-submit"));
     expect(await screen.findByText("Banquet menu 2027 uploaded")).toBeOnTheScreen();
     expect(sent).toEqual([
@@ -114,7 +114,7 @@ describe("DocumentUploadSheet: a new document", () => {
     const sent: SentRequest[] = [];
     const client = await openUpload({ sent });
     await fireEvent.press(screen.getByTestId("document-upload-submit"));
-    expect(await screen.findByText("Choose what this document is")).toBeOnTheScreen();
+    expect(await screen.findByText("Choose what this file is")).toBeOnTheScreen();
     expect(screen.getByText("Choose the file to upload")).toBeOnTheScreen();
     expect(sent).toEqual([]);
     await untilSettled(client);
@@ -209,7 +209,7 @@ describe("DocumentUploadSheet: the API's answers", () => {
       await fireEvent.press(await screen.findByTestId("document-upload-submit"));
       expect(await screen.findByTestId("document-upload-error")).toHaveTextContent(shown);
       // The sheet stays open with the file chosen, ready to try again.
-      expect(screen.getByText("menu.pdf · 2 MB")).toBeOnTheScreen();
+      expect(screen.getByText("menu.pdf, 2 MB")).toBeOnTheScreen();
       await untilSettled(client);
     },
   );

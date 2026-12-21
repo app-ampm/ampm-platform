@@ -13,7 +13,7 @@ export interface CodeFieldProps {
   readonly onChange: (code: string) => void;
   /** How many digits the code has; 6 by default. */
   readonly length?: number | undefined;
-  /** Turns the pill gold and shows the message in gold; the digits stay. */
+  /** Turns the edge the alert colour and shows the message; the digits stay. */
   readonly error?: string | undefined;
   readonly help?: string | undefined;
   /** Announced as required (aria-required). */
@@ -60,7 +60,7 @@ function CodeInput({
 }
 
 /**
- * The one-time code field (D-189 §8, HF-03): one real input in the field's tall pill, the digits large,
+ * The one-time code field (D-189 §8, HF-03): one real input in the field's tall frame, the digits large,
  * tabular and spaced out. One visible input, not a row of boxes, so the number keypad, the phone's
  * code autofill (`one-time-code`), paste, the caret and screen readers all meet a single ordinary field;
  * whatever arrives is cut to its digits, and no `maxlength` cuts a pasted "482 917" short.

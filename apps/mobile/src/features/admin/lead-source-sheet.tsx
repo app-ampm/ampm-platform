@@ -4,6 +4,8 @@ import { useCreateLeadSource, useUpdateLeadSource } from "@ampm/api-client";
 import { isAppError, leadSourceKeyFor, type ReferenceLeadSource } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Toggle, useToast } from "@ampm/ui";
 
+import { leadCountLabel } from "./reference-data.format";
+
 /** Adding a source, or changing one; null closes the sheet. */
 export type LeadSourceSheetMode =
   { readonly kind: "add" } | { readonly kind: "edit"; readonly source: ReferenceLeadSource } | null;
@@ -18,16 +20,17 @@ const NAME_MIN = 2;
 function nameError(name: string): string | undefined {
   const trimmed = name.trim();
   if (trimmed.length < NAME_MIN || leadSourceKeyFor(trimmed).length < NAME_MIN) {
-    return "Name the source with at least two letters or digits";
+    return "Give it a name of two letters or more";
   }
-  return trimmed.length > 80 ? "Keep it within 80 characters" : undefined;
+  return trimmed.length > 80 ? "Keep it to 80 characters" : undefined;
 }
 
-function keyHelp(mode: LeadSourceSheetMode, name: string): string {
-  if (mode?.kind === "edit")
-    return `Filed as ${mode.source.sourceKey}; renaming relabels its leads`;
-  const key = leadSourceKeyFor(name.trim());
-  return key === "" ? "Sales pick it on New lead" : `Filed as ${key}`;
+function nameHelp(mode: LeadSourceSheetMode): string {
+  if (mode?.kind !== "edit") return "Sales picks it for a new lead";
+  const { leadCount } = mode.source;
+  return leadCount === 0
+    ? "No lead has it yet"
+    : `${leadCountLabel(leadCount)} with the old name ${leadCount === 1 ? "gets" : "get"} the new one`;
 }
 
 /** The sheet's name and switch, reset from the source each time it opens. */
@@ -54,7 +57,13 @@ function useSourceForm({ mode, onClose }: LeadSourceSheetProps) {
     onClose();
   };
   const failed = (error: Error) =>
-    toast.show({ title: isAppError(error) ? error.message : "Could not save", tone: "danger" });
+    toast.show({
+      title:
+        isAppError(error) && error.code === "conflict"
+          ? "There’s already one with that name"
+          : "We couldn’t save it",
+      tone: "danger",
+    });
   const submit = (): void => {
     if (!mode || create.isPending || update.isPending) return;
     if (nameError(name)) return setShowErrors(true);
@@ -97,17 +106,17 @@ function SourceFields({ mode, form }: SourceFieldsProps) {
         required
         value={form.name}
         onChangeText={form.setName}
-        helpText={keyHelp(mode, form.name)}
+        helpText={nameHelp(mode)}
         errorText={form.error}
         testID="lead-source-name"
       />
       {mode?.kind === "edit" ? (
         <Toggle
-          label="On offer"
+          label="People can pick it"
           description={
             isSystem
-              ? "The platform files leads under this source itself, so it stays on offer"
-              : "Retired sources leave the New lead form; their leads keep them"
+              ? "AMPM uses this one itself, so it always stays"
+              : "Turned off, nobody can pick it for a new lead. Leads that have it keep it."
           }
           value={form.isActive}
           onValueChange={form.setActive}
@@ -120,8 +129,8 @@ function SourceFields({ mode, form }: SourceFieldsProps) {
 }
 
 /**
- * Add a lead source, or rename or retire one (TW-93, D-237). A source's key comes from its first name
- * and never changes. The platform's own sources (the website enquiry, access help) cannot be retired.
+ * Add a way leads find AMPM, or rename one or stop offering it (TW-93, D-237). Its key comes from its
+ * first name and never changes. The two AMPM uses itself (the website, help signing in) always stay.
  */
 export function LeadSourceSheet(props: LeadSourceSheetProps) {
   const { mode } = props;
@@ -130,11 +139,11 @@ export function LeadSourceSheet(props: LeadSourceSheetProps) {
     <Sheet
       open={mode !== null}
       onClose={props.onClose}
-      title={mode?.kind === "edit" ? mode.source.name : "Add lead source"}
+      title={mode?.kind === "edit" ? mode.source.name : "How a lead found us"}
       testID="lead-source-sheet"
       footer={
         <Button fullWidth loading={form.pending} onPress={form.submit} testID="lead-source-save">
-          {mode?.kind === "edit" ? "Save" : "Add source"}
+          {mode?.kind === "edit" ? "Save" : "Add it"}
         </Button>
       }
     >

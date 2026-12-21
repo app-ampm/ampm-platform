@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { MeResponse, StaffDashboard } from "@ampm/core";
 
 import { ok, renderWithApi, routedFetch, type FetchFn } from "../../test/api";
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { conversation } from "../chat/chat.fixtures";
 import { DashboardScreen } from "./dashboard-screen";
@@ -46,34 +46,50 @@ function api(me: MeResponse, data: StaffDashboard): FetchFn {
 beforeEach(() => mockPush.mockClear());
 
 describe("DashboardScreen (TW-01, D-233)", () => {
-  it("shows a Super Admin every card, gold on the overdue chats, and opens each filtered list", async () => {
+  it("shows a Super Admin every list, the overdue chat first with its way in", async () => {
     await renderWithApi(<DashboardScreen />, api(staffMeFixture(["SA"]), DATA));
     const chat = await screen.findByTestId("dashboard-card-chat");
     expect(screen.getByTestId("dashboard-card-leads")).toBeOnTheScreen();
     expect(screen.getByTestId("dashboard-card-enquiries")).toBeOnTheScreen();
     expect(screen.getByTestId("dashboard-card-subscriptions")).toBeOnTheScreen();
-    expect(chat.props.accessibilityLabel).toBe("Unanswered chats: 1, 1 past 15 min. Open the list");
-    await fireEvent.press(screen.getByTestId("dashboard-card-enquiries"));
-    expect(mockPush).toHaveBeenCalledWith("/enquiries?stage=waiting");
-    await fireEvent.press(screen.getByTestId("dashboard-card-subscriptions"));
-    expect(mockPush).toHaveBeenCalledWith("/finance?tab=expiring");
-    expect(screen.getByText("3 hotels have stale rates")).toBeOnTheScreen();
-    expect(screen.getByText("Nisha & Arjun")).toBeOnTheScreen();
+    expect(within(chat).getByText("One chat has waited over 15 minutes")).toBeOnTheScreen();
+    await fireEvent.press(within(chat).getByTestId("dashboard-attention-open"));
+    expect(mockPush).toHaveBeenCalledWith("/chat");
+    expect(screen.getByText("Three hotels have old rates")).toBeOnTheScreen();
+    const chats = within(screen.getByTestId("dashboard-chats"));
+    expect(chats.getByText("Nisha & Arjun")).toBeOnTheScreen();
+    expect(chats.getByText("Is March free?")).toBeOnTheScreen();
   });
 
   it("greets the person by their first name", async () => {
     await renderWithApi(<DashboardScreen />, api(staffMeFixture(["FA"]), DATA));
-    expect(
-      await screen.findByText(/^Good (morning|afternoon|evening), Farah\.$/),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText(/^Good (morning|afternoon|evening), Farah$/)).toBeOnTheScreen();
   });
 
-  it("shows Finance its cards and no hotel panel, which its areas do not include", async () => {
+  it("shows Finance its cards and no hotels, which its areas do not include", async () => {
     const finance = { ...DATA, leads: null };
     await renderWithApi(<DashboardScreen />, api(staffMeFixture(["FA"]), finance));
     expect(await screen.findByTestId("dashboard-card-subscriptions")).toBeOnTheScreen();
     expect(screen.queryByTestId("dashboard-card-leads")).toBeNull();
-    expect(screen.queryByTestId("dashboard-hotels")).toBeNull();
+    expect(screen.queryByTestId("dashboard-card-hotels")).toBeNull();
+  });
+
+  it("says everyone has an answer when nobody waits", async () => {
+    const answered = { ...DATA, enquiries: { waiting: 0, hotelReplied: 0 } };
+    const base = api(staffMeFixture(["SA"]), answered);
+    await renderWithApi(<DashboardScreen />, (input, init) =>
+      String(input).includes("/chat/conversations")
+        ? Promise.resolve(ok({ items: [], nextCursor: null }))
+        : base(input, init),
+    );
+    expect(await screen.findByText("Everyone has an answer")).toBeOnTheScreen();
+    expect(await screen.findByText("No client is waiting for a reply.")).toBeOnTheScreen();
+  });
+
+  it("offers a new lead only to who may create one", async () => {
+    await renderWithApi(<DashboardScreen />, api(staffMeFixture(["SM"]), DATA));
+    await fireEvent.press(await screen.findByTestId("dashboard-new-lead"));
+    expect(await screen.findByTestId("new-lead-submit")).toBeOnTheScreen();
   });
 
   it("tells a team member with nothing to count yet what comes next", async () => {

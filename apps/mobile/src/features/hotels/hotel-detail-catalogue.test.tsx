@@ -2,101 +2,125 @@ import type { HotelDetailView } from "@ampm/core";
 
 import { fireEvent, screen } from "../../test/render";
 import { HotelDetailScreen } from "./hotel-detail-screen";
+import { BALLROOM, photoOf, SUITE, videoOf } from "./hotel-page.fixtures";
 import {
   detailFixture,
   fakeApi,
   HOTEL_ID,
   NO_ACCESS,
-  NO_FOOD,
   ok,
-  PHOTO_EXTRAS,
   renderWithApi,
-  ROOM_EXTRAS,
 } from "./hotels.test-utils";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn(), dismissTo: jest.fn() }),
+}));
+
+// expo-video drives a native module; stub it (VideoView returned directly as a View, with no JSX in the
+// factory for NativeWind to rewrite), so a section renders the player's wrapper and not the player.
+jest.mock("expo-video", () => ({
+  useVideoPlayer: jest.fn(() => ({})),
+  VideoView: jest.requireActual("react-native").View,
 }));
 
 /*
- * What Slice 12 shows a client on the hotel page (CP-05): when AMPM verified the details (decision 14),
- * how to get there, the food, the parent group, rooms in the hotel's own units, and the photos grouped by
- * room. Booking terms never reach the view, so nothing here can show them. Synthetic data only.
+ * What the hotel form's own answers show a client (Slice 12, CP-05): when AMPM checked the details
+ * (decision 14), how to get there, the parent group, rooms in the hotel's own units, and the pictures
+ * grouped by what they show. Booking terms never reach the view, so nothing here can show them.
  */
 
-const ROOM_ID = "018f0000-0000-7000-8000-000000000b01";
-
-async function renderDetail(detail: HotelDetailView): Promise<void> {
+async function show(overrides: Partial<HotelDetailView>): Promise<void> {
   const api = fakeApi((method, url) =>
-    method === "GET" && url.pathname === `/hotels/${HOTEL_ID}` ? ok(detail) : undefined,
+    method === "GET" && url.pathname === `/hotels/${HOTEL_ID}`
+      ? ok(detailFixture(overrides))
+      : undefined,
   );
   await renderWithApi(<HotelDetailScreen hotelId={HOTEL_ID} />, api.fetch);
-  await screen.findByText(detail.name);
+  await screen.findByRole("header", { name: "The Lake Pavilion" });
 }
 
-describe("HotelDetailScreen, the catalogue's client fields (Slice 12)", () => {
-  it("shows the verification, getting there, the food and the parent group on the overview", async () => {
-    await renderDetail(
-      detailFixture({
-        lastVerifiedAt: "2026-12-01T06:30:00.000Z",
-        parentGroup: "Synthetic Hospitality Group",
-        access: {
-          ...NO_ACCESS,
-          airportName: "Synthetic Airport",
-          airportDistanceKm: 22.5,
-          mapsUrl: "https://maps.app.goo.gl/synthetic",
-        },
-        food: { ...NO_FOOD, cuisines: ["Indian"], isPureVegetarian: true },
-      }),
-    );
-    expect(screen.getByText(/^Verified on .+ by AMPM$/)).toBeOnTheScreen();
-    expect(screen.getByText("Part of Synthetic Hospitality Group")).toBeOnTheScreen();
-    expect(screen.getByText("Getting there")).toBeOnTheScreen();
-    expect(screen.getByText("Synthetic Airport · 22.5 km")).toBeOnTheScreen();
-    expect(screen.getByText("Pure vegetarian")).toBeOnTheScreen();
-    expect(screen.getByText("Indian")).toBeOnTheScreen();
-    expect(
-      screen.getByRole("link", { name: "Open in maps for The Lake Pavilion" }),
-    ).toBeOnTheScreen();
+const openTab = (name: string) => fireEvent.press(screen.getByRole("tab", { name }));
+
+describe("the hotel's own answers on its page (Slice 12)", () => {
+  it("says at the foot of every tab when AMPM checked the details, and nothing when it has not", async () => {
+    await show({ lastVerifiedAt: "2026-12-01T06:30:00.000Z" });
+    expect(screen.getByText("Details checked by AMPM on 1 Dec 2026")).toBeOnTheScreen();
+    await openTab("About");
+    expect(screen.getByText("Details checked by AMPM on 1 Dec 2026")).toBeOnTheScreen();
+    await screen.unmount();
+    await show({ lastVerifiedAt: null });
+    expect(screen.queryByText(/checked by AMPM/)).toBeNull();
   });
 
-  it("opens the overview for access alone, and shows no verification for a hotel never verified", async () => {
-    const access = { ...NO_ACCESS, cityCentreDistanceKm: 3 };
-    await renderDetail(detailFixture({ description: null, address: null, access }));
-    expect(screen.getByRole("tab", { name: "Overview" })).toBeSelected();
+  it("says how to get there, and offers the map for that alone", async () => {
+    await show({
+      address: null,
+      access: {
+        ...NO_ACCESS,
+        airportName: "Synthetic Airport",
+        airportDistanceKm: 22.5,
+        cityCentreDistanceKm: 3,
+      },
+    });
+    await openTab("Map");
+    expect(screen.getByText("Synthetic Airport, 22.5 km")).toBeOnTheScreen();
     expect(screen.getByText("3 km")).toBeOnTheScreen();
-    expect(screen.queryByText(/Verified on/)).toBeNull();
+    // With neither an address nor a link of its own there is nothing to open on a map.
+    expect(screen.queryByRole("link", { name: /Open in maps/ })).toBeNull();
   });
 
-  it("reads a room in its unit and noun, and groups its photos under it", async () => {
-    const room = {
-      id: ROOM_ID,
+  it("names the group the hotel belongs to", async () => {
+    await show({ parentGroup: "Synthetic Hospitality Group" });
+    await openTab("About");
+    expect(screen.getByText("Part of Synthetic Hospitality Group")).toBeOnTheScreen();
+  });
+
+  it("reads a room in its own noun and the unit the hotel published", async () => {
+    const villa = {
+      ...SUITE,
       name: "Synthetic Villa",
-      ...ROOM_EXTRAS,
       unitType: "villa" as const,
       viewLabel: "Lake view",
-      sizeSqft: 1_292,
       roomCount: 4,
-      maxOccupancy: 3,
+      sizeSqft: 1_292,
       sizeSqm: 120,
-      facilities: null,
-      description: null,
     };
-    const photo = {
-      id: "018f0000-0000-7000-8000-0000000000f1",
-      kind: "image" as const,
-      ...PHOTO_EXTRAS,
-      purpose: "room" as const,
-      subjectId: ROOM_ID,
-      caption: "Villa bedroom",
-      thumbnailUrl: "https://media.test/t.jpg",
-      webUrl: "https://media.test/w.jpg",
-    };
-    await renderDetail(detailFixture({ rooms: [room], gallery: [photo] }));
-    await fireEvent.press(screen.getByRole("tab", { name: "Rooms, 1" }));
-    expect(screen.getByText("4 villas · Sleeps 3 · 1,292 sq ft (120 m²)")).toBeOnTheScreen();
-    expect(screen.getByText("Villa · Lake view")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("tab", { name: "Gallery, 1" }));
-    expect(screen.getByTestId(`hotel-photos-${ROOM_ID}`)).toHaveTextContent(/Synthetic Villa/);
+    await show({ rooms: [villa] });
+    await openTab("Rooms");
+    expect(screen.getByText("4 villas, sleeps 3, 1,292 sq ft (120 m²)")).toBeOnTheScreen();
+    expect(screen.getByText("Villa, Lake view")).toBeOnTheScreen();
+  });
+});
+
+describe("the hotel's pictures and videos", () => {
+  it("opens them from the count over the picture, grouped by the room or venue they show", async () => {
+    const ofSuite = { ...photoOf("2", "Suite bedroom"), subjectId: SUITE.id };
+    const ofHall = { ...photoOf("3", "The hall at night"), subjectId: BALLROOM.id };
+    await show({
+      rooms: [SUITE],
+      venues: [BALLROOM],
+      gallery: [photoOf("1", "The lawn at dusk"), ofSuite, ofHall],
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "3 photos" }));
+    expect(screen.getByRole("tab", { name: "Photos" })).toBeSelected();
+    expect(screen.getByTestId("hotel-photos-hotel")).toHaveTextContent(/The Lake Pavilion/);
+    expect(screen.getByTestId(`hotel-photos-${SUITE.id}`)).toHaveTextContent(/Lake-View Suite/);
+    expect(screen.getByTestId(`hotel-photos-${BALLROOM.id}`)).toHaveTextContent(/Durbar Ballroom/);
+    expect(screen.getByLabelText("Suite bedroom")).toBeOnTheScreen();
+  });
+
+  it("plays each video under its caption, a nameless one still named for a screen reader (B17)", async () => {
+    await show({ videos: [videoOf("1", "A walkthrough of the lawn"), videoOf("2")] });
+    // With no photos, the count opens the videos.
+    await fireEvent.press(screen.getByRole("button", { name: "2 videos" }));
+    expect(screen.getByRole("tab", { name: "Videos" })).toBeSelected();
+    // The caption is visible text, so it survives the web export, where the player drops its label.
+    expect(screen.getByText("A walkthrough of the lawn")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Hotel video")).toBeOnTheScreen();
+  });
+
+  it("has no count to press for a hotel with neither", async () => {
+    await show({});
+    expect(screen.queryByRole("button", { name: /photo|video/ })).toBeNull();
   });
 });

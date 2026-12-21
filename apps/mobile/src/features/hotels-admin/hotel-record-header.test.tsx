@@ -36,31 +36,31 @@ async function renderHeader(section: HotelRecordSection, loaded = true): Promise
 beforeEach(() => jest.clearAllMocks());
 
 describe("HotelRecordHeader (T5)", () => {
-  it("titles the record with the hotel's name under its destination", async () => {
+  it("titles the record with the hotel's name, over where it is and how big", async () => {
     await renderHeader("rates");
     expect(screen.getByRole("header", { name: "The Lakeside Palace" })).toBeOnTheScreen();
-    expect(screen.getByText("Hotels · Udaipur")).toBeOnTheScreen();
+    expect(screen.getByText(/^(Lake Pichola, )?Udaipur/)).toBeOnTheScreen();
     // Not the section's name: the tab strip says which section this is.
-    expect(screen.queryByRole("header", { name: "Rate cards" })).toBeNull();
+    expect(screen.queryByRole("header", { name: "Rates" })).toBeNull();
   });
 
-  it("selects this page's tab in an underline strip of the three record sections", async () => {
+  it("selects this page's tab in an underline strip of the record's sections", async () => {
     await renderHeader("rates");
-    expect(screen.getByRole("tab", { name: "Rate cards" })).toBeSelected();
-    expect(screen.getByRole("tab", { name: "Rooms, venues & contacts" })).not.toBeSelected();
-    expect(screen.getByRole("tab", { name: "Media" })).not.toBeSelected();
+    expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "About" })).not.toBeSelected();
+    expect(screen.getByRole("tab", { name: "Photos" })).not.toBeSelected();
     // The underline strip has no pill track around its tabs.
     expect(screen.getByTestId("hotel-record-tabs").props.className).not.toContain("rounded-full");
   });
 
   it("replaces the page with another section's, so back still leads to the catalogue", async () => {
     await renderHeader("media");
-    await fireEvent.press(screen.getByRole("tab", { name: "Rooms, venues & contacts" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "About" }));
     expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/details",
       params: { hotelId: HOTEL_ID },
     });
-    await fireEvent.press(screen.getByRole("tab", { name: "Rate cards" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Rates" }));
     expect(mockRouter.replace).toHaveBeenLastCalledWith({
       pathname: "/hotels-admin/[hotelId]/rates",
       params: { hotelId: HOTEL_ID },
@@ -70,7 +70,7 @@ describe("HotelRecordHeader (T5)", () => {
 
   it("stays put when the open section's tab is pressed", async () => {
     await renderHeader("media");
-    await fireEvent.press(screen.getByRole("tab", { name: "Media" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Photos" }));
     expect(mockRouter.replace).not.toHaveBeenCalled();
   });
 
@@ -80,13 +80,36 @@ describe("HotelRecordHeader (T5)", () => {
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels-admin");
   });
 
+  it("opens what clients see from the record's actions", async () => {
+    await renderHeader("details");
+    await fireEvent.press(screen.getByTestId("hotel-preview-as-client"));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels-admin/[hotelId]/preview",
+      params: { hotelId: HOTEL_ID },
+    });
+  });
+
+  it("says a hotel is a draft, and nothing beside the name of an active one", async () => {
+    await renderHeader("details");
+    expect(screen.queryByTestId("hotel-status")).toBeNull();
+    await renderWithApi(
+      <HotelRecordHeader
+        hotelId={HOTEL_ID}
+        section="details"
+        hotel={hotelStaffDetailViewFixture({ status: "draft" })}
+      />,
+      destinationsFetch,
+    );
+    expect(screen.getByTestId("hotel-status")).toHaveTextContent("Draft");
+  });
+
   it("opens the profile editor from the record's actions", async () => {
     await renderHeader("details");
     await fireEvent.press(screen.getByTestId("hotel-edit-profile"));
     expect(await screen.findByDisplayValue("The Lakeside Palace")).toBeOnTheScreen();
   });
 
-  it("shows the Documents tab to a role that reads documents, and opens it in place", async () => {
+  it("shows the Files tab to a role that reads documents, and opens it in place", async () => {
     await renderWithApi(
       <HotelRecordHeader
         hotelId={HOTEL_ID}
@@ -95,7 +118,7 @@ describe("HotelRecordHeader (T5)", () => {
       />,
       routedFetch({ "/me": () => ok(staffMeFixture(["SM"])) }),
     );
-    await fireEvent.press(await screen.findByRole("tab", { name: "Documents" }));
+    await fireEvent.press(await screen.findByRole("tab", { name: "Files" }));
     expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/documents",
       params: { hotelId: HOTEL_ID },
@@ -103,7 +126,7 @@ describe("HotelRecordHeader (T5)", () => {
   });
 
   it.each<StaffRoleCode>(["FA", "CD"])(
-    "hides the Documents tab from %s, which does not read documents",
+    "hides the Files tab from %s, which does not read documents",
     async (role) => {
       await renderWithApi(
         <HotelRecordHeader
@@ -113,15 +136,14 @@ describe("HotelRecordHeader (T5)", () => {
         />,
         routedFetch({ "/me": () => ok(staffMeFixture([role])) }),
       );
-      expect(await screen.findByRole("tab", { name: "Rate cards" })).toBeSelected();
-      expect(screen.queryByRole("tab", { name: "Documents" })).toBeNull();
+      expect(await screen.findByRole("tab", { name: "Rates" })).toBeSelected();
+      expect(screen.queryByRole("tab", { name: "Files" })).toBeNull();
     },
   );
 
   it("names no hotel and offers no profile edit until the hotel has loaded", async () => {
     await renderHeader("details", false);
     expect(screen.getByRole("header", { name: "Hotel" })).toBeOnTheScreen();
-    expect(screen.getByText("Hotels")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-edit-profile")).toBeNull();
   });
 });

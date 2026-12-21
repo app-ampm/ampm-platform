@@ -1,124 +1,57 @@
-import { useRouter } from "expo-router";
-
 import { useChatConsole, useChatInboxLive, useConversations } from "@ampm/api-client";
-import type { ConversationView } from "@ampm/core";
-import {
-  Badge,
-  Card,
-  EmptyState,
-  FilterChip,
-  ListItem,
-  LoadMore,
-  QueryErrorState,
-  Row,
-  Skeleton,
-  Stack,
-  StatusChip,
-  Text,
-  cn,
-} from "@ampm/ui";
+import { EmptyState, LoadMore, QueryErrorState, Skeleton, Stack, Text } from "@ampm/ui";
 
-import { lastActivity, lastMessageLine } from "@/features/chat/chat.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
-import {
-  CONSOLE_VIEWS,
-  holderLabel,
-  queueChip,
-  viewQuery,
-  type ConsoleView,
-} from "./console.format";
+import { ConsoleQueueRow } from "./console-queue-row";
+import { longestWaitFirst, viewQuery, type ConsoleView } from "./console.format";
+
+/** What each view says when it has nothing. */
+const EMPTY: Readonly<Record<ConsoleView, { readonly title: string; readonly text: string }>> = {
+  waiting: {
+    title: "Everyone has an answer",
+    text: "A client’s message shows here as they write.",
+  },
+  mine: { title: "You have no open chats", text: "Take one that’s waiting, and it stays here." },
+  unassigned: { title: "Every chat has someone", text: "One that nobody has taken shows here." },
+  active: { title: "No open chats", text: "A client’s message shows here as they write." },
+  closed: { title: "Nothing closed yet", text: "A chat comes here once someone closes it." },
+};
+
+function QueueLoading() {
+  return (
+    <Stack gap={2.5} testID="console-queue-loading">
+      <Skeleton className="h-28 w-full rounded-xl" />
+      <Skeleton className="h-28 w-full rounded-xl" />
+      <Skeleton className="h-28 w-full rounded-xl" />
+    </Stack>
+  );
+}
 
 type Conversations = ReturnType<typeof useConversations>;
 
-/** The four views as chips; the chosen one solid with a check, never colour alone. */
-function ViewFilter({ view }: { readonly view: ConsoleView }) {
-  const router = useRouter();
-  return (
-    <Row gap={2} wrap accessibilityLabel="Show conversations" testID="console-views">
-      {CONSOLE_VIEWS.map((choice) => {
-        const selected = choice.value === view;
-        return (
-          <FilterChip
-            key={choice.value}
-            label={choice.label}
-            selected={selected}
-            icon={selected ? "check" : undefined}
-            onPress={() =>
-              router.setParams({ view: choice.value === "active" ? undefined : choice.value })
-            }
-            testID={`console-view-${choice.value}`}
-          />
-        );
-      })}
-    </Row>
-  );
-}
-
-interface RowProps {
-  readonly conversation: ConversationView;
-  readonly selected: boolean;
-  readonly alertMinutes: number;
-  readonly onOpen: (id: string) => void;
-}
-
-/** One conversation: the subject, the account and who holds it, the last line, its wait or state, unread. */
-function QueueRow({ conversation, selected, alertMinutes, onOpen }: RowProps) {
-  const now = new Date();
-  const chip = queueChip(conversation, now, alertMinutes);
-  const unread = conversation.unreadCount;
-  const who = `${conversation.accountName} · ${holderLabel(conversation)}`;
-  const said = [
-    conversation.subject,
-    who,
-    chip.label,
-    unread > 0 ? `${unread} unread` : null,
-    lastMessageLine(conversation),
-  ]
-    .filter(Boolean)
-    .join(". ");
-  return (
-    <ListItem
-      tone="plain"
-      title={conversation.subject}
-      subtitle={who}
-      meta={lastActivity(conversation, now)}
-      footer={<StatusChip label={chip.label} tone={chip.tone} size="sm" />}
-      trailing={unread > 0 ? <Badge count={unread} /> : undefined}
-      onPress={() => onOpen(conversation.id)}
-      accessibilityLabel={selected ? `${said}. Open` : said}
-      className={cn("rounded-lg border-t-0 px-3", selected && "bg-highlight/10")}
-      testID={`console-row-${conversation.id}`}
-    />
-  );
-}
-
-/** What each view says when it has nothing. */
-const EMPTY: Record<ConsoleView, string> = {
-  active: "No conversation is open. Clients' questions arrive here as they write.",
-  mine: "You hold no open conversation.",
-  unassigned: "Every open conversation has someone on it.",
-  closed: "No conversation has been closed yet.",
-};
-
-interface QueueBodyProps {
+interface QueueCardsProps extends ConsoleQueueProps {
   readonly conversations: Conversations;
-  readonly view: ConsoleView;
-  readonly openId: string | undefined;
-  readonly alertMinutes: number;
-  readonly onOpen: (id: string) => void;
 }
 
-/** The rows, the open one selected, then Load more. */
-function QueueRows({ conversations, openId, alertMinutes, onOpen }: Omit<QueueBodyProps, "view">) {
+/** The chats as cards, the longest wait first where people wait, then the rest on request. */
+function QueueCards({ conversations, view, openId, onOpen }: QueueCardsProps) {
+  const { isDesktop } = useWindowClass();
+  const alertMinutes = useChatConsole().data?.unassignedAlertMinutes ?? 15;
+  const now = new Date();
+  const isWaiting = view === "waiting";
+  const shown = isWaiting ? longestWaitFirst(conversations.items) : conversations.items;
   return (
-    <Stack gap={1}>
-      {conversations.items.map((conversation) => (
-        <QueueRow
+    <Stack gap={2.5}>
+      {shown.map((conversation, index) => (
+        <ConsoleQueueRow
           key={conversation.id}
           conversation={conversation}
-          selected={conversation.id === openId}
+          now={now}
           alertMinutes={alertMinutes}
+          isOpen={conversation.id === openId}
+          isRaised={isDesktop ? conversation.id === openId : isWaiting && index === 0}
           onOpen={onOpen}
         />
       ))}
@@ -129,20 +62,33 @@ function QueueRows({ conversations, openId, alertMinutes, onOpen }: Omit<QueueBo
         onLoadMore={conversations.loadMore}
         testID="console-load-more"
       />
+      {isWaiting && shown.length > 1 ? (
+        <Text weight="semibold" tone="muted" className="px-3 text-sm">
+          Longest wait first
+        </Text>
+      ) : null}
     </Stack>
   );
 }
 
-/** Loading, error and each view's empty word, then the rows and Load more. */
-function QueueBody({ conversations, view, openId, alertMinutes, onOpen }: QueueBodyProps) {
+export interface ConsoleQueueProps {
+  readonly view: ConsoleView;
+  /** The conversation open beside the queue, on paper in it. */
+  readonly openId?: string | undefined;
+  readonly onOpen: (id: string) => void;
+}
+
+/**
+ * The inbox's queue (Admin-Inbox, Team-Inbox): one card a chat. Kept current by the chat socket while
+ * it shows.
+ *
+ *   <ConsoleQueue view="waiting" openId={id} onOpen={open} />
+ */
+export function ConsoleQueue(props: ConsoleQueueProps) {
   const goToSignIn = useGoToSignIn();
-  if (conversations.isPending)
-    return (
-      <Stack gap={2} testID="console-queue-loading">
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
-      </Stack>
-    );
+  const conversations = useConversations(viewQuery(props.view));
+  useChatInboxLive();
+  if (conversations.isPending) return <QueueLoading />;
   if (conversations.isError)
     return (
       <QueryErrorState
@@ -155,58 +101,10 @@ function QueueBody({ conversations, view, openId, alertMinutes, onOpen }: QueueB
     return (
       <EmptyState
         icon="message"
-        title="Nothing here"
-        description={EMPTY[view]}
+        title={EMPTY[props.view].title}
+        description={EMPTY[props.view].text}
         testID="console-queue-empty"
       />
     );
-  return (
-    <QueueRows
-      conversations={conversations}
-      openId={openId}
-      alertMinutes={alertMinutes}
-      onOpen={onOpen}
-    />
-  );
-}
-
-export interface ConsoleQueueProps {
-  readonly view: ConsoleView;
-  /** The conversation open beside the queue, selected in it. */
-  readonly openId?: string | undefined;
-  readonly onOpen: (id: string) => void;
-  /** The desktop's column: the queue in its own glass panel under a heading. */
-  readonly inPanel?: boolean | undefined;
-}
-
-/**
- * TW-98's queue: the view chips, then the conversations with the latest message first, each with its
- * account, holder, wait or state and unread count; one nobody holds past the configured minutes is
- * marked "Unanswered" in gold. Kept current by the chat socket while it shows.
- */
-export function ConsoleQueue({ view, openId, onOpen, inPanel = false }: ConsoleQueueProps) {
-  const conversations = useConversations(viewQuery(view));
-  const alertMinutes = useChatConsole().data?.unassignedAlertMinutes ?? 15;
-  useChatInboxLive();
-  const body = (
-    <Stack gap={3}>
-      <ViewFilter view={view} />
-      <QueueBody
-        conversations={conversations}
-        view={view}
-        openId={openId}
-        alertMinutes={alertMinutes}
-        onOpen={onOpen}
-      />
-    </Stack>
-  );
-  if (!inPanel) return <Card padding="sm">{body}</Card>;
-  return (
-    <Card padding="none" className="flex-1 gap-3 p-5.5 md:rounded-2xl" testID="console-queue-panel">
-      <Text variant="heading" className="text-3xl">
-        Live chat
-      </Text>
-      {body}
-    </Card>
-  );
+  return <QueueCards {...props} conversations={conversations} />;
 }

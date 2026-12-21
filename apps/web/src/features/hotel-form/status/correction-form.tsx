@@ -1,17 +1,21 @@
 import { HOTEL_FORM_CORRECTION_ACTION, HOTEL_FORM_CORRECTION_MAX } from "@ampm/core";
-import { textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 import { TextAreaField } from "@ampm/web-forms";
 
 import { BotCheckField, botCheckStatusId } from "@/components/bot-check/bot-check-field";
 import { useBotCheck, type BotCheckControl } from "@/components/bot-check/use-bot-check";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
+import { formCardStyles } from "../form-card.styles";
 import { FormButton } from "../form-parts";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { STATUS_COPY } from "./status-copy";
 import { CORRECTION_FIELD_ID, useCorrection, type Correction } from "./use-correction";
 
 const COPY = STATUS_COPY.correction;
+
+/** The correction's heading: "Something’s changed" at the top of the page leads here. */
+export const CORRECTION_HEADING_ID = "hf-correction-heading";
 
 /** The correction's bot check; its status line describes Send. */
 const CORRECTION_BOT_CHECK_ID = "hf-correction-bot-check";
@@ -77,19 +81,26 @@ function CorrectionFields({
  *   <CorrectionForm site={site} />
  */
 export function CorrectionForm({ site }: { readonly site: HotelFormSite }) {
-  const botCheck = useBotCheck(site.siteKey, { action: HOTEL_FORM_CORRECTION_ACTION });
+  const botCheck = useBotCheck(site.siteKey, {
+    action: HOTEL_FORM_CORRECTION_ACTION,
+    theme: "light",
+  });
   const correction = useCorrection(site, botCheck);
   return (
     <form
       noValidate
-      aria-labelledby="hf-correction-heading"
+      aria-labelledby={CORRECTION_HEADING_ID}
       onSubmit={(event) => {
         event.preventDefault();
         correction.send();
       }}
-      className="flex flex-col gap-4"
+      className={cn(formCardStyles, "gap-4.5")}
     >
-      <h2 id="hf-correction-heading" className={textStyles({ variant: "heading" })}>
+      <h2
+        id={CORRECTION_HEADING_ID}
+        tabIndex={-1}
+        className={cn(textStyles({ variant: "heading" }), "outline-none")}
+      >
         {COPY.heading}
       </h2>
       <p className={textStyles({ variant: "body", tone: "body" })}>{COPY.lead}</p>

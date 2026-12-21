@@ -71,7 +71,7 @@ describe("leaving the section before its save is done (review fixes E1 and E4)",
     await openRooms();
     await type(TOTAL, "41");
     await advance(AUTOSAVE_DELAY_MS);
-    expect(saveLine()).toContain("trying again in 0:03");
+    expect(saveLine()).toContain("Trying again in 0:03");
     // Typed during the wait, then Next.
     await type(TOTAL, "43");
     leavePage();

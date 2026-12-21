@@ -97,6 +97,7 @@ function ContactRow({
       {person && !isReadOnly ? (
         <FormButton
           variant="secondary"
+          size="sm"
           label={COPY.sameAsMeNamed(row.legend)}
           onClick={() => fillFromMe(person)}
         >

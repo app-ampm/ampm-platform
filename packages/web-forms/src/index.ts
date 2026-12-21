@@ -18,7 +18,8 @@
  * with Other (ChipGroupField), and fields made read-only together (ReadOnlyFields), their text still
  * selectable. Slice 9 adds upload fields (D-197): FileSlotField with its files (FileItem: a chip per
  * state, a bar while sending, a refusal's reason, a photo's picture and caption) and FileChooser, the
- * pill that opens the browser's file picker.
+ * pill that opens the browser's file picker. `SiteIcon` draws the kit's outline icons on the DOM, for the
+ * fields and the rest of the website.
  */
 export { CheckboxField } from "./checkbox-field";
 export type { CheckboxFieldProps } from "./checkbox-field";
@@ -50,6 +51,8 @@ export { RepeatableFieldsets, focusTargetAfter, rowFieldsetId } from "./repeatab
 export type { FocusTarget, RepeatableFieldsetsProps, RepeatableRow } from "./repeatable-fieldsets";
 export { SelectField } from "./select-field";
 export type { SelectFieldProps, SelectOption } from "./select-field";
+export { SiteIcon } from "./site-icon";
+export type { SiteIconName, SiteIconProps } from "./site-icon";
 export { TextAreaField } from "./text-area-field";
 export type { TextAreaFieldProps } from "./text-area-field";
 export { TextField } from "./text-field";

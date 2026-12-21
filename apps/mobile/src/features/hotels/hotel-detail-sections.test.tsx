@@ -1,207 +1,127 @@
-import type {
-  ClientRateItemView,
-  HotelDetailView,
-  HotelRoomClientView,
-  HotelVenueClientView,
-  MediaGalleryItem,
-  WeddingReferenceClientItem,
-} from "@ampm/core";
+import type { HotelDetailView } from "@ampm/core";
 
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { HotelDetailScreen } from "./hotel-detail-screen";
-import {
-  detailFixture,
-  fakeApi,
-  HOTEL_ID,
-  ok,
-  renderWithApi,
-  VENUE_EXTRAS,
-  ROOM_EXTRAS,
-  PHOTO_EXTRAS,
-} from "./hotels.test-utils";
+import { BALLROOM, ratesOf, REFERENCE, SUITE, TERRACE } from "./hotel-page.fixtures";
+import { detailFixture, fakeApi, HOTEL_ID, NO_FOOD, ok, renderWithApi } from "./hotels.test-utils";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn() }),
+  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), push: jest.fn(), dismissTo: jest.fn() }),
 }));
 
-const AS_OF = "2026-11-02T06:30:00.000Z";
-
-const ROOM: ClientRateItemView = {
-  itemType: "room_rate",
-  amount: { minor: 1800000, currency: "INR" },
-  amountMax: { minor: 2400000, currency: "INR" },
-  unit: "per_night",
-  inclusions: "Breakfast for two",
-};
-
-const VEG_PLATE: ClientRateItemView = {
-  itemType: "per_plate_veg",
-  amount: { minor: 320000, currency: "INR" },
-  amountMax: { minor: 380000, currency: "INR" },
-  unit: "per_plate",
-  inclusions: null,
-};
-
-const TAX: ClientRateItemView = {
-  itemType: "tax",
-  amount: { minor: 1800, currency: "INR" },
-  amountMax: null,
-  unit: "percent",
-  inclusions: null,
-};
-
-const REFERENCE: WeddingReferenceClientItem = {
-  id: "018f0000-0000-7000-8000-0000000000e1",
-  eventYear: 2025,
-  guestCount: 320,
-  descriptionClient: "A three-day lakeside wedding.",
-};
-
-const VENUE: HotelVenueClientView = {
-  id: "018f0000-0000-7000-8000-000000000a01",
-  name: "The Durbar Ballroom",
-  venueType: "ballroom",
-  ...VENUE_EXTRAS,
-  isIndoor: true,
-  areaSqm: 1200,
-  capacityBanquet: 500,
-  capacityTheatre: 700,
-  capacityReception: 900,
-  facilities: ["Stage", "Dance floor", "Air conditioning"],
-  description: "A pillarless hall overlooking the lake.",
-};
-
-const ROOM_CATEGORY: HotelRoomClientView = {
-  id: "018f0000-0000-7000-8000-000000000b01",
-  name: "Lake-View Suite",
-  ...ROOM_EXTRAS,
-  roomCount: 24,
-  maxOccupancy: 3,
-  sizeSqm: 65,
-  facilities: ["Balcony", "Mini-bar"],
-  description: "Corner suites facing Lake Pichola.",
-};
-
-function rates(status: "verified" | "stale"): HotelDetailView["rates"] {
-  return { status, asOf: AS_OF, items: [ROOM, VEG_PLATE, TAX] };
-}
-
-async function renderDetail(detail: HotelDetailView): Promise<void> {
+/** The hotel on a phone, for a client AMPM knows nothing more about. */
+async function show(overrides: Partial<HotelDetailView>): Promise<void> {
   const api = fakeApi((method, url) =>
-    method === "GET" && url.pathname === `/hotels/${HOTEL_ID}` ? ok(detail) : undefined,
+    method === "GET" && url.pathname === `/hotels/${HOTEL_ID}`
+      ? ok(detailFixture(overrides))
+      : undefined,
   );
   await renderWithApi(<HotelDetailScreen hotelId={HOTEL_ID} />, api.fetch);
-  await screen.findByText(detail.name);
+  await screen.findByRole("header", { name: "The Lake Pavilion" });
 }
 
-async function openTab(name: RegExp | string): Promise<void> {
-  await fireEvent.press(screen.getByRole("tab", { name }));
-}
+const openTab = (name: string) => fireEvent.press(screen.getByRole("tab", { name }));
 
-describe("HotelDetailScreen sections", () => {
-  it("marks verified rates peacock with the date, and lists each amount as a range", async () => {
-    await renderDetail(detailFixture({ rates: rates("verified") }));
-    await openTab("Rates");
-    const chip = screen.getByLabelText("Verified on 2 Nov 2026 by AMPM");
-    expect(String(chip.props.className)).toContain("bg-success");
-    expect(screen.getByText("Per plate, veg")).toBeOnTheScreen();
-    expect(screen.getByText("₹3,200–3,800")).toBeOnTheScreen();
-    expect(screen.getByText("per night · Breakfast for two")).toBeOnTheScreen();
-    expect(screen.getByText("18%")).toBeOnTheScreen();
-    // B18: the items are grouped — accommodation and venue, then food and beverage, then charges —
-    // each label a heading so assistive tech can jump between the categories.
-    expect(screen.getByRole("header", { name: "Rooms & venues" })).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Food & beverage" })).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Charges & taxes" })).toBeOnTheScreen();
-    expect(screen.getByText(/^Indicative ranges, not a quote\./)).toBeOnTheScreen();
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date("2026-12-21T06:30:00.000Z"), advanceTimers: true });
+});
+afterEach(() => jest.useRealTimers());
+
+describe("what a hotel costs (Costs)", () => {
+  it("leads with the price it is known by, then every rate as a range with what it is for", async () => {
+    await show({ rates: ratesOf("verified") });
+    const costs = within(screen.getByTestId("hotel-costs"));
+    expect(costs.getByText("Checked 2 Nov")).toBeOnTheScreen();
+    expect(costs.getByText("₹18–24K")).toBeOnTheScreen();
+    expect(costs.getByText("a room, a night")).toBeOnTheScreen();
+    expect(costs.getByText("Room, a night")).toBeOnTheScreen();
+    expect(costs.getByText("₹18,000–24,000")).toBeOnTheScreen();
+    expect(costs.getByText("Breakfast for two")).toBeOnTheScreen();
+    expect(costs.getByText("Veg plate")).toBeOnTheScreen();
+    expect(costs.getByText("₹3,200–3,800")).toBeOnTheScreen();
+    expect(costs.getByText("18%")).toBeOnTheScreen();
   });
 
-  it("puts the room rate in the sticky footer as the headline price", async () => {
-    await renderDetail(detailFixture({ rates: rates("verified") }));
-    // The overview is open, so the only amount on screen is the footer's.
-    expect(screen.getByText("₹18,000–24,000")).toBeOnTheScreen();
-    expect(screen.getByText("per room / night")).toBeOnTheScreen();
-  });
-
-  it("labels stale rates with the neutral chip and still shows their amounts", async () => {
-    await renderDetail(detailFixture({ rates: rates("stale") }));
-    expect(screen.getByText("Stale · per room / night")).toBeOnTheScreen();
-    await openTab("Rates");
-    const chip = screen.getByLabelText("Stale · checked 2 Nov 2026");
-    expect(String(chip.props.className)).toContain("bg-primary/8");
-    expect(screen.getAllByText("₹18,000–24,000")).toHaveLength(2);
-  });
-
-  it("adds a gallery tab for the pictures and leads the page with the first", async () => {
-    const picture: MediaGalleryItem = {
-      id: "018f0000-0000-7000-8000-0000000000f1",
-      kind: "image",
-      ...PHOTO_EXTRAS,
-      caption: "Lakeside lawn at dusk",
-      thumbnailUrl: "https://media.test/thumb.jpg",
-      webUrl: "https://media.test/web.jpg",
-    };
-    await renderDetail(detailFixture({ gallery: [picture] }));
-    // The hero shows the picture itself; the stand-in is gone.
-    expect(screen.getByLabelText("Lakeside lawn at dusk")).toBeOnTheScreen();
-    expect(screen.queryByRole("image", { name: "Hotel photo · Udaipur" })).toBeNull();
-    await openTab("Gallery, 1");
-    expect(screen.getByRole("tab", { name: "Gallery, 1" })).toBeSelected();
-    expect(screen.getAllByLabelText("Lakeside lawn at dusk")).toHaveLength(2);
-  });
-
-  it("adds the previous weddings shown with the family's consent", async () => {
-    await renderDetail(detailFixture({ references: [REFERENCE] }));
-    await openTab("Weddings, 1");
-    expect(screen.getByText("Wedding in 2025")).toBeOnTheScreen();
-    expect(screen.getByText("A three-day lakeside wedding.")).toBeOnTheScreen();
-    expect(screen.getByText("320 guests")).toBeOnTheScreen();
-  });
-
-  it("opens on the rates when the hotel has no overview to show", async () => {
-    await renderDetail(
-      detailFixture({ description: null, address: null, references: [REFERENCE] }),
-    );
-    expect(screen.queryByRole("tab", { name: "Overview" })).toBeNull();
-    expect(screen.getByRole("tab", { name: "Rates" })).toBeSelected();
-    expect(screen.getByRole("tab", { name: "Weddings, 1" })).toBeOnTheScreen();
-    expect(screen.getByLabelText("Rates on request")).toBeOnTheScreen();
-  });
-
-  it("drops the tab strip when the rates are the only section", async () => {
-    await renderDetail(detailFixture({ description: null, address: null }));
-    expect(screen.queryByRole("tab")).toBeNull();
-    expect(screen.getByLabelText("Rates on request")).toBeOnTheScreen();
-  });
-
-  it("lists the venues with their kind, capacities and amenities", async () => {
-    await renderDetail(detailFixture({ venues: [VENUE] }));
-    await openTab("Venues, 1");
-    expect(screen.getByRole("tab", { name: "Venues, 1" })).toBeSelected();
-    expect(screen.getByText("The Durbar Ballroom")).toBeOnTheScreen();
-    expect(screen.getByText("Ballroom · Indoor")).toBeOnTheScreen();
+  it("says plainly that a range is not a quote", async () => {
+    await show({ rates: ratesOf("verified") });
     expect(
-      screen.getByText("Banquet 500 · Reception 900 · Theatre 700 · 1,200 m²"),
+      screen.getByText(
+        "These are ranges, not a quote. The hotel team confirms prices for your dates.",
+      ),
     ).toBeOnTheScreen();
-    expect(screen.getByText("A pillarless hall overlooking the lake.")).toBeOnTheScreen();
-    expect(screen.getByText("Stage · Dance floor · Air conditioning")).toBeOnTheScreen();
   });
 
-  it("lists the room categories with their size and occupancy", async () => {
-    await renderDetail(detailFixture({ rooms: [ROOM_CATEGORY] }));
-    await openTab("Rooms, 1");
-    expect(screen.getByRole("tab", { name: "Rooms, 1" })).toBeSelected();
-    expect(screen.getByText("Lake-View Suite")).toBeOnTheScreen();
-    expect(screen.getByText("24 rooms · Sleeps 3 · 65 m²")).toBeOnTheScreen();
-    expect(screen.getByText("Corner suites facing Lake Pichola.")).toBeOnTheScreen();
-    expect(screen.getByText("Balcony · Mini-bar")).toBeOnTheScreen();
+  it("calls an old rate old and still shows its amounts", async () => {
+    await show({ rates: ratesOf("stale", undefined, "2026-06-14T06:30:00.000Z") });
+    const costs = within(screen.getByTestId("hotel-costs"));
+    expect(costs.getByText("Old rate, 14 Jun")).toBeOnTheScreen();
+    expect(costs.getByText("₹18,000–24,000")).toBeOnTheScreen();
+  });
+});
+
+describe("a hotel's venues", () => {
+  it("measures each against the largest, in words as well as a bar", async () => {
+    await show({ venues: [BALLROOM, TERRACE] });
+    const terrace = within(screen.getByTestId(`hotel-venue-${TERRACE.id}`));
+    expect(terrace.getByText("180")).toBeOnTheScreen();
+    expect(terrace.getByText("Terrace, outdoor")).toBeOnTheScreen();
+    expect(terrace.getByLabelText("The Lake Terrace")).toHaveAccessibilityValue({
+      text: "Holds 180",
+    });
   });
 
-  it("shows the hotel's facilities as chips on the overview", async () => {
-    await renderDetail(detailFixture({ facilities: ["Spa", "Valet parking", "Late licence"] }));
-    expect(screen.getByText("Facilities")).toBeOnTheScreen();
-    expect(screen.getByText("Spa")).toBeOnTheScreen();
-    expect(screen.getByText("Valet parking")).toBeOnTheScreen();
-    expect(screen.getByText("Late licence")).toBeOnTheScreen();
+  it("lists everything the hotel said about each in the venues' own tab", async () => {
+    await show({ venues: [BALLROOM, { ...TERRACE, capacityReception: null }] });
+    expect(screen.queryByText("A pillarless hall overlooking the lake.")).toBeNull();
+    await openTab("Venues");
+    const hall = within(screen.getByTestId(`hotel-venue-${BALLROOM.id}`));
+    expect(hall.getByText("A pillarless hall overlooking the lake.")).toBeOnTheScreen();
+    expect(hall.getByText("Banquet 500, reception 900, theatre 700")).toBeOnTheScreen();
+    expect(hall.getByText("Floor area 1,200 m²")).toBeOnTheScreen();
+    expect(hall.getByText("Stage, Dance floor")).toBeOnTheScreen();
+    const terrace = within(screen.getByTestId(`hotel-venue-${TERRACE.id}`));
+    expect(terrace.getByText("On request")).toBeOnTheScreen();
+  });
+});
+
+describe("the rest of the hotel's tabs", () => {
+  it("lists the rooms with how many, how many they sleep and what is in them", async () => {
+    await show({ rooms: [SUITE] });
+    await openTab("Rooms");
+    const suite = within(screen.getByTestId(`hotel-room-${SUITE.id}`));
+    expect(suite.getByText("Lake-View Suite")).toBeOnTheScreen();
+    expect(suite.getByText("24 rooms, sleeps 3, 65 m²")).toBeOnTheScreen();
+    expect(suite.getByText("Corner suites facing Lake Pichola.")).toBeOnTheScreen();
+    expect(suite.getByText("Balcony, Mini-bar")).toBeOnTheScreen();
+  });
+
+  it("says what the kitchen cooks and what a plate costs", async () => {
+    await show({
+      food: { ...NO_FOOD, cuisines: ["Indian"], isPureVegetarian: true },
+      rates: ratesOf("verified"),
+    });
+    await openTab("Menus");
+    const kitchen = within(screen.getByTestId("hotel-kitchen"));
+    expect(kitchen.getByText("Indian. Pure vegetarian.")).toBeOnTheScreen();
+    expect(kitchen.getByText("Veg, ₹3,200–3,800 a plate")).toBeOnTheScreen();
+  });
+
+  it("shows earlier weddings, and that each family said yes (GP-20)", async () => {
+    await show({ references: [REFERENCE, { ...REFERENCE, id: SUITE.id, guestCount: 1200 }] });
+    await openTab("Weddings");
+    expect(screen.getByText("Shown with each family’s permission.")).toBeOnTheScreen();
+    expect(screen.getAllByText("Wedding in 2025")).toHaveLength(2);
+    expect(screen.getAllByText("A three-day lakeside wedding.")).toHaveLength(2);
+    expect(screen.getByText("320 guests")).toBeOnTheScreen();
+    expect(screen.getByText("1,200 guests")).toBeOnTheScreen();
+  });
+
+  it("lists what the hotel has under About", async () => {
+    await show({ facilities: ["Spa", "Valet parking"] });
+    await openTab("About");
+    const about = within(screen.getByTestId("hotel-about"));
+    expect(about.getByText("What it has")).toBeOnTheScreen();
+    expect(about.getByText("Spa")).toBeOnTheScreen();
+    expect(about.getByText("Valet parking")).toBeOnTheScreen();
   });
 });

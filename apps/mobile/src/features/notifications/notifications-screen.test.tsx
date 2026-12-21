@@ -10,7 +10,12 @@ import { NotificationsScreen } from "./notifications-screen";
 const mockRouter = { back: jest.fn(), push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-// Dated now, so it falls under "Today" whatever day the test runs.
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+}));
+
 const UNREAD = notice({
   id: "018f0000-0000-7000-8000-000000000a01",
   createdAt: new Date().toISOString(),
@@ -22,10 +27,16 @@ const READ = notice({
   status: "read",
 });
 
-/** The inbox API: the list, the count, and a record of the marks asked for. */
+const inbox =
+  (...items: readonly unknown[]): Route =>
+  () =>
+    ok({ items, nextCursor: null });
+
+/** The inbox API: the list, the count, and a record of the marks asked for, which the list then shows. */
 function inboxApi(
   marks: string[],
-  list: Route = () => ok({ items: [UNREAD, READ], nextCursor: null }),
+  list: Route = (init) =>
+    inbox(marks.length > 0 ? { ...UNREAD, status: "read" } : UNREAD, READ)(init),
 ) {
   const mark =
     (path: string): Route =>
@@ -45,15 +56,34 @@ beforeEach(() => {
   mockRouter.back.mockReset();
   mockRouter.push.mockReset();
   setAccessToken("signed-in-token");
+  mockWindow.width = 390;
 });
 
 describe("NotificationsScreen", () => {
-  it("lists the notices by day, the unread one marked New", async () => {
+  it("puts what they have not seen first, said as unread, then the rest", async () => {
     await renderWithApi(<NotificationsScreen />, inboxApi([]));
-    expect(await screen.findByText("Your hotel request has an update")).toBeOnTheScreen();
+    expect(await screen.findByText("News about your enquiry")).toBeOnTheScreen();
     expect(screen.getByText("Your plan is active")).toBeOnTheScreen();
-    expect(screen.getAllByText("New")).toHaveLength(1);
-    expect(screen.getByText("Today")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "One you haven’t seen" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Earlier" })).toBeOnTheScreen();
+    // Never by its colour alone.
+    expect(screen.getByLabelText(/^Unread\. News about your enquiry\./)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Your plan is active\./)).toBeOnTheScreen();
+  });
+
+  it("holds the same on one card at a desk, with the way back to the account", async () => {
+    mockWindow.width = 1440;
+    await renderWithApi(<NotificationsScreen />, inboxApi([]));
+    expect(await screen.findByText("News about your enquiry")).toBeOnTheScreen();
+    expect(screen.getByText("One you haven’t seen")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("link", { name: "Your account" }));
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it("opens the choice of what AMPM sends", async () => {
+    await renderWithApi(<NotificationsScreen />, inboxApi([]));
+    await fireEvent.press(screen.getByRole("button", { name: "Choose what we send you" }));
+    expect(mockRouter.push).toHaveBeenCalledWith("/account/notification-preferences");
   });
 
   it("marks a notice read as it opens its subject", async () => {
@@ -70,14 +100,20 @@ describe("NotificationsScreen", () => {
     await fireEvent.press(await screen.findByTestId("notices-mark-all"));
     await waitFor(() => expect(marks).toEqual(["read-all"]));
     await waitFor(() => expect(screen.queryByTestId("notices-mark-all")).toBeNull());
+    expect(screen.queryByText(/you haven’t seen/)).toBeNull();
+  });
+
+  it("can still clear what is unread further down than what has loaded", async () => {
+    const marks: string[] = [];
+    await renderWithApi(<NotificationsScreen />, inboxApi(marks, inbox(READ)));
+    await fireEvent.press(await screen.findByTestId("notices-mark-all"));
+    await waitFor(() => expect(marks).toEqual(["read-all"]));
+    await waitFor(() => expect(screen.queryByTestId("notices-mark-all")).toBeNull());
   });
 
   it("says so when there is nothing yet", async () => {
-    await renderWithApi(
-      <NotificationsScreen />,
-      inboxApi([], () => ok({ items: [], nextCursor: null })),
-    );
-    expect(await screen.findByText("No notifications yet")).toBeOnTheScreen();
+    await renderWithApi(<NotificationsScreen />, inboxApi([], inbox()));
+    expect(await screen.findByText("Nothing new yet")).toBeOnTheScreen();
   });
 
   it("offers a retry when the inbox cannot load", async () => {

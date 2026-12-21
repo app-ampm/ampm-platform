@@ -18,7 +18,7 @@ function Slot({ children }: { readonly children: ReactNode }) {
 }
 
 const GROUP_OPTIONS = [
-  { value: ANY, label: "Every field group" },
+  { value: ANY, label: "Everything" },
   ...FIELD_GROUPS.map((group) => ({ value: group, label: FIELD_GROUP_LABELS[group] })),
 ];
 
@@ -47,7 +47,7 @@ function GroupPicker({ filters, onChange }: VerificationQueueFilterRowProps) {
   return (
     <Slot>
       <Select
-        label="Field group"
+        label="What to check"
         value={filters.fieldGroup ?? ANY}
         options={GROUP_OPTIONS}
         onChange={(value) => {
@@ -55,14 +55,14 @@ function GroupPicker({ filters, onChange }: VerificationQueueFilterRowProps) {
           const group = hotelVerificationFieldGroup.safeParse(value);
           onChange(group.success ? { ...rest, fieldGroup: group.data } : rest);
         }}
-        sheetTitle="Field group"
+        sheetTitle="What to check"
         testID="queue-filter-group"
       />
     </Slot>
   );
 }
 
-/** The queue's filters (TW-24): destination, field group, and Show all beside them. */
+/** The queue's filters (TW-24): destination, what to check, and Show all beside them. */
 export function VerificationQueueFilterRow(props: VerificationQueueFilterRowProps) {
   const { filters, onChange } = props;
   const all = filters.all === "true";
@@ -78,6 +78,7 @@ export function VerificationQueueFilterRow(props: VerificationQueueFilterRowProp
           const { all: _drop, ...rest } = filters;
           onChange(all ? rest : { ...rest, all: "true" });
         }}
+        className="self-end"
         testID="queue-filter-all"
       />
     </Row>

@@ -16,7 +16,7 @@ import { VENUE_FIELD_LABEL } from "./venues.form";
 export function VenueExtrasPanel(props: VenueFieldsProps) {
   const { draft, patch } = props;
   return (
-    <ProfileSection title="Pre-function and amenities" testID="venue-extras">
+    <ProfileSection title="What it has" testID="venue-extras">
       <AreaFields
         sqmLabel={VENUE_FIELD_LABEL.prefunctionAreaSqm}
         sqftLabel={VENUE_FIELD_LABEL.prefunctionAreaSqft}
@@ -28,7 +28,7 @@ export function VenueExtrasPanel(props: VenueFieldsProps) {
       />
       <Input
         label={VENUE_FIELD_LABEL.facilities}
-        helpText="One per line; a | also separates two."
+        helpText="One per line. A | also separates two."
         {...venueField(props, "facilities")}
         multiline
         testID="venue-facilities"

@@ -27,7 +27,7 @@ test("HF-04 and HF-05: signed in on the overview, a section saves as it is typed
 }) => {
   await signIn(page, formLink.url, person("Asha Rao"));
   await expect(page.getByRole("heading", { name: "Your form" })).toBeVisible();
-  await expect(page.getByText("0 of 7 sections complete")).toBeVisible();
+  await expect(page.getByText("0 of 7 sections done")).toBeVisible();
   await expectAccessibleAtBothWidths(page);
 
   await openSection(page, "Property and location");
@@ -44,9 +44,7 @@ test("HF-04 and HF-05: signed in on the overview, a section saves as it is typed
   await expect(page.getByRole("link", { name: /^Property and location/ })).toContainText(
     "Last saved by you",
   );
-  await expect(page.getByRole("link", { name: /^Property and location/ })).toContainText(
-    "In progress",
-  );
+  await expect(page.getByRole("link", { name: /^Property and location/ })).toContainText("Started");
 });
 
 test("HF-05: two colleagues saving one section choose which version to keep", async ({

@@ -20,12 +20,13 @@ export const metadata: Metadata = {
 /**
  * The hotel form's pages (D-189 §8, D-190 §5) in their own frame (no site navigation, no chat pill),
  * sharing one provider: the API, the flow and its session, so moving between the sign-in, the overview
- * and the sections keeps the link, the session and what was typed.
+ * and the sections keeps the link, the session and what was typed, and the frame's bar can say who is
+ * signed in.
  */
 export default function HotelFormLayout({ children }: { readonly children: ReactNode }) {
   return (
-    <HotelFormFrame>
-      <HotelFormProvider>{children}</HotelFormProvider>
-    </HotelFormFrame>
+    <HotelFormProvider>
+      <HotelFormFrame>{children}</HotelFormFrame>
+    </HotelFormProvider>
   );
 }

@@ -2,7 +2,7 @@ import { createRef, type ComponentRef } from "react";
 import type { Pressable } from "react-native";
 
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import { FilterChip } from "./filter-chip";
 import { filterChipLabelStyles, filterChipStyles } from "./filter-chip.styles";
 
@@ -16,26 +16,56 @@ describe("FilterChip", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it("exposes the selected state and turns solid peacock with a midnight label", async () => {
-    await renderWithProviders(<FilterChip label="Lake view" selected testID="chip" />);
-    const chip = screen.getByRole("button", { name: "Lake view" });
+  it("exposes the selected state and fills a view in the text colour", async () => {
+    await renderWithProviders(<FilterChip label="Old rates" selected testID="chip" />);
+    const chip = screen.getByRole("button", { name: "Old rates" });
     expect(chip).toBeSelected();
     expect(chip.props["aria-pressed"]).toBe(true);
+    expect(classes(screen.getByTestId("chip-pill").props.className)).toContain("bg-primary");
+    expect(classes(screen.getByText("Old rates").props.className)).toContain("text-surface");
+  });
+
+  // Several filters can be on, so each says so with a tick as well as its colour.
+  it("turns a filter that is on peacock, with a tick", async () => {
+    const ticks = () => JSON.stringify(screen.toJSON()).match(/RNSVGPath/g)?.length ?? 0;
+    await renderWithProviders(<FilterChip kind="filter" label="Lake view" testID="chip" />);
+    expect(ticks()).toBe(0);
+    await renderWithProviders(
+      <FilterChip kind="filter" label="Lake view" selected testID="chip" />,
+    );
+    expect(ticks()).toBeGreaterThan(0);
     expect(classes(screen.getByTestId("chip-pill").props.className)).toContain("bg-highlight");
     expect(classes(screen.getByText("Lake view").props.className)).toContain("text-highlight-ink");
   });
 
-  it("draws an unselected chip as a pearl 30% outline with a hover tint", async () => {
+  it.each(["mehendi", "haldi", "sangeet", "wedding"] as const)(
+    "turns a chip for %s that function's colour while it is on, an outline while it is off",
+    async (of) => {
+      const pill = () => classes(screen.getByTestId("chip-pill").props.className);
+      const { rerender } = await renderWithProviders(
+        <FilterChip kind="filter" of={of} label="Asked for" testID="chip" />,
+      );
+      expect(pill()).toEqual(expect.arrayContaining(["border-field-line", "bg-transparent"]));
+      await rerender(<FilterChip kind="filter" of={of} label="Asked for" selected testID="chip" />);
+      expect(screen.getByRole("button", { name: "Asked for" })).toBeSelected();
+      expect(pill()).toContain(`bg-function-${of}`);
+      expect(pill()).not.toContain("bg-highlight");
+      expect(classes(screen.getByText("Asked for").props.className)).toContain(
+        `text-function-${of}-ink`,
+      );
+    },
+  );
+
+  it("draws a chip that is off on the track colour, with a hover tint", async () => {
     await renderWithProviders(<FilterChip label="Palace" testID="chip" />);
     expect(classes(screen.getByTestId("chip-pill").props.className)).toEqual(
       expect.arrayContaining([
-        "border-primary/30",
+        "bg-track",
         "rounded-full",
-        "px-3.5",
-        "py-2",
+        "min-h-touch",
         // The target around the pill takes the pointer and the press; the pill follows its group.
-        "web:group-hover:bg-primary/8",
-        "group-active:bg-primary/12",
+        "web:group-hover:bg-surface-inset",
+        "group-active:bg-surface-inset",
       ]),
     );
     expect(classes(screen.getByText("Palace").props.className)).toContain("text-primary");
@@ -49,42 +79,41 @@ describe("FilterChip", () => {
     await fireEvent.press(chip);
     expect(onPress).not.toHaveBeenCalled();
     expect(classes(screen.getByTestId("chip-pill").props.className)).toContain("border-dashed");
-    expect(classes(screen.getByText("300+").props.className)).toContain("text-primary/45");
+    expect(classes(screen.getByText("300+").props.className)).toContain("text-muted");
   });
 
   it("shows a count after the label and reads it out", async () => {
     await renderWithProviders(<FilterChip label="Filters" icon="sliders" count={2} />);
-    expect(screen.getByText("Filters · 2")).toBeOnTheScreen();
+    expect(screen.getByText("Filters")).toBeOnTheScreen();
+    expect(classes(screen.getByText("2").props.className)).toContain("text-muted");
     expect(screen.getByRole("button", { name: "Filters, 2" })).toBeOnTheScreen();
   });
 
-  // The pressable is the target, so the web (where Pressable has no hitSlop) gets 44 too: the 38
-  // pill (a 20 line, 8 above and below, a 1px stroke) and 4 more above and below it.
-  it("makes the pressable a 46 target laid out as tall as the pill, with the focus ring", async () => {
-    await renderWithProviders(<FilterChip label="Heritage" testID="chip" />);
+  // The pressable is the target, so the web (where Pressable has no hitSlop) gets 44 too: a view is
+  // 44 itself; a filter is 36 and its target adds 4 above and below.
+  it("makes the pressable at least 44 tall, with the focus ring on the pill", async () => {
+    await renderWithProviders(<FilterChip kind="filter" label="Heritage" testID="chip" />);
     const chip = screen.getByRole("button", { name: "Heritage" });
     expect(chip).not.toHaveProp("hitSlop");
     expect(classes(chip.props.className)).toEqual(
       expect.arrayContaining(["group", "-my-1", "py-1", "web:outline-none"]),
     );
     expect(classes(screen.getByTestId("chip-pill").props.className)).toEqual(
-      expect.arrayContaining(["min-w-touch", "border", "py-2", ...classes(groupFocusRingStyles)]),
+      expect.arrayContaining(["min-w-touch", "min-h-9", ...classes(groupFocusRingStyles)]),
     );
-    expect(20 + 2 * (8 + 1) + 2 * 4).toBeGreaterThanOrEqual(44);
+    expect(classes(filterChipStyles({ kind: "view" }))).toContain("min-h-touch");
   });
 
-  it("keeps the stroke in every state so toggling never shifts the row", () => {
-    expect(classes(filterChipStyles({ selected: true }))).toContain("border-transparent");
-    expect(classes(filterChipStyles({ selected: false }))).toContain("border-primary/30");
+  it("has no hover tint while disabled, and stays bold in every state", () => {
     expect(filterChipStyles({ selected: true, disabled: true })).not.toContain("hover:");
-    expect(filterChipLabelStyles()).toContain("font-sans-semibold");
+    expect(filterChipLabelStyles()).toContain("font-sans-bold");
   });
 
   it("is one focusable element on the website: its own hover, press and focus ring", () => {
     expect(classes(filterChipStyles())).toEqual(
       expect.arrayContaining([
-        "web:hover:bg-primary/8",
-        "active:bg-primary/12",
+        "web:hover:bg-surface-inset",
+        "active:bg-surface-inset",
         ...classes(focusRingStyles),
       ]),
     );

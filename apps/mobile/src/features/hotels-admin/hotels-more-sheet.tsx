@@ -1,0 +1,163 @@
+import { useRouter, type Href } from "expo-router";
+
+import {
+  useHotelInfoRequestsToReview,
+  useStaffAccess,
+  type HotelInfoRequestsToReview,
+} from "@ampm/api-client";
+import { Icon, ListItem, Sheet, type IconName } from "@ampm/ui";
+
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
+import { formsToRead } from "./hotels-list.format";
+import { useClientInterestPermissions } from "./use-client-interest-permissions";
+
+/** One thing to do or page to open from the sheet. */
+interface MoreItem {
+  readonly testID: string;
+  readonly icon: IconName;
+  readonly title: string;
+  readonly detail: string;
+  readonly onPress: () => void;
+}
+
+export interface HotelsMoreSheetProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+  readonly onDemoHotels: () => void;
+  /** Both undefined for a role that may not send hotels a form. */
+  readonly onInvite: (() => void) | undefined;
+  readonly onRequestUpdates: (() => void) | undefined;
+}
+
+/** The pages of the hotels area the reader may open, as the menu lists them. */
+function usePageItems(
+  go: (href: Href) => () => void,
+  toReview: HotelInfoRequestsToReview | undefined,
+): (MoreItem | null)[] {
+  const { canRead: canReadForms } = useInfoRequestPermissions();
+  const { canReadSavedHotels } = useClientInterestPermissions();
+  const canCheck = useStaffAccess().can("hotels.verifications.create");
+  // A desktop's header has its own Import button.
+  const { isDesktop } = useWindowClass();
+  return [
+    isDesktop
+      ? null
+      : {
+          testID: "hotel-import-link",
+          icon: "upload",
+          title: "Import a spreadsheet",
+          detail: "Add many hotels, or their rates, at once",
+          onPress: go("/hotels-admin/import"),
+        },
+    canReadForms
+      ? {
+          testID: "hotel-requests-link",
+          icon: "inbox",
+          title: "Hotel forms",
+          detail: formsToRead(toReview) ?? "What hotels sent us about themselves",
+          onPress: go("/hotels-admin/requests"),
+        }
+      : null,
+    canCheck
+      ? {
+          testID: "hotel-verification-queue-link",
+          icon: "check-circle",
+          title: "Rates to check",
+          detail: "And rooms, venues and photos due for a check",
+          onPress: go("/hotels-admin/verifications"),
+        }
+      : null,
+    {
+      testID: "hotel-destinations-link",
+      icon: "map-pin",
+      title: "Destinations",
+      detail: "The places we have hotels in",
+      onPress: go("/hotels-admin/destinations"),
+    },
+    canReadSavedHotels
+      ? {
+          testID: "hotels-saved-by-clients-link",
+          icon: "heart",
+          title: "Saved by clients",
+          detail: "The hotels our clients like",
+          onPress: go("/leads/saved-hotels"),
+        }
+      : null,
+  ];
+}
+
+/** What a role may do from here beside adding a hotel. */
+function taskItems({
+  onInvite,
+  onRequestUpdates,
+  onDemoHotels,
+}: Pick<
+  HotelsMoreSheetProps,
+  "onInvite" | "onRequestUpdates" | "onDemoHotels"
+>): (MoreItem | null)[] {
+  return [
+    onInvite
+      ? {
+          testID: "hotel-invite",
+          icon: "send",
+          title: "Send a new hotel a form",
+          detail: "A private link, and the hotel fills in its own details",
+          onPress: onInvite,
+        }
+      : null,
+    onRequestUpdates
+      ? {
+          testID: "hotel-request-updates",
+          icon: "refresh",
+          title: "Ask hotels for updates",
+          detail: "One link each, for many hotels at once",
+          onPress: onRequestUpdates,
+        }
+      : null,
+    {
+      testID: "hotel-demo-link",
+      icon: "sparkles",
+      title: "Demo hotels",
+      detail: "The hotels someone sees in a demo",
+      onPress: onDemoHotels,
+    },
+  ];
+}
+
+/**
+ * The rest of what the hotels page offers, behind its More button: sending hotels a form, the demo set,
+ * and the area's other pages, each only for a role that may use it.
+ *
+ *   <HotelsMoreSheet open={open} onClose={close} onDemoHotels={openDemo} onInvite={invite}
+ *     onRequestUpdates={ask} />
+ */
+export function HotelsMoreSheet({ open, onClose, ...actions }: HotelsMoreSheetProps) {
+  const router = useRouter();
+  const { canRead } = useInfoRequestPermissions();
+  const toReview = useHotelInfoRequestsToReview({ enabled: canRead });
+  const go = (href: Href) => (): void => router.push(href);
+  const pages = usePageItems(go, toReview.data);
+  const items = [...taskItems(actions), ...pages].filter((item) => item !== null);
+  return (
+    <Sheet open={open} onClose={onClose} title="More for hotels" testID="hotels-more-sheet">
+      {items.map((item, index) => (
+        <ListItem
+          key={item.testID}
+          tone="plain"
+          leading={<Icon name={item.icon} tone="muted" />}
+          title={item.title}
+          subtitle={item.detail}
+          showChevron
+          onPress={() => {
+            onClose();
+            item.onPress();
+          }}
+          className={index === 0 ? "border-t-0" : undefined}
+          testID={item.testID}
+        />
+      ))}
+    </Sheet>
+  );
+}

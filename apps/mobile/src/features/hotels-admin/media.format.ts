@@ -8,13 +8,13 @@ import type {
 import type { StatusTone } from "@ampm/ui";
 
 /*
- * Presentation helpers for the hotel photo manager (H1.1): how a photo's scan state, who-can-see-it and
- * rights read, and the option lists the staff pick from. No fetching, no rules — the GP-20 gate is the
+ * Presentation helpers for a hotel's photos and film (H1.1): how a photo's scan state, who-can-see-it and
+ * rights read, and the option lists the staff pick from. No fetching, no rules: the GP-20 gate is the
  * server's; `rightsClearedForClients` only mirrors it to warn before a rejected save.
  */
 
 const SCAN_LABEL: Record<MediaScanStatus, string> = {
-  pending: "Scanning",
+  pending: "Being checked",
   clean: "Ready",
   rejected: "Rejected",
 };
@@ -31,16 +31,16 @@ export function scanStatusTone(status: MediaScanStatus): StatusTone {
 }
 
 const VISIBILITY_LABEL: Record<MediaVisibility, string> = {
-  internal: "Internal only",
+  internal: "Only the team",
   client: "Clients",
-  demo: "Demo",
-  public: "Public",
+  demo: "Demos",
+  public: "Everyone",
 };
 const VISIBILITY_TONE: Record<MediaVisibility, StatusTone> = {
-  internal: "neutral",
-  client: "brand",
+  internal: "info",
+  client: "info",
   demo: "info",
-  public: "brand",
+  public: "info",
 };
 export function visibilityLabel(visibility: MediaVisibility): string {
   return VISIBILITY_LABEL[visibility];
@@ -52,13 +52,13 @@ export function visibilityTone(visibility: MediaVisibility): StatusTone {
 const RIGHTS_LABEL: Record<MediaRightsStatus, string> = {
   owned: "Owned",
   licensed: "Licensed",
-  consent_required: "Consent needed",
-  consent_obtained: "Consent on file",
+  consent_required: "Needs consent",
+  consent_obtained: "Consent given",
 };
 const RIGHTS_TONE: Record<MediaRightsStatus, StatusTone> = {
   owned: "success",
   licensed: "success",
-  consent_required: "warning",
+  consent_required: "danger",
   consent_obtained: "success",
 };
 export function rightsLabel(rights: MediaRightsStatus): string {
@@ -97,28 +97,48 @@ export function mediaName(media: MediaAssetView): string {
   return media.caption ?? (media.kind === "video" ? "Untitled video" : "Untitled photo");
 }
 
-/** One line of a hotel's media-rights summary: how many of a kind, and how many still need consent. */
+/** One line of a hotel's photos-and-film summary: how many of a kind, and how many still need a yes. */
 export interface MediaRightsLine {
   readonly kind: MediaKind;
-  readonly label: string;
   readonly count: number;
   readonly needConsent: number;
 }
 
-const KIND_PLURAL: Record<MediaKind, string> = { image: "Photos", video: "Videos" };
-
-/** The media-rights summary (T5's side panel): photos and videos, each with its consent still owed. */
+/** The photos-and-film summary: photos then videos, each with the consent still owed. */
 export function mediaRightsSummary(items: readonly MediaAssetView[]): MediaRightsLine[] {
   return (["image", "video"] as const).flatMap((kind) => {
     const ofKind = items.filter((item) => item.kind === kind);
     if (ofKind.length === 0) return [];
     const needConsent = ofKind.filter((item) => !rightsClearedForClients(item.rightsStatus)).length;
-    return [{ kind, label: KIND_PLURAL[kind], count: ofKind.length, needConsent }];
+    return [{ kind, count: ofKind.length, needConsent }];
   });
 }
 
-/** What a summary line says about its rights: "Cleared", or "2 need consent" (T4, T5). */
-export function consentOwedLabel(needConsent: number): string {
-  if (needConsent === 0) return "Cleared";
-  return `${needConsent} ${needConsent === 1 ? "needs" : "need"} consent`;
+const KIND_NOUN: Record<MediaKind, readonly [string, string]> = {
+  image: ["photo", "photos"],
+  video: ["video", "videos"],
+};
+
+/**
+ * What a summary line says: "41 photos, cleared", or what is owed: "2 photos still need a yes", "One video
+ * still needs a yes".
+ */
+export function mediaRightsText({ kind, count, needConsent }: MediaRightsLine): string {
+  const [one, many] = KIND_NOUN[kind];
+  if (needConsent === 0) return `${count} ${count === 1 ? one : many}, cleared`;
+  return needConsent === 1
+    ? `One ${one} still needs a yes`
+    : `${needConsent} ${many} still need a yes`;
+}
+
+/**
+ * Whether a hotel's photos let it go on the website: `none` without a photo, `owed` while any photo or
+ * video still needs consent, else `cleared`.
+ *
+ * @example
+ * photoClearance(media.items); // "owed"
+ */
+export function photoClearance(items: readonly MediaAssetView[]): "none" | "owed" | "cleared" {
+  if (items.some((item) => !rightsClearedForClients(item.rightsStatus))) return "owed";
+  return items.some((item) => item.kind === "image") ? "cleared" : "none";
 }

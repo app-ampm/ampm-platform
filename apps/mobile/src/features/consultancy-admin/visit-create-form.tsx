@@ -4,7 +4,7 @@ import { useCreateSiteVisit } from "@ampm/api-client";
 import { InternalPanel, useToast } from "@ampm/ui";
 
 import { errorMessage, isIsoDate, isoDateTimeFromDate } from "./consultancy-admin.form";
-import { DateInput, FormCard, FormInput } from "./consultancy-admin.form-widgets";
+import { FormCard, FormDateInput, FormInput } from "./consultancy-admin.form-widgets";
 
 function useVisitForm(enquiryId: string, onDone: () => void) {
   const toast = useToast();
@@ -68,17 +68,17 @@ export function VisitCreateForm({
 function VisitFields({ form }: { readonly form: ReturnType<typeof useVisitForm> }) {
   return (
     <>
-      <DateInput
+      <FormDateInput
         label="Date"
         field="visit date"
         required
         testID="visit-date"
         value={form.date}
-        onChangeText={form.setDate}
+        onChange={form.setDate}
         placeholder="2027-01-20"
-        helpText="YYYY-MM-DD"
+        helpText="Year, month, day."
       />
-      <InternalPanel className="rounded" testID="visit-form-internal">
+      <InternalPanel testID="visit-form-internal">
         <FormInput
           label="Attendees"
           multiline

@@ -22,27 +22,26 @@ import { useWindowClass } from "./use-window-class";
 
 const remPx = (rem: string) => Number.parseFloat(rem) * 16;
 
-/** The rail's room before it is measured: 16 from the edge, then the rail (232, or 80 folded). */
-const railRoom = (collapsed: boolean) =>
-  spacingPx["4"] + (collapsed ? spacingPx["20"] : remPx(sizes.rail));
+/** The menu's room before it is measured: 268, or 80 folded. */
+const railRoom = (collapsed: boolean) => (collapsed ? spacingPx["20"] : remPx(sizes.rail));
 
-/** The top navigation's room before it is measured: 20 above the bar, its 10 + 10 and a 44 target. */
-const TOP_NAV_ROOM = spacingPx["5"] + 2 * spacingPx["2.5"] + remPx(sizes.touch);
+/** The top navigation's room before it is measured: 20 above and below a pill of 48 with 5 round it. */
+const TOP_NAV_ROOM = 2 * spacingPx["5"] + 2 * spacingPx["1.25"] + spacingPx["12"];
 
 const FRAME: Record<Audience, ScreenFrame> = { staff: "rail", client: "topNav" };
 
 interface ScreenInsetsProps {
   readonly audience: Audience | null;
-  /** What the navigation floating over the screens takes: the rail's width, the bar's height. */
+  /** What the navigation over the screens takes: the menu's width, the bar's height. */
   readonly navRoom: number;
   readonly children: ReactNode;
 }
 
 /**
- * The navigation floats over the screens, so a screen's canvas and glow run under the glass (D4, T2)
- * while its content keeps clear of it: the rail's width is the screens' left inset, the bar's height
- * their top one; each already holds the device's inset on that side. Always rendered, so the stack
- * keeps its place in the tree (and its screens their state) when the chrome comes and goes.
+ * The navigation lies over the screens, whose content keeps clear of it: the menu's width is the
+ * screens' left inset, the bar's height their top one; each already holds the device's inset on that
+ * side. Always rendered, so the stack keeps its place in the tree (and its screens their state) when
+ * the chrome comes and goes.
  */
 function ScreenInsets({ audience, navRoom, children }: ScreenInsetsProps) {
   const insets = useSafeAreaInsets();
@@ -70,7 +69,7 @@ function useChromeAudience(hasSession: boolean, pathname: string, isWide: boolea
   return { audience: asks && me.isPending ? routeAudience(pathname) : null, me: undefined };
 }
 
-/** The room the floating navigation takes, measured once drawn and estimated from the tokens before. */
+/** The room the navigation takes, measured once drawn and estimated from the tokens before. */
 function useNavRoom(audience: Audience | null, collapsed: boolean) {
   const insets = useSafeAreaInsets();
   const [measured, setMeasured] = useState<{ audience: Audience; room: number } | null>(null);
@@ -89,12 +88,12 @@ function useNavRoom(audience: Audience | null, collapsed: boolean) {
 }
 
 /**
- * The navigation around the screens on windows 768 and wider (docs/design/peacock-night.md §7):
+ * The navigation around the screens on windows 768 and wider (docs/design/festival-night.md §8):
  * staff get the rail along the left (collapsed below 1200), clients the portal's top navigation. Only
  * signed in, on the routes of the person's audience; never on sign-in, the gallery or the entry
- * redirect. Phones get the tab bar from the screens instead. The navigation floats over the screens
+ * redirect. Phones get the tab bar from the screens instead. The navigation lies over the screens
  * (`ScreenInsets` keeps their content clear of it) and names its frame to them, so `Screen`'s `wide`
- * and `split` pages take the artboards' gutters. Colours come from classes, so the web export decides
+ * and `split` pages take the boards' gutters. Colours come from classes, so the web export decides
  * none in JavaScript before hydration.
  *
  * `/me` is asked only where the chrome can draw: with a session, on a window 768 or wider, on a
@@ -119,7 +118,7 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
           {children}
         </ScreenInsets>
       </ScreenFrameProvider>
-      {/* Absolute: the rail and the bar float over the screens, whose glow shows through their glass. */}
+      {/* Absolute: the menu and the bar stay put over the stack, which keeps its place in the tree. */}
       {audience === "staff" ? (
         <View className="absolute bottom-0 left-0 top-0" onLayout={nav.onLayout}>
           <StaffRail me={me} pathname={pathname} collapsed={!isRailExpanded} />

@@ -1,6 +1,10 @@
 import {
   HOTEL_IMPORT_MAX_BYTES,
   HOTEL_IMPORT_TEMPLATES,
+  capitalised,
+  countWord,
+  figureText,
+  listInWords,
   type HotelImportKind,
   type HotelImportResult,
   type HotelImportRowError,
@@ -16,9 +20,8 @@ import { MAX_SIZE_TEXT } from "./hotel-import.rules";
 /*
  * Presentation helpers for the staff CSV import (TW-25; D-181), for each kind it imports. A kind's
  * template columns come from core, the lists the server reads, so the template, the help and the server
- * never drift. Also a summary of a result (a preview saves nothing), a line per changing or rejected
- * row (with the room's or venue's name, or the rate's card and item), and the CSV text of the template;
- * the per-row report is `hotel-import.report.ts`. A result names its own kind. No fetching, no file
+ * never drift. Also what a result says (a check saves nothing), how its rows are named (with the room's or
+ * venue's name, or the rate's season and line), and the CSV text of the template; the per-row report is `hotel-import.report.ts`. A result names its own kind. No fetching, no file
  * handling (`../admin/download-csv`).
  */
 
@@ -32,7 +35,7 @@ export function importColumnsHint(kind: HotelImportKind): string {
   return HOTEL_IMPORT_TEMPLATES[kind].columns.join(", ");
 }
 
-/** How many changing and how many rejected rows the screen lists; the downloaded report has them all. */
+/** How many ready rows and how many to fix the page lists; the downloaded list has them all. */
 export const IMPORT_ROWS_SHOWN = 20;
 
 /**
@@ -76,109 +79,69 @@ export function oversizeFileNotice(fileName: string): string {
   return `${fileName} is over ${MAX_SIZE_TEXT}: split it into smaller files`;
 }
 
-/** Why the CSV cannot be sent as it is (nothing there, or over the cap), or null when it can. */
+/** Why the file cannot be checked as it is (nothing there, or over the cap), or null when it can. */
 export function importInputProblem(csv: string): string | null {
-  if (csv.trim().length === 0) return "Paste or choose a CSV first";
-  if (isOverImportLimit(csv)) {
-    return `The CSV is over ${MAX_SIZE_TEXT}: split it into smaller files`;
-  }
+  if (csv.trim().length === 0) return "Choose a file, or paste its rows, first";
+  if (isOverImportLimit(csv)) return `This is over ${MAX_SIZE_TEXT}: split it into smaller files`;
   return null;
 }
 
-/** A count with its noun, singular for one: "1 row", "3 new destinations". */
+/** A count with its noun, singular for one: "1 row", "3 new places". */
 function counted(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+  return `${figureText(count)} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-function rows(count: number): string {
-  return counted(count, "row");
+/** The page's title for a kind: "Import hotels". */
+export function importTitle(kind: HotelImportKind | null): string {
+  return kind === null ? "Import" : `Import ${IMPORT_KIND_COPY[kind].label.toLowerCase()}`;
 }
+
+export const IMPORT_STEPS = [
+  { key: "file", label: "Choose a file" },
+  { key: "check", label: "Check it" },
+  { key: "add", label: "Add them" },
+] as const;
 
 /**
- * What a dry run's destinations would become: "would add 1 new destination", or null when the file names
- * none that is missing. Importing creates each one active, so a typo in a slug shows here first.
+ * Which step the import stands at: 0 without a file, 1 with one still to check, 2 once checked, 3 when it
+ * has been added.
  */
-function newDestinationsText(result: HotelImportResult): string | null {
-  const count = result.destinationsCreated;
-  return count > 0 ? `would add ${counted(count, "new destination")}` : null;
+export function importStep(state: {
+  readonly hasFile: boolean;
+  readonly result: Pick<HotelImportResult, "dryRun"> | null;
+  readonly isStale: boolean;
+}): number {
+  if (!state.hasFile) return 0;
+  if (state.result === null || state.isStale) return 1;
+  return state.result.dryRun ? 2 : 3;
 }
 
 /**
- * The note a validate's toast carries when importing would create destinations, or null.
+ * The new places and photos a check found besides its rows: "1 new place and 2 photos", or null. Adding
+ * creates each place active, so a typing slip in a web address shows here first.
+ */
+function extrasText(result: HotelImportResult): string | null {
+  const extras = [
+    result.destinationsCreated > 0 ? counted(result.destinationsCreated, "new place") : null,
+    result.mediaRegistered > 0 ? counted(result.mediaRegistered, "photo") : null,
+  ].filter((text): text is string => text !== null);
+  return extras.length > 0 ? listInWords(extras) : null;
+}
+
+/**
+ * The note a check's toast carries when adding the rows would also create places, or null.
  *
  * @example
- * dryRunDestinationsNote(result); // "Importing would add 1 new destination."
+ * dryRunDestinationsNote(result); // "It also adds 1 new place."
  */
 export function dryRunDestinationsNote(result: HotelImportResult): string | null {
-  const text = result.dryRun ? newDestinationsText(result) : null;
-  return text ? `Importing ${text}.` : null;
+  if (!result.dryRun || result.destinationsCreated === 0) return null;
+  return `It also adds ${counted(result.destinationsCreated, "new place")}.`;
 }
 
-/**
- * What a dry run's images would become: "would register 2 images", or null when none would. An image
- * never makes a row an update, so a file that only adds images says so here.
- */
-function newImagesText(result: HotelImportResult): string | null {
-  const count = result.mediaRegistered;
-  return count > 0 ? `would register ${counted(count, "image")}` : null;
-}
-
-function dryRunSummary(result: HotelImportResult): string {
-  const counts = [
-    `${result.created} to add`,
-    `${result.updated} to update`,
-    `${result.unchanged} unchanged`,
-    `${result.rejected.length} rejected`,
-  ];
-  const would = [newDestinationsText(result), newImagesText(result)].filter(
-    (text) => text !== null,
-  );
-  const tail = [...would, "nothing saved yet"].join("; ");
-  return `Checked ${rows(result.totalRows)}: ${counts.join(", ")} — ${tail}.`;
-}
-
-function nothingImportedSummary(result: HotelImportResult): string {
-  const rejected = result.rejected.length;
-  if (rejected >= result.totalRows) {
-    const verb = result.totalRows === 1 ? "was" : "were";
-    return `Nothing imported — all ${rows(result.totalRows)} ${verb} rejected.`;
-  }
-  const parts = [`${result.unchanged} unchanged`];
-  if (rejected > 0) parts.push(`${rejected} rejected`);
-  return `Nothing imported — ${parts.join(", ")}.`;
-}
-
-/**
- * A one-line summary of an import result: a dry run reports what would happen and saves nothing; a real
- * run that wrote nothing (`applied` false: every row unchanged or rejected) says so.
- */
-export function importSummary(result: HotelImportResult): string {
-  if (result.dryRun) return dryRunSummary(result);
-  if (!result.applied) return nothingImportedSummary(result);
-  const parts = [`${result.created} created`, `${result.updated} updated`];
-  if (result.unchanged > 0) parts.push(`${result.unchanged} unchanged`);
-  if (result.destinationsCreated > 0) {
-    parts.push(counted(result.destinationsCreated, "new destination"));
-  }
-  if (result.mediaRegistered > 0) parts.push(counted(result.mediaRegistered, "image"));
-  return `Imported ${parts.join(" · ")}.`;
-}
-
-/** Whether the result carries rejected rows worth showing. */
+/** Whether the result carries rows that need a look. */
 export function hasRejections(result: HotelImportResult): boolean {
   return result.rejected.length > 0;
-}
-
-/** A headline for the rejected block, e.g. "2 of 50 rows rejected", or null when none were. */
-export function rejectedHeadline(result: HotelImportResult): string | null {
-  if (result.rejected.length === 0) return null;
-  return `${result.rejected.length} of ${rows(result.totalRows)} rejected`;
-}
-
-/** One rejected row as a line: "Line 5: destinationSlug — required; website — invalid url". */
-export function rejectedRowText(row: HotelImportRowError): string {
-  const fields = row.errors.map((error) => `${error.field} — ${error.message}`).join("; ");
-  return `Line ${row.line}: ${fields}`;
 }
 
 /** The rows that add or update a record, in file order. */
@@ -189,25 +152,99 @@ export function changingRows(result: HotelImportResult): HotelImportRowReport[] 
 }
 
 /**
- * Whether a preview would write anything, so its Import is worth pressing: a row to create or update,
- * or an image to register (a hotels row whose cells all match still adds its image).
+ * Whether a check found anything to write, so Add is worth pressing: a row to create or update, or a photo
+ * to register (a hotels row whose cells all match still adds its photo).
  */
 export function hasChanges(result: HotelImportResult): boolean {
   return result.created + result.updated + result.mediaRegistered > 0;
 }
 
-/** A headline for the changing block, e.g. "3 venues to add or update", or null when none would. */
+/** "Six rows need a look", "All 48 rows are ready", "Nothing new in these 48 rows". */
+export function checkedTitle(result: HotelImportResult): string {
+  const toFix = result.rejected.length;
+  if (toFix > 0) {
+    return `${capitalised(countWord(toFix))} ${toFix === 1 ? "row needs" : "rows need"} a look`;
+  }
+  if (!hasChanges(result)) return `Nothing new in ${counted(result.totalRows, "row")}`;
+  return result.totalRows === 1
+    ? "The row is ready"
+    : `All ${figureText(result.totalRows)} rows are ready`;
+}
+
+/**
+ * Under a check's title: how many rows are ready, how many are as AMPM has them, what else comes with them,
+ * and that nothing is saved yet.
+ *
+ * @example
+ * checkedNote(result); // "42 are ready. It also adds 1 new place. Nothing is added until you say so."
+ */
+export function checkedNote(result: HotelImportResult): string {
+  const ready = result.created + result.updated;
+  const extras = extrasText(result);
+  const same = result.unchanged;
+  return [
+    hasRejections(result) && ready > 0
+      ? `${figureText(ready)} ${ready === 1 ? "is" : "are"} ready.`
+      : null,
+    same > 0 ? `${figureText(same)} ${same === 1 ? "is" : "are"} the same as ours.` : null,
+    extras ? `It also adds ${extras}.` : null,
+    "Nothing is added until you say so.",
+  ]
+    .filter((sentence) => sentence !== null)
+    .join(" ");
+}
+
+/** The button that saves the checked rows: "Add the 42 ready ones", "Update the 5 ready ones". */
+export function addLabel(result: HotelImportResult): string {
+  const { created, updated } = result;
+  const ready = created + updated;
+  if (ready === 0) return `Add ${counted(result.mediaRegistered, "photo")}`;
+  const verb = updated === 0 ? "Add" : created === 0 ? "Update" : "Save";
+  return ready === 1 ? `${verb} the ready one` : `${verb} the ${figureText(ready)} ready ones`;
+}
+
+/**
+ * What an import saved: "42 hotels added", "40 added, 2 updated"; "Nothing was added" when every row was
+ * the same or needed a look.
+ */
+export function importedTitle(result: HotelImportResult): string {
+  if (!result.applied) return "Nothing was added";
+  const { created, updated, kind } = result;
+  if (created > 0 && updated > 0) {
+    return `${kindCount(kind, created)} added, ${figureText(updated)} updated`;
+  }
+  if (created > 0) return `${kindCount(kind, created)} added`;
+  if (updated > 0) return `${kindCount(kind, updated)} updated`;
+  return `${counted(result.mediaRegistered, "photo")} added`;
+}
+
+/** Under what an import saved: the rows left as they were, the refused ones, and what came with them. */
+export function importedNote(result: HotelImportResult): string | null {
+  const same = result.unchanged;
+  const toFix = result.rejected.length;
+  const extras = result.applied && result.created + result.updated > 0 ? extrasText(result) : null;
+  const sentences = [
+    same > 0 ? `${figureText(same)} ${same === 1 ? "was" : "were"} the same as ours.` : null,
+    toFix > 0 ? `${figureText(toFix)} still ${toFix === 1 ? "needs" : "need"} a look.` : null,
+    extras ? `With ${extras}.` : null,
+  ].filter((sentence) => sentence !== null);
+  return sentences.length > 0 ? sentences.join(" ") : null;
+}
+
+/** A headline for the rows that change something: "Three venues ready", or null when none would. */
 export function changingHeadline(result: HotelImportResult): string | null {
   const count = changingRows(result).length;
   if (count === 0) return null;
-  const counted = kindCount(result.kind, count);
-  return result.dryRun ? `${counted} to add or update` : `${counted} added or updated`;
+  const [one, many] = IMPORT_KIND_COPY[result.kind].noun;
+  const what = `${capitalised(countWord(count))} ${count === 1 ? one : many}`;
+  return result.dryRun ? `${what} ready` : `${what} saved`;
 }
 
-function outcomeLabel(kind: HotelImportKind, outcome: HotelImportRowOutcome): string {
+/** What a row does, in a word: "New hotel", "Update", "Same as ours", "Needs a look". */
+export function outcomeLabel(kind: HotelImportKind, outcome: HotelImportRowOutcome): string {
   if (outcome === "create") return IMPORT_KIND_COPY[kind].createLabel;
   if (outcome === "update") return "Update";
-  return outcome === "unchanged" ? "Unchanged" : "Rejected";
+  return outcome === "unchanged" ? "Same as ours" : "Needs a look";
 }
 
 /** The names a kind's row shows after its hotel: none for a hotel, a room's or venue's, a rate's. */
@@ -218,24 +255,30 @@ function rowNames(row: HotelImportRowReport, kind: HotelImportKind): string[] {
 }
 
 /**
- * One changing row of a result as a line, with the room's or venue's name, or the rate's card, item
- * type and room or venue, after its hotel's address.
+ * How a row is named: the room or venue it is about, or the rate's season, type and room, with its hotel's
+ * web address under it; a hotel's row by its name, or its address alone.
  *
  * @example
- * rowOutcomeText(row, "venues"); // "Line 3 · synthetic-lake-hotel · Synthetic Lawn · Update: setting"
- * rowOutcomeText(row, "rates"); // "Line 3 · synthetic-lake-hotel · 2026-27 · Room rate · Lake View Suite · New item: amount, unit"
+ * importRowName(row, "venues"); // { name: "Lawn", hotel: "synthetic-lake-hotel" }
  */
-export function rowOutcomeText(row: HotelImportRowReport, kind: HotelImportKind): string {
-  const fields = row.changedFields.length > 0 ? `: ${row.changedFields.join(", ")}` : "";
-  const place = [row.slug ?? "", ...rowNames(row, kind)]
-    .filter((name) => name !== "")
-    .map((name) => ` · ${name}`)
-    .join("");
-  return `Line ${row.line}${place} · ${outcomeLabel(kind, row.outcome)}${fields}`;
+export function importRowName(
+  row: HotelImportRowReport | undefined,
+  kind: HotelImportKind,
+): { readonly name: string; readonly hotel: string | null } {
+  if (!row) return { name: "Not read", hotel: null };
+  const own = kind === "hotels" ? [row.name ?? ""] : rowNames(row, kind);
+  const name = own.filter((part) => part !== "").join(", ");
+  if (name === "") return { name: row.slug ?? "Not read", hotel: null };
+  return { name, hotel: row.slug };
 }
 
-/** "N more in the report" under a capped list, or null when every row is shown. */
+/** A rejected row's problems, one a line: "website: invalid url". */
+export function rowProblems(row: HotelImportRowError): string[] {
+  return row.errors.map(({ field, message }) => `${field}: ${message}`);
+}
+
+/** "12 more in the list you can download", under a capped table; null when every row shows. */
 export function moreRowsText(total: number): string | null {
   const hidden = total - IMPORT_ROWS_SHOWN;
-  return hidden > 0 ? `${hidden} more in the downloaded report.` : null;
+  return hidden > 0 ? `${figureText(hidden)} more in the list you can download` : null;
 }

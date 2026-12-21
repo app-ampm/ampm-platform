@@ -1,16 +1,16 @@
 /**
  * Spacing on the 4px scale (`p-2` = 8px, `gap-4` = 16px), in rem so the web honours the user's
  * font size; NativeWind inlines rem at 16 on native (apps/mobile/metro.config.js) so both platforms
- * agree. Arbitrary values are forbidden; a missing step is added here. Peacock Night adds the half
- * steps its mocks use: 6, 10 and 14 (gaps and chip padding), 18 (the phone gutter), 22 (checkboxes),
- * 26 (the floating tab bar's distance from the bottom), 30 (the workspace gutter beside the rail, T)
- * and 72 (the portal's desktop gutter, D and C).
+ * agree. Arbitrary values are forbidden; a missing step is added here. The half steps are the boards':
+ * 6, 10 and 14 (gaps and chip padding), 18 (the phone gutter), 22 (a paper card's padding), 26 (a
+ * checkbox), 50 (a field's height) and 52 (a button's height, and the width of a switch and of the active tab's pill).
  */
 export const spacing = {
   "0": "0px",
   px: "1px",
   "0.5": "0.125rem",
   "1": "0.25rem",
+  "1.25": "0.3125rem", // 5 · round the areas of the portal's navigation
   "1.5": "0.375rem",
   "2": "0.5rem",
   "2.5": "0.625rem",
@@ -26,35 +26,44 @@ export const spacing = {
   "7.5": "1.875rem",
   "8": "2rem",
   "9": "2.25rem",
+  "9.5": "2.375rem", // 38 · a page's row in the menu
   "10": "2.5rem",
   "11": "2.75rem",
+  "11.5": "2.875rem", // 46 · an area's row in the menu, a section tab
   "12": "3rem",
+  "12.5": "3.125rem",
+  "13": "3.25rem",
   "14": "3.5rem",
+  "14.5": "3.625rem", // 58 · a code's cell on a phone
   "16": "4rem",
+  "16.5": "4.125rem", // 66 · a code's cell at a desk, a field of the venue search
   "18": "4.5rem",
   "20": "5rem",
   "24": "6rem",
   "28": "7rem",
+  "30": "7.5rem", // 120 · a hotel in its arch, three across a phone
   "32": "8rem",
   "36": "9rem",
   "40": "10rem",
   "48": "12rem",
+  "52": "13rem", // 208 · a picture across a phone
   "56": "14rem",
   "64": "16rem",
   "72": "18rem",
   "80": "20rem",
   "96": "24rem",
+  "112": "28rem",
 } as const;
 
 /**
- * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the admin
- * workspace's navigation rail (232px: `w-rail`), the list column beside a detail (432px: `w-list`,
- * T6's 430 queue) and the desktop artboard frame (1440px: `max-w-frame`), which caps a portal page,
- * its gutters included, and the portal's top navigation on windows wider than the mocks.
+ * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the team's
+ * navigation rail (268px: `w-rail`), the list column beside a detail (432px: `w-list`) and the desktop
+ * boards' frame (1440px: `max-w-frame`), which caps a portal page, its gutters included, and the
+ * portal's top navigation on wider windows.
  */
 export const sizes = {
   touch: "2.75rem",
-  rail: "14.5rem",
+  rail: "16.75rem",
   list: "27rem",
   frame: "90rem",
 } as const;

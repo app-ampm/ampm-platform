@@ -16,20 +16,12 @@ import { paymentMethodLabel as manualPaymentMethodLabel } from "./accounts.forma
 /* Presentation for the finance payment ledger (RESTRICTED-FINANCE; the account detail, FA/SA). */
 
 const DIRECTION_LABEL: Record<PaymentDirection, string> = {
-  inbound: "Inbound",
-  outbound: "Outbound",
-};
-const DIRECTION_TONE: Record<PaymentDirection, StatusTone> = {
-  inbound: "success",
-  outbound: "info",
+  inbound: "Paid in",
+  outbound: "Paid out",
 };
 export function paymentDirectionLabel(direction: PaymentDirection): string {
   return DIRECTION_LABEL[direction];
 }
-export function paymentDirectionTone(direction: PaymentDirection): StatusTone {
-  return DIRECTION_TONE[direction];
-}
-
 const PURPOSE_LABEL: Record<PaymentPurpose, string> = {
   subscription: "Subscription",
   service_fee: "Service fee",
@@ -90,8 +82,8 @@ export function paymentReferenceLabel(
   return payment.method === "gateway" ? null : "No reference on record";
 }
 
-/** When the payment settled, as data ("8 NOV 2026"); "Pending" when it has no paid date yet. The word
+/** When the payment settled, as data ("8 Nov 2026"); "Pending" when it has no paid date yet. The word
  *  is direction-neutral — it reads correctly for an inbound receipt and an outbound settlement alike. */
 export function paymentPaidLabel(paidAt: string | null): string {
-  return paidAt ? formatDay(paidAt, { style: "data" }) : "Pending";
+  return paidAt ? formatDay(paidAt) : "Pending";
 }

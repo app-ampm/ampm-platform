@@ -1,7 +1,7 @@
 import {
   buttonLabelStyles,
   buttonStyles,
-  chipDotStyles,
+  chipInk,
   chipStyles,
   chipTextStyles,
   cn,
@@ -10,11 +10,13 @@ import {
   progressFillStyles,
   progressTrackStyles,
   textStyles,
+  type OutlineName,
   type StatusTone,
 } from "@ampm/ui/styles";
 
 import { FileChooser } from "./file-chooser";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 import { TextField } from "./text-field";
 
 /**
@@ -26,18 +28,24 @@ export type FileItemState =
   "preparing" | "sending" | "checking" | "waiting" | "kept" | "refused" | "unfinished";
 
 /**
- * The chip each state wears (peacock-night.md §8): the word carries the meaning. Kept wears peacock
- * glass, not solid peacock: midnight on solid peacock is 4.25:1 at the chip's 11px (open decision
- * D-077), and the public form passes 4.5:1.
+ * The chip each state wears: the word carries the meaning, the colour and the icon underline it.
  */
 export const FILE_ITEM_TONE: Readonly<Record<FileItemState, StatusTone>> = {
   preparing: "info",
   sending: "info",
   checking: "info",
   waiting: "warning",
-  kept: "brand",
+  kept: "success",
   refused: "danger",
   unfinished: "neutral",
+};
+
+/** The icon in each state's chip; a file on its way has only its words. */
+const FILE_ITEM_ICON: Readonly<Partial<Record<FileItemState, OutlineName>>> = {
+  waiting: "clock",
+  kept: "check",
+  refused: "alert-triangle",
+  unfinished: "history",
 };
 
 /** A press on one file: a plain action (Remove, Try again), or a new file in its place (Replace). */
@@ -71,14 +79,14 @@ export interface FileItemCaption {
 export interface FileItemView {
   readonly key: string;
   readonly name: string;
-  /** Its size and type, as the page words them ("2.4 MB · PDF"), or who sent it. */
+  /** Its size and type, as the page words them ("2.4 MB, PDF"), or who sent it. */
   readonly detail: string;
   readonly state: FileItemState;
   /** The chip's words ("Sending 42%", "Kept", "Not accepted"). */
   readonly stateText: string;
   /** While sending: how much has gone, 0 to 1. */
   readonly progress?: number | null | undefined;
-  /** Why it was refused, or what happens next; gold for a refusal, else pearl 80%. */
+  /** Why it was refused, or what happens next; the alert colour for a refusal. */
   readonly message?: string | null | undefined;
   /** A kept photo's picture (signed, 15 minutes) or the browser's own preview while it is sent. */
   readonly thumbnailUrl?: string | null | undefined;
@@ -99,12 +107,13 @@ function Thumbnail({ item }: { readonly item: FileItemView }) {
   );
 }
 
-/** The state's chip, with its dot. */
+/** The state's chip: its icon and its words. */
 function StateChip({ item }: { readonly item: FileItemView }) {
   const tone = FILE_ITEM_TONE[item.state];
+  const icon = FILE_ITEM_ICON[item.state];
   return (
     <span className={cn(chipStyles({ tone, size: "sm" }), "shrink-0 self-start")}>
-      <span aria-hidden className={chipDotStyles({ tone })} />
+      {icon ? <SiteIcon name={icon} className={cn("size-3.5", chipInk[tone])} /> : null}
       <span className={chipTextStyles({ tone })}>{item.stateText}</span>
     </span>
   );
@@ -166,12 +175,12 @@ function ItemActions({ actions }: { readonly actions: readonly FileItemAction[] 
 }
 
 /**
- * One file of an upload field (D-197; peacock-night.md, the website's form fields): a flat-tint row
+ * One file of an upload field (D-197): a row one step in from its card
  * (radius 16) with a photo's picture, the file's name and detail, its state as a chip, a bar while its
- * bytes go, the reason it was refused in gold, a kept photo's caption, and its presses. Presentational:
+ * bytes go, the reason it was refused in the alert colour, a kept photo's caption, and its presses. Presentational:
  * the page decides the state, the words and what each press does.
  *
- *   <FileItem item={{ key, name: "menu.pdf", detail: "1.2 MB · PDF", state: "kept", stateText: "Kept",
+ *   <FileItem item={{ key, name: "menu.pdf", detail: "1.2 MB, PDF", state: "kept", stateText: "Kept",
  *     actions: [{ key: "remove", text: "Remove", label: "Remove menu.pdf", onPress: remove }] }} />
  */
 export function FileItem({ item }: { readonly item: FileItemView }) {

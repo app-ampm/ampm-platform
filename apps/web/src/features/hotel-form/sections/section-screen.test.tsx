@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { HotelFormDraftView, HotelFormSectionKey } from "@ampm/core";
+import {
+  HOTEL_FORM_SECTION_KEYS,
+  type HotelFormDraftView,
+  type HotelFormSectionKey,
+} from "@ampm/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DRAFT, EDITED_AT, draftWith } from "../draft.test-fixtures";
@@ -50,7 +54,7 @@ function screen<F extends RefreshNote>(
 }
 
 const saveLine = (save: SaveState<"rooms">, overrides: Partial<SectionEditor<typeof ROOMS>> = {}) =>
-  /<p role="status" aria-live="polite"[^>]*>([^<]*)<\/p>/.exec(
+  /<p id="hf-save-line" role="status" aria-live="polite"[^>]*>([^<]*)<\/p>/.exec(
     screen(editorAt(ROOMS, { save, ...overrides })),
   )?.[1];
 
@@ -62,19 +66,32 @@ describe("a section's page", () => {
     expect(html).toContain("Each kind of room, suite, villa or tent");
   });
 
-  it("leads back to the overview and on to the next section, the last to Review and submit", () => {
+  it("leads back to the overview and on to the next section, the last to the check", () => {
     const links = (html: string) =>
       [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map((m) => [
         m[1],
         m[2]?.replace(/<[^>]+>/g, ""),
       ]);
-    expect(links(screen(editorAt(ROOMS)))).toEqual([
+    // Past the seven sections' own list, which a desk shows beside the page.
+    expect(links(screen(editorAt(ROOMS))).slice(HOTEL_FORM_SECTION_KEYS.length)).toEqual([
       ["/hotel-form/overview", "Back to the overview"],
       ["/hotel-form/sections/venues", "Next: Venues"],
     ]);
     expect(
       links(screen(editorAt({ noLongerOffered: "" }), DRAFT, "fact_sheet_media")).at(-1),
-    ).toEqual(["/hotel-form/review", "Review and submit"]);
+    ).toEqual(["/hotel-form/review", "Check and send"]);
+  });
+
+  it("lists the seven sections beside it, each with its status, and marks the one on screen", () => {
+    const nav = /<nav aria-label="All sections"[\s\S]*?<\/nav>/.exec(screen(editorAt(ROOMS)))?.[0];
+    const items = [...(nav ?? "").matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)];
+    expect(items.map((item) => item[1])).toEqual(
+      HOTEL_FORM_SECTION_KEYS.map((key) => `/hotel-form/sections/${key}`),
+    );
+    expect(items.filter(([tag]) => tag.includes('aria-current="page"')).map((m) => m[1])).toEqual([
+      "/hotel-form/sections/rooms",
+    ]);
+    expect(nav?.replace(/<[^>]+>/g, " ")).toMatch(/Venues\s+, Not started/);
   });
 
   it("asks for a section whose saved answers no longer read to be filled in again, and only then", () => {
@@ -100,9 +117,9 @@ describe("the save line, in a polite live region", () => {
     expect(saveLine({ kind: "saved" }, { hasMarked: true })).toBe(SECTIONS_COPY.save.fixMarked);
   });
 
-  it("says Not saved – and why, with Retry", () => {
+  it("says Not saved and why, with Retry", () => {
     const save = { kind: "failed" as const, message: HOTEL_FORM_COPY.errors.network };
-    expect(saveLine(save)).toBe(`Not saved – ${HOTEL_FORM_COPY.errors.network}`);
+    expect(saveLine(save)).toBe(`Not saved. ${HOTEL_FORM_COPY.errors.network}`);
     expect(buttonsIn(screen(editorAt(ROOMS, { save })))).toEqual(["Retry"]);
   });
 
@@ -113,7 +130,7 @@ describe("the save line, in a polite live region", () => {
       retryAt: NOW + 12_000,
     };
     expect(saveLine(waiting)).toBe(
-      "Not saved – Too many changes in a short time. trying again in 0:12",
+      "Not saved. Too many changes in a short time. Trying again in 0:12.",
     );
     expect(saveLine({ kind: "session" })).toBe(SECTIONS_COPY.save.session);
   });
@@ -124,7 +141,7 @@ describe("the save line, in a polite live region", () => {
         { kind: "idle" },
         { problem: "This section is too long to save. Keep this section under 96 KB" },
       ),
-    ).toBe("Not saved – This section is too long to save. Keep this section under 96 KB");
+    ).toBe("Not saved. This section is too long to save. Keep this section under 96 KB");
   });
 });
 

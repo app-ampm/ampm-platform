@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useCreateRateCard, useUpdateRateCard } from "@ampm/api-client";
 import { isAppError, type RateCardView } from "@ampm/core";
-import { Button, InternalPanel, Input, Sheet, Stack, useToast } from "@ampm/ui";
+import { Button, DateInput, InternalPanel, Input, Sheet, Stack, useToast } from "@ampm/ui";
 
 import { hasErrors } from "./hotel-form-fields";
 import {
@@ -22,11 +22,11 @@ function useRateCardSave({ hotelId, card, onClose, onCreated }: RateCardEditShee
   const update = useUpdateRateCard(hotelId);
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the rate card",
+      title: isAppError(error) ? error.message : "Could not save the season",
       tone: "danger",
     });
   const onSuccess = (saved: RateCardView): void => {
-    toast.show({ title: card ? "Rate card updated" : "Rate card added", tone: "success" });
+    toast.show({ title: card ? "Season updated" : "Season added", tone: "success" });
     if (!card) onCreated?.(saved);
     onClose();
   };
@@ -92,12 +92,12 @@ export function RateCardEditSheet(props: RateCardEditSheetProps) {
     <Sheet
       open={open}
       onClose={onClose}
-      title={card ? "Edit rate card" : "New rate card"}
+      title={card ? "Edit the season" : "New season"}
       size="full"
       testID="rate-card-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="rate-card-edit-submit">
-          {card ? "Save changes" : "Add rate card"}
+          {card ? "Save" : "Add season"}
         </Button>
       }
     >
@@ -111,33 +111,33 @@ export function RateCardEditSheet(props: RateCardEditSheetProps) {
           placeholder="e.g. Wedding season 2027"
           testID="rate-card-name"
         />
-        <Input
-          label="Valid from"
+        <DateInput
+          label="First day"
           value={draft.validFrom}
-          onChangeText={(validFrom) => patch({ validFrom })}
-          helpText="YYYY-MM-DD (optional)"
+          onChange={(validFrom) => patch({ validFrom })}
+          helpText="Leave empty if it has none"
           errorText={errors.validFrom}
           testID="rate-card-valid-from"
         />
-        <Input
-          label="Valid to"
+        <DateInput
+          label="Last day"
           value={draft.validTo}
-          onChangeText={(validTo) => patch({ validTo })}
-          helpText="YYYY-MM-DD (optional)"
+          onChange={(validTo) => patch({ validTo })}
+          helpText="Leave empty if it has none"
           errorText={errors.validTo}
           testID="rate-card-valid-to"
         />
         <InternalPanel>
           <Stack gap={4}>
             <Input
-              label="Source"
+              label="Came from"
               value={draft.source}
               onChangeText={(source) => patch({ source })}
-              placeholder="Where these rates came from"
+              placeholder="e.g. The hotel’s price list, by email"
               testID="rate-card-source"
             />
             <Input
-              label="Internal notes"
+              label="Our notes"
               value={draft.internalNotes}
               onChangeText={(internalNotes) => patch({ internalNotes })}
               multiline

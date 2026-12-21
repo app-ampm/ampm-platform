@@ -1,12 +1,14 @@
-import type { GlassCardTone } from "@/components/site";
+import type { SceneName } from "@ampm/ui/styles";
+
+import type { BandGround } from "@/components/site";
 
 /*
- * The How it works page's words (PUB-02 + PUB-07), copied from the approved mock
- * (`Peacock Night 1 - Website.dc.html`, W2) and its data script, in one place until the public site's
- * i18n arrives. The plans match AMPM's decisions: hotel discovery is a one-month subscription and
- * renewal is a new purchase (A-3); its price is configuration, read from the public plan catalogue
- * when the page renders (plan-price.ts), never written here (AC-02.9 / AC-25.4); the demo shows three
- * locations with one real hotel each at indicative prices (decision log, 26 October 2026).
+ * The How it works page's words (PUB-02 + PUB-07, the boards Web-How and WebM-How), in one place until
+ * the public site's i18n arrives. The plans match AMPM's decisions: hotel discovery is a one-month
+ * subscription and renewal is a new purchase (A-3); its price is configuration, read from the public
+ * plan catalogue when the page renders (plan-price.ts), never written here (AC-02.9 / AC-25.4); the
+ * demo shows three locations with one real hotel each at indicative prices (decision log, 26 October
+ * 2026).
  */
 
 export interface StagePlan {
@@ -21,13 +23,14 @@ export interface StagePlan {
   readonly terms: string;
   readonly youGet: readonly string[];
   readonly ampmDoes: readonly string[];
-  /** The panels run base glass, gold glass, peacock glass, like the home page's stages. */
-  readonly tone: GlassCardTone;
+  /** Each stage keeps the colour and the drawing of its card on the home page. */
+  readonly ground: BandGround;
+  readonly scene: SceneName;
 }
 
 export const STAGE_PLANS: readonly StagePlan[] = [
   {
-    number: "01",
+    number: "1",
     title: "Hotel discovery",
     planType: "hotel_discovery",
     terms: "One month from the day it activates. Renewal is a new purchase.",
@@ -42,10 +45,11 @@ export const STAGE_PLANS: readonly StagePlan[] = [
       "Checks availability with the property when you ask",
       "Marks any rate that has gone stale",
     ],
-    tone: "glass",
+    ground: "peacock",
+    scene: "lake",
   },
   {
-    number: "02",
+    number: "2",
     title: "Hotel assistance",
     terms:
       "Availability checks are included. Negotiation, site visits, contract review and booking help are by agreement.",
@@ -60,10 +64,11 @@ export const STAGE_PLANS: readonly StagePlan[] = [
       "Records every quote and proposal",
       "Brings each proposal to you to approve",
     ],
-    tone: "gold",
+    ground: "card",
+    scene: "haveli",
   },
   {
-    number: "03",
+    number: "3",
     title: "Complete management",
     terms: "A management fee agreed with AMPM, separate from the subscription.",
     youGet: [
@@ -77,7 +82,8 @@ export const STAGE_PLANS: readonly StagePlan[] = [
       "Keeps both family representatives in the loop",
       "Runs the day, then closes the accounts",
     ],
-    tone: "peacock",
+    ground: "wedding",
+    scene: "wedding",
   },
 ];
 
@@ -101,21 +107,14 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   { label: "A team on the wedding day", included: [false, false, true] },
 ];
 
-/** Screen readers hear these in place of the ✓ and — marks. */
+/** The words behind the comparison's marks: the check says its own aloud, the other is printed. */
 export const COMPARISON_MARK_LABELS = { included: "Included", excluded: "Not included" } as const;
 
-/** How the demo works, in order. */
-export const DEMO_STEPS: readonly string[] = [
-  "Sign in with your mobile number once AMPM authorises you",
-  "Explore three destinations, one real hotel in each",
-  "See indicative prices and street view",
-  "Book a 15–20 minute Zoom walkthrough if you'd like one",
-];
-
-/** The three locations inside the demo, each with one real hotel. */
-export const DEMO_DESTINATIONS: readonly string[] = ["Udaipur", "Jaipur", "Goa"];
-export const DEMO_DESTINATION_DETAIL = "1 hotel · indicative prices · street view";
-export const DEMO_SAMPLE_WEDDING = "Plus a sample wedding, so you can see the planning side.";
+/** The closing band's words: what is inside the demo, and who opens it. */
+export const DEMO_COPY = {
+  title: "Try it before you buy",
+  body: "The demo has three destinations with one real hotel in each, indicative prices, street view and a sample wedding. Once we’ve spoken, you sign in with your mobile number.",
+} as const;
 
 export interface FaqItem {
   readonly question: string;
@@ -131,11 +130,11 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Who creates my account?",
     answer:
-      "AMPM does, after we've spoken. You'll get an invitation, sign in with your mobile number, add a few wedding details and pay by card or UPI.",
+      "AMPM does, after we’ve spoken. You’ll get an invitation, sign in with your mobile number, add a few wedding details and pay by card or UPI.",
   },
   {
     question: "Are the prices final?",
     answer:
-      "They're indicative ranges, each with the date we last checked it. For your dates, ask for availability and the hotel team confirms with the property.",
+      "They’re indicative ranges, each with the date we last checked it. For your dates, ask for availability and the hotel team confirms with the property.",
   },
 ];

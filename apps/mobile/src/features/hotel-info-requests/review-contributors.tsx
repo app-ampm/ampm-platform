@@ -1,7 +1,9 @@
 import { useState } from "react";
 
 import type { HotelInfoRequestSubmissionContributor } from "@ampm/core";
-import { Button, Card, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { RemoveContributorConfirm } from "./remove-contributor-confirm";
 
@@ -16,18 +18,17 @@ function ContributorRow({
   readonly onRemove: (contributor: HotelInfoRequestSubmissionContributor) => void;
 }) {
   return (
-    <Row gap={3} justify="between" wrap testID="review-contributor">
-      <Stack gap={1}>
-        <Text variant="bodySmall">{contributor.fullName}</Text>
-        <Text variant="label" tone="muted">
+    <Row gap={3} justify="between" align="center" wrap testID="review-contributor">
+      <Stack gap={0}>
+        <Text weight="extrabold">{contributor.fullName}</Text>
+        <Text tone="muted" className="text-md">
           {contributor.designation}
         </Text>
       </Stack>
-      <Row gap={2} wrap>
+      <Row gap={1.5} align="center" wrap>
         <StatusChip
           label={contributor.mobileChecked ? "Mobile checked" : "Mobile not checked"}
           tone={contributor.mobileChecked ? "success" : "warning"}
-          size="sm"
         />
         {canRemove ? (
           <Button
@@ -67,19 +68,16 @@ export function ReviewContributors({
   const [removing, setRemoving] = useState<HotelInfoRequestSubmissionContributor | null>(null);
   if (contributors.length === 0) return null;
   return (
-    <Card tone="flat" testID="review-contributors">
+    <Panel title="Who filled it in" testID="review-contributors">
       <Stack gap={3}>
-        <Text variant="heading">People</Text>
-        <Stack gap={3}>
-          {contributors.map((contributor) => (
-            <ContributorRow
-              key={contributor.id}
-              contributor={contributor}
-              canRemove={canRemove}
-              onRemove={setRemoving}
-            />
-          ))}
-        </Stack>
+        {contributors.map((contributor) => (
+          <ContributorRow
+            key={contributor.id}
+            contributor={contributor}
+            canRemove={canRemove}
+            onRemove={setRemoving}
+          />
+        ))}
       </Stack>
       <RemoveContributorConfirm
         open={removing !== null}
@@ -87,6 +85,6 @@ export function ReviewContributors({
         contributor={removing}
         onClose={() => setRemoving(null)}
       />
-    </Card>
+    </Panel>
   );
 }

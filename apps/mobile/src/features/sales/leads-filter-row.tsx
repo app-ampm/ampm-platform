@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { Button, DateRangeField, Row, Select } from "@ampm/ui";
+import { Button, DateRangeField, FilterChip, Row, Select } from "@ampm/ui";
 
 import {
   activeFilterCount,
@@ -20,6 +20,9 @@ const WEDDING_PRESETS = [{ key: "all", label: "Any dates" }] as const;
 export interface LeadsFilterRowProps {
   readonly filters: LeadFilters;
   readonly onChange: (filters: LeadFilters) => void;
+  /** Whether closed leads show with the open ones; undefined where the choice is not offered. */
+  readonly showClosed?: boolean | undefined;
+  readonly onToggleClosed?: (() => void) | undefined;
 }
 
 function Slot({ children }: { readonly children: ReactNode }) {
@@ -41,7 +44,7 @@ function OwnerPicker({ filters, set }: PickerProps) {
         options={[
           { value: OWNER_ANY, label: "Everyone" },
           { value: OWNER_ME, label: "Me" },
-          { value: OWNER_UNASSIGNED, label: "Unassigned" },
+          { value: OWNER_UNASSIGNED, label: "No owner" },
           ...owners,
         ]}
         onChange={(owner) => set({ owner })}
@@ -69,6 +72,21 @@ function SourcePicker({ filters, set }: PickerProps) {
   );
 }
 
+function WeddingPicker({ filters, set }: PickerProps) {
+  return (
+    <Slot>
+      <DateRangeField
+        label="Wedding dates"
+        value={filters.wedding}
+        onChange={(wedding) => set({ wedding })}
+        presets={WEDDING_PRESETS}
+        sheetTitle="Wedding dates"
+        testID="leads-filter-wedding"
+      />
+    </Slot>
+  );
+}
+
 function DestinationPicker({ filters, set }: PickerProps) {
   const destinations = useDestinationOptions();
   return (
@@ -87,28 +105,33 @@ function DestinationPicker({ filters, set }: PickerProps) {
 }
 
 /**
- * The pipeline's filters (T2, TW-10, D-234): owner, source and destination as pickers, and the
- * wedding dates as a range; "Clear filters" once any is set. They wrap on a phone.
+ * The leads' filters (TW-10, D-234): owner, source and destination as pickers, the wedding dates as a
+ * range, and whether closed leads show; "Clear filters" once any is set. They wrap on a phone.
  *
  *   <LeadsFilterRow filters={filters} onChange={setFilters} />
  */
-export function LeadsFilterRow({ filters, onChange }: LeadsFilterRowProps) {
+export function LeadsFilterRow({
+  filters,
+  onChange,
+  showClosed,
+  onToggleClosed,
+}: LeadsFilterRowProps) {
   const set = (patch: Partial<LeadFilters>): void => onChange({ ...filters, ...patch });
   return (
     <Row gap={2} wrap align="end" testID="leads-filter-row">
       <OwnerPicker filters={filters} set={set} />
       <SourcePicker filters={filters} set={set} />
       <DestinationPicker filters={filters} set={set} />
-      <Slot>
-        <DateRangeField
-          label="Wedding dates"
-          value={filters.wedding}
-          onChange={(wedding) => set({ wedding })}
-          presets={WEDDING_PRESETS}
-          sheetTitle="Wedding dates"
-          testID="leads-filter-wedding"
+      <WeddingPicker filters={filters} set={set} />
+      {showClosed === undefined ? null : (
+        <FilterChip
+          kind="filter"
+          label="Closed ones too"
+          selected={showClosed}
+          onPress={onToggleClosed}
+          testID="leads-closed-filter"
         />
-      </Slot>
+      )}
       {activeFilterCount(filters) > 0 ? (
         <Button
           variant="ghost"

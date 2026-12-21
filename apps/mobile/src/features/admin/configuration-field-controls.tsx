@@ -47,13 +47,12 @@ function EnumSetField({ field, value, setField }: EnumSetFieldProps) {
     );
   return (
     <Stack gap={2}>
-      <Text variant="eyebrow" tone="muted">
-        {field.label}
-      </Text>
+      <Text variant="label">{field.label}</Text>
       <View className="flex-row flex-wrap gap-2">
         {(field.options ?? []).map((option) => (
           <FilterChip
             key={option}
+            kind="filter"
             label={configOptionLabel(option)}
             selected={value.includes(option)}
             onPress={() => toggle(option)}
@@ -71,7 +70,7 @@ interface FlagRowProps {
   readonly onRemove: (name: string) => void;
 }
 
-/** One feature flag: its name, an on/off switch, and a remove action. */
+/** One feature on trial: its name, a switch, and a button that takes it off the list. */
 function FlagRow({ row, onToggle, onRemove }: FlagRowProps) {
   return (
     <View className="flex-row items-center justify-between gap-3">
@@ -96,7 +95,7 @@ function FlagRow({ row, onToggle, onRemove }: FlagRowProps) {
   );
 }
 
-/** The name field and Add button for a new feature flag; its own draft so the map's draft stays clean. */
+/** The name and the Add button for a new feature; its own draft so the list's stays clean. */
 function AddFlagInput({ onAdd }: { readonly onAdd: (name: string) => boolean }) {
   const [name, setName] = useState("");
   const add = (): void => {
@@ -110,7 +109,7 @@ function AddFlagInput({ onAdd }: { readonly onAdd: (name: string) => boolean }) 
     <View className="flex-row items-end gap-2">
       <View className="flex-1">
         <Input
-          label="New flag"
+          label="New feature"
           value={name}
           onChangeText={setName}
           placeholder="beta_checkout"
@@ -150,13 +149,9 @@ function FlagMapField({ field, rows, setField }: FlagMapFieldProps) {
   };
   return (
     <Stack gap={3}>
-      <Text variant="eyebrow" tone="muted">
-        {field.label}
-      </Text>
+      <Text variant="label">{field.label}</Text>
       {rows.length === 0 ? (
-        <Text variant="bodySmall" tone="muted">
-          No feature flags yet.
-        </Text>
+        <Text tone="muted">No features on trial</Text>
       ) : (
         rows.map((row) => <FlagRow key={row.name} row={row} onToggle={toggle} onRemove={remove} />)
       )}

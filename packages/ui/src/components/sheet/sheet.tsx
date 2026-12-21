@@ -6,7 +6,6 @@ import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
-import { GlassPanel } from "../glass-panel";
 import { useLayoutAt } from "../layout/use-layout-at";
 import { Text } from "../text";
 
@@ -23,27 +22,26 @@ export interface SheetProps {
   readonly testID?: string | undefined;
 }
 
-// A sheet below 768 and a centred dialog from there, on every platform (docs/design/peacock-night.md
-// §7): a phone, or a narrow browser window, slides a sheet up from the bottom edge; a tablet or a
+// A sheet below 768 and a centred dialog from there, on every platform (docs/design/festival-night.md
+// §5): a phone, or a narrow browser window, slides a sheet up from the bottom edge; a tablet or a
 // desktop has no edge to reach for, so an edit or a confirm is a panel in the middle of the scrim. The
 // width decides, not the platform, so a narrow window gets the phone's sheet. Only the layout differs —
-// same glass, scrim, title and close — and the tree is the same, so a form inside keeps what was typed
+// same paper, scrim, title and close — and the tree is the same, so a form inside keeps what was typed
 // when the window crosses 768.
 
 const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" } as const;
 
-/**
- * The bottom-sheet panel (a phone): base glass with only its top edge stroked, radius 28 on the top
- * corners, the phone's 18 gutter. GlassPanel blurs on iOS and draws the opaque fallback on Android.
- */
-const PANEL = "rounded-none rounded-t-2xl border-0 border-t px-4.5 pt-3";
+/** A sheet is paper: what it holds is read or decided on. */
+const PAPER = "on-paper bg-surface";
+
+/** The bottom-sheet panel (a phone): radius 32 on the top corners, 20 inside. */
+const PANEL = "rounded-t-3xl px-5 pt-3";
 
 /**
- * The centred-dialog panel (768 and up): the full glass border and radius a dialog wants, a
- * comfortable form width with a desktop's 24 inside, and a height capped to the viewport (the
- * container's padding) so long forms scroll inside.
+ * The centred-dialog panel (768 and up): radius 32 all round, a comfortable form width with 28 inside,
+ * and a height capped to the viewport (the container's padding) so long forms scroll inside.
  */
-const DIALOG_PANEL = "w-full max-w-lg self-center rounded-2xl px-6 pt-5 max-h-full";
+const DIALOG_PANEL = "max-h-full w-full max-w-lg self-center rounded-3xl px-7 pt-6";
 
 function SheetHeader({
   title,
@@ -54,18 +52,18 @@ function SheetHeader({
   title: string;
   closeLabel: string;
   onClose: () => void;
-  /** The pearl drag handle: a bottom sheet is dragged, a centred dialog is not. */
+  /** The drag handle: a bottom sheet is dragged, a centred dialog is not. */
   handle: boolean;
 }) {
   return (
     <>
-      {handle ? <View className="mb-3 h-1 w-10 self-center rounded-full bg-primary/26" /> : null}
+      {handle ? <View className="mb-3 h-1 w-10 self-center rounded-full bg-field-edge" /> : null}
       <View className="mb-2 flex-row items-center justify-between gap-2">
         <Text variant="heading" className="flex-1" numberOfLines={2}>
           {title}
         </Text>
         <Button
-          variant="glass"
+          variant="ghost"
           size="sm"
           icon="x"
           accessibilityLabel={closeLabel}
@@ -119,7 +117,7 @@ interface PanelProps extends Pick<
   readonly closeLabel: string;
 }
 
-/** The glass panel: a bottom sheet's or a dialog's shape, with the header, the body and the footer. */
+/** The paper panel: a bottom sheet's or a dialog's shape, with the header, the body and the footer. */
 function SheetPanel({
   isDialog,
   size,
@@ -132,9 +130,9 @@ function SheetPanel({
 }: PanelProps) {
   const insets = useSafeAreaInsets();
   return (
-    <GlassPanel
+    <View
       accessibilityViewIsModal
-      className={isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size])}
+      className={cn(PAPER, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
       // The home indicator's inset is a run-time number; the 16 above it is the class below.
       style={{ paddingBottom: isDialog ? 0 : insets.bottom }}
       testID={testID ? `${testID}-panel` : undefined}
@@ -146,13 +144,13 @@ function SheetPanel({
         <SheetHeader title={title} closeLabel={closeLabel} onClose={onClose} handle={!isDialog} />
         <SheetBody footer={footer}>{children}</SheetBody>
       </View>
-    </GlassPanel>
+    </View>
   );
 }
 
 /**
- * A modal panel in Peacock Night glass: a bottom sheet below 768, a centred dialog from there, both
- * on a midnight 70% scrim. Base-glass panel (radius 28), a Gilda Display title and a glass close button.
+ * A modal panel on paper: a bottom sheet below 768, a centred dialog from there, both on a midnight 70%
+ * scrim, with a Rozha One title and a close button.
  * Focus stays inside (React Native Web traps it, native treats it as a modal view), the scrim and the
  * close button both dismiss (the browser's Escape too), the motion respects reduced motion.
  *

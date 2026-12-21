@@ -11,9 +11,9 @@ import { withModule } from "./plan-admin.form";
 import { PLAN_MODULES } from "./plan-admin.format";
 
 const ACCESS_OPTIONS = [
-  { value: "none", label: "Off" },
-  { value: "read", label: "Read" },
-  { value: "full", label: "Full" },
+  { value: "none", label: "No" },
+  { value: "read", label: "To read" },
+  { value: "full", label: "Yes" },
 ] as const;
 
 function accessOf(modules: readonly PlanModuleView[], key: EntitlementModule): string {
@@ -31,16 +31,18 @@ export interface PlanModulePickerProps {
 }
 
 /**
- * What the plan grants: each module off, read-only or full (field-matrix `plan_modules`). A plan
- * needs at least one before it can be published.
+ * What the plan opens: each part not at all, to read, or in full (field-matrix `plan_modules`). A plan
+ * needs at least one before it can go on sale.
+ *
+ *   <PlanModulePicker modules={draft.modules} onChange={setModules} />
  */
 export function PlanModulePicker({ modules, onChange }: PlanModulePickerProps) {
   return (
     <Stack gap={3}>
-      <Text variant="label">Modules included</Text>
+      <Text variant="label">What it opens</Text>
       {PLAN_MODULES.map((key) => (
         <View key={key} className="flex-row items-center justify-between gap-3">
-          <Text variant="bodySmall" className="flex-1">
+          <Text weight="bold" className="min-w-0 flex-1">
             {moduleLabel(key)}
           </Text>
           <SegmentedControl
@@ -48,7 +50,7 @@ export function PlanModulePicker({ modules, onChange }: PlanModulePickerProps) {
             options={ACCESS_OPTIONS}
             value={accessOf(modules, key)}
             onChange={(value) => onChange(withModule(modules, key, levelOf(value)))}
-            accessibilityLabel={`${moduleLabel(key)} access`}
+            accessibilityLabel={`${moduleLabel(key)} in this plan`}
             testID={`plan-module-${key}`}
           />
         </View>

@@ -3,28 +3,29 @@ import { useRouter } from "expo-router";
 
 import { useStaffAccess } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
-import { Button, ScreenHeader, SegmentedControl, Stack } from "@ampm/ui";
+import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip } from "@ampm/ui";
 
 import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
 import {
   HOTEL_RECORD_PATHNAME,
-  hotelRecordEyebrow,
+  hotelRecordFacts,
   hotelRecordSection,
   visibleHotelRecordTabs,
   type HotelRecordSection,
 } from "./hotel-record.format";
+import { hotelStatusLabel, hotelStatusTone } from "./hotels-admin.format";
 
 export interface HotelRecordHeaderProps {
   readonly hotelId: string;
   /** The section this page shows; its tab is the selected one. */
   readonly section: HotelRecordSection;
-  /** The hotel once it has loaded; until then the header names no hotel and offers no profile edit. */
+  /** The hotel once it has loaded; until then the header names no hotel and offers no edit. */
   readonly hotel: HotelStaffDetail | undefined;
-  /** The page's own actions, after Edit profile: the media manager's gold Add media. */
+  /** The page's own gold action (the photos' Add a photo); Edit then steps back to an outline. */
   readonly actions?: ReactNode;
 }
 
-/** Moves between the record's sections in place (replace, not push) and back to the catalogue. */
+/** Moves between the hotel's sections in place (replace, not push) and back to the hotels. */
 function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
   const router = useRouter();
   return {
@@ -40,55 +41,57 @@ function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
   };
 }
 
-/**
- * The record's actions: once the hotel has loaded, Preview as client (D-236) and Edit profile; then the
- * page's own.
- */
-function RecordActions({
-  onEdit,
-  onPreview,
-  actions,
-}: {
-  readonly onEdit: (() => void) | undefined;
-  readonly onPreview: (() => void) | undefined;
-  readonly actions: ReactNode;
-}) {
+interface RecordActionsProps {
+  readonly onEdit: () => void;
+  readonly onPreview: () => void;
+  /** Whether the page has a gold action of its own. */
+  readonly isEditQuiet: boolean;
+}
+
+/** What a loaded hotel offers on every tab: the client's view of it (D-236), and Edit. */
+function RecordActions({ onEdit, onPreview, isEditQuiet }: RecordActionsProps) {
   return (
     <>
-      {onPreview ? (
-        <Button
-          variant="glass"
-          size="sm"
-          icon="eye"
-          onPress={onPreview}
-          testID="hotel-preview-as-client"
-        >
-          Preview as client
-        </Button>
-      ) : null}
-      {onEdit ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="edit"
-          onPress={onEdit}
-          testID="hotel-edit-profile"
-        >
-          Edit profile
-        </Button>
-      ) : null}
-      {actions}
+      <Button
+        variant="secondary"
+        size="sm"
+        icon="eye"
+        onPress={onPreview}
+        testID="hotel-preview-as-client"
+      >
+        See what clients see
+      </Button>
+      <Button
+        variant={isEditQuiet ? "secondary" : "primary"}
+        size="sm"
+        icon="edit"
+        onPress={onEdit}
+        testID="hotel-edit-profile"
+      >
+        Edit
+      </Button>
     </>
   );
 }
 
+/** Draft or Inactive after the name; an active hotel needs no chip. */
+function StatusBadge({ hotel }: { readonly hotel: HotelStaffDetail }) {
+  if (hotel.status === "active") return null;
+  return (
+    <StatusChip
+      label={hotelStatusLabel(hotel.status)}
+      tone={hotelStatusTone(hotel.status)}
+      testID="hotel-status"
+    />
+  );
+}
+
 /**
- * The top of a staff hotel record (T5), shared by its pages: back to the catalogue, "Hotels ·
- * <destination>" over the hotel's name, the record's actions at the right, and the record strip under
- * it, holding the tabs the person's grants open (D-164: Documents only for a reader of documents). A tab
- * replaces the page rather than stacking it, so back always returns to the catalogue. It owns the
- * profile editor, which the window crossing 1024 never resets: the header sits in the same place at
- * every width.
+ * The top of a staff hotel page (Admin-Hotel), shared by its tabs: back to the hotels, the name with
+ * where it is and what it holds, See what clients see and Edit, then the tabs the person's grants open
+ * (D-164: Files only for a reader of files). A tab replaces the page rather than stacking it, so back
+ * always returns to the hotels. It owns the profile editor, which the window crossing 1024 never resets:
+ * the header sits in the same place at every width.
  *
  *   <Screen header={<HotelRecordHeader hotelId={id} section="rates" hotel={hotel.data} />}>…</Screen>
  */
@@ -96,28 +99,34 @@ export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRec
   const navigation = useRecordNavigation(hotelId, section);
   const tabs = visibleHotelRecordTabs(useStaffAccess(), section);
   const [editingProfile, setEditingProfile] = useState(false);
-  const onEdit = hotel ? () => setEditingProfile(true) : undefined;
+  const recordActions = hotel ? (
+    <RecordActions
+      onEdit={() => setEditingProfile(true)}
+      onPreview={navigation.preview}
+      isEditQuiet={Boolean(actions)}
+    />
+  ) : null;
   return (
     <Stack gap={4}>
       <ScreenHeader
-        eyebrow={hotelRecordEyebrow(hotel)}
         title={hotel?.name ?? "Hotel"}
+        badge={hotel && hotel.status !== "active" ? <StatusBadge hotel={hotel} /> : undefined}
+        subtitle={hotel ? hotelRecordFacts(hotel) : undefined}
         onBack={navigation.back}
         backLabel="Back to hotels"
         actions={
-          onEdit || actions ? (
-            <RecordActions
-              onEdit={onEdit}
-              onPreview={hotel ? navigation.preview : undefined}
-              actions={actions}
-            />
+          recordActions || actions ? (
+            <>
+              {recordActions}
+              {actions}
+            </>
           ) : undefined
         }
       />
       <SegmentedControl
-        variant="underline"
+        variant="tabs"
         scrollable
-        accessibilityLabel="Hotel record sections"
+        accessibilityLabel="Hotel sections"
         options={tabs}
         value={section}
         onChange={navigation.openSection}

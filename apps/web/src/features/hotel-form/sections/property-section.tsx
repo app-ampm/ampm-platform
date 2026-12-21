@@ -37,7 +37,7 @@ function HotelGroup({ editor, isOnboarding }: GroupProps) {
       <ChoiceSegments
         legend={COPY.isChain}
         options={YES_NO}
-        look="soft"
+        look="outline"
         clearLabel={COMMON.clear}
         {...choiceField(editor, propertyId("isChain"), editor.fields.isChain, (fields, value) =>
           withField(fields, "isChain", value === "yes" || value === "no" ? value : ""),

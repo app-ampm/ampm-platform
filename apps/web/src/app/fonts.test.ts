@@ -14,7 +14,7 @@ describe("site fonts", () => {
       expect(source).toContain(`variable: "${variable}"`);
   });
 
-  it("loads the Peacock Night typefaces", () => {
+  it("loads the Festival Night typefaces", () => {
     expect(source).toMatch(
       /import \{ Gilda_Display, Manrope, Rozha_One \} from "next\/font\/google"/,
     );

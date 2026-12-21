@@ -7,19 +7,19 @@ export const stories = defineStories({
   title: "Progress bar",
   stories: [
     {
-      name: "Readiness: large, peacock",
+      name: "Readiness",
       render: () => (
         <Stack gap={2}>
           <Row justify="between">
-            <Text variant="label">Readiness · Sangeet</Text>
+            <Text variant="label">Readiness, Sangeet</Text>
             <Text variant="data">8 / 10</Text>
           </Row>
-          <ProgressBar value={0.8} size="lg" label="Readiness, Sangeet" />
+          <ProgressBar value={0.8} label="Readiness, Sangeet" />
         </Stack>
       ),
     },
     {
-      name: "Sizes: sm 4, md 6, lg 8",
+      name: "Sizes: sm 6, md 8, lg 10",
       render: () => (
         <Stack gap={3}>
           <ProgressBar value={0.35} size="sm" label="Small" />
@@ -34,7 +34,7 @@ export const stories = defineStories({
         <Stack gap={2}>
           <Row justify="between">
             <Text variant="label">Hotel discovery</Text>
-            <Text variant="data" tone="brand">
+            <Text variant="data" tone="accent">
               12 days left
             </Text>
           </Row>
@@ -43,11 +43,22 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Quiet: falls short of what is needed",
+      render: () => (
+        <ProgressBar
+          value={180 / 420}
+          tone="quiet"
+          label="Zenana Courtyard"
+          valueText="Holds 180"
+        />
+      ),
+    },
+    {
       name: "Segmented: the RSVP wizard",
       render: () => (
         <Stack gap={2}>
           <ProgressBar value={3 / 7} steps={7} size="sm" label="RSVP" />
-          <Text variant="caption">STEP 3 OF 7 · KAPOOR HOUSEHOLD</Text>
+          <Text variant="caption">Step 3 of 7, Kapoor household</Text>
         </Stack>
       ),
     },

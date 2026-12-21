@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   HOTEL_MERGE_DECISION_LABELS,
   hotelMergeDecision,
@@ -44,13 +46,11 @@ export interface MergeItemRowProps extends MergeItemRowActions {
 /** One labelled column: its heading small and muted, the value under it. */
 function Column({ heading, children }: { readonly heading: string; readonly children: string }) {
   return (
-    <Stack gap={1} className="flex-1">
-      <Text variant="eyebrow" tone="muted">
+    <Stack gap={1} className="md:flex-1">
+      <Text weight="semibold" tone="muted" className="text-md">
         {heading}
       </Text>
-      <Text variant="bodySmall" tone="body">
-        {children}
-      </Text>
+      <Text weight="semibold">{children}</Text>
     </Stack>
   );
 }
@@ -139,45 +139,60 @@ function ContactExtras({ item, disabled, onPrimary, onConfirm }: MergeItemRowPro
   );
 }
 
+/** Two of the row's four parts: side by side from a tablet, one under the other on a phone. */
+function Pair({ children }: { readonly children: ReactNode }) {
+  const { atLeast } = useBreakpoint();
+  return atLeast("md") ? <Row gap={4}>{children}</Row> : <Stack gap={3}>{children}</Stack>;
+}
+
+/** What to do with it: the choices, and Change it once a value of the team's own is chosen. */
+function DecisionCell(props: MergeItemRowProps) {
+  const { item, disabled, onEdit } = props;
+  return (
+    <Stack gap={2} className="md:flex-1">
+      <Text weight="semibold" tone="muted" className="text-md">
+        {COPY.columns.decision}
+      </Text>
+      <DecisionControl {...props} />
+      {item.resolved === "edit" ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          icon="edit"
+          onPress={() => onEdit(item)}
+          disabled={disabled}
+        >
+          {COPY.editAction}
+        </Button>
+      ) : null}
+    </Stack>
+  );
+}
+
 /**
- * One item of the merge review (plan §4.6, TW-100): what AMPM has, what the hotel says, the decision and
- * the value Apply writes; four columns on a tablet or desktop, stacked on a phone. Chips say why an item
+ * One item of the merge review (plan §4.6, TW-100): what AMPM has beside what the hotel says, then the
+ * decision beside the value Apply writes; all four stacked on a phone. Chips say why an item
  * needs care; an edited value can be changed again; a contact can be made primary and its call recorded;
  * a room, venue or photo has its own choices (D-200).
  *
  *   <MergeItemRow item={item} disabled={saving} {...actions} />
  */
 export function MergeItemRow(props: MergeItemRowProps) {
-  const { item, disabled, onEdit } = props;
-  const { atLeast } = useBreakpoint();
-  const isWide = atLeast("lg");
-  const Layout = isWide ? Row : Stack;
+  const { item } = props;
   return (
-    <Stack gap={3} testID={`merge-item-${item.key}`}>
-      <Text variant="label">{mergeItemTitle(item)}</Text>
+    <Stack gap={3} className="border-t border-subtle pt-3.5" testID={`merge-item-${item.key}`}>
+      <Text weight="extrabold" className="text-lg">
+        {mergeItemTitle(item)}
+      </Text>
       <ItemChips item={item} />
-      <Layout gap={4}>
+      <Pair>
         <Column heading={COPY.columns.current}>{mergeSideText(item, item.current)}</Column>
         <Column heading={COPY.columns.incoming}>{mergeSideText(item, item.incoming)}</Column>
-        <Stack gap={2} className={isWide ? "flex-1" : undefined}>
-          <Text variant="eyebrow" tone="muted">
-            {COPY.columns.decision}
-          </Text>
-          <DecisionControl {...props} />
-          {item.resolved === "edit" ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="edit"
-              onPress={() => onEdit(item)}
-              disabled={disabled}
-            >
-              {COPY.editAction}
-            </Button>
-          ) : null}
-        </Stack>
+      </Pair>
+      <Pair>
+        <DecisionCell {...props} />
         <Column heading={COPY.columns.final}>{finalText(item)}</Column>
-      </Layout>
+      </Pair>
       <ContactExtras {...props} />
       <MergeRowExtras {...props} />
     </Stack>

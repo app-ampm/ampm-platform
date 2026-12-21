@@ -61,40 +61,30 @@ async function renderDetails(): Promise<void> {
 }
 
 const summary = () => screen.getByTestId(`contact-${CONTACT_ID}-summary`);
-const venueSummary = () => screen.getByTestId(`venue-${VENUE_ID}-summary`);
+const venueSize = () => screen.getByTestId(`venue-${VENUE_ID}-size`);
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockWindow.width = 1440;
 });
 
-describe("HotelDetailsScreen from 1024 (T5)", () => {
-  it("sets rooms and venues beside the restricted contacts, whose note stays in view", async () => {
+describe("HotelDetailsScreen from 1024 (Admin-Hotel)", () => {
+  it("sets the hotel's venues and rooms beside the team's own facts", async () => {
     await renderDetails();
     expect(screen.getByTestId("details-split").props.className).toContain("flex-row");
     const contacts = screen.getByTestId("hotel-contacts-column");
     expect(within(contacts).getByText("Priya Sharma")).toBeOnTheScreen();
-    expect(within(contacts).getByText("Never shown to clients")).toBeOnTheScreen();
+    expect(within(contacts).getByText("Only the team sees this")).toBeOnTheScreen();
     expect(within(contacts).queryByText("Deluxe Lake View")).toBeNull();
-    expect(screen.getByRole("tab", { name: "Rooms, venues & contacts" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "About" })).toBeSelected();
   });
 
-  it("lets a contact's role, phone and email wrap in the side column, and not on a phone", async () => {
+  it("stacks them on a phone, with every line of a contact and a venue in full", async () => {
     await renderDetails();
-    expect(summary().props.numberOfLines).toBe(3);
     await resizeTo(390);
-    expect(summary().props.numberOfLines).toBe(1);
     expect(screen.getByTestId("details-split").props.className).toContain("flex-col");
-  });
-
-  // Testing Library lays out no text, so the line count is what can be checked: on a phone a venue's
-  // type, setting and area in both units can fill most of two lines, so a third is left for the
-  // capacities after them.
-  it("gives a venue's summary a third line on a phone, and two lines from 1024", async () => {
-    await renderDetails();
-    expect(venueSummary().props.numberOfLines).toBe(2);
-    await resizeTo(390);
-    expect(venueSummary().props.numberOfLines).toBe(3);
+    expect(summary().props.numberOfLines).toBeUndefined();
+    expect(venueSize().props.numberOfLines).toBeUndefined();
   });
 
   it("keeps a contact being written when the window crosses 1024, both ways", async () => {

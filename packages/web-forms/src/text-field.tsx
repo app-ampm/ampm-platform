@@ -28,14 +28,14 @@ export interface TextFieldProps extends NativeInputProps {
   /** Announced as required (aria-required); the form validates with its schema, not the browser. */
   readonly required?: boolean | undefined;
   readonly optionalText?: string | undefined;
-  /** Fixed text before the value ("+91"), in pearl 60% with a divider after it. */
+  /** Fixed text before the value ("+91"), quiet, with a divider after it. */
   readonly prefixText?: string | undefined;
   /** Placement in the form's grid. */
   readonly className?: string | undefined;
 }
 
 /**
- * A field frame's state: gold for an error, the dashed read-only frame (which still takes focus on the
+ * A field frame's state: the alert colour for an error, the dashed read-only frame (which still takes focus on the
  * web) while it cannot change, else the default.
  *
  * @example
@@ -60,8 +60,8 @@ function FieldPrefix({ text }: { readonly text: string }) {
 }
 
 /**
- * A labelled pill input (peacock-night.md §6, Input): midnight 50% with a pearl 20% stroke, a gold
- * stroke and halo while focused, a gold stroke and line when invalid. Other input attributes (type,
+ * A labelled input (festival-night.md §5, Input): cream with a line round it, a heavier line while
+ * focused, the alert colour on the line and the words under it when invalid. Other input attributes (type,
  * autoComplete, inputMode, placeholder) pass through to the input.
  *
  *   <TextField id="phone" label="Mobile number" prefixText="+91" type="tel" value={phone} onChange={…} />

@@ -23,12 +23,7 @@ const COPY = STATUS_COPY.removed;
  */
 function RemovedStep({ helpContact }: { readonly helpContact: string | null }) {
   return (
-    <StepShell
-      headingId="hf-removed-heading"
-      eyebrow={COPY.eyebrow}
-      title={COPY.title}
-      emphasis={COPY.emphasis}
-    >
+    <StepShell headingId="hf-removed-heading" title={COPY.title}>
       <p className={textStyles({ variant: "body", tone: "body" })}>{COPY.body}</p>
       <HelpLine helpContact={helpContact} />
     </StepShell>

@@ -58,6 +58,6 @@ describe("code field", () => {
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="code-error"');
     expect(input).toContain('value="111111"');
-    expect(html).toContain("border-brand");
+    expect(html).toContain("border-alert");
   });
 });

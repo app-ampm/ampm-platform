@@ -7,7 +7,9 @@ import { env } from "@/env";
 import {
   PLAN_PRICE_REVALIDATE_SECONDS,
   fetchActivePlans,
-  priceOfType,
+  planOfType,
+  planPriceText,
+  planTermText,
   type PlanFetch,
 } from "./plan-price";
 
@@ -50,10 +52,22 @@ describe("fetchActivePlans", () => {
   });
 });
 
-describe("priceOfType", () => {
-  it("formats the price of a type on sale, and says nothing otherwise", () => {
-    expect(priceOfType([DISCOVERY], "hotel_discovery")).toBe("₹50,000");
-    expect(priceOfType([DISCOVERY], "package")).toBeNull();
-    expect(priceOfType(null, "hotel_discovery")).toBeNull();
+describe("planOfType", () => {
+  it("finds the plan on sale of a type, and none otherwise", () => {
+    expect(planOfType([DISCOVERY], "hotel_discovery")).toBe(DISCOVERY);
+    expect(planOfType([DISCOVERY], "package")).toBeNull();
+    expect(planOfType(null, "hotel_discovery")).toBeNull();
+  });
+});
+
+describe("a plan's price in words", () => {
+  it("writes the amount in rupees and thirty days as a month", () => {
+    expect(planPriceText(DISCOVERY)).toBe("₹50,000");
+    expect(planTermText(DISCOVERY)).toBe("for one month");
+  });
+
+  it("counts any other term in days, and says nothing of a plan without one", () => {
+    expect(planTermText({ ...DISCOVERY, termDays: 90 })).toBe("for 90 days");
+    expect(planTermText({ ...DISCOVERY, termDays: null })).toBeNull();
   });
 });

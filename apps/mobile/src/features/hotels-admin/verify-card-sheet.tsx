@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { useHotelVerifications, useRecordVerification, useVerifyRateCard } from "@ampm/api-client";
-import { isAppError, type VerificationView } from "@ampm/core";
+import { formatDay, isAppError, type VerificationView } from "@ampm/core";
 import { Button, Card, Input, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { VERIFICATION_SOURCES, verificationSourceLabel } from "./hotels-admin.format";
@@ -12,6 +12,7 @@ import {
   emptyVerificationDraft,
   type VerificationDraft,
 } from "./rate-cards.form";
+import { checkText } from "./rate-lines.format";
 
 /** Record a verification then publish the card against it, or publish against an existing one. */
 function useVerifyCard(hotelId: string, cardId: string, onClose: () => void) {
@@ -25,11 +26,11 @@ function useVerifyCard(hotelId: string, cardId: string, onClose: () => void) {
   const pending = record.isPending || verify.isPending;
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not verify the rate card",
+      title: isAppError(error) ? error.message : "Could not mark the season as checked",
       tone: "danger",
     });
   const onSuccess = (): void => {
-    toast.show({ title: "Rate card verified", tone: "success" });
+    toast.show({ title: "Marked as checked", tone: "success" });
     onClose();
   };
   const verifyWith = (verificationId: string): void => {
@@ -65,14 +66,15 @@ function ExistingVerifications({
   if (rates.length === 0) return null;
   return (
     <Stack gap={2}>
-      <Text variant="label">Use a recorded verification</Text>
+      <Text variant="label">Use a check you already made</Text>
       <Card padding="sm">
         <Stack gap={3}>
           {rates.map((v) => (
             <Row key={v.id} gap={3} align="center" justify="between">
               <Text variant="bodySmall" tone="muted" numberOfLines={1} className="flex-1">
-                {v.source ? verificationSourceLabel(v.source) : "Verification"}
-                {v.verifiedAt ? ` · ${v.verifiedAt.slice(0, 10)}` : ""}
+                {[checkText(v), v.verifiedAt ? formatDay(v.verifiedAt) : null]
+                  .filter(Boolean)
+                  .join(", ")}
               </Text>
               <Button
                 variant="secondary"
@@ -81,7 +83,7 @@ function ExistingVerifications({
                 onPress={() => onPick(v.id)}
                 testID={`verify-use-${v.id}`}
               >
-                Verify
+                Use this one
               </Button>
             </Row>
           ))}
@@ -116,7 +118,7 @@ export function VerifyCardSheet({ hotelId, cardId, onClose }: VerifyCardSheetPro
     <Sheet
       open={cardId !== null}
       onClose={onClose}
-      title="Verify rate card"
+      title="Mark as checked"
       testID="verify-card"
       footer={
         <Button
@@ -125,17 +127,15 @@ export function VerifyCardSheet({ hotelId, cardId, onClose }: VerifyCardSheetPro
           onPress={() => void recordAndVerify(draft)}
           testID="verify-card-submit"
         >
-          Record verification & verify
+          Mark as checked
         </Button>
       }
     >
       <Stack gap={4}>
-        <Text variant="body" tone="body">
-          Verifying publishes this card&apos;s client-visible items to client discovery.
-        </Text>
+        <Text>Clients see this season’s prices as soon as you mark it as checked.</Text>
         <ExistingVerifications rates={rates} onPick={verifyWith} pending={pending} />
         <MediaOptionPicker
-          label="How were the rates verified?"
+          label="How did you check?"
           value={draft.source}
           options={VERIFICATION_SOURCES}
           optionLabel={verificationSourceLabel}
@@ -147,7 +147,7 @@ export function VerifyCardSheet({ hotelId, cardId, onClose }: VerifyCardSheetPro
           value={draft.notes}
           onChangeText={(notes) => setDraft((prev) => ({ ...prev, notes }))}
           multiline
-          helpText="Optional; kept with the verification record"
+          helpText="Optional. The team can read it beside the check."
           testID="verify-notes"
         />
       </Stack>

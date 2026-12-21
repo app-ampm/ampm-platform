@@ -31,14 +31,12 @@ describe("hotel-profile.errors", () => {
   });
 
   it("names the first field to fix and why, in a danger toast", () => {
-    expect(profileFieldLabel("minNights")).toBe("Minimum nights");
-    expect(blockedSaveToast("minNights", "Minimum nights is a whole number, from 1 to 60")).toEqual(
-      {
-        title: "Check the highlighted fields",
-        description: "Minimum nights: Minimum nights is a whole number, from 1 to 60",
-        tone: "danger",
-      },
-    );
+    expect(profileFieldLabel("minNights")).toBe("Fewest nights");
+    expect(blockedSaveToast("minNights", "Fewest nights is a whole number, from 1 to 60")).toEqual({
+      title: "Check the highlighted fields",
+      description: "Fewest nights: Fewest nights is a whole number, from 1 to 60",
+      tone: "danger",
+    });
   });
 });
 

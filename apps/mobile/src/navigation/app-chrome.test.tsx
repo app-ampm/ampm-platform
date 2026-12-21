@@ -3,13 +3,14 @@ import { Text } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiProvider, CHAT_QUERY_KEY, ME_QUERY_KEY } from "@ampm/api-client";
-import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
+import type { MeResponse } from "@ampm/core";
 
 import { setAccessToken } from "@/lib/session";
 
 import { createTestQueryClient, ok, pendingFetch, renderWithApi, TEST_API_BASE } from "../test/api";
 import { act, fireEvent, screen, within } from "../test/render";
 import { AppChrome } from "./app-chrome";
+import { CLIENT, DEMO, SALES } from "./app-chrome.fixtures";
 
 // The chrome reads the path and moves between areas through the router; the window class says
 // whether the window is wide and the rail expanded. Variables named mock* may be read in jest.mock.
@@ -39,36 +40,6 @@ jest.mock("socket.io-client", () => ({ io: () => mockIo() }));
 jest.mock("./use-window-class", () => ({
   useWindowClass: () => mockWindow,
 }));
-
-function me(type: PrincipalType, roles: StaffRoleCode[], name: string): MeResponse {
-  return {
-    principal: {
-      type,
-      userId: "018f0000-0000-7000-8000-00000000cafe",
-      name,
-      email: null,
-      phone: null,
-      status: "active",
-      lastLoginAt: null,
-    },
-    roles,
-    customRoles: [],
-    customCapabilities: [],
-    memberships: [],
-    entitlements: {
-      modules: [],
-      readOnlyModules: [],
-      hotelReach: [],
-      financeReach: [],
-      requestTypes: { wedding: [], account: [] },
-    },
-    isDemo: false,
-  };
-}
-
-const SALES = me("staff", ["SM"], "Sameer Sales");
-const CLIENT = me("client", [], "Rhea Client");
-const DEMO = me("demo", [], "Dev Demo");
 
 /** What the screens under the chrome are told to keep clear of. */
 function InsetsProbe() {
@@ -116,13 +87,16 @@ describe("AppChrome for staff", () => {
     await renderChrome("/leads/018f0000-0000-7000-8000-0000000000a1", SALES);
     expect(screen.getByTestId("staff-rail")).toBeOnTheScreen();
     expect(screen.getByText("AMPM")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Leads & Clients" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Leads and clients" })).toBeSelected();
     // Sales holds no incidents key, so the Tasks area (the field notes) stays out of its rail.
-    expect(screen.queryByRole("button", { name: "Tasks & Operations" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Hotel enquiries" }));
+    expect(screen.queryByRole("button", { name: "Tasks and operations" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Enquiries" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
-    // The rail floats over the screens' left edge: they keep clear of it (44 + 16 + 232) and the top.
-    expect(screen.getByText("insets 24 292")).toBeOnTheScreen();
+    // The open area's pages are under it.
+    await fireEvent.press(screen.getByRole("button", { name: "Client accounts" }));
+    expect(mockDismissTo).toHaveBeenLastCalledWith("/leads/accounts");
+    // The menu lies over the screens' left edge: they keep clear of it (44 + 268) and the top.
+    expect(screen.getByText("insets 24 312")).toBeOnTheScreen();
   });
 
   it("names the person and their roles, and signs out", async () => {
@@ -138,18 +112,18 @@ describe("AppChrome for staff", () => {
     await renderChrome("/enquiries", SALES);
     expect(screen.getByText("A")).toBeOnTheScreen();
     expect(screen.queryByText("Sameer Sales")).toBeNull();
-    expect(screen.getByRole("button", { name: "Hotel enquiries" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Enquiries" })).toBeSelected();
     // Folded, the rail is 80 wide.
-    expect(screen.getByText("insets 24 140")).toBeOnTheScreen();
+    expect(screen.getByText("insets 24 124")).toBeOnTheScreen();
   });
 
   it("draws the rail's frame from the first paint, before /me answers", async () => {
     mockPathname = "/leads";
     await renderWithApi(chrome(), pendingFetch);
     expect(screen.getByTestId("staff-rail")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Leads & Clients" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Leads and clients" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
-    expect(screen.getByText("insets 24 292")).toBeOnTheScreen();
+    expect(screen.getByText("insets 24 312")).toBeOnTheScreen();
   });
 });
 
@@ -161,8 +135,8 @@ describe("AppChrome for a client", () => {
     await fireEvent.press(screen.getByRole("link", { name: "Home" }));
     await fireEvent.press(screen.getByRole("link", { name: "Account, Rhea Client" }));
     expect(mockDismissTo.mock.calls).toEqual([["/portal"], ["/account"]]);
-    // The bar floats over the screens' top edge: they keep clear of it (24 + 20 + 20 + 44) and the sides.
-    expect(screen.getByText("insets 108 44")).toBeOnTheScreen();
+    // The bar lies over the screens' top edge: they keep clear of it (24 + 40 + 10 + 48) and the sides.
+    expect(screen.getByText("insets 122 44")).toBeOnTheScreen();
   });
 
   it("draws the bar from the first paint, keeping the avatar's place until /me answers", async () => {
@@ -171,7 +145,7 @@ describe("AppChrome for a client", () => {
     expect(screen.getByTestId("client-top-nav")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Hotels" })).toBeSelected();
     expect(screen.queryByRole("link", { name: /^Account/ })).toBeNull();
-    expect(screen.getByText("insets 108 44")).toBeOnTheScreen();
+    expect(screen.getByText("insets 122 44")).toBeOnTheScreen();
   });
 
   it("waits for /me on the account, a route of both audiences", async () => {
@@ -181,20 +155,20 @@ describe("AppChrome for a client", () => {
     expect(screen.queryByTestId("staff-rail")).toBeNull();
   });
 
-  it("shows D4's five areas, More marked current on the account, locked ones tagged", async () => {
+  it("shows the five areas, More marked current on the account, locked ones said to be", async () => {
     await renderChrome("/account", CLIENT);
     const bar = within(screen.getByTestId("client-top-nav"));
     expect(bar.getByRole("link", { name: "More" })).toBeSelected();
     expect(bar.getByRole("link", { name: "More" })).toHaveProp("aria-current", "page");
     // The avatar opens the account too, but only one item says it is the current page.
     expect(bar.getByRole("link", { name: "Account, Rhea Client" })).not.toHaveProp("aria-current");
-    expect(within(bar.getByTestId("client-top-nav-wedding")).getByText("Locked")).toBeOnTheScreen();
+    expect(bar.getByRole("link", { name: "Wedding, Locked" })).toBeOnTheScreen();
   });
 
   it("gives a client the Chat pill with the conversations AMPM answered, and holds the chat socket", async () => {
     mockIo.mockClear();
     await renderChrome("/portal/chat", CLIENT, 2);
-    const chat = screen.getByRole("link", { name: "Chat, 2 waiting" });
+    const chat = screen.getByRole("link", { name: "Chat with AMPM, 2 waiting" });
     expect(chat).toBeSelected();
     expect(screen.getByRole("link", { name: "Home" })).not.toBeSelected();
     await fireEvent.press(chat);
@@ -217,11 +191,10 @@ describe("AppChrome for a client", () => {
     expect(screen.queryByRole("link", { name: /^Account/ })).toBeNull();
   });
 
-  it("explains a locked area with a toast instead of navigating", async () => {
+  it("opens the page that explains a locked area", async () => {
     await renderChrome("/portal", CLIENT);
-    await fireEvent.press(screen.getByRole("button", { name: "Approvals, Locked" }));
-    expect(await screen.findByText("Opens once AMPM is appointed")).toBeOnTheScreen();
-    expect(mockDismissTo).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("link", { name: "Approvals, Locked" }));
+    expect(mockDismissTo).toHaveBeenCalledWith("/portal/wedding");
   });
 });
 

@@ -30,11 +30,11 @@ function useReferenceSave(
   const update = useUpdateHotelReference(hotelId);
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the reference",
+      title: isAppError(error) ? error.message : "Could not save the wedding",
       tone: "danger",
     });
   const onSuccess = (): void => {
-    toast.show({ title: reference ? "Reference updated" : "Reference added", tone: "success" });
+    toast.show({ title: reference ? "Wedding updated" : "Wedding added", tone: "success" });
     onClose();
   };
   const save = (draft: ReferenceDraft): void => {
@@ -112,7 +112,7 @@ function ReferenceFields({ isNew, ...props }: FieldsProps & { readonly isNew: bo
       <ReferenceCountFields {...props} />
       <Input
         label="What clients read"
-        helpText="Shown on the hotel page once the couple's consent is on file and you show it"
+        helpText="Shows on the hotel’s page once the couple’s yes is on file and you choose to show it"
         value={props.draft.descriptionClient}
         onChangeText={(descriptionClient) => props.patch({ descriptionClient })}
         errorText={props.errors.descriptionClient}
@@ -121,9 +121,8 @@ function ReferenceFields({ isNew, ...props }: FieldsProps & { readonly isNew: bo
         testID="reference-description"
       />
       {isNew ? (
-        <Text variant="bodySmall" tone="muted">
-          The reference starts internal. Attach the couple's consent on its row to show it to
-          clients.
+        <Text tone="muted" className="text-md">
+          Only the team sees it at first. Add the couple’s consent on its row to show it to clients.
         </Text>
       ) : null}
     </Stack>
@@ -153,12 +152,12 @@ export function ReferenceEditSheet({ hotelId, open, reference, onClose }: Refere
     <Sheet
       open={open}
       onClose={onClose}
-      title={reference ? "Edit reference" : "New reference"}
+      title={reference ? "Edit this wedding" : "Add a past wedding"}
       size="full"
       testID="reference-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="reference-edit-submit">
-          {reference ? "Save changes" : "Add reference"}
+          {reference ? "Save" : "Add wedding"}
         </Button>
       }
     >

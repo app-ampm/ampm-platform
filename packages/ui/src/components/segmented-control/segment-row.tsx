@@ -40,7 +40,7 @@ function SegmentIndicator({ indicator, variant, testID }: IndicatorProps) {
   );
 }
 
-/** The segments, and the peacock pill that slides behind the selected one, measured in one row. */
+/** The segments, and the pill that slides behind the selected one, measured in one row. */
 export function SegmentRow({
   options,
   value,

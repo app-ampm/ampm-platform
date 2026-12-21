@@ -8,63 +8,95 @@ import {
   useSendAssistanceRequest,
 } from "@ampm/api-client";
 import { isAppError, type AssistanceRequestResponse, type ServiceKey } from "@ampm/core";
-import { useToast } from "@ampm/ui";
+import { useToast, type WeddingFunction } from "@ampm/ui";
 
 import {
+  DEFAULT_SERVICES,
   helpMeChooseMessage,
   othersSummary,
+  requestNeeds,
+  requestReady,
   serviceNames,
-  stepComplete,
   toAssistanceRequest,
+  toggleFunction,
   toggleHotel,
   toggleService,
-  type AssistanceWizardState,
-  type RequestStep,
+  type AssistanceRequestState,
+  type KnownRequest,
   type RequestTarget,
 } from "./assistance-request.form";
-import { formErrors, type FormErrors, type NewRequestDraft } from "./new-request.form";
+import {
+  EMPTY_REQUEST_DRAFT,
+  formErrors,
+  type FormErrors,
+  type NewRequestDraft,
+} from "./new-request.form";
 
-export interface AssistanceWizard {
-  readonly state: AssistanceWizardState;
+export interface AssistanceRequestForm {
+  readonly state: AssistanceRequestState;
   /** The typed request (the state's own), so the shared field groups can read it. */
   readonly draft: NewRequestDraft;
-  readonly step: RequestStep;
-  readonly goTo: (step: RequestStep) => void;
   readonly setTarget: (target: RequestTarget) => void;
   readonly toggleHotel: (hotelId: string) => void;
   readonly toggleService: (key: ServiceKey) => void;
+  readonly toggleFunction: (key: WeddingFunction) => void;
   readonly update: <K extends keyof NewRequestDraft>(key: K, value: NewRequestDraft[K]) => void;
   readonly errors: FormErrors;
-  /** Whether this step is complete, so Next (or Send, on the review) may go on. */
-  readonly canContinue: boolean;
+  readonly canSend: boolean;
+  /** What is still missing, in a sentence; null when nothing is. */
+  readonly needs: string | null;
   readonly send: () => void;
-  /** Save the request for the chosen hotels as drafts; help choosing has nothing to save. */
-  readonly saveDraft: () => void;
+  /** Save the request for the chosen hotels as drafts; undefined for help choosing, with nothing to save. */
+  readonly saveDraft: (() => void) | undefined;
   readonly isSending: boolean;
   readonly isSaving: boolean;
-  /** The request could not reach the server; the wizard keeps what was entered for another try. */
+  /** The request could not reach the server; the page keeps what was entered for another try. */
   readonly isOffline: boolean;
   readonly errorText: string | undefined;
 }
 
-function useWizardState(initial: AssistanceWizardState) {
-  const [state, setState] = useState(initial);
-  const [step, goTo] = useState<RequestStep>(0);
-  const patch = (next: Partial<AssistanceWizardState>) => setState((s) => ({ ...s, ...next }));
+/** What the page starts from: who it is for, and a saved draft's own words when it finishes one. */
+export type RequestStart = Pick<AssistanceRequestState, "target"> &
+  Partial<Omit<AssistanceRequestState, "target">>;
+
+/**
+ * What has been entered, over what AMPM already knows: a known value shows until the person changes that
+ * one field, so facts that arrive late never overwrite what was typed.
+ */
+function useRequestState(start: RequestStart, known: KnownRequest) {
+  const [entered, setEntered] = useState<{
+    readonly target: RequestTarget;
+    readonly services: readonly ServiceKey[];
+    readonly functions: readonly WeddingFunction[] | undefined;
+    readonly draft: Partial<NewRequestDraft>;
+  }>({
+    target: start.target,
+    services: start.services ?? DEFAULT_SERVICES,
+    functions: start.functions,
+    draft: start.draft ?? {},
+  });
+  const state: AssistanceRequestState = {
+    ...entered,
+    functions: entered.functions ?? known.functions,
+    draft: { ...EMPTY_REQUEST_DRAFT, ...known.draft, ...entered.draft },
+  };
   return {
     state,
-    step,
-    goTo,
-    setTarget: (target: RequestTarget) => patch({ target }),
+    setTarget: (target: RequestTarget) => setEntered((now) => ({ ...now, target })),
     toggleHotel: (hotelId: string) =>
-      setState((s) => {
-        const ids = s.target.kind === "hotels" ? s.target.hotelIds : [];
-        return { ...s, target: { kind: "hotels", hotelIds: toggleHotel(ids, hotelId) } };
+      setEntered((now) => {
+        const ids = now.target.kind === "hotels" ? now.target.hotelIds : [];
+        return { ...now, target: { kind: "hotels", hotelIds: toggleHotel(ids, hotelId) } };
       }),
     toggleService: (key: ServiceKey) =>
-      setState((s) => ({ ...s, services: toggleService(s.services, key) })),
+      setEntered((now) => ({ ...now, services: toggleService(now.services, key) })),
+    toggleFunction: (key: WeddingFunction) =>
+      setEntered((now) => ({
+        ...now,
+        functions: toggleFunction(now.functions ?? known.functions, key),
+      })),
     update: <K extends keyof NewRequestDraft>(key: K, value: NewRequestDraft[K]) =>
-      setState((s) => ({ ...s, draft: { ...s.draft, [key]: value } })),
+      setEntered((now) => ({ ...now, draft: { ...now.draft, [key]: value } })),
   };
 }
 
@@ -74,25 +106,25 @@ function useAfterRequest() {
   const toast = useToast();
   return (result: AssistanceRequestResponse, asDraft: boolean): void => {
     if (result.kind === "routed_to_sales") {
-      toast.show({ title: "We've passed your request to our team", tone: "success" });
+      toast.show({ title: "We’ve told our team", tone: "success" });
       router.back();
       return;
     }
     if (asDraft) {
-      toast.show({ title: "Saved as a draft", description: "Finish it from your requests." });
+      toast.show({ title: "Saved as a draft", description: "Finish it from your enquiries." });
       router.replace("/portal/requests");
       return;
     }
     const [first] = result.items;
     const description = othersSummary(result.items.length) ?? undefined;
-    toast.show({ title: "Your request has been sent", description, tone: "success" });
+    toast.show({ title: "Your enquiry has been sent", description, tone: "success" });
     if (first)
       router.replace({ pathname: "/portal/requests/[id]", params: { id: first.enquiry.id } });
   };
 }
 
 /** Help choosing: a chat with the Hotel team about the destination, its first message the request. */
-function useHelpMeChoose(state: AssistanceWizardState) {
+function useHelpMeChoose(state: AssistanceRequestState) {
   const router = useRouter();
   const open = useOpenConversation();
   const destinationId = state.target.kind === "choose" ? (state.target.destinationId ?? "") : "";
@@ -115,38 +147,47 @@ function useHelpMeChoose(state: AssistanceWizardState) {
 }
 
 /**
- * The CP-07 wizard's state and its writes (W5 slice 5c, D-227): the four steps, sending the request
- * (one enquiry per hotel) or saving it as drafts, and "help me choose" opening a chat instead.
+ * The ask page's state and its writes (CP-07, D-227): sending the request (one enquiry per hotel) or
+ * saving it as drafts, and "help me choose" opening a chat instead.
  */
-export function useAssistanceRequest(initial: AssistanceWizardState): AssistanceWizard {
-  const wizard = useWizardState(initial);
+export function useAssistanceRequest(
+  start: RequestStart,
+  known: KnownRequest,
+): AssistanceRequestForm {
+  const form = useRequestState(start, known);
+  const { state } = form;
   const toast = useToast();
   const request = useSendAssistanceRequest();
-  const choose = useHelpMeChoose(wizard.state);
+  const choose = useHelpMeChoose(state);
   const after = useAfterRequest();
   const write = (asDraft: boolean): void => {
-    const body = toAssistanceRequest(wizard.state, asDraft);
+    const body = toAssistanceRequest(state, asDraft);
     if (!body || request.isPending) return;
     request.mutate(body, {
       onSuccess: (result) => after(result, asDraft),
-      onError: () => toast.show({ title: "Could not send your request", tone: "danger" }),
+      onError: () =>
+        toast.show({ title: "We couldn’t send your enquiry. Try again.", tone: "danger" }),
     });
   };
-  const failed = request.error ?? choose.mutation.error;
-  const failure = failed && isAppError(failed) ? failed : null;
-  const isOffline = failure?.code === "network_error";
-  const isChoosing = wizard.state.target.kind === "choose";
+  const isChoosing = state.target.kind === "choose";
   return {
-    ...wizard,
-    draft: wizard.state.draft,
-    errors: formErrors(wizard.state.draft),
-    canContinue: stepComplete(wizard.step, wizard.state),
+    ...form,
+    ...failureOf(request.error ?? choose.mutation.error),
+    draft: state.draft,
+    errors: formErrors(state.draft),
+    canSend: requestReady(state),
+    needs: requestNeeds(state),
     send: () => (isChoosing ? choose.run() : write(false)),
-    saveDraft: () => write(true),
+    saveDraft: isChoosing ? undefined : () => write(true),
     isSending:
       (request.isPending && request.variables?.asDraft !== true) || choose.mutation.isPending,
     isSaving: request.isPending && request.variables?.asDraft === true,
-    isOffline,
-    errorText: failure && !isOffline ? failure.message : undefined,
   };
+}
+
+/** Why the last send failed: no connection, or the API's own words. */
+function failureOf(error: Error | null): Pick<AssistanceRequestForm, "isOffline" | "errorText"> {
+  const failure = error && isAppError(error) ? error : null;
+  const isOffline = failure?.code === "network_error";
+  return { isOffline, errorText: failure && !isOffline ? failure.message : undefined };
 }

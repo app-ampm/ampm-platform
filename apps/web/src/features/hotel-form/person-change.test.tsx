@@ -111,9 +111,9 @@ describe("7.5 withdrawn on the status page across a new code", () => {
     const none = statusSite(SUBMITTED, {}, "none");
     await page.rerender(askingForCode(none));
     await page.rerender(signedInAs(none, { ...ME, photoPermission: "none" }));
-    expect(page.host.textContent).toContain("Showing your hotel's photographs");
+    expect(page.host.textContent).toContain("Showing your hotel’s photographs");
     await page.rerender(askingForCode(none));
     await page.rerender(signedInAs(none, { ...SOMEONE_ELSE, photoPermission: "none" }));
-    expect(page.host.textContent).not.toContain("Showing your hotel's photographs");
+    expect(page.host.textContent).not.toContain("Showing your hotel’s photographs");
   });
 });

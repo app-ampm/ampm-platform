@@ -3,9 +3,12 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
+import { buttonStyles, cn } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
+
 import { MobileMenuPanel } from "./mobile-menu-panel";
 import { SITE_COPY } from "./site-copy";
-import { roundButtonStyles } from "./site.styles";
+import { paperPillRingStyles } from "./site.styles";
 
 const MENU_ID = "site-menu";
 
@@ -21,9 +24,9 @@ function useIsClient(): boolean {
 }
 
 /**
- * The phone bar's MENU button (W8) and the full-screen menu it opens. The panel is portalled to
- * <body>: the bar's glass blur would otherwise become the containing block of a fixed panel and trap
- * it inside the pill. Closing it, by CLOSE, Escape or a link, puts focus back on MENU.
+ * The phone bar's round menu button and the full-screen menu it opens. The panel is portalled to <body>,
+ * so it covers the page whatever stacking the bar has. Closing it, by its button, Escape or a link, puts
+ * focus back on the menu button.
  */
 export function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,13 +42,17 @@ export function MobileMenu() {
       <button
         ref={triggerRef}
         type="button"
+        aria-label={SITE_COPY.openMenu}
         aria-expanded={isOpen}
         aria-controls={MENU_ID}
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
-        className={roundButtonStyles}
+        className={cn(
+          buttonStyles({ variant: "paper", size: "sm", iconOnly: true }),
+          paperPillRingStyles,
+        )}
       >
-        {SITE_COPY.menu}
+        <SiteIcon name="menu" className="text-primary" />
       </button>
       {isClient
         ? createPortal(

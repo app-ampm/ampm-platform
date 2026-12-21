@@ -10,7 +10,7 @@ import type { SavedNoteEditor } from "./use-saved-hotel-controls";
 const NOTE_MAX = 1000;
 
 export interface SavedHotelNoteSheetProps {
-  /** The shortlist's entries, to find the one being edited. */
+  /** The saved hotels, to find the one being edited. */
   readonly entries: readonly SavedHotelView[];
   /** Which entry's sheet is open (or closing), held by the screen. */
   readonly editor: SavedNoteEditor;
@@ -18,8 +18,7 @@ export interface SavedHotelNoteSheetProps {
 
 /**
  * The note editor for a saved hotel (B15): the shared sheet wired to this hotel's save-note mutation. The
- * screen renders one for the whole shortlist, outside the phone list and the desktop grid; nothing renders
- * before an entry is picked or once it has left the shortlist.
+ * screen renders one for the whole list; nothing renders before an entry is picked or once it has left.
  */
 export function SavedHotelNoteSheet({ entries, editor }: SavedHotelNoteSheetProps) {
   const entry = entries.find((item) => item.id === editor.entryId);
@@ -50,7 +49,7 @@ function EntryNoteSheet({ entry, open, onClose }: EntryNoteSheetProps) {
     <NoteEditorSheet
       open={open}
       onClose={onClose}
-      title={`Note · ${hotel.name}`}
+      title={`Your note on ${hotel.name}`}
       initialNote={entry.note}
       onSave={save}
       saving={update.isPending}

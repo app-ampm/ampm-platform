@@ -6,7 +6,7 @@ import { useCapabilities } from "@ampm/api-client";
 import type { CapabilityView } from "@ampm/core";
 import { Button, Checkbox, Icon, Row, Skeleton, Stack, Text } from "@ampm/ui";
 
-import { capabilityGroups, type CapabilityGroup } from "./roles.format";
+import { capabilityGroups, capabilityTitle, scopeNote, type CapabilityGroup } from "./roles.format";
 
 interface ModuleSectionProps {
   readonly group: CapabilityGroup;
@@ -16,7 +16,7 @@ interface ModuleSectionProps {
   readonly onToggleCapability: (id: string) => void;
 }
 
-/** One module: a tappable header with its selected count, revealing its capabilities when expanded. */
+/** One part of AMPM: press it to see its boxes; it says how many are ticked while folded. */
 function ModuleSection({
   group,
   selected,
@@ -33,14 +33,14 @@ function ModuleSection({
         // `aria-expanded` is written on web (react-native-web drops `accessibilityState`) and React
         // Native maps it to the native expanded state, as nav-rail-item.tsx does for the same reason.
         aria-expanded={expanded}
-        accessibilityLabel={`${group.label}, ${count} of ${group.capabilities.length} selected`}
+        accessibilityLabel={`${group.label}, ${count} of ${group.capabilities.length} chosen`}
         testID={`capability-module-${group.module}`}
       >
         <Row gap={2} justify="between" className="min-h-touch">
           <Text variant="subheading">{group.label}</Text>
           <Row gap={2}>
             <Text variant="bodySmall" tone="muted">
-              {count}/{group.capabilities.length}
+              {count > 0 ? `${count} chosen` : "None"}
             </Text>
             <Icon name={expanded ? "chevron-up" : "chevron-down"} size="sm" tone="muted" />
           </Row>
@@ -51,7 +51,8 @@ function ModuleSection({
           {group.capabilities.map((capability) => (
             <Checkbox
               key={capability.id}
-              label={capability.label}
+              label={capabilityTitle(capability)}
+              description={scopeNote(capability.scope)}
               checked={selected.has(capability.id)}
               onCheckedChange={() => onToggleCapability(capability.id)}
               testID={`capability-${capability.id}`}
@@ -78,10 +79,10 @@ function PickerBody({ capabilities, value, onChange }: PickerBodyProps) {
     return (
       <Stack gap={2}>
         <Text variant="bodySmall" tone="muted">
-          Could not load the capabilities.
+          We couldn’t load what a role can open.
         </Text>
-        <Button variant="ghost" size="sm" onPress={() => void capabilities.refetch()}>
-          Retry
+        <Button variant="secondary" size="sm" onPress={() => void capabilities.refetch()}>
+          Try again
         </Button>
       </Stack>
     );
@@ -118,10 +119,9 @@ export interface CapabilityPickerProps {
 }
 
 /**
- * A multi-select of the capability pick-list (`GET /admin/capabilities`), grouped by module and
- * collapsed by default — the 600+ grantable capabilities are unmanageable as one flat list, and each
- * module header shows how many of its capabilities the role holds. Selection is controlled by the
- * parent (the role editor's draft).
+ * What a role can open, to choose from (`GET /admin/capabilities`): folded away by the part of AMPM,
+ * because there are more than 600 of them, with how many are chosen beside each part. The parent holds
+ * the choice.
  *
  *   <CapabilityPicker value={draft.capabilityIds} onChange={(ids) => set({ capabilityIds: ids })} />
  */

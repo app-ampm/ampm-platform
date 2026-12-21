@@ -137,7 +137,7 @@ export function VenueLayoutsPanel({ draft, patch, showErrors }: VenueFieldsProps
   return (
     <ProfileSection
       title="Other layouts"
-      description={`Beside seated, theatre and floating: up to ${VENUE_OTHER_LAYOUTS_MAX}, such as classroom or U-shape.`}
+      description={`Besides seated, theatre and floating. Up to ${VENUE_OTHER_LAYOUTS_MAX}, such as classroom or U-shape.`}
       testID="venue-layouts"
     >
       {rows.length === 0 ? (

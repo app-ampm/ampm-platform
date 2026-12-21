@@ -13,21 +13,18 @@ import {
 } from "./stat.styles";
 
 export interface StatProps extends Omit<ViewProps, "children"> {
-  /** The eyebrow over the number: "Live weddings", "Hotel discovery". */
+  /** The line over the number: "Live weddings", "Hotel discovery". */
   readonly label: string;
   /** The number, already formatted for the reader ("18", "₹46.8L", "8 / 10"). */
   readonly value: string | number;
-  /** What the number means or until when: "days left · until 5 Dec". */
+  /** What the number means or until when: "days left, until 5 Dec". */
   readonly caption?: string | undefined;
-  /** primary (default) for counts, brand for countdowns, highlight for done or ready totals. */
+  /** primary (default) for counts, accent for countdowns, highlight for done or ready totals. */
   readonly tone?: StatTone | undefined;
-  /** md 44 (default) for KPI cards, lg 64 for countdowns. */
+  /** md 44 (default) for counts, lg 64 and up for countdowns. */
   readonly size?: StatSize | undefined;
   readonly align?: StatAlign | undefined;
-  /**
-   * The label and caption: muted (default) on midnight and base glass, body on peacock glass (muted is
-   * under 4.5:1 there), brand on gold glass.
-   */
+  /** The label and caption: muted (default) or body. */
   readonly detailTone?: StatDetailTone | undefined;
   /** Defaults to "label: value caption", read as one phrase. */
   readonly accessibilityLabel?: string | undefined;
@@ -36,18 +33,15 @@ export interface StatProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * A KPI or a countdown: eyebrow label, a big Gilda Display number and a caption. Screen readers meet
+ * A KPI or a countdown: a label, a big Rozha One number and a caption. Screen readers meet
  * it as one phrase ("Live weddings: 18 3 with functions this week"), not as a heading. It draws no
- * surface of its own: put it in a Card or a GlassPanel.
+ * surface of its own: put it in a Card, whose tone inks it.
  *
  *   <Stat label="Live weddings" value={18} caption="3 with functions this week" />
- *   <Stat label="Wedding" value={98} caption="days to go" tone="brand" size="lg" />
- *   <GlassPanel recipe="gold" className="p-5">
- *     <Stat label="Availability requests" value={7} caption="2 past response time" detailTone="brand" />
- *   </GlassPanel>
- *   <GlassPanel recipe="peacock" className="p-5">
- *     <Stat label="Hotel discovery" value={18} caption="days left · until 5 Dec" detailTone="body" />
- *   </GlassPanel>
+ *   <Stat label="Wedding" value={98} caption="days to go" tone="accent" size="lg" />
+ *   <Card tone="gold">
+ *     <Stat label="Availability requests" value={7} caption="2 past response time" />
+ *   </Card>
  */
 export function Stat({
   label,

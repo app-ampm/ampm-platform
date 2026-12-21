@@ -17,7 +17,7 @@ import {
   type Route,
   type SentRequest,
 } from "./consultancy-admin.test-utils";
-import { MilestonesSection } from "./enquiry-progress";
+import { MilestonesSection } from "./milestones-section";
 
 jest.mock("@ampm/ui", () => ({
   ...jest.requireActual<typeof UiModule>("@ampm/ui"),

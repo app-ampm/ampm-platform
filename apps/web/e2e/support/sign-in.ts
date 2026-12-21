@@ -26,8 +26,8 @@ export async function fillDetails(page: Page, person: FormPerson): Promise<void>
   await page.getByLabel("Designation").selectOption("Other");
   await page.getByLabel("Your designation").fill(person.designation);
   await page.getByLabel("Mobile number").fill(person.mobile);
-  // The native checkbox is hidden for sight; a person ticks it by its row, as here.
-  await page.getByText("I have read the privacy notice and accept it").click();
+  // The native checkbox, unseen, lies over its whole row (#223), so a person's tap on the row lands on it.
+  await page.getByLabel("I have read the privacy notice and accept it").click();
   await expect(page.getByLabel("I have read the privacy notice and accept it")).toBeChecked();
 }
 

@@ -7,19 +7,19 @@ import { isAppError, type HotelDocumentView, type RateCardView } from "@ampm/cor
 import {
   Button,
   Callout,
+  Columns,
   ConfirmSheet,
   EmptyState,
   QueryErrorState,
   Screen,
   Skeleton,
-  SplitPane,
   Stack,
   useToast,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { DocumentGroups, type DocumentGroupsProps } from "./document-groups";
+import { DocumentLibrary, type DocumentLibraryProps } from "./document-library";
 import { DocumentUploadSheet } from "./document-upload-sheet";
 import { DocumentsGuidePanel } from "./documents-guide-panel";
 import { deleteDocumentWarning, fbCardPrefill } from "./hotel-documents.format";
@@ -53,10 +53,10 @@ function useDocumentDelete(hotelId: string) {
   const confirm = (): void => {
     if (!deleting || remove.isPending) return;
     remove.mutate(deleting.id, {
-      onSuccess: () => toast.show({ title: `${deleting.title} deleted`, tone: "success" }),
+      onSuccess: () => toast.show({ title: `${deleting.title} was deleted`, tone: "success" }),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not delete the document",
+          title: isAppError(error) ? error.message : "Could not delete the file",
           tone: "danger",
         }),
       onSettled: () => setDeleting(null),
@@ -75,14 +75,14 @@ function useFbCard() {
 
 function DocumentsLoading() {
   return (
-    <Stack gap={4} testID="documents-loading">
-      <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-24 w-full" />
+    <Stack gap={4.5} testID="documents-loading">
+      <Skeleton className="h-10 w-full rounded-full" />
+      <Skeleton className="h-64 w-full rounded-2xl" />
     </Stack>
   );
 }
 
-interface BodyProps extends Omit<DocumentGroupsProps, "documents"> {
+interface BodyProps extends Omit<DocumentLibraryProps, "documents"> {
   readonly documents: UseQueryResult<HotelDocumentView[]>;
 }
 
@@ -97,13 +97,12 @@ function DocumentsBody({ documents, ...groups }: BodyProps) {
         onRetry={() => void documents.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to see this hotel's documents",
+          title: "Sign in to open this hotel’s files",
           description: "Your session has ended. Sign in again to continue.",
         }}
         notFound={{
-          title: "No documents to show",
-          description:
-            "This hotel may have been removed, or its documents are not open to your role.",
+          title: "No files to show",
+          description: "This hotel may have been removed, or your role can’t open its files.",
         }}
       />
     );
@@ -111,21 +110,20 @@ function DocumentsBody({ documents, ...groups }: BodyProps) {
   if (documents.data.length === 0) {
     return (
       <EmptyState
-        icon="file"
-        title="No documents yet"
+        title="No files yet"
         description={
           groups.permissions.canUpload
-            ? "Upload the hotel's fact sheet, menus and floor plans to keep them with its record."
-            : "Nobody has uploaded this hotel's fact sheet, menus or floor plans yet."
+            ? "Upload the hotel’s fact sheet, menus and floor plans to keep them here."
+            : "No one has uploaded this hotel’s fact sheet, menus or floor plans yet."
         }
         testID="documents-empty"
       />
     );
   }
-  return <DocumentGroups documents={documents.data} {...groups} />;
+  return <DocumentLibrary documents={documents.data} {...groups} />;
 }
 
-/** Where a menu's draft F&B card went, with the way there (the Rate cards tab, in place). */
+/** Where a menu's draft F&B card went, with the way there (the Rates tab, in place). */
 function StartedCardCallout({
   card,
   hotelId,
@@ -139,16 +137,16 @@ function StartedCardCallout({
   return (
     <Callout
       kind="success"
-      title="Draft F&B card started"
-      action={{ label: "Open rate cards", onPress: openRates }}
+      title="Its season is started"
+      action={{ label: "Open the rates", onPress: openRates }}
       testID="documents-card-started"
     >
-      {`${card.name} is a draft on the Rate cards tab. Add its prices there: nothing reaches clients until the card is verified.`}
+      {`${card.name} is on the Rates tab. Add its prices there. Clients see none of it until it is marked as checked.`}
     </Callout>
   );
 }
 
-/** The confirm before a document goes, saying that every version goes with it (gold outline, no red). */
+/** The confirm before a document goes, saying that every version goes with it . */
 function DocumentDeleteConfirm({
   removal,
 }: {
@@ -159,9 +157,9 @@ function DocumentDeleteConfirm({
     <ConfirmSheet
       open={document !== null}
       onClose={() => removal.setDeleting(null)}
-      title={document ? `Delete ${document.title}?` : "Delete document?"}
+      title={document ? `Delete ${document.title}?` : "Delete this file?"}
       description={document ? deleteDocumentWarning(document) : ""}
-      confirmLabel="Delete document"
+      confirmLabel="Delete it"
       destructive
       loading={removal.pending}
       onConfirm={removal.confirm}
@@ -176,10 +174,10 @@ export interface HotelDocumentsScreenProps {
 }
 
 /**
- * The staff hotel record's Documents tab (D-187 §6): the hotel's fact sheets, menus, floor plans and
+ * The staff hotel record's Files tab (D-187 §6): the hotel's fact sheets, menus, floor plans and
  * other files by type, each with its earlier versions, opened through 15-minute links. The Hotel team
  * and the Super Admin upload (the screen's gold action), replace and delete; on a menu they start a
- * draft F&B rate card. Read by SA, SM, HT and PM; every action is hidden without its grant (D-164) and
+ * draft season of food and drink rates. Read by SA, SM, HT and PM; every action is hidden without its grant (D-164) and
  * gated server-side. From 1024 the library sits beside T5's side column (what each type takes).
  *
  *   <HotelDocumentsScreen hotelId={id} tabBar={<AppTabBar />} />
@@ -197,12 +195,8 @@ export function HotelDocumentsScreen({ hotelId, tabBar }: HotelDocumentsScreenPr
       tabBar={tabBar}
       header={<DocumentsHeader hotelId={hotelId} onUpload={onUpload} />}
     >
-      <SplitPane
-        sideWidth="sm"
-        side={<DocumentsGuidePanel count={documents.data?.length} />}
-        testID="documents-split"
-      >
-        <Stack gap={6}>
+      <Columns ratios={[2.2, 1]} gap={4.5} align="start" testID="documents-split">
+        <Stack key="main" gap={4.5}>
           {card.started ? <StartedCardCallout card={card.started} hotelId={hotelId} /> : null}
           <DocumentsBody
             hotelId={hotelId}
@@ -213,13 +207,14 @@ export function HotelDocumentsScreen({ hotelId, tabBar }: HotelDocumentsScreenPr
             onStartCard={card.start}
           />
         </Stack>
-      </SplitPane>
+        <DocumentsGuidePanel key="side" count={documents.data?.length} />
+      </Columns>
       <DocumentSheets hotelId={hotelId} upload={upload} removal={removal} card={card} />
     </Screen>
   );
 }
 
-/** The record's header on its Documents tab, with the screen's one gold action for a role that uploads. */
+/** The record's header on its Files tab, with the screen's one gold action for a role that uploads. */
 function DocumentsHeader({
   hotelId,
   onUpload,
@@ -231,7 +226,7 @@ function DocumentsHeader({
   const hotel = useStaffHotel(hotelId);
   const upload = onUpload ? (
     <Button variant="primary" size="sm" icon="upload" onPress={onUpload} testID="documents-upload">
-      Upload document
+      Upload
     </Button>
   ) : undefined;
   return (

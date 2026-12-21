@@ -1,12 +1,12 @@
 import { env } from "@/env";
 
-/** A page of the site in the top navigation, the phone menu and the phone footer. */
+/** A page of the site in the top navigation, the phone menu and the footer. */
 export interface SiteNavLink {
   readonly href: string;
   readonly label: string;
 }
 
-/** The five pages of the top navigation, in the mock's order (W1). */
+/** The five pages of the top navigation, in the boards' order. */
 export const SITE_NAV_LINKS: readonly SiteNavLink[] = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/destinations", label: "Destinations" },
@@ -19,7 +19,7 @@ export const SITE_NAV_LINKS: readonly SiteNavLink[] = [
 export const DEMO_HREF = "/contact?type=demo";
 /** The contact page's enquiry form (PUB-06). */
 export const ENQUIRY_HREF = "/contact";
-/** The chat pill's destination: there is no chat service yet, so it opens the contact page. */
+/** Where "message AMPM" leads: there is no live chat on the site, so it opens the contact page. */
 export const CHAT_HREF = "/contact#chat";
 /**
  * The privacy notice, the terms of use and the refund page: their own pages, showing the version the

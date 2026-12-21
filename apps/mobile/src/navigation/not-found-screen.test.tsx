@@ -17,7 +17,7 @@ describe("NotFoundScreen", () => {
     mockRouter.canGoBack = () => false;
   });
 
-  it("says the page isn't here, in Peacock Night's words rather than a router's", async () => {
+  it("says the page isn't here, in AMPM's words rather than a router's", async () => {
     await renderWithProviders(<NotFoundScreen />);
     expect(screen.getByRole("header", { name: NOT_FOUND_COPY.title })).toBeOnTheScreen();
     expect(screen.getByText(NOT_FOUND_COPY.stateTitle)).toBeOnTheScreen();

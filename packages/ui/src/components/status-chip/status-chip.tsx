@@ -1,10 +1,10 @@
 import { View, type ViewProps } from "react-native";
 
 import { cn } from "../../lib/cn";
-import { Icon, type IconName, type IconTone } from "../icon";
+import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
-  chipDotStyles,
+  chipInk,
   chipStyles,
   chipTextStyles,
   type ChipSize,
@@ -12,53 +12,49 @@ import {
 } from "./status-chip.styles";
 
 export interface StatusChipProps extends Omit<ViewProps, "children"> {
-  /** Always a word, never a colour alone (wireframes: status chips carry text labels). */
+  /** Always a word, never a colour alone. Sentence case: "Checked 2 Nov". */
   readonly label: string;
   /**
-   * The treatment (docs/design/peacock-night.md §8): `success` verified or done, `info` indicative
-   * or submitted, `warning` waiting on someone else, `danger` needs you, `neutral` stale or closed,
+   * The treatment (docs/design/festival-night.md §6): `success` settled or done, `warning` waiting on
+   * someone else, `danger` needs you, late or blocked, `neutral` old or closed, `info` a plain fact,
    * `brand` a highlight such as "5-star".
    */
   readonly tone?: StatusTone | undefined;
   readonly size?: ChipSize | undefined;
-  /** A leading 6px dot in the label's colour: "● Verified 2 Nov". */
-  readonly dot?: boolean | undefined;
-  readonly icon?: IconName | undefined;
+  /** Replaces the tone's own icon; `null` leaves it out where a row of chips would repeat it. */
+  readonly icon?: IconName | null | undefined;
   readonly className?: string;
 }
 
-/**
- * The icon tone that matches each label (icons take their colour in JavaScript, from the tokens).
- * Neutral's pearl 62% has no opaque token; the nearest is muted, pearl 58%.
- */
-const ICON_TONE: Record<StatusTone, IconTone> = {
-  success: "onHighlight",
-  info: "primary",
-  warning: "brand",
-  danger: "onBrand",
-  neutral: "muted",
-  brand: "primary",
+/** The icon a tone takes when the caller names none; a plain fact has one only when one fits. */
+const TONE_ICON: Readonly<Record<StatusTone, IconName | null>> = {
+  success: "check",
+  warning: "clock",
+  danger: "alert-triangle",
+  neutral: "history",
+  info: null,
+  brand: null,
 };
 
 /**
- * A status as a labelled pill. Screen readers read the label (one element, role text); the treatment
- * only underlines it.
+ * A status as a labelled pill with its icon. Screen readers read the label (one element, role text); the
+ * colour only underlines it.
  *
- *   <StatusChip label="Verified 2 Nov" tone="success" dot />
- *   <StatusChip label="Awaiting hotel" tone="warning" size="sm" />
+ *   <StatusChip label="Holds 420" tone="success" />
+ *   <StatusChip label="Asked hotel" tone="warning" />
  *   <StatusChip label="5-star" tone="brand" icon="star" />
  */
 export function StatusChip({
   label,
   tone = "neutral",
   size = "md",
-  dot = false,
   icon,
   className,
   testID,
   accessibilityLabel,
   ...rest
 }: StatusChipProps) {
+  const glyph = icon === undefined ? TONE_ICON[tone] : icon;
   return (
     <View
       accessible
@@ -68,16 +64,12 @@ export function StatusChip({
       testID={testID}
       {...rest}
     >
-      {dot ? (
-        <View className={chipDotStyles({ tone })} testID={testID ? `${testID}-dot` : undefined} />
-      ) : null}
-      {icon ? <Icon name={icon} size="sm" tone={ICON_TONE[tone]} /> : null}
+      {glyph ? <Icon name={glyph} size="xs" tone="inherit" className={chipInk[tone]} /> : null}
       <Text
         variant="caption"
-        weight="bold"
         tone="inherit"
         numberOfLines={1}
-        className={chipTextStyles({ tone })}
+        className={cn(chipTextStyles({ tone }), "shrink")}
       >
         {label}
       </Text>

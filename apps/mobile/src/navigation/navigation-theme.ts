@@ -4,7 +4,7 @@ import { colors } from "@ampm/tokens";
 import type { ResolvedTheme } from "@ampm/ui";
 
 /**
- * React Navigation's theme in Peacock Night. Without one the navigator falls back to its light
+ * React Navigation's theme in Festival Night. Without one the navigator falls back to its light
  * default, and every screen's container (React Navigation's `Background`) paints `rgb(242, 242, 242)`
  * under the screen: on the web it showed as a white flash whenever a screen had not drawn yet.
  * `background` is what that container paints: the midnight surface on native, `transparent` on the

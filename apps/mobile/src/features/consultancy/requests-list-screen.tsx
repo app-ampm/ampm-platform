@@ -1,115 +1,144 @@
-import { useCallback, type ReactNode } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import type { ReactNode } from "react";
+import { useRouter } from "expo-router";
 
 import { useHotelEnquiries } from "@ampm/api-client";
-import { Card, EmptyState, LoadMore, Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
+import type { HotelEnquiryClientView } from "@ampm/core";
+import {
+  Button,
+  EmptyState,
+  LoadMore,
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Stack,
+  Text,
+} from "@ampm/ui";
 
-import { EnquiryDetailLoading } from "./enquiry-detail-loading";
-import { RequestRow } from "./request-row";
-import { RequestsSplit } from "./requests-split";
-import { RequestsStates } from "./requests-states";
+import { DiscoveryTabs } from "@/navigation/discovery-tabs";
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { EnquiryPaperCard, EnquiryRow } from "./enquiry-card";
+import { isSettled } from "./enquiry.format";
 
 type Enquiries = ReturnType<typeof useHotelEnquiries>;
 
-/**
- * CP: the client's hotel-assistance requests (D8 "Enquiries"). On a phone and a tablet, each a row on
- * one glass panel; tap one to see its progress. From 1024 D8 sets the list beside an open enquiry, and
- * the open enquiry is a route: once the list has loaded, this page is replaced by the most recent
- * enquiry's (the API lists the newest first), whose one tree keeps what the client has under way
- * across 1024. A top-level screen: the app's route supplies the tab bar.
- */
-export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const isSplit = useLayoutAt("lg");
-  const enquiries = useHotelEnquiries();
-  useOpenNewestBesideList(isSplit, enquiries.items[0]?.id);
-  if (isSplit) return <RequestsSplitPage tabBar={tabBar} enquiries={enquiries} />;
-  return <RequestsPage tabBar={tabBar} enquiries={enquiries} />;
-}
-
-/**
- * From 1024, opens the most recent enquiry at its own address in place of this page (no history
- * entry), so the address names what is open and a refresh reopens it. Only while this page is focused,
- * so a list left under a pushed enquiry never redirects the screen above it when the window widens.
- */
-function useOpenNewestBesideList(isSplit: boolean, newestId: string | undefined): void {
+/** On a phone, the way to a new one from the list; a desk has the hotel pages beside it. */
+function NewEnquiry() {
   const router = useRouter();
-  useFocusEffect(
-    useCallback(() => {
-      if (isSplit && newestId) router.replace(`/portal/requests/${newestId}`);
-    }, [isSplit, newestId, router]),
-  );
-}
-
-/** D8 before an enquiry opens: the list panel, and beside it the enquiry's shapes or a plain word. */
-function RequestsSplitPage({
-  tabBar,
-  enquiries,
-}: {
-  readonly tabBar?: ReactNode;
-  readonly enquiries: Enquiries;
-}) {
   return (
-    <Screen width="split" tabBar={tabBar}>
-      <RequestsSplit isSplit openId={undefined}>
-        <NothingOpen enquiries={enquiries} />
-      </RequestsSplit>
-    </Screen>
+    <Button
+      size="sm"
+      icon="plus"
+      onPress={() => router.push("/portal/requests/new")}
+      accessibilityLabel="New enquiry"
+      testID="request-new"
+    >
+      New
+    </Button>
   );
 }
 
-/** Nothing to open (no request yet, or the list did not load); otherwise the enquiry on its way. */
-function NothingOpen({ enquiries }: { readonly enquiries: Enquiries }) {
-  const isEmpty = !enquiries.isPending && !enquiries.isError && enquiries.items.length === 0;
-  if (!enquiries.isError && !isEmpty) return <EnquiryDetailLoading />;
+/** No enquiry yet: how one starts, and the way to the hotels. */
+function NoEnquiries() {
+  const router = useRouter();
   return (
     <EmptyState
-      icon="inbox"
-      title="No request open"
-      description={
-        enquiries.isError
-          ? "Nothing can open here until your requests load."
-          : "A request opens here once you ask AMPM to check a hotel."
-      }
-      testID="request-none-open"
+      title="You haven’t asked a hotel yet"
+      description="Open a hotel you like and ask about your dates. We talk to them for you."
+      action={{
+        label: "Look at hotels",
+        onPress: () => router.push("/hotels"),
+        variant: "primary",
+      }}
     />
   );
 }
 
-/** The list on its own page, a back button above it. */
-function RequestsPage({
-  tabBar,
-  enquiries,
-}: {
-  readonly tabBar?: ReactNode;
-  readonly enquiries: Enquiries;
-}) {
-  const router = useRouter();
+function EnquiriesLoading() {
+  return (
+    <Stack gap={3} testID="requests-loading">
+      <Skeleton className="h-20 w-full rounded-xl md:h-40 md:rounded-3xl" />
+      <Skeleton className="h-20 w-full rounded-xl md:h-40 md:rounded-3xl" />
+      <Skeleton className="h-20 w-full rounded-xl md:h-40 md:rounded-3xl" />
+    </Stack>
+  );
+}
+
+function EnquiryCards({ items }: { readonly items: readonly HotelEnquiryClientView[] }) {
+  const { isWide } = useWindowClass();
+  const Item = isWide ? EnquiryPaperCard : EnquiryRow;
+  return items.map((enquiry) => <Item key={enquiry.id} enquiry={enquiry} />);
+}
+
+/** What still moves, then what is settled, under a word that says so. */
+function EnquiryList({ enquiries }: { readonly enquiries: Enquiries }) {
+  const { isWide } = useWindowClass();
+  const open = enquiries.items.filter((enquiry) => !isSettled(enquiry));
+  const settled = enquiries.items.filter(isSettled);
+  return (
+    <Stack gap={isWide ? 4.5 : 2.5}>
+      <EnquiryCards items={open} />
+      {settled.length > 0 ? (
+        <Text weight="bold" tone="muted" accessibilityRole="header" className="pt-2 text-md">
+          Settled
+        </Text>
+      ) : null}
+      <EnquiryCards items={settled} />
+      <LoadMore
+        hasMore={enquiries.hasMore}
+        loading={enquiries.isLoadingMore}
+        failed={enquiries.loadMoreError}
+        onLoadMore={enquiries.loadMore}
+        testID="requests-load-more"
+      />
+    </Stack>
+  );
+}
+
+function EnquiriesBody({ enquiries }: { readonly enquiries: Enquiries }) {
+  const goToSignIn = useGoToSignIn();
+  if (enquiries.isPending) return <EnquiriesLoading />;
+  if (enquiries.isError)
+    return (
+      <QueryErrorState
+        error={enquiries.error}
+        onRetry={() => void enquiries.refetch()}
+        onSignIn={goToSignIn}
+        signIn={{ title: "Sign in to see your enquiries" }}
+      />
+    );
+  if (enquiries.items.length === 0) return <NoEnquiries />;
+  return <EnquiryList enquiries={enquiries} />;
+}
+
+/**
+ * CP-08 (Portal-Enquiries, and App-Requests' list on a phone): the hotels the client has asked about,
+ * each with how far it has come and what to do next. A top-level screen: the app's route supplies the
+ * tab bar.
+ */
+export function RequestsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
+  const { isWide } = useWindowClass();
+  const enquiries = useHotelEnquiries();
   return (
     <Screen
-      width="content"
+      width="split"
       tabBar={tabBar}
-      header={<ScreenHeader title="Enquiries" onBack={() => router.back()} />}
+      header={
+        <Stack gap={5}>
+          <DiscoveryTabs current="enquiries" />
+          <ScreenHeader
+            size="display"
+            titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
+            title="My enquiries"
+            subtitle={isWide ? "We chase the hotels. You see where each one stands." : undefined}
+            trailing={isWide ? undefined : <NewEnquiry />}
+          />
+        </Stack>
+      }
     >
-      <RequestsStates enquiries={enquiries}>
-        <Card padding="sm">
-          <Stack gap={2}>
-            {enquiries.items.map((enquiry) => (
-              <RequestRow
-                key={enquiry.id}
-                enquiry={enquiry}
-                onOpen={() => router.push(`/portal/requests/${enquiry.id}`)}
-              />
-            ))}
-            <LoadMore
-              hasMore={enquiries.hasMore}
-              loading={enquiries.isLoadingMore}
-              failed={enquiries.loadMoreError}
-              onLoadMore={enquiries.loadMore}
-              testID="requests-load-more"
-            />
-          </Stack>
-        </Card>
-      </RequestsStates>
+      <EnquiriesBody enquiries={enquiries} />
     </Screen>
   );
 }

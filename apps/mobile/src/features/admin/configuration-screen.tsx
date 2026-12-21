@@ -3,171 +3,127 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useConfigurations, useStaffAccess } from "@ampm/api-client";
 import type { ConfigView } from "@ampm/core";
-import {
-  Card,
-  DataTable,
-  EmptyState,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  Text,
-  type DataTableColumn,
-} from "@ampm/ui";
+import { Card, Columns, EmptyState, QueryErrorState, Screen, Stack, Text } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
-import { isEditableConfigKey } from "./configuration.edit";
-import { AdminSectionNav } from "./admin-section-nav";
 import { ConfigurationDetailSheet } from "./configuration-detail-sheet";
 import { ConfigurationEditSheet } from "./configuration-edit-sheet";
-import {
-  configArea,
-  configLabel,
-  configRowSummary,
-  configSummary,
-  toConfigEntries,
-  type ConfigEntry,
-} from "./configuration.format";
+import { isEditableConfigKey } from "./configuration.edit";
+import { toConfigEntries, type ConfigEntry } from "./configuration.format";
+import { RowsLoading } from "./rows-loading";
+import { ruleGroups, type RuleGroup } from "./rules";
+import { RulesPanel } from "./rules-panel";
+import type { RuleGroupKey } from "./rules.words";
+import { SettingsHeader } from "./settings-header";
 
-/** The capability a Super Admin needs to edit configuration; Finance may read it but not write it. */
+/** The capability a Super Admin needs to change a rule; Finance may read them but not write. */
 const CONFIG_UPDATE_PERMISSION = "admin.configurations.update";
 
-const COLUMNS: DataTableColumn<ConfigEntry>[] = [
-  {
-    key: "setting",
-    header: "Setting",
-    width: 200,
-    render: (entry) => (
-      <Stack gap={1}>
-        <Text variant="bodySmall" numberOfLines={1}>
-          {configLabel(entry.key)}
-        </Text>
-        <Text variant="caption" tone="muted" numberOfLines={1}>
-          {configArea(entry.key)}
-        </Text>
-      </Stack>
-    ),
-  },
-  {
-    key: "value",
-    header: "Value",
-    width: 240,
-    grow: true,
-    render: (entry) => (
-      <Text variant="bodySmall" tone="muted" numberOfLines={1}>
-        {configSummary(entry.value)}
-      </Text>
-    ),
-  },
-];
+/** The panels at the right at a desk; the rest stand at the left. */
+const AT_THE_RIGHT: readonly RuleGroupKey[] = ["money", "form"];
 
-function configEyebrow(data: ConfigView[] | undefined): string {
-  if (!data) return "Admin console";
-  return `Settings · ${toConfigEntries(data).length}`;
-}
-
-function ConfigurationLoading() {
+/** AMPM's own promise (A-8): it is the code's, so there is nothing here to change. */
+function AadhaarCard() {
   return (
-    <Stack gap={2} testID="configuration-loading">
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </Stack>
+    <Card tone="gold" className="gap-2.5 rounded-xl p-4.5 md:rounded-3xl md:px-7 md:py-6">
+      <Text variant="heading" accessibilityRole="header" className="text-2xl md:text-3xl">
+        We never take Aadhaar
+      </Text>
+      <Text weight="semibold" className="md:text-lg">
+        Passport, voter ID or driving licence only, and only when a hotel asks for it. This rule
+        can’t be turned off.
+      </Text>
+    </Card>
   );
 }
 
-interface BodyProps {
-  readonly configurations: UseQueryResult<ConfigView[]>;
-  readonly onOpen: (entry: ConfigEntry) => void;
+interface RulesProps {
+  readonly entries: readonly ConfigEntry[];
+  readonly canEdit: boolean;
 }
 
-function ConfigurationBody({ configurations, onOpen }: BodyProps) {
+/** The panels in two columns at a desk, and the sheet a rule opens: its form, or what it holds. */
+function Rules({ entries, canEdit }: RulesProps) {
+  const [editing, setEditing] = useState<ConfigEntry | null>(null);
+  const [reading, setReading] = useState<ConfigEntry | null>(null);
+  const canChange = (key: string): boolean => canEdit && isEditableConfigKey(key);
+  const open = (key: string): void => {
+    const entry = entries.find((candidate) => candidate.key === key) ?? null;
+    if (canChange(key)) setEditing(entry);
+    else setReading(entry);
+  };
+  const panel = (group: RuleGroup) => (
+    <RulesPanel key={group.key} group={group} canChange={canChange} onOpen={open} />
+  );
+  const groups = ruleGroups(entries);
+  return (
+    <>
+      <Columns align="start" testID="configuration-table">
+        <Stack gap={4.5}>
+          {groups.filter((group) => !AT_THE_RIGHT.includes(group.key)).map(panel)}
+        </Stack>
+        <Stack gap={4.5}>
+          {groups.filter((group) => AT_THE_RIGHT.includes(group.key)).map(panel)}
+          <AadhaarCard />
+        </Stack>
+      </Columns>
+      <ConfigurationDetailSheet entry={reading} onClose={() => setReading(null)} />
+      <ConfigurationEditSheet entry={editing} onClose={() => setEditing(null)} />
+    </>
+  );
+}
+
+function ConfigurationBody({ query }: { readonly query: UseQueryResult<ConfigView[]> }) {
   const goToSignIn = useGoToSignIn();
-  if (configurations.isPending) return <ConfigurationLoading />;
-  if (configurations.isError) {
+  const canEdit = useStaffAccess().holds(CONFIG_UPDATE_PERMISSION);
+  if (query.isPending) return <RowsLoading testID="configuration-loading" />;
+  if (query.isError) {
     return (
       <QueryErrorState
-        error={configurations.error}
-        onRetry={() => void configurations.refetch()}
+        error={query.error}
+        onRetry={() => void query.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to view configuration",
+          title: "Sign in to see the rules",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
     );
   }
-  const entries = toConfigEntries(configurations.data);
+  const entries = toConfigEntries(query.data);
   if (entries.length === 0) {
-    return (
-      <EmptyState
-        icon="clipboard"
-        title="No configuration"
-        description="The platform's thresholds, policies and switches appear here."
-      />
-    );
+    return <EmptyState title="No rules yet" description="The limits AMPM works by show here." />;
   }
-  return (
-    <Card padding="sm" testID="configuration-table">
-      <DataTable
-        columns={COLUMNS}
-        rows={entries}
-        keyExtractor={(entry) => entry.key}
-        onRowPress={onOpen}
-        rowAccessibilityLabel={configRowSummary}
-      />
-    </Card>
-  );
+  return <Rules entries={entries} canEdit={canEdit} />;
 }
 
 export interface ConfigurationScreenProps {
+  /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
 }
 
 /**
- * The configuration inventory (Settings): every platform setting that is configuration, not code —
- * session timeouts, verification freshness, subscription and consultancy policy, feature switches —
- * one row per key with a one-line value. Tap a row to read the full value and what it controls; a Super
- * Admin can edit it from there. The server is the gate — reads by `admin.configurations.read` (Super
- * Admin and Finance), edits by `admin.configurations.update` (Super Admin). Finance sees no Edit action.
- * Notification templates keep their own screen.
+ * The rules AMPM works by (Admin-Rules): every value that is a setting, not code, as one line with its
+ * value on a button. The Super Admin changes one there; Finance opens it to read (the server decides, by
+ * `admin.configurations.read` and `.update`). The messages have their own page.
  *
  *   <ConfigurationScreen tabBar={<AppTabBar />} />
  */
 export function ConfigurationScreen({ tabBar }: ConfigurationScreenProps) {
   const configurations = useConfigurations();
-  const canEdit = useStaffAccess().holds(CONFIG_UPDATE_PERMISSION);
-  const [selected, setSelected] = useState<ConfigEntry | null>(null);
-  const [editing, setEditing] = useState<ConfigEntry | null>(null);
-  const canEditSelected = canEdit && selected !== null && isEditableConfigKey(selected.key);
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          eyebrow={configEyebrow(configurations.data)}
-          title="Configuration"
-          actions={<AdminSectionNav current="configuration" />}
+        <SettingsHeader
+          title="Rules"
+          subtitle="The limits AMPM works by. Every change here is kept in the history."
         />
       }
     >
-      <ConfigurationBody configurations={configurations} onOpen={setSelected} />
-      <ConfigurationDetailSheet
-        entry={selected}
-        onClose={() => setSelected(null)}
-        onEdit={
-          canEditSelected
-            ? () => {
-                setEditing(selected);
-                setSelected(null);
-              }
-            : undefined
-        }
-      />
-      <ConfigurationEditSheet entry={editing} onClose={() => setEditing(null)} />
+      <ConfigurationBody query={configurations} />
     </Screen>
   );
 }

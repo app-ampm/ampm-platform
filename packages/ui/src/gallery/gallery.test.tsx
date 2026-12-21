@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Text } from "react-native";
 
 import { allStories } from "../stories";
-import { renderWithProviders, screen, within } from "../test/render";
+import { classes, fireEvent, renderWithProviders, screen, within } from "../test/render";
 import { Gallery } from "./gallery";
 
 // The Link stories render Expo Router links; the gallery test has no navigation container.
@@ -11,11 +11,11 @@ jest.mock("expo-router", () => ({
 }));
 
 describe("Gallery", () => {
-  it("renders every story module on the Peacock Night screen", async () => {
+  it("renders every story module on the Festival Night screen", async () => {
     await renderWithProviders(<Gallery />);
     expect(screen.getByTestId("gallery")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "AMPM UI" })).toBeOnTheScreen();
-    expect(screen.getByText("Peacock Night")).toBeOnTheScreen();
+    expect(screen.getByText("Festival Night")).toBeOnTheScreen();
     const missing = allStories
       .map((module) => module.title)
       .filter((title) => screen.queryAllByText(title).length === 0);
@@ -24,20 +24,17 @@ describe("Gallery", () => {
 
   it("shows the breakpoint and offers no scheme switch (dark only)", async () => {
     await renderWithProviders(<Gallery />);
-    expect(screen.getByText(/^(base|md|lg|xl) · \d+ px$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^(base|md|lg|xl), \d+ px$/)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^(light|dark)$/i })).toBeNull();
   });
 
-  // §3: only top-level panels blur. The stories draw their own glass cards, bars and notices, so the
-  // section around them is glass that does not blur, or the catalogue would draw blur on blur.
-  it("draws each section as unblurred glass, leaving the blur to the stories' panels", async () => {
+  // Every part has to read on both cards with the same classes, so the catalogue shows both.
+  it("draws every section on night, or on paper once switched", async () => {
     await renderWithProviders(<Gallery />);
-    const section = screen.getByTestId("gallery-section-Card");
-    const glass = section.children[0];
-    if (glass === undefined || typeof glass === "string") throw new Error("no glass layer");
-    expect(JSON.stringify(glass.toJSON())).toContain("bg-surface/50");
-    expect(JSON.stringify(glass.toJSON())).not.toContain("ExpoBlur");
-    expect(JSON.stringify(section.toJSON())).toContain("ExpoBlur");
+    const section = () => classes(screen.getByTestId("gallery-section-Card").props.className);
+    expect(section()).toContain("on-night");
+    await fireEvent.press(screen.getByRole("tab", { name: "On paper" }));
+    expect(section()).toContain("on-paper");
   });
 
   it("pins the app's shortcuts in Screen's footer, clear of the home indicator", async () => {

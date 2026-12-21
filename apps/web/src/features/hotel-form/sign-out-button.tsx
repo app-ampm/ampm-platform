@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { HotelFormSectionKey } from "@ampm/core";
-import { calloutStyles, cn, glassStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
@@ -33,11 +33,7 @@ function SignOutConfirm({ sections, isSigningOut, onSignOut, onStay }: SignOutCo
     <div
       role="group"
       aria-labelledby={CONFIRM_HEADING_ID}
-      className={cn(
-        glassStyles({ recipe: "gold", blur: false }),
-        calloutStyles,
-        "w-full flex-col gap-3",
-      )}
+      className={cn(calloutStyles({ look: "needs" }), "w-full flex-col gap-3")}
     >
       <h2
         ref={heading}

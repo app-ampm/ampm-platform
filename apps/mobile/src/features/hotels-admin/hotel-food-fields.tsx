@@ -55,8 +55,8 @@ export function HotelFoodFields({ open, savedCuisines, ...props }: HotelFoodFiel
   const { draft, patch, errors } = props;
   return (
     <ProfileSection
-      title="Food and beverage"
-      description="Not known means the hotel has not said; it is never saved as a no."
+      title="Food and drink"
+      description="“Not known” means the hotel has not said. It is never saved as a no."
       testID="hotel-food"
     >
       <CuisineChips

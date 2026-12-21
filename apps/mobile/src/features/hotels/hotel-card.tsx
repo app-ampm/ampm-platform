@@ -1,112 +1,52 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import type { HotelCardSummary, HotelView } from "@ampm/core";
-import { Card, cn, MoneyText, PhotoPlaceholder, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import type { HotelView } from "@ampm/core";
+import { Card } from "@ampm/ui";
 
-import { MediaImage } from "@/components/media-image";
-
-import {
-  capacityRangeLabel,
-  cardFreshnessChip,
-  cardSummaryAccessibilityLabel,
-  destinationLabel,
-  hotelMetaLine,
-  priceRangeAmounts,
-  priceRangeUnit,
-  starLabel,
-} from "./hotels.format";
+import { HotelCardBody } from "./hotel-card-body";
+import { destinationLabel } from "./hotels.format";
+import { cardSpoken } from "./search.format";
 
 export interface HotelCardProps {
   readonly hotel: HotelView;
   readonly onPress: () => void;
-  /** Extra classes for the card, such as `grow` to fill a grid cell beside a taller neighbour. */
-  readonly className?: string | undefined;
-}
-
-/** The card's photo: the hotel's cover when it has a client-visible image, else the striped stand-in. */
-function HotelCardPhoto({ hotel }: { readonly hotel: HotelView }) {
-  return hotel.coverUrl ? (
-    <MediaImage
-      uri={hotel.coverUrl}
-      alt={`Photo of ${hotel.name}`}
-      radius="none"
-      className="h-32 w-full rounded md:h-auto md:min-h-32 md:w-48"
-    />
-  ) : (
-    <PhotoPlaceholder
-      label={`Hotel photo · ${hotel.destination.name}`}
-      className="h-32 w-full rounded md:h-auto md:min-h-32 md:w-48"
-    />
-  );
+  /** How many guests are coming, so the card says whether they fit; null when nobody has said. */
+  readonly guests?: number | null | undefined;
+  /** The heart over the picture. It stands beside the pressable card, never inside it. */
+  readonly action?: ReactNode;
 }
 
 /**
- * The card's at-a-glance figures (B11): an indicative client price range with a compact freshness chip and
- * the venue capacity range. Every figure is derived from the same verified/stale, client-visible rate cards
- * and descriptive venue capacities the detail serves — the card leaks nothing new (security.md). A hotel
- * with no client-visible price shows the freshness chip alone ("On request"); one with no venues omits seats.
+ * A hotel the search found (App-Search, Portal-Search): a paper card with its picture on top, beside its
+ * words from 768. The whole card opens the hotel; the heart over the picture saves it, and stands beside
+ * the pressable card so a screen reader reaches it on its own (WCAG 1.3.1).
+ *
+ *   <HotelCard hotel={hotel} guests={300} onPress={open} action={<SaveHeartButton hotel={hotel} />} />
  */
-function CardSummary({ summary }: { readonly summary: HotelCardSummary }) {
-  const chip = cardFreshnessChip(summary);
+export function HotelCard({ hotel, onPress, guests = null, action }: HotelCardProps) {
+  const spoken = cardSpoken(hotel.summary, guests, new Date());
   return (
-    <Stack gap={1}>
-      <Row gap={2} justify="between" align="center">
-        {summary.priceRange ? (
-          <Row gap={1} align="center" className="flex-1">
-            <MoneyText {...priceRangeAmounts(summary.priceRange)} variant="label" />
-            <Text variant="caption" tone="muted">
-              {priceRangeUnit(summary.priceRange.unit)}
-            </Text>
-          </Row>
-        ) : (
-          <View className="flex-1" />
-        )}
-        <StatusChip label={chip.label} tone={chip.tone} dot={chip.dot} size="sm" />
-      </Row>
-      {summary.capacity ? (
-        <Text variant="data" tone="muted" numberOfLines={1}>
-          {capacityRangeLabel(summary.capacity)}
-        </Text>
+    <View className="grow">
+      <Card
+        tone="paper"
+        padding="none"
+        onPress={onPress}
+        accessibilityLabel={`${hotel.name} in ${destinationLabel(hotel.destination)}. ${spoken}`}
+        className="grow md:flex-row md:gap-4 md:rounded-2xl md:p-3.5"
+      >
+        <HotelCardBody hotel={hotel} guests={guests} />
+      </Card>
+      {action ? (
+        // Over the picture's corner, outside the button the card is: the picture spans a phone's card and
+        // is 208 wide, 14 in, from 768.
+        <View
+          pointerEvents="box-none"
+          className="absolute inset-x-0 top-0 items-end p-2.5 md:left-3.5 md:right-auto md:top-3.5 md:w-52 md:p-2"
+        >
+          {action}
+        </View>
       ) : null}
-    </Stack>
-  );
-}
-
-/**
- * A search result (D5, P3): a glass card with the hotel's cover photo on top (beside the text from a tablet
- * up), the name in Gilda Display, where the hotel is as data, its star category, two lines of description
- * and, at a glance, the indicative price range, rates freshness and capacity (B11). The whole card opens the
- * hotel. The cover is the hotel's primary client-visible image (a signed link); a hotel with no such image
- * keeps the striped stand-in.
- */
-export function HotelCard({ hotel, onPress, className }: HotelCardProps) {
-  return (
-    <Card
-      padding="none"
-      onPress={onPress}
-      accessibilityLabel={`${hotel.name} in ${destinationLabel(hotel.destination)}. ${cardSummaryAccessibilityLabel(hotel.summary)}`}
-      className={cn("gap-1 p-2 md:flex-row md:gap-4", className)}
-    >
-      <HotelCardPhoto hotel={hotel} />
-      <View className="gap-1.5 px-2 pb-2 pt-2 md:flex-1 md:px-0">
-        <Row gap={2} justify="between" align="start">
-          <Text variant="heading" numberOfLines={2} className="flex-1">
-            {hotel.name}
-          </Text>
-          {hotel.starCategory ? (
-            <StatusChip label={starLabel(hotel.starCategory)} tone="brand" size="sm" icon="star" />
-          ) : null}
-        </Row>
-        <Text variant="data" tone="muted" numberOfLines={1}>
-          {hotelMetaLine(hotel)}
-        </Text>
-        {hotel.description ? (
-          <Text variant="bodySmall" numberOfLines={2}>
-            {hotel.description}
-          </Text>
-        ) : null}
-        <CardSummary summary={hotel.summary} />
-      </View>
-    </Card>
+    </View>
   );
 }

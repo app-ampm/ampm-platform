@@ -1,19 +1,16 @@
 import { useState } from "react";
 
 import { usePublishLegalDocument } from "@ampm/api-client";
-import {
-  isAppError,
-  parseLegalBody,
-  type LegalDocumentAdminView,
-  type LegalDocumentKind,
-} from "@ampm/core";
-import { Button, Card, ConfirmSheet, ListItem, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+import { parseLegalBody, type LegalDocumentAdminView, type LegalDocumentKind } from "@ampm/core";
+import { Button, ConfirmSheet, ListItem, Row, Stack, StatusChip, Text, useToast } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { LegalBlocks } from "./legal-blocks";
 import { LegalTextSheet, type LegalTextSheetMode } from "./legal-text-sheet";
 import {
   draftLine,
-  LEGAL_KIND_LABEL,
+  LEGAL_KIND_NAME,
   publishedLine,
   publishWarning,
   unpublishedLine,
@@ -30,18 +27,20 @@ function InForce({
   kind,
   document,
 }: {
-  kind: LegalDocumentKind;
-  document: LegalDocumentAdminView | null;
+  readonly kind: LegalDocumentKind;
+  readonly document: LegalDocumentAdminView | null;
 }) {
   const [isOpen, setOpen] = useState(false);
   if (!document) return <Text tone="muted">{unpublishedLine(kind)}</Text>;
   return (
-    <Stack gap={3} testID="legal-text-in-force">
-      <Stack gap={1}>
-        <Text variant="label">In force</Text>
-        <Text tone="muted">{publishedLine(document)}</Text>
-      </Stack>
-      <Button variant="ghost" size="sm" onPress={() => setOpen(!isOpen)} testID="legal-text-read">
+    <Stack gap={3.5} align="start" testID="legal-text-in-force">
+      <Text>{publishedLine(document)}</Text>
+      <Button
+        variant="secondary"
+        size="sm"
+        onPress={() => setOpen(!isOpen)}
+        testID="legal-text-read"
+      >
         {isOpen ? "Hide the text" : "Read the text"}
       </Button>
       {isOpen ? <LegalBlocks blocks={parseLegalBody(document.body)} /> : null}
@@ -64,13 +63,9 @@ function usePublishDraft(draft: LegalDocumentAdminView) {
     publish.mutate(draft.id, {
       onSuccess: (published) => {
         setConfirming(false);
-        toast.show({ title: `Version ${published.version} published`, tone: "success" });
+        toast.show({ title: `Version ${published.version} is on the website`, tone: "success" });
       },
-      onError: (error) =>
-        toast.show({
-          title: isAppError(error) ? error.message : "Could not publish",
-          tone: "danger",
-        }),
+      onError: () => toast.show({ title: "We couldn’t publish it. Try again.", tone: "danger" }),
     });
   return { isConfirming, setConfirming, confirm, pending: publish.isPending };
 }
@@ -78,79 +73,87 @@ function usePublishDraft(draft: LegalDocumentAdminView) {
 function Draft({ draft, canEdit, onEdit }: DraftProps) {
   const { isConfirming, setConfirming, confirm, pending } = usePublishDraft(draft);
   return (
-    <Card padding="md" testID="legal-text-draft">
-      <Stack gap={3}>
-        <Stack gap={1}>
-          <StatusChip label="Draft" tone="warning" size="sm" />
-          <Text tone="muted">{draftLine(draft)}</Text>
-        </Stack>
-        {canEdit ? (
-          <Stack gap={2} className="flex-row flex-wrap">
-            <Button variant="secondary" onPress={onEdit} testID="legal-text-edit">
-              Edit draft
-            </Button>
-            <Button onPress={() => setConfirming(true)} testID="legal-text-publish">
-              Publish
-            </Button>
-          </Stack>
-        ) : null}
-      </Stack>
+    <Panel
+      title="The next version"
+      trailing={<StatusChip label="Draft" tone="warning" size="sm" />}
+      testID="legal-text-draft"
+    >
+      <Text>{draftLine(draft)}</Text>
+      {canEdit ? (
+        <Row gap={2.5} wrap className="pt-1">
+          <Button onPress={() => setConfirming(true)} testID="legal-text-publish">
+            Put it on the website
+          </Button>
+          <Button variant="secondary" onPress={onEdit} testID="legal-text-edit">
+            Change the draft
+          </Button>
+        </Row>
+      ) : null}
       <ConfirmSheet
         open={isConfirming}
         onClose={() => setConfirming(false)}
-        title={`Publish the ${LEGAL_KIND_LABEL[draft.kind].toLowerCase()}?`}
+        title={`Publish the ${LEGAL_KIND_NAME[draft.kind]}?`}
         description={publishWarning(draft.kind, draft.version)}
         confirmLabel="Publish"
         loading={pending}
         onConfirm={confirm}
         testID="legal-text-publish-confirm"
       />
-    </Card>
+    </Panel>
   );
 }
 
-function History({ history }: { readonly history: readonly LegalDocumentAdminView[] }) {
+function Earlier({ history }: { readonly history: readonly LegalDocumentAdminView[] }) {
   if (history.length === 0) return null;
   return (
-    <Stack gap={2}>
-      <Text variant="label">Earlier versions</Text>
-      <Card padding="sm">
-        {history.map((document) => (
-          <ListItem
-            key={document.id}
-            title={publishedLine(document)}
-            testID={`legal-text-${document.version}`}
-          />
-        ))}
-      </Card>
-    </Stack>
+    <Panel title="Earlier versions" tone="night">
+      {history.map((document, index) => (
+        <ListItem
+          key={document.id}
+          tone="plain"
+          title={document.version}
+          subtitle={publishedLine(document)}
+          className={index === 0 ? "border-t-0 px-0" : "px-0"}
+          testID={`legal-text-${document.version}`}
+        />
+      ))}
+    </Panel>
   );
 }
 
 /**
- * One legal text in the admin console (D-242): the version in force, the draft being written with its
- * Edit and Publish, and the earlier versions. A new version starts from the text in force.
+ * One legal text (D-242): the version on the website now, the next one being written, and the earlier
+ * ones. A new version starts from the text on the website.
+ *
+ *   <LegalTextPanel kind="privacy" versions={versionsOf(items, "privacy")} canEdit={canEdit} />
  */
 export function LegalTextPanel({ kind, versions, canEdit }: LegalTextPanelProps) {
   const [mode, setMode] = useState<LegalTextSheetMode>(null);
   const { inForce, draft, history } = versions;
   return (
-    <Stack gap={4} testID={`legal-text-panel-${kind}`}>
-      <Card padding="md">
-        <InForce kind={kind} document={inForce} />
-      </Card>
+    <Stack gap={4.5} testID={`legal-text-panel-${kind}`}>
+      <Panel
+        title="On the website now"
+        trailing={
+          !draft && canEdit ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="edit"
+              onPress={() => setMode({ kind: "new", text: kind, from: inForce?.body ?? "" })}
+              testID="legal-text-new"
+            >
+              Write a new version
+            </Button>
+          ) : null
+        }
+      >
+        <InForce key={kind} kind={kind} document={inForce} />
+      </Panel>
       {draft ? (
         <Draft draft={draft} canEdit={canEdit} onEdit={() => setMode({ kind: "edit", draft })} />
-      ) : canEdit ? (
-        <Button
-          variant="secondary"
-          onPress={() => setMode({ kind: "new", text: kind, from: inForce?.body ?? "" })}
-          testID="legal-text-new"
-        >
-          Start a new version
-        </Button>
       ) : null}
-      <History history={history} />
+      <Earlier history={history} />
       <LegalTextSheet mode={mode} onClose={() => setMode(null)} />
     </Stack>
   );

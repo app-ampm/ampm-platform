@@ -6,7 +6,7 @@ export interface SegmentedControlOption {
   /** Unique within the control; reported by `onChange`. */
   readonly value: string;
   readonly label: string;
-  /** A count after the label: "Waiting · 4". */
+  /** A count after the label: "Waiting, 4". */
   readonly badge?: number | string | undefined;
   readonly disabled?: boolean | undefined;
 }
@@ -18,7 +18,10 @@ export interface SegmentedControlProps extends Omit<ViewProps, "children"> {
   readonly onChange: (value: string) => void;
   /** `sm` tightens the padding; both keep a 44px target. */
   readonly size?: SegmentedControlSize | undefined;
-  /** pill (default) · underline: tabs over a sliding gold line, for a record's sections (T3, T5). */
+  /**
+   * `pill` (default) on one track. `tabs`: separate pills, for a record's sections. `nav`: the pages of
+   * an area, where only the page you are on has a fill.
+   */
   readonly variant?: SegmentedControlVariant | undefined;
   /** Scrolls sideways inside a full-width track when the segments do not fit (the hotel page tabs). */
   readonly scrollable?: boolean | undefined;

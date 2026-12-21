@@ -51,9 +51,11 @@ describe("polite notices on the web", () => {
       </>,
     );
     await settle();
-    expect(spoken()).toContain("Offline. 3 updates queued. They sync when signal returns.");
+    expect(spoken()).toContain(
+      "No signal. 3 updates saved on this phone. They send themselves when you're back online.",
+    );
     expect(spoken()).toContain("Changes pending sync. 3 changes waiting.");
-    expect(spoken()).toContain("You are offline.");
+    expect(spoken()).toContain("No signal. This opens as soon as you're back online.");
     expect(container.querySelector("[aria-live]")).toBeNull();
   });
 

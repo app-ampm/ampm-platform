@@ -17,9 +17,7 @@ function DetailBody({
 }) {
   if (detail.data) return <RequestCard request={detail.data} canUpdate={canUpdate} />;
   if (detail.isError) {
-    return (
-      <QueryErrorState error={detail.error} onRetry={() => void detail.refetch()} blur={false} />
-    );
+    return <QueryErrorState error={detail.error} onRetry={() => void detail.refetch()} />;
   }
   return <Skeleton className="h-40 w-full" testID="request-detail-loading" />;
 }
@@ -50,7 +48,7 @@ export function RequestDetailSheet({
     <Sheet
       open={requestId !== null}
       onClose={onClose}
-      title={reference || "Information request"}
+      title={reference || "Hotel form"}
       size="full"
       testID="request-detail"
     >

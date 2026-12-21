@@ -1,75 +1,71 @@
-import type { GlowVariant } from "../glow-backdrop";
-import type { Gap } from "../layout";
-import type { SignInLayoutMode } from "./use-sign-in-layout-mode";
+import { variants } from "../../lib/variants";
 
 /**
- * The page is one tree at every width (so the form never remounts and keeps what was typed); each
- * arrangement only swaps these classes. phone: P1 · card: one centred glass card from 768 · split:
- * D1 from 1024.
+ * The page is one tree at every width, so the form never remounts and keeps what was typed; each
+ * arrangement (`SignInLayoutMode`) only swaps these classes.
  */
-type ByMode<T> = Readonly<Record<SignInLayoutMode, T>>;
 
-/**
- * The orbs per arrangement. P1 and the centred card keep the hero glow. D1 wants gold behind the
- * headline and peacock low at the right; no variant draws that yet (new placements wait on the glow
- * decision), so the split takes `corners`, which puts its orbs in D1's two places with the tones the
- * other way round.
- */
-export const signInGlow: ByMode<GlowVariant> = { phone: "top", card: "top", split: "corners" };
+/** The screen's own gutters give way: the picture runs to the edges, the form keeps its own padding. */
+export const signInContentStyles = "grow gap-0 p-0 md:gap-0 md:px-0 lg:px-0";
 
-/**
- * The screen's column. The centred card sits in the middle of the canvas. D1 runs its two columns
- * edge to edge over the 1440 frame, so the screen's own gutters give way to the columns' padding.
- */
-export const signInContentStyles: ByMode<string> = {
-  phone: "",
-  card: "grow items-center justify-center",
-  split: "grow lg:max-w-frame lg:self-center lg:p-0",
-};
+/** Around the picture and the form. */
+export const signInFrameStyles = variants("grow", {
+  variants: { mode: { phone: "flex-col", band: "flex-col", split: "flex-row" } },
+});
 
-/** Around both columns: the centred glass card from 768 (its glass is drawn only there). */
-export const signInFrameStyles: ByMode<string> = {
-  phone: "",
-  card: "w-full max-w-md md:p-9",
-  split: "grow",
-};
+/** Behind the picture, seen above the palace on the team's page and round the peacock. */
+export const signInPictureStyles = variants("overflow-hidden", {
+  variants: {
+    mode: { phone: "", band: "h-72", split: "flex-1" },
+    audience: { client: "bg-surface", team: "bg-surface-elevated" },
+  },
+});
 
-/** Between the headline and the form: the phone's 16, the centred card's 24, none beside each other. */
-export const signInColumnsGap: ByMode<Gap> = { phone: 4, card: 6, split: 0 };
+/** A client's phone opens on the peacock, whole, under the wordmark. */
+export const signInPeacockStyles = "h-52 w-full";
+/** The team's phone opens on the fort; the form's sheet rises 32 over its foot. */
+export const signInFortStyles = "h-80 w-full";
+/** A picture that fills its frame. */
+export const signInFillStyles = "absolute inset-0";
+/** The palace along the foot of the team's sky. */
+export const signInPalaceStyles = "absolute inset-x-0 bottom-0 h-3/5";
 
-/**
- * The headline column: the wordmark 32 over the headline; in D1, 56 above and below and 72 at the
- * sides, with the foot eyebrow, spread over at least the visible height (a style: the window's).
- */
-export const signInHeroColumnStyles: ByMode<string> = {
-  phone: "flex-col gap-8",
-  card: "flex-col gap-8",
-  split: "flex-col justify-between gap-12 lg:px-18 lg:py-14",
-};
+/** The wordmark: centred over the peacock, else at the top left of the picture. */
+export const signInBrandStyles = variants("", {
+  variants: {
+    place: { centred: "items-center pb-5", corner: "absolute left-6 top-0 md:left-10" },
+  },
+});
 
-/** The form column: the form card, then the aside; in D1, 56 around and centred in the visible height. */
-export const signInFormColumnStyles: ByMode<string> = {
-  phone: "flex-col gap-4",
-  card: "flex-col gap-6",
-  split: "flex-col items-center justify-center gap-6 lg:p-14",
-};
+/** The form's side: a sheet with round shoulders on a phone (paper for a client), a bare column beside or under the picture. */
+export const signInFormSideStyles = variants("", {
+  variants: {
+    mode: {
+      phone: "grow rounded-t-3xl bg-surface px-6 pt-7",
+      band: "grow items-center px-6 pt-10",
+      split: "flex-1 items-center justify-center px-6 py-12",
+    },
+    audience: { client: "", team: "" },
+  },
+  compoundVariants: [
+    { mode: "phone", audience: "client", className: "on-paper" },
+    { mode: "phone", audience: "team", className: "-mt-8" },
+  ],
+});
 
-/**
- * The form card: glass on a phone; bare inside the centred card; in D1 512 wide (D1 520), 44 padding
- * and radius 28 (D1's 36 is past the largest radius token, `2xl`).
- */
-export const signInFormCardStyles: ByMode<string> = {
-  phone: "",
-  card: "",
-  split: "w-full max-w-lg lg:rounded-2xl lg:p-11",
-};
+/** The column of title, form and what follows it: 460 at most for a client, 440 for the team. */
+export const signInColumnStyles = variants("w-full gap-5", {
+  variants: { mode: { phone: "", band: "max-w-md", split: "max-w-md" } },
+});
 
-/** The card's title over the form: an eyebrow 12 above it, or D1's Gilda 36 title 24 above it. */
-export const signInCardBodyGap: ByMode<Gap> = { phone: 3, card: 3, split: 6 };
-
-/** What follows the card: blocks 16 apart (24 inside the centred card), the card's width in D1. */
-export const signInAsideGap: ByMode<Gap> = { phone: 4, card: 6, split: 4 };
-export const signInAsideStyles: ByMode<string> = { phone: "", card: "", split: "w-full max-w-lg" };
-
-/** D1's foot eyebrow: 11px at 0.16em, wider and looser than a section eyebrow. */
-export const signInFootnoteStyles = "text-xs tracking-label";
+/** The title: 36 on a phone, 52 for a client and 44 for the team beside the picture. */
+export const signInTitleStyles = variants("", {
+  variants: {
+    mode: { phone: "text-4xl", band: "text-5xl", split: "text-5xl" },
+    audience: { client: "", team: "" },
+  },
+  compoundVariants: [
+    { mode: "phone", audience: "team", className: "text-3xl" },
+    { mode: "split", audience: "client", className: "text-5.5xl" },
+  ],
+});

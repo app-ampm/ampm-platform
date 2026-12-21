@@ -18,6 +18,7 @@ function VersionRow({
 }) {
   return (
     <ListItem
+      tone="plain"
       title={`Version ${version.versionNumber}`}
       subtitle={version.title}
       meta={versionFacts(version)}

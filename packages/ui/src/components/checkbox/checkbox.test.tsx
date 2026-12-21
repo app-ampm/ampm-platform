@@ -1,8 +1,6 @@
 import { createRef, useState, type ComponentRef } from "react";
 import type { Pressable } from "react-native";
 
-import { colors } from "@ampm/tokens";
-
 import { spyOnAnnounce } from "../../test/announce";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Checkbox, type CheckboxProps } from "./checkbox";
@@ -37,17 +35,15 @@ describe("Checkbox", () => {
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
 
-  it("is peacock with a midnight check when ticked, a pearl stroke when not", async () => {
+  it("is deep peacock with a tick when ticked, a line when not", async () => {
     await renderWithProviders(<Harness label="Mehendi" />);
-    expect(classes(screen.getByTestId("demo-box").props.className)).toContain("border-primary/34");
-    expect(JSON.stringify(screen.toJSON())).not.toContain(colors["highlight-ink"].light);
+    expect(classes(screen.getByTestId("demo-box").props.className)).toContain("border-strong");
+    expect(JSON.stringify(screen.toJSON())).not.toContain("text-highlight-deep-ink");
     await fireEvent.press(screen.getByRole("checkbox"));
     expect(classes(screen.getByTestId("demo-box").props.className)).toEqual(
-      expect.arrayContaining(["bg-highlight", "border-highlight"]),
+      expect.arrayContaining(["bg-highlight-deep", "border-highlight-deep"]),
     );
-    expect(JSON.stringify(screen.toJSON())).toContain(
-      `"stroke":"${colors["highlight-ink"].light}"`,
-    );
+    expect(JSON.stringify(screen.toJSON())).toContain("text-highlight-deep-ink");
   });
 
   it("does nothing when disabled, and says so", async () => {
@@ -71,15 +67,15 @@ describe("Checkbox", () => {
     ).toContain("text-primary/45");
   });
 
-  it("shows an error in gold, on a gold stroke, and announces it", async () => {
+  it("shows an error in the alert colour and announces it", async () => {
     const announce = spyOnAnnounce();
     await renderWithProviders(
       <Harness label="I've read the privacy notice" errorText="Tick the privacy notice to go on" />,
     );
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("Tick the privacy notice to go on");
-    expect(classes(alert.props.className)).toContain("text-brand");
-    expect(classes(screen.getByTestId("demo-box").props.className)).toContain("border-brand");
+    expect(classes(alert.props.className)).toContain("text-alert");
+    expect(classes(screen.getByTestId("demo-box").props.className)).toContain("border-alert");
     expect(screen.getByRole("checkbox")).toHaveProp("aria-invalid", true);
     expect(announce).toHaveBeenCalledWith("Tick the privacy notice to go on", { queue: true });
   });
@@ -109,19 +105,19 @@ describe("Checkbox", () => {
     expect(ref.current).not.toBeNull();
   });
 
-  it("puts the label in pearl 80%", async () => {
+  it("sets the label in the text colour", async () => {
     await renderWithProviders(<Harness label="Mehendi" />);
     expect(classes(screen.getByText("Mehendi").props.className)).toContain("text-body");
   });
 
-  it("draws the box from the tokens, with a 44px row and the halo on keyboard focus", () => {
+  it("draws the box from the tokens, with a 44px row and the ring on keyboard focus", () => {
     expect(classes(checkboxBoxStyles({ checked: true }))).toEqual(
-      expect.arrayContaining(["bg-highlight", "h-5.5", "w-5.5", "rounded-sm"]),
+      expect.arrayContaining(["bg-highlight-deep", "h-6.5", "w-6.5", "rounded-sm"]),
     );
-    expect(classes(checkboxBoxStyles({ checked: false }))).toContain("border-primary/34");
-    expect(classes(checkboxBoxStyles({ checked: true, invalid: true }))).toContain("border-brand");
+    expect(classes(checkboxBoxStyles({ checked: false }))).toContain("border-strong");
+    expect(classes(checkboxBoxStyles({ checked: true, invalid: true }))).toContain("border-alert");
     expect(classes(checkboxBoxStyles({ checked: true, invalid: true }))).not.toContain(
-      "border-highlight",
+      "border-highlight-deep",
     );
     expect(classes(checkboxBoxStyles())).toContain("web:group-focus-visible:shadow-halo");
     expect(classes(checkboxRowStyles())).toEqual(expect.arrayContaining(["min-h-touch", "group"]));

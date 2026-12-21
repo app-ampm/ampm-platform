@@ -19,25 +19,25 @@ beforeEach(() => {
 });
 
 describe("AdminConsoleScreen", () => {
-  it("opens the notifications log from its tile", async () => {
+  it("opens the messages that went out from their card", async () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-notifications"));
     expect(mockPush).toHaveBeenCalledWith("/admin/notifications");
   });
 
-  it("opens the notification templates from its tile", async () => {
+  it("opens the words of the messages from their card", async () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-notification-templates"));
     expect(mockPush).toHaveBeenCalledWith("/admin/notification-templates");
   });
 
-  it("opens the configuration inventory from its tile", async () => {
+  it("opens the rules from their card", async () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-configuration"));
     expect(mockPush).toHaveBeenCalledWith("/admin/configuration");
   });
 
-  it("opens the audit log from its tile", async () => {
+  it("opens the history from its card", async () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     await fireEvent.press(screen.getByTestId("admin-section-audit"));
     expect(mockPush).toHaveBeenCalledWith("/admin/audit");
@@ -45,16 +45,17 @@ describe("AdminConsoleScreen", () => {
 });
 
 describe("AdminConsoleScreen arrangement", () => {
-  it("lists the six sections as rows in one panel on a phone", async () => {
+  it("lists every page as a row on one card on a phone", async () => {
     mockWindow.width = 390;
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     expect(screen.getByTestId("admin-sections")).toBeOnTheScreen();
     expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
+    expect(within(screen.getByTestId("admin-sections")).getAllByRole("button")).toHaveLength(12);
     await fireEvent.press(screen.getByTestId("admin-section-users"));
     expect(mockPush).toHaveBeenCalledWith("/admin/users");
   });
 
-  it("sets each section on its own card from 768, two to a row", async () => {
+  it("sets each page on its own card from 768, two to a row", async () => {
     mockWindow.width = 768;
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     const grid = screen.getByTestId("admin-sections-grid");
@@ -62,17 +63,15 @@ describe("AdminConsoleScreen arrangement", () => {
     expect(within(grid).getAllByRole("button")).toHaveLength(12);
     // Six rows of two.
     expect(grid.children).toHaveLength(6);
-    const roles = screen.getByLabelText(
-      "Roles and permissions: every role and exactly what it can do",
-    );
-    expect(within(roles).getByText("Every role and exactly what it can do")).toBeOnTheScreen();
+    const roles = screen.getByLabelText("Roles: what each role can open");
+    expect(within(roles).getByText("What each role can open")).toBeOnTheScreen();
     await fireEvent.press(roles);
     expect(mockPush).toHaveBeenCalledWith("/admin/roles");
   });
 
   it("sets the cards three to a row from 1024", async () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
-    // Eleven sections: three rows of three, then two.
+    // Twelve pages: four rows of three.
     expect(screen.getByTestId("admin-sections-grid").children).toHaveLength(4);
   });
 });

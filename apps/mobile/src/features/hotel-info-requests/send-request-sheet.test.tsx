@@ -70,7 +70,7 @@ function Harness({
   return (
     <>
       <Button onPress={() => setOpen(true)} testID="reopen">
-        Send request
+        Send a form
       </Button>
       <SendRequestSheet open={open} hotel={hotel} onClose={() => setOpen(false)} />
     </>
@@ -83,10 +83,10 @@ beforeEach(() => {
 });
 
 describe("SendRequestSheet", () => {
-  it("says what the hotel form's mode makes of the email", async () => {
+  it("says what becomes of the email while forms are being tested", async () => {
     await renderWithApi(<Harness />, sheetFetch({}));
-    expect(await screen.findByText("The hotel form is in test mode")).toBeOnTheScreen();
-    expect(screen.getByText(/this link is not emailed/)).toBeOnTheScreen();
+    expect(await screen.findByText("Hotel forms are being tested")).toBeOnTheScreen();
+    expect(screen.getByText(/This link is not emailed/)).toBeOnTheScreen();
   });
 
   it("asks for the recipient's email before emailing the link, and sends nothing", async () => {
@@ -113,7 +113,7 @@ describe("SendRequestSheet", () => {
     await fireEvent.press(screen.getByTestId("request-kind-refresh"));
     await fireEvent.press(screen.getByTestId("send-request-submit"));
     expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText("Shown only now")).toBeOnTheScreen();
+    expect(screen.getByText("You see this link only now")).toBeOnTheScreen();
     expect(screen.getByText("Emailed to sales@lakeside.example.")).toBeOnTheScreen();
     expect(seen.created).toEqual({
       target: "existing",
@@ -139,10 +139,10 @@ describe("SendRequestSheet", () => {
     // In the sheet itself: a toast would sit under the sheet's modal on the web.
     expect(await screen.findByTestId("issued-link-copied")).toHaveTextContent("Link copied.");
     await fireEvent.press(await screen.findByTestId("issued-link-record-submit"));
-    expect(await screen.findByText("Choose how it was shared")).toBeOnTheScreen();
+    expect(await screen.findByText("Choose how you sent it")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("issued-link-record-channel-whatsapp"));
     await fireEvent.press(screen.getByTestId("issued-link-record-submit"));
-    expect(await screen.findByText("Share recorded.")).toBeOnTheScreen();
+    expect(await screen.findByText("Noted.")).toBeOnTheScreen();
     expect(seen.shared).toEqual({ channel: "whatsapp" });
   });
 
@@ -152,7 +152,7 @@ describe("SendRequestSheet", () => {
     await fireEvent.press(await screen.findByTestId("send-request-submit"));
     await fireEvent.press(await screen.findByTestId("issued-link-copy"));
     expect(await screen.findByTestId("issued-link-copy-failed")).toHaveTextContent(
-      "Could not copy: select the link above and copy it.",
+      "Could not copy it. Select the link above and copy it.",
     );
     // A link copied by hand is shared all the same.
     expect(screen.getByTestId("issued-link-record")).toBeOnTheScreen();
@@ -203,9 +203,7 @@ describe("SendRequestSheet", () => {
 
   it("offers the test switch to the Super Admin alone, held for a hotel that is not a draft", async () => {
     await renderWithApi(<Harness />, sheetFetch({}, ["SA"]));
-    expect(
-      await screen.findByText("Only a draft hotel can have a test request."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Only a draft hotel can have a test.")).toBeOnTheScreen();
     expect(screen.getByTestId("request-is-test")).toBeDisabled();
   });
 
@@ -214,7 +212,7 @@ describe("SendRequestSheet", () => {
     const draft = { id: HOTEL_ID, name: "The Lakeside Palace", status: "draft" as const };
     await renderWithApi(<Harness hotel={draft} />, sheetFetch(seen, ["SA"]));
     await fireEvent.press(await screen.findByTestId("request-is-test"));
-    expect(screen.getByText(/This test request's link opens the form/)).toBeOnTheScreen();
+    expect(screen.getByText(/This is a test, so its link opens the form/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("send-request-submit"));
     await screen.findByText(ISSUED_URL);
     expect(seen.created).toMatchObject({ isTest: true });
@@ -222,7 +220,7 @@ describe("SendRequestSheet", () => {
 
   it("offers the Hotel team no test switch", async () => {
     await renderWithApi(<Harness />, sheetFetch({}));
-    await screen.findByText("The hotel form is in test mode");
+    await screen.findByText("Hotel forms are being tested");
     expect(screen.queryByTestId("request-is-test")).toBeNull();
   });
 
@@ -232,7 +230,7 @@ describe("SendRequestSheet", () => {
       "/hotels-admin/hotel-form-mode": () => failure("internal", 500),
     });
     await renderWithApi(<Harness />, fetch);
-    expect(await screen.findByText("Could not read the hotel form's mode")).toBeOnTheScreen();
+    expect(await screen.findByText("Could not tell whether hotel forms are on")).toBeOnTheScreen();
     expect(screen.getByTestId("send-request-submit")).toBeOnTheScreen();
   });
 });

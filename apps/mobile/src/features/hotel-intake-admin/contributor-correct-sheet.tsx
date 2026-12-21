@@ -21,7 +21,7 @@ function checkCorrection(
   | { readonly body: HotelIntakeContributorCorrection }
   | { readonly errors: CorrectionErrors; readonly form?: string | undefined } {
   const body = correctionOf(contributor, draft);
-  if (!body) return { errors: {}, form: "Change at least one of the name, designation or mobile" };
+  if (!body) return { errors: {}, form: "Change the name, the job or the mobile first" };
   const checked = correctionErrors(body);
   if (checked.form || Object.keys(checked.errors).length > 0) return checked;
   return { body };
@@ -50,7 +50,7 @@ function useCorrection(
     setForm(undefined);
   };
   const onSuccess = (updated: HotelIntakeContributor): void => {
-    toast.show({ title: "Details corrected", tone: "success" });
+    toast.show({ title: "Details saved", tone: "success" });
     onDone(updated);
   };
   const submit = (): void => {
@@ -61,7 +61,7 @@ function useCorrection(
       return setForm(checked.form);
     }
     const onError = (error: unknown) =>
-      setForm(refusalMessage(error, "Could not correct the details"));
+      setForm(refusalMessage(error, "We couldn’t save the details"));
     correct.mutate({ id: contributor.id, body: checked.body }, { onSuccess, onError });
   };
   return { draft, errors, form, patch, submit, pending: correct.isPending };
@@ -77,9 +77,7 @@ interface FieldsProps {
 function CorrectionFields({ draft, errors, form, patch }: FieldsProps) {
   return (
     <Stack gap={3}>
-      {form ? (
-        <Callout kind="danger" title={form} blur={false} testID="contributor-correct-refusal" />
-      ) : null}
+      {form ? <Callout kind="danger" title={form} testID="contributor-correct-refusal" /> : null}
       <Input
         label="Name"
         value={draft.fullName}
@@ -88,7 +86,7 @@ function CorrectionFields({ draft, errors, form, patch }: FieldsProps) {
         testID="contributor-correct-name"
       />
       <Input
-        label="Designation"
+        label="Job"
         value={draft.designation}
         onChangeText={(value) => patch("designation", value)}
         errorText={errors.designation}
@@ -96,7 +94,7 @@ function CorrectionFields({ draft, errors, form, patch }: FieldsProps) {
       />
       <Input
         label="Mobile"
-        helpText="With its country code, as +91 98765 43210."
+        helpText="With its country code, like +91 98765 43210"
         keyboardType="phone-pad"
         value={draft.phone}
         onChangeText={(value) => patch("phone", value)}
@@ -132,7 +130,7 @@ export function ContributorCorrectSheet({
     <Sheet
       open={contributor !== null}
       onClose={onClose}
-      title="Correct details"
+      title="Put their details right"
       size="full"
       footer={
         <Button
@@ -141,7 +139,7 @@ export function ContributorCorrectSheet({
           onPress={state.submit}
           testID="contributor-correct-submit"
         >
-          Save correction
+          Save
         </Button>
       }
       testID="contributor-correct-sheet"

@@ -13,7 +13,7 @@ function offerCopy(audience: PrincipalType | null): { title: string; body: strin
       }
     : {
         title: "Know when AMPM replies",
-        body: "AMPM can tell you on this phone when we answer a message, your hotel request moves on, or your plan changes.",
+        body: "AMPM can tell you on this phone when we answer a message, your enquiry moves on, or your plan changes.",
       };
 }
 
@@ -21,7 +21,7 @@ function OfferActions({ phone }: { readonly phone: PhonePush }) {
   const { turnOn, notNow, isBusy } = usePushSwitch(phone);
   return (
     <Row gap={2}>
-      <Button variant="secondary" size="sm" loading={isBusy} onPress={turnOn} testID="push-turn-on">
+      <Button variant="ink" size="sm" loading={isBusy} onPress={turnOn} testID="push-turn-on">
         Turn on
       </Button>
       <Button
@@ -29,7 +29,7 @@ function OfferActions({ phone }: { readonly phone: PhonePush }) {
         size="sm"
         disabled={isBusy}
         onPress={notNow}
-        accessibilityHint="You can turn notifications on later under Notification preferences"
+        accessibilityHint="You can turn notifications on later under More, What we send you"
         testID="push-not-now"
       >
         Not now
@@ -41,15 +41,14 @@ function OfferActions({ phone }: { readonly phone: PhonePush }) {
 function Offer({ phone }: { readonly phone: PhonePush }) {
   const { title, body } = offerCopy(phone.audience);
   return (
-    <Card testID="push-offer">
+    <Card tone="paper" testID="push-offer">
       <Stack gap={3}>
-        <Row gap={2} align="center">
-          <Icon name="bell" size="sm" tone="highlight" />
-          <Text variant="eyebrow">Notifications</Text>
+        <Row gap={2.5} align="center">
+          <Icon name="bell-ring" />
+          <Text variant="heading" accessibilityRole="header" className="flex-1 text-xl">
+            {title}
+          </Text>
         </Row>
-        <Text variant="heading" accessibilityRole="header">
-          {title}
-        </Text>
         <Text variant="bodySmall" tone="muted">
           {`${body} Notifications never show names, hotels or prices.`}
         </Text>

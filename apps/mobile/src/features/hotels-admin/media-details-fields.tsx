@@ -25,8 +25,8 @@ function RightsHint() {
   return (
     // A live region so a screen reader announces the warning the moment a client-facing visibility is set.
     <View accessibilityLiveRegion="polite">
-      <Text variant="bodySmall" tone="muted" testID="media-rights-hint">
-        Set rights to Owned, Licensed or Consent on file before showing clients.
+      <Text tone="alert" className="text-md" testID="media-rights-hint">
+        Choose Owned, Licensed or Consent given before clients can see it.
       </Text>
     </View>
   );
@@ -52,7 +52,7 @@ export function MediaDetailsFields({
         value={draft.caption}
         onChangeText={(value) => onChange({ caption: value })}
         placeholder="e.g. Lakeside pavilion at dusk"
-        helpText="Shown to clients in the gallery"
+        helpText="Clients read this under the picture"
         testID="media-caption"
       />
       <MediaOptionPicker
@@ -64,7 +64,7 @@ export function MediaDetailsFields({
         testID="media-visibility"
       />
       <MediaOptionPicker
-        label="Rights"
+        label="May we use it?"
         value={draft.rights}
         options={RIGHTS_OPTIONS}
         optionLabel={rightsLabel}

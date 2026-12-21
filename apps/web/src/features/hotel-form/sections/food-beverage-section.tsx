@@ -4,6 +4,7 @@ import { ChipGroupField, ChoiceSegments } from "@ampm/web-forms";
 import { FileSlot } from "../files/file-slot";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { choiceField, textField } from "./bindings";
+import { FieldCard } from "./field-card";
 import { withField, type YesNo } from "./field-values";
 import { FOOD_FACTS, foodId, type FoodBeverageFields, type FoodFact } from "./food-beverage.form";
 import { COMMON_FIELDS_COPY as COMMON, FOOD_FIELDS_COPY as COPY } from "./section-fields-copy";
@@ -24,7 +25,7 @@ function Fact({ editor, fact }: { readonly editor: Editor; readonly fact: FoodFa
     <ChoiceSegments
       legend={COPY.facts[fact]}
       options={YES_NO}
-      look="soft"
+      look="outline"
       clearLabel={COMMON.clear}
       {...choiceField(editor, foodId(fact), editor.fields[fact], (fields, value) =>
         withField(fields, fact, yesNo(value)),
@@ -40,13 +41,19 @@ interface SectionProps {
   readonly draft: HotelFormDraftView;
 }
 
-/** Upload fields 2 and 3, the menus, then the dining photos (D-197). */
+/** Upload fields 2 and 3, the menus, then the dining photos (D-197), each on a card of its own. */
 function FoodUploads({ site, draft }: Omit<SectionProps, "editor">) {
   return (
     <>
-      <FileSlot site={site} draft={draft} place={{ slot: "food_menu", rowId: null }} />
-      <FileSlot site={site} draft={draft} place={{ slot: "beverage_menu", rowId: null }} />
-      <FileSlot site={site} draft={draft} place={{ slot: "photo_dining", rowId: null }} />
+      <FieldCard>
+        <FileSlot site={site} draft={draft} place={{ slot: "food_menu", rowId: null }} />
+      </FieldCard>
+      <FieldCard>
+        <FileSlot site={site} draft={draft} place={{ slot: "beverage_menu", rowId: null }} />
+      </FieldCard>
+      <FieldCard>
+        <FileSlot site={site} draft={draft} place={{ slot: "photo_dining", rowId: null }} />
+      </FieldCard>
     </>
   );
 }
@@ -65,29 +72,31 @@ export function FoodBeverageSection({ editor, site, draft }: SectionProps) {
   const otherId = foodId("cuisinesOther");
   return (
     <>
-      <ChipGroupField
-        id={foodId("cuisines")}
-        legend={COPY.cuisines}
-        options={cuisines.options.map((option) => ({ value: option, label: option }))}
-        value={fields.cuisines}
-        onChange={(chosen) => editor.update((all) => withField(all, "cuisines", chosen))}
-        error={editor.errorOf(foodId("cuisines"), true)}
-        other={{
-          value: cuisines.other,
-          label: cuisines.other,
-          textId: otherId,
-          textLabel: COPY.cuisinesOther,
-          text: fields.cuisinesOther,
-          onTextChange: textField(editor, otherId, fields.cuisinesOther, (all, text) =>
-            withField(all, "cuisinesOther", text),
-          ).onChange,
-          textError: editor.errorOf(otherId),
-          maxLength: HOTEL_FORM_OTHER_TEXT_MAX,
-        }}
-      />
-      {FOOD_FACTS.map((fact) => (
-        <Fact key={fact} editor={editor} fact={fact} />
-      ))}
+      <FieldCard>
+        <ChipGroupField
+          id={foodId("cuisines")}
+          legend={COPY.cuisines}
+          options={cuisines.options.map((option) => ({ value: option, label: option }))}
+          value={fields.cuisines}
+          onChange={(chosen) => editor.update((all) => withField(all, "cuisines", chosen))}
+          error={editor.errorOf(foodId("cuisines"), true)}
+          other={{
+            value: cuisines.other,
+            label: cuisines.other,
+            textId: otherId,
+            textLabel: COPY.cuisinesOther,
+            text: fields.cuisinesOther,
+            onTextChange: textField(editor, otherId, fields.cuisinesOther, (all, text) =>
+              withField(all, "cuisinesOther", text),
+            ).onChange,
+            textError: editor.errorOf(otherId),
+            maxLength: HOTEL_FORM_OTHER_TEXT_MAX,
+          }}
+        />
+        {FOOD_FACTS.map((fact) => (
+          <Fact key={fact} editor={editor} fact={fact} />
+        ))}
+      </FieldCard>
       <FoodUploads site={site} draft={draft} />
     </>
   );

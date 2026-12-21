@@ -2,7 +2,6 @@ import {
   budgetErrors,
   dateErrors,
   EMPTY_REQUEST_DRAFT,
-  isIsoDate,
   roomsError,
   toCreateRequest,
 } from "./new-request.form";
@@ -10,15 +9,6 @@ import {
 const HOTEL_ID = "018f0000-0000-7000-8000-00000000beef";
 /** Midnight has passed in India, so it is the 22nd there while UTC still says the 21st. */
 const INDIA_22_DEC = new Date("2026-12-21T19:00:00.000Z");
-
-describe("isIsoDate", () => {
-  it("accepts real YYYY-MM-DD dates only, as the server's z.iso.date() does", () => {
-    expect(isIsoDate("2027-02-14")).toBe(true);
-    expect(isIsoDate("2027-02-30")).toBe(false);
-    expect(isIsoDate("14-02-2027")).toBe(false);
-    expect(isIsoDate("2027-2-14")).toBe(false);
-  });
-});
 
 describe("dateErrors", () => {
   it("stays quiet until both dates are entered", () => {
@@ -28,28 +18,28 @@ describe("dateErrors", () => {
 
   it("names the field whose date is not real", () => {
     expect(dateErrors("2099-02-30", "2099-03-02")).toEqual({
-      dateFrom: "Enter check-in as a real date, YYYY-MM-DD.",
+      dateFrom: "Write the first night like 2027-02-12.",
     });
     expect(dateErrors("2099-02-14", "16/02/2099")).toEqual({
       dateFrom: undefined,
-      dateTo: "Enter check-out as a real date, YYYY-MM-DD.",
+      dateTo: "Write the last night like 2027-02-14.",
     });
   });
 
-  it("puts check-out before check-in on check-out", () => {
+  it("puts a last night before the first on the last night", () => {
     expect(dateErrors("2099-02-16", "2099-02-14")).toEqual({
-      dateTo: "Check-out must be on or after check-in.",
+      dateTo: "The last night can’t be before the first.",
     });
     expect(dateErrors(" 2099-02-14 ", "2099-02-14")).toEqual({});
   });
 
-  it("says a check-in day that has passed in India, and lets today stand (D-264)", () => {
+  it("says a first night that has passed in India, and lets today stand (D-264)", () => {
     const passed = "This day has passed. Enter today or a later day.";
     expect(dateErrors("2026-12-21", "2026-12-24", INDIA_22_DEC)).toEqual({ dateFrom: passed });
     expect(dateErrors("2026-12-22", "2026-12-24", INDIA_22_DEC)).toEqual({});
     expect(dateErrors("2020-02-14", "2020-02-12", INDIA_22_DEC)).toEqual({
       dateFrom: passed,
-      dateTo: "Check-out must be on or after check-in.",
+      dateTo: "The last night can’t be before the first.",
     });
   });
 });

@@ -80,7 +80,7 @@ export function useAnnounce(
  * on the web the notice speaks through the page's live region instead (`useAnnounce` with
  * `{ web: true }`), so carrying its own there would say it twice.
  *
- *   <GlassPanel recipe="peacock" {...politeLiveRegion()}>…</GlassPanel>
+ *   <Card tone="peacock" {...politeLiveRegion()}>…</Card>
  */
 export function politeLiveRegion(): Pick<AccessibilityProps, "accessibilityLiveRegion"> {
   return Platform.OS === "android" ? { accessibilityLiveRegion: "polite" } : {};

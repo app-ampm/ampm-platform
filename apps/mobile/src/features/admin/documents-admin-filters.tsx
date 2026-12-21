@@ -1,4 +1,6 @@
-import { Input, Row, Select, useLayoutAt } from "@ampm/ui";
+import { View } from "react-native";
+
+import { Select } from "@ampm/ui";
 
 import {
   OWNER_OPTIONS,
@@ -10,14 +12,12 @@ import {
 } from "./documents-admin.format";
 
 export interface DocumentFilterValues {
-  readonly search: string;
   readonly owner: OwnerFilter;
   readonly type: TypeFilter;
   readonly visibility: VisibilityFilter;
 }
 
 export const NO_DOCUMENT_FILTERS: DocumentFilterValues = {
-  search: "",
   owner: "all",
   type: "all",
   visibility: "all",
@@ -28,61 +28,39 @@ export interface DocumentsAdminFiltersProps {
   readonly onChange: (next: DocumentFilterValues) => void;
 }
 
-function SelectFilters({
-  value,
-  onChange,
-  className,
-}: DocumentsAdminFiltersProps & { readonly className: string }) {
+/**
+ * Narrows the files by what they belong to, their kind and who can open them; the search by name stands
+ * beside the page's title.
+ *
+ *   <DocumentsAdminFilters value={values} onChange={setValues} />
+ */
+export function DocumentsAdminFilters({ value, onChange }: DocumentsAdminFiltersProps) {
   return (
-    <>
+    <View className="gap-3 md:flex-row" testID="documents-filters">
       <Select
         label="Belongs to"
         value={value.owner}
         options={OWNER_OPTIONS}
         onChange={(owner) => onChange({ ...value, owner })}
-        className={className}
+        className="md:min-w-0 md:flex-1"
         testID="documents-owner"
       />
       <Select
-        label="Type"
+        label="What it is"
         value={value.type}
         options={TYPE_OPTIONS}
         onChange={(type) => onChange({ ...value, type })}
-        className={className}
+        className="md:min-w-0 md:flex-1"
         testID="documents-type"
       />
       <Select
-        label="Visibility"
+        label="Who can open it"
         value={value.visibility}
         options={VISIBILITY_OPTIONS}
         onChange={(visibility) => onChange({ ...value, visibility })}
-        className={className}
+        className="md:min-w-0 md:flex-1"
         testID="documents-visibility"
       />
-    </>
-  );
-}
-
-/** Search by title, and narrow by the owning record, the file's type and its visibility. */
-export function DocumentsAdminFilters({ value, onChange }: DocumentsAdminFiltersProps) {
-  const isTablet = useLayoutAt("md");
-  return (
-    <Row gap={2} wrap align="end" testID="documents-filters">
-      <Input
-        label="Search titles"
-        leadingIcon="search"
-        placeholder="File title"
-        value={value.search}
-        onChangeText={(search) => onChange({ ...value, search })}
-        returnKeyType="search"
-        className={isTablet ? "md:w-64 md:flex-none" : "min-w-0 basis-full"}
-        testID="documents-search"
-      />
-      <SelectFilters
-        value={value}
-        onChange={onChange}
-        className={isTablet ? "md:w-48 md:flex-none" : "min-w-0 basis-full"}
-      />
-    </Row>
+    </View>
   );
 }

@@ -1,7 +1,6 @@
-import { activeFilterCount, destinationBrowseSubtitle, parseCompareIds } from "./hotels.format";
-import { UDAIPUR } from "./hotels.test-utils";
+import { activeFilterCount, parseCompareIds } from "./hotels.format";
 
-/* The discovery list's formatting: the filter count, the compare route's ids, a destination's subtitle. */
+/* The search's filter count and the compare route's ids. */
 
 describe("discovery filters", () => {
   it("counts the active filters, ignoring the cleared or zero ones", () => {
@@ -15,6 +14,9 @@ describe("discovery filters", () => {
         verifiedRatesOnly: true,
       }),
     ).toBe(4);
+    expect(activeFilterCount({ venueSetting: "outdoor", savedOnly: true })).toBe(2);
+    // The order is not a filter: clearing the filters keeps no hotel out because of it.
+    expect(activeFilterCount({ sort: "name" })).toBe(0);
     // verifiedRatesOnly counts only when on; a 0 minimum is not a real filter (the backend ignores it).
     expect(activeFilterCount({ verifiedRatesOnly: false })).toBe(0);
     expect(activeFilterCount({ minRooms: 0 })).toBe(0);
@@ -29,21 +31,5 @@ describe("parseCompareIds", () => {
     expect(parseCompareIds(["a", "b"])).toEqual(["a", "b"]);
     expect(parseCompareIds(undefined)).toEqual([]);
     expect(parseCompareIds("")).toEqual([]);
-  });
-});
-
-describe("destinationBrowseSubtitle", () => {
-  it("counts the destination's hotels and names where it is", () => {
-    expect(destinationBrowseSubtitle({ ...UDAIPUR, hotelCount: 5 })).toBe("5 hotels · Rajasthan");
-    expect(destinationBrowseSubtitle({ ...UDAIPUR, hotelCount: 1 })).toBe("1 hotel · Rajasthan");
-  });
-
-  it("prefers the region over the state, and falls back to the count alone", () => {
-    expect(destinationBrowseSubtitle({ ...UDAIPUR, region: "Lake District", hotelCount: 2 })).toBe(
-      "2 hotels · Lake District",
-    );
-    expect(
-      destinationBrowseSubtitle({ ...UDAIPUR, region: null, state: null, hotelCount: 3 }),
-    ).toBe("3 hotels");
   });
 });

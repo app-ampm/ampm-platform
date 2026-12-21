@@ -63,7 +63,7 @@ function ContactReachFields({ draft, patch, errors, emailLocked }: FieldsProps) 
         testID="contact-email"
       />
       <Input
-        label="Phone"
+        label="Mobile"
         value={draft.phone}
         onChangeText={(phone) => patch({ phone })}
         helpText="An Indian number can be typed as its ten digits."
@@ -72,7 +72,7 @@ function ContactReachFields({ draft, patch, errors, emailLocked }: FieldsProps) 
         testID="contact-phone"
       />
       <Checkbox
-        label="Decision maker"
+        label="They decide"
         checked={draft.isDecisionMaker}
         onCheckedChange={(isDecisionMaker) => patch({ isDecisionMaker })}
         testID="contact-decision-maker"
@@ -102,8 +102,8 @@ function InviteOrAccess({
   if (!contact) {
     return (
       <Checkbox
-        label="Send a portal invite"
-        description="Creates their sign-in and emails them the invite."
+        label="Invite them to sign in"
+        description="Makes their sign-in and emails them the invitation."
         checked={invite}
         onCheckedChange={onInviteChange}
         testID="contact-invite"
@@ -143,14 +143,14 @@ export function AccountContactSheet(props: AccountContactSheetProps) {
   const form = useContactForm(accountId, contact, target !== null, onClose);
   const save = (
     <Button fullWidth loading={form.pending} onPress={form.submit} testID="contact-save">
-      {contact ? "Save contact" : "Add contact"}
+      {contact ? "Save" : "Add them"}
     </Button>
   );
   return (
     <Sheet
       open={target !== null}
       onClose={onClose}
-      title={contact ? "Edit contact" : "Add contact"}
+      title={contact ? "Edit their details" : "Add a family member"}
       testID="contact-sheet"
       footer={save}
     >

@@ -27,7 +27,7 @@ interface FieldsProps {
 function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
     <Stack gap={3}>
-      <Text variant="eyebrow" tone="muted" accessibilityRole="header">
+      <Text variant="subheading" accessibilityRole="header">
         {title}
       </Text>
       {children}
@@ -43,9 +43,9 @@ export function RecipientFields({
   mode,
 }: FieldsProps & { readonly mode: UseQueryResult<HotelFormMode> }) {
   return (
-    <Section title="Who it goes to">
+    <Section title="Who gets it">
       <Input
-        label="Recipient's name"
+        label="Who it goes to"
         value={draft.recipientName}
         onChangeText={(recipientName) => patch({ recipientName })}
         errorText={errors.recipientName}
@@ -53,8 +53,8 @@ export function RecipientFields({
         testID="request-recipient-name"
       />
       <Input
-        label="Recipient's email"
-        helpText="The hotel's contact for this request, as AMPM knows them."
+        label="Their email"
+        helpText="The person at the hotel who will fill it in."
         value={draft.recipientEmail}
         onChangeText={(recipientEmail) => patch({ recipientEmail })}
         errorText={errors.recipientEmail}
@@ -64,8 +64,8 @@ export function RecipientFields({
         testID="request-recipient-email"
       />
       <Toggle
-        label="Email it"
-        description="AMPM emails the link to the recipient, when the hotel form's mode allows."
+        label="Email it to them"
+        description="Otherwise you copy the link and send it yourself."
         value={draft.emailIt}
         onValueChange={(emailIt) => patch({ emailIt })}
         testID="request-email-it"
@@ -84,13 +84,13 @@ function RoundField({
   if (!showKind) {
     return (
       <Text variant="bodySmall" tone="muted">
-        A new hotel&apos;s request is its onboarding.
+        This is the hotel’s first form.
       </Text>
     );
   }
   return (
     <MediaOptionPicker
-      label="Round"
+      label="First form or an update"
       value={draft.kind}
       options={hotelInfoRequestKind.options}
       optionLabel={infoRequestKindLabel}
@@ -108,11 +108,11 @@ export function RequestDetailFields({
   showKind,
 }: FieldsProps & { readonly showKind: boolean }) {
   return (
-    <Section title="The request">
+    <Section title="What it says">
       <RoundField draft={draft} patch={patch} showKind={showKind} />
       <Input
-        label="Label"
-        helpText="The hotel sees it, in the email and on the form, instead of the catalogue's name."
+        label="What we call the hotel"
+        helpText="The hotel sees this in the email and on the form, instead of our name for it."
         value={draft.displayLabel}
         onChangeText={(displayLabel) => patch({ displayLabel })}
         errorText={errors.displayLabel}
@@ -120,7 +120,7 @@ export function RequestDetailFields({
       />
       <Input
         label="Note to the hotel"
-        helpText="The hotel sees it on the form's first page. Keep internal notes out of it."
+        helpText="The hotel sees this on the form’s first page, so keep our own notes out of it."
         value={draft.staffNote}
         onChangeText={(staffNote) => patch({ staffNote })}
         errorText={errors.staffNote}
@@ -134,9 +134,9 @@ export function RequestDetailFields({
 /** AMPM's own reference for its checks: the official website and the switchboard with its source. */
 export function ReferenceFields({ draft, patch, errors }: FieldsProps) {
   return (
-    <Section title="AMPM's reference (not shown to the hotel)">
+    <Section title="For our own checks">
       <Input
-        label="Official website"
+        label="The hotel’s own website"
         value={draft.officialWebsite}
         onChangeText={(officialWebsite) => patch({ officialWebsite })}
         errorText={errors.officialWebsite}
@@ -147,7 +147,7 @@ export function ReferenceFields({ draft, patch, errors }: FieldsProps) {
         testID="request-official-website"
       />
       <Input
-        label="Switchboard number"
+        label="Its main phone number"
         value={draft.switchboardPhone}
         onChangeText={(switchboardPhone) => patch({ switchboardPhone })}
         errorText={errors.switchboardPhone}
@@ -157,7 +157,7 @@ export function ReferenceFields({ draft, patch, errors }: FieldsProps) {
       />
       <Input
         label="Where the number came from"
-        helpText="Needed with the number, such as the hotel's own website."
+        helpText="Needed with the number, such as the hotel’s own website."
         value={draft.switchboardSource}
         onChangeText={(switchboardSource) => patch({ switchboardSource })}
         errorText={errors.switchboardSource}
@@ -183,10 +183,10 @@ export function TestRequestToggle({
   if (!test.shown) return null;
   return (
     <Toggle
-      label="Test request"
+      label="This is a test"
       description={
         test.refusal ??
-        "A test request reaches the hotel while the form is in test mode, and stays out of the queue."
+        "A test works while hotel forms are being tested, and stays out of the list."
       }
       value={draft.isTest}
       onValueChange={(isTest) => patch({ isTest })}

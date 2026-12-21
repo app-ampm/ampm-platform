@@ -1,22 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, type RefObject } from "react";
 
-import { cn, dividerStyles, glassStyles } from "@ampm/ui/styles";
+import { buttonStyles, cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { SiteIcon } from "@ampm/web-forms";
+
+import { reachableChannels } from "@/components/contact/contact-channels";
 
 import { ButtonLink } from "./button-link";
-import { NavLinks } from "./nav-links";
 import { SITE_COPY } from "./site-copy";
-import { CLIENT_SIGN_IN_URL, DEMO_HREF } from "./site-links";
-import { navLinkStyles, roundButtonStyles } from "./site.styles";
+import { CLIENT_SIGN_IN_URL, DEMO_HREF, SITE_NAV_LINKS } from "./site-links";
+import { bandGroundStyles } from "./site.styles";
 import { useDialogFocus } from "./use-dialog-focus";
 import { Wordmark } from "./wordmark";
 
 export interface MobileMenuPanelProps {
-  /** The id the MENU button's aria-controls names. */
+  /** The id the menu button's aria-controls names. */
   readonly id: string;
   readonly isOpen: boolean;
-  /** Closes the panel and returns focus to the MENU button. */
+  /** Closes the panel and returns focus to the menu button. */
   readonly onClose: () => void;
 }
 
@@ -25,46 +28,78 @@ interface MenuBarProps {
   readonly onClose: () => void;
 }
 
-/** The bar's own frame and padding (W8), so CLOSE lands exactly where MENU was. */
+/** The bar's own padding, so the close button lands exactly where the menu button was. */
 function MenuBar({ closeRef, onClose }: MenuBarProps) {
   return (
-    <div className="mx-4 mt-4 flex items-center justify-between border border-transparent py-2 pl-4.5 pr-2 md:mx-10 md:mt-6">
+    <div className="flex items-center justify-between py-4">
       <Wordmark onNavigate={onClose} />
       <button
         ref={closeRef}
         type="button"
         aria-label={SITE_COPY.closeMenu}
         onClick={onClose}
-        className={roundButtonStyles}
+        className={buttonStyles({ variant: "ink", size: "sm", iconOnly: true })}
       >
-        {SITE_COPY.close}
+        <SiteIcon name="x" className="text-primary" />
       </button>
     </div>
   );
 }
 
-/** The five pages in Gilda, then client sign-in and the gold demo request. */
-function MenuLinks({ onClose }: { readonly onClose: () => void }) {
+/** The five pages in Rozha One, a line under each and an arrow at its end. */
+function MenuPages({ onClose }: { readonly onClose: () => void }) {
   return (
-    <div className="flex flex-col gap-8 px-5.5 md:px-14">
-      <NavLinks className="flex-col items-start gap-2" textVariant="title" onNavigate={onClose} />
-      <div className={dividerStyles()} />
-      <div className="flex flex-col gap-4">
-        <a href={CLIENT_SIGN_IN_URL} className={navLinkStyles({ tone: "muted" })}>
-          {SITE_COPY.clientSignIn}
-        </a>
-        <ButtonLink href={DEMO_HREF} size="lg" fullWidth onClick={onClose}>
-          {SITE_COPY.requestDemo}
-        </ButtonLink>
-      </div>
+    <nav aria-label={SITE_COPY.mainNav}>
+      <ul className="flex flex-col">
+        {SITE_NAV_LINKS.map(({ href, label }) => (
+          <li key={href} className="border-b-1.5 border-primary/24">
+            <Link
+              href={href}
+              onClick={onClose}
+              className={cn(
+                textStyles({ variant: "title" }),
+                "flex min-h-16.5 items-center justify-between gap-4 rounded-sm",
+                focusRingStyles,
+              )}
+            >
+              {label}
+              <SiteIcon name="arrow-right" className="size-6" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** The demo, client sign-in, and calling or messaging AMPM once there is a number to open. */
+function MenuActions({ onClose }: { readonly onClose: () => void }) {
+  const direct = reachableChannels().filter(({ key }) => key === "phone" || key === "whatsapp");
+  return (
+    <div className="flex flex-col gap-3">
+      <ButtonLink href={DEMO_HREF} size="xl" fullWidth onClick={onClose}>
+        {SITE_COPY.requestDemo}
+      </ButtonLink>
+      <ButtonLink href={CLIENT_SIGN_IN_URL} variant="secondary" fullWidth>
+        {SITE_COPY.clientSignIn}
+      </ButtonLink>
+      {direct.length > 0 ? (
+        <div className="grid grid-cols-2 gap-2.5">
+          {direct.map(({ key, href, label, icon }) => (
+            <ButtonLink key={key} href={href} variant="secondary" icon={icon} fullWidth>
+              {label}
+            </ButtonLink>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
 
 /**
- * The phone and tablet menu: full-screen glass over a midnight 70% fill. A modal dialog: focus moves
- * in to CLOSE, Tab stays inside, Escape or any link closes it. Hidden from 1024, where the bar shows
- * every link.
+ * The phone and tablet menu: the whole screen in haldi. A modal dialog: focus moves in to its close
+ * button, Tab stays inside, Escape or any link closes it. Hidden from 1024, where the bar shows every
+ * link.
  */
 export function MobileMenuPanel({ id, isOpen, onClose }: MobileMenuPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -78,14 +113,15 @@ export function MobileMenuPanel({ id, isOpen, onClose }: MobileMenuPanelProps) {
       aria-modal="true"
       aria-label={SITE_COPY.menuTitle}
       className={cn(
-        glassStyles({ recipe: "base" }),
-        // Fixed: the menu covers the whole window above the page, the bar and the chat pill.
-        "fixed inset-0 z-modal flex-col gap-10 overflow-y-auto border-0 bg-overlay/70 pb-10 lg:hidden",
+        bandGroundStyles({ ground: "haldi" }),
+        // Fixed: the menu covers the whole window above the page and its bar.
+        "fixed inset-0 z-modal flex-col gap-6.5 overflow-y-auto px-5 pb-10 md:px-10 lg:hidden",
         isOpen ? "flex" : "hidden",
       )}
     >
       <MenuBar closeRef={closeRef} onClose={onClose} />
-      <MenuLinks onClose={onClose} />
+      <MenuPages onClose={onClose} />
+      <MenuActions onClose={onClose} />
     </div>
   );
 }

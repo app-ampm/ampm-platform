@@ -14,7 +14,7 @@ const noop = (): void => {};
 /** Saves the open sheet and waits for the update to land. */
 async function save(): Promise<void> {
   await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
-  expect(await screen.findByText("Hotel updated")).toBeOnTheScreen();
+  expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
 }
 
 describe("the profile editor's D-178 panels", () => {
@@ -143,7 +143,7 @@ describe("the profile editor's D-178 panels", () => {
       );
       await waitFor(() => expect(askedMe).toBe(true));
       const terms = await screen.findByTestId("hotel-booking-terms");
-      expect(within(terms).getByText("Booking terms · seen only by AMPM")).toBeOnTheScreen();
+      expect(within(terms).getByText("Booking terms, only for the team")).toBeOnTheScreen();
       expect(screen.queryByTestId("hotel-internal")).toBeNull();
       expect(screen.getByTestId("hotel-buyout-unset")).toBeChecked();
       await fireEvent.press(screen.getByTestId("hotel-buyout-required"));
