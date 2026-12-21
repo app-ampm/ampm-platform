@@ -7,6 +7,7 @@ import {
   ENQUIRY_ID,
   MILESTONE_ID,
   VISIT_ID,
+  hotelTeamMeFixture,
   milestoneFixture,
   ok,
   page,
@@ -21,10 +22,11 @@ import { VisitsSection } from "./visits-section";
 const VISITS = "GET /consultancy-admin/site-visits";
 const MILESTONES = "GET /consultancy-admin/booking-milestones";
 
-/** A section over one record; its status write answers with the moved record. */
+/** A section over one record, read by the Hotel team unless `role` says who; its writes answer. */
 async function renderSection(
   section: ReactElement,
   records: Readonly<Record<string, readonly unknown[]>>,
+  role = "HT",
 ): Promise<SentRequest[]> {
   const sent: SentRequest[] = [];
   const reads = Object.fromEntries(
@@ -36,7 +38,8 @@ async function renderSection(
     [`PATCH /consultancy-admin/booking-milestones/${MILESTONE_ID}/status`]: () =>
       ok(milestoneFixture({ status: "done" })),
   };
-  await renderWithApi(section, routedFetch({ ...reads, ...writes }, sent));
+  const signedIn = { "GET /me": () => ok({ ...hotelTeamMeFixture(), roles: [role] }) };
+  await renderWithApi(section, routedFetch({ ...signedIn, ...reads, ...writes }, sent));
   return sent;
 }
 
@@ -54,7 +57,9 @@ describe("VisitsSection", () => {
     expect(
       within(visits).getByText("Attendees: Meera and the hotel's sales manager"),
     ).toBeOnTheScreen();
-    await fireEvent.press(within(visits).getByRole("button", { name: "Confirmed" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Confirmed: the visit on 20 Nov 2026" }),
+    );
     await waitFor(() =>
       expect(writes(sent)).toEqual([
         {
@@ -87,7 +92,7 @@ describe("VisitsSection", () => {
         "No site visit yet. Schedule one when the client wants to see the hotel.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "New site visit" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "New site visit" })).toBeOnTheScreen();
   });
 });
 
@@ -104,7 +109,7 @@ describe("MilestonesSection", () => {
     const milestones = screen.getByTestId("milestones");
     expect(within(milestones).getByText("Pending")).toBeOnTheScreen();
     expect(within(milestones).getByText("₹9,50,000")).toBeOnTheScreen();
-    await fireEvent.press(within(milestones).getByRole("button", { name: "Done" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Done: Advance payment" }));
     await waitFor(() =>
       expect(writes(sent)).toEqual([
         {
@@ -121,6 +126,6 @@ describe("MilestonesSection", () => {
     expect(
       await screen.findByText("No milestone yet. Add them once the hotel holds the dates."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "New milestone" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "New milestone" })).toBeOnTheScreen();
   });
 });

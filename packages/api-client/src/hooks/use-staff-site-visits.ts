@@ -6,6 +6,7 @@ import {
   type SiteVisitStaffPage,
   type SiteVisitStaffView,
   type SiteVisitTransitionRequest,
+  type SiteVisitUpdateRequest,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
@@ -45,6 +46,30 @@ export function useCreateSiteVisit(enquiryId: string) {
       void queryClient.invalidateQueries({ queryKey: staffSiteVisitsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });
+    },
+  });
+}
+
+/**
+ * Correct a visit still to come: its day, who comes, how it went (`PATCH
+ * /consultancy-admin/site-visits/:id`). A field left out is left as it was.
+ *
+ * @example
+ * const update = useUpdateSiteVisit(visit.id, enquiryId);
+ * update.mutate({ outcomeInternal: "The hotel holds 40 rooms" });
+ */
+export function useUpdateSiteVisit(visitId: string, enquiryId: string) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<SiteVisitStaffView, Error, SiteVisitUpdateRequest>({
+    mutationFn: (body) =>
+      api.request(`/consultancy-admin/site-visits/${visitId}`, {
+        method: "PATCH",
+        body,
+        schema: siteVisitStaffView,
+      }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: staffSiteVisitsQueryKey(enquiryId) });
     },
   });
 }

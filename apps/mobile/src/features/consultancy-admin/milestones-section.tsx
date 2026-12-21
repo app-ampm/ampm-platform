@@ -12,12 +12,15 @@ import {
   milestoneTypeLabel,
 } from "../consultancy/consultancy.format";
 import { staffMilestoneBadge } from "./consultancy-admin.format";
+import { EditRecord } from "./edit-record";
 import { MilestoneContract, milestoneNexts } from "./milestone-contract";
 import { MilestoneCreateForm } from "./milestone-create-form";
+import { MilestoneEditForm } from "./milestone-edit-form";
 import { ProgressSteps } from "./progress-steps";
 import { SectionPanel } from "./section-panel";
 import { TransitionRow } from "./transition-row";
 import { useFailureToast } from "./use-failure-toast";
+import { useRecordAccess } from "./use-record-access";
 
 const MILESTONE_NEXT: Record<BookingMilestoneStatus, readonly BookingMilestoneStatus[]> = {
   pending: ["done", "cancelled"],
@@ -29,6 +32,7 @@ const MILESTONE_NEXT: Record<BookingMilestoneStatus, readonly BookingMilestoneSt
 function milestoneSteps(
   items: readonly BookingMilestoneStaffView[],
   enquiryId: string,
+  canUpdate: boolean,
 ): StepperStep[] {
   const states = milestoneStepStates(items.map((milestone) => milestone.status));
   return items.map((milestone, index) => ({
@@ -36,7 +40,7 @@ function milestoneSteps(
     label: milestoneTypeLabel(milestone.milestoneType),
     detail: milestone.dueAt ? `Due ${formatPickedDay(milestone.dueAt)}` : undefined,
     state: states[index],
-    content: <MilestoneStep milestone={milestone} enquiryId={enquiryId} />,
+    content: <MilestoneStep milestone={milestone} enquiryId={enquiryId} canUpdate={canUpdate} />,
   }));
 }
 
@@ -47,16 +51,18 @@ function milestoneSteps(
  */
 export function MilestonesSection({ enquiryId }: { readonly enquiryId: string }) {
   const milestones = useStaffBookingMilestones(enquiryId);
+  const { canCreate, canUpdate } = useRecordAccess("consultancy.booking_milestones");
   return (
     <SectionPanel
       title="Booking milestones"
       query={milestones}
       createLabel="New milestone"
+      canCreate={canCreate}
       createForm={(done) => <MilestoneCreateForm enquiryId={enquiryId} onDone={done} />}
     >
       {({ items }) => (
         <ProgressSteps
-          steps={milestoneSteps(items, enquiryId)}
+          steps={milestoneSteps(items, enquiryId, canUpdate)}
           empty="No milestone yet. Add them once the hotel holds the dates."
           testID="milestones"
         />
@@ -79,28 +85,38 @@ function MilestoneFacts({ milestone }: { readonly milestone: BookingMilestoneSta
   );
 }
 
-function MilestoneStep({
-  milestone,
-  enquiryId,
-}: {
+interface MilestoneStepProps {
   readonly milestone: BookingMilestoneStaffView;
   readonly enquiryId: string;
-}) {
+  readonly canUpdate: boolean;
+}
+
+function MilestoneStep({ milestone, enquiryId, canUpdate }: MilestoneStepProps) {
   const fail = useFailureToast();
   const transition = useTransitionBookingMilestone(milestone.id, enquiryId);
   const nexts = milestoneNexts(milestone, MILESTONE_NEXT[milestone.status]);
+  const name = milestoneTypeLabel(milestone.milestoneType);
   const move = (status: BookingMilestoneStatus): void =>
     transition.mutate({ status }, { onError: fail("Could not move the milestone") });
   return (
     <Stack gap={2.5}>
       <MilestoneFacts milestone={milestone} />
-      <MilestoneContract milestone={milestone} enquiryId={enquiryId} />
-      <TransitionRow
-        nexts={nexts}
-        hasForward={nexts.includes("done")}
-        pending={transition.isPending}
-        onMove={move}
-      />
+      <MilestoneContract milestone={milestone} enquiryId={enquiryId} canAttach={canUpdate} />
+      {canUpdate ? (
+        <TransitionRow
+          of={name}
+          nexts={nexts}
+          hasForward={nexts.includes("done")}
+          pending={transition.isPending}
+          onMove={move}
+        >
+          <EditRecord of={name} title="Edit the milestone" testID="milestone-edit">
+            {(done) => (
+              <MilestoneEditForm milestone={milestone} enquiryId={enquiryId} onDone={done} />
+            )}
+          </EditRecord>
+        </TransitionRow>
+      ) : null}
     </Stack>
   );
 }

@@ -13,7 +13,7 @@ interface NoticeEmail {
 
 /**
  * The email that goes beside a client's in-app notice (D-250), by template key: every notice a client's
- * plan, hotel requests and agreements send, since a client who is not in the app would otherwise never
+ * plan, hotel enquiries and agreements send, since a client who is not in the app would otherwise never
  * hear that a proposal waits for them. It says what happened and links to it; amounts, hotel names and
  * anything a person typed are read in the app, after sign-in.
  */
@@ -31,21 +31,21 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     path: "/portal/proposals/{id}",
   },
   "enquiry.status_changed": {
-    subject: "Your hotel request has an update",
-    line: "There is an update on your hotel request.",
-    action: "Open your request",
+    subject: "Your enquiry has an update",
+    line: "There is an update on your hotel enquiry.",
+    action: "Open your enquiry",
     path: "/portal/requests/{id}",
   },
   "enquiry.confirmed": {
     subject: "Your hotel booking is confirmed",
-    line: "AMPM has confirmed your hotel booking. Your request shows its milestones.",
+    line: "AMPM has confirmed your hotel booking. Your enquiry shows its steps.",
     action: "Open your booking",
     path: "/portal/requests/{id}",
   },
   "enquiry.opened_for_you": {
-    subject: "AMPM opened a hotel request for you",
-    line: "AMPM has opened a hotel request on your behalf. You can see its details and follow it.",
-    action: "Open your request",
+    subject: "AMPM opened an enquiry for you",
+    line: "AMPM has opened a hotel enquiry on your behalf. You can see its details and follow it.",
+    action: "Open your enquiry",
     path: "/portal/requests/{id}",
   },
   "visit.proposed": {
@@ -99,8 +99,8 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   "agreement.sent": {
     subject: "AMPM sent you an agreement",
     line: "An agreement from AMPM is waiting for your acceptance.",
-    action: "Open your requests",
-    path: "/portal/requests",
+    action: "Read the agreement",
+    path: "/portal/plan",
   },
   "subscription.activated": {
     subject: "Your AMPM plan is active",
@@ -116,7 +116,7 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   },
   "subscription.expired": {
     subject: "Your AMPM plan has ended",
-    line: "Your AMPM plan has ended. Your saved hotels and requests are kept, and renewing opens hotel discovery again.",
+    line: "Your AMPM plan has ended. Your saved hotels and enquiries are kept, and renewing opens hotel discovery again.",
     action: "Open your plan",
     path: "/portal/plan",
   },
@@ -134,7 +134,7 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   },
   "subscription.cancelled": {
     subject: "Your AMPM plan was cancelled",
-    line: "Your AMPM plan was cancelled. Your saved hotels and requests are kept.",
+    line: "Your AMPM plan was cancelled. Your saved hotels and enquiries are kept.",
     action: "Open the app",
     path: "/portal",
   },

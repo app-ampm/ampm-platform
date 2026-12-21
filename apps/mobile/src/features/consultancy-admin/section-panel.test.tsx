@@ -7,16 +7,18 @@ import { SectionPanel } from "./section-panel";
 
 interface ProbeProps {
   readonly read: () => Promise<readonly string[]>;
+  readonly canCreate?: boolean;
 }
 
 /** The panel over a list this file answers. */
-function Probe({ read }: ProbeProps) {
+function Probe({ read, canCreate = true }: ProbeProps) {
   const query = useQuery({ queryKey: ["probe"], queryFn: read, retry: false });
   return (
     <SectionPanel
       title="Site visits"
       query={query}
       createLabel="New site visit"
+      canCreate={canCreate}
       loadingTestID="probe-loading"
       createForm={(done) => <Text onPress={done}>Put the form away</Text>}
     >
@@ -44,6 +46,14 @@ describe("SectionPanel", () => {
     await fireEvent.press(screen.getByText("Put the form away"));
     expect(screen.queryByText("Put the form away")).toBeNull();
     expect(screen.getByRole("button", { name: "New site visit" })).toBeOnTheScreen();
+  });
+
+  it("offers no button to a reader who may not add one", async () => {
+    await renderWithApi(<Probe read={() => Promise.resolve(["20 Nov"])} canCreate={false} />, () =>
+      Promise.resolve(failure("not_found", 404)),
+    );
+    expect(await screen.findByText("20 Nov")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "New site visit" })).toBeNull();
   });
 
   it("says when the records could not load, and tries again", async () => {

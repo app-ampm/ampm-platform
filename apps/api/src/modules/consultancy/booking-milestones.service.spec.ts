@@ -139,6 +139,17 @@ describe("BookingMilestonesService.update", () => {
     expect(patches).toEqual([["dueAt"], ["dueAt", "clientRemindedAt"]]);
   });
 
+  it("makes an overdue step pending again once its day is still to come (D-274)", async () => {
+    const { service, milestones } = build(makeRow({ status: "overdue" }));
+    const statusFor = async (dueAt: string | null) => {
+      await service.update(staff(), access, "mil-1", { dueAt });
+      return Object(milestones.update.mock.lastCall?.[2]).status;
+    };
+    expect(await statusFor("2099-01-10T00:00:00.000Z")).toBe("pending");
+    expect(await statusFor("2020-01-10T00:00:00.000Z")).toBeUndefined();
+    expect(await statusFor(null)).toBe("pending");
+  });
+
   it("records the amount before/after in the audit image (not just `edited: true`)", async () => {
     const { service, audit } = build(makeRow({ status: "pending", amount: null }));
     await service.update(staff(), access, "mil-1", {

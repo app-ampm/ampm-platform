@@ -41,6 +41,8 @@ export interface BookingMilestoneWriteData {
 }
 
 export interface BookingMilestoneEditPatch {
+  /** An overdue milestone whose new due date is still to come is pending again (D-274). */
+  readonly status?: "pending";
   readonly dueAt?: Date | null;
   /** Cleared when the due date moves, so the client is reminded of the new one (D-265). */
   readonly clientRemindedAt?: null;

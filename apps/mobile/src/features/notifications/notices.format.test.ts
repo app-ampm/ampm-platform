@@ -19,9 +19,9 @@ describe("noticeCopy", () => {
     });
   });
 
-  it("leads an agreement to the enquiries and a plan notice to discovery or home", () => {
+  it("leads an agreement to the plan page, where it is accepted, and a plan notice to discovery or home", () => {
     const agreement = notice({ templateKey: "agreement.sent", entityType: "service_agreement" });
-    expect(noticeCopy(agreement).href).toBe("/portal/requests");
+    expect(noticeCopy(agreement).href).toBe("/portal/plan");
     expect(noticeCopy(notice({ templateKey: "subscription.activated" })).href).toBe("/hotels");
     expect(noticeCopy(notice({ templateKey: "subscription.expiring" })).title).toBe(
       "Your plan ends soon",
