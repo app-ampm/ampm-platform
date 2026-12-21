@@ -71,9 +71,11 @@ describe("AdminSectionNav (T12)", () => {
     await renderWithApi(<AdminSectionNav current="users" />, routedFetch({}));
     const strip = screen.getByTestId("admin-section-nav");
     expect(strip.props.horizontal).toBe(true);
-    expect(strip.props.className).toContain("w-full");
-    expect(strip.props.className).toContain("md:max-w-64");
-    expect(strip.props.className).toContain("lg:max-w-none");
+    // The frame around the strip, which the arrows at its ends stand on, takes the width.
+    const frame = strip.parent?.props.className;
+    expect(frame).toContain("w-full");
+    expect(frame).toContain("md:max-w-64");
+    expect(frame).toContain("lg:max-w-none");
   });
 });
 

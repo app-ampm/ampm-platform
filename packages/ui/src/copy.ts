@@ -104,6 +104,8 @@ export const uiCopy = {
     // "Waiting · 4" (P7, C4); screen readers hear "Waiting, 4" instead of the middle dot.
     withBadge: (label: string, badge: number | string) => `${label} · ${badge}`,
     spokenWithBadge: (label: string, badge: number | string) => `${label}, ${badge}`,
+    // The arrow at an end of a scrolling strip.
+    arrow: { start: "Earlier tabs", end: "More tabs" },
   },
   select: {
     placeholder: "Select…",
