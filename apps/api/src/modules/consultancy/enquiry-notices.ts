@@ -24,9 +24,9 @@ const enquiry = (enquiryId: string): NoticeSubject => ({
  * The Hotel team's side of Flow 2's notices (user-flows.md, D-203): a new enquiry lands in the team's
  * queue, an enquiry AMPM opens for a client reaches that client, an assignment reaches its owner, and the
  * client's decision on a proposal reaches the owner (the team while no one owns it); a proposal AMPM
- * shares reaches the client (D-250), and a comment on its thread the other side (D-228). In-app (a
- * client's own also go by email, NotificationService),
- * sent after the change commits and best-effort: a queue failure is logged and never fails the change.
+ * shares reaches the client (D-250), an update AMPM writes them too (D-261), and a comment on its thread
+ * the other side (D-228). In-app (a client's own also go by email, NotificationService), sent after the
+ * change commits and best-effort: a queue failure is logged and never fails the change.
  * The client's status notices stay with EnquiryTransitionWriter.
  */
 @Injectable()
@@ -55,6 +55,15 @@ export class EnquiryNotices {
   /** AMPM opened an enquiry for a client from the client hub (D-229): that client is told. */
   async openedFor(enquiryId: string, requesterId: string): Promise<void> {
     await this.send(async () => [requesterId], "enquiry.opened_for_you", enquiry(enquiryId));
+  }
+
+  /** AMPM wrote the client an update on their enquiry (D-261): every client login on the account is told. */
+  async updated(accountId: string, enquiryId: string): Promise<void> {
+    await this.send(
+      () => this.enquiries.accountClientUserIds(accountId),
+      "enquiry.status_changed",
+      enquiry(enquiryId),
+    );
   }
 
   /** The enquiry was given to `assigneeId`, who is told; an unassignment tells no one. */

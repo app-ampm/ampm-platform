@@ -92,6 +92,7 @@ export {
   formatDayRange,
   formatMoment,
   formatShortDay,
+  indiaDay,
   relativeDay,
   formatShortDayRange,
 } from "./dates";

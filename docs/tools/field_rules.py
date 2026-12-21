@@ -284,8 +284,11 @@ TABLES["payments"] = T(
     amount=F(validation="numeric(14,2), more than 0", automation="Finance reports; refunds reduce the net"),
     provider=F(editor=SYS, required="When method is gateway"),
     provider_ref=F(editor=SYS, validation="gateway transaction id; unique", required="When method is gateway"),
+    reference=F(editor="FA; SA; SM", visibility="RESTRICTED-FINANCE", required="When recorded by hand",
+                validation="the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262)"),
     status=F(automation="succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id"),
-    paid_at=F(editor="SYS from the gateway; FA for manual records", required="Before status succeeded"),
+    paid_at=F(editor="SYS from the gateway; FA for manual records", required="Before status succeeded",
+              validation="never a day still to come in India on a manual record (D-262)"),
     refund_of_payment_id=F(validation="references payments; must be a succeeded payment; refund total never exceeds it"),
     client_visible=F(automation="true only for inbound client payments (A-4)"),
 )
@@ -797,7 +800,7 @@ TABLES["hotel_enquiries"] = T(
 TABLES["hotel_enquiry_events"] = T(
     "Consultancy", "HT; SA; PM (a); SYS for status changes", "CLIENT unless internal_only",
     required=["enquiry_id", "event_type", "occurred_at", "user_id"], assumptions="SPEC §12 negotiation test",
-    internal_only=F(automation="Hidden from the client serialiser; defaults to true for negotiation_note"),
+    internal_only=F(automation="Hidden from the client serialiser; always true for sent_to_hotel, hotel_response and negotiation_note, whatever is sent (D-261)"),
     occurred_at=F(editor="HT; SA", required="At creation"),
     user_id=F(editor="SYS (acting user)", required="System"),
 )

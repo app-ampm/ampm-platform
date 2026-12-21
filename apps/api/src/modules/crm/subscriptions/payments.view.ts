@@ -21,6 +21,7 @@ export function toPaymentFinanceView(row: PaymentRow): PaymentFinanceView {
     status: row.status,
     provider: row.provider,
     providerRef: row.providerRef,
+    reference: row.reference,
     relatedType: row.relatedType,
     relatedId: row.relatedId,
     paidAt: row.paidAt ? row.paidAt.toISOString() : null,

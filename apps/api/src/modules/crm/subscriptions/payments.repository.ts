@@ -24,6 +24,8 @@ export interface PaymentRow {
   readonly status: PaymentStatus;
   readonly provider: string | null;
   readonly providerRef: string | null;
+  /** The bank's reference on a payment recorded by hand (D-262). */
+  readonly reference: string | null;
   readonly relatedType: string | null;
   readonly relatedId: string | null;
   readonly paidAt: Date | null;
@@ -43,6 +45,7 @@ export interface PaymentWriteData {
   readonly method: PaymentMethod;
   readonly provider: string | null;
   readonly providerRef: string;
+  readonly reference: string | null;
   readonly status: PaymentStatus;
   readonly paidAt: Date | null;
   readonly recordedBy: string | null;
@@ -77,6 +80,7 @@ const PAYMENT_FIELDS = {
   status: true,
   provider: true,
   providerRef: true,
+  reference: true,
   relatedType: true,
   relatedId: true,
   paidAt: true,

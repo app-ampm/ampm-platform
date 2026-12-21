@@ -225,15 +225,27 @@ export const hotelEnquiryStaffUpdateRequest = z
   .strict();
 export type HotelEnquiryStaffUpdateRequest = z.infer<typeof hotelEnquiryStaffUpdateRequest>;
 
-/** Staff appends a timeline event (hotel response, negotiation note, …). */
+/** The longest entry on an enquiry's timeline; the staff form stops typing there. */
+export const HOTEL_ENQUIRY_EVENT_MAX = 2000;
+
+/**
+ * Staff append a timeline event (TW-27). A hotel's reply is always staff-only, whatever `internalOnly`
+ * says, since it may carry a private rate; `clientSummary` is what the client reads of it, saved beside
+ * it as a client-visible update (D-261). An update for the client on its own is a `client_update`.
+ */
 export const hotelEnquiryEventCreateRequest = z
   .object({
     eventType: hotelEnquiryEventType,
-    summary: z.string().max(2000).nullable().default(null),
+    summary: z.string().max(HOTEL_ENQUIRY_EVENT_MAX).nullable().default(null),
+    clientSummary: z.string().trim().min(1).max(HOTEL_ENQUIRY_EVENT_MAX).nullable().default(null),
     internalOnly: z.boolean().default(false),
     documentId: uuid.nullable().default(null),
   })
-  .strict();
+  .strict()
+  .refine((v) => v.clientSummary === null || v.eventType === "hotel_response", {
+    message: "only a hotel's reply carries words for the client",
+    path: ["clientSummary"],
+  });
 export type HotelEnquiryEventCreateRequest = z.infer<typeof hotelEnquiryEventCreateRequest>;
 
 /**

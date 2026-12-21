@@ -15,13 +15,15 @@ import {
 import {
   paymentAmountLabel,
   paymentMethodLabel,
+  paymentReferenceLabel,
   paymentStatusTone,
 } from "../accounts/payments.format";
 import { paymentPillLabel } from "./finance.format";
 
 /**
  * One payment, as T11 lists its milestones: whose, beside its pill (the day it was paid, or its state),
- * then how much and how across the panel's whole width.
+ * then how much and how across the panel's whole width. A payment recorded by hand adds the bank's
+ * reference, which Finance matches to the statement; a gateway one reconciles itself (TW-80).
  */
 function PaymentLine({ payment }: { readonly payment: PaymentFinanceView }) {
   return (
@@ -39,6 +41,11 @@ function PaymentLine({ payment }: { readonly payment: PaymentFinanceView }) {
       <Text variant="data" tone="muted" numberOfLines={1}>
         {`${paymentAmountLabel(payment.amount)} · ${paymentMethodLabel(payment.method)}`}
       </Text>
+      {payment.method === "gateway" ? null : (
+        <Text variant="caption" tone="muted">
+          {paymentReferenceLabel(payment)}
+        </Text>
+      )}
     </Stack>
   );
 }

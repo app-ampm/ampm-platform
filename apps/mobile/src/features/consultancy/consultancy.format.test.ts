@@ -28,6 +28,11 @@ describe("enquiryStep", () => {
   const at = (status: Parameters<typeof enquiryStep>[0]["status"]) =>
     enquiryStep({ status, outcome: null, proposalAnswer: null });
 
+  it("says the hotel answered, never that it is available: a full hotel replies too (D-261)", () => {
+    const answered = ENQUIRY_STEPS.slice(0, at("response_received") ?? 0);
+    expect(answered.at(-1)?.label).toBe("Answer");
+  });
+
   it("places each status on the five client steps, in the machine's order", () => {
     expect(ENQUIRY_STEPS.map(({ label }) => label)).toEqual([
       "Asked",

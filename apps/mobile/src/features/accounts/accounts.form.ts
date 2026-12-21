@@ -1,11 +1,12 @@
-import { isIsoDate, isoDateTimeFromDate, type ManualPaymentRequest } from "@ampm/core";
+import { indiaDay, isIsoDate, isoDateTimeFromDate, type ManualPaymentRequest } from "@ampm/core";
 
 import type { ManualPaymentMethod } from "./accounts.format";
 
 /*
  * Pure form logic for recording a manual payment (TW-14, Finance). The amount is NOT entered — the server
  * takes it from the plan so it can never disagree with the price. Finance supplies the bank reference, the
- * method, and optionally the date it was received (typed as YYYY-MM-DD; sent as a midnight-UTC datetime).
+ * method, and optionally the date it was received (typed as YYYY-MM-DD; sent as a midnight-UTC datetime),
+ * which is today in India or earlier: the server refuses a day still to come (D-262).
  */
 
 export interface PaymentDraft {
@@ -23,11 +24,19 @@ export type PaymentErrors = {
   readonly paidAt: string | undefined;
 };
 
-export function validatePayment(draft: PaymentDraft): PaymentErrors {
-  const paidAt = draft.paidAt.trim();
+/** What is wrong with the day the payment was received; nothing for a blank, which means now. */
+function paidAtError(paidAt: string, now: Date): string | undefined {
+  if (paidAt === "") return undefined;
+  if (!isIsoDate(paidAt)) return "Enter the date as YYYY-MM-DD";
+  return paidAt > indiaDay(now)
+    ? "This day hasn't come yet. Enter today or an earlier day."
+    : undefined;
+}
+
+export function validatePayment(draft: PaymentDraft, now: Date = new Date()): PaymentErrors {
   return {
     reference: draft.reference.trim() === "" ? "Enter the payment reference" : undefined,
-    paidAt: paidAt !== "" && !isIsoDate(paidAt) ? "Enter the date as YYYY-MM-DD" : undefined,
+    paidAt: paidAtError(draft.paidAt.trim(), now),
   };
 }
 

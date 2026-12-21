@@ -10,6 +10,7 @@ import {
   paymentMethodLabel,
   paymentPaidLabel,
   paymentPurposeLabel,
+  paymentReferenceLabel,
   paymentStatusLabel,
   paymentStatusTone,
 } from "./payments.format";
@@ -34,6 +35,7 @@ function PaymentRow({
   readonly payment: PaymentFinanceView;
   readonly isFirst: boolean;
 }) {
+  const reference = paymentReferenceLabel(payment);
   return (
     <View
       className={isFirst ? "gap-0.5 pb-2.5" : "gap-0.5 border-t border-subtle py-2.5"}
@@ -52,9 +54,9 @@ function PaymentRow({
       <Text tone="muted" className="text-md">
         {paymentLine(payment)}
       </Text>
-      {payment.providerRef ? (
+      {reference ? (
         <Text tone="muted" numberOfLines={1} className="text-md">
-          {`Reference ${payment.providerRef}`}
+          {reference}
         </Text>
       ) : null}
     </View>

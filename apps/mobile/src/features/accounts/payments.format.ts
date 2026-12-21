@@ -3,6 +3,7 @@ import {
   formatDay,
   internalAmount,
   type Money,
+  type PaymentFinanceView,
   type PaymentDirection,
   type PaymentMethod,
   type PaymentPurpose,
@@ -64,6 +65,21 @@ export function paymentStatusTone(status: PaymentStatus): StatusTone {
 /** The finance amount as a display string — an INTERNAL amount, never a client-facing `MoneyText`. */
 export function paymentAmountLabel(amount: Money): string {
   return formatAmount(internalAmount(amount.minor, amount.currency));
+}
+
+/**
+ * What the payment is known by outside AMPM (D-262): the bank's reference on one recorded by hand, the
+ * order on a gateway one. A payment recorded by hand before references were kept says so, rather than
+ * showing AMPM's own key for it, which no bank knows.
+ *
+ *   paymentReferenceLabel(payment) // "Ref UTR 4021"
+ */
+export function paymentReferenceLabel(
+  payment: Pick<PaymentFinanceView, "method" | "providerRef" | "reference">,
+): string | null {
+  const known = payment.method === "gateway" ? payment.providerRef : payment.reference;
+  if (known) return `Ref ${known}`;
+  return payment.method === "gateway" ? null : "No reference on record";
 }
 
 /** When the payment settled, as data ("8 Nov 2026"); "Pending" when it has no paid date yet. The word

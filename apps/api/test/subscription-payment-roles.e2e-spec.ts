@@ -1,4 +1,5 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import { indiaDay } from "@ampm/core";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -8,8 +9,11 @@ import { startApi } from "./start-api.js";
 /** This suite's accounts share this name prefix, so its cleanup touches nothing else. */
 const TAG = "E2E-PayRoles";
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /**
- * Who may record a manual (off-gateway) payment for a subscription awaiting one (D-125). Recording
+ * Who may record a manual (off-gateway) payment for a subscription awaiting one (D-125), and what the
+ * recording keeps and refuses (D-262). Recording
  * activates the subscription, so it changes the status alone: Super Admin and Sales hold that update
  * outright, Finance for the status only ("RU status", permission-matrix §5.2). A reader of
  * subscriptions without it, the hotel team, is refused with 403 and nothing is written. Sales'
@@ -61,11 +65,20 @@ describe("Recording a manual subscription payment, by role (e2e)", () => {
     return res.body.data.subscriptionId as string;
   }
 
-  const record = async (subscriptionId: string, subject: string, reference: string) =>
+  const record = async (
+    subscriptionId: string,
+    subject: string,
+    reference: string,
+    paidAt?: string,
+  ) =>
     http()
       .post(`/crm/subscriptions/${subscriptionId}/record-payment`)
       .set("authorization", await bearer(subject))
-      .send({ reference, method: "bank_transfer" });
+      .send({ reference, method: "bank_transfer", paidAt });
+
+  /** The day `offset` days from today in India, as the app sends a typed day: midnight UTC. */
+  const indiaDayAsSent = (offset: number) =>
+    `${indiaDay(new Date(Date.now() + offset * DAY_MS))}T00:00:00.000Z`;
 
   it("lets Finance record it: the status-only update is all recording takes", async () => {
     const subscriptionId = await pendingSubscription("finance");
@@ -73,6 +86,38 @@ describe("Recording a manual subscription payment, by role (e2e)", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe("active");
     expect(res.body.data.activationSource).toBe("manual");
+  });
+
+  it("keeps the bank's reference with the payment, for Finance's ledger and the audit trail", async () => {
+    const subscriptionId = await pendingSubscription("reference");
+    expect((await record(subscriptionId, "local:fa", "UTR 4021", indiaDayAsSent(0))).status).toBe(
+      200,
+    );
+    const ledger = await http()
+      .get("/crm/payments")
+      .query({ subscriptionId })
+      .set("authorization", await bearer("local:fa"))
+      .expect(200);
+    const transfer = ledger.body.data.items.find(
+      (item: { method: string }) => item.method === "bank_transfer",
+    );
+    expect(transfer).toMatchObject({ reference: "UTR 4021", paidAt: indiaDayAsSent(0) });
+    const event = await prisma.auditEvent.findFirstOrThrow({
+      where: { entityType: "payment", entityId: transfer.id, action: "create" },
+    });
+    expect(event.afterJson).toMatchObject({ reference: "UTR 4021", paidAt: indiaDayAsSent(0) });
+  });
+
+  it("refuses a payment dated in the future, writing nothing and leaving it awaiting payment", async () => {
+    const subscriptionId = await pendingSubscription("future");
+    const res = await record(subscriptionId, "local:fa", "UTR 4022", indiaDayAsSent(1));
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("validation_failed");
+    const sub = await prisma.subscription.findUniqueOrThrow({ where: { id: subscriptionId } });
+    expect(sub.status).toBe("pending_payment");
+    expect(
+      await prisma.payment.count({ where: { relatedId: subscriptionId, method: "bank_transfer" } }),
+    ).toBe(0);
   });
 
   it("refuses the hotel team, who read subscriptions but may not change one, writing nothing", async () => {

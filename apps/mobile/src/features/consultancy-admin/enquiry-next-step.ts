@@ -97,6 +97,14 @@ function proposalStep(enquiry: Enquiry): NextStep | null {
   return PROPOSAL_STEPS[proposal.status]?.(proposal.versionNumber) ?? null;
 }
 
+/** The hotel has the request: its answer goes in Activity, where the client can be told of it too. */
+const WAITING_FOR_HOTEL: NextStep = {
+  kind: "info",
+  title: "Waiting for the hotel",
+  detail: "When it answers, add its reply in Activity and tell the client there.",
+  tab: "activity",
+};
+
 /** Before any proposal: what the stage the enquiry is at asks of the team. */
 function stageStep(stage: HotelEnquiryStage): NextStep {
   switch (stage) {
@@ -111,7 +119,7 @@ function stageStep(stage: HotelEnquiryStage): NextStep {
       return {
         kind: "info",
         title: "With the hotel",
-        detail: "Log the hotel's replies in Activity. When it quotes, draft the client's proposal.",
+        detail: "Add the hotel's replies in Activity. When it quotes, draft the client's proposal.",
         tab: "proposals",
       };
     default:
@@ -143,7 +151,8 @@ export function nextStep(enquiry: Enquiry): NextStep {
       detail: "Keep the milestones up to date until the event.",
       tab: "booking",
     };
-  return proposalStep(enquiry) ?? stageStep(stage);
+  const asked = enquiry.status === "awaiting_hotel" ? WAITING_FOR_HOTEL : stageStep(stage);
+  return proposalStep(enquiry) ?? asked;
 }
 
 /** The tab an enquiry opens on: where its next step is, else its overview. */

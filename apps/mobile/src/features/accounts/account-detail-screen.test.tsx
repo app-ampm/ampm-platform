@@ -156,6 +156,17 @@ describe("AccountDetailScreen", () => {
     expect(captured.payment).toMatchObject({ reference: "UTR-99", method: "bank_transfer" });
   });
 
+  it("refuses a payment dated in the future without asking the server (D-262)", async () => {
+    const captured: Captured = {};
+    await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, detailFetch(captured));
+    await fireEvent.press(await screen.findByTestId(`record-payment-${SUBSCRIPTION_ID}`));
+    await fireEvent.changeText(await screen.findByTestId("payment-reference"), "UTR-99");
+    await fireEvent.changeText(screen.getByTestId("payment-paid-at"), "2099-01-01");
+    await fireEvent.press(screen.getByTestId("record-payment-submit"));
+    expect(await screen.findByText(/This day hasn't come yet/)).toBeOnTheScreen();
+    expect(captured.payment).toBeUndefined();
+  });
+
   it("puts Record payment in the header while one subscription waits, not on its row", async () => {
     await renderWithApi(<AccountDetailScreen accountId={ACCOUNT_ID} />, detailFetch({}));
     const header = await screen.findByTestId("account-header");
@@ -247,6 +258,9 @@ describe("AccountDetailScreen", () => {
     const payment = within(screen.getByTestId(`payment-${PAYMENT_ID}`));
     expect(payment.getByText(/25,000/)).toBeOnTheScreen();
     expect(payment.getByText(/^Paid in, /)).toBeOnTheScreen();
+    // The bank's reference, never AMPM's own key for the payment (D-262).
+    expect(payment.getByText("Ref UTR-9001")).toBeOnTheScreen();
+    expect(screen.queryByText(/manual_/)).toBeNull();
   });
 
   it("loads more payments from the ledger footer and hides it at the end", async () => {

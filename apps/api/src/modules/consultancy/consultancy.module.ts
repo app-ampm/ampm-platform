@@ -20,6 +20,7 @@ import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
+import { EnquiryTimeline } from "./enquiry-timeline.service.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
 import { EnquiryPipelineService } from "./enquiry-pipeline.js";
 import { SiteVisitsClientController } from "./site-visits-client.controller.js";
@@ -98,6 +99,7 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     EnquiryEventsRepository,
     EnquiryInsightsRepository,
     EnquiryTransitionWriter,
+    EnquiryTimeline,
     EnquiryNotices,
     EnquiryShareAdvance,
     EnquiryPipelineService,

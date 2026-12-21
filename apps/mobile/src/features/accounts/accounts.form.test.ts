@@ -22,6 +22,18 @@ describe("record-payment form", () => {
     ).toBeDefined();
   });
 
+  it("refuses a day still to come in India, and takes today from the first minute of it", () => {
+    const draft = { reference: "UTR 1", method: "bank_transfer", paidAt: "2026-12-22" } as const;
+    // 23:59 on the 21st in India, then midnight: still the 21st by UTC.
+    const lateOn21st = new Date("2026-12-21T18:29:00.000Z");
+    const startOf22nd = new Date("2026-12-21T18:30:00.000Z");
+    expect(validatePayment(draft, lateOn21st).paidAt).toBe(
+      "This day hasn't come yet. Enter today or an earlier day.",
+    );
+    expect(validatePayment(draft, startOf22nd).paidAt).toBeUndefined();
+    expect(validatePayment({ ...draft, paidAt: "2026-12-01" }, lateOn21st).paidAt).toBeUndefined();
+  });
+
   it("builds the body: trims the reference, omits a blank date, sends a set date as midnight UTC", () => {
     expect(buildPaymentBody({ reference: " UTR 9 ", method: "upi", paidAt: "" })).toEqual({
       reference: "UTR 9",

@@ -113,6 +113,7 @@ function PaymentFields({
         value={draft.reference}
         onChangeText={(reference) => patch({ reference })}
         placeholder="The bank’s reference or UTR"
+        helpText="As the bank shows it, so Finance can match the payment to the statement"
         errorText={errors.reference}
         testID="payment-reference"
       />
@@ -121,7 +122,7 @@ function PaymentFields({
         label="Received on"
         value={draft.paidAt}
         onChange={(paidAt) => patch({ paidAt })}
-        helpText="Leave it empty for today."
+        helpText="Today or earlier. Leave it empty for today."
         errorText={errors.paidAt}
         testID="payment-paid-at"
       />

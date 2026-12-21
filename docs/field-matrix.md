@@ -21,7 +21,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 15 | 165 | 64 | 94 | 26 |
+| B — CRM, subscriptions and commercial agreements | 15 | 166 | 64 | 94 | 27 |
 | C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
 | D — Hotel consultancy | 6 | 74 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1399** | **565** | **689** | **154** |
+| **Total** | **130** | **1400** | **565** | **689** | **155** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 483, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -557,8 +557,9 @@ Created at stage: **Subscription / engagement / vendor payment** · Default edit
 | `method` | one of the listed options | gateway, bank_transfer, upi, cheque, cash | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | — |
 | `provider` | string, up to 255 characters |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
 | `provider_ref` | gateway transaction id; unique |  | SYS | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | When method is gateway | — |
+| `reference` | the bank's reference (UTR, UPI id, cheque number), up to 255 characters; not unique (D-262) |  | FA; SA; SM | RESTRICTED-FINANCE | When recorded by hand | — |
 | `status` | one of the listed options | initiated, pending, succeeded, failed, refunded, cancelled | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | At creation | succeeded activates only the purchased entitlement (SPEC §8) and marks milestones paid; refunded requires refund_of_payment_id |
-| `paid_at` | timestamp (UTC) |  | SYS from the gateway; FA for manual records | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Before status succeeded | — |
+| `paid_at` | never a day still to come in India on a manual record (D-262) |  | SYS from the gateway; FA for manual records | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Before status succeeded | — |
 | `recorded_by` (FK) | references users |  | SYS (acting user) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | System | — |
 | `refund_of_payment_id` (FK) | references payments; must be a succeeded payment; refund total never exceeds it |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | — |
 | `client_visible` | true or false; true for inbound client payments (A-4) |  | FA; SA; SYS (gateway webhooks) | CLIENT when client_visible; RESTRICTED-FINANCE for outbound rows | Optional | true only for inbound client payments (A-4) |
@@ -1083,7 +1084,7 @@ Created at stage: **Consultancy** · Default editor: HT; SA; PM (a); SYS for sta
 | `occurred_at` | timestamp (UTC) |  | HT; SA | CLIENT unless internal_only | At creation | — |
 | `user_id` (FK) | references see data model |  | SYS (acting user) | CLIENT unless internal_only | System | — |
 | `summary` | text, up to 10,000 characters |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | — |
-| `internal_only` | true or false; true hides the event from the client entirely |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | Hidden from the client serialiser; defaults to true for negotiation_note |
+| `internal_only` | true or false; true hides the event from the client entirely |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | Hidden from the client serialiser; always true for sent_to_hotel, hotel_response and negotiation_note, whatever is sent (D-261) |
 | `document_id` (FK) | references see data model |  | HT; SA; PM (a); SYS for status changes | CLIENT unless internal_only | Optional | — |
 
 ### `site_visits`

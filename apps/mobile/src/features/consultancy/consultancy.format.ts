@@ -80,7 +80,7 @@ const EVENT_LABEL: Record<string, string> = {
   sent_to_hotel: "Sent to the hotel",
   hotel_response: "Hotel responded",
   negotiation_note: "Negotiation update",
-  client_update: "Update",
+  client_update: "Update from AMPM",
   status_change: "Status changed",
   visit: "Site visit",
   proposal: "Proposal",
@@ -91,7 +91,10 @@ export function eventLabel(type: string): string {
   return EVENT_LABEL[type] ?? type.replace(/_/g, " ");
 }
 
-/** The client's view of an enquiry's progress (Portal-Enquiries): five steps over the ten statuses. */
+/**
+ * The client's view of an enquiry's progress (Portal-Enquiries): five steps over the ten statuses. The
+ * third says only that the hotel answered, never what: a hotel that is full has replied too (D-261).
+ */
 export const ENQUIRY_STEPS = [
   { key: "asked", label: "Asked" },
   { key: "checking", label: "Hotel checking" },

@@ -167,6 +167,20 @@ export function relativeDay(iso: string, now: Date): string {
   return day === dayKey(yesterday) ? "Yesterday" : formatDay(iso);
 }
 
+/** India is five and a half hours ahead of UTC all year: it keeps no summer time. */
+const INDIA_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+
+/**
+ * The calendar day a moment falls on in India, "2026-12-21": the day AMPM's own books and limits count
+ * by, whatever the device's zone or the server's. Days written this way compare as text.
+ *
+ *   indiaDay(new Date("2026-12-21T18:30:00.000Z")) // "2026-12-22", midnight in India
+ *   indiaDay(paidAt) > indiaDay(new Date())        // a payment dated in the future
+ */
+export function indiaDay(moment: Date): string {
+  return new Date(moment.getTime() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 /**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", and one day when both ends fall on it ("12 Feb 2027"). The ends are read as `formatDay` reads them (with the
