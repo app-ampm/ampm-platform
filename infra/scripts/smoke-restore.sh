@@ -39,6 +39,9 @@ $COMPOSE exec -T pgbackrest sh /usr/local/bin/scheduler.sh bootstrap >/dev/null
 # BETWEEN them: recovering to it must bring back B (proving WAL replay) and must NOT bring back C (proving
 # point-in-time precision). C also gives recovery a commit PAST the target, so it stops there and promotes
 # cleanly instead of running to the end of the WAL and failing to reach the target.
+# pgBackRest restores from a backup that stopped in an EARLIER second than the target, and finds none when
+# both fall in the same one, so wait for the next second first.
+sleep 1
 pg "INSERT INTO restore_probe (marker) VALUES ('B');" >/dev/null
 target=$(pg "SELECT clock_timestamp();") # after B's commit, before C's
 sleep 1
@@ -72,7 +75,7 @@ docker volume rm "$PGDATA_VOL" >/dev/null
 
 # --- Restore from the repo into a fresh PGDATA, point-in-time to `target` ---
 echo "smoke-restore: restoring from the backup repository (PITR)"
-$COMPOSE --profile restore run --rm -e "RESTORE_TARGET_TIME=$target" restore >/dev/null
+$COMPOSE --profile restore run --rm -e "RESTORE_TARGET_TIME=$target" restore
 
 echo "smoke-restore: starting Postgres to replay WAL to the target and promote"
 if ! $COMPOSE up -d --wait --wait-timeout 180 postgres; then
