@@ -38,6 +38,8 @@ function fileItem(file: MergeFile, input: MergeInput): HotelMergeItem {
     decision,
     resolved: decision?.decision ?? null,
     match: null,
+    currentHash: null,
+    isMoved: false,
     needsConfirmation: false,
     isConfirmed: false,
     slot: file.slot,

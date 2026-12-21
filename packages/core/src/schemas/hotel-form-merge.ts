@@ -96,6 +96,12 @@ export const hotelReviewDraft = z
     /** Why the client fields of an active hotel are written from a revision with a No to 7.5. */
     overrideReason: z.string().trim().min(10).max(2000).nullish(),
     newHotel: hotelMergeNewHotel.nullish(),
+    /**
+     * AMPM's own side of each item as the reviewer last saw it, by the hash the preview gave: when it has
+     * changed since, a decision that would write over it no longer holds (D-271). The API fills in an
+     * item the caller leaves out, as it answers.
+     */
+    ours: z.record(hotelMergeItemKey, sha256Hex).nullish(),
   })
   .strict()
   .refine((draft) => new Set(draft.verify).size === draft.verify.length, {
@@ -105,6 +111,10 @@ export const hotelReviewDraft = z
   .refine((draft) => Object.keys(draft.decisions).length <= 400, {
     message: "Too many decisions",
     path: ["decisions"],
+  })
+  .refine((draft) => Object.keys(draft.ours ?? {}).length <= 400, {
+    message: "Too many items",
+    path: ["ours"],
   });
 export type HotelReviewDraft = z.infer<typeof hotelReviewDraft>;
 
@@ -132,6 +142,10 @@ export const hotelMergeItem = z
     current: z.json(),
     incoming: z.json(),
     valueHash: sha256Hex,
+    /** AMPM's own side as a hash, sent back in the draft's `ours`; null for a file or photo. */
+    currentHash: sha256Hex.nullable(),
+    /** AMPM's own side changed since the reviewer saw it, so the item has to be decided again (D-271). */
+    isMoved: z.boolean(),
     isSame: z.boolean(),
     isIdentity: z.boolean(),
     isEditOnly: z.boolean(),

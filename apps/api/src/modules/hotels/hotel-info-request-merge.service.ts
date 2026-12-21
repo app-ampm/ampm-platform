@@ -2,10 +2,12 @@ import { Injectable } from "@nestjs/common";
 import {
   AppError,
   errors,
+  fillOurs,
   hotelMergeSummary,
   type HotelMergeRequest,
   type HotelMergeSeen,
   type HotelMergeSummary,
+  type HotelReviewDraft,
   type MergePlan,
 } from "@ampm/core";
 import { can, canTransition } from "@ampm/policy";
@@ -122,11 +124,17 @@ function summaryOf(
   };
 }
 
-/** The request's columns once merged: its hotel, the plan hash, the summary and the status-only period. */
+/** What a merge leaves on the request besides its summary: the status-only period, and the review kept. */
+interface MergeKept {
+  readonly statusOnlyUntil: Date;
+  readonly reviewDraft: HotelReviewDraft;
+}
+
+/** The request's columns once merged: its hotel, the plan hash, the summary and what is kept. */
 function mergedColumns(
   applied: MergeApplied,
   summary: HotelMergeSummary,
-  statusOnlyUntil: Date,
+  kept: MergeKept,
   actorId: string,
 ): Prisma.HotelInfoRequestUncheckedUpdateManyInput {
   return {
@@ -136,7 +144,8 @@ function mergedColumns(
     mergedBy: actorId,
     mergePlanHash: summary.planHash,
     mergeSummary: { ...summary, verified: [...summary.verified], fields: [...summary.fields] },
-    statusOnlyUntil,
+    reviewDraft: kept.reviewDraft,
+    statusOnlyUntil: kept.statusOnlyUntil,
     updatedBy: actorId,
   };
 }
@@ -207,15 +216,25 @@ export class HotelInfoRequestMergeService {
     const applied = await this.writer.apply(loaded, actor, tx);
     const at = new Date();
     const summary = summaryOf(current, loaded, applied, at);
-    await this.markMerged(
-      current,
-      applied,
-      summary,
-      new Date(at.getTime() + statusOnlyDays * DAY_MS),
-      principal,
-      tx,
-    );
+    const kept = {
+      statusOnlyUntil: new Date(at.getTime() + statusOnlyDays * DAY_MS),
+      reviewDraft: await this.reviewAsMerged(current, applied, tx),
+    };
+    await this.markMerged(current, applied, summary, kept, principal, tx);
     return { row: current, loaded, applied, summary };
+  }
+
+  /**
+   * The review to keep: its decisions, against the hotel as this merge leaves it. If the form is reopened
+   * they still hold, except where staff have edited the hotel since (D-271).
+   */
+  private async reviewAsMerged(
+    row: RequestRow,
+    applied: MergeApplied,
+    tx: Prisma.TransactionClient,
+  ): Promise<HotelReviewDraft> {
+    const { input, plan } = await this.planner.load({ ...row, hotelId: applied.hotelId }, tx);
+    return fillOurs({ ...input.draft, ours: null }, plan.items);
   }
 
   /** The request moved to merged with its plan hash and summary, journaled and audited. */
@@ -223,12 +242,12 @@ export class HotelInfoRequestMergeService {
     row: RequestRow,
     applied: MergeApplied,
     summary: HotelMergeSummary,
-    statusOnlyUntil: Date,
+    kept: MergeKept,
     principal: Principal,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
     const at = new Date(summary.mergedAt);
-    const columns = mergedColumns(applied, summary, statusOnlyUntil, staffId(principal));
+    const columns = mergedColumns(applied, summary, kept, staffId(principal));
     const written = await this.requests.updateIf(row.id, { statuses: ["in_review"] }, columns, tx);
     if (written !== 1) throw errors.conflict(NOT_IN_REVIEW);
     const detail = {

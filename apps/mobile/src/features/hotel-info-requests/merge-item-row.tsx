@@ -55,9 +55,10 @@ function Column({ heading, children }: { readonly heading: string; readonly chil
   );
 }
 
-/** The chips that explain why an item needs care: same value, identity, client text, flags, a match. */
+/** The chips that explain why an item needs care: ours moved, same value, identity, client text, flags, a match. */
 function ItemChips({ item }: { readonly item: HotelMergeItem }) {
   const chips: { readonly label: string; readonly tone: "info" | "warning" | "success" }[] = [
+    ...(item.isMoved ? [{ label: COPY.moved, tone: "warning" as const }] : []),
     ...(item.isSame ? [{ label: COPY.same, tone: "success" as const }] : []),
     ...(item.isIdentity ? [{ label: COPY.identity, tone: "info" as const }] : []),
     ...(item.isEditOnly ? [{ label: COPY.clientText, tone: "info" as const }] : []),

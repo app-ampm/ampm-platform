@@ -141,6 +141,7 @@ export {
   TOTAL_EVENT_SPACE,
   type MergeFieldRule,
 } from "./hotel-form/merge/merge-fields";
+export { fillOurs, withOurs } from "./hotel-form/merge/merge-ours";
 export { textFlags } from "./hotel-form/merge/merge-text-flags";
 export {
   hotelMergeFieldLabel,

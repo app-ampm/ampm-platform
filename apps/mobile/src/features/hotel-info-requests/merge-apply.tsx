@@ -5,6 +5,7 @@ import {
   HOTEL_MERGE_VERIFY_GROUPS,
   HOTEL_MERGE_VERIFY_LABELS,
   isAppError,
+  type AppError,
   type HotelMergePreview,
   type HotelMergeSummary,
   type HotelReviewDraft,
@@ -38,8 +39,11 @@ export interface MergeApplyProps {
   readonly saving: boolean;
   readonly onDraft: (next: HotelReviewDraft) => void;
   readonly onMerged: (summary: HotelMergeSummary) => void;
-  /** Reloads the review after a 409: the catalogue or a colleague moved since it was read. */
-  readonly onStale: () => void;
+  /**
+   * The merge was refused since something moved. `isHotel`: the hotel itself changed under the review,
+   * so what moved is to be decided again; otherwise the review has only to be read again.
+   */
+  readonly onStale: (isHotel: boolean) => void;
 }
 
 /** What still blocks Apply, then what deserves a second look; the warnings as the planner wrote them. */
@@ -146,7 +150,14 @@ function applyWords(preview: HotelMergePreview): { title: string; description: s
   return { title: COPY.applyDraftTitle, description: COPY.applyDraft };
 }
 
-/** The merge call: on success the summary; on a 409 the review reloads, since something moved. */
+/** Whether a refusal names what a colleague changed on the hotel since the review was read. */
+function namesHotelChange(refused: AppError): boolean {
+  return (refused.details ?? []).some(({ path = "" }) =>
+    /^(hotel$|(contacts|rooms|venues)\.)/.test(path),
+  );
+}
+
+/** The merge call: on success the summary; on a 409 the review is read again, since something moved. */
 function useApply(props: MergeApplyProps, close: () => void) {
   const { preview, reference, onMerged, onStale } = props;
   const toast = useToast();
@@ -164,8 +175,14 @@ function useApply(props: MergeApplyProps, close: () => void) {
         },
         onError: (refused) => {
           close();
+          if (isAppError(refused) && refused.code === "conflict") {
+            const isHotel = namesHotelChange(refused);
+            const title = isHotel ? COPY.hotelMoved : refused.message;
+            toast.show({ title, tone: "warning" });
+            onStale(isHotel);
+            return;
+          }
           toast.show({ title: refusalOf(refused, COPY.mergeFailed).message, tone: "danger" });
-          if (isAppError(refused) && refused.code === "conflict") onStale();
         },
       },
     );
