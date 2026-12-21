@@ -54,8 +54,8 @@ async function showClient() {
 async function openSheet() {
   await showClient();
   await fireEvent.press(await screen.findByTestId("console-raise-enquiry"));
-  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2027-11-20");
-  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2027-11-22");
+  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2099-11-20");
+  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-11-22");
   await fireEvent.changeText(screen.getByTestId("request-guests"), "250");
 }
 
@@ -88,8 +88,8 @@ describe("Make it an enquiry (TW-98, D-225)", () => {
     expect(sent).toMatchObject({
       enquiry: {
         hotelId: HOTEL_ID,
-        dateFrom: "2027-11-20",
-        dateTo: "2027-11-22",
+        dateFrom: "2099-11-20",
+        dateTo: "2099-11-22",
         guestEstimate: 250,
         notesClient: "Is March free?",
       },

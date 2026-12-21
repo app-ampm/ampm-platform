@@ -156,7 +156,7 @@ describe("ProposalEditor: before it is sent", () => {
     expect(saveButton()).toBeEnabled();
     await fillFirstLine();
     await fireEvent.press(screen.getByRole("tab", { name: "Client sees it" }));
-    await type("proposal-valid-until", "2027-01-31");
+    await type("proposal-valid-until", "2099-01-31");
     expect(["prices", "sum", "validity", "document"].map(isChecked)).toEqual([
       true,
       true,

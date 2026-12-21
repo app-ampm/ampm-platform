@@ -24,8 +24,8 @@ import { EMPTY_REQUEST_DRAFT } from "./new-request.form";
 
 const DRAFT = {
   ...EMPTY_REQUEST_DRAFT,
-  dateFrom: "2027-02-14",
-  dateTo: "2027-02-16",
+  dateFrom: "2099-02-14",
+  dateTo: "2099-02-16",
   guests: "120",
 };
 const STATE: AssistanceRequestState = {
@@ -75,7 +75,7 @@ describe("what is still missing", () => {
     expect(toAssistanceRequest(STATE, true)).toMatchObject({
       hotelIds: ["h1", "h2"],
       services: ["availability_check"],
-      details: { dateFrom: "2027-02-14", guestEstimate: 120, roomsRequired: null },
+      details: { dateFrom: "2099-02-14", guestEstimate: 120, roomsRequired: null },
       asDraft: true,
     });
     expect(toAssistanceRequest({ ...STATE, services: [] }, false)).toBeNull();
@@ -204,7 +204,7 @@ describe("the words that go with it", () => {
     };
     const message = helpMeChooseMessage("Jaipur", state, ["Check availability"]);
     expect(message).toContain("Please help me choose a hotel in Jaipur.");
-    expect(message).toContain("Dates: 14–16 Feb 2027, can move by a few days");
+    expect(message).toContain("Dates: 14–16 Feb 2099, can move by a few days");
     expect(message).toContain("Functions: Sangeet");
     expect(message).toContain("Help with: Check availability");
     expect(message).not.toContain("Budget");

@@ -65,8 +65,8 @@ const sentTo = (calls: readonly FakeCall[], route: string) =>
   calls.find((call) => call.route === route)?.body;
 
 async function fillWedding(): Promise<void> {
-  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2027-02-14");
-  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2027-02-16");
+  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2099-02-14");
+  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
   await fireEvent.changeText(screen.getByTestId("request-guests"), "150");
 }
 
@@ -110,8 +110,8 @@ describe("AssistanceRequestScreen", () => {
       hotelIds: [HOTEL_ID],
       services: ["availability_check", "negotiation"],
       details: {
-        dateFrom: "2027-02-14",
-        dateTo: "2027-02-16",
+        dateFrom: "2099-02-14",
+        dateTo: "2099-02-16",
         guestEstimate: 150,
         functionsSummary: "Sangeet",
         notesClient: "Is the lawn free?",
@@ -141,7 +141,7 @@ describe("AssistanceRequestScreen", () => {
   it("names a mistake at its own field and does not send it", async () => {
     await renderAsk(FOR_ONE, askApi());
     await fillWedding();
-    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2027-02-10");
+    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-10");
     expect(screen.getByText("The last night can’t be before the first.")).toBeOnTheScreen();
     expect(send()).toBeDisabled();
   });
@@ -283,18 +283,32 @@ describe("AssistanceRequestScreen on a phone", () => {
     await renderAsk(FOR_ONE, askApi({}, calls));
     expect(await screen.findByText("The Lake Pavilion, Udaipur")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Dates: Choose" }));
-    await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2027-02-14");
-    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2027-02-16");
+    await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2099-02-14");
+    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
     await fireEvent.press(screen.getByTestId("request-dates-done"));
-    expect(screen.getByRole("button", { name: "Dates: 14–16 Feb 2027" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Dates: 14–16 Feb 2099" })).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("request-guests"), "150");
     await fireEvent.press(screen.getByTestId("request-flexible"));
     await fireEvent.press(screen.getByRole("button", { name: "Send to AMPM" }));
     await waitFor(() =>
       expect(sentTo(calls, SEND)).toMatchObject({
-        details: { dateFrom: "2027-02-14", datesFlexible: true, guestEstimate: 150 },
+        details: { dateFrom: "2099-02-14", datesFlexible: true, guestEstimate: 150 },
       }),
     );
     await dismissToast();
+  });
+
+  it("says under the dates row that the last request's stay has passed, until later nights are given (D-264)", async () => {
+    const passed = "This day has passed. Enter today or a later day.";
+    const old = { ...ENQUIRY, dateFrom: "2020-02-12", dateTo: "2020-02-14" };
+    await renderAsk(FOR_ONE, askApi({ [LIST]: ok(page([old])) }));
+    expect(await screen.findByText(passed)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Send to AMPM" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Dates: Choose" }));
+    await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2099-02-14");
+    await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
+    await fireEvent.press(screen.getByTestId("request-dates-done"));
+    expect(screen.queryByText(passed)).toBeNull();
+    expect(screen.getByRole("button", { name: "Send to AMPM" })).toBeEnabled();
   });
 });

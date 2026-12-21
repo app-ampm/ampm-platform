@@ -1,5 +1,6 @@
 import {
   bookingMilestoneType,
+  hasDayPassed,
   isIsoDate,
   RATE_ITEM_TYPES,
   rateItemTypeLabel,
@@ -10,6 +11,7 @@ import {
 } from "@ampm/core";
 
 import { milestoneTypeLabel } from "../consultancy/consultancy.format";
+import { DAY_PASSED_MESSAGE } from "../consultancy/new-request.form";
 
 /*
  * Shared parsing, validation and option lists for the staff create forms. Amounts are typed as rupees
@@ -47,6 +49,18 @@ export function dateError(text: string, field: string, required: boolean): strin
   const trimmed = text.trim();
   if (trimmed === "") return required ? `Enter the ${field}` : undefined;
   return isIsoDate(trimmed) ? undefined : `Enter the ${field} as YYYY-MM-DD`;
+}
+
+/** `dateError`, for a day that also has to be ahead: today in India or later (D-264). */
+export function upcomingDateError(
+  text: string,
+  field: string,
+  required: boolean,
+  now: Date = new Date(),
+): string | undefined {
+  const day = text.trim();
+  const passed = isIsoDate(day) && hasDayPassed(day, now);
+  return passed ? DAY_PASSED_MESSAGE : dateError(text, field, required);
 }
 
 /** Free text that must not be blank. */

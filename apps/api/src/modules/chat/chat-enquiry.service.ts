@@ -51,6 +51,7 @@ export class ChatEnquiryService {
       summary: "Raised from live chat",
       requesterField: "messageId",
       hotelField: "enquiry.hotelId",
+      dateField: "enquiry.dateFrom",
     });
     const message = await this.link(principal.userId, row, enquiry, existing);
     const changed = { ...row, topic: "hotel" as const };

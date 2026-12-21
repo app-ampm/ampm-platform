@@ -80,9 +80,13 @@ describe("proposalRequest", () => {
   });
 
   it("takes a real valid-until date and refuses an impossible one", () => {
-    const valid = proposalRequest(ENQUIRY_ID, { ...TOTALS, validUntil: " 2027-01-31 " }, []);
-    expect(valid?.validUntil).toBe("2027-01-31");
-    expect(proposalRequest(ENQUIRY_ID, { ...TOTALS, validUntil: "2027-02-30" }, [])).toBeNull();
+    const valid = proposalRequest(ENQUIRY_ID, { ...TOTALS, validUntil: " 2099-01-31 " }, []);
+    expect(valid?.validUntil).toBe("2099-01-31");
+    expect(proposalRequest(ENQUIRY_ID, { ...TOTALS, validUntil: "2099-02-30" }, [])).toBeNull();
+  });
+
+  it("takes no offer whose last day has passed (D-264)", () => {
+    expect(proposalRequest(ENQUIRY_ID, { ...TOTALS, validUntil: "2020-01-31" }, [])).toBeNull();
   });
 
   it("is null while any line is incomplete", () => {
@@ -132,7 +136,7 @@ describe("draftFromProposal", () => {
     expect(totals).toEqual({
       clientTotal: "1850000",
       internalTotal: "1700000",
-      validUntil: "2027-01-31",
+      validUntil: "2099-01-31",
     });
     expect(lines.map((draft) => [draft.key, draft.description, draft.clientVisible])).toEqual([
       [0, "Deluxe rooms, 3 nights", true],
@@ -208,7 +212,7 @@ describe("sendChecks", () => {
     sendChecks(...args)
       .filter((check) => check.isDone)
       .map((check) => check.key);
-  const totals = { clientTotal: "7,20,000", internalTotal: "", validUntil: "2027-01-31" };
+  const totals = { clientTotal: "7,20,000", internalTotal: "", validUntil: "2099-01-31" };
 
   it("ticks what is in place, the sum against the total the client is asked for", () => {
     expect(done({ totals, lines: [line()] }, true)).toEqual([

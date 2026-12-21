@@ -16,7 +16,12 @@ import {
 
 import { Panel } from "@/components/panel";
 
-import { amountError, dateError, type ChoiceOption } from "./consultancy-admin.form";
+import {
+  amountError,
+  dateError,
+  upcomingDateError,
+  type ChoiceOption,
+} from "./consultancy-admin.form";
 
 /*
  * The pieces every staff create form shares: the form's card with its submit and cancel, an Input whose
@@ -124,23 +129,27 @@ export function AmountInput({ field, required = false, value, ...input }: Checke
 interface CheckedDateProps extends Omit<DateInputProps, "errorText"> {
   /** The field as the error names it: "due date" gives "Enter the due date". */
   readonly field: string;
+  /** The day has to be ahead: today in India or later (D-264). */
+  readonly upcoming?: boolean | undefined;
 }
 
 /** A day typed as 2027-02-12 and read back in words, checked as a real one once the field is left. */
 export function FormDateInput({
   field,
   required = false,
+  upcoming = false,
   value,
   onBlur,
   ...input
 }: CheckedDateProps) {
   const [isLeft, setLeft] = useState(false);
+  const check = upcoming ? upcomingDateError : dateError;
   return (
     <DateInput
       {...input}
       required={required}
       value={value}
-      errorText={isLeft ? dateError(value, field, required) : undefined}
+      errorText={isLeft ? check(value, field, required) : undefined}
       onBlur={(event) => {
         setLeft(true);
         onBlur?.(event);

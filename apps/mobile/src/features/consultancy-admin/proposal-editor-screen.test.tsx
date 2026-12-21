@@ -138,7 +138,7 @@ describe("ProposalEditorScreen: a saved draft", () => {
     });
     expect(await screen.findByTestId("proposal-client-total")).toHaveDisplayValue("1850000");
     expect(screen.getByTestId("proposal-internal-total")).toHaveDisplayValue("1700000");
-    expect(screen.getByTestId("proposal-valid-until")).toHaveDisplayValue("31 Jan 2027");
+    expect(screen.getByTestId("proposal-valid-until")).toHaveDisplayValue("31 Jan 2099");
     expect(within(screen.getByTestId("proposal-line-1")).getByText("Deluxe rooms, 3 nights"));
 
     await type("proposal-client-total", "1900000");
@@ -148,7 +148,7 @@ describe("ProposalEditorScreen: a saved draft", () => {
     expect(await button("Send version 1 to Ananya Sharma")).toBeOnTheScreen();
     expect(writes(sent)[0]).toMatchObject({ method: "PATCH" });
     expect(writes(sent)[0]?.body).toEqual({
-      validUntil: "2027-01-31",
+      validUntil: "2099-01-31",
       clientTotal: { minor: 190_000_000, currency: "INR" },
       internalTotal: { minor: 170_000_000, currency: "INR" },
       lines: [
@@ -170,6 +170,22 @@ describe("ProposalEditorScreen: a saved draft", () => {
         },
       ],
     });
+  });
+
+  it("says why a draft with a passed last day can't be saved, until a later day is given (D-264)", async () => {
+    const hint = "The valid-until day has passed. Enter today or a later day, or leave it blank.";
+    await renderEditor(() => [proposalFixture({ validUntil: "2020-01-31" })], {
+      version: PROPOSAL_ID,
+    });
+    expect(await screen.findByText(hint)).toBeOnTheScreen();
+    expect(screen.getByTestId("send-check-validity")).toHaveAccessibleName(
+      "It says how long the offer holds: not yet",
+    );
+    await type("proposal-client-total", "1900000");
+    expect(await button("Save changes")).toBeDisabled();
+    await type("proposal-valid-until", "2099-01-31");
+    expect(screen.queryByText(hint)).toBeNull();
+    expect(await button("Save changes")).toBeEnabled();
   });
 
   it("leaves the internal total alone when the reader cannot see it", async () => {

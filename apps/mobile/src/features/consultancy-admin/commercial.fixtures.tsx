@@ -68,7 +68,7 @@ export function proposalWithoutGrant(
     hotelId: HOTEL_ID,
     versionNumber: 1,
     status: "draft",
-    validUntil: "2027-01-31",
+    validUntil: "2099-01-31",
     clientTotal: inr(185_000_000),
     currency: "INR",
     documentId: null,

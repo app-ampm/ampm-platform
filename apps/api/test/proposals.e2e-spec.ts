@@ -33,7 +33,7 @@ describe("Hotel proposals (e2e)", () => {
   const money = (minor: number) => ({ minor, currency: "INR" });
   const body = (over: Record<string, unknown> = {}) => ({
     enquiryId: "",
-    validUntil: "2027-01-31",
+    validUntil: "2099-01-31",
     clientTotal: money(5000000),
     internalTotal: money(4200000),
     lines: [
@@ -138,7 +138,7 @@ describe("Hotel proposals (e2e)", () => {
     const created = await http()
       .post("/consultancy/enquiries")
       .set("authorization", auth(token))
-      .send({ hotelId, dateFrom: "2027-02-14", dateTo: "2027-02-16", guestEstimate: 120 })
+      .send({ hotelId, dateFrom: "2099-02-14", dateTo: "2099-02-16", guestEstimate: 120 })
       .expect(201);
     const enquiryId = created.body.data.enquiry.id as string;
     for (const status of ["awaiting_hotel", "response_received", "proposal_received"]) {
@@ -326,17 +326,16 @@ describe("Hotel proposals (e2e)", () => {
 
   it("refuses the client's acceptance of an expired proposal (409)", async () => {
     const { token, enquiryId } = await enquiryAtProposalReceived("expiry");
-    const proposalId = await shareProposal(enquiryId, { validUntil: "2020-01-01" });
-    await http()
-      .post(`/consultancy/proposals/${proposalId}/decision`)
-      .set("authorization", auth(token))
-      .send({ decision: "accepted" })
-      .expect(409);
+    const proposalId = await shareProposal(enquiryId);
+    const validUntil = new Date("2020-01-01"); // passed since it was shared: drafting refuses it (D-264)
+    await prisma.hotelProposal.update({ where: { id: proposalId }, data: { validUntil } });
+    const decide = (decision: string) =>
+      http()
+        .post(`/consultancy/proposals/${proposalId}/decision`)
+        .set("authorization", auth(token))
+        .send({ decision });
+    await decide("accepted").expect(409);
     // A revision request is still allowed after expiry (the escape hatch).
-    await http()
-      .post(`/consultancy/proposals/${proposalId}/decision`)
-      .set("authorization", auth(token))
-      .send({ decision: "revision_requested" })
-      .expect(200);
+    await decide("revision_requested").expect(200);
   });
 });

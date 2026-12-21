@@ -20,11 +20,12 @@ export function ProposalWordsCard({ draft, proposal }: ProposalWordsCardProps) {
       <FormDateInput
         label="Valid until"
         field="valid-until date"
+        upcoming
         testID="proposal-valid-until"
         value={draft.totals.validUntil}
         onChange={(validUntil) => draft.setTotal({ validUntil })}
         placeholder="2027-01-31"
-        helpText="Optional. The day the offer ends: year, month, day."
+        helpText="Optional. The day the offer ends, today or later: year, month, day."
       />
       {proposal ? (
         <ProposalDocumentControls proposal={proposal} />

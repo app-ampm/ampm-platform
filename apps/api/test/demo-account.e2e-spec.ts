@@ -58,8 +58,8 @@ describe("Seeded demo account (e2e)", () => {
       .set("authorization", auth)
       .send({
         hotelId,
-        dateFrom: "2027-02-14",
-        dateTo: "2027-02-16",
+        dateFrom: "2099-02-14",
+        dateTo: "2099-02-16",
         datesFlexible: false,
         guestEstimate: 120,
       })
@@ -72,6 +72,6 @@ describe("Seeded demo account (e2e)", () => {
       where: { leadId: DEMO_LEAD.id, activityType: "demo" },
       orderBy: { createdAt: "desc" },
     });
-    expect(activity.summary).toMatch(/Feb 2027\. 120 guests\.$/);
+    expect(activity.summary).toMatch(/Feb 2099\. 120 guests\.$/);
   });
 });

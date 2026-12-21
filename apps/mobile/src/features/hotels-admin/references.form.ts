@@ -1,4 +1,8 @@
-import type { WeddingReferenceCreateRequest, WeddingReferenceView } from "@ampm/core";
+import {
+  indiaDay,
+  type WeddingReferenceCreateRequest,
+  type WeddingReferenceView,
+} from "@ampm/core";
 
 import { intOrNull, numberToText, textOrNull, wholeNumberError } from "./hotel-form-fields";
 
@@ -31,19 +35,22 @@ export function draftFromReference(reference: WeddingReferenceView | null): Refe
   };
 }
 
-function eventYearError(value: string): string | undefined {
+/** The wedding has been held: a four-digit year, this one in India or earlier, as the server has it (D-264). */
+function eventYearError(value: string, now: Date): string | undefined {
   const trimmed = value.trim();
   if (trimmed === "") return "Enter the year of the wedding";
   const year = Number(trimmed);
   if (!/^\d{4}$/.test(trimmed) || year < EVENT_YEAR_MIN || year > EVENT_YEAR_MAX) {
     return "Enter a four-digit year, e.g. 2024";
   }
-  return undefined;
+  return year > Number(indiaDay(now).slice(0, 4))
+    ? "This year hasn't come yet. Enter this year or an earlier one."
+    : undefined;
 }
 
-export function validateReference(draft: ReferenceDraft): ReferenceErrors {
+export function validateReference(draft: ReferenceDraft, now: Date = new Date()): ReferenceErrors {
   return {
-    eventYear: eventYearError(draft.eventYear),
+    eventYear: eventYearError(draft.eventYear, now),
     guestCount: wholeNumberError(draft.guestCount, "Guests"),
     descriptionClient:
       draft.descriptionClient.trim().length > DESCRIPTION_MAX

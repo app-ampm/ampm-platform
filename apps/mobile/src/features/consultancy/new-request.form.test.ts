@@ -7,28 +7,40 @@ import {
 } from "./new-request.form";
 
 const HOTEL_ID = "018f0000-0000-7000-8000-00000000beef";
+/** Midnight has passed in India, so it is the 22nd there while UTC still says the 21st. */
+const INDIA_22_DEC = new Date("2026-12-21T19:00:00.000Z");
 
 describe("dateErrors", () => {
   it("stays quiet until both dates are entered", () => {
-    expect(dateErrors("2027-02-30", "")).toEqual({});
+    expect(dateErrors("2099-02-30", "")).toEqual({});
     expect(dateErrors("", "nonsense")).toEqual({});
   });
 
   it("names the field whose date is not real", () => {
-    expect(dateErrors("2027-02-30", "2027-03-02")).toEqual({
+    expect(dateErrors("2099-02-30", "2099-03-02")).toEqual({
       dateFrom: "Write the first night like 2027-02-12.",
     });
-    expect(dateErrors("2027-02-14", "16/02/2027")).toEqual({
+    expect(dateErrors("2099-02-14", "16/02/2099")).toEqual({
       dateFrom: undefined,
       dateTo: "Write the last night like 2027-02-14.",
     });
   });
 
   it("puts a last night before the first on the last night", () => {
-    expect(dateErrors("2027-02-16", "2027-02-14")).toEqual({
+    expect(dateErrors("2099-02-16", "2099-02-14")).toEqual({
       dateTo: "The last night can’t be before the first.",
     });
-    expect(dateErrors(" 2027-02-14 ", "2027-02-14")).toEqual({});
+    expect(dateErrors(" 2099-02-14 ", "2099-02-14")).toEqual({});
+  });
+
+  it("says a first night that has passed in India, and lets today stand (D-264)", () => {
+    const passed = "This day has passed. Enter today or a later day.";
+    expect(dateErrors("2026-12-21", "2026-12-24", INDIA_22_DEC)).toEqual({ dateFrom: passed });
+    expect(dateErrors("2026-12-22", "2026-12-24", INDIA_22_DEC)).toEqual({});
+    expect(dateErrors("2020-02-14", "2020-02-12", INDIA_22_DEC)).toEqual({
+      dateFrom: passed,
+      dateTo: "The last night can’t be before the first.",
+    });
   });
 });
 
@@ -64,8 +76,8 @@ describe("budgetErrors", () => {
 describe("toCreateRequest", () => {
   const filled = {
     ...EMPTY_REQUEST_DRAFT,
-    dateFrom: " 2027-02-14 ",
-    dateTo: "2027-02-16",
+    dateFrom: " 2099-02-14 ",
+    dateTo: "2099-02-16",
     guests: "120",
   };
 
@@ -74,8 +86,8 @@ describe("toCreateRequest", () => {
       toCreateRequest(HOTEL_ID, { ...filled, functions: "  Sangeet  ", datesFlexible: true }),
     ).toEqual({
       hotelId: HOTEL_ID,
-      dateFrom: "2027-02-14",
-      dateTo: "2027-02-16",
+      dateFrom: "2099-02-14",
+      dateTo: "2099-02-16",
       datesFlexible: true,
       guestEstimate: 120,
       roomsRequired: null,
@@ -116,8 +128,9 @@ describe("toCreateRequest", () => {
     expect(toCreateRequest(HOTEL_ID, EMPTY_REQUEST_DRAFT)).toBeNull();
     expect(toCreateRequest(HOTEL_ID, { ...filled, guests: "0" })).toBeNull();
     expect(toCreateRequest(HOTEL_ID, { ...filled, guests: "many" })).toBeNull();
-    expect(toCreateRequest(HOTEL_ID, { ...filled, dateTo: "2027-02-13" })).toBeNull();
-    expect(toCreateRequest(HOTEL_ID, { ...filled, dateFrom: "2027-02-30" })).toBeNull();
+    expect(toCreateRequest(HOTEL_ID, { ...filled, dateTo: "2099-02-13" })).toBeNull();
+    expect(toCreateRequest(HOTEL_ID, { ...filled, dateFrom: "2099-02-30" })).toBeNull();
+    expect(toCreateRequest(HOTEL_ID, { ...filled, dateFrom: "2020-02-14" })).toBeNull();
   });
 
   it("holds the request back when a rooms count was typed but is not a whole number", () => {

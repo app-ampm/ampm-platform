@@ -41,8 +41,8 @@ function sheetFetch(sent: unknown[], create: () => Response) {
 
 async function fillAndSend(): Promise<void> {
   await fireEvent.press(await screen.findByTestId(`raise-enquiry-hotel-${HOTEL_ID}`));
-  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2027-11-20");
-  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2027-11-22");
+  await fireEvent.changeText(screen.getByTestId("request-first-night"), "2099-11-20");
+  await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-11-22");
   await fireEvent.changeText(screen.getByTestId("request-guests"), "250");
   await fireEvent.press(screen.getByText("Send enquiry"));
 }
@@ -71,8 +71,8 @@ describe("New enquiry on the client hub (D-229)", () => {
         accountId: ACCOUNT_ID,
         requesterId: BRIDE_ID,
         hotelId: HOTEL_ID,
-        dateFrom: "2027-11-20",
-        dateTo: "2027-11-22",
+        dateFrom: "2099-11-20",
+        dateTo: "2099-11-22",
         guestEstimate: 250,
       }),
     ]);

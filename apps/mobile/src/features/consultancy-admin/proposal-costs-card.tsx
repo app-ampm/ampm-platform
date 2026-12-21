@@ -4,13 +4,28 @@ import { Button, MoneyText, Row, Stack, Text } from "@ampm/ui";
 import { Panel } from "@/components/panel";
 
 import { AmountInput } from "./consultancy-admin.form-widgets";
-import { clientLinesTotalMinor, type LineDraft } from "./proposal-draft";
+import {
+  clientLinesTotalMinor,
+  hasValidUntilPassed,
+  type LineDraft,
+  type TotalsDraft,
+} from "./proposal-draft";
 import { ProposalLines } from "./proposal-lines";
 import type { ProposalDraftState } from "./use-proposal-draft";
 
-/** Why the page cannot be saved yet: the marks are on the totals and on every line. */
-const PROPOSAL_NOT_READY =
+const REQUIRED_MISSING =
   "Fill in everything marked *, on each line too: what it is, its amount and who sees it.";
+const VALID_UNTIL_PASSED =
+  "The valid-until day has passed. Enter today or a later day, or leave it blank.";
+
+/**
+ * Why the page cannot be saved yet. A passed valid-until day comes first: a revision opens with the last
+ * day of the version before it, already filled in, so nothing else says what is wrong (D-264). Otherwise
+ * the marks are on the totals and on every line.
+ */
+function notReadyHint({ validUntil }: TotalsDraft): string {
+  return hasValidUntilPassed(validUntil) ? VALID_UNTIL_PASSED : REQUIRED_MISSING;
+}
 
 export interface ProposalCostsCardProps {
   readonly draft: ProposalDraftState;
@@ -59,7 +74,7 @@ function Totals({ draft, canSave, payer }: TotalsProps) {
       />
       {canSave ? null : (
         <Text tone="muted" className="text-sm">
-          {PROPOSAL_NOT_READY}
+          {notReadyHint(draft.totals)}
         </Text>
       )}
     </Stack>

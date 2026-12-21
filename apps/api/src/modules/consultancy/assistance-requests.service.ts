@@ -21,6 +21,7 @@ import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.even
 import { ServiceTypesService } from "../crm/service-agreements/service-types.service.js";
 import { HotelsService } from "../hotels/hotels.service.js";
 import { demoRequestNote } from "./demo-request-note.js";
+import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
@@ -54,6 +55,7 @@ export class AssistanceRequestsService {
 
   async request(principal: Principal, body: AssistanceRequest): Promise<AssistanceRequestResponse> {
     const { ent, userId } = entitlementGate(principal, "hotel_assistance", true);
+    assertStayAhead(body.details.dateFrom, "details.dateFrom");
     const accountId = await this.accountIdOrThrow(userId);
     await this.requireOffered(body.services);
     if (principal.type === "demo") return this.routeToSales(accountId, userId, body);

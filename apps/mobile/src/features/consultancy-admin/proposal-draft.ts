@@ -1,4 +1,5 @@
 import {
+  hasDayPassed,
   rupeesFromMinor,
   type HotelProposalCreateRequest,
   type HotelProposalInternalView,
@@ -80,13 +81,20 @@ export function lineToInput(draft: LineDraft): HotelProposalLineInput | null {
 
 type ProposalTerms = Omit<HotelProposalCreateRequest, "enquiryId">;
 
-/** Both totals, an optional real calendar date and every line complete, or null while any is not. */
+/** Whether the valid-until day as typed is a real one that has passed (D-264). */
+export function hasValidUntilPassed(validUntil: string): boolean {
+  const day = validUntil.trim();
+  return isIsoDate(day) && hasDayPassed(day, new Date());
+}
+
+/** Both totals, an optional day still ahead and every line complete, or null while any is not. */
 function parseTerms(totals: TotalsDraft, lines: readonly LineDraft[]): ProposalTerms | null {
   const clientTotal = moneyFromRupees(totals.clientTotal);
   const internalTotal = moneyFromRupees(totals.internalTotal);
   const validUntil = totals.validUntil.trim();
   if (clientTotal === null || internalTotal === null) return null;
   if (validUntil !== "" && !isIsoDate(validUntil)) return null;
+  if (hasValidUntilPassed(validUntil)) return null;
   const parsed = lines.map(lineToInput);
   const complete = parsed.filter((line): line is HotelProposalLineInput => line !== null);
   if (complete.length !== parsed.length) return null;
@@ -100,7 +108,7 @@ function parseTerms(totals: TotalsDraft, lines: readonly LineDraft[]): ProposalT
 
 /**
  * The create request when every field parses, else null (the submit stays disabled): both totals, an
- * optional real calendar date, and each line complete with its visibility chosen.
+ * optional day still ahead, and each line complete with its visibility chosen.
  */
 export function proposalRequest(
   enquiryId: string,
@@ -226,7 +234,7 @@ export function sendChecks({ totals, lines }: WrittenDraft, hasDocument: boolean
     {
       key: "validity",
       label: "It says how long the offer holds",
-      isDone: isIsoDate(totals.validUntil.trim()),
+      isDone: isIsoDate(totals.validUntil.trim()) && !hasValidUntilPassed(totals.validUntil),
     },
     { key: "document", label: "The proposal document is attached", isDone: hasDocument },
   ];

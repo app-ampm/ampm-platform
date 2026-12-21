@@ -12,6 +12,7 @@ import {
   rateItemLabel,
   rupeesToMinor,
   textError,
+  upcomingDateError,
 } from "./consultancy-admin.form";
 
 describe("rupeesToMinor", () => {
@@ -67,6 +68,17 @@ describe("field errors name their field", () => {
     expect(dateError("2027-02-30", "due date", false)).toBe("Enter the due date as YYYY-MM-DD");
     expect(dateError("", "due date", false)).toBeUndefined();
     expect(dateError(" 2027-01-20 ", "visit date", true)).toBeUndefined();
+  });
+
+  it("refuses a passed day only where the day has to be ahead (D-264)", () => {
+    const now = new Date("2026-12-21T19:00:00.000Z"); // the 22nd in India
+    const passed = "This day has passed. Enter today or a later day.";
+    expect(upcomingDateError("2026-12-21", "valid-until date", false, now)).toBe(passed);
+    expect(upcomingDateError(" 2026-12-22 ", "valid-until date", false, now)).toBeUndefined();
+    expect(upcomingDateError("", "valid-until date", false, now)).toBeUndefined();
+    expect(upcomingDateError("soon", "valid-until date", false, now)).toBe(
+      "Enter the valid-until date as YYYY-MM-DD",
+    );
   });
 
   it("flags blank free text with the given message", () => {

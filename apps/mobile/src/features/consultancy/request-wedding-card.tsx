@@ -60,11 +60,15 @@ function LastNight({ form: { draft, update, errors } }: RequestFormProps) {
   );
 }
 
-/** The dates as a row of the phone's card, "12–14 Feb 2027"; pressing it opens the two nights. */
+/**
+ * The dates as a row of the phone's card, "12–14 Feb 2027"; pressing it opens the two nights. What is
+ * wrong with them is said under the row too, since they may come filled in from an older request.
+ */
 function DatesRow({ form }: RequestFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { draft, errors } = form;
-  const isSet = isIsoDate(draft.dateFrom) && isIsoDate(draft.dateTo) && !errors.dateTo;
+  const mistake = errors.dateFrom ?? errors.dateTo;
+  const isSet = isIsoDate(draft.dateFrom) && isIsoDate(draft.dateTo) && !mistake;
   const value = isSet ? formatDayRange(draft.dateFrom, draft.dateTo) : "Choose";
   return (
     <>
@@ -89,6 +93,11 @@ function DatesRow({ form }: RequestFormProps) {
           <Icon name="chevron-right" size="sm" tone="muted" />
         </Row>
       </Pressable>
+      {mistake && !isOpen ? (
+        <Text tone="alert" className="pb-2 text-sm" testID="request-dates-mistake">
+          {mistake}
+        </Text>
+      ) : null}
       <Sheet open={isOpen} onClose={() => setIsOpen(false)} title="Your dates">
         <Stack gap={4}>
           <FirstNight form={form} />

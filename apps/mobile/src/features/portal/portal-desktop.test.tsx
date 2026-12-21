@@ -1,5 +1,6 @@
 import type { DestinationBrowseItem, HotelEnquiryClientView, HotelView } from "@ampm/core";
 
+import { setToday } from "../../test/clock";
 import { fireEvent, screen, within } from "../../test/render";
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
 import { UDAIPUR, hotelFixture } from "../hotels/hotels.test-utils";
@@ -29,6 +30,7 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 }));
 
 beforeEach(() => {
+  setToday("2026-12-21T06:30:00.000Z");
   mockWindow.width = 1440;
   mockPush.mockClear();
 });

@@ -815,7 +815,7 @@ Created at stage: **Hotel data entry** · Default editor: HT; SA · Default visi
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible | System | — |
 | `hotel_id` (FK) | references hotels |  | HT; SA | CLIENT when client_visible | At creation | — |
 | `project_id` (FK) | references wedding_projects; nullable, the AMPM wedding it refers to |  | HT; SA | CLIENT when client_visible | Optional | — |
-| `event_year` | four-digit year |  | HT; SA | CLIENT when client_visible | At creation | — |
+| `event_year` | four-digit year; this year or earlier, in India (D-264) |  | HT; SA | CLIENT when client_visible | At creation | — |
 | `guest_count` | integer, 0 or more |  | HT; SA | CLIENT when client_visible | Optional | — |
 | `description_client` | text, up to 10,000 characters |  | HT; SA | CLIENT | Optional | — |
 | `client_visible` | true only when consent_document_id is set |  | HT; SA | CLIENT when client_visible | Optional | Sharing audited |
@@ -1055,7 +1055,7 @@ Created at stage: **Discovery (client request)** · Default editor: CO, CA (clie
 | `assigned_user_id` (FK) | references users |  | HT; SA | INTERNAL | Before status awaiting_hotel | Assignee notified |
 | `service_agreement_id` (FK) | references service_agreements; nullable (GP-5) |  | CO, CA (client fields at creation); HT; SA; PM (a) | INTERNAL | Optional | Paid work beyond availability checks waits for an active agreement (GP-5) |
 | `status` | one of the listed options | draft, submitted, awaiting_hotel, response_received, negotiating, visit_scheduled, proposal_received, client_decision, confirmed, closed | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | At creation | Per §7; confirmed requires a confirmed booking milestone and a signed contract; client notified on each change |
-| `date_from` | date |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | At creation | — |
+| `date_from` | date; today or later in India when asked or saved as a draft (D-264) |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | At creation | — |
 | `date_to` | date; not before date_from |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | At creation | — |
 | `dates_flexible` | true or false |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | Optional | — |
 | `guest_estimate` | integer, 0 or more |  | CO, CA (client fields at creation); HT; SA; PM (a) | CLIENT | At creation | — |
@@ -1113,7 +1113,7 @@ Created at stage: **Consultancy** · Default editor: HT; SA; PM (a) · Default v
 | `hotel_id` (FK) | references hotels |  | HT; SA; PM (a) | CLIENT when shared | At creation | — |
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | HT; SA; PM (a) | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
 | `status` | one of the listed options | draft, shared, revision_requested, accepted, declined, superseded | HT; SA; PM (a) | CLIENT when shared | At creation | shared notifies client approvers; accepted locks the version; a new version supersedes |
-| `valid_until` | date |  | HT; SA; PM (a) | CLIENT when shared | Optional | Expired proposals flagged on the enquiry |
+| `valid_until` | date; today or later in India when drafted, edited or shared (D-264) |  | HT; SA; PM (a) | CLIENT when shared | Optional | Expired proposals flagged on the enquiry |
 | `client_total_amount` | numeric(14,2), 0 or more; (A-4) |  | HT; SA; PM (a) | CLIENT | Before status shared | Client decision and budget line |
 | `internal_total_amount` | numeric(14,2), 0 or more; hotel net or commission basis |  | HT; SA; PM (a) | RESTRICTED-FINANCE | Optional | Hotel margin report |
 | `currency` | ISO 4217 code, default INR (A-16) |  | HT; SA; PM (a) | CLIENT when shared | At creation | — |

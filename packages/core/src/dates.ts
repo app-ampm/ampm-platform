@@ -182,6 +182,16 @@ export function indiaDay(moment: Date): string {
 }
 
 /**
+ * Whether a calendar day ("2026-12-21") is over in India: a stay can't start on it any more, and an
+ * offer can't be good until it (D-264). Today is not over, and the day must be a real one.
+ *
+ *   hasDayPassed("2026-12-20", new Date()) // true from midnight in India on the 21st
+ */
+export function hasDayPassed(day: string, now: Date): boolean {
+  return day < indiaDay(now);
+}
+
+/**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", and one day when both ends fall on it ("12 Feb 2027"). The ends are read as `formatDay` reads them (with the
  * same `day` reading) and kept in the order given; when either cannot be read, both ends are written
