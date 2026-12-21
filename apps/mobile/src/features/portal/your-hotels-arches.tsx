@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 import { Link, Row, Skeleton, Stack, StatusChip, Text, cn, focusRingStyles } from "@ampm/ui";
 
@@ -72,19 +72,24 @@ export function YourHotelsArches({ yours }: { readonly yours: YourHotels }) {
     );
   }
   if (yours.hotels.length === 0) return null;
+  const isFull = yours.hotels.length >= SHOWN;
   return (
     <Stack gap={2} testID="your-hotels">
       <ArchesHeading yours={yours} />
-      <Row
-        justify={yours.hotels.length >= SHOWN ? "between" : "start"}
-        align="start"
-        gap={yours.hotels.length >= SHOWN ? 0 : 4}
-        className="-mx-1"
+      {/* Three fit a phone from 390; on a narrower one the row runs to the screen's edge and scrolls. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="-mx-4.5 grow-0"
+        contentContainerClassName={cn(
+          "grow items-start px-3.5",
+          isFull ? "justify-between" : "gap-4",
+        )}
       >
         {yours.hotels.slice(0, SHOWN).map((hotel) => (
           <HotelInArch key={hotel.entry.id} {...hotel} />
         ))}
-      </Row>
+      </ScrollView>
     </Stack>
   );
 }

@@ -30,7 +30,7 @@ pair in `contrastPairs` is under 4.5:1 on night or inside any scope.
 
 ```tsx
 import { breakpoints, motionMs } from "@ampm/tokens"; // numbers and colours for JavaScript
-<View className="rounded-3xl on-paper bg-surface p-7">
+<View className="on-paper rounded-3xl bg-surface p-7">
   <Text className="font-display text-2xl text-primary" /> {/* midnight, by itself */}
   <Text className="font-sans-medium text-sm text-muted" />
 </View>;

@@ -41,8 +41,9 @@ function Standing({ proposal }: Pick<ProposalPaperProps, "proposal">) {
 export function ProposalPaper({ proposal, callName, actions }: ProposalPaperProps) {
   return (
     <Card tone="paper" padding="none" className={PROPOSAL_PAPER} testID={`proposal-${proposal.id}`}>
+      {/* The words keep 192, so on a phone the buttons go under them. */}
       <Row gap={3} justify="between" align="center" wrap>
-        <Stack gap={1} className="min-w-0 shrink grow basis-56">
+        <Stack gap={1} className="min-w-48 flex-1">
           <Text variant="heading" accessibilityRole="header" className="text-xl md:text-2xl">
             {proposalTitle(proposal)}
           </Text>
