@@ -110,6 +110,5 @@
   "215": "Obsidian Vault",
   "225": "api-client/tsconfig.json",
   "226": "core/tsconfig.json",
-  "227": "scripts",
-  "229": "nativewind"
+  "227": "scripts"
 }
