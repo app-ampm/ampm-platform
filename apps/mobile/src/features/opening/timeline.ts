@@ -4,7 +4,7 @@
  * Everything here is a number worked out from the clock, so a test can check any moment and the drawing
  * code only places things.
  */
-import { LOGO, RING } from "./logo";
+import { LOGO, RING, ringPart } from "./logo";
 
 /** Points on screen for one unit of the logo: 282 wide, which fits the narrowest phone. */
 export const OPENING_SCALE = 0.6;
@@ -126,6 +126,16 @@ export function quarterAt(time: number, line: Timeline, quarter: Quarter): numbe
   "worklet";
   const hand = 361 * easeInOut(along(time, line.ring));
   return Math.min(quarter.to, Math.max(quarter.from, quarter.from + hand - quarter.after));
+}
+
+/**
+ * A quarter of the ring as it is drawn. One that hasn't started is invisible as well as empty: iOS cuts
+ * the gold to the shape, and with no shape to cut to it would paint the whole door.
+ */
+export function quarterDrawn(time: number, line: Timeline, quarter: Quarter) {
+  "worklet";
+  const d = ringPart(quarter.piece, quarter.from, quarterAt(time, line, quarter));
+  return { d, fillOpacity: d === "" ? 0 : 1 };
 }
 
 /** AM or PM: how far it still is behind the line, in points, and how much of it shows. */

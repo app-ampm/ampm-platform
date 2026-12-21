@@ -13,13 +13,13 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { logoColors } from "@ampm/tokens";
 
-import { AM, LOGO, PM, ringPart, star } from "./logo";
+import { AM, LOGO, PM, star } from "./logo";
 import {
   doorAt,
   lettersAt,
   lineAt,
   OPENING_SCALE,
-  quarterAt,
+  quarterDrawn,
   QUARTERS,
   SPLASH_STAR,
   SPLASH_WIDTH,
@@ -67,9 +67,7 @@ function RingQuarter({
   quarter,
   fill,
 }: PartProps & { quarter: Quarter; fill: string }) {
-  const animatedProps = useAnimatedProps(() => ({
-    d: ringPart(quarter.piece, quarter.from, quarterAt(clock.get(), line, quarter)),
-  }));
+  const animatedProps = useAnimatedProps(() => quarterDrawn(clock.get(), line, quarter));
   return <AnimatedPath animatedProps={animatedProps} fill={fill} />;
 }
 

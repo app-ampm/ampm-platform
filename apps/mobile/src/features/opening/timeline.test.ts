@@ -9,6 +9,7 @@ import {
   lineAt,
   OPENING_SCALE,
   quarterAt,
+  quarterDrawn,
   QUARTERS,
   SHORT,
   SPLASH_STAR,
@@ -37,6 +38,14 @@ describe.each(LINES)("the %s opening", (_name, line) => {
     expect(doorAt(0, line)).toBe(0);
     for (const quarter of [...QUARTERS.am, ...QUARTERS.pm])
       expect(ringPart(quarter.piece, quarter.from, quarterAt(0, line, quarter))).toBe("");
+  });
+
+  it("never shows a part of the ring that has no shape yet: iOS would fill the whole door with gold", () => {
+    for (const quarter of [...QUARTERS.am, ...QUARTERS.pm])
+      for (let time = 0; time <= line.open[1]; time += 4) {
+        const { d, fillOpacity } = quarterDrawn(time, line, quarter);
+        expect(fillOpacity).toBe(d === "" ? 0 : 1);
+      }
   });
 
   it("has the whole logo before the halves part", () => {
