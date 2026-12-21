@@ -1,15 +1,16 @@
 import { useState } from "react";
 
-import { useCompletePayment, usePortalSubscribe, useVerifyPayment } from "@ampm/api-client";
+import {
+  useCompletePayment,
+  usePortalSubscribe,
+  useRefreshPortalPlan,
+  useVerifyPayment,
+} from "@ampm/api-client";
 import { type SubscriptionOrder } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
 import { paymentPhase, type PaymentPhase } from "./portal.format";
-import {
-  isRazorpayCheckoutAvailable,
-  openRazorpayCheckout,
-  RazorpayCheckoutDismissedError,
-} from "./razorpay-checkout";
+import { openRazorpayCheckout, RazorpayCheckoutDismissedError } from "./razorpay-checkout";
 
 interface Pending {
   readonly subscriptionId: string;
@@ -29,22 +30,22 @@ export interface PlanPurchase {
 /** A stub order (dev/staging) completes through the dev endpoint; a razorpay order through hosted checkout. */
 const isStubOrder = (order: SubscriptionOrder): boolean => order.provider === "stub";
 
+interface CheckoutTools {
+  readonly verify: ReturnType<typeof useVerifyPayment>;
+  readonly refresh: ReturnType<typeof useRefreshPortalPlan>;
+  readonly toast: ReturnType<typeof useToast>;
+}
+
 /**
- * Take a pending subscription's payment through Razorpay's hosted checkout and verify the signed result.
- * A stub order returns early (the caller shows the demo control); on web, checkout opens and the success
- * posts to verify-payment; a dismissed modal stays pending; a failure toasts. Native has no web checkout.
+ * Take a pending subscription's payment through Razorpay's checkout (its page in the browser, its own
+ * screen in the phone apps) and verify the signed result. A stub order returns early (the caller shows
+ * the demo control); a closed checkout stays pending; a failure toasts. Whenever checkout ends without a
+ * result, the plan is read again: a UPI payment can be approved after the client has closed it, and then
+ * Razorpay's webhook has opened the plan.
  */
-function takeHostedPayment(
-  target: Pending,
-  planName: string,
-  verify: ReturnType<typeof useVerifyPayment>,
-  toast: ReturnType<typeof useToast>,
-): void {
+function takeHostedPayment(target: Pending, planName: string, tools: CheckoutTools): void {
+  const { verify, refresh, toast } = tools;
   if (isStubOrder(target.order)) return; // the stub completes through the dev endpoint, not checkout
-  if (!isRazorpayCheckoutAvailable) {
-    toast.show({ title: "Open the web portal to complete your payment", tone: "danger" });
-    return;
-  }
   openRazorpayCheckout({
     keyId: target.order.keyId,
     orderId: target.order.orderId,
@@ -60,14 +61,15 @@ function takeHostedPayment(
       ),
     )
     .catch((error: unknown) => {
-      if (error instanceof RazorpayCheckoutDismissedError) return; // closed the modal; stay pending
+      refresh();
+      if (error instanceof RazorpayCheckoutDismissedError) return; // closed it; stay pending
       toast.show({ title: "The payment did not go through", tone: "danger" });
     });
 }
 
 /**
  * The client's purchase of one plan (CP-11): start a pending subscription, then take its payment. A real
- * Razorpay order opens hosted checkout and posts the signed result to verify-payment; the dev stub
+ * Razorpay order opens checkout and posts the signed result to verify-payment; the dev stub
  * completes through the development endpoint. Both mutations refetch `/me`, whose new entitlements open
  * hotel discovery; failures surface as toasts.
  */
@@ -76,6 +78,7 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
   const subscribe = usePortalSubscribe();
   const complete = useCompletePayment();
   const verify = useVerifyPayment();
+  const checkout: CheckoutTools = { verify, refresh: useRefreshPortalPlan(), toast };
   const [pending, setPending] = useState<Pending | null>(null);
 
   const start = (): void => {
@@ -85,7 +88,7 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
         onSuccess: ({ subscriptionId, order }) => {
           const target = { subscriptionId, order };
           setPending(target);
-          takeHostedPayment(target, planName, verify, toast);
+          takeHostedPayment(target, planName, checkout);
         },
         onError: () => toast.show({ title: "Could not start the subscription", tone: "danger" }),
       },
@@ -95,7 +98,7 @@ export function usePlanPurchase(planId: string, planName: string): PlanPurchase 
   const completePayment = (): void => {
     if (!pending) return;
     if (!isStubOrder(pending.order)) {
-      takeHostedPayment(pending, planName, verify, toast); // reopen checkout after a dismissed modal
+      takeHostedPayment(pending, planName, checkout); // reopen a closed checkout
       return;
     }
     complete.mutate(

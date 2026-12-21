@@ -1,7 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { portalPaymentList, portalPlan, type PortalPaymentList, type PortalPlan } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { ME_QUERY_KEY } from "./use-me";
 
 // The "Your wedding" step comes before a plan is bought (D-218): its hooks ship with the plan's.
 export * from "./use-portal-wedding";
@@ -33,4 +36,20 @@ export function usePortalPayments() {
     queryKey: PORTAL_PAYMENTS_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/crm/portal/payments", portalPaymentList, signal),
   });
+}
+
+/**
+ * Reads what a payment changes again: `/me` (the entitlements), the client's plan and their receipts.
+ *
+ * @example
+ * const refresh = useRefreshPortalPlan();
+ * closedWithoutResult(() => refresh());
+ */
+export function useRefreshPortalPlan(): () => void {
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    for (const queryKey of [ME_QUERY_KEY, PORTAL_PLAN_QUERY_KEY, PORTAL_PAYMENTS_QUERY_KEY]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  }, [queryClient]);
 }

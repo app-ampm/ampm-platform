@@ -72,6 +72,8 @@ Native apps (Q1 and R17: the iOS and Android apps launch with everything else)
 - [x] ~~**The retired Cognito code leaves the app before the first store build**~~ (D-153): `aws-amplify`, `@aws-amplify/react-native`, `react-native-get-random-values` and AsyncStorage are out of `apps/mobile`, so no native build carries them.
 - [ ] **Export compliance** (`ITSAppUsesNonExemptEncryption`), answered at the first iOS submission once the encrypted offline store (D-026) is built.
 - [ ] **Push notifications** (architecture §0): the API and the app are built and off (D-245, D-246). Switching it on needs AMPM's Expo account, an APNs key, Firebase Cloud Messaging and AMPM's mark as the Android notification icon, then a test on a real iPhone and Android phone: the steps are in `docs/engineering/push-notifications.md`.
+- [x] **Paying for a plan in the phone apps** (D-257), built 21 Dec 2026: Razorpay's own checkout opens inside both apps. Tried on a simulator and an emulator up to Razorpay's screen; a completed payment waits for AMPM's test key.
+- [ ] **The stores' payment rules** (D-257): Google's own billing beside Razorpay for Android, and Apple's billing or an argued submission for iPhone. The steps are in `docs/engineering/phone-payments.md`.
 - [ ] **A store-review allowance** of one to two weeks before every release in the plan (D-013).
 
 Content and legal
