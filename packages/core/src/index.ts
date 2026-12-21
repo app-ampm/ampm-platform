@@ -67,6 +67,7 @@ export type {
 // and the hotel form's https-only website (D-190 §2).
 export {
   httpsWebsite,
+  isHotelWebAddress,
   normaliseWebAddress,
   readHttpsWebsite,
   WEB_ADDRESS_KEY_MAX_LENGTH,

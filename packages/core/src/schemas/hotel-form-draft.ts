@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { ErrorDetail } from "../errors";
 import { isoDateTime } from "./common";
-import { hotelFormLinkState, hotelFormRequestStatus } from "./hotel-form";
+import { hotelFormOpenState, hotelFormRequestStatus } from "./hotel-form";
 import { hotelCuisineOptionsView } from "./hotel-catalogue";
 import { hotelFormFileBudgets, hotelFormFileView } from "./hotel-form-files";
 import { hotelInfoRequestKind } from "./hotel-info-requests";
@@ -82,7 +82,7 @@ export const hotelFormDraftRequest = z
     reference: z.string(),
     kind: hotelInfoRequestKind,
     status: hotelFormRequestStatus,
-    state: hotelFormLinkState.exclude(["not_active"]),
+    state: hotelFormOpenState,
     displayLabel: z.string().nullable(),
     staffNote: z.string().nullable(),
     expiresAt: isoDateTime,
@@ -91,7 +91,7 @@ export const hotelFormDraftRequest = z
     /**
      * The note staff wrote when they sent the request back for changes (the review's `request-changes`
      * move), so the hotel knows what to fix: only while the request is `changes_requested`, else null. A
-     * reopen of a merged request clears it (it takes no note of its own), so a reopened request has none.
+     * reopen of a merged request writes its own note over it, or clears it when staff gave none (D-279).
      */
     changesRequestedNote: z.string().nullable(),
   })

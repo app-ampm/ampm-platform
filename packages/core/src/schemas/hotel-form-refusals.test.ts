@@ -22,6 +22,7 @@ describe("the hotel form's 401 reasons", () => {
       "session_expired",
       "link_changed",
       "person_removed",
+      "closed",
       "not_active",
     ]);
   });
@@ -70,6 +71,7 @@ describe("the hotel form's messages", () => {
     expect(Object.keys(HOTEL_FORM_ERRORS).sort()).toEqual(
       [
         "botCheck",
+        "closed",
         "closedToNewPeople",
         "codesUnavailable",
         "invalidCode",

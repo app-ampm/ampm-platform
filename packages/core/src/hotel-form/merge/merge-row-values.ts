@@ -1,5 +1,6 @@
 import { canonicalJson } from "../../canonical-json";
 import { normaliseWhitespace, type HotelCanonicalValue } from "../../hotel-change-set";
+import { figureText } from "../../hotel-row-text";
 import type { HotelFormAreaUnit, HotelFormCapacity } from "../../schemas/hotel-form-fields";
 import type { HotelFormRoomRow, HotelFormVenueRow } from "../../schemas/hotel-form-sections";
 import type { MergeCatalogue } from "./merge-types";
@@ -8,7 +9,7 @@ import type { MergeCatalogue } from "./merge-types";
  * A room or venue row as the merge compares and writes it (D-200; plan §4.6 Rows): the catalogue's
  * columns the hotel gave a value for, and nothing for a blank, since a blank never clears. An area keeps
  * the unit the hotel used (the units rule fills the other at the write). Seated is banquet and floating
- * reception (decision 11), the most guests of a range. The notes are the row's description: shown for
+ * reception (decision 11), the most guests of a range, which the capacity notes then keep in words. The notes are the row's description: shown for
  * the reviewer, compared, never written as the hotel typed them (client free text is edit-only).
  */
 
@@ -48,6 +49,7 @@ export const MERGE_VENUE_COLUMNS = [
   "capacityBanquet",
   "capacityReception",
   "capacityTheatre",
+  "capacityNotes",
   "otherLayouts",
   "lengthM",
   "widthM",
@@ -73,6 +75,25 @@ export function capacityGuests(capacity: HotelFormCapacity | null | undefined): 
   if (capacity === null || capacity === undefined) return null;
   if (typeof capacity === "number") return capacity;
   return capacity.max ?? capacity.min ?? null;
+}
+
+/** A range of guests in words, "600 to 700"; null for one number, or a range with one end. */
+function rangeText(capacity: HotelFormCapacity | null | undefined): string | null {
+  if (capacity === null || capacity === undefined || typeof capacity === "number") return null;
+  const { min, max } = capacity;
+  if (typeof min !== "number" || typeof max !== "number" || min >= max) return null;
+  return `${figureText(min)} to ${figureText(max)}`;
+}
+
+/**
+ * The capacity notes a venue's ranges make, since its columns hold one number each: worded as the
+ * catalogue's own notes are, and null when the hotel gave no range.
+ */
+function capacityNotesOf(row: HotelFormVenueRow): string | null {
+  const seated = rangeText(row.seated);
+  const floating = rangeText(row.floating);
+  const parts = [seated && `${seated} seated`, floating && `${floating} floating`].filter(Boolean);
+  return parts.length === 0 ? null : parts.join(", ");
 }
 
 /** Keeps only the given values: a blank (null, undefined or empty text) is no value. */
@@ -117,7 +138,8 @@ function layoutsOf(row: HotelFormVenueRow) {
  * A venue row as the catalogue's columns.
  *
  * @example
- * venueRowValue({ rowId, name: "Lawn", seated: { min: 250, max: 300 } }); // { name, capacityBanquet: 300 }
+ * venueRowValue({ rowId, name: "Lawn", seated: { min: 250, max: 300 } });
+ * // { name: "Lawn", capacityBanquet: 300, capacityNotes: "250 to 300 seated" }
  */
 export function venueRowValue(row: HotelFormVenueRow): MergeRowValue {
   return given({
@@ -128,6 +150,7 @@ export function venueRowValue(row: HotelFormVenueRow): MergeRowValue {
     capacityBanquet: capacityGuests(row.seated),
     capacityReception: capacityGuests(row.floating),
     capacityTheatre: row.theatre,
+    capacityNotes: capacityNotesOf(row),
     otherLayouts: layoutsOf(row),
     lengthM: row.lengthM,
     widthM: row.widthM,

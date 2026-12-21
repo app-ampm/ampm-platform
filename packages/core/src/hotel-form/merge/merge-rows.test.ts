@@ -209,6 +209,33 @@ describe("row items", () => {
   });
 });
 
+describe("a venue's capacity ranges", () => {
+  const written = (row: Record<string, unknown>) => {
+    const input = inputOf({
+      answers: answersOf({ venues: { rows: [{ rowId: ROW_A, name: "Lake Lawn", ...row }] } }),
+    });
+    return mergeWrites(planMerge(input).items, input).rows[0]?.values;
+  };
+
+  it("keep the most guests as the capacity, and the range in the capacity notes", () => {
+    expect(
+      written({ seated: { min: 600, max: 700 }, floating: { min: 1000, max: 1200 } }),
+    ).toMatchObject({
+      capacityBanquet: 700,
+      capacityReception: 1200,
+      capacityNotes: "600 to 700 seated, 1,000 to 1,200 floating",
+    });
+    expect(written({ seated: 300, floating: { min: 400, max: 450 } })).toMatchObject({
+      capacityNotes: "400 to 450 floating",
+    });
+  });
+
+  it("write no notes for one number", () => {
+    expect(written({ seated: 300 })).not.toHaveProperty("capacityNotes");
+    expect(written({ seated: { min: 300, max: 300 } })).not.toHaveProperty("capacityNotes");
+  });
+});
+
 describe("photo items", () => {
   const rooms = { rows: [{ rowId: ROW_A, name: "Lake View Suite", roomCount: 4 }] };
 

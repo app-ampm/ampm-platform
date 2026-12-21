@@ -1,8 +1,9 @@
-import type {
-  HotelFormCodeIssued,
-  HotelFormLinkState,
-  HotelFormOpenAnswer,
-  HotelFormPerson,
+import {
+  isHotelFormOpenState,
+  type HotelFormCodeIssued,
+  type HotelFormOpenAnswer,
+  type HotelFormOpenState,
+  type HotelFormPerson,
 } from "@ampm/core";
 
 import { resendDeadline } from "./code.form";
@@ -17,7 +18,7 @@ import { CODE_FIELD, type Refusal } from "./refusal";
 
 /*
  * The identity step's flow (D-189 §8), as a pure reducer the page drives: open the link, welcome (HF-01),
- * your details (HF-02), your code (HF-03), signed in, and HF-08 for a link that is not active. A session
+ * your details (HF-02), your code (HF-03), signed in, and HF-08 for a link that does not open. A session
  * refused with a reason that asks for a new code reopens HF-02 and HF-03 in place over the signed-in
  * page, so whatever the person typed there stays. The page's effects (the calls, the link and the session
  * in sessionStorage) live in use-hotel-form-flow.ts.
@@ -38,8 +39,11 @@ export type Phase =
   | { readonly kind: "no_link" }
   /** The link could not be opened for now; `retryAt` holds any wait the API asked for. */
   | { readonly kind: "unreachable"; readonly message: string; readonly retryAt: number | null }
-  /** HF-08; `message` is the API's when it gave one (the link replaced, the person removed). */
-  | { readonly kind: "gone"; readonly message: string | null }
+  /**
+   * HF-08; `message` is the API's when it gave one (the link replaced, the person removed), and `isClosed`
+   * says AMPM closed the request.
+   */
+  | { readonly kind: "gone"; readonly message: string | null; readonly isClosed?: boolean }
   | { readonly kind: "welcome" }
   | { readonly kind: "identity"; readonly identity: IdentityStep }
   /** Signed in; `reverify` asks for a new code in place once the session was refused. */
@@ -48,7 +52,7 @@ export type Phase =
 /** The link the page opened: its secret (sent in POST bodies only) and what it opened to. */
 export interface OpenedLink {
   readonly secret: string;
-  readonly state: Exclude<HotelFormLinkState, "not_active">;
+  readonly state: HotelFormOpenState;
   readonly expiresAt: string | null;
 }
 
@@ -178,8 +182,11 @@ function withIdentity(state: FlowState, identity: IdentityStep): FlowState {
 function opened(state: FlowState, event: Extract<FlowEvent, { type: "opened" }>): FlowState {
   const { answer, secret, session } = event;
   const helpContact = answer.helpContact;
-  if (answer.state === "not_active")
-    return { ...state, helpContact, phase: { kind: "gone", message: null }, ...NO_SESSION };
+  if (!isHotelFormOpenState(answer.state)) {
+    const isClosed = answer.state === "closed" ? { isClosed: true } : {};
+    const phase: Phase = { kind: "gone", message: null, ...isClosed };
+    return { ...state, helpContact, phase, ...NO_SESSION };
+  }
   const link: OpenedLink = { secret, state: answer.state, expiresAt: answer.expiresAt };
   const phase: Phase =
     session === null ? { kind: "welcome" } : { kind: "signed_in", reverify: null };
@@ -209,7 +216,7 @@ function refused(
 ): FlowState {
   switch (refusal.kind) {
     case "gone":
-      return { ...state, phase: { kind: "gone", message: refusal.message }, ...NO_SESSION };
+      return { ...state, phase: refusal, ...NO_SESSION };
     case "wait":
       return { ...state, notice: noticeOf(refusal.message, now + refusal.seconds * 1000, call) };
     case "reload":

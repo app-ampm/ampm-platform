@@ -282,7 +282,7 @@ describe("HotelFormDraft.get", () => {
   });
 
   it("answers 401 not_active for a request that left the form since the guard passed", async () => {
-    for (const request of [null, formSubmission({ status: "rejected" })]) {
+    for (const request of [null, formSubmission({ status: "revoked" })]) {
       const refused = await refusalOf(build({ request }).draft.get(formSession()));
       expect(refused && hotelFormSessionRefusalOf(refused)).toBe("not_active");
     }

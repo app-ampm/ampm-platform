@@ -178,7 +178,7 @@ export function planMerge(input: MergeInput): MergePlan {
   const seen = seenOf(input);
   return {
     items,
-    warnings: mergeWarnings(input.answers, input.submittedAt, items),
+    warnings: mergeWarnings(input, items),
     blockers: [
       ...itemBlockers(items),
       ...primaryBlockers(items),

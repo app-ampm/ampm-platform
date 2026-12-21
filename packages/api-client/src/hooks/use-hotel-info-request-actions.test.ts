@@ -292,10 +292,11 @@ describe("the review moves", () => {
   it("reopens a merged request, and passes a conflict on with the API's message", async () => {
     seen.answer = ok(summary({ status: "changes_requested" }));
     useReopenHotelInfoRequest();
-    await expect(mutate({ requestId: REQUEST_ID })).resolves.toMatchObject({
+    const body = { note: "Please add the new hall." };
+    await expect(mutate({ requestId: REQUEST_ID, body })).resolves.toMatchObject({
       status: "changes_requested",
     });
-    expect(seen.calls).toEqual([{ url: `${REQUEST}/reopen`, method: "POST", body: undefined }]);
+    expect(seen.calls).toEqual([{ url: `${REQUEST}/reopen`, method: "POST", body }]);
     const message = "Another request is already live for this hotel";
     seen.answer = new Response(JSON.stringify({ error: { code: "conflict", message } }), {
       status: 409,

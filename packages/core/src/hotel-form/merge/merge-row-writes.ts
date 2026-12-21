@@ -50,8 +50,13 @@ export interface MergePhotoWrite {
   readonly caption: string | null;
 }
 
-/** The hotel's values as a row write sets them: its notes out, the reviewer's text and choices in. */
-function writtenValues(item: HotelMergeItem): MergeRowValue {
+/**
+ * The hotel's values as a row write sets them: its notes out, the reviewer's text and choices in.
+ *
+ * @example
+ * rowWrittenValues(item)["description"]; // the reviewer's words, never the hotel's
+ */
+export function rowWrittenValues(item: HotelMergeItem): MergeRowValue {
   const incoming =
     item.incoming !== null && typeof item.incoming === "object" && !Array.isArray(item.incoming)
       ? { ...item.incoming }
@@ -74,7 +79,7 @@ function rowWrite(item: HotelMergeItem, input: MergeRowSource): MergeRowWrite | 
   if ((kind !== "room" && kind !== "venue") || (resolved !== "take" && resolved !== "create")) {
     return null;
   }
-  const values = writtenValues(item);
+  const values = rowWrittenValues(item);
   const base = { itemKey: item.key, kind, decision: resolved };
   if (resolved === "create") return { ...base, rowId: null, updatedAt: null, before: null, values };
   const target = rowWriteTarget(item, input);

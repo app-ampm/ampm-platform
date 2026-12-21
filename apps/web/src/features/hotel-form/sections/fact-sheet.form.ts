@@ -1,4 +1,9 @@
-import { hotelFormFactSheetMediaDraft, type HotelFormSectionAnswers } from "@ampm/core";
+import {
+  HOTEL_FORM_FUTURE_MONTH_REFUSAL,
+  hotelFormFactSheetMediaDraft,
+  isFutureMonth,
+  type HotelFormSectionAnswers,
+} from "@ampm/core";
 
 import { answerReader, fieldId, textOf } from "./field-values";
 import type { BuiltAnswers, SectionModel } from "./section-model";
@@ -30,13 +35,12 @@ function fieldsOf(answers: Answers): FactSheetFields {
 
 function answersOf(fields: FactSheetFields, saved: Answers): BuiltAnswers<"fact_sheet_media"> {
   const r = answerReader();
+  const monthId = factSheetId("factSheetAsOf");
+  const month = r.read(monthId, SHAPE.factSheetAsOf, fields.factSheetAsOf, saved.factSheetAsOf);
+  const isFuture = isFutureMonth(month, new Date());
+  if (isFuture) r.refuse(monthId, HOTEL_FORM_FUTURE_MONTH_REFUSAL);
   const answers: Answers = {
-    factSheetAsOf: r.read(
-      factSheetId("factSheetAsOf"),
-      SHAPE.factSheetAsOf,
-      fields.factSheetAsOf,
-      saved.factSheetAsOf,
-    ),
+    factSheetAsOf: isFuture ? saved.factSheetAsOf : month,
     noLongerOffered: r.read(
       factSheetId("noLongerOffered"),
       SHAPE.noLongerOffered,

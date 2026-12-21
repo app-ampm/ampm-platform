@@ -1,4 +1,4 @@
-import type { HotelFormMode, HotelFormSessionRefusal } from "@ampm/core";
+import { isHotelFormOpenState, type HotelFormMode, type HotelFormSessionRefusal } from "@ampm/core";
 
 import { isSessionExpired } from "./hotel-form-session-rules.js";
 import type { SessionRecord } from "./hotel-form-sessions.repository.js";
@@ -21,7 +21,8 @@ export function sessionRefusal(
   mode: HotelFormMode,
   now: Date,
 ): HotelFormSessionRefusal | null {
-  if (linkStateOf(record.request, mode, now) === "not_active") return "not_active";
+  const state = linkStateOf(record.request, mode, now);
+  if (!isHotelFormOpenState(state)) return state;
   if (record.linkGeneration !== record.request?.tokenGeneration) return "link_changed";
   if (record.person.isGone) return "person_removed";
   if (record.endedAt !== null) return "session_ended";

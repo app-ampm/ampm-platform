@@ -90,6 +90,7 @@ const PREVIEW: HotelMergePreview = {
   seen: { hotel: HASH, contacts: [], rooms: [], venues: [] },
   rows: { rooms: [], venues: [] },
   planHash: HASH,
+  thumbnails: {},
   canMerge: true,
 };
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { indiaDay } from "../dates";
 import {
   INDIA_POSTAL_CODE,
   isGoogleMapsUrl,
@@ -7,9 +8,9 @@ import {
   normalisePostalCode,
 } from "../hotel-location";
 import { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "../hotel-phone";
+import { hasAtMostDecimals } from "../hotel-units";
 import { readHttpsWebsite, WEBSITE_MAX_LENGTH, type HttpsWebsiteProblem } from "../web-address";
 import { storableJsonText, uuid } from "./common";
-import { hotelCatalogueRequestFields } from "./hotel-catalogue";
 import { VENUE_CAPACITY_MAX } from "./hotel-rooms-venues";
 
 /*
@@ -126,6 +127,37 @@ export const hotelFormMonth = formatted(
   "Give the month, such as 2026-09",
 );
 
+/** What a month that has not come yet is refused with, as when a fact sheet was last updated. */
+export const HOTEL_FORM_FUTURE_MONTH_REFUSAL = "That month has not come yet. Check the date.";
+
+/**
+ * Whether a month (`YYYY-MM`) has not come yet by India's calendar. Asked as an answer is typed and saved,
+ * never as a stored one is read, so a saved draft always reads back.
+ *
+ * @example
+ * isFutureMonth("2099-01", new Date()); // true
+ */
+export function isFutureMonth(month: string | null | undefined, now: Date): boolean {
+  return typeof month === "string" && month > indiaDay(now).slice(0, 7);
+}
+
+/** A number that may have a decimal part, from 0 to `max`, or no answer, in words a hotel can act on. */
+function decimal(max: number, places: 1 | 2, example: string) {
+  return z
+    .number({ error: `Enter a number, such as ${example}` })
+    .min(0, "Use 0 or more")
+    .max(max, `Use ${max} or less`)
+    .refine((value) => hasAtMostDecimals(value, places), {
+      error: `Use at most ${places === 1 ? "one decimal place" : "two decimal places"}, such as ${example}`,
+    })
+    .nullish();
+}
+
+/** A length in metres, 0 to `max`, to two decimal places, as the venue's columns hold it. */
+export function hotelFormMetres(max: number) {
+  return decimal(max, 2, "12.5");
+}
+
 /** A whole number from `min` to `max`, or no answer. */
 export function hotelFormCount(min: number, max: number) {
   return z
@@ -179,7 +211,7 @@ export function hotelFormArea(limits: HotelFormAreaLimits) {
 export type HotelFormArea = NonNullable<z.output<ReturnType<typeof hotelFormArea>>>;
 
 const guests = z
-  .number()
+  .number({ error: "Enter a number of guests" })
   .int("Give a whole number of guests")
   .min(0, "Use 0 or more")
   .max(VENUE_CAPACITY_MAX, `Use ${VENUE_CAPACITY_MAX} or less`);
@@ -222,8 +254,8 @@ export type HotelFormCapacity = NonNullable<z.output<typeof hotelFormCapacity>>;
 export const hotelFormAccessPoint = z
   .object({
     name: hotelFormText(255),
-    km: hotelCatalogueRequestFields.airportDistanceKm,
-    minutes: hotelCatalogueRequestFields.airportDriveMinutes,
+    km: decimal(999.9, 1, "24.5"),
+    minutes: hotelFormCount(0, 600),
   })
   .strict()
   .nullish();

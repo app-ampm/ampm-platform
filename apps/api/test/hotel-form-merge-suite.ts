@@ -5,8 +5,8 @@ import type { FormSuite } from "./hotel-form-suite.js";
 import type { Role } from "./hotel-info-requests-suite.js";
 
 /*
- * The merge's staff routes for its e2e suites (D-198, D-200): claim, preview, the review draft, Apply,
- * Reopen and a file's link, and a draft that decides every open item the way a test reviewer would.
+ * The review's staff routes for its e2e suites (D-198, D-200): claim, preview, the review draft, Apply,
+ * Reopen, Reject, the submission and a file's link, and a draft that decides every open item the way a test reviewer would.
  */
 
 /** The merge routes of a request, as a role. */
@@ -33,9 +33,19 @@ export function mergeCalls(suite: () => FormSuite) {
         .post(`${base(id)}/merge`)
         .set("Authorization", as(role))
         .send(body),
-    reopen: (role: Role, id: string) =>
+    reopen: (role: Role, id: string, body?: object) =>
       http()
         .post(`${base(id)}/reopen`)
+        .set("Authorization", as(role))
+        .send(body),
+    reject: (role: Role, id: string, reason: string) =>
+      http()
+        .post(`${base(id)}/reject`)
+        .set("Authorization", as(role))
+        .send({ reason }),
+    submission: (role: Role, id: string) =>
+      http()
+        .get(`${base(id)}/submission`)
         .set("Authorization", as(role)),
     fileLink: (role: Role, id: string, fileId: string) =>
       http()

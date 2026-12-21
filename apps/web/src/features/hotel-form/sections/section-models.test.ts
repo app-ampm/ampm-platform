@@ -1,4 +1,5 @@
 import {
+  HOTEL_FORM_FUTURE_MONTH_REFUSAL,
   HOTEL_FORM_PIN_REFUSAL,
   HOTEL_FORM_SECTION_DRAFTS,
   canonicalJson,
@@ -67,9 +68,21 @@ describe("property and location", () => {
     expect(answers.airport).toEqual({ name: null, km: 24.5, minutes: undefined });
     expect(Object.keys(errors)).toEqual([propertyId("airport", "minutes")]);
     expect(() => canonicalJson(answers)).not.toThrow();
-    expect(numberInput("1,20,000")).toBe(120000);
+    for (const typed of ["1,20,000", "120,000", "120 000", "120000"])
+      expect(numberInput(typed), typed).toBe(120000);
     expect(numberInput("12a")).toBe("12a");
     expect(numberInput("  ")).toBeNull();
+  });
+
+  it("asks about a decimal comma, and never reads 24,5 km as 245", () => {
+    expect(numberInput("24,5")).toBe("24,5");
+    const fields = {
+      ...PROPERTY_MODEL.fieldsOf({}, keys()),
+      airport: { name: "", km: "24,5", minutes: "" },
+    };
+    const { answers, errors } = PROPERTY_MODEL.answersOf(fields, {});
+    expect(answers.airport?.km).toBeUndefined();
+    expect(Object.keys(errors)).toEqual([propertyId("airport", "km")]);
   });
 
   it("leaves a chain's name and Other's words out once they no longer apply, keeping them on the page", () => {
@@ -184,6 +197,8 @@ describe("venues", () => {
     expect(capacityInput("250")).toBe(250);
     expect(capacityInput("250–300")).toEqual({ min: 250, max: 300 });
     expect(capacityInput("250 to 300")).toEqual({ min: 250, max: 300 });
+    expect(capacityInput("1,000 to 1,200")).toEqual({ min: 1000, max: 1200 });
+    expect(capacityInput("24,5 to 300")).toBe("24,5 to 300");
     const fields = VENUES_MODEL.fieldsOf({}, keys());
     const venue = {
       ...fields.rows[0]!,
@@ -296,5 +311,13 @@ describe("booking terms, food and beverage, the fact sheet", () => {
     const typed = FACT_SHEET_MODEL.answersOf({ ...fields, factSheetAsOf: "Sept 2026" }, {});
     expect(typed.answers.factSheetAsOf).toBeUndefined();
     expect(Object.values(typed.errors)).toEqual(["Give the month, such as 2026-09"]);
+  });
+
+  it("asks about a month that has not come yet, keeping the one saved", () => {
+    const saved = { factSheetAsOf: "2026-09" };
+    const fields = { ...FACT_SHEET_MODEL.fieldsOf(saved, keys()), factSheetAsOf: "2099-01" };
+    const { answers, errors } = FACT_SHEET_MODEL.answersOf(fields, saved);
+    expect(answers.factSheetAsOf).toBe("2026-09");
+    expect(Object.values(errors)).toEqual([HOTEL_FORM_FUTURE_MONTH_REFUSAL]);
   });
 });

@@ -10,7 +10,7 @@ const HREFS: Readonly<Record<StaffNoticeSubject, (id: string | null) => Href | n
   account: (id) => (id ? `/leads/accounts/${id}` : "/leads/accounts"),
   finance: () => "/finance",
   rates: () => "/hotels-admin/verifications",
-  forms: () => "/hotels-admin/requests",
+  forms: (id) => (id ? `/hotels-admin/requests/${id}` : "/hotels-admin/requests"),
   nothing: () => null,
 };
 

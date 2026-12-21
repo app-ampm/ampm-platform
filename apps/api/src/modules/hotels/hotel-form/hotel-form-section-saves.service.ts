@@ -3,10 +3,12 @@ import {
   AppError,
   errors,
   HOTEL_FORM_ERRORS,
+  HOTEL_FORM_FUTURE_MONTH_REFUSAL,
   HOTEL_FORM_SCHEMA_VERSIONS,
   HOTEL_FORM_SECTION_MAX_BYTES,
   hotelFormSectionConflictDetails,
   hotelFormSectionTooLargeDetails,
+  isFutureMonth,
   isHotelFormSectionComplete,
   type HotelFormSectionKey,
   type HotelFormSectionSaved,
@@ -79,6 +81,14 @@ const isUnchanged = (row: SectionRow, write: SectionWrite): boolean =>
   row.noChanges === write.noChanges &&
   row.schemaVersion === write.schemaVersion;
 
+/** 400 on the fact sheet's month when it has not come yet; the page asks the same before it saves. */
+function refuseFutureMonth(answers: object, now: Date): void {
+  if (!("factSheetAsOf" in answers) || typeof answers.factSheetAsOf !== "string") return;
+  if (!isFutureMonth(answers.factSheetAsOf, now)) return;
+  const message = HOTEL_FORM_FUTURE_MONTH_REFUSAL;
+  throw errors.validation([{ path: "answers.factSheetAsOf", message }], message);
+}
+
 /**
  * 409 `sectionConflict`: the section as a colleague saved it, for Keep mine or Take theirs. Stored answers
  * that no longer read under the current schema go as the draft's empty answers, as the draft answers
@@ -101,7 +111,7 @@ function conflictWith<K extends HotelFormSectionKey>(key: K, row: SectionRow): A
  * is open or awaiting changes (else 409 readOnly, naming who submitted and when); each save counted
  * against the session's 30 a minute and the request's 600 an hour first. The answers, already read through
  * the section's draft, are kept as their canonical JSON, so a null and a missing answer are one content;
- * over the section's cap is 400 sectionTooLarge. Then, under the request's lock, the session is checked
+ * over the section's cap is 400 sectionTooLarge, and a fact sheet month still to come is 400. Then, under the request's lock, the session is checked
  * again (401 session_ended once a withdrawal of every consent ended it since the guard ran:
  * requireOpenSession), the first save makes the row at version 1 from `expectedVersion` 0, and a later
  * one writes the next version only from the current one: an unchanged content writes nothing and answers
@@ -130,6 +140,7 @@ export class HotelFormSectionSaves {
       throw readOnlyRefusal(await this.submissions.find(session.requestId));
     }
     await this.limits.allowSectionSave(session.challengeId, session.requestId);
+    refuseFutureMonth(body.answers, now);
     const content = canonicalContentOf(body.answers);
     if (content.bytes > HOTEL_FORM_SECTION_MAX_BYTES[key]) {
       throw new AppError(

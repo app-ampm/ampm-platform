@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { extensionLimit, firstExpiryOf, nextExpiry } from "./hotel-info-request-expiry.js";
+import {
+  extensionLimit,
+  firstExpiryOf,
+  LINK_ENDED_FOR_GOOD,
+  nextExpiry,
+  reopenedExpiry,
+} from "./hotel-info-request-expiry.js";
 
 /*
  * Extending a request's link (D-188 §3 and §4): by whole days or to a new expiry, never past
@@ -93,5 +99,35 @@ describe("nextExpiry", () => {
         { current: expired, limit: LIMIT, now: NOW },
       ),
     ).toThrow(expect.objectContaining({ code: "validation_failed" }));
+  });
+});
+
+describe("reopenedExpiry", () => {
+  const window = { current: CURRENT, limit: LIMIT, linkValidityDays: 30, now: NOW };
+
+  it("gives an ended link its usual days again, and one about to end the same", () => {
+    const usual = new Date("2026-12-31T10:00:00.000Z");
+    const ended = new Date("2026-11-20T10:00:00.000Z");
+    expect(reopenedExpiry({ ...window, current: ended })).toEqual(usual);
+    expect(reopenedExpiry(window)).toEqual(usual);
+  });
+
+  it("leaves a link that already has longer, and never passes the limit", () => {
+    const longer = new Date("2027-01-20T10:00:00.000Z");
+    expect(reopenedExpiry({ ...window, current: longer })).toBeNull();
+    expect(reopenedExpiry({ ...window, now: new Date("2027-02-10T10:00:00.000Z") })).toEqual(LIMIT);
+    expect(
+      reopenedExpiry({ ...window, current: LIMIT, now: new Date("2027-02-10T10:00:00.000Z") }),
+    ).toBeNull();
+  });
+
+  it("refuses a link past every extension: the hotel needs a new form", () => {
+    const now = new Date("2027-03-01T10:00:00.000Z");
+    for (const current of [CURRENT, LIMIT]) {
+      expect(refusalOf(() => reopenedExpiry({ ...window, current, now }))).toMatchObject({
+        code: "conflict",
+        message: LINK_ENDED_FOR_GOOD,
+      });
+    }
   });
 });

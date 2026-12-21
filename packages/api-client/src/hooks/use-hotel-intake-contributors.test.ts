@@ -65,6 +65,7 @@ const contributor = {
   phone: "",
   codeEnteredAt: "2026-12-01T10:00:00.000Z",
   lastSeenAt: null,
+  removalRequestedAt: "2026-12-15T10:00:00.000Z",
   removedAt: "2026-12-16T10:00:00.000Z",
   maskedAt: "2026-12-16T10:00:00.000Z",
 };

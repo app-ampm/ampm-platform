@@ -13,8 +13,10 @@ import { AppError, type ErrorDetail } from "../errors.js";
 
 /** The messages of the identity step's and the form's refusals, by the route that raises each and its status. */
 export const HOTEL_FORM_ERRORS = {
-  /** 404 (codes, verify): the link is unknown, expired, revoked, rejected or not admitted by the mode. */
+  /** 404 (codes, verify): the link is unknown, expired, revoked or not admitted by the mode. */
   notActive: "This link is not active. Ask AMPM for a new one.",
+  /** 404 (codes, verify): AMPM turned the form down (D-279); never why, which staff keep to themselves. */
+  closed: "AMPM has closed this request. Ask AMPM if you did not expect this.",
   /**
    * 409 (codes; submit): the page showed an older privacy notice, or older words of a declaration (7.4,
    * 7.5), than the ones in force.
@@ -101,8 +103,8 @@ export const HOTEL_FORM_ERRORS = {
  * Why a form session was refused (a 401 on every session route): `no_session` (no token, or one that
  * names no session), `session_ended` (signed out, or ended by a newer session: a person holds 3 at most),
  * `session_expired` (2 hours idle or 12 in all), `link_changed` (AMPM reissued the link), `person_removed`
- * (AMPM removed the person), `not_active` (the request is no longer open to the form). The first three
- * ask for a new code in place; the last three end at HF-08.
+ * (AMPM removed the person), `closed` (AMPM turned the form down), `not_active` (the request is no longer
+ * open to the form). The first three ask for a new code in place; the others end at HF-08.
  */
 export const hotelFormSessionRefusal = z.enum([
   "no_session",
@@ -110,6 +112,7 @@ export const hotelFormSessionRefusal = z.enum([
   "session_expired",
   "link_changed",
   "person_removed",
+  "closed",
   "not_active",
 ]);
 export type HotelFormSessionRefusal = z.infer<typeof hotelFormSessionRefusal>;
@@ -123,6 +126,7 @@ export const HOTEL_FORM_SESSION_REFUSAL_MESSAGES: Readonly<
   session_expired: "Your session timed out. Enter a new code to continue.",
   link_changed: "AMPM replaced this link. Ask AMPM for the new one.",
   person_removed: "AMPM removed you from this request. Ask AMPM if this is a mistake.",
+  closed: HOTEL_FORM_ERRORS.closed,
   not_active: HOTEL_FORM_ERRORS.notActive,
 };
 

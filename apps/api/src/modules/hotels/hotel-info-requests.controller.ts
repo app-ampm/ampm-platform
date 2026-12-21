@@ -8,6 +8,7 @@ import {
   hotelInfoRequestListQuery,
   hotelInfoRequestReissueRequest,
   hotelInfoRequestRejectRequest,
+  hotelInfoRequestReopenRequest,
   hotelInfoRequestRevokeRequest,
   hotelInfoRequestShareRecordRequest,
   hotelInfoRequestUpdateRequest,
@@ -26,6 +27,7 @@ import {
   type HotelInfoRequestPage,
   type HotelInfoRequestReissueRequest,
   type HotelInfoRequestRejectRequest,
+  type HotelInfoRequestReopenRequest,
   type HotelInfoRequestRevokeRequest,
   type HotelInfoRequestShareRecordRequest,
   type HotelInfoRequestSubmissionView,
@@ -254,9 +256,10 @@ export class HotelInfoRequestsController {
   @SelfAudited()
   reopen(
     @ZodParams(requestParam) params: RequestParam,
+    @ZodBody(hotelInfoRequestReopenRequest) body: HotelInfoRequestReopenRequest,
     @CurrentPrincipal() principal: Principal,
   ): Promise<HotelInfoRequestDetail> {
-    return this.review.reopen(params.id, principal);
+    return this.review.reopen(params.id, body, principal);
   }
 
   @Post("info-requests/:id/people/:personId/revoke")

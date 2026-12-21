@@ -134,6 +134,7 @@ export function requestSubmissionFixture(
         fullName: "Asha Rao",
         designation: "General Manager",
         mobileChecked: true,
+        removalRequestedAt: null,
       },
     ],
     corrections: [],

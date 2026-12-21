@@ -290,6 +290,7 @@ Every clean-up needs Super Admin approval (A-17, T-9). A lawyer confirms the leg
 **Validity**
 
 - A link is valid for 30 days, extendable by up to 60 more. Opening it spends nothing.
+- A form AMPM turned down says "AMPM has closed this request" until its link would have expired, and never why; no code or session passes (D-279).
 - After a merge the request is status-only for 7 days. Contributors can see the status and send a correction message, but cannot edit or add people. After that the link expires, and later corrections go through Reopen or a new refresh request.
 - Seasonal updates (about three a year) get a new refresh request per hotel, never a permanent link. Bulk creation comes in Slice 14.
 
@@ -392,7 +393,7 @@ The portal would let us reuse OtpInput and Sheet. But it loads a 5.8 MB script w
 - HF-05 Section pages
 - HF-06 Review and submit
 - HF-07 Submitted, with status and corrections
-- HF-08 One page for any link that is not active
+- HF-08 One page for any link that is not active, and for a request AMPM closed (D-279)
 
 **The seven sections**
 
@@ -473,7 +474,7 @@ Types are detected by content, never by file name or declared type.
 
 | Slot | Accepted | Size cap | Count |
 | --- | --- | --- | --- |
-| Upload field 1: Property Fact Sheet | PDF; PowerPoint PPTX, PPSX and templates, or the older .ppt. The page also asks "When was it last updated?" (month) | PDF 20 MiB; PowerPoint 25 MiB | 2 live files (for example a fact sheet and a capacity chart), each replaceable |
+| Upload field 1: Property Fact Sheet | PDF; PowerPoint PPTX, PPSX and templates, or the older .ppt. The page also asks "When was it last updated?" (month, never one that has not come yet) | PDF 20 MiB; PowerPoint 25 MiB | 2 live files (for example a fact sheet and a capacity chart), each replaceable |
 | Upload field 2: Food Menu | PDF, Excel XLSX or the older .xls, or JPEG or PNG photos of menu cards | PDF and photos 20 MiB; Excel 10 MiB | 3 |
 | Upload field 3: Liquor & Beverage Menu | As the food menu | As the food menu | 3 |
 | Floor plans | PDF, JPEG or PNG, never downscaled | 20 MiB | 10 |
@@ -597,7 +598,7 @@ Each field shows four columns: what AMPM has now, what the hotel says, Keep / Us
 - A merge never writes the web address, status, demo or showcase flags, or internal rating and notes. A destination can only be chosen from existing ones.
 - Client free text (description, access notes, capacity notes, room and venue notes, photo captions) is edit-only. Values that contain a phone number, an email address or a URL are flagged and kept out of bulk accept, because they would put contact details in front of clients.
 
-The reviewer is warned when:
+A warning looks at what saving would leave on the hotel (D-278): it names its line, goes once the reviewer corrects the value or keeps AMPM's, and comes when they type the mistake themselves. It never blocks Apply. The reviewer is warned when:
 
 - venue area and length × width differ by more than 5%;
 - area per seated guest falls outside 0.8 to 20 m²;
@@ -606,12 +607,15 @@ The reviewer is warned when:
 - total rooms differs from the sum of the categories;
 - occupancy is above 12;
 - minimum nights is above 7;
-- the fact sheet is older than 12 months.
+- the fact sheet is older than 12 months;
+- text clients can read holds a phone number, an email address or a URL, whether the hotel or the reviewer typed it;
+- a venue's capacity notes still give the old range while the hotel gives other numbers.
 
 **Rows**
 
 - Rooms and venues match by normalised name: exact matches are pre-selected and similar names suggested. Contacts match by email, then E.164 phone, then name.
 - Each row is updated, added or skipped. A merge never deletes or recreates a row, because rate items point at rooms and venues.
+- A capacity given as a range keeps its maximum in the column, and the range is written to the venue's capacity notes ("600 to 700 seated") when AMPM has no notes there (D-278).
 - A venue type must be chosen before Apply; the screen suggests one from the venue's name.
 - A separate "Retire row" action, outside the merge, soft-deletes a room or venue the hotel says is gone, after checking its rate items.
 
@@ -631,7 +635,7 @@ New contacts on a new draft hotel follow the lighter rule. Only one contact can 
 
 - The reviewer adopts or declines each file.
 - Documents are filed on the hotel. A fact sheet is titled "Fact sheet (as of <month year>)", using the date the hotel gave. Menus and floor plans stay internal.
-- Photos get a purpose and a room or venue.
+- Photos get a purpose and a room or venue. Each shows its picture beside the choice, or says to open the file when it has none (D-278).
 - "Show to clients" (rights: licensed) is offered only for a photo whose SHA-256 is in a submitted revision where 7.5 was Yes.
 - Brand imagery, renders and photos of identifiable guests stay `consent_required`.
 - A file an earlier merge filed on the hotel is AMPM's already (D-269): after a Reopen it reads "Same as ours", needs no decision, and a later merge leaves the hotel's copy as staff keep it. It still opens from the request, as the hotel's. A file the reviewer declined is offered again.
@@ -690,8 +694,8 @@ The service checks every catalogue permission key it writes, because custom role
 **Other actions**
 
 - **Request changes:** a note is required. The draft unlocks. The hotel is emailed at the address AMPM entered that changes were requested; the note itself is shown only in the form.
-- **Reject:** the reason is internal. HF-07 shows a neutral "AMPM has closed this request", and no email is sent by default.
-- **Reopen** a merged request: answers 409 if another request for the hotel is live.
+- **Reject:** the reason is internal. HF-08 shows a neutral "AMPM has closed this request" until the link would have expired, and no email is sent (D-279).
+- **Reopen** a merged request: answers 409 if another request for the hotel is live. A note is optional and shown only in the form. The hotel is emailed as for Request changes, and staff are told to tell it themselves when AMPM holds no address. The link the hotel has works again: it gets its usual days from now, never past the longest extension, and a link past even that answers 409 (send a new form instead) (D-279).
 - **Release** a claim.
 
 ### 4.7 Rates, menus and liquor lists
@@ -1139,7 +1143,7 @@ Hotel-driven moves are written as System movers, because the transitions generat
 
 | Route | Guards and limits | Does |
 | --- | --- | --- |
-| `POST /hotel-form/open` | 30 a minute per network; `@AuditExempt` (no change) | Takes the link token. Returns the state (ready, locked, status_only or not_active), the expiry and AMPM's help contact; nothing about the hotel |
+| `POST /hotel-form/open` | 30 a minute per network; `@AuditExempt` (no change) | Takes the link token. Returns the state (ready, locked, status_only, closed or not_active), the expiry and AMPM's help contact; nothing about the hotel |
 | `POST /hotel-form/codes` | 10 a minute per network; Turnstile action `hf_code`; every cap; `@SelfAudited` as an unverified claimant identified by the challenge id | Takes the link token, name, designation, mobile, notice version and bot token. Holds the claimant's details on the challenge, and creates or changes no person. Sends the code by SMS, or in on-screen mode returns it for the page to show. Returns the challenge id, a masked mobile and timers |
 | `POST /hotel-form/codes/verify` | 20 a minute; 5 tries reserved atomically; `@SelfAudited` | Takes the link token, challenge id and `oneTimeCode`. Creates or finds the person and records the notice consent. Returns the session token with what `GET /hotel-form/me` answers: the person, the label and note, the status, and their own answer to 7.5 |
 | `GET /hotel-form/draft` | Session; 120 a minute per network | Every section (answers, version, completeness counted on read by the current schema, "no changes", last editor and time; version 0 before a first save); the request (reference, kind, status, state, label, staff note, expiry, who submitted and when); contributors (name and designation). A person who withdrew every consent is named nowhere on the form: null as a contributor's name and designation, as a last editor, as who submitted. The caps; the cuisine and facility choices. Never catalogue data. Files with status and signed thumbnails join in Slice 9 (as built in Slice 8a, D-190) |
@@ -1166,14 +1170,14 @@ Hotel-driven moves are written as System movers, because the transitions generat
 | `GET /hotels-admin/info-requests`; `GET /hotels-admin/hotels/:hotelId/info-requests` | `info_requests.read` | The inbox (cursor; filters) and each hotel's history |
 | `GET /hotels-admin/info-requests/:id` | `info_requests.read` | One response model per audience: a summary for SM and PM; the full view (people, consents, IPs, answers, diff, seen tokens) for HT and SA |
 | `PATCH /hotels-admin/info-requests/:id` | `info_requests.update` | Extend; label; note; recipient |
-| `POST …/:id/{claim, release, request-changes, reopen, revoke}` | `info_requests.update` | §7 transitions |
+| `POST …/:id/{claim, release, request-changes, reopen, revoke}` | `info_requests.update` | §7 transitions. `reopen` takes an optional `{ note }` |
 | `POST …/:id/reject` | `info_requests.approve` | Rejects with an internal reason |
 | `POST …/:id/people/:personId/revoke` | `info_requests.update` | Removes a contributor; their sessions end |
 | `PATCH …/:id/corrections/:correctionId` | `info_requests.update` | Marks a correction the hotel sent done, or puts it back to do, whatever the request's status (D-272) |
 | `POST …/:id/contacts/:rowRef/confirm-channel` | `info_requests.update` | Records the out-of-band confirmation of a contact-channel change |
 | `POST …/:id/files/:fileId/link` | `info_requests.read` | A 15-minute link, served as an attachment except for PDFs and images |
 | `PUT …/:id/review-draft` | `info_requests.update` | Saves decisions with their revision and value hashes, checked against the review version |
-| `POST …/:id/merge-preview` | `info_requests.read` | Returns the operations, warnings, blockers and plan hash |
+| `POST …/:id/merge-preview` | `info_requests.read` | Returns the operations, warnings, blockers and plan hash, and a signed thumbnail for each photo that has one |
 | `POST …/:id/merge` | `info_requests.approve`, plus every catalogue key it writes | One transaction. 409 on stale entries; a repeat returns the stored summary |
 | `GET`, `POST`, `DELETE /hotels-admin/hotels/:hotelId/documents[/:documentId[/link]]` | `hotels.hotel_documents.*` | The documents library (Slice 6) |
 | `PATCH /hotels-admin/hotels/:hotelId/media/:mediaId/subject` | `hotels.hotel_media_rights_status.update` | Sets a photo's purpose and room or venue (Slice 11) |
@@ -1182,7 +1186,7 @@ Hotel-driven moves are written as System movers, because the transitions generat
 | `POST /hotels-admin/imports/:kind` (Slice 2; its `dryRun` query removed in Slice 4); `POST /hotels-admin/imports/:kind/:jobId/apply` (Slice 3) | Per-kind keys; the shared reader | Imports for hotels, rooms, venues and rates (Slices 2 to 4). The template and error-report downloads are built in TW-25 from the core column list |
 | `GET /hotels-admin/cuisine-options` | `hotels.hotel_profiles_client_fields.read` | The cuisine choices from configuration `hotel.cuisine_options`, plus "Other", for the staff editor (Slice 2) |
 | `POST /hotels-admin/info-requests/bulk` | `info_requests.create` | Refresh requests for many hotels at once (Slice 14) |
-| `GET` and `POST /admin/hotel-intake/{contributors, retention-candidates}` | A Super-Admin-only key | Find, export, correct or mask a contributor; approve retention (Slice 14) |
+| `GET` and `POST /admin/hotel-intake/{contributors, retention-candidates}` | A Super-Admin-only key | Find, export, correct or mask a contributor, each shown as "Asked to be removed" from the day they ask until they are masked (D-279); approve retention (Slice 14) |
 
 ---
 
@@ -1199,7 +1203,7 @@ There are no mock artboards for these. Build them from the Peacock Night kit, ad
 | HF-05 Section pages | apps/web, `/hotel-form/sections/[section]` | The seven sections, with repeatable rows, units, chips, per-row photos, save status, and "No changes since last time" on refreshes |
 | HF-06 Review and submit | apps/web, `/hotel-form/review` | Summary with Edit links, missing required items, 7.4, 7.5, Turnstile, Submit |
 | HF-07 Submitted | apps/web, `/hotel-form/status` | Reference, read-only answers, status, Request a correction, Withdraw consent |
-| HF-08 Link not active | apps/web, `/hotel-form` (state) | One page for unknown, expired, revoked or deleted-hotel links, with AMPM's support contact |
+| HF-08 Link not active | apps/web, `/hotel-form` (state) | One page for unknown, expired, revoked or deleted-hotel links, with AMPM's support contact; its own words for a request AMPM closed |
 | TW-99 Information requests | Staff app, `/hotels-admin/requests` | Queue with chase filters (no code requested after N days, in progress, submitted, changes requested, expiring soon, expired), last activity, sections done, expiry, Remind, Reissue. Test requests hidden by default |
 | TW-100 Review and merge | Staff app, `/hotels-admin/requests/[requestId]` | Chips, claim and release; section tabs with counts; merge rows; row matching; photo triage grid; document filing; verifications; channel confirmations; Request changes, Reject, Reopen, Apply with a ConfirmSheet; stale refresh |
 | Send request / Invite a new hotel | Staff app, sheets on `/hotels-admin` and `/hotels-admin/[hotelId]` | Recipient, label, note, kind, validity, official website, switchboard. The link is shown once with Copy, Email and Share. Duplicate hints for a new hotel |

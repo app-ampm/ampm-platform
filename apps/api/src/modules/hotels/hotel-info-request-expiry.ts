@@ -35,6 +35,38 @@ export function extensionLimit(firstExpiry: Date, maxExtensionDays: number): Dat
   return addDays(firstExpiry, maxExtensionDays);
 }
 
+/** What a reopened form's link is weighed by: its expiry, the latest it may have, and a link's usual days. */
+export interface ReopenWindow {
+  readonly current: Date;
+  readonly limit: Date;
+  readonly linkValidityDays: number;
+  readonly now: Date;
+}
+
+/** Why a form can't be opened again once its link is past every extension. */
+export const LINK_ENDED_FOR_GOOD =
+  "This form's link ended too long ago to open it again. Send the hotel a new form instead.";
+
+/**
+ * The expiry a reopened request takes, so the hotel can use the link it already has (D-279): a link's
+ * usual days from now, never past the limit nor earlier than it had; null when it keeps its own. 409 when
+ * even the limit has passed, since the hotel would be asked for changes on a link that is dead.
+ *
+ * @example
+ * reopenedExpiry({ current, limit, linkValidityDays: 30, now }); // now + 30 days
+ */
+export function reopenedExpiry(window: ReopenWindow): Date | null {
+  const { current, limit, linkValidityDays, now } = window;
+  const usual = addDays(now, linkValidityDays);
+  const next = usual < limit ? usual : limit;
+  if (next <= current) return current > now ? null : refuseEndedLink();
+  return next > now ? next : refuseEndedLink();
+}
+
+function refuseEndedLink(): never {
+  throw errors.conflict(LINK_ENDED_FOR_GOOD);
+}
+
 /** What an update asks of the expiry. */
 export interface ExpiryChange {
   readonly extendDays?: number | undefined;

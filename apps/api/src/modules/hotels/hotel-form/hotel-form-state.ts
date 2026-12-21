@@ -1,7 +1,9 @@
 import {
   errors,
+  HOTEL_FORM_ERRORS,
   hotelFormRequestStatus,
   isLiveHotelInfoRequestStatus,
+  type AppError,
   type HotelFormLinkState,
   type HotelFormMode,
   type HotelFormRequestView,
@@ -30,16 +32,17 @@ export interface FormRequest {
   readonly hotelDeleted: boolean;
 }
 
-/** A live status's state while its link has not expired. */
-function liveState(request: FormRequest, now: Date): HotelFormLinkState {
+/** A live or a turned-down request's state while its link has not expired. */
+function unexpiredState(request: FormRequest, now: Date): HotelFormLinkState {
   if (request.expiresAt.getTime() <= now.getTime()) return "not_active";
+  if (request.status === "rejected") return "closed";
   return request.status === "open" || request.status === "changes_requested" ? "ready" : "locked";
 }
 
 /**
  * The link's state at `now`: `ready` (open or changes requested), `locked` (submitted or in review),
- * `status_only` (merged, inside the window), else `not_active` (no request, expired, rejected, revoked,
- * a deleted hotel, or a request the mode does not admit).
+ * `status_only` (merged, inside the window), `closed` (turned down, its link unexpired), else `not_active`
+ * (no request, expired, revoked, a deleted hotel, or a request the mode does not admit).
  *
  * @example
  * linkStateOf(request, policy.mode, new Date()); // "ready"
@@ -52,12 +55,26 @@ export function linkStateOf(
   if (request === null || request.hotelDeleted || !modeAdmits(mode, request.isTest)) {
     return "not_active";
   }
-  if (isLiveHotelInfoRequestStatus(request.status)) return liveState(request, now);
+  if (isLiveHotelInfoRequestStatus(request.status) || request.status === "rejected") {
+    return unexpiredState(request, now);
+  }
   const inWindow =
     request.status === "merged" &&
     request.statusOnlyUntil !== null &&
     request.statusOnlyUntil.getTime() > now.getTime();
   return inWindow ? "status_only" : "not_active";
+}
+
+/**
+ * The 404 of a code route on a link that does not open: closed by AMPM, or not active.
+ *
+ * @example
+ * if (!isHotelFormOpenState(state)) throw linkRefusal(state);
+ */
+export function linkRefusal(state: HotelFormLinkState): AppError {
+  return errors.notFound(
+    state === "closed" ? HOTEL_FORM_ERRORS.closed : HOTEL_FORM_ERRORS.notActive,
+  );
 }
 
 /** When the link stops working: its expiry, or once merged the end of the status-only window. */
@@ -68,8 +85,8 @@ export function linkClosesAt(request: FormRequest): Date {
 }
 
 /**
- * The request as a signed-in person sees it (core `hotelFormRequestView`). Only for a request whose state
- * is not `not_active`: any other status is a programming error.
+ * The request as a signed-in person sees it (core `hotelFormRequestView`). Only for a request whose link
+ * opens: any other status is a programming error.
  */
 export function requestViewOf(request: FormRequest): HotelFormRequestView {
   const status = hotelFormRequestStatus.safeParse(request.status);

@@ -89,19 +89,24 @@ export const textOf = (value: string | null | undefined): string => value ?? "";
 /** A choice's value: "" while unanswered. */
 export const choiceInput = (value: string): string | null => (value === "" ? null : value);
 
+const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?$/;
+/** Digits in groups, the last of three, as India ("1,20,000") and elsewhere ("120,000") write them. */
+const GROUPED_NUMBER = /^-?\d{1,3}(?:(?:, ?| )\d{2,3})*(?:, ?| )\d{3}(?:\.\d+)?$/;
+
 /**
- * A number as typed, for its schema: blank is no answer, spaces and commas are dropped ("1,20,000"), and
- * anything else is left as typed for the schema to refuse ("Enter a number").
+ * A number as typed, for its schema: blank is no answer, and the commas or spaces that group its digits
+ * are dropped ("1,20,000"). Anything else is left as typed for the schema to refuse, a comma used as a
+ * decimal point among them, so "24,5" is asked about and never read as 245.
  *
  * @example
  * numberInput("1,200"); // 1200
- * numberInput("12a"); // "12a"
+ * numberInput("24,5"); // "24,5"
  */
 export function numberInput(text: string): number | string | null {
   const trimmed = text.trim();
   if (trimmed === "") return null;
-  const digits = trimmed.replace(/[\s,]/g, "");
-  return /^-?\d+(?:\.\d+)?$/.test(digits) ? Number(digits) : trimmed;
+  if (PLAIN_NUMBER.test(trimmed)) return Number(trimmed);
+  return GROUPED_NUMBER.test(trimmed) ? Number(trimmed.replace(/[\s,]/g, "")) : trimmed;
 }
 
 /** An area as its field holds it: the number as typed and its unit. */
@@ -126,20 +131,20 @@ export function areaInput(area: AreaText): unknown {
   return value === null ? null : { unit: area.unit, value };
 }
 
-const RANGE = /^(\d+)\s*(?:-|–|—|to)\s*(\d+)$/i;
+const RANGE = /^([\d, ]+?)\s*(?:-|–|—|to)\s*([\d, ]+)$/i;
 
 /**
- * A capacity as typed, for its schema: "250", or a range ("250-300", "250–300", "250 to 300").
+ * A capacity as typed, for its schema: "250", or a range ("250-300", "250–300", "1,000 to 1,200"), each
+ * end read as {@link numberInput} reads a number.
  *
  * @example
  * capacityInput("250 to 300"); // { min: 250, max: 300 }
  */
 export function capacityInput(text: string): unknown {
-  const compact = text.trim().replace(/,/g, "");
-  if (compact === "") return null;
-  if (/^\d+$/.test(compact)) return Number(compact);
-  const range = RANGE.exec(compact);
-  return range ? { min: Number(range[1]), max: Number(range[2]) } : compact;
+  const range = RANGE.exec(text.trim());
+  if (range === null) return numberInput(text);
+  const [min, max] = [numberInput(range[1] ?? ""), numberInput(range[2] ?? "")];
+  return typeof min === "number" && typeof max === "number" ? { min, max } : text.trim();
 }
 
 /** A Yes or No question's value: "" while unanswered. */

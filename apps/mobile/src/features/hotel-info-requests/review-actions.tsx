@@ -168,12 +168,7 @@ export function ReviewActions({ request }: ReviewActionsProps) {
         reference={request.reference}
         onClose={close}
       />
-      <ReopenRequestConfirm
-        open={sheet === "reopen"}
-        requestId={request.id}
-        reference={request.reference}
-        onClose={close}
-      />
+      <ReopenRequestConfirm open={sheet === "reopen"} request={request} onClose={close} />
     </>
   );
 }

@@ -41,7 +41,7 @@ export const hotelIntakeContributorQuery = cursorQuery.extend({
 });
 export type HotelIntakeContributorQuery = z.infer<typeof hotelIntakeContributorQuery>;
 
-/** One contributor found: who, on which request, and whether they were removed or masked. */
+/** One contributor found: who, on which request, and whether they asked for removal, were removed or masked. */
 export const hotelIntakeContributor = z.object({
   id: uuid,
   requestId: uuid,
@@ -54,6 +54,8 @@ export const hotelIntakeContributor = z.object({
   phone: z.string(),
   codeEnteredAt: isoDateTime,
   lastSeenAt: isoDateTime.nullable(),
+  /** When they asked on the form for their details to be removed; masking is what answers it (D-279). */
+  removalRequestedAt: isoDateTime.nullable(),
   removedAt: isoDateTime.nullable(),
   maskedAt: isoDateTime.nullable(),
 });

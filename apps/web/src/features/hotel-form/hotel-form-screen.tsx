@@ -28,7 +28,11 @@ export function HotelFormScreen({ flow, siteKey }: HotelFormScreenProps) {
       return <LinkGoneStep variant="no_link" message={null} helpContact={state.helpContact} />;
     case "gone":
       return (
-        <LinkGoneStep variant="gone" message={phase.message} helpContact={state.helpContact} />
+        <LinkGoneStep
+          variant={phase.isClosed ? "closed" : "gone"}
+          message={phase.message}
+          helpContact={state.helpContact}
+        />
       );
     case "unreachable":
       return (

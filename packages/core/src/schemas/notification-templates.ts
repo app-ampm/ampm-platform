@@ -201,8 +201,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
   "hotel_form.changes": {
     email: {
       subject: "Changes requested on your hotel information form ({{reference}})",
-      html: "<p>Hello,</p>\n<p>AMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asked for some changes before it can be accepted.</p>\n<p>Please reopen the form through the secure link we already sent you, read the notes there, and submit it again.</p>\n<p>If you were not expecting this email, you can ignore it.</p>",
-      text: "Hello,\n\nAMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asked for some changes before it can be accepted.\n\nPlease reopen the form through the secure link we already sent you, read the notes there, and submit it again.\n\nIf you were not expecting this email, you can ignore it.",
+      html: "<p>Hello,</p>\n<p>AMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asks for some changes to it.</p>\n<p>Please open the form again through the secure link we already sent you, read any note we left there, change your answers and submit it again.</p>\n<p>If you were not expecting this email, you can ignore it.</p>",
+      text: "Hello,\n\nAMPM has reviewed the hotel information form for {{hotelName}} (request {{reference}}) and asks for some changes to it.\n\nPlease open the form again through the secure link we already sent you, read any note we left there, change your answers and submit it again.\n\nIf you were not expecting this email, you can ignore it.",
     },
   },
   // A hotel information request's reminder (Slice 14, D-201), to the recipient AMPM entered: no code a

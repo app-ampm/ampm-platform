@@ -22,7 +22,13 @@ function submission() {
     photoPermission: "yes" as const,
     mobileChecked: false,
     contributors: [
-      { id: PERSON_ID, fullName: "Asha Rao", designation: "Sales", mobileChecked: false },
+      {
+        id: PERSON_ID,
+        fullName: "Asha Rao",
+        designation: "Sales",
+        mobileChecked: false,
+        removalRequestedAt: null,
+      },
     ],
     corrections: [
       {

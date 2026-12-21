@@ -28,6 +28,12 @@ describe("contributors.format", () => {
     expect(contributorSummary(contributorFixture())).toBe(
       "Asha Rao, Front office manager, Hotel Lake View, HIR-0042, On the form",
     );
+    const asked = { removalRequestedAt: "2026-11-03T00:00:00Z" };
+    expect(contributorState(contributorFixture(asked))).toBe("asked");
+    expect(
+      contributorState(contributorFixture({ ...asked, removedAt: "2026-11-04T00:00:00Z" })),
+    ).toBe("asked");
+    expect(contributorState({ ...masked, ...asked })).toBe("masked");
     expect(contributorSummary(masked)).toBe("Details cleared, Hotel Lake View, HIR-0042, Cleared");
   });
 

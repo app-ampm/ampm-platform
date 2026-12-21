@@ -14,6 +14,7 @@ import { DocumentsService } from "../documents/documents.service.js";
 import { MediaService } from "../media/media.service.js";
 import { readsFullInfoRequests } from "./hotel-audience.js";
 import { NO_SUCH_REQUEST } from "./hotel-info-request-reader.js";
+import { removalRequestedAtOf } from "./hotel-info-request-removal.js";
 import {
   HotelInfoRequestSubmissionRepository,
   type SubmissionData,
@@ -106,6 +107,7 @@ function toSubmissionView(requestId: string, data: SubmissionData): HotelInfoReq
     fullName: person.fullName,
     designation: person.designation,
     mobileChecked: person.phoneVerifiedAt !== null,
+    removalRequestedAt: removalRequestedAtOf(person),
   }));
   return {
     requestId,

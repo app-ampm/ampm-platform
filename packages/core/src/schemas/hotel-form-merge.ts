@@ -219,6 +219,8 @@ export const hotelMergePreview = z
         venues: z.array(z.object({ id: uuid, name: z.string() }).strict()),
       })
       .strict(),
+    /** A signed 15-minute thumbnail of each photo that has one, by its item's key: not part of the plan. */
+    thumbnails: z.record(z.string(), z.string()).default({}),
     planHash: sha256Hex,
     canMerge: z.boolean(),
   })

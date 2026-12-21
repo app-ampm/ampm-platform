@@ -28,6 +28,7 @@ import { refusalOf } from "./info-request.refusal";
 import { blockerTexts } from "./merge-blockers.format";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import { withNewHotel, withOverride, withVerify } from "./merge-review.model";
+import { warningTexts } from "./merge-warnings.format";
 
 const COPY = MERGE_REVIEW_COPY;
 
@@ -46,18 +47,18 @@ export interface MergeApplyProps {
   readonly onStale: (isHotel: boolean) => void;
 }
 
-/** What still blocks Apply, then what deserves a second look; the warnings as the planner wrote them. */
+/** What still blocks Apply, then what deserves a second look, each named after its line. */
 function MergeNotes({ preview }: { readonly preview: HotelMergePreview }) {
   return (
     <Stack gap={3}>
       {preview.blockers.length > 0 ? (
         <Callout kind="warning" title={COPY.blockersTitle} testID="merge-blockers">
-          {blockerTexts(preview.blockers).join("\n")}
+          {blockerTexts(preview).join("\n")}
         </Callout>
       ) : null}
       {preview.warnings.length > 0 ? (
         <Callout kind="info" title={COPY.warningsTitle} testID="merge-warnings">
-          {preview.warnings.map((note) => note.message).join("\n")}
+          {warningTexts(preview).join("\n")}
         </Callout>
       ) : null}
     </Stack>

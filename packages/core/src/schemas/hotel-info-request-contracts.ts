@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { normaliseHotelPhone } from "../hotel-phone.js";
-import { normaliseWebAddress } from "../web-address.js";
+import { isHotelWebAddress } from "../web-address.js";
 import { cursorQuery, isoDateTime, storableText, uuid } from "./common.js";
 import { hotelInfoRequestKind, hotelInfoRequestStatus } from "./hotel-info-requests.js";
 
@@ -57,10 +57,10 @@ const staffNote = linkFree(longText);
 /** The recipient's email as AMPM enters it, stored lower-case (RESTRICTED-CONTACT). */
 const recipientEmail = z.string().trim().toLowerCase().email().max(255);
 /**
- * An http or https address as staff type it, kept as typed; its key is core `normaliseWebAddress`. Empty
- * text is left to the length check, so it is refused once.
+ * An http or https address as staff type it, on a real host name (`isHotelWebAddress`), kept as typed; its
+ * key is core `normaliseWebAddress`. Empty text is left to the length check, so it is refused once.
  */
-const webAddress = shortText.refine((text) => text === "" || normaliseWebAddress(text) !== null, {
+const webAddress = shortText.refine((text) => text === "" || isHotelWebAddress(text), {
   error: WEB_ADDRESS_REFUSAL,
 });
 /**
@@ -252,6 +252,19 @@ export const hotelInfoRequestChangesRequest = z
   .object({ note: storableText().min(1).max(HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX) })
   .strict();
 export type HotelInfoRequestChangesRequest = z.infer<typeof hotelInfoRequestChangesRequest>;
+
+/**
+ * `POST …/:id/reopen`: a merged request goes back to the hotel, which is emailed that changes are wanted.
+ * The note is optional, and read in the form as a request-changes note is; a call without a body gives none.
+ *
+ * @example
+ * hotelInfoRequestReopenRequest.parse({ note: "Please add the new banquet hall" });
+ */
+export const hotelInfoRequestReopenRequest = z
+  .object({ note: storableText().max(HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX).nullish() })
+  .strict()
+  .default({});
+export type HotelInfoRequestReopenRequest = z.infer<typeof hotelInfoRequestReopenRequest>;
 
 /**
  * `POST …/:id/reject`: the §7 move to `rejected`, with an internal reason (RESTRICTED-NOTES). HF-07 shows

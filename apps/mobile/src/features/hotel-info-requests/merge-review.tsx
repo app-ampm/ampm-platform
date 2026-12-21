@@ -55,7 +55,14 @@ function MergeGroups({ preview, saving, actions, changedOnly }: ItemsProps) {
       {groups.map((group) => (
         <Panel key={group.key} title={group.heading} testID={`merge-group-${group.key}`}>
           {group.items.map((item) => (
-            <MergeItemRow key={item.key} item={item} rows={rows} disabled={saving} {...actions} />
+            <MergeItemRow
+              key={item.key}
+              item={item}
+              rows={rows}
+              thumbnail={preview.thumbnails[item.key]}
+              disabled={saving}
+              {...actions}
+            />
           ))}
         </Panel>
       ))}

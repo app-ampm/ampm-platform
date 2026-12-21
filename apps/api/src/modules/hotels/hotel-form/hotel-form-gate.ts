@@ -3,8 +3,8 @@ import { timingSafeEqual } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import {
   errors,
-  HOTEL_FORM_ERRORS,
-  type HotelFormLinkState,
+  isHotelFormOpenState,
+  type HotelFormOpenState,
   type HotelFormOpenAnswer,
   type HotelFormPolicy,
 } from "@ampm/core";
@@ -12,13 +12,13 @@ import {
 import { ConfigService } from "../../admin/config/config.service.js";
 import { hashLinkSecret } from "../hotel-info-request-link.js";
 import { HotelFormRequestsRepository } from "./hotel-form-requests.repository.js";
-import { linkClosesAt, linkStateOf, type FormRequest } from "./hotel-form-state.js";
+import { linkClosesAt, linkRefusal, linkStateOf, type FormRequest } from "./hotel-form-state.js";
 
 /** A link a code route may act on: the policy as read, the request, and the state it opens to. */
 export interface OpenLink {
   readonly policy: HotelFormPolicy;
   readonly request: FormRequest;
-  readonly state: Exclude<HotelFormLinkState, "not_active">;
+  readonly state: HotelFormOpenState;
 }
 
 /** Whether two hex SHA-256 digests are equal, compared in constant time. */
@@ -58,17 +58,16 @@ export class HotelFormGate {
     const request = await this.requestFor(token);
     const state = linkStateOf(request, policy.mode, now);
     const expiresAt =
-      request !== null && state !== "not_active" ? linkClosesAt(request).toISOString() : null;
+      request !== null && isHotelFormOpenState(state) ? linkClosesAt(request).toISOString() : null;
     return { state, expiresAt, helpContact: policy.helpContact };
   }
 
-  /** The link a code route acts on; 404 ("not active") unless it opens to the form. */
+  /** The link a code route acts on; 404 ("not active", or closed by AMPM) unless it opens to the form. */
   async openLink(token: string, now: Date): Promise<OpenLink> {
     const policy = await this.policy();
     const request = await this.requestFor(token);
     const state = linkStateOf(request, policy.mode, now);
-    if (request === null || state === "not_active")
-      throw errors.notFound(HOTEL_FORM_ERRORS.notActive);
+    if (request === null || !isHotelFormOpenState(state)) throw linkRefusal(state);
     return { policy, request, state };
   }
 

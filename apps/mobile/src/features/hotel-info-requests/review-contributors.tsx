@@ -7,7 +7,7 @@ import { Panel } from "@/components/panel";
 
 import { RemoveContributorConfirm } from "./remove-contributor-confirm";
 
-/** One contributor: their name and designation, whether their mobile was checked, and Remove. */
+/** One contributor: name, designation, whether they asked to be removed, their mobile's check, and Remove. */
 function ContributorRow({
   contributor,
   canRemove,
@@ -25,7 +25,10 @@ function ContributorRow({
           {contributor.designation}
         </Text>
       </Stack>
-      <Row gap={1.5} align="center" wrap>
+      <Row gap={1.5} align="center" wrap className="shrink">
+        {contributor.removalRequestedAt ? (
+          <StatusChip label="Asked to be removed" tone="danger" />
+        ) : null}
         <StatusChip
           label={contributor.mobileChecked ? "Mobile checked" : "Mobile not checked"}
           tone={contributor.mobileChecked ? "success" : "warning"}
@@ -55,8 +58,8 @@ export interface ReviewContributorsProps {
 
 /**
  * The people who filled in the request (plan §4.6, TW-100; RESTRICTED-CONTACT, so a holder of the update
- * key only): each with their designation and whether their mobile was checked by SMS, and Remove where
- * the status allows it. Nothing shows while the request has no contributors.
+ * key only): each with their designation, whether they asked for their details to be removed (D-279) and
+ * whether their mobile was checked by SMS, and Remove where the status allows it. Nothing shows while the request has no contributors.
  *
  *   <ReviewContributors requestId={request.id} contributors={submission.contributors} canRemove={canRemove} />
  */

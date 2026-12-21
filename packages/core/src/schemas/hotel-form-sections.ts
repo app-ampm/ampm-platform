@@ -9,6 +9,7 @@ import {
   hotelFormCount,
   hotelFormEmail,
   hotelFormMapsUrl,
+  hotelFormMetres,
   hotelFormMonth,
   hotelFormPhone,
   hotelFormPostalCode,
@@ -39,7 +40,6 @@ import {
   VENUE_CAPACITY_MAX,
   VENUE_OTHER_LAYOUT_NAME_MAX,
   VENUE_OTHER_LAYOUTS_MAX,
-  venueCatalogueRequestFields,
 } from "./hotel-rooms-venues";
 import { hotelVenueType } from "./hotels";
 import { indianState } from "./indian-states";
@@ -194,9 +194,9 @@ export const hotelFormVenueRow = z
     floating: hotelFormCapacity,
     theatre: hotelFormCount(0, VENUE_CAPACITY_MAX),
     otherLayouts: hotelFormOtherLayouts,
-    lengthM: venueCatalogueRequestFields.lengthM,
-    widthM: venueCatalogueRequestFields.widthM,
-    ceilingHeightM: venueCatalogueRequestFields.ceilingHeightM,
+    lengthM: hotelFormMetres(2_000),
+    widthM: hotelFormMetres(2_000),
+    ceilingHeightM: hotelFormMetres(100),
     prefunctionArea: hotelFormArea(VENUE_AREA_LIMITS),
     notes: hotelFormText(10_000),
   })
@@ -238,8 +238,8 @@ export type HotelFormBookingTermsDraft = z.output<typeof hotelFormBookingTermsDr
 export const hotelFormFoodBeverageDraft = z
   .object({
     cuisines: z
-      .array(storableJsonText().min(1).max(60))
-      .max(HOTEL_CUISINES_MAX)
+      .array(storableJsonText().min(1, "Name this cuisine").max(60, "Use at most 60 characters"))
+      .max(HOTEL_CUISINES_MAX, `Choose at most ${HOTEL_CUISINES_MAX} cuisines`)
       .refine(distinctIgnoringCase, "Give each cuisine once")
       .nullish(),
     cuisinesOther: hotelFormText(HOTEL_FORM_OTHER_TEXT_MAX),

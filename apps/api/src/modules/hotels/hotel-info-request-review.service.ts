@@ -5,6 +5,7 @@ import {
   type HotelInfoRequestDetail,
   type HotelInfoRequestEventType,
   type HotelInfoRequestRejectRequest,
+  type HotelInfoRequestReopenRequest,
   type HotelInfoRequestStatus,
 } from "@ampm/core";
 import { canTransition } from "@ampm/policy";
@@ -33,10 +34,23 @@ interface MoveSpec {
   /** The columns to write besides the status, at the move's time. */
   readonly columns: (at: Date) => Prisma.HotelInfoRequestUncheckedUpdateManyInput;
   readonly detail?: RequestEventDetail;
-  /** A further check under the lock before the write (the one-live-request rule of a reopen). */
-  readonly guard?: (row: RequestRow, tx: Prisma.TransactionClient) => Promise<void>;
+  /** A further check under the lock before the write, answering the link's new expiry when it sets one. */
+  readonly prepare?: (
+    row: RequestRow,
+    at: Date,
+    tx: Prisma.TransactionClient,
+  ) => Promise<Date | null>;
   /** Run after the move commits, best-effort: notifying the hotel that changes were requested. */
   readonly afterCommit?: (row: RequestRow) => Promise<void>;
+}
+
+/** A move about to be written: the row as locked, when, and the link's new expiry if it takes one. */
+interface MoveWrite {
+  readonly current: RequestRow;
+  readonly spec: MoveSpec;
+  readonly principal: Principal;
+  readonly at: Date;
+  readonly expiresAt: Date | null;
 }
 
 /**
@@ -112,10 +126,14 @@ export class HotelInfoRequestReviewService {
 
   /**
    * `POST …/:id/reopen`: merged → changes_requested, refused while another request is live for the hotel.
-   * The note of the last request-changes round is cleared: the hotel reads it on the form (HF-07), and a
-   * reopen takes no note of its own, so the old one would ask for changes already made.
+   * The hotel is emailed as for request-changes, reads the reviewer's note in the form, and its link works
+   * again (D-279). Without a note the last round's is cleared: it asks for changes already made.
    */
-  reopen(id: string, principal: Principal): Promise<HotelInfoRequestDetail> {
+  reopen(
+    id: string,
+    body: HotelInfoRequestReopenRequest,
+    principal: Principal,
+  ): Promise<HotelInfoRequestDetail> {
     return this.move(id, principal, {
       from: ["merged"],
       to: "changes_requested",
@@ -123,10 +141,14 @@ export class HotelInfoRequestReviewService {
       refuse: (status) => `Only a merged request can be reopened, not a ${status} one`,
       columns: (at) => ({
         changesRequestedAt: at,
-        changesRequestedNote: null,
+        changesRequestedNote: body.note || null,
         statusOnlyUntil: null,
       }),
-      guard: (row, tx) => this.oneLiveRequest(row, tx),
+      prepare: async (row, at, tx) => {
+        await this.oneLiveRequest(row, tx);
+        return this.reader.reopenedExpiry(row, at, tx);
+      },
+      afterCommit: (row) => this.notifyChangesRequested(row),
     });
   }
 
@@ -167,8 +189,9 @@ export class HotelInfoRequestReviewService {
       if (!canTransition(caller, MACHINE, current.status, spec.to)) {
         throw errors.forbidden("You cannot make this change");
       }
-      if (spec.guard) await spec.guard(current, tx);
-      await this.write(current, spec, principal, tx);
+      const at = new Date();
+      const expiresAt = (await spec.prepare?.(current, at, tx)) ?? null;
+      await this.write({ current, spec, principal, at, expiresAt }, tx);
       moved = current;
     });
     if (spec.afterCommit && moved) await spec.afterCommit(moved);
@@ -176,33 +199,33 @@ export class HotelInfoRequestReviewService {
   }
 
   private async write(
-    current: RequestRow,
-    spec: MoveSpec,
-    principal: Principal,
+    { current, spec, principal, at, expiresAt }: MoveWrite,
     tx: Prisma.TransactionClient,
   ): Promise<void> {
-    const at = new Date();
     const written = await this.repo.updateIf(
       current.id,
       { statuses: [current.status] },
-      { status: spec.to, ...spec.columns(at), updatedBy: staffId(principal) },
-      tx,
-    );
-    if (written !== 1) throw errors.conflict(CHANGED);
-    await this.journal.event(
       {
-        requestId: current.id,
-        eventType: spec.eventType,
-        actor: staffActor(principal),
-        at,
-        ...(spec.detail === undefined ? {} : { detail: spec.detail }),
+        status: spec.to,
+        ...spec.columns(at),
+        ...(expiresAt === null ? {} : { expiresAt }),
+        updatedBy: staffId(principal),
       },
       tx,
     );
-    await this.journal.record(
-      current.id,
-      { action: "update", before: { status: current.status }, after: { status: spec.to } },
-      tx,
-    );
+    if (written !== 1) throw errors.conflict(CHANGED);
+    const event = { requestId: current.id, actor: staffActor(principal), at };
+    const detail = spec.detail === undefined ? {} : { detail: spec.detail };
+    await this.journal.event({ ...event, eventType: spec.eventType, ...detail }, tx);
+    if (expiresAt !== null) {
+      const extended = { from: current.expiresAt.toISOString(), to: expiresAt.toISOString() };
+      await this.journal.event({ ...event, eventType: "expiry_extended", detail: extended }, tx);
+    }
+    const before = { status: current.status };
+    const after = {
+      status: spec.to,
+      ...(expiresAt === null ? {} : { expiresAt: expiresAt.toISOString() }),
+    };
+    await this.journal.record(current.id, { action: "update", before, after }, tx);
   }
 }

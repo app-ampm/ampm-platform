@@ -21,6 +21,12 @@ describe("a refused call", () => {
     expect(refusalOf(errors.notFound())).toEqual({ kind: "gone", message: null });
   });
 
+  it("ends at HF-08 as closed when AMPM turned the form down, on a code route or in a session", () => {
+    const closed = { kind: "gone", message: null, isClosed: true };
+    expect(refusalOf(errors.notFound(HOTEL_FORM_ERRORS.closed))).toEqual(closed);
+    expect(refusalOf(hotelFormSessionError("closed"))).toEqual(closed);
+  });
+
   it("ends at HF-08 when AMPM replaced the link or removed the person, in the API's words", () => {
     for (const reason of ["link_changed", "person_removed", "not_active"] as const)
       expect(refusalOf(hotelFormSessionError(reason))).toEqual({

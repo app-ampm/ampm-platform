@@ -151,6 +151,7 @@ describe("Merging a hotel form's rooms, venues and photos (e2e, D-200)", () => {
       isShowable: true,
       rowKey: `room:${gardenRow}`,
     });
+    expect(open.thumbnails).toEqual({ [`photo:${photoId}`]: expect.any(String) });
 
     const preview = await decide(id, rowDecisions);
     expect(preview.blockers).toEqual([]);
@@ -184,6 +185,7 @@ describe("Merging a hotel form's rooms, venues and photos (e2e, D-200)", () => {
       isIndoor: false,
       capacityBanquet: 300,
       capacityReception: 500,
+      capacityNotes: "200 to 300 seated",
     });
     const photo = await suite.prisma.hotelInfoRequestFile.findUniqueOrThrow({
       where: { id: photoId },

@@ -59,11 +59,11 @@ describe("sessionRefusal", () => {
     expect(sessionRefusal(session({ request: hotelGone }), "on", NOW)).toBe("not_active");
   });
 
-  it("refuses a request no longer open to the form: revoked, rejected, expired, or past its window", () => {
+  it("refuses a request no longer open to the form: revoked, turned down, expired, or past its window", () => {
     const closed = (overrides: Partial<FormRequest>) =>
       sessionRefusal(session({ request: { ...REQUEST, ...overrides } }), "on", NOW);
     expect(closed({ status: "revoked" })).toBe("not_active");
-    expect(closed({ status: "rejected" })).toBe("not_active");
+    expect(closed({ status: "rejected" })).toBe("closed");
     expect(closed({ expiresAt: NOW })).toBe("not_active");
     expect(closed({ status: "merged", statusOnlyUntil: ago(1) })).toBe("not_active");
   });

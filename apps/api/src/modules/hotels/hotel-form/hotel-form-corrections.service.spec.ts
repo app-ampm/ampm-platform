@@ -154,10 +154,10 @@ describe("HotelFormCorrections", () => {
     expect(built.correction).not.toHaveBeenCalled();
   });
 
-  it("answers 401 not_active for a request that left the form", async () => {
+  it("answers 401 closed for a request AMPM turned down", async () => {
     const built = build({ request: submittedRequest({ status: "rejected" }) });
     const refused = await refusalOf(send(built));
-    expect(refused && hotelFormSessionRefusalOf(refused)).toBe("not_active");
+    expect(refused && hotelFormSessionRefusalOf(refused)).toBe("closed");
   });
 
   it("answers 401 session_ended when the session ended under the lock since the guard ran, storing nothing", async () => {

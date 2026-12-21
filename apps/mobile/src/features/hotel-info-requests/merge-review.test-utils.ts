@@ -146,6 +146,7 @@ export function mergePreviewFixture(overrides: Partial<HotelMergePreview> = {}):
     draft: { decisions: {}, verify: [] },
     seen: { hotel: MERGE_HASH, contacts: [], rooms: [], venues: [] },
     rows: { rooms: [], venues: [] },
+    thumbnails: {},
     planHash: "b".repeat(64),
     canMerge: false,
     ...overrides,

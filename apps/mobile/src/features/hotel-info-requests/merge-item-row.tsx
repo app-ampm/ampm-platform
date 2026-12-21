@@ -18,6 +18,7 @@ import {
   useBreakpoint,
 } from "@ampm/ui";
 
+import { MergePhotoPicture } from "./merge-photo-picture";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import { mergeFinal, mergeItemTitle, mergeSideText } from "./merge-review.model";
 import { MergeRowExtras, type RowExtrasActions } from "./merge-row-extras";
@@ -39,6 +40,8 @@ export interface MergeItemRowProps extends MergeItemRowActions {
   readonly item: HotelMergeItem;
   /** The hotel's live rooms and venues, for "Use the hotel's" and a photo's row. */
   readonly rows: HotelMergePreview["rows"];
+  /** A photo's signed thumbnail, when it has one. */
+  readonly thumbnail?: string | undefined;
   /** While a decision is saving: every control waits, so no two drafts race. */
   readonly disabled: boolean;
 }
@@ -173,7 +176,7 @@ function DecisionCell(props: MergeItemRowProps) {
 /**
  * One item of the merge review (plan §4.6, TW-100): what AMPM has beside what the hotel says, then the
  * decision beside the value Apply writes; all four stacked on a phone. Chips say why an item
- * needs care; an edited value can be changed again; a contact can be made primary and its call recorded;
+ * needs care, and a photo shows its picture; an edited value can be changed again; a contact can be made primary and its call recorded;
  * a room, venue or photo has its own choices (D-200).
  *
  *   <MergeItemRow item={item} disabled={saving} {...actions} />
@@ -186,6 +189,7 @@ export function MergeItemRow(props: MergeItemRowProps) {
         {mergeItemTitle(item)}
       </Text>
       <ItemChips item={item} />
+      <MergePhotoPicture item={item} uri={props.thumbnail} />
       <Pair>
         <Column heading={COPY.columns.current}>{mergeSideText(item, item.current)}</Column>
         <Column heading={COPY.columns.incoming}>{mergeSideText(item, item.incoming)}</Column>

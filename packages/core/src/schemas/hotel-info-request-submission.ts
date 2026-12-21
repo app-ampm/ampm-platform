@@ -22,6 +22,8 @@ export const hotelInfoRequestSubmissionContributor = z
     designation: z.string(),
     /** Their mobile was checked by an SMS code; false while codes are shown on screen (plan §4.6). */
     mobileChecked: z.boolean(),
+    /** When they asked on the form for their details to be removed; null when they never did (D-279). */
+    removalRequestedAt: isoDateTime.nullable(),
   })
   .strict();
 export type HotelInfoRequestSubmissionContributor = z.infer<

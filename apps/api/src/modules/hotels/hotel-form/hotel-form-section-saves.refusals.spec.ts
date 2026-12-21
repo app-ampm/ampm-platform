@@ -2,6 +2,7 @@ import {
   AppError,
   errors,
   HOTEL_FORM_ERRORS,
+  HOTEL_FORM_FUTURE_MONTH_REFUSAL,
   hotelFormReadOnlyOf,
   hotelFormSessionRefusalOf,
 } from "@ampm/core";
@@ -70,6 +71,22 @@ describe("HotelFormSectionSaves: what is refused", () => {
     expect(built.find).not.toHaveBeenCalled();
     expect(built.createFirst).not.toHaveBeenCalled();
     expect(built.updateIf).not.toHaveBeenCalled();
+  });
+
+  it("refuses a fact sheet's month that has not come yet, naming the field, before writing", async () => {
+    const built = build();
+    const refused = await refusalOf(
+      save(built, "fact_sheet_media", {
+        answers: { factSheetAsOf: "2099-01" },
+        expectedVersion: 0,
+        noChanges: false,
+      }),
+    );
+    expect(refused?.code).toBe("validation_failed");
+    expect(refused?.details).toEqual([
+      { path: "answers.factSheetAsOf", message: HOTEL_FORM_FUTURE_MONTH_REFUSAL },
+    ]);
+    expect(built.createFirst).not.toHaveBeenCalled();
   });
 
   it("refuses No changes on an onboarding request, on noChanges", async () => {

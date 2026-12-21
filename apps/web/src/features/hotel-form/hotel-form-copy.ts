@@ -115,6 +115,10 @@ export const HOTEL_FORM_COPY = {
     body: "It may have expired, been replaced or been closed. Ask AMPM for a new one.",
     contact: "Contact AMPM",
   },
+  closed: {
+    title: "AMPM has closed this request",
+    body: "There’s nothing more for you to do here. If you did not expect this, ask AMPM.",
+  },
   unreachable: {
     title: "We couldn’t open your link",
   },

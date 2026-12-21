@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import {
   hotelFormSessionError,
+  isHotelFormOpenState,
   type Acknowledged,
   type HotelFormLinkState,
+  type HotelFormOpenState,
   type HotelFormPerson,
 } from "@ampm/core";
 
@@ -29,7 +31,7 @@ export interface FormSession {
   readonly personId: string;
   readonly person: HotelFormPerson;
   readonly request: FormRequest;
-  readonly state: Exclude<HotelFormLinkState, "not_active">;
+  readonly state: HotelFormOpenState;
 }
 
 /**
@@ -92,7 +94,8 @@ export class HotelFormSessions {
 
 /** A record that passed every re-check, as the routes read it. */
 function formSessionOf(record: SessionRecord, state: HotelFormLinkState): FormSession {
-  if (record.request === null || state === "not_active") throw hotelFormSessionError("not_active");
+  if (record.request === null) throw hotelFormSessionError("not_active");
+  if (!isHotelFormOpenState(state)) throw hotelFormSessionError(state);
   return {
     challengeId: record.challengeId,
     requestId: record.requestId,

@@ -151,14 +151,35 @@ export type HotelFormMeUpdateRequest = z.infer<typeof hotelFormMeUpdateRequest>;
 /**
  * What a link opens to: `ready` (open, or changes requested: the form can be filled in); `locked`
  * (submitted or in review: the status only); `status_only` (merged, inside the window after the merge);
- * `not_active` (unknown, expired, revoked, rejected, its hotel deleted, or not admitted by the form's
- * mode). HF-08 shows `not_active` with AMPM's help contact.
+ * `closed` (AMPM turned the form down, until the link would have expired: a neutral "AMPM has closed this
+ * request", never why); `not_active` (unknown, expired, revoked, its hotel deleted, or not admitted by the
+ * form's mode). HF-08 shows the last two with AMPM's help contact.
  */
-export const hotelFormLinkState = z.enum(["ready", "locked", "status_only", "not_active"]);
+export const hotelFormLinkState = z.enum([
+  "ready",
+  "locked",
+  "status_only",
+  "closed",
+  "not_active",
+]);
 export type HotelFormLinkState = z.infer<typeof hotelFormLinkState>;
 
+/** A state in which the form opens; the others end at HF-08, and no code or session passes. */
+export const hotelFormOpenState = hotelFormLinkState.exclude(["closed", "not_active"]);
+export type HotelFormOpenState = z.infer<typeof hotelFormOpenState>;
+
 /**
- * `open`'s answer: the state, when the link stops working (null when `not_active`) and AMPM's help
+ * Whether the form opens in a state.
+ *
+ * @example
+ * if (!isHotelFormOpenState(answer.state)) showLinkGone();
+ */
+export function isHotelFormOpenState(state: HotelFormLinkState): state is HotelFormOpenState {
+  return state !== "closed" && state !== "not_active";
+}
+
+/**
+ * `open`'s answer: the state, when the link stops working (null when it doesn't open) and AMPM's help
  * contact (null until a Super Admin sets `hotel_form.policy.helpContact`). Nothing about the hotel.
  */
 export const hotelFormOpenAnswer = z
@@ -191,7 +212,7 @@ export const hotelFormCodeIssued = z.discriminatedUnion("delivery", [
 ]);
 export type HotelFormCodeIssued = z.infer<typeof hotelFormCodeIssued>;
 
-/** The statuses a signed-in person can see: any other is `not_active`, and no session passes then. */
+/** The statuses a signed-in person can see: any other is `closed` or `not_active`, and no session passes. */
 export const hotelFormRequestStatus = z.enum([
   "open",
   "submitted",
@@ -207,9 +228,7 @@ export type HotelFormRequestStatus = z.infer<typeof hotelFormRequestStatus>;
  * @example
  * hotelFormStateOf(me.request.status); // "ready" | "locked" | "status_only"
  */
-export function hotelFormStateOf(
-  status: HotelFormRequestStatus,
-): Exclude<HotelFormLinkState, "not_active"> {
+export function hotelFormStateOf(status: HotelFormRequestStatus): HotelFormOpenState {
   if (status === "open" || status === "changes_requested") return "ready";
   return status === "merged" ? "status_only" : "locked";
 }
