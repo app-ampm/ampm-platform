@@ -1,11 +1,11 @@
-import { useServiceTypes } from "@ampm/api-client";
+import { useAssistanceServices } from "@ampm/api-client";
 import { formatDay, formatDayRange, type HotelEnquiryStaffDetailView } from "@ampm/core";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 
 import { guestsLabel } from "../consultancy/consultancy.format";
-import { statusWords } from "./consultancy-admin.format";
+import { serviceNames } from "../consultancy/assistance-request.form";
 
 type Enquiry = Pick<
   HotelEnquiryStaffDetailView,
@@ -46,10 +46,8 @@ function askedRows(enquiry: Enquiry, services: readonly string[]): FactRow[] {
  * proposal (`EnquiryQuestion`).
  */
 export function EnquiryAskedPanel({ enquiry }: { readonly enquiry: Enquiry }) {
-  const types = useServiceTypes();
-  const services = enquiry.requestedServices.map(
-    (key) => types.data?.items.find((type) => type.serviceKey === key)?.name ?? statusWords(key),
-  );
+  const catalogue = useAssistanceServices();
+  const services = serviceNames(enquiry.requestedServices, catalogue.data?.items ?? []);
   return (
     <Panel title="What they asked for" testID="enquiry-request-card">
       <FactRows items={askedRows(enquiry, services)} />

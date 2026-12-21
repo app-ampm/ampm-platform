@@ -14,6 +14,7 @@ import {
   NOT_UTF8,
   parseCsv,
 } from "./hotel-import.js";
+import { importCellMessage } from "./hotel-import.words.js";
 import type { ImportKindSpec } from "./hotel-import.kinds.js";
 
 /*
@@ -141,7 +142,10 @@ function readRow<Row>(
   const parsed = spec.schema.safeParse(candidate.values);
   const issues = parsed.success
     ? []
-    : parsed.error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message }));
+    : parsed.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: importCellMessage(issue),
+      }));
   const fieldErrors = [...candidate.problems, ...issues];
   if (parsed.success && fieldErrors.length === 0) return { line, row: parsed.data };
   return { line, ...key, errors: fieldErrors };

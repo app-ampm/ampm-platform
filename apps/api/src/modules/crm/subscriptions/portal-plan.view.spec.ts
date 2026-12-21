@@ -25,6 +25,13 @@ describe("toPortalPlan", () => {
     expect(plan.renewable).toBe(false);
   });
 
+  it("reads a term past its end as expired before the sweep has, and offers Renew", () => {
+    expect(toPortalPlan([term("a", "active", -365, 0)], NOW)).toMatchObject({
+      current: { id: "a", status: "expired" },
+      renewable: true,
+    });
+  });
+
   it("falls back to the last ended term, and a paused plan offers no Renew", () => {
     expect(toPortalPlan([term("a", "expired", -400, -35)], NOW)).toMatchObject({
       current: { id: "a", status: "expired" },

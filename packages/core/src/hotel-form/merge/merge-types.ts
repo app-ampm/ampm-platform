@@ -55,6 +55,8 @@ export interface MergeFile extends HotelFormRevisionFile {
   readonly mediaId: string | null;
   readonly isDocument: boolean;
   readonly isRemoved: boolean;
+  /** Whether an earlier merge of the request filed it on the hotel, which owns it since. */
+  readonly isAdopted: boolean;
 }
 
 /** A recorded out-of-band confirmation of a contact channel, for this revision. */

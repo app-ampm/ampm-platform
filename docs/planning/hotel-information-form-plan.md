@@ -634,6 +634,7 @@ New contacts on a new draft hotel follow the lighter rule. Only one contact can 
 - Photos get a purpose and a room or venue.
 - "Show to clients" (rights: licensed) is offered only for a photo whose SHA-256 is in a submitted revision where 7.5 was Yes.
 - Brand imagery, renders and photos of identifiable guests stay `consent_required`.
+- A file an earlier merge filed on the hotel is AMPM's already (D-269): after a Reopen it reads "Same as ours", needs no decision, and a later merge leaves the hotel's copy as staff keep it. It still opens from the request, as the hotel's. A file the reviewer declined is offered again.
 
 **If 7.5 is No**
 

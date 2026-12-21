@@ -140,7 +140,7 @@ export function paymentSummary(payment: PaymentFinanceView): string {
 const EMPTY: Record<FinanceTab, { readonly title: string; readonly description: string }> = {
   awaiting: {
     title: "Everyone has paid",
-    description: "A plan shows here from the day Sales starts it until its payment arrives.",
+    description: "A plan shows here from the day a client chooses it until their payment arrives.",
   },
   active: {
     title: "No open plans",
@@ -152,7 +152,7 @@ const EMPTY: Record<FinanceTab, { readonly title: string; readonly description: 
   },
   all: {
     title: "No plans yet",
-    description: "A plan shows here once Sales starts one for a client.",
+    description: "A plan shows here once a client chooses one.",
   },
 };
 

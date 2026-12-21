@@ -48,7 +48,10 @@ const slug = z
   .trim()
   .min(1)
   .max(255)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug must be lowercase words joined by single hyphens");
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Use lowercase words joined by single hyphens, such as north-goa",
+  );
 
 /** A web address (slug): lowercase words joined by single hyphens. Shared with the import (hotel-import.ts). */
 export const catalogueSlug = slug;

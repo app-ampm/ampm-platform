@@ -92,7 +92,7 @@ export class HotelsAdminService {
     const fields = settleAreas(checked, HOTEL_AREA_PAIRS, null);
     const slug = request.slug ?? slugify(request.name);
     if (await this.repo.slugExists(slug)) {
-      throw errors.conflict(`A hotel with the slug "${slug}" already exists`);
+      throw errors.conflict(`Another hotel already has the web address "${slug}"`);
     }
     const data = toHotelWriteData(fields, request.destinationId, slug);
     // A hotel created into the demo must fit its limits (D-207), checked under the demo set's lock.
@@ -195,7 +195,7 @@ export class HotelsAdminService {
   ): Promise<DestinationView> {
     const slug = request.slug ?? slugify(request.name);
     if (await this.repo.findDestinationBySlug(slug)) {
-      throw errors.conflict(`A destination with the slug "${slug}" already exists`);
+      throw errors.conflict(`Another destination already has the web address "${slug}"`);
     }
     const id = await this.repo.createDestination(
       {

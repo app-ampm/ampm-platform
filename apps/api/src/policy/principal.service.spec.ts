@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 import type { AppLogger } from "../common/logger.service.js";
 import type { Env } from "../env.js";
-import type { SubscriptionStatus } from "../generated/prisma/client.js";
 import {
   PrincipalRepository,
   type PrincipalRecord,
@@ -12,6 +11,7 @@ import {
 } from "./principal.repository.js";
 import { PrincipalService } from "./principal.service.js";
 import { toPolicyPrincipal } from "./principal.types.js";
+import type { SubscriptionTerm } from "./subscription-state.js";
 
 class FakeRepository extends PrincipalRepository {
   touched: string[] = [];
@@ -45,7 +45,7 @@ class FakeRepository extends PrincipalRepository {
     for (const id of roleIds) for (const key of this.caps[id] ?? []) keys.add(key);
     return Promise.resolve([...keys]);
   }
-  accountSubscriptionStatuses(): Promise<SubscriptionStatus[]> {
+  accountSubscriptions(): Promise<SubscriptionTerm[]> {
     return Promise.resolve([]);
   }
   accountHasActiveHotelAgreement(): Promise<boolean> {

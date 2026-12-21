@@ -45,6 +45,7 @@ function photo(overrides: Partial<MergeFile> = {}): MergeFile {
     mediaId: MEDIA_ID,
     isDocument: false,
     isRemoved: false,
+    isAdopted: false,
     ...overrides,
   };
 }
@@ -236,6 +237,14 @@ describe("photo items", () => {
         caption: null,
       },
     ]);
+  });
+
+  it("asks nothing about a photo an earlier merge filed on the hotel", () => {
+    const answers = answersOf({ rooms });
+    const input = inputOf({ answers, rooms: [storedRoom], files: [photo({ isAdopted: true })] });
+    expect(item(input, `photo:${FILE_ID}`)).toMatchObject({ isSame: true, options: [] });
+    expect(planMerge(input).blockers).toEqual([]);
+    expect(mergeWrites(planMerge(input).items, input).photos).toEqual([]);
   });
 
   it("follows its row when the row is added, and blocks when the row lands nowhere", () => {

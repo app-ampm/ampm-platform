@@ -3,7 +3,7 @@ import type * as ReactModule from "react";
 import { setToday } from "../../test/clock";
 import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { FinanceScreen } from "./finance-screen";
-import { fakeFinanceApi, NISHA_ID, renderWithApi } from "./finance.test-utils";
+import { fakeFinanceApi, MEERA_ID, NISHA_ID, renderWithApi } from "./finance.test-utils";
 
 /**
  * The window, as a store its readers subscribe to, so a resize re-renders what reads the width (a
@@ -24,6 +24,11 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
     },
   };
 });
+
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: (href: string) => mockPush(href) }),
+}));
 
 async function resizeTo(width: number): Promise<void> {
   await act(() => {
@@ -103,6 +108,9 @@ describe("FinanceScreen (Admin-Payments, TW-80, D-128)", () => {
     expect(plans.getByText("15 Dec")).toBeOnTheScreen();
     expect(reportAsks(api.asked).at(-1)).toContain("status=active");
     expect(screen.queryByTestId("finance-record-payment")).toBeNull();
+    // Its row opens the plan, where Finance can pause it (D-275).
+    await fireEvent.press(plans.getByRole("button", { name: /^Meera & Dev/ }));
+    expect(mockPush).toHaveBeenCalledWith(`/leads/subscriptions/${MEERA_ID}`);
   });
 
   it("says when everyone has paid, with nothing for Record a payment to act on", async () => {

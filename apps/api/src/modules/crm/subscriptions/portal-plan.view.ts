@@ -2,6 +2,7 @@ import type { PaymentClientView, PortalPlan, SubscriptionClientView } from "@amp
 
 import { toClientMoney } from "../../../common/money.js";
 import type { SubscriptionStatus } from "../../../generated/prisma/client.js";
+import { statusAt } from "../../../policy/subscription-state.js";
 import type { ReceiptRow, TermRow } from "./subscription-terms.repository.js";
 
 /** A term that covers a day once it has started: running, or paused by AMPM. */
@@ -26,9 +27,11 @@ const started = (row: TermRow, now: Date): boolean => row.startsAt === null || r
 
 /**
  * The client's plan from the account's terms (latest start first, D-217): the term covering today,
- * else the last that ended; a paid renewal still to start; and whether to offer Renew.
+ * else the last that ended; a paid renewal still to start; and whether to offer Renew. A term past its
+ * end reads as expired at once, as the hotels close then too (D-275).
  */
-export function toPortalPlan(terms: readonly TermRow[], now: Date): PortalPlan {
+export function toPortalPlan(rows: readonly TermRow[], now: Date): PortalPlan {
+  const terms = rows.map((row) => ({ ...row, status: statusAt(row, now) }));
   const current =
     terms.find((row) => COVERING.includes(row.status) && started(row, now)) ??
     terms.find((row) => ENDED.includes(row.status)) ??

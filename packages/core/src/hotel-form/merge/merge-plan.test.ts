@@ -4,6 +4,7 @@ import { HOTEL_MERGE_COLUMNS, HOTEL_MERGE_NEVER_WRITES } from "./merge-fields";
 import { planMerge } from "./merge-plan";
 import { answersOf, CONTACT_ID, inputOf, STORED_CONTACT } from "./merge-test-input";
 import type { MergeInput } from "./merge-types";
+import { mergeWrites } from "./merge-writes";
 
 const HOTEL_ID = "0190a3b4-0000-7000-8000-0000000000aa";
 const itemOf = (input: MergeInput, key: string) =>
@@ -226,6 +227,7 @@ describe("planMerge: files and the plan hash", () => {
     documentId: "0190a3b4-0000-7000-8000-0000000000d1",
     mediaId: null,
     isRemoved: false,
+    isAdopted: false,
   };
 
   it("lists each kept document to adopt or decline, and leaves out photos and removed files", () => {
@@ -239,6 +241,23 @@ describe("planMerge: files and the plan hash", () => {
     const plan = planMerge(inputOf({ files: [file, photo, removed] }));
     expect(plan.items.map((item) => item.key)).toEqual([`file:${file.id}`]);
     expect(plan.blockers.map((blocker) => blocker.code)).toEqual(["undecided"]);
+  });
+
+  it("asks nothing about a file an earlier merge filed on the hotel, whatever was decided then", () => {
+    const adopted = { ...file, isAdopted: true };
+    const key = `file:${file.id}`;
+    const valueHash = itemOf(inputOf({ files: [file] }), key)?.valueHash ?? "";
+    const decisions = { [key]: { decision: "decline" as const, valueHash } };
+    const input = { ...inputOf({ files: [adopted] }), draft: { decisions, verify: [] } };
+    const plan = planMerge(input);
+    expect(plan.items.find((item) => item.key === key)).toMatchObject({
+      isSame: true,
+      current: { name: "Fact sheet.pdf" },
+      options: [],
+      resolved: null,
+    });
+    expect(plan.blockers).toEqual([]);
+    expect(mergeWrites(plan.items, input).files).toEqual([]);
   });
 
   it("changes the plan hash when a decision or the catalogue changes", () => {

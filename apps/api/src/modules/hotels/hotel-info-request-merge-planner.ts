@@ -57,7 +57,7 @@ function draftOf(state: MergeStateRow): HotelReviewDraft {
   return parsed.success ? parsed.data : EMPTY_HOTEL_REVIEW_DRAFT;
 }
 
-/** The revision's files, each with what keeps it and whether the request still holds it. */
+/** The revision's files, each with what keeps it and whether the request or the hotel holds it now. */
 function filesOf(data: SubmissionData): MergeFile[] {
   const rows = new Map(data.files.map((row) => [row.id, row]));
   return hotelFormRevisionFiles.parse(data.revisionFiles).flatMap((file) => {
@@ -71,6 +71,7 @@ function filesOf(data: SubmissionData): MergeFile[] {
         mediaId: row.mediaId,
         isDocument: row.documentId !== null,
         isRemoved: row.status === "removed",
+        isAdopted: row.adoptedAt !== null,
       },
     ];
   });

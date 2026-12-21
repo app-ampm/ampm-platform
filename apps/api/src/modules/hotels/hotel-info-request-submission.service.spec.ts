@@ -8,6 +8,7 @@ import type { MediaService } from "../media/media.service.js";
 import type {
   HotelInfoRequestSubmissionRepository,
   SubmissionData,
+  SubmissionFileLinkRow,
 } from "./hotel-info-request-submission.repository.js";
 import {
   HotelInfoRequestSubmissionService,
@@ -49,6 +50,9 @@ const FILE_ID = "0192f1a0-0000-7000-8000-0000000000f1";
 const PHOTO_ID = "0192f1a0-0000-7000-8000-0000000000f2";
 const DOCUMENT_ID = "0192f1a0-0000-7000-8000-0000000000e1";
 const MEDIA_ID = "0192f1a0-0000-7000-8000-0000000000e2";
+const HOTEL_ID = "0192f1a0-0000-7000-8000-0000000000a1";
+const DOCUMENT_FILE = { documentId: DOCUMENT_ID, mediaId: null, adoptedAt: null };
+const PHOTO_FILE = { documentId: null, mediaId: MEDIA_ID, adoptedAt: null };
 const SHA = "b".repeat(64);
 const LINK = { url: "/documents/links/l1/t", expiresAt: "2026-12-01T10:15:00.000Z" };
 const PHOTO_LINK = { url: "/media/blob?key=k&sig=s", expiresAt: "2026-12-01T10:15:00.000Z" };
@@ -57,12 +61,15 @@ function make(
   opts: {
     present?: boolean;
     submission?: SubmissionData | null;
-    file?: { documentId: string | null; mediaId: string | null } | null;
+    file?: SubmissionFileLinkRow | null;
+    hotelId?: string;
   } = {},
 ) {
   const requests = {
     findById: vi.fn(async (): Promise<RequestRow | null> =>
-      opts.present === false ? null : requestRow({ id: REQUEST_ID }),
+      opts.present === false
+        ? null
+        : requestRow({ id: REQUEST_ID, ...(opts.hotelId ? { hotelId: opts.hotelId } : {}) }),
     ),
   } as unknown as HotelInfoRequestsRepository;
   const submissions = {
@@ -167,6 +174,7 @@ describe("HotelInfoRequestSubmissionService", () => {
         mediaId: null,
         status: "stored",
         storedAt,
+        adoptedAt: null,
         uploadedBy: { fullName: "Asha Rao" },
       },
       {
@@ -176,6 +184,7 @@ describe("HotelInfoRequestSubmissionService", () => {
         mediaId: MEDIA_ID,
         status: "removed",
         storedAt,
+        adoptedAt: null,
         uploadedBy: { fullName: "Asha Rao" },
       },
     ];
@@ -193,7 +202,7 @@ describe("HotelInfoRequestSubmissionService", () => {
   });
 
   it("links a document through its own link and a photo through a signed link, auditing the share", async () => {
-    const document = make({ file: { documentId: DOCUMENT_ID, mediaId: null } });
+    const document = make({ file: DOCUMENT_FILE });
     expect(await document.service.fileLink(REQUEST_ID, FILE_ID, staffPrincipal(["HT"]))).toEqual(
       LINK,
     );
@@ -205,7 +214,7 @@ describe("HotelInfoRequestSubmissionService", () => {
     expect(document.audit.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: "share", entityId: FILE_ID }),
     );
-    const photo = make({ file: { documentId: null, mediaId: MEDIA_ID } });
+    const photo = make({ file: PHOTO_FILE });
     expect(await photo.service.fileLink(REQUEST_ID, PHOTO_ID, staffPrincipal(["HT"]))).toEqual(
       PHOTO_LINK,
     );
@@ -216,8 +225,19 @@ describe("HotelInfoRequestSubmissionService", () => {
     );
   });
 
+  it("links a file a merge filed on the hotel as the hotel's, since the request no longer owns it", async () => {
+    const adoptedAt = new Date("2026-12-02T10:00:00.000Z");
+    const document = make({ hotelId: HOTEL_ID, file: { ...DOCUMENT_FILE, adoptedAt } });
+    await document.service.fileLink(REQUEST_ID, FILE_ID, staffPrincipal(["HT"]));
+    const owner = { ownerType: "hotel", ownerId: HOTEL_ID };
+    expect(document.documents.mintLink).toHaveBeenCalledWith(DOCUMENT_ID, owner, expect.anything());
+    const photo = make({ hotelId: HOTEL_ID, file: { ...PHOTO_FILE, adoptedAt } });
+    await photo.service.fileLink(REQUEST_ID, PHOTO_ID, staffPrincipal(["HT"]));
+    expect(photo.media.ownedDownloadUrl).toHaveBeenCalledWith(MEDIA_ID, "hotel", HOTEL_ID);
+  });
+
   it("refuses a file link to SM with 403 and a file the request lacks with 404", async () => {
-    const refused = make({ file: { documentId: DOCUMENT_ID, mediaId: null } });
+    const refused = make({ file: DOCUMENT_FILE });
     await expect(
       refused.service.fileLink(REQUEST_ID, FILE_ID, staffPrincipal(["SM"])),
     ).rejects.toMatchObject({
