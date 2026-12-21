@@ -1,0 +1,126 @@
+import RazorpayCheckout from "react-native-razorpay";
+
+import type * as RouterStub from "./portal.test-router";
+
+import { fireEvent, screen, waitFor } from "../../test/render";
+import {
+  ME_LOCKED,
+  ME_SUBSCRIBER,
+  PLAN,
+  SUBSCRIPTION_ID,
+  failure,
+  jsonResponse,
+  portalApi,
+  renderPortal,
+  type Handler,
+} from "./portal.fixtures";
+
+jest.mock("expo-router", () =>
+  jest
+    .requireActual<typeof RouterStub>("./portal.test-router")
+    .expoRouterStub({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+);
+
+const open = jest.mocked(RazorpayCheckout.open);
+
+const PAY = { name: "Pay ₹50,000" } as const;
+const RESUME = { name: "Resume payment" } as const;
+const CANCELLED = { code: 2, description: "Payment cancelled by user" }; // the tests run as iOS
+const SIGNED = {
+  razorpay_payment_id: "pay_1",
+  razorpay_order_id: "order_1",
+  razorpay_signature: "signature_1",
+};
+
+/** `POST /crm/portal/subscriptions` answering with a real Razorpay order. */
+const subscribed: Handler = () =>
+  jsonResponse(
+    {
+      data: {
+        subscriptionId: SUBSCRIPTION_ID,
+        status: "pending_payment",
+        order: {
+          provider: "razorpay",
+          orderId: "order_1",
+          amount: PLAN.price,
+          keyId: "key_public",
+        },
+      },
+    },
+    201,
+  );
+
+/** The portal of a client whose plan the server opens when `opens()` runs. */
+async function renderCheckout(verify: (opens: () => void) => Handler) {
+  let me = ME_LOCKED;
+  const opens = () => {
+    me = ME_SUBSCRIBER;
+  };
+  await renderPortal(
+    portalApi(ME_LOCKED, {
+      "GET /me": () => jsonResponse({ data: me }),
+      "POST /crm/portal/subscriptions": subscribed,
+      "POST /crm/portal/verify-payment": verify(opens),
+    }),
+  );
+  return { opens };
+}
+
+const verified =
+  (opens: () => void): Handler =>
+  () => {
+    opens();
+    return jsonResponse({ data: { subscriptionId: SUBSCRIPTION_ID, status: "active" } });
+  };
+
+beforeEach(() => open.mockClear());
+
+describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () => {
+  it("opens Razorpay on Pay, confirms the payment and opens the subscriber home", async () => {
+    open.mockResolvedValueOnce(SIGNED);
+    await renderCheckout(verified);
+    await fireEvent.press(await screen.findByRole("button", PAY));
+    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the payment waiting when the client closes Razorpay, and lets them resume it", async () => {
+    open.mockRejectedValueOnce(CANCELLED).mockResolvedValueOnce(SIGNED);
+    await renderCheckout(verified);
+    await fireEvent.press(await screen.findByRole("button", PAY));
+    const resume = await screen.findByRole("button", RESUME);
+    expect(screen.queryByText("The payment did not go through")).toBeNull();
+    await fireEvent.press(resume);
+    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it("says so when the payment fails, and keeps it resumable", async () => {
+    open.mockRejectedValueOnce({ code: 1, description: "Card declined by bank" });
+    await renderCheckout(verified);
+    await fireEvent.press(await screen.findByRole("button", PAY));
+    expect(await screen.findByText("The payment did not go through")).toBeOnTheScreen();
+    expect(screen.queryByText("Card declined by bank")).toBeNull();
+    expect(screen.getByRole("button", RESUME)).toBeOnTheScreen();
+  });
+
+  it("opens the plan when the payment is approved after Razorpay was closed", async () => {
+    const { opens } = await renderCheckout(verified);
+    open.mockImplementationOnce(() => {
+      opens(); // Razorpay's webhook reached the server first
+      return Promise.reject(CANCELLED);
+    });
+    await fireEvent.press(await screen.findByRole("button", PAY));
+    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+  });
+
+  it("opens the plan when only the reply to the confirmation is lost", async () => {
+    open.mockResolvedValueOnce(SIGNED);
+    await renderCheckout((opens) => () => {
+      opens();
+      return failure("internal", 500);
+    });
+    await fireEvent.press(await screen.findByRole("button", PAY));
+    await waitFor(() => expect(screen.getByText("Find your venue")).toBeOnTheScreen());
+  });
+});

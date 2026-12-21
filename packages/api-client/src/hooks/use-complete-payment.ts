@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   devCompletePaymentResponse,
   type DevCompletePaymentRequest,
@@ -6,8 +6,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { ME_QUERY_KEY } from "./use-me";
-import { PORTAL_PAYMENTS_QUERY_KEY, PORTAL_PLAN_QUERY_KEY } from "./use-portal-plan";
+import { useRefreshPortalPlan } from "./use-portal-plan";
 
 /**
  * Development-only: complete a pending subscription's stub gateway payment
@@ -17,7 +16,7 @@ import { PORTAL_PAYMENTS_QUERY_KEY, PORTAL_PLAN_QUERY_KEY } from "./use-portal-p
  */
 export function useCompletePayment() {
   const api = useApiClient();
-  const queryClient = useQueryClient();
+  const refresh = useRefreshPortalPlan();
   return useMutation<DevCompletePaymentResponse, Error, DevCompletePaymentRequest>({
     mutationFn: (body) =>
       api.request("/crm/portal/complete-payment", {
@@ -25,10 +24,6 @@ export function useCompletePayment() {
         body,
         schema: devCompletePaymentResponse,
       }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: PORTAL_PLAN_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: PORTAL_PAYMENTS_QUERY_KEY });
-    },
+    onSuccess: refresh,
   });
 }

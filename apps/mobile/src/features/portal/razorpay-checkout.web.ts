@@ -1,3 +1,4 @@
+import { checkoutRequest, readCheckoutResult } from "./razorpay-checkout.payload";
 import {
   RazorpayCheckoutDismissedError,
   RazorpayCheckoutFailedError,
@@ -5,17 +6,9 @@ import {
   type RazorpayCheckoutResult,
 } from "./razorpay-checkout.types";
 
-export {
-  RazorpayCheckoutDismissedError,
-  RazorpayCheckoutFailedError,
-  type RazorpayCheckoutOptions,
-  type RazorpayCheckoutResult,
-} from "./razorpay-checkout.types";
+export { RazorpayCheckoutDismissedError } from "./razorpay-checkout.types";
 
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
-
-/** Web build: Razorpay's hosted checkout is the browser script, so it is available in the web export. */
-export const isRazorpayCheckoutAvailable = true;
 
 interface RazorpayInstance {
   open: () => void;
@@ -50,23 +43,6 @@ function loadCheckoutScript(): Promise<void> {
   });
 }
 
-/** Read Razorpay's success payload, failing closed if any of the three fields is missing. */
-function readResult(response: unknown): RazorpayCheckoutResult {
-  const r = response as {
-    razorpay_payment_id?: string;
-    razorpay_order_id?: string;
-    razorpay_signature?: string;
-  };
-  if (!r.razorpay_payment_id || !r.razorpay_order_id || !r.razorpay_signature) {
-    throw new RazorpayCheckoutFailedError("Razorpay returned an incomplete result");
-  }
-  return {
-    razorpayPaymentId: r.razorpay_payment_id,
-    razorpayOrderId: r.razorpay_order_id,
-    razorpaySignature: r.razorpay_signature,
-  };
-}
-
 /**
  * Open Razorpay Standard Checkout for an order and resolve with the success result (to verify server-side).
  * Rejects with RazorpayCheckoutDismissedError when the client closes the modal, or
@@ -81,15 +57,10 @@ export async function openRazorpayCheckout(
   if (!Razorpay) throw new RazorpayCheckoutFailedError("Razorpay checkout is unavailable");
   return new Promise<RazorpayCheckoutResult>((resolve, reject) => {
     const rzp = new Razorpay({
-      key: options.keyId,
-      order_id: options.orderId,
-      amount: options.amount.minor,
-      currency: options.amount.currency,
-      name: "AMPM",
-      description: options.description,
+      ...checkoutRequest(options),
       handler: (response: unknown) => {
         try {
-          resolve(readResult(response));
+          resolve(readCheckoutResult(response));
         } catch (error) {
           reject(
             error instanceof Error ? error : new RazorpayCheckoutFailedError("Checkout failed"),

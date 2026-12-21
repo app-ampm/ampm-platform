@@ -11,7 +11,42 @@
     "ios": {
       "bundleIdentifier": "com.ampmverse.app",
       "supportsTablet": true,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "tez",
+          "phonepe",
+          "paytmmp",
+          "credpay",
+          "mobikwik",
+          "in.fampay.app",
+          "bhim",
+          "amazonpay",
+          "navi",
+          "kiwi",
+          "payzapp",
+          "jupiter",
+          "omnicard",
+          "icici",
+          "popclubapp",
+          "sbiyono",
+          "myjio",
+          "slice-upi",
+          "bobupi",
+          "shriramone",
+          "indusmobile",
+          "kotakbank",
+          "snapmint",
+          "freecharge",
+          "navipay",
+          "whatsapp-consumer",
+          "postpe",
+          "super",
+          "lxme",
+          "scapia",
+          "curieapp"
+        ]
+      }
     },
     "android": {
       "package": "com.ampmverse.app",

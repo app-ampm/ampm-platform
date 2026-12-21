@@ -27,3 +27,9 @@ jest.mock("expo-notifications", () => ({
   clearLastNotificationResponse: jest.fn(),
   useLastNotificationResponse: jest.fn(() => null),
 }));
+
+// Razorpay's phone kit (D-257): its checkout never closes unless a test answers for it.
+jest.mock("react-native-razorpay", () => ({
+  __esModule: true,
+  default: { open: jest.fn(() => new Promise(() => undefined)) },
+}));
