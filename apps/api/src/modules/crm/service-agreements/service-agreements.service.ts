@@ -18,11 +18,11 @@ import { AuditService } from "../../../policy/audit.service.js";
 import { type Principal, staffId } from "../../../policy/principal.types.js";
 import { PrincipalService } from "../../../policy/principal.service.js";
 import { AgreementNotices } from "./agreement-notices.js";
+import { buildTermsPatch, termsAuditImage } from "./agreement-terms.js";
 import { moneyToDecimal } from "./service-agreements.money.js";
 import {
   type AgreementRow,
   type AgreementStatusPatch,
-  type AgreementTermsPatch,
   ServiceAgreementsRepository,
 } from "./service-agreements.repository.js";
 import { toAgreementStaffView } from "./service-agreements.view.js";
@@ -179,11 +179,7 @@ export class ServiceAgreementsService {
           action: "update",
           entityType: "service_agreement",
           entityId: id,
-          before: { scopeText: current.scopeText, feeStructure: current.feeStructure },
-          after: {
-            scopeText: patch.scopeText ?? current.scopeText,
-            feeStructure: patch.feeStructure ?? current.feeStructure,
-          },
+          ...termsAuditImage(current, patch),
           maskImages: false,
         },
         tx,
@@ -282,19 +278,4 @@ export class ServiceAgreementsService {
     if (!row) throw errors.notFound();
     return row;
   }
-}
-
-/** The defined fields of a terms update, so an omitted field is left untouched. */
-function buildTermsPatch(request: ServiceAgreementUpdateRequest): AgreementTermsPatch {
-  const patch: {
-    scopeText?: AgreementTermsPatch["scopeText"];
-    feeAmount?: AgreementTermsPatch["feeAmount"];
-    feeStructure?: AgreementTermsPatch["feeStructure"];
-    termsVersion?: AgreementTermsPatch["termsVersion"];
-  } = {};
-  if (request.scopeText !== undefined) patch.scopeText = request.scopeText;
-  if (request.fee !== undefined) patch.feeAmount = moneyToDecimal(request.fee);
-  if (request.feeStructure !== undefined) patch.feeStructure = request.feeStructure;
-  if (request.termsVersion !== undefined) patch.termsVersion = request.termsVersion;
-  return patch;
 }

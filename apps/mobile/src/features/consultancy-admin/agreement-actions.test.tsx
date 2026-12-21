@@ -45,7 +45,7 @@ describe("AgreementActions: who does what (feature 10.2)", () => {
       await screen.findByText("Sent. Waiting for the client to accept it in their portal."),
     ).toBeOnTheScreen();
     expect(screen.getByText("With the client")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Mark signed offline" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Mark signed offline" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Accept/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Activate/ })).toBeNull();
   });
@@ -65,7 +65,7 @@ describe("AgreementActions: who does what (feature 10.2)", () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText("Ready to activate")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Activate: start the work" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Activate: start the work" }));
     await waitFor(() => expect(statusBodies(sent)).toEqual([{ status: "active" }]));
   });
 

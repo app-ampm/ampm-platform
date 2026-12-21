@@ -65,8 +65,8 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
   "client_account.suspended": {
     email: {
       subject: "Your AMPM account is paused",
-      html: "<p>Hi {{name}},</p>\n<p>Your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept.</p>\n<p>Please reply to this email or contact your AMPM relationship manager to restore it.</p>",
-      text: "Hi {{name}},\n\nYour AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept.\n\nPlease reply to this email or contact your AMPM relationship manager to restore it.",
+      html: "<p>Hi {{name}},</p>\n<p>Your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, enquiries and records are kept.</p>\n<p>Please reply to this email or contact your AMPM relationship manager to restore it.</p>",
+      text: "Hi {{name}},\n\nYour AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, enquiries and records are kept.\n\nPlease reply to this email or contact your AMPM relationship manager to restore it.",
     },
     // The WhatsApp version (D-244), sent instead of the email to a client who opted in once a provider
     // is live and the template is approved under this name; its wording is in
@@ -101,6 +101,14 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       subject: "Reset your AMPM password",
       html: '<p>Hi {{name}},</p>\n<p>Someone asked to reset the password of your AMPM account. <a href="{{resetUrl}}">Choose a new password</a>.</p>\n<p>The link works once and expires in 60 minutes. If you did not ask for this, ignore this email: your password stays the same.</p>',
       text: "Hi {{name}},\n\nSomeone asked to reset the password of your AMPM account. Choose a new password:\n{{resetUrl}}\n\nThe link works once and expires in 60 minutes. If you did not ask for this, ignore this email: your password stays the same.",
+    },
+  },
+  // The link above was used (D-274), so whoever owns the account hears of a password they didn't set.
+  "auth.password_changed": {
+    email: {
+      subject: "Your AMPM password has changed",
+      html: "<p>Hi {{name}},</p>\n<p>The password of your AMPM account was changed on {{when}}, and we've signed you out everywhere. Your sign-in code stays the same.</p>\n<p>If this was you, there is nothing to do. If it was not, tell the Super Admin straight away.</p>",
+      text: "Hi {{name}},\n\nThe password of your AMPM account was changed on {{when}}, and we've signed you out everywhere. Your sign-in code stays the same.\n\nIf this was you, there is nothing to do. If it was not, tell the Super Admin straight away.",
     },
   },
   // A sign-in from a device the account has not used before (D-232, AC-17.8). {{advice}} says what to do

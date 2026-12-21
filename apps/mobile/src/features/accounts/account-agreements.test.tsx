@@ -62,7 +62,7 @@ describe("AccountAgreements (TW-15, D-240)", () => {
     const sent = await render([DESIGN]);
     await fireEvent.press(await screen.findByTestId(`account-agreement-${AGREEMENT_ID}`));
     const sheet = await screen.findByTestId("account-agreement-sheet");
-    await fireEvent.press(within(sheet).getByRole("button", { name: "Send to client" }));
+    await fireEvent.press(await within(sheet).findByRole("button", { name: "Send to client" }));
     await waitFor(() =>
       expect(sent).toContainEqual({
         method: "PATCH",

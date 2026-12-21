@@ -26,7 +26,7 @@ A template saved in the database wins over the one in code. A copy saved before 
 | Name | Sent for | Values | Wording to submit |
 |---|---|---|---|
 | `ampm_chat_reply` | AMPM replied in chat while the client's app was closed (`chat.message`) | 1 name, 2 who replied, 3 conversation subject, 4 link | Hi {{1}}, {{2}} from AMPM replied in your conversation "{{3}}". Open it to read and reply: {{4}} |
-| `ampm_account_paused` | The client's account was suspended (`client_account.suspended`) | 1 name | Hi {{1}}, your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, requests and records are kept. Please contact your AMPM relationship manager to restore it. |
+| `ampm_account_paused` | The client's account was suspended (`client_account.suspended`) | 1 name | Hi {{1}}, your AMPM account has been paused, so you can't sign in to the app for now. Your saved hotels, enquiries and records are kept. Please contact your AMPM relationship manager to restore it. |
 | `ampm_account_active` | The account was restored (`client_account.reinstated`) | 1 name | Hi {{1}}, your AMPM account is active again. You can sign in to the app with a code sent to your mobile. |
 
 None of these carries an amount, a reason for a suspension or the text of a chat message.

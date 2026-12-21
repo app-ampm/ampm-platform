@@ -23,6 +23,10 @@ interface MessageMeta {
 const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "auth.client_otp": { name: "Sign-in code", when: "When a client signs in with their phone" },
   "auth.new_device": { name: "New sign-in", when: "When an account is opened on a new device" },
+  "auth.password_changed": {
+    name: "Password changed",
+    when: "When a colleague sets a new password",
+  },
   "auth.email_changed": {
     name: "Sign-in email changed",
     when: "When you correct the email a colleague signs in with",
