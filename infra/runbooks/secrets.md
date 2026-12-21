@@ -35,6 +35,7 @@ One file per **trust zone**, so each container loads only the secrets it needs:
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | app                     | payments (when they land)                                                                          | per Razorpay policy; test keys on staging only                                                             |
 | `SENTRY_DSN`                              | app                     | api/worker error reporting (feature 6.7)                                                           | on Sentry project change; separate DSN per environment                                                     |
 | `ALERT_WEBHOOK_URL`                       | monitoring              | Alertmanager paging (feature 6.7)                                                                  | on channel change or exposure; separate URL per environment                                                |
+| `GITHUB_TOKEN` (the uptime timer)         | Cloudflare Worker       | `ampm-uptime-timer` starts the uptime check (D-252, [monitoring.md](monitoring.md#the-timer))      | yearly, before it expires; immediately on exposure                                                         |
 | age private key                           | host + password manager | sops decrypt at deploy                                                                             | on operator change or exposure (re-encrypt every file)                                                     |
 
 Keep this table current: every new secret gets a row before it ships.

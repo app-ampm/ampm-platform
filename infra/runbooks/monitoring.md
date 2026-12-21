@@ -187,8 +187,9 @@ These run off-box by design — an on-box monitor cannot page when the box itsel
   (not a backend secret), so it ships with the web/mobile build config, not this sops zone. Both the SDK
   wiring and the client DSN are a later app feature; the backend DSN seam is prepared here.
 - **Uptime check** (tells the developer from outside, D-247): `.github/workflows/uptime.yml` asks the
-  website, the app and the API's health every five minutes from GitHub's machines. It is the backstop for
-  NodeExporterDown / a dead box, and it independently validates the public TLS chain. See below.
+  website, the app and the API's health every five minutes from GitHub's machines, started by a Cloudflare
+  timer (`infra/uptime-timer`, D-252). It is the backstop for NodeExporterDown / a dead box, and it
+  independently validates the public TLS chain. See below.
 - **Log shipping** (journald SSH + sudo logs off-box): `bootstrap.sh` (feature 6.5) ships the host journal
   to `LOG_UPLOAD_URL` via `systemd-journal-upload`. Point it at a journal-remote receiver or a hosted log
   service; set `LOG_UPLOAD_URL` in the bootstrap environment. Until it is set, host logs stay on the box.
@@ -206,9 +207,57 @@ closes itself when everything answers again. The issue names each address and wh
 - **HTTP 200 without the expected text**: something other than AMPM's API answers at that address.
 
 Ask by hand with `bash infra/scripts/uptime-check.sh`, or run the workflow from the repository's Actions
-page. GitHub can start a scheduled run some minutes late, and switches schedules off after 60 days without
-a commit: switch it back on from the Actions page. The repository is public, so the issue is too; it holds
-only public addresses. When AMPM moves to its final domains, change them in the script.
+page. The repository is public, so the issue is too; it holds only public addresses. When AMPM moves to its
+final domains, change them in the script.
+
+### The timer
+
+GitHub's own schedule cannot be relied on: for hours after the check was merged it started no run at all
+(21 Dec 2026). So a small Cloudflare Worker, `ampm-uptime-timer` ([`infra/uptime-timer`](../uptime-timer/)),
+asks GitHub to run the workflow every five minutes, and the workflow's `schedule` stays as the backup. The
+Worker has no public address and holds one secret, `GITHUB_TOKEN`. Merging does not deploy it.
+
+**Set it up** (once; Node 24):
+
+1. Signed in to GitHub as the repository's owner, create a **fine-grained** token (Settings → Developer
+   settings → Personal access tokens): this repository only, permission **Actions: Read and write** and
+   nothing else, expiry one year. Put the expiry date in the calendar: on that day the timer stops.
+2. From `infra/uptime-timer`, sign in to the Cloudflare account that holds the Turnstile widget and deploy.
+   The last command asks for the token: paste it there, never on the command line. On a Cloudflare account
+   that has never used Workers, open Workers & Pages in the dashboard first, or the deploy uploads the Worker
+   but fails on its schedule ("You need a workers.dev subdomain"). The schedule and the secret can also be
+   set in the dashboard: the Worker's Settings, "Trigger events" and "Variables and secrets".
+
+   ```bash
+   npx wrangler@4 login
+   npx wrangler@4 deploy
+   npx wrangler@4 secret put GITHUB_TOKEN
+   ```
+
+3. Within about 15 minutes, a `workflow_dispatch` run should appear every five minutes:
+
+   ```bash
+   gh run list --workflow uptime.yml --limit 5
+   ```
+
+After a change to the Worker, run `npx wrangler@4 deploy` again; the secret stays. To renew the token, create
+a new one, run `secret put` again, then delete the old one.
+
+**Nothing warns you when the checks themselves stop**, so look at the list above now and then. If the runs
+have stopped, open the Worker in Cloudflare (Workers & Pages) and read its logs and past cron events:
+
+- **HTTP 401**: the token has expired or was deleted. Renew it.
+- **HTTP 403 or 404**: the token lacks the permission or the repository, or the repository was renamed (the
+  address is in `worker.mjs`).
+- **Any other refusal**: read GitHub's message in the log, and see on the Actions page whether the workflow
+  is switched off. GitHub does that to a schedule after 60 days without a commit; switch it back on there.
+- **No cron events**: the Worker is not deployed, or its trigger was removed. Deploy it again.
+
+**If the token leaks**, delete it on GitHub at once. It cannot read secrets or change code, but it can start
+any workflow here, Deploy's rollback included, cancel runs, delete their logs and switch workflows off.
+
+The runs are free because the repository is public. If it goes private, a run every five minutes uses at
+least 8,600 Actions minutes a month: run it less often or move the check first.
 
 ## The API's metrics
 
