@@ -196,12 +196,13 @@ These run off-box by design — an on-box monitor cannot page when the box itsel
 
 ## Uptime check
 
-While an address does not answer after three tries, one GitHub issue, "AMPM is down", stays open and is
+When an address does not answer after three tries, a second of GitHub's machines asks again: one of them may
+fail to reach a server that is up (D-255). If that fails too, one GitHub issue, "AMPM is down", opens and is
 assigned to the repository's owner, whom GitHub emails if that account has email notifications on. It
 closes itself when everything answers again. The issue names each address and what it answered:
 
-- **no answer**: the box, its web server or the network is down, or fail2ban refused GitHub's machine. Open
-  the address yourself first.
+- **no answer**: the box, its web server or the network is down, or fail2ban refused both of GitHub's
+  machines. Open the address yourself first.
 - **HTTP 502 or 503**: the web server is up and AMPM's container is not, or the database does not answer.
   Look at `docker compose ps` and the `api`, `web` and `postgres` logs.
 - **HTTP 200 without the expected text**: something other than AMPM's API answers at that address.
