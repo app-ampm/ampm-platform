@@ -4,7 +4,6 @@ import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
 import { colors, contrastPairs, palette, surfaceScopes } from "../src/colors.ts";
-import { glow } from "../src/glass.ts";
 import { opacity } from "../src/opacity.ts";
 import { webFontVariables } from "../src/typography.ts";
 import { contrast } from "./contrast.ts";
@@ -24,7 +23,7 @@ interface LoadedPreset {
     colors: Record<string, string>;
     fontFamily: Record<string, string[]>;
     opacity: Record<string, string>;
-    extend: { letterSpacing: Record<string, string>; backdropBlur: Record<string, string> };
+    extend: { letterSpacing: Record<string, string> };
   };
   plugins: unknown[];
 }
@@ -81,8 +80,6 @@ describe("Festival Night palette", () => {
     for (const name of fromPalette) expect(PALETTE).toContain(colors[name].dark);
     for (const name of ["mehendi", "haldi", "sangeet", "wedding"] as const)
       expect(colors[`function-${name}`].dark).toBe(palette[name]);
-    expect(glow.peacock.color).toBe(palette.peacock);
-    expect(glow.gold.color).toBe(palette.gold);
   });
 
   it("keeps the function colours out of every status and error token", () => {
@@ -114,9 +111,8 @@ describe("Festival Night palette", () => {
     expect(spacingPx.px).toBe(1);
   });
 
-  it("offers the opacity steps the glass recipes need", () => {
-    for (const step of ["6", "12", "14", "16", "20", "30", "40", "50", "58", "70", "80"])
-      expect(opacity).toHaveProperty(step);
+  it("offers the opacity steps the parts press, hover and dim with", () => {
+    for (const step of ["8", "12", "45", "70", "85", "90"]) expect(opacity).toHaveProperty(step);
   });
 });
 
@@ -131,9 +127,7 @@ describe("generate", () => {
     expect(preset.theme.colors).not.toHaveProperty("blue");
     expect(preset.theme.colors).not.toHaveProperty("gold");
     expect(preset.theme.opacity["16"]).toBe("0.16");
-    expect(preset.theme.extend.letterSpacing.eyebrow).toBe("0.22em");
-    expect(preset.theme.extend.backdropBlur.glass).toBe("24px");
-    expect(outputs.preset).toContain('"glow-peacock": "radial-gradient(');
+    expect(preset.theme.extend.letterSpacing.wordmark).toBe("0.1em");
     expect(preset.theme.fontFamily.display?.[0]).toBe("RozhaOne-Regular");
     expect(preset.theme.fontFamily.quote?.[0]).toBe("GildaDisplay-Regular");
     expect(preset.plugins).toHaveLength(2);

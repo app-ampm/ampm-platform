@@ -6,7 +6,6 @@ import { defineStories } from "../../stories/define";
 import { Avatar } from "../avatar";
 import { Button } from "../button";
 import { Card } from "../card";
-import { GlassPanel } from "../glass-panel";
 import { Row, Stack } from "../layout";
 import { ScreenHeader } from "../screen-header";
 import { Stat } from "../stat";
@@ -38,10 +37,10 @@ const TABS: readonly TabBarItem[] = [
 
 function Panel({ title, detail }: { readonly title: string; readonly detail: string }) {
   return (
-    <GlassPanel className="gap-1 p-4">
+    <Card className="gap-1 p-4">
       <Text variant="label">{title}</Text>
       <Text variant="bodySmall">{detail}</Text>
-    </GlassPanel>
+    </Card>
   );
 }
 
@@ -58,15 +57,15 @@ function SubscriberHome() {
         }
         tabBar={<TabBar items={TABS} activeKey="home" onSelect={noop} />}
       >
-        <GlassPanel recipe="peacock" className="p-5">
+        <Card tone="peacock" className="p-5">
           <Stat
             label="Hotel discovery"
             value={18}
-            caption="days left · until 5 Dec"
+            caption="days left, until 5 Dec"
             detailTone="body"
           />
-        </GlassPanel>
-        <Panel title="My selection" detail="Raj Niwas Palace · Udaipur" />
+        </Card>
+        <Panel title="Your hotels" detail="Raj Niwas Palace, Udaipur" />
         <Panel title="Planning the whole wedding?" detail="Wedding and Approvals open later." />
       </Screen>
     </Frame>

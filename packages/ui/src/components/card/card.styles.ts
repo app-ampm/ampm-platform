@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import { flatTintStyles, internalPanelStyles } from "../glass-panel/glass-panel.styles";
+import { flatTintStyles, internalPanelStyles } from "../../lib/surface-styles";
 
 /** Any card is 24 round on a phone; at a desk a night card is 28 and a coloured one 32. */
 const NIGHT_SHAPE = "rounded-xl md:rounded-2xl";
@@ -48,15 +48,13 @@ export const cardFrameStyles = variants("flex flex-col overflow-hidden", {
       wedding: `${COLOUR_SHAPE} on-wedding bg-surface`,
       flat: `${NESTED_SHAPE} ${flatTintStyles}`,
       internal: `${NESTED_SHAPE} ${internalPanelStyles}`,
-      /** Peacock Night's name for `night`, until step 12 of the build plan. */
-      glass: `${NIGHT_SHAPE} on-night bg-surface-elevated`,
     },
     // A row, a phone card, a desk card. Callers add more by class where a board does (`md:p-9`).
     padding: { none: "p-0", sm: "px-3.5 py-3 md:px-4", md: "p-4.5 md:p-5.5", lg: "p-5 md:p-7" },
     pressable: { true: PRESSABLE, false: "" },
   },
   compoundVariants: [
-    { pressable: true, tone: ["night", "glass"], class: "web:hover:bg-surface-inset" },
+    { pressable: true, tone: "night", class: "web:hover:bg-surface-inset" },
     { pressable: true, tone: "paper", class: "web:hover:bg-surface-elevated" },
     { pressable: true, tone: "flat", class: "web:hover:bg-surface-inset/80" },
     {

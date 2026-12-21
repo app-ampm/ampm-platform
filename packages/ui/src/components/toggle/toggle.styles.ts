@@ -1,7 +1,7 @@
 import { spacingPx } from "@ampm/tokens";
 
 import { variants, type VariantProps } from "../../lib/variants";
-import { groupFocusRingStyles } from "../glass-panel/glass-panel.styles";
+import { groupFocusRingStyles } from "../../lib/surface-styles";
 
 /** The whole row is the pressable: the label and description, then the switch at its end. */
 export const toggleRowStyles = variants(

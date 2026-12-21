@@ -1,8 +1,8 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /**
- * What a screen sits in on a wide window: the portal's top navigation (the D and C artboards), the
- * workspace's rail (the T artboards), or nothing (sign-in, the gallery, a phone with its tab bar).
+ * What a screen sits in on a wide window: the portal's top navigation, the
+ * team's rail, or nothing (sign-in, the gallery, a phone with its tab bar).
  */
 export type ScreenFrame = "none" | "topNav" | "rail";
 
@@ -15,7 +15,7 @@ export interface ScreenFrameProviderProps {
 
 /**
  * Tells the screens below what navigation surrounds them, so `Screen`'s `wide` and `split` pages take
- * the artboards' gutters: 72 or 32 at the sides under the top navigation, 18 and 30 beside the rail.
+ * the boards' gutters: 32 then 40 at the sides under the top navigation, 24 then 32 beside the rail.
  * The app's chrome provides it; a screen outside it is in no frame.
  *
  *   <ScreenFrameProvider frame={audience === "staff" ? "rail" : "topNav"}>

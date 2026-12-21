@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 import {
   SINGLE_WEIGHT_VARIANTS,
   textStyles,

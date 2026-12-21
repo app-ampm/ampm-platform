@@ -2,7 +2,7 @@ import { createRef, type ComponentRef } from "react";
 import type { Pressable } from "react-native";
 
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import { FilterChip } from "./filter-chip";
 import { filterChipLabelStyles, filterChipStyles } from "./filter-chip.styles";
 

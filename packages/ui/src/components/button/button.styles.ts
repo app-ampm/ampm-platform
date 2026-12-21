@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 import type { IconSize, IconTone } from "../icon/icon.types";
 import { textStyles, type TextTone } from "../text/text.styles";
 

@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 
 /**
  * The admin workspace's menu (docs/design/festival-night.md §5): a night card 268 wide from the top of

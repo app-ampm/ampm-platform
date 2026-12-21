@@ -51,7 +51,7 @@ export function holderName(enquiry: Holder): string | null {
   return enquiry.assignedUserId === null ? null : enquiry.assignedUserName;
 }
 
-/** A first name and the last name's initial, as the admin artboards write owners: "Hema H.". */
+/** A first name and the last name's initial, as the team's pages write owners: "Hema H.". */
 export function shortPersonName(name: string): string {
   const [first = "", ...rest] = name.trim().split(/\s+/);
   const last = rest.at(-1);

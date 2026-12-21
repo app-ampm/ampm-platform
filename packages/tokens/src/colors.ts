@@ -1,5 +1,5 @@
 /**
- * Colour tokens: Festival Night (docs/design/festival-night.md), built on Peacock Night.
+ * Colour tokens: Festival Night (docs/design/festival-night.md).
  * Semantic names only: the class is `bg-surface`, `text-primary`, `border-subtle`, `bg-brand`,
  * `bg-highlight` (.claude/rules/styling.md); the palette names never leave this package.
  *
@@ -73,12 +73,10 @@ export const colors = {
   // Action: gold, and the ink that sits on it
   brand: same(palette.gold),
   "brand-ink": same(palette.midnight),
-  "brand-soft": same("#36373E"),
 
   // Highlight: peacock, where you are; deep peacock behind pearl text, what is settled
   highlight: same(palette.peacock),
   "highlight-ink": same(palette.midnight),
-  "highlight-soft": same("#0F4157"),
   "highlight-deep": same(palette.deepPeacock),
   "highlight-deep-ink": same(palette.pearl),
 
@@ -94,16 +92,6 @@ export const colors = {
   track: same(palette.nightCard),
   "track-active": same(palette.peacock),
   "track-active-ink": same(palette.midnight),
-
-  // Status treatments (the word in the chip carries the meaning, never the colour alone)
-  success: same(palette.peacock),
-  "success-soft": same("#0F4157"),
-  warning: same(palette.gold),
-  "warning-soft": same("#36373E"),
-  danger: same(palette.gold),
-  "danger-soft": same("#36373E"),
-  info: same(palette.pearl),
-  "info-soft": same("#1D2440"),
 
   // Internal figures: staff screens only, always dashed
   internal: same("#2B2A33"),
@@ -132,9 +120,6 @@ export const textColors = ["primary", "body", "muted", "accent", "alert"] as con
 /** Neutral surfaces text is placed on. */
 export const surfaceColors = ["surface", "surface-elevated", "surface-inset"] as const;
 
-/** The colours that carry a status treatment (see `contrastPairs`). */
-export const statusColors = ["brand", "success", "warning", "danger", "info"] as const;
-
 /** WCAG AA for body text. */
 export const MIN_TEXT_CONTRAST = 4.5;
 
@@ -144,6 +129,8 @@ export interface ContrastPair {
   /** Defaults to MIN_TEXT_CONTRAST; anything lower is an exception and must say why. */
   readonly min?: number;
   readonly use: string;
+  /** Drawn on the night ground only: inside a coloured card this colour is a fill. */
+  readonly nightOnly?: true;
 }
 
 /** The overrides a coloured surface puts on the tokens inside it. */
@@ -167,7 +154,6 @@ function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
     subtle: ink,
     strong: ink,
     focus: ink,
-    info: ink,
     brand: ink,
     "brand-ink": onInk,
   };
@@ -198,8 +184,6 @@ export const surfaceScopes = {
     track: palette.pearlShade,
     "track-active": palette.midnight,
     "track-active-ink": palette.pearl,
-    success: palette.deepPeacock,
-    info: palette.midnight,
     internal: "#FBF1D3",
     "internal-edge": "#9A7420",
     "internal-ink": "#7A5A12",
@@ -239,40 +223,20 @@ export const contrastPairs: readonly ContrastPair[] = [
   { text: "field-ink", on: "field", use: "what was typed in a field" },
   { text: "field-muted", on: "field", use: "a field's placeholder, icon and prefix" },
   { text: "brand-ink", on: "brand", use: "the main button, needs-you chip" },
-  { text: "brand", on: "surface", use: "gold text and the wordmark, on night only" },
+  { text: "brand", on: "surface", use: "gold text and the wordmark", nightOnly: true },
   { text: "highlight-ink", on: "highlight", use: "active tab and segment, mark-done button" },
-  { text: "highlight-ink", on: "success", use: "verified chip" },
   { text: "highlight-deep-ink", on: "highlight-deep", use: "settled chip: Holds 420, Approved" },
   { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
   { text: "quiet-ink", on: "quiet", use: "old or closed chip: Old rate, 14 Jun" },
   { text: "primary", on: "track", use: "a choice not made in a segmented control" },
   { text: "track-active-ink", on: "track-active", use: "the choice made in a segmented control" },
   { text: "surface", on: "primary", use: "a filter chip that is on" },
-  { text: "primary", on: "highlight-soft", use: "pearl text on peacock glass" },
-  { text: "body", on: "highlight-soft", use: "body text on peacock glass" },
-  { text: "primary", on: "brand-soft", use: "pearl text on gold glass" },
-  { text: "body", on: "brand-soft", use: "body text on gold glass" },
-  { text: "info", on: "surface", use: "outline chip: Indicative, Submitted" },
-  { text: "warning", on: "warning-soft", use: "waiting chip in Peacock Night's treatment" },
-  { text: "brand-ink", on: "danger", use: "needs-you chip: Needs approval" },
-  { text: "muted", on: "info-soft", use: "inactive chip: Stale" },
   { text: "primary", on: "internal", use: "a figure only the team sees" },
   { text: "internal-ink", on: "internal", use: "the internal panel's label" },
   { text: "function-mehendi-ink", on: "function-mehendi", use: "text on Mehendi" },
   { text: "function-haldi-ink", on: "function-haldi", use: "text on Haldi" },
   { text: "function-sangeet-ink", on: "function-sangeet", use: "text on Sangeet" },
   { text: "function-wedding-ink", on: "function-wedding", use: "text on Wedding" },
-];
-
-/** Pairs a scope never draws: `brand` is a fill there, and the glass treatments stay on night. */
-export const nightOnlyPairs: readonly string[] = [
-  "brand on surface",
-  "warning on warning-soft",
-  "primary on highlight-soft",
-  "body on highlight-soft",
-  "primary on brand-soft",
-  "body on brand-soft",
-  "muted on info-soft",
 ];
 
 /** On a coloured card the card itself, its rows, buttons and chips are drawn, never a field. */

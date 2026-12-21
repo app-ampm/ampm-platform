@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import { flatTintStyles, focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { flatTintStyles, focusRingStyles } from "../../lib/surface-styles";
 
 const PRESSABLE = cn(
   "min-h-touch web:cursor-pointer web:transition-colors web:duration-base web:motion-reduce:transition-none",

@@ -127,7 +127,7 @@ describe("@ampm/ui/styles", () => {
         "lib/cn.ts",
         "lib/variants.ts",
         "components/button/button.styles.ts",
-        "components/glass-panel/glass-panel.styles.ts",
+        "lib/surface-styles.ts",
         "components/text/text.styles.ts",
       ]),
     );
@@ -152,7 +152,6 @@ describe("@ampm/ui/styles", () => {
     expect(Object.keys(styles)).toEqual(
       expect.arrayContaining([
         "textStyles",
-        "glassStyles",
         "focusRingStyles",
         "buttonStyles",
         "buttonLabelStyles",

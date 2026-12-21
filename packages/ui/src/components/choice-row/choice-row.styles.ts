@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 
 /**
  * A choice already made, waiting to be changed: what it is over what was chosen, behind an icon.

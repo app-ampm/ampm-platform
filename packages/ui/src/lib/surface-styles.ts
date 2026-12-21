@@ -1,0 +1,30 @@
+/**
+ * Internal-only figures (cost, margin, internal notes): dashed gold, on night or on paper. Staff screens
+ * only; a client screen never renders one (security.md: internal amounts never reach a client).
+ *
+ *   <div className={cn(internalPanelStyles, "rounded-lg p-4")}>…</div>
+ */
+export const internalPanelStyles =
+  "border-1.5 border-dashed border-internal-edge bg-internal text-primary";
+
+/**
+ * A row or an inner card: one step further in than the card it sits in.
+ *
+ *   <View className={cn(flatTintStyles, "rounded-lg px-4 py-3")}>…</View>
+ */
+export const flatTintStyles = "bg-surface-inset";
+
+/**
+ * Every focusable control on the web: a 3px ring, 2 away, midnight on paper and gold on night
+ * (`shadow-halo` reads the scope's own colours), and no browser outline.
+ *
+ *   <Pressable className={cn("rounded-full", focusRingStyles)}>…</Pressable>
+ */
+export const focusRingStyles = "web:focus-visible:shadow-halo web:focus-visible:outline-none";
+
+/**
+ * The same focus ring on a part inside a focusable `group` (the box of a checkbox row, the track of a
+ * switch, the pill inside a segment's or a chip's 44px target): the part shows the ring while its
+ * pressable ancestor has keyboard focus. That ancestor takes `group web:outline-none`.
+ */
+export const groupFocusRingStyles = "web:group-focus-visible:shadow-halo";

@@ -1,5 +1,5 @@
 import { variants } from "../../lib/variants";
-import { internalPanelStyles } from "../glass-panel/glass-panel.styles";
+import { internalPanelStyles } from "../../lib/surface-styles";
 
 /**
  * The internal-only panel (cost and margin, internal notes): a dashed edge on its own fill, on night or

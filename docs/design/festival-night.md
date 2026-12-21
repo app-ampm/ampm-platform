@@ -2,7 +2,7 @@
 
 Festival Night is Peacock Night turned up. The four approved colours stay. They now fill whole cards instead of tinting glass, four wedding colours join them, and headlines move to a typeface with some weight.
 
-**Status:** designed, not yet approved by AMPM. The approvals needed are in [BUILD-PLAN.md](../../reference_docs/design/festival-night/BUILD-PLAN.md#before-you-start-ampm-says-yes).
+**Status:** built (D-259), waiting for AMPM's approval before it goes live. The approvals needed are in [BUILD-PLAN.md](../../reference_docs/design/festival-night/BUILD-PLAN.md#before-you-start-ampm-says-yes). The guide it replaces is in [archive/peacock-night.md](archive/peacock-night.md).
 
 **What wins when two sources disagree:** the token files, then this document, then the boards. The boards were drawn by hand, so their sizes wander by a pixel or two. The known differences are [listed at the end](#9-where-a-board-and-this-document-differ).
 
@@ -68,14 +68,9 @@ Components keep writing `text-primary` and `text-muted`. They never ask which ca
 
 Always pair the scope with `bg-surface` on the same element. Checked in this repository: the scopes work through NativeWind's native runtime, on the same element, nested, and undone by `on-night`. The proof is [code/surface-scope.proof.test.tsx](../../reference_docs/design/festival-night/code/surface-scope.proof.test.tsx). They have not been seen on a real phone yet.
 
-**A colour read in JavaScript does not follow a scope.** `Icon`, the button's spinner, and the placeholder and cursor colours in `Input` and `ChatComposer` read `colors[…]` today, so they would stay pearl on paper. Give them their colour through a class instead:
+**A colour read in JavaScript does not follow a scope.** `colors[…]` stays pearl on paper, so icons, spinners, placeholders and cursors take their colour through a class (`<Icon name="check" className="text-primary" />`).
 
-```tsx
-cssInterop(Glyph, { className: { target: false, nativeStyleToProp: { color: true } } });
-// then <Glyph className="text-primary" size={20} />
-```
-
-The proof test covers this too.
+**Tints.** A colour takes an opacity step from `packages/tokens/src/opacity.ts` (`bg-primary/8`, `text-primary/45`); any other `/n` makes no CSS. After ESLint, `packages/ui`, `apps/mobile` and `apps/web` run the class audit (`packages/config/tailwind/class-audit.mjs`), which fails on a class that is not generated on the web or on native: a typo, a retired token, a missing step.
 
 ### Which card for what
 
@@ -111,11 +106,10 @@ Rough share of a screen: night 55%, paper 30%, colour 15%. If a screen is all ni
 | `caption`, chips | 13, weight 700 | 13 to 14, weight 700 | Manrope |
 | Tab labels | 12, weight 600, 800 when active | n/a | Manrope |
 
-- **Nothing smaller than 13**, except tab labels and count badges at 12. Today's 10 and 11 sizes go.
-- **No small capitals.** The tracked uppercase labels (`eyebrow`: "NEW LEADS", "HOTEL DISCOVERY") become sentence case, 14, weight 600, muted. Dates too: "12–14 Feb 2027", not "12–14 FEB 2027".
+- **Nothing smaller than 13**, except tab labels and count badges at 12.
+- **No small capitals.** A label over a title (`eyebrow`) is sentence case, 14, weight 600, muted. Dates too: "12–14 Feb 2027", not "12–14 FEB 2027".
 - Data keeps `tabular-nums`.
 - In a price at headline size, set the ₹ in Manrope 700 at 0.8 of the size. Rozha One's own ₹ is too heavy beside the figures.
-- Expo loads Rozha One already. Step 1 moves it to `display`.
 
 ## 3. Shape, space and depth
 
@@ -152,41 +146,63 @@ The 31 illustrations in [art/](../../reference_docs/design/festival-night/art/) 
 
 Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/Guide-Parts.jpg) beside this table.
 
-| Component | What changes |
+| Component | What it is |
 |---|---|
-| `Card` | Tones become `night` (default, replaces `glass`), `paper`, `gold`, `peacock`, `mehendi`, `haldi`, `sangeet`, `wedding`, `flat`, `internal`. Each coloured tone is its scope plus `bg-surface`. `flat` is `bg-surface-inset`. The `blur` prop goes |
-| `GlassPanel` | Draws solid fills: `base` night card, `peacock` deep peacock, `gold` gold. Keep the export until step 12, so screens move one at a time |
+| `Card` | Tones: `night` (default), `paper`, `gold`, `peacock`, `mehendi`, `haldi`, `sangeet`, `wedding`, `flat`, `internal`. Each coloured tone is its scope plus `bg-surface`. `flat` is `bg-surface-inset` |
 | `Text` | Variants and sizes from section 2. New tones `accent` (links, the emphasised word: gold on night, deep peacock on paper) and `alert` (late, refused, wrong). `tone="brand"` becomes `accent`, because gold text can't be read on paper |
-| `Button` | 52 tall (`sm` 44), 20 sideways, Manrope 700 at 16. `primary` `bg-brand text-brand-ink`. `secondary` transparent with a 1.5px `border-strong`. `highlight` (mark done, approve) `bg-highlight-deep`, pearl text, a tick. `ghost` text only. 60 and up on the live console |
+| `Button` | 52 tall (`sm` 44), 20 sideways, Manrope 700 at 16. `primary` `bg-brand text-brand-ink`. `secondary` transparent with a 1.5px `border-strong`. `highlight` (mark done, approve) `bg-highlight-deep`, pearl text, a tick. `ghost` text only, `link` underlined. `ink` is midnight on paper, for a second action beside the gold one; `here` is peacock, for where you are; `night` and `paper` draw a solid button in that card's colour. 60 and up on the live console |
 | Disabled `Button` | A dashed 2px `border-field-edge` and muted text **that says what would open it**: "Go live opens at 10 of 10" |
 | `StatusChip` | 28 tall, 12 sideways, 13 weight 700, **always an icon and a word**. Treatments in section 6 |
 | `Badge` | Gold with midnight figures. On the active rail or nav item, midnight with gold figures |
-| `Input`, `Select`, `DateRangeField` | On paper: `bg-field`, 1.5px `border-field-edge`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box on night stays a pill: `bg-surface-elevated`, no border |
+| `Input`, `Select`, `DateInput`, `DateRangeField` | Cream `bg-field` on every ground, 1.5px `border-field-line`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box stays a pill: `look="search"`. `look="bar"` and `look="row"` stand inside a filter bar or a table row |
 | Field error | An icon and one line under the field that names the fix, in `text-alert`. The border turns `border-alert`. What was typed stays |
 | Focus | A 3px ring, 2 away. **Midnight on paper and on light colours, gold on night** (`border-focus` does this by itself) |
 | `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong` |
 | `Toggle` | 52 × 32. On: `bg-highlight-deep`. Off: `bg-field-edge`. Pearl knob (`bg-highlight-deep-ink`) |
-| `SegmentedControl` | On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text |
-| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted |
+| `SegmentedControl` | `variant` is `pill` (default, a track), `tabs` (no track, the active one pearl) or `nav` (the pages of an area, where only the one you are on has a fill). On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text |
+| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted. That is `kind="view"`; `kind="filter"`, for several on at once, turns peacock with a tick, and `of` gives a function's filter its own colour |
 | `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned |
 | `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table, each internal figure sits in its own small dashed box |
-| `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill. At most five tabs |
+| `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill, which doesn't slide between tabs. At most five tabs |
 | `NavRail` | 268 wide, night card, edge to edge, no gap around it. Items 46 tall. The active item is a peacock pill; its sub-pages list under it |
 | Client top navigation | A night-card pill in the middle with icons, the wordmark left, chat and the avatar right |
-| `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge |
+| `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
 | `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone" |
 | `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
 | `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners |
-| `PhotoPlaceholder` | Draws an illustration by `scene`. The stripes go |
-| `GlowBackdrop` | Draws nothing, then goes in step 12 |
-| `Avatar` | 42 to 48. Gold, or `bg-highlight` with `text-highlight-ink` |
+| `PhotoPlaceholder` | Draws an illustration by `scene` |
+| `Avatar` | 42 to 48, `2xl` on a person's own page. Gold, `highlight` (peacock) for a client, `ink` (midnight) on a gold card |
 | **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
 | **New: `Garland`** | Section 4 |
 | **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name |
+| **New: `Artwork`** | One of the drawings, by scene. `sceneFor(destination, key)` picks it, so one hotel always has one drawing |
+| **New: `FactList`** | A label at the left, its fact at the right, ruled rows |
+| **New: `ChoiceRow`** | One answer among a few, as a row to tap |
+| `Screen` | `edges="bleed"` lets a page open on a picture; `footerTone` is `night`, `cream` or `paper` (a card to write on) |
+| `ChatComposer` | `look`: `bar` (client chat), `pill` (inside a card), `paper` (the team on a phone), `desk` (the team at a desk, two lines with tools and a named Send) |
+| `ListItem` | `tone`: `night` or `paper` for a card of its own, `flat` or `plain` inside one |
+
+Parts the apps' screens share, in `apps/mobile/src/components`: `Panel` (a card with its heading and one thing at the right), `FactRows` (label and fact, `isStacked` in a narrow column), `ActionBanner` (the gold card with its one button), `ArchLinkCard`, `SearchField`, `ContactButtons`, `BackLink`, `PicturePage` (a page beside a drawing), `HotelPhoto`. `useWindowClass()` says which layout a screen takes, and `KeepState` (`src/lib/kept-state.tsx`) keeps what is half typed when a phone turns.
 
 The website uses the same recipes through `@ampm/ui/styles`, so every recipe stays plain classes.
+
+### The website's form fields (`packages/web-forms`)
+
+The site's forms (the contact form, the hotel information form) are plain DOM fields on the same recipes (D-175, D-190 §5). Open [Hotel-3-Section](../../reference_docs/design/festival-night/screens/pictures/Hotel-3-Section.jpg) beside this table. The hotel's form is a midnight bar over a pearl page (`on-paper`), with its sections, questions and answers on cream cards; how each field behaves is unchanged from before the redesign.
+
+| Pattern | What it is |
+|---|---|
+| Every field | The label at 15 weight 700, then the cream box of `Input`, then one line: the help, or the error with its icon in `text-alert` |
+| `NumberUnitField` | One box: the number as typed, a rule, then a native list of units (sq ft, m²) with its own name. Both carry the field's error or help |
+| `ChoiceSegments` | `look="solid"` is one track (the request switch), `soft` separate pills (Yes, No, Depends), `outline` pills with a border on a public page. `clearLabel` adds a ghost "Clear" once answered, which puts focus on the first pill. `description` says between the question and the pills what each answer means; such a question is never answered beforehand |
+| `RepeatableFieldsets` | One card for each row, named by its legend, which the row's own name renames, with a small picture before it where the row has one (`renderMark`). "Remove" is named after the row; "Add" gives way to a quiet line at the cap. Focus goes into a new row's first field, or after a removal onto the row that took its place, and a polite region says what was removed |
+| `ChipGroupField` | `FilterChip` pills for several answers, 44 to press, in a named group; Other is last and opens a field for its words. A chosen value the list no longer has stays as a chip until it is unticked |
+| `ReadOnlyFields` | Makes the fields inside read-only together: the words stay selectable, while lists, ticks and chips are switched off and Clear, Add and Remove are not offered. What was typed and not saved stays, to copy into a correction |
+| `FileSlotField`, `FileItem` | An upload question: what it takes, its files, then "Choose files". A file is a row with its picture or name, its size, a `StatusChip` saying where it stands and a deep peacock bar while it is sent; a refusal gives its reason in `text-alert` and offers Try again only where that may help |
+
+A section says when it was last saved in a polite line at its foot. A colleague's newer save shows a gold callout with "Keep mine" and "Take theirs"; a form that is with AMPM shows its answers to read, under a callout that says so.
 
 ## 6. Status
 
@@ -242,6 +258,8 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), plain muted figures otherwise.
 - **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
 - **Client top navigation:** Home, Hotels, Wedding, Approvals, Requests, with chat at the right. "More" stays until the requests module exists.
+- **Settings** holds the admin console's pages, with a list of them at the left at a desk.
+- **The inbox** opens on who waits (`waiting`), longest wait first; the other views are the person's own, no owner, everyone and closed.
 - **A locked tab opens a page** that shows what's inside and who to ask (App-WeddingLocked). It is never just greyed out.
 
 ### Words
@@ -250,6 +268,8 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Titles say what is true, not what the page is called: "Seven to answer", not "Hotel enquiries queue".
 - A button says what will happen: "Send version 1 to Ananya", not "Submit".
 - An error names the fix and what was kept.
+- To a client it is an "enquiry" and a "saved hotel", never a request or a shortlist.
+- Commas, not middots; no arrows typed in the words. A day close by has no year: "Until 9 Jan".
 - Copy defaults live in `packages/ui/src/copy.ts`.
 
 ### Rules that don't move
@@ -257,6 +277,8 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - A client screen never shows a cost, a margin or an internal note, and the server never sends one. This design changes nothing in the API or the permission matrix.
 - Never colour alone: a word is always there.
 - Touch targets are at least 44.
+- Large text is never cut. Once the phone's text is at an accessibility size (`useLargeText()`), a row's words run on, a button's label takes a second line, and what stands beside a title or a name goes under it.
+- On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this.
 - Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
 
 ## 9. Where a board and this document differ
@@ -271,5 +293,27 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Avatars and "Quiet for 6 days" in a light peacock, `#5CC2B4` | `bg-highlight` for the avatar, `text-alert` for the words | No token for it, and a quiet lead needs someone |
 | Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/45` | The nearest token |
 | Names, hotels, prices, dates, counts | From the API | All sample data. The quote slot on Web-Home is a marked gap for a real family's words |
+| "It's free", "Kabir will be told", "Search anything", a note to the team inside a chat, files in chat, and other details the API has no field for | Left out, listed in the pull request | A screen shows only what is true |
 | Privacy and terms wording | AMPM's own text | The boards show layout only |
 | A chat reply promised within 30 minutes, an enquiry within 24 hours, a deposit due in 7 days and refundable for 21, 12-hour shifts | Whatever AMPM confirms, from configuration | Assumed, to draw the screens |
+
+## 10. Layout and building a screen
+
+| Window | The team | A client in a browser | Which hook |
+|---|---|---|---|
+| Under 768 | Docked `TabBar`, one column | Docked `TabBar`, one column | |
+| 768 to 1023 | `NavRail` folded to icons | Top navigation, columns where two fit | `isWide` |
+| 1024 to 1199 | `NavRail` folded, the desktop boards | The desktop boards | `isDesktop` |
+| 1200 and up | `NavRail` open, 268 | The desktop boards, 1440 at most | `isRailExpanded` |
+
+- Every screen is a `Screen` with a `ScreenHeader`. `width="wide"` is a page, `"split"` a page in columns, `"content"` (768) one form or one reading column. The screen takes its side gaps from the navigation around it.
+- Panels stand side by side through `Columns`, `Grid`, `SplitPane` and `MasterDetail`, never a screen's own `lg:flex-row`.
+- The rail and the tabs show only the areas the person's role grants. The server still refuses the rest.
+
+Building one:
+
+1. Find its board in [SCREENS.md](../../reference_docs/design/festival-night/SCREENS.md) and read the exact values from the HTML.
+2. Compose the parts in section 5. A variant before a component; a token before a value.
+3. One gold action. Paper for what is read or decided on, night for the rest.
+4. Loading, empty, error and offline, with the shared parts; targets of 44; a visible focus ring.
+5. Check it at 390, 768, 1024 and 1440 against the board, with the text at 200%, and on a phone at its largest ordinary and an accessibility text size.

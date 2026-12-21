@@ -34,15 +34,13 @@ export type {
   TextWeight,
 } from "./components/text/text.styles";
 
-// Panel fills, inner rows, the internal panel and the focus ring.
+// Inner rows, the internal panel and the focus ring.
 export {
   flatTintStyles,
   focusRingStyles,
-  glassStyles,
   groupFocusRingStyles,
   internalPanelStyles,
-} from "./components/glass-panel/glass-panel.styles";
-export type { GlassRecipeName, GlassStyleProps } from "./components/glass-panel/glass-panel.styles";
+} from "./lib/surface-styles";
 export { dividerStyles } from "./components/layout/layout.styles";
 export type { DividerOrientation } from "./components/layout/layout.styles";
 

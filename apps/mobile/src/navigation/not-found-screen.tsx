@@ -5,7 +5,7 @@ import { EmptyState, Screen, ScreenHeader } from "@ampm/ui";
 /** The not-found screen's words, kept together until the app's i18n replaces them. */
 export const NOT_FOUND_COPY = {
   title: "Page not found",
-  stateTitle: "This page isn't here",
+  stateTitle: "This page isn’t here",
   description: "The link may be out of date, or the page may have moved.",
   home: "Go to home",
 } as const;

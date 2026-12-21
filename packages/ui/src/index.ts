@@ -8,6 +8,12 @@
 export { cn } from "./lib/cn";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";
+export {
+  flatTintStyles,
+  focusRingStyles,
+  groupFocusRingStyles,
+  internalPanelStyles,
+} from "./lib/surface-styles";
 export { isHiddenFromVoiceOver } from "./lib/accessibility-hidden";
 export type { VoiceOverHiding } from "./lib/accessibility-hidden";
 export type { VariantProps } from "./lib/variants";
@@ -32,9 +38,8 @@ export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-ann
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";
 export { uiCopy } from "./copy";
 
-// Foundations: type, panel fills, icons, layout.
+// Foundations: type, inner rows and the focus ring, icons, layout.
 export * from "./components/text";
-export * from "./components/glass-panel";
 export * from "./components/icon";
 export * from "./components/layout";
 

@@ -12,7 +12,6 @@ export {
   contrastPairs,
   textColors,
   surfaceColors,
-  statusColors,
   MIN_TEXT_CONTRAST,
 } from "./colors";
 export type {
@@ -34,8 +33,6 @@ export {
   webFontVariables,
 } from "./typography";
 export { shadows } from "./shadows";
-export { glass, glow, backdropBlur, backdropSaturate, backgroundImage, nativeBlur } from "./glass";
-export type { GlassRecipe, GlowTone } from "./glass";
 export { opacity } from "./opacity";
 export { duration, easing, motionMs, motionBezier } from "./motion";
 export { breakpoints } from "./breakpoints";

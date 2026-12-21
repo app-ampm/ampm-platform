@@ -99,9 +99,7 @@ export const fontWeight = {
   extrabold: "800",
 } as const;
 
-/** `tracking-*` for uppercase labels and the wordmark (Tailwind's own steps stay available). */
+/** `tracking-wordmark`, for the wordmark alone (Tailwind's own steps stay available). */
 export const letterSpacing = {
-  label: "0.16em",
-  eyebrow: "0.22em",
   wordmark: "0.1em",
 } as const;

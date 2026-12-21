@@ -16,7 +16,6 @@ import { stories as filterChip } from "../components/filter-chip/filter-chip.sto
 import { stories as factList } from "../components/fact-list/fact-list.stories";
 import { stories as functionMark } from "../components/function-mark/function-mark.stories";
 import { stories as garland } from "../components/garland/garland.stories";
-import { stories as glass } from "../components/glass-panel/glass-panel.stories";
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
 import { stories as video } from "../components/video/video.stories";
@@ -59,7 +58,6 @@ import { stories as tokens } from "./tokens.stories";
 export const allStories: readonly StoryModule[] = [
   tokens,
   text,
-  glass,
   icon,
   layout,
   button,

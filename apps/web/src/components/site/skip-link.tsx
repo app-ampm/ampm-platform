@@ -7,7 +7,7 @@ export const MAIN_ID = "main";
 
 /**
  * "Skip to content": the first stop for the keyboard, hidden until it has focus, so a keyboard user
- * can pass the top bar. It shows as a glass pill in the top-left corner.
+ * can pass the top bar. It shows as a pill in the top-left corner.
  */
 export function SkipLink() {
   return (

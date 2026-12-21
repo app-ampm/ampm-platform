@@ -1,16 +1,16 @@
 # Peacock Night: the AMPM design system
 
-> **Replaced on 21 December 2026 by [Festival Night](festival-night.md).** Sections 6 (behaviour), 7 (layout)
-> and 9 (screens) still hold for a screen until it moves; the colours, type, glass and glow do not.
+> **Archived. Replaced on 21 December 2026 by [Festival Night](../festival-night.md) (D-259).** Kept as the
+> history of how the first design system was built; nothing here is a rule any more.
 
 **Status:** adopted 7 November 2026. Peacock Night is the approved visual system for every AMPM surface:
 the public website, hotel discovery, the client portal and app, the admin workspace, the team app and the
 guest RSVP pages. This guide is how the codebase implements it; read it before building any screen.
 
-- **Source of truth for the look:** the handoff in [`reference_docs/design/peacock-night/`](../../reference_docs/design/peacock-night/README.md).
+- **Source of truth for the look:** the handoff in [`reference_docs/design/peacock-night/`](../../../reference_docs/design/peacock-night/README.md).
   Open `designs/AMPM Index.dc.html` in a browser (serve the folder over HTTP; the boards need
   `support.js`). Every artboard carries a badge (W1, D3, T7…) and its wireframe code (PUB, AUTH, DM, CP,
-  TW, GR in [`docs/wireframes.md`](../wireframes.md)). The mocks are high fidelity: colours, type, spacing,
+  TW, GR in [`docs/wireframes.md`](../../wireframes.md)). The mocks are high fidelity: colours, type, spacing,
   radii, glass, copy and layout are final; photos and sample data are placeholders.
 - **Source of truth for values:** `packages/tokens` (the only place theme values live). The mocks were
   drawn by hand, so their alpha values wander (0.42, 0.55, 0.6…); the tokens quantise them to the

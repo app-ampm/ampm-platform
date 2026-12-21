@@ -2,7 +2,7 @@ import { createRef, type ComponentRef } from "react";
 import { type Pressable } from "react-native";
 
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { focusRingStyles } from "../glass-panel";
+import { focusRingStyles } from "../../lib/surface-styles";
 import { TextAction } from "./text-action";
 
 describe("TextAction", () => {

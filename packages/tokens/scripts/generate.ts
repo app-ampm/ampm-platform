@@ -17,14 +17,12 @@ import {
   colors,
   colourScopeSurfaces,
   contrastPairs,
-  nightOnlyPairs,
   surfaceScopes,
   type ColorName,
   type Hex,
   type SurfaceScope,
   type SurfaceScopeName,
 } from "../src/colors.ts";
-import { backdropBlur, backdropSaturate, backgroundImage } from "../src/glass.ts";
 import { layers } from "../src/layers.ts";
 import { duration, easing } from "../src/motion.ts";
 import { opacity } from "../src/opacity.ts";
@@ -71,9 +69,7 @@ export function scopePairs(): MeasuredPair[] {
       const value = (name: ColorName): Hex => overrides[name] ?? colors[name].dark;
       const isColour = scope !== "on-paper" && scope !== "on-night";
       return contrastPairs
-        .filter(
-          (pair) => scope === "on-night" || !nightOnlyPairs.includes(`${pair.text} on ${pair.on}`),
-        )
+        .filter((pair) => scope === "on-night" || !pair.nightOnly)
         .filter((pair) => !isColour || colourScopeSurfaces.includes(pair.on))
         .map((pair) => ({
           scope,
@@ -205,9 +201,6 @@ function theme(families: Record<string, readonly string[]>) {
       minWidth: sizes,
       maxWidth: sizes,
       letterSpacing,
-      backdropBlur,
-      backdropSaturate,
-      backgroundImage,
     },
   };
 }

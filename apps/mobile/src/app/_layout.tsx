@@ -71,7 +71,7 @@ export default function RootLayout() {
       getAccessToken={getAccessToken}
       deviceIds={DEVICE_IDS}
     >
-      {/* Peacock Night is dark only: light status-bar content over the midnight canvas. */}
+      {/* Festival Night is dark only: light status-bar content over the midnight canvas. */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
         <ToastProvider>

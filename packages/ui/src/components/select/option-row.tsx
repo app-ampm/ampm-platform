@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
-import { focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 import { Icon } from "../icon";
 import { Text } from "../text";
 

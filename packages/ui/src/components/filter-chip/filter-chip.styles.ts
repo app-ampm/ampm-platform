@@ -1,6 +1,6 @@
 import { variants, type VariantProps } from "../../lib/variants";
 import type { WeddingFunction } from "../function-mark/function-mark.styles";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 
 /**
  * The choice pills over a list (docs/design/festival-night.md §5). Two kinds:

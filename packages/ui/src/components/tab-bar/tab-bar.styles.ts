@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles } from "../../lib/surface-styles";
 
 /**
  * The phone's tab bar (docs/design/festival-night.md §5): a night card docked along the bottom, 26 round

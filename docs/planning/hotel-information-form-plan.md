@@ -1184,7 +1184,7 @@ Hotel-driven moves are written as System movers, because the transitions generat
 
 ## 8. Screens
 
-There are no mock artboards for these. Build them from the Peacock Night kit, add the new patterns to `docs/design/peacock-night.md` (repeatable fieldsets, file chips with scan states, save status, merge rows), and check each at 390, 768 and 1440 wide.
+There are no mock artboards for these. Build them from the Peacock Night kit, add the new patterns to `docs/design/peacock-night.md` (now `festival-night.md`) (repeatable fieldsets, file chips with scan states, save status, merge rows), and check each at 390, 768 and 1440 wide.
 
 | Screen | App and route | Purpose |
 | --- | --- | --- |

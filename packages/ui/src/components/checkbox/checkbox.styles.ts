@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import { groupFocusRingStyles } from "../glass-panel/glass-panel.styles";
+import { groupFocusRingStyles } from "../../lib/surface-styles";
 
 /**
  * The whole row is the pressable, at least 44 tall: the box, then the label and description. The

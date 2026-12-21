@@ -32,7 +32,7 @@ describe("@ampm/ui index", () => {
     expect(missing).toEqual([]);
   });
 
-  it("exports the Peacock Night kit screens are built from", () => {
+  it("exports the kit screens are built from", () => {
     const kit = [ui.Screen, ui.ScreenHeader, ui.TabBar, ui.NavRail, ui.Card];
     const forms = [ui.Input, ui.OtpInput, ui.Toggle, ui.Checkbox, ui.SegmentedControl];
     const status = [ui.StatusChip, ui.Badge, ui.FilterChip, ui.ProgressBar, ui.Stepper];

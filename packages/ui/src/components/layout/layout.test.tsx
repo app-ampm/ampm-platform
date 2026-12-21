@@ -24,7 +24,7 @@ describe("layout", () => {
     expect(screen.getByText("b")).toBeOnTheScreen();
   });
 
-  it("takes Peacock Night's half steps as gaps and spacers", async () => {
+  it("takes the scale's half steps as gaps and spacers", async () => {
     await renderWithProviders(
       <Stack gap={4.5} testID="stack">
         <Row gap={2.5} testID="row">
