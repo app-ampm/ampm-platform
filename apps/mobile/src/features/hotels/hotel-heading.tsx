@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import type { HotelDetailView } from "@ampm/core";
+import { starsLabel, type HotelDetailView } from "@ampm/core";
 import { Row, Stack, Text } from "@ampm/ui";
 
-import { destinationLabel, starLabel } from "./hotels.format";
+import { destinationLabel } from "./hotels.format";
 
 export interface HotelHeadingProps {
   readonly hotel: HotelDetailView;
@@ -15,7 +15,7 @@ export interface HotelHeadingProps {
 export function HotelHeading({ hotel, trailing }: HotelHeadingProps) {
   const where = [
     destinationLabel(hotel.destination),
-    hotel.starCategory ? starLabel(hotel.starCategory) : null,
+    hotel.starCategory ? starsLabel(hotel.starCategory) : null,
   ].filter(Boolean);
   return (
     <Row gap={4} align="center" testID="hotel-heading">

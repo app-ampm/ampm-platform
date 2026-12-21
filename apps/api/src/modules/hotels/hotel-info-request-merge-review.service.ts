@@ -1,8 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  fillOurs,
+  planMerge,
   type HotelChannelConfirmRequest,
   type HotelMergePreview,
+  type HotelReviewDraft,
   type HotelReviewDraftRequest,
 } from "@ampm/core";
 
@@ -71,16 +74,21 @@ export class HotelInfoRequestMergeReviewService {
     return toPreview(row, await this.planner.load(row));
   }
 
-  /** `PUT …/:id/review-draft`: the whole draft, over the version it was read at (else 409). */
+  /**
+   * `PUT …/:id/review-draft`: the whole draft, over the version it was read at (else 409). It is stored
+   * with AMPM's side of every item as the caller saw it, or as this answer shows it where they left it
+   * out, so a colleague's later edit is asked about and never written over (D-271).
+   */
   async saveDraft(
     id: string,
     body: HotelReviewDraftRequest,
     principal: Principal,
   ): Promise<HotelMergePreview> {
     const row = await this.inReview(id, principal);
+    const draft = await this.withOursNow(row, body.draft);
     await this.requests.transaction(async (tx) => {
       const actorId = staffId(principal);
-      const written = await this.merges.saveDraft(id, body.baseVersion, body.draft, actorId, tx);
+      const written = await this.merges.saveDraft(id, body.baseVersion, draft, actorId, tx);
       if (written !== 1) throw errors.conflict(DRAFT_MOVED);
       const decided = Object.keys(body.draft.decisions).length;
       const after = { reviewVersion: body.baseVersion + 1, decided, verify: body.draft.verify };
@@ -129,6 +137,12 @@ export class HotelInfoRequestMergeReviewService {
       await this.journal.record(id, { action: "update", after: { channelConfirmed: detail } }, tx);
     });
     return this.preview(id, principal);
+  }
+
+  /** The draft with AMPM's side of each item it does not name, as the catalogue holds it now. */
+  private async withOursNow(row: RequestRow, draft: HotelReviewDraft): Promise<HotelReviewDraft> {
+    const { input } = await this.planner.load(row);
+    return fillOurs(draft, planMerge({ ...input, draft }).items);
   }
 
   /** The request, readable in full by the caller and in review. */

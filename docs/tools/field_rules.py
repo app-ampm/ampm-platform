@@ -353,6 +353,8 @@ TABLES["hotels"] = T(
     name=F(visibility="CLIENT; PUBLIC when public_showcase"),
     name_aliases_json=F(visibility="INTERNAL (name variants, D-178)",
                         validation="JSON array of up to 20 names, each up to 255 characters, none repeated ignoring case"),
+    star_category=F(validation="string, up to 255 characters; a plain rating as its number (5), any other category in "
+                               "its own words (5 star deluxe, Heritage) (D-270)"),
     postal_code=F(validation="up to 16 characters; when the destination's country is India, a PIN: 6 digits, "
                              "not starting with 0, spaces ignored"),
     description_client=F(required="Before status active"),

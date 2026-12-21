@@ -8,6 +8,8 @@ import { REQUEST_ID } from "./info-requests.test-utils";
  */
 
 export const MERGE_HASH = "a".repeat(64);
+/** AMPM's own side of an item, as the preview hashes it. */
+export const MERGE_OURS = "c".repeat(64);
 export const MERGE_HOTEL_ID = "018f0000-0000-7000-8000-0000000c3001";
 export const MERGE_CONTACT_ID = "018f0000-0000-7000-8000-0000000c3101";
 
@@ -22,6 +24,8 @@ export function mergeItemFixture(overrides: Partial<HotelMergeItem> = {}): Hotel
     current: "Udaipur",
     incoming: "Udaipur City",
     valueHash: MERGE_HASH,
+    currentHash: MERGE_OURS,
+    isMoved: false,
     isSame: false,
     isIdentity: false,
     isEditOnly: false,

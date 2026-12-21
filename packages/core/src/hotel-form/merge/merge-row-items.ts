@@ -20,6 +20,7 @@ import {
   venueRowValue,
   type MergeRowValue,
 } from "./merge-row-values";
+import { checkOurs, oursParts, type OursCheck } from "./merge-ours";
 import { textFlags } from "./merge-text-flags";
 import { liveDecision, type MergeInput, type MergeRow } from "./merge-types";
 
@@ -150,6 +151,18 @@ function decisionOf(
     : stored;
 }
 
+/** AMPM's side of a row: the one the decision or the exact match names, as it is now. */
+function oursCheckOf(
+  input: MergeInput,
+  kind: MergeRowKind,
+  key: string,
+  target: MergeRow | null,
+  stored: HotelMergeDecisionEntry | null,
+): OursCheck {
+  const ours = target === null ? null : { id: target.id, values: storedValueOf(target, kind) };
+  return checkOurs(input, key, ours, stored);
+}
+
 function rowItem(
   kind: MergeRowKind,
   source: RowSource,
@@ -160,14 +173,17 @@ function rowItem(
   const offer = offerOf(match, similarRows(liveRows, source.name), liveRows.length > 0);
   const key = `${kind}:${source.rowId}`;
   const valueHash = input.hash(canonicalJson({ key, incoming: source.value }));
-  const decision = decisionOf(key, valueHash, offer, liveRows, input);
-  const shown = rowTarget(decision, liveRows, offer.exact);
+  const live = decisionOf(key, valueHash, offer, liveRows, input);
+  const target = rowTarget(live, liveRows, offer.exact);
+  const ours = oursCheckOf(input, kind, key, target, live);
+  const shown = rowTarget(ours.decision, liveRows, offer.exact);
   const current = shown === null ? null : storedValueOf(shown, kind);
   const isSame =
-    offer.exact !== null && !decision?.rowId && changedColumns(source.value, current).length === 0;
+    offer.exact !== null &&
+    !ours.decision?.rowId &&
+    changedColumns(source.value, current).length === 0;
   const notes = source.value[ROW_DESCRIPTION];
   const flags = typeof notes === "string" ? textFlags(notes) : [];
-  const suggested = isSame ? null : suggestedOf(offer, flags.length > 0, match);
   const typeHint = kind === "venue" && source.value["venueType"] === undefined;
   return {
     ...ROW_ITEM,
@@ -180,9 +196,7 @@ function rowItem(
     isSame,
     flags,
     options: [...offer.options],
-    suggested,
-    decision,
-    resolved: isSame ? null : (decision?.decision ?? suggested),
+    ...oursParts(ours, isSame, suggestedOf(offer, flags.length > 0, match)),
     match: offer.by === null ? null : { by: offer.by, ids: offer.candidates.map((row) => row.id) },
     suggestedVenueType: typeHint ? suggestVenueType(source.name) : null,
   };

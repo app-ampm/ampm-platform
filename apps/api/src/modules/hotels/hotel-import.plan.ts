@@ -118,7 +118,7 @@ export type RowPlan =
       readonly row: HotelImportRow;
     };
 
-const NO_SLUG = "Give the hotel a web address (slug): its name has no letters or digits";
+const NO_SLUG = "Give the hotel a web address: its name has no letters or digits";
 const DELETED_HOTEL = "A deleted hotel used this web address; give this hotel another one";
 const DELETED_DESTINATION = "This destination was deleted; use another one";
 const NOTES_REFUSED = "You cannot change a hotel's internal rating or notes";
@@ -132,7 +132,7 @@ const DESTINATION_REFUSED =
   "This destination does not exist yet, and you cannot create destinations; add it under Destinations first";
 
 const movedByName = (destinationSlug: string): string =>
-  `A hotel with this name is filed under ${destinationSlug}; give this row its own slug, or that hotel's slug to move it`;
+  `A hotel with this name is filed under ${destinationSlug}; give this row a web address of its own, or that hotel's to move it`;
 
 /** The columns that do not fill a hotel column (the slug keys the row; the rest are not stored on it). */
 const NOT_STORED = new Set<HotelImportColumn>(["slug", "destinationName", "imageRef"]);

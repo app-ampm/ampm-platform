@@ -165,7 +165,7 @@ function LoadedReview({ request, preview, reload, onMerged }: LoadedProps) {
         saving={saver.saving}
         onDraft={(next) => saver.save(next)}
         onMerged={onMerged}
-        onStale={reload}
+        onStale={(isHotel) => (isHotel ? saver.save(preview.draft) : reload())}
       />
       <MergeEditSheet
         item={editing}

@@ -46,6 +46,7 @@ export {
 } from "./hotel-row-text";
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
 export { maskPhone } from "./phone-mask";
+export { canReviewVisit, type VisitStanding } from "./site-visit";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and
 // the form's merge share.
 export {
@@ -77,6 +78,7 @@ export {
 // Canonical JSON (D-190 §1): what the hotel form's section and revision hashes are taken of, and its size.
 export { canonicalJson, isCanonicalBlank, utf8ByteLength } from "./canonical-json";
 export { matchContact, matchRowsByName, similarRows, suggestVenueType } from "./hotel-row-match";
+export { catalogueStars, starsLabel } from "./hotel-stars";
 export type {
   HotelContactMatch,
   HotelContactMatchKey,
@@ -151,6 +153,7 @@ export {
   TOTAL_EVENT_SPACE,
   type MergeFieldRule,
 } from "./hotel-form/merge/merge-fields";
+export { fillOurs, withOurs } from "./hotel-form/merge/merge-ours";
 export { textFlags } from "./hotel-form/merge/merge-text-flags";
 export {
   hotelMergeFieldLabel,

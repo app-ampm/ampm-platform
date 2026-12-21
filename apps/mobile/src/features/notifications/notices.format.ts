@@ -96,8 +96,8 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   }),
   "agreement.sent": () => ({
     title: "AMPM sent you an agreement",
-    body: "It’s with your enquiries, waiting for your yes.",
-    href: "/portal/requests",
+    body: "It’s on your plan page, waiting for your yes.",
+    href: "/portal/plan",
   }),
   "subscription.activated": () => ({
     title: "Your plan is active",

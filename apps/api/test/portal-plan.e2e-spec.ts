@@ -151,6 +151,25 @@ describe("Client plan and renewal (e2e)", () => {
     expect(told).toBe(0);
   });
 
+  it("closes the hotels the moment the plan ends, before the sweep has run (D-275)", async () => {
+    const token = await devLogin((await provisionClient("ends-now")).email);
+    const modulesOf = async (): Promise<string[]> =>
+      (await http().get("/me").set(auth(token)).expect(200)).body.data.entitlements.modules;
+    const id = await buy(token);
+    const endsAt = new Date(Date.now() + 2_000);
+    await prisma.subscription.update({ where: { id }, data: { endsAt } });
+    expect(await modulesOf()).toContain("hotel_discovery");
+    await new Promise((resolve) => setTimeout(resolve, 2_100));
+    expect(await modulesOf()).not.toContain("hotel_discovery");
+    expect(await planOf(token)).toMatchObject({
+      current: { id, status: "expired" },
+      renewable: true,
+    });
+    // Only the page and the access read it so: the row still waits for the sweep.
+    const row = await prisma.subscription.findUniqueOrThrow({ where: { id } });
+    expect(row.status).toBe("active");
+  });
+
   it("answers a staff member as if the plan did not exist", async () => {
     const staff = await devLogin("sales@example.com");
     await http().get("/crm/portal/plan").set(auth(staff)).expect(404);

@@ -7,6 +7,7 @@ import {
   type BookingMilestoneStaffPage,
   type BookingMilestoneStaffView,
   type BookingMilestoneTransitionRequest,
+  type BookingMilestoneUpdateRequest,
   type DocumentLinkView,
 } from "@ampm/core";
 
@@ -49,6 +50,30 @@ export function useCreateBookingMilestone(enquiryId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: staffMilestonesQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
+    },
+  });
+}
+
+/**
+ * Correct a milestone still to be done: its due date or its amount (`PATCH
+ * /consultancy-admin/booking-milestones/:id`). An overdue one given a later day is pending again.
+ *
+ * @example
+ * const update = useUpdateBookingMilestone(milestone.id, enquiryId);
+ * update.mutate({ dueAt: "2027-01-31T00:00:00.000Z" });
+ */
+export function useUpdateBookingMilestone(milestoneId: string, enquiryId: string) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<BookingMilestoneStaffView, Error, BookingMilestoneUpdateRequest>({
+    mutationFn: (body) =>
+      api.request(`/consultancy-admin/booking-milestones/${milestoneId}`, {
+        method: "PATCH",
+        body,
+        schema: bookingMilestoneStaffView,
+      }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: staffMilestonesQueryKey(enquiryId) });
     },
   });
 }

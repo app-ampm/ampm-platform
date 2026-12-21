@@ -7,6 +7,7 @@ import type {
   HotelMergeDecisionEntry,
   HotelMergeItem,
 } from "../../schemas/hotel-form-merge";
+import { checkOurs, oursParts, type OursCheck } from "./merge-ours";
 import { liveDecision, type MergeContact, type MergeInput } from "./merge-types";
 
 /*
@@ -143,6 +144,24 @@ function decisionOf(
   return entry?.decision === "take" && targetOf(entry, matched.candidates) === null ? null : entry;
 }
 
+/**
+ * AMPM's side of a contact: those it matches as they are now, and the primary when the decision replaces
+ * it; with the decision that holds against it.
+ */
+function oursCheckOf(
+  input: MergeInput,
+  key: string,
+  matched: Matched,
+  stored: HotelMergeDecisionEntry | null,
+): OursCheck {
+  const primary = input.contacts.find((contact) => contact.isPrimary)?.id ?? null;
+  const ours = {
+    contacts: matched.candidates.map((contact) => ({ id: contact.id, ...contactValue(contact) })),
+    primary: stored?.makePrimary === true ? primary : null,
+  };
+  return checkOurs(input, key, ours, stored);
+}
+
 function contactItem(
   row: HotelFormContactRow,
   index: number,
@@ -158,9 +177,10 @@ function contactItem(
   const isSame = onlyValue !== null && !changesAnything(onlyValue, incoming);
   const options = optionsOf(matched, isSame);
   const valueHash = input.hash(canonicalJson({ key, incoming }));
-  const decision = decisionOf(input, key, valueHash, options, matched);
-  const suggested = matched.candidates.length === 0 ? "create" : null;
-  const resolved = isSame ? null : (decision?.decision ?? suggested);
+  const live = decisionOf(input, key, valueHash, options, matched);
+  const offered = matched.candidates.length === 0 ? "create" : null;
+  const parts = oursParts(oursCheckOf(input, key, matched, live), isSame, offered);
+  const { decision, resolved } = parts;
   const target = targetOf(decision, matched.candidates);
   const stored = target === null ? null : contactValue(target);
   return {
@@ -172,9 +192,7 @@ function contactItem(
     isSame,
     isIdentity: input.hotel !== null,
     options,
-    suggested,
-    decision,
-    resolved,
+    ...parts,
     match:
       matched.by === null ? null : { by: matched.by, ids: matched.candidates.map((c) => c.id) },
     needsConfirmation: needsConfirmationOf(input, resolved, decision, stored, incoming),

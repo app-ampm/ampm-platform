@@ -654,7 +654,7 @@ Created at stage: **Hotel data entry** · Default editor: HT; SA · Default visi
 | `slug` (unique) | lowercase letters, digits and hyphens; unique |  | HT; SA | CLIENT | At creation | — |
 | `brand` | string, up to 255 characters |  | HT; SA | CLIENT | Optional | — |
 | `parent_group` | string, up to 255 characters; the owning group, besides the brand (D-178) |  | HT; SA | CLIENT | Optional | — |
-| `star_category` | string, up to 255 characters |  | HT; SA | CLIENT | Optional | — |
+| `star_category` | string, up to 255 characters; a plain rating as its number (5), any other category in its own words (5 star deluxe, Heritage) (D-270) |  | HT; SA | CLIENT | Optional | — |
 | `address` | text, up to 10,000 characters |  | HT; SA | CLIENT | Optional | — |
 | `locality` | string, up to 255 characters |  | HT; SA | CLIENT | Optional | — |
 | `city` | string, up to 255 characters |  | HT; SA | CLIENT | Optional | — |

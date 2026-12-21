@@ -6,7 +6,7 @@ describe("pushHref", () => {
   it.each([
     ["enquiry.status_changed", "hotel_enquiry", `/portal/requests/${ID}`],
     ["proposal.comment_from_ampm", "hotel_proposal", `/portal/proposals/${ID}`],
-    ["agreement.sent", "service_agreement", "/portal/requests"],
+    ["agreement.sent", "service_agreement", "/portal/plan"],
     ["chat.message", "conversation", `/portal/chat/${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
     ["subscription.expiring", "subscription", "/portal"],

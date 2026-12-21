@@ -25,6 +25,19 @@ describe("the client catalogue's WHERE and ORDER (W5 slice 5b)", () => {
     });
   });
 
+  it("keeps a rating however it is written, and a category that is no rating exactly", () => {
+    const any = [
+      { starCategory: "5" },
+      { starCategory: { startsWith: "5 " } },
+      { starCategory: { startsWith: "5-" } },
+    ];
+    expect(catalogueWhere(["all_hotels"], { limit: 20, star: "5" }, null).OR).toEqual(any);
+    expect(catalogueWhere(["all_hotels"], { limit: 20, star: "5 star" }, null).OR).toEqual(any);
+    expect(catalogueWhere(["all_hotels"], { limit: 20, star: "Heritage" }, null).OR).toEqual([
+      { starCategory: "Heritage" },
+    ]);
+  });
+
   it("keeps the account's live shortlist, and nothing without an account", () => {
     const saved = catalogueWhere(["all_hotels"], { limit: 20, savedOnly: true }, ACCOUNT);
     expect(saved.AND).toContainEqual({

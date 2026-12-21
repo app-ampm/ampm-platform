@@ -1,3 +1,5 @@
+import { Text } from "@ampm/ui";
+
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { TransitionRow } from "./transition-row";
 
@@ -13,6 +15,17 @@ describe("TransitionRow", () => {
     );
     expect(screen.getByRole("button", { name: "No availability" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancelled" })).toBeOnTheScreen();
+  });
+
+  it("says which record each move is for to a screen reader, and what else it offers", async () => {
+    await renderWithProviders(
+      <TransitionRow of="Advance payment" nexts={["done"]} pending={false} onMove={jest.fn()}>
+        <Text>Edit</Text>
+      </TransitionRow>,
+    );
+    expect(screen.getByRole("button", { name: "Done: Advance payment" })).toBeOnTheScreen();
+    expect(screen.getByText("Done")).toBeOnTheScreen();
+    expect(screen.getByText("Edit")).toBeOnTheScreen();
   });
 
   it("offers each move in the caller's words and reports the one pressed", async () => {

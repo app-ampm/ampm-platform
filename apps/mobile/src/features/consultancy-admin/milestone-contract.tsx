@@ -86,13 +86,16 @@ function useView(milestoneId: string) {
 export function MilestoneContract({
   milestone,
   enquiryId,
+  canAttach,
 }: {
   readonly milestone: BookingMilestoneStaffView;
   readonly enquiryId: string;
+  /** Whether the reader may attach it: someone who only reads the milestones may still open it. */
+  readonly canAttach: boolean;
 }) {
   const view = useView(milestone.id);
   if (milestone.milestoneType !== "contract_signed") return null;
-  const isOpen = OPEN_STATUSES.has(milestone.status);
+  const isOpen = canAttach && OPEN_STATUSES.has(milestone.status);
   const hasContract = milestone.documentId !== null;
   if (!isOpen && !hasContract) return null;
   return (

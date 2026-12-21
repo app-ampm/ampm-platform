@@ -19,7 +19,7 @@ const DELIVERY: NotificationDelivery = {
   recipientId: "client-1",
   address: null,
   templateKey: "enquiry.status_changed",
-  content: { kind: "push", title: "Your hotel request has an update", body: "Open it." },
+  content: { kind: "push", title: "Your enquiry has an update", body: "Open it." },
   variables: {},
   notice: { id: "notice-1", entityType: "hotel_enquiry", entityId: "enquiry-1" },
 };
@@ -66,7 +66,7 @@ describe("push adapter (D-245)", () => {
       {
         tokens: [PHONE.token, TABLET.token],
         message: {
-          title: "Your hotel request has an update",
+          title: "Your enquiry has an update",
           body: "Open it.",
           data: {
             templateKey: "enquiry.status_changed",

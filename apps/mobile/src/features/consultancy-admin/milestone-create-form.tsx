@@ -4,24 +4,12 @@ import { useCreateBookingMilestone } from "@ampm/api-client";
 import type { BookingMilestoneCreateRequest, BookingMilestoneType } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
-import {
-  errorMessage,
-  isIsoDate,
-  isoDateTimeFromDate,
-  MILESTONE_TYPE_OPTIONS,
-  moneyFromRupees,
-} from "./consultancy-admin.form";
-import {
-  AmountInput,
-  ChoiceChips,
-  FormCard,
-  FormDateInput,
-} from "./consultancy-admin.form-widgets";
+import { errorMessage, MILESTONE_TYPE_OPTIONS } from "./consultancy-admin.form";
+import { ChoiceChips, FormCard } from "./consultancy-admin.form-widgets";
+import { milestoneTerms, MilestoneTermsFields, type MilestoneTermsDraft } from "./milestone-fields";
 
-interface MilestoneDraft {
+interface MilestoneDraft extends MilestoneTermsDraft {
   readonly type: BookingMilestoneType | null;
-  readonly due: string;
-  readonly amount: string;
 }
 
 /** The create request once a type is chosen and any due date or amount typed parses, else null. */
@@ -29,19 +17,9 @@ function milestoneRequest(
   draft: MilestoneDraft,
   enquiryId: string,
 ): BookingMilestoneCreateRequest | null {
-  const due = draft.due.trim();
-  const amountText = draft.amount.trim();
-  const amount = amountText.length > 0 ? moneyFromRupees(amountText) : null;
-  if (draft.type === null) return null;
-  if (due.length > 0 && !isIsoDate(due)) return null;
-  if (amountText.length > 0 && amount === null) return null;
-  return {
-    enquiryId,
-    milestoneType: draft.type,
-    dueAt: due.length > 0 ? isoDateTimeFromDate(due) : null,
-    amount,
-    contractId: null,
-  };
+  const terms = milestoneTerms(draft);
+  if (draft.type === null || terms === null) return null;
+  return { enquiryId, milestoneType: draft.type, ...terms, contractId: null };
 }
 
 function useMilestoneForm(enquiryId: string, onDone: () => void) {
@@ -112,23 +90,7 @@ function MilestoneFields({ draft, set, pending }: MilestoneFieldsProps) {
         disabled={pending}
         testID="milestone-type"
       />
-      <FormDateInput
-        label="Due date"
-        field="due date"
-        testID="milestone-due"
-        value={draft.due}
-        onChange={(due) => set({ due })}
-        helpText="Optional"
-      />
-      <AmountInput
-        label="Amount"
-        field="amount"
-        testID="milestone-amount"
-        value={draft.amount}
-        onChangeText={(amount) => set({ amount })}
-        placeholder="250000"
-        helpText="Optional"
-      />
+      <MilestoneTermsFields draft={draft} set={set} />
     </>
   );
 }

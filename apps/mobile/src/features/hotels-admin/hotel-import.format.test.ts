@@ -213,6 +213,14 @@ describe("hotel-import.format", () => {
         "destinationSlug: required",
         "website: invalid url",
       ]);
+      const whole = [
+        { field: "row", message: "This row has too many cells" },
+        { field: "facilities.1", message: "Keep this to 120 characters" },
+      ];
+      expect(rowProblems({ line: 6, errors: whole })).toEqual([
+        "This row has too many cells",
+        "facilities: Keep this to 120 characters",
+      ]);
     });
 
     // The downloaded report itself is tested in hotel-import.report.test.ts.

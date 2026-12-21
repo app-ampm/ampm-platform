@@ -72,6 +72,8 @@ describe("compareLines: which lines there are", () => {
   it("gives the place and the stars a line only when the hotels differ on them", () => {
     expect(lineOf([pavilion(), haveli()], "place")).toBeUndefined();
     expect(lineOf([pavilion(), haveli()], "stars")).toBeUndefined();
+    const written = [pavilion(), haveli({ starCategory: "5 star" })];
+    expect(lineOf(written, "stars")).toBeUndefined();
     const elsewhere = [pavilion(), haveli({ destination: JAIPUR, starCategory: null })];
     expect(lineOf(elsewhere, "place")?.cells.map(({ spoken }) => spoken)).toEqual([
       "Udaipur, Rajasthan",

@@ -272,9 +272,18 @@ export function importRowName(
   return { name, hotel: row.slug };
 }
 
-/** A rejected row's problems, one a line: "website: invalid url". */
+/**
+ * A rejected row's problems, one a line, each after the column it is in; one about the row as a whole
+ * stands alone.
+ *
+ * @example
+ * rowProblems(row); // ["website: Write the full web address, starting with https://"]
+ */
 export function rowProblems(row: HotelImportRowError): string[] {
-  return row.errors.map(({ field, message }) => `${field}: ${message}`);
+  return row.errors.map(({ field, message }) => {
+    const [column = field] = field.split("."); // an entry of a list is "facilities.1"
+    return column === "row" ? message : `${column}: ${message}`;
+  });
 }
 
 /** "12 more in the list you can download", under a capped table; null when every row shows. */

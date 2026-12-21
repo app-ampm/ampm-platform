@@ -246,6 +246,21 @@ describe("Hotel discovery search filters (e2e)", () => {
     expect(await matched({ verifiedRatesOnly: true })).toEqual([id.big]);
   });
 
+  it("keeps a five-star hotel however its stars are written, deluxe included, and no other rating", async () => {
+    const written = ["5 star", "5-star", "5 star deluxe", "Heritage", "4 star"];
+    const ids: string[] = [];
+    for (const [index, star] of written.entries())
+      ids.push(await seedHotel({ slug: `stars-${index}`, star, rooms: 10 }));
+    try {
+      const [plain, hyphen, deluxe, heritage, four] = ids;
+      expect(await matched({ star: "5" })).toEqual([id.big, plain, hyphen, deluxe].sort());
+      expect(await matched({ star: "4" })).toEqual([id.stale, id.hidden, id.delven, four].sort());
+      expect(await matched({ star: "Heritage" })).toEqual([heritage]);
+    } finally {
+      await prisma.hotel.deleteMany({ where: { id: { in: ids } } });
+    }
+  });
+
   it("treats a zero (or blank, which coerces to zero) numeric filter as a no-op, not exclude-everything", async () => {
     const all = [id.big, id.small, id.stale, id.hidden, id.delven].sort();
     expect(await matched({ minRooms: 0 })).toEqual(all);

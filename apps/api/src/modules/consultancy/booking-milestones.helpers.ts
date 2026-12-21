@@ -1,5 +1,6 @@
 import {
   errors,
+  hasDayPassed,
   type BookingMilestoneCreateRequest,
   type BookingMilestoneStatus,
   type BookingMilestoneType,
@@ -49,14 +50,22 @@ export function buildMilestoneWrite(
   };
 }
 
+/** Whether a due date is over in India; a milestone with none never is. */
+function isPastDue(dueAt: Date | null, now: Date): boolean {
+  return dueAt !== null && hasDayPassed(dueAt.toISOString().slice(0, 10), now);
+}
+
 /** The defined fields of a milestone edit (an omitted field untouched); the money object drives both the
  *  amount and currency columns together, so clearing the amount clears the currency. A new due date is owed
- *  a new reminder (D-265). */
+ *  a new reminder (D-265), and an overdue milestone given a day still to come, or none, is pending again
+ *  (D-274): the sweep marks it once more if that day passes too. */
 export function buildMilestoneEditPatch(
   request: BookingMilestoneUpdateRequest,
-  current: Pick<BookingMilestoneRow, "dueAt">,
+  current: Pick<BookingMilestoneRow, "dueAt" | "status">,
+  now: Date,
 ): BookingMilestoneEditPatch {
   const patch: {
+    status?: "pending";
     dueAt?: Date | null;
     clientRemindedAt?: null;
     amount?: string | null;
@@ -66,6 +75,7 @@ export function buildMilestoneEditPatch(
   if (request.dueAt !== undefined) {
     patch.dueAt = request.dueAt ? new Date(request.dueAt) : null;
     if (patch.dueAt?.getTime() !== current.dueAt?.getTime()) patch.clientRemindedAt = null;
+    if (current.status === "overdue" && !isPastDue(patch.dueAt, now)) patch.status = "pending";
   }
   if (request.amount !== undefined) {
     patch.amount = request.amount ? moneyToDecimalString(request.amount) : null;
@@ -87,11 +97,13 @@ export function editMilestoneAuditImage(
     value === null ? null : value.toISOString();
   return {
     before: {
+      status: current.status,
       dueAt: isoOf(current.dueAt),
       amount: amountOf(current.amount),
       contractId: current.contractId,
     },
     after: {
+      status: patch.status ?? current.status,
       dueAt: patch.dueAt === undefined ? isoOf(current.dueAt) : isoOf(patch.dueAt),
       amount: patch.amount === undefined ? amountOf(current.amount) : patch.amount,
       contractId: patch.contractId === undefined ? current.contractId : patch.contractId,

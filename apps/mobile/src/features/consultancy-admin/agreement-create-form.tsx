@@ -1,23 +1,15 @@
 import { useState } from "react";
 
 import { useCreateServiceAgreement, useServiceTypes } from "@ampm/api-client";
-import type { ServiceAgreementCreateRequest, ServiceFeeStructure } from "@ampm/core";
+import type { ServiceAgreementCreateRequest } from "@ampm/core";
 import { Skeleton, Stack, Text, useToast } from "@ampm/ui";
 
-import {
-  errorMessage,
-  FEE_STRUCTURE_OPTIONS,
-  moneyFromRupees,
-  textError,
-} from "./consultancy-admin.form";
-import { AmountInput, ChoiceChips, FormCard, FormInput } from "./consultancy-admin.form-widgets";
+import { agreementTerms, AgreementTermsFields, type AgreementTermsDraft } from "./agreement-fields";
+import { errorMessage } from "./consultancy-admin.form";
+import { ChoiceChips, FormCard } from "./consultancy-admin.form-widgets";
 
-interface AgreementDraft {
+interface AgreementDraft extends AgreementTermsDraft {
   readonly serviceTypeId: string | null;
-  readonly scope: string;
-  readonly fee: string;
-  readonly feeStructure: ServiceFeeStructure | null;
-  readonly terms: string;
 }
 
 const EMPTY_DRAFT: AgreementDraft = {
@@ -34,20 +26,9 @@ function agreementRequest(
   enquiryId: string | null,
   accountId: string,
 ): ServiceAgreementCreateRequest | null {
-  const fee = moneyFromRupees(draft.fee);
-  const scopeText = draft.scope.trim();
-  const terms = draft.terms.trim();
-  if (draft.serviceTypeId === null || draft.feeStructure === null) return null;
-  if (scopeText.length === 0 || fee === null) return null;
-  return {
-    accountId,
-    serviceTypeId: draft.serviceTypeId,
-    hotelEnquiryId: enquiryId,
-    scopeText,
-    fee,
-    feeStructure: draft.feeStructure,
-    termsVersion: terms.length > 0 ? terms : null,
-  };
+  const terms = agreementTerms(draft);
+  if (draft.serviceTypeId === null || terms === null) return null;
+  return { accountId, serviceTypeId: draft.serviceTypeId, hotelEnquiryId: enquiryId, ...terms };
 }
 
 function useAgreementForm(enquiryId: string | null, accountId: string, onDone: () => void) {
@@ -106,69 +87,8 @@ export function AgreementCreateForm({
         onSelect={(serviceTypeId) => set({ serviceTypeId })}
         disabled={pending}
       />
-      <ScopeAndFeeFields draft={draft} set={set} pending={pending} />
-      <StructureAndTermsFields draft={draft} set={set} pending={pending} />
+      <AgreementTermsFields draft={draft} set={set} pending={pending} />
     </FormCard>
-  );
-}
-
-interface AgreementFieldsProps {
-  readonly draft: AgreementDraft;
-  readonly set: (patch: Partial<AgreementDraft>) => void;
-  readonly pending: boolean;
-}
-
-/** What the service covers and the fee the client pays for it (a client amount). */
-function ScopeAndFeeFields({ draft, set }: AgreementFieldsProps) {
-  return (
-    <>
-      <FormInput
-        label="Scope"
-        required
-        multiline
-        testID="agreement-scope"
-        value={draft.scope}
-        onChangeText={(scope) => set({ scope })}
-        placeholder="Rate negotiation and booking coordination"
-        error={textError(draft.scope, "Describe the scope of the service")}
-      />
-      <AmountInput
-        label="Fee"
-        field="fee"
-        required
-        testID="agreement-fee"
-        value={draft.fee}
-        onChangeText={(fee) => set({ fee })}
-        placeholder="25000"
-        helpText="What the client pays for this service"
-      />
-    </>
-  );
-}
-
-/** How the fee is charged (chosen on purpose, never defaulted) and the optional terms version. */
-function StructureAndTermsFields({ draft, set, pending }: AgreementFieldsProps) {
-  return (
-    <>
-      <ChoiceChips
-        label="Fee structure"
-        required
-        options={FEE_STRUCTURE_OPTIONS}
-        selected={draft.feeStructure}
-        onSelect={(feeStructure) => set({ feeStructure })}
-        disabled={pending}
-        testID="agreement-fee-structure"
-      />
-      <FormInput
-        label="Terms version"
-        testID="agreement-terms"
-        value={draft.terms}
-        onChangeText={(terms) => set({ terms })}
-        placeholder="2026-11"
-        autoCapitalize="none"
-        helpText="Optional"
-      />
-    </>
   );
 }
 

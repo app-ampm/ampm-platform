@@ -124,7 +124,7 @@ export const rateImportRow = rateImportFields.superRefine((row, ctx) => {
     ctx.addIssue({
       code: "custom",
       path: ["validTo"],
-      message: "validTo must not be before validFrom",
+      message: "The rates end before they start: check validFrom and validTo",
     });
   }
   if (row.roomName !== undefined && row.venueName !== undefined) {

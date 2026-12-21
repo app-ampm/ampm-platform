@@ -328,7 +328,7 @@ C,hotels,Hotel data entry,name_aliases_json,json,,,"JSON array of up to 20 names
 C,hotels,Hotel data entry,slug,string,UK,,"lowercase letters, digits and hyphens; unique",HT; SA,CLIENT,At creation,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,brand,string,,,"string, up to 255 characters",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,parent_group,string,,,"string, up to 255 characters; the owning group, besides the brand (D-178)",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
-C,hotels,Hotel data entry,star_category,string,,,"string, up to 255 characters",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
+C,hotels,Hotel data entry,star_category,string,,,"string, up to 255 characters; a plain rating as its number (5), any other category in its own words (5 star deluxe, Heritage) (D-270)",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,address,text,,,"text, up to 10,000 characters",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,locality,string,,,"string, up to 255 characters",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,city,string,,,"string, up to 255 characters",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
