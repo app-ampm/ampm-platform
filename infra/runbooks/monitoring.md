@@ -269,7 +269,7 @@ most, and 1.5 GB of disk for its two images. A deploy never starts it, and nothi
   told by record id only.
 - **Limits.** At most 30 errors a minute from each source are sent; the log holds them all.
 
-Set it up once, on the box, with the `compose.box.yml` lines from
+Production's copy has run since 21 December 2026. To set one up, on the box, with the `compose.box.yml` lines from
 [`compose.production-box.example.yml`](../../deploy/app-ampmverse/compose.production-box.example.yml) in place:
 
 1. Check that the memory is free (`free -m`) and that nothing else uses port 7103.
@@ -279,11 +279,17 @@ Set it up once, on the box, with the `compose.box.yml` lines from
 4. Make the one account, typing the password yourself: `docker compose -f compose.yml -f compose.box.yml exec
 glitchtip python manage.py createsuperuser`.
 5. On your computer, `ssh -L 7103:localhost:7103 <host>`, open `http://localhost:7103` and sign in. Turn on
-   two-factor sign-in under Profile. Make the organisation "AMPM" and one project, "platform".
-6. In the project's alerts, add one that emails you for a new issue.
+   two-factor sign-in under Profile. Make the organisation "AMPM", a team with
+   yourself in it, and one project, "platform", given to that team.
+6. In the project's alerts, add one that emails for a new issue (1 event in 1 minute). Only members of the project's
+   team get it, and an issue is told once, until it is resolved.
 7. Copy the project's DSN and change its host to `glitchtip:8000` (`http://<key>@glitchtip:8000/1`). Store it
    with `bash deploy/app-ampmverse/prod-secrets.sh set app SENTRY_DSN`, then recreate the api and the worker.
-8. Test it: open `http://localhost:7103` after sending one report to the API's `/error-reports`.
+8. Test it: open `http://localhost:7103` after sending one report to the API's `/error-reports`, and check
+   that the email arrives: GlitchTip marks an alert as sent even when its email failed.
+
+It must not reach AMPM's database, so it is not on the `egress` network, where postgres is. After changing its
+networks, check from its container that a connection to `postgres` port 5432 fails.
 
 If errors stop arriving, look for `error_tracking.failed` in the api's log: it names the reason once a minute.
 
