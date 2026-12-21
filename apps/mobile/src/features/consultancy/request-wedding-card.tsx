@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { formatDayRange, isIsoDate } from "@ampm/core";
+import { formatDayRange, indiaDay, isIsoDate } from "@ampm/core";
 import {
   Button,
   Card,
@@ -39,6 +39,7 @@ function FirstNight({ form: { draft, update, errors } }: RequestFormProps) {
       label="First night"
       value={draft.dateFrom}
       onChange={(value) => update("dateFrom", value)}
+      earliest={indiaDay(new Date())}
       errorText={errors.dateFrom}
       required
       testID="request-first-night"
@@ -52,7 +53,8 @@ function LastNight({ form: { draft, update, errors } }: RequestFormProps) {
       label="Last night"
       value={draft.dateTo}
       onChange={(value) => update("dateTo", value)}
-      placeholder="2027-02-14"
+      earliest={draft.dateFrom}
+      opensAt={draft.dateFrom}
       errorText={errors.dateTo}
       required
       testID="request-last-night"

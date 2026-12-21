@@ -1,4 +1,11 @@
-import { leadCreateRequest, type ContactPreference, type LeadCreateRequest } from "@ampm/core";
+import {
+  leadCreateRequest,
+  passedWeddingDate,
+  type ContactPreference,
+  type LeadCreateRequest,
+} from "@ampm/core";
+
+import { DAY_PASSED_MESSAGE } from "../consultancy/new-request.form";
 
 /*
  * The New lead form (TW-10, D-234): a lead Sales take by hand from a call or an Instagram message.
@@ -53,9 +60,7 @@ const FIELD_OF: Record<string, NewLeadField> = {
 };
 
 const MESSAGES: Partial<Record<NewLeadField, string>> = {
-  name: "Enter the name",
   source: "Choose where the lead came from",
-  email: "Enter a valid email address",
 };
 
 const text = (value: string): string | undefined => value.trim() || undefined;
@@ -64,6 +69,11 @@ function guestCount(value: string): number | undefined | null {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
   return /^\d{1,6}$/.test(trimmed) ? Number(trimmed) : null;
+}
+
+function weddingPassed({ wedding }: NewLeadDraft): boolean {
+  const dates = { tentativeDateFrom: wedding.from, tentativeDateTo: wedding.to };
+  return passedWeddingDate(dates, new Date()) !== null;
 }
 
 function candidate(draft: NewLeadDraft, meId: string | undefined, guests: number | undefined) {
@@ -82,15 +92,20 @@ function candidate(draft: NewLeadDraft, meId: string | undefined, guests: number
   };
 }
 
-/** The request for the draft, or the message for each field the API would refuse. */
+/**
+ * The request for the draft, or the message for each field the API would refuse. With neither a phone
+ * nor an email, only the phone says so: an email left empty is not a wrong one.
+ */
 export function buildNewLead(draft: NewLeadDraft, meId: string | undefined): NewLeadBuild {
   const guests = guestCount(draft.guestEstimate);
   const parsed = leadCreateRequest.safeParse(candidate(draft, meId, guests ?? undefined));
   const errors: NewLeadErrors = {};
   if (guests === null) errors.guestEstimate = "Enter a number of guests";
+  if (weddingPassed(draft)) errors.wedding = DAY_PASSED_MESSAGE;
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
       const field = FIELD_OF[String(issue.path[0])];
+      if (field === "email" && !text(draft.email)) continue;
       if (field && !errors[field]) errors[field] = MESSAGES[field] ?? issue.message;
     }
   }

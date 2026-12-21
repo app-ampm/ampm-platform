@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { indiaDay } from "@ampm/core";
 import { buttonLabelStyles, buttonStyles, calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 import {
   CheckboxField,
@@ -113,6 +114,7 @@ export function WeddingFields({ destinations, ...props }: WeddingFieldsProps) {
         optionalText={COPY.datesHint}
         from={{ ...bindText(props, "tentativeDateFrom"), label: COPY.dateFrom }}
         to={{ ...bindText(props, "tentativeDateTo"), label: COPY.dateTo }}
+        min={indiaDay(new Date())}
         className={fullRowStyles}
       />
       <TextField

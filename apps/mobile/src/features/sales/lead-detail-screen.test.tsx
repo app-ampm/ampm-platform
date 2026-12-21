@@ -7,6 +7,7 @@ import {
   ACCOUNT_ID,
   CONVERTED_AT,
   LEAD_ID,
+  SECOND_LEAD_ID,
   STAFF_USER_ID,
   activityFixture,
   failure,
@@ -120,6 +121,21 @@ describe("LeadDetailScreen", () => {
     expect(await screen.findByText("This lead is closed")).toBeOnTheScreen();
     expect(screen.getByText("Chose another planner.")).toBeOnTheScreen();
     expect(screen.queryByTestId("lead-invite-open")).toBeNull();
+  });
+
+  it("leads from a merged lead to the one it joined", async () => {
+    const lead = leadFixture({
+      status: "closed",
+      closedReason: "merged",
+      duplicateOfLeadId: SECOND_LEAD_ID,
+    });
+    await renderDetail(detailFetch(lead));
+    expect(await screen.findByText("Merged into another lead")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText("Open that lead"));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/leads/[id]",
+      params: { id: SECOND_LEAD_ID },
+    });
   });
 
   it("says what has happened, newest first, back to where they came from", async () => {

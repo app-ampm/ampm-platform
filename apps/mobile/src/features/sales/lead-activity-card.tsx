@@ -4,6 +4,7 @@ import { Button, FactList, SectionError, Skeleton, Stack, type FactListItem } fr
 
 import { Panel } from "@/components/panel";
 
+import { firstName, isCallDue } from "./lead-signals";
 import { activityLabel, isOpenLead } from "./sales.format";
 import { useCanUpdateLead } from "./use-can-update-lead";
 
@@ -33,6 +34,20 @@ function activityItem(activity: LeadActivityView, now: Date): FactListItem {
   };
 }
 
+/** The call planned next, over what has happened: it stands until someone says how it went. */
+function planned(lead: LeadView, now: Date): readonly FactListItem[] {
+  if (!lead.nextFollowUpAt || !isOpenLead(lead.status)) return [];
+  const isLate = isCallDue(lead, now.getTime());
+  return [
+    {
+      key: "planned",
+      label: formatShortDay(lead.nextFollowUpAt, now),
+      title: `Call ${firstName(lead.name)}`,
+      detail: isLate ? "Due. Add a note once you’ve spoken." : "Planned next",
+    },
+  ];
+}
+
 /** Where the lead began: the last line, whatever has happened since. */
 function beginning(lead: LeadView, now: Date): FactListItem {
   return {
@@ -57,7 +72,12 @@ function Activity({ lead }: { readonly lead: LeadView }) {
     );
   }
   const items = activities.data.items.map((activity) => activityItem(activity, now));
-  return <FactList items={[...items, beginning(lead, now)]} testID="lead-activity-timeline" />;
+  return (
+    <FactList
+      items={[...planned(lead, now), ...items, beginning(lead, now)]}
+      testID="lead-activity-timeline"
+    />
+  );
 }
 
 export interface LeadActivityCardProps {
@@ -67,7 +87,8 @@ export interface LeadActivityCardProps {
 }
 
 /**
- * What has happened with a lead (Admin-Lead), newest first, down to where it came from. Sales add a note
+ * What has happened with a lead (Admin-Lead), newest first, down to where it came from, under the call
+ * planned next. Sales add a note
  * of a call or a message while the lead is open.
  *
  *   <LeadActivityCard lead={lead} onAdd={() => setLogging(true)} />

@@ -447,7 +447,8 @@ erDiagram
         uuid user_id FK
         text summary
         json questionnaire_json "structured answers when activity_type is questionnaire"
-        datetime next_follow_up_at
+        datetime next_follow_up_at "the call planned next; stands until a later activity answers it (D-268)"
+        datetime follow_up_reminded_at "nullable; when the owner was reminded of it (D-268)"
     }
     client_accounts {
         uuid id PK

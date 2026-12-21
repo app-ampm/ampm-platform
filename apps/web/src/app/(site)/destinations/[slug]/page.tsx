@@ -7,6 +7,7 @@ import {
   fetchPublicDestination,
   fetchPublicDestinations,
 } from "@/features/destinations/public-destinations";
+import { NOT_FOUND_CONTENT } from "@/features/errors/errors-content";
 
 // Matches the layout's per-request rendering so the strict-nonce CSP reaches Next's scripts (D-046).
 export const dynamic = "force-dynamic";
@@ -15,7 +16,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const destination = await fetchPublicDestination((await params).slug);
-  if (!destination) return {};
+  if (!destination) {
+    return { title: NOT_FOUND_CONTENT.metaTitle, description: NOT_FOUND_CONTENT.body };
+  }
   return {
     title: DESTINATION_COPY.title(destination.name),
     description: destination.description ?? DESTINATION_COPY.description(destination.name),

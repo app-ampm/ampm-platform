@@ -21,7 +21,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | Module | Tables | Fields | Required at creation | Client or public visible | Restricted, sensitive or secret |
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
-| B — CRM, subscriptions and commercial agreements | 15 | 166 | 64 | 94 | 27 |
+| B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
 | C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1402** | **565** | **689** | **155** |
+| **Total** | **130** | **1403** | **565** | **689** | **155** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 485, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 486, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -399,7 +399,8 @@ Created at stage: **Lead** · Default editor: SM; SA · Default visibility: INTE
 | `user_id` (FK) | references see data model |  | SYS (acting user) | INTERNAL | System | — |
 | `summary` | text, up to 10,000 characters |  | SM; SA | INTERNAL | Optional | — |
 | `questionnaire_json` | valid JSON matching the registered schema; structured answers when activity_type is questionnaire |  | SM; SA | INTERNAL | When activity_type is questionnaire | — |
-| `next_follow_up_at` | timestamp (UTC) |  | SM; SA | INTERNAL | System | Reminder to the lead owner at that time |
+| `next_follow_up_at` | timestamp (UTC); the call planned next; stands until a later activity answers it (D-268) |  | SM; SA | INTERNAL | System | Reminder to the lead owner at that time; cleared when a later activity answers it (D-268) |
+| `follow_up_reminded_at` | timestamp (UTC); nullable; when the owner was reminded of it (D-268) |  | SYS | INTERNAL | System | Set when the reminder is sent (D-268) |
 
 ### `client_accounts`
 

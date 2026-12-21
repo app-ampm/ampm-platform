@@ -88,18 +88,29 @@ export type {
 } from "./hotel-row-match";
 
 export {
+  addMonths,
+  dayInFull,
+  monthOf,
+  monthTitle,
+  monthWeeks,
+  readDay,
+  WEEKDAY_NAMES,
+} from "./calendar";
+export type { CalendarMonth } from "./calendar";
+export {
   clockTime,
   formatDay,
   formatDayRange,
   formatMoment,
   formatShortDay,
   hasDayPassed,
+  passedWeddingDate,
   indiaDate,
   indiaDay,
   relativeDay,
   formatShortDayRange,
 } from "./dates";
-export type { DateFormatOptions, DayReading } from "./dates";
+export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
 export { capitalised, countWord, listInWords } from "./words";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";
 

@@ -52,12 +52,21 @@ describe("the Your wedding form (D-218)", () => {
 
   it("flags dates that are not real, missing a start, or running backwards", () => {
     expect(weddingErrors(DRAFT)).toEqual({});
-    expect(weddingErrors({ ...DRAFT, dateFrom: "12/02/2027" }).dateFrom).toMatch(/real date/);
+    expect(weddingErrors({ ...DRAFT, dateFrom: "12/02/2027" }).dateFrom).toMatch(/whole date/);
     expect(weddingErrors({ ...DRAFT, dateTo: "2027-02-14" })).toEqual({
       dateFrom: "Give the first date too.",
     });
     expect(weddingErrors({ ...DRAFT, dateFrom: "2027-02-14", dateTo: "2027-02-12" })).toEqual({
       dateTo: "The last date is before the first.",
     });
+  });
+
+  it("takes a day from today on, and leaves alone the dates it already held (D-268)", () => {
+    const past = { ...DRAFT, dateFrom: "2020-02-12", dateTo: "2020-02-14" };
+    expect(weddingErrors(past)).toEqual({
+      dateFrom: "This day has passed. Enter today or a later day.",
+    });
+    expect(weddingErrors(past, past)).toEqual({});
+    expect(weddingErrors({ ...past, dateTo: "2020-02-15" }, past).dateFrom).toBeTruthy();
   });
 });

@@ -116,6 +116,7 @@ describe("AccountDetailScreen's layout (Admin-Account)", () => {
     await fireEvent.press(await screen.findByTestId(`record-payment-${SUBSCRIPTION_ID}`));
     await fireEvent.changeText(await screen.findByTestId("payment-reference"), "UTR-4471");
     await fireEvent.changeText(screen.getByTestId("payment-paid-at"), "2026-11-12");
+    await fireEvent(screen.getByTestId("payment-paid-at"), "blur");
     await fireEvent.press(screen.getByRole("button", { name: "UPI" }));
     await resizeTo(1440);
     // The layout did switch, and the sheet kept what was typed.

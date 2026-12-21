@@ -57,6 +57,7 @@ export * from "./components/otp-input";
 export * from "./components/toggle";
 export * from "./components/checkbox";
 export * from "./components/select";
+export * from "./components/calendar";
 export * from "./components/date-input";
 export * from "./components/date-range-field";
 

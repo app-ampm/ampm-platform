@@ -207,7 +207,7 @@ describe("Hotel enquiry pipeline (e2e)", () => {
     expect(steps).toEqual(
       expect.arrayContaining([
         "Proposal version 1 prepared",
-        "Proposal version 1 shared with the client",
+        "Proposal version 1 is ready to read",
       ]),
     );
   });

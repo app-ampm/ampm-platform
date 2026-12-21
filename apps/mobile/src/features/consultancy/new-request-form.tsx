@@ -1,3 +1,4 @@
+import { indiaDay } from "@ampm/core";
 import { Button, Checkbox, DateInput, Input, Stack } from "@ampm/ui";
 
 import type { NewRequestForm as NewRequestFormState } from "./new-request.form";
@@ -15,6 +16,7 @@ export function StayFields({ form: { draft, update, errors } }: RequestFieldsPro
         label="First night"
         value={draft.dateFrom}
         onChange={(value) => update("dateFrom", value)}
+        earliest={indiaDay(new Date())}
         errorText={errors.dateFrom}
         required
         testID="request-first-night"
@@ -23,7 +25,8 @@ export function StayFields({ form: { draft, update, errors } }: RequestFieldsPro
         label="Last night"
         value={draft.dateTo}
         onChange={(value) => update("dateTo", value)}
-        placeholder="2027-02-14"
+        earliest={draft.dateFrom}
+        opensAt={draft.dateFrom}
         errorText={errors.dateTo}
         required
         testID="request-last-night"

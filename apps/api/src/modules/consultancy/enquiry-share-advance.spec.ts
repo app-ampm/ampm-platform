@@ -66,7 +66,7 @@ describe("EnquiryShareAdvance", () => {
     await advance.advance(enquiry("submitted"), "sa-1", 3);
     expect(steps()).toEqual([
       ["submitted", "proposal_received", "Proposal version 3 prepared"],
-      ["proposal_received", "client_decision", "Proposal version 3 shared with the client"],
+      ["proposal_received", "client_decision", "Proposal version 3 is ready to read"],
     ]);
     expect(writer.write.mock.calls.every((call) => call[4] === "sa-1")).toBe(true);
   });
@@ -86,7 +86,7 @@ describe("EnquiryShareAdvance", () => {
     const { advance, steps } = build();
     await advance.advance(enquiry("proposal_received"), "ht-1", 2);
     expect(steps()).toEqual([
-      ["proposal_received", "client_decision", "Proposal version 2 shared with the client"],
+      ["proposal_received", "client_decision", "Proposal version 2 is ready to read"],
     ]);
   });
 

@@ -95,6 +95,21 @@ export class LeadActivitiesRepository {
     });
   }
 
+  /**
+   * A new touch answers the calls planned before it: every one when it plans another (one next step to a
+   * lead), else those due by `dueBy`, so a note today leaves next week's call standing (D-268).
+   */
+  async answerFollowUps(
+    leadId: string,
+    dueBy: Date | null,
+    client: Prisma.TransactionClient,
+  ): Promise<void> {
+    await client.leadActivity.updateMany({
+      where: { leadId, nextFollowUpAt: dueBy === null ? { not: null } : { lte: dueBy } },
+      data: { nextFollowUpAt: null },
+    });
+  }
+
   /** The soonest pending follow-up per lead, for the workspace view (null when none is scheduled). */
   async nextFollowUpByLead(leadIds: string[]): Promise<Map<string, Date>> {
     if (leadIds.length === 0) return new Map();
@@ -115,6 +130,7 @@ export class LeadActivitiesRepository {
     const rows = await this.prisma.leadActivity.findMany({
       where: {
         nextFollowUpAt: { not: null, lte: now },
+        followUpRemindedAt: null,
         deletedAt: null,
         // Skip leads that are done: a reminder must never fire for a closed or converted lead.
         lead: {
@@ -140,14 +156,19 @@ export class LeadActivitiesRepository {
   }
 
   /**
-   * Atomically consumes a due reminder: clears `next_follow_up_at` only if it is still due. Returns
-   * true for the one caller that cleared it, so the reminder is sent exactly once across reruns and
-   * concurrent workers (AC-01.5 idempotency).
+   * Atomically marks a due reminder as sent, if it is still due and unsent. Returns true for the one
+   * caller that marked it, so the reminder is sent exactly once across reruns and concurrent workers
+   * (AC-01.5 idempotency). The call itself stands until someone logs how it went (D-268).
    */
   async claim(activityId: string, now: Date): Promise<boolean> {
     const result = await this.prisma.leadActivity.updateMany({
-      where: { id: activityId, deletedAt: null, nextFollowUpAt: { not: null, lte: now } },
-      data: { nextFollowUpAt: null },
+      where: {
+        id: activityId,
+        deletedAt: null,
+        nextFollowUpAt: { not: null, lte: now },
+        followUpRemindedAt: null,
+      },
+      data: { followUpRemindedAt: now },
     });
     return result.count === 1;
   }

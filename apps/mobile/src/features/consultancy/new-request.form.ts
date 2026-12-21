@@ -59,11 +59,11 @@ export function dateErrors(dateFrom: string, dateTo: string, now: Date = new Dat
   const fromValid = isIsoDate(from);
   if (!isIsoDate(to)) {
     return {
-      dateFrom: fromValid ? undefined : "Write the first night like 2027-02-12.",
-      dateTo: "Write the last night like 2027-02-14.",
+      dateFrom: fromValid ? undefined : "Enter the whole first night, like 12 Feb 2027.",
+      dateTo: "Enter the whole last night, like 14 Feb 2027.",
     };
   }
-  if (!fromValid) return { dateFrom: "Write the first night like 2027-02-12." };
+  if (!fromValid) return { dateFrom: "Enter the whole first night, like 12 Feb 2027." };
   return {
     ...(hasDayPassed(from, now) ? { dateFrom: DAY_PASSED_MESSAGE } : {}),
     ...(to < from ? { dateTo: "The last night can’t be before the first." } : {}),

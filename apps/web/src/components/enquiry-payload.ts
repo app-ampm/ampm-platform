@@ -1,5 +1,12 @@
-import { isAppError, leadEnquiryRequest, type LeadEnquiryRequest } from "@ampm/core";
+import {
+  isAppError,
+  leadEnquiryRequest,
+  passedWeddingDate,
+  type LeadEnquiryRequest,
+} from "@ampm/core";
 import type { ZodError } from "zod";
+
+import { ENQUIRY_COPY } from "./contact/enquiry-copy";
 
 import type { FormFields, SendFailure } from "./enquiry-fields";
 
@@ -42,6 +49,18 @@ export type SubmitStep =
   | { readonly kind: "send"; readonly request: LeadEnquiryRequest };
 
 /**
+ * What is wrong with the fields: the shared schema's messages, and a wedding day that has passed, which
+ * depends on today and so is no part of the schema (D-268).
+ */
+function mistakesIn(fields: FormFields, error: ZodError | undefined): Record<string, string> {
+  const passed = passedWeddingDate(fields, new Date());
+  return {
+    ...(passed === null ? {} : { [passed]: ENQUIRY_COPY.dayPassed }),
+    ...(error ? fieldErrors(error) : {}),
+  };
+}
+
+/**
  * Pressing Send: the fields are checked with the shared schema first, so their errors show whatever
  * the bot check is doing; without a token the form waits (a guard: Send is disabled then, and a
  * browser does not submit by Enter while the only submit button is disabled), and otherwise the
@@ -49,7 +68,8 @@ export type SubmitStep =
  */
 export function submitStep(fields: FormFields, botToken: string | null): SubmitStep {
   const parsed = leadEnquiryRequest.safeParse(toPayload(fields, botToken));
-  if (!parsed.success) return { kind: "invalid", errors: fieldErrors(parsed.error) };
+  const errors = mistakesIn(fields, parsed.error);
+  if (!parsed.success || Object.keys(errors).length > 0) return { kind: "invalid", errors };
   return botToken === null ? { kind: "wait" } : { kind: "send", request: parsed.data };
 }
 

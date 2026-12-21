@@ -18,7 +18,8 @@ export const stories = defineStories({
   stories: [
     {
       name: "A day",
-      description: "Typed as 2027-02-12, read back as 12 Feb 2027 once the field is left.",
+      description:
+        "Chosen from its calendar or typed as anyone writes it, and read back as 12 Feb 2027.",
       render: () => <FirstNightStory />,
     },
     {

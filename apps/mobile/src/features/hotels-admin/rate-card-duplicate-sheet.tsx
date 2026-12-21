@@ -98,6 +98,8 @@ function SeasonFields({ card, draft, patch, errors }: SeasonFieldsProps) {
         label="Last day"
         value={draft.validTo}
         onChange={(validTo) => patch({ validTo })}
+        earliest={draft.validFrom}
+        opensAt={draft.validFrom}
         helpText="Leave empty if it has none"
         errorText={errors?.validTo}
         testID="rate-card-duplicate-to"

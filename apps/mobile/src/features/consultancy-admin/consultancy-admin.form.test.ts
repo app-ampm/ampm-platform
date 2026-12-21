@@ -65,7 +65,9 @@ describe("field errors name their field", () => {
 
   it("asks for a required date and gives the format for a wrong one", () => {
     expect(dateError("", "visit date", true)).toBe("Enter the visit date");
-    expect(dateError("2027-02-30", "due date", false)).toBe("Enter the due date as YYYY-MM-DD");
+    expect(dateError("2027-02-30", "due date", false)).toBe(
+      "Enter the whole due date, like 12 Feb 2027",
+    );
     expect(dateError("", "due date", false)).toBeUndefined();
     expect(dateError(" 2027-01-20 ", "visit date", true)).toBeUndefined();
   });
@@ -77,7 +79,7 @@ describe("field errors name their field", () => {
     expect(upcomingDateError(" 2026-12-22 ", "valid-until date", false, now)).toBeUndefined();
     expect(upcomingDateError("", "valid-until date", false, now)).toBeUndefined();
     expect(upcomingDateError("soon", "valid-until date", false, now)).toBe(
-      "Enter the valid-until date as YYYY-MM-DD",
+      "Enter the whole valid-until date, like 12 Feb 2027",
     );
   });
 

@@ -39,8 +39,10 @@ describe("date-range", () => {
     expect(rangeLabel({}, NOW, PRESETS)).toBe("all");
     expect(rangeLabel({ from: "2026-11-01", to: "2026-11-09" }, NOW, PRESETS)).toBe("this_month");
     expect(rangeLabel({ from: "2020-01-01", to: "2020-02-01" }, NOW, PRESETS)).toBe(
-      "2020-01-01 → 2020-02-01",
+      "1 Jan 2020 → 1 Feb 2020",
     );
+    expect(rangeLabel({ from: "2020-01-01" }, NOW, PRESETS)).toBe("From 1 Jan 2020");
+    expect(rangeLabel({ to: "2020-02-01" }, NOW, PRESETS)).toBe("Until 1 Feb 2020");
   });
 
   it("treats an open-ended range as ordered and catches an inverted one", () => {

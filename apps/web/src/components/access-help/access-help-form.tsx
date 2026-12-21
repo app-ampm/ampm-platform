@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiProvider, useRequestAccessHelp } from "@ampm/api-client";
 import { accessHelpRequest, type AccessHelpRequest } from "@ampm/core";
-import { TextAreaField, TextField } from "@ampm/web-forms";
+import { TextAreaField, TextField, useFocusFirstError } from "@ampm/web-forms";
 
 import { Band } from "@/components/site/band";
 import { env } from "@/env";
@@ -49,6 +49,7 @@ function useAccessHelpForm() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState<AccessHelpRequest | null>(null);
+  const formRef = useFocusFirstError(errors);
   const send = useRequestAccessHelp();
   const botCheck = useBotCheck(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const onText = (key: keyof Fields) => (event: { target: { value: string } }) =>
@@ -62,7 +63,7 @@ function useAccessHelpForm() {
     botCheck.reset();
     send.mutate(step.request, { onSuccess: () => setSent(step.request) });
   }
-  return { fields, errors, onText, onSubmit, send, botCheck, sent };
+  return { formRef, fields, errors, onText, onSubmit, send, botCheck, sent };
 }
 
 /** Who is asking, where to answer them, and what goes wrong. */
@@ -107,9 +108,10 @@ function AccessHelpFields({
 
 /** The form: name, email and message, the bot check above Send. */
 function AccessHelpEntry({ form }: { readonly form: ReturnType<typeof useAccessHelpForm> }) {
-  const { fields, errors, onText, onSubmit, send, botCheck } = form;
+  const { formRef, fields, errors, onText, onSubmit, send, botCheck } = form;
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={onSubmit}
       aria-labelledby={CONTACT_HEADING_ID}
