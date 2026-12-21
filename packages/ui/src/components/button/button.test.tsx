@@ -1,7 +1,7 @@
 import { createRef, type ComponentRef } from "react";
-import { AccessibilityInfo, type Pressable } from "react-native";
+import { AccessibilityInfo, Dimensions, type Pressable } from "react-native";
 
-import { fireEvent, renderWithProviders, screen, waitFor } from "../../test/render";
+import { act, classes, fireEvent, renderWithProviders, screen, waitFor } from "../../test/render";
 import { Button } from "./button";
 import { buttonLabelStyles, buttonStyles, type ButtonVariant } from "./button.styles";
 
@@ -161,5 +161,26 @@ describe("Button", () => {
     const ref = createRef<ComponentRef<typeof Pressable>>();
     await renderWithProviders(<Button ref={ref}>Save</Button>);
     expect(ref.current).not.toBeNull();
+  });
+
+  // A switched-off button is an outline on whatever it stands on, so its words take that card's ink.
+  it.each(["ink", "night", "paper"] as const)(
+    "drops the %s button's own colours when it is disabled",
+    (variant) => {
+      expect(classes(buttonStyles({ variant })).some((name) => name.startsWith("on-"))).toBe(true);
+      const off = classes(buttonStyles({ variant, disabled: true }));
+      expect(off.some((name) => name.startsWith("on-"))).toBe(false);
+      expect(off).toContain("bg-transparent");
+    },
+  );
+
+  it("gives its label a second line once the phone's text is large", async () => {
+    const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
+    const { rerender } = await renderWithProviders(<Button>Ask about my dates</Button>);
+    expect(screen.getByText("Ask about my dates").props.numberOfLines).toBe(1);
+    await act(() => Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } }));
+    await rerender(<Button>Ask about my dates</Button>);
+    expect(screen.getByText("Ask about my dates").props.numberOfLines).toBe(2);
+    await act(() => Dimensions.set(sizes));
   });
 });

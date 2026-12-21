@@ -1,7 +1,7 @@
 import { createRef, type ComponentRef } from "react";
-import { Text, type View } from "react-native";
+import { Dimensions, Text, type View } from "react-native";
 
-import { fireEvent, renderWithProviders, screen } from "../../test/render";
+import { act, fireEvent, renderWithProviders, screen, within } from "../../test/render";
 import { StatusChip } from "../status-chip";
 import { ListItem, type ListItemProps } from "./list-item";
 import { listItemStyles } from "./list-item.styles";
@@ -114,5 +114,24 @@ describe("ListItem", () => {
     const ref = createRef<ComponentRef<typeof View>>();
     await renderWithProviders(<ListItem ref={ref} title="Raj Niwas Palace" onPress={jest.fn()} />);
     expect(ref.current).not.toBeNull();
+  });
+
+  it("says the whole name once the phone's text is large, with the chip underneath", async () => {
+    const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
+    Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } });
+    await renderWithProviders(
+      <ListItem
+        title="My enquiries"
+        subtitle="Four hotels"
+        trailing={<StatusChip label="1 to answer" tone="danger" />}
+        testID="row"
+      />,
+    );
+    expect(screen.getByText("My enquiries").props.numberOfLines).toBeUndefined();
+    expect(screen.getByText("Four hotels").props.numberOfLines).toBeUndefined();
+    // The words and the chip share the row's one block, so neither squeezes the other.
+    expect(screen.getByTestId("row").children).toHaveLength(1);
+    expect(within(screen.getByTestId("row")).getByText("1 to answer")).toBeOnTheScreen();
+    await act(() => Dimensions.set(sizes));
   });
 });

@@ -33,6 +33,7 @@ export type { ThemePreference, ResolvedTheme, ThemeContextValue } from "./theme/
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
 export type { Breakpoint, BreakpointInfo } from "./hooks/use-breakpoint";
 export { useReducedMotion } from "./hooks/use-reduced-motion";
+export { useLargeText } from "./hooks/use-large-text";
 export { useIsClient } from "./hooks/use-is-client";
 export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-announce";
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";

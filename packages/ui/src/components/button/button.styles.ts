@@ -42,9 +42,10 @@ export const buttonStyles = variants(
         secondary: "border-strong bg-transparent",
         highlight: "bg-highlight-deep",
         here: "bg-highlight",
-        ink: "on-night bg-surface",
-        night: "on-night bg-surface-elevated",
-        paper: "on-paper bg-surface",
+        // Their own scope comes with their fill, below: a disabled one has neither.
+        ink: "",
+        night: "",
+        paper: "",
         ghost: "bg-transparent",
         link: "bg-transparent",
         destructive: "border-alert bg-transparent",
@@ -82,17 +83,18 @@ export const buttonStyles = variants(
       {
         variant: "ink",
         disabled: false,
-        className: "active:bg-surface-elevated web:hover:bg-surface-elevated",
+        className: "on-night bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
       },
       {
         variant: "night",
         disabled: false,
-        className: "active:bg-surface-inset web:hover:bg-surface-inset",
+        className:
+          "on-night bg-surface-elevated active:bg-surface-inset web:hover:bg-surface-inset",
       },
       {
         variant: "paper",
         disabled: false,
-        className: "active:bg-surface-elevated web:hover:bg-surface-elevated",
+        className: "on-paper bg-surface active:bg-surface-elevated web:hover:bg-surface-elevated",
       },
       {
         variant: "destructive",

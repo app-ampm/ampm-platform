@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   View,
   type PlatformOSType,
   type ScrollViewProps,
@@ -11,9 +10,11 @@ import {
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 
 import { cn } from "../../lib/cn";
+import { part, ScreenBody } from "./screen-body";
 import { useScreenFrame } from "./screen-frame";
 import {
   screenContentStyles,
+  type ScreenEdges,
   screenFooterContentStyles,
   screenFooterStyles,
   type ScreenFooterTone,
@@ -21,16 +22,13 @@ import {
   type ScreenWidth,
 } from "./screen.styles";
 
-export type ScreenEdges = "inset" | "bleed";
-
 export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly children?: ReactNode;
   /** Scrolls by default; `false` for screens that fill the window (chat, a map, a console). */
   readonly scroll?: boolean | undefined;
   /**
    * full (default): phone layouts · content: a centred 768 column (forms, one reading column) · wide: a
-   * desktop artboard page, 72 at the sides under the portal's navigation, beside the rail 18 and 30 ·
-   * split: a list or split page, 32 at the sides under the portal's navigation (`screenContentStyles`).
+   * page that fills the window's frame · split: the same, for a page in columns (`screenContentStyles`).
    */
   readonly width?: ScreenWidth | undefined;
   /**
@@ -104,68 +102,8 @@ export function keyboardAvoidance(
   };
 }
 
-const part = (testID: string | undefined, name: string) =>
-  testID ? `${testID}-${name}` : undefined;
-
 const isPresent = (node: ReactNode) =>
   node !== undefined && node !== null && node !== false && node !== "";
-
-interface BodyProps {
-  readonly scroll: boolean;
-  readonly children: ReactNode;
-  readonly insets: EdgeInsets;
-  readonly edges: ScreenEdges;
-  /** The home indicator's height, kept clear below the content when no footer takes it. */
-  readonly insetBelow: number;
-  /** The screen's test ID; the body adds the suffixes main, scroll or body, and inset. */
-  readonly testID: string | undefined;
-  readonly refreshControl: ScrollViewProps["refreshControl"];
-  readonly keyboardShouldPersistTaps: ScrollViewProps["keyboardShouldPersistTaps"];
-  readonly automaticallyAdjustKeyboardInsets: boolean;
-}
-
-/** The scroll view (or a plain view) inside the top and side safe areas. */
-function ScreenBody({
-  scroll,
-  children,
-  insets,
-  edges,
-  insetBelow,
-  testID,
-  ...scrollProps
-}: BodyProps) {
-  const spacer =
-    insetBelow > 0 ? <View style={{ height: insetBelow }} testID={part(testID, "inset")} /> : null;
-  const body = scroll ? (
-    <ScrollView
-      className="flex-1"
-      contentContainerClassName="grow"
-      testID={part(testID, "scroll")}
-      {...scrollProps}
-    >
-      {children}
-      {spacer}
-    </ScrollView>
-  ) : (
-    <View className="flex-1" testID={part(testID, "body")}>
-      {children}
-      {spacer}
-    </View>
-  );
-  return (
-    <View
-      className="flex-1"
-      style={{
-        paddingTop: edges === "bleed" ? 0 : insets.top,
-        paddingLeft: insets.left,
-        paddingRight: insets.right,
-      }}
-      testID={part(testID, "main")}
-    >
-      {body}
-    </View>
-  );
-}
 
 /** The body with the column of header and children, and the docked tab bar over it. */
 function ScreenStage({

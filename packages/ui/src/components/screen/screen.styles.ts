@@ -85,3 +85,5 @@ export const screenFooterContentStyles = variants("flex w-full pt-4", {
   ],
   defaultVariants: { width: "full", frame: "none", insetBelow: false },
 });
+
+export type ScreenEdges = "inset" | "bleed";

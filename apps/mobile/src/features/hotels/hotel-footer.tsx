@@ -1,5 +1,7 @@
+import { View } from "react-native";
+
 import type { HotelDetailView, HotelRatesView } from "@ampm/core";
-import { MoneyText, Row, Stack, Text } from "@ampm/ui";
+import { cn, MoneyText, Stack, Text, useLargeText } from "@ampm/ui";
 
 import { AskAboutDatesButton, SaveButton, type HotelPagePermissions } from "./hotel-actions";
 import { headlineUnit } from "./hotel-page.format";
@@ -35,14 +37,17 @@ function BarPrice({ rates }: { readonly rates: HotelRatesView }) {
  */
 export function HotelFooter({ hotel, permissions }: HotelFooterProps) {
   const { canRequest, canSave } = permissions;
+  // Large text: the button goes under the price and takes the width, so its label is said whole.
+  const isStacked = useLargeText();
+  const button = isStacked ? "self-stretch" : "flex-1";
   return (
-    <Row gap={3.5} align="center" justify="between">
+    <View className={cn(isStacked ? "gap-2" : "flex-row items-center justify-between gap-3.5")}>
       <BarPrice rates={hotel.rates} />
       {canRequest ? (
-        <AskAboutDatesButton hotel={hotel} label="Ask about my dates" className="flex-1" />
+        <AskAboutDatesButton hotel={hotel} label="Ask about my dates" className={button} />
       ) : canSave ? (
-        <SaveButton hotel={hotel} className="flex-1" />
+        <SaveButton hotel={hotel} className={button} />
       ) : null}
-    </Row>
+    </View>
   );
 }

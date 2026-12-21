@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
 
 import { uiCopy } from "../../copy";
+import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
 import { Card } from "../card";
@@ -86,18 +87,20 @@ type HeaderTextProps = Pick<
 /** The title with its badge right after it and the trailing element at the row's end. */
 function TitleRow(props: HeaderTextProps) {
   const { title, emphasis, trailing, badge, titleClassName, size, hasBack } = props;
+  // Large text: the title keeps 144, and a button that leaves it less goes to the next line.
+  const canWrap = useLargeText();
   const heading = (
     <Title
       title={title}
       emphasis={emphasis}
       size={size}
-      className={titleClassName}
+      className={cn(titleClassName, canWrap && "min-w-36")}
       hasBack={hasBack}
       grow={!badge}
     />
   );
   return (
-    <View className={screenHeaderTitleRowStyles}>
+    <View className={cn(screenHeaderTitleRowStyles, canWrap && "flex-wrap")}>
       {badge ? (
         <View className={screenHeaderTitleGroupStyles}>
           {heading}

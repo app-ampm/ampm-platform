@@ -41,6 +41,7 @@ export const spacing = {
   "20": "5rem",
   "24": "6rem",
   "28": "7rem",
+  "30": "7.5rem", // 120 · a hotel in its arch, three across a phone
   "32": "8rem",
   "36": "9rem",
   "40": "10rem",
@@ -55,10 +56,10 @@ export const spacing = {
 } as const;
 
 /**
- * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the admin
- * workspace's navigation rail (232px: `w-rail`), the list column beside a detail (432px: `w-list`,
- * T6's 430 queue) and the desktop artboard frame (1440px: `max-w-frame`), which caps a portal page,
- * its gutters included, and the portal's top navigation on windows wider than the mocks.
+ * Named sizes: the minimum touch target (44px: `min-h-touch`, `h-touch`, `w-touch`), the team's
+ * navigation rail (268px: `w-rail`), the list column beside a detail (432px: `w-list`) and the desktop
+ * boards' frame (1440px: `max-w-frame`), which caps a portal page, its gutters included, and the
+ * portal's top navigation on wider windows.
  */
 export const sizes = {
   touch: "2.75rem",

@@ -6,6 +6,7 @@ import {
 } from "react";
 import { ActivityIndicator, Platform, Pressable, View, type PressableProps } from "react-native";
 
+import { useLargeText } from "../../hooks/use-large-text";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
@@ -54,15 +55,17 @@ interface ContentProps {
 function ButtonContent({ children, icon, iconFilled, iconEnd, hidden, ...look }: ContentProps) {
   const iconSize = buttonIconSize(look.size, !children);
   const tone = look.disabled ? "muted" : buttonLabelTone[look.variant];
+  const isLargeText = useLargeText();
   return (
     <View className={cn("shrink flex-row items-center gap-2", hidden && "opacity-0")}>
       {icon ? <Icon name={icon} size={iconSize} tone={tone} filled={iconFilled} /> : null}
       {children ? (
-        // A disabled label is a sentence ("Go live opens at 10 of 10"), so it may take a second line.
+        // A disabled label is a sentence ("Go live opens at 10 of 10"), so it may take a second line. So
+        // may any label once the phone's text is large, rather than be cut to "Ask…".
         <Text
           variant="label"
           tone="inherit"
-          numberOfLines={look.disabled ? 2 : 1}
+          numberOfLines={look.disabled || isLargeText ? 2 : 1}
           className={cn(buttonLabelStyles(look), "shrink")}
         >
           {children}

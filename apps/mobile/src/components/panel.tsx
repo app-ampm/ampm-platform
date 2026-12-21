@@ -35,8 +35,13 @@ export function Panel({
       className={cn("gap-3 rounded-xl p-4.5 md:rounded-3xl md:px-7 md:pb-5 md:pt-5.5", className)}
       testID={testID}
     >
-      <Row gap={3} justify="between" align="center" className="min-h-9">
-        <Text variant="heading" accessibilityRole="header" className="flex-1 text-xl md:text-2xl">
+      {/* A title keeps 144 for itself: with less, what stands beside it goes to the next line. */}
+      <Row gap={3} justify="between" align="center" wrap className="min-h-9">
+        <Text
+          variant="heading"
+          accessibilityRole="header"
+          className="min-w-36 flex-1 text-xl md:text-2xl"
+        >
           {title}
         </Text>
         {trailing}

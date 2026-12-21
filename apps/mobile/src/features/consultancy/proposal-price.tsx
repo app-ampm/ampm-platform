@@ -60,16 +60,17 @@ export function ProposalSplit({ proposal }: ProposalPriceProps) {
       <Total proposal={proposal} />
       {shares.length > 1 ? <SplitBar shares={shares} /> : null}
       {shares.map(({ line, fill }) => (
-        <Row key={line.id} gap={2.5} align="center" className="min-h-9">
+        <Row key={line.id} gap={2.5} align="center" wrap className="min-h-9">
           <View aria-hidden className={cn("h-3.5 w-3.5 rounded-xs", fill)} />
-          <Text tone="muted" className="flex-1 text-md">
+          {/* Large text: what it is for keeps 144, and the amount goes to the next line. */}
+          <Text tone="muted" className="min-w-36 flex-1 text-md">
             {line.description}
           </Text>
           <MoneyText
             amount={clientAmount(line.totalAmount.minor, line.totalAmount.currency)}
             variant="body"
             weight="extrabold"
-            className="text-md"
+            className="ml-auto text-md"
           />
         </Row>
       ))}

@@ -22,7 +22,7 @@ function HotelInArch({ entry, status }: YourHotel) {
       accessibilityLabel={`${hotel.name}, ${status.chip.label}`}
       onPress={() => router.push({ pathname: "/hotels/[id]", params: { id: hotel.id } })}
       className={cn(
-        "w-28 items-center gap-2 rounded active:opacity-80 web:cursor-pointer",
+        "w-30 items-center gap-2 rounded active:opacity-80 web:cursor-pointer",
         focusRingStyles,
       )}
       testID={`your-hotel-${hotel.id}`}
@@ -45,7 +45,7 @@ function ArchesHeading({ yours }: { readonly yours: YourHotels }) {
   const count = yours.saved.length;
   const canCompare = compareHref(yours.saved) !== "/hotels/saved";
   return (
-    <Row justify="between" align="center" gap={2}>
+    <Row justify="between" align="center" gap={2} wrap>
       <Text variant="heading">{yourHotelsTitle(count)}</Text>
       <Link
         href={canCompare ? compareHref(yours.saved) : "/hotels/saved"}
@@ -79,6 +79,7 @@ export function YourHotelsArches({ yours }: { readonly yours: YourHotels }) {
         justify={yours.hotels.length >= SHOWN ? "between" : "start"}
         align="start"
         gap={yours.hotels.length >= SHOWN ? 0 : 4}
+        className="-mx-1"
       >
         {yours.hotels.slice(0, SHOWN).map((hotel) => (
           <HotelInArch key={hotel.entry.id} {...hotel} />

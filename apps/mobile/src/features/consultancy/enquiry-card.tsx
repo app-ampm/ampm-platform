@@ -13,6 +13,7 @@ import {
   StatusChip,
   Stepper,
   Text,
+  useLargeText,
 } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -139,6 +140,8 @@ export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
 export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   const router = useRouter();
   const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  // Large text runs on instead of being cut: two hotels may share their first word.
+  const lines = useLargeText() ? undefined : 1;
   const now = new Date();
   const { chip } = savedStatus(enquiry, now);
   const line = enquiryLine(enquiry, now);
@@ -156,13 +159,13 @@ export function EnquiryRow({ enquiry }: EnquiryCardProps) {
         <Skeleton className="h-16 w-14 shrink-0 rounded" />
       )}
       <View className="min-w-0 flex-1 gap-1">
-        <Text weight="extrabold" numberOfLines={1}>
+        <Text weight="extrabold" numberOfLines={lines}>
           {name}
         </Text>
-        <Text variant="bodySmall" tone="muted" numberOfLines={1}>
+        <Text variant="bodySmall" tone="muted" numberOfLines={lines}>
           {line}
         </Text>
-        <Row gap={2} align="center">
+        <Row gap={2} align="center" wrap>
           <StatusChip label={chip.label} tone={chip.tone} />
           <Text variant="bodySmall" tone="muted">
             {moved}

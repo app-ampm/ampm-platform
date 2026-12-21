@@ -114,6 +114,20 @@ describe("Screen", () => {
     expect(screen.queryByTestId("screen-inset")).toBeNull();
   });
 
+  it("puts the night behind the phone's clock once a page that opens on a picture has moved", async () => {
+    await onPhone(<Screen testID="screen" edges="bleed" />);
+    const scrollTo = (y: number) =>
+      fireEvent.scroll(screen.getByTestId("screen-scroll"), {
+        nativeEvent: { contentOffset: { x: 0, y } },
+      });
+    expect(screen.queryByTestId("screen-clock-strip")).toBeNull();
+    await scrollTo(200);
+    expect(className("screen-clock-strip")).toContain("bg-surface");
+    expect(screen.getByTestId("screen-clock-strip")).toHaveStyle({ height: 47 });
+    await scrollTo(0);
+    expect(screen.queryByTestId("screen-clock-strip")).toBeNull();
+  });
+
   it("still keeps a bleeding page's footer above the home indicator", async () => {
     await onPhone(<Screen testID="screen" edges="bleed" footer={<Text>From ₹18K</Text>} />);
     expect(screen.getByTestId("screen-footer").children.at(-1)).toHaveStyle({ paddingBottom: 34 });

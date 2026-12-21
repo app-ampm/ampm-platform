@@ -1,4 +1,6 @@
-import { fireEvent, renderWithProviders, screen } from "../../test/render";
+import { Dimensions } from "react-native";
+
+import { act, classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Text } from "../text";
 import { ScreenHeader } from "./screen-header";
 
@@ -174,4 +176,16 @@ describe("ScreenHeader", () => {
       expect(String(title.props.className)).toContain("text-3xl");
     },
   );
+
+  it("lets a button go under the title once the phone's text is large, not break its words", async () => {
+    const sizes = { window: Dimensions.get("window"), screen: Dimensions.get("screen") };
+    Dimensions.set({ ...sizes, window: { ...sizes.window, fontScale: 1.9 } });
+    await renderWithProviders(
+      <ScreenHeader title="Saved hotels" trailing={<Text testID="compare">Compare</Text>} />,
+    );
+    const title = screen.getByText("Saved hotels");
+    expect(classes(title.props.className)).toContain("min-w-36");
+    expect(classes(title.parent?.props.className)).toContain("flex-wrap");
+    await act(() => Dimensions.set(sizes));
+  });
 });

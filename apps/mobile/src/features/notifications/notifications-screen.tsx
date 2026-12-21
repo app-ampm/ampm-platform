@@ -61,7 +61,13 @@ function NoticeGroup({ title, notices, isCard, action }: NoticeGroupProps) {
   if (notices.length === 0) return null;
   return (
     <Stack gap={isCard ? 3 : 1}>
-      <Row gap={3} align="center" justify="between" className={action ? "min-h-touch" : undefined}>
+      <Row
+        gap={3}
+        align="center"
+        justify="between"
+        wrap
+        className={action ? "min-h-touch" : undefined}
+      >
         <Text variant="bodySmall" weight="bold" tone="muted" accessibilityRole="header">
           {title}
         </Text>

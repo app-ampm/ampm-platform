@@ -7,13 +7,14 @@ import {
 } from "react";
 import { Pressable, View, type ViewProps } from "react-native";
 
+import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
 import { Icon } from "../icon";
 import { Text } from "../text";
 import { listItemStyles, type ListItemTone } from "./list-item.styles";
 
 export interface ListItemProps extends Omit<ViewProps, "children"> {
-  /** Manrope 700, on one line unless `titleLines` allows more. */
+  /** Manrope 700, on one line unless `titleLines` allows more; in full once the phone's text is large. */
   readonly title: string;
   /** How many lines the title may take: 2 where it is a sentence ("Your request is being checked"). */
   readonly titleLines?: 1 | 2 | undefined;
@@ -55,22 +56,25 @@ interface TextBlockProps {
 }
 
 function ListItemText({ title, titleLines = 1, subtitle, meta, footer }: TextBlockProps) {
+  // Large text runs to as many lines as it needs: a name cut to "My e…" names nothing.
+  const isLargeText = useLargeText();
+  const lines = (count: number) => (isLargeText ? undefined : count);
   return (
     <View className="min-w-0 flex-1 gap-0.5">
-      <Text variant="subheading" accessibilityRole="none" numberOfLines={titleLines}>
+      <Text variant="subheading" accessibilityRole="none" numberOfLines={lines(titleLines)}>
         {title}
       </Text>
       {subtitle ? (
-        <Text variant="bodySmall" tone="muted" numberOfLines={2}>
+        <Text variant="bodySmall" tone="muted" numberOfLines={lines(2)}>
           {subtitle}
         </Text>
       ) : null}
       {meta ? (
-        <Text variant="data" tone="muted" numberOfLines={1}>
+        <Text variant="data" tone="muted" numberOfLines={lines(1)}>
           {meta}
         </Text>
       ) : null}
-      {footer ? <View className="mt-1.5 flex-row">{footer}</View> : null}
+      {footer ? <View className="mt-1.5 flex-row flex-wrap gap-2">{footer}</View> : null}
     </View>
   );
 }
@@ -117,7 +121,8 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
 /**
  * A row inside a panel: a saved hotel in "My selection", an enquiry, a lead. Title, subtitle and
  * data meta, with an optional thumbnail or avatar before and a chip after. With `onPress` the row
- * is a button (44px target, hover and pressed fills, the focus ring).
+ * is a button (44px target, hover and pressed fills, the focus ring). Once the phone's text is large the
+ * words run in full and what stands after them goes underneath.
  *
  *   <ListItem
  *     title="Raj Niwas Palace"
@@ -149,6 +154,16 @@ export const ListItem: ForwardRefExoticComponent<
   ref,
 ) {
   const classes = cn(listItemStyles({ tone, pressable: Boolean(onPress) }), className);
+  const isStacked = useLargeText();
+  const under =
+    isStacked && trailing ? (
+      <>
+        {trailing}
+        {footer}
+      </>
+    ) : (
+      footer
+    );
   return (
     <ListItemRoot ref={ref} onPress={onPress} className={classes} testID={testID} {...rest}>
       {leading ? <ListItemLeading>{leading}</ListItemLeading> : null}
@@ -157,9 +172,9 @@ export const ListItem: ForwardRefExoticComponent<
         titleLines={titleLines}
         subtitle={subtitle}
         meta={meta}
-        footer={footer}
+        footer={under}
       />
-      {trailing ? (
+      {trailing && !isStacked ? (
         <View className={cn("shrink-0", trailingAlign === "start" && "self-start pt-1")}>
           {trailing}
         </View>

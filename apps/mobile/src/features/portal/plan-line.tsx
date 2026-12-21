@@ -43,7 +43,7 @@ export function PlanLine() {
       className="min-h-touch justify-center gap-2 active:opacity-80 web:cursor-pointer"
       testID="manage-plan-link"
     >
-      <View className="flex-row items-center justify-between gap-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-x-2">
         {term ? (
           <PlanWords term={term} now={now} />
         ) : (
