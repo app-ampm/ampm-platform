@@ -52,9 +52,7 @@ export function CreateSheetForm({
       <Text variant="bodySmall" tone="body">
         {intro}
       </Text>
-      {refusal ? (
-        <Callout kind="danger" title={refusal} blur={false} testID="request-refusal" />
-      ) : null}
+      {refusal ? <Callout kind="danger" title={refusal} testID="request-refusal" /> : null}
       {children}
     </Stack>
   );

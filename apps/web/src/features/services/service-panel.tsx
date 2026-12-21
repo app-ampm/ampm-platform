@@ -30,7 +30,7 @@ function ServiceText({ service, isFlipped }: ServicePanelProps) {
         isFlipped ? "lg:pl-8" : "lg:pr-8",
       )}
     >
-      <p className={cn(textStyles({ variant: "eyebrow", tone: "brand" }), "md:text-xs")}>
+      <p className={cn(textStyles({ variant: "eyebrow", tone: "accent" }), "md:text-xs")}>
         Service {service.number}
       </p>
       <h2 className={cn(textStyles({ variant: "title" }), "text-3xl md:text-4xl lg:text-5xl")}>

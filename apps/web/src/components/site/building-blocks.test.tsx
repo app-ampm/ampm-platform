@@ -22,13 +22,13 @@ describe("site building blocks", () => {
     expect(html).toContain(">Request a demo</span>");
   });
 
-  it("ButtonLink secondary is the pearl outline", () => {
+  it("ButtonLink secondary is an outline", () => {
     const html = renderToStaticMarkup(
       <ButtonLink href="/destinations" variant="secondary">
         Explore destinations
       </ButtonLink>,
     );
-    expect(html).toContain("border-primary/40");
+    expect(html).toContain("border-strong");
     expect(html).not.toContain("bg-brand");
   });
 
@@ -62,14 +62,10 @@ describe("site building blocks", () => {
     );
   });
 
-  it("Chip always carries its word, with an optional dot", () => {
-    const html = renderToStaticMarkup(
-      <Chip tone="success" dot>
-        Verified 2 Nov
-      </Chip>,
-    );
+  it("Chip always carries its word, with an optional icon", () => {
+    const html = renderToStaticMarkup(<Chip tone="success">Verified 2 Nov</Chip>);
     expect(html).toContain("Verified 2 Nov");
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("bg-success");
+    expect(html).toContain("bg-highlight-deep");
   });
 });

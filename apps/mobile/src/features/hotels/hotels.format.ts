@@ -178,7 +178,6 @@ export function hasRateAmounts(rates: HotelRatesView): boolean {
 export interface RateChip {
   readonly label: string;
   readonly tone: StatusTone;
-  readonly dot: boolean;
 }
 
 /**
@@ -190,12 +189,12 @@ export function rateFreshnessChip(rates: HotelRatesView): RateChip {
   const day = rates.asOf ? formatDay(rates.asOf) : null;
   if (rates.status === "verified") {
     const label = day ? `Verified on ${day} by AMPM` : "Verified by AMPM";
-    return { label, tone: "success", dot: true };
+    return { label, tone: "success" };
   }
   if (rates.status === "stale") {
-    return { label: day ? `Stale · checked ${day}` : "Stale", tone: "neutral", dot: false };
+    return { label: day ? `Stale · checked ${day}` : "Stale", tone: "neutral" };
   }
-  return { label: "Rates on request", tone: "info", dot: false };
+  return { label: "Rates on request", tone: "info" };
 }
 
 /**
@@ -203,10 +202,9 @@ export function rateFreshnessChip(rates: HotelRatesView): RateChip {
  * the card has no room for the date, so it shows just the one-word state (the date lives on the detail).
  */
 export function cardFreshnessChip(summary: HotelCardSummary): RateChip {
-  if (summary.ratesFreshness === "verified")
-    return { label: "Verified", tone: "success", dot: true };
-  if (summary.ratesFreshness === "stale") return { label: "Stale", tone: "neutral", dot: false };
-  return { label: "On request", tone: "info", dot: false };
+  if (summary.ratesFreshness === "verified") return { label: "Verified", tone: "success" };
+  if (summary.ratesFreshness === "stale") return { label: "Stale", tone: "neutral" };
+  return { label: "On request", tone: "info" };
 }
 
 /** The card's indicative price range as the two client amounts MoneyText renders (B11). */

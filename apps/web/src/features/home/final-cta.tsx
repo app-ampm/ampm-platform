@@ -50,7 +50,7 @@ export function FinalCta() {
       className={cn(
         "relative flex flex-col gap-4 overflow-hidden rounded-xl border px-6 py-7 backdrop-blur-glass backdrop-saturate-glass",
         "border-brand/50 bg-brand/14 shadow-rim-gold",
-        "md:grid md:grid-cols-12 md:items-center md:gap-12 md:rounded-2xl md:border-primary/16 md:bg-surface/50 md:p-12 md:shadow-rim xl:p-20",
+        "md:grid md:grid-cols-12 md:items-center md:gap-12 md:rounded-2xl md:border-subtle md:bg-surface/50 md:p-12 md:shadow-rim xl:p-20",
       )}
     >
       <GlowOrbs variant="card" className="hidden md:block" />

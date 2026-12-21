@@ -147,6 +147,7 @@ export function HotelFilterSelect({ field, value, onChange, size }: HotelFilterS
 export function VerifiedRatesChip({ value, onChange }: HotelFilterBarProps) {
   return (
     <FilterChip
+      kind="filter"
       label="Verified rates only"
       icon="shield-check"
       selected={value.verifiedRatesOnly ?? false}
@@ -161,6 +162,7 @@ export function VerifiedRatesChip({ value, onChange }: HotelFilterBarProps) {
 export function SavedOnlyChip({ value, onChange }: HotelFilterBarProps) {
   return (
     <FilterChip
+      kind="filter"
       label="Saved only"
       icon="heart"
       selected={value.savedOnly ?? false}

@@ -32,11 +32,11 @@ export const stories = defineStories({
     },
     {
       name: "Partly filled",
-      description: "With focus, the next cell takes the gold stroke and halo.",
+      description: "With focus, the next cell takes the focus line.",
       render: () => <Demo label="Six-digit code" initial="482" />,
     },
     {
-      name: "Error: gold, keeps the digits",
+      name: "Error: keeps the digits",
       render: () => (
         <Demo
           label="Six-digit code"

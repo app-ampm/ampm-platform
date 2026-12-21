@@ -1,7 +1,7 @@
 /*
  * @ampm/ui: universal components and UI-only hooks on React Native primitives, react-native-web
  * and NativeWind, styled with @ampm/tokens classes only (.claude/rules/ui.md). The components are the
- * Peacock Night kit (docs/design/peacock-night.md §6); the website takes the same class recipes,
+ * Festival Night kit (docs/design/festival-night.md §5); the website takes the same class recipes,
  * without React Native, from `@ampm/ui/styles`.
  */
 
@@ -24,13 +24,12 @@ export type { ThemePreference, ResolvedTheme, ThemeContextValue } from "./theme/
 export { useBreakpoint, breakpointFor } from "./hooks/use-breakpoint";
 export type { Breakpoint, BreakpointInfo } from "./hooks/use-breakpoint";
 export { useReducedMotion } from "./hooks/use-reduced-motion";
-export { useGlassBlur } from "./hooks/use-glass-blur";
 export { useIsClient } from "./hooks/use-is-client";
 export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-announce";
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";
 export { uiCopy } from "./copy";
 
-// Foundations: type, glass, the glow behind a screen, icons, layout.
+// Foundations: type, panel fills, the glow behind a screen, icons, layout.
 export * from "./components/text";
 export * from "./components/glass-panel";
 export * from "./components/glow-backdrop";

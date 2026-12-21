@@ -35,7 +35,7 @@ export function EntryPanel({
         title={title}
         subtitle={subtitle}
         leading={
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/6">
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-inset">
             <Icon name={icon} tone="muted" />
           </View>
         }

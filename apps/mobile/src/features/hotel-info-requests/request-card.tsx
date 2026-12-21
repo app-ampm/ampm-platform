@@ -81,7 +81,7 @@ function RequestFacts({ request }: { readonly request: HotelInfoRequestDetail })
         <Stack gap={1}>
           <Text
             variant="bodySmall"
-            tone={isLinkExpired(request) ? "brand" : "primary"}
+            tone={isLinkExpired(request) ? "alert" : "primary"}
             testID="request-expiry"
           >
             {expiryText(request)}

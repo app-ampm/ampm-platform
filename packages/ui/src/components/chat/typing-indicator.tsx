@@ -10,7 +10,7 @@ export interface TypingIndicatorProps {
 }
 
 /**
- * The other side is typing (CP-42 P9): three dots in a small glass pill at the left, announced politely.
+ * The other side is typing (CP-42 P9): three dots in a small night pill at the left, announced politely.
  *
  *   {typing ? <TypingIndicator name={typing.name} /> : null}
  */

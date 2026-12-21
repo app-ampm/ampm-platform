@@ -76,7 +76,7 @@ describe("AccountsListScreen from 768", () => {
     expect(within(table).getByText("Priya & Arjun")).toBeOnTheScreen();
     expect(within(table).getByText("Udaipur, Jaipur")).toBeOnTheScreen();
     expect(within(table).getByText("Active")).toBeOnTheScreen();
-    expect(within(table).getByText(/^\d+ NOV 2026$/)).toBeOnTheScreen();
+    expect(within(table).getByText(/^\d+ Nov 2026$/)).toBeOnTheScreen();
     expect(screen.queryByTestId("accounts-list")).toBeNull();
   });
 

@@ -107,13 +107,13 @@ describe("SignInLayout", () => {
     ).toBeOnTheScreen();
   });
 
-  it("holds everything in one centred glass card from 768 to 1023, with no foot eyebrow", async () => {
+  it("holds everything in one centred paper card from 768 to 1023, with no foot eyebrow", async () => {
     mockWindow.width = 900;
     await renderLayout();
     expect(className("sign-in-columns")).toEqual(expect.arrayContaining(["flex-col", "gap-6"]));
     const frame = within(screen.getByTestId("sign-in-frame"));
     expect(className("sign-in-frame")).toEqual(
-      expect.arrayContaining(["border", "p-6", "max-w-md", "md:p-9"]),
+      expect.arrayContaining(["on-paper", "bg-surface", "max-w-md", "md:p-9"]),
     );
     expect(frame.getByText("AMPM")).toBeOnTheScreen();
     expect(frame.getByText("Welcome back.")).toBeOnTheScreen();
@@ -121,8 +121,8 @@ describe("SignInLayout", () => {
     expect(frame.queryByRole("header", { name: "Client sign-in" })).toBeNull();
     expect(frame.getByText("Work email")).toBeOnTheScreen();
     expect(frame.getByText("mode card")).toBeOnTheScreen();
-    // Inside the glass card the form is bare: only top-level panels are glass.
-    expect(className("sign-in-card")).not.toContain("border");
+    // Inside the paper card the form is bare.
+    expect(className("sign-in-card")).not.toContain("on-paper");
     expect(screen.queryByText("No sign-up · AMPM invites every client")).toBeNull();
   });
 
@@ -136,8 +136,8 @@ describe("SignInLayout", () => {
     expect(card.getByText("Client sign-in")).toBeOnTheScreen();
     expect(card.queryByText("Work email")).toBeNull();
     expect(screen.getByText("mode phone")).toBeOnTheScreen();
-    expect(className("sign-in-card")).toEqual(expect.arrayContaining(["border", "p-5"]));
-    expect(className("sign-in-frame")).not.toContain("border");
+    expect(className("sign-in-card")).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
+    expect(className("sign-in-frame")).not.toContain("on-paper");
     expect(screen.queryByText("No sign-up · AMPM invites every client")).toBeNull();
   });
 

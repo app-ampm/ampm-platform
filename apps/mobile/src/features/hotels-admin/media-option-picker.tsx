@@ -41,12 +41,17 @@ function OptionChip({ text, selected, onPress, testID }: OptionChipProps) {
     >
       <View
         className={cn(
-          "min-h-touch min-w-touch items-center justify-center rounded-full border px-3 py-1.5",
-          selected ? "border-highlight/70 bg-highlight/30" : "border-primary/16",
+          "min-h-touch min-w-touch items-center justify-center rounded-full px-3 py-1.5",
+          selected ? "bg-primary" : "bg-track",
           groupFocusRingStyles,
         )}
       >
-        <Text variant="bodySmall" tone={selected ? "primary" : "muted"}>
+        <Text
+          variant="bodySmall"
+          weight="bold"
+          className={selected ? "text-surface" : undefined}
+          tone="primary"
+        >
           {text}
         </Text>
       </View>

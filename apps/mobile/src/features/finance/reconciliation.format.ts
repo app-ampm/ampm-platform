@@ -92,8 +92,8 @@ export function itemReference(item: ReconciliationItemView): string {
 
 /** When it was found, or how it ended. */
 export function itemWhen(item: ReconciliationItemView): string {
-  if (item.status === "open") return `Found ${formatDay(item.detectedAt, { style: "data" })}`;
-  const day = item.resolvedAt ? formatDay(item.resolvedAt, { style: "data" }) : "";
+  if (item.status === "open") return `Found ${formatDay(item.detectedAt)}`;
+  const day = item.resolvedAt ? formatDay(item.resolvedAt) : "";
   if (item.status === "cleared") return `Cleared ${day}`.trim();
   return `Resolved ${day}${item.resolvedByName ? ` by ${item.resolvedByName}` : ""}`.trim();
 }
@@ -106,7 +106,7 @@ export function matchedCaption(summary: ReconciliationSummary): string {
 
 export function latestReportLabel(summary: ReconciliationSummary): string {
   if (!summary.latestReportDate) return "No settlement report yet";
-  return `Latest report ${formatDay(summary.latestReportDate, { style: "data" })}`;
+  return `Latest report ${formatDay(summary.latestReportDate)}`;
 }
 
 export function policyCaption(summary: ReconciliationSummary): string {

@@ -72,10 +72,7 @@ export function ReverifyPanel({ flow, identity, siteKey }: ReverifyProps) {
   return (
     <section
       aria-labelledby="hf-reverify-heading"
-      className={cn(
-        glassStyles({ recipe: "gold", blur: false }),
-        "flex flex-col gap-4 rounded-lg p-5",
-      )}
+      className={cn(glassStyles({ recipe: "gold" }), "flex flex-col gap-4 rounded-lg p-5")}
     >
       <h2
         ref={heading}

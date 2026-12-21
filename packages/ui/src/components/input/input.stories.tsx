@@ -46,16 +46,16 @@ export const stories = defineStories({
   stories: [
     {
       name: "Default with help",
-      description: "Focus it: the stroke turns gold and the halo shows on the web.",
+      description: "Focus it: the edge takes the focus colour and the ring shows on the web.",
       render: () => <Controlled />,
     },
     {
       name: "Prefix: mobile number",
-      description: "+91 in pearl 60% with a divider (DS Components, D1, W6).",
+      description: "+91, muted, with a divider.",
       render: () => <MobileNumber />,
     },
     {
-      name: "Error: gold, keeps the value",
+      name: "Error: names the fix, keeps the value",
       render: () => (
         <Input
           label="Mobile number"

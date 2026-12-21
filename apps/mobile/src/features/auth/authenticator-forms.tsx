@@ -66,7 +66,7 @@ export function RecoveryCodesForm({ codes, onDone }: RecoveryCodesFormProps) {
       </Text>
       <View className="flex-row flex-wrap gap-2" testID="recovery-codes">
         {codes.map((code) => (
-          <View key={code} className="w-5/12 rounded-lg border border-primary/16 p-2">
+          <View key={code} className="w-5/12 rounded-lg border border-subtle p-2">
             <Text variant="mono" selectable>
               {code}
             </Text>

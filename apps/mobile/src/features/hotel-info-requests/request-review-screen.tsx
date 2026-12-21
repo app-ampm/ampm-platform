@@ -44,7 +44,7 @@ function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }
     return <Skeleton className="h-64 w-full" testID="review-submission-loading" />;
   }
   if (submission.isError) {
-    return <QueryErrorState error={submission.error} onRetry={submission.refetch} blur={false} />;
+    return <QueryErrorState error={submission.error} onRetry={submission.refetch} />;
   }
   const data = submission.data;
   return (
@@ -80,7 +80,7 @@ function ReviewScreenBody({ detail, canRead, canUpdate }: BodyProps) {
   }
   if (detail.isPending) return <Skeleton className="h-64 w-full" testID="review-loading" />;
   if (detail.isError) {
-    return <QueryErrorState error={detail.error} onRetry={detail.refetch} blur={false} />;
+    return <QueryErrorState error={detail.error} onRetry={detail.refetch} />;
   }
   const request = detail.data;
   const full = "events" in request ? request : null;

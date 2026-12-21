@@ -22,7 +22,7 @@ function StageSummary({ stage, price }: StageSummaryProps) {
     <div className="flex flex-col gap-3 md:col-span-2 md:gap-3.5 xl:col-span-1">
       <p
         className={cn(
-          textStyles({ variant: "stat", tone: "brand" }),
+          textStyles({ variant: "stat", tone: "accent" }),
           "text-5xl md:text-6xl xl:text-7xl",
         )}
       >
@@ -56,7 +56,7 @@ function StageList({ title, items, tone }: StageListProps) {
         {items.map((item) => (
           <li
             key={item}
-            className={cn(LIST_TEXT, "border-b border-primary/16 pb-3 last:border-b-0 last:pb-0")}
+            className={cn(LIST_TEXT, "border-b border-subtle pb-3 last:border-b-0 last:pb-0")}
           >
             {item}
           </li>

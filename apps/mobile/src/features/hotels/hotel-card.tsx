@@ -61,7 +61,7 @@ function CardSummary({ summary }: { readonly summary: HotelCardSummary }) {
         ) : (
           <View className="flex-1" />
         )}
-        <StatusChip label={chip.label} tone={chip.tone} dot={chip.dot} size="sm" />
+        <StatusChip label={chip.label} tone={chip.tone} size="sm" />
       </Row>
       {summary.capacity ? (
         <Text variant="data" tone="muted" numberOfLines={1}>

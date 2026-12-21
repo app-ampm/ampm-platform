@@ -13,11 +13,11 @@ import { Text } from "../text";
 import { listItemStyles, type ListItemTone } from "./list-item.styles";
 
 export interface ListItemProps extends Omit<ViewProps, "children"> {
-  /** One line, Manrope 600 in pearl. */
+  /** One line, Manrope 700. */
   readonly title: string;
-  /** Up to two lines under the title, pearl 58%. */
+  /** Up to two lines under the title, muted. */
   readonly subtitle?: string | undefined;
-  /** Data under the subtitle, tabular: a price range, dates ("12–14 FEB"), a count. */
+  /** Data under the subtitle, tabular: a price range, dates ("12–14 Feb"), a count. */
   readonly meta?: string | undefined;
   /**
    * A thumbnail (PhotoPlaceholder, Image) or an avatar before the text. Decorative: screen readers
@@ -35,7 +35,7 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly showChevron?: boolean | undefined;
   /** Makes the whole row a button. */
   readonly onPress?: (() => void) | undefined;
-  /** `flat` (default) tinted row with radius 16, `plain` row under a hairline. */
+  /** `flat` (default) inside a card, `plain` under a rule, `night` or `paper` as a card on the page. */
   readonly tone?: ListItemTone | undefined;
   readonly accessibilityLabel?: string | undefined;
   readonly className?: string;
@@ -52,7 +52,7 @@ interface TextBlockProps {
 function ListItemText({ title, subtitle, meta, footer }: TextBlockProps) {
   return (
     <View className="min-w-0 flex-1 gap-0.5">
-      <Text variant="body" weight="semibold" tone="primary" numberOfLines={1}>
+      <Text variant="subheading" accessibilityRole="none" numberOfLines={1}>
         {title}
       </Text>
       {subtitle ? (
@@ -112,11 +112,11 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
 /**
  * A row inside a panel: a saved hotel in "My selection", an enquiry, a lead. Title, subtitle and
  * data meta, with an optional thumbnail or avatar before and a chip after. With `onPress` the row
- * is a button (44px target, hover stroke, pressed tint, gold focus halo).
+ * is a button (44px target, hover and pressed fills, the focus ring).
  *
  *   <ListItem
  *     title="Raj Niwas Palace"
- *     subtitle="Udaipur · Lake Pichola"
+ *     subtitle="Udaipur, Lake Pichola"
  *     leading={<PhotoPlaceholder label="Raj Niwas Palace" showLabel={false} className="h-10 w-12 rounded-sm" />}
  *     trailing={<StatusChip label="Available" tone="success" size="sm" />}
  *     onPress={() => openHotel(hotel.id)}

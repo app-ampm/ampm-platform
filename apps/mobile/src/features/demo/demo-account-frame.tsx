@@ -20,7 +20,7 @@ function DemoAccountStrip({ topInset, onTalk }: DemoAccountStripProps) {
     <View
       // The inset is the device's own measure, so it is a style, not a class (styling.md).
       style={{ paddingTop: topInset }}
-      className="border-b border-highlight/30 bg-highlight/16 px-4"
+      className="bg-surface-elevated px-4"
       testID="demo-account-strip"
     >
       <Row gap={3} justify="center" className="py-1">

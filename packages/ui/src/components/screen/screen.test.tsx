@@ -82,7 +82,7 @@ describe("Screen", () => {
     expect(screen.getByTestId("screen-inset")).toHaveStyle({ height: 34 });
   });
 
-  it("pins a footer on glass above the home indicator", async () => {
+  it("pins a footer above the home indicator", async () => {
     const onPress = jest.fn();
     await onPhone(
       <Screen testID="screen" footer={<Text onPress={onPress}>Check availability</Text>}>
@@ -92,7 +92,7 @@ describe("Screen", () => {
     await fireEvent.press(screen.getByText("Check availability"));
     expect(onPress).toHaveBeenCalled();
     expect(className("screen-footer")).toEqual(
-      expect.arrayContaining(["border-x-0", "border-b-0"]),
+      expect.arrayContaining(["border-t", "border-subtle", "bg-surface"]),
     );
     const inset = screen.getByTestId("screen-footer").children.at(-1);
     expect(inset).toHaveStyle({ paddingBottom: 34 });

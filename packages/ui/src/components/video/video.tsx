@@ -1,10 +1,7 @@
 import { useVideoPlayer, VideoView } from "expo-video";
-import { cssInterop } from "nativewind";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { cn } from "../../lib/cn";
-
-const StyledVideoView = cssInterop(VideoView, { className: "style" });
 
 export interface VideoProps {
   /** The video's URL — a signed link; the caller resolves it against the API base before passing it. */
@@ -26,7 +23,7 @@ const RADIUS = {
 /**
  * The shared video player (expo-video on every platform: the browser's own `<video>` on the web export, the
  * native player on iOS and Android). The platform's controls are shown and nothing autoplays — it loads
- * paused on its first frame, so a client chooses to watch. The frame sits on a pearl 6% surface; a video has
+ * paused on its first frame, so a client chooses to watch. The frame sits on a plain surface; a video has
  * no poster derivative (AC-24.1), so that first frame is the still.
  *
  *   <Video source={uri} label="A walkthrough of the lawn" className="h-56 w-full" radius="lg" />
@@ -34,9 +31,14 @@ const RADIUS = {
 export function Video({ source, label, radius = "md", className, testID }: VideoProps) {
   const player = useVideoPlayer(source);
   return (
-    <View className={cn("overflow-hidden bg-primary/6", RADIUS[radius], className)} testID={testID}>
-      <StyledVideoView
-        className="h-full w-full"
+    <View
+      className={cn("overflow-hidden bg-surface-inset", RADIUS[radius], className)}
+      testID={testID}
+    >
+      <VideoView
+        // The player fills its frame. A style, not a class: on the web expo-video writes its style
+        // straight onto the <video>, where a class name means nothing.
+        style={StyleSheet.absoluteFill}
         player={player}
         nativeControls
         playsInline

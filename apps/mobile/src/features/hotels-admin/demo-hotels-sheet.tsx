@@ -111,7 +111,7 @@ function DemoSummary({ state }: { readonly state: DemoHotels }) {
   if (!limits) return null;
   return (
     <Stack gap={3}>
-      <Callout kind="info" title={demoLimitsText(limits)} blur={false}>
+      <Callout kind="info" title={demoLimitsText(limits)}>
         A demo prospect sees only these hotels, at indicative prices. Change the limits in
         Configuration, under Demo hotel limits.
       </Callout>
@@ -119,7 +119,7 @@ function DemoSummary({ state }: { readonly state: DemoHotels }) {
         {demoChosenText(state.chosen)}
       </Text>
       {state.breach ? (
-        <Callout kind="danger" title={state.breach} blur={false} testID="demo-hotels-breach" />
+        <Callout kind="danger" title={state.breach} testID="demo-hotels-breach" />
       ) : null}
     </Stack>
   );

@@ -14,7 +14,7 @@ export interface LeadFactRowProps {
 
 /**
  * One fact on a lead's glass card (T3): the label in pearl 58% (80% on gold glass), the value in
- * pearl, read aloud as one line ("Dates: 12–14 FEB 2027").
+ * pearl, read aloud as one line ("Dates: 12–14 Feb 2027").
  *
  *   <LeadFactRow label="Dates" value={formatStay(lead.tentativeDateFrom, lead.tentativeDateTo)} isData />
  *   <LeadFactRow label="Requirements" value={lead.requirements} layout="stacked" />

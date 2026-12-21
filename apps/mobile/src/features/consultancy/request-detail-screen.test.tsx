@@ -45,7 +45,7 @@ describe("RequestDetailScreen", () => {
     expect(screen.getByLabelText("Your decision")).toBeOnTheScreen();
     expect(screen.getByLabelText("Proposal shared, done")).toBeOnTheScreen();
     expect(screen.getByLabelText("Your decision, current step")).toBeOnTheScreen();
-    expect(screen.getByText("12–14 FEB 2027 · 300 guests · 80 rooms")).toBeOnTheScreen();
+    expect(screen.getByText("12–14 Feb 2027 · 300 guests · 80 rooms")).toBeOnTheScreen();
     expect(screen.getByText("Sangeet, wedding, reception")).toBeOnTheScreen();
     expect(
       screen.getByText("The lawn is free on the 13th and holds 350 for a sangeet."),

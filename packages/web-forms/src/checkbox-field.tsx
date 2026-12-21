@@ -9,13 +9,14 @@ import {
 import { FieldMessage, fieldAria } from "./field-message";
 import { hiddenNativeInputStyles, peerFocusRingStyles } from "./peer-focus.styles";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 
 export interface CheckboxFieldProps {
   readonly id: string;
   readonly label: string;
   readonly checked: boolean;
   readonly onChange: (event: { target: { checked: boolean } }) => void;
-  /** Shown in gold under the row, ringing the box in gold; marks the checkbox invalid. */
+  /** Shown under the row, with the box's line in the alert colour; marks the checkbox invalid. */
   readonly error?: string | undefined;
   /** Announced as required (aria-required): a tick the form cannot go on without. */
   readonly required?: boolean | undefined;
@@ -38,16 +39,16 @@ function CheckboxBox({
         "shrink-0",
       )}
     >
-      {checked ? <span className="text-sm font-bold text-highlight-ink">✓</span> : null}
+      {checked ? <SiteIcon name="check" className="size-4 text-highlight-deep-ink" /> : null}
     </span>
   );
 }
 
 /**
- * A Peacock Night checkbox (§6) on a native one: the whole row is the 44px target, the 22 box at
- * radius 7 is peacock with a midnight ✓ when ticked and a pearl 34% stroke when not (gold when it has
- * an error), and keyboard focus rings the box in gold. The native checkbox stays for keyboards and
- * screen readers, and carries the error's description.
+ * The kit's checkbox on a native one: the whole row is the 44px target, the 26 box is deep peacock with a
+ * pearl tick when ticked and a line when not (the alert colour when it has an error), and keyboard focus
+ * rings the box. The native checkbox stays for keyboards and screen readers, and carries the error's
+ * description.
  *
  *   <CheckboxField id="notice" label="I have read the privacy notice" checked={ticked}
  *     onChange={(event) => setTicked(event.target.checked)} required error={errors.notice} />

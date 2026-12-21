@@ -10,13 +10,14 @@ export const stories = defineStories({
   stories: [
     {
       name: "Variants",
-      description: "One gold primary per screen; peacock confirms; gold outline instead of red.",
+      description: "One gold primary per screen; deep peacock approves; the alert outline removes.",
       render: () => (
         <Row gap={2} wrap>
           <Button>Request a demo</Button>
           <Button variant="secondary">Explore palaces</Button>
           <Button variant="highlight">Approve version 3</Button>
-          <Button variant="glass">View gallery</Button>
+          <Button variant="night">See the photos</Button>
+          <Button variant="paper">Ask AMPM</Button>
           <Button variant="ghost">Not now</Button>
           <Button variant="destructive">Remove hotel</Button>
         </Row>
@@ -24,7 +25,7 @@ export const stories = defineStories({
     },
     {
       name: "Sizes",
-      description: "13, 15 and 16 on a 44px minimum (48 for lg).",
+      description: "44, 52 and 56 tall.",
       render: () => (
         <Stack gap={3}>
           <Row gap={2} wrap>
@@ -65,28 +66,28 @@ export const stories = defineStories({
     },
     {
       name: "Icon only",
-      description: "Circles: 44 for sm and md, 48 for lg. Always with accessibilityLabel.",
+      description: "Circles of 44, 52 and 56. Always with accessibilityLabel.",
       render: () => (
         <Row gap={2} wrap>
           <Button icon="plus" accessibilityLabel="New request" />
           <Button variant="secondary" icon="sliders" accessibilityLabel="Filters" />
           <Button variant="highlight" icon="check" accessibilityLabel="Approve" />
-          <Button variant="glass" icon="heart" accessibilityLabel="Save hotel" />
+          <Button variant="night" icon="heart" accessibilityLabel="Save hotel" />
           <Button variant="ghost" size="sm" icon="x" accessibilityLabel="Close" />
           <Button variant="secondary" size="lg" icon="map" accessibilityLabel="Open map" />
         </Row>
       ),
     },
     {
-      name: "Glass over a photo",
+      name: "Over a photo",
       description: "Floating actions and back buttons over imagery.",
       render: () => (
-        <View className="gap-3 rounded-lg bg-brand/16 p-4">
+        <View className="gap-3 rounded-lg bg-function-haldi p-4">
           <Row justify="between">
-            <Button variant="glass" icon="arrow-left" accessibilityLabel="Back" />
-            <Button variant="glass" icon="heart" accessibilityLabel="Save hotel" />
+            <Button variant="night" icon="arrow-left" accessibilityLabel="Back" />
+            <Button variant="paper" icon="heart" iconFilled accessibilityLabel="Save hotel" />
           </Row>
-          <Button variant="glass" size="sm" icon="images">
+          <Button variant="night" size="sm" icon="images">
             32 photos
           </Button>
         </View>
@@ -112,7 +113,7 @@ export const stories = defineStories({
     },
     {
       name: "Disabled",
-      description: "Every variant: transparent, dashed pearl 26%, pearl 45% label.",
+      description: "Every variant: a dashed line, and a label that says what would open it.",
       render: () => (
         <Row gap={2} wrap>
           <Button disabled>Request a demo</Button>
@@ -120,9 +121,9 @@ export const stories = defineStories({
             Unavailable
           </Button>
           <Button variant="highlight" icon="check" disabled>
-            Approve version 3
+            Go live opens at 10 of 10
           </Button>
-          <Button variant="glass" icon="heart" accessibilityLabel="Save hotel" disabled />
+          <Button variant="night" icon="heart" accessibilityLabel="Save hotel" disabled />
         </Row>
       ),
     },

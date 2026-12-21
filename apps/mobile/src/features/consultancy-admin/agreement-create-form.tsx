@@ -195,7 +195,7 @@ function ServiceTypesState({
       {pending ? (
         <Skeleton shape="text" className="h-10 w-full" testID="service-types-loading" />
       ) : (
-        <Text variant="bodySmall" tone={failed ? "brand" : "muted"}>
+        <Text variant="bodySmall" tone={failed ? "alert" : "muted"}>
           {failed
             ? "Could not load the service catalogue."
             : "No service types are configured yet."}

@@ -57,7 +57,7 @@ export function FigureRow({
   /** Already formatted: internal figures are formatted strings, never MoneyText (client amounts only). */
   readonly value: string;
   /** brand for the margin, as on the T5 rate card. */
-  readonly tone?: "primary" | "brand" | undefined;
+  readonly tone?: "primary" | "accent" | undefined;
 }) {
   return (
     <Row gap={3} justify="between" accessible accessibilityLabel={`${label} ${value}`}>

@@ -58,7 +58,7 @@ describe("AccountSavedHotels", () => {
     expect(await screen.findByText("Saved hotels · 2")).toBeOnTheScreen();
     expect(screen.getByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.getByText("Udaipur · 5-star · “Loved the lake-facing lawn”")).toBeOnTheScreen();
-    expect(screen.getByText("20 NOV 2026")).toBeOnTheScreen();
+    expect(screen.getByText("20 Nov 2026")).toBeOnTheScreen();
     expect(screen.getByText("Jaipur")).toBeOnTheScreen();
     expect(screen.getByText("Inactive")).toBeOnTheScreen();
     expect(asked[0]).toContain(`accountId=${ACCOUNT_ID}`);

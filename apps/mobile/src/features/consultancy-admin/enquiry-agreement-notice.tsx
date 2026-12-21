@@ -12,12 +12,10 @@ import { Callout } from "@ampm/ui";
 export function EnquiryAgreementNotice({
   enquiryId,
   onOpenBooking,
-  blur,
 }: {
   readonly enquiryId: string;
   /** Opens the Booking tab; omitted while it is the open tab. */
   readonly onOpenBooking?: (() => void) | undefined;
-  readonly blur: boolean;
 }) {
   const agreements = useStaffServiceAgreements({ hotelEnquiryId: enquiryId });
   const waiting = agreements.data?.items.filter((agreement) => agreement.status === "accepted");
@@ -32,7 +30,6 @@ export function EnquiryAgreementNotice({
     <Callout
       kind="danger"
       title={title}
-      blur={blur}
       action={
         onOpenBooking ? { label: "Activate it in Booking", onPress: onOpenBooking } : undefined
       }

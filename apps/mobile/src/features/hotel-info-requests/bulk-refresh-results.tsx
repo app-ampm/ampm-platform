@@ -17,7 +17,7 @@ function CreatedLine({ item }: { readonly item: Created }) {
       <Text variant="label">
         {item.reference} · {item.hotelName}
       </Text>
-      <View className="rounded bg-primary/6 px-3.5 py-3">
+      <View className="rounded bg-surface-inset px-3.5 py-3">
         <Text variant="data" selectable>
           {item.link.url}
         </Text>
@@ -38,7 +38,7 @@ function CreatedLine({ item }: { readonly item: Created }) {
         </Button>
       ) : null}
       {copied === false ? (
-        <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+        <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
           Could not copy: select the link above and copy it.
         </Text>
       ) : null}
@@ -76,14 +76,14 @@ export function BulkRefreshResults({ items }: BulkRefreshResultsProps) {
     <Stack gap={4} testID="bulk-results">
       <Text variant="heading">{bulkSummaryText(items)}</Text>
       {anyLink ? (
-        <Callout kind="warning" title="Links shown only now" blur={false}>
+        <Callout kind="warning" title="Links shown only now">
           AMPM keeps no copy of these links. Copy any that were not emailed before closing; a lost
           one can be reissued from its request.
         </Callout>
       ) : null}
       {items.map((item) => (
         // A flat rim, not a Card: only the sheet's own panel blurs.
-        <View key={item.hotelId} className="rounded border border-primary/16 p-3">
+        <View key={item.hotelId} className="rounded border border-subtle p-3">
           {item.outcome === "created" ? <CreatedLine item={item} /> : <SkippedLine item={item} />}
         </View>
       ))}

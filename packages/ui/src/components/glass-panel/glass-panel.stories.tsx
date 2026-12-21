@@ -4,7 +4,7 @@ import { Text } from "../text";
 import { GlassPanel } from "./glass-panel";
 
 export const stories = defineStories({
-  title: "Glass",
+  title: "GlassPanel (until step 12: use Card)",
   stories: [
     {
       name: "Base: cards, panels, nav",
@@ -13,7 +13,7 @@ export const stories = defineStories({
           <Stack gap={1}>
             <Text variant="eyebrow">Total discovery</Text>
             <Text variant="heading">Find your venue</Text>
-            <Text>Midnight 50%, pearl 16% stroke, pearl 12% rim.</Text>
+            <Text>A night card.</Text>
           </Stack>
         </GlassPanel>
       ),
@@ -23,11 +23,9 @@ export const stories = defineStories({
       render: () => (
         <GlassPanel recipe="peacock" className="p-5">
           <Stack gap={1}>
-            <Text variant="eyebrow" tone="body">
-              Offline-safe
-            </Text>
-            <Text variant="heading">Peacock glass</Text>
-            <Text>Peacock 30%, peacock 70% stroke, pearl 20% rim.</Text>
+            <Text variant="eyebrow">Offline-safe</Text>
+            <Text variant="heading">Deep peacock</Text>
+            <Text>Settled or safe.</Text>
           </Stack>
         </GlassPanel>
       ),
@@ -37,22 +35,10 @@ export const stories = defineStories({
       render: () => (
         <GlassPanel recipe="gold" className="p-5">
           <Stack gap={1}>
-            <Text variant="eyebrow" tone="body">
-              Needs you
-            </Text>
-            <Text variant="heading">Gold glass</Text>
-            <Text>Gold 14%, gold 50% stroke, gold 35% rim.</Text>
+            <Text variant="eyebrow">Needs you</Text>
+            <Text variant="heading">Gold</Text>
+            <Text>The one thing that needs you.</Text>
           </Stack>
-        </GlassPanel>
-      ),
-    },
-    {
-      name: "Nested: flat, no second blur",
-      render: () => (
-        <GlassPanel className="p-4">
-          <GlassPanel blur={false} className="rounded p-3">
-            <Text variant="label">A row inside a panel</Text>
-          </GlassPanel>
         </GlassPanel>
       ),
     },

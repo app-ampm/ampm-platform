@@ -74,16 +74,16 @@ export function opensInBrowser(mimeType: string): boolean {
 /** "2.4 MB", "820 KB", "512 bytes" (core's `fileSizeText`). */
 export const documentSizeText = fileSizeText;
 
-/** "PDF · 1.2 MB · 3 OCT 2026": a version's kind, size and the day it was uploaded. */
+/** "PDF · 1.2 MB · 3 Oct 2026": a version's kind, size and the day it was uploaded. */
 export function versionFacts(version: HotelDocumentVersionView): string {
   return [
     documentKindLabel(version.mimeType),
     documentSizeText(version.sizeBytes),
-    formatDay(version.createdAt, { style: "data" }),
+    formatDay(version.createdAt),
   ].join(" · ");
 }
 
-/** "Version 2 · PDF · 2.4 MB · 12 NOV 2026": the line under a document's title. */
+/** "Version 2 · PDF · 2.4 MB · 12 Nov 2026": the line under a document's title. */
 export function documentMeta(document: HotelDocumentVersionView): string {
   return `Version ${document.versionNumber} · ${versionFacts(document)}`;
 }

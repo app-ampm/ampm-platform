@@ -22,7 +22,7 @@ function StageCard({ stage }: { readonly stage: Stage }) {
       className="gap-6 p-5.5 md:p-8 lg:min-h-80 lg:justify-between lg:gap-8"
     >
       <div className="flex flex-row gap-4 md:gap-6 lg:flex-col lg:gap-3.5">
-        <p className={cn(textStyles({ variant: "data", tone: "brand" }), "text-xs md:text-sm")}>
+        <p className={cn(textStyles({ variant: "data", tone: "accent" }), "text-xs md:text-sm")}>
           {stage.number}
         </p>
         <div className="flex flex-col gap-1.5 md:gap-3.5">

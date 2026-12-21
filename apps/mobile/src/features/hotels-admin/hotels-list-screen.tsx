@@ -35,7 +35,7 @@ function SavedByClientsLink({ onPress }: { readonly onPress: (() => void) | unde
   if (!onPress) return null;
   return (
     <Button
-      variant="glass"
+      variant="night"
       size="sm"
       icon="heart"
       onPress={onPress}
@@ -57,7 +57,7 @@ function RequestsLink({ onPress }: { readonly onPress: (() => void) | undefined 
   const toReview = useHotelInfoRequestsToReview({ enabled: onPress !== undefined });
   if (!onPress) return null;
   return (
-    <Button variant="glass" size="sm" icon="inbox" onPress={onPress} testID="hotel-requests-link">
+    <Button variant="night" size="sm" icon="inbox" onPress={onPress} testID="hotel-requests-link">
       {requestsLabel(toReview.data)}
     </Button>
   );
@@ -68,7 +68,7 @@ function VerificationQueueLink({ onPress }: { readonly onPress: (() => void) | u
   if (!onPress) return null;
   return (
     <Button
-      variant="glass"
+      variant="night"
       size="sm"
       icon="check-circle"
       onPress={onPress}
@@ -105,7 +105,7 @@ function RequestButtons({
   return (
     <>
       <Button
-        variant="glass"
+        variant="night"
         size="sm"
         icon="refresh"
         onPress={onRequestUpdates}
@@ -133,7 +133,7 @@ function HotelsActions(props: ActionsProps) {
       <SavedByClientsLink onPress={props.onOpenSaved} />
       <DemoHotelsButton />
       <Button
-        variant="glass"
+        variant="night"
         size="sm"
         icon="map-pin"
         onPress={props.onOpenDestinations}
@@ -142,7 +142,7 @@ function HotelsActions(props: ActionsProps) {
         Destinations
       </Button>
       <Button
-        variant="glass"
+        variant="night"
         size="sm"
         icon="upload"
         onPress={props.onImport}

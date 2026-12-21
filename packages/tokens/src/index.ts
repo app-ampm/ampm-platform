@@ -24,7 +24,7 @@ export type {
   SurfaceScopeName,
 } from "./colors";
 export { spacing, spacingPx, sizes } from "./spacing";
-export { radii } from "./radii";
+export { borderWidth, radii } from "./radii";
 export {
   fontFaces,
   fontFamily,

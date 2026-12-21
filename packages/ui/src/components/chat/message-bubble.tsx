@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { Text } from "../text";
-import { bubbleMetaStyles, bubbleRowStyles, bubbleStyles } from "./chat.styles";
+import { bubbleRowStyles, bubbleStyles } from "./chat.styles";
 
 export interface MessageBubbleProps {
   readonly body: string;
@@ -36,7 +36,11 @@ export function MessageBubble({ body, mine, meta, spokenSender, testID }: Messag
           {body}
         </Text>
       </View>
-      {meta ? <Text className={bubbleMetaStyles}>{meta}</Text> : null}
+      {meta ? (
+        <Text variant="caption" weight="medium" tone="muted" className="tabular-nums">
+          {meta}
+        </Text>
+      ) : null}
     </View>
   );
 }

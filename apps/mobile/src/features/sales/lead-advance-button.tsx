@@ -33,7 +33,7 @@ export function LeadAdvanceButton({ lead }: { readonly lead: LeadView }) {
   };
   return (
     <Button
-      variant="glass"
+      variant="night"
       icon="arrow-right"
       loading={update.isPending}
       onPress={advance}

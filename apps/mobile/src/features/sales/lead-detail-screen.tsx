@@ -55,7 +55,7 @@ function LeadHeader({ lead, onBack, onLog }: LeadHeaderProps) {
   const actions =
     lead && isOpenLead(lead.status) ? (
       <>
-        <Button variant="glass" icon="plus" onPress={onLog} testID="lead-activity-add">
+        <Button variant="night" icon="plus" onPress={onLog} testID="lead-activity-add">
           Log activity
         </Button>
         <LeadAdvanceButton lead={lead} />

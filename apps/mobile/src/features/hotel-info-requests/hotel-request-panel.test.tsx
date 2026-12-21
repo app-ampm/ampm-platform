@@ -92,7 +92,7 @@ describe("HotelRequestPanel", () => {
     expect(screen.getByText("Open")).toBeOnTheScreen();
     expect(screen.getByText("Link valid until 24 Dec 2026")).toBeOnTheScreen();
     expect(screen.getByText("Issued 24 Nov 2026 (link 1), not emailed")).toBeOnTheScreen();
-    expect(screen.getByText(/^Request created · 24 NOV 2026/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Request created · 24 Nov 2026/)).toBeOnTheScreen();
     for (const action of ["reissue", "extend", "share", "edit", "revoke"]) {
       expect(screen.getByTestId(`request-${action}`)).toBeOnTheScreen();
     }

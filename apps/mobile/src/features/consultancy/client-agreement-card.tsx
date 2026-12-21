@@ -80,14 +80,10 @@ function AgreementAction({ agreement }: { readonly agreement: ServiceAgreementCl
   if (agreement.status === "sent") return <AcceptAgreement agreement={agreement} />;
   if (agreement.status === "accepted")
     return (
-      <Callout
-        kind="awaiting-confirmation"
-        title="Accepted. AMPM will activate it shortly."
-        blur={false}
-      />
+      <Callout kind="awaiting-confirmation" title="Accepted. AMPM will activate it shortly." />
     );
   if (agreement.status === "active")
-    return <Callout kind="success" title="Active. AMPM is working on it." blur={false} />;
+    return <Callout kind="success" title="Active. AMPM is working on it." />;
   return null;
 }
 
@@ -102,7 +98,7 @@ export function ClientAgreementCard({
   return (
     <Card
       padding="lg"
-      tone={inPanel ? "flat" : "glass"}
+      tone={inPanel ? "flat" : "night"}
       testID={`client-agreement-${agreement.id}`}
     >
       <Stack gap={3.5}>

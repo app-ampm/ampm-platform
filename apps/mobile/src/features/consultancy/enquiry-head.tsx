@@ -16,7 +16,7 @@ export function EnquiryHead({ enquiry }: { readonly enquiry: HotelEnquiryClientD
     <Row gap={4} justify="between" align="start">
       <Stack gap={1.5} className="min-w-0 flex-1">
         <Text variant="title">{hotel.data?.name ?? "Hotel request"}</Text>
-        <Text variant="data" tone="muted" className="uppercase">
+        <Text variant="data" tone="muted">
           {enquiryFacts(enquiry)}
         </Text>
       </Stack>

@@ -13,7 +13,7 @@ export function InlineAlert({ text }: { readonly text: string | undefined }) {
   return (
     <Text
       variant="bodySmall"
-      tone="brand"
+      tone="alert"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >

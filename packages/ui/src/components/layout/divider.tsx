@@ -12,7 +12,7 @@ export interface DividerProps extends Omit<ViewProps, "children"> {
 }
 
 /**
- * A pearl 16% hairline between items: sections in a card, fields in a search pill, columns of
+ * A 1px rule between items: sections in a card, fields in a search pill, columns of
  * figures. Decorative, so screen readers skip it; it stretches across the parent's cross axis.
  *
  *   <Stack gap={3}><Text>Rooms</Text><Divider /><Text>Venues</Text></Stack>

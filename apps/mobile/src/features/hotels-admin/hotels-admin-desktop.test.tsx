@@ -96,7 +96,7 @@ describe("HotelsListScreen across 1024 (T4)", () => {
   it("adds T4's verification and visibility columns from 1024, and keeps three below it", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch);
     expect(await screen.findByText("Last verified")).toBeOnTheScreen();
-    expect(screen.getByText("2 NOV 2026")).toBeOnTheScreen();
+    expect(screen.getByText("2 Nov 2026")).toBeOnTheScreen();
     expect(screen.getByText("Public")).toBeOnTheScreen();
     expect(screen.getByText("Yes")).toBeOnTheScreen();
     expect(screen.getByText("Demo")).toBeOnTheScreen();

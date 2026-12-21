@@ -1,7 +1,7 @@
 import { defineStories } from "../../stories/define";
 import { EmptyState } from "../empty-state";
 import { ErrorState } from "../error-state";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Stack } from "../layout";
 import { OfflineState } from "../offline-state";
 import { Text } from "../text";
@@ -56,15 +56,14 @@ export const stories = defineStories({
     },
     {
       name: "Nested in a panel",
-      description:
-        "Inside another glass panel a state passes blur={false}: only top-level panels blur.",
+      description: '`tone="flat"` when it sits inside another card.',
       render: () => (
-        <GlassPanel className="p-5">
+        <Card>
           <Stack gap={3}>
             <Text variant="heading">Vendors</Text>
-            <EmptyState blur={false} title="No vendors shortlisted" />
+            <EmptyState title="No vendors shortlisted" tone="flat" />
           </Stack>
-        </GlassPanel>
+        </Card>
       ),
     },
   ],

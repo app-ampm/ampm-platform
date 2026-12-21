@@ -1,8 +1,6 @@
-import { TextInput, View } from "react-native";
-import { colors } from "@ampm/tokens";
+import { Platform, TextInput, View } from "react-native";
 
 import { uiCopy } from "../../copy";
-import { useTheme } from "../../theme/theme-provider";
 import { Button } from "../button";
 import { composerFieldStyles, composerStyles } from "./chat.styles";
 
@@ -19,9 +17,20 @@ export interface ChatComposerProps {
   readonly testID?: string | undefined;
 }
 
+const CHARACTERS_A_LINE = 44;
+const MOST_LINES = 5;
+
+/** How many lines the draft needs, up to five: a web text area does not grow by itself. */
+function draftLines(draft: string): number {
+  const lines = draft
+    .split("\n")
+    .reduce((total, line) => total + Math.max(1, Math.ceil(line.length / CHARACTERS_A_LINE)), 0);
+  return Math.min(lines, MOST_LINES);
+}
+
 /**
- * The message field and the gold Send of a chat (CP-42 P9, TW-98): a glass pill whose field grows to
- * a few lines. Send is disabled while the text is blank or a send is under way.
+ * The message field and the gold Send of a chat (CP-42 P9, TW-98): a night pill that grows to a
+ * few lines, and a round button beside it. Send is disabled while the text is blank or a send is under way.
  *
  *   <ChatComposer value={draft} onChangeText={setDraft} onSend={send} sending={isSending} maxLength={4000} />
  */
@@ -35,7 +44,6 @@ export function ChatComposer({
   placeholder = uiCopy.chat.message,
   testID = "chat-composer",
 }: ChatComposerProps) {
-  const { resolved } = useTheme();
   const text = value.trim();
   const canSend = text.length > 0 && !sending && !disabled;
   return (
@@ -45,23 +53,21 @@ export function ChatComposer({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.muted[resolved]}
-        selectionColor={colors.brand[resolved]}
         accessibilityLabel={uiCopy.chat.message}
         editable={!disabled}
         multiline
+        {...(Platform.OS === "web" ? { rows: draftLines(value) } : {})}
         maxLength={maxLength}
         testID={`${testID}-field`}
       />
       <Button
-        size="sm"
+        icon="send"
+        accessibilityLabel={uiCopy.chat.send}
         loading={sending}
         disabled={!canSend}
         onPress={() => onSend(text)}
         testID={`${testID}-send`}
-      >
-        {uiCopy.chat.send}
-      </Button>
+      />
     </View>
   );
 }

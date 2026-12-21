@@ -1,5 +1,3 @@
-import { contrastPairs } from "@ampm/tokens";
-
 import { renderWithProviders, screen } from "../../test/render";
 import { Stat } from "./stat";
 import { statStyles, statValueSize } from "./stat.styles";
@@ -28,15 +26,15 @@ describe("Stat", () => {
     expect(screen.getByLabelText("18 days of discovery left")).toBeOnTheScreen();
   });
 
-  it("sets the number in Gilda Display, gold for countdowns", async () => {
+  it("sets the number in Rozha One, in the accent for countdowns", async () => {
     await renderWithProviders(
-      <Stat label="Wedding" value={98} caption="days to go" tone="brand" size="lg" />,
+      <Stat label="Wedding" value={98} caption="days to go" tone="accent" size="lg" />,
     );
     const number = String(screen.getByText("98").props.className);
     expect(number).toContain("font-display");
-    expect(number).toContain("text-brand");
+    expect(number).toContain("text-accent");
     expect(number).toContain("text-6xl");
-    expect(String(screen.getByText("Wedding").props.className)).toContain("tracking-eyebrow");
+    expect(String(screen.getByText("Wedding").props.className)).toContain("text-muted");
     expect(String(screen.getByText("days to go").props.className)).toContain("text-muted");
   });
 
@@ -48,27 +46,7 @@ describe("Stat", () => {
     expect(number).toContain("text-highlight");
   });
 
-  it("turns the label and caption gold on gold glass", async () => {
-    await renderWithProviders(
-      <Stat
-        label="Availability requests"
-        value={7}
-        caption="2 past response time"
-        detailTone="brand"
-      />,
-    );
-    expect(String(screen.getByText("Availability requests").props.className)).toContain(
-      "text-brand",
-    );
-    expect(String(screen.getByText("2 past response time").props.className)).toContain(
-      "text-brand",
-    );
-    expect(String(screen.getByText("7").props.className)).toContain("text-primary");
-  });
-
-  // Pearl 58% on peacock glass is 3.9:1 on its opaque fallback; only pearl 100% and 80% are approved
-  // there (tokens contrastPairs), so a days-left meter on peacock takes the body tone.
-  it("sets the label and caption in pearl 80% on peacock glass", async () => {
+  it("strengthens the label and caption when told, for a card in colour", async () => {
     await renderWithProviders(
       <Stat label="Hotel discovery" value={18} caption="days left" detailTone="body" />,
     );
@@ -77,12 +55,6 @@ describe("Stat", () => {
       expect(names).toContain("text-body");
       expect(names).not.toContain("text-muted");
     }
-    expect(contrastPairs).toEqual(
-      expect.arrayContaining([expect.objectContaining({ text: "body", on: "highlight-soft" })]),
-    );
-    expect(contrastPairs).not.toEqual(
-      expect.arrayContaining([expect.objectContaining({ text: "muted", on: "highlight-soft" })]),
-    );
   });
 
   it("centres the whole column", async () => {

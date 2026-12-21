@@ -1,10 +1,9 @@
 /**
  * Spacing on the 4px scale (`p-2` = 8px, `gap-4` = 16px), in rem so the web honours the user's
  * font size; NativeWind inlines rem at 16 on native (apps/mobile/metro.config.js) so both platforms
- * agree. Arbitrary values are forbidden; a missing step is added here. Peacock Night adds the half
- * steps its mocks use: 6, 10 and 14 (gaps and chip padding), 18 (the phone gutter), 22 (checkboxes),
- * 26 (the floating tab bar's distance from the bottom), 30 (the workspace gutter beside the rail, T)
- * and 72 (the portal's desktop gutter, D and C).
+ * agree. Arbitrary values are forbidden; a missing step is added here. The half steps are the boards':
+ * 6, 10 and 14 (gaps and chip padding), 18 (the phone gutter), 22 (a paper card's padding), 26 (a
+ * checkbox), 50 (a field's height) and 52 (a button's height, and the width of a switch and of the active tab's pill).
  */
 export const spacing = {
   "0": "0px",
@@ -29,6 +28,8 @@ export const spacing = {
   "10": "2.5rem",
   "11": "2.75rem",
   "12": "3rem",
+  "12.5": "3.125rem",
+  "13": "3.25rem",
   "14": "3.5rem",
   "16": "4rem",
   "18": "4.5rem",

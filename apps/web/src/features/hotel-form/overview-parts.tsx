@@ -3,14 +3,7 @@ import {
   type HotelFormDraftRequest,
   type HotelFormRequestStatus,
 } from "@ampm/core";
-import {
-  calloutStyles,
-  cn,
-  flatTintStyles,
-  glassStyles,
-  textStyles,
-  type StatusTone,
-} from "@ampm/ui/styles";
+import { calloutStyles, cn, flatTintStyles, textStyles, type StatusTone } from "@ampm/ui/styles";
 
 import type { ReactNode } from "react";
 
@@ -84,7 +77,7 @@ function Callout({
   return (
     <section
       aria-labelledby={id}
-      className={cn(glassStyles({ recipe: tone, blur: false }), calloutStyles, "flex-col gap-1")}
+      className={cn(calloutStyles({ look: tone === "gold" ? "needs" : "good" }), "flex-col gap-1")}
     >
       <h2 id={id} className={textStyles({ variant: "label", tone: "primary" })}>
         {heading}

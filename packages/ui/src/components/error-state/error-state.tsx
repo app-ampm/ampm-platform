@@ -12,7 +12,7 @@ export interface ErrorStateProps extends Omit<
 }
 
 /**
- * Something failed: a gold icon (Peacock Night has no red), a message that never shows a raw error
+ * Something failed: an alert icon, a message that never shows a raw error
  * (code.md), and a retry. Announced as an alert when it appears.
  *
  *   <ErrorState onRetry={refetch} retrying={isRefetching} />
@@ -28,7 +28,7 @@ export function ErrorState({
   return (
     <StateView
       icon="alert-triangle"
-      iconTone="brand"
+      iconTone="alert"
       title={title}
       description={description}
       action={onRetry ? { label: retryLabel, onPress: onRetry, loading: retrying } : undefined}

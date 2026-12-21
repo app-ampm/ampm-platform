@@ -37,7 +37,7 @@ describe("Avatar", () => {
 
   it("maps every size to its circle and its initials", async () => {
     expect(avatarStyles({ size: "sm" })).toContain("h-8 w-8");
-    expect(avatarStyles({ size: "md" })).toContain("h-10 w-10");
+    expect(avatarStyles({ size: "md" })).toContain("h-11 w-11");
     expect(avatarStyles({ size: "lg" })).toContain("h-12 w-12");
     expect(avatarStyles({ size: "xl" })).toContain("h-14 w-14");
     await renderWithProviders(
@@ -46,10 +46,10 @@ describe("Avatar", () => {
         <Avatar name="Extra Large" size="xl" />
       </>,
     );
-    expect(screen.getByText("SO").props.className).toContain("text-xs");
+    expect(screen.getByText("SO").props.className).toContain("text-2xs");
     expect(screen.getByText("SO").props.className).toContain("font-sans-extrabold");
     expect(screen.getByText("EL").props.className).toContain("text-lg");
-    expect(screen.getByText("EL").props.className).toContain("font-sans-bold");
+    expect(screen.getByText("EL").props.className).toContain("font-sans-extrabold");
   });
 });
 
@@ -83,7 +83,7 @@ describe("AvatarGroup", () => {
     expect(classes[0]).not.toContain("-ml-2");
     expect(classes.slice(1).every((name) => name.includes("-ml-2"))).toBe(true);
     expect(classes[1]).toContain("bg-highlight");
-    expect(classes[3]).toContain("bg-subtle");
+    expect(classes[3]).toContain("bg-surface-inset");
   });
 
   it("does not overlap a lone +n circle", async () => {

@@ -140,7 +140,7 @@ describe("LeadsListScreen on a phone", () => {
     const row = within(screen.getByTestId(`lead-row-${LEAD_ID}`));
     expect(row.getByText("New")).toBeOnTheScreen();
     expect(row.getByText("rohit@example.com")).toBeOnTheScreen();
-    expect(row.getByText("12–14 DEC 2027 · Instagram")).toBeOnTheScreen();
+    expect(row.getByText("12–14 Dec 2027 · Instagram")).toBeOnTheScreen();
     expect(row.getByText("Demo requested")).toBeOnTheScreen();
     expect(row.getByText("Possible duplicate")).toBeOnTheScreen();
     const converted = within(screen.getByTestId(`lead-row-${SECOND_LEAD_ID}`));
@@ -210,7 +210,7 @@ describe("LeadsListScreen on a phone", () => {
     expect(await screen.findByText("Rohit Malhotra")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByTestId("leads-load-more"));
     // The page-2 failure does NOT wipe the list: page 1 stays and the footer offers a retry.
-    expect(await screen.findByText("Couldn't load more — tap to retry")).toBeOnTheScreen();
+    expect(await screen.findByText("Couldn't load more. Tap to try again")).toBeOnTheScreen();
     expect(screen.getByText("Rohit Malhotra")).toBeOnTheScreen();
     // Retrying from the footer succeeds and appends page 2.
     await fireEvent.press(screen.getByTestId("leads-load-more"));
@@ -255,7 +255,7 @@ describe("LeadsListScreen from 768 up", () => {
     await renderList(leadsFetch(withClosed()));
     // The chip counts the closed leads once they load.
     const chip = await screen.findByTestId("leads-closed-filter");
-    expect(await within(chip).findByText("Closed · 1")).toBeOnTheScreen();
+    expect(await within(chip).findByText("1")).toBeOnTheScreen();
     expect(isOn("leads-closed-filter")).toBe(false);
     await fireEvent.press(chip);
     expect(isOn("leads-closed-filter")).toBe(true);
@@ -297,7 +297,7 @@ describe("LeadsListScreen from 768 up", () => {
   it("puts where, when, source, age and owner on each card", async () => {
     await renderList(leadsFetch(pipeline()));
     const card = within(await screen.findByTestId(`lead-card-${LEAD_ID}`));
-    expect(card.getByText("Udaipur or Goa · 12–14 DEC 2027 · 250 guests")).toBeOnTheScreen();
+    expect(card.getByText("Udaipur or Goa · 12–14 Dec 2027 · 250 guests")).toBeOnTheScreen();
     expect(card.getByText("Instagram · 2h")).toBeOnTheScreen();
     const owned = within(screen.getByTestId(`lead-card-${SECOND_LEAD_ID}`));
     expect(owned.getByText("SV")).toBeOnTheScreen();

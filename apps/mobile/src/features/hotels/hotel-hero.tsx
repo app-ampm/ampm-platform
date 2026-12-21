@@ -12,7 +12,7 @@ import { galleryImages } from "./hotels.format";
 export function HotelBackButton({ onPress }: { readonly onPress: () => void }) {
   return (
     <Button
-      variant="glass"
+      variant="night"
       icon="arrow-left"
       accessibilityLabel={uiCopy.screenHeader.back}
       onPress={onPress}

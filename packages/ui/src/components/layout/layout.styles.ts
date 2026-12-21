@@ -2,7 +2,7 @@ import { variants, type VariantProps } from "../../lib/variants";
 
 /**
  * Spacing steps the layout components accept; full class names so Tailwind can see them. The half
- * steps are Peacock Night's: 6, 10, 14 (gaps and chip padding) and 18 (the gap between panels).
+ * steps are 6, 10, 14 (gaps and chip padding) and 18 (the gap between panels).
  */
 export type Gap = 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 6 | 8;
 
@@ -64,11 +64,11 @@ export const justifyClass: Record<Justify, string> = {
 };
 
 /**
- * The divider: a pearl 16% hairline (the guide's panel stroke and divider), stretched across the
+ * The divider: a 1px rule (night edge on night, pearl shade on paper), stretched across the
  * parent's cross axis. `inset` leaves a card's padding (16) at both ends of a horizontal rule and 8 at
  * both ends of a vertical one.
  */
-export const dividerStyles = variants("shrink-0 bg-primary/16", {
+export const dividerStyles = variants("shrink-0 bg-subtle", {
   variants: {
     orientation: {
       horizontal: "h-px self-stretch",

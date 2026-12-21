@@ -28,8 +28,8 @@ describe("Stepper", () => {
     const marker = (key: string) =>
       screen.getByTestId(`enquiry-step-${key}-marker`).props.className;
     expect(marker("submitted")).toContain("bg-highlight");
-    expect(marker("checking")).toContain("border-brand");
-    expect(marker("available")).toContain("border-primary/26");
+    expect(marker("checking")).toContain("bg-brand");
+    expect(marker("available")).toContain("bg-surface-inset");
   });
 
   it("treats current past the end as all done and -1 as none started", () => {
@@ -68,18 +68,18 @@ describe("Stepper", () => {
     );
     expect(screen.queryByTestId("timeline-step-submitted-marker")).toBeNull();
     const marker = screen.getByTestId("timeline-step-available-marker", hidden);
-    expect(marker.props.className).toContain("border-brand");
+    expect(marker.props.className).toContain("bg-brand");
   });
 
   it("maps states and orientations to the token classes", () => {
     expect(stepMarkerStyles({ state: "done" })).toContain("bg-highlight");
-    expect(stepMarkerStyles({ state: "current" })).toContain("border-2");
-    expect(stepMarkerStyles({ state: "upcoming" })).toContain("border-primary/26");
+    expect(stepMarkerStyles({ state: "current" })).toContain("bg-brand");
+    expect(stepMarkerStyles({ state: "upcoming" })).toContain("bg-surface-inset");
     expect(stepMarkerStyles({})).toContain("rounded-full");
     expect(stepConnectorStyles({ state: "done" })).toContain("bg-highlight");
-    expect(stepConnectorStyles({ state: "pending" })).toContain("bg-primary/16");
-    expect(stepConnectorStyles({ orientation: "horizontal" })).toContain("h-px");
-    expect(stepConnectorStyles({ orientation: "vertical" })).toContain("w-px");
+    expect(stepConnectorStyles({ state: "pending" })).toContain("bg-surface-inset");
+    expect(stepConnectorStyles({ orientation: "horizontal" })).toContain("h-0.5");
+    expect(stepConnectorStyles({ orientation: "vertical" })).toContain("w-0.5");
     expect(stepperStyles({ orientation: "horizontal" })).toContain("flex-row");
     expect(stepperStyles({ orientation: "vertical" })).toContain("flex-col");
   });
@@ -87,8 +87,8 @@ describe("Stepper", () => {
   it("colours the connectors peacock behind the person", async () => {
     await renderWithProviders(<Stepper steps={ENQUIRY.slice(0, 3)} current={1} testID="s" />);
     const tree = JSON.stringify(screen.toJSON());
-    // One done step: its right half and the next step's left half are peacock hairlines.
-    expect(tree.match(/h-px flex-1 bg-highlight/g)).toHaveLength(2);
-    expect(tree.match(/h-px flex-1 bg-primary\/16/g)).toHaveLength(2);
+    // One done step: its right half and the next step's left half are peacock.
+    expect(tree.match(/h-0.5 flex-1 bg-highlight/g)).toHaveLength(2);
+    expect(tree.match(/h-0.5 flex-1 bg-surface-inset/g)).toHaveLength(2);
   });
 });

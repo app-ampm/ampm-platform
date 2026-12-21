@@ -54,7 +54,7 @@ export const stories = defineStories({
       render: () => <Searchable />,
     },
     {
-      name: "Error: gold stroke",
+      name: "Error",
       render: () => (
         <Select
           label="Destination"

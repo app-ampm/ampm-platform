@@ -11,7 +11,6 @@ import {
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 
 import { cn } from "../../lib/cn";
-import { GlassPanel } from "../glass-panel";
 import { GlowBackdrop, type GlowVariant } from "../glow-backdrop";
 import { useScreenFrame } from "./screen-frame";
 import {
@@ -36,7 +35,7 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly width?: ScreenWidth | undefined;
   /** Above the content, inside the gutter, scrolling with it: usually a ScreenHeader. */
   readonly header?: ReactNode;
-  /** A sticky bar on base glass along the bottom (price and action, form actions). */
+  /** A sticky bar along the bottom (price and action, form actions). */
   readonly footer?: ReactNode;
   /** A floating TabBar over the content; the content keeps room for it at the end. */
   readonly tabBar?: ReactNode;
@@ -199,14 +198,14 @@ function ScreenFooter({ children, width, insets, testID }: FooterProps) {
   const frame = useScreenFrame();
   const { bottom, left, right } = insets;
   return (
-    <GlassPanel className={screenFooterStyles} testID={testID}>
+    <View className={screenFooterStyles} testID={testID}>
       {/* The device's insets: the bar runs to the edges, its content stays clear of them. */}
       <View style={{ paddingBottom: bottom, paddingLeft: left, paddingRight: right }}>
         <View className={screenFooterContentStyles({ width, frame, insetBelow: bottom > 0 })}>
           {children}
         </View>
       </View>
-    </GlassPanel>
+    </View>
   );
 }
 
@@ -240,7 +239,7 @@ function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
  * The scaffold every app screen stands on, instead of a hand-rolled ScrollView: the midnight canvas
  * with its glow orbs, the top safe area, the 18px phone gutter (wider on a tablet and a desktop, by
  * `width` and the frame the app's chrome names), 16 between children, and room at the end for a
- * floating tab bar or a sticky glass footer. The keyboard never
+ * floating tab bar or a sticky footer. The keyboard never
  * covers the footer or the field being typed in (`keyboardAvoidance`). No navigation: the app passes
  * the header, the bar and the callbacks in.
  *

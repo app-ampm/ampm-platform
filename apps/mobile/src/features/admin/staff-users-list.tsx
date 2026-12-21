@@ -17,7 +17,7 @@ export interface StaffUsersListProps {
   readonly onOpen: (userId: string) => void;
 }
 
-/** The roles and the last sign-in as one data line: "Sales Manager · Last sign-in 2 NOV 2026". */
+/** The roles and the last sign-in as one data line: "Sales Manager · Last sign-in 2 Nov 2026". */
 function rowMeta(user: StaffUserView): string {
   return `${roleSummary(user)} · Last sign-in ${lastSignInLabel(user.lastLoginAt)}`;
 }

@@ -1,74 +1,56 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * StatusChip's treatments (docs/design/peacock-night.md §8). The word carries the meaning; the
- * treatment only underlines it, so a chip is never colour alone. Every chip is a pill with a 1px
- * stroke (transparent unless the treatment draws one), so outlined and filled chips stand the same
- * height in a row.
+ * StatusChip's treatments (docs/design/festival-night.md §6): solid pills that read the same on night,
+ * on paper and on a colour. The word carries the meaning and an icon stands beside it, so a chip is
+ * never colour alone.
  *
- *   success  peacock solid, midnight text     Verified 2 Nov, Ready 10 / 10
- *   info     pearl 40% outline, pearl text    Indicative, Submitted
- *   warning  gold 16% fill, gold text         Awaiting hotel, Due 15 Dec
- *   danger   gold solid, midnight text        Needs approval, 2 blocked
- *   neutral  pearl 8% fill, pearl 62% text    Stale · checked 3 Jun
- *   brand    peacock glass, pearl text        5-star, Featured (a highlight, not a status)
+ *   success  deep peacock, pearl text   settled, verified, done     Holds 420, Checked 2 Nov
+ *   warning  pale gold, midnight text   waiting on someone else     Asked hotel
+ *   danger   gold, midnight text        needs you, late, blocked    26 h late, 2 blocked
+ *   neutral  pearl shade, midnight      old, closed                 Old rate, 14 Jun
+ *   info     one step in, plain text    a plain fact                Saved
+ *   brand    the same, for a highlight  5-star
  *
  * The website (plain DOM) reuses the recipes, which is why the base carries `flex`:
  *
  *   <span className={chipStyles({ tone: "success" })}>
- *     <span className={chipDotStyles({ tone: "success" })} />
- *     <span className={chipTextStyles({ tone: "success" })}>Verified 2 Nov</span>
+ *     <CheckIcon className={chipTextStyles({ tone: "success" })} />
+ *     <span className={chipTextStyles({ tone: "success" })}>Checked 2 Nov</span>
  *   </span>
  */
-export const chipStyles = variants(
-  "flex flex-row items-center gap-1.5 self-start rounded-full border border-transparent",
-  {
-    variants: {
-      tone: {
-        success: "bg-success",
-        info: "border-primary/40 bg-transparent",
-        warning: "bg-brand/16",
-        danger: "bg-brand",
-        neutral: "bg-primary/8",
-        brand: "border-highlight/70 bg-highlight/30",
-      },
-      // Manrope 700 at 11 on both sizes; sm tightens the padding for dense rows and lists.
-      size: { sm: "px-2.5 py-1", md: "px-3 py-1.5" },
+export const chipStyles = variants("flex flex-row items-center gap-1.5 self-start rounded-full", {
+  variants: {
+    tone: {
+      success: "bg-highlight-deep",
+      warning: "bg-waiting",
+      danger: "bg-brand",
+      neutral: "bg-quiet",
+      info: "bg-surface-inset",
+      brand: "bg-surface-inset",
     },
-    defaultVariants: { tone: "neutral", size: "md" },
+    // 28 tall (32 in a card at a desk); `sm` is 24, for a dense table row.
+    size: { sm: "min-h-6 px-2.5 py-0.5", md: "min-h-7 px-3 py-1" },
   },
-);
+  defaultVariants: { tone: "neutral", size: "md" },
+});
 
 export type ChipStyleProps = VariantProps<typeof chipStyles>;
 export type StatusTone = NonNullable<ChipStyleProps["tone"]>;
 export type ChipSize = NonNullable<ChipStyleProps["size"]>;
 
-/** The label: Manrope 700 at 11 in the treatment's ink (midnight on the solid fills). */
-export const chipTextStyles = variants("font-sans-bold text-xs web:font-bold", {
-  variants: {
-    tone: {
-      success: "text-highlight-ink",
-      info: "text-primary",
-      warning: "text-brand",
-      danger: "text-brand-ink",
-      neutral: "text-primary/62",
-      brand: "text-primary",
-    },
-  },
-  defaultVariants: { tone: "neutral" },
-});
+/** Each treatment's ink, for the label and the icon beside it. */
+export const chipInk = {
+  success: "text-highlight-deep-ink",
+  warning: "text-waiting-ink",
+  danger: "text-brand-ink",
+  neutral: "text-quiet-ink",
+  info: "text-primary",
+  brand: "text-primary",
+} as const satisfies Record<StatusTone, string>;
 
-/** The optional leading dot ("● Verified 2 Nov"): 6px, in the label's colour. */
-export const chipDotStyles = variants("h-1.5 w-1.5 rounded-full", {
-  variants: {
-    tone: {
-      success: "bg-highlight-ink",
-      info: "bg-primary",
-      warning: "bg-brand",
-      danger: "bg-brand-ink",
-      neutral: "bg-primary/62",
-      brand: "bg-primary",
-    },
-  },
+/** The label: Manrope 700 at 13 in the treatment's ink. */
+export const chipTextStyles = variants("font-sans-bold text-xs web:font-bold lg:text-xs", {
+  variants: { tone: chipInk },
   defaultVariants: { tone: "neutral" },
 });

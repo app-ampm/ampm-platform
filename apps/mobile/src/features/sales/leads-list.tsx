@@ -22,7 +22,7 @@ function PickMark({ picked }: { readonly picked: boolean }) {
   return <Icon name={picked ? "check-circle" : "plus"} tone={picked ? "primary" : "muted"} />;
 }
 
-/** The stay and the source as one data line: "12–14 FEB 2027 · Website". */
+/** The stay and the source as one data line: "12–14 Feb 2027 · Website". */
 function rowMeta(lead: LeadView): string {
   return [formatStay(lead.tentativeDateFrom, lead.tentativeDateTo), lead.source.name]
     .filter(Boolean)

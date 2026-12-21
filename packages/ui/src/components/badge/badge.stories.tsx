@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import { defineStories } from "../../stories/define";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Icon } from "../icon";
 import { Row } from "../layout";
 import { Text } from "../text";
@@ -26,13 +26,17 @@ export const stories = defineStories({
     },
     {
       name: "Tones and words",
-      description: "Peacock for a highlight; a word instead of a number.",
+      description:
+        "Peacock for a highlight, midnight on the active nav item; a word instead of a number.",
       render: () => (
         <Row gap={2} wrap>
           <Badge count={4} />
           <Badge count={4} tone="highlight" />
           <Badge label="New" />
           <Badge label="New" tone="highlight" />
+          <View className="rounded-full bg-highlight p-1.5">
+            <Badge count={9} tone="active" />
+          </View>
         </Row>
       ),
     },
@@ -40,7 +44,7 @@ export const stories = defineStories({
       name: "In navigation",
       description: "Approvals 2 in the tab bar and the rail; a zero count shows nothing.",
       render: () => (
-        <GlassPanel className="rounded-full px-5 py-3">
+        <Card padding="none" className="rounded-full px-5 py-3">
           <Row gap={6} wrap>
             <Row gap={2}>
               <Text variant="label" tone="body">
@@ -61,7 +65,7 @@ export const stories = defineStories({
               <Badge count={0} className="self-center" />
             </Row>
           </Row>
-        </GlassPanel>
+        </Card>
       ),
     },
     {

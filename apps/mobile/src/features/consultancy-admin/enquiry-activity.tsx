@@ -73,7 +73,7 @@ function NoActivity() {
 
 /** One event: a flat row when the client sees it too, an internal panel when only staff do. */
 function EventRow({ event }: { readonly event: EnquiryEvent }) {
-  const when = formatDay(event.occurredAt, { style: "data" });
+  const when = formatDay(event.occurredAt);
   const summary = event.summary ? (
     <Text variant="bodySmall" tone="body">
       {event.summary}

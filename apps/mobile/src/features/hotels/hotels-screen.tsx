@@ -264,7 +264,7 @@ function HotelsHeader({ title, onBrowseDestinations, onOpenSaved }: HotelsHeader
         <Row gap={2}>
           {onBrowseDestinations ? (
             <Button
-              variant="glass"
+              variant="night"
               size="sm"
               icon="map-pin"
               onPress={onBrowseDestinations}
@@ -272,7 +272,7 @@ function HotelsHeader({ title, onBrowseDestinations, onOpenSaved }: HotelsHeader
             />
           ) : null}
           {onOpenSaved ? (
-            <Button variant="glass" size="sm" icon="heart" onPress={onOpenSaved}>
+            <Button variant="night" size="sm" icon="heart" onPress={onOpenSaved}>
               Saved
             </Button>
           ) : null}

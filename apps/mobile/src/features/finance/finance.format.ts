@@ -45,9 +45,9 @@ export function parseFinanceTab(value: string | string[] | undefined): FinanceTa
   return first !== undefined && isFinanceTab(first) ? first : "awaiting";
 }
 
-/** A day set as data ("15 NOV 2026"), for a table cell or a ledger line. */
+/** A day set as data ("15 Nov 2026"), for a table cell or a ledger line. */
 export function financeDay(iso: string): string {
-  return formatDay(iso, { style: "data" });
+  return formatDay(iso);
 }
 
 /** The last payment towards a subscription: "Gateway · Initiated", or that none was made. */

@@ -32,7 +32,7 @@ export function EnquiryHeading({
     <ScreenHeader
       onBack={onBack}
       backLabel={BACK_TO_QUEUE}
-      eyebrow={facts.toUpperCase()}
+      eyebrow={facts}
       // Without the hotel's name (its record gone), what is being planned names the enquiry.
       title={hotelName ?? planned ?? ENQUIRY_FALLBACK_TITLE}
       subtitle={hotelName ? planned : undefined}

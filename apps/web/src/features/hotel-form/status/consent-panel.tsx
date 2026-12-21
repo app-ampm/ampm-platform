@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { calloutStyles, cn, flatTintStyles, glassStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, flatTintStyles, textStyles } from "@ampm/ui/styles";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
 import { FormButton, QuietLine } from "../form-parts";
@@ -82,7 +82,7 @@ function RemovalConfirm({ withdrawal }: { readonly withdrawal: Withdrawal }) {
     <div
       role="group"
       aria-labelledby="hf-removal-confirm"
-      className={cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col gap-3")}
+      className={cn(calloutStyles({ look: "needs" }), "flex-col gap-3")}
     >
       <h4
         ref={heading}

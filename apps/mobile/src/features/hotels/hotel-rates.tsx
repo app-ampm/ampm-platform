@@ -40,7 +40,7 @@ export function HotelRates({ rates, showFreshness = true }: HotelRatesProps) {
 /** The rates' freshness as its chip: verified with the date, stale, or on request (guide §8). */
 export function RatesFreshnessChip({ rates }: { readonly rates: HotelRatesView }) {
   const chip = rateFreshnessChip(rates);
-  return <StatusChip label={chip.label} tone={chip.tone} dot={chip.dot} />;
+  return <StatusChip label={chip.label} tone={chip.tone} />;
 }
 
 function RateList({ items }: { readonly items: readonly ClientRateItemView[] }) {

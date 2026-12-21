@@ -12,6 +12,7 @@ import { Input } from "../input";
 import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
 import { fieldStyles, type FieldState, type InputSize } from "../input/input.styles";
 import { Stack } from "../layout";
+import { OptionRow } from "../select/option-row";
 import { Sheet } from "../sheet";
 import { Text } from "../text";
 import {
@@ -87,44 +88,14 @@ function RangeTrigger(props: RangeTriggerProps) {
     >
       <Text
         variant="body"
-        tone={disabled ? "disabled" : "body"}
+        weight="semibold"
+        tone={disabled ? "muted" : "primary"}
         numberOfLines={1}
         className="flex-1"
       >
         {text}
       </Text>
       <Icon name="chevron-down" tone="muted" />
-    </Pressable>
-  );
-}
-
-const PRESET_ROW =
-  "min-h-touch flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3";
-
-/** One preset as a radio row, the active one in peacock with a check. */
-function PresetRow(props: {
-  readonly preset: DateRangePreset;
-  readonly selected: boolean;
-  readonly onPress: () => void;
-  readonly testID: string | undefined;
-}) {
-  return (
-    <Pressable
-      onPress={props.onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: props.selected }}
-      aria-checked={props.selected}
-      accessibilityLabel={props.preset.label}
-      testID={props.testID}
-      className={cn(
-        PRESET_ROW,
-        props.selected ? "border-highlight/70 bg-highlight/30" : "border-primary/16",
-      )}
-    >
-      <Text variant="body" tone="body" numberOfLines={1}>
-        {props.preset.label}
-      </Text>
-      {props.selected ? <Icon name="check-circle" tone="highlight" /> : null}
     </Pressable>
   );
 }
@@ -145,7 +116,7 @@ function CustomRange(props: {
     props.testID ? `${props.testID}-${suffix}` : undefined;
   return (
     <Stack gap={2}>
-      <Text variant="label" tone="muted">
+      <Text variant="heading" className="pt-2">
         {uiCopy.dateRange.custom}
       </Text>
       <Input
@@ -208,9 +179,9 @@ function DateRangeSheet(props: {
     <Sheet open={props.open} onClose={props.onClose} title={props.title} testID={id("sheet")}>
       <View accessibilityRole="radiogroup" accessibilityLabel={props.title} className="gap-2">
         {props.presets.map((preset) => (
-          <PresetRow
+          <OptionRow
             key={preset.key}
-            preset={preset}
+            label={preset.label}
             selected={preset.key === activeKey}
             onPress={() => choose(rangeForPreset(preset.key, props.now))}
             testID={id(`preset-${preset.key}`)}

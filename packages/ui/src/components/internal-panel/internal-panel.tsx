@@ -9,7 +9,7 @@ import { Text } from "../text";
 import { internalPanelBoxStyles } from "./internal-panel.styles";
 
 export interface InternalPanelProps extends ViewProps {
-  /** The header, shown uppercase; defaults to "Internal · never sent to clients". */
+  /** The header; defaults to "Only the team sees this". */
   readonly label?: string | undefined;
   readonly children?: ReactNode;
   readonly className?: string;
@@ -17,8 +17,8 @@ export interface InternalPanelProps extends ViewProps {
 }
 
 /**
- * Cost, margin and internal notes on a staff screen: a dashed gold panel headed by a lock and
- * "INTERNAL · NEVER SENT TO CLIENTS".
+ * Cost, margin and internal notes on a staff screen: a dashed gold panel headed by a closed eye and
+ * "Only the team sees this".
  *
  * Staff screens only: never render one on a client screen. The panel is a reminder, not the
  * protection: the server never sends a client the internal amounts and notes it would hold
@@ -37,8 +37,8 @@ export function InternalPanel({
   return (
     <View className={cn(internalPanelBoxStyles(), className)} {...rest}>
       <Row gap={2}>
-        <Icon name="lock" tone="brand" size="sm" />
-        <Text variant="eyebrow" tone="brand" className="shrink">
+        <Icon name="eye-off" tone="inherit" size="sm" className="text-internal-ink" />
+        <Text variant="label" tone="inherit" className="shrink text-internal-ink">
           {label}
         </Text>
       </Row>

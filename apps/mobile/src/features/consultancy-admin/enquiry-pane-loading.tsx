@@ -12,7 +12,7 @@ export function EnquiryPaneLoading() {
   return (
     <Card
       padding="none"
-      tone={inPanel ? "glass" : "flat"}
+      tone={inPanel ? "night" : "flat"}
       className={inPanel ? PANE_FRAME : `${BARE_CARD} gap-4`}
       testID="staff-enquiry-loading"
     >
@@ -22,7 +22,7 @@ export function EnquiryPaneLoading() {
           <Skeleton className="h-10 w-96" />
         </Stack>
       ) : null}
-      <Card tone={inPanel ? "flat" : "glass"}>
+      <Card tone={inPanel ? "flat" : "night"}>
         <Stack gap={3}>
           <Skeleton shape="text" className="w-40" />
           <Skeleton className="h-16 w-full" />

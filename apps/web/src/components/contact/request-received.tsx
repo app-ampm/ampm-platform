@@ -56,7 +56,7 @@ function NextSteps({ steps }: { readonly steps: readonly string[] }) {
             "items-baseline gap-4.5 py-4 last:border-b",
           )}
         >
-          <span aria-hidden className={textStyles({ variant: "data", tone: "brand" })}>
+          <span aria-hidden className={textStyles({ variant: "data", tone: "accent" })}>
             {String(index + 1).padStart(2, "0")}
           </span>
           <span className={cn(textStyles({ variant: "body", tone: "primary" }), "md:text-lg")}>

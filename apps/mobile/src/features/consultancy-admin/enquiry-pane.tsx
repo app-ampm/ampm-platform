@@ -67,19 +67,18 @@ function EnquiryWorkspace({ enquiry }: { readonly enquiry: HotelEnquiryStaffDeta
   return (
     <Card
       padding="none"
-      tone={inPanel ? "glass" : "flat"}
+      tone={inPanel ? "night" : "flat"}
       className={inPanel ? PANE_FRAME : `${BARE_CARD} gap-4`}
       testID={inPanel ? "enquiry-pane" : undefined}
     >
       {inPanel ? <EnquiryHeading enquiry={enquiry} /> : null}
-      <EnquiryPipelineStrip enquiry={enquiry} tab={tab} onOpenTab={setTab} blur={!inPanel} />
+      <EnquiryPipelineStrip enquiry={enquiry} tab={tab} onOpenTab={setTab} />
       <EnquiryAgreementNotice
         enquiryId={enquiry.id}
         onOpenBooking={tab === "booking" ? undefined : () => setTab("booking")}
-        blur={!inPanel}
       />
       <SegmentedControl
-        variant="underline"
+        variant="tabs"
         accessibilityLabel="Enquiry sections"
         options={TABS}
         value={tab}

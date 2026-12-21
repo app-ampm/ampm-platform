@@ -11,75 +11,89 @@ import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
+  filterChipCountStyles,
   filterChipLabelStyles,
   filterChipStyles,
   filterChipTargetStyles,
+  type FilterChipKind,
 } from "./filter-chip.styles";
 
 export interface FilterChipProps extends Omit<PressableProps, "children" | "disabled" | "style"> {
-  /** The filter's name: "Heritage", "Lake view", "300+". */
+  /** The choice's name: "Needs you", "Lake view", "300+". */
   readonly label: string;
-  /** Selected chips are solid peacock with a midnight label. */
+  /**
+   * `view` (default) is one way to look at a list, of several: on, it turns pearl. `filter` is one of
+   * several that can be on at once: on, it turns peacock and shows a tick.
+   */
+  readonly kind?: FilterChipKind | undefined;
   readonly selected?: boolean | undefined;
   readonly icon?: IconName | undefined;
-  /** A number after the label, as in "Filters · 2". */
+  /** A number after the label, quieter than it: "Old rates 27". */
   readonly count?: number | undefined;
   readonly disabled?: boolean | undefined;
   readonly className?: string;
 }
 
 interface PillProps {
-  readonly text: string;
+  readonly label: string;
+  readonly count: number | undefined;
+  readonly kind: FilterChipKind;
   readonly icon: IconName | undefined;
   readonly selected: boolean;
   readonly disabled: boolean;
   readonly testID: string | undefined;
 }
 
-/** The visible pill and its icon and label; the pressable around it takes focus, hover and press. */
-function ChipPill({ text, icon, selected, disabled, testID }: PillProps) {
-  // Disabled icons match the pearl 45% label: the Icon has no 45% tone, so its box carries it.
-  const iconTone = selected && !disabled ? "onHighlight" : "primary";
+/** The icon's ink: the label's, whatever the fill. */
+function iconInk({ kind, selected, disabled }: PillProps): string {
+  if (disabled) return "text-muted";
+  if (!selected) return "text-primary";
+  return kind === "view" ? "text-surface" : "text-highlight-ink";
+}
+
+/** The visible pill; the pressable around it takes focus, hover and press. */
+function ChipPill(pill: PillProps) {
+  const { label, count, kind, selected, disabled, testID } = pill;
+  const look = { kind, selected, disabled };
+  const icon = pill.icon ?? (kind === "filter" && selected ? "check" : undefined);
   return (
     <View
-      className={filterChipStyles({ selected, disabled, nested: true })}
+      className={filterChipStyles({ ...look, nested: true })}
       testID={testID ? `${testID}-pill` : undefined}
     >
-      {icon ? (
-        <Icon
-          name={icon}
-          size="sm"
-          tone={iconTone}
-          className={disabled ? "opacity-45" : undefined}
-        />
-      ) : null}
+      {icon ? <Icon name={icon} size="sm" tone="inherit" className={iconInk(pill)} /> : null}
       <Text
         variant="label"
         tone="inherit"
         numberOfLines={1}
-        className={filterChipLabelStyles({ selected, disabled })}
+        className={filterChipLabelStyles(look)}
       >
-        {text}
+        {label}
       </Text>
+      {count === undefined ? null : (
+        <Text variant="data" tone="inherit" className={filterChipCountStyles({ kind, selected })}>
+          {String(count)}
+        </Text>
+      )}
     </View>
   );
 }
 
 /**
- * A selectable filter pill for search screens. It reads as a button with a selected state (a toggle
- * button on the web); the screen owns which filters are on. The pressable is a 46 target around the
- * 38 pill (Pressable has no hitSlop on the web), laid out as tall as the pill; a horizontal
- * ScrollView of chips clips at its edges, so give its content 4 above and below (`py-1`). States:
- * default, hover (web), pressed, focus-visible (the gold border and halo), selected, disabled.
+ * A choice pill over a list. It reads as a button with a selected state (a toggle button on the web);
+ * the screen owns which are on. A horizontal ScrollView of chips clips at its edges, so give its content
+ * 4 above and below (`py-1`). States: default, hover (web), pressed, focus-visible (the ring), selected,
+ * disabled.
  *
- *   <FilterChip label="Lake view" selected={lakeView} onPress={() => setLakeView(!lakeView)} />
- *   <FilterChip label="Filters" icon="sliders" count={2} onPress={openFilters} />
+ *   <FilterChip label="Old rates" count={27} selected={view === "old"} onPress={() => setView("old")} />
+ *   <FilterChip kind="filter" label="Lake view" selected={lakeView} onPress={toggleLakeView} />
  */
 export const FilterChip: ForwardRefExoticComponent<
   FilterChipProps & RefAttributes<ComponentRef<typeof Pressable>>
 > = forwardRef<ComponentRef<typeof Pressable>, FilterChipProps>(function FilterChip(
   {
     label,
+    kind = "view",
     selected = false,
     icon,
     count,
@@ -91,29 +105,21 @@ export const FilterChip: ForwardRefExoticComponent<
   },
   ref,
 ) {
-  const withCount = count !== undefined;
+  const spoken = count === undefined ? label : uiCopy.filterChip.spokenWithCount(label, count);
   return (
     <Pressable
       ref={ref}
       accessibilityRole="button"
-      accessibilityLabel={
-        accessibilityLabel ?? (withCount ? uiCopy.filterChip.spokenWithCount(label, count) : label)
-      }
+      accessibilityLabel={accessibilityLabel ?? spoken}
       accessibilityState={{ selected, disabled }}
       // react-native-web drops accessibilityState: aria-pressed makes it a toggle in the browser.
       aria-pressed={selected}
       disabled={disabled}
-      className={cn(filterChipTargetStyles({ disabled }), className)}
+      className={cn(filterChipTargetStyles({ kind, disabled }), className)}
       testID={testID}
       {...rest}
     >
-      <ChipPill
-        text={withCount ? uiCopy.filterChip.withCount(label, count) : label}
-        icon={icon}
-        selected={selected}
-        disabled={disabled}
-        testID={testID}
-      />
+      <ChipPill {...{ label, count, kind, icon, selected, disabled, testID }} />
     </Pressable>
   );
 });

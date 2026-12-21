@@ -57,7 +57,7 @@ function StaffUserCard({ user }: { readonly user: StaffUserView }) {
         <Fact label="Authenticator" value={authenticatorLabel(user.mfaEnabled)} />
         <Divider />
         <Fact label="Last sign-in" value={lastSignInLabel(user.lastLoginAt)} />
-        <Fact label="Added" value={formatDay(user.createdAt, { style: "data" })} />
+        <Fact label="Added" value={formatDay(user.createdAt)} />
       </Stack>
     </Card>
   );

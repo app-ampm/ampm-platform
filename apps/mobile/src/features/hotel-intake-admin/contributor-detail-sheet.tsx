@@ -143,7 +143,7 @@ export function ContributorDetailSheet({
       {contributor ? (
         <Stack gap={4}>
           {contributor.maskedAt ? (
-            <Callout kind="info" title="Masked" blur={false}>
+            <Callout kind="info" title="Masked">
               Their details were cleared and cannot be brought back. The export shows what is left.
             </Callout>
           ) : null}

@@ -9,7 +9,6 @@ import {
   type DateFormatOptions,
 } from "./dates";
 
-const DATA: DateFormatOptions = { style: "data" };
 const WRITTEN: DateFormatOptions = { day: "written" };
 
 /** A moment built from the device's own calendar, so the expected day holds in any time zone. */
@@ -28,19 +27,16 @@ describe("formatDay", () => {
     months.forEach((month, index) => {
       const iso = `2027-${String(index + 1).padStart(2, "0")}-01`;
       expect(formatDay(iso)).toBe(`1 ${month} 2027`);
-      expect(formatDay(iso, DATA)).toBe(`1 ${month.toUpperCase()} 2027`);
     });
   });
 
-  it("sets the month in capitals as data, and in a sentence by default", () => {
-    expect(formatDay("2027-09-12", DATA)).toBe("12 SEP 2027");
-    expect(formatDay("2027-09-12", { style: "text" })).toBe("12 Sep 2027");
-    expect(formatDay("2027-09-12", {})).toBe("12 Sep 2027");
+  it("writes the month as a word, never in capitals", () => {
+    expect(formatDay("2027-09-12")).toBe("12 Sep 2027");
   });
 
   it("reads a date-time as the day it was on the device", () => {
     expect(formatDay(localMoment(2026, 10, 2, 6))).toBe("2 Nov 2026");
-    expect(formatDay(localMoment(2026, 10, 2, 23), DATA)).toBe("2 NOV 2026");
+    expect(formatDay(localMoment(2026, 10, 2, 23))).toBe("2 Nov 2026");
     expect(formatDay("2026-11-02T06:30")).toBe("2 Nov 2026");
   });
 
@@ -55,7 +51,7 @@ describe("formatDay", () => {
   it("gives back a value that names no day rather than guessing one", () => {
     for (const value of ["soon", "", "2", "12/02/2027", "2027-02-30", "2027-13-01", "2027-00-10"]) {
       expect(formatDay(value)).toBe(value);
-      expect(formatDay(value, DATA)).toBe(value);
+      expect(formatDay(value)).toBe(value);
     }
     for (const value of ["2027-02-12T25:00:00.000Z", "2027-02-30T10:00:00Z", "2027-02-29T10:00Z"]) {
       expect(formatDay(value)).toBe(value);
@@ -65,7 +61,7 @@ describe("formatDay", () => {
 
   it("keeps a date-only value as written whichever reading is asked for", () => {
     expect(formatDay("2027-02-12", WRITTEN)).toBe("12 Feb 2027");
-    expect(formatDay("2027-02-12", { day: "local", style: "data" })).toBe("12 FEB 2027");
+    expect(formatDay("2027-02-12", { day: "local" })).toBe("12 Feb 2027");
   });
 });
 
@@ -81,11 +77,11 @@ describe("formatDayRange", () => {
     expect(formatDayRange("2027-02-12", localMoment(2027, 1, 12, 18))).toBe("12 Feb 2027");
   });
 
-  it("sets the months in capitals as data", () => {
-    expect(formatDayRange("2027-02-12", "2027-02-14", DATA)).toBe("12–14 FEB 2027");
-    expect(formatDayRange("2027-02-28", "2027-03-02", DATA)).toBe("28 FEB – 2 MAR 2027");
-    expect(formatDayRange("2027-12-30", "2028-01-02", DATA)).toBe("30 DEC 2027 – 2 JAN 2028");
-    expect(formatDayRange("2027-09-12", "2027-09-14", DATA)).toBe("12–14 SEP 2027");
+  it("repeats neither a month nor a year", () => {
+    expect(formatDayRange("2027-02-12", "2027-02-14")).toBe("12–14 Feb 2027");
+    expect(formatDayRange("2027-02-28", "2027-03-02")).toBe("28 Feb – 2 Mar 2027");
+    expect(formatDayRange("2027-12-30", "2028-01-02")).toBe("30 Dec 2027 – 2 Jan 2028");
+    expect(formatDayRange("2027-09-12", "2027-09-14")).toBe("12–14 Sep 2027");
   });
 
   it("compacts date-times by the device's days", () => {
@@ -96,7 +92,7 @@ describe("formatDayRange", () => {
 
   it("writes both ends in full when either names no day", () => {
     expect(formatDayRange("soon", "2027-02-14")).toBe("soon – 14 Feb 2027");
-    expect(formatDayRange("2027-02-12", "later", DATA)).toBe("12 FEB 2027 – later");
+    expect(formatDayRange("2027-02-12", "later")).toBe("12 Feb 2027 – later");
   });
 });
 
@@ -110,7 +106,7 @@ describe("time zones", () => {
       vi.stubEnv("TZ", zone);
       expect(formatDay("2027-02-12")).toBe("12 Feb 2027");
       expect(formatDayRange("2027-02-28", "2027-03-02")).toBe("28 Feb – 2 Mar 2027");
-      expect(formatDayRange("2026-12-31", "2027-01-01", DATA)).toBe("31 DEC 2026 – 1 JAN 2027");
+      expect(formatDayRange("2026-12-31", "2027-01-01")).toBe("31 Dec 2026 – 1 Jan 2027");
     }
   });
 
@@ -128,7 +124,7 @@ describe("time zones", () => {
     for (const zone of ["America/New_York", "Asia/Kolkata", "Pacific/Kiritimati"]) {
       vi.stubEnv("TZ", zone);
       expect(formatDay("2027-01-31T00:00:00.000Z", WRITTEN)).toBe("31 Jan 2027");
-      expect(formatDay("2027-01-31T23:30:00.000Z", { ...WRITTEN, ...DATA })).toBe("31 JAN 2027");
+      expect(formatDay("2027-01-31T23:30:00.000Z", WRITTEN)).toBe("31 Jan 2027");
       expect(formatDay("2027-01-31T21:00:00-05:00", WRITTEN)).toBe("31 Jan 2027");
       expect(formatDayRange("2027-01-31T00:00:00.000Z", "2027-02-02T00:00:00.000Z", WRITTEN)).toBe(
         "31 Jan – 2 Feb 2027",
@@ -139,8 +135,8 @@ describe("time zones", () => {
 
 describe("formatMoment", () => {
   it("writes the device's day and its time on the 24-hour clock", () => {
-    expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 NOV 2026 · 18:02");
-    expect(formatMoment(new Date(2027, 0, 9, 7, 5).toISOString())).toBe("9 JAN 2027 · 07:05");
+    expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 Nov 2026, 18:02");
+    expect(formatMoment(new Date(2027, 0, 9, 7, 5).toISOString())).toBe("9 Jan 2027, 07:05");
   });
 
   it("returns what it cannot read as given", () => {

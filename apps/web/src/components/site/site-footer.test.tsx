@@ -36,9 +36,9 @@ describe("site footer on every page but home (W2–W6, W8)", () => {
       expect(html).toContain(`href="${href}"`);
   });
 
-  it("draws no card on a phone (W8) and the glass card from a tablet", () => {
-    expect(tagWithClass(html, "md:hidden")).not.toContain("backdrop-blur-glass");
-    const card = tagWithClass(html, "web:backdrop-blur-glass");
+  it("draws no card on a phone (W8) and the card from a tablet", () => {
+    expect(tagWithClass(html, "md:hidden")).not.toContain("bg-surface-elevated");
+    const card = tagWithClass(html, "bg-surface-elevated");
     expect(card).toContain("hidden");
     expect(card).toContain("md:flex");
   });
@@ -86,9 +86,9 @@ describe("chat pill", () => {
     expect(html).not.toContain("online");
   });
 
-  it("wears gold glass with a gold dot, gold being the colour of what is live (W1, W8)", () => {
-    const pill = tagWithClass(html, "bg-brand/14");
-    expect(pill).toContain("border-brand/50");
+  it("is gold with a midnight dot", () => {
+    const pill = tagWithClass(html, "on-gold");
+    expect(pill).toContain("bg-surface");
     expect(html).toMatch(/<span aria-hidden="true" class="[^"]*\bbg-brand\b[^"]*"><\/span>/);
     expect(html).not.toContain("bg-highlight");
   });

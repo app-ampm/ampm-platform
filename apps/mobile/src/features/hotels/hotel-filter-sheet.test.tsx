@@ -23,7 +23,7 @@ describe("HotelFiltersButton (P3)", () => {
   it("counts the sheet's filters that are set, leaving verified rates to its own chip", async () => {
     await setup({ star: "5", minRooms: 100, verifiedRatesOnly: true });
     expect(screen.getByRole("button", { name: "Filters, 2" })).toBeOnTheScreen();
-    expect(screen.getByText("Filters · 2")).toBeOnTheScreen();
+    expect(screen.getByText("2")).toBeOnTheScreen();
   });
 
   it("applies a choice as it is made, mapping a minimum to a number", async () => {

@@ -8,11 +8,10 @@ const PRESSABLE = cn(
 );
 
 /**
- * A row inside a panel: "My selection", enquiries, leads. `flat` is the nested flat tint (pearl 6%,
- * pearl 12% stroke) at radius 16 with 14 × 12 padding. `plain` has no fill and a pearl 16% hairline
- * above each row, the way the mocks' lists sit under their panel's header (P2, D4, T5), so the last
- * row ends the panel clean. Pressable rows keep the 44px target, raise the stroke on hover, deepen the
- * tint while pressed and show the gold focus border plus halo.
+ * A row in a list: "My selection", enquiries, leads. `flat` is one step in from the card it sits in, at
+ * radius 16. `plain` has no fill and a rule above each row, so the last row ends the card clean. `night`
+ * and `paper` are cards of their own on the page, at radius 22: paper for the ones still to read or
+ * answer. Pressable rows keep the 44px target, dim on hover and press, and show the focus ring.
  *
  * The website (plain DOM) uses the same recipe on an <a> or a <div>, hence `flex` in the base:
  *
@@ -22,13 +21,25 @@ export const listItemStyles = variants("flex flex-row items-center gap-3", {
   variants: {
     tone: {
       flat: cn("rounded px-3.5 py-3", flatTintStyles),
-      plain: "border-t border-primary/16 py-3",
+      plain: "border-t border-subtle py-3",
+      night: "on-night rounded-lg bg-surface-elevated py-3 pl-3 pr-3.5",
+      paper: "on-paper rounded-lg bg-surface py-3 pl-3 pr-3.5",
     },
     pressable: { true: PRESSABLE, false: "" },
   },
   compoundVariants: [
-    { tone: "flat", pressable: true, class: "active:bg-primary/12 web:hover:border-primary/24" },
-    { tone: "plain", pressable: true, class: "active:bg-primary/6 web:hover:border-primary/24" },
+    { tone: "flat", pressable: true, class: "active:opacity-80 web:hover:bg-surface-inset/80" },
+    { tone: "plain", pressable: true, class: "active:bg-primary/8 web:hover:bg-primary/5" },
+    {
+      tone: "night",
+      pressable: true,
+      class: "active:opacity-80 web:hover:bg-surface-inset web:focus-visible:shadow-halo-night",
+    },
+    {
+      tone: "paper",
+      pressable: true,
+      class: "active:opacity-80 web:hover:bg-surface-elevated web:focus-visible:shadow-halo-night",
+    },
   ],
   defaultVariants: { tone: "flat", pressable: false },
 });

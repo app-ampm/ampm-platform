@@ -86,7 +86,7 @@ function VisitCard({
       },
     );
   return (
-    <Card padding="lg" tone={inPanel ? "flat" : "glass"}>
+    <Card padding="lg" tone={inPanel ? "flat" : "night"}>
       <Stack gap={3.5}>
         <VisitHeading visit={visit} />
         <Input
@@ -149,7 +149,7 @@ export function MilestonesSection({ enquiryId }: { readonly enquiryId: string })
   return (
     <Stack gap={3}>
       <Text variant="heading">Booking milestones</Text>
-      <Card padding="lg" tone={inPanel ? "flat" : "glass"}>
+      <Card padding="lg" tone={inPanel ? "flat" : "night"}>
         <Stepper
           orientation="vertical"
           current={-1}

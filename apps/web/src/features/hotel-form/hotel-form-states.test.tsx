@@ -59,7 +59,9 @@ describe("signed in", () => {
     expect(html).toContain("Signed in as Asha Rao");
     expect(html).toContain("A note from AMPM");
     expect(html).toContain("Please add the new banquet hall.");
-    expect(html).toMatch(/Status<\/span><span class="[^"]*"><span class="[^"]*">Open<\/span>/);
+    expect(html).toMatch(
+      /Status<\/span><span class="[^"]*">(<svg.*?<\/svg>)?<span class="[^"]*">Open<\/span>/,
+    );
     expect(html).toContain("Asha Rao · General Manager");
     expect(buttonsIn(html)).toEqual(["Edit your details", "Sign out"]);
   });

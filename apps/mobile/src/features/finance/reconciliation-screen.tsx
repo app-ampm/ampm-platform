@@ -62,7 +62,7 @@ function ItemsFilters({ value, onChange }: { value: Filters; onChange: (next: Fi
   return (
     <Row gap={3} align="end" justify="between" wrap>
       <SegmentedControl
-        variant="underline"
+        variant="tabs"
         accessibilityLabel="Findings to show"
         options={STATUS_OPTIONS}
         value={value.status}

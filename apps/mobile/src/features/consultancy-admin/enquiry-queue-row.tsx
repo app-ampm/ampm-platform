@@ -34,7 +34,7 @@ export function EnquiryQueueRow({
     <ListItem
       title={title}
       subtitle={subtitle}
-      meta={formatDayRange(enquiry.dateFrom, enquiry.dateTo, { style: "data" })}
+      meta={formatDayRange(enquiry.dateFrom, enquiry.dateTo)}
       trailing={<RowChips chips={[badge, proposal, holderBadge(enquiry)]} />}
       onPress={onPress}
       accessibilityLabel={spoken.filter(Boolean).join(", ")}

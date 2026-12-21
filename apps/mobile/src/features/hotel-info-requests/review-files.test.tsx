@@ -89,7 +89,7 @@ describe("fileGroupsOf and fileFacts", () => {
   });
 
   it("names a file's kind, size, sender and day, and opens photos and PDFs in the browser", () => {
-    expect(fileFacts(file({}))).toBe("PDF · 2.4 MB · Sent by Asha Rao · 15 DEC 2026");
+    expect(fileFacts(file({}))).toBe("PDF · 2.4 MB · Sent by Asha Rao · 15 Dec 2026");
     expect(opensFileInBrowser(file({}))).toBe(true);
     expect(opensFileInBrowser(file({ kind: "xlsx" }))).toBe(false);
     expect(opensFileInBrowser(file({ kind: "webp", keptAs: "photo" }))).toBe(true);

@@ -34,7 +34,7 @@ describe("allStories", () => {
 
   it("opens with the tokens and ends with the screen scaffold and navigation", () => {
     const titles = allStories.map((module) => module.title);
-    expect(titles.slice(0, 3)).toEqual(["Tokens", "Text", "Glass"]);
+    expect(titles.slice(0, 3)).toEqual(["Tokens", "Text", "GlassPanel (until step 12: use Card)"]);
     expect(titles.indexOf("Screen")).toBeGreaterThan(titles.indexOf("Toast"));
   });
 });

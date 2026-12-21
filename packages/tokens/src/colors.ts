@@ -82,6 +82,15 @@ export const colors = {
   waiting: same("#F6E3B4"),
   "waiting-ink": same(palette.midnight),
 
+  // Old or closed: a pearl shade chip with midnight text, on any surface
+  quiet: same(palette.pearlShade),
+  "quiet-ink": same(palette.midnight),
+
+  // A row of choices: the track, and the choice that is made
+  track: same(palette.nightCard),
+  "track-active": same(palette.peacock),
+  "track-active-ink": same(palette.midnight),
+
   // Status treatments (the word in the chip carries the meaning, never the colour alone)
   success: same(palette.peacock),
   "success-soft": same("#0F4157"),
@@ -141,6 +150,11 @@ function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
   return {
     surface,
     "surface-elevated": surface,
+    // A chip or a row inside a coloured card: the opposite of its ink, so the ink reads on it.
+    "surface-inset": onInk,
+    track: onInk,
+    "track-active": ink,
+    "track-active-ink": onInk,
     primary: ink,
     body: ink,
     muted: ink,
@@ -177,6 +191,9 @@ export const surfaceScopes = {
     focus: palette.midnight,
     highlight: palette.deepPeacock,
     "highlight-ink": palette.pearl,
+    track: palette.pearlShade,
+    "track-active": palette.midnight,
+    "track-active-ink": palette.pearl,
     success: palette.deepPeacock,
     info: palette.midnight,
     internal: "#FBF1D3",
@@ -219,6 +236,10 @@ export const contrastPairs: readonly ContrastPair[] = [
   { text: "highlight-ink", on: "success", use: "verified chip" },
   { text: "highlight-deep-ink", on: "highlight-deep", use: "settled chip: Holds 420, Approved" },
   { text: "waiting-ink", on: "waiting", use: "waiting chip: Asked hotel, Due 15 Dec" },
+  { text: "quiet-ink", on: "quiet", use: "old or closed chip: Old rate, 14 Jun" },
+  { text: "primary", on: "track", use: "a choice not made in a segmented control" },
+  { text: "track-active-ink", on: "track-active", use: "the choice made in a segmented control" },
+  { text: "surface", on: "primary", use: "a filter chip that is on" },
   { text: "primary", on: "highlight-soft", use: "pearl text on peacock glass" },
   { text: "body", on: "highlight-soft", use: "body text on peacock glass" },
   { text: "primary", on: "brand-soft", use: "pearl text on gold glass" },
@@ -246,10 +267,14 @@ export const nightOnlyPairs: readonly string[] = [
   "muted on info-soft",
 ];
 
-/** On a coloured card only the card itself, its buttons and its chips are drawn, never a well or a field. */
+/** On a coloured card the card itself, its rows, buttons and chips are drawn, never a field. */
 export const colourScopeSurfaces: readonly ColorName[] = [
   "surface",
+  "surface-inset",
+  "track",
+  "track-active",
   "brand",
   "highlight-deep",
   "waiting",
+  "quiet",
 ];

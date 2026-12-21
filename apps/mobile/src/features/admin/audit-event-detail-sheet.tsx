@@ -22,7 +22,7 @@ function SnapshotBlock({ label, value }: { readonly label: string; readonly valu
       <Text variant="eyebrow" tone="muted">
         {label}
       </Text>
-      <View className="rounded bg-primary/6 p-3">
+      <View className="rounded bg-surface-inset p-3">
         <Text variant="data" tone="body">
           {jsonText(value)}
         </Text>

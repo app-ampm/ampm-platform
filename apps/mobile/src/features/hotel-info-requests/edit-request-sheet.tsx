@@ -94,7 +94,7 @@ function EditFields({ draft, patch, errors }: EditFieldsProps) {
   return (
     <Stack gap={4}>
       {errors.form ? (
-        <Callout kind="danger" title={errors.form} blur={false} testID="edit-request-refusal" />
+        <Callout kind="danger" title={errors.form} testID="edit-request-refusal" />
       ) : null}
       <Input
         label="Label"

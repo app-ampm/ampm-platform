@@ -98,7 +98,7 @@ export function FinanceSubscriptions({ onTab, ...body }: FinanceSubscriptionsPro
     <Card padding="sm" testID="finance-subscriptions">
       <Stack gap={3}>
         <SegmentedControl
-          variant="underline"
+          variant="tabs"
           accessibilityLabel="Subscriptions to show"
           options={FINANCE_TABS}
           value={body.tab}

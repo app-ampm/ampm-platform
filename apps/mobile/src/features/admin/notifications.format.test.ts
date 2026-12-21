@@ -41,7 +41,7 @@ describe("notifications.format", () => {
   });
 
   it("formats a moment and leaves a bad date untouched", () => {
-    expect(formatMoment(notificationFixture().createdAt)).toMatch(/·/);
+    expect(formatMoment(notificationFixture().createdAt)).toMatch(/^5 Nov 2026, \d\d:\d\d$/);
     expect(formatMoment("not-a-date")).toBe("not-a-date");
   });
 });

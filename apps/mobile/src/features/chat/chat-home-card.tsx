@@ -32,7 +32,7 @@ export function ChatHomeCard({ className }: { readonly className?: string | unde
           {cardLine(waiting)}
         </Text>
         <Button
-          variant="glass"
+          variant="night"
           size="sm"
           onPress={() => router.push("/portal/chat")}
           className="self-start"

@@ -92,7 +92,7 @@ function stepViews(
 
 /**
  * The status stepper of enquiries and requests (submitted → checking → available → proposal shared →
- * decision): done steps peacock with a check, the current step a gold ring, upcoming steps a pearl
+ * decision): done steps peacock with a check, the current step gold, upcoming steps a
  * ring, joined by hairlines that turn peacock behind the person. Each step reads as one element,
  * "Checking, done" or "Proposal shared, current step"; the colour never carries the state alone.
  *

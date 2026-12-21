@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { formatCountdown } from "@ampm/core";
-import { calloutStyles, cn, glassStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import { useCountdown } from "./use-countdown";
 
@@ -37,8 +37,7 @@ export function FocusNotice({ id, shown, message, tone = "gold", children }: Foc
       ref={box}
       tabIndex={-1}
       className={cn(
-        glassStyles({ recipe: tone, blur: false }),
-        calloutStyles,
+        calloutStyles({ look: tone === "gold" ? "needs" : "good" }),
         "flex-col gap-3 outline-none",
       )}
     >

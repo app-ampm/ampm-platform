@@ -94,9 +94,7 @@ export function ConfigurationEditSheet({ entry, onClose }: ConfigurationEditShee
               {description}
             </Text>
           ) : null}
-          {validation.formError ? (
-            <Callout kind="danger" title={validation.formError} blur={false} />
-          ) : null}
+          {validation.formError ? <Callout kind="danger" title={validation.formError} /> : null}
           {fields.map((field) => (
             <ConfigFieldControl
               key={field.path}

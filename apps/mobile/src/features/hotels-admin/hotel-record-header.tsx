@@ -57,7 +57,7 @@ function RecordActions({
     <>
       {onPreview ? (
         <Button
-          variant="glass"
+          variant="night"
           size="sm"
           icon="eye"
           onPress={onPreview}
@@ -115,7 +115,7 @@ export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRec
         }
       />
       <SegmentedControl
-        variant="underline"
+        variant="tabs"
         scrollable
         accessibilityLabel="Hotel record sections"
         options={tabs}

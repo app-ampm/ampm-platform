@@ -4,7 +4,7 @@ import { View, type ViewProps } from "react-native";
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Text } from "../text";
 import {
   screenHeaderActionsStyles,
@@ -21,12 +21,12 @@ import {
 
 export interface ScreenHeaderProps extends Omit<ViewProps, "children"> {
   readonly title: string;
-  /** A last word set in gold: `title="Welcome" emphasis="back."` reads "Welcome back." as one heading. */
+  /** A last word set in the accent: `title="Welcome" emphasis="back."` reads "Welcome back." as one heading. */
   readonly emphasis?: string | undefined;
-  /** The small uppercase line over the title: "Friday · 6 Nov 2026", "Hello, Ananya". */
+  /** The small line over the title: "Friday 6 Nov 2026", "Hello, Ananya". */
   readonly eyebrow?: string | undefined;
   readonly subtitle?: string | undefined;
-  /** Shows the circular glass back button; navigation stays with the app. */
+  /** Shows the round back button; navigation stays with the app. */
   readonly onBack?: (() => void) | undefined;
   /** The back button's spoken name; defaults to "Back". */
   readonly backLabel?: string | undefined;
@@ -39,11 +39,11 @@ export interface ScreenHeaderProps extends Omit<ViewProps, "children"> {
    * of the whole header from 768, wrapping under the subtitle on a phone.
    */
   readonly actions?: ReactNode;
-  /** plain (default) · panel: the header on its own glass panel, for a record's page (T3). */
+  /** plain (default) · panel: the header on a card of its own, for a record's page (T3). */
   readonly variant?: ScreenHeaderVariant | undefined;
   /** title (default): Gilda 36, 44 from 1024 · display: Gilda 64 for wide desktop pages · hero: 44, 64 from 1024, 88 from 1280 (D1). */
   readonly size?: ScreenHeaderSize | undefined;
-  /** Responsive sizes for the title and its gold word: `md:text-5xl`. */
+  /** Responsive sizes for the title and its emphasised word: `md:text-5xl`. */
   readonly titleClassName?: string | undefined;
   readonly className?: string;
   readonly testID?: string | undefined;
@@ -67,7 +67,7 @@ function Title({ title, emphasis, size, className, grow }: TitleProps) {
         <>
           {" "}
           {/* Part of the heading's text, not a second heading. */}
-          <Text variant={size} tone="brand" accessibilityRole="none" className={sizeClass}>
+          <Text variant={size} tone="accent" accessibilityRole="none" className={sizeClass}>
             {emphasis}
           </Text>
         </>
@@ -122,10 +122,10 @@ function HeaderText({
 }
 
 /**
- * The top of a screen: an optional glass back button, then the eyebrow, the Gilda Display title (one
- * word in gold at most) with a status badge after it and a trailing element at its right, and a
- * subtitle in pearl 80%. The page's actions sit at the right of the whole block from 768 and wrap under
- * it on a phone; `variant="panel"` sets a record's header on its own glass (T3). The title is the
+ * The top of a screen: an optional round back button, then a small line, the Rozha One title (one
+ * emphasised word at most) with a status badge after it and a trailing element at its right, and a
+ * muted subtitle. The page's actions sit at the right of the whole block from 768 and wrap under
+ * it on a phone; `variant="panel"` sets a record's header on a card of its own. The title is the
  * screen's heading for screen readers. Put it in `Screen`'s `header` slot.
  *
  *   <ScreenHeader title="Welcome" emphasis="back." subtitle="We sent a code to the number AMPM has for you." />
@@ -146,9 +146,9 @@ export function ScreenHeader({
 }: ScreenHeaderProps) {
   const { title, emphasis, eyebrow, subtitle, trailing, badge, titleClassName, ...view } = rest;
   const text = { title, emphasis, eyebrow, subtitle, trailing, badge, titleClassName, size };
-  const Frame = variant === "panel" ? GlassPanel : View;
+  const Frame = variant === "panel" ? Card : View;
   const back = onBack ? (
-    <Button variant="glass" icon="arrow-left" accessibilityLabel={backLabel} onPress={onBack} />
+    <Button variant="night" icon="arrow-left" accessibilityLabel={backLabel} onPress={onBack} />
   ) : null;
   return (
     <Frame className={cn(screenHeaderStyles({ size, variant }), className)} {...view}>

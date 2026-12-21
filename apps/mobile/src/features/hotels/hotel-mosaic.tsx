@@ -31,7 +31,7 @@ interface TileProps {
  */
 function SmallTile({ image, tone, overlay }: TileProps) {
   return (
-    <View className="h-56 overflow-hidden rounded-lg border border-primary/14">
+    <View className="h-56 overflow-hidden rounded-lg border border-subtle">
       {image ? (
         <MediaImage
           uri={image.webUrl}
@@ -64,7 +64,7 @@ function SmallTile({ image, tone, overlay }: TileProps) {
 function HeroTile({ hotel, onBack }: Pick<HotelMosaicProps, "hotel" | "onBack">) {
   const photo = galleryImages(hotel)[0];
   return (
-    <View className="flex-1 overflow-hidden rounded-xl border border-primary/14">
+    <View className="flex-1 overflow-hidden rounded-xl border border-subtle">
       {photo ? (
         <MediaImage
           uri={photo.webUrl}
@@ -96,7 +96,7 @@ export function HotelMosaic({ hotel, onBack, onShowAll }: HotelMosaicProps) {
   const images = galleryImages(hotel);
   const count = mediaCountLabel(hotel);
   const pill = count ? (
-    <Button variant="glass" size="sm" onPress={onShowAll}>
+    <Button variant="night" size="sm" onPress={onShowAll}>
       {count}
     </Button>
   ) : null;

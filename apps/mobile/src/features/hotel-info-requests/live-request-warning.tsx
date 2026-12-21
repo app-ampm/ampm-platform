@@ -41,7 +41,7 @@ export function LiveRequestWarning({ requests }: LiveRequestWarningProps) {
       <Stack gap={3}>
         <Row gap={2} align="center">
           <Icon name="alert-triangle" tone="warning" size="sm" />
-          <Text variant="bodySmall" tone="brand" accessibilityLiveRegion="polite">
+          <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
             {liveRequestsHeading(requests.length, first.destinationName)}
           </Text>
         </Row>

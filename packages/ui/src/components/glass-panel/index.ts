@@ -1,7 +1,6 @@
 export { GlassPanel } from "./glass-panel";
 export type { GlassPanelProps } from "./glass-panel.types";
 export {
-  glassRecipes,
   glassStyles,
   internalPanelStyles,
   flatTintStyles,

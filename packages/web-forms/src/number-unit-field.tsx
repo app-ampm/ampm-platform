@@ -7,13 +7,13 @@ import {
   fieldStyles,
   fieldTextStyles,
   focusRingStyles,
-  textStyles,
 } from "@ampm/ui/styles";
 
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { useIsReadOnly } from "./read-only";
 import type { SelectOption } from "./select-field";
+import { SiteIcon } from "./site-icon";
 import { frameStateOf } from "./text-field";
 
 export interface NumberUnitFieldProps {
@@ -68,15 +68,10 @@ const UNIT_LIST_STYLES = cn(
 /** The chevron, for sight only, over the list's own box: part of its target, presses pass through. */
 function UnitChevron() {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        textStyles({ variant: "body", tone: "muted" }),
-        "pointer-events-none absolute inset-y-0 right-3 flex items-center",
-      )}
-    >
-      ▾
-    </span>
+    <SiteIcon
+      name="chevron-down"
+      className="pointer-events-none absolute inset-y-0 right-3 my-auto text-muted"
+    />
   );
 }
 

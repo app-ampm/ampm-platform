@@ -34,7 +34,7 @@ export function EnquiryDetail({ enquiryId }: { readonly enquiryId: string }) {
   return (
     <Card
       padding="none"
-      tone={inPanel ? "glass" : "flat"}
+      tone={inPanel ? "night" : "flat"}
       className={inPanel ? DETAIL_PANEL : `${BARE_CARD} gap-6`}
       testID={inPanel ? "request-detail-panel" : undefined}
     >

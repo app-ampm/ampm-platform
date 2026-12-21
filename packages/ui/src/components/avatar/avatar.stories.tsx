@@ -1,5 +1,5 @@
 import { defineStories } from "../../stories/define";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Row, Stack } from "../layout";
 import { Text } from "../text";
 import { Avatar } from "./avatar";
@@ -42,15 +42,15 @@ export const stories = defineStories({
     {
       name: "In a row: family representatives",
       render: () => (
-        <GlassPanel blur={false} className="rounded p-3">
+        <Card tone="flat" padding="sm">
           <Row gap={3}>
             <Avatar name="Ananya Sharma" tone="highlight" />
             <Stack gap={0} className="flex-1">
               <Text variant="label">Ananya Sharma</Text>
-              <Text variant="caption">Bride&apos;s side · you</Text>
+              <Text variant="caption">Bride&apos;s side, you</Text>
             </Stack>
           </Row>
-        </GlassPanel>
+        </Card>
       ),
     },
     {

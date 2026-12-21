@@ -100,12 +100,12 @@ describe("StaffEnquiriesListScreen", () => {
     // Two of the three are in the pipeline's active stretch; the draft is still the client's.
     expect(screen.getByText("2 open")).toBeOnTheScreen();
     // The submitted enquiry and the draft share the stay.
-    expect(screen.getAllByText("12–14 FEB 2027")).toHaveLength(2);
+    expect(screen.getAllByText("12–14 Feb 2027")).toHaveLength(2);
     expect(
       screen.getByText("The Lake Pavilion · 300 guests · submitted 3 Nov 2026"),
     ).toBeOnTheScreen();
     expect(screen.getByText("Kapoor family")).toBeOnTheScreen();
-    expect(screen.getByText("28 FEB – 2 MAR 2027")).toBeOnTheScreen();
+    expect(screen.getByText("28 Feb – 2 Mar 2027")).toBeOnTheScreen();
     expect(screen.getByText("Rose Fort Palace · 1 guest · submitted 3 Nov 2026")).toBeOnTheScreen();
     expect(screen.getByText("Proposal v2 · shared")).toBeOnTheScreen();
     // Without the account's name, what is being planned names the row.

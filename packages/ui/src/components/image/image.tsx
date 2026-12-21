@@ -1,15 +1,12 @@
 import { Image as ExpoImage, type ImageProps as ExpoImageProps } from "expo-image";
-import { cssInterop } from "nativewind";
 import { useState } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { motionMs } from "@ampm/tokens";
 
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
 import { Skeleton } from "../skeleton";
-
-const StyledImage = cssInterop(ExpoImage, { className: "style" });
 
 export interface ImageProps extends Omit<
   ExpoImageProps,
@@ -30,8 +27,8 @@ const RADIUS = {
   full: "rounded-full",
 } as const;
 
-/** The surface a picture sits on while it loads, and stays on when it cannot load: pearl 6%. */
-const PHOTO_SURFACE = "bg-primary/6";
+/** The surface a picture sits on while it loads, and stays on when it cannot load. */
+const PHOTO_SURFACE = "bg-surface-inset";
 
 type LoadState = "loading" | "loaded" | "failed";
 
@@ -79,8 +76,8 @@ function imageAccessibility(alt: string) {
 
 /**
  * The shared image (expo-image on every platform: caching, content fit, a fade in from the motion
- * tokens, instant under reduced motion). A pearl 6% skeleton fills the frame until the picture has
- * loaded; a picture that cannot load leaves the frame on that pearl 6% surface.
+ * tokens, instant under reduced motion). A skeleton fills the frame until the picture has
+ * loaded; a picture that cannot load leaves the frame on that plain surface.
  *
  *   <Image source={{ uri }} alt="Lakeside pavilion at dusk" className="h-40 w-full" radius="lg" />
  */
@@ -110,8 +107,10 @@ export function Image({
           testID={testID ? `${testID}-skeleton` : undefined}
         />
       ) : null}
-      <StyledImage
-        className="h-full w-full"
+      <ExpoImage
+        // The picture fills its frame. A style, not a class: on the web expo-image writes its style
+        // straight onto the <img>, where a class name means nothing.
+        style={StyleSheet.absoluteFill}
         contentFit={contentFit}
         transition={reducedMotion ? 0 : motionMs.base}
         {...imageAccessibility(alt)}

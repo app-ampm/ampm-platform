@@ -40,7 +40,7 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Error: gold",
+      name: "Error",
       render: () => (
         <Demo label="I've read the privacy notice" errorText="Tick the privacy notice to go on" />
       ),

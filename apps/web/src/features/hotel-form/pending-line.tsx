@@ -13,7 +13,7 @@ import type { HeldPending } from "./sections/held-section";
 export function PendingLine({ pending }: { readonly pending: Exclude<HeldPending, null> }) {
   return (
     <span
-      className={textStyles({ variant: "caption", tone: pending === "unsaved" ? "brand" : "body" })}
+      className={textStyles({ variant: "caption", tone: pending === "unsaved" ? "alert" : "body" })}
     >
       {OVERVIEW_COPY.sections[pending]}
     </span>

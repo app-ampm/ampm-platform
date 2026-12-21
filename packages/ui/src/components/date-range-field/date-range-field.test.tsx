@@ -38,6 +38,7 @@ describe("DateRangeField", () => {
     await fireEvent.press(screen.getByTestId("range"));
     expect(screen.getByTestId("range-preset-all")).toHaveProp("accessibilityState", {
       checked: true,
+      disabled: false,
     });
   });
 
@@ -121,10 +122,10 @@ describe("DateRangeField", () => {
     expect(screen.queryByTestId("range-preset-all")).toBeNull();
   });
 
-  it("shows the error in gold on a gold stroke and marks the trigger invalid", async () => {
+  it("shows the error in the alert colour and marks the trigger invalid", async () => {
     await renderWithProviders(<Harness errorText="Pick a date range." />);
     expect(screen.getByRole("alert")).toHaveTextContent("Pick a date range.");
-    expect(classes(screen.getByTestId("range").props.className)).toContain("border-brand");
+    expect(classes(screen.getByTestId("range").props.className)).toContain("border-alert");
     expect(screen.getByTestId("range")).toHaveProp("aria-invalid", true);
   });
 

@@ -4,7 +4,7 @@ import { announcementText, useAnnounce } from "../../hooks/use-announce";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
-import { GlassPanel } from "../glass-panel";
+import { Card, type CardTone } from "../card";
 import { Icon, type IconName, type IconTone } from "../icon";
 import { Text } from "../text";
 import { stateIconStyles, stateViewStyles } from "./state-view.styles";
@@ -21,7 +21,7 @@ export interface StateAction {
 
 export interface StateViewProps extends ViewProps {
   readonly icon: IconName;
-  /** Pearl for empty states, gold for errors (never red), peacock for offline. */
+  /** Plain for empty states, the alert colour for errors, peacock for offline. */
   readonly iconTone?: IconTone | undefined;
   readonly title: string;
   readonly description?: string | undefined;
@@ -31,8 +31,8 @@ export interface StateViewProps extends ViewProps {
    * both, through role alert on the web, a live region on Android and useAnnounce on iOS.
    */
   readonly announce?: boolean | undefined;
-  /** A state inside another glass panel passes false: only top-level panels blur. */
-  readonly blur?: boolean | undefined;
+  /** `night` (default) on the page; `flat` for a state inside another card. */
+  readonly tone?: Extract<CardTone, "night" | "flat" | "paper"> | undefined;
   readonly className?: string;
 }
 
@@ -63,12 +63,12 @@ function StateActionButton({ action }: { action: StateAction }) {
 }
 
 /**
- * The shape behind EmptyState, ErrorState and OfflineState: a full-area panel of base glass with the
- * icon in a pearl disc, a Gilda Display title, one paragraph and one action (secondary by default; a
+ * The shape behind EmptyState, ErrorState and OfflineState: a full-area night card with the icon in a
+ * disc, a headline, one paragraph and one action (secondary by default; a
  * screen's one gold action stays the screen's call). With `announce`, the title and description are
  * spoken when the view appears.
  *
- *   <StateView icon="alert-triangle" iconTone="brand" title="Upload failed" description="Nothing was saved." announce />
+ *   <StateView icon="alert-triangle" iconTone="alert" title="Upload failed" description="Nothing was saved." announce />
  */
 export function StateView({
   icon,
@@ -77,7 +77,7 @@ export function StateView({
   description,
   action,
   announce = false,
-  blur = true,
+  tone = "night",
   className,
   ...rest
 }: StateViewProps) {
@@ -86,7 +86,7 @@ export function StateView({
     announce && !isHiddenFromVoiceOver({ ...rest, className }),
   );
   return (
-    <GlassPanel blur={blur} className={cn(stateViewStyles, className)} {...rest}>
+    <Card tone={tone} padding="none" className={cn(stateViewStyles, className)} {...rest}>
       <View className={stateIconStyles}>
         <Icon name={icon} size="lg" tone={iconTone} />
       </View>
@@ -103,6 +103,6 @@ export function StateView({
         ) : null}
       </View>
       {action ? <StateActionButton action={action} /> : null}
-    </GlassPanel>
+    </Card>
   );
 }

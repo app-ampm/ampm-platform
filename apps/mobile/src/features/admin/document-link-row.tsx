@@ -52,7 +52,7 @@ export function DocumentLinkRow(props: DocumentLinkRowProps) {
   const { link } = props;
   const chip = linkChip(link.status);
   return (
-    <Stack gap={2} className="rounded bg-primary/6 p-3" testID={`link-${link.id}`}>
+    <Stack gap={2} className="rounded bg-surface-inset p-3" testID={`link-${link.id}`}>
       <Row gap={2} align="center" wrap>
         <StatusChip label={chip.label} tone={chip.tone} size="sm" />
         <Text variant="bodySmall" tone="muted">

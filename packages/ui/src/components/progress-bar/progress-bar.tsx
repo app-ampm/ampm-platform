@@ -14,7 +14,7 @@ import {
 export interface ProgressBarProps extends Omit<ViewProps, "children"> {
   /** How far along, from 0 to 1. Values outside are clamped; anything not a number counts as 0. */
   readonly value: number;
-  /** Track height: `sm` 4, `md` 6, `lg` 8. */
+  /** Track height: `sm` 6, `md` 8 (default), `lg` 10. */
   readonly size?: ProgressBarSize | undefined;
   /**
    * Segmented mode: that many pills, the first `Math.round(value * steps)` filled (the RSVP wizard's
@@ -99,13 +99,13 @@ function BarParts({ reading, size, tone, testID }: BarPartsProps) {
 }
 
 /**
- * A pill progress bar: pearl 12% track, peacock fill. Continuous by default (readiness "8 / 10", the
+ * A pill progress bar, filled with peacock. Continuous by default (readiness "8 / 10", the
  * days-left meter); `steps` draws the segmented bar of a wizard. The visible heading and count are the
  * caller's (a Text above it); the bar itself reads as a progress bar with its percentage. The value
  * is aria-valuenow (and aria-valuetext): React Native maps it to the native value, and
  * react-native-web, which drops accessibilityValue, writes it for the browser.
  *
- *   <ProgressBar value={0.8} size="lg" label="Readiness, Sangeet" />
+ *   <ProgressBar value={0.8} label="Readiness, Sangeet" />
  *   <ProgressBar value={3 / 7} steps={7} size="sm" label="RSVP" />
  *   <ProgressBar value={daysLeft / 30} tone="brand" label="Days left" />
  */

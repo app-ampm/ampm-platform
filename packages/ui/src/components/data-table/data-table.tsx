@@ -56,17 +56,21 @@ function cellLayout(column: { width?: number | undefined; grow?: boolean | undef
     : { className: "", style: { width } };
 }
 
-// T4 and T12: the header is a line of muted eyebrows over a pearl 16% rule, with no fill of its own.
+// The header is a line of muted labels over the first rule, with no fill of its own.
 function HeaderRow<Row>({ columns }: { readonly columns: readonly DataTableColumn<Row>[] }) {
   return (
-    <View className="w-full flex-row border-b border-primary/16">
+    <View className="w-full flex-row border-b border-subtle">
       {columns.map((column) => {
         const layout = cellLayout(column);
         return (
           <View
             key={column.key}
             style={layout.style}
-            className={cn("px-3 py-2.5", layout.className, column.align === "end" && "items-end")}
+            className={cn(
+              "px-3 pb-3 pt-1 lg:px-3.5",
+              layout.className,
+              column.align === "end" && "items-end",
+            )}
           >
             <Text variant="eyebrow" tone="muted" numberOfLines={1}>
               {column.header}
@@ -95,8 +99,7 @@ function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "column
         key={column.key}
         style={layout.style}
         className={cn(
-          // T4's rows breathe on a desktop: 14 above and below each cell from 1024.
-          "justify-center px-3 py-3 lg:py-3.5",
+          "justify-center px-3 py-3 lg:px-3.5",
           layout.className,
           column.align === "end" && "items-end",
         )}
@@ -147,7 +150,7 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
 }
 
 /**
- * A columnar table for the admin workspace's data-dense screens (first used by the audit log, TW-96).
+ * A columnar table for the admin workspace's data-dense screens. Put it in a paper Card.
  * Every column declares a fixed width so the header and cells line up; mark the primary column `grow` so
  * the table fills the width of its card on a desktop. On a phone (below `stackBelow`, 768 by default)
  * each row stacks instead of running off the edge: the first column leads, then the others as label

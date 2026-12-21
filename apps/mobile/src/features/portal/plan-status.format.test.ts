@@ -46,7 +46,7 @@ describe("plan status for the client (D-217)", () => {
 
   it("describes a receipt", () => {
     expect(receiptLine("subscription", "gateway", "2026-11-08T12:00:00.000Z")).toBe(
-      "Plan · Paid online · 8 NOV 2026",
+      "Plan · Paid online · 8 Nov 2026",
     );
     expect(receiptLine("subscription", "bank_transfer", null)).toBe(
       "Plan · Bank transfer · Date to follow",

@@ -166,9 +166,7 @@ export function NotificationTemplateEditSheet({
           {variables.length > 0 ? (
             <Text variant="bodySmall" tone="muted">{`Variables: ${variables.join(", ")}`}</Text>
           ) : null}
-          {validation.formError ? (
-            <Callout kind="danger" title={validation.formError} blur={false} />
-          ) : null}
+          {validation.formError ? <Callout kind="danger" title={validation.formError} /> : null}
           {TEMPLATE_CHANNELS.map((channel) => (
             <ChannelEditor
               key={channel}

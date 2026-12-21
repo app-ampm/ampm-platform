@@ -24,21 +24,17 @@ export const stories = defineStories({
     {
       name: "A thread",
       description:
-        "The reader's own at the right in peacock; the other side's at the left in glass.",
+        "The reader's own at the right in deep peacock; the other side's at the left on a night card.",
       render: () => (
         <Stack gap={3}>
-          <MessageBubble
-            mine
-            body="Can we move the menu tasting to Saturday?"
-            meta="11:42 · Read"
-          />
+          <MessageBubble mine body="Can we move the menu tasting to Saturday?" meta="Read, 11:42" />
           <MessageBubble
             mine={false}
             body="Saturday works. The chef has 12:30 or 16:00. Shall I hold 12:30 for six?"
-            meta="Ritu · 11:47"
+            meta="Ritu, 11:47"
             spokenSender="Ritu said"
           />
-          <MessageBubble mine body="Yes please, 12:30." meta="11:49 · Sent" />
+          <MessageBubble mine body="Yes please, 12:30." meta="Sent, 11:49" />
           <TypingIndicator name="Ritu" />
         </Stack>
       ),

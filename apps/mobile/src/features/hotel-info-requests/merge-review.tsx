@@ -208,9 +208,7 @@ export function MergeReview({ request, onMerged }: MergeReviewProps) {
         </Text>
       </Stack>
       {preview.isPending ? <Skeleton className="h-64 w-full" testID="merge-loading" /> : null}
-      {preview.isError ? (
-        <QueryErrorState error={preview.error} onRetry={preview.refetch} blur={false} />
-      ) : null}
+      {preview.isError ? <QueryErrorState error={preview.error} onRetry={preview.refetch} /> : null}
       {preview.data ? (
         <LoadedReview
           request={request}

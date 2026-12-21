@@ -6,7 +6,6 @@ import {
   buttonStyles,
   calloutStyles,
   cn,
-  glassStyles,
   textStyles,
   type ButtonVariant,
 } from "@ampm/ui/styles";
@@ -108,10 +107,7 @@ export function WaitButton({
  */
 export function FormNotice({ notice }: { readonly notice: StepNotice }) {
   return (
-    <div
-      role="alert"
-      className={cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col")}
-    >
+    <div role="alert" className={cn(calloutStyles({ look: "needs" }), "flex-col")}>
       <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>{notice.message}</p>
       {notice.isReload ? (
         <FormButton variant="secondary" onClick={() => window.location.reload()}>

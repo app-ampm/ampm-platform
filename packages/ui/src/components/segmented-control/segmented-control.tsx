@@ -32,7 +32,7 @@ export interface SegmentedControlProps extends Omit<ViewProps, "children"> {
   readonly onChange: (value: string) => void;
   /** `sm` tightens the padding; both keep a 44px target. */
   readonly size?: SegmentedControlSize | undefined;
-  /** pill (default) · underline: tabs over a sliding gold line, for a record's sections (T3, T5). */
+  /** `pill` (default) on one track · `tabs`: separate pills, for a record's sections. */
   readonly variant?: SegmentedControlVariant | undefined;
   /** Scrolls sideways inside a full-width track when the segments do not fit (the hotel page tabs). */
   readonly scrollable?: boolean | undefined;
@@ -127,7 +127,7 @@ function SegmentIndicator({ indicator, variant, testID }: IndicatorProps) {
   );
 }
 
-/** The segments, and the peacock pill that slides behind the selected one, measured in one row. */
+/** The segments, and the pill that slides behind the selected one, measured in one row. */
 function SegmentRow({ options, value, onSegmentLayout, testID, ...shared }: SegmentRowProps) {
   const indicator = useTabIndicator(value);
   return (
@@ -199,7 +199,7 @@ function ScrollTrack({
       showsHorizontalScrollIndicator={false}
       accessibilityRole="tablist"
       className={cn(segmentedScrollStyles({ variant }), className)}
-      contentContainerClassName={segmentedScrollContentStyles({ size })}
+      contentContainerClassName={segmentedScrollContentStyles({ size, variant })}
       testID={testID}
       onLayout={(event) => {
         centred.onViewportLayout(event);
@@ -217,15 +217,14 @@ function ScrollTrack({
 }
 
 /**
- * Peacock Night's segmented control and tab strip: a midnight pill track with a pearl 16% stroke, the
- * selected segment on a peacock pill with a midnight label that slides to the next selection (it jumps
- * under reduced motion), the others pearl 80% with a pearl 8% hover. `fullWidth` shares the width
+ * Festival Night's segmented control and tab strip: on night a night-card track with the selected
+ * segment on peacock, on paper a pearl-shade track with it on midnight. The pill slides to the next
+ * selection (it jumps under reduced motion). `fullWidth` shares the width
  * equally (the enquiry / demo switch, Waiting / Decided); `scrollable` lets a long strip scroll inside
  * the track and keeps the selected tab centred (Overview, Rooms, Venues, Rates, Menus, Location).
  * Screen readers hear a tab list of tabs with their selected state; every segment has a 44px target,
- * takes Space and Enter on the web, and shows the gold border and halo on keyboard focus.
- * `variant="underline"` drops the track and marks the selected tab with a sliding gold line instead
- * (a record's sections: T3 Activity / Demo / Account, T5 Rooms / Rate cards / Media).
+ * takes Space and Enter on the web, and shows the focus ring. `variant="tabs"` drops the track and gives
+ * each section a pill of its own (a record's sections: Venues, Rooms, Rates, Menus).
  *
  *   <SegmentedControl
  *     accessibilityLabel="Approvals"

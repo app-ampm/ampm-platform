@@ -28,7 +28,7 @@ import { backdropBlur, backdropSaturate, backgroundImage } from "../src/glass.ts
 import { layers } from "../src/layers.ts";
 import { duration, easing } from "../src/motion.ts";
 import { opacity } from "../src/opacity.ts";
-import { radii } from "../src/radii.ts";
+import { borderWidth, radii } from "../src/radii.ts";
 import { shadows } from "../src/shadows.ts";
 import { sizes, spacing } from "../src/spacing.ts";
 import {
@@ -184,6 +184,7 @@ function theme(families: Record<string, readonly string[]>) {
     colors: presetColors(),
     spacing,
     borderRadius: radii,
+    borderWidth,
     fontFamily: families,
     fontSize,
     fontWeight,

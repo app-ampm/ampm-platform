@@ -59,7 +59,7 @@ function PhoneHeader({
       onBack={() => router.dismissTo(consoleHref(view))}
       backLabel="Back to live chat"
       actions={
-        <Button variant="glass" size="sm" onPress={onShowClient} testID="console-show-client">
+        <Button variant="night" size="sm" onPress={onShowClient} testID="console-show-client">
           Client
         </Button>
       }

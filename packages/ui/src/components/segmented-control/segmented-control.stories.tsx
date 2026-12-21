@@ -25,8 +25,8 @@ export const stories = defineStories({
   title: "SegmentedControl",
   stories: [
     {
-      name: "Tabs",
-      description: "The selected segment is a peacock pill with a midnight label (DS Components).",
+      name: "On a track",
+      description: "One track: the selected segment is peacock on night, midnight on paper.",
       render: () => (
         <Demo
           accessibilityLabel="Hotel sections"
@@ -36,12 +36,12 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Underline tabs",
-      description: "A record's sections over a sliding gold line, no track (T3, T5).",
+      name: "A record's sections",
+      description: "Separate pills, the open section filled.",
       render: () => (
         <Demo
           accessibilityLabel="Hotel record"
-          variant="underline"
+          variant="tabs"
           options={HOTEL_SECTIONS.slice(0, 4)}
           initial="rates"
         />
@@ -49,7 +49,7 @@ export const stories = defineStories({
     },
     {
       name: "Full width with counts",
-      description: "Waiting · 4 / Decided · 11 (P7) and the enquiry or demo switch (W6).",
+      description: "Waiting and Decided, and the enquiry or demo switch.",
       render: () => (
         <Stack gap={3}>
           <Demo

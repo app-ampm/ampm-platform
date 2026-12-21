@@ -81,10 +81,10 @@ describe("Select", () => {
     expect(screen.queryByTestId("dest-option-udaipur")).toBeNull();
   });
 
-  it("shows the error in gold on a gold stroke and marks the trigger invalid", async () => {
+  it("shows the error in the alert colour and marks the trigger invalid", async () => {
     await renderWithProviders(<Harness errorText="Choose a destination." />);
     expect(screen.getByRole("alert")).toHaveTextContent("Choose a destination.");
-    expect(classes(screen.getByTestId("dest").props.className)).toContain("border-brand");
+    expect(classes(screen.getByTestId("dest").props.className)).toContain("border-alert");
     expect(screen.getByTestId("dest")).toHaveProp("aria-invalid", true);
   });
 

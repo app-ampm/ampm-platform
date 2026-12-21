@@ -63,7 +63,7 @@ function ComparisonBodyRow({ row }: { readonly row: ComparisonRow }) {
   return (
     <tr
       role="row"
-      className="grid grid-cols-3 gap-y-2.5 border-t border-primary/16 py-4 md:table-row md:py-0"
+      className="grid grid-cols-3 gap-y-2.5 border-t border-subtle py-4 md:table-row md:py-0"
     >
       <th role="rowheader" scope="row" className={ROW_LABEL}>
         {row.label}

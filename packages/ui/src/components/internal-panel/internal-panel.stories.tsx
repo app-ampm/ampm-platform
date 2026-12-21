@@ -15,7 +15,7 @@ export const stories = defineStories({
   title: "InternalPanel",
   stories: [
     {
-      name: "Cost and margin (T5)",
+      name: "Cost and margin",
       render: () => (
         <InternalPanel>
           <Stack gap={0}>
@@ -27,7 +27,7 @@ export const stories = defineStories({
                     {row.line}
                   </Text>
                   <Text variant="data">{row.cost}</Text>
-                  <Text variant="data" tone="brand">
+                  <Text variant="data" tone="accent">
                     {row.margin}
                   </Text>
                 </Row>
@@ -39,9 +39,9 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Internal note (T6)",
+      name: "Internal note",
       render: () => (
-        <InternalPanel label="Internal · Meera, 5 Nov 16:40">
+        <InternalPanel label="Only the team sees this. Meera, 5 Nov 16:40">
           <Text variant="bodySmall">
             GM is away until Monday. Sales manager says a 15% rack-rate discount is possible if we
             confirm 60 rooms.

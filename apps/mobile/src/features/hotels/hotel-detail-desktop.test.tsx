@@ -111,11 +111,11 @@ beforeEach(() => {
 });
 
 describe("HotelDetailScreen on a desktop (D6)", () => {
-  it("lays the mosaic across the page and titles the hotel on the background at page-title size", async () => {
+  it("lays the mosaic across the page and titles the hotel on the background as the page's heading", async () => {
     await renderDesktop(HOTEL);
     expect(String(screen.getByTestId("hotel-mosaic").props.className)).toContain("flex-row");
     const title = screen.getByRole("header", { name: "The Lake Pavilion" });
-    expect(String(title.props.className)).toContain("text-6xl");
+    expect(String(title.props.className)).toContain("font-display");
     const block = within(screen.getByTestId("hotel-title-block"));
     expect(block.getByText("Udaipur, Rajasthan")).toBeOnTheScreen();
     expect(block.getByLabelText("1 venue")).toBeOnTheScreen();
@@ -183,10 +183,10 @@ describe("HotelDetailScreen on a desktop (D6)", () => {
     expect(mockPush).toHaveBeenCalledWith("/hotels/saved");
   });
 
-  it("shows an unsaved hotel's save in pearl outline and no compare until it is on the shortlist", async () => {
+  it("shows an unsaved hotel's save as an outline and no compare until it is on the shortlist", async () => {
     await renderDesktop(HOTEL, { shortlist: [] });
     const save = await screen.findByRole("button", { name: "Save hotel" });
-    expect(String(save.props.className)).toContain("border-primary/40");
+    expect(String(save.props.className)).toContain("border-strong");
     expect(screen.queryByRole("button", { name: "Compare on your shortlist" })).toBeNull();
   });
 

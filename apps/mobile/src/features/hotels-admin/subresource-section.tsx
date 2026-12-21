@@ -94,8 +94,8 @@ export function InternalHint({
 }) {
   return (
     <Row gap={1} align="center" testID={testID}>
-      <Icon name="lock" tone="brand" size="sm" />
-      <Text variant="bodySmall" tone="brand">
+      <Icon name="eye-off" tone="accent" size="sm" />
+      <Text variant="bodySmall" tone="accent">
         {text}
       </Text>
     </Row>

@@ -3,7 +3,6 @@ import {
   buttonStyles,
   calloutStyles,
   cn,
-  glassStyles,
   linkLabelStyles,
   linkStyles,
   textStyles,
@@ -256,8 +255,7 @@ export function FormActions({
         <p
           role="alert"
           className={cn(
-            glassStyles({ recipe: "gold", blur: false }),
-            calloutStyles,
+            calloutStyles({ look: "needs" }),
             textStyles({ variant: "bodySmall", tone: "primary" }),
           )}
         >

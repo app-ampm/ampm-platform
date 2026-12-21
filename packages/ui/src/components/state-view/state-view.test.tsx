@@ -1,13 +1,10 @@
 import { Platform } from "react-native";
 
-import { colors } from "@ampm/tokens";
-
 import { uiCopy } from "../../copy";
 import { spyOnAnnounce } from "../../test/announce";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { EmptyState } from "../empty-state";
 import { ErrorState } from "../error-state";
-import { glassRecipes } from "../glass-panel";
 import { OfflineState } from "../offline-state";
 import { StateView } from "./state-view";
 import { stateIconStyles } from "./state-view.styles";
@@ -31,7 +28,7 @@ function regionAround(text: string, { prop, value }: Region) {
 }
 
 describe("state views", () => {
-  it("draws the state on base glass, centred, with the icon in a pearl disc", async () => {
+  it("draws the state on a night card, centred, with the icon in a disc", async () => {
     await renderWithProviders(
       <StateView
         icon="inbox"
@@ -42,19 +39,11 @@ describe("state views", () => {
     );
     const panel = classes(screen.getByTestId("state").props.className);
     expect(panel).toEqual(
-      expect.arrayContaining([
-        glassRecipes.base.stroke,
-        "rounded-xl",
-        "p-6",
-        "items-center",
-        "gap-3",
-      ]),
+      expect.arrayContaining(["on-night", "bg-surface-elevated", "p-6", "items-center", "gap-3"]),
     );
     const tree = JSON.stringify(screen.toJSON());
-    expect(tree).toContain(glassRecipes.base.fill);
     expect(tree).toContain(stateIconStyles);
-    expect(stateIconStyles).toContain("bg-primary/8");
-    expect(stateIconStyles).toContain("border-primary/16");
+    expect(stateIconStyles).toContain("rounded-full");
     expect(classes(screen.getByText("Try a different search.").props.className)).toContain(
       "text-body",
     );
@@ -75,11 +64,18 @@ describe("state views", () => {
     expect(action).not.toContain("self-start");
   });
 
-  it("goes flat inside another panel", async () => {
-    await renderWithProviders(<StateView icon="inbox" title="Nothing yet" />);
-    expect(JSON.stringify(screen.toJSON())).toContain("ExpoBlur");
-    await renderWithProviders(<StateView icon="inbox" title="Nothing yet" blur={false} />);
-    expect(JSON.stringify(screen.toJSON())).not.toContain("ExpoBlur");
+  it("takes the card it is told: night by default, flat inside another card, or paper", async () => {
+    const card = () => classes(screen.getByTestId("state").props.className);
+    await renderWithProviders(<StateView icon="inbox" title="Nothing yet" testID="state" />);
+    expect(card()).toContain("on-night");
+    await renderWithProviders(
+      <StateView icon="inbox" title="Nothing yet" tone="flat" testID="state" />,
+    );
+    expect(card()).toContain("bg-surface-inset");
+    await renderWithProviders(
+      <StateView icon="inbox" title="Nothing yet" tone="paper" testID="state" />,
+    );
+    expect(card()).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
   });
 
   it("keeps the action secondary unless the screen makes it its gold primary", async () => {
@@ -102,13 +98,13 @@ describe("state views", () => {
     );
   });
 
-  it("colours the icon per state: pearl empty, gold error, peacock offline", async () => {
+  it("colours the icon per state by class: an error in the alert colour", async () => {
     await renderWithProviders(<EmptyState title="No requests yet" />);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.primary.light}"`);
+    expect(JSON.stringify(screen.toJSON())).not.toContain("text-alert");
     await renderWithProviders(<ErrorState />);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.brand.light}"`);
+    expect(JSON.stringify(screen.toJSON())).toContain("text-alert");
     await renderWithProviders(<OfflineState />);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.highlight.light}"`);
+    expect(JSON.stringify(screen.toJSON())).not.toContain("text-alert");
   });
 
   it("renders an empty state with its action", async () => {

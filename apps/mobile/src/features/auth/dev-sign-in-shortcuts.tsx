@@ -26,7 +26,7 @@ function GalleryLink() {
  */
 export function DevSignInShortcuts(session: DevSignInShortcutsProps) {
   const mode = useSignInLayoutMode();
-  const tone = mode === "phone" ? "glass" : "flat";
+  const tone = mode === "phone" ? "night" : "flat";
   return (
     <>
       <DemoProspectEntry {...session} tone={tone} />

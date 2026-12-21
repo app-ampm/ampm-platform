@@ -14,8 +14,7 @@ export interface RegionFilterProps {
 }
 
 /**
- * The region pills (W4), one per region the team entered: the kit's segmented track in glass, the chosen region a peacock pill with a
- * midnight label. Toggle buttons (aria-pressed) in a named group, each a 44px target; on a phone the
+ * The region pills (W4), one per region the team entered: the kit's segmented track, the chosen region filled. Toggle buttons (aria-pressed) in a named group, each a 44px target; on a phone the
  * track scrolls sideways rather than widen the page.
  */
 export function RegionFilter({ regions, value, onChange, className }: RegionFilterProps) {
@@ -27,11 +26,7 @@ export function RegionFilter({ regions, value, onChange, className }: RegionFilt
     <div
       role="group"
       aria-label={DESTINATIONS_COPY.filterLabel}
-      className={cn(
-        segmentedTrackStyles(),
-        "max-w-full shrink-0 overflow-x-auto backdrop-blur-glass backdrop-saturate-glass",
-        className,
-      )}
+      className={cn(segmentedTrackStyles(), "max-w-full shrink-0 overflow-x-auto", className)}
     >
       {options.map((option) => {
         const isSelected = option.value === value;

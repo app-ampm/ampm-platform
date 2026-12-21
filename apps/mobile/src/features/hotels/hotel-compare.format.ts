@@ -97,7 +97,7 @@ export function compareFreshnessChip(rates: HotelRatesView): RateChip {
 /** The same short chip from a freshness and its day alone, as a shortlist entry's card summary carries them. */
 export function shortFreshnessChip(status: HotelRateFreshness, asOf: string | null): RateChip {
   if (status === "verified" && asOf)
-    return { label: `Verified ${formatDay(asOf)}`, tone: "success", dot: true };
+    return { label: `Verified ${formatDay(asOf)}`, tone: "success" };
   // The detail's wording reads only the state and the day, so no items are needed to ask for it.
   return rateFreshnessChip({ status, asOf, items: [] });
 }

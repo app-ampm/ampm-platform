@@ -60,7 +60,7 @@ describe("contact form", () => {
     ])
       expect(html).toContain(label);
     expect(html).toContain(">+91</span>");
-    expect(html).toMatch(/>Email<span[^>]*> · optional<\/span>/);
+    expect(html).toMatch(/>Email<span[^>]*>, optional<\/span>/);
     for (const value of ["whatsapp", "phone", "email"])
       expect(inputWith(html, `value="${value}"`)).not.toContain('checked=""');
     // "Any" sends no preference, and lets a visitor take a mis-tapped channel back.

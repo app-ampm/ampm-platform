@@ -1,9 +1,11 @@
-import { fieldErrorStyles, fieldHelpStyles } from "@ampm/ui/styles";
+import { cn, fieldErrorStyles, fieldHelpStyles } from "@ampm/ui/styles";
+
+import { SiteIcon } from "./site-icon";
 
 export interface FieldMessageOptions {
-  /** Shown in gold under the field instead of the help; marks the control invalid. */
+  /** Shown under the field behind an icon instead of the help; marks the control invalid. */
   readonly error?: string | undefined;
-  /** A line under the field in pearl 58% while there is no error. */
+  /** A quiet line under the field while there is no error. */
   readonly help?: string | undefined;
 }
 
@@ -26,14 +28,19 @@ export function fieldAria(
 }
 
 /**
- * The line under a field, named after its control's id: the error in gold, announced (the input keeps
- * what was typed), or the help in pearl 58%.
+ * The line under a field, named after its control's id: the error behind its icon in the alert colour, announced (the
+ * input keeps what was typed), or the muted help.
  */
 export function FieldMessage({ id, error, help }: { readonly id: string } & FieldMessageOptions) {
   if (error)
     return (
-      <p id={`${id}-error`} role="alert" className={fieldErrorStyles}>
-        {error}
+      <p
+        id={`${id}-error`}
+        role="alert"
+        className={cn(fieldErrorStyles, "flex flex-row items-start gap-1.5")}
+      >
+        <SiteIcon name="alert-triangle" className="mt-0.5 size-4" />
+        <span className="min-w-0">{error}</span>
       </p>
     );
   if (!help) return null;

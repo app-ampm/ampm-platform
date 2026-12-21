@@ -32,7 +32,6 @@ function PendingPayment({ activating, demo, onComplete }: PendingPaymentProps) {
       <Callout
         kind="awaiting-confirmation"
         title="Complete the payment to activate your subscription."
-        blur={false}
       />
       <Button
         fullWidth

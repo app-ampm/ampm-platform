@@ -39,7 +39,7 @@ export function PlanFormSheet({ target, onClose }: PlanFormSheetProps) {
       }
     >
       <Stack gap={4}>
-        {form.errorText ? <Callout kind="danger" title={form.errorText} blur={false} /> : null}
+        {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
         <PlanIdentityFields form={form} isNew={isNew} />
         <PlanTermsFields form={form} />
         <PlanTermsVersionFields form={form} />

@@ -78,7 +78,7 @@ const LINK: Column = {
   header: "Link",
   width: 210,
   render: (request) => (
-    <Text variant="bodySmall" tone={isLinkExpired(request) ? "brand" : "body"} numberOfLines={2}>
+    <Text variant="bodySmall" tone={isLinkExpired(request) ? "alert" : "body"} numberOfLines={2}>
       {expiryText(request)}
     </Text>
   ),
@@ -100,9 +100,7 @@ const ACTIVITY: Column = {
   header: "Last activity",
   width: 130,
   align: "end",
-  render: (request) => (
-    <Text variant="data">{formatDay(request.lastActivityAt, { style: "data" })}</Text>
-  ),
+  render: (request) => <Text variant="data">{formatDay(request.lastActivityAt)}</Text>,
 };
 
 /** Below 1024: the hotel, the reference and the status. */

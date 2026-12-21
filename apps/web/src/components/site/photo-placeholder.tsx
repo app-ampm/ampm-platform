@@ -34,7 +34,7 @@ export function PhotoPlaceholder({
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
       className={cn(
-        "relative overflow-hidden rounded-lg border border-primary/16 bg-primary/3 md:rounded-xl",
+        "relative overflow-hidden rounded-lg border border-subtle bg-surface-inset md:rounded-xl",
         className,
       )}
     >
@@ -51,7 +51,7 @@ export function PhotoPlaceholder({
           <span
             className={cn(
               textStyles({ variant: "eyebrow", tone: "muted" }),
-              "truncate rounded-full border border-primary/16 bg-surface/50 px-3 py-1.5",
+              "truncate rounded-full border border-subtle bg-surface/50 px-3 py-1.5",
             )}
           >
             {label}

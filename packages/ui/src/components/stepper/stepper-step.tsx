@@ -119,7 +119,7 @@ export function VerticalStep({ step }: { step: StepView }) {
         <View
           accessible
           accessibilityLabel={step.spoken}
-          className="flex min-h-5.5 flex-col justify-center gap-0.5"
+          className="flex min-h-6 flex-col justify-center gap-0.5"
         >
           <StepText step={step} centred={false} />
         </View>

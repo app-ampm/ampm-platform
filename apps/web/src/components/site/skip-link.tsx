@@ -14,11 +14,11 @@ export function SkipLink() {
     <a
       href={`#${MAIN_ID}`}
       className={cn(
-        buttonStyles({ variant: "glass", size: "sm" }),
+        buttonStyles({ variant: "night", size: "sm" }),
         "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-toast focus:px-5 focus:py-2",
       )}
     >
-      <span className={buttonLabelStyles({ variant: "glass", size: "sm" })}>
+      <span className={buttonLabelStyles({ variant: "night", size: "sm" })}>
         {SITE_COPY.skipToContent}
       </span>
     </a>

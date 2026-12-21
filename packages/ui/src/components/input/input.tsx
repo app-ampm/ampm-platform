@@ -1,11 +1,8 @@
 import { useId, type ComponentRef, type Ref } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
 
-import { colors } from "@ampm/tokens";
-
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
-import { useTheme } from "../../theme/theme-provider";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import { FieldLabel, FieldMessage, requiredLabel, useFocused } from "./input.parts";
@@ -15,6 +12,7 @@ import {
   fieldPrefixTextStyles,
   fieldStyles,
   fieldTextStyles,
+  type FieldLook,
   type FieldState,
   type InputSize,
 } from "./input.styles";
@@ -22,13 +20,15 @@ import {
 export interface InputProps extends Omit<TextInputProps, "editable" | "className"> {
   readonly label: string;
   readonly helpText?: string | undefined;
-  /** Shown instead of the help text in gold; marks the field invalid and is announced. */
+  /** Shown instead of the help text, behind an icon; marks the field invalid and is announced. */
   readonly errorText?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly required?: boolean | undefined;
   readonly size?: InputSize | undefined;
+  /** `search`, the pill over a list, is what a field with the search icon looks like unless this says. */
+  readonly look?: FieldLook | undefined;
   readonly leadingIcon?: IconName | undefined;
-  /** Fixed text before the value, such as "+91", in pearl 60% with a divider after it. */
+  /** Fixed text before the value, such as "+91", muted with a divider after it. */
   readonly prefix?: string | undefined;
   readonly ref?: Ref<ComponentRef<typeof TextInput>> | undefined;
   /** Classes for the whole field block (label, frame, message). */
@@ -41,7 +41,7 @@ function FieldPrefix({ text, disabled }: { readonly text: string; readonly disab
       <Text
         variant="body"
         tone="inherit"
-        className={cn(fieldPrefixTextStyles, disabled && "text-primary/45")}
+        className={cn(fieldPrefixTextStyles, disabled && "text-muted")}
       >
         {text}
       </Text>
@@ -52,7 +52,7 @@ function FieldPrefix({ text, disabled }: { readonly text: string; readonly disab
 
 interface TextFieldProps extends Omit<
   InputProps,
-  "helpText" | "errorText" | "required" | "className" | "size" | "leadingIcon" | "prefix"
+  "helpText" | "errorText" | "required" | "className" | "size" | "look" | "leadingIcon" | "prefix"
 > {
   readonly labelId: string;
   /** Set while a help or error message is shown, so the input can point at it. */
@@ -70,7 +70,8 @@ interface TextFieldProps extends Omit<
 const EMAIL_TYPING = { autoCorrect: false, spellCheck: false, autoCapitalize: "none" } as const;
 
 /**
- * The text input itself: labelled by the label, described by the message, pearl on midnight. A
+ * The text input itself: labelled by the label, described by the message. Its placeholder, cursor and
+ * selection take their colours from classes, so they follow the card the field sits on. A
  * required field is named "…, required" on iOS and Android and is aria-required on the web, where
  * the label element names it (aria-labelledby wins over the accessibilityLabel there). An email field
  * (`keyboardType="email-address"`) types without autocorrect (EMAIL_TYPING).
@@ -86,13 +87,10 @@ function FieldTextInput({
   accessibilityLabel,
   ...rest
 }: TextFieldProps) {
-  const { resolved } = useTheme();
   return (
     <TextInput
       className={fieldTextStyles({ disabled, multiline: multiline === true })}
       multiline={multiline}
-      placeholderTextColor={colors.muted[resolved]}
-      selectionColor={colors.brand[resolved]}
       editable={!disabled}
       accessibilityLabel={accessibilityLabel ?? requiredLabel(label, required)}
       accessibilityLabelledBy={labelId}
@@ -108,6 +106,7 @@ function FieldTextInput({
 
 interface ControlProps extends TextFieldProps {
   readonly size: InputSize;
+  readonly look: FieldLook;
   readonly leadingIcon: IconName | undefined;
   readonly prefix: string | undefined;
 }
@@ -119,15 +118,23 @@ function fieldState(disabled: boolean, hasError: boolean, focused: boolean): Fie
 }
 
 /** The frame with the optional icon or prefix and the text input; owns the focus state. */
-function FieldControl({ size, leadingIcon, prefix, onFocus, onBlur, ...input }: ControlProps) {
+function FieldControl({
+  size,
+  look,
+  leadingIcon,
+  prefix,
+  onFocus,
+  onBlur,
+  ...input
+}: ControlProps) {
   const focus = useFocused(onFocus, onBlur);
   const isMultiline = input.multiline === true;
   const state = fieldState(input.disabled, input.hasError, focus.focused);
   return (
-    <View className={fieldStyles({ state, size, multiline: isMultiline })}>
+    <View className={fieldStyles({ look, state, size, multiline: isMultiline })}>
       {leadingIcon ? (
         // On a multiline field the icon lines up with the first line of text, not the middle.
-        <Icon name={leadingIcon} tone="muted" className={isMultiline ? "mt-4" : undefined} />
+        <Icon name={leadingIcon} tone="muted" className={isMultiline ? "mt-3.5" : undefined} />
       ) : null}
       {prefix ? <FieldPrefix text={prefix} disabled={input.disabled} /> : null}
       <FieldTextInput {...input} onFocus={focus.handleFocus} onBlur={focus.handleBlur} />
@@ -136,11 +143,10 @@ function FieldControl({ size, leadingIcon, prefix, onFocus, onBlur, ...input }: 
 }
 
 /**
- * A labelled text field in Peacock Night: a midnight pill with a pearl 20% stroke; focus is a gold
- * stroke plus the gold halo; an error turns the stroke and the message under the field gold (no red)
- * and the field keeps what was typed; disabled is a dashed stroke with pearl 45% text. Multiline
- * fields take radius 22 and a taller minimum. The error should name the field ("Enter a 10-digit
- * mobile number").
+ * A labelled text field: a solid fill with an edge that shows on paper; focus is the focus colour plus
+ * the ring; an error turns the edge the alert colour, puts one line with an icon under the field, and
+ * keeps what was typed; disabled is a dashed edge. The error names the fix ("Enter a 10-digit mobile
+ * number"). With the search icon it is the pill over a list, whose label is for screen readers only.
  *
  * The label is tied to the input for screen readers; the error is a live region and is announced on
  * iOS (useAnnounce), unless the field's className hides the whole block (isHiddenFromVoiceOver).
@@ -161,6 +167,7 @@ export function Input({
   required = false,
   size = "md",
   leadingIcon,
+  look = leadingIcon === "search" ? "search" : "field",
   prefix,
   className,
   ...control
@@ -174,7 +181,13 @@ export function Input({
   const isHidden = isHiddenFromVoiceOver({ className });
   return (
     <View className={cn("gap-2", className)}>
-      <FieldLabel id={labelId} label={label} required={required} disabled={disabled} />
+      <FieldLabel
+        id={labelId}
+        label={label}
+        required={required}
+        disabled={disabled}
+        hidden={look === "search"}
+      />
       <FieldControl
         {...control}
         label={label}
@@ -184,6 +197,7 @@ export function Input({
         disabled={disabled}
         required={required}
         size={size}
+        look={look}
         leadingIcon={leadingIcon}
         prefix={prefix}
       />

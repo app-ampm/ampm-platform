@@ -100,10 +100,10 @@ export function ProposalDetail({ proposal }: DetailProps) {
   return (
     <Stack gap={6}>
       <SupersededBanner proposal={proposal} versions={versions} />
-      <Card tone={isOpen ? "gold" : "glass"} padding="lg" testID="proposal-terms">
+      <Card tone={isOpen ? "gold" : "night"} padding="lg" testID="proposal-terms">
         <Stack gap={4}>
           <ProposalHeading proposal={proposal} isOpen={isOpen} />
-          <ProposalLines proposal={proposal} isOpen={isOpen} />
+          <ProposalLines proposal={proposal} />
           <ProposalDocument proposal={proposal} />
           {isOpen ? <ProposalDecision proposal={proposal} enquiryId={proposal.enquiryId} /> : null}
         </Stack>

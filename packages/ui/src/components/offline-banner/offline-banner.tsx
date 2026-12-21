@@ -5,9 +5,9 @@ import { announcementText, politeLiveRegion, useAnnounce } from "../../hooks/use
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { TextAction } from "../callout/text-action";
-import { GlassPanel } from "../glass-panel";
+import { Icon } from "../icon";
 import { Text } from "../text";
-import { offlineBannerDotStyles, offlineBannerStyles } from "./offline-banner.styles";
+import { offlineBannerStyles } from "./offline-banner.styles";
 
 export interface OfflineBannerProps extends ViewProps {
   /** Updates waiting to sync, after the title: "Offline · 3 updates queued". 0 shows the title alone. */
@@ -15,11 +15,9 @@ export interface OfflineBannerProps extends ViewProps {
   readonly title?: string | undefined;
   /** The second line; defaults to what happens to queued (or future) changes. */
   readonly description?: string | undefined;
-  /** Adds a gold retry action at the end of the pill. */
+  /** Adds a retry action at the end of the pill. */
   readonly onRetry?: (() => void) | undefined;
   readonly retryLabel?: string | undefined;
-  /** The banner is a top-level panel; inside another glass panel it passes false. */
-  readonly blur?: boolean | undefined;
   readonly className?: string;
 }
 
@@ -53,7 +51,7 @@ function BannerText({ title, queued, description }: BannerTextProps) {
 
 /**
  * The team app's offline banner on its offline-capable screens (tasks, live console, readiness,
- * arrivals): a peacock glass pill saying the screen still works and how many updates wait to sync.
+ * arrivals): a paper pill saying the screen still works and how many updates wait to sync.
  * Announced politely when it appears and when the count changes (its live region on Android, the
  * page's live region on the web, VoiceOver on iOS: useAnnounce), unless its props hide it from
  * VoiceOver or display none. For a screen that cannot work offline, show OfflineState instead.
@@ -66,7 +64,6 @@ export function OfflineBanner({
   description,
   onRetry,
   retryLabel = uiCopy.retry,
-  blur = true,
   className,
   ...rest
 }: OfflineBannerProps) {
@@ -80,16 +77,10 @@ export function OfflineBanner({
     { web: true },
   );
   return (
-    <GlassPanel
-      recipe="peacock"
-      blur={blur}
-      {...politeLiveRegion()}
-      className={cn(offlineBannerStyles, className)}
-      {...rest}
-    >
-      <View className={offlineBannerDotStyles} />
+    <View {...politeLiveRegion()} className={cn(offlineBannerStyles, className)} {...rest}>
+      <Icon name="wifi-off" />
       <BannerText title={title} queued={queued} description={body} />
       {onRetry ? <TextAction label={retryLabel} onPress={onRetry} className="self-center" /> : null}
-    </GlassPanel>
+    </View>
   );
 }

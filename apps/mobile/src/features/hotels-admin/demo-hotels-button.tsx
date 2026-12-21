@@ -17,7 +17,7 @@ export function DemoHotelsButton() {
   return (
     <>
       <Button
-        variant="glass"
+        variant="night"
         size="sm"
         icon="sparkles"
         onPress={() => setOpen(true)}

@@ -56,9 +56,9 @@ export function roleSummary(user: Pick<StaffUserView, "roles" | "roleNames">): s
   return user.roles.map((key, i) => user.roleNames[i] ?? roleName(key)).join(", ");
 }
 
-/** Last sign-in as a data date ("2 NOV 2026"), or "Never" when they have not signed in. */
+/** Last sign-in as a data date ("2 Nov 2026"), or "Never" when they have not signed in. */
 export function lastSignInLabel(lastLoginAt: string | null): string {
-  return lastLoginAt ? formatDay(lastLoginAt, { style: "data" }) : "Never";
+  return lastLoginAt ? formatDay(lastLoginAt) : "Never";
 }
 
 /** The authenticator-app enrolment as a short chip label (staff sign in with a password plus a code). */

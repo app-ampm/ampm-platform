@@ -19,7 +19,9 @@ export const stories = defineStories({
           <Icon name="alert-circle" tone="danger" />
           <Icon name="check-circle" tone="success" />
           <Icon name="info" tone="info" />
-          <Icon name="star" tone="brand" label="Favourite" />
+          <Icon name="star" tone="accent" />
+          <Icon name="alert-triangle" tone="alert" />
+          <Icon name="heart" tone="accent" filled label="Saved" />
         </Row>
       ),
     },

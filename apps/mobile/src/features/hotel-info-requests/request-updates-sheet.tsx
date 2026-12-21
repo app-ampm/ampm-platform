@@ -121,7 +121,7 @@ function RequestUpdatesForm({
 }) {
   return (
     <Stack gap={4}>
-      <Callout kind="info" title="One refresh request per hotel" blur={false}>
+      <Callout kind="info" title="One refresh request per hotel">
         Each hotel gets its own link to update what changed. A hotel that already has a live request
         is skipped.
       </Callout>

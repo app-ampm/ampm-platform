@@ -98,7 +98,6 @@ export function ImportResultPanel({ result, isStale }: ImportResultPanelProps) {
         <Callout
           kind={hasRejections(result) ? "warning" : "success"}
           title={importSummary(result)}
-          blur={false}
         />
         <ChangingRows result={result} />
         <RejectedRows result={result} />

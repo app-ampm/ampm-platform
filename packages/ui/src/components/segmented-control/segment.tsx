@@ -46,6 +46,7 @@ function SegmentPill({ option, selected, indicator, size, variant, testID }: Pil
         className={segmentLabelStyles({
           state: selected ? "selected" : disabled ? "disabled" : "default",
           variant,
+          size,
         })}
       >
         {badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge)}

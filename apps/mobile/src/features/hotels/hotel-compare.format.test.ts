@@ -63,7 +63,6 @@ describe("shortFreshnessChip", () => {
     expect(shortFreshnessChip("verified", AS_OF)).toEqual({
       label: "Verified 2 Nov 2026",
       tone: "success",
-      dot: true,
     });
     expect(shortFreshnessChip("stale", AS_OF).label).toBe("Stale · checked 2 Nov 2026");
     expect(shortFreshnessChip("on_request", null).label).toBe("Rates on request");

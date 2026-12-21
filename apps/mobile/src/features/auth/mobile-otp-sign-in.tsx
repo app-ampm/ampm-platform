@@ -38,7 +38,6 @@ function SwitchPrompt({ access }: { readonly access: ClientAccess }) {
   return (
     <Callout
       kind="info"
-      blur={false}
       title={access.formError.text}
       action={{ label: SWITCH_LABEL[target], onPress: () => access.switchMode(target) }}
       testID="client-access-switch"

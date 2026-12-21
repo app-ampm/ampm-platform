@@ -45,15 +45,15 @@ describe("the pipeline", () => {
 
 describe("formatStay", () => {
   it("writes a range the way the mocks do", () => {
-    expect(formatStay("2027-02-12", "2027-02-14")).toBe("12–14 FEB 2027");
-    expect(formatStay("2027-02-28", "2027-03-02")).toBe("28 FEB – 2 MAR 2027");
-    expect(formatStay("2027-12-30", "2028-01-02")).toBe("30 DEC 2027 – 2 JAN 2028");
+    expect(formatStay("2027-02-12", "2027-02-14")).toBe("12–14 Feb 2027");
+    expect(formatStay("2027-02-28", "2027-03-02")).toBe("28 Feb – 2 Mar 2027");
+    expect(formatStay("2027-12-30", "2028-01-02")).toBe("30 Dec 2027 – 2 Jan 2028");
   });
 
   it("writes one day when only one is known or both are the same", () => {
-    expect(formatStay("2027-02-12", null)).toBe("12 FEB 2027");
-    expect(formatStay(null, "2027-02-14")).toBe("14 FEB 2027");
-    expect(formatStay("2027-02-12", "2027-02-12")).toBe("12 FEB 2027");
+    expect(formatStay("2027-02-12", null)).toBe("12 Feb 2027");
+    expect(formatStay(null, "2027-02-14")).toBe("14 Feb 2027");
+    expect(formatStay("2027-02-12", "2027-02-12")).toBe("12 Feb 2027");
   });
 
   it("gives nothing without dates", () => {
@@ -74,19 +74,19 @@ describe("formatAge", () => {
   });
 
   it("gives the date once a lead is more than eight weeks old", () => {
-    expect(formatAge(ago(70 * DAY), now)).toMatch(/^\d{1,2} (AUG|SEP) 2026$/);
+    expect(formatAge(ago(70 * DAY), now)).toMatch(/^\d{1,2} (Aug|Sep) 2026$/);
   });
 });
 
 describe("formatMoment", () => {
   it("writes the device's day and time", () => {
-    expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 NOV 2026 · 18:02");
+    expect(formatMoment(new Date(2026, 10, 5, 18, 2).toISOString())).toBe("5 Nov 2026, 18:02");
   });
 });
 
 describe("lead lines", () => {
   it("joins where and when, leaving out what the lead did not give", () => {
-    expect(leadPlan(leadFixture())).toBe("Udaipur or Goa · 12–14 DEC 2027 · 250 guests");
+    expect(leadPlan(leadFixture())).toBe("Udaipur or Goa · 12–14 Dec 2027 · 250 guests");
     expect(
       leadPlan(
         leadFixture({ destinationText: null, tentativeDateFrom: null, tentativeDateTo: null }),
@@ -106,7 +106,7 @@ describe("lead lines", () => {
 
   it("lines up a lead's facts for its record header, owner and source always", () => {
     expect(leadFacts(leadFixture())).toBe(
-      "Udaipur or Goa · 12–14 DEC 2027 · About 250 guests · Source: Instagram · Owner: Unassigned",
+      "Udaipur or Goa · 12–14 Dec 2027 · About 250 guests · Source: Instagram · Owner: Unassigned",
     );
     expect(
       leadFacts(

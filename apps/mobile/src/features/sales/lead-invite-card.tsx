@@ -119,11 +119,11 @@ function InviteBody({ lead }: { readonly lead: LeadView }) {
   const canUpdateLead = useCanUpdateLead();
   const [isEditingEmail, setEditingEmail] = useState(false);
   if (lead.convertedAccountId) {
-    return <Callout kind="success" title="Converted to a client account" blur={false} />;
+    return <Callout kind="success" title="Converted to a client account" />;
   }
   if (lead.status === "converted" || lead.status === "closed") {
     return (
-      <Callout kind="info" title={`This lead is ${lead.status}`} blur={false}>
+      <Callout kind="info" title={`This lead is ${lead.status}`}>
         {lead.closedReason ?? undefined}
       </Callout>
     );
@@ -132,7 +132,7 @@ function InviteBody({ lead }: { readonly lead: LeadView }) {
     return canUpdateLead ? (
       <LeadInviteEmail leadId={lead.id} />
     ) : (
-      <Callout kind="warning" title="Add an email before converting this lead" blur={false}>
+      <Callout kind="warning" title="Add an email before converting this lead">
         Sales adds the couple's email here.
       </Callout>
     );

@@ -12,17 +12,13 @@ export interface RequestCardProps {
   readonly onOpen: () => void;
 }
 
-const CARD = "gap-1.5 rounded-lg bg-transparent";
-const SELECTED = "border-primary/30 bg-highlight/10";
-
 /** Screen readers hear the open card as the current one (selected natively, aria-current on the web). */
 const current = (selected: boolean) =>
   selected ? { "aria-current": "true" as const, accessibilityState: { selected: true } } : {};
 
 /**
  * One enquiry in D8's desktop list: the hotel and the day it last moved, the stay and the party, then
- * its status chip. The open one is selected: a peacock tint under a stronger pearl stroke (peacock is
- * what is selected), and the word "Viewing" by its chip, so it never rests on colour alone; a closed
+ * its status chip. The open one is selected: filled, and the word "Viewing" by its chip, so it never rests on colour alone; a closed
  * one reads quieter. A phone keeps `RequestRow`.
  */
 export function RequestCard({ enquiry, selected, onOpen }: RequestCardProps) {
@@ -31,7 +27,7 @@ export function RequestCard({ enquiry, selected, onOpen }: RequestCardProps) {
   const title = hotel.data?.name ?? "Hotel request";
   const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo);
   const party = guestsLabel(enquiry.guestEstimate);
-  const updated = formatDay(enquiry.updatedAt, { style: "data" });
+  const updated = formatDay(enquiry.updatedAt);
   return (
     <Card
       tone="flat"
@@ -39,7 +35,7 @@ export function RequestCard({ enquiry, selected, onOpen }: RequestCardProps) {
       onPress={onOpen}
       accessibilityLabel={`${title}, ${chip.label}, ${stay}, ${party}, updated ${updated}`}
       {...current(selected)}
-      className={cn(CARD, selected && SELECTED)}
+      className={cn("gap-1.5 rounded-lg", !selected && "bg-transparent")}
       testID={`request-card-${enquiry.id}`}
     >
       <Row gap={3} justify="between" align="start">
@@ -51,7 +47,7 @@ export function RequestCard({ enquiry, selected, onOpen }: RequestCardProps) {
         >
           {title}
         </Text>
-        <Text variant="data" tone="muted" className="text-xs">
+        <Text variant="data" tone="muted" className="text-xs lg:text-xs">
           {updated}
         </Text>
       </Row>

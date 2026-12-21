@@ -5,46 +5,49 @@ import { peerFocusRingStyles } from "./peer-focus.styles";
 /**
  * The pill choices of the site's forms (W6), from the kit's SegmentedControl recipes on DOM radios:
  *
- *   solid  the request switch: the chosen segment is a peacock pill with a midnight label, the two
- *          segments share the width (the kit's segmented control).
- *   soft   a field's value ("Best way to reach you"): the chosen pill is peacock glass with a pearl
- *          label, each pill as wide as its word, so a value never shouts louder than the switch.
+ *   solid  the request switch: the two segments share the width of one track (the kit's segmented
+ *          control: the chosen one midnight on paper, peacock on night).
+ *   soft   a field's value ("Best way to reach you"): separate pills, each as wide as its word, the
+ *          chosen one filled.
  */
 export type ChoiceLook = "solid" | "soft";
 
-/** The track: midnight 50% with a pearl 16% stroke and 4 inside, across the field. */
-export const choiceTrackStyles = segmentedTrackStyles({ fullWidth: true });
+const VARIANT = { solid: "pill", soft: "tabs" } as const;
+
+/** Around the pills: one track across the field, or a row that wraps on a narrow phone. */
+export function choiceTrackStyles(look: ChoiceLook): string {
+  return cn(
+    segmentedTrackStyles({ variant: VARIANT[look], fullWidth: true }),
+    look === "soft" && "flex-wrap",
+  );
+}
 
 /** The label around a pill: the hover and press group, sharing the track's width by look. */
 export function choiceTargetStyles(look: ChoiceLook): string {
-  return cn("group relative flex min-w-0", look === "solid" ? "flex-1" : "flex-auto");
+  return cn("group relative flex min-w-0", look === "solid" ? "flex-1" : "flex-none");
 }
 
 /**
  * The visible pill, a 44px target with the kit's segment hover and press (through the label) and the
- * focus ring of the hidden radio before it. A soft pill paints its own peacock glass, so it asks the
- * kit for no solid fill (`indicator`, as when the app's sliding pill paints the choice).
+ * focus ring of the hidden radio before it.
  */
 export function choicePillStyles(look: ChoiceLook, isChecked: boolean): string {
   return cn(
     segmentStyles({
+      variant: VARIANT[look],
       selected: isChecked,
-      indicator: look === "soft",
       nested: true,
-      fullWidth: true,
+      fullWidth: look === "solid",
     }),
-    "min-h-touch px-3",
-    look === "soft" && isChecked && "border-highlight/70 bg-highlight/30",
+    look === "solid" && "px-3 md:px-3",
     peerFocusRingStyles,
   );
 }
 
-/** The word: midnight on the solid pill, pearl on the soft one, pearl 80% when not chosen. */
+/** The word, in the ink of its pill. */
 export function choiceLabelStyles(look: ChoiceLook, isChecked: boolean): string {
-  if (!isChecked) return cn(segmentLabelStyles({ state: "default" }), "whitespace-nowrap");
   return cn(
-    segmentLabelStyles({ state: look === "solid" ? "selected" : "default" }),
-    look === "soft" && "text-primary",
+    segmentLabelStyles({ variant: VARIANT[look], state: isChecked ? "selected" : "default" }),
     "whitespace-nowrap",
   );
 }

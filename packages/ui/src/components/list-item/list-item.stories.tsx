@@ -33,12 +33,12 @@ export const stories = defineStories({
   title: "ListItem",
   stories: [
     {
-      name: "My selection: plain rows in a glass card (P2, D4)",
+      name: "My selection: plain rows on paper",
       render: () => (
-        <Card padding="sm">
+        <Card tone="paper">
           <Row justify="between" className="pb-2">
             <Text variant="label">My selection</Text>
-            <Text variant="label" tone="brand">
+            <Text variant="label" tone="accent">
               Compare
             </Text>
           </Row>
@@ -68,7 +68,7 @@ export const stories = defineStories({
           />
           <ListItem
             title="Guests"
-            meta="248 / 300 CONFIRMED"
+            meta="248 of 300 confirmed"
             showChevron
             onPress={() => undefined}
           />
@@ -77,20 +77,20 @@ export const stories = defineStories({
       ),
     },
     {
-      name: "Enquiry rows with meta (T6)",
+      name: "Enquiry rows with meta",
       render: () => (
         <Stack gap={2}>
           <ListItem
             title="Bagh Mahal Retreat"
             subtitle="Ananya Sharma · 300 guests"
-            meta="ENQ-0418 · 12–14 FEB 2027"
+            meta="ENQ-0418 · 12–14 Feb 2027"
             trailing={<StatusChip label="Awaiting hotel" tone="warning" size="sm" />}
             onPress={() => undefined}
           />
           <ListItem
             title="Raj Niwas Palace"
             subtitle="Rohan Mehta · 180 guests"
-            meta="ENQ-0416 · 3–5 MAR 2027"
+            meta="ENQ-0416 · 3–5 Mar 2027"
             trailing={<StatusChip label="Proposal shared" tone="success" size="sm" />}
             onPress={() => undefined}
           />
@@ -111,13 +111,32 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Cards of their own: paper is still to read",
+      render: () => (
+        <Stack gap={2.5}>
+          <ListItem
+            tone="paper"
+            title="Ritu replied"
+            subtitle="Shall I tell the chef six?"
+            onPress={() => undefined}
+          />
+          <ListItem
+            tone="night"
+            title="Payment received"
+            subtitle="Your receipt is in Documents"
+            onPress={() => undefined}
+          />
+        </Stack>
+      ),
+    },
+    {
       name: "Leading icon, static rows",
       render: () => (
         <Stack gap={2}>
           {(
             [
-              { icon: "calendar-days", title: "Sangeet", meta: "13 FEB · 19:00" },
-              { icon: "map-pin", title: "Lakeside lawn", meta: "OPEN AIR · 420 GUESTS" },
+              { icon: "calendar-days", title: "Sangeet", meta: "13 Feb, 19:00" },
+              { icon: "map-pin", title: "Lakeside lawn", meta: "Open air, 420 guests" },
             ] as const
           ).map((row) => (
             <ListItem
@@ -125,7 +144,7 @@ export const stories = defineStories({
               title={row.title}
               meta={row.meta}
               leading={
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/6">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-surface">
                   <Icon name={row.icon} tone="muted" />
                 </View>
               }

@@ -27,8 +27,8 @@ describe("accounts.format", () => {
   });
 
   it("formats the created label and the screen-reader row summary", () => {
-    expect(accountCreatedLabel("2026-11-01T09:00:00Z")).toMatch(/^Added \d+ NOV 2026$/);
-    expect(accountDay("2026-11-01T09:00:00Z")).toMatch(/^\d+ NOV 2026$/);
+    expect(accountCreatedLabel("2026-11-01T09:00:00Z")).toMatch(/^Added \d+ Nov 2026$/);
+    expect(accountDay("2026-11-01T09:00:00Z")).toMatch(/^\d+ Nov 2026$/);
     expect(accountRowSummary("Taj", "active")).toBe("Taj, active");
   });
 
@@ -37,16 +37,16 @@ describe("accounts.format", () => {
     const name = "Sharma family";
     expect(
       accountFactsLine({ isDemo: false, name, coupleNames: "Priya & Arjun", createdAt }),
-    ).toMatch(/^Client account · Priya & Arjun · Added \d+ NOV 2026$/);
+    ).toMatch(/^Client account · Priya & Arjun · Added \d+ Nov 2026$/);
     expect(accountFactsLine({ isDemo: true, name, coupleNames: null, createdAt })).toMatch(
-      /^Demo account · Added \d+ NOV 2026$/,
+      /^Demo account · Added \d+ Nov 2026$/,
     );
   });
 
   it("does not repeat the couple when the client is already named after them", () => {
     const account = { isDemo: false, name: "Priya & Arjun", coupleNames: "Priya & Arjun" };
     expect(accountFactsLine({ ...account, createdAt: "2026-11-01T09:00:00Z" })).toMatch(
-      /^Client account · Added \d+ NOV 2026$/,
+      /^Client account · Added \d+ Nov 2026$/,
     );
   });
 });

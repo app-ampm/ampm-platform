@@ -15,43 +15,36 @@ export const toggleRowStyles = variants(
 );
 
 /**
- * The 48 × 28 track (the mock's 46 × 26 on the 4px scale): gold when on, pearl 12% when off, raised
- * on hover and, on keyboard focus (web), the gold border plus halo every focusable shows. The border
- * is transparent until then and drawn inside the fixed size, so the track never grows. Disabled dims
- * the whole switch.
+ * The 52 × 32 track: deep peacock when on, the field edge's colour when off, and the ring on keyboard
+ * focus (web). Disabled dims the whole switch.
  */
 export const toggleTrackStyles = variants(
   [
-    "h-7 w-12 items-center justify-center rounded-full border border-transparent",
+    "h-8 w-13 items-center justify-center rounded-full",
     "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
     groupFocusRingStyles,
   ],
   {
     variants: {
-      on: { true: "bg-brand", false: "bg-primary/12" },
+      on: { true: "bg-highlight-deep", false: "bg-field-edge" },
       disabled: { true: "opacity-45", false: "" },
     },
     compoundVariants: [
-      { on: true, disabled: false, className: "web:group-hover:bg-brand/85" },
-      { on: false, disabled: false, className: "web:group-hover:bg-primary/20" },
+      { on: true, disabled: false, className: "web:group-hover:bg-highlight-deep/90" },
+      { on: false, disabled: false, className: "web:group-hover:bg-field-edge/85" },
     ],
     defaultVariants: { on: false, disabled: false },
   },
 );
 
-/** The 22 knob, 3 in from every edge: midnight on the gold track, pearl 45% on the pearl one. */
-export const toggleKnobStyles = variants("h-5.5 w-5.5 rounded-full", {
-  variants: {
-    on: { true: "bg-brand-ink", false: "bg-primary/45" },
-  },
-  defaultVariants: { on: false },
-});
+/** The 24 knob, 4 in from every edge: pearl, on or off. */
+export const toggleKnobStyles = "h-6 w-6 rounded-full bg-highlight-deep-ink";
 
 /**
- * How far the centred knob slides either way: half of the track's width less its height (w-12, h-7),
+ * How far the centred knob slides either way: half of the track's width less its height (w-13, h-8),
  * which keeps the inset even. Read from the same spacing tokens as the classes; the track measures
  * itself once laid out, so a scaled root font size on the web keeps the inset even too.
  */
-export const TOGGLE_KNOB_TRAVEL = (spacingPx["12"] - spacingPx["7"]) / 2;
+export const TOGGLE_KNOB_TRAVEL = (spacingPx["13"] - spacingPx["8"]) / 2;
 
 export type ToggleTrackStyleProps = VariantProps<typeof toggleTrackStyles>;

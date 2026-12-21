@@ -61,7 +61,7 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     await renderWithApi(<PlanScreen />, withPlan(ME_SUBSCRIBER, ENDING, [RECEIPT]));
     expect(await screen.findByTestId("plan-renew")).toBeOnTheScreen();
     expect(await screen.findByText("Pay ₹50,000")).toBeOnTheScreen();
-    expect(await screen.findByText("Plan · Paid online · 10 JAN 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("Plan · Paid online · 10 Jan 2026")).toBeOnTheScreen();
     // The banner on the plan page has no Renew of its own: the plans are right there.
     expect(screen.queryByRole("button", { name: "Renew your plan" })).toBeNull();
   });

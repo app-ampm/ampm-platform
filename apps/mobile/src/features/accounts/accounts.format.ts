@@ -74,14 +74,14 @@ export function subscriptionStatusTone(status: SubscriptionStatus): StatusTone {
   return SUBSCRIPTION_STATUS_TONE[status];
 }
 
-/** The account's creation day, set as data ("3 NOV 2026"), for a list row's meta line. */
+/** The account's creation day, set as data ("3 Nov 2026"), for a list row's meta line. */
 export function accountCreatedLabel(createdAt: string): string {
   return `Added ${accountDay(createdAt)}`;
 }
 
-/** A day set as data ("3 NOV 2026"), for a table cell or a detail row. */
+/** A day set as data ("3 Nov 2026"), for a table cell or a detail row. */
 export function accountDay(iso: string): string {
-  return formatDay(iso, { style: "data" });
+  return formatDay(iso);
 }
 
 /** A screen-reader summary of one account row. */
@@ -96,7 +96,7 @@ export function accountTypeLabel(isDemo: boolean): string {
 
 /**
  * The record header's facts line (T3's meta line): the kind of account, the couple when the title is not
- * already theirs, and when it was added: "Client account · Priya & Arjun · Added 1 NOV 2026".
+ * already theirs, and when it was added: "Client account · Priya & Arjun · Added 1 Nov 2026".
  */
 export function accountFactsLine(account: {
   readonly isDemo: boolean;

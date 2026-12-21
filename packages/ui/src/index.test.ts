@@ -37,7 +37,7 @@ describe("@ampm/ui index", () => {
     const forms = [ui.Input, ui.OtpInput, ui.Toggle, ui.Checkbox, ui.SegmentedControl];
     const status = [ui.StatusChip, ui.Badge, ui.FilterChip, ui.ProgressBar, ui.Stepper];
     const content = [ui.ListItem, ui.InternalPanel, ui.Stat, ui.Avatar, ui.AvatarGroup];
-    const feedback = [ui.OfflineBanner, ui.PhotoPlaceholder, ui.AnimatedView, ui.useGlassBlur];
+    const feedback = [ui.OfflineBanner, ui.PhotoPlaceholder, ui.AnimatedView];
     for (const part of [...kit, ...forms, ...status, ...content, ...feedback]) {
       expect(part).toBeDefined();
     }

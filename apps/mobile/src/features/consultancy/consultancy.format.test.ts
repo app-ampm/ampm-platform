@@ -104,11 +104,11 @@ describe("dates", () => {
   it("puts an enquiry's stay on one data line, the month in capitals", () => {
     const stay = { dateFrom: "2027-02-12", dateTo: "2027-02-14", guestEstimate: 300 };
     expect(enquiryFacts({ ...stay, roomsRequired: 80, datesFlexible: true })).toBe(
-      "12–14 FEB 2027 · 300 guests · 80 rooms · Flexible dates",
+      "12–14 Feb 2027 · 300 guests · 80 rooms · Flexible dates",
     );
     expect(
       enquiryFacts({ ...stay, guestEstimate: 1, roomsRequired: null, datesFlexible: false }),
-    ).toBe("12–14 FEB 2027 · 1 guest");
+    ).toBe("12–14 Feb 2027 · 1 guest");
   });
 
   it("adds the client's budget to the stay line when they gave one", () => {
@@ -127,11 +127,11 @@ describe("dates", () => {
 
   it("dates a proposal by when it was shared and how long it holds", () => {
     expect(proposalDates({ sharedAt: null, validUntil: "2026-11-20" })).toBe(
-      "Valid until 20 NOV 2026",
+      "Valid until 20 Nov 2026",
     );
     const sharedAt = new Date(2026, 10, 3, 14, 5).toISOString();
     expect(proposalDates({ sharedAt, validUntil: "2026-11-20" })).toBe(
-      "Shared 3 NOV 2026 · Valid until 20 NOV 2026",
+      "Shared 3 Nov 2026 · Valid until 20 Nov 2026",
     );
     expect(proposalDates({ sharedAt: null, validUntil: null })).toBeNull();
   });

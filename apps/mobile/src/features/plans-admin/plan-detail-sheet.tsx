@@ -18,7 +18,7 @@ function PlanFacts({ plan }: { readonly plan: PlanAdminView }) {
   const chip = planStatusChip(plan.status);
   return (
     <Stack gap={3}>
-      <StatusChip label={chip.label} tone={chip.tone} dot />
+      <StatusChip label={chip.label} tone={chip.tone} />
       <Field label="Key" value={plan.planKey} />
       <Field
         label="Type"
@@ -73,7 +73,7 @@ function PlanActions({ plan, onEdit, onRetire, publish, pending }: ActionsProps)
 function PublishGaps({ gaps }: { readonly gaps: readonly string[] }) {
   if (gaps.length === 0) return null;
   return (
-    <Callout kind="info" title="Before it can be published" blur={false}>
+    <Callout kind="info" title="Before it can be published">
       {`${gaps.join(". ")}.`}
     </Callout>
   );

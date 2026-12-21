@@ -26,7 +26,7 @@ export function RaiseEnquiryAction({ conversation }: { readonly conversation: Co
   return (
     <>
       <Button
-        variant="glass"
+        variant="night"
         size="sm"
         onPress={() => setOpen(true)}
         testID="console-raise-enquiry"

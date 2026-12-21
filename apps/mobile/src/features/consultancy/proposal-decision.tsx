@@ -114,7 +114,6 @@ export function ProposalDecision({ proposal, enquiryId }: DecisionProps) {
     <Callout
       kind="warning"
       title="This proposal has expired"
-      blur={false}
       action={{
         label: "Ask AMPM to refresh",
         onPress: () => decision.onDecide("revision_requested"),

@@ -65,8 +65,7 @@ export function EnquiryStatusActions({
   const [closing, setClosing] = useState(false);
   const card = useSectionCard();
   const nexts = NEXT[status];
-  if (nexts.length === 0)
-    return <Callout kind="info" title="This enquiry is closed." blur={card.tone === "glass"} />;
+  if (nexts.length === 0) return <Callout kind="info" title="This enquiry is closed." />;
   return (
     <Stack gap={3}>
       <Text variant="heading">Move the enquiry</Text>

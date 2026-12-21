@@ -35,7 +35,7 @@ export function AgreementCard({
 
 function AgreementFee({ agreement }: { readonly agreement: ServiceAgreementStaffView }) {
   return (
-    <Row gap={3} justify="between" align="end" wrap className="border-t border-primary/16 pt-3">
+    <Row gap={3} justify="between" align="end" wrap className="border-t border-subtle pt-3">
       <Stack gap={1}>
         <Text variant="eyebrow">{`Fee · ${feeStructureLabel(agreement.feeStructure)}`}</Text>
         <MoneyText

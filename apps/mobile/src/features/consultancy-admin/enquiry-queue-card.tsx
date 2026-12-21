@@ -27,8 +27,7 @@ const current = (selected: boolean) =>
  * One enquiry in T6's desktop queue, a flat card on the queue's glass. It leads with who sent it — the
  * client account — and its status; under that the hotel and the stay; then the party and the enquiry's
  * age, with the newest proposal's version and standing, who holds it ("Hema H.", or the gold
- * "Unassigned" while nobody does) and "Viewing" on the open card. The open card also takes a peacock
- * stroke over a peacock tint, but the word marks it, never the colour alone.
+ * "Unassigned" while nobody does) and "Viewing" on the open card. The open card is also filled, but the word marks it, never the colour alone.
  */
 export function EnquiryQueueCard({ enquiry, selected, onOpen }: EnquiryQueueCardProps) {
   const badge = staffEnquiryBadge[enquiry.status];
@@ -46,10 +45,7 @@ export function EnquiryQueueCard({ enquiry, selected, onOpen }: EnquiryQueueCard
       onPress={onOpen}
       accessibilityLabel={spoken.filter(Boolean).join(", ")}
       {...current(selected)}
-      className={cn(
-        "gap-1.5 rounded-lg bg-transparent px-4 py-3.5",
-        selected && "border-highlight/70 bg-highlight/10",
-      )}
+      className={cn("gap-1.5 rounded-lg px-4 py-3.5", !selected && "bg-transparent")}
       testID={`enquiry-card-${enquiry.id}`}
     >
       <Row gap={3} justify="between" align="center">
@@ -61,7 +57,7 @@ export function EnquiryQueueCard({ enquiry, selected, onOpen }: EnquiryQueueCard
       <Text variant="bodySmall" tone="body" numberOfLines={1}>
         {where}
       </Text>
-      <Text variant="data" tone="muted" numberOfLines={1} className="text-xs">
+      <Text variant="data" tone="muted" numberOfLines={1} className="text-xs lg:text-xs">
         {line}
       </Text>
       <CardTags proposal={proposal} holder={holder} selected={selected} />

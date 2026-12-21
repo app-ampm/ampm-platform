@@ -232,7 +232,7 @@ describe("An enquiry's page from 1024 (T6)", () => {
     const heading = within(screen.getByTestId("enquiry-pane")).getByTestId("enquiry-heading");
     expect(within(heading).getByText(HOTEL_NAME)).toBeOnTheScreen();
     expect(
-      within(heading).getByText(`${CLIENT_NAME.toUpperCase()} · 12–14 FEB 2027 · 300 GUESTS`),
+      within(heading).getByText(`${CLIENT_NAME} · 12–14 Feb 2027 · 300 guests`),
     ).toBeOnTheScreen();
     expect(within(heading).getByText("Sangeet, wedding and reception")).toBeOnTheScreen();
     expect(within(heading).getByLabelText("Submitted")).toBeOnTheScreen();
@@ -271,8 +271,8 @@ describe("An enquiry's page from 1024 (T6)", () => {
     expect(within(split).getByTestId("enquiry-pipeline")).toBeOnTheScreen();
     expect(headings(split)).toEqual([CLIENT_NAME, "Unassigned", "Move the enquiry"]);
     await fireEvent.press(within(split).getByRole("tab", { name: "Activity" }));
-    // Each section stands on the page as its own glass card.
-    expect(screen.getByTestId("enquiry-activity").props.className).toContain("border-primary/16");
+    // Each section stands on the page as a card of its own.
+    expect(screen.getByTestId("enquiry-activity").props.className).toContain("on-night");
     await fireEvent.press(screen.getByLabelText("Back to enquiries"));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/enquiries");
   });

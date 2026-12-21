@@ -74,8 +74,8 @@ export function paymentAmountLabel(amount: Money): string {
   return formatAmount(internalAmount(amount.minor, amount.currency));
 }
 
-/** When the payment settled, as data ("8 NOV 2026"); "Pending" when it has no paid date yet. The word
+/** When the payment settled, as data ("8 Nov 2026"); "Pending" when it has no paid date yet. The word
  *  is direction-neutral — it reads correctly for an inbound receipt and an outbound settlement alike. */
 export function paymentPaidLabel(paidAt: string | null): string {
-  return paidAt ? formatDay(paidAt, { style: "data" }) : "Pending";
+  return paidAt ? formatDay(paidAt) : "Pending";
 }

@@ -12,13 +12,13 @@ describe("ListItem", () => {
       <ListItem
         title="Bagh Mahal Retreat"
         subtitle="Asked the property on 4 Nov"
-        meta="12–14 FEB 2027 · 300 GUESTS"
+        meta="12–14 Feb 2027 · 300 GUESTS"
         testID="row"
       />,
     );
     expect(screen.getByText("Bagh Mahal Retreat").props.numberOfLines).toBe(1);
     expect(screen.getByText("Asked the property on 4 Nov").props.className).toContain("text-muted");
-    expect(screen.getByText("12–14 FEB 2027 · 300 GUESTS").props.className).toContain(
+    expect(screen.getByText("12–14 Feb 2027 · 300 GUESTS").props.className).toContain(
       "tabular-nums",
     );
     expect(screen.queryByRole("button")).toBeNull();
@@ -78,23 +78,22 @@ describe("ListItem", () => {
       </>,
     );
     const flat = screen.getByTestId("flat").props.className;
-    expect(flat).toContain("bg-primary/6");
-    expect(flat).toContain("border-primary/12");
+    expect(flat).toContain("bg-surface-inset");
     expect(flat).toContain("rounded");
     expect(flat).toContain("px-3.5");
     const plain = screen.getByTestId("plain").props.className;
     expect(plain).toContain("border-t");
-    expect(plain).toContain("border-primary/16");
-    expect(plain).not.toContain("bg-primary/6");
+    expect(plain).toContain("border-subtle");
+    expect(plain).not.toContain("bg-surface-inset");
   });
 
-  it("gives pressable rows the 44px target, the hover stroke and the focus halo", () => {
+  it("gives pressable rows the 44px target, the press tint and the focus ring", () => {
     const pressable = listItemStyles({ pressable: true });
     expect(pressable).toContain("min-h-touch");
-    expect(pressable).toContain("web:hover:border-primary/24");
     expect(pressable).toContain("web:focus-visible:shadow-halo");
-    expect(pressable).toContain("active:bg-primary/12");
-    expect(listItemStyles({ tone: "plain", pressable: true })).toContain("active:bg-primary/6");
+    expect(listItemStyles({ tone: "plain", pressable: true })).toContain("active:bg-primary/8");
+    expect(listItemStyles({ tone: "paper" })).toContain("on-paper");
+    expect(listItemStyles({ tone: "night" })).toContain("on-night");
     expect(listItemStyles()).toContain("flex");
   });
 

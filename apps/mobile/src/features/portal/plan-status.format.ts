@@ -100,8 +100,8 @@ const METHOD: Readonly<Record<PaymentMethod, string>> = {
   cash: "Cash",
 };
 
-/** One receipt's line under its amount: what it paid for, how and when ("Plan · Paid online · 8 NOV 2026"). */
+/** One receipt's line under its amount: what it paid for, how and when ("Plan · Paid online · 8 Nov 2026"). */
 export function receiptLine(purpose: PaymentPurpose, method: PaymentMethod, paidAt: string | null) {
-  const when = paidAt ? formatDay(paidAt, { style: "data" }) : "Date to follow";
+  const when = paidAt ? formatDay(paidAt) : "Date to follow";
   return `${PURPOSE[purpose]} · ${METHOD[method]} · ${when}`;
 }

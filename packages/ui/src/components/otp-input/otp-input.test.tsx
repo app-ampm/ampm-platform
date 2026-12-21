@@ -51,22 +51,22 @@ describe("OtpInput", () => {
     expect(onChangeText).not.toHaveBeenCalled();
   });
 
-  it("fills the cells in order: filled peacock, empty pearl", async () => {
+  it("fills the cells in order: filled in the text colour, empty as a field", async () => {
     await renderWithProviders(<Harness initial="482" />);
     expect(screen.getByTestId("otp")).toHaveDisplayValue("482");
-    expect(cell(0)).toEqual(expect.arrayContaining(["bg-highlight/25", "border-highlight/70"]));
+    expect(cell(0)).toEqual(expect.arrayContaining(["bg-primary", "border-primary"]));
     expect(screen.getByText("8", HIDDEN)).toBeOnTheScreen();
     expect(screen.queryByText("8")).toBeNull();
-    expect(cell(3)).toEqual(expect.arrayContaining(["border-primary/20", "bg-surface/50"]));
+    expect(cell(3)).toEqual(expect.arrayContaining(["border-field-edge", "bg-transparent"]));
   });
 
-  it("marks the next cell gold while the field has focus", async () => {
+  it("marks the next cell while the field has focus", async () => {
     await renderWithProviders(<Harness initial="482" />);
-    expect(cell(3)).not.toContain("border-brand");
+    expect(cell(3)).not.toContain("border-focus");
     await fireEvent(screen.getByTestId("otp"), "focus");
-    expect(cell(3)).toEqual(expect.arrayContaining(["border-brand", "web:shadow-halo"]));
+    expect(cell(3)).toEqual(expect.arrayContaining(["border-focus", "bg-field"]));
     await fireEvent(screen.getByTestId("otp"), "blur");
-    expect(cell(3)).not.toContain("border-brand");
+    expect(cell(3)).not.toContain("border-focus");
   });
 
   it("hides the cells from screen readers", async () => {
@@ -105,7 +105,7 @@ describe("OtpInput", () => {
     expect(onComplete).toHaveBeenCalledWith("731905");
   });
 
-  it("shows an error in gold on every cell, keeps the digits and announces it", async () => {
+  it("shows an error on every cell, keeps the digits and announces it", async () => {
     const announce = spyOnAnnounce();
     await renderWithProviders(
       <Harness initial="482913" errorText="That code didn't match. Check the SMS and try again." />,
@@ -113,9 +113,9 @@ describe("OtpInput", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("That code didn't match.", {
       exact: false,
     });
-    expect(classes(screen.getByRole("alert").props.className)).toContain("text-brand");
-    expect(cell(0)).toContain("border-brand");
-    expect(cell(5)).toContain("border-brand");
+    expect(classes(screen.getByRole("alert").props.className)).toContain("text-alert");
+    expect(cell(0)).toContain("border-alert");
+    expect(cell(5)).toContain("border-alert");
     expect(screen.getByTestId("otp")).toHaveDisplayValue("482913");
     expect(screen.getByTestId("otp")).toHaveProp("aria-invalid", true);
     expect(announce).toHaveBeenCalledTimes(1);
@@ -143,13 +143,13 @@ describe("OtpInput", () => {
 
   it("draws each cell state from the tokens", () => {
     expect(classes(otpCellStyles({ state: "filled" }))).toEqual(
-      expect.arrayContaining(["bg-highlight/25", "border-highlight/70", "rounded", "h-14", "w-12"]),
+      expect.arrayContaining(["bg-primary", "border-primary", "rounded", "h-14", "flex-1"]),
     );
     expect(classes(otpCellStyles({ state: "active" }))).toEqual(
-      expect.arrayContaining(["border-brand", "web:shadow-halo"]),
+      expect.arrayContaining(["border-focus", "bg-field"]),
     );
-    expect(classes(otpCellStyles({ state: "empty" }))).toContain("border-primary/20");
-    expect(classes(otpCellStyles({ state: "error" }))).toContain("border-brand");
+    expect(classes(otpCellStyles({ state: "empty" }))).toContain("border-field-edge");
+    expect(classes(otpCellStyles({ state: "error" }))).toContain("border-alert");
   });
 });
 

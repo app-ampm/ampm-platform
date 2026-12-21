@@ -2,11 +2,13 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { textStyles } from "../text/text.styles";
 
 /**
- * Peacock Night's field frame: a pill of midnight 50% with a pearl 20% stroke and 18 on each side
- * (the text inside carries the 14 above and below, so its whole height takes a tap). Focus is a gold
- * stroke plus the halo: tracked in React on native (`state: "focused"`) and by `focus-within` on the
- * web, so the website's plain inputs get it from CSS alone. Errors are gold too (there is no red);
- * disabled is a dashed pearl 26% stroke on no fill. Multiline fields trade the pill for radius 22.
+ * A field's frame (docs/design/festival-night.md §5): a solid fill with a 1.5 edge that shows on paper,
+ * radius 16, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and adds
+ * the ring: tracked in React on native (`state: "focused"`) and by `focus-within` on the web, so the
+ * website's plain inputs get it from CSS alone. An error turns the edge the alert colour; disabled is
+ * dashed with no fill.
+ *
+ * `search` is the box over a list: a pill in the track's colour with no edge (a night card on night).
  *
  *   <div className={fieldStyles({ state: invalid ? "error" : "default" })}>
  *     <span className={fieldAffixStyles}>
@@ -18,63 +20,62 @@ import { textStyles } from "../text/text.styles";
  */
 export const fieldStyles = variants(
   [
-    "flex flex-row items-center gap-3 border bg-surface/50 px-4.5",
-    "web:focus-within:border-brand web:focus-within:shadow-halo",
+    "flex flex-row items-center gap-3 border-1.5 px-4",
+    "web:focus-within:border-focus web:focus-within:shadow-halo",
   ],
   {
     variants: {
+      look: { field: "rounded bg-field", search: "rounded-full bg-track px-4.5" },
       state: {
-        default: "border-primary/20",
-        focused: "border-brand web:shadow-halo",
-        error: "border-brand",
-        // A read-only field can still take focus on the web; it keeps its dashed stroke.
+        default: "border-field-edge",
+        focused: "border-focus web:shadow-halo",
+        error: "border-alert",
+        // A read-only field can still take focus on the web; it keeps its dashed edge.
         disabled:
-          "border-dashed border-primary/26 bg-transparent web:focus-within:border-primary/26 web:focus-within:shadow-none",
+          "border-dashed border-field-edge bg-transparent web:focus-within:border-field-edge web:focus-within:shadow-none",
       },
-      size: {
-        md: "min-h-touch",
-        lg: "min-h-12",
-      },
-      multiline: {
-        false: "rounded-full",
-        true: "items-start rounded-lg",
-      },
+      size: { md: "min-h-12.5", lg: "min-h-14" },
+      multiline: { false: "", true: "items-start" },
     },
-    defaultVariants: { state: "default", size: "md", multiline: false },
+    compoundVariants: [{ look: "search", state: "default", className: "border-transparent" }],
+    defaultVariants: { look: "field", state: "default", size: "md", multiline: false },
   },
 );
 
-/** The text inside the frame: Manrope 15 in pearl, the placeholder in pearl 58%. */
+/** The text inside the frame: Manrope 600 at 16, the placeholder muted, the cursor the accent. */
 export const fieldTextStyles = variants(
-  "flex-1 bg-transparent py-3.5 font-sans text-base text-primary web:outline-none web:placeholder:text-muted",
+  [
+    "flex-1 bg-transparent py-3 font-sans-semibold text-base text-primary web:font-semibold",
+    "native:selection:text-accent caret-accent placeholder:text-muted web:outline-none",
+  ],
   {
     variants: {
-      disabled: { true: "text-primary/45", false: "" },
-      multiline: { true: "min-h-24 align-top", false: "" },
+      disabled: { true: "text-muted", false: "" },
+      multiline: { true: "min-h-24 align-top font-sans-medium web:font-medium", false: "" },
     },
     defaultVariants: { disabled: false, multiline: false },
   },
 );
 
 /** Holds a prefix and its divider; stretches to the frame so the divider spans one line of text. */
-export const fieldAffixStyles = "flex flex-row items-center gap-3 self-stretch py-3.5";
+export const fieldAffixStyles = "flex flex-row items-center gap-3 self-stretch py-3";
 
-/** "+91" before a mobile number: Manrope 600 in pearl 60%. */
-export const fieldPrefixTextStyles =
-  "font-sans-semibold text-base text-primary/60 web:font-semibold";
+/** "+91" before a mobile number: Manrope 700, muted. */
+export const fieldPrefixTextStyles = "font-sans-bold text-base text-muted web:font-bold";
 
-/** The 1px pearl 20% rule between a prefix and the value. */
-export const fieldDividerStyles = "w-px self-stretch bg-primary/20";
+/** The rule between a prefix and the value. */
+export const fieldDividerStyles = "w-px self-stretch bg-field-edge";
 
-/** The label above a field: Manrope 600 13 in pearl 80%. */
-export const fieldLabelStyles = textStyles({ variant: "label", tone: "body" });
+/** The label above a field: Manrope 700 at 15. */
+export const fieldLabelStyles = `${textStyles({ variant: "label", tone: "primary" })} text-md`;
 
-/** The help line below a field: Manrope 13 in pearl 58%. */
+/** The help line below a field. */
 export const fieldHelpStyles = textStyles({ variant: "bodySmall", tone: "muted" });
 
-/** The error line below a field: Manrope 13 in gold, naming the field ("Enter a 10-digit number"). */
-export const fieldErrorStyles = textStyles({ variant: "bodySmall", tone: "brand" });
+/** The error line below a field, naming the fix ("Enter a 10-digit number"); an icon stands before it. */
+export const fieldErrorStyles = textStyles({ variant: "label", tone: "alert" });
 
 export type FieldStyleProps = VariantProps<typeof fieldStyles>;
 export type FieldState = NonNullable<FieldStyleProps["state"]>;
+export type FieldLook = NonNullable<FieldStyleProps["look"]>;
 export type InputSize = NonNullable<FieldStyleProps["size"]>;

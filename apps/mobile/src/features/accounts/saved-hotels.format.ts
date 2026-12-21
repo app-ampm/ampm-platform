@@ -21,9 +21,9 @@ export function savedHotelNote(note: string | null): string | null {
   return note ? `“${note}”` : null;
 }
 
-/** The day the client saved it, as data: "21 NOV 2026". */
+/** The day the client saved it, as data: "21 Nov 2026". */
 export function savedHotelDay(savedAt: string): string {
-  return formatDay(savedAt, { style: "data" });
+  return formatDay(savedAt);
 }
 
 /**

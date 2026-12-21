@@ -13,7 +13,7 @@ function ActivityRow({ event }: { readonly event: HotelEnquiryEventClientView })
             {eventLabel(event.eventType)}
           </Text>
           <Text variant="data" tone="muted">
-            {formatDay(event.occurredAt, { style: "data" })}
+            {formatDay(event.occurredAt)}
           </Text>
         </Row>
         {event.summary ? <Text>{event.summary}</Text> : null}

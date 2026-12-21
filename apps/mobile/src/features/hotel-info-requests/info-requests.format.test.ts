@@ -128,7 +128,7 @@ describe("emailOutcomeText", () => {
 describe("eventLine", () => {
   it("says what happened, when, and who did it", () => {
     expect(eventLine(requestEventFixture())).toMatch(
-      /^Request created · 24 NOV 2026 · \d\d:\d\d · Staff$/,
+      /^Request created · 24 Nov 2026, \d\d:\d\d · Staff$/,
     );
   });
 

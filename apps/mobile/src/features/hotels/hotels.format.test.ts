@@ -116,17 +116,14 @@ describe("rates", () => {
     expect(rateFreshnessChip(rates("verified", []))).toEqual({
       label: "Verified on 2 Nov 2026 by AMPM",
       tone: "success",
-      dot: true,
     });
     expect(rateFreshnessChip(rates("stale", []))).toEqual({
       label: "Stale · checked 2 Nov 2026",
       tone: "neutral",
-      dot: false,
     });
     expect(rateFreshnessChip({ status: "on_request", asOf: null, items: [] })).toEqual({
       label: "Rates on request",
       tone: "info",
-      dot: false,
     });
     expect(rateFreshnessChip({ status: "verified", asOf: null, items: [] }).label).toBe(
       "Verified by AMPM",

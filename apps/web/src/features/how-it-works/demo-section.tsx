@@ -33,7 +33,10 @@ function DemoStepsPanel() {
         {DEMO_STEPS.map((step, index) => (
           <li key={step} className="flex gap-3.5">
             <span
-              className={cn(textStyles({ variant: "data", tone: "brand" }), "text-base md:text-lg")}
+              className={cn(
+                textStyles({ variant: "data", tone: "accent" }),
+                "text-base md:text-lg",
+              )}
             >
               {stepNumber(index)}
             </span>

@@ -55,7 +55,7 @@ describe("Badge", () => {
     await renderWithProviders(<Badge count={3} testID="badge" />);
     expect(screen.getByTestId("badge").props.className).toContain("bg-brand");
     const label = screen.getByText("3").props.className;
-    for (const name of ["text-brand-ink", "font-sans-bold", "text-2xs", "tabular-nums"])
+    for (const name of ["text-brand-ink", "font-sans-extrabold", "text-2xs", "tabular-nums"])
       expect(label).toContain(name);
     expect(badgeStyles({ tone: "highlight" })).toContain("bg-highlight");
     expect(badgeLabelStyles({ tone: "highlight" })).toContain("text-highlight-ink");

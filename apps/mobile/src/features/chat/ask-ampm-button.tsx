@@ -29,7 +29,7 @@ export function AskAmpmButton({ about, compact = false, className }: AskAmpmButt
   if (compact) {
     return (
       <Button
-        variant="glass"
+        variant="night"
         icon="message"
         accessibilityLabel="Ask AMPM"
         onPress={open}

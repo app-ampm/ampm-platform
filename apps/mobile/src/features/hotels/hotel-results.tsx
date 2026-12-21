@@ -194,7 +194,7 @@ function CompareToggleRow({
     </Text>
   );
   const toggle = show ? (
-    <Button variant="glass" size="sm" icon={comparing ? "x" : "list-checks"} onPress={onToggle}>
+    <Button variant="night" size="sm" icon={comparing ? "x" : "list-checks"} onPress={onToggle}>
       {comparing ? "Cancel" : "Compare"}
     </Button>
   ) : null;

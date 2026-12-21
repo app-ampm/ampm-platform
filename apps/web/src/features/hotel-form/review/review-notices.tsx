@@ -9,7 +9,6 @@ import {
   calloutStyles,
   cn,
   flatTintStyles,
-  glassStyles,
   linkLabelStyles,
   linkStyles,
   textStyles,
@@ -39,7 +38,7 @@ const LINK_STYLES = cn(
   linkStyles({ variant: "standalone" }),
   linkLabelStyles({ variant: "standalone" }),
 );
-const GOLD_CALLOUT = cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col");
+const GOLD_CALLOUT = cn(calloutStyles({ look: "needs" }), "flex-col");
 
 /** Each item a submit needs, a link to its section saying where it is and what to do. */
 function MissingItemLinks({

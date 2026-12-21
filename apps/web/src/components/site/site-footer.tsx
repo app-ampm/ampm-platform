@@ -179,7 +179,7 @@ function HomeCard() {
 /** W1's last row under a pearl 16% hairline: the copyright on the left, the links on the right. */
 function FooterBase({ children }: { readonly children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-8 border-t border-primary/16 pt-6">
+    <div className="flex items-center justify-between gap-8 border-t border-subtle pt-6">
       {children}
     </div>
   );

@@ -37,7 +37,7 @@ export interface OtpInputProps extends Omit<
   readonly label?: string | undefined;
   /** A line under the cells ("Sent by SMS just now"); the error replaces it. */
   readonly helpText?: string | undefined;
-  /** Turns every cell's stroke gold and shows the message in gold; the digits stay. */
+  /** Turns every cell's line the alert colour and shows the message under them; the digits stay. */
   readonly errorText?: string | undefined;
   /** Called once each time the code reaches `length` digits: typed, pasted or filled from an SMS. */
   readonly onComplete?: ((code: string) => void) | undefined;
@@ -64,6 +64,24 @@ function cellState(index: number, cells: CellsProps): OtpCellState {
   return index < cells.code.length ? "filled" : "empty";
 }
 
+interface CellProps {
+  readonly state: OtpCellState;
+  readonly digit: string | undefined;
+  readonly testID: string | undefined;
+}
+
+function OtpCell({ state, digit, testID }: CellProps) {
+  return (
+    <View className={otpCellStyles({ state })} testID={testID}>
+      {digit ? (
+        <Text variant="stat" tone="inherit" className={otpDigitStyles({ state })}>
+          {digit}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 /** The cells only draw the code; screen readers and keyboards use the field laid over them. */
 function OtpCells(cells: CellsProps) {
   return (
@@ -74,21 +92,12 @@ function OtpCells(cells: CellsProps) {
       aria-hidden
     >
       {Array.from({ length: cells.length }, (_, index) => (
-        <View
+        <OtpCell
           key={index}
-          className={otpCellStyles({ state: cellState(index, cells) })}
+          state={cellState(index, cells)}
+          digit={cells.code[index]}
           testID={cells.testID ? `${cells.testID}-cell-${index}` : undefined}
-        >
-          {cells.code[index] ? (
-            <Text
-              variant="data"
-              tone={cells.disabled ? "disabled" : "primary"}
-              className={otpDigitStyles}
-            >
-              {cells.code[index]}
-            </Text>
-          ) : null}
-        </View>
+        />
       ))}
     </View>
   );
@@ -180,8 +189,8 @@ function useCompletion(code: string, length: number, onComplete: OtpInputProps["
 }
 
 /**
- * The one-time code field of the sign-in screens (D1, P1): six cells of 48 × 56, filled cells in
- * peacock, the next cell in gold with the halo, an error in gold that keeps the digits. One real
+ * The one-time code field of the sign-in screens: six cells that share the width, filled in as the
+ * digits arrive, the next cell with the focus line, an error that keeps the digits. One real
  * TextInput lies over the cells, so taps, paste, the number pad and SMS code autofill (iOS
  * oneTimeCode, Android sms-otp) all reach a single field; the cells are hidden from screen readers
  * and the field carries the label and the value. Digits only; `onComplete` fires once per full code.

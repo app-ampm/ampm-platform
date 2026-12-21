@@ -204,7 +204,7 @@ function ClientLinesTotal({ lines }: { readonly lines: readonly LineDraft[] }) {
     <Row
       gap={3}
       justify="between"
-      className="border-t border-primary/16 pt-3"
+      className="border-t border-subtle pt-3"
       testID="proposal-lines-client-total"
     >
       <Text variant="label" tone="body" className="flex-1">

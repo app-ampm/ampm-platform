@@ -35,9 +35,9 @@ function FilterChoiceRow({ field, value, onChange }: FilterChoiceRowProps) {
         {field.options.map((option) => (
           <FilterChip
             key={option.value}
+            kind="filter"
             label={option.label}
             selected={option.value === chosen}
-            icon={option.value === chosen ? "check" : undefined}
             onPress={() => onChange(field.apply(value, option.value))}
             testID={`${field.testID}-option-${option.value}`}
           />
@@ -97,6 +97,7 @@ export function HotelFiltersButton({ value, onChange }: HotelFilterBarProps) {
   return (
     <>
       <FilterChip
+        kind="filter"
         label="Filters"
         icon="sliders"
         count={count > 0 ? count : undefined}

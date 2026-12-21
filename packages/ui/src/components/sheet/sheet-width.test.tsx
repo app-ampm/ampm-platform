@@ -56,18 +56,18 @@ describe("Sheet by width", () => {
     mockWindow.width = 390;
   });
 
-  it("slides up from the bottom edge below 768, with the handle and the phone's 18 inside", async () => {
+  it("slides up from the bottom edge below 768, with the handle and 20 inside", async () => {
     await renderWithProviders(<NoteSheet />);
-    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-t-2xl", "border-t", "px-4.5"]));
-    expect(JSON.stringify(screen.toJSON())).toContain("bg-primary/26");
+    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-t-3xl", "on-paper", "px-5"]));
+    expect(JSON.stringify(screen.toJSON())).toContain("bg-field-edge");
   });
 
-  it("is a centred dialog from 768: the full border, radius 28, 24 inside and no handle", async () => {
+  it("is a centred dialog from 768: radius 32, 28 inside and no handle", async () => {
     mockWindow.width = 820;
     await renderWithProviders(<NoteSheet />);
-    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-2xl", "max-w-lg", "px-6"]));
-    expect(panelClasses()).not.toContain("border-t");
-    expect(JSON.stringify(screen.toJSON())).not.toContain("bg-primary/26");
+    expect(panelClasses()).toEqual(expect.arrayContaining(["rounded-3xl", "max-w-lg", "px-7"]));
+    expect(panelClasses()).not.toContain("rounded-t-3xl");
+    expect(JSON.stringify(screen.toJSON())).not.toContain("bg-field-edge");
   });
 
   it("keeps what was typed when the window crosses 768, both ways", async () => {
@@ -77,7 +77,7 @@ describe("Sheet by width", () => {
     expect(panelClasses()).toContain("max-w-lg");
     expect(screen.getByText("Typed: Lakeview, please")).toBeOnTheScreen();
     await resizeTo(390);
-    expect(panelClasses()).toContain("rounded-t-2xl");
+    expect(panelClasses()).toContain("rounded-t-3xl");
     expect(screen.getByDisplayValue("Lakeview, please")).toBeOnTheScreen();
   });
 });

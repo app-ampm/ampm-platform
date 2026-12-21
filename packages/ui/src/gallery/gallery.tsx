@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { Card } from "../components/card";
+import { Card, type CardTone } from "../components/card";
 import { Row } from "../components/layout";
 import { Screen } from "../components/screen";
 import { ScreenHeader } from "../components/screen-header";
+import { SegmentedControl } from "../components/segmented-control";
 import { StatusChip } from "../components/status-chip";
 import { Text } from "../components/text";
 import { useBreakpoint } from "../hooks/use-breakpoint";
@@ -17,10 +18,18 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return rows;
 }
 
-/** One variant or state, on a flat tint inside its section: rows inside panels are flat. */
+/** The card every story is drawn on: a part has to read on both, with the same classes. */
+type GallerySurface = Extract<CardTone, "night" | "paper">;
+
+const SURFACES = [
+  { value: "night", label: "On night" },
+  { value: "paper", label: "On paper" },
+] as const satisfies readonly { readonly value: GallerySurface; readonly label: string }[];
+
+/** One variant or state in its section. */
 function StoryCell({ story }: { readonly story: Story }) {
   return (
-    <Card tone="flat" padding="sm" className="flex-1 gap-3">
+    <View className="flex-1 gap-3 border-t border-subtle pt-3">
       <Text variant="label">{story.name}</Text>
       {story.description ? (
         <Text variant="bodySmall" tone="muted">
@@ -28,21 +37,23 @@ function StoryCell({ story }: { readonly story: Story }) {
         </Text>
       ) : null}
       {story.render()}
-    </Card>
+    </View>
   );
 }
 
-/**
- * A component's stories in one section, one to three cells a row. The section is glass that does not
- * blur: the stories' own top-level panels (glass cards, tab bars, the rail, notices) are the only blur,
- * as they are on a screen, so the catalogue never draws blur on blur (§3: only top-level panels blur).
- */
-function Section({ module, columns }: { readonly module: StoryModule; readonly columns: number }) {
+interface SectionProps {
+  readonly module: StoryModule;
+  readonly columns: number;
+  readonly surface: GallerySurface;
+}
+
+/** A component's stories in one card, night or paper, one to three cells a row. */
+function Section({ module, columns, surface }: SectionProps) {
   return (
-    <Card blur={false} className="gap-4 md:p-7" testID={`gallery-section-${module.title}`}>
+    <Card tone={surface} padding="lg" className="gap-4" testID={`gallery-section-${module.title}`}>
       <Text variant="heading">{module.title}</Text>
       {chunk(module.stories, columns).map((row, index) => (
-        <Row key={index} gap={3} align="start">
+        <Row key={index} gap={4.5} align="start">
           {row.map((story) => (
             <StoryCell key={story.name} story={story} />
           ))}
@@ -59,7 +70,7 @@ function Section({ module, columns }: { readonly module: StoryModule; readonly c
 
 export interface GalleryProps {
   /**
-   * A sticky glass bar under the catalogue (Screen's footer), for the app's own shortcuts; Screen
+   * A sticky bar under the catalogue (Screen's footer), for the app's own shortcuts; Screen
    * keeps it clear of the home indicator and keeps room for it at the end of the scroll.
    */
   readonly footer?: ReactNode;
@@ -67,9 +78,9 @@ export interface GalleryProps {
 
 /**
  * Every component in every variant and state, on phone, tablet and web (standards §2.7 step 4), on
- * the Peacock Night canvas: the Screen scaffold with its glow, a section per component and a flat cell
- * per story. One column on a phone, two on a tablet, three on a desktop window; the chip shows the
- * breakpoint. Dark only: there is no scheme to switch.
+ * the Festival Night canvas: a section per component, a cell per story, and a switch that draws them all
+ * on night or on paper. One column on a phone, two on a tablet, three on a desktop window; the chip
+ * shows the breakpoint.
  *
  *   <Gallery footer={<Row gap={2} justify="end"><Link href="/account" variant="nav">Account</Link></Row>} />
  */
@@ -77,8 +88,9 @@ export function Gallery({ footer }: GalleryProps = {}) {
   const { breakpoint, width, isPhone, isTablet } = useBreakpoint();
   // The server knows no window: it renders the phone layout and the client takes over after hydration.
   const isClient = useIsClient();
+  const [surface, setSurface] = useState<GallerySurface>("night");
   const columns = !isClient || isPhone ? 1 : isTablet ? 2 : 3;
-  const sizeLabel = isClient ? `${breakpoint} · ${Math.round(width)} px` : "…";
+  const sizeLabel = isClient ? `${breakpoint}, ${Math.round(width)} px` : "…";
   return (
     <Screen
       testID="gallery"
@@ -86,15 +98,23 @@ export function Gallery({ footer }: GalleryProps = {}) {
       footer={footer}
       header={
         <ScreenHeader
-          eyebrow="Peacock Night"
+          eyebrow="Festival Night"
           title="AMPM UI"
           subtitle="Every component of the kit, in each variant and state."
           trailing={<StatusChip label={sizeLabel} tone="info" size="sm" />}
+          actions={
+            <SegmentedControl
+              accessibilityLabel="Draw every part on"
+              options={SURFACES}
+              value={surface}
+              onChange={(next) => setSurface(next === "paper" ? "paper" : "night")}
+            />
+          }
         />
       }
     >
       {allStories.map((module) => (
-        <Section key={module.title} module={module} columns={columns} />
+        <Section key={module.title} module={module} columns={columns} surface={surface} />
       ))}
     </Screen>
   );

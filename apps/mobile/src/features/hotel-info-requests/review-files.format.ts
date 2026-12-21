@@ -69,17 +69,17 @@ export function fileGroupsOf(
 }
 
 /**
- * "PDF · 2.4 MB · Sent by Asha Rao · 15 DEC 2026": a file's kind, size, sender and the day it was kept.
+ * "PDF · 2.4 MB · Sent by Asha Rao · 15 Dec 2026": a file's kind, size, sender and the day it was kept.
  *
  * @example
- * fileFacts(file); // "Excel · 820 KB · Sent by Asha Rao · 15 DEC 2026"
+ * fileFacts(file); // "Excel · 820 KB · Sent by Asha Rao · 15 Dec 2026"
  */
 export function fileFacts(file: HotelInfoRequestSubmissionFile): string {
   return [
     CONTENT_KIND_FAMILY[file.kind],
     fileSizeText(file.sizeBytes),
     HOTEL_FORM_FILE_COPY.sentBy(file.uploadedBy),
-    formatDay(file.storedAt, { style: "data" }),
+    formatDay(file.storedAt),
   ].join(" · ");
 }
 

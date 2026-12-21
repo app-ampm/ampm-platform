@@ -37,7 +37,7 @@ describe("payments.format", () => {
   });
 
   it("formats the settled date, or marks a pending payment (direction-neutral)", () => {
-    expect(paymentPaidLabel("2026-11-08T10:00:00Z")).toMatch(/NOV 2026/);
+    expect(paymentPaidLabel("2026-11-08T10:00:00Z")).toMatch(/Nov 2026/);
     expect(paymentPaidLabel(null)).toBe("Pending");
   });
 });

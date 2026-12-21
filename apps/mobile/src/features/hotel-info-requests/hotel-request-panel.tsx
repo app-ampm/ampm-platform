@@ -51,7 +51,7 @@ interface BodyProps {
 function PanelBody({ history, current, detail, canUpdate }: BodyProps) {
   if (history.isPending) return <Skeleton className="h-24 w-full" testID="request-panel-loading" />;
   if (history.isError) {
-    return <QueryErrorState error={history.error} onRetry={history.refetch} blur={false} />;
+    return <QueryErrorState error={history.error} onRetry={history.refetch} />;
   }
   if (!current) {
     return (

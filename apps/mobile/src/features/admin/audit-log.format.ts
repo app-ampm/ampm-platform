@@ -50,7 +50,7 @@ export function auditActorLabel(actorType: AuditActorType): string {
   return ACTOR_LABEL[actorType];
 }
 
-// A moment in the device's time, uppercase like the mocks ("5 NOV 2026 · 18:02"): the shared formatter,
+// A moment in the device's time ("5 Nov 2026, 18:02"): the shared formatter,
 // re-exported so the audit screens import every one of their formatters from this one module.
 export { formatMoment };
 

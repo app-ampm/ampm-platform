@@ -63,7 +63,7 @@ export function DestinationHotelsScreen({
     >
       <Stack gap={4}>
         <SegmentedControl
-          variant="underline"
+          variant="tabs"
           options={TABS}
           value={tab}
           onChange={(next) => setTab(next === "hotels" ? "hotels" : "about")}

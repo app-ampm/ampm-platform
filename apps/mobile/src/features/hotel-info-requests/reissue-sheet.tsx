@@ -61,12 +61,12 @@ function ReissueConfirm({
   const to = request.recipientEmail;
   return (
     <Stack gap={4}>
-      <Callout kind="warning" title="The current link stops working" blur={false}>
+      <Callout kind="warning" title="The current link stops working">
         Every copy of it stops working at once, the ones the hotel forwarded to colleagues too. The
         draft is kept, and the new link is shown once.
       </Callout>
       {state.refused ? (
-        <Callout kind="danger" title={state.refused} blur={false} testID="reissue-refusal" />
+        <Callout kind="danger" title={state.refused} testID="reissue-refusal" />
       ) : null}
       <Toggle
         label="Email it"

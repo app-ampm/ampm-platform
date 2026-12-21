@@ -85,7 +85,7 @@ export function SaveButton({ hotel, primary = true }: SaveButtonProps) {
 
 /**
  * The same toggle as P4's heart over the photo, when the footer's gold action is the availability
- * check: a glass circle, peacock once the hotel is saved (D6 "♥ Saved"). On a result card (B12) pass
+ * check: a pearl circle, its heart filled once the hotel is saved. On a result card (B12) pass
  * `namedLabel` so the accessible name carries the hotel, since the list repeats the control (WCAG 2.4.4).
  */
 export function SaveHeartButton({
@@ -98,8 +98,9 @@ export function SaveHeartButton({
   const { isSaved, toggle, pending } = useShortlistToggle(hotel);
   return (
     <Button
-      variant={isSaved ? "highlight" : "glass"}
+      variant="paper"
       icon="heart"
+      iconFilled={isSaved}
       loading={pending}
       accessibilityLabel={savedLabel(isSaved, namedLabel ? hotel.name : undefined)}
       onPress={toggle}

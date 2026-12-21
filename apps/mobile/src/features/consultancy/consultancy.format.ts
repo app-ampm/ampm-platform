@@ -211,9 +211,9 @@ function budgetLabel(min: Money | null | undefined, max: Money | null | undefine
   return only ? show(only) : null;
 }
 
-/** An enquiry's stay as one data line: "12–14 FEB 2027 · 300 guests · 80 rooms · Flexible dates". */
+/** An enquiry's stay as one data line: "12–14 Feb 2027 · 300 guests · 80 rooms · Flexible dates". */
 export function enquiryFacts(enquiry: EnquiryFacts): string {
-  const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo, { style: "data" });
+  const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo);
   const parts = [stay, guestsLabel(enquiry.guestEstimate)];
   if (enquiry.roomsRequired) parts.push(`${enquiry.roomsRequired} rooms`);
   const budget = budgetLabel(enquiry.budgetMin, enquiry.budgetMax);
@@ -237,13 +237,12 @@ interface ProposalDates {
 }
 
 /**
- * A proposal's dates as one data line, "Shared 3 NOV 2026 · Valid until 20 NOV 2026", or null when
+ * A proposal's dates as one data line, "Shared 3 Nov 2026 · Valid until 20 Nov 2026", or null when
  * the proposal carries neither date.
  */
 export function proposalDates(proposal: ProposalDates): string | null {
   const parts: string[] = [];
-  if (proposal.sharedAt) parts.push(`Shared ${formatDay(proposal.sharedAt, { style: "data" })}`);
-  if (proposal.validUntil)
-    parts.push(`Valid until ${formatDay(proposal.validUntil, { style: "data" })}`);
+  if (proposal.sharedAt) parts.push(`Shared ${formatDay(proposal.sharedAt)}`);
+  if (proposal.validUntil) parts.push(`Valid until ${formatDay(proposal.validUntil)}`);
   return parts.length > 0 ? parts.join(" · ") : null;
 }

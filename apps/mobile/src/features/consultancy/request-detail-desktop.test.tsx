@@ -66,7 +66,7 @@ describe("RequestDetailScreen from 1024 (D8)", () => {
     await renderDetail(enquiryApi(LIST));
     const detail = await screen.findByTestId("request-detail-panel");
     expect(await within(detail).findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(within(detail).getByText("12–14 FEB 2027 · 300 guests · 80 rooms")).toBeOnTheScreen();
+    expect(within(detail).getByText("12–14 Feb 2027 · 300 guests · 80 rooms")).toBeOnTheScreen();
     expect(within(detail).getByLabelText("Your decision, current step")).toBeOnTheScreen();
     expect(within(detail).getByText("Sangeet, wedding, reception")).toBeOnTheScreen();
     expect(within(detail).getByRole("button", { name: "Add a note" })).toBeOnTheScreen();
@@ -120,14 +120,14 @@ describe("RequestDetailScreen from 1024 (D8)", () => {
     // detail then has its data at once, and only its key keeps the first one's note from following.
     await renderWithApi(<SelectionHarness startId={CLOSED_ENQUIRY_ID} />, api);
     const first = await screen.findByTestId("request-detail-panel");
-    expect(await within(first).findByText(/28 FEB – 2 MAR 2027/)).toBeOnTheScreen();
+    expect(await within(first).findByText(/28 Feb – 2 Mar 2027/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`request-card-${ENQUIRY_ID}`));
     expect(mockRouter.setParams).toHaveBeenCalledWith({ id: ENQUIRY_ID });
     await fireEvent.press(await screen.findByRole("button", { name: "Add a note" }));
     await fireEvent.changeText(await screen.findByLabelText("Your note"), "Half a thought");
     await fireEvent.press(screen.getByTestId(`request-card-${CLOSED_ENQUIRY_ID}`));
     const detail = await screen.findByTestId("request-detail-panel");
-    expect(await within(detail).findByText(/28 FEB – 2 MAR 2027/)).toBeOnTheScreen();
+    expect(await within(detail).findByText(/28 Feb – 2 Mar 2027/)).toBeOnTheScreen();
     expect(screen.getByTestId(`request-card-${CLOSED_ENQUIRY_ID}`)).toBeSelected();
     // The first request's unsent note does not follow into the second.
     expect(screen.queryByLabelText("Your note")).toBeNull();

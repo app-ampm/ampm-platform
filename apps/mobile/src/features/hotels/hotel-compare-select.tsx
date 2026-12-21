@@ -98,7 +98,7 @@ export function HotelCompareCheckbox({
       onCheckedChange={() => onToggle(hotelId)}
       disabled={!checked && selected.length >= HOTEL_COMPARE_MAX}
       testID={`compare-select-${hotelId}`}
-      className="border-t border-primary/16 py-3"
+      className="border-t border-subtle py-3"
     />
   );
 }
@@ -122,7 +122,7 @@ export function CompareBar({ count, opening = false, onCompare }: CompareBarProp
         : `${count} selected`;
   useAnnounce(atMax ? message : undefined, atMax, { web: true });
   return (
-    <Row gap={3} justify="between" align="center" className="border-t border-primary/16 pt-3">
+    <Row gap={3} justify="between" align="center" className="border-t border-subtle pt-3">
       <Text variant="caption" tone="muted" className="shrink" {...politeLiveRegion()}>
         {message}
       </Text>

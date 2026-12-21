@@ -19,11 +19,10 @@ export interface TextActionProps extends Omit<PressableProps, "children" | "styl
 }
 
 /**
- * The gold text action of a notice (Callout, Toast, OfflineBanner): Manrope 700 with an arrow, like the
- * standalone Link but for a callback. The target is 44px tall while the row only takes its line's
+ * The text action of a notice (Callout, Toast, OfflineBanner): Manrope 700 with an arrow in the accent
+ * of the card it sits on, like the standalone Link but for a callback. The target is 44px tall while the row only takes its line's
  * height (the negative margins), so a notice stays as compact as its text. Hover dims it on the web,
- * pressing dims it further, and keyboard focus shows the gold border and halo (the 1px stroke is
- * transparent until then, so focus never moves the text).
+ * pressing dims it further, and keyboard focus shows the ring.
  *
  *   <TextAction label="Retry now" onPress={retry} />
  */
@@ -43,7 +42,6 @@ export const TextAction: ForwardRefExoticComponent<
       onPress={onPress}
       className={cn(
         "-my-3 min-h-touch min-w-touch flex-row items-center gap-1 self-start rounded-full",
-        "border border-transparent",
         "web:transition-opacity web:duration-fast web:motion-reduce:transition-none",
         !disabled && "active:opacity-70 web:hover:opacity-80",
         focusRingStyles,
@@ -51,10 +49,10 @@ export const TextAction: ForwardRefExoticComponent<
       )}
       {...rest}
     >
-      <Text variant="label" weight="bold" tone={disabled ? "disabled" : "brand"}>
+      <Text variant="label" weight="bold" tone={disabled ? "disabled" : "accent"}>
         {label}
       </Text>
-      <Icon name="arrow-right" size="sm" tone={disabled ? "muted" : "brand"} />
+      <Icon name="arrow-right" size="sm" tone={disabled ? "muted" : "accent"} />
     </Pressable>
   );
 });

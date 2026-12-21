@@ -1,10 +1,8 @@
 import { View } from "react-native";
 
-import { colors, type ColorName } from "@ampm/tokens";
-
 import { cn } from "../../lib/cn";
-import { useTheme } from "../../theme/theme-provider";
-import { icons, type IconName } from "./icon.registry";
+import { IconGlyph } from "./icon-glyph";
+import type { IconName } from "./icon.registry";
 import type { IconSize, IconTone } from "./icon.types";
 
 export type { IconSize, IconTone } from "./icon.types";
@@ -13,39 +11,63 @@ export interface IconProps {
   readonly name: IconName;
   readonly size?: IconSize | undefined;
   readonly tone?: IconTone | undefined;
+  /** The outline filled in: a saved heart, a star that is on. */
+  readonly filled?: boolean | undefined;
   /** Spoken by screen readers; without it the icon is decorative and hidden from them. */
   readonly label?: string | undefined;
   readonly className?: string | undefined;
   readonly testID?: string | undefined;
 }
 
-const SIZES: Record<IconSize, number> = { sm: 16, md: 20, lg: 24, xl: 32 };
+const SIZES: Record<IconSize, number> = { xs: 14, sm: 16, md: 20, lg: 24, xl: 32 };
 
-const TONE_COLOR: Record<IconTone, ColorName> = {
-  primary: "primary",
-  body: "body",
-  muted: "muted",
-  brand: "brand",
-  highlight: "highlight",
-  onBrand: "brand-ink",
-  onHighlight: "highlight-ink",
-  success: "success",
-  warning: "warning",
-  danger: "danger",
-  info: "info",
+/** The colour is a class, so it follows the card the icon sits on (`on-paper`, `on-gold`…). */
+const TONE_CLASS: Record<IconTone, string> = {
+  primary: "text-primary",
+  body: "text-body",
+  muted: "text-muted",
+  accent: "text-accent",
+  alert: "text-alert",
+  highlight: "text-highlight",
+  onBrand: "text-brand-ink",
+  onHighlight: "text-highlight-ink",
+  onHighlightDeep: "text-highlight-deep-ink",
+  success: "text-primary",
+  warning: "text-alert",
+  danger: "text-alert",
+  info: "text-primary",
+  // The caller colours it with a class of its own (`className="text-waiting-ink"`).
+  inherit: "",
 };
 
 /**
- * The shared icon (Lucide through react-native-svg, identical on every platform). Colour comes from
- * the tokens for the current scheme, so an icon never carries a hex of its own: pearl, gold or peacock
- * (Peacock Night), or midnight on a gold or peacock fill.
+ * The colour class for the glyph: on native a View passes no colour down, so the drawing takes the class
+ * itself; on the web it is `currentColor` and inherits.
+ */
+function textColorOf(classes: string): string {
+  return classes
+    .split(" ")
+    .filter((name) => /(^|:)text-/.test(name))
+    .join(" ");
+}
+
+/**
+ * The shared icon (Lucide through react-native-svg, identical on every platform). Its colour is a token
+ * class rather than a value read in JavaScript, so on a paper card a pearl icon turns midnight by itself.
  *
  *   <Icon name="check-circle" tone="success" label="Verified" />
+ *   <Icon name="clock" tone="inherit" className="text-waiting-ink" />
  */
-export function Icon({ name, size = "md", tone = "primary", label, className, testID }: IconProps) {
-  const { resolved } = useTheme();
-  const Glyph = icons[name];
-  const pixels = SIZES[size];
+export function Icon({
+  name,
+  size = "md",
+  tone = "primary",
+  filled = false,
+  label,
+  className,
+  testID,
+}: IconProps) {
+  const color = cn(TONE_CLASS[tone], className);
   // Decorative: hidden on iOS and Android by the two native props, and on the web by aria-hidden,
   // the one react-native-web forwards (it would otherwise expose the bare svg).
   const accessibility = label
@@ -56,12 +78,8 @@ export function Icon({ name, size = "md", tone = "primary", label, className, te
         "aria-hidden": true,
       };
   return (
-    <View
-      className={cn("items-center justify-center", className)}
-      testID={testID}
-      {...accessibility}
-    >
-      <Glyph size={pixels} color={colors[TONE_COLOR[tone]][resolved]} strokeWidth={2} />
+    <View className={cn("items-center justify-center", color)} testID={testID} {...accessibility}>
+      <IconGlyph name={name} pixels={SIZES[size]} filled={filled} className={textColorOf(color)} />
     </View>
   );
 }

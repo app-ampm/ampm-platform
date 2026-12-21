@@ -1,8 +1,9 @@
-import { cn, fieldStyles, fieldTextStyles, textStyles } from "@ampm/ui/styles";
+import { cn, fieldStyles, fieldTextStyles } from "@ampm/ui/styles";
 
 import { fieldAria } from "./field-message";
 import { FieldShell } from "./field-shell";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 import { frameStateOf } from "./text-field";
 
 /** One choice of a select: what the form keeps, and what the person reads. */
@@ -84,12 +85,7 @@ export function SelectField({ label, className, ...control }: SelectFieldProps) 
     <FieldShell {...{ id, label, error, help, className }}>
       <div className={fieldStyles({ state: frameStateOf(error, isReadOnly) })}>
         <SelectControl {...control} />
-        <span
-          aria-hidden
-          className={cn(textStyles({ variant: "body", tone: "muted" }), "pointer-events-none")}
-        >
-          ▾
-        </span>
+        <SiteIcon name="chevron-down" className="pointer-events-none text-muted" />
       </div>
     </FieldShell>
   );

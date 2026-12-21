@@ -33,9 +33,11 @@ describe("field aria", () => {
 });
 
 describe("field message", () => {
-  it("announces an error in gold, named after its control", () => {
+  it("announces an error behind an icon, named after its control", () => {
     const html = markupOf(<FieldMessage id="email" error="Enter an email" help="Optional" />);
-    expect(html).toMatch(/^<p id="email-error" role="alert" class="[^"]*text-brand[^"]*">/);
+    expect(html).toMatch(
+      /^<p id="email-error" role="alert" class="[^"]*text-alert[^"]*"><svg aria-hidden="true"/,
+    );
     expect(html).not.toContain("Optional");
   });
 
@@ -55,13 +57,13 @@ describe("field shell", () => {
       </FieldShell>,
     );
     expect(html).toMatch(
-      /<label for="email" class="[^"]+">Email<span class="[^"]+"> · optional<\/span><\/label>/,
+      /<label for="email" class="[^"]+">Email<span class="[^"]+">, optional<\/span><\/label>/,
     );
   });
 });
 
 describe("text field", () => {
-  it("is a labelled pill input that passes the input's own attributes through", () => {
+  it("is a labelled input that passes the input's own attributes through", () => {
     const html = markupOf(
       <TextField
         id="name"
@@ -76,14 +78,14 @@ describe("text field", () => {
     expect(input).toContain('aria-required="true"');
     expect(input).toContain('autoComplete="name"');
     expect(input).toContain('value="Asha"');
-    expect(html).toContain("rounded-full");
+    expect(html).toContain("bg-field");
   });
 
-  it("turns the pill gold and keeps the value when the field has an error", () => {
+  it("takes the alert edge and keeps the value when the field has an error", () => {
     const html = markupOf(
       <TextField id="name" label="Full name" value="A" onChange={noop} error="Too short" />,
     );
-    expect(html).toContain("border-brand");
+    expect(html).toContain("border-alert");
     expect(tagsWith(html, "input", 'id="name"')[0]).toContain('aria-describedby="name-error"');
     expect(html).toContain('value="A"');
   });
@@ -111,7 +113,7 @@ describe("mobile field", () => {
 });
 
 describe("text area field", () => {
-  it("is a labelled multi-line field at radius 22 with its rows", () => {
+  it("is a labelled multi-line field with its rows", () => {
     const html = markupOf(
       <TextAreaField
         id="notes"
@@ -124,7 +126,7 @@ describe("text area field", () => {
     );
     expect(html).toMatch(/<label for="notes"[^>]*>Notes<\/label>/);
     expect(html).toMatch(/<textarea id="notes"[^>]*aria-describedby="notes-help"[^>]*rows="3"/);
-    expect(html).toContain("rounded-lg");
+    expect(html).toContain("bg-field");
     expect(html).toContain(">Hi</textarea>");
   });
 });

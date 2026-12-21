@@ -12,16 +12,14 @@ describe("card summary labels (B11)", () => {
     expect(cardFreshnessChip(summaryFixture())).toEqual({
       label: "Verified",
       tone: "success",
-      dot: true,
     });
     expect(cardFreshnessChip(summaryFixture({ ratesFreshness: "stale" }))).toEqual({
       label: "Stale",
       tone: "neutral",
-      dot: false,
     });
     expect(
       cardFreshnessChip(summaryFixture({ ratesFreshness: "on_request", priceRange: null })),
-    ).toEqual({ label: "On request", tone: "info", dot: false });
+    ).toEqual({ label: "On request", tone: "info" });
   });
 
   it("reads the price range as the two client amounts MoneyText takes, with a short unit", () => {

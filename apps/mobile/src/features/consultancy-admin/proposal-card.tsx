@@ -105,7 +105,7 @@ function LineRow({
   readonly total: ReactNode;
 }) {
   return (
-    <Row gap={3} align="start" className="border-t border-primary/16 py-3">
+    <Row gap={3} align="start" className="border-t border-subtle py-3">
       <Stack gap={1} className="flex-1">
         <Text weight="semibold" tone="primary">
           {line.description}
@@ -160,7 +160,7 @@ function ProposalInternal({ proposal }: { readonly proposal: HotelProposalIntern
         <FigureRow
           label="Margin"
           value={formatAmount(internalAmount(margin.minor, margin.currency))}
-          tone="brand"
+          tone="accent"
         />
       ) : null}
       <InternalLines lines={lines} />

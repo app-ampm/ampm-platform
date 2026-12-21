@@ -25,7 +25,7 @@ import { paymentPillLabel } from "./finance.format";
  */
 function PaymentLine({ payment }: { readonly payment: PaymentFinanceView }) {
   return (
-    <Stack gap={1} className="border-t border-primary/10 py-3" testID={`recent-${payment.id}`}>
+    <Stack gap={1} className="border-t border-subtle py-3" testID={`recent-${payment.id}`}>
       <Row gap={2} align="center" justify="between">
         <Text variant="bodySmall" weight="semibold" numberOfLines={1} className="min-w-0 flex-1">
           {payment.accountName}

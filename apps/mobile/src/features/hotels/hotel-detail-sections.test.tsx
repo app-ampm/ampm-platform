@@ -103,7 +103,7 @@ describe("HotelDetailScreen sections", () => {
     await renderDetail(detailFixture({ rates: rates("verified") }));
     await openTab("Rates");
     const chip = screen.getByLabelText("Verified on 2 Nov 2026 by AMPM");
-    expect(String(chip.props.className)).toContain("bg-success");
+    expect(String(chip.props.className)).toContain("bg-highlight-deep");
     expect(screen.getByText("Per plate, veg")).toBeOnTheScreen();
     expect(screen.getByText("₹3,200–3,800")).toBeOnTheScreen();
     expect(screen.getByText("per night · Breakfast for two")).toBeOnTheScreen();
@@ -128,7 +128,7 @@ describe("HotelDetailScreen sections", () => {
     expect(screen.getByText("Stale · per room / night")).toBeOnTheScreen();
     await openTab("Rates");
     const chip = screen.getByLabelText("Stale · checked 2 Nov 2026");
-    expect(String(chip.props.className)).toContain("bg-primary/8");
+    expect(String(chip.props.className)).toContain("bg-quiet");
     expect(screen.getAllByText("₹18,000–24,000")).toHaveLength(2);
   });
 

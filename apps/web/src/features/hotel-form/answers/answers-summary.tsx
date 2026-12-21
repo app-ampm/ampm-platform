@@ -54,7 +54,7 @@ function SectionBody({ answers }: { readonly answers: SectionAnswerLines }) {
     <div className="flex flex-col gap-4">
       {answers.lines.length > 0 ? <Lines lines={answers.lines} /> : null}
       {answers.groups.map((group) => (
-        <div key={group.key} className="flex flex-col gap-3 border-t border-primary/16 pt-4">
+        <div key={group.key} className="flex flex-col gap-3 border-t border-subtle pt-4">
           <h4 className={textStyles({ variant: "subheading", tone: "primary" })}>
             {group.heading}
           </h4>
@@ -69,7 +69,7 @@ function SectionBody({ answers }: { readonly answers: SectionAnswerLines }) {
 function SectionFiles({ lines }: { readonly lines: readonly AnswerLine[] }) {
   if (lines.length === 0) return null;
   return (
-    <div className="flex flex-col gap-3 border-t border-primary/16 pt-4">
+    <div className="flex flex-col gap-3 border-t border-subtle pt-4">
       <h4 className={textStyles({ variant: "subheading", tone: "primary" })}>
         {HOTEL_FORM_FILE_COPY.filesHeading}
       </h4>

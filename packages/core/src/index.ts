@@ -87,7 +87,7 @@ export type {
 } from "./hotel-row-match";
 
 export { clockTime, formatDay, formatDayRange, formatMoment, relativeDay } from "./dates";
-export type { DateFormatOptions, DateStyle, DayReading } from "./dates";
+export type { DateFormatOptions, DayReading } from "./dates";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";
 
 export {

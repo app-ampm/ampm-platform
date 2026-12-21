@@ -71,8 +71,7 @@ export const stories = defineStories({
   stories: [
     {
       name: "Tones",
-      description:
-        "Base glass; the icon carries the tone (peacock done, gold problems, pearl notes).",
+      description: "Paper; the icon carries the tone.",
       render: () => <ToastDemo demos={TONES} />,
     },
     { name: "Sticky and with action", render: () => <ToastDemo demos={BEHAVIOURS} /> },

@@ -1,5 +1,5 @@
 import { defineStories } from "../../stories/define";
-import { GlassPanel } from "../glass-panel";
+import { Card } from "../card";
 import { Row } from "../layout";
 import { Stat } from "./stat";
 
@@ -7,54 +7,43 @@ export const stories = defineStories({
   title: "Stat",
   stories: [
     {
-      name: "KPI (md, 44)",
+      name: "A count (md, 44)",
       render: () => (
-        <GlassPanel className="p-5">
+        <Card>
           <Stat label="Live weddings" value={18} caption="3 with functions this week" />
-        </GlassPanel>
+        </Card>
       ),
     },
     {
-      name: "Countdown in gold (lg, 64)",
+      name: "A countdown (lg, 64 and up)",
       render: () => (
-        <GlassPanel className="p-5">
-          <Stat label="Wedding" value={98} caption="days to go" tone="brand" size="lg" />
-        </GlassPanel>
+        <Card>
+          <Stat label="Wedding" value={98} caption="days to go" tone="accent" size="lg" />
+        </Card>
       ),
     },
     {
       name: "Days left meter",
       render: () => (
-        <GlassPanel recipe="peacock" className="p-5">
-          <Stat
-            label="Hotel discovery"
-            value={18}
-            caption="days left · until 5 Dec"
-            size="lg"
-            detailTone="body"
-          />
-        </GlassPanel>
+        <Card tone="peacock">
+          <Stat label="Hotel discovery" value={18} caption="days left, until 5 Dec" size="lg" />
+        </Card>
       ),
     },
     {
-      name: "Needs you: on gold glass",
+      name: "Needs you: on gold",
       render: () => (
-        <GlassPanel recipe="gold" className="p-5">
-          <Stat
-            label="Availability requests"
-            value={7}
-            caption="2 past response time"
-            detailTone="brand"
-          />
-        </GlassPanel>
+        <Card tone="gold">
+          <Stat label="Availability requests" value={7} caption="2 past response time" />
+        </Card>
       ),
     },
     {
       name: "Done total in peacock, centred",
       render: () => (
-        <GlassPanel className="p-5">
+        <Card>
           <Stat label="Readiness" value="10 / 10" caption="ready" tone="highlight" align="center" />
-        </GlassPanel>
+        </Card>
       ),
     },
     {

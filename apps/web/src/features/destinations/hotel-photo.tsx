@@ -23,7 +23,7 @@ export function HotelPhoto({ url, label, tone, className }: HotelPhotoProps) {
       src={url}
       alt={label}
       loading="lazy"
-      className={cn("rounded-lg border border-primary/16 object-cover md:rounded-xl", className)}
+      className={cn("rounded-lg border border-subtle object-cover md:rounded-xl", className)}
     />
   );
 }

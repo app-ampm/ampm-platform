@@ -135,17 +135,17 @@ function SavedFacts({ hotel }: { readonly hotel: HotelView }) {
         </Fact>
       ) : null}
       <Fact label="Rates">
-        <StatusChip label={chip.label} tone={chip.tone} dot={chip.dot} size="sm" />
+        <StatusChip label={chip.label} tone={chip.tone} size="sm" />
       </Fact>
     </View>
   );
 }
 
-/** One fact row: D7's 11px tracked label at the left, the value after it, a hairline above. */
+/** One fact row: the small label at the left, the value after it, a hairline above. */
 function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
-    <Row gap={3} align="center" className="border-t border-primary/10 py-2.5">
-      <Text variant="caption" tone="muted" className="w-24 uppercase tracking-label">
+    <Row gap={3} align="center" className="border-t border-subtle py-2.5">
+      <Text variant="caption" tone="muted" className="w-24">
         {label}
       </Text>
       <View className="min-w-0 flex-1 items-start">{children}</View>

@@ -22,7 +22,7 @@ describe("audit-log.format", () => {
   });
 
   it("formats a moment and leaves a bad date untouched", () => {
-    expect(formatMoment(auditEventFixture().occurredAt)).toMatch(/·/);
+    expect(formatMoment(auditEventFixture().occurredAt)).toMatch(/^5 Nov 2026, \d\d:\d\d$/);
     expect(formatMoment("not-a-date")).toBe("not-a-date");
   });
 });

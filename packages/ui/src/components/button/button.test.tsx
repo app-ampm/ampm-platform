@@ -6,28 +6,31 @@ import { Button } from "./button";
 import { buttonLabelStyles, buttonStyles, type ButtonVariant } from "./button.styles";
 
 const FILL: Record<ButtonVariant, readonly string[]> = {
-  primary: ["bg-brand", "border-transparent", "active:bg-brand/85", "web:hover:bg-brand/85"],
-  secondary: ["border-primary/40", "bg-transparent", "web:hover:bg-primary/8"],
-  highlight: ["bg-highlight", "border-transparent", "active:bg-highlight/85"],
-  glass: ["bg-surface/50", "border-primary/16", "web:shadow-rim"],
+  primary: ["bg-brand", "active:bg-brand/85", "web:hover:bg-brand/90"],
+  secondary: ["border-strong", "bg-transparent", "web:hover:bg-primary/8"],
+  highlight: ["bg-highlight-deep", "active:bg-highlight-deep/85"],
+  night: ["on-night", "bg-surface-elevated", "web:hover:bg-surface-inset"],
+  paper: ["on-paper", "bg-surface"],
   ghost: ["bg-transparent", "border-transparent", "web:hover:bg-primary/8"],
-  destructive: ["border-brand/50", "bg-transparent", "web:hover:bg-brand/8"],
+  destructive: ["border-alert", "bg-transparent", "web:hover:bg-alert/8"],
 };
 
 const INK: Record<ButtonVariant, string> = {
   primary: "text-brand-ink",
   secondary: "text-primary",
-  highlight: "text-highlight-ink",
-  glass: "text-primary",
+  highlight: "text-highlight-deep-ink",
+  night: "text-primary",
+  paper: "text-primary",
   ghost: "text-primary",
-  destructive: "text-brand",
+  destructive: "text-alert",
 };
 
 const variantNames: readonly ButtonVariant[] = [
   "primary",
   "secondary",
   "highlight",
-  "glass",
+  "night",
+  "paper",
   "ghost",
   "destructive",
 ];
@@ -54,7 +57,7 @@ describe("Button", () => {
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
     expect(button.props.className).toContain("border-dashed");
-    expect(screen.getByText("Unavailable").props.className).toContain("text-primary/45");
+    expect(screen.getByText("Unavailable").props.className).toContain("text-muted");
   });
 
   it("shows a spinner, keeps the label and announces busy while loading", async () => {
@@ -85,28 +88,29 @@ describe("Button", () => {
     expect(screen.queryByTestId("button-spinner")).toBeNull();
   });
 
-  it("draws an icon-only button as a 44px circle named by its label", async () => {
+  it("draws an icon-only button as a circle named by its label", async () => {
     await renderWithProviders(
       <Button
-        variant="glass"
+        variant="night"
         icon="heart"
         accessibilityLabel="Save hotel"
         onPress={() => undefined}
       />,
     );
     const button = screen.getByRole("button", { name: "Save hotel" });
-    for (const name of ["h-touch", "w-touch", "px-0", "rounded-full"])
+    for (const name of ["h-13", "w-13", "px-0", "rounded-full"])
       expect(button.props.className).toContain(name);
-    expect(buttonStyles({ size: "lg", iconOnly: true })).toContain("h-12 w-12");
+    expect(buttonStyles({ size: "sm", iconOnly: true })).toContain("h-touch w-touch");
+    expect(buttonStyles({ size: "lg", iconOnly: true })).toContain("h-14 w-14");
   });
 
-  it("keeps the 44px minimum in every size and pads like the mocks", () => {
-    expect(buttonStyles({ size: "sm" })).toContain("min-h-touch px-5");
-    expect(buttonStyles({ size: "md" })).toContain("min-h-touch px-6");
-    expect(buttonStyles({ size: "lg" })).toContain("min-h-12 px-7");
+  it("is 44, 52 or 56 tall", () => {
+    expect(buttonStyles({ size: "sm" })).toContain("min-h-touch px-4.5");
+    expect(buttonStyles({ size: "md" })).toContain("min-h-13 px-5");
+    expect(buttonStyles({ size: "lg" })).toContain("min-h-14 px-7");
   });
 
-  it("maps every variant to its Peacock Night fill as a pill with a focus halo", () => {
+  it("maps every variant to its fill as a pill with a focus ring", () => {
     for (const variant of variantNames) {
       const classes = buttonStyles({ variant });
       expect(classes).toContain("rounded-full");
@@ -119,28 +123,27 @@ describe("Button", () => {
     for (const variant of variantNames) {
       const classes = buttonStyles({ variant, disabled: true }).split(" ");
       expect(classes).toEqual(
-        expect.arrayContaining(["border-dashed", "border-primary/26", "bg-transparent"]),
+        expect.arrayContaining(["border-dashed", "border-field-edge", "bg-transparent"]),
       );
       expect(classes.filter((name) => name.includes("hover:bg-"))).toEqual([]);
       expect(classes).not.toContain("bg-brand");
-      expect(classes).not.toContain("web:shadow-rim");
     }
   });
 
-  it("sets the label in Manrope 700 in the variant's ink at 13, 15 or 16", async () => {
+  it("sets the label in Manrope 700 in the variant's ink at 15, 16 or 17", async () => {
     for (const variant of variantNames) {
       const label = buttonLabelStyles({ variant });
       expect(label).toContain(INK[variant]);
       expect(label).toContain("font-sans-bold");
     }
-    expect(buttonLabelStyles({ size: "sm" })).toContain("text-sm");
+    expect(buttonLabelStyles({ size: "sm" })).toContain("text-md");
     expect(buttonLabelStyles({ size: "md" })).toContain("text-base");
     expect(buttonLabelStyles({ size: "lg" })).toContain("text-lg");
-    expect(buttonLabelStyles({ disabled: true })).toContain("text-primary/45");
+    expect(buttonLabelStyles({ disabled: true })).toContain("text-muted");
 
     await renderWithProviders(<Button variant="highlight">Approve version 3</Button>);
     const label = screen.getByText("Approve version 3");
-    expect(label.props.className).toContain("text-highlight-ink");
+    expect(label.props.className).toContain("text-highlight-deep-ink");
     expect(label.props.className).toContain("font-sans-bold");
     expect(label.props.accessibilityRole).toBeUndefined();
   });

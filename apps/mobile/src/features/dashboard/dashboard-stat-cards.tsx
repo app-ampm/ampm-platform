@@ -26,7 +26,7 @@ export function DashboardStatCards({
         return (
           <Card
             key={card.key}
-            tone={isGold ? "gold" : "glass"}
+            tone={isGold ? "gold" : "night"}
             onPress={() => router.push(card.href)}
             accessibilityLabel={`${card.label}: ${card.value}, ${card.caption}. Open the list`}
             testID={`dashboard-card-${card.key}`}
@@ -35,7 +35,7 @@ export function DashboardStatCards({
               label={card.label}
               value={card.value}
               caption={card.caption}
-              detailTone={isGold ? "brand" : "muted"}
+              detailTone={isGold ? "body" : "muted"}
             />
           </Card>
         );

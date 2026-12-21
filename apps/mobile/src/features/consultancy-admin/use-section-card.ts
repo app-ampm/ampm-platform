@@ -6,7 +6,7 @@ import { BARE_CARD, useInDetailPanel } from "../consultancy/enquiry-surface";
 export const PANE_FRAME = "flex-1 gap-4 px-7 py-6 md:rounded-2xl";
 
 export interface SectionCardLook {
-  readonly tone: Extract<CardTone, "glass" | "flat">;
+  readonly tone: Extract<CardTone, "night" | "flat">;
   readonly className: string;
 }
 
@@ -20,7 +20,7 @@ export function useSectionCard(): SectionCardLook {
   const inPanel = useInDetailPanel();
   return inPanel
     ? { tone: "flat", className: "px-5 py-4.5" }
-    : { tone: "glass", className: "md:p-7" };
+    : { tone: "night", className: "md:p-7" };
 }
 
 /**
@@ -31,5 +31,5 @@ export function useFrameCard(): SectionCardLook {
   const inPanel = useInDetailPanel();
   return inPanel
     ? { tone: "flat", className: `${BARE_CARD} p-0` }
-    : { tone: "glass", className: "md:p-7" };
+    : { tone: "night", className: "md:p-7" };
 }

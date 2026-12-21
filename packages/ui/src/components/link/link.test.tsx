@@ -39,14 +39,14 @@ describe("Link", () => {
     openURL.mockRestore();
   });
 
-  it("sets a standalone link in gold Manrope 700 on a 44px target, without adding an arrow", async () => {
+  it("sets a standalone link in bold in the accent on a 44px target, without adding an arrow", async () => {
     await renderWithProviders(
       <Link href="/sign-in" variant="standalone">
         Sign in →
       </Link>,
     );
     const label = screen.getByText("Sign in →");
-    expect(label.props.className).toContain("text-brand");
+    expect(label.props.className).toContain("text-accent");
     expect(label.props.className).toContain("font-sans-bold");
     expect(screen.getByRole("link", { name: "Sign in →" }).props.className).toContain(
       "min-h-touch",
@@ -58,10 +58,10 @@ describe("Link", () => {
     await renderWithProviders(<Link href="/privacy">privacy notice</Link>);
     const label = screen.getByText("privacy notice");
     expect(label.props.className).toContain("underline");
-    expect(label.props.className).toContain("text-brand");
+    expect(label.props.className).toContain("text-accent");
   });
 
-  it("draws nav links in pearl 80% that turn gold on hover, with the focus halo", async () => {
+  it("draws nav links as plain bold text that takes the accent on hover, with the focus ring", async () => {
     await renderWithProviders(
       <Link href="/how-it-works" variant="nav">
         How it works
@@ -69,22 +69,22 @@ describe("Link", () => {
     );
     const label = screen.getByText("How it works").props.className;
     expect(label).toContain("text-body");
-    expect(label).toContain("web:hover:text-brand");
-    expect(label).toContain("web:group-hover:text-brand");
-    expect(label).not.toContain("font-sans-bold");
+    expect(label).toContain("web:hover:text-accent");
+    expect(label).toContain("web:group-hover:text-accent");
+    expect(label).toContain("font-sans-bold");
     const box = screen.getByRole("link", { name: "How it works" }).props.className;
     for (const name of ["group", "min-h-touch", "web:focus-visible:shadow-halo"])
       expect(box).toContain(name);
   });
 
-  it("lets a quieter tone through and still turns it gold on hover", () => {
+  it("lets a quieter tone through and still takes the accent on hover", () => {
     const muted = linkLabelStyles({ variant: "standalone", tone: "muted" });
     expect(muted).toContain("text-muted");
-    expect(muted).toContain("web:hover:text-brand");
-    expect(linkLabelStyles({ variant: "standalone" })).not.toContain("hover:text-brand");
+    expect(muted).toContain("web:hover:text-accent");
+    expect(linkLabelStyles({ variant: "standalone" })).not.toContain("hover:text-accent");
   });
 
-  it("keeps Gilda Display at its single weight", () => {
+  it("keeps the display face at its single weight", () => {
     const heading = linkLabelStyles({ variant: "standalone", textVariant: "heading" });
     expect(heading).toContain("font-display");
     expect(heading).not.toContain("font-sans-bold");
@@ -134,8 +134,8 @@ describe("Link", () => {
     expect(link).toHaveProp("nativeID", "all-hotels");
   });
 
-  // Navigation marks the page on screen in words as well as in gold (never colour alone).
-  it("marks the current nav link: gold, selected, and the current page on the web", async () => {
+  // Navigation marks the page on screen in words as well as in colour (never colour alone).
+  it("marks the current nav link: the accent, selected, and the current page on the web", async () => {
     await renderWithProviders(
       <>
         <Link href="/hotels" variant="nav" current>
@@ -149,7 +149,7 @@ describe("Link", () => {
     const current = screen.getByRole("link", { name: "Hotels" });
     expect(current).toBeSelected();
     expect(current).toHaveProp("aria-current", "page");
-    expect(classes(screen.getByText("Hotels").props.className)).toContain("text-brand");
+    expect(classes(screen.getByText("Hotels").props.className)).toContain("text-accent");
     const other = screen.getByRole("link", { name: "Leads" });
     expect(other).not.toBeSelected();
     expect(other).not.toHaveProp("aria-current");

@@ -42,7 +42,7 @@ export function formatMoney(
 
 /**
  * A client-facing amount in Manrope 600 with tabular figures and Indian grouping (`₹46,80,000`), or
- * an indicative range (`₹16,000–24,000`). Values are pearl 100%; the `data` variant (13) by default,
+ * an indicative range (`₹16,000–24,000`). The `data` variant (14) by default,
  * any Text variant for bigger figures. A figure is read as text, never as a heading, whatever its
  * size (the title and display variants would otherwise be headers, an <h1> on the web). It never
  * receives an internal amount: cost, margin and vendor prices stay on staff screens, inside

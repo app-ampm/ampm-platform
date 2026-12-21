@@ -10,6 +10,7 @@ import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
 import { fieldStyles, type FieldState, type InputSize } from "../input/input.styles";
 import { Sheet } from "../sheet";
 import { Text } from "../text";
+import { OptionRow } from "./option-row";
 
 export interface SelectOption<T extends string> {
   readonly value: T;
@@ -27,7 +28,7 @@ export interface SelectProps<T extends string> {
   readonly onChange: (value: T) => void;
   readonly placeholder?: string | undefined;
   readonly helpText?: string | undefined;
-  /** Shown instead of the help text in gold; marks the field invalid and is announced. */
+  /** Shown instead of the help text, behind an icon; marks the field invalid and is announced. */
   readonly errorText?: string | undefined;
   readonly required?: boolean | undefined;
   readonly disabled?: boolean | undefined;
@@ -90,59 +91,14 @@ function SelectTrigger(props: SelectTriggerProps) {
       {props.leadingIcon ? <Icon name={props.leadingIcon} tone="muted" /> : null}
       <Text
         variant="body"
-        tone={disabled ? "disabled" : hasValue ? "body" : "muted"}
+        weight={hasValue ? "semibold" : "medium"}
+        tone={hasValue && !disabled ? "primary" : "muted"}
         numberOfLines={1}
         className="flex-1"
       >
         {text}
       </Text>
       <Icon name="chevron-down" tone="muted" />
-    </Pressable>
-  );
-}
-
-const OPTION_ROW = "min-h-touch flex-row items-center gap-3 rounded-2xl border px-4 py-3";
-
-/** One option row in the sheet: a radio, the selected one in peacock with a check. */
-function SelectOptionRow<T extends string>({
-  option,
-  selected,
-  onPress,
-  testID,
-}: {
-  readonly option: SelectOption<T>;
-  readonly selected: boolean;
-  readonly onPress: () => void;
-  readonly testID: string | undefined;
-}) {
-  const disabled = option.disabled === true;
-  return (
-    <Pressable
-      onPress={disabled ? undefined : onPress}
-      disabled={disabled}
-      accessibilityRole="radio"
-      // react-native-web drops accessibilityState, so the selected state is also aria-checked.
-      accessibilityState={{ checked: selected, disabled }}
-      aria-checked={selected}
-      accessibilityLabel={option.label}
-      testID={testID}
-      className={cn(
-        OPTION_ROW,
-        selected ? "border-highlight/70 bg-highlight/30" : "border-primary/16",
-        disabled && "opacity-45",
-      )}
-    >
-      <View className="flex-1">
-        <Text variant="body" tone="body" numberOfLines={1}>
-          {option.label}
-        </Text>
-        {option.description ? (
-          <Text variant="bodySmall" tone="muted" numberOfLines={2}>
-            {option.description}
-          </Text>
-        ) : null}
-      </View>
-      {selected ? <Icon name="check-circle" tone="highlight" /> : null}
     </Pressable>
   );
 }
@@ -173,9 +129,11 @@ function SelectOptions<T extends string>({
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={title} className="gap-2">
       {shown.map((option) => (
-        <SelectOptionRow
+        <OptionRow
           key={option.value}
-          option={option}
+          label={option.label}
+          description={option.description}
+          disabled={option.disabled}
           selected={option.value === value}
           onPress={() => onChoose(option.value)}
           testID={testID ? `${testID}-option-${option.value}` : undefined}
@@ -252,8 +210,7 @@ function SelectSheet<T extends string>(props: SelectSheetProps<T>) {
 /**
  * A single-value select: a labelled field trigger (the chosen option or the placeholder, with a
  * chevron) that opens a sheet of options as a radio group, optionally filtered by a search box. It
- * shares the Input field frame — the focus halo, the gold error stroke, the dashed disabled stroke —
- * and takes its label, help and error exactly like Input, so it drops in beside the other form fields.
+ * shares the Input field frame (the focus ring, the alert edge, the dashed disabled edge) and takes its label, help and error exactly like Input, so it drops in beside the other form fields.
  * For a small fixed set shown inline, reach for a segmented control or chips instead. Strings are props.
  *
  *   <Select label="Destination" value={id} options={options} onChange={setId} errorText={error} />

@@ -133,7 +133,7 @@ describe("a new version refused because its document changed meanwhile", () => {
       "conflict",
       "A newer version of this document was filed since; reload and try again",
       [newer],
-      "Version 3 · PDF · 2.4 MB · 12 NOV 2026",
+      "Version 3 · PDF · 2.4 MB · 12 Nov 2026",
     ],
     ["the document was removed", 404, "not_found", "No such document", [], "No documents yet"],
   ])(

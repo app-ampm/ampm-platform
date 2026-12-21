@@ -7,8 +7,8 @@ import { variants, type VariantProps } from "../../lib/variants";
 export const screenHeaderStyles = variants("flex flex-col gap-4", {
   variants: {
     size: { title: "", display: "md:gap-6", hero: "md:gap-6" },
-    // T3: a record's header on its own glass panel, 24 by 28 inside on a desktop.
-    variant: { plain: "", panel: "rounded-xl p-5 lg:px-7 lg:py-6" },
+    // A record's header on a card of its own.
+    variant: { plain: "", panel: "p-5 md:p-5 lg:px-7 lg:py-6" },
   },
   defaultVariants: { size: "title", variant: "plain" },
 });
@@ -16,7 +16,7 @@ export const screenHeaderStyles = variants("flex flex-col gap-4", {
 export type ScreenHeaderStyleProps = VariantProps<typeof screenHeaderStyles>;
 /** title: Gilda 36, 44 from 1024 · display: Gilda 64 for wide desktop pages · hero: 44, 64 from 1024, 88 from 1280. */
 export type ScreenHeaderSize = NonNullable<ScreenHeaderStyleProps["size"]>;
-/** plain (default): on the canvas · panel: on its own glass panel, a record's header (T3). */
+/** plain (default): on the canvas · panel: on a card of its own, a record's header (T3). */
 export type ScreenHeaderVariant = NonNullable<ScreenHeaderStyleProps["variant"]>;
 
 /**

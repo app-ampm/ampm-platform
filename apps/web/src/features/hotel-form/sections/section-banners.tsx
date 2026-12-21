@@ -15,7 +15,6 @@ import {
   buttonStyles,
   calloutStyles,
   cn,
-  glassStyles,
   linkLabelStyles,
   linkStyles,
   textStyles,
@@ -119,7 +118,7 @@ function AlertCallout({
     <section
       role="alert"
       aria-labelledby={id}
-      className={cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col gap-3")}
+      className={cn(calloutStyles({ look: "needs" }), "flex-col gap-3")}
     >
       <h2
         id={id}
@@ -145,7 +144,7 @@ export function UnreadableBanner() {
     <section
       role="status"
       aria-labelledby="hf-unreadable-heading"
-      className={cn(glassStyles({ recipe: "gold", blur: false }), calloutStyles, "flex-col gap-3")}
+      className={cn(calloutStyles({ look: "needs" }), "flex-col gap-3")}
     >
       <h2 id="hf-unreadable-heading" className={textStyles({ variant: "label", tone: "primary" })}>
         {COPY.unreadable.heading}
@@ -241,11 +240,7 @@ export function LockedBanner({ refused, request }: LockedBannerProps) {
   return (
     <section
       aria-labelledby="hf-locked-heading"
-      className={cn(
-        glassStyles({ recipe: "peacock", blur: false }),
-        calloutStyles,
-        "flex-col gap-3",
-      )}
+      className={cn(calloutStyles({ look: "good" }), "flex-col gap-3")}
     >
       <h2
         id={LOCKED_HEADING_ID}

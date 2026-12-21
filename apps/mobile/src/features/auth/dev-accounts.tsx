@@ -137,7 +137,7 @@ export function DevAccounts(props: DevAccountsProps) {
           </Text>
         </Stack>
         {props.errorText ? (
-          <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+          <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
             {props.errorText}
           </Text>
         ) : null}

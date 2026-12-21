@@ -43,7 +43,7 @@ function AccountEnquiryRow({
     <ListItem
       title={title}
       subtitle={subtitle}
-      meta={formatDayRange(enquiry.dateFrom, enquiry.dateTo, { style: "data" })}
+      meta={formatDayRange(enquiry.dateFrom, enquiry.dateTo)}
       trailing={
         <Stack gap={1} align="end">
           <StatusChip label={badge.label} tone={badge.tone} size="sm" />

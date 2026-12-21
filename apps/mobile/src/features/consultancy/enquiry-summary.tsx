@@ -27,7 +27,7 @@ export function EnquirySummary({
   return (
     <Card
       padding={inPanel ? "none" : "lg"}
-      tone={inPanel ? "flat" : "glass"}
+      tone={inPanel ? "flat" : "night"}
       className={inPanel ? BARE_CARD : undefined}
       testID={inPanel ? undefined : "enquiry-summary"}
     >
@@ -35,7 +35,7 @@ export function EnquirySummary({
         {inPanel ? (
           <EnquiryHead enquiry={enquiry} />
         ) : (
-          <Text variant="data" tone="muted" className="uppercase">
+          <Text variant="data" tone="muted">
             {enquiryFacts(enquiry)}
           </Text>
         )}

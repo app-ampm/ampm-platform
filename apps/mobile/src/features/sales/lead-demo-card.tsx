@@ -32,9 +32,7 @@ function stageOf(lead: LeadView, demo: LeadDemoView | null): DemoStage | undefin
 
 /** The demo's mobile and its last sign-in, once there is a demo. */
 function DemoFacts({ demo, labelTone }: { demo: LeadDemoView; labelTone: "muted" | "body" }) {
-  const lastSignIn = demo.lastSignInAt
-    ? formatDay(demo.lastSignInAt, { style: "data" })
-    : "Not yet";
+  const lastSignIn = demo.lastSignInAt ? formatDay(demo.lastSignInAt) : "Not yet";
   return (
     <>
       <LeadFactRow label="Demo mobile" value={demo.phone} isData labelTone={labelTone} />
@@ -74,7 +72,7 @@ export function LeadDemoCard({ lead }: { readonly lead: LeadView }) {
   const isGold = stage !== undefined && demo?.status !== "revoked";
   const labelTone = isGold ? "body" : "muted";
   return (
-    <Card tone={isGold ? "gold" : "glass"} className="md:p-6" testID="lead-demo">
+    <Card tone={isGold ? "gold" : "night"} className="md:p-6" testID="lead-demo">
       <Stack gap={3.5}>
         <Row gap={2} justify="between">
           <Text variant="subheading" className="flex-1">

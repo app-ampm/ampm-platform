@@ -88,7 +88,7 @@ function ReadyForm({
       </Text>
       {failure ? (
         // Danger announces itself as an alert when it appears.
-        <Callout kind="danger" blur={false} title={FAILURE_COPY[failure].title}>
+        <Callout kind="danger" title={FAILURE_COPY[failure].title}>
           {FAILURE_COPY[failure].body}
         </Callout>
       ) : null}
@@ -112,7 +112,7 @@ function OutcomeNotice({
   const onPress = kind === "activated" ? activation.continueToApp : activation.goToSignIn;
   return (
     <Stack gap={4}>
-      <Callout kind={copy.kind} blur={false} title={copy.title} testID="activation-outcome">
+      <Callout kind={copy.kind} title={copy.title} testID="activation-outcome">
         {copy.body}
       </Callout>
       <Button fullWidth size="lg" onPress={onPress}>

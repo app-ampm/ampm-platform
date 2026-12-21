@@ -14,7 +14,7 @@ export interface ConfirmSheetProps {
   readonly confirmLabel: string;
   /** The dismiss label; defaults to `uiCopy.cancel`. */
   readonly cancelLabel?: string | undefined;
-  /** A gold-outline confirm (never red) for a destructive step; peacock for a positive one. */
+  /** An outlined confirm in the alert colour for a destructive step; deep peacock for a positive one. */
   readonly destructive?: boolean | undefined;
   readonly loading?: boolean | undefined;
   readonly onConfirm: () => void;
@@ -57,10 +57,8 @@ function ConfirmActions({
 }
 
 /**
- * A confirmation on the Peacock Night bottom sheet: the action, then Cancel. Used to confirm a step that
- * is consequential or hard to reverse — disabling an account, resetting an authenticator, closing or
- * merging a lead. (A centred desktop dialog is a later H1.0 primitive; the sheet is the cross-platform
- * confirm we have today.)
+ * A confirmation on a sheet: the action, then Cancel. Used to confirm a step that is consequential or
+ * hard to reverse: disabling an account, resetting an authenticator, closing or merging a lead.
  *
  *   <ConfirmSheet open={open} onClose={close} title="Disable Eva?" description="…" confirmLabel="Disable" destructive onConfirm={disable} />
  *   <ConfirmSheet … confirmLabel="Revoke" destructive onConfirm={revoke}><Input label="Reason" … /></ConfirmSheet>

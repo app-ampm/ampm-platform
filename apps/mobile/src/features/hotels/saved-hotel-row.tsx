@@ -26,7 +26,7 @@ export interface SavedHotelRowProps {
 export function SavedHotelRow({ item, onOpen, onEditNote }: SavedHotelRowProps) {
   const removal = useSavedHotelRemoval(item);
   return (
-    <Stack gap={1} className="border-t border-primary/16">
+    <Stack gap={1} className="border-t border-subtle">
       <Row gap={1} align="center">
         <SavedRowLink item={item} onOpen={() => onOpen(item.hotel.id)} />
         <SavedHotelActions
@@ -86,7 +86,7 @@ function SavedRowLink({ item, onOpen }: SavedRowLinkProps) {
           </Text>
         </Row>
         <Text variant="data" tone="muted" numberOfLines={1}>
-          {`Saved ${formatDay(item.savedAt, { style: "data" })}`}
+          {`Saved ${formatDay(item.savedAt)}`}
         </Text>
       </View>
     </Pressable>

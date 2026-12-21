@@ -21,6 +21,7 @@ function ToggleRow() {
       {FILTERS.map((label) => (
         <FilterChip
           key={label}
+          kind="filter"
           label={label}
           selected={on.has(label)}
           onPress={() => toggle(label)}
@@ -35,8 +36,19 @@ export const stories = defineStories({
   stories: [
     {
       name: "Search filters",
-      description: "Pearl 30% outline; selected is peacock with a midnight label. Tap to toggle.",
+      description: "Several can be on: peacock with a tick. Tap to toggle.",
       render: () => <ToggleRow />,
+    },
+    {
+      name: "Views of a list",
+      description: "One at a time: the view on is filled with pearl, midnight on paper.",
+      render: () => (
+        <Row gap={2} wrap>
+          <FilterChip label="All" count={214} selected />
+          <FilterChip label="Old rates" count={27} />
+          <FilterChip label="No photos" count={8} />
+        </Row>
+      ),
     },
     {
       name: "States",

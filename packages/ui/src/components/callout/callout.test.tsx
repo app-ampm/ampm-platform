@@ -1,12 +1,10 @@
 import { Platform, type ViewStyle } from "react-native";
 
-import { colors } from "@ampm/tokens";
-
 import { uiCopy } from "../../copy";
 import { spyOnAnnounce } from "../../test/announce";
-import { fireEvent, renderWithProviders, screen } from "../../test/render";
-import { glassRecipes, type GlassRecipeName } from "../glass-panel";
+import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Callout, calloutKinds, type CalloutKind } from "./callout";
+import { calloutStyles, type CalloutLook } from "./callout.styles";
 
 const DISPLAY_NONE: ViewStyle = { display: "none" };
 
@@ -23,18 +21,18 @@ const KINDS: readonly CalloutKind[] = [
   "danger",
 ];
 
-/** Which glass each kind wears (docs/design/peacock-night.md §6, Callout). */
-const RECIPE: Record<CalloutKind, GlassRecipeName> = {
-  indicative: "base",
-  info: "base",
-  requested: "gold",
-  "awaiting-confirmation": "gold",
-  warning: "gold",
-  danger: "gold",
-  verified: "peacock",
-  success: "peacock",
-  offline: "peacock",
-  "pending-sync": "peacock",
+/** Which look each kind wears: quiet, waiting on someone else, needs you, or good and safe. */
+const LOOK: Record<CalloutKind, CalloutLook> = {
+  indicative: "note",
+  info: "note",
+  requested: "waiting",
+  "awaiting-confirmation": "waiting",
+  warning: "needs",
+  danger: "needs",
+  verified: "good",
+  success: "good",
+  offline: "good",
+  "pending-sync": "good",
 };
 
 describe("Callout", () => {
@@ -47,35 +45,27 @@ describe("Callout", () => {
     expect(screen.getByText(uiCopy.callout[kind])).toBeOnTheScreen();
   });
 
-  it.each(KINDS)("draws the %s kind on its glass", async (kind) => {
-    const recipe = glassRecipes[RECIPE[kind]];
-    expect(calloutKinds[kind].recipe).toBe(RECIPE[kind]);
+  it.each(KINDS)("draws the %s kind in its look", async (kind) => {
+    expect(calloutKinds[kind].look).toBe(LOOK[kind]);
     await renderWithProviders(<Callout kind={kind} testID="callout" />);
-    expect(screen.getByTestId("callout").props.className).toContain(recipe.stroke);
-    expect(screen.getByTestId("callout").props.className).toContain("rounded-lg");
-    expect(JSON.stringify(screen.toJSON())).toContain(recipe.fill);
-  });
-
-  it("puts a gold icon on gold glass and a pearl one elsewhere", async () => {
-    await renderWithProviders(<Callout kind="awaiting-confirmation">Body</Callout>);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.brand.light}"`);
-    await renderWithProviders(<Callout kind="verified">Body</Callout>);
-    expect(JSON.stringify(screen.toJSON())).toContain(`"stroke":"${colors.primary.light}"`);
-    expect(JSON.stringify(screen.toJSON())).not.toContain(`"stroke":"${colors.brand.light}"`);
-  });
-
-  it("blurs as a top-level panel and goes flat when nested", async () => {
-    await renderWithProviders(<Callout kind="indicative">Top level</Callout>);
-    expect(JSON.stringify(screen.toJSON())).toContain("ExpoBlur");
-    await renderWithProviders(
-      <Callout kind="indicative" blur={false}>
-        Nested
-      </Callout>,
+    expect(classes(screen.getByTestId("callout").props.className)).toEqual(
+      expect.arrayContaining([...classes(calloutStyles({ look: LOOK[kind] })), "rounded-lg"]),
     );
-    expect(JSON.stringify(screen.toJSON())).not.toContain("ExpoBlur");
   });
 
-  it("lets the title be overridden and the gold action pressed", async () => {
+  it("sets the scope beside each solid colour, so its text stays readable", () => {
+    expect(classes(calloutStyles({ look: "waiting" }))).toEqual(
+      expect.arrayContaining(["on-gold", "bg-waiting"]),
+    );
+    expect(classes(calloutStyles({ look: "needs" }))).toEqual(
+      expect.arrayContaining(["on-gold", "bg-surface"]),
+    );
+    expect(classes(calloutStyles({ look: "good" }))).toEqual(
+      expect.arrayContaining(["on-peacock", "bg-surface"]),
+    );
+  });
+
+  it("lets the title be overridden and the action pressed", async () => {
     const onPress = jest.fn();
     await renderWithProviders(
       <Callout kind="pending-sync" title="3 changes waiting" action={{ label: "Retry", onPress }}>
@@ -86,7 +76,7 @@ describe("Callout", () => {
     const action = screen.getByRole("button", { name: "Retry" });
     // A 44px target even though the row is one line tall.
     expect(action.props.className).toContain("min-h-touch");
-    expect(screen.getByText("Retry").props.className).toContain("text-brand");
+    expect(screen.getByText("Retry").props.className).toContain("text-accent");
     await fireEvent.press(action);
     expect(onPress).toHaveBeenCalled();
   });

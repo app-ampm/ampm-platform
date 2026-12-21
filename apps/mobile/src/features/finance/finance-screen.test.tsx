@@ -93,7 +93,7 @@ describe("FinanceScreen (TW-80 on T11, D-128)", () => {
     await screen.findByText("Prasad & Partner");
     await fireEvent.press(screen.getByRole("tab", { name: "Active" }));
     // Meera & Dev is in the payments panel too, so wait for her row's term in the table itself.
-    expect(await screen.findByText("15 DEC 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("15 Dec 2026")).toBeOnTheScreen();
     expect(within(screen.getByTestId("finance-table")).getByText("Meera & Dev")).toBeOnTheScreen();
     expect(reportAsks(api.asked).at(-1)).toContain("status=active");
     expect(screen.queryByTestId("finance-record-payment")).toBeNull();

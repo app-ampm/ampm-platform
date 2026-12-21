@@ -143,7 +143,7 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
           trailing={<MarkAllRead />}
           actions={
             <Button
-              variant="glass"
+              variant="night"
               size="sm"
               onPress={() => router.push("/account/notification-preferences")}
               testID="notices-preferences"

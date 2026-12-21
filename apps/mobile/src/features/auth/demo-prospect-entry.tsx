@@ -25,7 +25,7 @@ export function DemoProspectEntry({
     <Card tone={tone} padding="md" testID="demo-entry">
       <Stack gap={4}>
         <Row gap={3} align="center">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight/14">
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-surface-inset">
             <Icon name="sparkles" size="md" tone="highlight" />
           </View>
           <Stack gap={1} className="flex-1">
@@ -37,7 +37,7 @@ export function DemoProspectEntry({
           Browse a curated set of hotels with indicative prices. No account or code needed.
         </Text>
         {demoErrorText ? (
-          <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+          <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
             {demoErrorText}
           </Text>
         ) : null}

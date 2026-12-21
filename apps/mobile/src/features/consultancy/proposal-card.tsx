@@ -27,7 +27,7 @@ export function ProposalHeading({
         <StatusChip label={badge.label} tone={badge.tone} size="sm" />
       </Row>
       {dates ? (
-        <Text variant="data" tone={isOpen ? "body" : "muted"} className="uppercase">
+        <Text variant="data" tone={isOpen ? "body" : "muted"}>
           {dates}
         </Text>
       ) : null}
@@ -35,8 +35,8 @@ export function ProposalHeading({
   );
 }
 
-/** The client-visible lines and the client total; a gold hairline over the total on the gold card. */
-export function ProposalLines({ proposal, isOpen }: ProposalProps & { readonly isOpen: boolean }) {
+/** The client-visible lines and the client total. */
+export function ProposalLines({ proposal }: ProposalProps) {
   const total = clientAmount(proposal.clientTotal.minor, proposal.clientTotal.currency);
   return (
     <Stack gap={2.5}>
@@ -49,9 +49,7 @@ export function ProposalLines({ proposal, isOpen }: ProposalProps & { readonly i
           />
         </Row>
       ))}
-      {proposal.lines.length > 0 ? (
-        <Divider className={isOpen ? "bg-brand/30" : undefined} />
-      ) : null}
+      {proposal.lines.length > 0 ? <Divider /> : null}
       <Row gap={4} justify="between" align="center">
         <Text weight="semibold" tone="primary" className="flex-1">
           Total
@@ -81,9 +79,8 @@ function OpenProposal({ proposalId }: { readonly proposalId: string }) {
 }
 
 /**
- * One proposal version (D8): gold glass while it waits on the client's decision, base glass once
- * decided or replaced. Inside the desktop detail panel it does not blur, and a decided one is a flat
- * tint. Client amounts only; the internal total and margin never reach this view.
+ * One proposal version: gold while it waits on the client's decision, a night card once
+ * decided or replaced (a flat one inside the desktop detail panel). Client amounts only; the internal total and margin never reach this view.
  */
 export function ProposalCard({
   proposal,
@@ -91,17 +88,12 @@ export function ProposalCard({
 }: ProposalProps & { readonly enquiryId: string }) {
   const isOpen = proposal.status === "shared";
   const inPanel = useInDetailPanel();
-  const closedTone = inPanel ? "flat" : "glass";
+  const closedTone = inPanel ? "flat" : "night";
   return (
-    <Card
-      tone={isOpen ? "gold" : closedTone}
-      blur={!inPanel}
-      padding="lg"
-      testID={`proposal-${proposal.id}`}
-    >
+    <Card tone={isOpen ? "gold" : closedTone} padding="lg" testID={`proposal-${proposal.id}`}>
       <Stack gap={4}>
         <ProposalHeading proposal={proposal} isOpen={isOpen} />
-        <ProposalLines proposal={proposal} isOpen={isOpen} />
+        <ProposalLines proposal={proposal} />
         {isOpen ? <ProposalDecision proposal={proposal} enquiryId={enquiryId} /> : null}
         <OpenProposal proposalId={proposal.id} />
       </Stack>

@@ -27,7 +27,6 @@ export function FormModeNotice({ mode, isTest }: FormModeNoticeProps) {
         kind="info"
         title="Could not read the hotel form's mode"
         action={{ label: "Try again", onPress: () => void mode.refetch() }}
-        blur={false}
         testID="form-mode-unknown"
       >
         You can still make the request: the answer says whether its link was emailed.
@@ -36,7 +35,7 @@ export function FormModeNotice({ mode, isTest }: FormModeNoticeProps) {
   }
   const notice = formModeNotice(mode.data, isTest);
   return (
-    <Callout kind={notice.kind} title={notice.title} blur={false} testID="form-mode">
+    <Callout kind={notice.kind} title={notice.title} testID="form-mode">
       {notice.description}
     </Callout>
   );

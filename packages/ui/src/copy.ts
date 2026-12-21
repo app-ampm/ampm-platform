@@ -9,7 +9,7 @@ export const uiCopy = {
   dismiss: "Dismiss",
   retry: "Try again",
   loadMore: "Load more",
-  loadMoreRetry: "Couldn't load more — tap to retry",
+  loadMoreRetry: "Couldn't load more. Tap to try again",
   required: "required",
   callout: {
     indicative: "Indicative",
@@ -32,7 +32,7 @@ export const uiCopy = {
     title: "Something went wrong",
     description: "Please try again. If it keeps happening, tell the AMPM team.",
   },
-  // Peacock Night components. Each component owns its section; strings are fallbacks for props.
+  // Each component owns its section; strings are fallbacks for props.
   offlineBanner: {
     title: "Offline",
     queued: (count: number) => (count === 1 ? "1 update queued" : `${count} updates queued`),
@@ -41,7 +41,7 @@ export const uiCopy = {
     idleDescription: "Changes you make sync when signal returns.",
   },
   internalPanel: {
-    label: "Internal · never sent to clients",
+    label: "Only the team sees this",
   },
   screenHeader: {
     back: "Back",
@@ -97,7 +97,6 @@ export const uiCopy = {
     cappedSpoken: (max: number) => `More than ${max}`,
   },
   filterChip: {
-    withCount: (label: string, count: number) => `${label} · ${count}`,
     spokenWithCount: (label: string, count: number) => `${label}, ${count}`,
   },
   segmentedControl: {

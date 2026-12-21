@@ -77,7 +77,7 @@ function HintsList({
   return (
     <Card tone="flat" padding="sm">
       <Stack gap={3}>
-        <Text variant="bodySmall" tone="brand" accessibilityLiveRegion="polite">
+        <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
           {hints.length === 1
             ? "1 hotel in the catalogue may be this one"
             : `${hints.length} hotels in the catalogue may be this one`}
@@ -121,7 +121,7 @@ function HintsBody({
   if (hints.isError) {
     return (
       <Row gap={2} align="center" wrap>
-        <Text variant="bodySmall" tone="brand" accessibilityRole="alert">
+        <Text variant="bodySmall" tone="alert" accessibilityRole="alert">
           Could not check the catalogue for this hotel.
         </Text>
         <Button variant="ghost" size="sm" onPress={() => void hints.refetch()}>

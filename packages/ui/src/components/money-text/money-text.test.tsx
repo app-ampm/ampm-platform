@@ -55,7 +55,7 @@ describe("MoneyText", () => {
     );
     const value = screen.getByText("₹50,000");
     expect(value.props.className).toContain("tabular-nums");
-    expect(value.props.className).toContain("text-lg");
+    expect(value.props.className).toContain("text-base");
     expect(value.props.className).toContain("text-right");
     // NativeWind drops the class on native, so the digits line up through fontVariant there.
     expect(StyleSheet.flatten(value.props.style)).toEqual({ fontVariant: ["tabular-nums"] });

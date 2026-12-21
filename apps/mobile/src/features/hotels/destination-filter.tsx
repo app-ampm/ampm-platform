@@ -43,6 +43,7 @@ export function DestinationFilter({
             return (
               <FilterChip
                 key={option.id}
+                kind="filter"
                 label={option.name}
                 icon="map-pin"
                 selected={isSelected}

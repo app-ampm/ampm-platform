@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { cn } from "../../lib/cn";
 import { cardFrameStyles, type CardPadding } from "../card/card.styles";
-import { GlassPanel } from "../glass-panel";
 import { Columns, Stack } from "../layout";
 import { Screen } from "../screen";
 import { Text } from "../text";
@@ -29,7 +28,7 @@ export interface SignInLayoutSlots {
   readonly brand?: ReactNode;
   /** The headline: a `ScreenHeader`, `size="hero"` from 1024 (`useSignInLayoutMode`). */
   readonly hero: ReactNode;
-  /** The sign-in form, inside the one glass card. It keeps its state at every width. */
+  /** The sign-in form, inside the one paper card. It keeps its state at every width. */
   readonly card: ReactNode;
   /** The card's title: Gilda 36 from 1024 (D1), an eyebrow over the form below it. */
   readonly cardTitle?: string | undefined;
@@ -65,8 +64,8 @@ function useVisibleHeight(): number {
 }
 
 interface SurfaceProps {
-  /** Draw it as a glass card here; otherwise it is a bare box. */
-  readonly glass: boolean;
+  /** Draw it as a paper card here; otherwise it is a bare box. */
+  readonly paper: boolean;
   readonly padding: CardPadding;
   readonly className: string;
   readonly testID: string | undefined;
@@ -74,20 +73,16 @@ interface SurfaceProps {
 }
 
 /**
- * A box that is a glass card in some arrangements and bare in others. A `Card` here and a `View`
+ * A box that is a paper card in some arrangements and bare in others. A `Card` here and a `View`
  * there would be different elements, so crossing a breakpoint would remount the form inside and lose
- * what was typed (and the code step); only the classes and the glass layer behind change instead.
+ * what was typed (and the code step); only the classes change instead.
  */
-function GlassSurface({ glass, padding, className, testID, children }: SurfaceProps) {
+function PaperSurface({ paper, padding, className, testID, children }: SurfaceProps) {
   return (
     <View
-      className={cn(glass && cardFrameStyles({ tone: "glass", padding }), className)}
+      className={cn(paper && cardFrameStyles({ tone: "paper", padding }), className)}
       testID={testID}
     >
-      {glass ? (
-        // Absolute: the glass fills the card behind its content, as Card draws it.
-        <GlassPanel recipe="base" className="absolute inset-0 rounded-none border-0" />
-      ) : null}
       {children}
     </View>
   );
@@ -119,8 +114,8 @@ function FormColumn({ slots, mode, part, columnStyle }: PartProps) {
   const isSplit = mode === "split";
   return (
     <View className={signInFormColumnStyles[mode]} style={columnStyle} testID={part("form")}>
-      <GlassSurface
-        glass={mode !== "card"}
+      <PaperSurface
+        paper={mode !== "card"}
         padding={isSplit ? "lg" : "md"}
         className={signInFormCardStyles[mode]}
         testID={part("card")}
@@ -136,7 +131,7 @@ function FormColumn({ slots, mode, part, columnStyle }: PartProps) {
           ) : null}
           {slots.card}
         </Stack>
-      </GlassSurface>
+      </PaperSurface>
       {slots.aside ? (
         <Stack
           gap={signInAsideGap[mode]}
@@ -151,11 +146,11 @@ function FormColumn({ slots, mode, part, columnStyle }: PartProps) {
 }
 
 /**
- * The sign-in page, laid out once for every sign-in screen: the wordmark, the headline and one glass
+ * The sign-in page, laid out once for every sign-in screen: the wordmark, the headline and one paper
  * card holding the form, then quieter ways in. From 1024 it is D1's split: the headline column (with
  * a foot eyebrow) beside the form column, each filling at least the first view, so a long form
- * scrolls on alone. From 768 to 1023 one glass card centred on the canvas holds everything; on a phone
- * the headline heads the screen and glass cards follow (P1). The tree is the same at every width, so
+ * scrolls on alone. From 768 to 1023 one paper card centred on the canvas holds everything; on a phone
+ * the headline heads the screen and the card follows. The tree is the same at every width, so
  * the form keeps what was typed when a tablet turns or a window is resized. Content that changes with
  * the arrangement (the headline's size, an aside block's tone) reads `useSignInLayoutMode`.
  *
@@ -185,8 +180,8 @@ export function SignInLayout({
   const parts = { slots, mode, part, columnStyle: mode === "split" ? { minHeight } : undefined };
   return (
     <Screen glow={signInGlow[mode]} contentClassName={signInContentStyles[mode]} {...screen}>
-      <GlassSurface
-        glass={mode === "card"}
+      <PaperSurface
+        paper={mode === "card"}
         padding="lg"
         className={signInFrameStyles[mode]}
         testID={part("frame")}
@@ -195,7 +190,7 @@ export function SignInLayout({
           <HeroColumn {...parts} />
           <FormColumn {...parts} />
         </Columns>
-      </GlassSurface>
+      </PaperSurface>
     </Screen>
   );
 }

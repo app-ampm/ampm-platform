@@ -16,36 +16,36 @@ export const checkboxRowStyles = variants(
 );
 
 /**
- * The 22 box at radius 7: peacock with a midnight check when ticked, a pearl 34% stroke when not; an
- * error turns the stroke gold; the web adds a pearl 8% hover fill and the gold halo on keyboard focus.
+ * The 26 box at radius 9: deep peacock with a pearl tick when ticked, a 2.5 line when not. An error turns
+ * the line the alert colour; the web adds a hover tint and the ring on keyboard focus.
  */
 export const checkboxBoxStyles = variants(
   [
-    "flex h-5.5 w-5.5 items-center justify-center rounded-sm border",
+    "flex h-6.5 w-6.5 items-center justify-center rounded-sm border-2.5",
     "web:transition-colors web:duration-fast web:motion-reduce:transition-none",
     groupFocusRingStyles,
   ],
   {
     variants: {
       checked: {
-        true: "border-highlight bg-highlight",
-        false: "border-primary/34 bg-transparent",
+        true: "border-highlight-deep bg-highlight-deep",
+        false: "border-strong bg-transparent",
       },
-      invalid: { true: "border-brand", false: "" },
+      invalid: { true: "border-alert", false: "" },
       disabled: { true: "opacity-45", false: "" },
     },
     compoundVariants: [
       { checked: false, disabled: false, className: "web:group-hover:bg-primary/8" },
-      { checked: true, disabled: false, className: "web:group-hover:bg-highlight/85" },
+      { checked: true, disabled: false, className: "web:group-hover:bg-highlight-deep/90" },
     ],
     defaultVariants: { checked: false, invalid: false, disabled: false },
   },
 );
 
 /**
- * The label and description beside the box; the 1px top keeps the first line centred on it. `flex`
+ * The label and description beside the box; the 2px top keeps the first line centred on it. `flex`
  * keeps the column on the web's DOM too.
  */
-export const checkboxTextStyles = "flex flex-1 flex-col gap-0.5 pt-px";
+export const checkboxTextStyles = "flex flex-1 flex-col gap-0.5 pt-0.5";
 
 export type CheckboxBoxStyleProps = VariantProps<typeof checkboxBoxStyles>;

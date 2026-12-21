@@ -69,7 +69,7 @@ describe("LeadDetailScreen", () => {
     expect(header.getByLabelText("New")).toBeOnTheScreen();
     expect(
       header.getByText(
-        "Udaipur or Goa · 12–14 DEC 2027 · About 250 guests · Source: Instagram · Owner: Unassigned",
+        "Udaipur or Goa · 12–14 Dec 2027 · About 250 guests · Source: Instagram · Owner: Unassigned",
       ),
     ).toBeOnTheScreen();
     expect(header.getByRole("button", { name: "Log activity" })).toBeOnTheScreen();
@@ -210,7 +210,7 @@ describe("LeadDetailScreen", () => {
     // The panel renders before its activities load: wait for the first one.
     const timeline = within(await screen.findByTestId("lead-activity"));
     expect(await timeline.findByText("Call")).toBeOnTheScreen();
-    expect(timeline.getByText("2 NOV 2026 · 11:30")).toBeOnTheScreen();
+    expect(timeline.getByText("2 Nov 2026, 11:30")).toBeOnTheScreen();
     expect(timeline.getByText("Wedding in December 2027, about 250 guests.")).toBeOnTheScreen();
     expect(timeline.getByText("Note")).toBeOnTheScreen();
   });

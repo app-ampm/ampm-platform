@@ -147,7 +147,7 @@ function describedByOf(
 }
 
 /**
- * A one-of choice as pills in a track (W6: the enquiry or demo switch, the best way to reach you; the
+ * A one-of choice as pills (W6: the enquiry or demo switch, the best way to reach you; the
  * hotel form's Yes, No or Depends): native radios in a fieldset, so arrow keys move the choice and the
  * legend names the group. With `clearLabel`, a chosen answer can be cleared again; with `description`,
  * paragraphs under the question say what each answer means.
@@ -177,7 +177,7 @@ export function ChoiceSegments(props: ChoiceSegmentsProps) {
       {description && description.length > 0 ? (
         <ChoiceDescription id={`${name}-description`} paragraphs={description} />
       ) : null}
-      <div className={choiceTrackStyles}>
+      <div className={choiceTrackStyles(look)}>
         {options.map((option, index) => (
           <ChoiceSegment
             key={option.value}

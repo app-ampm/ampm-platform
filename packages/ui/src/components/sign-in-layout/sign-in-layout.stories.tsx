@@ -49,11 +49,11 @@ function MobileForm() {
   );
 }
 
-/** The quieter block after the card: glass on a phone, a flat tint once it sits under the card. */
+/** The quieter block after the card: a night card on a phone, a flat row once it sits under the card. */
 function HelpBlock() {
   const mode = useSignInLayoutMode();
   return (
-    <Card tone={mode === "phone" ? "glass" : "flat"} padding="sm">
+    <Card tone={mode === "phone" ? "night" : "flat"} padding="sm">
       <Link href="/gallery" variant="nav" accessibilityLabel="Need help? Contact AMPM">
         Need help? Contact AMPM
       </Link>

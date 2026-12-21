@@ -112,7 +112,7 @@ describe("HotelDetailScreen actions", () => {
     expect(mockPush).toHaveBeenCalledWith(`/portal/requests/new?hotelId=${HOTEL_ID}`);
   });
 
-  it("moves the save to a glass heart over the photo when the footer asks for availability", async () => {
+  it("moves the save to a heart over the photo when the footer asks for availability", async () => {
     const api = await renderFor({ me: clientMe(SUBSCRIBER), saved: false });
     await screen.findByRole("button", { name: "Check availability" });
     const heart = await screen.findByRole("button", { name: "Save hotel" });
@@ -121,10 +121,10 @@ describe("HotelDetailScreen actions", () => {
     await waitFor(() => expect(api.calls).toContain(`POST /hotels/${HOTEL_ID}/save`));
   });
 
-  it("turns the heart peacock once the hotel is saved", async () => {
+  it("says the hotel is saved on the heart itself", async () => {
     await renderFor({ me: clientMe(SUBSCRIBER), saved: true });
     const heart = await screen.findByRole("button", { name: "Saved to shortlist" });
-    expect(String(heart.props.className)).toContain("bg-highlight");
+    expect(String(heart.props.className)).toContain("on-paper");
     expect(screen.getAllByRole("button", { name: "Check availability" })).toHaveLength(1);
   });
 

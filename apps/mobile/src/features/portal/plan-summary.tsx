@@ -13,7 +13,7 @@ interface PlanChipProps {
 /** The plan's billing until a purchase starts, then the payment's status (waiting: gold soft). */
 function PlanChip({ billing, phase }: PlanChipProps) {
   if (phase === "idle") return <StatusChip label={billingLabel(billing)} tone="info" />;
-  return <StatusChip label="Payment pending" tone="warning" dot />;
+  return <StatusChip label="Payment pending" tone="warning" />;
 }
 
 /** What the plan includes, as a check list: one column on a phone, two from a tablet up (D2). */

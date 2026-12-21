@@ -19,13 +19,10 @@ export function EnquiryPipelineStrip({
   enquiry,
   tab,
   onOpenTab,
-  blur,
 }: {
   readonly enquiry: Pick<HotelEnquiryStaffView, "status" | "outcome" | "latestProposal">;
   readonly tab: EnquiryTab;
   readonly onOpenTab: (tab: EnquiryTab) => void;
-  /** False inside the desktop pane: only top-level panels blur. */
-  readonly blur: boolean;
 }) {
   const step = nextStep(enquiry);
   const target = step.tab !== null && step.tab !== tab ? step.tab : null;
@@ -39,7 +36,6 @@ export function EnquiryPipelineStrip({
       <Callout
         kind={step.kind}
         title={step.title}
-        blur={blur}
         action={
           target ? { label: TAB_ACTION[target], onPress: () => onOpenTab(target) } : undefined
         }

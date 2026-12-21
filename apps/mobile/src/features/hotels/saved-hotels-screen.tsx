@@ -109,7 +109,7 @@ function SavedHeader({ compare, canCompare, count, onBack }: SavedHeaderProps) {
   const { comparing } = compare;
   const toggle = canCompare ? (
     <Button
-      variant="glass"
+      variant="night"
       size="sm"
       icon={comparing ? "x" : "list-checks"}
       onPress={comparing ? compare.exit : compare.start}

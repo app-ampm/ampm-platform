@@ -49,7 +49,7 @@ const LAST_VERIFIED: DataTableColumn<HotelStaffView> = {
   width: 130,
   render: (hotel) =>
     hotel.lastVerifiedAt ? (
-      <Text variant="data">{formatDay(hotel.lastVerifiedAt, { style: "data" })}</Text>
+      <Text variant="data">{formatDay(hotel.lastVerifiedAt)}</Text>
     ) : (
       <Text variant="bodySmall" tone="muted">
         Not yet

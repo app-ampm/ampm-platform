@@ -12,8 +12,8 @@ import type { QueueStage } from "./queue-filter";
 export interface EnquiryQueueStatesProps {
   readonly enquiries: ReturnType<typeof useStaffEnquiries>;
   /**
-   * Inside T6's glass queue panel on a desktop: the states are drawn flat on it (only the panel blurs).
-   * On a phone they stand on the page as their own glass.
+   * Inside the desktop queue panel: the states are drawn flat on it. On a phone they stand on the page
+   * as cards of their own.
    */
   readonly inPanel?: boolean | undefined;
   /** The filters on: an empty page then means none that match, not none at all. */
@@ -77,19 +77,19 @@ export function EnquiryQueueStates({
         onSignIn={goToSignIn}
         signIn={{ title: "Sign in to view enquiries" }}
         forbidden={ROLE_WITHOUT_GRANT}
-        blur={!inPanel}
+        tone={inPanel ? "flat" : "night"}
       />
     );
   const filtered = filteredEmptyCopy(stage, assignee);
   if (enquiries.data.items.length === 0 && filtered)
-    return <EmptyState icon="filter" {...filtered} blur={!inPanel} />;
+    return <EmptyState icon="filter" {...filtered} tone={inPanel ? "flat" : "night"} />;
   if (enquiries.data.items.length === 0)
     return (
       <EmptyState
         icon="inbox"
         title="No hotel enquiries yet"
         description="Enquiries arrive here when a client asks AMPM to check a hotel."
-        blur={!inPanel}
+        tone={inPanel ? "flat" : "night"}
       />
     );
   return children(enquiries.data);

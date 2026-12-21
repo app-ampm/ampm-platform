@@ -93,8 +93,8 @@ function AttrRow({
   readonly items: readonly HotelCompareItem[];
 }) {
   return (
-    <View className={cn(ROW, "items-center border-t border-primary/10 py-3.5")}>
-      <Text variant="caption" tone="muted" className={cn(LABEL_COLUMN, "uppercase tracking-label")}>
+    <View className={cn(ROW, "items-center border-t border-subtle py-3.5")}>
+      <Text variant="caption" tone="muted" className={LABEL_COLUMN}>
         {attr.label}
       </Text>
       {items.map((item) => (
@@ -180,7 +180,7 @@ function CellValue({
     const chip = compareFreshnessChip(item.rates);
     return (
       <View className="items-start">
-        <StatusChip label={chip.label} tone={chip.tone} dot={chip.dot} size="sm" />
+        <StatusChip label={chip.label} tone={chip.tone} size="sm" />
       </View>
     );
   }

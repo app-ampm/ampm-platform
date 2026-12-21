@@ -23,7 +23,7 @@ function DestinationFetchError({ onRetry }: { readonly onRetry: () => void }) {
     <DestinationSlot>
       <Text
         variant="bodySmall"
-        tone="brand"
+        tone="alert"
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
       >

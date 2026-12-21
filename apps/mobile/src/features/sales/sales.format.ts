@@ -117,16 +117,16 @@ export function leadSummary(lead: LeadView): string {
 }
 
 /**
- * A lead's tentative dates as data, uppercase like the mocks: "12–14 FEB 2027", "28 FEB – 2 MAR 2027",
- * "30 DEC 2027 – 2 JAN 2028", or the one date given. Null when the lead has no dates.
+ * A lead's tentative dates: "12–14 Feb 2027", "28 Feb – 2 Mar 2027",
+ * "30 Dec 2027 – 2 Jan 2028", or the one date given. Null when the lead has no dates.
  */
 export function formatStay(from: string | null, to: string | null): string | null {
-  if (from && to) return formatDayRange(from, to, { style: "data" });
+  if (from && to) return formatDayRange(from, to);
   const single = from ?? to;
-  return single ? formatDay(single, { style: "data" }) : null;
+  return single ? formatDay(single) : null;
 }
 
-// A moment on the timeline in the device's time ("5 NOV 2026 · 18:02"): the shared formatter, re-exported
+// A moment on the timeline in the device's time ("5 Nov 2026, 18:02"): the shared formatter, re-exported
 // so the sales screens import every one of their formatters from this one module.
 export { formatMoment };
 
@@ -142,11 +142,11 @@ export function formatAge(iso: string, now: number): string {
   if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)}h`;
   if (elapsed < WEEK_MS) return `${Math.floor(elapsed / DAY_MS)}d`;
   if (elapsed < AGE_AS_DATE_AFTER_MS) return `${Math.floor(elapsed / WEEK_MS)}w`;
-  return formatDay(iso, { style: "data" });
+  return formatDay(iso);
 }
 
 /**
- * A lead's facts as its record header's line (T3): "Udaipur or Goa · 12–14 DEC 2027 · About 250 guests ·
+ * A lead's facts as its record header's line (T3): "Udaipur or Goa · 12–14 Dec 2027 · About 250 guests ·
  * Source: Instagram · Owner: Sana Verma". What the lead does not say is left out; source and owner always
  * show, an owner as "Unassigned" until someone claims the lead.
  */
@@ -162,7 +162,7 @@ export function leadFacts(lead: LeadView): string {
     .join(" · ");
 }
 
-/** Where and when, as one data line: "Udaipur or Goa · 12–14 FEB 2027 · 250 guests". */
+/** Where and when, as one data line: "Udaipur or Goa · 12–14 Feb 2027 · 250 guests". */
 export function leadPlan(lead: LeadView): string | null {
   const parts = [
     lead.destinationText,

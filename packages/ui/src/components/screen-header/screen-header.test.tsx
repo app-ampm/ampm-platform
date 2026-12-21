@@ -4,26 +4,24 @@ import { ScreenHeader } from "./screen-header";
 import { screenHeaderStyles } from "./screen-header.styles";
 
 describe("ScreenHeader", () => {
-  it("reads the title and its gold word as one heading", async () => {
+  it("reads the title and its emphasised word as one heading", async () => {
     await renderWithProviders(<ScreenHeader title="Welcome" emphasis="back." />);
     expect(screen.getByRole("header", { name: "Welcome back." })).toBeOnTheScreen();
     expect(screen.getAllByRole("header")).toHaveLength(1);
-    expect(String(screen.getByText("back.").props.className)).toContain("text-brand");
+    expect(String(screen.getByText("back.").props.className)).toContain("text-accent");
     expect(String(screen.getByText("back.").props.className)).toContain("font-display");
   });
 
-  it("sets the eyebrow over the title and the subtitle in pearl 80%", async () => {
+  it("sets the small line over the title and the subtitle under it", async () => {
     await renderWithProviders(
       <ScreenHeader
-        eyebrow="Friday · 6 Nov 2026"
+        eyebrow="Friday 6 Nov 2026"
         title="Good morning, Eva."
         subtitle="Four functions this week."
       />,
     );
     expect(screen.getByRole("header", { name: "Good morning, Eva." })).toBeOnTheScreen();
-    expect(String(screen.getByText("Friday · 6 Nov 2026").props.className)).toContain(
-      "tracking-eyebrow",
-    );
+    expect(String(screen.getByText("Friday 6 Nov 2026").props.className)).toContain("text-muted");
     expect(String(screen.getByText("Four functions this week.").props.className)).toContain(
       "text-body",
     );
@@ -72,7 +70,7 @@ describe("ScreenHeader", () => {
     const wide = String(
       screen.getByRole("header", { name: "Where shall we look today?" }).props.className,
     );
-    expect(wide).toContain("text-6xl");
+    expect(wide).toContain("text-4xl");
     expect(wide).toContain("md:text-7xl");
     expect(String(screen.getByText("today?").props.className)).toContain("md:text-7xl");
     expect(screenHeaderStyles({ size: "display" })).toContain("md:gap-6");

@@ -40,7 +40,7 @@ export function MediaThumb({ media, size }: MediaThumbProps) {
   const placeholder = media.scanStatus === "rejected" ? "x-circle" : isVideo ? "video" : "image";
   return (
     <View
-      className={cn("items-center justify-center rounded-md bg-primary/6", SIZE_CLASS[size])}
+      className={cn("items-center justify-center rounded-md bg-surface-inset", SIZE_CLASS[size])}
       testID={`media-thumb-${media.id}`}
     >
       <Icon name={placeholder} tone="muted" label={isVideo ? "Video" : undefined} />

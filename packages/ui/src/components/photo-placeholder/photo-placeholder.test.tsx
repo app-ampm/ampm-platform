@@ -12,7 +12,7 @@ describe("PhotoPlaceholder", () => {
     await renderWithProviders(<PhotoPlaceholder label="Palace photo · Lake Pichola" />);
     expect(screen.getByRole("image", { name: "Palace photo · Lake Pichola" })).toBeOnTheScreen();
     const caption = screen.getByText("Palace photo · Lake Pichola");
-    expect(caption.props.className).toContain("uppercase");
+    expect(caption.props.className).not.toContain("uppercase");
     expect(caption.props.className).toContain("text-muted");
   });
 

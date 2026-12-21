@@ -1,6 +1,6 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
-/** The canvas: midnight under everything, the glow orbs above it, the content on top. */
+/** The canvas: midnight under everything, the content on top. */
 export const screenStyles = variants("flex flex-1 flex-col bg-surface");
 
 /** The phone gutter (18), 32 on a tablet, 48 on a desktop: phone layouts and centred reading columns. */
@@ -54,8 +54,8 @@ export const screenContentStyles = variants("flex w-full flex-col gap-4 pt-4", {
 export type ScreenContentStyleProps = VariantProps<typeof screenContentStyles>;
 export type ScreenWidth = NonNullable<ScreenContentStyleProps["width"]>;
 
-/** The sticky footer is base glass along the bottom edge: square corners and a top stroke only. */
-export const screenFooterStyles = "rounded-none border-x-0 border-b-0";
+/** The sticky footer: the canvas along the bottom edge under a rule. */
+export const screenFooterStyles = "border-t border-subtle bg-surface";
 
 /** The footer's content keeps the screen's gutters and column; the home indicator adds its own room. */
 export const screenFooterContentStyles = variants("flex w-full pt-4", {

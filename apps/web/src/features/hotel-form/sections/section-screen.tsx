@@ -5,7 +5,7 @@ import {
   type HotelFormDraftView,
   type HotelFormSectionKey,
 } from "@ampm/core";
-import { cn, glassStyles, calloutStyles, textStyles } from "@ampm/ui/styles";
+import { cn, calloutStyles, textStyles } from "@ampm/ui/styles";
 import { CheckboxField, ReadOnlyFields, TextAreaField } from "@ampm/web-forms";
 
 import { ButtonLink } from "@/components/site/button-link";
@@ -134,8 +134,7 @@ function RefreshLead() {
   return (
     <p
       className={cn(
-        glassStyles({ recipe: "peacock", blur: false }),
-        calloutStyles,
+        calloutStyles({ look: "good" }),
         textStyles({ variant: "bodySmall", tone: "primary" }),
       )}
     >

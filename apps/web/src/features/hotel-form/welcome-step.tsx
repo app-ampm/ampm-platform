@@ -1,5 +1,5 @@
 import { formatDay } from "@ampm/core";
-import { calloutStyles, cn, glassStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import type { OpenedLink, StepNotice } from "./flow";
 import { FormButton, FormNotice, HelpLine, QuietLine } from "./form-parts";
@@ -27,8 +27,7 @@ function StateLine({ link }: { readonly link: OpenedLink | null }) {
   return (
     <p
       className={cn(
-        glassStyles({ recipe: "peacock", blur: false }),
-        calloutStyles,
+        calloutStyles({ look: "good" }),
         textStyles({ variant: "bodySmall", tone: "primary" }),
       )}
     >

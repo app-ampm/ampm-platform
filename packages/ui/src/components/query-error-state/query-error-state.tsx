@@ -23,7 +23,7 @@ export interface QueryErrorSignIn {
   readonly actionLabel?: string | undefined;
 }
 
-/** What reaches whichever state is drawn: `className`, `testID`, `blur` and the other view props. */
+/** What reaches whichever state is drawn: `className`, `testID`, `tone` and the other view props. */
 type StateBaseProps = Omit<
   StateViewProps,
   "icon" | "iconTone" | "title" | "description" | "action" | "announce"

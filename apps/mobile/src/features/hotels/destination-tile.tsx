@@ -34,7 +34,7 @@ export function DestinationTile({ item, onPress }: DestinationTileProps) {
             {where}
           </Text>
         ) : null}
-        <Row justify="between" align="center" className="border-t border-primary/12 pt-2.5">
+        <Row justify="between" align="center" className="border-t border-subtle pt-2.5">
           <Text variant="data">{hotelCountLabel(item.hotelCount, false)}</Text>
           <Icon name="arrow-right" tone="muted" />
         </Row>

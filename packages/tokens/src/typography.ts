@@ -69,22 +69,26 @@ export const webFontFamilyTypeface = {
 } as const satisfies Record<keyof typeof fontFamily, keyof typeof webFontVariables>;
 
 /**
- * `text-*`: font size with its line height, both in rem. The display steps are Rozha One sizes:
- * card titles 24–28, screen titles 36, section headings 44, page titles 64, heroes 88.
+ * `text-*`: font size with its line height, both in rem (Festival Night §2). From `2xl` up they are Rozha
+ * One sizes, set tight: card titles 24, screen titles 36 on a phone and 44 at a desk, a portal page's
+ * title 52, website heroes 64 and 88. Nothing a person reads is under 13; 12 is for tab labels and count
+ * badges only.
  */
 export const fontSize = {
-  "2xs": ["0.625rem", { lineHeight: "0.875rem" }], // 10 · eyebrow labels (uppercase, tracked)
-  xs: ["0.6875rem", { lineHeight: "1rem" }], // 11 · captions, chips, data
-  sm: ["0.8125rem", { lineHeight: "1.25rem" }], // 13 · secondary text, labels, small buttons
-  base: ["0.9375rem", { lineHeight: "1.5rem" }], // 15 · body (1.6)
-  lg: ["1rem", { lineHeight: "1.5rem" }], // 16 · interface labels, buttons
-  xl: ["1.125rem", { lineHeight: "1.75rem" }], // 18 · lead paragraph
+  "2xs": ["0.75rem", { lineHeight: "1rem" }], // 12 · tab labels and count badges, nothing else
+  xs: ["0.8125rem", { lineHeight: "1.125rem" }], // 13 · chips, captions
+  sm: ["0.875rem", { lineHeight: "1.25rem" }], // 14 · secondary text, eyebrows
+  md: ["0.9375rem", { lineHeight: "1.375rem" }], // 15 · secondary text and labels at a desk, small buttons
+  base: ["1rem", { lineHeight: "1.5rem" }], // 16 · body, buttons, what is typed in a field
+  lg: ["1.0625rem", { lineHeight: "1.5rem" }], // 17 · row titles
+  xl: ["1.25rem", { lineHeight: "1.75rem" }], // 20 · lead paragraph
   "2xl": ["1.5rem", { lineHeight: "1.625rem" }], // 24 · display: card title
-  "3xl": ["1.75rem", { lineHeight: "1.875rem" }], // 28 · display: subheading
-  "4xl": ["2.25rem", { lineHeight: "2.5rem" }], // 36 · display: screen title (phone)
-  "5xl": ["2.75rem", { lineHeight: "2.75rem" }], // 44 · display: section heading
-  "6xl": ["4rem", { lineHeight: "4rem" }], // 64 · display: page title, big numbers
-  "7xl": ["5.5rem", { lineHeight: "5.25rem" }], // 88 · display: hero (0.95)
+  "3xl": ["1.875rem", { lineHeight: "2rem" }], // 30 · display: a large card's title
+  "4xl": ["2.25rem", { lineHeight: "2.375rem" }], // 36 · display: screen title (phone)
+  "5xl": ["2.75rem", { lineHeight: "2.875rem" }], // 44 · display: screen title (desktop), big numbers
+  "5.5xl": ["3.25rem", { lineHeight: "3.375rem" }], // 52 · display: a portal page's title (desktop)
+  "6xl": ["4rem", { lineHeight: "4rem" }], // 64 · display: website page title
+  "7xl": ["5.5rem", { lineHeight: "5.25rem" }], // 88 · display: website hero (0.95)
 } as const;
 
 export const fontWeight = {

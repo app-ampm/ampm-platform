@@ -77,9 +77,7 @@ interface FieldsProps {
 function CorrectionFields({ draft, errors, form, patch }: FieldsProps) {
   return (
     <Stack gap={3}>
-      {form ? (
-        <Callout kind="danger" title={form} blur={false} testID="contributor-correct-refusal" />
-      ) : null}
+      {form ? <Callout kind="danger" title={form} testID="contributor-correct-refusal" /> : null}
       <Input
         label="Name"
         value={draft.fullName}

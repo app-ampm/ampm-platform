@@ -87,7 +87,7 @@ function QueueRow({ conversation, selected, alertMinutes, onOpen }: RowProps) {
       trailing={unread > 0 ? <Badge count={unread} /> : undefined}
       onPress={() => onOpen(conversation.id)}
       accessibilityLabel={selected ? `${said}. Open` : said}
-      className={cn("rounded-lg border-t-0 px-3", selected && "bg-highlight/10")}
+      className={cn("rounded-lg border-t-0 px-3", selected && "bg-surface-inset")}
       testID={`console-row-${conversation.id}`}
     />
   );

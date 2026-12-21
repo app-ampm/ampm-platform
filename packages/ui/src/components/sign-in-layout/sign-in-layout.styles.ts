@@ -4,7 +4,7 @@ import type { SignInLayoutMode } from "./use-sign-in-layout-mode";
 
 /**
  * The page is one tree at every width (so the form never remounts and keeps what was typed); each
- * arrangement only swaps these classes. phone: P1 · card: one centred glass card from 768 · split:
+ * arrangement only swaps these classes. phone: P1 · card: one centred paper card from 768 · split:
  * D1 from 1024.
  */
 type ByMode<T> = Readonly<Record<SignInLayoutMode, T>>;
@@ -27,7 +27,7 @@ export const signInContentStyles: ByMode<string> = {
   split: "grow lg:max-w-frame lg:self-center lg:p-0",
 };
 
-/** Around both columns: the centred glass card from 768 (its glass is drawn only there). */
+/** Around both columns: the centred paper card from 768 (drawn only there). */
 export const signInFrameStyles: ByMode<string> = {
   phone: "",
   card: "w-full max-w-md md:p-9",
@@ -55,7 +55,7 @@ export const signInFormColumnStyles: ByMode<string> = {
 };
 
 /**
- * The form card: glass on a phone; bare inside the centred card; in D1 512 wide (D1 520), 44 padding
+ * The form card: paper on a phone; bare inside the centred card; in D1 512 wide (D1 520), 44 padding
  * and radius 28 (D1's 36 is past the largest radius token, `2xl`).
  */
 export const signInFormCardStyles: ByMode<string> = {
