@@ -34,12 +34,13 @@ function withSuffix(id: string | undefined, suffix: string): string {
  * Push notifications (D-246). Apple runs two push services: a development build signed on a Mac uses the
  * development one, every build EAS distributes (preview and store) the production one. The channel is
  * the one the API sends to (`PUSH_CHANNEL_ID`). The Expo project id the app registers with is
- * `extra.eas.projectId` in app.json, and Android's status-bar icon waits for AMPM's mark
- * (docs/engineering/push-notifications.md).
+ * `extra.eas.projectId` in app.json, and Android's status-bar icon is the logo's ring, line and star in
+ * white (docs/engineering/push-notifications.md).
  */
 function withPush(config: Partial<ExpoConfig>, variant: Variant | "production") {
   const mode = variant === "development" ? "development" : "production";
-  const push: [string, unknown] = ["expo-notifications", { mode, defaultChannel: "default" }];
+  const icon = "./assets/images/notification-icon.png";
+  const push: [string, unknown] = ["expo-notifications", { mode, defaultChannel: "default", icon }];
   return { ...config, plugins: [...(config.plugins ?? []), push] };
 }
 

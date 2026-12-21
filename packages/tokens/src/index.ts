@@ -33,3 +33,4 @@ export { duration, easing, motionMs, motionBezier } from "./motion";
 export { breakpoints } from "./breakpoints";
 export type { Breakpoint } from "./breakpoints";
 export { layers } from "./layers";
+export { logoColors } from "./logo";

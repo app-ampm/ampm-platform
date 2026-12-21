@@ -21,6 +21,7 @@ import { ThemeProvider, ToastProvider } from "@ampm/ui";
 
 import { DemoAccountFrame } from "@/features/demo/demo-account-frame";
 import { PushHost } from "@/features/notifications/push/push-host";
+import { Opening } from "@/features/opening/opening";
 import { env } from "@/lib/env";
 import { LegalConsentGate } from "@/features/legal/legal-consent-gate";
 import { DEVICE_IDS } from "@/lib/device-id";
@@ -82,6 +83,8 @@ export default function RootLayout() {
                 <PushHost />
               </DemoAccountFrame>
             </LegalConsentGate>
+            {/* Over everything, from the splash screen's picture to the first screen. */}
+            <Opening />
           </View>
         </ToastProvider>
       </ThemeProvider>
