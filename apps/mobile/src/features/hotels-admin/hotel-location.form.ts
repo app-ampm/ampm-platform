@@ -15,7 +15,7 @@ import {
 
 /*
  * The profile editor's location and access part (D-178): where the hotel is (address, locality, city,
- * state, PIN code, its Google Maps link and coordinates) and how guests reach it (the airport, the railway
+ * state, PIN code, its Google Maps and Street View links and coordinates) and how guests reach it (the airport, the railway
  * station and the city centre, each a distance in km and a drive in minutes). Text as strings; the checks
  * mirror the contract's bounds so a save is refused here, field by field, before the server says so. The
  * server stays the authority, the PIN rule included.
@@ -28,6 +28,7 @@ export interface LocationDraft {
   readonly state: string;
   readonly postalCode: string;
   readonly mapsUrl: string;
+  readonly streetViewRef: string;
   readonly latitude: string;
   readonly longitude: string;
   readonly airportName: string;
@@ -50,6 +51,7 @@ export function locationDraftFrom(hotel: HotelStaffListItem | null): LocationDra
     state: hotel?.state ?? "",
     postalCode: hotel?.postalCode ?? "",
     mapsUrl: hotel?.mapsUrl ?? "",
+    streetViewRef: hotel?.streetViewRef ?? "",
     latitude: numberToText(hotel?.latitude ?? null),
     longitude: numberToText(hotel?.longitude ?? null),
     airportName: hotel?.airportName ?? "",
@@ -67,6 +69,7 @@ export function locationDraftFrom(hotel: HotelStaffListItem | null): LocationDra
 export type LocationErrors = {
   readonly postalCode: string | undefined;
   readonly mapsUrl: string | undefined;
+  readonly streetViewRef: string | undefined;
   readonly latitude: string | undefined;
   readonly longitude: string | undefined;
   readonly airportDistanceKm: string | undefined;
@@ -128,6 +131,7 @@ export function validateLocation(draft: LocationDraft, country: string | null): 
   return {
     postalCode: postalCodeError(draft.postalCode, country),
     mapsUrl: mapsUrlError(draft.mapsUrl),
+    streetViewRef: mapsUrlError(draft.streetViewRef),
     latitude: numberRuleError(draft.latitude, coordinateRule("Latitude", 90)),
     longitude: numberRuleError(draft.longitude, coordinateRule("Longitude", 180)),
     airportDistanceKm: numberRuleError(draft.airportDistanceKm, distanceRule("Airport distance")),
@@ -159,6 +163,7 @@ type LocationBody = Pick<
   | "state"
   | "postalCode"
   | "mapsUrl"
+  | "streetViewRef"
   | "latitude"
   | "longitude"
   | "airportName"
@@ -181,6 +186,7 @@ export function locationBody(draft: LocationDraft): LocationBody {
     state: textOrNull(draft.state),
     postalCode: textOrNull(draft.postalCode),
     mapsUrl: textOrNull(draft.mapsUrl),
+    streetViewRef: textOrNull(draft.streetViewRef),
     latitude: numberOrNull(draft.latitude),
     longitude: numberOrNull(draft.longitude),
     airportName: textOrNull(draft.airportName),

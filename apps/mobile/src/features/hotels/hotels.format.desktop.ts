@@ -6,20 +6,22 @@ import {
   externalHttpUrl,
   galleryImages,
   hotelMapUrl,
+  hotelStreetViewUrl,
   hotelSections,
   type HotelSection,
 } from "./hotels.format";
 
 /**
- * Whether there is anywhere to point the client: an address, how to get there, a safe website link or a
- * map link.
+ * Whether there is anywhere to point the client: an address, how to get there, a safe website link, a
+ * map link or a Street View link.
  */
 export function hasHotelLocation(hotel: HotelDetailView): boolean {
   return Boolean(
     hotel.address ||
     accessLines(hotel.access).length > 0 ||
     externalHttpUrl(hotel.website) ||
-    hotelMapUrl(hotel),
+    hotelMapUrl(hotel) ||
+    hotelStreetViewUrl(hotel),
   );
 }
 

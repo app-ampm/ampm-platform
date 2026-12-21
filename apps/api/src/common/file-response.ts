@@ -25,7 +25,8 @@ const RASTER_IMAGES: ReadonlySet<string> = new Set([
  * its detected type with nosniff; with a policy under which it loads and runs nothing
  * (`default-src 'none'`), sandboxed when it is a raster image (a PDF is not sandboxed until HF-G11 checks
  * each browser's viewer; its scripts are refused at upload); to same-site pages only; and inline only
- * when it is a PDF or a raster image, every other type (Office files, videos) as a download.
+ * when it is a PDF or a raster image, every other type (Office files, videos) as a download. A video
+ * is also served in the pieces a player asks for (D-248).
  *
  * @example
  * sendFile(res, { ...blob, cacheControl: "private, no-store" }); // blob: bytes, mimeType, fileName
@@ -45,5 +46,30 @@ export function sendFile(res: Response, file: ServedFile): void {
     `${inline ? "inline" : "attachment"}; filename="${file.fileName}"`,
   );
   res.setHeader("Cache-Control", file.cacheControl);
-  res.send(file.bytes);
+  if (file.mimeType.startsWith("video/")) sendInPieces(res, file.bytes);
+  else res.send(file.bytes);
+}
+
+/**
+ * Serves a video whole, or the one byte range the player asks for (206): Safari and iPhones play a video
+ * only from a server that answers ranges, and every browser needs them to skip ahead. Several ranges at
+ * once, a malformed one, or one tied to an earlier copy (If-Range) get the whole file, as HTTP allows.
+ */
+function sendInPieces(res: Response, bytes: Buffer): void {
+  res.setHeader("Accept-Ranges", "bytes");
+  const ranges = res.req.headers["if-range"] ? undefined : res.req.range(bytes.length);
+  if (ranges === -1) {
+    res.setHeader("Content-Range", `bytes */${bytes.length}`);
+    res.status(416).end();
+    return;
+  }
+  const only = Array.isArray(ranges) && ranges.length === 1 ? ranges[0] : undefined;
+  if (!only || (Array.isArray(ranges) && ranges.type !== "bytes")) {
+    res.send(bytes);
+    return;
+  }
+  const piece = bytes.subarray(only.start, only.end + 1);
+  res.setHeader("Content-Range", `bytes ${only.start}-${only.end}/${bytes.length}`);
+  res.setHeader("Content-Length", piece.length);
+  res.status(206).end(piece);
 }

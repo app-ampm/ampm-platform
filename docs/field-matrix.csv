@@ -91,6 +91,17 @@ A,notification_preferences,User self-service,user_id,uuid,FK,,references see dat
 A,notification_preferences,User self-service,event_type,string,,,"string, up to 255 characters",Owner user,Owner only,At creation,—,
 A,notification_preferences,User self-service,channel,string,,,"string, up to 255 characters",Owner user,Owner only,At creation,—,
 A,notification_preferences,User self-service,enabled,bool,,,true or false,Owner user,Owner only,At creation,—,
+A,push_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,Not shown,System,—,D-245
+A,push_tokens,System,user_id,uuid,FK,,references see data model,SYS,Not shown,At creation,—,D-245
+A,push_tokens,System,session_id,uuid,FK,,references see data model; the session it was registered on (D-245); null once that row is reaped,SYS,Not shown,Optional,The session it was registered on; null once that row is reaped,D-245
+A,push_tokens,System,token,string,UK,,"Expo's token of the phone app; unique; never logged, never in a view",SYS,Not shown,At creation,Moves to whoever registers the phone last; deleted when Expo says the app is gone,D-245
+A,push_tokens,System,platform,string,,"ios, android",one of the listed options,SYS,Not shown,At creation,—,D-245
+A,push_tokens,System,created_at,datetime,,,timestamp (UTC),SYS (when the action happens),Not shown,System,—,D-245
+A,push_tokens,System,registered_at,datetime,,,timestamp (UTC),SYS (when the action happens),Not shown,At creation,Set each time the phone registers,D-245
+A,push_tickets,System,id,uuid,PK,,"UUID v7, generated",SYS,Not shown,System,—,D-245
+A,push_tickets,System,ticket_ref,string,UK,,Expo's id of an accepted push; unique,SYS,Not shown,At creation,—,D-245
+A,push_tickets,System,push_token_id,uuid,FK,,references see data model,SYS,Not shown,At creation,—,D-245
+A,push_tickets,System,sent_at,datetime,,,timestamp (UTC),SYS (when the action happens),Not shown,At creation,—,D-245
 A,audit_events,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 A,audit_events,System,actor_user_id,uuid,FK,,references users,SYS (acting user),INTERNAL,System,—,
 A,audit_events,System,actor_type,string,,"user, guest_token, system",one of the listed options,SYS (append-only; never updated or deleted),INTERNAL,At creation,—,
@@ -352,7 +363,7 @@ C,hotels,Hotel data entry,cuisines_json,json,,,"JSON array of up to 30 labels, e
 C,hotels,Hotel data entry,is_pure_vegetarian,bool,,,true or false; empty when the hotel has not said,HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,has_separate_veg_kitchen,bool,,,true or false; empty when the hotel has not said,HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,serves_alcohol,bool,,,true or false; empty when the hotel has not said,HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
-C,hotels,Hotel data entry,street_view_ref,string,,,"string, up to 255 characters; map or street view reference (Q9)",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
+C,hotels,Hotel data entry,street_view_ref,string,,,"an https Google Maps link, up to 2048 characters; checked like maps_url and never fetched by the server (D-248)",HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,facilities_json,json,,,valid JSON matching the registered schema,HT; SA,CLIENT,Optional,—,"A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotels,Hotel data entry,last_verified_at,datetime,,,timestamp (UTC); denormalised from hotel_verifications,SYS,CLIENT,System,"Recomputed when a verification is recorded, in the same transaction, and by the daily freshness job; drives the freshness label","A-9 (Q9), A-28 (AM-8), RK-1, D-178"
 C,hotel_contacts,Hotel data entry,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-CONTACT,System,—,"P-3 contact tier, D-178"

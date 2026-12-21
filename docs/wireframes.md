@@ -379,7 +379,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 ### CP-03 Destination detail
 **Purpose.** Introduce a destination and list its hotels (SPEC §2.2 "Destination detail").
 **Who.** As CP-01. **Template.** T2 (two tabs: About, Hotels).
-**Regions.** Header (name, region, hero); About (description, static map, season and travel copy); Hotels (cards as in CP-04 filtered to the destination); "Ask AMPM about this destination" (CP-07 with the destination preselected and no hotel).
+**Regions.** Header (name, region, hero); About (description, season and travel copy); Hotels (cards as in CP-04 filtered to the destination); "Ask AMPM about this destination" (CP-07 with the destination preselected and no hotel).
 **Fields.** `destinations`, `hotels` client fields, `media_assets` client visibility.
 **Actions.** Open hotel (CP-05); Save; Request assistance.
 **Phase and references.** 1.
@@ -398,7 +398,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Purpose.** Everything a subscriber may know about a hotel, with the verification date of every commercial fact (SPEC §2.2 "Hotel detail", BIZ Step 4).
 **Who.** As CP-01; staff reach the same rendering through "Preview as client" on TW-22.
 **Entry.** CP-04, CP-06, CP-09. **Template.** T2.
-**Regions.** Header: name, destination, star category, overall freshness label, Save, Compare, Request assistance. Tabs: Overview (description, facilities, static map, address without contact details); Rooms (category, room count, max occupancy, size, facilities); Venues (name, type, indoor or outdoor, area, banquet, theatre and reception capacities, facilities); Rates (rate card name and validity, client-visible items with amount, unit and inclusions, per-card freshness label); Media (images and signed video playback); Weddings here (client-visible references: year, guest count, description).
+**Regions.** Header: name, destination, star category, overall freshness label, Save, Compare, Request assistance. Tabs: Overview (description, facilities, address without contact details, links to the map and Street View (D-248)); Rooms (category, room count, max occupancy, size, facilities); Venues (name, type, indoor or outdoor, area, banquet, theatre and reception capacities, facilities); Rates (rate card name and validity, client-visible items with amount, unit and inclusions, per-card freshness label); Media (images and signed video playback); Weddings here (client-visible references: year, guest count, description).
 **Fields.** `hotels` client fields, `hotel_room_categories`, `hotel_venues`, `hotel_rate_cards`, `hotel_rate_items` with `client_visible`, `hotel_verifications`, `media_assets` with client visibility and rights, `hotel_wedding_references` with `client_visible`.
 **Actions.** Save (creates `saved_hotels`); Compare; Request assistance (CP-07 with this hotel preselected); Ask a question about this hotel (CP-36).
 **States.** No verified rate card: Rates tab shows "Rates on request" and the Request assistance action. Stale card: amounts shown with the stale label and a note that AMPM will re-verify on request. Demo: amounts replaced by "Available on subscription" (A-28). Media without rights never appear.

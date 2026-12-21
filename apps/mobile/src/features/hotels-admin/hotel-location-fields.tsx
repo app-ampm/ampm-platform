@@ -65,7 +65,7 @@ function RegionFields(props: ProfileFieldsProps) {
   );
 }
 
-/** The hotel's Google Maps link and its coordinates, which staff may now set. */
+/** The hotel's Google Maps and Street View links (D-248) and its coordinates. */
 function MapFields(props: ProfileFieldsProps) {
   return (
     <>
@@ -78,6 +78,16 @@ function MapFields(props: ProfileFieldsProps) {
         autoCorrect={false}
         maxLength={MAPS_URL_MAX}
         testID="hotel-maps-url"
+      />
+      <Input
+        label="Street View link"
+        helpText="Clients and demo visitors open it. In Google Maps, open Street View at the hotel and copy its link."
+        {...checkedField(props, "streetViewRef")}
+        keyboardType="url"
+        autoCapitalize="none"
+        autoCorrect={false}
+        maxLength={MAPS_URL_MAX}
+        testID="hotel-street-view"
       />
       <Input
         label="Latitude"
@@ -168,7 +178,7 @@ function AccessFields(props: ProfileFieldsProps) {
 
 /**
  * The profile editor's "Location and access" section (D-178): where the hotel is (address, locality,
- * city, state, PIN code, Google Maps link and coordinates) and how guests reach it (the nearest airport
+ * city, state, PIN code, Google Maps and Street View links and coordinates) and how guests reach it (the nearest airport
  * and railway station and the city centre, in km and drive minutes), then notes on access.
  *
  *   <HotelLocationFields draft={draft} patch={patch} errors={errors} fieldRef={fieldRef} />

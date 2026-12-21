@@ -50,7 +50,10 @@ export const hotelCuisineLabels = z
   .max(HOTEL_CUISINES_MAX)
   .refine(distinctIgnoringCase, "Give each cuisine once");
 
-/** A Google Maps link: https, a Google Maps host and path, at most 2,048 characters; never fetched. */
+/**
+ * A Google Maps link: https, a Google Maps host and path, at most 2,048 characters; never fetched. The
+ * hotel's own link and its Street View link (D-248) both follow it.
+ */
 export const hotelMapsUrl = z
   .string()
   .trim()

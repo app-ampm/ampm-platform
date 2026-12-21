@@ -19,6 +19,7 @@ import {
   type HotelVenueClientView,
   type HotelVenueType,
   type HotelView,
+  isGoogleMapsUrl,
 } from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
@@ -337,25 +338,29 @@ export function facilitiesLine(facilities: readonly string[] | null): string | n
 const MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=";
 
 /**
- * Where to open a hotel on a map (B13 / CP-05). The detail's Google Maps link, which the API takes only
- * as an https Google Maps URL, comes first (Slice 12). Else a street-view reference that is already a URL opens as
- * given (an admin pasted a map or Street View link); any other reference — a place id, a plus code, a
- * "lat,lng" — is searched, as is the hotel's name and address when there is no reference. Null when there
- * is nothing to locate it by (no reference and no address), so the caller can omit the action. The client
- * view carries no latitude/longitude by design, so a map is a link out, not an embed (no provider key).
+ * Where to open a hotel on a map (B13 / CP-05): its own Google Maps link when it has one (Slice 12), else
+ * a search for its name and address. Null when it has neither, so the caller can omit the action. A map is
+ * a link out, not a picture (D-248): no provider key, and the client view carries no latitude/longitude.
  */
 export function hotelMapUrl(
-  hotel: Pick<HotelView, "name" | "address" | "streetViewRef"> & {
+  hotel: Pick<HotelView, "name" | "address"> & {
     readonly access?: { readonly mapsUrl: string | null };
   },
 ): string | null {
   const mapsUrl = hotel.access?.mapsUrl?.trim();
   if (mapsUrl && /^https:\/\//i.test(mapsUrl)) return mapsUrl;
-  const ref = hotel.streetViewRef?.trim();
-  if (ref) return /^https?:\/\//i.test(ref) ? ref : MAPS_SEARCH_URL + encodeURIComponent(ref);
   const address = hotel.address?.trim();
   if (!address) return null;
   return MAPS_SEARCH_URL + encodeURIComponent(`${hotel.name}, ${address}`);
+}
+
+/**
+ * The hotel's Street View link (Q9, D-248), when staff gave one that is a Google Maps link; null
+ * otherwise, whatever an older record holds.
+ */
+export function hotelStreetViewUrl(hotel: Pick<HotelView, "streetViewRef">): string | null {
+  const link = hotel.streetViewRef?.trim();
+  return link && isGoogleMapsUrl(link) ? link : null;
 }
 
 /**
@@ -397,7 +402,8 @@ export function hotelSections(hotel: HotelDetailView): HotelSectionOption[] {
     hasAccessOrFood(hotel) ||
     hotel.address ||
     externalHttpUrl(hotel.website) ||
-    hotelMapUrl(hotel)
+    hotelMapUrl(hotel) ||
+    hotelStreetViewUrl(hotel)
   )
     sections.push({ value: "overview", label: "Overview" });
   if (hotel.venues.length > 0)

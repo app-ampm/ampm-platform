@@ -719,7 +719,7 @@ erDiagram
         bool is_pure_vegetarian "empty when the hotel has not said"
         bool has_separate_veg_kitchen "empty when the hotel has not said"
         bool serves_alcohol "empty when the hotel has not said"
-        string street_view_ref "map or street view reference (Q9)"
+        string street_view_ref "Google Street View link (Q9, D-248), checked like maps_url"
         json facilities_json
         datetime last_verified_at "denormalised from hotel_verifications"
     }

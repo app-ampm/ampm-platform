@@ -124,7 +124,7 @@ One row per hotel. The column list is `HOTEL_IMPORT_COLUMNS` in `packages/core/s
 | `postalCode` | no | text | When the destination is in India, a PIN: 6 digits, not starting with 0 (spaces are ignored). A row that moves a hotel without one checks the code the hotel keeps. |
 | `latitude`, `longitude` | no | number | Decimal degrees, kept to 6 places. **INTERNAL**: staff only. |
 | `mapsUrl` | no | URL | An https Google Maps link (`google.com/maps` or `google.co.in/maps`, with or without `www.`; `maps.google.com` or `maps.google.co.in`, at its root or under `/maps`; `maps.app.goo.gl`; `goo.gl/maps`), up to 2,048 characters. A path a browser would rewrite (a `..` segment, a backslash) is refused, so a link can never lead out to Google's redirector. Stored as given; AMPM's server never opens it. |
-| `streetViewRef` | no | text | Map or street-view reference (Q9). |
+| `streetViewRef` | no | URL | The Google Street View link clients and demo visitors open (Q9, D-248). The same rule as `mapsUrl`. |
 | `website` | no | URL | A full URL, e.g. `https://…`. |
 | `descriptionClient` | no | text | **Shown to clients.** |
 | `totalRooms` | no | whole number | 0 to 100,000. |

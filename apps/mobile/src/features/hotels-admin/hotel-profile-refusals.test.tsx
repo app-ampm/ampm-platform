@@ -122,7 +122,7 @@ describe("HotelProfileEditSheet: a save the server refuses", () => {
       <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
       refusingFetch(
         [
-          { path: "streetViewRef", message: "Synthetic refusal" },
+          { path: "slug", message: "Synthetic refusal" },
           { path: "postalCode", message: PIN_REFUSED },
         ],
         { destinationsLoading: true },
@@ -139,7 +139,7 @@ describe("HotelProfileEditSheet: a save the server refuses", () => {
   it("keeps the plain toast for a refusal naming no field the editor has, marking none", async () => {
     await renderWithApi(
       <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
-      refusingFetch([{ path: "streetViewRef", message: "Synthetic refusal" }]),
+      refusingFetch([{ path: "slug", message: "Synthetic refusal" }]),
     );
     await fireEvent.changeText(await screen.findByTestId("hotel-rooms"), "150");
     await save();

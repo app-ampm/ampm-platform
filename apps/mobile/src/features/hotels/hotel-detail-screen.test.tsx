@@ -78,10 +78,10 @@ describe("HotelDetailScreen", () => {
     expect(screen.getByText("Lake Road, Udaipur")).toBeOnTheScreen();
   });
 
-  it("links out to the hotel's website and its location on the map", async () => {
+  it("links out to the hotel's website, its location on the map and its Street View", async () => {
     const withLinks = detailFixture({
       website: "https://lakepavilion.example",
-      streetViewRef: "24.5760,73.6833",
+      streetViewRef: "https://maps.app.goo.gl/SyntheticView1",
     });
     await renderScreen(detailApi(withLinks).fetch);
     expect(
@@ -89,6 +89,9 @@ describe("HotelDetailScreen", () => {
     ).toBeOnTheScreen();
     expect(
       screen.getByRole("link", { name: "Open in maps for The Lake Pavilion" }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("link", { name: "Open Street View for The Lake Pavilion" }),
     ).toBeOnTheScreen();
   });
 
@@ -98,6 +101,7 @@ describe("HotelDetailScreen", () => {
       await screen.findByRole("link", { name: "Open in maps for The Lake Pavilion" }),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: /website/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Street View/ })).toBeNull();
   });
 
   it("never turns a non-http website scheme into a link", async () => {

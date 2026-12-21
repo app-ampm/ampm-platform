@@ -1499,7 +1499,8 @@ model Hotel {
   internalRating    Int?        @map("internal_rating")
   internalNotes     String?     @map("internal_notes") @db.Text
   totalRooms        Int?        @map("total_rooms")
-  streetViewRef     String?     @map("street_view_ref") @db.VarChar(255)
+  /// The Google Street View link clients open (D-248): checked like maps_url, never fetched.
+  streetViewRef     String?     @map("street_view_ref") @db.VarChar(2048)
   facilities        Json?       @map("facilities_json")
   lastVerifiedAt    DateTime?   @map("last_verified_at") @db.Timestamptz(6)
 
