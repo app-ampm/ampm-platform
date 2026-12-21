@@ -1,43 +1,48 @@
 import { useState } from "react";
-import { View } from "react-native";
 
 import { defineStories } from "../../stories/define";
+import { Avatar } from "../avatar";
 import { Row, Stack } from "../layout";
 import { Text } from "../text";
 import { NavRail } from "./nav-rail";
 import type { NavRailItem } from "./nav-rail-item";
 
-/** The nine areas of the admin workspace, with the T1 rail's counts and one needs-you badge. */
+/** The admin workspace's areas: what is waiting on AMPM first, the rest under the line. */
 const AREAS: NavRailItem[] = [
   { key: "home", label: "Home", icon: "home" },
-  { key: "leads", label: "Leads & Clients", icon: "users", count: 24 },
-  { key: "hotels", label: "Hotels", icon: "hotel", count: 200 },
+  { key: "chat", label: "Inbox", icon: "messages", badge: 3 },
+  { key: "enquiries", label: "Enquiries", icon: "bell-ring", badge: 7 },
+  {
+    key: "leads",
+    label: "Leads and clients",
+    icon: "contact",
+    startsGroup: true,
+    pages: [
+      { key: "leads", label: "Leads" },
+      { key: "accounts", label: "Client accounts" },
+    ],
+  },
+  { key: "hotels", label: "Hotels", icon: "hotel", count: 212 },
   { key: "weddings", label: "Weddings", icon: "heart", count: 18 },
   { key: "guests", label: "Guests", icon: "users-round" },
-  { key: "vendors", label: "Vendors", icon: "store" },
-  { key: "tasks", label: "Tasks & Operations", icon: "list-checks", count: 12 },
-  { key: "finance", label: "Finance & Reports", icon: "chart" },
+  { key: "vendors", label: "Vendors", icon: "truck" },
+  { key: "tasks", label: "Tasks and operations", icon: "list-checks" },
+  { key: "finance", label: "Finance and reports", icon: "rupee" },
   { key: "settings", label: "Settings", icon: "settings" },
 ];
-
-const WITH_BADGE: NavRailItem[] = AREAS.map((area) =>
-  area.key === "weddings" ? { ...area, count: undefined, badge: 2 } : area,
-);
 
 const noop = () => undefined;
 
 function Person({ compact }: { compact: boolean }) {
   return (
-    <Row gap={2}>
-      <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
-        <Text variant="caption" weight="bold" tone="onHighlight">
-          EM
-        </Text>
-      </View>
+    <Row gap={3}>
+      <Avatar name="Eva M." />
       {compact ? null : (
         <Stack gap={0}>
-          <Text variant="label">Eva M.</Text>
-          <Text variant="caption">Super Admin</Text>
+          <Text weight="extrabold">Eva M.</Text>
+          <Text variant="bodySmall" tone="muted">
+            Super Admin
+          </Text>
         </Stack>
       )}
     </Row>
@@ -47,16 +52,18 @@ function Person({ compact }: { compact: boolean }) {
 /** Press the chevron to collapse the rail to icons and back. */
 function CollapsibleRail() {
   const [collapsed, setCollapsed] = useState(false);
+  const [page, setPage] = useState("leads");
   return (
     <NavRail
-      items={WITH_BADGE}
-      activeKey="weddings"
+      items={AREAS}
+      activeKey="leads"
       onSelect={noop}
+      activePageKey={page}
+      onSelectPage={setPage}
       collapsed={collapsed}
       onToggleCollapsed={() => setCollapsed((value) => !value)}
       header={<Text variant="wordmark">{collapsed ? "A" : "AMPM"}</Text>}
       footer={<Person compact={collapsed} />}
-      className="m-0"
     />
   );
 }
@@ -65,7 +72,7 @@ export const stories = defineStories({
   title: "Navigation rail",
   stories: [
     {
-      name: "Expanded: the T1 rail",
+      name: "The staff menu",
       render: () => (
         <NavRail
           items={AREAS}
@@ -73,26 +80,24 @@ export const stories = defineStories({
           onSelect={noop}
           header={<Text variant="wordmark">AMPM</Text>}
           footer={<Person compact={false} />}
-          className="m-0"
         />
       ),
     },
     {
-      name: "A needs-you badge and a collapse toggle",
+      name: "An open area with its pages, and a collapse toggle",
       render: () => <CollapsibleRail />,
     },
     {
       name: "Collapsed: icons only (768–1199)",
       render: () => (
         <NavRail
-          items={WITH_BADGE}
+          items={AREAS}
           activeKey="hotels"
           onSelect={noop}
           collapsed
           onToggleCollapsed={noop}
           header={<Text variant="wordmark">A</Text>}
           footer={<Person compact />}
-          className="m-0"
         />
       ),
     },

@@ -9,7 +9,7 @@ import { GlassPanel } from "../glass-panel";
 import { Row, Stack } from "../layout";
 import { ScreenHeader } from "../screen-header";
 import { Stat } from "../stat";
-import { TabBar } from "../tab-bar";
+import { TabBar, type TabBarItem } from "../tab-bar";
 import { Text } from "../text";
 import { Screen } from "./screen";
 import { SAMPLE_AMOUNTS } from "../../stories/fixtures/sample-amounts";
@@ -27,12 +27,12 @@ function Frame({ children }: { readonly children: ReactNode }) {
   );
 }
 
-const TABS = [
-  { key: "home", label: "Home" },
-  { key: "hotels", label: "Hotels" },
-  { key: "wedding", label: "My Wedding", locked: true },
-  { key: "approvals", label: "Approvals", locked: true },
-  { key: "more", label: "More" },
+const TABS: readonly TabBarItem[] = [
+  { key: "home", label: "Home", icon: "home" },
+  { key: "hotels", label: "Hotels", icon: "hotel" },
+  { key: "wedding", label: "Wedding", icon: "heart", locked: true },
+  { key: "approvals", label: "Approvals", icon: "stamp", locked: true },
+  { key: "more", label: "More", icon: "menu" },
 ];
 
 function Panel({ title, detail }: { readonly title: string; readonly detail: string }) {
@@ -88,7 +88,6 @@ function HotelPage() {
   return (
     <Frame>
       <Screen
-        glow="top"
         header={
           <ScreenHeader onBack={noop} eyebrow="Udaipur · Lake Pichola" title="Raj Niwas Palace" />
         }
@@ -106,19 +105,19 @@ export const stories = defineStories({
   title: "Screen",
   stories: [
     {
-      name: "Phone home with a floating tab bar (P2)",
-      description: "Header in the gutter, glass panels 16 apart, room kept for the tab bar.",
+      name: "Phone home with the tab bar",
+      description: "Header in the gutter, cards 16 apart, room kept for the tab bar.",
       render: () => <SubscriberHome />,
     },
     {
-      name: "Back, hero glow and a sticky price bar (P4)",
+      name: "Back and a sticky price bar",
       render: () => <HotelPage />,
     },
     {
-      name: "Not scrolling, centred glow (confirmation)",
+      name: "Not scrolling, centred (a confirmation)",
       render: () => (
         <Frame>
-          <Screen scroll={false} glow="center" contentClassName="justify-center">
+          <Screen scroll={false} contentClassName="justify-center">
             <ScreenHeader title="Request" emphasis="received." subtitle="AMPM will call you." />
           </Screen>
         </Frame>
@@ -128,7 +127,7 @@ export const stories = defineStories({
       name: "Reading column on a desktop (width content)",
       render: () => (
         <Frame>
-          <Screen width="content" glow="none" header={<ScreenHeader title="Settings" />}>
+          <Screen width="content" header={<ScreenHeader title="Settings" />}>
             <Panel title="Notifications" detail="Email and WhatsApp" />
           </Screen>
         </Frame>

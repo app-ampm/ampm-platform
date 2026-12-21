@@ -11,7 +11,6 @@ import {
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 
 import { cn } from "../../lib/cn";
-import { GlowBackdrop, type GlowVariant } from "../glow-backdrop";
 import { useScreenFrame } from "./screen-frame";
 import {
   screenContentStyles,
@@ -25,8 +24,6 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly children?: ReactNode;
   /** Scrolls by default; `false` for screens that fill the window (chat, a map, a console). */
   readonly scroll?: boolean | undefined;
-  /** The orbs behind the screen: corners (default), top for heroes, center, none. */
-  readonly glow?: GlowVariant | undefined;
   /**
    * full (default): phone layouts · content: a centred 768 column (forms, one reading column) · wide: a
    * desktop artboard page, 72 at the sides under the portal's navigation, beside the rail 18 and 30 ·
@@ -37,7 +34,7 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly header?: ReactNode;
   /** A sticky bar along the bottom (price and action, form actions). */
   readonly footer?: ReactNode;
-  /** A floating TabBar over the content; the content keeps room for it at the end. */
+  /** The TabBar, docked over the end of the content, which keeps room for it. */
   readonly tabBar?: ReactNode;
   /** Classes for the column holding the header and children (gap, padding overrides). */
   readonly contentClassName?: string | undefined;
@@ -145,7 +142,7 @@ function ScreenBody({ scroll, children, insets, insetBelow, testID, ...scrollPro
   );
 }
 
-/** The body with the column of header and children, and the floating tab bar over it. */
+/** The body with the column of header and children, and the docked tab bar over it. */
 function ScreenStage({
   children,
   scroll = true,
@@ -181,7 +178,7 @@ function ScreenStage({
           {children}
         </View>
       </ScreenBody>
-      {/* Last, so it draws over the content: the TabBar floats itself (absolute, safe-area aware). */}
+      {/* Last, so it draws over the content: the TabBar docks itself (absolute, safe-area aware). */}
       {room === "tabBar" ? tabBar : null}
     </View>
   );
@@ -236,10 +233,10 @@ function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
 }
 
 /**
- * The scaffold every app screen stands on, instead of a hand-rolled ScrollView: the midnight canvas
- * with its glow orbs, the top safe area, the 18px phone gutter (wider on a tablet and a desktop, by
+ * The scaffold every app screen stands on, instead of a hand-rolled ScrollView: the midnight canvas,
+ * the top safe area, the 18px phone gutter (wider on a tablet and a desktop, by
  * `width` and the frame the app's chrome names), 16 between children, and room at the end for a
- * floating tab bar or a sticky footer. The keyboard never
+ * tab bar or a sticky footer. The keyboard never
  * covers the footer or the field being typed in (`keyboardAvoidance`). No navigation: the app passes
  * the header, the bar and the callbacks in.
  *
@@ -247,13 +244,12 @@ function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
  *     <Card>…</Card>
  *   </Screen>
  *   <Screen footer={<Row justify="between">…<Button>Check availability</Button></Row>}>…</Screen>
- *   <Screen scroll={false} width="content" glow="center">…</Screen>
+ *   <Screen scroll={false} width="content">…</Screen>
  *   <Screen width="wide" header={<ScreenHeader size="display" title="Side by side" />}>…</Screen>
  */
 export function Screen({
   children,
   scroll,
-  glow = "corners",
   width = "full",
   header,
   footer,
@@ -270,7 +266,6 @@ export function Screen({
   const stage = { scroll, width, header, tabBar, contentClassName, testID, insets, hasFooter };
   return (
     <View className={cn(screenStyles(), className)} testID={testID} {...rest}>
-      <GlowBackdrop variant={glow} testID={part(testID, "glow")} />
       <ScreenKeyboardArea
         {...stage}
         footer={footer}

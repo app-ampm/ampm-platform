@@ -1,23 +1,22 @@
-import { cn } from "@ampm/ui/styles";
+import { cn, type SceneName } from "@ampm/ui/styles";
 
 import { PhotoPlaceholder } from "@/components/site";
 
 export interface HotelPhotoProps {
-  /** The signed link to the hotel's cover photo, or null for the striped placeholder. */
+  /** The signed link to the hotel's cover photo, or null for the drawing of its place. */
   readonly url: string | null;
   readonly label: string;
-  /** Gold or peacock bands for the placeholder, by turn down a list. */
-  readonly tone: "gold" | "peacock";
+  readonly scene: SceneName;
   readonly className?: string | undefined;
 }
 
 /**
  * A showcase hotel's cover: the photo AMPM marked public (a short-lived signed link from the API, D-241),
- * or the site's striped placeholder when it has none. A plain image, not Next's optimiser: the link is
+ * or the drawing of its place when it has none. A plain image, not Next's optimiser: the link is
  * already a sized thumbnail and expires, so there is nothing to cache.
  */
-export function HotelPhoto({ url, label, tone, className }: HotelPhotoProps) {
-  if (!url) return <PhotoPlaceholder tone={tone} className={className} />;
+export function HotelPhoto({ url, label, scene, className }: HotelPhotoProps) {
+  if (!url) return <PhotoPlaceholder scene={scene} className={className} />;
   return (
     <img
       src={url}

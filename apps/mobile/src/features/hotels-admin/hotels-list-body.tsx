@@ -77,7 +77,7 @@ function HotelsEmpty({ freshness, filtered, onClear }: FilterState) {
   if (freshness === "stale") {
     return (
       <EmptyState
-        icon="map"
+        icon="check-circle"
         title="No stale rates"
         description="Every active hotel's rate cards are within their verification age."
       />
@@ -86,7 +86,7 @@ function HotelsEmpty({ freshness, filtered, onClear }: FilterState) {
   if (filtered) {
     return (
       <EmptyState
-        icon="map"
+        reason="noMatch"
         title="No hotels match"
         description="Change or clear the filters to see more of the catalogue."
         action={{ label: "Clear filters", onPress: onClear }}
@@ -96,7 +96,6 @@ function HotelsEmpty({ freshness, filtered, onClear }: FilterState) {
   }
   return (
     <EmptyState
-      icon="map"
       title="No hotels yet"
       description="Hotels appear here once they are added to the catalogue."
     />

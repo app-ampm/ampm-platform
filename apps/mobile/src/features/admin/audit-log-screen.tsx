@@ -147,7 +147,6 @@ function AuditBody({ events, onOpen }: BodyProps) {
   if (events.data.items.length === 0) {
     return (
       <EmptyState
-        icon="clipboard"
         title="No audit events yet"
         description="Changes to records appear here as they happen."
       />

@@ -168,7 +168,6 @@ function SavedList({ saved, isDesktop, onBrowse, ...picks }: SavedListProps) {
   if (saved.items.length === 0)
     return (
       <EmptyState
-        icon="inbox"
         title="No saved hotels yet"
         description="Save a hotel from discovery to build your shortlist."
         action={

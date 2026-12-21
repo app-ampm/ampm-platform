@@ -36,7 +36,6 @@ export const DESTINATIONS_COPY = {
   emphasis: "we plan.",
   filterLabel: "Filter destinations by region",
   all: "All",
-  photo: (name: string) => `Destination photo · ${name}`,
   /** Read out when the filter changes; the grid itself says nothing on its own. */
   shown: (count: number, filter: RegionFilter) =>
     `${count} ${count === 1 ? "destination" : "destinations"}${filter === "all" ? "" : ` in ${filter}`}`,

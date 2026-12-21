@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { HotelDetailView } from "@ampm/core";
-import { Button, PhotoPlaceholder, uiCopy } from "@ampm/ui";
+import { Button, PhotoPlaceholder, sceneFor, uiCopy } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
@@ -53,9 +53,8 @@ export interface HotelHeroProps {
 }
 
 /**
- * The top of the hotel page (D6, P4): the gallery's first picture, or the striped stand-in until the
- * media library has one. The stand-in's caption would sit under the back button, so it stays unseen
- * and only names the picture for screen readers.
+ * The top of the hotel page (D6, P4): the gallery's first picture, or its place's drawing until the
+ * media library has one.
  */
 export function HotelHero({ hotel, onBack, trailing }: HotelHeroProps) {
   const photo = galleryImages(hotel)[0];
@@ -70,8 +69,8 @@ export function HotelHero({ hotel, onBack, trailing }: HotelHeroProps) {
         />
       ) : (
         <PhotoPlaceholder
-          label={`Hotel photo · ${hotel.destination.name}`}
-          showLabel={false}
+          scene={sceneFor(hotel.destination.name, hotel.id)}
+          place={hotel.destination.name}
           className="h-full w-full rounded-none"
         />
       )}

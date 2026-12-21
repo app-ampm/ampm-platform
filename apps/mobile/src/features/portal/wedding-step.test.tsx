@@ -2,6 +2,7 @@ import { renderWithApi } from "../../test/api";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { ME_LOCKED, WEDDING, jsonResponse, portalApi, renderPortal } from "./portal.fixtures";
 import type * as RouterStub from "./portal.test-router";
+import { WeddingDetailsScreen } from "./wedding-details-screen";
 import { WeddingScreen } from "./wedding-screen";
 
 const mockPush = jest.fn();
@@ -88,15 +89,27 @@ describe("The Your wedding step (CP-11, Q2, D-218)", () => {
     expect(screen.getByText("12–14 Feb 2027")).toBeOnTheScreen();
     expect(screen.getByText("We'll reach you by WhatsApp")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("edit-wedding-link"));
-    expect(mockPush).toHaveBeenCalledWith("/portal/wedding");
+    expect(mockPush).toHaveBeenCalledWith("/portal/wedding/details");
   });
 
   it("saves a change on its own page and goes back", async () => {
     const api = weddingApi(WEDDING);
-    await renderWithApi(<WeddingScreen />, api.fetchImpl);
+    await renderWithApi(<WeddingDetailsScreen />, api.fetchImpl);
     await fireEvent.changeText(await screen.findByDisplayValue("Udaipur"), "Udaipur or Goa");
     await fireEvent.press(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
     expect(api.sent).toEqual([expect.objectContaining({ preferredLocations: "Udaipur or Goa" })]);
+  });
+});
+
+describe("the Wedding tab until AMPM is appointed (App-WeddingLocked)", () => {
+  it("shows what opens and takes a client to the chat to ask", async () => {
+    await renderWithApi(<WeddingScreen />, portalApi(ME_LOCKED));
+    expect(
+      screen.getByRole("header", { name: "This opens when AMPM plans your wedding" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Guests, rooms and travel")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Talk to AMPM about it" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/chat/new");
   });
 });

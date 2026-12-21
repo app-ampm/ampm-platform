@@ -26,8 +26,8 @@ describe("about page", () => {
     expect(titles[1]).toBe("Nothing without your yes");
   });
 
-  it("shows the team as four portrait placeholders with roles and no names", () => {
-    expect(html.match(/role="img" aria-label="Portrait"/g)).toHaveLength(4);
+  it("shows the team as four roles, with no portraits and no names", () => {
+    expect(html).not.toContain("Portrait");
     const roles = [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
     expect(roles).toEqual(["Founder", "Hotel team", "Production", "Guests and hospitality"]);
   });

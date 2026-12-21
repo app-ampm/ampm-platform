@@ -117,7 +117,7 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
  *   <ListItem
  *     title="Raj Niwas Palace"
  *     subtitle="Udaipur, Lake Pichola"
- *     leading={<PhotoPlaceholder label="Raj Niwas Palace" showLabel={false} className="h-10 w-12 rounded-sm" />}
+ *     leading={<PhotoPlaceholder scene="lake" className="h-10 w-12 rounded-sm" />}
  *     trailing={<StatusChip label="Available" tone="success" size="sm" />}
  *     onPress={() => openHotel(hotel.id)}
  *   />

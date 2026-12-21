@@ -8,17 +8,17 @@ import { OfflineBanner } from "./offline-banner";
 const DISPLAY_NONE: ViewStyle = { display: "none" };
 
 describe("OfflineBanner", () => {
-  it("says how many updates are queued and that they sync later", async () => {
+  it("says what is safe first, and that it sends itself later", async () => {
     await renderWithProviders(<OfflineBanner queuedCount={3} />);
-    expect(screen.getByText("Offline · 3 updates queued")).toBeOnTheScreen();
+    expect(screen.getByText("3 updates saved on this phone")).toBeOnTheScreen();
     expect(screen.getByText(uiCopy.offlineBanner.description)).toBeOnTheScreen();
-    // Read with a pause, not "middle dot".
-    expect(screen.getByLabelText("Offline, 3 updates queued")).toBeOnTheScreen();
+    // The icon's meaning is spoken before it.
+    expect(screen.getByLabelText("No signal, 3 updates saved on this phone")).toBeOnTheScreen();
   });
 
   it("counts one update in the singular", async () => {
     await renderWithProviders(<OfflineBanner queuedCount={1} />);
-    expect(screen.getByText("Offline · 1 update queued")).toBeOnTheScreen();
+    expect(screen.getByText("1 update saved on this phone")).toBeOnTheScreen();
   });
 
   it("shows the title alone, and a fitting second line, with nothing queued", async () => {
@@ -30,9 +30,9 @@ describe("OfflineBanner", () => {
 
   it("takes its strings as props", async () => {
     await renderWithProviders(
-      <OfflineBanner queuedCount={2} title="No signal" description="Nothing is lost." />,
+      <OfflineBanner queuedCount={2} title="No Wi-Fi" description="Nothing is lost." />,
     );
-    expect(screen.getByText("No signal · 2 updates queued")).toBeOnTheScreen();
+    expect(screen.getByLabelText("No Wi-Fi, 2 updates saved on this phone")).toBeOnTheScreen();
     expect(screen.getByText("Nothing is lost.")).toBeOnTheScreen();
   });
 
@@ -40,7 +40,7 @@ describe("OfflineBanner", () => {
     await renderWithProviders(<OfflineBanner queuedCount={3} testID="banner" />);
     const pill = classes(screen.getByTestId("banner").props.className);
     expect(pill).toEqual(expect.arrayContaining(["on-paper", "bg-surface"]));
-    const title = classes(screen.getByText("Offline · 3 updates queued").props.className);
+    const title = classes(screen.getByText("3 updates saved on this phone").props.className);
     expect(title).toEqual(expect.arrayContaining(["font-sans-bold", "text-primary"]));
     const body = classes(screen.getByText(uiCopy.offlineBanner.description).props.className);
     expect(body).toEqual(expect.arrayContaining(["text-body"]));
@@ -92,7 +92,7 @@ describe("OfflineBanner", () => {
       await renderWithProviders(<OfflineBanner queuedCount={3} />);
       expect(announce).toHaveBeenCalledTimes(1);
       expect(announce).toHaveBeenCalledWith(
-        `Offline. 3 updates queued. ${uiCopy.offlineBanner.description}`,
+        `No signal. 3 updates saved on this phone. ${uiCopy.offlineBanner.description}`,
         { queue: true },
       );
     });
@@ -104,7 +104,7 @@ describe("OfflineBanner", () => {
       await rerender(<OfflineBanner queuedCount={4} />);
       expect(announce).toHaveBeenCalledTimes(2);
       expect(announce).toHaveBeenLastCalledWith(
-        `Offline. 4 updates queued. ${uiCopy.offlineBanner.description}`,
+        `No signal. 4 updates saved on this phone. ${uiCopy.offlineBanner.description}`,
         { queue: true },
       );
     });

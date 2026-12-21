@@ -23,7 +23,7 @@ describe("destinations page (D-241)", () => {
       /<a aria-label="Udaipur: see the destination"[^>]*href="\/destinations\/udaipur"/,
     );
     expect(html).toContain("Forts and painted courtyards");
-    expect(html).toContain('aria-label="Destination photo · Rishikesh"');
+    expect(html).toContain('alt="Illustration of Rishikesh"');
   });
 
   it("offers the regions the team entered, with All pressed until one is chosen", () => {

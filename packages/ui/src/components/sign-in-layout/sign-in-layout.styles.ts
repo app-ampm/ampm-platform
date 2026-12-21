@@ -1,4 +1,3 @@
-import type { GlowVariant } from "../glow-backdrop";
 import type { Gap } from "../layout";
 import type { SignInLayoutMode } from "./use-sign-in-layout-mode";
 
@@ -8,14 +7,6 @@ import type { SignInLayoutMode } from "./use-sign-in-layout-mode";
  * D1 from 1024.
  */
 type ByMode<T> = Readonly<Record<SignInLayoutMode, T>>;
-
-/**
- * The orbs per arrangement. P1 and the centred card keep the hero glow. D1 wants gold behind the
- * headline and peacock low at the right; no variant draws that yet (new placements wait on the glow
- * decision), so the split takes `corners`, which puts its orbs in D1's two places with the tones the
- * other way round.
- */
-export const signInGlow: ByMode<GlowVariant> = { phone: "top", card: "top", split: "corners" };
 
 /**
  * The screen's column. The centred card sits in the middle of the canvas. D1 runs its two columns

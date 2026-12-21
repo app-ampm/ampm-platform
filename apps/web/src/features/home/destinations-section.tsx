@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { PublicDestinationCard } from "@ampm/core";
-import { cn, focusRingStyles, glassStyles, textStyles } from "@ampm/ui/styles";
+import { cn, focusRingStyles, glassStyles, sceneFor, textStyles } from "@ampm/ui/styles";
 
 import { PhotoPlaceholder, SectionIntro } from "@/components/site";
 import { DESTINATIONS_COPY, destinationHref } from "@/features/destinations/destinations-content";
@@ -15,7 +15,7 @@ interface DestinationTileProps {
 }
 
 /**
- * A destination: a photo placeholder with its name, and its region from a tablet, in a glass card; the
+ * A destination: its drawing with its name, and its region from a tablet, in a glass card; the
  * tile opens the destination's page.
  */
 function DestinationTile({ destination, isPhoneHidden }: DestinationTileProps) {
@@ -26,7 +26,10 @@ function DestinationTile({ destination, isPhoneHidden }: DestinationTileProps) {
         aria-label={DESTINATIONS_COPY.open(destination.name)}
         className={cn(focusRingStyles, "block rounded-lg md:rounded-xl")}
       >
-        <PhotoPlaceholder tone="peacock" className="h-40 md:h-72" />
+        <PhotoPlaceholder
+          scene={sceneFor(destination.name)}
+          className="h-40 w-full rounded-lg md:h-72 md:rounded-xl"
+        />
         <div
           className={cn(
             glassStyles({ recipe: "base" }),

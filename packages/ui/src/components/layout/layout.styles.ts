@@ -4,7 +4,7 @@ import { variants, type VariantProps } from "../../lib/variants";
  * Spacing steps the layout components accept; full class names so Tailwind can see them. The half
  * steps are 6, 10, 14 (gaps and chip padding) and 18 (the gap between panels).
  */
-export type Gap = 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 6 | 8;
+export type Gap = 0 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 5.5 | 6 | 8;
 
 export const gapClass: Record<Gap, string> = {
   0: "gap-0",
@@ -16,6 +16,8 @@ export const gapClass: Record<Gap, string> = {
   3.5: "gap-3.5",
   4: "gap-4",
   4.5: "gap-4.5",
+  5: "gap-5",
+  5.5: "gap-5.5",
   6: "gap-6",
   8: "gap-8",
 };
@@ -29,6 +31,8 @@ export const spacerClass: Record<Exclude<Gap, 0>, { vertical: string; horizontal
   3.5: { vertical: "h-3.5", horizontal: "w-3.5" },
   4: { vertical: "h-4", horizontal: "w-4" },
   4.5: { vertical: "h-4.5", horizontal: "w-4.5" },
+  5: { vertical: "h-5", horizontal: "w-5" },
+  5.5: { vertical: "h-5.5", horizontal: "w-5.5" },
   6: { vertical: "h-6", horizontal: "w-6" },
   8: { vertical: "h-8", horizontal: "w-8" },
 };

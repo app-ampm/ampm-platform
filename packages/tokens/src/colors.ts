@@ -201,9 +201,13 @@ export const surfaceScopes = {
     "internal-ink": "#7A5A12",
   },
   // Undoes the others: a night card or sheet drawn inside a paper one.
-  "on-night": Object.fromEntries(
-    Object.entries(colors).map(([name, token]) => [name, token.dark]),
-  ) as SurfaceScope,
+  "on-night": {
+    ...(Object.fromEntries(
+      Object.entries(colors).map(([name, token]) => [name, token.dark]),
+    ) as SurfaceScope),
+    // On a night card the page's own track would vanish: one step further in.
+    track: palette.nightEdge,
+  },
   "on-gold": onColour(palette.gold, palette.midnight, palette.pearl),
   "on-peacock": {
     ...onColour(palette.deepPeacock, palette.pearl, palette.midnight),

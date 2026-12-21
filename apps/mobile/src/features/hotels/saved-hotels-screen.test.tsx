@@ -98,12 +98,12 @@ describe("SavedHotelsScreen", () => {
     );
     await renderWithApi(<SavedHotelsScreen />, api.fetch);
     // The row's Pressable collapses its children into one a11y element (the row names the hotel), so the
-    // decorative cover is hidden from the default query — it still renders, replacing the striped stand-in.
+    // decorative cover is hidden from the default query — it still renders, replacing the illustration.
     expect(
       await screen.findByLabelText("Photo of The Lake Pavilion", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(
-      screen.queryByRole("image", { name: "Hotel photo · Udaipur", includeHiddenElements: true }),
+      screen.queryByRole("image", { name: "Illustration of Udaipur", includeHiddenElements: true }),
     ).toBeNull();
   });
 

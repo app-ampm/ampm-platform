@@ -1,32 +1,38 @@
 import type { PublicDestinationView } from "@ampm/core";
-import { cardStyles, cn, listItemStyles, textStyles } from "@ampm/ui/styles";
+import { cardStyles, cn, listItemStyles, sceneFor, textStyles } from "@ampm/ui/styles";
 
 import { ButtonLink, Eyebrow, GlowOrbs, PhotoPlaceholder, SiteContainer } from "@/components/site";
 
-import { DESTINATION_COPY, DESTINATIONS_COPY, planDestinationHref } from "./destinations-content";
+import { DESTINATION_COPY, planDestinationHref } from "./destinations-content";
 import { DESTINATION_HEADING_ID, DESTINATION_HOTELS_ID } from "./destinations-ids";
 import { HotelPhoto } from "./hotel-photo";
 
 type Hotels = PublicDestinationView["hotels"];
 
+interface ShowcaseHotelsProps {
+  readonly hotels: Hotels;
+  /** The destination, whose drawings stand in for the covers AMPM has not cleared. */
+  readonly place: string;
+}
+
 /**
  * The hotels AMPM works with here (PUB-04): flat rows inside the card (a panel inside a panel is a flat
- * tint), each with its cover or a striped thumbnail, gold and peacock by turn, and the name in Gilda.
+ * tint), each with its cover or a drawing of the place, and the name in Gilda.
  * Names and photos only: no rate, room or contact, and no hotel page on the public site.
  */
-function ShowcaseHotels({ hotels }: { readonly hotels: Hotels }) {
+function ShowcaseHotels({ hotels, place }: ShowcaseHotelsProps) {
   return (
     <div className="flex flex-col gap-3">
       <Eyebrow size="md" className="pt-1.5">
         <span id={DESTINATION_HOTELS_ID}>{DESTINATION_COPY.hotelsLabel}</span>
       </Eyebrow>
       <ul aria-labelledby={DESTINATION_HOTELS_ID} className="flex flex-col gap-2.5">
-        {hotels.map((hotel, index) => (
+        {hotels.map((hotel) => (
           <li key={hotel.name} className={cn(listItemStyles({ tone: "flat" }), "gap-3.5 p-2.5")}>
             <HotelPhoto
               url={hotel.coverUrl}
               label={DESTINATION_COPY.hotelPhoto(hotel.name)}
-              tone={index % 2 === 0 ? "gold" : "peacock"}
+              scene={sceneFor(place, hotel.name)}
               className="h-12 w-16 shrink-0 rounded-sm md:rounded-sm"
             />
             <span className={textStyles({ variant: "heading" })}>{hotel.name}</span>
@@ -78,7 +84,9 @@ function DestinationDetails({ destination }: { readonly destination: PublicDesti
         </p>
       ) : null}
       <Practicalities destination={destination} />
-      {destination.hotels.length > 0 ? <ShowcaseHotels hotels={destination.hotels} /> : null}
+      {destination.hotels.length > 0 ? (
+        <ShowcaseHotels hotels={destination.hotels} place={destination.name} />
+      ) : null}
       <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{DESTINATION_COPY.note}</p>
       <ButtonLink href={planDestinationHref(destination.name)} size="lg" className="mt-1">
         {DESTINATION_COPY.action(destination.name)}
@@ -109,9 +117,9 @@ export function DestinationPage({ destination }: { readonly destination: PublicD
           )}
         >
           <PhotoPlaceholder
-            tone="peacock"
-            label={DESTINATIONS_COPY.photo(destination.name)}
-            className="h-64 md:h-96 lg:h-auto lg:min-h-96"
+            scene={sceneFor(destination.name)}
+            place={destination.name}
+            className="h-64 w-full rounded-lg md:h-96 md:rounded-xl lg:h-full lg:min-h-96"
           />
           <DestinationDetails destination={destination} />
         </section>

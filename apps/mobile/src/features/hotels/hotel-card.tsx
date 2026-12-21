@@ -1,7 +1,17 @@
 import { View } from "react-native";
 
 import type { HotelCardSummary, HotelView } from "@ampm/core";
-import { Card, cn, MoneyText, PhotoPlaceholder, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import {
+  Card,
+  cn,
+  MoneyText,
+  PhotoPlaceholder,
+  sceneFor,
+  Row,
+  Stack,
+  StatusChip,
+  Text,
+} from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
@@ -23,7 +33,7 @@ export interface HotelCardProps {
   readonly className?: string | undefined;
 }
 
-/** The card's photo: the hotel's cover when it has a client-visible image, else the striped stand-in. */
+/** The card's photo: the hotel's cover when it has a client-visible image, else its place's drawing. */
 function HotelCardPhoto({ hotel }: { readonly hotel: HotelView }) {
   return hotel.coverUrl ? (
     <MediaImage
@@ -34,7 +44,8 @@ function HotelCardPhoto({ hotel }: { readonly hotel: HotelView }) {
     />
   ) : (
     <PhotoPlaceholder
-      label={`Hotel photo · ${hotel.destination.name}`}
+      scene={sceneFor(hotel.destination.name, hotel.id)}
+      place={hotel.destination.name}
       className="h-32 w-full rounded md:h-auto md:min-h-32 md:w-48"
     />
   );
@@ -77,7 +88,7 @@ function CardSummary({ summary }: { readonly summary: HotelCardSummary }) {
  * up), the name in Gilda Display, where the hotel is as data, its star category, two lines of description
  * and, at a glance, the indicative price range, rates freshness and capacity (B11). The whole card opens the
  * hotel. The cover is the hotel's primary client-visible image (a signed link); a hotel with no such image
- * keeps the striped stand-in.
+ * keeps its place's drawing.
  */
 export function HotelCard({ hotel, onPress, className }: HotelCardProps) {
   return (

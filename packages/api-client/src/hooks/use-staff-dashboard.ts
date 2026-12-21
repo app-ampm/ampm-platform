@@ -12,11 +12,12 @@ export const STAFF_DASHBOARD_QUERY_KEY = ["dashboard"] as const;
  *   const dashboard = useStaffDashboard();
  *   dashboard.data?.leads?.new;
  */
-export function useStaffDashboard() {
+export function useStaffDashboard(options: { readonly enabled?: boolean | undefined } = {}) {
   const api = useApiClient();
   return useQuery({
     queryKey: STAFF_DASHBOARD_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/dashboard", staffDashboard, signal),
     refetchInterval: 60_000,
+    enabled: options.enabled ?? true,
   });
 }

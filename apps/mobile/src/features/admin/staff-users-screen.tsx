@@ -71,7 +71,6 @@ function StaffUsersBody({ users, onOpen, asTable }: BodyProps) {
   if (users.data.items.length === 0) {
     return (
       <EmptyState
-        icon="users"
         title="No staff users yet"
         description="Invite your team to give them access to the workspace."
       />

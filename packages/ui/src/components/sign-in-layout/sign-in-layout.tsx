@@ -17,7 +17,6 @@ import {
   signInFormCardStyles,
   signInFormColumnStyles,
   signInFrameStyles,
-  signInGlow,
   signInHeroColumnStyles,
 } from "./sign-in-layout.styles";
 import { useSignInLayoutMode, type SignInLayoutMode } from "./use-sign-in-layout-mode";
@@ -179,7 +178,7 @@ export function SignInLayout({
   const slots = { brand, hero, card, cardTitle, aside, footer };
   const parts = { slots, mode, part, columnStyle: mode === "split" ? { minHeight } : undefined };
   return (
-    <Screen glow={signInGlow[mode]} contentClassName={signInContentStyles[mode]} {...screen}>
+    <Screen contentClassName={signInContentStyles[mode]} {...screen}>
       <PaperSurface
         paper={mode === "card"}
         padding="lg"

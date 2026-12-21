@@ -89,7 +89,6 @@ function MediaBody({ media, onEdit, onDelete }: BodyProps) {
   if (media.data.items.length === 0) {
     return (
       <EmptyState
-        icon="image"
         title="No media yet"
         description="Add photos and videos to show this hotel in client discovery."
       />

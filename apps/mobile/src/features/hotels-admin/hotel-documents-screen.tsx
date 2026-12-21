@@ -111,7 +111,6 @@ function DocumentsBody({ documents, ...groups }: BodyProps) {
   if (documents.data.length === 0) {
     return (
       <EmptyState
-        icon="file"
         title="No documents yet"
         description={
           groups.permissions.canUpload

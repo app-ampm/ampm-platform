@@ -145,24 +145,42 @@ describe("AccountScreen", () => {
     expect(screen.getAllByText("Read only")).toHaveLength(1);
   });
 
-  it("links staff whose roles open the Tasks area to the field notes, and everyone to the gallery", async () => {
-    await renderScreen(serves(CREATIVE));
-    await fireEvent.press(await screen.findByRole("link", { name: "Field notes" }));
+  it("lists the areas a phone's tabs have no room for, and names those outside the role", async () => {
+    // Sales: Home, Inbox, Enquiries and Clients are tabs, so Hotels and Finance wait here.
+    await renderScreen(serves(STAFF));
+    await fireEvent.press(await screen.findByRole("link", { name: "Finance and reports" }));
     await fireEvent.press(screen.getByRole("link", { name: "Component gallery" }));
-    expect(mockPush.mock.calls).toEqual([["/field-notes"], ["/gallery"]]);
+    expect(mockPush.mock.calls).toEqual([["/finance"], ["/gallery"]]);
+    expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
   });
 
-  it("keeps the field notes from Sales, whose role the API refuses them to", async () => {
+  it("says which areas aren't part of a role", async () => {
+    await renderScreen(serves(CREATIVE));
+    expect(
+      await screen.findByText(
+        "Enquiries, Leads and clients, Hotels and Finance and reports aren't part of your role.",
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it("gives a Super Admin the admin pages on a phone", async () => {
+    await renderScreen(serves({ ...STAFF, roles: ["SA"] }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Settings" }));
+    expect(mockPush).toHaveBeenCalledWith("/admin");
+  });
+
+  it("leaves the areas to the menu on a wide window", async () => {
+    mockWindow.width = 800;
     await renderScreen(serves(STAFF));
     expect(await screen.findByRole("link", { name: "Component gallery" })).toBeOnTheScreen();
-    expect(screen.queryByRole("link", { name: "Field notes" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Finance and reports" })).toBeNull();
+    mockWindow.width = 390;
   });
 
   it("links to neither trial in a production build (D-247)", async () => {
     mockTrials.shown = false;
     await renderScreen(serves(CREATIVE));
     expect(await screen.findByRole("link", { name: "Notification preferences" })).toBeOnTheScreen();
-    expect(screen.queryByRole("link", { name: "Field notes" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Component gallery" })).toBeNull();
     mockTrials.shown = true;
   });

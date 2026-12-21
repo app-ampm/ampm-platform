@@ -31,6 +31,10 @@ export { MAIN_ID, SkipLink } from "./skip-link";
 export { Wordmark } from "./wordmark";
 
 // Building blocks for every page.
+export { ArchImage } from "./arch-image";
+export type { ArchImageProps } from "./arch-image";
+export { Artwork } from "./artwork";
+export type { ArtworkProps } from "./artwork";
 export { ButtonLink } from "./button-link";
 export type { ButtonLinkProps, ButtonLinkVariant } from "./button-link";
 export { Chip } from "./chip";

@@ -8,72 +8,76 @@ import { useIsSignedIn } from "@/lib/session";
 
 import { activeClientArea, CLIENT_AREAS } from "./client-areas";
 import { audienceOf, isOnRoute } from "./routes";
-import { activeStaffArea, staffAreasFor } from "./staff-areas";
+import { activeStaffArea, phoneAreasFor } from "./staff-areas";
 import { useAreaNavigation } from "./use-area-navigation";
+import { useStaffWaiting } from "./use-staff-waiting";
 import { useUnreadNoticeCount } from "./use-unread-notices";
 import { useWindowClass } from "./use-window-class";
 
 const TEST_ID = "app-tab-bar";
-
-const CLIENT_TABS: readonly TabBarItem[] = CLIENT_AREAS.map((area) => ({
-  key: area.key,
-  label: area.tabLabel ?? area.label,
-  locked: area.href === null,
-}));
 
 interface StaffTabBarProps {
   readonly me: MeResponse;
   readonly pathname: string;
 }
 
-/** The team app's tabs: the areas the person's roles grant, under their short names (M artboards). */
+/**
+ * The team's tabs: the first four areas the person's roles grant, then More with the rest and their
+ * account. Gold counts say who is waiting on AMPM.
+ */
 function StaffTabBar({ me, pathname }: StaffTabBarProps) {
   const { open } = useAreaNavigation();
+  const waiting = useStaffWaiting(me);
   const unread = useUnreadNoticeCount();
-  const areas = staffAreasFor(me);
-  const select = (key: string) => {
-    const area = areas.find((candidate) => candidate.key === key);
-    if (area) open(area.href);
-  };
+  const { tabs } = phoneAreasFor(me);
+  const active = activeStaffArea(pathname)?.key ?? "";
+  // An area that waits in More shows More as the open tab.
+  const isTab = tabs.some((area) => area.key === active);
   return (
     <TabBar
-      items={areas.map((area) => ({
+      items={tabs.map((area) => ({
         key: area.key,
         label: area.tabLabel,
-        ...(area.key === "settings" ? { badge: unread } : {}),
+        icon: area.key === "settings" ? "menu" : area.icon,
+        badge: area.key === "settings" ? unread : waiting[area.key],
       }))}
-      activeKey={activeStaffArea(pathname)?.key ?? ""}
-      onSelect={select}
+      activeKey={isTab || active === "" ? active : "settings"}
+      onSelect={(key) => {
+        const area = tabs.find((candidate) => candidate.key === key);
+        if (area) open(area.href);
+      }}
       testID={TEST_ID}
     />
   );
 }
 
 /**
- * The client app's tabs (P artboards); a locked tab explains itself instead of opening. More carries
- * the count of unread notices, whose inbox opens from it (CP-39, D-210).
+ * The client app's tabs; a locked one opens the page that explains it. More carries the count of unread
+ * notices, whose inbox opens from it (CP-39, D-210).
  */
 function ClientTabBar({ pathname }: { readonly pathname: string }) {
-  const { open, explainLock } = useAreaNavigation();
+  const { open } = useAreaNavigation();
   const unread = useUnreadNoticeCount();
-  const items = CLIENT_TABS.map((tab) => (tab.key === "more" ? { ...tab, badge: unread } : tab));
-  const select = (key: string) => {
-    const area = CLIENT_AREAS.find((candidate) => candidate.key === key);
-    if (!area) return;
-    if (area.href) open(area.href);
-    else explainLock();
-  };
   return (
     <TabBar
-      items={items}
+      items={CLIENT_AREAS.map(({ key, label, icon, locked }) => ({
+        key,
+        label,
+        icon,
+        locked,
+        ...(key === "more" ? { badge: unread } : {}),
+      }))}
       activeKey={activeClientArea(pathname)?.key ?? ""}
-      onSelect={select}
+      onSelect={(key) => {
+        const area = CLIENT_AREAS.find((candidate) => candidate.key === key);
+        if (area) open(area.href);
+      }}
       testID={TEST_ID}
     />
   );
 }
 
-const FALLBACK_TABS: readonly TabBarItem[] = [{ key: "more", label: "More" }];
+const FALLBACK_TABS: readonly TabBarItem[] = [{ key: "more", label: "More", icon: "menu" }];
 
 /**
  * When `/me` cannot be read (it failed, or there is no session to ask it with), the person's areas
@@ -96,8 +100,8 @@ function FallbackTabBar({ pathname }: { readonly pathname: string }) {
 /**
  * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
  * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
- * Hotels, Wedding and Approvals (locked until AMPM is appointed) and More; a staff member the
- * areas their roles grant. The tab showing is read from the path. Nothing while /me loads; only More
+ * Hotels, Wedding and Approvals (locked until AMPM is appointed) and More; a staff member their
+ * first four areas and More. The tab showing is read from the path. Nothing while /me loads; only More
  * when it fails or there is no session (at any width); nothing on 768 and wider otherwise, where the
  * layout draws the rail or the top navigation instead. Without a session /me is never asked: it could
  * only be refused, and refused again on every window focus. Signing in or out renders the bar again

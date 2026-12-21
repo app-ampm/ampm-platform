@@ -83,7 +83,7 @@ function ReportBody(props: BodyProps) {
     );
   }
   if (report.items.length === 0) {
-    return <EmptyState icon="receipt" {...financeEmptyCopy(tab)} testID="finance-empty" />;
+    return <EmptyState {...financeEmptyCopy(tab)} testID="finance-empty" />;
   }
   return <ReportTable {...props} />;
 }

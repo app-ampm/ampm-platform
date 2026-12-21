@@ -81,7 +81,6 @@ function NoNotices() {
   const isStaff = me.data ? audienceOf(me.data.principal.type) === "staff" : false;
   return (
     <EmptyState
-      icon="inbox"
       title="No notifications yet"
       description={
         isStaff

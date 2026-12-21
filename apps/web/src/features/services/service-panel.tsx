@@ -55,7 +55,7 @@ function ServiceText({ service, isFlipped }: ServicePanelProps) {
 }
 
 /**
- * One service (W3): a photo placeholder and its words in one glass panel (base glass, peacock for
+ * One service (W3): a drawing and its words in one glass panel (base glass, peacock for
  * complete management). From 1024 the two sit side by side, the photo 384 tall and alternating
  * sides; below that the photo leads and the words follow, as a phone reads a card.
  */
@@ -68,9 +68,11 @@ export function ServicePanel({ service, isFlipped }: ServicePanelProps) {
       className="gap-5 p-2.5 md:gap-6 md:rounded-2xl md:p-5 lg:grid lg:grid-cols-2 lg:items-center lg:gap-10"
     >
       <PhotoPlaceholder
-        label={service.photo}
-        tone={service.photoTone}
-        className={cn("h-48 rounded md:h-72 md:rounded-xl lg:h-96", isFlipped && "lg:order-last")}
+        scene={service.scene}
+        className={cn(
+          "h-48 w-full rounded md:h-72 md:rounded-xl lg:h-96",
+          isFlipped && "lg:order-last",
+        )}
       />
       <ServiceText service={service} isFlipped={isFlipped} />
     </GlassCard>

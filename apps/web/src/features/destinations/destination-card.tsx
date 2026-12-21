@@ -1,14 +1,14 @@
 import Link from "next/link";
 
 import type { PublicDestinationCard } from "@ampm/core";
-import { cardStyles, cn, focusRingStyles, textStyles } from "@ampm/ui/styles";
+import { cardStyles, cn, focusRingStyles, sceneFor, textStyles } from "@ampm/ui/styles";
 
 import { PhotoPlaceholder } from "@/components/site";
 
 import { DESTINATIONS_COPY, destinationHref } from "./destinations-content";
 
 /**
- * One destination in the grid (W4): a glass card (radius 28, 10 inside) holding the photo placeholder
+ * One destination in the grid (W4): a glass card (radius 28, 10 inside) holding its drawing
  * and, under it, the name in Gilda with the region on its right and the first lines of what the place
  * gives a wedding. The whole card opens the destination's page.
  */
@@ -24,8 +24,9 @@ export function DestinationCard({ destination }: { readonly destination: PublicD
       )}
     >
       <PhotoPlaceholder
-        label={DESTINATIONS_COPY.photo(destination.name)}
-        className="h-48 rounded md:h-56 md:rounded"
+        scene={sceneFor(destination.name)}
+        place={destination.name}
+        className="h-48 w-full rounded md:h-56"
       />
       <div className="flex flex-col gap-1.5 px-3.5 pb-3.5 pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

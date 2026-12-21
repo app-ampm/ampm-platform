@@ -2,8 +2,8 @@ import type { GlassCardTone } from "@/components/site";
 
 /*
  * The about page's words (PUB-05), copied from the approved mock's W5 artboard
- * (`Peacock Night 1 - Website.dc.html`). The team shows roles only: the portraits are placeholders
- * until AMPM supplies the photographs, and no names are given.
+ * (`Peacock Night 1 - Website.dc.html`). The team shows roles only: no portraits until
+ * AMPM supplies the photographs, and no names are given.
  */
 
 export const ABOUT_COPY = {
@@ -15,7 +15,6 @@ export const ABOUT_COPY = {
     "That knowledge is now a database you can search yourself. When you want more, the same team runs the rest, function by function.",
   ],
   teamTitle: "The people you'll work with",
-  portrait: "Portrait",
   ctaTitle: "Start with a conversation.",
   requestDemo: "Request a demo",
   contactUs: "Contact us",
@@ -49,13 +48,11 @@ export const PRINCIPLES: readonly Principle[] = [
 export interface TeamRole {
   readonly role: string;
   readonly focus: string;
-  /** The portrait placeholders alternate gold and peacock bands (W5). */
-  readonly tone: "gold" | "peacock";
 }
 
 export const TEAM: readonly TeamRole[] = [
-  { role: "Founder", focus: "Keeps the hotel database", tone: "gold" },
-  { role: "Hotel team", focus: "Availability, visits, proposals", tone: "peacock" },
-  { role: "Production", focus: "Décor, cues and the day", tone: "gold" },
-  { role: "Guests and hospitality", focus: "RSVPs, rooms, transfers", tone: "peacock" },
+  { role: "Founder", focus: "Keeps the hotel database" },
+  { role: "Hotel team", focus: "Availability, visits, proposals" },
+  { role: "Production", focus: "Décor, cues and the day" },
+  { role: "Guests and hospitality", focus: "RSVPs, rooms, transfers" },
 ];

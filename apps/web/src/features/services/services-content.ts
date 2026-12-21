@@ -1,3 +1,5 @@
+import type { SceneName } from "@ampm/ui/styles";
+
 import type { GlassCardTone } from "@/components/site";
 
 /*
@@ -15,9 +17,8 @@ export interface Service {
   readonly tags: readonly string[];
   /** The gold link to the enquiry form; the arrow is added where it is drawn. */
   readonly enquiry: string;
-  /** What the photo will show, as the placeholder's caption and its name for screen readers. */
-  readonly photo: string;
-  readonly photoTone: "gold" | "peacock";
+  /** The drawing that stands for it, until AMPM has cleared a photograph. */
+  readonly scene: SceneName;
   /** Base glass, and peacock glass for complete management (the whole service). */
   readonly tone: GlassCardTone;
 }
@@ -36,8 +37,7 @@ export const SERVICES: readonly Service[] = [
       "Booking milestones",
     ],
     enquiry: "Enquire about hotel assistance",
-    photo: "Site visit photo",
-    photoTone: "gold",
+    scene: "haveli",
     tone: "glass",
   },
   {
@@ -47,8 +47,7 @@ export const SERVICES: readonly Service[] = [
       "Concepts for every function, shared as versions. Pin a comment to the exact spot you want changed, then approve the version you love.",
     tags: ["Concept and mood", "Décor versions", "Invitations", "Pinned comments"],
     enquiry: "Enquire about design",
-    photo: "Décor render",
-    photoTone: "peacock",
+    scene: "sangeet",
     tone: "glass",
   },
   {
@@ -58,8 +57,7 @@ export const SERVICES: readonly Service[] = [
       "Five to ten options for each category, chosen by us. You shortlist and select; we handle the quotes, contracts and deliverables.",
     tags: ["Curated options", "Shortlist and select", "Contracts", "Deliverables"],
     enquiry: "Enquire about vendors",
-    photo: "Vendor at work",
-    photoTone: "gold",
+    scene: "photo",
     tone: "glass",
   },
   {
@@ -69,8 +67,7 @@ export const SERVICES: readonly Service[] = [
       "Everything above, plus the guest list, RSVPs, room blocks, transfers and a team on the ground who can work without signal.",
     tags: ["Guests and RSVP", "Rooms and transport", "Run of show", "Closure and archive"],
     enquiry: "Enquire about full management",
-    photo: "Wedding day",
-    photoTone: "gold",
+    scene: "wedding",
     tone: "peacock",
   },
 ];

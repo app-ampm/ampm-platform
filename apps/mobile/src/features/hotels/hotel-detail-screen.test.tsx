@@ -65,7 +65,7 @@ describe("HotelDetailScreen", () => {
     expect(String(title.props.className)).toContain("font-display");
     expect(screen.getByLabelText("5-star")).toBeOnTheScreen();
     expect(screen.getByLabelText("84 rooms")).toBeOnTheScreen();
-    expect(screen.getByRole("image", { name: "Hotel photo · Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
   });
 
   it("offers tabs only for the sections the API sent, opening on the overview", async () => {

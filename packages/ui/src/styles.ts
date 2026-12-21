@@ -15,6 +15,10 @@
  *   <aside className={calloutStyles({ look: "needs" })}>…</aside>
  */
 export { cn } from "./lib/cn";
+export { archPath, garland } from "./lib/shapes";
+export type { ArchOptions, Garland as GarlandDrawing } from "./lib/shapes";
+export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
+export type { ArtName, OrnamentName, PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
 export { iconOutlines, type IconShape, type OutlineName } from "./lib/icon-outlines";
 export type { ClassValue } from "./lib/cn";
 export { variants } from "./lib/variants";
@@ -140,4 +144,4 @@ export type { CalloutLook } from "./components/callout/callout.styles";
 export { offlineBannerStyles } from "./components/offline-banner/offline-banner.styles";
 export { shimmerStyles, skeletonStyles } from "./components/skeleton/skeleton.styles";
 export type { SkeletonShape } from "./components/skeleton/skeleton.styles";
-export { stateIconStyles, stateViewStyles } from "./components/state-view/state-view.styles";
+export { stateViewStyles } from "./components/state-view/state-view.styles";

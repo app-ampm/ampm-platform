@@ -35,4 +35,6 @@ export const SITE_COPY = {
   refundsDescription: "AMPM's hotel discovery subscription is not refundable.",
   instagram: "Instagram",
   copyright: "© 2026 AMPM",
+  /** A drawing's spoken name: it is a place, never a hotel. */
+  illustration: (place: string) => `Illustration of ${place}`,
 } as const;

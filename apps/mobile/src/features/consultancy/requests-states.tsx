@@ -50,7 +50,6 @@ interface NoRequestsProps {
 function NoRequests({ onBrowse, tone }: NoRequestsProps) {
   return (
     <EmptyState
-      icon="inbox"
       title="No hotel requests yet"
       description="Open a hotel and tap “Request hotel assistance” to start one."
       action={{ label: "Browse hotels", onPress: onBrowse, variant: "primary" }}

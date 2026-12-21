@@ -112,13 +112,13 @@ function DocumentsBody({ documents, isFiltered, onOpen }: BodyProps) {
   }
   if (documents.items.length === 0) {
     return isFiltered ? (
-      <EmptyState icon="search" title="No files match" description="Try another title or filter." />
-    ) : (
       <EmptyState
-        icon="file"
-        title="No files yet"
-        description="Files added to any record appear here."
+        reason="noMatch"
+        title="No files match"
+        description="Try another title or filter."
       />
+    ) : (
+      <EmptyState title="No files yet" description="Files added to any record appear here." />
     );
   }
   return (

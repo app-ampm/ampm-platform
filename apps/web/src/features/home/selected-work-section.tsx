@@ -6,7 +6,7 @@ import { SELECTED_WORK } from "./home-content";
 import { SELECTED_WORK_HEADING_ID, SELECTED_WORK_ID } from "./home-ids";
 
 /**
- * Three weddings AMPM has run (W1), each a photo placeholder over its name and its numbers. Desktop
+ * Three weddings AMPM has run (W1), each a drawing over its name and its numbers. Desktop
  * and tablet only: the phone layout (W8) goes from the stages straight to the destinations.
  */
 export function SelectedWorkSection() {
@@ -24,7 +24,7 @@ export function SelectedWorkSection() {
       <ul className="grid grid-cols-3 gap-5">
         {SELECTED_WORK.map((work) => (
           <li key={work.title} className="flex flex-col gap-4">
-            <PhotoPlaceholder label={work.photo} className="aspect-square" />
+            <PhotoPlaceholder scene={work.scene} className="aspect-square w-full rounded-xl" />
             <div className="flex flex-col gap-1.5">
               <h3 className={textStyles({ variant: "heading" })}>{work.title}</h3>
               <p className={textStyles({ variant: "bodySmall", tone: "muted" })}>{work.meta}</p>

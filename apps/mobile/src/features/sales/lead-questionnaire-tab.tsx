@@ -59,7 +59,6 @@ function QuestionnaireCard({ lead, template, saved }: FilledProps) {
           <SavedAnswers saved={saved} />
         ) : (
           <EmptyState
-            icon="clipboard"
             title="Not answered yet"
             description="Ask these questions on the consultation call and keep the answers here."
             testID="questionnaire-empty"

@@ -68,7 +68,7 @@ function ContributorResults({ search, onOpen }: ResultsProps) {
   if (found.data.items.length === 0) {
     return (
       <EmptyState
-        icon="users"
+        reason="noMatch"
         title="No one matches"
         description="Check the spelling, or search by the mobile's last digits."
       />

@@ -121,7 +121,6 @@ function ConversationsBody({ conversations }: { readonly conversations: Conversa
   if (conversations.items.length === 0) {
     return (
       <EmptyState
-        icon="inbox"
         title="No conversations yet"
         description="Ask AMPM a quick question; the team answers here."
         action={{ label: "Start a conversation", onPress: () => router.push("/portal/chat/new") }}

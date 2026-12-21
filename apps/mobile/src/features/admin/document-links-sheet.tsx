@@ -57,7 +57,6 @@ function LinksList({ detail }: { readonly detail: DocumentAdminDetail }) {
       </Text>
       {detail.links.length === 0 ? (
         <EmptyState
-          icon="external-link"
           title="No links yet"
           description="A link is made each time someone opens the file from its record."
         />

@@ -3,7 +3,7 @@ import { ScrollView, View } from "react-native";
 
 import type { HotelCompareItem } from "@ampm/core";
 import { spacingPx } from "@ampm/tokens";
-import { cn, MoneyText, PhotoPlaceholder, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { cn, MoneyText, PhotoPlaceholder, sceneFor, Row, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
@@ -26,7 +26,7 @@ export interface HotelCompareTableProps {
   readonly items: readonly HotelCompareItem[];
   /**
    * Cover photos by hotel id, for the column headings. The compare read is media-free (its `coverUrl` is
-   * null), so the screen passes the shortlist's covers; a hotel without one keeps the striped stand-in.
+   * null), so the screen passes the shortlist's covers; a hotel without one keeps its place's drawing.
    */
   readonly covers?: ReadonlyMap<string, string> | undefined;
 }
@@ -70,9 +70,9 @@ export function HotelCompareTable({ items, covers }: HotelCompareTableProps) {
       <View style={{ width }} testID="compare-table">
         <View className={cn(ROW, "items-stretch pb-4.5 pt-1 lg:pt-4.5")}>
           <View className={LABEL_COLUMN} />
-          {items.map((item, index) => (
+          {items.map((item) => (
             <Cell key={item.id} label={headerLabel(item)} className="justify-start">
-              <HeaderCell item={item} cover={item.coverUrl ?? covers?.get(item.id)} index={index} />
+              <HeaderCell item={item} cover={item.coverUrl ?? covers?.get(item.id)} />
             </Cell>
           ))}
         </View>
@@ -132,12 +132,10 @@ function headerLabel(item: HotelCompareItem): string {
 interface HeaderCellProps {
   readonly item: HotelCompareItem;
   readonly cover: string | null | undefined;
-  /** The column's place: the stand-ins alternate gold and peacock bands, as D7's do. */
-  readonly index: number;
 }
 
 /** A hotel's column heading (D7): its photo (130 on a desktop), its name in Gilda (allowed to wrap) and star. */
-function HeaderCell({ item, cover, index }: HeaderCellProps) {
+function HeaderCell({ item, cover }: HeaderCellProps) {
   const photoClass = "h-24 w-full rounded-lg lg:h-32";
   return (
     <Stack gap={2.5}>
@@ -150,9 +148,8 @@ function HeaderCell({ item, cover, index }: HeaderCellProps) {
         />
       ) : (
         <PhotoPlaceholder
-          label={`Hotel photo · ${item.destination.name}`}
-          showLabel={false}
-          tone={index % 2 === 0 ? "gold" : "peacock"}
+          scene={sceneFor(item.destination.name, item.id)}
+          place={item.destination.name}
           className={photoClass}
         />
       )}

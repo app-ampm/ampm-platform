@@ -6,7 +6,7 @@ import { StateView, type StateViewProps } from "../state-view";
 export interface OfflineStateProps extends Omit<
   StateViewProps,
   // No announce: OfflineState announces itself politely, and a second announcer would speak twice.
-  "icon" | "iconTone" | "title" | "action" | "announce"
+  "icon" | "iconTone" | "scene" | "title" | "action" | "announce"
 > {
   readonly title?: string | undefined;
   readonly retryLabel?: string | undefined;
@@ -14,8 +14,7 @@ export interface OfflineStateProps extends Omit<
 }
 
 /**
- * The team app's offline screen (W-10): what is stale, what is kept, how to retry. The wifi-off icon
- * is peacock, the offline-safe colour (not a warning). Announced when it appears, unless its props hide
+ * No signal and nothing on the phone to show: what is safe first, then how to try again. Announced when it appears, unless its props hide
  * it from VoiceOver or display none: its live region on Android, the page's live region on the web,
  * VoiceOver on iOS (useAnnounce). For a screen that keeps working offline, show the OfflineBanner
  * instead.
@@ -34,7 +33,6 @@ export function OfflineState({
   return (
     <StateView
       icon="wifi-off"
-      iconTone="highlight"
       title={title}
       description={description}
       action={onRetry ? { label: retryLabel, onPress: onRetry } : undefined}

@@ -106,7 +106,7 @@ describe("StaffUsersScreen from 768", () => {
       within(screen.getByTestId("staff-users-header")).queryByTestId("invite-staff-open"),
     ).toBeNull();
     expect(screen.getAllByTestId("invite-staff-open")).toHaveLength(1);
-    expect(screen.getByRole("tab", { name: "Users" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "People" })).toBeSelected();
   });
 
   it("keeps the phone's rows, with Invite beside the title, below 768", async () => {

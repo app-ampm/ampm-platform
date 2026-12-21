@@ -20,8 +20,6 @@ import { savedHotelLabel, useSavedHotelRemoval } from "./use-saved-hotel-control
 
 export interface SavedHotelCardProps {
   readonly item: SavedHotelView;
-  /** The column's place in the grid: the photo stand-ins alternate gold and peacock bands, as D7's do. */
-  readonly index: number;
   readonly onOpen: () => void;
   /** Opens the screen's note sheet for this entry (the screen holds it, so it outlives this column). */
   readonly onEditNote: () => void;
@@ -35,17 +33,11 @@ export interface SavedHotelCardProps {
  * rates' freshness), the client's own note (B15), and the note and remove buttons — or, while picking
  * hotels to compare, the compare checkbox.
  */
-export function SavedHotelCard({
-  item,
-  index,
-  onOpen,
-  onEditNote,
-  comparePick,
-}: SavedHotelCardProps) {
+export function SavedHotelCard({ item, onOpen, onEditNote, comparePick }: SavedHotelCardProps) {
   const removal = useSavedHotelRemoval(item);
   return (
     <Stack gap={3} className="h-full" testID={`saved-card-${item.hotel.id}`}>
-      <CardHeading item={item} index={index} onOpen={onOpen} />
+      <CardHeading item={item} onOpen={onOpen} />
       <SavedFacts hotel={item.hotel} />
       {item.note ? (
         <Text variant="bodySmall" tone="muted" className="flex-1">
@@ -66,11 +58,7 @@ export function SavedHotelCard({
   );
 }
 
-function CardHeading({
-  item,
-  index,
-  onOpen,
-}: Omit<SavedHotelCardProps, "comparePick" | "onEditNote">) {
+function CardHeading({ item, onOpen }: Omit<SavedHotelCardProps, "comparePick" | "onEditNote">) {
   const { hotel } = item;
   return (
     <Pressable
@@ -82,11 +70,7 @@ function CardHeading({
         focusRingStyles,
       )}
     >
-      <SavedHotelPhoto
-        hotel={hotel}
-        tone={index % 2 === 0 ? "gold" : "peacock"}
-        className="h-32 w-full rounded-lg"
-      />
+      <SavedHotelPhoto hotel={hotel} className="h-32 w-full rounded-lg" />
       <Row gap={2} justify="between" align="start">
         <Text variant="heading" className="flex-1">
           {hotel.name}

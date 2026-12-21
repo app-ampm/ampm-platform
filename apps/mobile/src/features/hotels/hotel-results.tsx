@@ -86,7 +86,7 @@ function HotelResultsState({
     );
   return filtersActive && onClearFilters ? (
     <EmptyState
-      icon="inbox"
+      reason="noMatch"
       title="No hotels match these filters"
       description="Try widening or clearing your filters."
       action={{ label: "Clear filters", variant: "secondary", onPress: onClearFilters }}
@@ -94,7 +94,7 @@ function HotelResultsState({
     />
   ) : (
     <EmptyState
-      icon="inbox"
+      reason="noMatch"
       title="No hotels found"
       description="Try a different search."
       announce

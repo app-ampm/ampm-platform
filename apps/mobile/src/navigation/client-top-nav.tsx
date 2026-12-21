@@ -5,7 +5,7 @@ import type { MeResponse } from "@ampm/core";
 import {
   Avatar,
   Badge,
-  GlassPanel,
+  Icon,
   Row,
   Text,
   cn,
@@ -22,53 +22,45 @@ import { useAreaNavigation } from "./use-area-navigation";
 import { useUnreadNoticeCount } from "./use-unread-notices";
 import { useWindowClass } from "./use-window-class";
 
-/** D4's five areas, More included, as the phone's tab bar has them; the avatar opens the account too. */
-const NAV_AREAS = CLIENT_AREAS;
-
 const current = (active: boolean) => (active ? { "aria-current": "page" as const } : {});
+
+/** What a pill says to a screen reader: its name, a lock, or how many wait, as a tab says it. */
+function spokenName(area: ClientArea, unread: number): string {
+  if (area.locked) return `${area.label}, ${uiCopy.tabBar.locked}`;
+  return unread > 0 ? `${area.label}, ${uiCopy.tabBar.badge(unread)}` : area.label;
+}
 
 interface NavItemProps {
   readonly area: ClientArea;
   readonly active: boolean;
   readonly onPress: () => void;
   /** Unread notices, shown on More, whose inbox opens from there (CP-39, D-210). */
-  readonly unread?: number | undefined;
+  readonly unread: number;
+  /** The icon beside the name, where the window has room for it. */
+  readonly hasIcon: boolean;
 }
 
-/** What a pill says to a screen reader: its name, a lock, or how many notices wait, as a tab says it. */
-function spokenName(area: ClientArea, unread: number): string {
-  if (area.href === null) return `${area.label}, ${uiCopy.tabBar.locked}`;
-  return unread > 0 ? `${area.label}, ${uiCopy.tabBar.badge(unread)}` : area.label;
-}
-
-/** D4's tag on a locked area: a small outlined "LOCKED", read as part of the area's spoken name. */
-function LockedTag() {
-  return (
-    <View className="rounded-full border border-primary/24 px-1.5 py-0.5">
-      <Text variant="eyebrow">{uiCopy.tabBar.locked}</Text>
-    </View>
-  );
-}
-
-/** One area: a pill, peacock while its screen shows; a locked area is pearl 32% with D4's tag. */
-function NavItem({ area, active, onPress, unread = 0 }: NavItemProps) {
-  const locked = area.href === null;
-  const tone = active ? "onHighlight" : locked ? "inherit" : "body";
+/** One area: a pill, peacock while its screen shows; a locked one is muted and opens its page. */
+function NavItem({ area, active, onPress, unread, hasIcon }: NavItemProps) {
+  const isMuted = area.locked === true && !active;
+  const tone = active ? "onHighlight" : isMuted ? "inherit" : "primary";
   return (
     <Pressable
-      accessibilityRole={locked ? "button" : "link"}
+      accessibilityRole="link"
       accessibilityLabel={spokenName(area, unread)}
       accessibilityState={{ selected: active }}
       {...current(active)}
       onPress={onPress}
-      className={cn(navRailItemStyles({ active }), "gap-2 px-3 lg:px-4.5")}
+      className={cn(navRailItemStyles({ active }), "min-h-12 gap-2 px-3 lg:px-5")}
       testID={`client-top-nav-${area.key}`}
     >
-      <Text variant="label" tone={tone} className={cn(locked && !active && tabBarLockedText)}>
+      {hasIcon ? (
+        <Icon name={area.icon} size="md" tone={tone} className={cn(isMuted && tabBarLockedText)} />
+      ) : null}
+      <Text weight="bold" tone={tone} className={cn(isMuted && tabBarLockedText)}>
         {area.label}
       </Text>
-      {locked ? <LockedTag /> : null}
-      <Badge count={unread} />
+      <Badge count={unread} size="md" tone={active ? "active" : "brand"} />
     </Pressable>
   );
 }
@@ -85,16 +77,13 @@ function AccountLink({ name, onPress }: AccountLinkProps) {
       accessibilityRole="link"
       accessibilityLabel={`Account, ${name}`}
       onPress={onPress}
-      className={cn(
-        "h-touch w-touch items-center justify-center rounded-full border border-transparent",
-        focusRingStyles,
-      )}
+      className={cn("rounded-full border border-transparent", focusRingStyles)}
       testID="client-top-nav-account"
     >
       {/* The link already says whose account it is. */}
       <Avatar
         name={name}
-        tone="highlight"
+        size="lg"
         aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -103,11 +92,74 @@ function AccountLink({ name, onPress }: AccountLinkProps) {
   );
 }
 
-/** The Chat pill (C8), for clients only, with the conversations holding an unread reply. */
-function useNavChat(): { readonly areas: readonly ClientArea[]; readonly unread: number } {
-  const isClient = useIsChatClient();
-  const unread = useClientChatUnread();
-  return { areas: isClient ? [CHAT_AREA] : [], unread };
+interface ChatLinkProps {
+  readonly active: boolean;
+  /** The conversations holding a reply they have not read. */
+  readonly unread: number;
+  /** "Chat with AMPM" beside the icon, where the window has room for the words. */
+  readonly hasWords: boolean;
+  readonly onPress: () => void;
+}
+
+/** Live chat, beside the areas (C8, D-222): its own night pill. */
+function ChatLink({ active, unread, hasWords, onPress }: ChatLinkProps) {
+  const tone = active ? "onHighlight" : "primary";
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={spokenName(CHAT_AREA, unread)}
+      accessibilityState={{ selected: active }}
+      {...current(active)}
+      onPress={onPress}
+      className={cn(
+        navRailItemStyles({ active }),
+        "min-h-12 min-w-12 justify-center gap-2 px-3 xl:px-5",
+        !active && "on-night bg-surface-elevated",
+      )}
+      testID="client-top-nav-chat"
+    >
+      <Icon name={CHAT_AREA.icon} size="md" tone={tone} />
+      {hasWords ? (
+        <Text weight="bold" tone={tone}>
+          {CHAT_AREA.label}
+        </Text>
+      ) : null}
+      <Badge count={unread} size="md" tone={active ? "active" : "brand"} />
+    </Pressable>
+  );
+}
+
+/** The five areas on one night pill. */
+function AreaPills({
+  pathname,
+  isOnChat,
+}: {
+  readonly pathname: string;
+  readonly isOnChat: boolean;
+}) {
+  const { open } = useAreaNavigation();
+  const { isDesktop } = useWindowClass();
+  const unread = useUnreadNoticeCount();
+  const active = isOnChat ? undefined : activeClientArea(pathname)?.key;
+  return (
+    <Row
+      gap={1}
+      role="navigation"
+      accessibilityLabel="Portal navigation"
+      className="on-night rounded-full bg-surface-elevated p-1.25"
+    >
+      {CLIENT_AREAS.map((area) => (
+        <NavItem
+          key={area.key}
+          area={area}
+          active={area.key === active}
+          onPress={() => open(area.href)}
+          unread={area.key === "more" ? unread : 0}
+          hasIcon={isDesktop}
+        />
+      ))}
+    </Row>
+  );
 }
 
 export interface ClientTopNavProps {
@@ -117,47 +169,42 @@ export interface ClientTopNavProps {
 }
 
 /**
- * The client portal's navigation on windows 768 and wider (D4, D5): a glass pill bar with the
- * wordmark, Home and Hotels, My Wedding and Approvals tagged locked until AMPM is appointed (a toast
- * says so), More with the count of unread notices, Chat for a client with the conversations AMPM
- * answered (D-222), and the person's avatar opening their account. It sits above the screens, clear of the
- * status bar and the notch.
+ * The client portal's navigation on windows 768 and wider: the wordmark, the five areas on a night
+ * pill (Wedding and Approvals muted until AMPM is appointed, each opening the page that explains it),
+ * Chat with the conversations AMPM answered, for a client (D-222), and the person's avatar opening their
+ * account. It stays above the screens, clear of the status bar and the notch.
  */
 export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const insets = useSafeAreaInsets();
-  const { open, explainLock } = useAreaNavigation();
-  const active = isOnRoute(pathname, "/portal/chat") ? "chat" : activeClientArea(pathname)?.key;
-  // Below 1024 the five areas fill the bar, and More already opens the account: the avatar steps aside.
-  const hasAvatar = useWindowClass().isDesktop;
-  const unread = useUnreadNoticeCount();
-  const chat = useNavChat();
+  const { open } = useAreaNavigation();
+  const { isDesktop, isRailExpanded } = useWindowClass();
+  const isChatClient = useIsChatClient();
+  const chatUnread = useClientChatUnread();
+  const isOnChat = isOnRoute(pathname, CHAT_AREA.href);
   return (
-    <View style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>
-      {/* On windows wider than the mocks the bar keeps the 1440 frame, centred like the pages. */}
-      <View className="w-full max-w-frame self-center">
-        <GlassPanel
-          role="navigation"
-          accessibilityLabel="Portal navigation"
-          className="mx-8 mt-5 flex-row items-center justify-between gap-4 rounded-full py-2.5 pl-6.5 pr-2.5"
-          testID="client-top-nav"
-        >
-          <Text variant="wordmark">AMPM</Text>
-          <Row gap={1}>
-            {[...NAV_AREAS, ...chat.areas].map((area) => (
-              <NavItem
-                key={area.key}
-                area={area}
-                active={area.key === active}
-                onPress={() => (area.href ? open(area.href) : explainLock())}
-                unread={area.key === "more" ? unread : area.key === "chat" ? chat.unread : 0}
-              />
-            ))}
-          </Row>
-          {hasAvatar && me ? (
-            <AccountLink name={me.principal.name} onPress={() => open("/account")} />
-          ) : null}
-          {hasAvatar && !me ? <View className="h-touch w-touch" /> : null}
-        </GlassPanel>
+    <View
+      className="bg-surface"
+      style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}
+      testID="client-top-nav"
+    >
+      <View className="w-full max-w-frame flex-row items-center gap-3 self-center px-8 py-5 lg:gap-6 lg:px-10">
+        <Text variant="wordmark">AMPM</Text>
+        <View className="flex-1 items-center">
+          <AreaPills pathname={pathname} isOnChat={isOnChat} />
+        </View>
+        {isChatClient ? (
+          <ChatLink
+            active={isOnChat}
+            unread={chatUnread}
+            hasWords={isRailExpanded}
+            onPress={() => open(CHAT_AREA.href)}
+          />
+        ) : null}
+        {/* Below 1024 the five areas fill the bar, and More already opens the account. */}
+        {isDesktop && me ? (
+          <AccountLink name={me.principal.name} onPress={() => open("/account")} />
+        ) : null}
+        {isDesktop && !me ? <View className="h-12 w-12" /> : null}
       </View>
     </View>
   );

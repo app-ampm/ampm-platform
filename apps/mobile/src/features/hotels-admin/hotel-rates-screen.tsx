@@ -60,7 +60,6 @@ function HotelRatesList({
       <RatesHeading onAdd={() => setCreating(true)} />
       {cards.length === 0 ? (
         <EmptyState
-          icon="receipt"
           title="No rate cards yet"
           description="Add a rate card to record this hotel's pricing. Nothing reaches clients until a card is verified."
         />

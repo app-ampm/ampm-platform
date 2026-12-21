@@ -46,15 +46,10 @@ describe("services page", () => {
       );
   });
 
-  it("names every photo placeholder and puts every second photo on the right from 1024", () => {
-    const photos = [...html.matchAll(/<div role="img" aria-label="([^"]+)" class="([^"]+)"/g)];
-    expect(photos.map((match) => match[1])).toEqual([
-      "Site visit photo",
-      "Décor render",
-      "Vendor at work",
-      "Wedding day",
-    ]);
-    const isOnRight = photos.map((match) => match[2]?.split(" ").includes("lg:order-last"));
+  it("draws each service and puts every second drawing on the right from 1024", () => {
+    const drawings = [...html.matchAll(/<img src="\/art\/([a-z-]+)\.svg"[^>]* class="([^"]+)"/g)];
+    expect(drawings.map((match) => match[1])).toEqual(["haveli", "sangeet", "photo", "wedding"]);
+    const isOnRight = drawings.map((match) => match[2]?.split(" ").includes("lg:order-last"));
     expect(isOnRight).toEqual([false, true, false, true]);
   });
 

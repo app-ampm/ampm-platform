@@ -98,11 +98,7 @@ function RolesBody({ roles, onOpen, openId }: RolesBodyProps) {
   }
   if (roles.data.length === 0) {
     return (
-      <EmptyState
-        icon="key"
-        title="No roles yet"
-        description="Roles appear here once they are configured."
-      />
+      <EmptyState title="No roles yet" description="Roles appear here once they are configured." />
     );
   }
   return (

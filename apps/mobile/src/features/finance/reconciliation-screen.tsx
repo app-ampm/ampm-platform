@@ -104,7 +104,7 @@ function ItemsList({
     );
   }
   if (items.items.length === 0) {
-    return <EmptyState icon="receipt" {...EMPTY_COPY[filters.status]} testID="recon-empty" />;
+    return <EmptyState {...EMPTY_COPY[filters.status]} testID="recon-empty" />;
   }
   return (
     <Stack gap={1}>

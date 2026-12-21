@@ -109,7 +109,6 @@ function NotificationsBody({ notifications, onOpen }: BodyProps) {
   if (notifications.data.items.length === 0) {
     return (
       <EmptyState
-        icon="bell"
         title="No notifications yet"
         description="Notices sent across the platform's channels appear here as they go out."
       />

@@ -19,7 +19,7 @@ export interface IconProps {
   readonly testID?: string | undefined;
 }
 
-const SIZES: Record<IconSize, number> = { xs: 14, sm: 16, md: 20, lg: 24, xl: 32 };
+const SIZES: Record<IconSize, number> = { xs: 14, sm: 16, md: 20, lg: 24, xl: 32, "2xl": 40 };
 
 /** The colour is a class, so it follows the card the icon sits on (`on-paper`, `on-gold`…). */
 const TONE_CLASS: Record<IconTone, string> = {

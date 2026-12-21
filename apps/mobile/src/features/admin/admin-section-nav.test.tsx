@@ -36,34 +36,34 @@ describe("AdminSectionNav (T12)", () => {
     expect(strip.props.accessibilityLabel).toBe("Settings sections");
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
     expect(labels).toEqual([
-      "Users",
+      "People",
       "Roles",
-      "Plans",
-      "Notifications",
-      "Templates",
-      "Configuration",
-      "Reference data",
+      "Plans and demo",
+      "Lists",
+      "Messages",
+      "Rules",
+      "History",
+      "Sent messages",
       "Legal texts",
-      "Audit log",
-      "Documents",
-      "Contributors",
-      "Retention",
+      "Files",
+      "Hotel contributors",
+      "Clean-ups",
     ]);
     expect(screen.getByRole("tab", { name: "Roles" })).toBeSelected();
-    expect(screen.getByRole("tab", { name: "Users" })).not.toBeSelected();
+    expect(screen.getByRole("tab", { name: "People" })).not.toBeSelected();
   });
 
   it("opens another section in place of this one", async () => {
     await renderWithApi(<AdminSectionNav current="roles" />, routedFetch({}));
-    await fireEvent.press(screen.getByRole("tab", { name: "Templates" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Messages" }));
     expect(mockReplace).toHaveBeenCalledWith("/admin/notification-templates");
-    await fireEvent.press(screen.getByRole("tab", { name: "Audit log" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "History" }));
     expect(mockReplace).toHaveBeenCalledWith("/admin/audit");
   });
 
   it("does nothing when the current section is chosen again", async () => {
     await renderWithApi(<AdminSectionNav current="users" />, routedFetch({}));
-    await fireEvent.press(screen.getByRole("tab", { name: "Users" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "People" }));
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -78,12 +78,12 @@ describe("AdminSectionNav (T12)", () => {
 });
 
 const SECTION_PAGES: readonly [string, ReactElement, string][] = [
-  ["the staff directory", <StaffUsersScreen key="users" />, "Users"],
+  ["the staff directory", <StaffUsersScreen key="users" />, "People"],
   ["the roles", <RolesScreen key="roles" />, "Roles"],
-  ["the notifications log", <NotificationsLogScreen key="notifications" />, "Notifications"],
-  ["the templates", <NotificationTemplatesScreen key="templates" />, "Templates"],
-  ["the configuration", <ConfigurationScreen key="configuration" />, "Configuration"],
-  ["the audit log", <AuditLogScreen key="audit" />, "Audit log"],
+  ["the notifications log", <NotificationsLogScreen key="notifications" />, "Sent messages"],
+  ["the templates", <NotificationTemplatesScreen key="templates" />, "Messages"],
+  ["the configuration", <ConfigurationScreen key="configuration" />, "Rules"],
+  ["the audit log", <AuditLogScreen key="audit" />, "History"],
 ];
 
 describe("Every settings page carries the section strip", () => {

@@ -52,7 +52,6 @@ export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: 
   const onBack = () => router.back();
   return (
     <Screen
-      glow="top"
       width="content"
       header={
         <ScreenHeader

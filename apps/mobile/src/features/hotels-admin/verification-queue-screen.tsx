@@ -49,7 +49,6 @@ function QueueEmpty({
   if (all) {
     return (
       <EmptyState
-        icon="check-circle"
         title="No verifications yet"
         description="Verifications recorded for active hotels appear here."
         testID="queue-none"

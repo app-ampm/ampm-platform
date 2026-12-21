@@ -48,7 +48,7 @@ export function HotelDetailScreen({ hotelId }: { readonly hotelId: string }) {
     );
   if (hotel.isError)
     return (
-      <Screen glow="top" width="content" header={<BackRow onBack={onBack} />}>
+      <Screen width="content" header={<BackRow onBack={onBack} />}>
         <QueryErrorState
           error={hotel.error}
           onRetry={() => void hotel.refetch()}
@@ -59,7 +59,7 @@ export function HotelDetailScreen({ hotelId }: { readonly hotelId: string }) {
       </Screen>
     );
   return (
-    <Screen glow="top" width={isDesktop ? "split" : "content"}>
+    <Screen width={isDesktop ? "split" : "content"}>
       <DetailLoading onBack={onBack} />
     </Screen>
   );
@@ -86,7 +86,7 @@ export function HotelPage({ hotel, permissions, isDesktop, onBack, banner }: Hot
   const [picked, setPicked] = useState<HotelSection | undefined>(undefined);
   if (isDesktop)
     return (
-      <Screen glow="top" width="split">
+      <Screen width="split">
         {banner}
         <HotelDesktopPage
           hotel={hotel}
@@ -100,11 +100,7 @@ export function HotelPage({ hotel, permissions, isDesktop, onBack, banner }: Hot
   const heart =
     permissions.canRequest && permissions.canSave ? <SaveHeartButton hotel={hotel} /> : undefined;
   return (
-    <Screen
-      glow="top"
-      width="content"
-      footer={<HotelFooter hotel={hotel} permissions={permissions} />}
-    >
+    <Screen width="content" footer={<HotelFooter hotel={hotel} permissions={permissions} />}>
       {banner}
       <HotelHero hotel={hotel} onBack={onBack} trailing={heart} />
       <HotelPanel hotel={hotel} picked={picked} onPick={setPicked} />

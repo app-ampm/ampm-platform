@@ -103,7 +103,6 @@ function ConfigurationBody({ configurations, onOpen }: BodyProps) {
   if (entries.length === 0) {
     return (
       <EmptyState
-        icon="clipboard"
         title="No configuration"
         description="The platform's thresholds, policies and switches appear here."
       />

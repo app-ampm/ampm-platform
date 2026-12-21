@@ -99,8 +99,12 @@ describe("Festival Night palette", () => {
   });
 
   it("undoes any scope with on-night", () => {
-    for (const [name, token] of Object.entries(colors))
+    for (const [name, token] of Object.entries(colors)) {
+      // The track is one step in from what it lies on, and a night card is already a step up.
+      if (name === "track") continue;
       expect(surfaceScopes["on-night"]).toHaveProperty(name, token.dark);
+    }
+    expect(surfaceScopes["on-night"].track).toBe(palette.nightEdge);
   });
 
   it("gives the spacing steps in pixels for layout maths", async () => {

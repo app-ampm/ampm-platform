@@ -76,7 +76,7 @@ interface BodyProps {
 /** The body: no access, loading, a failed load (offline included), then the request with its review. */
 function ReviewScreenBody({ detail, canRead, canUpdate }: BodyProps) {
   if (!canRead) {
-    return <EmptyState icon="alert-triangle" title="This request isn't available to your role" />;
+    return <EmptyState icon="lock" title="This request isn't available to your role" />;
   }
   if (detail.isPending) return <Skeleton className="h-64 w-full" testID="review-loading" />;
   if (detail.isError) {

@@ -95,7 +95,7 @@ describe("HotelsScreen", () => {
     expect(screen.getByText("2 hotels")).toBeOnTheScreen();
     expect(screen.getByText("Udaipur, Rajasthan · 84 rooms")).toBeOnTheScreen();
     expect(screen.getByLabelText("5-star")).toBeOnTheScreen();
-    expect(screen.getByRole("image", { name: "Hotel photo · Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
     await fireEvent.press(card);
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels/[id]",
@@ -106,9 +106,9 @@ describe("HotelsScreen", () => {
   it("shows the hotel's cover photo on the card when one is set, replacing the placeholder", async () => {
     const withCover = hotelFixture({ coverUrl: COVER_URL });
     await renderWithApi(<HotelsScreen />, catalogue([withCover]).fetch);
-    // The real photo (its alt) appears, and the striped stand-in (role image, its label) is gone.
+    // The real photo (its alt) appears, and the illustration (role image, its place) is gone.
     expect(await screen.findByLabelText("Photo of The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.queryByRole("image", { name: "Hotel photo · Udaipur" })).toBeNull();
+    expect(screen.queryByRole("image", { name: "Illustration of Udaipur" })).toBeNull();
   });
 
   it("searches by hotel name", async () => {

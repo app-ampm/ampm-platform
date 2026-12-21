@@ -6,13 +6,13 @@ import { FEATURED_WORK } from "./home-content";
 import { SELECTED_WORK_ID } from "./home-ids";
 
 /**
- * The hero's right column on a tablet and desktop (W1): the wedding photo placeholder with a glass
+ * The hero's right column on a tablet and desktop (W1): the lake palace with a glass
  * card for the latest wedding resting on it. The card leads to the selected work further down.
  */
 export function HeroShowcase({ className }: { readonly className?: string | undefined }) {
   return (
     <div className={cn("relative min-h-96 flex-col self-stretch", className)}>
-      <PhotoPlaceholder label="Wedding photo · Lake Pichola" className="flex-1" />
+      <PhotoPlaceholder scene="lake" className="min-h-0 w-full flex-1 rounded-lg md:rounded-xl" />
       <a
         href={`#${SELECTED_WORK_ID}`}
         className={cn(

@@ -101,7 +101,7 @@ export function PipelineBody(props: PipelineBodyProps) {
       />
     );
   }
-  if (leads.items.length === 0) return <EmptyState icon="inbox" {...EMPTY[props.emptyReason]} />;
+  if (leads.items.length === 0) return <EmptyState {...EMPTY[props.emptyReason]} />;
   return (
     <Stack gap={4}>
       <PipelineLeads {...props} />

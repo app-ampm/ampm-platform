@@ -33,7 +33,7 @@ describe("@ampm/ui index", () => {
   });
 
   it("exports the Peacock Night kit screens are built from", () => {
-    const kit = [ui.Screen, ui.ScreenHeader, ui.GlowBackdrop, ui.TabBar, ui.NavRail, ui.Card];
+    const kit = [ui.Screen, ui.ScreenHeader, ui.TabBar, ui.NavRail, ui.Card];
     const forms = [ui.Input, ui.OtpInput, ui.Toggle, ui.Checkbox, ui.SegmentedControl];
     const status = [ui.StatusChip, ui.Badge, ui.FilterChip, ui.ProgressBar, ui.Stepper];
     const content = [ui.ListItem, ui.InternalPanel, ui.Stat, ui.Avatar, ui.AvatarGroup];

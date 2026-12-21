@@ -1,3 +1,5 @@
+import type { SceneName } from "@ampm/ui/styles";
+
 import type { GlassCardTone } from "@/components/site";
 
 /*
@@ -53,15 +55,15 @@ export const STAGES: readonly Stage[] = [
 export interface WorkItem {
   readonly title: string;
   readonly meta: string;
-  /** What the photo will show, until the media library has it. */
-  readonly photo: string;
+  /** The drawing that stands for it, until AMPM has cleared a photograph. */
+  readonly scene: SceneName;
 }
 
 /** The wedding the hero's card shows and the selected work opens with (W1). */
 export const FEATURED_WORK: WorkItem = {
   title: "Three days by the lake",
   meta: "Udaipur · 320 guests · 4 functions",
-  photo: "Wedding photo · Udaipur",
+  scene: "lake",
 };
 
 export const SELECTED_WORK: readonly WorkItem[] = [
@@ -69,9 +71,9 @@ export const SELECTED_WORK: readonly WorkItem[] = [
   {
     title: "A courtyard sangeet",
     meta: "Jaipur · 180 guests · 3 functions",
-    photo: "Wedding photo · Jaipur",
+    scene: "sangeet",
   },
-  { title: "Vows at sunset", meta: "Goa · 140 guests · 3 functions", photo: "Wedding photo · Goa" },
+  { title: "Vows at sunset", meta: "Goa · 140 guests · 3 functions", scene: "beach" },
 ];
 
 /**

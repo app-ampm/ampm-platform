@@ -35,7 +35,6 @@ export function CompareScreen({ ids }: CompareScreenProps) {
   const count = compare.data?.items.length ?? (inCompareRange(ids) ? ids.length : 0);
   return (
     <Screen
-      glow="top"
       width="wide"
       header={
         <ScreenHeader
@@ -69,7 +68,6 @@ function CompareBody({ ids, compare, onBack }: CompareBodyProps) {
   if (!inCompareRange(ids))
     return (
       <EmptyState
-        icon="inbox"
         title={`Pick ${HOTEL_COMPARE_MIN} to ${HOTEL_COMPARE_MAX} hotels`}
         description="Choose a few saved hotels to compare them side by side."
         action={backToShortlist}
@@ -88,7 +86,7 @@ function CompareBody({ ids, compare, onBack }: CompareBodyProps) {
   if (compare.data.items.length < HOTEL_COMPARE_MIN)
     return (
       <EmptyState
-        icon="inbox"
+        icon="alert-triangle"
         title="Couldn't compare these hotels"
         description="They may no longer be on your shortlist."
         action={backToShortlist}

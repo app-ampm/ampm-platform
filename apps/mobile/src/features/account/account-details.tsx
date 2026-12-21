@@ -1,26 +1,14 @@
-import { useRouter, type Href } from "expo-router";
-
 import { staffRoleNames } from "@ampm/api-client";
 import type { MeResponse, PrincipalType } from "@ampm/core";
-import {
-  Badge,
-  Card,
-  ListItem,
-  Row,
-  SplitPane,
-  Stack,
-  StatusChip,
-  Text,
-  useLayoutAt,
-} from "@ampm/ui";
+import { Card, ListItem, Row, SplitPane, Stack, StatusChip, Text, useLayoutAt } from "@ampm/ui";
 
 import { audienceOf } from "@/navigation/routes";
 import { SignOutButton } from "@/navigation/sign-out-button";
-import { hasStaffArea } from "@/navigation/staff-areas";
 import { showsTrialScreens } from "@/navigation/trial-screens";
 import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
 
 import { moduleLabel } from "../portal/portal.format";
+import { MoreLinks, StaffAreaLinks, type MoreLink } from "./more-links";
 
 type Membership = MeResponse["memberships"][number];
 
@@ -136,84 +124,44 @@ function AccessCard({ me }: { readonly me: MeResponse }) {
   );
 }
 
-interface AppLink {
-  readonly title: string;
-  readonly href: Href;
-  /** A count beside the title (the unread notices), spoken with it. */
-  readonly badge?: number | undefined;
-}
-
-/** A row's spoken name: its title, and how many unread wait there when it has a count. */
-function spokenLink(link: AppLink): string {
-  return link.badge ? `${link.title}, ${link.badge} unread` : link.title;
-}
-
-/** The app's other pages (P10's list): rows under hairlines, the first clear of the card's stroke. */
-function AppLinks({ links }: { readonly links: readonly AppLink[] }) {
-  const router = useRouter();
-  return (
-    <Card padding="sm" className="py-1">
-      {links.map((link, index) => (
-        <ListItem
-          key={link.title}
-          tone="plain"
-          title={link.title}
-          showChevron
-          trailing={link.badge ? <Badge count={link.badge} /> : undefined}
-          accessibilityRole="link"
-          accessibilityLabel={spokenLink(link)}
-          onPress={() => router.push(link.href)}
-          className={index === 0 ? "border-t-0" : undefined}
-        />
-      ))}
-    </Card>
-  );
-}
-
-const FIELD_NOTES: AppLink = { title: "Field notes", href: "/field-notes" };
-const GALLERY: AppLink = { title: "Component gallery", href: "/gallery" };
-const PREFERENCES: AppLink = {
+const GALLERY: MoreLink = { title: "Component gallery", href: "/gallery", icon: "grid" };
+const PREFERENCES: MoreLink = {
   title: "Notification preferences",
   href: "/account/notification-preferences",
+  icon: "sliders",
 };
 
 /**
- * The More list's pages for this person: their own notifications first, with the unread count (P10's
- * "Notifications 3", CP-39, D-210; staff too, D-250); the field notes for staff whose roles open
- * Tasks; everyone's notification preferences (D-212); the component gallery, in development (D-247).
+ * The person's own pages: their notifications first, with the unread count (CP-39, D-210; staff too,
+ * D-250), their notification preferences (D-212), and the component gallery in development (D-247).
  */
-function useAppLinks(me: MeResponse): readonly AppLink[] {
+function useAppLinks(): readonly MoreLink[] {
   const unread = useUnreadNoticeCount();
   const notifications = {
     title: "Notifications",
     href: "/account/notifications",
+    icon: "bell",
     badge: unread,
   } as const;
-  const trials = showsTrialScreens() ? [GALLERY] : [];
-  if (audienceOf(me.principal.type) === "client") {
-    return [notifications, PREFERENCES, ...trials];
-  }
-  return hasStaffArea(me, "tasks")
-    ? [notifications, FIELD_NOTES, PREFERENCES, ...trials]
-    : [notifications, PREFERENCES, ...trials];
+  return [notifications, PREFERENCES, ...(showsTrialScreens() ? [GALLERY] : [])];
 }
 
 /**
- * The More screen's content (P10, M10): the profile, memberships and entitlements, a client's
- * notifications, the field notes (staff whose roles open the Tasks area) and the component gallery,
- * and sign-out. A phone stacks them
- * in that order. From 1024, where nothing on the page needs its full width, the person (profile,
- * links, sign-out) is a 384 column with their memberships and entitlements beside it.
+ * The More screen's content (App-More, Team-More): the person, the team's areas the phone's tabs have no
+ * room for, the person's own pages, what they have access to, and sign-out. From 1024, where nothing on
+ * the page needs its full width, the person is a 384 column with their access beside it.
  */
 export function AccountDetails({ me }: { readonly me: MeResponse }) {
   const isDesktop = useLayoutAt("lg");
-  const links = <AppLinks links={useAppLinks(me)} />;
+  const isPhone = !useLayoutAt("md");
+  const links = <MoreLinks links={useAppLinks()} />;
   if (!isDesktop) {
     return (
       <>
         <ProfileCard me={me} />
-        <AccessCard me={me} />
+        {isPhone && audienceOf(me.principal.type) === "staff" ? <StaffAreaLinks me={me} /> : null}
         {links}
+        <AccessCard me={me} />
         <SignOutButton />
       </>
     );

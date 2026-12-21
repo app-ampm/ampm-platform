@@ -51,7 +51,6 @@ export function DestinationHotelsScreen({
   const place = about.data ? [about.data.region, about.data.state].filter(Boolean).join(", ") : "";
   return (
     <Screen
-      glow="top"
       width="split"
       header={
         <ScreenHeader

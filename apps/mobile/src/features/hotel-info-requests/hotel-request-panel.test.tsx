@@ -1,6 +1,7 @@
 import { hotelInfoRequestHistoryQueryKey } from "@ampm/api-client";
 import type { HotelInfoRequestDetail, HotelInfoRequestSummaryView } from "@ampm/core";
 import type * as UiModule from "@ampm/ui";
+import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { HotelRequestPanel } from "./hotel-request-panel";
@@ -258,7 +259,7 @@ describe("HotelRequestPanel", () => {
     const history = hotelInfoRequestHistoryQueryKey(HOTEL_ID);
     await waitFor(() => expect(client.getQueryState(history)?.status).toBe("error"));
     expect(screen.getByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.queryByText("Something went wrong")).toBeNull();
+    expect(screen.queryByText(uiCopy.error.title)).toBeNull();
   });
 
   it("says when the hotel's requests cannot load", async () => {
@@ -267,6 +268,6 @@ describe("HotelRequestPanel", () => {
       [`/hotels-admin/hotels/${HOTEL_ID}/info-requests`]: () => failure("internal", 500),
     });
     await renderWithApi(<HotelRequestPanel hotelId={HOTEL_ID} hotel={HOTEL} />, fetch);
-    expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
+    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
   });
 });

@@ -1,5 +1,5 @@
 import type { HotelView, SavedHotelView } from "@ampm/core";
-import { ListItem, PhotoPlaceholder, StatusChip } from "@ampm/ui";
+import { ListItem, PhotoPlaceholder, sceneFor, StatusChip } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
@@ -24,8 +24,8 @@ function Thumbnail({ hotel }: { readonly hotel: HotelView }) {
     />
   ) : (
     <PhotoPlaceholder
-      label={`Hotel photo · ${hotel.destination.name}`}
-      showLabel={false}
+      scene={sceneFor(hotel.destination.name, hotel.id)}
+      place={hotel.destination.name}
       className={THUMB}
     />
   );

@@ -102,7 +102,6 @@ function TemplatesBody({ templates, onOpen }: BodyProps) {
   if (entries.length === 0) {
     return (
       <EmptyState
-        icon="clipboard"
         title="No templates yet"
         description="The message templates the platform sends on each channel appear here."
       />

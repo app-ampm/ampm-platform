@@ -5,6 +5,7 @@ import { ButtonLink } from "./button-link";
 import { Chip } from "./chip";
 import { GlowOrbs } from "./glow-orbs";
 import { PhotoPlaceholder } from "./photo-placeholder";
+import { ArchImage } from "./arch-image";
 import { SectionHeading } from "./section-heading";
 
 /** The DOM building blocks every page reuses, rendered as the server sends them. */
@@ -42,15 +43,26 @@ describe("site building blocks", () => {
     expect(html).toContain('Weddings, planned <span class="text-brand">end to end.</span>');
   });
 
-  it("PhotoPlaceholder is a named image with its caption, or decoration without a label", () => {
-    const named = renderToStaticMarkup(<PhotoPlaceholder label="Wedding photo · Lake Pichola" />);
-    expect(named).toContain('role="img"');
-    expect(named).toContain('aria-label="Wedding photo · Lake Pichola"');
-    expect(named).toContain("bg-stripes-gold");
-    const decorative = renderToStaticMarkup(<PhotoPlaceholder tone="peacock" />);
-    expect(decorative).toContain('aria-hidden="true"');
-    expect(decorative).not.toContain('role="img"');
-    expect(decorative).toContain("bg-stripes-peacock");
+  it("PhotoPlaceholder draws the place and names it, or is decoration", () => {
+    const named = renderToStaticMarkup(<PhotoPlaceholder scene="lake" place="Udaipur" />);
+    expect(named).toContain('alt="Illustration of Udaipur"');
+    expect(named).toContain('src="/art/lake.svg"');
+    expect(renderToStaticMarkup(<PhotoPlaceholder scene="sangeet" />)).toContain('alt=""');
+  });
+
+  it("ArchImage cuts the drawing to the arch, with the edge outside it", () => {
+    const html = renderToStaticMarkup(
+      <ArchImage name="mehendi" width={236} height={280} edge="pearl" label="Mehendi" />,
+    );
+    expect(html).toContain('role="img" aria-label="Mehendi"');
+    expect(html).toContain('viewBox="0 0 236 280"');
+    // The edge runs up both sides and over the point: 3 in from each side, and down to the floor.
+    expect(html).toMatch(/<image href="\/art\/mehendi.svg" width="230" height="277"/);
+    const clip = /<clipPath id="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain(`clip-path="url(#${clip})"`);
+    expect(renderToStaticMarkup(<ArchImage name="lake" width={58} height={66} />)).toContain(
+      'aria-hidden="true"',
+    );
   });
 
   it("GlowOrbs is hidden decoration with the page's four orbs", () => {

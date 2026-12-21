@@ -84,7 +84,6 @@ function AccountsBody({ accounts, onOpen }: BodyProps) {
   if (accounts.items.length === 0) {
     return (
       <EmptyState
-        icon="briefcase"
         title="No client accounts yet"
         description="Accounts appear here once Sales converts a lead into a client."
       />

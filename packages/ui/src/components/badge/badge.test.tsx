@@ -61,5 +61,10 @@ describe("Badge", () => {
     expect(badgeLabelStyles({ tone: "highlight" })).toContain("text-highlight-ink");
     for (const name of ["rounded-full", "min-h-5", "min-w-5", "px-1.5"])
       expect(badgeStyles()).toContain(name);
+    expect(badgeStyles({ size: "md" })).toContain("min-h-6");
+    expect(badgeLabelStyles({ size: "md" })).toContain("text-sm");
+    // On the menu's open, peacock area: midnight with gold figures.
+    expect(badgeStyles({ tone: "active" })).toContain("on-night");
+    expect(badgeLabelStyles({ tone: "active" })).toContain("text-accent");
   });
 });

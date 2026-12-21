@@ -4,29 +4,38 @@ import { defineStories } from "../../stories/define";
 import { Card } from "../card";
 import { Icon } from "../icon";
 import { Row, Stack } from "../layout";
+import type { SceneName } from "../../lib/scenes";
 import { PhotoPlaceholder } from "../photo-placeholder";
 import { StatusChip } from "../status-chip";
 import { Text } from "../text";
 import { ListItem } from "./list-item";
 
-const thumbnail = (label: string, tone: "gold" | "peacock") => (
-  <PhotoPlaceholder label={label} tone={tone} showLabel={false} className="h-10 w-12 rounded-sm" />
+const thumbnail = (scene: SceneName) => (
+  <PhotoPlaceholder scene={scene} className="h-10 w-12 rounded-sm" />
 );
 
 const SAVED = [
   {
     name: "Raj Niwas Palace",
-    place: "Udaipur · Lake Pichola",
+    place: "Udaipur, Lake Pichola",
+    scene: "lake",
     status: "Available",
     tone: "success",
   },
   {
     name: "Bagh Mahal Retreat",
-    place: "Udaipur · Fateh Sagar",
+    place: "Udaipur, Fateh Sagar",
+    scene: "garden",
     status: "Awaiting hotel",
     tone: "warning",
   },
-  { name: "Aravalli Lake Resort", place: "Udaipur · Badi", status: "Submitted", tone: "info" },
+  {
+    name: "Aravalli Lake Resort",
+    place: "Udaipur, Badi",
+    scene: "aravalli",
+    status: "Submitted",
+    tone: "info",
+  },
 ] as const;
 
 export const stories = defineStories({
@@ -42,13 +51,13 @@ export const stories = defineStories({
               Compare
             </Text>
           </Row>
-          {SAVED.map((hotel, index) => (
+          {SAVED.map((hotel) => (
             <ListItem
               key={hotel.name}
               tone="plain"
               title={hotel.name}
               subtitle={hotel.place}
-              leading={thumbnail(hotel.name, index === 1 ? "peacock" : "gold")}
+              leading={thumbnail(hotel.scene)}
               trailing={<StatusChip label={hotel.status} tone={hotel.tone} size="sm" />}
               onPress={() => undefined}
             />

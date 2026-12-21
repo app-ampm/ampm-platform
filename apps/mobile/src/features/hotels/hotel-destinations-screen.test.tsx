@@ -75,7 +75,7 @@ describe("HotelDestinationsScreen", () => {
     expect(
       tiles.children.map((row) => (typeof row === "string" ? 0 : row.children.length)),
     ).toEqual([3, 3]);
-    expect(screen.getByRole("image", { name: "Destination photo · Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
     expect(screen.getByText("5 hotels")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Udaipur, 5 hotels · Rajasthan" }));
     expect(mockPush).toHaveBeenCalledWith({

@@ -15,6 +15,9 @@ export { AnimatedView } from "./lib/animated-view";
 export { pickFile } from "./lib/pick-file";
 export type { PickedFile } from "./lib/pick-file";
 export { copyText } from "./lib/copy-text";
+export { archPath, garland } from "./lib/shapes";
+export { PLACE_SCENES, WEDDING_SCENES, sceneFor } from "./lib/scenes";
+export type { PlaceScene, SceneName, WeddingScene } from "./lib/scenes";
 export { shareText } from "./lib/share-text";
 
 export { ThemeProvider, useTheme } from "./theme/theme-provider";
@@ -29,10 +32,9 @@ export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-ann
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";
 export { uiCopy } from "./copy";
 
-// Foundations: type, panel fills, the glow behind a screen, icons, layout.
+// Foundations: type, panel fills, icons, layout.
 export * from "./components/text";
 export * from "./components/glass-panel";
-export * from "./components/glow-backdrop";
 export * from "./components/icon";
 export * from "./components/layout";
 
@@ -55,6 +57,7 @@ export * from "./components/status-chip";
 export * from "./components/chat";
 export * from "./components/badge";
 export * from "./components/progress-bar";
+export * from "./components/garland";
 export * from "./components/stepper";
 
 // Surfaces and content.
@@ -66,7 +69,10 @@ export * from "./components/internal-panel";
 export * from "./components/stat";
 export * from "./components/avatar";
 export * from "./components/money-text";
+export * from "./components/artwork";
 export * from "./components/photo-placeholder";
+export * from "./components/arch-image";
+export * from "./components/function-mark";
 export * from "./components/image";
 export * from "./components/video";
 

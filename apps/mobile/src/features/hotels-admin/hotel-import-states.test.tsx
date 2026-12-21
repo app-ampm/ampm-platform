@@ -1,3 +1,5 @@
+import { uiCopy } from "@ampm/ui";
+
 import { failure, offlineFetch, ok, TEST_API_BASE, type FetchFn } from "../../test/api";
 import { fireEvent, screen } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
@@ -41,7 +43,7 @@ describe("HotelImportScreen when /me fails", () => {
 
   it("says it is offline, with a retry, when the API cannot be reached", async () => {
     await renderWithApi(<HotelImportScreen />, offlineFetch);
-    expect(await screen.findByText("You are offline")).toBeOnTheScreen();
+    expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-import-none")).toBeNull();
   });
 });

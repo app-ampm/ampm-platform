@@ -109,7 +109,6 @@ function PlansBody({ plans, onOpen }: BodyProps) {
   if (plans.data.items.length === 0) {
     return (
       <EmptyState
-        icon="clipboard"
         title="No plans yet"
         description="The plans clients buy appear here. Until one is on sale, the website says plans are on request."
       />

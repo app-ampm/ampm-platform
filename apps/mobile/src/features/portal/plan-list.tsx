@@ -19,7 +19,7 @@ export function PlanList() {
     return <QueryErrorState error={plans.error} onRetry={() => void plans.refetch()} />;
   }
   if (plans.data.items.length === 0) {
-    return <EmptyState icon="inbox" title="No plans available yet" />;
+    return <EmptyState title="No plans available yet" />;
   }
   // One gold primary per screen: a lone plan's pay button is it; competing plans pay through secondary ones.
   const payVariant = plans.data.items.length === 1 ? "primary" : "secondary";

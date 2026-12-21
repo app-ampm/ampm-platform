@@ -66,7 +66,6 @@ export function HotelClientPreviewScreen({ hotelId }: { readonly hotelId: string
   }
   return (
     <Screen
-      glow="top"
       width="content"
       header={<ScreenHeader eyebrow="Hotels" title="Preview as client" onBack={onBack} />}
     >

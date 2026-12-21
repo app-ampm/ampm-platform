@@ -10,6 +10,7 @@ export const spacing = {
   px: "1px",
   "0.5": "0.125rem",
   "1": "0.25rem",
+  "1.25": "0.3125rem", // 5 · round the areas of the portal's navigation
   "1.5": "0.375rem",
   "2": "0.5rem",
   "2.5": "0.625rem",
@@ -25,8 +26,10 @@ export const spacing = {
   "7.5": "1.875rem",
   "8": "2rem",
   "9": "2.25rem",
+  "9.5": "2.375rem", // 38 · a page's row in the menu
   "10": "2.5rem",
   "11": "2.75rem",
+  "11.5": "2.875rem", // 46 · an area's row in the menu, a section tab
   "12": "3rem",
   "12.5": "3.125rem",
   "13": "3.25rem",
@@ -55,7 +58,7 @@ export const spacing = {
  */
 export const sizes = {
   touch: "2.75rem",
-  rail: "14.5rem",
+  rail: "16.75rem",
   list: "27rem",
   frame: "90rem",
 } as const;

@@ -82,11 +82,10 @@ export function EnquiryQueueStates({
     );
   const filtered = filteredEmptyCopy(stage, assignee);
   if (enquiries.data.items.length === 0 && filtered)
-    return <EmptyState icon="filter" {...filtered} tone={inPanel ? "flat" : "night"} />;
+    return <EmptyState reason="noMatch" {...filtered} tone={inPanel ? "flat" : "paper"} />;
   if (enquiries.data.items.length === 0)
     return (
       <EmptyState
-        icon="inbox"
         title="No hotel enquiries yet"
         description="Enquiries arrive here when a client asks AMPM to check a hotel."
         tone={inPanel ? "flat" : "night"}

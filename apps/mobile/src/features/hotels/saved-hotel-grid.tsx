@@ -32,11 +32,10 @@ export function SavedHotelGrid({
   return (
     <Card padding="lg" className="lg:px-8 lg:py-7.5" testID="saved-grid">
       <Grid columns={{ md: 2, lg: 3 }} gap={6}>
-        {saved.items.map((item, index) => (
+        {saved.items.map((item) => (
           <SavedHotelCard
             key={item.id}
             item={item}
-            index={index}
             onOpen={() => onOpen(item.hotel.id)}
             onEditNote={() => onEditNote(item.id)}
             comparePick={comparing ? comparePick(item, selected, onToggle) : undefined}

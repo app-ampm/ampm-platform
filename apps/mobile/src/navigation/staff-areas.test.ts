@@ -1,7 +1,14 @@
 import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 import { STAFF_ROLE_CODES } from "@ampm/policy";
 
-import { activeStaffArea, hasStaffArea, STAFF_HOME, staffAreasFor } from "./staff-areas";
+import {
+  activeStaffArea,
+  activeStaffPage,
+  hasStaffArea,
+  phoneAreasFor,
+  STAFF_HOME,
+  staffAreasFor,
+} from "./staff-areas";
 import { showsTrialScreens } from "./trial-screens";
 
 jest.mock("./trial-screens", () => ({ showsTrialScreens: jest.fn(() => true) }));
@@ -69,10 +76,10 @@ describe("staffAreasFor", () => {
     expect(areaKeys(signedIn("staff", ["CD"]))).toEqual(["chat", "tasks", "settings"]);
   });
 
-  it("adds up the areas of every role held, in the rail's order", () => {
+  it("adds up the areas of every role held, in the menu's order", () => {
     expect(areaKeys(signedIn("staff", ["CD", "FA"]))).toEqual([
-      "enquiries",
       "chat",
+      "enquiries",
       "tasks",
       "finance",
       "settings",
@@ -115,8 +122,8 @@ describe("a staff member whose rights come from a custom role (D-164)", () => {
 
   it("sees the areas the custom role grants, with no system role at all", () => {
     expect(areaKeys(signedIn("staff", [], SALES_ASSISTANT))).toEqual([
-      "leads",
       "enquiries",
+      "leads",
       "finance",
       "settings",
     ]);
@@ -128,8 +135,8 @@ describe("a staff member whose rights come from a custom role (D-164)", () => {
 
   it("adds the custom role's areas to a system role's", () => {
     expect(areaKeys(signedIn("staff", ["CD"], ["crm.leads.read:all"]))).toEqual([
-      "leads",
       "chat",
+      "leads",
       "tasks",
       "settings",
     ]);
@@ -146,6 +153,43 @@ describe("a staff member whose rights come from a custom role (D-164)", () => {
   });
 });
 
+describe("the pages inside an area", () => {
+  const pagesOf = (roles: Parameters<typeof signedIn>[1], key: string) =>
+    staffAreasFor(signedIn("staff", roles))
+      .find((area) => area.key === key)
+      ?.pages?.map((page) => page.label);
+
+  it("lists only what the role opens", () => {
+    expect(pagesOf(["SM"], "leads")).toEqual(["Leads", "Client accounts"]);
+    // Sales runs the report but does not read the ledger; Finance reads it but not the funnel.
+    expect(pagesOf(["SM"], "finance")).toEqual(["Payments", "Where leads come from"]);
+    expect(pagesOf(["FA"], "finance")).toEqual(["Payments", "Check against the bank"]);
+  });
+
+  it("keeps the admin pages for whoever runs the platform", () => {
+    expect(pagesOf(["SM"], "settings")).toEqual(["Your account", "Notifications"]);
+    expect(pagesOf(["SA"], "settings")).toEqual(expect.arrayContaining(["People", "History"]));
+  });
+});
+
+describe("a phone's five tabs", () => {
+  it("takes the first four areas and More, and leaves the rest to More", () => {
+    const { tabs, inMore } = phoneAreasFor(signedIn("staff", ["SA"]));
+    expect(tabs.map((area) => area.key)).toEqual([
+      "home",
+      "chat",
+      "enquiries",
+      "leads",
+      "settings",
+    ]);
+    expect(inMore.map((area) => area.key)).toEqual(["hotels", "tasks", "finance"]);
+  });
+
+  it("leaves nothing over for a role with few areas", () => {
+    expect(phoneAreasFor(signedIn("staff", ["CD"])).inMore).toEqual([]);
+  });
+});
+
 describe("activeStaffArea", () => {
   it("finds the area from the path, detail screens included", () => {
     expect(activeStaffArea("/leads")?.key).toBe("leads");
@@ -154,6 +198,19 @@ describe("activeStaffArea", () => {
     expect(activeStaffArea("/field-notes")?.key).toBe("tasks");
     expect(activeStaffArea("/finance")?.key).toBe("finance");
     expect(activeStaffArea("/account")?.key).toBe("settings");
+    // The admin console's pages are Settings; a page can live under another area's address.
+    expect(activeStaffArea("/admin/users/7")?.key).toBe("settings");
+    expect(activeStaffArea("/leads/funnel")?.key).toBe("finance");
+    expect(activeStaffArea("/leads/saved-hotels")?.key).toBe("hotels");
+  });
+
+  it("finds the page inside the area", () => {
+    expect(activeStaffPage("/leads")).toBe("/leads");
+    expect(activeStaffPage("/leads/accounts/7")).toBe("/leads/accounts");
+    expect(activeStaffPage("/hotels-admin/7/rates")).toBe("/hotels-admin");
+    expect(activeStaffPage("/admin/roles")).toBe("/admin/roles");
+    expect(activeStaffPage("/admin")).toBeUndefined();
+    expect(activeStaffPage("/chat/7")).toBeUndefined();
   });
 
   it("finds none outside the workspace", () => {

@@ -24,10 +24,22 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Empty, nothing matches",
+      description: "Offer the nearest answer, and the way back to everything.",
+      render: () => (
+        <EmptyState
+          reason="noMatch"
+          title="No hotels match all of that"
+          description="Two do without the beach. The nearest one is 40 minutes away."
+          action={{ label: "Show those two", onPress: noop }}
+          secondaryAction={{ label: "Clear filters", onPress: noop }}
+        />
+      ),
+    },
+    {
       name: "Empty, the screen's gold action",
       render: () => (
         <EmptyState
-          icon="hotel"
           title="No hotels saved"
           description="Save hotels from search to compare them side by side."
           action={{ label: "Search hotels", onPress: noop, variant: "primary" }}
@@ -37,6 +49,16 @@ export const stories = defineStories({
     {
       name: "Empty, nothing to do",
       render: () => <EmptyState title="Lead not found" description="It may have been removed." />,
+    },
+    {
+      name: "Not part of your role",
+      render: () => (
+        <EmptyState
+          icon="lock"
+          title="Finance isn't part of your role"
+          description="A Super Admin can add it."
+        />
+      ),
     },
     { name: "Error", render: () => <ErrorState onRetry={noop} /> },
     { name: "Error, retrying", render: () => <ErrorState onRetry={noop} retrying /> },

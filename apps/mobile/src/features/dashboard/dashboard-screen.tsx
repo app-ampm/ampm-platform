@@ -73,7 +73,6 @@ function WithChats({ children }: { readonly children: (chats: ChatSummary | null
 function NothingYet() {
   return (
     <EmptyState
-      icon="inbox"
       title="Nothing here yet"
       description="A Project Manager adds you to the weddings you work on. Your work shows here once they do."
       testID="dashboard-empty"

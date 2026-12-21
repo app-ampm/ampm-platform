@@ -52,7 +52,6 @@ function SavedBody({ saved, onOpenClient }: BodyProps) {
   if (saved.items.length === 0) {
     return (
       <EmptyState
-        icon="heart"
         title="No saved hotels yet"
         description="Hotels appear here as clients save them while exploring on their subscription."
       />

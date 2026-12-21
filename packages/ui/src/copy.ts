@@ -24,21 +24,22 @@ export const uiCopy = {
     danger: "Something needs attention",
   },
   offline: {
-    title: "You are offline",
-    description:
-      "What you see may be out of date. Changes you make are kept and sent when you are back online.",
+    title: "No signal",
+    description: "This opens as soon as you're back online.",
   },
   error: {
-    title: "Something went wrong",
-    description: "Please try again. If it keeps happening, tell the AMPM team.",
+    title: "We couldn't load this",
+    description: "It's us, not you. Try again, and tell the AMPM team if it keeps happening.",
   },
   // Each component owns its section; strings are fallbacks for props.
   offlineBanner: {
-    title: "Offline",
-    queued: (count: number) => (count === 1 ? "1 update queued" : `${count} updates queued`),
-    description: "They sync when signal returns.",
+    title: "No signal",
+    // What is safe comes first; the title is spoken before it.
+    queued: (count: number) =>
+      count === 1 ? "1 update saved on this phone" : `${count} updates saved on this phone`,
+    description: "They send themselves when you're back online.",
     // With nothing queued yet, "They" has nothing to refer to.
-    idleDescription: "Changes you make sync when signal returns.",
+    idleDescription: "What you do is saved on this phone and sent when you're back online.",
   },
   internalPanel: {
     label: "Only the team sees this",
@@ -80,7 +81,11 @@ export const uiCopy = {
     steps: (filled: number, total: number) => `${filled} of ${total}`,
   },
   photo: {
-    placeholder: "Photo",
+    // A drawing stands for the place, never for a hotel.
+    illustration: (place: string) => `Illustration of ${place}`,
+  },
+  garland: {
+    count: (done: number, steps: number) => `${done} of ${steps} done`,
   },
   moneyText: {
     // Spoken form of "₹16,000–24,000": screen readers read an en dash inconsistently.

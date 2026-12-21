@@ -144,7 +144,7 @@ describe("HotelDetailScreen sections", () => {
     await renderDetail(detailFixture({ gallery: [picture] }));
     // The hero shows the picture itself; the stand-in is gone.
     expect(screen.getByLabelText("Lakeside lawn at dusk")).toBeOnTheScreen();
-    expect(screen.queryByRole("image", { name: "Hotel photo · Udaipur" })).toBeNull();
+    expect(screen.queryByRole("image", { name: "Illustration of Udaipur" })).toBeNull();
     await openTab("Gallery, 1");
     expect(screen.getByRole("tab", { name: "Gallery, 1" })).toBeSelected();
     expect(screen.getAllByLabelText("Lakeside lawn at dusk")).toHaveLength(2);

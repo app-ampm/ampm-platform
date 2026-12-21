@@ -1,4 +1,5 @@
 import type { HotelInfoRequestDetail, HotelInfoRequestSubmissionView } from "@ampm/core";
+import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { RequestReviewScreen } from "./request-review-screen";
@@ -140,6 +141,6 @@ describe("RequestReviewScreen (TW-100)", () => {
       [REQUEST]: () => failure("internal", 500),
     });
     await renderWithApi(<RequestReviewScreen requestId={REQUEST_ID} />, fetch);
-    expect(await screen.findByText("Something went wrong")).toBeOnTheScreen();
+    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
   });
 });

@@ -1,7 +1,7 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * The count badge ("Approvals 4", docs/design/festival-night.md §5): a pill at least 20 high and wide,
+ * The count badge ("Approvals 4", docs/design/festival-night.md §5): a pill at least 20 high and wide (24 by 26 in the menu),
  * gold with midnight figures for what needs you, midnight with gold figures on the active item of the
  * menu (where gold on peacock would shout), or peacock with midnight for a highlight.
  * It grows with large type rather than clipping it. The website uses the same recipes on two spans:
@@ -11,25 +11,28 @@ import { variants, type VariantProps } from "../../lib/variants";
  *   </span>
  */
 export const badgeStyles = variants(
-  "flex min-h-5 min-w-5 flex-row items-center justify-center self-start rounded-full px-1.5",
+  "flex flex-row items-center justify-center self-start rounded-full",
   {
     variants: {
+      size: { sm: "min-h-5 min-w-5 px-1.5", md: "min-h-6 min-w-6.5 px-2" },
       tone: { brand: "bg-brand", active: "on-night bg-surface", highlight: "bg-highlight" },
     },
-    defaultVariants: { tone: "brand" },
+    defaultVariants: { tone: "brand", size: "sm" },
   },
 );
 
 export type BadgeStyleProps = VariantProps<typeof badgeStyles>;
+export type BadgeSize = NonNullable<BadgeStyleProps["size"]>;
 export type BadgeTone = NonNullable<BadgeStyleProps["tone"]>;
 
-/** The figures: Manrope 800 at 12, tabular. */
+/** The figures: Manrope 800, 12 on a tab and 14 in the menu, tabular. */
 export const badgeLabelStyles = variants(
-  "text-center font-sans-extrabold text-2xs tabular-nums web:font-extrabold lg:text-2xs",
+  "text-center font-sans-extrabold tabular-nums web:font-extrabold",
   {
     variants: {
+      size: { sm: "text-2xs lg:text-2xs", md: "text-sm lg:text-sm" },
       tone: { brand: "text-brand-ink", active: "text-accent", highlight: "text-highlight-ink" },
     },
-    defaultVariants: { tone: "brand" },
+    defaultVariants: { tone: "brand", size: "sm" },
   },
 );

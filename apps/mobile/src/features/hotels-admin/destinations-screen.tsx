@@ -84,7 +84,6 @@ function DestinationsBody({ destinations, onAdd, onOpen }: BodyProps) {
   if (destinations.data.length === 0) {
     return (
       <EmptyState
-        icon="map-pin"
         title="No destinations yet"
         description="Destinations group the catalogue by place. Add one, then file hotels under it."
         action={onAdd ? { label: "Add a destination", onPress: onAdd } : undefined}

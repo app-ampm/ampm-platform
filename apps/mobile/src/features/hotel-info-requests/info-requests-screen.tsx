@@ -98,7 +98,7 @@ function RequestsBody({ requests, filtered, onOpen, onClearFilters }: BodyProps)
   if (filtered) {
     return (
       <EmptyState
-        icon="filter"
+        reason="noMatch"
         title="No requests match these filters"
         action={{ label: "Show every request", onPress: onClearFilters }}
         testID="requests-empty-filtered"
@@ -107,7 +107,6 @@ function RequestsBody({ requests, filtered, onOpen, onClearFilters }: BodyProps)
   }
   return (
     <EmptyState
-      icon="inbox"
       title="No information requests yet"
       description="Send one from a hotel's record, or invite a new hotel from the catalogue."
       testID="requests-empty"

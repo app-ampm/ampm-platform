@@ -35,7 +35,7 @@ export function WeddingSummary({ className }: { readonly className?: string | un
           <Text tone="muted">{`We'll reach you by ${REACH[details.contactPreference]}`}</Text>
         ) : null}
         <Link
-          href="/portal/wedding"
+          href="/portal/wedding/details"
           variant="standalone"
           textVariant="label"
           accessibilityLabel="Change your wedding details"

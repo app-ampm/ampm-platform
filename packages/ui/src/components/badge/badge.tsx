@@ -3,7 +3,7 @@ import { View, type ViewProps } from "react-native";
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
 import { Text } from "../text";
-import { badgeLabelStyles, badgeStyles, type BadgeTone } from "./badge.styles";
+import { badgeLabelStyles, badgeStyles, type BadgeSize, type BadgeTone } from "./badge.styles";
 
 export interface BadgeProps extends Omit<ViewProps, "children"> {
   /** The number to show. Nothing renders for 0 (or less) unless `label` is given. */
@@ -12,6 +12,8 @@ export interface BadgeProps extends Omit<ViewProps, "children"> {
   readonly label?: string | undefined;
   /** Gold for needs-you counts (the default); `active` on the menu item that is open; peacock for a highlight. */
   readonly tone?: BadgeTone | undefined;
+  /** `md` in the menu and beside a card's title. */
+  readonly size?: BadgeSize | undefined;
   /** Counts above it show as "99+" and are read as "More than 99". Defaults to 99. */
   readonly max?: number | undefined;
   /** What screen readers say; defaults to the number, or "More than 99" when capped. */
@@ -54,6 +56,7 @@ export function Badge({
   count,
   label,
   tone = "brand",
+  size = "sm",
   max = 99,
   accessibilityLabel,
   className,
@@ -69,7 +72,7 @@ export function Badge({
       accessible
       accessibilityRole="text"
       accessibilityLabel={spoken}
-      className={cn(badgeStyles({ tone }), className)}
+      className={cn(badgeStyles({ tone, size }), className)}
       testID={testID}
       {...rest}
     >
@@ -78,7 +81,7 @@ export function Badge({
         variant="data"
         tone="inherit"
         numberOfLines={1}
-        className={badgeLabelStyles({ tone })}
+        className={badgeLabelStyles({ tone, size })}
         {...(hasSpokenForm ? { "aria-hidden": true } : {})}
       >
         {content.shown}

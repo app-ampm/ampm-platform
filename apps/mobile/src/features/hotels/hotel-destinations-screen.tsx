@@ -73,7 +73,6 @@ function DestinationList({ onOpen }: { readonly onOpen: (item: DestinationBrowse
   if (items.length === 0)
     return (
       <EmptyState
-        icon="map-pin"
         title="No destinations yet"
         description="Destinations appear here once hotels are added to them."
         announce

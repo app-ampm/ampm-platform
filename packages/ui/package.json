@@ -12,7 +12,8 @@
     "./styles": {
       "types": "./src/styles.ts",
       "default": "./src/styles.ts"
-    }
+    },
+    "./art/*": "./assets/art/*"
   },
   "scripts": {
     "lint": "eslint . && node ../config/tailwind/class-audit.mjs native src",

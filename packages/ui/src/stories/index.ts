@@ -1,3 +1,5 @@
+import { stories as archImage } from "../components/arch-image/arch-image.stories";
+import { stories as artwork } from "../components/artwork/artwork.stories";
 import { stories as avatar } from "../components/avatar/avatar.stories";
 import { stories as badge } from "../components/badge/badge.stories";
 import { stories as button } from "../components/button/button.stories";
@@ -9,8 +11,9 @@ import { stories as confirmSheet } from "../components/confirm-sheet/confirm-she
 import { stories as dataTable } from "../components/data-table/data-table.stories";
 import { stories as dateRangeField } from "../components/date-range-field/date-range-field.stories";
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
+import { stories as functionMark } from "../components/function-mark/function-mark.stories";
+import { stories as garland } from "../components/garland/garland.stories";
 import { stories as glass } from "../components/glass-panel/glass-panel.stories";
-import { stories as glowBackdrop } from "../components/glow-backdrop/glow-backdrop.stories";
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
 import { stories as video } from "../components/video/video.stories";
@@ -77,11 +80,15 @@ export const allStories: readonly StoryModule[] = [
   stat,
   avatar,
   progressBar,
+  garland,
   stepper,
   callout,
   offlineBanner,
   moneyText,
+  artwork,
   photoPlaceholder,
+  archImage,
+  functionMark,
   image,
   video,
   skeleton,
@@ -96,7 +103,6 @@ export const allStories: readonly StoryModule[] = [
   signInLayout,
   tabBar,
   navRail,
-  glowBackdrop,
 ];
 
 export { defineStories } from "./define";

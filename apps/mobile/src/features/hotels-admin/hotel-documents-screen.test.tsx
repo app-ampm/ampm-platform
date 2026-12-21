@@ -1,5 +1,7 @@
 import { Linking } from "react-native";
 
+import { uiCopy } from "@ampm/ui";
+
 import { jsonResponse, offlineFetch, pendingFetch } from "../../test/api";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { HotelDocumentsScreen } from "./hotel-documents-screen";
@@ -58,7 +60,7 @@ describe("HotelDocumentsScreen: states", () => {
 
   it("says it is offline, with a retry, when the API cannot be reached", async () => {
     await untilSettled(await renderTab(offlineFetch));
-    expect(screen.getByText("You are offline")).toBeOnTheScreen();
+    expect(screen.getByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 
   // Denial equals absence: a role without the read key gets the same 404 as a removed hotel.

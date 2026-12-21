@@ -6,6 +6,7 @@ import { Text } from "../text";
 import {
   navRailCollapsedBadgeStyles,
   navRailItemStyles,
+  navRailPageStyles,
   navRailToggleStyles,
 } from "./nav-rail.styles";
 
@@ -17,8 +18,18 @@ export interface NavRailItem {
   readonly icon: IconName;
   /** A needs-you count in a gold Badge ("Approvals 2"); keep gold for what needs the person. */
   readonly badge?: number | undefined;
-  /** A quiet total at the end of the row, as the T artboards draw it ("Hotels 200"); hidden when collapsed. */
+  /** A quiet total at the end of the row ("Hotels 200"); hidden when collapsed. */
   readonly count?: number | undefined;
+  /** The area's own pages, listed under it while it is open and the menu is wide. */
+  readonly pages?: ReadonlyArray<NavRailPage> | undefined;
+  /** A line above this area: what waits on AMPM comes first, the rest after it. */
+  readonly startsGroup?: boolean | undefined;
+}
+
+export interface NavRailPage {
+  /** Handed back to `onSelectPage`. */
+  readonly key: string;
+  readonly label: string;
 }
 
 export interface NavRailEntryProps {
@@ -35,7 +46,15 @@ function hasBadge(item: NavRailItem): boolean {
 }
 
 /** The Badge for the eye only: the item's spoken label already says the count. */
-function DrawnBadge({ count, className }: { count: number | undefined; className: string }) {
+function DrawnBadge({
+  count,
+  active,
+  className,
+}: {
+  count: number | undefined;
+  active: boolean;
+  className: string;
+}) {
   return (
     <View
       className={className}
@@ -44,7 +63,7 @@ function DrawnBadge({ count, className }: { count: number | undefined; className
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Badge count={count} />
+      <Badge count={count} size="md" tone={active ? "active" : "brand"} />
     </View>
   );
 }
@@ -52,10 +71,10 @@ function DrawnBadge({ count, className }: { count: number | undefined; className
 function CollapsedIcon({ item, active }: { item: NavRailItem; active: boolean }) {
   return (
     <View className="relative">
-      <Icon name={item.icon} size="md" tone={active ? "onHighlight" : "body"} />
+      <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
       {/* Absolute: the count rides the icon's corner inside the 44 circle. */}
       {hasBadge(item) ? (
-        <DrawnBadge count={item.badge} className={navRailCollapsedBadgeStyles} />
+        <DrawnBadge count={item.badge} active={active} className={navRailCollapsedBadgeStyles} />
       ) : null}
     </View>
   );
@@ -64,21 +83,28 @@ function CollapsedIcon({ item, active }: { item: NavRailItem; active: boolean })
 function ExpandedContent({ item, active }: { item: NavRailItem; active: boolean }) {
   return (
     <>
-      <Icon name={item.icon} size="sm" tone={active ? "onHighlight" : "body"} />
+      <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
       <Text
-        variant="label"
-        tone={active ? "onHighlight" : "body"}
-        numberOfLines={1}
-        className="flex-1"
+        weight="bold"
+        tone={active ? "onHighlight" : "primary"}
+        numberOfLines={2}
+        className="flex-1 leading-5"
       >
         {item.label}
       </Text>
       {item.count !== undefined ? (
-        <Text variant="caption" tone={active ? "onHighlight" : "muted"} className="tabular-nums">
+        <Text
+          variant="data"
+          weight="semibold"
+          tone={active ? "onHighlight" : "muted"}
+          className="text-md"
+        >
           {String(item.count)}
         </Text>
       ) : null}
-      {hasBadge(item) ? <DrawnBadge count={item.badge} className="self-center" /> : null}
+      {hasBadge(item) ? (
+        <DrawnBadge count={item.badge} active={active} className="self-center" />
+      ) : null}
     </>
   );
 }
@@ -112,6 +138,37 @@ export function NavRailEntry({
       ) : (
         <ExpandedContent item={item} active={active} />
       )}
+    </Pressable>
+  );
+}
+
+export interface NavRailPageLinkProps {
+  readonly page: NavRailPage;
+  readonly active: boolean;
+  readonly onSelect: (key: string) => void;
+  readonly testID: string | undefined;
+}
+
+/** A page of the open area, under it: "Client accounts" under Leads and clients. */
+export function NavRailPageLink({ page, active, onSelect, testID }: NavRailPageLinkProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={page.label}
+      accessibilityState={{ selected: active }}
+      {...(active ? { "aria-current": "page" as const } : {})}
+      onPress={() => onSelect(page.key)}
+      className={navRailPageStyles}
+      testID={testID}
+    >
+      <Text
+        weight={active ? "extrabold" : "semibold"}
+        tone={active ? "primary" : "muted"}
+        numberOfLines={1}
+        className="flex-1 text-md"
+      >
+        {page.label}
+      </Text>
     </Pressable>
   );
 }

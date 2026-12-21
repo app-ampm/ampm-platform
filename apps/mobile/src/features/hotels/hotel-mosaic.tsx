@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { HotelDetailView, MediaGalleryItem } from "@ampm/core";
-import { Button, Columns, PhotoPlaceholder, Stack, type PhotoPlaceholderTone } from "@ampm/ui";
+import { Button, Columns, PhotoPlaceholder, sceneFor, Stack, type SceneName } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
@@ -19,17 +19,17 @@ export interface HotelMosaicProps {
 
 interface TileProps {
   readonly image: MediaGalleryItem | undefined;
-  /** The stand-in's bands when there is no picture: D6 alternates gold and peacock. */
-  readonly tone: PhotoPlaceholderTone;
+  /** The drawing when there is no picture. */
+  readonly scene: SceneName;
   /** Floats over the tile's foot: the "All N photos" pill. */
   readonly overlay?: ReactNode;
 }
 
 /**
- * A small tile: the picture, or the striped stand-in. The stand-ins are decoration (the hero already
+ * A small tile: the picture, or a drawing. The drawings are decoration (the hero already
  * names the hotel's photo for screen readers), so they stay out of the accessibility tree.
  */
-function SmallTile({ image, tone, overlay }: TileProps) {
+function SmallTile({ image, scene, overlay }: TileProps) {
   return (
     <View className="h-56 overflow-hidden rounded-lg border border-subtle">
       {image ? (
@@ -46,12 +46,7 @@ function SmallTile({ image, tone, overlay }: TileProps) {
           importantForAccessibility="no-hide-descendants"
           className="h-full w-full"
         >
-          <PhotoPlaceholder
-            label=""
-            tone={tone}
-            showLabel={false}
-            className="h-full w-full rounded-none"
-          />
+          <PhotoPlaceholder scene={scene} className="h-full w-full rounded-none" />
         </View>
       )}
       {/* Absolute: the pill sits on the last tile's foot, as D6 draws it. */}
@@ -74,8 +69,8 @@ function HeroTile({ hotel, onBack }: Pick<HotelMosaicProps, "hotel" | "onBack">)
         />
       ) : (
         <PhotoPlaceholder
-          label={`Hotel photo · ${hotel.destination.name}`}
-          showLabel={false}
+          scene={sceneFor(hotel.destination.name, hotel.id)}
+          place={hotel.destination.name}
           className="h-full w-full rounded-none"
         />
       )}
@@ -89,7 +84,7 @@ function HeroTile({ hotel, onBack }: Pick<HotelMosaicProps, "hotel" | "onBack">)
 
 /**
  * D6's photo mosaic across the page: the first picture in a 2fr tile two rows tall, the next four in
- * 1fr tiles beside it (column by column, as D6's grid flows them), 10 apart, with the striped stand-in
+ * 1fr tiles beside it (column by column, as D6's grid flows them), 10 apart, with a drawing
  * wherever the media library has no picture yet, and the photo and video count on the last tile.
  */
 export function HotelMosaic({ hotel, onBack, onShowAll }: HotelMosaicProps) {
@@ -104,12 +99,12 @@ export function HotelMosaic({ hotel, onBack, onShowAll }: HotelMosaicProps) {
     <Columns ratios={[2, 1, 1]} gap={2.5} testID="hotel-mosaic">
       <HeroTile hotel={hotel} onBack={onBack} />
       <Stack gap={2.5}>
-        <SmallTile image={images[1]} tone="peacock" />
-        <SmallTile image={images[3]} tone="gold" />
+        <SmallTile image={images[1]} scene="garden" />
+        <SmallTile image={images[3]} scene="thali" />
       </Stack>
       <Stack gap={2.5}>
-        <SmallTile image={images[2]} tone="gold" />
-        <SmallTile image={images[4]} tone="peacock" overlay={pill} />
+        <SmallTile image={images[2]} scene="wedding" />
+        <SmallTile image={images[4]} scene="sangeet" overlay={pill} />
       </Stack>
     </Columns>
   );

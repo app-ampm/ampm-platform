@@ -32,22 +32,12 @@ describe("Screen", () => {
     expect(screen.getByText("My selection")).toBeOnTheScreen();
     expect(className("screen")).toContain("bg-surface");
     expect(className("screen-content")).toEqual(
-      expect.arrayContaining(["px-4.5", "md:px-8", "lg:px-12", "pt-4", "pb-10", "gap-4"]),
+      expect.arrayContaining(["px-4.5", "md:px-8", "lg:px-10", "pt-4", "pb-10", "gap-4"]),
     );
     // The header is the column's first child, so it scrolls with the content.
     expect(screen.getByTestId("screen-content").children[0]).toBe(
       screen.getByText("Find your venue"),
     );
-  });
-
-  it("draws the glow orbs behind everything, or none", async () => {
-    const { rerender } = await renderWithProviders(<Screen testID="screen" />);
-    expect(className("screen-glow")).toEqual(expect.arrayContaining(["absolute", "inset-0"]));
-    expect(screen.getByTestId("screen").children[0]).toBe(
-      screen.getByTestId("screen-glow", { includeHiddenElements: true }),
-    );
-    await rerender(<Screen testID="screen" glow="none" />);
-    expect(screen.queryByTestId("screen-glow", { includeHiddenElements: true })).toBeNull();
   });
 
   it("scrolls by default and keeps button taps working under the keyboard", async () => {
@@ -101,11 +91,11 @@ describe("Screen", () => {
     expect(className("screen-content")).toContain("pb-10");
   });
 
-  it("floats the tab bar over the content and keeps room for it", async () => {
+  it("docks the tab bar over the content and keeps room for it", async () => {
     const tabs = [
-      { key: "home", label: "Home" },
-      { key: "more", label: "More" },
-    ];
+      { key: "home", label: "Home", icon: "home" },
+      { key: "more", label: "More", icon: "menu" },
+    ] as const;
     await renderWithProviders(
       <Screen
         testID="screen"
@@ -114,41 +104,37 @@ describe("Screen", () => {
         <Text>Updates</Text>
       </Screen>,
     );
-    // The real bar floats (absolute) over the stage; the content ends 112 (pb-28) above the edge:
-    // the 58 bar, its 26 from the bottom and air between them.
+    // The bar lies over the stage, which shows round its corners; the content ends 96 above the edge:
+    // the 72 bar and air above it.
     expect(screen.getByRole("tab", { name: "Home" })).toBeSelected();
     expect(className("tabs")).toContain("absolute");
-    expect(className("screen-content")).toContain("pb-28");
+    expect(className("screen-content")).toContain("pb-24");
     expect(className("screen-content")).not.toContain("pb-10");
-    expect(classes(screenContentStyles({ room: "tabBar" }))).toContain("pb-28");
+    expect(classes(screenContentStyles({ room: "tabBar" }))).toContain("pb-24");
     // From 768 the chrome draws the navigation instead of the bar: no room kept for it.
     expect(classes(screenContentStyles({ room: "tabBar" }))).toContain("md:pb-10");
   });
 
-  it("centres a reading column, and gives desktop pages the artboard frame", async () => {
+  it("centres a reading column, and gives desktop pages the boards' frame", async () => {
     expect(classes(screenContentStyles({ width: "content" }))).toEqual(
       expect.arrayContaining(["max-w-3xl", "self-center"]),
     );
-    // Under the portal's navigation (or none): the 1440 frame, 72 at the sides (32 for split).
-    expect(classes(screenContentStyles({ width: "wide", frame: "topNav" }))).toEqual(
-      expect.arrayContaining(["max-w-frame", "self-center", "md:px-8", "lg:px-18", "lg:pt-10"]),
-    );
-    expect(classes(screenContentStyles({ width: "split", frame: "topNav" }))).toEqual(
-      expect.arrayContaining(["max-w-frame", "self-center", "md:px-8", "lg:pt-6"]),
-    );
-    expect(classes(screenContentStyles({ width: "split", frame: "topNav" }))).not.toContain(
-      "lg:px-18",
-    );
-    expect(classes(screenContentStyles({ width: "wide" }))).toContain("lg:px-18");
-    // Beside the rail: the page fills the window, 18 from the rail and 30 at the right and the top.
+    // Under the portal's navigation (or none): the 1440 frame, 40 at the sides, lined up with the bar.
+    for (const width of ["wide", "split"] as const) {
+      expect(classes(screenContentStyles({ width, frame: "topNav" }))).toEqual(
+        expect.arrayContaining(["max-w-frame", "self-center", "md:px-8", "lg:px-10", "md:pt-2"]),
+      );
+    }
+    expect(classes(screenContentStyles({ width: "wide" }))).toContain("lg:px-10");
+    // Beside the menu: the page fills the window, 32 at the sides and 30 at the top.
     const besideRail = classes(screenContentStyles({ width: "wide", frame: "rail" }));
-    expect(besideRail).toEqual(expect.arrayContaining(["md:pl-4.5", "md:pr-7.5", "md:pt-7.5"]));
+    expect(besideRail).toEqual(expect.arrayContaining(["md:px-6", "lg:px-8", "md:pt-7.5"]));
     expect(besideRail).not.toContain("max-w-frame");
     expect(besideRail).not.toContain("self-center");
     expect(screenContentStyles({ width: "full" })).not.toContain("max-w");
     expect(classes(screenFooterContentStyles({ width: "content" }))).toContain("max-w-3xl");
     expect(classes(screenFooterContentStyles({ width: "wide", frame: "rail" }))).toEqual(
-      expect.arrayContaining(["md:pl-4.5", "md:pr-7.5"]),
+      expect.arrayContaining(["md:px-6", "lg:px-8"]),
     );
     await renderWithProviders(
       <Screen testID="screen" width="content" contentClassName="gap-6" className="pt-2" />,
@@ -165,7 +151,7 @@ describe("Screen", () => {
         <Screen testID="screen" width="wide" />
       </ScreenFrameProvider>,
     );
-    expect(className("screen-content")).toContain("md:pr-7.5");
+    expect(className("screen-content")).toContain("lg:px-8");
     expect(className("screen-content")).not.toContain("max-w-frame");
   });
 
