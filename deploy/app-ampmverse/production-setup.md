@@ -16,6 +16,8 @@ Production runs on the current VPS (31.97.62.74, Hostinger India, Mumbai), besid
 
 Both stacks sit behind Plesk: nginx terminates TLS, Apache applies each docroot's `.htaccess` (the reverse proxy, the security headers, the password curtain) and proxies to the loopback ports. Caddy does not run here. The production docroots use [`htaccess.production.example`](htaccess.production.example) and [`../site-ampmverse/htaccess.production.example`](../site-ampmverse/htaccess.production.example).
 
+Apache hands a static file over about 1 KB back to nginx, which serves it without the headers `.htaccess` sets (found 21 Dec 2026, D-258). Only a request that `.htaccess` rewrites keeps them, so the portal's file rewrites `/` to `index.html`; the scripts, styles and images still go out without them. `deploy-web.sh` warns when `/` answers without the policy.
+
 Box paths outside the source trees (none is served by a web root):
 
 | Path                             | Holds                                                                     | Owner                             |
