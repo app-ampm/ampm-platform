@@ -1,0 +1,231 @@
+# Phase 2 plan: planning a wedding end to end
+
+**Date:** 21 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** proposed
+
+Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
+
+| | |
+|---|---|
+| Modules | 7, built one after another |
+| Slices | 36, one pull request each |
+| New tables | 30 |
+| Screens | 39: 15 for the client, 24 for the team |
+| Flows | 3 (engagement), 4 (vendors), 5 (designs and invitations), 6 (client requests) |
+| Ends at | Gate G2: a sample wedding planned and approved end to end |
+
+The audit was taken on `main` at `111c7de5`. It read the design package, the code and the new Festival Night boards, and ran the real permission and status rules on wedding cases. No tests were run and production's data was not looked at.
+
+## 1. Where it stands
+
+**Already built and reused**
+
+- Wedding, function, approval, vendor, task and request statuses, and the client's access while a wedding is active, on hold, closed or archived (`packages/policy`).
+- Queries limited to the weddings a person is on (`recordScope`), and `project_members`.
+- Agreements for any AMPM service (D-240), payments, notices by app, email and push, the audit log, configuration.
+- Files with signed links and media with rights. Vendor, design and invitation files are already known owner types.
+- One comments table that already knows design, proposal, request and task threads.
+- The lead funnel and subscription reports, and the drag-and-drop leads board to turn into a shared part.
+
+**Not built:** the 30 tables, their API and all 39 screens.
+
+**What would go wrong if we only added tables and screens**
+
+| # | Found | Fixed in |
+|---|---|---|
+| 1 | A Project Manager cannot create a wedding or list their own. The rule grants "assigned" weddings only, and a new wedding or a list has no assignment. It also refuses them the hotel enquiries list today. | 1a |
+| 2 | A client who already has a login cannot be made a family representative (409). Most engaged clients will have one from hotel discovery. | 1d |
+| 3 | A second representative gets no client account, because the invite adds no account contact. | 1d |
+| 4 | On hold and closed change nothing for the client. | 1c |
+| 5 | An engaged client without a subscription sees no hotels, not even their wedding's. | 1e |
+| 6 | New chats never carry the wedding, so its Project Manager cannot see them. | 1h |
+| 7 | The seed and three e2e suites put people on weddings that do not exist. | 1a |
+| 8 | A task that has been started can only be cancelled, never completed or blocked. | 2c |
+| 9 | A support request can never be answered, a request sent back for clarification can never return to review, and none can reach "closed", which AMPM asked for (Q21). | 2d |
+| 10 | A client cannot choose a vendor from the options in one step, or turn one down after shortlisting it. | 4c |
+| 11 | Budget lines, contracts, invoices, payment milestones, vendor proposals, designs and invitations have statuses but no rules for who may move them. | 3 to 5 |
+
+Items 1 and 8 to 11 were confirmed with the generated rules themselves. Items 8 to 11 change `docs/permission-matrix.md` §7, so each goes in its slice with the regenerated matrix.
+
+## 2. The order, and why it differs from the build plan
+
+| # | Module | Slices | Tables | Screens |
+|---|---|---|---|---|
+| 1 | Weddings, people and functions | 9 | 6 | 10 |
+| 2 | Approvals, tasks and client requests | 5 | 5 | 7 |
+| 3 | Budget and finance | 6 | 7 | 6 |
+| 4 | Vendors | 6 | 8 | 8 |
+| 5 | Designs, invitations and files | 4 | 4 | 6 |
+| 6 | Calendar, reports and exports | 4 | 0 | 2 |
+| 7 | End to end and gate G2 | 2 | 0 | 0 |
+
+The build plan has approvals and tasks after budget and vendors. This plan moves them to second, for two reasons:
+
+- **Approvals.** Budget lines, vendor proposals, designs and invitations all lock when the family approves them. Built last, approvals would mean reopening each of those.
+- **Tasks.** A large change creates review tasks for the people it affects, and the dashboards count overdue ones.
+
+In the code, approvals and tasks become modules that sit below budget and vendors. `docs/architecture.md` §5 draws them above, so slice 2a corrects that diagram.
+
+## 3. The modules
+
+Every slice follows the house order: contract, permission, table, API, hook, screen, tests.
+
+### Module 1 · Weddings, people and functions
+
+*AMPM turns an account into a wedding and the family sees it.*
+Tables: `wedding_projects`, `project_hotels`, `external_venues`, `function_types`, `functions`, `function_programme_items`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **1a Foundation (API)** | Create, list, read and edit a wedding, with its code. Creating links the account's unlinked saved hotels, enquiries, agreements and booking milestones, and puts the lead on the team. Fixes 1 and 7. The off switch (§4). | AC-06.1, 06.3, 06.4 |
+| **1b Team screens** | Weddings area. TW-30 list, TW-31 create, TW-32 dashboard with the parts that exist. | AC-06.1 on screen |
+| **1c Status** | Start planning, hold with a reason, resume. The client's access follows at once. Notices. | Matrix §3, §7 |
+| **1d People** | TW-33: the team and the two representatives. Removing someone ends access on their next request. | AC-06.5 |
+| **1e Hotels and venues** | The wedding's hotels by role, venues outside hotels, hotel contacts for Hospitality on their own weddings. | AC-06.7 |
+| **1f Functions (API)** | Function types, functions, programme items. Cancelling keeps the record. | AC-07.3, 07.4, 07.5 |
+| **1g Function screens** | TW-34 list by day, TW-35 workspace. Creative edits only theme and dress code, Hospitality only logistics notes. | Matrix §5.6 |
+| **1h Client: the wedding** | My Wedding opens: CP-20 home, CP-21 overview and contacts. New chats carry the wedding. | CP-20, CP-21 |
+| **1i Client: functions** | CP-22, CP-23. The read-only sample wedding in the demo. | AC-03.5, Flow 3 |
+
+### Module 2 · Approvals, tasks and client requests
+
+*The three tools every later module uses.*
+Tables: `approvals`, `approval_decisions`, `tasks`, `task_dependencies`, `client_requests`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **2a Approvals (API)** | Ask for a decision on one exact version. Approve, ask for changes, or reject. A new version cancels the old approval. How many approvals each type needs is a setting. Staff may record a decision given on a call. The wedding's hotel proposals are the first type to use it. | AC-06.6, 09.3, 09.4, 29.1 |
+| **2b Approval screens** | The client's Approvals tab opens (CP-35, soonest answer first) with the shared approve panel and version timeline. TW-43 tracker with reminders. A wedding moves to pre-production once its key approvals are in. | CP-35, TW-43 |
+| **2c Tasks** | TW-70 board and list, TW-71 task. "Yours today" on the team home. Fix 8. The Tasks menu opens these instead of the field-notes trial. | Matrix §7, tasks |
+| **2d Client requests** | CP-36 and CP-37: ask a question, ask for a change, get help. Fix 9. | Flow 6 |
+| **2e Request queue** | TW-42 for the team. A chat message becomes a tracked request. Chat itself can never approve anything. | AC-37.2, 37.3 |
+
+### Module 3 · Budget and finance
+
+*Client amounts and AMPM's costs live side by side and never mix.*
+Tables: `budget_categories`, `budget_lines`, `cost_entries`, `contracts`, `payment_milestones`, `invoices`, `invoice_lines`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **3a Budget lines (API)** | Categories and lines. Three separate answers: client, team, finance. An approved amount is locked; only Finance may override it, and that is audited. | AC-07.2, 36.1, 36.2 |
+| **3b Budget workbook** | TW-36 grid with AMPM's costs in a marked band, TW-37 one line with its history. Lines can be filled from an accepted hotel proposal. | TW-36, TW-37 |
+| **3c Contracts and costs** | Contracts with clients, vendors and hotels; cost entries. Replaces the interim contract file on a booking milestone. | Flow 2's confirmed step |
+| **3d Milestones and invoices** | TW-81, TW-82. Finance records an invoice made in AMPM's accounts software, attaches its PDF and records bank transfers against milestones. Reminders and overdue. | AC-36.6 |
+| **3e Client budget** | CP-24 and CP-25, showing only what the visibility setting allows. Bank-transfer details, no online payment. Statement download. | AC-06.2, 36.1 |
+| **3f Large changes** | A change above the thresholds, or a new date or venue, flags the wedding and creates a review task for each person it affects. | AC-25.2, 29.2 |
+
+### Module 4 · Vendors
+
+*AMPM presents options, the family chooses, and the choice becomes a contract.*
+Tables: `vendor_categories`, `vendors`, `vendor_category_links`, `vendor_availability`, `vendor_assignments`, `vendor_quotes`, `vendor_proposals`, `vendor_deliverables`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **4a Vendor master (API)** | Vendors, categories, availability. Contacts, rating, notes and bank details each behind their own permission. | AC-08.5 |
+| **4b Vendor screens** | TW-60 list with bulk status, TW-61 profile with portfolio, and "see what the client sees". | AC-23.3 |
+| **4c Options** | TW-38: present vendors per function. A booked vendor warns the team but does not block. No minimum or maximum number of options. Fix 10. | AC-08.1 to 08.4 |
+| **4d Quotes and proposals** | TW-62 raw quotes, TW-39 versioned proposals. The family's approval locks the version and fills the budget line. | AC-07.1, 09.2 |
+| **4e Client: vendors** | CP-26 options with prices, CP-27 proposal. Never a quote, a margin or a phone number. | AC-08.1, 08.2, 08.5 |
+| **4f Contracts and delivery** | TW-63: contract, deliverables, completion, payments to vendors. Sharing a vendor's contact is a choice AMPM makes per case. | Matrix §7, vendors |
+
+### Module 5 · Designs, invitations and files
+
+*Creative work in versions that never change once shared.*
+Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **5a Design studio (team)** | TW-40: items, versions, internal review, share. | AC-09.1 |
+| **5b Design studio (client)** | CP-28 and CP-29 with comments pinned to the picture. | AC-09.5 |
+| **5c Invitations** | TW-41 editor and CP-30 approval. Sending to guests is Phase 3. | AC-09.7 |
+| **5d Files and schedules** | CP-38: shared files, and each function's programme as a PDF and a calendar file. | AC-20.5 |
+
+### Module 6 · Calendar, reports and exports
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **6a What is late** | Overdue tasks, unpaid milestones and unconfirmed vendors on the team home and the wedding dashboard, each only for roles that may see it. | AC-29.4 |
+| **6b Calendar** | TW-02 month and week, plus a personal feed for the phone's calendar with titles and times only. | TW-02 |
+| **6c Reports and exports** | TW-83: wedding progress, approvals, budget, margin, vendors, hotel requests, beside the two reports that exist. One export path that strips what a role may not take and records who took it. | AC-12.6, 30.1, 30.2 |
+| **6d Accounting export** | Invoices, payments and costs as a spreadsheet file for AMPM's accountant. | Architecture §10 |
+
+### Module 7 · End to end and gate G2
+
+| Slice | Delivers | Proves |
+|---|---|---|
+| **7a Walk-through** | Flows 3 to 6 on phone, tablet and web, with fixes. The sample wedding filled in completely. | AC-31.1, 32.1 (engaged rows) |
+| **7b Gate G2** | Load test with 100 staff on 40 weddings, the G2 test pack, a short guide for AMPM's team. Runs in the testing phase before launch (D-204). | AC-34.3, AMPM's scenarios 8, 9, 10, 17 |
+
+**Not in Phase 2:** guests, RSVP and sending invitations, menus, rooms and travel (Phase 3); run of show, readiness, incidents, artists, closing and final accounts (Phase 4). Online milestone payments and GST invoices are out of the first release (Q10, Q16). The build plan lists AC-36.5 under G2, but it tests final accounts, so it moves to G4.
+
+## 4. Running beside the discovery launch
+
+- **Off in production until you turn it on.** Deploys ship from `main`, so wedding code reaches production with the next discovery fix. A switch, off by default as the hotel form's is, hides the wedding areas and answers 404 on their routes. With it off no wedding can exist, so nothing changes for clients.
+- **Migrations only add.** Before the first deployment that carries 1a, count production's rows whose `project_id` matches no wedding. One such row would stop the deployment.
+- **Launch work comes first.** A discovery fix interrupts a wedding slice, never the other way round.
+
+**The redesign.** Festival Night, in progress in another session, has a board for 38 of these 39 screens (all but CP-28). The current Peacock Night design covers far fewer. So:
+
+1. Build 1a first: it has no screens.
+2. Merge the redesign's steps 1 to 3 (colours, shared parts, navigation) before 1b. They wait for AMPM's yes.
+3. If that yes is late, API slices 1c and 1f can go ahead without screens.
+
+## 5. How long
+
+From 16 to 21 December, 44 pull requests merged in under five days. At that pace 36 slices take four to five days of building. These slices carry more new screens, so plan on **about a week and a half, with reviews and answers**. The build plan's own size for Phase 2 is 102 developer-days.
+
+Natural points to stop and look:
+
+| After | You can show AMPM |
+|---|---|
+| Module 1 | A wedding with its functions, seen by the family |
+| Module 3 | The family approving a budget |
+| Module 4 | Vendor options, a choice and a contract |
+| Module 5 | Designs and invitations approved |
+
+## 6. Gaps in the design, and the answer this plan takes
+
+Each becomes a decision record in its slice, with `docs/data-model.md` or the matrix updated in the same pull request.
+
+| Slice | Gap | Proposed answer |
+|---|---|---|
+| 1a | "Assigned" cannot cover a new wedding or a list | The route says which it is. Whoever creates a wedding joins its team; lists return only the person's own weddings. |
+| 1a | The code: the specification says `AMPM-2026-001`, both designs show `AMPM-UDR-0217` | Follow the specification, with the year it was created, so a new date never changes the code. |
+| 1a | A second wedding on one account | The create screen lists the account's unlinked records, ticked, and links only those left ticked. |
+| 1c | Nothing remembers the status before a hold; the hold reason is internal but the client sees one | Add the earlier status, and a separate optional message to the client. |
+| 1c | One client on two weddings with different statuses | Menus follow the more open one; each wedding's pages check that wedding. |
+| 1f | No cancelled date, no field for logistics notes | Add both. Logistics notes are internal. |
+| 2a | A decision recorded for the client: the test demands a document, AMPM said a note or a document (Q5) | Follow AMPM; change the test. |
+| 2a | The boards show "answer by" dates; there is no field | Add a due date to approvals, and remind before it. |
+| 3a | Amounts carry their own currency | One currency per wedding. |
+| 3d | AMPM does not issue GST invoices from the platform (Q16) | The platform records an invoice and holds its PDF; it never makes one. |
+| 3e | The board has an "I've paid" button | It tells Finance. Only Finance records the payment. |
+| 4d | A proposal approved with no budget line | Approving creates the line. |
+| 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
+
+## 7. What is needed from you and AMPM
+
+**Nothing blocks building.** Each open AMPM answer is a setting with a default, so a late answer changes a value, not code.
+
+| Question for AMPM | Default until answered | First used |
+|---|---|---|
+| R5: a separate login for each representative | Yes | 1d |
+| R6: does one approval settle it, or both? | One, for everything | 2a |
+| R7: which amounts does the family see? | Planned and approved amounts, invoices and payment status; not actual spend | 3e |
+| R9: which staff see AMPM's costs? | As the permission matrix has it | 3a |
+| R18: how big a change needs review? | 10% on a line, 5% of the total, any new date or venue; above 15% of the total, senior management too | 3f |
+| Which accounting software? | A plain spreadsheet file | 6d |
+
+**AMPM's material, by module:** budget categories (3), vendor categories and sample vendors with portfolios (4), first designs (5), the pilot wedding (7). Synthetic data stands in until then.
+
+**From you**
+
+1. The order in section 2. *Default: as written.*
+2. Wedding tools off in production until you turn them on. *Default: yes.*
+3. One new code library to make PDFs, for the budget statement (3e) and programmes (5d). The repository has none. *I will bring two options at 3e.*
+
+## 8. Done means
+
+- Flows 3 to 6 run from an accepted agreement to an approved plan, on phone, tablet and web.
+- Every acceptance case named above passes as an automated test. AC-06.1's checklists wait for their Phase 4 tables, and AC-06.2 is rewritten for the two equal representatives (Q5).
+- No cost, margin, quote, vendor contact or internal note appears in any client response, proven on the responses themselves.
+- `pnpm check`, the API e2e suite and the generated authorisation suite are green on every slice.
