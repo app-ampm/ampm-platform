@@ -202,7 +202,8 @@ TABLES["leads"] = T(
 TABLES["lead_activities"] = T(
     "Lead", "SM; SA", required=["lead_id", "activity_type", "occurred_at", "user_id"], assumptions="AM-15",
     occurred_at=F(editor="SM; SA", required="At creation"),
-    next_follow_up_at=F(editor="SM; SA", automation="Reminder to the lead owner at that time"),
+    next_follow_up_at=F(editor="SM; SA", automation="Reminder to the lead owner at that time; cleared when a later activity answers it (D-268)"),
+    follow_up_reminded_at=F(editor=SYS, visibility="INTERNAL", required="System", automation="Set when the reminder is sent (D-268)"),
     questionnaire_json=F(required="When activity_type is questionnaire"),
     user_id=F(editor="SYS (acting user)", required="System"),
 )

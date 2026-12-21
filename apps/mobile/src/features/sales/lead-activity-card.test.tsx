@@ -28,6 +28,22 @@ describe("LeadActivityCard (Admin-Lead)", () => {
     expect(screen.getByText("1 Nov")).toBeOnTheScreen();
   });
 
+  it.each([
+    ["2026-12-24T06:30:00.000Z", "24 Dec, Call Rohit, Planned next"],
+    ["2026-12-19T06:30:00.000Z", "19 Dec, Call Rohit, Due. Add a note once you’ve spoken."],
+  ])("puts the call planned for %s on top", async (nextFollowUpAt, line) => {
+    const api = routedFetch({ [PATH]: () => ok({ items: [] }) });
+    await renderWithApi(card(leadFixture({ nextFollowUpAt })), api);
+    expect(await screen.findByLabelText(line)).toBeOnTheScreen();
+  });
+
+  it("plans nothing once the lead has left the pipeline", async () => {
+    const closed = leadFixture({ status: "closed", nextFollowUpAt: "2026-12-24T06:30:00.000Z" });
+    await renderWithApi(card(closed), routedFetch({ [PATH]: () => ok({ items: [] }) }));
+    expect(await screen.findByText("Came to us through Instagram")).toBeOnTheScreen();
+    expect(screen.queryByText("Call Rohit")).toBeNull();
+  });
+
   it("points a round of answers to their own card", async () => {
     const answers = activityFixture({ activityType: "questionnaire", summary: null });
     await renderWithApi(card(), routedFetch({ [PATH]: () => ok({ items: [answers] }) }));

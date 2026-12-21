@@ -90,6 +90,18 @@ describe("submitStep", () => {
     }
   });
 
+  it("asks for a wedding day from today on, beside whatever else is wrong", () => {
+    const step = submitStep({ ...valid, name: "", tentativeDateFrom: "2020-02-12" }, TOKEN);
+    expect(step).toEqual({
+      kind: "invalid",
+      errors: {
+        name: "Enter your name",
+        tentativeDateFrom: "This day has passed. Choose today or a later day.",
+      },
+    });
+    expect(submitStep({ ...valid, tentativeDateFrom: "2099-02-12" }, TOKEN).kind).toBe("send");
+  });
+
   it("waits, sending nothing, while the bot check has no token", () => {
     expect(submitStep(valid, null)).toEqual({ kind: "wait" });
   });

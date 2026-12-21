@@ -999,14 +999,16 @@ model Lead {
 /// The append log of every touch on a lead (calls, emails, demos, a questionnaire) and the next
 /// follow-up time; `next_follow_up_at` drives the reminder job (reuses the job_runs model, D-047).
 model LeadActivity {
-  id                String           @id @default(uuid(7)) @db.Uuid
-  leadId            String           @map("lead_id") @db.Uuid
-  activityType      LeadActivityType @map("activity_type")
-  occurredAt        DateTime         @map("occurred_at") @db.Timestamptz(6)
-  userId            String           @map("user_id") @db.Uuid
-  summary           String?          @db.Text
-  questionnaireJson Json?            @map("questionnaire_json")
-  nextFollowUpAt    DateTime?        @map("next_follow_up_at") @db.Timestamptz(6)
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  leadId             String           @map("lead_id") @db.Uuid
+  activityType       LeadActivityType @map("activity_type")
+  occurredAt         DateTime         @map("occurred_at") @db.Timestamptz(6)
+  userId             String           @map("user_id") @db.Uuid
+  summary            String?          @db.Text
+  questionnaireJson  Json?            @map("questionnaire_json")
+  nextFollowUpAt     DateTime?        @map("next_follow_up_at") @db.Timestamptz(6)
+  /// When the owner was reminded of the call, so it is sent once (D-268).
+  followUpRemindedAt DateTime?        @map("follow_up_reminded_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid

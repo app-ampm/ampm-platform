@@ -191,6 +191,27 @@ export function hasDayPassed(day: string, now: Date): boolean {
   return day < indiaDay(now);
 }
 
+/** The rough wedding dates a form asks for; either may be missing. */
+export interface WeddingDates {
+  readonly tentativeDateFrom?: string | null | undefined;
+  readonly tentativeDateTo?: string | null | undefined;
+}
+
+/**
+ * Which of the wedding dates given has already passed in India (D-268), the first of them if both have:
+ * a wedding still to plan is today or later. Null while neither has.
+ *
+ *   passedWeddingDate({ tentativeDateFrom: "2026-02-12" }, new Date()) // "tentativeDateFrom"
+ */
+export function passedWeddingDate(
+  { tentativeDateFrom, tentativeDateTo }: WeddingDates,
+  now: Date,
+): keyof WeddingDates | null {
+  if (tentativeDateFrom && hasDayPassed(tentativeDateFrom, now)) return "tentativeDateFrom";
+  if (tentativeDateTo && hasDayPassed(tentativeDateTo, now)) return "tentativeDateTo";
+  return null;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**

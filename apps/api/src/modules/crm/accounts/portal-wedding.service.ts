@@ -6,8 +6,17 @@ import { PrismaService } from "../../../db/prisma.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { beforeImage } from "./account-patches.js";
+import { assertWeddingAhead } from "../wedding-dates.js";
 import { PortalWeddingRepository } from "./portal-wedding.repository.js";
 import { toWeddingPatch, toWeddingView } from "./portal-wedding.view.js";
+
+/** Dates left as they were may have passed since: only the ones a client enters now are held to it. */
+function areDatesNew(request: WeddingDetailsRequest, held: WeddingDetailsView): boolean {
+  return (
+    request.tentativeDateFrom !== held.tentativeDateFrom ||
+    request.tentativeDateTo !== held.tentativeDateTo
+  );
+}
 
 /**
  * The "Your wedding" step (CP-11, Q2, D-218): a client reads and confirms the wedding details on their
@@ -30,6 +39,7 @@ export class PortalWeddingService {
 
   async confirm(principal: Principal, request: WeddingDetailsRequest): Promise<WeddingDetailsView> {
     const { accountId, userId, found } = await this.own(principal);
+    if (areDatesNew(request, toWeddingView(found.row, found.lead))) assertWeddingAhead(request);
     const patch = toWeddingPatch(found.row, request, new Date());
     await this.prisma.$transaction(async (tx) => {
       await this.wedding.save(accountId, patch, userId, tx);

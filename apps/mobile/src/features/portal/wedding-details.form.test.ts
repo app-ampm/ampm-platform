@@ -60,4 +60,13 @@ describe("the Your wedding form (D-218)", () => {
       dateTo: "The last date is before the first.",
     });
   });
+
+  it("takes a day from today on, and leaves alone the dates it already held (D-268)", () => {
+    const past = { ...DRAFT, dateFrom: "2020-02-12", dateTo: "2020-02-14" };
+    expect(weddingErrors(past)).toEqual({
+      dateFrom: "This day has passed. Enter today or a later day.",
+    });
+    expect(weddingErrors(past, past)).toEqual({});
+    expect(weddingErrors({ ...past, dateTo: "2020-02-15" }, past).dateFrom).toBeTruthy();
+  });
 });

@@ -15,7 +15,8 @@ export const leadFollowUpReminderJob = defineJob("crm.lead.follow_up_reminder", 
 /**
  * Sends an in-app reminder to a lead's owner when a logged follow-up falls due. Registered on boot;
  * scheduled every fifteen minutes in the worker only (inline in dev/tests, run on demand). Claiming
- * each reminder clears its `next_follow_up_at`, so a rerun — or a second worker — sends nothing (AC-01.5).
+ * each reminder records when it was sent, so a rerun, or a second worker, sends nothing (AC-01.5); the
+ * planned call stays on the lead until someone logs how it went (D-268).
  */
 @Injectable()
 export class LeadReminderService implements OnModuleInit {
@@ -39,8 +40,7 @@ export class LeadReminderService implements OnModuleInit {
 
   /**
    * Notifies each owner whose follow-up is due at `now`, and records the sweep on a `job_runs` row
-   * (C5, D-057, api.md). Each reminder is queued first and only then claimed (its `next_follow_up_at`
-   * cleared): a queue failure leaves the reminder due for the next sweep rather than losing it, and one
+   * (C5, D-057, api.md). Each reminder is queued first and only then claimed (marked as sent): a queue failure leaves the reminder due for the next sweep rather than losing it, and one
    * failed reminder does not abort the rest. Returns how many reminders were sent.
    */
   async runDue(now: Date = new Date()): Promise<number> {
@@ -79,7 +79,7 @@ export class LeadReminderService implements OnModuleInit {
   }
 
   /**
-   * Queues one owner's in-app reminder, then claims it (clears `next_follow_up_at`). Queue first so a
+   * Queues one owner's in-app reminder, then claims it (marks it as sent). Queue first so a
    * failure throws before the claim and the reminder stays due for the next sweep rather than being lost.
    */
   private async sendReminder(reminder: DueReminder, now: Date): Promise<void> {

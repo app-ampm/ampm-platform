@@ -176,7 +176,11 @@ export function Sheet({
       statusBarTranslucent
       testID={testID}
     >
-      <View className={cn("flex-1", isDialog ? "items-center justify-center p-6" : "justify-end")}>
+      <View
+        className={cn("flex-1", isDialog ? "items-center justify-center p-6" : "justify-end")}
+        // While it slides away its buttons are still on screen: a second press must not send again.
+        pointerEvents={open ? "auto" : "none"}
+      >
         <SheetScrim onClose={onClose} label={closeLabel} testID={testID} />
         <SheetPanel {...content} {...{ isDialog, size, closeLabel, onClose, testID }} />
       </View>

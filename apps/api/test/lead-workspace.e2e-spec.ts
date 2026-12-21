@@ -74,26 +74,26 @@ describe("Lead workspace (e2e)", () => {
 
   it("filters by unassigned, destination and overlapping wedding dates", async () => {
     await createLead("Feb", {
-      tentativeDateFrom: "2027-02-10",
-      tentativeDateTo: "2027-02-12",
+      tentativeDateFrom: "2099-02-10",
+      tentativeDateTo: "2099-02-12",
       destinationId,
     });
     await createLead("Spans", {
-      tentativeDateFrom: "2027-01-28",
-      tentativeDateTo: "2027-02-02",
+      tentativeDateFrom: "2099-01-28",
+      tentativeDateTo: "2099-02-02",
       ownerUserId: salesUserId,
     });
-    await createLead("OneDay", { tentativeDateFrom: "2027-02-20" });
-    await createLead("April", { tentativeDateFrom: "2027-04-01", tentativeDateTo: "2027-04-03" });
+    await createLead("OneDay", { tentativeDateFrom: "2099-02-20" });
+    await createLead("April", { tentativeDateFrom: "2099-04-01", tentativeDateTo: "2099-04-03" });
     await createLead("NoDates");
 
-    expect(await listNames("weddingFrom=2027-02-01&weddingTo=2027-02-28")).toEqual([
+    expect(await listNames("weddingFrom=2099-02-01&weddingTo=2099-02-28")).toEqual([
       "Feb",
       "OneDay",
       "Spans",
     ]);
-    expect(await listNames("weddingFrom=2027-03-01")).toEqual(["April"]);
-    expect(await listNames("weddingTo=2027-01-31")).toEqual(["Spans"]);
+    expect(await listNames("weddingFrom=2099-03-01")).toEqual(["April"]);
+    expect(await listNames("weddingTo=2099-01-31")).toEqual(["Spans"]);
     expect(await listNames(`destinationId=${destinationId}`)).toEqual(["Feb"]);
     expect(await listNames("unassigned=true")).not.toContain("Spans");
     await http()
