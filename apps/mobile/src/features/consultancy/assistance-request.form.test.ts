@@ -14,8 +14,8 @@ import {
 
 const DRAFT = {
   ...EMPTY_REQUEST_DRAFT,
-  dateFrom: "2027-02-14",
-  dateTo: "2027-02-16",
+  dateFrom: "2099-02-14",
+  dateTo: "2099-02-16",
   guests: "120",
 };
 const STATE: AssistanceWizardState = {
@@ -51,7 +51,7 @@ describe("assistance request helpers", () => {
     expect(toAssistanceRequest(STATE, true)).toMatchObject({
       hotelIds: ["h1", "h2"],
       services: ["availability_check"],
-      details: { dateFrom: "2027-02-14", guestEstimate: 120, roomsRequired: null },
+      details: { dateFrom: "2099-02-14", guestEstimate: 120, roomsRequired: null },
       asDraft: true,
     });
     expect(toAssistanceRequest({ ...STATE, services: [] }, false)).toBeNull();

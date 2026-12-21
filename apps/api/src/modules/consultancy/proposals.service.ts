@@ -22,6 +22,7 @@ import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js"
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { moneyToDecimalString } from "../../common/money.js";
+import { assertOfferStands, assertValidUntilAhead } from "./day-checks.js";
 import {
   assertProposalChanged,
   buildLineWrites,
@@ -89,6 +90,7 @@ export class ProposalsService {
     request: HotelProposalCreateRequest,
   ): Promise<HotelProposalInternalView> {
     const enquiry = await this.requireEnquiryInScope(request.enquiryId, principal, access);
+    assertValidUntilAhead(request.validUntil);
     // One live version per enquiry: a second offer is a revision of the first, not a new proposal.
     if (await this.proposals.liveProposalExists(enquiry.id)) {
       throw errors.conflict(
@@ -123,6 +125,7 @@ export class ProposalsService {
         "Only a draft proposal can be edited; share creates a new version to change it",
       );
     }
+    assertValidUntilAhead(request.validUntil);
     const actorId = staffId(principal);
     await this.prisma.$transaction(async (tx) => {
       const lines = request.lines ? buildLineWrites(request.lines) : undefined;
@@ -152,6 +155,7 @@ export class ProposalsService {
     if (current.status !== "draft") {
       throw errors.conflict(`A ${current.status} proposal cannot be shared`);
     }
+    assertOfferStands(current.validUntil);
     const enquiry = await this.requireEnquiryInScope(current.enquiryId, principal, access);
     const actorId = staffId(principal);
     await this.prisma.$transaction(async (tx) => {

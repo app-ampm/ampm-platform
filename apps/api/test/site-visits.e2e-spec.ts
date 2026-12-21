@@ -110,7 +110,7 @@ describe("Site visits (e2e)", () => {
     const created = await http()
       .post("/consultancy/enquiries")
       .set("authorization", auth(token))
-      .send({ hotelId, dateFrom: "2027-02-14", dateTo: "2027-02-16", guestEstimate: 120 })
+      .send({ hotelId, dateFrom: "2099-02-14", dateTo: "2099-02-16", guestEstimate: 120 })
       .expect(201);
     const enquiryId = created.body.data.enquiry.id as string;
     await http()

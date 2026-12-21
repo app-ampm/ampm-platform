@@ -119,7 +119,7 @@ describe("Hotel assistance requests (e2e)", () => {
   const assistance = (hotelIds: string[], extra: Record<string, unknown> = {}) => ({
     hotelIds,
     services: ["availability_check", "negotiation"],
-    details: { dateFrom: "2027-02-14", dateTo: "2027-02-16", guestEstimate: 150 },
+    details: { dateFrom: "2099-02-14", dateTo: "2099-02-16", guestEstimate: 150 },
     ...extra,
   });
 
@@ -262,6 +262,18 @@ describe("Hotel assistance requests (e2e)", () => {
     await send(subject, assistance([first], { services: ["design"] }), 400);
     await send(subject, assistance([first, first]), 400);
     expect(await prisma.hotelEnquiry.count({ where: { accountId } })).toBe(0);
+  });
+
+  it("refuses a stay that has already begun, sent or kept a draft, from a client or a demo (D-264)", async () => {
+    const client = await provision("late");
+    const demo = await provision("late-demo", true);
+    const details = { dateFrom: "2020-02-14", dateTo: "2099-02-16", guestEstimate: 150 };
+    for (const extra of [{ details }, { details, asDraft: true }]) {
+      const refused = await send(client.subject, assistance(hotels.slice(0, 1), extra), 400);
+      expect(refused.body.error.details[0].path).toBe("details.dateFrom");
+    }
+    await send(demo.subject, assistance(hotels.slice(0, 1), { details }), 400);
+    expect(await prisma.hotelEnquiry.count({ where: { accountId: client.accountId } })).toBe(0);
   });
 
   it("routes a demo prospect's request to Sales, never an enquiry (P-7)", async () => {

@@ -9,7 +9,7 @@ const TAG = "E2E-ChatEnquiry";
 const PREFIX = "e2e-chatenquiry";
 const BASE = "/chat/conversations";
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ENQUIRY = { dateFrom: "2027-11-20", dateTo: "2027-11-22", guestEstimate: 250 };
+const ENQUIRY = { dateFrom: "2099-11-20", dateTo: "2099-11-22", guestEstimate: 250 };
 
 /**
  * Turn into a request (TW-98, W4 slice 4e, D-225): Sales raises a hotel-assistance enquiry from a
@@ -187,5 +187,8 @@ describe("Raising a hotel enquiry from live chat (e2e)", () => {
     await raise("local:sm", a.id, { messageId: staffMessage.id, enquiry }, 400);
     await raise("local:fa", a.id, { messageId: a.messageId, enquiry }, 403);
     await raise(clients.a.subject, a.id, { messageId: a.messageId, enquiry }, 404);
+    const gone = { ...enquiry, dateFrom: "2020-11-20", dateTo: "2020-11-22" };
+    const past = await raise("local:sm", a.id, { messageId: a.messageId, enquiry: gone }, 400);
+    expect(past.body.error.details[0].path).toBe("enquiry.dateFrom");
   });
 });

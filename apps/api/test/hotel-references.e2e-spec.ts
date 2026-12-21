@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { indiaDay } from "@ampm/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -133,6 +134,16 @@ describe("Hotel wedding references (e2e)", () => {
     const read = await http().get(`${base()}/${refId}`).set("Authorization", sa).expect(200);
     expect(read.body.data).toHaveProperty("consentDocumentId"); // staff see the governance fields
     expect(read.body.data).toHaveProperty("projectId");
+  });
+
+  it("refuses a past wedding in a year still to come, on create and update (D-264)", async () => {
+    const send = (method: "post" | "patch", path: string, eventYear: number) =>
+      http()[method](path).set("Authorization", sa).send({ eventYear });
+    const refused = await send("post", base(), 2099).expect(400);
+    expect(refused.body.error.details[0].path).toBe("eventYear");
+    const thisYear = Number(indiaDay(new Date()).slice(0, 4));
+    const ref = await send("post", base(), thisYear).expect(201);
+    await send("patch", `${base()}/${ref.body.data.id}`, 2099).expect(400);
   });
 
   it("refuses client visibility without recorded consent (GP-20 → 409), on create and update", async () => {

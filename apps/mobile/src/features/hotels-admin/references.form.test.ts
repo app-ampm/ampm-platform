@@ -32,6 +32,15 @@ describe("references.form", () => {
     expect(validateReference(draft()).eventYear).toBeUndefined();
   });
 
+  it("refuses a year still to come in India, and takes this one (D-264)", () => {
+    const newYearInIndia = new Date("2026-12-31T19:00:00.000Z"); // 2027 there, still 2026 in UTC
+    const error = (eventYear: string) =>
+      validateReference(draft({ eventYear }), newYearInIndia).eventYear;
+    expect(error("2027")).toBeUndefined();
+    expect(error("2028")).toBe("This year hasn't come yet. Enter this year or an earlier one.");
+    expect(error("2035")).toBeDefined();
+  });
+
   it("takes a blank or whole-number guest count and caps the description", () => {
     expect(validateReference(draft({ guestCount: "" })).guestCount).toBeUndefined();
     expect(validateReference(draft({ guestCount: "3.5" })).guestCount).toBe(

@@ -109,7 +109,7 @@ describe("ProposalsSection", () => {
     expect(within(form).getByText("Edit version 1")).toBeOnTheScreen();
     expect(within(form).getByTestId("proposal-client-total")).toHaveDisplayValue("1850000");
     expect(within(form).getByTestId("proposal-internal-total")).toHaveDisplayValue("1700000");
-    expect(within(form).getByTestId("proposal-valid-until")).toHaveDisplayValue("2027-01-31");
+    expect(within(form).getByTestId("proposal-valid-until")).toHaveDisplayValue("2099-01-31");
     expect(within(form).getByTestId("proposal-line-1-description")).toHaveDisplayValue(
       "Deluxe rooms, 3 nights",
     );
@@ -122,7 +122,7 @@ describe("ProposalsSection", () => {
     expect(screen.queryByTestId(`proposal-edit-form-${PROPOSAL_ID}`)).toBeNull();
     const patch = sent.find((request) => request.method === "PATCH");
     expect(patch?.body).toEqual({
-      validUntil: "2027-01-31",
+      validUntil: "2099-01-31",
       clientTotal: { minor: 190_000_000, currency: "INR" },
       internalTotal: { minor: 170_000_000, currency: "INR" },
       lines: [
@@ -193,6 +193,18 @@ describe("ProposalsSection", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Show 1 earlier version" }));
     expect(screen.getByTestId(`proposal-${PROPOSAL_ID}`)).toBeOnTheScreen();
     expect(screen.getByText("Replaced by a later version")).toBeOnTheScreen();
+  });
+
+  it("says why a draft with a passed last day can't be saved, until a later day is given (D-264)", async () => {
+    const hint = "The valid-until day has passed. Enter today or a later day, or leave it blank.";
+    await renderProposals(() => ok(pageOf([proposalFixture({ validUntil: "2020-01-31" })])));
+    await fireEvent.press(await screen.findByRole("button", { name: "Edit draft" }));
+    const save = () => screen.getByRole("button", { name: "Save changes" });
+    expect(screen.getByText(hint)).toBeOnTheScreen();
+    expect(save()).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("proposal-valid-until"), "2099-01-31");
+    expect(screen.queryByText(hint)).toBeNull();
+    expect(save()).toBeEnabled();
   });
 
   it("says what creates the first proposal and opens the form", async () => {

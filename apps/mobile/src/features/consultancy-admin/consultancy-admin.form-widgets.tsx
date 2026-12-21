@@ -14,7 +14,12 @@ import {
   type InputProps,
 } from "@ampm/ui";
 
-import { amountError, dateError, type ChoiceOption } from "./consultancy-admin.form";
+import {
+  amountError,
+  dateError,
+  upcomingDateError,
+  type ChoiceOption,
+} from "./consultancy-admin.form";
 import { useSectionCard } from "./use-section-card";
 
 /**
@@ -130,14 +135,26 @@ export function AmountInput({ field, required = false, value, ...input }: Checke
   );
 }
 
+interface DateInputProps extends CheckedInputProps {
+  /** The day has to be ahead: today in India or later (D-264). */
+  readonly upcoming?: boolean | undefined;
+}
+
 /** A date typed as YYYY-MM-DD (the kit has no date picker yet), checked as a real calendar date. */
-export function DateInput({ field, required = false, value, ...input }: CheckedInputProps) {
+export function DateInput({
+  field,
+  required = false,
+  value,
+  upcoming = false,
+  ...input
+}: DateInputProps) {
+  const check = upcoming ? upcomingDateError : dateError;
   return (
     <FormInput
       autoCapitalize="none"
       required={required}
       value={value}
-      error={dateError(value, field, required)}
+      error={check(value, field, required)}
       {...input}
     />
   );

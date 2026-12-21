@@ -155,7 +155,7 @@ describe("Service-agreement create: enquiry ownership (e2e)", () => {
     const enquiry = await http()
       .post("/consultancy/enquiries")
       .set("authorization", auth(bToken))
-      .send({ hotelId, dateFrom: "2027-03-10", dateTo: "2027-03-12", guestEstimate: 80 })
+      .send({ hotelId, dateFrom: "2099-03-10", dateTo: "2099-03-12", guestEstimate: 80 })
       .expect(201);
     const bEnquiryId = enquiry.body.data.enquiry.id as string;
     const smAuth = await sm();

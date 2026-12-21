@@ -127,8 +127,8 @@ describe("Hotel consultancy enquiries (e2e)", () => {
 
   const body = (targetHotelId: string = hotelId) => ({
     hotelId: targetHotelId,
-    dateFrom: "2027-02-14",
-    dateTo: "2027-02-16",
+    dateFrom: "2099-02-14",
+    dateTo: "2099-02-16",
     guestEstimate: 120,
     roomsRequired: 40,
     functionsSummary: "Sangeet and reception",

@@ -5,6 +5,7 @@ import { canTransition, decide } from "@ampm/policy";
 import { PrincipalService } from "../../policy/principal.service.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator, type SubmittedEnquiry } from "./enquiry-creator.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
 
@@ -19,6 +20,7 @@ export interface RaiseForClient {
   readonly summary: string;
   readonly requesterField: string;
   readonly hotelField: string;
+  readonly dateField: string;
 }
 
 /**
@@ -41,6 +43,7 @@ export class EnquiryRaise {
 
   async forClient(principal: Principal, raise: RaiseForClient): Promise<SubmittedEnquiry> {
     const actorId = this.authorise(principal, raise.projectId);
+    assertStayAhead(raise.request.dateFrom, raise.dateField);
     const reach = await this.requesterReach(raise);
     await this.hotels.requireHotelInReach(reach, raise.request.hotelId).catch((error: unknown) => {
       if (!(error instanceof AppError) || error.code !== "not_found") throw error;
