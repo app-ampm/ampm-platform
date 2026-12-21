@@ -34,7 +34,7 @@ test("HF-06: what is missing, then a submit with both declarations; HF-07: the s
   const asha = person("Asha Rao");
   await signIn(page, formLink.url, asha);
   await openReview(page);
-  const missing = page.getByRole("region", { name: "Needed before you submit" });
+  const missing = page.getByRole("region", { name: "4 things are missing" });
   for (const item of [
     "Property and location: Enter the hotel's name",
     "Property and location: Enter the city",
@@ -43,7 +43,7 @@ test("HF-06: what is missing, then a submit with both declarations; HF-07: the s
   ])
     await expect(missing.getByRole("link", { name: item })).toBeVisible();
   // Submit is never disabled for what is missing: pressed, it says what and goes to it.
-  await page.getByRole("button", { name: "Submit to AMPM" }).click();
+  await page.getByRole("button", { name: "Send to AMPM" }).click();
   await expect(page.getByText("Confirm that the information is correct")).toBeVisible();
   await expect(page.getByText("Answer Yes or No")).toBeVisible();
   await expect(page.getByLabel(ACCURACY_STATEMENT, { exact: false })).toBeFocused();
@@ -52,19 +52,17 @@ test("HF-06: what is missing, then a submit with both declarations; HF-07: the s
   await backToOverview(page);
   await answerWhatSubmitNeeds(page, asha);
   await openReview(page);
-  await expect(page.getByText("Everything needed to submit is answered.")).toBeVisible();
+  await expect(page.getByText("Everything we need is filled in")).toBeVisible();
   await expect(page.getByText("E2E Synthetic Lake Palace")).toBeVisible();
   await declare(page, "No");
   await submit(page);
 
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/status`);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your answers are with AMPM." }),
+    page.getByRole("heading", { level: 1, name: "Thank you, Asha. It’s with us." }),
   ).toBeVisible();
   await expect(page.getByText(/^HIR-\d{4}-\d{4,}$/)).toBeVisible();
-  await expect(
-    page.getByText(/^Submitted by Asha Rao on \d{1,2} \w{3} \d{4} at \d\d:\d\d\.$/),
-  ).toBeVisible();
+  await expect(page.getByText(/^Sent by Asha Rao today at \d\d:\d\d\.$/)).toBeVisible();
   await expect(page.getByText("E2E Synthetic Lake Palace")).toBeVisible();
   expect(await turnstileActions(page)).toContain("hf_submit");
   await expectAccessibleAtBothWidths(page);
@@ -93,7 +91,7 @@ test("HF-07: a correction, then Remove my details withdraws every consent and en
   await expect(page.getByText("37 of 2000 characters")).toBeVisible();
   await expect(page.getByText("Security check passed. You can send your message.")).toBeAttached();
   await page.getByRole("button", { name: "Send to AMPM" }).click();
-  await expect(page.getByText("Sent to AMPM's Hotel team.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sent to AMPM’s Hotel team.", { exact: false })).toBeVisible();
   await expect(page.locator("#hf-correction-notice")).toBeFocused();
   await expect(page.getByLabel("What should be corrected?")).toHaveValue("");
   expect(await turnstileActions(page)).toContain("hf_correction");
@@ -112,7 +110,7 @@ test("HF-07: a correction, then Remove my details withdraws every consent and en
   await page.getByRole("button", { name: "Yes, remove my details" }).click();
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your consent is withdrawn." }),
+    page.getByRole("heading", { level: 1, name: "Your consent is withdrawn" }),
   ).toBeVisible();
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/status`);
   // The page forgets the session once its sign-out has answered (401: the session had ended).
@@ -122,7 +120,7 @@ test("HF-07: a correction, then Remove my details withdraws every consent and en
   // Opened again, the link starts from the welcome: the person is no longer signed in.
   await page.reload();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel." }),
+    page.getByRole("heading", { level: 1, name: "Tell AMPM about your hotel" }),
   ).toBeVisible();
 });
 
@@ -177,6 +175,6 @@ test("HF-06: a colleague saving during the review is a 409 sectionsChanged, mark
   await submit(page);
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/status`);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Your answers are with AMPM." }),
+    page.getByRole("heading", { level: 1, name: "Thank you, Asha. It’s with us." }),
   ).toBeVisible();
 });

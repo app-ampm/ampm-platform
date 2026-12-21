@@ -113,7 +113,9 @@ describe("a section's page after a reload (d96b4e64)", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]?.bearer).toBe(SESSION);
     expect(sent[0]?.body).toMatchObject({ answers: { totalRooms: 41 }, expectedVersion: 2 });
-    const line = mounted.host.querySelector('p[role="status"][aria-live="polite"]')?.textContent;
+    const line = mounted.host.querySelector(
+      '#hf-save-line[role="status"][aria-live="polite"]',
+    )?.textContent;
     expect(line).toBe("Saved");
   });
 });

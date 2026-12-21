@@ -56,9 +56,7 @@ describe("HF-01, Welcome and privacy notice", () => {
   it("is step 1 of 3, under the page's one heading, with Start as its gold action", () => {
     const html = welcome();
     expect(html.match(/<h1 /g)).toHaveLength(1);
-    expect(html).toMatch(
-      /<h1 [^>]*>Tell AMPM about <span class="text-brand">your hotel\.<\/span><\/h1>/,
-    );
+    expect(html).toMatch(/<h1 [^>]*>Tell AMPM about your hotel<\/h1>/);
     expect(html).toContain("Step 1 of 3");
     expect(buttonsIn(html)).toEqual(["Start"]);
   });
@@ -115,7 +113,7 @@ describe("HF-01, Welcome and privacy notice", () => {
   it("tells a person who signed out, and asks whom to call while AMPM has set no contact", () => {
     const notice = { message: HOTEL_FORM_COPY.welcome.signedOut, retryAt: null, isReload: false };
     const html = welcome({ notice, helpContact: null });
-    expect(html).toMatch(/role="alert"[^>]*><p[^>]*>You&#x27;re signed out\./);
+    expect(html).toMatch(/role="alert"[^>]*><p[^>]*>You’re signed out\./);
     expect(html).toContain(`Need help? ${HOTEL_FORM_COPY.helpFallback}`);
   });
 });
@@ -146,6 +144,7 @@ describe("HF-02, Your details", () => {
     expect(html).toContain("<summary");
     expect(vi.mocked(useBotCheck)).toHaveBeenCalledWith(expect.any(String), {
       action: "hf_code",
+      theme: "light",
     });
     expect(html).toContain('<div id="hf-bot-check"');
   });

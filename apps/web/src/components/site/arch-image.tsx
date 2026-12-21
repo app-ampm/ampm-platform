@@ -7,11 +7,12 @@ import { art } from "./art";
 /** The edge's width: it runs up both sides and over the point, never along the floor. */
 const EDGE = 3;
 
-/** The edge round the arch: gold on midnight, pearl on a coloured band, ink on gold. */
+/** The edge round the arch: gold on midnight, pearl on a coloured band, ink on gold, peacock on paper. */
 const edgeStyles = {
   gold: "fill-brand",
   pearl: "fill-highlight-deep-ink",
   ink: "fill-brand-ink",
+  peacock: "fill-highlight-deep",
 } as const;
 
 export interface ArchImageProps {

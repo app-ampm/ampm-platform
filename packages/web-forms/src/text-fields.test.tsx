@@ -7,7 +7,7 @@ import { MobileField } from "./mobile-field";
 import { TextAreaField } from "./text-area-field";
 import { TextField } from "./text-field";
 
-/* The text fields (peacock-night.md §6, Input) as the server sends them: the label, the pill and the line under it. */
+/* The text fields (festival-night.md §5, Input) as the server sends them: the label, the pill and the line under it. */
 
 describe("field aria", () => {
   it("marks an invalid control and points it at its error", () => {

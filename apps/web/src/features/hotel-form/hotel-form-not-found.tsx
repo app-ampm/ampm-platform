@@ -1,8 +1,6 @@
 import { buttonLabelStyles, buttonStyles, cn, textStyles } from "@ampm/ui/styles";
 
-import { Eyebrow } from "@/components/site/eyebrow";
-import { GlassCard } from "@/components/site/glass-card";
-
+import { formCardStyles } from "./form-card.styles";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { HOTEL_FORM_ROUTES } from "./hotel-form-routes";
 
@@ -19,26 +17,25 @@ const COPY = HOTEL_FORM_COPY.notFound;
  */
 export function HotelFormNotFound() {
   return (
-    <GlassCard
-      as="section"
+    <section
       aria-labelledby="hf-not-found-heading"
-      padding="lg"
-      className="w-full max-w-xl gap-5 md:p-9"
+      className="flex w-full max-w-3xl flex-col gap-4.5 md:gap-5.5"
     >
-      <Eyebrow>{COPY.eyebrow}</Eyebrow>
       <h1
         id="hf-not-found-heading"
-        className={cn(textStyles({ variant: "title" }), "text-balance md:text-5xl")}
+        className={cn(textStyles({ variant: "title" }), "text-balance lg:text-5.5xl")}
       >
-        {COPY.title} <span className="text-brand">{COPY.emphasis}</span>
+        {COPY.title}
       </h1>
-      <p className={textStyles({ variant: "body", tone: "body" })}>{COPY.body}</p>
-      <a
-        href={HOTEL_FORM_ROUTES.overview}
-        className={buttonStyles({ variant: "primary", size: "lg", fullWidth: true })}
-      >
-        <span className={buttonLabelStyles({ variant: "primary", size: "lg" })}>{COPY.back}</span>
-      </a>
-    </GlassCard>
+      <div className={cn(formCardStyles, "gap-5")}>
+        <p className={textStyles({ variant: "body", tone: "body" })}>{COPY.body}</p>
+        <a
+          href={HOTEL_FORM_ROUTES.overview}
+          className={buttonStyles({ variant: "primary", size: "lg", fullWidth: true })}
+        >
+          <span className={buttonLabelStyles({ variant: "primary", size: "lg" })}>{COPY.back}</span>
+        </a>
+      </div>
+    </section>
   );
 }

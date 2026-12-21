@@ -5,7 +5,7 @@ import { ChoiceSegments } from "./choice-segments";
 import { markupOf, noop, tagsWith } from "./markup.test-utils";
 import { SelectField } from "./select-field";
 
-/* The fields that choose (peacock-night.md §6): pill choices, the checkbox and the select. */
+/* The fields that choose (festival-night.md §5): pill choices, the checkbox and the select. */
 
 describe("pill choices", () => {
   const options = [

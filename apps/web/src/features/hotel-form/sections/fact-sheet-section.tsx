@@ -5,6 +5,7 @@ import { FileSlot } from "../files/file-slot";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { textField } from "./bindings";
 import { factSheetId, type FactSheetFields } from "./fact-sheet.form";
+import { FieldCard } from "./field-card";
 import { withField } from "./field-values";
 import { FACT_SHEET_FIELDS_COPY as COPY } from "./section-fields-copy";
 import type { SectionEditor } from "./use-section-editor";
@@ -27,20 +28,26 @@ export function FactSheetSection({
 }) {
   return (
     <>
-      <TextField
-        label={COPY.factSheetAsOf}
-        help={COPY.factSheetAsOfHelp}
-        type="month"
-        {...textField(
-          editor,
-          factSheetId("factSheetAsOf"),
-          editor.fields.factSheetAsOf,
-          (fields, month) => withField(fields, "factSheetAsOf", month),
-        )}
-      />
-      <FileSlot site={site} draft={draft} place={{ slot: "fact_sheet", rowId: null }} />
-      <FileSlot site={site} draft={draft} place={{ slot: "floor_plan", rowId: null }} />
-      <FileSlot site={site} draft={draft} place={{ slot: "photo_property", rowId: null }} />
+      <FieldCard>
+        <TextField
+          label={COPY.factSheetAsOf}
+          help={COPY.factSheetAsOfHelp}
+          type="month"
+          {...textField(
+            editor,
+            factSheetId("factSheetAsOf"),
+            editor.fields.factSheetAsOf,
+            (fields, month) => withField(fields, "factSheetAsOf", month),
+          )}
+        />
+        <FileSlot site={site} draft={draft} place={{ slot: "fact_sheet", rowId: null }} />
+      </FieldCard>
+      <FieldCard>
+        <FileSlot site={site} draft={draft} place={{ slot: "floor_plan", rowId: null }} />
+      </FieldCard>
+      <FieldCard>
+        <FileSlot site={site} draft={draft} place={{ slot: "photo_property", rowId: null }} />
+      </FieldCard>
     </>
   );
 }

@@ -9,7 +9,7 @@ export type MobileFieldProps = Omit<
 >;
 
 /**
- * An Indian mobile number after a fixed "+91" (peacock-night.md §6, Input's prefix): the phone keypad,
+ * An Indian mobile number after a fixed "+91" (festival-night.md §5, Input's prefix): the phone keypad,
  * and the browser's autofill of the number without its country code. The form's schema reads what is
  * typed (`98765 43210`, `+91 98765 43210`, `098765 43210`) and refuses anything else.
  *

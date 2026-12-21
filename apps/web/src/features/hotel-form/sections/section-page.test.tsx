@@ -13,6 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EDITED_AT } from "../draft.test-fixtures";
 import type { IdentityStep } from "../flow";
 import { HotelFormSiteContext } from "../hotel-form-provider";
+import { momentOf } from "../hotel-form-time";
 import { AUTOSAVE_DELAY_MS } from "./section-autosave";
 import { HotelFormSectionPage } from "./section-page";
 import {
@@ -110,7 +111,7 @@ describe("autosave", () => {
     await openRooms();
     await type(TOTAL, "41");
     await advance(AUTOSAVE_DELAY_MS);
-    expect(saveLine()).toContain("trying again in 0:03");
+    expect(saveLine()).toContain("Trying again in 0:03");
     await advance(3_000);
     expect(api.save).toHaveBeenCalledTimes(2);
     expect(saveLine()).toBe("Saved");
@@ -177,7 +178,7 @@ describe("a locked request and an ended session", () => {
     await type(TOTAL, "41");
     await advance(AUTOSAVE_DELAY_MS);
     const alert = page.host.querySelector('[role="alert"]')?.textContent ?? "";
-    expect(alert).toContain("Ravi Kumar submitted the form on 26 Nov 2026");
+    expect(alert).toContain(`Ravi Kumar sent the form ${momentOf(EDITED_AT)}`);
     expect(alert).not.toContain("complete");
     const input = byId(TOTAL);
     if (!(input instanceof HTMLInputElement)) throw new Error("No total rooms input");
@@ -214,6 +215,6 @@ describe("a locked request and an ended session", () => {
     await type(TOTAL, "41");
     await advance(AUTOSAVE_DELAY_MS);
     expect(refusedSession()).toHaveBeenCalledTimes(1);
-    expect(saveLine()).toContain("enter a new code");
+    expect(saveLine()).toContain("Enter a new code");
   });
 });

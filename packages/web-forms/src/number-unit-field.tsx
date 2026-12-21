@@ -61,7 +61,7 @@ type UnitListProps = Pick<
 /** The list's look: the field's text in a target at least 44px wide, room for the chevron, its own ring. */
 const UNIT_LIST_STYLES = cn(
   fieldTextStyles(),
-  "min-w-touch cursor-pointer appearance-none rounded-full border border-transparent pl-3 pr-8",
+  "min-w-touch cursor-pointer appearance-none rounded border border-transparent pl-3 pr-8",
   focusRingStyles,
 );
 
@@ -77,7 +77,7 @@ function UnitChevron() {
 
 /**
  * The unit list itself: a native select with a name of its own, at least 44px wide and the field's height,
- * ringed in gold on its own when it has keyboard focus (the field's ring says the field has it), and the
+ * ringed on its own when it has keyboard focus (the field's ring says the field has it), and the
  * chevron drawn inside its box, so pressing the chevron opens the list too.
  */
 function UnitList({

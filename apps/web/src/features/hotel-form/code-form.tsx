@@ -50,7 +50,7 @@ function Destination({
   const words = delivery === "sms" ? COPY.sentBySms : COPY.shownFor;
   return (
     <div className="flex flex-row flex-wrap items-center justify-between gap-2">
-      <p className={cn(textStyles({ variant: "bodySmall", tone: "body" }), "tabular-nums")}>
+      <p className={cn(textStyles({ variant: "body", tone: "body" }), "tabular-nums")}>
         <span aria-hidden>{words(maskedMobile)}</span>
         <span className="sr-only">{words(spoken ?? maskedMobile)}</span>
       </p>
@@ -77,7 +77,7 @@ function Resend({
   siteKey,
   onResend,
 }: Pick<CodeFormProps, "identity" | "notice" | "isSending" | "siteKey" | "onResend">) {
-  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION });
+  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION, theme: "light" });
   const deadline = Math.max(identity.resendAt, waitFor(notice, "send") ?? 0);
   const left = useCountdown(deadline);
   const time = formatCountdown(left);

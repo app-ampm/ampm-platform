@@ -1,6 +1,4 @@
-import { cardStyles, cn, textStyles } from "@ampm/ui/styles";
-
-import { Eyebrow } from "@/components/site/eyebrow";
+import { cn, flatTintStyles, textStyles } from "@ampm/ui/styles";
 
 import { FormButton } from "./form-parts";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
@@ -15,8 +13,8 @@ export interface ShownCodeProps {
 }
 
 /**
- * The code itself while the form cannot send its own SMS (on-screen mode, D-174): large and spaced, in a
- * flat panel, with "Use this code" to fill the field, as client sign-in's stand-in for the SMS shows it.
+ * The code itself while the form cannot send its own SMS (on-screen mode, D-174): large and spaced, one step in
+ * from the card, with "Use this code" to fill the field, as client sign-in's stand-in for the SMS shows it.
  * A screen reader hears the digits one by one (a spaced copy; the large one is for sight only). The
  * caption says what the code does not prove.
  *
@@ -24,13 +22,13 @@ export interface ShownCodeProps {
  */
 export function ShownCode({ code, isUsed, onUse }: ShownCodeProps) {
   return (
-    <div className={cn(cardStyles({ tone: "flat", padding: "sm" }), "gap-2")}>
-      <Eyebrow>{COPY.shownEyebrow}</Eyebrow>
+    <div className={cn(flatTintStyles, "flex flex-col gap-2 rounded-lg px-4 py-3.5")}>
+      <p className={textStyles({ variant: "label", tone: "primary" })}>{COPY.shownTitle}</p>
       <div className="flex flex-row flex-wrap items-center justify-between gap-3">
         <p
           className={cn(
             textStyles({ variant: "data", tone: "primary" }),
-            "text-3xl tracking-widest",
+            "text-3xl tracking-widest lg:text-3xl",
           )}
         >
           <span aria-hidden>{code}</span>

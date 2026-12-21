@@ -137,7 +137,7 @@ describe("a section with changes not saved yet, on the review (review fix F2)", 
     expect(api.save.mock.calls[0]?.[0]).toMatchObject({ save: { answers: { totalRooms: 44 } } });
     expect(api.save.mock.calls[0]?.[0].keepalive).toBeUndefined();
     const notice = byId("hf-submit-notice");
-    expect(notice.textContent).toContain("nothing was submitted");
+    expect(notice.textContent).toContain("nothing was sent");
     expect(notice.querySelector('a[href="/hotel-form/sections/rooms"]')?.textContent).toBe("Rooms");
     expect(document.activeElement).toBe(notice);
 

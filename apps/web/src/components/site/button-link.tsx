@@ -7,14 +7,16 @@ import {
   cn,
   type ButtonSize,
   type ButtonVariant,
-  type OutlineName,
 } from "@ampm/ui/styles";
-import { SiteIcon } from "@ampm/web-forms";
+import { SiteIcon, type SiteIconName } from "@ampm/web-forms";
 
 import { paperPillRingStyles } from "./site.styles";
 
 /** The button looks a link may take on the site. */
-export type ButtonLinkVariant = Extract<ButtonVariant, "primary" | "secondary" | "paper" | "ghost">;
+export type ButtonLinkVariant = Extract<
+  ButtonVariant,
+  "primary" | "secondary" | "ink" | "paper" | "ghost"
+>;
 
 /** The kit's sizes, and `xl` for the one action that opens or closes a page (58, 60 on the boards). */
 export type ButtonLinkSize = ButtonSize | "xl";
@@ -27,10 +29,12 @@ export interface ButtonLinkProps extends Omit<
   readonly href: string;
   /** The words on the pill. */
   readonly children: ReactNode;
-  /** primary (the main action: gold on night, the band's ink on a colour), secondary (outline), paper. */
+  /** primary (the main action: gold on night, the band's ink on a colour), secondary (outline), ink (midnight on paper), paper. */
   readonly variant?: ButtonLinkVariant | undefined;
   readonly size?: ButtonLinkSize | undefined;
-  readonly icon?: OutlineName | undefined;
+  readonly icon?: SiteIconName | undefined;
+  /** Lets words longer than a phone is wide run to a second line; one line otherwise. */
+  readonly wraps?: boolean | undefined;
   /** Stretch across a column (the phone layout's stacked actions). */
   readonly fullWidth?: boolean | undefined;
   readonly className?: string | undefined;
@@ -50,6 +54,7 @@ export function ButtonLink({
   variant = "primary",
   size = "md",
   icon,
+  wraps = false,
   fullWidth = false,
   className,
   ...rest
@@ -68,7 +73,7 @@ export function ButtonLink({
       {...rest}
     >
       {icon ? <SiteIcon name={icon} className={label} /> : null}
-      <span className={cn(label, "whitespace-nowrap")}>{children}</span>
+      <span className={wraps ? label : cn(label, "whitespace-nowrap")}>{children}</span>
     </Link>
   );
 }

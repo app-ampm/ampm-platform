@@ -62,7 +62,7 @@ const FACT_SHEET = { slot: "fact_sheet", rowId: null } as const;
 describe("fileItemsOf", () => {
   it("lists a kept file with its size and kind, Replace and Remove named after it", () => {
     const [item] = fileItemsOf(FACT_SHEET, [draftFile({})], [], handlers());
-    expect(item).toMatchObject({ detail: "2.4 MB · PDF", state: "kept", stateText: "Kept" });
+    expect(item).toMatchObject({ detail: "2.4 MB, PDF", state: "kept", stateText: "Kept" });
     expect(item?.actions.map((action) => action.label)).toEqual([
       COPY.replaceNamed("fact-sheet.pdf"),
       COPY.removeNamed("fact-sheet.pdf"),
@@ -77,7 +77,7 @@ describe("fileItemsOf", () => {
       thumbnailUrl: "/media/blob?sig=1",
     });
     const [item] = fileItemsOf({ slot: "photo_property", rowId: null }, [photo], [], handlers());
-    expect(item?.detail).toBe("2.4 MB · JPEG · Sent by Asha Rao");
+    expect(item?.detail).toBe("2.4 MB, JPEG. Sent by Asha Rao");
     expect(item?.thumbnailUrl).toBe("https://api.example.test/media/blob?sig=1");
   });
 

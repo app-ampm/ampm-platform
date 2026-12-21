@@ -43,6 +43,6 @@ test("HF-07: a request sent back for changes shows AMPM's note on the overview",
   await expect(banner).toBeVisible();
   await expect(banner.getByText("What AMPM asked you to change")).toBeVisible();
   await expect(banner.locator("#hf-changes-note")).toHaveText(NOTE);
-  await expect(page.getByRole("link", { name: "Review and submit" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Check and send" })).toBeVisible();
   await expectAccessibleAtBothWidths(page);
 });

@@ -6,7 +6,6 @@ import { Band } from "./band";
 import { ButtonLink } from "./button-link";
 import { Chip } from "./chip";
 import { ClosingBand } from "./closing-band";
-import { GlowOrbs } from "./glow-orbs";
 import { PhotoPlaceholder } from "./photo-placeholder";
 import { SectionHeading } from "./section-heading";
 import { SectionIntro } from "./section-intro";
@@ -117,19 +116,17 @@ describe("site building blocks", () => {
     );
   });
 
-  it("GlowOrbs is hidden decoration with the page's four orbs", () => {
-    const html = renderToStaticMarkup(<GlowOrbs />);
-    expect(html).toMatch(/^<div aria-hidden="true" class="[^"]*pointer-events-none/);
-    expect(html.match(/bg-glow-(gold|peacock)/g)).toHaveLength(4);
-    expect(renderToStaticMarkup(<GlowOrbs variant="card" />).match(/bg-glow-gold/g)).toHaveLength(
-      1,
-    );
-  });
-
   it("Chip always carries its word, with an optional icon", () => {
     const html = renderToStaticMarkup(<Chip tone="success">Verified 2 Nov</Chip>);
     expect(html).toContain("Verified 2 Nov");
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain("bg-highlight-deep");
+    const large = renderToStaticMarkup(
+      <Chip tone="neutral" size="lg" icon={null}>
+        Not started
+      </Chip>,
+    );
+    expect(large).toContain("Not started");
+    expect(large).not.toContain("<svg");
   });
 });

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 
-import { cn, glassStyles, textStyles } from "@ampm/ui/styles";
+import { cn, textStyles } from "@ampm/ui/styles";
 
 import { CODE_FIELD_ID } from "./code-form";
 import type { IdentityStep } from "./flow";
+import { formCardStyles } from "./form-card.styles";
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { IdentityForms } from "./identity-step";
 import { StepShell } from "./step-shell";
@@ -62,8 +63,8 @@ export function useFocusAfterPanel(
 }
 
 /**
- * A new code asked for in place, over a signed-in page (D-189 §8): HF-02 or HF-03 in a gold panel at the
- * top, the page and what was typed on it kept below.
+ * A new code asked for in place, over a signed-in page (D-189 §8): HF-02 or HF-03 on a card at the top,
+ * its line gold as what needs the person, the page and what was typed on it kept below.
  *
  *   <ReverifyPanel flow={flow} identity={identity} siteKey={siteKey} />
  */
@@ -72,7 +73,7 @@ export function ReverifyPanel({ flow, identity, siteKey }: ReverifyProps) {
   return (
     <section
       aria-labelledby="hf-reverify-heading"
-      className={cn(glassStyles({ recipe: "gold" }), "flex flex-col gap-4 rounded-lg p-5")}
+      className={cn(formCardStyles, "gap-4 border-2.5 border-brand")}
     >
       <h2
         ref={heading}

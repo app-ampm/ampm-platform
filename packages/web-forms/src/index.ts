@@ -52,7 +52,7 @@ export type { FocusTarget, RepeatableFieldsetsProps, RepeatableRow } from "./rep
 export { SelectField } from "./select-field";
 export type { SelectFieldProps, SelectOption } from "./select-field";
 export { SiteIcon } from "./site-icon";
-export type { SiteIconProps } from "./site-icon";
+export type { SiteIconName, SiteIconProps } from "./site-icon";
 export { TextAreaField } from "./text-area-field";
 export type { TextAreaFieldProps } from "./text-area-field";
 export { TextField } from "./text-field";

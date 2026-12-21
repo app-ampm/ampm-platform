@@ -2,8 +2,15 @@ import { createElement } from "react";
 
 import { cn, iconOutlines, type OutlineName } from "@ampm/ui/styles";
 
+import { formOutlines, type FormOutlineName } from "./form-outlines";
+
+/** The outlines the website can draw: the kit's, and the few only its forms need. */
+export type SiteIconName = OutlineName | FormOutlineName;
+
+const outlines = { ...iconOutlines, ...formOutlines };
+
 export interface SiteIconProps {
-  readonly name: OutlineName;
+  readonly name: SiteIconName;
   /** Its size and colour as classes ("size-4 text-alert"); 20 in the colour of the text around it by default. */
   readonly className?: string | undefined;
 }
@@ -26,7 +33,7 @@ export function SiteIcon({ name, className }: SiteIconProps) {
       strokeLinejoin="round"
       className={cn("size-5 shrink-0", className)}
     >
-      {iconOutlines[name].map(([element, attributes], index) =>
+      {outlines[name].map(([element, attributes], index) =>
         // The shapes of one icon never change order, so their place is their key.
         createElement(element, { key: index, ...attributes }),
       )}

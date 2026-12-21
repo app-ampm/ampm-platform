@@ -61,23 +61,26 @@ export async function answerWhatSubmitNeeds(page: Page, person: FormPerson): Pro
 
 /** The review page from the overview, its draft read. */
 export async function openReview(page: Page): Promise<void> {
-  await page.getByRole("link", { name: "Review and submit" }).click();
+  await page.getByRole("link", { name: "Check and send" }).click();
   await expect(page).toHaveURL(`${SITE_URL}/hotel-form/review`);
-  await expect(page.getByRole("heading", { level: 1, name: "Review and submit." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Check it, then send" })).toBeVisible();
 }
 
 /** Submit pressed once the bot check has passed (the stand-in passes at once). */
 export async function submit(page: Page): Promise<void> {
-  await expect(page.getByText("Security check passed. You can submit.")).toBeAttached();
-  await page.getByRole("button", { name: "Submit to AMPM" }).click();
+  await expect(page.getByText("Security check passed. You can send the form.")).toBeAttached();
+  await page.getByRole("button", { name: "Send to AMPM" }).click();
 }
 
-/** 7.4 ticked and 7.5 answered, as a person does: by the words beside each. */
+/**
+ * 7.4 ticked and 7.5 answered, as a person does: a tap on each row, which lands on the native control
+ * laid unseen over it (#223).
+ */
 export async function declare(page: Page, answer: "Yes" | "No"): Promise<void> {
-  await page.getByText(ACCURACY_STATEMENT).click();
+  await page.getByRole("checkbox", { name: ACCURACY_STATEMENT, exact: false }).click();
   await page
     .getByRole("group", { name: DISPLAY_QUESTION })
-    .getByText(answer, { exact: true })
+    .getByRole("radio", { name: answer, exact: true })
     .click();
   await expect(page.getByRole("radio", { name: answer })).toBeChecked();
 }

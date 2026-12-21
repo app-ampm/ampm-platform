@@ -1,6 +1,8 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent } from "react";
 
 import { buttonLabelStyles, buttonStyles, cn } from "@ampm/ui/styles";
+
+import { SiteIcon, type SiteIconName } from "./site-icon";
 
 export interface FileChooserProps {
   /** The button's id, for a page that puts focus back on it. */
@@ -15,15 +17,24 @@ export interface FileChooserProps {
   /** What describes the button (the field's help, its error). */
   readonly describedBy?: string | undefined;
   readonly look?: "secondary" | "ghost" | undefined;
+  /** An outline before the words ("image" for photos, "upload" for documents). */
+  readonly icon?: SiteIconName | undefined;
   /** The files chosen, in the order the browser gave them; nothing when the picker was cancelled. */
   readonly onChoose: (files: readonly File[]) => void;
 }
 
+/** Hands over the files just chosen, and empties the input so the same file can be chosen again after a refusal. */
+function chosen(onChoose: FileChooserProps["onChoose"]) {
+  return ({ target }: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(target.files ?? [])];
+    target.value = "";
+    if (files.length > 0) onChoose(files);
+  };
+}
+
 /**
- * A pill button that opens the browser's file picker (peacock-night.md §6, the website's form fields):
- * the kit's secondary or ghost button at the 44px size, with the file input itself hidden, so the button
- * looks and is reached like every other. The input is emptied after each choice, so the same file can be
- * chosen again after a refusal.
+ * A pill button that opens the browser's file picker (Hotel-3-Section): the kit's secondary or ghost button
+ * at the 44px size, with the file input itself hidden, so the button looks and is reached like every other.
  *
  *   <FileChooser text="Choose files" accept=".pdf,.pptx" multiple onChoose={(files) => send(files)} />
  */
@@ -35,9 +46,11 @@ export function FileChooser({
   multiple = false,
   describedBy,
   look = "secondary",
+  icon,
   onChoose,
 }: FileChooserProps) {
   const input = useRef<HTMLInputElement>(null);
+  const words = buttonLabelStyles({ variant: look, size: "sm" });
   return (
     <>
       <button
@@ -48,7 +61,8 @@ export function FileChooser({
         onClick={() => input.current?.click()}
         className={cn(buttonStyles({ variant: look, size: "sm" }), "self-start")}
       >
-        <span className={buttonLabelStyles({ variant: look, size: "sm" })}>{text}</span>
+        {icon ? <SiteIcon name={icon} className={cn(words, "size-4")} /> : null}
+        <span className={words}>{text}</span>
       </button>
       <input
         ref={input}
@@ -58,11 +72,7 @@ export function FileChooser({
         hidden
         accept={accept}
         multiple={multiple}
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])];
-          event.target.value = "";
-          if (files.length > 0) onChoose(files);
-        }}
+        onChange={chosen(onChoose)}
       />
     </>
   );

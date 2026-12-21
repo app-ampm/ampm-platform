@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 
-import { calloutStyles, cn, flatTintStyles, textStyles } from "@ampm/ui/styles";
+import { calloutStyles, cn, textStyles } from "@ampm/ui/styles";
 
 import { FocusNotice, WaitLeft } from "../focus-notice";
+import { formCardStyles } from "../form-card.styles";
 import { FormButton, QuietLine } from "../form-parts";
 import type { HotelFormSite } from "../hotel-form-provider";
 import { STATUS_COPY } from "./status-copy";
@@ -41,11 +42,11 @@ function WithdrawalNotice({
 function DisplayPermission({ withdrawal }: { readonly withdrawal: Withdrawal }) {
   const isSending = withdrawal.sending === "display_authorisation";
   return (
-    <div className={cn(flatTintStyles, "flex flex-col gap-3 rounded p-4")}>
-      <h3 className={textStyles({ variant: "subheading", tone: "primary" })}>
+    <div className={cn(formCardStyles, "gap-3.5")}>
+      <h3 className={cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg")}>
         {COPY.display.heading}
       </h3>
-      <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{COPY.display.body}</p>
+      <p className={textStyles({ tone: "body" })}>{COPY.display.body}</p>
       <WithdrawalNotice id="hf-display-notice" notice={withdrawal.displayNotice} />
       <FormButton variant="secondary" isBusy={isSending} onClick={withdrawal.withdrawDisplay}>
         {isSending ? COPY.display.withdrawing : COPY.display.withdraw}
@@ -88,14 +89,14 @@ function RemovalConfirm({ withdrawal }: { readonly withdrawal: Withdrawal }) {
         ref={heading}
         id="hf-removal-confirm"
         tabIndex={-1}
-        className={cn(textStyles({ variant: "label", tone: "primary" }), "outline-none")}
+        className={cn(textStyles({ variant: "subheading", tone: "primary" }), "outline-none")}
       >
         {COPY.removal.confirmHeading}
       </h4>
-      <p className={textStyles({ variant: "bodySmall", tone: "primary" })}>{COPY.removal.next}</p>
+      <p className={textStyles({ tone: "primary" })}>{COPY.removal.next}</p>
       <ul className="flex list-disc flex-col gap-1 pl-5">
         {COPY.removal.steps.map((step) => (
-          <li key={step} className={textStyles({ variant: "bodySmall", tone: "primary" })}>
+          <li key={step} className={textStyles({ tone: "primary" })}>
             {step}
           </li>
         ))}
@@ -125,11 +126,11 @@ function useFocusAfterCancel(isConfirming: boolean) {
 function RemoveDetails({ withdrawal }: { readonly withdrawal: Withdrawal }) {
   useFocusAfterCancel(withdrawal.isConfirming);
   return (
-    <div className={cn(flatTintStyles, "flex flex-col gap-3 rounded p-4")}>
-      <h3 className={textStyles({ variant: "subheading", tone: "primary" })}>
+    <div className={cn(formCardStyles, "gap-3.5")}>
+      <h3 className={cn(textStyles({ variant: "subheading", tone: "primary" }), "text-lg")}>
         {COPY.removal.heading}
       </h3>
-      <p className={textStyles({ variant: "bodySmall", tone: "body" })}>{COPY.removal.body}</p>
+      <p className={textStyles({ tone: "body" })}>{COPY.removal.body}</p>
       {withdrawal.isConfirming ? (
         <RemovalConfirm withdrawal={withdrawal} />
       ) : (

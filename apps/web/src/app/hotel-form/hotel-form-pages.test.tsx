@@ -66,9 +66,7 @@ describe("the overview, the sections, the review and the status, as the server s
   it("answer a section's mistyped key with the not-found page, inside the form's frame", async () => {
     await expect(HotelFormSection(propsFor("spa"))).rejects.toBe(next.notFound);
     const html = pageOf(<NotFound />);
-    expect(html).toMatch(
-      /<h1 [^>]*>This page <span class="text-brand">isn&#x27;t part of the form\.<\/span><\/h1>/,
-    );
+    expect(html).toMatch(/<h1 [^>]*>This page isn’t part of the form<\/h1>/);
     expect(html).toMatch(/<a [^>]*href="\/hotel-form\/overview"[^>]*>/);
     expect(html).not.toContain('href="/"');
   });

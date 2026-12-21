@@ -23,7 +23,7 @@ export interface FocusNoticeProps {
 }
 
 /**
- * The notice in glass, its message announced as it appears (a refusal assertively, a confirmation
+ * The notice on its colour, its message announced as it appears (a refusal assertively, a confirmation
  * politely), then the way on.
  *
  *   <FocusNotice id="hf-submit-notice" shown={notice.shown} message={notice.message}>…</FocusNotice>
@@ -43,7 +43,7 @@ export function FocusNotice({ id, shown, message, tone = "gold", children }: Foc
     >
       <p
         role={tone === "gold" ? "alert" : "status"}
-        className={textStyles({ variant: "bodySmall", tone: "primary" })}
+        className={textStyles({ variant: "body", tone: "primary" })}
       >
         {message}
       </p>

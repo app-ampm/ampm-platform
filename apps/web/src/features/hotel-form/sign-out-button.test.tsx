@@ -83,7 +83,7 @@ describe("Sign out on the overview (review fix F2)", () => {
     await press(buttonNamed(host, "Sign out"));
     expect(signOut).not.toHaveBeenCalled();
     const question = host.querySelector('[role="group"][aria-labelledby="hf-sign-out-confirm"]');
-    expect(question?.textContent).toContain("Some of your changes aren't saved yet");
+    expect(question?.textContent).toContain("Some of your changes aren’t saved yet");
     expect(question?.querySelector('a[href="/hotel-form/sections/rooms"]')?.textContent).toBe(
       "Rooms",
     );

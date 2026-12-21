@@ -150,7 +150,7 @@ describe("the sign-in", () => {
       </HotelFormSiteContext.Provider>,
     );
     expect(router.replace).not.toHaveBeenCalled();
-    expect(mounted.host.querySelector("h1")?.textContent).toBe("Tell AMPM about your hotel.");
+    expect(mounted.host.querySelector("h1")?.textContent).toBe("Tell AMPM about your hotel");
   });
 });
 

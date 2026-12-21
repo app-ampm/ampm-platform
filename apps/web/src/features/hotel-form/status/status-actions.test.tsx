@@ -83,7 +83,7 @@ describe("Request a correction", () => {
     });
     expect(bot.reset).toHaveBeenCalled();
     const sent = byId("hf-correction-notice");
-    expect(sent.textContent).toContain("Sent to AMPM's Hotel team.");
+    expect(sent.textContent).toContain("Sent to AMPM’s Hotel team.");
     expect(document.activeElement).toBe(sent);
     expect(field()).toHaveProperty("value", "");
   });
@@ -159,7 +159,7 @@ describe("Withdraw my permission to show photos (7.5)", () => {
     await settle();
     // me read again after the withdrawal: the person holds no permission now.
     await page.rerender(statusSite(SUBMITTED, { signOut, refuseSession }, "none"));
-    expect(host().textContent).toContain("Showing your hotel's photographs");
+    expect(host().textContent).toContain("Showing your hotel’s photographs");
     const notice = byId("hf-display-notice");
     expect(notice.textContent).toContain("Your permission to show photos is withdrawn");
     expect(document.activeElement).toBe(notice);
@@ -191,7 +191,7 @@ describe("Remove my details", () => {
       withdrawal: { kind: "all", requestRemoval: true },
     });
     expect(signOut).toHaveBeenCalled();
-    expect(host().querySelector("h1")?.textContent).toBe("Your consent is withdrawn.");
+    expect(host().querySelector("h1")?.textContent).toBe("Your consent is withdrawn");
     expect(host().textContent).toContain("AMPM has your request to remove your details");
     expect(host().querySelector("form")).toBeNull();
     expect(router.replace).not.toHaveBeenCalled();
@@ -202,7 +202,7 @@ describe("Remove my details", () => {
     await press(buttonNamed(host(), "Remove my details"));
     await act(async () => buttonNamed(host(), "Yes, remove my details").click());
     await settle();
-    expect(byId("hf-removal-notice").textContent).toContain("We couldn't reach AMPM.");
+    expect(byId("hf-removal-notice").textContent).toContain("We couldn’t reach AMPM.");
     expect(signOut).not.toHaveBeenCalled();
   });
 });

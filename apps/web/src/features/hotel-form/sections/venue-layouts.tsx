@@ -83,6 +83,7 @@ export function VenueLayouts({ editor, venue, max }: LayoutsProps & { readonly m
   return (
     <RepeatableFieldsets
       id={id}
+      look="inset"
       legend={COPY.layouts}
       help={COPY.layoutsHelp}
       rows={venue.layouts.map((layout, index) => ({

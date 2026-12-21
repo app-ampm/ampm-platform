@@ -131,7 +131,7 @@ function SendButton({
  */
 export function DetailsForm(props: DetailsFormProps) {
   const { claim, errors, notice, helpContact, siteKey, isSending, onChange, onSend } = props;
-  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION });
+  const botCheck = useBotCheck(siteKey, { action: HOTEL_FORM_CODE_ACTION, theme: "light" });
   return (
     <form
       noValidate

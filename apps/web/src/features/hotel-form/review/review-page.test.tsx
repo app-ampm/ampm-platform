@@ -68,12 +68,14 @@ async function open(draft: HotelFormDraftView = READY): Promise<HTMLElement> {
 describe("the summary", () => {
   it("shows every section's answers, read-only, each with an Edit link to its page", async () => {
     const host = await open();
-    expect(host.querySelector("h1")?.textContent).toBe("Review and submit.");
+    expect(host.querySelector("h1")?.textContent).toBe("Check it, then send");
     expect(host.textContent).toContain("Synthetic Lake Palace");
     expect(host.textContent).toContain("events@hotel.example");
-    expect(linksTo(host, "/hotel-form/sections/property")).toContain("Edit Property and location");
+    expect(linksTo(host, "/hotel-form/sections/property")).toContain(
+      "Change Property and location",
+    );
     expect(linksTo(host, "/hotel-form/sections/fact_sheet_media")).toContain(
-      "Edit Fact sheet, photos and floor plans",
+      "Change Fact sheet, photos and floor plans",
     );
     // Nothing to type here but the declarations: the answers are read-only.
     expect(
@@ -89,12 +91,12 @@ describe("the summary", () => {
     expect(linksTo(host, "/hotel-form/sections/contact")).toContain(
       "Contact for weddings and events: Add a contact with an email or a phone number",
     );
-    expect(host.textContent).toContain("Sections not complete");
+    expect(host.textContent).toContain("Sections not finished");
     expect(linksTo(host, "/hotel-form/sections/rooms")).toContain("Rooms");
     // A section with a missing item is listed there only, not warned of again.
     expect(linksTo(host, "/hotel-form/sections/property")).not.toContain("Property and location");
     host = await open(READY);
-    expect(host.textContent).toContain("Everything needed to submit is answered.");
+    expect(host.textContent).toContain("Everything we need is filled in");
   });
 
   it("warns when a colleague saved in the last five minutes, a colleague unnamed too, never for you", async () => {
@@ -140,7 +142,7 @@ describe("the summary", () => {
 describe("Submit", () => {
   it("is never disabled for a missing answer: pressed, it says what is missing and goes to it", async () => {
     const host = await open();
-    expect(buttonNamed(host, "Submit to AMPM").disabled).toBe(false);
+    expect(buttonNamed(host, "Send to AMPM").disabled).toBe(false);
     await pressSubmit(host);
     expect(api.submit).not.toHaveBeenCalled();
     expect(host.textContent).toContain("Confirm that the information is correct");
@@ -167,7 +169,7 @@ describe("Submit", () => {
     await declare(host);
     await pressSubmit(host);
     expect(api.submit).not.toHaveBeenCalled();
-    expect(byId("hf-submit-notice").textContent).toContain("The security check hasn't finished");
+    expect(byId("hf-submit-notice").textContent).toContain("The security check hasn’t finished");
     expect(document.activeElement).toBe(byId("hf-submit-notice"));
   });
 
@@ -196,7 +198,7 @@ describe("Submit", () => {
     });
     // The pass is spent, so a fresh check starts; Submit is disabled only while it sends.
     expect(bot.reset).toHaveBeenCalled();
-    const sending = buttonNamed(host, "Submitting…");
+    const sending = buttonNamed(host, "Sending…");
     expect(sending.disabled).toBe(true);
     expect(sending.getAttribute("aria-busy")).toBe("true");
     await act(async () =>

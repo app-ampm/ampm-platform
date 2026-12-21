@@ -71,7 +71,7 @@ export async function declare(host: HTMLElement, answer: "yes" | "no" = "no"): P
 
 /** Presses Submit and lets its call settle. */
 export async function pressSubmit(host: HTMLElement): Promise<void> {
-  await press(buttonNamed(host, "Submit to AMPM"));
+  await press(buttonNamed(host, "Send to AMPM"));
   await settle();
 }
 
