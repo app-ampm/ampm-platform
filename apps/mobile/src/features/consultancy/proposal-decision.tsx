@@ -1,9 +1,9 @@
-import { useState } from "react";
 import { useRouter } from "expo-router";
 
 import type { HotelProposalClientView } from "@ampm/core";
 import { Button, Callout, Columns, ConfirmSheet, Row, Stack } from "@ampm/ui";
 
+import { useKeptFlag } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { isExpiredForDecision } from "./proposal.format";
@@ -13,9 +13,13 @@ export interface ProposalDecisionProps {
   readonly proposal: HotelProposalClientView;
 }
 
+interface AnswersProps extends ProposalDecisions {
+  readonly proposalId: string;
+}
+
 /** Saying no settles the proposal and cannot be undone in the app, so it takes a second press (D-250). */
-function SayNo({ pending, decide }: ProposalDecisions) {
-  const [isAsking, setIsAsking] = useState(false);
+function SayNo({ proposalId, pending, decide }: AnswersProps) {
+  const [isAsking, setIsAsking] = useKeptFlag(`decline-${proposalId}`);
   const close = () => setIsAsking(false);
   return (
     <>
@@ -45,14 +49,14 @@ function SayNo({ pending, decide }: ProposalDecisions) {
 }
 
 /** Changes and no, side by side: even on a phone, the longer words wider at a desk. */
-function OtherAnswers(decisions: ProposalDecisions) {
+function OtherAnswers(answers: AnswersProps) {
   const { isWide } = useWindowClass();
   const changes = (
     <Button
       variant="secondary"
       fullWidth
-      loading={decisions.pending === "revision_requested"}
-      onPress={() => decisions.decide("revision_requested")}
+      loading={answers.pending === "revision_requested"}
+      onPress={() => answers.decide("revision_requested")}
       className="flex-1"
       testID="proposal-changes"
     >
@@ -63,14 +67,14 @@ function OtherAnswers(decisions: ProposalDecisions) {
     return (
       <Row gap={2.5}>
         {changes}
-        <SayNo {...decisions} />
+        <SayNo {...answers} />
       </Row>
     );
   return (
     <Columns ratios={[1.4, 1]} at="md" gap={2.5}>
       <Row gap={0}>{changes}</Row>
       <Row gap={0}>
-        <SayNo {...decisions} />
+        <SayNo {...answers} />
       </Row>
     </Columns>
   );
@@ -113,7 +117,7 @@ export function ProposalDecision({ proposal }: ProposalDecisionProps) {
       >
         {isWide ? "Accept this proposal" : "Accept proposal"}
       </Button>
-      <OtherAnswers {...decisions} />
+      <OtherAnswers {...decisions} proposalId={proposal.id} />
     </Stack>
   );
 }

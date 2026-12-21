@@ -17,20 +17,20 @@ import {
   Text,
 } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { channelsLine, topicCopy } from "@/features/notifications/preferences.format";
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useSignOut } from "@/navigation/sign-out";
 import { showsTrialScreens } from "@/navigation/trial-screens";
 
 import { contactFacts, personLine, planFacts } from "./account.format";
-import { AccountSection } from "./account-section";
 import { WeddingsCard } from "./weddings-card";
 
 /** Who they are and how AMPM reaches them. */
 function You({ me }: { readonly me: MeResponse }) {
   const line = personLine(me);
   return (
-    <AccountSection title="You" testID="person">
+    <Panel title="You" testID="person">
       <Row gap={4} align="center">
         <Avatar name={me.principal.name} size="2xl" />
         <View className="min-w-0 flex-1">
@@ -41,7 +41,7 @@ function You({ me }: { readonly me: MeResponse }) {
         </View>
       </Row>
       <FactList items={contactFacts(me)} />
-    </AccountSection>
+    </Panel>
   );
 }
 
@@ -53,7 +53,7 @@ function TellMeAbout() {
     return <SectionError title="Tell me about" error={error} onRetry={() => void refetch()} />;
   if (!data) return <Skeleton className="h-48 w-full rounded-3xl" testID="topics-loading" />;
   return (
-    <AccountSection title="Tell me about" testID="topics">
+    <Panel title="Tell me about" testID="topics">
       <View>
         {data.topics.map(({ topic, channels }, index) => (
           <View key={topic} className={index > 0 ? "border-t border-subtle py-2.5" : "pb-2.5"}>
@@ -72,7 +72,7 @@ function TellMeAbout() {
       >
         Change what we send you
       </Button>
-    </AccountSection>
+    </Panel>
   );
 }
 
@@ -84,7 +84,7 @@ function PlanSection({ me }: { readonly me: MeResponse }) {
     return <SectionError title="Hotel discovery" error={error} onRetry={() => void refetch()} />;
   if (!data) return null;
   return (
-    <AccountSection title="Hotel discovery" testID="account-plan">
+    <Panel title="Hotel discovery" testID="account-plan">
       <FactList items={planFacts(data, me)} />
       <Button
         variant="secondary"
@@ -94,7 +94,7 @@ function PlanSection({ me }: { readonly me: MeResponse }) {
       >
         Your plan and receipts
       </Button>
-    </AccountSection>
+    </Panel>
   );
 }
 

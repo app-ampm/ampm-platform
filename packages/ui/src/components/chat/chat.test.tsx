@@ -100,4 +100,34 @@ describe("ChatComposer", () => {
     expect(root()).toEqual(expect.arrayContaining(["rounded-3xl", "bg-track"]));
     expect(field()).toContain("bg-transparent");
   });
+
+  it("is a paper card with its tools and a named Send for the team at a desk", async () => {
+    const onSend = jest.fn();
+    await renderWithProviders(
+      <ChatComposer
+        look="desk"
+        value="It’s per room, per night."
+        onChangeText={() => undefined}
+        onSend={onSend}
+        sendLabel="Send to Rohit"
+        tools={<Avatar name="Tools" />}
+      />,
+    );
+    expect(classes(screen.getByTestId("chat-composer").props.className)).toContain("on-paper");
+    expect(screen.getByRole("image", { name: "Tools" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Send to Rohit" }));
+    expect(onSend).toHaveBeenCalledWith("It’s per room, per night.");
+  });
+
+  it("is a cream field on a paper footer for the team on a phone", async () => {
+    await renderWithProviders(
+      <ChatComposer
+        look="paper"
+        value="Hi"
+        onChangeText={() => undefined}
+        onSend={() => undefined}
+      />,
+    );
+    expect(classes(screen.getByLabelText("Message").props.className)).toContain("bg-field");
+  });
 });

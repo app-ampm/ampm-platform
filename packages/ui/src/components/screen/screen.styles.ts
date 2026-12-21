@@ -51,10 +51,17 @@ export const screenContentStyles = variants("flex w-full flex-col gap-4 pt-4 md:
 export type ScreenContentStyleProps = VariantProps<typeof screenContentStyles>;
 export type ScreenWidth = NonNullable<ScreenContentStyleProps["width"]>;
 
-/** The sticky footer along the bottom edge, under a rule: the canvas, or cream below a paper page. */
+/**
+ * The sticky footer along the bottom edge, under a rule: the canvas, or cream below a paper page. `paper`
+ * is a card of its own that rises over the night, where the person writes (Team-Chat).
+ */
 export const screenFooterStyles = variants("border-t border-subtle", {
   variants: {
-    tone: { night: "bg-surface", cream: "on-paper bg-surface-elevated" },
+    tone: {
+      night: "bg-surface",
+      cream: "on-paper bg-surface-elevated",
+      paper: "on-paper rounded-t-2xl border-t-0 bg-surface",
+    },
   },
   defaultVariants: { tone: "night" },
 });

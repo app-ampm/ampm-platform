@@ -1,8 +1,8 @@
-import { useState } from "react";
-
 import { useWithdrawEnquiry } from "@ampm/api-client";
 import { isHotelEnquiryWithdrawable, type HotelEnquiryClientDetailView } from "@ampm/core";
 import { Button, ConfirmSheet, useToast } from "@ampm/ui";
+
+import { useKeptFlag } from "@/lib/kept-state";
 
 /**
  * Let a client withdraw their own hotel enquiry (B19 / CP-09). Offered only while the enquiry is live (the
@@ -13,7 +13,7 @@ import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 export function EnquiryWithdraw({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView }) {
   const toast = useToast();
   const withdraw = useWithdrawEnquiry(enquiry.id);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useKeptFlag(`withdraw-${enquiry.id}`);
   if (!isHotelEnquiryWithdrawable(enquiry.status)) return null;
   const run = (): void =>
     withdraw.mutate(undefined, {

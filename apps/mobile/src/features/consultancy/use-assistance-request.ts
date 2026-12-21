@@ -106,7 +106,7 @@ function useAfterRequest() {
   const toast = useToast();
   return (result: AssistanceRequestResponse, asDraft: boolean): void => {
     if (result.kind === "routed_to_sales") {
-      toast.show({ title: "We’ve passed your request to our team", tone: "success" });
+      toast.show({ title: "We’ve told our team", tone: "success" });
       router.back();
       return;
     }
@@ -117,7 +117,7 @@ function useAfterRequest() {
     }
     const [first] = result.items;
     const description = othersSummary(result.items.length) ?? undefined;
-    toast.show({ title: "Your request has been sent", description, tone: "success" });
+    toast.show({ title: "Your enquiry has been sent", description, tone: "success" });
     if (first)
       router.replace({ pathname: "/portal/requests/[id]", params: { id: first.enquiry.id } });
   };
@@ -165,7 +165,8 @@ export function useAssistanceRequest(
     if (!body || request.isPending) return;
     request.mutate(body, {
       onSuccess: (result) => after(result, asDraft),
-      onError: () => toast.show({ title: "Could not send your request", tone: "danger" }),
+      onError: () =>
+        toast.show({ title: "We couldn’t send your enquiry. Try again.", tone: "danger" }),
     });
   };
   const isChoosing = state.target.kind === "choose";

@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { useAcceptServiceAgreement } from "@ampm/api-client";
 import {
   clientAmount,
@@ -8,8 +6,10 @@ import {
 } from "@ampm/core";
 import { Button, Callout, Checkbox, MoneyText, Stack, StatusChip, Text, useToast } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+import { useKeptFlag } from "@/lib/kept-state";
+
 import { agreementBadge } from "./consultancy.format";
-import { EnquirySection } from "./enquiry-section";
 
 const FEE_STRUCTURE: Record<ServiceFeeStructure, string> = {
   fixed: "Fixed fee",
@@ -31,7 +31,7 @@ function reason(error: unknown, fallback: string): string {
 function AcceptAgreement({ agreement }: { readonly agreement: ServiceAgreementClientView }) {
   const toast = useToast();
   const accept = useAcceptServiceAgreement(agreement.id);
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useKeptFlag(`agreement-${agreement.id}`);
   const terms = agreement.termsVersion ? ` (terms ${agreement.termsVersion})` : "";
   const onAccept = (): void =>
     accept.mutate(
@@ -85,7 +85,7 @@ export function ClientAgreementCard({
 }) {
   const badge = agreementBadge[agreement.status];
   return (
-    <EnquirySection
+    <Panel
       title={agreement.serviceName}
       trailing={<StatusChip label={badge.label} tone={badge.tone} />}
       testID={`client-agreement-${agreement.id}`}
@@ -104,6 +104,6 @@ export function ClientAgreementCard({
         </Stack>
         <AgreementAction agreement={agreement} />
       </Stack>
-    </EnquirySection>
+    </Panel>
   );
 }

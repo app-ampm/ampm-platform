@@ -2,7 +2,7 @@ import { useWhatsappOptIn, useWhatsappOptOut } from "@ampm/api-client";
 import { formatDay, WHATSAPP_CONSENT_NOTICE, type WhatsappOptIn } from "@ampm/core";
 import { Button, Stack, Text, useToast } from "@ampm/ui";
 
-import { AccountSection } from "@/features/account/account-section";
+import { Panel } from "@/components/panel";
 
 import { saveFailure } from "./preferences.format";
 
@@ -65,12 +65,12 @@ function NotOptedIn({ hasMobile }: { readonly hasMobile: boolean }) {
  */
 export function WhatsappOptInCard({ whatsapp }: { readonly whatsapp: WhatsappOptIn }) {
   return (
-    <AccountSection title="WhatsApp" testID="whatsapp-card">
+    <Panel title="WhatsApp" testID="whatsapp-card">
       {whatsapp.optedIn ? (
         <OptedIn whatsapp={whatsapp} />
       ) : (
         <NotOptedIn hasMobile={whatsapp.hasMobile} />
       )}
-    </AccountSection>
+    </Panel>
   );
 }

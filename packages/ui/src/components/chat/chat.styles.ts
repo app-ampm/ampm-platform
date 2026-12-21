@@ -39,21 +39,39 @@ export const typingDotStyles = variants("h-1.5 w-1.5 rounded-full", {
   defaultVariants: { step: 0 },
 });
 
-/** `bar`: the field and Send side by side at a screen's foot · `pill`: both inside one pill, on a card. */
-export const composerStyles = variants("flex-row items-end", {
-  variants: { look: { bar: "gap-2.5", pill: "gap-2 rounded-3xl bg-track p-2" } },
+/**
+ * `bar`: the field and Send side by side at a screen's foot · `pill`: both inside one pill, on a card ·
+ * `paper`: the bar on a paper footer, its field cream · `desk`: a paper card of its own, the words over
+ * a row of tools and a named Send, for the team's inbox.
+ */
+export const composerStyles = variants("", {
+  variants: {
+    look: {
+      bar: "flex-row items-end gap-2.5",
+      pill: "flex-row items-end gap-2 rounded-3xl bg-track p-2",
+      paper: "flex-row items-end gap-2.5",
+      desk: "on-paper gap-2.5 rounded-xl bg-surface px-4 py-3.5",
+    },
+  },
   defaultVariants: { look: "bar" },
 });
 
 /** The field: a night pill that grows to a few lines, its placeholder and cursor coloured by class. */
 export const composerFieldStyles = variants(
   [
-    "max-h-32 min-h-13 flex-1 px-4.5 py-3.5 font-sans text-base text-primary",
+    "max-h-32 min-h-13 font-sans text-base text-primary",
     "native:selection:text-accent caret-accent placeholder:text-muted",
     "web:outline-none web:focus-visible:shadow-halo",
   ],
   {
-    variants: { look: { bar: "rounded-bar bg-track", pill: "rounded-bar bg-transparent" } },
+    variants: {
+      look: {
+        bar: "flex-1 rounded-bar bg-track px-4.5 py-3.5",
+        pill: "flex-1 rounded-bar bg-transparent px-4.5 py-3.5",
+        paper: "flex-1 rounded-bar border-1.5 border-field-line bg-field px-4.5 py-3.5",
+        desk: "w-full rounded bg-transparent px-1.5 py-2.5",
+      },
+    },
     defaultVariants: { look: "bar" },
   },
 );

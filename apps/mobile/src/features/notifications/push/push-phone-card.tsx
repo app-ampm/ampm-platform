@@ -3,7 +3,7 @@ import { AppState, Linking } from "react-native";
 
 import { Button, Text } from "@ampm/ui";
 
-import { AccountSection } from "@/features/account/account-section";
+import { Panel } from "@/components/panel";
 
 import type { PushStatus } from "./push-status";
 import { usePhonePush, type PhonePush } from "./use-phone-push";
@@ -67,9 +67,9 @@ export function PushPhoneCard() {
   useRefreshOnReturn(phone.refresh);
   if (phone.status === "unavailable") return null;
   return (
-    <AccountSection title="On this phone" testID="push-phone-card">
+    <Panel title="On this phone" testID="push-phone-card">
       <Text tone="muted">{LINE[phone.status]}</Text>
       <Action phone={phone} />
-    </AccountSection>
+    </Panel>
   );
 }

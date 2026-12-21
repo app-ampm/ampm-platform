@@ -101,6 +101,13 @@ describe("Screen", () => {
     expect(className("screen")).toContain("bg-surface");
   });
 
+  it("raises the footer over the night as a paper card to write on", async () => {
+    await onPhone(<Screen testID="screen" footerTone="paper" footer={<Text>Write</Text>} />);
+    expect(className("screen-footer")).toEqual(
+      expect.arrayContaining(["on-paper", "bg-surface", "rounded-t-2xl", "border-t-0"]),
+    );
+  });
+
   it("lets a page that opens on a picture run under the status bar and the home indicator", async () => {
     await onPhone(<Screen testID="screen" edges="bleed" />);
     expect(screen.getByTestId("screen-main")).toHaveStyle({ paddingTop: 0 });

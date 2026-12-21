@@ -76,7 +76,7 @@ export function milestoneTypeLabel(type: BookingMilestoneType): string {
 }
 
 const EVENT_LABEL: Record<string, string> = {
-  submitted: "Request submitted",
+  submitted: "Enquiry sent",
   sent_to_hotel: "Sent to the hotel",
   hotel_response: "Hotel responded",
   negotiation_note: "Negotiation update",

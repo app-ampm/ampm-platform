@@ -16,11 +16,19 @@ export interface FactRow {
 
 export interface FactRowsProps {
   readonly items: readonly FactRow[];
+  /** The label over the fact, for a narrow panel (Admin-Inbox's side card). */
+  readonly isStacked?: boolean | undefined;
   readonly className?: string | undefined;
   readonly testID?: string | undefined;
 }
 
-function FactLine({ item, isFirst }: { readonly item: FactRow; readonly isFirst: boolean }) {
+interface FactLineProps {
+  readonly item: FactRow;
+  readonly isFirst: boolean;
+  readonly isStacked: boolean;
+}
+
+function FactLine({ item, isFirst, isStacked }: FactLineProps) {
   const { label, value, detail, trailing } = item;
   return (
     <View
@@ -36,12 +44,16 @@ function FactLine({ item, isFirst }: { readonly item: FactRow; readonly isFirst:
         accessibilityLabel={[`${label}: ${value ?? "not given"}`, detail]
           .filter(Boolean)
           .join(", ")}
-        className="min-w-0 flex-1 flex-row items-baseline gap-3.5"
+        className={cn("min-w-0 flex-1", isStacked ? "" : "flex-row items-baseline gap-3.5")}
       >
-        <Text weight="semibold" tone="muted" className="w-24 shrink-0 text-md md:w-28">
+        <Text
+          weight="semibold"
+          tone="muted"
+          className={cn("text-md", isStacked ? "" : "w-24 shrink-0 md:w-28")}
+        >
           {label}
         </Text>
-        <View className="min-w-0 flex-1">
+        <View className={cn("min-w-0", isStacked ? "" : "flex-1")}>
           <Text weight="bold">{value ?? "—"}</Text>
           {detail ? (
             <Text tone="muted" className="text-md">
@@ -62,11 +74,11 @@ function FactLine({ item, isFirst }: { readonly item: FactRow; readonly isFirst:
  *
  *   <FactRows items={[{ key: "email", label: "Email", value: lead.email }]} />
  */
-export function FactRows({ items, className, testID }: FactRowsProps) {
+export function FactRows({ items, isStacked = false, className, testID }: FactRowsProps) {
   return (
     <View accessibilityRole="list" className={cn("flex-col", className)} testID={testID}>
       {items.map((item, index) => (
-        <FactLine key={item.key} item={item} isFirst={index === 0} />
+        <FactLine key={item.key} item={item} isFirst={index === 0} isStacked={isStacked} />
       ))}
     </View>
   );

@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { useBookingMilestones, useSiteVisits, useUpdateSiteVisitFeedback } from "@ampm/api-client";
 import {
   clientAmount,
@@ -11,12 +9,16 @@ import {
   Input,
   MoneyText,
   Row,
+  SectionError,
   Stack,
   StatusChip,
   Stepper,
   useToast,
   type StepperStep,
 } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
+import { useKeptText } from "@/lib/kept-state";
 
 import {
   formatPickedDay,
@@ -25,8 +27,6 @@ import {
   milestoneTypeLabel,
   visitBadge,
 } from "./consultancy.format";
-import { EnquirySection } from "./enquiry-section";
-import { SectionError } from "./section-error";
 
 /** The visits to the hotel: the day, whether it stands, and what the client thought of it. */
 export function VisitsSection({ enquiryId }: { readonly enquiryId: string }) {
@@ -54,7 +54,7 @@ interface VisitProps {
 function useVisitFeedback({ visit, enquiryId }: VisitProps) {
   const toast = useToast();
   const feedback = useUpdateSiteVisitFeedback(visit.id, enquiryId);
-  const [text, setText] = useState(visit.clientFeedback ?? "");
+  const [text, setText] = useKeptText(`visit-${visit.id}`, visit.clientFeedback ?? "");
   const save = (): void =>
     feedback.mutate(
       { clientFeedback: text.trim().length > 0 ? text : null },
@@ -70,7 +70,7 @@ function VisitCard({ visit, enquiryId }: VisitProps) {
   const { text, setText, save, isSaving } = useVisitFeedback({ visit, enquiryId });
   const badge = visitBadge[visit.status];
   return (
-    <EnquirySection
+    <Panel
       title={`Your visit, ${formatPickedDay(visit.scheduledAt)}`}
       trailing={<StatusChip label={badge.label} tone={badge.tone} />}
       testID={`visit-${visit.id}`}
@@ -87,7 +87,7 @@ function VisitCard({ visit, enquiryId }: VisitProps) {
           Save
         </Button>
       </Stack>
-    </EnquirySection>
+    </Panel>
   );
 }
 
@@ -136,13 +136,13 @@ export function MilestonesSection({ enquiryId }: { readonly enquiryId: string })
     );
   if (milestones.data.items.length === 0) return null;
   return (
-    <EnquirySection title="Your booking, step by step">
+    <Panel title="Your booking, step by step">
       <Stepper
         orientation="vertical"
         current={-1}
         steps={milestoneSteps(milestones.data.items)}
         testID="booking-milestones"
       />
-    </EnquirySection>
+    </Panel>
   );
 }

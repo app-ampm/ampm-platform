@@ -1,42 +1,53 @@
 import type { Href } from "expo-router";
 
-import type { ConversationListQuery, ConversationView } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui";
+import {
+  capitalised,
+  countWord,
+  type ConversationListQuery,
+  type ConversationView,
+} from "@ampm/core";
+
+import { lastActivity } from "@/features/chat/chat.format";
 
 /**
- * The console's queue views (TW-98), kept in the address as `view` so they hold while conversations
- * open beside the queue and survive a refresh: every live conversation, the reader's own, the ones
- * nobody holds, and the closed ones.
+ * The inbox's views (Admin-Inbox), kept in the address as `view` so they hold while conversations open
+ * beside the queue and survive a refresh: the clients waiting for AMPM, the reader's own chats, the ones
+ * nobody has taken, every open one, and the closed ones.
  */
-export type ConsoleView = "active" | "mine" | "unassigned" | "closed";
+export type ConsoleView = "waiting" | "mine" | "unassigned" | "active" | "closed";
 
 export const CONSOLE_VIEWS: ReadonlyArray<{ readonly value: ConsoleView; readonly label: string }> =
   [
-    { value: "active", label: "All open" },
+    { value: "waiting", label: "Waiting" },
     { value: "mine", label: "Mine" },
-    { value: "unassigned", label: "Unassigned" },
+    { value: "unassigned", label: "No owner" },
+    { value: "active", label: "Everyone" },
     { value: "closed", label: "Closed" },
   ];
 
 type Param = string | string[] | undefined;
 
-/** The `view` search param, or "active" for none or one this screen does not know. */
+/** The `view` search param, or "waiting" for none or one this screen does not know. */
 export function parseConsoleView(value: Param): ConsoleView {
   const text = Array.isArray(value) ? value[0] : value;
-  return CONSOLE_VIEWS.find((view) => view.value === text)?.value ?? "active";
+  return CONSOLE_VIEWS.find((view) => view.value === text)?.value ?? "waiting";
 }
 
+/** As many as the API gives at once: the longest wait is only known once all who wait are here. */
+const EVERYONE_WAITING = 100;
+
 /** What the API is asked for a view. */
-export function viewQuery(view: ConsoleView): Partial<ConversationListQuery> {
+export function viewQuery(view: ConsoleView): Partial<Omit<ConversationListQuery, "cursor">> {
+  if (view === "waiting") return { status: "open", limit: EVERYONE_WAITING };
   if (view === "mine") return { status: "active", assignee: "me" };
   if (view === "unassigned") return { status: "active", assignee: "none" };
   if (view === "closed") return { status: "closed" };
   return { status: "active" };
 }
 
-/** The console's page, or a conversation in it, with the view carried along: `/chat/abc?view=mine`. */
+/** The inbox, or a conversation in it, with the view carried along: `/chat/abc?view=mine`. */
 export function consoleHref(view: ConsoleView, id?: string): Href {
-  const params = view === "active" ? {} : { view };
+  const params = view === "waiting" ? {} : { view };
   return id ? { pathname: "/chat/[id]", params: { id, ...params } } : { pathname: "/chat", params };
 }
 
@@ -56,7 +67,7 @@ export function waitLabel(minutes: number): string {
   return `${Math.floor(minutes / (24 * 60))} d`;
 }
 
-/** Nobody holds it and the client has waited at least the configured minutes (TW-98 "States"). */
+/** Nobody has taken it and the client has waited at least the configured minutes (TW-98 "States"). */
 export function isOverdue(
   conversation: ConversationView,
   now: Date,
@@ -66,24 +77,49 @@ export function isOverdue(
   return conversation.assignee === null && waited !== null && waited >= alertMinutes;
 }
 
-/** A queue row's state as staff read it: overdue in gold, waiting for a reply, with the client, closed. */
-export function queueChip(
-  conversation: ConversationView,
-  now: Date,
-  alertMinutes: number,
-): { label: string; tone: StatusTone } {
-  const waited = waitingMinutes(conversation, now);
-  if (waited !== null && isOverdue(conversation, now, alertMinutes)) {
-    return { label: `Unanswered ${waitLabel(waited)}`, tone: "danger" };
-  }
-  if (waited !== null) return { label: `Waiting ${waitLabel(waited)}`, tone: "warning" };
-  if (conversation.status === "waiting_on_client")
-    return { label: "With the client", tone: "info" };
-  if (conversation.status === "closed") return { label: "Closed", tone: "neutral" };
-  return { label: "Needs a reply", tone: "warning" };
+/** Longest wait first, as the inbox answers them. */
+export function longestWaitFirst(
+  conversations: readonly ConversationView[],
+): readonly ConversationView[] {
+  return [...conversations].sort(
+    (a, b) => Date.parse(a.lastMessageAt) - Date.parse(b.lastMessageAt),
+  );
 }
 
-/** Who holds the conversation, as the row and the thread say it. */
-export function holderLabel(conversation: ConversationView): string {
-  return conversation.assignee ? conversation.assignee.name : "Unassigned";
+/** "Four waiting", or that nobody is; a "+" while more wait than were read. */
+export function inboxTitle(waiting: number | null, isFloor = false): string {
+  if (waiting === null) return "Inbox";
+  if (waiting === 0) return "Nobody’s waiting";
+  return isFloor ? `${waiting}+ waiting` : `${capitalised(countWord(waiting))} waiting`;
+}
+
+/** When a chat nobody has taken counts as late, from the console's settings. */
+export function lateRule(alertMinutes: number): string {
+  const minutes = alertMinutes === 1 ? "a minute" : `${alertMinutes} minutes`;
+  return `Late after ${minutes} with nobody on it`;
+}
+
+/** At the end of a row: how long the client has waited, or when it last moved. */
+export function rowTime(conversation: ConversationView, now: Date): string {
+  const waited = waitingMinutes(conversation, now);
+  return waited === null ? lastActivity(conversation, now) : waitLabel(waited);
+}
+
+/** What was said last; AMPM's own words say so. */
+export function rowMessage({ lastMessage, subject }: ConversationView): string {
+  if (!lastMessage) return subject;
+  return lastMessage.senderType === "client" ? lastMessage.body : `AMPM: ${lastMessage.body}`;
+}
+
+const firstName = (name: string): string => name.trim().split(/\s+/)[0] || name;
+
+/** Who has taken it: "With Ritu", or that nobody has. */
+export function ownerLabel({ assignee }: ConversationView): string {
+  return assignee ? `With ${firstName(assignee.name)}` : "No owner";
+}
+
+/** Whose turn it is once it is no longer AMPM's; nothing while the client waits. */
+export function settledLabel({ status }: ConversationView): string | null {
+  if (status === "waiting_on_client") return "Answered";
+  return status === "closed" ? "Closed" : null;
 }

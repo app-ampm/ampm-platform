@@ -36,7 +36,7 @@ function SendNotice({ form }: RequestFormProps) {
   if (form.isOffline) {
     return (
       <Callout kind="offline">
-        Your request has not been sent. Send it again once you are back online.
+        Your enquiry hasn’t been sent. Send it again once you’re back online.
       </Callout>
     );
   }

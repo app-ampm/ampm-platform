@@ -268,7 +268,7 @@ describe("AssistanceRequestScreen", () => {
     );
     await fillWedding();
     await fireEvent.press(send());
-    expect(await screen.findByText(/has not been sent/)).toBeOnTheScreen();
+    expect(await screen.findByText(/hasn’t been sent/)).toBeOnTheScreen();
     await dismissToast();
   });
 });

@@ -17,6 +17,8 @@ import { chatMessage, conversation, CONVERSATION_ID } from "../chat/chat.fixture
 export const ME_ID = "018f0000-0000-7000-8000-00000000f00d";
 export const OTHER_ID = "018f0000-0000-7000-8000-0000000000c9";
 export const BASE = "/chat/conversations";
+/** The clients who wait for AMPM: the inbox's title and its first view. */
+export const WAITING_ONLY = `${BASE}?status=open`;
 export const THREAD = `${BASE}/${CONVERSATION_ID}`;
 
 export function staff(roles: StaffRoleCode[]): MeResponse {
@@ -87,6 +89,7 @@ export function consoleApi(
     "GET /me": () => ok(me),
     "GET /chat/console": () => ok(SETTINGS),
     [`GET ${BASE}`]: () => ok({ items: [WAITING, OTHER], nextCursor: null }),
+    [`GET ${WAITING_ONLY}`]: () => ok({ items: [WAITING], nextCursor: null }),
     [`GET ${THREAD}`]: () => ok(thread),
     [`GET ${THREAD}/messages`]: () =>
       ok({
@@ -106,7 +109,8 @@ export function consoleApi(
     ...extra,
   };
   return (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = String(input).replace(TEST_API_BASE, "").split("?")[0] ?? "";
+    const [address = "", query = ""] = String(input).replace(TEST_API_BASE, "").split("?");
+    const path = query.includes("status=open") ? `${address}?status=open` : address;
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? init.body : "";
     if (method !== "GET") writes.push(`${method} ${path} ${body}`.trim());

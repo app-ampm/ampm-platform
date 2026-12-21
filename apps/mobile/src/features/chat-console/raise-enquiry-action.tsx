@@ -11,9 +11,9 @@ import { RaiseEnquirySheet } from "./raise-enquiry-sheet";
 const ENQUIRY_CREATE_KEY = "consultancy.enquiries.create";
 
 /**
- * "Make it an enquiry" in the console's heading (W4 slice 4e, D-225), for staff who may raise one
+ * "Make it an enquiry" beside the chat (W4 slice 4e, D-225), for staff who may raise one
  * (the create grant, and §7's `draft → submitted` for a client, SM or HT: D-229), while the
- * conversation is about no enquiry yet and the client has written in it.
+ * chat is about no enquiry yet and the client has written in it.
  */
 export function RaiseEnquiryAction({ conversation }: { readonly conversation: ConversationView }) {
   const access = useStaffAccess();
@@ -26,8 +26,9 @@ export function RaiseEnquiryAction({ conversation }: { readonly conversation: Co
   return (
     <>
       <Button
-        variant="night"
+        variant="secondary"
         size="sm"
+        fullWidth
         onPress={() => setOpen(true)}
         testID="console-raise-enquiry"
       >

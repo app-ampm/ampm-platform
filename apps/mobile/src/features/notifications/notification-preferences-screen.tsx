@@ -13,8 +13,8 @@ import {
   useToast,
 } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
 import { BackLink } from "@/components/back-link";
-import { AccountSection } from "@/features/account/account-section";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -35,7 +35,7 @@ function TopicList({ preferences }: { readonly preferences: NotificationPreferen
         { onError: (failure) => toast.show({ title: saveFailure(failure), tone: "danger" }) },
       );
   return (
-    <AccountSection title="Tell me about" testID="topics">
+    <Panel title="Tell me about" testID="topics">
       {preferences.topics.map((topic) => (
         <TopicPreferences
           key={topic.topic}
@@ -44,7 +44,7 @@ function TopicList({ preferences }: { readonly preferences: NotificationPreferen
           onChange={change(topic)}
         />
       ))}
-    </AccountSection>
+    </Panel>
   );
 }
 

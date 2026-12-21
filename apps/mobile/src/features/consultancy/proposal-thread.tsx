@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { useAddProposalComment, useProposalComments, type ProposalSide } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
 import {
@@ -12,6 +10,8 @@ import {
   Text,
   useToast,
 } from "@ampm/ui";
+
+import { useKeptText } from "@/lib/kept-state";
 
 import { COMMENT_MAX_LENGTH, commentMeta, spokenAuthor, type ThreadSide } from "./proposal.format";
 
@@ -64,7 +64,7 @@ function ThreadComments({ proposalId, side }: Omit<ProposalThreadProps, "isOpen"
 
 /** The field and Send; the draft clears once AMPM has the comment, and stays if it could not be sent. */
 function ThreadComposer({ proposalId, side }: Omit<ProposalThreadProps, "isOpen">) {
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useKeptText(`comment-${proposalId}`);
   const toast = useToast();
   const add = useAddProposalComment(proposalId, side);
   const send = (text: string): void => {
@@ -73,7 +73,7 @@ function ThreadComposer({ proposalId, side }: Omit<ProposalThreadProps, "isOpen"
       onSuccess: () => setDraft(""),
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not send your comment",
+          title: isAppError(error) ? error.message : "We couldn’t send your comment. Try again.",
           tone: "danger",
         }),
     });

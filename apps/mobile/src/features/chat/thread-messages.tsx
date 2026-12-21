@@ -45,7 +45,8 @@ interface ThreadMessageProps {
 
 /** One message, with its writer's initials where there is room for them. */
 function ThreadMessage({ message, senders, namesOwn }: ThreadMessageProps) {
-  // A phone names the other side in its header, and keeps the width for the words.
+  // A phone names the other side in its header, and keeps the width for the words; the team's inbox
+  // has one client a chat, named above it.
   const { isWide } = useWindowClass();
   const name = senderName(message);
   // Gold for the first who answered, peacock for the next: two people are told apart.
@@ -55,7 +56,7 @@ function ThreadMessage({ message, senders, namesOwn }: ThreadMessageProps) {
       body={message.body}
       mine={message.mine}
       meta={messageMeta(message, namesOwn)}
-      avatar={isWide ? <Avatar name={name} tone={tone} /> : undefined}
+      avatar={isWide && !namesOwn ? <Avatar name={name} tone={tone} /> : undefined}
       spokenSender={spokenSender(message, namesOwn)}
       testID={`message-${message.id}`}
     />

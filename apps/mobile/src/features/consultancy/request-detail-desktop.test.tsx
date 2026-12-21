@@ -11,6 +11,7 @@ import {
   ENQUIRY_DETAIL,
   ENQUIRY_ID,
   enquiryDetailApi as enquiryApi,
+  fail,
   fakeApi,
   ok,
   page,
@@ -155,5 +156,19 @@ describe("RequestDetailScreen at a desk", () => {
     expect(await screen.findByTestId("enquiry-withdraw-sheet-confirm")).toBeOnTheScreen();
     await resizeTo(1440);
     expect(screen.getByTestId("enquiry-withdraw-sheet-confirm")).toBeOnTheScreen();
+  });
+
+  it("keeps a no being asked about while a phone turns on its side", async () => {
+    mockWindow.width = 390;
+    await renderDetail(enquiryApi());
+    await fireEvent.press(await screen.findByTestId("proposal-decline"));
+    expect(await screen.findByTestId("proposal-decline-sheet-confirm")).toBeOnTheScreen();
+    await resizeTo(844);
+    expect(screen.getByTestId("proposal-decline-sheet-confirm")).toBeOnTheScreen();
+  });
+
+  it("still says where it stands when the proposals cannot be read", async () => {
+    await renderDetail(enquiryApi({ [PROPOSALS]: fail(403, "forbidden") }));
+    expect(await screen.findByTestId("enquiry-standing")).toBeOnTheScreen();
   });
 });

@@ -31,4 +31,12 @@ describe("FactRows", () => {
     );
     expect(within(screen.getByTestId("fact-paid")).getByText("Open")).toBeOnTheScreen();
   });
+
+  it("stands the label over the fact in a narrow panel, and still reads as one", async () => {
+    await renderWithProviders(
+      <FactRows isStacked items={[{ key: "plan", label: "Plan", value: "Hotel Discovery" }]} />,
+    );
+    const row = screen.getByLabelText("Plan: Hotel Discovery");
+    expect(String(row.props.className).split(" ")).not.toContain("flex-row");
+  });
 });

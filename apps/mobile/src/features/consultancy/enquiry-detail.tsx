@@ -3,6 +3,7 @@ import type { HotelEnquiryClientDetailView, HotelProposalClientView } from "@amp
 import { Columns, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+import { KeepState } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { EnquiryAbout } from "./enquiry-about";
@@ -40,18 +41,23 @@ interface PageProps extends RecordsProps {
 function ProposalOrState({ proposals, versions, enquiry }: PageProps) {
   const { isWide } = useWindowClass();
   const [proposal] = versions;
+  // A phone says where it stands above everything else.
+  const standing = isWide ? <EnquiryStandingPaper enquiry={enquiry} /> : null;
   if (proposals.isPending)
     return <Skeleton className="h-64 w-full rounded-xl md:rounded-3xl" testID="proposal-loading" />;
   if (proposals.isError)
     return (
-      <SectionError
-        title="We couldn’t load the proposal"
-        error={proposals.error}
-        onRetry={() => void proposals.refetch()}
-      />
+      <>
+        <SectionError
+          title="We couldn’t load the proposal"
+          error={proposals.error}
+          onRetry={() => void proposals.refetch()}
+        />
+        {standing}
+      </>
     );
   if (proposal) return <ProposalPaper key={proposal.id} proposal={proposal} />;
-  return isWide ? <EnquiryStandingPaper enquiry={enquiry} /> : null;
+  return standing;
 }
 
 /** What is told, read and followed, in one order at every width. */
@@ -141,9 +147,9 @@ export function EnquiryDetail({ enquiry }: DetailProps) {
   const note = useEnquiryNote(enquiry);
   const Page = enquiry.status === "draft" ? DraftPage : SentPage;
   return (
-    <>
+    <KeepState>
       <Page enquiry={enquiry} onEditNote={note.open} />
       <EnquiryNoteSheet enquiry={enquiry} note={note} />
-    </>
+    </KeepState>
   );
 }

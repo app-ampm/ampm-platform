@@ -43,7 +43,7 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly header?: ReactNode;
   /** A sticky bar along the bottom (price and action, form actions). */
   readonly footer?: ReactNode;
-  /** `night` (default) is the canvas; `cream` closes a page whose words stand on paper (a hotel's price). */
+  /** `night` (default) is the canvas; `cream` closes a page whose words stand on paper (a hotel's price); `paper` is a card to write on over the night. */
   readonly footerTone?: ScreenFooterTone | undefined;
   /** The TabBar, docked over the end of the content, which keeps room for it. */
   readonly tabBar?: ReactNode;

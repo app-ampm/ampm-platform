@@ -5,6 +5,7 @@ import type { HotelProposalClientView } from "@ampm/core";
 import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
+import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -111,7 +112,9 @@ export function ProposalScreen({ proposalId }: { readonly proposalId: string }) 
           notFound={{ title: "We can’t find this proposal" }}
         />
       ) : (
-        <ProposalBody key={proposal.data.id} proposal={proposal.data} />
+        <KeepState key={proposal.data.id}>
+          <ProposalBody proposal={proposal.data} />
+        </KeepState>
       )}
     </Screen>
   );

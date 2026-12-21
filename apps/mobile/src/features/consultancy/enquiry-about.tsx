@@ -2,8 +2,9 @@ import { useAssistanceServices } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
 import { Button, FactList, Text } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+
 import { serviceNames } from "./assistance-request.form";
-import { EnquirySection } from "./enquiry-section";
 import { askedFor } from "./enquiry.format";
 
 export interface EnquiryAboutProps {
@@ -21,7 +22,7 @@ export function EnquiryAbout({ enquiry, onEditNote }: EnquiryAboutProps) {
   const canEdit = onEditNote !== undefined && enquiry.status !== "closed";
   const help = serviceNames(enquiry.requestedServices, services.data?.items ?? []);
   return (
-    <EnquirySection
+    <Panel
       title="What you asked for"
       trailing={
         canEdit ? (
@@ -40,6 +41,6 @@ export function EnquiryAbout({ enquiry, onEditNote }: EnquiryAboutProps) {
           </Text>
         )}
       </>
-    </EnquirySection>
+    </Panel>
   );
 }

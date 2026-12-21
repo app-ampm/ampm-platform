@@ -3,8 +3,9 @@ import { useRouter } from "expo-router";
 import type { HotelProposalClientView } from "@ampm/core";
 import { Callout, FactList, ListItem, StatusChip } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+
 import { proposalBadge, proposalDates } from "./consultancy.format";
-import { EnquirySection } from "./enquiry-section";
 import { proposalChanges, versionBefore } from "./proposal-page.format";
 import { currentVersion, versionsNewestFirst } from "./proposal.format";
 
@@ -25,12 +26,12 @@ export function ProposalChanges({ proposal, versions }: ProposalVersionsProps) {
   const changes = before ? proposalChanges(proposal, before) : [];
   if (!before || changes.length === 0) return null;
   return (
-    <EnquirySection
+    <Panel
       title={`What changed since version ${before.versionNumber}`}
       testID="proposal-changes-list"
     >
       <FactList items={changes} />
-    </EnquirySection>
+    </Panel>
   );
 }
 
@@ -63,7 +64,7 @@ export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
   const others = versionsNewestFirst(versions).filter(({ id }) => id !== proposal.id);
   if (others.length === 0) return null;
   return (
-    <EnquirySection title="Other versions" tone="night" testID="proposal-versions">
+    <Panel title="Other versions" tone="night" testID="proposal-versions">
       <>
         {others.map((version, index) => {
           const badge = proposalBadge[version.status];
@@ -82,6 +83,6 @@ export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
           );
         })}
       </>
-    </EnquirySection>
+    </Panel>
   );
 }

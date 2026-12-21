@@ -8,7 +8,7 @@ import { ChatComposer, type ChatComposerProps } from "./chat-composer";
 import { MessageBubble } from "./message-bubble";
 import { TypingIndicator } from "./typing-indicator";
 
-function ComposerStory({ look }: Pick<ChatComposerProps, "look">) {
+function ComposerStory({ look, sendLabel }: Pick<ChatComposerProps, "look" | "sendLabel">) {
   const [draft, setDraft] = useState("");
   return (
     <ChatComposer
@@ -17,6 +17,7 @@ function ComposerStory({ look }: Pick<ChatComposerProps, "look">) {
       onSend={() => setDraft("")}
       maxLength={4000}
       look={look}
+      sendLabel={sendLabel}
     />
   );
 }
@@ -65,6 +66,18 @@ export const stories = defineStories({
             <ComposerStory look="pill" />
           </Stack>
         </Card>
+      ),
+    },
+    {
+      name: "The team's answer: a paper card at a desk, a paper footer on a phone",
+      description: "The desk's card holds the tools beside a named Send.",
+      render: () => (
+        <Stack gap={4}>
+          <ComposerStory look="desk" sendLabel="Send to Rohit" />
+          <Card tone="paper">
+            <ComposerStory look="paper" />
+          </Card>
+        </Stack>
       ),
     },
   ],

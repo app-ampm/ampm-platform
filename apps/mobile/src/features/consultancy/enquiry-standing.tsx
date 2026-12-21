@@ -1,9 +1,10 @@
 import type { HotelEnquiryClientView } from "@ampm/core";
 import { Card, Garland, Stepper, Text } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+
 import { savedStatus } from "../portal/saved-status.format";
 import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
-import { EnquirySection } from "./enquiry-section";
 
 export interface EnquiryStandingProps {
   readonly enquiry: HotelEnquiryClientView;
@@ -40,13 +41,13 @@ export function EnquiryStanding({ enquiry }: EnquiryStandingProps) {
 export function EnquiryStandingPaper({ enquiry }: EnquiryStandingProps) {
   const step = enquiryStep(enquiry);
   return (
-    <EnquirySection title="Where it stands" testID="enquiry-standing">
+    <Panel title="Where it stands" testID="enquiry-standing">
       <Text weight="bold" className="text-lg">
         {savedStatus(enquiry, new Date()).line}
       </Text>
       {step === null || step < 0 ? null : (
         <Stepper orientation="vertical" steps={ENQUIRY_STEPS} current={step} />
       )}
-    </EnquirySection>
+    </Panel>
   );
 }

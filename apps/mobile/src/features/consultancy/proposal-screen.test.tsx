@@ -164,6 +164,16 @@ describe("ProposalScreen (CP-10)", () => {
     );
   });
 
+  it("keeps a comment being written when the page is laid out for a wider window", async () => {
+    const fetchImpl = proposalApi(SHARED_PROPOSAL);
+    await renderProposal(fetchImpl);
+    await fireEvent.changeText(await screen.findByTestId("proposal-comment-field"), "And parking?");
+    mockWindow.width = 844;
+    // Any change to the page reads the window again, and the comments move to the left column.
+    await fireEvent.press(screen.getByTestId("proposal-decline"));
+    expect(screen.getByTestId("proposal-comment-field")).toHaveDisplayValue("And parking?");
+  });
+
   it("opens the document through a minted link", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     const withDocument = { ...SHARED_PROPOSAL, documentId: "018f0000-0000-7000-8000-0000000000f1" };
