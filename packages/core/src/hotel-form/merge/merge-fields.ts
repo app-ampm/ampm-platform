@@ -1,4 +1,5 @@
 import type { HotelFieldKind } from "../../hotel-change-set";
+import { catalogueStars } from "../../hotel-stars";
 import type { HotelFormRevisionAnswers } from "../../schemas/hotel-form-revision";
 import { HOTEL_FACILITY_OTHER } from "../../schemas/hotel-form-options";
 
@@ -77,6 +78,11 @@ function areaOf(
   return area.unit === "sqft" ? { sqft: area.value } : { sqm: area.value };
 }
 
+/** The star category in the catalogue's form: a plain rating as its number, as every other hotel's is. */
+function starsOf(category: string | null | undefined) {
+  return typeof category === "string" ? catalogueStars(category) : category;
+}
+
 const property = (answers: Answers) => answers.property.answers;
 const IDENTITY = { isIdentity: true } as const;
 const LONG_CLIENT_TEXT = { isClientText: true, maxLength: 10_000 } as const;
@@ -90,7 +96,7 @@ const LONG_CLIENT_TEXT = { isClientText: true, maxLength: 10_000 } as const;
 export const HOTEL_MERGE_FIELDS: readonly MergeFieldRule[] = [
   rule("name", "property", "text", (a) => property(a).name, IDENTITY),
   rule("parentGroup", "property", "text", (a) => property(a).groupName),
-  rule("starCategory", "property", "text", (a) => property(a).starCategory),
+  rule("starCategory", "property", "text", (a) => starsOf(property(a).starCategory)),
   rule("address", "property", "text", (a) => property(a).street, { ...IDENTITY, maxLength: 500 }),
   rule("locality", "property", "text", (a) => property(a).locality),
   rule("city", "property", "text", (a) => property(a).city),

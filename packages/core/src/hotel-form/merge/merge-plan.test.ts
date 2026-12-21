@@ -5,6 +5,7 @@ import { planMerge } from "./merge-plan";
 import { answersOf, CONTACT_ID, inputOf, STORED_CONTACT } from "./merge-test-input";
 import type { MergeInput } from "./merge-types";
 
+const HOTEL_ID = "0190a3b4-0000-7000-8000-0000000000aa";
 const itemOf = (input: MergeInput, key: string) =>
   planMerge(input).items.find((item) => item.key === key);
 const codesOf = (input: MergeInput) => planMerge(input).blockers.map((blocker) => blocker.code);
@@ -185,6 +186,29 @@ describe("planMerge: contacts", () => {
     });
     expect(codesOf({ ...base, draft: { decisions, verify: [] } })).toEqual(["two_primaries"]);
     expect(answers.contact.answers.contacts).toHaveLength(2);
+  });
+});
+
+describe("planMerge: the star category", () => {
+  const starred = (given: string, stored: string | null) =>
+    itemOf(
+      inputOf({
+        answers: answersOf({ property: { starCategory: given } }),
+        hotel: { id: HOTEL_ID, status: "active", fields: { starCategory: stored } },
+      }),
+      "field:starCategory",
+    );
+
+  it("takes a plain rating as the catalogue's number, and a category with words of its own as given", () => {
+    expect(starred("5 star", null)).toMatchObject({ incoming: "5", resolved: "take" });
+    expect(starred("5 star deluxe", null)).toMatchObject({ incoming: "5 star deluxe" });
+    expect(starred("Heritage", null)).toMatchObject({ incoming: "Heritage" });
+  });
+
+  it("is the same as ours however ours is written, and asks when the rating differs", () => {
+    expect(starred("5 star", "5")).toMatchObject({ isSame: true });
+    expect(starred("5 star", "5 star")).toMatchObject({ isSame: true });
+    expect(starred("5 star", "4")).toMatchObject({ isSame: false, resolved: null });
   });
 });
 

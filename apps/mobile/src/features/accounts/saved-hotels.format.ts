@@ -1,8 +1,12 @@
-import { formatDay, type SavedHotelStaffHotel, type SavedHotelStaffView } from "@ampm/core";
+import {
+  formatDay,
+  starsLabel,
+  type SavedHotelStaffHotel,
+  type SavedHotelStaffView,
+} from "@ampm/core";
 import type { StatusTone } from "@ampm/ui";
 
 import { hotelStatusLabel, hotelStatusTone } from "../hotels-admin/hotels-admin.format";
-import { starLabel } from "../hotels/hotels.format";
 
 /*
  * Presentation helpers for the staff read of clients' saved hotels (the client hub's panel, the
@@ -12,7 +16,7 @@ import { starLabel } from "../hotels/hotels.format";
 /** Where the hotel is and its stars: "Udaipur, 5-star", or the destination alone. */
 export function savedHotelPlace(hotel: SavedHotelStaffHotel): string {
   return hotel.starCategory
-    ? `${hotel.destinationName}, ${starLabel(hotel.starCategory)}`
+    ? `${hotel.destinationName}, ${starsLabel(hotel.starCategory)}`
     : hotel.destinationName;
 }
 
