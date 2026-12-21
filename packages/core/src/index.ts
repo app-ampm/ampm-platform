@@ -78,6 +78,7 @@ export {
 // Canonical JSON (D-190 §1): what the hotel form's section and revision hashes are taken of, and its size.
 export { canonicalJson, isCanonicalBlank, utf8ByteLength } from "./canonical-json";
 export { matchContact, matchRowsByName, similarRows, suggestVenueType } from "./hotel-row-match";
+export { catalogueStars, starsLabel } from "./hotel-stars";
 export type {
   HotelContactMatch,
   HotelContactMatchKey,

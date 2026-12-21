@@ -3,6 +3,7 @@ import {
   formatAmount,
   formatDayRange,
   formatShortDay,
+  starsLabel,
   type HotelCardSummary,
   type HotelView,
   type WeddingDetailsView,
@@ -16,7 +17,6 @@ import {
   priceRangeAmounts,
   priceRangeUnit,
   roomsLabel,
-  starLabel,
 } from "./hotels.format";
 
 /** The first option of each choice: no place, no number of guests. */
@@ -49,7 +49,7 @@ export function weddingDates(wedding: WeddingDetailsView | undefined): string | 
 /** A card's line under the name: "Udaipur, 5-star, 84 rooms", or where it is when that is all. */
 export function hotelCardLine(hotel: HotelView): string {
   const facts = [
-    hotel.starCategory ? starLabel(hotel.starCategory) : null,
+    hotel.starCategory ? starsLabel(hotel.starCategory) : null,
     hotel.totalRooms === null ? null : roomsLabel(hotel.totalRooms),
   ].filter(Boolean);
   return facts.length === 0

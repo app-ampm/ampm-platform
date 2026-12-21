@@ -92,6 +92,12 @@ describe("what a search found", () => {
 describe("a hotel card's facts", () => {
   it("lines up the place, the stars and the rooms, or says fully where it is", () => {
     expect(hotelCardLine(hotelFixture())).toBe("Udaipur, 5-star, 84 rooms");
+    expect(hotelCardLine(hotelFixture({ starCategory: "5 star deluxe" }))).toBe(
+      "Udaipur, 5-star deluxe, 84 rooms",
+    );
+    expect(hotelCardLine(hotelFixture({ starCategory: "Heritage" }))).toBe(
+      "Udaipur, Heritage, 84 rooms",
+    );
     expect(hotelCardLine(hotelFixture({ starCategory: null }))).toBe("Udaipur, 84 rooms");
     expect(hotelCardLine(hotelFixture({ starCategory: null, totalRooms: null }))).toBe(
       "Udaipur, Rajasthan",

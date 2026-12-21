@@ -1,4 +1,9 @@
-import type { HotelListQuery, HotelListSort, HotelReach } from "@ampm/core";
+import {
+  catalogueStars,
+  type HotelListQuery,
+  type HotelListSort,
+  type HotelReach,
+} from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
 
@@ -40,6 +45,23 @@ function venueWhere(query: HotelListQuery): Prisma.HotelVenueWhereInput | null {
 }
 
 /**
+ * The star categories a chosen rating keeps, however each is written: "5", "5 star", "5-star", and the
+ * same rating with words of its own ("5 star deluxe"). A category that is no rating matches exactly.
+ *
+ * @example
+ * starWhere("Heritage"); // [{ starCategory: "Heritage" }]
+ */
+function starWhere(star: string): Prisma.HotelWhereInput[] {
+  const kept = catalogueStars(star);
+  if (!/^\d/.test(kept) || kept.includes(" ")) return [{ starCategory: kept }];
+  return [
+    { starCategory: kept },
+    { starCategory: { startsWith: `${kept} ` } },
+    { starCategory: { startsWith: `${kept}-` } },
+  ];
+}
+
+/**
  * The account whose shortlist `savedOnly` keeps: its live saved hotels. A principal with no account (none
  * to save into) keeps nothing; the filter never widens to every shortlist.
  */
@@ -67,7 +89,7 @@ export function catalogueWhere(
   const where = reachWhere(reach);
   if (query.destinationId) where.destinationId = query.destinationId;
   if (query.q) where.name = { contains: query.q, mode: "insensitive" };
-  if (query.star) where.starCategory = query.star;
+  if (query.star) where.OR = starWhere(query.star);
   if (query.minRooms) where.totalRooms = { gte: query.minRooms };
   const venue = venueWhere(query);
   if (venue) where.venues = { some: venue };

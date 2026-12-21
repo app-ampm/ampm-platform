@@ -4,7 +4,7 @@ import type { SelectOption } from "@ampm/ui";
 import type { HotelFilters } from "./hotels.format";
 import { ANY, guestOptions } from "./search.format";
 
-/** Star-rating options; "any" clears the filter. Hotels carry "3", "4" or "5" (CP-04). */
+/** Star-rating options; "any" clears the filter. The API finds a rating however a hotel's is written (CP-04). */
 const STAR_OPTIONS: readonly SelectOption<string>[] = [
   { value: ANY, label: "Any rating" },
   { value: "5", label: "5-star" },
