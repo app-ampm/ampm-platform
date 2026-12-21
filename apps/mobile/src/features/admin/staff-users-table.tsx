@@ -41,13 +41,7 @@ function PersonCell({ user }: { readonly user: StaffUserView }) {
 /** When they were last here, or why they can't be: an invite not taken up, an account turned off. */
 function LastHereCell({ user, now }: { readonly user: StaffUserView; readonly now: Date }) {
   if (user.status !== "active") {
-    return (
-      <StatusChip
-        label={userStatusLabel(user.status)}
-        tone={userStatusTone(user.status)}
-        size="sm"
-      />
-    );
+    return <StatusChip label={userStatusLabel(user)} tone={userStatusTone(user)} size="sm" />;
   }
   return <Text>{lastHereLabel(user.lastLoginAt, now)}</Text>;
 }

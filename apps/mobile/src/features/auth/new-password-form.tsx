@@ -1,10 +1,8 @@
 import { View } from "react-native";
 import { useState } from "react";
 
+import { isCommonPassword, MIN_PASSWORD_LENGTH, newPassword } from "@ampm/core";
 import { Button, Icon, Input, Row, Stack, Text } from "@ampm/ui";
-
-/** The shortest password AMPM's own sign-in accepts (D-142). */
-export const MIN_PASSWORD_LENGTH = 12;
 
 interface PasswordRuleProps {
   readonly isMet: boolean;
@@ -34,6 +32,7 @@ function PasswordRule({ isMet, label }: PasswordRuleProps) {
 
 function PasswordRules({ password, again }: { readonly password: string; readonly again: string }) {
   const isLongEnough = password.length >= MIN_PASSWORD_LENGTH;
+  const isEasy = isLongEnough && isCommonPassword(password);
   const isSame = password.length > 0 && password === again;
   return (
     <Stack gap={2.5} accessibilityLiveRegion="polite" testID="password-rules">
@@ -44,6 +43,10 @@ function PasswordRules({ password, again }: { readonly password: string; readonl
             ? `${password.length} letters or numbers`
             : `${password.length} of ${MIN_PASSWORD_LENGTH} letters or numbers`
         }
+      />
+      <PasswordRule
+        isMet={isLongEnough && !isEasy}
+        label={isEasy ? "Too easy to guess. Try three random words" : "Hard to guess"}
       />
       <PasswordRule
         isMet={isSame}
@@ -62,14 +65,14 @@ interface NewPasswordFormProps {
 
 /**
  * A new password, typed twice: when an account is set up, or after a reset. Its rules are ticked as they
- * are met, and the button waits for both.
+ * are met, and the button waits for all of them.
  *
  *   <NewPasswordForm onSubmit={setPassword} pending={isPending} errorText={error} cta="Continue" />
  */
 export function NewPasswordForm({ onSubmit, pending, errorText, cta }: NewPasswordFormProps) {
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
-  const isReady = password.length >= MIN_PASSWORD_LENGTH && password === again;
+  const isReady = newPassword.safeParse(password).success && password === again;
   const submit = (): void => {
     if (isReady) onSubmit(password);
   };

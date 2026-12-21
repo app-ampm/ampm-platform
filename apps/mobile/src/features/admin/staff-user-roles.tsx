@@ -6,6 +6,8 @@ import { Button, Checkbox, Skeleton, Stack, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
+import { refusalReason } from "./admin.format";
+
 interface RolesBodyProps {
   readonly roles: UseQueryResult<RoleView[]>;
   readonly assignedKeys: readonly string[];
@@ -60,8 +62,8 @@ export function StaffUserRoles({ user }: { readonly user: StaffUserView }) {
   const assign = useAssignStaffRole(user.id);
   const unassign = useUnassignStaffRole(user.id);
   const pending = assign.isPending || unassign.isPending;
-  const onError = (): void =>
-    void toast.show({ title: "We couldn’t change the role", tone: "danger" });
+  const onError = (error: unknown): void =>
+    void toast.show({ title: refusalReason(error, "We couldn’t change the role"), tone: "danger" });
   const toggle = (role: RoleView, assigned: boolean): void => {
     if (pending) return;
     const added = (): void => void toast.show({ title: `${role.name} added`, tone: "success" });

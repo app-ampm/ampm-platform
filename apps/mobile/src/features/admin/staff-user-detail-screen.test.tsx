@@ -93,6 +93,26 @@ describe("StaffUserDetailScreen sign-in", () => {
     expect(await screen.findByTestId("enable-account")).toBeOnTheScreen();
   });
 
+  it("says why the only Super Admin can't be turned off (D-277)", async () => {
+    const reason = "They are the only Super Admin. Make someone else a Super Admin first";
+    await renderDetail({
+      [PERSON]: () => ok(staffUserFixture()),
+      [`${PERSON}/status`]: () => failure("conflict", 409, reason),
+    });
+    await fireEvent.press(await screen.findByTestId("disable-account"));
+    await fireEvent.press(await screen.findByTestId("confirm-disable-confirm"));
+    expect(await screen.findByText(reason)).toBeOnTheScreen();
+  });
+
+  it("says they were invited again when they had never set up their account", async () => {
+    await renderDetail({
+      [PERSON]: () => ok(staffUserFixture({ status: "disabled" })),
+      [`${PERSON}/status`]: () => ok(staffUserFixture({ status: "invited" })),
+    });
+    await fireEvent.press(await screen.findByTestId("enable-account"));
+    expect(await screen.findByText("Invite sent to eva@example.com")).toBeOnTheScreen();
+  });
+
   it("offers sending the invite again while they have not signed in", async () => {
     await renderDetail({
       [PERSON]: () => ok(staffUserFixture({ status: "invited" })),

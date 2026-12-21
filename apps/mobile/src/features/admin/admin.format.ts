@@ -1,4 +1,10 @@
-import { countWord, type StaffUserPage, type StaffUserView, type UserStatus } from "@ampm/core";
+import {
+  countWord,
+  isAppError,
+  type StaffUserPage,
+  type StaffUserView,
+  type UserStatus,
+} from "@ampm/core";
 import { STAFF_ROLES } from "@ampm/policy";
 import type { StatusTone } from "@ampm/ui";
 
@@ -24,12 +30,33 @@ const STATUS_TONE: Record<UserStatus, StatusTone> = {
   locked: "danger",
 };
 
-export function userStatusLabel(status: UserStatus): string {
-  return STATUS_LABEL[status];
+/** What the state of an account is read from: an invite that never arrived says so (D-277). */
+type AccountState = Pick<StaffUserView, "status" | "inviteFailed">;
+
+export function userStatusLabel(user: AccountState): string {
+  return user.inviteFailed ? "Invite didn’t arrive" : STATUS_LABEL[user.status];
 }
 
-export function userStatusTone(status: UserStatus): StatusTone {
-  return STATUS_TONE[status];
+export function userStatusTone(user: AccountState): StatusTone {
+  return user.inviteFailed ? "danger" : STATUS_TONE[user.status];
+}
+
+/** What the page says once an invite was asked for: on its way, or already known not to have arrived. */
+export function inviteToast(user: Pick<StaffUserView, "email" | "inviteFailed">): {
+  title: string;
+  tone: "success" | "danger";
+} {
+  return user.inviteFailed
+    ? { title: `The invite to ${user.email} didn’t go through`, tone: "danger" }
+    : { title: `Invite sent to ${user.email}`, tone: "success" };
+}
+
+/**
+ * Why the server refused a change to someone's account ("They are the only Super Admin. Make someone
+ * else a Super Admin first"), or `otherwise` when the reason is not one a person can act on.
+ */
+export function refusalReason(error: unknown, otherwise: string): string {
+  return isAppError(error) && error.code === "conflict" ? error.message : otherwise;
 }
 
 // The staff-user view carries role *keys* ("super_admin", "sales"), the roleKey column the API
@@ -72,7 +99,7 @@ export function signInCodeTone(user: Pick<StaffUserView, "mfaEnabled" | "status"
 
 /** What a row reads after the name, for a screen reader: the roles and the state of the account. */
 export function staffUserSummary(user: StaffUserView): string {
-  return `${roleSummary(user)}, ${userStatusLabel(user.status)}`;
+  return `${roleSummary(user)}, ${userStatusLabel(user)}`;
 }
 
 /** The page's title: "14 people" once every one of them is loaded, and "People" before that. */

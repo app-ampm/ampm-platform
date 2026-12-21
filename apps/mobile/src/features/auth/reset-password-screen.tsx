@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 
-import { SIGN_IN_ERRORS } from "@ampm/core";
+import { MIN_PASSWORD_LENGTH, SIGN_IN_ERRORS } from "@ampm/core";
 import { useResetPassword } from "@ampm/api-client";
 import { Button, SignInLayout, Stack, Text } from "@ampm/ui";
 
-import { MIN_PASSWORD_LENGTH, NewPasswordForm } from "./new-password-form";
+import { NewPasswordForm } from "./new-password-form";
 
 function ResetForm({
   token,

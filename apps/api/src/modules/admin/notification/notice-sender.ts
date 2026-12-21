@@ -69,4 +69,15 @@ export class NoticeSender {
     const told = await this.sent.toldSince(userIds, key, entityId, since);
     return userIds.filter((id) => !told.has(id));
   }
+
+  /**
+   * Whose latest email of this template could not be delivered: refused by the provider, bounced, or
+   * given up on after every attempt (D-277).
+   *
+   * @example
+   * const failed = await sender.undelivered([user.id], "staff.invite");
+   */
+  undelivered(userIds: readonly string[], key: string): Promise<ReadonlySet<string>> {
+    return this.sent.undeliveredEmails(userIds, key);
+  }
 }

@@ -80,6 +80,11 @@ export abstract class NotificationRepository {
     entityId: string,
     since: Date,
   ): Promise<ReadonlySet<string>>;
+  /** Which of these users' latest email of this template could not be delivered (D-277). */
+  abstract undeliveredEmails(
+    userIds: readonly string[],
+    templateKey: string,
+  ): Promise<ReadonlySet<string>>;
   /** Whether the user has opted in to WhatsApp (U-10, D-211). */
   abstract isWhatsappOptedIn(userId: string): Promise<boolean>;
   /** The recipient user's email, for the email channel's delivery address; null if there is none. */
@@ -195,6 +200,24 @@ export class PrismaNotificationRepository extends NotificationRepository {
       distinct: ["recipientId"],
     });
     return new Set(rows.map((row) => row.recipientId));
+  }
+
+  async undeliveredEmails(
+    userIds: readonly string[],
+    templateKey: string,
+  ): Promise<ReadonlySet<string>> {
+    const latest = await this.prisma.notification.findMany({
+      where: {
+        recipientType: "user",
+        recipientId: { in: [...userIds] },
+        channel: "email",
+        templateKey,
+      },
+      orderBy: { id: "desc" },
+      distinct: ["recipientId"],
+      select: { recipientId: true, status: true },
+    });
+    return new Set(latest.filter((row) => row.status === "failed").map((row) => row.recipientId));
   }
 
   async isWhatsappOptedIn(userId: string): Promise<boolean> {

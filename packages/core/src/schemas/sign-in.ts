@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isCommonPassword } from "../common-password.js";
 import { uuid } from "./common.js";
 import { indianPhone } from "./leads.js";
 
@@ -10,11 +11,15 @@ import { indianPhone } from "./leads.js";
  * flow starts from an account AMPM created.
  */
 
-/** A new password: 12 to 128 characters (the 12-character policy staff already had). */
+/** The shortest password AMPM's own sign-in accepts (D-142). */
+export const MIN_PASSWORD_LENGTH = 12;
+
+/** A new password: 12 to 128 characters, and not one of the first anyone would try (D-277). */
 export const newPassword = z
   .string()
-  .min(12, "Use at least 12 characters")
-  .max(128, "Use at most 128 characters");
+  .min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters`)
+  .max(128, "Use at most 128 characters")
+  .refine((password) => !isCommonPassword(password), "Choose one that is harder to guess");
 
 /** A six-digit code from the authenticator app. */
 export const totpCode = z.string().regex(/^\d{6}$/, "Enter the 6-digit code");
