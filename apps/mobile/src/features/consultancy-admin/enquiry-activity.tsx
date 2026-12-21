@@ -1,110 +1,126 @@
 import { useState } from "react";
 
-import { formatDay, type HotelEnquiryStaffDetailView } from "@ampm/core";
-import { Card, InternalPanel, SegmentedControl, Stack, Text } from "@ampm/ui";
+import { formatMoment, type HotelEnquiryStaffDetailView } from "@ampm/core";
+import {
+  Card,
+  Icon,
+  InternalPanel,
+  Row,
+  SegmentedControl,
+  Stack,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { eventLabel } from "../consultancy/consultancy.format";
 import { ActivityComposer } from "./activity-composer";
-import { countNotes, EnquiryNotes, passesFilter, type ThreadFilter } from "./enquiry-notes";
-import { useFrameCard } from "./use-section-card";
 
 type EnquiryEvent = HotelEnquiryStaffDetailView["events"][number];
 
+/** Which side of the thread is shown: everything, what the client sees too, or what only the team does. */
+type ThreadFilter = "all" | "client" | "internal";
+
 const FILTERS: ReadonlyArray<{ readonly value: ThreadFilter; readonly label: string }> = [
   { value: "all", label: "All" },
-  { value: "client", label: "Client-visible" },
-  { value: "internal", label: "Internal" },
+  { value: "client", label: "Client sees" },
+  { value: "internal", label: "Team only" },
 ];
 
 function isThreadFilter(value: string): value is ThreadFilter {
   return FILTERS.some((filter) => filter.value === value);
 }
 
-/**
- * The enquiry's activity: what the team may add (ActivityComposer), then the thread.
- */
+/** Whether an entry the client does (or does not) see passes the switch. */
+function passesFilter(internalOnly: boolean, filter: ThreadFilter): boolean {
+  if (filter === "all") return true;
+  return internalOnly === (filter === "internal");
+}
+
+const NOTHING_SHOWN: Record<ThreadFilter, string> = {
+  all: "Nothing yet. Hotel replies, notes and status changes appear here.",
+  client: "Nothing the client sees yet.",
+  internal: "Nothing kept to the team yet.",
+};
+
+/** The enquiry's activity: what the team may add, then everything that has happened, newest first. */
 export function EnquiryActivity({ enquiry }: { readonly enquiry: HotelEnquiryStaffDetailView }) {
-  const isEmpty = enquiry.events.length === 0 && countNotes(enquiry, "all") === 0;
   return (
-    <Stack gap={3}>
-      <Text variant="heading">Activity</Text>
+    <>
       <ActivityComposer enquiry={enquiry} />
-      {isEmpty ? (
-        <Text variant="bodySmall" tone="muted">
-          Nothing logged yet. Hotel replies, notes and status changes appear here.
-        </Text>
-      ) : (
-        <Thread enquiry={enquiry} />
-      )}
-    </Stack>
+      <Panel title="Activity" testID="enquiry-activity">
+        <Thread events={enquiry.events} />
+      </Panel>
+    </>
   );
 }
 
 /**
- * The enquiry's thread, as T6 sets it: the All · Client-visible · Internal switch, then the standing
- * notes and the full event timeline, newest first, including the internal-only events a client never
- * sees. Internal items sit in InternalPanels, so the two kinds stay apart at a glance as well as by the
- * switch. On a phone the thread is one glass card; in the desktop pane its rows sit straight on the
- * panel.
+ * The full thread, with a switch between what the client sees and what only the team does. The hotel's
+ * own words are the team's, in the internal panel; what the client reads of them is an entry of its own.
  */
-function Thread({ enquiry }: { readonly enquiry: HotelEnquiryStaffDetailView }) {
+function Thread({ events }: { readonly events: readonly EnquiryEvent[] }) {
   const [filter, setFilter] = useState<ThreadFilter>("all");
-  const frame = useFrameCard();
-  const shown = enquiry.events.filter((event) => passesFilter(event.internalOnly, filter));
-  const isEmpty = shown.length === 0 && countNotes(enquiry, filter) === 0;
+  const isWide = useLayoutAt("md");
+  if (events.length === 0) return <Text tone="muted">{NOTHING_SHOWN.all}</Text>;
+  const shown = events.filter((event) => passesFilter(event.internalOnly, filter));
   return (
-    <>
+    <Stack gap={3.5}>
       <SegmentedControl
         accessibilityLabel="Show activity"
         size="sm"
         options={FILTERS}
         value={filter}
         onChange={(value) => setFilter(isThreadFilter(value) ? value : "all")}
+        fullWidth={!isWide}
       />
-      <Card tone={frame.tone} className={frame.className} testID="enquiry-activity">
-        <Stack gap={2}>
-          <EnquiryNotes notes={enquiry} filter={filter} />
-          {isEmpty ? (
-            <Text variant="bodySmall" tone="muted">
-              {filter === "internal"
-                ? "No internal activity yet."
-                : "No client-visible activity yet."}
-            </Text>
-          ) : (
-            shown.map((event) => <EventRow key={event.id} event={event} />)
-          )}
-        </Stack>
-      </Card>
-    </>
+      <Stack gap={2.5}>
+        {shown.length === 0 ? <Text tone="muted">{NOTHING_SHOWN[filter]}</Text> : null}
+        {shown.map((event) => (
+          <EventCard key={event.id} event={event} />
+        ))}
+      </Stack>
+    </Stack>
   );
 }
 
-/** One event: a flat row when the client sees it too, an internal panel when only staff do. */
-function EventRow({ event }: { readonly event: EnquiryEvent }) {
-  const when = formatDay(event.occurredAt);
-  const summary = event.summary ? (
-    <Text variant="bodySmall" tone="body">
-      {event.summary}
-    </Text>
-  ) : null;
+/** One entry: the team's own in the internal panel, one the client sees too on a plain card that says so. */
+function EventCard({ event }: { readonly event: EnquiryEvent }) {
   if (event.internalOnly)
     return (
-      <InternalPanel label={`Internal · ${eventLabel(event.eventType)}`} className="rounded">
-        {summary}
-        <Text variant="data" tone="muted">
-          {when}
-        </Text>
+      <InternalPanel testID={`activity-${event.id}`}>
+        <EventWords event={event} />
       </InternalPanel>
     );
   return (
-    <Card tone="flat" padding="sm">
-      <Stack gap={1}>
-        <Text variant="label">{eventLabel(event.eventType)}</Text>
-        {summary}
-        <Text variant="data" tone="muted">
-          {when}
+    <Card
+      tone="flat"
+      padding="none"
+      className="gap-2 rounded-lg px-4 py-3.5 md:px-5"
+      testID={`activity-${event.id}`}
+    >
+      <Row gap={2} align="center">
+        <Icon name="eye" size="sm" tone="muted" />
+        <Text variant="label" tone="muted">
+          The client sees this
         </Text>
-      </Stack>
+      </Row>
+      <EventWords event={event} />
     </Card>
+  );
+}
+
+function EventWords({ event }: { readonly event: EnquiryEvent }) {
+  return (
+    <Stack gap={1}>
+      <Text weight="extrabold" tone="primary">
+        {eventLabel(event.eventType)}
+      </Text>
+      {event.summary ? <Text>{event.summary}</Text> : null}
+      <Text weight="medium" tone="muted" className="text-sm">
+        {formatMoment(event.occurredAt)}
+      </Text>
+    </Stack>
   );
 }

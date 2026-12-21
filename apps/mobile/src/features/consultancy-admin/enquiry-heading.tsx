@@ -1,62 +1,59 @@
 import type { HotelEnquiryStaffDetailView } from "@ampm/core";
-import { ScreenHeader, Stack, StatusChip } from "@ampm/ui";
+import { Row, Stack, StatusChip, Text, useLayoutAt } from "@ampm/ui";
 
-import { enquiryFacts } from "../consultancy/consultancy.format";
-import { holderBadge, holderSpoken, staffEnquiryBadge } from "./consultancy-admin.format";
+import { enquiryClientTitle, holderBadge, holderSpoken } from "./consultancy-admin.format";
+import { enquiryChip, isWaitingOnAmpm, stayLine } from "./enquiry-signal";
 
 /** The page's title while the enquiry, or the hotel's name, is on its way. */
 export const ENQUIRY_FALLBACK_TITLE = "Hotel enquiry";
 
-/** Phone 28 (M4's phone titles are smaller still), 36 from 768; T6's pane title stays 36 at 1440. */
-export const ENQUIRY_TITLE_SIZE = "text-3xl md:text-4xl lg:text-4xl";
-
 export const BACK_TO_QUEUE = "Back to enquiries";
 
-/**
- * T6's enquiry header: the client and the stay as one data line over the hotel's name, what is being
- * planned under it, and at the right the status chip over who holds the enquiry ("Hema H.", or the
- * gold "Unassigned"). The page's header on a phone (with its back button), the pane's own on a desktop.
- * The staff view carries no reference or due time, so T6's "ENQ-0418" and "26h over" are left out.
- */
-export function EnquiryHeading({
-  enquiry,
-  onBack,
-}: {
-  readonly enquiry: HotelEnquiryStaffDetailView;
-  readonly onBack?: (() => void) | undefined;
-}) {
-  const { hotelName, accountName: clientName } = enquiry;
-  const facts = [clientName, enquiryFacts(enquiry)].filter(Boolean).join(" · ");
-  const planned = enquiry.functionsSummary ?? undefined;
+type Enquiry = HotelEnquiryStaffDetailView;
+
+/** Where the enquiry stands, gold behind a clock while it waits on AMPM: "Waiting 3 days". */
+export function EnquiryChip({ enquiry }: { readonly enquiry: Enquiry }) {
+  const { label, tone } = enquiryChip(enquiry, Date.now());
   return (
-    <ScreenHeader
-      onBack={onBack}
-      backLabel={BACK_TO_QUEUE}
-      eyebrow={facts}
-      // Without the hotel's name (its record gone), what is being planned names the enquiry.
-      title={hotelName ?? planned ?? ENQUIRY_FALLBACK_TITLE}
-      subtitle={hotelName ? planned : undefined}
-      titleClassName={ENQUIRY_TITLE_SIZE}
-      trailing={<HeadingChips enquiry={enquiry} />}
-      testID="enquiry-heading"
+    <StatusChip
+      label={label}
+      tone={tone}
+      icon={isWaitingOnAmpm(enquiry) ? "clock" : undefined}
+      testID="enquiry-chip"
     />
   );
 }
 
-/** The status, and under it who holds the enquiry: their short name, or the gold "Unassigned". */
-function HeadingChips({ enquiry }: { readonly enquiry: HotelEnquiryStaffDetailView }) {
-  const badge = staffEnquiryBadge[enquiry.status];
-  const holder = holderBadge(enquiry);
+/**
+ * The head of an enquiry (Admin-Enquiries, Team-Enquiry): the hotel, who it is for and when, and who on
+ * the team holds it. At a desk the chip stands at its right; on a phone it is over the picture.
+ */
+export function EnquiryHeading({ enquiry }: { readonly enquiry: Enquiry }) {
+  const isWide = useLayoutAt("md");
+  // Without the hotel's name (its record gone), what is being planned names the enquiry.
+  const title = enquiry.hotelName ?? enquiry.functionsSummary ?? ENQUIRY_FALLBACK_TITLE;
   return (
-    <Stack gap={1} align="end">
-      <StatusChip label={badge.label} tone={badge.tone} />
-      <StatusChip
-        label={holder.label}
-        tone={holder.tone}
-        size="sm"
-        accessibilityLabel={holderSpoken(enquiry)}
-        testID="enquiry-heading-holder"
-      />
-    </Stack>
+    <Row gap={4} justify="between" align="start" testID="enquiry-heading">
+      <Stack gap={0} className="min-w-0 flex-1">
+        <Text variant="title" accessibilityRole="header" className="text-3xl md:text-4xl">
+          {title}
+        </Text>
+        <Text weight="semibold" tone="muted" className="text-sm md:text-base">
+          {`For ${enquiryClientTitle(enquiry)}, ${stayLine(enquiry)}`}
+        </Text>
+        <Text
+          weight="semibold"
+          tone="muted"
+          className="text-sm md:text-base"
+          accessibilityLabel={holderSpoken(enquiry)}
+          testID="enquiry-heading-holder"
+        >
+          {enquiry.assignedUserId === null
+            ? "Nobody on it yet"
+            : `With ${holderBadge(enquiry).label}`}
+        </Text>
+      </Stack>
+      {isWide ? <EnquiryChip enquiry={enquiry} /> : null}
+    </Row>
   );
 }

@@ -11,7 +11,12 @@ import {
   MILESTONE_TYPE_OPTIONS,
   moneyFromRupees,
 } from "./consultancy-admin.form";
-import { AmountInput, ChoiceChips, DateInput, FormCard } from "./consultancy-admin.form-widgets";
+import {
+  AmountInput,
+  ChoiceChips,
+  FormCard,
+  FormDateInput,
+} from "./consultancy-admin.form-widgets";
 
 interface MilestoneDraft {
   readonly type: BookingMilestoneType | null;
@@ -107,14 +112,14 @@ function MilestoneFields({ draft, set, pending }: MilestoneFieldsProps) {
         disabled={pending}
         testID="milestone-type"
       />
-      <DateInput
+      <FormDateInput
         label="Due date"
         field="due date"
         testID="milestone-due"
         value={draft.due}
-        onChangeText={(due) => set({ due })}
+        onChange={(due) => set({ due })}
         placeholder="2027-01-31"
-        helpText="Optional · YYYY-MM-DD"
+        helpText="Optional. Year, month, day."
       />
       <AmountInput
         label="Amount"

@@ -7,6 +7,7 @@ describe("filteredEmptyCopy", () => {
 
   it("names the stage when only a stage is chosen", () => {
     expect(filteredEmptyCopy("closed", null)?.title).toBe("Nothing at this stage");
+    expect(filteredEmptyCopy("waiting", null)?.title).toBe("Nothing waiting on AMPM");
   });
 
   it("names the owner filter first, with the stage folded into the line", () => {

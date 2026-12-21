@@ -122,7 +122,7 @@ interface BoxProps {
 function TeamBox({ kind, value, onChange }: BoxProps) {
   const isReply = kind === "hotel_response";
   return (
-    <InternalPanel className="rounded" testID="activity-team-box">
+    <InternalPanel testID="activity-team-box">
       <FormInput
         label={isReply ? "What the hotel said" : "Note"}
         multiline

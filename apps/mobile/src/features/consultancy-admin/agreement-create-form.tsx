@@ -10,13 +10,7 @@ import {
   moneyFromRupees,
   textError,
 } from "./consultancy-admin.form";
-import {
-  AmountInput,
-  ChoiceChips,
-  ChoiceSegments,
-  FormCard,
-  FormInput,
-} from "./consultancy-admin.form-widgets";
+import { AmountInput, ChoiceChips, FormCard, FormInput } from "./consultancy-admin.form-widgets";
 
 interface AgreementDraft {
   readonly serviceTypeId: string | null;
@@ -156,10 +150,9 @@ function ScopeAndFeeFields({ draft, set }: AgreementFieldsProps) {
 function StructureAndTermsFields({ draft, set, pending }: AgreementFieldsProps) {
   return (
     <>
-      <ChoiceSegments
+      <ChoiceChips
         label="Fee structure"
         required
-        onPhone="scroll"
         options={FEE_STRUCTURE_OPTIONS}
         selected={draft.feeStructure}
         onSelect={(feeStructure) => set({ feeStructure })}

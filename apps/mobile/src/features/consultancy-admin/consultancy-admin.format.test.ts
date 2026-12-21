@@ -1,5 +1,6 @@
 import { hotelEnquiryStatus } from "@ampm/core";
 
+import { proposalFixture } from "./commercial.fixtures";
 import { enquiryFixture } from "./consultancy-admin.test-utils";
 import {
   ASSIGNED_BADGE,
@@ -9,8 +10,10 @@ import {
   holderSpoken,
   ownerCaption,
   shortPersonName,
-  enquiryQueueLine,
-  queueEyebrow,
+  newestVersion,
+  pipelineLine,
+  proposalTitle,
+  queueTitle,
   staffEnquiryBadge,
   statusWords,
   visitStepState,
@@ -74,36 +77,37 @@ describe("who holds an enquiry", () => {
 
   it("tells the reader whether the enquiry is theirs, someone's or nobody's", () => {
     expect(ownerCaption(false, false)).toMatch(/nobody/i);
-    expect(ownerCaption(true, true)).toMatch(/^You hold/);
-    expect(ownerCaption(true, false)).toMatch(/^Holds/);
+    expect(ownerCaption(true, true)).toBe("It’s yours, and so are its next steps.");
+    expect(ownerCaption(true, false)).toBe("Looks after it for the hotel team.");
   });
 });
 
-describe("queueEyebrow", () => {
-  it("counts the enquiries in the pipeline's active stretch", () => {
-    const items = [
-      enquiryFixture({ status: "submitted" }),
-      enquiryFixture({ status: "client_decision" }),
-      enquiryFixture({ status: "draft" }),
-      enquiryFixture({ status: "confirmed" }),
-      enquiryFixture({ status: "closed" }),
-    ];
-    expect(queueEyebrow({ items, nextCursor: null })).toBe("2 open");
-  });
-
-  it("reads as a lower bound while later pages exist", () => {
-    expect(queueEyebrow({ items: [enquiryFixture()], nextCursor: "next" })).toBe("1+ open");
+describe("queueTitle", () => {
+  it("counts what waits on AMPM in words, and is the plain name until that is known", () => {
+    expect(queueTitle(7)).toBe("Seven to answer");
+    expect(queueTitle(1)).toBe("One to answer");
+    expect(queueTitle(0)).toBe("Nothing to answer");
+    expect(queueTitle(undefined)).toBe("Enquiries");
   });
 });
 
-describe("enquiryQueueLine", () => {
-  it("gives the guests and when the client submitted", () => {
-    expect(enquiryQueueLine(enquiryFixture())).toBe("300 guests · submitted 3 Nov 2026");
+describe("pipelineLine", () => {
+  const NONE = { new: 0, with_hotel: 0, proposal: 0, client_decision: 0, confirmed: 0, closed: 0 };
+  const line = (stages: Partial<typeof NONE>, unassignedOpen: number) =>
+    pipelineLine({ stages: { ...NONE, ...stages }, unassignedOpen });
+
+  it("counts the open stages only, never the confirmed or the closed", () => {
+    expect(line({ new: 1, client_decision: 1, confirmed: 5, closed: 3 }, 0)).toBe(
+      "Two open, each with someone on it",
+    );
+    expect(line({ confirmed: 5, closed: 3 }, 0)).toBe("No enquiry is open");
   });
 
-  it("falls back to when a draft was created", () => {
-    const draft = enquiryFixture({ guestEstimate: 1, submittedAt: null });
-    expect(enquiryQueueLine(draft)).toBe("1 guest · created 3 Nov 2026");
+  it("says how many nobody has picked up", () => {
+    expect(line({ new: 2, with_hotel: 3 }, 1)).toBe("Five open, one with nobody on it yet");
+    expect(line({ new: 2, with_hotel: 3 }, 4)).toBe("Five open, four with nobody on them yet");
+    expect(line({ new: 2 }, 2)).toBe("Two open, with nobody on them yet");
+    expect(line({ new: 1 }, 0)).toBe("One open, and it has someone on it");
   });
 });
 
@@ -126,11 +130,30 @@ describe("statusWords", () => {
 describe("the proposal tracking words", () => {
   it("says where a version stands, with the day it moved", () => {
     expect(proposalStanding({ status: "draft", sharedAt: null, decidedAt: null })).toBe(
-      "Draft · the client has not seen it yet",
+      "A draft. The client hasn’t seen it yet.",
     );
     expect(
       proposalStanding({ status: "shared", sharedAt: "2026-11-15T09:00:00.000Z", decidedAt: null }),
-    ).toBe("Shared 15 Nov 2026 · waiting for the client's decision");
+    ).toBe("Sent 15 Nov 2026, waiting for the client’s answer.");
+    expect(
+      proposalStanding({
+        status: "accepted",
+        sharedAt: "2026-11-15T09:00:00.000Z",
+        decidedAt: "2026-12-01T09:00:00.000Z",
+      }),
+    ).toBe("Accepted by the client 1 Dec 2026.");
+  });
+
+  it("calls a version a draft until it is sent", () => {
+    expect(proposalTitle({ status: "draft", versionNumber: 3 })).toBe("Proposal, draft 3");
+    expect(proposalTitle({ status: "shared", versionNumber: 3 })).toBe("Proposal, version 3");
+  });
+
+  it("works on the highest version, whatever order they come in", () => {
+    const [first, second] = [1, 2].map((versionNumber) => proposalFixture({ versionNumber }));
+    expect(newestVersion([second!, first!])).toBe(second);
+    expect(newestVersion([first!, second!])).toBe(second);
+    expect(newestVersion([])).toBeUndefined();
   });
 
   it("tags the queue with the newest version, or nothing before the first", () => {
@@ -141,7 +164,7 @@ describe("the proposal tracking words", () => {
         versionNumber: 3,
         status: "revision_requested",
       }),
-    ).toEqual({ label: "Proposal v3 · changes asked", tone: "danger" });
+    ).toEqual({ label: "Proposal 3, changes asked", tone: "danger" });
   });
 
   it("counts a version as standing until it is superseded or declined", () => {
@@ -156,6 +179,6 @@ describe("the proposal tracking words", () => {
       "Kapoor family",
     );
     expect(enquiryClientTitle({ accountName: null, functionsSummary: "Mehndi" })).toBe("Mehndi");
-    expect(enquiryClientTitle({ accountName: null, functionsSummary: null })).toBe("Hotel enquiry");
+    expect(enquiryClientTitle({ accountName: null, functionsSummary: null })).toBe("A client");
   });
 });

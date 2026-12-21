@@ -28,15 +28,15 @@ export function agreementStanding(agreement: Agreement): string | null {
   const on = agreement.acceptedAt ? ` on ${formatDay(agreement.acceptedAt)}` : "";
   switch (agreement.status) {
     case "draft":
-      return "Draft · the client has not seen it yet. Send it when the terms are right.";
+      return "A draft. The client hasn’t seen it yet: send it when the terms are right.";
     case "sent":
-      return "Sent · waiting for the client to accept it in their portal.";
+      return "Sent. Waiting for the client to accept it in their portal.";
     case "accepted":
       return agreement.acceptedByUserId
         ? `Accepted by the client${on}. Activate it to start the paid work.`
         : `Signed outside the app, recorded${on}. Activate it to start the paid work.`;
     case "active":
-      return "Active · the paid work can go ahead.";
+      return "Active. The paid work can go ahead.";
     default:
       return null;
   }

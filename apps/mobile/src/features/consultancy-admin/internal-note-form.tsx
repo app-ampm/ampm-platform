@@ -16,7 +16,7 @@ function useNoteForm(enquiryId: string, note: string | null, onDone: () => void)
   const next = text.trim() === "" ? null : text.trim();
   const save = (): void => {
     if (update.isPending) return;
-    const title = next === null ? "Internal note removed" : "Internal note saved";
+    const title = next === null ? "Team note removed" : "Team note saved";
     update.mutate(
       { notesInternal: next },
       {
@@ -33,8 +33,8 @@ function useNoteForm(enquiryId: string, note: string | null, onDone: () => void)
 }
 
 /**
- * The enquiry's one standing internal note (RESTRICTED-NOTES), written or changed by the team; an empty
- * box removes it. Shown only to a reader the server sends the note to.
+ * The enquiry's one standing note for the team (RESTRICTED-NOTES), written or changed here; an empty box
+ * removes it. Shown only to a reader the server sends the note to.
  *
  *   <InternalNoteForm enquiryId={enquiry.id} note={enquiry.notesInternal} onDone={close} />
  */
@@ -50,7 +50,7 @@ export function InternalNoteForm({
   const form = useNoteForm(enquiryId, note, onDone);
   return (
     <FormCard
-      title="Internal note"
+      title="The team’s note"
       submitLabel={form.next === null && note !== null ? "Remove note" : "Save note"}
       ready={form.next !== note}
       pending={form.pending}
@@ -58,7 +58,7 @@ export function InternalNoteForm({
       onCancel={onDone}
       testID="internal-note-form"
     >
-      <InternalPanel className="rounded">
+      <InternalPanel>
         <FormInput
           label="Note for the team"
           multiline
@@ -66,7 +66,7 @@ export function InternalNoteForm({
           testID="internal-note-text"
           value={form.text}
           onChangeText={form.setText}
-          helpText="One note, kept at the top of the activity"
+          helpText="One note, beside what the client wrote"
         />
       </InternalPanel>
     </FormCard>

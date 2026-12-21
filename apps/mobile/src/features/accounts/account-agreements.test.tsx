@@ -47,7 +47,7 @@ describe("AccountAgreements (TW-15, D-240)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Design" }));
     await fireEvent.changeText(screen.getByTestId("agreement-scope"), "Décor concept");
     await fireEvent.changeText(screen.getByTestId("agreement-fee"), "150000");
-    await fireEvent.press(screen.getByRole("tab", { name: "Fixed" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Fixed" }));
     await fireEvent.press(screen.getByRole("button", { name: "Draft agreement" }));
     await waitFor(() => expect(screen.queryByTestId("agreement-create-form")).toBeNull());
     expect(sent).toContainEqual(

@@ -11,12 +11,9 @@ import {
 
 import { milestoneTypeLabel } from "../consultancy/consultancy.format";
 
-/**
- * Shared parsing, validation and option lists for the staff create forms (Slice 3). The forms are plain
- * controlled text inputs because the UI library has no Select/Date primitive (ui.md): enums are picked
- * with the kit's FilterChip and SegmentedControl, amounts are typed as rupees that convert to the wire's
- * integer paise, and each field check returns the gold error line that names its field (Peacock Night
- * §5: "inline gold helper text that names the field").
+/*
+ * Shared parsing, validation and option lists for the staff create forms. Amounts are typed as rupees
+ * that convert to the wire's integer paise, and each field check returns the line that names its field.
  */
 
 /**
@@ -45,7 +42,7 @@ export function amountError(text: string, field: string, required: boolean): str
     : undefined;
 }
 
-/** A calendar date typed as YYYY-MM-DD (the forms have no date picker yet). */
+/** A calendar date typed as YYYY-MM-DD. */
 export function dateError(text: string, field: string, required: boolean): string | undefined {
   const trimmed = text.trim();
   if (trimmed === "") return required ? `Enter the ${field}` : undefined;

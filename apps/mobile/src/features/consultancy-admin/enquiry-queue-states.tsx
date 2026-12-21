@@ -2,23 +2,16 @@ import type { ReactNode } from "react";
 
 import type { useStaffEnquiries } from "@ampm/api-client";
 import type { HotelEnquiryAssigneeFilter, HotelEnquiryStaffPage } from "@ampm/core";
-import { Card, EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
+import { EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { ROLE_WITHOUT_GRANT } from "./consultancy-admin.format";
-import type { QueueStage } from "./queue-filter";
+import type { QueueFilter, QueueStage } from "./queue-filter";
 
-export interface EnquiryQueueStatesProps {
+/** With a filter on, an empty page means none that match, not none at all. */
+export interface EnquiryQueueStatesProps extends QueueFilter {
   readonly enquiries: ReturnType<typeof useStaffEnquiries>;
-  /**
-   * Inside the desktop queue panel: the states are drawn flat on it. On a phone they stand on the page
-   * as cards of their own.
-   */
-  readonly inPanel?: boolean | undefined;
-  /** The filters on: an empty page then means none that match, not none at all. */
-  readonly stage?: QueueStage | null | undefined;
-  readonly assignee?: HotelEnquiryAssigneeFilter | null | undefined;
   /** The queue, once it has enquiries. */
   readonly children: (page: HotelEnquiryStaffPage) => ReactNode;
 }
@@ -56,19 +49,15 @@ export function filteredEmptyCopy(
   return null;
 }
 
-/**
- * The queue's loading, error and empty states, the same on a phone's page and in the desktop queue
- * panel; the queue itself once it has enquiries.
- */
+/** The queue's loading, error and empty states; the queue itself once it has enquiries. */
 export function EnquiryQueueStates({
   enquiries,
-  inPanel = false,
-  stage = null,
-  assignee = null,
+  stage,
+  assignee,
   children,
 }: EnquiryQueueStatesProps) {
   const goToSignIn = useGoToSignIn();
-  if (enquiries.isPending) return <QueueLoading inPanel={inPanel} />;
+  if (enquiries.isPending) return <QueueLoading />;
   if (enquiries.isError)
     return (
       <QueryErrorState
@@ -77,36 +66,26 @@ export function EnquiryQueueStates({
         onSignIn={goToSignIn}
         signIn={{ title: "Sign in to view enquiries" }}
         forbidden={ROLE_WITHOUT_GRANT}
-        tone={inPanel ? "flat" : "night"}
       />
     );
+  if (enquiries.data.items.length > 0) return children(enquiries.data);
   const filtered = filteredEmptyCopy(stage, assignee);
-  if (enquiries.data.items.length === 0 && filtered)
-    return <EmptyState reason="noMatch" {...filtered} tone={inPanel ? "flat" : "paper"} />;
-  if (enquiries.data.items.length === 0)
-    return (
-      <EmptyState
-        title="No hotel enquiries yet"
-        description="Enquiries arrive here when a client asks AMPM to check a hotel."
-        tone={inPanel ? "flat" : "night"}
-      />
-    );
-  return children(enquiries.data);
+  if (filtered) return <EmptyState reason="noMatch" {...filtered} />;
+  return (
+    <EmptyState
+      title="No hotel enquiries yet"
+      description="They arrive here when a client asks AMPM to check a hotel."
+    />
+  );
 }
 
-/** Rows the height of the loaded ones, so the queue does not jump on arrival. */
-function QueueLoading({ inPanel }: { readonly inPanel: boolean }) {
-  const rows = (
-    <Stack gap={2} testID="staff-enquiries-loading">
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-20 w-full" />
-    </Stack>
-  );
-  if (inPanel) return rows;
+/** Cards the height of the loaded ones, so the queue does not jump on arrival. */
+function QueueLoading() {
   return (
-    <Card padding="sm" className="md:p-5.5">
-      {rows}
-    </Card>
+    <Stack gap={2.5} testID="staff-enquiries-loading">
+      <Skeleton className="h-24 w-full rounded-lg" />
+      <Skeleton className="h-24 w-full rounded-lg" />
+      <Skeleton className="h-24 w-full rounded-lg" />
+    </Stack>
   );
 }

@@ -9,10 +9,10 @@ import {
 
 import { isIsoDate, moneyFromRupees, rupeesToMinor } from "./consultancy-admin.form";
 
-/**
- * The proposal form's state as text, its parsing to the create and edit requests, and the draft a saved
- * version opens the edit form with (pure, so it is tested without rendering). Both totals are typed
- * (A-4); the margin is derived server-side, never here.
+/*
+ * A proposal being written: its state as text, its parsing to the create and edit requests, the draft a
+ * saved version opens with, and what is left to do before it is sent (pure, so it is tested without
+ * rendering). Both totals are typed (A-4); the margin the API keeps is derived there, never sent.
  */
 
 /** The proposal's own fields as typed. */
@@ -176,4 +176,58 @@ export function clientLinesTotalMinor(lines: readonly LineDraft[]): number | nul
     sum += total;
   }
   return Number.isSafeInteger(sum) ? sum : null;
+}
+
+/** A proposal as it is written now. */
+export interface WrittenDraft {
+  readonly totals: TotalsDraft;
+  readonly lines: readonly LineDraft[];
+}
+
+/**
+ * Whether what is written differs from the saved draft, read as amounts rather than as text ("18,50,000"
+ * is the saved "1850000"). Anything that will not parse yet counts as a change.
+ */
+export function isDraftChanged(
+  saved: HotelProposalInternalView,
+  { totals, lines }: WrittenDraft,
+  withInternalTotal: boolean,
+): boolean {
+  const written = proposalUpdateRequest(totals, lines, withInternalTotal);
+  if (written === null) return true;
+  const kept = draftFromProposal(saved);
+  const before = proposalUpdateRequest(kept.totals, kept.lines, withInternalTotal);
+  return JSON.stringify(written) !== JSON.stringify(before);
+}
+
+/** Whether anything has been typed into a new proposal. */
+export function hasWritten({ totals, lines }: WrittenDraft): boolean {
+  return lines.length > 0 || Object.values(totals).some((text: string) => text.trim() !== "");
+}
+
+export interface SendCheck {
+  readonly key: "prices" | "sum" | "validity" | "document";
+  readonly label: string;
+  readonly isDone: boolean;
+}
+
+/** The lines priced, their sum the total, the offer dated and its document attached: none stops a send. */
+export function sendChecks({ totals, lines }: WrittenDraft, hasDocument: boolean): SendCheck[] {
+  const total = rupeesToMinor(totals.clientTotal.trim());
+  const isPriced = lines.length > 0 && lines.every((line) => lineToInput(line) !== null);
+  const sum = clientLinesTotalMinor(lines);
+  return [
+    { key: "prices", label: "Every line has a price", isDone: isPriced },
+    {
+      key: "sum",
+      label: "The lines add up to the total",
+      isDone: sum !== null && sum === total,
+    },
+    {
+      key: "validity",
+      label: "It says how long the offer holds",
+      isDone: isIsoDate(totals.validUntil.trim()),
+    },
+    { key: "document", label: "The proposal document is attached", isDone: hasDocument },
+  ];
 }

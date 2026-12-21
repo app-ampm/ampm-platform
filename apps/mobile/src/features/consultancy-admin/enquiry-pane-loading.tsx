@@ -1,34 +1,22 @@
-import { Card, Skeleton, Stack } from "@ampm/ui";
+import { Skeleton, Stack } from "@ampm/ui";
 
-import { BARE_CARD, useInDetailPanel } from "../consultancy/enquiry-surface";
-import { PANE_FRAME } from "./use-section-card";
+import { EnquiryFrame } from "./enquiry-frame";
 
-/**
- * The shapes of the loaded enquiry while it arrives, so nothing jumps: on a phone a card and a panel
- * under the page's header; on a desktop the pane itself, its header's two lines over the same shapes.
- */
-export function EnquiryPaneLoading() {
-  const inPanel = useInDetailPanel();
+/** The shapes of the loaded enquiry while it arrives, so nothing jumps; the way back works already. */
+export function EnquiryPaneLoading({ onBack }: { readonly onBack?: (() => void) | undefined }) {
   return (
-    <Card
-      padding="none"
-      tone={inPanel ? "night" : "flat"}
-      className={inPanel ? PANE_FRAME : `${BARE_CARD} gap-4`}
+    <EnquiryFrame
+      picture={<Skeleton className="absolute inset-0 h-full w-full rounded-none" />}
+      onBack={onBack}
       testID="staff-enquiry-loading"
     >
-      {inPanel ? (
-        <Stack gap={2}>
-          <Skeleton shape="text" className="w-72" />
-          <Skeleton className="h-10 w-96" />
-        </Stack>
-      ) : null}
-      <Card tone={inPanel ? "flat" : "night"}>
-        <Stack gap={3}>
-          <Skeleton shape="text" className="w-40" />
-          <Skeleton className="h-16 w-full" />
-        </Stack>
-      </Card>
-      <Skeleton className="h-36 w-full rounded-lg" />
-    </Card>
+      <Stack gap={2}>
+        <Skeleton className="h-9 w-64" />
+        <Skeleton shape="text" className="w-52" />
+      </Stack>
+      <Skeleton className="h-11 w-72 rounded-full" />
+      <Skeleton className="h-24 w-full rounded-lg" />
+      <Skeleton className="h-56 w-full rounded-xl" />
+    </EnquiryFrame>
   );
 }

@@ -66,8 +66,8 @@ const LIST = "GET /consultancy-admin/enquiries";
 async function settled(): Promise<void> {
   await screen.findAllByText(HOTEL_NAME);
   await screen.findByText("Open client account");
-  // The stage counts arrive with the queue's panel, which a phone's enquiry page does not have.
-  if (screen.queryByTestId("enquiry-queue-panel")) await screen.findByText("Proposal v2 · shared");
+  // The queue and its counts are beside the enquiry at a desk only.
+  if (screen.queryByTestId("enquiry-queue-panel")) await screen.findByText("Proposal 2, sent");
 }
 
 async function renderList(routes = workspaceRoutes(), sent: SentRequest[] = []): Promise<void> {
@@ -97,11 +97,12 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("The queue's page from 1024 (T6)", () => {
+describe("The queue's page from 1024 (Admin-Enquiries)", () => {
   it("is replaced by the first enquiry's page once the queue has loaded", async () => {
     await renderList();
     const queue = await screen.findByTestId("enquiry-queue-panel");
-    expect(await within(queue).findByText("2 open")).toBeOnTheScreen();
+    expect(await within(queue).findByText(CLIENT_NAME)).toBeOnTheScreen();
+    expect(await screen.findByText("Two open, one with nobody on it yet")).toBeOnTheScreen();
     await waitFor(() =>
       expect(mockRouter.replace).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`),
     );
@@ -125,7 +126,7 @@ describe("The queue's page from 1024 (T6)", () => {
   it("says nothing can open beside a queue that failed to load", async () => {
     await renderList({ [LIST]: () => failure("internal", 500) });
     expect(
-      await screen.findByText("Nothing can open here until the queue loads."),
+      await screen.findByText("Nothing can open here until the list loads."),
     ).toBeOnTheScreen();
     expect(mockRouter.replace).not.toHaveBeenCalled();
   });
@@ -152,7 +153,7 @@ describe("The queue's page from 1024 (T6)", () => {
   });
 });
 
-describe("An enquiry's page from 1024 (T6)", () => {
+describe("An enquiry's page from 1024 (Admin-Enquiries)", () => {
   it("changes the selection in place: setParams, never a new screen", async () => {
     await renderDetail();
     const own = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
@@ -165,42 +166,43 @@ describe("An enquiry's page from 1024 (T6)", () => {
     expect(mockRouter.replace).not.toHaveBeenCalled();
   });
 
-  it("marks the open card with a word as well as its colour", async () => {
+  it("marks the open card as the current one, not by its paper alone", async () => {
     await renderDetail();
     const own = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
-    expect(within(own).getByText("Viewing")).toBeOnTheScreen();
     expect(own).toHaveProp("aria-current", "true");
+    expect(own.props.className).toContain("on-paper");
     const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
-    expect(within(other).queryByText("Viewing")).toBeNull();
+    expect(other).not.toHaveProp("aria-current", "true");
+    expect(other).not.toBeSelected();
+    expect(other.props.className).not.toContain("on-paper");
   });
 
-  it("leads each card with the client, from the queue's own page, asking for no names per card", async () => {
+  it("fills each card from the queue's own page, asking for no names per card", async () => {
     const sent: SentRequest[] = [];
     await renderDetail(sent);
     const card = screen.getByTestId(`enquiry-card-${ENQUIRY_ID}`);
+    expect(within(card).getByText(HOTEL_NAME)).toBeOnTheScreen();
     expect(within(card).getByText(CLIENT_NAME)).toBeOnTheScreen();
-    expect(within(card).getByText(`${HOTEL_NAME} · 12–14 Feb 2027`)).toBeOnTheScreen();
-    expect(within(card).getByText("300 guests · submitted 3 Nov 2026")).toBeOnTheScreen();
-    expect(within(card).getByText("Submitted")).toBeOnTheScreen();
+    expect(within(card).getByText("12–14 Feb 2027, 300 guests")).toBeOnTheScreen();
     expect(within(card).getByText("Unassigned")).toBeOnTheScreen();
     const other = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
-    expect(within(other).getByText("Proposal v2 · shared")).toBeOnTheScreen();
+    expect(within(other).getByText("Proposal 2, sent")).toBeOnTheScreen();
     expect(other).toHaveAccessibleName(
-      /^Kapoor family, Awaiting hotel, Rose Fort Palace · 12–14 Feb 2027, 80 guests/,
+      /^Rose Fort Palace, Kapoor family, 12–14 Feb 2027, 80 guests, Awaiting hotel/,
     );
-    // The names come with the queue: no hotel read at all, and one account read, for the open
-    // enquiry's contacts; none for the other card.
-    const names = sent.filter((request) =>
-      /^\/(hotels-admin\/hotels|crm\/accounts)\//.test(request.path),
-    );
-    expect(names.map((request) => request.path)).not.toContain(`/hotels-admin/hotels/${HOTEL_ID}`);
-    expect(names).toHaveLength(1);
+    // The names come with the queue: one account read and one hotel's, both for the open enquiry (its
+    // contacts, its place and number); none for the other card.
+    const reads = sent
+      .map(({ path }) => path)
+      .filter((path) => /^\/(hotels-admin\/hotels|crm\/accounts)\/[^/]+$/.test(path));
+    expect(reads).toContain(`/hotels-admin/hotels/${HOTEL_ID}`);
+    expect(reads).toHaveLength(2);
   });
 
   it("puts a chosen stage in the address beside the open enquiry, which stays open", async () => {
     await renderDetail();
-    const queue = screen.getByTestId("enquiry-queue-panel");
-    await fireEvent.press(within(queue).getByRole("button", { name: /^With hotel/ }));
+    const filters = screen.getByTestId("enquiry-stage-filter");
+    await fireEvent.press(within(filters).getByRole("button", { name: /^With hotel/ }));
     expect(mockRouter.setParams).toHaveBeenCalledWith({ stage: "with_hotel" });
     expect(mockRouter.setParams).not.toHaveBeenCalledWith(
       expect.objectContaining({ id: expect.anything() }),
@@ -227,24 +229,23 @@ describe("An enquiry's page from 1024 (T6)", () => {
     );
   });
 
-  it("heads the pane with the client and stay as data, the hotel, and the chips", async () => {
-    await renderDetail();
-    const heading = within(screen.getByTestId("enquiry-pane")).getByTestId("enquiry-heading");
-    expect(within(heading).getByText(HOTEL_NAME)).toBeOnTheScreen();
-    expect(
-      within(heading).getByText(`${CLIENT_NAME} · 12–14 Feb 2027, 300 guests`),
-    ).toBeOnTheScreen();
-    expect(within(heading).getByText("Sangeet, wedding and reception")).toBeOnTheScreen();
-    expect(within(heading).getByLabelText("Submitted")).toBeOnTheScreen();
-    expect(within(heading).getByText("Unassigned")).toBeOnTheScreen();
-  });
-
-  it("frames the pane as header, pipeline and tabs, each tab holding its own sections", async () => {
+  it("frames the enquiry as its heading and tabs, each tab holding its own sections", async () => {
     await renderDetail();
     const pane = screen.getByTestId("enquiry-pane");
+    const heading = within(pane).getByTestId("enquiry-heading");
+    expect(
+      within(heading).getByText(`For ${CLIENT_NAME}, 12–14 Feb 2027, 300 guests`),
+    ).toBeOnTheScreen();
+    expect(within(heading).getByTestId("enquiry-chip")).toBeOnTheScreen();
     expect(within(pane).getByTestId("enquiry-pipeline")).toBeOnTheScreen();
-    // The overview: the client card's name, who holds it (nobody yet), then the status moves.
-    expect(headings(pane)).toEqual([HOTEL_NAME, CLIENT_NAME, "Unassigned", "Move the enquiry"]);
+    expect(headings(pane)).toEqual([
+      HOTEL_NAME,
+      "Proposal",
+      "Where it stands",
+      "What they asked for",
+      "Who holds it",
+      "The client",
+    ]);
     await fireEvent.press(within(pane).getByRole("tab", { name: "Booking" }));
     // Past the sections' loading shapes (which carry the same titles) to the loaded sections.
     expect(
@@ -258,21 +259,22 @@ describe("An enquiry's page from 1024 (T6)", () => {
     ]);
     await fireEvent.press(within(pane).getByRole("tab", { name: "Activity" }));
     expect(headings(pane)).toEqual([HOTEL_NAME, "Activity"]);
-    // The thread's rows sit straight on the pane's glass: its frame draws nothing.
-    expect(screen.getByTestId("enquiry-activity").props.className).toContain("border-0");
   });
 
-  it("keeps the same parts on a phone, under the page's header, whose back goes to the queue", async () => {
+  it("keeps the same parts on a phone, its round back button going to the queue", async () => {
     mockWindow.width = 390;
     await renderDetail();
     expect(screen.queryByTestId("enquiry-queue-panel")).toBeNull();
-    expect(screen.queryByTestId("enquiry-pane")).toBeNull();
-    const split = screen.getByTestId("enquiries-split");
-    expect(within(split).getByTestId("enquiry-pipeline")).toBeOnTheScreen();
-    expect(headings(split)).toEqual([CLIENT_NAME, "Unassigned", "Move the enquiry"]);
-    await fireEvent.press(within(split).getByRole("tab", { name: "Activity" }));
-    // Each section stands on the page as a card of its own.
-    expect(screen.getByTestId("enquiry-activity").props.className).toContain("on-night");
+    expect(screen.queryByTestId("enquiries-header")).toBeNull();
+    const pane = screen.getByTestId("enquiry-pane");
+    expect(within(pane).getByTestId("enquiry-pipeline")).toBeOnTheScreen();
+    // The chip is over the picture here, not in the heading.
+    expect(within(pane).getByTestId("enquiry-chip")).toBeOnTheScreen();
+    expect(
+      within(within(pane).getByTestId("enquiry-heading")).queryByTestId("enquiry-chip"),
+    ).toBeNull();
+    await fireEvent.press(within(pane).getByRole("tab", { name: "Activity" }));
+    expect(headings(pane)).toEqual([HOTEL_NAME, "Activity"]);
     await fireEvent.press(screen.getByLabelText("Back to enquiries"));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/enquiries");
   });

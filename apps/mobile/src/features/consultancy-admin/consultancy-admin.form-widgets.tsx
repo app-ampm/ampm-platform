@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import {
   Button,
-  Card,
+  DateInput,
   FilterChip,
   Input,
   Row,
@@ -10,19 +10,19 @@ import {
   Stack,
   Text,
   uiCopy,
-  useBreakpoint,
+  type DateInputProps,
   type InputProps,
 } from "@ampm/ui";
 
-import { amountError, dateError, type ChoiceOption } from "./consultancy-admin.form";
-import { useSectionCard } from "./use-section-card";
+import { Panel } from "@/components/panel";
 
-/**
- * The pieces every staff create form shares, built from the Peacock Night kit: the glass form card with
- * its peacock submit and a secondary cancel, an Input whose gold error waits until the field is left
- * (with rupee and date variants that check themselves), and the two pickers that stand in for a Select
- * (the kit has none — ui.md): chips for a longer list, a segmented control for two or three choices.
- * Both pickers start with nothing chosen, so a required choice is always made on purpose.
+import { amountError, dateError, type ChoiceOption } from "./consultancy-admin.form";
+
+/*
+ * The pieces every staff create form shares: the form's card with its submit and cancel, an Input whose
+ * error waits until the field is left (with rupee and date variants that check themselves), and two
+ * pickers: chips for a longer list, a segmented control for two or three choices. Both pickers start
+ * with nothing chosen, so a required choice is always made on purpose.
  */
 
 export interface FormCardProps {
@@ -41,28 +41,19 @@ export interface FormCardProps {
 }
 
 /**
- * A create form as a section card (glass on the page, flat in the desktop pane): title, fields, then
- * Cancel and the submit. The submit is the peacock confirm (`highlight`, as "Share version N with
- * client" and the transition rows), never gold: the enquiry screen's one gold action is its next
- * pipeline step, and several forms can be open at once.
+ * A create form on a paper card of its own: title, fields, then Cancel and the
+ * submit. The submit is deep peacock (`highlight`, as the transition rows), never gold: the page's one
+ * gold action is the enquiry's next step, and several forms can be open at once.
  */
 export function FormCard({ title, description, children, testID, ...actions }: FormCardProps) {
-  const card = useSectionCard();
   return (
-    <Card tone={card.tone} className={card.className} testID={testID}>
+    <Panel title={title} testID={testID}>
+      {description ? <Text tone="muted">{description}</Text> : null}
       <Stack gap={4}>
-        <Stack gap={1}>
-          <Text variant="subheading">{title}</Text>
-          {description ? (
-            <Text variant="bodySmall" tone="muted">
-              {description}
-            </Text>
-          ) : null}
-        </Stack>
         {children}
         <FormActions {...actions} />
       </Stack>
-    </Card>
+    </Panel>
   );
 }
 
@@ -91,7 +82,7 @@ function FormActions(props: FormActionsProps) {
 }
 
 export interface FormInputProps extends Omit<InputProps, "errorText"> {
-  /** The gold line naming what is wrong; shown once the field has been left, while it still applies. */
+  /** The line naming what is wrong; shown once the field has been left, while it still applies. */
   readonly error?: string | undefined;
 }
 
@@ -130,15 +121,30 @@ export function AmountInput({ field, required = false, value, ...input }: Checke
   );
 }
 
-/** A date typed as YYYY-MM-DD (the kit has no date picker yet), checked as a real calendar date. */
-export function DateInput({ field, required = false, value, ...input }: CheckedInputProps) {
+interface CheckedDateProps extends Omit<DateInputProps, "errorText"> {
+  /** The field as the error names it: "due date" gives "Enter the due date". */
+  readonly field: string;
+}
+
+/** A day typed as 2027-02-12 and read back in words, checked as a real one once the field is left. */
+export function FormDateInput({
+  field,
+  required = false,
+  value,
+  onBlur,
+  ...input
+}: CheckedDateProps) {
+  const [isLeft, setLeft] = useState(false);
   return (
-    <FormInput
-      autoCapitalize="none"
+    <DateInput
+      {...input}
       required={required}
       value={value}
-      error={dateError(value, field, required)}
-      {...input}
+      errorText={isLeft ? dateError(value, field, required) : undefined}
+      onBlur={(event) => {
+        setLeft(true);
+        onBlur?.(event);
+      }}
     />
   );
 }
@@ -154,7 +160,7 @@ interface ChoiceProps<T extends string> {
 }
 
 /**
- * The picker's label, styled as the Input's (Manrope 600 13 in pearl 80%). A required choice draws an
+ * The picker's label, as an Input's. A required choice draws an
  * asterisk for the eye and is named "…, required", so the asterisk is never read as "star".
  */
 function ChoiceLabel({ label, required }: { readonly label: string; readonly required: boolean }) {
@@ -168,8 +174,8 @@ function ChoiceLabel({ label, required }: { readonly label: string; readonly req
 }
 
 /**
- * One choice from a longer list as wrapping filter chips: the chosen one is solid peacock and carries a
- * check, so it never reads by colour alone (code.md); screen readers hear its selected state.
+ * One choice from a longer list as wrapping chips: the chosen one carries a check, so it never reads by
+ * colour alone; screen readers hear its selected state.
  */
 export function ChoiceChips<T extends string>({
   label,
@@ -203,11 +209,8 @@ export function ChoiceChips<T extends string>({
 }
 
 interface ChoiceSegmentsProps<T extends string> extends ChoiceProps<T> {
-  /**
-   * How the segments sit on a phone: `fill` shares the width equally (short labels), `scroll` keeps
-   * longer labels whole and scrolls if they do not fit. From md up they always share the width.
-   */
-  readonly onPhone?: "fill" | "scroll" | undefined;
+  /** The track's fill, for a card its own would vanish into. */
+  readonly className?: string | undefined;
 }
 
 /** Two or three choices as a segmented control; until one is picked, no segment is selected. */
@@ -218,11 +221,9 @@ export function ChoiceSegments<T extends string>({
   onSelect,
   disabled = false,
   required = false,
-  onPhone = "fill",
+  className,
   testID,
 }: ChoiceSegmentsProps<T>) {
-  const { isPhone } = useBreakpoint();
-  const scrollable = isPhone && onPhone === "scroll";
   const choose = (value: string): void => {
     const option = options.find((candidate) => candidate.value === value);
     if (option) onSelect(option.value);
@@ -236,8 +237,8 @@ export function ChoiceSegments<T extends string>({
         // An empty value matches no segment: nothing reads as chosen until the person picks one.
         value={selected ?? ""}
         onChange={choose}
-        fullWidth={!scrollable}
-        scrollable={scrollable}
+        fullWidth
+        className={className}
         testID={testID}
       />
     </Stack>

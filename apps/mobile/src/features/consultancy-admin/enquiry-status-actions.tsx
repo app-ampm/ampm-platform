@@ -1,12 +1,11 @@
 import { useState } from "react";
 
 import { useTransitionEnquiry } from "@ampm/api-client";
-import type { HotelEnquiryOutcome, HotelEnquiryStatus } from "@ampm/core";
-import { Button, Callout, Card, Row, Stack, Text, useToast } from "@ampm/ui";
+import type { HotelEnquiryOutcome, HotelEnquiryStaffView, HotelEnquiryStatus } from "@ampm/core";
+import { Button, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { errorMessage } from "./consultancy-admin.form";
 import { staffEnquiryBadge, statusWords } from "./consultancy-admin.format";
-import { useSectionCard } from "./use-section-card";
 
 /**
  * The legal forward targets per status (the policy matrix §7 graph, role aside — the API still enforces
@@ -50,73 +49,53 @@ function useEnquiryMove(enquiryId: string): { readonly move: Move; readonly pend
   return { move, pending: transition.isPending };
 }
 
-/**
- * The enquiry's pipeline controls: the next step as the screen's one gold button, the other legal
- * moves secondary, and a close flow that needs an outcome.
- */
-export function EnquiryStatusActions({
-  enquiryId,
-  status,
-}: {
-  readonly enquiryId: string;
-  readonly status: HotelEnquiryStatus;
-}) {
-  const { move, pending } = useEnquiryMove(enquiryId);
-  const [closing, setClosing] = useState(false);
-  const card = useSectionCard();
-  const nexts = NEXT[status];
-  if (nexts.length === 0) return <Callout kind="info" title="This enquiry is closed." />;
-  return (
-    <Stack gap={3}>
-      <Text variant="heading">Move the enquiry</Text>
-      <Card tone={card.tone} className={card.className}>
-        <Stack gap={4}>
-          <Row gap={2} wrap>
-            <ForwardButtons nexts={nexts} pending={pending} onMove={move} />
-            {nexts.includes("closed") ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-expanded={closing}
-                onPress={() => setClosing((open) => !open)}
-              >
-                Close…
-              </Button>
-            ) : null}
-          </Row>
-          {closing ? <CloseOutcomes pending={pending} onClose={move} /> : null}
-        </Stack>
-      </Card>
-    </Stack>
-  );
+type Enquiry = Pick<HotelEnquiryStaffView, "id" | "status" | "latestProposal">;
+
+/** Whether the proposal asks more of the team now: its button is then the page's gold one. */
+function isProposalNext({ latestProposal }: Enquiry): boolean {
+  return latestProposal?.status === "draft" || latestProposal?.status === "revision_requested";
 }
 
-/** Every legal move but closing: the first, the pipeline's next step, gold; the others secondary. */
-function ForwardButtons({
-  nexts,
-  pending,
-  onMove,
-}: {
-  readonly nexts: readonly HotelEnquiryStatus[];
-  readonly pending: boolean;
-  readonly onMove: Move;
-}) {
+/**
+ * The buttons that move an enquiry on: the legal moves, the next one first, and a close that asks how it
+ * ended. The next move is the page's one gold button unless there is a proposal to send or revise.
+ * Nothing once the enquiry is closed.
+ */
+export function EnquiryStatusActions({ enquiry }: { readonly enquiry: Enquiry }) {
+  const { move, pending } = useEnquiryMove(enquiry.id);
+  const [closing, setClosing] = useState(false);
+  const nexts = NEXT[enquiry.status];
+  if (nexts.length === 0) return null;
   return (
-    <>
-      {nexts
-        .filter((to) => to !== "closed")
-        .map((to, index) => (
-          <Button
-            key={to}
-            variant={index === 0 ? "primary" : "secondary"}
-            size="sm"
-            loading={pending}
-            onPress={() => onMove(to)}
-          >
-            {staffEnquiryBadge[to].label}
-          </Button>
-        ))}
-    </>
+    <Stack gap={3} className="border-t border-subtle pt-3.5">
+      <Text weight="semibold" tone="muted" className="text-sm">
+        Move the enquiry to
+      </Text>
+      <Row gap={2} wrap>
+        {nexts
+          .filter((to) => to !== "closed")
+          .map((to, index) => (
+            <Button
+              key={to}
+              variant={index === 0 && !isProposalNext(enquiry) ? "primary" : "secondary"}
+              size="sm"
+              loading={pending}
+              onPress={() => move(to)}
+            >
+              {staffEnquiryBadge[to].label}
+            </Button>
+          ))}
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={closing}
+          onPress={() => setClosing((open) => !open)}
+        >
+          Close…
+        </Button>
+      </Row>
+      {closing ? <CloseOutcomes pending={pending} onClose={move} /> : null}
+    </Stack>
   );
 }
 
@@ -129,8 +108,8 @@ function CloseOutcomes({
 }) {
   return (
     <Stack gap={2}>
-      <Text variant="label" tone="muted">
-        Close with outcome
+      <Text weight="semibold" tone="muted" className="text-sm">
+        How did it end?
       </Text>
       <Row gap={2} wrap>
         {OUTCOMES.map((outcome) => (

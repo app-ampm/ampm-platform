@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import type { HotelEnquiryAssigneeFilter, HotelEnquiryStage } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
+import { setToday } from "../../test/clock";
 import { fireEvent, screen, within } from "../../test/render";
 import {
   ENQUIRY_ID,
@@ -34,6 +35,8 @@ jest.mock("expo-router", () => ({
 }));
 
 const LIST = "GET /consultancy-admin/enquiries";
+const PIPELINE = "GET /consultancy-admin/enquiries/pipeline";
+const DASHBOARD = "GET /dashboard";
 
 /**
  * A new enquiry nobody holds yet; a held one waiting on the hotel, its second proposal with the
@@ -85,49 +88,77 @@ beforeEach(() => {
   mockPush.mockClear();
   mockReplace.mockClear();
   mockSetParams.mockClear();
+  // Three days after the fixtures were sent, so "Waiting 3 days" says the same whenever this runs.
+  setToday("2026-11-06T09:12:00.000Z");
 });
 
+afterEach(() => jest.useRealTimers());
+
 describe("StaffEnquiriesListScreen", () => {
-  it("shows the loading rows while the queue is pending", async () => {
+  it("shows the loading cards while the queue is pending", async () => {
     await renderList(() => new Promise<Response>(() => {}));
     expect(screen.getByTestId("staff-enquiries-loading")).toBeOnTheScreen();
     expect(screen.getByText("Enquiries")).toBeOnTheScreen();
   });
 
-  it("lists the queue as rows led by the client, with the hotel, the stay as data and the status", async () => {
+  it("lists the enquiries as cards: the hotel, who asked, the stay, and where it stands", async () => {
     await renderList(routedFetch({ [LIST]: () => page(queue()) }));
-    expect(await screen.findByText("Ananya Sharma")).toBeOnTheScreen();
-    // Two of the three are in the pipeline's active stretch; the draft is still the client's.
-    expect(screen.getByText("2 open")).toBeOnTheScreen();
-    // The submitted enquiry and the draft share the stay.
-    expect(screen.getAllByText("12–14 Feb 2027")).toHaveLength(2);
-    expect(
-      screen.getByText("The Lake Pavilion · 300 guests · submitted 3 Nov 2026"),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Kapoor family")).toBeOnTheScreen();
-    expect(screen.getByText("28 Feb – 2 Mar 2027")).toBeOnTheScreen();
-    expect(screen.getByText("Rose Fort Palace · 1 guest · submitted 3 Nov 2026")).toBeOnTheScreen();
-    expect(screen.getByText("Proposal v2 · shared")).toBeOnTheScreen();
-    // Without the account's name, what is being planned names the row.
-    expect(screen.getByText("Engagement lunch")).toBeOnTheScreen();
-    expect(screen.getByText(/created 3 Nov 2026/)).toBeOnTheScreen();
-  });
-
-  it("names each row for screen readers: client, status, proposal, holder, hotel and stay", async () => {
-    await renderList(routedFetch({ [LIST]: () => page(queue()) }));
-    const row = await screen.findByLabelText(
-      "Ananya Sharma, Submitted, Unassigned, The Lake Pavilion · 300 guests · submitted 3 Nov 2026, 12–14 Feb 2027",
-    );
-    expect(within(row).getByText("Submitted")).toBeOnTheScreen();
-    expect(within(row).getByText("Unassigned")).toBeOnTheScreen();
-    const held = screen.getByLabelText(
-      /^Kapoor family, Awaiting hotel, Proposal v2 · shared, Held by Meera Iyer, Rose Fort Palace · 1 guest/,
-    );
-    expect(within(held).queryByText("Unassigned")).toBeNull();
+    const fresh = await screen.findByTestId(`enquiry-card-${ENQUIRY_ID}`);
+    expect(within(fresh).getByText("The Lake Pavilion")).toBeOnTheScreen();
+    expect(within(fresh).getByText("Ananya Sharma")).toBeOnTheScreen();
+    expect(within(fresh).getByText("12–14 Feb 2027, 300 guests")).toBeOnTheScreen();
+    expect(within(fresh).getByText("Waiting 3 days")).toBeOnTheScreen();
+    expect(within(fresh).getByText("Unassigned")).toBeOnTheScreen();
+    const held = screen.getByTestId(`enquiry-card-${SECOND_ENQUIRY_ID}`);
+    expect(within(held).getByText("Kapoor family")).toBeOnTheScreen();
+    expect(within(held).getByText("28 Feb – 2 Mar 2027, 1 guest")).toBeOnTheScreen();
+    expect(within(held).getByText("Proposal 2, sent")).toBeOnTheScreen();
     expect(within(held).getByText("Meera I.")).toBeOnTheScreen();
+    // Without the account's name, what is being planned names the card.
+    expect(screen.getByText("Engagement lunch")).toBeOnTheScreen();
   });
 
-  it("opens the enquiry's detail when a row is pressed", async () => {
+  it("names each card for screen readers: hotel, client, stay, status, proposal and holder", async () => {
+    await renderList(routedFetch({ [LIST]: () => page(queue()) }));
+    expect(
+      await screen.findByLabelText(
+        "The Lake Pavilion, Ananya Sharma, 12–14 Feb 2027, 300 guests, Submitted, Waiting 3 days, Unassigned",
+      ),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(
+        "Rose Fort Palace, Kapoor family, 28 Feb – 2 Mar 2027, 1 guest, Awaiting hotel, Proposal 2, sent, Held by Meera Iyer",
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it("heads the page with how many wait on AMPM and how many are open, from the whole pipeline", async () => {
+    const stages = {
+      new: 1,
+      with_hotel: 1,
+      proposal: 0,
+      client_decision: 2,
+      confirmed: 4,
+      closed: 3,
+    };
+    const dashboard = {
+      leads: null,
+      enquiries: { waiting: 2, hotelReplied: 1 },
+      hotels: null,
+      subscriptions: null,
+    };
+    await renderList(
+      routedFetch({
+        [LIST]: () => page(queue()),
+        [PIPELINE]: () => ok({ stages, unassignedOpen: 1, mineOpen: 0 }),
+        [DASHBOARD]: () => ok(dashboard),
+      }),
+    );
+    expect(await screen.findByText("Two to answer")).toBeOnTheScreen();
+    expect(await screen.findByText("Four open, one with nobody on it yet")).toBeOnTheScreen();
+  });
+
+  it("opens the enquiry's page when its card is pressed", async () => {
     await renderList(routedFetch({ [LIST]: () => page(queue()) }));
     await fireEvent.press(await screen.findByText("Ananya Sharma"));
     expect(mockPush).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`);
@@ -181,7 +212,7 @@ describe("StaffEnquiriesListScreen", () => {
     await renderList(
       routedFetch({
         [LIST]: () => page(queue()),
-        "GET /consultancy-admin/enquiries/pipeline": () => ok(pipeline),
+        [PIPELINE]: () => ok(pipeline),
       }),
     );
     const owner = await screen.findByTestId("enquiry-assignee-filter");
@@ -211,18 +242,22 @@ describe("StaffEnquiriesListScreen", () => {
     expect(screen.getByTestId("enquiry-assignee-me")).toBeSelected();
   });
 
-  it("marks the open count as partial while older enquiries are on later pages", async () => {
+  it("says how to reach the older ones while there are more than the page holds", async () => {
+    const older = "These are the newest. Choose a stage to see older ones.";
     await renderList(routedFetch({ [LIST]: () => page(queue(), SECOND_ENQUIRY_ID) }));
-    expect(await screen.findByText("2+ open")).toBeOnTheScreen();
+    expect(await screen.findByText(older)).toBeOnTheScreen();
+    await screen.unmount();
+    await renderList(routedFetch({ [LIST]: () => page(queue()) }));
+    expect(await screen.findByText("Ananya Sharma")).toBeOnTheScreen();
+    expect(screen.queryByText(older)).toBeNull();
   });
 
   it("shows the empty state, saying what fills the queue", async () => {
     await renderList(routedFetch({ [LIST]: () => page([]) }));
     expect(await screen.findByText("No hotel enquiries yet")).toBeOnTheScreen();
     expect(
-      screen.getByText("Enquiries arrive here when a client asks AMPM to check a hotel."),
+      screen.getByText("They arrive here when a client asks AMPM to check a hotel."),
     ).toBeOnTheScreen();
-    expect(screen.queryByText(/open$/)).toBeNull();
   });
 
   it("shows the offline state on a network failure", async () => {
