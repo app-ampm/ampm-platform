@@ -1,5 +1,6 @@
 import {
   clientAmount,
+  figureText,
   formatAmount,
   formatDay,
   formatDayRange,
@@ -15,46 +16,11 @@ import {
 } from "@ampm/core";
 import type { StatusTone, StepState } from "@ampm/ui";
 
-/** A status rendered as a labelled, toned StatusChip (docs/design/peacock-night.md §8). */
+/** A status rendered as a labelled, toned StatusChip (docs/design/festival-night.md §5). */
 export interface Badge {
   readonly label: string;
   readonly tone: StatusTone;
 }
-
-/*
- * The client's chips, in Peacock Night's five treatments: `info` submitted or indicative, `warning`
- * waiting on the hotel or AMPM, `success` reached, verified or done, `danger` needs the client,
- * `neutral` closed or inactive. The staff screens keep their own maps (consultancy-admin.format),
- * worded and toned from the team's side.
- */
-
-export const enquiryBadge: Record<HotelEnquiryStatus, Badge> = {
-  draft: { label: "Draft", tone: "neutral" },
-  submitted: { label: "Submitted", tone: "info" },
-  awaiting_hotel: { label: "Awaiting hotel", tone: "warning" },
-  response_received: { label: "Response received", tone: "success" },
-  negotiating: { label: "Negotiating", tone: "warning" },
-  visit_scheduled: { label: "Visit scheduled", tone: "success" },
-  proposal_received: { label: "Proposal received", tone: "success" },
-  client_decision: { label: "Your decision", tone: "danger" },
-  confirmed: { label: "Confirmed", tone: "success" },
-  closed: { label: "Closed", tone: "neutral" },
-};
-
-/** A closed enquiry says how it closed: "Not available" rather than a bare "Closed" (D8). */
-const CLOSED_BADGE: Record<HotelEnquiryOutcome, Badge> = {
-  booked: { label: "Booked", tone: "success" },
-  declined: { label: "Declined", tone: "neutral" },
-  no_availability: { label: "Not available", tone: "neutral" },
-  withdrawn: { label: "Withdrawn", tone: "neutral" },
-};
-
-/** Once the client has answered, the request waits for AMPM, not for them (D-250). */
-const ANSWERED_BADGE: Record<HotelProposalDecision, Badge> = {
-  accepted: { label: "Proposal accepted", tone: "success" },
-  declined: { label: "Proposal declined", tone: "neutral" },
-  revision_requested: { label: "Revision requested", tone: "warning" },
-};
 
 interface EnquiryState {
   readonly status: HotelEnquiryStatus;
@@ -62,20 +28,9 @@ interface EnquiryState {
   readonly proposalAnswer: HotelProposalDecision | null;
 }
 
-/**
- * The chip for one of the client's enquiries: its status, for a closed one its outcome, and while the
- * decision is theirs, what they answered.
- */
-export function enquiryChip(enquiry: EnquiryState): Badge {
-  if (enquiry.status === "closed" && enquiry.outcome) return CLOSED_BADGE[enquiry.outcome];
-  if (enquiry.status === "client_decision" && enquiry.proposalAnswer)
-    return ANSWERED_BADGE[enquiry.proposalAnswer];
-  return enquiryBadge[enquiry.status];
-}
-
 export const agreementBadge: Record<ServiceAgreementStatus, Badge> = {
   draft: { label: "Draft", tone: "neutral" },
-  sent: { label: "Action needed", tone: "danger" },
+  sent: { label: "Waiting for you", tone: "danger" },
   // Accepted by the client, waiting for AMPM to activate it.
   accepted: { label: "Accepted", tone: "warning" },
   active: { label: "Active", tone: "success" },
@@ -92,11 +47,11 @@ export const visitBadge: Record<SiteVisitStatus, Badge> = {
 
 export const proposalBadge: Record<HotelProposalStatus, Badge> = {
   draft: { label: "Draft", tone: "neutral" },
-  shared: { label: "Awaiting your decision", tone: "danger" },
-  revision_requested: { label: "Revision requested", tone: "warning" },
+  shared: { label: "Waiting for you", tone: "danger" },
+  revision_requested: { label: "Changes asked", tone: "warning" },
   accepted: { label: "Accepted", tone: "success" },
   declined: { label: "Declined", tone: "neutral" },
-  superseded: { label: "Superseded", tone: "neutral" },
+  superseded: { label: "Replaced", tone: "neutral" },
 };
 
 export const milestoneBadge: Record<BookingMilestoneStatus, Badge> = {
@@ -136,27 +91,27 @@ export function eventLabel(type: string): string {
   return EVENT_LABEL[type] ?? type.replace(/_/g, " ");
 }
 
-/** The client's view of an enquiry's progress (D8): five steps over the ten statuses. */
+/** The client's view of an enquiry's progress (Portal-Enquiries): five steps over the ten statuses. */
 export const ENQUIRY_STEPS = [
-  { key: "submitted", label: "Submitted" },
-  { key: "checking", label: "Checking" },
-  { key: "available", label: "Available" },
-  { key: "proposal", label: "Proposal shared" },
-  { key: "decision", label: "Your decision" },
+  { key: "asked", label: "Asked" },
+  { key: "checking", label: "Hotel checking" },
+  { key: "answer", label: "Answer" },
+  { key: "proposal", label: "Proposal" },
+  { key: "yes", label: "Your yes" },
 ] as const;
 
 /**
- * The step each status stands at, in the machine's order (packages/policy statuses.ts): the hotel's
- * answer ends "Checking", negotiating and a site visit happen while it is available, and a confirmed
- * enquiry has every step done.
+ * The step each status stands at, in the machine's order (packages/policy statuses.ts): once sent, it has
+ * been asked and the hotel is next; the hotel's answer leaves the proposal to come, through negotiating
+ * and a visit; and a confirmed enquiry has every step done.
  */
 const ENQUIRY_STEP_AT: Record<HotelEnquiryStatus, number> = {
   draft: -1,
-  submitted: 0,
+  submitted: 1,
   awaiting_hotel: 1,
-  response_received: 2,
-  negotiating: 2,
-  visit_scheduled: 2,
+  response_received: 3,
+  negotiating: 3,
+  visit_scheduled: 3,
   proposal_received: 3,
   client_decision: 4,
   confirmed: ENQUIRY_STEPS.length,
@@ -190,7 +145,7 @@ export function milestoneStepStates(statuses: readonly BookingMilestoneStatus[])
 }
 
 export function guestsLabel(count: number): string {
-  return count === 1 ? "1 guest" : `${count} guests`;
+  return count === 1 ? "1 guest" : `${figureText(count)} guests`;
 }
 
 interface EnquiryFacts {
@@ -211,15 +166,15 @@ function budgetLabel(min: Money | null | undefined, max: Money | null | undefine
   return only ? show(only) : null;
 }
 
-/** An enquiry's stay as one data line: "12–14 Feb 2027 · 300 guests · 80 rooms · Flexible dates". */
+/** An enquiry's stay as one data line: "12–14 Feb 2027, 300 guests, 80 rooms, flexible dates". */
 export function enquiryFacts(enquiry: EnquiryFacts): string {
   const stay = formatDayRange(enquiry.dateFrom, enquiry.dateTo);
   const parts = [stay, guestsLabel(enquiry.guestEstimate)];
   if (enquiry.roomsRequired) parts.push(`${enquiry.roomsRequired} rooms`);
   const budget = budgetLabel(enquiry.budgetMin, enquiry.budgetMax);
   if (budget) parts.push(budget);
-  if (enquiry.datesFlexible) parts.push("Flexible dates");
-  return parts.join(" · ");
+  if (enquiry.datesFlexible) parts.push("flexible dates");
+  return parts.join(", ");
 }
 
 /**
@@ -237,12 +192,12 @@ interface ProposalDates {
 }
 
 /**
- * A proposal's dates as one data line, "Shared 3 Nov 2026 · Valid until 20 Nov 2026", or null when
+ * A proposal's dates as one data line, "Shared 3 Nov 2026, valid until 20 Nov 2026", or null when
  * the proposal carries neither date.
  */
 export function proposalDates(proposal: ProposalDates): string | null {
-  const parts: string[] = [];
-  if (proposal.sharedAt) parts.push(`Shared ${formatDay(proposal.sharedAt)}`);
-  if (proposal.validUntil) parts.push(`Valid until ${formatDay(proposal.validUntil)}`);
-  return parts.length > 0 ? parts.join(" · ") : null;
+  const shared = proposal.sharedAt ? `Shared ${formatDay(proposal.sharedAt)}` : null;
+  const until = proposal.validUntil ? formatDay(proposal.validUntil) : null;
+  if (shared && until) return `${shared}, valid until ${until}`;
+  return until ? `Valid until ${until}` : shared;
 }

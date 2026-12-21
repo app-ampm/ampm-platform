@@ -2,21 +2,11 @@ import {
   budgetErrors,
   dateErrors,
   EMPTY_REQUEST_DRAFT,
-  isIsoDate,
   roomsError,
   toCreateRequest,
 } from "./new-request.form";
 
 const HOTEL_ID = "018f0000-0000-7000-8000-00000000beef";
-
-describe("isIsoDate", () => {
-  it("accepts real YYYY-MM-DD dates only, as the server's z.iso.date() does", () => {
-    expect(isIsoDate("2027-02-14")).toBe(true);
-    expect(isIsoDate("2027-02-30")).toBe(false);
-    expect(isIsoDate("14-02-2027")).toBe(false);
-    expect(isIsoDate("2027-2-14")).toBe(false);
-  });
-});
 
 describe("dateErrors", () => {
   it("stays quiet until both dates are entered", () => {
@@ -26,17 +16,17 @@ describe("dateErrors", () => {
 
   it("names the field whose date is not real", () => {
     expect(dateErrors("2027-02-30", "2027-03-02")).toEqual({
-      dateFrom: "Enter check-in as a real date, YYYY-MM-DD.",
+      dateFrom: "Write the first night like 2027-02-12.",
     });
     expect(dateErrors("2027-02-14", "16/02/2027")).toEqual({
       dateFrom: undefined,
-      dateTo: "Enter check-out as a real date, YYYY-MM-DD.",
+      dateTo: "Write the last night like 2027-02-14.",
     });
   });
 
-  it("puts check-out before check-in on check-out", () => {
+  it("puts a last night before the first on the last night", () => {
     expect(dateErrors("2027-02-16", "2027-02-14")).toEqual({
-      dateTo: "Check-out must be on or after check-in.",
+      dateTo: "The last night can’t be before the first.",
     });
     expect(dateErrors(" 2027-02-14 ", "2027-02-14")).toEqual({});
   });

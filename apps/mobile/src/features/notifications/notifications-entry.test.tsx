@@ -69,14 +69,14 @@ describe("the unread count", () => {
 
   it("stands beside Notifications on a client's More screen, which opens the inbox", async () => {
     await renderWithApi(<AccountScreen />, api("demo", []));
-    const row = await screen.findByRole("link", { name: "Notifications, 3 unread" });
+    const row = await screen.findByRole("link", { name: "Notifications, 3 new" });
     await fireEvent.press(row);
     expect(mockPush).toHaveBeenCalledWith("/account/notifications");
   });
 
   it("stands beside Notifications for staff too, on their More and its tab (D-250)", async () => {
     await renderWithApi(<AccountScreen />, api("staff", []));
-    const row = await screen.findByRole("link", { name: "Notifications, 3 unread" });
+    const row = await screen.findByRole("link", { name: "Notifications, 3 new" });
     await fireEvent.press(row);
     expect(mockPush).toHaveBeenCalledWith("/account/notifications");
     await renderWithApi(<AppTabBar />, api("staff", []));
@@ -84,10 +84,10 @@ describe("the unread count", () => {
   });
 
   it.each(["staff", "client"] as const)(
-    "gives %s a More row to the notification preferences (D-212)",
+    "gives %s a More row to what AMPM sends them (D-212)",
     async (type) => {
       await renderWithApi(<AccountScreen />, api(type, []));
-      await fireEvent.press(await screen.findByRole("link", { name: "Notification preferences" }));
+      await fireEvent.press(await screen.findByRole("link", { name: "What we send you" }));
       expect(mockPush).toHaveBeenCalledWith("/account/notification-preferences");
     },
   );

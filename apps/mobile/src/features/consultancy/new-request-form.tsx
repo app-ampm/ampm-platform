@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Input, Stack } from "@ampm/ui";
+import { Button, Card, Checkbox, DateInput, Input, Stack } from "@ampm/ui";
 
 import type { NewRequestForm as NewRequestFormState } from "./new-request.form";
 
@@ -7,30 +7,27 @@ export interface RequestFieldsProps {
   readonly form: Pick<NewRequestFormState, "draft" | "update" | "errors">;
 }
 
-/** Check-in and check-out, each with its inline gold error, and whether the dates can move. */
+/** The first and the last night, each with its own mistake under it, and whether the dates can move. */
 export function StayFields({ form: { draft, update, errors } }: RequestFieldsProps) {
   return (
     <>
-      <Input
-        label="Check-in (YYYY-MM-DD)"
+      <DateInput
+        label="First night"
         value={draft.dateFrom}
-        onChangeText={(value) => update("dateFrom", value)}
-        placeholder="2027-02-14"
-        autoCapitalize="none"
+        onChange={(value) => update("dateFrom", value)}
         errorText={errors.dateFrom}
         required
       />
-      <Input
-        label="Check-out (YYYY-MM-DD)"
+      <DateInput
+        label="Last night"
         value={draft.dateTo}
-        onChangeText={(value) => update("dateTo", value)}
-        placeholder="2027-02-16"
-        autoCapitalize="none"
+        onChange={(value) => update("dateTo", value)}
+        placeholder="2027-02-14"
         errorText={errors.dateTo}
         required
       />
       <Checkbox
-        label="My dates are flexible"
+        label="The dates can move by a few days"
         checked={draft.datesFlexible}
         onCheckedChange={(checked) => update("datesFlexible", checked)}
       />

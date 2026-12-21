@@ -113,7 +113,7 @@ describe("StaffEnquiryDetailScreen: header and notes", () => {
     expect(within(heading).getByText("Sangeet, wedding and reception")).toBeOnTheScreen();
     expect(
       within(heading).getByText(
-        "Ananya Sharma · 12–14 Feb 2027 · 300 guests · 60 rooms · Flexible dates",
+        "Ananya Sharma · 12–14 Feb 2027, 300 guests, 60 rooms, flexible dates",
       ),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText("Submitted")).toBeOnTheScreen();

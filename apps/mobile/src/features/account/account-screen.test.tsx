@@ -1,13 +1,27 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { Linking } from "react-native";
 
 import type { MeResponse } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { getAccessToken, setAccessToken } from "@/lib/session";
 
-import { jsonResponse, renderWithApi } from "../../test/api";
-import { fireEvent, screen, within } from "../../test/render";
+import {
+  failure,
+  jsonResponse,
+  ok,
+  renderWithApi,
+  routedFetch,
+  type FetchFn,
+  type Route,
+} from "../../test/api";
+import { setToday } from "../../test/clock";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { ENQUIRY } from "../consultancy/consultancy.fixtures";
+import { NO_PLAN, TERM } from "../portal/portal.fixtures";
+import { CLIENT, CREATIVE, DEMO, STAFF } from "./account.fixtures";
 import { AccountScreen } from "./account-screen";
+import type * as RouterStub from "../portal/portal.test-router";
 
 // The screen opens the other pages and signs out through the router. Variables named mock* may be
 // read inside jest.mock.
@@ -16,9 +30,12 @@ const mockReplace = jest.fn();
 
 const mockTrials = { shown: true };
 jest.mock("@/navigation/trial-screens", () => ({ showsTrialScreens: () => mockTrials.shown }));
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace }),
-}));
+jest.mock("expo-router", () =>
+  jest.requireActual<typeof RouterStub>("../portal/portal.test-router").expoRouterStub({
+    push: (href) => mockPush(href),
+    replace: (href) => mockReplace(href),
+  }),
+);
 
 // A phone unless a test widens the window to see the desktop arrangement.
 const mockWindow = { width: 390 };
@@ -27,86 +44,28 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-// A signed-in staff principal with a role and a membership — the common `AccountDetails` path.
-// projectRole is deliberately "project_lead" so it never collides with the type chip's "Team" when a
-// test asserts a single occurrence.
-const STAFF: MeResponse = {
-  principal: {
-    type: "staff",
-    userId: "018f0000-0000-7000-8000-00000000cafe",
-    name: "Sameer Sales",
-    email: "sales@example.com",
-    phone: null,
-    status: "active",
-    lastLoginAt: null,
-  },
-  roles: ["SM"],
-  customRoles: [],
-  customCapabilities: [],
-  memberships: [
-    {
-      projectId: "018f0000-0000-7000-8000-0000000000a1",
-      projectRole: "project_lead",
-      clientSide: null,
-      canViewFinance: false,
-      canApprove: false,
-    },
-  ],
-  entitlements: {
-    modules: [],
-    readOnlyModules: [],
-    hotelReach: [],
-    financeReach: [],
-    requestTypes: { wedding: [], account: [] },
-  },
-  isDemo: false,
-};
-
-// A demo client with no email, no memberships and one entitlement module — the client-facing
-// branches of `AccountDetails` (the demo chip, the "No email" fallback, the "None yet." memberships
-// empty state, and the entitlements rows). type is "client", so the type chip says "Client" and the
-// demo chip says "Demo account" once.
-const DEMO_CLIENT: MeResponse = {
-  principal: {
-    type: "client",
-    userId: "018f0000-0000-7000-8000-0000000000d2",
-    name: "Priya Prospect",
-    email: null,
-    phone: "+91 98765 43210",
-    status: "active",
-    lastLoginAt: null,
-  },
-  roles: [],
-  customRoles: [],
-  customCapabilities: [],
-  memberships: [],
-  entitlements: {
-    modules: ["hotel_discovery", "saved_hotels"],
-    readOnlyModules: ["saved_hotels"],
-    hotelReach: ["demo_hotels"],
-    financeReach: [],
-    requestTypes: { wedding: [], account: [] },
-  },
-  isDemo: true,
-};
-
-// Creative: no leads or enquiries, but the Tasks area (the field notes read as incidents).
-const CREATIVE: MeResponse = { ...STAFF, roles: ["CD"] };
-
-type FetchFn = typeof fetch;
-
 /** The More screen under the API; the client comes back for the cache spies of the sign-out tests. */
 function renderScreen(fetchImpl: FetchFn): Promise<QueryClient> {
   return renderWithApi(<AccountScreen />, fetchImpl);
 }
 
-const serves =
-  (me: MeResponse): FetchFn =>
-  () =>
-    Promise.resolve(jsonResponse({ data: me }, 200));
+/** The API for one person; anything not given is a 404, as for a stranger. */
+const serves = (me: MeResponse, more: Readonly<Record<string, Route>> = {}): FetchFn =>
+  routedFetch({ "/me": () => ok(me), ...more });
+
+/** What waits for a client: a proposal to answer, two replies, three notices, and a plan that runs. */
+const WAITING: Readonly<Record<string, Route>> = {
+  "/consultancy/enquiries": () => ok({ items: [ENQUIRY], nextCursor: null }),
+  "/chat/conversations/unread": () => ok({ conversations: 2, messages: 4 }),
+  "/me/notifications/unread-count": () => ok({ unread: 3 }),
+  "/crm/portal/plan": () => ok({ ...NO_PLAN, current: TERM }),
+};
 
 beforeEach(() => {
   mockWindow.width = 390;
+  mockTrials.shown = true;
+  setToday("2026-12-21T06:30:00.000Z");
+  setAccessToken("signed-in-token");
   mockPush.mockReset();
   mockReplace.mockReset();
 });
@@ -118,31 +77,53 @@ describe("AccountScreen", () => {
     expect(screen.getByTestId("account-loading")).toBeOnTheScreen();
   });
 
-  it("renders a staff principal with its avatar, type, role and membership", async () => {
+  it("heads a team member's page with their name, role and email, and the wedding they work on", async () => {
     await renderScreen(serves(STAFF));
-    expect(await screen.findByText("Sameer Sales")).toBeOnTheScreen();
-    expect(screen.getByRole("image", { name: "Sameer Sales" })).toBeOnTheScreen();
-    // The kind of account in words, not the API's "staff".
-    expect(screen.getByText("Team")).toBeOnTheScreen();
+    const person = within(await screen.findByTestId("person"));
+    expect(person.getByRole("header", { name: "Sameer Sales" })).toBeOnTheScreen();
+    expect(person.getByRole("image", { name: "Sameer Sales" })).toBeOnTheScreen();
     // The role by the name the staff rail gives it, not its code.
-    expect(screen.getByText("Sales / Relationship Manager")).toBeOnTheScreen();
-    expect(screen.getByText("sales@example.com")).toBeOnTheScreen();
-    expect(screen.getByText("project_lead")).toBeOnTheScreen();
+    expect(person.getByText("Sales / Relationship Manager")).toBeOnTheScreen();
+    expect(person.getByText("sales@example.com")).toBeOnTheScreen();
+    const weddings = within(screen.getByTestId("weddings"));
+    expect(weddings.getByText("Project lead")).toBeOnTheScreen();
     expect(screen.queryByText(uiCopy.error.title)).toBeNull();
   });
 
-  it("renders a demo client: the demo chip, the no-email and no-membership fallbacks, entitlements", async () => {
-    await renderScreen(serves(DEMO_CLIENT));
-    expect(await screen.findByText("Priya Prospect")).toBeOnTheScreen();
-    expect(screen.getByText("Client")).toBeOnTheScreen();
-    expect(screen.getAllByText("Demo account")).toHaveLength(1);
-    expect(screen.getByText("No email")).toBeOnTheScreen();
-    expect(screen.getByText("+91 98765 43210")).toBeOnTheScreen();
-    expect(screen.getByText("None yet.")).toBeOnTheScreen();
-    // Modules by the names the plan card gives them.
-    expect(screen.getByText("Hotel discovery")).toBeOnTheScreen();
-    // Only the read-only module carries the chip.
-    expect(screen.getAllByText("Read only")).toHaveLength(1);
+  it("heads a client's page with whose side they speak for, and what waits for them", async () => {
+    await renderScreen(serves(CLIENT, WAITING));
+    const person = within(await screen.findByTestId("person"));
+    expect(person.getByText("For the bride’s side")).toBeOnTheScreen();
+    expect(person.getByText("+91 98765 43210")).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("link", { name: "My enquiries, 1 to answer" }),
+    ).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Chat with AMPM, 2 new" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Notifications, 3 new" })).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("link", { name: "Your plan, until 10 Jan" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/plan");
+    // A client's weddings are not a list of roles: the line under their name says it.
+    expect(screen.queryByTestId("weddings")).toBeNull();
+  });
+
+  it("offers a demo only what a demo has", async () => {
+    await renderScreen(serves(DEMO));
+    const person = within(await screen.findByTestId("person"));
+    expect(person.getByText("Demo account")).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Notifications" })).toBeOnTheScreen();
+    for (const name of [/^My enquiries/, /^Chat with AMPM/, /^Your plan/])
+      expect(screen.queryByRole("link", { name })).toBeNull();
+  });
+
+  it("opens the two texts on AMPM's site", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await renderScreen(serves(CLIENT));
+    await fireEvent.press(await screen.findByRole("link", { name: "Privacy notice" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Terms" }));
+    expect(openURL.mock.calls.map(([url]) => url.replace(/^.*\//, "/"))).toEqual([
+      "/privacy",
+      "/terms",
+    ]);
   });
 
   it("lists the areas a phone's tabs have no room for, and names those outside the role", async () => {
@@ -158,7 +139,7 @@ describe("AccountScreen", () => {
     await renderScreen(serves(CREATIVE));
     expect(
       await screen.findByText(
-        "Enquiries, Leads and clients, Hotels and Finance and reports aren't part of your role.",
+        "Enquiries, Leads and clients, Hotels and Finance and reports aren’t part of your role.",
       ),
     ).toBeOnTheScreen();
   });
@@ -174,25 +155,22 @@ describe("AccountScreen", () => {
     await renderScreen(serves(STAFF));
     expect(await screen.findByRole("link", { name: "Component gallery" })).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: "Finance and reports" })).toBeNull();
-    mockWindow.width = 390;
   });
 
   it("links to neither trial in a production build (D-247)", async () => {
     mockTrials.shown = false;
     await renderScreen(serves(CREATIVE));
-    expect(await screen.findByRole("link", { name: "Notification preferences" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "What we send you" })).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: "Component gallery" })).toBeNull();
-    mockTrials.shown = true;
   });
 
   it("keeps the field notes from a client", async () => {
-    await renderScreen(serves(DEMO_CLIENT));
+    await renderScreen(serves(DEMO));
     expect(await screen.findByRole("link", { name: "Component gallery" })).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: "Field notes" })).toBeNull();
   });
 
   it("signs out: drops the token, clears the cache and returns to sign-in", async () => {
-    setAccessToken("signed-in-token");
     const queryClient = await renderScreen(serves(STAFF));
     const clear = jest.spyOn(queryClient, "clear");
     await fireEvent.press(await screen.findByRole("button", { name: "Sign out" }));
@@ -221,7 +199,6 @@ describe("AccountScreen", () => {
   });
 
   it("shows the generic error state on a server error, and keeps sign-out in reach", async () => {
-    setAccessToken("signed-in-token");
     await renderScreen(() =>
       Promise.resolve(jsonResponse({ error: { code: "internal", message: "x" } }, 500)),
     );
@@ -232,46 +209,82 @@ describe("AccountScreen", () => {
   });
 });
 
-type Instance = Parameters<typeof within>[0];
+describe("AccountScreen at a desk", () => {
+  const PREFERENCES: Readonly<Record<string, Route>> = {
+    "/me/notification-preferences": () =>
+      ok({
+        topics: [
+          {
+            topic: "requests",
+            mandatory: false,
+            channels: [
+              { channel: "in_app", enabled: true, locked: false },
+              { channel: "email", enabled: true, locked: false },
+              { channel: "whatsapp", enabled: false, locked: true },
+            ],
+          },
+        ],
+        whatsapp: null,
+      }),
+  };
 
-describe("AccountScreen on wider windows", () => {
-  const signOutClass = () =>
-    String(screen.getByRole("button", { name: "Sign out" }).props.className);
-
-  it("sets the person beside their memberships and entitlements from 1024", async () => {
+  beforeEach(() => {
     mockWindow.width = 1440;
-    await renderScreen(serves(DEMO_CLIENT));
-    expect(await screen.findByText("Priya Prospect")).toBeOnTheScreen();
-    const columns = screen.getByTestId("account-columns");
-    expect(String(columns.props.className)).toContain("flex-row");
-    // The 384 column at the start: the profile, the links and sign-out.
-    const [person, access] = columns.children.filter(
-      (child): child is Instance => typeof child !== "string",
+  });
+
+  it("sets who they are and their plan beside what AMPM tells them", async () => {
+    await renderScreen(serves(CLIENT, { ...WAITING, ...PREFERENCES }));
+    expect(await screen.findByRole("header", { name: "Your account" })).toBeOnTheScreen();
+    const person = within(await screen.findByTestId("person"));
+    expect(person.getByText("Ananya Sharma")).toBeOnTheScreen();
+    expect(person.getByText("ananya@example.com")).toBeOnTheScreen();
+    const plan = within(await screen.findByTestId("account-plan"));
+    expect(plan.getByText("Open until 10 Jan 2027")).toBeOnTheScreen();
+    await fireEvent.press(plan.getByRole("button", { name: "Your plan and receipts" }));
+    const topics = within(await screen.findByTestId("topics"));
+    expect(topics.getByText("Your enquiries")).toBeOnTheScreen();
+    expect(topics.getByText("In the app and email")).toBeOnTheScreen();
+    await fireEvent.press(topics.getByRole("button", { name: "Change what we send you" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "What’s new, 3" }));
+    expect(mockPush.mock.calls).toEqual([
+      ["/portal/plan"],
+      ["/account/notification-preferences"],
+      ["/account/notifications"],
+    ]);
+  });
+
+  it("keeps the small print and the way out within reach", async () => {
+    await renderScreen(serves(CLIENT, PREFERENCES));
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask for my data" }));
+    expect(mockPush).toHaveBeenCalledWith("/portal/chat/new");
+    expect(screen.getByRole("link", { name: /^Privacy/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: /^Terms/ })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
+    expect(getAccessToken()).toBeNull();
+    expect(mockReplace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("shows a team member their weddings, and no plan or request for data", async () => {
+    await renderScreen(serves(STAFF, PREFERENCES));
+    expect(await screen.findByTestId("weddings")).toBeOnTheScreen();
+    expect(screen.queryByTestId("account-plan")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ask for my data" })).toBeNull();
+  });
+
+  it("says so when a part of it cannot load, and tries that part again", async () => {
+    let isUp = false;
+    await renderScreen(
+      serves(CLIENT, {
+        "/me/notification-preferences": (init) =>
+          isUp && PREFERENCES["/me/notification-preferences"]
+            ? PREFERENCES["/me/notification-preferences"](init)
+            : failure("internal", 500),
+      }),
     );
-    if (!person || !access) throw new Error("expected two columns");
-    expect(String(person.props.className)).toContain("w-96");
-    expect(within(person).getByText("Priya Prospect")).toBeOnTheScreen();
-    expect(within(person).getByRole("link", { name: "Component gallery" })).toBeOnTheScreen();
-    expect(within(person).getByRole("button", { name: "Sign out" })).toBeOnTheScreen();
-    expect(within(access).getByText("Memberships")).toBeOnTheScreen();
-    expect(within(access).getByText("Hotel discovery")).toBeOnTheScreen();
-    // The top navigation or the rail shows the person, and sign-out keeps its own width.
-    expect(screen.queryByRole("image", { name: "Priya Prospect" })).toBeNull();
-    expect(signOutClass()).toContain("self-start");
-  });
-
-  it("keeps the phone's stack on a tablet, without the header avatar", async () => {
-    mockWindow.width = 768;
-    await renderScreen(serves(STAFF));
-    expect(await screen.findByText("Sameer Sales")).toBeOnTheScreen();
-    expect(screen.queryByTestId("account-columns")).toBeNull();
-    expect(screen.queryByRole("image", { name: "Sameer Sales" })).toBeNull();
-    expect(signOutClass()).toContain("self-start");
-  });
-
-  it("stretches sign-out across a phone", async () => {
-    await renderScreen(serves(STAFF));
-    expect(await screen.findByRole("button", { name: "Sign out" })).toBeOnTheScreen();
-    expect(signOutClass()).toContain("self-stretch");
+    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
+    expect(screen.getByText("Ananya Sharma")).toBeOnTheScreen();
+    isUp = true;
+    await fireEvent.press(screen.getByRole("button", { name: uiCopy.retry }));
+    await waitFor(() => expect(screen.getByTestId("topics")).toBeOnTheScreen());
   });
 });

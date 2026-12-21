@@ -1,58 +1,63 @@
 import { useRouter } from "expo-router";
 
-import { useHotel, useHotelEnquiry } from "@ampm/api-client";
+import { useHotelEnquiry } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
-import { Screen, ScreenHeader, StatusChip, useLayoutAt } from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader } from "@ampm/ui";
 
-import { enquiryChip } from "./consultancy.format";
+import { BackLink } from "@/components/back-link";
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
+
 import { EnquiryDetail } from "./enquiry-detail";
-import { RequestsSplit } from "./requests-split";
+import { EnquiryDetailLoading } from "./enquiry-detail-loading";
+import { enquiryLine } from "./enquiry.format";
+import { useEnquiryHotel } from "./use-enquiry-hotel";
 
-/**
- * CP: one hotel request and everything hanging off it (D8): the stay and its status stepper, the
- * agreement, the proposals, visits, milestones and the activity. On a phone and a tablet, a detail
- * screen: a back button and no tab bar. From 1024, D8's list beside this enquiry, selected in it; the
- * panel carries the title, so there is no page header. The same tree at every width: only the
- * wrappers' props change, so the enquiry keeps its state when a tablet turns or the window resizes.
- */
-export function RequestDetailScreen({ enquiryId }: { readonly enquiryId: string }) {
-  const isSplit = useLayoutAt("lg");
+/** Back to where the client came from; from a notice, with nothing behind it, to their enquiries. */
+function useBackToEnquiries(): () => void {
   const router = useRouter();
-  const enquiry = useHotelEnquiry(enquiryId);
+  return () => (router.canGoBack() ? router.back() : router.replace("/portal/requests"));
+}
+
+function DetailHeader({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView | undefined }) {
+  const { isWide } = useWindowClass();
+  const back = useBackToEnquiries();
+  const { name } = useEnquiryHotel(enquiry?.hotelId ?? "");
+  // At a desk the hotel's name stands on its picture, except on a draft, which has none.
+  if (isWide && enquiry?.status !== "draft")
+    return <BackLink label="My enquiries" onPress={back} />;
   return (
-    <Screen
-      width={isSplit ? "split" : "content"}
-      header={isSplit ? null : <DetailHeader enquiry={enquiry.data} onBack={() => router.back()} />}
-    >
-      <RequestsSplit isSplit={isSplit} openId={enquiryId}>
-        {/* Keyed: choosing another enquiry in the list starts its detail afresh (no note carried
-            over); crossing 1024 changes no key, so what is under way stays. */}
-        <EnquiryDetail key={enquiryId} enquiryId={enquiryId} />
-      </RequestsSplit>
-    </Screen>
+    <ScreenHeader
+      title={name}
+      subtitle={enquiry ? enquiryLine(enquiry, new Date()) : undefined}
+      onBack={back}
+      backLabel="Back to my enquiries"
+    />
   );
 }
 
 /**
- * The hotel's name as the title (read through the cached hotel query; "Hotel request" until it
- * arrives, or if it cannot), and the enquiry's status chip at its right once the enquiry has loaded.
+ * CP-09 (App-Enquiry, Portal-Enquiry): one hotel the client has asked, how far it has come, the
+ * proposal and their answer to it, and what they asked for.
  */
-function DetailHeader({
-  enquiry,
-  onBack,
-}: {
-  readonly enquiry: HotelEnquiryClientDetailView | undefined;
-  readonly onBack: () => void;
-}) {
-  // An empty id leaves the hotel query disabled until the enquiry names its hotel.
-  const hotel = useHotel(enquiry?.hotelId ?? "");
-  const chip = enquiry ? enquiryChip(enquiry) : null;
+export function RequestDetailScreen({ enquiryId }: { readonly enquiryId: string }) {
+  const enquiry = useHotelEnquiry(enquiryId);
+  const goToSignIn = useGoToSignIn();
   return (
-    <ScreenHeader
-      eyebrow="Enquiry"
-      title={hotel.data?.name ?? "Hotel request"}
-      onBack={onBack}
-      trailing={chip ? <StatusChip label={chip.label} tone={chip.tone} /> : null}
-    />
+    <Screen width="split" header={<DetailHeader enquiry={enquiry.data} />}>
+      {enquiry.isPending ? (
+        <EnquiryDetailLoading />
+      ) : enquiry.isError ? (
+        <QueryErrorState
+          error={enquiry.error}
+          onRetry={() => void enquiry.refetch()}
+          onSignIn={goToSignIn}
+          signIn={{ title: "Sign in to see this enquiry" }}
+          notFound={{ title: "We can’t find this enquiry" }}
+        />
+      ) : (
+        <EnquiryDetail key={enquiry.data.id} enquiry={enquiry.data} />
+      )}
+    </Screen>
   );
 }

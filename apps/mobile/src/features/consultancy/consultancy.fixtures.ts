@@ -1,4 +1,5 @@
 import type {
+  BookingMilestoneClientView,
   HotelDetailView,
   HotelEnquiryClientDetailView,
   HotelEnquiryClientView,
@@ -143,6 +144,19 @@ export const SHARED_PROPOSAL: HotelProposalClientView = {
       totalAmount: inr(468_000_000),
     },
   ],
+};
+
+/** The advance AMPM set for the booking, still to be paid. */
+export const DEPOSIT: BookingMilestoneClientView = {
+  id: "018f0000-0000-7000-8000-0000000000a1",
+  enquiryId: ENQUIRY_ID,
+  milestoneType: "advance_paid",
+  status: "pending",
+  dueAt: "2027-01-15T00:00:00.000Z",
+  completedAt: null,
+  amount: inr(100_000_000),
+  createdAt: AT,
+  updatedAt: AT,
 };
 
 export const page = (items: readonly unknown[]) => ({ items, nextCursor: null });

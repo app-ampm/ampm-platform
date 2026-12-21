@@ -1,10 +1,15 @@
 import { useState } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useHotel, useOpenConversation } from "@ampm/api-client";
 import { isAppError } from "@ampm/core";
-import { Button, Callout, Input, Screen, ScreenHeader, Stack } from "@ampm/ui";
+import { Button, Callout, Card, Input, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
+import { BackLink } from "@/components/back-link";
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { ChatSide } from "./chat-side";
 import { MESSAGE_MAX_LENGTH, SUBJECT_MAX_LENGTH } from "./chat.format";
 
 /** What the conversation is about, when it was opened from a hotel or an enquiry. */
@@ -16,8 +21,8 @@ export interface ConversationAbout {
 /** The subject starts from the hotel's name when the person came from it; they can change it. */
 function useStartingSubject(about: ConversationAbout): string {
   const hotel = useHotel(about.hotelId ?? "");
-  if (about.enquiryId) return "About my hotel request";
-  return hotel.data ? `About ${hotel.data.name}` : "";
+  if (about.enquiryId) return "My hotel enquiry";
+  return hotel.data?.name ?? "";
 }
 
 /** The form's state and its one mutation: open the conversation, then go straight into it. */
@@ -47,7 +52,7 @@ function useNewConversation(about: ConversationAbout) {
   const errorText = open.error
     ? isAppError(open.error)
       ? open.error.message
-      : "Your message was not sent. Try again."
+      : "Your message didn’t reach us. Try again."
     : undefined;
   return {
     shownSubject,
@@ -61,63 +66,83 @@ function useNewConversation(about: ConversationAbout) {
   };
 }
 
-/** The API's refusal, the subject and the message, and Send. */
+/** The API's refusal, then what it is about, the message, and Send. */
 function NewConversationFields({ form }: { readonly form: ReturnType<typeof useNewConversation> }) {
   return (
-    <Stack gap={4}>
+    <Card tone="paper" className="gap-4 p-4.5 md:rounded-3xl md:px-7 md:py-6" testID="new-chat">
       {form.errorText ? <Callout kind="danger" title={form.errorText} /> : null}
       <Input
-        label="Subject"
+        label="What is it about?"
         value={form.shownSubject}
         onChangeText={form.setSubject}
-        placeholder="Menu tasting dates"
+        placeholder="The menu tasting"
         maxLength={SUBJECT_MAX_LENGTH}
         required
         testID="new-chat-subject"
       />
       <Input
-        label="Message"
+        label="Your message"
         value={form.body}
         onChangeText={form.setBody}
-        placeholder="Write your question"
+        placeholder="Can Kabir’s parents come too?"
         multiline
         maxLength={MESSAGE_MAX_LENGTH}
         required
         testID="new-chat-body"
       />
       <Button
+        fullWidth
         onPress={form.send}
         disabled={!form.canSend}
         loading={form.isSending}
         testID="new-chat-send"
       >
-        Send
+        Send to AMPM
       </Button>
-    </Stack>
+    </Card>
   );
 }
 
 /**
- * CP-42: start a conversation with AMPM (W4 slice 4c, D-222): a subject and the first message. Opened
- * from a hotel or an enquiry ("Ask AMPM"), it is about that one and its subject starts from it. A form
- * screen: a back button, no tab bar. At `/portal/chat/new`.
+ * CP-42: start a conversation with AMPM (D-222): what it is about and the first message. Opened from a
+ * hotel or an enquiry, it is about that one and starts from its name. A form screen: a way back, no tab
+ * bar. At `/portal/chat/new`.
  */
 export function NewConversationScreen({ about }: { readonly about: ConversationAbout }) {
   const router = useRouter();
+  const { isWide, isDesktop } = useWindowClass();
   const form = useNewConversation(about);
+  const back = () => router.back();
+  const fields = <NewConversationFields form={form} />;
+  if (!isWide)
+    return (
+      <Screen
+        width="content"
+        header={
+          <ScreenHeader title="Ask AMPM" subtitle="Someone at AMPM answers here." onBack={back} />
+        }
+      >
+        {fields}
+      </Screen>
+    );
   return (
     <Screen
-      width="content"
+      width={isDesktop ? "split" : "content"}
       header={
-        <ScreenHeader
-          eyebrow="Live chat"
-          title="Ask AMPM"
-          subtitle="Your AMPM team replies here, usually within working hours."
-          onBack={() => router.back()}
-        />
+        <Stack gap={3}>
+          <BackLink label="Back" onPress={back} />
+          <ScreenHeader
+            size="display"
+            title="Ask AMPM"
+            subtitle="A hotel, a date, your plan: someone at AMPM answers here."
+          />
+        </Stack>
       }
     >
-      <NewConversationFields form={form} />
+      <View className="flex-row items-start gap-5.5">
+        <View className="min-w-0 flex-1">{fields}</View>
+        {isDesktop ? <ChatSide /> : null}
+      </View>
     </Screen>
   );
 }

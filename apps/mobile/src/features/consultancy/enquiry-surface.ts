@@ -20,6 +20,3 @@ export function useInDetailPanel(): boolean {
  * sections in it keep their place, and their state (a typed note, an open sheet), across 1024.
  */
 export const BARE_CARD = "overflow-visible rounded-none border-0 bg-transparent";
-
-/** D8's detail panel: 28 × 32 inside, radius 28, 20 between its parts; it fills its column's height. */
-export const DETAIL_PANEL = "flex-1 gap-5 px-8 py-7 md:rounded-2xl";

@@ -1,15 +1,25 @@
 import { useRouter } from "expo-router";
 
-import { useHotelProposal } from "@ampm/api-client";
+import { useHotelProposal, useHotelProposals } from "@ampm/api-client";
 import type { HotelProposalClientView } from "@ampm/core";
-import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, StatusChip } from "@ampm/ui";
+import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
+import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
-import { proposalBadge } from "./consultancy.format";
-import { ProposalDetail } from "./proposal-detail";
+import { EnquiryDetailLoading } from "./enquiry-detail-loading";
+import { ProposalPaper } from "./proposal-paper";
+import { ProposalThread } from "./proposal-thread";
+import { OtherVersions, ProposalChanges, ReplacedNote } from "./proposal-versions";
+import { isThreadOpen } from "./proposal.format";
+import { useEnquiryHotel } from "./use-enquiry-hotel";
 
-/** Back to where the client came from; from a notice, with nothing behind, to the proposal's request. */
+interface ProposalProps {
+  readonly proposal: HotelProposalClientView;
+}
+
+/** Back to where the client came from; from a notice, with nothing behind, to the proposal's enquiry. */
 function useBack(proposal: HotelProposalClientView | undefined): () => void {
   const router = useRouter();
   return () => {
@@ -21,48 +31,88 @@ function useBack(proposal: HotelProposalClientView | undefined): () => void {
 }
 
 function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientView | undefined }) {
+  const { isWide } = useWindowClass();
   const back = useBack(proposal);
-  const badge = proposal ? proposalBadge[proposal.status] : null;
+  const { name } = useEnquiryHotel(proposal?.hotelId ?? "");
+  const subtitle = proposal ? `The hotel’s proposal, version ${proposal.versionNumber}` : undefined;
+  if (!isWide) return <ScreenHeader title={name} subtitle={subtitle} onBack={back} />;
   return (
-    <ScreenHeader
-      eyebrow="Hotel proposal"
-      title={proposal ? `Version ${proposal.versionNumber}` : "Proposal"}
-      onBack={back}
-      trailing={badge ? <StatusChip label={badge.label} tone={badge.tone} /> : null}
-    />
+    <Stack gap={2}>
+      <BackLink label="Back" onPress={back} />
+      <ScreenHeader size="display" title={name} subtitle={subtitle} />
+    </Stack>
+  );
+}
+
+/** The comments on their own card, bubbles and field alike standing on night. */
+function CommentsCard({ proposal }: ProposalProps) {
+  return (
+    <Card className="p-4.5 md:rounded-3xl md:px-6.5 md:py-5.5">
+      <ProposalThread
+        proposalId={proposal.id}
+        side="client"
+        isOpen={isThreadOpen(proposal.status)}
+      />
+    </Card>
+  );
+}
+
+function ProposalBody({ proposal }: ProposalProps) {
+  const { isWide } = useWindowClass();
+  const versions = useHotelProposals(proposal.enquiryId).data?.items ?? [];
+  const paper = <ProposalPaper proposal={proposal} isOnItsPage />;
+  const replaced = <ReplacedNote proposal={proposal} versions={versions} />;
+  const changes = <ProposalChanges proposal={proposal} versions={versions} />;
+  const others = <OtherVersions proposal={proposal} versions={versions} />;
+  const comments = <CommentsCard proposal={proposal} />;
+  if (!isWide)
+    return (
+      <Stack gap={4}>
+        {replaced}
+        {paper}
+        {changes}
+        {comments}
+        {others}
+      </Stack>
+    );
+  return (
+    <Columns ratios={[1.2, 1]} gap={5.5} align="start">
+      <Stack gap={5}>
+        {comments}
+        {changes}
+      </Stack>
+      <Stack gap={5}>
+        {replaced}
+        {paper}
+        {others}
+      </Stack>
+    </Columns>
   );
 }
 
 /**
- * CP-10: one proposal version in full: its lines and client total, its validity and the decision, the
- * proposal document to open through a minted link, the other versions, and the comment thread with
- * AMPM. Client amounts only; the internal total never reaches this screen.
+ * CP-10: one version of a hotel's proposal in full: its price and what of, the client's answer, its
+ * document, the comments with AMPM, and the other versions. Client amounts only; the internal total
+ * never reaches this screen.
  */
 export function ProposalScreen({ proposalId }: { readonly proposalId: string }) {
   const proposal = useHotelProposal(proposalId);
   const goToSignIn = useGoToSignIn();
-  let body;
-  if (proposal.isPending)
-    body = (
-      <Stack gap={4} testID="proposal-loading">
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </Stack>
-    );
-  else if (proposal.isError)
-    body = (
-      <QueryErrorState
-        error={proposal.error}
-        onRetry={() => void proposal.refetch()}
-        onSignIn={goToSignIn}
-        signIn={{ title: "Sign in to view this proposal" }}
-        notFound={{ title: "Proposal not found" }}
-      />
-    );
-  else body = <ProposalDetail key={proposal.data.id} proposal={proposal.data} />;
   return (
-    <Screen width="content" header={<ProposalHeader proposal={proposal.data} />}>
-      {body}
+    <Screen width="split" header={<ProposalHeader proposal={proposal.data} />}>
+      {proposal.isPending ? (
+        <EnquiryDetailLoading />
+      ) : proposal.isError ? (
+        <QueryErrorState
+          error={proposal.error}
+          onRetry={() => void proposal.refetch()}
+          onSignIn={goToSignIn}
+          signIn={{ title: "Sign in to read this proposal" }}
+          notFound={{ title: "We can’t find this proposal" }}
+        />
+      ) : (
+        <ProposalBody key={proposal.data.id} proposal={proposal.data} />
+      )}
     </Screen>
   );
 }

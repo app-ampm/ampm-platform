@@ -1,0 +1,177 @@
+import { useRouter } from "expo-router";
+
+import { useBookingMilestones, useHotelEnquiry, useHotelProposal } from "@ampm/api-client";
+import {
+  clientAmount,
+  formatAmount,
+  formatDayRange,
+  type HotelEnquiryClientDetailView,
+  type HotelProposalClientView,
+} from "@ampm/core";
+import {
+  Button,
+  Columns,
+  FactList,
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Stack,
+  Text,
+  useToast,
+} from "@ampm/ui";
+
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { ProposalAcceptFrame } from "./proposal-accept-frame";
+import { acceptRows, depositDue, taxNote } from "./proposal-page.format";
+import { isExpiredForDecision } from "./proposal.format";
+import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useProposalDecision } from "./use-proposal-decision";
+
+interface AcceptProps {
+  readonly proposal: HotelProposalClientView;
+}
+
+/** Back to the proposal: where the client came from, or its own page when nothing is behind. */
+function useBackToProposal(proposalId: string): () => void {
+  const router = useRouter();
+  return () => {
+    if (router.canGoBack()) router.back();
+    else router.replace({ pathname: "/portal/proposals/[id]", params: { id: proposalId } });
+  };
+}
+
+/** "12–14 Feb 2027, for ₹70,50,000 before taxes", as much of it as has loaded. */
+function termsLine(
+  { clientTotal, lines }: HotelProposalClientView,
+  enquiry: HotelEnquiryClientDetailView | undefined,
+): string {
+  const total = formatAmount(clientAmount(clientTotal.minor, clientTotal.currency));
+  const price = [total, taxNote(lines)?.toLowerCase()].filter(Boolean).join(" ");
+  return enquiry ? `${formatDayRange(enquiry.dateFrom, enquiry.dateTo)}, for ${price}` : price;
+}
+
+/** Records the yes, says so, and opens the enquiry it books. */
+function useAccept(proposal: HotelProposalClientView) {
+  const router = useRouter();
+  const toast = useToast();
+  const { pending, decide } = useProposalDecision(proposal);
+  const accept = (): void =>
+    decide("accepted", () => {
+      toast.show({ title: "You said yes. We’re booking it.", tone: "success" });
+      router.dismissTo({
+        pathname: "/portal/requests/[id]",
+        params: { id: proposal.enquiryId },
+      });
+    });
+  return { accept, isAccepting: pending === "accepted" };
+}
+
+/** "Yes, book it", which records the yes and opens the enquiry; and "Not yet", back to the proposal. */
+function AcceptButtons({ proposal }: AcceptProps) {
+  const { isWide } = useWindowClass();
+  const back = useBackToProposal(proposal.id);
+  const { accept, isAccepting } = useAccept(proposal);
+  const yes = (
+    <Button size="lg" fullWidth loading={isAccepting} onPress={accept} testID="accept-yes">
+      Yes, book it
+    </Button>
+  );
+  const notYet = (
+    <Button
+      variant="secondary"
+      size={isWide ? "lg" : "md"}
+      fullWidth
+      onPress={back}
+      testID="accept-not-yet"
+    >
+      Not yet
+    </Button>
+  );
+  if (isWide)
+    return (
+      <Columns ratios={[2, 1]} at="md" gap={3} className="pt-2">
+        {yes}
+        {notYet}
+      </Columns>
+    );
+  return (
+    <Stack gap={2.5} className="pt-1.5">
+      {yes}
+      {notYet}
+    </Stack>
+  );
+}
+
+/** Answered, replaced or past its day: there is nothing to say yes to, so the page says that. */
+function NothingToAccept({ proposal }: AcceptProps) {
+  const back = useBackToProposal(proposal.id);
+  return (
+    <Stack gap={4} testID="accept-closed">
+      <Text variant="title" accessibilityRole="header">
+        This proposal isn’t waiting for an answer
+      </Text>
+      <Text tone="muted">
+        {proposal.status === "shared"
+          ? "It has expired. Ask us to bring it up to date."
+          : "You’ve answered it already, or a newer version took its place."}
+      </Text>
+      <Button onPress={back}>Back to the proposal</Button>
+    </Stack>
+  );
+}
+
+function AcceptQuestion({ proposal }: AcceptProps) {
+  const enquiry = useHotelEnquiry(proposal.enquiryId);
+  const milestones = useBookingMilestones(proposal.enquiryId);
+  const { name } = useEnquiryHotel(proposal.hotelId);
+  const now = new Date();
+  if (proposal.status !== "shared" || isExpiredForDecision(proposal, now))
+    return <NothingToAccept proposal={proposal} />;
+  const deposit = depositDue(milestones.data?.items ?? []);
+  return (
+    <>
+      <Text variant="title" accessibilityRole="header" className="text-4xl lg:text-5xl">
+        {`Book ${name === "Your hotel" ? "your hotel" : name}?`}
+      </Text>
+      <Text weight="semibold" tone="muted" className="md:text-lg">
+        {termsLine(proposal, enquiry.data)}
+      </Text>
+      <FactList items={acceptRows(enquiry.data?.roomsRequired ?? null, deposit, now)} />
+      <AcceptButtons proposal={proposal} />
+    </>
+  );
+}
+
+/**
+ * The page before yes (App-Accept, Portal-Accept; CP-10): what saying yes sets going, and the yes itself.
+ * A yes cannot be undone in the app, so it has a page of its own (D-250).
+ */
+export function ProposalAcceptScreen({ proposalId }: { readonly proposalId: string }) {
+  const proposal = useHotelProposal(proposalId);
+  const goToSignIn = useGoToSignIn();
+  const back = useBackToProposal(proposalId);
+  if (proposal.isError)
+    return (
+      <Screen width="content" header={<ScreenHeader title="Your proposal" onBack={back} />}>
+        <QueryErrorState
+          error={proposal.error}
+          onRetry={() => void proposal.refetch()}
+          onSignIn={goToSignIn}
+          signIn={{ title: "Sign in to answer this proposal" }}
+          notFound={{ title: "We can’t find this proposal" }}
+        />
+      </Screen>
+    );
+  return (
+    <ProposalAcceptFrame hotelId={proposal.data?.hotelId ?? ""} onBack={back}>
+      {proposal.data ? (
+        <AcceptQuestion proposal={proposal.data} />
+      ) : (
+        <Skeleton className="h-64 w-full" testID="accept-loading" />
+      )}
+    </ProposalAcceptFrame>
+  );
+}

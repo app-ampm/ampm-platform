@@ -1,0 +1,174 @@
+import { Pressable, View } from "react-native";
+import { useRouter, type Href } from "expo-router";
+
+import { useHotelProposals } from "@ampm/api-client";
+import { formatShortDay, type HotelEnquiryClientView } from "@ampm/core";
+import {
+  Button,
+  Card,
+  cn,
+  focusRingStyles,
+  Row,
+  Skeleton,
+  StatusChip,
+  Stepper,
+  Text,
+} from "@ampm/ui";
+
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { HotelPhoto } from "../hotels/hotel-photo";
+import { isWaitingOnClient } from "../portal/next-step";
+import { savedStatus } from "../portal/saved-status.format";
+import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
+import { enquiryLine } from "./enquiry.format";
+import { useEnquiryHotel } from "./use-enquiry-hotel";
+
+export interface EnquiryCardProps {
+  readonly enquiry: HotelEnquiryClientView;
+}
+
+interface EnquiryAction {
+  readonly label: string;
+  readonly href: Href;
+}
+
+/** What the client can do about it from the list: finish it, answer it, try again, or look closer. */
+function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
+  if (enquiry.status === "draft")
+    return {
+      label: "Finish and send",
+      href: { pathname: "/portal/requests/new", params: { draftId: enquiry.id } },
+    };
+  if (enquiry.outcome === "no_availability")
+    return {
+      label: "Try other dates",
+      href: { pathname: "/portal/requests/new", params: { hotelId: enquiry.hotelId } },
+    };
+  const isWaiting = isWaitingOnClient(enquiry);
+  return {
+    label: isWaiting ? "Read the proposal" : "See the details",
+    href: `/portal/requests/${enquiry.id}`,
+  };
+}
+
+/** Where it stands in a sentence; for a proposal that waits, with the day it must be answered by. */
+function StandingLine({ enquiry }: EnquiryCardProps) {
+  const now = new Date();
+  const isWaiting = isWaitingOnClient(enquiry);
+  // Asked only while an answer is due: an empty id leaves the query off.
+  const shared = useHotelProposals(isWaiting ? enquiry.id : "", { status: "shared" });
+  const until = shared.data?.items[0]?.validUntil;
+  return (
+    <Text weight="bold" className="text-lg">
+      {until
+        ? `They have your dates. Read the proposal and decide by ${formatShortDay(until, now, { day: "written" })}.`
+        : savedStatus(enquiry, now).line}
+    </Text>
+  );
+}
+
+/** The one thing to do about it: gold while an answer is due. */
+function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
+  const router = useRouter();
+  const action = enquiryAction(enquiry);
+  return (
+    <Button
+      variant={isWaitingOnClient(enquiry) ? "primary" : "secondary"}
+      onPress={() => router.push(action.href)}
+      accessibilityLabel={`${action.label}, ${name}`}
+      className="shrink-0 lg:self-center"
+      testID={`request-action-${enquiry.id}`}
+    >
+      {action.label}
+    </Button>
+  );
+}
+
+/** The hotel's name, which opens the enquiry, over what was asked of it. */
+function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
+  const router = useRouter();
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => router.push(`/portal/requests/${enquiry.id}`)}
+        className={cn("self-start rounded-sm", focusRingStyles)}
+      >
+        <Text variant="heading" accessibilityRole="header" className="text-3xl">
+          {name}
+        </Text>
+      </Pressable>
+      <Text tone="muted">{enquiryLine(enquiry, new Date())}</Text>
+    </View>
+  );
+}
+
+/** One enquiry at a desk (Portal-Enquiries): the hotel, how far it has come, and what to do about it. */
+export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
+  const { isDesktop } = useWindowClass();
+  const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const step = enquiryStep(enquiry);
+  const button = <EnquiryActionButton enquiry={enquiry} name={name} />;
+  return (
+    <Card
+      tone="paper"
+      className="flex-row items-center gap-6 p-4.5 pr-6.5 md:p-4.5 md:pr-6.5"
+      testID={`request-${enquiry.id}`}
+    >
+      {hotel ? (
+        <HotelPhoto hotel={hotel} className="h-36 w-48 shrink-0 rounded-lg" />
+      ) : (
+        <Skeleton className="h-36 w-48 shrink-0 rounded-lg" />
+      )}
+      <View className="min-w-0 flex-1 gap-3">
+        <EnquiryName enquiry={enquiry} name={name} />
+        {step === null || step < 0 ? null : (
+          <Stepper orientation="bars" steps={ENQUIRY_STEPS} current={step} />
+        )}
+        <StandingLine enquiry={enquiry} />
+        {/* On a tablet held upright the steps need the width a button at the right would take. */}
+        {isDesktop ? null : button}
+      </View>
+      {isDesktop ? button : null}
+    </Card>
+  );
+}
+
+/** One enquiry on a phone (App-Requests' list): the hotel, where it stands, and the day it last moved. */
+export function EnquiryRow({ enquiry }: EnquiryCardProps) {
+  const router = useRouter();
+  const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const now = new Date();
+  const { chip } = savedStatus(enquiry, now);
+  const line = enquiryLine(enquiry, now);
+  const moved = formatShortDay(enquiry.updatedAt, now);
+  return (
+    <Card
+      onPress={() => router.push(`/portal/requests/${enquiry.id}`)}
+      accessibilityLabel={`${name}, ${chip.label}, ${line}, updated ${moved}`}
+      className="min-h-20 flex-row items-center gap-3 p-2.5 pr-3.5"
+      testID={`request-${enquiry.id}`}
+    >
+      {hotel ? (
+        <HotelPhoto hotel={hotel} className="h-16 w-14 shrink-0 rounded" />
+      ) : (
+        <Skeleton className="h-16 w-14 shrink-0 rounded" />
+      )}
+      <View className="min-w-0 flex-1 gap-1">
+        <Text weight="extrabold" numberOfLines={1}>
+          {name}
+        </Text>
+        <Text variant="bodySmall" tone="muted" numberOfLines={1}>
+          {line}
+        </Text>
+        <Row gap={2} align="center">
+          <StatusChip label={chip.label} tone={chip.tone} />
+          <Text variant="bodySmall" tone="muted">
+            {moved}
+          </Text>
+        </Row>
+      </View>
+    </Card>
+  );
+}

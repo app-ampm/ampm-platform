@@ -43,9 +43,11 @@ describe("proposal.format (CP-10)", () => {
   });
 
   it("names who wrote a comment, marking AMPM's side", () => {
-    expect(commentMeta(comment("ampm", "Meera Shah"))).toMatch(/^Meera · AMPM · /);
-    expect(commentMeta(comment("ampm", null))).toMatch(/^AMPM · \d/);
-    expect(commentMeta(comment("client", "Rhea Kapoor"))).toMatch(/^Rhea · /);
+    expect(commentMeta(comment("ampm", "Meera Shah"))).toMatch(
+      /^Meera from AMPM, 1 Feb 2027, \d\d:\d\d$/,
+    );
+    expect(commentMeta(comment("ampm", null))).toMatch(/^AMPM, \d/);
+    expect(commentMeta(comment("client", "Rhea Kapoor"))).toMatch(/^Rhea, /);
     expect(spokenAuthor(comment("client", "Rhea"), "client")).toBe("You said");
     expect(spokenAuthor(comment("ampm", "Meera"), "client")).toBe("Meera said");
   });

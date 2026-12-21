@@ -85,6 +85,7 @@ function ThreadComposer({ proposalId, side }: Omit<ProposalThreadProps, "isOpen"
       onSend={send}
       sending={add.isPending}
       maxLength={COMMENT_MAX_LENGTH}
+      look="pill"
       placeholder="Write a comment"
       testID="proposal-comment"
     />
@@ -107,7 +108,7 @@ export function ProposalThread({ proposalId, side, isOpen }: ProposalThreadProps
         <ThreadComposer proposalId={proposalId} side={side} />
       ) : (
         <Text variant="bodySmall" tone="muted">
-          This version's comments are closed.
+          This version’s comments are closed.
         </Text>
       )}
     </Stack>

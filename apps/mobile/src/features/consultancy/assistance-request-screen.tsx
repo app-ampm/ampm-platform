@@ -1,129 +1,153 @@
+import { useState } from "react";
 import { useRouter } from "expo-router";
 
-import { useHotelEnquiry } from "@ampm/api-client";
+import { useHotel, useHotelEnquiries, useHotelEnquiry, useWeddingDetails } from "@ampm/api-client";
 import {
-  Button,
   Callout,
-  Card,
+  Columns,
+  Icon,
   QueryErrorState,
+  Row,
   Screen,
   ScreenHeader,
   Skeleton,
-  Row,
   Stack,
-  Stepper,
+  Text,
 } from "@ampm/ui";
 
+import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
+import { knownRequest, stateFromDraft, type RequestTarget } from "./assistance-request.form";
+import { RequestHotelsCard } from "./request-hotels-card";
+import { RequestMoreCard } from "./request-more-card";
+import { RequestLinks, RequestSendButton } from "./request-send";
+import { RequestSideCard } from "./request-side-card";
 import {
-  DEFAULT_SERVICES,
-  REQUEST_STEPS,
-  stateFromDraft,
-  stepAfter,
-  type AssistanceWizardState,
-  type RequestTarget,
-} from "./assistance-request.form";
-import { EMPTY_REQUEST_DRAFT } from "./new-request.form";
-import { BudgetFields, PartyFields, StayFields } from "./new-request-form";
-import { RequestHotelsStep } from "./request-hotels-step";
-import { RequestReviewStep } from "./request-review-step";
-import { RequestServicesStep } from "./request-services-step";
-import { useAssistanceRequest, type AssistanceWizard } from "./use-assistance-request";
+  RequestWeddingCard,
+  type AddHotelsProps,
+  type RequestFormProps,
+} from "./request-wedding-card";
+import { useAssistanceRequest, type RequestStart } from "./use-assistance-request";
 
 /** Why the last send failed: offline (the request is kept), or the API's refusal. */
-function SendNotice({ wizard }: { readonly wizard: AssistanceWizard }) {
-  if (wizard.isOffline) {
+function SendNotice({ form }: RequestFormProps) {
+  if (form.isOffline) {
     return (
       <Callout kind="offline">
         Your request has not been sent. Send it again once you are back online.
       </Callout>
     );
   }
-  return wizard.errorText ? <Callout kind="danger" title={wizard.errorText} /> : null;
+  return form.errorText ? <Callout kind="danger" title={form.errorText} /> : null;
 }
 
-function StepBody({ wizard }: { readonly wizard: AssistanceWizard }) {
-  if (wizard.step === 0) return <RequestHotelsStep wizard={wizard} />;
-  if (wizard.step === 2) return <RequestServicesStep wizard={wizard} />;
-  if (wizard.step === 3) return <RequestReviewStep wizard={wizard} />;
+/** Whom the request is for, under the phone's title: the hotel and its place, or how many hotels. */
+function useTargetLine(target: RequestTarget): string | undefined {
+  const ids = target.kind === "hotels" ? target.hotelIds : [];
+  const { data: hotel } = useHotel(ids[0] ?? "");
+  if (target.kind === "choose") return "Help me choose a hotel";
+  if (!hotel) return undefined;
+  if (ids.length > 1) return `${hotel.name} and ${ids.length - 1} more`;
+  return `${hotel.name}, ${hotel.destination.name}`;
+}
+
+function AskHeader({ form }: RequestFormProps) {
+  const router = useRouter();
+  const { isWide } = useWindowClass();
+  const line = useTargetLine(form.state.target);
+  const { target } = form.state;
+  const [hotelId = ""] = target.kind === "hotels" ? target.hotelIds : [];
+  const { data: hotel } = useHotel(hotelId);
+  if (!isWide)
+    return (
+      <ScreenHeader title="Ask about your dates" subtitle={line} onBack={() => router.back()} />
+    );
   return (
-    <Stack gap={4}>
-      <StayFields form={wizard} />
-      <PartyFields form={wizard} />
-      <BudgetFields form={wizard} />
+    <Stack gap={3}>
+      <BackLink label={hotel?.name ?? "Back"} onPress={() => router.back()} testID="request-back" />
+      <ScreenHeader
+        size="display"
+        titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
+        title="Ask AMPM to check your dates"
+        subtitle="We talk to the hotel for you and answer you here. It isn’t a booking."
+      />
     </Stack>
   );
 }
 
-/** Back and Next (Send on the review), and Save draft while the request names hotels. */
-function StepActions({ wizard }: { readonly wizard: AssistanceWizard }) {
-  const { step } = wizard;
-  const isReview = step === 3;
-  const canSave = wizard.state.target.kind === "hotels" && step > 0;
-  const sendLabel = wizard.state.target.kind === "choose" ? "Start the chat" : "Send request";
+/** Under the phone's cards: what sending does, asking more hotels, and keeping it for later. */
+function AskNote({ form, onAddHotels }: AddHotelsProps) {
   return (
-    <Row gap={3} wrap justify="end">
-      {step > 0 ? (
-        <Button variant="secondary" onPress={() => wizard.goTo(stepAfter(step, -1))}>
-          Back
-        </Button>
-      ) : null}
-      {canSave ? (
-        <Button
-          variant="ghost"
-          onPress={wizard.saveDraft}
-          loading={wizard.isSaving}
-          disabled={!isReview && !wizard.canContinue}
-          testID="request-save-draft"
-        >
-          Save draft
-        </Button>
-      ) : null}
-      <Button
-        onPress={isReview ? wizard.send : () => wizard.goTo(stepAfter(step, 1))}
-        disabled={!wizard.canContinue}
-        loading={isReview && wizard.isSending}
-        testID="request-next"
-      >
-        {isReview ? sendLabel : "Next"}
-      </Button>
-    </Row>
-  );
-}
-
-function AssistanceWizardView({ initial }: { readonly initial: AssistanceWizardState }) {
-  const wizard = useAssistanceRequest(initial);
-  return (
-    <Stack gap={4}>
-      <Stepper steps={REQUEST_STEPS} current={wizard.step} testID="request-steps" />
-      <SendNotice wizard={wizard} />
-      <Card padding="lg">
-        <Stack gap={6}>
-          <StepBody wizard={wizard} />
-          <StepActions wizard={wizard} />
-        </Stack>
-      </Card>
+    <Stack gap={2}>
+      <Row gap={2.5} align="start">
+        <Icon name="clock" tone="muted" className="mt-0.5" />
+        <Text tone="muted" className="flex-1 text-md" testID="request-note">
+          {form.needs ?? "We talk to the hotel for you and answer you here. It isn’t a booking."}
+        </Text>
+      </Row>
+      <RequestLinks form={form} onAddHotels={onAddHotels} />
     </Stack>
   );
 }
 
-/** A saved draft, loaded and handed to the wizard to finish. */
+function AskPage({ start }: { readonly start: RequestStart }) {
+  const { isDesktop } = useWindowClass();
+  const wedding = useWeddingDetails().data;
+  const latest = useHotelEnquiries().items.find(({ status }) => status !== "draft");
+  const form = useAssistanceRequest(start, knownRequest(wedding, latest));
+  const { target } = start;
+  const [isChoosing, setIsChoosing] = useState(
+    target.kind === "choose" || target.hotelIds.length === 0,
+  );
+  const onAddHotels = isChoosing ? undefined : () => setIsChoosing(true);
+  const cards = (
+    <Stack gap={isDesktop ? 5 : 3}>
+      <SendNotice form={form} />
+      {isChoosing ? <RequestHotelsCard form={form} /> : null}
+      <RequestWeddingCard form={form} />
+      <RequestMoreCard form={form} />
+      {isDesktop ? null : <AskNote form={form} onAddHotels={onAddHotels} />}
+    </Stack>
+  );
+  return (
+    <Screen
+      width={isDesktop ? "split" : "content"}
+      header={<AskHeader form={form} />}
+      footer={isDesktop ? undefined : <RequestSendButton form={form} size="lg" />}
+    >
+      <Columns ratios={[1.7, 1]} gap={5.5} align="start">
+        {cards}
+        {isDesktop ? <RequestSideCard form={form} onAddHotels={onAddHotels} /> : null}
+      </Columns>
+    </Screen>
+  );
+}
+
+/** A saved draft, loaded and opened on the page to finish. */
 function ResumeDraft({ draftId }: { readonly draftId: string }) {
+  const router = useRouter();
   const enquiry = useHotelEnquiry(draftId);
   const goToSignIn = useGoToSignIn();
-  if (enquiry.isPending) return <Skeleton className="h-48 w-full rounded-lg" />;
-  if (enquiry.isError) {
-    return (
-      <QueryErrorState
-        error={enquiry.error}
-        onRetry={() => void enquiry.refetch()}
-        onSignIn={goToSignIn}
-        notFound={{ title: "Draft not found" }}
-      />
-    );
-  }
-  return <AssistanceWizardView initial={stateFromDraft(enquiry.data)} />;
+  if (enquiry.isSuccess) return <AskPage start={stateFromDraft(enquiry.data)} />;
+  return (
+    <Screen
+      width="content"
+      header={<ScreenHeader title="Ask about your dates" onBack={() => router.back()} />}
+    >
+      {enquiry.isError ? (
+        <QueryErrorState
+          error={enquiry.error}
+          onRetry={() => void enquiry.refetch()}
+          onSignIn={goToSignIn}
+          notFound={{ title: "Draft not found" }}
+        />
+      ) : (
+        <Skeleton className="h-64 w-full rounded-xl" testID="request-loading" />
+      )}
+    </Screen>
+  );
 }
 
 export interface AssistanceRequestStart {
@@ -133,29 +157,11 @@ export interface AssistanceRequestStart {
 }
 
 /**
- * CP-07 in full (W5 slice 5c, D-227): a four-step wizard (hotels, dates and party, services, review)
- * for one or more hotels, each its own request, sent or saved as a draft; or, with no hotel yet, a chat
- * with the Hotel team about a destination. A form screen: a back button, no tab bar.
+ * CP-07 (App-AskHotel, Portal-Ask): one page, filled in from what AMPM already knows, that asks about one
+ * hotel or several, each its own enquiry, sent or saved for later; or, with no hotel yet, starts a chat
+ * with the hotel team about a place. A form screen: a way back, no tab bar.
  */
 export function AssistanceRequestScreen({ start }: { readonly start: AssistanceRequestStart }) {
-  const router = useRouter();
-  const initial = { target: start.target, services: DEFAULT_SERVICES, draft: EMPTY_REQUEST_DRAFT };
-  return (
-    <Screen
-      width="content"
-      header={
-        <ScreenHeader
-          title="Request hotel assistance"
-          subtitle="Tell us the hotels, your dates and what you need; our hotel team takes it from there."
-          onBack={() => router.back()}
-        />
-      }
-    >
-      {start.draftId ? (
-        <ResumeDraft draftId={start.draftId} />
-      ) : (
-        <AssistanceWizardView initial={initial} />
-      )}
-    </Screen>
-  );
+  if (start.draftId) return <ResumeDraft draftId={start.draftId} />;
+  return <AskPage start={{ target: start.target }} />;
 }

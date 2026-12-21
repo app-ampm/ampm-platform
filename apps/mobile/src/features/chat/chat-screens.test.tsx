@@ -1,14 +1,26 @@
 import { setAccessToken } from "@/lib/session";
 
-import { ok, renderWithApi, routedFetch, type Route } from "../../test/api";
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { failure, ok, renderWithApi, routedFetch, type Route } from "../../test/api";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { HOTEL, HOTEL_ID } from "../consultancy/consultancy.fixtures";
 import { CONVERSATION_ID, ENQUIRY_ID, chatMessage, conversation } from "./chat.fixtures";
 import { ChatListScreen } from "./chat-list-screen";
 import { ChatThreadScreen } from "./chat-thread-screen";
 import { NewConversationScreen } from "./new-conversation-screen";
 
-const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
+const mockRouter = {
+  back: jest.fn(),
+  push: jest.fn(),
+  replace: jest.fn(),
+  canGoBack: jest.fn(() => true),
+};
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
+}));
 // The live socket never connects in a test: every listener and emit is taken and dropped.
 jest.mock("socket.io-client", () => ({
   io: () => ({
@@ -57,7 +69,8 @@ function threadApi(writes: string[], status: "waiting_on_client" | "closed" = "w
 }
 
 beforeEach(() => {
-  Object.values(mockRouter).forEach((fn) => fn.mockReset());
+  jest.clearAllMocks();
+  mockWindow.width = 390;
   setAccessToken("signed-in-token");
 });
 
@@ -75,8 +88,8 @@ describe("ChatListScreen", () => {
     );
     expect(await screen.findByText("Menu tasting")).toBeOnTheScreen();
     expect(screen.getAllByText("Ritu: Saturday works.")).toHaveLength(2);
-    expect(screen.getByText("Closed")).toBeOnTheScreen();
-    expect(screen.getByLabelText(/Menu tasting\. 1 unread/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Menu tasting\. 1 unread\./)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Rooms\. Closed\./)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`conversation-${CONVERSATION_ID}`));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/chat/[id]",
@@ -89,9 +102,25 @@ describe("ChatListScreen", () => {
       <ChatListScreen />,
       routedFetch({ [BASE]: () => ok({ items: [], nextCursor: null }) }),
     );
-    expect(await screen.findByText("No conversations yet")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText("Start a conversation"));
+    expect(await screen.findByText("Ask us anything")).toBeOnTheScreen();
+    // One way to start while there is nothing: not a second button in the header.
+    expect(screen.queryByTestId("chat-new")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Write to AMPM" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/portal/chat/new");
+  });
+
+  it("says at a desk that a yes in chat decides nothing, with the way to the enquiries", async () => {
+    mockWindow.width = 1440;
+    await renderWithApi(
+      <ChatListScreen />,
+      routedFetch({ [BASE]: () => ok({ items: [conversation()], nextCursor: null }) }),
+    );
+    expect(await screen.findByText("Menu tasting")).toBeOnTheScreen();
+    expect(screen.getByText(/A yes in chat doesn’t count as a decision/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "See what needs your yes" }));
+    expect(mockRouter.push).toHaveBeenCalledWith("/portal/requests");
+    await fireEvent.press(screen.getByRole("button", { name: "New conversation" }));
+    expect(mockRouter.push).toHaveBeenLastCalledWith("/portal/chat/new");
   });
 });
 
@@ -100,7 +129,9 @@ describe("ChatThreadScreen", () => {
     const writes: string[] = [];
     await renderWithApi(<ChatThreadScreen conversationId={CONVERSATION_ID} />, threadApi(writes));
     expect(await screen.findByText("Saturday works.")).toBeOnTheScreen();
-    expect(screen.getByText("Ritu Kapoor · AMPM")).toBeOnTheScreen();
+    const header = within(screen.getByTestId("thread-header"));
+    expect(header.getByRole("header", { name: "Ritu Kapoor" })).toBeOnTheScreen();
+    expect(header.getByText("Menu tasting")).toBeOnTheScreen();
     expect(screen.getByLabelText(/^You said\. Is March free\?/)).toBeOnTheScreen();
     await waitFor(() => expect(writes).toContain("POST read {}"));
     await fireEvent.changeText(screen.getByTestId("chat-composer-field"), "  Thank you  ");
@@ -115,8 +146,10 @@ describe("ChatThreadScreen", () => {
       threadApi([], "closed"),
     );
     expect(
-      await screen.findByText("This conversation is closed. Write to open it again."),
+      await screen.findByText("This one is closed. Write to open it again."),
     ).toBeOnTheScreen();
+    expect(screen.getByText("Menu tasting, closed")).toBeOnTheScreen();
+    expect(screen.getByTestId("chat-composer-field")).toBeEnabled();
     expect(screen.queryByTestId("thread-close")).toBeNull();
   });
 
@@ -127,9 +160,62 @@ describe("ChatThreadScreen", () => {
     await fireEvent.press(await screen.findByTestId("thread-close-sheet-confirm"));
     await waitFor(() => expect(writes).toContain("POST close {}"));
   });
+
+  it("goes back to where they were, or to the list when nothing is behind", async () => {
+    await renderWithApi(<ChatThreadScreen conversationId={CONVERSATION_ID} />, threadApi([]));
+    await fireEvent.press(await screen.findByRole("button", { name: "Back" }));
+    expect(mockRouter.back).toHaveBeenCalled();
+    mockRouter.canGoBack.mockReturnValueOnce(false);
+    await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+    expect(mockRouter.replace).toHaveBeenCalledWith("/portal/chat");
+  });
+
+  it("stands beside the other conversations at a desk", async () => {
+    mockWindow.width = 1440;
+    const rooms = conversation({ id: "018f0000-0000-7000-8000-0000000000c2", subject: "Rooms" });
+    const thread = threadApi([]);
+    await renderWithApi(<ChatThreadScreen conversationId={CONVERSATION_ID} />, (input, init) =>
+      /conversations(\?|$)/.test(String(input))
+        ? Promise.resolve(ok({ items: [conversation(), rooms], nextCursor: null }))
+        : thread(input, init),
+    );
+    expect(await screen.findByText("Saturday works.")).toBeOnTheScreen();
+    const others = within(await screen.findByTestId("chat-others"));
+    await fireEvent.press(await others.findByTestId(`chat-other-${rooms.id}`));
+    expect(mockRouter.replace).toHaveBeenCalledWith({
+      pathname: "/portal/chat/[id]",
+      params: { id: rooms.id },
+    });
+    // The one that is open is not among the others.
+    expect(others.queryByTestId(`chat-other-${CONVERSATION_ID}`)).toBeNull();
+  });
 });
 
 describe("NewConversationScreen", () => {
+  it("needs both a subject and a message before it can be sent", async () => {
+    await renderWithApi(<NewConversationScreen about={{}} />, routedFetch({}));
+    expect(screen.getByTestId("new-chat-send")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("new-chat-subject"), "Parking");
+    expect(screen.getByTestId("new-chat-send")).toBeDisabled();
+    await fireEvent.changeText(screen.getByTestId("new-chat-body"), "Is there any?");
+    expect(screen.getByTestId("new-chat-send")).toBeEnabled();
+  });
+
+  it("starts from the hotel's name, and keeps the words when they do not reach AMPM", async () => {
+    const api = routedFetch({
+      [`/hotels/${HOTEL_ID}`]: () => ok(HOTEL),
+      [BASE]: () => failure("internal", 500),
+    });
+    await renderWithApi(<NewConversationScreen about={{ hotelId: HOTEL_ID }} />, api);
+    await waitFor(() =>
+      expect(screen.getByTestId("new-chat-subject").props.value).toBe("The Lake Pavilion"),
+    );
+    await fireEvent.changeText(screen.getByTestId("new-chat-body"), "Is there parking?");
+    await fireEvent.press(screen.getByTestId("new-chat-send"));
+    expect(await screen.findByText("internal")).toBeOnTheScreen();
+    expect(screen.getByTestId("new-chat-body").props.value).toBe("Is there parking?");
+  });
+
   it("opens a conversation about the enquiry and goes straight into it", async () => {
     const sent: string[] = [];
     const api = routedFetch({
@@ -139,7 +225,7 @@ describe("NewConversationScreen", () => {
       },
     });
     await renderWithApi(<NewConversationScreen about={{ enquiryId: ENQUIRY_ID }} />, api);
-    expect(screen.getByTestId("new-chat-subject").props.value).toBe("About my hotel request");
+    expect(screen.getByTestId("new-chat-subject").props.value).toBe("My hotel enquiry");
     await fireEvent.changeText(screen.getByTestId("new-chat-body"), "Can we visit on Sunday?");
     await fireEvent.press(screen.getByTestId("new-chat-send"));
     await waitFor(() =>
@@ -149,7 +235,7 @@ describe("NewConversationScreen", () => {
       }),
     );
     expect(JSON.parse(sent[0] ?? "{}")).toEqual({
-      subject: "About my hotel request",
+      subject: "My hotel enquiry",
       body: "Can we visit on Sunday?",
       hotelEnquiryId: ENQUIRY_ID,
     });

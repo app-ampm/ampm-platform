@@ -15,16 +15,17 @@ function useDiscardDraft(enquiryId: string) {
     discard.mutate(enquiryId, {
       onSuccess: () => {
         setConfirming(false);
-        toast.show({ title: "Draft discarded" });
+        toast.show({ title: "Draft thrown away" });
         router.replace("/portal/requests");
       },
-      onError: () => toast.show({ title: "Could not discard this draft", tone: "danger" }),
+      onError: () =>
+        toast.show({ title: "We couldn’t throw this draft away. Try again.", tone: "danger" }),
     });
   return { confirming, setConfirming, run, isPending: discard.isPending };
 }
 
 /**
- * A draft request's own actions (W5 slice 5c, D-227): finish it in the CP-07 wizard, or discard it. A
+ * A draft request's own actions (W5 slice 5c, D-227): finish it on the ask page, or throw it away. A
  * draft has not reached AMPM, so it has no agreement, proposals or activity to show, and no withdraw.
  */
 export function EnquiryDraftActions({
@@ -37,27 +38,27 @@ export function EnquiryDraftActions({
   const resume = { pathname: "/portal/requests/new", params: { draftId: enquiry.id } } as const;
   return (
     <Stack gap={3}>
-      <Callout kind="info" title="This request is a draft">
-        AMPM has not seen it yet. Finish and send it when you are ready.
+      <Callout kind="info" title="This enquiry isn’t sent yet">
+        We haven’t seen it. Finish it and send it when you’re ready.
       </Callout>
       <Row gap={3} wrap>
         <Button onPress={() => router.push(resume)} testID="enquiry-draft-continue">
-          Continue your request
+          Finish and send
         </Button>
         <Button
           variant="destructive"
           onPress={() => setConfirming(true)}
           testID="enquiry-draft-discard"
         >
-          Discard draft
+          Throw it away
         </Button>
       </Row>
       <ConfirmSheet
         open={confirming}
         onClose={() => setConfirming(false)}
-        title="Discard this draft?"
-        description="It was never sent, so nobody at AMPM will miss it. You can start a new request any time."
-        confirmLabel="Discard draft"
+        title="Throw this draft away?"
+        description="It was never sent, so the hotel won’t know. You can ask again any time."
+        confirmLabel="Throw it away"
         destructive
         loading={isPending}
         onConfirm={run}

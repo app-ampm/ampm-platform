@@ -1,0 +1,103 @@
+import { useHotelEnquiries, usePortalPlan } from "@ampm/api-client";
+import type { MeResponse } from "@ampm/core";
+
+import { hasHotelAssistance } from "@/features/portal/portal.format";
+import { isWaitingOnClient } from "@/features/portal/next-step";
+import { untilLabel } from "@/features/portal/plan-status.format";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
+import { useClientChatUnread } from "@/navigation/client-chat";
+import { ADMIN_CONSOLE, hasAdminConsole, phoneAreasFor } from "@/navigation/staff-areas";
+import { showsTrialScreens } from "@/navigation/trial-screens";
+import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
+
+import type { MoreLink } from "./more-links";
+
+const GALLERY: MoreLink = { title: "Component gallery", href: "/gallery", icon: "grid" };
+const PREFERENCES: MoreLink = {
+  title: "What we send you",
+  href: "/account/notification-preferences",
+  icon: "sliders",
+};
+const LEGAL: readonly MoreLink[] = [
+  { title: "Privacy notice", url: PRIVACY_URL, icon: "shield-check" },
+  { title: "Terms", url: TERMS_URL, icon: "file" },
+];
+
+/** The person's notices, with how many they have not seen (CP-39, D-210; staff too, D-250). */
+function useNoticesLink(): MoreLink {
+  const unread = useUnreadNoticeCount();
+  return {
+    title: "Notifications",
+    href: "/account/notifications",
+    icon: "bell",
+    waiting: unread > 0 ? `${unread} new` : undefined,
+  };
+}
+
+/** The pages every account has: its settings, the two texts, and the gallery in development (D-247). */
+export function accountLinks(): readonly MoreLink[] {
+  return [PREFERENCES, ...LEGAL, ...(showsTrialScreens() ? [GALLERY] : [])];
+}
+
+/** What a client keeps coming back for (App-More's first card): the enquiries, the chat, the notices. */
+export function useClientLinks(me: MeResponse): readonly MoreLink[] {
+  const canAsk = hasHotelAssistance(me);
+  const toAnswer = useHotelEnquiries({}, { enabled: canAsk }).items.filter(
+    isWaitingOnClient,
+  ).length;
+  const replies = useClientChatUnread();
+  const notices = useNoticesLink();
+  const isClient = me.principal.type === "client";
+  return [
+    ...(canAsk
+      ? [
+          {
+            title: "My enquiries",
+            href: "/portal/requests",
+            icon: "message",
+            waiting: toAnswer > 0 ? `${toAnswer} to answer` : undefined,
+          } as const,
+        ]
+      : []),
+    ...(isClient
+      ? [
+          {
+            title: "Chat with AMPM",
+            href: "/portal/chat",
+            icon: "messages",
+            waiting: replies > 0 ? `${replies} new` : undefined,
+          } as const,
+        ]
+      : []),
+    notices,
+  ];
+}
+
+/** The client's plan, with the day it runs to, for the second card. A demo has none. */
+export function usePlanLink(me: MeResponse): readonly MoreLink[] {
+  const plan = usePortalPlan({ enabled: me.principal.type === "client" });
+  if (me.principal.type !== "client") return [];
+  const term = plan.data?.current;
+  return [
+    {
+      title: "Your plan",
+      href: "/portal/plan",
+      icon: "hotel",
+      detail: term ? untilLabel(term, new Date()) || undefined : undefined,
+    },
+  ];
+}
+
+/** The team's areas a phone's tabs have no room for, the admin pages, and the notices (Team-More). */
+export function useStaffLinks(me: MeResponse): readonly MoreLink[] {
+  const notices = useNoticesLink();
+  const areas = phoneAreasFor(me).inMore.map(({ label, href, icon }) => ({
+    title: label,
+    href,
+    icon,
+  }));
+  const settings: readonly MoreLink[] = hasAdminConsole(me)
+    ? [{ title: "Settings", href: ADMIN_CONSOLE, icon: "settings" }]
+    : [];
+  return [...areas, ...settings, notices];
+}

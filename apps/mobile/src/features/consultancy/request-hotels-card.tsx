@@ -1,15 +1,15 @@
 import { useDestinations, useHotel, useSavedHotels } from "@ampm/api-client";
 import { ASSISTANCE_REQUEST_MAX_HOTELS, type HotelView } from "@ampm/core";
-import { Checkbox, SegmentedControl, Select, Skeleton, Stack, Text } from "@ampm/ui";
+import { Card, Checkbox, SegmentedControl, Select, Skeleton, Stack, Text } from "@ampm/ui";
 
-import type { AssistanceWizard } from "./use-assistance-request";
+import type { AssistanceRequestForm } from "./use-assistance-request";
 
 const MODES = [
-  { value: "hotels", label: "Hotels I've chosen" },
+  { value: "hotels", label: "Hotels I’ve chosen" },
   { value: "choose", label: "Help me choose" },
 ] as const;
 
-/** A chosen hotel that is not on the shortlist (it came from the hotel page or the compare table). */
+/** A chosen hotel that is not among the saved ones (it came from the hotel page or the compare table). */
 function PickedHotel({
   hotelId,
   onToggle,
@@ -30,22 +30,22 @@ function PickedHotel({
   );
 }
 
-/** The shortlist's hotels, each a checkbox; past the limit only a chosen one can be changed. */
+/** The saved hotels, each a checkbox; past the limit only a chosen one can be changed. */
 function ShortlistChoices({
   hotels,
   chosen,
-  wizard,
+  form,
 }: {
   readonly hotels: readonly HotelView[];
   readonly chosen: readonly string[];
-  readonly wizard: AssistanceWizard;
+  readonly form: AssistanceRequestForm;
 }) {
   if (hotels.length === 0) return null;
   const full = chosen.length >= ASSISTANCE_REQUEST_MAX_HOTELS;
   return (
     <Stack gap={3}>
       <Text variant="label" tone="muted">
-        From your shortlist
+        From your saved hotels
       </Text>
       {hotels.map((hotel) => {
         const isChosen = chosen.includes(hotel.id);
@@ -54,7 +54,7 @@ function ShortlistChoices({
             key={hotel.id}
             checked={isChosen}
             disabled={full && !isChosen}
-            onCheckedChange={() => wizard.toggleHotel(hotel.id)}
+            onCheckedChange={() => form.toggleHotel(hotel.id)}
             label={hotel.name}
             description={hotel.destination.name}
             testID={`request-hotel-${hotel.id}`}
@@ -65,67 +65,69 @@ function ShortlistChoices({
   );
 }
 
-/** The chosen hotels, then the rest of the shortlist to add; each one a checkbox. */
-function HotelChoices({ wizard }: { readonly wizard: AssistanceWizard }) {
+/** The chosen hotels, then the other saved ones to add; each one a checkbox. */
+function HotelChoices({ form }: { readonly form: AssistanceRequestForm }) {
   const saved = useSavedHotels();
-  const chosen = wizard.state.target.kind === "hotels" ? wizard.state.target.hotelIds : [];
+  const chosen = form.state.target.kind === "hotels" ? form.state.target.hotelIds : [];
   const shortlist = saved.items.map((item) => item.hotel);
   const elsewhere = chosen.filter((id) => !shortlist.some((hotel) => hotel.id === id));
   return (
     <Stack gap={3}>
       {elsewhere.map((id) => (
-        <PickedHotel key={id} hotelId={id} onToggle={() => wizard.toggleHotel(id)} />
+        <PickedHotel key={id} hotelId={id} onToggle={() => form.toggleHotel(id)} />
       ))}
-      <ShortlistChoices hotels={shortlist} chosen={chosen} wizard={wizard} />
+      <ShortlistChoices hotels={shortlist} chosen={chosen} form={form} />
       {chosen.length === 0 && shortlist.length === 0 && !saved.isPending ? (
         <Text tone="muted">
-          Save hotels to your shortlist to ask about them here, or let AMPM help you choose.
+          Save some hotels to ask about them here, or let AMPM help you choose.
         </Text>
       ) : null}
       <Text variant="caption" tone="muted">
-        Up to {ASSISTANCE_REQUEST_MAX_HOTELS} hotels; each becomes its own request.
+        Up to {ASSISTANCE_REQUEST_MAX_HOTELS} hotels. Each one gets its own enquiry.
       </Text>
     </Stack>
   );
 }
 
 /** "No hotel yet": the destination AMPM's Hotel team helps choose in, over a chat. */
-function DestinationChoice({ wizard }: { readonly wizard: AssistanceWizard }) {
+function DestinationChoice({ form }: { readonly form: AssistanceRequestForm }) {
   const destinations = useDestinations();
   const options = (destinations.data?.items ?? []).map((d) => ({ value: d.id, label: d.name }));
-  const value = wizard.state.target.kind === "choose" ? wizard.state.target.destinationId : null;
+  const value = form.state.target.kind === "choose" ? form.state.target.destinationId : null;
   return (
     <Stack gap={3}>
       <Select
         label="Where is the wedding?"
         value={value}
         options={options}
-        onChange={(destinationId) => wizard.setTarget({ kind: "choose", destinationId })}
+        onChange={(destinationId) => form.setTarget({ kind: "choose", destinationId })}
         placeholder="Choose a destination"
         required
         testID="request-destination"
       />
       <Text tone="muted">
-        Our Hotel team will suggest hotels in a chat with you, then raise a request for each one you
-        like.
+        Our hotel team suggests hotels in a chat with you, then asks the ones you like.
       </Text>
     </Stack>
   );
 }
 
-/** CP-07 step 1: the hotels to ask about, or help choosing one (W5 slice 5c). */
-export function RequestHotelsStep({ wizard }: { readonly wizard: AssistanceWizard }) {
-  const mode = wizard.state.target.kind;
+/** Which hotels to ask, or help choosing one: the first card of a request that did not start at a hotel. */
+export function RequestHotelsCard({ form }: { readonly form: AssistanceRequestForm }) {
+  const mode = form.state.target.kind;
   const onMode = (next: string): void => {
     if (next === mode) return;
-    wizard.setTarget(
+    form.setTarget(
       next === "choose"
         ? { kind: "choose", destinationId: null }
         : { kind: "hotels", hotelIds: [] },
     );
   };
   return (
-    <Stack gap={4}>
+    <Card tone="paper" className="gap-4 p-4 md:px-7 md:pb-6 md:pt-5.5" testID="request-hotels">
+      <Text variant="heading" accessibilityRole="header" className="text-2xl">
+        Which hotels?
+      </Text>
       <SegmentedControl
         options={MODES}
         value={mode}
@@ -133,7 +135,7 @@ export function RequestHotelsStep({ wizard }: { readonly wizard: AssistanceWizar
         fullWidth
         accessibilityLabel="Which hotels"
       />
-      {mode === "hotels" ? <HotelChoices wizard={wizard} /> : <DestinationChoice wizard={wizard} />}
-    </Stack>
+      {mode === "hotels" ? <HotelChoices form={form} /> : <DestinationChoice form={form} />}
+    </Card>
   );
 }

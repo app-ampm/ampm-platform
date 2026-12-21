@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useWithdrawEnquiry } from "@ampm/api-client";
 import { isHotelEnquiryWithdrawable, type HotelEnquiryClientDetailView } from "@ampm/core";
-import { Button, ConfirmSheet, Stack, useToast } from "@ampm/ui";
+import { Button, ConfirmSheet, useToast } from "@ampm/ui";
 
 /**
  * Let a client withdraw their own hotel enquiry (B19 / CP-09). Offered only while the enquiry is live (the
@@ -18,29 +18,24 @@ export function EnquiryWithdraw({ enquiry }: { readonly enquiry: HotelEnquiryCli
   const run = (): void =>
     withdraw.mutate(undefined, {
       onSuccess: () => setConfirming(false),
-      onError: () => toast.show({ title: "Could not withdraw this enquiry", tone: "danger" }),
+      onError: () => toast.show({ title: "We couldn’t take it back. Try again.", tone: "danger" }),
     });
   return (
-    <Stack gap={2}>
-      <Button
-        variant="destructive"
-        onPress={() => setConfirming(true)}
-        accessibilityLabel="Withdraw this enquiry"
-        testID="enquiry-withdraw"
-      >
-        Withdraw enquiry
+    <>
+      <Button variant="ghost" onPress={() => setConfirming(true)} testID="enquiry-withdraw">
+        Take this enquiry back
       </Button>
       <ConfirmSheet
         open={confirming}
         onClose={() => setConfirming(false)}
-        title="Withdraw this enquiry?"
-        description="AMPM and the hotel will stop working on it. You can send a new request for this hotel afterwards."
-        confirmLabel="Withdraw enquiry"
+        title="Take this enquiry back?"
+        description="We and the hotel stop working on it. You can ask this hotel again later."
+        confirmLabel="Take it back"
         destructive
         loading={withdraw.isPending}
         onConfirm={run}
         testID="enquiry-withdraw-sheet"
       />
-    </Stack>
+    </>
   );
 }

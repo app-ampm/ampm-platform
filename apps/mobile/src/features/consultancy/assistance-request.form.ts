@@ -1,32 +1,18 @@
 import {
   ASSISTANCE_REQUEST_MAX_HOTELS,
+  formatDayRange,
+  listInWords,
   type AssistanceRequestInput,
   type AssistanceServiceView,
   type HotelEnquiryClientView,
   type Money,
   serviceKey,
   type ServiceKey,
+  type WeddingDetailsView,
 } from "@ampm/core";
+import type { WeddingFunction } from "@ampm/ui";
 
 import { EMPTY_REQUEST_DRAFT, toCreateRequest, type NewRequestDraft } from "./new-request.form";
-
-/** The four CP-07 steps (W5 slice 5c), in order. */
-export const REQUEST_STEPS = [
-  { key: "hotels", label: "Hotels" },
-  { key: "details", label: "Dates and party" },
-  { key: "services", label: "Services" },
-  { key: "review", label: "Review" },
-] as const;
-
-export type RequestStep = 0 | 1 | 2 | 3;
-
-const STEP_ORDER: readonly RequestStep[] = [0, 1, 2, 3];
-
-/** The step `delta` away (Back is -1, Next is +1), held to the first and the last. */
-export function stepAfter(step: RequestStep, delta: number): RequestStep {
-  const index = Math.min(STEP_ORDER.length - 1, Math.max(0, step + delta));
-  return STEP_ORDER[index] ?? step;
-}
 
 /** The service a new request starts with: the one every plan includes (U-3). */
 export const DEFAULT_SERVICES: readonly ServiceKey[] = ["availability_check"];
@@ -36,10 +22,11 @@ export type RequestTarget =
   | { readonly kind: "hotels"; readonly hotelIds: readonly string[] }
   | { readonly kind: "choose"; readonly destinationId: string | null };
 
-/** Everything the wizard holds, to send or to save. */
-export interface AssistanceWizardState {
+/** Everything the page holds, to send or to save. `draft.functions` is what no function chip covers. */
+export interface AssistanceRequestState {
   readonly target: RequestTarget;
   readonly services: readonly ServiceKey[];
+  readonly functions: readonly WeddingFunction[];
   readonly draft: NewRequestDraft;
 }
 
@@ -67,28 +54,34 @@ export function toggleService(services: readonly ServiceKey[], key: ServiceKey):
   return services.includes(key) ? services.filter((s) => s !== key) : [...services, key];
 }
 
-/** Whether a step's own part is complete, so Next may move on. */
-export function stepComplete(step: RequestStep, state: AssistanceWizardState): boolean {
-  if (step === 0) {
-    const { target } = state;
-    return target.kind === "hotels" ? target.hotelIds.length > 0 : target.destinationId !== null;
-  }
-  if (step === 1) return toCreateRequest("", state.draft) !== null;
-  if (step === 2) return state.services.length > 0;
-  return requestReady(state);
+/** What is still missing before the request can go, each as it reads in a sentence. */
+function missingParts({ target, services, draft }: AssistanceRequestState): string[] {
+  const missing: string[] = [];
+  if (target.kind === "hotels" && target.hotelIds.length === 0) missing.push("a hotel");
+  if (target.kind === "choose" && target.destinationId === null) missing.push("a place");
+  if (!draft.dateFrom.trim() || !draft.dateTo.trim()) missing.push("your dates");
+  if (!(Number.parseInt(draft.guests, 10) > 0)) missing.push("how many guests are coming");
+  if (services.length === 0) missing.push("one thing AMPM can help with");
+  return missing;
 }
 
-export function requestReady(state: AssistanceWizardState): boolean {
-  return ([0, 1, 2] as const).every((step) => stepComplete(step, state));
+/** "Add your dates and how many guests are coming to send this.", or null when nothing is missing. */
+export function requestNeeds(state: AssistanceRequestState): string | null {
+  const missing = missingParts(state);
+  return missing.length === 0 ? null : `Add ${listInWords(missing)} to send this.`;
 }
 
-/** The request to send (or save) for the chosen hotels, or null while any step is incomplete. */
+export function requestReady(state: AssistanceRequestState): boolean {
+  return missingParts(state).length === 0 && toCreateRequest("", state.draft) !== null;
+}
+
+/** The request to send (or save) for the chosen hotels, or null while anything is missing. */
 export function toAssistanceRequest(
-  state: AssistanceWizardState,
+  state: AssistanceRequestState,
   asDraft: boolean,
 ): AssistanceRequestInput | null {
   const { target, services, draft } = state;
-  const shared = toCreateRequest("", draft);
+  const shared = toCreateRequest("", { ...draft, functions: functionsText(state) });
   if (target.kind !== "hotels" || target.hotelIds.length === 0 || !shared) return null;
   if (services.length === 0) return null;
   const { hotelId: _unused, ...details } = shared;
@@ -99,9 +92,88 @@ function rupees(money: Money | null): string {
   return money ? String(Math.round(money.minor / 100)) : "";
 }
 
-/** A saved draft back in the form's own words, to finish it (CP-08 → CP-07). */
-export function stateFromDraft(enquiry: HotelEnquiryClientView): AssistanceWizardState {
+/** The functions with a colour of their own, in the order they happen. */
+export const FUNCTION_NAMES: readonly { readonly key: WeddingFunction; readonly name: string }[] = [
+  { key: "mehendi", name: "Mehendi" },
+  { key: "haldi", name: "Haldi" },
+  { key: "sangeet", name: "Sangeet" },
+  { key: "wedding", name: "Wedding" },
+];
+
+/**
+ * A functions line as the chips it stands for and the words no chip covers.
+ *
+ * @example
+ * functionsFrom("Sangeet, wedding, reception"); // { functions: ["sangeet", "wedding"], others: "reception" }
+ */
+export function functionsFrom(text: string | null): {
+  readonly functions: WeddingFunction[];
+  readonly others: string;
+} {
+  const parts = (text ?? "").split(",").map((part) => part.trim());
+  const isNamed = (part: string, name: string) => part.toLowerCase() === name.toLowerCase();
   return {
+    functions: FUNCTION_NAMES.filter(({ name }) => parts.some((part) => isNamed(part, name))).map(
+      ({ key }) => key,
+    ),
+    others: parts
+      .filter((part) => part && !FUNCTION_NAMES.some(({ name }) => isNamed(part, name)))
+      .join(", "),
+  };
+}
+
+/** The chosen functions and anything typed beside them, as the one line the request carries. */
+export function functionsText({
+  functions,
+  draft,
+}: Pick<AssistanceRequestState, "functions" | "draft">): string {
+  const chosen = FUNCTION_NAMES.filter(({ key }) => functions.includes(key)).map(
+    ({ name }) => name,
+  );
+  return [...chosen, draft.functions.trim()].filter(Boolean).join(", ");
+}
+
+export function toggleFunction(
+  functions: readonly WeddingFunction[],
+  key: WeddingFunction,
+): WeddingFunction[] {
+  return functions.includes(key) ? functions.filter((one) => one !== key) : [...functions, key];
+}
+
+/** What AMPM already knows, so the page opens filled in. */
+export interface KnownRequest {
+  readonly functions: readonly WeddingFunction[];
+  readonly draft: Partial<NewRequestDraft>;
+}
+
+/** The dates from the wedding's own details, the rest from the last request the client sent. */
+export function knownRequest(
+  wedding: WeddingDetailsView | undefined,
+  latest: HotelEnquiryClientView | undefined,
+): KnownRequest {
+  const from = wedding?.tentativeDateFrom ?? latest?.dateFrom;
+  const to = wedding?.tentativeDateFrom ? wedding.tentativeDateTo : latest?.dateTo;
+  const { functions, others } = functionsFrom(latest?.functionsSummary ?? null);
+  return {
+    functions,
+    draft: {
+      ...(from ? { dateFrom: from, dateTo: to ?? from } : {}),
+      ...(latest
+        ? { guests: String(latest.guestEstimate), rooms: roomsText(latest), functions: others }
+        : {}),
+    },
+  };
+}
+
+function roomsText({ roomsRequired }: Pick<HotelEnquiryClientView, "roomsRequired">): string {
+  return roomsRequired === null ? "" : String(roomsRequired);
+}
+
+/** A saved draft back in the form's own words, to finish it (CP-08 → CP-07). */
+export function stateFromDraft(enquiry: HotelEnquiryClientView): AssistanceRequestState {
+  const { functions, others } = functionsFrom(enquiry.functionsSummary);
+  return {
+    functions,
     target: { kind: "hotels", hotelIds: [enquiry.hotelId] },
     services: enquiry.requestedServices.filter(isServiceKey),
     draft: {
@@ -110,10 +182,10 @@ export function stateFromDraft(enquiry: HotelEnquiryClientView): AssistanceWizar
       dateTo: enquiry.dateTo,
       datesFlexible: enquiry.datesFlexible,
       guests: String(enquiry.guestEstimate),
-      rooms: enquiry.roomsRequired === null ? "" : String(enquiry.roomsRequired),
+      rooms: roomsText(enquiry),
       budgetMin: rupees(enquiry.budgetMin),
       budgetMax: rupees(enquiry.budgetMax),
-      functions: enquiry.functionsSummary ?? "",
+      functions: others,
       contactPreference: enquiry.contactPreference ?? "",
       notes: enquiry.notesClient ?? "",
     },
@@ -145,23 +217,31 @@ export function serviceNames(
  */
 export function helpMeChooseMessage(
   destination: string,
-  state: AssistanceWizardState,
+  state: AssistanceRequestState,
   serviceList: readonly string[],
 ): string {
   const { draft } = state;
+  const functions = functionsText(state);
   const lines = [
     `Please help me choose a hotel in ${destination}.`,
-    `Dates: ${draft.dateFrom} to ${draft.dateTo}${draft.datesFlexible ? " (flexible)" : ""}`,
+    `Dates: ${formatDayRange(draft.dateFrom, draft.dateTo)}${draft.datesFlexible ? ", can move by a few days" : ""}`,
     `Guests: about ${draft.guests}${draft.rooms.trim() ? `, ${draft.rooms.trim()} rooms` : ""}`,
     draft.budgetMin || draft.budgetMax
       ? `Budget: ₹${draft.budgetMin || "?"} to ₹${draft.budgetMax || "?"}`
       : null,
-    draft.functions.trim() ? `Functions: ${draft.functions.trim()}` : null,
+    functions ? `Functions: ${functions}` : null,
     serviceList.length > 0 ? `Help with: ${serviceList.join(", ")}` : null,
     draft.contactPreference.trim() ? `Contact: ${draft.contactPreference.trim()}` : null,
     draft.notes.trim() || null,
   ];
   return lines.filter((line): line is string => line !== null).join("\n");
+}
+
+/** Whether a request already says more than the dates and the party, so its extra part opens with it. */
+export function saysMore({ services, draft }: AssistanceRequestState): boolean {
+  const isDefault = services.length === 1 && services[0] === DEFAULT_SERVICES[0];
+  const extras = [draft.functions, draft.budgetMin, draft.budgetMax, draft.contactPreference];
+  return !isDefault || extras.some((value) => value.trim() !== "");
 }
 
 /** The hotel enquiries a sent request named, beyond the first: "and 2 other hotels". */

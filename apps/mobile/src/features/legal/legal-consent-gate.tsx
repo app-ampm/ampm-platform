@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { useLegalConsent } from "@ampm/api-client";
-import { Button, SignInLayout, Text } from "@ampm/ui";
+import { Button, SignInLayout } from "@ampm/ui";
 
 import { useIsSignedIn } from "@/lib/session";
 import { useSignOut } from "@/navigation/sign-out";
 
-import { LegalConsentCard } from "./legal-consent-card";
+import { LegalConsentCard, legalConsentTitle } from "./legal-consent-card";
 
 /**
  * Asks for consent to the privacy notice and the terms before anything else (D-231): once someone is
@@ -27,14 +27,16 @@ export function LegalConsentGate({ children }: { readonly children: ReactNode })
   return (
     <SignInLayout
       testID="legal-consent"
-      brand={<Text variant="wordmark">AMPM</Text>}
-      hero={<Text variant="title">Your privacy and our terms</Text>}
-      card={<LegalConsentCard status={consent.data} />}
+      audience="client"
+      title={legalConsentTitle(consent.data)}
+      subtitle="Please read AMPM’s privacy notice and terms. You need to accept them to use AMPM."
       aside={
         <Button variant="ghost" className="self-center" onPress={signOut}>
           Sign out
         </Button>
       }
-    />
+    >
+      <LegalConsentCard status={consent.data} />
+    </SignInLayout>
   );
 }

@@ -1,5 +1,7 @@
 import {
+  capitalised,
   isAppError,
+  listInWords,
   NOTIFICATION_TOPICS,
   type NotificationChannel,
   type TopicChannelState,
@@ -18,6 +20,23 @@ export function channelLabel(channel: NotificationChannel): string {
   return CHANNEL_LABEL[channel];
 }
 
+/** The same channel inside a sentence: "Email and in the app". */
+const CHANNEL_IN_WORDS: Record<NotificationChannel, string> = {
+  in_app: "in the app",
+  email: "email",
+  whatsapp: "WhatsApp",
+  sms: "SMS",
+  push: "phone",
+};
+
+/** The channels a topic reaches the person by, as the account lists them: "In the app and email". */
+export function channelsLine(channels: readonly TopicChannelState[]): string {
+  const on = channels.filter(({ enabled }) => enabled);
+  return on.length === 0
+    ? "Off"
+    : capitalised(listInWords(on.map(({ channel }) => CHANNEL_IN_WORDS[channel])));
+}
+
 /** A topic's name and what it covers, from the shared catalogue; the key itself if it is unknown. */
 export function topicCopy(key: string): { readonly label: string; readonly description: string } {
   const topic = NOTIFICATION_TOPICS.find((candidate) => candidate.key === key);
@@ -26,14 +45,16 @@ export function topicCopy(key: string): { readonly label: string; readonly descr
     : { label: key, description: "" };
 }
 
+/** Why none of a mandatory topic's switches move, said once under its name. */
+export const MANDATORY_NOTE = "Always on, so we can reach you about it.";
+
 /**
- * Why a channel cannot be changed, under its switch: a mandatory topic is always on, and WhatsApp
- * waits for the opt-in (U-10). Nothing for a channel the person may change.
+ * Why one channel cannot be changed, under its switch: WhatsApp waits for the opt-in (U-10). Nothing for a
+ * channel the person may change, nor for a mandatory topic, which says why once (`MANDATORY_NOTE`).
  */
 export function channelNote(state: TopicChannelState, mandatory: boolean): string | undefined {
-  if (!state.locked) return undefined;
-  if (mandatory) return "Always on: AMPM must be able to reach you about this.";
-  if (state.channel === "whatsapp") return "Opt in to WhatsApp below to use it.";
+  if (!state.locked || mandatory) return undefined;
+  if (state.channel === "whatsapp") return "Say yes to WhatsApp on this page first.";
   return undefined;
 }
 
@@ -41,5 +62,5 @@ export function channelNote(state: TopicChannelState, mandatory: boolean): strin
 export function saveFailure(failure: Error): string {
   return isAppError(failure) && failure.code === "conflict"
     ? failure.message
-    : "Could not save that. Try again.";
+    : "That didn’t save. Try again.";
 }

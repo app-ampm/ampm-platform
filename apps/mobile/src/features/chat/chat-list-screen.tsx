@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useChatInboxLive, useConversations } from "@ampm/api-client";
 import type { ConversationView } from "@ampm/core";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -15,74 +17,64 @@ import {
   ScreenHeader,
   Skeleton,
   Stack,
-  StatusChip,
+  Text,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
-import { conversationChip, lastActivity, lastMessageLine } from "./chat.format";
+import { ChatSide } from "./chat-side";
+import { answeringName, conversationState, lastActivity, lastMessageLine } from "./chat.format";
 
 type Conversations = ReturnType<typeof useConversations>;
 
 /** What a screen reader says for a row: the subject, unread or the state, the last line, and when. */
 function spokenRow(conversation: ConversationView, when: string): string {
-  const unread = conversation.unreadCount;
-  const state = unread > 0 ? `${unread} unread` : conversationChip(conversation.status).label;
+  const { unreadCount } = conversation;
+  const state = unreadCount > 0 ? `${unreadCount} unread` : conversationState(conversation.status);
   return [conversation.subject, state, lastMessageLine(conversation), when]
     .filter(Boolean)
     .join(". ");
 }
 
-/** One conversation: its subject, who wrote last, when, and the unread count or its state. */
-function ConversationRow({
-  conversation,
-  isFirst,
-}: {
-  readonly conversation: ConversationView;
-  readonly isFirst: boolean;
-}) {
+/** One conversation: who answers, what about, the last line, and when; or how many are unread. */
+function ConversationRow({ conversation }: { readonly conversation: ConversationView }) {
   const router = useRouter();
-  const chip = conversationChip(conversation.status);
+  const { isWide } = useWindowClass();
   const unread = conversation.unreadCount;
   const when = lastActivity(conversation, new Date());
-  const said = spokenRow(conversation, when);
   return (
     <ListItem
-      tone="plain"
+      tone={isWide ? "plain" : "night"}
+      leading={<Avatar name={answeringName(conversation)} tone="highlight" />}
       title={conversation.subject}
+      titleLines={2}
       subtitle={lastMessageLine(conversation) || undefined}
-      meta={when}
       trailing={
         unread > 0 ? (
-          <Badge count={unread} />
+          <Badge count={unread} size="md" />
         ) : (
-          <StatusChip label={chip.label} tone={chip.tone} size="sm" />
+          <Text variant="bodySmall" tone="muted">
+            {when}
+          </Text>
         )
       }
-      showChevron
       onPress={() =>
         router.push({ pathname: "/portal/chat/[id]", params: { id: conversation.id } })
       }
-      accessibilityLabel={said}
-      className={isFirst ? "border-t-0" : undefined}
+      accessibilityLabel={spokenRow(conversation, when)}
       testID={`conversation-${conversation.id}`}
     />
   );
 }
 
-/** The conversations, latest first, in one glass card, then Load more. */
+/** The conversations, latest first, then Load more. */
 function ConversationList({ conversations }: { readonly conversations: Conversations }) {
   return (
-    <Stack gap={3}>
-      <Card padding="sm" className="py-1">
-        {conversations.items.map((conversation, index) => (
-          <ConversationRow
-            key={conversation.id}
-            conversation={conversation}
-            isFirst={index === 0}
-          />
-        ))}
-      </Card>
+    <Stack gap={2.5} className="md:gap-0">
+      {conversations.items.map((conversation) => (
+        <ConversationRow key={conversation.id} conversation={conversation} />
+      ))}
       <LoadMore
         hasMore={conversations.hasMore}
         loading={conversations.isLoadingMore}
@@ -94,21 +86,18 @@ function ConversationList({ conversations }: { readonly conversations: Conversat
   );
 }
 
-/** Loading, error and empty, then the conversations, latest first, and Load more. */
+/** Loading, error and empty, then the conversations. */
 function ConversationsBody({ conversations }: { readonly conversations: Conversations }) {
   const router = useRouter();
   const goToSignIn = useGoToSignIn();
-  if (conversations.isPending) {
+  if (conversations.isPending)
     return (
-      <Card padding="sm" testID="conversations-loading">
-        <Stack gap={2}>
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </Stack>
-      </Card>
+      <Stack gap={2.5} testID="conversations-loading">
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+      </Stack>
     );
-  }
-  if (conversations.isError) {
+  if (conversations.isError)
     return (
       <QueryErrorState
         error={conversations.error}
@@ -117,48 +106,68 @@ function ConversationsBody({ conversations }: { readonly conversations: Conversa
         signIn={{ title: "Sign in to chat with AMPM" }}
       />
     );
-  }
-  if (conversations.items.length === 0) {
+  if (conversations.items.length === 0)
     return (
       <EmptyState
-        title="No conversations yet"
-        description="Ask AMPM a quick question; the team answers here."
-        action={{ label: "Start a conversation", onPress: () => router.push("/portal/chat/new") }}
+        title="Ask us anything"
+        description="About a hotel, a date or your plan. Someone at AMPM answers here."
+        action={{
+          label: "Write to AMPM",
+          onPress: () => router.push("/portal/chat/new"),
+          variant: "primary",
+        }}
         testID="conversations-empty"
       />
     );
-  }
   return <ConversationList conversations={conversations} />;
 }
 
+function NewButton({ isWide }: { readonly isWide: boolean }) {
+  const router = useRouter();
+  return (
+    <Button
+      size="sm"
+      icon="plus"
+      onPress={() => router.push("/portal/chat/new")}
+      accessibilityLabel="New conversation"
+      testID="chat-new"
+    >
+      {isWide ? "Ask something else" : "New"}
+    </Button>
+  );
+}
+
 /**
- * CP-42's conversations (W4 slice 4c, D-222): the client's chats with AMPM, latest first, each with its
- * unread count or its state, kept current by the chat socket. "New conversation" opens one. At
- * `/portal/chat`, from the home's chat card and, on a desktop, the top navigation's Chat.
+ * CP-42's conversations (D-222): the client's chats with AMPM, latest first, each with its unread count
+ * or its last day, kept current by the chat socket. On a phone each is a card of its own; at a desk they
+ * stand on Portal-Chat's night card, beside what the chat is for. At `/portal/chat`.
  */
 export function ChatListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const router = useRouter();
+  const { isWide, isDesktop } = useWindowClass();
   const conversations = useConversations({ status: "all" });
   useChatInboxLive();
+  const body = <ConversationsBody conversations={conversations} />;
+  const trailing = conversations.items.length > 0 ? <NewButton isWide={isWide} /> : undefined;
+  if (!isWide)
+    return (
+      <Screen
+        width="content"
+        tabBar={tabBar}
+        header={<ScreenHeader title="Chat" onBack={() => router.back()} trailing={trailing} />}
+      >
+        {body}
+      </Screen>
+    );
   return (
-    <Screen
-      width="content"
-      tabBar={tabBar}
-      header={
-        <ScreenHeader
-          eyebrow="Live chat"
-          title="Chat with AMPM"
-          subtitle="Quick answers from your AMPM team. Anything that changes your plan becomes a request."
-          onBack={() => router.back()}
-          actions={
-            <Button size="sm" onPress={() => router.push("/portal/chat/new")} testID="chat-new">
-              New conversation
-            </Button>
-          }
-        />
-      }
-    >
-      <ConversationsBody conversations={conversations} />
+    <Screen width="split" tabBar={tabBar}>
+      <View className="flex-row items-start gap-5.5">
+        <Card className="min-h-96 min-w-0 flex-1 gap-4 rounded-3xl md:px-6.5 md:pb-5 md:pt-5.5">
+          <ScreenHeader title="Chat with AMPM" titleClassName="lg:text-4xl" trailing={trailing} />
+          {body}
+        </Card>
+        {isDesktop ? <ChatSide /> : null}
+      </View>
     </Screen>
   );
 }

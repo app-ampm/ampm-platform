@@ -232,7 +232,7 @@ describe("An enquiry's page from 1024 (T6)", () => {
     const heading = within(screen.getByTestId("enquiry-pane")).getByTestId("enquiry-heading");
     expect(within(heading).getByText(HOTEL_NAME)).toBeOnTheScreen();
     expect(
-      within(heading).getByText(`${CLIENT_NAME} · 12–14 Feb 2027 · 300 guests`),
+      within(heading).getByText(`${CLIENT_NAME} · 12–14 Feb 2027, 300 guests`),
     ).toBeOnTheScreen();
     expect(within(heading).getByText("Sangeet, wedding and reception")).toBeOnTheScreen();
     expect(within(heading).getByLabelText("Submitted")).toBeOnTheScreen();

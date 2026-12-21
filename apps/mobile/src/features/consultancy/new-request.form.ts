@@ -39,16 +39,13 @@ export interface FormErrors extends DateErrors {
   readonly budgetMax?: string | undefined;
 }
 
-/** The YYYY-MM-DD calendar-date check, now shared in `@ampm/core`; re-exported for this form's callers. */
-export { isIsoDate };
-
 /** An optional whole-number count: digits only, so no sign, decimal point or exponent slips through. */
 const ROOM_COUNT = /^\d+$/;
 const ROOMS_MESSAGE = "Enter rooms as a whole number, or leave it blank.";
 
 /**
  * The inline errors for the two dates, each naming its field. They appear once both dates are entered
- * (nothing shows while the first is still being typed); check-out before check-in is check-out's error.
+ * (nothing shows while the first is still being typed); a last night before the first is the last night's error.
  * String comparison is chronological for valid YYYY-MM-DD values.
  */
 export function dateErrors(dateFrom: string, dateTo: string): DateErrors {
@@ -58,12 +55,12 @@ export function dateErrors(dateFrom: string, dateTo: string): DateErrors {
   const fromValid = isIsoDate(from);
   if (!isIsoDate(to)) {
     return {
-      dateFrom: fromValid ? undefined : "Enter check-in as a real date, YYYY-MM-DD.",
-      dateTo: "Enter check-out as a real date, YYYY-MM-DD.",
+      dateFrom: fromValid ? undefined : "Write the first night like 2027-02-12.",
+      dateTo: "Write the last night like 2027-02-14.",
     };
   }
-  if (!fromValid) return { dateFrom: "Enter check-in as a real date, YYYY-MM-DD." };
-  return to < from ? { dateTo: "Check-out must be on or after check-in." } : {};
+  if (!fromValid) return { dateFrom: "Write the first night like 2027-02-12." };
+  return to < from ? { dateTo: "The last night can’t be before the first." } : {};
 }
 
 /**

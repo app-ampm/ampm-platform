@@ -7,12 +7,14 @@ import {
   useOwnNotifications,
   useOwnUnreadCount,
 } from "@ampm/api-client";
+import type { NotificationView } from "@ampm/core";
 import {
   Button,
   Card,
   EmptyState,
   LoadMore,
   QueryErrorState,
+  Row,
   Screen,
   ScreenHeader,
   Skeleton,
@@ -20,23 +22,23 @@ import {
   Text,
 } from "@ampm/ui";
 
+import { BackLink } from "@/components/back-link";
 import { audienceOf } from "@/navigation/routes";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useWindowClass } from "@/navigation/use-window-class";
 
 import { NoticeRow } from "./notice-row";
-import { groupNoticesByDay } from "./notices.format";
+import { groupNotices, unseenTitle } from "./notices.format";
 import { PushOfferCard } from "./push/push-offer-card";
 
 type Inbox = ReturnType<typeof useOwnNotifications>;
 
 /** "Mark all read", while something is unread; it refreshes the list and the badge. */
 function MarkAllRead() {
-  const unread = useOwnUnreadCount().data?.unread ?? 0;
   const markAll = useMarkAllNotificationsRead();
-  if (unread === 0) return null;
   return (
     <Button
-      variant="ghost"
+      variant="link"
       size="sm"
       loading={markAll.isPending}
       onPress={() => markAll.mutate()}
@@ -47,23 +49,52 @@ function MarkAllRead() {
   );
 }
 
-/** The inbox by day, each day a glass card of rows, then Load more. */
-function NoticeDays({ inbox }: { readonly inbox: Inbox }) {
-  const days = groupNoticesByDay(inbox.items, new Date());
+interface NoticeGroupProps {
+  readonly title: string;
+  readonly notices: readonly NotificationView[];
+  readonly isCard: boolean;
+  readonly action?: ReactNode;
+}
+
+/** One group under its line: cards on a phone, ruled rows at a desk. */
+function NoticeGroup({ title, notices, isCard, action }: NoticeGroupProps) {
+  if (notices.length === 0) return null;
   return (
-    <Stack gap={4}>
-      {days.map((day) => (
-        <Stack key={day.label} gap={2}>
-          <Text variant="eyebrow" accessibilityRole="header">
-            {day.label}
-          </Text>
-          <Card padding="sm" className="py-1">
-            {day.notices.map((notice, index) => (
-              <NoticeRow key={notice.id} notice={notice} isFirst={index === 0} />
-            ))}
-          </Card>
-        </Stack>
+    <Stack gap={isCard ? 3 : 1}>
+      <Row gap={3} align="center" justify="between" className={action ? "min-h-touch" : undefined}>
+        <Text variant="bodySmall" weight="bold" tone="muted" accessibilityRole="header">
+          {title}
+        </Text>
+        {action}
+      </Row>
+      {notices.map((notice, index) => (
+        <NoticeRow key={notice.id} notice={notice} isCard={isCard} isFirst={index === 0} />
       ))}
+    </Stack>
+  );
+}
+
+/** What they have not seen, then the rest, then Load more; on one paper card at a desk. */
+function Notices({ inbox }: { readonly inbox: Inbox }) {
+  const { isWide } = useWindowClass();
+  const unread = useOwnUnreadCount().data?.unread ?? 0;
+  const { unseen, earlier } = groupNotices(inbox.items);
+  // What is still unread may be further down than what has loaded: it can be cleared all the same.
+  const isFurtherDown = unseen.length === 0 && unread > 0;
+  const list = (
+    <Stack gap={isWide ? 5 : 3}>
+      <NoticeGroup
+        title={unseenTitle(Math.max(unread, unseen.length))}
+        notices={unseen}
+        isCard={!isWide}
+        action={<MarkAllRead />}
+      />
+      <NoticeGroup
+        title="Earlier"
+        notices={earlier}
+        isCard={!isWide}
+        action={isFurtherDown ? <MarkAllRead /> : undefined}
+      />
       <LoadMore
         hasMore={inbox.hasMore}
         loading={inbox.isLoadingMore}
@@ -73,6 +104,13 @@ function NoticeDays({ inbox }: { readonly inbox: Inbox }) {
       />
     </Stack>
   );
+  return isWide ? (
+    <Card tone="paper" className="rounded-3xl md:px-7 md:pb-5 md:pt-4">
+      {list}
+    </Card>
+  ) : (
+    list
+  );
 }
 
 /** The empty inbox, in the reader's own terms. */
@@ -81,11 +119,11 @@ function NoNotices() {
   const isStaff = me.data ? audienceOf(me.data.principal.type) === "staff" : false;
   return (
     <EmptyState
-      title="No notifications yet"
+      title="Nothing new yet"
       description={
         isStaff
-          ? "New enquiries, clients' decisions and follow-ups for you arrive here."
-          : "AMPM tells you here when a request moves on or your plan changes."
+          ? "New enquiries, clients’ decisions and follow-ups for you arrive here."
+          : "AMPM tells you here when an enquiry moves on or your plan changes."
       }
       testID="notices-empty"
     />
@@ -97,13 +135,11 @@ function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
   const goToSignIn = useGoToSignIn();
   if (inbox.isPending) {
     return (
-      <Card padding="sm" testID="notices-loading">
-        <Stack gap={2}>
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </Stack>
-      </Card>
+      <Stack gap={3} testID="notices-loading">
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+      </Stack>
     );
   }
   if (inbox.isError) {
@@ -119,38 +155,46 @@ function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
   if (inbox.items.length === 0) {
     return <NoNotices />;
   }
-  return <NoticeDays inbox={inbox} />;
+  return <Notices inbox={inbox} />;
 }
 
 /**
- * CP-39's notifications (W2 slice 2b, D-210; staff too, D-250): a person's own in-app notices, read and
- * unread, grouped by day, newest first. Opening one marks it read and goes to what it is about; "Mark
- * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count;
- * Preferences opens CP-39's other half, how each topic reaches them (D-212).
+ * CP-39's notifications (App-Notifications; W2 slice 2b, D-210; staff too, D-250): what the person has not
+ * seen, then what came earlier, newest first. Opening one marks it read and goes to what it is about; "Mark
+ * all read" clears the rest. At `/account/notifications`, under More, which carries the unread count; the
+ * gear opens CP-39's other half, how each topic reaches them (D-212).
  */
 export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const router = useRouter();
+  const { isWide } = useWindowClass();
   const inbox = useOwnNotifications();
+  const settings = (
+    <Button
+      variant="night"
+      size={isWide ? "md" : "sm"}
+      icon="settings"
+      onPress={() => router.push("/account/notification-preferences")}
+      accessibilityLabel="Choose what we send you"
+      testID="notices-preferences"
+    >
+      {isWide ? "Choose what we send you" : undefined}
+    </Button>
+  );
+  const back = () => router.back();
   return (
     <Screen
       width="content"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          title="Notifications"
-          onBack={() => router.back()}
-          trailing={<MarkAllRead />}
-          actions={
-            <Button
-              variant="night"
-              size="sm"
-              onPress={() => router.push("/account/notification-preferences")}
-              testID="notices-preferences"
-            >
-              Preferences
-            </Button>
-          }
-        />
+        <Stack gap={3}>
+          {isWide ? <BackLink label="Your account" onPress={back} /> : null}
+          <ScreenHeader
+            size={isWide ? "display" : "title"}
+            title="What’s new"
+            onBack={isWide ? undefined : back}
+            trailing={settings}
+          />
+        </Stack>
       }
     >
       <PushOfferCard />

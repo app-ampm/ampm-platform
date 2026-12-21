@@ -4,10 +4,10 @@ import { useEnquiryClientPreview, useStaffEnquiry } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
 import { Callout, QueryErrorState, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
 
-import { enquiryChip } from "@/features/consultancy/consultancy.format";
 import { EnquiryActivity } from "@/features/consultancy/enquiry-activity";
 import { EnquiryDetailLoading } from "@/features/consultancy/enquiry-detail-loading";
 import { EnquirySummary } from "@/features/consultancy/enquiry-summary";
+import { savedStatus } from "@/features/portal/saved-status.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 export const ENQUIRY_PREVIEW_NOTICE =
@@ -31,7 +31,7 @@ function PreviewBody({
       >
         {ENQUIRY_PREVIEW_NOTICE}
       </Callout>
-      <EnquirySummary enquiry={enquiry} readOnly />
+      <EnquirySummary enquiry={enquiry} />
       <EnquiryActivity events={enquiry.events} />
     </Stack>
   );
@@ -48,7 +48,7 @@ export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: 
   const goToSignIn = useGoToSignIn();
   const preview = useEnquiryClientPreview(enquiryId);
   const staff = useStaffEnquiry(enquiryId);
-  const chip = preview.data ? enquiryChip(preview.data) : null;
+  const chip = preview.data ? savedStatus(preview.data, new Date()).chip : null;
   const onBack = () => router.back();
   return (
     <Screen
