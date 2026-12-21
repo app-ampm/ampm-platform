@@ -45,6 +45,12 @@ describe("opening the link", () => {
     expect(state.helpContact).toBe("Email AMPM");
   });
 
+  it("says AMPM closed the request for a link it turned down", () => {
+    const state = after(opened({ state: "closed", expiresAt: null, helpContact: "Email AMPM" }));
+    expect(state.phase).toEqual({ kind: "gone", message: null, isClosed: true });
+    expect(state.link).toBeNull();
+  });
+
   it("shows HF-08 when the form is switched off (every route answers 404)", () => {
     const state = after({
       type: "open_failed",

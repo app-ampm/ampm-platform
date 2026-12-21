@@ -24,7 +24,7 @@ export const HOTEL_FORM_STAFF_NOTICES = {
   withdrawal: "system.hotel_form_withdrawal",
 } as const;
 
-/** Where a staff notice points: the requests' inbox in the staff app (TW-99). */
+/** Where a staff notice points, with the request's id: its page in the staff app (TW-100). */
 const REQUESTS_PATH = "/hotels-admin/requests";
 
 /** One kind of notice: its template, who gets it and on which channels. */
@@ -98,7 +98,7 @@ export class HotelFormStaffNotices {
       const variables = {
         reference: subject.reference,
         hotelName: subject.name,
-        link: `${this.env.WEB_APP_URL}${REQUESTS_PATH}`,
+        link: `${this.env.WEB_APP_URL}${REQUESTS_PATH}/${requestId}`,
       };
       let sent = 0;
       for (const recipientId of recipients) {

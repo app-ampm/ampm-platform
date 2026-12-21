@@ -131,7 +131,7 @@ describe("hotelInfoRequestCreateRequest", () => {
   });
 
   it("refuses a web address that is not an http or https address", () => {
-    for (const address of ["not a web address", "ftp://synthetic-hotel.example"]) {
+    for (const address of ["not a web address", "ftp://synthetic-hotel.example", "lakeview"]) {
       const result = hotelInfoRequestCreateRequest.safeParse({
         ...proposed,
         proposedWebAddress: address,

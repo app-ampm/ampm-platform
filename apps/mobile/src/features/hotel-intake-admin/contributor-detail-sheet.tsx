@@ -110,6 +110,15 @@ function factsOf(contributor: HotelIntakeContributor): readonly FactRow[] {
     },
     { key: "entered", label: "Began", value: formatMoment(contributor.codeEnteredAt) },
     { key: "seen", label: "Last here", value: dayOf(contributor.lastSeenAt) },
+    ...(contributor.removalRequestedAt
+      ? [
+          {
+            key: "asked",
+            label: "Asked to be removed",
+            value: dayOf(contributor.removalRequestedAt),
+          },
+        ]
+      : []),
     ...(contributor.removedAt
       ? [{ key: "removed", label: "Taken off", value: dayOf(contributor.removedAt) }]
       : []),
@@ -154,6 +163,11 @@ export function ContributorDetailSheet({
           {contributor.maskedAt ? (
             <Callout kind="info" title={`Cleared on ${formatDay(contributor.maskedAt)}`}>
               Their details can’t be brought back. The download shows what is left.
+            </Callout>
+          ) : null}
+          {contributorState(contributor) === "asked" ? (
+            <Callout kind="warning" title="They asked us to remove their details">
+              Clear their details to do it. The hotel’s answers stay.
             </Callout>
           ) : null}
           <FactRows items={factsOf(contributor)} />

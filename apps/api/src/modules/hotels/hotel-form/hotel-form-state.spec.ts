@@ -1,7 +1,13 @@
-import type { HotelInfoRequestStatus } from "@ampm/core";
+import { HOTEL_FORM_ERRORS } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
-import { linkClosesAt, linkStateOf, requestViewOf, type FormRequest } from "./hotel-form-state.js";
+import {
+  linkClosesAt,
+  linkRefusal,
+  linkStateOf,
+  requestViewOf,
+  type FormRequest,
+} from "./hotel-form-state.js";
 
 /*
  * What a link opens to (D-189 §4 and §5): the state open answers, and the one every code and session route
@@ -58,11 +64,21 @@ describe("linkStateOf", () => {
     );
   });
 
-  it("is not_active for a rejected or revoked request", () => {
-    const closed: HotelInfoRequestStatus[] = ["rejected", "revoked"];
-    for (const status of closed) {
-      expect(linkStateOf(request({ status }), "on", NOW)).toBe("not_active");
-    }
+  it("is closed for a request AMPM turned down, until its link expires, and not_active for a revoked one", () => {
+    const rejected = request({ status: "rejected" });
+    expect(linkStateOf(rejected, "on", NOW)).toBe("closed");
+    expect(linkStateOf({ ...rejected, expiresAt: NOW }, "on", NOW)).toBe("not_active");
+    expect(linkStateOf({ ...rejected, hotelDeleted: true }, "on", NOW)).toBe("not_active");
+    expect(linkStateOf(rejected, "test_only", NOW)).toBe("not_active");
+    expect(linkStateOf(request({ status: "revoked" }), "on", NOW)).toBe("not_active");
+  });
+
+  it("refuses a code on a closed link with words of its own, and never why", () => {
+    expect(linkRefusal("closed")).toMatchObject({
+      code: "not_found",
+      message: HOTEL_FORM_ERRORS.closed,
+    });
+    expect(linkRefusal("not_active")).toMatchObject({ message: HOTEL_FORM_ERRORS.notActive });
   });
 
   it("is not_active when the request's hotel was deleted", () => {

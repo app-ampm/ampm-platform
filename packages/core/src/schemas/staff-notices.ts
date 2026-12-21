@@ -184,19 +184,19 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   ),
   "system.hotel_form_submitted": say(
     "A hotel sent its information form",
-    "Open the form requests to review it.",
+    "Open the form to review it.",
     "forms",
     "own",
   ),
   "system.hotel_form_correction": say(
     "A hotel asked for a correction",
-    "Open the form requests to see it.",
+    "Open the form to see it.",
     "forms",
     "own",
   ),
   "system.hotel_form_withdrawal": say(
-    "A hotel withdrew its information",
-    "Open the form requests to see it.",
+    "Someone at a hotel took back their consent",
+    "They may also have asked to be removed. Open the form to see which hotel, and who.",
     "forms",
     "none",
   ),
@@ -240,7 +240,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   account: (id) => (id ? `/leads/accounts/${id}` : "/leads/accounts"),
   finance: () => "/finance",
   rates: () => "/hotels-admin/verifications",
-  forms: () => "/hotels-admin/requests",
+  forms: (id) => (id ? `/hotels-admin/requests/${id}` : "/hotels-admin/requests"),
   nothing: () => "/account/notifications",
 };
 

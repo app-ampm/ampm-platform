@@ -20,6 +20,7 @@ const ROW_COLUMN_LABELS: Readonly<Record<string, string>> = {
   capacityBanquet: "Seated",
   capacityReception: "Floating",
   capacityTheatre: "Theatre",
+  capacityNotes: "Capacity notes:",
   otherLayouts: "Other layouts",
   lengthM: "m long",
   widthM: "m wide",
@@ -94,6 +95,7 @@ export const MERGE_REVIEW_COPY = {
     notShowable:
       "Only for the team. The hotel did not say yes to showing it, or took that back (question 7.5).",
     captionAction: "Write its caption",
+    noPicture: "No small picture of this one. Open it from the files above before you choose.",
     choose: "Choose",
   },
   contactTitle: (index: number) => `Contact ${index + 1}`,

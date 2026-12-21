@@ -13,23 +13,29 @@ import type { StatusTone } from "@ampm/ui";
  * summary, the export's file name, the correction a draft makes and what clearing took away.
  */
 
-/** Where a contributor stands: masked for good, removed from the request, or on it. */
-export type ContributorState = "masked" | "removed" | "active";
+/**
+ * Where a contributor stands: masked for good; asked to be removed, which only masking answers, so it shows
+ * even once they are off the request; removed from the request; or on it.
+ */
+export type ContributorState = "masked" | "asked" | "removed" | "active";
 
 export function contributorState(contributor: HotelIntakeContributor): ContributorState {
   if (contributor.maskedAt) return "masked";
+  if (contributor.removalRequestedAt) return "asked";
   if (contributor.removedAt) return "removed";
   return "active";
 }
 
 const STATE_LABEL: Record<ContributorState, string> = {
   masked: "Cleared",
+  asked: "Asked to be removed",
   removed: "Taken off",
   active: "On the form",
 };
 
 const STATE_TONE: Record<ContributorState, StatusTone> = {
   masked: "neutral",
+  asked: "danger",
   removed: "neutral",
   active: "info",
 };

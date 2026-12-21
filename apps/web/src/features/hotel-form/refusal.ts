@@ -19,8 +19,11 @@ import { HOTEL_FORM_COPY as COPY } from "./hotel-form-copy";
 
 /** The page's answer to a refusal. */
 export type Refusal =
-  /** HF-08: the link is not active, was replaced, or the person was removed; null keeps HF-08's own words. */
-  | { readonly kind: "gone"; readonly message: string | null }
+  /**
+   * HF-08: the link is not active, was replaced, the person was removed, or AMPM closed the request
+   * (`isClosed`); a null message keeps HF-08's own words.
+   */
+  | { readonly kind: "gone"; readonly message: string | null; readonly isClosed?: boolean }
   /** The session ended, timed out or is unknown: ask for a new code in place, keeping what was typed. */
   | { readonly kind: "new_code"; readonly message: string }
   /** Wait, then try again: a 429 or a 503 that said how long (Retry-After). */
@@ -68,8 +71,12 @@ export function saveOutcomeOf(refusal: Refusal, now: number): SaveOutcome {
 const GONE_REASONS: ReadonlySet<HotelFormSessionRefusal> = new Set([
   "link_changed",
   "person_removed",
+  "closed",
   "not_active",
 ]);
+
+/** HF-08 for a request AMPM closed, in the page's own words. */
+const CLOSED: Refusal = { kind: "gone", message: null, isClosed: true };
 
 /** The words core's error helpers fall back to when the API has nothing more specific to say. */
 const BARE_MESSAGES: ReadonlySet<string> = new Set([
@@ -88,8 +95,10 @@ function wordsOf(error: AppError): string {
 /** A refusal with a reason the form's routes alone give: the session's, or the link's. */
 function linkRefusalOf(error: AppError): Refusal | null {
   const reason = hotelFormSessionRefusalOf(error);
+  if (reason === "closed") return CLOSED;
   if (reason !== null)
     return { kind: GONE_REASONS.has(reason) ? "gone" : "new_code", message: error.message };
+  if (error.code === "not_found" && error.message === HOTEL_FORM_ERRORS.closed) return CLOSED;
   if (error.code === "not_found")
     return {
       kind: "gone",

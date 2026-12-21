@@ -30,19 +30,20 @@ export function isEditableStatus(status: HotelInfoRequestStatus): boolean {
 
 /**
  * The status of a request read under its lock as the form still sees it. One that left the form since the
- * session guard passed (gone, revoked, rejected, its hotel deleted) is the session's 401 `not_active`, the
- * answer the guard gives on the next call.
+ * session guard passed is the session's 401, as the guard answers the next call: `closed` when AMPM turned
+ * it down, else `not_active` (gone, revoked, its hotel deleted).
  */
 export function formStatusOf(submission: FormSubmission | null): HotelFormRequestStatus {
   const status = hotelFormRequestStatus.safeParse(submission?.status);
   if (submission === null || submission.hotelDeleted || !status.success) {
-    throw hotelFormSessionError("not_active");
+    const isClosed = submission?.status === "rejected" && !submission.hotelDeleted;
+    throw hotelFormSessionError(isClosed ? "closed" : "not_active");
   }
   return status.data;
 }
 
 /**
- * The request read under its lock, while the form still sees it; otherwise the session's 401 `not_active`.
+ * The request read under its lock, while the form still sees it; otherwise the session's 401.
  *
  * @example
  * const request = inForm(await submissions.lock(session.requestId, tx));

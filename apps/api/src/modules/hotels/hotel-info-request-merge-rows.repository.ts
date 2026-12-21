@@ -54,6 +54,7 @@ const VENUE_COLUMNS = {
   capacityBanquet: true,
   capacityReception: true,
   capacityTheatre: true,
+  capacityNotes: true,
   otherLayouts: true,
   lengthM: true,
   widthM: true,

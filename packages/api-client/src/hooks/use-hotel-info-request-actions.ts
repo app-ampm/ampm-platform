@@ -8,6 +8,7 @@ import {
   type HotelInfoRequestLinkIssued,
   type HotelInfoRequestReissueRequestInput,
   type HotelInfoRequestRejectRequest,
+  type HotelInfoRequestReopenRequest,
   type HotelInfoRequestRevokeRequest,
   type HotelInfoRequestShareRecordRequest,
   type HotelInfoRequestUpdateRequest,
@@ -260,19 +261,25 @@ export function useRejectHotelInfoRequest() {
 }
 
 /**
- * Reopen a merged request (`POST …/:id/reopen`): merged → changes_requested, so the hotel can revise it.
- * 409 when another request is already live for the hotel, or the request is not merged.
+ * Reopen a merged request (`POST …/:id/reopen`): merged → changes_requested, so the hotel can revise it,
+ * with a note it reads in the form (null for none). The hotel is emailed and its link works again. 409 when
+ * another request is already live for the hotel, the request is not merged, or its link ended for good.
  *
  *   const reopen = useReopenHotelInfoRequest();
- *   reopen.mutate({ requestId });
+ *   reopen.mutate({ requestId, body: { note } });
  */
 export function useReopenHotelInfoRequest() {
   const api = useApiClient();
   const refresh = useRefreshHotelInfoRequests();
-  return useMutation<HotelInfoRequestDetail, Error, { requestId: string }>({
-    mutationFn: ({ requestId }) =>
+  return useMutation<
+    HotelInfoRequestDetail,
+    Error,
+    HotelInfoRequestChange<HotelInfoRequestReopenRequest>
+  >({
+    mutationFn: ({ requestId, body }) =>
       api.request(requestPath(requestId, "reopen"), {
         method: "POST",
+        body,
         schema: hotelInfoRequestDetail,
       }),
     onSuccess: () => refresh(),

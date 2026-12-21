@@ -238,15 +238,15 @@ describe("useHotelInfoRequest", () => {
 
 describe("useHotelInfoRequestSubmission", () => {
   it("reads the submission at its path", async () => {
+    const unchecked = { mobileChecked: false, removalRequestedAt: null };
     const payload = {
       requestId: REQUEST_ID,
       revision: 1,
       submittedAt: AT,
       answers: hotelFormRevisionAnswersOf({}),
       photoPermission: "yes",
-      mobileChecked: false,
-      contributors: [{ id: PERSON_ID, fullName: "A", designation: "Sales", mobileChecked: false }],
-      ...{ corrections: [], files: [] },
+      contributors: [{ id: PERSON_ID, fullName: "A", designation: "Sales", ...unchecked }],
+      ...{ mobileChecked: false, corrections: [], files: [] },
     };
     seen.answers = [ok(payload)];
     useHotelInfoRequestSubmission(REQUEST_ID);

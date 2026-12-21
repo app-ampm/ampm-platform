@@ -19,6 +19,7 @@ import {
   hotelFormRequestStatus,
   hotelFormSessionToken,
   hotelFormStateOf,
+  isHotelFormOpenState,
   hotelFormVerified,
   hotelFormVerifyRequest,
 } from "./hotel-form";
@@ -62,7 +63,18 @@ describe("the hotel form's words", () => {
   });
 
   it("names the link's states and the statuses a signed-in person can see", () => {
-    expect(hotelFormLinkState.options).toEqual(["ready", "locked", "status_only", "not_active"]);
+    expect(hotelFormLinkState.options).toEqual([
+      "ready",
+      "locked",
+      "status_only",
+      "closed",
+      "not_active",
+    ]);
+    expect(hotelFormLinkState.options.filter(isHotelFormOpenState)).toEqual([
+      "ready",
+      "locked",
+      "status_only",
+    ]);
     expect(hotelFormRequestStatus.options).toEqual([
       "open",
       "submitted",

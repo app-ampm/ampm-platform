@@ -16,6 +16,7 @@ import {
   hotelFormRowId,
   hotelFormText,
   hotelFormWebsite,
+  isFutureMonth,
   ROOM_AREA_LIMITS,
   VENUE_AREA_LIMITS,
 } from "./hotel-form-fields";
@@ -199,5 +200,16 @@ describe("hotelFormAccessPoint and hotelFormRowId", () => {
     );
     expect(hotelFormRowId.safeParse("row-1").success).toBe(false);
     expect(hotelFormRowId.safeParse(null).success).toBe(false);
+  });
+});
+
+describe("isFutureMonth", () => {
+  it("reads the month by India's calendar, and leaves no answer alone", () => {
+    const lastEveningOfNovember = new Date("2026-11-30T19:00:00.000Z"); // 1 December in India
+    expect(isFutureMonth("2026-12", lastEveningOfNovember)).toBe(false);
+    expect(isFutureMonth("2027-01", lastEveningOfNovember)).toBe(true);
+    expect(isFutureMonth("2025-12", lastEveningOfNovember)).toBe(false);
+    expect(isFutureMonth(null, lastEveningOfNovember)).toBe(false);
+    expect(isFutureMonth(undefined, lastEveningOfNovember)).toBe(false);
   });
 });

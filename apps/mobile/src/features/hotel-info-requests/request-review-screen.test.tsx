@@ -80,6 +80,15 @@ describe("RequestReviewScreen (TW-100)", () => {
     expect(screen.getByTestId("review-submission")).toBeOnTheScreen();
   });
 
+  it("says who asked for their details to be removed, beside their name", async () => {
+    const [person] = requestSubmissionFixture().contributors;
+    if (!person) throw new Error("The fixture has no contributor");
+    const asked = { ...person, removalRequestedAt: "2026-12-02T09:00:00.000Z" };
+    await renderReview({}, { submission: requestSubmissionFixture({ contributors: [asked] }) });
+    const row = await screen.findByTestId("review-contributor");
+    expect(within(row).getByText("Asked to be removed")).toBeOnTheScreen();
+  });
+
   it("offers a submitted request Claim, Request changes and Reject, not Release or Reopen", async () => {
     await renderReview({});
     const waiting = await screen.findByTestId("review-waiting");

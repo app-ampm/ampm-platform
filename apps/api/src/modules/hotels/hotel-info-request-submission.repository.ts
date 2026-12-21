@@ -3,6 +3,10 @@ import type { HotelReviewPhotoPermission } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { reviewPhotoPermission } from "./hotel-display-consent.js";
+import {
+  REMOVAL_REQUEST_EVENTS,
+  type PersonWithRemovalRequest,
+} from "./hotel-info-request-removal.js";
 
 /*
  * The read side of a submitted request for the staff review (plan §4.6, Slice 8b): its latest revision's
@@ -11,8 +15,8 @@ import { reviewPhotoPermission } from "./hotel-display-consent.js";
  * the hotel-form repositories; these are plain reads of the request's own tables, scoped by the service.
  */
 
-/** A live contributor, by name and designation, and whether their mobile was checked by SMS. */
-export interface SubmissionContributorRow {
+/** A live contributor, by name and designation, their mobile's check by SMS and any removal request. */
+export interface SubmissionContributorRow extends PersonWithRemovalRequest {
   readonly id: string;
   readonly fullName: string;
   readonly designation: string;
@@ -145,7 +149,13 @@ export class HotelInfoRequestSubmissionRepository {
     return this.prisma.hotelInfoRequestPerson.findMany({
       where: { requestId, removedAt: null, deletedAt: null },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, fullName: true, designation: true, phoneVerifiedAt: true },
+      select: {
+        id: true,
+        fullName: true,
+        designation: true,
+        phoneVerifiedAt: true,
+        events: REMOVAL_REQUEST_EVENTS,
+      },
     });
   }
 

@@ -37,7 +37,13 @@ function data(over: Partial<SubmissionData> = {}): SubmissionData {
     answers,
     photoPermission: "yes",
     contributors: [
-      { id: PERSON_ID, fullName: "Asha Rao", designation: "Sales", phoneVerifiedAt: null },
+      {
+        id: PERSON_ID,
+        fullName: "Asha Rao",
+        designation: "Sales",
+        phoneVerifiedAt: null,
+        events: [],
+      },
     ],
     corrections: [],
     revisionFiles: [],
@@ -105,11 +111,36 @@ describe("HotelInfoRequestSubmissionService", () => {
     });
   });
 
+  it("says when a contributor asked for their details to be removed", async () => {
+    const asked = { occurredAt: new Date("2026-12-02T09:00:00.000Z") };
+    const { service } = make({
+      submission: data({
+        contributors: [
+          {
+            id: PERSON_ID,
+            fullName: "Asha",
+            designation: "Sales",
+            phoneVerifiedAt: null,
+            events: [asked],
+          },
+        ],
+      }),
+    });
+    const view = await service.read(REQUEST_ID, staffPrincipal(["HT"]));
+    expect(view.contributors[0]?.removalRequestedAt).toBe("2026-12-02T09:00:00.000Z");
+  });
+
   it("sets the mobile chip only when every contributor was verified by SMS", async () => {
     const { service } = make({
       submission: data({
         contributors: [
-          { id: PERSON_ID, fullName: "Asha", designation: "Sales", phoneVerifiedAt: new Date() },
+          {
+            id: PERSON_ID,
+            fullName: "Asha",
+            designation: "Sales",
+            phoneVerifiedAt: new Date(),
+            events: [],
+          },
         ],
       }),
     });

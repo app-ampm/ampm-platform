@@ -26,8 +26,16 @@ const OTHER_ID = "0192f1a0-0000-7000-8000-0000000000c2";
 const HT = staffPrincipal(["HT"]);
 const TX = {} as unknown as Prisma.TransactionClient;
 
+const EXPIRES = new Date("2026-12-24T10:00:00.000Z");
+
 const requestRow = (status: HotelInfoRequestStatus, hotelId: string | null = null): RequestRow =>
-  ({ id: REQUEST_ID, status, hotelId, reference: "HIR-2026-0007" }) as unknown as RequestRow;
+  ({
+    id: REQUEST_ID,
+    status,
+    hotelId,
+    reference: "HIR-2026-0007",
+    expiresAt: EXPIRES,
+  }) as unknown as RequestRow;
 
 function build(current: RequestRow) {
   const repo = {
@@ -37,7 +45,10 @@ function build(current: RequestRow) {
     findLiveForHotel: vi.fn(async (): Promise<LiveRequestRef | null> => null),
   };
   const journal = { event: vi.fn(async () => undefined), record: vi.fn(async () => undefined) };
-  const reader = { detail: vi.fn(async () => ({})) };
+  const reader = {
+    detail: vi.fn(async () => ({})),
+    reopenedExpiry: vi.fn(async (): Promise<Date | null> => null),
+  };
   const mailer = { sendChangesRequested: vi.fn(async () => "queued" as const) };
   const service = new HotelInfoRequestReviewService(
     repo as unknown as HotelInfoRequestsRepository,
@@ -137,8 +148,8 @@ describe("HotelInfoRequestReviewService", () => {
   });
 
   it("reopens a merged request to changes_requested, clearing the status-only window and the old note", async () => {
-    const { service, repo, journal } = build(requestRow("merged", HOTEL_ID));
-    await service.reopen(REQUEST_ID, HT);
+    const { service, repo, journal, mailer } = build(requestRow("merged", HOTEL_ID));
+    await service.reopen(REQUEST_ID, {}, HT);
     expect(repo.findLiveForHotel).toHaveBeenCalledWith(HOTEL_ID, TX);
     expect(repo.updateIf).toHaveBeenCalledWith(
       REQUEST_ID,
@@ -150,21 +161,48 @@ describe("HotelInfoRequestReviewService", () => {
       }),
       TX,
     );
-    expect(journal.event).toHaveBeenCalledWith(
+    expect(journal.event).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ eventType: "reopened" }),
       TX,
     );
+    // The hotel is told its answers are wanted again, as for request-changes.
+    expect(mailer.sendChangesRequested).toHaveBeenCalledWith(
+      expect.objectContaining({ requestId: REQUEST_ID, reference: "HIR-2026-0007" }),
+    );
+  });
+
+  it("reopens with the reviewer's note, and with a link that works again", async () => {
+    const { service, repo, journal, reader } = build(requestRow("merged", HOTEL_ID));
+    const expiresAt = new Date("2027-01-20T10:00:00.000Z");
+    reader.reopenedExpiry.mockResolvedValueOnce(expiresAt);
+    await service.reopen(REQUEST_ID, { note: "Please add the new hall" }, HT);
+    expect(repo.updateIf).toHaveBeenCalledWith(
+      REQUEST_ID,
+      { statuses: ["merged"] },
+      expect.objectContaining({ changesRequestedNote: "Please add the new hall", expiresAt }),
+      TX,
+    );
+    expect(journal.event).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: "expiry_extended",
+        detail: { from: EXPIRES.toISOString(), to: expiresAt.toISOString() },
+      }),
+      TX,
+    );
+    const after = { status: "changes_requested", expiresAt: expiresAt.toISOString() };
+    expect(journal.record).toHaveBeenCalledWith(REQUEST_ID, expect.objectContaining({ after }), TX);
   });
 
   it("refuses to reopen while another request is live for the hotel (409), writing nothing", async () => {
-    const { service, repo, journal } = build(requestRow("merged", HOTEL_ID));
+    const { service, repo, journal, mailer } = build(requestRow("merged", HOTEL_ID));
     repo.findLiveForHotel.mockResolvedValueOnce({
       id: OTHER_ID,
       reference: "HIR-2026-0008",
       status: "open",
     });
-    await expect(service.reopen(REQUEST_ID, HT)).rejects.toMatchObject({ code: "conflict" });
+    await expect(service.reopen(REQUEST_ID, {}, HT)).rejects.toMatchObject({ code: "conflict" });
     expect(repo.updateIf).not.toHaveBeenCalled();
+    expect(mailer.sendChangesRequested).not.toHaveBeenCalled();
     expect(journal.event).not.toHaveBeenCalled();
   });
 
@@ -173,7 +211,7 @@ describe("HotelInfoRequestReviewService", () => {
       if (action === "requestChanges") return service.requestChanges(REQUEST_ID, { note: "x" }, HT);
       if (action === "reject") return service.reject(REQUEST_ID, { reason: "x" }, HT);
       if (action === "release") return service.release(REQUEST_ID, HT);
-      if (action === "reopen") return service.reopen(REQUEST_ID, HT);
+      if (action === "reopen") return service.reopen(REQUEST_ID, {}, HT);
       return service.claim(REQUEST_ID, HT);
     };
     const cases: readonly [string, HotelInfoRequestStatus][] = [

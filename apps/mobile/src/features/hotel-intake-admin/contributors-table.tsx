@@ -34,33 +34,33 @@ function TwoLines({ first, second }: TwoLinesProps) {
   );
 }
 
-// The widths add up to 600, inside the card at 768 beside the folded menu.
+// The widths add up to 600, inside the card at 768 beside the folded menu, with room for the longest state.
 function columnsAt(isDesktop: boolean): DataTableColumn<HotelIntakeContributor>[] {
   return [
     {
       key: "name",
       header: "Name",
-      width: isDesktop ? 220 : 150,
+      width: isDesktop ? 220 : 130,
       grow: true,
       render: (row) => <TwoLines first={contributorName(row)} second={row.designation} />,
     },
     {
       key: "hotel",
       header: "Hotel",
-      width: isDesktop ? 240 : 170,
+      width: isDesktop ? 240 : 140,
       grow: true,
       render: (row) => <TwoLines first={row.hotelName} second={requestName(row)} />,
     },
     {
       key: "mobile",
       header: "Mobile",
-      width: isDesktop ? 180 : 150,
+      width: isDesktop ? 180 : 156,
       render: (row) => <Text className="tabular-nums">{row.phone || "—"}</Text>,
     },
     {
       key: "state",
       header: "Now",
-      width: 130,
+      width: 174,
       render: (row) => {
         const state = contributorState(row);
         return (
@@ -68,6 +68,7 @@ function columnsAt(isDesktop: boolean): DataTableColumn<HotelIntakeContributor>[
             label={contributorStateLabel(state)}
             tone={contributorStateTone(state)}
             size="sm"
+            icon={null}
           />
         );
       },
@@ -82,7 +83,7 @@ export interface ContributorsTableProps {
 
 /**
  * The people a search found, newest first: who, for which hotel and form, their mobile and whether they
- * are still on it. A row opens what AMPM keeps about them.
+ * are still on it or asked to be removed. A row opens what AMPM keeps about them.
  *
  *   <ContributorsTable rows={found.data.items} onOpen={open} />
  */

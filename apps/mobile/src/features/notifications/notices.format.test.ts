@@ -89,6 +89,13 @@ describe("noticeCopy", () => {
     expect(noticeCopy(paid).href).toBe("/leads/accounts/acc-1");
   });
 
+  it("opens the hotel's own form from a form notice, and the list from the daily summary (D-279)", () => {
+    const withdrawal = notice({ templateKey: "system.hotel_form_withdrawal", entityId: "form-1" });
+    expect(noticeCopy(withdrawal).href).toBe("/hotels-admin/requests/form-1");
+    const summary = notice({ templateKey: "system.hotel_form_digest", entityId: null });
+    expect(noticeCopy(summary).href).toBe("/hotels-admin/requests");
+  });
+
   it("shows a notice it has no words for plainly, with nothing to open", () => {
     expect(noticeCopy(notice({ templateKey: "crm.something_new" }))).toEqual({
       title: "A notice from AMPM",

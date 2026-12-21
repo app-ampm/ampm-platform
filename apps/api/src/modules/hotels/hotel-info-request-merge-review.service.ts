@@ -10,6 +10,7 @@ import {
 } from "@ampm/core";
 
 import { type Principal, staffId } from "../../policy/principal.types.js";
+import { MediaService } from "../media/media.service.js";
 import { readsFullInfoRequests } from "./hotel-audience.js";
 import { HotelInfoRequestJournal, staffActor } from "./hotel-info-request-journal.js";
 import {
@@ -26,13 +27,12 @@ export const NOT_IN_REVIEW = "Claim this request for review first";
 const DRAFT_MOVED = "The review changed meanwhile: reload it and decide again";
 const VALUE_MOVED = "The hotel's value changed since you confirmed it: reload and confirm it again";
 
-/**
- * A preview as the API answers it.
- *
- * @example
- * toPreview(row, await planner.load(row)); // what merge-preview answers
- */
-export function toPreview(row: RequestRow, loaded: LoadedPlan): HotelMergePreview {
+/** A preview as the API answers it, with the photos' thumbnail links beside the plan. */
+function toPreview(
+  row: RequestRow,
+  loaded: LoadedPlan,
+  thumbnails: Readonly<Record<string, string>>,
+): HotelMergePreview {
   const { input, plan, state } = loaded;
   return {
     requestId: row.id,
@@ -47,6 +47,7 @@ export function toPreview(row: RequestRow, loaded: LoadedPlan): HotelMergePrevie
     draft: input.draft,
     seen: plan.seen,
     rows: plan.rows,
+    thumbnails,
     planHash: plan.planHash,
     canMerge: plan.blockers.length === 0,
   };
@@ -66,12 +67,14 @@ export class HotelInfoRequestMergeReviewService {
     private readonly merges: HotelInfoRequestMergeRepository,
     private readonly planner: HotelInfoRequestMergePlanner,
     private readonly journal: HotelInfoRequestJournal,
+    private readonly media: MediaService,
   ) {}
 
   /** `POST …/:id/merge-preview`. */
   async preview(id: string, principal: Principal): Promise<HotelMergePreview> {
     const row = await this.inReview(id, principal);
-    return toPreview(row, await this.planner.load(row));
+    const loaded = await this.planner.load(row);
+    return toPreview(row, loaded, await this.thumbnailsOf(row, loaded));
   }
 
   /**
@@ -137,6 +140,32 @@ export class HotelInfoRequestMergeReviewService {
       await this.journal.record(id, { action: "update", after: { channelConfirmed: detail } }, tx);
     });
     return this.preview(id, principal);
+  }
+
+  /**
+   * The photos' signed thumbnails by item key, so the reviewer sees what clients would (D-278): the
+   * request's own, and the hotel's for a photo an earlier merge filed there.
+   */
+  private async thumbnailsOf(
+    row: RequestRow,
+    { input, plan }: LoadedPlan,
+  ): Promise<Record<string, string>> {
+    const photos = plan.items.filter((item) => item.kind === "photo").map((item) => item.key);
+    const files = input.files.filter((file) => photos.includes(`photo:${file.id}`));
+    const idsOf = (isAdopted: boolean) =>
+      files.flatMap((file) => (file.isAdopted === isAdopted && file.mediaId ? file.mediaId : []));
+    const [held, filed] = await Promise.all([
+      this.media.ownedThumbnailUrls("hotel_info_request", row.id, idsOf(false)),
+      row.hotelId === null
+        ? new Map<string, string>()
+        : this.media.ownedThumbnailUrls("hotel", row.hotelId, idsOf(true)),
+    ]);
+    return Object.fromEntries(
+      files.flatMap((file) => {
+        const url = (file.isAdopted ? filed : held).get(file.mediaId ?? "");
+        return url === undefined ? [] : [[`photo:${file.id}`, url]];
+      }),
+    );
   }
 
   /** The draft with AMPM's side of each item it does not name, as the catalogue holds it now. */

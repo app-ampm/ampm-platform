@@ -3,7 +3,8 @@ import {
   errors,
   HOTEL_FORM_ERRORS,
   type HotelFormCodeDelivery,
-  type HotelFormLinkState,
+  isHotelFormOpenState,
+  type HotelFormOpenState,
   type HotelFormPolicy,
   type HotelFormVerified,
 } from "@ampm/core";
@@ -21,7 +22,7 @@ import { HotelFormPeopleRepository, type PersonRow } from "./hotel-form-people.r
 import { HotelFormRequestsRepository } from "./hotel-form-requests.repository.js";
 import { mintSessionToken, sessionsToEnd } from "./hotel-form-session-rules.js";
 import { HotelFormSessionsRepository } from "./hotel-form-sessions.repository.js";
-import { linkStateOf, requestViewOf, type FormRequest } from "./hotel-form-state.js";
+import { linkRefusal, linkStateOf, requestViewOf, type FormRequest } from "./hotel-form-state.js";
 
 /** The audit's entity for a person of a request. */
 export const HOTEL_FORM_PERSON_ENTITY = "hotel_info_request_person";
@@ -47,7 +48,7 @@ interface Enrolled {
 /** The request, locked and still open to the form on the challenge's link. */
 interface OpenRequest {
   readonly request: FormRequest;
-  readonly state: Exclude<HotelFormLinkState, "not_active">;
+  readonly state: HotelFormOpenState;
 }
 
 /**
@@ -113,13 +114,8 @@ export class HotelFormEnrolment {
   ): Promise<OpenRequest> {
     const request = await this.requests.lockForForm(input.requestId, tx);
     const state = linkStateOf(request, input.policy.mode, now);
-    if (
-      request === null ||
-      state === "not_active" ||
-      request.tokenGeneration !== input.challenge.linkGeneration
-    ) {
-      throw errors.notFound(HOTEL_FORM_ERRORS.notActive);
-    }
+    if (request === null || !isHotelFormOpenState(state)) throw linkRefusal(state);
+    if (request.tokenGeneration !== input.challenge.linkGeneration) throw linkRefusal("not_active");
     return { request, state };
   }
 

@@ -171,6 +171,15 @@ describe("HF-08, Link not active", () => {
     expect(html).toContain(HELP);
   });
 
+  it("says AMPM closed the request when it turned the form down, and whom to ask", () => {
+    const phase = { kind: "gone", message: null, isClosed: true } as const;
+    const html = decoded(screenOf(flowAt({ phase, helpContact: HELP })));
+    expect(html).toMatch(/<h1 [^>]*>AMPM has closed this request<\/h1>/);
+    expect(html).toContain(HOTEL_FORM_COPY.closed.body);
+    expect(html).not.toContain(HOTEL_FORM_COPY.gone.body);
+    expect(html).toContain(HELP);
+  });
+
   it("gives the API's reason when there is one, and whom to ask while AMPM has set no contact", () => {
     const html = gone(HOTEL_FORM_SESSION_REFUSAL_MESSAGES.link_changed, null);
     expect(html).toContain("AMPM replaced this link. Ask AMPM for the new one.");

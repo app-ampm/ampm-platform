@@ -1,5 +1,6 @@
 import type { HotelIntakeContributor, HotelIntakeContributorExport } from "@ampm/core";
 
+import { removalRequestedAtOf } from "../hotel-info-request-removal.js";
 import {
   contributorHotelName,
   type ContributorRow,
@@ -29,6 +30,7 @@ export function contributorView(row: ContributorRow): HotelIntakeContributor {
     phone: row.phone,
     codeEnteredAt: row.codeEnteredAt.toISOString(),
     lastSeenAt: iso(row.lastSeenAt),
+    removalRequestedAt: removalRequestedAtOf(row),
     removedAt: iso(row.removedAt),
     maskedAt: iso(row.maskedAt),
   };

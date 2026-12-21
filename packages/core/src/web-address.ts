@@ -96,6 +96,19 @@ export function webAddressHost(text: string): string | null {
   return parse(text)?.host ?? null;
 }
 
+/**
+ * Whether text is a web address a hotel could have: one {@link normaliseWebAddress} reads, on a registered
+ * name, so a hotel's name typed where its address goes ("lakeview") is not taken for one.
+ *
+ * @example
+ * isHotelWebAddress("http://lakeview.example/rooms"); // true
+ * isHotelWebAddress("lakeview"); // false
+ */
+export function isHotelWebAddress(text: string): boolean {
+  const host = webAddressHost(text);
+  return host !== null && normaliseWebAddress(text) !== null && isRegisteredHost(host);
+}
+
 /** The longest website a hotel keeps (`hotels.website`, varchar(255)). */
 export const WEBSITE_MAX_LENGTH = 255;
 

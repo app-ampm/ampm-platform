@@ -26,6 +26,7 @@ export function contributorFixture(
     phone: "+919876543210",
     codeEnteredAt: "2026-11-02T08:30:00.000Z",
     lastSeenAt: "2026-11-03T09:00:00.000Z",
+    removalRequestedAt: null,
     removedAt: null,
     maskedAt: null,
     ...overrides,

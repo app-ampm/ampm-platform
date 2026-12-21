@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   httpsWebsite,
+  isHotelWebAddress,
   readHttpsWebsite,
   normaliseWebAddress,
   WEB_ADDRESS_KEY_MAX_LENGTH,
@@ -227,5 +228,21 @@ describe("httpsWebsite", () => {
     expect(readHttpsWebsite("synthetic-hotel.example")).toEqual({
       website: "https://synthetic-hotel.example/",
     });
+  });
+});
+
+describe("isHotelWebAddress", () => {
+  it("takes an address on a registered name, however it is typed", () => {
+    for (const typed of [
+      "lakeview.example",
+      "http://www.lakeview.example/rooms",
+      "stay.lakeview.example",
+    ])
+      expect(isHotelWebAddress(typed), typed).toBe(true);
+  });
+
+  it("refuses a hotel's name typed where its address goes", () => {
+    for (const typed of ["lakeview", "http://lakeview", "Hotel Lake View", "localhost", ""])
+      expect(isHotelWebAddress(typed), typed).toBe(false);
   });
 });

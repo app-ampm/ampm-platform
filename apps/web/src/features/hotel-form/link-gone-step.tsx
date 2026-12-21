@@ -6,9 +6,18 @@ import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { StepShell } from "./step-shell";
 import { useCountdown } from "./use-countdown";
 
+const STEP_COPY = {
+  gone: HOTEL_FORM_COPY.gone,
+  closed: HOTEL_FORM_COPY.closed,
+  no_link: HOTEL_FORM_COPY.noLink,
+} as const;
+
 export interface LinkGoneStepProps {
-  /** gone: HF-08 for a link that is not active; no_link: a page opened without its link. */
-  readonly variant: "gone" | "no_link";
+  /**
+   * gone: HF-08 for a link that is not active; closed: a request AMPM turned down; no_link: a page opened
+   * without its link.
+   */
+  readonly variant: keyof typeof STEP_COPY;
   /** The API's words, when it gave a reason (the link replaced, the person removed). */
   readonly message: string | null;
   readonly helpContact: string | null;
@@ -31,12 +40,12 @@ function HelpContact({ helpContact }: { readonly helpContact: string | null }) {
 /**
  * HF-08, Link not active (D-189 §8; plan §8): one page for an unknown, expired, revoked or replaced link,
  * a hotel AMPM deleted, a person AMPM removed, and the form switched off, with AMPM's help contact. It
- * says nothing about the hotel. A page opened without its link says how to open it.
+ * says nothing about the hotel. A request AMPM turned down says it is closed, never why (D-279). A page opened without its link says how to open it.
  *
  *   <LinkGoneStep variant="gone" message={phase.message} helpContact={state.helpContact} />
  */
 export function LinkGoneStep({ variant, message, helpContact }: LinkGoneStepProps) {
-  const copy = variant === "gone" ? HOTEL_FORM_COPY.gone : HOTEL_FORM_COPY.noLink;
+  const copy = STEP_COPY[variant];
   return (
     <StepShell headingId="hf-gone-heading" title={copy.title}>
       <p className={textStyles({ variant: "body", tone: "body" })}>{message ?? copy.body}</p>

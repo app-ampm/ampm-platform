@@ -304,8 +304,12 @@ export function rejectReasonError(reason: string): string | undefined {
 /** Why a request-changes cannot go yet: the note the hotel reads is required (TW-100). */
 export function changesNoteError(note: string): string | undefined {
   const text = note.trim();
-  if (text === "") return "Say what the hotel should change";
-  if (text.length > HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX) {
+  return text === "" ? "Say what the hotel should change" : reopenNoteError(note);
+}
+
+/** Why a reopen cannot go yet: its note may be left out, but never run too long (TW-100). */
+export function reopenNoteError(note: string): string | undefined {
+  if (note.trim().length > HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX) {
     return `Keep the note to ${HOTEL_INFO_REQUEST_CHANGES_NOTE_MAX.toLocaleString("en-IN")} characters at most`;
   }
   return undefined;

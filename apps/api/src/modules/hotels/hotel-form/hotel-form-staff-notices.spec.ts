@@ -31,7 +31,7 @@ import { HOTEL_FORM_STAFF_NOTICES, HotelFormStaffNotices } from "./hotel-form-st
  */
 
 const APP = "https://app.synthetic.example";
-const LINK = `${APP}/hotels-admin/requests`;
+const LINK = `${APP}/hotels-admin/requests/${FORM_REQUEST_ID}`;
 
 function build(options: { readonly failFor?: string; readonly recipientsFail?: boolean } = {}) {
   const ids = vi.fn(async (roles: readonly string[]) => {

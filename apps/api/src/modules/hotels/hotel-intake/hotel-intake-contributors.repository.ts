@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../db/prisma.service.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
+import { REMOVAL_REQUEST_EVENTS } from "../hotel-info-request-removal.js";
 
 /** The fewest digits a search must hold to be read as a mobile rather than a name. */
 const PHONE_DIGITS_MIN = 4;
@@ -30,6 +31,7 @@ export const CONTRIBUTOR_SELECT = {
   lastSeenAt: true,
   removedAt: true,
   maskedAt: true,
+  events: REMOVAL_REQUEST_EVENTS,
   request: { select: REQUEST_SELECT },
 } as const;
 
