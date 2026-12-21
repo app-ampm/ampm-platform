@@ -12,6 +12,10 @@ import {
 } from "./proposal-draft";
 import { LinesEditor } from "./proposal-lines-editor";
 
+/** Why "Draft proposal" and "Save changes" wait: the marks are on the totals and on every line. */
+export const PROPOSAL_NOT_READY =
+  "Fill in everything marked *, on each line too: what it is, its amount and who sees it.";
+
 export interface ProposalDraftState {
   readonly lines: {
     readonly items: readonly LineDraft[];

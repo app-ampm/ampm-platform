@@ -112,3 +112,17 @@ export function accountFactsLine(account: {
     .filter((part): part is string => Boolean(part))
     .join(" · ");
 }
+
+/** What Convert and a granted demo record for the person themselves, when nobody named a relation. */
+const OWN_RELATIONS: readonly string[] = ["primary_contact", "self"];
+
+/**
+ * Who a contact is to the wedding, in words: what staff typed, or "Main contact" for the one
+ * recorded without asking.
+ *
+ * @example
+ * relationLabel("primary_contact"); // "Main contact"
+ */
+export function relationLabel(relation: string): string {
+  return OWN_RELATIONS.includes(relation) ? "Main contact" : relation;
+}

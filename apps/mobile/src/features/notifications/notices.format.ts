@@ -2,6 +2,8 @@ import type { Href } from "expo-router";
 
 import { clockTime, relativeDay, type NotificationView } from "@ampm/core";
 
+import { STAFF_NOTICES } from "./staff-notices.format";
+
 /** What a notice says and where it leads, as the inbox shows it (CP-39, D-210). */
 export interface NoticeCopy {
   readonly title: string;
@@ -23,6 +25,16 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     title: "Your hotel request has an update",
     body: "Open it to see where it stands.",
     href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "enquiry.confirmed": (entityId) => ({
+    title: "Your hotel booking is confirmed",
+    body: "Open it to see its milestones.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "proposal.shared": (entityId) => ({
+    title: "Your hotel proposal is ready",
+    body: "Open it to read it and decide.",
+    href: entityId ? `/portal/proposals/${entityId}` : "/portal/requests",
   }),
   "enquiry.opened_for_you": (entityId) => ({
     title: "AMPM opened a hotel request for you",
@@ -80,14 +92,18 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
 const UNKNOWN_NOTICE: NoticeCopy = { title: "A notice from AMPM", body: null, href: null };
 
 /**
- * The words and the link of one notice.
+ * The words and the link of one notice, a client's or the team's (their keys never overlap).
  *
  * @example
  * noticeCopy(notice).title; // "Your hotel request has an update"
  */
 export function noticeCopy(notice: Pick<NotificationView, "templateKey" | "entityId">): NoticeCopy {
-  const template = CLIENT_NOTICES[notice.templateKey];
-  return template ? template(notice.entityId) : UNKNOWN_NOTICE;
+  const { templateKey, entityId } = notice;
+  const template = CLIENT_NOTICES[templateKey];
+  if (template) return template(entityId);
+  const staff = STAFF_NOTICES[templateKey];
+  if (staff) return { title: staff.title, body: staff.body, href: staff.href(entityId) };
+  return UNKNOWN_NOTICE;
 }
 
 /** Unread until its reader opens it or marks every notice read. */

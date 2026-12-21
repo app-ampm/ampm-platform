@@ -26,7 +26,7 @@ function DemoAccountStrip({ topInset, onTalk }: DemoAccountStripProps) {
       <Row gap={3} justify="center" className="py-1">
         <Icon name="sparkles" tone="highlight" size="sm" />
         <Text variant="label" tone="primary" className="shrink">
-          Demo account: sample hotels, indicative prices
+          Demo account: a few of our hotels, indicative prices
         </Text>
         <Button variant="ghost" size="sm" onPress={onTalk} testID="demo-account-talk">
           Talk to AMPM

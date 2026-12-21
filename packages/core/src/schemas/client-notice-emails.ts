@@ -1,0 +1,133 @@
+import type { NotificationTemplate } from "./notification-templates";
+import { PUSH_ONLY_TEMPLATES } from "./push-templates";
+
+/** One client notice's email: its subject, the line that says what happened, and where it leads. */
+interface NoticeEmail {
+  readonly subject: string;
+  readonly line: string;
+  /** The words of the link, e.g. "Open the proposal". */
+  readonly action: string;
+  /** The app's path the link opens; `{id}` is the notice's subject. */
+  readonly path: string;
+}
+
+/**
+ * The email that goes beside a client's in-app notice (D-250), by template key: every notice a client's
+ * plan, hotel requests and agreements send, since a client who is not in the app would otherwise never
+ * hear that a proposal waits for them. It says what happened and links to it; amounts, hotel names and
+ * anything a person typed are read in the app, after sign-in.
+ */
+const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
+  "proposal.shared": {
+    subject: "Your hotel proposal is ready",
+    line: "AMPM has shared a hotel proposal with you. You can read it, ask a question about it, accept it or ask for changes.",
+    action: "Open the proposal",
+    path: "/portal/proposals/{id}",
+  },
+  "proposal.comment_from_ampm": {
+    subject: "AMPM commented on your proposal",
+    line: "AMPM has written to you about your hotel proposal.",
+    action: "Read it and reply",
+    path: "/portal/proposals/{id}",
+  },
+  "enquiry.status_changed": {
+    subject: "Your hotel request has an update",
+    line: "There is an update on your hotel request.",
+    action: "Open your request",
+    path: "/portal/requests/{id}",
+  },
+  "enquiry.confirmed": {
+    subject: "Your hotel booking is confirmed",
+    line: "AMPM has confirmed your hotel booking. Your request shows its milestones.",
+    action: "Open your booking",
+    path: "/portal/requests/{id}",
+  },
+  "enquiry.opened_for_you": {
+    subject: "AMPM opened a hotel request for you",
+    line: "AMPM has opened a hotel request on your behalf. You can see its details and follow it.",
+    action: "Open your request",
+    path: "/portal/requests/{id}",
+  },
+  "agreement.sent": {
+    subject: "AMPM sent you an agreement",
+    line: "An agreement from AMPM is waiting for your acceptance.",
+    action: "Open your requests",
+    path: "/portal/requests",
+  },
+  "subscription.activated": {
+    subject: "Your AMPM plan is active",
+    line: "Your AMPM plan is active and hotel discovery is open. Your plan page shows when it ends and your payments.",
+    action: "Open your plan",
+    path: "/portal/plan",
+  },
+  "subscription.expiring": {
+    subject: "Your AMPM plan ends soon",
+    line: "Your AMPM plan ends soon. Renew it to keep hotel discovery open.",
+    action: "Open your plan",
+    path: "/portal/plan",
+  },
+  "subscription.expired": {
+    subject: "Your AMPM plan has ended",
+    line: "Your AMPM plan has ended. Your saved hotels and requests are kept, and renewing opens hotel discovery again.",
+    action: "Open your plan",
+    path: "/portal/plan",
+  },
+  "subscription.suspended": {
+    subject: "Your AMPM plan is paused",
+    line: "Your AMPM plan is paused, so hotel discovery is closed for now. AMPM will be in touch.",
+    action: "Open your plan",
+    path: "/portal/plan",
+  },
+  "subscription.resumed": {
+    subject: "Your AMPM plan is active again",
+    line: "Your AMPM plan is active again and hotel discovery is open.",
+    action: "Browse the hotels",
+    path: "/hotels",
+  },
+  "subscription.cancelled": {
+    subject: "Your AMPM plan was cancelled",
+    line: "Your AMPM plan was cancelled. Your saved hotels and requests are kept.",
+    action: "Open the app",
+    path: "/portal",
+  },
+  "subscription.extended": {
+    subject: "Your AMPM plan was extended",
+    line: "AMPM has moved the end date of your plan later. Your plan page shows the new date.",
+    action: "Open your plan",
+    path: "/portal/plan",
+  },
+};
+
+function emailOf({
+  subject,
+  line,
+  action,
+}: NoticeEmail): NonNullable<NotificationTemplate["email"]> {
+  return {
+    subject,
+    html: `<p>Hi {{name}},</p>\n<p>${line}</p>\n<p><a href="{{link}}">${action}</a></p>`,
+    text: `Hi {{name}},\n\n${line}\n\n${action}:\n{{link}}`,
+  };
+}
+
+/** The client notices' templates: the email above beside each one's push wording (D-245). */
+export const CLIENT_NOTICE_TEMPLATES: Readonly<Record<string, NotificationTemplate>> =
+  Object.fromEntries(
+    Object.entries(CLIENT_NOTICE_EMAILS).map(([key, email]) => [
+      key,
+      { ...PUSH_ONLY_TEMPLATES[key], email: emailOf(email) },
+    ]),
+  );
+
+/**
+ * The app path a client notice's email links to, or null for a notice that has no such email.
+ *
+ * @example
+ * clientNoticePath("proposal.shared", proposalId); // "/portal/proposals/<id>"
+ */
+export function clientNoticePath(templateKey: string, entityId: string | null): string | null {
+  const path = CLIENT_NOTICE_EMAILS[templateKey]?.path;
+  if (path === undefined) return null;
+  if (!path.includes("{id}")) return path;
+  return entityId === null ? null : path.replace("{id}", encodeURIComponent(entityId));
+}

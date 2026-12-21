@@ -10,6 +10,7 @@ import {
   type DemoAccountRow,
   DemoAccountsRepository,
 } from "../accounts/demo-accounts.repository.js";
+import { DemoGrantedEmail } from "./demo-granted-email.js";
 import { LeadActivitiesRepository } from "./lead-activities.repository.js";
 import { isLeadTransitionAllowed, isTerminalLead } from "./lead-status.js";
 import { type LeadRow, LeadsRepository } from "./leads.repository.js";
@@ -31,7 +32,7 @@ interface GrantPlan {
 /**
  * A lead's demo access (TW-11 "Grant demo", Flow 1, D-205). Granting opens one demo login (through the
  * kernel's DemoUserService) and a demo account linked to the lead, which the prospect enters with a
- * mobile code; granting again after a revoke reopens the same pair. Revoking disables the login, closes
+ * mobile code, and emails them the link to it (DemoGrantedEmail, D-250); granting again after a revoke reopens the same pair. Revoking disables the login, closes
  * the account and ends its sessions. Convert carries a live demo over to the client (D-208) and calls
  * `endForConvert` for a revoked one, so the lead's link is free for its new client account. Every write is audited here (the controller is `@SelfAudited`) and leaves a `demo`
  * activity on the lead's timeline.
@@ -46,6 +47,7 @@ export class LeadDemoService {
     private readonly demoUsers: DemoUserService,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly invitation: DemoGrantedEmail,
   ) {}
 
   async get(leadId: string): Promise<LeadDemoResponse> {
@@ -87,6 +89,7 @@ export class LeadDemoService {
       throw errors.conflict("Another active client or demo login already uses this mobile number");
     }
     await this.runGrant({ lead, phone, existing, actorId });
+    await this.invitation.send(lead);
     return this.get(leadId);
   }
 

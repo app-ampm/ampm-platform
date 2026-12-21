@@ -19,6 +19,7 @@ import { EventBus } from "../../jobs/event-bus.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { type Principal, staffId, toPolicyPrincipal } from "../../policy/principal.types.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
+import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { moneyToDecimalString } from "../../common/money.js";
 import {
@@ -57,6 +58,7 @@ export class ProposalsService {
     private readonly proposals: ProposalsRepository,
     private readonly enquiriesRepo: EnquiriesRepository,
     private readonly shareAdvance: EnquiryShareAdvance,
+    private readonly notices: EnquiryNotices,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly bus: EventBus,
@@ -166,6 +168,7 @@ export class ProposalsService {
     });
     const row = await this.requireInScope(id, principal, access);
     await this.shareAdvance.advance(enquiry, actorId, row.versionNumber);
+    await this.notices.shared(enquiry.accountId, row.id);
     await emitProposalEvent(this.bus, this.logger, proposalShared, row, enquiry.accountId);
     return toProposalInternalView(row, this.canReadInternalAmount(principal));
   }

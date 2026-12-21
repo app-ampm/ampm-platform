@@ -21,17 +21,35 @@ describe("enquiry status chips", () => {
     expect(enquiryBadge.closed.tone).toBe("neutral");
   });
 
+  it("says what the client answered, not that it still waits for them (D-250)", () => {
+    const answered = { status: "client_decision", outcome: null } as const;
+    expect(enquiryChip({ ...answered, proposalAnswer: null }).label).toBe("Your decision");
+    expect(enquiryChip({ ...answered, proposalAnswer: "accepted" })).toEqual({
+      label: "Proposal accepted",
+      tone: "success",
+    });
+    expect(enquiryChip({ ...answered, proposalAnswer: "revision_requested" }).label).toBe(
+      "Revision requested",
+    );
+    expect(enquiryStep({ ...answered, proposalAnswer: "accepted" })).toBe(ENQUIRY_STEPS.length);
+    expect(enquiryStep({ ...answered, proposalAnswer: "declined" })).toBe(4);
+  });
+
   it("says how a closed enquiry closed", () => {
-    expect(enquiryChip({ status: "closed", outcome: "no_availability" })).toEqual({
+    expect(
+      enquiryChip({ status: "closed", outcome: "no_availability", proposalAnswer: null }),
+    ).toEqual({
       label: "Not available",
       tone: "neutral",
     });
-    expect(enquiryChip({ status: "closed", outcome: "booked" })).toEqual({
+    expect(enquiryChip({ status: "closed", outcome: "booked", proposalAnswer: null })).toEqual({
       label: "Booked",
       tone: "success",
     });
-    expect(enquiryChip({ status: "closed", outcome: null })).toEqual(enquiryBadge.closed);
-    expect(enquiryChip({ status: "awaiting_hotel", outcome: null })).toEqual(
+    expect(enquiryChip({ status: "closed", outcome: null, proposalAnswer: null })).toEqual(
+      enquiryBadge.closed,
+    );
+    expect(enquiryChip({ status: "awaiting_hotel", outcome: null, proposalAnswer: null })).toEqual(
       enquiryBadge.awaiting_hotel,
     );
   });
@@ -40,7 +58,7 @@ describe("enquiry status chips", () => {
 describe("enquiryStep", () => {
   it("places each status on the five client steps, in the machine's order", () => {
     const at = (status: Parameters<typeof enquiryStep>[0]["status"]) =>
-      enquiryStep({ status, outcome: null });
+      enquiryStep({ status, outcome: null, proposalAnswer: null });
     expect(at("draft")).toBe(-1);
     expect(at("submitted")).toBe(0);
     expect(at("awaiting_hotel")).toBe(1);
@@ -53,10 +71,16 @@ describe("enquiryStep", () => {
   });
 
   it("shows every step done for a booking and no stepper for any other closing", () => {
-    expect(enquiryStep({ status: "closed", outcome: "booked" })).toBe(ENQUIRY_STEPS.length);
-    expect(enquiryStep({ status: "closed", outcome: "no_availability" })).toBeNull();
-    expect(enquiryStep({ status: "closed", outcome: "withdrawn" })).toBeNull();
-    expect(enquiryStep({ status: "closed", outcome: null })).toBeNull();
+    expect(enquiryStep({ status: "closed", outcome: "booked", proposalAnswer: null })).toBe(
+      ENQUIRY_STEPS.length,
+    );
+    expect(
+      enquiryStep({ status: "closed", outcome: "no_availability", proposalAnswer: null }),
+    ).toBeNull();
+    expect(
+      enquiryStep({ status: "closed", outcome: "withdrawn", proposalAnswer: null }),
+    ).toBeNull();
+    expect(enquiryStep({ status: "closed", outcome: null, proposalAnswer: null })).toBeNull();
   });
 });
 

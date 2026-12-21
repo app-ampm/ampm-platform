@@ -26,6 +26,11 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly leading?: ReactNode;
   /** A StatusChip or a figure after the text. Keep buttons out of a pressable row. */
   readonly trailing?: ReactNode;
+  /**
+   * A StatusChip under the text instead of after it, for a row in a narrow column whose title must
+   * stay readable (the chat queue).
+   */
+  readonly footer?: ReactNode;
   /** A chevron at the end, for rows that open a detail screen. */
   readonly showChevron?: boolean | undefined;
   /** Makes the whole row a button. */
@@ -41,9 +46,10 @@ interface TextBlockProps {
   readonly title: string;
   readonly subtitle: string | undefined;
   readonly meta: string | undefined;
+  readonly footer: ReactNode;
 }
 
-function ListItemText({ title, subtitle, meta }: TextBlockProps) {
+function ListItemText({ title, subtitle, meta, footer }: TextBlockProps) {
   return (
     <View className="min-w-0 flex-1 gap-0.5">
       <Text variant="body" weight="semibold" tone="primary" numberOfLines={1}>
@@ -59,6 +65,7 @@ function ListItemText({ title, subtitle, meta }: TextBlockProps) {
           {meta}
         </Text>
       ) : null}
+      {footer ? <View className="mt-1.5 flex-row">{footer}</View> : null}
     </View>
   );
 }
@@ -124,6 +131,7 @@ export const ListItem: ForwardRefExoticComponent<
     meta,
     leading,
     trailing,
+    footer,
     showChevron = false,
     onPress,
     tone = "flat",
@@ -137,7 +145,7 @@ export const ListItem: ForwardRefExoticComponent<
   return (
     <ListItemRoot ref={ref} onPress={onPress} className={classes} testID={testID} {...rest}>
       {leading ? <ListItemLeading>{leading}</ListItemLeading> : null}
-      <ListItemText title={title} subtitle={subtitle} meta={meta} />
+      <ListItemText title={title} subtitle={subtitle} meta={meta} footer={footer} />
       {trailing ? <View className="shrink-0">{trailing}</View> : null}
       {showChevron ? (
         <Icon

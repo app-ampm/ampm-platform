@@ -10,13 +10,13 @@ import {
   type EnquiryStatusPatch,
 } from "./enquiries.repository.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
-import { isClientVisibleStatus } from "./enquiry-status.js";
+import { clientStatusSummary, isClientVisibleStatus } from "./enquiry-status.js";
 
 /**
  * How an enquiry's status change is written, shared by the team's own moves (EnquiriesService) and the
  * moves a shared proposal causes (EnquiryShareAdvance). In one transaction: the status, an append-only
  * `status_change` event (internal-only when the new status is not one the client sees) and the audit
- * row, before and after. The client notice (AC-05.3) is a separate call, so a caller that steps through
+ * row, before and after. A move with no words of the team's own says what it was (D-250). The client notice (AC-05.3) is a separate call, so a caller that steps through
  * several statuses still sends the client one.
  */
 @Injectable()
@@ -44,7 +44,7 @@ export class EnquiryTransitionWriter {
           eventType: "status_change",
           occurredAt: new Date(),
           userId: actorId,
-          summary,
+          summary: summary ?? clientStatusSummary(to),
           internalOnly: !isClientVisibleStatus(to),
           documentId: null,
         },
@@ -65,8 +65,12 @@ export class EnquiryTransitionWriter {
     });
   }
 
-  /** One in-app notice per client login on the account that the enquiry's status changed. */
-  async notifyClient(accountId: string, enquiryId: string): Promise<void> {
+  /**
+   * One in-app notice per client login on the account that the enquiry moved: "confirmed" says so
+   * (D-250), any other status that it has an update.
+   */
+  async notifyClient(accountId: string, enquiryId: string, to: HotelEnquiryStatus): Promise<void> {
+    const key = to === "confirmed" ? "enquiry.confirmed" : "enquiry.status_changed";
     const userIds = await this.enquiries.accountClientUserIds(accountId);
     await Promise.all(
       userIds.map((recipientId) =>
@@ -74,8 +78,8 @@ export class EnquiryTransitionWriter {
           recipientType: "user",
           recipientId,
           channel: "in_app",
-          eventType: "enquiry.status_changed",
-          templateKey: "enquiry.status_changed",
+          eventType: key,
+          templateKey: key,
           entityType: "hotel_enquiry",
           entityId: enquiryId,
         }),

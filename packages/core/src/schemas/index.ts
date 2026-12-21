@@ -7,6 +7,7 @@ export * from "./permission-sets";
 export * from "./config";
 export * from "./dashboard";
 export * from "./device";
+export { clientNoticePath } from "./client-notice-emails";
 export * from "./notification-templates";
 export * from "./auth";
 export * from "./sign-in";

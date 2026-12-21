@@ -80,6 +80,7 @@ export const ENQUIRY: HotelEnquiryClientView = {
   contactPreference: null,
   notesClient: null,
   requestedServices: [],
+  proposalAnswer: null,
   outcome: null,
   submittedAt: AT,
   closedAt: null,

@@ -102,6 +102,11 @@ export function WeddingDetailsForm({ details, onSaved, submitLabel }: WeddingDet
         </Stack>
         <CoupleFields form={form} />
         <WhenAndHowFields form={form} />
+        {form.needed ? (
+          <Text variant="bodySmall" tone="muted" testID="wedding-needed">
+            {form.needed}
+          </Text>
+        ) : null}
         {form.errorText ? <Text tone="muted">{form.errorText}</Text> : null}
         <Button
           fullWidth

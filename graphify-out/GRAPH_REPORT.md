@@ -1,17 +1,17 @@
 # Graph Report - dev-progress-overview-9f52ff  (2026-12-21)
 
 ## Corpus Check
-- 3605 files · ~1,994,955 words
+- 3615 files · ~2,000,647 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 33 file(s) not represented in the graph (top: (none) 11, .example 6, .conf 6)
 
 ## Summary
-- 26915 nodes · 96201 edges · 568 communities (496 shown, 72 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 3963 edges (avg confidence: 0.87)
+- 26980 nodes · 96420 edges · 629 communities (525 shown, 104 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 3979 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6218cd61`
+- Built from commit: `457ba7c2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,25 +22,25 @@
 - AMPM's Answers and Business Rules
 - peerDependencies
 - hotel-form-fixtures.ts
-- documents-service.ts
-- use-document-upload-form.ts
+- documents.service.ts
+- hotel-documents.format.ts
 - ref_vitest
 - redact_secrets_test.py
-- _layout.tsx
-- SubscriptionView
+- chat-composer.tsx
+- The Questions Still Open, Short Version (R1 to R19)
 - hotel-form-enrolment.service.ts
 - AMPM Developer Technical Specification v1.0 (20 October 2026)
 - session.service.spec.ts
-- documents.service.ts
+- hotel-documents.service.ts
 - Decision Brief Open Areas
-- The Questions Still Open, Short Version (R1 to R19)
+- Part B: developer drafts
 - service-agreements.service.ts
 - contributors.format.ts
 - Specification Amendments and Rules
 - Specification Data Model and Phases
 - web/package.json
-- HotelFormSectionKey
-- RateCardView
+- createMemoryLogger
+- requirements-audit.md
 - Subscription and Customer Journey
 - hotel-import.hotels.ts
 - renderWithApi
@@ -53,19 +53,19 @@
 - Tokens Package Manifest
 - Push notifications (D-245, D-246)
 - AppError
-- hotels/hotel-import.rates.ts
+- hotel-import.rates-plan.ts
 - API Client Package Manifest
 - Part 3 decisions: 25 questions with assumed defaults and AMPM's 25 Oct 2026 answers
 - schemas/hotel-import.ts
 - policy/src/index.ts
-- api-client/src/index.ts
+- core/src/index.ts
 - Decisions — Native Apps, Offline & Hosting
-- crm.module.ts
+- .record
 - Principal
 - Policy Package Manifest
 - staff-hotel-fixtures.ts
 - Brief section 1: getting in and paying
-- proposal-comments.service.ts
+- proposals.service.ts
 - VPS Setup & Runbooks
 - Engineering Standards — Apps & Frontend
 - ref_react_native
@@ -73,7 +73,7 @@
 - refusals.ts
 - Team App Flowchart and Operations
 - formatDay
-- class-rows.golden.test.ts
+- Logger
 - monday_sync.py
 - Mobile Expo App Config
 - PlanAdminView
@@ -81,9 +81,9 @@
 - Core Package Manifest
 - ref_react
 - Technology and Operations Decisions
-- useCursorList
+- reconciliation-screen.tsx
 - Shared Base TSConfig
-- account-details-sheet.tsx
+- account-detail-screen.tsx
 - XmlScanner
 - hotels-admin.repository.ts
 - Platform, Subscription and Access Decisions
@@ -91,12 +91,12 @@
 - API TSConfig
 - Standards, Contributing & Handover
 - parse-matrix.ts
-- HotelInfoRequestsRepository
+- hotels.module.ts
 - Root Workspace & Turbo
 - config/package.json
 - notification-templates-screen.tsx
-- .get
-- src/hotel-info-requests.ts
+- ref_zod
+- info-requests.format.ts
 - Data Platform & Identity Options
 - hotels-admin.ts
 - useStaffAccess
@@ -107,13 +107,13 @@
 - styles.ts
 - chat-writes.service.ts
 - scrape_configs
-- FetchFn
+- api.tsx
 - user-flows.md
-- staff-users.service.ts
+- client-logins.repository.ts
 - install_global_memory_hooks.py
 - Table: hotel_verifications (id, hotel_id, field_group, verified_at, source, status; freshness of price/facility information)
 - partition-maintenance.service.ts
-- StatusChip
+- hotels-screen.tsx
 - Hotel Data Findings
 - hotel-profile.form.ts
 - AMPM Platform Data Model and ER Diagrams
@@ -129,29 +129,29 @@
 - ui/tsconfig.json
 - verification-queue-screen.tsx
 - policy/tsconfig.json
-- hotel-info-request-merge.change-log.ts
+- MergeActor
 - Q9/Q15 — Hotel Data & Scale
 - merge-row-items.ts
 - Lefthook Git Hooks
 - ui/package.json
 - mempalace_global_hook_test.sh
 - First Release Scope
-- site-visits.service.ts
+- notification-fakes.ts
 - Q2 — Account Payment (Razorpay)
 - Q5 — Family-Rep Logins
-- assistance-request-screen.tsx
+- Checkbox
 - Handoff: Peacock Night design system for the AMPM platform
 - copy.ts
 - Mobile TSConfig
 - hotels/hotel-import.ts
-- ZodQuery
-- sign-in-screen.tsx
+- BoundedRead
+- PdfLexer
 - API Build TSConfig
 - tempfile
 - Q10 — First-Release Scope
 - Q20/Q21 — Tracked Requests & Chat
-- errors.ts
-- use-reference-data.ts
+- AppError
+- lead-questionnaire-sheet.tsx
 - hotels-admin/hotel-form-fields.ts
 - Shared React TSConfig
 - Tokens TSConfig
@@ -160,7 +160,7 @@
 - Q4 — Fees & Internal Costs
 - Q7 — Guest Invitations & RSVP
 - wedding projects
-- .record
+- StaffUserView
 - enquiry-fields.tsx
 - devDependencies
 - env
@@ -179,7 +179,7 @@
 - Web PostCSS Config
 - hotel-form.module.ts
 - Q22 — No Vendor or Hotel Logins
-- hotel-profile-edit-sheet.tsx
+- Input
 - Q18 — Multiple Hotels per Wedding
 - Q19 — Room Blocks & Counts
 - Q24 — Feedback & Archiving
@@ -220,20 +220,20 @@
 - Module Q — Live Chat
 - Obsidian Vault
 - schemas/leads.ts
-- hotel-documents.format.ts
-- hotel-info-request-merge.service.ts
+- hotels-admin.format.ts
+- hotel-info-request-merge.change-log.ts
 - hotels-admin.service.ts
 - memory_hook.sh
 - redact_secrets.py
-- hotel-sections.tsx
+- wireframes.md
 - nav-rail.tsx
-- documents-admin-screen.tsx
+- audit-log-screen.tsx
 - api-client/tsconfig.json
 - core/tsconfig.json
 - scripts
 - hotel-import.plan.ts
 - nativewind
-- NotificationView
+- principal.types.ts
 - Policy pipeline: eight-step enforcement of the permission matrix (§6)
 - 3. Horizon 1 — Close the gap (frontend for backend we already have)
 - ZodQuery
@@ -241,7 +241,7 @@
 - renderWithApi
 - setup_memory_test.sh
 - api/package.json
-- ConversationView
+- hotel-import.child-plan.ts
 - use-hotel-form-draft.ts
 - golden/transitions.ts
 - hotels.repository.ts
@@ -250,24 +250,24 @@
 - checkpoint_test.sh
 - mempalace_global_hook.sh
 - ok
-- hotel-import.test-utils.ts
+- hotel-info-requests-suite.ts
 - hotel-duplicate-hints.ts
 - engine.ts
 - hotel-form-provider.tsx
-- HotelFormPeopleRepository
-- saved-hotel-card.tsx
+- HotelFormStaffNotices
+- StatusChip
 - hotels.test-utils.tsx
 - email-delivery.service.ts
-- redact
+- Sprint 3 feature brief — Module A kernel plumbing
 - ooxml.ts
 - isAppError
 - conditions.ts
-- Architecture changes from AMPM decisions of 25 October 2026
+- AMPM Technical Architecture and Integration Plan (DRAFT v0.2)
 - claude_hooks_test.sh
 - app.module.ts
 - styles.ts
-- use-chat.ts
-- push-host.test.tsx
+- hotel-intake-contributors.controller.ts
+- site_build.mjs
 - proposal-detail.tsx
 - services
 - worker
@@ -280,7 +280,7 @@
 - worker
 - api
 - worker
-- bot-check-field.tsx
+- AMPM Platform Wireframe Specifications (wireframes.md v0.2)
 - environment
 - postgres
 - ci.yml
@@ -298,18 +298,18 @@
 - resources
 - blackbox-exporter
 - question-sheet.tsx
-- ui/src/index.ts
+- Text
 - postgres
 - layout/index.ts
 - cn
 - postgres
 - postgres
-- principal.service.ts
+- PrincipalRepository
 - restore
 - Monitoring and alerts runbook (feature 6.7, D-054)
 - http
 - rules
-- hotel-form-people.repository.ts
+- hotel-form-photo-flags.spec.ts
 - api
 - outputs
 - bootstrap.sh
@@ -334,8 +334,8 @@
 - db-metrics
 - migrate
 - prometheus
-- HotelDetailView
-- SegmentedControl
+- T2 Record detail with tabs template
+- plan-detail-sheet.tsx
 - deploy.yml
 - deploy
 - alertmanager
@@ -352,18 +352,18 @@
 - env
 - build
 - steps
-- hotel-form-upload-load.ts
+- media-upload.e2e-spec.ts
 - jobs
 - client.ts
 - with
 - True
-- hotel-detail.format.ts
+- hotel-detail-client.ts
 - Technology choices as short ADRs (§4)
 - deploy.sh
 - ship-source.test.sh
 - MeResponse
 - tab-bar-item.tsx
-- exports.test.ts
+- bot-check.adapter.ts
 - held-sections.ts
 - x-prod-env
 - smoke-monitoring.sh
@@ -375,12 +375,12 @@
 - creation_rules
 - scheduler.sh
 - environment
-- hotel-info-request-reminder.service.ts
+- hotel-catalogue-fields.e2e-spec.ts
 - backup-media.test.sh
 - decrypt-secrets.sh
 - restore.sh
-- documents.service.ts
-- core/src/index.ts
+- ContentKind
+- hotel-row-match.ts
 - FileUploads
 - use-field-notes.ts
 - hotel-form-merge.ts
@@ -389,53 +389,53 @@
 - Hotel Information Form and the hotel catalogue: integration plan
 - ship-source.sh
 - screen.tsx
-- hotel-info-request-mailer.ts
+- notification.repository.ts
 - zip.ts
-- hotels-admin.format.ts
-- use-lead-workspace.ts
-- hotels.format.desktop.ts
-- hotel-audience.ts
+- rate-cards.form.ts
+- merge-writes.ts
+- upload-guards.e2e-spec.ts
+- render.ts
 - tokens/src/index.ts
-- hotel-info-request-issue.service.ts
+- hotel-info-request-link.ts
 - form-pages.ts
-- AMPM Platform Wireframe Specifications (wireframes.md v0.2)
+- Client portal: engaged wedding CP-20 to CP-42 (Phases 2 to 4)
 - stepper.tsx
 - use-plan-purchase.ts
 - ./styles
-- hotel-compare-table.tsx
+- metrics.server.spec.ts
 - path
-- Card
+- account-saved-hotels.tsx
 - plan-admin.form.ts
 - toast-viewport.tsx
-- hotel-form-people.repository.ts
+- hotel-form-photo-permission.ts
 - app-ampmverse/runbooks/README.md
-- raise-enquiry.ts
-- MediaUploadService
+- glass-panel/index.ts
+- answer-lines.ts
 - deploy
 - tools
 - media.format.ts
 - hotel-documents.test-utils.ts
 - hotel-form-pages.test.tsx
-- use-staff-hotels.ts
+- use-hotel-profile-form.ts
 - app-error.filter.ts
 - app-chrome.test.tsx
 - hotel-food.form.ts
 - .warn
 - deploy-web.sh
-- Integration plan (§10): one adapter per provider
+- Shared kernel
 - contacts.form.ts
-- mobile/package.json
+- dependencies
 - api
 - redeploy-site.sh
 - redeploy-box.sh
-- @nestjs/common
+- PrismaService
 - local-api.ts
 - notification.module.ts
-- hotels.module.ts
+- WeddingReferenceView
 - seed-consultancy.ts
 - scan_secrets.py
 - hotel-demo-set.controller.ts
-- hotel-staff-views.ts
+- RolesService
 - glow-backdrop.tsx
 - Module boundaries inside the API (§5)
 - verify-shipped-source.sh
@@ -443,12 +443,12 @@
 - refuse
 - merge-warnings.ts
 - review-screen.tsx
-- hotel-intake-retention.service.ts
+- retention-group.tsx
 - staff.ts
-- checkbox.tsx
-- hotel-form-code-issuer.service.ts
-- dashboard.service.ts
-- configuration.edit.ts
+- merge-row-extras.tsx
+- hotel-form-delivery.spec.ts
+- parse-transitions.ts
+- configuration-screen.tsx
 - expo-blur
 - subresources.format.ts
 - services
@@ -466,121 +466,185 @@
 - env
 - hotel-import.format.ts
 - AMPM production on the shared Plesk VPS: setup and operation
-- ref_zod
+- plan-admin.ts
 - re
-- AutosaveRun
+- sms-transports.ts
 - class-audit.mjs
-- use-assistance-request.ts
+- MediaAssetView
 - web-forms/tsconfig.json
 - redeploy-prod.sh
 - environment
 - args
-- sign-in-layout.tsx
+- T1 List and filter template
 - resources
 - freshclam
 - redis
-- Entitlements
+- entitlements.ts
 - args
 - web
 - volumes
 - compose.test-override.example.yml
 - healthcheck
-- date-range-field/date-range-field.tsx
+- portal-plan.view.ts
 - limits
 - otp-input.tsx
-- ampm
+- Build verification, 31 October 2026
 - Effort Estimate (about 510 developer-days)
 - roles.ts
 - scripts
 - vault_sync.py
-- accounts.ts
+- destination-edit-sheet.tsx
 - hotel-import.rules.ts
 - redeploy-prod.test.sh
-- finance.test-utils.tsx
-- Permission assumptions P-1 to P-11
+- Toggle
+- plan-admin.service.ts
 - room-edit-sheet.tsx
 - notification-preferences-screen.tsx
 - Skeleton
 - screen-header.tsx
 - hotel-form.spec.ts
-- Data layer (§8)
+- use-file-uploads.ts
 - ContentKind
 - use-wedding-form.ts
-- use-hotel-references.ts
-- apps/api - NestJS 12 + Prisma 7 on PostgreSQL 16
-- seed-reference.ts
+- use-hotel-form-files.ts
+- Setting up a new machine
+- auth-activation-ampm.e2e-spec.ts
 - check-edge-limits.sh
-- seed-hotel-subresources.ts
+- Background jobs (§9): idempotent and outcome-recorded
 - A personal data breach (HF-G13)
 - session_journal.py
-- hotel-info-request-views.ts
+- upload-slot.interceptor.ts
 - apps_mobile_src_test_render_fireevent
 - hotels.view.ts
 - devDependencies
 - check-client-ip.sh
-- stat.tsx
+- The Data Model (108 tables, 17 modules)
 - LocalStorageAdapter
 - venue-layouts-panel.tsx
-- AppLogger
-- use-account-activation.ts
-- Stack
-- Sprint 9 feature brief — Phase 1 Hotels: the hotel database, import, verified pricing, media and discovery (Module C, depth)
-- StorageAdapter
-- seed-consultancy-extra.ts
+- disk-check.service.ts
+- configuration.edit.ts
+- sign-in-layout.tsx
+- roles.controller.ts
+- clamav-scanner.ts
+- configuration-field-controls.tsx
 - Phase 1 — Foundation
-- file-lines.ts
-- WeddingDetailsView
-- request-updates-sheet.test.tsx
+- FileRow
+- sign-in-keys.ts
+- proposal-thread.e2e-spec.ts
 - Requests from data principals (DPDP, HF-G13)
 - media.service.ts
-- Finance billing view: plan
+- PolicyPrincipal
 - Host bootstrap runbook (feature 6.5, D-052)
-- use-notification-preferences.ts
+- use-hotel-form-draft.test.ts
 - field_matrix_build.py
-- request-review-step.tsx
+- Amazon Cognito — setup guide (retired)
 - app-ampmverse/runbooks/README.md
-- common/upload-refusal.ts
-- Path-scoped rules files (.claude/rules, under 200 lines each)
-- PhotoPlaceholder
-- Build re-verification, 1 November 2026
-- hotels.test.ts
-- Key flow 7.3: approval of a vendor proposal version
+- role-detail.tsx
+- apps/mobile - Expo SDK 58 + Expo Router, NativeWind
+- Audit — free & low-cost SMS services for client login (OTP)
+- CP-01 Subscriber home
+- hotel-info-request-issue.create.spec.ts
+- PrismaPermissionSetsRepository
 - Link support: a hotel cannot use its form (HF-G13)
 - The virus scanner is down (HF-G13)
 - scripts
-- Hotel Information Form: draft wording for approval
+- AMPM App — Compiled Questions & Answers (Q1-Q25 + hotel discovery demo requirements)
 - pdf-headers.ts
 - Abuse of the hotel form, and the kill switch (HF-G13)
 - The disk alert (HF-G13)
 - reconciliation.repository.ts
+- PrismaRolesRepository
+- hotel-form-file-sweep.service.ts
+- HotelSearchIndex
 - 2.7 Bootstrap plan (6 phases, each ending pnpm check green)
+- PrismaNotificationRepository
 - upload-coverage.spec.ts
-- useLinkToken
+- RoleView
+- Sprint 5 feature brief — kernel finish
+- hotel-documents-suite.ts
+- mobile/package.json
 - copy-text.web.test.ts
+- plan-form-fields.tsx
+- guests
+- demo-baseline.ts
 - share-text.web.ts
 - share-text.web.test.ts
+- Team workspace (TW screens)
+- svix-signature.spec.ts
+- roles.service.ts
+- hotel-form-sections-data.e2e-spec.ts
 - ListItem
-- request-context.ts
+- booking-milestones.service.ts
+- PrismaPrincipalRepository
+- Sprint 10 feature brief — Phase 1 Hotel consultancy: enquiries, agreements, site visits, proposals and booking milestones (Module D, depth)
 - monday.com board sync
-- Backup alerts
+- TW-35 Function workspace
+- subscription-history.view.ts
+- hotel-audiences.e2e-spec.ts
+- new-lead.form.ts
+- Architecture changes from AMPM decisions of 25 October 2026
+- PUB-06 Contact, enquiry and demo request
+- styles.test.ts
+- hotel-intake-mask.rules.ts
+- site-htaccess.test.ts
+- Test deployment — app.ampmverse.com and site.ampmverse.com (throwaway test box)
+- Hotel booking inquiry — enriched intake
+- sheet.tsx
+- document-versions.spec.ts
+- SpikeModule
 - live-region.web.ts
+- hotel-form-audit-image.ts
+- PrismaSessionRepository
+- saved-hotels-staff.e2e-spec.ts
 - Deploy runbook (feature 6.6, D-053)
-- Incident response (feature 6.8, D-056)
+- plan-module-picker.tsx
+- service-agreements.e2e-spec.ts
+- Sprint 4 feature brief — Module A admin surface
 - uptime-check.sh
+- booking-milestones.e2e-spec.ts
+- i18n/index.ts
+- hotel-references.e2e-spec.ts
+- citations.test.ts
+- auth-token.service.spec.ts
+- MediaIntakePurgeService
+- expo@~58.0.26
+- expo-blur@~58.0.6
+- expo-device@~58.0.5
+- expo-font
+- expo-glass-effect@~58.0.5
+- @expo-google-fonts/rozha-one
+- expo-router@~58.0.32
+- expo-splash-screen
+- expo-sqlite
+- expo-status-bar
+- expo-symbols@~58.0.5
+- expo-video@~58.0.14
+- nativewind@catalog:
+- react@catalog:
+- react-dom@catalog:
+- react-native@0.88.1
+- react-native-gesture-handler@~3.3.0
+- react-native-qrcode-svg
+- react-native-reanimated@4.7.1
+- react-native-safe-area-context@~5.11.1
+- react-native-svg@15.16.0
+- react-native-worklets@0.13.0
 
 ## God Nodes (most connected - your core abstractions)
 1. `Stack()` - 946 edges
-2. `Text()` - 817 edges
+2. `Text()` - 818 edges
 3. `Principal` - 630 edges
 4. `PrismaService` - 500 edges
 5. `Button` - 481 edges
-6. `@nestjs/common` - 425 edges
-7. `Row()` - 425 edges
+6. `@nestjs/common` - 426 edges
+7. `Row()` - 424 edges
 8. `cn()` - 404 edges
 9. `useApiClient()` - 401 edges
 10. `Card` - 317 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Rule 4 — Show Clear Statuses (pending, in progress, awaiting approval, confirmed, completed)` --semantically_similar_to--> `Statuses and Workflow Rules (lead, subscription, hotel enquiry, wedding project, approval, task, room allocation, function readiness, incident, wedding closure)`  [INFERRED] [semantically similar]
+  reference_docs/AMPM Website & App —  Business Explanation for Developer.pdf → graphify-out/converted/AMPM_Developer_Technical_Specification_v1_4babf6ee.md
 - `Client Portal Navigation (Home, My Wedding, Approvals, More)` --semantically_similar_to--> `Client Portal — Engaged Wedding Client Screens (dashboard, overview and decision-maker contacts, functions, client-facing budget, vendor options, design studio, invitations/save-the-dates, RSVP progress, menus, documents and notifications)`  [INFERRED] [semantically similar]
   reference_docs/AMPM_Client_Portal_Visual_Flowchart.pdf → graphify-out/converted/AMPM_Developer_Technical_Specification_v1_4babf6ee.md
 - `Developer Acceptance Checklist (first-release scenarios that must pass before approval)` --semantically_similar_to--> `Acceptance Test Scenarios (15 scenarios: enquiry capture, subscription scope, demo isolation, pricing freshness, private negotiation notes, project permissions, independent functions, vendor shortlist size, version-locked approvals, de-duplicated RSVP, attendance impacts, URL/API/file access control, readiness exceptions, incidents, closure checks)`  [INFERRED] [semantically similar]
@@ -589,8 +653,6 @@
   reference_docs/Why AMPM App.pdf → graphify-out/converted/AMPM_Developer_Technical_Specification_v1_4babf6ee.md
 - `AMPM as a Private, Paid, Client-Based Platform` --semantically_similar_to--> `Product Definition — connected wedding-planning and management platform from enquiry and paid hotel discovery through consultancy, planning, guest management, execution and closure (not merely a public hotel or vendor directory)`  [INFERRED] [semantically similar]
   reference_docs/Why AMPM App.pdf → graphify-out/converted/AMPM_Developer_Technical_Specification_v1_4babf6ee.md
-- `Rule 4 — Show Clear Statuses (pending, in progress, awaiting approval, confirmed, completed)` --semantically_similar_to--> `Statuses and Workflow Rules (lead, subscription, hotel enquiry, wedding project, approval, task, room allocation, function readiness, incident, wedding closure)`  [INFERRED] [semantically similar]
-  reference_docs/AMPM Website & App —  Business Explanation for Developer.pdf → graphify-out/converted/AMPM_Developer_Technical_Specification_v1_4babf6ee.md
 
 ## Import Cycles
 - None detected.
@@ -633,23 +695,23 @@
 - **Contract-first feature build flow (schema -> policy -> Prisma -> hook -> UI -> tests)** — docs_contributing_zod_schemas, docs_contributing_permission_row, docs_contributing_prisma_model, docs_contributing_tanstack_hook, docs_contributing_ui_screen, docs_contributing_tests [INFERRED 0.90]
 - **Bootstrap plan phases 1-6 (D-017 to D-023, each ending pnpm check green)** — docs_engineering_standards_step1_skeleton, docs_engineering_standards_step2_styling, docs_engineering_standards_step3_quality, docs_engineering_standards_step4_ui, docs_engineering_standards_step5_domain_api, docs_engineering_standards_step6_handover [INFERRED 0.95]
 
-## Communities (568 total, 72 thin omitted)
+## Communities (629 total, 104 thin omitted)
 
 ### Community 0 - "@nestjs/common"
-Cohesion: 0.02
-Nodes (160): EventBus, AssistanceRequestsController, AssistanceRequestsService, EnquiriesClientController, EnquiriesClientService, build(), makeRow(), request (+152 more)
+Cohesion: 0.01
+Nodes (187): LIVE, recordScope, defineEvent(), EventBus, EventHandler, userJoined, AssistanceRequestsController, AssistanceRequestsService (+179 more)
 
 ### Community 1 - "open-decisions.md"
-Cohesion: 0.02
-Nodes (139): Fifteen acceptance test scenarios, AM-1: 'a link' - one link for the whole wedding or a private link per household, AM-12: invitations are design work (Phase 2) and distribution work (Phase 3), AM-14: 'a paid business asset' could hint at licensing to other planners, AM-2: a function's venue may be outside the hotel database and a wedding may use more than one hotel, AM-3: function readiness versus a function's own status, AM-4: 'material changes' has no definition, AM-5: room category capacity - number of rooms or people per room (now two fields) (+131 more)
+Cohesion: 0.03
+Nodes (103): Fifteen acceptance test scenarios, AM-12: invitations are design work (Phase 2) and distribution work (Phase 3), AM-14: 'a paid business asset' could hint at licensing to other planners, AM-2: a function's venue may be outside the hotel database and a wedding may use more than one hotel, AM-3: function readiness versus a function's own status, AM-5: room category capacity - number of rooms or people per room (now two fields), AM-6: 'Database' under More read as the hotel database, AM-8: 'three distinct environments' - three hosted systems or three experiences of one (+95 more)
 
 ### Community 2 - "audit-log.repository.ts"
-Cohesion: 0.10
-Nodes (21): AuditLogController, AuditEventRecord, AuditEventRow, AuditLogRepository, AuditProjectScope, buildWhere(), PrismaAuditLogRepository, repoWith() (+13 more)
+Cohesion: 0.08
+Nodes (24): AuditLogController, AuditLogModule, AuditEventRecord, AuditEventRow, AuditLogRepository, AuditProjectScope, buildWhere(), PrismaAuditLogRepository (+16 more)
 
 ### Community 3 - "AMPM's Answers and Business Rules"
-Cohesion: 0.09
-Nodes (57): Decisions AMPM Must Confirm Before Implementation (commercial plans, service catalogue, approvals, financial visibility, hotel data governance, guest communications, identity documents, languages/currency, technology ownership, launch scope), Technical and Non-Functional Requirements (responsive desktop/tablet/mobile; shared backend with separate experiences; secure role-based project-scoped auth; server-side validation; encryption; private file storage; audit trail; backups; search/bulk operations; media optimisation; configurable commercial rules; duplicate-submission prevention; retention rules; documented integration boundaries), Decisions Still to Be Confirmed by AMPM (subscription price/duration/inclusions, cancellation and refund terms, hotel service fees, management fees and payment stages, release scope, roles and data-access rules), AMPM App — Compiled Questions & Answers (Q1-Q25 + hotel discovery demo requirements), EVA (AMPM team authority: maintains hotel data, approves operational exceptions, accesses guest counts), Hotel Discovery Demo Requirements (no independent registration; mobile + OTP login; max three locations with limited hotel info and street view; approximate pricing; optional 15-20 min Zoom call; AMPM-created account; INR 50,000 one-month fee; read-only after expiry; full modules only after confirming complete management), Q1 — iOS and Android apps with offline access and automatic sync on reconnect, Q2 — Subscription payment: AMPM creates the account or sends an invitation link; client enters basic wedding details; online card and UPI (+49 more)
+Cohesion: 0.13
+Nodes (41): Decisions AMPM Must Confirm Before Implementation (commercial plans, service catalogue, approvals, financial visibility, hotel data governance, guest communications, identity documents, languages/currency, technology ownership, launch scope), Table: audit_events (id, actor_id, action, entity_type/id, timestamp, metadata; important change history), Technical and Non-Functional Requirements (responsive desktop/tablet/mobile; shared backend with separate experiences; secure role-based project-scoped auth; server-side validation; encryption; private file storage; audit trail; backups; search/bulk operations; media optimisation; configurable commercial rules; duplicate-submission prevention; retention rules; documented integration boundaries), User Roles and Permissions (Super Admin, Sales/Relationship Manager, Hotel/Destination Team, Wedding Project Manager, Creative/Design Team, Vendor Coordinator, RSVP/Guest Team, Hospitality/Logistics Team, Finance/Accounts, Client/Family Decision-Maker, Guest), Access Control (role-based permissions, internal vs client data, activity history), Q1 — iOS and Android apps with offline access and automatic sync on reconnect, Q5 — Two authorised family representatives (one bride side, one groom side) using the same login credentials; families decide who manages the portal, Q7 — RSVP: separate bride/groom links or one common link (TBD); guests cannot see others or edit submissions; corrections via change request or RSVP caller; representatives view but cannot change the RSVP list; EVA's team sees guest counts (+33 more)
 
 ### Community 4 - "peerDependencies"
 Cohesion: 0.15
@@ -657,103 +719,103 @@ Nodes (13): expo@~58.0.26, expo-image@~58.0.18, react-native@0.88.1, react-nativ
 
 ### Community 5 - "hotel-form-fixtures.ts"
 Cohesion: 0.06
-Nodes (103): ChallengeClaim, ChallengeRow, build(), send(), build(), CUISINES, PEOPLE, Attach (+95 more)
+Nodes (91): hashDestination(), NewChallenge, build(), send(), build(), CUISINES, PEOPLE, Attach (+83 more)
 
-### Community 6 - "documents-service.ts"
+### Community 6 - "documents.service.ts"
+Cohesion: 0.04
+Nodes (55): infectedRefusal(), loggableDetail(), overCapRefusal(), uploadRefusal(), UploadRefusedError, inspectContent(), store(), DocumentWriteData (+47 more)
+
+### Community 7 - "hotel-documents.format.ts"
 Cohesion: 0.06
-Nodes (36): store(), DocumentWriteData, JPEG, PDF, PNG, REENCODED, store(), contentFixture() (+28 more)
-
-### Community 7 - "use-document-upload-form.ts"
-Cohesion: 0.09
-Nodes (33): byType(), hotelTypeOf(), row(), toHotelDocumentView(), toVersionView(), TYPE_ORDER, buildDocumentUpload(), DocumentUploadDraft (+25 more)
+Nodes (71): DocumentGroupsProps, DocumentActions(), DocumentRowProps, RowAction(), buildDocumentUpload(), DocumentUploadDraft, DocumentUploadErrors, draftForUpload() (+63 more)
 
 ### Community 8 - "ref_vitest"
 Cohesion: 0.01
-Nodes (131): BootstrapAdminInput, BootstrapAdminOutcome, bootstrapSuperAdminIn(), createInvitedStaff(), precheck(), openTcpHandles(), openTcpHandlesWhenSettled(), ServedFile (+123 more)
+Nodes (51): BASE, NOW, BOT, provision(), subscribe(), ENQUIRY, makeEnquiry(), SEED (+43 more)
 
 ### Community 9 - "redact_secrets_test.py"
-Cohesion: 0.07
-Nodes (35): find(), apply(), baseline_cases(), check_case(), check_head_stops_at_prose(), check_lines_kept_apart(), check_link_with_a_matching_record_is_replaced(), check_locks() (+27 more)
-
-### Community 10 - "_layout.tsx"
 Cohesion: 0.06
-Nodes (46): FONTS, RootLayout(), AppCrash(), AppStack(), Providers(), ROUTES, AppStack(), WEB_THEME (+38 more)
+Nodes (43): find(), main(), _open_lock(), self_test(), sweep(), apply(), baseline_cases(), check_case() (+35 more)
 
-### Community 11 - "SubscriptionView"
-Cohesion: 0.07
-Nodes (18): PortalController, PortalService, SubscriptionExtensionService, SubscriptionStatusService, SubscriptionsController, toSubscriptionView(), DevCompletePaymentRequest, DevCompletePaymentResponse (+10 more)
+### Community 10 - "chat-composer.tsx"
+Cohesion: 0.23
+Nodes (15): ChatComposerProps, ComposerStory(), stories, bubbleMetaStyles, bubbleRowStyles, BubbleStyleProps, bubbleStyles, composerFieldStyles (+7 more)
+
+### Community 11 - "The Questions Still Open, Short Version (R1 to R19)"
+Cohesion: 0.05
+Nodes (68): decision-log.md, Milestone schedule and cost estimate, Part A7: The questions still open, Part A8: Short version, Part B0: decision-log.md, Identifier family R1 to R19 (open after the 25 October answers), Decisions AMPM must confirm (specification §13), GP-31: secure authentication not specified (client sign-in, staff second factor, password reset) (+60 more)
 
 ### Community 12 - "hotel-form-enrolment.service.ts"
 Cohesion: 0.03
-Nodes (64): HotelFormChallengesRepository, FormClient, HotelFormCodeVerifier, EnrolInput, HOTEL_FORM_PERSON_ENTITY, HotelFormEnrolment, OpenRequest, HotelFormGate (+56 more)
+Nodes (96): generateOneTimeCode(), hashOneTimeCode(), ONE_TIME_CODE_TTL_MS, oneTimeCodeMatches(), KEY, OTHER_KEY, ChallengeClaim, ChallengeRow (+88 more)
 
 ### Community 13 - "AMPM Developer Technical Specification v1.0 (20 October 2026)"
 Cohesion: 0.09
-Nodes (37): AMPM Developer Technical Specification v1.0 (20 October 2026), Acceptance Test Scenarios (15 scenarios: enquiry capture, subscription scope, demo isolation, pricing freshness, private negotiation notes, project permissions, independent functions, vendor shortlist size, version-locked approvals, de-duplicated RSVP, attendance impacts, URL/API/file access control, readiness exceptions, incidents, closure checks), AMPM Team Workspace (leads, hotels, projects, vendors, budgets, guests, approvals, execution; role-based and project-scoped access), Client Portal (hotel discovery for subscribers; wedding workspace for engaged clients; access depends on subscription, service agreement and project permissions), Client Portal — Engaged Wedding Client Screens (dashboard, overview and decision-maker contacts, functions, client-facing budget, vendor options, design studio, invitations/save-the-dates, RSVP progress, menus, documents and notifications), Deliverables Expected from the Development Team (wireframes, user-flow diagrams, ER diagram and schema/migrations, field matrix, role/permission matrix, architecture and integration plan, milestone schedule and cost, test cases, deployment/backup/handover documentation), Field Specification Pattern (name, type/validation, who edits, client/internal visibility, requiredness by stage, automation and report impact; example fields incl. hotel verification date, vendor decision, approval decision, identity document), Four Connected Experiences with Access Rules (public website, client portal, AMPM team workspace, guest RSVP portal) (+29 more)
+Nodes (35): AMPM Developer Technical Specification v1.0 (20 October 2026), Acceptance Test Scenarios (15 scenarios: enquiry capture, subscription scope, demo isolation, pricing freshness, private negotiation notes, project permissions, independent functions, vendor shortlist size, version-locked approvals, de-duplicated RSVP, attendance impacts, URL/API/file access control, readiness exceptions, incidents, closure checks), AMPM Team Workspace (leads, hotels, projects, vendors, budgets, guests, approvals, execution; role-based and project-scoped access), Client Portal (hotel discovery for subscribers; wedding workspace for engaged clients; access depends on subscription, service agreement and project permissions), Client Portal — Engaged Wedding Client Screens (dashboard, overview and decision-maker contacts, functions, client-facing budget, vendor options, design studio, invitations/save-the-dates, RSVP progress, menus, documents and notifications), Deliverables Expected from the Development Team (wireframes, user-flow diagrams, ER diagram and schema/migrations, field matrix, role/permission matrix, architecture and integration plan, milestone schedule and cost, test cases, deployment/backup/handover documentation), Field Specification Pattern (name, type/validation, who edits, client/internal visibility, requiredness by stage, automation and report impact; example fields incl. hotel verification date, vendor decision, approval decision, identity document), Four Connected Experiences with Access Rules (public website, client portal, AMPM team workspace, guest RSVP portal) (+27 more)
 
 ### Community 14 - "session.service.spec.ts"
-Cohesion: 0.04
-Nodes (23): ConfigRecord, ConfigRepository, PrismaConfigRepository, build(), FakeAudit, FakeConfigRepository, AuditInput, NewSession (+15 more)
+Cohesion: 0.05
+Nodes (22): ConfigModule, ConfigRecord, ConfigRepository, PrismaConfigRepository, build(), FakeAudit, FakeConfigRepository, AuditInput (+14 more)
 
-### Community 15 - "documents.service.ts"
+### Community 15 - "hotel-documents.service.ts"
 Cohesion: 0.04
-Nodes (44): AccessLinkRow, afterCursor(), ALWAYS, DocumentAdminRow, DocumentsAdminRepository, escapeLike(), LINK_SELECT, listFilters() (+36 more)
+Nodes (48): DocumentVersionsService, OwnedDocument, replacedSince(), OWNER, V1, V2, versionsService(), DOCUMENT_SELECT (+40 more)
 
 ### Community 16 - "Decision Brief Open Areas"
 Cohesion: 0.06
 Nodes (33): Screen prefixes PUB, AUTH, DM, CP, TW, GR, Demo reached by mobile OTP, Four experiences in one system, Guest identity documents, never Aadhaar, Margin model with separate internal cost, Offline wedding-day operations, Private RSVP link per household, Q1 - Website or native app, and is offline use required (+25 more)
 
-### Community 17 - "The Questions Still Open, Short Version (R1 to R19)"
-Cohesion: 0.02
-Nodes (153): applied(), decision-log.md, decision-register.md, Filling in the file, Hotel import — the spreadsheet templates and how they load, How it loads, Rates: how a row finds its card and item, Rooms and venues: how a row finds its room or venue (+145 more)
+### Community 17 - "Part B: developer drafts"
+Cohesion: 0.05
+Nodes (63): decision-register.md, Acceptance-criterion test cases (AC-nn.m), AMPM (client), AMPM's answers of 25 October 2026 (reference_docs/answers/), AMPM Dashboard.base, AMPM Platform Design Package, Architecture (architecture.md), Assumption prefixes A, P, T, U, W, V (+55 more)
 
 ### Community 18 - "service-agreements.service.ts"
-Cohesion: 0.02
-Nodes (68): clientAccountExists(), LIVE, recordScope, ScopedRecord, EnquiryLookupModule, actorOf(), AgreementSignedCopyService, ownerOf() (+60 more)
+Cohesion: 0.03
+Nodes (67): Access, clientAccountExists(), EnquiryLookupModule, EnquiryLookupService, actorOf(), AgreementSignedCopyService, ownerOf(), AGREEMENT_TRANSITIONS (+59 more)
 
 ### Community 19 - "contributors.format.ts"
-Cohesion: 0.07
-Nodes (59): downloadCsv(), downloadFile(), checkCorrection(), ContributorCorrectSheet(), ContributorCorrectSheetProps, CorrectionFields(), FieldsProps, useCorrection() (+51 more)
+Cohesion: 0.08
+Nodes (47): downloadCsv(), downloadFile(), checkCorrection(), ContributorCorrectSheet(), ContributorCorrectSheetProps, CorrectionFields(), FieldsProps, useCorrection() (+39 more)
 
 ### Community 20 - "Specification Amendments and Rules"
 Cohesion: 0.09
 Nodes (24): Added requirement: configurable settings for subscription price and duration, demo limits, categories, thresholds and approval rules, Added requirement: tracked request statuses submitted, under review, accepted, rejected, implemented, closed, Decision Q21: change requests submitted, reviewed, accepted or rejected, implemented, closed; new version on a change to an approved item, Decision Q25: material-change thresholds configurable; values and approval rules to be defined by AMPM, AM-4 Material changes undefined, BIZ: AMPM Website and App Business Explanation for Developer, CF-7 Roles: proposal or decision, GP-10 Saved hotels, favourites and compare have no entity (+16 more)
 
 ### Community 21 - "Specification Data Model and Phases"
-Cohesion: 0.14
-Nodes (39): Function Readiness Status (not started, in progress, blocked, ready, live, completed; requires the checklist or a documented authorised exception), Module: Administration (user, role, permission, notification, audit event, configuration -> secure configurable operation), Module: Budget / Finance (budget category/line, quote, contract, invoice, payment, cost entry -> estimate, approval, actuals, variance), Module: Creative / Approvals (design brief, version, comment, approval, change request -> versioned creative decisions), Module: Food / Entertainment / Production (menu version, artist booking, technical rider, production item, readiness check -> function readiness), Module: Functions (function, schedule, checklist, venue, run-of-show -> function-level plans connected to the wedding), Module Inventory (14 modules with core records and outcomes), Module: Invitations / RSVP (invitation, recipient, guest, family group, response, attendance -> invitation-to-attendance workflow) (+31 more)
+Cohesion: 0.11
+Nodes (52): Function Readiness Status (not started, in progress, blocked, ready, live, completed; requires the checklist or a documented authorised exception), Module: Administration (user, role, permission, notification, audit event, configuration -> secure configurable operation), Module: Budget / Finance (budget category/line, quote, contract, invoice, payment, cost entry -> estimate, approval, actuals, variance), Module: Creative / Approvals (design brief, version, comment, approval, change request -> versioned creative decisions), Module: CRM / Subscriptions (lead, contact, account, subscription, payment, service agreement -> lead conversion and access control), Module: Food / Entertainment / Production (menu version, artist booking, technical rider, production item, readiness check -> function readiness), Module: Functions (function, schedule, checklist, venue, run-of-show -> function-level plans connected to the wedding), Module: Hotel Consultancy (availability enquiry, response, negotiation, site visit, proposal, booking milestone -> traceable hotel assistance) (+44 more)
 
 ### Community 22 - "web/package.json"
 Cohesion: 0.06
 Nodes (47): dependencies, @ampm/api-client@workspace:*, @ampm/core@workspace:*, @ampm/ui@workspace:*, @ampm/web-forms@workspace:*, next@16.4.6, react@catalog:, react-dom@catalog: (+39 more)
 
-### Community 23 - "HotelFormSectionKey"
-Cohesion: 0.04
-Nodes (104): RateChip, DemoStage, Chip(), ChipProps, ANSWERS_HEADING_ID, answersSectionId(), AnswersSummaryProps, EditLink() (+96 more)
+### Community 23 - "createMemoryLogger"
+Cohesion: 0.06
+Nodes (40): sendSms(), GatewaySmsAdapter, SmsTransport, AdapterLogger, ConsoleNotificationAdapter, DeliveryRefusedError, NotificationAdapter, NotificationDelivery (+32 more)
 
-### Community 24 - "RateCardView"
-Cohesion: 0.05
-Nodes (26): HotelRateCardLifecycleController, COPY_CARD_SELECT, COPY_ITEM_SELECT, HotelRateCardLifecycleRepository, HotelRateCardLifecycleService, cardParam, hotelParam, itemParam (+18 more)
+### Community 24 - "requirements-audit.md"
+Cohesion: 0.08
+Nodes (31): Assumptions register (§0), auth tokens, AMPM Business Rules (BIZ), cms pages, Amazon Cognito identity service (T-6, D-022, Mumbai), Module entitlement resolution (GP-1), users.identity_subject column (Cognito sub), Module A — Identity, access & administration (+23 more)
 
 ### Community 25 - "Subscription and Customer Journey"
-Cohesion: 0.11
-Nodes (30): Enquiry Form (name, contact, contact preference, tentative dates/destination, guest estimate, source/consent -> lead record in CRM), Module: CRM / Subscriptions (lead, contact, account, subscription, payment, service agreement -> lead conversion and access control), Table: client_accounts (id, primary_contact_id, status; subscriptions, service agreements, projects), Table: leads (id, source, status, contact, requirements, owner_user_id; can convert to client account), Table: service_agreements (id, account_id, service_type, scope, fee, terms_version, status; determines service access), Table: subscriptions (id, account_id, plan_id, status, starts_at, ends_at; controls hotel-discovery entitlement), CLIENTS tab — leads, profiles, follow-ups (enquiry/lead -> consultation -> questionnaire), Client Enquiry (Step 1: Instagram, ads, referrals, website; record contact, requirements, source) (+22 more)
+Cohesion: 0.16
+Nodes (22): Hotel-Discovery Subscription (Step 3), Hotel Discovery Demo Requirements (no independent registration; mobile + OTP login; max three locations with limited hotel info and street view; approximate pricing; optional 15-20 min Zoom call; AMPM-created account; INR 50,000 one-month fee; read-only after expiry; full modules only after confirming complete management), Q13 — Sign in with mobile number + OTP; no unrestricted self-registration; AMPM creates the account or sends an invitation link; demo access process to be confirmed, Client Journey: Enquiry to Wedding Management (Stages 1-4), Stage 1 — Enquiry and Demo (website enquiry; AMPM authorises demo; mobile + OTP; limited hotel info and sample pricing; optional 15-20 min Zoom call), Stage 2 — Account Creation and Subscription (AMPM creates account or invitation; basic wedding details; pay fee; activation after payment; AMPM can create accounts, send invitations, manage demo access, activate/suspend subscriptions), Stage 3 — Hotel Discovery Subscription (explore, compare, save favourites, submit enquiries; excludes complete planning and vendor selection), Stage 4 — Appointment of AMPM for the Wedding (mutual confirmation; fee determined separately; agreement recorded; project created; client and team modules activated) (+14 more)
 
 ### Community 26 - "hotel-import.hotels.ts"
 Cohesion: 0.03
-Nodes (70): ChildImportGrants, childImportGrantsOf(), ChildKindRules, ROOM_KIND, VENUE_KIND, atColumnScale(), changesOf(), ChildCreate (+62 more)
+Nodes (80): childImportGrantsOf(), rateImportGrantsOf(), ChildKindRules, ChildRowPlan, ChildRowsImporter, matchOf(), recheck(), reportOf() (+72 more)
 
 ### Community 27 - "renderWithApi"
-Cohesion: 0.05
-Nodes (75): RequestReviewRoute(), staffMeFixture(), BodyProps, HOTEL, panelFetch(), renderPanel(), Roles, Seen (+67 more)
+Cohesion: 0.04
+Nodes (71): RequestReviewRoute(), HOTEL, panelFetch(), renderPanel(), Roles, Seen, Api, LIVE (+63 more)
 
 ### Community 28 - "use-hotel-form-flow.ts"
-Cohesion: 0.05
-Nodes (107): codeStep, RESEND_WAIT_CAP_MS, resendDeadline(), designationOf(), DetailsErrors, detailsErrorsOf(), DetailsFields, DetailsFormProps (+99 more)
+Cohesion: 0.03
+Nodes (146): HotelFormMe, CodeFormProps, codeStep, RESEND_WAIT_CAP_MS, resendDeadline(), spokenMobile(), designationOf(), DetailsErrors (+138 more)
 
 ### Community 29 - "stories/index.ts"
 Cohesion: 0.04
-Nodes (75): sheet(), input(), video(), TEAM, EXAMPLES, stories, Demo(), DemoProps (+67 more)
+Nodes (77): input(), stories, EXAMPLES, stories, Demo(), DemoProps, stories, Interactive() (+69 more)
 
 ### Community 30 - "PNPM Workspace Catalog"
 Cohesion: 0.05
@@ -765,11 +827,11 @@ Nodes (13): services, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, env, image,
 
 ### Community 32 - "hotel-form.controller.ts"
 Cohesion: 0.06
-Nodes (40): UploadOwnedRequest, callerIp(), clientOf(), HotelFormController, HotelFormMe, HOTEL_FORM_CODES, HOTEL_FORM_CORRECTIONS, HOTEL_FORM_DRAFT_READS (+32 more)
+Nodes (37): UploadOwnedRequest, callerIp(), clientOf(), HotelFormController, HOTEL_FORM_CODES, HOTEL_FORM_CORRECTIONS, HOTEL_FORM_DRAFT_READS, HOTEL_FORM_FILES (+29 more)
 
 ### Community 33 - "session.ts"
 Cohesion: 0.03
-Nodes (68): CREATIVE, DEMO_CLIENT, FetchFn, Instance, mockPush, mockReplace, mockTrials, mockWindow (+60 more)
+Nodes (86): expo-secure-store@~58.0.3, FONTS, RootLayout(), CREATIVE, DEMO_CLIENT, FetchFn, Instance, mockPush (+78 more)
 
 ### Community 34 - "Tokens Package Manifest"
 Cohesion: 0.07
@@ -781,11 +843,11 @@ Nodes (7): How it works, If pushes stop, In the app, Push notifications (D-245, 
 
 ### Community 36 - "AppError"
 Cohesion: 0.03
-Nodes (92): alreadySubmittedRefusal(), OverviewScreenProps, typeRooms(), ContactFields, HeldSection, HeldSectionDeps, HeldView, NEEDS_PERSON (+84 more)
+Nodes (71): OverviewScreenProps, typeRooms(), CONTACT_MODEL, HeldSection, HeldSectionDeps, HeldView, NEEDS_PERSON, NONE_TOUCHED (+63 more)
 
-### Community 37 - "hotels/hotel-import.rates.ts"
-Cohesion: 0.05
-Nodes (72): RateImportGrants, rateImportGrantsOf(), ChildHotel, ImportRow, PlanMatch, StoredRow, ImportJobRef, KindImporter (+64 more)
+### Community 37 - "hotel-import.rates-plan.ts"
+Cohesion: 0.10
+Nodes (44): RateImportGrants, ChildHotel, FieldError, inNewCard(), inStoredCard(), isItem(), itemKeyOf(), keyOf() (+36 more)
 
 ### Community 38 - "API Client Package Manifest"
 Cohesion: 0.07
@@ -796,76 +858,76 @@ Cohesion: 0.11
 Nodes (22): Added requirement: public website limited to company information, enquiries, demo requests, contact, login and invitation entry points, with no staff editing, AMPM App Compiled Questions and Answers (PDF, 25 Oct 2026), AMPM Management Final App Decision Brief and Developer Requirements (PDF, 25 Oct 2026), AMPM Platform Decision Log (25 Oct 2026), data-model.md, Decision Q12: no website editing in the app, Decision Q18: a wedding can involve multiple hotels and venues, Decision Q19: room blocks by hotel, category and dates; team-managed allocation; room-wise and person-wise counts (+14 more)
 
 ### Community 40 - "schemas/hotel-import.ts"
-Cohesion: 0.08
-Nodes (49): result(), HOTEL_IMPORT_MAX_RUPEES, HOTEL_IMPORT_BOOLEAN_COLUMNS, HOTEL_IMPORT_COLUMNS, HOTEL_IMPORT_LIST_COLUMNS, HOTEL_IMPORT_NUMBER_COLUMNS, HOTEL_IMPORT_PREVIEW_TTL_HOURS, HOTEL_IMPORT_REQUIRED_COLUMNS (+41 more)
+Cohesion: 0.07
+Nodes (56): ROOM_COMPARED, ROOM_KIND, VENUE_COMPARED, VENUE_KIND, venueCreate(), HOTEL_IMPORT_MAX_RUPEES, HOTEL_AREA_PAIRS, HOTEL_IMPORT_COMPARED_FIELDS (+48 more)
 
 ### Community 41 - "policy/src/index.ts"
 Cohesion: 0.05
-Nodes (85): assertAssignable(), assignableCapabilityViews(), capabilityViewsForKeys(), capabilityViewsForRole(), toCapabilityView(), PermissionRequirement, EXTENDABLE, moves() (+77 more)
+Nodes (89): ScopedRecord, report(), FetchOptions, D. The policy and core packages (11 findings; the reviewer ran the generator and probed the engine), canSuspendClientAccount(), SUSPEND_CLIENT_ACCOUNT_GUARD, SUSPEND_CLIENT_ACCOUNT_ROLES, assignableCapabilities() (+81 more)
 
-### Community 42 - "api-client/src/index.ts"
-Cohesion: 0.03
-Nodes (158): useStaffUserActions(), MediaThumbProps, MediaThumbSize, SIZE_CLASS, useOwnerOptions(), DEVICE_IDS, DEVICE_IDS, G. Scope against the plan, the briefs, the decision records and the 27 October lists (+150 more)
+### Community 42 - "core/src/index.ts"
+Cohesion: 0.01
+Nodes (394): ForgotPasswordRoute(), useSolePendingSubscription(), Confirm, StaffUserActions(), StaffUserConfirmSheets(), StatusAction(), useStaffUserActions(), StaffUserRoles() (+386 more)
 
 ### Community 43 - "Decisions — Native Apps, Offline & Hosting"
 Cohesion: 0.08
 Nodes (29): A-1 - native apps + offline from launch, browser portals, tablets, A-13 - client OTP, staff password + TOTP, Cognito identity, A-14 - hosted on AMPM VPS (Hostinger KVM 4, Mumbai), data in India, P-6 - mobile OTP for clients; staff method TBD, T-1 - one codebase native apps + browser client build + tablet layouts, T-11 - offline-first native apps with sync & conflict detection, T-13 - pgBackRest backup & restore regime, measured RPO/RTO, T-2 - Hostinger KVM 4 Mumbai, S3 buckets, Cognito (+21 more)
 
-### Community 44 - "crm.module.ts"
-Cohesion: 0.01
-Nodes (155): ClientUserService, ProvisionInvitedClientInput, DemoUserService, local(), DEFAULT_CONTACT_RELATION, AccountContactsService, assertInvitable(), INVITABLE_STATUSES (+147 more)
+### Community 44 - ".record"
+Cohesion: 0.02
+Nodes (114): AccountLogin, findAccountActiveLogins(), isInScope(), ampm(), entitlements(), DEFAULT_CONTACT_RELATION, AccountContactsService, assertInvitable() (+106 more)
 
 ### Community 45 - "Principal"
 Cohesion: 0.02
-Nodes (130): RATE_LIMIT, RateLimit(), RateLimitExempt(), CLIENT_READS, CLIENT_WRITES, HOTEL_DUPLICATE_HINTS, HOTEL_FORM_BULK, HOTEL_FORM_LINKS (+122 more)
+Nodes (81): ZodBody(), ZodParams(), ClientLoginsController, projectParam, projectUserParam, idParam, PermissionSetsController, roleParam (+73 more)
 
 ### Community 46 - "Policy Package Manifest"
 Cohesion: 0.09
 Nodes (27): dependencies, @ampm/core@workspace:*, description, devDependencies, @ampm/config@workspace:*, tsup@catalog:, @types/node@catalog:, typescript@catalog: (+19 more)
 
 ### Community 47 - "staff-hotel-fixtures.ts"
-Cohesion: 0.05
-Nodes (86): HT, preview(), CHANGED, HT, lakeHotel(), HT, CHANGED_SINCE_PREVIEW, PreviewJob (+78 more)
+Cohesion: 0.04
+Nodes (105): HT, preview(), CHANGED, HT, lakeHotel(), HT, CHANGED_SINCE_PREVIEW, noCards (+97 more)
 
 ### Community 48 - "Brief section 1: getting in and paying"
 Cohesion: 0.23
 Nodes (11): Added requirement: client completes basic wedding details before paying, Decision Q2: AMPM creates or invites the account; client enters basic wedding details and pays online by card or UPI, Open: payment gateway provider and transaction-handling requirements, CF-1 Three environments vs four experiences, GP-2 Trial mechanics, GP-4 One-time vs recurring subscription, Q2 Payment mode for Phase 1, Q3 Subscription shape (+3 more)
 
-### Community 49 - "proposal-comments.service.ts"
-Cohesion: 0.10
-Nodes (15): CommentsModule, COMMENT_SELECT, CommentCreate, CommentPageQuery, CommentRow, CommentsRepository, CommentSubject, OPEN_STATUSES (+7 more)
+### Community 49 - "proposals.service.ts"
+Cohesion: 0.03
+Nodes (79): deriveMargin(), moneyToDecimalString(), paise(), toClientMoney(), toInternalMoney(), DomainEvent, CommentsModule, COMMENT_SELECT (+71 more)
 
 ### Community 50 - "VPS Setup & Runbooks"
 Cohesion: 0.12
 Nodes (28): apps/api (NestJS API), Modular monolith (one API, one worker), NestJS API - changed from Hono+Drizzle, T-12 service-level targets, Hosting: AMPM dedicated VPS (R13 locked as G2), api container (NestJS, REST + WebSocket), Caddy (TLS, HSTS, rate limits, static site), Cognito (Mumbai) identity (+20 more)
 
 ### Community 51 - "Engineering Standards — Apps & Frontend"
-Cohesion: 0.09
-Nodes (24): apps/mobile (Expo app), apps/web (Next.js app), AMPM Engineering Standards, Expo + Expo Router (mobile apps), i18next, Managed identity service (Cognito in Mumbai), Next.js App Router (public website), 2.6 Offline in the team app (SQLite, change queue, conflict log) (+16 more)
+Cohesion: 0.10
+Nodes (23): apps/mobile (Expo app), apps/web (Next.js app), AMPM Engineering Standards, Expo + Expo Router (mobile apps), i18next, Next.js App Router (public website), 2.6 Offline in the team app (SQLite, change queue, conflict log), Prisma ORM - changed from Drizzle (+15 more)
 
 ### Community 52 - "ref_react_native"
 Cohesion: 0.06
-Nodes (37): FILL, INK, variantNames, DISPLAY_NONE, KINDS, RECIPE, TextActionProps, COLUMNS (+29 more)
+Nodes (47): colors, FILL, INK, variantNames, DISPLAY_NONE, KINDS, RECIPE, Harness() (+39 more)
 
 ### Community 53 - "HotelRatesRepository"
-Cohesion: 0.06
-Nodes (33): HotelFreshnessService, decimalToMoney(), Client, HotelRatesRepository, RATE_CARD_SELECT, RATE_ITEM_SELECT, RateCardRow, RateItemRow (+25 more)
+Cohesion: 0.02
+Nodes (70): HotelClientPreviewController, hotelParam, HotelClientPreviewRepository, HotelClientPreviewService, HotelFreshnessService, COPY_CARD_SELECT, COPY_ITEM_SELECT, HotelRateCardLifecycleRepository (+62 more)
 
 ### Community 54 - "refusals.ts"
-Cohesion: 0.07
-Nodes (42): docProps(), excelLike(), powerPointLike(), Expected, FOLDER, retype(), action(), slide() (+34 more)
+Cohesion: 0.06
+Nodes (47): BIG, SMALL, docProps(), excelLike(), powerPointLike(), Expected, FOLDER, retype() (+39 more)
 
 ### Community 55 - "Team App Flowchart and Operations"
-Cohesion: 0.13
-Nodes (26): Business Journey (lead -> controlled demo -> subscription after payment -> destination/hotel discovery -> optional consultancy -> scope/fees/agreement and wedding project -> parallel planning -> 5-10 vendor options per category -> execution, departures, closure), Module: Closure (departure record, lost-and-found item, vendor completion, final account -> formal closeout), Module: Tasks / Risk (task, dependency, staff assignment, incident, resolution -> operational accountability), Notifications and Automation (payment activates only the purchased entitlement; stale pricing flagged after configurable age; approval notifications; material-change flags on budgets/contracts/tasks/run-of-show; RSVP changes recalculate attendance; logistics alerts; dashboard exceptions; incident escalation; notification log), Table: tasks / incidents (id, project_id, owner, due_at/severity, status, outcome; accountability and response), Table: travel_segments / transfers (id, guest/group_id, mode, pickup, destination, time, status; feeds transport planning), AMPM Team App — Level 1 Visual Flowchart, Access Control (role-based permissions, internal vs client data, activity history) (+18 more)
+Cohesion: 0.14
+Nodes (25): Business Journey (lead -> controlled demo -> subscription after payment -> destination/hotel discovery -> optional consultancy -> scope/fees/agreement and wedding project -> parallel planning -> 5-10 vendor options per category -> execution, departures, closure), Enquiry Form (name, contact, contact preference, tentative dates/destination, guest estimate, source/consent -> lead record in CRM), Module: Closure (departure record, lost-and-found item, vendor completion, final account -> formal closeout), Table: leads (id, source, status, contact, requirements, owner_user_id; can convert to client account), AMPM Team App — Level 1 Visual Flowchart, CLIENTS tab — leads, profiles, follow-ups (enquiry/lead -> consultation -> questionnaire), Connected Throughout (tasks & alerts, approvals & documents, budget & reporting), Qualified Client -> Create Wedding Record (unique Wedding ID + approved service scope) (+17 more)
 
 ### Community 56 - "formatDay"
 Cohesion: 0.02
-Nodes (222): FinanceRoute(), AccountDetailRoute(), SubscriptionDetailRoute(), AccountContactSheet(), AccountContactSheetProps, ContactIdentityFields(), ContactReachFields(), ContactTarget (+214 more)
+Nodes (188): AccountHeader(), AccountHeaderProps, HeaderActions(), AccountPaymentsProps, PaymentRow(), AccountSubscriptions(), AccountSubscriptionsProps, OpenSubscription() (+180 more)
 
-### Community 57 - "class-rows.golden.test.ts"
-Cohesion: 0.08
-Nodes (36): factsFor(), FOREIGN_PROJECT, ME, MEMBER_PROJECT, SideCondition, SOMEONE, ViewCondition, ALL_ACTIONS (+28 more)
+### Community 57 - "Logger"
+Cohesion: 0.06
+Nodes (13): BullMqJobDriver, JobLogger, makeDriver(), Registration, InlineJobDriver, JobLogger, Registration, POLICY (+5 more)
 
 ### Community 58 - "monday_sync.py"
 Cohesion: 0.07
@@ -876,12 +938,12 @@ Cohesion: 0.07
 Nodes (28): backgroundColor, backgroundImage, foregroundImage, monochromeImage, adaptiveIcon, package, predictiveBackGestureEnabled, reactCompiler (+20 more)
 
 ### Community 60 - "PlanAdminView"
-Cohesion: 0.11
-Nodes (11): PlanAdminController, PlanAdminService, ActionsProps, PlanDetailSheetProps, RetireConfirmProps, BodyProps, PlanAdminList, PlanAdminView (+3 more)
+Cohesion: 0.10
+Nodes (10): PlanAdminController, PlanAdminRepository, toRow(), PlanAdminService, ActionsProps, PlanDetailSheetProps, RetireConfirmProps, BodyProps (+2 more)
 
 ### Community 61 - "pdf-check.ts"
-Cohesion: 0.07
-Nodes (46): checkPdf(), decryptorOf(), ObjectStream, PdfScan, readObject(), refuseName(), scanNames(), openEncryption() (+38 more)
+Cohesion: 0.10
+Nodes (47): checkPdf(), decryptorOf(), ObjectStream, aes256FileKey(), aesDecrypt(), aesNoPadding(), CryptMethod, fileKey() (+39 more)
 
 ### Community 62 - "Core Package Manifest"
 Cohesion: 0.09
@@ -889,31 +951,31 @@ Nodes (26): dependencies, i18next@catalog:, zod@catalog:, description, devDepend
 
 ### Community 63 - "ref_react"
 Cohesion: 0.01
-Nodes (316): NoteEditorSheet(), NoteEditorSheetProps, SaveNoteButton(), useNoteDraft(), enquiryClientOptions(), NewEnquiryBody(), NewEnquirySheet(), EMPTY_DRAFT (+308 more)
+Nodes (345): CopyButton(), DevInviteLink(), DevInviteLinkProps, SERVES_INVITE_LINKS, useDevInviteLink(), EMPTY_DRAFT, InviteDraft, inviteErrorTitle() (+337 more)
 
 ### Community 64 - "Technology and Operations Decisions"
 Cohesion: 0.12
 Nodes (24): architecture.md, Decision Q11: email and WhatsApp required, SMS proposed, live chat on the home page, Decision Q13: mobile OTP sign-in for prospects, demo users and clients; no unrestricted self-registration, Decision Q14: hosting, backup frequency and recovery timelines still to be confirmed with the developer, Decision Q15: about 200 hotels and 20 concurrent weddings as the planning assumption, Decision Q16: Indian rupees, English, no GST invoices from the platform, Open: communication provider for WhatsApp and SMS, Open: initial capacity for staff, hotels, weddings and guests (+16 more)
 
-### Community 65 - "useCursorList"
-Cohesion: 0.07
-Nodes (40): CLIENT_SAVED_HOTELS_QUERY_KEY, clientSavedHotelsPath(), ClientSavedHotelsQuery, useClientSavedHotels(), CursorListOptions, CursorPage, useCursorList(), DOCUMENTS_ADMIN_QUERY_KEY (+32 more)
+### Community 65 - "reconciliation-screen.tsx"
+Cohesion: 0.08
+Nodes (54): ReconciliationRoute(), count(), isReconciliationStatus(), itemAmounts(), itemReference(), itemTitle(), itemTone(), itemWhen() (+46 more)
 
 ### Community 66 - "Shared Base TSConfig"
 Cohesion: 0.08
 Nodes (23): compilerOptions, declaration, declarationMap, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, isolatedModules, lib (+15 more)
 
-### Community 67 - "account-details-sheet.tsx"
-Cohesion: 0.09
-Nodes (40): blankToNull(), blankToUndefined(), buildContactCreate(), buildContactUpdate(), Built, changesOf(), ContactDraft, contactDraftOf() (+32 more)
+### Community 67 - "account-detail-screen.tsx"
+Cohesion: 0.05
+Nodes (76): AccountDetailRoute(), blankToNull(), blankToUndefined(), buildContactCreate(), buildContactUpdate(), Built, changesOf(), ContactDraft (+68 more)
 
 ### Community 68 - "XmlScanner"
 Cohesion: 0.07
-Nodes (23): forEachTag(), FORMULA_ELEMENTS, isDdeFormula(), isFormulaElement(), localName(), MAX_FORMULA_BYTES, PartRules, partScanner() (+15 more)
+Nodes (20): FORMULA_ELEMENTS, isDdeFormula(), isFormulaElement(), localName(), MAX_FORMULA_BYTES, PartRules, partScanner(), scanPart() (+12 more)
 
 ### Community 69 - "hotels-admin.repository.ts"
-Cohesion: 0.05
-Nodes (58): HOTEL_CATALOGUE_SELECT, ApplyOutcome, Client, IMPORT_DESTINATION_SELECT, IMPORT_RATE_CARD_SELECT, IMPORT_RATE_ITEM_SELECT, IMPORT_TARGET_SELECT, ImportDestinationRow (+50 more)
+Cohesion: 0.07
+Nodes (29): HOTEL_CATALOGUE_SELECT, ApplyOutcome, Client, IMPORT_DESTINATION_SELECT, IMPORT_RATE_CARD_SELECT, IMPORT_RATE_ITEM_SELECT, IMPORT_TARGET_SELECT, ImportDestinationRow (+21 more)
 
 ### Community 70 - "Platform, Subscription and Access Decisions"
 Cohesion: 0.13
@@ -921,23 +983,23 @@ Nodes (21): Added requirement: demo after mobile OTP with up to three locations 
 
 ### Community 71 - "hotel-form-submission.service.ts"
 Cohesion: 0.05
-Nodes (50): CanonicalContent, canonicalContentOf(), sha256Hex(), wholeContentOf(), changedSectionsOf(), RevisionContent, revisionFileOf(), revisionHashOrNull() (+42 more)
+Nodes (57): CanonicalContent, canonicalContentOf(), sha256Hex(), wholeContentOf(), revisionFileOf(), revisionHashOrNull(), revisionOf(), savedSectionsOf() (+49 more)
 
 ### Community 72 - "API TSConfig"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowSyntheticDefaultImports, declaration, emitDecoratorMetadata, esModuleInterop, experimentalDecorators, incremental, isolatedModules (+12 more)
 
 ### Community 73 - "Standards, Contributing & Handover"
-Cohesion: 0.10
-Nodes (20): Before a feature, Before a merge, Building it, CI (.github/workflows/ci.yml), Commits, hooks and CI, Commits, hooks & CI, Contributing: how a feature is built and merged, lefthook (Prettier, ESLint on staged, commitlint) (+12 more)
+Cohesion: 0.08
+Nodes (36): Before a feature, Before a merge, Before a feature (read rules, find design package, search packages, give plan), Before a merge (review diff vs rules, check invariants), Building it, CI (.github/workflows/ci.yml), Commits, hooks and CI, Commits, hooks & CI (+28 more)
 
 ### Community 74 - "parse-matrix.ts"
-Cohesion: 0.04
-Nodes (79): capabilities, doc, here, others, output, staff, transitions, lookup() (+71 more)
+Cohesion: 0.07
+Nodes (50): lookup(), TABLES, EDITS_BEYOND_READ, NO_GRANT_CELLS, OTHER_NOTES, OTHER_PREFIXES, OTHER_VERBS, READINGS (+42 more)
 
-### Community 75 - "HotelInfoRequestsRepository"
-Cohesion: 0.03
-Nodes (76): HotelInfoRequestContributorsRepository, HotelInfoRequestContributorsService, build(), HT, TX, created(), HT, SA (+68 more)
+### Community 75 - "hotels.module.ts"
+Cohesion: 0.01
+Nodes (237): ConfigCache, VALUE, ConfigController, keyParams, ConfigService, readsFullInfoRequests(), HOTEL_FORM_CHANGES_TEMPLATE, HOTEL_FORM_CODE_TEMPLATE (+229 more)
 
 ### Community 76 - "Root Workspace & Turbo"
 Cohesion: 0.05
@@ -949,27 +1011,27 @@ Nodes (43): boundaries, frameworkFree, noApps, noFrameworkRouting, plainDomNativ
 
 ### Community 78 - "notification-templates-screen.tsx"
 Cohesion: 0.07
-Nodes (63): NotificationTemplatesRoute(), channelFields(), ChannelSection(), NotificationTemplateDetailSheet(), NotificationTemplateDetailSheetProps, CHANNEL_FIELDS, ChannelDraft, emailDraft() (+55 more)
+Nodes (57): NotificationList, Field(), FieldProps, entityValue(), moment(), NotificationDetailSheet(), NotificationDetailSheetProps, channelFields() (+49 more)
 
-### Community 79 - ".get"
-Cohesion: 0.03
-Nodes (56): AdminModule, ConfigCache, VALUE, LegalAcceptanceRow, LegalConsentRepository, SELECT, LegalConsentService, LegalDocumentRow (+48 more)
+### Community 79 - "ref_zod"
+Cohesion: 0.02
+Nodes (119): LegalConsentController, userIdOf(), LegalAcceptanceRow, LegalConsentRepository, SELECT, LegalConsentService, idParam, LegalDocumentsController (+111 more)
 
-### Community 80 - "src/hotel-info-requests.ts"
-Cohesion: 0.05
-Nodes (66): changesNoteError(), rejectReasonError(), useReject(), useRequestChanges(), HotelInfoRequestChange, requestPath(), Call, LINK (+58 more)
+### Community 80 - "info-requests.format.ts"
+Cohesion: 0.04
+Nodes (109): BodyProps, HotelRequestPanel(), PanelBody(), PanelHeading(), Setup, ACTOR, CHANNEL_LABEL, CHASE_LABEL (+101 more)
 
 ### Community 81 - "Data Platform & Identity Options"
-Cohesion: 0.17
-Nodes (5): Data Platform and Identity: Options and Prices, India data residency requirement, MSG91 (Indian DLT-registered SMS provider), S3 Mumbai identity-document bucket (hybrid), Supabase (solo-friendly data/auth/storage variant)
+Cohesion: 0.16
+Nodes (6): Data Platform and Identity: Options and Prices, India data residency requirement, MSG91 (Indian DLT-registered SMS provider), S3 Mumbai identity-document bucket (hybrid), Managed identity service (Cognito in Mumbai), Supabase (solo-friendly data/auth/storage variant)
 
 ### Community 82 - "hotels-admin.ts"
 Cohesion: 0.04
-Nodes (57): areaValue(), settleAreas(), storedSqft(), ChildAuditImages, ChildView, contactCreateImages(), CreatedImage, createImages() (+49 more)
+Nodes (58): areaValue(), settleAreas(), storedSqft(), ChildAuditImages, ChildView, contactCreateImages(), CreatedImage, createImages() (+50 more)
 
 ### Community 83 - "useStaffAccess"
-Cohesion: 0.04
-Nodes (95): StaffHotelFilters, HotelReferencesRoute(), HotelsListRoute(), InfoRequestPermissions, infoRequestPermissionsFor(), useInfoRequestPermissions(), DemoHotelsButton(), DemoHotelsSheet() (+87 more)
+Cohesion: 0.03
+Nodes (119): HotelDetailsRoute(), HotelReferencesRoute(), access(), InfoRequestPermissions, infoRequestPermissionsFor(), permissions(), ContactEditSheet(), DestinationPicker() (+111 more)
 
 ### Community 84 - "Web TSConfig"
 Cohesion: 0.11
@@ -980,8 +1042,8 @@ Cohesion: 0.15
 Nodes (19): Decision Q17: AMPM decides privacy wording and retention; no automatic deletion, Decision Q7: RSVP links per side or combined; RSVP team loads the list; guests cannot edit after submission; per-person counting, Decision Q8: identity documents only where a hotel requires them, never Aadhaar, restricted storage, no automatic deletion, Open: final RSVP link structure, per side or one combined link, Open: privacy wording and retention periods for leads, guest records and identity documents, wireframes.md, AM-1 RSVP link model: shared wedding link vs per-guest token, GP-13 Guest atomic unit: individual vs family group (+11 more)
 
 ### Community 86 - "reference-data.service.ts"
-Cohesion: 0.11
-Nodes (12): LeadSourceRow, ReferenceDataRepository, ReferenceRowChange, SERVICE_SELECT, ServiceTypeAdminRow, SOURCE_SELECT, ReferenceDataService, serviceImage() (+4 more)
+Cohesion: 0.09
+Nodes (23): LeadSourceRow, ReferenceDataRepository, ReferenceRowChange, SERVICE_SELECT, ServiceTypeAdminRow, SOURCE_SELECT, ReferenceDataService, serviceImage() (+15 more)
 
 ### Community 87 - "Turbo Pipeline Config"
 Cohesion: 0.09
@@ -989,55 +1051,55 @@ Nodes (21): dependsOn, env, outputs, inputs, outputs, cache, dependsOn, persiste
 
 ### Community 88 - "styles.ts"
 Cohesion: 0.04
-Nodes (132): DateBound, DateInput(), DateRangeField(), DateRangeFieldProps, RetryButton(), RetryButtonProps, FormButtonProps, The website's form fields (`packages/web-forms`) (+124 more)
+Nodes (123): NotFound(), DateBound, DateInput(), DateRangeFieldProps, RetryButton(), RetryButtonProps, DesignationFields(), IdentityFields() (+115 more)
 
 ### Community 89 - "chat-writes.service.ts"
-Cohesion: 0.03
-Nodes (63): findAccountActiveLogins(), ChatAccess, CHAT_AWAY_NOTICE, ChatAwayNotices, CONVERSATION, MESSAGE, notices(), ChatConsoleService (+55 more)
+Cohesion: 0.02
+Nodes (88): ChatAccess, CHAT_AWAY_NOTICE, ChatAwayNotices, CONVERSATION, MESSAGE, notices(), ChatConsoleController, ChatConsoleService (+80 more)
 
 ### Community 90 - "scrape_configs"
 Cohesion: 0.09
 Nodes (22): alerting, alertmanagers, static_configs, monitor, files, global, evaluation_interval, external_labels (+14 more)
 
-### Community 91 - "FetchFn"
-Cohesion: 0.06
-Nodes (50): detailFetch, mockPush, mockWindow, renderDetail(), Captured, detailFetch(), ledgerFetch(), mockPush (+42 more)
+### Community 91 - "api.tsx"
+Cohesion: 0.03
+Nodes (106): detailFetch, mockPush, mockWindow, renderDetail(), Captured, detailFetch(), ledgerFetch(), mockPush (+98 more)
 
 ### Community 92 - "user-flows.md"
 Cohesion: 0.17
 Nodes (14): Decision Q22: no vendor or hotel logins in the current version, Decision Q5: two nominated family representatives, one per side, with equal rights and no cost visibility, Decision Q6: AMPM controls permissions; department-based staff access; internal finance restricted to authorised personnel, Open: final staff roles and which internal users may access hotel costs or vendor costs, Open: whether one representative's approval completes a decision or both must approve, permission-matrix.md, user-flows.md, AM-10 Vendors and hotels as users (+6 more)
 
-### Community 93 - "staff-users.service.ts"
-Cohesion: 0.05
-Nodes (23): DemoUserRow, ClientLoginRow, ClientLoginsRepository, MemberWithUser, PrismaClientLoginsRepository, toRow(), WITH_USER, FakeRepository (+15 more)
+### Community 93 - "client-logins.repository.ts"
+Cohesion: 0.08
+Nodes (14): ClientLoginRow, ClientLoginsRepository, MemberWithUser, PrismaClientLoginsRepository, toRow(), WITH_USER, ClientLoginsService, FakeRepository (+6 more)
 
 ### Community 94 - "install_global_memory_hooks.py"
 Cohesion: 0.10
 Nodes (28): all_commands(), bin_dir(), check(), copy_files(), edit_in_place(), home(), hook_commands(), hook_keys() (+20 more)
 
 ### Community 95 - "Table: hotel_verifications (id, hotel_id, field_group, verified_at, source, status; freshness of price/facility information)"
-Cohesion: 0.22
-Nodes (16): Client Portal — Hotel Discovery Screens (sign-in/activation, subscriber home, destinations, hotel search/filter, hotel detail with last-verified commercial information, compare and save, request assistance, track enquiry/negotiation/visit/proposal/booking status), Module: Hotel Consultancy (availability enquiry, response, negotiation, site visit, proposal, booking milestone -> traceable hotel assistance), Module: Hotel Intelligence (destination, hotel, room category, inventory snapshot, venue, media, verification -> curated discovery with freshness labels), Table: destinations (id, name, region, country, status; has many hotels), Table: hotel_enquiries (id, account/project_id, hotel_id, dates, guest_count, status; responses, visits, proposals, negotiation events), Table: hotel_rooms / venues (id, hotel_id, category/type, capacity, facilities; may be proposed for a wedding), Table: hotel_verifications (id, hotel_id, field_group, verified_at, source, status; freshness of price/facility information), Table: hotels (id, destination_id, profile, address, contact, status; rooms, venues, media, verification history) (+8 more)
+Cohesion: 0.24
+Nodes (13): Client Portal — Hotel Discovery Screens (sign-in/activation, subscriber home, destinations, hotel search/filter, hotel detail with last-verified commercial information, compare and save, request assistance, track enquiry/negotiation/visit/proposal/booking status), Table: hotel_verifications (id, hotel_id, field_group, verified_at, source, status; freshness of price/facility information), Additional Hotel Services (Step 5: availability checks, price negotiation, site visits, contract review, booking assistance), Hotel Exploration (Step 4: location, venues/capacities, rooms, media, previous weddings, pricing/availability), EVA (AMPM team authority: maintains hotel data, approves operational exceptions, accesses guest counts), Q9 — Hotel data: EVA provides and updates ~3 times a year; venue/room/photos/menus/approximate package pricing shown as price ranges; availability checked only on request or cart add; photo rights controlled by AMPM, Q10 — First release: hotel discovery demo + subscription workflow; OTP-gated demo with limited hotels and locations; wedding planning and vendor modules after booking; only EVA's team approves exceptions, Eva (AMPM authority who approves operational exceptions and helps maintain hotel data) (+5 more)
 
 ### Community 96 - "partition-maintenance.service.ts"
 Cohesion: 0.08
-Nodes (38): BlockedPartition, emptyOutcome(), failureMessage(), PARTITION_MAINTENANCE_CRON, PARTITION_MONTHS_AHEAD, partitionMaintenanceJob, PartitionMaintenanceOutcome, PartitionMaintenanceService (+30 more)
+Nodes (39): BlockedPartition, emptyOutcome(), failureMessage(), PARTITION_MAINTENANCE_CRON, PARTITION_MONTHS_AHEAD, partitionMaintenanceJob, PartitionMaintenanceOutcome, PartitionMaintenanceService (+31 more)
 
-### Community 97 - "StatusChip"
-Cohesion: 0.03
-Nodes (151): StaffEnquiryDetailRoute(), EnquiryClientPreviewRoute(), StaffEnquiriesRoute(), RequestDetailRoute(), AccountEnquiries(), AccountEnquiryRow(), EnquiriesHeading(), EnquiryList() (+143 more)
+### Community 97 - "hotels-screen.tsx"
+Cohesion: 0.04
+Nodes (90): StaffEnquiryDetailRoute(), StaffEnquiriesRoute(), HotelsRoute(), queueEyebrow(), EnquiriesQuery, NothingOpen(), QueueFilter, QueueHeader() (+82 more)
 
 ### Community 98 - "Hotel Data Findings"
 Cohesion: 0.32
 Nodes (11): Added requirement: adding a hotel to the selection or cart can trigger an availability request to the hotel team, Added requirement: hotel page content distinguishing indicative, requested, verified and awaiting-confirmation information, Decision Q9: Eva maintains about 200 hotels with indicative price ranges verified about three times a year, GP-20 Media rights for previous clients' wedding photos, GP-22 Bulk import and migration, GP-8 Hotel prices have nowhere to live, GP-9 Availability has no entity or calendar, Q9 Hotel data (+3 more)
 
 ### Community 99 - "hotel-profile.form.ts"
-Cohesion: 0.10
-Nodes (41): areaBody, bookingTermsBody, BookingTermsDraft, bookingTermsDraftFrom(), BookingTermsErrors, BuyoutChoice, ParallelChoice, validateBookingTerms() (+33 more)
+Cohesion: 0.09
+Nodes (48): AreaFieldsProps, areaBody, areaErrors, AreaRules, DERIVED_SQM_HINT, EVENT_SPACE_AREA, isSqmDerived(), ROOM_SIZE_AREA (+40 more)
 
 ### Community 100 - "AMPM Platform Data Model and ER Diagrams"
-Cohesion: 0.06
-Nodes (98): architecture.md, AMPM Technical Architecture and Integration Plan (DRAFT v0.2), AMPM Platform Data Model and ER Diagrams, Coverage against the audit (§20), Changes from AMPM's decisions of 25 October 2026 (§0a), Entity index with phases and restricted fields (§19), Module overview ER diagram (§2), field-matrix.md (+90 more)
+Cohesion: 0.07
+Nodes (86): architecture.md, AMPM Platform Data Model and ER Diagrams, Changes from AMPM's decisions of 25 October 2026 (§0a), Entity index with phases and restricted fields (§19), Module overview ER diagram (§2), field-matrix.md, permission-matrix.md, AMPM Role and Permission Matrix (DRAFT v0.2) (+78 more)
 
 ### Community 101 - "Client-visible Finance Decision"
 Cohesion: 0.23
@@ -1045,23 +1107,23 @@ Nodes (10): Added requirement: vendor categories with contact details internal b
 
 ### Community 102 - "permission-sets.controller.ts"
 Cohesion: 0.11
-Nodes (9): PermissionSetRow, PermissionSetsRepository, PermissionSetsService, customSet, FakeRepository, harness(), service(), systemSet (+1 more)
+Nodes (7): PermissionSetRow, PermissionSetsRepository, PermissionSetsService, FakeRepository, harness(), service(), PermissionSetView
 
 ### Community 103 - "merge-review.tsx"
-Cohesion: 0.05
-Nodes (101): ApplyButton(), applyWords(), DraftText(), MergeApply(), MergeApplyProps, MergeNotes(), NewHotelFields(), useApply() (+93 more)
+Cohesion: 0.07
+Nodes (66): ApplyButton(), applyWords(), DraftText(), MergeApply(), MergeApplyProps, MergeNotes(), NewHotelFields(), VerifyGroups() (+58 more)
 
 ### Community 104 - "segmented-control.tsx"
-Cohesion: 0.10
-Nodes (39): RegionFilter(), groupFocusRingStyles, PillProps, Segment(), SegmentPill(), SegmentProps, centredScrollX(), centreOn() (+31 more)
+Cohesion: 0.07
+Nodes (46): PillProps, Segment(), SegmentPill(), SegmentProps, centredScrollX(), centreOn(), IndicatorProps, ScrollRef (+38 more)
 
 ### Community 105 - "ok"
 Cohesion: 0.03
-Nodes (108): contacts, sheetFetch(), Captured, contactFetch(), renderNew(), demoApi(), LIMITS, openSheet() (+100 more)
+Nodes (151): savedFetch(), accountsFetch(), savedFetch(), sheetFetch(), configurationsList(), meFixture(), notificationTemplatesConfig(), configFetch() (+143 more)
 
 ### Community 106 - "pdf-encrypt.ts"
-Cohesion: 0.08
-Nodes (47): REFUSED_NAMES, EMBEDDED, aes256FileKey(), aesDecrypt(), aesNoPadding(), CryptMethod, fileKey(), firstFileId() (+39 more)
+Cohesion: 0.11
+Nodes (31): REFUSED_NAMES, EMBEDDED, PASSWORD_PADDING, rc4(), append(), baseObjects(), buildPdf(), CONTENT (+23 more)
 
 ### Community 107 - "Client Portal Flowchart (as supplied)"
 Cohesion: 0.35
@@ -1080,16 +1142,16 @@ Cohesion: 0.29
 Nodes (6): compilerOptions, rootDir, types, extends, include, @ampm/config/tsconfig.react.json
 
 ### Community 111 - "verification-queue-screen.tsx"
-Cohesion: 0.08
-Nodes (48): VerificationQueueRoute(), buildRecordVerifications(), emptyRecordDraft(), recordedTitle(), RecordVerificationsDraft, toggleGroup(), GroupChecklist(), RecordFields() (+40 more)
+Cohesion: 0.12
+Nodes (30): VerificationQueueFilters, buildRecordVerifications(), emptyRecordDraft(), recordedTitle(), RecordVerificationsDraft, toggleGroup(), GroupChecklist(), RecordFields() (+22 more)
 
 ### Community 112 - "policy/tsconfig.json"
 Cohesion: 0.29
 Nodes (6): compilerOptions, allowImportingTsExtensions, types, extends, include, @ampm/config/tsconfig.base.json
 
-### Community 113 - "hotel-info-request-merge.change-log.ts"
-Cohesion: 0.10
-Nodes (23): Base, ChangeLogContext, ChangeLogResults, changeLogRows(), contactRows(), fieldRows(), fileRows(), json() (+15 more)
+### Community 113 - "MergeActor"
+Cohesion: 0.11
+Nodes (16): createRequest(), givenFields(), MergeContactWriter, requiredMergeKeys(), writes(), MergeActor, applied(), full() (+8 more)
 
 ### Community 114 - "Q9/Q15 — Hotel Data & Scale"
 Cohesion: 0.20
@@ -1097,7 +1159,7 @@ Nodes (10): A-15 - ~200 hotels, 20 concurrent weddings; capacity TBC, A-27 - (no
 
 ### Community 115 - "merge-row-items.ts"
 Cohesion: 0.08
-Nodes (56): normaliseWhitespace(), COLUMNS, decisionOf(), itemsOf(), liveRowsOf(), MergeRowKind, MergeRowsOf, offerOf() (+48 more)
+Nodes (56): HotelCanonicalValue, COLUMNS, decisionOf(), itemsOf(), liveRowsOf(), MergeRowKind, MergeRowsOf, offerOf() (+48 more)
 
 ### Community 116 - "Lefthook Git Hooks"
 Cohesion: 0.24
@@ -1115,9 +1177,9 @@ Nodes (33): call_of(), calls_of(), fail(), human_turns(), log_of(), no_overlap()
 Cohesion: 0.33
 Nodes (7): Added requirement: readiness exceptions record the unmet check, reason, authorised person, time and resulting status, Decision Q10: first release includes demo, discovery, wedding management, vendors, portal, department access, RSVP, requests, live chat and offline operations, Eva (AMPM; maintains the hotel data; her authorised personnel approve operational exceptions), Open: single release or hotel discovery first with the wedding modules following, AM-11 Phase 1 consultancy depth, GP-23 Public website content management, Q10 Phase 1 scope
 
-### Community 120 - "site-visits.service.ts"
-Cohesion: 0.05
-Nodes (35): isTerminalVisit(), isVisitTransitionAllowed(), TERMINAL_VISIT_STATUSES, VISIT_TRANSITIONS, SiteVisitsClientController, SiteVisitsClientService, SiteVisitsController, visitParam (+27 more)
+### Community 120 - "notification-fakes.ts"
+Cohesion: 0.08
+Nodes (13): setup(), SHARED, Setup, UPDATE, external(), harness(), chatReply(), VARIABLES (+5 more)
 
 ### Community 121 - "Q2 — Account Payment (Razorpay)"
 Cohesion: 0.31
@@ -1127,9 +1189,9 @@ Nodes (9): A-2 - online payment via Razorpay, no refund, manual fallback, T-3 - 
 Cohesion: 0.25
 Nodes (9): A-5 - two equal family-rep accounts, no viewer/finance role, P-2 - two equal family reps replace owner/approver/viewer, P-9 - on-behalf decisions with note/record, U-4 - on-behalf decisions with note/record, V-14 - on-behalf decision tests, W-5 - no finance flag; portal finance display TBC, Confirm 4 - family-rep login model, Q5 - client-portal family representatives & logins (+1 more)
 
-### Community 123 - "assistance-request-screen.tsx"
-Cohesion: 0.19
-Nodes (19): NewRequestRoute(), DEFAULT_SERVICES, hotelIdsFrom(), initialTarget(), isServiceKey(), REQUEST_STEPS, RequestTarget, rupees() (+11 more)
+### Community 123 - "Checkbox"
+Cohesion: 0.05
+Nodes (99): NewRequestRoute(), NoteEditorSheet(), NoteEditorSheetProps, SaveNoteButton(), useNoteDraft(), EnquiryClientOption, enquiryClientOptions(), NewEnquiryForm (+91 more)
 
 ### Community 124 - "Handoff: Peacock Night design system for the AMPM platform"
 Cohesion: 0.07
@@ -1137,31 +1199,27 @@ Nodes (28): 00 Design system: `Peacock Night 0 - Design System.dc.html`, 01 Webs
 
 ### Community 125 - "copy.ts"
 Cohesion: 0.04
-Nodes (77): OutcomeNotice(), Notice(), SyncBanner(), CompareBar(), HotelResultList(), CalloutAction, CalloutBody(), CalloutBodyProps (+69 more)
+Nodes (66): formModeNotice, CalloutAction, CalloutBodyProps, CalloutKind, calloutKinds, CalloutKindSpec, CalloutProps, Example (+58 more)
 
 ### Community 126 - "Mobile TSConfig"
 Cohesion: 0.22
 Nodes (8): compilerOptions, paths, strict, types, extends, include, @/assets/*, expo/tsconfig.base
 
 ### Community 127 - "hotels/hotel-import.ts"
-Cohesion: 0.06
-Nodes (52): buildCandidate(), CandidateRow, CellRead, CellRules, cellValue(), coerceBoolean(), CSV_MAX_CELL_LENGTH, CSV_MAX_CELLS (+44 more)
+Cohesion: 0.07
+Nodes (47): buildCandidate(), CandidateRow, CellRead, CellRules, cellValue(), coerceBoolean(), CSV_MAX_CELL_LENGTH, CSV_MAX_CELLS (+39 more)
 
-### Community 128 - "ZodQuery"
-Cohesion: 0.04
-Nodes (48): BODY_DEADLINE_MS, BoundedBodyOptions, BoundedRead, cutOff(), declaredLength(), octetStreamBody(), readBoundedBody(), requireMediaType() (+40 more)
-
-### Community 129 - "sign-in-screen.tsx"
-Cohesion: 0.05
-Nodes (67): ClientCodeStepProps, CodeActionsProps, ShownCodeProps, CodeDelivery, CodeStep, SentCode, messageOf(), refusalText() (+59 more)
+### Community 129 - "PdfLexer"
+Cohesion: 0.10
+Nodes (15): PdfScan, readObject(), refuseName(), scanNames(), DELIMITERS, ESCAPES, hexValue(), isRegular() (+7 more)
 
 ### Community 130 - "API Build TSConfig"
 Cohesion: 0.29
 Nodes (6): compilerOptions, rootDir, exclude, extends, include, ./tsconfig.json
 
 ### Community 131 - "tempfile"
-Cohesion: 0.17
-Nodes (24): check_a_record_that_is_not_an_object(), check_every_mempalace_form_under_every_key(), check_install_rewrites_only_the_three_commands(), check_invalid_json_is_refused(), check_legacy_shell_hooks_and_other_hooks(), check_no_settings_file(), check_other_bytes_are_kept(), check_symlinked_settings_are_written_through() (+16 more)
+Cohesion: 0.18
+Nodes (23): check_a_record_that_is_not_an_object(), check_every_mempalace_form_under_every_key(), check_install_rewrites_only_the_three_commands(), check_invalid_json_is_refused(), check_legacy_shell_hooks_and_other_hooks(), check_no_settings_file(), check_other_bytes_are_kept(), check_symlinked_settings_are_written_through() (+15 more)
 
 ### Community 132 - "Q10 — First-Release Scope"
 Cohesion: 0.33
@@ -1171,17 +1229,17 @@ Nodes (7): A-10 - first-release scope; single go-live, A-26 - readiness exceptio
 Cohesion: 0.33
 Nodes (7): A-20 - live chat in addition to tracked requests, A-21 - change-request lifecycle with closed status, U-12 - live chat added alongside tracked requests, W-8 - live chat screen added, Q20 - tracked requests & live chat, Q21 - change-request lifecycle, Requirement 6 - tracked request statuses
 
-### Community 134 - "errors.ts"
-Cohesion: 0.12
-Nodes (19): ApiFailure, ApiSuccess, ERROR_CODES, ErrorDetail, isApiFailure(), MAX_RETRY_AFTER_SECONDS, wholeSeconds(), HOTEL_FORM_REFUSAL_REASON_PATH (+11 more)
+### Community 134 - "AppError"
+Cohesion: 0.06
+Nodes (48): sectionsChangedRefusal(), alreadySubmittedRefusal(), readOnlyOf(), readOnlyRefusal(), appErrorOf(), submitOnlyRefusalOf(), locked(), ApiFailure (+40 more)
 
-### Community 135 - "use-reference-data.ts"
-Cohesion: 0.05
-Nodes (54): keyHelp(), LeadSourceSheetMode, LeadSourceSheetProps, nameError(), SourceFieldsProps, useSourceDraft(), useSourceForm(), REFERENCE_DATA_QUERY_KEY (+46 more)
+### Community 135 - "lead-questionnaire-sheet.tsx"
+Cohesion: 0.11
+Nodes (31): QuestionSheetProps, QuestionSheetTarget, QuestionnaireQuestionRowProps, AnswerBuild, AnswerDraft, answerText(), answerValue(), buildQuestionnaire() (+23 more)
 
 ### Community 136 - "hotels-admin/hotel-form-fields.ts"
-Cohesion: 0.11
-Nodes (37): AreaFieldBinding, facilitiesError(), linesToList(), listToLines(), NumberRule, sameBodyValue(), KM, SIGNED (+29 more)
+Cohesion: 0.08
+Nodes (51): AreaFieldBinding, blockedSaveToastFor(), changedEntries(), facilitiesError(), linesToList(), listToLines(), NumberRule, numberToText() (+43 more)
 
 ### Community 137 - "Shared React TSConfig"
 Cohesion: 0.29
@@ -1208,16 +1266,16 @@ Cohesion: 0.33
 Nodes (6): A-7 - RSVP links per side/combined, guest self-identify, no post-submit edit, P-4 - RSVP link access & guest isolation, U-5 - RSVP links, no post-submit edit, corrections via team, V-9 - per-side link tests; household-token alternative, W-6 - RSVP wizard with per-side links, Q7 - guest invitation links & RSVP collection
 
 ### Community 143 - "wedding projects"
-Cohesion: 0.03
-Nodes (142): account contacts, AMPM Developer Technical Specification v1.0 (SPEC), approval decisions, approvals, artist bookings, Assumptions register (§0), audit events, auth tokens (+134 more)
+Cohesion: 0.04
+Nodes (114): account contacts, AMPM Developer Technical Specification v1.0 (SPEC), approval decisions, approvals, artist bookings, Coverage against the audit (§20), audit events, booking milestones (+106 more)
 
-### Community 144 - ".record"
-Cohesion: 0.03
-Nodes (44): ClientLoginsController, projectParam, projectUserParam, ClientLoginsService, toView(), assertNotLastSuperAdmin(), idParam, RolesController (+36 more)
+### Community 144 - "StaffUserView"
+Cohesion: 0.05
+Nodes (30): StaffUsersController, PrismaStaffUsersRepository, repoWith(), UserRow, StaffUsersRepository, toRow(), FakeRepository, harness() (+22 more)
 
 ### Community 145 - "enquiry-fields.tsx"
 Cohesion: 0.05
-Nodes (72): ContactPage(), dynamic, metadata, ACCESS_HELP_ACTIONS, ACCESS_HELP_COPY, AccessHelpBody(), AccessHelpCard(), AccessHelpFields() (+64 more)
+Nodes (78): ContactPage(), dynamic, metadata, ACCESS_HELP_ACTIONS, ACCESS_HELP_COPY, AccessHelpBody(), AccessHelpCard(), AccessHelpFields() (+70 more)
 
 ### Community 146 - "devDependencies"
 Cohesion: 0.10
@@ -1257,7 +1315,7 @@ Nodes (42): dependencies, @ampm/ui@workspace:*, description, devDependencies, @a
 
 ### Community 155 - "hotel-change-set.ts"
 Cohesion: 0.09
-Nodes (28): contactPhone(), ChildPlanRules, stored(), byKey(), Canonical, canonicalList(), canonicalObject(), canonicalText() (+20 more)
+Nodes (33): byKey(), Canonical, canonicalFieldsJson(), canonicalList(), canonicalObject(), canonicalText(), fieldChanges(), HotelFieldChangeOptions (+25 more)
 
 ### Community 156 - "Q16 — Currency & Language"
 Cohesion: 0.50
@@ -1272,60 +1330,60 @@ Cohesion: 0.50
 Nodes (4): A-6 - department-based staff access; roles & cost access TBC, P-1 - departments confirmed; roles & cost access TBC, Confirm 5 - final staff roles & cost-data access, Q6 - staff access control & department permissions
 
 ### Community 159 - "web.tsx"
-Cohesion: 0.10
-Nodes (23): Harness(), Image(), imageAccessibility(), ImageProps, LoadState, RADIUS, StyledImage, useLoadState() (+15 more)
+Cohesion: 0.08
+Nodes (32): Providers(), Providers(), Harness(), Image(), imageAccessibility(), ImageProps, LoadState, RADIUS (+24 more)
 
 ### Community 161 - "hotel-form.module.ts"
 Cohesion: 0.03
-Nodes (86): contributorOf(), HotelFormDraft, OnUnreadable, ReadContext, requestOf(), sectionsOf(), SectionView, sectionViewOf() (+78 more)
+Nodes (84): BOT_CHECK_ADAPTER, hotelFormBotRefusal(), HOTEL_FORM_CORRECTION_ENTITY, HotelFormCorrections, requireSubmitted(), contributorOf(), HotelFormDraft, OnUnreadable (+76 more)
 
 ### Community 162 - "Q22 — No Vendor or Hotel Logins"
 Cohesion: 0.67
 Nodes (3): A-22 - no vendor or hotel logins, P-11 - no vendor principal, Q22 - no vendor or hotel logins
 
-### Community 164 - "hotel-profile-edit-sheet.tsx"
-Cohesion: 0.08
-Nodes (59): HotelBookingTermsFields(), StayMinimums(), HotelDetailFields(), HotelEventSpaceFields(), blockedSaveToastFor(), LONG_TEXT_MAX, HotelIdentityFields(), NameFields() (+51 more)
+### Community 164 - "Input"
+Cohesion: 0.15
+Nodes (34): EditFields(), EditRecipientFields(), HotelBookingTermsFields(), StayMinimums(), HotelDetailFields(), HotelEventSpaceFields(), FoodFacts(), HotelFoodFields() (+26 more)
 
 ### Community 172 - "inspect-content.spec.ts"
 Cohesion: 0.08
-Nodes (38): PHOTOS, SLIDES_ONLY, BIG, SMALL, MAX_INSPECTED_BYTES, FACT_SHEET, FLOOR_PLAN, HEIC (+30 more)
+Nodes (36): PHOTOS, SLIDES_ONLY, MAX_INSPECTED_BYTES, FACT_SHEET, FLOOR_PLAN, HEIC, JPEG, MEDIA (+28 more)
 
 ### Community 216 - "schemas/leads.ts"
-Cohesion: 0.07
-Nodes (25): AccessHelpController, LeadWorkspaceController, leadParam, LeadsController, 8.1 Lead capture — the public enquiry, the team workspace, follow-up, duplicates, funnel *(this sprint's headline; delivers the first viewable screen)*, AccessHelpRequest, AccessHelpResponse, destinationText (+17 more)
-
-### Community 217 - "hotel-documents.format.ts"
-Cohesion: 0.14
-Nodes (35): capGroups(), deleteDocumentWarning(), documentAccept(), documentCount(), documentFileError(), documentGroups(), documentKindLabel(), documentMeta() (+27 more)
-
-### Community 218 - "hotel-info-request-merge.service.ts"
 Cohesion: 0.03
-Nodes (60): readsFullInfoRequests(), DisplayConsent, permitsDisplay(), reviewPhotoPermission(), at, draftOf(), filesOf(), HotelInfoRequestMergePlanner (+52 more)
+Nodes (78): AccessHelpController, ACCESS_HELP_NOTICE, accessHelpLead(), AccessHelpService, DemoContactController, DemoContactService, summaryOf(), toRow() (+70 more)
+
+### Community 217 - "hotels-admin.format.ts"
+Cohesion: 0.07
+Nodes (34): destinationPlace(), destinationRowSummary(), hotelCountLabel(), Column, DESTINATION_COLUMNS, DESTINATION_DESKTOP_COLUMNS, HOTELS, NAME (+26 more)
+
+### Community 218 - "hotel-info-request-merge.change-log.ts"
+Cohesion: 0.15
+Nodes (20): Base, ChangeLogContext, ChangeLogResults, changeLogRows(), contactRows(), fieldRows(), fileRows(), json() (+12 more)
 
 ### Community 219 - "hotels-admin.service.ts"
-Cohesion: 0.04
-Nodes (54): atScale(), changedRequestFields(), columnUnits(), roundHalfUp(), sameValue(), SCALE, StoredHotelValues, isProfileKey() (+46 more)
+Cohesion: 0.03
+Nodes (77): canWriteNotes(), DESTINATION_CREATE, HOTEL_CONTACTS_READ, HOTEL_CONTACTS_UPDATE, HOTEL_MEDIA_CREATE, HOTEL_NOTES_READ, HOTEL_NOTES_UPDATE, HOTEL_PROFILE_READ (+69 more)
 
 ### Community 220 - "memory_hook.sh"
-Cohesion: 0.07
-Nodes (43): ampm-platform repository, ampm-vault repository, app-ampm GitHub account, CLAUDE.md, .claude/settings.json, graphify 0.9, graphify knowledge graph (graphify-out/), /graphify skill (.claude/skills/graphify/) (+35 more)
+Cohesion: 0.08
+Nodes (39): ampm-platform repository, CLAUDE.md, .claude/settings.json, graphify 0.9, graphify knowledge graph (graphify-out/), graphify-out/ (knowledge graph), /graphify skill (.claude/skills/graphify/), .graphifyignore (+31 more)
 
 ### Community 221 - "redact_secrets.py"
-Cohesion: 0.05
-Nodes (27): _apply(), _clean_start(), _complete_part(), _env_line_word(), _flag_word(), _generated(), _in_escape(), _is_newer_copy() (+19 more)
+Cohesion: 0.06
+Nodes (20): _apply(), _clean_start(), _complete_part(), _env_line_word(), _flag_word(), _generated(), _in_escape(), _is_newer_copy() (+12 more)
 
-### Community 222 - "hotel-sections.tsx"
-Cohesion: 0.16
-Nodes (25): DesktopSection, HotelDesktopMain(), overviewPanels(), SectionPanel(), publishedArea(), venueDetailLines(), HotelOverview(), HotelRooms() (+17 more)
+### Community 222 - "wireframes.md"
+Cohesion: 0.10
+Nodes (22): AM-1: 'a link' - one link for the whole wedding or a private link per household, AM-4: 'material changes' has no definition, Digital Personal Data Protection Act, GP-13: counting guests by family or by person left open, GP-18: no tax fields, GP-24: meal preferences and allergies not mentioned though menus and caterers need them, GP-32: notifications have no channels or preferences defined, GP-40: Digital Personal Data Protection Act obligations to guests not addressed (+14 more)
 
 ### Community 223 - "nav-rail.tsx"
 Cohesion: 0.12
 Nodes (32): AreaList(), AreaListProps, CollapsedIcon(), DrawnBadge(), ExpandedContent(), hasBadge(), NavRailEntry(), NavRailEntryProps (+24 more)
 
-### Community 224 - "documents-admin-screen.tsx"
-Cohesion: 0.03
-Nodes (130): AuditLogRoute(), ReconciliationRoute(), AuditEventDetailSheet(), AuditEventDetailSheetProps, jsonText(), SnapshotBlock(), auditCsv(), csvRow() (+122 more)
+### Community 224 - "audit-log-screen.tsx"
+Cohesion: 0.05
+Nodes (69): AuditEventDetailSheet(), AuditEventDetailSheetProps, jsonText(), SnapshotBlock(), auditCsv(), csvRow(), HEADERS, RFC-4180 (+61 more)
 
 ### Community 225 - "api-client/tsconfig.json"
 Cohesion: 0.33
@@ -1340,68 +1398,68 @@ Cohesion: 0.50
 Nodes (4): scripts, lint, test, typecheck
 
 ### Community 228 - "hotel-import.plan.ts"
-Cohesion: 0.05
-Nodes (65): auditImageOf(), HotelAuditImage, importAuditImages(), COVE, HotelLookup, HotelRowsImporter, liveDestinationIds(), matchOf() (+57 more)
+Cohesion: 0.04
+Nodes (87): changedRequestFields(), columnUnits(), roundHalfUp(), sameValue(), SCALE, StoredHotelValues, auditImageOf(), HotelAuditImage (+79 more)
 
 ### Community 229 - "nativewind"
 Cohesion: 0.67
 Nodes (3): nativewind@catalog:, nativewind, nativewind@^4.2.7
 
-### Community 230 - "NotificationView"
-Cohesion: 0.07
-Nodes (16): toNotificationView(), ownInboxReader(), OwnNotificationsController, OwnNotificationsService, PushDeviceController, PushDeviceService, SignedInPhone, BodyProps (+8 more)
+### Community 230 - "principal.types.ts"
+Cohesion: 0.01
+Nodes (140): BODY_DEADLINE_MS, BoundedBodyOptions, cutOff(), declaredLength(), octetStreamBody(), readBoundedBody(), requireMediaType(), tooLarge() (+132 more)
 
 ### Community 231 - "Policy pipeline: eight-step enforcement of the permission matrix (§6)"
-Cohesion: 0.07
-Nodes (35): S3 restricted identity bucket (separate KMS key, no CDN, access audited), Export pipeline in the worker with class stripping and audit, Authorisation test suite generated from the permission matrix, Identity document controls, Integration: accounting export (CSV, Tally XML if used), Job: export build, Policy pipeline: eight-step enforcement of the permission matrix (§6), Security and privacy controls by layer (§11) (+27 more)
+Cohesion: 0.06
+Nodes (41): Export pipeline in the worker with class stripping and audit, Key flow 7.3: approval of a vendor proposal version, Job: export build, Phase 5 Stabilisation, Policy pipeline: eight-step enforcement of the permission matrix (§6), Serialisers per visibility class (BudgetLineClientView, InternalView, FinanceView), TypeScript on Node 20 LTS end to end, Approval status transitions (+33 more)
 
 ### Community 232 - "3. Horizon 1 — Close the gap (frontend for backend we already have)"
 Cohesion: 0.11
 Nodes (17): 1.1 What exists end-to-end (backend **and** a wired Peacock Night screen), 1.2 Backend is READY, frontend is MISSING — the Horizon-1 targets, 1.3 Backend is NOT ready — the Horizon-2 product (engaged wedding), 1.4 Design-system readiness (`packages/ui`), 1. The picture today (code-verified, 7 Nov 2026), 2. How we build (the method), 3. Horizon 1 — Close the gap (frontend for backend we already have), 4. Horizon 2 — Feature-complete cadence (backend-first) (+9 more)
 
 ### Community 233 - "ZodQuery"
-Cohesion: 0.09
-Nodes (16): destinationParam, hotelParam, HotelsController, HotelsRepository, audienceFor(), HotelsService, toDestinationBrowseItem(), toSavedHotelView() (+8 more)
+Cohesion: 0.08
+Nodes (24): destinationParam, hotelParam, HotelsRepository, audienceFor(), HotelsService, ON_REQUEST_SUMMARY, toDestinationBrowseItem(), toDestinationDetailView() (+16 more)
 
 ### Community 234 - "memory_hook_test.sh"
 Cohesion: 0.38
 Nodes (12): fail(), record(), run_hook(), memory_hook_test.sh script, test_appended_token_is_never_mined(), test_failed_redaction_is_not_mined(), test_global_wrapper_mines_instead_of_this_hook(), test_mempalace_off_switch_is_honoured() (+4 more)
 
 ### Community 235 - "renderWithApi"
-Cohesion: 0.03
-Nodes (92): accountsFetch(), paginatedAccountsFetch(), auditEventFixture(), capabilityViewFixture(), configurationsList(), meFixture(), notificationFixture(), notificationTemplatesConfig() (+84 more)
+Cohesion: 0.05
+Nodes (50): auditEventFixture(), capabilityViewFixture(), notificationFixture(), rolesCatalogue(), roleViewFixture(), SECOND_STAFF_USER_ID, STAFF_USER_ID, staffUserFixture() (+42 more)
 
 ### Community 236 - "setup_memory_test.sh"
 Cohesion: 0.46
 Nodes (6): fail(), record(), setup_memory_test.sh script, test_backfill_mines_only_redacted_snapshots(), test_setup_masks_mempalace_global_hooks(), token()
 
 ### Community 237 - "api/package.json"
-Cohesion: 0.02
-Nodes (108): author, dependencies, @ampm/core@workspace:*, @ampm/policy@workspace:*, bullmq@^6.4.2, ioredis@^6.0.0, jose@^6.2.13, @nestjs/common@^12.0.1 (+100 more)
+Cohesion: 0.03
+Nodes (94): author, dependencies, @ampm/core@workspace:*, @ampm/policy@workspace:*, bullmq@^6.4.2, ioredis@^6.0.0, jose@^6.2.13, @nestjs/common@^12.0.1 (+86 more)
 
-### Community 238 - "ConversationView"
-Cohesion: 0.09
-Nodes (17): HotelFormActor, hotelFormActorRef(), ChatWriteService, hotelFormAuditActor(), ThreadDay, about, ChatAssigneeList, ChatMessageSend (+9 more)
+### Community 238 - "hotel-import.child-plan.ts"
+Cohesion: 0.08
+Nodes (30): ChildImportGrants, atScale(), atColumnScale(), changesOf(), ChildCreate, ChildImportRow, ChildPlanContext, ChildPlanRules (+22 more)
 
 ### Community 239 - "use-hotel-form-draft.ts"
-Cohesion: 0.06
-Nodes (77): ApiClient, cache, hooks, MutationSeen, cacheRefused(), cacheSaved(), compact(), correctionSent (+69 more)
+Cohesion: 0.09
+Nodes (52): Harness(), cacheRefused(), cacheSaved(), compact(), correctionSent, HotelFormCorrectionCall, hotelFormDraftCalls(), hotelFormDraftQueryOptions() (+44 more)
 
 ### Community 240 - "golden/transitions.ts"
-Cohesion: 0.06
-Nodes (63): member(), asActor(), client, contextFor(), expectActors(), expectMovers(), expectNarrowing(), movesOf() (+55 more)
+Cohesion: 0.08
+Nodes (43): Movers, ACTORS, CLIENT, covers(), EVERYONE, expectKind(), expectNoOtherMoves(), expectOthers() (+35 more)
 
 ### Community 241 - "hotels.repository.ts"
-Cohesion: 0.06
-Nodes (30): HotelPreviewRow, PREVIEW_SELECT, CLIENT_CATALOGUE_SELECT, CatalogueListOptions, catalogueOrder(), catalogueWhere(), DESTINATION_ABOUT_SELECT, DestinationDetailRow (+22 more)
+Cohesion: 0.10
+Nodes (24): HotelPreviewRow, PREVIEW_SELECT, CLIENT_CATALOGUE_SELECT, CatalogueListOptions, catalogueOrder(), catalogueWhere(), DESTINATION_ABOUT_SELECT, DestinationDetailRow (+16 more)
 
 ### Community 242 - "route"
 Cohesion: 0.10
 Nodes (19): inhibit_rules, equal, source_matchers, target_matchers, receivers, name, webhook_configs, route (+11 more)
 
 ### Community 243 - "ref_node_crypto"
-Cohesion: 0.04
-Nodes (115): loadEnv(), BASE, prodValid, sendNotificationJob, HOTEL_FORM_DIGEST_TEMPLATE, hotelFormDigestJob, MIGRATIONS, documentCalls() (+107 more)
+Cohesion: 0.06
+Nodes (66): MIGRATIONS, fixture(), submitted(), CONTACT, draftCalls(), firstSave(), PROPERTY, roomRow() (+58 more)
 
 ### Community 244 - "checkpoint_test.sh"
 Cohesion: 0.33
@@ -1413,83 +1471,79 @@ Nodes (11): log_run(), make_dir(), mempalace_command(), number(), PATH, py(), me
 
 ### Community 246 - "ok"
 Cohesion: 0.06
-Nodes (57): LeadRoute(), renderList(), renderWizard(), renderProposal(), renderDetail(), renderDetail(), renderList(), renderCard() (+49 more)
+Nodes (53): LeadRoute(), renderWizard(), renderProposal(), renderDetail(), renderDetail(), renderList(), renderCard(), Routes (+45 more)
 
-### Community 247 - "hotel-import.test-utils.ts"
-Cohesion: 0.12
-Nodes (19): mockDownloadCsv, mockDownloadCsv, renderImport(), heldPreview(), appliedResult(), applyAnswer(), dryResult(), dryRunResult() (+11 more)
+### Community 247 - "hotel-info-requests-suite.ts"
+Cohesion: 0.15
+Nodes (25): sendNotificationJob, HOTEL_FORM_DIGEST_TEMPLATE, hotelFormDigestJob, claimedExisting(), claimedWithRows(), claimedWithPhoto(), openRequest(), requestFor() (+17 more)
 
 ### Community 248 - "hotel-duplicate-hints.ts"
-Cohesion: 0.05
-Nodes (56): duplicateHints(), evidenceOf(), GENERIC_WORDS, hasHintInput(), hasNameInput(), HintCandidate, isSharedHost(), LiveProposal (+48 more)
+Cohesion: 0.03
+Nodes (82): duplicateHints(), evidenceOf(), GENERIC_WORDS, hasHintInput(), hasNameInput(), HintCandidate, isSharedHost(), LiveProposal (+74 more)
 
 ### Community 249 - "engine.ts"
-Cohesion: 0.06
-Nodes (49): canSee(), refusalFor(), cd, client, fa, pm, pmFa, sa (+41 more)
+Cohesion: 0.04
+Nodes (70): NONE, ALL_ACTIONS, COLUMNS, ConditionFacts, unmetConditions(), DOCUMENT_RESOURCES, documentResource(), allowedRoles() (+62 more)
 
 ### Community 250 - "hotel-form-provider.tsx"
-Cohesion: 0.03
-Nodes (174): dynamic, metadata, Page(), DRAFT, draftView(), draftWith(), EDITED_AT, unsaved (+166 more)
+Cohesion: 0.02
+Nodes (188): INR(), removeFixtures(), document(), DRAFT, draftView(), draftWith(), EDITED_AT, unsaved (+180 more)
 
-### Community 251 - "HotelFormPeopleRepository"
-Cohesion: 0.06
-Nodes (10): HotelFormCorrections, requireSubmitted(), HotelFormLimits, HotelFormPeopleRepository, verifiedBy(), HotelFormStaffNotices, HotelFormSubmissionsRepository, NewRevision (+2 more)
-
-### Community 252 - "saved-hotel-card.tsx"
-Cohesion: 0.09
-Nodes (44): CardSummary(), HotelCard(), HotelCardPhoto(), activeFilterCount(), capacityRangeLabel(), cardFreshnessChip(), cardSummaryAccessibilityLabel(), destinationLabel() (+36 more)
+### Community 252 - "StatusChip"
+Cohesion: 0.02
+Nodes (277): CompareRoute(), SavedHotelsRoute(), MediaImage(), MediaImageProps, AskAmpmButton(), AskAmpmButtonProps, ConversationAbout, CompareBody() (+269 more)
 
 ### Community 253 - "hotels.test-utils.tsx"
-Cohesion: 0.04
-Nodes (111): HotelRoute(), compareApi(), HAVELI, mockBack, mockPush, mockWindow, PAVILION, ABOUT (+103 more)
+Cohesion: 0.03
+Nodes (116): HotelRoute(), compareApi(), HAVELI, mockBack, mockPush, mockWindow, PAVILION, ABOUT (+108 more)
 
 ### Community 254 - "email-delivery.service.ts"
-Cohesion: 0.07
-Nodes (22): keyOf(), sameSignature(), BODY, KEY, NOW, STAMP, SVIX_TOLERANCE_SECONDS, SvixHeaders (+14 more)
+Cohesion: 0.13
+Nodes (12): EmailDeliveryRepository, providerRefsFor(), RowChange, emailDeliveryReportJob, EmailDeliveryService, eventTime(), parse(), DeliveryOutcome (+4 more)
 
-### Community 255 - "redact"
-Cohesion: 0.05
-Nodes (42): EnvelopeInterceptor, isInScope(), entitlements(), jsonImage(), HASH_KEYS, hotelFormAuditImage(), isConsentKind(), isId() (+34 more)
+### Community 255 - "Sprint 3 feature brief — Module A kernel plumbing"
+Cohesion: 0.20
+Nodes (9): 2. Decision check (do this first), 3. Sprint goal and exit, 5.2 Job runner & event bus (BullMQ on Redis), 5. The features, in order, 6. Cross-cutting, 7. Hardening backlog to fold in (cheap, local, on-path), 8. What this leaves ready for sprint 4, Appendix — seams introduced this sprint and how they switch to live (+1 more)
 
 ### Community 256 - "ooxml.ts"
-Cohesion: 0.10
-Nodes (50): acceptedKind(), checkEmbedded(), checkPackage(), checkPart(), checkRelationships(), EMBEDDABLE, firstBytesSink(), mainTarget() (+42 more)
+Cohesion: 0.11
+Nodes (45): OoxmlKind, checkEmbedded(), checkPackage(), checkPart(), checkRelationships(), EMBEDDABLE, firstBytesSink(), mainTarget() (+37 more)
 
 ### Community 257 - "isAppError"
 Cohesion: 0.02
-Nodes (257): LeadsRoute(), CoupleDraft, CoupleFields(), CoupleFieldsProps, PartnerFields(), PartnerFieldsProps, Side, FilterChoiceRow() (+249 more)
+Nodes (192): LeadsRoute(), CoupleDraft, CoupleFields(), CoupleFieldsProps, PartnerFields(), PartnerFieldsProps, Side, DestinationFetchError() (+184 more)
 
 ### Community 258 - "conditions.ts"
-Cohesion: 0.08
-Nodes (49): Check, CHECKS, CONDITION_KINDS, FIELD_GROUPS, SIDES, SUBJECTS, View, VIEWS (+41 more)
+Cohesion: 0.13
+Nodes (35): Check, CHECKS, CONDITION_KINDS, conditionMet(), FIELD_GROUPS, SIDES, SUBJECTS, View (+27 more)
 
-### Community 259 - "Architecture changes from AMPM decisions of 25 October 2026"
-Cohesion: 0.09
-Nodes (23): Architecture principles (§1), Backups and disaster recovery table, Capacity and indicative running cost (USD 450 to 900 per month), Architecture changes from AMPM decisions of 25 October 2026, Client app: React Native iOS and Android (web build open), Team app: React Native iOS and Android, offline-first, department-scoped, Decisions for AMPM that this plan depends on (§15), Delivery: trunk-based development, staging auto-deploy, tagged production releases (+15 more)
+### Community 259 - "AMPM Technical Architecture and Integration Plan (DRAFT v0.2)"
+Cohesion: 0.07
+Nodes (26): Architecture principles (§1), Capacity and indicative running cost (USD 450 to 900 per month), Data layer (§8), Delivery: trunk-based development, staging auto-deploy, tagged production releases, Demo isolation by is_demo scoping and nightly seed restore, Digital Personal Data Protection Act 2023 controls, Environments: development, staging, production, Expand-and-contract migrations (+18 more)
 
 ### Community 260 - "claude_hooks_test.sh"
 Cohesion: 0.23
 Nodes (23): fail(), GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM, HOME, installed(), PATH, PNPM_LOG, ran_in() (+15 more)
 
 ### Community 261 - "app.module.ts"
-Cohesion: 0.02
-Nodes (75): rxjs@^7.8.1, AppModule, PlatformModule, clientKey(), expandIPv6(), RateLimitOptions, RateLimitGuard, build() (+67 more)
+Cohesion: 0.03
+Nodes (42): PlatformModule, DbModule, JobsModule, AdminModule, ClientLoginsModule, PartitionsModule, PermissionSetsModule, AuthModule (+34 more)
 
 ### Community 262 - "styles.ts"
-Cohesion: 0.04
-Nodes (87): SectionCardLook, GlassCardProps, NavLinksProps, NavLinkStyleOptions, BadgeContent, BadgeProps, badgeLabelStyles, BadgeStyleProps (+79 more)
+Cohesion: 0.03
+Nodes (93): NavLinksProps, NavLinkStyleOptions, FormButtonProps, E. Component library, tokens, API client, mobile and web shells (25 findings; the reviewer executed the tailwind-merge and contrast checks and the mobile bundle check), F. Infrastructure as code, workflows and repository tooling (22 findings; F1, F3, F4, F7, F9 and F10 re-read by the lead), Findings by area, BadgeContent, BadgeProps (+85 more)
 
-### Community 263 - "use-chat.ts"
+### Community 263 - "hotel-intake-contributors.controller.ts"
 Cohesion: 0.10
-Nodes (30): ThreadMessagesProps, acquireChatSocket(), chatSocketTarget(), open(), releaseChatSocket(), Shared, made, CHAT_QUERY_KEY (+22 more)
+Nodes (15): contributorParam, HotelIntakeContributorsController, contributorHotelName(), contributorSearchWhere(), HotelIntakeContributorsRepository, HotelIntakeContributorsService, lockedLive(), contributorExport() (+7 more)
 
-### Community 264 - "push-host.test.tsx"
-Cohesion: 0.07
-Nodes (35): ENTRY_ROUTES, PushHost(), SignedInPush(), clientHref(), pushHref(), staffHref(), LINE, useRefreshOnReturn() (+27 more)
+### Community 264 - "site_build.mjs"
+Cohesion: 0.08
+Nodes (28): The Hotels template, marked (npm package), Mermaid diagrams, Published claude.ai artifact for AMPM, Published brief page (claude.ai artifact), Published package page (claude.ai artifact), Published questions page (claude.ai artifact), site/brief.html (decision brief page) (+20 more)
 
 ### Community 265 - "proposal-detail.tsx"
-Cohesion: 0.11
-Nodes (37): StaffProposalThread(), proposalBadge, proposalDates, OpenProposal(), ProposalCard(), ProposalHeading(), Decision, DecisionButtons() (+29 more)
+Cohesion: 0.05
+Nodes (70): AttachButton(), ProposalDocumentControls(), ProposalProps, StaffProposalThread(), useAttach(), proposalBadge, proposalDates, OpenProposal() (+62 more)
 
 ### Community 266 - "services"
 Cohesion: 0.14
@@ -1505,15 +1559,15 @@ Nodes (16): name, services, volumes, alertmanager-data, caddy-config, caddy-data
 
 ### Community 269 - "Row"
 Cohesion: 0.02
-Nodes (237): totals(), AccountAgreementSheet(), AccountAgreementSheetProps, AccountAgreements(), AccountAgreementsProps, AgreementList(), AgreementRow(), AgreementsBody() (+229 more)
+Nodes (327): totals(), EnquiryClientPreviewRoute(), RequestDetailRoute(), AccountAgreementSheet(), AccountAgreementSheetProps, AccountAgreements(), AccountAgreementsProps, AgreementList() (+319 more)
 
 ### Community 270 - "services"
 Cohesion: 0.12
 Nodes (16): name, services, volumes, alertmanager-data, caddy-config, caddy-data, node-metrics, pg-run (+8 more)
 
 ### Community 272 - "uiCopy"
-Cohesion: 0.08
-Nodes (46): mockRouter, mockRouter, SERVICES, wizardApi(), API_BASE, CLOSED_ENQUIRY, CLOSED_ENQUIRY_ID, DECISION_ROUTE (+38 more)
+Cohesion: 0.09
+Nodes (40): mockRouter, mockRouter, SERVICES, wizardApi(), API_BASE, CLOSED_ENQUIRY, CLOSED_ENQUIRY_ID, DECISION_ROUTE (+32 more)
 
 ### Community 273 - "api"
 Cohesion: 0.15
@@ -1531,9 +1585,9 @@ Nodes (10): command, image, init, networks, read_only, restart, security_opt, st
 Cohesion: 0.17
 Nodes (12): JOB_WORKER, worker, command, environment, image, init, networks, read_only (+4 more)
 
-### Community 277 - "bot-check-field.tsx"
-Cohesion: 0.08
-Nodes (28): page(), BotCheck, BotCheckMount, BotCheckStatus, BotCheckTarget, BotCheckWidget, CHECKING, BotCheckCopy (+20 more)
+### Community 277 - "AMPM Platform Wireframe Specifications (wireframes.md v0.2)"
+Cohesion: 0.14
+Nodes (25): Wireframes assumptions register W-1 to W-15 (section 0), AUTH-01 Sign in, AUTH-02 Account activation, AUTH-03 Password reset, AUTH-04 Access help, AUTH-05 Authenticator enrolment (staff), AUTH-06 Mobile OTP sign-in (prospects and clients), Authentication screens AUTH (sign-in, activation, recovery, OTP) (+17 more)
 
 ### Community 278 - "environment"
 Cohesion: 0.33
@@ -1588,8 +1642,8 @@ Cohesion: 0.22
 Nodes (9): command, init, networks, read_only, restart, security_opt, stop_grace_period, tmpfs (+1 more)
 
 ### Community 291 - "raise-enquiry.test.tsx"
-Cohesion: 0.08
-Nodes (33): chatMessage(), conversation(), CONVERSATION_ID, ENQUIRY_ID, MINE, mockRouter, threadApi(), BASE (+25 more)
+Cohesion: 0.10
+Nodes (27): chatMessage(), conversation(), CONVERSATION_ID, ENQUIRY_ID, MINE, mockRouter, threadApi(), BASE (+19 more)
 
 ### Community 292 - "resources"
 Cohesion: 0.22
@@ -1600,24 +1654,24 @@ Cohesion: 0.22
 Nodes (9): command, deploy, image, networks, read_only, restart, security_opt, volumes (+1 more)
 
 ### Community 294 - "question-sheet.tsx"
-Cohesion: 0.11
-Nodes (39): KIND_OPTIONS, OptionsField(), QuestionFields(), QuestionFieldsProps, QuestionSheet(), QuestionSheetProps, QuestionSheetTarget, buildQuestion() (+31 more)
+Cohesion: 0.13
+Nodes (32): KIND_OPTIONS, OptionsField(), QuestionFields(), QuestionFieldsProps, QuestionSheet(), buildQuestion(), hasQuestionErrors(), isChoiceKind() (+24 more)
 
-### Community 295 - "ui/src/index.ts"
-Cohesion: 0.03
-Nodes (129): PortalRoute(), PortalPlanRoute(), EntitlementRows(), DemoAccountFrame(), DemoAccountStrip(), DemoAccountStripProps, buildDemoContact(), DEMO_CONTACT_KINDS (+121 more)
+### Community 295 - "Text"
+Cohesion: 0.02
+Nodes (254): EntitlementRows(), AccountCouple(), AccountCoupleProps, Partner(), PartnerProps, AccountFacts(), AccountFactsProps, FactRow() (+246 more)
 
 ### Community 296 - "postgres"
 Cohesion: 0.20
 Nodes (10): command, deploy, image, init, networks, restart, security_opt, shm_size (+2 more)
 
 ### Community 297 - "layout/index.ts"
-Cohesion: 0.11
-Nodes (38): cellLayout(), ColumnTable(), DataRow(), DataRowProps, DataTableProps, HeaderRow(), DataTableRowFrame(), DataTableRowFrameProps (+30 more)
+Cohesion: 0.12
+Nodes (36): cellLayout(), ColumnTable(), DataRow(), DataRowProps, DataTableProps, HeaderRow(), DataTableRowFrame(), DataTableRowFrameProps (+28 more)
 
 ### Community 298 - "cn"
 Cohesion: 0.02
-Nodes (268): SubscriptionsCardProps, PlanCardProps, NotFound(), metadata, NotFound(), dynamic, metadata, Page() (+260 more)
+Nodes (262): SubscriptionsCardProps, metadata, NotFound(), dynamic, metadata, Page(), AccessHelpIntro(), AccessHelpPage() (+254 more)
 
 ### Community 299 - "postgres"
 Cohesion: 0.25
@@ -1627,17 +1681,17 @@ Nodes (9): depends_on, depends_on, postgres, redis, depends_on, depends_on, cond
 Cohesion: 0.22
 Nodes (9): command, image, init, networks, restart, security_opt, shm_size, volumes (+1 more)
 
-### Community 301 - "principal.service.ts"
-Cohesion: 0.02
-Nodes (60): [subject = "local:admin", email], ActivationService, build(), Config, assertDevBuild(), DevGateEnv, DevLoginService, DEMO (+52 more)
+### Community 301 - "PrincipalRepository"
+Cohesion: 0.08
+Nodes (8): scope(), EntitlementCache, VALUE, PrincipalRecord, PrincipalRepository, effectiveSubscription(), FakeRepository, 5.1 Configuration accessor ("configuration, not code")
 
 ### Community 302 - "restore"
 Cohesion: 0.12
 Nodes (16): PGBACKREST_REPO1_CIPHER_PASS, POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, environment, command, environment, networks (+8 more)
 
 ### Community 303 - "Monitoring and alerts runbook (feature 6.7, D-054)"
-Cohesion: 0.08
-Nodes (25): App alerts, CertificateExpiringSoon, Edge alerts, EdgeProbeDown, External services (wired per environment), Host alerts, HostCPUSaturated, HostDiskFillingUp (+17 more)
+Cohesion: 0.06
+Nodes (31): App alerts, Backup alerts, BackupMetricsMissing, BackupTooOld, CertificateExpiringSoon, Edge alerts, EdgeProbeDown, External services (wired per environment) (+23 more)
 
 ### Community 304 - "http"
 Cohesion: 0.15
@@ -1647,9 +1701,9 @@ Nodes (12): fail_if_not_ssl, ip_protocol_fallback, method, preferred_ip_protocol
 Cohesion: 0.15
 Nodes (12): description, runbook, summary, groups, name, rules, severity, alert (+4 more)
 
-### Community 306 - "hotel-form-people.repository.ts"
-Cohesion: 0.07
-Nodes (25): WithdrawnConsent, HotelFormPhotoFlags, build(), covered, uncovered, unhashed, changedAnything(), DISPLAY_ONLY (+17 more)
+### Community 306 - "hotel-form-photo-flags.spec.ts"
+Cohesion: 0.13
+Nodes (7): HotelFormPhotoFlags, build(), covered, uncovered, unhashed, HotelInfoRequestMergeRowsRepository, MediaAdoptionService
 
 ### Community 307 - "api"
 Cohesion: 0.17
@@ -1681,7 +1735,7 @@ Nodes (12): condition, db-metrics, command, depends_on, deploy, image, networks,
 
 ### Community 314 - "apps_mobile_src_test_render_within"
 Cohesion: 0.06
-Nodes (59): CLIENT_NAME, detailFixture(), ENQUIRY_ID, EnquiryEvent, enquiryFixture(), eventFixture(), HOTEL_ID, HOTEL_NAME (+51 more)
+Nodes (53): CLIENT_NAME, detailFixture(), ENQUIRY_ID, EnquiryEvent, enquiryFixture(), eventFixture(), HOTEL_ID, hotelTeamMeFixture() (+45 more)
 
 ### Community 315 - "expo-router"
 Cohesion: 0.67
@@ -1712,8 +1766,8 @@ Cohesion: 0.18
 Nodes (11): command, image, networks, profiles, read_only, restart, security_opt, tmpfs (+3 more)
 
 ### Community 322 - "glass-panel.native.tsx"
-Cohesion: 0.13
-Nodes (8): Variant, VARIANTS, config, RADIUS, stories, StyledVideoView, Video(), VideoProps
+Cohesion: 0.14
+Nodes (7): Variant, VARIANTS, config, RADIUS, StyledVideoView, Video(), VideoProps
 
 ### Community 323 - "alertmanager"
 Cohesion: 0.20
@@ -1747,13 +1801,13 @@ Nodes (14): environment, METRICS_PORT, NODE_ENV, command, environment, image, ne
 Cohesion: 0.20
 Nodes (10): command, deploy, image, networks, ports, read_only, restart, security_opt (+2 more)
 
-### Community 331 - "HotelDetailView"
-Cohesion: 0.14
-Nodes (33): CheckAvailabilityButton(), CompareButton(), HotelPagePermissions, SaveButton(), savedLabel(), SaveHeartButton(), useShortlistToggle(), HotelDesktopMainProps (+25 more)
+### Community 331 - "T2 Record detail with tabs template"
+Cohesion: 0.13
+Nodes (30): CP-11 Subscription, plans and agreements, CP-20 Wedding dashboard, CP-24 Budget, CP-25 Invoice detail and payment, CP-40 Feedback, CP-41 Closed project state, PUB-07 Demo and subscription, T2 Record detail with tabs template (+22 more)
 
-### Community 332 - "SegmentedControl"
-Cohesion: 0.06
-Nodes (64): LegalTextsRoute(), PlansRoute(), Block(), LegalBlocks(), Draft(), History(), InForce(), LegalTextPanel() (+56 more)
+### Community 332 - "plan-detail-sheet.tsx"
+Cohesion: 0.32
+Nodes (13): planHoldersText(), planModulesText(), planPriceText(), planRowSummary(), planStatusChip(), planTermText(), STATUS, PlanActions() (+5 more)
 
 ### Community 333 - "deploy.yml"
 Cohesion: 0.22
@@ -1780,16 +1834,16 @@ Cohesion: 0.22
 Nodes (9): command, image, networks, profiles, read_only, restart, security_opt, volumes (+1 more)
 
 ### Community 339 - "AMPM User-Flow Diagrams (DRAFT v0.2)"
-Cohesion: 0.11
-Nodes (30): Job: incident escalation timer, Job: material-change impact flags, Client entitlement resolution by account state (§3), Client request status transitions, Project closure checklist transitions, Hotel enquiry status transitions, Incident status transitions, SYS — System principal (jobs, webhooks, automation) (+22 more)
+Cohesion: 0.10
+Nodes (31): Deployment freeze while any project is live, Job: incident escalation timer, Job: material-change impact flags, Client entitlement resolution by account state (§3), Client request status transitions, Project closure checklist transitions, Hotel enquiry status transitions, Incident status transitions (+23 more)
 
 ### Community 340 - "notification-preferences.service.ts"
-Cohesion: 0.10
-Nodes (14): NotificationPreferencesController, NotificationPreferencesRepository, OptInRow, isOn(), NotificationPreferencesService, optInView(), Owner, topicState() (+6 more)
+Cohesion: 0.08
+Nodes (24): NotificationPreferencesRepository, OptInRow, PreferenceRow, isOn(), NotificationPreferencesService, optInView(), Owner, topicState() (+16 more)
 
 ### Community 341 - "reference-edit-sheet.tsx"
-Cohesion: 0.23
-Nodes (15): intOrNull(), wholeNumberError(), FieldsProps, NO_ERRORS, Patch, ReferenceEditSheetProps, useReferenceForm(), useReferenceSave() (+7 more)
+Cohesion: 0.21
+Nodes (17): wholeNumberError(), FieldsProps, NO_ERRORS, Patch, ReferenceCountFields(), ReferenceEditSheet(), ReferenceEditSheetProps, ReferenceFields() (+9 more)
 
 ### Community 342 - "with"
 Cohesion: 0.25
@@ -1800,12 +1854,12 @@ Cohesion: 0.43
 Nodes (8): build, context, dockerfile, build, build, build, build, build
 
 ### Community 344 - "seed.ts"
-Cohesion: 0.15
-Nodes (19): Account, AccountOptions, assignRole(), DESTINATIONS, HOTELS, seedDestinations(), seedHotels(), joinProject() (+11 more)
+Cohesion: 0.10
+Nodes (32): @prisma/adapter-pg@7.10.1, args, main(), prisma, Account, AccountOptions, assignRole(), DESTINATIONS (+24 more)
 
 ### Community 345 - "useMe"
-Cohesion: 0.04
-Nodes (98): FieldNotesRoute(), GalleryRoute(), AuthedRedirect(), IndexRoute(), NotFoundRoute(), AccessCard(), AccountDetails(), AppLink (+90 more)
+Cohesion: 0.02
+Nodes (142): AccountRoute(), FieldNotesRoute(), GalleryRoute(), AuthedRedirect(), IndexRoute(), NotFoundRoute(), AccessCard(), AccountDetails() (+134 more)
 
 ### Community 346 - "env"
 Cohesion: 0.15
@@ -1819,9 +1873,9 @@ Nodes (7): if, outputs, runs-on, timeout-minutes, build, app_ref, postgres_ref
 Cohesion: 0.48
 Nodes (7): steps, steps, id, if, name, run, uses
 
-### Community 349 - "hotel-form-upload-load.ts"
-Cohesion: 0.20
-Nodes (11): apiUrl, auth, main(), photo(), register(), rssOf(), run, send() (+3 more)
+### Community 349 - "media-upload.e2e-spec.ts"
+Cohesion: 0.06
+Nodes (26): sharp@^0.35.5, apiUrl, auth, main(), photo(), register(), rssOf(), run (+18 more)
 
 ### Community 350 - "jobs"
 Cohesion: 0.15
@@ -1829,7 +1883,7 @@ Nodes (13): if, needs, runs-on, steps, timeout-minutes, runs-on, timeout-minutes
 
 ### Community 351 - "client.ts"
 Cohesion: 0.07
-Nodes (30): RFC-9110, Answered, answeredBy(), createApiClient(), authHeaders(), request(), run(), upload() (+22 more)
+Nodes (28): RFC-9110, Answered, answeredBy(), createApiClient(), authHeaders(), request(), run(), upload() (+20 more)
 
 ### Community 352 - "with"
 Cohesion: 0.18
@@ -1839,13 +1893,13 @@ Nodes (11): quality, if, needs, runs-on, steps, timeout-minutes, with, cache (+3
 Cohesion: 0.33
 Nodes (6): branches, paths, types, True, push, release
 
-### Community 354 - "hotel-detail.format.ts"
-Cohesion: 0.08
-Nodes (31): SaveButtonProps, HotelCardProps, AccessLine, joined(), journey(), PhotoGroup, photoGroups(), roomKindLine() (+23 more)
+### Community 354 - "hotel-detail-client.ts"
+Cohesion: 0.16
+Nodes (12): PhotoGroup, TileProps, facilitiesClientView, HotelAccessClientView, HotelFoodClientView, access, detail, food (+4 more)
 
 ### Community 355 - "Technology choices as short ADRs (§4)"
-Cohesion: 0.12
-Nodes (31): Background jobs (§9): idempotent and outcome-recorded, api container: NestJS modular monolith (REST, OpenAPI, WebSocket), Edge: CloudFront CDN with signed URLs, WAF, load balancer with TLS termination, Object storage: three S3 buckets by sensitivity, PostgreSQL 16 on RDS Multi-AZ with PITR, Redis (ElastiCache): queues, sessions, rate limits, caches, chat bus, web-app container: Next.js client portal, demo mode and team workspace, web-public container: Next.js static pages and guest RSVP portal (+23 more)
+Cohesion: 0.11
+Nodes (34): Architecture risks and mitigations (§14), Backups and disaster recovery table, api container: NestJS modular monolith (REST, OpenAPI, WebSocket), Edge: CloudFront CDN with signed URLs, WAF, load balancer with TLS termination, Object storage: three S3 buckets by sensitivity, PostgreSQL 16 on RDS Multi-AZ with PITR, Redis (ElastiCache): queues, sessions, rate limits, caches, chat bus, Video delivery: Cloudflare Stream or Mux with signed playback (+26 more)
 
 ### Community 356 - "deploy.sh"
 Cohesion: 0.73
@@ -1857,19 +1911,19 @@ Nodes (13): bad(), commit(), exits(), g(), has(), holds(), lacks(), ok() (+5 mor
 
 ### Community 358 - "MeResponse"
 Cohesion: 0.06
-Nodes (51): meFetch(), renderFrame(), demoApi(), mockPush, COMPLETE, mockPush, PAY, subscribed() (+43 more)
+Nodes (51): DemoAccountFrame(), meFetch(), renderFrame(), demoApi(), mockPush, macrosRefusal(), COMPLETE, mockPush (+43 more)
 
 ### Community 359 - "tab-bar-item.tsx"
 Cohesion: 0.09
-Nodes (41): Indicator(), LockGlyph(), Marked(), MarkerPlace, stateOf(), TabBarItem, TabBarTab(), TabBarTabProps (+33 more)
+Nodes (38): Indicator(), LockGlyph(), Marked(), MarkerPlace, stateOf(), TabBarItem, TabBarTab(), TabBarTabProps (+30 more)
 
-### Community 360 - "exports.test.ts"
-Cohesion: 0.09
-Nodes (31): report(), DocumentRow, documentRows(), documentTableRows(), isSeparator(), lineOf(), LINES, transitionRows() (+23 more)
+### Community 360 - "bot-check.adapter.ts"
+Cohesion: 0.10
+Nodes (20): BOT_CHECK_TIMEOUT_MS, BotCheckAdapter, BotCheckFetch, BotCheckLogger, BotCheckOptions, loggableCodes(), mismatch(), present() (+12 more)
 
 ### Community 361 - "held-sections.ts"
 Cohesion: 0.03
-Nodes (218): RowPhotos(), RowPhotosProps, decoded(), Change, choiceField(), textField(), withRow(), Answers (+210 more)
+Nodes (229): TEST_API_BASE, withApi(), RowPhotos(), RowPhotosProps, button(), NOW, buttonsIn(), tagsWith() (+221 more)
 
 ### Community 362 - "x-prod-env"
 Cohesion: 0.07
@@ -1884,8 +1938,8 @@ Cohesion: 0.50
 Nodes (3): COMPOSE_PROJECT_NAME, pg(), smoke-restore.sh script
 
 ### Community 365 - "5. The features, in order"
-Cohesion: 0.08
-Nodes (25): 1. Where we start, 2. Decisions to settle first (do this before any code), 3. Sprint goal and exit, 4. Before any code, 5. The features, in order, 6.1 Container images + the local Compose stack, 6.2 Caddy edge, 6.3 Data layer as code: PostgreSQL config + pgBackRest (+17 more)
+Cohesion: 0.12
+Nodes (16): 1. Where we start, 2. Decisions to settle first (do this before any code), 3. Sprint goal and exit, 4. Before any code, 5. The features, in order, 6.1 Container images + the local Compose stack, 6.2 Caddy edge, 6.3 Data layer as code: PostgreSQL config + pgBackRest (+8 more)
 
 ### Community 366 - "collect-metrics.sh"
 Cohesion: 0.70
@@ -1896,8 +1950,8 @@ Cohesion: 0.83
 Nodes (3): finish_run(), backup.sh script, start_run()
 
 ### Community 368 - "hotel-form-files.ts"
-Cohesion: 0.06
-Nodes (55): downscaledPhoto(), downscaledSize(), encoded(), ENCODED_AS, PHOTO_LONG_SIDE_PX, draftItem(), FileItemHandlers, fileItemsOf() (+47 more)
+Cohesion: 0.05
+Nodes (80): FileGroup, fileGroupsOf(), headingOf(), rowNamesOf(), draftItem(), FileItemHandlers, fileItemsOf(), inPlace() (+72 more)
 
 ### Community 369 - "creation_rules"
 Cohesion: 0.50
@@ -1907,37 +1961,37 @@ Nodes (3): creation_rules, age, path_regex
 Cohesion: 0.19
 Nodes (28): environment, AV_PROVIDER, BOT_CHECK_PROVIDER, BOT_CHECK_URL, CLAMAV_HOST, CLIENT_OTP_SCREEN_ECHO, CORS_ORIGINS, DYNAMIC_ROLES (+20 more)
 
-### Community 372 - "hotel-info-request-reminder.service.ts"
-Cohesion: 0.08
-Nodes (28): HOTEL_FORM_REMINDABLE_STATUSES, chaseWhere(), LIVE, shiftDays(), NOW, HotelInfoRequestRefreshRepository, refreshTargetOf(), alreadySent() (+20 more)
+### Community 372 - "hotel-catalogue-fields.e2e-spec.ts"
+Cohesion: 0.10
+Nodes (12): ROOMY_DEMO, setDemoLimits(), fakeEntitlements(), fakePrincipal(), CLIENT_HIDDEN, INTERNAL, LOCATION, RESTRICTED (+4 more)
 
 ### Community 373 - "backup-media.test.sh"
 Cohesion: 0.26
 Nodes (17): absent(), backup(), bad(), cron(), exits(), linked(), listing(), never() (+9 more)
 
-### Community 376 - "documents.service.ts"
-Cohesion: 0.11
-Nodes (20): downloadFileName(), AttachDocument, DocumentBlob, documentStorageKey(), IMAGE_FORMATS, KeptContent, requireUploader(), sha256() (+12 more)
+### Community 376 - "ContentKind"
+Cohesion: 0.29
+Nodes (6): downloadFileName(), KeptPhoto, CONTENT_KINDS, ContentKind, ContentKindInfo, contentKindOfMimeType()
 
-### Community 377 - "core/src/index.ts"
-Cohesion: 0.04
-Nodes (60): preferred(), access(), permissions(), access(), access(), access(), NOTHING, access() (+52 more)
+### Community 377 - "hotel-row-match.ts"
+Cohesion: 0.11
+Nodes (18): CONTACT_KEYS, editDistance(), HotelContactMatch, HotelContactMatchKey, HotelContactProbe, HotelMatchableContact, HotelNamedRow, isSimilarKey() (+10 more)
 
 ### Community 378 - "FileUploads"
-Cohesion: 0.14
-Nodes (10): quietUploads(), FileUploads, FileUploadsDeps, saidOf(), harness(), HeldSend, keptView(), MENU (+2 more)
+Cohesion: 0.26
+Nodes (3): quietUploads(), FileUploads, saidOf()
 
 ### Community 379 - "use-field-notes.ts"
-Cohesion: 0.12
-Nodes (14): createOfflineStore(), createOfflineStore(), MemoryStore, LocalNote, NoteDraft, SyncResolution, NoteRow, QueueRow (+6 more)
+Cohesion: 0.11
+Nodes (15): createOfflineStore(), createOfflineStore(), MemoryStore, LocalNote, NoteDraft, OfflineStore, SyncResolution, NoteRow (+7 more)
 
 ### Community 380 - "hotel-form-merge.ts"
-Cohesion: 0.03
-Nodes (111): ReviewSubmissionProps, canonicalFieldValue(), HotelFieldKind, changesAnything(), changesChannel(), CONTACT_ITEM, CONTACT_KEYS, CONTACT_KINDS (+103 more)
+Cohesion: 0.05
+Nodes (78): MergeConfirmSheetProps, canonicalFieldValue(), HotelFieldKind, HOTEL_FORM_SLOT_SECTION, currentOf(), fieldItem(), fieldItems(), fitsField() (+70 more)
 
 ### Community 381 - "hotel-form-sections.ts"
-Cohesion: 0.03
-Nodes (128): accessOf(), answered(), AnswerGroup, answerLinesOf(), Answers, areaOf(), bookingTerms(), BUYOUT (+120 more)
+Cohesion: 0.04
+Nodes (91): hasDotSegment(), INDIA_POSTAL_CODE, isGoogleMapsUrl(), MAPS_ROUTES, MAPS_URL_MAX_LENGTH, normalisePostalCode(), postalCodeProblem(), isWellFormedText() (+83 more)
 
 ### Community 382 - "WHY: Why AMPM App"
 Cohesion: 0.21
@@ -1945,99 +1999,99 @@ Nodes (18): Added requirement: platform for AMPM's internal business use, not fo
 
 ### Community 383 - "Hotel Information Form and the hotel catalogue: integration plan"
 Cohesion: 0.05
-Nodes (40): 10.1 Slices, 10.2 Deploy checklist for every slice, 10. Delivery for one developer, 11. Go-live gates, 12.1 Decision records (proposed numbers; confirm at creation), 12.2 Documents, 12. Records and documents to update, 13. Risks (+32 more)
+Nodes (43): 10.1 Slices, 10.2 Deploy checklist for every slice, 10. Delivery for one developer, 11. Go-live gates, 12.1 Decision records (proposed numbers; confirm at creation), 12.2 Documents, 12. Records and documents to update, 13. Risks (+35 more)
 
 ### Community 384 - "ship-source.sh"
 Cohesion: 0.39
 Nodes (5): box(), parent_dirs(), ship-source.sh script, sums(), unpack()
 
 ### Community 385 - "screen.tsx"
-Cohesion: 0.13
-Nodes (28): BodyProps, FooterProps, ScreenFrame, ScreenFrameContext, ScreenFrameProvider(), ScreenFrameProviderProps, useScreenFrame(), isPresent() (+20 more)
+Cohesion: 0.15
+Nodes (24): BodyProps, FooterProps, ScreenFrame, ScreenFrameContext, ScreenFrameProviderProps, useScreenFrame(), isPresent(), KeyboardAreaProps (+16 more)
 
-### Community 386 - "hotel-info-request-mailer.ts"
+### Community 386 - "notification.repository.ts"
 Cohesion: 0.05
-Nodes (41): HOTEL_FORM_CHANGES_TEMPLATE, HOTEL_FORM_CONTACT_CHANGED_TEMPLATE, HOTEL_FORM_LINK_TEMPLATE, HOTEL_FORM_NAMED_CONTACT_TEMPLATE, HOTEL_FORM_REMINDER_TEMPLATE, HOTEL_FORM_TEMPLATE_PREFIX, HOTEL_FORM_THANKS_TEMPLATE, HotelFormEmailGate (+33 more)
+Nodes (36): Message, clientNoticeEmail(), noticeBeside(), NotificationAdapters, gateRefOf(), NOTIFICATION_GATE_REF_KEY, renderVariables, renderVariablesOf() (+28 more)
 
 ### Community 387 - "zip.ts"
-Cohesion: 0.10
-Nodes (29): CentralEntry, decodeName(), descriptorEnd(), CENTRAL_SIGNATURE, END_NEEDLE, END_RECORD_BYTES, END_SIGNATURE, EndRecord (+21 more)
+Cohesion: 0.14
+Nodes (24): CentralEntry, decodeName(), descriptorEnd(), CENTRAL_SIGNATURE, END_NEEDLE, END_RECORD_BYTES, END_SIGNATURE, EndRecord (+16 more)
 
-### Community 388 - "hotels-admin.format.ts"
-Cohesion: 0.02
-Nodes (161): CatalogueHints(), DuplicateHints(), DuplicateHintsProps, HintFacts(), HintRow(), HintsBody(), HintsList(), duplicateHintReasons() (+153 more)
+### Community 388 - "rate-cards.form.ts"
+Cohesion: 0.08
+Nodes (49): hasErrors(), VERIFICATION_SOURCES, MediaOptionPicker(), MediaOptionPickerProps, OptionChip(), OptionChipProps, PickerLabel(), PickerLabelProps (+41 more)
 
-### Community 389 - "use-lead-workspace.ts"
-Cohesion: 0.12
-Nodes (20): useConvertLead(), useAssignLeadOwner(), useMergeLead(), leadDemoQueryKey(), useGrantLeadDemo(), useInvalidateLead(), useRevokeLeadDemo(), leadQueryKey() (+12 more)
+### Community 389 - "merge-writes.ts"
+Cohesion: 0.11
+Nodes (29): changesAnything(), changesChannel(), CONTACT_ITEM, CONTACT_KEYS, CONTACT_KINDS, contactItem(), contactItems(), contactValue() (+21 more)
 
-### Community 390 - "hotels.format.desktop.ts"
-Cohesion: 0.15
-Nodes (23): HotelAccess(), HotelDesktopSide(), accessLines(), foodFacts(), hasAccessOrFood(), HotelFacilities(), HotelFacilitiesProps, HotelFood() (+15 more)
+### Community 390 - "upload-guards.e2e-spec.ts"
+Cohesion: 0.08
+Nodes (12): CSV_ONLY, RASTER_IMAGES, sendFile(), sendInPieces(), ServedFile, served(), answerBeforeBody(), answerOf() (+4 more)
 
-### Community 391 - "hotel-audience.ts"
-Cohesion: 0.10
-Nodes (23): DESTINATION_CREATE, HOTEL_CONTACTS_READ, HOTEL_CONTACTS_UPDATE, HOTEL_MEDIA_CREATE, HOTEL_NOTES_READ, HOTEL_NOTES_UPDATE, HOTEL_PROFILE_READ, HOTEL_PROFILE_UPDATE (+15 more)
+### Community 391 - "render.ts"
+Cohesion: 0.13
+Nodes (23): templateOf(), dedupe(), escapeHtml(), NONE, Rendered, renderEmail(), renderPush(), RenderResult (+15 more)
 
 ### Community 392 - "tokens/src/index.ts"
-Cohesion: 0.03
-Nodes (96): header(), channels(), contrast(), luminance(), checkContrast(), colorVariables(), contrastFailures(), cssFontList() (+88 more)
-
-### Community 393 - "hotel-info-request-issue.service.ts"
 Cohesion: 0.05
-Nodes (41): IST, istDateTime(), isSuperAdmin(), createColumns(), createdAudit(), Issue, ResolvedTarget, staffColumnsOf() (+33 more)
+Nodes (78): header(), channels(), contrast(), luminance(), checkContrast(), colorVariables(), contrastFailures(), cssFontList() (+70 more)
+
+### Community 393 - "hotel-info-request-link.ts"
+Cohesion: 0.31
+Nodes (8): IST, istDateTime(), expiryForEmail(), hashLinkSecret(), HOTEL_FORM_LINK_PREFIX, hotelFormLinkUrl(), LinkSecret, mintLinkSecret()
 
 ### Community 394 - "form-pages.ts"
 Cohesion: 0.18
 Nodes (23): asha, person(), person(), CONTENT, expectAccessible(), ACCURACY_STATEMENT, answerWhatSubmitNeeds(), backToOverview() (+15 more)
 
-### Community 395 - "AMPM Platform Wireframe Specifications (wireframes.md v0.2)"
-Cohesion: 0.04
-Nodes (156): Wireframes assumptions register W-1 to W-15 (section 0), AUTH-01 Sign in, AUTH-02 Account activation, AUTH-03 Password reset, AUTH-04 Access help, AUTH-05 Authenticator enrolment (staff), AUTH-06 Mobile OTP sign-in (prospects and clients), Authentication screens AUTH (sign-in, activation, recovery, OTP) (+148 more)
+### Community 395 - "Client portal: engaged wedding CP-20 to CP-42 (Phases 2 to 4)"
+Cohesion: 0.18
+Nodes (29): CP-10 Hotel proposal detail and decision, CP-21 Wedding overview and contacts, CP-22 Functions list, CP-23 Function workspace, CP-26 Vendor options, CP-27 Vendor proposal detail, CP-28 Design studio, CP-29 Design item detail (+21 more)
 
 ### Community 396 - "stepper.tsx"
-Cohesion: 0.18
-Nodes (24): connector(), HorizontalStep(), StepMarker(), StepText(), StepView, VerticalStep(), StepperProps, StepperStateLabels (+16 more)
+Cohesion: 0.15
+Nodes (28): ActivationSteps(), STEPS, connector(), HorizontalStep(), StepMarker(), StepText(), StepView, VerticalStep() (+20 more)
 
 ### Community 397 - "use-plan-purchase.ts"
-Cohesion: 0.14
-Nodes (22): isRazorpayCheckoutAvailable, openRazorpayCheckout(), RazorpayCheckoutDismissedError, RazorpayCheckoutFailedError, RazorpayCheckoutOptions, RazorpayCheckoutResult, isRazorpayCheckoutAvailable, loadCheckoutScript() (+14 more)
+Cohesion: 0.22
+Nodes (12): isRazorpayCheckoutAvailable, RazorpayCheckoutDismissedError, RazorpayCheckoutFailedError, RazorpayCheckoutOptions, RazorpayCheckoutResult, isRazorpayCheckoutAvailable, loadCheckoutScript(), openRazorpayCheckout() (+4 more)
 
 ### Community 399 - "./styles"
 Cohesion: 0.50
 Nodes (4): exports, ./styles, default, types
 
-### Community 400 - "hotel-compare-table.tsx"
-Cohesion: 0.09
-Nodes (43): CompareAttr, compareAttrs(), compareCellText(), compareFreshnessChip(), RATE_ROWS, rateForType(), rateRowLabel(), rateValueText() (+35 more)
+### Community 400 - "metrics.server.spec.ts"
+Cohesion: 0.12
+Nodes (11): exposition(), EXPOSITION_CONTENT_TYPE, MetricFamily, MetricsModule, MetricsRepository, MetricsServer, logger, serve() (+3 more)
 
 ### Community 401 - "path"
 Cohesion: 0.12
 Nodes (21): env_file, path, required, env_file, pull_policy, env_file, pull_policy, volumes (+13 more)
 
-### Community 402 - "Card"
-Cohesion: 0.04
-Nodes (93): StaffUserRoute(), AccountSavedHotelRow(), AccountSavedHotels(), AccountSavedHotelsProps, SavedHotelList(), ClientSavedHotelsTable(), ClientSavedHotelsTableProps, COLUMNS (+85 more)
+### Community 402 - "account-saved-hotels.tsx"
+Cohesion: 0.19
+Nodes (22): AccountSavedHotelRow(), AccountSavedHotels(), AccountSavedHotelsProps, SavedHotelList(), ClientSavedHotelsTableProps, COLUMNS, HotelCell(), savedByClientsHeading() (+14 more)
 
 ### Community 403 - "plan-admin.form.ts"
-Cohesion: 0.14
-Nodes (24): BLANK, daysOf(), fieldsOf(), PlanDraft, planDraftErrors, planDraftOf(), PLAN, toPlanCreate() (+16 more)
+Cohesion: 0.26
+Nodes (15): BLANK, daysOf(), fieldsOf(), PlanDraft, planDraftErrors, planDraftOf(), PLAN, toPlanCreate() (+7 more)
 
 ### Community 404 - "toast-viewport.tsx"
-Cohesion: 0.15
-Nodes (19): DEFAULT_TOAST_DURATION_MS, ToastContext, ToastProviderProps, BEHAVIOURS, Demo, stories, TONES, toastFrameStyles (+11 more)
-
-### Community 405 - "hotel-form-people.repository.ts"
-Cohesion: 0.12
-Nodes (18): Enrolled, isNamedOnForm(), LIVE_NOTICE_CONSENT, NAMED_PERSON_SELECT, NamedPersonRow, CodeEntered, ContributorRow, Declarations (+10 more)
-
-### Community 407 - "raise-enquiry.ts"
-Cohesion: 0.22
-Nodes (18): EnquiryClientOption, NewEnquiryForm, useCreateSubmit(), useNewEnquiryForm(), RaiseEnquiryForm, raiseFailure(), useRaiseEnquiryForm(), useRaiseSubmit() (+10 more)
-
-### Community 408 - "MediaUploadService"
 Cohesion: 0.13
-Nodes (16): CLIENT_VISIBILITIES, DEMO_VISIBILITIES, DERIVABLE_IMAGE_KINDS, DerivativeKeys, isDerivableImage(), MAX_UPLOAD_BYTES, MEDIA_CONTENT_KINDS, mediaFileName() (+8 more)
+Nodes (23): DEFAULT_TOAST_DURATION_MS, ToastContext, ToastProviderProps, BEHAVIOURS, Demo, stories, ToastDemo(), TONES (+15 more)
+
+### Community 405 - "hotel-form-photo-permission.ts"
+Cohesion: 0.36
+Nodes (5): DisplayConsentRow, isNewer(), photoPermissionOf(), AT, LATER
+
+### Community 407 - "glass-panel/index.ts"
+Cohesion: 0.14
+Nodes (20): SectionCardLook, CardProps, CardRoot, CardSurface(), RootProps, CardFrameStyleProps, cardFrameStyles, cardGlassRecipe (+12 more)
+
+### Community 408 - "answer-lines.ts"
+Cohesion: 0.15
+Nodes (29): accessOf(), answered(), AnswerGroup, answerLinesOf(), Answers, areaOf(), bookingTerms(), BUYOUT (+21 more)
 
 ### Community 409 - "deploy"
 Cohesion: 0.33
@@ -2048,140 +2102,140 @@ Cohesion: 0.33
 Nodes (6): tools, if, needs, runs-on, steps, timeout-minutes
 
 ### Community 411 - "media.format.ts"
-Cohesion: 0.07
-Nodes (57): HotelMediaRoute(), AddMediaSheet(), AddMediaSheetProps, chooseFile(), EMPTY_DRAFT, fileLabel(), FilePickerRow(), inputFrom() (+49 more)
+Cohesion: 0.06
+Nodes (62): HotelMediaRoute(), AddMediaSheet(), AddMediaSheetProps, chooseFile(), EMPTY_DRAFT, fileLabel(), FilePickerRow(), inputFrom() (+54 more)
 
 ### Community 412 - "hotel-documents.test-utils.ts"
 Cohesion: 0.13
-Nodes (24): macrosRefusal(), renderLibrary(), openUpload(), renderLibrary(), mockRouter, renderAs(), renderLibrary(), renderTab() (+16 more)
+Nodes (27): renderLibrary(), openUpload(), renderLibrary(), mockRouter, renderAs(), HotelDocumentsScreen(), renderLibrary(), renderTab() (+19 more)
 
 ### Community 413 - "hotel-form-pages.test.tsx"
-Cohesion: 0.09
-Nodes (25): INNER_PAGES, next, pageOf(), HotelFormLayout(), metadata, dynamic, HotelFormOverview(), dynamic (+17 more)
+Cohesion: 0.04
+Nodes (47): page(), INNER_PAGES, next, pageOf(), HotelFormLayout(), metadata, dynamic, HotelFormOverview() (+39 more)
 
-### Community 414 - "use-staff-hotels.ts"
-Cohesion: 0.05
-Nodes (73): useEnquiryClientPreview(), useHotelClientPreview(), documentsPath(), hotelDocumentsQueryKey(), HotelDocumentUploadInput, hotelDocumentUploadPath(), Call, Seen (+65 more)
+### Community 414 - "use-hotel-profile-form.ts"
+Cohesion: 0.17
+Nodes (23): ProfilePatch, blockedSaveToast(), errorsOnShow(), FIELD_LABEL, firstInvalidField(), isProfileFieldKey(), placeServerErrors(), PROFILE_FIELD_ORDER (+15 more)
 
 ### Community 415 - "app-error.filter.ts"
-Cohesion: 0.08
-Nodes (27): answerParserRefusal(), AppErrorFilter, clientErrorStatus(), errorType(), fromStatus(), PARSER_MESSAGES, PARSER_TYPES, parserRefusal() (+19 more)
+Cohesion: 0.05
+Nodes (36): AppModule, openTcpHandles(), openTcpHandlesWhenSettled(), answerParserRefusal(), AppErrorFilter, clientErrorStatus(), errorType(), fromStatus() (+28 more)
 
 ### Community 416 - "app-chrome.test.tsx"
-Cohesion: 0.09
-Nodes (27): activationApi(), CLIENT_INVITE, CODE_SENT, mockReplace, mockSetAccessToken, openInvitation(), Routes, sendActivationCode() (+19 more)
+Cohesion: 0.06
+Nodes (39): activationApi(), CLIENT_INVITE, CODE_SENT, mockReplace, mockSetAccessToken, openInvitation(), Routes, sendActivationCode() (+31 more)
 
 ### Community 417 - "hotel-food.form.ts"
-Cohesion: 0.18
-Nodes (20): chipTestID(), CuisineChips(), CuisineChipsProps, FoodFacts(), HotelFoodFields(), HotelFoodFieldsProps, cuisineChoices(), distinctLabels() (+12 more)
+Cohesion: 0.22
+Nodes (18): chipTestID(), CuisineChips(), CuisineChipsProps, CuisinesFetchError(), cuisineChoices(), distinctLabels(), foodBody, FoodDraft (+10 more)
 
 ### Community 418 - ".warn"
 Cohesion: 0.02
-Nodes (132): MemoryRateLimitStore, requestContext, AuthTokenService, CHALLENGE_MAX_ATTEMPTS, hashToken(), issueToken(), LiveCode, LiveToken (+124 more)
+Nodes (107): clientKey(), expandIPv6(), RateLimitGuard, build(), OPTIONS, PRINCIPAL, Window, MemoryRateLimitStore (+99 more)
 
-### Community 420 - "Integration plan (§10): one adapter per provider"
-Cohesion: 0.13
-Nodes (20): Architecture risks and mitigations (§14), Monthly partitioning of audit_events and notifications, Video delivery: Cloudflare Stream or Mux with signed playback, Integration: ICS calendar feed (Google Calendar sync later), Integration: Amazon SES email, Integration: external hotel systems (none in v1, GP-39), Integration plan (§10): one adapter per provider, Integration: Indian SMS provider with DLT registration (+12 more)
+### Community 420 - "Shared kernel"
+Cohesion: 0.21
+Nodes (9): Monthly partitioning of audit_events and notifications, Job: notification dispatch on domain events, Audit events module (A), Identity and sessions module (A), Notifications module (A), Policy and entitlements module, Shared kernel, Server-side sessions in Redis with secure HttpOnly SameSite cookies (+1 more)
 
 ### Community 421 - "contacts.form.ts"
-Cohesion: 0.27
-Nodes (17): buildContactBody(), ContactDraft, ContactErrors, contactUpdateBody(), draftFromContact(), isContractEmail(), isPhoneChanged(), phonePreview (+9 more)
+Cohesion: 0.25
+Nodes (18): ContactEditSheetProps, ContactFields(), ReachFields(), buildContactBody(), ContactDraft, ContactErrors, contactUpdateBody(), draftFromContact() (+10 more)
 
-### Community 422 - "mobile/package.json"
-Cohesion: 0.03
-Nodes (83): dependencies, @ampm/api-client@workspace:*, @ampm/policy@workspace:*, @ampm/tokens@workspace:*, @ampm/ui@workspace:*, expo@~58.0.26, expo-blur@~58.0.6, expo-constants@~58.0.16 (+75 more)
+### Community 422 - "dependencies"
+Cohesion: 0.09
+Nodes (23): dependencies, @ampm/api-client@workspace:*, @ampm/policy@workspace:*, @ampm/ui@workspace:*, expo-constants@~58.0.16, @expo-google-fonts/gilda-display@^0.4.2, @expo-google-fonts/manrope@^0.4.3, expo-image@~58.0.18 (+15 more)
 
 ### Community 423 - "api"
 Cohesion: 0.22
 Nodes (10): deploy, ports, volumes, resources, services, api, worker, deploy (+2 more)
 
-### Community 426 - "@nestjs/common"
+### Community 426 - "PrismaService"
 Cohesion: 0.01
-Nodes (192): deriveMargin(), paise(), toClientMoney(), toInternalMoney(), WebhookEventRow, WebhookEventsRepository, WebhookEventStore, WebhookEventWriteData (+184 more)
+Nodes (316): [subject = "local:admin", email], BotCheckEnv, EnvelopeInterceptor, AppLogger, HotelFormActor, hotelFormActorRef(), hotelFormActorShape, recordId (+308 more)
 
 ### Community 427 - "local-api.ts"
 Cohesion: 0.12
 Nodes (28): globalSetup(), globalTeardown(), CODE_PACE_FILE_ENV, endCodePace(), inMemory, keepReserved(), pause(), reserveCodeRequests() (+20 more)
 
 ### Community 428 - "notification.module.ts"
-Cohesion: 0.01
-Nodes (148): bodyOf(), Call, expo(), MESSAGE, TOKENS, ExpoPushTransport, failedAnswer, PUSH_TRANSPORT (+140 more)
+Cohesion: 0.04
+Nodes (36): EmailDeliveryWebhookController, bodyOf(), Call, expo(), MESSAGE, TOKENS, ExpoPushTransport, failedAnswer (+28 more)
 
-### Community 429 - "hotels.module.ts"
-Cohesion: 0.03
-Nodes (58): HotelClientPreviewController, hotelParam, HotelClientPreviewRepository, HotelClientPreviewService, HotelInfoRequestBulkService, skipped(), HotelInfoRequestRefreshController, RefreshTarget (+50 more)
+### Community 429 - "WeddingReferenceView"
+Cohesion: 0.09
+Nodes (17): HotelReferenceConsentService, ownerOf(), CLIENT_REFERENCE_SELECT, HotelReferencesRepository, REFERENCE_SELECT, WeddingReferenceClientRow, WeddingReferenceRow, consentImage() (+9 more)
 
 ### Community 430 - "seed-consultancy.ts"
-Cohesion: 0.28
-Nodes (16): BASE, day(), DemoRefs, money(), resolveRefs(), seedConsultancyDemo(), upsertAccount(), upsertAgreement() (+8 more)
+Cohesion: 0.14
+Nodes (29): BASE, EVENTS, HOTEL_SLUG, HOTEL_SLUG_2, HOTEL_SLUG_3, HOTEL_SLUG_4, ID, LINES (+21 more)
 
 ### Community 431 - "scan_secrets.py"
 Cohesion: 0.15
 Nodes (11): _basename(), Finding, is_corpus_exempt(), is_forbidden_file(), _is_placeholder(), _is_sops_ciphertext(), load_allowlist(), scan() (+3 more)
 
 ### Community 432 - "hotel-demo-set.controller.ts"
-Cohesion: 0.11
-Nodes (10): HotelDemoSetController, HotelDemoSetRepository, HotelDemoSetService, placeOf(), demoSetBreach(), HOTEL_DEMO_SET_MAX, HotelDemoSetRequest, HotelDemoSetView (+2 more)
+Cohesion: 0.10
+Nodes (14): DEMO_HOTEL_SELECT, DemoHotelRow, HotelDemoSetRepository, DemoPlace, DemoSetSnapshot, HotelDemoSetService, toDemoSetHotel(), demoSetBreach() (+6 more)
 
-### Community 433 - "hotel-staff-views.ts"
-Cohesion: 0.14
-Nodes (18): CUSTOM_CONTACTS, CUSTOM_NOTES, DESTINATION_ID, catalogue(), hotelContactListFields, hotelDetailFields, hotelInternalNoteFields, hotelProfileFields (+10 more)
+### Community 433 - "RolesService"
+Cohesion: 0.12
+Nodes (7): RoleRow, RolesRepository, RolesService, customRole, FakeRepository, service(), systemRole
 
 ### Community 434 - "glow-backdrop.tsx"
 Cohesion: 0.15
 Nodes (24): GlowTone, GlowBackdrop(), GlowBackdropProps, GlowGradient(), Orbs(), OrbsProps, Size, Sky() (+16 more)
 
 ### Community 435 - "Module boundaries inside the API (§5)"
-Cohesion: 0.23
-Nodes (23): Build-out by phase (§13), Key flow 7.5: daily hotel freshness job, Maintained hotel search view (tsvector and trigram index), Module boundaries inside the API (§5), Budget and finance module (G), Checklists, closure, feedback module (O), Public content module (P), Hotel consultancy module (D) (+15 more)
+Cohesion: 0.21
+Nodes (22): Build-out by phase (§13), Key flow 7.5: daily hotel freshness job, Maintained hotel search view (tsvector and trigram index), Module boundaries inside the API (§5), Budget and finance module (G), Checklists, closure, feedback module (O), Public content module (P), Hotel consultancy module (D) (+14 more)
 
 ### Community 437 - "use-field-notes.ts"
-Cohesion: 0.10
-Nodes (25): FieldNotesSideProps, OfflineStore, draftNote(), FieldNotesController, INITIAL_STATE, notesPath(), NotesState, Patch (+17 more)
+Cohesion: 0.12
+Nodes (21): draftNote(), INITIAL_STATE, notesPath(), NotesState, Patch, replayQueue(), snapshot(), StoreRef (+13 more)
 
 ### Community 438 - "refuse"
-Cohesion: 0.11
-Nodes (26): acceptedOrRefused(), inspectContent(), inspectFtyp(), kindOf(), RASTER, PDF_HEADER, refusePolyglot(), JPEG (+18 more)
+Cohesion: 0.08
+Nodes (36): acceptedOrRefused(), inspectFtyp(), kindOf(), RASTER, PDF_HEADER, refusePolyglot(), JPEG, PDF (+28 more)
 
 ### Community 439 - "merge-warnings.ts"
 Cohesion: 0.29
 Nodes (14): capacityGuests(), bookingWarnings(), driveSpeedWarnings(), factSheetWarnings(), HOTEL_MERGE_WARNING_COPY, HOTEL_MERGE_WARNING_LIMITS, mergeWarnings(), monthsBefore() (+6 more)
 
 ### Community 440 - "review-screen.tsx"
-Cohesion: 0.03
-Nodes (176): BotCheckField(), botCheckStatusId(), useBotCheck(), AnswersSummary(), CODE_FIELD_ID, CodeEntry(), CodeForm(), CodeFormProps (+168 more)
+Cohesion: 0.02
+Nodes (276): BotCheck, BotCheckMount, BotCheckStatus, BotCheckTarget, BotCheckWidget, CHECKING, BotCheckCopy, BotCheckField() (+268 more)
 
-### Community 441 - "hotel-intake-retention.service.ts"
-Cohesion: 0.04
-Nodes (59): HOTEL_INTAKE_CONTRIBUTORS, contributorParam, HotelIntakeContributorsController, CONTRIBUTOR_SELECT, contributorHotelName(), ContributorRow, contributorSearchWhere(), HotelIntakeContributorsRepository (+51 more)
+### Community 441 - "retention-group.tsx"
+Cohesion: 0.07
+Nodes (39): CandidateRow, candidateSelect(), FileToPurge, HotelIntakeRetentionRepository, RetainedPerson, masksPeople(), OWNED_FILE, purgedFiles() (+31 more)
 
 ### Community 442 - "staff.ts"
-Cohesion: 0.15
-Nodes (22): REPORTS, actionsOf(), all(), ALL_ACTIONS, assigned(), expectGrant(), expectRow(), explicit() (+14 more)
+Cohesion: 0.06
+Nodes (57): DocumentRow, documentRows(), documentTableRows(), isSeparator(), lineOf(), LINES, transitionRows(), factsFor() (+49 more)
 
-### Community 443 - "checkbox.tsx"
-Cohesion: 0.19
-Nodes (16): BoxProps, CheckboxBox(), CheckboxProps, CheckboxRow(), CheckboxText(), ErrorProps, rowAccessibility(), RowAccessibilityInput (+8 more)
+### Community 443 - "merge-row-extras.tsx"
+Cohesion: 0.18
+Nodes (27): DescriptionAction(), MergeRowExtras(), PhotoChoices(), PURPOSES, RowExtrasActions, RowExtrasProps, RowPicker(), VenueChoices() (+19 more)
 
-### Community 444 - "hotel-form-code-issuer.service.ts"
-Cohesion: 0.04
-Nodes (65): BOT_CHECK_ADAPTER, BOT_CHECK_TIMEOUT_MS, BotCheckAdapter, BotCheckFetch, BotCheckLogger, BotCheckOptions, loggableCodes(), mismatch() (+57 more)
-
-### Community 445 - "dashboard.service.ts"
-Cohesion: 0.13
-Nodes (9): EnquiryCounts, SubscriptionCounts, DashboardController, accessFor(), CardKey, DASHBOARD_CARD_KEYS, DashboardService, HotelFreshnessCounts (+1 more)
-
-### Community 446 - "configuration.edit.ts"
+### Community 444 - "hotel-form-delivery.spec.ts"
 Cohesion: 0.07
-Nodes (65): ConfigurationRoute(), ConfigurationDetailSheet(), ConfigurationDetailSheetProps, asRecord(), choiceFromDraft(), ConfigDraft, configDraftFromValue(), ConfigDraftValue (+57 more)
+Nodes (23): SmsProviderEnv, codeForPage(), HotelFormCodeForPage, HotelFormCodeSmsInput, HotelFormDeliveryEnv, hotelFormDeliveryFor(), development, provider (+15 more)
+
+### Community 445 - "parse-transitions.ts"
+Cohesion: 0.09
+Nodes (26): capabilities, doc, here, others, output, staff, transitions, ACTORS (+18 more)
+
+### Community 446 - "configuration-screen.tsx"
+Cohesion: 0.17
+Nodes (25): ConfigurationRoute(), ConfigurationDetailSheet(), ConfigurationDetailSheetProps, ConfigurationEditSheet(), ConfigurationEditSheetProps, useConfigEditForm(), CONFIG_META, configArea() (+17 more)
 
 ### Community 447 - "expo-blur"
 Cohesion: 0.67
 Nodes (3): expo-blur@~58.0.6, expo-blur, expo-blur@*
 
 ### Community 448 - "subresources.format.ts"
-Cohesion: 0.09
-Nodes (40): UnitTypeChoice, CAPACITY_LABEL, capacityText(), contactSummary(), joined(), layoutsText(), roomSummary(), UNIT_TYPE_CHOICES (+32 more)
+Cohesion: 0.06
+Nodes (58): clearChildren(), createProfile(), createRateCard(), HotelSubresources, RateItemSeed, RATES_VERIFIED_AT, RoomSeed, SUBRESOURCES (+50 more)
 
 ### Community 449 - "services"
 Cohesion: 0.14
@@ -2209,15 +2263,15 @@ Nodes (12): cmd_check(), cmd_copy(), cmd_init(), cmd_set(), die(), ensure(), get
 
 ### Community 457 - "destinations/public-destinations.ts"
 Cohesion: 0.04
-Nodes (64): LegalBlocksProps, dynamic, robotsWith(), dynamic, metadata, Page(), dynamic, generateMetadata() (+56 more)
+Nodes (71): LegalBlocksProps, dynamic, robotsWith(), dynamic, metadata, Page(), dynamic, generateMetadata() (+63 more)
 
 ### Community 458 - "api"
 Cohesion: 0.20
 Nodes (10): resources, cpus, memory, deploy, limits, worker, deploy, deploy (+2 more)
 
 ### Community 459 - "avatar-group.tsx"
-Cohesion: 0.24
-Nodes (18): GroupProps, AvatarProps, AvatarGroup(), AvatarGroupProps, OverflowCount(), OverflowCountProps, avatarGroupStyles, avatarGroupTone() (+10 more)
+Cohesion: 0.20
+Nodes (22): GroupProps, OwnerIdentity(), Avatar(), AvatarProps, AvatarGroup(), AvatarGroupProps, OverflowCount(), OverflowCountProps (+14 more)
 
 ### Community 460 - "web"
 Cohesion: 0.15
@@ -2229,31 +2283,31 @@ Nodes (27): env, runs-on, steps, timeout-minutes, concurrency, group, GH_REPO, G
 
 ### Community 462 - "hotel-import.format.ts"
 Cohesion: 0.05
-Nodes (83): csvCell(), csvText(), RFC-4180, ImportColumnsHint(), changingHeadline(), changingRows(), counted(), dryRunDestinationsNote() (+75 more)
+Nodes (86): RateItemValues, csvCell(), csvText(), RFC-4180, ImportColumnsHint(), changingHeadline(), changingRows(), counted() (+78 more)
 
 ### Community 463 - "AMPM production on the shared Plesk VPS: setup and operation"
-Cohesion: 0.17
-Nodes (12): 1. What runs where, 2. Secrets (D-140), 3. First build (done once, recorded here), 4. Deploying a change, 6. Disk space (D-177), 7. Edge limits and the client's address (D-177), 8. Going live (when AMPM starts pitching clients), AMPM production on the shared Plesk VPS: setup and operation (+4 more)
+Cohesion: 0.14
+Nodes (14): 1. What runs where, 2. Secrets (D-140), 3. First build (done once, recorded here), 4. Deploying a change, 5. Backups and restore (D-139), 6. Disk space (D-177), 7. Edge limits and the client's address (D-177), 8. Going live (when AMPM starts pitching clients) (+6 more)
 
-### Community 464 - "ref_zod"
-Cohesion: 0.03
-Nodes (79): INR(), idParam, ReconciliationController, idParam, ReferenceDataController, HotelVerificationQueueController, HotelVerificationQueueService, DocumentLinkRowProps (+71 more)
+### Community 464 - "plan-admin.ts"
+Cohesion: 0.18
+Nodes (11): BILLING_TYPE_LABEL, ENTITLEMENT_MODULE_LABEL, PLAN_TYPE_LABEL, RATE_ITEM_TYPE_LABEL, modules, planFields, planKey, planPrice (+3 more)
 
 ### Community 465 - "re"
-Cohesion: 0.09
-Nodes (20): decisions.json, decisions.json, main(), build(), q_titles(), audit_questions(), build(), load_old_graph() (+12 more)
+Cohesion: 0.12
+Nodes (18): decisions.json, build(), q_titles(), audit_questions(), build(), load_old_graph(), main(), current_session() (+10 more)
 
-### Community 466 - "AutosaveRun"
-Cohesion: 0.27
-Nodes (3): AutosaveRun, createSectionAutosave(), textOf()
+### Community 466 - "sms-transports.ts"
+Cohesion: 0.13
+Nodes (20): SmsMessage, bodyOf(), HOTEL_FORM_MESSAGE, MESSAGE, SECRETS, TWO_FACTOR, Msg91Config, Msg91SmsTransport (+12 more)
 
 ### Community 467 - "class-audit.mjs"
-Cohesion: 0.10
-Nodes (17): metroCompiledTransform(), require, addLiteral(), addWords(), CLASS_CALLS, classesIn(), collectClassExpr(), collectRecipeStrings() (+9 more)
+Cohesion: 0.06
+Nodes (24): RateLimitExempt(), HealthController, HealthModule, HealthService, startedAt, { version }, metroCompiledTransform(), require (+16 more)
 
-### Community 468 - "use-assistance-request.ts"
-Cohesion: 0.21
-Nodes (17): AssistanceWizardState, helpMeChooseMessage(), othersSummary(), requestReady(), RequestStep, stepComplete(), DRAFT, STATE (+9 more)
+### Community 468 - "MediaAssetView"
+Cohesion: 0.11
+Nodes (15): HotelRowRetireRepository, ENTITY, HotelRowRetireService, NOT_FOUND, HotelRowsController, mediaParam, roomParam, venueParam (+7 more)
 
 ### Community 469 - "web-forms/tsconfig.json"
 Cohesion: 0.33
@@ -2271,9 +2325,9 @@ Nodes (19): command, deploy, environment, image, networks, restart, security_opt
 Cohesion: 0.18
 Nodes (13): build, deploy, ports, volumes, NEXT_PUBLIC_API_URL, NEXT_PUBLIC_PORTAL_URL, NEXT_PUBLIC_TURNSTILE_SITE_KEY, args (+5 more)
 
-### Community 473 - "sign-in-layout.tsx"
-Cohesion: 0.19
-Nodes (17): PartProps, SignInLayoutProps, SignInLayoutSlots, ByMode, signInAsideGap, signInAsideStyles, signInCardBodyGap, signInColumnsGap (+9 more)
+### Community 473 - "T1 List and filter template"
+Cohesion: 0.13
+Nodes (26): CP-31 Guest list, CP-32 Household and guest detail, CP-38 Documents and schedules, CP-39 Notifications and preferences, GR-03 Attendance, T1 List and filter template, T4 Board template, TW-10 Lead pipeline (+18 more)
 
 ### Community 474 - "resources"
 Cohesion: 0.12
@@ -2287,9 +2341,9 @@ Nodes (8): command, deploy, image, networks, restart, security_opt, volumes, fre
 Cohesion: 0.25
 Nodes (8): command, deploy, image, networks, restart, security_opt, user, redis
 
-### Community 477 - "Entitlements"
-Cohesion: 0.03
-Nodes (66): CLIENT, DEMO, membership, NO_ENTITLEMENTS, SYSTEM, client, onHold, staff (+58 more)
+### Community 477 - "entitlements.ts"
+Cohesion: 0.10
+Nodes (25): 6. Cross-cutting, FinanceReach, RequestType, Access, ACTIVE_PROJECT, ACTIVE_SUBSCRIPTION, AGREEMENT, ANY_REQUEST (+17 more)
 
 ### Community 478 - "args"
 Cohesion: 0.29
@@ -2311,65 +2365,65 @@ Nodes (5): name, networks, site, x-box-identity-secret, x-box-media-secret
 Cohesion: 0.33
 Nodes (6): interval, retries, start_period, test, timeout, healthcheck
 
-### Community 483 - "date-range-field/date-range-field.tsx"
-Cohesion: 0.05
-Nodes (72): Line, EntryPanelProps, StaffArea, DATE_RANGE_PRESET_KEYS, DateRange, DateRangePreset, DateRangePresetKey, DateRangeField() (+64 more)
+### Community 483 - "portal-plan.view.ts"
+Cohesion: 0.11
+Nodes (16): PortalPlanController, PortalPlanService, COVERING, ENDED, iso(), RENEWABLE, day(), NOW (+8 more)
 
 ### Community 484 - "limits"
 Cohesion: 0.67
 Nodes (3): cpus, memory, limits
 
 ### Community 485 - "otp-input.tsx"
-Cohesion: 0.18
-Nodes (20): CellsProps, cellState(), FieldProps, OtpCells(), OtpField(), OtpInputProps, OtpTextInput(), OtpCellState (+12 more)
+Cohesion: 0.15
+Nodes (25): CellsProps, cellState(), FieldProps, OtpCells(), OtpField(), OtpInput(), OtpInputProps, OtpTextInput() (+17 more)
 
-### Community 486 - "ampm"
-Cohesion: 0.08
-Nodes (23): ampm(), SpikeModule, B. Administration modules, sprints 3 to 5 (20 findings; B1, B2, B3, B7, B8 and B9 re-checked by the lead), Build verification, 31 October 2026, C. Lead capture, the public enquiry form and the schema (16 findings; C1, C2, C3, C4, C5, C7, C8, C9, C11 and C12 re-checked by the lead, C2 to C4 and C7 live), Environment and gates, F. Infrastructure as code, workflows and repository tooling (22 findings; F1, F3, F4, F7, F9 and F10 re-read by the lead), Findings by area (+15 more)
+### Community 486 - "Build verification, 31 October 2026"
+Cohesion: 0.17
+Nodes (10): Build verification, 31 October 2026, Environment and gates, Fix before 8.2 and 8.3, Gates and builds, How this was run, Live smoke results (curl + the browser pane), Process findings, Reviewer findings re-verified by the lead (independently, after the reports) (+2 more)
 
 ### Community 487 - "Effort Estimate (about 510 developer-days)"
-Cohesion: 0.07
-Nodes (32): Accounts and Registrations (external lead times), Cost, The Decision Calendar, Effort Estimate (about 510 developer-days), The First Session's Brief, Levers That Shorten the Calendar, The Plan in One Picture (phases and milestones), Schedule and Capacity Scenarios (+24 more)
+Cohesion: 0.09
+Nodes (23): Accounts and Registrations (external lead times), Cost, The Decision Calendar, AMPM Platform Build Plan, Effort Estimate (about 510 developer-days), Levers That Shorten the Calendar, The Plan in One Picture (phases and milestones), Schedule and Capacity Scenarios (+15 more)
 
 ### Community 488 - "roles.ts"
-Cohesion: 0.08
-Nodes (39): A, ClassGolden, EVERY_FACT, on(), ROWS, BANK_CONTEXTS, CONTACT, CONTACT_CONTEXTS (+31 more)
+Cohesion: 0.06
+Nodes (54): CLASS_ROWS, ClassRow, EITHER, expectAgreement(), HOTEL, IN_SCOPE, matrixRow(), MIXED_ROWS (+46 more)
 
 ### Community 489 - "scripts"
 Cohesion: 0.17
 Nodes (12): scripts, android, bundle:check, dev, ios, lint, native:prebuild, start (+4 more)
 
 ### Community 490 - "vault_sync.py"
-Cohesion: 0.10
-Nodes (19): launchd agent com.ampm.vault-sync, main(), findings_in(), is_scanned(), scan(), self_test(), _strip_comments(), _tracked_files() (+11 more)
+Cohesion: 0.08
+Nodes (25): ampm-vault repository, app-ampm GitHub account, launchd agent com.ampm.vault-sync, post-commit hook, git-credential-ampm.sh script, main(), findings_in(), is_scanned() (+17 more)
 
-### Community 491 - "accounts.ts"
-Cohesion: 0.09
-Nodes (19): AccountSuspensionService, AccountsController, AccountClientView, AccountContactCreateRequest, AccountContactUpdateRequest, AccountDetailView, AccountListQuery, accountName (+11 more)
+### Community 491 - "destination-edit-sheet.tsx"
+Cohesion: 0.18
+Nodes (23): DestinationAboutFields(), DestinationEditSheetProps, DestinationFields(), FieldsProps, NO_ERRORS, Patch, PlaceFields(), SlugField() (+15 more)
 
 ### Community 493 - "redeploy-prod.test.sh"
 Cohesion: 0.49
 Nodes (8): bad(), logged(), ok(), override(), prune(), razorpay_key(), redeploy-prod.test.sh script, variant()
 
-### Community 494 - "finance.test-utils.tsx"
-Cohesion: 0.20
-Nodes (12): mockWindow, activeRow(), activeRowAsSubscription(), awaitingRows(), exportFor(), fakeFinanceApi, MEERA_ID, NISHA_ID (+4 more)
+### Community 494 - "Toggle"
+Cohesion: 0.16
+Nodes (20): motionMs, SLIDE_EASING, Demo(), DemoProps, stories, TOGGLE_KNOB_TRAVEL, toggleKnobStyles, toggleRowStyles (+12 more)
 
-### Community 495 - "Permission assumptions P-1 to P-11"
-Cohesion: 0.19
-Nodes (7): Permission-matrix changes from AMPM decisions of 25 October 2026, Client, guest and demo permission matrix (§6), Guest link rules, Permission assumptions P-1 to P-11, CR — Client representative (one per side), DP — Demo Prospect, GU — Guest (token principal)
+### Community 495 - "plan-admin.service.ts"
+Cohesion: 0.13
+Nodes (18): ADMIN_SELECT, PlanAdminRow, PlanFieldsData, RUNNING, Selected, PUBLISH, RETIRE, StatusMove (+10 more)
 
 ### Community 496 - "room-edit-sheet.tsx"
-Cohesion: 0.11
-Nodes (40): AreaFields(), AreaFieldsProps, areaErrors, AreaRules, DERIVED_SQM_HINT, EVENT_SPACE_AREA, isSqmDerived(), PREFUNCTION_AREA (+32 more)
+Cohesion: 0.15
+Nodes (31): AreaFields(), PREFUNCTION_AREA, ProfileSection(), ProfileSectionProps, MESSAGES, useVenueForm(), venueField(), VenueFieldsProps (+23 more)
 
 ### Community 497 - "notification-preferences-screen.tsx"
-Cohesion: 0.17
-Nodes (20): NotificationPreferencesRoute(), NotificationPreferencesScreen(), PreferencesBody(), TopicList(), CHANNEL_LABEL, channelLabel(), channelNote(), saveFailure() (+12 more)
+Cohesion: 0.15
+Nodes (24): NotificationPreferencesScreen(), PreferencesBody(), TopicList(), CHANNEL_LABEL, channelLabel(), channelNote(), saveFailure(), topicCopy() (+16 more)
 
 ### Community 498 - "Skeleton"
 Cohesion: 0.01
-Nodes (366): Card, AccountRoute(), NotificationsRoute(), DocumentsAdminRoute(), HotelContributorsRoute(), HotelRetentionRoute(), AdminRoute(), NotificationsLogRoute() (+358 more)
+Nodes (425): Card, NotificationPreferencesRoute(), NotificationsRoute(), AuditLogRoute(), DocumentsAdminRoute(), HotelContributorsRoute(), HotelRetentionRoute(), AdminRoute() (+417 more)
 
 ### Community 499 - "screen-header.tsx"
 Cohesion: 0.23
@@ -2379,37 +2433,37 @@ Nodes (16): HeaderText(), HeaderTextProps, ScreenHeaderProps, screenHeaderAction
 Cohesion: 0.18
 Nodes (11): SECRET_ROUTES, refreshNextRouter(), standInTurnstile(), test, turnstileActions(), Window, createTestLink(), endFormSession() (+3 more)
 
-### Community 501 - "Data layer (§8)"
-Cohesion: 0.21
-Nodes (11): Data layer (§8), Demo isolation by is_demo scoping and nightly seed restore, Digital Personal Data Protection Act 2023 controls, Expand-and-contract migrations, Job: retention (identity documents, guest data, leads, demo reset), Money as numeric(14,2) with a currency column, UTC storage, Repository-layer scoping by membership, is_demo, visibility and soft delete, Prisma soft-delete client extension (+3 more)
+### Community 501 - "use-file-uploads.ts"
+Cohesion: 0.11
+Nodes (21): downscaledPhoto(), downscaledSize(), encoded(), ENCODED_AS, PHOTO_LONG_SIDE_PX, UploadsSnapshot, NOTHING, prepare() (+13 more)
 
 ### Community 502 - "ContentKind"
-Cohesion: 0.11
-Nodes (33): CfbEntry, CfbEntryType, CompoundFile, damaged(), fatSectorNumbers(), fullSector(), BIFF, checkPresentation() (+25 more)
+Cohesion: 0.12
+Nodes (32): CfbEntry, CfbEntryType, CompoundFile, damaged(), fatSectorNumbers(), fullSector(), BIFF, checkPresentation() (+24 more)
 
 ### Community 503 - "use-wedding-form.ts"
-Cohesion: 0.39
-Nodes (9): useWeddingForm(), WeddingForm, draftOf(), orNull(), DRAFT, toWeddingRequest(), WeddingDraft, weddingErrors (+1 more)
+Cohesion: 0.38
+Nodes (10): useWeddingForm(), WeddingForm, draftOf(), orNull(), stillNeeded(), DRAFT, toWeddingRequest(), WeddingDraft (+2 more)
 
-### Community 504 - "use-hotel-references.ts"
-Cohesion: 0.35
-Nodes (11): deletedResponse, referenceList, referencesPath(), useAttachReferenceConsent(), useCreateHotelReference(), useDeleteHotelReference(), useHotelReferences(), useReferenceConsentLink() (+3 more)
+### Community 504 - "use-hotel-form-files.ts"
+Cohesion: 0.14
+Nodes (17): ApiClient, cacheFile(), hotelFormFileCalls(), HotelFormFileUpdateCall, readDraftAgain(), api, cache, hooks (+9 more)
 
-### Community 505 - "apps/api - NestJS 12 + Prisma 7 on PostgreSQL 16"
-Cohesion: 0.08
-Nodes (29): apps/api - NestJS 12 + Prisma 7 on PostgreSQL 16, pnpm --filter api db:migrate (new migration from schema), src/modules - one folder per data-model module (A to Q), prisma/ - schema (mirrors data-model.md), migrations, synthetic seed, src/common - request context, logger, error filter, envelope interceptor, Zod decorators, src/db - Prisma service & repository scoping helpers, src/identity - Cognito & local adapters behind one interface, test/ - supertest e2e suite against DATABASE_URL_TEST (+21 more)
+### Community 505 - "Setting up a new machine"
+Cohesion: 0.20
+Nodes (11): src/identity - Cognito & local adapters behind one interface, Managed identity - Amazon Cognito Mumbai (changed from self-managed auth), Amazon Cognito (Mumbai) - real sign-in, pnpm db:seed (synthetic roles, permissions, four accounts), pnpm dev:token (development token for a seeded account), Setting up a new machine, Node 24 via nvm (.nvmrc), pnpm 12 via corepack (hoisted linker) (+3 more)
 
-### Community 506 - "seed-reference.ts"
-Cohesion: 0.18
-Nodes (14): @prisma/adapter-pg@7.10.1, bootstrapSuperAdmin(), args, main(), prisma, roleIdFor(), seedConfigurations(), seedGrantableCapabilities() (+6 more)
+### Community 506 - "auth-activation-ampm.e2e-spec.ts"
+Cohesion: 0.07
+Nodes (36): BootstrapAdminInput, BootstrapAdminOutcome, bootstrapSuperAdmin(), bootstrapSuperAdminIn(), createInvitedStaff(), precheck(), issueInviteToken(), Argon2Params (+28 more)
 
 ### Community 507 - "check-edge-limits.sh"
 Cohesion: 0.53
 Nodes (4): fail(), from_api(), pass(), check-edge-limits.sh script
 
-### Community 508 - "seed-hotel-subresources.ts"
-Cohesion: 0.20
-Nodes (13): clearChildren(), createProfile(), createRateCard(), HotelSubresources, RateItemSeed, RATES_VERIFIED_AT, RoomSeed, SUBRESOURCES (+5 more)
+### Community 508 - "Background jobs (§9): idempotent and outcome-recorded"
+Cohesion: 0.12
+Nodes (21): Background jobs (§9): idempotent and outcome-recorded, S3 restricted identity bucket (separate KMS key, no CDN, access audited), File handling controls, Key flow 7.1: subscription purchase and activation, Authorisation test suite generated from the permission matrix, Idempotent payment webhook activation on provider_ref, Identity document controls, Integration: payment gateway (+13 more)
 
 ### Community 509 - "A personal data breach (HF-G13)"
 Cohesion: 0.29
@@ -2419,17 +2473,17 @@ Nodes (7): 1. Contain (first hour), 2. Keep the evidence, 3. Assess (within 24 h
 Cohesion: 0.19
 Nodes (13): commits_since(), create_note(), find_note(), first_timestamp(), git(), local_time(), main(), masked() (+5 more)
 
-### Community 511 - "hotel-info-request-views.ts"
-Cohesion: 0.06
-Nodes (27): RequestFilters, RequestFilters, LiveRequestWarningProps, HotelInfoRequestsQuery, HotelFormSubmitInput, HotelInfoRequestChase, eventDetailValue, HOTEL_DUPLICATE_HINTS_MAX (+19 more)
+### Community 511 - "upload-slot.interceptor.ts"
+Cohesion: 0.15
+Nodes (10): setup(), upload(), UPLOAD_BUSY_MESSAGE, UPLOAD_RETRY_AFTER_SECONDS, UPLOAD_SLOT_MAX_HOLD_MS, UploadSlotInterceptor, ReleaseSlot, UPLOAD_SLOTS_PER_PRINCIPAL (+2 more)
 
 ### Community 512 - "apps_mobile_src_test_render_fireevent"
 Cohesion: 0.07
 Nodes (42): CATALOGUE, DESIGN, mockPush, render(), renderAgreement(), CATALOGUE, renderForm(), ACCOUNT_ID (+34 more)
 
 ### Community 513 - "hotels.view.ts"
-Cohesion: 0.11
-Nodes (35): AccessRow, DetailRoom, DetailVenue, FoodRow, Room, Venue, toAccessClientView(), toFoodClientView() (+27 more)
+Cohesion: 0.10
+Nodes (36): AccessRow, DetailRoom, DetailVenue, FoodRow, Room, Venue, toAccessClientView(), toFoodClientView() (+28 more)
 
 ### Community 514 - "devDependencies"
 Cohesion: 0.11
@@ -2439,113 +2493,109 @@ Nodes (19): devDependencies, babel-preset-expo@~58.0.20, jest@~30.5.2, jest-expo
 Cohesion: 0.60
 Nodes (3): counts(), send(), check-client-ip.sh script
 
-### Community 516 - "stat.tsx"
-Cohesion: 0.48
-Nodes (8): StatProps, StatAlign, StatDetailTone, StatSize, StatStyleProps, statStyles, StatTone, statValueSize
-
-### Community 517 - "LocalStorageAdapter"
-Cohesion: 0.27
-Nodes (3): LocalStorageAdapter, 5. Backups and restore (D-139), Media snapshots (D-177)
+### Community 516 - "The Data Model (108 tables, 17 modules)"
+Cohesion: 0.09
+Nodes (23): Assumptions (B-1 to B-12), Delivery Model (one developer with Claude Code), The First Session's Brief, Gate G0 — Skeleton Green, How We Build with Claude, Phase 0 — Sprint 0 and Bootstrap, Gates and Quality (CI pipeline), How We Build (short) (+15 more)
 
 ### Community 518 - "venue-layouts-panel.tsx"
 Cohesion: 0.19
-Nodes (20): canAddLayout(), GUESTS, isBlankRow(), LayoutDraft, layoutName(), layoutRowErrors, layoutsBody(), layoutsError() (+12 more)
+Nodes (19): canAddLayout(), GUESTS, isBlankRow(), LayoutDraft, layoutDraftsFrom(), layoutName(), layoutRowErrors, layoutsBody() (+11 more)
 
-### Community 519 - "AppLogger"
-Cohesion: 0.01
-Nodes (195): AppLogger, ampmIdentityIssues(), antivirusIssues(), botCheckIssues(), deliveryIssues(), ENV, EnvIssue, EnvFields (+187 more)
-
-### Community 520 - "use-account-activation.ts"
-Cohesion: 0.19
-Nodes (11): ActivationFailure, activationRefusal, AccountActivation, ActivationStep, Outcome, stepOf(), useAccountActivation(), ActivateVariables (+3 more)
-
-### Community 521 - "Stack"
-Cohesion: 0.02
-Nodes (277): ActivateRoute(), ForgotPasswordRoute(), ResetPasswordRoute(), SignInRoute(), AccountFacts(), AccountFactsProps, FactRow(), CopyButton() (+269 more)
-
-### Community 522 - "Sprint 9 feature brief — Phase 1 Hotels: the hotel database, import, verified pricing, media and discovery (Module C, depth)"
-Cohesion: 0.20
-Nodes (11): verified(), 2. Decisions to settle first (before any code), 3. Sprint goal and exit, 5. The features, in order, 7. What this leaves ready, 9.1 Hotel profile depth + the spreadsheet import tool + the frozen template *(this sprint's headline; unblocks Eva)*, 9.2 Rate cards + rate items + verifications + the freshness job *(the commercial heart; AC-04)*, 9.3 Media pipeline + references-with-consent *(AC-20, AC-24; the emotional proof)* (+3 more)
-
-### Community 523 - "StorageAdapter"
+### Community 519 - "disk-check.service.ts"
 Cohesion: 0.06
-Nodes (20): DocumentIntakePurgeService, MediaIntakePurgeService, AV_SCANNER, AvScanner, EICAR_SIGNATURE, StubAvScanner, ClamAvOptions, ClamAvScanner (+12 more)
+Nodes (37): DiskCheckModule, ALERTED, DiskCheckRepository, NOTIFIED, toNotice(), DISK_CHECK_JOB_NAME, DiskCheckOutcome, DiskLevel (+29 more)
 
-### Community 524 - "seed-consultancy-extra.ts"
-Cohesion: 0.20
-Nodes (13): EVENTS, HOTEL_SLUG, HOTEL_SLUG_2, HOTEL_SLUG_3, HOTEL_SLUG_4, ID, LINES, MILESTONES (+5 more)
+### Community 520 - "configuration.edit.ts"
+Cohesion: 0.16
+Nodes (19): asRecord(), choiceFromDraft(), configDraftFromValue(), configEditFields(), draftFieldFromValue(), fieldFromDraft(), FieldOutcome, flagRecordFromDraft() (+11 more)
+
+### Community 521 - "sign-in-layout.tsx"
+Cohesion: 0.02
+Nodes (132): ActivateRoute(), ResetPasswordRoute(), SignInRoute(), ACCESS_HELP_URL, AccessHelpLink(), ActivateScreen(), ActivationCard(), FAILURE_COPY (+124 more)
+
+### Community 522 - "roles.controller.ts"
+Cohesion: 0.13
+Nodes (8): idParam, RolesController, userParam, userRoleParam, RolesModule, AssignRoleRequest, RoleCreateRequest, RoleUpdateRequest
+
+### Community 523 - "clamav-scanner.ts"
+Cohesion: 0.15
+Nodes (11): ClamAvOptions, ClamAvScanner, frames(), instream(), ScanLogger, SCANNER_UNAVAILABLE, EICAR, FakeClamd (+3 more)
+
+### Community 524 - "configuration-field-controls.tsx"
+Cohesion: 0.18
+Nodes (20): ConfigDraft, ConfigDraftValue, ConfigFlagRow, configOptionLabel(), ConfigValidation, AddFlagInput(), ChoiceField(), ConfigFieldControl() (+12 more)
 
 ### Community 525 - "Phase 1 — Foundation"
-Cohesion: 0.09
-Nodes (32): Gate G0 — Skeleton Green, Gate G1 — Foundation (lead to subscriber), Gate G2 — Wedding Planning, Gate G3 — Guest Operations, Gate G4 — Live Execution (pilot wedding run), Offline-first (largest technical risk), Phase 0 — Sprint 0 and Bootstrap, Phase 1 — Foundation (+24 more)
+Cohesion: 0.11
+Nodes (27): Gate G1 — Foundation (lead to subscriber), Gate G2 — Wedding Planning, Gate G3 — Guest Operations, Gate G4 — Live Execution (pilot wedding run), Offline-first (largest technical risk), Phase 1 — Foundation, Phase 2 — Wedding Planning, Phase 3 — Guest Operations (+19 more)
 
-### Community 526 - "file-lines.ts"
-Cohesion: 0.10
-Nodes (22): FileGroup, fileGroupsOf(), headingOf(), rowNamesOf(), AnswerLine, HOTEL_FORM_FILE_SLOT_NAMES, fileLinesOf(), HOTEL_FORM_SLOT_SECTION (+14 more)
+### Community 526 - "FileRow"
+Cohesion: 0.07
+Nodes (23): FileUsage, live(), PHOTO_SLOTS, HotelFormFileContent, conflict(), isRepeatedRegistration(), RegisterCheck, registerRefusal() (+15 more)
 
-### Community 527 - "WeddingDetailsView"
-Cohesion: 0.19
-Nodes (6): PortalWeddingController, PortalWeddingService, WeddingDetailsFormProps, REQUEST, WeddingDetailsRequest, WeddingDetailsView
+### Community 527 - "sign-in-keys.ts"
+Cohesion: 0.16
+Nodes (10): keys, deriveKey(), keyFromBase64(), SecretBox, SignInKeys, SignInKeysEnv, signInKeysFor(), ENCRYPTION_KEY (+2 more)
 
-### Community 528 - "request-updates-sheet.test.tsx"
-Cohesion: 0.31
-Nodes (8): bulkLineText(), bulkSummaryText(), createdEmailText(), hotelsMatching(), SKIPPED, FORT, LAKE, HOTEL_INFO_REQUEST_BULK_MAX
+### Community 528 - "proposal-thread.e2e-spec.ts"
+Cohesion: 0.11
+Nodes (16): data(), client(), PDF, user(), label(), 4. Type, A. API kernel and request pipeline (17 findings; the lead re-ran A1, A2 and A3 live), 4.9 Emails and notices (+8 more)
 
 ### Community 529 - "Requests from data principals (DPDP, HF-G13)"
 Cohesion: 0.20
 Nodes (9): Access: "What do you hold about me?", Confirm who is asking, Correction, Erasure: "Remove my details", Everyone else, How requests arrive, Objections from named contacts, Requests from data principals (DPDP, HF-G13) (+1 more)
 
 ### Community 530 - "media.service.ts"
-Cohesion: 0.03
-Nodes (61): RASTER_IMAGES, sendFile(), sendInPieces(), IssuedDeviceIdInterceptor, DocumentsController, linkParams, HotelRowRetireRepository, ENTITY (+53 more)
+Cohesion: 0.04
+Nodes (51): MediaAdoptionRepository, placeImage(), CLIENT_VISIBILITIES, DEMO_VISIBILITIES, DERIVABLE_IMAGE_KINDS, DerivativeKeys, isDerivableImage(), MAX_UPLOAD_BYTES (+43 more)
 
-### Community 531 - "Finance billing view: plan"
-Cohesion: 0.20
-Nodes (9): Decisions (settled 15 November 2026), Finance billing view: plan, Not in this plan, Slice 3. Export (S–M), built 15 November 2026, Slice 4. Ship (S), Slices, The read Finance lacks, and the route that fits the matrix, What the design package already says (+1 more)
+### Community 531 - "PolicyPrincipal"
+Cohesion: 0.05
+Nodes (35): FieldNoteController, FieldNoteService, EVERY_PROJECT, MEMBER_OF_OTHER, PM, refusedWith(), writerOf(), canSee() (+27 more)
 
 ### Community 532 - "Host bootstrap runbook (feature 6.5, D-052)"
 Cohesion: 0.22
 Nodes (8): Configuration (environment variables), Host bootstrap runbook (feature 6.5, D-052), Known limitations, Re-running, Reproducible rebuilds (Docker version), Run it, ⚠️ Verify before you disconnect, What it does
 
-### Community 533 - "use-notification-preferences.ts"
-Cohesion: 0.36
-Nodes (7): NOTIFICATION_PREFERENCES_QUERY_KEY, TopicChoice, topicPreferencePath(), useSetTopicPreference(), useStorePreferences(), useWhatsappOptIn(), useWhatsappOptOut()
+### Community 533 - "use-hotel-form-draft.test.ts"
+Cohesion: 0.16
+Nodes (14): cache, hooks, MutationSeen, api, calls, AT, DRAFT, ME (+6 more)
 
 ### Community 534 - "field_matrix_build.py"
 Cohesion: 0.19
 Nodes (11): automation(), build(), canonical_class(), classify(), editor(), fk_target(), is_actor(), parse_model() (+3 more)
 
-### Community 535 - "request-review-step.tsx"
-Cohesion: 0.50
-Nodes (7): serviceNames(), HotelName(), RequestReviewStep(), ReviewLine(), ReviewTarget(), useHelpMeChoose(), useAssistanceServices()
+### Community 535 - "Amazon Cognito — setup guide (retired)"
+Cohesion: 0.14
+Nodes (17): local(), 0. What already exists vs what this adds, 12. Operations — observability, cost, residency, 13. Reproducibility — the `infra/aws/` module, 14. Open items and build backlog, 1. Decisions to lock before you touch AWS, 2. Provision the user pool and app client, 3. Close the verified‑email/phone gap — the Pre‑Token‑Generation V2 Lambda  ([[D-041]] / [[D-043]]) (+9 more)
 
 ### Community 536 - "app-ampmverse/runbooks/README.md"
-Cohesion: 0.13
-Nodes (12): Major upgrade (logical dump + load), Notes, Upgrade PostgreSQL to a new major version (feature 6.8, D-056), AMPM VPS runbooks (feature 6.8, D-056), Recovery objectives (D-015, vps-setup §4), Rehearsal (AC-22), Notes, Rebuild from nothing (feature 6.8, D-056) (+4 more)
-
-### Community 537 - "common/upload-refusal.ts"
-Cohesion: 0.11
-Nodes (20): infectedRefusal(), loggableDetail(), overCapRefusal(), uploadRefusal(), UploadRefusedError, INTAKE_MAX_EDGE, INTAKE_PHOTO_KINDS, MediaIntakeService (+12 more)
-
-### Community 538 - "Path-scoped rules files (.claude/rules, under 200 lines each)"
 Cohesion: 0.10
-Nodes (29): expo install for native deps (never plain pnpm add), apps/mobile - Expo SDK 58 + Expo Router, NativeWind, src/features - screens, components and hooks by feature, src/lib - public env (EXPO_PUBLIC_*) & session, src/navigation - container with web variant, Web export - browser version of the client portals, Before a feature (read rules, find design package, search packages, give plan), Before a merge (review diff vs rules, check invariants) (+21 more)
+Nodes (17): After, First, if a wedding is live, Incident response (feature 6.8, D-056), Route, Triage (SSH to the box, `cd /opt/ampm`), Major upgrade (logical dump + load), Notes, Upgrade PostgreSQL to a new major version (feature 6.8, D-056) (+9 more)
 
-### Community 539 - "PhotoPlaceholder"
-Cohesion: 0.21
-Nodes (17): MediaImage(), MediaImageProps, HeaderCell(), BackRow(), DetailLoading(), HotelBackButton(), HotelHero(), HotelHeroFrame() (+9 more)
+### Community 537 - "role-detail.tsx"
+Cohesion: 0.28
+Nodes (13): RoleDetailPanel(), RoleDetailPanelProps, RoleDetail(), RoleManageActions(), RoleDetailSheet(), RoleDetailSheetProps, byLabel(), capabilityGroups() (+5 more)
 
-### Community 540 - "Build re-verification, 1 November 2026"
-Cohesion: 0.20
-Nodes (9): Build re-verification, 1 November 2026, Caveat on "deployable", Gates and builds, Recommended next: a deploy-readiness pass, Smaller items surfaced (none deploy-blocking), Targeted deployability proofs, Verdict, What holds (closed and proven live) (+1 more)
+### Community 538 - "apps/mobile - Expo SDK 58 + Expo Router, NativeWind"
+Cohesion: 0.13
+Nodes (16): expo install for native deps (never plain pnpm add), apps/mobile - Expo SDK 58 + Expo Router, NativeWind, NativeWind on the tokens preset, src/features - screens, components and hooks by feature, src/lib - public env (EXPO_PUBLIC_*) & session, src/navigation - container with web variant, Web export - browser version of the client portals, Next.js for the public website only - changed (+8 more)
 
-### Community 541 - "hotels.test.ts"
-Cohesion: 0.25
-Nodes (7): DestinationTileProps, DestinationCardsProps, DestinationBrowseItem, HotelCardSummary, destination, hotel, summary
+### Community 539 - "Audit — free & low-cost SMS services for client login (OTP)"
+Cohesion: 0.11
+Nodes (17): 10. Built and waiting on DLT (20 Nov 2026, D-147), 1. The headline: there is no free *production* SMS-OTP in India, 2. The genuinely-free path for the build (recommended now), 3. Provider comparison (India, DLT-capable), 4. The cheaper channel: WhatsApp-auth first, SMS fallback, 5. What this costs us in practice, 6. DLT registration — the actual launch dependency, 7. Recommendation (+9 more)
 
-### Community 542 - "Key flow 7.3: approval of a vendor proposal version"
-Cohesion: 0.52
-Nodes (5): Key flow 7.3: approval of a vendor proposal version, Approval status transitions, required_decisions multi-approver rule, Vendor assignment status transitions, Flow 4 — Vendor options, proposals and selection
+### Community 540 - "CP-01 Subscriber home"
+Cohesion: 0.31
+Nodes (17): CP-01 Subscriber home, CP-02 Destination list, CP-03 Destination detail, CP-04 Hotel search results, CP-05 Hotel detail, CP-06 Saved hotels and compare, CP-07 Request hotel assistance, CP-08 Enquiry tracker (+9 more)
+
+### Community 541 - "hotel-info-request-issue.create.spec.ts"
+Cohesion: 0.12
+Nodes (8): created(), HT, SA, HT, DESTINATION_ID, everythingWritten(), SITE, PLAN
+
+### Community 542 - "PrismaPermissionSetsRepository"
+Cohesion: 0.13
+Nodes (3): PrismaPermissionSetsRepository, repo(), toRow()
 
 ### Community 543 - "Link support: a hotel cannot use its form (HF-G13)"
 Cohesion: 0.29
@@ -2559,9 +2609,9 @@ Nodes (7): After, Check, Fix, How you find out, The virus scanner is down (HF-G1
 Cohesion: 0.25
 Nodes (8): scripts, build, dev, lint, start, test, test:e2e, typecheck
 
-### Community 546 - "Hotel Information Form: draft wording for approval"
-Cohesion: 0.29
-Nodes (6): 1. Privacy notice for the people who fill in the form, 2. Notice to a contact named in the form, 3. Accuracy confirmation (question 7.4), 4. Display authorisation (question 7.5, reworded), 5. Points for counsel, Hotel Information Form: draft wording for approval
+### Community 546 - "AMPM App — Compiled Questions & Answers (Q1-Q25 + hotel discovery demo requirements)"
+Cohesion: 0.17
+Nodes (16): Notifications and Automation (payment activates only the purchased entitlement; stale pricing flagged after configurable age; approval notifications; material-change flags on budgets/contracts/tasks/run-of-show; RSVP changes recalculate attendance; logistics alerts; dashboard exceptions; incident escalation; notification log), AMPM App — Compiled Questions & Answers (Q1-Q25 + hotel discovery demo requirements), Q2 — Subscription payment: AMPM creates the account or sends an invitation link; client enters basic wedding details; online card and UPI, Q3 — Hotel Discovery subscription: INR 50,000 for one month, one-time payment; saved hotel names and read-only enquiries retained after expiry; no deletion; renewal restores data, Q4 — Revenue model: INR 50,000/month discovery fee; wedding management fee decided separately outside the module; vendor profiles visible only after booking full management; no internal costs, margins or vendor rates in the app, Q6 — AMPM manages the system and permissions; staff access restricted by assigned responsibilities and work profiles; costs and margins hidden, Q12 — Public website editing is not allowed through the app, Q15 — Scale: about 200 hotels initially; multiple weddings and departmental staff; final capacity to be confirmed (+8 more)
 
 ### Community 547 - "pdf-headers.ts"
 Cohesion: 0.52
@@ -2576,48 +2626,176 @@ Cohesion: 0.33
 Nodes (6): Afterwards, Check, Free space, The alert, The disk alert (HF-G13), What the hotel form does
 
 ### Community 550 - "reconciliation.repository.ts"
-Cohesion: 0.04
-Nodes (45): ComparablePayment, decimalOf(), Finding, ITEM_SELECT, LINE_SELECT, PAYMENT_SELECT, ReconciliationItemRow, ReconciliationRepository (+37 more)
+Cohesion: 0.03
+Nodes (51): ComparablePayment, decimalOf(), Finding, ITEM_SELECT, LINE_SELECT, PAYMENT_SELECT, ReconciliationItemRow, ReconciliationRepository (+43 more)
+
+### Community 552 - "hotel-form-file-sweep.service.ts"
+Cohesion: 0.21
+Nodes (7): FILE_SWEEP_BATCH, FILE_SWEEP_CRON, fileSweepJob, HotelFormFileSweepService, build(), NOW, ExpiredFile
+
+### Community 553 - "HotelSearchIndex"
+Cohesion: 0.19
+Nodes (3): HotelSearchIndex, HotelSearchRepository, likePattern()
 
 ### Community 554 - "2.7 Bootstrap plan (6 phases, each ending pnpm check green)"
-Cohesion: 0.10
-Nodes (29): src/policy - AuthGuard, PermissionGuard, principal resolution, entitlement cache, audit, NativeWind on the tokens preset, Permission matrix row + pnpm authz:generate + @RequirePermission(), Screen from packages/ui components (all states, a11y, phone+tablet), 2.7 Bootstrap plan (6 phases, each ending pnpm check green), Eight-step permission pipeline, packages/api-client (typed client + hooks), packages/core (domain, Zod schemas, errors) (+21 more)
+Cohesion: 0.07
+Nodes (44): apps/api - NestJS 12 + Prisma 7 on PostgreSQL 16, pnpm --filter api db:migrate (new migration from schema), src/modules - one folder per data-model module (A to Q), prisma/ - schema (mirrors data-model.md), migrations, synthetic seed, src/common - request context, logger, error filter, envelope interceptor, Zod decorators, src/db - Prisma service & repository scoping helpers, src/policy - AuthGuard, PermissionGuard, principal resolution, entitlement cache, audit, test/ - supertest e2e suite against DATABASE_URL_TEST (+36 more)
 
 ### Community 556 - "upload-coverage.spec.ts"
 Cohesion: 0.08
-Nodes (30): RATE_LIMIT_EXEMPT, MUTATING, reflector, IS_PUBLIC, PERMISSION, COSTLY, HOTEL_FORM_ROUTES, isPublic() (+22 more)
+Nodes (28): RATE_LIMIT_EXEMPT, MUTATING, reflector, COSTLY, HOTEL_FORM_ROUTES, isPublic(), isSignIn(), metadata() (+20 more)
 
-### Community 561 - "useLinkToken"
-Cohesion: 0.39
-Nodes (7): expo-linking@~58.0.17, firstToken(), tokenInFragment(), useLinkToken(), takeFragmentToken(), useLinkToken(), expo-linking
+### Community 557 - "RoleView"
+Cohesion: 0.21
+Nodes (6): RoleManageActionsProps, RoleEditSheetProps, Editing, RolesBodyProps, RolesBodyProps, RoleView
+
+### Community 558 - "Sprint 5 feature brief — kernel finish"
+Cohesion: 0.14
+Nodes (13): body(), 2. From tokens to classes, 2. Decisions to settle first (do this before any code), 3. Sprint goal and exit, 4. Before any code, 5.1 Cognito contract test + close the [[D-041]] go-live gap *(highest priority — unblocks real invites)*, 5.2 Notification templates, 5.4 Rate limiting + CSRF/CSP + bot-check seam (+5 more)
+
+### Community 559 - "hotel-documents-suite.ts"
+Cohesion: 0.32
+Nodes (11): documentCalls(), LibrarySuite, newLibraryHotel(), removeLibraryFixtures(), Role, ROLES, SeededDocument, seedLibraryDocuments() (+3 more)
+
+### Community 561 - "mobile/package.json"
+Cohesion: 0.11
+Nodes (17): @ampm/tokens@workspace:*, expo-dev-client@~58.0.21, expo-linking@~58.0.17, react-native-screens@~4.30.1, react-native-web@~0.21.4, @tanstack/react-query@catalog:, description, @ampm/tokens (+9 more)
+
+### Community 563 - "plan-form-fields.tsx"
+Cohesion: 0.25
+Nodes (12): BILLING_OPTIONS, BillingField(), FieldsProps, PlanIdentityFields(), PlanTermsFields(), PlanTermsVersionFields(), TYPE_OPTIONS, PlanFormSheet() (+4 more)
+
+### Community 564 - "guests"
+Cohesion: 0.45
+Nodes (9): family groups, guest function attendance, guest support requests, guests, invitation recipients, menu headcounts, Module J — Invitations, guests & RSVP, rsvp responses (+1 more)
+
+### Community 565 - "demo-baseline.ts"
+Cohesion: 0.28
+Nodes (7): DEMO_ACCOUNT, DEMO_CONTACT, DEMO_LEAD, DEMO_USER, DemoWriter, Writer, upsertDemoAccount()
+
+### Community 568 - "Team workspace (TW screens)"
+Cohesion: 0.19
+Nodes (10): Team workspace (TW screens), TW-01 Team dashboard, TW-02 Calendar, TW-11 Lead detail, TW-90 Users and roles, TW-91 Roles and permissions viewer, TW-93 Reference data, TW-97 Public content (dropped by AMPM, Q12) (+2 more)
+
+### Community 569 - "svix-signature.spec.ts"
+Cohesion: 0.21
+Nodes (9): keyOf(), sameSignature(), BODY, KEY, NOW, STAMP, SVIX_TOLERANCE_SECONDS, SvixHeaders (+1 more)
+
+### Community 570 - "roles.service.ts"
+Cohesion: 0.33
+Nodes (8): assertAssignable(), assignableCapabilityViews(), capabilityViewsForKeys(), capabilityViewsForRole(), isSuperAdmin(), toCapabilityView(), PickerBodyProps, CapabilityView
+
+### Community 571 - "hotel-form-sections-data.e2e-spec.ts"
+Cohesion: 0.21
+Nodes (6): nextHotelInfoRequestReference(), ReferenceClient, at, at, hashOf(), at
 
 ### Community 572 - "ListItem"
-Cohesion: 0.03
-Nodes (119): ChatConversationRoute(), ChatConsoleRoute(), HomeRoute(), NewConversationRoute(), AskAmpmButtonProps, conversationChip(), firstName(), lastActivity() (+111 more)
-
-### Community 573 - "request-context.ts"
 Cohesion: 0.02
-Nodes (97): moneyToDecimalString(), Access, hotelFormActorShape, recordId, storage, defineEvent(), DomainEvent, EventHandler (+89 more)
+Nodes (156): ChatConversationRoute(), HomeRoute(), ChatThreadRoute(), NewConversationRoute(), conversationChip(), firstName(), lastActivity(), lastMessageLine() (+148 more)
+
+### Community 573 - "booking-milestones.service.ts"
+Cohesion: 0.04
+Nodes (49): isMilestoneTransitionAllowed(), isTerminalMilestone(), MILESTONE_TRANSITIONS, TERMINAL_MILESTONE_STATUSES, BookingMilestonesClientController, BookingMilestonesClientService, BookingMilestonesController, milestoneParam (+41 more)
+
+### Community 575 - "Sprint 10 feature brief — Phase 1 Hotel consultancy: enquiries, agreements, site visits, proposals and booking milestones (Module D, depth)"
+Cohesion: 0.17
+Nodes (12): outcome(), 10.1 Enquiry intake + the ten-status lifecycle + events + the C→D entry *(the root; AC-05.1/.2/.3/.4, AC-26, AC-31.1, AC-03.4)*, 10.2 Service agreements — the chargeable-services gate *(Module B, first used here; AC-05.7)*, 10.3 Site visits *(AC-05.5)*, 10.4 Hotel proposals + lines + the version/decision machine *(the commercial heart; AC-05.2 totals, the proposal status-machine AC, AC-09 version lock)*, 10.5 Booking milestones + the confirmed guard *(AC-05.6)*, 2. Decisions to settle first (before any code), 3. Sprint goal and exit (+4 more)
 
 ### Community 576 - "monday.com board sync"
-Cohesion: 0.20
-Nodes (9): Deeper narrative, How it works, Manual / local use, monday.com board sync, One-time setup (the only manual step), The connector / account gotcha, The PR Merge Log board, The PR trailer (how Claude/you tell the board what moved) (+1 more)
+Cohesion: 0.17
+Nodes (11): guests(), Card keys, Deeper narrative, How it works, Manual / local use, monday.com board sync, One-time setup (the only manual step), The connector / account gotcha (+3 more)
 
-### Community 590 - "Backup alerts"
+### Community 577 - "TW-35 Function workspace"
+Cohesion: 0.42
+Nodes (10): T8 Live console template, TW-35 Function workspace, TW-56 Travel and transport, TW-70 Tasks, TW-72 Staffing roster, TW-73 Run-of-show editor and live view, TW-74 Readiness board, TW-75 Incidents (+2 more)
+
+### Community 578 - "subscription-history.view.ts"
+Cohesion: 0.35
+Nodes (8): SubscriptionHistoryRow, field(), kindOf(), AT, statusOf(), textOf(), toSubscriptionHistoryEntry(), SubscriptionHistoryKind
+
+### Community 579 - "hotel-audiences.e2e-spec.ts"
+Cohesion: 0.22
+Nodes (9): CONTACTS_EDITOR, CustomFixture, customRole(), HL, NOTES_READER, removeFixtures(), removeUser(), RESTRICTED (+1 more)
+
+### Community 580 - "new-lead.form.ts"
+Cohesion: 0.24
+Nodes (10): buildNewLead(), candidate(), FIELD_OF, guestCount(), MESSAGES, NewLeadBuild, NewLeadDraft, NewLeadErrors (+2 more)
+
+### Community 581 - "Architecture changes from AMPM decisions of 25 October 2026"
+Cohesion: 0.31
+Nodes (8): Architecture changes from AMPM decisions of 25 October 2026, Client app: React Native iOS and Android (web build open), Team app: React Native iOS and Android, offline-first, department-scoped, Offline sync conflict handling, Real-time chat channel: Socket.IO on the API with a Redis message bus, Google Maps Platform (Street View Static and Maps SDK), React Native (Expo) native apps in TypeScript, Workbox service worker offline caches (original Phase 4 plan)
+
+### Community 582 - "PUB-06 Contact, enquiry and demo request"
+Cohesion: 0.38
+Nodes (9): PUB-01 Home, PUB-02 How it works, PUB-03 Services, PUB-04 Destinations and selected work, PUB-05 About, PUB-06 Contact, enquiry and demo request, PUB-08 Privacy notice and terms, PUB-09 Enquiry submitted (+1 more)
+
+### Community 583 - "styles.test.ts"
+Cohesion: 0.25
+Nodes (9): ALLOWED_PACKAGES, BARREL, importGraph(), isRecipeFunction(), NOT_RECIPES, packageName(), recipeSamples(), resolveRelative() (+1 more)
+
+### Community 584 - "hotel-intake-mask.rules.ts"
+Cohesion: 0.31
+Nodes (8): PersonToMask, escapeRegExp(), MASKED_TEXT, maskJson(), maskString(), MaskTarget, nationalDigits(), ASHA
+
+### Community 585 - "site-htaccess.test.ts"
+Cohesion: 0.27
+Nodes (5): nextConfig, HeaderRule, rules(), valuesFor(), HTACCESS
+
+### Community 586 - "Test deployment — app.ampmverse.com and site.ampmverse.com (throwaway test box)"
+Cohesion: 0.20
+Nodes (9): Box API run-config (so sign-in works), Checks, Deploy the API at latest main, Deploy the UI, Deploy the website, One-time host setup, Shape, Test deployment — app.ampmverse.com and site.ampmverse.com (throwaway test box) (+1 more)
+
+### Community 587 - "Hotel booking inquiry — enriched intake"
+Cohesion: 0.20
+Nodes (9): 1. Why, 3. Target data model (expand-and-contract), 5. API changes, 6. UI changes, 7. Slicing, sequence and effort, 8. Test plan (acceptance), 9. Open questions / risks, Decisions taken this session (to be recorded as D-records from the main checkout) (+1 more)
+
+### Community 588 - "sheet.tsx"
+Cohesion: 0.27
+Nodes (8): PanelProps, ScrimProps, SheetBody(), SheetHeader(), SheetPanel(), SheetProps, SheetScrim(), SIZE
+
+### Community 589 - "document-versions.spec.ts"
 Cohesion: 0.33
-Nodes (6): Backup alerts, BackupMetricsMissing, BackupTooOld, MetricsCollectorStale, WALArchiveFailing, WALArchiveLagging
+Nodes (6): newestFirst(), at(), row(), versionChains(), VersionedDocument, VersionLink
+
+### Community 590 - "SpikeModule"
+Cohesion: 0.22
+Nodes (8): SpikeModule, Fold into sprints 8 to 10, 1. Decided (20 November 2026), 2. Done, 3. Before production runs (operator actions), 4. Before pitching clients (go-live blockers), 5. The server itself (needs the server owner: AMPM's SSH user has no root), Production readiness: the shared VPS
 
 ### Community 591 - "live-region.web.ts"
 Cohesion: 0.39
 Nodes (7): announcePolitely(), FIRST_MESSAGE_DELAY_MS, LIVE_REGION_ID, liveRegion(), MESSAGE_LIFETIME_MS, lines(), region()
 
+### Community 592 - "hotel-form-audit-image.ts"
+Cohesion: 0.39
+Nodes (7): HASH_KEYS, hotelFormAuditImage(), isConsentKind(), isId(), isPlainObject(), keptFact(), keptValue()
+
+### Community 595 - "saved-hotels-staff.e2e-spec.ts"
+Cohesion: 0.22
+Nodes (5): AccountKey, ASSIGNED_PM, HotelKey, SavedItem, SaveKey
+
 ### Community 596 - "Deploy runbook (feature 6.6, D-053)"
 Cohesion: 0.29
 Nodes (7): Deploy freeze (no deploys while a wedding is live), Deploy runbook (feature 6.6, D-053), Release to production, Roll back, Triggers, What deploy.sh does on the host, Wiring the host (when VPS access opens)
 
-### Community 597 - "Incident response (feature 6.8, D-056)"
+### Community 597 - "plan-module-picker.tsx"
+Cohesion: 0.33
+Nodes (8): withModule(), PLAN_MODULES, ACCESS_OPTIONS, accessOf(), levelOf(), PlanModulePicker(), PlanModulePickerProps, PlanModuleView
+
+### Community 599 - "Sprint 4 feature brief — Module A admin surface"
+Cohesion: 0.29
+Nodes (6): 2. Decision check (do this first), 3. Sprint goal and exit, 6. Cross-cutting, 7. What this leaves ready, Appendix — seams this sprint touches and how they switch to live, Sprint 4 feature brief — Module A admin surface
+
+### Community 601 - "booking-milestones.e2e-spec.ts"
 Cohesion: 0.40
-Nodes (5): After, First, if a wedding is live, Incident response (feature 6.8, D-056), Route, Triage (SSH to the box, `cd /opt/ampm`)
+Nodes (3): activate(), createEnquiry(), PDF
+
+### Community 602 - "i18n/index.ts"
+Cohesion: 0.47
+Nodes (3): en, createI18n(), Locale
+
+### Community 603 - "hotel-references.e2e-spec.ts"
+Cohesion: 0.50
+Nodes (3): attachConsent(), CONSENT_PDF, publishedReference()
 
 ## Ambiguous Edges - Review These
 - `Principle: vendor contact details stay internal even after a vendor is selected` → `BIZ: AMPM Website and App Business Explanation for Developer`  [AMBIGUOUS]
@@ -2637,22 +2815,22 @@ Nodes (5): After, First, if a wedding is live, Incident response (feature 6.8, D
 
 ## Knowledge Gaps
 - **284 isolated node(s):** `RFC-2606`, `RFC-6238`, `RFC-6238`, `RFC-4648`, `RFC-4226` (+279 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6690 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6718 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **104 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AMPM Platform Data Model and ER Diagrams` connect `AMPM Platform Data Model and ER Diagrams` to `open-decisions.md`, `AMPM Platform Wireframe Specifications (wireframes.md v0.2)`, `wedding projects`, `Decision Brief Open Areas`, `The Questions Still Open, Short Version (R1 to R19)`, `AMPM User-Flow Diagrams (DRAFT v0.2)`, `app-ampmverse/runbooks/README.md`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `AMPM Platform Data Model and ER Diagrams` connect `AMPM Platform Data Model and ER Diagrams` to `open-decisions.md`, `AMPM Technical Architecture and Integration Plan (DRAFT v0.2)`, `The Questions Still Open, Short Version (R1 to R19)`, `wedding projects`, `Decision Brief Open Areas`, `Part B: developer drafts`, `AMPM User-Flow Diagrams (DRAFT v0.2)`, `guests`, `AMPM Platform Wireframe Specifications (wireframes.md v0.2)`, `app-ampmverse/runbooks/README.md`, `requirements-audit.md`, `wireframes.md`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **What connects `RFC-2606`, `RFC-6238`, `RFC-6238` to the rest of the system?**
   _284 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `@nestjs/common` be split into smaller, more focused modules?**
-  _Cohesion score 0.015343182517697753 - nodes in this community are weakly interconnected._
-- **Why does `Recording a confirmation from AMPM` connect `The Questions Still Open, Short Version (R1 to R19)` to `re`, `memory_hook.sh`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _Cohesion score 0.012842712842712843 - nodes in this community are weakly interconnected._
+- **Why does `Sprint 8 feature brief — Phase 1 CRM: lead capture, conversion and subscription` connect `proposal-thread.e2e-spec.ts` to `PrismaService`, `AMPM Platform Data Model and ER Diagrams`, `Principal`, `.record`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `open-decisions.md` be split into smaller, more focused modules?**
-  _Cohesion score 0.020828502975500426 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.026831785345717233 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

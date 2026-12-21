@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { cursorQuery, isoDateTime, money, page, uuid } from "./common.js";
-import { hotelProposalStatus } from "./hotel-proposals.js";
+import { hotelProposalDecision, hotelProposalStatus } from "./hotel-proposals.js";
 
 /**
  * Module D — Hotel consultancy contracts (docs/data-model.md §6, permission-matrix §5.4/§7).
@@ -311,11 +311,24 @@ const enquiryClientFields = {
   updatedAt: isoDateTime,
 } as const;
 
-export const hotelEnquiryClientView = z.object(enquiryClientFields).strict();
+/**
+ * What the client last answered on the enquiry's proposal (D-250), so a request they have answered no
+ * longer says it waits for them: null while nothing is answered or a newer version waits. A version
+ * AMPM is redoing counts as `revision_requested`.
+ */
+const enquiryClientAnswer = { proposalAnswer: hotelProposalDecision.nullable() } as const;
+
+export const hotelEnquiryClientView = z
+  .object({ ...enquiryClientFields, ...enquiryClientAnswer })
+  .strict();
 export type HotelEnquiryClientView = z.infer<typeof hotelEnquiryClientView>;
 
 export const hotelEnquiryClientDetailView = z
-  .object({ ...enquiryClientFields, events: z.array(hotelEnquiryEventClientView) })
+  .object({
+    ...enquiryClientFields,
+    ...enquiryClientAnswer,
+    events: z.array(hotelEnquiryEventClientView),
+  })
   .strict();
 export type HotelEnquiryClientDetailView = z.infer<typeof hotelEnquiryClientDetailView>;
 

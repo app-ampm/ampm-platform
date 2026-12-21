@@ -6,6 +6,8 @@ import {
   type AccountContactView,
 } from "@ampm/core";
 
+import { relationLabel } from "./accounts.format";
+
 /*
  * Pure form logic for a client account's contact (TW-13 Overview): the draft the sheet edits, and the
  * request bodies it builds, validated by the same Zod contracts the API checks. An edit sends only what
@@ -38,7 +40,7 @@ const INVITE_NEEDS_EMAIL = "Give an email to send the portal invite to";
 export function contactDraftOf(contact?: AccountContactView): ContactDraft {
   return {
     name: contact?.name ?? "",
-    relation: contact?.relation ?? "",
+    relation: contact ? relationLabel(contact.relation) : "",
     email: contact?.email ?? "",
     phone: contact?.phone ?? "",
     isDecisionMaker: contact?.isDecisionMaker ?? false,
@@ -91,7 +93,8 @@ export function buildContactCreate(draft: ContactDraft): Built<AccountContactCre
 function changesOf(draft: ContactDraft, contact: AccountContactView): Record<string, unknown> {
   const changes: Record<string, unknown> = {};
   if (draft.name.trim() !== contact.name) changes["name"] = draft.name;
-  if (draft.relation.trim() !== contact.relation) changes["relation"] = draft.relation;
+  if (draft.relation.trim() !== relationLabel(contact.relation))
+    changes["relation"] = draft.relation;
   const email = blankToNull(draft.email.trim().toLowerCase());
   if (contact.userId === null && email !== contact.email) changes["email"] = email;
   const phone = blankToNull(draft.phone.trim());

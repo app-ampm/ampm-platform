@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
 import {
   errors,
@@ -18,8 +20,10 @@ import { ConfigService } from "../admin/config/config.service.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
 import { ServiceTypesService } from "../crm/service-agreements/service-types.service.js";
 import { HotelsService } from "../hotels/hotels.service.js";
+import { demoRequestNote } from "./demo-request-note.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
+import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
 import { toEnquiryClientView } from "./enquiries.view.js";
 
@@ -39,6 +43,7 @@ export class AssistanceRequestsService {
     private readonly serviceTypes: ServiceTypesService,
     private readonly config: ConfigService,
     private readonly bus: EventBus,
+    private readonly insights: EnquiryInsightsRepository,
     private readonly logger: AppLogger,
   ) {}
 
@@ -67,7 +72,8 @@ export class AssistanceRequestsService {
         services: body.services,
         asDraft: body.asDraft,
       });
-      items.push({ enquiry: toEnquiryClientView(row), existing });
+      const answer = existing ? await this.insights.answerFor(row.id) : null;
+      items.push({ enquiry: toEnquiryClientView(row, answer), existing });
     }
     return { kind: "enquiries", items };
   }
@@ -103,7 +109,7 @@ export class AssistanceRequestsService {
 
   /**
    * A demo prospect's request is a Sales lead activity, never an enquiry (P-7): one event for the first
-   * hotel, its note naming how many were asked about. Best-effort, as the single request is.
+   * hotel, its note saying every hotel and all that was asked for. Best-effort, as the single request is.
    */
   private async routeToSales(
     accountId: string,
@@ -111,12 +117,24 @@ export class AssistanceRequestsService {
     body: AssistanceRequest,
   ): Promise<AssistanceRequestResponse> {
     const [hotelId] = body.hotelIds;
-    const count = body.hotelIds.length;
-    const note = body.details.notesClient ?? body.details.functionsSummary ?? null;
-    const requestNote = count > 1 ? `${note ?? "Hotel assistance"} (${count} hotels)` : note;
     if (hotelId) {
+      const asked = (await this.catalogue()).filter((service) =>
+        body.services.includes(service.key),
+      );
+      const requestNote = demoRequestNote({
+        hotels: await this.insights.hotelNamesInOrder(body.hotelIds),
+        services: asked.map((service) => service.name),
+        details: body.details,
+      });
+      const requestId = randomUUID();
       await this.bus
-        .emit(hotelAssistanceDemoRequested, { accountId, hotelId, demoUserId, requestNote })
+        .emit(hotelAssistanceDemoRequested, {
+          requestId,
+          accountId,
+          hotelId,
+          demoUserId,
+          requestNote,
+        })
         .catch(() => this.logger.warn("consultancy.demo_request_failed", { accountId }));
     }
     return { kind: "routed_to_sales" };

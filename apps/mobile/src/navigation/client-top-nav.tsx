@@ -19,7 +19,7 @@ import { activeClientArea, CHAT_AREA, CLIENT_AREAS, type ClientArea } from "./cl
 import { useClientChatUnread, useIsChatClient } from "./client-chat";
 import { isOnRoute } from "./routes";
 import { useAreaNavigation } from "./use-area-navigation";
-import { useClientUnreadCount } from "./use-client-unread";
+import { useUnreadNoticeCount } from "./use-unread-notices";
 import { useWindowClass } from "./use-window-class";
 
 /** D4's five areas, More included, as the phone's tab bar has them; the avatar opens the account too. */
@@ -129,7 +129,7 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const active = isOnRoute(pathname, "/portal/chat") ? "chat" : activeClientArea(pathname)?.key;
   // Below 1024 the five areas fill the bar, and More already opens the account: the avatar steps aside.
   const hasAvatar = useWindowClass().isDesktop;
-  const unread = useClientUnreadCount();
+  const unread = useUnreadNoticeCount();
   const chat = useNavChat();
   return (
     <View style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>

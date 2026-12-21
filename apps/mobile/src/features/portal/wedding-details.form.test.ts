@@ -1,5 +1,6 @@
 import {
   draftOf,
+  stillNeeded,
   toWeddingRequest,
   weddingErrors,
   type WeddingDraft,
@@ -40,6 +41,13 @@ describe("the Your wedding form (D-218)", () => {
     });
     expect(toWeddingRequest({ ...DRAFT, contactPreference: "" })).toBeNull();
     expect(toWeddingRequest({ ...DRAFT, groomName: " " })).toBeNull();
+  });
+
+  it("names what is still needed while the button waits (D-250)", () => {
+    expect(stillNeeded(DRAFT)).toBeNull();
+    expect(stillNeeded({ ...DRAFT, groomName: " ", contactPreference: "" })).toBe(
+      "Still needed: the groom's name, the best way to reach you.",
+    );
   });
 
   it("flags dates that are not real, missing a start, or running backwards", () => {

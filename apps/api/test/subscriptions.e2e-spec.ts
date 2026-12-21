@@ -199,11 +199,11 @@ describe("Subscription purchase and activation (e2e)", () => {
         where: { entityType: "subscription", entityId: subscriptionId, action: "update" },
       }),
     ).toBe(1);
-    expect(
-      await prisma.notification.count({
-        where: { recipientId: userId, templateKey: "subscription.activated" },
-      }),
-    ).toBe(1);
+    // Told once, in the app and by email beside it (D-250).
+    const told = await prisma.notification.findMany({
+      where: { recipientId: userId, templateKey: "subscription.activated" },
+    });
+    expect(told.map((notice) => notice.channel).sort()).toEqual(["email", "in_app"]);
   });
 
   it("rejects a bad webhook signature with 401 and writes nothing (AC-02.6)", async () => {

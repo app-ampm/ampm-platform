@@ -55,6 +55,7 @@ function DemoAction({ lead, demo }: { lead: LeadView; demo: LeadDemoView | null 
     <LeadDemoGrant
       leadId={lead.id}
       initialPhone={demo?.phone ?? lead.phone ?? ""}
+      hasEmail={lead.email !== null}
       isRegrant={demo !== null}
     />
   );

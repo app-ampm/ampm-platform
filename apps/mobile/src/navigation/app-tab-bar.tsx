@@ -10,7 +10,7 @@ import { activeClientArea, CLIENT_AREAS } from "./client-areas";
 import { audienceOf, isOnRoute } from "./routes";
 import { activeStaffArea, staffAreasFor } from "./staff-areas";
 import { useAreaNavigation } from "./use-area-navigation";
-import { useClientUnreadCount } from "./use-client-unread";
+import { useUnreadNoticeCount } from "./use-unread-notices";
 import { useWindowClass } from "./use-window-class";
 
 const TEST_ID = "app-tab-bar";
@@ -29,6 +29,7 @@ interface StaffTabBarProps {
 /** The team app's tabs: the areas the person's roles grant, under their short names (M artboards). */
 function StaffTabBar({ me, pathname }: StaffTabBarProps) {
   const { open } = useAreaNavigation();
+  const unread = useUnreadNoticeCount();
   const areas = staffAreasFor(me);
   const select = (key: string) => {
     const area = areas.find((candidate) => candidate.key === key);
@@ -36,7 +37,11 @@ function StaffTabBar({ me, pathname }: StaffTabBarProps) {
   };
   return (
     <TabBar
-      items={areas.map((area) => ({ key: area.key, label: area.tabLabel }))}
+      items={areas.map((area) => ({
+        key: area.key,
+        label: area.tabLabel,
+        ...(area.key === "settings" ? { badge: unread } : {}),
+      }))}
       activeKey={activeStaffArea(pathname)?.key ?? ""}
       onSelect={select}
       testID={TEST_ID}
@@ -50,7 +55,7 @@ function StaffTabBar({ me, pathname }: StaffTabBarProps) {
  */
 function ClientTabBar({ pathname }: { readonly pathname: string }) {
   const { open, explainLock } = useAreaNavigation();
-  const unread = useClientUnreadCount();
+  const unread = useUnreadNoticeCount();
   const items = CLIENT_TABS.map((tab) => (tab.key === "more" ? { ...tab, badge: unread } : tab));
   const select = (key: string) => {
     const area = CLIENT_AREAS.find((candidate) => candidate.key === key);

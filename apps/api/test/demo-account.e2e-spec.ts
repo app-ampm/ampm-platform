@@ -67,10 +67,11 @@ describe("Seeded demo account (e2e)", () => {
     // Resolves the seeded account (no 404) and routes to Sales — never an enquiry (P-7).
     expect(result.body.data).toEqual({ kind: "routed_to_sales" });
 
-    // The inline job appended a `demo` activity to the seeded lead (idempotent on account+hotel).
-    const activities = await prisma.leadActivity.count({
+    // The inline job appended a `demo` activity to the seeded lead, saying all that was asked (D-250).
+    const activity = await prisma.leadActivity.findFirstOrThrow({
       where: { leadId: DEMO_LEAD.id, activityType: "demo" },
+      orderBy: { createdAt: "desc" },
     });
-    expect(activities).toBeGreaterThanOrEqual(1);
+    expect(activity.summary).toMatch(/Feb 2027\. 120 guests\.$/);
   });
 });

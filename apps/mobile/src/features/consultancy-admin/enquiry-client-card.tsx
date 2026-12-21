@@ -8,6 +8,8 @@ import {
 } from "@ampm/core";
 import { Avatar, Button, Card, Icon, Row, Stack, Text, type IconName } from "@ampm/ui";
 
+import { relationLabel } from "@/features/accounts/accounts.format";
+
 import { useSectionCard } from "./use-section-card";
 
 type Enquiry = Pick<
@@ -126,7 +128,11 @@ function ClientIdentity({
 function ContactLines({ contact }: { readonly contact: AccountContactView }) {
   return (
     <Stack gap={2}>
-      <ContactLine icon="user" label="Contact" value={`${contact.name} · ${contact.relation}`} />
+      <ContactLine
+        icon="user"
+        label="Contact"
+        value={`${contact.name} · ${relationLabel(contact.relation)}`}
+      />
       {contact.phone ? <ContactLine icon="phone" label="Phone" value={contact.phone} /> : null}
       {contact.email ? <ContactLine icon="mail" label="Email" value={contact.email} /> : null}
     </Stack>

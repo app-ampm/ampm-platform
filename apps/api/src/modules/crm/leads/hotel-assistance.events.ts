@@ -12,14 +12,16 @@ import { defineJob } from "../../../jobs/job.types.js";
  * durable write runs in the job (retryable + idempotent, jobs rule), not inline in the bus handler.
  */
 const demoRequestPayload = z.object({
+  /** This request's own id, so a retried job writes it once and a second request is never lost. */
+  requestId: uuid,
   /** The demo prospect's own client account (resolved server-side, never from the request). */
   accountId: uuid,
   /** The hotel the prospect asked about. */
   hotelId: uuid,
   /** The demo user who made the request, recorded as the activity's actor. */
   demoUserId: uuid,
-  /** The prospect's own request text (their note), carried onto the lead activity (AC-03.4). */
-  requestNote: z.string().nullable(),
+  /** Everything asked for, in words (`demoRequestNote`), carried onto the lead activity (AC-03.4). */
+  requestNote: z.string(),
 });
 
 export type HotelAssistanceDemoRequested = z.infer<typeof demoRequestPayload>;

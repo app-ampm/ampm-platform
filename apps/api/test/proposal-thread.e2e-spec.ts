@@ -209,7 +209,7 @@ describe("Proposal thread and document (e2e)", () => {
       await prisma.notification.count({
         where: { entityId: id, templateKey: "proposal.comment_from_ampm" },
       }),
-    ).toBe(1);
+    ).toBe(2); // in the app, and by email beside it (D-250)
 
     const thread = await http()
       .get(`${clientPath(id)}/comments`)

@@ -1,5 +1,8 @@
+import { topicsFor } from "@ampm/core";
+
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
 import { groupNoticesByDay, isUnread, noticeCopy, noticeTime } from "./notices.format";
+import { STAFF_NOTICES } from "./staff-notices.format";
 
 describe("noticeCopy", () => {
   it("opens the request a status change is about", () => {
@@ -49,6 +52,32 @@ describe("noticeCopy", () => {
       title: "AMPM opened a hotel request for you",
       href: "/portal/requests/018f0000-0000-7000-8000-0000000000e1",
     });
+  });
+
+  it("opens a shared proposal and a confirmed booking (D-250)", () => {
+    const id = "018f0000-0000-7000-8000-0000000000c2";
+    expect(noticeCopy(notice({ templateKey: "proposal.shared", entityId: id }))).toMatchObject({
+      title: "Your hotel proposal is ready",
+      href: `/portal/proposals/${id}`,
+    });
+    expect(noticeCopy(notice({ templateKey: "enquiry.confirmed" }))).toMatchObject({
+      title: "Your hotel booking is confirmed",
+      href: `/portal/requests/${ENQUIRY_ID}`,
+    });
+  });
+
+  it("has words for every notice the team is sent, and opens what it is about (D-250)", () => {
+    const keys = topicsFor("staff")
+      .filter((topic) => topic.key !== "account")
+      .flatMap((topic) => topic.eventTypes);
+    expect(Object.keys(STAFF_NOTICES).sort()).toEqual([...keys].sort());
+    expect(noticeCopy(notice({ templateKey: "enquiry.submitted" }))).toEqual({
+      title: "New hotel enquiry",
+      body: "A client sent one. Open it to start.",
+      href: `/enquiries/${ENQUIRY_ID}`,
+    });
+    const paid = notice({ templateKey: "subscription.activated.sales", entityId: "acc-1" });
+    expect(noticeCopy(paid).href).toBe("/leads/accounts/acc-1");
   });
 
   it("shows a notice it has no words for plainly, with nothing to open", () => {

@@ -73,6 +73,8 @@ export abstract class NotificationRepository {
   abstract isWhatsappOptedIn(userId: string): Promise<boolean>;
   /** The recipient user's email, for the email channel's delivery address; null if there is none. */
   abstract recipientEmail(userId: string): Promise<string | null>;
+  /** The recipient user's name, for an email's greeting; null if the user is gone. */
+  abstract recipientName(userId: string): Promise<string | null>;
   /** The recipient user's mobile (E.164), for the SMS channel's delivery address; null if none. */
   abstract recipientPhone(userId: string): Promise<string | null>;
   /** Whether a bounce or complaint put the address on the suppression list (D-213). */
@@ -173,6 +175,14 @@ export class PrismaNotificationRepository extends NotificationRepository {
       select: { email: true },
     });
     return user ? user.email : null;
+  }
+
+  async recipientName(userId: string): Promise<string | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null },
+      select: { name: true },
+    });
+    return user?.name ?? null;
   }
 
   async recipientPhone(userId: string): Promise<string | null> {

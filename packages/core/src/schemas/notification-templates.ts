@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CLIENT_NOTICE_TEMPLATES } from "./client-notice-emails";
 import { CHAT_PUSH, DEMO_CONTACT_PUSH, PUSH_ONLY_TEMPLATES } from "./push-templates";
 
 /**
@@ -30,6 +31,8 @@ export type NotificationTemplates = z.infer<typeof notificationTemplates>;
 export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
   // The in-app notices that are also pushed to a phone (D-245).
   ...PUSH_ONLY_TEMPLATES,
+  // The clients' own among them, which also go by email (D-250).
+  ...CLIENT_NOTICE_TEMPLATES,
   "staff.invite": {
     email: {
       subject: "Your AMPM invitation",
@@ -42,6 +45,15 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       subject: "Your AMPM wedding portal invitation",
       html: '<p>Hi {{name}},</p>\n<p>You have been invited to your wedding portal on AMPM. <a href="{{activationUrl}}">Activate your account</a> to view your plans.</p>\n<p>This invitation expires in 7 days.</p>',
       text: "Hi {{name}},\n\nYou have been invited to your wedding portal on AMPM. Activate your account:\n{{activationUrl}}\n\nThis invitation expires in 7 days.",
+    },
+  },
+  // Sales granted a lead's demo (Flow 1's demo invitation, D-250), to the lead's own email. It names no
+  // mobile: it says to use the one given to AMPM, which is the one Sales granted.
+  "crm.demo_granted": {
+    email: {
+      subject: "Your AMPM demo is ready",
+      html: '<p>Hi {{name}},</p>\n<p>AMPM has opened your demo: real wedding hotels with indicative prices, which you can save and compare.</p>\n<p><a href="{{link}}">Open the demo</a> and sign in with the mobile number you gave AMPM. There is no password: we send a code to that mobile.</p>',
+      text: "Hi {{name}},\n\nAMPM has opened your demo: real wedding hotels with indicative prices, which you can save and compare.\n\nOpen the demo and sign in with the mobile number you gave AMPM. There is no password: we send a code to that mobile.\n{{link}}",
     },
   },
   // A client account suspended or restored by SA or FA (Flow 12, D-215), to its logins, who cannot sign

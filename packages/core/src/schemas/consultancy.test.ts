@@ -36,6 +36,7 @@ const validClientView = {
   notesClient: null,
   requestedServices: [],
   outcome: null,
+  proposalAnswer: null,
   submittedAt: "2026-11-04T00:00:00.000Z",
   closedAt: null,
   createdAt: "2026-11-04T00:00:00.000Z",

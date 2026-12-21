@@ -42,3 +42,25 @@ export function isTerminalEnquiry(status: HotelEnquiryStatus): boolean {
 export function isClientVisibleStatus(status: HotelEnquiryStatus): boolean {
   return CLIENT_VISIBLE_STATUSES.has(status);
 }
+
+/** What the timeline says, to the client and the team, of each move the client sees. */
+const CLIENT_STATUS_SUMMARY: Partial<Record<HotelEnquiryStatus, string>> = {
+  submitted: "Request sent to AMPM",
+  response_received: "The hotel has replied",
+  visit_scheduled: "Hotel visit planned",
+  proposal_received: "Proposal in preparation",
+  client_decision: "Proposal ready for a decision",
+  confirmed: "Booking confirmed",
+  closed: "Request closed",
+};
+
+/**
+ * The timeline's words for a move to `to` that carries no summary (D-250), so the client reads what
+ * changed rather than only that something did; null for a step they do not see.
+ *
+ * @example
+ * clientStatusSummary("confirmed"); // "Booking confirmed"
+ */
+export function clientStatusSummary(to: HotelEnquiryStatus): string | null {
+  return CLIENT_STATUS_SUMMARY[to] ?? null;
+}

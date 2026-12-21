@@ -244,6 +244,9 @@ async function regainFocus(): Promise<void> {
   });
 }
 
+/** The /me reads alone: a signed-in rail also asks for the unread notices (D-250). */
+const meCalls = (asked: readonly string[]) => asked.filter((url) => url === ME_URL);
+
 describe("AppChrome and the session", () => {
   afterEach(() => {
     focusManager.setFocused(undefined);
@@ -269,7 +272,7 @@ describe("AppChrome and the session", () => {
       </ApiProvider>,
     );
     expect(await screen.findByTestId("staff-rail")).toBeOnTheScreen();
-    expect(asked).toEqual([ME_URL]);
+    expect(meCalls(asked)).toEqual([ME_URL]);
   });
 
   it("takes the rail away on signing out, and asks /me no more when the window regains focus", async () => {
@@ -278,11 +281,11 @@ describe("AppChrome and the session", () => {
     await renderWithApi(chrome(), recordingApi(asked));
     expect(await screen.findByTestId("staff-rail")).toBeOnTheScreen();
     await regainFocus();
-    expect(asked).toEqual([ME_URL, ME_URL]);
+    expect(meCalls(asked)).toEqual([ME_URL, ME_URL]);
     await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
     expect(screen.queryByTestId("staff-rail")).toBeNull();
     await regainFocus();
-    expect(asked).toEqual([ME_URL, ME_URL]);
+    expect(meCalls(asked)).toEqual([ME_URL, ME_URL]);
   });
 
   it.each<[string, string, boolean]>([

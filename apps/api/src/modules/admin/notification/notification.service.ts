@@ -17,8 +17,10 @@ import { AppLogger } from "../../../common/logger.service.js";
 import { recordScope } from "../../../db/scoping.js";
 import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
+import { ENV, type Env } from "../../../env.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { ConfigService } from "../config/config.service.js";
+import { noticeBeside } from "./client-notice-email.js";
 import {
   DeliveryRefusedError,
   NOTIFICATION_ADAPTERS,
@@ -94,6 +96,7 @@ export class NotificationService implements OnModuleInit {
     private readonly config: ConfigService,
     private readonly logger: AppLogger,
     @Inject(NOTIFICATION_ADAPTERS) private readonly adapters: NotificationAdapters,
+    @Inject(ENV) private readonly env: Pick<Env, "WEB_APP_URL">,
   ) {}
 
   onModuleInit(): void {
@@ -120,20 +123,24 @@ export class NotificationService implements OnModuleInit {
   async queue(input: QueueNotification): Promise<QueueResult> {
     checkExternal(input);
     const result = await this.queueOne(input);
-    if (input.channel === "in_app") await this.queuePush(input);
+    if (input.channel === "in_app") {
+      await this.queueBeside(input, "push");
+      await this.queueBeside(input, "email");
+    }
     return result;
   }
 
   /**
-   * The push that goes with an in-app notice to the person's phones (D-245), whoever sends it: only the
-   * notices with a push wording have one. An extra, so a failure to queue it is logged and never fails
-   * the notice or its caller.
+   * The push that goes with an in-app notice to the person's phones (D-245), and the email that goes with
+   * a client's (D-250), whoever sends it: only the notices with such a wording have one. An extra, so a
+   * failure to queue it is logged and never fails the notice or its caller.
    */
-  private async queuePush(input: QueueNotification): Promise<void> {
+  private async queueBeside(input: QueueNotification, channel: "push" | "email"): Promise<void> {
     try {
-      await this.queueOne({ ...input, channel: "push" });
+      const beside = await noticeBeside(input, channel, this.repository, this.env.WEB_APP_URL);
+      if (beside) await this.queueOne(beside);
     } catch {
-      this.logger.warn("notification.push_not_queued", { templateKey: input.templateKey });
+      this.logger.warn(`notification.${channel}_not_queued`, { templateKey: input.templateKey });
     }
   }
 

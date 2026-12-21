@@ -40,6 +40,7 @@ export class FakeNotificationRepository extends NotificationRepository {
   /** Users with a phone registered for pushes (D-245). */
   readonly withPhone = new Set<string>();
   recipientEmailValue: string | null = "recipient@example.com";
+  recipientNameValue: string | null = "Ira";
   recipientPhoneValue: string | null = "+919876543210";
   /** Addresses on the suppression list (D-213), lowercased. */
   readonly suppressed = new Set<string>();
@@ -104,6 +105,10 @@ export class FakeNotificationRepository extends NotificationRepository {
     return this.recipientEmailValue;
   }
 
+  async recipientName(): Promise<string | null> {
+    return this.recipientNameValue;
+  }
+
   async recipientPhone(): Promise<string | null> {
     return this.recipientPhoneValue;
   }
@@ -157,6 +162,7 @@ export function makeService(
     config,
     logger as unknown as AppLogger,
     adapters,
+    { WEB_APP_URL: "https://app.example.test" },
   );
   service.onModuleInit();
   return service;

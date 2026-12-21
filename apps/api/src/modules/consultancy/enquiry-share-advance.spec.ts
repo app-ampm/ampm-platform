@@ -50,7 +50,6 @@ function build(failOn?: HotelEnquiryStatus) {
         if (to === failOn) throw new Error("write failed");
       },
     ),
-    notifyClient: vi.fn(async () => undefined),
   };
   const logger = { warn: vi.fn() };
   const advance = new EnquiryShareAdvance(
@@ -62,7 +61,7 @@ function build(failOn?: HotelEnquiryStatus) {
 }
 
 describe("EnquiryShareAdvance", () => {
-  it("walks a new request through 'proposal received' to the client's decision, one notice", async () => {
+  it("walks a new request through 'proposal received' to the client's decision", async () => {
     const { advance, writer, steps } = build();
     await advance.advance(enquiry("submitted"), "sa-1", 3);
     expect(steps()).toEqual([
@@ -70,8 +69,6 @@ describe("EnquiryShareAdvance", () => {
       ["proposal_received", "client_decision", "Proposal version 3 shared with the client"],
     ]);
     expect(writer.write.mock.calls.every((call) => call[4] === "sa-1")).toBe(true);
-    expect(writer.notifyClient).toHaveBeenCalledTimes(1);
-    expect(writer.notifyClient).toHaveBeenCalledWith("acc-1", "enq-1");
   });
 
   it.each<HotelEnquiryStatus>([
@@ -94,28 +91,19 @@ describe("EnquiryShareAdvance", () => {
   });
 
   it.each<HotelEnquiryStatus>(["client_decision", "confirmed", "closed", "draft"])(
-    "leaves a %s enquiry as it is, telling nobody",
+    "leaves a %s enquiry as it is",
     async (status) => {
       const { advance, writer } = build();
       await advance.advance(enquiry(status), "ht-1", 4);
       expect(writer.write).not.toHaveBeenCalled();
-      expect(writer.notifyClient).not.toHaveBeenCalled();
     },
   );
 
-  it("never fails the share: a failed step is logged, and the client hears how far it got", async () => {
-    const { advance, writer, logger } = build("client_decision");
+  it("never fails the share: a failed step is logged", async () => {
+    const { advance, logger } = build("client_decision");
     await expect(advance.advance(enquiry("submitted"), "ht-1", 1)).resolves.toBeUndefined();
     expect(logger.warn).toHaveBeenCalledWith("consultancy.proposal.enquiry_advance_failed", {
       enquiryId: "enq-1",
     });
-    // It reached 'proposal received' (client-visible), so one notice still goes out.
-    expect(writer.notifyClient).toHaveBeenCalledTimes(1);
-  });
-
-  it("sends no notice when the very first step fails", async () => {
-    const { advance, writer } = build("proposal_received");
-    await advance.advance(enquiry("submitted"), "ht-1", 1);
-    expect(writer.notifyClient).not.toHaveBeenCalled();
   });
 });

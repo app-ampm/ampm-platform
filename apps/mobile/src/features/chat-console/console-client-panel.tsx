@@ -69,7 +69,7 @@ function EnquiriesSection({
               tone="plain"
               title={enquiry.hotelName}
               subtitle={formatDayRange(enquiry.dateFrom, enquiry.dateTo)}
-              trailing={<StatusChip label={badge.label} tone={badge.tone} size="sm" />}
+              footer={<StatusChip label={badge.label} tone={badge.tone} size="sm" />}
               showChevron
               onPress={() => onOpenEnquiry(enquiry.id)}
               className="border-t-0 px-0"
