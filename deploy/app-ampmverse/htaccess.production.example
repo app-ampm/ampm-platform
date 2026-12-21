@@ -48,6 +48,12 @@ RewriteBase /
 # Dot files (the target marker, any stray config) are never served; Let's Encrypt's challenge is.
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
+# Live chat (D-221): the app opens a WebSocket at /_api/socket.io, which mod_proxy_http does not upgrade, so
+# it goes through mod_proxy_wstunnel. Only that path; everything else is the rule below. Plesk's nginx in
+# front still refuses the upgrade (21 Dec 2026), and the app then polls instead (D-249).
+RewriteCond %{HTTP:Upgrade} =websocket [NC]
+RewriteRule ^_api/(socket\.io/.*)$ ws://127.0.0.1:7101/$1 [P,L]
+
 # API: /_api/* to the production API, published on the box's loopback only (compose.box.yml: 7101).
 RewriteRule ^_api/(.*)$ http://127.0.0.1:7101/$1 [P,L]
 

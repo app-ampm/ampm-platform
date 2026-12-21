@@ -32,8 +32,11 @@ function open(connection: ApiConnection): Shared {
   const target = chatSocketTarget(connection.baseUrl);
   const socket = io(target.url, {
     path: target.path,
-    // WebSocket only: no long-polling, so no sticky sessions are needed between API instances.
-    transports: ["websocket"],
+    // A WebSocket first. Where a proxy on the way refuses one (Plesk's nginx on AMPM's server, D-249),
+    // long-polling over ordinary requests, which needs sticky sessions if the API ever runs as several
+    // instances.
+    transports: ["websocket", "polling"],
+    tryAllTransports: true,
     autoConnect: false,
     // Asked on every (re)connect, so a refreshed token is the one sent.
     auth: (send) => {

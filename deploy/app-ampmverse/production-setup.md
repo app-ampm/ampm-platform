@@ -277,6 +277,12 @@ The SSH user cannot read or change Plesk's generated vhost configuration, so:
 - With `--hardened` it also sends 2 MiB of JSON to another API route, expecting the edge's 413.
 - It sends no credentials, so nothing is stored, and it never calls a path behind the password curtain, whose 401s count toward fail2ban.
 
+**Live chat's WebSocket (D-249).** Apache passes it on, through the `socket.io` rule in the portal's `.htaccess`. Plesk's nginx does not (21 Dec 2026): it drops the `Upgrade` header, so the public address answers 400 and the app falls back to polling, which works. This prints 101 once nginx passes the upgrade, and 400 until then:
+
+```bash
+curl -s -m 5 -i --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' 'https://app.ampmverse.com/_api/socket.io/?EIO=4&transport=websocket' | head -1
+```
+
 **The client's address (HF-G8).** With `TRUST_PROXY: "1"` behind Plesk's nginx and Apache, the API's rate limiter must count a request against the caller's real address, and must ignore an `X-Forwarded-For` the caller sends. Both held on 24 Nov 2026. Repeat the check after any change to Plesk's proxy settings or to `TRUST_PROXY`:
 
 ```bash
