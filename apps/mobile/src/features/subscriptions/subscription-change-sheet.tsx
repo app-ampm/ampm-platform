@@ -8,7 +8,9 @@ import {
 import { isAppError } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
-import { daysError, reasonError } from "./subscriptions.format";
+import { reasonError } from "@/features/accounts/accounts.form";
+
+import { daysError } from "./subscriptions.format";
 
 /** A change TW-14 asks about before making it. */
 export type SubscriptionChange = "suspend" | "resume" | "cancel" | "extend";

@@ -1,12 +1,6 @@
 import type { SubscriptionHistoryEntry } from "@ampm/core";
 
-import {
-  daysError,
-  historyBy,
-  historyTitle,
-  reasonError,
-  subscriptionStatusNote,
-} from "./subscriptions.format";
+import { daysError, historyBy, historyTitle, subscriptionStatusNote } from "./subscriptions.format";
 
 const entry = (over: Partial<SubscriptionHistoryEntry>): SubscriptionHistoryEntry => ({
   id: "018f0000-0000-7000-8000-0000000f0001",
@@ -45,10 +39,7 @@ describe("subscriptions.format", () => {
     expect(historyBy(entry({ by: "client", actorName: null }))).toBe("The client");
   });
 
-  it("checks a reason and the days as the API does", () => {
-    expect(reasonError("ok")).toBeDefined();
-    expect(reasonError("Cheque bounced")).toBeUndefined();
-    expect(reasonError("x".repeat(256))).toBeDefined();
+  it("checks the days as the API does", () => {
     expect(daysError("30")).toBeUndefined();
     expect(daysError("0")).toBeDefined();
     expect(daysError("366")).toBeDefined();

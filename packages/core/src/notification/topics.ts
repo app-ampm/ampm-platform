@@ -48,6 +48,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "auth.client_otp",
       "auth.password_reset",
       "auth.new_device",
+      "auth.email_changed",
       "client.invited",
       "staff.invited",
       "client_account.suspended",

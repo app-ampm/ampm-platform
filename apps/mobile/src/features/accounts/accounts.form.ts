@@ -52,3 +52,13 @@ export function buildPaymentBody(draft: PaymentDraft): ManualPaymentRequest {
 export function hasPaymentErrors(errors: PaymentErrors): boolean {
   return errors.reference !== undefined || errors.paidAt !== undefined;
 }
+
+/**
+ * A reason staff give for pausing an account or changing a plan, 3 to 255 characters as the server
+ * asks; the message, or undefined when it is fine.
+ */
+export function reasonError(reason: string): string | undefined {
+  const length = reason.trim().length;
+  if (length < 3) return "Give a reason of at least 3 characters.";
+  return length > 255 ? "Keep the reason under 255 characters." : undefined;
+}

@@ -1,14 +1,22 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { useAccount, usePlans, useStaffAccess, useSubscription } from "@ampm/api-client";
+import {
+  useAccount,
+  useAccountStanding,
+  usePlans,
+  useStaffAccess,
+  useSubscription,
+} from "@ampm/api-client";
 import type { SubscriptionView } from "@ampm/core";
 import { Columns, QueryErrorState, Screen, Skeleton, Stack } from "@ampm/ui";
 
 import { AccountPayments } from "@/features/accounts/account-payments";
 import { RecordPaymentSheet } from "@/features/accounts/record-payment-sheet";
+import { useCanPauseAccount } from "@/features/accounts/use-can-pause-account";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
+import { SubscriptionAccountAccess } from "./subscription-account-access";
 import { useSubscriptionActions, type SubscriptionActions } from "./subscription-actions";
 import { SubscriptionChangeSheet, type SubscriptionChange } from "./subscription-change-sheet";
 import { SubscriptionFacts } from "./subscription-facts";
@@ -30,10 +38,15 @@ interface ContentProps {
   readonly onChange: (change: SubscriptionChange) => void;
 }
 
-/** The loaded subscription: its dates and history, beside its payments (Finance and the Super Admin). */
+/**
+ * The loaded subscription: its dates and history, beside its payments and whether the client may sign in
+ * at all (Finance and the Super Admin).
+ */
 function DetailContent({ subscription, actions, onChange }: ContentProps) {
   const plans = usePlans();
   const plan = plans.data?.items.find((item) => item.id === subscription.planId);
+  const canPause = useCanPauseAccount();
+  const standing = useAccountStanding(subscription.accountId, { enabled: canPause });
   return (
     <Columns ratios={[2, 1]} gap={4.5} align="start" testID="subscription-columns">
       <Stack key="main" gap={4.5}>
@@ -47,6 +60,7 @@ function DetailContent({ subscription, actions, onChange }: ContentProps) {
       </Stack>
       <Stack key="side" gap={4.5}>
         <AccountPayments accountId={subscription.accountId} subscriptionId={subscription.id} />
+        {canPause ? <SubscriptionAccountAccess standing={standing} /> : null}
       </Stack>
     </Columns>
   );
@@ -77,11 +91,12 @@ function DetailBody({
   return <DetailContent subscription={subscription.data} {...content} />;
 }
 
-/** The client's name for the header, read only by a role that may open the client. */
+/** The client's name for the header: from the client, or for Finance, who may not open it, its standing. */
 function useAccountName(accountId: string | undefined): string | undefined {
   const canRead = useStaffAccess().holds("crm.accounts.read");
   const account = useAccount(accountId ?? "", { enabled: canRead && accountId !== undefined });
-  return canRead ? account.data?.name : undefined;
+  const standing = useAccountStanding(accountId ?? "", { enabled: useCanPauseAccount() });
+  return canRead ? account.data?.name : standing.data?.name;
 }
 
 /** The plan's name for the header, from the plan catalogue. */
@@ -99,7 +114,8 @@ export interface SubscriptionDetailScreenProps {
  * One subscription (TW-14, W3 slice 3c, D-216): its plan and status with what the client sees, its
  * term and how it was paid, its history with who changed it and why, and its payments for Finance and
  * the Super Admin. What the reader may do is decided as the server decides: record a manual payment,
- * pause and resume (SA, FA), cancel (SA, SM), add days (SA).
+ * pause and resume (SA, FA), cancel (SA, SM), add days (SA). The Super Admin and Finance also pause the
+ * client's whole account from here (D-267).
  *
  *   <SubscriptionDetailScreen subscriptionId={id} tabBar={<AppTabBar />} />
  */

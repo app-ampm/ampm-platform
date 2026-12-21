@@ -37,6 +37,23 @@ const STATUS_MOVES: Record<UserStatus, readonly UserStatus[]> = {
   locked: [],
 };
 
+const emailTaken = () => errors.conflict("A user with that email already exists");
+
+/** The details an edit may change, as the history keeps them. */
+function profileOf({ name, email, phone, mfaEnabled }: StaffUserRow) {
+  return { name, email, phone, mfaEnabled };
+}
+
+/** An edit's given fields alone: one left out keeps what the person has. */
+function definedOf(request: StaffUserUpdateRequest): Partial<StaffUserRow> {
+  return {
+    ...(request.name !== undefined ? { name: request.name } : {}),
+    ...(request.email !== undefined ? { email: request.email } : {}),
+    ...(request.phone !== undefined ? { phone: request.phone } : {}),
+    ...(request.mfaEnabled !== undefined ? { mfaEnabled: request.mfaEnabled } : {}),
+  };
+}
+
 function toView(row: StaffUserRow): StaffUserView {
   return {
     id: row.id,
@@ -85,9 +102,7 @@ export class StaffUsersService {
   }
 
   async create(request: StaffUserCreateRequest, actorId: string): Promise<StaffUserView> {
-    if (await this.repository.emailExists(request.email)) {
-      throw errors.conflict("A user with that email already exists");
-    }
+    if (await this.repository.emailExists(request.email)) throw emailTaken();
     const { id, inviteToken } = await this.insertInvited(request, actorId);
     // Best-effort delivery after commit: the user and its invite token are already saved, so a queue
     // failure cannot be mistaken for a duplicate-email conflict, roll back the account, or fail create.
@@ -127,8 +142,8 @@ export class StaffUsersService {
     request: StaffUserCreateRequest,
     actorId: string,
   ): Promise<{ id: string; inviteToken: string }> {
-    try {
-      return await this.prisma.$transaction(async (tx) => {
+    return this.freeEmailOrConflict(() =>
+      this.prisma.$transaction(async (tx) => {
         const created = await this.repository.create(
           { name: request.name, email: request.email, phone: request.phone, createdBy: actorId },
           tx,
@@ -152,39 +167,73 @@ export class StaffUsersService {
           tx,
         );
         return { id: created.id, inviteToken };
-      });
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw errors.conflict("A user with that email already exists");
-      }
-      throw error;
-    }
+      }),
+    );
   }
 
+  /**
+   * Corrects a person's details. Their email is what they sign in with (D-267): changing it retires every
+   * link sent to the old address. An invited person gets a new invite at the new address; anyone who has
+   * signed in is signed out everywhere and told at the new address.
+   */
   async update(
     id: string,
     request: StaffUserUpdateRequest,
     actorId: string,
   ): Promise<StaffUserView> {
     const before = await this.require(id);
-    await this.prisma.$transaction(async (tx) => {
-      await this.repository.update(id, request, actorId, tx);
-      await this.audit.record(
-        {
-          action: "update",
-          entityType: "user",
-          entityId: id,
-          before: { name: before.name, phone: before.phone, mfaEnabled: before.mfaEnabled },
-          after: {
-            name: request.name ?? before.name,
-            phone: request.phone !== undefined ? request.phone : before.phone,
-            mfaEnabled: request.mfaEnabled ?? before.mfaEnabled,
+    const changesEmail = request.email !== undefined && request.email !== before.email;
+    if (request.email !== undefined && (await this.repository.emailExists(request.email, id))) {
+      throw emailTaken();
+    }
+    const inviteToken = await this.freeEmailOrConflict(() =>
+      this.prisma.$transaction(async (tx) => {
+        await this.repository.update(id, request, actorId, tx);
+        await this.audit.record(
+          {
+            action: "update",
+            entityType: "user",
+            entityId: id,
+            before: profileOf(before),
+            after: profileOf({ ...before, ...definedOf(request) }),
           },
-        },
-        tx,
-      );
-    });
+          tx,
+        );
+        if (!changesEmail) return null;
+        await this.authTokens.retireSignInTokens(id, tx);
+        return before.status === "invited" ? this.authTokens.issueInvite(id, tx) : null;
+      }),
+    );
+    if (changesEmail) await this.afterEmailChange(await this.require(id), inviteToken);
     return this.get(id);
+  }
+
+  /** Sends what a changed sign-in email needs: the invite again, or a sign-out and a word about it. */
+  private async afterEmailChange(user: StaffUserRow, inviteToken: string | null): Promise<void> {
+    if (inviteToken === null) await this.revoke(user.id, "email_changed");
+    const send = inviteToken
+      ? this.queueInvite(user.id, user.name, inviteToken)
+      : user.status === "disabled"
+        ? Promise.resolve()
+        : this.queueEmailChanged(user);
+    await send.catch((error: unknown) =>
+      this.logger.warn("staff.email_change.notify_failed", {
+        userId: user.id,
+        error: String(error),
+      }),
+    );
+  }
+
+  /** A lost race for an email (the unique index) reads as the clash it is, not as a failure. */
+  private async freeEmailOrConflict<T>(write: () => Promise<T>): Promise<T> {
+    try {
+      return await write();
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw emailTaken();
+      }
+      throw error;
+    }
   }
 
   async setStatus(
@@ -265,6 +314,19 @@ export class StaffUsersService {
         name,
         activationUrl: `${this.env.WEB_APP_URL}/activate#token=${encodeURIComponent(inviteToken)}`,
       },
+    });
+  }
+
+  private async queueEmailChanged(user: StaffUserRow): Promise<void> {
+    await this.notifications.queue({
+      recipientType: "user",
+      recipientId: user.id,
+      channel: "email",
+      eventType: "auth.email_changed",
+      templateKey: "auth.email_changed",
+      entityType: "user",
+      entityId: user.id,
+      variables: { name: user.name },
     });
   }
 

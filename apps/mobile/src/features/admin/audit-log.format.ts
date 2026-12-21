@@ -43,10 +43,33 @@ function aRecord(entityType: string): string {
   return `${/^[aeiou]/.test(words) ? "an" : "a"} ${words}`;
 }
 
+type Snapshot = Readonly<Record<string, unknown>>;
+
+function isSnapshot(value: unknown): value is Snapshot {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Why a session ended when its own person ended it; for any other reason, a colleague did. */
+const OWN_SIGN_OUTS: readonly unknown[] = [
+  undefined,
+  "signed_out",
+  "password_reset",
+  "too_many_wrong_codes",
+];
+
+/** Pausing an account or changing a role signs somebody else out: not "Signed out" beside your name. */
+function sessionDeed({ action, after }: Pick<AuditEventView, "action" | "after">): string {
+  if (action === "create") return "Signed in";
+  const reason = isSnapshot(after) ? after.revokedReason : undefined;
+  return OWN_SIGN_OUTS.includes(reason) ? "Signed out" : "Signed someone out";
+}
+
 /** What they did: "Changed a lead", "Signed in". */
-export function auditDeed(event: Pick<AuditEventView, "action" | "entityType">): string {
+export function auditDeed(
+  event: Pick<AuditEventView, "action" | "entityType"> & Partial<Pick<AuditEventView, "after">>,
+): string {
   if (event.entityType === "session") {
-    return event.action === "create" ? "Signed in" : "Signed out";
+    return sessionDeed({ action: event.action, after: event.after });
   }
   return `${DID[event.action]} ${aRecord(event.entityType)}`;
 }
@@ -74,10 +97,34 @@ export function auditWho(
   return (id && people.names.get(id)) || ACTOR_WORDS[event.actorType];
 }
 
-type Snapshot = Readonly<Record<string, unknown>>;
+/** The filter's choice for everyone; a person's own choice is their id. */
+export const ANYONE = "anyone";
 
-function isSnapshot(value: unknown): value is Snapshot {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+export interface AuditPersonOption {
+  readonly value: string;
+  readonly label: string;
+}
+
+/**
+ * Whose history can be looked at: everyone, the reader, then the team by name. Someone picked from a line
+ * of the history who is not on the team now (a client, a colleague who left) is kept as a choice, so the
+ * field never shows as empty while it narrows the list.
+ */
+export function auditPersonOptions(
+  people: AuditPeople,
+  picked: string | null,
+): readonly AuditPersonOption[] {
+  const team = [...people.names]
+    .filter(([id]) => id !== people.me)
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const isKnown = picked === null || picked === people.me || people.names.has(picked);
+  return [
+    { value: ANYONE, label: "Anyone" },
+    ...(people.me ? [{ value: people.me, label: "You" }] : []),
+    ...(isKnown ? [] : [{ value: picked, label: "The person you picked" }]),
+    ...team,
+  ];
 }
 
 /** A stored name in words: "wedding_date" and "weddingDate" are both "wedding date". */

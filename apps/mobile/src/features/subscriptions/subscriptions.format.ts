@@ -52,13 +52,6 @@ export function historyBy(entry: SubscriptionHistoryEntry): string {
   return entry.by === "client" ? "The client" : "AMPM, by itself";
 }
 
-/** A reason is 3 to 255 characters (the API's rule); the message, or undefined when it is fine. */
-export function reasonError(reason: string): string | undefined {
-  const length = reason.trim().length;
-  if (length < 3) return "Give a reason of at least 3 characters.";
-  return length > 255 ? "Keep the reason under 255 characters." : undefined;
-}
-
 /** Whole days from 1 to 365; the message, or undefined when it is fine. */
 export function daysError(days: string): string | undefined {
   const value = Number(days.trim());

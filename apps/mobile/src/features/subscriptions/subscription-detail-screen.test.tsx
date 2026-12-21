@@ -5,6 +5,7 @@ import type * as RouterStub from "../portal/portal.test-router";
 import {
   ACCOUNT_ID,
   accountDetailViewFixture,
+  failure,
   ok,
   paymentFinanceViewFixture,
   planPublicViewFixture,
@@ -64,7 +65,18 @@ function detailFetch(roles: Roles, status: "active" | "suspended", sent: Sent = 
   return routedFetch({
     [`/crm/subscriptions/${SUBSCRIPTION_ID}`]: () => ok(subscription),
     [`/crm/subscriptions/${SUBSCRIPTION_ID}/history`]: () => ok({ items: [PAUSED] }),
-    [`/crm/accounts/${ACCOUNT_ID}`]: () => ok(accountDetailViewFixture()),
+    // The server refuses Finance the account itself; its standing is all they get (D-267).
+    [`/crm/accounts/${ACCOUNT_ID}`]: () =>
+      roles.includes("FA") ? failure("not_found", 404) : ok(accountDetailViewFixture()),
+    [`/crm/accounts/${ACCOUNT_ID}/standing`]: () =>
+      ok({
+        id: ACCOUNT_ID,
+        name: "Riya & Arjun",
+        status: "active",
+        isDemo: false,
+        suspendedAt: null,
+        suspendReason: null,
+      }),
     "/crm/plans": () => ok({ items: [planPublicViewFixture()] }),
     "/crm/payments": () => ok({ items: [paymentFinanceViewFixture()], nextCursor: null }),
     "/me": () => ok(staffMeFixture(roles)),
@@ -136,6 +148,16 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     expect(dates.getByLabelText("Paid: Recorded by the team")).toBeOnTheScreen();
   });
 
+  it("lets Finance pause the client's whole account, by the name they may read", async () => {
+    await renderWithApi(
+      <SubscriptionDetailScreen subscriptionId={SUBSCRIPTION_ID} />,
+      detailFetch(["FA"], "active"),
+    );
+    expect(await screen.findByText("Riya & Arjun")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByTestId("account-pause"));
+    expect(await screen.findByText("Pause Riya & Arjun’s account")).toBeOnTheScreen();
+  });
+
   it("shows Sales the plan without the Finance ledger, with Cancel but no Pause", async () => {
     await renderWithApi(
       <SubscriptionDetailScreen subscriptionId={SUBSCRIPTION_ID} />,
@@ -144,5 +166,6 @@ describe("SubscriptionDetailScreen (TW-14)", () => {
     expect(await screen.findByTestId("subscription-cancel")).toBeOnTheScreen();
     expect(screen.queryByTestId("subscription-suspend")).toBeNull();
     expect(screen.queryByTestId("account-payments")).toBeNull();
+    expect(screen.queryByTestId("account-access")).toBeNull();
   });
 });

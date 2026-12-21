@@ -71,11 +71,12 @@ describe("AuditLogScreen from 768", () => {
     }
   });
 
-  it("puts the dates at the end of the row of views, and Download in the header", async () => {
+  it("puts who and when at the end of the row of views, and Download in the header", async () => {
     await renderLog();
     const row = screen.getByTestId("audit-filters");
-    expect(row.props.className).toContain("md:flex-row");
+    expect(row.props.className).toContain("xl:flex-row");
     expect(within(row).getByTestId("audit-action")).toBeOnTheScreen();
+    expect(within(row).getByTestId("audit-person")).toBeOnTheScreen();
     expect(within(row).getByTestId("audit-range")).toBeOnTheScreen();
     expect(within(row).queryByTestId("audit-export")).toBeNull();
     expect(screen.getAllByTestId("audit-export")).toHaveLength(1);

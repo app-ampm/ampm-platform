@@ -141,13 +141,13 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "beside",
   ),
   "client_account.suspended.sales": say(
-    "Your client's account was suspended",
+    "Your client's account is paused",
     "Open the client to see the reason.",
     "account",
     "beside",
   ),
   "client_account.reinstated.sales": say(
-    "Your client's account was restored",
+    "Your client's account is open again",
     "They can sign in again.",
     "account",
     "beside",

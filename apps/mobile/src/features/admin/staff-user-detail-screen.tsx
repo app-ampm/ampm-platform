@@ -1,9 +1,18 @@
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { useStaffUser } from "@ampm/api-client";
+import { useMe, useStaffAccess, useStaffUser } from "@ampm/api-client";
 import { formatDay, type StaffUserView } from "@ampm/core";
-import { Columns, QueryErrorState, Screen, ScreenHeader, Stack, StatusChip } from "@ampm/ui";
+import {
+  Button,
+  Columns,
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Stack,
+  StatusChip,
+} from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
@@ -16,6 +25,7 @@ import {
   userStatusLabel,
   userStatusTone,
 } from "./admin.format";
+import { EditStaffSheet } from "./edit-staff-sheet";
 import { RowsLoading } from "./rows-loading";
 import { StaffUserActions } from "./staff-user-actions";
 import { StaffUserRoles } from "./staff-user-roles";
@@ -30,9 +40,44 @@ function personFacts(user: StaffUserView): readonly FactRow[] {
   ];
 }
 
+/** How to reach them and since when they are here, with Edit for a reader who may correct it. */
+function AboutThem({
+  user,
+  canEdit = false,
+}: {
+  readonly user: StaffUserView;
+  readonly canEdit?: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <Panel
+      title="About them"
+      trailing={
+        canEdit ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="edit"
+            onPress={() => setEditing(true)}
+            testID="edit-staff-open"
+          >
+            Edit
+          </Button>
+        ) : undefined
+      }
+      testID="staff-user-card"
+    >
+      <FactRows items={personFacts(user)} />
+      <EditStaffSheet user={user} open={editing} onClose={() => setEditing(false)} />
+    </Panel>
+  );
+}
+
 function DetailBody({ user }: { readonly user: UseQueryResult<StaffUserView> }) {
   const goToSignIn = useGoToSignIn();
-  if (user.isPending) return <RowsLoading testID="staff-user-loading" />;
+  const isReaderPending = useMe().isPending;
+  const canChange = useStaffAccess().can("admin.staff_users.update");
+  if (user.isPending || isReaderPending) return <RowsLoading testID="staff-user-loading" />;
   if (user.isError) {
     return (
       <QueryErrorState
@@ -47,13 +92,13 @@ function DetailBody({ user }: { readonly user: UseQueryResult<StaffUserView> }) 
       />
     );
   }
+  // Every staff role may read a colleague; only a role that may change them is offered the changes.
+  if (!canChange) return <AboutThem user={user.data} />;
   // Columns keeps the same tree at every width, so a role change still saving (its boxes held) carries
   // on when the window crosses 1024.
   return (
     <Columns ratios={[1, 1]} align="start" testID="staff-user-columns">
-      <Panel title="About them" testID="staff-user-card">
-        <FactRows items={personFacts(user.data)} />
-      </Panel>
+      <AboutThem user={user.data} canEdit />
       <Stack gap={4.5}>
         <StaffUserRoles user={user.data} />
         <StaffUserActions user={user.data} />
@@ -64,8 +109,8 @@ function DetailBody({ user }: { readonly user: UseQueryResult<StaffUserView> }) 
 
 /**
  * One person of the team (Admin-People): their name with the state of the account after it and their
- * roles under it, then how to reach them beside what they can open and what a Super Admin can do about
- * their sign-in, stacked below 1024.
+ * roles under it, then how to reach them (and Edit) beside what they can open and what can be done about
+ * their sign-in, stacked below 1024. Only a role that may change people is offered any of the changes.
  *
  *   <StaffUserDetailScreen userId={id} />
  */
