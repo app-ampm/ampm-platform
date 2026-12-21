@@ -36,7 +36,7 @@ const alertedAt = (level: DiskLevel, hoursAgo: number): NoticeHistory => ({
 
 interface FakeOptions {
   readonly worker?: boolean;
-  /** Free GiB; absent makes the measurement fail, as statfs on a missing directory does. */
+  /** Free GiB; absent makes the measurement fail, as a disk that can't be read does. */
   readonly freeGiB?: number;
   readonly history?: NoticeHistory;
   readonly recipients?: readonly string[];
@@ -54,7 +54,7 @@ function build(options: FakeOptions = {}) {
     ...(options.recipients ?? ["sa-1", "ht-1"]),
   ]);
   const measure = vi.fn(async (_dir: string) => {
-    if (options.freeGiB === undefined) throw new Error("ENOENT: no such file or directory, statfs");
+    if (options.freeGiB === undefined) throw new Error("EIO: i/o error, statfs");
     return { freeBytes: options.freeGiB * GIB, totalBytes: 193 * GIB };
   });
   const get = vi.fn(async () => ({ floorGiB: 9, warnGiB: 12 }));
@@ -183,8 +183,8 @@ describe("DiskCheckService", () => {
 
   it("records a failed measurement, alerts no one, and throws so the queue retries", async () => {
     const check = build();
-    await expect(check.service.run(NOW)).rejects.toThrow("ENOENT");
-    expect(check.fail).toHaveBeenCalledWith("run-1", expect.stringContaining("ENOENT"));
+    await expect(check.service.run(NOW)).rejects.toThrow("EIO");
+    expect(check.fail).toHaveBeenCalledWith("run-1", expect.stringContaining("EIO"));
     expect(check.succeed).not.toHaveBeenCalled();
     expect(check.queue).not.toHaveBeenCalled();
   });

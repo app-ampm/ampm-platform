@@ -39,6 +39,7 @@ export function staffUserFixture(overrides: Partial<StaffUserView> = {}): StaffU
     // Empty, as from an API older than the field: the directory then names system roles from the codes.
     roleNames: [],
     createdAt: CREATED_AT,
+    inviteFailed: false,
     ...overrides,
   };
 }

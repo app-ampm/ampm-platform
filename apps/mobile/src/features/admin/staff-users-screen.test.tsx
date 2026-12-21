@@ -175,6 +175,26 @@ describe("StaffUsersScreen inviting", () => {
     expect(await screen.findByText("Invite sent to noor@example.com")).toBeOnTheScreen();
   });
 
+  it("says whose invite never arrived, and sends it again (D-277)", async () => {
+    const noor = { status: "invited", name: "Noor Khan", email: "noor@example.con" } as const;
+    await renderList(
+      routedFetch({
+        "/admin/staff-users": () =>
+          ok({ items: [staffUserFixture({ ...noor, inviteFailed: true })], nextCursor: null }),
+        [`/admin/staff-users/${STAFF_USER_ID}/reinvite`]: () => ok(staffUserFixture(noor)),
+        "/me": () => ok(meFixture()),
+      }),
+    );
+    expect(
+      await screen.findByText(
+        "The invite to noor@example.con didn’t arrive. Check the address, then send it again.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Invite didn’t arrive")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`invited-resend-${STAFF_USER_ID}`));
+    expect(await screen.findByText("Invite sent to noor@example.con")).toBeOnTheScreen();
+  });
+
   it("blocks the invite until a name and a valid email are given", async () => {
     await renderList(usersFetch(directory()));
     await fireEvent.press(await screen.findByTestId("invite-staff-open"));

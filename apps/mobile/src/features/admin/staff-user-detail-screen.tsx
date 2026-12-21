@@ -125,9 +125,7 @@ export function StaffUserDetailScreen({ userId }: { readonly userId: string }) {
       backLabel="Everyone"
       title={data?.name ?? "Your team"}
       badge={
-        data ? (
-          <StatusChip label={userStatusLabel(data.status)} tone={userStatusTone(data.status)} />
-        ) : undefined
+        data ? <StatusChip label={userStatusLabel(data)} tone={userStatusTone(data)} /> : undefined
       }
       subtitle={data ? roleSummary(data) : undefined}
     />

@@ -10,6 +10,8 @@ import { Button, ConfirmSheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
+import { inviteToast, refusalReason } from "./admin.format";
+
 type Confirm = "disable" | "reset" | null;
 
 interface StatusActionProps {
@@ -62,24 +64,36 @@ function StatusAction({ user, onDisable, onEnable, onResend, pending }: StatusAc
   );
 }
 
+/** What each change says once it is through, was refused, or sent an invite; each closes the question. */
+function useOutcomes(close: () => void) {
+  const toast = useToast();
+  return {
+    done: (title: string) => (): void => {
+      toast.show({ title, tone: "success" });
+      close();
+    },
+    failed:
+      (title: string) =>
+      (error: unknown): void => {
+        toast.show({ title: refusalReason(error, title), tone: "danger" });
+        close();
+      },
+    invited: (sent: StaffUserView): void => void toast.show(inviteToast(sent)),
+  };
+}
+
 /** The management mutations and their toasts, kept out of the view so each function stays small. */
 function useStaffUserActions(user: StaffUserView) {
-  const toast = useToast();
   const setStatus = useSetStaffUserStatus(user.id);
   const resetMfa = useResetStaffAuthenticator(user.id);
   const reinvite = useReinviteStaffUser(user.id);
   const [confirm, setConfirm] = useState<Confirm>(null);
-  const done = (title: string) => (): void => {
-    toast.show({ title, tone: "success" });
-    setConfirm(null);
-  };
-  const failed = (title: string) => (): void => void toast.show({ title, tone: "danger" });
+  const { done, failed, invited } = useOutcomes(() => setConfirm(null));
   return {
     confirm,
     setConfirm,
-    statusPending: setStatus.isPending,
+    statusPending: setStatus.isPending || reinvite.isPending,
     resetPending: resetMfa.isPending,
-    reinvitePending: reinvite.isPending,
     disable: (): void =>
       setStatus.mutate(
         { status: "disabled" },
@@ -92,7 +106,9 @@ function useStaffUserActions(user: StaffUserView) {
       setStatus.mutate(
         { status: "active" },
         {
-          onSuccess: done("Account turned back on"),
+          // Someone who had never set up is invited again instead: there is no password to come back to.
+          onSuccess: (now) =>
+            now.status === "invited" ? invited(now) : done("Account turned back on")(),
           onError: failed("We couldn’t turn the account back on"),
         },
       ),
@@ -104,7 +120,7 @@ function useStaffUserActions(user: StaffUserView) {
       }),
     resend: (): void =>
       reinvite.mutate(undefined, {
-        onSuccess: done("Invite sent again"),
+        onSuccess: invited,
         onError: failed("We couldn’t send the invite"),
       }),
   };
@@ -157,7 +173,7 @@ function StaffUserConfirmSheets({
  */
 export function StaffUserActions({ user }: { readonly user: StaffUserView }) {
   const actions = useStaffUserActions(user);
-  const { setConfirm, statusPending, reinvitePending, enable, resend } = actions;
+  const { setConfirm, statusPending, enable, resend } = actions;
   return (
     <Panel title="Their sign-in" testID="staff-user-actions">
       <Stack gap={2}>
@@ -166,7 +182,7 @@ export function StaffUserActions({ user }: { readonly user: StaffUserView }) {
           onDisable={() => setConfirm("disable")}
           onEnable={enable}
           onResend={resend}
-          pending={statusPending || reinvitePending}
+          pending={statusPending}
         />
         {user.mfaEnabled ? (
           <Button

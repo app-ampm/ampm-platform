@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import {
   errors,
   type StaffUserCreateRequest,
@@ -12,13 +12,13 @@ import {
 
 import { AppLogger } from "../../../common/logger.service.js";
 import { PrismaService } from "../../../db/prisma.service.js";
-import { ENV, type Env } from "../../../env.js";
 import { Prisma } from "../../../generated/prisma/client.js";
 import { AuthTokenService } from "../../../identity/auth-token.service.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { SessionService } from "../../../policy/session.service.js";
 import { assertNotLastSuperAdmin } from "../last-super-admin.js";
 import { NotificationService } from "../notification/notification.service.js";
+import { StaffInviteSender } from "./staff-invite.sender.js";
 import { StaffUsersRepository, type StaffUserRow } from "./staff-users.repository.js";
 
 /** The Super Admin role's key; disabling or deleting the last active holder is refused (B3). */
@@ -54,7 +54,7 @@ function definedOf(request: StaffUserUpdateRequest): Partial<StaffUserRow> {
   };
 }
 
-function toView(row: StaffUserRow): StaffUserView {
+function toView(row: StaffUserRow, inviteFailed: boolean): StaffUserView {
   return {
     id: row.id,
     name: row.name,
@@ -66,6 +66,7 @@ function toView(row: StaffUserRow): StaffUserView {
     roles: [...row.roleKeys],
     roleNames: [...row.roleNames],
     createdAt: row.createdAt.toISOString(),
+    inviteFailed,
   };
 }
 
@@ -84,8 +85,8 @@ export class StaffUsersService {
     private readonly sessions: SessionService,
     private readonly authTokens: AuthTokenService,
     private readonly notifications: NotificationService,
+    private readonly invites: StaffInviteSender,
     private readonly logger: AppLogger,
-    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async list(query: StaffUserQuery): Promise<StaffUserPage> {
@@ -94,22 +95,19 @@ export class StaffUsersService {
       query.cursor,
       query.status,
     );
-    return { items: rows.map(toView), nextCursor };
+    const failed = await this.invites.failedAmong(rows);
+    return { items: rows.map((row) => toView(row, failed.has(row.id))), nextCursor };
   }
 
   async get(id: string): Promise<StaffUserView> {
-    return toView(await this.require(id));
+    const row = await this.require(id);
+    return toView(row, (await this.invites.failedAmong([row])).has(row.id));
   }
 
   async create(request: StaffUserCreateRequest, actorId: string): Promise<StaffUserView> {
     if (await this.repository.emailExists(request.email)) throw emailTaken();
     const { id, inviteToken } = await this.insertInvited(request, actorId);
-    // Best-effort delivery after commit: the user and its invite token are already saved, so a queue
-    // failure cannot be mistaken for a duplicate-email conflict, roll back the account, or fail create.
-    // The failure is logged (not swallowed silently) so an undelivered invite is visible and re-sendable.
-    await this.queueInvite(id, request.name, inviteToken).catch((error: unknown) =>
-      this.logger.warn("staff.invite.notify_failed", { userId: id, error: String(error) }),
-    );
+    await this.invites.send({ id, name: request.name }, inviteToken, "staff.invite.notify_failed");
     return this.get(id);
   }
 
@@ -121,7 +119,7 @@ export class StaffUsersService {
   async reinvite(id: string): Promise<StaffUserView> {
     const user = await this.require(id);
     if (user.status !== "invited") {
-      throw errors.conflict(`A ${user.status} user cannot be re-invited`);
+      throw errors.conflict("They have already set up their account, or it is turned off");
     }
     const inviteToken = await this.prisma.$transaction(async (tx) => {
       const token = await this.authTokens.issueInvite(id, tx);
@@ -131,9 +129,7 @@ export class StaffUsersService {
       );
       return token;
     });
-    await this.queueInvite(id, user.name, inviteToken).catch((error: unknown) =>
-      this.logger.warn("staff.reinvite.notify_failed", { userId: id, error: String(error) }),
-    );
+    await this.invites.send(user, inviteToken, "staff.reinvite.notify_failed");
     return this.get(id);
   }
 
@@ -210,13 +206,12 @@ export class StaffUsersService {
 
   /** Sends what a changed sign-in email needs: the invite again, or a sign-out and a word about it. */
   private async afterEmailChange(user: StaffUserRow, inviteToken: string | null): Promise<void> {
-    if (inviteToken === null) await this.revoke(user.id, "email_changed");
-    const send = inviteToken
-      ? this.queueInvite(user.id, user.name, inviteToken)
-      : user.status === "disabled"
-        ? Promise.resolve()
-        : this.queueEmailChanged(user);
-    await send.catch((error: unknown) =>
+    if (inviteToken !== null) {
+      return this.invites.send(user, inviteToken, "staff.email_change.notify_failed");
+    }
+    await this.revoke(user.id, "email_changed");
+    if (user.status === "disabled") return;
+    await this.queueEmailChanged(user).catch((error: unknown) =>
       this.logger.warn("staff.email_change.notify_failed", {
         userId: user.id,
         error: String(error),
@@ -243,19 +238,12 @@ export class StaffUsersService {
   ): Promise<StaffUserView> {
     const before = await this.require(id);
     if (!STATUS_MOVES[before.status].includes(request.status)) {
-      throw errors.conflict(`A ${before.status} user cannot be moved to ${request.status}`);
+      throw errors.conflict("This account has changed since you opened it. Open it again");
     }
-    // B4: re-activating a user who never activated would make them `active` with no identity subject —
-    // they could not sign in, and their invite could no longer be claimed. Recover by deleting and
-    // re-creating (the email frees on delete, B9), or by re-inviting while still invited.
-    if (
-      before.status === "disabled" &&
-      request.status === "active" &&
-      !(await this.repository.isActivated(id))
-    ) {
-      throw errors.conflict(
-        "This user never activated, so it cannot be re-activated; delete it and send a fresh invitation",
-      );
+    // B4: someone turned off before they ever set up has no password to come back to; as `active` they
+    // could not sign in, and no invite could be claimed. Turning them on invites them again.
+    if (request.status === "active" && !(await this.repository.isActivated(id))) {
+      return this.inviteBack(before, actorId);
     }
     // B3: disabling the last active Super Admin would lock the SA-only surface out.
     if (request.status === "disabled" && before.roleKeys.includes(SUPER_ADMIN_ROLE_KEY)) {
@@ -277,6 +265,26 @@ export class StaffUsersService {
     });
     if (request.status === "disabled") await this.revoke(id, "account_disabled");
     return this.get(id);
+  }
+
+  /** Back to `invited` with a new link, for an account turned off before its owner had set it up. */
+  private async inviteBack(before: StaffUserRow, actorId: string): Promise<StaffUserView> {
+    const inviteToken = await this.prisma.$transaction(async (tx) => {
+      await this.repository.setStatus(before.id, "invited", actorId, tx);
+      await this.audit.record(
+        {
+          action: "update",
+          entityType: "user",
+          entityId: before.id,
+          before: { status: before.status },
+          after: { status: "invited", reinvited: true },
+        },
+        tx,
+      );
+      return this.authTokens.issueInvite(before.id, tx);
+    });
+    await this.invites.send(before, inviteToken, "staff.reinvite.notify_failed");
+    return this.get(before.id);
   }
 
   async remove(id: string, actorId: string): Promise<void> {
@@ -301,22 +309,6 @@ export class StaffUsersService {
   }
 
   /** Queues the out-of-band invite delivery (feature 5.2; console stub in dev, email in sprint 5). */
-  private async queueInvite(userId: string, name: string, inviteToken: string): Promise<void> {
-    await this.notifications.queue({
-      recipientType: "user",
-      recipientId: userId,
-      channel: "email",
-      eventType: "staff.invited",
-      templateKey: "staff.invite",
-      entityType: "user",
-      entityId: userId,
-      variables: {
-        name,
-        activationUrl: `${this.env.WEB_APP_URL}/activate#token=${encodeURIComponent(inviteToken)}`,
-      },
-    });
-  }
-
   private async queueEmailChanged(user: StaffUserRow): Promise<void> {
     await this.notifications.queue({
       recipientType: "user",

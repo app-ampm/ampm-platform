@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useInviteStaffUser } from "@ampm/api-client";
 import { Button, Sheet, Stack, Text, useToast } from "@ampm/ui";
 
+import { inviteToast } from "./admin.format";
 import { StaffFields } from "./staff-fields";
 import {
   EMPTY_STAFF_DRAFT,
@@ -47,7 +48,7 @@ function useInviteForm(onClose: () => void) {
     if (hasStaffDraftErrors(errors)) return setShowErrors(true);
     invite.mutate(inviteRequest(draft), {
       onSuccess: (user) => {
-        toast.show({ title: `Invite sent to ${user.email}`, tone: "success" });
+        toast.show(inviteToast(user));
         close();
       },
       onError: (error) =>

@@ -72,8 +72,8 @@ export function ok(data: unknown): Response {
 }
 
 /** A failure in the API's envelope, its code doubling as the message. */
-export function failure(code: string, status: number): Response {
-  return jsonResponse({ error: { code, message: code } }, status);
+export function failure(code: string, status: number, message = code): Response {
+  return jsonResponse({ error: { code, message } }, status);
 }
 
 /** A fetch that never answers: the screen stays loading. */

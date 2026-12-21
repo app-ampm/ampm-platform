@@ -107,6 +107,48 @@ describe("Staff users (e2e)", () => {
     await http().get(`/admin/staff-users/${id}`).set("authorization", admin).expect(404);
   });
 
+  it("says when an invite never arrived, and invites again whoever is turned back on (D-277)", async () => {
+    const admin = await sa();
+    const created = await http()
+      .post("/admin/staff-users")
+      .set("authorization", admin)
+      .send({ name: "Bela Bounce", email: `bela${DOMAIN}` })
+      .expect(201);
+    const id: string = created.body.data.id;
+    const see = async () =>
+      (await http().get(`/admin/staff-users/${id}`).set("authorization", admin).expect(200)).body
+        .data;
+    const setStatus = (status: string) =>
+      http()
+        .patch(`/admin/staff-users/${id}/status`)
+        .set("authorization", admin)
+        .send({ status })
+        .expect(200);
+    expect(await see()).toMatchObject({ status: "invited", inviteFailed: false });
+
+    // The provider reports the invite bounced: the person and the list both say so.
+    await prisma.notification.updateMany({
+      where: { recipientId: id, templateKey: "staff.invite" },
+      data: { status: "failed" },
+    });
+    expect((await see()).inviteFailed).toBe(true);
+    const list = await http()
+      .get("/admin/staff-users?status=invited")
+      .set("authorization", admin)
+      .expect(200);
+    expect(list.body.data.items.find((user: { id: string }) => user.id === id)).toMatchObject({
+      inviteFailed: true,
+    });
+
+    // Turned off before setting up, then on again: invited afresh, by an invite that went out.
+    await setStatus("disabled");
+    const back = await setStatus("active");
+    expect(back.body.data).toMatchObject({ status: "invited", inviteFailed: false });
+    expect(
+      await prisma.notification.count({ where: { recipientId: id, templateKey: "staff.invite" } }),
+    ).toBe(2);
+  });
+
   it("ends a user's access when they are disabled", async () => {
     const admin = await sa();
     const user = await prisma.user.create({

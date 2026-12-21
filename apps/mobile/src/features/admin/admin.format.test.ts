@@ -1,7 +1,11 @@
+import { errors, type UserStatus } from "@ampm/core";
+
 import {
+  inviteToast,
   lastHereLabel,
   peopleMatching,
   peopleTitle,
+  refusalReason,
   roleName,
   roleSummary,
   signInCodeLabel,
@@ -13,16 +17,36 @@ import {
 } from "./admin.format";
 import { staffUserFixture } from "./admin.test-utils";
 
+const account = (status: UserStatus, inviteFailed = false) => ({ status, inviteFailed });
+
 describe("admin.format", () => {
   it("labels each account status and gives it the right chip tone", () => {
-    expect(userStatusLabel("active")).toBe("Active");
-    expect(userStatusLabel("invited")).toBe("Invited");
-    expect(userStatusLabel("disabled")).toBe("Turned off");
-    expect(userStatusLabel("locked")).toBe("Locked out");
-    expect(userStatusTone("active")).toBe("success");
-    expect(userStatusTone("invited")).toBe("warning");
-    expect(userStatusTone("disabled")).toBe("neutral");
-    expect(userStatusTone("locked")).toBe("danger");
+    expect(userStatusLabel(account("active"))).toBe("Active");
+    expect(userStatusLabel(account("invited"))).toBe("Invited");
+    expect(userStatusLabel(account("disabled"))).toBe("Turned off");
+    expect(userStatusLabel(account("locked"))).toBe("Locked out");
+    expect(userStatusTone(account("active"))).toBe("success");
+    expect(userStatusTone(account("invited"))).toBe("warning");
+    expect(userStatusTone(account("disabled"))).toBe("neutral");
+    expect(userStatusTone(account("locked"))).toBe("danger");
+  });
+
+  it("says when an invite never arrived, on the chip and once it is sent again (D-277)", () => {
+    expect(userStatusLabel(account("invited", true))).toBe("Invite didn’t arrive");
+    expect(userStatusTone(account("invited", true))).toBe("danger");
+    expect(inviteToast({ email: "noor@example.com", inviteFailed: true })).toEqual({
+      title: "The invite to noor@example.com didn’t go through",
+      tone: "danger",
+    });
+  });
+
+  it("gives the server's reason for a refusal, and general words for a failure", () => {
+    const refused = errors.conflict("They are the only Super Admin");
+    expect(refusalReason(refused, "It didn’t work")).toBe("They are the only Super Admin");
+    expect(refusalReason(errors.notFound("No such staff user"), "It didn’t work")).toBe(
+      "It didn’t work",
+    );
+    expect(refusalReason(new Error("socket hang up"), "It didn’t work")).toBe("It didn’t work");
   });
 
   it("maps a role key to its display name and leaves an unknown key as itself", () => {

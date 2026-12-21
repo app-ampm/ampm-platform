@@ -21,7 +21,7 @@
     "start:debug": "nest start --debug --watch --env-file .env",
     "start:dev": "nest start --watch --env-file .env",
     "start:prod": "node dist/main",
-    "worker": "node --env-file-if-exists=.env --import tsx src/worker.ts",
+    "worker": "nest start --entryFile worker --env-file .env",
     "test": "vitest run && vitest run --config ./vitest.config.e2e.ts",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"

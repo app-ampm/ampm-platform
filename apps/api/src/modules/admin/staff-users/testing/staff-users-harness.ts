@@ -6,7 +6,9 @@ import type { PrismaService } from "../../../../db/prisma.service.js";
 import type { Env } from "../../../../env.js";
 import type { AuthTokenService } from "../../../../identity/auth-token.service.js";
 import type { SessionService } from "../../../../policy/session.service.js";
+import type { NoticeSender } from "../../notification/notice-sender.js";
 import type { NotificationService } from "../../notification/notification.service.js";
+import { StaffInviteSender } from "../staff-invite.sender.js";
 import { StaffUsersRepository, type StaffUserRow } from "../staff-users.repository.js";
 import { StaffUsersService } from "../staff-users.service.js";
 
@@ -43,7 +45,10 @@ interface Harness {
   readonly queue: Mock;
   readonly warn: Mock;
   readonly userCount: Mock;
+  readonly undelivered: Mock;
 }
+
+const env = { WEB_APP_URL: "https://app.example" } as unknown as Env;
 
 export function harness(repo: FakeRepository): Harness {
   // Default: one other active Super Admin exists, so the last-SA guard never blocks unless a test says so.
@@ -60,10 +65,11 @@ export function harness(repo: FakeRepository): Harness {
   const sessions = { revokeAllForUser } as unknown as SessionService;
   const retireSignInTokens = vi.fn(async () => undefined);
   const authTokens = { issueInvite, retireSignInTokens } as unknown as AuthTokenService;
+  const undelivered = vi.fn(async () => new Set<string>());
   const notifications = { queue } as unknown as NotificationService;
+  const notices = { undelivered } as unknown as NoticeSender;
   const warn = vi.fn();
   const logger = { warn, info: vi.fn(), error: vi.fn(), debug: vi.fn() } as unknown as AppLogger;
-  const env = { WEB_APP_URL: "https://app.example" } as unknown as Env;
   return {
     service: new StaffUsersService(
       repo,
@@ -72,8 +78,8 @@ export function harness(repo: FakeRepository): Harness {
       sessions,
       authTokens,
       notifications,
+      new StaffInviteSender(notifications, notices, logger, env),
       logger,
-      env,
     ),
     record,
     revokeAllForUser,
@@ -82,6 +88,7 @@ export function harness(repo: FakeRepository): Harness {
     queue,
     warn,
     userCount,
+    undelivered,
   };
 }
 
