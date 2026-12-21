@@ -21,13 +21,7 @@ export interface StaffUsersListProps {
 /** The one thing worth a chip on a narrow row: an account nobody can use, or a code still to set up. */
 function RowChip({ user }: { readonly user: StaffUserView }) {
   if (user.status !== "active") {
-    return (
-      <StatusChip
-        label={userStatusLabel(user.status)}
-        tone={userStatusTone(user.status)}
-        size="sm"
-      />
-    );
+    return <StatusChip label={userStatusLabel(user)} tone={userStatusTone(user)} size="sm" />;
   }
   if (user.mfaEnabled) return null;
   return (

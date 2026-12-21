@@ -7,6 +7,7 @@ import {
   StaffAuthenticatorRepository,
   StaffAuthenticatorService,
 } from "./staff-authenticator.service.js";
+import { StaffInviteSender } from "./staff-invite.sender.js";
 import { StaffUsersController } from "./staff-users.controller.js";
 import { PrismaStaffUsersRepository, StaffUsersRepository } from "./staff-users.repository.js";
 import { StaffUsersService } from "./staff-users.service.js";
@@ -21,6 +22,7 @@ import { StaffUsersService } from "./staff-users.service.js";
   providers: [
     { provide: StaffUsersRepository, useClass: PrismaStaffUsersRepository },
     StaffUsersService,
+    StaffInviteSender,
     StaffAuthenticatorRepository,
     StaffAuthenticatorService,
   ],

@@ -92,13 +92,39 @@ describe("StaffUsersService", () => {
     );
   });
 
-  it("refuses re-activating a disabled user who never activated (B4)", async () => {
+  it("invites someone again when they are turned back on before ever setting up (B4, D-277)", async () => {
     const repo = new FakeRepository({ u: row("u", "disabled") });
     repo.isActivated = vi.fn(async () => false);
-    await expect(
-      harness(repo).service.setStatus("u", { status: "active" }, "sa"),
-    ).rejects.toMatchObject({ code: "conflict" });
-    expect(repo.setStatus).not.toHaveBeenCalled();
+    const { service, issueInvite, queue, record } = harness(repo);
+    await service.setStatus("u", { status: "active" }, "sa");
+    expect(repo.setStatus).toHaveBeenCalledExactlyOnceWith("u", "invited", "sa", expect.anything());
+    expect(issueInvite).toHaveBeenCalledOnce();
+    expect(queue).toHaveBeenCalledWith(
+      expect.objectContaining({ recipientId: "u", templateKey: "staff.invite" }),
+    );
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ after: { status: "invited", reinvited: true } }),
+      expect.anything(),
+    );
+  });
+
+  it("says whose invite never arrived, asking only about people still invited (D-277)", async () => {
+    const repo = new FakeRepository({
+      a: row("a", "invited"),
+      b: row("b", "invited"),
+      c: row("c", "active"),
+    });
+    const { service, undelivered } = harness(repo);
+    undelivered.mockResolvedValue(new Set(["b"]));
+    const { items } = await service.list({ limit: 50 });
+    expect(items.map((user) => user.inviteFailed)).toEqual([false, true, false]);
+    expect(undelivered).toHaveBeenCalledExactlyOnceWith(["a", "b"], "staff.invite");
+  });
+
+  it("asks nothing about invites when nobody is waiting on one", async () => {
+    const { service, undelivered } = harness(new FakeRepository({ c: row("c", "active") }));
+    expect((await service.get("c")).inviteFailed).toBe(false);
+    expect(undelivered).not.toHaveBeenCalled();
   });
 
   it("re-activates a disabled user who had activated (B4)", async () => {
@@ -114,6 +140,7 @@ describe("StaffUsersService", () => {
     userCount.mockResolvedValueOnce(1).mockResolvedValueOnce(0); // target is an active SA; no other
     await expect(service.setStatus("u", { status: "disabled" }, "sa")).rejects.toMatchObject({
       code: "conflict",
+      message: "They are the only Super Admin. Make someone else a Super Admin first",
     });
     expect(repo.setStatus).not.toHaveBeenCalled();
   });

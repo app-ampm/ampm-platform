@@ -280,6 +280,15 @@ describe("password recovery screens", () => {
     });
   });
 
+  it("keeps a password anyone would guess from being saved, and says so (D-277)", async () => {
+    mockApi.reset = { ...mockApi.reset, isError: false, isSuccess: false };
+    await renderWithProviders(<ResetPasswordScreen token="reset" />);
+    await fireEvent.changeText(screen.getByLabelText("New password"), "password12345");
+    await fireEvent.changeText(screen.getByLabelText("Type it again"), "password12345");
+    expect(screen.getByText("Too easy to guess. Try three random words")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Save my password" })).toBeDisabled();
+  });
+
   it("offers a new link when the reset link has expired", async () => {
     mockApi.reset = {
       ...mockApi.reset,

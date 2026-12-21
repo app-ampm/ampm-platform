@@ -28,6 +28,11 @@ export const staffUserView = z.object({
    */
   roleNames: z.array(z.string()).default([]),
   createdAt: isoDateTime,
+  /**
+   * True while someone is `invited` and their latest invite email could not be delivered: it was refused
+   * or it bounced. False while it is on its way, and from an API older than the field.
+   */
+  inviteFailed: z.boolean().default(false),
 });
 export type StaffUserView = z.infer<typeof staffUserView>;
 

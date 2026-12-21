@@ -5,8 +5,8 @@ import { API_PORT, API_URL, REPO_ROOT, SITE_PORT, SITE_URL } from "./e2e/support
 /**
  * The site's end-to-end tests (D-175, D-189 §8): the hotel form's identity step in a real browser against
  * a local API and the built site, each page checked with axe. Run with `pnpm --filter web test:e2e`
- * (docs/CONTRIBUTING.md has the steps). They are not part of `pnpm check` or CI yet: that waits for the
- * hotel form's gate (D-189).
+ * (docs/CONTRIBUTING.md has the steps). CI runs them on every change to the site or the API (`web-e2e`,
+ * D-277); `pnpm check` does not, as they need a database and a browser.
  *
  * - The API runs from the repository with apps/api/.env (the local database, IDENTITY_PROVIDER=local,
  *   the stub bot check, console SMS, so codes are shown on screen), on a free port, allowing the site's

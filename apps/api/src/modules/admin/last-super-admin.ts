@@ -30,8 +30,6 @@ export async function assertNotLastSuperAdmin(
     where: { id: { not: userId }, ...activeSuperAdmin },
   });
   if (others === 0) {
-    throw errors.conflict(
-      "The last Super Admin cannot be removed; assign the Super Admin role to another active user first",
-    );
+    throw errors.conflict("They are the only Super Admin. Make someone else a Super Admin first");
   }
 }
