@@ -58,6 +58,13 @@ RewriteRule ^_api/(socket\.io/.*)$ ws://127.0.0.1:7101/$1 [P,L]
 # API: /_api/* to the production API, published on the box's loopback only (compose.box.yml: 7101).
 RewriteRule ^_api/(.*)$ http://127.0.0.1:7101/$1 [P,L]
 
+# The front page (D-258). Plesk hands a file over about 1 KB to nginx, which serves it without any of the
+# headers above, the security policy included. A request rewritten here stays with Apache and keeps them,
+# so "/" is rewritten to the file, and the file's own address is sent to "/".
+RewriteCond %{THE_REQUEST} \s/+index\.html[?\s]
+RewriteRule ^index\.html$ / [R=302,L]
+RewriteRule ^$ /index.html [L]
+
 # SPA fallback: a path that is not a real file or directory loads index.html, so a deep link such as
 # /portal/requests/<id> opens the app and its router resolves it.
 RewriteCond %{REQUEST_FILENAME} !-f

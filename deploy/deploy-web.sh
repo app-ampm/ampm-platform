@@ -95,4 +95,10 @@ if ! "${SSH[@]}" "$WEB_SSH" "test -f '$HTTPDOCS/.htaccess'"; then
   echo "WARNING: $HTTPDOCS/.htaccess is missing — deep links and /_api will NOT work." >&2
 fi
 
+# Plesk can serve the front page past .htaccess, without its headers (D-258). Only production sets a policy.
+if [[ "$AMPM_WEB_TARGET" == production ]] &&
+  ! curl -fsS -o /dev/null -D - "${API_URL%/_api}/" | grep -i '^content-security-policy:' >/dev/null; then
+  echo "WARNING: ${API_URL%/_api}/ answers without its Content-Security-Policy header." >&2
+fi
+
 echo "Done: $AMPM_WEB_TARGET bundle in $HTTPDOCS. Load a page and read the browser console."
