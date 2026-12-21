@@ -167,8 +167,10 @@ describe("PlansScreen, what a demo shows", () => {
 
   it("keeps the plans when the demo can't be read", async () => {
     await renderScreen(plansFetch({ posts: [] }, meFixture(), () => failure("internal", 500)));
-    expect(await screen.findByTestId("plan-discovery")).toBeOnTheScreen();
-    expect(await screen.findByText("What a demo shows")).toBeOnTheScreen();
+    // The card has the same title while it loads, so wait for the error itself.
+    expect(await screen.findByText("Try again")).toBeOnTheScreen();
+    expect(screen.getByText("What a demo shows")).toBeOnTheScreen();
     expect(screen.queryByTestId("plans-demo")).toBeNull();
+    expect(screen.getByTestId("plan-discovery")).toBeOnTheScreen();
   });
 });
