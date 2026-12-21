@@ -17,6 +17,7 @@ import { recordScope } from "../../db/scoping.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { type Principal, staffId, toPolicyPrincipal } from "../../policy/principal.types.js";
 import { Prisma } from "../../generated/prisma/client.js";
+import { BookingNotices, isVisitToCome, type VisitChange } from "./booking-notices.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiriesService } from "./enquiries.service.js";
 import { isEnquiryTransitionDefined } from "./enquiry-status.js";
@@ -44,6 +45,7 @@ export class SiteVisitsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly logger: AppLogger,
+    private readonly notices: BookingNotices,
   ) {}
 
   async list(
@@ -92,7 +94,9 @@ export class SiteVisitsService {
       );
       return created;
     });
-    await this.advanceEnquiry(principal, access, enquiry);
+    // The visit's own notice says more than "your request has an update", so only one of them goes.
+    await this.advanceEnquiry(principal, access, enquiry, !isVisitToCome(visit, new Date()));
+    await this.notices.visit(visit, "proposed");
     return toSiteVisitStaffView(visit);
   }
 
@@ -107,7 +111,7 @@ export class SiteVisitsService {
       throw errors.conflict(`A ${current.status} visit is read-only`);
     }
     const actorId = staffId(principal);
-    const patch = buildEditPatch(request);
+    const patch = buildEditPatch(request, current);
     await this.prisma.$transaction(async (tx) => {
       assertVisitChanged(await this.visits.update(id, current.status, patch, actorId, tx));
       await this.audit.record(
@@ -122,7 +126,9 @@ export class SiteVisitsService {
         tx,
       );
     });
-    return toSiteVisitStaffView(await this.requireInScope(id, principal, access));
+    const row = await this.requireInScope(id, principal, access);
+    if (isNewDay(current.scheduledAt, row.scheduledAt)) await this.notices.visit(row, "moved");
+    return toSiteVisitStaffView(row);
   }
 
   async transition(
@@ -155,6 +161,8 @@ export class SiteVisitsService {
         tx,
       );
     });
+    const change = TOLD_AS[request.status];
+    if (change) await this.notices.visit(current, change);
     return toSiteVisitStaffView(await this.requireInScope(id, principal, access));
   }
 
@@ -168,6 +176,7 @@ export class SiteVisitsService {
     principal: Principal,
     access: Access,
     enquiry: EnquiryRow,
+    isClientTold: boolean,
   ): Promise<void> {
     const to = "visit_scheduled" as const;
     if (enquiry.status === to || !isEnquiryTransitionDefined(enquiry.status, to)) return;
@@ -183,7 +192,13 @@ export class SiteVisitsService {
       return;
     }
     await this.enquiries
-      .transition(principal, access, enquiry.id, { status: to, outcome: null, summary: null })
+      .transition(
+        principal,
+        access,
+        enquiry.id,
+        { status: to, outcome: null, summary: null },
+        isClientTold,
+      )
       .catch(() =>
         this.logger.warn("consultancy.visit.enquiry_advance_failed", { enquiryId: enquiry.id }),
       );
@@ -223,6 +238,17 @@ export class SiteVisitsService {
   }
 }
 
+/** The moves a client is told of; a visit that has taken place is no news to the person who made it. */
+const TOLD_AS: Partial<Record<SiteVisitTransitionRequest["status"], VisitChange>> = {
+  confirmed: "confirmed",
+  cancelled: "cancelled",
+};
+
+/** Whether two visit times fall on different days, as the client's screen writes them. */
+function isNewDay(before: Date, after: Date): boolean {
+  return before.toISOString().slice(0, 10) !== after.toISOString().slice(0, 10);
+}
+
 /** Throws a conflict when a compare-and-swap write changed no rows (the visit moved underneath us). */
 function assertVisitChanged(changed: number): void {
   if (changed === 0) {
@@ -250,14 +276,22 @@ function editAuditImage(current: SiteVisitRow, patch: SiteVisitEditPatch) {
   };
 }
 
-/** The defined fields of a visit edit, so an omitted field is left untouched. */
-function buildEditPatch(request: SiteVisitUpdateRequest): SiteVisitEditPatch {
+/** The defined fields of a visit edit, so an omitted field is left untouched. A new day is owed a new
+ *  reminder (D-265). */
+function buildEditPatch(
+  request: SiteVisitUpdateRequest,
+  current: Pick<SiteVisitRow, "scheduledAt">,
+): SiteVisitEditPatch {
   const patch: {
     scheduledAt?: Date;
+    clientRemindedAt?: null;
     attendeesText?: SiteVisitEditPatch["attendeesText"];
     outcomeInternal?: SiteVisitEditPatch["outcomeInternal"];
   } = {};
-  if (request.scheduledAt !== undefined) patch.scheduledAt = new Date(request.scheduledAt);
+  if (request.scheduledAt !== undefined) {
+    patch.scheduledAt = new Date(request.scheduledAt);
+    if (isNewDay(current.scheduledAt, patch.scheduledAt)) patch.clientRemindedAt = null;
+  }
   if (request.attendeesText !== undefined) patch.attendeesText = request.attendeesText;
   if (request.outcomeInternal !== undefined) patch.outcomeInternal = request.outcomeInternal;
   return patch;

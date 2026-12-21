@@ -14,8 +14,7 @@ import {
   ServiceAgreementsRepository,
 } from "./service-agreements.repository.js";
 import { ServiceAgreementsService } from "./service-agreements.service.js";
-import type { NotificationService } from "../../admin/notification/notification.service.js";
-import type { AppLogger } from "../../../common/logger.service.js";
+import type { AgreementNotices } from "./agreement-notices.js";
 
 function makeRow(over: Partial<AgreementRow> = {}): AgreementRow {
   return {
@@ -78,17 +77,16 @@ function build(row: AgreementRow = makeRow()) {
   const principals = { invalidateEntitlements: vi.fn() };
   // Resolves to makeRow()'s default account, so the happy-path create passes the ownership check.
   const enquiryLookup = { accountIdForEnquiry: vi.fn(async (): Promise<string | null> => "acc-1") };
-  const notifications = { queue: vi.fn(async (_n: { recipientId: string }) => ({})) };
+  const notices = { sent: vi.fn(async () => undefined), accepted: vi.fn(async () => undefined) };
   const service = new ServiceAgreementsService(
     repo as unknown as ServiceAgreementsRepository,
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
     principals as unknown as PrincipalService,
     enquiryLookup as unknown as EnquiryLookupService,
-    notifications as unknown as NotificationService,
-    { warn: vi.fn() } as unknown as AppLogger,
+    notices as unknown as AgreementNotices,
   );
-  return { service, repo, audit, principals, enquiryLookup, notifications };
+  return { service, repo, audit, principals, enquiryLookup, notices };
 }
 
 describe("ServiceAgreementsService.create", () => {
@@ -241,14 +239,14 @@ describe("ServiceAgreementsService.transition (hand-rolled machine)", () => {
     expect(principals.invalidateEntitlements).not.toHaveBeenCalled();
   });
 
-  it("tells each client login once the agreement is sent, and no one on another move (D-203)", async () => {
+  it("tells the client once the agreement is sent, and no one on another move (D-203)", async () => {
     const sent = build(makeRow({ status: "draft" }));
     await sent.service.transition(staff(), access, "agr-1", { status: "sent" });
-    const notified = sent.notifications.queue.mock.calls.map(([n]) => n.recipientId);
-    expect(notified).toEqual(["client-user-1", "client-user-2"]);
+    expect(sent.notices.sent).toHaveBeenCalledOnce();
     const cancelled = build(makeRow({ status: "draft" }));
     await cancelled.service.transition(staff(), access, "agr-1", { status: "cancelled" });
-    expect(cancelled.notifications.queue).not.toHaveBeenCalled();
+    expect(cancelled.notices.sent).not.toHaveBeenCalled();
+    expect(cancelled.notices.accepted).not.toHaveBeenCalled();
   });
 
   it("refuses an undefined move (draft → active) with a 409", async () => {
@@ -298,8 +296,8 @@ describe("ServiceAgreementsService.transition (hand-rolled machine)", () => {
 });
 
 describe("ServiceAgreementsService.accept (client path)", () => {
-  it("moves a sent agreement to accepted and records who accepted", async () => {
-    const { service, repo } = build(makeRow({ status: "sent" }));
+  it("moves a sent agreement to accepted, records who accepted and tells AMPM (D-265)", async () => {
+    const { service, repo, notices } = build(makeRow({ status: "sent" }));
     await service.accept(makeRow({ status: "sent" }), "client-user-1");
     expect(repo.updateStatus).toHaveBeenCalledWith(
       "agr-1",
@@ -308,13 +306,15 @@ describe("ServiceAgreementsService.accept (client path)", () => {
       "client-user-1",
       expect.anything(),
     );
+    expect(notices.accepted).toHaveBeenCalledOnce();
   });
 
   it("refuses to accept an agreement that was not sent", async () => {
-    const { service } = build();
+    const { service, notices } = build();
     await expect(
       service.accept(makeRow({ status: "draft" }), "client-user-1"),
     ).rejects.toMatchObject({ code: "conflict" });
+    expect(notices.accepted).not.toHaveBeenCalled();
   });
 });
 

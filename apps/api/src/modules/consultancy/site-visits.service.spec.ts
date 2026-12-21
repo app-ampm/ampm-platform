@@ -6,6 +6,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { AppLogger } from "../../common/logger.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { BookingNotices } from "./booking-notices.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiriesService } from "./enquiries.service.js";
 import {
@@ -86,14 +87,14 @@ function build(enquiry: EnquiryRow = makeEnquiry(), visit: SiteVisitRow = makeVi
     findById: vi.fn(async () => visit),
     findByIdInScope: vi.fn(async () => visit),
     listStaff: vi.fn(async () => ({ rows: [visit], nextCursor: null })),
-    update: vi.fn(async () => 1),
+    update: vi.fn(async (_id: string, _status: string, _patch: unknown) => 1),
     updateStatus: vi.fn(async () => 1),
     updateFeedback: vi.fn(async () => undefined),
   };
   const enquiriesRepo = {
     findByIdInScope: vi.fn(async (): Promise<EnquiryRow | null> => enquiry),
   };
-  const enquiries = { transition: vi.fn(async () => ({})) };
+  const enquiries = { transition: vi.fn(async (..._args: unknown[]) => ({})) };
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
   const audit = {
     record: vi.fn(
@@ -102,6 +103,9 @@ function build(enquiry: EnquiryRow = makeEnquiry(), visit: SiteVisitRow = makeVi
     ),
   };
   const logger = { warn: vi.fn() };
+  const notices = {
+    visit: vi.fn(async (_visit: Pick<SiteVisitRow, "scheduledAt">, _change: string) => undefined),
+  };
   const service = new SiteVisitsService(
     visits as unknown as SiteVisitsRepository,
     enquiriesRepo as unknown as EnquiriesRepository,
@@ -109,8 +113,10 @@ function build(enquiry: EnquiryRow = makeEnquiry(), visit: SiteVisitRow = makeVi
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
     logger as unknown as AppLogger,
+    notices as unknown as BookingNotices,
   );
-  return { service, visits, enquiriesRepo, enquiries, audit };
+  const told = () => notices.visit.mock.calls.map(([, change]) => change);
+  return { service, visits, enquiriesRepo, enquiries, audit, notices, told };
 }
 
 describe("SiteVisitsService.create", () => {
@@ -129,6 +135,7 @@ describe("SiteVisitsService.create", () => {
       access,
       "enq-1",
       expect.objectContaining({ status: "visit_scheduled" }),
+      false, // the visit's own notice is the client's one notice (D-265)
     );
   });
 
@@ -200,6 +207,51 @@ describe("SiteVisitsService.transition (hand-rolled machine, CAS)", () => {
     await expect(
       service.transition(staff(["HT"]), access, "sv-1", { status: "completed" }),
     ).rejects.toMatchObject({ code: "conflict" });
+  });
+});
+
+describe("SiteVisitsService and the client's notices (D-265)", () => {
+  const plan = (scheduledAt: string) => ({ enquiryId: "enq-1", scheduledAt, attendeesText: null });
+
+  it("tells of a planned visit, and leaves one already over to the request's own update", async () => {
+    const ahead = build();
+    await ahead.service.create(staff(["HT"]), access, plan("2027-02-10T00:00:00.000Z"));
+    expect(ahead.told()).toEqual(["proposed"]);
+    const over = build(makeEnquiry(), makeVisit({ scheduledAt: new Date("2020-02-10") }));
+    await over.service.create(staff(["HT"]), access, plan("2020-02-10T00:00:00.000Z"));
+    expect(over.enquiries.transition.mock.calls[0]?.at(-1)).toBe(true);
+  });
+
+  it("tells of a visit confirmed or cancelled, not of one that has taken place", async () => {
+    const { service, told } = build();
+    await service.transition(staff(["HT"]), access, "sv-1", { status: "confirmed" });
+    await service.transition(staff(["HT"]), access, "sv-1", { status: "cancelled" });
+    const done = build(makeEnquiry(), makeVisit({ status: "confirmed" }));
+    await done.service.transition(staff(["HT"]), access, "sv-1", { status: "completed" });
+    expect(told()).toEqual(["confirmed", "cancelled"]);
+    expect(done.told()).toEqual([]);
+  });
+
+  it("tells of a new day, which is owed a new reminder, and of nothing else edited", async () => {
+    const { service, visits, told } = build();
+    await service.update(staff(["HT"]), access, "sv-1", { attendeesText: "Bride" });
+    await service.update(staff(["HT"]), access, "sv-1", {
+      scheduledAt: "2027-02-10T04:00:00.000Z",
+    });
+    expect(told()).toEqual([]);
+    visits.findByIdInScope
+      .mockResolvedValueOnce(makeVisit())
+      .mockResolvedValueOnce(makeVisit({ scheduledAt: new Date("2027-02-12") }));
+    await service.update(staff(["HT"]), access, "sv-1", {
+      scheduledAt: "2027-02-12T00:00:00.000Z",
+    });
+    expect(told()).toEqual(["moved"]);
+    const patches = visits.update.mock.calls.map((call) => Object.keys(Object(call[2])));
+    expect(patches).toEqual([
+      ["attendeesText"],
+      ["scheduledAt"],
+      ["scheduledAt", "clientRemindedAt"],
+    ]);
   });
 });
 

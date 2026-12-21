@@ -42,6 +42,8 @@ import { BookingMilestonesClientService } from "./booking-milestones-client.serv
 import { BookingMilestonesController } from "./booking-milestones.controller.js";
 import { BookingMilestonesRepository } from "./booking-milestones.repository.js";
 import { BookingMilestonesService } from "./booking-milestones.service.js";
+import { BookingNotices } from "./booking-notices.js";
+import { ClientRemindersService } from "./client-reminders.service.js";
 import { MilestoneContractService } from "./milestone-contract.service.js";
 import { MilestoneOverdueService } from "./milestones.overdue.service.js";
 import { AssistanceRequestsController } from "./assistance-requests.controller.js";
@@ -56,7 +58,7 @@ import { EnquiryCounts } from "./enquiry-counts.js";
  * client/internal money split with `read_internal_amount`, the version/decision machine, sharing advances
  * the enquiry to `client_decision`, and handler-less `consultancy.proposal.*` events); 10.5 adds booking
  * milestones (`consultancy.booking_milestones.*`), the AC-05.6 confirmed-guard on the enquiry transition
- * and an hourly overdue sweep; D-132 attaches the signed contract to a `contract_signed` milestone
+ * and an hourly overdue sweep; D-265 tells the client of their visits and steps and reminds them; D-132 attaches the signed contract to a `contract_signed` milestone
  * through Module N's DocumentsService (a downward D→N dependency). It reads Module C
  * through HotelsService, reaches Module B through ServiceAgreementsService (the AC-05.7 gate) and domain
  * events; account resolution reads the CRM `account_contacts` table directly (the recorded D-063 shortcut).
@@ -116,6 +118,8 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     BookingMilestonesRepository,
     MilestoneContractService,
     MilestoneOverdueService,
+    BookingNotices,
+    ClientRemindersService,
     EnquiryCounts,
   ],
   // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard

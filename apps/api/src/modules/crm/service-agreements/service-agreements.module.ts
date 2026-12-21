@@ -4,6 +4,7 @@ import { EnquiryLookupModule } from "../../consultancy/enquiry-lookup.module.js"
 import { NotificationModule } from "../../admin/notification/notification.module.js";
 import { DocumentsModule } from "../../documents/documents.module.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
+import { AgreementNotices } from "./agreement-notices.js";
 import { AgreementSignedCopyService } from "./agreement-signed-copy.service.js";
 import { ServiceAgreementsClientController } from "./service-agreements-client.controller.js";
 import { ServiceAgreementsClientService } from "./service-agreements-client.service.js";
@@ -35,6 +36,7 @@ import { ServiceTypesService } from "./service-types.service.js";
   ],
   providers: [
     ServiceAgreementsService,
+    AgreementNotices,
     AgreementSignedCopyService,
     ServiceAgreementsClientService,
     ServiceAgreementsRepository,

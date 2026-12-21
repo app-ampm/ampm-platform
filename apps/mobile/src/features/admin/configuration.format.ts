@@ -77,6 +77,12 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     area: "Consultancy",
     description: "Which hotel-assistance services need an active service agreement to proceed.",
   },
+  "consultancy.client_notices": {
+    label: "Client reminders for visits and booking",
+    area: "Consultancy",
+    description:
+      "How many days before a hotel visit, or before a booking step is due, the client is reminded, and which steps make one notice.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Client sees milestone amounts",
     area: "Consultancy",

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { AppLogger } from "../../common/logger.service.js";
+import { NoticeSender } from "../admin/notification/notice-sender.js";
+import type { NotificationRepository } from "../admin/notification/notification.repository.js";
 import type { NotificationService } from "../admin/notification/notification.service.js";
 import type { StaffAlertRecipients } from "../admin/notification/staff-alert-recipients.js";
 import type { EnquiriesRepository } from "./enquiries.repository.js";
@@ -22,10 +24,13 @@ function harness(fail = false) {
   const warn = vi.fn();
   const accountClientUserIds = vi.fn(async () => ["cr-1", "cr-2"]);
   const notices = new EnquiryNotices(
-    { queue } as unknown as NotificationService,
+    new NoticeSender(
+      { queue } as unknown as NotificationService,
+      {} as unknown as NotificationRepository,
+      { warn } as unknown as AppLogger,
+    ),
     { ids } as unknown as StaffAlertRecipients,
     { accountClientUserIds } as unknown as EnquiriesRepository,
-    { warn } as unknown as AppLogger,
   );
   const sent = () => queue.mock.calls.map(([n]) => [n.recipientId, n.templateKey, n.entityId]);
   return { notices, queue, ids, warn, sent, accountClientUserIds };

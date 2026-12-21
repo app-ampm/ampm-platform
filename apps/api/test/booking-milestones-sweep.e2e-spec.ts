@@ -90,6 +90,19 @@ describe("Booking-milestone overdue sweep (e2e)", () => {
     await app.close();
   });
 
+  it("leaves a milestone due today alone until the day is over in India (D-265)", async () => {
+    const milestone = await prisma.bookingMilestone.create({
+      data: { enquiryId, milestoneType: "advance_paid", dueAt: new Date("2019-06-10") },
+      select: { id: true },
+    });
+    const statusAfter = async (now: string) => {
+      await app.get(MilestoneOverdueService).runSweep(new Date(now));
+      return prisma.bookingMilestone.findUniqueOrThrow({ where: { id: milestone.id } });
+    };
+    expect((await statusAfter("2019-06-10T18:29:00.000Z")).status).toBe("pending");
+    expect((await statusAfter("2019-06-10T18:31:00.000Z")).status).toBe("overdue");
+  });
+
   it("marks a past-due milestone overdue, notifies the assignee once, and audits the transition", async () => {
     const milestone = await prisma.bookingMilestone.create({
       data: {

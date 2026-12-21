@@ -33,6 +33,7 @@ import {
 } from "./booking-milestones.repository.js";
 import { toBookingMilestoneStaffView } from "./booking-milestones.view.js";
 import { isMilestoneTransitionAllowed, isTerminalMilestone } from "./booking-milestone-status.js";
+import { BookingNotices } from "./booking-notices.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 
 type Tx = Parameters<Parameters<PrismaService["$transaction"]>[0]>[0];
@@ -41,7 +42,7 @@ type Tx = Parameters<Parameters<PrismaService["$transaction"]>[0]>[0];
  * The Hotel-team booking-milestone workspace (feature 10.5), keyed on `consultancy.booking_milestones.*`
  * and scoped through `@CurrentAccess` (SA/HT CRU, PM(a), FA RU for amounts + payment status, SM read). The
  * status machine is hand-rolled (booking-milestone-status.ts); every write audits and status moves are a
- * compare-and-swap. Completing a payment milestone emits a handler-less `paid` event (payments are offline
+ * compare-and-swap. The client is told of a step added or done (BookingNotices, D-265). Completing a payment milestone emits a handler-less `paid` event (payments are offline
  * bank transfer in v1 — recorded, not collected). The staff always see the amount; the client's W-14
  * gating lives in the client service.
  */
@@ -54,6 +55,7 @@ export class BookingMilestonesService {
     private readonly audit: AuditService,
     private readonly bus: EventBus,
     private readonly logger: AppLogger,
+    private readonly notices: BookingNotices,
   ) {}
 
   async list(
@@ -90,6 +92,7 @@ export class BookingMilestonesService {
       );
       return row;
     });
+    await this.notices.step(created, "added");
     return toBookingMilestoneStaffView(created);
   }
 
@@ -104,7 +107,7 @@ export class BookingMilestonesService {
       throw errors.conflict(`A ${current.status} milestone is read-only`);
     }
     const actorId = staffId(principal);
-    const patch = buildMilestoneEditPatch(request);
+    const patch = buildMilestoneEditPatch(request, current);
     const image = editMilestoneAuditImage(current, patch);
     await this.prisma.$transaction(async (tx) => {
       assertMilestoneChanged(await this.milestones.update(id, current.status, patch, actorId, tx));
@@ -145,8 +148,11 @@ export class BookingMilestonesService {
       );
     });
     const row = await this.requireInScope(id, principal, access);
-    if (request.status === "done" && isPaymentMilestone(row.milestoneType)) {
-      await emitMilestoneEvent(this.bus, this.logger, milestonePaid, row);
+    if (request.status === "done") {
+      if (isPaymentMilestone(row.milestoneType)) {
+        await emitMilestoneEvent(this.bus, this.logger, milestonePaid, row);
+      }
+      await this.notices.step(row, "done");
     }
     return toBookingMilestoneStaffView(row);
   }

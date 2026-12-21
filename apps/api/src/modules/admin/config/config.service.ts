@@ -7,6 +7,7 @@ import {
   type ConfigListView,
   type ConfigView,
   type ConsultancyChargeablePolicy,
+  type ConsultancyClientNotices,
   type ConsultancyMilestoneVisibilityPolicy,
   type FeatureFlags,
   type HotelCuisineOptions,
@@ -61,6 +62,7 @@ export class ConfigService {
   get(key: "hotel.cuisine_options"): Promise<HotelCuisineOptions>;
   get(key: "consultancy.chargeable_services"): Promise<ConsultancyChargeablePolicy>;
   get(key: "consultancy.milestone_amounts_visible"): Promise<ConsultancyMilestoneVisibilityPolicy>;
+  get(key: "consultancy.client_notices"): Promise<ConsultancyClientNotices>;
   get(key: "storage.disk_guard"): Promise<StorageDiskGuard>;
   get(key: "hotel_form.policy"): Promise<HotelFormPolicy>;
   get(key: "hotel_form.upload_limits"): Promise<HotelFormUploadLimits>;

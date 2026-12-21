@@ -46,6 +46,46 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Open it to read the reply.",
     href: entityId ? `/portal/proposals/${entityId}` : "/portal/requests",
   }),
+  "visit.proposed": (entityId) => ({
+    title: "A hotel visit is planned for you",
+    body: "Open your request to see the day. AMPM will confirm it with you.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "visit.confirmed": (entityId) => ({
+    title: "Your hotel visit is confirmed",
+    body: "Open your request to see the day.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "visit.moved": (entityId) => ({
+    title: "Your hotel visit has a new day",
+    body: "Open your request to see it.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "visit.cancelled": (entityId) => ({
+    title: "Your hotel visit was cancelled",
+    body: "Open your request to see where it stands.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "visit.reminder": (entityId) => ({
+    title: "Your hotel visit is coming up",
+    body: "Open your request to see the day.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "booking.step_added": (entityId) => ({
+    title: "Your booking has new steps",
+    body: "Open your request to see each one and when it is due.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "booking.step_done": (entityId) => ({
+    title: "A step of your booking is done",
+    body: "Open your request to see what is left.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
+  "booking.step_due_soon": (entityId) => ({
+    title: "A step of your booking is due soon",
+    body: "Open your request to see which one and when.",
+    href: entityId ? `/portal/requests/${entityId}` : "/portal/requests",
+  }),
   "agreement.sent": () => ({
     title: "AMPM sent you an agreement",
     body: "It is with your hotel requests, waiting for your acceptance.",

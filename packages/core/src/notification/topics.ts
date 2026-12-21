@@ -78,7 +78,8 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "requests",
     audiences: ["client"],
     label: "Hotel requests",
-    description: "Updates on the hotels you asked AMPM to check.",
+    description:
+      "Updates on the hotels you asked AMPM to check, with your visits and the steps to book one.",
     eventTypes: [
       "enquiry.status_changed",
       "enquiry.updated",
@@ -86,6 +87,14 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "enquiry.opened_for_you",
       "proposal.shared",
       "proposal.comment_from_ampm",
+      "visit.proposed",
+      "visit.confirmed",
+      "visit.moved",
+      "visit.cancelled",
+      "visit.reminder",
+      "booking.step_added",
+      "booking.step_done",
+      "booking.step_due_soon",
     ],
     channels: CLIENT_CHANNELS,
     mandatory: false,
@@ -148,7 +157,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Client plans",
     description:
-      "Your clients' plans and accounts: started, ending, ended, paused, resumed or cancelled.",
+      "Your clients' plans and accounts: started, ending, ended, paused, resumed or cancelled, and the agreements they accept.",
     eventTypes: [
       "subscription.activated.sales",
       "subscription.expiring.sales",
@@ -162,6 +171,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "client_account.suspended.sales",
       "client_account.reinstated.sales",
       "subscription.extended.sales",
+      "agreement.accepted",
     ],
     channels: STAFF_CHANNELS,
     mandatory: false,

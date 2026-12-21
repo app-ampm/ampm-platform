@@ -122,6 +122,7 @@ export class EnquiriesService {
     access: Access,
     id: string,
     request: HotelEnquiryStatusUpdateRequest,
+    isClientTold = true,
   ): Promise<HotelEnquiryStaffView> {
     const current = await this.requireInScope(id, principal, access);
     if (isTerminalEnquiry(current.status)) {
@@ -142,7 +143,7 @@ export class EnquiriesService {
     await guardConfirmedReady(this.milestones, current.id, to);
     const patch = buildStatusPatch(request, to);
     await this.writer.write(current, patch, to, request.summary, staffId(principal));
-    if (isClientVisibleStatus(to)) {
+    if (isClientTold && isClientVisibleStatus(to)) {
       await this.writer
         .notifyClient(current.accountId, current.id, to)
         .catch(() =>

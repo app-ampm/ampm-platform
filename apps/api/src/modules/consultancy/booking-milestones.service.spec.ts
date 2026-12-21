@@ -12,6 +12,7 @@ import {
   type BookingMilestoneRow,
 } from "./booking-milestones.repository.js";
 import { BookingMilestonesService } from "./booking-milestones.service.js";
+import { BookingNotices } from "./booking-notices.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 
 function staff(): Principal {
@@ -56,7 +57,7 @@ function build(
   const milestones = {
     findByIdInScope: vi.fn(async () => row),
     create: vi.fn(async () => row),
-    update: vi.fn(async () => opts.writeCount ?? 1),
+    update: vi.fn(async (_id: string, _status: string, _patch: unknown) => opts.writeCount ?? 1),
     updateStatus: vi.fn(async () => opts.writeCount ?? 1),
   };
   const enquiriesRepo = {
@@ -70,6 +71,7 @@ function build(
   const audit = { record: vi.fn(async () => undefined) };
   const bus = { emit: vi.fn(async () => undefined) };
   const logger = { warn: vi.fn(), info: vi.fn() };
+  const notices = { step: vi.fn(async (_step: unknown, _change: string) => undefined) };
   const service = new BookingMilestonesService(
     milestones as unknown as BookingMilestonesRepository,
     enquiriesRepo as unknown as EnquiriesRepository,
@@ -77,8 +79,9 @@ function build(
     audit as unknown as AuditService,
     bus as unknown as EventBus,
     logger as unknown as AppLogger,
+    notices as unknown as BookingNotices,
   );
-  return { service, milestones, enquiriesRepo, audit, bus };
+  return { service, milestones, enquiriesRepo, audit, bus, notices };
 }
 
 const create = {
@@ -96,6 +99,13 @@ describe("BookingMilestonesService.create", () => {
     await service.create(staff(), access, create);
     expect(milestones.create).toHaveBeenCalledTimes(1);
     expect(audit.record).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the client of the new step (D-265)", async () => {
+    const row = makeRow();
+    const { service, notices } = build(row);
+    await service.create(staff(), access, create);
+    expect(notices.step).toHaveBeenCalledWith(row, "added");
   });
 
   it("404s when the enquiry is out of the staff's scope", async () => {
@@ -119,6 +129,14 @@ describe("BookingMilestonesService.update", () => {
     await expect(service.update(staff(), access, "mil-1", { dueAt: null })).rejects.toMatchObject({
       code: "conflict",
     });
+  });
+
+  it("owes a new reminder only when the due date moves (D-265)", async () => {
+    const { service, milestones } = build(makeRow({ dueAt: new Date("2027-01-10") }));
+    await service.update(staff(), access, "mil-1", { dueAt: "2027-01-10T00:00:00.000Z" });
+    await service.update(staff(), access, "mil-1", { dueAt: "2027-01-12T00:00:00.000Z" });
+    const patches = milestones.update.mock.calls.map((call) => Object.keys(Object(call[2])));
+    expect(patches).toEqual([["dueAt"], ["dueAt", "clientRemindedAt"]]);
   });
 
   it("records the amount before/after in the audit image (not just `edited: true`)", async () => {
@@ -183,6 +201,15 @@ describe("BookingMilestonesService.transition", () => {
       milestonePaid,
       expect.objectContaining({ milestoneId: "mil-1" }),
     );
+  });
+
+  it("tells the client of a step done, and not of one cancelled (D-265)", async () => {
+    const row = makeRow({ milestoneType: "hold_placed" });
+    const { service, notices } = build(row);
+    await service.transition(staff(), access, "mil-1", { status: "cancelled" });
+    expect(notices.step).not.toHaveBeenCalled();
+    await service.transition(staff(), access, "mil-1", { status: "done" });
+    expect(notices.step).toHaveBeenCalledWith(row, "done");
   });
 
   it("does not emit `paid` for a non-payment milestone marked done", async () => {

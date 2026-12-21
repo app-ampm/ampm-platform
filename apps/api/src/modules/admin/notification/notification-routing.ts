@@ -43,16 +43,20 @@ export async function recipientChannel(
   return preferred(notice, "email", repository);
 }
 
-/** The channel if the user's preference lets this event through it, or null. */
+/**
+ * The channel if the user's preference lets this event through it, or null. The preference is the topic's:
+ * an event type added to a topic after someone turned it off has no stored choice of its own, and stays
+ * off for them with the rest (D-265), as their settings show it.
+ */
 async function preferred(
   notice: RoutedNotice,
   channel: NotificationChannel,
   repository: NotificationRepository,
 ): Promise<NotificationChannel | null> {
-  if (notice.required === true || isLockedOn(topicOfEvent(notice.eventType), channel)) {
-    return channel;
-  }
-  const enabled = await repository.isChannelEnabled(notice.recipientId, notice.eventType, channel);
+  const topic = topicOfEvent(notice.eventType);
+  if (notice.required === true || isLockedOn(topic, channel)) return channel;
+  const eventTypes = topic?.eventTypes ?? [notice.eventType];
+  const enabled = await repository.isChannelEnabled(notice.recipientId, eventTypes, channel);
   return enabled ? channel : null;
 }
 

@@ -162,6 +162,32 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       options: serviceKey.options,
     },
   ],
+  "consultancy.client_notices": [
+    {
+      path: "visitReminderDays",
+      label: "Remind before a visit (days)",
+      kind: "int",
+      min: 0,
+      max: 14,
+      help: "A confirmed hotel visit only. 0 sends no reminder.",
+    },
+    {
+      path: "stepReminderDays",
+      label: "Remind before a booking step is due (days)",
+      kind: "int",
+      min: 0,
+      max: 30,
+      help: "Only the steps the client acts on: signing, paying and the rooming list. 0 sends no reminder.",
+    },
+    {
+      path: "stepsTogetherMinutes",
+      label: "Group booking steps within (minutes)",
+      kind: "int",
+      min: 0,
+      max: 1440,
+      help: "Steps added, or done, this close together make one notice. 0 sends one for each.",
+    },
+  ],
   "consultancy.milestone_amounts_visible": [
     { path: "milestoneAmountsVisible", label: "Client sees milestone amounts", kind: "boolean" },
   ],

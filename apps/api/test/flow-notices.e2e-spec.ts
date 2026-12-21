@@ -43,6 +43,7 @@ describe("Flow 2 notices (e2e)", () => {
     await prisma.accountContact.deleteMany({ where: { accountId } });
     await prisma.clientAccount.deleteMany({ where: { id: accountId } });
     await prisma.lead.deleteMany({ where: { name: { startsWith: TAG } } });
+    await prisma.session.deleteMany({ where: { userId } });
     await prisma.userRole.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
     await prisma.hotel.deleteMany({ where: { slug: { startsWith: PREFIX } } });
@@ -163,6 +164,32 @@ describe("Flow 2 notices (e2e)", () => {
     expect(res.status).toBe(200);
     // In the app, and by email beside it (D-250).
     expect(await notices(ids.client, "agreement.sent", ids.agreement)).toBe(2);
+  });
+
+  it("tells the enquiry's owner and Sales once the client accepts the agreement", async () => {
+    await prisma.serviceAgreement.update({
+      where: { id: ids.agreement },
+      data: { status: "sent", hotelEnquiryId: ids.enquiry },
+    });
+    const salesRole = await prisma.role.findFirstOrThrow({ where: { roleKey: "sales" } });
+    const seller = await prisma.user.create({
+      data: {
+        userType: "staff",
+        name: `${TAG} seller`,
+        email: `${PREFIX}-seller@example.com`,
+        status: "active",
+        identitySubject: `local:${PREFIX}-seller`,
+        roles: { create: { roleId: salesRole.id } },
+      },
+    });
+    const res = await http()
+      .post(`/crm/portal/service-agreements/${ids.agreement}/accept`)
+      .set("Authorization", `Bearer ${await mint(`local:${PREFIX}-client`)}`)
+      .send({ termsAccepted: true });
+    expect(res.status).toBeLessThan(300);
+    // In the app and by email, and about the client's account, where the agreement is activated.
+    expect(await notices(ids.owner, "agreement.accepted", ids.account)).toBe(2);
+    expect(await notices(seller.id, "agreement.accepted", ids.account)).toBe(2);
   });
 
   it("finds an account's Sales: the converting lead's owner, otherwise every active Sales user", async () => {

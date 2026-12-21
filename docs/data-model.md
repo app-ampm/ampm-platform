@@ -1166,6 +1166,7 @@ erDiagram
         text attendees_text
         text outcome_internal "RESTRICTED"
         text client_feedback "CLIENT"
+        datetime client_reminded_at "nullable; when the client was reminded of this day (D-265)"
     }
     hotel_proposals {
         uuid id PK
@@ -1201,6 +1202,7 @@ erDiagram
         string milestone_type "enum hold_placed / contract_sent / contract_signed / advance_paid / rooming_list_due / balance_due / confirmed"
         datetime due_at
         datetime completed_at
+        datetime client_reminded_at "nullable; when the client was reminded of this due date (D-265)"
         string status "enum pending / done / overdue / cancelled"
         decimal amount
         string currency
@@ -1212,6 +1214,7 @@ erDiagram
 Notes:
 
 - An enquiry is never a booking (SPEC §7). `status = confirmed` is reached only when a `booking_milestones` row of type `confirmed` is completed and a contract exists.
+- **What the client hears of visits and steps (D-265).** Every client login on the account is told when a visit still to come is planned, confirmed, moved to another day or cancelled, and when booking steps are added or done: steps recorded within `stepsTogetherMinutes` of each other make one notice, and the `confirmed` step is told by the booking's own confirmation. A daily job reminds them of a confirmed visit `visitReminderDays` ahead and of a pending step of theirs (contract signed, advance, rooming list, balance) `stepReminderDays` ahead, by India's calendar, once: `client_reminded_at` marks it, and moving the day clears it. The three figures are configuration `consultancy.client_notices`. A step is overdue only once its due day is over in India.
 - When a project is created later, `hotel_enquiries.project_id`, `saved_hotels.project_id` and `service_agreements.project_id` are back-filled for the account (GP-27, WHY §3).
 - The client sees the enquiry status, `notes_client`, non-internal events, site visit dates and their own feedback, and proposals in `shared` or later status with client amounts only.
 - A client's request for several hotels is one enquiry per hotel (W5 slice 5c, D-227). Each can be saved as a `draft` first: a draft is the client's own until they send it (no event, no notice), it never appears in a staff read, and the client may discard it (soft delete). Sending a request again for a hotel with a draft sends that draft rather than opening a second. `requested_services` holds the hotel-assistance services asked for; whether each is included or chargeable is configuration (`consultancy.chargeable_services`), never a fee.

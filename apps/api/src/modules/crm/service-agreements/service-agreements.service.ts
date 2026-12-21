@@ -11,14 +11,13 @@ import {
 } from "@ampm/core";
 
 import { EnquiryLookupService } from "../../consultancy/enquiry-lookup.service.js";
-import { NotificationService } from "../../admin/notification/notification.service.js";
-import { AppLogger } from "../../../common/logger.service.js";
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
 import { recordScope } from "../../../db/scoping.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { type Principal, staffId } from "../../../policy/principal.types.js";
 import { PrincipalService } from "../../../policy/principal.service.js";
+import { AgreementNotices } from "./agreement-notices.js";
 import { moneyToDecimal } from "./service-agreements.money.js";
 import {
   type AgreementRow,
@@ -51,8 +50,7 @@ export class ServiceAgreementsService {
     private readonly audit: AuditService,
     private readonly principals: PrincipalService,
     private readonly enquiryLookup: EnquiryLookupService,
-    private readonly notifications: NotificationService,
-    private readonly logger: AppLogger,
+    private readonly notices: AgreementNotices,
   ) {}
 
   async list(
@@ -204,7 +202,7 @@ export class ServiceAgreementsService {
     // Accepting is the client's move; a signature made outside the app comes with its signed copy.
     if (!isStaffStatusMove(request.status)) throw errors.conflict(STAFF_ACCEPT_REFUSAL);
     await this.applyTransition(current, request.status, staffId(principal), null);
-    if (request.status === "sent") await this.notifySent(current);
+    if (request.status === "sent") await this.notices.sent(current);
     return toAgreementStaffView(await this.requireInScope(id, principal, access));
   }
 
@@ -213,12 +211,14 @@ export class ServiceAgreementsService {
     return this.agreements.hasActiveForEnquiry(enquiryId);
   }
 
-  /** The client accept (sent → accepted): the client service scopes to the account, then calls this. */
+  /** The client accept (sent → accepted): the client service scopes to the account, then calls this. AMPM
+   *  is told, since the service starts only once someone activates the agreement (D-265). */
   async accept(current: AgreementRow, clientUserId: string): Promise<void> {
     if (current.status !== "sent") {
       throw errors.conflict(`A ${current.status} agreement cannot be accepted`);
     }
     await this.applyTransition(current, "accepted", clientUserId, clientUserId);
+    await this.notices.accepted(current);
   }
 
   private async applyTransition(
@@ -263,34 +263,6 @@ export class ServiceAgreementsService {
     });
     if (agreementAffectsEntitlement(current.status, to)) {
       await this.refreshEntitlements(current.accountId);
-    }
-  }
-
-  /**
-   * Flow 2: the agreement is waiting for the client's acceptance, so each client login on the account is
-   * told in-app (D-203). After the move commits and best-effort: a queue failure never undoes the send.
-   */
-  private async notifySent(agreement: AgreementRow): Promise<void> {
-    try {
-      const userIds = await this.agreements.accountClientUserIds(agreement.accountId);
-      await Promise.all(
-        userIds.map((recipientId) =>
-          this.notifications.queue({
-            recipientType: "user",
-            recipientId,
-            channel: "in_app",
-            eventType: "agreement.sent",
-            templateKey: "agreement.sent",
-            entityType: "service_agreement",
-            entityId: agreement.id,
-          }),
-        ),
-      );
-    } catch (error) {
-      this.logger.warn("crm.agreement.notice_failed", {
-        agreementId: agreement.id,
-        error: String(error),
-      });
     }
   }
 

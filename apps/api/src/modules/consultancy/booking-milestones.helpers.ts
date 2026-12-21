@@ -50,17 +50,23 @@ export function buildMilestoneWrite(
 }
 
 /** The defined fields of a milestone edit (an omitted field untouched); the money object drives both the
- *  amount and currency columns together, so clearing the amount clears the currency. */
+ *  amount and currency columns together, so clearing the amount clears the currency. A new due date is owed
+ *  a new reminder (D-265). */
 export function buildMilestoneEditPatch(
   request: BookingMilestoneUpdateRequest,
+  current: Pick<BookingMilestoneRow, "dueAt">,
 ): BookingMilestoneEditPatch {
   const patch: {
     dueAt?: Date | null;
+    clientRemindedAt?: null;
     amount?: string | null;
     currency?: string | null;
     contractId?: string | null;
   } = {};
-  if (request.dueAt !== undefined) patch.dueAt = request.dueAt ? new Date(request.dueAt) : null;
+  if (request.dueAt !== undefined) {
+    patch.dueAt = request.dueAt ? new Date(request.dueAt) : null;
+    if (patch.dueAt?.getTime() !== current.dueAt?.getTime()) patch.clientRemindedAt = null;
+  }
   if (request.amount !== undefined) {
     patch.amount = request.amount ? moneyToDecimalString(request.amount) : null;
     patch.currency = request.amount ? request.amount.currency : null;

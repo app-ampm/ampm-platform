@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { BookingMilestoneListQuery } from "@ampm/core";
+import { CLIENT_BOOKING_STEPS, type BookingMilestoneListQuery } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import {
@@ -7,6 +7,7 @@ import {
   type BookingMilestoneStatus,
   type BookingMilestoneType,
 } from "../../generated/prisma/client.js";
+import type { ReminderDue, ReminderWindow } from "./client-reminders.window.js";
 
 const MILESTONE_SELECT = {
   id: true,
@@ -41,6 +42,8 @@ export interface BookingMilestoneWriteData {
 
 export interface BookingMilestoneEditPatch {
   readonly dueAt?: Date | null;
+  /** Cleared when the due date moves, so the client is reminded of the new one (D-265). */
+  readonly clientRemindedAt?: null;
   readonly amount?: string | null;
   readonly currency?: string | null;
   readonly contractId?: string | null;
@@ -160,24 +163,24 @@ export class BookingMilestonesRepository {
     return result.count;
   }
 
-  /** The overdue sweep's CAS: a pending milestone past its due date becomes overdue; returns whether this
+  /** The overdue sweep's CAS: a pending milestone due before `today` becomes overdue; returns whether this
    *  call won, so the sweep notifies exactly once across reruns and concurrent workers. */
   async markOverdue(
     id: string,
-    now: Date,
+    today: Date,
     client: Prisma.TransactionClient | PrismaService = this.prisma,
   ): Promise<boolean> {
     const result = await client.bookingMilestone.updateMany({
-      where: { id, status: "pending", deletedAt: null, dueAt: { not: null, lte: now } },
+      where: { id, status: "pending", deletedAt: null, dueAt: { not: null, lt: today } },
       data: { status: "overdue" },
     });
     return result.count === 1;
   }
 
-  /** Pending milestones past their due date, with the enquiry's assignee (the reminder recipient). */
-  async findDueMilestones(now: Date): Promise<DueMilestone[]> {
+  /** Pending milestones due before `today`, with the enquiry's assignee (the reminder recipient). */
+  async findDueMilestones(today: Date): Promise<DueMilestone[]> {
     const rows = await this.prisma.bookingMilestone.findMany({
-      where: { status: "pending", deletedAt: null, dueAt: { not: null, lte: now } },
+      where: { status: "pending", deletedAt: null, dueAt: { not: null, lt: today } },
       select: {
         id: true,
         enquiryId: true,
@@ -191,6 +194,30 @@ export class BookingMilestonesRepository {
       milestoneType: row.milestoneType,
       assignedUserId: row.enquiry.assignedUserId,
     }));
+  }
+
+  /** The client's own pending steps due in the window, not reminded yet, on a request still open (D-265). */
+  async dueReminders(window: ReminderWindow): Promise<ReminderDue[]> {
+    return this.prisma.bookingMilestone.findMany({
+      where: {
+        status: "pending",
+        milestoneType: { in: [...CLIENT_BOOKING_STEPS] },
+        clientRemindedAt: null,
+        deletedAt: null,
+        dueAt: { gte: window.from, lt: window.before },
+        enquiry: { deletedAt: null, status: { not: "closed" } },
+      },
+      select: { id: true, enquiryId: true },
+    });
+  }
+
+  /** Marks the reminder sent; false when another run marked it first, or the step is no longer open. */
+  async claimReminder(id: string, now: Date): Promise<boolean> {
+    const { count } = await this.prisma.bookingMilestone.updateMany({
+      where: { id, status: "pending", clientRemindedAt: null },
+      data: { clientRemindedAt: now },
+    });
+    return count === 1;
   }
 
   /** AC-05.6 guard: a milestone of this type is completed for the enquiry. */

@@ -807,8 +807,9 @@ TABLES["hotel_enquiry_events"] = T(
 )
 TABLES["site_visits"] = T(
     "Consultancy", "HT; SA; PM (a); CO, CA for client_feedback", "CLIENT", required=["enquiry_id", "hotel_id", "scheduled_at", "status"],
-    scheduled_at=F(editor="HT; PM (a)", automation="Reminder to attendees; enquiry status visit_scheduled"),
+    scheduled_at=F(editor="HT; PM (a)", automation="The client is told of a new day and reminded before it (D-265); enquiry status visit_scheduled"),
     client_feedback=F(editor="CO, CA"),
+    client_reminded_at=F(editor=SYS, visibility="INTERNAL", required="System", automation="Set when the reminder is sent; cleared when the day moves (D-265)"),
 )
 TABLES["hotel_proposals"] = T(
     "Consultancy", "HT; SA; PM (a)", "CLIENT when shared", required=["enquiry_id", "hotel_id", "version_number", "status", "currency"],
@@ -829,7 +830,8 @@ TABLES["hotel_proposal_lines"] = T(
 TABLES["booking_milestones"] = T(
     "Consultancy / booking", "HT; SA; PM (a); FA for amounts and paid milestones", "CLIENT",
     required=["enquiry_id", "milestone_type", "status"], assumptions="A-4 (Q4) for amounts",
-    due_at=F(editor="HT; PM (a)"),
+    due_at=F(editor="HT; PM (a)", automation="The client is reminded before a step of theirs; overdue once the day is over in India (D-265)"),
+    client_reminded_at=F(editor=SYS, visibility="INTERNAL", required="System", automation="Set when the reminder is sent; cleared when the due date moves (D-265)"),
     amount=F(visibility="CLIENT when the client pays the hotel directly; confirm (Q4)"),
     status=F(automation="done on the confirmed milestone enables enquiry status confirmed"),
     contract_id=F(required="Before the confirmed milestone is done"),

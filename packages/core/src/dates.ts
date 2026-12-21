@@ -180,6 +180,19 @@ export function hasDayPassed(day: string, now: Date): boolean {
   return day < indiaDay(now);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Today in India, or a day counted from it, as a day picked on a form is stored: midnight UTC of that
+ * day (a site visit, a booking step's due date), so a stored day compares with it as a Date.
+ *
+ *   indiaDate(new Date("2026-12-21T18:30:00.000Z"))    // 2026-12-22T00:00:00.000Z
+ *   indiaDate(new Date("2026-12-21T18:30:00.000Z"), 1) // 2026-12-23T00:00:00.000Z
+ */
+export function indiaDate(now: Date, daysLater = 0): Date {
+  return new Date(Date.parse(`${indiaDay(now)}T00:00:00.000Z`) + daysLater * DAY_MS);
+}
+
 /**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", one day when both ends fall on it ("12 Feb 2027"), and the
