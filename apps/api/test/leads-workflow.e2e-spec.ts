@@ -244,7 +244,12 @@ describe("Lead workspace workflows (e2e)", () => {
     expect(await reminder.runDue(now)).toBe(0);
     expect(
       await prisma.notification.count({
-        where: { recipientId: salesUserId, templateKey: "crm.follow_up_due", entityId: leadId },
+        where: {
+          recipientId: salesUserId,
+          templateKey: "crm.follow_up_due",
+          entityId: leadId,
+          channel: "in_app",
+        },
       }),
     ).toBe(1);
     // The sweep records its outcome on a job_runs row (C5, D-057).

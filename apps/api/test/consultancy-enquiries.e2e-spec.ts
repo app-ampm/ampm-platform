@@ -333,7 +333,7 @@ describe("Hotel consultancy enquiries (e2e)", () => {
     });
     expect(activities).toBe(1);
     const ownerNotices = await prisma.notification.count({
-      where: { recipientId: saUserId, entityType: "lead", entityId: demo.leadId ?? "" },
+      where: { recipientId: saUserId, entityId: demo.leadId ?? "", channel: "in_app" },
     });
     expect(ownerNotices).toBe(1); // AC-03.4: the lead owner is notified
   });

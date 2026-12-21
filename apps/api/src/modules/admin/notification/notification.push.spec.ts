@@ -29,7 +29,7 @@ interface Setup {
 
 function setup({ live = ["push"], phone = true, templates, refuse = false }: Setup = {}) {
   const repo = new FakeNotificationRepository();
-  // No email address, so only the push goes beside a client's notice (client-notice-email.spec.ts).
+  // No email address, so only the push goes beside a client's notice (notice-email.spec.ts).
   repo.recipientEmailValue = null;
   if (phone) repo.withPhone.add(CLIENT);
   const sent: NotificationDelivery[] = [];

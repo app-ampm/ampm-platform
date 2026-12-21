@@ -152,7 +152,7 @@ describe("Flow 2 notices (e2e)", () => {
       .set("Authorization", await sa())
       .send({ assignedUserId: ids.owner });
     expect(res.status).toBe(200);
-    expect(await notices(ids.owner, "enquiry.assigned", ids.enquiry)).toBe(1);
+    expect(await notices(ids.owner, "enquiry.assigned", ids.enquiry)).toBe(2); // in the app and by email (D-253)
   });
 
   it("tells the client an agreement is waiting for them once it is sent", async () => {

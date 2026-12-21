@@ -33,7 +33,7 @@ function setup(templates = TEMPLATES) {
   return { repo, service, sent, rows };
 }
 
-describe("a client notice's email (D-250)", () => {
+describe("the email beside a notice (D-250, D-253)", () => {
   it("goes beside the in-app notice, by name and with a link to its subject", async () => {
     const { service, sent, rows } = setup();
     await service.queue(SHARED);
@@ -60,12 +60,31 @@ describe("a client notice's email (D-250)", () => {
     expect(rows()).toEqual(["in_app:delivered", "in_app:delivered", "email:sent"]);
   });
 
-  it("is not queued for a staff notice, or someone with no email", async () => {
-    const { repo, service, rows } = setup();
-    await service.queue({
+  it("goes to the team too, with a link to the enquiry, until they turn it off", async () => {
+    const { repo, service, sent, rows } = setup();
+    const submitted = {
       ...SHARED,
       eventType: "enquiry.submitted",
       templateKey: "enquiry.submitted",
+    };
+    await service.queue({ ...submitted, entityId: "enquiry-1" });
+    expect(sent[0]).toMatchObject({
+      content: {
+        subject: "New hotel enquiry",
+        text: expect.stringContaining("https://app.example.test/enquiries/enquiry-1"),
+      },
+    });
+    repo.disabled.add(`${CLIENT}|enquiry.submitted|email`);
+    await service.queue(submitted);
+    expect(rows()).toEqual(["in_app:delivered", "email:sent", "in_app:delivered"]);
+  });
+
+  it("is not queued for a notice whose sender emails for itself, or someone with no email", async () => {
+    const { repo, service, rows } = setup();
+    await service.queue({
+      ...SHARED,
+      eventType: "crm.demo_contact",
+      templateKey: "crm.demo_contact",
     });
     repo.recipientEmailValue = null;
     await service.queue(SHARED);

@@ -145,7 +145,7 @@ describe("Hotel rate freshness (e2e)", () => {
     expect(hotel.lastVerifiedAt?.toISOString()).toBe(fresh.verifiedAt?.toISOString());
 
     const notices = await prisma.notification.count({
-      where: { recipientId: htUserId, templateKey: "hotels.rates_stale" },
+      where: { recipientId: htUserId, templateKey: "hotels.rates_stale", channel: "in_app" },
     });
     expect(notices).toBe(1);
   });
@@ -153,7 +153,7 @@ describe("Hotel rate freshness (e2e)", () => {
   it("is idempotent — a second run stales nothing and sends no new notice", async () => {
     expect(await freshness.runSweep()).toEqual({ staledVerifications: 0, staledCards: 0 });
     const notices = await prisma.notification.count({
-      where: { recipientId: htUserId, templateKey: "hotels.rates_stale" },
+      where: { recipientId: htUserId, templateKey: "hotels.rates_stale", channel: "in_app" },
     });
     expect(notices).toBe(1);
   });

@@ -26,7 +26,7 @@ const PUBLISHED = {
   ],
 };
 
-/** The privacy, terms and refund pages (D-242): the version in force, or their holding text. */
+/** The privacy, terms and refund pages (D-242): the version in force, or sample wording that says so. */
 describe("legal pages", () => {
   it("render per request under their own titles (D-046: the strict-nonce CSP)", () => {
     expect(privacyDynamic).toBe("force-dynamic");
@@ -36,15 +36,18 @@ describe("legal pages", () => {
     expect(refundsMeta.title).toBe("Refunds · AMPM");
   });
 
-  it("hold their place, naming the document, until the Super Admin publishes one", async () => {
+  it("show sample wording, marked as a sample, until the Super Admin publishes one (D-253)", async () => {
     fetchLegalDocument.mockResolvedValue(null);
     const privacy = renderToStaticMarkup(await PrivacyPage());
     expect(fetchLegalDocument).toHaveBeenCalledWith("privacy");
     expect(privacy).toMatch(/<h1 [^>]*>Privacy notice<\/h1>/);
-    expect(privacy).toContain("AMPM publishes its privacy notice here before the site launches.");
+    expect(privacy).toMatch(/<p role="note"[^>]*>This is sample wording\./);
+    expect(privacy).toMatch(/<h2 [^>]*>What we collect<\/h2>/);
+    expect(privacy).not.toContain("Version ");
     const terms = renderToStaticMarkup(await TermsPage());
     expect(terms).toMatch(/<h1 [^>]*>Terms of use<\/h1>/);
-    expect(terms).toContain("AMPM publishes its terms of use here before the site launches.");
+    expect(terms).toContain("This is sample wording.");
+    expect(terms).toMatch(/<h2 [^>]*>Prices and availability<\/h2>/);
   });
 
   it("show the version in force with its date, its headings, paragraphs and lists as text", async () => {
@@ -54,7 +57,7 @@ describe("legal pages", () => {
     expect(terms).toMatch(/<h2 [^>]*>Using AMPM<\/h2>/);
     expect(terms).toContain("Be kind &lt;b&gt;always&lt;/b&gt;.");
     expect(terms).toMatch(/<ul [^>]*><li [^>]*>one<\/li><li [^>]*>two<\/li><\/ul>/);
-    expect(terms).not.toContain("before the site launches");
+    expect(terms).not.toContain("sample wording");
   });
 
   it("state the no-refund rule until a refund page is published, then show that page", async () => {

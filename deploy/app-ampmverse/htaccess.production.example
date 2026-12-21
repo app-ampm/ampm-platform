@@ -34,9 +34,10 @@ Header always set X-Frame-Options "DENY"
 Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(self \"https://checkout.razorpay.com\" \"https://api.razorpay.com\")"
 # The portal's content security policy (security.md: no inline scripts). Scripts come from this origin
 # and Razorpay's checkout; react-native-web writes its styles at run time, hence the inline styles; the
-# browser talks to this origin's /_api and to Razorpay (sign-in is in-house, D-142). Report-Only first: the console
-# lists what the live app would break, and the header switches to Content-Security-Policy once clean.
-Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+# browser talks to this origin's /_api and to Razorpay (sign-in is in-house, D-142). Enforced since D-253,
+# after every screen, photos, video, chat and Razorpay's window were opened under it with nothing blocked. To try
+# a change, send it as Content-Security-Policy-Report-Only beside this one and read the browser console.
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 Header always unset X-Powered-By
 Header unset X-Powered-By
 </IfModule>
