@@ -996,7 +996,7 @@ Created at stage: **Hotel intake** · Default editor: SYS · Default visibility:
 
 ### `hotel_info_request_corrections`
 
-Created at stage: **Hotel intake** · Default editor: The hotel person, inside a form session (POST /hotel-form/corrections) · Default visibility: INTERNAL · Assumptions: D-190, D-180 · read only in the staff app; at most 5 a day per request
+Created at stage: **Hotel intake** · Default editor: The hotel person, inside a form session (POST /hotel-form/corrections) · Default visibility: INTERNAL · Assumptions: D-190, D-180 · staff read it and mark it done, or put it back to do (D-272); at most 5 a day per request
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
@@ -1004,7 +1004,7 @@ Created at stage: **Hotel intake** · Default editor: The hotel person, inside a
 | `request_id` (FK) | references hotel_info_requests |  | The hotel person, inside a form session (POST /hotel-form/corrections) | INTERNAL | At creation | — |
 | `person_id` (FK) | references hotel_info_request_people |  | SYS | INTERNAL | At creation | — |
 | `message` | 1 to 2,000 characters, not blank (CHECK hotel_info_request_corrections_message_not_blank) |  | The hotel person, inside a form session (POST /hotel-form/corrections) | RESTRICTED-CONTACT | At creation | Never in an event, a notice or a log; staff are told a correction arrived, not what it says |
-| `handled_at` | set with handled_by (CHECK hotel_info_request_corrections_handled_together) |  | SA; HT (Slice 8b) | INTERNAL | With handled_by | — |
+| `handled_at` | set with handled_by (CHECK hotel_info_request_corrections_handled_together) |  | SA; HT (PATCH corrections, D-272) | INTERNAL | With handled_by | — |
 | `handled_by` | the staff user who handled it |  | SYS (acting user) | INTERNAL | With handled_at | — |
 
 ### `hotel_info_request_files`

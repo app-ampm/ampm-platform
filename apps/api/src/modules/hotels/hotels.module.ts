@@ -26,6 +26,8 @@ import { HotelIntakeRetentionController } from "./hotel-intake/hotel-intake-rete
 import { HotelIntakeRetentionRepository } from "./hotel-intake/hotel-intake-retention.repository.js";
 import { HotelIntakeRetentionService } from "./hotel-intake/hotel-intake-retention.service.js";
 import { HotelInfoRequestContributorsService } from "./hotel-info-request-contributors.service.js";
+import { HotelInfoRequestCorrectionsRepository } from "./hotel-info-request-corrections.repository.js";
+import { HotelInfoRequestCorrectionsService } from "./hotel-info-request-corrections.service.js";
 import { HotelInfoRequestBulkService } from "./hotel-info-request-bulk.service.js";
 import { HotelInfoRequestIssueService } from "./hotel-info-request-issue.service.js";
 import { HotelInfoRequestRefreshController } from "./hotel-info-request-refresh.controller.js";
@@ -182,6 +184,8 @@ import { PublicDestinationsService } from "./public-destinations.service.js";
     HotelInfoRequestReviewService,
     HotelInfoRequestContributorsRepository,
     HotelInfoRequestContributorsService,
+    HotelInfoRequestCorrectionsRepository,
+    HotelInfoRequestCorrectionsService,
     HotelInfoRequestSubmissionRepository,
     HotelInfoRequestSubmissionService,
     HotelInfoRequestMergeRepository,
