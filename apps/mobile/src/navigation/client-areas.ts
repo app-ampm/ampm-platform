@@ -22,7 +22,7 @@ export interface ClientArea {
 
 /**
  * The client's five areas, on the phone's tab bar and in the portal's top navigation.
- * "/portal" holds Home and the hotel requests under it; "/hotels" the search and the saved hotels.
+ * "/portal" is Home; Hotels holds the search, the saved hotels and what was asked of them.
  */
 export const CLIENT_AREAS: readonly ClientArea[] = [
   { key: "home", label: "Home", icon: "home", href: "/portal" },
@@ -43,8 +43,13 @@ export const CHAT_AREA: ClientArea = {
   href: "/portal/chat",
 };
 
-/** The area whose screen is showing, from the path: "/hotels/saved" is in Hotels. */
+/** The pages about a hotel the client has asked: they sit in Hotels, wherever they are in the address. */
+const ASKED_HOTEL_ROUTES = ["/portal/requests", "/portal/proposals"];
+
+/** The area whose screen is showing, from the path: "/hotels/saved" and "/portal/requests" are in Hotels. */
 export function activeClientArea(pathname: string): ClientArea | undefined {
+  if (ASKED_HOTEL_ROUTES.some((route) => isOnRoute(pathname, route)))
+    return CLIENT_AREAS.find((area) => area.key === "hotels");
   return CLIENT_AREAS.filter((area) => isOnRoute(pathname, area.href)).reduce<
     ClientArea | undefined
   >((best, area) => (area.href.length > (best?.href.length ?? 0) ? area : best), undefined);

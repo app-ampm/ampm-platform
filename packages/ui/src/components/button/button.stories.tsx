@@ -16,9 +16,12 @@ export const stories = defineStories({
           <Button>Request a demo</Button>
           <Button variant="secondary">Explore palaces</Button>
           <Button variant="highlight">Approve version 3</Button>
+          <Button variant="here" icon="sliders" accessibilityLabel="Filters, 2 on" />
+          <Button variant="ink">Look inside</Button>
           <Button variant="night">See the photos</Button>
           <Button variant="paper">Ask AMPM</Button>
           <Button variant="ghost">Not now</Button>
+          <Button variant="link">Change</Button>
           <Button variant="destructive">Remove hotel</Button>
         </Row>
       ),

@@ -7,13 +7,13 @@ export interface DemoProspectEntryProps {
   readonly enterDemo: () => void;
   readonly demoPending: boolean;
   readonly demoErrorText: string | undefined;
-  /** Glass on a phone, a flat tint inside the centred card and under D1's card. */
+  /** Flat on a phone's paper sheet, night beside the picture. */
   readonly tone: CardTone;
 }
 
 /**
  * The demo prospect's way in, on a card of its own: what the demo is, then one tap. Secondary, since
- * the client card's action is the screen's one gold button.
+ * the client form's action is the screen's one gold button.
  */
 export function DemoProspectEntry({
   enterDemo,
@@ -29,7 +29,9 @@ export function DemoProspectEntry({
             <Icon name="sparkles" size="md" tone="highlight" />
           </View>
           <Stack gap={1} className="flex-1">
-            <Text variant="eyebrow">Demo prospect</Text>
+            <Text variant="caption" tone="muted">
+              Demo prospect
+            </Text>
             <Text variant="subheading">Explore AMPM as a guest</Text>
           </Stack>
         </Row>

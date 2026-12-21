@@ -10,13 +10,14 @@ export const stepMarkerStyles = variants(
   "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
   {
     variants: {
+      size: { md: "", lg: "h-7.5 w-7.5" },
       state: {
         done: "bg-highlight",
         current: "bg-brand",
         upcoming: "bg-surface-inset",
       },
     },
-    defaultVariants: { state: "upcoming" },
+    defaultVariants: { size: "md", state: "upcoming" },
   },
 );
 
@@ -41,16 +42,33 @@ export const stepConnectorStyles = variants("", {
 export type StepConnectorStyleProps = VariantProps<typeof stepConnectorStyles>;
 export type StepConnectorState = NonNullable<StepConnectorStyleProps["state"]>;
 
-/** The container: a row of equal columns, or a column of rows. */
+/** The number in an `inline` step's marker, in the ink of its fill. */
+export const stepNumberStyles = variants("", {
+  variants: { state: { done: "", current: "text-brand-ink", upcoming: "text-primary" } },
+});
+
+/** The container: a row of equal columns or bars, a column of rows, or numbered steps that wrap. */
 export const stepperStyles = variants("flex w-full", {
   variants: {
-    orientation: { horizontal: "flex-row items-start", vertical: "flex-col" },
+    orientation: {
+      horizontal: "flex-row items-start",
+      vertical: "flex-col",
+      inline: "flex-row flex-wrap items-center gap-x-3 gap-y-2 md:gap-x-4",
+      bars: "flex-row items-start gap-1.5",
+    },
   },
   defaultVariants: { orientation: "horizontal" },
 });
 
 export type StepperStyleProps = VariantProps<typeof stepperStyles>;
 export type StepperOrientation = NonNullable<StepperStyleProps["orientation"]>;
+
+/** One step of the `bars`: settled in deep peacock, where it stands now in gold, the rest in the track. */
+export const stepBarStyles = variants("h-2.5 w-full rounded-full", {
+  variants: {
+    state: { done: "bg-highlight-deep", current: "bg-brand", upcoming: "bg-surface-inset" },
+  },
+});
 
 /** Label strength by state: the current step full strength, done steps body, upcoming muted. */
 export const stepLabelTone = {

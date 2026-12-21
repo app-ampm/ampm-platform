@@ -1,12 +1,14 @@
 import { useState } from "react";
 
 import { defineStories } from "../../stories/define";
+import { Avatar } from "../avatar";
+import { Card } from "../card";
 import { Stack } from "../layout";
-import { ChatComposer } from "./chat-composer";
+import { ChatComposer, type ChatComposerProps } from "./chat-composer";
 import { MessageBubble } from "./message-bubble";
 import { TypingIndicator } from "./typing-indicator";
 
-function ComposerStory() {
+function ComposerStory({ look }: Pick<ChatComposerProps, "look">) {
   const [draft, setDraft] = useState("");
   return (
     <ChatComposer
@@ -14,6 +16,7 @@ function ComposerStory() {
       onChangeText={setDraft}
       onSend={() => setDraft("")}
       maxLength={4000}
+      look={look}
     />
   );
 }
@@ -24,7 +27,7 @@ export const stories = defineStories({
     {
       name: "A thread",
       description:
-        "The reader's own at the right in deep peacock; the other side's at the left on a night card.",
+        "The reader's own at the right in deep peacock; the other side's at the left, one step in from what it stands on.",
       render: () => (
         <Stack gap={3}>
           <MessageBubble mine body="Can we move the menu tasting to Saturday?" meta="Read, 11:42" />
@@ -43,6 +46,26 @@ export const stories = defineStories({
       name: "Composer",
       description: "Send stays disabled while the message is blank.",
       render: () => <ComposerStory />,
+    },
+    {
+      name: "On a card: who is writing, and the composer in one pill",
+      description:
+        "From a tablet up, a thread sits on a night card beside the other conversations.",
+      render: () => (
+        <Card tone="night">
+          <Stack gap={4}>
+            <MessageBubble
+              mine={false}
+              body="Shall I tell the chef six?"
+              meta="Ritu, 11:47"
+              spokenSender="Ritu said"
+              avatar={<Avatar name="Ritu Kapoor" size="sm" />}
+            />
+            <MessageBubble mine body="Yes, six." meta="Read, 11:49" />
+            <ComposerStory look="pill" />
+          </Stack>
+        </Card>
+      ),
     },
   ],
 });

@@ -43,6 +43,17 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Quiet: falls short of what is needed",
+      render: () => (
+        <ProgressBar
+          value={180 / 420}
+          tone="quiet"
+          label="Zenana Courtyard"
+          valueText="Holds 180"
+        />
+      ),
+    },
+    {
       name: "Segmented: the RSVP wizard",
       render: () => (
         <Stack gap={2}>

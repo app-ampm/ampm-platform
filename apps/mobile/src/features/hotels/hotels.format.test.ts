@@ -7,29 +7,19 @@ import type {
 
 import {
   destinationLabel,
-  destinationOptions,
   facilitiesLine,
-  headlineCaption,
   headlineRate,
+  holdsLabel,
   hotelCountLabel,
-  hotelMetaLine,
-  hotelSections,
   percentLabel,
-  rateFreshnessChip,
+  rateItemLabel,
+  rateUnitLabel,
   roomMetaLine,
   venueCapacities,
   venueKindLine,
   venueTypeLabel,
 } from "./hotels.format";
-import {
-  detailFixture,
-  hotelFixture,
-  JAIPUR,
-  UDAIPUR,
-  VENUE_EXTRAS,
-  ROOM_EXTRAS,
-  PHOTO_EXTRAS,
-} from "./hotels.test-utils";
+import { ROOM_EXTRAS, UDAIPUR, VENUE_EXTRAS } from "./hotels.test-utils";
 
 const AS_OF = "2026-11-02T06:30:00.000Z";
 
@@ -83,11 +73,15 @@ function room(overrides: Partial<HotelRoomClientView> = {}): HotelRoomClientView
 }
 
 describe("hotel labels", () => {
-  it("names where a hotel is and how big it is", () => {
+  it("names where a hotel is", () => {
     expect(destinationLabel(UDAIPUR)).toBe("Udaipur, Rajasthan");
     expect(destinationLabel({ ...UDAIPUR, state: null })).toBe("Udaipur");
-    expect(hotelMetaLine(hotelFixture())).toBe("Udaipur, Rajasthan · 84 rooms");
-    expect(hotelMetaLine(hotelFixture({ totalRooms: null }))).toBe("Udaipur, Rajasthan");
+  });
+
+  it("says how many guests the hotel holds, grouping thousands, and nothing when unknown", () => {
+    expect(holdsLabel({ min: 500, max: 900 })).toBe("Holds 900");
+    expect(holdsLabel({ min: 200, max: 1100 })).toBe("Holds 1,100");
+    expect(holdsLabel(null)).toBeNull();
   });
 
   it("counts results, saying when the page stops short of the end", () => {
@@ -97,39 +91,7 @@ describe("hotel labels", () => {
   });
 });
 
-describe("destinationOptions", () => {
-  const udaipur = hotelFixture();
-  const jaipur = hotelFixture({ id: "018f0000-0000-7000-8000-00000000cafe", destination: JAIPUR });
-
-  it("offers each destination on screen once, by name", () => {
-    expect(destinationOptions([udaipur, jaipur, udaipur], null)).toEqual([JAIPUR, UDAIPUR]);
-  });
-
-  it("keeps the chosen destination even when no result is in it", () => {
-    expect(destinationOptions([udaipur], JAIPUR)).toEqual([JAIPUR, UDAIPUR]);
-    expect(destinationOptions([], JAIPUR)).toEqual([JAIPUR]);
-  });
-});
-
 describe("rates", () => {
-  it("labels freshness as the guide's chips: verified, stale, on request", () => {
-    expect(rateFreshnessChip(rates("verified", []))).toEqual({
-      label: "Verified on 2 Nov 2026 by AMPM",
-      tone: "success",
-    });
-    expect(rateFreshnessChip(rates("stale", []))).toEqual({
-      label: "Stale · checked 2 Nov 2026",
-      tone: "neutral",
-    });
-    expect(rateFreshnessChip({ status: "on_request", asOf: null, items: [] })).toEqual({
-      label: "Rates on request",
-      tone: "info",
-    });
-    expect(rateFreshnessChip({ status: "verified", asOf: null, items: [] }).label).toBe(
-      "Verified by AMPM",
-    );
-  });
-
   it("heads the footer with the room rate, then the wedding package, never a percentage", () => {
     const tax = item({ itemType: "tax", unit: "percent", amountMax: null });
     const plate = item({ itemType: "per_plate_veg", unit: "per_plate" });
@@ -144,19 +106,13 @@ describe("rates", () => {
     expect(headlineRate(rates("verified", [tax]))).toBeNull();
   });
 
-  it("shows no headline amount for rates on request, even with items", () => {
-    expect(headlineRate(rates("on_request", [item({})]))).toBeNull();
+  it("names a rate and what it is quoted for, as the staff screens list them", () => {
+    expect(rateItemLabel("per_plate_veg")).toBe("Per plate, veg");
+    expect(rateUnitLabel("per_event")).toBe("per event");
   });
 
-  it("says what the headline price is for, and when it is stale", () => {
-    expect(headlineCaption(item({}), rates("verified", []))).toBe("per room / night");
-    expect(headlineCaption(item({}), rates("stale", []))).toBe("Stale · per room / night");
-    expect(
-      headlineCaption(
-        item({ itemType: "wedding_package", unit: "per_event" }),
-        rates("verified", []),
-      ),
-    ).toBe("Wedding package, per event");
+  it("shows no headline amount for rates on request, even with items", () => {
+    expect(headlineRate(rates("on_request", [item({})]))).toBeNull();
   });
 
   it("reads a percentage item's amounts as hundredths of a percent", () => {
@@ -177,116 +133,33 @@ describe("rates", () => {
   });
 });
 
-describe("hotelSections", () => {
-  it("always offers the rates and adds what the API sent", () => {
-    expect(hotelSections(detailFixture()).map((s) => s.value)).toEqual(["overview", "rates"]);
-    expect(
-      hotelSections(detailFixture({ description: null, address: null })).map((s) => s.value),
-    ).toEqual(["rates"]);
-  });
-
-  it("offers the overview for a hotel whose only content is its facilities", () => {
-    expect(
-      hotelSections(
-        detailFixture({ description: null, address: null, facilities: ["Spa", "Valet parking"] }),
-      ).map((s) => s.value),
-    ).toEqual(["overview", "rates"]);
-  });
-
-  it("counts pictures, not videos, for the gallery", () => {
-    const media = (id: string, kind: "image" | "video") => ({
-      id,
-      kind,
-      ...PHOTO_EXTRAS,
-      caption: null,
-      thumbnailUrl: "https://media.test/t.jpg",
-      webUrl: "https://media.test/w.jpg",
-    });
-    const gallery = [
-      media("018f0000-0000-7000-8000-0000000000f1", "image"),
-      media("018f0000-0000-7000-8000-0000000000f2", "video"),
-    ];
-    expect(hotelSections(detailFixture({ gallery }))).toContainEqual({
-      value: "gallery",
-      label: "Gallery",
-      badge: 1,
-    });
-    const videoOnly = [media("018f0000-0000-7000-8000-0000000000f3", "video")];
-    expect(hotelSections(detailFixture({ gallery: videoOnly })).map((s) => s.value)).toEqual([
-      "overview",
-      "rates",
-    ]);
-  });
-
-  it("adds a video tab for the hotel's videos (B17), counting them", () => {
-    const videos = [
-      { id: "018f0000-0000-7000-8000-0000000000e1", caption: "A tour", url: "/media/blob?key=v1" },
-      { id: "018f0000-0000-7000-8000-0000000000e2", caption: null, url: "/media/blob?key=v2" },
-    ];
-    expect(hotelSections(detailFixture({ videos }))).toContainEqual({
-      value: "video",
-      label: "Video",
-      badge: 2,
-    });
-    expect(hotelSections(detailFixture()).map((s) => s.value)).not.toContain("video");
-  });
-});
-
 describe("venues, rooms and their labels", () => {
-  it("adds venues and rooms to the tabs in exploration order, with a count", () => {
-    const venues = [venue(), venue({ id: "018f0000-0000-7000-8000-000000000a02" })];
-    expect(hotelSections(detailFixture({ venues, rooms: [room()] })).map((s) => s.value)).toEqual([
-      "overview",
-      "venues",
-      "rooms",
-      "rates",
-    ]);
-    expect(hotelSections(detailFixture({ venues }))).toContainEqual({
-      value: "venues",
-      label: "Venues",
-      badge: 2,
-    });
-    expect(hotelSections(detailFixture({ rooms: [room()] }))).toContainEqual({
-      value: "rooms",
-      label: "Rooms",
-      badge: 1,
-    });
-  });
-
-  it("names a venue's kind, setting and capacities", () => {
+  it("names a venue's kind and setting", () => {
     expect(venueTypeLabel("ballroom")).toBe("Ballroom");
     expect(venueTypeLabel("other")).toBe("Venue");
     expect(venueKindLine(venue({ venueType: "lawn", setting: "outdoor", isIndoor: false }))).toBe(
-      "Lawn · Outdoor",
+      "Lawn, outdoor",
     );
     expect(venueKindLine(venue({ venueType: "terrace", setting: "semi_open" }))).toBe(
-      "Terrace · Covered or semi-open",
+      "Terrace, covered or semi-open",
     );
-    // The hotel's own sq ft leads when it published one (plan §6.2).
-    expect(venueCapacities(venue({ capacityTheatre: null, areaSqft: 12_917 }))).toBe(
-      "Banquet 500 · Reception 900 · 12,917 sq ft (1,200 m²)",
+  });
+
+  it("says how a venue seats people, only the layouts it gave", () => {
+    expect(venueCapacities(venue())).toBe("Banquet 500, reception 900, theatre 700");
+    expect(venueCapacities(venue({ capacityBanquet: null, capacityReception: 1200 }))).toBe(
+      "Reception 1,200, theatre 700",
     );
-    expect(venueCapacities(venue())).toBe("Banquet 500 · Reception 900 · Theatre 700 · 1,200 m²");
-    expect(venueCapacities(venue({ capacityTheatre: null, areaSqm: null }))).toBe(
-      "Banquet 500 · Reception 900",
-    );
-    expect(
-      venueCapacities(
-        venue({
-          capacityBanquet: null,
-          capacityReception: null,
-          capacityTheatre: null,
-          areaSqm: null,
-        }),
-      ),
-    ).toBe("");
+    const unknown = { capacityBanquet: null, capacityReception: null, capacityTheatre: null };
+    expect(venueCapacities(venue(unknown))).toBe("");
   });
 
   it("names a room category's size and lists amenities, dropping what is unknown", () => {
-    expect(roomMetaLine(room())).toBe("24 rooms · Sleeps 3 · 65 m²");
-    expect(roomMetaLine(room({ roomCount: 1, sizeSqm: null }))).toBe("1 room · Sleeps 3");
+    expect(roomMetaLine(room())).toBe("24 rooms, sleeps 3, 65 m²");
+    expect(roomMetaLine(room({ roomCount: 1, sizeSqm: null }))).toBe("1 room, sleeps 3");
+    expect(roomMetaLine(room({ roomCount: null, sizeSqm: null }))).toBe("Sleeps 3");
     expect(roomMetaLine(room({ roomCount: null, maxOccupancy: null, sizeSqm: null }))).toBe("");
-    expect(facilitiesLine(["Wi-Fi", "Spa"])).toBe("Wi-Fi · Spa");
+    expect(facilitiesLine(["Wi-Fi", "Spa"])).toBe("Wi-Fi, Spa");
     expect(facilitiesLine([])).toBeNull();
     expect(facilitiesLine(null)).toBeNull();
   });

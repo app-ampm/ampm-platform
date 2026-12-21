@@ -4,6 +4,7 @@
  */
 export const radii = {
   none: "0px",
+  xs: "0.25rem", // 4 · the small square that names a colour in a chart
   sm: "0.5625rem", // 9 · checkboxes, small square marks
   DEFAULT: "1rem", // 16 · fields, rows and inner cards inside a card, code cells
   md: "1rem",

@@ -1,13 +1,11 @@
 import {
+  capitalised,
   clientAmount,
-  formatAmount,
-  formatDay,
+  figureText,
   roomUnitsText,
   type ClientAmount,
   type ClientRateItemView,
-  type DestinationBrowseItem,
   type HotelCapacityRange,
-  type HotelCardSummary,
   type HotelDestinationView,
   type HotelDetailView,
   type HotelListQuery,
@@ -21,9 +19,8 @@ import {
   type HotelView,
   isGoogleMapsUrl,
 } from "@ampm/core";
-import type { StatusTone } from "@ampm/ui";
 
-import { hasAccessOrFood, publishedArea, venueSettingText } from "./hotel-detail.format";
+import { publishedArea, venueSettingText } from "./hotel-detail.format";
 
 /**
  * The client-set discovery filters beyond destination and name (feature 9.4, CP-04), and the order of
@@ -69,13 +66,6 @@ export function destinationLabel(destination: HotelDestinationView): string {
   return [destination.name, destination.state].filter(Boolean).join(", ");
 }
 
-/** A browse destination's line: how many hotels it holds and where ("5 hotels · Rajasthan"). */
-export function destinationBrowseSubtitle(item: DestinationBrowseItem): string {
-  const count = hotelCountLabel(item.hotelCount, false);
-  const where = item.region ?? item.state;
-  return where ? `${count} · ${where}` : count;
-}
-
 /** "84 rooms". */
 export function roomsLabel(rooms: number): string {
   return rooms === 1 ? "1 room" : `${rooms} rooms`;
@@ -84,12 +74,6 @@ export function roomsLabel(rooms: number): string {
 /** The star category as its chip reads it: "5-star". */
 export function starLabel(starCategory: string): string {
   return `${starCategory}-star`;
-}
-
-/** A card's data line: where the hotel is and its size when known ("Udaipur, Rajasthan · 84 rooms"). */
-export function hotelMetaLine(hotel: HotelView): string {
-  const rooms = hotel.totalRooms === null ? null : roomsLabel(hotel.totalRooms);
-  return [destinationLabel(hotel.destination), rooms].filter(Boolean).join(" · ");
 }
 
 /** "14 hotels", or "50+ hotels" when the page stops before the end of the list. */
@@ -111,22 +95,6 @@ export const DISCOVERY_CLOSED = {
 
 /** The search's sign-in prompt, whether `/me` or the search itself finds the session gone. */
 export const DISCOVERY_SIGN_IN = { title: "Sign in to browse hotels" } as const;
-
-/**
- * The destinations the filter chips offer: those of the hotels on screen, plus the chosen one (so it
- * can be cleared even when a new search returns none of its hotels), by name.
- */
-export function destinationOptions(
-  hotels: readonly HotelView[],
-  selected: HotelDestinationView | null,
-): HotelDestinationView[] {
-  const byId = new Map<string, HotelDestinationView>();
-  if (selected) byId.set(selected.id, selected);
-  for (const hotel of hotels) {
-    if (!byId.has(hotel.destination.id)) byId.set(hotel.destination.id, hotel.destination);
-  }
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
-}
 
 const RATE_ITEM_LABEL: Readonly<Record<HotelRateItemType, string>> = {
   room_rate: "Room",
@@ -175,38 +143,6 @@ export function hasRateAmounts(rates: HotelRatesView): boolean {
   return rates.status !== "on_request" && rates.items.length > 0;
 }
 
-export interface RateChip {
-  readonly label: string;
-  readonly tone: StatusTone;
-}
-
-/**
- * The rates' freshness as its chip (guide §8): verified is peacock with a dot, stale is the neutral
- * chip (its amounts still show), on request is the indicative outline. Never "confirmed": a confirmed
- * price is a proposal, not discovery pricing (hotelRatesView).
- */
-export function rateFreshnessChip(rates: HotelRatesView): RateChip {
-  const day = rates.asOf ? formatDay(rates.asOf) : null;
-  if (rates.status === "verified") {
-    const label = day ? `Verified on ${day} by AMPM` : "Verified by AMPM";
-    return { label, tone: "success" };
-  }
-  if (rates.status === "stale") {
-    return { label: day ? `Stale · checked ${day}` : "Stale", tone: "neutral" };
-  }
-  return { label: "Rates on request", tone: "info" };
-}
-
-/**
- * A discovery card's compact freshness chip (B11): the detail spells out "Verified on <date> by AMPM", but
- * the card has no room for the date, so it shows just the one-word state (the date lives on the detail).
- */
-export function cardFreshnessChip(summary: HotelCardSummary): RateChip {
-  if (summary.ratesFreshness === "verified") return { label: "Verified", tone: "success" };
-  if (summary.ratesFreshness === "stale") return { label: "Stale", tone: "neutral" };
-  return { label: "On request", tone: "info" };
-}
-
 /** The card's indicative price range as the two client amounts MoneyText renders (B11). */
 export function priceRangeAmounts(range: HotelPriceRange): {
   readonly amount: ClientAmount;
@@ -218,40 +154,21 @@ export function priceRangeAmounts(range: HotelPriceRange): {
   };
 }
 
-/** The unit a card's price range is quoted in ("/ night" for a room rate, else the plain unit label). */
+const PRICE_UNIT: Readonly<Record<HotelRateItemUnit, string>> = {
+  per_night: "a night",
+  per_plate: "a plate",
+  per_event: "an event",
+  percent: "on the total",
+};
+
+/** The unit a card's price range is quoted in, as people say it: "a night", "a plate". */
 export function priceRangeUnit(unit: HotelRateItemUnit): string {
-  return unit === "per_night" ? "/ night" : rateUnitLabel(unit);
+  return PRICE_UNIT[unit];
 }
 
-/** A card's seated-guest capacity as a short label (B11): "Seats 500–900", or "Seats 500" when it is one value. */
-export function capacityRangeLabel(capacity: HotelCapacityRange): string {
-  return capacity.min === capacity.max
-    ? `Seats ${capacity.min}`
-    : `Seats ${capacity.min}–${capacity.max}`;
-}
-
-/**
- * The card summary spoken for assistive tech (B11): the indicative price with its unit, the rates' freshness
- * as words, and the seating — in "<low> to <high>" form, not glyphs. The whole card is one pressable, which
- * collapses its children, so this is folded into the card's accessible name: a screen-reader user hears the
- * same at-a-glance figures a sighted user sees, without opening the detail (WCAG 1.3.1).
- */
-export function cardSummaryAccessibilityLabel(summary: HotelCardSummary): string {
-  const parts: string[] = [];
-  if (summary.priceRange) {
-    const { amount, amountMax } = priceRangeAmounts(summary.priceRange);
-    parts.push(
-      `${formatAmount(amount)} to ${formatAmount(amountMax)} ${rateUnitLabel(summary.priceRange.unit)}`,
-    );
-  }
-  parts.push(
-    `Rates ${summary.ratesFreshness === "on_request" ? "on request" : summary.ratesFreshness}`,
-  );
-  if (summary.capacity) {
-    const { min, max } = summary.capacity;
-    parts.push(min === max ? `Seats ${min}` : `Seats ${min} to ${max}`);
-  }
-  return parts.join(". ");
+/** How many guests the hotel's largest venue takes: "Holds 420"; null when it has not said. */
+export function holdsLabel(capacity: HotelCapacityRange | null): string | null {
+  return capacity ? `Holds ${figureText(capacity.max)}` : null;
 }
 
 const HEADLINE_TYPES: readonly HotelRateItemType[] = ["room_rate", "wedding_package"];
@@ -265,15 +182,6 @@ export function headlineRate(rates: HotelRatesView): ClientRateItemView | null {
     if (match) return match;
   }
   return priced[0] ?? null;
-}
-
-/** What the footer's price is for: "per room / night", "Wedding package, per event"; stale says so. */
-export function headlineCaption(item: ClientRateItemView, rates: HotelRatesView): string {
-  const unit =
-    item.itemType === "room_rate" && item.unit === "per_night"
-      ? "per room / night"
-      : `${rateItemLabel(item.itemType)}, ${rateUnitLabel(item.unit)}`;
-  return rates.status === "stale" ? `Stale · ${unit}` : unit;
 }
 
 const VENUE_TYPE_LABEL: Readonly<Record<HotelVenueType, string>> = {
@@ -295,41 +203,44 @@ export function venueTypeLabel(type: HotelVenueType): string {
   return VENUE_TYPE_LABEL[type];
 }
 
-/** A venue's type and setting as one line: "Ballroom · Indoor", "Terrace · Covered or semi-open". */
+/** A venue's type and setting as one line: "Ballroom, indoor", "Terrace, covered or semi-open". */
 export function venueKindLine(venue: HotelVenueClientView): string {
-  return `${venueTypeLabel(venue.venueType)} · ${venueSettingText(venue)}`;
+  return `${venueTypeLabel(venue.venueType)}, ${venueSettingText(venue).toLowerCase()}`;
 }
 
-/** A venue's capacities and area, most-used first; "" when none are known (so the caller can omit it). */
+/** How a venue seats people, most-used first: "Banquet 500, reception 900"; "" when it has not said. */
 export function venueCapacities(venue: HotelVenueClientView): string {
-  return [
-    venue.capacityBanquet === null ? null : `Banquet ${venue.capacityBanquet}`,
-    venue.capacityReception === null ? null : `Reception ${venue.capacityReception}`,
-    venue.capacityTheatre === null ? null : `Theatre ${venue.capacityTheatre}`,
-    publishedArea(venue.areaSqm, venue.areaSqft),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return capitalised(
+    [
+      venue.capacityBanquet === null ? null : `banquet ${figureText(venue.capacityBanquet)}`,
+      venue.capacityReception === null ? null : `reception ${figureText(venue.capacityReception)}`,
+      venue.capacityTheatre === null ? null : `theatre ${figureText(venue.capacityTheatre)}`,
+    ]
+      .filter(Boolean)
+      .join(", "),
+  );
 }
 
 /**
- * A room category's size line: "40 rooms · Sleeps 3 · 484 sq ft (45 m²)", the count in its unit type's
+ * A room category's size line: "40 rooms, sleeps 3, 484 sq ft (45 m²)", the count in its unit type's
  * noun ("4 villas") and the size in the unit the hotel published first (only the known parts; "" when none).
  */
 export function roomMetaLine(room: HotelRoomClientView): string {
-  return [
-    roomUnitsText(room.roomCount, room.unitType),
-    room.maxOccupancy === null ? null : `Sleeps ${room.maxOccupancy}`,
-    publishedArea(room.sizeSqm, room.sizeSqft),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return capitalised(
+    [
+      roomUnitsText(room.roomCount, room.unitType),
+      room.maxOccupancy === null ? null : `sleeps ${room.maxOccupancy}`,
+      publishedArea(room.sizeSqm, room.sizeSqft),
+    ]
+      .filter(Boolean)
+      .join(", "),
+  );
 }
 
-/** A facilities list as one line, or null when there are none: "Wi-Fi · Parking · Spa". */
+/** A facilities list as one line, or null when there are none: "Wi-Fi, Parking, Spa". */
 export function facilitiesLine(facilities: readonly string[] | null): string | null {
   if (!facilities || facilities.length === 0) return null;
-  return facilities.join(" · ");
+  return facilities.join(", ");
 }
 
 /** Google's cross-platform Maps URL: opens the Maps app when it is installed, the browser otherwise. */
@@ -371,49 +282,7 @@ export function externalHttpUrl(value: string | null): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
-export type HotelSection =
-  "overview" | "venues" | "rooms" | "rates" | "gallery" | "video" | "weddings";
-
-export interface HotelSectionOption {
-  readonly value: HotelSection;
-  readonly label: string;
-  readonly badge?: number | undefined;
-}
-
 /** The pictures a client can open: images only (a video has no web derivative to show, AC-24.1). */
 export function galleryImages(hotel: HotelDetailView): HotelDetailView["gallery"] {
   return hotel.gallery.filter((item) => item.kind === "image");
-}
-
-/**
- * The hotel page's tabs, only for what the API sent: an overview when there is a description, an
- * address, a website or a mappable location, the venues and room categories when any exist, the rates
- * (always: on request is an answer too), the gallery and the previous weddings.
- */
-export function hotelSections(hotel: HotelDetailView): HotelSectionOption[] {
-  const sections: HotelSectionOption[] = [];
-  // Mirrors exactly what HotelOverview renders — description, facilities, address, a safe website link or
-  // a map link — so the tab never appears over an empty body (e.g. a whitespace-only or non-http ref).
-  if (
-    hotel.description ||
-    hotel.facilities.length > 0 ||
-    hasAccessOrFood(hotel) ||
-    hotel.address ||
-    externalHttpUrl(hotel.website) ||
-    hotelMapUrl(hotel) ||
-    hotelStreetViewUrl(hotel)
-  )
-    sections.push({ value: "overview", label: "Overview" });
-  if (hotel.venues.length > 0)
-    sections.push({ value: "venues", label: "Venues", badge: hotel.venues.length });
-  if (hotel.rooms.length > 0)
-    sections.push({ value: "rooms", label: "Rooms", badge: hotel.rooms.length });
-  sections.push({ value: "rates", label: "Rates" });
-  const images = galleryImages(hotel).length;
-  if (images > 0) sections.push({ value: "gallery", label: "Gallery", badge: images });
-  if (hotel.videos.length > 0)
-    sections.push({ value: "video", label: "Video", badge: hotel.videos.length });
-  const weddings = hotel.references.length;
-  if (weddings > 0) sections.push({ value: "weddings", label: "Weddings", badge: weddings });
-  return sections;
 }

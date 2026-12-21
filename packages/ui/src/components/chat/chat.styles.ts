@@ -5,23 +5,33 @@ import { variants, type VariantProps } from "../../lib/variants";
  * night card, at the left), 22 round with the corner nearest its sender tightened, within four fifths of
  * the width. The composer is the field in a night pill with the gold round Send beside it.
  */
-export const bubbleRowStyles = variants("max-w-sm gap-1 lg:max-w-md", {
-  variants: { mine: { true: "ml-10 items-end self-end", false: "mr-10 items-start self-start" } },
+export const bubbleRowStyles = variants("flex flex-row items-start gap-2.5", {
+  variants: { mine: { true: "ml-10 self-end", false: "mr-6 self-start" } },
   defaultVariants: { mine: false },
 });
 
-export const bubbleStyles = variants("rounded-lg px-4 py-3", {
+/** The bubble over its meta line, both on the sender's side. */
+export const bubbleColumnStyles = variants(
+  "flex max-w-sm shrink flex-col gap-1 md:max-w-md xl:max-w-xl",
+  {
+    variants: { mine: { true: "items-end", false: "items-start" } },
+    defaultVariants: { mine: false },
+  },
+);
+
+export const bubbleStyles = variants("rounded-lg px-4 py-3 md:rounded-xl md:px-5 md:py-3.5", {
   variants: {
     mine: {
       true: "on-peacock rounded-br-sm bg-surface",
-      false: "on-night rounded-tl-sm bg-surface-elevated",
+      // The track is one step in from whatever it stands on: the page, or a night card.
+      false: "rounded-tl-sm bg-track",
     },
   },
   defaultVariants: { mine: false },
 });
 
 export const typingStyles =
-  "flex-row items-center gap-1.5 self-start rounded-full bg-surface-elevated px-3.5 py-2.5";
+  "flex-row items-center gap-1.5 self-start rounded-full bg-track px-3.5 py-2.5";
 
 /** The three dots, fading left to right. */
 export const typingDotStyles = variants("h-1.5 w-1.5 rounded-full", {
@@ -29,13 +39,25 @@ export const typingDotStyles = variants("h-1.5 w-1.5 rounded-full", {
   defaultVariants: { step: 0 },
 });
 
-export const composerStyles = "flex-row items-end gap-2.5";
+/** `bar`: the field and Send side by side at a screen's foot · `pill`: both inside one pill, on a card. */
+export const composerStyles = variants("flex-row items-end", {
+  variants: { look: { bar: "gap-2.5", pill: "gap-2 rounded-3xl bg-track p-2" } },
+  defaultVariants: { look: "bar" },
+});
 
 /** The field: a night pill that grows to a few lines, its placeholder and cursor coloured by class. */
-export const composerFieldStyles = [
-  "max-h-32 min-h-13 flex-1 rounded-bar bg-track px-4.5 py-3.5 font-sans text-base text-primary",
-  "caret-accent placeholder:text-muted native:selection:text-accent",
-  "web:focus-visible:shadow-halo web:outline-none",
-].join(" ");
+export const composerFieldStyles = variants(
+  [
+    "max-h-32 min-h-13 flex-1 px-4.5 py-3.5 font-sans text-base text-primary",
+    "native:selection:text-accent caret-accent placeholder:text-muted",
+    "web:outline-none web:focus-visible:shadow-halo",
+  ],
+  {
+    variants: { look: { bar: "rounded-bar bg-track", pill: "rounded-bar bg-transparent" } },
+    defaultVariants: { look: "bar" },
+  },
+);
+
+export type ComposerLook = NonNullable<VariantProps<typeof composerStyles>["look"]>;
 
 export type BubbleStyleProps = VariantProps<typeof bubbleStyles>;

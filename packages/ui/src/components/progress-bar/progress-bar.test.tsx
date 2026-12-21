@@ -1,4 +1,4 @@
-import { renderWithProviders, screen } from "../../test/render";
+import { classes, renderWithProviders, screen } from "../../test/render";
 import { ProgressBar, clampProgress } from "./progress-bar";
 import {
   progressFillStyles,
@@ -66,6 +66,19 @@ describe("ProgressBar", () => {
     expect(progressFillStyles({ tone: "brand" })).toContain("bg-brand");
     expect(progressSegmentStyles({ filled: true, tone: "brand" })).toContain("bg-brand");
     expect(progressSegmentStyles({ filled: false, tone: "brand" })).not.toContain("bg-brand");
+  });
+
+  it("goes quiet, not to an alarm, for a measure that falls short", async () => {
+    await renderWithProviders(
+      <ProgressBar value={0.4} tone="quiet" label="The Lake Terrace" valueText="Holds 180" />,
+    );
+    expect(screen.getByRole("progressbar", { name: "The Lake Terrace" })).toHaveAccessibilityValue({
+      text: "Holds 180",
+    });
+    const quiet = progressFillStyles({ tone: "quiet" });
+    for (const loud of ["bg-highlight", "bg-brand", "bg-alert"])
+      expect(classes(quiet)).not.toContain(loud);
+    expect(classes(quiet).some((name) => name.startsWith("bg-"))).toBe(true);
   });
 
   it("passes the size and tone through to what it draws", async () => {

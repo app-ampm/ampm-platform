@@ -8,6 +8,7 @@ import { Pressable, View, type PressableProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
+import type { WeddingFunction } from "../function-mark/function-mark.styles";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
@@ -15,6 +16,8 @@ import {
   filterChipLabelStyles,
   filterChipStyles,
   filterChipTargetStyles,
+  functionChipInk,
+  functionChipStyles,
   type FilterChipKind,
 } from "./filter-chip.styles";
 
@@ -26,6 +29,8 @@ export interface FilterChipProps extends Omit<PressableProps, "children" | "disa
    * several that can be on at once: on, it turns peacock and shows a tick.
    */
   readonly kind?: FilterChipKind | undefined;
+  /** The wedding function a filter stands for: on, it turns that function's own colour. */
+  readonly of?: WeddingFunction | undefined;
   readonly selected?: boolean | undefined;
   readonly icon?: IconName | undefined;
   /** A number after the label, quieter than it: "Old rates 27". */
@@ -38,35 +43,40 @@ interface PillProps {
   readonly label: string;
   readonly count: number | undefined;
   readonly kind: FilterChipKind;
+  readonly of: WeddingFunction | undefined;
   readonly icon: IconName | undefined;
   readonly selected: boolean;
   readonly disabled: boolean;
   readonly testID: string | undefined;
 }
 
-/** The icon's ink: the label's, whatever the fill. */
-function iconInk({ kind, selected, disabled }: PillProps): string {
+/** The ink of the label and the icon on the pill's fill. */
+function chipInk({ kind, of, selected, disabled }: PillProps): string {
   if (disabled) return "text-muted";
   if (!selected) return "text-primary";
+  if (of) return functionChipInk[of];
   return kind === "view" ? "text-surface" : "text-highlight-ink";
 }
 
 /** The visible pill; the pressable around it takes focus, hover and press. */
 function ChipPill(pill: PillProps) {
-  const { label, count, kind, selected, disabled, testID } = pill;
+  const { label, count, kind, of, selected, disabled, testID } = pill;
   const look = { kind, selected, disabled };
   const icon = pill.icon ?? (kind === "filter" && selected ? "check" : undefined);
   return (
     <View
-      className={filterChipStyles({ ...look, nested: true })}
+      className={cn(
+        filterChipStyles({ ...look, nested: true }),
+        of && !disabled && functionChipStyles({ of, selected }),
+      )}
       testID={testID ? `${testID}-pill` : undefined}
     >
-      {icon ? <Icon name={icon} size="sm" tone="inherit" className={iconInk(pill)} /> : null}
+      {icon ? <Icon name={icon} size="sm" tone="inherit" className={chipInk(pill)} /> : null}
       <Text
         variant="label"
         tone="inherit"
         numberOfLines={1}
-        className={filterChipLabelStyles(look)}
+        className={cn(filterChipLabelStyles(look), of && chipInk(pill))}
       >
         {label}
       </Text>
@@ -87,6 +97,7 @@ function ChipPill(pill: PillProps) {
  *
  *   <FilterChip label="Old rates" count={27} selected={view === "old"} onPress={() => setView("old")} />
  *   <FilterChip kind="filter" label="Lake view" selected={lakeView} onPress={toggleLakeView} />
+ *   <FilterChip kind="filter" of="sangeet" label="Sangeet" selected={hasSangeet} onPress={toggle} />
  */
 export const FilterChip: ForwardRefExoticComponent<
   FilterChipProps & RefAttributes<ComponentRef<typeof Pressable>>
@@ -94,6 +105,7 @@ export const FilterChip: ForwardRefExoticComponent<
   {
     label,
     kind = "view",
+    of,
     selected = false,
     icon,
     count,
@@ -119,7 +131,7 @@ export const FilterChip: ForwardRefExoticComponent<
       testID={testID}
       {...rest}
     >
-      <ChipPill {...{ label, count, kind, icon, selected, disabled, testID }} />
+      <ChipPill {...{ label, count, kind, of, icon, selected, disabled, testID }} />
     </Pressable>
   );
 });

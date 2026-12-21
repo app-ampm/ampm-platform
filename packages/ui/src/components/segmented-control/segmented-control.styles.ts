@@ -6,6 +6,8 @@ const TRACK_FRAME = "rounded-full bg-track";
 const TRACK_LAYOUT = "flex flex-row gap-1 p-1";
 /** Tabs have no track: each is a pill of its own on the page or the card, 8 apart. */
 const TABS_LAYOUT = "flex flex-row gap-2";
+/** An area's pages: only the page you are on has a fill, so the pills stand 2 apart. */
+const NAV_LAYOUT = "flex flex-row gap-0.5";
 
 /**
  * The pill track: a night card on night, pearl shade on paper, 4 inside, segments 4 apart. It hugs its
@@ -19,7 +21,7 @@ const TABS_LAYOUT = "flex flex-row gap-2";
  */
 export const segmentedTrackStyles = variants("", {
   variants: {
-    variant: { pill: [TRACK_FRAME, TRACK_LAYOUT], tabs: TABS_LAYOUT },
+    variant: { pill: [TRACK_FRAME, TRACK_LAYOUT], tabs: TABS_LAYOUT, nav: NAV_LAYOUT },
     fullWidth: { true: "self-stretch", false: "self-start" },
   },
   defaultVariants: { variant: "pill", fullWidth: false },
@@ -28,7 +30,7 @@ export const segmentedTrackStyles = variants("", {
 /** The scrollable strip (the hotel page tabs): the track spans the width, segments scroll inside. */
 export const segmentedScrollStyles = variants("grow-0 self-stretch overflow-hidden", {
   variants: {
-    variant: { pill: TRACK_FRAME, tabs: "" },
+    variant: { pill: TRACK_FRAME, tabs: "", nav: "" },
   },
   defaultVariants: { variant: "pill" },
 });
@@ -41,7 +43,7 @@ export const segmentedScrollStyles = variants("grow-0 self-stretch overflow-hidd
 export const segmentedScrollContentStyles = variants("flex flex-row", {
   variants: {
     size: { sm: "px-1 py-1.5", md: "p-1" },
-    variant: { pill: "", tabs: "px-0" },
+    variant: { pill: "", tabs: "px-0", nav: "px-0" },
   },
   defaultVariants: { size: "md", variant: "pill" },
 });
@@ -52,7 +54,7 @@ export const segmentedScrollContentStyles = variants("flex flex-row", {
  */
 export const segmentedRowStyles = variants("relative flex grow flex-row", {
   variants: {
-    variant: { pill: "gap-1", tabs: "gap-2" },
+    variant: { pill: "gap-1", tabs: "gap-2", nav: "gap-0.5" },
   },
   defaultVariants: { variant: "pill" },
 });
@@ -63,7 +65,7 @@ export const segmentedRowStyles = variants("relative flex grow flex-row", {
  */
 export const segmentIndicatorStyles = variants("absolute inset-y-0 left-0 rounded-full", {
   variants: {
-    variant: { pill: "bg-track-active", tabs: "bg-primary" },
+    variant: { pill: "bg-track-active", tabs: "bg-primary", nav: "bg-primary" },
   },
   defaultVariants: { variant: "pill" },
 });
@@ -84,7 +86,7 @@ export const segmentStyles = variants(
   {
     variants: {
       size: { sm: "min-h-9 px-3 py-1", md: "min-h-touch px-4 py-2 md:px-5" },
-      variant: { pill: "", tabs: "" },
+      variant: { pill: "", tabs: "", nav: "" },
       selected: { true: "", false: "" },
       indicator: { true: "", false: "" },
       disabled: { true: "web:cursor-not-allowed", false: "web:cursor-pointer" },
@@ -93,7 +95,10 @@ export const segmentStyles = variants(
     },
     compoundVariants: [
       { variant: "pill", selected: true, indicator: false, className: "bg-track-active" },
-      { variant: "tabs", selected: true, indicator: false, className: "bg-primary" },
+      { variant: ["tabs", "nav"], selected: true, indicator: false, className: "bg-primary" },
+      { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
+      // Sharing a phone's width, the words need the room more than the ends do.
+      { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-5" },
       { variant: "tabs", selected: false, className: "bg-track" },
       {
         selected: false,
@@ -141,11 +146,11 @@ export const segmentLabelStyles = variants(
     variants: {
       size: { sm: "text-sm lg:text-sm", md: "text-md md:text-base lg:text-base" },
       state: { selected: "", default: "text-primary", disabled: "text-muted" },
-      variant: { pill: "", tabs: "" },
+      variant: { pill: "", tabs: "", nav: "" },
     },
     compoundVariants: [
       { variant: "pill", state: "selected", className: "text-track-active-ink" },
-      { variant: "tabs", state: "selected", className: "text-surface" },
+      { variant: ["tabs", "nav"], state: "selected", className: "text-surface" },
     ],
     defaultVariants: { size: "md", state: "default", variant: "pill" },
   },
@@ -153,6 +158,6 @@ export const segmentLabelStyles = variants(
 
 export type SegmentStyleProps = VariantProps<typeof segmentStyles>;
 export type SegmentedControlSize = NonNullable<SegmentStyleProps["size"]>;
-/** `pill` (default) on a shared track, `tabs` as separate pills over a record's sections. */
+/** `pill` (default) on a shared track, `tabs` as separate pills over a record's sections, `nav` over an area's pages. */
 export type SegmentedControlVariant = NonNullable<SegmentStyleProps["variant"]>;
 export type SegmentLabelState = NonNullable<VariantProps<typeof segmentLabelStyles>["state"]>;

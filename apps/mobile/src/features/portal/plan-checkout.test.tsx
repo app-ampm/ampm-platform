@@ -80,7 +80,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     open.mockResolvedValueOnce(SIGNED);
     await renderCheckout(verified);
     await fireEvent.press(await screen.findByRole("button", PAY));
-    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(1);
   });
 
@@ -91,7 +91,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     const resume = await screen.findByRole("button", RESUME);
     expect(screen.queryByText("The payment did not go through")).toBeNull();
     await fireEvent.press(resume);
-    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(2);
   });
 
@@ -111,7 +111,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
       return Promise.reject(CANCELLED);
     });
     await fireEvent.press(await screen.findByRole("button", PAY));
-    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
   });
 
   it("opens the plan when only the reply to the confirmation is lost", async () => {
@@ -121,6 +121,6 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
       return failure("internal", 500);
     });
     await fireEvent.press(await screen.findByRole("button", PAY));
-    await waitFor(() => expect(screen.getByText("Find your venue")).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText("Where will it happen?")).toBeOnTheScreen());
   });
 });

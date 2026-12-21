@@ -4,12 +4,11 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { defineStories } from "../../stories/define";
 import { Button } from "../button";
-import { Card } from "../card";
 import { Input } from "../input";
 import { Link } from "../link";
 import { Stack } from "../layout";
-import { ScreenHeader } from "../screen-header";
-import { Text } from "../text";
+import { OtpInput } from "../otp-input";
+import { Stepper } from "../stepper";
 import { SignInLayout } from "./sign-in-layout";
 import { useSignInLayoutMode } from "./use-sign-in-layout-mode";
 
@@ -21,43 +20,43 @@ const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 function Frame({ children }: { readonly children: ReactNode }) {
   return (
     <SafeAreaInsetsContext.Provider value={NO_INSETS}>
-      <View className="h-96 overflow-hidden rounded-2xl border border-primary/16">{children}</View>
+      <View className="h-96 overflow-hidden rounded-2xl">{children}</View>
     </SafeAreaInsetsContext.Provider>
-  );
-}
-
-function Hero({ subtitle }: { readonly subtitle: string }) {
-  const mode = useSignInLayoutMode();
-  return (
-    <ScreenHeader
-      size={mode === "split" ? "hero" : "title"}
-      title="Welcome"
-      emphasis="back."
-      subtitle={subtitle}
-    />
   );
 }
 
 function MobileForm() {
   return (
-    <Stack gap={4}>
-      <Input label="Mobile number" value="" onChangeText={noop} placeholder="98765 43210" />
+    <Stack gap={5}>
+      <Input
+        label="Mobile"
+        size="lg"
+        prefix="+91"
+        value=""
+        onChangeText={noop}
+        placeholder="98765 43210"
+      />
       <Button fullWidth size="lg" onPress={noop}>
-        Send code
+        Text me a code
       </Button>
     </Stack>
   );
 }
 
-/** The quieter block after the card: a night card on a phone, a flat row once it sits under the card. */
-function HelpBlock() {
+function CodeForm() {
   const mode = useSignInLayoutMode();
   return (
-    <Card tone={mode === "phone" ? "night" : "flat"} padding="sm">
-      <Link href="/gallery" variant="nav" accessibilityLabel="Need help? Contact AMPM">
-        Need help? Contact AMPM
-      </Link>
-    </Card>
+    <Stack gap={5}>
+      <OtpInput
+        hideLabel
+        look={mode === "phone" ? "boxes" : "field"}
+        value="482"
+        onChangeText={noop}
+      />
+      <Button fullWidth size="lg" disabled>
+        Continue
+      </Button>
+    </Stack>
   );
 }
 
@@ -65,29 +64,46 @@ export const stories = defineStories({
   title: "SignInLayout",
   stories: [
     {
-      name: "Client sign-in (D1 split from 1024, one card from 768, P1 on a phone)",
+      name: "A client: the lake beside the form, the peacock over a paper sheet on a phone",
       render: () => (
         <Frame>
           <SignInLayout
-            brand={<Text variant="wordmark">AMPM</Text>}
-            hero={<Hero subtitle="Sign in with the mobile number AMPM has on file." />}
-            cardTitle="Enter your code"
-            card={<MobileForm />}
-            aside={<HelpBlock />}
-            footer="No sign-up · AMPM invites every client"
-          />
+            audience="client"
+            title="Welcome back"
+            subtitle="Type the mobile number AMPM has for you. We’ll text you a code."
+            aside={
+              <Link href="/gallery" variant="standalone">
+                Can’t sign in?
+              </Link>
+            }
+          >
+            <MobileForm />
+          </SignInLayout>
         </Frame>
       ),
     },
     {
-      name: "Form only: no card title, nothing after the card",
+      name: "The team: the palace at night beside the form, the fort over a night sheet on a phone",
       render: () => (
         <Frame>
           <SignInLayout
-            brand={<Text variant="wordmark">AMPM</Text>}
-            hero={<Hero subtitle="Sign in with your work email and password." />}
-            card={<MobileForm />}
-          />
+            audience="team"
+            title="Add AMPM to your phone"
+            subtitle="Scan this with an authenticator app, then type the six numbers it shows."
+            steps={
+              <Stepper
+                orientation="inline"
+                current={1}
+                steps={[
+                  { key: "password", label: "Password" },
+                  { key: "phone", label: "Phone" },
+                  { key: "codes", label: "Spare codes" },
+                ]}
+              />
+            }
+          >
+            <CodeForm />
+          </SignInLayout>
         </Frame>
       ),
     },

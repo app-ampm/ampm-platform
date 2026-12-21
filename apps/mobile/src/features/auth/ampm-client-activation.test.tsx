@@ -43,7 +43,7 @@ async function openInvitation(api: ReturnType<typeof authFetch>) {
 /** Opens the client invitation and asks for the code; resolves once the code step shows. */
 async function sendActivationCode(api: ReturnType<typeof authFetch>) {
   await openInvitation(api);
-  await fireEvent.press(await screen.findByRole("button", { name: "Send my code" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Text me a code" }));
 }
 
 beforeEach(() => jest.clearAllMocks());
@@ -52,22 +52,20 @@ describe("activating a client invitation (D-147)", () => {
   it("greets the client, sends the code to the mobile on file, and activates with it", async () => {
     const api = activationApi();
     await openInvitation(api);
-    expect(await screen.findByText("Welcome, Cara.")).toBeOnTheScreen();
+    expect(await screen.findByText("Welcome, Cara")).toBeOnTheScreen();
     expect(
       screen.getByText(
-        "You've been invited to AMPM. Confirm your mobile with a one-time code, and you're in.",
+        "Your account is ready. We’ll text a code to the mobile number AMPM has for you, and you’re in.",
       ),
     ).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Send my code" }));
-    const sentTo = await screen.findByText("We sent a 6-digit code to +91 ••••• •3210");
-    expect(sentTo.props.accessibilityLabel).toBe(
-      "We sent a 6-digit code to your mobile number ending in 3210",
-    );
+    await fireEvent.press(screen.getByRole("button", { name: "Text me a code" }));
+    const sentTo = await screen.findByText("+91 ••••• •3210");
+    expect(sentTo.props.accessibilityLabel).toBe("Code sent to your mobile number ending in 3210");
     expect(api.calls[1]).toEqual({ path: "/auth/activation/client/code", body: { token: TOKEN } });
     // The number is the one on file: there is nothing to change.
-    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Verify and activate" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Change the number" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Open my account" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Use this code" }));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
@@ -76,7 +74,7 @@ describe("activating a client invitation (D-147)", () => {
       body: { token: TOKEN, code: "482917" },
     });
     expect(mockSetAccessToken).toHaveBeenCalledWith("client-token");
-    // A client saves no recovery codes: the session starts at once.
+    // A client saves no spare codes: the session starts at once.
     expect(screen.queryByText("I’ve saved them")).toBeNull();
   });
 
@@ -86,7 +84,7 @@ describe("activating a client invitation (D-147)", () => {
     });
     await sendActivationCode(api);
     expect(await screen.findByText(SIGN_IN_ERRORS.noMobileOnFile)).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Send my code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Text me a code" })).toBeNull();
   });
 
   it("says so when another client account already has the mobile, with no code left to ask for", async () => {
@@ -95,7 +93,7 @@ describe("activating a client invitation (D-147)", () => {
     });
     await sendActivationCode(api);
     expect(await screen.findByText(SIGN_IN_ERRORS.mobileInUse)).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Send my code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Text me a code" })).toBeNull();
   });
 
   it("says why a code could not be sent yet, under the button, and lets the client try again", async () => {
@@ -105,7 +103,7 @@ describe("activating a client invitation (D-147)", () => {
     });
     await sendActivationCode(api);
     expect(await screen.findByText(SIGN_IN_ERRORS.clientCodeTooSoon)).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Send my code" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Text me a code" })).toBeEnabled();
   });
 
   it("shows a wrong code under the boxes and starts no session", async () => {
@@ -136,15 +134,11 @@ describe("activating a staff invitation", () => {
     const api = authFetch({ "/auth/activation/preview": () => ok(STAFF_INVITE) });
     await openInvitation(api);
     expect(
-      await screen.findByText("Welcome, Sana. Choose a password for sana@ampm.example."),
+      await screen.findByText(/Welcome, Sana. This one is for sana@ampm.example/),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        "You've been invited to AMPM. Set your password and authenticator, and you're in.",
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Choose a password" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Continue" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Send my code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Text me a code" })).toBeNull();
     expect(api.calls.map((call) => call.path)).toEqual(["/auth/activation/preview"]);
   });
 });

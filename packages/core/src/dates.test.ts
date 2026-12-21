@@ -4,7 +4,9 @@ import {
   clockTime,
   formatDay,
   formatDayRange,
+  formatShortDayRange,
   formatMoment,
+  formatShortDay,
   relativeDay,
   type DateFormatOptions,
 } from "./dates";
@@ -152,5 +154,38 @@ describe("clockTime and relativeDay", () => {
     expect(relativeDay(new Date(2027, 1, 12, 8, 0).toISOString(), now)).toBe("Today");
     expect(relativeDay(new Date(2027, 1, 11, 23, 0).toISOString(), now)).toBe("Yesterday");
     expect(relativeDay("2027-02-01", now)).toBe("1 Feb 2027");
+  });
+});
+
+describe("formatShortDay", () => {
+  it("leaves the year out in the year it is read in and in the months ahead", () => {
+    const now = new Date(2026, 10, 6, 12, 0);
+    expect(formatShortDay("2026-12-05", now)).toBe("5 Dec");
+    expect(formatShortDay("2026-02-05", now)).toBe("5 Feb");
+    expect(formatShortDay("2027-01-05", now)).toBe("5 Jan");
+    expect(formatShortDay("not a day", now)).toBe("not a day");
+  });
+});
+
+describe("formatShortDay further off", () => {
+  it("keeps the year of a day a year ahead or in an earlier year", () => {
+    const now = new Date(2026, 10, 6, 12, 0);
+    expect(formatShortDay("2027-11-05", now)).toBe("5 Nov 2027");
+    expect(formatShortDay("2025-12-05", now)).toBe("5 Dec 2025");
+  });
+});
+
+describe("formatShortDayRange", () => {
+  const now = new Date(2026, 11, 21, 12, 0);
+
+  it("leaves the year out of a span less than a year ahead", () => {
+    expect(formatShortDayRange("2027-02-12", "2027-02-14", now)).toBe("12–14 Feb");
+    expect(formatShortDayRange("2027-02-28", "2027-03-02", now)).toBe("28 Feb – 2 Mar");
+  });
+
+  it("keeps the year of a later, a past or a two-year span", () => {
+    expect(formatShortDayRange("2027-12-12", "2027-12-14", now)).toBe("12–14 Dec 2027");
+    expect(formatShortDayRange("2026-02-12", "2026-02-14", now)).toBe("12–14 Feb 2026");
+    expect(formatShortDayRange("2026-12-30", "2027-01-02", now)).toBe("30 Dec 2026 – 2 Jan 2027");
   });
 });

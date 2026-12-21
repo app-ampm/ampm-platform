@@ -18,15 +18,13 @@ jest.mock("expo-router", () => ({
   Link: (props: RouterLinkProps) => mockRouterLink(props),
 }));
 
-const hasIcon = () => JSON.stringify(screen.toJSON()).includes("RNSVGSvgView");
-
 describe("Link", () => {
   it("reads as a link and navigates inside the app", async () => {
     await renderWithProviders(<Link href="/hotels">All hotels</Link>);
     expect(screen.getByRole("link", { name: "All hotels" })).toBeOnTheScreen();
   });
 
-  it("opens external URLs in the browser and marks them with an icon", async () => {
+  it("opens external URLs in the browser and says so", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await renderWithProviders(
       <Link href="https://example.com" external variant="standalone">
@@ -35,23 +33,22 @@ describe("Link", () => {
     );
     await fireEvent.press(screen.getByRole("link", { name: "Website" }));
     expect(openURL).toHaveBeenCalledWith("https://example.com");
-    expect(hasIcon()).toBe(true);
+    expect(screen.getByRole("link", { name: "Website" }).props.accessibilityHint).toBe(
+      "Opens in your browser",
+    );
     openURL.mockRestore();
   });
 
-  it("sets a standalone link in bold in the accent on a 44px target, without adding an arrow", async () => {
+  it("sets a standalone link in bold in the accent, underlined, on a 44px target", async () => {
     await renderWithProviders(
       <Link href="/sign-in" variant="standalone">
-        Sign in →
+        Sign in
       </Link>,
     );
-    const label = screen.getByText("Sign in →");
+    const label = screen.getByText("Sign in");
     expect(label.props.className).toContain("text-accent");
     expect(label.props.className).toContain("font-sans-bold");
-    expect(screen.getByRole("link", { name: "Sign in →" }).props.className).toContain(
-      "min-h-touch",
-    );
-    expect(hasIcon()).toBe(false);
+    expect(screen.getByRole("link", { name: "Sign in" }).props.className).toContain("min-h-touch");
   });
 
   it("underlines inline links so colour is never the only cue", async () => {

@@ -71,6 +71,39 @@ describe("Stepper", () => {
     expect(marker.props.className).toContain("bg-brand");
   });
 
+  it("numbers the steps over a form, a tick in place of the number once a step is done", async () => {
+    await renderWithProviders(
+      <Stepper steps={ENQUIRY.slice(0, 3)} current={1} orientation="inline" testID="setup" />,
+    );
+    expect(screen.getByLabelText("Submitted, done")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Checking, current step")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Available, not started")).toBeOnTheScreen();
+    expect(screen.queryByText("1")).toBeNull();
+    expect(screen.getByText("2")).toBeOnTheScreen();
+    expect(screen.getByText("3")).toBeOnTheScreen();
+    // They wrap on a narrow phone instead of squeezing their names.
+    expect(stepperStyles({ orientation: "inline" })).toContain("flex-wrap");
+  });
+
+  it("draws a record's progress as bars, each still read as its label and state", async () => {
+    await renderWithProviders(
+      <Stepper steps={ENQUIRY} current={2} orientation="bars" testID="card" />,
+    );
+    expect(screen.getByLabelText("Checking, done")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Available, current step")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Your decision, not started")).toBeOnTheScreen();
+    expect(screen.getByTestId("card-step-available")).toBeOnTheScreen();
+  });
+
+  it("leaves out the names under the bars when asked, and still reads them", async () => {
+    await renderWithProviders(
+      <Stepper steps={ENQUIRY} current={2} orientation="bars" hasLabels={false} />,
+    );
+    expect(screen.getByLabelText("Available, current step")).toBeOnTheScreen();
+    // Kept for a browser's screen readers only: never drawn, on either platform.
+    expect(screen.getByText("Available").props.className).toMatch(/native:hidden.*web:sr-only/);
+  });
+
   it("maps states and orientations to the token classes", () => {
     expect(stepMarkerStyles({ state: "done" })).toContain("bg-highlight");
     expect(stepMarkerStyles({ state: "current" })).toContain("bg-brand");

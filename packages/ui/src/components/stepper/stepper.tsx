@@ -3,7 +3,7 @@ import { View, type ViewProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
-import { HorizontalStep, VerticalStep, type StepView } from "./stepper-step";
+import { BarStep, HorizontalStep, InlineStep, VerticalStep, type StepView } from "./stepper-step";
 import {
   stepperStyles,
   type StepConnectorState,
@@ -40,9 +40,14 @@ export interface StepperProps extends Omit<ViewProps, "children"> {
    * more) means every step is done; -1 means none has started.
    */
   readonly current: number;
-  /** `horizontal` (the default) for a status strip, `vertical` for a timeline with details and content. */
+  /**
+   * `horizontal` (the default) for a status strip, `vertical` for a timeline with details and content,
+   * `inline` for the numbered steps over a form, `bars` for a record's progress on its card in a list.
+   */
   readonly orientation?: StepperOrientation | undefined;
   readonly stateLabels?: Partial<StepperStateLabels> | undefined;
+  /** `bars` only: false when there are too many steps to name under each; the names are still read. */
+  readonly hasLabels?: boolean | undefined;
   readonly className?: string;
 }
 
@@ -68,7 +73,7 @@ function stepViews(
   steps: ReadonlyArray<StepperStep>,
   current: number,
   words: StepperStateLabels,
-  testID: string | undefined,
+  { testID, isLabelled }: { readonly testID: string | undefined; readonly isLabelled: boolean },
 ): StepView[] {
   const states = stepStates(steps, current);
   return steps.map((step, index) => {
@@ -76,6 +81,7 @@ function stepViews(
     const spoken = [step.label, words[state], step.detail].filter(Boolean).join(", ");
     return {
       key: step.key,
+      number: index + 1,
       label: step.label,
       detail: step.detail,
       content: step.content,
@@ -85,10 +91,18 @@ function stepViews(
       before: index === 0 ? "none" : connector(states[index - 1]),
       after: index === steps.length - 1 ? "none" : connector(state),
       isLast: index === steps.length - 1,
+      isLabelled,
       testID: testID ? `${testID}-step-${step.key}` : undefined,
     };
   });
 }
+
+const STEP = {
+  horizontal: HorizontalStep,
+  vertical: VerticalStep,
+  inline: InlineStep,
+  bars: BarStep,
+} as const;
 
 /**
  * The status stepper of enquiries and requests (submitted → checking → available → proposal shared →
@@ -107,19 +121,22 @@ function stepViews(
  *     ]}
  *   />
  *   <Stepper orientation="vertical" current={1} steps={milestones} />
+ *   <Stepper orientation="bars" current={2} steps={enquirySteps} />
+ *   <Stepper orientation="inline" current={1} steps={[{ key: "password", label: "Password" }, …]} />
  */
 export function Stepper({
   steps,
   current,
   orientation = "horizontal",
   stateLabels,
+  hasLabels = true,
   className,
   testID,
   ...rest
 }: StepperProps) {
   const words: StepperStateLabels = { ...uiCopy.stepper, ...stateLabels };
-  const views = stepViews(steps, current, words, testID);
-  const Step = orientation === "horizontal" ? HorizontalStep : VerticalStep;
+  const views = stepViews(steps, current, words, { testID, isLabelled: hasLabels });
+  const Step = STEP[orientation];
   return (
     <View
       accessibilityRole="list"

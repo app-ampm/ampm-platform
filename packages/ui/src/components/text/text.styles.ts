@@ -47,6 +47,9 @@ export const textStyles = variants("", {
       onBrand: "text-brand-ink",
       onHighlight: "text-highlight-ink",
       onHighlightDeep: "text-highlight-deep-ink",
+      // On a form field, which is cream whatever it stands on.
+      onField: "text-field-ink",
+      onFieldMuted: "text-field-muted",
       // Status words outside a chip: the word carries the meaning.
       success: "text-primary",
       warning: "text-alert",

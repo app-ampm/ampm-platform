@@ -1,26 +1,40 @@
-import { Button, Callout, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
+import { Button, Callout, Input, SegmentedControl, Stack } from "@ampm/ui";
 
 import { ClientCodeStep, displayMobile } from "./client-code-step";
 import { MobileNumberField } from "./mobile-number-field";
-import { useClientAccess, type ClientAccess, type ClientAccessMode } from "./use-client-access";
+import type { ClientAccess, ClientAccessMode } from "./use-client-access";
 
 const ACCESS_TABS = [
   { value: "sign-in", label: "Sign in" },
   { value: "sign-up", label: "Sign up" },
 ] as const;
 
-const ACCESS_COPY: Record<ClientAccessMode, { title: string; lead: string; action: string }> = {
+const ACCESS_COPY: Record<ClientAccessMode, { title: string; subtitle: string; action: string }> = {
   "sign-in": {
-    title: "Sign in with your mobile",
-    lead: "Use the number AMPM has on file. Your one-time code appears on screen, as the demo sends no SMS.",
-    action: "Send code",
+    title: "Welcome back",
+    subtitle:
+      "Type the mobile number AMPM has for you. Your code appears on screen: the demo sends no SMS.",
+    action: "Get a code",
   },
   "sign-up": {
-    title: "Create a client account",
-    lead: "Your name, then your mobile. Your sign-in code appears right here.",
+    title: "Join AMPM",
+    subtitle: "Your name, then your mobile. Your code appears right here.",
     action: "Sign up",
   },
 };
+
+/** The page's title and the line under it: the tab's, then what the code step asks for. */
+export function accessHeading(access: ClientAccess): { title: string; subtitle: string } {
+  const { title, subtitle } = ACCESS_COPY[access.mode];
+  if (!access.sent) return { title, subtitle };
+  const isNew = access.mode === "sign-up";
+  return {
+    title,
+    subtitle: isNew
+      ? `Account created for ${access.name.trim()}. Enter the code below.`
+      : "Enter the code below.",
+  };
+}
 
 const SWITCH_LABEL: Record<ClientAccessMode, string> = {
   "sign-in": "Sign in instead",
@@ -45,20 +59,6 @@ function SwitchPrompt({ access }: { readonly access: ClientAccess }) {
   );
 }
 
-/** The tab's title over a line saying what happens next. */
-function AccessHeading({ mode }: { readonly mode: ClientAccessMode }) {
-  return (
-    <Stack gap={1}>
-      <Text variant="heading" accessibilityRole="header">
-        {ACCESS_COPY[mode].title}
-      </Text>
-      <Text variant="bodySmall" tone="muted">
-        {ACCESS_COPY[mode].lead}
-      </Text>
-    </Stack>
-  );
-}
-
 /** The mobile; errors without a way out sit under it, the others in the switch prompt. */
 function MobileField({ access }: { readonly access: ClientAccess }) {
   return (
@@ -75,10 +75,10 @@ function MobileField({ access }: { readonly access: ClientAccess }) {
 function AccessForm({ access }: { readonly access: ClientAccess }) {
   return (
     <Stack gap={4}>
-      <AccessHeading mode={access.mode} />
       {access.mode === "sign-up" ? (
         <Input
           label="Full name"
+          size="lg"
           value={access.name}
           onChangeText={access.setName}
           placeholder="e.g. Aditi Sharma"
@@ -103,23 +103,20 @@ function AccessForm({ access }: { readonly access: ClientAccess }) {
 }
 
 /**
- * The client card (demo only): a Sign in / Sign up switch over the tab's form, then the code step with
+ * The client's form (demo only): a Sign in / Sign up switch over the tab's form, then the code step with
  * the one-time code on screen. Sign in takes a mobile AMPM has on file; sign up takes a name, then a
  * mobile, and creates the client. Both run on the dev-only `/auth/dev-login` rails (refused outside a
  * local, non-production config); production clients sign in with AMPM's own mobile code
- * (`ClientSignInCard`, D-147), where no one signs up. The screen holds the state (`useClientAccess`)
- * so the headline can follow the tab.
+ * (`ClientSignInForm`, D-147), where no one signs up. The screen holds the state (`useClientAccess`)
+ * so the page's title can follow the tab (`accessHeading`).
  */
-export function ClientAccessCard({ access }: { readonly access: ClientAccess }) {
+export function ClientAccessForm({ access }: { readonly access: ClientAccess }) {
   if (access.sent) {
     return (
       <ClientCodeStep
         step={access}
         sent={access.sent}
         delivery="screen"
-        eyebrow={
-          access.mode === "sign-up" ? `Account created for ${access.name.trim()}` : "Signing in"
-        }
         destination={displayMobile(access.phone)}
       />
     );
@@ -139,9 +136,4 @@ export function ClientAccessCard({ access }: { readonly access: ClientAccess }) 
       <AccessForm access={access} />
     </Stack>
   );
-}
-
-/** The client card holding its own state, for a screen whose headline does not follow the tab. */
-export function MobileOtpSignIn() {
-  return <ClientAccessCard access={useClientAccess()} />;
 }

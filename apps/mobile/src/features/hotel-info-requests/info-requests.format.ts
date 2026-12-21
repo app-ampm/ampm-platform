@@ -2,6 +2,7 @@ import {
   formatDay,
   formatMoment,
   isLiveHotelInfoRequestStatus,
+  listInWords,
   type HotelDuplicateHint,
   type HotelDuplicateHintReason,
   type HotelFormMode,
@@ -235,12 +236,6 @@ const FIELD_NAME: Record<string, string> = {
   fullName: "name",
   designation: "designation",
 };
-
-/** "a", "a and b", "a, b and c". */
-function listInWords(items: readonly string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
-}
 
 function textOf(detail: HotelInfoRequestEventView["detail"], key: string): string | null {
   const value = detail?.[key];

@@ -3,13 +3,14 @@ import { Text } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiProvider, CHAT_QUERY_KEY, ME_QUERY_KEY } from "@ampm/api-client";
-import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
+import type { MeResponse } from "@ampm/core";
 
 import { setAccessToken } from "@/lib/session";
 
 import { createTestQueryClient, ok, pendingFetch, renderWithApi, TEST_API_BASE } from "../test/api";
 import { act, fireEvent, screen, within } from "../test/render";
 import { AppChrome } from "./app-chrome";
+import { CLIENT, DEMO, SALES } from "./app-chrome.fixtures";
 
 // The chrome reads the path and moves between areas through the router; the window class says
 // whether the window is wide and the rail expanded. Variables named mock* may be read in jest.mock.
@@ -39,36 +40,6 @@ jest.mock("socket.io-client", () => ({ io: () => mockIo() }));
 jest.mock("./use-window-class", () => ({
   useWindowClass: () => mockWindow,
 }));
-
-function me(type: PrincipalType, roles: StaffRoleCode[], name: string): MeResponse {
-  return {
-    principal: {
-      type,
-      userId: "018f0000-0000-7000-8000-00000000cafe",
-      name,
-      email: null,
-      phone: null,
-      status: "active",
-      lastLoginAt: null,
-    },
-    roles,
-    customRoles: [],
-    customCapabilities: [],
-    memberships: [],
-    entitlements: {
-      modules: [],
-      readOnlyModules: [],
-      hotelReach: [],
-      financeReach: [],
-      requestTypes: { wedding: [], account: [] },
-    },
-    isDemo: false,
-  };
-}
-
-const SALES = me("staff", ["SM"], "Sameer Sales");
-const CLIENT = me("client", [], "Rhea Client");
-const DEMO = me("demo", [], "Dev Demo");
 
 /** What the screens under the chrome are told to keep clear of. */
 function InsetsProbe() {

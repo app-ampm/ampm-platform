@@ -38,6 +38,24 @@ describe("FilterChip", () => {
     expect(classes(screen.getByText("Lake view").props.className)).toContain("text-highlight-ink");
   });
 
+  it.each(["mehendi", "haldi", "sangeet", "wedding"] as const)(
+    "turns a chip for %s that function's colour while it is on, an outline while it is off",
+    async (of) => {
+      const pill = () => classes(screen.getByTestId("chip-pill").props.className);
+      const { rerender } = await renderWithProviders(
+        <FilterChip kind="filter" of={of} label="Asked for" testID="chip" />,
+      );
+      expect(pill()).toEqual(expect.arrayContaining(["border-field-line", "bg-transparent"]));
+      await rerender(<FilterChip kind="filter" of={of} label="Asked for" selected testID="chip" />);
+      expect(screen.getByRole("button", { name: "Asked for" })).toBeSelected();
+      expect(pill()).toContain(`bg-function-${of}`);
+      expect(pill()).not.toContain("bg-highlight");
+      expect(classes(screen.getByText("Asked for").props.className)).toContain(
+        `text-function-${of}-ink`,
+      );
+    },
+  );
+
   it("draws a chip that is off on the track colour, with a hover tint", async () => {
     await renderWithProviders(<FilterChip label="Palace" testID="chip" />);
     expect(classes(screen.getByTestId("chip-pill").props.className)).toEqual(

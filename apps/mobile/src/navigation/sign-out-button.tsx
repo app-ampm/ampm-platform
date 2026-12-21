@@ -20,13 +20,7 @@ export function SignOutButton({ className }: SignOutButtonProps) {
   const signOut = useSignOut();
   const { isWide } = useWindowClass();
   return (
-    <Button
-      variant="secondary"
-      icon="log-out"
-      fullWidth={!isWide}
-      onPress={signOut}
-      className={className}
-    >
+    <Button variant="secondary" fullWidth={!isWide} onPress={signOut} className={className}>
       Sign out
     </Button>
   );

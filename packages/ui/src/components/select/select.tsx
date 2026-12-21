@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { uiCopy } from "../../copy";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
+import { ChoiceRow, type ChoiceRowLook } from "../choice-row";
 import { Icon, type IconName } from "../icon";
 import { Input } from "../input";
 import { FieldLabel, FieldMessage, requiredLabel } from "../input/input.parts";
@@ -42,6 +43,11 @@ export interface SelectProps<T extends string> {
   /** The option sheet's title; the field label by default. */
   readonly sheetTitle?: string | undefined;
   readonly leadingIcon?: IconName | undefined;
+  /**
+   * `field` (default): a form's labelled field. `row` and `bar`: a search's choice, as `ChoiceRow` draws
+   * it, with the label over the value and no message.
+   */
+  readonly look?: "field" | ChoiceRowLook | undefined;
   readonly testID?: string | undefined;
   /** Classes for the whole field block (label, trigger, message). */
   readonly className?: string | undefined;
@@ -75,6 +81,7 @@ interface SelectTriggerProps {
 /** The field trigger: the chosen option or the placeholder, with a chevron; shares the Input frame. */
 function SelectTrigger(props: SelectTriggerProps) {
   const { label, required, disabled, hasError, size, open, text, hasValue } = props;
+  const hint = disabled ? "muted" : "onFieldMuted";
   return (
     <Pressable
       ref={props.triggerRef}
@@ -88,17 +95,17 @@ function SelectTrigger(props: SelectTriggerProps) {
       aria-describedby={props.hasMessage ? props.messageId : undefined}
       testID={props.testID}
     >
-      {props.leadingIcon ? <Icon name={props.leadingIcon} tone="muted" /> : null}
+      {props.leadingIcon ? <Icon name={props.leadingIcon} tone={hint} /> : null}
       <Text
         variant="body"
         weight={hasValue ? "semibold" : "medium"}
-        tone={hasValue && !disabled ? "primary" : "muted"}
+        tone={hasValue && !disabled ? "onField" : hint}
         numberOfLines={1}
         className="flex-1"
       >
         {text}
       </Text>
-      <Icon name="chevron-down" tone="muted" />
+      <Icon name="chevron-down" tone={hint} />
     </Pressable>
   );
 }
@@ -207,33 +214,46 @@ function SelectSheet<T extends string>(props: SelectSheetProps<T>) {
   );
 }
 
-/**
- * A single-value select: a labelled field trigger (the chosen option or the placeholder, with a
- * chevron) that opens a sheet of options as a radio group, optionally filtered by a search box. It
- * shares the Input field frame (the focus ring, the alert edge, the dashed disabled edge) and takes its label, help and error exactly like Input, so it drops in beside the other form fields.
- * For a small fixed set shown inline, reach for a segmented control or chips instead. Strings are props.
- *
- *   <Select label="Destination" value={id} options={options} onChange={setId} errorText={error} />
- */
-export function Select<T extends string>(props: SelectProps<T>) {
-  const {
-    label,
-    value,
-    options,
-    onChange,
-    required = false,
-    disabled = false,
-    size = "md",
-  } = props;
+interface SelectPartProps<T extends string> {
+  readonly select: SelectProps<T>;
+  readonly text: string;
+  readonly hasValue: boolean;
+  readonly open: boolean;
+  readonly onOpen: () => void;
+}
+
+/** A search's choice: `ChoiceRow` opening the options. */
+function SelectChoice<T extends string>({ select, text, open, onOpen }: SelectPartProps<T>) {
+  return (
+    <ChoiceRow
+      ref={select.ref}
+      icon={select.leadingIcon ?? "search"}
+      label={select.label}
+      value={text}
+      look={select.look === "bar" ? "bar" : "row"}
+      expanded={open}
+      onPress={onOpen}
+      className={select.className}
+      testID={select.testID}
+    />
+  );
+}
+
+/** A form's field: the label, the trigger in the Input's frame, and the help or error under it. */
+function SelectField<T extends string>({
+  select,
+  text,
+  hasValue,
+  open,
+  onOpen,
+}: SelectPartProps<T>) {
+  const { label, required = false, disabled = false, size = "md", className } = select;
   const labelId = useId();
   const messageId = useId();
-  const [open, setOpen] = useState(false);
-  const message = props.errorText ?? props.helpText;
-  const hasError = Boolean(props.errorText);
-  const selected = options.find((option) => option.value === value) ?? null;
-  const triggerText = selected ? selected.label : (props.placeholder ?? uiCopy.select.placeholder);
+  const message = select.errorText ?? select.helpText;
+  const hasError = Boolean(select.errorText);
   return (
-    <View className={cn("gap-2", props.className)}>
+    <>
       <FieldLabel id={labelId} label={label} required={required} disabled={disabled} />
       <SelectTrigger
         label={label}
@@ -242,31 +262,61 @@ export function Select<T extends string>(props: SelectProps<T>) {
         hasError={hasError}
         size={size}
         open={open}
-        text={triggerText}
-        hasValue={Boolean(selected)}
-        leadingIcon={props.leadingIcon}
+        text={text}
+        hasValue={hasValue}
+        leadingIcon={select.leadingIcon}
         messageId={messageId}
         hasMessage={Boolean(message)}
-        testID={props.testID}
-        onPress={() => setOpen(true)}
-        triggerRef={props.ref}
+        testID={select.testID}
+        onPress={onOpen}
+        triggerRef={select.ref}
       />
       <FieldMessage
         id={messageId}
         text={message}
         isError={hasError}
-        isHidden={isHiddenFromVoiceOver({ className: props.className })}
+        isHidden={isHiddenFromVoiceOver({ className })}
       />
+    </>
+  );
+}
+
+/**
+ * A single-value select: a labelled field trigger (the chosen option or the placeholder, with a
+ * chevron) that opens a sheet of options as a radio group, optionally filtered by a search box. It
+ * shares the Input field frame (the focus ring, the alert edge, the dashed disabled edge) and takes its
+ * label, help and error exactly like Input, so it drops in beside the other form fields. In a search card
+ * or bar it takes `look="row"` or `look="bar"` instead (`ChoiceRow`). For a small fixed set shown inline,
+ * reach for a segmented control or chips instead. Strings are props.
+ *
+ *   <Select label="Destination" value={id} options={options} onChange={setId} errorText={error} />
+ *   <Select look="row" label="Place" leadingIcon="map-pin" value={id} options={places} onChange={setId} />
+ */
+export function Select<T extends string>(props: SelectProps<T>) {
+  const { label, value, options, look = "field" } = props;
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.value === value) ?? null;
+  const part = {
+    select: props,
+    text: selected ? selected.label : (props.placeholder ?? uiCopy.select.placeholder),
+    hasValue: selected !== null,
+    open,
+    onOpen: () => setOpen(true),
+  };
+  const choose = (next: T): void => {
+    props.onChange(next);
+    setOpen(false);
+  };
+  return (
+    <View className={look === "bar" ? "flex-1" : cn("gap-2", look === "field" && props.className)}>
+      {look === "field" ? <SelectField {...part} /> : <SelectChoice {...part} />}
       <SelectSheet
         open={open}
         onClose={() => setOpen(false)}
         title={props.sheetTitle ?? label}
         options={options}
         value={value}
-        onChoose={(next) => {
-          onChange(next);
-          setOpen(false);
-        }}
+        onChoose={choose}
         searchable={props.searchable ?? false}
         searchLabel={props.searchLabel ?? uiCopy.select.search}
         searchPlaceholder={props.searchPlaceholder ?? uiCopy.select.search}

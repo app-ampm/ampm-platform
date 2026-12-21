@@ -3,7 +3,7 @@ import { Text, type View } from "react-native";
 
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { StatusChip } from "../status-chip";
-import { ListItem } from "./list-item";
+import { ListItem, type ListItemProps } from "./list-item";
 import { listItemStyles } from "./list-item.styles";
 
 describe("ListItem", () => {
@@ -57,6 +57,19 @@ describe("ListItem", () => {
     expect(screen.getByText("thumb", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText("Submitted")).toBeOnTheScreen();
     expect(screen.getByTestId("row-chevron", { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it("gives a sentence two lines and sets a time beside its first", async () => {
+    const row = (props: Pick<ListItemProps, "titleLines" | "trailingAlign">) => (
+      <ListItem title="Your enquiry moved" trailing={<Text>07:05</Text>} {...props} />
+    );
+    const { rerender } = await renderWithProviders(row({}));
+    const trailing = () => String(screen.getByText("07:05").parent?.props.className);
+    expect(screen.getByText("Your enquiry moved").props.numberOfLines).toBe(1);
+    expect(trailing()).not.toContain("self-start");
+    await rerender(row({ titleLines: 2, trailingAlign: "start" }));
+    expect(screen.getByText("Your enquiry moved").props.numberOfLines).toBe(2);
+    expect(trailing()).toContain("self-start");
   });
 
   it("puts a footer under the text, inside the text block", async () => {

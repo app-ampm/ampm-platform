@@ -103,6 +103,28 @@ export function formatDay(iso: string, options: DateFormatOptions = {}): string 
   return day ? fullDay(day) : iso;
 }
 
+/** How many months after `now` a day falls; negative once its month is past. */
+const monthsAhead = (day: CalendarDay, now: Date): number =>
+  (day.year - now.getFullYear()) * 12 + day.month - 1 - now.getMonth();
+
+/** Whether a day is still to come and less than a year away, so that it needs no year to be clear. */
+function isNearAhead(day: CalendarDay, now: Date): boolean {
+  const months = monthsAhead(day, now);
+  return months >= 0 && months < 12;
+}
+
+/**
+ * A day near enough to need no year: "5 Dec" in the year of `now` or in the months ahead, "5 Dec 2025" or
+ * "5 Dec 2028" further off. For a chip or a line beside a countdown; a record's own date is `formatDay`.
+ *
+ *   formatShortDay(plan.endsAt, new Date()) // "5 Dec"
+ */
+export function formatShortDay(iso: string, now: Date, options: DateFormatOptions = {}): string {
+  const day = calendarDay(iso, options.day ?? "local");
+  if (!day) return iso;
+  return day.year === now.getFullYear() || isNearAhead(day, now) ? dayAndMonth(day) : fullDay(day);
+}
+
 const twoDigits = (value: number): string => String(value).padStart(2, "0");
 
 /**
@@ -167,4 +189,23 @@ export function formatDayRange(
   if (from.month !== to.month) return `${dayAndMonth(from)} – ${fullDay(to)}`;
   if (from.day !== to.day) return `${from.day}–${fullDay(to)}`;
   return fullDay(to);
+}
+
+/**
+ * The same span without its year when it is still to come and less than a year away: "12–14 Feb". For a
+ * button or a line about the wedding ahead; a record keeps its year (`formatDayRange`).
+ *
+ *   formatShortDayRange("2027-02-12", "2027-02-14", new Date()) // "12–14 Feb"
+ */
+export function formatShortDayRange(
+  fromIso: string,
+  toIso: string,
+  now: Date,
+  options: DateFormatOptions = {},
+): string {
+  const text = formatDayRange(fromIso, toIso, options);
+  const from = calendarDay(fromIso, options.day ?? "local");
+  const to = calendarDay(toIso, options.day ?? "local");
+  if (!from || !to || from.year !== to.year) return text;
+  return isNearAhead(to, now) ? text.replace(` ${to.year}`, "") : text;
 }

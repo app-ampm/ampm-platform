@@ -1,10 +1,7 @@
-/*
- * The Overview's external-link helpers (B13 / B14 / CP-05): hotelMapUrl and hotelStreetViewUrl (the link-outs),
- * externalHttpUrl (the http(s) scheme guard for the hotel website), and the hotelSections predicate they
- * drive. Split out of hotels.format.test.ts to keep each test file under the 300-line cap (code.md).
- */
-import { externalHttpUrl, hotelMapUrl, hotelSections, hotelStreetViewUrl } from "./hotels.format";
-import { detailFixture, hotelFixture } from "./hotels.test-utils";
+import { externalHttpUrl, hotelMapUrl, hotelStreetViewUrl } from "./hotels.format";
+import { hotelFixture } from "./hotels.test-utils";
+
+/* The hotel's links out of the app (B13 / B14 / CP-05): only addresses that are safe to open. */
 
 describe("hotelMapUrl", () => {
   const MAPS = "https://www.google.com/maps/search/?api=1&query=";
@@ -57,37 +54,5 @@ describe("externalHttpUrl", () => {
     expect(externalHttpUrl("www.hotel.example")).toBeNull();
     expect(externalHttpUrl("   ")).toBeNull();
     expect(externalHttpUrl(null)).toBeNull();
-  });
-});
-
-describe("hotelSections overview from links", () => {
-  it("offers the overview for an http website or a mappable location alone", () => {
-    expect(
-      hotelSections(
-        detailFixture({ description: null, address: null, website: "https://pavilion.example" }),
-      ).map((s) => s.value),
-    ).toEqual(["overview", "rates"]);
-    expect(
-      hotelSections(
-        detailFixture({
-          description: null,
-          address: null,
-          streetViewRef: "https://maps.app.goo.gl/abc",
-        }),
-      ).map((s) => s.value),
-    ).toEqual(["overview", "rates"]);
-  });
-
-  it("hides the overview when the website or Street View link cannot be shown", () => {
-    expect(
-      hotelSections(
-        detailFixture({ description: null, address: null, website: "javascript:alert(1)" }),
-      ).map((s) => s.value),
-    ).toEqual(["rates"]);
-    expect(
-      hotelSections(detailFixture({ description: null, address: null, streetViewRef: "   " })).map(
-        (s) => s.value,
-      ),
-    ).toEqual(["rates"]);
   });
 });

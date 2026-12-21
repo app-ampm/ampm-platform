@@ -1,4 +1,4 @@
-import { formatAmount, type ClientAmount } from "@ampm/core";
+import { formatAmount, formatShortAmount, type ClientAmount } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
@@ -12,6 +12,11 @@ export interface MoneyTextProps extends Omit<TextProps, "children"> {
    * `₹16,000–24,000`, one rupee sign and an en dash. Null, or equal to `amount`, shows one value.
    */
   readonly amountMax?: ClientAmount | null | undefined;
+  /**
+   * "₹18–24K" for a sticky bar, a headline or a narrow column: rounded, so the full figure is what is
+   * spoken, and belongs somewhere on the same page.
+   */
+  readonly short?: boolean | undefined;
 }
 
 const EN_DASH = "–";
@@ -55,6 +60,7 @@ export function formatMoney(
 export function MoneyText({
   amount,
   amountMax,
+  short = false,
   variant = "data",
   weight = "semibold",
   tone = "primary",
@@ -72,7 +78,7 @@ export function MoneyText({
       className={cn("tabular-nums", className)}
       {...rest}
     >
-      {text}
+      {short ? formatShortAmount(amount, amountMax) : text}
     </Text>
   );
 }

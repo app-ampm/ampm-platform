@@ -73,7 +73,7 @@ export function Segment({ option, size, fullWidth, onChange, onLayout, ...pill }
       aria-selected={pill.selected}
       aria-disabled={disabled}
       accessibilityLabel={
-        badge === undefined ? label : uiCopy.segmentedControl.spokenWithBadge(label, badge)
+        badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge)
       }
       {...spacePress(disabled ? undefined : select)}
       disabled={disabled}

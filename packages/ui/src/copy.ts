@@ -67,6 +67,10 @@ export const uiCopy = {
     expand: "Expand navigation",
     badge: (count: number) => `${count} waiting`,
   },
+  link: {
+    // Spoken after an external link's words.
+    external: "Opens in your browser",
+  },
   otp: {
     // One labelled field: the cells are drawn for sight and hidden from screen readers.
     label: "Verification code",
@@ -105,9 +109,7 @@ export const uiCopy = {
     spokenWithCount: (label: string, count: number) => `${label}, ${count}`,
   },
   segmentedControl: {
-    // "Waiting · 4" (P7, C4); screen readers hear "Waiting, 4" instead of the middle dot.
-    withBadge: (label: string, badge: number | string) => `${label} · ${badge}`,
-    spokenWithBadge: (label: string, badge: number | string) => `${label}, ${badge}`,
+    withBadge: (label: string, badge: number | string) => `${label}, ${badge}`,
   },
   select: {
     placeholder: "Select…",

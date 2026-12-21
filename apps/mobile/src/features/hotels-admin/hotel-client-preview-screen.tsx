@@ -2,15 +2,7 @@ import { useRouter } from "expo-router";
 
 import { useHotelClientPreview } from "@ampm/api-client";
 import type { HotelClientPreview } from "@ampm/core";
-import {
-  Callout,
-  QueryErrorState,
-  Screen,
-  ScreenHeader,
-  Skeleton,
-  Stack,
-  useLayoutAt,
-} from "@ampm/ui";
+import { Callout, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
 import { HotelPage, type HotelPageProps } from "@/features/hotels/hotel-detail-screen";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -33,7 +25,6 @@ function PreviewNotice({
       kind={notice.kind}
       title={notice.title}
       action={{ label: "Back to the hotel record", onPress: onBack }}
-      className="mb-4"
       testID="hotel-preview-notice"
     >
       {notice.text}
@@ -50,7 +41,6 @@ export function HotelClientPreviewScreen({ hotelId }: { readonly hotelId: string
   const router = useRouter();
   const goToSignIn = useGoToSignIn();
   const preview = useHotelClientPreview(hotelId);
-  const isDesktop = useLayoutAt("lg");
   const onBack = () => router.back();
   if (preview.isSuccess) {
     const banner = <PreviewNotice preview={preview.data} onBack={onBack} />;
@@ -58,8 +48,10 @@ export function HotelClientPreviewScreen({ hotelId }: { readonly hotelId: string
       <HotelPage
         hotel={preview.data.hotel}
         permissions={NO_ACTIONS}
-        isDesktop={isDesktop}
+        guests={null}
+        dates={null}
         onBack={onBack}
+        upLink={{ label: "Back to the hotel record", onPress: onBack }}
         banner={banner}
       />
     );

@@ -1,7 +1,16 @@
 import type { PortalPlan } from "@ampm/core";
 
 import { RENEWAL, TERM } from "./portal.fixtures";
-import { planChip, planNotice, planTermLine, receiptLine } from "./plan-status.format";
+import {
+  daysLeftLabel,
+  endedWords,
+  planChip,
+  planNotice,
+  planShareLeft,
+  planTermLine,
+  receiptLine,
+  untilLabel,
+} from "./plan-status.format";
 
 const plan = (patch: Partial<PortalPlan>): PortalPlan => ({
   current: TERM,
@@ -44,12 +53,45 @@ describe("plan status for the client (D-217)", () => {
     );
   });
 
+  it("counts the days left, says until when, and how much of the term is still ahead", () => {
+    const month = {
+      ...TERM,
+      startsAt: "2026-11-06T09:00:00.000Z",
+      endsAt: "2026-12-06T09:00:00.000Z",
+    };
+    const now = new Date("2026-11-21T09:00:00.000Z");
+    expect(daysLeftLabel(month, now)).toBe("15 days left");
+    expect(untilLabel(month, now)).toBe("until 6 Dec");
+    expect(planShareLeft(month, now)).toBeCloseTo(0.5);
+    expect(daysLeftLabel(month, new Date("2026-12-05T08:00:00.000Z"))).toBe("1 day left");
+    expect(daysLeftLabel(month, new Date("2026-12-06T08:00:00.000Z"))).toBe("ends today");
+    expect(daysLeftLabel(month, new Date("2026-12-07T09:00:00.000Z"))).toBeNull();
+    expect(daysLeftLabel({ ...month, endsAt: null }, now)).toBeNull();
+    expect(planShareLeft({ ...month, startsAt: null }, now)).toBeNull();
+  });
+
+  it("says a month ended, and never sells over a plan AMPM paused", () => {
+    const ended = {
+      ...TERM,
+      status: "expired" as const,
+      startsAt: "2026-11-06T09:00:00.000Z",
+      endsAt: "2026-12-06T09:00:00.000Z",
+    };
+    expect(endedWords(ended)).toMatchObject({
+      title: "Your month ended. Everything is still here.",
+      canBuy: true,
+    });
+    expect(endedWords({ ...TERM, status: "expired" }).title).toMatch(/^Your plan ended/);
+    expect(endedWords({ ...TERM, status: "suspended" }).canBuy).toBe(false);
+    expect(endedWords({ ...TERM, status: "cancelled" }).title).toBe("Your plan was cancelled");
+  });
+
   it("describes a receipt", () => {
     expect(receiptLine("subscription", "gateway", "2026-11-08T12:00:00.000Z")).toBe(
-      "Plan · Paid online · 8 Nov 2026",
+      "Plan, paid online, 8 Nov 2026",
     );
     expect(receiptLine("subscription", "bank_transfer", null)).toBe(
-      "Plan · Bank transfer · Date to follow",
+      "Plan, bank transfer, Date to follow",
     );
   });
 });

@@ -27,10 +27,10 @@ export function publishedArea(sqm: number | null, sqft: number | null): string |
 }
 
 function joined(parts: readonly (string | null)[]): string {
-  return parts.filter((part): part is string => part !== null && part !== "").join(" · ");
+  return parts.filter((part): part is string => part !== null && part !== "").join(", ");
 }
 
-/** A room category's kind, view and beds: "Suite · Lake view · One king bed"; "" when none is known. */
+/** A room category's kind, view and beds: "Suite, Lake view, One king bed"; "" when none is known. */
 export function roomKindLine(room: HotelRoomClientView): string {
   const unit =
     room.unitType === null || room.unitType === "room"
@@ -54,12 +54,12 @@ export function venueDetailLines(venue: HotelVenueClientView): string[] {
   return [
     venueDimensionsText(venue),
     prefunction ? `Pre-function area ${prefunction}` : null,
-    layouts.length > 0 ? `Also seats: ${layouts.join(" · ")}` : null,
+    layouts.length > 0 ? `Also seats: ${layouts.join(", ")}` : null,
     venue.capacityNotes,
   ].filter((line): line is string => line !== null && line !== "");
 }
 
-/** One line of "Getting there": what it is and how far, e.g. Airport / "Synthetic Airport · 22 km". */
+/** One line of "Getting there": what it is and how far, e.g. Airport / "Synthetic Airport, 22 km". */
 export interface AccessLine {
   readonly label: string;
   readonly text: string;
@@ -103,13 +103,13 @@ export function accessLines(access: HotelAccessClientView): AccessLine[] {
 }
 
 /**
- * The food as chips: the cuisines, then what the hotel said about vegetarian food and alcohol. An answer
+ * The food, a sentence each without its full stop: the cuisines, then what the hotel said about vegetarian food and alcohol. An answer
  * the hotel did not give (null) is left out, never read as "no"; a "no" to pure vegetarian or a separate
  * kitchen says nothing a client needs, so only a "no" to alcohol is shown.
  */
 export function foodFacts(food: HotelFoodClientView): string[] {
   return [
-    ...(food.cuisines ?? []),
+    food.cuisines && food.cuisines.length > 0 ? food.cuisines.join(", ") : null,
     food.isPureVegetarian === true ? "Pure vegetarian" : null,
     food.hasSeparateVegKitchen === true ? "Separate vegetarian kitchen" : null,
     food.servesAlcohol === true ? "Serves alcohol" : null,
@@ -117,9 +117,9 @@ export function foodFacts(food: HotelFoodClientView): string[] {
   ].filter((fact): fact is string => fact !== null);
 }
 
-/** "Verified on 1 Dec 2026 by AMPM" for the hotel's details (decision 14); null when never verified. */
+/** "Details checked by AMPM on 1 Dec 2026" for the hotel's details (decision 14); null when never verified. */
 export function profileVerifiedLabel(lastVerifiedAt: string | null): string | null {
-  return lastVerifiedAt === null ? null : `Verified on ${formatDay(lastVerifiedAt)} by AMPM`;
+  return lastVerifiedAt === null ? null : `Details checked by AMPM on ${formatDay(lastVerifiedAt)}`;
 }
 
 /** A group of the gallery: the hotel's own photos, or one room's or venue's. */
@@ -144,9 +144,4 @@ export function photoGroups(hotel: HotelDetailView): PhotoGroup[] {
     ...rows.map((row) => ({ key: row.id, title: row.name, images: ofRow(row.id) })),
   ];
   return groups.filter((group) => group.images.length > 0);
-}
-
-/** Whether the overview has a "Getting there" or a "Food" part to show. */
-export function hasAccessOrFood(hotel: HotelDetailView): boolean {
-  return accessLines(hotel.access).length > 0 || foodFacts(hotel.food).length > 0;
 }

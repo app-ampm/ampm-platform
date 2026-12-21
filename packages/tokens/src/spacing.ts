@@ -34,7 +34,9 @@ export const spacing = {
   "12.5": "3.125rem",
   "13": "3.25rem",
   "14": "3.5rem",
+  "14.5": "3.625rem", // 58 · a code's cell on a phone
   "16": "4rem",
+  "16.5": "4.125rem", // 66 · a code's cell at a desk, a field of the venue search
   "18": "4.5rem",
   "20": "5rem",
   "24": "6rem",
@@ -43,11 +45,13 @@ export const spacing = {
   "36": "9rem",
   "40": "10rem",
   "48": "12rem",
+  "52": "13rem", // 208 · a picture across a phone
   "56": "14rem",
   "64": "16rem",
   "72": "18rem",
   "80": "20rem",
   "96": "24rem",
+  "112": "28rem",
 } as const;
 
 /**

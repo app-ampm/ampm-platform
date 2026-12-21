@@ -1,70 +1,85 @@
 import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
-import { usePortalPlan, useWeddingDetails } from "@ampm/api-client";
+import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
-import { Callout, Columns, Screen, ScreenHeader, Stack, useLayoutAt } from "@ampm/ui";
+import { Callout, Card, Screen, ScreenHeader } from "@ampm/ui";
 
-import { ActivationPayment } from "./activation-payment";
-import { ActivationSteps } from "./activation-steps";
-import { EnquiriesPanel } from "./enquiries-panel";
-import { PaymentHistory } from "./payment-history";
-import { PlanNotice } from "./plan-notice";
-import { canBrowseHotels, greeting, hasHotelAssistance } from "./portal.format";
-import { WeddingSummary } from "./wedding-summary";
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { ActivationGarland } from "./activation-garland";
+import { EndedView } from "./ended-view";
+import { EnquiriesLink } from "./home-links";
+import { PlanCheckout } from "./plan-checkout";
+import { PlanList, PlansOnSale } from "./plan-list";
+import { canBrowseHotels, hasHotelAssistance, termWords } from "./portal.format";
+import { coupleNames } from "./wedding-summary";
+import { WeddingStep } from "./wedding-step";
 
 export interface ActivationViewProps {
   readonly me: MeResponse;
   readonly tabBar?: ReactNode;
 }
 
-/**
- * Before hotel discovery is active (CP-11, D2): where the client stands, the plans with their payment
- * and, for a client who already holds them, the hotels in reach and the hotel requests. From 1024 the
- * page is D2's two columns (1 : 1.1): the header, steps and notices beside the payment card. A client
- * whose plan lapsed (ended, paused, cancelled) renews here: the banner replaces the steps and their
- * receipts follow (D-217). Before the plans comes the "Your wedding" step (Q2, D-218); once it is done
- * D2's "Your wedding" panel shows the details with the way to change them. A phone keeps the requests
- * under the plans, so they join the left column only when the columns stand side by side.
- */
-export function ActivationView({ me, tabBar }: ActivationViewProps) {
-  const isDesktop = useLayoutAt("lg");
-  const plan = usePortalPlan().data;
-  // A client whose plan ended, was paused or cancelled renews here: the banner and their receipts (D-217).
-  const lapsed = plan?.current ? plan : null;
-  const weddingDone = useWeddingDetails().data?.confirmedAt != null;
-  const enquiries = hasHotelAssistance(me) ? <EnquiriesPanel /> : null;
+/** "Open every hotel for a month", from the one plan on sale; without the length until it is known. */
+function useOfferTitle(): string {
+  const plans = usePlans().data?.items ?? [];
+  const days = plans.length === 1 ? plans[0]?.termDays : null;
+  return days ? `Open every hotel for ${termWords(days)}` : "Open every hotel";
+}
+
+/** A client who already holds some hotels, or enquiries, without the plan (an agreement, a project). */
+function AlreadyYours({ me }: { readonly me: MeResponse }) {
+  const router = useRouter();
   return (
-    <Screen width="wide" tabBar={tabBar}>
-      {/* D2's 24 between the columns; stacked, the screen's own 16 between panels. */}
-      <Columns ratios={[1, 1.1]} gap={isDesktop ? 6 : 4} testID="activation-columns">
-        <Stack gap={4}>
-          <ScreenHeader
-            eyebrow={greeting(me.principal.name)}
-            title={lapsed ? "Renew your plan" : "Activate hotel discovery"}
-          />
-          {lapsed ? <PlanNotice plan={lapsed} /> : <ActivationSteps weddingDone={weddingDone} />}
-          <WeddingSummary />
-          <BrowseCallout me={me} />
-          {isDesktop ? enquiries : null}
-          {lapsed ? <PaymentHistory /> : null}
-        </Stack>
-        <ActivationPayment />
-      </Columns>
-      {isDesktop ? null : enquiries}
-    </Screen>
+    <>
+      {canBrowseHotels(me) ? (
+        <Callout
+          kind="indicative"
+          title="Some hotels are open to you already"
+          action={{ label: "Look at them", onPress: () => router.push("/hotels") }}
+        />
+      ) : null}
+      {hasHotelAssistance(me) ? (
+        <Card padding="none" className="px-4 py-1">
+          <EnquiriesLink />
+        </Card>
+      ) : null}
+    </>
   );
 }
 
-/** A demo, project or agreement principal reaches its own scoped set without a full subscription. */
-function BrowseCallout({ me }: { readonly me: MeResponse }) {
-  const router = useRouter();
-  if (!canBrowseHotels(me)) return null;
+/**
+ * Before hotel discovery is active (CP-11, App-Activate and Portal-Activate): what a month opens, the
+ * wedding's details to check (Q2, D-218), then the payment. A client whose plan ended, was paused or
+ * cancelled gets the page that says so and renews it (`EndedView`, D-217).
+ */
+export function ActivationView({ me, tabBar }: ActivationViewProps) {
+  const { isWide } = useWindowClass();
+  const plan = usePortalPlan().data;
+  const wedding = useWeddingDetails().data;
+  const title = useOfferTitle();
+  if (plan?.current) return <EndedView me={me} plan={plan} tabBar={tabBar} />;
+  const isConfirmed = wedding?.confirmedAt != null;
+  if (!isWide) {
+    return (
+      <Screen width="wide" tabBar={tabBar} header={<ActivationGarland weddingDone={isConfirmed} />}>
+        <ScreenHeader title={title} />
+        <WeddingStep />
+        {isConfirmed ? <PlanList /> : null}
+        <AlreadyYours me={me} />
+      </Screen>
+    );
+  }
+  const couple = wedding ? coupleNames(wedding, " and ") : "";
+  const subtitle = `${couple ? `${couple}, check` : "Check"} your details, then pay once.`;
   return (
-    <Callout
-      kind="indicative"
-      title="Explore the hotels available to you"
-      action={{ label: "Browse hotels", onPress: () => router.push("/hotels") }}
-    />
+    <Screen
+      width="split"
+      header={<ScreenHeader size="display" title={title} subtitle={subtitle} />}
+    >
+      <PlansOnSale>{(plans) => <PlanCheckout plans={plans} canPay={isConfirmed} />}</PlansOnSale>
+      <AlreadyYours me={me} />
+    </Screen>
   );
 }

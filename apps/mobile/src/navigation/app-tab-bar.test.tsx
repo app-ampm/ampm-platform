@@ -84,12 +84,22 @@ describe("AppTabBar for a client", () => {
     await renderBar("/portal/requests/018f0000-0000-7000-8000-0000000000e1", me("client", []));
     const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
     expect(labels).toEqual(["Home", "Hotels", "Wedding, Locked", "Approvals, Locked", "More"]);
-    expect(screen.getByRole("tab", { name: "Home" })).toBeSelected();
+    // What was asked of a hotel is in Hotels, wherever it sits in the address.
+    expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+    expect(screen.getByRole("tab", { name: "Home" })).not.toBeSelected();
   });
 
-  it("selects Hotels on the saved hotels", async () => {
-    await renderBar("/hotels/saved", me("client", []));
-    expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+  it.each(["/hotels/saved", "/portal/requests", "/portal/proposals/p1"])(
+    "selects Hotels on %s",
+    async (path) => {
+      await renderBar(path, me("client", []));
+      expect(screen.getByRole("tab", { name: "Hotels" })).toBeSelected();
+    },
+  );
+
+  it("selects Home on the portal itself", async () => {
+    await renderBar("/portal", me("client", []));
+    expect(screen.getByRole("tab", { name: "Home" })).toBeSelected();
   });
 
   it("gives a demo prospect the client tabs, More selected on the account", async () => {

@@ -1,5 +1,5 @@
 import { contactPreference, type WeddingDetailsView } from "@ampm/core";
-import { Button, Card, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
+import { Button, Card, Grid, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
 
 import { useWeddingForm, type WeddingForm } from "./use-wedding-form";
 
@@ -12,26 +12,28 @@ const CONTACT_OPTIONS = [
 function CoupleFields({ form: { draft, update } }: { readonly form: WeddingForm }) {
   return (
     <>
+      <Grid columns={{ base: 1, md: 2, lg: 2 }} gap={4}>
+        <Input
+          label="Bride’s name"
+          value={draft.brideName}
+          onChangeText={(value) => update("brideName", value)}
+          testID="wedding-bride"
+          maxLength={120}
+          autoComplete="off"
+          required
+        />
+        <Input
+          label="Groom’s name"
+          value={draft.groomName}
+          onChangeText={(value) => update("groomName", value)}
+          testID="wedding-groom"
+          maxLength={120}
+          autoComplete="off"
+          required
+        />
+      </Grid>
       <Input
-        label="Bride's name"
-        value={draft.brideName}
-        onChangeText={(value) => update("brideName", value)}
-        testID="wedding-bride"
-        maxLength={120}
-        autoComplete="off"
-        required
-      />
-      <Input
-        label="Groom's name"
-        value={draft.groomName}
-        onChangeText={(value) => update("groomName", value)}
-        testID="wedding-groom"
-        maxLength={120}
-        autoComplete="off"
-        required
-      />
-      <Input
-        label="Where you'd like to marry"
+        label="Where you’d like to marry"
         value={draft.preferredLocations}
         onChangeText={(value) => update("preferredLocations", value)}
         placeholder="Udaipur, Jaipur or Goa"
@@ -46,22 +48,24 @@ function CoupleFields({ form: { draft, update } }: { readonly form: WeddingForm 
 function WhenAndHowFields({ form: { draft, update, errors } }: { readonly form: WeddingForm }) {
   return (
     <>
-      <Input
-        label="First date, if you know it (YYYY-MM-DD)"
-        value={draft.dateFrom}
-        onChangeText={(value) => update("dateFrom", value)}
-        placeholder="2027-02-12"
-        autoCapitalize="none"
-        errorText={errors.dateFrom}
-      />
-      <Input
-        label="Last date (YYYY-MM-DD)"
-        value={draft.dateTo}
-        onChangeText={(value) => update("dateTo", value)}
-        placeholder="2027-02-14"
-        autoCapitalize="none"
-        errorText={errors.dateTo}
-      />
+      <Grid columns={{ base: 1, md: 2, lg: 2 }} gap={4}>
+        <Input
+          label="First date, if you know it (YYYY-MM-DD)"
+          value={draft.dateFrom}
+          onChangeText={(value) => update("dateFrom", value)}
+          placeholder="2027-02-12"
+          autoCapitalize="none"
+          errorText={errors.dateFrom}
+        />
+        <Input
+          label="Last date (YYYY-MM-DD)"
+          value={draft.dateTo}
+          onChangeText={(value) => update("dateTo", value)}
+          placeholder="2027-02-14"
+          autoCapitalize="none"
+          errorText={errors.dateTo}
+        />
+      </Grid>
       <Stack gap={2}>
         <Text variant="label">Best way to reach you</Text>
         <SegmentedControl
@@ -85,19 +89,26 @@ export interface WeddingDetailsFormProps {
   readonly onSaved: () => void;
   /** The button's words: "Continue to payment" before paying, "Save" when editing. */
   readonly submitLabel: string;
+  /** Its heading: "Your wedding" by default, "1. Is this right?" on a desk's payment page. */
+  readonly title?: string | undefined;
 }
 
 /**
- * The "Your wedding" step (CP-11, Q2, D-218) on one glass card: who is marrying, where, roughly when,
+ * The "Your wedding" step (CP-11, Q2, D-218) on one paper card: who is marrying, where, roughly when,
  * and how to reach them, then the page's one gold action, disabled until the details are complete.
  */
-export function WeddingDetailsForm({ details, onSaved, submitLabel }: WeddingDetailsFormProps) {
+export function WeddingDetailsForm({
+  details,
+  onSaved,
+  submitLabel,
+  title = "Your wedding",
+}: WeddingDetailsFormProps) {
   const form = useWeddingForm(details, onSaved);
   return (
-    <Card padding="lg" testID="wedding-form">
+    <Card tone="paper" padding="lg" testID="wedding-form">
       <Stack gap={4}>
         <Stack gap={1}>
-          <Text variant="heading">Your wedding</Text>
+          <Text variant="heading">{title}</Text>
           <Text tone="body">Tell us a little about it, so the right team can help.</Text>
         </Stack>
         <CoupleFields form={form} />

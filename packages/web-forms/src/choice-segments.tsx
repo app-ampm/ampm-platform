@@ -1,6 +1,13 @@
 import { useRef, type Ref } from "react";
 
-import { buttonLabelStyles, buttonStyles, cn, fieldLabelStyles, textStyles } from "@ampm/ui/styles";
+import {
+  buttonLabelStyles,
+  buttonStyles,
+  cn,
+  fieldLabelStyles,
+  textStyles,
+  type OutlineName,
+} from "@ampm/ui/styles";
 
 import {
   choiceLabelStyles,
@@ -12,10 +19,13 @@ import {
 import { FieldMessage } from "./field-message";
 import { hiddenNativeInputStyles } from "./peer-focus.styles";
 import { useIsReadOnly } from "./read-only";
+import { SiteIcon } from "./site-icon";
 
 export interface ChoiceOption {
   readonly value: string;
   readonly label: string;
+  /** An outline before the word ("WhatsApp"); decoration, the word carries the meaning. */
+  readonly icon?: OutlineName | undefined;
 }
 
 export interface ChoiceSegmentsProps {
@@ -33,7 +43,7 @@ export interface ChoiceSegmentsProps {
   /** The chosen option's value, or "" while none is. */
   readonly value: string;
   readonly onChange: (event: { target: { value: string } }) => void;
-  /** solid for a switch, soft for a field's value (see choice-segments.styles.ts). */
+  /** solid for a switch, soft or outline for a field's value (see choice-segments.styles.ts). */
   readonly look?: ChoiceLook | undefined;
   readonly error?: string | undefined;
   /** A line under the pills while there is no error. */
@@ -87,6 +97,12 @@ function ChoiceSegment({
         className={hiddenNativeInputStyles}
       />
       <span className={choicePillStyles(look, isChecked)}>
+        {option.icon ? (
+          <SiteIcon
+            name={option.icon}
+            className={cn(choiceLabelStyles(look, isChecked), "size-4.5")}
+          />
+        ) : null}
         <span className={choiceLabelStyles(look, isChecked)}>{option.label}</span>
       </span>
     </label>

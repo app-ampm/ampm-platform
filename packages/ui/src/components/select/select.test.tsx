@@ -74,6 +74,31 @@ describe("Select", () => {
     });
   });
 
+  it.each(["row", "bar"] as const)(
+    "is a search's choice as a %s: the label over the value, opening the same options",
+    async (look) => {
+      const onChange = jest.fn();
+      await renderWithProviders(
+        <Select
+          look={look}
+          label="Place"
+          leadingIcon="map-pin"
+          value="udaipur"
+          options={OPTIONS}
+          onChange={onChange}
+          testID="place"
+        />,
+      );
+      const trigger = screen.getByRole("button", { name: "Place: Udaipur" });
+      expect(trigger).toBeCollapsed();
+      expect(screen.getByText("Place")).toBeOnTheScreen();
+      await fireEvent.press(trigger);
+      expect(await screen.findByTestId("place-option-udaipur")).toBeChecked();
+      await fireEvent.press(screen.getByTestId("place-option-goa"));
+      expect(onChange).toHaveBeenCalledWith("goa");
+    },
+  );
+
   it("does not open when disabled", async () => {
     await renderWithProviders(<Harness disabled initial="udaipur" />);
     expect(screen.getByTestId("dest")).toBeDisabled();

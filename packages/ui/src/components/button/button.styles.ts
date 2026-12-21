@@ -10,9 +10,12 @@ import { textStyles, type TextTone } from "../text/text.styles";
  *   primary      gold, midnight label; on a coloured card the card's ink    one per screen
  *   secondary    a 1.5 outline and a plain label                            Ask for changes
  *   highlight    deep peacock, pearl label, a tick                          Mark done, Approve
+ *   here         peacock, midnight label                          a round button for what is on
+ *   ink          a midnight pill on a paper card                         look inside, read it
  *   night        a night-card pill, whatever it sits on                     back, map, filters
  *   paper        a pearl pill, whatever it sits on                          the heart on a photo
  *   ghost        text only                                                  Not now
+ *   link         underlined, in the accent, no padding            Change, Resend, See all
  *   destructive  outline and label in the alert colour                      Remove hotel
  *
  * Every variant carries the 1.5 line (transparent on the fills), so all of them stand the same size.
@@ -38,9 +41,12 @@ export const buttonStyles = variants(
         primary: "bg-brand",
         secondary: "border-strong bg-transparent",
         highlight: "bg-highlight-deep",
+        here: "bg-highlight",
+        ink: "on-night bg-surface",
         night: "on-night bg-surface-elevated",
         paper: "on-paper bg-surface",
         ghost: "bg-transparent",
+        link: "bg-transparent",
         destructive: "border-alert bg-transparent",
       },
       size: {
@@ -69,6 +75,16 @@ export const buttonStyles = variants(
         className: "active:bg-highlight-deep/85 web:hover:bg-highlight-deep/90",
       },
       {
+        variant: "here",
+        disabled: false,
+        className: "active:bg-highlight/85 web:hover:bg-highlight/90",
+      },
+      {
+        variant: "ink",
+        disabled: false,
+        className: "active:bg-surface-elevated web:hover:bg-surface-elevated",
+      },
+      {
         variant: "night",
         disabled: false,
         className: "active:bg-surface-inset web:hover:bg-surface-inset",
@@ -83,6 +99,10 @@ export const buttonStyles = variants(
         disabled: false,
         className: "active:bg-alert/14 web:hover:bg-alert/8",
       },
+      // In a line of words: the target is 44 tall, the words stand flush with what is around them.
+      { variant: "link", className: "px-0" },
+      { variant: "link", disabled: false, className: "active:opacity-70 web:hover:opacity-80" },
+      { variant: "link", disabled: true, className: "border-1.5 border-transparent" },
       // Icon-only: a circle as tall as the size.
       { iconOnly: true, size: "sm", className: "h-touch w-touch" },
       { iconOnly: true, size: "md", className: "h-13 w-13" },
@@ -107,9 +127,12 @@ export const buttonLabelTone = {
   primary: "onBrand",
   secondary: "primary",
   highlight: "onHighlightDeep",
+  here: "onHighlight",
+  ink: "primary",
   night: "primary",
   paper: "primary",
   ghost: "primary",
+  link: "accent",
   destructive: "alert",
 } as const satisfies Record<ButtonVariant, TextTone & IconTone>;
 
@@ -137,7 +160,11 @@ export function buttonLabelStyles({
   disabled = false,
 }: ButtonLabelStyleProps = {}): string {
   const tone = disabled ? "muted" : buttonLabelTone[variant];
-  return cn(textStyles({ variant: "label", tone, align: "center" }), LABEL_SIZE[size]);
+  return cn(
+    textStyles({ variant: "label", tone, align: "center" }),
+    LABEL_SIZE[size],
+    variant === "link" && !disabled && "underline",
+  );
 }
 
 /** Icons beside a label are 16 on `sm`, 20 above it; an icon-only circle carries 20 or 24. */

@@ -144,7 +144,7 @@ describe("Input", () => {
       <Input label="Mobile number" prefix="+91" onChangeText={onChangeText} />,
     );
     const prefix = screen.getByText("+91");
-    expect(classes(prefix.props.className)).toContain("text-muted");
+    expect(classes(prefix.props.className)).toContain("text-field-muted");
     const divider = prefix.parent?.children.find(
       (child) => typeof child !== "string" && classes(child.props.className).includes("w-px"),
     );
@@ -155,11 +155,11 @@ describe("Input", () => {
 
   it("draws the focus line while focused, and the field edge after", async () => {
     await renderWithProviders(<Input label="Email" />);
-    expect(frameOf("Email")).toContain("border-field-edge");
+    expect(frameOf("Email")).toContain("border-field-line");
     await fireEvent(screen.getByLabelText("Email"), "focus");
     expect(frameOf("Email")).toContain("border-focus");
     await fireEvent(screen.getByLabelText("Email"), "blur");
-    expect(frameOf("Email")).toContain("border-field-edge");
+    expect(frameOf("Email")).toContain("border-field-line");
   });
 
   it("has a taller minimum when multiline", async () => {
@@ -167,16 +167,16 @@ describe("Input", () => {
     expect(classes(screen.getByLabelText("Anything else?").props.className)).toContain("min-h-24");
   });
 
-  it("colours the placeholder and the cursor by class, so they follow the card", async () => {
+  it("colours the placeholder and the cursor by class, for the field's own cream", async () => {
     await renderWithProviders(<Input label="Email" placeholder="you@example.com" />);
     expect(classes(screen.getByLabelText("Email").props.className)).toEqual(
-      expect.arrayContaining(["placeholder:text-muted", "caret-accent"]),
+      expect.arrayContaining(["placeholder:text-field-muted", "caret-field-ink"]),
     );
   });
 
   it("styles each state from the tokens", () => {
     expect(classes(fieldStyles())).toEqual(
-      expect.arrayContaining(["rounded", "bg-field", "border-field-edge", "px-4"]),
+      expect.arrayContaining(["rounded", "bg-field", "border-field-line", "px-4"]),
     );
     expect(classes(fieldStyles({ state: "error" }))).toContain("border-alert");
     expect(classes(fieldStyles({ state: "focused" }))).toEqual(
@@ -187,17 +187,42 @@ describe("Input", () => {
     );
     expect(classes(fieldStyles({ size: "md" }))).toContain("min-h-12.5");
     expect(classes(fieldTextStyles())).toEqual(
-      expect.arrayContaining(["py-3", "font-sans-semibold", "text-base", "text-primary"]),
+      expect.arrayContaining(["py-3", "font-sans-semibold", "text-base", "text-field-ink"]),
     );
   });
 
   it("is a pill without an edge for a search, its label for screen readers only", async () => {
     await renderWithProviders(<Input label="Search hotels" leadingIcon="search" />);
     expect(frameOf("Search hotels")).toEqual(expect.arrayContaining(["rounded-full", "bg-track"]));
-    expect(frameOf("Search hotels")).not.toContain("border-field-edge");
+    expect(frameOf("Search hotels")).not.toContain("border-field-line");
     expect(classes(screen.getByText("Search hotels").props.className)).toEqual(
       expect.arrayContaining(["native:hidden", "web:sr-only"]),
     );
+  });
+
+  it("carries its label inside as a field of a search bar, spoken once", async () => {
+    await renderWithProviders(<Input look="bar" label="Hotel’s name" placeholder="Any hotel" />);
+    const field = screen.getByLabelText("Hotel’s name");
+    expect(field).toHaveProp("placeholder", "Any hotel");
+    // The words over the text are for the eye: the field already has them as its name.
+    const words = screen.getAllByText("Hotel’s name", { includeHiddenElements: true });
+    expect(words.filter((word) => word.props["aria-hidden"] === true)).toHaveLength(1);
+    expect(classes(fieldStyles({ look: "bar" }))).toEqual(
+      expect.arrayContaining(["min-h-16.5", "bg-transparent", "border-transparent"]),
+    );
+  });
+
+  it("stands its label at the left as a line of a phone's card", async () => {
+    await renderWithProviders(<Input look="row" label="Hotel’s name" />);
+    expect(classes(screen.getByLabelText("Hotel’s name").props.className)).toContain("text-right");
+    expect(classes(fieldStyles({ look: "row" }))).toEqual(
+      expect.arrayContaining(["min-h-12", "border-transparent"]),
+    );
+  });
+
+  it("still shows focus and errors in a search bar, where the edge is otherwise clear", () => {
+    expect(classes(fieldStyles({ look: "bar", state: "focused" }))).toContain("border-focus");
+    expect(classes(fieldStyles({ look: "bar", state: "error" }))).toContain("border-alert");
   });
 
   it("keeps a flex frame for the website's plain inputs", () => {

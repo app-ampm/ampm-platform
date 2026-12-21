@@ -120,6 +120,24 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "A sentence on two lines, its time at the top",
+      render: () => (
+        <ListItem
+          tone="plain"
+          title="The Lake Pavilion has sent a proposal for your February dates"
+          titleLines={2}
+          subtitle="Open it to see what it includes."
+          trailing={
+            <Text variant="caption" tone="muted">
+              07:05
+            </Text>
+          }
+          trailingAlign="start"
+          onPress={() => undefined}
+        />
+      ),
+    },
+    {
       name: "Cards of their own: paper is still to read",
       render: () => (
         <Stack gap={2.5}>

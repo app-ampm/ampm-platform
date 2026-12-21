@@ -172,7 +172,7 @@ describe("select", () => {
     expect(select).toContain('aria-required="true"');
     // The placeholder shows, muted, while nothing is chosen.
     expect(html).toMatch(/<option value="" disabled="" selected="">Choose one<\/option>/);
-    expect(select).toContain("text-muted");
+    expect(select).toMatch(/ text-field-muted"/);
     expect(tagsWith(html, "option", 'value="Other"')).toHaveLength(1);
     expect(html).toContain("bg-field");
     // The chevron is drawn for sight only.

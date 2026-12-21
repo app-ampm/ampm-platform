@@ -1,33 +1,49 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { usePlans } from "@ampm/api-client";
+import type { PlanPublicView } from "@ampm/core";
 import { EmptyState, QueryErrorState, Skeleton, Stack } from "@ampm/ui";
 
 import { PlanCard } from "./plan-card";
 
-/** The plan catalogue (`GET /crm/plans`) as payment cards, with its loading, error, offline and empty states. */
-export function PlanList() {
+export interface PlansOnSaleProps {
+  readonly children: (plans: readonly PlanPublicView[]) => ReactNode;
+}
+
+/** The plans on sale (`GET /crm/plans`), once they load; until then their loading, error, offline and empty states. */
+export function PlansOnSale({ children }: PlansOnSaleProps) {
   const plans = usePlans();
   if (plans.isPending) {
     return (
       <View testID="portal-plans-loading" accessible accessibilityLabel="Loading plans">
-        <Skeleton className="h-96 w-full rounded-lg" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       </View>
     );
   }
   if (plans.isError) {
     return <QueryErrorState error={plans.error} onRetry={() => void plans.refetch()} />;
   }
-  if (plans.data.items.length === 0) {
-    return <EmptyState title="No plans available yet" />;
-  }
-  // One gold primary per screen: a lone plan's pay button is it; competing plans pay through secondary ones.
-  const payVariant = plans.data.items.length === 1 ? "primary" : "secondary";
+  if (plans.data.items.length === 0) return <EmptyState title="No plans available yet" />;
+  return children(plans.data.items);
+}
+
+/** Every plan on sale as its own card to pay for. A lone plan's button is the page's one gold action. */
+export function PlanList({ startsAfter }: { readonly startsAfter?: string | null | undefined }) {
   return (
-    <Stack gap={4}>
-      {plans.data.items.map((plan) => (
-        <PlanCard key={plan.id} plan={plan} payVariant={payVariant} />
-      ))}
-    </Stack>
+    <PlansOnSale>
+      {(plans) => (
+        <Stack gap={6}>
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              isOneOfMany={plans.length > 1}
+              startsAfter={startsAfter}
+            />
+          ))}
+        </Stack>
+      )}
+    </PlansOnSale>
   );
 }

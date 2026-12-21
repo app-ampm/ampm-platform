@@ -46,7 +46,7 @@ describe("the Your wedding form (D-218)", () => {
   it("names what is still needed while the button waits (D-250)", () => {
     expect(stillNeeded(DRAFT)).toBeNull();
     expect(stillNeeded({ ...DRAFT, groomName: " ", contactPreference: "" })).toBe(
-      "Still needed: the groom's name, the best way to reach you.",
+      "Still needed: the groom’s name, the best way to reach you.",
     );
   });
 

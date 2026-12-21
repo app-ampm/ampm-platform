@@ -9,8 +9,8 @@ import {
 } from "react";
 import { Linking, Pressable, type PressableProps } from "react-native";
 
+import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
-import { Icon } from "../icon";
 import { Text, type TextVariant } from "../text";
 import {
   linkDefaultTone,
@@ -29,7 +29,7 @@ export interface LinkProps extends Omit<
 > {
   /** A route of the app, or a full URL with `external`. */
   readonly href: Href | string;
-  /** The words, with any arrow the design asks for ("Sign in →"); nothing is appended. */
+  /** The words, nothing is appended. */
   readonly children: string;
   /**
    * `inline` sits in running text (the accent, underlined); `standalone` is an action with a 44px
@@ -56,26 +56,19 @@ export interface LinkProps extends Omit<
 interface ContentProps {
   readonly children: string;
   readonly variant: LinkVariant;
-  readonly external: boolean;
   readonly tone: LinkTone;
   readonly textVariant: TextVariant | undefined;
 }
 
-function LinkContent({ children, variant, external, tone, textVariant }: ContentProps) {
+function LinkContent({ children, variant, tone, textVariant }: ContentProps) {
   return (
-    <>
-      <Text
-        variant={textVariant ?? linkTextVariant[variant]}
-        tone="inherit"
-        className={linkLabelStyles({ variant, tone, textVariant })}
-      >
-        {children}
-      </Text>
-      {/* Leaving the app is worth a cue; inline links keep the sentence clean. */}
-      {external && variant !== "inline" ? (
-        <Icon name="external-link" size="sm" tone={tone} />
-      ) : null}
-    </>
+    <Text
+      variant={textVariant ?? linkTextVariant[variant]}
+      tone="inherit"
+      className={linkLabelStyles({ variant, tone, textVariant })}
+    >
+      {children}
+    </Text>
   );
 }
 
@@ -123,7 +116,7 @@ const CURRENT = { "aria-current": "page", accessibilityState: { selected: true }
  * nativeID, aria attributes) reach the link itself. The website reuses `linkStyles` and
  * `linkLabelStyles`.
  *
- *   <Link href="/sign-in" variant="standalone">Sign in →</Link>
+ *   <Link href="/sign-in" variant="standalone">Sign in</Link>
  *   <Link href="/how-it-works" variant="nav" current={pathname === "/how-it-works"}>How it works</Link>
  *   <Text>Read the <Link href="/privacy">privacy notice</Link> first.</Text>
  *   <Link href="https://ampm.example" external variant="standalone" onPress={closeMenu}>Website</Link>
@@ -148,6 +141,8 @@ export const Link: ForwardRefExoticComponent<LinkProps & RefAttributes<Pressable
   ref,
 ) {
   const pressable = {
+    // Leaving the app is worth saying; the words around the link say where it goes.
+    ...(external ? { accessibilityHint: uiCopy.link.external } : {}),
     ...rest,
     className: cn(linkStyles({ variant }), className),
     accessibilityLabel: accessibilityLabel ?? children,
@@ -162,7 +157,7 @@ export const Link: ForwardRefExoticComponent<LinkProps & RefAttributes<Pressable
       onPress={onPress}
       pressable={pressable}
     >
-      <LinkContent variant={variant} external={external} tone={ink} textVariant={textVariant}>
+      <LinkContent variant={variant} tone={ink} textVariant={textVariant}>
         {children}
       </LinkContent>
     </LinkTarget>

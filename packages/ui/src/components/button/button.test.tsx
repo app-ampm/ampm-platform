@@ -9,9 +9,12 @@ const FILL: Record<ButtonVariant, readonly string[]> = {
   primary: ["bg-brand", "active:bg-brand/85", "web:hover:bg-brand/90"],
   secondary: ["border-strong", "bg-transparent", "web:hover:bg-primary/8"],
   highlight: ["bg-highlight-deep", "active:bg-highlight-deep/85"],
+  here: ["bg-highlight", "active:bg-highlight/85"],
+  ink: ["on-night", "bg-surface", "web:hover:bg-surface-elevated"],
   night: ["on-night", "bg-surface-elevated", "web:hover:bg-surface-inset"],
   paper: ["on-paper", "bg-surface"],
   ghost: ["bg-transparent", "border-transparent", "web:hover:bg-primary/8"],
+  link: ["bg-transparent", "border-transparent", "px-0"],
   destructive: ["border-alert", "bg-transparent", "web:hover:bg-alert/8"],
 };
 
@@ -19,9 +22,12 @@ const INK: Record<ButtonVariant, string> = {
   primary: "text-brand-ink",
   secondary: "text-primary",
   highlight: "text-highlight-deep-ink",
+  here: "text-highlight-ink",
+  ink: "text-primary",
   night: "text-primary",
   paper: "text-primary",
   ghost: "text-primary",
+  link: "text-accent",
   destructive: "text-alert",
 };
 
@@ -29,9 +35,12 @@ const variantNames: readonly ButtonVariant[] = [
   "primary",
   "secondary",
   "highlight",
+  "here",
+  "ink",
   "night",
   "paper",
   "ghost",
+  "link",
   "destructive",
 ];
 
@@ -122,9 +131,9 @@ describe("Button", () => {
   it("drops the fills and the hover tints for every disabled variant", () => {
     for (const variant of variantNames) {
       const classes = buttonStyles({ variant, disabled: true }).split(" ");
-      expect(classes).toEqual(
-        expect.arrayContaining(["border-dashed", "border-field-edge", "bg-transparent"]),
-      );
+      // A text link has no edge to dash: only its words go quiet.
+      const edge = variant === "link" ? "border-transparent" : "border-field-edge";
+      expect(classes).toEqual(expect.arrayContaining([edge, "bg-transparent"]));
       expect(classes.filter((name) => name.includes("hover:bg-"))).toEqual([]);
       expect(classes).not.toContain("bg-brand");
     }

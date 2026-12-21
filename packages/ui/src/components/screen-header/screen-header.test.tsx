@@ -1,7 +1,6 @@
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Text } from "../text";
 import { ScreenHeader } from "./screen-header";
-import { screenHeaderStyles } from "./screen-header.styles";
 
 describe("ScreenHeader", () => {
   it("reads the title and its emphasised word as one heading", async () => {
@@ -23,7 +22,7 @@ describe("ScreenHeader", () => {
     expect(screen.getByRole("header", { name: "Good morning, Eva." })).toBeOnTheScreen();
     expect(String(screen.getByText("Friday 6 Nov 2026").props.className)).toContain("text-muted");
     expect(String(screen.getByText("Four functions this week.").props.className)).toContain(
-      "text-body",
+      "text-muted",
     );
   });
 
@@ -34,6 +33,24 @@ describe("ScreenHeader", () => {
     await rerender(<ScreenHeader title="Raj Niwas Palace" onBack={onBack} />);
     await fireEvent.press(screen.getByRole("button", { name: "Back" }));
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the back button on the title's own row when nothing stands over it", async () => {
+    await renderWithProviders(
+      <ScreenHeader
+        title="Udaipur"
+        subtitle="12–14 Feb 2027, 14 hotels"
+        onBack={jest.fn()}
+        trailing={<Text testID="trailing">Filters</Text>}
+      />,
+    );
+    const row = screen.getByRole("button", { name: "Back" }).parent;
+    const [first] = row?.children ?? [];
+    expect(first).toBe(screen.getByRole("button", { name: "Back" }));
+    expect(String(row?.props.className)).toContain("flex-row");
+    expect(screen.getByRole("header", { name: "Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByText("12–14 Feb 2027, 14 hotels")).toBeOnTheScreen();
+    expect(screen.getByTestId("trailing")).toBeOnTheScreen();
   });
 
   it("names the back button by its label", async () => {
@@ -73,7 +90,6 @@ describe("ScreenHeader", () => {
     expect(wide).toContain("text-4xl");
     expect(wide).toContain("md:text-7xl");
     expect(String(screen.getByText("today?").props.className)).toContain("md:text-7xl");
-    expect(screenHeaderStyles({ size: "display" })).toContain("md:gap-6");
   });
 
   it("steps a screen title up on a desktop, and sets a hero as D1 does", async () => {
@@ -136,7 +152,7 @@ describe("ScreenHeader", () => {
     expect(screen.getByText("Demo granted")).toBeOnTheScreen();
   });
 
-  it("sets a record's header on its own glass panel", async () => {
+  it("sets a record's header on a card of its own", async () => {
     await renderWithProviders(
       <ScreenHeader variant="panel" title="Rohit Malhotra" testID="record-header" />,
     );
@@ -145,14 +161,17 @@ describe("ScreenHeader", () => {
     expect(String(panel.props.className)).toContain("rounded-xl");
   });
 
-  it("keeps a panel's back button in the row beside the title, a plain header's above it", async () => {
-    const { rerender } = await renderWithProviders(
-      <ScreenHeader variant="panel" title="Prasad & Partner" onBack={jest.fn()} />,
-    );
-    const inPanel = screen.getByRole("button", { name: "Back" }).parent;
-    expect(String(inPanel?.props.className)).toContain("md:flex-row");
-    await rerender(<ScreenHeader title="Prasad & Partner" onBack={jest.fn()} />);
-    const inPlain = screen.getByRole("button", { name: "Back" }).parent;
-    expect(String(inPlain?.props.className)).not.toContain("md:flex-row");
-  });
+  it.each(["plain", "panel"] as const)(
+    "keeps a %s header's back button beside a smaller title",
+    async (variant) => {
+      await renderWithProviders(
+        <ScreenHeader variant={variant} title="Prasad & Partner" onBack={jest.fn()} />,
+      );
+      const row = screen.getByRole("button", { name: "Back" }).parent;
+      expect(String(row?.props.className)).toContain("flex-row");
+      const title = screen.getByRole("header", { name: "Prasad & Partner" });
+      expect(row?.children).toContain(title.parent?.parent);
+      expect(String(title.props.className)).toContain("text-3xl");
+    },
+  );
 });

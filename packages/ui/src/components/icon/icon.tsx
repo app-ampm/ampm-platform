@@ -32,6 +32,8 @@ const TONE_CLASS: Record<IconTone, string> = {
   onBrand: "text-brand-ink",
   onHighlight: "text-highlight-ink",
   onHighlightDeep: "text-highlight-deep-ink",
+  onField: "text-field-ink",
+  onFieldMuted: "text-field-muted",
   success: "text-primary",
   warning: "text-alert",
   danger: "text-alert",

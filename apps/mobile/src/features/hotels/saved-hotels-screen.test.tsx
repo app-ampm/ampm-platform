@@ -1,11 +1,11 @@
 import { Text } from "react-native";
 
 import { ME_QUERY_KEY } from "@ampm/api-client";
-import type { EntitlementModule } from "@ampm/core";
+import type { EntitlementModule, SavedHotelView } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen, waitFor, within } from "../../test/render";
-import { SavedHotelsScreen } from "./saved-hotels-screen";
+import { HAVELI, PAVILION, SUBSCRIBER } from "./hotels-screen.fixtures";
 import {
   clientMe,
   COVER_URL,
@@ -13,7 +13,6 @@ import {
   fakeApi,
   HOTEL_ID,
   hotelFixture,
-  JAIPUR,
   offlineFetch,
   ok,
   pageOf,
@@ -21,226 +20,198 @@ import {
   renderWithApi,
   savedFixture,
 } from "./hotels.test-utils";
+import { SavedHotelsScreen } from "./saved-hotels-screen";
 
-const mockBack = jest.fn();
-const mockPush = jest.fn();
-const mockDismissTo = jest.fn();
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({
-    back: mockBack,
-    replace: jest.fn(),
-    push: mockPush,
-    dismissTo: mockDismissTo,
-  }),
-}));
+const ENTRY = savedFixture(PAVILION, "018f0000-0000-7000-8000-0000000000a1");
+const SECOND = savedFixture(HAVELI, "018f0000-0000-7000-8000-0000000000a2");
+const CARD_NAME = "The Lake Pavilion in Udaipur, Rajasthan, saved 2 Nov 2026";
+const REMOVE_NAME = "Remove The Lake Pavilion from your saved hotels";
 
-const mockWindow = { width: 390 };
-jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
-  __esModule: true,
-  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
-}));
+interface SavedApi {
+  readonly modules?: readonly EntitlementModule[];
+  /** Fails every change, as the server would on a write it refuses. */
+  readonly refuse?: boolean;
+}
 
-const ENTRY = savedFixture(hotelFixture(), "018f0000-0000-7000-8000-0000000000a1");
-
-/** The shortlist with one hotel; removing it answers as the API does, or fails when `refuse` is set. */
-function shortlistApi({ refuse = false }: { readonly refuse?: boolean } = {}) {
+/** The client's saved hotels; a removal and a note answer as the API does. */
+function savedApi(
+  items: readonly SavedHotelView[],
+  { modules = SUBSCRIBER, refuse = false }: SavedApi = {},
+) {
   return fakeApi((method, url) => {
-    if (method === "GET" && url.pathname === "/hotels/saved") return ok(pageOf([ENTRY]));
-    if (method === "DELETE" && url.pathname === `/hotels/${HOTEL_ID}/save`)
-      return refuse ? fail("internal", 500) : ok({ hotelId: HOTEL_ID });
-    return undefined;
-  });
-}
-
-const ROW_NAME = "The Lake Pavilion in Udaipur, Rajasthan, saved 2 Nov 2026";
-const REMOVE_NAME = "Remove The Lake Pavilion from your shortlist";
-
-/** An empty shortlist, for an account with these modules. */
-function emptyShortlistApi(modules: readonly EntitlementModule[]) {
-  return fakeApi((_, url) => {
     if (url.pathname === "/me") return ok(clientMe(modules));
-    return url.pathname === "/hotels/saved" ? ok(pageOf([])) : undefined;
+    if (url.pathname === "/hotels/saved") return ok(pageOf(items));
+    if (url.pathname !== `/hotels/${HOTEL_ID}/save`) return undefined;
+    if (refuse) return fail("internal", 500);
+    if (method === "PATCH") return ok({ ...ENTRY, note: "Great lawn" });
+    return method === "DELETE" ? ok({ hotelId: HOTEL_ID }) : undefined;
   });
 }
 
-beforeEach(() => {
-  mockWindow.width = 390;
-  mockBack.mockClear();
-  mockPush.mockClear();
-  mockDismissTo.mockClear();
-});
+const show = (fetchImpl: typeof fetch) => renderWithApi(<SavedHotelsScreen />, fetchImpl);
 
-describe("SavedHotelsScreen", () => {
-  it("shows the skeleton while the shortlist loads", async () => {
-    await renderWithApi(<SavedHotelsScreen />, pendingFetch);
-    expect(screen.getByTestId("saved-hotels-loading")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "My selection" })).toBeOnTheScreen();
-  });
+beforeEach(() => jest.clearAllMocks());
 
-  it("lists each saved hotel as a row that opens it", async () => {
-    await renderWithApi(<SavedHotelsScreen />, shortlistApi().fetch);
-    const row = await screen.findByRole("button", { name: ROW_NAME });
+describe("SavedHotelsScreen (CP-06)", () => {
+  it("lists each saved hotel as the search's card, which opens it", async () => {
+    await show(savedApi([ENTRY]).fetch);
+    const card = await screen.findByRole("button", { name: CARD_NAME });
     expect(screen.getByText("1 hotel")).toBeOnTheScreen();
-    expect(screen.getByText("Saved 2 Nov 2026")).toBeOnTheScreen();
-    expect(screen.getByLabelText("5-star")).toBeOnTheScreen();
-    await fireEvent.press(row);
-    expect(mockPush).toHaveBeenCalledWith({ pathname: "/hotels/[id]", params: { id: HOTEL_ID } });
+    expect(screen.getByText("Saved 2 Nov")).toBeOnTheScreen();
+    // The hotel's button speaks for what is drawn inside it, which is hidden from a screen reader.
+    const drawn = within(card);
+    expect(drawn.getByText("Holds 900", { includeHiddenElements: true })).toBeTruthy();
+    expect(drawn.getByText("₹18,000–24,000", { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(card);
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels/[id]",
+      params: { id: HOTEL_ID },
+    });
   });
 
-  it("shows the saved hotel's cover photo when one is set, replacing the placeholder", async () => {
-    const entry = savedFixture(
-      hotelFixture({ coverUrl: COVER_URL }),
-      "018f0000-0000-7000-8000-0000000000a2",
-    );
-    const api = fakeApi((method, url) =>
-      method === "GET" && url.pathname === "/hotels/saved" ? ok(pageOf([entry])) : undefined,
-    );
-    await renderWithApi(<SavedHotelsScreen />, api.fetch);
-    // The row's Pressable collapses its children into one a11y element (the row names the hotel), so the
-    // decorative cover is hidden from the default query — it still renders, replacing the illustration.
+  it("shows the hotel's cover when it has one, in place of its place's drawing", async () => {
+    const entry = savedFixture(hotelFixture({ coverUrl: COVER_URL }), ENTRY.id);
+    await show(savedApi([entry]).fetch);
     expect(
       await screen.findByLabelText("Photo of The Lake Pavilion", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    ).toBeTruthy();
     expect(
       screen.queryByRole("image", { name: "Illustration of Udaipur", includeHiddenElements: true }),
     ).toBeNull();
   });
 
-  it("removes a hotel from the shortlist", async () => {
-    const api = shortlistApi();
-    await renderWithApi(<SavedHotelsScreen />, api.fetch);
+  it("removes a hotel, and says so when it could not", async () => {
+    const api = savedApi([ENTRY]);
+    await show(api.fetch);
     await fireEvent.press(await screen.findByRole("button", { name: REMOVE_NAME }));
     await waitFor(() => expect(api.calls).toContain(`DELETE /hotels/${HOTEL_ID}/save`));
-  });
-
-  it("says so when the removal fails", async () => {
-    await renderWithApi(<SavedHotelsScreen />, shortlistApi({ refuse: true }).fetch);
+    await screen.unmount();
+    await show(savedApi([ENTRY], { refuse: true }).fetch);
     await fireEvent.press(await screen.findByRole("button", { name: REMOVE_NAME }));
     expect(await screen.findByText("Could not remove the hotel")).toBeOnTheScreen();
-    // Dismissing also clears the toast's timer, which would otherwise outlive the test.
     await fireEvent.press(screen.getByRole("button", { name: uiCopy.dismiss }));
-    expect(screen.queryByText("Could not remove the hotel")).toBeNull();
   });
 
-  it("goes back to the search", async () => {
-    await renderWithApi(<SavedHotelsScreen />, pendingFetch);
+  it("adds the next page under the first", async () => {
+    const api = fakeApi((_method, url) => {
+      if (url.pathname !== "/hotels/saved") return undefined;
+      return url.searchParams.get("cursor") === "p2"
+        ? ok(pageOf([SECOND]))
+        : ok(pageOf([ENTRY], "p2"));
+    });
+    await show(api.fetch);
+    expect(await screen.findByText("1+ hotels")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("saved-load-more"));
+    expect(await screen.findByRole("button", { name: /^Amber Haveli in/ })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: CARD_NAME })).toBeOnTheScreen();
+  });
+
+  it("goes back to where the client came from", async () => {
+    await show(pendingFetch);
     await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
-    expect(mockBack).toHaveBeenCalledTimes(1);
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
+});
 
-  it("explains how the shortlist fills when it is empty, and opens the search", async () => {
-    const api = emptyShortlistApi(["hotel_discovery", "saved_hotels"]);
-    await renderWithApi(<SavedHotelsScreen />, api.fetch);
-    expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
-    await fireEvent.press(await screen.findByRole("button", { name: "Browse hotels" }));
-    expect(mockDismissTo).toHaveBeenCalledWith("/hotels");
-  });
-
-  it("offers no search to a lapsed subscription, which keeps its saved names only", async () => {
-    const api = emptyShortlistApi(["saved_hotels"]);
-    const queryClient = await renderWithApi(<SavedHotelsScreen />, api.fetch);
-    expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
-    await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
-    expect(screen.queryByRole("button", { name: "Browse hotels" })).toBeNull();
-  });
-
-  it("asks a signed-out client to sign in", async () => {
-    await renderWithApi(<SavedHotelsScreen />, fakeApi(() => fail("unauthenticated", 401)).fetch);
-    expect(await screen.findByText("Sign in to view your shortlist")).toBeOnTheScreen();
-  });
-
-  it("shows the retryable error state when the API fails", async () => {
-    await renderWithApi(<SavedHotelsScreen />, fakeApi(() => fail("internal", 500)).fetch);
-    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
-  });
-
-  it("shows the offline state on a network failure", async () => {
-    await renderWithApi(<SavedHotelsScreen />, offlineFetch);
-    expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
-  });
-
-  it("places the tab bar the route passes in", async () => {
-    await renderWithApi(<SavedHotelsScreen tabBar={<Text>Tab bar</Text>} />, pendingFetch);
-    expect(screen.getByText("Tab bar")).toBeOnTheScreen();
-  });
-
-  it("picks two saved hotels in compare mode and opens the side-by-side", async () => {
-    const a = savedFixture(hotelFixture(), "018f0000-0000-7000-8000-0000000000a1");
-    const b = savedFixture(
-      hotelFixture({
-        id: "018f0000-0000-7000-8000-00000000cafe",
-        slug: "amber-haveli-jaipur",
-        name: "Amber Haveli",
-        destination: JAIPUR,
-      }),
-      "018f0000-0000-7000-8000-0000000000a2",
-    );
-    const api = fakeApi((method, url) => {
-      if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "saved_hotels"]));
-      if (method === "GET" && url.pathname === "/hotels/saved") return ok(pageOf([a, b]));
-      return undefined;
-    });
-    await renderWithApi(<SavedHotelsScreen />, api.fetch);
-    await screen.findByText("2 hotels");
-    await fireEvent.press(await screen.findByRole("button", { name: "Compare" }));
-    await fireEvent.press(screen.getByTestId(`compare-select-${a.hotel.id}`));
-    await fireEvent.press(screen.getByTestId(`compare-select-${b.hotel.id}`));
-    await fireEvent.press(screen.getByRole("button", { name: "Compare" }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/hotels/compare",
-      params: { ids: `${a.hotel.id},${b.hotel.id}` },
-    });
-  });
-
-  it("shows a saved hotel's note under its row, with an Edit affordance", async () => {
-    const withNote = { ...ENTRY, note: "Great lawn, waiting on a quote" };
-    const api = fakeApi((method, url) => {
-      if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "saved_hotels"]));
-      return method === "GET" && url.pathname === "/hotels/saved"
-        ? ok(pageOf([withNote]))
-        : undefined;
-    });
-    await renderWithApi(<SavedHotelsScreen />, api.fetch);
+describe("the client's own note (B15)", () => {
+  it("shows the note in place of the day it was saved, and offers to edit it", async () => {
+    await show(savedApi([{ ...ENTRY, note: "Great lawn, waiting on a quote" }]).fetch);
     expect(await screen.findByText("Great lawn, waiting on a quote")).toBeOnTheScreen();
-    // With a note the editor affordance reads "Edit", not "Add".
+    expect(screen.queryByText("Saved 2 Nov")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Edit note for The Lake Pavilion" }),
     ).toBeOnTheScreen();
   });
 
-  it("edits a saved hotel's note from the sheet (PATCH /hotels/:id/save)", async () => {
-    const api = fakeApi((method, url) => {
-      if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "saved_hotels"]));
-      if (method === "GET" && url.pathname === "/hotels/saved") return ok(pageOf([ENTRY]));
-      if (method === "PATCH" && url.pathname === `/hotels/${HOTEL_ID}/save`)
-        return ok({ ...ENTRY, note: "Great lawn" });
-      return undefined;
-    });
-    await renderWithApi(<SavedHotelsScreen />, api.fetch);
-    // ENTRY has no note, so the affordance is "Add a note"; it opens the editor sheet.
+  it("is written in a sheet that names the hotel, and saved", async () => {
+    const api = savedApi([ENTRY]);
+    await show(api.fetch);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Add a note for The Lake Pavilion" }),
+    );
+    expect(await screen.findByText("Your note on The Lake Pavilion")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("Your note"), "Great lawn");
+    await fireEvent.press(screen.getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(api.calls).toContain(`PATCH /hotels/${HOTEL_ID}/save`));
+  });
+
+  it("keeps the words in the sheet when they could not be saved", async () => {
+    await show(savedApi([ENTRY], { refuse: true }).fetch);
     await fireEvent.press(
       await screen.findByRole("button", { name: "Add a note for The Lake Pavilion" }),
     );
     await fireEvent.changeText(await screen.findByLabelText("Your note"), "Great lawn");
     await fireEvent.press(screen.getByRole("button", { name: "Save note" }));
-    await waitFor(() => expect(api.calls).toContain(`PATCH /hotels/${HOTEL_ID}/save`));
+    expect(await screen.findByText("Could not save your note")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Your note")).toHaveDisplayValue("Great lawn");
+    await fireEvent.press(screen.getByRole("button", { name: uiCopy.dismiss }));
   });
 });
 
-describe("SavedHotelsScreen rows on a phone", () => {
-  it("lets a long name wrap and sets the star chip under it, beside the destination", async () => {
-    await renderWithApi(<SavedHotelsScreen />, shortlistApi().fetch);
-    const row = await screen.findByRole("button", { name: ROW_NAME });
-    const name = within(row).getByText("The Lake Pavilion", { includeHiddenElements: true });
-    // The name no longer shares its line with the chip and the two buttons, so it is never cut to one line.
-    expect(name.props.numberOfLines).toBe(2);
-    const destination = within(row).getByText("Udaipur, Rajasthan", {
-      includeHiddenElements: true,
+describe("picking saved hotels to compare", () => {
+  it("offers no compare with only one saved, or on a plan that no longer browses", async () => {
+    await show(savedApi([ENTRY]).fetch);
+    await screen.findByRole("button", { name: CARD_NAME });
+    expect(screen.queryByRole("button", { name: "Compare" })).toBeNull();
+    await screen.unmount();
+    const queryClient = await show(savedApi([ENTRY, SECOND], { modules: ["saved_hotels"] }).fetch);
+    await screen.findByText("2 hotels");
+    await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+    expect(screen.queryByRole("button", { name: "Compare" })).toBeNull();
+  });
+
+  it("turns the cards into picks, and opens two of them side by side", async () => {
+    await show(savedApi([ENTRY, SECOND]).fetch);
+    await fireEvent.press(await screen.findByRole("button", { name: "Compare" }));
+    // The pick takes the place of the note and remove buttons, on the same card.
+    expect(screen.queryByRole("button", { name: REMOVE_NAME })).toBeNull();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Compare The Lake Pavilion" }));
+    expect(screen.getByText("1 selected")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Compare" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Compare Amber Haveli" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Compare" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/hotels/compare",
+      params: { ids: `${HOTEL_ID},${HAVELI.id}` },
     });
-    expect(
-      within(destination.parent!.parent!).getByLabelText("5-star", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
-    expect(screen.queryByTestId("saved-grid")).toBeNull();
+  });
+});
+
+describe("SavedHotelsScreen in every other state", () => {
+  it("shows the cards' shapes while they load, over the tab bar the route passes", async () => {
+    await renderWithApi(<SavedHotelsScreen tabBar={<Text>Tab bar</Text>} />, pendingFetch);
+    expect(screen.getByTestId("saved-hotels-loading")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Saved hotels" })).toBeOnTheScreen();
+    expect(screen.getByText("Tab bar")).toBeOnTheScreen();
+  });
+
+  it("explains how the list fills when it is empty, and opens the search", async () => {
+    await show(savedApi([]).fetch);
+    expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("button", { name: "Look at hotels" }));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels");
+  });
+
+  it("offers no search to a plan that ended, which keeps its saved hotels only", async () => {
+    const queryClient = await show(savedApi([], { modules: ["saved_hotels"] }).fetch);
+    expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
+    await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
+    expect(screen.queryByRole("button", { name: "Look at hotels" })).toBeNull();
+  });
+
+  it("asks a signed-out client to sign in", async () => {
+    await show(fakeApi(() => fail("unauthenticated", 401)).fetch);
+    expect(await screen.findByText("Sign in to see your saved hotels")).toBeOnTheScreen();
+  });
+
+  it("offers to try again when the API fails, and says when it is offline", async () => {
+    await show(fakeApi(() => fail("internal", 500)).fetch);
+    expect(await screen.findByRole("button", { name: uiCopy.retry })).toBeOnTheScreen();
+    await screen.unmount();
+    await show(offlineFetch);
+    expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 });

@@ -47,3 +47,39 @@ export function formatAmount(value: ClientAmount | InternalAmount, locale = "en-
     maximumFractionDigits: whole ? 0 : 2,
   }).format(value.minor / 100);
 }
+
+/** The steps a short amount is counted in, largest first: crore, lakh and thousand, in rupees. */
+const SHORT_STEPS = [
+  { rupees: 1_00_00_000, suffix: " Cr" },
+  { rupees: 1_00_000, suffix: " L" },
+  { rupees: 1_000, suffix: "K" },
+] as const;
+
+/** Below this a figure is as short in full: "₹3,200–3,800", not "₹3.2–3.8K". */
+const SHORT_FROM_RUPEES = 10_000;
+
+/** An amount's digits and its step: 24,000 is "24" and "K"; 1,25,000 is "1.3" and " L". */
+function shortParts(
+  value: ClientAmount,
+  isStepped: boolean,
+): { readonly digits: string; readonly suffix: string } {
+  const rupees = value.minor / 100;
+  const step = isStepped ? SHORT_STEPS.find((candidate) => rupees >= candidate.rupees) : undefined;
+  const digits = new Intl.NumberFormat("en-IN", { maximumFractionDigits: step ? 1 : 0 });
+  return { digits: digits.format(rupees / (step?.rupees ?? 1)), suffix: step?.suffix ?? "" };
+}
+
+/**
+ * A client amount or range short enough for a narrow bar or a column: "₹18–24K", "₹80K–1.2 L". It is
+ * rounded to one decimal, so the full figure (`formatAmount`) must be on the same page or spoken.
+ *
+ *   formatShortAmount(clientAmount(1800000), clientAmount(2400000)) // "₹18–24K"
+ */
+export function formatShortAmount(amount: ClientAmount, amountMax?: ClientAmount | null): string {
+  const isStepped = (amountMax ?? amount).minor / 100 >= SHORT_FROM_RUPEES;
+  const low = shortParts(amount, isStepped);
+  if (!amountMax || amountMax.minor === amount.minor) return `₹${low.digits}${low.suffix}`;
+  const high = shortParts(amountMax, isStepped);
+  const lowSuffix = low.suffix === high.suffix ? "" : low.suffix;
+  return `₹${low.digits}${lowSuffix}–${high.digits}${high.suffix}`;
+}

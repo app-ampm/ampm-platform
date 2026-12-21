@@ -1,5 +1,6 @@
 import { formatCountdown, indianPhone, spokenCountdown } from "@ampm/core";
-import { Button, Card, OtpInput, Row, Stack, Text } from "@ampm/ui";
+import { Button, Card, OtpInput, Row, Stack, Text, useSignInLayoutMode } from "@ampm/ui";
+import type { ReactNode } from "react";
 
 import type { CodeDelivery, CodeStep, SentCode } from "./client-code-step.types";
 import { InlineAlert } from "./inline-alert";
@@ -22,12 +23,11 @@ function expiryLabel(seconds: number): string {
   return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
-/** Why the code is on screen, and how long it lasts: the demo sends no SMS; production's isn't live. */
-function shownCodeCaption(delivery: CodeDelivery, expiresInSeconds: number): string {
-  const expiry = `It expires in ${expiryLabel(expiresInSeconds)}.`;
+/** Why the code is on screen: the demo sends no SMS; production's isn't live. */
+function shownCodeCaption(delivery: CodeDelivery): string {
   return delivery === "screen"
-    ? `Demo only: no SMS is sent. ${expiry}`
-    : `Sent by SMS too, and shown here while SMS delivery isn't live yet. ${expiry}`;
+    ? "Demo only: no SMS is sent."
+    : "Sent by SMS too, and shown here while SMS delivery isn’t live yet.";
 }
 
 export interface ClientCodeStepProps {
@@ -35,17 +35,14 @@ export interface ClientCodeStepProps {
   readonly sent: SentCode;
   /** By SMS (AMPM's own sign-in) or only on screen (the dev demo): it picks the wording. */
   readonly delivery: CodeDelivery;
-  /**
-   * Over the heading: "Signing in", "Account created for Aditi Sharma". Activation has none: its card
-   * title already says what is happening.
-   */
-  readonly eyebrow?: string | undefined;
   /** Where the code went, as shown: "+91 98765 43210", or the activation's "+91 ••••• •3210". */
   readonly destination: string;
   /** The same, as a screen reader should say it, when the shown form reads badly (masked digits). */
   readonly spokenDestination?: string | undefined;
-  /** The gold action; "Verify and sign in" unless given. */
+  /** The gold action; "Verify" unless given. */
   readonly verifyLabel?: string | undefined;
+  /** Between the code and the gold action: "Remember this device". */
+  readonly children?: ReactNode;
 }
 
 interface ShownCodeProps {
@@ -59,7 +56,7 @@ function ShownCode({ step, code, caption }: ShownCodeProps) {
   return (
     <Card tone="flat" padding="sm" testID="shown-code">
       <Stack gap={2}>
-        <Text variant="eyebrow">Your one-time code</Text>
+        <Text variant="label">Your one-time code</Text>
         <Row gap={3} align="center" justify="between" wrap>
           <Text
             variant="data"
@@ -78,95 +75,114 @@ function ShownCode({ step, code, caption }: ShownCodeProps) {
             Use this code
           </Button>
         </Row>
-        <Text variant="caption">{caption}</Text>
+        <Text variant="bodySmall" tone="muted">
+          {caption}
+        </Text>
       </Stack>
     </Card>
   );
 }
 
-type CodeHeaderProps = Pick<
+type DestinationProps = Pick<
   ClientCodeStepProps,
-  "step" | "delivery" | "eyebrow" | "destination" | "spokenDestination"
+  "step" | "delivery" | "destination" | "spokenDestination"
 >;
 
-/** The number with no-break spaces, so a sentence that wraps never splits it ("+91 / 98765 43210"). */
-function unbroken(text: string): string {
-  return text.replace(/ /g, " ");
-}
-
-/** Where the code went: the bare number in the demo (no SMS), the sentence when an SMS went out. */
-function Destination({ delivery, destination, spokenDestination }: CodeHeaderProps) {
-  if (delivery === "screen") {
-    return (
-      <Text variant="data" tone="body">
+/** The number the code went to and, when it can change, the way back to change it. */
+function Destination({ step, delivery, destination, spokenDestination }: DestinationProps) {
+  const spoken =
+    delivery === "sms" ? `Code sent to ${spokenDestination ?? destination}` : undefined;
+  return (
+    <Row gap={2} align="center" justify="between">
+      <Text
+        weight="bold"
+        className="shrink text-lg tabular-nums"
+        {...(spoken ? { accessibilityLabel: spoken } : {})}
+      >
         {destination}
       </Text>
-    );
-  }
-  return (
-    <Text
-      variant="bodySmall"
-      tone="body"
-      className="flex-1"
-      accessibilityLabel={
-        spokenDestination ? `We sent a 6-digit code to ${spokenDestination}` : undefined
-      }
-    >
-      {`We sent a 6-digit code to ${unbroken(destination)}`}
-    </Text>
+      {step.change ? (
+        <Button
+          variant="link"
+          size="sm"
+          disabled={step.verifying}
+          accessibilityLabel="Change the number"
+          onPress={step.change}
+        >
+          Change
+        </Button>
+      ) : null}
+    </Row>
   );
 }
 
-/** Who the code is for, where it went, and (when the number can change) the way back to change it. */
-function CodeHeader(props: CodeHeaderProps) {
-  const { step, eyebrow } = props;
-  return (
-    <Stack gap={1}>
-      {eyebrow ? <Text variant="eyebrow">{eyebrow}</Text> : null}
-      <Text variant="heading" accessibilityRole="header">
-        Enter your code
-      </Text>
-      <Row gap={2} align="center" justify="between">
-        <Destination {...props} />
-        {step.change ? (
-          <Button variant="ghost" size="sm" disabled={step.verifying} onPress={step.change}>
-            Change
-          </Button>
-        ) : null}
-      </Row>
-    </Stack>
-  );
-}
-
-/** "Send a new code", held back with its countdown until the API would take another request. */
+/** "Resend", held back with its countdown until the API would take another request. */
 function ResendButton({ step, sent }: { readonly step: CodeStep; readonly sent: SentCode }) {
   const left = useResendCountdown(sent);
   const waiting = left > 0;
   return (
     <Button
-      fullWidth
-      variant="ghost"
-      size="md"
+      variant="link"
+      size="sm"
       loading={step.sending}
       disabled={waiting || step.verifying}
       onPress={step.resend}
-      accessibilityLabel={waiting ? `Send a new code in ${spokenCountdown(left)}` : undefined}
+      accessibilityLabel={
+        waiting ? `Send a new code in ${spokenCountdown(left)}` : "Send a new code"
+      }
     >
-      {waiting ? `Send a new code in ${formatCountdown(left)}` : "Send a new code"}
+      {waiting ? `Resend ${formatCountdown(left)}` : "Resend"}
     </Button>
   );
 }
 
-interface CodeActionsProps {
-  readonly step: CodeStep;
-  readonly sent: SentCode;
-  readonly verifyLabel: string;
+/** Under the cells: how long the code lasts, and a fresh one; why a fresh one was refused under it. */
+function CodeFoot({ step, sent }: { readonly step: CodeStep; readonly sent: SentCode }) {
+  return (
+    <Stack>
+      <Row gap={2} align="center" justify="between">
+        <Text variant="caption" tone="muted" className="shrink">
+          {`It lasts ${expiryLabel(sent.expiresInSeconds)}.`}
+        </Text>
+        <ResendButton step={step} sent={sent} />
+      </Row>
+      <InlineAlert text={step.sendError} />
+    </Stack>
+  );
 }
 
-/** Verify (the gold action), then a fresh code once the wait is over, and why one was refused. */
-function CodeActions({ step, sent, verifyLabel }: CodeActionsProps) {
+/**
+ * The code step after a code was sent, for the dev demo, AMPM's own client sign-in and a client's
+ * activation alike: the number it went to, with Change when the number can change; the code itself when
+ * there is one to show (the demo's, or production's while SMS delivery is not live, D-147); the six
+ * cells; "Resend" once the wait the API asked for is over; Verify. The page's title and the line under it
+ * ask for the code, so the cells keep their label for screen readers. A full code verifies at once,
+ * whether typed, filled in from an SMS or by "Use this code".
+ *
+ *   <ClientCodeStep step={signIn} sent={sent} delivery="sms" destination="+91 98765 43210" />
+ */
+export function ClientCodeStep(props: ClientCodeStepProps) {
+  const { step, sent, delivery, verifyLabel = "Verify", children } = props;
+  const mode = useSignInLayoutMode();
+  const shown = sent.screenCode;
   return (
-    <Stack gap={2}>
+    <Stack gap={4} testID="client-code-step">
+      <Destination {...props} />
+      {shown ? <ShownCode step={step} code={shown} caption={shownCodeCaption(delivery)} /> : null}
+      <Stack gap={1}>
+        <OtpInput
+          hideLabel
+          look={mode === "phone" ? "boxes" : "field"}
+          value={step.code}
+          onChangeText={step.setCode}
+          onComplete={step.confirm}
+          errorText={step.codeError}
+          // An SMS code fills in from the keyboard's suggestion once the field has focus.
+          autoFocus={delivery === "sms"}
+        />
+        <CodeFoot step={step} sent={sent} />
+      </Stack>
+      {children}
       <Button
         fullWidth
         size="lg"
@@ -176,50 +192,6 @@ function CodeActions({ step, sent, verifyLabel }: CodeActionsProps) {
       >
         {verifyLabel}
       </Button>
-      <ResendButton step={step} sent={sent} />
-      <InlineAlert text={step.sendError} />
-    </Stack>
-  );
-}
-
-/**
- * The code step after a code was sent (D1's "Enter your code"), for the dev demo, AMPM's own client
- * sign-in and a client's activation alike: where the code went, with Change when the number can
- * change; the code itself when there is one to show (the demo's, or production's while SMS delivery is
- * not live, D-147); the six boxes; Verify; and "Send a new code" once the wait the API asked for is
- * over. A full code verifies at once, whether typed, filled in from an SMS or by "Use this code".
- *
- *   <ClientCodeStep step={signIn} sent={sent} delivery="sms" eyebrow="Signing in" destination="+91 98765 43210" />
- */
-export function ClientCodeStep({
-  step,
-  sent,
-  delivery,
-  verifyLabel = "Verify and sign in",
-  ...header
-}: ClientCodeStepProps) {
-  const shown = sent.screenCode;
-  const expiry = expiryLabel(sent.expiresInSeconds);
-  return (
-    <Stack gap={4.5} testID="client-code-step">
-      <CodeHeader step={step} delivery={delivery} {...header} />
-      {shown ? (
-        <ShownCode
-          step={step}
-          code={shown}
-          caption={shownCodeCaption(delivery, sent.expiresInSeconds)}
-        />
-      ) : null}
-      <OtpInput
-        value={step.code}
-        onChangeText={step.setCode}
-        onComplete={step.confirm}
-        helpText={shown ? "Enter the 6-digit code" : `The code expires in ${expiry}.`}
-        errorText={step.codeError}
-        // An SMS code fills in from the keyboard's suggestion once the field has focus.
-        autoFocus={delivery === "sms"}
-      />
-      <CodeActions step={step} sent={sent} verifyLabel={verifyLabel} />
     </Stack>
   );
 }

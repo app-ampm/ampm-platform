@@ -51,8 +51,15 @@ export const screenContentStyles = variants("flex w-full flex-col gap-4 pt-4 md:
 export type ScreenContentStyleProps = VariantProps<typeof screenContentStyles>;
 export type ScreenWidth = NonNullable<ScreenContentStyleProps["width"]>;
 
-/** The sticky footer: the canvas along the bottom edge under a rule. */
-export const screenFooterStyles = "border-t border-subtle bg-surface";
+/** The sticky footer along the bottom edge, under a rule: the canvas, or cream below a paper page. */
+export const screenFooterStyles = variants("border-t border-subtle", {
+  variants: {
+    tone: { night: "bg-surface", cream: "on-paper bg-surface-elevated" },
+  },
+  defaultVariants: { tone: "night" },
+});
+
+export type ScreenFooterTone = NonNullable<VariantProps<typeof screenFooterStyles>["tone"]>;
 
 /** The footer's content keeps the screen's gutters and column; the home indicator adds its own room. */
 export const screenFooterContentStyles = variants("flex w-full pt-4", {

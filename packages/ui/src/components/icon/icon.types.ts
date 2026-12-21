@@ -14,6 +14,8 @@ export type IconTone =
   | "onBrand"
   | "onHighlight"
   | "onHighlightDeep"
+  | "onField"
+  | "onFieldMuted"
   | "success"
   | "warning"
   | "danger"

@@ -70,7 +70,7 @@ function UnitChevron() {
   return (
     <SiteIcon
       name="chevron-down"
-      className="pointer-events-none absolute inset-y-0 right-3 my-auto text-muted"
+      className="pointer-events-none absolute inset-y-0 right-3 my-auto text-field-muted"
     />
   );
 }
@@ -113,7 +113,7 @@ function UnitList({
   );
 }
 
-/** The unit list after the number, past a pearl rule. */
+/** The unit list after the number, past a rule. */
 function UnitSelect(props: UnitListProps) {
   return (
     <>
@@ -126,7 +126,7 @@ function UnitSelect(props: UnitListProps) {
 }
 
 /**
- * A number with its unit in one field pill (peacock-night.md §6, Input): the number as typed, then a rule
+ * A number with its unit in one field: the number as typed, then a rule
  * and a native list of units, so an area is given in sq ft or m² as the hotel's fact sheet gives it. Both
  * controls carry the field's error or help, and the list has a name of its own.
  *

@@ -1,16 +1,26 @@
-import type { DestinationBrowseItem, HotelDestinationView } from "@ampm/core";
+import { Text } from "react-native";
+
+import type { DestinationBrowseItem } from "@ampm/core";
+import { uiCopy } from "@ampm/ui";
 
 import { fireEvent, screen } from "../../test/render";
 import { HotelDestinationsScreen } from "./hotel-destinations-screen";
-import { fakeApi, JAIPUR, ok, renderWithApi, UDAIPUR } from "./hotels.test-utils";
+import {
+  clientMe,
+  fail,
+  fakeApi,
+  JAIPUR,
+  offlineFetch,
+  ok,
+  pageOf,
+  pendingFetch,
+  renderWithApi,
+  UDAIPUR,
+} from "./hotels.test-utils";
 
-const mockBack = jest.fn();
-const mockPush = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, push: mockPush, replace: jest.fn() }),
-}));
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-// A list on a phone and a tablet, D3's tiles three across from 1024.
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -19,73 +29,120 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 
 const UDAIPUR_D: DestinationBrowseItem = { ...UDAIPUR, hotelCount: 5 };
 const JAIPUR_D: DestinationBrowseItem = { ...JAIPUR, hotelCount: 1 };
-const GOA_ID = "018f0000-0000-7000-8000-0000000000a1";
-const KERALA_ID = "018f0000-0000-7000-8000-0000000000a2";
+const GOA_D: DestinationBrowseItem = {
+  ...UDAIPUR,
+  id: "018f0000-0000-7000-8000-0000000000a1",
+  name: "Goa",
+  slug: "goa",
+  state: "Goa",
+  hotelCount: 2,
+};
 
-function destinationsApi(items: readonly DestinationBrowseItem[]) {
-  return fakeApi((method, url) =>
-    method === "GET" && url.pathname === "/hotels/destinations" ? ok({ items }) : undefined,
-  );
+function placesApi(items: readonly DestinationBrowseItem[]) {
+  return fakeApi((method, url) => {
+    if (url.pathname === "/me") return ok(clientMe(["hotel_discovery", "saved_hotels"]));
+    if (url.pathname === "/hotels/saved") return ok(pageOf([]));
+    return method === "GET" && url.pathname === "/hotels/destinations" ? ok({ items }) : undefined;
+  });
 }
 
 beforeEach(() => {
   mockWindow.width = 390;
-  mockBack.mockClear();
-  mockPush.mockClear();
+  jest.clearAllMocks();
 });
 
-describe("HotelDestinationsScreen", () => {
-  it("lists the destinations with their hotel counts and opens one", async () => {
-    await renderWithApi(<HotelDestinationsScreen />, destinationsApi([UDAIPUR_D, JAIPUR_D]).fetch);
-    expect(await screen.findByText("Udaipur")).toBeOnTheScreen();
-    expect(screen.getByText("5 hotels · Rajasthan")).toBeOnTheScreen();
-    expect(screen.getByText("Jaipur")).toBeOnTheScreen();
-    expect(screen.getByText("1 hotel · Rajasthan")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Udaipur, 5 hotels · Rajasthan" }));
-    expect(mockPush).toHaveBeenCalledWith({
+describe("HotelDestinationsScreen (CP-02)", () => {
+  it("counts the places in its title and opens one from its card, which says it all", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D]).fetch);
+    expect(await screen.findByRole("header", { name: "2 places to marry" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Jaipur, 1 hotel, Rajasthan" })).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Udaipur, 5 hotels, Rajasthan" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/hotels/destinations/[id]",
       params: { id: UDAIPUR.id, name: "Udaipur" },
     });
   });
 
-  it("keeps the list below 1024", async () => {
-    mockWindow.width = 768;
-    await renderWithApi(<HotelDestinationsScreen />, destinationsApi([UDAIPUR_D, JAIPUR_D]).fetch);
-    expect(await screen.findByText("5 hotels · Rajasthan")).toBeOnTheScreen();
-    expect(screen.queryByTestId("destination-tiles")).toBeNull();
-  });
-
-  it("shows the destinations as tiles three across from 1024, each opening its hotels", async () => {
-    mockWindow.width = 1440;
-    const goa: HotelDestinationView = {
-      ...UDAIPUR,
-      id: GOA_ID,
-      name: "Goa",
-      region: null,
-      state: "Goa",
-    };
-    const items = [
-      UDAIPUR_D,
-      JAIPUR_D,
-      { ...goa, hotelCount: 2 },
-      { ...goa, id: KERALA_ID, name: "Kerala", hotelCount: 3 },
-    ];
-    await renderWithApi(<HotelDestinationsScreen />, destinationsApi(items).fetch);
+  it.each([
+    [390, [1, 1, 1]],
+    [768, [2, 2]],
+    [1440, [4]],
+  ])("sets the cards in as many columns as %i holds, the last row padded", async (width, rows) => {
+    mockWindow.width = width;
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D, GOA_D]).fetch);
     const tiles = await screen.findByTestId("destination-tiles");
     expect(
       tiles.children.map((row) => (typeof row === "string" ? 0 : row.children.length)),
-    ).toEqual([3, 3]);
-    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
-    expect(screen.getByText("5 hotels")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Udaipur, 5 hotels · Rajasthan" }));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/hotels/destinations/[id]",
-      params: { id: UDAIPUR.id, name: "Udaipur" },
-    });
+    ).toEqual(rows);
   });
 
-  it("says so when there are no destinations", async () => {
-    await renderWithApi(<HotelDestinationsScreen />, destinationsApi([]).fetch);
-    expect(await screen.findByText("No destinations yet")).toBeOnTheScreen();
+  it("narrows the places to a region and back, saying which is on", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D, GOA_D]).fetch);
+    await fireEvent.press(await screen.findByRole("button", { name: "Goa, 1" }));
+    expect(screen.getByRole("button", { name: "Goa, 1" })).toBeSelected();
+    expect(screen.getByRole("button", { name: "Goa, 2 hotels, Goa" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Udaipur/ })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "All, 3" }));
+    expect(screen.getByRole("button", { name: /^Udaipur/ })).toBeOnTheScreen();
+  });
+
+  it("offers no regions when they would only name the places again", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, GOA_D]).fetch);
+    await screen.findByRole("button", { name: /^Udaipur/ });
+    expect(screen.queryByLabelText("Regions")).toBeNull();
+    await screen.unmount();
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D]).fetch);
+    await screen.findByRole("button", { name: /^Udaipur/ });
+    expect(screen.queryByLabelText("Regions")).toBeNull();
+  });
+
+  it("has the round back button on a phone and the hotel pages' tabs at a desk", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D]).fetch);
+    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("discovery-tabs")).toBeNull();
+    await screen.unmount();
+    mockWindow.width = 1440;
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D]).fetch);
+    expect(await screen.findByTestId("discovery-tabs")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: uiCopy.screenHeader.back })).toBeNull();
+  });
+});
+
+describe("HotelDestinationsScreen in every other state", () => {
+  it("shows the cards' shapes while the places load, over the tab bar the route passes", async () => {
+    await renderWithApi(<HotelDestinationsScreen tabBar={<Text>Tab bar</Text>} />, pendingFetch);
+    expect(screen.getByTestId("destinations-loading")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Places to marry" })).toBeOnTheScreen();
+    expect(screen.getByText("Tab bar")).toBeOnTheScreen();
+  });
+
+  it("says so when there are no places", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, placesApi([]).fetch);
+    expect(await screen.findByText("No places yet")).toBeOnTheScreen();
+  });
+
+  it("asks a signed-out client to sign in", async () => {
+    await renderWithApi(
+      <HotelDestinationsScreen />,
+      fakeApi(() => fail("unauthenticated", 401)).fetch,
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Sign in" }));
+    expect(mockRouter.replace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("points an account without hotel discovery to the plans' words, with no retry", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, fakeApi(() => undefined).fetch);
+    expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
+  });
+
+  it("offers to try again when the API fails, and says when it is offline", async () => {
+    await renderWithApi(<HotelDestinationsScreen />, fakeApi(() => fail("internal", 500)).fetch);
+    expect(await screen.findByRole("button", { name: uiCopy.retry })).toBeOnTheScreen();
+    await screen.unmount();
+    await renderWithApi(<HotelDestinationsScreen />, offlineFetch);
+    expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 });

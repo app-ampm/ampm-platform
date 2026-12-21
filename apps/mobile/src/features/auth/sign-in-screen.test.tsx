@@ -60,7 +60,7 @@ const mockDemo = {
   error: null,
 };
 
-// The window's width picks the arrangement: P1 below 768, one card to 1023, D1's split from 1024.
+// The window's width picks the arrangement: a sheet below 768, a band to 1023, beside each other from 1024.
 const mockWindow = { width: 1440, listeners: new Set<() => void>() };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => {
   const react = jest.requireActual<typeof ReactModule>("react");
@@ -86,7 +86,6 @@ async function resizeTo(width: number) {
 }
 
 const STAFF = ["Sameer Sales", "Asha Admin", "Hema Hotels", "Farah Finance"];
-const FOOTER = "Demo build · codes appear on screen, no SMS";
 
 /** A className's classes, matched whole. */
 const classes = (value: unknown): readonly string[] =>
@@ -99,39 +98,27 @@ describe("SignInScreen", () => {
     mockDevLogin.variables = undefined;
   });
 
-  it("lays D1 on a desktop: the hero beside a card holding the Sign in / Sign up switch", async () => {
+  it("stands the lake beside the form with its Sign in / Sign up switch on a desktop", async () => {
     mockWindow.width = 1440;
     await renderWithProviders(<SignInScreen />);
-    const hero = within(screen.getByTestId("sign-in-hero"));
-    const title = hero.getByRole("header", { name: "Welcome back." });
-    // D1's 88 from 1280; 64 from 1024, where the headline column is too narrow for "Welcome" at 88.
-    expect(classes(title.props.className)).toEqual(
-      expect.arrayContaining(["lg:text-6xl", "xl:text-7xl", "lg:tracking-tight"]),
-    );
-    expect(classes(title.props.className)).not.toContain("lg:text-7xl");
-    expect(hero.getByText(FOOTER)).toBeOnTheScreen();
-
-    const card = within(screen.getByTestId("sign-in-card"));
-    expect(card.getByRole("tab", { name: "Sign in", selected: true })).toBeOnTheScreen();
-    expect(card.getByRole("header", { name: "Sign in with your mobile" })).toBeOnTheScreen();
-    expect(card.getByText("Mobile number")).toBeOnTheScreen();
-    // The development ways in stay out of the client card.
-    expect(card.queryByText("Explore the demo")).toBeNull();
-    expect(card.queryByText("Sameer Sales")).toBeNull();
+    expect(classes(screen.getByTestId("sign-in-frame").props.className)).toContain("flex-row");
+    const page = within(screen.getByTestId("sign-in-form"));
+    expect(page.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
+    expect(page.getByRole("tab", { name: "Sign in", selected: true })).toBeOnTheScreen();
+    expect(page.getByLabelText("Mobile")).toBeOnTheScreen();
   });
 
-  it("turns the headline to Join AMPM. while signing up", async () => {
+  it("turns the title to Join AMPM while signing up", async () => {
     mockWindow.width = 1440;
     await renderWithProviders(<SignInScreen />);
     await fireEvent.press(screen.getByRole("tab", { name: "Sign up" }));
-    expect(screen.getByRole("header", { name: "Join AMPM." })).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Create a client account" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Join AMPM" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("tab", { name: "Sign in" }));
-    expect(screen.getByRole("header", { name: "Welcome back." })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Welcome back" })).toBeOnTheScreen();
   });
 
-  it("puts the demo prospect and the seeded accounts under the card, one tap each", async () => {
+  it("puts the demo prospect and the seeded accounts after the form, one tap each", async () => {
     mockWindow.width = 1440;
     await renderWithProviders(<SignInScreen />);
     const aside = within(screen.getByTestId("sign-in-aside"));
@@ -177,15 +164,14 @@ describe("SignInScreen", () => {
     expect(mockClear).toHaveBeenCalled();
   });
 
-  it("keeps the phone layout: the header first, then glass cards, one account a row", async () => {
+  it("raises the form over the peacock on a phone, the seeded accounts after it", async () => {
     mockWindow.width = 390;
     await renderWithProviders(<SignInScreen />);
-    expect(classes(screen.getByTestId("sign-in-columns").props.className)).toContain("flex-col");
-    const card = within(screen.getByTestId("sign-in-card"));
-    expect(card.getByRole("tab", { name: "Sign up" })).toBeOnTheScreen();
-    expect(card.queryByTestId("dev-accounts")).toBeNull();
-    expect(screen.getByTestId("dev-accounts")).toBeOnTheScreen();
-    expect(screen.queryByText(FOOTER)).toBeNull();
+    expect(classes(screen.getByTestId("sign-in-frame").props.className)).toContain("flex-col");
+    expect(classes(screen.getByTestId("sign-in-form").props.className)).toContain("on-paper");
+    const accounts = screen.getByTestId("dev-accounts");
+    // A step into the paper sheet, not a night card on it.
+    expect(classes(accounts.props.className)).toContain("bg-surface-inset");
   });
 
   it("signs in with another seeded email behind its link", async () => {
@@ -208,7 +194,7 @@ describe("SignInScreen", () => {
     mockWindow.width = 820;
     await renderWithProviders(<SignInScreen />);
     await fireEvent.changeText(screen.getByPlaceholderText("98765 43210"), "+911234567003");
-    await fireEvent.press(screen.getByRole("button", { name: "Send code" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Get a code" }));
     await fireEvent.changeText(screen.getByLabelText("Verification code"), "123");
 
     for (const [width, direction] of [
@@ -217,7 +203,7 @@ describe("SignInScreen", () => {
       [820, "flex-col"],
     ] as const) {
       await resizeTo(width);
-      expect(classes(screen.getByTestId("sign-in-columns").props.className)).toContain(direction);
+      expect(classes(screen.getByTestId("sign-in-frame").props.className)).toContain(direction);
       // Still the code step: the number, the code on screen, and the digits typed so far.
       expect(screen.getByText("+91 12345 67003")).toBeOnTheScreen();
       expect(screen.getByText("123456")).toBeOnTheScreen();

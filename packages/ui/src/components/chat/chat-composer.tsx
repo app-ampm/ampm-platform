@@ -2,7 +2,7 @@ import { Platform, TextInput, View } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { Button } from "../button";
-import { composerFieldStyles, composerStyles } from "./chat.styles";
+import { composerFieldStyles, composerStyles, type ComposerLook } from "./chat.styles";
 
 export interface ChatComposerProps {
   readonly value: string;
@@ -14,6 +14,8 @@ export interface ChatComposerProps {
   /** The longest message the API takes; the field stops there. */
   readonly maxLength?: number | undefined;
   readonly placeholder?: string | undefined;
+  /** `bar` (default) at the foot of a screen; `pill` inside a card, with Send in the field's own pill. */
+  readonly look?: ComposerLook | undefined;
   readonly testID?: string | undefined;
 }
 
@@ -42,14 +44,15 @@ export function ChatComposer({
   disabled = false,
   maxLength,
   placeholder = uiCopy.chat.message,
+  look = "bar",
   testID = "chat-composer",
 }: ChatComposerProps) {
   const text = value.trim();
   const canSend = text.length > 0 && !sending && !disabled;
   return (
-    <View className={composerStyles} testID={testID}>
+    <View className={composerStyles({ look })} testID={testID}>
       <TextInput
-        className={composerFieldStyles}
+        className={composerFieldStyles({ look })}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

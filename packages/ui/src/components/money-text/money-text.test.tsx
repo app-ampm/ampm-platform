@@ -40,6 +40,15 @@ describe("MoneyText", () => {
     expect(formatMoney(clientAmount(123450), clientAmount(200000)).text).toBe("₹1,234.50–2,000");
   });
 
+  it("shortens a figure for the eye and speaks it in full", async () => {
+    await renderWithProviders(
+      <MoneyText amount={clientAmount(1800000)} amountMax={clientAmount(2400000)} short />,
+    );
+    const range = screen.getByText("₹18–24K");
+    expect(range).toHaveProp("accessibilityLabel", "₹18,000 to ₹24,000");
+    expect(screen.queryByText("₹18,000–24,000")).toBeNull();
+  });
+
   it("renders Manrope 600 with tabular figures in pearl 100%", async () => {
     await renderWithProviders(<MoneyText amount={clientAmount(5000000)} />);
     const value = screen.getByText("₹50,000");

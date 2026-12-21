@@ -1,11 +1,7 @@
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 
-import { DestinationHotelsScreen } from "@/features/hotels/destination-hotels-screen";
-
-/** The first of a repeated query param: expo-router returns string | string[] for any of them. */
-function first(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
+import { DestinationScreen } from "@/features/hotels/destination-screen";
+import { firstParam } from "@/navigation/params";
 
 export default function DestinationRoute() {
   const { id, name, tab } = useLocalSearchParams<{
@@ -13,11 +9,8 @@ export default function DestinationRoute() {
     name?: string | string[];
     tab?: string | string[];
   }>();
-  return (
-    <DestinationHotelsScreen
-      destinationId={id}
-      destinationName={first(name)}
-      initialTab={first(tab) === "hotels" ? "hotels" : "about"}
-    />
-  );
+  // An older link to a place's hotels: the search shows them now.
+  if (firstParam(tab) === "hotels")
+    return <Redirect href={{ pathname: "/hotels", params: { destinationId: id } }} />;
+  return <DestinationScreen destinationId={id} destinationName={firstParam(name)} />;
 }

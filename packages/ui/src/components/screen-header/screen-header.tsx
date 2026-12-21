@@ -8,6 +8,7 @@ import { Card } from "../card";
 import { Text } from "../text";
 import {
   screenHeaderActionsStyles,
+  screenHeaderBackRowStyles,
   screenHeaderBodyStyles,
   screenHeaderStyles,
   screenHeaderSubtitleStyles,
@@ -26,7 +27,7 @@ export interface ScreenHeaderProps extends Omit<ViewProps, "children"> {
   /** The small line over the title: "Friday 6 Nov 2026", "Hello, Ananya". */
   readonly eyebrow?: string | undefined;
   readonly subtitle?: string | undefined;
-  /** Shows the round back button; navigation stays with the app. */
+  /** Shows the round back button beside the title, which is then smaller; navigation stays with the app. */
   readonly onBack?: (() => void) | undefined;
   /** The back button's spoken name; defaults to "Back". */
   readonly backLabel?: string | undefined;
@@ -41,7 +42,7 @@ export interface ScreenHeaderProps extends Omit<ViewProps, "children"> {
   readonly actions?: ReactNode;
   /** plain (default) · panel: the header on a card of its own, for a record's page (T3). */
   readonly variant?: ScreenHeaderVariant | undefined;
-  /** title (default): Gilda 36, 44 from 1024 · display: Gilda 64 for wide desktop pages · hero: 44, 64 from 1024, 88 from 1280 (D1). */
+  /** title (default): 36, 44 from 1024 (the team's pages) · display: 36, 52 from 1024 (the portal's) · hero: 44, 64 from 1024, 88 from 1280 (D1). */
   readonly size?: ScreenHeaderSize | undefined;
   /** Responsive sizes for the title and its emphasised word: `md:text-5xl`. */
   readonly titleClassName?: string | undefined;
@@ -54,12 +55,13 @@ interface TitleProps {
   readonly emphasis: string | undefined;
   readonly size: ScreenHeaderSize;
   readonly className: string | undefined;
+  readonly hasBack: boolean;
   /** Takes the row's spare width; not when a badge follows it, which would then sit far right. */
   readonly grow: boolean;
 }
 
-function Title({ title, emphasis, size, className, grow }: TitleProps) {
-  const sizeClass = cn(screenHeaderTitleStyles({ size }), className);
+function Title({ title, emphasis, size, className, hasBack, grow }: TitleProps) {
+  const sizeClass = cn(screenHeaderTitleStyles({ size, hasBack }), className);
   return (
     <Text variant={size} className={cn(grow ? "flex-1" : "shrink", sizeClass)}>
       {title}
@@ -79,50 +81,54 @@ function Title({ title, emphasis, size, className, grow }: TitleProps) {
 type HeaderTextProps = Pick<
   ScreenHeaderProps,
   "title" | "emphasis" | "eyebrow" | "subtitle" | "trailing" | "badge" | "titleClassName"
-> & { readonly size: ScreenHeaderSize };
+> & { readonly size: ScreenHeaderSize; readonly hasBack: boolean };
 
-/** The eyebrow, the title with its badge and trailing element, and the subtitle. */
-function HeaderText({
-  title,
-  emphasis,
-  eyebrow,
-  subtitle,
-  trailing,
-  badge,
-  ...type
-}: HeaderTextProps) {
+/** The title with its badge right after it and the trailing element at the row's end. */
+function TitleRow(props: HeaderTextProps) {
+  const { title, emphasis, trailing, badge, titleClassName, size, hasBack } = props;
   const heading = (
     <Title
       title={title}
       emphasis={emphasis}
-      size={type.size}
-      className={type.titleClassName}
+      size={size}
+      className={titleClassName}
+      hasBack={hasBack}
       grow={!badge}
     />
   );
   return (
-    <View className={screenHeaderTextStyles({ size: type.size })}>
+    <View className={screenHeaderTitleRowStyles}>
+      {badge ? (
+        <View className={screenHeaderTitleGroupStyles}>
+          {heading}
+          {badge}
+        </View>
+      ) : (
+        heading
+      )}
+      {trailing ? <View className="shrink-0">{trailing}</View> : null}
+    </View>
+  );
+}
+
+/** The eyebrow, the title with its badge and trailing element, and the subtitle. */
+function HeaderText(props: HeaderTextProps) {
+  const { eyebrow, subtitle, size, hasBack } = props;
+  return (
+    <View className={screenHeaderTextStyles({ size, hasBack })}>
       {eyebrow ? <Text variant="eyebrow">{eyebrow}</Text> : null}
-      <View className={screenHeaderTitleRowStyles}>
-        {badge ? (
-          <View className={screenHeaderTitleGroupStyles}>
-            {heading}
-            {badge}
-          </View>
-        ) : (
-          heading
-        )}
-        {trailing ? <View className="shrink-0">{trailing}</View> : null}
-      </View>
+      <TitleRow {...props} />
       {subtitle ? (
-        <Text className={screenHeaderSubtitleStyles({ size: type.size })}>{subtitle}</Text>
+        <Text tone="muted" className={screenHeaderSubtitleStyles({ size, hasBack })}>
+          {subtitle}
+        </Text>
       ) : null}
     </View>
   );
 }
 
 /**
- * The top of a screen: an optional round back button, then a small line, the Rozha One title (one
+ * The top of a screen: an optional round back button beside a small line, the Rozha One title (one
  * emphasised word at most) with a status badge after it and a trailing element at its right, and a
  * muted subtitle. The page's actions sit at the right of the whole block from 768 and wrap under
  * it on a phone; `variant="panel"` sets a record's header on a card of its own. The title is the
@@ -147,16 +153,24 @@ export function ScreenHeader({
   const { title, emphasis, eyebrow, subtitle, trailing, badge, titleClassName, ...view } = rest;
   const text = { title, emphasis, eyebrow, subtitle, trailing, badge, titleClassName, size };
   const Frame = variant === "panel" ? Card : View;
-  const back = onBack ? (
-    <Button variant="night" icon="arrow-left" accessibilityLabel={backLabel} onPress={onBack} />
-  ) : null;
   return (
     <Frame className={cn(screenHeaderStyles({ size, variant }), className)} {...view}>
-      {variant === "plain" ? back : null}
       <View className={screenHeaderBodyStyles}>
-        {/* A panel keeps its back button beside the title from 768, so the record's header stays compact. */}
-        {variant === "panel" ? back : null}
-        <HeaderText {...text} />
+        {onBack ? (
+          <View className={screenHeaderBackRowStyles}>
+            <Button
+              variant="night"
+              size="sm"
+              icon="arrow-left"
+              accessibilityLabel={backLabel}
+              onPress={onBack}
+              className="self-center"
+            />
+            <HeaderText {...text} hasBack />
+          </View>
+        ) : (
+          <HeaderText {...text} hasBack={false} />
+        )}
         {actions ? <View className={screenHeaderActionsStyles}>{actions}</View> : null}
       </View>
     </Frame>

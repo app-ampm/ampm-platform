@@ -16,9 +16,12 @@ import {
   screenContentStyles,
   screenFooterContentStyles,
   screenFooterStyles,
+  type ScreenFooterTone,
   screenStyles,
   type ScreenWidth,
 } from "./screen.styles";
+
+export type ScreenEdges = "inset" | "bleed";
 
 export interface ScreenProps extends Omit<ViewProps, "children"> {
   readonly children?: ReactNode;
@@ -30,10 +33,18 @@ export interface ScreenProps extends Omit<ViewProps, "children"> {
    * split: a list or split page, 32 at the sides under the portal's navigation (`screenContentStyles`).
    */
   readonly width?: ScreenWidth | undefined;
+  /**
+   * `inset` (default) keeps the content below the status bar and above the home indicator. `bleed` lets
+   * it run under both, for a page that opens on a picture; the page then keeps its own words clear
+   * (`useSafeAreaInsets`).
+   */
+  readonly edges?: ScreenEdges | undefined;
   /** Above the content, inside the gutter, scrolling with it: usually a ScreenHeader. */
   readonly header?: ReactNode;
   /** A sticky bar along the bottom (price and action, form actions). */
   readonly footer?: ReactNode;
+  /** `night` (default) is the canvas; `cream` closes a page whose words stand on paper (a hotel's price). */
+  readonly footerTone?: ScreenFooterTone | undefined;
   /** The TabBar, docked over the end of the content, which keeps room for it. */
   readonly tabBar?: ReactNode;
   /** Classes for the column holding the header and children (gap, padding overrides). */
@@ -50,6 +61,7 @@ type StageProps = Pick<
   | "children"
   | "scroll"
   | "width"
+  | "edges"
   | "header"
   | "tabBar"
   | "contentClassName"
@@ -102,6 +114,7 @@ interface BodyProps {
   readonly scroll: boolean;
   readonly children: ReactNode;
   readonly insets: EdgeInsets;
+  readonly edges: ScreenEdges;
   /** The home indicator's height, kept clear below the content when no footer takes it. */
   readonly insetBelow: number;
   /** The screen's test ID; the body adds the suffixes main, scroll or body, and inset. */
@@ -112,7 +125,15 @@ interface BodyProps {
 }
 
 /** The scroll view (or a plain view) inside the top and side safe areas. */
-function ScreenBody({ scroll, children, insets, insetBelow, testID, ...scrollProps }: BodyProps) {
+function ScreenBody({
+  scroll,
+  children,
+  insets,
+  edges,
+  insetBelow,
+  testID,
+  ...scrollProps
+}: BodyProps) {
   const spacer =
     insetBelow > 0 ? <View style={{ height: insetBelow }} testID={part(testID, "inset")} /> : null;
   const body = scroll ? (
@@ -134,7 +155,11 @@ function ScreenBody({ scroll, children, insets, insetBelow, testID, ...scrollPro
   return (
     <View
       className="flex-1"
-      style={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}
+      style={{
+        paddingTop: edges === "bleed" ? 0 : insets.top,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+      }}
       testID={part(testID, "main")}
     >
       {body}
@@ -147,6 +172,7 @@ function ScreenStage({
   children,
   scroll = true,
   width = "full",
+  edges = "inset",
   header,
   tabBar,
   contentClassName,
@@ -164,7 +190,8 @@ function ScreenStage({
       <ScreenBody
         scroll={scroll}
         insets={insets}
-        insetBelow={hasFooter ? 0 : insets.bottom}
+        edges={edges}
+        insetBelow={hasFooter || edges === "bleed" ? 0 : insets.bottom}
         testID={testID}
         refreshControl={scrollProps.refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
@@ -186,16 +213,17 @@ function ScreenStage({
 
 interface FooterProps {
   readonly children: ReactNode;
+  readonly tone: ScreenFooterTone | undefined;
   readonly width: ScreenWidth;
   readonly insets: EdgeInsets;
   readonly testID: string | undefined;
 }
 
-function ScreenFooter({ children, width, insets, testID }: FooterProps) {
+function ScreenFooter({ children, tone, width, insets, testID }: FooterProps) {
   const frame = useScreenFrame();
   const { bottom, left, right } = insets;
   return (
-    <View className={screenFooterStyles} testID={testID}>
+    <View className={screenFooterStyles({ tone })} testID={testID}>
       {/* The device's insets: the bar runs to the edges, its content stays clear of them. */}
       <View style={{ paddingBottom: bottom, paddingLeft: left, paddingRight: right }}>
         <View className={screenFooterContentStyles({ width, frame, insetBelow: bottom > 0 })}>
@@ -206,10 +234,11 @@ function ScreenFooter({ children, width, insets, testID }: FooterProps) {
   );
 }
 
-type KeyboardAreaProps = Omit<StageProps, "adjustKeyboardInsets"> & { readonly footer: ReactNode };
+type KeyboardAreaProps = Omit<StageProps, "adjustKeyboardInsets"> &
+  Pick<FooterProps, "tone"> & { readonly footer: ReactNode };
 
 /** The stage and the footer, kept clear of the keyboard one way per platform (`keyboardAvoidance`). */
-function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
+function ScreenKeyboardArea({ footer, tone, ...stage }: KeyboardAreaProps) {
   const keyboard = keyboardAvoidance(Platform.OS, stage.scroll !== false, stage.hasFooter);
   return (
     <KeyboardAvoidingView
@@ -221,6 +250,7 @@ function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
       <ScreenStage {...stage} adjustKeyboardInsets={keyboard.adjustScrollInsets} />
       {stage.hasFooter ? (
         <ScreenFooter
+          tone={tone}
           width={stage.width ?? "full"}
           insets={stage.insets}
           testID={part(stage.testID, "footer")}
@@ -245,14 +275,17 @@ function ScreenKeyboardArea({ footer, ...stage }: KeyboardAreaProps) {
  *   </Screen>
  *   <Screen footer={<Row justify="between">…<Button>Check availability</Button></Row>}>…</Screen>
  *   <Screen scroll={false} width="content">…</Screen>
+ *   <Screen edges="bleed" contentClassName="gap-0 p-0"><Artwork name="fort" … />…</Screen>
  *   <Screen width="wide" header={<ScreenHeader size="display" title="Side by side" />}>…</Screen>
  */
 export function Screen({
   children,
   scroll,
   width = "full",
+  edges,
   header,
   footer,
+  footerTone,
   tabBar,
   contentClassName,
   refreshControl,
@@ -263,12 +296,23 @@ export function Screen({
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const hasFooter = isPresent(footer);
-  const stage = { scroll, width, header, tabBar, contentClassName, testID, insets, hasFooter };
+  const stage = {
+    scroll,
+    width,
+    edges,
+    header,
+    tabBar,
+    contentClassName,
+    testID,
+    insets,
+    hasFooter,
+  };
   return (
     <View className={cn(screenStyles(), className)} testID={testID} {...rest}>
       <ScreenKeyboardArea
         {...stage}
         footer={footer}
+        tone={footerTone}
         refreshControl={refreshControl}
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       >

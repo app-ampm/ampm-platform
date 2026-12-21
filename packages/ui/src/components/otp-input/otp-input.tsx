@@ -12,6 +12,7 @@ import {
   otpFieldStyles,
   otpRowStyles,
   type OtpCellState,
+  type OtpLook,
 } from "./otp-input.styles";
 import { nextOtpValue, otpDigits } from "./otp-input.value";
 
@@ -35,6 +36,10 @@ export interface OtpInputProps extends Omit<
   readonly length?: number | undefined;
   /** Shown above the cells and spoken for the field; defaults to "Verification code". */
   readonly label?: string | undefined;
+  /** Keeps the label for screen readers only, where the page's own words ask for the code. */
+  readonly hideLabel?: boolean | undefined;
+  /** `boxes` (default) fill in on a phone; `field` is the desktop's six cream fields. */
+  readonly look?: OtpLook | undefined;
   /** A line under the cells ("Sent by SMS just now"); the error replaces it. */
   readonly helpText?: string | undefined;
   /** Turns every cell's line the alert colour and shows the message under them; the digits stay. */
@@ -48,6 +53,7 @@ export interface OtpInputProps extends Omit<
 }
 
 interface CellsProps {
+  readonly look: OtpLook;
   readonly code: string;
   readonly length: number;
   /** The cell the next digit goes into while the field has focus; -1 without focus. */
@@ -65,16 +71,17 @@ function cellState(index: number, cells: CellsProps): OtpCellState {
 }
 
 interface CellProps {
+  readonly look: OtpLook;
   readonly state: OtpCellState;
   readonly digit: string | undefined;
   readonly testID: string | undefined;
 }
 
-function OtpCell({ state, digit, testID }: CellProps) {
+function OtpCell({ look, state, digit, testID }: CellProps) {
   return (
-    <View className={otpCellStyles({ state })} testID={testID}>
+    <View className={otpCellStyles({ look, state })} testID={testID}>
       {digit ? (
-        <Text variant="stat" tone="inherit" className={otpDigitStyles({ state })}>
+        <Text variant="stat" tone="inherit" className={otpDigitStyles({ look, state })}>
           {digit}
         </Text>
       ) : null}
@@ -94,6 +101,7 @@ function OtpCells(cells: CellsProps) {
       {Array.from({ length: cells.length }, (_, index) => (
         <OtpCell
           key={index}
+          look={cells.look}
           state={cellState(index, cells)}
           digit={cells.code[index]}
           testID={cells.testID ? `${cells.testID}-cell-${index}` : undefined}
@@ -105,7 +113,7 @@ function OtpCells(cells: CellsProps) {
 
 interface FieldProps extends Omit<
   OtpInputProps,
-  "helpText" | "errorText" | "onComplete" | "className"
+  "helpText" | "errorText" | "onComplete" | "className" | "hideLabel" | "look"
 > {
   readonly label: string;
   readonly length: number;
@@ -153,12 +161,13 @@ function OtpTextInput({
 }
 
 /** The cells with the real field over them, so a tap anywhere on the cells focuses it. */
-function OtpField({ onFocus, onBlur, ...field }: FieldProps) {
+function OtpField({ look, onFocus, onBlur, ...field }: FieldProps & { readonly look: OtpLook }) {
   const focus = useFocused(onFocus, onBlur);
   const activeIndex = focus.focused ? Math.min(field.value.length, field.length - 1) : -1;
   return (
     <View>
       <OtpCells
+        look={look}
         code={field.value}
         length={field.length}
         activeIndex={activeIndex}
@@ -201,6 +210,8 @@ export function OtpInput({
   value,
   length = 6,
   label = uiCopy.otp.label,
+  hideLabel = false,
+  look = "boxes",
   helpText,
   errorText,
   onComplete,
@@ -216,9 +227,10 @@ export function OtpInput({
   const hasError = Boolean(errorText);
   return (
     <View className={cn("gap-2", className)}>
-      <FieldLabel id={labelId} label={label} disabled={disabled} />
+      <FieldLabel id={labelId} label={label} disabled={disabled} hidden={hideLabel} />
       <OtpField
         {...field}
+        look={look}
         value={code}
         length={length}
         label={label}

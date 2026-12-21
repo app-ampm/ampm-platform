@@ -5,6 +5,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { defineStories } from "../../stories/define";
 import { Avatar } from "../avatar";
 import { Button } from "../button";
+import { Card } from "../card";
 import { GlassPanel } from "../glass-panel";
 import { Row, Stack } from "../layout";
 import { ScreenHeader } from "../screen-header";
@@ -112,6 +113,21 @@ export const stories = defineStories({
     {
       name: "Back and a sticky price bar",
       render: () => <HotelPage />,
+    },
+    {
+      name: "A cream footer under a paper page",
+      description:
+        "For a page whose words stand on paper: the price stays in reach on the same card.",
+      render: () => (
+        <Frame>
+          <Screen footerTone="cream" footer={<PriceBar />}>
+            <Card tone="paper">
+              <Text variant="heading">Raj Niwas Palace</Text>
+              <Text tone="muted">Udaipur, Rajasthan</Text>
+            </Card>
+          </Screen>
+        </Frame>
+      ),
     },
     {
       name: "Not scrolling, centred (a confirmation)",

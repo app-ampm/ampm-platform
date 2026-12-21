@@ -1,4 +1,4 @@
-import { useId, type ComponentRef, type Ref } from "react";
+import { useId, type ComponentRef, type ReactNode, type Ref } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
 
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
@@ -25,7 +25,11 @@ export interface InputProps extends Omit<TextInputProps, "editable" | "className
   readonly disabled?: boolean | undefined;
   readonly required?: boolean | undefined;
   readonly size?: InputSize | undefined;
-  /** `search`, the pill over a list, is what a field with the search icon looks like unless this says. */
+  /**
+   * `search`, the pill over a list, is what a field with the search icon looks like unless this says;
+   * `bar` is a field of a desk's search bar, its label inside; `row` a line of a phone's card, its label
+   * at the left of what is typed.
+   */
   readonly look?: FieldLook | undefined;
   readonly leadingIcon?: IconName | undefined;
   /** Fixed text before the value, such as "+91", muted with a divider after it. */
@@ -54,6 +58,7 @@ interface TextFieldProps extends Omit<
   InputProps,
   "helpText" | "errorText" | "required" | "className" | "size" | "look" | "leadingIcon" | "prefix"
 > {
+  readonly look: FieldLook;
   readonly labelId: string;
   /** Set while a help or error message is shown, so the input can point at it. */
   readonly messageId: string | undefined;
@@ -77,6 +82,7 @@ const EMAIL_TYPING = { autoCorrect: false, spellCheck: false, autoCapitalize: "n
  * (`keyboardType="email-address"`) types without autocorrect (EMAIL_TYPING).
  */
 function FieldTextInput({
+  look,
   label,
   labelId,
   messageId,
@@ -89,7 +95,7 @@ function FieldTextInput({
 }: TextFieldProps) {
   return (
     <TextInput
-      className={fieldTextStyles({ disabled, multiline: multiline === true })}
+      className={fieldTextStyles({ look, disabled, multiline: multiline === true })}
       multiline={multiline}
       editable={!disabled}
       accessibilityLabel={accessibilityLabel ?? requiredLabel(label, required)}
@@ -106,7 +112,6 @@ function FieldTextInput({
 
 interface ControlProps extends TextFieldProps {
   readonly size: InputSize;
-  readonly look: FieldLook;
   readonly leadingIcon: IconName | undefined;
   readonly prefix: string | undefined;
 }
@@ -116,6 +121,43 @@ function fieldState(disabled: boolean, hasError: boolean, focused: boolean): Fie
   if (hasError) return "error";
   return focused ? "focused" : "default";
 }
+
+/** In a search bar the label stands over what is typed, in a card's row before it; else above the frame. */
+function FieldWords({
+  look,
+  label,
+  children,
+}: {
+  readonly look: FieldLook;
+  readonly label: string;
+  readonly children: ReactNode;
+}) {
+  if (look === "row")
+    return (
+      <>
+        <Text variant="label" weight="bold" className="shrink-0 text-md" aria-hidden>
+          {label}
+        </Text>
+        {children}
+      </>
+    );
+  if (look !== "bar") return children;
+  return (
+    <View className="min-w-0 flex-1">
+      <Text variant="bodySmall" tone="muted" numberOfLines={1} aria-hidden>
+        {label}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+const ICON_TONE = {
+  field: "onFieldMuted",
+  search: "muted",
+  bar: "accent",
+  row: "muted",
+} as const;
 
 /** The frame with the optional icon or prefix and the text input; owns the focus state. */
 function FieldControl({
@@ -134,16 +176,27 @@ function FieldControl({
     <View className={fieldStyles({ look, state, size, multiline: isMultiline })}>
       {leadingIcon ? (
         // On a multiline field the icon lines up with the first line of text, not the middle.
-        <Icon name={leadingIcon} tone="muted" className={isMultiline ? "mt-3.5" : undefined} />
+        <Icon
+          name={leadingIcon}
+          tone={input.disabled ? "muted" : ICON_TONE[look]}
+          className={isMultiline ? "mt-3.5" : undefined}
+        />
       ) : null}
       {prefix ? <FieldPrefix text={prefix} disabled={input.disabled} /> : null}
-      <FieldTextInput {...input} onFocus={focus.handleFocus} onBlur={focus.handleBlur} />
+      <FieldWords look={look} label={input.label}>
+        <FieldTextInput
+          {...input}
+          look={look}
+          onFocus={focus.handleFocus}
+          onBlur={focus.handleBlur}
+        />
+      </FieldWords>
     </View>
   );
 }
 
 /**
- * A labelled text field: a solid fill with an edge that shows on paper; focus is the focus colour plus
+ * A labelled text field, cream whatever it stands on; focus is the focus colour plus
  * the ring; an error turns the edge the alert colour, puts one line with an icon under the field, and
  * keeps what was typed; disabled is a dashed edge. The error names the fix ("Enter a 10-digit mobile
  * number"). With the search icon it is the pill over a list, whose label is for screen readers only.
@@ -186,7 +239,7 @@ export function Input({
         label={label}
         required={required}
         disabled={disabled}
-        hidden={look === "search"}
+        hidden={look !== "field"}
       />
       <FieldControl
         {...control}

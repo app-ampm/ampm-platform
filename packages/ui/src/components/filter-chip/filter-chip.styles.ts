@@ -1,4 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
+import type { WeddingFunction } from "../function-mark/function-mark.styles";
 import { focusRingStyles, groupFocusRingStyles } from "../glass-panel/glass-panel.styles";
 
 /**
@@ -105,3 +106,28 @@ export const filterChipCountStyles = variants("font-sans-semibold tabular-nums w
   ],
   defaultVariants: { kind: "view", selected: false },
 });
+
+/**
+ * A filter that stands for a wedding function ("Sangeet"): an outline while it is off, that function's
+ * own colour and a tick while it is on. Merge it over `filterChipStyles`.
+ */
+export const functionChipStyles = variants("min-h-touch px-4 md:min-h-12.5 md:px-5", {
+  variants: {
+    of: { mehendi: "", haldi: "", sangeet: "", wedding: "" },
+    selected: { true: "", false: "border-field-line bg-transparent" },
+  },
+  compoundVariants: [
+    { of: "mehendi", selected: true, className: "bg-function-mehendi" },
+    { of: "haldi", selected: true, className: "bg-function-haldi" },
+    { of: "sangeet", selected: true, className: "bg-function-sangeet" },
+    { of: "wedding", selected: true, className: "bg-function-wedding" },
+  ],
+});
+
+/** The ink on a function's colour, for its label and its tick. */
+export const functionChipInk = {
+  mehendi: "text-function-mehendi-ink",
+  haldi: "text-function-haldi-ink",
+  sangeet: "text-function-sangeet-ink",
+  wedding: "text-function-wedding-ink",
+} as const satisfies Record<WeddingFunction, string>;

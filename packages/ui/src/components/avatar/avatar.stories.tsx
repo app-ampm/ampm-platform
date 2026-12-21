@@ -26,6 +26,7 @@ export const stories = defineStories({
           <Avatar name="Ananya Sharma" size="md" />
           <Avatar name="Ananya Sharma" size="lg" />
           <Avatar name="Ananya Sharma" size="xl" />
+          <Avatar name="Ananya Sharma" size="2xl" />
         </Row>
       ),
     },

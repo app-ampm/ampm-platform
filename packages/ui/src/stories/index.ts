@@ -6,11 +6,14 @@ import { stories as button } from "../components/button/button.stories";
 import { stories as callout } from "../components/callout/callout.stories";
 import { stories as card } from "../components/card/card.stories";
 import { stories as chat } from "../components/chat/chat.stories";
+import { stories as choiceRow } from "../components/choice-row/choice-row.stories";
 import { stories as checkbox } from "../components/checkbox/checkbox.stories";
 import { stories as confirmSheet } from "../components/confirm-sheet/confirm-sheet.stories";
 import { stories as dataTable } from "../components/data-table/data-table.stories";
+import { stories as dateInput } from "../components/date-input/date-input.stories";
 import { stories as dateRangeField } from "../components/date-range-field/date-range-field.stories";
 import { stories as filterChip } from "../components/filter-chip/filter-chip.stories";
+import { stories as factList } from "../components/fact-list/fact-list.stories";
 import { stories as functionMark } from "../components/function-mark/function-mark.stories";
 import { stories as garland } from "../components/garland/garland.stories";
 import { stories as glass } from "../components/glass-panel/glass-panel.stories";
@@ -63,11 +66,13 @@ export const allStories: readonly StoryModule[] = [
   link,
   filterChip,
   segmentedControl,
+  choiceRow,
   input,
   otpInput,
   toggle,
   checkbox,
   select,
+  dateInput,
   dateRangeField,
   statusChip,
   chat,
@@ -88,6 +93,7 @@ export const allStories: readonly StoryModule[] = [
   artwork,
   photoPlaceholder,
   archImage,
+  factList,
   functionMark,
   image,
   video,

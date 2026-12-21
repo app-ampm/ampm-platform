@@ -1,74 +1,69 @@
-import { Button, Callout, Stack, Text } from "@ampm/ui";
+import { Button, Callout, Stack, Text, cn } from "@ampm/ui";
 
-import type { PaymentPhase } from "./portal.format";
+import type { PlanPurchase } from "./use-plan-purchase";
 
 export interface PlanActionProps {
-  readonly phase: PaymentPhase;
-  /** The price as the pay button reads it ("₹50,000"). */
-  readonly price: string;
+  readonly purchase: PlanPurchase;
+  /** What the gold button says: "Pay ₹50,000", "Renew for ₹50,000". */
+  readonly label: string;
   /** primary: the screen's one gold action (a lone plan); secondary when several plans compete. */
-  readonly payVariant: "primary" | "secondary";
-  readonly subscribing: boolean;
-  /** The pending payment is the dev stub, so the control completes it directly rather than reopening checkout. */
-  readonly demo: boolean;
-  readonly onSubscribe: () => void;
-  readonly onComplete: () => void;
-}
-
-interface PendingPaymentProps {
-  /** The payment is on its way: the button stays busy and disabled so it can't be sent twice. */
-  readonly activating: boolean;
-  readonly demo: boolean;
-  readonly onComplete: () => void;
+  readonly variant?: "primary" | "secondary" | undefined;
+  readonly noteClassName?: string | undefined;
 }
 
 /**
  * A started subscription waits for its payment: the dev stub completes it directly (a demo control), while
- * a real Razorpay order reopens the hosted checkout to resume the payment. A peacock confirm action.
+ * a real Razorpay order reopens the hosted checkout to resume the payment. It stays busy and disabled
+ * while the payment is on its way, so it can't be sent twice.
  */
-function PendingPayment({ activating, demo, onComplete }: PendingPaymentProps) {
+function PendingPayment({ purchase }: { readonly purchase: PlanPurchase }) {
+  const isActivating = purchase.phase === "activating";
   return (
     <Stack gap={3}>
       <Callout
         kind="awaiting-confirmation"
-        title="Complete the payment to activate your subscription."
+        title="Finish the payment and the hotels open straight away."
       />
       <Button
         fullWidth
         size="lg"
-        variant="highlight"
-        loading={activating}
-        disabled={activating}
-        onPress={onComplete}
+        loading={isActivating}
+        disabled={isActivating}
+        onPress={purchase.completePayment}
       >
-        {demo ? "Complete payment (demo)" : "Resume payment"}
+        {purchase.demo ? "Complete payment (demo)" : "Resume payment"}
       </Button>
     </Stack>
   );
 }
 
-/** Pay for the plan (with the terms under the button), then complete the started payment. */
+/** Pay for the plan, with the terms under the button; once it is started, finish the payment. */
 export function PlanAction({
-  phase,
-  price,
-  payVariant,
-  subscribing,
-  demo,
-  onSubscribe,
-  onComplete,
+  purchase,
+  label,
+  variant = "primary",
+  noteClassName,
 }: PlanActionProps) {
-  if (phase !== "idle") {
-    return (
-      <PendingPayment activating={phase === "activating"} demo={demo} onComplete={onComplete} />
-    );
-  }
+  if (purchase.phase !== "idle") return <PendingPayment purchase={purchase} />;
   return (
-    <Stack gap={3}>
-      <Button fullWidth size="lg" variant={payVariant} loading={subscribing} onPress={onSubscribe}>
-        {`Pay ${price}`}
+    <Stack gap={3.5}>
+      <Button
+        fullWidth
+        size="lg"
+        variant={variant}
+        loading={purchase.subscribing}
+        onPress={purchase.subscribe}
+        className="min-h-14.5"
+      >
+        {label}
       </Button>
-      <Text variant="caption" align="center">
-        The subscription is non-refundable. Renewal is a new purchase.
+      <Text
+        variant="bodySmall"
+        tone="muted"
+        align="center"
+        className={cn("md:text-left", noteClassName)}
+      >
+        Secure payment by Razorpay. It can’t be refunded, and it won’t renew by itself.
       </Text>
     </Stack>
   );

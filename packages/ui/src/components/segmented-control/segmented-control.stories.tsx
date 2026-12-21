@@ -48,6 +48,22 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "An area's pages",
+      description: "Over the portal's hotel pages: only the page you are on is filled.",
+      render: () => (
+        <Demo
+          accessibilityLabel="Hotels"
+          variant="nav"
+          options={[
+            { value: "venue", label: "Find a venue" },
+            { value: "places", label: "Places" },
+            { value: "search", label: "Search" },
+          ]}
+          initial="venue"
+        />
+      ),
+    },
+    {
       name: "Full width with counts",
       description: "Waiting and Decided, and the enquiry or demo switch.",
       render: () => (

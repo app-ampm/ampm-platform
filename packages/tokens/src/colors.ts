@@ -48,8 +48,12 @@ export const colors = {
   "surface-elevated": same(palette.nightCard),
   "surface-inset": same(palette.nightEdge),
 
-  // Form fields: solid, with an edge that shows on paper
-  field: same(palette.nightCard),
+  // Form fields: cream on every ground, so what is typed has its own ink. Only paper needs their line;
+  // `field-edge` is the line of what is empty or off (a code's next cells, a switch, a disabled button).
+  field: same(palette.field),
+  "field-ink": same(palette.midnight),
+  "field-muted": same("#4A4E66"),
+  "field-line": same(palette.field),
   "field-edge": same("#6673B8"),
 
   // Text: headings and values, body, labels and metadata. Disabled text is `text-primary/45`.
@@ -178,7 +182,7 @@ export const surfaceScopes = {
     surface: palette.pearl,
     "surface-elevated": palette.field,
     "surface-inset": palette.pearlShade,
-    field: palette.field,
+    "field-line": "#B9AB8B",
     "field-edge": "#B9AB8B",
     primary: palette.midnight,
     body: palette.midnight,
@@ -232,8 +236,8 @@ const neutralPairs: ContrastPair[] = textColors.flatMap((text) =>
  */
 export const contrastPairs: readonly ContrastPair[] = [
   ...neutralPairs,
-  { text: "primary", on: "field", use: "what was typed in a field" },
-  { text: "muted", on: "field", use: "a field's placeholder" },
+  { text: "field-ink", on: "field", use: "what was typed in a field" },
+  { text: "field-muted", on: "field", use: "a field's placeholder, icon and prefix" },
   { text: "brand-ink", on: "brand", use: "the main button, needs-you chip" },
   { text: "brand", on: "surface", use: "gold text and the wordmark, on night only" },
   { text: "highlight-ink", on: "highlight", use: "active tab and segment, mark-done button" },

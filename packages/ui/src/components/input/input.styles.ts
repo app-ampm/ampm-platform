@@ -2,13 +2,15 @@ import { variants, type VariantProps } from "../../lib/variants";
 import { textStyles } from "../text/text.styles";
 
 /**
- * A field's frame (docs/design/festival-night.md §5): a solid fill with a 1.5 edge that shows on paper,
- * radius 16, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and adds
+ * A field's frame (docs/design/festival-night.md §5): cream on every ground, with a 1.5 line
+ * that shows on paper, radius 16, 50 tall (56 for `lg`: guest pages, sign-in). Focus turns the edge the focus colour and adds
  * the ring: tracked in React on native (`state: "focused"`) and by `focus-within` on the web, so the
  * website's plain inputs get it from CSS alone. An error turns the edge the alert colour; disabled is
  * dashed with no fill.
  *
  * `search` is the box over a list: a pill in the track's colour with no edge (a night card on night).
+ * `bar` is a field of a desk's search bar, beside `ChoiceRow`'s: its label inside, over the text.
+ * `row` is a line of a phone's card: its label at the left, what is typed at the right.
  *
  *   <div className={fieldStyles({ state: invalid ? "error" : "default" })}>
  *     <span className={fieldAffixStyles}>
@@ -25,9 +27,14 @@ export const fieldStyles = variants(
   ],
   {
     variants: {
-      look: { field: "rounded bg-field", search: "rounded-full bg-track px-4.5" },
+      look: {
+        field: "rounded bg-field",
+        search: "rounded-full bg-track px-4.5",
+        bar: "min-h-16.5 flex-1 rounded-full bg-transparent px-4.5",
+        row: "min-h-12 rounded-sm bg-transparent px-0",
+      },
       state: {
-        default: "border-field-edge",
+        default: "border-field-line",
         focused: "border-focus web:shadow-halo",
         error: "border-alert",
         // A read-only field can still take focus on the web; it keeps its dashed edge.
@@ -37,23 +44,37 @@ export const fieldStyles = variants(
       size: { md: "min-h-12.5", lg: "min-h-14" },
       multiline: { false: "", true: "items-start" },
     },
-    compoundVariants: [{ look: "search", state: "default", className: "border-transparent" }],
+    compoundVariants: [
+      { look: ["search", "bar", "row"], state: "default", className: "border-transparent" },
+      { look: "bar", size: "md", className: "min-h-16.5" },
+      { look: "row", size: "md", className: "min-h-12" },
+    ],
     defaultVariants: { look: "field", state: "default", size: "md", multiline: false },
   },
 );
 
-/** The text inside the frame: Manrope 600 at 16, the placeholder muted, the cursor the accent. */
+/** The text inside the frame: Manrope 600 at 16 in the ink of its look. */
 export const fieldTextStyles = variants(
-  [
-    "flex-1 bg-transparent py-3 font-sans-semibold text-base text-primary web:font-semibold",
-    "native:selection:text-accent caret-accent placeholder:text-muted web:outline-none",
-  ],
+  ["flex-1 bg-transparent py-3 font-sans-semibold text-base web:font-semibold", "web:outline-none"],
   {
     variants: {
-      disabled: { true: "text-muted", false: "" },
+      look: {
+        field:
+          "native:selection:text-field-muted text-field-ink caret-field-ink placeholder:text-field-muted",
+        search: "native:selection:text-accent text-primary caret-accent placeholder:text-muted",
+        bar: [
+          "native:selection:text-accent text-primary caret-accent placeholder:text-primary",
+          "py-0 font-sans-extrabold text-lg web:font-extrabold",
+        ],
+        row: [
+          "native:selection:text-accent text-right text-primary caret-accent placeholder:text-muted",
+          "min-w-0 font-sans-extrabold web:font-extrabold",
+        ],
+      },
+      disabled: { true: "text-muted placeholder:text-muted", false: "" },
       multiline: { true: "min-h-24 align-top font-sans-medium web:font-medium", false: "" },
     },
-    defaultVariants: { disabled: false, multiline: false },
+    defaultVariants: { look: "field", disabled: false, multiline: false },
   },
 );
 
@@ -61,10 +82,10 @@ export const fieldTextStyles = variants(
 export const fieldAffixStyles = "flex flex-row items-center gap-3 self-stretch py-3";
 
 /** "+91" before a mobile number: Manrope 700, muted. */
-export const fieldPrefixTextStyles = "font-sans-bold text-base text-muted web:font-bold";
+export const fieldPrefixTextStyles = "font-sans-bold text-base text-field-muted web:font-bold";
 
 /** The rule between a prefix and the value. */
-export const fieldDividerStyles = "w-px self-stretch bg-field-edge";
+export const fieldDividerStyles = "w-px self-stretch bg-field-muted/30";
 
 /** The label above a field: Manrope 700 at 15. */
 export const fieldLabelStyles = `${textStyles({ variant: "label", tone: "primary" })} text-md`;

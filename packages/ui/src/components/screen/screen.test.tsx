@@ -91,6 +91,27 @@ describe("Screen", () => {
     expect(className("screen-content")).toContain("pb-10");
   });
 
+  it("closes a paper page with a cream footer, whose words take the card's ink", async () => {
+    await onPhone(<Screen testID="screen" footerTone="cream" footer={<Text>From ₹18K</Text>} />);
+    expect(className("screen-footer")).toEqual(
+      expect.arrayContaining(["on-paper", "bg-surface-elevated", "border-t"]),
+    );
+    expect(className("screen-footer")).not.toContain("bg-surface");
+    // The page around it stays the night canvas.
+    expect(className("screen")).toContain("bg-surface");
+  });
+
+  it("lets a page that opens on a picture run under the status bar and the home indicator", async () => {
+    await onPhone(<Screen testID="screen" edges="bleed" />);
+    expect(screen.getByTestId("screen-main")).toHaveStyle({ paddingTop: 0 });
+    expect(screen.queryByTestId("screen-inset")).toBeNull();
+  });
+
+  it("still keeps a bleeding page's footer above the home indicator", async () => {
+    await onPhone(<Screen testID="screen" edges="bleed" footer={<Text>From ₹18K</Text>} />);
+    expect(screen.getByTestId("screen-footer").children.at(-1)).toHaveStyle({ paddingBottom: 34 });
+  });
+
   it("docks the tab bar over the content and keeps room for it", async () => {
     const tabs = [
       { key: "home", label: "Home", icon: "home" },

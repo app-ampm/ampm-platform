@@ -21,7 +21,10 @@ export interface ProgressBarProps extends Omit<ViewProps, "children"> {
    * seven steps). Leave it out for a continuous bar.
    */
   readonly steps?: number | undefined;
-  /** Peacock (`highlight`) for progress; gold (`brand`) only for a countdown or something that needs the person. */
+  /**
+   * Peacock (`highlight`) for progress; gold (`brand`) only for a countdown or something that needs the
+   * person; `quiet` for a measure that falls short (a venue too small for everyone).
+   */
   readonly tone?: ProgressBarTone | undefined;
   /** What the bar measures, for screen readers ("Readiness, Sangeet"). Defaults to "Progress". */
   readonly label?: string | undefined;

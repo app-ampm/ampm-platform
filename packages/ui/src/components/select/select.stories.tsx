@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { defineStories } from "../../stories/define";
+import { Card } from "../card";
 import { Stack } from "../layout";
 import { Select, type SelectOption } from "./select";
 
@@ -63,6 +64,30 @@ export const stories = defineStories({
           onChange={() => {}}
           errorText="Choose a destination."
         />
+      ),
+    },
+    {
+      name: "In a search: a card's row and a bar's field",
+      description: "The label stands over the value; the options open the same way.",
+      render: () => (
+        <Card tone="paper" className="gap-3">
+          <Select
+            look="row"
+            label="Place"
+            leadingIcon="map-pin"
+            value="udaipur"
+            options={DESTINATIONS}
+            onChange={() => {}}
+          />
+          <Select
+            look="bar"
+            label="Place"
+            leadingIcon="map-pin"
+            value="udaipur"
+            options={DESTINATIONS}
+            onChange={() => {}}
+          />
+        </Card>
       ),
     },
     {

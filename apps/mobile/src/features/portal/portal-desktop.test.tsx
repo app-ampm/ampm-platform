@@ -1,8 +1,17 @@
-import type { HotelEnquiryClientView } from "@ampm/core";
+import type { DestinationBrowseItem, HotelEnquiryClientView, HotelView } from "@ampm/core";
 
 import { fireEvent, screen, within } from "../../test/render";
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
-import { ME_LOCKED, ME_SUBSCRIBER, jsonResponse, portalApi, renderPortal } from "./portal.fixtures";
+import { UDAIPUR, hotelFixture } from "../hotels/hotels.test-utils";
+import {
+  ME_LOCKED,
+  ME_SUBSCRIBER,
+  TERM,
+  jsonResponse,
+  portalApi,
+  renderPortal,
+  type Handler,
+} from "./portal.fixtures";
 import type * as RouterStub from "./portal.test-router";
 
 const mockPush = jest.fn();
@@ -12,7 +21,7 @@ jest.mock("expo-router", () =>
     .expoRouterStub({ push: (href) => mockPush(href), replace: jest.fn(), back: jest.fn() }),
 );
 
-// The window's width decides between the phone composition (P2) and the desktop artboards (D2, D4).
+// The window's width decides between the phone's home and the portal's.
 const mockWindow = { width: 1440 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -24,108 +33,133 @@ beforeEach(() => {
   mockPush.mockClear();
 });
 
-const className = (testID: string) => String(screen.getByTestId(testID).props.className);
+const id = (suffix: string) => `018f0000-0000-7000-8000-0000000000${suffix}`;
+const HOTELS: HotelView[] = [
+  hotelFixture({ id: id("11"), name: "Raj Niwas Palace" }),
+  hotelFixture({ id: id("12"), name: "Bagh Mahal Retreat" }),
+  hotelFixture({ id: id("13"), name: "Aravalli Lake Resort" }),
+];
+const PLACES: DestinationBrowseItem[] = [{ ...UDAIPUR, hotelCount: 38 }];
 
-type Instance = Parameters<typeof within>[0];
-/** The cells a layout component wraps its children in, in order. */
-const cellsOf = (testID: string): Instance[] =>
-  screen
-    .getByTestId(testID)
-    .children.filter((child): child is Instance => typeof child !== "string");
+const list = (items: readonly unknown[]): Handler => {
+  return () => jsonResponse({ data: { items, nextCursor: null } });
+};
 
-/** Four of the client's enquiries, so the home's preview has more than its three to show. */
-const ENQUIRIES: HotelEnquiryClientView[] = ["e1", "e2", "e3", "e4"].map((suffix) => ({
+/** The home's data: the hotels kept, the client's enquiries to them, the places and the search. */
+function homeApi(saved: readonly HotelView[], enquiries: readonly HotelEnquiryClientView[]) {
+  return portalApi(ME_SUBSCRIBER, {
+    "GET /hotels/saved": list(
+      saved.map((hotel) => ({
+        id: hotel.id,
+        note: null,
+        savedAt: "2026-11-02T06:30:00.000Z",
+        hotel,
+      })),
+    ),
+    "GET /consultancy/enquiries": list(enquiries),
+    "GET /hotels/destinations": () => jsonResponse({ data: { items: PLACES } }),
+    "GET /hotels": list(HOTELS),
+    "GET /crm/portal/plan": () =>
+      jsonResponse({ data: { current: TERM, next: null, renewable: false } }),
+  });
+}
+
+const asked = (
+  hotelId: string,
+  patch: Partial<HotelEnquiryClientView>,
+): HotelEnquiryClientView => ({
   ...ENQUIRY,
-  id: `018f0000-0000-7000-8000-0000000000${suffix}`,
-}));
+  id: hotelId.replace(/..$/, "e1"),
+  hotelId,
+  ...patch,
+});
 
-const withEnquiries = {
-  "GET /consultancy/enquiries": () =>
-    jsonResponse({ data: { items: ENQUIRIES, nextCursor: null } }),
-};
+const PROPOSAL_WAITS = asked(id("11"), { status: "client_decision", proposalAnswer: null });
 
-/** Before the subscription, with hotel assistance already held (an agreement client, say). */
-const ASSISTED_LOCKED = {
-  ...ME_LOCKED,
-  entitlements: { ...ME_LOCKED.entitlements, modules: ["hotel_assistance" as const] },
-};
-
-const withoutAssistance = {
-  ...ME_SUBSCRIBER,
-  entitlements: { ...ME_SUBSCRIBER.entitlements, modules: ["hotel_discovery" as const] },
-};
-
-describe("Subscriber home on a desktop (D4)", () => {
-  it("puts the greeting, title and search on one card beside the plan", async () => {
-    await renderPortal(portalApi(ME_SUBSCRIBER, withEnquiries));
-    expect(await screen.findByText("Where shall we look today?")).toBeOnTheScreen();
-    expect(screen.queryByText("Find your venue")).toBeNull();
-    const card = within(screen.getByTestId("home-search-card"));
-    expect(card.getByText("Hello, Ananya")).toBeOnTheScreen();
-    expect(card.getByRole("button", { name: "Search hotels" })).toBeOnTheScreen();
-    expect(className("home-search-row")).toContain("flex-row");
-    // The top navigation carries the avatar on a desktop.
-    expect(screen.queryByRole("image", { name: "Ananya Sharma" })).toBeNull();
+describe("The client's home at a desk (Portal-Start)", () => {
+  it("asks the question over the picture, with the search filled in from the wedding", async () => {
+    await renderPortal(homeApi([], []));
+    expect(await screen.findByText("Where will it happen, Ananya?")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Place: Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Dates: 12–14 Feb 2027" })).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("button", { name: "Show 3 hotels" }));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: "/hotels",
+      params: { destinationId: UDAIPUR.id },
+    });
   });
 
-  it("sets My selection, the latest three enquiries and the locked card side by side", async () => {
-    await renderPortal(portalApi(ME_SUBSCRIBER, withEnquiries));
-    const preview = within(await screen.findByTestId("enquiries-preview"));
-    expect(preview.getAllByText("Your decision")).toHaveLength(3);
-    expect(className("home-panels")).toContain("flex-row");
-    expect(screen.getByTestId("home-panels").children).toHaveLength(3);
-    await fireEvent.press(preview.getByRole("link", { name: "All hotel requests" }));
-    expect(mockPush).toHaveBeenLastCalledWith("/portal/requests");
-    await fireEvent.press(preview.getByTestId(`request-${ENQUIRIES[1]?.id ?? ""}`));
-    expect(mockPush).toHaveBeenLastCalledWith(`/portal/requests/${ENQUIRIES[1]?.id ?? ""}`);
-    // The fourth waits on the requests page.
-    expect(preview.queryByTestId(`request-${ENQUIRIES[3]?.id ?? ""}`)).toBeNull();
+  it("lists the hotels kept with what each said, and compares them", async () => {
+    const waiting = asked(id("12"), {
+      status: "awaiting_hotel",
+      submittedAt: "2026-11-04T06:30:00.000Z",
+    });
+    await renderPortal(homeApi(HOTELS, [PROPOSAL_WAITS, waiting]));
+    const card = within(await screen.findByTestId("your-hotels"));
+    expect(card.getByText("Your three")).toBeOnTheScreen();
+    expect(await card.findByText("Proposal")).toBeOnTheScreen();
+    expect(card.getByText("We asked on 4 Nov.")).toBeOnTheScreen();
+    expect(card.getByText("Saved. We haven’t asked yet.")).toBeOnTheScreen();
+    await fireEvent.press(card.getByRole("button", { name: "Compare them" }));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: "/hotels/compare",
+      params: { ids: HOTELS.map((hotel) => hotel.id).join(",") },
+    });
   });
 
-  it("keeps the requests entry row when there are none to list", async () => {
-    await renderPortal(portalApi(ME_SUBSCRIBER));
-    expect(await screen.findByText("Your hotel requests")).toBeOnTheScreen();
-    expect(screen.queryByTestId("enquiries-preview")).toBeNull();
+  it("puts the proposal that waits for an answer on the gold card", async () => {
+    await renderPortal(homeApi(HOTELS, [PROPOSAL_WAITS]));
+    const step = within(await screen.findByTestId("next-step"));
+    expect(await step.findByText("Read the Raj Niwas Palace proposal")).toBeOnTheScreen();
+    await fireEvent.press(step.getByRole("button", { name: "Read it" }));
+    expect(mockPush).toHaveBeenLastCalledWith(`/portal/requests/${PROPOSAL_WAITS.id}`);
   });
 
-  it("drops the enquiries column for a client without hotel assistance", async () => {
-    await renderPortal(portalApi(withoutAssistance));
-    expect(await screen.findByText("Where shall we look today?")).toBeOnTheScreen();
-    expect(screen.getByTestId("home-panels").children).toHaveLength(2);
-    expect(screen.queryByText("Enquiries")).toBeNull();
+  it("starts from a place, with the plan's days beside the heading", async () => {
+    await renderPortal(homeApi([], []));
+    await fireEvent.press(await screen.findByRole("button", { name: "Udaipur, 38 hotels" }));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: "/hotels/destinations/[id]",
+      params: { id: UDAIPUR.id, name: "Udaipur" },
+    });
+    expect(screen.getByTestId("manage-plan-link")).toBeOnTheScreen();
   });
 
-  it("keeps P2's stacked header, plan and pill on a phone", async () => {
+  it("keeps the phone's order: the search card, the plan's days, then the arches", async () => {
     mockWindow.width = 390;
-    await renderPortal(portalApi(ME_SUBSCRIBER, withEnquiries));
-    expect(await screen.findByText("Find your venue")).toBeOnTheScreen();
-    expect(screen.queryByTestId("home-search-row")).toBeNull();
-    expect(className("home-panels")).toContain("flex-col");
-    // The phone keeps the single entry row into the requests.
-    expect(screen.getByText("Your hotel requests")).toBeOnTheScreen();
-    expect(screen.queryByTestId("enquiries-preview")).toBeNull();
+    await renderPortal(homeApi(HOTELS, []));
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(await screen.findByText("Your three")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Raj Niwas Palace, Saved" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Compare these hotels" })).toBeOnTheScreen();
+    // A phone's gold card is kept for a proposal that waits.
+    expect(screen.queryByTestId("next-step")).toBeNull();
   });
 });
 
-describe("Activation on a desktop (D2)", () => {
-  it("sets the header, steps and requests beside the payment card", async () => {
-    await renderPortal(portalApi(ASSISTED_LOCKED));
-    expect(await screen.findByText("Activate hotel discovery")).toBeOnTheScreen();
-    expect(className("activation-columns")).toContain("flex-row");
-    const [left, right] = cellsOf("activation-columns");
-    if (!left || !right) throw new Error("expected two columns");
-    expect(within(left).getByTestId("activation-steps")).toBeOnTheScreen();
-    expect(within(left).getByText("Your hotel requests")).toBeOnTheScreen();
-    expect(await within(right).findByRole("button", { name: "Pay ₹50,000" })).toBeOnTheScreen();
+describe("Paying at a desk (Portal-Activate)", () => {
+  const PAY = { name: "Pay ₹50,000" } as const;
+
+  it("sets the wedding and the payment on paper beside what the plan opens", async () => {
+    await renderPortal(portalApi(ME_LOCKED));
+    expect(await screen.findByText("Open every hotel for a month")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Ananya and Rohan, check your details, then pay once."),
+    ).toBeOnTheScreen();
+    expect(await screen.findByText("1. Is this right?")).toBeOnTheScreen();
+    expect(
+      within(await screen.findByTestId("plan-pay")).getByRole("button", PAY),
+    ).toBeOnTheScreen();
+    expect(String(screen.getByTestId("activation-columns").props.className)).toContain("flex-row");
+    expect(within(screen.getByTestId("plan-discovery")).getByText("₹50,000")).toBeOnTheScreen();
   });
 
-  it("stacks them on a phone, the requests under the plans", async () => {
-    mockWindow.width = 390;
-    await renderPortal(portalApi(ASSISTED_LOCKED));
-    expect(await screen.findByText("Activate hotel discovery")).toBeOnTheScreen();
-    expect(className("activation-columns")).toContain("flex-col");
-    const columns = screen.getByTestId("activation-columns");
-    expect(within(columns).queryByText("Your hotel requests")).toBeNull();
-    expect(screen.getByText("Your hotel requests")).toBeOnTheScreen();
+  it("keeps a client's enquiries in reach before they pay", async () => {
+    const assisted = {
+      ...ME_LOCKED,
+      entitlements: { ...ME_LOCKED.entitlements, modules: ["hotel_assistance" as const] },
+    };
+    await renderPortal(portalApi(assisted));
+    expect(await screen.findByTestId("enquiries-link")).toBeOnTheScreen();
   });
 });

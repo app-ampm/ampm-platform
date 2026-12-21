@@ -1,7 +1,8 @@
 import { uiCopy } from "@ampm/ui";
 
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, within } from "../../test/render";
 import { HotelDetailScreen } from "./hotel-detail-screen";
+import { photoOf } from "./hotel-page.fixtures";
 import {
   detailFixture,
   fail,
@@ -13,137 +14,153 @@ import {
   renderWithApi,
 } from "./hotels.test-utils";
 
-const mockBack = jest.fn();
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-// The screen reads the router (back button, sign-in redirect); a plain stub is enough here.
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, replace: jest.fn(), push: jest.fn() }),
+const mockWindow = { width: 390 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
 // The exact shape `GET /hotels/:id` returns: the client card plus the detail's rates, gallery and
 // references. The hook must parse this with `hotelDetailView`; the strict card schema `hotelView`
-// rejects these three keys and throws (the bug this test guards — see use-hotel.ts).
+// rejects these three keys and throws (the bug this test guards, see use-hotel.ts).
 const DETAIL = detailFixture();
 
-/**
- * Serves the detail payload for this hotel and 404s everything else. The save button also reads `/me`
- * and the saved list; letting those 404 keeps it hidden (a handled denial) so the tests stay on the
- * detail itself.
- */
-function detailApi(detail: unknown) {
-  return fakeApi((method, url) =>
+/** Serves this hotel and refuses everything else, as for an account that may only look. */
+const detailApi = (detail: unknown) =>
+  fakeApi((method, url) =>
     method === "GET" && url.pathname === `/hotels/${HOTEL_ID}` ? ok(detail) : undefined,
   );
-}
+const show = (fetchImpl: typeof fetch) =>
+  renderWithApi(<HotelDetailScreen hotelId={HOTEL_ID} />, fetchImpl);
 
-async function renderScreen(fetchImpl: typeof fetch): Promise<void> {
-  await renderWithApi(<HotelDetailScreen hotelId={HOTEL_ID} />, fetchImpl);
-}
+beforeEach(() => {
+  mockWindow.width = 390;
+  jest.clearAllMocks();
+});
 
-beforeEach(() => mockBack.mockClear());
-
-describe("HotelDetailScreen", () => {
-  it("shows the loading skeleton while the hotel is pending, with the back button live", async () => {
-    await renderScreen(pendingFetch);
-    expect(screen.getByTestId("hotel-detail-loading")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
-    expect(mockBack).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders the hotel once the detail payload loads, parsed as the detail shape", async () => {
-    await renderScreen(detailApi(DETAIL).fetch);
-    // The name appearing (not the error state) proves the hook parsed the rates/gallery/references
-    // payload with hotelDetailView rather than throwing on the strict card schema.
-    expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.getByText("Udaipur, Rajasthan")).toBeOnTheScreen();
+describe("HotelDetailScreen on a phone (App-Hotel, CP-05)", () => {
+  it("opens on the hotel's name as the page's heading, where it is and its stars", async () => {
+    await show(detailApi(DETAIL).fetch);
+    // The name (not the error state) proves the payload parsed as the detail's shape.
+    expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
+    expect(screen.getByText("Udaipur, Rajasthan, 5-star")).toBeOnTheScreen();
     expect(screen.queryByText(uiCopy.error.title)).toBeNull();
   });
 
-  it("titles the glass panel in Gilda Display and lists the hotel's facts as chips", async () => {
-    await renderScreen(detailApi(DETAIL).fetch);
-    const title = await screen.findByRole("header", { name: "The Lake Pavilion" });
-    expect(String(title.props.className)).toContain("font-display");
-    expect(screen.getByLabelText("5-star")).toBeOnTheScreen();
-    expect(screen.getByLabelText("84 rooms")).toBeOnTheScreen();
-    expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+  it("stands its place's drawing behind the name until AMPM has a photo", async () => {
+    await show(detailApi(DETAIL).fetch);
+    expect(await screen.findByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
+    await screen.unmount();
+    await show(detailApi(detailFixture({ gallery: [photoOf("1", "The lawn at dusk")] })).fetch);
+    expect(await screen.findByLabelText("The lawn at dusk")).toBeOnTheScreen();
+    expect(screen.queryByRole("image", { name: "Illustration of Udaipur" })).toBeNull();
   });
 
-  it("offers tabs only for the sections the API sent, opening on the overview", async () => {
-    await renderScreen(detailApi(DETAIL).fetch);
-    expect(await screen.findByRole("tab", { name: "Overview" })).toBeSelected();
-    expect(screen.getByRole("tab", { name: "Rates" })).toBeOnTheScreen();
-    expect(screen.queryByRole("tab", { name: /Gallery/ })).toBeNull();
-    expect(screen.queryByRole("tab", { name: /Weddings/ })).toBeNull();
+  it("offers tabs only for what the API sent, opening on what it costs", async () => {
+    await show(detailApi(DETAIL).fetch);
+    expect(await screen.findByRole("tab", { name: "Costs" })).toBeSelected();
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.queryByRole("tab", { name: "Photos" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Weddings" })).toBeNull();
+    await fireEvent.press(screen.getByRole("tab", { name: "About" }));
     expect(screen.getByText(DETAIL.description ?? "")).toBeOnTheScreen();
-    expect(screen.getByText("Lake Road, Udaipur")).toBeOnTheScreen();
   });
 
-  it("links out to the hotel's website, its location on the map and its Street View", async () => {
-    const withLinks = detailFixture({
-      website: "https://lakepavilion.example",
-      streetViewRef: "https://maps.app.goo.gl/SyntheticView1",
-    });
-    await renderScreen(detailApi(withLinks).fetch);
-    expect(
-      await screen.findByRole("link", { name: "Visit website for The Lake Pavilion" }),
-    ).toBeOnTheScreen();
+  it("drops the tabs when the costs are all there is", async () => {
+    await show(detailApi(detailFixture({ description: null, address: null })).fetch);
+    await screen.findByRole("header", { name: "The Lake Pavilion" });
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.getByTestId("hotel-costs")).toBeOnTheScreen();
+  });
+
+  it("shows no amount anywhere for rates on request (AC-04), and says how to get them", async () => {
+    await show(detailApi(DETAIL).fetch);
+    expect(await screen.findByText(/shares its prices on request/)).toBeOnTheScreen();
+    // Again in the bar that stays in reach.
+    expect(screen.getByText("Rates on request")).toBeOnTheScreen();
+    expect(screen.queryByText(/₹/)).toBeNull();
+    expect(screen.queryByText(/These are ranges, not a quote/)).toBeNull();
+  });
+
+  it("answers whether everyone fits before anything else, with what the hotel holds", async () => {
+    await show(detailApi(DETAIL).fetch);
+    const fit = within(await screen.findByTestId("hotel-fit"));
+    expect(fit.getByText("Holds 900 guests. 84 rooms on site.")).toBeOnTheScreen();
+  });
+
+  it("goes back from the arrow over the picture", async () => {
+    await show(detailApi(DETAIL).fetch);
+    await screen.findByRole("header", { name: "The Lake Pavilion" });
+    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the hotel's links out (CP-05, D-248)", () => {
+  async function openMap(detail: ReturnType<typeof detailFixture>) {
+    await show(detailApi(detail).fetch);
+    await fireEvent.press(await screen.findByRole("tab", { name: "Map" }));
+  }
+
+  it("opens its website, its place on a map and its Street View, each naming the hotel", async () => {
+    await openMap(
+      detailFixture({
+        website: "https://lakepavilion.example",
+        streetViewRef: "https://maps.app.goo.gl/SyntheticView1",
+      }),
+    );
+    expect(screen.getByText("Lake Road, Udaipur")).toBeOnTheScreen();
+    for (const words of ["Visit website", "Open in maps", "Open Street View"])
+      expect(
+        screen.getByRole("link", { name: `${words} for The Lake Pavilion` }),
+      ).toBeOnTheScreen();
+  });
+
+  it("maps from the address alone, and never turns an unsafe address into a link", async () => {
+    await openMap(detailFixture({ website: "javascript:alert(document.cookie)" }));
     expect(
       screen.getByRole("link", { name: "Open in maps for The Lake Pavilion" }),
-    ).toBeOnTheScreen();
-    expect(
-      screen.getByRole("link", { name: "Open Street View for The Lake Pavilion" }),
-    ).toBeOnTheScreen();
-  });
-
-  it("maps from the address alone and hides the website link when there is none", async () => {
-    await renderScreen(detailApi(DETAIL).fetch);
-    expect(
-      await screen.findByRole("link", { name: "Open in maps for The Lake Pavilion" }),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: /website/ })).toBeNull();
     expect(screen.queryByRole("link", { name: /Street View/ })).toBeNull();
   });
+});
 
-  it("never turns a non-http website scheme into a link", async () => {
-    const unsafe = detailFixture({ website: "javascript:alert(document.cookie)" });
-    await renderScreen(detailApi(unsafe).fetch);
-    await screen.findByRole("tab", { name: "Overview" });
-    expect(screen.queryByRole("link", { name: /website/ })).toBeNull();
+describe.each([
+  ["a phone", 390, "button"],
+  ["a desk", 1440, "link"],
+] as const)("HotelDetailScreen in every other state, on %s", (_, width, back) => {
+  beforeEach(() => {
+    mockWindow.width = width;
   });
 
-  it("shows rates on request without amounts, in the rates tab and the sticky footer", async () => {
-    await renderScreen(detailApi(DETAIL).fetch);
-    await fireEvent.press(await screen.findByRole("tab", { name: "Rates" }));
-    expect(screen.getByLabelText("Rates on request")).toBeOnTheScreen();
-    expect(screen.getByText("Prices for this hotel are shared on request.")).toBeOnTheScreen();
-    expect(screen.queryByText(/₹/)).toBeNull();
+  it("shows the page's shape while the hotel loads, with the way back live", async () => {
+    await show(pendingFetch);
+    expect(screen.getByTestId("hotel-detail-loading")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole(back, { name: "Back" }));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
-  it("goes back from the hero's glass button", async () => {
-    await renderScreen(detailApi(DETAIL).fetch);
-    await screen.findByText("The Lake Pavilion");
-    await fireEvent.press(screen.getByRole("button", { name: uiCopy.screenHeader.back }));
-    expect(mockBack).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows the not-found empty state when the hotel is outside the client's reach", async () => {
-    await renderScreen(fakeApi(() => fail("not_found", 404)).fetch);
+  it("says a hotel out of reach is not there, and keeps the way back", async () => {
+    await show(fakeApi(() => fail("not_found", 404)).fetch);
     expect(await screen.findByText("Hotel not found")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: uiCopy.screenHeader.back })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole(back, { name: "Back" }));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
   it("asks a signed-out client to sign in", async () => {
-    await renderScreen(fakeApi(() => fail("unauthenticated", 401)).fetch);
+    await show(fakeApi(() => fail("unauthenticated", 401)).fetch);
     expect(await screen.findByText("Sign in to view this hotel")).toBeOnTheScreen();
   });
 
-  it("shows the retryable error state when the API fails", async () => {
-    await renderScreen(fakeApi(() => fail("internal", 500)).fetch);
-    expect(await screen.findByText(uiCopy.error.title)).toBeOnTheScreen();
-  });
-
-  it("shows the offline state on a network failure", async () => {
-    await renderScreen(offlineFetch);
+  it("offers to try again when the API fails, and says when it is offline", async () => {
+    await show(fakeApi(() => fail("internal", 500)).fetch);
+    expect(await screen.findByRole("button", { name: uiCopy.retry })).toBeOnTheScreen();
+    await screen.unmount();
+    await show(offlineFetch);
     expect(await screen.findByText(uiCopy.offline.title)).toBeOnTheScreen();
   });
 });

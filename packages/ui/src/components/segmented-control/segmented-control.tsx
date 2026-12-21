@@ -32,7 +32,10 @@ export interface SegmentedControlProps extends Omit<ViewProps, "children"> {
   readonly onChange: (value: string) => void;
   /** `sm` tightens the padding; both keep a 44px target. */
   readonly size?: SegmentedControlSize | undefined;
-  /** `pill` (default) on one track · `tabs`: separate pills, for a record's sections. */
+  /**
+   * `pill` (default) on one track. `tabs`: separate pills, for a record's sections. `nav`: the pages of
+   * an area, where only the page you are on has a fill.
+   */
   readonly variant?: SegmentedControlVariant | undefined;
   /** Scrolls sideways inside a full-width track when the segments do not fit (the hotel page tabs). */
   readonly scrollable?: boolean | undefined;

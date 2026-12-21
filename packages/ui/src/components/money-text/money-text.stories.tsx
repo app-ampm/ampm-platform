@@ -54,5 +54,17 @@ export const stories = defineStories({
         </Stack>
       ),
     },
+    {
+      name: "Short, for a narrow bar",
+      render: () => (
+        <MoneyText
+          amount={clientAmount(1800000)}
+          amountMax={clientAmount(2400000)}
+          short
+          weight="extrabold"
+          className="text-xl"
+        />
+      ),
+    },
   ],
 });

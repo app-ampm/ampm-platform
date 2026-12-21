@@ -1,4 +1,11 @@
-import { cn, segmentLabelStyles, segmentStyles, segmentedTrackStyles } from "@ampm/ui/styles";
+import {
+  cn,
+  filterChipLabelStyles,
+  filterChipStyles,
+  segmentLabelStyles,
+  segmentStyles,
+  segmentedTrackStyles,
+} from "@ampm/ui/styles";
 
 import { peerFocusRingStyles } from "./peer-focus.styles";
 
@@ -9,13 +16,19 @@ import { peerFocusRingStyles } from "./peer-focus.styles";
  *          control: the chosen one midnight on paper, peacock on night).
  *   soft   a field's value ("Best way to reach you"): separate pills, each as wide as its word, the
  *          chosen one filled.
+ *   outline  a field's value on the public site's paper card (Web-Contact): separate pills, outlined
+ *          until one is chosen, 44 tall on a phone and 50 from a tablet; an option may carry an icon.
  */
-export type ChoiceLook = "solid" | "soft";
+export type ChoiceLook = "solid" | "soft" | "outline";
 
 const VARIANT = { solid: "pill", soft: "tabs" } as const;
 
+/** Separate pills, each as wide as its word, in a row that wraps. */
+const OUTLINE_ROW = "flex flex-row flex-wrap gap-2";
+
 /** Around the pills: one track across the field, or a row that wraps on a narrow phone. */
 export function choiceTrackStyles(look: ChoiceLook): string {
+  if (look === "outline") return OUTLINE_ROW;
   return cn(
     segmentedTrackStyles({ variant: VARIANT[look], fullWidth: true }),
     look === "soft" && "flex-wrap",
@@ -32,6 +45,13 @@ export function choiceTargetStyles(look: ChoiceLook): string {
  * focus ring of the hidden radio before it.
  */
 export function choicePillStyles(look: ChoiceLook, isChecked: boolean): string {
+  if (look === "outline")
+    return cn(
+      filterChipStyles({ selected: isChecked, nested: true }),
+      "md:min-h-12.5",
+      !isChecked && "border-field-line bg-transparent",
+      peerFocusRingStyles,
+    );
   return cn(
     segmentStyles({
       variant: VARIANT[look],
@@ -46,6 +66,8 @@ export function choicePillStyles(look: ChoiceLook, isChecked: boolean): string {
 
 /** The word, in the ink of its pill. */
 export function choiceLabelStyles(look: ChoiceLook, isChecked: boolean): string {
+  if (look === "outline")
+    return cn(filterChipLabelStyles({ selected: isChecked }), "whitespace-nowrap");
   return cn(
     segmentLabelStyles({ variant: VARIANT[look], state: isChecked ? "selected" : "default" }),
     "whitespace-nowrap",

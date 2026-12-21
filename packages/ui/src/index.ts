@@ -43,6 +43,7 @@ export * from "./components/button";
 export * from "./components/link";
 export * from "./components/filter-chip";
 export * from "./components/segmented-control";
+export * from "./components/choice-row";
 
 // Forms.
 export * from "./components/input";
@@ -50,6 +51,7 @@ export * from "./components/otp-input";
 export * from "./components/toggle";
 export * from "./components/checkbox";
 export * from "./components/select";
+export * from "./components/date-input";
 export * from "./components/date-range-field";
 
 // Status and progress.
@@ -72,6 +74,7 @@ export * from "./components/money-text";
 export * from "./components/artwork";
 export * from "./components/photo-placeholder";
 export * from "./components/arch-image";
+export * from "./components/fact-list";
 export * from "./components/function-mark";
 export * from "./components/image";
 export * from "./components/video";

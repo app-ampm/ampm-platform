@@ -1,5 +1,6 @@
 import {
   formatDay,
+  formatShortDay,
   type PaymentMethod,
   type PaymentPurpose,
   type PortalPlan,
@@ -30,6 +31,35 @@ export function planTermLine(term: SubscriptionClientView): string {
   return term.status === "expired" || term.status === "cancelled"
     ? `Ended on ${day}`
     : `Runs to ${day}`;
+}
+
+const DAY_MS = 86_400_000;
+
+/** A subscription's two ends: all that its days need, for the client's own plan and for the team's view. */
+export type PlanTerm = Pick<SubscriptionClientView, "startsAt" | "endsAt">;
+
+/** "29 days left", "1 day left", "ends today"; null for a plan without an end, or one that is over. */
+export function daysLeftLabel(term: PlanTerm, now: Date): string | null {
+  if (!term.endsAt) return null;
+  const left = Date.parse(term.endsAt) - now.getTime();
+  if (Number.isNaN(left) || left <= 0) return null;
+  const days = Math.floor(left / DAY_MS);
+  if (days === 0) return "ends today";
+  return days === 1 ? "1 day left" : `${days} days left`;
+}
+
+/** "until 5 Dec": the day the plan runs to. */
+export function untilLabel(term: SubscriptionClientView, now: Date): string {
+  return term.endsAt ? `until ${formatShortDay(term.endsAt, now)}` : "";
+}
+
+/** How much of the term is still ahead, 1 at its start and 0 at its end; null when it has no two ends. */
+export function planShareLeft(term: PlanTerm, now: Date): number | null {
+  if (!term.startsAt || !term.endsAt) return null;
+  const whole = Date.parse(term.endsAt) - Date.parse(term.startsAt);
+  if (!(whole > 0)) return null;
+  const left = Date.parse(term.endsAt) - now.getTime();
+  return Math.min(1, Math.max(0, left / whole));
 }
 
 export interface PlanNotice {
@@ -84,6 +114,44 @@ const STATUS_NOTICE: Partial<
   }),
 };
 
+/** What the page says once a plan is over, and whether the client can buy another themselves. */
+export interface EndedWords {
+  readonly title: string;
+  readonly body: string;
+  readonly canBuy: boolean;
+}
+
+const KEPT = "What you saved, asked and were sent stays yours to read.";
+const MONTH_DAYS = 31;
+
+/** "Your month ended. Everything is still here.", or that AMPM paused or cancelled the plan. */
+export function endedWords(term: SubscriptionClientView): EndedWords {
+  if (term.status === "suspended") {
+    return {
+      title: "Your plan is paused",
+      body: `AMPM has paused it for now. ${KEPT} Talk to AMPM to open it again.`,
+      canBuy: false,
+    };
+  }
+  if (term.status === "cancelled") {
+    return {
+      title: "Your plan was cancelled",
+      body: `${KEPT} Choose a plan to search again.`,
+      canBuy: true,
+    };
+  }
+  const days =
+    term.startsAt && term.endsAt
+      ? (Date.parse(term.endsAt) - Date.parse(term.startsAt)) / DAY_MS
+      : Number.NaN;
+  const what = days <= MONTH_DAYS ? "month" : "plan";
+  return {
+    title: `Your ${what} ended. Everything is still here.`,
+    body: `${KEPT} Renew to search again and see today’s rates.`,
+    canBuy: true,
+  };
+}
+
 const PURPOSE: Readonly<Record<PaymentPurpose, string>> = {
   subscription: "Plan",
   service_fee: "Service fee",
@@ -93,15 +161,15 @@ const PURPOSE: Readonly<Record<PaymentPurpose, string>> = {
   refund: "Refund",
 };
 const METHOD: Readonly<Record<PaymentMethod, string>> = {
-  gateway: "Paid online",
-  bank_transfer: "Bank transfer",
+  gateway: "paid online",
+  bank_transfer: "bank transfer",
   upi: "UPI",
-  cheque: "Cheque",
-  cash: "Cash",
+  cheque: "cheque",
+  cash: "cash",
 };
 
-/** One receipt's line under its amount: what it paid for, how and when ("Plan · Paid online · 8 Nov 2026"). */
+/** One receipt's line under its amount: what it paid for, how and when ("Plan, paid online, 8 Nov 2026"). */
 export function receiptLine(purpose: PaymentPurpose, method: PaymentMethod, paidAt: string | null) {
   const when = paidAt ? formatDay(paidAt) : "Date to follow";
-  return `${PURPOSE[purpose]} · ${METHOD[method]} · ${when}`;
+  return `${PURPOSE[purpose]}, ${METHOD[method]}, ${when}`;
 }

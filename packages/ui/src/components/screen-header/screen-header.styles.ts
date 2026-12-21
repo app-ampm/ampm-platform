@@ -1,12 +1,12 @@
 import { variants, type VariantProps } from "../../lib/variants";
 
 /**
- * A screen's header: the back button on its own row, then the text block (eyebrow, title row,
- * subtitle). The eyebrow sits 6 above the title and the subtitle 12 below it (P1, T1).
+ * A screen's header: the text block (eyebrow, title row, subtitle) with the round back button beside it,
+ * and the page's actions. The eyebrow sits 6 above the title and the subtitle 12 below it.
  */
-export const screenHeaderStyles = variants("flex flex-col gap-4", {
+export const screenHeaderStyles = variants("", {
   variants: {
-    size: { title: "", display: "md:gap-6", hero: "md:gap-6" },
+    size: { title: "", display: "", hero: "" },
     // A record's header on a card of its own.
     variant: { plain: "", panel: "p-5 md:p-5 lg:px-7 lg:py-6" },
   },
@@ -30,6 +30,13 @@ export const screenHeaderBodyStyles = "flex flex-col gap-4 md:flex-row md:items-
  */
 export const screenHeaderActionsStyles =
   "flex flex-row flex-wrap items-center gap-2 md:shrink md:justify-end";
+/**
+ * The round back button and the words beside it (App-Enquiry, Admin-Lead): 12 between them on a phone,
+ * 14 from 768. Together they take the row, so the actions stay at its right; from 768 they keep the
+ * button and the title's floor, so many actions wrap instead of covering the title.
+ */
+export const screenHeaderBackRowStyles =
+  "flex min-w-0 flex-row items-center gap-3 md:min-w-72 md:shrink md:grow md:basis-0 md:gap-3.5";
 /** The title and a status chip read together: the chip follows the title, wrapping under a long one. */
 export const screenHeaderTitleGroupStyles =
   "flex flex-1 flex-row flex-wrap items-center gap-x-3 gap-y-1";
@@ -43,25 +50,37 @@ export const screenHeaderTitleGroupStyles =
  */
 export const screenHeaderTitleStyles = variants("", {
   variants: {
-    size: { title: "lg:text-5xl", display: "", hero: "text-5xl lg:text-6xl xl:text-7xl" },
+    size: {
+      title: "lg:text-5xl",
+      display: "md:text-5xl lg:text-5.5xl",
+      hero: "text-5xl lg:text-6xl xl:text-7xl",
+    },
+    // Beside a back button a phone's title is 30, so a hotel's name still fits on its line.
+    hasBack: { true: "text-3xl md:text-4xl", false: "" },
   },
-  defaultVariants: { size: "title" },
+  defaultVariants: { size: "title", hasBack: false },
 });
 
 // From 768 the title keeps 224 however many actions sit beside it, so it never collapses to a letter a line.
 export const screenHeaderTextStyles = variants("flex flex-col gap-1.5 md:min-w-56 md:flex-1", {
   variants: {
     // D1: 22 between the hero title and its lead paragraph.
-    size: { title: "", display: "", hero: "lg:gap-5.5" },
+    size: { title: "gap-0.5", display: "", hero: "lg:gap-5.5" },
+    hasBack: { true: "min-w-0 flex-1 gap-0.5 md:min-w-56 md:gap-0.5", false: "" },
   },
-  defaultVariants: { size: "title" },
+  defaultVariants: { size: "title", hasBack: false },
 });
 /** The title takes the room; a trailing avatar, badge or action keeps its own size at the right. */
 export const screenHeaderTitleRowStyles = "flex flex-row items-center justify-between gap-3";
 /** The subtitle; a hero's is D1's 18px lead paragraph, a reading line wide at most. */
 export const screenHeaderSubtitleStyles = variants("mt-1.5", {
   variants: {
-    size: { title: "", display: "", hero: "lg:mt-0 lg:max-w-md lg:text-xl" },
+    size: {
+      title: "mt-0 text-md md:text-base",
+      display: "md:text-lg",
+      hero: "lg:mt-0 lg:max-w-md lg:text-xl",
+    },
+    hasBack: { true: "mt-0 text-md md:text-base", false: "" },
   },
-  defaultVariants: { size: "title" },
+  defaultVariants: { size: "title", hasBack: false },
 });

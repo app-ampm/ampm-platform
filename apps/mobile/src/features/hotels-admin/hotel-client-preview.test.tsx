@@ -4,7 +4,7 @@ import { fail, fakeApi, HOTEL, HOTEL_ID, ok } from "../consultancy/consultancy.f
 import { HotelClientPreviewScreen } from "./hotel-client-preview-screen";
 import { hotelPreviewNotice } from "./hotel-client-preview.format";
 
-const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn() };
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -39,7 +39,9 @@ describe("HotelClientPreviewScreen", () => {
     expect(await screen.findByTestId("hotel-preview-notice")).toBeOnTheScreen();
     expect(screen.getByText("Preview as client")).toBeOnTheScreen();
     expect(screen.getByText("The Lake Pavilion")).toBeOnTheScreen();
-    expect(screen.queryByText("Check availability")).toBeNull();
+    // Staff look; they neither ask about dates nor keep a list of saved hotels.
+    expect(screen.queryByTestId("hotel-ask")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Saved?( hotel)?$/ })).toBeNull();
   });
 
   it("warns that clients cannot open a draft hotel yet", async () => {

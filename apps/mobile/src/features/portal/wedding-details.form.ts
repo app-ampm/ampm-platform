@@ -52,8 +52,8 @@ export function toWeddingRequest(draft: WeddingDraft): WeddingDetailsRequest | n
  */
 export function stillNeeded(draft: WeddingDraft): string | null {
   const missing = [
-    draft.brideName.trim() === "" ? "the bride's name" : null,
-    draft.groomName.trim() === "" ? "the groom's name" : null,
+    draft.brideName.trim() === "" ? "the bride’s name" : null,
+    draft.groomName.trim() === "" ? "the groom’s name" : null,
     draft.preferredLocations.trim() === "" ? "where you'd like to marry" : null,
     draft.contactPreference === "" ? "the best way to reach you" : null,
   ].filter((part) => part !== null);

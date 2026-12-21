@@ -10,7 +10,7 @@ export interface MobileNumberFieldProps {
 }
 
 /**
- * The client card's mobile number, with the +91 the schema assumes for ten digits (`indianPhone`):
+ * The client's mobile number, with the +91 the schema assumes for ten digits (`indianPhone`):
  * the dev demo's Sign in / Sign up form and AMPM's own client sign-in both ask with it.
  *
  *   <MobileNumberField value={phone} onChangeText={setPhone} errorText={error} onSubmitEditing={send} />
@@ -23,7 +23,8 @@ export function MobileNumberField({
 }: MobileNumberFieldProps) {
   return (
     <Input
-      label="Mobile number"
+      label="Mobile"
+      size="lg"
       prefix="+91"
       value={value}
       onChangeText={onChangeText}

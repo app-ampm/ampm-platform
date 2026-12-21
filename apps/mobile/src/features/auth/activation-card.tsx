@@ -84,7 +84,7 @@ function ReadyForm({
   return (
     <Stack gap={4}>
       <Text variant="bodySmall" tone="muted">
-        Your invitation link works once. Activate it to open your AMPM account.
+        Your invitation link works once.
       </Text>
       {failure ? (
         // Danger announces itself as an alert when it appears.

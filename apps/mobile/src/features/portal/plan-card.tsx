@@ -1,32 +1,35 @@
 import { clientAmount, type PlanPublicView } from "@ampm/core";
-import { Card, formatMoney } from "@ampm/ui";
+import { Stack, formatMoney } from "@ampm/ui";
 
 import { PlanAction } from "./plan-action";
-import { PlanSummary } from "./plan-summary";
+import { PlanOffer } from "./plan-offer";
 import { usePlanPurchase } from "./use-plan-purchase";
 
 export interface PlanCardProps {
   readonly plan: PlanPublicView;
-  /** primary for a lone plan (the screen's one gold action), secondary when several plans compete. */
-  readonly payVariant: "primary" | "secondary";
+  /** One of several on the page: it shows its name, and its button is not the page's gold one. */
+  readonly isOneOfMany: boolean;
+  /** The end of the plan that runs now: a renewal starts then. */
+  readonly startsAfter?: string | null | undefined;
 }
 
-/** One plan on base glass (D2's payment card): its summary, then pay and complete the payment. */
-export function PlanCard({ plan, payVariant }: PlanCardProps) {
+/** One plan to pay for: what it opens, then the button and the terms. */
+export function PlanCard({ plan, isOneOfMany, startsAfter }: PlanCardProps) {
   const purchase = usePlanPurchase(plan.id, plan.name);
-  const price = clientAmount(plan.price.minor, plan.price.currency);
+  const price = formatMoney(clientAmount(plan.price.minor, plan.price.currency)).text;
   return (
-    <Card padding="lg" className="gap-5 md:p-9" testID={`plan-${plan.planKey}`}>
-      <PlanSummary plan={plan} price={price} phase={purchase.phase} />
-      <PlanAction
+    <Stack gap={4}>
+      <PlanOffer
+        plan={plan}
         phase={purchase.phase}
-        price={formatMoney(price).text}
-        payVariant={payVariant}
-        subscribing={purchase.subscribing}
-        demo={purchase.demo}
-        onSubscribe={purchase.subscribe}
-        onComplete={purchase.completePayment}
+        hasName={isOneOfMany}
+        startsAfter={startsAfter}
       />
-    </Card>
+      <PlanAction
+        purchase={purchase}
+        label={`Pay ${price}`}
+        variant={isOneOfMany ? "secondary" : "primary"}
+      />
+    </Stack>
   );
 }

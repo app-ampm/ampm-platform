@@ -13,7 +13,7 @@ import {
  * text that takes the accent on hover.
  *
  *   inline      in running text: underlined too (colour alone never marks a link)
- *   standalone  an action on its own line with a 44px target
+ *   standalone  an action on its own line with a 44px target, underlined
  *   nav         site and workspace navigation, 44px target
  *
  * The box: the target, the focus ring, and `group` so the label takes the accent wherever the pointer
@@ -40,7 +40,7 @@ const linkInk = variants(
   "web:transition-colors web:duration-base web:motion-reduce:transition-none",
   {
     variants: {
-      variant: { inline: "underline", standalone: "", nav: "" },
+      variant: { inline: "underline", standalone: "underline", nav: "" },
       tone: { accent: "", primary: HOVER_ACCENT, body: HOVER_ACCENT, muted: HOVER_ACCENT },
     },
   },

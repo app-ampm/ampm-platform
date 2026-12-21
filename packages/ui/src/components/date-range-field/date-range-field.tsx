@@ -89,13 +89,13 @@ function RangeTrigger(props: RangeTriggerProps) {
       <Text
         variant="body"
         weight="semibold"
-        tone={disabled ? "muted" : "primary"}
+        tone={disabled ? "muted" : "onField"}
         numberOfLines={1}
         className="flex-1"
       >
         {text}
       </Text>
-      <Icon name="chevron-down" tone="muted" />
+      <Icon name="chevron-down" tone={disabled ? "muted" : "onFieldMuted"} />
     </Pressable>
   );
 }

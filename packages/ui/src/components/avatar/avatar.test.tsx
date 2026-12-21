@@ -32,6 +32,8 @@ describe("Avatar", () => {
     expect(screen.getByTestId("avatar").props.className).toContain("bg-highlight");
     expect(screen.getByText("KM").props.className).toContain("text-highlight-ink");
     expect(avatarStyles({ tone: "brand" })).toContain("bg-brand");
+    // For a corner of a picture: midnight, its own scope, so the initials are pearl.
+    expect(avatarStyles({ tone: "ink" })).toContain("on-night bg-surface");
     expect(avatarStyles({})).toContain("rounded-full");
   });
 
@@ -40,15 +42,18 @@ describe("Avatar", () => {
     expect(avatarStyles({ size: "md" })).toContain("h-11 w-11");
     expect(avatarStyles({ size: "lg" })).toContain("h-12 w-12");
     expect(avatarStyles({ size: "xl" })).toContain("h-14 w-14");
+    expect(avatarStyles({ size: "2xl" })).toContain("h-16 w-16");
     await renderWithProviders(
       <>
         <Avatar name="Small One" size="sm" />
         <Avatar name="Extra Large" size="xl" />
+        <Avatar name="Profile Page" size="2xl" />
       </>,
     );
     expect(screen.getByText("SO").props.className).toContain("text-2xs");
     expect(screen.getByText("SO").props.className).toContain("font-sans-extrabold");
     expect(screen.getByText("EL").props.className).toContain("text-lg");
+    expect(screen.getByText("PP").props.className).toContain("text-xl");
     expect(screen.getByText("EL").props.className).toContain("font-sans-extrabold");
   });
 });

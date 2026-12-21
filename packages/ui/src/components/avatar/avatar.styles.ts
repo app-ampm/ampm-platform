@@ -2,12 +2,13 @@ import { variants, type VariantProps } from "../../lib/variants";
 
 /**
  * A person as a circle of initials: gold or peacock with the fill's ink, in Manrope 800. 32 in a table
- * row, 44 in a list, 48 in the top bar, 56 on a profile.
+ * row, 44 in a list, 48 in the top bar, 56 beside a name, 64 on a profile.
  */
 export const avatarStyles = variants("flex items-center justify-center rounded-full", {
   variants: {
-    size: { sm: "h-8 w-8", md: "h-11 w-11", lg: "h-12 w-12", xl: "h-14 w-14" },
-    tone: { brand: "bg-brand", highlight: "bg-highlight" },
+    size: { sm: "h-8 w-8", md: "h-11 w-11", lg: "h-12 w-12", xl: "h-14 w-14", "2xl": "h-16 w-16" },
+    // Ink is midnight, for a corner of a picture.
+    tone: { brand: "bg-brand", highlight: "bg-highlight", ink: "on-night bg-surface" },
   },
   defaultVariants: { size: "md", tone: "brand" },
 });
@@ -22,10 +23,15 @@ export const avatarInitialsSize: Record<AvatarSize, string> = {
   md: "text-md lg:text-md",
   lg: "text-base lg:text-base",
   xl: "text-lg lg:text-lg",
+  "2xl": "text-xl lg:text-xl",
 };
 
 /** Each fill's own ink. */
-export const avatarInitialsTone = { brand: "onBrand", highlight: "onHighlight" } as const;
+export const avatarInitialsTone = {
+  brand: "onBrand",
+  highlight: "onHighlight",
+  ink: "primary",
+} as const;
 
 /**
  * Inside a group every circle wears a 2px ring in the colour it sits on, and each after the first slides

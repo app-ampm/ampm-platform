@@ -24,7 +24,7 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "disabled
   readonly children?: string | undefined;
   /**
    * primary (gold, one per screen), secondary (outline), highlight (deep peacock with a tick: mark done,
-   * approve), night and paper (a pill that keeps its colour on a photo or a card: back, map, heart),
+   * approve), here (peacock, a round button for what is on), ink (midnight, for a paper card), night and paper (a pill that keeps its colour on a photo or a card: back, map, heart),
    * ghost (text only), destructive (the alert colour).
    */
   readonly variant?: ButtonVariant | undefined;
