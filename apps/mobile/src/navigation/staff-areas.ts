@@ -3,6 +3,7 @@ import type { Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
 
 import { isOnRoute } from "./routes";
+import { showsTrialScreens } from "./trial-screens";
 
 export type StaffAreaKey =
   "home" | "leads" | "enquiries" | "chat" | "tasks" | "hotels" | "finance" | "admin" | "settings";
@@ -132,12 +133,14 @@ export const STAFF_AREAS: readonly StaffArea[] = [
 /**
  * The areas a signed-in principal sees: a staff member's granted areas; nothing for anyone else. An area
  * shows when the person holds its key in any scope (`holds`), from a system role or a custom role's
- * capabilities (D-164): a project manager sees the enquiries of their own weddings.
+ * capabilities (D-164): a project manager sees the enquiries of their own weddings. Tasks, whose only
+ * screen is the field-notes trial, is left out of a production build (D-247).
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   if (me.principal.type !== "staff") return [];
   const access = staffAccessFor(me);
   return STAFF_AREAS.filter((area) => {
+    if (area.key === "tasks" && !showsTrialScreens()) return false;
     const key = area.permission;
     if (key === null || access.holds(key)) return true;
     return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));

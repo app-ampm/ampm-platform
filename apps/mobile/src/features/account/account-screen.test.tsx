@@ -14,6 +14,8 @@ import { AccountScreen } from "./account-screen";
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 
+const mockTrials = { shown: true };
+jest.mock("@/navigation/trial-screens", () => ({ showsTrialScreens: () => mockTrials.shown }));
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
@@ -154,6 +156,15 @@ describe("AccountScreen", () => {
     await renderScreen(serves(STAFF));
     expect(await screen.findByRole("link", { name: "Component gallery" })).toBeOnTheScreen();
     expect(screen.queryByRole("link", { name: "Field notes" })).toBeNull();
+  });
+
+  it("links to neither trial in a production build (D-247)", async () => {
+    mockTrials.shown = false;
+    await renderScreen(serves(CREATIVE));
+    expect(await screen.findByRole("link", { name: "Notification preferences" })).toBeOnTheScreen();
+    expect(screen.queryByRole("link", { name: "Field notes" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Component gallery" })).toBeNull();
+    mockTrials.shown = true;
   });
 
   it("keeps the field notes from a client", async () => {

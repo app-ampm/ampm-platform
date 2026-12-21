@@ -209,6 +209,14 @@ function paymentIssues(value: EnvFields): EnvIssue[] {
       message: "the stub payment gateway is refused in production; use razorpay",
     });
   }
+  if (isRefusedTestKey(value)) {
+    issues.push({
+      path: ["RAZORPAY_KEY_ID"],
+      message:
+        "a Razorpay test key (rzp_test_) is refused in production; use the live keys, or set " +
+        "RAZORPAY_TEST_MODE_ALLOWED=true while AMPM is not yet taking real payments",
+    });
+  }
   if (value.PAYMENT_PROVIDER === "razorpay") {
     for (const key of [
       "RAZORPAY_KEY_ID",
@@ -221,6 +229,26 @@ function paymentIssues(value: EnvFields): EnvIssue[] {
     }
   }
   return issues;
+}
+
+/** A test key in production without the pre-launch allowance (D-247). */
+function isRefusedTestKey(value: EnvFields): boolean {
+  return (
+    value.NODE_ENV === "production" &&
+    value.PAYMENT_PROVIDER === "razorpay" &&
+    isRazorpayTestKey(value) &&
+    !value.RAZORPAY_TEST_MODE_ALLOWED
+  );
+}
+
+/**
+ * Whether the payment gateway runs on a Razorpay test key, where only test cards pay and no money moves.
+ *
+ * @example
+ * if (isRazorpayTestKey(env)) logger.warn("payments.test_mode", {});
+ */
+export function isRazorpayTestKey(value: Pick<EnvFields, "RAZORPAY_KEY_ID">): boolean {
+  return value.RAZORPAY_KEY_ID?.startsWith("rzp_test_") === true;
 }
 
 /** Behind Caddy in production, `req.ip` must be the real client, so an untrusted proxy is refused. */

@@ -1,11 +1,16 @@
 import { Gallery, Link, Row } from "@ampm/ui";
 
+import { NotFoundScreen } from "@/navigation/not-found-screen";
+import { showsTrialScreens } from "@/navigation/trial-screens";
+
 /**
  * The component gallery (the bootstrap showcase); reachable from the sign-in screen. Its shortcuts sit
  * in the Screen's sticky glass footer, which keeps them clear of the home indicator and keeps room for
- * them at the end of the scroll, so they never cover the last stories.
+ * them at the end of the scroll, so they never cover the last stories. Not found in a production build
+ * (D-247).
  */
 export default function GalleryRoute() {
+  if (!showsTrialScreens()) return <NotFoundScreen />;
   return (
     <Gallery
       footer={

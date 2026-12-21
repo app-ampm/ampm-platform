@@ -54,8 +54,8 @@ Then open `http://localhost:9090` (Prometheus: targets, rules, graph) and `http:
 While a project is live the app exposes `ampm_wedding_live == 1`, and the `Wedding*` rules re-check the
 same signals at the tighter thresholds above. They are gated on the flag, so they stay silent whenever it
 is 0 or absent. The app exposes the flag from the same configuration the deploy freeze reads (infra rule:
-production forward-deploys are refused while a wedding is live). Until the app ships its `/metrics`
-endpoint the flag is absent, so wedding-day rules (and the job/webhook rules) simply never fire.
+production forward-deploys are refused while a wedding is live). Until the app exposes the
+ampm_wedding_live flag, which comes with live weddings, the wedding-day rules simply never fire.
 
 A `Wedding*` alert means a project is live **and** a tightened threshold was crossed — treat it as urgent
 and act before the event. Follow the matching normal-mode section below (disk, memory, backup, WAL, cert)
@@ -139,13 +139,15 @@ and the domain resolves to the box. Caddy renews automatically once the cause is
 ### JobFailuresHigh
 
 Background job failures are elevated (`ampm_jobs_failed_total`). Check the worker logs and the `job_runs`
-table for the failing job; most jobs are idempotent and retry. These rules activate once the app ships its
-`/metrics` endpoint.
+table for the failing job (`status = 'failed'`, its `job_name` and `error`); most jobs are idempotent and
+retry. The count is one total across all jobs (D-247).
 
 ### WebhookFailuresHigh
 
-Outbound webhook deliveries are failing (`ampm_webhook_failures_total`). Check the destination endpoint and
-the worker logs; deliveries retry with backoff.
+An incoming webhook event failed to process after its retries (`ampm_webhook_failures_total`): a Razorpay
+payment or a Resend email report. Look at `webhook_events` (`status = 'failed'`, its `provider` and `error`)
+and the worker logs. A failed payment event can mean a client paid and their plan is not active: check it
+against Razorpay and Finance's reconciliation (TW-80) first.
 
 ## Hotel form alerts
 
@@ -184,12 +186,38 @@ These run off-box by design — an on-box monitor cannot page when the box itsel
   per environment. The client Expo app reports with its OWN Sentry DSN, which is a public build-time value
   (not a backend secret), so it ships with the web/mobile build config, not this sops zone. Both the SDK
   wiring and the client DSN are a later app feature; the backend DSN seam is prepared here.
-- **Uptime monitor** (pages the developer from outside): point an external monitor (UptimeRobot, Better
-  Stack, Healthchecks.io, …) at the public website, the API `https://<domain>/health`, and staging. It is
-  the backstop for NodeExporterDown / a dead box, and it independently validates the public TLS chain.
+- **Uptime check** (tells the developer from outside, D-247): `.github/workflows/uptime.yml` asks the
+  website, the app and the API's health every five minutes from GitHub's machines. It is the backstop for
+  NodeExporterDown / a dead box, and it independently validates the public TLS chain. See below.
 - **Log shipping** (journald SSH + sudo logs off-box): `bootstrap.sh` (feature 6.5) ships the host journal
   to `LOG_UPLOAD_URL` via `systemd-journal-upload`. Point it at a journal-remote receiver or a hosted log
   service; set `LOG_UPLOAD_URL` in the bootstrap environment. Until it is set, host logs stay on the box.
+
+## Uptime check
+
+While an address does not answer after three tries, one GitHub issue, "AMPM is down", stays open and is
+assigned to the repository's owner, whom GitHub emails if that account has email notifications on. It
+closes itself when everything answers again. The issue names each address and what it answered:
+
+- **no answer**: the box, its web server or the network is down, or fail2ban refused GitHub's machine. Open
+  the address yourself first.
+- **HTTP 502 or 503**: the web server is up and AMPM's container is not, or the database does not answer.
+  Look at `docker compose ps` and the `api`, `web` and `postgres` logs.
+- **HTTP 200 without the expected text**: something other than AMPM's API answers at that address.
+
+Ask by hand with `bash infra/scripts/uptime-check.sh`, or run the workflow from the repository's Actions
+page. GitHub can start a scheduled run some minutes late, and switches schedules off after 60 days without
+a commit: switch it back on from the Actions page. The repository is public, so the issue is too; it holds
+only public addresses. When AMPM moves to its final domains, change them in the script.
+
+## The API's metrics
+
+The API answers `GET /metrics` on `METRICS_PORT` (9464 in the Compose files), a listener of its own that is
+not published on the host, so only Prometheus on the Compose network reads it. Read it by hand from inside:
+
+```bash
+docker compose exec api node -e "fetch('http://localhost:9464/metrics').then((r) => r.text()).then(console.log)"
+```
 
 ## Paging webhook (Alertmanager)
 

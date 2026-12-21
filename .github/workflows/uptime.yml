@@ -1,0 +1,61 @@
+name: uptime
+
+# Asks from outside, every five minutes, whether the website, the app and the API answer (D-247). While
+# one does not, one "AMPM is down" issue stays open, assigned to the repository's owner, so GitHub emails
+# them once; it closes itself when everything answers again.
+#
+# GitHub may start a scheduled run some minutes late, and switches schedules off after 60 days without a
+# commit. This repository is public, so the issue holds only public addresses and what they answered.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# One check at a time, so two runs never open two issues.
+concurrency:
+  group: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: AMPM is down
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the website, the app and the API
+        id: check
+        run: |
+          status=0
+          bash infra/scripts/uptime-check.sh >result.txt || status=$?
+          cat result.txt
+          echo "status=$status" >>"$GITHUB_OUTPUT"
+      - name: Open the issue, or close it once everything answers
+        env:
+          STATUS: ${{ steps.check.outputs.status }}
+        run: |
+          # Only this workflow's own issue: anyone may open one with the same title in a public repository.
+          open="$(gh issue list --state open --author app/github-actions --limit 50 --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")"
+          if [[ "$STATUS" != 0 && -z "$open" ]]; then
+            {
+              printf 'Asked from outside three times, this did not answer as it should:\n\n```\n'
+              cat result.txt
+              printf '```\n\n[The run](%s). What to check: infra/runbooks/monitoring.md, "Uptime check". ' "$RUN_URL"
+              printf 'This issue closes itself when everything answers again.\n'
+            } >body.md
+            number="$(gh issue create --title "$TITLE" --body-file body.md | grep -oE '[0-9]+$')"
+            # Assigned apart, so an owner who cannot be assigned still leaves the issue open.
+            gh issue edit "$number" --add-assignee "$OWNER" || echo "::warning::could not assign $OWNER"
+          elif [[ "$STATUS" == 0 && -n "$open" ]]; then
+            gh issue close "$open" --comment "Everything answers again ([run]($RUN_URL))."
+          fi

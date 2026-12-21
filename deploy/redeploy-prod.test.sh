@@ -171,6 +171,37 @@ override "a worker block whose site address is local" \
   "$(twice local-worker https://site.ampmverse.com https://localhost:3417)" PUBLIC_SITE_URL
 override "an override without the antivirus lines" "$(variant no-av '/^[[:space:]]+AV_PROVIDER:/d')" AV_PROVIDER
 
+# The Razorpay test-key check: from its comment to its closing "fi".
+keycheck="$(awk '
+  /^# Production refuses a Razorpay test key/ { on = 1 }
+  on { print }
+  on && /^fi$/ { exit }
+' "$here/redeploy-prod.sh")"
+if [[ "$keycheck" != *rzp_test_* ]]; then
+  echo "FAIL could not find the Razorpay key check in deploy/redeploy-prod.sh" >&2
+  exit 1
+fi
+# razorpay_key <case> <key id> <override> <expected: pass, or text the refusal must hold>
+razorpay_key() {
+  local out status=0
+  mkdir -p "$work/secrets"
+  printf 'RAZORPAY_KEY_ID=%s\n' "$2" >"$work/secrets/app.env"
+  out="$(env OVR="$3" SECRETS="$work/secrets" bash -c "set -euo pipefail; die() { printf '%s\n' \"\$*\"; exit 1; }; $keycheck" 2>&1)" ||
+    status=$?
+  if [[ "$4" == pass ]]; then
+    if ((status == 0)); then ok "$1 passes"; else bad "$1 is refused: $out"; fi
+  elif ((status != 0)) && [[ "$out" == *"$4"* ]]; then
+    ok "$1 is refused, naming $4"
+  else
+    bad "$1 is not refused for $4 (exit $status: $out)"
+  fi
+}
+no_allowance="$(variant no-test-mode '/RAZORPAY_TEST_MODE_ALLOWED:/d')"
+razorpay_key "a Razorpay test key with the allowance" rzp_test_x "$example" pass
+razorpay_key "a Razorpay test key without the allowance" rzp_test_x "$no_allowance" RAZORPAY_TEST_MODE_ALLOWED
+razorpay_key "a quoted Razorpay test key without the allowance" '"rzp_test_x"' "$no_allowance" RAZORPAY_TEST_MODE_ALLOWED
+razorpay_key "a live Razorpay key without the allowance" rzp_live_x "$no_allowance" pass
+
 if ((failures > 0)); then
   echo "$failures redeploy-prod check(s) failed" >&2
   exit 1

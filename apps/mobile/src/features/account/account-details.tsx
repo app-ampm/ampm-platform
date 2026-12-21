@@ -17,6 +17,7 @@ import {
 import { audienceOf } from "@/navigation/routes";
 import { SignOutButton } from "@/navigation/sign-out-button";
 import { hasStaffArea } from "@/navigation/staff-areas";
+import { showsTrialScreens } from "@/navigation/trial-screens";
 import { useClientUnreadCount } from "@/navigation/use-client-unread";
 
 import { moduleLabel } from "../portal/portal.format";
@@ -179,18 +180,21 @@ const PREFERENCES: AppLink = {
 /**
  * The More list's pages for this person: a client's or demo prospect's own notifications first, with
  * the unread count (P10's "Notifications 3", CP-39, D-210); the field notes for staff whose roles open
- * Tasks; everyone's notification preferences (D-212); the component gallery.
+ * Tasks; everyone's notification preferences (D-212); the component gallery, in development (D-247).
  */
 function useAppLinks(me: MeResponse): readonly AppLink[] {
   const unread = useClientUnreadCount();
+  const trials = showsTrialScreens() ? [GALLERY] : [];
   if (audienceOf(me.principal.type) === "client") {
     return [
       { title: "Notifications", href: "/account/notifications", badge: unread },
       PREFERENCES,
-      GALLERY,
+      ...trials,
     ];
   }
-  return hasStaffArea(me, "tasks") ? [FIELD_NOTES, PREFERENCES, GALLERY] : [PREFERENCES, GALLERY];
+  return hasStaffArea(me, "tasks")
+    ? [FIELD_NOTES, PREFERENCES, ...trials]
+    : [PREFERENCES, ...trials];
 }
 
 /**

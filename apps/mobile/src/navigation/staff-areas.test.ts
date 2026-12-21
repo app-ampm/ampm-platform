@@ -2,6 +2,9 @@ import type { MeResponse, PrincipalType, StaffRoleCode } from "@ampm/core";
 import { STAFF_ROLE_CODES } from "@ampm/policy";
 
 import { activeStaffArea, hasStaffArea, STAFF_HOME, staffAreasFor } from "./staff-areas";
+import { showsTrialScreens } from "./trial-screens";
+
+jest.mock("./trial-screens", () => ({ showsTrialScreens: jest.fn(() => true) }));
 
 type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities">;
 
@@ -34,6 +37,12 @@ const areaKeys = (me: Signed) =>
 describe("staffAreasFor", () => {
   it("shows Sales the leads", () => {
     expect(areaKeys(signedIn("staff", ["SM"]))).toContain("leads");
+  });
+
+  it("shows Creative the Tasks area in development, and not in a production build (D-247)", () => {
+    expect(areaKeys(signedIn("staff", ["CD"]))).toContain("tasks");
+    jest.mocked(showsTrialScreens).mockReturnValueOnce(false);
+    expect(hasStaffArea(signedIn("staff", ["CD"]), "tasks")).toBe(false);
   });
 
   it("shows the hotel team the enquiries", () => {
