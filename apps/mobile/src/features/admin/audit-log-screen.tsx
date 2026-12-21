@@ -1,5 +1,4 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { View } from "react-native";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAuditEvents } from "@ampm/api-client";
@@ -9,32 +8,23 @@ import {
   type AuditEventView,
   type AuditExportQuery,
 } from "@ampm/core";
-import {
-  Button,
-  DateRangeField,
-  EmptyState,
-  FilterChip,
-  QueryErrorState,
-  Row,
-  Screen,
-  Stack,
-  Text,
-  type DateRange,
-} from "@ampm/ui";
+import { Button, EmptyState, QueryErrorState, Screen, Stack, Text } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { AuditEventDetailSheet } from "./audit-event-detail-sheet";
 import { AuditEventsTable } from "./audit-events-table";
-import { AUDIT_VIEWS, auditViewFilter, type AuditPeople, type AuditView } from "./audit-log.format";
+import { AuditFilters, WHOLE_HISTORY, type AuditNarrowing } from "./audit-filters";
+import { auditViewFilter, type AuditPeople } from "./audit-log.format";
 import { RowsLoading } from "./rows-loading";
 import { SettingsHeader } from "./settings-header";
 import { useAuditCsvExport } from "./use-audit-csv-export";
 import { useAuditPeople } from "./use-audit-people";
 
 /** What the list and the download ask for; the last day of the range is in it to its end. */
-function auditFilters(range: DateRange, view: AuditView): AuditExportQuery {
+function auditFilters({ range, view, person }: AuditNarrowing): AuditExportQuery {
   return {
+    actorUserId: person ?? undefined,
     from: range.from ? isoDateTimeFromDate(range.from) : undefined,
     to: range.to ? `${range.to}T23:59:59.999Z` : undefined,
     ...auditViewFilter(view),
@@ -43,11 +33,13 @@ function auditFilters(range: DateRange, view: AuditView): AuditExportQuery {
 
 interface BodyProps {
   readonly events: UseQueryResult<AuditEventPage>;
+  /** Whether the history is narrowed: an empty answer then says so. */
+  readonly isNarrowed: boolean;
   readonly people: AuditPeople;
   readonly onOpen: (event: AuditEventView) => void;
 }
 
-function AuditBody({ events, people, onOpen }: BodyProps) {
+function AuditBody({ events, isNarrowed, people, onOpen }: BodyProps) {
   const goToSignIn = useGoToSignIn();
   if (events.isPending) return <RowsLoading testID="audit-loading" />;
   if (events.isError) {
@@ -60,6 +52,14 @@ function AuditBody({ events, people, onOpen }: BodyProps) {
           title: "Sign in to see the history",
           description: "Your session has ended. Sign in again to continue.",
         }}
+      />
+    );
+  }
+  if (events.data.items.length === 0 && isNarrowed) {
+    return (
+      <EmptyState
+        title="Nothing matches"
+        description="Try another person, other dates or Everything."
       />
     );
   }
@@ -83,27 +83,6 @@ function AuditBody({ events, people, onOpen }: BodyProps) {
   );
 }
 
-interface ViewChipsProps {
-  readonly view: AuditView;
-  readonly onView: (view: AuditView) => void;
-}
-
-function ViewChips({ view, onView }: ViewChipsProps) {
-  return (
-    <Row gap={2} wrap className="min-w-0 md:flex-1" testID="audit-action">
-      {AUDIT_VIEWS.map((option) => (
-        <FilterChip
-          key={option.view}
-          label={option.label}
-          selected={view === option.view}
-          onPress={() => onView(option.view)}
-          testID={`audit-action-option-${option.view}`}
-        />
-      ))}
-    </Row>
-  );
-}
-
 export interface AuditLogScreenProps {
   /** The app's tab bar (the route supplies it); the screen keeps room for it at the end. */
   readonly tabBar?: ReactNode;
@@ -111,15 +90,17 @@ export interface AuditLogScreenProps {
 
 /**
  * The history (Admin-History, TW-96): everything anyone changed, opened or downloaded, newest first,
- * narrowed by what they did and by dates, and downloaded as it is narrowed. Only the Super Admin reads
- * it, and nobody can change it. A row opens the whole record.
+ * narrowed by what they did, by whom and by dates, and downloaded as it is narrowed. Only the Super Admin
+ * reads it, and nobody can change it. A row opens the whole record, and from there everything that person
+ * did.
  *
  *   <AuditLogScreen tabBar={<AppTabBar />} />
  */
 export function AuditLogScreen({ tabBar }: AuditLogScreenProps) {
-  const [range, setRange] = useState<DateRange>({});
-  const [view, setView] = useState<AuditView>("everything");
-  const filters = useMemo(() => auditFilters(range, view), [range, view]);
+  const [narrowing, setNarrowing] = useState<AuditNarrowing>(WHOLE_HISTORY);
+  const narrow = (patch: Partial<AuditNarrowing>): void =>
+    setNarrowing((prev) => ({ ...prev, ...patch }));
+  const filters = useMemo(() => auditFilters(narrowing), [narrowing]);
   const events = useAuditEvents(filters);
   const people = useAuditPeople();
   const csv = useAuditCsvExport(filters);
@@ -144,22 +125,23 @@ export function AuditLogScreen({ tabBar }: AuditLogScreenProps) {
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
       <Stack gap={4.5}>
-        <View
-          className="gap-3 md:flex-row md:items-end md:justify-between md:gap-4"
-          testID="audit-filters"
-        >
-          <ViewChips view={view} onView={setView} />
-          <DateRangeField
-            label="Dates"
-            value={range}
-            onChange={setRange}
-            testID="audit-range"
-            className="md:w-56 md:shrink-0"
-          />
-        </View>
-        <AuditBody events={events} people={people} onOpen={setSelected} />
+        <AuditFilters value={narrowing} people={people} onChange={narrow} />
+        <AuditBody
+          events={events}
+          isNarrowed={Object.values(filters).some((filter) => filter !== undefined)}
+          people={people}
+          onOpen={setSelected}
+        />
       </Stack>
-      <AuditEventDetailSheet event={selected} people={people} onClose={() => setSelected(null)} />
+      <AuditEventDetailSheet
+        event={selected}
+        people={people}
+        onClose={() => setSelected(null)}
+        onPerson={(person) => {
+          setSelected(null);
+          setNarrowing({ ...WHOLE_HISTORY, person });
+        }}
+      />
     </Screen>
   );
 }

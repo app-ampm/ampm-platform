@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { errors, type AccountDetailView } from "@ampm/core";
+import { errors, type AccountStandingView } from "@ampm/core";
 import { canSuspendClientAccount } from "@ampm/policy";
 
 import { AppLogger } from "../../../common/logger.service.js";
@@ -9,11 +9,24 @@ import { PrincipalService } from "../../../policy/principal.service.js";
 import { type Principal, staffId, toPolicyPrincipal } from "../../../policy/principal.types.js";
 import { SessionService } from "../../../policy/session.service.js";
 import { NotificationService } from "../../admin/notification/notification.service.js";
-import { AccountSuspensionRepository } from "./account-suspension.repository.js";
-import { AccountsService } from "./accounts.service.js";
+import {
+  AccountSuspensionRepository,
+  type SuspendableAccount,
+} from "./account-suspension.repository.js";
 
 /** Why every session of a suspended account's logins ended, in the session audit. */
 const SESSIONS_ENDED = "account_suspended";
+
+function toStanding(account: SuspendableAccount): AccountStandingView {
+  return {
+    id: account.id,
+    name: account.name,
+    status: account.status,
+    isDemo: account.isDemo,
+    suspendedAt: account.suspendedAt?.toISOString() ?? null,
+    suspendReason: account.suspendReason,
+  };
+}
 
 /**
  * A client account's suspension and its lifting (W3 slice 3b, Flow 12, D-215), by the Super Admin or
@@ -22,12 +35,12 @@ const SESSIONS_ENDED = "account_suspended";
  * next request (the principal reads the suspension from the account). Lifting it returns the account to
  * the status it had. Each move is a compare-and-swap with its audit in one transaction; then the
  * account's active logins are told by email (they cannot sign in to read a notice) and its Sales in-app.
+ * Every answer is the account's standing alone: Finance may not read the rest of the account (D-267).
  */
 @Injectable()
 export class AccountSuspensionService {
   constructor(
     private readonly repository: AccountSuspensionRepository,
-    private readonly accounts: AccountsService,
     private readonly sessions: SessionService,
     private readonly principals: PrincipalService,
     private readonly notifications: NotificationService,
@@ -36,10 +49,15 @@ export class AccountSuspensionService {
     private readonly logger: AppLogger,
   ) {}
 
-  async suspend(id: string, reason: string, principal: Principal): Promise<AccountDetailView> {
+  /** Whether the account is paused, since when and why (D-267). */
+  async standing(id: string, principal: Principal): Promise<AccountStandingView> {
+    this.assertMay(principal);
+    return toStanding(await this.require(id));
+  }
+
+  async suspend(id: string, reason: string, principal: Principal): Promise<AccountStandingView> {
     const actorId = this.assertMay(principal);
-    const account = await this.repository.findAccount(id);
-    if (!account) throw errors.notFound("No such account");
+    const account = await this.require(id);
     if (account.isDemo) throw errors.conflict("A demo is ended from its lead, not suspended");
     if (account.status !== "prospect" && account.status !== "active") {
       throw errors.conflict(`A ${account.status} account cannot be suspended`);
@@ -60,13 +78,12 @@ export class AccountSuspensionService {
     });
     await this.endSessions(id);
     await this.tell(id, "client_account.suspended", actorId);
-    return this.accounts.get(id);
+    return toStanding(await this.require(id));
   }
 
-  async reinstate(id: string, principal: Principal): Promise<AccountDetailView> {
+  async reinstate(id: string, principal: Principal): Promise<AccountStandingView> {
     const actorId = this.assertMay(principal);
-    const account = await this.repository.findAccount(id);
-    if (!account) throw errors.notFound("No such account");
+    const account = await this.require(id);
     if (account.status !== "suspended") {
       throw errors.conflict(`A ${account.status} account is not suspended`);
     }
@@ -89,7 +106,13 @@ export class AccountSuspensionService {
       this.principals.invalidateEntitlements(userId);
     }
     await this.tell(id, "client_account.reinstated", actorId);
-    return this.accounts.get(id);
+    return toStanding(await this.require(id));
+  }
+
+  private async require(id: string): Promise<SuspendableAccount> {
+    const account = await this.repository.findAccount(id);
+    if (!account) throw errors.notFound("No such account");
+    return account;
   }
 
   /** The Super Admin and Finance alone (D-215); anyone else who reached the route is refused. */

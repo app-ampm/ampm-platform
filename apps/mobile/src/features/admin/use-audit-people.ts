@@ -11,7 +11,7 @@ import type { AuditPeople } from "./audit-log.format";
  */
 export function useAuditPeople(): AuditPeople {
   const me = useMe().data?.principal;
-  const staff = useStaffUsers().data?.items ?? [];
+  const staff = useStaffUsers({ limit: 100 }).data?.items ?? [];
   const names = new Map(staff.map((person) => [person.id, person.name]));
   if (me) names.set(me.userId, me.name);
   return { me: me?.userId, names };

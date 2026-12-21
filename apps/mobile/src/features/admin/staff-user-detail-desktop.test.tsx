@@ -4,6 +4,7 @@ import { act, fireEvent, screen, waitFor, within } from "../../test/render";
 import { StaffUserDetailScreen } from "./staff-user-detail-screen";
 import {
   STAFF_USER_ID,
+  meFixture,
   ok,
   renderWithApi,
   rolesCatalogue,
@@ -53,6 +54,7 @@ function recordFetch(gate?: { release?: () => void }): FetchFn {
   const routes = routedFetch({
     [RECORD]: () => ok(staffUserFixture({ roles: ["super_admin", "finance"] })),
     "/admin/roles/assignable": () => ok(rolesCatalogue()),
+    "/me": () => ok(meFixture()),
   });
   return (input, init) => {
     if (!String(input).includes(`/admin/users/${STAFF_USER_ID}/roles`)) return routes(input, init);

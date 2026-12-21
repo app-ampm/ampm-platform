@@ -112,6 +112,14 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: NotificationTemplates = {
       text: "Hi {{name}},\n\nYour AMPM account was signed in to from a device it has not been used on before: {{device}}, on {{when}}.\n\nIf this was you, there is nothing to do. If it was not, {{advice}}",
     },
   },
+  // AMPM corrected the email a colleague signs in with (D-267), to the new address.
+  "auth.email_changed": {
+    email: {
+      subject: "Your AMPM sign-in email has changed",
+      html: "<p>Hi {{name}},</p>\n<p>You now sign in to AMPM with this email address. Your password and your sign-in code stay the same.</p>\n<p>We've signed you out everywhere, so please sign in again. If you did not expect this, tell your AMPM administrator.</p>",
+      text: "Hi {{name}},\n\nYou now sign in to AMPM with this email address. Your password and your sign-in code stay the same.\n\nWe've signed you out everywhere, so please sign in again. If you did not expect this, tell your AMPM administrator.",
+    },
+  },
   // The worker's disk check (D-177), to the Super Admin and the Hotel team, in-app and by email. The
   // figures are GiB, as people say GB. Its recovery notice is in-app only, so it has no block here.
   "system.disk_low": {

@@ -29,11 +29,11 @@ function makeUsers(n: number): UserRow[] {
   }));
 }
 
-function repoWith(rows: UserRow[], count = 0) {
+function repoWith(rows: UserRow[], holders: { id: string }[] = []) {
   const findMany = vi.fn(async () => rows);
-  const countFn = vi.fn(async () => count);
-  const prisma = { user: { findMany, count: countFn } } as unknown as PrismaService;
-  return { repo: new PrismaStaffUsersRepository(prisma), findMany, countFn };
+  const $queryRaw = vi.fn(async () => holders);
+  const prisma = { user: { findMany }, $queryRaw } as unknown as PrismaService;
+  return { repo: new PrismaStaffUsersRepository(prisma), findMany };
 }
 
 describe("PrismaStaffUsersRepository", () => {
@@ -73,8 +73,8 @@ describe("PrismaStaffUsersRepository", () => {
     expect(last.nextCursor).toBeNull();
   });
 
-  it("emailExists reflects whether any row holds the email", async () => {
-    expect(await repoWith([], 1).repo.emailExists("taken@example.com")).toBe(true);
-    expect(await repoWith([], 0).repo.emailExists("free@example.com")).toBe(false);
+  it("emailExists reflects whether any other row holds the email", async () => {
+    expect(await repoWith([], [{ id: "u" }]).repo.emailExists("taken@example.com")).toBe(true);
+    expect(await repoWith([]).repo.emailExists("free@example.com", "u")).toBe(false);
   });
 });

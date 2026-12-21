@@ -11,6 +11,7 @@ import {
   SECOND_STAFF_USER_ID,
   STAFF_USER_ID,
   failure,
+  meFixture,
   ok,
   renderWithApi,
   routedFetch,
@@ -53,7 +54,10 @@ function directory(): StaffUserView[] {
 }
 
 const usersFetch = (items: StaffUserView[], nextCursor: string | null = null): FetchFn =>
-  routedFetch({ "/admin/staff-users": () => ok({ items, nextCursor }) });
+  routedFetch({
+    "/admin/staff-users": () => ok({ items, nextCursor }),
+    "/me": () => ok(meFixture()),
+  });
 
 async function renderList(fetchImpl: FetchFn, tabBar?: ReactNode): Promise<void> {
   await renderWithApi(<StaffUsersScreen tabBar={tabBar} />, fetchImpl);
@@ -161,6 +165,7 @@ describe("StaffUsersScreen inviting", () => {
         init?.method === "POST"
           ? ok(staffUserFixture({ status: "invited", email: "noor@example.com" }))
           : ok({ items: directory(), nextCursor: null }),
+      "/me": () => ok(meFixture()),
     });
     await renderList(fetchImpl);
     await fireEvent.press(await screen.findByTestId("invite-staff-open"));
@@ -185,15 +190,33 @@ describe("StaffUsersScreen inviting", () => {
           init?.method === "POST"
             ? failure("conflict", 409)
             : ok({ items: directory(), nextCursor: null }),
+        "/me": () => ok(meFixture()),
       }),
     );
     await fireEvent.press(await screen.findByTestId("invite-staff-open"));
     await fireEvent.changeText(screen.getByTestId("invite-name"), "Noor Khan");
     await fireEvent.changeText(screen.getByTestId("invite-email"), "eva@example.com");
     await fireEvent.press(screen.getByTestId("invite-staff-submit"));
-    expect(
-      await screen.findByText("Someone on the team already uses that email"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Someone already uses that email")).toBeOnTheScreen();
+  });
+});
+
+describe("StaffUsersScreen for a colleague who can't change people", () => {
+  it("lists the team without the invite or what to do when someone leaves", async () => {
+    await renderList(
+      routedFetch({
+        "/admin/staff-users": () =>
+          ok({
+            items: [...directory(), staffUserFixture({ status: "invited" })],
+            nextCursor: null,
+          }),
+        "/me": () => ok(meFixture(["PM"])),
+      }),
+    );
+    expect(await screen.findByText("Imran Qureshi")).toBeOnTheScreen();
+    expect(screen.queryByTestId("invite-staff-open")).toBeNull();
+    expect(screen.queryByTestId("staff-invites")).toBeNull();
+    expect(screen.queryByText("When someone leaves")).toBeNull();
   });
 });
 
@@ -213,6 +236,7 @@ describe("StaffUsersScreen waiting for people", () => {
       routedFetch({
         "/admin/staff-users": () => ok({ items: [...directory(), invited], nextCursor: null }),
         [`/admin/staff-users/${INVITED_ID}/reinvite`]: () => ok(invited),
+        "/me": () => ok(meFixture()),
       }),
     );
     const panel = within(await screen.findByTestId("staff-invites"));

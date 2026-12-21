@@ -24,8 +24,7 @@ export {
 } from "./staff-access";
 export { useRequestAccessHelp, useSubmitEnquiry } from "./hooks/use-submit-enquiry";
 export { LEADS_QUERY_KEY, useLeads } from "./hooks/use-leads";
-export { ACCOUNTS_QUERY_KEY, accountQueryKey, useAccount, useAccounts } from "./hooks/use-accounts";
-export * from "./hooks/use-account-actions"; // edit an account and its contacts, invite links
+export * from "./hooks/accounts"; // client accounts, their contacts, and who may sign in
 export {
   SUBSCRIPTIONS_QUERY_KEY,
   useAccountSubscriptions,
@@ -87,9 +86,6 @@ export {
   type CursorListResult,
   type CursorPage,
 } from "./hooks/use-cursor-list";
-export { useDemoSignIn, useDevInviteSignIn, useDevLogin } from "./hooks/use-dev-login";
-export { useCreateDemoClient, useRequestDevOtp, useVerifyDevOtp } from "./hooks/use-dev-otp";
-export * from "./hooks/use-activate"; // useActivate and ActivateVariables
 export * from "./hooks/use-plan-admin"; // plan administration (TW-92) and the public catalogue
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
@@ -300,17 +296,4 @@ export {
   type StaffServiceAgreementsQuery,
 } from "./hooks/use-staff-service-agreements";
 export { SERVICE_TYPES_QUERY_KEY, useServiceTypes } from "./hooks/use-service-types";
-export { useSignIn, useSignInCode, useSignOut } from "./hooks/use-staff-sign-in";
-export {
-  useClientSignIn,
-  useConfirmClientActivation,
-  useRequestClientCode,
-  useSendClientActivationCode,
-} from "./hooks/use-client-sign-in";
-export {
-  useActivationConfirm,
-  useActivationPassword,
-  useForgotPassword,
-  useInvitationPreview,
-  useResetPassword,
-} from "./hooks/use-account-setup";
+export * from "./hooks/sign-in";

@@ -39,15 +39,20 @@ export const staffUserCreateRequest = z.object({
 });
 export type StaffUserCreateRequest = z.infer<typeof staffUserCreateRequest>;
 
-/** Update a staff user's profile fields; an absent field is left unchanged, at least one required. */
+/**
+ * Update a staff user's profile fields; an absent field is left unchanged, at least one required. The
+ * email is what they sign in with (D-267): changing it signs them out everywhere, and an invited person
+ * is sent their invite again, at the new address.
+ */
 export const staffUserUpdateRequest = z
   .object({
-    name: z.string().min(1).max(255).optional(),
-    phone: z.string().max(32).nullable().optional(),
+    name: z.string().trim().min(1).max(255).optional(),
+    email: z.string().trim().email().max(255).optional(),
+    phone: z.string().trim().max(32).nullable().optional(),
     mfaEnabled: z.boolean().optional(),
   })
-  .refine((v) => v.name !== undefined || v.phone !== undefined || v.mfaEnabled !== undefined, {
-    message: "give a name, phone or mfaEnabled to change",
+  .refine((v) => Object.values(v).some((value) => value !== undefined), {
+    message: "give a name, email, phone or mfaEnabled to change",
   });
 export type StaffUserUpdateRequest = z.infer<typeof staffUserUpdateRequest>;
 

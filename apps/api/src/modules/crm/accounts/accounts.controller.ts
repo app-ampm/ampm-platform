@@ -8,6 +8,7 @@ import {
   type AccountDetailView,
   type AccountListQuery,
   type AccountPage,
+  type AccountStandingView,
   type AccountSuspendRequest,
   type AccountUpdateRequest,
   type LeadConvertRequest,
@@ -27,8 +28,8 @@ import { AccountsService } from "./accounts.service.js";
  * system-set lead transition, so it is guarded by `crm.accounts.create` (SA/SM) and writes its own
  * precise audit (`@SelfAudited`). The reads and the details edit are the client hub (TW-13): edit is
  * `crm.accounts.update` (SA/SM); the contacts are AccountContactsController. Suspending an account and
- * lifting it (D-215) pass the billing-field update guard (SA, SM, FA) and are decided in the service:
- * the Super Admin and Finance.
+ * lifting it (D-215), and reading where it stands, pass the billing-field update guard (SA, SM, FA) and
+ * are decided in the service: the Super Admin and Finance.
  */
 @Controller("crm")
 export class AccountsController {
@@ -74,6 +75,18 @@ export class AccountsController {
     return this.accounts.update(params.accountId, body, staffId(principal));
   }
 
+  /** Where the account stands, for those who may pause it: Finance may not read the account (D-267). */
+  @Get("accounts/:accountId/standing")
+  @RequirePermission(SUSPEND_CLIENT_ACCOUNT_GUARD.key, {
+    fields: SUSPEND_CLIENT_ACCOUNT_GUARD.fields,
+  })
+  standing(
+    @ZodParams(z.object({ accountId: uuid })) params: { accountId: string },
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<AccountStandingView> {
+    return this.suspension.standing(params.accountId, principal);
+  }
+
   @Post("accounts/:accountId/suspend")
   @RequirePermission(SUSPEND_CLIENT_ACCOUNT_GUARD.key, {
     fields: SUSPEND_CLIENT_ACCOUNT_GUARD.fields,
@@ -84,7 +97,7 @@ export class AccountsController {
     @ZodParams(z.object({ accountId: uuid })) params: { accountId: string },
     @ZodBody(accountSuspendRequest) body: AccountSuspendRequest,
     @CurrentPrincipal() principal: Principal,
-  ): Promise<AccountDetailView> {
+  ): Promise<AccountStandingView> {
     return this.suspension.suspend(params.accountId, body.reason, principal);
   }
 
@@ -97,7 +110,7 @@ export class AccountsController {
   reinstate(
     @ZodParams(z.object({ accountId: uuid })) params: { accountId: string },
     @CurrentPrincipal() principal: Principal,
-  ): Promise<AccountDetailView> {
+  ): Promise<AccountStandingView> {
     return this.suspension.reinstate(params.accountId, principal);
   }
 }
