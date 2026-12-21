@@ -2,6 +2,8 @@ import RazorpayCheckout from "react-native-razorpay";
 
 import type * as RouterStub from "./portal.test-router";
 
+import { setAccessToken } from "@/lib/session";
+
 import { fireEvent, screen, waitFor } from "../../test/render";
 import {
   ME_LOCKED,
@@ -15,10 +17,11 @@ import {
   type Handler,
 } from "./portal.fixtures";
 
+const mockPush = jest.fn();
 jest.mock("expo-router", () =>
   jest
     .requireActual<typeof RouterStub>("./portal.test-router")
-    .expoRouterStub({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+    .expoRouterStub({ push: (href) => mockPush(href), replace: jest.fn(), back: jest.fn() }),
 );
 
 const open = jest.mocked(RazorpayCheckout.open);
@@ -73,7 +76,11 @@ const verified =
     return jsonResponse({ data: { subscriptionId: SUBSCRIPTION_ID, status: "active" } });
   };
 
-beforeEach(() => open.mockClear());
+beforeEach(() => {
+  open.mockReset();
+  setAccessToken("signed-in-token"); // the chat is a signed-in client's
+});
+afterEach(() => setAccessToken(null));
 
 describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () => {
   it("opens Razorpay on Pay, confirms the payment and opens the subscriber home", async () => {
@@ -93,6 +100,18 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     await fireEvent.press(resume);
     expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts the plan for a bank transfer without opening Razorpay, and can still pay online", async () => {
+    open.mockResolvedValueOnce(SIGNED);
+    await renderCheckout(verified);
+    await fireEvent.press(await screen.findByRole("button", { name: "Pay by bank transfer" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Ask for the bank details" }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: "/portal/chat/new", params: {} });
+    expect(open).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Pay online instead" }));
+    expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it("says so when the payment fails, and keeps it resumable", async () => {

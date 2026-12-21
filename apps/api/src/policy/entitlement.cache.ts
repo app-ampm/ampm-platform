@@ -19,8 +19,11 @@ export class EntitlementCache {
     return entry.value;
   }
 
-  set(userId: string, value: Entitlements): void {
-    this.entries.set(userId, { value, expiresAt: this.now() + this.ttlMs });
+  /** `until` is when the value stops being true, a plan's end: it is not kept past it (D-275). */
+  set(userId: string, value: Entitlements, until: Date | null = null): void {
+    const kept = this.now() + this.ttlMs;
+    const expiresAt = until === null ? kept : Math.min(kept, until.getTime());
+    this.entries.set(userId, { value, expiresAt });
   }
 
   invalidate(userId: string): void {

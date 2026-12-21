@@ -13,9 +13,9 @@ import {
 
 import { AppLogger } from "../common/logger.service.js";
 import { ENV, type Env } from "../env.js";
-import type { SubscriptionStatus } from "../generated/prisma/client.js";
 import type { VerifiedIdentity } from "../identity/identity.types.js";
 import { EntitlementCache } from "./entitlement.cache.js";
+import { effectiveSubscription, nextTermEnd } from "./subscription-state.js";
 import {
   PrincipalRepository,
   type PrincipalRecord,
@@ -210,15 +210,14 @@ export class PrincipalService {
     // The subscription dimension now comes from module B (feature 8.3): a client's account subscription
     // status. Agreements still await module C/D. A project's status (on hold, closed) lives in
     // wedding_projects (module E); until then an active membership is an active project.
-    const subscription =
-      record.userType === "client"
-        ? effectiveSubscription(await this.repository.accountSubscriptionStatuses(record.id))
-        : "none";
+    const now = new Date();
+    const terms =
+      record.userType === "client" ? await this.repository.accountSubscriptions(record.id) : [];
     const entitlements = resolveClientEntitlements({
       isDemo: record.userType === "demo",
       suspended:
         record.userType === "client" && (await this.repository.accountSuspended(record.id)),
-      subscription,
+      subscription: effectiveSubscription(terms, now),
       // An active hotel-assistance agreement grants the module (data-model §4, feature 10.2, GP-5).
       hotelAssistanceAgreement:
         record.userType === "client"
@@ -226,28 +225,7 @@ export class PrincipalService {
           : false,
       project: record.memberships.length > 0 ? "active" : "none",
     });
-    this.entitlements.set(record.id, entitlements);
+    this.entitlements.set(record.id, entitlements, nextTermEnd(terms, now));
     return entitlements;
   }
-}
-
-/** The subscription state the entitlement engine reads (permission-matrix §3). */
-type SubscriptionEntitlementState =
-  "none" | "active" | "expired" | "cancelled" | "suspended" | "trial";
-
-/**
- * Reduce an account's subscription rows to the single state §3 scores. An active (or expiring, still
- * within term) subscription grants its modules; a lapsed one (expired/cancelled/suspended) keeps only
- * the read-only lapsed set; a `pending_payment` (unpaid) or no subscription grants nothing (AC-02.3).
- * A renewal is a new row, so the strongest state across the account's subscriptions wins (AC-02.11).
- */
-function effectiveSubscription(
-  statuses: readonly SubscriptionStatus[],
-): SubscriptionEntitlementState {
-  if (statuses.some((status) => status === "active" || status === "expiring")) return "active";
-  if (statuses.includes("trial")) return "trial";
-  if (statuses.includes("suspended")) return "suspended";
-  if (statuses.includes("cancelled")) return "cancelled";
-  if (statuses.includes("expired")) return "expired";
-  return "none";
 }

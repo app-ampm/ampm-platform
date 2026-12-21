@@ -178,7 +178,7 @@ describe("the services", () => {
     const catalogue = [{ key: "negotiation" as const, name: "Negotiate rates", chargeable: true }];
     expect(serviceNames(["negotiation", "site_visit"], catalogue)).toEqual([
       "Negotiate rates",
-      "site_visit",
+      "Site visit",
     ]);
   });
 

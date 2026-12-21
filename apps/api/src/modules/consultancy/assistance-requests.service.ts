@@ -11,11 +11,12 @@ import {
   type AssistanceServiceView,
   type ServiceKey,
 } from "@ampm/core";
+import { holdsKey } from "@ampm/policy";
 
 import { AppLogger } from "../../common/logger.service.js";
 import { EventBus } from "../../jobs/event-bus.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
-import type { Principal } from "../../policy/principal.types.js";
+import { type Principal, toPolicyPrincipal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
 import { ServiceTypesService } from "../crm/service-agreements/service-types.service.js";
@@ -27,6 +28,9 @@ import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
 import { toEnquiryClientView } from "./enquiries.view.js";
+
+/** Who on the team reads what a client asked for, and so the names of the services in it. */
+const ENQUIRIES_READ = "consultancy.enquiries.read";
 
 /**
  * The full CP-07 request (W5 slice 5c, D-227): the hotel-assistance services on offer, each said to be
@@ -48,8 +52,10 @@ export class AssistanceRequestsService {
     private readonly logger: AppLogger,
   ) {}
 
+  /** The services and their names: for a client who may ask, and for staff who read what was asked. */
   async services(principal: Principal): Promise<AssistanceServiceList> {
-    entitlementGate(principal, "hotel_assistance", false);
+    if (principal.type !== "staff") entitlementGate(principal, "hotel_assistance", false);
+    else if (!holdsKey(toPolicyPrincipal(principal), ENQUIRIES_READ)) throw errors.notFound();
     return { items: await this.catalogue() };
   }
 

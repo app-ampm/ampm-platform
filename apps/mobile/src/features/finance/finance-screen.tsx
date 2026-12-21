@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 
 import {
   useMe,
@@ -78,7 +79,7 @@ function FinanceBody({ me, canRun, canReadLedger, tab, onSelect, selected, ...re
         {...rest}
         tab={tab}
         selectedId={selected?.subscriptionId}
-        onSelect={tab === "awaiting" ? onSelect : undefined}
+        onSelect={onSelect}
       />
       {/* Sales reads what clients owe but not the ledger: it is left out, not greyed out (W-5). */}
       {canReadLedger ? <FinancePayments /> : null}
@@ -101,6 +102,10 @@ function useFinanceScreen(initialTab: FinanceTab) {
   const canRecord = useCanRecordPayment();
   const [tab, setTab] = useState<FinanceTab>(initialTab);
   const [pickedId, setPickedId] = useState<string | undefined>(undefined);
+  const router = useRouter();
+  /** An unpaid plan is picked, for its payment; any other opens, where it can be paused (TW-14). */
+  const onSelect = (id: string): void =>
+    tab === "awaiting" ? setPickedId(id) : router.push(`/leads/subscriptions/${id}`);
   const [recording, setRecording] = useState<SubscriptionReportRow | null>(null);
   const report = useSubscriptionReport({ status: financeTabStatus(tab) }, { enabled: canRun });
   const selected = selectedAwaiting(tab, report.items, pickedId);
@@ -115,7 +120,7 @@ function useFinanceScreen(initialTab: FinanceTab) {
       onTab: setTab,
       report,
       selected,
-      onSelect: setPickedId,
+      onSelect,
     },
     actions: {
       canReconcile: canReadLedger,
