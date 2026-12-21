@@ -23,7 +23,7 @@ import {
 import type { PickedFile } from "@ampm/ui";
 
 /*
- * The words and rules of the staff hotel record's Documents tab (D-187 §6): the groups by type, each
+ * The words and rules of the staff hotel record's Files tab (D-187 §6): the groups by type, each
  * version's line, what a type takes and the picker's filter (both read from the core rules the API
  * checks, D-187 §3), the kind and size checks before an upload, and the draft F&B card a menu starts.
  * Pure; tested beside it.
@@ -35,7 +35,7 @@ const GROUP_HEADING: Readonly<Record<HotelDocumentType, string>> = {
   menu: "Food menus",
   beverage_menu: "Beverage menus",
   floor_plan: "Floor plans",
-  other: "Other documents",
+  other: "Other files",
 };
 
 export interface DocumentGroup {
@@ -74,18 +74,24 @@ export function opensInBrowser(mimeType: string): boolean {
 /** "2.4 MB", "820 KB", "512 bytes" (core's `fileSizeText`). */
 export const documentSizeText = fileSizeText;
 
-/** "PDF · 1.2 MB · 3 Oct 2026": a version's kind, size and the day it was uploaded. */
+/** "PDF, 1.2 MB, added 3 Oct 2026": a version's format, size and the day it was uploaded. */
 export function versionFacts(version: HotelDocumentVersionView): string {
   return [
     documentKindLabel(version.mimeType),
     documentSizeText(version.sizeBytes),
-    formatDay(version.createdAt),
-  ].join(" · ");
+    `added ${formatDay(version.createdAt)}`,
+  ].join(", ");
 }
 
-/** "Version 2 · PDF · 2.4 MB · 12 Nov 2026": the line under a document's title. */
-export function documentMeta(document: HotelDocumentVersionView): string {
-  return `Version ${document.versionNumber} · ${versionFacts(document)}`;
+/**
+ * The line under a file's title: its version once there is more than one, then its facts.
+ *
+ * @example
+ * documentMeta(menu); // "Version 2, PDF, 2.4 MB, added 12 Nov 2026"
+ */
+export function documentMeta(document: HotelDocumentView): string {
+  const facts = versionFacts(document);
+  return document.versions.length > 0 ? `Version ${document.versionNumber}, ${facts}` : facts;
 }
 
 /** The kinds a type takes grouped by their cap, in `contentKind` order, each family named once. */
@@ -174,7 +180,7 @@ export function isMenuType(type: HotelDocumentType): boolean {
  * the document and the version its prices are copied from. No rate-card column is added for it.
  *
  * @example
- * fbCardPrefill(menu); // { name: "F&B · Banquet menu", source: "Food menu v2 (document <id>)" }
+ * fbCardPrefill(menu); // { name: "Food and drink, Banquet menu", source: "Food menu v2 (document <id>)" }
  */
 export function fbCardPrefill(document: HotelDocumentView): {
   readonly name: string;
@@ -182,7 +188,7 @@ export function fbCardPrefill(document: HotelDocumentView): {
 } {
   const label = documentTypeLabel(document.documentType);
   return {
-    name: `F&B · ${document.title}`,
+    name: `Food and drink, ${document.title}`,
     source: `${label} v${document.versionNumber} (document ${document.id})`,
   };
 }
@@ -207,7 +213,7 @@ export function notUploadedMessage(fileName: string): string {
   return `${fileName} was not uploaded`;
 }
 
-/** "4 of 100 documents": how close the hotel is to the library's cap. */
+/** "4 of 100 files": how close the hotel is to the library's cap. */
 export function documentCount(count: number): string {
-  return `${count} of ${HOTEL_DOCUMENTS_MAX} documents`;
+  return `${count} of ${HOTEL_DOCUMENTS_MAX} files`;
 }

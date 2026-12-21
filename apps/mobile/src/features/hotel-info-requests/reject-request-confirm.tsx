@@ -18,7 +18,7 @@ function useReject(open: boolean, requestId: string, reference: string, onClose:
     setError(undefined);
   });
   const onError = (refused: unknown): void => {
-    const { message } = refusalOf(refused, "Could not reject the request");
+    const { message } = refusalOf(refused, "Could not turn it down");
     setError(message);
     toast.show({ title: message, tone: "danger" });
   };
@@ -30,7 +30,7 @@ function useReject(open: boolean, requestId: string, reference: string, onClose:
       { requestId, body: { reason: reason.trim() } },
       {
         onSuccess: () => {
-          toast.show({ title: `${reference} rejected`, tone: "success" });
+          toast.show({ title: `${reference} was turned down`, tone: "success" });
           onClose();
         },
         onError,
@@ -69,18 +69,18 @@ export function RejectRequestConfirm({
     <ConfirmSheet
       open={open}
       onClose={onClose}
-      title={`Reject ${reference}?`}
-      description="The request closes. The hotel sees a neutral note and is not emailed. This cannot be undone."
-      confirmLabel="Reject request"
+      title="Turn this form down?"
+      description="The form closes. The hotel sees a short polite note and gets no email. You can’t undo this."
+      confirmLabel="Turn it down"
       destructive
       loading={state.pending}
       onConfirm={state.confirm}
       testID="reject-request"
     >
       <Input
-        label="Reason"
+        label="Why"
         required
-        helpText="Internal only — the hotel never sees it."
+        helpText="Only the team sees this."
         value={state.reason}
         onChangeText={state.change}
         errorText={state.error}

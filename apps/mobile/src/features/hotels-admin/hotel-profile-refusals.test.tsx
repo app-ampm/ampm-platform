@@ -112,7 +112,7 @@ describe("HotelProfileEditSheet: a save the server refuses", () => {
     const notes = await screen.findByTestId("hotel-internal-notes");
     await fireEvent.changeText(notes, "Synthetic changed note");
     await save();
-    expect(await screen.findByText(`Internal notes: ${NOTES_REFUSED}`)).toBeOnTheScreen();
+    expect(await screen.findByText(`Our notes: ${NOTES_REFUSED}`)).toBeOnTheScreen();
     expect(screen.getByText(NOTES_REFUSED)).toBeOnTheScreen();
     expect(mockFocused).toEqual(["internalNotes"]);
   });

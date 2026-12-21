@@ -14,27 +14,41 @@ type Param = string | string[] | undefined;
 export interface CatalogueFilters {
   readonly destinationId: string;
   readonly status: string;
+  /** The words in the search, "" for none. */
+  readonly words: string;
 }
 
-export const NO_CATALOGUE_FILTERS: CatalogueFilters = { destinationId: ANY, status: ANY };
+export const NO_CATALOGUE_FILTERS: CatalogueFilters = {
+  destinationId: ANY,
+  status: ANY,
+  words: "",
+};
 
-/** Each freshness filter's label and what it means (TW-21; D-233 stale rates, D-235 the groups). */
+/** The freshness chips in the order the page shows them, after "All". */
+export const FRESHNESS_ORDER: readonly HotelStaffFreshness[] = [
+  "current",
+  "stale",
+  "any_stale",
+  "never_verified",
+];
+
+/** Each freshness chip's label and what it means (TW-21; D-233 old rates, D-235 the field groups). */
 export const FRESHNESS_LABELS: Record<HotelStaffFreshness, { label: string; note: string }> = {
   current: {
-    label: "All checks current",
-    note: "Hotels verified at least once, with no field group past its verification age.",
-  },
-  any_stale: {
-    label: "Something stale",
-    note: "Hotels with a field group whose latest verification is past its age.",
-  },
-  never_verified: {
-    label: "Never verified",
-    note: "Hotels with no verification recorded yet.",
+    label: "All checked",
+    note: "Checked at least once, with nothing past the age at which we check again.",
   },
   stale: {
-    label: "Stale rates",
-    note: "Active hotels with a rate card past its verification age.",
+    label: "Old rates",
+    note: "Active hotels with a rate card past the age at which we check again.",
+  },
+  any_stale: {
+    label: "Something to check",
+    note: "Hotels where the last check of something, such as rooms or rates, is too old.",
+  },
+  never_verified: {
+    label: "Never checked",
+    note: "Hotels nobody has checked yet.",
   },
 };
 
@@ -53,8 +67,8 @@ export function parseFreshness(param: Param): HotelStaffFreshness | null {
 }
 
 /**
- * What the catalogue asks the API for. Stale rates without a chosen status counts active hotels only,
- * as the dashboard's card does.
+ * What the catalogue asks the API for. Old rates without a chosen status counts active hotels only, as
+ * the dashboard's card does.
  */
 export function catalogueQuery(
   filters: CatalogueFilters,
@@ -62,6 +76,7 @@ export function catalogueQuery(
 ): Partial<HotelStaffListQuery> {
   const status = hotelStatus.safeParse(filters.status);
   return {
+    ...(filters.words !== "" ? { q: filters.words } : {}),
     ...(filters.destinationId !== ANY ? { destinationId: filters.destinationId } : {}),
     ...(status.success ? { status: status.data } : {}),
     ...(freshness ? { freshness } : {}),
@@ -69,11 +84,15 @@ export function catalogueQuery(
   };
 }
 
-/** How many filters are set, the freshness included. */
+/** How many filters are set, the freshness and the search included. */
 export function catalogueFilterCount(
   filters: CatalogueFilters,
   freshness: HotelStaffFreshness | null,
 ): number {
-  return [filters.destinationId !== ANY, filters.status !== ANY, freshness !== null].filter(Boolean)
-    .length;
+  return [
+    filters.destinationId !== ANY,
+    filters.status !== ANY,
+    filters.words !== "",
+    freshness !== null,
+  ].filter(Boolean).length;
 }

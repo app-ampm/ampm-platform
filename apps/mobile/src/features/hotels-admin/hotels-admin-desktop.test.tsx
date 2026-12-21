@@ -2,7 +2,7 @@ import type * as ReactModule from "react";
 
 import type { HotelImportResult } from "@ampm/core";
 
-import { act, fireEvent, screen, within } from "../../test/render";
+import { act, fireEvent, screen } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { HotelImportScreen } from "./hotel-import-screen";
 import { HotelsListScreen } from "./hotels-list-screen";
@@ -92,32 +92,27 @@ beforeEach(() => {
   mockWindow.width = 1440;
 });
 
-describe("HotelsListScreen across 1024 (T4)", () => {
-  it("adds T4's verification and visibility columns from 1024, and keeps three below it", async () => {
+describe("HotelsListScreen across widths (Admin-Hotels)", () => {
+  it("shows the table's columns from 768, and rows on a phone", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch);
-    expect(await screen.findByText("Last verified")).toBeOnTheScreen();
+    expect(await screen.findByText("Last checked")).toBeOnTheScreen();
     expect(screen.getByText("2 Nov 2026")).toBeOnTheScreen();
-    expect(screen.getByText("Public")).toBeOnTheScreen();
-    expect(screen.getByText("Yes")).toBeOnTheScreen();
-    expect(screen.getByText("Demo")).toBeOnTheScreen();
-    expect(screen.getByText("No")).toBeOnTheScreen();
+    expect(screen.getByText("On website")).toBeOnTheScreen();
+    expect(screen.getByText("Shown")).toBeOnTheScreen();
     await resizeTo(390);
-    expect(screen.queryByText("Last verified")).toBeNull();
-    expect(screen.queryByText("Public")).toBeNull();
-    expect(screen.getByText("Rooms")).toBeOnTheScreen();
+    expect(screen.queryByText("Last checked")).toBeNull();
+    expect(screen.queryByText("On website")).toBeNull();
+    expect(screen.getByLabelText(/The Lakeside Palace, active/)).toBeOnTheScreen();
   });
 
-  it("sets Import and New hotel in the header's actions, which wrap on a phone", async () => {
-    mockWindow.width = 390;
+  it("has Import in the header on a desktop, and in More below it", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch);
-    // The header's actions slot is the nearest box around the button that wraps its children.
-    let actions = (await screen.findByTestId("hotel-new")).parent;
-    while (actions && !String(actions.props.className ?? "").includes("flex-wrap")) {
-      actions = actions.parent;
-    }
-    // ScreenHeader's actions slot: it wraps under the title on a phone and gives way beside it from 768.
-    expect(actions?.props.className).toContain("md:justify-end");
-    expect(within(actions!).getByTestId("hotel-import-link")).toBeOnTheScreen();
+    expect(await screen.findByTestId("hotel-import-link")).toBeOnTheScreen();
+    await resizeTo(390);
+    expect(screen.queryByTestId("hotel-import-link")).toBeNull();
+    await fireEvent.press(screen.getByTestId("hotels-more"));
+    await fireEvent.press(await screen.findByTestId("hotel-import-link"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/hotels-admin/import");
   });
 
   it("keeps a new hotel being typed when the window crosses 1024, both ways", async () => {
@@ -126,7 +121,7 @@ describe("HotelsListScreen across 1024 (T4)", () => {
     await fireEvent.press(await screen.findByTestId("hotel-new"));
     await fireEvent.changeText(await screen.findByTestId("hotel-brand"), "Synthetic Hotels");
     await resizeTo(1440);
-    expect(await screen.findByText("Last verified")).toBeOnTheScreen();
+    expect(await screen.findByText("Last checked")).toBeOnTheScreen();
     expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Synthetic Hotels");
     await resizeTo(390);
     expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Synthetic Hotels");
@@ -134,37 +129,31 @@ describe("HotelsListScreen across 1024 (T4)", () => {
 });
 
 describe("HotelImportScreen across 1024", () => {
-  it("keeps a chosen CSV and its file name when the window crosses 1024, the hint moving aside", async () => {
+  it("keeps a chosen CSV and its file name when the window crosses 1024", async () => {
     mockWindow.width = 390;
     jest.mocked(pickCsvFile).mockResolvedValue({ content: CSV, name: "hotels.csv" });
     await renderWithApi(<HotelImportScreen />, importFetch);
-    const hintIn = (column: string) =>
-      within(screen.getByTestId(`hotel-import-${column}`)).queryByTestId("hotel-import-columns");
     await screen.findByTestId("hotel-import-main");
-    expect(hintIn("main")).toBeOnTheScreen();
+    expect(screen.getByTestId("hotel-import-columns")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("hotel-import-choose"));
     expect(await screen.findByText("hotels.csv")).toBeOnTheScreen();
     await resizeTo(1440);
-    expect(screen.getByTestId("hotel-import-split").props.className).toContain("flex-row");
-    expect(hintIn("side")).toBeOnTheScreen();
-    expect(hintIn("main")).toBeNull();
     expect(screen.getByTestId("hotel-import-content")).toHaveDisplayValue(CSV);
     expect(screen.getByText("hotels.csv")).toBeOnTheScreen();
     await resizeTo(390);
-    expect(hintIn("main")).toBeOnTheScreen();
     expect(screen.getByTestId("hotel-import-content")).toHaveDisplayValue(CSV);
     expect(screen.getByText("hotels.csv")).toBeOnTheScreen();
   });
 
-  it("shows the validation result in the side column, beside a taller CSV box", async () => {
+  it("has a taller box on a desktop, and keeps the check's result across 1024", async () => {
     await renderWithApi(<HotelImportScreen />, importFetch);
     expect((await screen.findByTestId("hotel-import-content")).props.numberOfLines).toBe(14);
-    await fireEvent.changeText(screen.getByTestId("hotel-import-content"), CSV);
-    await fireEvent.press(screen.getByTestId("hotel-import-validate"));
-    const side = screen.getByTestId("hotel-import-side");
-    expect(await within(side).findByTestId("hotel-import-result")).toBeOnTheScreen();
     await resizeTo(390);
     expect(screen.getByTestId("hotel-import-content").props.numberOfLines).toBeUndefined();
+    await fireEvent.changeText(screen.getByTestId("hotel-import-content"), CSV);
+    await fireEvent.press(screen.getByTestId("hotel-import-validate"));
+    expect(await screen.findByTestId("hotel-import-result")).toBeOnTheScreen();
+    await resizeTo(1440);
     expect(screen.getByTestId("hotel-import-result")).toBeOnTheScreen();
   });
 });

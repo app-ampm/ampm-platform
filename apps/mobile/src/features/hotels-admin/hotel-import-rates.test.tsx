@@ -25,8 +25,8 @@ jest.mock("../admin/download-csv", () => ({
 
 beforeEach(() => mockDownloadCsv.mockClear());
 
-/** Chooses Rates, pastes the CSV and presses Validate, waiting for its report. */
-async function validateRates(): Promise<void> {
+/** Chooses Rates, pastes the CSV and checks it, waiting for its report. */
+async function checkRates(): Promise<void> {
   await fireEvent.press(await screen.findByTestId("hotel-import-kind-rates"));
   await fireEvent.changeText(screen.getByTestId("hotel-import-content"), RATES_CSV);
   await fireEvent.press(screen.getByTestId("hotel-import-validate"));
@@ -37,7 +37,7 @@ describe("HotelImportScreen's Rates kind", () => {
   it("offers only Rates to a custom role that may add rate cards (D-164)", async () => {
     const me = staffMeFixture([], ["hotels.rate_cards_rate_items.create:all"]);
     await renderWithApi(<HotelImportScreen />, importFetch([], { me }));
-    expect(await screen.findByText("Rates CSV columns")).toBeOnTheScreen();
+    expect(await screen.findByText("Import rates")).toBeOnTheScreen();
     expect(screen.getAllByRole("tab").map((tab) => tab.props.testID)).toEqual([
       "hotel-import-kind-rates",
     ]);
@@ -51,16 +51,16 @@ describe("HotelImportScreen's Rates kind", () => {
     );
     const rules = screen.getByTestId("hotel-import-rules");
     expect(rules).toHaveTextContent(/Rates load only into draft cards/);
-    expect(rules).toHaveTextContent(/New items start hidden from clients/);
-    expect(rules).toHaveTextContent(/verified on the hotel's Rate cards tab/);
+    expect(rules).toHaveTextContent(/New lines start hidden from clients/);
+    expect(rules).toHaveTextContent(/marked as checked on the hotel’s Rates tab/);
     expect(rules).toHaveTextContent(/such as 12500 or 12,500\.50/);
     expect(rules).toHaveTextContent(/Room rate, Venue rental, Per plate veg, Per plate non-veg/);
   });
 
-  it("previews rates at their own address, each row naming its card, item and room or venue", async () => {
+  it("checks rates at their own address, each row naming its season, line and room or venue", async () => {
     const requests: ImportRequest[] = [];
     await renderWithApi(<HotelImportScreen />, importFetch(requests));
-    await validateRates();
+    await checkRates();
     expect(requests).toEqual([
       {
         path: "/hotels-admin/imports/rates",
@@ -68,21 +68,21 @@ describe("HotelImportScreen's Rates kind", () => {
         contentType: "application/octet-stream",
       },
     ]);
-    expect(screen.getByText("2 rate items to add or update")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-import-row-2")).toHaveTextContent(
-      "Line 2 · synthetic-lake-hotel · 2026-27 · Room rate · Lake View Suite · Update: amount",
-    );
+    expect(screen.getByText("Two rates ready")).toBeOnTheScreen();
+    expect(screen.getByText("2026-27, Room rate, Lake View Suite")).toBeOnTheScreen();
+    expect(screen.getByText("2026-27, Venue rental, Synthetic Lawn")).toBeOnTheScreen();
+    expect(screen.getByTestId("hotel-import-row-2")).toHaveTextContent("Updateamount");
     expect(screen.getByTestId("hotel-import-row-3")).toHaveTextContent(
-      "Line 3 · synthetic-lake-hotel · 2026-27 · Venue rental · Synthetic Lawn · New item: itemType, venueName, amount, unit",
+      "New rateitemType, venueName, amount, unit",
     );
     expect(screen.getByTestId("hotel-import-rejected-4")).toHaveTextContent(
-      `Line 4: amount — ${RUPEES_CELL_MESSAGE}`,
+      `amount: ${RUPEES_CELL_MESSAGE}`,
     );
   });
 
   it("downloads the rates report with each row's card, item type, room and venue", async () => {
     await renderWithApi(<HotelImportScreen />, importFetch([]));
-    await validateRates();
+    await checkRates();
     await fireEvent.press(screen.getByTestId("hotel-import-report"));
     const [filename, csv] = mockDownloadCsv.mock.calls[0] ?? [];
     expect(filename).toBe("rates-import-report.csv");
@@ -92,30 +92,30 @@ describe("HotelImportScreen's Rates kind", () => {
     ]);
   });
 
-  it("imports the rates preview by its job id", async () => {
+  it("adds the checked rates by their job id", async () => {
     const requests: ImportRequest[] = [];
     await renderWithApi(<HotelImportScreen />, importFetch(requests));
-    await validateRates();
+    await checkRates();
     await fireEvent.press(screen.getByTestId("hotel-import-run"));
-    expect(await screen.findByText("Rates imported")).toBeOnTheScreen();
+    expect(await screen.findByText("Rates added")).toBeOnTheScreen();
     expect(requests[1]).toEqual({
       path: `/hotels-admin/imports/rates/${IMPORT_JOB_ID}/apply`,
       body: "{}",
       contentType: "application/json",
     });
-    expect(screen.getByTestId("hotel-import-run")).toBeDisabled();
+    expect(screen.queryByTestId("hotel-import-run")).toBeNull();
   });
 
-  it("clears the rates report and locks Import when the kind changes", async () => {
+  it("clears the rates check when the kind changes, and stays cleared on the way back", async () => {
     const requests: ImportRequest[] = [];
     await renderWithApi(<HotelImportScreen />, importFetch(requests));
-    await validateRates();
+    await checkRates();
+    await fireEvent.press(screen.getByTestId("hotel-import-change"));
     await fireEvent.press(screen.getByTestId("hotel-import-kind-rooms"));
-    expect(screen.queryByTestId("hotel-import-result")).toBeNull();
-    expect(screen.getByTestId("hotel-import-run")).toBeDisabled();
+    expect(screen.queryByTestId("hotel-import-back")).toBeNull();
     await fireEvent.press(screen.getByTestId("hotel-import-kind-rates"));
-    expect(screen.getByTestId("hotel-import-run")).toBeDisabled();
-    await fireEvent.press(screen.getByTestId("hotel-import-run"));
+    expect(screen.queryByTestId("hotel-import-back")).toBeNull();
+    expect(screen.queryByTestId("hotel-import-run")).toBeNull();
     expect(requests).toHaveLength(1);
   });
 });

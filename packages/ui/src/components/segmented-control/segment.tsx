@@ -27,16 +27,24 @@ export interface SegmentProps {
 
 type PillProps = Pick<
   SegmentProps,
-  "option" | "selected" | "indicator" | "size" | "variant" | "testID"
+  "option" | "selected" | "indicator" | "size" | "variant" | "fullWidth" | "testID"
 >;
 
 /** The visible pill and its label; the pressable around it takes focus, hover and press. */
-function SegmentPill({ option, selected, indicator, size, variant, testID }: PillProps) {
+function SegmentPill({ option, selected, indicator, size, variant, fullWidth, testID }: PillProps) {
   const disabled = option.disabled === true;
   const { label, badge } = option;
   return (
     <View
-      className={segmentStyles({ size, variant, selected, indicator, disabled, nested: true })}
+      className={segmentStyles({
+        size,
+        variant,
+        selected,
+        indicator,
+        disabled,
+        fullWidth,
+        nested: true,
+      })}
       testID={testID ? `${testID}-pill` : undefined}
     >
       <Text
@@ -82,7 +90,7 @@ export function Segment({ option, size, fullWidth, onChange, onLayout, ...pill }
       className={segmentTargetStyles({ size, disabled, fullWidth })}
       testID={pill.testID}
     >
-      <SegmentPill option={option} size={size} {...pill} />
+      <SegmentPill option={option} size={size} fullWidth={fullWidth} {...pill} />
     </Pressable>
   );
 }

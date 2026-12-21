@@ -90,7 +90,7 @@ function slugError(value: string): string | undefined {
 /** `isNew` checks the slug too: an edit never sends it. */
 export function validateDestination(draft: DestinationDraft, isNew: boolean): DestinationErrors {
   return {
-    name: requiredText(draft.name, "Enter the destination's name", "name"),
+    name: requiredText(draft.name, "Enter the place’s name", "name"),
     slug: isNew ? slugError(draft.slug) : undefined,
     region: tooLong(draft.region, TEXT_MAX, "region"),
     state: tooLong(draft.state, TEXT_MAX, "state"),

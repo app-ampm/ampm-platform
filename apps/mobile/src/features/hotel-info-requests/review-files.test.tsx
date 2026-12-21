@@ -89,7 +89,7 @@ describe("fileGroupsOf and fileFacts", () => {
   });
 
   it("names a file's kind, size, sender and day, and opens photos and PDFs in the browser", () => {
-    expect(fileFacts(file({}))).toBe("PDF · 2.4 MB · Sent by Asha Rao · 15 Dec 2026");
+    expect(fileFacts(file({}))).toBe("PDF, 2.4 MB, sent by Asha Rao, 15 Dec 2026");
     expect(opensFileInBrowser(file({}))).toBe(true);
     expect(opensFileInBrowser(file({ kind: "xlsx" }))).toBe(false);
     expect(opensFileInBrowser(file({ kind: "webp", keptAs: "photo" }))).toBe(true);
@@ -120,7 +120,7 @@ describe("ReviewFiles (TW-100)", () => {
     const files = await screen.findByTestId("review-files");
     expect(within(files).getByText("Photos of Deluxe")).toBeOnTheScreen();
     expect(within(files).getByText("Lake view")).toBeOnTheScreen();
-    expect(within(files).getByText("Removed from the form since")).toBeOnTheScreen();
+    expect(within(files).getByText("They took this out later")).toBeOnTheScreen();
     expect(within(files).getByRole("button", { name: "Download rates.xlsx" })).toBeOnTheScreen();
     await fireEvent.press(within(files).getByRole("button", { name: "Open fact-sheet.pdf" }));
     await waitFor(() => expect(open).toHaveBeenCalledWith(`${TEST_API_BASE}${LINK_PATH}`));

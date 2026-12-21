@@ -43,12 +43,12 @@ function useDestinationSave(destination: DestinationView | null, onClose: () => 
   const update = useUpdateDestination();
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the destination",
+      title: isAppError(error) ? error.message : "Could not save the place",
       tone: "danger",
     });
   const onSuccess = (): void => {
     toast.show({
-      title: destination ? "Destination updated" : "Destination added",
+      title: destination ? "Place updated" : "Place added",
       tone: "success",
     });
     onClose();
@@ -95,15 +95,14 @@ function SlugField({ slug, ...props }: FieldsProps & { readonly slug: string | n
   if (slug !== null) {
     return (
       <Stack gap={1.5}>
-        <Text variant="eyebrow" tone="muted">
+        <Text variant="label" tone="muted">
           Web address
         </Text>
         <Text variant="data" testID="destination-slug-fixed">
           {slug}
         </Text>
         <Text variant="bodySmall" tone="muted">
-          Set when the destination was added; it can&apos;t change. The hotel import finds
-          destinations by it.
+          It can’t change. A hotel spreadsheet finds the place by it.
         </Text>
       </Stack>
     );
@@ -111,7 +110,7 @@ function SlugField({ slug, ...props }: FieldsProps & { readonly slug: string | n
   return (
     <Input
       label="Web address"
-      helpText="Optional: left blank, it is made from the name. It can't change later, and the hotel import finds destinations by it."
+      helpText="Leave it empty to make it from the name. It can’t change later, and a hotel spreadsheet finds the place by it."
       value={props.draft.slug}
       onChangeText={(value) => props.patch({ slug: value })}
       autoCapitalize="none"
@@ -171,12 +170,12 @@ function VisibilityFields({ draft, patch }: Pick<FieldsProps, "draft" | "patch">
           testID="destination-status"
         />
         <Text variant="bodySmall" tone="muted">
-          Clients see a destination in their destination list only while it is Active.
+          Clients see the place only while it is Active.
         </Text>
       </Stack>
       <Toggle
-        label="Publish on the public website"
-        description="The website does not list the catalogue's destinations yet; this keeps the choice for when it does."
+        label="Show on the website"
+        description="Anyone can then read about it, before they sign in."
         value={draft.publicVisible}
         onValueChange={(publicVisible) => patch({ publicVisible })}
         testID="destination-public"
@@ -191,7 +190,7 @@ function DestinationFields({ slug, ...props }: FieldsProps & { readonly slug: st
   return (
     <Stack gap={4}>
       <Input
-        label="Destination name"
+        label="Name"
         required
         value={draft.name}
         onChangeText={(name) => patch({ name })}
@@ -204,7 +203,7 @@ function DestinationFields({ slug, ...props }: FieldsProps & { readonly slug: st
       <PlaceFields {...props} />
       <Input
         label="Description"
-        helpText="Client-facing: what makes the place right for a wedding."
+        helpText="Clients read this: what makes the place right for a wedding."
         value={draft.description}
         onChangeText={(description) => patch({ description })}
         errorText={errors.description}
@@ -237,12 +236,12 @@ export function DestinationEditSheet({ open, destination, onClose }: Destination
     <Sheet
       open={open}
       onClose={onClose}
-      title={destination ? "Edit destination" : "New destination"}
+      title={destination ? `Edit ${destination.name}` : "Add a place"}
       size="full"
       testID="destination-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="destination-edit-submit">
-          {destination ? "Save changes" : "Add destination"}
+          {destination ? "Save" : "Add place"}
         </Button>
       }
     >

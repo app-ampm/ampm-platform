@@ -22,10 +22,10 @@ function ChooseCsv({
         onPress={onPress}
         testID="hotel-import-choose"
       >
-        Choose CSV file
+        Choose a file
       </Button>
       {fileName ? (
-        <Text variant="bodySmall" tone="muted">
+        <Text weight="bold" className="shrink">
           {fileName}
         </Text>
       ) : null}
@@ -64,13 +64,13 @@ export function ImportContentInput({ content, setContent, tall }: ImportContentI
     <Stack gap={2}>
       <ChooseCsv fileName={fileName} onPress={choose} />
       <Input
-        label="CSV content"
+        label="Or paste its rows"
         value={content}
         onChangeText={(value) => {
           setContent(value);
           setFileName(null);
         }}
-        placeholder="Paste the CSV here, or choose a file above."
+        placeholder="The first row names the columns."
         multiline
         {...(tall ? { numberOfLines: 14 } : {})}
         testID="hotel-import-content"

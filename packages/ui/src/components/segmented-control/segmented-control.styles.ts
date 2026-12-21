@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel/glass-panel.styles";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import { textStyles } from "../text/text.styles";
 
 const TRACK_FRAME = "rounded-full bg-track";
@@ -99,6 +99,8 @@ export const segmentStyles = variants(
       { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
       // Sharing a phone's width, the words need the room more than the ends do.
       { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-5" },
+      // Inside its target it is the target that takes the share.
+      { fullWidth: true, nested: true, className: "flex-none" },
       { variant: "tabs", selected: false, className: "bg-track" },
       {
         selected: false,

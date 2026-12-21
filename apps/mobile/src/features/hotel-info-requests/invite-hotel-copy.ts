@@ -7,20 +7,21 @@
 export const inviteHotelCopy = {
   websiteLabel: "Hotel website",
   websiteHelp:
-    "Optional. If you know it, AMPM can tell whether this hotel is already invited or in the catalogue.",
+    "You can leave it out. With it, we can tell whether the hotel is already asked or in our list.",
   websitePlaceholder: "https://www.hotel.example",
   /** Under the warning: a name is not proof, so the warning never blocks. */
-  liveRequestsNote: "Two hotels can share a name: check it, then send this one if it is another.",
-  testRequest: "Test request",
+  liveRequestsNote: "Two hotels can share a name. Check it, then send this one if it is another.",
+  testRequest: "A test",
 } as const;
 
 /**
  * The warning's heading: how many live invites have the name typed in the destination chosen.
  *
  * @example
- * liveRequestsHeading(1, "Jaisalmer"); // "1 live invite already has this name in Jaisalmer"
+ * liveRequestsHeading(1, "Jaisalmer"); // "1 form out now already has this name in Jaisalmer"
  */
 export function liveRequestsHeading(count: number, destinationName: string): string {
-  const invites = count === 1 ? "1 live invite already has" : `${count} live invites already have`;
+  const invites =
+    count === 1 ? "1 form out now already has" : `${count} forms out now already have`;
   return `${invites} this name in ${destinationName}`;
 }

@@ -8,7 +8,9 @@ import type {
   HotelMergePreview,
   HotelMergeSummary,
 } from "@ampm/core";
-import { Button, Card, QueryErrorState, Skeleton, Stack, Text, Toggle } from "@ampm/ui";
+import { Button, QueryErrorState, Skeleton, Stack, Text, Toggle } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { MergeApply } from "./merge-apply";
 import { MergeConfirmSheet } from "./merge-confirm-sheet";
@@ -43,7 +45,7 @@ function MergeGroups({ preview, saving, actions, changedOnly }: ItemsProps) {
   const groups = mergeItemGroups(shown);
   if (groups.length === 0) {
     return (
-      <Text variant="bodySmall" tone="muted" testID="merge-no-items">
+      <Text tone="muted" testID="merge-no-items">
         {preview.items.length > 0 ? COPY.allSame : COPY.noItems}
       </Text>
     );
@@ -51,14 +53,11 @@ function MergeGroups({ preview, saving, actions, changedOnly }: ItemsProps) {
   return (
     <Stack gap={4}>
       {groups.map((group) => (
-        <Card key={group.key} padding="md" testID={`merge-group-${group.key}`}>
-          <Stack gap={6}>
-            <Text variant="heading">{group.heading}</Text>
-            {group.items.map((item) => (
-              <MergeItemRow key={item.key} item={item} rows={rows} disabled={saving} {...actions} />
-            ))}
-          </Stack>
-        </Card>
+        <Panel key={group.key} title={group.heading} testID={`merge-group-${group.key}`}>
+          {group.items.map((item) => (
+            <MergeItemRow key={item.key} item={item} rows={rows} disabled={saving} {...actions} />
+          ))}
+        </Panel>
       ))}
     </Stack>
   );
@@ -200,12 +199,12 @@ export interface MergeReviewProps {
 export function MergeReview({ request, onMerged }: MergeReviewProps) {
   const preview = useHotelMergePreview(request.id);
   return (
-    <Stack gap={4} testID="merge-review">
+    <Stack gap={4.5} testID="merge-review">
       <Stack gap={1}>
-        <Text variant="heading">{COPY.title}</Text>
-        <Text variant="bodySmall" tone="body">
-          {COPY.intro}
+        <Text variant="heading" accessibilityRole="header">
+          {COPY.title}
         </Text>
+        <Text tone="muted">{COPY.intro}</Text>
       </Stack>
       {preview.isPending ? <Skeleton className="h-64 w-full" testID="merge-loading" /> : null}
       {preview.isError ? <QueryErrorState error={preview.error} onRetry={preview.refetch} /> : null}

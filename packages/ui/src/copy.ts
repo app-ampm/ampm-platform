@@ -28,7 +28,7 @@ export const uiCopy = {
     description: "This opens as soon as you're back online.",
   },
   error: {
-    title: "We couldn't load this",
+    title: "We couldn’t load this",
     description: "It's us, not you. Try again, and tell the AMPM team if it keeps happening.",
   },
   // Each component owns its section; strings are fallbacks for props.

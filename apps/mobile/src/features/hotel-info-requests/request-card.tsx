@@ -1,116 +1,106 @@
-import type { ReactNode } from "react";
-
 import { formatDay, type HotelInfoRequestDetail, type HotelInfoRequestEventView } from "@ampm/core";
 import { Row, Stack, StatusChip, Text } from "@ampm/ui";
 
+import { FactRows, type FactRow } from "@/components/fact-rows";
+
+import { eventParts } from "./info-request-events.format";
 import {
-  eventLine,
   expiryText,
   infoRequestKindLabel,
-  infoRequestStatusLabel,
-  infoRequestStatusTone,
   isLinkExpired,
   proposedHotelText,
+  requestChip,
 } from "./info-requests.format";
 import { RequestActions } from "./request-actions";
+import { SectionsBar } from "./sections-bar";
 
 /** The latest events a card lists; the full view carries up to twenty. */
 const EVENTS_LISTED = 5;
 
-function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
-  return (
-    <Stack gap={1}>
-      <Text variant="eyebrow" tone="muted">
-        {label}
-      </Text>
-      {typeof children === "string" ? <Text variant="bodySmall">{children}</Text> : children}
-    </Stack>
-  );
-}
-
-/** The reference, the status, the round and, for a test, the test chip. */
+/** Where it stands, first form or update, a test, then its number, how far it is and until when. */
 function RequestTitle({ request }: { readonly request: HotelInfoRequestDetail }) {
-  return (
-    <Row gap={2} align="center" wrap>
-      <Text variant="data" testID="request-reference">
-        {request.reference}
-      </Text>
-      <StatusChip
-        label={infoRequestStatusLabel(request.status)}
-        tone={infoRequestStatusTone(request.status)}
-        size="sm"
-        testID="request-status"
-      />
-      <StatusChip label={infoRequestKindLabel(request.kind)} tone="info" size="sm" />
-      {request.isTest ? <StatusChip label="Test" tone="neutral" size="sm" /> : null}
-    </Row>
-  );
-}
-
-/** When the current link was issued and emailed. */
-function linkText(request: HotelInfoRequestDetail): string {
-  const issued = `Issued ${formatDay(request.linkIssuedAt)} (link ${request.tokenGeneration})`;
-  const emailed = request.linkEmailedAt
-    ? `emailed ${formatDay(request.linkEmailedAt)}`
-    : "not emailed";
-  return `${issued}, ${emailed}`;
-}
-
-/** The recipient as AMPM entered them: the full view's alone. */
-function recipientText(request: HotelInfoRequestDetail): string | null {
-  if (!("recipientEmail" in request)) return null;
-  const parts = [request.recipientName, request.recipientEmail].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : "No recipient yet";
-}
-
-function RequestFacts({ request }: { readonly request: HotelInfoRequestDetail }) {
-  const recipient = recipientText(request);
   const proposed = proposedHotelText(request);
   return (
-    <Stack gap={3}>
-      <RequestTitle request={request} />
+    <Stack gap={2.5}>
+      <Row gap={2} align="center" wrap>
+        <StatusChip {...requestChip(request)} testID="request-status" />
+        <StatusChip label={infoRequestKindLabel(request.kind)} tone="info" />
+        {request.isTest ? <StatusChip label="A test" tone="neutral" /> : null}
+        <Text weight="semibold" tone="muted" className="text-md" testID="request-reference">
+          {request.reference}
+        </Text>
+      </Row>
+      <SectionsBar sectionsDone={request.sectionsDone} />
       {proposed ? (
-        <Fact label="Proposed hotel">
-          <Text variant="bodySmall" testID="request-proposed-hotel">
-            {proposed}
-          </Text>
-        </Fact>
+        <Text weight="bold" testID="request-proposed-hotel">
+          {proposed}
+        </Text>
       ) : null}
-      {request.displayLabel ? <Fact label="Label">{request.displayLabel}</Fact> : null}
-      <Fact label="Link">
-        <Stack gap={1}>
-          <Text
-            variant="bodySmall"
-            tone={isLinkExpired(request) ? "alert" : "primary"}
-            testID="request-expiry"
-          >
-            {expiryText(request)}
-          </Text>
-          <Text variant="bodySmall" tone="muted">
-            {linkText(request)}
-          </Text>
-        </Stack>
-      </Fact>
-      {recipient ? <Fact label="Recipient">{recipient}</Fact> : null}
-      {request.staffNote ? <Fact label="Note to the hotel">{request.staffNote}</Fact> : null}
-      {request.revokeReason ? <Fact label="Revoked because">{request.revokeReason}</Fact> : null}
+      <Text
+        tone={isLinkExpired(request) ? "alert" : "muted"}
+        className="text-md"
+        testID="request-expiry"
+      >
+        {expiryText(request)}
+      </Text>
     </Stack>
   );
+}
+
+/** Who AMPM sent it to: the full view's alone. */
+function recipientRow(request: HotelInfoRequestDetail): FactRow | null {
+  if (!("recipientEmail" in request)) return null;
+  const { recipientName, recipientEmail } = request;
+  return {
+    key: "recipient",
+    label: "Goes to",
+    value: recipientName ?? recipientEmail ?? "No one yet",
+    detail: recipientName && recipientEmail ? recipientEmail : undefined,
+  };
+}
+
+/** The link's own day and email, who it goes to, and the words that went with it. */
+function requestRows(request: HotelInfoRequestDetail): readonly FactRow[] {
+  const { linkIssuedAt, linkEmailedAt, displayLabel, staffNote, revokeReason } = request;
+  const rows: readonly (FactRow | null)[] = [
+    recipientRow(request),
+    {
+      key: "link",
+      label: "Link made",
+      value: formatDay(linkIssuedAt),
+      detail: linkEmailedAt ? `Emailed ${formatDay(linkEmailedAt)}` : "Not emailed",
+    },
+    displayLabel ? { key: "label", label: "Called", value: displayLabel } : null,
+    staffNote ? { key: "note", label: "Our note", value: staffNote } : null,
+    revokeReason ? { key: "revoked", label: "Why stopped", value: revokeReason } : null,
+  ];
+  return rows.filter((row) => row !== null);
 }
 
 /** The latest events, newest first. */
 function RequestEvents({ events }: { readonly events: readonly HotelInfoRequestEventView[] }) {
   if (events.length === 0) return null;
   return (
-    <Fact label="Latest activity">
-      <Stack gap={1} testID="request-events">
-        {events.slice(0, EVENTS_LISTED).map((event) => (
-          <Text key={event.id} variant="bodySmall" tone="body">
-            {eventLine(event)}
-          </Text>
-        ))}
+    <Stack gap={2}>
+      <Text weight="semibold" tone="muted" className="text-md">
+        What has happened
+      </Text>
+      <Stack gap={2} testID="request-events">
+        {events.slice(0, EVENTS_LISTED).map((event) => {
+          const { what, when } = eventParts(event);
+          return (
+            <Stack key={event.id} gap={0}>
+              <Text weight="bold" className="text-md">
+                {what}
+              </Text>
+              <Text tone="muted" className="text-md">
+                {when}
+              </Text>
+            </Stack>
+          );
+        })}
       </Stack>
-    </Fact>
+    </Stack>
   );
 }
 
@@ -122,17 +112,19 @@ export interface RequestCardProps {
 }
 
 /**
- * One hotel information request (D-188 §7): reference, status, round, expiry, the link's issue and email,
- * the recipient, the note and the latest events, then the actions a holder of the update key may take.
- * A reader of the summary (SM, PM) sees the facts alone: no recipient, no events, no action.
+ * One hotel form (D-188 §7), for a Panel: where it stands, how many sections are done, until when its link
+ * works, who it goes to, the link's day and email, the note and the latest events, then the actions a holder
+ * of the update key may take. A reader of the summary (SM, PM) sees the facts alone: no recipient, no
+ * events, no action.
  *
- *   <RequestCard request={detail.data} canUpdate={canUpdate} />
+ *   <Panel title="Hotel form"><RequestCard request={detail.data} canUpdate={canUpdate} /></Panel>
  */
 export function RequestCard({ request, canUpdate }: RequestCardProps) {
   const full = "events" in request ? request : null;
   return (
     <Stack gap={4} testID="request-card">
-      <RequestFacts request={request} />
+      <RequestTitle request={request} />
+      <FactRows items={requestRows(request)} />
       {full ? <RequestEvents events={full.events} /> : null}
       {full && canUpdate ? <RequestActions request={full} /> : null}
     </Stack>

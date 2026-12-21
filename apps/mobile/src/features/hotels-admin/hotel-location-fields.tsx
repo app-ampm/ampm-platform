@@ -186,8 +186,8 @@ function AccessFields(props: ProfileFieldsProps) {
 export function HotelLocationFields(props: ProfileFieldsProps) {
   return (
     <ProfileSection
-      title="Location and access"
-      description="Where the hotel is, and how guests reach it."
+      title="Where it is"
+      description="And how guests reach it."
       testID="hotel-location"
     >
       <StreetFields {...props} />
@@ -195,7 +195,7 @@ export function HotelLocationFields(props: ProfileFieldsProps) {
       <MapFields {...props} />
       <AccessFields {...props} />
       <Input
-        label="Access notes"
+        label="Getting there"
         helpText="Roads, ferries, last-mile transfers, parking for coaches."
         {...textField(props, "accessNotes")}
         multiline

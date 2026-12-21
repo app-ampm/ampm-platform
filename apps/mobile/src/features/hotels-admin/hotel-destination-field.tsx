@@ -27,10 +27,10 @@ function DestinationFetchError({ onRetry }: { readonly onRetry: () => void }) {
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
       >
-        Couldn&apos;t load destinations.
+        Could not load the places.
       </Text>
       <Button variant="secondary" size="sm" onPress={onRetry} testID="hotel-destination-retry">
-        Retry
+        Try again
       </Button>
     </DestinationSlot>
   );
@@ -41,7 +41,7 @@ function NoDestinations({ onAdd }: { readonly onAdd: (() => void) | undefined })
   return (
     <DestinationSlot>
       <Text variant="bodySmall" tone="muted">
-        Add a destination before filing a hotel.
+        Every hotel belongs to a place. Add one first.
       </Text>
       {onAdd ? (
         <Button
@@ -51,7 +51,7 @@ function NoDestinations({ onAdd }: { readonly onAdd: (() => void) | undefined })
           onPress={onAdd}
           testID="hotel-destination-add"
         >
-          Go to Destinations
+          Add a place
         </Button>
       ) : null}
     </DestinationSlot>
@@ -93,15 +93,15 @@ export function DestinationField({
   if (destinations.data.length === 0) return <NoDestinations onAdd={onAddDestination} />;
   return (
     <Select
-      label="Destination"
+      label="Place"
       value={value || null}
       options={destinations.data.map((item) => ({
         value: item.id,
         label: destinationOption(item),
       }))}
       onChange={onChange}
-      placeholder="Choose a destination"
-      sheetTitle="Choose a destination"
+      placeholder="Choose a place"
+      sheetTitle="Choose a place"
       searchable={destinations.data.length > 8}
       required
       errorText={error}

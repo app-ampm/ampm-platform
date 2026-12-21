@@ -6,7 +6,7 @@ import {
   type HotelImportRowReport,
 } from "@ampm/core";
 
-import { rowOutcomeText } from "./hotel-import.format";
+import { importRowName, outcomeLabel } from "./hotel-import.format";
 import { rateItemTypeCell, rateRowNames, rateUnitCell } from "./hotel-import.rates";
 
 const SUITE: HotelImportRowItem = {
@@ -33,9 +33,11 @@ function rateRow(
 
 describe("a rates row on screen", () => {
   it("names its card, its item type as the rates screens label it, and its room", () => {
-    expect(rowOutcomeText(rateRow(SUITE), "rates")).toBe(
-      "Line 3 · synthetic-lake-hotel · 2026-27 · Room rate · Lake View Suite · New item: amount, unit",
-    );
+    expect(importRowName(rateRow(SUITE), "rates")).toEqual({
+      name: "2026-27, Room rate, Lake View Suite",
+      hotel: "synthetic-lake-hotel",
+    });
+    expect(outcomeLabel("rates", "create")).toBe("New rate");
   });
 
   it("names a venue's item the same way, in the label the staff rate sheet shows", () => {
@@ -45,9 +47,7 @@ describe("a rates row on screen", () => {
       venueName: "Synthetic Lawn",
     };
     const row = rateRow(lawn, { outcome: "update", changedFields: ["amountMax"] });
-    expect(rowOutcomeText(row, "rates")).toBe(
-      "Line 3 · synthetic-lake-hotel · 2026-27 · Per plate (veg) · Synthetic Lawn · Update: amountMax",
-    );
+    expect(importRowName(row, "rates").name).toBe("2026-27, Per plate (veg), Synthetic Lawn");
   });
 
   it("names no room or venue for an item of the whole card, and no item when its type did not read", () => {

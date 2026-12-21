@@ -1,12 +1,16 @@
 import { useState } from "react";
-
 import { useRouter } from "expo-router";
 
 import { useHotelInfoRequest, useHotelInfoRequestSubmission } from "@ampm/api-client";
-import type { HotelInfoRequestFullView, HotelMergeSummary } from "@ampm/core";
+import type {
+  HotelInfoRequestDetail,
+  HotelInfoRequestFullView,
+  HotelInfoRequestSubmissionView,
+  HotelMergeSummary,
+} from "@ampm/core";
 import {
   Callout,
-  Card,
+  Columns,
   EmptyState,
   QueryErrorState,
   Screen,
@@ -15,6 +19,9 @@ import {
   Stack,
 } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+
+import { infoRequestHotelName, requestPlace } from "./info-requests.format";
 import { MergeResult } from "./merge-result";
 import { MergeReview } from "./merge-review";
 import { RequestCard } from "./request-card";
@@ -27,43 +34,86 @@ import { canRemoveContributor, hasSubmission } from "./review-moves";
 import { ReviewSubmission } from "./review-submission";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
 
-/** The review for a holder of the update key: chips, moves, people, corrections, then the answers. */
-function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }) {
-  const submission = useHotelInfoRequestSubmission(request.id, {
-    enabled: hasSubmission(request.status),
-  });
-  const [merged, setMerged] = useState<HotelMergeSummary | null>(null);
-  if (!hasSubmission(request.status)) {
-    return (
-      <Callout kind="info" title="No submission yet" testID="review-no-submission">
-        The hotel has not submitted the form. Its answers appear here once they do.
-      </Callout>
-    );
-  }
-  if (submission.isPending) {
-    return <Skeleton className="h-64 w-full" testID="review-submission-loading" />;
-  }
-  if (submission.isError) {
-    return <QueryErrorState error={submission.error} onRetry={submission.refetch} />;
-  }
-  const data = submission.data;
+/** What a reader without the submission sees: the form's facts, and why there is no more. */
+function SummaryOnly({ request }: { readonly request: HotelInfoRequestDetail }) {
   return (
-    <Stack gap={4}>
-      <ReviewChips submission={data} officialWebsite={request.officialWebsite} />
+    <Stack gap={4.5}>
+      <Panel title="The form" testID="review-request">
+        <RequestCard request={request} canUpdate={false} />
+      </Panel>
+      <Callout kind="info" title="The Hotel team reads the answers" testID="review-summary-only">
+        You see how far the form is, not what the hotel wrote.
+      </Callout>
+    </Stack>
+  );
+}
+
+interface LoadedProps {
+  readonly request: HotelInfoRequestFullView;
+  readonly submission: HotelInfoRequestSubmissionView;
+}
+
+/** What the hotel sent: what to do with each answer once someone reads it, then the answers and files. */
+function ReviewMain({ request, submission }: LoadedProps) {
+  const [merged, setMerged] = useState<HotelMergeSummary | null>(null);
+  return (
+    <Stack gap={4.5}>
       <ReviewActions request={request} />
-      <ReviewContributors
-        requestId={request.id}
-        contributors={data.contributors}
-        canRemove={canRemoveContributor(request.status)}
-      />
       {merged ? <MergeResult summary={merged} /> : null}
       {!merged && request.status === "in_review" ? (
         <MergeReview request={request} onMerged={setMerged} />
       ) : null}
-      <ReviewCorrections corrections={data.corrections} />
-      <ReviewSubmission answers={data.answers} />
-      <ReviewFiles requestId={request.id} submission={data} />
+      <ReviewCorrections corrections={submission.corrections} />
+      <ReviewSubmission answers={submission.answers} />
+      <ReviewFiles requestId={request.id} submission={submission} />
     </Stack>
+  );
+}
+
+/** Beside it: the checks to know of, who filled it in, and the form's own facts and history. */
+function ReviewSide({ request, submission }: LoadedProps) {
+  return (
+    <Stack gap={4.5}>
+      <ReviewChips submission={submission} officialWebsite={request.officialWebsite} />
+      <ReviewContributors
+        requestId={request.id}
+        contributors={submission.contributors}
+        canRemove={canRemoveContributor(request.status)}
+      />
+      <Panel title="The form" tone="night" testID="review-request">
+        <RequestCard request={request} canUpdate={false} />
+      </Panel>
+    </Stack>
+  );
+}
+
+/** The review for a holder of the update key: nothing sent back yet, loading, a failed load, then the two columns. */
+function ReviewPanel({ request }: { readonly request: HotelInfoRequestFullView }) {
+  const isSentBack = hasSubmission(request.status);
+  const submission = useHotelInfoRequestSubmission(request.id, { enabled: isSentBack });
+  if (!isSentBack) {
+    return (
+      <Stack gap={4.5}>
+        <Callout kind="info" title="Not sent back yet" testID="review-no-submission">
+          The answers show here once the hotel sends its form back.
+        </Callout>
+        <Panel title="The form" testID="review-request">
+          <RequestCard request={request} canUpdate={false} />
+        </Panel>
+      </Stack>
+    );
+  }
+  if (submission.isPending) {
+    return <Skeleton className="h-64 w-full rounded-2xl" testID="review-submission-loading" />;
+  }
+  if (submission.isError) {
+    return <QueryErrorState error={submission.error} onRetry={submission.refetch} />;
+  }
+  return (
+    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="review-split">
+      <ReviewMain key="main" request={request} submission={submission.data} />
+      <ReviewSide key="side" request={request} submission={submission.data} />
+    </Columns>
   );
 }
 
@@ -73,31 +123,16 @@ interface BodyProps {
   readonly canUpdate: boolean;
 }
 
-/** The body: no access, loading, a failed load (offline included), then the request with its review. */
+/** The body: no access, loading, a failed load (offline included), then the form with its review. */
 function ReviewScreenBody({ detail, canRead, canUpdate }: BodyProps) {
-  if (!canRead) {
-    return <EmptyState icon="lock" title="This request isn't available to your role" />;
+  if (!canRead) return <EmptyState icon="lock" title="Your role can’t open this form" />;
+  if (detail.isPending) {
+    return <Skeleton className="h-64 w-full rounded-2xl" testID="review-loading" />;
   }
-  if (detail.isPending) return <Skeleton className="h-64 w-full" testID="review-loading" />;
-  if (detail.isError) {
-    return <QueryErrorState error={detail.error} onRetry={detail.refetch} />;
-  }
+  if (detail.isError) return <QueryErrorState error={detail.error} onRetry={detail.refetch} />;
   const request = detail.data;
-  const full = "events" in request ? request : null;
-  return (
-    <Stack gap={4}>
-      <Card padding="sm" testID="review-request">
-        <RequestCard request={request} canUpdate={false} />
-      </Card>
-      {canUpdate && full ? (
-        <ReviewPanel request={full} />
-      ) : (
-        <Callout kind="info" title="Request only" testID="review-summary-only">
-          You can see this request. Its submitted answers are available to the Hotel team.
-        </Callout>
-      )}
-    </Stack>
-  );
+  if (canUpdate && "events" in request) return <ReviewPanel request={request} />;
+  return <SummaryOnly request={request} />;
 }
 
 export interface RequestReviewScreenProps {
@@ -105,11 +140,11 @@ export interface RequestReviewScreenProps {
 }
 
 /**
- * The staff review of one submitted hotel information request (plan §4.6, TW-100, Slice 8b): a detail
- * screen with a back button to the inbox, the request's facts and history, then — for a holder of the
- * update key (SA, HT) — the header chips, the review moves, the people and corrections, and the submitted
- * answers read-only, and once the request is claimed the merge review (Slice 10b). A reader of the summary (SM, PM) sees the request alone: the
- * submission has one audience. Denial is the inbox's own 404, never a hidden field.
+ * Reading a form a hotel sent back (plan §4.6, TW-100, Slice 8b; Admin-Enquiries' two columns): for a
+ * holder of the update key (SA, HT), the one next step on the gold band, each value to take or leave once
+ * someone reads it (Slice 10b), and the answers as the hotel wrote them; beside them the checks, the people
+ * and the form's own facts. A reader of the summary (SM, PM) sees the facts alone. Denial is the list's own
+ * 404, never a hidden field.
  *
  *   <RequestReviewScreen requestId={requestId} />
  */
@@ -123,8 +158,9 @@ export function RequestReviewScreen({ requestId }: RequestReviewScreenProps) {
       header={
         <ScreenHeader
           onBack={() => router.back()}
-          backLabel="Inbox"
-          title={detail.data?.reference ?? "Request"}
+          backLabel="Back to hotel forms"
+          title={detail.data ? infoRequestHotelName(detail.data) : "Hotel form"}
+          subtitle={detail.data ? requestPlace(detail.data) : undefined}
           testID="review-header"
         />
       }

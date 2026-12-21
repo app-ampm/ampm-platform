@@ -48,7 +48,7 @@ export function RequestDetailSheet({
     <Sheet
       open={requestId !== null}
       onClose={onClose}
-      title={reference || "Information request"}
+      title={reference || "Hotel form"}
       size="full"
       testID="request-detail"
     >

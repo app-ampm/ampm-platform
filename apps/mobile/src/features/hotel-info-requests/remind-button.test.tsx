@@ -30,7 +30,7 @@ describe("canRemind", () => {
 describe("reminderOutcomeText", () => {
   it("names the recipient when emailed, and why not otherwise", () => {
     expect(reminderOutcomeText("queued", "a@b.example")).toBe("Reminder emailed to a@b.example");
-    expect(reminderOutcomeText("mode_off", null)).toBe("Not sent: the hotel form is off");
+    expect(reminderOutcomeText("mode_off", null)).toBe("Not sent, because hotel forms are off");
   });
 });
 

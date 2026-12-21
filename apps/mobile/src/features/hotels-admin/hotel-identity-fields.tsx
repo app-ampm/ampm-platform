@@ -26,8 +26,8 @@ function NameFields(props: ProfileFieldsProps) {
         testID="hotel-parent-group"
       />
       <Input
-        label="Name variants"
-        helpText="Other names the hotel goes by, one per line (a | also separates two), up to 20. Internal: never shown to clients."
+        label="Other names"
+        helpText="One per line (a | also separates two), up to 20. Clients never see these."
         {...checkedField(props, "nameAliases")}
         multiline
         testID="hotel-name-variants"
@@ -49,7 +49,7 @@ export function HotelIdentityFields(props: ProfileFieldsProps) {
     <>
       <NameFields {...props} />
       <Input
-        label="Star category"
+        label="Stars"
         {...textField(props, "starCategory")}
         maxLength={SHORT_TEXT_MAX}
         placeholder="e.g. 5"

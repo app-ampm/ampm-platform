@@ -82,12 +82,12 @@ describe("InviteHotelSheet", () => {
     expect(website).toHaveProp("aria-required", false);
     expect(
       screen.getByText(
-        "Optional. If you know it, AMPM can tell whether this hotel is already invited or in the catalogue.",
+        "You can leave it out. With it, we can tell whether the hotel is already asked or in our list.",
       ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("invite-hotel-submit"));
-    expect(await screen.findByText("Enter the hotel's name")).toBeOnTheScreen();
-    expect(screen.getByText("Choose the hotel's destination")).toBeOnTheScreen();
+    expect(await screen.findByText("Enter the hotel’s name")).toBeOnTheScreen();
+    expect(screen.getByText("Choose where the hotel is")).toBeOnTheScreen();
     expect(screen.queryByText("Enter a web address such as https://www.hotel.example")).toBeNull();
     expect(api.created).toBeUndefined();
   });
@@ -102,10 +102,10 @@ describe("InviteHotelSheet", () => {
       expect(api.hintQueries).toContain(`?name=The+Desert+Fort&destinationId=${DESTINATION_ID}`),
     );
     const warning = await screen.findByTestId(`duplicate-live-request-${INVITED.requestId}`);
-    expect(warning).toHaveTextContent(/HIR-2026-0003 · The Desert Fort/);
+    expect(warning).toHaveTextContent(/The Desert Fort, HIR-2026-0003/);
     expect(warning).not.toHaveTextContent(/https:/);
-    expect(screen.getByText("1 live invite already has this name in Jaisalmer")).toBeOnTheScreen();
-    expect(screen.getByText("1 hotel in the catalogue may be this one")).toBeOnTheScreen();
+    expect(screen.getByText("1 form out now already has this name in Jaisalmer")).toBeOnTheScreen();
+    expect(screen.getByText("1 hotel in our list may be this one")).toBeOnTheScreen();
   });
 
   it("creates the request with no website when none is given", async () => {
@@ -145,9 +145,9 @@ describe("InviteHotelSheet", () => {
       jest.useRealTimers();
     }
     await waitFor(() => expect(api.hintQueries).toEqual(["?name=The+Desert+Fort"]));
-    expect(await screen.findByText("2 hotels in the catalogue may be this one")).toBeOnTheScreen();
+    expect(await screen.findByText("2 hotels in our list may be this one")).toBeOnTheScreen();
     expect(screen.getByText("Same name")).toBeOnTheScreen();
-    expect(screen.getByText("Same web address · Deleted 1 Nov 2026")).toBeOnTheScreen();
+    expect(screen.getByText("Same web address, Removed 1 Nov 2026")).toBeOnTheScreen();
     expect(screen.queryByTestId(`duplicate-hint-${DELETED.hotelId}-open`)).toBeNull();
     await fireEvent.press(screen.getByTestId(`duplicate-hint-${HINT.hotelId}-open`));
     expect(onClose).toHaveBeenCalled();
@@ -176,7 +176,7 @@ describe("InviteHotelSheet", () => {
     await fireEvent.press(screen.getByTestId("request-is-test"));
     await fireEvent.press(screen.getByTestId("invite-hotel-submit"));
     expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText("HIR-2026-0002 · The Desert Fort")).toBeOnTheScreen();
+    expect(screen.getByText("The Desert Fort, HIR-2026-0002")).toBeOnTheScreen();
     expect(api.created).toEqual({
       target: "new",
       proposedName: "The Desert Fort",

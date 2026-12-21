@@ -1,8 +1,8 @@
 import {
+  activityText,
   currentRequestOf,
   duplicateHintReasons,
   emailOutcomeText,
-  eventLine,
   expiryText,
   formModeNotice,
   infoRequestChaseLabel,
@@ -12,24 +12,51 @@ import {
   infoRequestStatusLabel,
   infoRequestStatusTone,
   proposedHotelText,
+  requestChip,
+  requestPlace,
   requestRowSummary,
+  sectionsText,
 } from "./info-requests.format";
 import {
   duplicateHintFixture,
   newHotelRequestFixture,
-  requestEventFixture,
   requestFullFixture,
   requestSummaryFixture,
 } from "./info-requests.test-utils";
 
 describe("a request's status", () => {
   it("reads every status in words, and gives the Hotel team's turn the needs-you chip", () => {
-    expect(infoRequestStatusLabel("in_review")).toBe("In review");
-    expect(infoRequestStatusLabel("changes_requested")).toBe("Changes requested");
+    expect(infoRequestStatusLabel("in_review")).toBe("Being read");
+    expect(infoRequestStatusLabel("changes_requested")).toBe("Changes asked");
     expect(infoRequestStatusTone("submitted")).toBe("danger");
     expect(infoRequestStatusTone("open")).toBe("warning");
     expect(infoRequestStatusTone("merged")).toBe("success");
     expect(infoRequestStatusTone("revoked")).toBe("neutral");
+  });
+
+  it("splits a form the hotel has into not started and filling it in", () => {
+    expect(requestChip({ status: "open", sectionsDone: 0 })).toEqual({
+      label: "Not started",
+      tone: "neutral",
+    });
+    expect(requestChip({ status: "open", sectionsDone: 3 })).toEqual({
+      label: "Filling it in",
+      tone: "info",
+    });
+    expect(requestChip({ status: "submitted", sectionsDone: 7 }).label).toBe("To read");
+  });
+
+  it("says how far a form is, when it last changed and where its hotel is", () => {
+    const now = new Date("2026-12-21T10:00:00.000Z");
+    const row = requestSummaryFixture({
+      sectionsDone: 4,
+      lastActivityAt: "2026-12-10T10:00:00.000Z",
+    });
+    expect(sectionsText(row)).toBe("4 of 7");
+    expect(activityText(row, now)).toBe("Changed 10 Dec");
+    expect(activityText({ ...row, isExpired: true }, now)).toBe("Link ended 24 Dec");
+    expect(requestPlace(row)).toBe("Udaipur");
+    expect(requestPlace(newHotelRequestFixture())).toBe("Jaisalmer, a new hotel");
   });
 
   it("names the catalogue hotel, or a new hotel's proposed name", () => {
@@ -39,11 +66,11 @@ describe("a request's status", () => {
 
   it("states a new hotel's proposed identity, and nothing for a catalogue hotel", () => {
     expect(proposedHotelText(newHotelRequestFixture())).toBe(
-      "The Desert Fort · Jaisalmer · https://desert-fort.example",
+      "The Desert Fort, Jaisalmer, https://desert-fort.example",
     );
     // A website only when staff gave one (D-192).
     expect(proposedHotelText(newHotelRequestFixture({ proposedWebAddress: null }))).toBe(
-      "The Desert Fort · Jaisalmer",
+      "The Desert Fort, Jaisalmer",
     );
     expect(proposedHotelText(requestSummaryFixture())).toBeNull();
   });
@@ -51,32 +78,32 @@ describe("a request's status", () => {
   it("summarises a row for a screen reader, test and expiry included", () => {
     const row = requestSummaryFixture({ isTest: true, isExpired: true });
     expect(requestRowSummary(row)).toBe(
-      "HIR-2026-0001, The Lakeside Palace, Udaipur, open, link expired, test request",
+      "HIR-2026-0001, The Lakeside Palace, Udaipur, with the hotel, its link has ended, a test",
     );
   });
 
   it("names each TW-99 chase bucket in words", () => {
-    expect(infoRequestChaseLabel("no_code")).toBe("No code requested");
-    expect(infoRequestChaseLabel("in_progress")).toBe("In progress");
-    expect(infoRequestChaseLabel("expiring_soon")).toBe("Expiring soon");
-    expect(infoRequestChaseLabel("expired")).toBe("Expired");
+    expect(infoRequestChaseLabel("no_code")).toBe("Not opened in a week");
+    expect(infoRequestChaseLabel("in_progress")).toBe("Being read");
+    expect(infoRequestChaseLabel("expiring_soon")).toBe("Link ends soon");
+    expect(infoRequestChaseLabel("expired")).toBe("Link ended");
   });
 });
 
 describe("expiryText", () => {
   it("says until when a live link works, or since when it has not", () => {
-    expect(expiryText(requestSummaryFixture())).toBe("Link valid until 24 Dec 2026");
+    expect(expiryText(requestSummaryFixture())).toBe("The link works until 24 Dec 2026");
     expect(expiryText(requestSummaryFixture({ isExpired: true }))).toBe(
-      "Link expired on 24 Dec 2026",
+      "The link ended on 24 Dec 2026",
     );
   });
 
-  it("says a revoked link was revoked, and a finished one no longer opens", () => {
+  it("says a stopped link was stopped, and a finished one no longer opens", () => {
     const revoked = requestSummaryFixture({
       status: "revoked",
       revokedAt: "2026-11-25T09:00:00.000Z",
     });
-    expect(expiryText(revoked)).toBe("Link revoked on 25 Nov 2026");
+    expect(expiryText(revoked)).toBe("The link was stopped on 25 Nov 2026");
     expect(expiryText(requestSummaryFixture({ status: "rejected" }))).toBe(
       "The link no longer opens the form",
     );
@@ -94,21 +121,23 @@ describe("currentRequestOf", () => {
 });
 
 describe("formModeNotice", () => {
-  it("says the form is off and nothing reaches a hotel", () => {
+  it("says forms are off and nothing reaches a hotel", () => {
     expect(formModeNotice("off", false)).toMatchObject({
-      title: "The hotel form is off",
+      title: "Hotel forms are off",
       kind: "warning",
     });
   });
 
-  it("says test mode emails a test request but not another", () => {
-    expect(formModeNotice("test_only", true).description).toMatch(/test request's link opens/);
+  it("says a test is emailed while forms are being tested, and another is not", () => {
+    expect(formModeNotice("test_only", true).description).toMatch(
+      /its link opens the form and can be emailed/,
+    );
     expect(formModeNotice("test_only", false).description).toMatch(/not emailed/);
   });
 
-  it("says the form is on and Email it sends the link", () => {
+  it("says forms are on and the link can be emailed", () => {
     expect(formModeNotice("on", false)).toMatchObject({ kind: "success" });
-    expect(formModeNotice("on", false).description).toMatch(/Email it sends/);
+    expect(formModeNotice("on", false).description).toMatch(/we can email it for you/);
   });
 });
 
@@ -117,127 +146,18 @@ describe("emailOutcomeText", () => {
     expect(emailOutcomeText("queued", requestFullFixture())).toBe(
       "Emailed to sales@lakeside.example.",
     );
-    expect(emailOutcomeText("queued", requestSummaryFixture())).toBe("Emailed to the recipient.");
-    expect(emailOutcomeText("mode_off", requestFullFixture())).toMatch(/form is off/);
-    expect(emailOutcomeText("mode_test_only", requestFullFixture())).toMatch(/test mode/);
-    expect(emailOutcomeText("failed", requestFullFixture())).toMatch(/could not be queued/);
+    expect(emailOutcomeText("queued", requestSummaryFixture())).toBe("Emailed to the hotel.");
+    expect(emailOutcomeText("mode_off", requestFullFixture())).toMatch(/forms are off/);
+    expect(emailOutcomeText("mode_test_only", requestFullFixture())).toMatch(/only test forms/);
+    expect(emailOutcomeText("failed", requestFullFixture())).toMatch(/did not go/);
     expect(emailOutcomeText("not_requested", requestFullFixture())).toBe("Not emailed.");
   });
 });
 
-describe("eventLine", () => {
-  it("says what happened, when, and who did it", () => {
-    expect(eventLine(requestEventFixture())).toMatch(
-      /^Request created · 24 Nov 2026, \d\d:\d\d · Staff$/,
-    );
-  });
-
-  it("reads each event's detail: the fields edited, the new expiry, the channel, the cause", () => {
-    const at = { occurredAt: "2026-11-25T09:00:00.000Z" };
-    expect(
-      eventLine(
-        requestEventFixture({
-          ...at,
-          eventType: "updated",
-          detail: { fields: ["displayLabel", "recipientEmail"] },
-        }),
-      ),
-    ).toMatch(/^Edited the label and recipient email · /);
-    expect(
-      eventLine(
-        requestEventFixture({
-          ...at,
-          eventType: "expiry_extended",
-          detail: { from: "x", to: "2027-01-23T10:00:00.000Z" },
-        }),
-      ),
-    ).toMatch(/^Extended to 23 Jan 2027 · /);
-    expect(
-      eventLine(
-        requestEventFixture({
-          ...at,
-          eventType: "share_recorded",
-          detail: { channel: "whatsapp" },
-        }),
-      ),
-    ).toMatch(/^Shared on WhatsApp · /);
-    expect(
-      eventLine(
-        requestEventFixture({ ...at, eventType: "link_reissued", detail: { generation: 2 } }),
-      ),
-    ).toMatch(/^New link issued \(link 2\) · /);
-    expect(
-      eventLine(
-        requestEventFixture({
-          ...at,
-          eventType: "revoked",
-          actorKind: "system",
-          actorUserId: null,
-          detail: { fromStatus: "open", cause: "hotel_deleted" },
-        }),
-      ),
-    ).toMatch(/^Revoked: the hotel was deleted · .* · System$/);
-  });
-
-  it("reads a hotel person's events (D-189 §6) without naming anyone", () => {
-    const person = { occurredAt: "2026-11-25T09:00:00.000Z", actorKind: "hotel_person" as const };
-    const line = (event: Parameters<typeof requestEventFixture>[0]) =>
-      eventLine(requestEventFixture({ ...person, actorUserId: null, ...event }));
-    expect(line({ eventType: "code_requested", detail: { delivery: "screen" } })).toMatch(
-      /^Code requested \(shown on screen\) · .* · The hotel$/,
-    );
-    expect(line({ eventType: "code_requested", detail: { delivery: "sms" } })).toMatch(
-      /^Code requested \(sent by SMS\) · /,
-    );
-    expect(line({ eventType: "person_verified", detail: { returning: false } })).toMatch(
-      /^A new person joined · .* · The hotel$/,
-    );
-    expect(line({ eventType: "person_verified", detail: { returning: true } })).toMatch(
-      /^A person signed in again · /,
-    );
-    expect(
-      line({ eventType: "person_updated", detail: { fields: ["fullName", "designation"] } }),
-    ).toMatch(/^A person changed their name and designation · /);
-  });
-
-  it("reads the form's own events (D-190 §1): a submit, a correction, a withdrawal, a removal", () => {
-    const person = { occurredAt: "2026-11-26T09:00:00.000Z", actorKind: "hotel_person" as const };
-    const line = (event: Parameters<typeof requestEventFixture>[0]) =>
-      eventLine(requestEventFixture({ ...person, actorUserId: null, ...event }));
-    expect(line({ eventType: "submitted", detail: { revision: 2 } })).toMatch(
-      /^Submitted \(revision 2\) · .* · The hotel$/,
-    );
-    expect(line({ eventType: "submitted", detail: null })).toMatch(/^Submitted · /);
-    expect(line({ eventType: "correction_requested", detail: { correctionId: "c1" } })).toMatch(
-      /^A correction was requested · /,
-    );
-    expect(
-      line({ eventType: "consent_withdrawn", detail: { kind: "display_authorisation" } }),
-    ).toMatch(/^A person withdrew the display authorisation \(7\.5\) · /);
-    expect(line({ eventType: "consent_withdrawn", detail: { kind: "all" } })).toMatch(
-      /^A person withdrew all their consents · /,
-    );
-    expect(
-      line({
-        eventType: "consent_withdrawn",
-        detail: { kind: "display_authorisation", photosFlagged: 2 },
-      }),
-    ).toMatch(
-      /^A person withdrew the display authorisation \(7\.5\); 2 photos taken out of client view, to set to Internal only · /,
-    );
-    expect(
-      line({ eventType: "consent_withdrawn", detail: { kind: "all", photosFlagged: 1 } }),
-    ).toMatch(/^A person withdrew all their consents; 1 photo taken out of client view/);
-    expect(line({ eventType: "removal_requested", detail: null })).toMatch(
-      /^A person asked for their details to be removed · /,
-    );
-  });
-});
-
 describe("duplicateHintReasons", () => {
-  it("says why a hotel is a hint, a shared host as weak, and a deleted hotel as deleted", () => {
+  it("says why a hotel is a hint, a shared host as weak, and a removed hotel as removed", () => {
     expect(duplicateHintReasons(duplicateHintFixture({ reasons: ["name", "web_address"] }))).toBe(
-      "Same name · Same web address",
+      "Same name, Same web address",
     );
     expect(
       duplicateHintReasons(duplicateHintFixture({ reasons: ["website_host"], sharedHost: true })),
@@ -246,14 +166,14 @@ describe("duplicateHintReasons", () => {
       duplicateHintReasons(
         duplicateHintFixture({ reasons: ["name_variant"], deletedAt: "2026-11-01T10:00:00.000Z" }),
       ),
-    ).toBe("Same as one of its other names · Deleted 1 Nov 2026");
+    ).toBe("Same as one of its other names, Removed 1 Nov 2026");
   });
 });
 
 describe("the submitter's 7.5 on the review's chip", () => {
   it("reads a withdrawn Yes as withdrawn, as a warning", () => {
-    expect(infoRequestPhotoPermissionLabel("withdrawn")).toBe("Photos: permission withdrawn");
+    expect(infoRequestPhotoPermissionLabel("withdrawn")).toBe("Photo permission taken back");
     expect(infoRequestPhotoPermissionTone("withdrawn")).toBe("warning");
-    expect(infoRequestPhotoPermissionLabel("yes")).toBe("Photos: permission given");
+    expect(infoRequestPhotoPermissionLabel("yes")).toBe("We may show their photos");
   });
 });

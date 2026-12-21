@@ -56,10 +56,11 @@ describe("HotelImportScreen while a request is under way", () => {
     await fireEvent.press(screen.getByTestId("hotel-import-validate"));
     expect(screen.getByTestId("hotel-import-kind-rooms")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("hotel-import-kind-rooms"));
-    expect(screen.getByText("Hotels CSV columns")).toBeOnTheScreen();
+    expect(screen.getByText("Import hotels")).toBeOnTheScreen();
     held.answer();
-    expect(await screen.findByText("2 hotels to add or update")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-import-kind-rooms")).toBeEnabled();
-    expect(screen.getByText("Hotels CSV columns")).toBeOnTheScreen();
+    expect(await screen.findByText("Two hotels ready")).toBeOnTheScreen();
+    expect(screen.getByText("Import hotels")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("hotel-import-change"));
+    expect(await screen.findByTestId("hotel-import-kind-rooms")).toBeEnabled();
   });
 });

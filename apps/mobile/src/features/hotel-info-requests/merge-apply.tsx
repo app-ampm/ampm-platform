@@ -21,7 +21,10 @@ import {
   useToast,
 } from "@ampm/ui";
 
+import { Panel } from "@/components/panel";
+
 import { refusalOf } from "./info-request.refusal";
+import { blockerTexts } from "./merge-blockers.format";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 import { withNewHotel, withOverride, withVerify } from "./merge-review.model";
 
@@ -39,13 +42,13 @@ export interface MergeApplyProps {
   readonly onStale: () => void;
 }
 
-/** What still blocks Apply, then what deserves a second look; each note as the planner wrote it. */
+/** What still blocks Apply, then what deserves a second look; the warnings as the planner wrote them. */
 function MergeNotes({ preview }: { readonly preview: HotelMergePreview }) {
   return (
     <Stack gap={3}>
       {preview.blockers.length > 0 ? (
         <Callout kind="warning" title={COPY.blockersTitle} testID="merge-blockers">
-          {[...new Set(preview.blockers.map((note) => note.message))].join("\n")}
+          {blockerTexts(preview.blockers).join("\n")}
         </Callout>
       ) : null}
       {preview.warnings.length > 0 ? (
@@ -213,7 +216,7 @@ export function MergeApply(props: MergeApplyProps) {
   const { preview, saving, onDraft } = props;
   const needsReason = preview.photoPermission !== "yes" && preview.hotelStatus === "active";
   return (
-    <Stack gap={4} testID="merge-apply-panel">
+    <Panel title={COPY.finishTitle} testID="merge-apply-panel">
       <MergeNotes preview={preview} />
       <VerifyGroups {...props} />
       {needsReason ? (
@@ -229,6 +232,6 @@ export function MergeApply(props: MergeApplyProps) {
       ) : null}
       {preview.hotelId === null ? <NewHotelFields {...props} /> : null}
       <ApplyButton {...props} />
-    </Stack>
+    </Panel>
   );
 }

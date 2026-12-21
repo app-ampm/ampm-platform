@@ -47,8 +47,8 @@ function TypeField({
 function KeptTypeNote({ type }: { readonly type: HotelDocumentType }) {
   return (
     <Stack gap={1} testID="document-upload-kept-type">
-      <Text variant="eyebrow" tone="muted">
-        Type
+      <Text variant="label" tone="muted">
+        What it is
       </Text>
       <Text variant="body">{documentTypeLabel(type)}</Text>
       <Text variant="bodySmall" tone="muted">
@@ -70,7 +70,7 @@ function FileField({
 }) {
   return (
     <Stack gap={2}>
-      <Text variant="eyebrow" tone="muted">
+      <Text variant="label" tone="muted">
         File
       </Text>
       <Row gap={3} align="center" justify="between">
@@ -81,17 +81,17 @@ function FileField({
           className="flex-1"
           testID="document-upload-filename"
         >
-          {file ? `${file.name} · ${documentSizeText(file.sizeBytes)}` : "No file chosen"}
+          {file ? `${file.name}, ${documentSizeText(file.sizeBytes)}` : "No file chosen"}
         </Text>
         <Button
           variant="secondary"
           size="sm"
           icon="paperclip"
-          accessibilityLabel={file ? "Change the chosen file" : "Select a file to upload"}
+          accessibilityLabel={file ? "Change the chosen file" : "Choose a file"}
           onPress={onChoose}
           testID="document-upload-choose"
         >
-          {file ? "Change" : "Select file"}
+          {file ? "Change" : "Choose a file"}
         </Button>
       </Row>
       {errorText ? <FieldAlert text={errorText} testID="document-upload-error" /> : null}
@@ -128,7 +128,7 @@ export function DocumentUploadSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={replacing ? `Replace ${replacing.title}` : "Upload document"}
+      title={replacing ? `Replace ${replacing.title}` : "Upload a file"}
       size="full"
       testID="document-upload"
       footer={
@@ -138,7 +138,7 @@ export function DocumentUploadSheet({
           onPress={form.submit}
           testID="document-upload-submit"
         >
-          {replacing ? "Upload new version" : "Upload document"}
+          {replacing ? "Upload the new version" : "Upload"}
         </Button>
       }
     >

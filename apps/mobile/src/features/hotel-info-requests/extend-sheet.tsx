@@ -28,11 +28,11 @@ function useExtend(open: boolean, request: HotelInfoRequestFullView, onClose: ()
   }, [open]);
   const preview = extendPreview(request, days, new Date());
   const onSuccess = (updated: { readonly expiresAt: string }): void => {
-    toast.show({ title: `Link extended to ${formatDay(updated.expiresAt)}`, tone: "success" });
+    toast.show({ title: `The link works until ${formatDay(updated.expiresAt)}`, tone: "success" });
     onClose();
   };
   const onError = (error: unknown): void => {
-    const { message } = refusalOf(error, "Could not extend the link");
+    const { message } = refusalOf(error, "Could not give more time");
     setRefused(message);
     toast.show({ title: message, tone: "danger" });
   };
@@ -66,21 +66,21 @@ export function ExtendSheet({ open, request, onClose }: ExtendSheetProps) {
     <Sheet
       open={open}
       onClose={onClose}
-      title={`Extend ${request.reference}'s link`}
+      title="Give the hotel more time"
       footer={
         <Button fullWidth loading={state.pending} onPress={state.submit} testID="extend-submit">
-          Extend link
+          Give more time
         </Button>
       }
       testID="extend"
     >
       <Stack gap={4}>
         <Text variant="bodySmall" tone="body">
-          The link now runs to {formatDay(request.expiresAt)}
-          {limit ? `; it can run to ${limit} at the latest.` : "."}
+          The link works until {formatDay(request.expiresAt)}
+          {limit ? `, and can run to ${limit} at the latest.` : "."}
         </Text>
         <Input
-          label="Days to add"
+          label="How many more days"
           value={state.days}
           onChangeText={state.change}
           keyboardType="number-pad"
@@ -90,7 +90,7 @@ export function ExtendSheet({ open, request, onClose }: ExtendSheetProps) {
         />
         {state.preview.expiresAt ? (
           <Text variant="bodySmall" testID="extend-preview">
-            New expiry: {formatDay(state.preview.expiresAt)}
+            It will work until {formatDay(state.preview.expiresAt)}
           </Text>
         ) : null}
       </Stack>

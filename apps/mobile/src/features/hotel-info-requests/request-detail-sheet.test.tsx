@@ -85,7 +85,7 @@ describe("RequestDetailSheet", () => {
     );
     expect(reads.count).toBeGreaterThan(1);
     expect(screen.getByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText("Shown only now")).toBeOnTheScreen();
+    expect(screen.getByText("You see this link only now")).toBeOnTheScreen();
   });
 
   it("says why the request did not load when there is none to show", async () => {

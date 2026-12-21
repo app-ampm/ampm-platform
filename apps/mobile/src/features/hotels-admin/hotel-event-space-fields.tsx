@@ -14,7 +14,7 @@ export function HotelEventSpaceFields(props: ProfileFieldsProps) {
   return (
     <ProfileSection
       title="Event space"
-      description="All the function space together. Give the sq ft and the m² is worked out from it; with no sq ft, type the m² the hotel states."
+      description="All the function space together. Give the sq ft and the m² is worked out from it, or type the m² the hotel states."
       testID="hotel-event-space"
     >
       <AreaFields

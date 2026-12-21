@@ -51,11 +51,11 @@ function useRateItemForm(
   const pending = create.isPending || update.isPending;
   const onError = (error: unknown): void =>
     void toast.show({
-      title: isAppError(error) ? error.message : "Could not save the rate item",
+      title: isAppError(error) ? error.message : "Could not save the line",
       tone: "danger",
     });
   const onSuccess = (): void => {
-    toast.show({ title: item ? "Rate item updated" : "Rate item added", tone: "success" });
+    toast.show({ title: item ? "Line updated" : "Line added", tone: "success" });
     onClose();
   };
   const patch: Patch = (next) => setDraft((prev) => ({ ...prev, ...next }));
@@ -119,7 +119,7 @@ function AmountFields({ draft, patch, errors }: AmountFieldsProps) {
     <>
       <AmountInputs draft={draft} patch={patch} errors={errors} />
       <MediaOptionPicker
-        label="Unit"
+        label="Charged"
         value={draft.unit}
         options={RATE_UNITS}
         optionLabel={rateUnitLabel}
@@ -127,7 +127,7 @@ function AmountFields({ draft, patch, errors }: AmountFieldsProps) {
         testID="rate-item-unit"
       />
       <Input
-        label="Minimum quantity"
+        label="At least how many"
         value={draft.minQuantity}
         onChangeText={(minQuantity) => patch({ minQuantity })}
         keyboardType="number-pad"
@@ -166,18 +166,18 @@ export function RateItemEditSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title={item ? "Edit rate item" : "New rate item"}
+      title={item ? "Edit the line" : "Add a line"}
       size="full"
       testID="rate-item-edit"
       footer={
         <Button fullWidth loading={pending} onPress={submit} testID="rate-item-edit-submit">
-          {item ? "Save changes" : "Add rate item"}
+          {item ? "Save" : "Add line"}
         </Button>
       }
     >
       <Stack gap={4}>
         <MediaOptionPicker
-          label="Type"
+          label="What is it for?"
           value={draft.itemType}
           options={RATE_ITEM_TYPES}
           optionLabel={rateItemTypeLabel}
@@ -186,21 +186,23 @@ export function RateItemEditSheet({
         />
         <AmountFields draft={draft} patch={patch} errors={errors} />
         <Toggle
-          label="Indicative (a guide price, not a firm quote)"
+          label="A guide price"
+          description="Not a firm quote: clients read it as indicative"
           value={draft.isIndicative}
           onValueChange={(isIndicative) => patch({ isIndicative })}
           testID="rate-item-indicative"
         />
         <Input
-          label="Inclusions"
+          label="What it includes"
           value={draft.inclusionsText}
           onChangeText={(inclusionsText) => patch({ inclusionsText })}
           multiline
-          helpText="What the rate covers (optional)"
+          helpText="Optional, for example breakfast and taxes"
           testID="rate-item-inclusions"
         />
         <Toggle
-          label="Shown to clients"
+          label="Clients can see it"
+          description="Off, the line stays with the team"
           value={draft.clientVisible}
           onValueChange={(clientVisible) => patch({ clientVisible })}
           testID="rate-item-client-visible"

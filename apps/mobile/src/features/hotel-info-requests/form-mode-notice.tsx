@@ -25,11 +25,11 @@ export function FormModeNotice({ mode, isTest }: FormModeNoticeProps) {
     return (
       <Callout
         kind="info"
-        title="Could not read the hotel form's mode"
+        title="Could not tell whether hotel forms are on"
         action={{ label: "Try again", onPress: () => void mode.refetch() }}
         testID="form-mode-unknown"
       >
-        You can still make the request: the answer says whether its link was emailed.
+        You can still make the form. The answer says whether its link was emailed.
       </Callout>
     );
   }

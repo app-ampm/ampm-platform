@@ -13,9 +13,9 @@ function LiveRequestRow({ request }: { readonly request: HotelDuplicateLiveReque
   ].filter(Boolean);
   return (
     <Stack gap={1} testID={`duplicate-live-request-${request.requestId}`}>
-      <Text variant="body">{`${request.reference} · ${request.proposedName}`}</Text>
+      <Text variant="body">{`${request.proposedName}, ${request.reference}`}</Text>
       <Text variant="bodySmall" tone="muted">
-        {facts.join(" · ")}
+        {facts.join(", ")}
       </Text>
     </Stack>
   );

@@ -74,11 +74,11 @@ function InviteHotelForm({ sheet, canMakeTests, onOpenHotel, onAddDestination }:
   const fields = { draft: sheet.draft, patch: sheet.patch, errors: sheet.errors };
   return (
     <CreateSheetForm
-      intro="A request for a hotel the catalogue does not hold yet. Check the hotels it may already be before you send it."
+      intro="For a hotel that is not in our list yet. One that is gets its form from its own page."
       refusal={sheet.refusal?.message}
     >
       <Stack gap={3}>
-        <Text variant="eyebrow" tone="muted" accessibilityRole="header">
+        <Text variant="subheading" accessibilityRole="header">
           The hotel
         </Text>
         <ProposedHotelFields {...fields} onAddDestination={onAddDestination} />
@@ -107,7 +107,7 @@ export interface InviteHotelSheetProps {
 }
 
 /**
- * Invite a new hotel (D-188 §7; plan §8): a request for a hotel the catalogue does not hold yet, from the
+ * Send a form to a new hotel (D-188 §7; plan §8): a request for a hotel the catalogue does not hold yet, from the
  * hotels list (`hotels.info_requests.create`). It takes the proposed name and destination, and the hotel
  * website when staff know it (D-192), shows the catalogue hotels it may already be as they are typed and
  * any live invite of the same name in that destination, then the fields Send request takes (the
@@ -135,7 +135,7 @@ export function InviteHotelSheet({
     <Sheet
       open={open}
       onClose={sheet.close}
-      title={sheet.issued ? "Request created" : "Invite a new hotel"}
+      title={sheet.issued ? "The form is ready" : "Send a form"}
       size="full"
       footer={<CreateSheetFooter sheet={sheet} testID="invite-hotel" />}
       testID="invite-hotel"

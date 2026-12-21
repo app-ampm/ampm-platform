@@ -39,7 +39,7 @@ function menuActions() {
     open: offered("Open Banquet menu"),
     replace: offered("Replace Banquet menu"),
     remove: offered("Delete Banquet menu"),
-    startCard: offered("Start draft F&B card from Banquet menu"),
+    startCard: offered("Start the rates from Banquet menu"),
     upload: screen.queryByTestId("documents-upload") !== null,
   };
 }
@@ -100,7 +100,7 @@ describe("HotelDocumentsScreen: each action needs its grant (D-164)", () => {
     });
   });
 
-  it("offers the draft F&B card only with the rate-card create grant", async () => {
+  it("offers to start its rates only with the rate-card create grant", async () => {
     const capabilities = [
       "hotels.hotel_documents.read:all",
       "hotels.rate_cards_rate_items.create:all",
@@ -116,7 +116,7 @@ describe("HotelDocumentsScreen: each action needs its grant (D-164)", () => {
   });
 });
 
-describe("HotelDocumentsScreen: a draft F&B card from a menu", () => {
+describe("HotelDocumentsScreen: a season started from a menu", () => {
   it("is offered on food and beverage menus, never on a fact sheet", async () => {
     const barList = hotelDocumentFixture({
       id: "018f0000-0000-7000-8000-0000000c1499",
@@ -125,27 +125,23 @@ describe("HotelDocumentsScreen: a draft F&B card from a menu", () => {
       versions: [],
     });
     await renderAs({ documents: [factSheetFixture(), barList], roles: ["HT"] });
-    expect(
-      screen.getByRole("button", { name: "Start draft F&B card from Bar list" }),
-    ).toBeOnTheScreen();
-    expect(
-      screen.queryByRole("button", { name: /Start draft F&B card from Fact sheet/ }),
-    ).toBeNull();
+    expect(screen.getByRole("button", { name: "Start the rates from Bar list" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Start the rates from Fact sheet/ })).toBeNull();
   });
 
-  it("opens the rate-card sheet prefilled, creates a draft card and shows where it is", async () => {
+  it("opens the season sheet prefilled, saves it unchecked and shows where it is", async () => {
     const sent: SentRequest[] = [];
     const source = `Food menu v2 (document ${DOCUMENT_ID})`;
     const client = await renderAs({ documents: [hotelDocumentFixture()], roles: ["HT"], sent });
     await fireEvent.press(
-      screen.getByRole("button", { name: "Start draft F&B card from Banquet menu" }),
+      screen.getByRole("button", { name: "Start the rates from Banquet menu" }),
     );
-    expect(await screen.findByText("New rate card")).toBeOnTheScreen();
-    expect(screen.getByTestId("rate-card-name")).toHaveDisplayValue("F&B · Banquet menu");
+    expect(await screen.findByText("New season")).toBeOnTheScreen();
+    expect(screen.getByTestId("rate-card-name")).toHaveDisplayValue("Food and drink, Banquet menu");
     // The source is staff-only: it sits in the sheet's internal panel, naming the document and version.
     expect(screen.getByTestId("rate-card-source")).toHaveDisplayValue(source);
     await fireEvent.press(screen.getByTestId("rate-card-edit-submit"));
-    expect(await screen.findByText("Draft F&B card started")).toBeOnTheScreen();
+    expect(await screen.findByText("Its season is started")).toBeOnTheScreen();
     expect(sent).toEqual([
       {
         method: "POST",
@@ -153,7 +149,7 @@ describe("HotelDocumentsScreen: a draft F&B card from a menu", () => {
         query: "",
         contentType: "application/json",
         json: {
-          name: "F&B · Banquet menu",
+          name: "Food and drink, Banquet menu",
           validFrom: null,
           validTo: null,
           currency: "INR",
@@ -162,10 +158,8 @@ describe("HotelDocumentsScreen: a draft F&B card from a menu", () => {
         },
       },
     ]);
-    expect(
-      screen.getByText(/F&B · Banquet menu is a draft on the Rate cards tab/),
-    ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Open rate cards" }));
+    expect(screen.getByText(/Food and drink, Banquet menu is on the Rates tab/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Open the rates" }));
     expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: "/hotels-admin/[hotelId]/rates",
       params: { hotelId: HOTEL_ID },

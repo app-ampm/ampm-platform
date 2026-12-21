@@ -44,11 +44,11 @@ function useRecordShare(requestId: string, onRecorded: (() => void) | undefined)
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<string | undefined>(undefined);
   const onSuccess = (): void => {
-    toast.show({ title: "Share recorded", tone: "success" });
+    toast.show({ title: "Noted", tone: "success" });
     onRecorded?.();
   };
   const onError = (error: unknown): void => {
-    const { message } = refusalOf(error, "Could not record the share");
+    const { message } = refusalOf(error, "Could not save the note");
     setRefused(message);
     toast.show({ title: message, tone: "danger" });
   };
@@ -74,18 +74,18 @@ function ShareFields({
   return (
     <>
       <MediaOptionPicker
-        label="How it was shared"
+        label="How you sent it"
         value={form.channel}
         options={hotelInfoRequestShareChannel.options}
         optionLabel={shareChannelLabel}
         onChange={form.setChannel}
         required
-        errorText={form.tried && form.channel === null ? "Choose how it was shared" : undefined}
+        errorText={form.tried && form.channel === null ? "Choose how you sent it" : undefined}
         testID={id("channel")}
       />
       <Input
-        label="Note for AMPM"
-        helpText="Optional: who it went to, for example. Never paste the link here."
+        label="A note for the team"
+        helpText="Who it went to, for example. Never paste the link here."
         value={form.note}
         onChangeText={form.setNote}
         errorText={form.tried ? noteError(form.note) : undefined}
@@ -109,7 +109,7 @@ export function RecordShareForm({ requestId, onRecorded, testID }: RecordShareFo
     return (
       <Row gap={2} align="center" testID={id("done")}>
         <Icon name="check-circle" tone="primary" size="sm" />
-        <Text variant="bodySmall">Share recorded.</Text>
+        <Text variant="bodySmall">Noted.</Text>
       </Row>
     );
   }
@@ -123,7 +123,7 @@ export function RecordShareForm({ requestId, onRecorded, testID }: RecordShareFo
         onPress={form.submit}
         testID={id("submit")}
       >
-        Record share
+        Save the note
       </Button>
       {form.refused ? <FieldAlert text={form.refused} testID={id("refused")} /> : null}
     </Stack>

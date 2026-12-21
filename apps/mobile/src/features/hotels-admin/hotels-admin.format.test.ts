@@ -16,7 +16,6 @@ import {
   rateUnitLabel,
   triStateLabel,
   verificationSourceLabel,
-  yesNo,
 } from "./hotels-admin.format";
 import {
   hotelStaffViewFixture,
@@ -59,8 +58,8 @@ describe("hotels-admin.format", () => {
   });
 
   it("labels and tones rate cards, items, units and verification sources", () => {
-    expect(rateCardStatusLabel("verified")).toBe("Verified");
-    expect(rateCardStatusTone("stale")).toBe("warning");
+    expect(rateCardStatusLabel("verified")).toBe("Checked");
+    expect(rateCardStatusTone("stale")).toBe("neutral");
     expect(rateCardStatusTone("verified")).toBe("success");
     expect(rateItemTypeLabel("per_plate_veg")).toBe("Per plate (veg)");
     expect(rateUnitLabel("per_night")).toBe("per night");
@@ -86,39 +85,38 @@ describe("hotels-admin.format", () => {
 
     it("names the room category or venue an item prices after its type, shown and spoken", () => {
       expect(rateItemName(rateItemViewFixture({ roomCategoryId: ROOM_ID }), places)).toEqual({
-        title: "Room rate · Lake View Suite",
+        type: "Room rate",
+        place: "Lake View Suite",
         spoken: "Room rate for Lake View Suite",
       });
       const rental = rateItemViewFixture({ itemType: "venue_rental", venueId: VENUE_ID });
       expect(rateItemName(rental, places)).toEqual({
-        title: "Venue rental · Grand Ballroom",
+        type: "Venue rental",
+        place: "Grand Ballroom",
         spoken: "Venue rental for Grand Ballroom",
       });
     });
 
     it("says a removed room or venue when the link names none of the hotel's live ones", () => {
       expect(rateItemName(rateItemViewFixture({ roomCategoryId: GONE_ID }), places)).toEqual({
-        title: "Room rate · a removed room",
+        type: "Room rate",
+        place: "a removed room",
         spoken: "Room rate for a removed room",
       });
       const rental = rateItemViewFixture({ itemType: "venue_rental", venueId: GONE_ID });
-      expect(rateItemName(rental, places).title).toBe("Venue rental · a removed venue");
+      expect(rateItemName(rental, places).place).toBe("a removed venue");
     });
 
     it("is the type alone for an item for neither, and while the hotel is not loaded", () => {
       expect(rateItemName(rateItemViewFixture(), places)).toEqual({
-        title: "Room rate",
+        type: "Room rate",
+        place: null,
         spoken: "Room rate",
       });
-      expect(rateItemName(rateItemViewFixture({ roomCategoryId: ROOM_ID }), undefined).title).toBe(
+      expect(rateItemName(rateItemViewFixture({ roomCategoryId: ROOM_ID }), undefined).spoken).toBe(
         "Room rate",
       );
     });
-  });
-
-  it("reads a flag as a word", () => {
-    expect(yesNo(true)).toBe("Yes");
-    expect(yesNo(false)).toBe("No");
   });
 
   describe("latestVerification", () => {

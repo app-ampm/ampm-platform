@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { View } from "react-native";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useHotelInfoRequest, useHotelInfoRequestHistory } from "@ampm/api-client";
@@ -8,37 +9,14 @@ import {
   type HotelInfoRequestSummaryView,
   type HotelStaffDetail,
 } from "@ampm/core";
-import { Button, Card, QueryErrorState, Row, Skeleton, Stack, Text, useLayoutAt } from "@ampm/ui";
+import { Button, QueryErrorState, Skeleton, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { currentRequestOf } from "./info-requests.format";
 import { RequestCard } from "./request-card";
 import { SendRequestSheet } from "./send-request-sheet";
 import { useInfoRequestPermissions } from "./use-info-request-permissions";
-
-/**
- * The panel's title, and Send request where it may be sent (no live request, the create key). In the
- * side column from 1024 the title steps down beside its action, as the contacts' does; stacked under the
- * venues it is a section heading like theirs.
- */
-function PanelHeading({ onSend }: { readonly onSend: (() => void) | undefined }) {
-  const isDesktop = useLayoutAt("lg");
-  return (
-    <Row justify="between" align="center" gap={3}>
-      <Text
-        variant={isDesktop ? "subheading" : "heading"}
-        accessibilityRole="header"
-        className="shrink"
-      >
-        Information request
-      </Text>
-      {onSend ? (
-        <Button variant="secondary" size="sm" icon="send" onPress={onSend} testID="request-send">
-          Send request
-        </Button>
-      ) : null}
-    </Row>
-  );
-}
 
 interface BodyProps {
   readonly history: ReturnType<typeof useHotelInfoRequestHistory>;
@@ -55,16 +33,16 @@ function PanelBody({ history, current, detail, canUpdate }: BodyProps) {
   }
   if (!current) {
     return (
-      <Text variant="bodySmall" tone="muted" testID="request-panel-empty">
-        No information request yet. Send one to have the hotel fill in its details on the form.
+      <Text tone="muted" className="text-md" testID="request-panel-empty">
+        No form sent yet. Send one, and the hotel fills in its own details.
       </Text>
     );
   }
   // The history's summary stands in while the request's own model loads.
   return (
-    <Card padding="sm" testID="request-panel-card">
+    <View testID="request-panel-card">
       <RequestCard request={detail.data ?? current} canUpdate={canUpdate} />
-    </Card>
+    </View>
   );
 }
 
@@ -77,7 +55,7 @@ export interface HotelRequestPanelProps {
 /**
  * The hotel record's request panel (D-188 §7; plan §8): the hotel's live information request, else its
  * latest, with its reference, status, expiry, recipient, link and latest events, and the actions a
- * holder of the update key may take (D-164 grants). With no live request, Send request opens the sheet
+ * holder of the update key may take (D-164 grants). With no live request, Send a form opens the sheet
  * for a role that may create one. A reader of the summary (SM, PM) sees no recipient, no events and no
  * action; a role that may not read requests sees no panel.
  *
@@ -94,12 +72,27 @@ export function HotelRequestPanel({ hotelId, hotel }: HotelRequestPanelProps) {
   const canSend =
     canCreate && !hasLive && !history.isPending && !history.isError && hotel !== undefined;
   return (
-    <Stack gap={2} testID="request-panel">
-      <PanelHeading onSend={canSend ? () => setSending(true) : undefined} />
+    <Panel
+      title="Hotel form"
+      trailing={
+        canSend ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="send"
+            onPress={() => setSending(true)}
+            testID="request-send"
+          >
+            Send a form
+          </Button>
+        ) : undefined
+      }
+      testID="request-panel"
+    >
       <PanelBody history={history} current={current} detail={detail} canUpdate={canUpdate} />
       {hotel && canCreate ? (
         <SendRequestSheet open={sending} hotel={hotel} onClose={() => setSending(false)} />
       ) : null}
-    </Stack>
+    </Panel>
   );
 }

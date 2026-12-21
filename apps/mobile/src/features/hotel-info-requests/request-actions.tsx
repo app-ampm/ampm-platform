@@ -52,13 +52,13 @@ const BUTTONS: readonly {
   readonly label: string;
   readonly icon: IconName;
 }[] = [
-  { action: "reissue", label: "Reissue link", icon: "refresh" },
-  { action: "extend", label: "Extend", icon: "calendar" },
-  { action: "share", label: "Record share", icon: "share" },
+  { action: "reissue", label: "New link", icon: "refresh" },
+  { action: "extend", label: "More time", icon: "calendar" },
+  { action: "share", label: "Note how it went", icon: "share" },
   { action: "edit", label: "Edit", icon: "edit" },
 ];
 
-/** The buttons the request's state allows; Revoke in the gold outline, never red. */
+/** The buttons the form's state allows; Stop it steps back to an outline, never red. */
 function ActionButtons({
   request,
   allowed,
@@ -91,7 +91,7 @@ function ActionButtons({
           onPress={() => onOpen("revoke")}
           testID="request-revoke"
         >
-          Revoke
+          Stop it
         </Button>
       ) : null}
     </Row>
@@ -107,7 +107,7 @@ export interface RequestActionsProps {
  * A live request's actions (D-188 §7), for a holder of the update key: Remind (Slice 14: while the hotel
  * is filling in the form, its link stands and AMPM entered a recipient), Reissue (while the link has not
  * expired), Extend (while the policy leaves room for a day more), Record share, Edit and, for an open or
- * changes-requested request, Revoke in the gold outline. Each opens its sheet; the sheets stay mounted
+ * changes-requested request, Stop it. Each opens its sheet; the sheets stay mounted
  * so a refresh of the request never cuts one off mid-step.
  *
  *   {canUpdate && "events" in request ? <RequestActions request={request} /> : null}
@@ -120,12 +120,7 @@ export function RequestActions({ request }: RequestActionsProps) {
       <ActionButtons request={request} allowed={requestActionsFor(request)} onOpen={setAction} />
       <ReissueSheet open={action === "reissue"} request={request} onClose={close} />
       <ExtendSheet open={action === "extend"} request={request} onClose={close} />
-      <RecordShareSheet
-        open={action === "share"}
-        requestId={request.id}
-        reference={request.reference}
-        onClose={close}
-      />
+      <RecordShareSheet open={action === "share"} requestId={request.id} onClose={close} />
       <EditRequestSheet open={action === "edit"} request={request} onClose={close} />
       <RevokeRequestConfirm open={action === "revoke"} request={request} onClose={close} />
     </>

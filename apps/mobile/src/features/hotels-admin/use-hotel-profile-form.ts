@@ -65,7 +65,7 @@ function useSaveOutcome(isEdit: boolean, onClose: () => void, refused: RefusedFi
   const toast = useToast();
   return {
     onSuccess: (): void => {
-      toast.show({ title: isEdit ? "Hotel updated" : "Hotel added", tone: "success" });
+      toast.show({ title: isEdit ? "Hotel saved" : "Hotel added", tone: "success" });
       onClose();
     },
     onError: (error: unknown): void => {

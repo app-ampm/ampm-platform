@@ -1,20 +1,18 @@
 import { hotelRoomUnitType, hotelVenueSetting, hotelVenueType } from "@ampm/core";
 
-import {
-  hotelContactViewFixture,
-  roomCategoryViewFixture,
-  venueViewFixture,
-} from "./hotels-admin.test-utils";
+import { roomCategoryViewFixture, venueViewFixture } from "./hotels-admin.test-utils";
 import {
   CAPACITY_LABEL,
-  contactSummary,
-  roomSummary,
+  countHeading,
+  roomCountText,
+  roomDetail,
   UNIT_TYPE_CHOICES,
   unitTypeLabel,
   VENUE_SETTINGS,
   VENUE_TYPES,
+  venueDetail,
   venueSettingLabel,
-  venueSummary,
+  venueSize,
   venueTypeLabel,
 } from "./subresources.format";
 
@@ -69,9 +67,10 @@ describe("subresources.format", () => {
     });
   });
 
-  describe("roomSummary", () => {
-    it("joins the count, occupancy and size that are set, in m²", () => {
-      expect(roomSummary(roomCategoryViewFixture())).toBe("20 rooms · sleeps 3 · 45 m²");
+  describe("a kind of room", () => {
+    it("counts the rooms, and joins the occupancy and the size that are given", () => {
+      expect(roomCountText(roomCategoryViewFixture())).toBe("20 rooms");
+      expect(roomDetail(roomCategoryViewFixture())).toBe("Sleeps 3, 45 m²");
     });
 
     it("counts in the unit type's noun and gives both units, the view and the beds", () => {
@@ -83,43 +82,31 @@ describe("subresources.format", () => {
         viewLabel: "Lake view",
         bedConfiguration: "King or twin",
       });
-      expect(roomSummary(villas)).toBe(
-        "4 villas · sleeps 3 · 120 m² (1,292 sq ft) · Lake view · King or twin",
-      );
-      expect(roomSummary(roomCategoryViewFixture({ unitType: "tent_suite", roomCount: 1 }))).toBe(
-        "1 tent suite · sleeps 3 · 45 m²",
+      expect(roomCountText(villas)).toBe("4 villas");
+      expect(roomDetail(villas)).toBe("Sleeps 3, 120 m² (1,292 sq ft), Lake view, King or twin");
+      expect(roomCountText(roomCategoryViewFixture({ unitType: "tent_suite", roomCount: 1 }))).toBe(
+        "1 tent suite",
       );
     });
 
-    it("names a unit type with no count, singularises one room and drops the empty parts", () => {
-      const suite = roomCategoryViewFixture({
-        roomCount: null,
-        maxOccupancy: null,
-        sizeSqm: null,
-        unitType: "suite",
-      });
-      expect(roomSummary(suite)).toBe("Suite");
-      expect(
-        roomSummary(roomCategoryViewFixture({ roomCount: 1, maxOccupancy: null, sizeSqm: null })),
-      ).toBe("1 room");
-      expect(
-        roomSummary(
-          roomCategoryViewFixture({ roomCount: null, maxOccupancy: null, sizeSqm: null }),
-        ),
-      ).toBe("");
+    it("names a unit type with no count, singularises one room and says when none is given", () => {
+      expect(roomCountText(roomCategoryViewFixture({ roomCount: null, unitType: "suite" }))).toBe(
+        "Suite",
+      );
+      expect(roomCountText(roomCategoryViewFixture({ roomCount: 1 }))).toBe("1 room");
+      const bare = roomCategoryViewFixture({ roomCount: null, maxOccupancy: null, sizeSqm: null });
+      expect(roomCountText(bare)).toBe("Not given");
+      expect(roomDetail(bare)).toBe("");
     });
   });
 
-  describe("venueSummary", () => {
-    it("names the type, the setting, the area and the seated, floating and theatre capacities", () => {
-      expect(venueSummary(venueViewFixture())).toBe(
-        "Ballroom · Indoor · 500 m² · 300 seated · 500 floating · 400 theatre",
-      );
+  describe("a venue", () => {
+    it("names the type, the setting and how many it seats, then what else it holds", () => {
+      expect(venueDetail(venueViewFixture())).toBe("Ballroom, indoor, seats 300");
+      expect(venueSize(venueViewFixture())).toBe("500 standing, 400 in rows, 500 m²");
     });
 
-    // A summary cut short loses its end first, so the capacities TW-22 asks for come before the
-    // dimensions, layouts and pre-function area.
-    it("adds both units, then the capacities, then the dimensions, layouts and pre-function area", () => {
+    it("gives both units, then the dimensions, the layouts and the pre-function area", () => {
       const terrace = venueViewFixture({
         venueType: "terrace",
         setting: "semi_open",
@@ -134,9 +121,10 @@ describe("subresources.format", () => {
         prefunctionAreaSqm: 60,
         prefunctionAreaSqft: null,
       });
-      expect(venueSummary(terrace)).toBe(
-        "Terrace · Covered or semi-open · 279 m² (3,000 sq ft) · 300 seated · 500 floating · " +
-          "30.5 × 9 m, 4.25 m ceiling · 1 other layout · pre-function 60 m²",
+      expect(venueDetail(terrace)).toBe("Terrace, covered or semi-open, seats 300");
+      expect(venueSize(terrace)).toBe(
+        "500 standing, 279 m² (3,000 sq ft), 30.5 × 9 m, 4.25 m ceiling, 1 other layout, " +
+          "pre-function 60 m²",
       );
     });
 
@@ -150,21 +138,14 @@ describe("subresources.format", () => {
         capacityTheatre: null,
         capacityReception: null,
       });
-      expect(venueSummary(lawn)).toBe("Lawn · Outdoor");
+      expect(venueDetail(lawn)).toBe("Lawn, outdoor");
+      expect(venueSize(lawn)).toBe("");
     });
   });
 
-  describe("contactSummary", () => {
-    it("joins the role, phone and email that are set", () => {
-      expect(contactSummary(hotelContactViewFixture())).toBe(
-        "Events Manager · +911234567801 · priya@lakeside.example",
-      );
-    });
-
-    it("is empty when only the name is known", () => {
-      expect(
-        contactSummary(hotelContactViewFixture({ roleTitle: null, phone: null, email: null })),
-      ).toBe("");
-    });
+  it("counts a section in words", () => {
+    expect(countHeading(0, "venue", "venues")).toBe("Venues");
+    expect(countHeading(1, "venue", "venues")).toBe("One venue");
+    expect(countHeading(4, "venue", "venues")).toBe("Four venues");
   });
 });

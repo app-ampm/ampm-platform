@@ -11,7 +11,7 @@ export interface MediaOptionPickerProps<T extends string> {
   readonly options: readonly T[];
   readonly optionLabel: (option: T) => string;
   readonly onChange: (option: T) => void;
-  /** Shown under the chips in gold, and announced, after a save the checks blocked. */
+  /** Shown under the chips, and announced, after a save the checks blocked. */
   readonly errorText?: string | undefined;
   /** A choice a save needs (a venue's setting): marked as a required Input is. */
   readonly required?: boolean | undefined;
@@ -25,7 +25,7 @@ interface OptionChipProps {
   readonly testID: string | undefined;
 }
 
-/** One radio: a 44px pill, peacock when chosen, the gold ring while it has keyboard focus. */
+/** One radio: a 44px pill, dark when chosen, the gold ring while it has keyboard focus. */
 function OptionChip({ text, selected, onPress, testID }: OptionChipProps) {
   return (
     <Pressable
@@ -66,10 +66,10 @@ interface PickerLabelProps {
   readonly required: boolean;
 }
 
-/** The group's eyebrow label; a required group's asterisk is drawn only, never read as "star". */
+/** The group's label; a required group's asterisk is drawn only, never read as "star". */
 function PickerLabel({ label, name, required }: PickerLabelProps) {
   return (
-    <Text variant="eyebrow" tone="muted" {...(name === label ? {} : { accessibilityLabel: name })}>
+    <Text variant="label" tone="muted" {...(name === label ? {} : { accessibilityLabel: name })}>
       {label}
       {required ? <Text aria-hidden>{" *"}</Text> : null}
     </Text>
@@ -78,7 +78,7 @@ function PickerLabel({ label, name, required }: PickerLabelProps) {
 
 /**
  * A small single-select of one of a short list (a photo's visibility or rights, a venue's type and
- * setting, a room's unit type): a labelled radio group of 44px chips, the chosen one in peacock. The
+ * setting, a room's unit type): a labelled radio group of 44px chips, the chosen one dark. The
  * selected state is exposed with `aria-checked` so assistive tech reads it on the web workspace. An
  * error shows under the chips, as under an Input. A required group is marked as a required Input is: an
  * asterisk drawn for the eye, "…, required" on iOS and Android, `aria-required` on the web, where the

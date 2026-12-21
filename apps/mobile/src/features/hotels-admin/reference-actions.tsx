@@ -27,7 +27,7 @@ function useAttachConsent(hotelId: string, reference: WeddingReferenceView) {
     if (attach.isPending) return;
     const picked = await pickFile(DOCUMENT_UPLOAD_TYPES.join(","));
     if (!picked) {
-      toast.show({ title: "Attach the consent from the web workspace", tone: "info" });
+      toast.show({ title: "Add the consent from the website", tone: "info" });
       return;
     }
     if (picked.sizeBytes > MAX_DOCUMENT_UPLOAD_BYTES) {
@@ -39,11 +39,11 @@ function useAttachConsent(hotelId: string, reference: WeddingReferenceView) {
       {
         onSuccess: () =>
           toast.show({
-            title: replacing ? "Consent replaced" : "Consent attached",
+            title: replacing ? "Consent replaced" : "Consent added",
             tone: "success",
           }),
         onError: (error) =>
-          toast.show({ title: messageOf(error, "Could not attach the consent"), tone: "danger" }),
+          toast.show({ title: messageOf(error, "Could not add the consent"), tone: "danger" }),
       },
     );
   };
@@ -77,7 +77,7 @@ function useVisibility(hotelId: string, reference: WeddingReferenceView) {
       {
         onSuccess: () =>
           toast.show({
-            title: clientVisible ? "Now shown to clients" : "Hidden from clients",
+            title: clientVisible ? "Clients see it now" : "Clients no longer see it",
             tone: "success",
           }),
         onError: (error) =>
@@ -107,7 +107,7 @@ function AttachConsentButton({
       onPress={() => void attach.choose()}
       testID={`reference-${reference.id}-attach`}
     >
-      {hasConsent ? "Replace consent" : "Attach consent"}
+      {hasConsent ? "Replace the consent" : "Add the consent"}
     </Button>
   );
 }
@@ -152,8 +152,8 @@ function ManageActions({ hotelId, reference }: Omit<ReferenceActionsProps, "canU
   return (
     <>
       {!hasConsent ? (
-        <Text variant="bodySmall" tone="body">
-          Attach the couple's consent (PDF, JPEG or PNG) before showing this to clients.
+        <Text tone="muted" className="text-md">
+          Add the couple’s written yes (PDF, JPEG or PNG) before clients can see this.
         </Text>
       ) : null}
       <Row gap={2} wrap>
@@ -166,7 +166,7 @@ function ManageActions({ hotelId, reference }: Omit<ReferenceActionsProps, "canU
             onPress={view.open}
             testID={`reference-${reference.id}-view-consent`}
           >
-            View consent
+            Open the consent
           </Button>
         ) : null}
         <AttachConsentButton hotelId={hotelId} reference={reference} />

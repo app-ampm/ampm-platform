@@ -1,15 +1,13 @@
 import {
   formatDay,
-  formatMoment,
+  formatShortDay,
+  HOTEL_FORM_SECTION_KEYS,
   isLiveHotelInfoRequestStatus,
-  listInWords,
   type HotelDuplicateHint,
   type HotelDuplicateHintReason,
   type HotelFormMode,
-  type HotelInfoRequestActorKind,
   type HotelInfoRequestChase,
   type HotelInfoRequestDetail,
-  type HotelInfoRequestEventView,
   type HotelInfoRequestKind,
   type HotelInfoRequestLinkEmail,
   type HotelInfoRequestShareChannel,
@@ -21,21 +19,22 @@ import type { CalloutKind, StatusTone } from "@ampm/ui";
 
 /*
  * How hotel information requests read on the staff screens (D-188 §7): statuses, kinds and channels in
- * words; a request's expiry, the hotel form's mode and what became of a link's email as sentences; a
- * history line per event; why a hotel is a duplicate hint. No rendering, no fetching.
+ * words; a request's expiry, the hotel form's mode and what became of a link's email as sentences; why a
+ * hotel is a duplicate hint. What has happened to a form is info-request-events.format.ts. No rendering,
+ * no fetching.
  */
 
 const STATUS_LABEL: Record<HotelInfoRequestStatus, string> = {
-  open: "Open",
-  submitted: "Submitted",
-  in_review: "In review",
-  changes_requested: "Changes requested",
-  merged: "Merged",
-  rejected: "Rejected",
-  revoked: "Revoked",
+  open: "With the hotel",
+  submitted: "To read",
+  in_review: "Being read",
+  changes_requested: "Changes asked",
+  merged: "In the list",
+  rejected: "Turned down",
+  revoked: "Stopped",
 };
 
-/** Waiting on the hotel is gold glass; the Hotel team's turn is the solid needs-you chip. */
+/** Pale gold while the hotel has it, gold when it is the team's turn, peacock once it is in the list. */
 const STATUS_TONE: Record<HotelInfoRequestStatus, StatusTone> = {
   open: "warning",
   submitted: "danger",
@@ -54,11 +53,50 @@ export function infoRequestStatusTone(status: HotelInfoRequestStatus): StatusTon
   return STATUS_TONE[status];
 }
 
+/** How many sections the form has. */
+export const FORM_SECTIONS = HOTEL_FORM_SECTION_KEYS.length;
+
+/**
+ * Where a form stands, as its chip says it: the hotel's own progress while it has the form, else its status.
+ *
+ * @example
+ * requestChip({ status: "open", sectionsDone: 0 }); // { label: "Not started", tone: "neutral" }
+ */
+export function requestChip(
+  request: Pick<HotelInfoRequestSummaryView, "status" | "sectionsDone">,
+): {
+  readonly label: string;
+  readonly tone: StatusTone;
+} {
+  if (request.status === "open" && request.sectionsDone === 0) {
+    return { label: "Not started", tone: "neutral" };
+  }
+  if (request.status === "open") return { label: "Filling it in", tone: "info" };
+  return { label: STATUS_LABEL[request.status], tone: STATUS_TONE[request.status] };
+}
+
+/** "4 of 7": the sections the hotel has done. */
+export function sectionsText(request: Pick<HotelInfoRequestSummaryView, "sectionsDone">): string {
+  return `${request.sectionsDone} of ${FORM_SECTIONS}`;
+}
+
+/** Under a form's chip in the list: that its link has ended, else when anything last changed. */
+export function activityText(request: HotelInfoRequestSummaryView, now: Date): string {
+  if (isLinkExpired(request)) return `Link ended ${formatShortDay(request.expiresAt, now)}`;
+  return `Changed ${formatShortDay(request.lastActivityAt, now)}`;
+}
+
+/** The hotel's place, and that it is not in the list yet: "Udaipur, a new hotel". */
+export function requestPlace(request: HotelInfoRequestSummaryView): string {
+  const isNew = request.target === "new" && request.hotelId === null;
+  return [request.destinationName, isNew ? "a new hotel" : null].filter(Boolean).join(", ");
+}
+
 const PHOTO_PERMISSION_LABEL: Record<HotelReviewPhotoPermission, string> = {
-  yes: "Photos: permission given",
-  no: "Photos: permission declined",
-  none: "Photos: not answered",
-  withdrawn: "Photos: permission withdrawn",
+  yes: "We may show their photos",
+  no: "We may not show their photos",
+  none: "Photos not answered",
+  withdrawn: "Photo permission taken back",
 };
 
 const PHOTO_PERMISSION_TONE: Record<HotelReviewPhotoPermission, StatusTone> = {
@@ -78,22 +116,22 @@ export function infoRequestPhotoPermissionTone(permission: HotelReviewPhotoPermi
 }
 
 const KIND_LABEL: Record<HotelInfoRequestKind, string> = {
-  onboarding: "Onboarding",
-  refresh: "Refresh",
+  onboarding: "First form",
+  refresh: "An update",
 };
 
 export function infoRequestKindLabel(kind: HotelInfoRequestKind): string {
   return KIND_LABEL[kind];
 }
 
-/** TW-99's chase buckets (D-188 §7): how the queue narrows to what needs chasing. */
+/** What to chase (D-188 §7); the API's `in_progress` is a form the team is reading. */
 const CHASE_LABEL: Record<HotelInfoRequestChase, string> = {
-  no_code: "No code requested",
-  in_progress: "In progress",
-  submitted: "Submitted",
-  changes_requested: "Changes requested",
-  expiring_soon: "Expiring soon",
-  expired: "Expired",
+  no_code: "Not opened in a week",
+  in_progress: "Being read",
+  submitted: "To read",
+  changes_requested: "Changes asked",
+  expiring_soon: "Link ends soon",
+  expired: "Link ended",
 };
 
 export function infoRequestChaseLabel(chase: HotelInfoRequestChase): string {
@@ -102,7 +140,7 @@ export function infoRequestChaseLabel(chase: HotelInfoRequestChase): string {
 
 const CHANNEL_LABEL: Record<HotelInfoRequestShareChannel, string> = {
   whatsapp: "WhatsApp",
-  copy: "Copy",
+  copy: "Copied the link",
   other: "Another way",
 };
 
@@ -119,7 +157,7 @@ export function infoRequestHotelName(request: HotelInfoRequestSummaryView): stri
 export function proposedHotelText(request: HotelInfoRequestSummaryView): string | null {
   if (request.target !== "new") return null;
   const parts = [request.proposedName, request.destinationName, request.proposedWebAddress];
-  return parts.filter(Boolean).join(" · ");
+  return parts.filter(Boolean).join(", ");
 }
 
 /** A screen reader's summary of a queue row: reference, hotel, place, status, expiry, test. */
@@ -128,9 +166,9 @@ export function requestRowSummary(request: HotelInfoRequestSummaryView): string 
   if (request.destinationName) parts.push(request.destinationName);
   parts.push(infoRequestStatusLabel(request.status).toLowerCase());
   if (isLiveHotelInfoRequestStatus(request.status) && request.isExpired) {
-    parts.push("link expired");
+    parts.push("its link has ended");
   }
-  if (request.isTest) parts.push("test request");
+  if (request.isTest) parts.push("a test");
   return parts.join(", ");
 }
 
@@ -143,13 +181,13 @@ export function isLinkExpired(request: HotelInfoRequestSummaryView): boolean {
 export function expiryText(request: HotelInfoRequestSummaryView): string {
   if (isLiveHotelInfoRequestStatus(request.status)) {
     const day = formatDay(request.expiresAt);
-    return request.isExpired ? `Link expired on ${day}` : `Link valid until ${day}`;
+    return request.isExpired ? `The link ended on ${day}` : `The link works until ${day}`;
   }
   if (request.status === "revoked" && request.revokedAt) {
-    return `Link revoked on ${formatDay(request.revokedAt)}`;
+    return `The link was stopped on ${formatDay(request.revokedAt)}`;
   }
   if (request.statusOnlyUntil) {
-    return `Status only until ${formatDay(request.statusOnlyUntil)}`;
+    return `The link only says where the form stands, until ${formatDay(request.statusOnlyUntil)}`;
   }
   return "The link no longer opens the form";
 }
@@ -175,30 +213,30 @@ export interface FormModeNotice {
  * or another.
  *
  * @example
- * formModeNotice("test_only", false).title; // "The hotel form is in test mode"
+ * formModeNotice("test_only", false).title; // "Hotel forms are being tested"
  */
 export function formModeNotice(mode: HotelFormMode, isTest: boolean): FormModeNotice {
   if (mode === "on") {
     return {
       kind: "success",
-      title: "The hotel form is on",
-      description: "The link opens the form, and Email it sends it to the recipient.",
+      title: "Hotel forms are on",
+      description: "The link opens the form, and we can email it for you.",
     };
   }
   if (mode === "test_only") {
     return {
       kind: "warning",
-      title: "The hotel form is in test mode",
+      title: "Hotel forms are being tested",
       description: isTest
-        ? "This test request's link opens the form, and Email it sends it."
-        : "Only test requests reach a hotel: this link is not emailed and opens nothing until the form is on.",
+        ? "This is a test, so its link opens the form and can be emailed."
+        : "Only test forms work for now. This link is not emailed, and opens nothing until forms are on.",
     };
   }
   return {
     kind: "warning",
-    title: "The hotel form is off",
+    title: "Hotel forms are off",
     description:
-      "No email reaches a hotel and the link opens nothing until a Super Admin switches the form on. You can still prepare the request and keep its link.",
+      "No email goes out and the link opens nothing until a Super Admin turns them on. You can still make the form and keep its link.",
   };
 }
 
@@ -209,124 +247,17 @@ export function emailOutcomeText(
 ): string {
   if (email === "queued") {
     const to = "recipientEmail" in request ? request.recipientEmail : null;
-    return `Emailed to ${to ?? "the recipient"}.`;
+    return `Emailed to ${to ?? "the hotel"}.`;
   }
-  if (email === "mode_off") return "Not emailed: the hotel form is off. Keep the link to share it.";
+  if (email === "mode_off")
+    return "Not emailed, because hotel forms are off. Keep the link to share later.";
   if (email === "mode_test_only") {
-    return "Not emailed: in test mode only test requests are emailed.";
+    return "Not emailed, because only test forms are emailed for now.";
   }
   if (email === "failed") {
-    return "The email could not be queued. Copy or share the link, or reissue it with Email it.";
+    return "The email did not go. Copy or share the link, or make a new one and email that.";
   }
   return "Not emailed.";
-}
-
-const ACTOR: Record<HotelInfoRequestActorKind, string> = {
-  staff: "Staff",
-  hotel_person: "The hotel",
-  system: "System",
-};
-
-const FIELD_NAME: Record<string, string> = {
-  displayLabel: "label",
-  staffNote: "note",
-  recipientName: "recipient name",
-  recipientEmail: "recipient email",
-  // A hotel person's own details (D-189 §4, `person_updated`).
-  fullName: "name",
-  designation: "designation",
-};
-
-function textOf(detail: HotelInfoRequestEventView["detail"], key: string): string | null {
-  const value = detail?.[key];
-  return typeof value === "string" ? value : null;
-}
-
-/** What an event did, from its type and its masked detail. */
-function eventWhat(event: HotelInfoRequestEventView): string {
-  const { detail } = event;
-  switch (event.eventType) {
-    case "created":
-      return "Request created";
-    case "link_reissued":
-      return `New link issued (link ${String(detail?.["generation"] ?? "")})`;
-    case "link_emailed":
-      return "Link emailed";
-    case "share_recorded": {
-      const channel = textOf(detail, "channel");
-      if (channel === "whatsapp") return "Shared on WhatsApp";
-      return channel === "copy" ? "Shared by copy" : "Shared another way";
-    }
-    case "updated": {
-      const fields = Array.isArray(detail?.["fields"]) ? detail["fields"] : [];
-      return `Edited the ${listInWords(fields.map((field) => FIELD_NAME[field] ?? field))}`;
-    }
-    case "expiry_extended": {
-      const to = textOf(detail, "to");
-      return to ? `Extended to ${formatDay(to)}` : "Link extended";
-    }
-    case "revoked":
-      return textOf(detail, "cause") === "hotel_deleted"
-        ? "Revoked: the hotel was deleted"
-        : "Revoked";
-    default:
-      return personEventWhat(event);
-  }
-}
-
-/** What a hotel person's event did (D-189 §6): the details name no one, so neither does the line. */
-function personEventWhat(event: HotelInfoRequestEventView): string {
-  const { detail } = event;
-  switch (event.eventType) {
-    case "code_requested":
-      return textOf(detail, "delivery") === "sms"
-        ? "Code requested (sent by SMS)"
-        : "Code requested (shown on screen)";
-    case "person_verified":
-      return detail?.["returning"] === true ? "A person signed in again" : "A new person joined";
-    case "person_updated": {
-      const fields = Array.isArray(detail?.["fields"]) ? detail["fields"] : [];
-      return `A person changed their ${listInWords(fields.map((field) => FIELD_NAME[field] ?? field))}`;
-    }
-    default:
-      return formEventWhat(event);
-  }
-}
-
-/** What the form's own events did (D-190 §1): no line quotes what a hotel typed. */
-/** A withdrawal's line, with the photos it took out of client view when a merge had shown them. */
-function withdrawalWhat(detail: HotelInfoRequestEventView["detail"]): string {
-  const what =
-    textOf(detail, "kind") === "display_authorisation"
-      ? "A person withdrew the display authorisation (7.5)"
-      : "A person withdrew all their consents";
-  const flagged = detail?.["photosFlagged"];
-  if (typeof flagged !== "number" || flagged < 1) return what;
-  const photos = flagged === 1 ? "1 photo" : `${flagged} photos`;
-  return `${what}; ${photos} taken out of client view, to set to Internal only`;
-}
-
-function formEventWhat(event: HotelInfoRequestEventView): string {
-  const { detail } = event;
-  switch (event.eventType) {
-    case "submitted": {
-      const revision = detail?.["revision"];
-      return typeof revision === "number" ? `Submitted (revision ${revision})` : "Submitted";
-    }
-    case "correction_requested":
-      return "A correction was requested";
-    case "consent_withdrawn":
-      return withdrawalWhat(detail);
-    case "removal_requested":
-      return "A person asked for their details to be removed";
-    default:
-      return "Request changed";
-  }
-}
-
-/** One history line: what happened, when, and who did it. */
-export function eventLine(event: HotelInfoRequestEventView): string {
-  return `${eventWhat(event)} · ${formatMoment(event.occurredAt)} · ${ACTOR[event.actorKind]}`;
 }
 
 const HINT_REASON: Record<HotelDuplicateHintReason, string> = {
@@ -343,6 +274,6 @@ export function duplicateHintReasons(hint: HotelDuplicateHint): string {
       ? `${HINT_REASON[reason]}, shared by several hotels`
       : HINT_REASON[reason],
   );
-  if (hint.deletedAt) reasons.push(`Deleted ${formatDay(hint.deletedAt)}`);
-  return reasons.join(" · ");
+  if (hint.deletedAt) reasons.push(`Removed ${formatDay(hint.deletedAt)}`);
+  return reasons.join(", ");
 }

@@ -66,8 +66,8 @@ export function duplicatedToast(
   name: string,
   skipped: number,
 ): { title: string; description?: string } {
-  const title = `${name} added as a draft`;
+  const title = `${name} was added`;
   if (skipped === 0) return { title };
-  const items = skipped === 1 ? "1 item was" : `${skipped} items were`;
+  const items = skipped === 1 ? "1 line was" : `${skipped} lines were`;
   return { title, description: `${items} left out: the room or venue it priced was removed.` };
 }

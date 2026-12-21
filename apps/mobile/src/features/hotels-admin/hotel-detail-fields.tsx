@@ -22,7 +22,7 @@ export function HotelDetailFields(props: ProfileFieldsProps) {
         testID="hotel-rooms"
       />
       <Input
-        label="Website"
+        label="Its own website"
         {...checkedField(props, "website")}
         keyboardType="url"
         autoCapitalize="none"
@@ -30,8 +30,8 @@ export function HotelDetailFields(props: ProfileFieldsProps) {
         testID="hotel-website"
       />
       <Input
-        label="Client description"
-        helpText="Shown to clients in discovery."
+        label="About the hotel"
+        helpText="Clients read this on the hotel’s page."
         {...checkedField(props, "descriptionClient")}
         multiline
         maxLength={LONG_TEXT_MAX}
@@ -39,7 +39,7 @@ export function HotelDetailFields(props: ProfileFieldsProps) {
       />
       <Input
         label="Facilities"
-        helpText="One per line; a | also separates two."
+        helpText="One per line. A | also separates two."
         {...checkedField(props, "facilities")}
         multiline
         testID="hotel-facilities"

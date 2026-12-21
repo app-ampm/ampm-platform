@@ -3,73 +3,72 @@ import { useState, type ReactNode } from "react";
 import { useDeleteHotelReference, useHotelReferences, useStaffHotel } from "@ampm/api-client";
 import type { WeddingReferenceView } from "@ampm/core";
 import {
-  Card,
+  Button,
+  Columns,
   ConfirmSheet,
-  Divider,
   QueryErrorState,
   Screen,
   Skeleton,
-  SplitPane,
   Stack,
   Text,
   useToast,
 } from "@ampm/ui";
 
+import { FactRows, type FactRow } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { HotelRecordHeader } from "./hotel-record-header";
 import { ReferenceEditSheet } from "./reference-edit-sheet";
 import { ReferenceRow } from "./reference-row";
-import { referencesClientView, referenceTitle, shownSummary } from "./references.format";
-import { SubresourceSection } from "./subresource-section";
+import {
+  pastWeddingsHeading,
+  referencesClientView,
+  referenceTitle,
+  shownSummary,
+} from "./references.format";
 import { useReferencePermissions, type ReferencePermissions } from "./use-reference-permissions";
 
 function ReferencesLoading() {
   return (
-    <Stack gap={4} testID="references-loading">
-      <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-24 w-full" />
+    <Stack gap={4.5} testID="references-loading">
+      <Skeleton className="h-40 w-full rounded-2xl" />
+      <Skeleton className="h-24 w-full rounded-2xl" />
     </Stack>
   );
 }
 
-/**
- * T5's side column: what clients see of the hotel's past weddings today, and the rule that decides it
- * (GP-20). Counts in words, never colour alone.
- */
+/** What clients see of the hotel's past weddings today, and the rule that decides it (GP-20). */
 function ReferencesClientViewPanel({
   references,
 }: {
   readonly references: readonly WeddingReferenceView[];
 }) {
   const view = referencesClientView(references);
+  const facts: FactRow[] = [
+    { key: "ready", label: "Ready to show", value: `${view.ready}`, count: view.ready },
+    {
+      key: "consent",
+      label: "Need a yes",
+      value: `${view.awaitingConsent}`,
+      count: view.awaitingConsent,
+    },
+  ].flatMap(({ count, ...fact }) => (count > 0 ? [fact] : []));
   return (
-    <Card testID="references-client-view">
-      <Stack gap={3}>
-        <Text variant="subheading">What clients see</Text>
-        <Text variant="bodySmall" tone="primary" testID="references-shown">
-          {shownSummary(view)}
-        </Text>
-        {view.ready > 0 ? (
-          <Text variant="bodySmall" tone="body">{`${view.ready} ready to show`}</Text>
-        ) : null}
-        {view.awaitingConsent > 0 ? (
-          <Text
-            variant="bodySmall"
-            tone="body"
-          >{`${view.awaitingConsent} waiting for consent`}</Text>
-        ) : null}
-        <Divider />
-        <Text variant="bodySmall" tone="muted">
-          A past wedding reaches the hotel page only with the couple's consent on file and once you
-          choose to show it. Attaching consent never shows it by itself.
-        </Text>
-      </Stack>
-    </Card>
+    <Panel title="What clients see" tone="night" testID="references-client-view">
+      <Text weight="bold" testID="references-shown">
+        {shownSummary(view)}
+      </Text>
+      {facts.length > 0 ? <FactRows items={facts} /> : null}
+      <Text tone="muted" className="text-md">
+        A past wedding shows on the hotel’s page only once the couple’s yes is on file and you
+        choose to show it.
+      </Text>
+    </Panel>
   );
 }
 
-/** The add / edit / remove state for the list, kept out of the view. */
+/** The add, edit and remove state for the list, kept out of the view. */
 function useReferenceEditing(hotelId: string) {
   const toast = useToast();
   const remove = useDeleteHotelReference(hotelId);
@@ -85,13 +84,13 @@ function useReferenceEditing(hotelId: string) {
         toast.show({ title: `The ${title} was removed`, tone: "success" });
         setDeleting(null);
       },
-      onError: () => toast.show({ title: "Could not remove the reference", tone: "danger" }),
+      onError: () => toast.show({ title: "Could not remove the wedding", tone: "danger" }),
     });
   };
   return { editing, setEditing, deleting, setDeleting, confirmDelete, pending: remove.isPending };
 }
 
-/** The confirm shown before a reference is removed (gold outline, never red). */
+/** Asked before a past wedding is removed. */
 function ReferenceRemoveConfirm({
   reference,
   pending,
@@ -107,8 +106,8 @@ function ReferenceRemoveConfirm({
     <ConfirmSheet
       open={reference !== null}
       onClose={onClose}
-      title={reference ? `Remove the ${referenceTitle(reference)}?` : "Remove reference?"}
-      description="This removes the reference from the hotel, and from the hotel page if clients see it."
+      title={reference ? `Remove the ${referenceTitle(reference)}?` : "Remove this wedding?"}
+      description="It leaves the hotel, and the hotel’s page if clients see it."
       confirmLabel="Remove"
       destructive
       loading={pending}
@@ -124,7 +123,7 @@ interface ReferencesListProps {
   readonly permissions: ReferencePermissions;
 }
 
-/** The rows, a divider between each. */
+/** The weddings one under another, each its own part of the card. */
 function ReferenceRows({
   hotelId,
   references,
@@ -135,46 +134,56 @@ function ReferenceRows({
   readonly onEdit: (reference: WeddingReferenceView) => void;
   readonly onDelete: (reference: WeddingReferenceView) => void;
 }) {
-  return references.map((reference, index) => (
-    <Stack key={reference.id} gap={3}>
-      {index > 0 ? <Divider /> : null}
-      <ReferenceRow
-        hotelId={hotelId}
-        reference={reference}
-        canUpdate={permissions.canUpdate}
-        canDelete={permissions.canDelete}
-        onEdit={() => onEdit(reference)}
-        onDelete={() => onDelete(reference)}
-      />
-    </Stack>
+  if (references.length === 0) {
+    return (
+      <Text tone="muted">
+        {permissions.canCreate
+          ? "None yet. Add a wedding this hotel has held, so clients see what it can do."
+          : "None yet."}
+      </Text>
+    );
+  }
+  return references.map((reference) => (
+    <ReferenceRow
+      key={reference.id}
+      hotelId={hotelId}
+      reference={reference}
+      canUpdate={permissions.canUpdate}
+      canDelete={permissions.canDelete}
+      onEdit={() => onEdit(reference)}
+      onDelete={() => onDelete(reference)}
+    />
   ));
 }
 
-/** The hotel's previous weddings, newest first, with their add / edit / remove. */
+/** The weddings the hotel has held, newest first, with their add, edit and remove. */
 function ReferencesList({ hotelId, references, permissions }: ReferencesListProps) {
   const m = useReferenceEditing(hotelId);
   return (
-    <>
-      <SubresourceSection
-        title="Previous weddings"
-        addLabel={permissions.canCreate ? "Add reference" : undefined}
-        onAdd={permissions.canCreate ? () => m.setEditing({ item: null }) : undefined}
-        isEmpty={references.length === 0}
-        emptyText={
-          permissions.canCreate
-            ? "No past weddings yet. Add one the hotel has hosted to show clients what it can do."
-            : "No past weddings recorded for this hotel yet."
-        }
-        testID="reference-section"
-      >
-        <ReferenceRows
-          hotelId={hotelId}
-          references={references}
-          permissions={permissions}
-          onEdit={(item) => m.setEditing({ item })}
-          onDelete={m.setDeleting}
-        />
-      </SubresourceSection>
+    <Panel
+      title={pastWeddingsHeading(references.length)}
+      trailing={
+        permissions.canCreate ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="plus"
+            onPress={() => m.setEditing({ item: null })}
+            testID="reference-section-add"
+          >
+            Add a wedding
+          </Button>
+        ) : undefined
+      }
+      testID="reference-section"
+    >
+      <ReferenceRows
+        hotelId={hotelId}
+        references={references}
+        permissions={permissions}
+        onEdit={(item) => m.setEditing({ item })}
+        onDelete={m.setDeleting}
+      />
       <ReferenceEditSheet
         hotelId={hotelId}
         open={m.editing !== null}
@@ -187,7 +196,7 @@ function ReferencesList({ hotelId, references, permissions }: ReferencesListProp
         onClose={() => m.setDeleting(null)}
         onConfirm={m.confirmDelete}
       />
-    </>
+    </Panel>
   );
 }
 
@@ -203,20 +212,22 @@ function ReferencesBody({ hotelId }: { readonly hotelId: string }) {
         onRetry={() => void references.refetch()}
         onSignIn={goToSignIn}
         signIn={{
-          title: "Sign in to manage this hotel",
+          title: "Sign in to open this hotel",
           description: "Your session has ended. Sign in again to continue.",
         }}
       />
     );
   }
   return (
-    <SplitPane
-      sideWidth="sm"
-      side={<ReferencesClientViewPanel references={references.data} />}
-      testID="references-split"
-    >
-      <ReferencesList hotelId={hotelId} references={references.data} permissions={permissions} />
-    </SplitPane>
+    <Columns ratios={[2, 1]} gap={4.5} align="start" testID="references-split">
+      <ReferencesList
+        key="main"
+        hotelId={hotelId}
+        references={references.data}
+        permissions={permissions}
+      />
+      <ReferencesClientViewPanel key="side" references={references.data} />
+    </Columns>
   );
 }
 
@@ -226,9 +237,9 @@ export interface HotelReferencesScreenProps {
 }
 
 /**
- * The staff hotel record's References tab (TW-22, feature 9.3): the weddings the hotel has hosted,
- * shown to clients as social proof only once the couple's consent is on file and staff choose to show
- * them (GP-20). Read by SA, SM, HT and PM; changed by SA and HT, gated server-side.
+ * A hotel's Past weddings tab (TW-22, feature 9.3): the weddings it has held, shown to clients only once
+ * the couple's consent is on file and staff choose to show them (GP-20). Read by SA, SM, HT and PM;
+ * changed by SA and HT, gated server-side.
  *
  *   <HotelReferencesScreen hotelId={id} tabBar={<AppTabBar />} />
  */

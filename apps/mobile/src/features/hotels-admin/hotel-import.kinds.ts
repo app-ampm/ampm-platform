@@ -10,11 +10,11 @@ import type { HotelImportKind } from "@ampm/core";
 export interface ImportKindCopy {
   /** The picker's label: "Rooms". */
   readonly label: string;
-  /** One row's record and several: "room category", "room categories". */
+  /** One row's record and several: "room", "rooms". */
   readonly noun: readonly [one: string, many: string];
-  /** A create row's outcome: "New room category". */
+  /** A create row's outcome: "New room". */
   readonly createLabel: string;
-  /** The toast once an import wrote something: "Room categories imported". */
+  /** The toast once an import wrote something: "Rooms added". */
   readonly importedTitle: string;
   /** The grant the kind's import route checks (the kind's create key; the server checks each row too). */
   readonly grantKey: string;
@@ -25,28 +25,28 @@ export const IMPORT_KIND_COPY: Readonly<Record<HotelImportKind, ImportKindCopy>>
     label: "Hotels",
     noun: ["hotel", "hotels"],
     createLabel: "New hotel",
-    importedTitle: "Hotels imported",
+    importedTitle: "Hotels added",
     grantKey: "hotels.hotel_profiles_client_fields.create",
   },
   rooms: {
     label: "Rooms",
-    noun: ["room category", "room categories"],
-    createLabel: "New room category",
-    importedTitle: "Room categories imported",
+    noun: ["room", "rooms"],
+    createLabel: "New room",
+    importedTitle: "Rooms added",
     grantKey: "hotels.room_categories_venues.create",
   },
   venues: {
     label: "Venues",
     noun: ["venue", "venues"],
     createLabel: "New venue",
-    importedTitle: "Venues imported",
+    importedTitle: "Venues added",
     grantKey: "hotels.room_categories_venues.create",
   },
   rates: {
     label: "Rates",
-    noun: ["rate item", "rate items"],
-    createLabel: "New item",
-    importedTitle: "Rates imported",
+    noun: ["rate", "rates"],
+    createLabel: "New rate",
+    importedTitle: "Rates added",
     grantKey: "hotels.rate_cards_rate_items.create",
   },
 };
@@ -76,10 +76,10 @@ export function importableKinds(access: StaffAccess): HotelImportKind[] {
 }
 
 /**
- * A count with the kind's noun: "1 venue", "3 room categories".
+ * A count with the kind's noun: "1 venue", "3 rooms".
  *
  * @example
- * kindCount("rooms", 2); // "2 room categories"
+ * kindCount("rooms", 2); // "2 rooms"
  */
 export function kindCount(kind: HotelImportKind, count: number): string {
   const [one, many] = IMPORT_KIND_COPY[kind].noun;

@@ -7,18 +7,25 @@ import {
 } from "@ampm/core";
 
 import {
+  addLabel,
   changingHeadline,
   changingRows,
+  checkedNote,
+  checkedTitle,
+  dryRunDestinationsNote,
   hasChanges,
   hasRejections,
   importColumnsHint,
+  importedNote,
+  importedTitle,
   importInputProblem,
-  importSummary,
+  importRowName,
+  importStep,
   importTemplateCsv,
+  importTitle,
   moreRowsText,
-  rejectedHeadline,
-  rejectedRowText,
-  rowOutcomeText,
+  outcomeLabel,
+  rowProblems,
   utf8Length,
 } from "./hotel-import.format";
 
@@ -65,163 +72,102 @@ describe("hotel-import.format", () => {
     expect(importTemplateCsv("venues")).toBe(`\uFEFF${VENUE_IMPORT_COLUMNS.join(",")}`);
   });
 
-  describe("importSummary", () => {
-    it("reports a dry run as checked-not-saved, with each outcome counted", () => {
-      const r = result({
-        dryRun: true,
-        applied: false,
-        totalRows: 50,
+  it("titles the page with what is being imported", () => {
+    expect(importTitle("rates")).toBe("Import rates");
+    expect(importTitle(null)).toBe("Import");
+  });
+
+  it("moves a file through its three steps, back to the check once it changes", () => {
+    const checked = { dryRun: true };
+    expect(importStep({ hasFile: false, result: null, isStale: false })).toBe(0);
+    expect(importStep({ hasFile: true, result: null, isStale: false })).toBe(1);
+    expect(importStep({ hasFile: true, result: checked, isStale: false })).toBe(2);
+    expect(importStep({ hasFile: true, result: checked, isStale: true })).toBe(1);
+    expect(importStep({ hasFile: true, result: { dryRun: false }, isStale: false })).toBe(3);
+  });
+
+  describe("a checked file", () => {
+    const checked = (overrides: Partial<HotelImportResult>) =>
+      result({ dryRun: true, applied: false, created: 0, destinationsCreated: 0, ...overrides });
+
+    it("says how many rows need a look, and what is ready", () => {
+      const mixed = checked({
         created: 40,
         updated: 5,
         unchanged: 3,
-        destinationsCreated: 0,
         rejected: [
           { line: 5, errors: [] },
           { line: 9, errors: [] },
         ],
       });
-      expect(importSummary(r)).toBe(
-        "Checked 50 rows: 40 to add, 5 to update, 3 unchanged, 2 rejected — nothing saved yet.",
+      expect(hasRejections(mixed)).toBe(true);
+      expect(checkedTitle(mixed)).toBe("Two rows need a look");
+      expect(checkedNote(mixed)).toBe(
+        "45 are ready. 3 are the same as ours. Nothing is added until you say so.",
       );
+      expect(addLabel(mixed)).toBe("Save the 45 ready ones");
     });
 
-    it("says how many new destinations a dry run would add", () => {
-      const r = result({
-        dryRun: true,
-        applied: false,
-        totalRows: 1,
-        created: 1,
-        updated: 0,
+    it("says every row is ready, with the new places and photos it brings", () => {
+      const clean = checked({
+        totalRows: 2,
+        created: 2,
         destinationsCreated: 1,
+        mediaRegistered: 2,
       });
-      expect(importSummary(r)).toBe(
-        "Checked 1 row: 1 to add, 0 to update, 0 unchanged, 0 rejected — would add 1 new destination; nothing saved yet.",
+      expect(checkedTitle(clean)).toBe("All 2 rows are ready");
+      expect(checkedNote(clean)).toBe(
+        "It also adds 1 new place and 2 photos. Nothing is added until you say so.",
       );
+      expect(addLabel(clean)).toBe("Add the 2 ready ones");
+      expect(dryRunDestinationsNote(clean)).toBe("It also adds 1 new place.");
+      expect(dryRunDestinationsNote(checked({ created: 1 }))).toBeNull();
+      expect(checkedTitle(checked({ totalRows: 1, created: 1 }))).toBe("The row is ready");
+      expect(addLabel(checked({ updated: 1 }))).toBe("Update the ready one");
+      expect(addLabel(checked({ mediaRegistered: 3 }))).toBe("Add 3 photos");
     });
 
-    it("says how many images a dry run would register, beside any new destination", () => {
-      const preview = { dryRun: true, applied: false, created: 0, updated: 0, rejected: [] };
-      expect(
-        importSummary(
-          result({
-            ...preview,
-            totalRows: 1,
-            unchanged: 1,
-            destinationsCreated: 0,
-            mediaRegistered: 1,
-          }),
-        ),
-      ).toBe(
-        "Checked 1 row: 0 to add, 0 to update, 1 unchanged, 0 rejected — would register 1 image; nothing saved yet.",
-      );
-      expect(
-        importSummary(
-          result({
-            ...preview,
-            totalRows: 2,
-            created: 1,
-            unchanged: 1,
-            destinationsCreated: 1,
-            mediaRegistered: 2,
-          }),
-        ),
-      ).toBe(
-        "Checked 2 rows: 1 to add, 0 to update, 1 unchanged, 0 rejected — would add 1 new destination; would register 2 images; nothing saved yet.",
-      );
+    it("says when nothing in it is new", () => {
+      expect(checkedTitle(checked({ totalRows: 3, unchanged: 3 }))).toBe("Nothing new in 3 rows");
+    });
+  });
+
+  describe("an import that ran", () => {
+    it("counts what it added and updated, and what it left", () => {
+      const both = result({ updated: 2, unchanged: 8, mediaRegistered: 4 });
+      expect(importedTitle(both)).toBe("48 hotels added, 2 updated");
+      expect(importedNote(both)).toBe("8 were the same as ours. With 3 new places and 4 photos.");
+      expect(importedTitle(result({ created: 1 }))).toBe("1 hotel added");
+      expect(importedTitle(result({ created: 0, updated: 3 }))).toBe("3 hotels updated");
+      expect(importedNote(result({ destinationsCreated: 0 }))).toBeNull();
     });
 
-    it("names one destination and one image in the singular", () => {
-      expect(
-        importSummary(
-          result({ created: 1, updated: 0, destinationsCreated: 1, mediaRegistered: 1 }),
-        ),
-      ).toBe("Imported 1 created · 0 updated · 1 new destination · 1 image.");
-    });
-
-    it("summarises an applied import with its counts", () => {
-      expect(
-        importSummary(
-          result({ created: 48, updated: 2, destinationsCreated: 3, mediaRegistered: 4 }),
-        ),
-      ).toBe("Imported 48 created · 2 updated · 3 new destinations · 4 images.");
-    });
-
-    it("omits zero unchanged rows, destinations and images, and counts unchanged rows when some are", () => {
-      expect(
-        importSummary(
-          result({ created: 10, updated: 0, destinationsCreated: 0, mediaRegistered: 0 }),
-        ),
-      ).toBe("Imported 10 created · 0 updated.");
-      expect(
-        importSummary(result({ created: 1, updated: 1, unchanged: 8, destinationsCreated: 0 })),
-      ).toBe("Imported 1 created · 1 updated · 8 unchanged.");
-    });
-
-    it("says nothing imported when a real run applied nothing (all rows rejected)", () => {
-      expect(
-        importSummary(
-          result({
-            applied: false,
-            created: 0,
-            updated: 0,
-            totalRows: 1,
-            rejected: [{ line: 1, errors: [] }],
-          }),
-        ),
-      ).toBe("Nothing imported — all 1 row was rejected.");
-    });
-
-    it("counts the images a run registered on hotels that otherwise matched", () => {
-      expect(
-        importSummary(
-          result({
-            created: 0,
-            updated: 0,
-            unchanged: 3,
-            destinationsCreated: 0,
-            mediaRegistered: 3,
-          }),
-        ),
-      ).toBe("Imported 0 created · 0 updated · 3 unchanged · 3 images.");
+    it("counts the photos it added to hotels that were otherwise the same", () => {
+      const photos = result({
+        created: 0,
+        unchanged: 3,
+        destinationsCreated: 0,
+        mediaRegistered: 3,
+      });
+      expect(importedTitle(photos)).toBe("3 photos added");
+      expect(importedNote(photos)).toBe("3 were the same as ours.");
     });
 
     // The API answers `applied: false` when a real run wrote nothing (core hotelImportResult).
-    it("says nothing imported when every row already matches, naming any rejected", () => {
-      const unchanged = { applied: false, created: 0, updated: 0, destinationsCreated: 0 };
-      expect(importSummary(result({ ...unchanged, totalRows: 4, unchanged: 4 }))).toBe(
-        "Nothing imported — 4 unchanged.",
-      );
-      expect(
-        importSummary(
-          result({ ...unchanged, totalRows: 3, unchanged: 2, rejected: [{ line: 3, errors: [] }] }),
-        ),
-      ).toBe("Nothing imported — 2 unchanged, 1 rejected.");
+    it("says nothing was added when it wrote nothing, and why", () => {
+      const none = result({
+        applied: false,
+        created: 0,
+        unchanged: 2,
+        destinationsCreated: 0,
+        rejected: [{ line: 3, errors: [] }],
+      });
+      expect(importedTitle(none)).toBe("Nothing was added");
+      expect(importedNote(none)).toBe("2 were the same as ours. 1 still needs a look.");
     });
   });
 
-  it("builds a rejected headline and a per-row line, and none when clean", () => {
-    const r = result({
-      totalRows: 50,
-      rejected: [
-        {
-          line: 5,
-          errors: [
-            { field: "destinationSlug", message: "required" },
-            { field: "website", message: "invalid url" },
-          ],
-        },
-      ],
-    });
-    expect(hasRejections(r)).toBe(true);
-    expect(rejectedHeadline(r)).toBe("1 of 50 rows rejected");
-    expect(rejectedRowText(r.rejected[0]!)).toBe(
-      "Line 5: destinationSlug — required; website — invalid url",
-    );
-    expect(hasRejections(result())).toBe(false);
-    expect(rejectedHeadline(result())).toBeNull();
-  });
-
-  describe("the per-row report", () => {
+  describe("the rows", () => {
     const report = result({
       dryRun: true,
       applied: false,
@@ -234,23 +180,45 @@ describe("hotel-import.format", () => {
       rejected: [{ line: 5, errors: [{ field: "name", message: "required" }] }],
     });
 
-    it("lists the rows that add or update a hotel, in file order, with the columns they change", () => {
+    it("lists the rows that add or change something, in the file's order", () => {
       expect(changingRows(report).map((r) => r.line)).toEqual([2, 4]);
-      expect(changingHeadline(report)).toBe("2 hotels to add or update");
-      expect(changingHeadline(result({ rows: [row()] }))).toBe("1 hotel added or updated");
+      expect(changingHeadline(report)).toBe("Two hotels ready");
+      expect(changingHeadline(result({ rows: [row()] }))).toBe("One hotel saved");
       expect(changingHeadline(result())).toBeNull();
-      expect(rowOutcomeText(row({ changedFields: ["city", "mapsUrl"] }), "hotels")).toBe(
-        "Line 2 · synthetic-lake-hotel · Update: city, mapsUrl",
-      );
-      expect(rowOutcomeText(row({ line: 4, slug: null, outcome: "create" }), "hotels")).toBe(
-        "Line 4 · New hotel",
-      );
+      expect(outcomeLabel("hotels", "create")).toBe("New hotel");
+      expect(outcomeLabel("rooms", "update")).toBe("Update");
+      expect(outcomeLabel("rooms", "unchanged")).toBe("Same as ours");
+      expect(outcomeLabel("rooms", "error")).toBe("Needs a look");
+    });
+
+    it("names a row by its hotel, or by its room under its hotel", () => {
+      expect(importRowName(row(), "hotels")).toEqual({
+        name: "Synthetic Lake Hotel",
+        hotel: "synthetic-lake-hotel",
+      });
+      expect(importRowName(row({ name: "Garden Suite" }), "rooms").name).toBe("Garden Suite");
+      expect(importRowName(row({ name: null }), "rooms")).toEqual({
+        name: "synthetic-lake-hotel",
+        hotel: null,
+      });
+      expect(importRowName(undefined, "hotels").name).toBe("Not read");
+    });
+
+    it("says what is wrong with a row, a line for each cell", () => {
+      const errors = [
+        { field: "destinationSlug", message: "required" },
+        { field: "website", message: "invalid url" },
+      ];
+      expect(rowProblems({ line: 5, errors })).toEqual([
+        "destinationSlug: required",
+        "website: invalid url",
+      ]);
     });
 
     // The downloaded report itself is tested in hotel-import.report.test.ts.
-    it("caps the lists on screen and points at the report for the rest", () => {
+    it("caps the lists on screen and points at the download for the rest", () => {
       expect(moreRowsText(20)).toBeNull();
-      expect(moreRowsText(23)).toBe("3 more in the downloaded report.");
+      expect(moreRowsText(23)).toBe("3 more in the list you can download");
     });
   });
 
@@ -263,11 +231,11 @@ describe("hotel-import.format", () => {
     );
   });
 
-  it("refuses an empty CSV and one over the 5 MB cap before it is sent", () => {
-    expect(importInputProblem("  \n ")).toBe("Paste or choose a CSV first");
+  it("refuses an empty file and one over the 5 MB cap before it is sent", () => {
+    expect(importInputProblem("  \n ")).toBe("Choose a file, or paste its rows, first");
     expect(importInputProblem("destinationSlug,name")).toBeNull();
     expect(importInputProblem("a".repeat(HOTEL_IMPORT_MAX_BYTES + 1))).toBe(
-      "The CSV is over 5 MB: split it into smaller files",
+      "This is over 5 MB: split it into smaller files",
     );
     expect(utf8Length("aé€😀")).toBe(1 + 2 + 3 + 4);
   });

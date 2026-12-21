@@ -8,7 +8,7 @@ import {
   VENUE_ID,
   venueViewFixture,
 } from "./hotels-admin.test-utils";
-import { RateItemRow } from "./rate-item-row";
+import { RateLinesTable } from "./rate-lines-table";
 
 const PLACES = {
   rooms: [roomCategoryViewFixture({ name: "Lake View Suite" })],
@@ -20,7 +20,7 @@ const noop = (): void => {};
 
 async function renderRow(item: RateItemView) {
   await renderWithProviders(
-    <RateItemRow item={item} places={PLACES} onEdit={noop} onDelete={noop} />,
+    <RateLinesTable items={[item]} places={PLACES} onEdit={noop} onDelete={noop} />,
   );
 }
 
@@ -34,7 +34,7 @@ function percentItem(minor: number, maxMinor: number | null): RateItemView {
   });
 }
 
-describe("RateItemRow", () => {
+describe("RateLinesTable (Admin-Rates)", () => {
   it("shows a percent item as its percentage, never as rupees with a unit", async () => {
     await renderRow(percentItem(1000, null));
     expect(screen.getByText("10%")).toBeOnTheScreen();
@@ -50,37 +50,37 @@ describe("RateItemRow", () => {
   it("shows a money item's amount or range in rupees and its unit", async () => {
     await renderRow(rateItemViewFixture());
     expect(screen.getByText("₹16,000–24,000")).toBeOnTheScreen();
-    expect(screen.getByText("per night")).toBeOnTheScreen();
+    expect(screen.getByText("a night")).toBeOnTheScreen();
   });
 
   it("names the room an item prices, in its title and its actions' labels", async () => {
     await renderRow(rateItemViewFixture({ roomCategoryId: ROOM_ID }));
-    expect(screen.getByText("Room rate · Lake View Suite")).toBeOnTheScreen();
+    expect(screen.getByText("Lake View Suite")).toBeOnTheScreen();
     expect(screen.getByLabelText("Edit Room rate for Lake View Suite")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Delete Room rate for Lake View Suite")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Remove Room rate for Lake View Suite")).toBeOnTheScreen();
   });
 
   it("names the venue a rental prices", async () => {
     await renderRow(rateItemViewFixture({ itemType: "venue_rental", venueId: VENUE_ID }));
-    expect(screen.getByText("Venue rental · Grand Ballroom")).toBeOnTheScreen();
+    expect(screen.getByText("Grand Ballroom")).toBeOnTheScreen();
     expect(screen.getByLabelText("Edit Venue rental for Grand Ballroom")).toBeOnTheScreen();
   });
 
   it("says a removed room or venue when the hotel no longer has it", async () => {
     await renderRow(rateItemViewFixture({ roomCategoryId: GONE_ID }));
-    expect(screen.getByText("Room rate · a removed room")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Delete Room rate for a removed room")).toBeOnTheScreen();
+    expect(screen.getByText("A removed room")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Remove Room rate for a removed room")).toBeOnTheScreen();
   });
 
   it("says a removed venue the same way", async () => {
     await renderRow(rateItemViewFixture({ itemType: "venue_rental", venueId: GONE_ID }));
-    expect(screen.getByText("Venue rental · a removed venue")).toBeOnTheScreen();
+    expect(screen.getByText("A removed venue")).toBeOnTheScreen();
   });
 
   it("shows the type alone until the hotel's rooms and venues are loaded", async () => {
     await renderWithProviders(
-      <RateItemRow
-        item={rateItemViewFixture({ roomCategoryId: ROOM_ID })}
+      <RateLinesTable
+        items={[rateItemViewFixture({ roomCategoryId: ROOM_ID })]}
         places={undefined}
         onEdit={noop}
         onDelete={noop}
@@ -88,5 +88,20 @@ describe("RateItemRow", () => {
     );
     expect(screen.getByText("Room rate")).toBeOnTheScreen();
     expect(screen.getByLabelText("Edit Room rate")).toBeOnTheScreen();
+  });
+
+  it("writes the lines only the team sees as amounts, never as a client's price", async () => {
+    await renderWithProviders(
+      <RateLinesTable items={[rateItemViewFixture()]} places={PLACES} isInternal />,
+    );
+    expect(screen.getByText("Amount")).toBeOnTheScreen();
+    expect(screen.queryByText("Clients see")).toBeNull();
+    expect(screen.getByText("₹16,000 to ₹24,000")).toBeOnTheScreen();
+  });
+
+  it("is read-only for a season that is over", async () => {
+    await renderWithProviders(<RateLinesTable items={[rateItemViewFixture()]} places={PLACES} />);
+    expect(screen.queryByLabelText(/^Edit/)).toBeNull();
+    expect(screen.queryByLabelText(/^Remove/)).toBeNull();
   });
 });

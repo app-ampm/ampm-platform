@@ -1,10 +1,8 @@
-import type { HotelStaffDetailView } from "@ampm/core";
+import { figureText, type HotelStaffDetailView } from "@ampm/core";
 
 /*
- * The staff hotel record (T5): the sections its tab strip offers and the header's lines. Only the
- * sections that have a route are here; T5's Overview and the split Rooms / Venues / Contacts tabs have
- * no page yet. Documents takes T5's Menus slot (menus are documents, D-187 §6), and References is
- * TW-22's tab after Media.
+ * A staff hotel page (Admin-Hotel): the sections its tabs offer and the line under the hotel's name. The
+ * board's Enquiries and Changes have no page and no data yet; Past weddings and Files are AMPM's own.
  */
 
 export type HotelRecordSection = "details" | "rates" | "documents" | "media" | "references";
@@ -12,20 +10,20 @@ export type HotelRecordSection = "details" | "rates" | "documents" | "media" | "
 export interface HotelRecordTab {
   readonly value: HotelRecordSection;
   readonly label: string;
-  /** The key a person needs to see the tab; a tab without one shows to everyone who reaches the record. */
+  /** The key a person needs to see the tab; a tab without one shows to everyone who reaches the hotel. */
   readonly readKey?: string | undefined;
 }
 
 /**
- * The record strip, in T5's order: rooms and venues, rate cards, the documents in Menus' place, media,
- * then TW-22's references. Documents shows only to a role that reads them (permission-matrix §5.3).
+ * The hotel's tabs in the board's order. Files shows only to a role that reads them (permission-matrix
+ * §5.3).
  */
 export const HOTEL_RECORD_TABS: readonly HotelRecordTab[] = [
-  { value: "details", label: "Rooms, venues & contacts" },
-  { value: "rates", label: "Rate cards" },
-  { value: "documents", label: "Documents", readKey: "hotels.hotel_documents.read" },
-  { value: "media", label: "Media" },
-  { value: "references", label: "References" },
+  { value: "details", label: "About" },
+  { value: "rates", label: "Rates" },
+  { value: "media", label: "Photos" },
+  { value: "references", label: "Past weddings" },
+  { value: "documents", label: "Files", readKey: "hotels.hotel_documents.read" },
 ];
 
 /**
@@ -33,7 +31,7 @@ export const HOTEL_RECORD_TABS: readonly HotelRecordTab[] = [
  * open section's own, so the strip always shows where they are (before `/me` answers too).
  *
  * @example
- * visibleHotelRecordTabs(useStaffAccess(), "rates"); // Finance: no Documents tab
+ * visibleHotelRecordTabs(useStaffAccess(), "rates"); // Finance: no Files tab
  */
 export function visibleHotelRecordTabs(
   access: { can(key: string): boolean },
@@ -49,7 +47,7 @@ export function hotelRecordSection(value: string): HotelRecordSection | undefine
   return HOTEL_RECORD_TABS.find((tab) => tab.value === value)?.value;
 }
 
-/** The route of each section; the media manager is the record's own page. */
+/** The route of each section; the photos are the record's own page. */
 export const HOTEL_RECORD_PATHNAME = {
   details: "/hotels-admin/[hotelId]/details",
   rates: "/hotels-admin/[hotelId]/rates",
@@ -58,7 +56,28 @@ export const HOTEL_RECORD_PATHNAME = {
   references: "/hotels-admin/[hotelId]/references",
 } as const satisfies Record<HotelRecordSection, string>;
 
-/** The eyebrow over the hotel's name: "Hotels · Udaipur" once the hotel has loaded (T5). */
-export function hotelRecordEyebrow(hotel: HotelStaffDetailView | undefined): string {
-  return hotel ? `Hotels · ${hotel.destination.name}` : "Hotels";
+/** How many the hotel's largest venue seats at tables; null when no venue says. */
+export function hotelSeats(venues: HotelStaffDetailView["venues"]): number | null {
+  const seated = venues.flatMap(({ capacityBanquet }) => capacityBanquet ?? []);
+  return seated.length === 0 ? null : Math.max(...seated);
+}
+
+/**
+ * The line under the hotel's name: where it is, then its rooms and the most it seats.
+ *
+ * @example
+ * hotelRecordFacts(hotel); // "Lake Pichola, Udaipur. 80 rooms, holds 420."
+ */
+export function hotelRecordFacts(hotel: HotelStaffDetailView): string {
+  const place = [hotel.locality, hotel.destination.name].filter(Boolean).join(", ");
+  const seats = hotelSeats(hotel.venues);
+  const size = [
+    hotel.totalRooms === null
+      ? null
+      : `${figureText(hotel.totalRooms)} ${hotel.totalRooms === 1 ? "room" : "rooms"}`,
+    seats === null ? null : `holds ${figureText(seats)}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return size ? `${place}. ${size.charAt(0).toUpperCase()}${size.slice(1)}.` : place;
 }

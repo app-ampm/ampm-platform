@@ -85,7 +85,7 @@ function DemoChoices({
   return (
     <Stack gap={3}>
       <Input
-        label="Find a hotel or destination"
+        label="Find a hotel or a place"
         leadingIcon="search"
         value={state.search}
         onChangeText={state.setSearch}
@@ -94,7 +94,7 @@ function DemoChoices({
       {shown.map((candidate: DemoCandidate) => (
         <Checkbox
           key={candidate.hotelId}
-          label={`${candidate.name} · ${candidate.destinationName}`}
+          label={`${candidate.name}, ${candidate.destinationName}`}
           checked={state.chosen.some((chosen) => chosen.hotelId === candidate.hotelId)}
           disabled={!canEdit}
           onCheckedChange={(on) => state.toggle(candidate.hotelId, on)}
@@ -112,8 +112,8 @@ function DemoSummary({ state }: { readonly state: DemoHotels }) {
   return (
     <Stack gap={3}>
       <Callout kind="info" title={demoLimitsText(limits)}>
-        A demo prospect sees only these hotels, at indicative prices. Change the limits in
-        Configuration, under Demo hotel limits.
+        Someone trying a demo sees only these hotels, at guide prices. Change the limits in
+        Settings, under Demo hotel limits.
       </Callout>
       <Text variant="label" tone="body" accessibilityLiveRegion="polite" testID="demo-hotels-count">
         {demoChosenText(state.chosen)}

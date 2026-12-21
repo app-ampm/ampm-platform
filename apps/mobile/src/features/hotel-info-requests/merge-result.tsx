@@ -2,7 +2,9 @@ import { useRouter } from "expo-router";
 
 import { useHotelMedia, useStaffHotel } from "@ampm/api-client";
 import type { HotelMergeSummary } from "@ampm/core";
-import { Button, Card, Icon, Row, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Icon, Row, Skeleton, Stack, Text } from "@ampm/ui";
+
+import { Panel } from "@/components/panel";
 
 import { activationChecklist } from "./merge-checklist";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
@@ -55,13 +57,10 @@ export function MergeResult({ summary }: MergeResultProps) {
   const router = useRouter();
   const contacts = summary.contactsCreated + summary.contactsUpdated;
   return (
-    <Card padding="md" testID="merge-result">
+    <Panel title={COPY.title} tone="peacock" testID="merge-result">
       <Stack gap={4}>
         <Stack gap={1}>
-          <Text variant="heading">{COPY.title}</Text>
-          <Text variant="body" tone="body">
-            {summary.isNewHotel ? COPY.newHotel : COPY.existingHotel}
-          </Text>
+          <Text weight="bold">{summary.isNewHotel ? COPY.newHotel : COPY.existingHotel}</Text>
           <Text variant="data" tone="muted">
             {COPY.counts(summary.fields.length, contacts, summary.documentsAdopted)}
           </Text>
@@ -84,6 +83,6 @@ export function MergeResult({ summary }: MergeResultProps) {
           {COPY.openHotel}
         </Button>
       </Stack>
-    </Card>
+    </Panel>
   );
 }

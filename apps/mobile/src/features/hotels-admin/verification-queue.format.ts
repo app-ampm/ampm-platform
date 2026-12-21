@@ -1,18 +1,26 @@
 import {
+  figureText,
   formatDay,
   hotelVerificationFieldGroup,
   type HotelVerificationFieldGroup,
   type VerificationQueueItem,
 } from "@ampm/core";
 
-/** Each field group's name on the queue and the record sheet (TW-24; policies are the booking terms). */
+import { verificationSourceLabel } from "./hotels-admin.format";
+
+/*
+ * The words of the checks queue (Admin-Checks, TW-24): what is to be checked, when it was last checked and
+ * by whom, and the hotel to start with. No fetching, no rules.
+ */
+
+/** Each group's name on the queue and the record sheet (TW-24; policies are the booking terms). */
 export const FIELD_GROUP_LABELS: Record<HotelVerificationFieldGroup, string> = {
-  profile: "Profile",
+  profile: "About the hotel",
   rooms: "Rooms",
   venues: "Venues",
   rates: "Rates",
-  availability: "Availability",
-  media: "Media",
+  availability: "Free dates",
+  media: "Photos",
   contacts: "Contacts",
   policies: "Booking terms",
 };
@@ -21,27 +29,55 @@ export const FIELD_GROUPS: readonly HotelVerificationFieldGroup[] =
   hotelVerificationFieldGroup.options;
 
 /**
- * When a row is due, as its chip says: "Stale" for a group past its age, otherwise "Due 12 Jan 2027".
+ * The page's title: "27 things to check", with "+" while more pages wait; "Nothing to check"; and with
+ * Show all, "Every check".
  *
  * @example
- * queueDueLabel({ ...item, status: "stale" }); // "Stale"
+ * queueTitle({ count: 27, hasMore: false, isAll: false }); // "27 things to check"
  */
-export function queueDueLabel(item: Pick<VerificationQueueItem, "status" | "nextDueAt">): string {
-  if (item.status === "stale") return "Stale";
-  return item.nextDueAt ? `Due ${formatDay(item.nextDueAt)}` : "No due date";
+export function queueTitle(queue: {
+  /** The rows loaded; null while they load. */
+  readonly count: number | null;
+  readonly hasMore: boolean;
+  readonly isAll: boolean;
+}): string {
+  if (queue.isAll) return "Every check";
+  if (queue.count === null) return "Things to check";
+  if (queue.count === 0) return "Nothing to check";
+  const count = `${figureText(queue.count)}${queue.hasMore ? "+" : ""}`;
+  return `${count} ${queue.count === 1 && !queue.hasMore ? "thing" : "things"} to check`;
 }
 
-/** Who last verified a row: their name, or "AMPM" for one the system or a hotel form recorded. */
+/** The line under the title: what the list holds and its order. */
+export function queueNote(isAll: boolean, dueSoonDays = 30): string {
+  return isAll
+    ? "The latest check of everything at every active hotel, the first to turn old on top."
+    : `Old, or turning old within ${dueSoonDays} days. The oldest come first.`;
+}
+
+/**
+ * When a row turns old, as its chip says: "Old" once it has, otherwise "Until 12 Jan 2027".
+ *
+ * @example
+ * queueDueLabel({ ...item, status: "stale" }); // "Old"
+ */
+export function queueDueLabel(item: Pick<VerificationQueueItem, "status" | "nextDueAt">): string {
+  if (item.status === "stale") return "Old";
+  return item.nextDueAt ? `Until ${formatDay(item.nextDueAt)}` : "No end date";
+}
+
+/** Who last checked a row: their name, or "AMPM" for one the system or a hotel's form recorded. */
 export function verifierName(item: Pick<VerificationQueueItem, "verifiedByName">): string {
   return item.verifiedByName ?? "AMPM";
 }
 
-/** "Verified 14 Oct 2026 by Asha Admin", or "Never dated" for a row with no date. */
-export function lastVerifiedText(
-  item: Pick<VerificationQueueItem, "verifiedAt" | "verifiedByName">,
+/** Who checked it and how, under the day: "Asha Admin, by phone", "From the hotel’s form". */
+export function checkedByText(
+  item: Pick<VerificationQueueItem, "verifiedByName" | "source">,
 ): string {
-  if (!item.verifiedAt) return "Never dated";
-  return `${formatDay(item.verifiedAt)} · ${verifierName(item)}`;
+  if (item.source === "hotel_form") return "From the hotel’s form";
+  const how = item.source ? `, by ${verificationSourceLabel(item.source).toLowerCase()}` : "";
+  return `${verifierName(item)}${how}`;
 }
 
 /** What a screen reader hears for a row. */
@@ -49,7 +85,7 @@ export function queueRowSummary(item: VerificationQueueItem): string {
   return `${item.hotelName}, ${item.destinationName}. ${FIELD_GROUP_LABELS[item.fieldGroup]}: ${queueDueLabel(item)}.`;
 }
 
-/** The loaded rows of one hotel, by field group: what the record sheet marks as queued. */
+/** The loaded rows of one hotel, by field group: what the record sheet marks as waiting. */
 export function hotelQueueRows(
   items: readonly VerificationQueueItem[],
   hotelId: string,
@@ -57,4 +93,13 @@ export function hotelQueueRows(
   return new Map(
     items.filter((item) => item.hotelId === hotelId).map((item) => [item.fieldGroup, item]),
   );
+}
+
+/** What waits at one hotel, in the groups' usual order: "Rates, photos and contacts". */
+export function waitingAtHotel(
+  items: readonly VerificationQueueItem[],
+  hotelId: string,
+): readonly string[] {
+  const rows = hotelQueueRows(items, hotelId);
+  return FIELD_GROUPS.filter((group) => rows.has(group)).map((group) => FIELD_GROUP_LABELS[group]);
 }

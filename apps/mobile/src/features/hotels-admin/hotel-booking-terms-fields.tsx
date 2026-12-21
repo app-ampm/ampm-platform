@@ -15,13 +15,13 @@ function StayMinimums(props: ProfileFieldsProps) {
   return (
     <>
       <Input
-        label="Minimum rooms without a buyout"
+        label="Fewest rooms without taking it all"
         {...checkedField(props, "minRoomsWithoutBuyout")}
         keyboardType="number-pad"
         testID="hotel-min-rooms"
       />
       <Input
-        label="Minimum nights"
+        label="Fewest nights"
         {...checkedField(props, "minNights")}
         keyboardType="number-pad"
         testID="hotel-min-nights"
@@ -31,7 +31,7 @@ function StayMinimums(props: ProfileFieldsProps) {
 }
 
 /**
- * The hotel's booking terms (D-178, decision 12) in the dashed-gold internal panel: whether a wedding
+ * The hotel's booking terms (D-178, decision 12) in the internal panel: whether a wedding
  * needs the whole hotel, the fewest rooms without a buyout and the fewest nights, whether several
  * functions may run at once, and notes. INTERNAL: every profile editor sees and sets them (they are not
  * the restricted internal rating and notes), and no client view carries them. "Not set" saves null.
@@ -41,10 +41,10 @@ function StayMinimums(props: ProfileFieldsProps) {
 export function HotelBookingTermsFields(props: ProfileFieldsProps) {
   const { draft, patch } = props;
   return (
-    <InternalPanel label="Booking terms · seen only by AMPM" testID="hotel-booking-terms">
+    <InternalPanel label="Booking terms, only for the team" testID="hotel-booking-terms">
       <Stack gap={4}>
         <MediaOptionPicker
-          label="Full-hotel buyout for weddings"
+          label="Taking the whole hotel"
           value={draft.weddingBuyoutPolicy}
           options={BUYOUT_CHOICES}
           optionLabel={buyoutChoiceLabel}

@@ -1,248 +1,136 @@
-import { useState } from "react";
+import type { RateCardView, RateItemView, VerificationView } from "@ampm/core";
+import { Button, Callout, InternalPanel, Row, StatusChip, Text } from "@ampm/ui";
 
-import { useDeleteRateCard, useDeleteRateItem } from "@ampm/api-client";
-import type { RateCardView, RateItemView } from "@ampm/core";
-import { Button, Card, ConfirmSheet, Row, Stack, Text, useToast } from "@ampm/ui";
+import { FactRows } from "@/components/fact-rows";
+import { Panel } from "@/components/panel";
 
 import type { RateItemPlaces } from "./hotels-admin.format";
-import { RateCardDuplicateSheet } from "./rate-card-duplicate-sheet";
-import { RateCardEditSheet } from "./rate-card-edit-sheet";
-import { RateCardHeader } from "./rate-card-header";
-import { RateCardRetireSheet } from "./rate-card-retire-sheet";
-import { RateItemEditSheet } from "./rate-item-edit-sheet";
-import { RateItemRow } from "./rate-item-row";
-import { VerifyCardSheet } from "./verify-card-sheet";
-
-/** The edit / verify / delete state for one rate card and its items, kept out of the view. */
-function useRateCardPanel(hotelId: string, card: RateCardView) {
-  const toast = useToast();
-  const deleteCard = useDeleteRateCard(hotelId);
-  const deleteItem = useDeleteRateItem(hotelId);
-  const [editingCard, setEditingCard] = useState<{ readonly card: RateCardView } | null>(null);
-  const [verifying, setVerifying] = useState(false);
-  const [deletingCard, setDeletingCard] = useState(false);
-  const [season, setSeason] = useState<"duplicate" | "retire" | null>(null);
-  const [itemEditing, setItemEditing] = useState<{ readonly item: RateItemView | null } | null>(
-    null,
-  );
-  const [itemDeleting, setItemDeleting] = useState<RateItemView | null>(null);
-  const confirmDeleteCard = (): void => {
-    if (deleteCard.isPending) return;
-    deleteCard.mutate(card.id, {
-      onSuccess: () => {
-        toast.show({ title: `${card.name} removed`, tone: "success" });
-        setDeletingCard(false);
-      },
-      onError: () => toast.show({ title: "Could not remove the rate card", tone: "danger" }),
-    });
-  };
-  const confirmDeleteItem = (): void => {
-    if (!itemDeleting || deleteItem.isPending) return;
-    deleteItem.mutate(
-      { cardId: card.id, itemId: itemDeleting.id },
-      {
-        onSuccess: () => {
-          toast.show({ title: "Rate item removed", tone: "success" });
-          setItemDeleting(null);
-        },
-        onError: () => toast.show({ title: "Could not remove the rate item", tone: "danger" }),
-      },
-    );
-  };
-  return {
-    editingCard,
-    setEditingCard,
-    verifying,
-    setVerifying,
-    deletingCard,
-    setDeletingCard,
-    season,
-    setSeason,
-    itemEditing,
-    setItemEditing,
-    itemDeleting,
-    setItemDeleting,
-    confirmDeleteCard,
-    confirmDeleteItem,
-    cardDeletePending: deleteCard.isPending,
-    itemDeletePending: deleteItem.isPending,
-  };
-}
-
-type Panel = ReturnType<typeof useRateCardPanel>;
-
-interface RateItemListProps {
-  readonly card: RateCardView;
-  readonly places: RateItemPlaces | undefined;
-  /** Absent on a retired card, whose items are read-only. */
-  readonly onEdit?: ((item: RateItemView) => void) | undefined;
-  readonly onDelete?: ((item: RateItemView) => void) | undefined;
-}
-
-/** The card's rate items, each with the room or venue it prices; a hint while it has none. */
-function RateItemList({ card, places, onEdit, onDelete }: RateItemListProps) {
-  if (card.items.length === 0) {
-    return (
-      <Text variant="bodySmall" tone="muted">
-        No items yet. Add the rates this card covers.
-      </Text>
-    );
-  }
-  return (
-    <Stack gap={3}>
-      {card.items.map((item) => (
-        <RateItemRow
-          key={item.id}
-          item={item}
-          places={places}
-          onEdit={onEdit ? () => onEdit(item) : undefined}
-          onDelete={onDelete ? () => onDelete(item) : undefined}
-        />
-      ))}
-    </Stack>
-  );
-}
-
-/** The card's rate items, with an action to add one unless the card is retired. */
-function RateCardItems({ onAdd, ...list }: RateItemListProps & { readonly onAdd?: () => void }) {
-  return (
-    <Stack gap={3}>
-      <Row justify="between" align="center">
-        <Text variant="label">Items</Text>
-        {onAdd ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="plus"
-            onPress={onAdd}
-            testID={`rate-card-${list.card.id}-add-item`}
-          >
-            Add item
-          </Button>
-        ) : null}
-      </Row>
-      <RateItemList {...list} />
-    </Stack>
-  );
-}
-
-/** Duplicate for next season, and Retire (D-236): one open at a time. */
-function RateCardSeasonSheets({
-  hotelId,
-  card,
-  panel,
-}: {
-  readonly hotelId: string;
-  readonly card: RateCardView;
-  readonly panel: Panel;
-}) {
-  return (
-    <>
-      <RateCardDuplicateSheet
-        hotelId={hotelId}
-        card={panel.season === "duplicate" ? card : null}
-        onClose={() => panel.setSeason(null)}
-      />
-      <RateCardRetireSheet
-        hotelId={hotelId}
-        card={panel.season === "retire" ? card : null}
-        onClose={() => panel.setSeason(null)}
-      />
-    </>
-  );
-}
-
-/** The card's own editors, verify sheet and the two remove confirms. */
-function RateCardSheets({
-  hotelId,
-  card,
-  panel,
-}: {
-  readonly hotelId: string;
-  readonly card: RateCardView;
-  readonly panel: Panel;
-}) {
-  return (
-    <>
-      <RateCardEditSheet
-        hotelId={hotelId}
-        open={panel.editingCard !== null}
-        card={panel.editingCard?.card ?? null}
-        onClose={() => panel.setEditingCard(null)}
-      />
-      <RateItemEditSheet
-        hotelId={hotelId}
-        cardId={card.id}
-        open={panel.itemEditing !== null}
-        item={panel.itemEditing?.item ?? null}
-        onClose={() => panel.setItemEditing(null)}
-      />
-      <RateCardSeasonSheets hotelId={hotelId} card={card} panel={panel} />
-      <VerifyCardSheet
-        hotelId={hotelId}
-        cardId={panel.verifying ? card.id : null}
-        onClose={() => panel.setVerifying(false)}
-      />
-      <ConfirmSheet
-        open={panel.deletingCard}
-        onClose={() => panel.setDeletingCard(false)}
-        title={`Remove ${card.name}?`}
-        description="This removes the rate card and its items from the hotel."
-        confirmLabel="Remove"
-        destructive
-        loading={panel.cardDeletePending}
-        onConfirm={panel.confirmDeleteCard}
-        testID={`rate-card-${card.id}-remove`}
-      />
-      <ConfirmSheet
-        open={panel.itemDeleting !== null}
-        onClose={() => panel.setItemDeleting(null)}
-        title="Remove rate item?"
-        description="This removes the rate item from the card."
-        confirmLabel="Remove"
-        destructive
-        loading={panel.itemDeletePending}
-        onConfirm={panel.confirmDeleteItem}
-        testID={`rate-item-remove-${card.id}`}
-      />
-    </>
-  );
-}
+import { seasonChip, seasonDays, seasonNote } from "./rate-lines.format";
+import { RateLinesTable } from "./rate-lines-table";
+import type { RateSheet } from "./rate-sheets";
 
 export interface RateCardPanelProps {
-  readonly hotelId: string;
   readonly card: RateCardView;
   /** The hotel's live rooms and venues (the staff hotel the screen reads); undefined until it loads. */
   readonly places: RateItemPlaces | undefined;
+  /** The hotel's checks, one of which dates the season's chip. */
+  readonly verifications: readonly VerificationView[];
+  readonly onOpen: (sheet: RateSheet) => void;
+}
+
+/** Where the rates came from and the team's notes on them (RESTRICTED), in the team-only panel. */
+function SeasonNotes({ card }: { readonly card: RateCardView }) {
+  const facts = [
+    card.source ? { key: "source", label: "Came from", value: card.source } : null,
+    card.internalNotes ? { key: "notes", label: "Our notes", value: card.internalNotes } : null,
+  ].flatMap((fact) => fact ?? []);
+  if (facts.length === 0) return null;
+  return (
+    <InternalPanel testID={`rate-card-${card.id}-internal`}>
+      <FactRows items={facts} />
+    </InternalPanel>
+  );
+}
+
+/** Edit and Retire a season still in use, and Remove; one that is over keeps only Remove (D-236). */
+function SeasonActions({ card, onOpen }: Pick<RateCardPanelProps, "card" | "onOpen">) {
+  const id = `rate-card-${card.id}`;
+  const isOver = card.status === "retired";
+  return (
+    <Row gap={2} wrap>
+      {isOver ? null : (
+        <>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="edit"
+            onPress={() => onOpen({ kind: "edit" })}
+            testID={`${id}-edit`}
+          >
+            Edit the season
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="lock"
+            onPress={() => onOpen({ kind: "retire" })}
+            testID={`${id}-retire`}
+          >
+            Close it
+          </Button>
+        </>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        icon="trash"
+        accessibilityLabel={`Remove ${card.name}`}
+        onPress={() => onOpen({ kind: "remove" })}
+        testID={`${id}-delete`}
+      >
+        Remove
+      </Button>
+    </Row>
+  );
+}
+
+/** The season's lines: those clients see, then those only the team sees, in the team-only panel. */
+function SeasonLines({ card, places, onOpen }: Omit<RateCardPanelProps, "verifications">) {
+  const isOver = card.status === "retired";
+  const actions = isOver
+    ? {}
+    : {
+        onEdit: (item: RateItemView) => onOpen({ kind: "item", item }),
+        onDelete: (item: RateItemView) => onOpen({ kind: "remove-item", item }),
+      };
+  const shown = card.items.filter((item) => item.clientVisible);
+  const hidden = card.items.filter((item) => !item.clientVisible);
+  if (card.items.length === 0) {
+    return <Text tone="muted">No lines yet. Add what this season charges for.</Text>;
+  }
+  return (
+    <>
+      {shown.length > 0 ? (
+        <RateLinesTable items={shown} places={places} testID="rate-lines" {...actions} />
+      ) : null}
+      {hidden.length > 0 ? (
+        <InternalPanel label="Clients never see these lines" testID="rate-lines-internal">
+          <RateLinesTable items={hidden} places={places} isInternal {...actions} />
+        </InternalPanel>
+      ) : null}
+    </>
+  );
 }
 
 /**
- * One rate card: its header, its items, and the editors, verify, season and remove sheets it owns. A
- * retired card's items are read-only (D-236).
+ * One season's rates (Admin-Rates): its name and whether it is checked, the days it covers, its lines, what
+ * its state means for clients, the team's notes, and Edit, Close and Remove. A season that is over is
+ * read-only (D-236).
+ *
+ *   <RateCardPanel card={card} places={hotel} verifications={checks} onOpen={setSheet} />
  */
-export function RateCardPanel({ hotelId, card, places }: RateCardPanelProps) {
-  const panel = useRateCardPanel(hotelId, card);
-  const editable = card.status !== "retired";
+export function RateCardPanel(props: RateCardPanelProps) {
+  const { card, verifications, onOpen } = props;
+  const chip = seasonChip(card, verifications, new Date());
+  const days = seasonDays(card);
   return (
-    <Card testID={`rate-card-panel-${card.id}`}>
-      <Stack gap={4}>
-        <RateCardHeader
-          card={card}
-          onEdit={() => panel.setEditingCard({ card })}
-          onVerify={() => panel.setVerifying(true)}
-          onDuplicate={() => panel.setSeason("duplicate")}
-          onRetire={() => panel.setSeason("retire")}
-          onDelete={() => panel.setDeletingCard(true)}
+    <Panel
+      title={card.name}
+      trailing={
+        <StatusChip
+          label={chip.label}
+          tone={chip.tone}
+          icon={card.status === "stale" ? "history" : undefined}
+          testID={`rate-card-${card.id}-status`}
         />
-        <RateCardItems
-          card={card}
-          places={places}
-          onAdd={editable ? () => panel.setItemEditing({ item: null }) : undefined}
-          onEdit={editable ? (item) => panel.setItemEditing({ item }) : undefined}
-          onDelete={editable ? (item) => panel.setItemDeleting(item) : undefined}
-        />
-      </Stack>
-      <RateCardSheets hotelId={hotelId} card={card} panel={panel} />
-    </Card>
+      }
+      testID={`rate-card-panel-${card.id}`}
+    >
+      {days ? <Text tone="muted">{days}</Text> : null}
+      <SeasonLines {...props} />
+      <Callout kind="info" title={seasonNote(card.status)} testID={`rate-card-${card.id}-note`} />
+      <SeasonNotes card={card} />
+      <SeasonActions card={card} onOpen={onOpen} />
+    </Panel>
   );
 }

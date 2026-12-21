@@ -51,7 +51,7 @@ export function pickedFileError(draft: DocumentUploadDraft): string | undefined 
  */
 export function validateDocumentUpload(draft: DocumentUploadDraft): DocumentUploadErrors {
   return {
-    type: draft.type ? undefined : "Choose what this document is",
+    type: draft.type ? undefined : "Choose what this file is",
     title:
       draft.title.trim().length > HOTEL_DOCUMENT_TITLE_MAX
         ? `Keep the title to ${HOTEL_DOCUMENT_TITLE_MAX} characters`
@@ -100,7 +100,7 @@ export function titleHint(
  * server, a file over the cap).
  */
 export function uploadRefusalMessage(error: unknown): string {
-  if (!isAppError(error)) return "Could not upload the document. Try again.";
+  if (!isAppError(error)) return "Could not upload the file. Try again.";
   return error.details?.find((detail) => detail.path === "file")?.message ?? error.message;
 }
 

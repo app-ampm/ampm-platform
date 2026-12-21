@@ -1,123 +1,82 @@
-import { formatDay, HOTEL_FORM_SECTION_KEYS, type HotelInfoRequestSummaryView } from "@ampm/core";
-import { Stack, StatusChip, Text, useLayoutAt, type DataTableColumn } from "@ampm/ui";
+import type { HotelInfoRequestSummaryView } from "@ampm/core";
+import { Stack, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
 
+import { useRoomForAllColumns } from "../hotels-admin/use-room-for-all-columns";
 import {
-  expiryText,
+  activityText,
   infoRequestHotelName,
   infoRequestKindLabel,
-  infoRequestStatusLabel,
-  infoRequestStatusTone,
   isLinkExpired,
+  requestChip,
+  requestPlace,
 } from "./info-requests.format";
+import { SectionsBar } from "./sections-bar";
 
 /*
- * TW-99's columns (D-188 §7): the hotel (the catalogue's name, or a new hotel's proposed name, with its
- * destination) and the reference, the status, the round, the link's expiry, the sections done and the
- * last activity. Below 1024 the hotel, its reference and the status; each row stacks itself below 768.
+ * The hotel forms' columns (Admin-Forms, TW-99): the hotel and its place, the form's own number and
+ * whether it is the hotel's first, the sections done, and where it stands with when anything last changed.
+ * The number's column waits for the boards' width; each row stacks itself below 768.
  */
 
 type Column = DataTableColumn<HotelInfoRequestSummaryView>;
 
-/** The hotel, its place, and for a new hotel the word that it is one. */
-function HotelCell({ request }: { readonly request: HotelInfoRequestSummaryView }) {
-  const place = [request.destinationName, request.target === "new" ? "New hotel" : null]
-    .filter(Boolean)
-    .join(" · ");
-  return (
-    <Stack gap={1}>
-      <Text variant="body" numberOfLines={1}>
-        {infoRequestHotelName(request)}
-      </Text>
-      <Text variant="bodySmall" tone="muted" numberOfLines={1}>
-        {place}
-      </Text>
-    </Stack>
-  );
-}
-
 const HOTEL: Column = {
   key: "hotel",
   header: "Hotel",
-  width: 220,
+  width: 180,
   grow: true,
-  render: (request) => <HotelCell request={request} />,
-};
-
-const REFERENCE: Column = {
-  key: "reference",
-  header: "Reference",
-  width: 140,
-  render: (request) => <Text variant="data">{request.reference}</Text>,
-};
-
-const STATUS: Column = {
-  key: "status",
-  header: "Status",
-  width: 170,
   render: (request) => (
-    <Stack gap={1}>
-      <StatusChip
-        label={infoRequestStatusLabel(request.status)}
-        tone={infoRequestStatusTone(request.status)}
-        size="sm"
-      />
-      {request.isTest ? <StatusChip label="Test" tone="neutral" size="sm" /> : null}
-    </Stack>
+    <>
+      <Text weight="extrabold">{infoRequestHotelName(request)}</Text>
+      <Text tone="muted" className="text-md">
+        {requestPlace(request)}
+      </Text>
+    </>
   ),
 };
 
-const KIND: Column = {
-  key: "kind",
-  header: "Round",
-  width: 120,
-  render: (request) => <Text variant="bodySmall">{infoRequestKindLabel(request.kind)}</Text>,
-};
-
-const LINK: Column = {
-  key: "link",
-  header: "Link",
-  width: 210,
+const FORM: Column = {
+  key: "reference",
+  header: "Form",
+  width: 148,
   render: (request) => (
-    <Text variant="bodySmall" tone={isLinkExpired(request) ? "alert" : "body"} numberOfLines={2}>
-      {expiryText(request)}
-    </Text>
+    <Stack gap={0}>
+      <Text className="tabular-nums">{request.reference}</Text>
+      <Text tone="muted" className="text-md">
+        {infoRequestKindLabel(request.kind)}
+      </Text>
+    </Stack>
   ),
 };
 
 const SECTIONS: Column = {
   key: "sections",
   header: "Sections",
-  width: 110,
+  width: 150,
+  render: (request) => <SectionsBar sectionsDone={request.sectionsDone} />,
+};
+
+const STATUS: Column = {
+  key: "status",
+  header: "Status",
+  width: 160,
   render: (request) => (
-    <Text variant="data" testID="request-sections-done">
-      {request.sectionsDone} / {HOTEL_FORM_SECTION_KEYS.length}
-    </Text>
+    <Stack gap={1}>
+      <StatusChip {...requestChip(request)} />
+      {request.isTest ? <StatusChip label="A test" tone="neutral" size="sm" /> : null}
+      <Text tone={isLinkExpired(request) ? "alert" : "muted"} className="text-md">
+        {activityText(request, new Date())}
+      </Text>
+    </Stack>
   ),
 };
 
-const ACTIVITY: Column = {
-  key: "activity",
-  header: "Last activity",
-  width: 130,
-  align: "end",
-  render: (request) => <Text variant="data">{formatDay(request.lastActivityAt)}</Text>,
-};
+/** Without the form's own number, which its card carries. */
+export const REQUEST_COLUMNS: readonly Column[] = [HOTEL, SECTIONS, STATUS];
 
-/** Below 1024: the hotel, the reference and the status. */
-export const REQUEST_COLUMNS: readonly Column[] = [HOTEL, REFERENCE, STATUS];
-
-/** From 1024: every column the summary carries for the queue. */
-export const REQUEST_DESKTOP_COLUMNS: readonly Column[] = [
-  HOTEL,
-  REFERENCE,
-  STATUS,
-  KIND,
-  LINK,
-  SECTIONS,
-  ACTIVITY,
-];
+export const REQUEST_WIDE_COLUMNS: readonly Column[] = [HOTEL, FORM, SECTIONS, STATUS];
 
 /** The columns for this window. */
 export function useRequestColumns(): readonly Column[] {
-  return useLayoutAt("lg") ? REQUEST_DESKTOP_COLUMNS : REQUEST_COLUMNS;
+  return useRoomForAllColumns() ? REQUEST_WIDE_COLUMNS : REQUEST_COLUMNS;
 }

@@ -37,7 +37,7 @@ describe("mergeItemGroups and mergeItemTitle", () => {
       mergeItemFixture({ key: "file:x", kind: "file", field: null, slot: "fact_sheet" }),
     ];
     expect(mergeItemGroups(items).map((group) => [group.heading, group.items.length])).toEqual([
-      ["Property", 1],
+      ["The hotel", 1],
       ["Booking terms", 1],
       ["Contacts", 1],
       ["Files", 1],
@@ -60,7 +60,7 @@ describe("mergeValueText and mergeFinal", () => {
     expect(mergeValueText(true)).toBe("Yes");
     expect(mergeValueText({ value: 1200, unit: "sqm" })).toBe("1200 m²");
     expect(mergeValueText({ name: "A", roleTitle: null, phone: null, email: "a@b.example" })).toBe(
-      "A · a@b.example",
+      "A, a@b.example",
     );
     expect(mergeValueText({ name: "f.pdf", kind: "pdf", sizeBytes: 10, caption: null })).toBe(
       "f.pdf",

@@ -2,7 +2,7 @@ import { staffAccessFor } from "@ampm/api-client";
 import { RATE_IMPORT_COLUMNS, type HotelImportResult } from "@ampm/core";
 
 import { staffMeFixture } from "../accounts/accounts.test-utils";
-import { changingHeadline, rowOutcomeText } from "./hotel-import.format";
+import { changingHeadline, importRowName, outcomeLabel } from "./hotel-import.format";
 import {
   importableKinds,
   importReportFile,
@@ -54,9 +54,9 @@ describe("the import kinds", () => {
     expect(isImportKind("venues")).toBe(true);
     expect(isImportKind("rates")).toBe(true);
     expect(isImportKind("contacts")).toBe(false);
-    expect(kindCount("rooms", 1)).toBe("1 room category");
+    expect(kindCount("rooms", 1)).toBe("1 room");
     expect(kindCount("venues", 3)).toBe("3 venues");
-    expect(kindCount("rates", 2)).toBe("2 rate items");
+    expect(kindCount("rates", 2)).toBe("2 rates");
     expect(importTemplateFile("hotels")).toBe("hotels-import-template.csv");
     expect(importTemplateFile("rates")).toBe("rates-import-template.csv");
     expect(importReportFile("rooms")).toBe("rooms-import-report.csv");
@@ -69,7 +69,7 @@ describe("the import rules", () => {
     expect(rules).toContain("Required: destinationSlug, name.");
     expect(rules).toContain("a blank cell leaves its value unchanged");
     expect(rules).toContain("change only when filled");
-    expect(rules).toContain('with "|" or a line break; a comma stays inside an entry.');
+    expect(rules).toContain("with “|” or a line break; a comma stays inside an entry.");
     expect(rules).toContain("Yes-or-no columns take true or false");
     expect(rules).toContain("totalEventSpaceSqft gives totalEventSpaceSqm");
     expect(rules).toContain("Up to 5 MB and 2,000 rows.");
@@ -79,14 +79,14 @@ describe("the import rules", () => {
   it("states the rooms' match by name, the unit types and the units rule", () => {
     const rules = importRules("rooms").join(" ");
     expect(rules).toContain("Required: hotelSlug, name.");
-    expect(rules).toContain("its room category by name");
+    expect(rules).toContain("its room by name");
     expect(rules).toContain(
       "unitType takes room, suite, villa, cottage, tent, tent_suite, apartment or other",
     );
     expect(rules).toContain("sizeSqft gives sizeSqm");
   });
 
-  it("states the venues' setting, capacities, layouts and the 24 hours a preview keeps", () => {
+  it("states the venues' setting, capacities, layouts and the 24 hours a check keeps", () => {
     const rules = importRules("venues");
     expect(rules[0]).toBe(
       "Required: hotelSlug, name; a new venue also needs venueType and setting.",
@@ -98,7 +98,7 @@ describe("the import rules", () => {
     expect(text).toContain("Classroom: 120 | U-shape: 30-40");
     expect(text).toContain("prefunctionAreaSqft gives prefunctionAreaSqm");
     expect(text).toContain(`${PREVIEW_TTL_TEXT}.`);
-    expect(PREVIEW_TTL_TEXT).toBe("A preview can be imported for 24 hours");
+    expect(PREVIEW_TTL_TEXT).toBe("A check keeps for 24 hours");
   });
 });
 
@@ -106,9 +106,9 @@ describe("the rates rules", () => {
   const rules = importRules("rates");
   const text = rules.join(" ");
 
-  it("requires the hotel, the card and the item type, and a new item's amount and unit", () => {
+  it("requires the hotel, the card and the item type, and a new line's amount and unit", () => {
     expect(rules[0]).toBe(
-      "Required: hotelSlug, cardName, itemType; a new item also needs amount and unit.",
+      "Required: hotelSlug, cardName, itemType; a new line also needs amount and unit.",
     );
   });
 
@@ -118,10 +118,10 @@ describe("the rates rules", () => {
     expect(text).toContain("minQuantity is the fewest guests or rooms the rate needs");
   });
 
-  it("loads only into draft cards, as hidden items, a card verified on the hotel's Rate cards tab", () => {
+  it("loads only into draft cards, as hidden lines, a card checked on the hotel's Rates tab", () => {
     expect(text).toContain("Rates load only into draft cards");
-    expect(text).toContain("New items start hidden from clients");
-    expect(text).toContain("verified on the hotel's Rate cards tab against a rates verification");
+    expect(text).toContain("New lines start hidden from clients");
+    expect(text).toContain("marked as checked on the hotel’s Rates tab");
   });
 
   it("dates a new card by the first of its rows that can be imported, as the API does", () => {
@@ -132,10 +132,10 @@ describe("the rates rules", () => {
     expect(text).not.toContain("its first row's validFrom");
   });
 
-  it("refuses a second row for the same item on the same card, so two prices take two cards", () => {
+  it("refuses a second row for the same line on the same card, so two prices take two seasons", () => {
     expect(text).toContain(
-      'A second row for the same item on the same card is refused ("Line N already names this ' +
-        'item"), so two prices for one room go on separate cards.',
+      'A second row for the same line on the same card is refused ("Line N already names this ' +
+        'item"), so two prices for one room go in separate seasons.',
     );
   });
 
@@ -155,19 +155,21 @@ describe("the rates rules", () => {
 
   it("has no list cells, so it states no list rule", () => {
     expect(text).not.toContain("list cell");
-    expect(text).toContain("Use the template's column names: an unknown column is refused.");
+    expect(text).toContain("Use the template’s column names: an unknown column is refused.");
     expect(text).toContain(`${PREVIEW_TTL_TEXT}.`);
   });
 });
 
 describe("a rooms or venues result", () => {
   it("names each row's room or venue after its hotel, in the kind's words", () => {
-    expect(changingHeadline(VENUES)).toBe("1 venue to add or update");
+    expect(changingHeadline(VENUES)).toBe("One venue ready");
     const [lawn] = VENUES.rows;
-    expect(rowOutcomeText(lawn!, "venues")).toBe(
-      "Line 3 · synthetic-lake-hotel · Synthetic Lawn · Update: setting, capacityBanquet",
-    );
-    expect(rowOutcomeText({ ...lawn!, outcome: "create" }, "venues")).toContain("New venue");
+    expect(importRowName(lawn, "venues")).toEqual({
+      name: "Synthetic Lawn",
+      hotel: "synthetic-lake-hotel",
+    });
+    expect(outcomeLabel("venues", "update")).toBe("Update");
+    expect(outcomeLabel("venues", "create")).toBe("New venue");
   });
 
   it("downloads a report with the hotel's address and the venue's name, refusals included", () => {

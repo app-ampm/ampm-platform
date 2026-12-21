@@ -86,14 +86,13 @@ async function renderPanel(seen: Seen, setup: Setup = {}): Promise<void> {
 describe("HotelRequestPanel", () => {
   it("shows the Hotel team the live request in full, with every action it takes", async () => {
     await renderPanel({});
-    expect(
-      await screen.findByText("Synthetic Sales Desk · sales@lakeside.example"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Synthetic Sales Desk")).toBeOnTheScreen();
+    expect(screen.getByText("sales@lakeside.example")).toBeOnTheScreen();
     expect(screen.getByText("HIR-2026-0001")).toBeOnTheScreen();
-    expect(screen.getByText("Open")).toBeOnTheScreen();
-    expect(screen.getByText("Link valid until 24 Dec 2026")).toBeOnTheScreen();
-    expect(screen.getByText("Issued 24 Nov 2026 (link 1), not emailed")).toBeOnTheScreen();
-    expect(screen.getByText(/^Request created · 24 Nov 2026/)).toBeOnTheScreen();
+    expect(screen.getByTestId("request-status")).toHaveTextContent("Not started");
+    expect(screen.getByText("The link works until 24 Dec 2026")).toBeOnTheScreen();
+    expect(screen.getByTestId("fact-link")).toHaveTextContent(/24 Nov 2026.*Not emailed/);
+    expect(screen.getByText("Form made")).toBeOnTheScreen();
     for (const action of ["reissue", "extend", "share", "edit", "revoke"]) {
       expect(screen.getByTestId(`request-${action}`)).toBeOnTheScreen();
     }
@@ -103,7 +102,9 @@ describe("HotelRequestPanel", () => {
   it("shows a Sales Manager the summary: no recipient, no events, no action", async () => {
     await renderPanel({}, { roles: ["SM"], detail: requestSummaryFixture() });
     expect(await screen.findByText("HIR-2026-0001")).toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByText("Link valid until 24 Dec 2026")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.getByText("The link works until 24 Dec 2026")).toBeOnTheScreen(),
+    );
     expect(screen.queryByText(/sales@lakeside.example/)).toBeNull();
     expect(screen.queryByTestId("request-events")).toBeNull();
     expect(screen.queryByTestId("request-actions")).toBeNull();
@@ -119,9 +120,7 @@ describe("HotelRequestPanel", () => {
         detail: requestFullFixture(),
       },
     );
-    expect(
-      await screen.findByText("Synthetic Sales Desk · sales@lakeside.example"),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Synthetic Sales Desk")).toBeOnTheScreen();
     expect(screen.queryByTestId("request-actions")).toBeNull();
   });
 
@@ -130,16 +129,16 @@ describe("HotelRequestPanel", () => {
     await waitFor(() => expect(screen.queryByTestId("request-panel")).toBeNull());
   });
 
-  it("offers Send request when the hotel has no live request, and opens its sheet", async () => {
+  it("offers Send a form when the hotel has none out, and opens its sheet", async () => {
     await renderPanel({}, { history: [] });
-    expect(await screen.findByText(/No information request yet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/No form sent yet/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("request-send"));
     expect(await screen.findByTestId("send-request-submit")).toBeOnTheScreen();
   });
 
-  it("offers a Project Manager no Send request, which needs the create key", async () => {
+  it("offers a Project Manager no Send a form, which needs the create key", async () => {
     await renderPanel({}, { roles: ["PM"], history: [] });
-    expect(await screen.findByText(/No information request yet/)).toBeOnTheScreen();
+    expect(await screen.findByText(/No form sent yet/)).toBeOnTheScreen();
     expect(screen.queryByTestId("request-send")).toBeNull();
   });
 
@@ -147,28 +146,26 @@ describe("HotelRequestPanel", () => {
     const seen: Seen = {};
     await renderPanel(seen);
     await fireEvent.press(await screen.findByTestId("request-reissue"));
-    expect(
-      await screen.findByText(/the ones the hotel forwarded to colleagues too/),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText(/even the ones the hotel passed on/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("reissue-submit"));
     expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText("Shown only now")).toBeOnTheScreen();
+    expect(screen.getByText("You see this link only now")).toBeOnTheScreen();
     expect(seen.reissued).toEqual({ emailIt: false });
   });
 
-  it("asks for a reason before it revokes, and revokes with it", async () => {
+  it("asks for a reason before it stops the form, and stops it with that", async () => {
     const seen: Seen = {};
     await renderPanel(seen);
     await fireEvent.press(await screen.findByTestId("request-revoke"));
     await fireEvent.press(await screen.findByTestId("revoke-request-confirm"));
-    expect(await screen.findByText("Say why the request is revoked")).toBeOnTheScreen();
+    expect(await screen.findByText("Say why you are stopping it")).toBeOnTheScreen();
     expect(seen.revoked).toBeUndefined();
     await fireEvent.changeText(
       screen.getByTestId("revoke-request-reason"),
       "Sent to the wrong hotel",
     );
     await fireEvent.press(screen.getByTestId("revoke-request-confirm"));
-    expect(await screen.findByText("HIR-2026-0001 revoked")).toBeOnTheScreen();
+    expect(await screen.findByText("HIR-2026-0001 was stopped")).toBeOnTheScreen();
     expect(seen.revoked).toEqual({ reason: "Sent to the wrong hotel" });
   });
 
@@ -184,11 +181,9 @@ describe("HotelRequestPanel", () => {
       await screen.findByText("Up to 10 Feb 2099, the latest this link can run."),
     ).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("extend-days"), "30");
-    expect(
-      screen.getByText("This link can be extended to 10 Feb 2099 at the latest"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("This link can run to 10 Feb 2099 at the latest")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("extend-days"), "7");
-    expect(screen.getByText("New expiry: 31 Jan 2099")).toBeOnTheScreen();
+    expect(screen.getByText("It will work until 31 Jan 2099")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("extend-submit"));
     await waitFor(() => expect(seen.patched).toEqual({ extendDays: 7 }));
   });
@@ -202,7 +197,7 @@ describe("HotelRequestPanel", () => {
       "Lake refresh 2027",
     );
     await fireEvent.press(screen.getByTestId("edit-request-submit"));
-    expect(await screen.findByText("Request updated")).toBeOnTheScreen();
+    expect(await screen.findByText("Saved")).toBeOnTheScreen();
     expect(seen.patched).toEqual({ displayLabel: "Lake refresh 2027" });
   });
 
@@ -212,23 +207,23 @@ describe("HotelRequestPanel", () => {
     await fireEvent.press(await screen.findByTestId("request-share"));
     await fireEvent.press(await screen.findByTestId("record-share-form-channel-copy"));
     await fireEvent.press(screen.getByTestId("record-share-form-submit"));
-    expect(await screen.findByText("Share recorded")).toBeOnTheScreen();
+    expect(await screen.findByText("Noted")).toBeOnTheScreen();
     expect(seen.shared).toEqual({ channel: "copy" });
   });
 
-  it("offers an expired link Extend but not Reissue, and a submitted request no Revoke", async () => {
+  it("offers more time but no new link once the link has ended", async () => {
     const expired = requestFullFixture({
       isExpired: true,
       expiresAt: "2026-11-01T10:00:00.000Z",
       extendableUntil: "2099-01-01T10:00:00.000Z",
     });
     await renderPanel({}, { detail: expired });
-    expect(await screen.findByText("Link expired on 1 Nov 2026")).toBeOnTheScreen();
+    expect(await screen.findByText("The link ended on 1 Nov 2026")).toBeOnTheScreen();
     expect(screen.getByTestId("request-extend")).toBeOnTheScreen();
     expect(screen.queryByTestId("request-reissue")).toBeNull();
   });
 
-  it("offers a submitted request no Revoke", async () => {
+  it("offers no Stop it once the hotel has sent the form back", async () => {
     await renderPanel({}, { detail: requestFullFixture({ status: "submitted" }) });
     expect(await screen.findByTestId("request-reissue")).toBeOnTheScreen();
     expect(screen.queryByTestId("request-revoke")).toBeNull();

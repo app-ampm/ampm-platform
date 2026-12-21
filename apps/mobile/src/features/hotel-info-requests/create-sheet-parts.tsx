@@ -27,7 +27,7 @@ export function CreateSheetFooter<D extends RequestDraft>({
   }
   return (
     <Button fullWidth loading={sheet.pending} onPress={sheet.submit} testID={`${testID}-submit`}>
-      Create request
+      Make the form
     </Button>
   );
 }

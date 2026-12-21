@@ -44,7 +44,7 @@ describe("venues.form", () => {
     const draft = { ...draftFromVenue(null), name: "Synthetic Lawn" };
     expect(draft.setting).toBe("unset");
     expect(hasSetting(draft)).toBe(false);
-    expect(validateVenue(draft).setting).toBe("Choose the venue's setting");
+    expect(validateVenue(draft).setting).toBe("Say whether it is indoors or out");
   });
 
   it("seeds an edit from the venue, its setting, layouts and facilities", () => {

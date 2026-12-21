@@ -3,7 +3,7 @@ import type { HotelDemoSetView } from "@ampm/core";
 import { jsonResponse } from "../../test/api";
 import { fireEvent, screen } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
-import { DemoHotelsButton } from "./demo-hotels-button";
+import { DemoHotelsSheet } from "./demo-hotels-sheet";
 import { demoCandidates, demoChosenText, demoLimitsText } from "./demo-hotels.format";
 import {
   DESTINATION_ID,
@@ -24,7 +24,7 @@ const REFUSAL = "The demo shows at most 3 destinations. This set has 4.";
 const LIMITS = { maxDestinations: 3, maxHotelsPerDestination: 1 };
 
 /** The demo holds the Lakeside Palace; the list has loaded it and a second hotel in the same place. */
-function demoApi(roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"]) {
+function demoApi() {
   const sent: unknown[] = [];
   const view: HotelDemoSetView = {
     limits: LIMITS,
@@ -39,7 +39,7 @@ function demoApi(roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"]) {
     ],
   };
   const fetchImpl = routedFetch({
-    "/me": () => ok(staffMeFixture(roles)),
+    "/me": () => ok(staffMeFixture(["HT"])),
     "/hotels-admin/hotels": () =>
       ok({
         items: [
@@ -59,10 +59,12 @@ function demoApi(roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"]) {
   return { fetchImpl, sent };
 }
 
-async function openSheet(roles?: ReturnType<typeof staffMeFixture>["roles"]) {
-  const api = demoApi(roles);
-  await renderWithApi(<DemoHotelsButton />, api.fetchImpl);
-  await fireEvent.press(screen.getByTestId("hotel-demo-link"));
+async function openSheet(canEdit = true) {
+  const api = demoApi();
+  await renderWithApi(
+    <DemoHotelsSheet open canEdit={canEdit} onClose={jest.fn()} />,
+    api.fetchImpl,
+  );
   expect(await screen.findByText("Up to 3 destinations, 1 hotel in each.")).toBeOnTheScreen();
   return api;
 }
@@ -101,15 +103,14 @@ describe("DemoHotelsSheet (TW-21, D-207)", () => {
       String(input).endsWith("/hotels-admin/demo-set") && init?.method === "PUT"
         ? Promise.resolve(jsonResponse({ error: { code: "conflict", message: REFUSAL } }, 409))
         : api.fetchImpl(input, init);
-    await renderWithApi(<DemoHotelsButton />, refusing);
-    await fireEvent.press(screen.getByTestId("hotel-demo-link"));
+    await renderWithApi(<DemoHotelsSheet open canEdit onClose={jest.fn()} />, refusing);
     await fireEvent.press(await screen.findByTestId(`demo-hotel-${HOTEL_ID}`));
     await fireEvent.press(screen.getByTestId("demo-hotels-save"));
     expect(await screen.findByText(REFUSAL)).toBeOnTheScreen();
   });
 
   it("lets a role that only reads see the set, without Save", async () => {
-    await openSheet(["SM"]);
+    await openSheet(false);
     expect(screen.getByTestId(`demo-hotel-${HOTEL_ID}`)).toBeDisabled();
     expect(screen.queryByTestId("demo-hotels-save")).toBeNull();
   });

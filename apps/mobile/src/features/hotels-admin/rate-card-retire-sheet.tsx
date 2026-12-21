@@ -11,7 +11,7 @@ export interface RateCardRetireSheetProps {
 
 /**
  * Retire a rate card at the end of its season (TW-23, D-236): clients stop seeing its rates, and it can
- * no longer be edited, only duplicated or removed.
+ * no longer be edited, only copied or removed.
  */
 export function RateCardRetireSheet({ hotelId, card, onClose }: RateCardRetireSheetProps) {
   const toast = useToast();
@@ -20,12 +20,12 @@ export function RateCardRetireSheet({ hotelId, card, onClose }: RateCardRetireSh
     if (!card || retire.isPending) return;
     retire.mutate(card.id, {
       onSuccess: () => {
-        toast.show({ title: `${card.name} retired`, tone: "success" });
+        toast.show({ title: `${card.name} is closed`, tone: "success" });
         onClose();
       },
       onError: (error) =>
         toast.show({
-          title: isAppError(error) ? error.message : "Could not retire the rate card",
+          title: isAppError(error) ? error.message : "Could not close the season",
           tone: "danger",
         }),
     });
@@ -34,9 +34,9 @@ export function RateCardRetireSheet({ hotelId, card, onClose }: RateCardRetireSh
     <ConfirmSheet
       open={card !== null}
       onClose={onClose}
-      title={`Retire ${card?.name ?? "rate card"}?`}
-      description="Clients stop seeing these rates, and the card can no longer be edited. You can still duplicate it for a new season."
-      confirmLabel="Retire"
+      title={`Close ${card?.name ?? "this season"}?`}
+      description="Clients stop seeing these rates, and no one can change them. You can still copy them to a new season."
+      confirmLabel="Close the season"
       destructive
       loading={retire.isPending}
       onConfirm={confirm}

@@ -94,7 +94,9 @@ describe("the reissued link", () => {
     await fireEvent.press(screen.getByTestId("request-reissue"));
     expect(await screen.findByTestId("reissue-submit")).toBeOnTheScreen();
     expect(screen.queryByText(ISSUED_URL, { includeHiddenElements: true })).toBeNull();
-    expect(screen.queryByText("Shown only now", { includeHiddenElements: true })).toBeNull();
+    expect(
+      screen.queryByText("You see this link only now", { includeHiddenElements: true }),
+    ).toBeNull();
   });
 
   it("keeps the sheet open while the reissue is under way, so the new link is shown", async () => {
@@ -109,7 +111,7 @@ describe("the reissued link", () => {
     expect(screen.getByTestId("reissue-submit")).toBeOnTheScreen();
     held.give(ok(linkIssuedFixture({ request: requestFullFixture({ tokenGeneration: 2 }) })));
     expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
-    expect(screen.getByText("Shown only now")).toBeOnTheScreen();
+    expect(screen.getByText("You see this link only now")).toBeOnTheScreen();
   });
 });
 

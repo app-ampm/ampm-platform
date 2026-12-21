@@ -2,7 +2,7 @@ import type { HotelContactView } from "@ampm/core";
 import { Button, Input, Sheet, Stack, Toggle } from "@ampm/ui";
 
 import { phoneHint } from "./contacts.form";
-import { InternalHint } from "./subresource-section";
+import { InternalHint } from "./internal-hint";
 import { useContactForm, type ContactForm } from "./use-contact-form";
 
 /** The longest name, role, phone or email the contract takes. */
@@ -41,7 +41,7 @@ function ContactFields(form: ContactForm) {
   const { draft, patch, errors } = form;
   return (
     <Stack gap={4}>
-      <InternalHint text="Never shown to clients" testID="contact-edit-internal" />
+      <InternalHint text="Clients never see this" testID="contact-edit-internal" />
       <Input
         label="Name"
         required
@@ -52,17 +52,17 @@ function ContactFields(form: ContactForm) {
         testID="contact-name"
       />
       <Input
-        label="Role / title"
+        label="What they do"
         value={draft.roleTitle}
         onChangeText={(roleTitle) => patch({ roleTitle })}
         maxLength={TEXT_MAX}
-        placeholder="e.g. Events Manager"
+        placeholder="e.g. Events manager"
         testID="contact-role"
       />
       <ReachFields {...form} />
       <Toggle
-        label="Primary contact"
-        description="Making this the primary contact replaces the current one"
+        label="Ask this person first"
+        description="Only one person at a hotel is asked first"
         value={draft.isPrimary}
         onValueChange={(isPrimary) => patch({ isPrimary })}
         testID="contact-primary"
@@ -92,12 +92,12 @@ export function ContactEditSheet({ hotelId, open, contact, onClose }: ContactEdi
     <Sheet
       open={open}
       onClose={onClose}
-      title={contact ? "Edit contact" : "New contact"}
+      title={contact ? "Edit this contact" : "Add a contact"}
       size="full"
       testID="contact-edit"
       footer={
         <Button fullWidth loading={form.pending} onPress={form.submit} testID="contact-edit-submit">
-          {contact ? "Save changes" : "Add contact"}
+          {contact ? "Save" : "Add contact"}
         </Button>
       }
     >

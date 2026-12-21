@@ -27,7 +27,7 @@ function useReissue(open: boolean, request: HotelInfoRequestFullView, onClose: (
     reset();
   }, [open, reset]);
   const onError = (error: unknown): void => {
-    const { message } = refusalOf(error, "Could not reissue the link");
+    const { message } = refusalOf(error, "Could not make a new link");
     setRefused(message);
     toast.show({ title: message, tone: "danger" });
   };
@@ -61,20 +61,16 @@ function ReissueConfirm({
   const to = request.recipientEmail;
   return (
     <Stack gap={4}>
-      <Callout kind="warning" title="The current link stops working">
-        Every copy of it stops working at once, the ones the hotel forwarded to colleagues too. The
-        draft is kept, and the new link is shown once.
+      <Callout kind="warning" title="The link they have stops working">
+        Every copy stops at once, even the ones the hotel passed on. What they have filled in is
+        kept, and you see the new link once.
       </Callout>
       {state.refused ? (
         <Callout kind="danger" title={state.refused} testID="reissue-refusal" />
       ) : null}
       <Toggle
-        label="Email it"
-        description={
-          to
-            ? `AMPM emails the new link to ${to}, when the hotel form's mode allows.`
-            : "Add the recipient's email (Edit) to email the link."
-        }
+        label="Email it to them"
+        description={to ? `We email the new link to ${to}.` : "Add their email with Edit first."}
         value={state.emailIt}
         onValueChange={state.setEmailIt}
         disabled={to === null}
@@ -100,7 +96,7 @@ function ReissueFooter({ state }: { readonly state: Reissue }) {
       onPress={state.submit}
       testID="reissue-submit"
     >
-      Reissue link
+      Make a new link
     </Button>
   );
 }
@@ -126,7 +122,7 @@ export function ReissueSheet({ open, request, onClose }: ReissueSheetProps) {
     <Sheet
       open={open}
       onClose={state.close}
-      title={issued ? "New link" : `Reissue ${request.reference}'s link`}
+      title={issued ? "The new link" : "Make a new link?"}
       size="full"
       footer={<ReissueFooter state={state} />}
       testID="reissue"

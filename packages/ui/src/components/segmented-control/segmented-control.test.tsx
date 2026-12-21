@@ -5,7 +5,7 @@ import { motionMs } from "@ampm/tokens";
 
 import { uiCopy } from "../../copy";
 import { classes, fireEvent, renderWithProviders, screen } from "../../test/render";
-import { focusRingStyles, groupFocusRingStyles } from "../glass-panel";
+import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 import {
   SegmentedControl,
   centredScrollX,
@@ -218,6 +218,10 @@ describe("SegmentedControl", () => {
     );
     expect(classes(screen.getByTestId("tabs").props.className)).toContain("self-stretch");
     expect(classes(screen.getByTestId("tabs-enquiry").props.className)).toContain("flex-1");
+    // The ends give their room to the words, so four choices fit across a phone.
+    const pill = classes(screen.getByTestId("tabs-enquiry-pill").props.className);
+    expect(pill).toEqual(expect.arrayContaining(["px-2", "flex-none"]));
+    expect(pill).not.toContain("flex-1");
   });
 
   // The pressable is the target itself, so the web (where Pressable has no hitSlop) gets 44 too: a

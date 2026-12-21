@@ -108,8 +108,8 @@ const FIELD_NAME: Partial<Record<RequestField, string>> = {
 
 /** What a missing or unreadable value means, where the contract says nothing of its own. */
 const FIELD_MESSAGE: Partial<Record<RequestField, string>> = {
-  proposedName: "Enter the hotel's name",
-  proposedDestinationId: "Choose the hotel's destination",
+  proposedName: "Enter the hotel’s name",
+  proposedDestinationId: "Choose where the hotel is",
   proposedWebAddress: WEB_ADDRESS,
   officialWebsite: WEB_ADDRESS,
   recipientEmail: EMAIL,
@@ -270,12 +270,12 @@ export function extendPreview(
   const text = daysText.trim();
   const days = /^\d+$/.test(text) ? Number(text) : Number.NaN;
   if (!(days >= 1 && days <= HOTEL_INFO_REQUEST_EXTEND_DAYS_MAX)) return { error: DAYS_MESSAGE };
-  if (request.extendableUntil === null) return { error: "This request can no longer be extended" };
+  if (request.extendableUntil === null) return { error: "This form can’t have more time" };
   const current = new Date(request.expiresAt).getTime();
   const next = new Date(Math.max(current, now.getTime()) + days * DAY_MS);
   if (next.getTime() > new Date(request.extendableUntil).getTime()) {
     return {
-      error: `This link can be extended to ${formatDay(request.extendableUntil)} at the latest`,
+      error: `This link can run to ${formatDay(request.extendableUntil)} at the latest`,
     };
   }
   return { days, expiresAt: next.toISOString() };
@@ -284,7 +284,7 @@ export function extendPreview(
 /** Why a revoke cannot go yet: its reason is required. */
 export function revokeReasonError(reason: string): string | undefined {
   const text = reason.trim();
-  if (text === "") return "Say why the request is revoked";
+  if (text === "") return "Say why you are stopping it";
   if (text.length > HOTEL_INFO_REQUEST_TEXT_MAX) {
     return `Keep the reason to ${HOTEL_INFO_REQUEST_TEXT_MAX.toLocaleString("en-IN")} characters at most`;
   }
@@ -294,7 +294,7 @@ export function revokeReasonError(reason: string): string | undefined {
 /** Why a reject cannot go yet: its internal reason is required (RESTRICTED-NOTES). */
 export function rejectReasonError(reason: string): string | undefined {
   const text = reason.trim();
-  if (text === "") return "Say why the request is rejected";
+  if (text === "") return "Say why you are turning it down";
   if (text.length > HOTEL_INFO_REQUEST_TEXT_MAX) {
     return `Keep the reason to ${HOTEL_INFO_REQUEST_TEXT_MAX.toLocaleString("en-IN")} characters at most`;
   }

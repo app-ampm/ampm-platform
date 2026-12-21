@@ -36,12 +36,12 @@ export function toggleGroup(
  * The bulk record's body, or the reason it cannot be sent. Dated today by the server.
  *
  * @example
- * buildRecordVerifications(emptyRecordDraft([])); // { error: "Choose at least one field group" }
+ * buildRecordVerifications(emptyRecordDraft([])); // { error: "Choose what you checked" }
  */
 export function buildRecordVerifications(
   draft: RecordVerificationsDraft,
 ): { body: VerificationBulkCreateRequest } | { error: string } {
-  if (draft.groups.length === 0) return { error: "Choose at least one field group" };
+  if (draft.groups.length === 0) return { error: "Choose what you checked" };
   const parsed = verificationBulkCreateRequest.safeParse({
     fieldGroups: draft.groups,
     source: draft.source,
@@ -50,7 +50,7 @@ export function buildRecordVerifications(
   return parsed.success ? { body: parsed.data } : { error: "Check the note and try again" };
 }
 
-/** "Profile and Rooms recorded" for the toast. */
+/** "Marked as checked" for the toast, with how many when there were several. */
 export function recordedTitle(count: number): string {
-  return count === 1 ? "1 check recorded" : `${count} checks recorded`;
+  return count === 1 ? "Marked as checked" : `${count} things marked as checked`;
 }
