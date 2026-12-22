@@ -10,6 +10,8 @@ import {
 import { isAppError, type AssistanceRequestResponse, type ServiceKey } from "@ampm/core";
 import { useToast, type WeddingFunction } from "@ampm/ui";
 
+import { useMoveOn } from "@/navigation/use-move-on";
+
 import {
   DEFAULT_SERVICES,
   helpMeChooseMessage,
@@ -103,29 +105,32 @@ function useRequestState(start: RequestStart, known: KnownRequest) {
 /** What follows a sent or saved request: the first enquiry, the drafts, or Sales' word for a demo. */
 function useAfterRequest() {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const toast = useToast();
   return (result: AssistanceRequestResponse, asDraft: boolean): void => {
     if (result.kind === "routed_to_sales") {
       toast.show({ title: "We’ve told our team", tone: "success" });
-      router.back();
+      moveOn(() => router.back());
       return;
     }
     if (asDraft) {
       toast.show({ title: "Saved as a draft", description: "Finish it from your enquiries." });
-      router.replace("/portal/requests");
+      moveOn(() => router.replace("/portal/requests"));
       return;
     }
     const [first] = result.items;
     const description = othersSummary(result.items.length) ?? undefined;
     toast.show({ title: "Your enquiry has been sent", description, tone: "success" });
-    if (first)
-      router.replace({ pathname: "/portal/requests/[id]", params: { id: first.enquiry.id } });
+    if (!first) return;
+    const { id } = first.enquiry;
+    moveOn(() => router.replace({ pathname: "/portal/requests/[id]", params: { id } }));
   };
 }
 
 /** Help choosing: a chat with the Hotel team about the destination, its first message the request. */
 function useHelpMeChoose(state: AssistanceRequestState) {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const open = useOpenConversation();
   const destinationId = state.target.kind === "choose" ? (state.target.destinationId ?? "") : "";
   const destinations = useDestinations();
@@ -138,8 +143,8 @@ function useHelpMeChoose(state: AssistanceRequestState) {
     open.mutate(
       { subject: `Help me choose a hotel in ${name}`, body, destinationId },
       {
-        onSuccess: (conversation) =>
-          router.replace({ pathname: "/portal/chat/[id]", params: { id: conversation.id } }),
+        onSuccess: ({ id }) =>
+          moveOn(() => router.replace({ pathname: "/portal/chat/[id]", params: { id } })),
       },
     );
   };

@@ -22,6 +22,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useMoveOn } from "@/navigation/use-move-on";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ProposalAcceptFrame } from "./proposal-accept-frame";
@@ -56,15 +57,17 @@ function termsLine(
 /** Records the yes, says so, and opens the enquiry it books. */
 function useAccept(proposal: HotelProposalClientView) {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const toast = useToast();
   const { pending, decide } = useProposalDecision(proposal);
   const accept = (): void =>
     decide({ decision: "accepted" }, () => {
       toast.show({ title: "You said yes. We’re booking it.", tone: "success" });
-      router.dismissTo({
+      const enquiry = {
         pathname: "/portal/requests/[id]",
         params: { id: proposal.enquiryId },
-      });
+      } as const;
+      moveOn(() => router.dismissTo(enquiry));
     });
   return { accept, isAccepting: pending === "accepted" };
 }

@@ -8,6 +8,7 @@ import { Button, Callout, Card, Input, Screen, ScreenHeader, Stack } from "@ampm
 
 import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
+import { useMoveOn } from "@/navigation/use-move-on";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatSide } from "./chat-side";
@@ -29,6 +30,7 @@ function useStartingSubject(about: ConversationAbout): string {
 /** The form's state and its one mutation: open the conversation, then go straight into it. */
 function useNewConversation(about: ConversationAbout) {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const open = useOpenConversation();
   const startingSubject = useStartingSubject(about);
   const [subject, setSubject] = useState<string | null>(null);
@@ -45,8 +47,8 @@ function useNewConversation(about: ConversationAbout) {
         ...(about.hotelId && !about.enquiryId ? { hotelId: about.hotelId } : {}),
       },
       {
-        onSuccess: (conversation) =>
-          router.replace({ pathname: "/portal/chat/[id]", params: { id: conversation.id } }),
+        onSuccess: ({ id }) =>
+          moveOn(() => router.replace({ pathname: "/portal/chat/[id]", params: { id } })),
       },
     );
   };

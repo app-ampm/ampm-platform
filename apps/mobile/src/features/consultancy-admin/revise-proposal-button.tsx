@@ -4,6 +4,8 @@ import { useReviseProposal } from "@ampm/api-client";
 import type { HotelProposalInternalView } from "@ampm/core";
 import { Button, cn, useToast } from "@ampm/ui";
 
+import { useMoveOn } from "@/navigation/use-move-on";
+
 import { proposalEditorHref } from "./queue-filter";
 import { useFailureToast } from "./use-failure-toast";
 
@@ -23,6 +25,7 @@ export function ReviseProposalButton({
   className,
 }: ReviseProposalButtonProps) {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const toast = useToast();
   const fail = useFailureToast();
   const revise = useReviseProposal(proposal.id, enquiryId);
@@ -31,7 +34,7 @@ export function ReviseProposalButton({
     revise.mutate(undefined, {
       onSuccess: (created) => {
         toast.show({ title: `Version ${created.versionNumber} drafted`, tone: "success" });
-        router.push(proposalEditorHref(enquiryId, created.id));
+        moveOn(() => router.push(proposalEditorHref(enquiryId, created.id)));
       },
       onError: fail("Could not revise the proposal"),
     });

@@ -27,6 +27,7 @@ interface StubLinkProps {
  */
 export function expoRouterStub(router: RouterStub) {
   return {
+    useIsFocused: () => true,
     useRouter: () => router,
     Link: ({ href, children }: StubLinkProps) =>
       cloneElement(children, { onPress: () => router.push(href) }),

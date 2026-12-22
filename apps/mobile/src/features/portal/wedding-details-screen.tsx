@@ -5,11 +5,13 @@ import { useWeddingDetails } from "@ampm/api-client";
 import { QueryErrorState, Screen, ScreenHeader, Skeleton } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useMoveOn } from "@/navigation/use-move-on";
 
 import { WeddingDetailsForm } from "./wedding-details-form";
 
 function WeddingDetailsBody() {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const wedding = useWeddingDetails();
   const goToSignIn = useGoToSignIn();
   if (wedding.isPending)
@@ -24,7 +26,11 @@ function WeddingDetailsBody() {
     );
   }
   return (
-    <WeddingDetailsForm details={wedding.data} onSaved={() => router.back()} submitLabel="Save" />
+    <WeddingDetailsForm
+      details={wedding.data}
+      onSaved={() => moveOn(() => router.back())}
+      submitLabel="Save"
+    />
   );
 }
 
