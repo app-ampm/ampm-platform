@@ -37,5 +37,7 @@ describe("pageTitle", () => {
   it("puts the page first, where a narrow tab still shows it", () => {
     expect(pageTitle(["enquiries"])).toBe("Enquiries, AMPM");
     expect(pageTitle([])).toBe("AMPM");
+    // Already named: not "Chat with AMPM, AMPM".
+    expect(pageTitle(["portal", "chat"])).toBe("Chat with AMPM");
   });
 });

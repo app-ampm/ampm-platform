@@ -68,12 +68,14 @@ export function pageName(segments: readonly string[]): string | undefined {
 }
 
 /**
- * The browser tab's words for a page: its name first, since a narrow tab shows only the start.
+ * The browser tab's words for a page: its name first, since a narrow tab shows only the start, then AMPM
+ * unless the name ends with it.
  *
  * @example
  * pageTitle(["enquiries"]); // "Enquiries, AMPM"
  */
 export function pageTitle(segments: readonly string[]): string {
   const name = pageName(segments);
-  return name === undefined ? "AMPM" : `${name}, AMPM`;
+  if (name === undefined) return "AMPM";
+  return name.endsWith("AMPM") ? name : `${name}, AMPM`;
 }
