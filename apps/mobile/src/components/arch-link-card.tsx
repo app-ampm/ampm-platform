@@ -15,7 +15,8 @@ export interface ArchLinkCardProps {
 
 /**
  * One way on, as a night card with its picture in a small arch (Admin-Home): what there is, a quieter
- * line about it, and a chevron.
+ * line about it, and a chevron. It grows to the height of its cell in a Grid; never `h-full` here, which
+ * the phone apps measure against the whole page rather than the cell.
  *
  *   <ArchLinkCard scene="aravalli" title="27 hotels have old rates" detail="…" href="/hotels-admin" />
  */
@@ -26,7 +27,7 @@ export function ArchLinkCard({ scene, title, detail, href, testID }: ArchLinkCar
       padding="none"
       {...link(href)}
       accessibilityLabel={`${title}. ${detail}`}
-      className="h-full flex-row items-center gap-4 rounded-xl py-3.5 pl-3.5 pr-5 md:rounded-bar"
+      className="grow flex-row items-center gap-4 rounded-xl py-3.5 pl-3.5 pr-5 md:rounded-bar"
       testID={testID}
     >
       <ArchImage scene={scene} width={54} height={62} behind="elevated" />

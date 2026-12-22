@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { withInfoPlist } from "expo/config-plugins";
 
 /**
  * Build variants of the one store app (D-152). app.json describes the store app itself, whose id
@@ -44,19 +45,45 @@ function withPush(config: Partial<ExpoConfig>, variant: Variant | "production") 
   return { ...config, plugins: [...(config.plugins ?? []), push] };
 }
 
+/**
+ * Android permissions the app never uses, which Expo's template and `expo-file-system` add: drawing over
+ * other apps, and shared storage on Android 12 and older. Both stores and people read the list.
+ */
+const UNUSED_ANDROID_PERMISSIONS = [
+  "android.permission.SYSTEM_ALERT_WINDOW",
+  "android.permission.READ_EXTERNAL_STORAGE",
+  "android.permission.WRITE_EXTERNAL_STORAGE",
+];
+
+/**
+ * A preview or store build asks only for what the app uses. A development build keeps the rest: its
+ * tools draw over the app and look for Metro on the local network. Expo removes its local network text
+ * from release builds in an Xcode step of its own, which can run before the file it edits exists, so
+ * the text is left out here instead.
+ */
+function withoutUnusedPermissions(config: ExpoConfig): ExpoConfig {
+  const android = { ...config.android, blockedPermissions: UNUSED_ANDROID_PERMISSIONS };
+  return withInfoPlist({ ...config, android }, (ios) => {
+    delete ios.modResults.NSBonjourServices;
+    delete ios.modResults.NSLocalNetworkUsageDescription;
+    return ios;
+  });
+}
+
 export default ({ config: appJson }: ConfigContext): ExpoConfig => {
   const variant = readVariant(process.env.APP_VARIANT);
   const config = withPush(appJson, variant);
   const name = config.name ?? "AMPM";
   const slug = config.slug ?? "ampm";
-  if (variant === "production") return { ...config, name, slug };
+  if (variant === "production") return withoutUnusedPermissions({ ...config, name, slug });
 
   const { idSuffix, nameSuffix } = VARIANTS[variant];
-  return {
+  const beside: ExpoConfig = {
     ...config,
     name: `${name}${nameSuffix}`,
     slug,
     ios: { ...config.ios, bundleIdentifier: withSuffix(config.ios?.bundleIdentifier, idSuffix) },
     android: { ...config.android, package: withSuffix(config.android?.package, idSuffix) },
   };
+  return variant === "development" ? beside : withoutUnusedPermissions(beside);
 };
