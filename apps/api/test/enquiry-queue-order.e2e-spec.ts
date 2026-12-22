@@ -122,7 +122,8 @@ describe("The order of the staff enquiry queue (e2e)", () => {
       pages.push(page.names);
       cursor = page.nextCursor;
       if (pages.length === 1) await between();
-    } while (cursor !== null);
+      // A list that repeats itself would never end.
+    } while (cursor !== null && pages.length <= SENT.length);
     return pages;
   }
 
@@ -183,6 +184,15 @@ describe("The order of the staff enquiry queue (e2e)", () => {
       expect(pages).toHaveLength(Math.ceil(8 / limit));
     },
   );
+
+  it("keeps the order for moments finer than a millisecond, as SQL writes them", async () => {
+    await prisma.$executeRaw`
+      UPDATE hotel_enquiries
+      SET submitted_at = submitted_at + interval '400 microseconds',
+          created_at = created_at + interval '400 microseconds'
+      WHERE hotel_id = ${hotelId}::uuid`;
+    expect((await readInPages(1)).flat()).toEqual((await list({ hotelId })).names);
+  });
 
   it("goes on from the same place when the last one read has moved on meanwhile", async () => {
     const answered = () =>
