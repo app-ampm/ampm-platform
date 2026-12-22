@@ -279,7 +279,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Titles say what is true, not what the page is called: "Seven to answer", not "Hotel enquiries queue".
 - A button says what will happen: "Send version 1 to Ananya", not "Submit".
 - An error names the fix and what was kept.
-- An empty box looks empty. Its grey text says what to do, "Choose a date", or that it is an example, "e.g. 300". On the boards the boxes are filled in: "12 Feb 2027" or "300" in an empty one reads as an answer already given.
+- An empty box looks empty. Its grey text says what to do, "Choose a date", or that it is an example, "e.g. 300". On the boards the boxes are filled in: "12 Feb 2027" or "300" in an empty one reads as an answer already given. ESLint refuses a hint that is a number, an address or a name without its "e.g.".
 - A page someone can't open is not an error: it says "This isn't open to you", or what opens it ("See plans"), and never offers to try again. The menu leaves out what the server would refuse, and an address on the other side of the app goes to the person's own home (D-266).
 - To a client it is an "enquiry" and a "saved hotel", never a request or a shortlist.
 - Commas, not middots; no arrows typed in the words. A day close by has no year: "Until 9 Jan".
@@ -291,7 +291,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Never colour alone: a word is always there.
 - Touch targets are at least 44.
 - Large text is never cut. Once the phone's text is at an accessibility size (`useLargeText()`), a row's words run on, a button's label takes a second line, and what stands beside a title or a name goes under it.
-- On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this.
+- On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this. However tall, a pop-up stops below the clock: up there iOS keeps every touch to itself, and its cross could not be pressed. `Sheet` does that.
 - Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
 
 ## 9. Where a board and this document differ
