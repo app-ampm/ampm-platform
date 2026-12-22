@@ -15,6 +15,10 @@ docs/site/
 # 173 MB export, not a source
 /Audit- AMPM.pdf
 
+# Real hotels' fact sheets, AMPM's reference copies: never in this public repository (D-283). A checkpoint
+# commit pushed them on 23 Nov 2026; tests use synthetic files only.
+/FactSheets_hotels/
+
 # Python caches
 __pycache__/
 *.pyc
