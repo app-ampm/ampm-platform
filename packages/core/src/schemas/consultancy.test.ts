@@ -23,6 +23,7 @@ import {
 const validClientView = {
   id: "00000000-0000-7000-8000-000000000001",
   hotelId: "00000000-0000-7000-8000-000000000002",
+  hotelName: "The Lake Pavilion",
   projectId: null,
   status: "submitted",
   dateFrom: "2027-02-14",
@@ -48,6 +49,13 @@ const validClientView = {
 describe("hotelEnquiryClientView — no internal field on a client route (AC-05.2)", () => {
   it("accepts a well-formed client view", () => {
     expect(hotelEnquiryClientView.safeParse(validClientView).success).toBe(true);
+  });
+
+  it("names the hotel, which a client whose plan has ended may read nowhere else", () => {
+    const named = (hotelName: unknown) =>
+      hotelEnquiryClientView.safeParse({ ...validClientView, hotelName }).success;
+    expect(named(null)).toBe(true); // the hotel's record is gone
+    expect(named(undefined)).toBe(false);
   });
 
   it("carries the day an offer waits for the client's answer, as a day and not a moment", () => {

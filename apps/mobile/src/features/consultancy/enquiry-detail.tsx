@@ -110,7 +110,7 @@ function PhonePage(props: PageProps) {
 /** Portal-Enquiry: the hotel and what is known at the left, the proposal and the answer at the right. */
 function DeskPage(props: PageProps) {
   const { enquiry, versions, isReadOnly } = props;
-  const hotel = useEnquiryHotel(enquiry.hotelId);
+  const hotel = useEnquiryHotel(enquiry);
   return (
     <Columns ratios={[1.2, 1]} gap={5.5} align="start">
       <Stack gap={5}>

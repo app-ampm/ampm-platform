@@ -1,8 +1,7 @@
-import { hotelFixture, savedFixture } from "../hotels/hotels.test-utils";
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { screen, within } from "../../test/render";
-import { ENDED_PLAN, ME_ENDED, ME_SUBSCRIBER } from "../portal/portal.fixtures";
+import { ENDED_PLAN, ME_ENDED } from "../portal/portal.fixtures";
 import {
   CLOSED_ENQUIRY,
   CLOSED_ENQUIRY_ID,
@@ -12,7 +11,6 @@ import {
   fail,
   HOTEL_ID,
   ok,
-  OTHER_HOTEL_ID,
   page,
   PROPOSAL_ID,
   SHARED_PROPOSAL,
@@ -26,7 +24,7 @@ import { RequestsListScreen } from "./requests-list-screen";
 
 /*
  * What a client calls the hotel of their enquiry. Once their plan has ended every hotel's page is a 404 to
- * them, and what they keep is the names of the hotels they saved (permission-matrix §3).
+ * them, so the name comes with the enquiry, whether or not they ever saved the hotel (D-312).
  */
 
 jest.mock("expo-router", () => ({
@@ -46,7 +44,7 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-const SAVED_ROUTE = "GET /hotels/saved";
+const HOTEL_ROUTE = `GET /hotels/${HOTEL_ID}`;
 const NAME = "The Lake Pavilion";
 const OTHER_NAME = "The Amber Court";
 const WIDTHS = [
@@ -54,25 +52,24 @@ const WIDTHS = [
   ["at a desk", 1440],
 ] as const;
 
-const SAVED = [
-  savedFixture(hotelFixture({ id: HOTEL_ID, name: NAME }), "018f0000-0000-7000-8000-0000000005b1"),
-  savedFixture(
-    hotelFixture({ id: OTHER_HOTEL_ID, name: OTHER_NAME }),
-    "018f0000-0000-7000-8000-0000000005b2",
-  ),
-];
-
-const endedApi = (extra: Readonly<Record<string, FakeResponse>> = {}): typeof fetch =>
-  enquiryDetailApi({
-    "GET /me": ok(ME_ENDED),
-    "GET /crm/portal/plan": ok(ENDED_PLAN),
-    [`GET /hotels/${HOTEL_ID}`]: fail(404, "not_found"),
-    [SAVED_ROUTE]: ok(page(SAVED)),
-    "GET /consultancy/enquiries": ok(page([ENQUIRY, CLOSED_ENQUIRY])),
-    [`GET /consultancy/proposals/${PROPOSAL_ID}`]: ok(SHARED_PROPOSAL),
-    [`GET /consultancy/proposals/${PROPOSAL_ID}/comments`]: ok(page([])),
-    ...extra,
-  });
+/** They saved nothing: every hotel here is one they only asked about. */
+const endedApi = (
+  extra: Readonly<Record<string, FakeResponse>> = {},
+  calls?: FakeCall[],
+): typeof fetch =>
+  enquiryDetailApi(
+    {
+      "GET /me": ok(ME_ENDED),
+      "GET /crm/portal/plan": ok(ENDED_PLAN),
+      [HOTEL_ROUTE]: fail(404, "not_found"),
+      "GET /hotels/saved": ok(page([])),
+      "GET /consultancy/enquiries": ok(page([ENQUIRY, CLOSED_ENQUIRY])),
+      [`GET /consultancy/proposals/${PROPOSAL_ID}`]: ok(SHARED_PROPOSAL),
+      [`GET /consultancy/proposals/${PROPOSAL_ID}/comments`]: ok(page([])),
+      ...extra,
+    },
+    calls,
+  );
 
 beforeEach(() => {
   setToday("2026-12-21T06:30:00.000Z");
@@ -111,21 +108,17 @@ describe("the hotel's name for a client whose plan has ended", () => {
     expect(await closed.findByText(NAME)).toBeOnTheScreen();
   });
 
-  it("stays unsaid for a hotel they never saved, which is not theirs to read", async () => {
-    await renderWithApi(<RequestsListScreen />, endedApi({ [SAVED_ROUTE]: ok(page([SAVED[0]])) }));
-    expect(await screen.findByText(NAME)).toBeOnTheScreen();
-    const never = within(screen.getByTestId(`request-${CLOSED_ENQUIRY_ID}`));
-    expect(never.getByText("Your hotel")).toBeOnTheScreen();
+  it("is a general one where the hotel's record is gone", async () => {
+    const gone = { ...ENQUIRY, hotelName: null };
+    const list = { "GET /consultancy/enquiries": ok(page([gone])) };
+    await renderWithApi(<RequestsListScreen />, endedApi(list));
+    expect(await screen.findByText("Your hotel")).toBeOnTheScreen();
   });
-});
 
-it("asks for no saved hotels while the hotel itself can be read", async () => {
-  const calls: FakeCall[] = [];
-  const api = enquiryDetailApi(
-    { "GET /me": ok(ME_SUBSCRIBER), [SAVED_ROUTE]: ok(page(SAVED)) },
-    calls,
-  );
-  await renderWithApi(<RequestDetailScreen enquiryId={ENQUIRY_ID} />, api);
-  expect(await screen.findByText(NAME)).toBeOnTheScreen();
-  expect(calls.map((call) => call.route)).not.toContain(SAVED_ROUTE);
+  it("needs no request for the hotel to head the proposal", async () => {
+    const calls: FakeCall[] = [];
+    await renderWithApi(<ProposalScreen proposalId={PROPOSAL_ID} />, endedApi({}, calls));
+    expect(await screen.findByText(NAME)).toBeOnTheScreen();
+    expect(calls.map((call) => call.route)).not.toContain(HOTEL_ROUTE);
+  });
 });

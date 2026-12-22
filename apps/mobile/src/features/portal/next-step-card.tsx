@@ -7,7 +7,6 @@ import { Button, Card, Text, formatMoney } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { useEnquiryHotel } from "../consultancy/use-enquiry-hotel";
 import { isAnswerDue, type NextStep } from "./next-step";
 import { answerDue, savedStatus } from "./saved-status.format";
 
@@ -57,7 +56,7 @@ interface ProposalStepProps {
 }
 
 /** "Read the Lake Pavilion proposal": a name that begins with "The" doesn't say it twice. */
-const readTitle = (name: string | undefined): string =>
+const readTitle = (name: string | null): string =>
   name ? `Read the ${name.replace(/^the\s+/i, "")} proposal` : "Read your proposal";
 
 /** That one card can't show them all. */
@@ -84,12 +83,10 @@ function useOfferLine({ enquiry, others }: ProposalStepOf): string {
 /** The proposal that needs an answer: when by, whose it is, and what it costs. */
 function ProposalStep({ step, className }: ProposalStepProps) {
   const { enquiry, hotelName } = step;
-  // A hotel they never saved is named by asking for it; an empty id asks for nothing.
-  const { hotel } = useEnquiryHotel(hotelName === null ? enquiry.hotelId : "");
   return (
     <StepCard
       label={answerDue(enquiry, new Date()) ?? undefined}
-      title={readTitle(hotelName ?? hotel?.name)}
+      title={readTitle(hotelName ?? enquiry.hotelName)}
       body={useOfferLine(step)}
       button="Read it"
       href={`/portal/requests/${enquiry.id}`}

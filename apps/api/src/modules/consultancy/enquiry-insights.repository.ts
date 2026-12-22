@@ -30,10 +30,15 @@ export const NO_EXTRAS: EnquiryStaffExtras = {
 };
 
 /** What a client's view of an enquiry says of its proposal: their answer, or the day to give one by. */
-export type EnquiryAnswer = Pick<HotelEnquiryClientView, "proposalAnswer" | "answerBy">;
+type EnquiryAnswer = Pick<HotelEnquiryClientView, "proposalAnswer" | "answerBy">;
 
 /** An enquiry with no proposal shared yet. */
-export const NO_ANSWER: EnquiryAnswer = { proposalAnswer: null, answerBy: null };
+const NO_ANSWER: EnquiryAnswer = { proposalAnswer: null, answerBy: null };
+
+/** What the client views add to an enquiry row: its hotel's name, and where its proposal stands. */
+export type EnquiryClientExtras = EnquiryAnswer & Pick<HotelEnquiryClientView, "hotelName">;
+
+export const NO_CLIENT_EXTRAS: EnquiryClientExtras = { ...NO_ANSWER, hotelName: null };
 
 /** A version's status as the client's answer: a replaced version is one AMPM is redoing for them. */
 function decisionOf(status: HotelProposalStatus): HotelProposalDecision | null {
@@ -57,6 +62,8 @@ function answerOf({ status, validUntil }: SharedVersion): EnquiryAnswer {
   };
 }
 
+type EnquiryClientKeys = Pick<EnquiryKeys, "id" | "hotelId">;
+
 interface EnquiryKeys {
   readonly id: string;
   readonly accountId: string;
@@ -65,7 +72,7 @@ interface EnquiryKeys {
 }
 
 /**
- * The read-side lookups the staff enquiry queue needs beside its rows (api.md repository layer: queries
+ * The read-side lookups the enquiry views need beside their rows (api.md repository layer: queries
  * only). One batched query per kind for a whole page, never one per row. The account's and the hotel's
  * names come from the CRM `client_accounts` and the Module C `hotels` tables, and the holder's from the
  * Module A `users` table: the same recorded cross-module read shortcut as `accountIdForUser` (D-063),
@@ -99,12 +106,34 @@ export class EnquiryInsightsRepository {
     );
   }
 
+  /** The client's extras for each row, keyed by enquiry id. */
+  async clientExtrasFor(
+    rows: readonly EnquiryClientKeys[],
+  ): Promise<Map<string, EnquiryClientExtras>> {
+    if (rows.length === 0) return new Map();
+    const [answers, hotels] = await Promise.all([
+      this.answersFor(rows.map((row) => row.id)),
+      this.hotelNames(rows.map((row) => row.hotelId)),
+    ]);
+    return new Map(
+      rows.map((row) => [
+        row.id,
+        { ...(answers.get(row.id) ?? NO_ANSWER), hotelName: hotels.get(row.hotelId) ?? null },
+      ]),
+    );
+  }
+
+  /** The same for one row. */
+  async clientExtrasOf(row: EnquiryClientKeys): Promise<EnquiryClientExtras> {
+    return (await this.clientExtrasFor([row])).get(row.id) ?? NO_CLIENT_EXTRAS;
+  }
+
   /**
    * What the client last answered on each enquiry's proposal, or the day to answer by while the newest
    * version waits for them, by enquiry id (D-250); no entry while nothing is shared. A draft is AMPM's own,
    * so it is left out.
    */
-  async answersFor(enquiryIds: readonly string[]): Promise<Map<string, EnquiryAnswer>> {
+  private async answersFor(enquiryIds: readonly string[]): Promise<Map<string, EnquiryAnswer>> {
     const newest = await this.prisma.hotelProposal.findMany({
       where: {
         enquiryId: { in: [...enquiryIds] },
@@ -116,11 +145,6 @@ export class EnquiryInsightsRepository {
       select: { enquiryId: true, status: true, validUntil: true },
     });
     return new Map(newest.map((version) => [version.enquiryId, answerOf(version)]));
-  }
-
-  /** The same for one enquiry. */
-  async answerFor(enquiryId: string): Promise<EnquiryAnswer> {
-    return (await this.answersFor([enquiryId])).get(enquiryId) ?? NO_ANSWER;
   }
 
   /** The extras for one row (an enquiry's detail, or the record a write returns). */

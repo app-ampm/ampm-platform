@@ -102,7 +102,7 @@ function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: stri
 /** One enquiry at a desk (Portal-Enquiries): the hotel, how far it has come, and what to do about it. */
 export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
   const { isDesktop } = useWindowClass();
-  const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const { hotel, name } = useEnquiryHotel(enquiry);
   const { statusOf } = useEnquiryStatus();
   const step = enquiryStep(enquiry);
   const button = <EnquiryActionButton enquiry={enquiry} name={name} />;
@@ -159,7 +159,7 @@ function rowStanding(
  */
 export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   const link = usePageLink();
-  const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const { hotel, name } = useEnquiryHotel(enquiry);
   // Large text runs on instead of being cut: two hotels may share their first word.
   const lines = useLargeText() ? undefined : 1;
   const now = new Date();

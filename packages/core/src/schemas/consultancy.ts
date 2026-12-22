@@ -302,6 +302,12 @@ export type HotelEnquiryEventView = z.infer<typeof hotelEnquiryEventView>;
 const enquiryClientFields = {
   id: uuid,
   hotelId: uuid,
+  /**
+   * The hotel's name (PUBLIC), so a list names each without a request per row, and a client whose plan has
+   * ended can tell their enquiries apart although every hotel's page is closed to them (D-312). Null only
+   * if the hotel's record is gone.
+   */
+  hotelName: z.string().nullable(),
   projectId: uuid.nullable(),
   status: hotelEnquiryStatus,
   dateFrom: isoDate,
@@ -361,10 +367,9 @@ export type HotelEnquiryProposalSummary = z.infer<typeof hotelEnquiryProposalSum
 const enquiryStaffFields = {
   ...enquiryClientFields,
   accountId: uuid,
-  // Who sent it and for which hotel, so the queue names them without a request per row. CLIENT-class
-  // (the account's name) and PUBLIC (the hotel's); null only if the record is gone.
+  // Who sent it, so the queue names them without a request per row. CLIENT-class (the account's name);
+  // null only if the record is gone.
   accountName: z.string().nullable(),
-  hotelName: z.string().nullable(),
   requestedByUserId: uuid,
   assignedUserId: uuid.nullable(),
   // The holder's name, so the queue says who has it without a directory read per row. INTERNAL (a staff

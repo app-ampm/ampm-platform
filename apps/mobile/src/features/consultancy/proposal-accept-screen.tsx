@@ -30,7 +30,7 @@ import { ProposalAcceptFrame } from "./proposal-accept-frame";
 import { acceptRows, depositDue, taxNote } from "./proposal-page.format";
 import { isExpiredForDecision } from "./proposal.format";
 import { ReadOnlyNote } from "./read-only-note";
-import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { enquiryHotelName } from "./use-enquiry-hotel";
 import { useIsReadOnly } from "./use-is-read-only";
 import { useProposalDecision } from "./use-proposal-decision";
 
@@ -145,7 +145,7 @@ function CannotAccept({ proposal, name }: AcceptProps & { readonly name: string 
 function AcceptQuestion({ proposal }: AcceptProps) {
   const enquiry = useHotelEnquiry(proposal.enquiryId);
   const milestones = useBookingMilestones(proposal.enquiryId);
-  const { name } = useEnquiryHotel(proposal.hotelId);
+  const name = enquiryHotelName(enquiry.data);
   const isReadOnly = useIsReadOnly();
   const now = new Date();
   if (proposal.status !== "shared" || isExpiredForDecision(proposal, now))

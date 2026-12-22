@@ -1,6 +1,6 @@
 import type { Href } from "expo-router";
 
-import { useHotelProposal, useHotelProposals } from "@ampm/api-client";
+import { useHotelEnquiry, useHotelProposal, useHotelProposals } from "@ampm/api-client";
 import type { HotelProposalClientView } from "@ampm/core";
 import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
@@ -16,7 +16,7 @@ import { ProposalThread } from "./proposal-thread";
 import { OtherVersions, ProposalChanges, ReplacedNote } from "./proposal-versions";
 import { isThreadOpen } from "./proposal.format";
 import { ReadOnlyNote } from "./read-only-note";
-import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { enquiryHotelName } from "./use-enquiry-hotel";
 import { useIsReadOnly } from "./use-is-read-only";
 
 interface ProposalProps {
@@ -33,7 +33,7 @@ function enquiryHref(proposal: HotelProposalClientView | undefined): Href {
 function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientView | undefined }) {
   const { isWide } = useWindowClass();
   const back = useBackTo(enquiryHref(proposal));
-  const { name } = useEnquiryHotel(proposal?.hotelId ?? "");
+  const name = enquiryHotelName(useHotelEnquiry(proposal?.enquiryId ?? "").data);
   const subtitle = proposal ? `The hotel’s proposal, version ${proposal.versionNumber}` : undefined;
   if (!isWide) return <ScreenHeader title={name} subtitle={subtitle} onBack={back} />;
   return (
