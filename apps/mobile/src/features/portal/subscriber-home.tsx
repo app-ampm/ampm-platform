@@ -16,6 +16,8 @@ import {
 } from "@ampm/ui";
 
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import { WeddingsOnHold } from "@/features/own-weddings/wedding-stop-note";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -67,12 +69,25 @@ function PhoneHeader({ name }: { readonly name: string }) {
 const needsAnswer = (step: NextStep | null, now: Date): boolean =>
   step?.kind === "proposal" && isAnswerDue(step.enquiry, now);
 
+/** The client's hotels and the one thing to do next, which is nothing on a wedding on hold (D-307). */
+function useHotelsAndStep(canAsk: boolean, now: Date) {
+  const yours = useYourHotels(canAsk);
+  const stopOf = useWeddingStops();
+  const step = nextStep(
+    yours.saved,
+    yours.enquiries,
+    canAsk && !stopOf(null),
+    now,
+    ({ projectId }) => stopOf(projectId) !== null,
+  );
+  return { yours, step };
+}
+
 function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
   const canAsk = hasHotelAssistance(me);
   const search = useVenueSearch(canAsk);
-  const yours = useYourHotels(canAsk);
   const now = new Date();
-  const step = nextStep(yours.saved, yours.enquiries, canAsk, now);
+  const { yours, step } = useHotelsAndStep(canAsk, now);
   // A phone's one gold card is what waits for their answer; the rest is a tab away.
   const proposal = step?.kind === "proposal" ? <NextStepCard step={step} /> : null;
   const isFirst = needsAnswer(step, now);
@@ -86,6 +101,7 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
   }
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
+      <WeddingsOnHold />
       {isFirst ? proposal : null}
       <VenueSearchCard search={search} />
       <PlanLine />
@@ -103,9 +119,9 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
   const { isDesktop } = useWindowClass();
   const canAsk = hasHotelAssistance(me);
   const search = useVenueSearch(canAsk);
-  const yours = useYourHotels(canAsk);
   const now = new Date();
-  const step = yours.isPending ? null : nextStep(yours.saved, yours.enquiries, canAsk, now);
+  const { yours, step: next } = useHotelsAndStep(canAsk, now);
+  const step = yours.isPending ? null : next;
   const showsYours = yours.isPending || yours.hotels.length > 0;
   const hotels = showsYours ? (
     <YourHotelsCard key="hotels" yours={yours} className="lg:flex-1" />
@@ -114,6 +130,7 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
   return (
     <Screen width="split">
       <VenueHero name={me.principal.name} search={search} />
+      <WeddingsOnHold />
       <HomePlanNotice />
       <Columns ratios={showsYours && step ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
         {/* The board has them side by side; stacked, a proposal to answer comes before their hotels. */}

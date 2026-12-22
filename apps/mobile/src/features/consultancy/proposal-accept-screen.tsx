@@ -21,6 +21,8 @@ import {
   useToast,
 } from "@ampm/ui";
 
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import type { WeddingStop } from "@/features/own-weddings/wedding-stop";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useMoveOn } from "@/navigation/use-move-on";
@@ -103,18 +105,21 @@ function AcceptButtons({ proposal }: AcceptProps) {
   );
 }
 
-/** Answered, replaced or past its day: there is nothing to say yes to, so the page says that. */
-function NothingToAccept({ proposal }: AcceptProps) {
+const NOT_WAITING = "This proposal isn’t waiting for an answer";
+
+/** Answered, replaced, past its day, or on a wedding on hold: no yes can be said, so the page says why. */
+function NothingToAccept({ proposal, stop }: AcceptProps & { readonly stop: WeddingStop | null }) {
   const back = useBackTo(proposalHref(proposal.id));
   return (
     <Stack gap={4} testID="accept-closed">
       <Text variant="title" accessibilityRole="header">
-        This proposal isn’t waiting for an answer
+        {stop?.title ?? NOT_WAITING}
       </Text>
       <Text tone="muted">
-        {proposal.status === "shared"
-          ? "It has expired. Ask us to bring it up to date."
-          : "You’ve answered it already, or a newer version took its place."}
+        {stop?.message ??
+          (proposal.status === "shared"
+            ? "It has expired. Ask us to bring it up to date."
+            : "You’ve answered it already, or a newer version took its place.")}
       </Text>
       <Button onPress={back}>Back to the proposal</Button>
     </Stack>
@@ -125,9 +130,10 @@ function AcceptQuestion({ proposal }: AcceptProps) {
   const enquiry = useHotelEnquiry(proposal.enquiryId);
   const milestones = useBookingMilestones(proposal.enquiryId);
   const { name } = useEnquiryHotel(proposal.hotelId);
+  const stop = useWeddingStops()(enquiry.data?.projectId);
   const now = new Date();
-  if (proposal.status !== "shared" || isExpiredForDecision(proposal, now))
-    return <NothingToAccept proposal={proposal} />;
+  if (stop || proposal.status !== "shared" || isExpiredForDecision(proposal, now))
+    return <NothingToAccept proposal={proposal} stop={stop} />;
   const deposit = depositDue(milestones.data?.items ?? []);
   return (
     <>

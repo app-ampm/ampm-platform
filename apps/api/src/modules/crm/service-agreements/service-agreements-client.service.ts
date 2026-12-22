@@ -6,6 +6,7 @@ import {
   type ServiceAgreementListQuery,
 } from "@ampm/core";
 
+import { ClientWeddingGate } from "../../../policy/client-wedding-gate.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import { type AgreementRow, ServiceAgreementsRepository } from "./service-agreements.repository.js";
 import { ServiceAgreementsService } from "./service-agreements.service.js";
@@ -15,13 +16,15 @@ import { toAgreementClientView } from "./service-agreements.view.js";
  * The client's own view of the agreements AMPM has sent them, and the accept action (CP). This path is
  * account-scoped, NOT entitlement-gated: accepting is how the client earns the `hotel_assistance`
  * entitlement, so gating the accept on that entitlement would be circular. Anyone who is not a client
- * of an account is absence (404). The client only ever sees CLIENT fields (toAgreementClientView).
+ * of an account is absence (404). One for a wedding on hold waits until AMPM resumes it (409, D-307). The
+ * client only ever sees CLIENT fields (toAgreementClientView).
  */
 @Injectable()
 export class ServiceAgreementsClientService {
   constructor(
     private readonly agreements: ServiceAgreementsRepository,
     private readonly service: ServiceAgreementsService,
+    private readonly weddingGate: ClientWeddingGate,
   ) {}
 
   async listOwn(
@@ -42,6 +45,7 @@ export class ServiceAgreementsClientService {
     const accountId = await this.accountOf(principal);
     const clientUserId = this.clientUserId(principal);
     const row = await this.requireOwn(id, accountId);
+    await this.weddingGate.assertOpen(row.projectId);
     await this.service.accept(row, clientUserId);
     return toAgreementClientView(await this.requireOwn(id, accountId));
   }

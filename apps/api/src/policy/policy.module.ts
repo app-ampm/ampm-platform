@@ -10,6 +10,7 @@ import { RateLimitGuard } from "../common/rate-limit/rate-limit.guard.js";
 import { ENV, type Env } from "../env.js";
 import { IdentityModule } from "../identity/identity.module.js";
 import { AuthGuard } from "./auth.guard.js";
+import { ClientWeddingGate } from "./client-wedding-gate.js";
 import { PermissionGuard } from "./permission.guard.js";
 import { PrincipalRepository, PrismaPrincipalRepository } from "./principal.repository.js";
 import { PrincipalService } from "./principal.service.js";
@@ -29,6 +30,7 @@ import { SessionService } from "./session.service.js";
   providers: [
     { provide: PrincipalRepository, useClass: PrismaPrincipalRepository },
     PrincipalService,
+    ClientWeddingGate,
     { provide: SessionRepository, useClass: PrismaSessionRepository },
     SessionService,
     SessionReaperService,
@@ -43,6 +45,12 @@ import { SessionService } from "./session.service.js";
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],
   // RateLimitStore also backs the sign-in throttle per email and client network (D-142).
-  exports: [PrincipalService, PrincipalRepository, SessionService, RateLimitStore],
+  exports: [
+    PrincipalService,
+    PrincipalRepository,
+    SessionService,
+    ClientWeddingGate,
+    RateLimitStore,
+  ],
 })
 export class PolicyModule {}

@@ -1,7 +1,8 @@
 import { useHotelEnquiries, useSavedHotels } from "@ampm/api-client";
 import type { HotelEnquiryClientView, SavedHotelView } from "@ampm/core";
 
-import { latestByHotel, savedStatus, type SavedStatus } from "./saved-status.format";
+import { latestByHotel, type SavedStatus } from "./saved-status.format";
+import { useEnquiryStatus } from "./use-enquiry-status";
 
 /** One hotel the client kept, with where their enquiry to it stands. */
 export interface YourHotel {
@@ -25,12 +26,13 @@ export interface YourHotels {
 export function useYourHotels(canAsk: boolean): YourHotels {
   const saved = useSavedHotels();
   const enquiries = useHotelEnquiries({}, { enabled: canAsk });
+  const { statusOf } = useEnquiryStatus();
   const byHotel = latestByHotel(enquiries.items);
   const now = new Date();
   return {
     hotels: saved.items.map((entry) => ({
       entry,
-      status: savedStatus(byHotel.get(entry.hotel.id), now),
+      status: statusOf(byHotel.get(entry.hotel.id), now),
     })),
     saved: saved.items,
     enquiries: enquiries.items,

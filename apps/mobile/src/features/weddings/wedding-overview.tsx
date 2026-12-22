@@ -10,6 +10,8 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { stillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
+import { HoldPanel, OnHoldBanner } from "./wedding-hold";
+import type { WeddingVerb } from "./wedding-moves";
 import { weddingDays, weddingEditHref } from "./weddings.format";
 
 interface WeddingProps {
@@ -136,20 +138,27 @@ function Notes({ wedding }: WeddingProps) {
   );
 }
 
+export interface WeddingOverviewProps extends WeddingProps {
+  /** Asks about a change of where the wedding stands. */
+  readonly onMove: (verb: WeddingVerb) => void;
+}
+
 /**
- * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, the wedding's facts,
- * its hotel enquiries and the team's notes. Functions, approvals, guests and money join with their own
+ * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle or that it is on hold,
+ * the wedding's facts, its hotel enquiries and the team's notes. Functions, approvals, guests and money join with their own
  * parts of Phase 2.
  *
- *   <WeddingOverview wedding={wedding} />
+ *   <WeddingOverview wedding={wedding} onMove={setVerb} />
  */
-export function WeddingOverview({ wedding }: WeddingProps) {
+export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
   return (
     <Stack gap={4.5}>
       <ToSettle wedding={wedding} />
+      <OnHoldBanner wedding={wedding} onMove={onMove} />
       <Columns ratios={[1, 1]} gap={4.5} align="start">
         <Facts wedding={wedding} />
         <Stack gap={4.5}>
+          <HoldPanel wedding={wedding} />
           <Enquiries wedding={wedding} />
           <Notes wedding={wedding} />
         </Stack>

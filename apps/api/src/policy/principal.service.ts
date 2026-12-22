@@ -24,6 +24,7 @@ import {
   type PrincipalRole,
 } from "./principal.repository.js";
 import type { Principal } from "./principal.types.js";
+import { effectiveWedding, nextWindowEnd } from "./wedding-state.js";
 
 type ResolvedGrants = ReadonlyMap<string, readonly RoleGrant[]>;
 
@@ -66,6 +67,12 @@ function splitRoles(held: readonly PrincipalRole[]): {
     else customRoles.push(role);
   }
   return { roles, customRoles };
+}
+
+/** The earliest of the moments given, or null when there is none. */
+function soonest(moments: readonly (Date | null)[]): Date | null {
+  const times = moments.flatMap((moment) => (moment ? [moment.getTime()] : []));
+  return times.length === 0 ? null : new Date(Math.min(...times));
 }
 
 /**
@@ -226,25 +233,24 @@ export class PrincipalService {
   private async entitlementsFor(record: PrincipalRecord): Promise<Entitlements> {
     const cached = this.entitlements.get(record.id);
     if (cached) return cached;
-    // The subscription dimension now comes from module B (feature 8.3): a client's account subscription
-    // status. Agreements still await module C/D. A project's status (on hold, closed) lives in
-    // wedding_projects (module E); until then an active membership is an active project.
+    // The account's subscriptions (feature 8.3) and the person's weddings (D-307) each say where they stand;
+    // a membership that names no wedding opens nothing.
     const now = new Date();
-    const terms =
-      record.userType === "client" ? await this.repository.accountSubscriptions(record.id) : [];
+    const isClient = record.userType === "client";
+    const terms = isClient ? await this.repository.accountSubscriptions(record.id) : [];
+    const projectIds = isClient ? record.memberships.map(({ projectId }) => projectId) : [];
+    const weddings = await this.repository.weddingStates(projectIds);
     const entitlements = resolveClientEntitlements({
       isDemo: record.userType === "demo",
-      suspended:
-        record.userType === "client" && (await this.repository.accountSuspended(record.id)),
+      suspended: isClient && (await this.repository.accountSuspended(record.id)),
       subscription: effectiveSubscription(terms, now),
       // An active hotel-assistance agreement grants the module (data-model §4, feature 10.2, GP-5).
       hotelAssistanceAgreement:
-        record.userType === "client"
-          ? await this.repository.accountHasActiveHotelAgreement(record.id)
-          : false,
-      project: record.memberships.length > 0 ? "active" : "none",
+        isClient && (await this.repository.accountHasActiveHotelAgreement(record.id)),
+      project: effectiveWedding(weddings, now),
     });
-    this.entitlements.set(record.id, entitlements, nextTermEnd(terms, now));
+    const until = soonest([nextTermEnd(terms, now), nextWindowEnd(weddings, now)]);
+    this.entitlements.set(record.id, entitlements, until);
     return entitlements;
   }
 }

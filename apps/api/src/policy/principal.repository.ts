@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../db/prisma.service.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import type { SubscriptionTerm } from "./subscription-state.js";
+import type { WeddingState } from "./wedding-state.js";
 
 /**
  * A role the user holds: its key, id and display name, and whether it is one of the nine matrix-driven
@@ -60,6 +61,8 @@ export abstract class PrincipalRepository {
   abstract accountHasActiveHotelAgreement(userId: string): Promise<boolean>;
   /** Whether the account a client belongs to is suspended (Flow 12, D-215): its logins are refused. */
   abstract accountSuspended(userId: string): Promise<boolean>;
+  /** Where these weddings stand, those that exist: an id that names no wedding brings nothing (D-307). */
+  abstract weddingStates(projectIds: readonly string[]): Promise<WeddingState[]>;
 }
 
 @Injectable()
@@ -186,6 +189,14 @@ export class PrismaPrincipalRepository extends PrincipalRepository {
       select: { id: true },
     });
     return contact !== null;
+  }
+
+  async weddingStates(projectIds: readonly string[]): Promise<WeddingState[]> {
+    if (projectIds.length === 0) return [];
+    return this.prisma.weddingProject.findMany({
+      where: { id: { in: [...projectIds] }, deletedAt: null },
+      select: { status: true, clientAccessUntil: true, archivedAt: true },
+    });
   }
 
   async capabilityKeysForRoles(roleIds: readonly string[]): Promise<string[]> {

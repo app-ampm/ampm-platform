@@ -125,6 +125,16 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     mandatory: false,
   },
   {
+    key: "wedding",
+    audiences: ["client"],
+    label: "Your wedding",
+    description: "When AMPM puts your wedding on hold, and when the planning starts again.",
+    eventTypes: ["wedding.on_hold", "wedding.resumed"],
+    channels: CLIENT_CHANNELS,
+    mandatory: false,
+    feature: WEDDINGS_FEATURE,
+  },
+  {
     key: "enquiries",
     audiences: ["staff"],
     label: "Hotel enquiries",
@@ -144,8 +154,14 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "weddings",
     audiences: ["staff"],
     label: "Weddings",
-    description: "When you are given a wedding to run.",
-    eventTypes: ["wedding.lead_given"],
+    description:
+      "When you are given a wedding to run, and when one of yours starts, goes on hold or resumes.",
+    eventTypes: [
+      "wedding.lead_given",
+      "wedding.planning_started.team",
+      "wedding.on_hold.team",
+      "wedding.resumed.team",
+    ],
     channels: STAFF_PUSHED_CHANNELS,
     mandatory: false,
     feature: WEDDINGS_FEATURE,

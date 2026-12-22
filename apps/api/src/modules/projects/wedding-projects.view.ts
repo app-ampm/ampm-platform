@@ -1,6 +1,10 @@
-import type { WeddingProjectStaffView, WeddingProjectSummary } from "@ampm/core";
+import type { ClientWeddingView, WeddingProjectStaffView, WeddingProjectSummary } from "@ampm/core";
 
-import type { WeddingRow, WeddingSummaryRow } from "./wedding-projects.repository.js";
+import type {
+  ClientWeddingRow,
+  WeddingRow,
+  WeddingSummaryRow,
+} from "./wedding-projects.repository.js";
 
 /** A stored day as the wire carries it. */
 export const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
@@ -24,6 +28,13 @@ export function toWeddingSummary(row: WeddingSummaryRow): WeddingProjectSummary 
   };
 }
 
+/** What a hold keeps, for the team; null when the wedding is not on hold (the table's CHECK). */
+function toHold(row: WeddingRow): WeddingProjectStaffView["hold"] {
+  const { onHoldReason: reason, onHoldClientMessage: clientMessage, statusBeforeHold } = row;
+  if (reason === null || statusBeforeHold === null) return null;
+  return { reason, clientMessage, statusBefore: statusBeforeHold };
+}
+
 /** One wedding for staff (TW-32); the internal notes only for a reader who may see them. */
 export function toWeddingStaffView(
   row: WeddingRow,
@@ -38,7 +49,18 @@ export function toWeddingStaffView(
     currency: row.currency,
     primaryServiceAgreementId: row.primaryServiceAgreementId,
     ...(showNotes ? { internalNotes: row.internalNotes } : {}),
+    hold: toHold(row),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** One wedding for its own family (D-307): CLIENT fields only, and never the team's reason for a hold. */
+export function toClientWeddingView(row: ClientWeddingRow): ClientWeddingView {
+  return {
+    id: row.id,
+    name: row.name,
+    status: row.status,
+    holdMessage: row.onHoldClientMessage,
   };
 }

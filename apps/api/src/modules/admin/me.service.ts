@@ -19,9 +19,9 @@ const NO_ENTITLEMENTS = {
 /**
  * Step 7 for `/me`: the one view of a principal, parsed through its schema so nothing else leaks.
  * A client's entitlements go out whole (read-only modules and reaches included, §3), so the
- * portals show what the policy resolved rather than guessing it from the module list. The team also
- * hears which switched parts of AMPM are on, so the menu shows them (D-306); each route still checks its
- * own switch.
+ * portals show what the policy resolved rather than guessing it from the module list. The team and the
+ * clients also hear which switched parts of AMPM are on, so the app asks only for those (D-306, D-307);
+ * each route still checks its own switch.
  *
  * @example
  * return this.me.view(principal); // MeResponse, parsed through meResponse
@@ -34,7 +34,7 @@ export class MeService {
     if (principal.type === "system") {
       throw new Error("the system principal has no /me");
     }
-    const features = principal.type === "staff" ? await this.featuresOn() : [];
+    const features = principal.type === "demo" ? [] : await this.featuresOn();
     return meResponse.parse({
       principal: {
         type: principal.type,

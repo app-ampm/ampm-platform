@@ -31,7 +31,7 @@ import { STAFF_SERVICE_AGREEMENTS_QUERY_KEY } from "./use-staff-service-agreemen
  * `weddings` switch is off, so a screen shows its "not here" state rather than an error.
  */
 
-const WEDDINGS_PATH = "/projects-admin/weddings";
+export const WEDDINGS_PATH = "/projects-admin/weddings";
 export const WEDDINGS_QUERY_KEY = ["projects-admin", "weddings"] as const;
 /** What the create screen asks; outside WEDDINGS_QUERY_KEY, since an edit to a wedding changes none of it. */
 export const WEDDING_SETUP_QUERY_KEY = ["projects-admin", "wedding-setup"] as const;

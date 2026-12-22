@@ -1,6 +1,6 @@
 import { useHotelEnquiries, useMe } from "@ampm/api-client";
 
-import { isAnswerDue } from "@/features/portal/next-step";
+import { useEnquiryStatus } from "@/features/portal/use-enquiry-status";
 import { useIsSignedIn } from "@/lib/session";
 
 import type { ClientAreaKey } from "./client-areas";
@@ -13,8 +13,9 @@ export function useEnquiriesToAnswer(): number {
     me.data?.principal.type === "client" &&
     me.data.entitlements.modules.includes("hotel_assistance");
   const enquiries = useHotelEnquiries({}, { enabled: canAsk });
+  const { isDue } = useEnquiryStatus();
   const now = new Date();
-  return canAsk ? enquiries.items.filter((enquiry) => isAnswerDue(enquiry, now)).length : 0;
+  return canAsk ? enquiries.items.filter((enquiry) => isDue(enquiry, now)).length : 0;
 }
 
 /**

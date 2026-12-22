@@ -303,4 +303,6 @@ export {
 } from "./hooks/use-staff-service-agreements";
 export { SERVICE_TYPES_QUERY_KEY, useServiceTypes } from "./hooks/use-service-types";
 export * from "./hooks/use-weddings"; // wedding projects (D-304)
+export * from "./hooks/use-wedding-status"; // start planning, hold, resume (D-307)
+export * from "./hooks/use-client-weddings"; // the family's own weddings (D-307)
 export * from "./hooks/sign-in";

@@ -13,7 +13,7 @@ interface NoticeEmail {
 
 /**
  * The email that goes beside a client's in-app notice (D-250), by template key: every notice a client's
- * plan, hotel enquiries and agreements send, since a client who is not in the app would otherwise never
+ * plan, hotel enquiries, agreements and wedding send, since a client who is not in the app would otherwise never
  * hear that a proposal waits for them. It says what happened and links to it; amounts, hotel names and
  * anything a person typed are read in the app, after sign-in.
  */
@@ -95,6 +95,18 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     line: "A step towards booking your hotel is due soon. Your enquiry shows which one and when.",
     action: "See your booking steps",
     path: "/portal/requests/{id}",
+  },
+  "wedding.on_hold": {
+    subject: "Your wedding planning is on hold",
+    line: "AMPM has put the planning of your wedding on hold. You can still see everything, and nothing is lost. We will tell you when it starts again.",
+    action: "Open the app",
+    path: "/portal",
+  },
+  "wedding.resumed": {
+    subject: "Your wedding planning has started again",
+    line: "AMPM is planning your wedding again, and everything is where you left it.",
+    action: "Open the app",
+    path: "/portal",
   },
   "agreement.sent": {
     subject: "AMPM sent you an agreement",

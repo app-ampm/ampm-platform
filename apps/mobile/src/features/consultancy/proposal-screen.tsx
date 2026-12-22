@@ -1,10 +1,12 @@
 import type { Href } from "expo-router";
 
-import { useHotelProposal, useHotelProposals } from "@ampm/api-client";
+import { useHotelEnquiry, useHotelProposal, useHotelProposals } from "@ampm/api-client";
 import type { HotelProposalClientView } from "@ampm/core";
 import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -43,13 +45,14 @@ function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientVi
 }
 
 /** The comments on their own card, bubbles and field alike standing on night. */
-function CommentsCard({ proposal }: ProposalProps) {
+function CommentsCard({ proposal, isReadOnly }: ProposalProps & { readonly isReadOnly: boolean }) {
   return (
     <Card className="p-4.5 md:rounded-3xl md:px-6.5 md:py-5.5">
       <ProposalThread
         proposalId={proposal.id}
         side="client"
-        isOpen={isThreadOpen(proposal.status)}
+        isOpen={isThreadOpen(proposal.status) && !isReadOnly}
+        closedNote={isReadOnly ? "You can’t add a comment just now." : undefined}
       />
     </Card>
   );
@@ -58,14 +61,17 @@ function CommentsCard({ proposal }: ProposalProps) {
 function ProposalBody({ proposal }: ProposalProps) {
   const { isWide } = useWindowClass();
   const versions = useHotelProposals(proposal.enquiryId).data?.items ?? [];
-  const paper = <ProposalPaper proposal={proposal} isOnItsPage />;
+  const stop = useWeddingStops()(useHotelEnquiry(proposal.enquiryId).data?.projectId);
+  const isReadOnly = stop !== null;
+  const paper = <ProposalPaper proposal={proposal} isOnItsPage isReadOnly={isReadOnly} />;
   const replaced = <ReplacedNote proposal={proposal} versions={versions} />;
   const changes = <ProposalChanges proposal={proposal} versions={versions} />;
   const others = <OtherVersions proposal={proposal} versions={versions} />;
-  const comments = <CommentsCard proposal={proposal} />;
+  const comments = <CommentsCard proposal={proposal} isReadOnly={isReadOnly} />;
   if (!isWide)
     return (
       <Stack gap={4}>
+        <WeddingStopNote stop={stop} />
         {replaced}
         {paper}
         {changes}
@@ -74,17 +80,20 @@ function ProposalBody({ proposal }: ProposalProps) {
       </Stack>
     );
   return (
-    <Columns ratios={[1.2, 1]} gap={5.5} align="start">
-      <Stack gap={5}>
-        {comments}
-        {changes}
-      </Stack>
-      <Stack gap={5}>
-        {replaced}
-        {paper}
-        {others}
-      </Stack>
-    </Columns>
+    <Stack gap={5}>
+      <WeddingStopNote stop={stop} />
+      <Columns ratios={[1.2, 1]} gap={5.5} align="start">
+        <Stack gap={5}>
+          {comments}
+          {changes}
+        </Stack>
+        <Stack gap={5}>
+          {replaced}
+          {paper}
+          {others}
+        </Stack>
+      </Columns>
+    </Stack>
   );
 }
 

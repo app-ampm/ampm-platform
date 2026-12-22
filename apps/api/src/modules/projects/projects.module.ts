@@ -5,6 +5,8 @@ import { NotificationModule } from "../admin/notification/notification.module.js
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { ServiceAgreementsModule } from "../crm/service-agreements/service-agreements.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
+import { ClientWeddingsController } from "./client-weddings.controller.js";
+import { ClientWeddingsService } from "./client-weddings.service.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { WeddingCreate } from "./wedding-create.service.js";
@@ -13,6 +15,7 @@ import { WeddingProjectsController } from "./wedding-projects.controller.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
 import { WeddingSetupService } from "./wedding-setup.service.js";
+import { WeddingStatusService } from "./wedding-status.service.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
 
@@ -31,11 +34,13 @@ import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
     ConsultancyModule,
     ServiceAgreementsModule,
   ],
-  controllers: [WeddingProjectsController],
+  controllers: [WeddingProjectsController, ClientWeddingsController],
   providers: [
     WeddingsFeatureGuard,
     WeddingProjectsService,
     WeddingProjectsRepository,
+    WeddingStatusService,
+    ClientWeddingsService,
     WeddingCreate,
     WeddingSetupService,
     WeddingChecks,

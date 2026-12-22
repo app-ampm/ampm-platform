@@ -613,31 +613,36 @@ enum WeddingProjectStatus {
 /// One wedding (module E, data-model §7, D-304): the parent of every wedding record. Its account, code and
 /// currency are fixed when it is created. `internal_notes` is RESTRICTED-NOTES and never reaches a client.
 model WeddingProject {
-  id                        String               @id @default(uuid(7)) @db.Uuid
+  id                        String                @id @default(uuid(7)) @db.Uuid
   /// AMPM, the year of `created_at` (UTC) and the next number of `wedding_project_code_seq`.
-  code                      String               @unique @db.VarChar(32)
-  accountId                 String               @map("account_id") @db.Uuid
-  name                      String               @db.VarChar(255)
-  status                    WeddingProjectStatus @default(setup)
-  dateFrom                  DateTime             @map("date_from") @db.Date
-  dateTo                    DateTime             @map("date_to") @db.Date
-  datesTentative            Boolean              @default(true) @map("dates_tentative")
-  destinationId             String?              @map("destination_id") @db.Uuid
+  code                      String                @unique @db.VarChar(32)
+  accountId                 String                @map("account_id") @db.Uuid
+  name                      String                @db.VarChar(255)
+  status                    WeddingProjectStatus  @default(setup)
+  dateFrom                  DateTime              @map("date_from") @db.Date
+  dateTo                    DateTime              @map("date_to") @db.Date
+  datesTentative            Boolean               @default(true) @map("dates_tentative")
+  destinationId             String?               @map("destination_id") @db.Uuid
   /// A convenience pointer only: the wedding's hotels are `project_hotels` (A-18, slice 1b).
-  primaryHotelId            String?              @map("primary_hotel_id") @db.Uuid
-  guestEstimate             Int?                 @map("guest_estimate")
-  guestEstimateConfirmed    Boolean              @default(false) @map("guest_estimate_confirmed")
-  timezone                  String               @default("Asia/Kolkata") @db.VarChar(64)
-  currency                  String               @default("INR") @db.VarChar(3)
-  primaryServiceAgreementId String?              @map("primary_service_agreement_id") @db.Uuid
-  projectLeadUserId         String               @map("project_lead_user_id") @db.Uuid
-  isDemo                    Boolean              @default(false) @map("is_demo")
-  onHoldReason              String?              @map("on_hold_reason") @db.Text
-  closedAt                  DateTime?            @map("closed_at") @db.Timestamptz(6)
-  archivedAt                DateTime?            @map("archived_at") @db.Timestamptz(6)
-  archivedBy                String?              @map("archived_by") @db.Uuid
-  clientAccessUntil         DateTime?            @map("client_access_until") @db.Timestamptz(6)
-  internalNotes             String?              @map("internal_notes") @db.Text
+  primaryHotelId            String?               @map("primary_hotel_id") @db.Uuid
+  guestEstimate             Int?                  @map("guest_estimate")
+  guestEstimateConfirmed    Boolean               @default(false) @map("guest_estimate_confirmed")
+  timezone                  String                @default("Asia/Kolkata") @db.VarChar(64)
+  currency                  String                @default("INR") @db.VarChar(3)
+  primaryServiceAgreementId String?               @map("primary_service_agreement_id") @db.Uuid
+  projectLeadUserId         String                @map("project_lead_user_id") @db.Uuid
+  isDemo                    Boolean               @default(false) @map("is_demo")
+  /// Why the team paused it: INTERNAL, never sent to the client (D-307).
+  onHoldReason              String?               @map("on_hold_reason") @db.Text
+  /// What the family reads while it is on hold; null when AMPM left them none.
+  onHoldClientMessage       String?               @map("on_hold_client_message") @db.Text
+  /// The status it goes back to when it resumes; set only while it is on hold.
+  statusBeforeHold          WeddingProjectStatus? @map("status_before_hold")
+  closedAt                  DateTime?             @map("closed_at") @db.Timestamptz(6)
+  archivedAt                DateTime?             @map("archived_at") @db.Timestamptz(6)
+  archivedBy                String?               @map("archived_by") @db.Uuid
+  clientAccessUntil         DateTime?             @map("client_access_until") @db.Timestamptz(6)
+  internalNotes             String?               @map("internal_notes") @db.Text
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -658,7 +663,8 @@ model WeddingProject {
   bookingMilestones BookingMilestone[]
   payments          Payment[]
 
-  // CHECKs in raw SQL (migration 20270108000000_wedding_projects): the dates in order, no negative estimate.
+  // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
+  // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
   @@index([accountId])
   @@index([status, dateFrom])
   @@index([dateFrom])

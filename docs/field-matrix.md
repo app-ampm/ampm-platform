@@ -24,7 +24,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
-| E — Wedding project | 3 | 36 | 13 | 29 | 3 |
+| E — Wedding project | 3 | 38 | 13 | 30 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1403** | **564** | **689** | **155** |
+| **Total** | **130** | **1405** | **564** | **690** | **155** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 486, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 657, INTERNAL 487, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1187,7 +1187,9 @@ Created at stage: **Project setup** · Default editor: SA; SM (create); PM (a) �
 | `primary_service_agreement_id` (FK) | references service_agreements |  | SA; SM (create); PM (a) | INTERNAL | Optional | — |
 | `project_lead_user_id` (FK) | references users |  | SA; SM; PM (a) | CLIENT | At creation | Lead receives all project notifications |
 | `is_demo` | true or false; fixed at creation |  | SA; SM (create); PM (a) | INTERNAL | Optional | — |
-| `on_hold_reason` | string, up to 255 characters |  | SA; SM (create); PM (a) | INTERNAL | Before status on_hold | — |
+| `on_hold_reason` | string, up to 255 characters; internal: the team's reason |  | SA; SM (create); PM (a) | INTERNAL | Before status on_hold | Cleared when the wedding is resumed |
+| `on_hold_client_message` | Only while status is on_hold |  | SA; SM (create); PM (a) | CLIENT | Optional | Shown on the family's pages; cleared when the wedding is resumed |
+| `status_before_hold` | Never on_hold or closed |  | SYS | INTERNAL | System | Set by a hold; the status a resume goes back to, then cleared |
 | `closed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `archived_at` | timestamp (UTC); A-24, set on AMPM approval (Q23) |  | SYS | INTERNAL | System | — |
 | `archived_by` (FK) | references users; nullable; the approving user (Q23) |  | SYS (acting user) | CLIENT | System | — |

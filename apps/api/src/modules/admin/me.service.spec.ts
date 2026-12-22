@@ -44,12 +44,13 @@ const staff: StaffPrincipal = {
 };
 
 describe("MeService", () => {
-  it("D-306: tells the team which switched parts are on, and never a name the app has nothing for", async () => {
+  it("D-306, D-307: tells the team and a client which switched parts are on, and never a name the app has nothing for", async () => {
     const flags = { weddings: true, somethingElse: true };
     expect((await serviceWith(flags).view(staff)).features).toEqual(["weddings"]);
     expect((await serviceWith({ weddings: false }).view(staff)).features).toEqual([]);
     expect((await serviceWith().view(staff)).features).toEqual([]);
-    expect((await serviceWith(flags).view(client)).features).toEqual([]);
+    expect((await serviceWith(flags).view(client)).features).toEqual(["weddings"]);
+    expect((await serviceWith().view(client)).features).toEqual([]);
   });
 
   it("D-164: hands a staff member's custom roles and capabilities to the app, so it gates as the server does", async () => {

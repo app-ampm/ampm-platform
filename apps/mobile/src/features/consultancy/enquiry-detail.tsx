@@ -3,6 +3,9 @@ import type { HotelEnquiryClientDetailView, HotelProposalClientView } from "@amp
 import { Columns, SectionError, Skeleton, Stack } from "@ampm/ui";
 
 import { AskAmpmButton } from "@/features/chat/ask-ampm-button";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import type { WeddingStop } from "@/features/own-weddings/wedding-stop";
+import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
 import { KeepState } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -31,6 +34,8 @@ type Proposals = ReturnType<typeof useHotelProposals>;
 
 interface RecordsProps extends DetailProps {
   readonly onEditNote: () => void;
+  /** Why it can be read but not changed: its wedding is on hold (D-307). */
+  readonly stop: WeddingStop | null;
 }
 
 interface PageProps extends RecordsProps {
@@ -38,7 +43,7 @@ interface PageProps extends RecordsProps {
   readonly versions: readonly HotelProposalClientView[];
 }
 
-function ProposalOrState({ proposals, versions, enquiry }: PageProps) {
+function ProposalOrState({ proposals, versions, enquiry, stop }: PageProps) {
   const { isWide } = useWindowClass();
   const [proposal] = versions;
   // A phone says where it stands above everything else.
@@ -56,17 +61,18 @@ function ProposalOrState({ proposals, versions, enquiry }: PageProps) {
         {standing}
       </>
     );
-  if (proposal) return <ProposalPaper key={proposal.id} proposal={proposal} />;
+  if (proposal)
+    return <ProposalPaper key={proposal.id} proposal={proposal} isReadOnly={stop !== null} />;
   return standing;
 }
 
 /** What is told, read and followed, in one order at every width. */
-function Records({ enquiry, onEditNote }: RecordsProps) {
+function Records({ enquiry, onEditNote, stop }: RecordsProps) {
   return (
     <>
-      <VisitsSection enquiryId={enquiry.id} />
+      <VisitsSection enquiryId={enquiry.id} isReadOnly={stop !== null} />
       <MilestonesSection enquiryId={enquiry.id} />
-      <EnquiryAbout enquiry={enquiry} onEditNote={onEditNote} />
+      <EnquiryAbout enquiry={enquiry} onEditNote={stop ? undefined : onEditNote} />
       <EnquiryActivity events={enquiry.events} />
     </>
   );
@@ -84,41 +90,45 @@ function Earlier({ versions }: Pick<PageProps, "versions">) {
 
 /** App-Enquiry: one column, the proposal and the answer to it right under where it stands. */
 function PhonePage(props: PageProps) {
-  const { enquiry, versions, onEditNote } = props;
+  const { enquiry, versions, stop } = props;
   return (
     <Stack gap={4}>
       <EnquiryStanding enquiry={enquiry} />
+      <WeddingStopNote stop={stop} />
       <EnquiryBubble events={enquiry.events} />
       <ProposalOrState {...props} />
       <Changes versions={versions} />
       <EnquiryAgreement enquiryId={enquiry.id} />
-      <Records enquiry={enquiry} onEditNote={onEditNote} />
+      <Records {...props} />
       <Earlier versions={versions} />
       <AskAmpmButton about={{ enquiryId: enquiry.id }} label="Ask AMPM something" />
-      <EnquiryWithdraw enquiry={enquiry} />
+      {stop ? null : <EnquiryWithdraw enquiry={enquiry} />}
     </Stack>
   );
 }
 
 /** Portal-Enquiry: the hotel and what is known at the left, the proposal and the answer at the right. */
 function DeskPage(props: PageProps) {
-  const { enquiry, versions, onEditNote } = props;
+  const { enquiry, versions, stop } = props;
   const hotel = useEnquiryHotel(enquiry.hotelId);
   return (
-    <Columns ratios={[1.2, 1]} gap={5.5} align="start">
-      <Stack gap={5}>
-        <EnquiryPicture {...hotel} line={enquiryLine(enquiry, new Date())} />
-        <EnquiryMessageCard enquiryId={enquiry.id} events={enquiry.events} />
-        <Changes versions={versions} />
-        <Records enquiry={enquiry} onEditNote={onEditNote} />
-      </Stack>
-      <Stack gap={5}>
-        <ProposalOrState {...props} />
-        <EnquiryAgreement enquiryId={enquiry.id} />
-        <Earlier versions={versions} />
-        <EnquiryWithdraw enquiry={enquiry} />
-      </Stack>
-    </Columns>
+    <Stack gap={5}>
+      <WeddingStopNote stop={stop} />
+      <Columns ratios={[1.2, 1]} gap={5.5} align="start">
+        <Stack gap={5}>
+          <EnquiryPicture {...hotel} line={enquiryLine(enquiry, new Date())} />
+          <EnquiryMessageCard enquiryId={enquiry.id} events={enquiry.events} />
+          <Changes versions={versions} />
+          <Records {...props} />
+        </Stack>
+        <Stack gap={5}>
+          <ProposalOrState {...props} />
+          <EnquiryAgreement enquiryId={enquiry.id} />
+          <Earlier versions={versions} />
+          {stop ? null : <EnquiryWithdraw enquiry={enquiry} />}
+        </Stack>
+      </Columns>
+    </Stack>
   );
 }
 
@@ -132,23 +142,22 @@ function DraftPage({ enquiry, onEditNote }: RecordsProps) {
   );
 }
 
-function SentPage({ enquiry, onEditNote }: RecordsProps) {
+function SentPage(props: RecordsProps) {
   const { isWide } = useWindowClass();
-  const proposals = useHotelProposals(enquiry.id);
+  const proposals = useHotelProposals(props.enquiry.id);
   const versions = versionsNewestFirst(proposals.data?.items ?? []);
   const Page = isWide ? DeskPage : PhonePage;
-  return (
-    <Page enquiry={enquiry} proposals={proposals} versions={versions} onEditNote={onEditNote} />
-  );
+  return <Page {...props} proposals={proposals} versions={versions} />;
 }
 
 /** One enquiry and everything that hangs off it, once it has loaded. */
 export function EnquiryDetail({ enquiry }: DetailProps) {
   const note = useEnquiryNote(enquiry);
+  const stop = useWeddingStops()(enquiry.projectId);
   const Page = enquiry.status === "draft" ? DraftPage : SentPage;
   return (
     <KeepState>
-      <Page enquiry={enquiry} onEditNote={note.open} />
+      <Page enquiry={enquiry} onEditNote={note.open} stop={stop} />
       <EnquiryNoteSheet enquiry={enquiry} note={note} />
     </KeepState>
   );

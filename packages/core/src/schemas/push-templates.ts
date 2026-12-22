@@ -77,9 +77,23 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "A client commented on a proposal",
     "Open the enquiry to read it and reply.",
   ),
+  "wedding.on_hold": push("Your wedding planning is on hold", "Open the app to read more."),
+  "wedding.resumed": push(
+    "Your wedding planning has started again",
+    "Everything is where you left it.",
+  ),
   "wedding.lead_given": push(
     "A wedding is yours to run",
     "Open it to see what is still to settle.",
+  ),
+  "wedding.planning_started.team": push(
+    "Planning has started on one of your weddings",
+    "Open it to see where it stands.",
+  ),
+  "wedding.on_hold.team": push("One of your weddings is on hold", "Open it to see the reason."),
+  "wedding.resumed.team": push(
+    "One of your weddings is under way again",
+    "Open it to pick up where you left it.",
   ),
   "crm.enquiry_received": push("New website enquiry", "Open the lead to follow it up."),
   "crm.access_help_received": push("Someone needs help signing in", "Open the lead to help them."),

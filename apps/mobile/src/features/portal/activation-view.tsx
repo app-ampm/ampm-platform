@@ -4,6 +4,7 @@ import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import { Callout, Card, Screen, ScreenHeader } from "@ampm/ui";
 
+import { WeddingsOnHold } from "@/features/own-weddings/wedding-stop-note";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -64,6 +65,7 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
   if (!isWide) {
     return (
       <Screen width="wide" tabBar={tabBar} header={<ActivationGarland weddingDone={isConfirmed} />}>
+        <WeddingsOnHold />
         <ScreenHeader title={title} />
         <WeddingStep />
         {isConfirmed ? <PlanList /> : null}
@@ -78,6 +80,7 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
       width="split"
       header={<ScreenHeader size="display" title={title} subtitle={subtitle} />}
     >
+      <WeddingsOnHold />
       <PlansOnSale>{(plans) => <PlanCheckout plans={plans} canPay={isConfirmed} />}</PlansOnSale>
       <AlreadyYours me={me} />
     </Screen>

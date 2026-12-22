@@ -58,6 +58,26 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding given to you",
     when: "When someone is given a wedding to run",
   },
+  "wedding.on_hold": {
+    name: "Wedding on hold",
+    when: "When you put a client’s wedding on hold",
+  },
+  "wedding.resumed": {
+    name: "Wedding under way again",
+    when: "When a wedding on hold starts again",
+  },
+  "wedding.planning_started.team": {
+    name: "Planning started, to the team",
+    when: "When planning starts on a wedding someone is on",
+  },
+  "wedding.on_hold.team": {
+    name: "Wedding on hold, to the team",
+    when: "When a wedding someone is on goes on hold",
+  },
+  "wedding.resumed.team": {
+    name: "Wedding under way again, to the team",
+    when: "When a wedding someone is on starts again",
+  },
   "enquiry.opened_for_you": {
     name: "Enquiry opened for a client",
     when: "When you open an enquiry for a client",

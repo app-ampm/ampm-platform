@@ -38,7 +38,8 @@ describe("notification topics", () => {
     const keys = (features: string[]) => topicsFor("staff", features).map((topic) => topic.key);
     expect(keys([])).not.toContain("weddings");
     expect(keys(["weddings"])).toContain("weddings");
-    expect(topicsFor("client", ["weddings"])).toEqual(topicsFor("client"));
+    expect(topicsFor("client").map((topic) => topic.key)).not.toContain("wedding");
+    expect(topicsFor("client", ["weddings"]).map((topic) => topic.key)).toContain("wedding");
   });
 
   it("offers WhatsApp to clients only", () => {
@@ -70,6 +71,7 @@ describe("notification topics", () => {
       "requests",
       "chat",
       "agreements",
+      "wedding",
       "enquiries",
       "weddings",
       "leads",

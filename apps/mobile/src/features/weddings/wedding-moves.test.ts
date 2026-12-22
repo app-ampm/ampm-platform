@@ -1,0 +1,50 @@
+import type { WeddingProjectStatus } from "@ampm/core";
+import type { StaffRole } from "@ampm/policy";
+
+import { moveWords, openMoves } from "./wedding-moves";
+import { WEDDING_ID, weddingFixture } from "./weddings.test-utils";
+
+/** Someone on the wedding, unless told that they are not. */
+const staff = (role: StaffRole, projectIds: readonly string[] = [WEDDING_ID]) =>
+  ({ type: "staff", userId: "u1", roles: [role], projectIds }) as const;
+const at = (status: WeddingProjectStatus) => weddingFixture({ status });
+const held = weddingFixture({
+  status: "on_hold",
+  hold: { reason: "Waiting for a payment", clientMessage: null, statusBefore: "approvals" },
+});
+
+describe("openMoves (permission-matrix §7)", () => {
+  it("starts planning only while setting up, and holds any wedding under way", () => {
+    expect(openMoves(staff("PM"), at("setup"))).toEqual(["start-planning", "hold"]);
+    expect(openMoves(staff("SA"), at("planning"))).toEqual(["hold"]);
+    expect(openMoves(staff("SA"), at("live"))).toEqual(["hold"]);
+  });
+
+  it("only resumes one that is on hold, and leaves a finished one alone", () => {
+    expect(openMoves(staff("PM"), held)).toEqual(["resume"]);
+    expect(openMoves(staff("SA"), at("closed"))).toEqual([]);
+  });
+
+  it("is for a Project Manager on their own weddings, and the Super Admin on all", () => {
+    expect(openMoves(staff("PM", []), at("setup"))).toEqual([]);
+    expect(openMoves(staff("SA", []), at("setup"))).toEqual(["start-planning", "hold"]);
+    for (const role of ["SM", "HT", "FA", "CD"] as const) {
+      expect(openMoves(staff(role), at("setup"))).toEqual([]);
+      expect(openMoves(staff(role), held)).toEqual([]);
+    }
+    expect(openMoves(null, at("setup"))).toEqual([]);
+  });
+});
+
+describe("moveWords", () => {
+  it("says what is still to settle before planning starts, and where a held one goes back to", () => {
+    const open = weddingFixture({ status: "setup", datesTentative: true, primaryHotel: null });
+    expect(moveWords("start-planning", open).description).toBe(
+      "Two things are still to settle, which can be done as you plan. The team is told that planning has started.",
+    );
+    expect(moveWords("start-planning", at("setup")).description).toBe(
+      "The team is told that planning has started.",
+    );
+    expect(moveWords("resume", held).description).toContain("It goes back to “With the client”");
+  });
+});

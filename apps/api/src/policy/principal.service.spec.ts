@@ -12,6 +12,7 @@ import {
 import { PrincipalService } from "./principal.service.js";
 import { toPolicyPrincipal } from "./principal.types.js";
 import type { SubscriptionTerm } from "./subscription-state.js";
+import type { WeddingState } from "./wedding-state.js";
 
 class FakeRepository extends PrincipalRepository {
   touched: string[] = [];
@@ -54,8 +55,12 @@ class FakeRepository extends PrincipalRepository {
   accountSuspended(): Promise<boolean> {
     return Promise.resolve(this.suspended);
   }
+  weddingStates(projectIds: readonly string[]): Promise<WeddingState[]> {
+    return Promise.resolve(projectIds.flatMap((id) => this.weddings[id] ?? []));
+  }
   hotelAgreement = false;
   suspended = false;
+  weddings: Record<string, WeddingState> = {};
 }
 
 const env = (dynamicRoles: boolean): Env => ({ DYNAMIC_ROLES: dynamicRoles }) as unknown as Env;
@@ -93,21 +98,56 @@ describe("PrincipalService", () => {
     expect(repo.touched).toHaveLength(1);
   });
 
-  it("gives a client principal entitlements from its memberships", async () => {
-    const member = {
-      projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
-      projectRole: "client_representative" as const,
-      clientSide: "bride" as const,
-      canViewFinance: true,
-      canApprove: true,
-    };
+  const member = {
+    projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
+    projectRole: "client_representative" as const,
+    clientSide: "bride" as const,
+    canViewFinance: true,
+    canApprove: true,
+  };
+  const standing = (status: WeddingState["status"], clientAccessUntil: Date | null = null) => ({
+    status,
+    clientAccessUntil,
+    archivedAt: null,
+  });
+  /** A client on one wedding, which the test moves about. */
+  function representative() {
     const repo = new FakeRepository([
       record({ email: "client@example.com", userType: "client", roles: [], memberships: [member] }),
     ]);
-    const principal = await service(repo).resolve(identity("client"));
-    expect(principal.type).toBe("client");
-    if (principal.type === "client")
-      expect(principal.entitlements.modules).toContain("wedding_workspace");
+    const svc = service(repo);
+    const entitlements = async () => {
+      const principal = await svc.resolve(identity("client"));
+      if (principal.type !== "client") throw new Error("expected a client");
+      return principal.entitlements;
+    };
+    return { repo, svc, entitlements };
+  }
+
+  it("D-307: gives a client what their wedding's status opens, from the request after it moves", async () => {
+    const { repo, svc, entitlements } = representative();
+    repo.weddings[member.projectId] = standing("planning");
+    expect((await entitlements()).readOnlyModules).not.toContain("hotel_assistance");
+    repo.weddings[member.projectId] = standing("on_hold");
+    svc.invalidateEntitlements(record({}).id);
+    const held = await entitlements();
+    expect(held.modules).toContain("wedding_workspace");
+    expect(held.readOnlyModules).toEqual(
+      expect.arrayContaining(["wedding_workspace", "hotel_assistance", "saved_hotels"]),
+    );
+    expect(held.modules).not.toContain("live_chat");
+  });
+
+  it("D-307: opens nothing for a membership that names no wedding", async () => {
+    expect((await representative().entitlements()).modules).toEqual([]);
+  });
+
+  it("D-307: does not keep a closed wedding's access past the end of its window", async () => {
+    const { repo, entitlements } = representative();
+    repo.weddings[member.projectId] = standing("closed", new Date(Date.now() + 40));
+    expect((await entitlements()).modules).toContain("wedding_workspace");
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect((await entitlements()).modules).toEqual([]);
   });
 
   it("refuses a client whose account is suspended, with the contact message (D-215)", async () => {

@@ -172,6 +172,40 @@ export const weddingProjectUpdateRequest = z
   );
 export type WeddingProjectUpdateRequest = z.infer<typeof weddingProjectUpdateRequest>;
 
+/** The longest reason for a hold, and the longest message the family may be left beside it. */
+export const WEDDING_HOLD_REASON_MAX = 255;
+export const WEDDING_HOLD_MESSAGE_MAX = 500;
+
+/**
+ * Put a wedding on hold (matrix §7, D-307). `reason` is the team's own and never leaves it; `clientMessage`
+ * is what the family reads in their app while it lasts, and may be left out.
+ */
+export const weddingHoldRequest = z
+  .object({
+    reason: storableText().min(1).max(WEDDING_HOLD_REASON_MAX),
+    clientMessage: storableText()
+      .max(WEDDING_HOLD_MESSAGE_MAX)
+      .nullable()
+      .default(null)
+      .transform((text) => (text === "" ? null : text)),
+  })
+  .strict();
+export type WeddingHoldRequest = z.infer<typeof weddingHoldRequest>;
+/** The same as a form sends it: the message may be left out. */
+export type WeddingHoldInput = z.input<typeof weddingHoldRequest>;
+
+/**
+ * What a family is told when they change something on a wedding that takes no change (D-307): the API's 409
+ * says it in these words, so the app can show them as they are.
+ *
+ * @example
+ * if (error.message === WEDDING_REFUSALS.onHold) toast.show({ title: error.message });
+ */
+export const WEDDING_REFUSALS = {
+  onHold: "Your wedding is on hold, so nothing can change until we start again.",
+  closed: "Your wedding is closed, so nothing can change here now.",
+} as const;
+
 const named = z.object({ id: uuid, name: z.string() });
 
 /** One row of the weddings list (TW-30). */
@@ -198,10 +232,34 @@ export const weddingProjectStaffView = weddingProjectSummary.extend({
   currency: z.string(),
   primaryServiceAgreementId: uuid.nullable(),
   internalNotes: z.string().nullable().optional(),
+  /** While it is on hold: the team's reason, what the family was told, and where it goes back to. */
+  hold: z
+    .object({
+      reason: z.string(),
+      clientMessage: z.string().nullable(),
+      statusBefore: weddingProjectStatus,
+    })
+    .nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
 });
 export type WeddingProjectStaffView = z.infer<typeof weddingProjectStaffView>;
+
+/**
+ * A wedding as its own family reads it (D-307). `holdMessage` is what AMPM left them while it is on hold;
+ * the team's reason is not here, and that there is one is not said either.
+ */
+export const clientWeddingView = z.object({
+  id: uuid,
+  name: z.string(),
+  status: weddingProjectStatus,
+  holdMessage: z.string().nullable(),
+});
+export type ClientWeddingView = z.infer<typeof clientWeddingView>;
+
+/** The signed-in client's weddings, soonest first: one, in all but a few cases. */
+export const clientWeddingList = z.object({ items: z.array(clientWeddingView) });
+export type ClientWeddingList = z.infer<typeof clientWeddingList>;
 
 /** The weddings list's filters. `month` ("2027-02") keeps weddings with a day in that month. */
 export const weddingProjectListQuery = cursorQuery.extend({

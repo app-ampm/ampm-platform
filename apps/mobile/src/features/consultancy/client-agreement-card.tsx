@@ -7,6 +7,8 @@ import {
 import { Button, Callout, Checkbox, MoneyText, Stack, StatusChip, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
+import type { WeddingStop } from "@/features/own-weddings/wedding-stop";
 import { useKeptFlag } from "@/lib/kept-state";
 
 import { agreementBadge } from "./consultancy.format";
@@ -66,8 +68,16 @@ function AcceptAgreement({ agreement }: { readonly agreement: ServiceAgreementCl
   );
 }
 
+interface AgreementActionProps {
+  readonly agreement: ServiceAgreementClientView;
+  /** Why it cannot be accepted yet: the wedding it is for is on hold (D-307). */
+  readonly stop: WeddingStop | null;
+}
+
 /** What the client can do with the agreement, or where it stands once accepted. */
-function AgreementAction({ agreement }: { readonly agreement: ServiceAgreementClientView }) {
+function AgreementAction({ agreement, stop }: AgreementActionProps) {
+  if (agreement.status === "sent" && stop)
+    return <Text tone="muted">{`${stop.title}, so this can’t be accepted just now.`}</Text>;
   if (agreement.status === "sent") return <AcceptAgreement agreement={agreement} />;
   if (agreement.status === "accepted")
     return (
@@ -83,7 +93,12 @@ export function ClientAgreementCard({
 }: {
   readonly agreement: ServiceAgreementClientView;
 }) {
-  const badge = agreementBadge[agreement.status];
+  const stopOf = useWeddingStops();
+  const stop = agreement.projectId ? stopOf(agreement.projectId) : null;
+  const badge =
+    agreement.status === "sent" && stop
+      ? ({ label: stop.chip, tone: "neutral" } as const)
+      : agreementBadge[agreement.status];
   return (
     <Panel
       title={agreement.serviceName}
@@ -102,7 +117,7 @@ export function ClientAgreementCard({
             className="text-3xl"
           />
         </Stack>
-        <AgreementAction agreement={agreement} />
+        <AgreementAction agreement={agreement} stop={stop} />
       </Stack>
     </Panel>
   );

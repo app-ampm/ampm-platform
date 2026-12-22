@@ -2,12 +2,14 @@ import { Controller, Get, HttpCode, Patch, Post, UseGuards } from "@nestjs/commo
 import {
   uuid,
   weddingAccountSearchQuery,
+  weddingHoldRequest,
   weddingProjectCreateRequest,
   weddingProjectListQuery,
   weddingProjectUpdateRequest,
   type WeddingAccountOptionList,
   type WeddingAccountSearchQuery,
   type WeddingAccountSetup,
+  type WeddingHoldRequest,
   type WeddingLeadOptionList,
   type WeddingProjectCounts,
   type WeddingProjectCreateRequest,
@@ -31,6 +33,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { WeddingCreate } from "./wedding-create.service.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
 import { WeddingSetupService } from "./wedding-setup.service.js";
+import { WeddingStatusService } from "./wedding-status.service.js";
 import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
 
 const accountParam = z.object({ accountId: uuid });
@@ -49,6 +52,7 @@ export class WeddingProjectsController {
     private readonly weddings: WeddingProjectsService,
     private readonly creation: WeddingCreate,
     private readonly setup: WeddingSetupService,
+    private readonly status: WeddingStatusService,
   ) {}
 
   @Get()
@@ -126,5 +130,45 @@ export class WeddingProjectsController {
     @CurrentAccess() access: Access,
   ): Promise<WeddingProjectStaffView> {
     return this.weddings.update(principal, access, params.projectId, body);
+  }
+
+  /** Setup is done: the planning begins (matrix §7, D-307). */
+  @Post(":projectId/start-planning")
+  @HttpCode(200)
+  @RequirePermission("projects.wedding_projects.update", { projectParam: "projectId" })
+  @SelfAudited()
+  startPlanning(
+    @ZodParams(projectParam) params: { projectId: string },
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectStaffView> {
+    return this.status.startPlanning(principal, access, params.projectId);
+  }
+
+  /** Pauses the wedding with a reason; its family can read it but change nothing until it resumes. */
+  @Post(":projectId/hold")
+  @HttpCode(200)
+  @RequirePermission("projects.wedding_projects.update", { projectParam: "projectId" })
+  @SelfAudited()
+  hold(
+    @ZodParams(projectParam) params: { projectId: string },
+    @ZodBody(weddingHoldRequest) body: WeddingHoldRequest,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectStaffView> {
+    return this.status.hold(principal, access, params.projectId, body);
+  }
+
+  /** Takes the wedding off hold, back to the status it had. */
+  @Post(":projectId/resume")
+  @HttpCode(200)
+  @RequirePermission("projects.wedding_projects.update", { projectParam: "projectId" })
+  @SelfAudited()
+  resume(
+    @ZodParams(projectParam) params: { projectId: string },
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectStaffView> {
+    return this.status.resume(principal, access, params.projectId);
   }
 }

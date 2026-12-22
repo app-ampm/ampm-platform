@@ -41,12 +41,33 @@ const WEDDING_SELECT = {
   primaryServiceAgreementId: true,
   projectLeadUserId: true,
   internalNotes: true,
+  onHoldReason: true,
+  onHoldClientMessage: true,
+  statusBeforeHold: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.WeddingProjectSelect;
 
+/** What a wedding's own family is told of it, and what decides whether they still read it. */
+const CLIENT_SELECT = {
+  id: true,
+  name: true,
+  status: true,
+  onHoldClientMessage: true,
+  clientAccessUntil: true,
+  archivedAt: true,
+} as const satisfies Prisma.WeddingProjectSelect;
+
 export type WeddingSummaryRow = Prisma.WeddingProjectGetPayload<{ select: typeof SUMMARY_SELECT }>;
 export type WeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof WEDDING_SELECT }>;
+
+export type ClientWeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof CLIENT_SELECT }>;
+
+/** A status, with what a hold keeps beside it: all of it while on hold, none of it otherwise. */
+export type WeddingStanding = Pick<
+  WeddingRow,
+  "status" | "onHoldReason" | "onHoldClientMessage" | "statusBeforeHold"
+>;
 
 /** What an edit may set; the account, the code and the currency are not among them. */
 export type WeddingPatch = Pick<
@@ -166,6 +187,15 @@ export class WeddingProjectsRepository {
     });
   }
 
+  /** The weddings a client or demo user is on, the soonest first; never those of the other kind (A-28). */
+  forClient(principal: Principal): Promise<ClientWeddingRow[]> {
+    return this.prisma.weddingProject.findMany({
+      where: weddingsInScope(principal, "assigned"),
+      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
+      select: CLIENT_SELECT,
+    });
+  }
+
   create(
     data: Prisma.WeddingProjectUncheckedCreateInput,
     tx: Prisma.TransactionClient,
@@ -180,5 +210,19 @@ export class WeddingProjectsRepository {
     tx: Prisma.TransactionClient,
   ): Promise<void> {
     await tx.weddingProject.update({ where: { id }, data: { ...patch, updatedBy: actorId } });
+  }
+
+  /** Moves a wedding on from where it was read: 0 when it has moved since, and nothing is written. */
+  async moveFrom(
+    { id, status }: Pick<WeddingRow, "id" | "status">,
+    to: WeddingStanding,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<number> {
+    const { count } = await tx.weddingProject.updateMany({
+      where: { id, status, deletedAt: null },
+      data: { ...to, updatedBy: actorId },
+    });
+    return count;
   }
 }

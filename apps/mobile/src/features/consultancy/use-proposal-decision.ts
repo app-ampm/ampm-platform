@@ -6,6 +6,8 @@ import type {
 } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
+import { useRefusalWords } from "@/features/own-weddings/use-refusal-words";
+
 export interface ProposalDecisions {
   /** The answer on its way to AMPM, if one is. */
   readonly pending: HotelProposalDecision | undefined;
@@ -18,13 +20,17 @@ export function useProposalDecision(
   proposal: Pick<HotelProposalClientView, "id" | "enquiryId">,
 ): ProposalDecisions {
   const toast = useToast();
+  const refusalWords = useRefusalWords();
   const mutation = useDecideHotelProposal(proposal.id, proposal.enquiryId);
   const decide = (answer: HotelProposalDecisionRequest, onDone?: () => void): void => {
     if (mutation.isPending) return;
     mutation.mutate(answer, {
       onSuccess: onDone,
-      onError: () =>
-        toast.show({ title: "Your answer didn’t reach us. Try again.", tone: "danger" }),
+      onError: (error) =>
+        toast.show({
+          title: refusalWords(error, "Your answer didn’t reach us. Try again."),
+          tone: "danger",
+        }),
     });
   };
   return { pending: mutation.isPending ? mutation.variables?.decision : undefined, decide };

@@ -80,6 +80,24 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "wedding",
     "beside",
   ),
+  "wedding.planning_started.team": say(
+    "Planning has started on one of your weddings",
+    "Open it to see where it stands.",
+    "wedding",
+    "beside",
+  ),
+  "wedding.on_hold.team": say(
+    "One of your weddings is on hold",
+    "Open it to see the reason.",
+    "wedding",
+    "beside",
+  ),
+  "wedding.resumed.team": say(
+    "One of your weddings is under way again",
+    "Open it to pick up where you left it.",
+    "wedding",
+    "beside",
+  ),
   "crm.enquiry_received": say(
     "New website enquiry",
     "Open the lead to follow it up.",

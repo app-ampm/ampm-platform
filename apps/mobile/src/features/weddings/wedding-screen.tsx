@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useWedding } from "@ampm/api-client";
 import type { WeddingProjectStaffView } from "@ampm/core";
@@ -23,6 +23,9 @@ import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { useWeddingPermissions } from "./use-wedding-permissions";
+import { WeddingMoveButtons } from "./wedding-move-buttons";
+import { WeddingMoveSheet } from "./wedding-move-sheet";
+import type { WeddingVerb } from "./wedding-moves";
 import { WeddingOverview } from "./wedding-overview";
 import {
   daysToGo,
@@ -39,6 +42,7 @@ const EYE_LINE = { left: "50%", top: "42%" } as const;
 interface WeddingPageProps {
   readonly wedding: WeddingProjectStaffView;
   readonly tabBar: ReactNode;
+  readonly onMove: (verb: WeddingVerb) => void;
 }
 
 function EditButton({
@@ -78,8 +82,24 @@ function underName(wedding: WeddingProjectStaffView): string {
   return `${where ? `${days}, ${where}` : days}. ${daysToGo(wedding, new Date())}.`;
 }
 
+/** Whose it is, how far off, where it stands and what can be done about that, on a phone's sheet. */
+function PhoneHeading({ wedding, onMove }: Omit<WeddingPageProps, "tabBar">) {
+  return (
+    <Stack gap={2}>
+      <Text variant="title" accessibilityRole="header">
+        {wedding.name}
+      </Text>
+      <Text tone="muted">{underName(wedding)}</Text>
+      <Row>
+        <WeddingChip wedding={wedding} />
+      </Row>
+      <WeddingMoveButtons wedding={wedding} onMove={onMove} size="sm" />
+    </Stack>
+  );
+}
+
 /** A phone opens on the drawing of the place, with the words on a sheet over its foot (Team-Wedding). */
-function PhoneWedding({ wedding, tabBar }: WeddingPageProps) {
+function PhoneWedding({ wedding, tabBar, onMove }: WeddingPageProps) {
   const back = useBackTo("/weddings");
   return (
     <PicturePage
@@ -106,21 +126,13 @@ function PhoneWedding({ wedding, tabBar }: WeddingPageProps) {
       }
       testID="wedding"
     >
-      <Stack gap={2}>
-        <Text variant="title" accessibilityRole="header">
-          {wedding.name}
-        </Text>
-        <Text tone="muted">{underName(wedding)}</Text>
-        <Row>
-          <WeddingChip wedding={wedding} />
-        </Row>
-      </Stack>
-      <WeddingOverview wedding={wedding} />
+      <PhoneHeading wedding={wedding} onMove={onMove} />
+      <WeddingOverview wedding={wedding} onMove={onMove} />
     </PicturePage>
   );
 }
 
-function WideWedding({ wedding, tabBar }: WeddingPageProps) {
+function WideWedding({ wedding, tabBar, onMove }: WeddingPageProps) {
   const back = useBackTo("/weddings");
   return (
     <Screen
@@ -133,12 +145,17 @@ function WideWedding({ wedding, tabBar }: WeddingPageProps) {
           onBack={back}
           backLabel={BACK_LABEL}
           badge={<WeddingChip wedding={wedding} />}
-          actions={<EditButton wedding={wedding} look="wide" />}
+          actions={
+            <>
+              <WeddingMoveButtons wedding={wedding} onMove={onMove} />
+              <EditButton wedding={wedding} look="wide" />
+            </>
+          }
         />
       }
       testID="wedding"
     >
-      <WeddingOverview wedding={wedding} />
+      <WeddingOverview wedding={wedding} onMove={onMove} />
     </Screen>
   );
 }
@@ -159,7 +176,7 @@ export interface WeddingScreenProps {
 
 /**
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
- * where it stands, over what is known of it. One that is not this person's, or that does not exist, reads
+ * where it stands, with what can be done about that (D-307), over what is known of it. One that is not this person's, or that does not exist, reads
  * the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
@@ -169,9 +186,16 @@ export function WeddingScreen({ projectId, tabBar }: WeddingScreenProps) {
   const back = useBackTo("/weddings");
   const goToSignIn = useGoToSignIn();
   const isWide = useLayoutAt("md");
+  // Asked here, over either page, so turning a phone on its side keeps what is typed.
+  const [verb, setVerb] = useState<WeddingVerb | null>(null);
   if (wedding.data) {
     const Page = isWide ? WideWedding : PhoneWedding;
-    return <Page wedding={wedding.data} tabBar={tabBar} />;
+    return (
+      <>
+        <Page wedding={wedding.data} tabBar={tabBar} onMove={setVerb} />
+        <WeddingMoveSheet wedding={wedding.data} verb={verb} onClose={() => setVerb(null)} />
+      </>
+    );
   }
   return (
     <Screen

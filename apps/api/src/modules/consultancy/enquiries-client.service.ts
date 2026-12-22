@@ -18,6 +18,7 @@ import type { Entitlements } from "@ampm/policy";
 import { AppLogger } from "../../common/logger.service.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { EventBus } from "../../jobs/event-bus.js";
+import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { hotelAssistanceDemoRequested } from "../crm/leads/hotel-assistance.events.js";
@@ -39,6 +40,7 @@ import { isTerminalEnquiry } from "./enquiry-status.js";
  * agreement or an active project opens it); staff/system and a trial/no-subscription client are absence
  * (404). A DEMO prospect is routed to Sales — a `demo` lead activity on the originating lead, never an
  * enquiry (P-7, AC-03.4) — through a domain event CRM handles. The client only ever sees CLIENT fields.
+ * An enquiry that belongs to a wedding on hold is read, not changed (ClientWeddingGate, D-307).
  */
 @Injectable()
 export class EnquiriesClientService {
@@ -53,6 +55,7 @@ export class EnquiriesClientService {
     private readonly creator: EnquiryCreator,
     private readonly withdrawal: EnquiryWithdrawal,
     private readonly insights: EnquiryInsightsRepository,
+    private readonly weddingGate: ClientWeddingGate,
   ) {}
 
   async requestAssistance(
@@ -123,9 +126,10 @@ export class EnquiriesClientService {
     id: string,
     request: HotelEnquiryClientUpdateRequest,
   ): Promise<HotelEnquiryClientView> {
-    const { userId } = this.gate(principal, "hotel_assistance", true);
+    const { userId } = this.gate(principal, "hotel_assistance", false);
     const accountId = await this.accountIdOrThrow(userId);
     const row = await this.requireOwn(id, accountId);
+    await this.weddingGate.assertWritable(principal, "hotel_assistance", row.projectId);
     if (isTerminalEnquiry(row.status)) throw errors.conflict("A closed enquiry is read-only");
     await this.enquiries.updateNotesClient(id, request.notesClient, userId);
     return toEnquiryClientView(
@@ -141,9 +145,10 @@ export class EnquiriesClientService {
    * the hotel again (findOpenForAccountHotel excludes closed).
    */
   async withdrawOwn(principal: Principal, id: string): Promise<HotelEnquiryClientView> {
-    const { userId } = this.gate(principal, "hotel_assistance", true);
+    const { userId } = this.gate(principal, "hotel_assistance", false);
     const accountId = await this.accountIdOrThrow(userId);
     const current = await this.requireOwn(id, accountId);
+    await this.weddingGate.assertWritable(principal, "hotel_assistance", current.projectId);
     if (isTerminalEnquiry(current.status)) throw errors.conflict("This enquiry is already closed");
     if (!isHotelEnquiryWithdrawable(current.status)) {
       throw errors.conflict("This enquiry can no longer be withdrawn");

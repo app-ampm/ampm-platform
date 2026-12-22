@@ -5,6 +5,8 @@ import { AppLogger } from "../../common/logger.service.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { EventBus } from "../../jobs/event-bus.js";
 import type { AuditService } from "../../policy/audit.service.js";
+import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
+import type { PrincipalRepository } from "../../policy/principal.repository.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { HotelsService } from "../hotels/hotels.service.js";
 import type { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
@@ -60,29 +62,23 @@ function entitlements(over: Partial<Entitlements> = {}): Entitlements {
   };
 }
 
-function client(type: "client" | "demo", ent: Entitlements): Principal {
-  return {
-    type,
-    userId: "usr-1",
-    name: "T",
-    email: null,
-    phone: null,
-    status: "active",
-    lastLoginAt: null,
-    memberships: [],
-    entitlements: ent,
-  };
-}
-
-const staff: Principal = {
-  type: "staff",
-  userId: "staff-1",
-  name: "S",
+const NOBODY = {
   email: null,
   phone: null,
   status: "active",
   lastLoginAt: null,
   memberships: [],
+} as const;
+
+function client(type: "client" | "demo", ent: Entitlements): Principal {
+  return { ...NOBODY, type, userId: "usr-1", name: "T", entitlements: ent };
+}
+
+const staff: Principal = {
+  ...NOBODY,
+  type: "staff",
+  userId: "staff-1",
+  name: "S",
   roles: ["HT"],
 };
 
@@ -118,7 +114,6 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   const hotels = { requireHotelInReach: vi.fn(async () => undefined) };
   const bus = { emit: vi.fn(async () => undefined) };
   const prisma = { $transaction: <T>(fn: (tx: unknown) => Promise<T>): Promise<T> => fn({}) };
-  const logger = { warn: vi.fn() };
   const notices = { submitted: vi.fn(async () => undefined) };
   const insights = {
     hotelNamesInOrder: vi.fn(async () => ["Lake Pavilion"]),
@@ -126,13 +121,14 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
     answersFor: vi.fn(async () => new Map()),
   };
   const audit = { record: vi.fn(async () => undefined) };
+  const weddings = { weddingStates: async () => [] } as unknown as PrincipalRepository;
   const service = new EnquiriesClientService(
     enquiries as unknown as EnquiriesRepository,
     events as unknown as EnquiryEventsRepository,
     hotels as unknown as HotelsService,
     bus as unknown as EventBus,
     prisma as unknown as PrismaService,
-    logger as unknown as AppLogger,
+    { warn: vi.fn() } as unknown as AppLogger,
     notices as unknown as EnquiryNotices,
     new EnquiryCreator(
       enquiries as unknown as EnquiriesRepository,
@@ -148,6 +144,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       audit as unknown as AuditService,
     ),
     insights as unknown as EnquiryInsightsRepository,
+    new ClientWeddingGate(weddings),
   );
   return { service, enquiries, hotels, bus, events, notices, audit };
 }

@@ -4,6 +4,8 @@ import { useUpdateEnquiryNote } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
+import { useRefusalWords } from "@/features/own-weddings/use-refusal-words";
+
 export interface EnquiryNoteEditor {
   readonly isEditing: boolean;
   readonly open: () => void;
@@ -16,6 +18,7 @@ export interface EnquiryNoteEditor {
 /** The client's own note on an enquiry, being edited and saved. */
 export function useEnquiryNote(enquiry: HotelEnquiryClientDetailView): EnquiryNoteEditor {
   const toast = useToast();
+  const refusalWords = useRefusalWords();
   const update = useUpdateEnquiryNote(enquiry.id);
   const [isEditing, setIsEditing] = useState(false);
   const save = (value: string | null): void =>
@@ -23,8 +26,11 @@ export function useEnquiryNote(enquiry: HotelEnquiryClientDetailView): EnquiryNo
       { notesClient: value },
       {
         onSuccess: () => setIsEditing(false),
-        onError: () =>
-          toast.show({ title: "We couldn’t save your note. Try again.", tone: "danger" }),
+        onError: (error) =>
+          toast.show({
+            title: refusalWords(error, "We couldn’t save your note. Try again."),
+            tone: "danger",
+          }),
       },
     );
   return {

@@ -21,12 +21,18 @@ export interface ProposalThreadProps {
   readonly side: ProposalSide;
   /** Whether the version still takes comments (shared or revision requested). */
   readonly isOpen: boolean;
+  /** Why it takes none, where that is not the version's own standing. */
+  readonly closedNote?: string | undefined;
 }
 
 const readerOf = (side: ProposalSide): ThreadSide => (side === "client" ? "client" : "ampm");
 
 /** The comments, oldest first, with "More comments" under them while the thread has more. */
-function ThreadComments({ proposalId, side }: Omit<ProposalThreadProps, "isOpen">) {
+function ThreadComments({
+  proposalId,
+  side,
+  isOpen,
+}: Pick<ProposalThreadProps, "proposalId" | "side" | "isOpen">) {
   const comments = useProposalComments(proposalId, side);
   if (comments.isPending) return <Skeleton className="h-12 w-3/5" testID="thread-loading" />;
   if (comments.isError)
@@ -34,7 +40,7 @@ function ThreadComments({ proposalId, side }: Omit<ProposalThreadProps, "isOpen"
   if (comments.items.length === 0)
     return (
       <Text tone="muted" testID="thread-empty">
-        {side === "client"
+        {side === "client" && isOpen
           ? "No comments yet. Ask AMPM anything about this version here."
           : "No comments yet."}
       </Text>
@@ -63,7 +69,7 @@ function ThreadComments({ proposalId, side }: Omit<ProposalThreadProps, "isOpen"
 }
 
 /** The field and Send; the draft clears once AMPM has the comment, and stays if it could not be sent. */
-function ThreadComposer({ proposalId, side }: Omit<ProposalThreadProps, "isOpen">) {
+function ThreadComposer({ proposalId, side }: Pick<ProposalThreadProps, "proposalId" | "side">) {
   const [draft, setDraft] = useKeptText(`comment-${proposalId}`);
   const toast = useToast();
   const add = useAddProposalComment(proposalId, side);
@@ -99,16 +105,21 @@ function ThreadComposer({ proposalId, side }: Omit<ProposalThreadProps, "isOpen"
  *
  *   <ProposalThread proposalId={proposal.id} side="client" isOpen={isThreadOpen(proposal.status)} />
  */
-export function ProposalThread({ proposalId, side, isOpen }: ProposalThreadProps) {
+export function ProposalThread({
+  proposalId,
+  side,
+  isOpen,
+  closedNote = "This version’s comments are closed.",
+}: ProposalThreadProps) {
   return (
     <Stack gap={3} testID="proposal-thread">
       <Text variant="heading">Comments</Text>
-      <ThreadComments proposalId={proposalId} side={side} />
+      <ThreadComments proposalId={proposalId} side={side} isOpen={isOpen} />
       {isOpen ? (
         <ThreadComposer proposalId={proposalId} side={side} />
       ) : (
         <Text variant="bodySmall" tone="muted">
-          This version’s comments are closed.
+          {closedNote}
         </Text>
       )}
     </Stack>

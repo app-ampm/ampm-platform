@@ -1257,7 +1257,9 @@ erDiagram
         uuid primary_service_agreement_id FK
         uuid project_lead_user_id FK
         bool is_demo "A-28"
-        string on_hold_reason
+        string on_hold_reason "internal: the team's reason"
+        string on_hold_client_message "what the family reads, optional"
+        string status_before_hold "enum: the status a resume goes back to"
         datetime closed_at
         datetime archived_at "A-24, set on AMPM approval (Q23)"
         uuid archived_by FK "nullable; the approving user (Q23)"
