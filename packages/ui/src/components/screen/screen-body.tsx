@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
+  Platform,
   ScrollView,
   View,
   type NativeScrollEvent,
@@ -8,21 +9,41 @@ import {
 } from "react-native";
 import type { EdgeInsets } from "react-native-safe-area-context";
 
+import { useTypedFieldInView } from "../../hooks/use-typed-field-in-view";
 import type { ScreenEdges } from "./screen.styles";
 
 /** A part's test ID, after the screen's own. */
 export const part = (testID: string | undefined, name: string) =>
   testID ? `${testID}-${name}` : undefined;
 
-/** Whether the page has scrolled further than `distance`, with the scroll view's props that watch it. */
+type ScrollListener = (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+
+/** The scroll view's props for whoever listens to it move; none when nobody does. */
+function tellingOfScroll(...wanted: readonly (ScrollListener | false | undefined)[]) {
+  const listeners = wanted.filter((listener) => typeof listener === "function");
+  if (listeners.length === 0) return undefined;
+  const onScroll: ScrollListener = (event) => listeners.forEach((listener) => listener(event));
+  return { onScroll, scrollEventThrottle: 16 };
+}
+
+/** Whether the page has scrolled further than `distance`, with the listener that watches it. */
 function usePastTop(distance: number) {
   const [hasMoved, setHasMoved] = useState(false);
-  return {
-    hasMoved,
-    scrollEventThrottle: 16,
-    onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) =>
-      setHasMoved(event.nativeEvent.contentOffset.y > distance),
-  };
+  const onScroll: ScrollListener = (event) =>
+    setHasMoved(event.nativeEvent.contentOffset.y > distance);
+  return { hasMoved, onScroll };
+}
+
+/**
+ * Scrolls to a box of several lines on the page that needs it: on iOS, with a footer, where the keyboard
+ * makes the scroll view shorter. A page without one keeps its height: iOS insets it for the keyboard and
+ * scrolls it (`keyboardAvoidance`), and a second hand would scroll it by the wrong height. Android and a
+ * browser need no help.
+ */
+function useTypedFieldOnPage(isInsetByIos: boolean) {
+  const { scroll, ...list } = useTypedFieldInView();
+  const isOurs = Platform.OS === "ios" && !isInsetByIos;
+  return { scrollRef: scroll, ...(isOurs ? list : undefined) };
 }
 
 /** The night behind the phone's clock and battery, exactly as tall as their strip. */
@@ -67,16 +88,21 @@ export function ScreenBody({
   ...scrollProps
 }: ScreenBodyProps) {
   const isUnderClock = scroll && edges === "bleed" && insets.top > 0;
-  const { hasMoved, ...onScroll } = usePastTop(insets.top);
+  const clock = usePastTop(insets.top);
+  const { scrollRef, onScroll, ...typedField } = useTypedFieldOnPage(
+    scrollProps.automaticallyAdjustKeyboardInsets,
+  );
   const spacer =
     insetBelow > 0 ? <View style={{ height: insetBelow }} testID={part(testID, "inset")} /> : null;
   const body = scroll ? (
     <ScrollView
+      ref={scrollRef}
       className="flex-1"
       contentContainerClassName="grow"
       testID={part(testID, "scroll")}
       {...scrollProps}
-      {...(isUnderClock ? onScroll : undefined)}
+      {...typedField}
+      {...tellingOfScroll(onScroll, isUnderClock && clock.onScroll)}
     >
       {children}
       {spacer}
@@ -98,7 +124,7 @@ export function ScreenBody({
       testID={part(testID, "main")}
     >
       {body}
-      {isUnderClock && hasMoved ? (
+      {isUnderClock && clock.hasMoved ? (
         <ClockStrip height={insets.top} testID={part(testID, "clock-strip")} />
       ) : null}
     </View>

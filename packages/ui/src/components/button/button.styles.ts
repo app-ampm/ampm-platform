@@ -31,6 +31,8 @@ import { textStyles, type TextTone } from "../text/text.styles";
  */
 export const buttonStyles = variants(
   [
+    // Some variants bring a surface and the others, and any disabled one, name none: see the tokens.
+    "scope-ready",
     "flex flex-row items-center justify-center gap-2 rounded-full border-1.5 border-transparent py-2",
     "web:transition-colors web:duration-base web:motion-reduce:transition-none",
     focusRingStyles,

@@ -179,6 +179,16 @@ describe("generate", () => {
     );
   });
 
+  it("makes a part ready for a scope without touching a colour", () => {
+    const ready = /\.scope-ready \{([^}]*)\}/.exec(outputs.css)?.[1] ?? "";
+    // NativeWind leaves out a variable nothing reads, and the class would then do nothing on a phone.
+    expect(ready).toContain("--scope-ready: 1;");
+    expect(ready).toContain("var(--scope-ready);");
+    expect(ready).not.toContain("--color-");
+    for (const preset of [outputs.preset, outputs.webPreset])
+      expect(preset).toContain('".scope-ready": {');
+  });
+
   it("types the presets as a Tailwind Config", () => {
     expect(outputs.types).toContain("export = preset;");
   });

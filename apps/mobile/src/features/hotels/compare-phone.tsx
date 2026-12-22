@@ -47,7 +47,8 @@ function PhoneCell({
       accessibilityLabel={cellSpoken(hotelName, label, cell)}
       className={cn(
         "min-h-9 flex-1 items-center justify-center rounded-full px-1",
-        cell.isBest && "on-peacock bg-surface",
+        // The card is paper already. Named here too, or NativeWind makes the cell again once it is best.
+        cell.isBest ? "on-peacock bg-surface" : "on-paper",
       )}
     >
       <Text weight="extrabold" className="text-center text-md tabular-nums">

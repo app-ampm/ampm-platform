@@ -35,7 +35,7 @@ const PRESSABLE = [
  *   <article className={cardStyles({ tone: "paper", padding: "lg" })}>…</article>
  *   <a href="/destinations/udaipur" className={cardStyles({ tone: "paper", pressable: true })}>…</a>
  */
-export const cardFrameStyles = variants("flex flex-col overflow-hidden", {
+export const cardFrameStyles = variants("scope-ready flex flex-col overflow-hidden", {
   variants: {
     tone: {
       night: `${NIGHT_SHAPE} on-night bg-surface-elevated`,

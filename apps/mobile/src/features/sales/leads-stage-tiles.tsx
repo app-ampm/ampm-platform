@@ -41,7 +41,8 @@ function StageTile({
       <View
         className={cn(
           "h-14 items-center justify-center rounded",
-          isOn ? "on-gold bg-surface" : "bg-surface-inset",
+          // The page is night already. Named here too, or NativeWind makes the tile again once it is on.
+          isOn ? "on-gold bg-surface" : "on-night bg-surface-inset",
         )}
       >
         <Text variant="heading" accessibilityRole="none" className="text-2xl">

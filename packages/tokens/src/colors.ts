@@ -210,6 +210,19 @@ export const surfaceScopes = {
 
 export type SurfaceScopeName = keyof typeof surfaceScopes;
 
+/**
+ * `scope-ready`: for a part that takes a scope in some states and none in others, such as a button whose
+ * variant changes. NativeWind makes a view again when its first CSS variable arrives after it was drawn,
+ * so this gives it one from the start. No colour reads the variable: the part keeps the colours of the
+ * card it stands on, whichever that is. The class reads it itself, since NativeWind leaves out a variable
+ * that nothing in the stylesheet reads.
+ *
+ *   <Pressable className={cn("scope-ready", isOn && "on-paper bg-surface")}>…</Pressable>
+ */
+export const scopeReady = {
+  "scope-ready": { "--scope-ready": "1", "--scope-ready-read": "var(--scope-ready)" },
+} as const;
+
 const neutralPairs: ContrastPair[] = textColors.flatMap((text) =>
   surfaceColors.map((on) => ({ text, on, use: `${text} text on ${on}` })),
 );

@@ -1,13 +1,43 @@
+import { colors, scopeReady, surfaceScopes, type Hex } from "@ampm/tokens";
 import { registerCSS, setupAllComponents } from "react-native-css-interop/test";
 
-/** Two of the surfaces, cut down to the one colour a test asks about. */
-const SURFACES = `
-  .on-paper { --surface: 241 235 221 }
-  .on-peacock { --surface: 11 95 99 }
-  .bg-surface { background-color: rgb(var(--surface)) }
-`;
+const channels = (hex: Hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+const rgb = (hex: Hex) => `rgb(${channels(hex).join(", ")})`;
 
-export const DEEP_PEACOCK = "rgb(11, 95, 99)";
+const rule = (selector: string, values: Readonly<Record<string, string>>) =>
+  `${selector} { ${Object.entries(values)
+    .map(([name, value]) => `${name}: ${value}`)
+    .join("; ")} }`;
+
+/** A surface as `pnpm tokens:build` writes it: a class that only re-points the colour variables. */
+const surface = (selector: string, values: Readonly<Record<string, Hex>>) =>
+  rule(
+    selector,
+    Object.fromEntries(
+      Object.entries(values).map(([name, hex]) => [`--color-${name}`, channels(hex).join(" ")]),
+    ),
+  );
+
+/** Every surface and colour of the tokens, for the fills and the words a test asks about. */
+const SURFACES = [
+  surface(
+    ":root",
+    Object.fromEntries(Object.entries(colors).map(([name, token]) => [name, token.dark])),
+  ),
+  ...Object.entries(surfaceScopes).map(([name, values]) => surface(`.${name}`, values)),
+  ...Object.entries(scopeReady).map(([name, values]) => rule(`.${name}`, values)),
+  ...Object.keys(colors).flatMap((name) => [
+    `.bg-${name} { background-color: rgb(var(--color-${name})) }`,
+    `.text-${name} { color: rgb(var(--color-${name})) }`,
+  ]),
+].join("\n");
+
+export const MIDNIGHT = rgb(colors.surface.dark);
+export const NIGHT_CARD = rgb(colors["surface-elevated"].dark);
+export const PEARL = rgb(colors.primary.dark);
+export const GOLD = rgb(colors.brand.dark);
+export const PEACOCK = rgb(colors.highlight.dark);
+export const DEEP_PEACOCK = rgb(colors["highlight-deep"].dark);
 
 /**
  * Runs NativeWind's own code in this test file, where the others read class names: for how it treats a

@@ -17,6 +17,7 @@ import {
   colors,
   colourScopeSurfaces,
   contrastPairs,
+  scopeReady,
   surfaceScopes,
   type ColorName,
   type Hex,
@@ -212,7 +213,10 @@ function variables(): Record<string, Record<string, string>> {
   };
 }
 
-/** `.on-paper { --color-surface: …; }`: each scope re-points the variables for what it holds. */
+/**
+ * `.on-paper { --color-surface: …; }`: each scope re-points the variables for what it holds, and
+ * `.scope-ready` sets one that no colour reads.
+ */
 function scopeClasses(): Record<string, Record<string, string>> {
   const out: Record<string, Record<string, string>> = {};
   for (const [scope, overrides] of Object.entries(surfaceScopes)) {
@@ -220,6 +224,7 @@ function scopeClasses(): Record<string, Record<string, string>> {
       Object.entries(overrides).map(([name, hex]) => [`--color-${name}`, channels(hex).join(" ")]),
     );
   }
+  for (const [name, variables] of Object.entries(scopeReady)) out[`.${name}`] = { ...variables };
   return out;
 }
 

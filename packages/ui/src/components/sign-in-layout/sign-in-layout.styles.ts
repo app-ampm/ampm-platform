@@ -38,7 +38,7 @@ export const signInBrandStyles = variants("", {
 });
 
 /** The form's side: a sheet with round shoulders on a phone (paper for a client), a bare column beside or under the picture. */
-export const signInFormSideStyles = variants("", {
+export const signInFormSideStyles = variants("scope-ready", {
   variants: {
     mode: {
       phone: "grow rounded-t-3xl bg-surface px-6 pt-7",
