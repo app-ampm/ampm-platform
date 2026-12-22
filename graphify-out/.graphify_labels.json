@@ -1,7 +1,6 @@
 {
   "3": "AMPM's Answers and Business Rules",
   "16": "Decision Brief Open Areas",
-  "20": "Specification Amendments and Rules",
   "21": "Specification Data Model and Phases",
   "25": "Subscription and Customer Journey",
   "30": "PNPM Workspace Catalog",
@@ -32,7 +31,6 @@
   "112": "policy/tsconfig.json",
   "114": "Q9/Q15 — Hotel Data & Scale",
   "116": "Lefthook Git Hooks",
-  "119": "First Release Scope",
   "121": "Q2 — Account Payment (Razorpay)",
   "122": "Q5 — Family-Rep Logins",
   "126": "Mobile TSConfig",
