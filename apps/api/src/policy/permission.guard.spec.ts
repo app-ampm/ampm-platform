@@ -64,6 +64,13 @@ class Routes {
   @RequirePermission("crm.service_agreements.update")
   updateAgreementUnnarrowed(): void {}
 
+  // A list names no wedding: the handler narrows to the caller's own (D-304).
+  @RequirePermission("tasks.incidents.read", { acrossProjects: true })
+  listIncidents(): void {}
+
+  @RequirePermission("tasks.incidents.read")
+  listIncidentsUnnarrowed(): void {}
+
   open(): void {}
 }
 
@@ -129,6 +136,24 @@ function run(principal: Principal | null, route: keyof Routes, projectId = MEMBE
 describe("PermissionGuard (architecture §6 step 4)", () => {
   it("lets a route without a permission key through", () => {
     expect(run(staff(["PM"]), "open").allowed).toBe(true);
+  });
+
+  it("D-304: passes a grant on the caller's own weddings where a list narrows to them", () => {
+    expect(run(staff(["PM"]), "listIncidents")).toMatchObject({
+      allowed: true,
+      access: { key: "tasks.incidents.read", scope: "assigned" },
+    });
+    // On no wedding yet: they pass, and the list is empty.
+    expect(run(staff(["PM"], []), "listIncidents")).toMatchObject({
+      access: { scope: "assigned" },
+    });
+    expect(run(staff(["SA"], []), "listIncidents")).toMatchObject({ access: { scope: "all" } });
+  });
+
+  it("D-304: still refuses one where the route does not narrow, and anyone without the grant", () => {
+    expect(run(staff(["PM"]), "listIncidentsUnnarrowed").status).toBe(404);
+    expect(run(staff(["SM"]), "listIncidents").status).toBe(404);
+    expect(run(CLIENT, "listIncidents").status).toBe(404);
   });
 
   it("asks for a principal on a guarded route", () => {

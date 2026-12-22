@@ -1,0 +1,168 @@
+import { Injectable } from "@nestjs/common";
+import {
+  errors,
+  type WeddingProjectListQuery,
+  type WeddingProjectPage,
+  type WeddingProjectStaffView,
+  type WeddingProjectStatus,
+  type WeddingProjectUpdateRequest,
+} from "@ampm/core";
+import { can } from "@ampm/policy";
+
+import type { Access } from "../../common/request-context.js";
+import { PrismaService } from "../../db/prisma.service.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+import { AuditService } from "../../policy/audit.service.js";
+import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { AgreementLinks } from "../crm/service-agreements/agreement-links.service.js";
+import { WeddingChecks } from "./wedding-checks.service.js";
+import {
+  WeddingProjectsRepository,
+  type WeddingPatch,
+  type WeddingRow,
+} from "./wedding-projects.repository.js";
+import {
+  isoDay,
+  storedDay,
+  toWeddingStaffView,
+  toWeddingSummary,
+} from "./wedding-projects.view.js";
+import { WeddingTeamRepository } from "./wedding-team.repository.js";
+
+const NOTES = "projects.project_internal_notes";
+/** Once a wedding has begun, its dates may be corrected to days that have passed. */
+const BEGUN: ReadonlySet<WeddingProjectStatus> = new Set(["live", "closure"]);
+
+/** The stored fields a request changes, for the row and for the audit's before and after. */
+function changesOf(row: WeddingRow, request: WeddingProjectUpdateRequest) {
+  const before: Record<string, unknown> = {};
+  const after: Record<string, unknown> = {};
+  for (const key of Object.keys(request) as (keyof WeddingProjectUpdateRequest)[]) {
+    const stored = row[key];
+    const current = stored instanceof Date ? isoDay(stored) : stored;
+    if (request[key] === undefined || request[key] === current) continue;
+    before[key] = current;
+    after[key] = request[key];
+  }
+  return { before, after: after as WeddingProjectUpdateRequest };
+}
+
+function toPatch({ dateFrom, dateTo, ...rest }: WeddingProjectUpdateRequest): WeddingPatch {
+  return {
+    ...rest,
+    ...(dateFrom === undefined ? {} : { dateFrom: storedDay(dateFrom) }),
+    ...(dateTo === undefined ? {} : { dateTo: storedDay(dateTo) }),
+  };
+}
+
+/**
+ * The staff read and edit of weddings (TW-30, TW-32). A wedding outside the caller's scope is a 404
+ * (AC-06.3, AC-06.4). Its status moves through its own route, never an edit.
+ */
+@Injectable()
+export class WeddingProjectsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly weddings: WeddingProjectsRepository,
+    private readonly checks: WeddingChecks,
+    private readonly team: WeddingTeamRepository,
+    private readonly agreements: AgreementLinks,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(
+    principal: Principal,
+    access: Access,
+    query: WeddingProjectListQuery,
+  ): Promise<WeddingProjectPage> {
+    const { rows, nextCursor } = await this.weddings.list(principal, access.scope, query);
+    return { items: rows.map(toWeddingSummary), nextCursor };
+  }
+
+  async get(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
+    const row = await this.require(principal, access, id);
+    return toWeddingStaffView(row, { showNotes: this.mayNotes(principal, id, "read") });
+  }
+
+  async update(
+    principal: Principal,
+    access: Access,
+    id: string,
+    request: WeddingProjectUpdateRequest,
+  ): Promise<WeddingProjectStaffView> {
+    const row = await this.require(principal, access, id);
+    if (request.internalNotes !== undefined && !this.mayNotes(principal, id, "update")) {
+      throw errors.forbidden("You cannot change this wedding's internal notes");
+    }
+    if (row.status === "closed") throw errors.conflict("This wedding is closed");
+    const { before, after } = changesOf(row, request);
+    if (Object.keys(after).length > 0) {
+      await this.assertHolds(row, after);
+      await this.write(row, { before, after }, staffId(principal));
+    }
+    return this.get(principal, access, id);
+  }
+
+  /** Refuses a change that names something that is not there, or that leaves the dates out of order. */
+  private async assertHolds(row: WeddingRow, after: WeddingProjectUpdateRequest): Promise<void> {
+    const dateFrom = after.dateFrom ?? isoDay(row.dateFrom);
+    const dateTo = after.dateTo ?? isoDay(row.dateTo);
+    if (dateTo < dateFrom) {
+      const path = after.dateTo === undefined ? "dateFrom" : "dateTo";
+      const message = "The last day can't be before the first day";
+      throw errors.validation([{ path, message }]);
+    }
+    await this.checks.assert({
+      ...after,
+      dateTo: BEGUN.has(row.status) ? undefined : after.dateTo,
+    });
+  }
+
+  private async write(
+    row: WeddingRow,
+    changes: { before: Record<string, unknown>; after: WeddingProjectUpdateRequest },
+    actorId: string,
+  ): Promise<void> {
+    const { after } = changes;
+    const { projectLeadUserId: leadUserId, primaryServiceAgreementId: agreementId } = after;
+    await this.prisma.$transaction(async (tx) => {
+      if (agreementId) await this.takeAgreement(row, agreementId, actorId, tx);
+      if (leadUserId) await this.team.handOver({ projectId: row.id, leadUserId, actorId }, tx);
+      await this.weddings.update(row.id, toPatch(after), actorId, tx);
+      await this.audit.record(
+        {
+          action: "update",
+          entityType: "wedding_project",
+          entityId: row.id,
+          projectId: row.id,
+          ...changes,
+        },
+        tx,
+      );
+    });
+  }
+
+  /** The main agreement is one already on this wedding, or one of the client's that it now takes. */
+  private async takeAgreement(
+    { id: projectId, accountId }: WeddingRow,
+    agreementId: string,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    if (await this.agreements.isOn(agreementId, projectId)) return;
+    const link = { accountId, projectId, ids: [agreementId], actorId };
+    if ((await this.agreements.link(link, tx)).length > 0) return;
+    const message = "Choose one of this client's agreements";
+    throw errors.validation([{ path: "primaryServiceAgreementId", message }]);
+  }
+
+  private mayNotes(principal: Principal, projectId: string, action: "read" | "update"): boolean {
+    return can(toPolicyPrincipal(principal), `${NOTES}.${action}`, { projectId });
+  }
+
+  private async require(principal: Principal, access: Access, id: string): Promise<WeddingRow> {
+    const row = await this.weddings.find(principal, access.scope, id);
+    if (!row) throw errors.notFound();
+    return row;
+  }
+}

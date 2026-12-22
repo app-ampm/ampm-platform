@@ -1285,7 +1285,10 @@ erDiagram
 
 Notes:
 
-- The project is the parent of every wedding record (SPEC §15). Creating it requires only name, account and a tentative date range (SPEC §5); everything else is captured when relevant.
+- The project is the parent of every wedding record (SPEC §15). Creating it requires only name, account, a tentative date range (SPEC §5) and the project lead (field matrix); everything else is captured when relevant. The account, the code and the currency are fixed from then on.
+- `code` is `AMPM`, the year the wedding was created (UTC) and the next number of the sequence `wedding_project_code_seq`, three digits at least. The sequence never resets, so moving the wedding's date never changes its code (D-304).
+- Creating a wedding links the account's saved hotels, hotel enquiries (with their booking milestones) and service agreements that belong to no wedding yet, or only those staff leave ticked (GP-27). A client's unsent enquiry draft and a cancelled agreement are left alone. The lead joins `project_members` as `project_lead`; a creator whose role reaches only their own weddings joins as `staff`. When the lead changes, the earlier lead stays on the team as `staff`.
+- `project_id` is a real foreign key on `project_members`, `service_agreements`, `saved_hotels`, `hotel_enquiries`, `booking_milestones` and `payments` since D-304, added without checking the rows already there (`NOT VALID`); a later migration checks them. The other tables that carry a `project_id` gain theirs in the slice that first writes it.
 - `status` is the project-level status; it does not replace function, task or readiness statuses (SPEC §7). Moving to `closed` requires the closure checklist (module O) to be complete and the final account (module G) approved.
 - `client_access_until` is set at closure to `closed_at` plus the configured window (A-23). After it passes, client members are set to `removed` by a retention job; the records remain.
 

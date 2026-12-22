@@ -27,6 +27,7 @@ class FakeRepository extends ClientLoginsRepository {
   updateFlags = vi.fn(async () => undefined);
   removeMembership = vi.fn(async () => undefined);
   emailExists = vi.fn(async () => this.emailTaken);
+  weddingExists = vi.fn(async (projectId: string) => projectId === PROJECT);
   liveRepSides = vi.fn(async () => this.sides);
 }
 
@@ -85,6 +86,15 @@ function row(userId: string, clientSide: ClientSide): ClientLoginRow {
 const create = { name: "Rep", email: "rep@example.com", clientSide: "bride" as ClientSide };
 
 describe("ClientLoginsService", () => {
+  it("answers 404 for a wedding that does not exist", async () => {
+    const repo = new FakeRepository();
+    const unknown = "0192f3a0-7d3e-7b1a-9c2f-0000000000ff";
+    await expect(harness(repo).service.create(unknown, create, "sa")).rejects.toMatchObject({
+      code: "not_found",
+    });
+    expect(repo.createClientWithMembership).not.toHaveBeenCalled();
+  });
+
   it("refuses a third login on a wedding (the Q5 cap)", async () => {
     const repo = new FakeRepository({}, ["bride", "groom"]);
     await expect(harness(repo).service.create(PROJECT, create, "sa")).rejects.toMatchObject({

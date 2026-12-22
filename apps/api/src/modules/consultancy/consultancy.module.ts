@@ -20,6 +20,7 @@ import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { ProposalHistory } from "./proposal-history.js";
+import { EnquiryLinks } from "./enquiry-links.service.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryTimeline } from "./enquiry-timeline.service.js";
 import { EnquiryTransitionWriter } from "./enquiry-transition-writer.js";
@@ -123,9 +124,10 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     BookingNotices,
     ClientRemindersService,
     EnquiryCounts,
+    EnquiryLinks,
   ],
   // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard
-  // counts the enquiries waiting on AMPM (D-233).
-  exports: [EnquiryRaise, EnquiryCounts],
+  // counts the enquiries waiting on AMPM (D-233); a new wedding takes the client's enquiries with it (D-304).
+  exports: [EnquiryRaise, EnquiryCounts, EnquiryLinks],
 })
 export class ConsultancyModule {}

@@ -84,6 +84,7 @@ export class ConfigService {
    * const { mode } = await this.config.getFresh("hotel_form.policy");
    */
   getFresh(key: "hotel_form.policy"): Promise<HotelFormPolicy>;
+  getFresh(key: "feature.flags"): Promise<FeatureFlags>;
   async getFresh(key: ConfigKey): Promise<unknown> {
     return this.parse(key, await this.load(key));
   }

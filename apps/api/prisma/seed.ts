@@ -1,7 +1,7 @@
 /**
  * Synthetic seed (data.md) for development, the e2e tests and the test stack: on top of the reference
  * data (seed-reference.ts), a Super Admin, a project manager, a creative and a client representative
- * who are members of one project, plus demo hotels, leads and the consultancy demo. Example-domain
+ * who are members of one wedding, plus demo hotels, leads and the consultancy demo. Example-domain
  * emails, reserved phone range, local identity subjects. Never real people. Every write is an upsert,
  * so the seed runs again without duplicating anything. It refuses to run in production (D-141), where
  * prisma/bootstrap.ts seeds the reference data and invites the first Super Admin instead.
@@ -16,6 +16,7 @@ import { seedHotels } from "./seed-hotels.js";
 import { seedHotelSubresources } from "./seed-hotel-subresources.js";
 import { seedLeads } from "./seed-leads.js";
 import { roleIdFor, seedReference } from "./seed-reference.js";
+import { seedWedding } from "./seed-wedding.js";
 
 if (process.env["NODE_ENV"] === "production") {
   throw new Error(
@@ -28,7 +29,7 @@ if (!url) throw new Error("DATABASE_URL is required to seed");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 
 /**
- * The synthetic accounts and the project they belong to; `subject` is what `dev:token` mints.
+ * The synthetic accounts and the wedding they belong to; `subject` is what `dev:token` mints.
  *
  * @example
  * SEED.creative.subject; // "local:cd"
@@ -87,23 +88,13 @@ async function assignRole(userId: string, roleId: string): Promise<void> {
   });
 }
 
-/** An active staff membership of the seeded project. */
-async function joinProject(userId: string, projectRole: "project_lead" | "staff"): Promise<void> {
-  await prisma.projectMember.upsert({
-    where: { projectId_userId: { projectId: SEED.projectId, userId } },
-    update: { status: "active" },
-    create: {
-      projectId: SEED.projectId,
-      userId,
-      projectRole,
-      status: "active",
-      acceptedAt: new Date(),
-    },
-  });
-}
-
-/** The Super Admin, the project lead and creative, Sales, the Hotel team, Finance, and a disabled account. */
-async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>): Promise<void> {
+/**
+ * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, and a disabled
+ * account; answers the two who are on the seeded wedding's team.
+ */
+async function seedStaff(
+  roleIds: ReadonlyMap<StaffRole, string>,
+): Promise<{ projectManager: string; creative: string }> {
   const member = async (
     account: Account,
     role: StaffRole,
@@ -114,33 +105,16 @@ async function seedStaff(roleIds: ReadonlyMap<StaffRole, string>): Promise<void>
     return user.id;
   };
   await member(SEED.superAdmin, "SA", { phone: "+911234567001", mfaEnabled: true });
-  const pm = await member(SEED.projectManager, "PM", { phone: "+911234567002", mfaEnabled: true });
-  await joinProject(pm, "project_lead");
-  await joinProject(await member(SEED.creative, "CD", { phone: "+911234567004" }), "staff");
+  const projectManager = await member(SEED.projectManager, "PM", {
+    phone: "+911234567002",
+    mfaEnabled: true,
+  });
+  const creative = await member(SEED.creative, "CD", { phone: "+911234567004" });
   await member(SEED.sales, "SM", { mfaEnabled: true });
   await member(SEED.hotelTeam, "HT", { mfaEnabled: true });
   await member(SEED.finance, "FA", { mfaEnabled: true });
   await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
-}
-
-/** The client representative (bride's side) with finance view and approval rights on the project. */
-async function seedClient(): Promise<string> {
-  const client = await upsertAccount(SEED.client, { userType: "client", phone: "+911234567003" });
-  await prisma.projectMember.upsert({
-    where: { projectId_userId: { projectId: SEED.projectId, userId: client.id } },
-    update: { status: "active" },
-    create: {
-      projectId: SEED.projectId,
-      userId: client.id,
-      projectRole: "client_representative",
-      clientSide: "bride",
-      canViewFinance: true,
-      canApprove: true,
-      status: "active",
-      acceptedAt: new Date(),
-    },
-  });
-  return client.id;
+  return { projectManager, creative };
 }
 
 /**
@@ -186,8 +160,8 @@ async function main(): Promise<void> {
   // Roles, configuration, lead sources, plans, service types and the capability catalog first: the
   // synthetic accounts, leads and the consultancy demo below depend on them.
   const roleIds = await seedReference(prisma);
-  await seedStaff(roleIds);
-  const clientUserId = await seedClient();
+  const { projectManager, creative } = await seedStaff(roleIds);
+  const client = await upsertAccount(SEED.client, { userType: "client", phone: "+911234567003" });
   await seedPortalDemoClient();
   // The canonical demo account, defined once in the demo baseline the nightly restore also rebuilds (5.5).
   await upsertDemoUser(prisma);
@@ -199,10 +173,17 @@ async function main(): Promise<void> {
   // Venues, rooms and a verified client-visible rate card per hotel, so discovery renders with real figures.
   await seedHotelSubresources(prisma);
   // Depends on the discovery plan, the negotiation service type and the Lake Pavilion hotel seeded above.
-  await seedConsultancyDemo(prisma, clientUserId);
+  await seedConsultancyDemo(prisma, client.id);
+  // Rhea's wedding and everyone on it, once her account and its hotel exist.
+  await seedWedding(prisma, {
+    projectId: SEED.projectId,
+    leadUserId: projectManager,
+    staffUserId: creative,
+    clientUserId: client.id,
+  });
   console.log(
     "seeded roles, permissions, eight synthetic accounts, four synthetic hotels, Rhea's hotel " +
-      `consultancy demo, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
+      `consultancy demo and wedding, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
   );
 }
 

@@ -2,10 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 import { errors, SIGN_IN_ERRORS, type CustomRoleRef } from "@ampm/core";
 import {
   can,
+  holdsKey,
   resolveClientEntitlements,
   resolveCustomGrants,
   roleFromKey,
   type Entitlements,
+  type PolicyPrincipal,
   type PolicyTarget,
   type RoleGrant,
   type StaffRole,
@@ -145,6 +147,25 @@ export class PrincipalService {
     userIds?: readonly string[],
     target?: PolicyTarget,
   ): Promise<StaffMember[]> {
+    return this.staffWho((principal) => can(principal, key, target), userIds);
+  }
+
+  /**
+   * The active staff whose roles grant `key` in any scope, by name: who a wedding can be given to, since
+   * a grant on "their own weddings" reaches it once they are on its team. `staffHolding` is for a record
+   * the holder must reach without that.
+   *
+   * @example
+   * const leads = await this.principals.staffHoldingAnywhere("projects.wedding_projects.update");
+   */
+  staffHoldingAnywhere(key: string, userIds?: readonly string[]): Promise<StaffMember[]> {
+    return this.staffWho((principal) => holdsKey(principal, key), userIds);
+  }
+
+  private async staffWho(
+    holds: (principal: PolicyPrincipal) => boolean,
+    userIds?: readonly string[],
+  ): Promise<StaffMember[]> {
     const staff = await this.repository.activeStaff(userIds);
     const holding: StaffMember[] = [];
     for (const member of staff) {
@@ -157,9 +178,7 @@ export class PrincipalService {
         resolvedGrants,
         projectIds: [],
       };
-      if (can(principal, key, target)) {
-        holding.push({ id: member.id, name: member.name });
-      }
+      if (holds(principal)) holding.push({ id: member.id, name: member.name });
     }
     return holding;
   }

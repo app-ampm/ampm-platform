@@ -4,6 +4,7 @@ import { EnquiryLookupModule } from "../../consultancy/enquiry-lookup.module.js"
 import { NotificationModule } from "../../admin/notification/notification.module.js";
 import { DocumentsModule } from "../../documents/documents.module.js";
 import { PolicyModule } from "../../../policy/policy.module.js";
+import { AgreementLinks } from "./agreement-links.service.js";
 import { AgreementNotices } from "./agreement-notices.js";
 import { AgreementSignedCopyService } from "./agreement-signed-copy.service.js";
 import { ServiceAgreementsClientController } from "./service-agreements-client.controller.js";
@@ -36,6 +37,7 @@ import { ServiceTypesService } from "./service-types.service.js";
   ],
   providers: [
     ServiceAgreementsService,
+    AgreementLinks,
     AgreementNotices,
     AgreementSignedCopyService,
     ServiceAgreementsClientService,
@@ -43,6 +45,7 @@ import { ServiceTypesService } from "./service-types.service.js";
     ServiceTypesService,
     ServiceTypesRepository,
   ],
-  exports: [ServiceAgreementsService, ServiceTypesService],
+  // A new wedding takes the client's agreements with it (D-304).
+  exports: [ServiceAgreementsService, ServiceTypesService, AgreementLinks],
 })
 export class ServiceAgreementsModule {}

@@ -301,4 +301,5 @@ export {
   type StaffServiceAgreementsQuery,
 } from "./hooks/use-staff-service-agreements";
 export { SERVICE_TYPES_QUERY_KEY, useServiceTypes } from "./hooks/use-service-types";
+export * from "./hooks/use-weddings"; // wedding projects (D-304)
 export * from "./hooks/sign-in";

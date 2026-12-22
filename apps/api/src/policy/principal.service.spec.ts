@@ -258,4 +258,13 @@ describe("PrincipalService.staffHolding", () => {
     expect(await svc.staffHolding(ENQUIRY_UPDATE, [farah.id])).toEqual([]);
     expect(await svc.staffHolding(ENQUIRY_UPDATE, [dev.id])).toEqual([]);
   });
+
+  it("counts a grant on their own weddings when asked who holds it anywhere (D-304)", async () => {
+    const svc = service(new FakeRepository(everyone, customCaps));
+    const leads = await svc.staffHoldingAnywhere("projects.wedding_projects.update");
+    expect(leads.map((m) => m.name)).toEqual(["Asha Admin", "Priya Manager"]);
+    expect(await svc.staffHoldingAnywhere("projects.wedding_projects.update", [hema.id])).toEqual(
+      [],
+    );
+  });
 });

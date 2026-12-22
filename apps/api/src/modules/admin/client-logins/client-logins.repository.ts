@@ -47,6 +47,7 @@ export abstract class ClientLoginsRepository {
     client: Prisma.TransactionClient,
   ): Promise<void>;
   abstract emailExists(email: string): Promise<boolean>;
+  abstract weddingExists(projectId: string): Promise<boolean>;
   /** The sides already taken by live (non-removed) client reps of the wedding, for the Q5 cap. */
   abstract liveRepSides(projectId: string): Promise<(ClientSide | null)[]>;
 }
@@ -180,6 +181,11 @@ export class PrismaClientLoginsRepository extends ClientLoginsRepository {
     // Only a LIVE holder blocks the email; a removed client login frees it (B9, partial unique index).
     const count = await this.prisma.user.count({ where: { email, deletedAt: null } });
     return count > 0;
+  }
+
+  async weddingExists(projectId: string): Promise<boolean> {
+    const where = { id: projectId, deletedAt: null };
+    return (await this.prisma.weddingProject.count({ where })) > 0;
   }
 
   async liveRepSides(projectId: string): Promise<(ClientSide | null)[]> {

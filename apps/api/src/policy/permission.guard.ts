@@ -1,7 +1,7 @@
 import { type CanActivate, type ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { errors } from "@ampm/core";
-import { decideBeforeRead, type PolicyPrincipal, type PolicyTarget } from "@ampm/policy";
+import { decideBeforeRead, holdsKey, type PolicyPrincipal, type PolicyTarget } from "@ampm/policy";
 import type { Request } from "express";
 
 import { AppLogger } from "../common/logger.service.js";
@@ -18,7 +18,9 @@ import { refusalFor } from "./refusal.js";
  * When the only read that shows those records is own-scope ("(o)"), the guard cannot tell before
  * the record is read whether it is the principal's, so the refusal is a 404: denial equals absence
  * (refusalFor). A grant limited to a subject passes only where the route says it narrows to that
- * subject, and the access it leaves names the subject; its refusals are 404s for the same reason.
+ * subject, and the access it leaves names the subject; its refusals are 404s for the same reason. A
+ * grant that reaches only the caller's own weddings passes on a route that names none where the route
+ * says it narrows to them (`acrossProjects`), and leaves the scope `assigned`.
  *
  * @example
  * // policy.module.ts, after AuthGuard has put the principal on the request context:
@@ -48,7 +50,8 @@ export class PermissionGuard implements CanActivate {
       store.access = { key: requirement.key, scope: decision.scope };
       return true;
     }
-    const limited = limitedAccess(caller, requirement, target);
+    const limited =
+      limitedAccess(caller, requirement, target) ?? ownWeddingsAccess(caller, requirement);
     if (limited && store) {
       store.access = limited;
       return true;
@@ -72,6 +75,14 @@ function limitedAccess(
   if (!subject) return null;
   const { allowed, scope } = decideBeforeRead(caller, key, { ...target, subjects: [subject] });
   return allowed && scope ? { key, scope, subject } : null;
+}
+
+/** The access of a grant that reaches the caller's own weddings, on a route that narrows to them; or null. */
+function ownWeddingsAccess(
+  caller: PolicyPrincipal,
+  { key, acrossProjects }: PermissionRequirement,
+): Access | null {
+  return acrossProjects && holdsKey(caller, key) ? { key, scope: "assigned" } : null;
 }
 
 function projectOf(request: Request, requirement: PermissionRequirement): string | undefined {

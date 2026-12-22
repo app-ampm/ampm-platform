@@ -399,6 +399,7 @@ model User {
   conversationsAssigned Conversation[]           @relation("ConversationAssignee")
   messagesSent          Message[]
   commentsAuthored      Comment[]
+  weddingsLed           WeddingProject[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -566,7 +567,7 @@ model RolePermissionSet {
 }
 
 /// Membership of a wedding project: staff reach for assigned roles, the client representatives
-/// (two per wedding, one per side, Q5). `project_id` gains its relation when module E lands.
+/// (two per wedding, one per side, Q5).
 model ProjectMember {
   id             String           @id @default(uuid(7)) @db.Uuid
   projectId      String           @map("project_id") @db.Uuid
@@ -585,12 +586,88 @@ model ProjectMember {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id])
+  user    User           @relation(fields: [userId], references: [id])
+  project WeddingProject @relation(fields: [projectId], references: [id])
 
   @@unique([projectId, userId])
   @@index([projectId, status])
   @@index([userId, status])
   @@map("project_members")
+}
+
+/// Where a wedding stands (permission-matrix §7, "Wedding project").
+enum WeddingProjectStatus {
+  setup
+  planning
+  approvals
+  pre_production
+  ready
+  live
+  closure
+  closed
+  on_hold
+
+  @@map("wedding_project_status")
+}
+
+/// One wedding (module E, data-model §7, D-304): the parent of every wedding record. Its account, code and
+/// currency are fixed when it is created. `internal_notes` is RESTRICTED-NOTES and never reaches a client.
+model WeddingProject {
+  id                        String               @id @default(uuid(7)) @db.Uuid
+  /// AMPM, the year of `created_at` (UTC) and the next number of `wedding_project_code_seq`.
+  code                      String               @unique @db.VarChar(32)
+  accountId                 String               @map("account_id") @db.Uuid
+  name                      String               @db.VarChar(255)
+  status                    WeddingProjectStatus @default(setup)
+  dateFrom                  DateTime             @map("date_from") @db.Date
+  dateTo                    DateTime             @map("date_to") @db.Date
+  datesTentative            Boolean              @default(true) @map("dates_tentative")
+  destinationId             String?              @map("destination_id") @db.Uuid
+  /// A convenience pointer only: the wedding's hotels are `project_hotels` (A-18, slice 1b).
+  primaryHotelId            String?              @map("primary_hotel_id") @db.Uuid
+  guestEstimate             Int?                 @map("guest_estimate")
+  guestEstimateConfirmed    Boolean              @default(false) @map("guest_estimate_confirmed")
+  timezone                  String               @default("Asia/Kolkata") @db.VarChar(64)
+  currency                  String               @default("INR") @db.VarChar(3)
+  primaryServiceAgreementId String?              @map("primary_service_agreement_id") @db.Uuid
+  projectLeadUserId         String               @map("project_lead_user_id") @db.Uuid
+  isDemo                    Boolean              @default(false) @map("is_demo")
+  onHoldReason              String?              @map("on_hold_reason") @db.Text
+  closedAt                  DateTime?            @map("closed_at") @db.Timestamptz(6)
+  archivedAt                DateTime?            @map("archived_at") @db.Timestamptz(6)
+  archivedBy                String?              @map("archived_by") @db.Uuid
+  clientAccessUntil         DateTime?            @map("client_access_until") @db.Timestamptz(6)
+  internalNotes             String?              @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  account                 ClientAccount     @relation(fields: [accountId], references: [id])
+  destination             Destination?      @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  primaryHotel            Hotel?            @relation(fields: [primaryHotelId], references: [id], onDelete: Restrict)
+  primaryServiceAgreement ServiceAgreement? @relation("PrimaryAgreement", fields: [primaryServiceAgreementId], references: [id], onDelete: Restrict)
+  projectLead             User              @relation(fields: [projectLeadUserId], references: [id])
+
+  members           ProjectMember[]
+  serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
+  savedHotels       SavedHotel[]
+  hotelEnquiries    HotelEnquiry[]
+  bookingMilestones BookingMilestone[]
+  payments          Payment[]
+
+  // CHECKs in raw SQL (migration 20270108000000_wedding_projects): the dates in order, no negative estimate.
+  @@index([accountId])
+  @@index([status, dateFrom])
+  @@index([dateFrom])
+  @@index([destinationId])
+  @@index([primaryHotelId])
+  @@index([primaryServiceAgreementId])
+  @@index([projectLeadUserId])
+  @@index([deletedAt])
+  @@map("wedding_projects")
 }
 
 /// One-time tokens the API mints itself: invitations, password-reset links and the short-lived
@@ -1075,6 +1152,7 @@ model ClientAccount {
   savedHotels       SavedHotel[]
   serviceAgreements ServiceAgreement[]
   conversations     Conversation[]
+  weddingProjects   WeddingProject[]
 
   @@index([status])
   @@index([primaryContactUserId])
@@ -1213,7 +1291,6 @@ model Subscription {
 model Payment {
   id                String                  @id @default(uuid(7)) @db.Uuid
   accountId         String                  @map("account_id") @db.Uuid
-  /// Gains its relation when module E (wedding projects) lands; a plain column meanwhile.
   projectId         String?                 @map("project_id") @db.Uuid
   direction         PaymentDirection
   counterpartyType  PaymentCounterpartyType @map("counterparty_type")
@@ -1243,6 +1320,7 @@ model Payment {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   account             ClientAccount           @relation(fields: [accountId], references: [id])
+  project             WeddingProject?         @relation(fields: [projectId], references: [id], onDelete: Restrict)
   settlementLines     GatewaySettlementLine[]
   reconciliationItems ReconciliationItem[]
 
@@ -1411,7 +1489,7 @@ model ServiceType {
 model ServiceAgreement {
   id               String                 @id @default(uuid(7)) @db.Uuid
   accountId        String                 @map("account_id") @db.Uuid
-  /// Gains its relation when module E (wedding projects) lands; back-filled on project creation (GP-27).
+  /// Null until a wedding takes the agreement with it, when it is created (GP-27, D-304).
   projectId        String?                @map("project_id") @db.Uuid
   serviceTypeId    String                 @map("service_type_id") @db.Uuid
   /// Reciprocal of hotel_enquiries.service_agreement_id; a plain column (module D), no Prisma relation.
@@ -1433,8 +1511,10 @@ model ServiceAgreement {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  account     ClientAccount @relation(fields: [accountId], references: [id])
-  serviceType ServiceType   @relation(fields: [serviceTypeId], references: [id])
+  account     ClientAccount    @relation(fields: [accountId], references: [id])
+  serviceType ServiceType      @relation(fields: [serviceTypeId], references: [id])
+  project     WeddingProject?  @relation("ProjectAgreements", fields: [projectId], references: [id], onDelete: Restrict)
+  primaryFor  WeddingProject[] @relation("PrimaryAgreement")
 
   @@index([accountId, status])
   @@index([serviceTypeId])
@@ -1473,6 +1553,7 @@ model Destination {
 
   hotels           Hotel[]
   proposedRequests HotelInfoRequest[]
+  weddingProjects  WeddingProject[]
 
   @@index([status])
   @@index([deletedAt])
@@ -1546,6 +1627,7 @@ model Hotel {
 
   destination       Destination              @relation(fields: [destinationId], references: [id])
   savedBy           SavedHotel[]
+  weddingProjects   WeddingProject[]
   contacts          HotelContact[]
   rooms             HotelRoomCategory[]
   venues            HotelVenue[]
@@ -1579,12 +1661,14 @@ model SavedHotel {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  account ClientAccount @relation(fields: [accountId], references: [id])
-  hotel   Hotel         @relation(fields: [hotelId], references: [id])
+  account ClientAccount   @relation(fields: [accountId], references: [id])
+  hotel   Hotel           @relation(fields: [hotelId], references: [id])
+  project WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
 
   @@unique([accountId, hotelId])
   @@index([accountId])
   @@index([hotelId])
+  @@index([projectId])
   @@index([deletedAt])
   @@map("saved_hotels")
 }
@@ -2652,6 +2736,7 @@ model HotelEnquiry {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
+  project       WeddingProject?     @relation(fields: [projectId], references: [id], onDelete: Restrict)
   events        HotelEnquiryEvent[]
   siteVisits    SiteVisit[]
   proposals     HotelProposal[]
@@ -2836,7 +2921,8 @@ model BookingMilestone {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  enquiry HotelEnquiry @relation(fields: [enquiryId], references: [id])
+  enquiry HotelEnquiry    @relation(fields: [enquiryId], references: [id])
+  project WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
 
   @@index([enquiryId, status])
   @@index([status, dueAt])

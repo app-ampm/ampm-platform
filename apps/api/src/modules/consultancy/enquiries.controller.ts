@@ -41,7 +41,8 @@ const enquiryParam = z.object({ enquiryId: uuid });
 
 /**
  * The Hotel-team enquiry workspace (TW-26, API-first). Every route is keyed on `consultancy.enquiries.*`
- * and scoped through `@CurrentAccess`; the status/update/event writes self-audit inside their service
+ * and scoped through `@CurrentAccess`: a Project Manager reads the enquiries of their own weddings
+ * (D-304). The status/update/event writes self-audit inside their service
  * transaction. The polished screen follows design approvals (build-plan 20–24).
  */
 @Controller("consultancy-admin")
@@ -70,7 +71,7 @@ export class EnquiriesController {
   }
 
   @Get("enquiries")
-  @RequirePermission("consultancy.enquiries.read")
+  @RequirePermission("consultancy.enquiries.read", { acrossProjects: true })
   list(
     @ZodQuery(hotelEnquiryListQuery) query: HotelEnquiryListQuery,
     @CurrentPrincipal() principal: Principal,
@@ -81,7 +82,7 @@ export class EnquiriesController {
 
   /** Declared before `enquiries/:enquiryId`, so "pipeline" is never read as an id. */
   @Get("enquiries/pipeline")
-  @RequirePermission("consultancy.enquiries.read")
+  @RequirePermission("consultancy.enquiries.read", { acrossProjects: true })
   pipeline(
     @CurrentPrincipal() principal: Principal,
     @CurrentAccess() access: Access,
@@ -100,7 +101,7 @@ export class EnquiriesController {
   }
 
   @Get("enquiries/:enquiryId")
-  @RequirePermission("consultancy.enquiries.read")
+  @RequirePermission("consultancy.enquiries.read", { acrossProjects: true })
   get(
     @ZodParams(enquiryParam) params: { enquiryId: string },
     @CurrentPrincipal() principal: Principal,

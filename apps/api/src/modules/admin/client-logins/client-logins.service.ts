@@ -70,6 +70,7 @@ export class ClientLoginsService {
     request: ClientLoginCreateRequest,
     actorId: string,
   ): Promise<ClientLoginView> {
+    if (!(await this.repository.weddingExists(projectId))) throw errors.notFound();
     const sides = await this.repository.liveRepSides(projectId);
     if (sides.length >= MAX_REPS_PER_WEDDING) {
       throw errors.conflict("A wedding can have at most two client logins");

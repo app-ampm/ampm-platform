@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026 · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** proposed
+**Date:** 21 December 2026, updated 22 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slice 1a is built (D-304) on its own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -76,8 +76,8 @@ Tables: `wedding_projects`, `project_hotels`, `external_venues`, `function_types
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| **1a Foundation (API)** | Create, list, read and edit a wedding, with its code. Creating links the account's unlinked saved hotels, enquiries, agreements and booking milestones, and puts the lead on the team. Fixes 1 and 7. The off switch (§4). | AC-06.1, 06.3, 06.4 |
-| **1b Team screens** | Weddings area. TW-30 list, TW-31 create, TW-32 dashboard with the parts that exist. | AC-06.1 on screen |
+| **1a Foundation (API)**, built 22 December | Create, list, read and edit a wedding, with its code. Creating links the account's unlinked saved hotels, enquiries, agreements and booking milestones, and puts the lead on the team. Fixes 1 and 7. The off switch (§4). | AC-06.1, 06.3, 06.4 |
+| **1b Team screens** | Weddings area. TW-30 list, TW-31 create, TW-32 dashboard with the parts that exist. The notice to a wedding's lead, which opens it. | AC-06.1 on screen |
 | **1c Status** | Start planning, hold with a reason, resume. The client's access follows at once. Notices. | Matrix §3, §7 |
 | **1d People** | TW-33: the team and the two representatives. Removing someone ends access on their next request. | AC-06.5 |
 | **1e Hotels and venues** | The wedding's hotels by role, venues outside hotels, hotel contacts for Hospitality on their own weddings. | AC-06.7 |
@@ -160,14 +160,11 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 ## 4. Running beside the discovery launch
 
 - **Off in production until you turn it on.** Deploys ship from `main`, so wedding code reaches production with the next discovery fix. A switch, off by default as the hotel form's is, hides the wedding areas and answers 404 on their routes. With it off no wedding can exist, so nothing changes for clients.
-- **Migrations only add.** Before the first deployment that carries 1a, count production's rows whose `project_id` matches no wedding. One such row would stop the deployment.
+- **Nothing merges before the demo.** AMPM sees Phase 1 on 24 December 2026, and every deployment ships from `main`. Until then Phase 2 stays on its branch, with its own databases and port, so it cannot reach the live site or the developer's test copy.
+- **Migrations only add.** 1a's new links between tables do not check the rows already there, so a leftover row cannot stop a deployment. Count production's rows whose `project_id` matches no wedding, then a later migration checks them all.
 - **Launch work comes first.** A discovery fix interrupts a wedding slice, never the other way round.
 
-**The redesign.** Festival Night, in progress in another session, has a board for 38 of these 39 screens (all but CP-28). The current Peacock Night design covers far fewer. So:
-
-1. Build 1a first: it has no screens.
-2. Merge the redesign's steps 1 to 3 (colours, shared parts, navigation) before 1b. They wait for AMPM's yes.
-3. If that yes is late, API slices 1c and 1f can go ahead without screens.
+**The redesign.** Festival Night has a board for 38 of these 39 screens (all but CP-28). It merged on 21 December 2026 (pull request 291), so 1b can start on it.
 
 ## 5. How long
 
@@ -188,9 +185,9 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 
 | Slice | Gap | Proposed answer |
 |---|---|---|
-| 1a | "Assigned" cannot cover a new wedding or a list | The route says which it is. Whoever creates a wedding joins its team; lists return only the person's own weddings. |
-| 1a | The code: the specification says `AMPM-2026-001`, both designs show `AMPM-UDR-0217` | Follow the specification, with the year it was created, so a new date never changes the code. |
-| 1a | A second wedding on one account | The create screen lists the account's unlinked records, ticked, and links only those left ticked. |
+| 1a | "Assigned" cannot cover a new wedding or a list | Built: the route says which it is, and a list returns only the person's own weddings. A Project Manager who creates a wedding joins its team; Sales and the Super Admin reach every wedding, so they do not. |
+| 1a | The code: the specification says `AMPM-2026-001`, both designs show `AMPM-UDR-0217` | Built: follow the specification, with the year it was created, so a new date never changes the code. |
+| 1a | A second wedding on one account | Built in the API: the create screen lists the account's unlinked records, ticked, and links only those left ticked. |
 | 1c | Nothing remembers the status before a hold; the hold reason is internal but the client sees one | Add the earlier status, and a separate optional message to the client. |
 | 1c | One client on two weddings with different statuses | Menus follow the more open one; each wedding's pages check that wedding. |
 | 1f | No cancelled date, no field for logistics notes | Add both. Logistics notes are internal. |

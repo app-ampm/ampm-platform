@@ -4,13 +4,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "../src/db/prisma.service.js";
 import { startApi } from "./start-api.js";
+import { makeTestWedding, removeTestWeddings } from "./wedding-fixtures.js";
 
 const DOMAIN = "@client-login-e2e.example";
+const TAG = "E2E-ClientLogins";
 // The seeded wedding PM is a member of (prisma/seed.ts SEED.projectId); it already has a bride rep.
 const SEED_PROJECT = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 const PROJECT_A = "0192f3a0-7d3e-7b1a-9c2f-0000000000f1";
 const PROJECT_B = "0192f3a0-7d3e-7b1a-9c2f-0000000000f2";
 const PROJECT_C = "0192f3a0-7d3e-7b1a-9c2f-0000000000f3";
+const NO_WEDDING = "0192f3a0-7d3e-7b1a-9c2f-0000000000f9";
 
 /**
  * Client-login administration end to end (Module A, feature 5.3): SA manages any wedding's logins,
@@ -33,12 +36,16 @@ describe("Client logins (e2e)", () => {
       await prisma.projectMember.deleteMany({ where: { userId: user.id } });
       await prisma.user.delete({ where: { id: user.id } });
     }
+    await removeTestWeddings(prisma, TAG);
   }
 
   beforeAll(async () => {
     ({ app, mint } = await startApi());
     prisma = app.get(PrismaService);
     await removeFixtures();
+    for (const id of [PROJECT_A, PROJECT_B, PROJECT_C]) {
+      await makeTestWedding(prisma, { id, name: `${TAG} ${id.slice(-2)}` });
+    }
   });
 
   afterAll(async () => {
@@ -126,6 +133,15 @@ describe("Client logins (e2e)", () => {
 
     await http().delete(`${url}/${brideUserId}`).set("authorization", admin).expect(200);
     await http().get(`${url}/${brideUserId}`).set("authorization", admin).expect(404);
+  });
+
+  it("answers 404 when the wedding does not exist, and makes no login", async () => {
+    await http()
+      .post(`/admin/projects/${NO_WEDDING}/client-logins`)
+      .set("authorization", await sa())
+      .send(body(`nobody${DOMAIN}`, "bride"))
+      .expect(404);
+    expect(await prisma.user.count({ where: { email: `nobody${DOMAIN}` } })).toBe(0);
   });
 
   it("scopes PM to their own weddings, and delete to the Super Admin", async () => {

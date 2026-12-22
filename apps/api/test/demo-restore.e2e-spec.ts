@@ -5,9 +5,11 @@ import { PrismaService } from "../src/db/prisma.service.js";
 import { DEMO_USER, upsertDemoAccount, upsertDemoUser } from "../src/modules/demo/demo-baseline.js";
 import { DemoRestoreService } from "../src/modules/demo/demo-restore.service.js";
 import { startApi } from "./start-api.js";
+import { makeTestWedding, removeTestWeddings } from "./wedding-fixtures.js";
 
-/** A test project id; project_members.project_id has no FK to a projects table yet (module E). */
+/** The wedding both users are put on. */
 const TEST_PROJECT = "0192f3a0-7d3e-7b1a-9c2f-0000000000e1";
+const TAG = "E2E-DemoRestore";
 
 /**
  * The nightly demo-restore end to end (feature 5.5). The centerpiece is the scoping-safety test: for
@@ -24,6 +26,8 @@ describe("Demo restore (e2e)", () => {
     ({ app } = await startApi());
     prisma = app.get(PrismaService);
     service = app.get(DemoRestoreService);
+    await removeTestWeddings(prisma, TAG);
+    await makeTestWedding(prisma, { id: TEST_PROJECT, name: TAG });
   });
 
   afterEach(async () => {
@@ -49,6 +53,7 @@ describe("Demo restore (e2e)", () => {
   });
 
   afterAll(async () => {
+    await removeTestWeddings(prisma, TAG);
     await app.close();
   });
 
