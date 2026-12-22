@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Button, Callout, Stack, Text } from "@ampm/ui";
+import { Button, Stack, Text } from "@ampm/ui";
 
 import type { RequestDraft } from "./info-request.form";
 import type { CreateRequestSheet } from "./use-create-request";
@@ -33,18 +33,15 @@ export function CreateSheetFooter<D extends RequestDraft>({
 }
 
 /**
- * A create sheet's form frame: what the request is for, the API's refusal of the last try (a second live
- * request names the one it already has), then the fields.
+ * A create sheet's form frame: what the request is for, then the fields.
  *
- *   <CreateSheetForm intro="A link for …" refusal={sheet.refusal?.message}>…fields…</CreateSheetForm>
+ *   <CreateSheetForm intro="A link for …">…fields…</CreateSheetForm>
  */
 export function CreateSheetForm({
   intro,
-  refusal,
   children,
 }: {
   readonly intro: string;
-  readonly refusal: string | undefined;
   readonly children: ReactNode;
 }) {
   return (
@@ -52,7 +49,6 @@ export function CreateSheetForm({
       <Text variant="bodySmall" tone="body">
         {intro}
       </Text>
-      {refusal ? <Callout kind="danger" title={refusal} testID="request-refusal" /> : null}
       {children}
     </Stack>
   );

@@ -178,7 +178,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
 | `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone". While AMPM can't be reached, one line of it stands above every screen ("No signal. What's open stays open."), a thin bar from 768 up; a page with nothing to show says so with `OfflineState`, and one already open stays as it was |
 | `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
-| `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners |
+| `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners. A toast is never drawn on a sheet: a tall one stops 8 below it |
 | `PhotoPlaceholder` | Draws an illustration by `scene` |
 | `Avatar` | 42 to 48, `2xl` on a person's own page. Gold, `highlight` (peacock) for a client, `ink` (midnight) on a gold card |
 | **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
@@ -270,6 +270,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
 - **A failure stays until it is closed.** `Toast` takes a confirmation away after four seconds and keeps a problem (`warning`, `danger`); the same problem again takes the first one's place. An answer AMPM's API did not write (a gateway's own page) reads "Something went wrong on our side. Try again in a minute.", never a number.
+- **A message is over whatever is open.** A pop-up is a window above the app's, so while one is open its own window draws the toasts (`ToastLayer`): the topmost pop-up's, over a question on it too, and the page's again once it closes. The message keeps its place, stays or leaves as it would on the page, and a screen reader hears it once. A pop-up tall enough to reach it gets shorter from its top, so its title, its cross and its button stay in reach; nothing else moves. A refusal is shown once: under its field where it is printed there, else as the toast, never both. Whatever opens a `Modal` of its own ends it with `<ToastLayer isOpen={open} />`.
 - **A pop-up says its name and starts where the typing does.** `Sheet` and `Drawer` give the browser's dialog their title, and with a mouse or a pad at hand a sheet opens with the focus in its first field, of any kind; on a phone it waits for a press, since the keyboard would cover the form. Closing it gives the focus back to what opened it.
 - **The browser's tab names the page**, its name first ("Enquiries, AMPM"), in the menu's own words where the menu lists it (`apps/mobile/src/navigation/page-names.ts`; a test fails for a new page without one). A record's page says what it is and never whose.
 - **What opens something answers the pointer.** On a computer a table's row, a list's row and a card that opens darken a little as the pointer passes over them (they lighten on night), with `pressableRowStyles` where they have no fill of their own. A table's row has its focus ring inside its edge (`shadow-halo-inside`), since the table cuts off what is outside.
@@ -303,6 +304,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Large text is never cut. Once the phone's text is at an accessibility size (`useLargeText()`), a row's words run on, a button's label takes a second line, and what stands beside a title or a name goes under it.
 - On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this. However tall, a pop-up stops below the clock: up there iOS keeps every touch to itself, and its cross could not be pressed. `Sheet` does that.
 - The phone's keyboard never covers the box being typed in, nor the button under it, on a page or in a pop-up, on iOS and on Android. `Screen` and `Sheet` do that through one rule, `keyboardAvoidance`. iOS leaves a box of several lines where it is, so a `Sheet` scrolls to it (`useTypedFieldInView`).
+- A pop-up has one view with `accessibilityViewIsModal`, round all but its scrim. iOS reads only the innermost one in a window: a second, on the panel alone, hid the toast beside it from VoiceOver. The iPhone simulator shows this and component tests don't.
 - Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
 
 ## 9. Where a board and this document differ

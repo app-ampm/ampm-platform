@@ -18,9 +18,7 @@ function useReject(open: boolean, requestId: string, reference: string, onClose:
     setError(undefined);
   });
   const onError = (refused: unknown): void => {
-    const { message } = refusalOf(refused, "Could not turn it down");
-    setError(message);
-    toast.show({ title: message, tone: "danger" });
+    setError(refusalOf(refused, "Could not turn it down").message);
   };
   const confirm = (): void => {
     if (reject.isPending) return;

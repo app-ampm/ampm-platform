@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { AccessibilityInfo, Platform, type AccessibilityProps } from "react-native";
 
 import { announcePolitely } from "../lib/live-region";
@@ -30,6 +30,11 @@ export interface AnnounceOptions {
    * where role alert speaks on the web (errors), or the words would be said twice.
    */
   readonly web?: boolean | undefined;
+  /**
+   * What shows the words, where that may be in a pop-up: a browser's screen reader may pass over a
+   * region that stands beside an open one, so they are then spoken from inside it.
+   */
+  readonly from?: RefObject<unknown> | undefined;
 }
 
 /**
@@ -54,7 +59,7 @@ export interface AnnounceOptions {
 export function useAnnounce(
   message: string | undefined,
   isActive: boolean,
-  { web = false }: AnnounceOptions = {},
+  { web = false, from }: AnnounceOptions = {},
 ): void {
   // The last message spoken in this appearance; cleared when the surface goes inactive. No effect
   // cleanup resets it, so a hidden-then-shown Activity screen keeps it and stays silent (JSDoc).
@@ -69,9 +74,9 @@ export function useAnnounce(
     if (Platform.OS === "ios") {
       AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: true });
     } else if (web && Platform.OS === "web") {
-      announcePolitely(message);
+      announcePolitely(message, from?.current);
     }
-  }, [message, isActive, web]);
+  }, [message, isActive, web, from]);
 }
 
 /**

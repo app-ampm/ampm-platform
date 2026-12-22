@@ -9,7 +9,6 @@ import {
 } from "@ampm/core";
 import { Button, Icon, Input, Row, Stack, Text, useToast } from "@ampm/ui";
 
-import { FieldAlert } from "../hotels-admin/field-alert";
 import { MediaOptionPicker } from "../hotels-admin/media-option-picker";
 import { refusalOf } from "./info-request.refusal";
 import { shareChannelLabel } from "./info-requests.format";
@@ -42,14 +41,12 @@ function useRecordShare(requestId: string, onRecorded: (() => void) | undefined)
   const [channel, setChannel] = useState<HotelInfoRequestShareChannel | null>(null);
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
-  const [refused, setRefused] = useState<string | undefined>(undefined);
   const onSuccess = (): void => {
     toast.show({ title: "Noted", tone: "success" });
     onRecorded?.();
   };
   const onError = (error: unknown): void => {
     const { message } = refusalOf(error, "Could not save the note");
-    setRefused(message);
     toast.show({ title: message, tone: "danger" });
   };
   const submit = (): void => {
@@ -60,7 +57,7 @@ function useRecordShare(requestId: string, onRecorded: (() => void) | undefined)
     const body = { channel, ...(text === "" ? {} : { note: text }) };
     record.mutate({ requestId, body }, { onSuccess, onError });
   };
-  return { channel, setChannel, note, setNote, tried, refused, submit, record };
+  return { channel, setChannel, note, setNote, tried, submit, record };
 }
 
 /** The channel (none until chosen) and the optional note, with their checks after a try. */
@@ -125,7 +122,6 @@ export function RecordShareForm({ requestId, onRecorded, testID }: RecordShareFo
       >
         Save the note
       </Button>
-      {form.refused ? <FieldAlert text={form.refused} testID={id("refused")} /> : null}
     </Stack>
   );
 }

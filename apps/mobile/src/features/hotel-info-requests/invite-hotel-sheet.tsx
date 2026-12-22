@@ -80,10 +80,7 @@ interface FormProps {
 function InviteHotelForm({ sheet, canMakeTests, onOpenHotel, onAddDestination }: FormProps) {
   const fields = { draft: sheet.draft, patch: sheet.patch, errors: sheet.errors };
   return (
-    <CreateSheetForm
-      intro="For a hotel that is not in our list yet. One that is gets its form from its own page."
-      refusal={sheet.refusal?.message}
-    >
+    <CreateSheetForm intro="For a hotel that is not in our list yet. One that is gets its form from its own page.">
       <Stack gap={3}>
         <Text variant="subheading" accessibilityRole="header">
           The hotel

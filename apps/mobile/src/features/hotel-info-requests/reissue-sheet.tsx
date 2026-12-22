@@ -10,25 +10,22 @@ import { IssuedLink } from "./issued-link";
 
 type Reissue = ReturnType<typeof useReissue>;
 
-/** The reissue's state: "Email it", the API's refusal, and the answer that holds the new link once. */
+/** The reissue's state: "Email it", and the answer that holds the new link once. */
 function useReissue(open: boolean, request: HotelInfoRequestFullView, onClose: () => void) {
   const toast = useToast();
   const reissue = useReissueHotelInfoRequest();
   const mode = useHotelFormMode({ enabled: open });
   const [emailIt, setEmailIt] = useState(false);
-  const [refused, setRefused] = useState<string | null>(null);
   // Under way from the moment it is sent, before the mutation's pending state reaches a render.
   const sending = useRef(false);
   const { reset } = reissue;
   useEffect(() => {
     if (!open) return;
     setEmailIt(false);
-    setRefused(null);
     reset();
   }, [open, reset]);
   const onError = (error: unknown): void => {
     const { message } = refusalOf(error, "Could not make a new link");
-    setRefused(message);
     toast.show({ title: message, tone: "danger" });
   };
   const onSettled = (): void => {
@@ -36,7 +33,6 @@ function useReissue(open: boolean, request: HotelInfoRequestFullView, onClose: (
   };
   const submit = (): void => {
     if (sending.current || reissue.isPending) return;
-    setRefused(null);
     sending.current = true;
     reissue.mutate({ requestId: request.id, body: { emailIt } }, { onError, onSettled });
   };
@@ -47,10 +43,10 @@ function useReissue(open: boolean, request: HotelInfoRequestFullView, onClose: (
     reset();
     onClose();
   };
-  return { reissue, mode, emailIt, setEmailIt, refused, submit, close };
+  return { reissue, mode, emailIt, setEmailIt, submit, close };
 }
 
-/** Before the reissue: the warning, the API's refusal, "Email it" and what the mode makes of it. */
+/** Before the reissue: the warning, "Email it" and what the mode makes of it. */
 function ReissueConfirm({
   state,
   request,
@@ -65,9 +61,6 @@ function ReissueConfirm({
         Every copy stops at once, even the ones the hotel passed on. What they have filled in is
         kept, and you see the new link once.
       </Callout>
-      {state.refused ? (
-        <Callout kind="danger" title={state.refused} testID="reissue-refusal" />
-      ) : null}
       <Toggle
         label="Email it to them"
         description={to ? `We email the new link to ${to}.` : "Add their email with Edit first."}

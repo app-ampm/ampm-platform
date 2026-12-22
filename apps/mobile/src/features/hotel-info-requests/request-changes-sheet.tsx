@@ -22,9 +22,7 @@ function useRequestChanges(open: boolean, requestId: string, onClose: () => void
     setError(undefined);
   });
   const onError = (refused: unknown): void => {
-    const { message } = refusalOf(refused, "Could not ask for changes");
-    setError(message);
-    toast.show({ title: message, tone: "danger" });
+    setError(refusalOf(refused, "Could not ask for changes").message);
   };
   const confirm = (): void => {
     if (requestChanges.isPending) return;

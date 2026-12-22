@@ -5,6 +5,7 @@ import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { dialogName } from "../sheet/dialog-name";
 import { SheetScrim } from "../sheet/sheet-scrim";
+import { ToastLayer } from "../toast";
 
 export interface DrawerProps {
   readonly open: boolean;
@@ -45,10 +46,12 @@ export function Drawer({
       statusBarTranslucent
       testID={testID}
     >
-      <View className="flex-1 flex-row">
+      <View className="flex-1">
         <SheetScrim onClose={onClose} label={closeLabel} testID={testID} />
-        <View accessibilityViewIsModal testID={testID ? `${testID}-panel` : undefined}>
-          {children}
+        {/* What VoiceOver reads, the messages with the panel; the scrim beside it is skipped. */}
+        <View className="flex-1 flex-row" pointerEvents="box-none" accessibilityViewIsModal>
+          <View testID={testID ? `${testID}-panel` : undefined}>{children}</View>
+          <ToastLayer isOpen={open} />
         </View>
       </View>
     </Modal>

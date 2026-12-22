@@ -32,9 +32,7 @@ function useExtend(open: boolean, request: HotelInfoRequestFullView, onClose: ()
     onClose();
   };
   const onError = (error: unknown): void => {
-    const { message } = refusalOf(error, "Could not give more time");
-    setRefused(message);
-    toast.show({ title: message, tone: "danger" });
+    setRefused(refusalOf(error, "Could not give more time").message);
   };
   const submit = (): void => {
     if (update.isPending) return;

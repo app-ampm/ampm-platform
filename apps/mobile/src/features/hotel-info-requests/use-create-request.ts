@@ -19,8 +19,6 @@ export interface CreateRequestSheet<D extends RequestDraft> {
   readonly patch: (next: Partial<D>) => void;
   /** The contract's checks after a blocked create, over the API's details of a refusal. */
   readonly errors: RequestErrors;
-  /** The API's refusal of the last create: its message is shown in the sheet. */
-  readonly refusal: RequestRefusal | null;
   /** The hotel form's mode, read afresh while the sheet is open. */
   readonly mode: UseQueryResult<HotelFormMode>;
   readonly submit: () => void;
@@ -31,20 +29,20 @@ export interface CreateRequestSheet<D extends RequestDraft> {
   readonly close: () => void;
 }
 
-/** The draft, its checks' visibility and the last refusal, all fresh each time the sheet opens. */
+/** The draft, its checks' visibility and what the API refused, all fresh each time the sheet opens. */
 function useFreshDraft<D extends RequestDraft>(open: boolean, empty: D, reset: () => void) {
   const [draft, setDraft] = useState<D>(empty);
   const [showErrors, setShowErrors] = useState(false);
-  const [refusal, setRefusal] = useState<RequestRefusal | null>(null);
+  const [refusedFields, setRefusedFields] = useState<RequestErrors>({});
   useEffect(() => {
     if (!open) return;
     setDraft(empty);
     setShowErrors(false);
-    setRefusal(null);
+    setRefusedFields({});
     reset();
   }, [open, empty, reset]);
   const patch = (next: Partial<D>): void => setDraft((previous) => ({ ...previous, ...next }));
-  return { draft, patch, showErrors, setShowErrors, refusal, setRefusal };
+  return { draft, patch, showErrors, setShowErrors, refusedFields, setRefusedFields };
 }
 
 /**
@@ -72,8 +70,8 @@ function useSend(
 /**
  * A create sheet's state (D-188 §7), shared by Send request and Invite a new hotel: the draft, fresh each
  * time the sheet opens; the contract's checks, shown after a blocked create; the API's refusal (its
- * message, and its details under their fields); the hotel form's mode, read afresh while the sheet is
- * open; and the answer, which holds the link once. Closing forgets the answer, link and all.
+ * message as a toast, and its details under their fields); the hotel form's mode, read afresh while the
+ * sheet is open; and the answer, which holds the link once. Closing forgets the answer, link and all.
  *
  *   const sheet = useCreateRequest(open, EMPTY_REQUEST_DRAFT, (draft) => existingHotelBody(id, draft), onClose);
  *   sheet.issued?.link.url; // shown once
@@ -90,21 +88,20 @@ export function useCreateRequest<D extends RequestDraft>(
   const { reset } = create;
   const form = useFreshDraft(open, empty, reset);
   const sender = useSend(create, (refused) => {
-    form.setRefusal(refused);
+    form.setRefusedFields(refused.fields);
     toast.show({ title: refused.message, tone: "danger" });
   });
   const body = bodyOf(form.draft);
   const submit = (): void => {
     if (sender.isSending()) return;
     if (hasErrors(requestErrors(body))) return form.setShowErrors(true);
-    form.setRefusal(null);
+    form.setRefusedFields({});
     sender.send(body);
   };
   return {
     draft: form.draft,
     patch: form.patch,
-    errors: { ...form.refusal?.fields, ...(form.showErrors ? requestErrors(body) : {}) },
-    refusal: form.refusal,
+    errors: { ...form.refusedFields, ...(form.showErrors ? requestErrors(body) : {}) },
     mode,
     submit,
     pending: create.isPending,

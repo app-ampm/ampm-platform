@@ -21,7 +21,9 @@ describe("Drawer", () => {
       </Drawer>,
     );
     expect(screen.getByText("The menu")).toBeOnTheScreen();
-    expect(screen.getByTestId("menu-panel").props.accessibilityViewIsModal).toBe(true);
+    // A screen reader reaches the panel and not the scrim beside it.
+    expect(screen.getByTestId("menu-panel")).toBeOnTheScreen();
+    expect(screen.queryByTestId("menu-scrim", { includeHiddenElements: false })).toBeNull();
     await fireEvent.press(screen.getByTestId("menu-scrim", { includeHiddenElements: true }));
     await fireEvent(screen.getByTestId("menu"), "requestClose");
     expect(onClose).toHaveBeenCalledTimes(2);

@@ -38,7 +38,6 @@ function SendRequestForm({
   return (
     <CreateSheetForm
       intro={`A private link for ${hotel.name} to fill in its own details. You see the link once, when the form is made.`}
-      refusal={sheet.refusal?.message}
     >
       <RecipientFields {...fields} mode={sheet.mode} />
       <RequestDetailFields {...fields} showKind />
