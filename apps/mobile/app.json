@@ -77,7 +77,7 @@
         }
       ],
       "expo-sqlite",
-      "expo-secure-store",
+      ["expo-secure-store", { "faceIDPermission": false }],
       "expo-video",
       "expo-font",
       "expo-image",

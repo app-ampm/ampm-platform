@@ -21,4 +21,19 @@ describe("ArchLinkCard", () => {
     );
     expect(mockPush).toHaveBeenCalledWith("/hotels-admin?freshness=stale");
   });
+
+  it("takes its height from its cell, never a share of the page (the phone apps drew it blank)", async () => {
+    await renderWithProviders(
+      <ArchLinkCard
+        scene="aravalli"
+        title="Two"
+        detail="Old rates"
+        href="/hotels-admin"
+        testID="card"
+      />,
+    );
+    const classes = String(screen.getByTestId("card").props.className).split(" ");
+    expect(classes).toContain("grow");
+    expect(classes).not.toContain("h-full");
+  });
 });
