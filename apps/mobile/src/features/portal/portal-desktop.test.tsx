@@ -1,8 +1,13 @@
-import type { DestinationBrowseItem, HotelEnquiryClientView, HotelView } from "@ampm/core";
+import type {
+  DestinationBrowseItem,
+  HotelEnquiryClientView,
+  HotelProposalClientView,
+  HotelView,
+} from "@ampm/core";
 
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, within } from "../../test/render";
-import { ENQUIRY } from "../consultancy/consultancy.fixtures";
+import { ENQUIRY, SHARED_PROPOSAL } from "../consultancy/consultancy.fixtures";
 import { UDAIPUR, hotelFixture } from "../hotels/hotels.test-utils";
 import {
   ME_LOCKED,
@@ -48,7 +53,11 @@ const list = (items: readonly unknown[]): Handler => {
 };
 
 /** The home's data: the hotels kept, the client's enquiries to them, the places and the search. */
-function homeApi(saved: readonly HotelView[], enquiries: readonly HotelEnquiryClientView[]) {
+function homeApi(
+  saved: readonly HotelView[],
+  enquiries: readonly HotelEnquiryClientView[],
+  offers: readonly HotelProposalClientView[] = [],
+) {
   return portalApi(ME_SUBSCRIBER, {
     "GET /hotels/saved": list(
       saved.map((hotel) => ({
@@ -59,6 +68,7 @@ function homeApi(saved: readonly HotelView[], enquiries: readonly HotelEnquiryCl
       })),
     ),
     "GET /consultancy/enquiries": list(enquiries),
+    [`GET /consultancy/enquiries/${PROPOSAL_WAITS.id}/proposals`]: list(offers),
     "GET /hotels/destinations": () => jsonResponse({ data: { items: PLACES } }),
     "GET /hotels": list(HOTELS),
     "GET /crm/portal/plan": () =>
@@ -115,6 +125,15 @@ describe("The client's home at a desk (Portal-Start)", () => {
     expect(await step.findByText("Read the Raj Niwas Palace proposal")).toBeOnTheScreen();
     await fireEvent.press(step.getByRole("button", { name: "Read it" }));
     expect(mockPush).toHaveBeenLastCalledWith(`/portal/requests/${PROPOSAL_WAITS.id}`);
+  });
+
+  it.each([
+    ["2026-12-21", /They’ll hold it until 21 Dec 2026\./],
+    ["2026-12-20", "The hotel held its price until 20 Dec. We can ask for a new one."],
+  ])("says how a proposal good until %s stands (D-282)", async (validUntil, line) => {
+    await renderPortal(homeApi(HOTELS, [PROPOSAL_WAITS], [{ ...SHARED_PROPOSAL, validUntil }]));
+    const step = within(await screen.findByTestId("next-step"));
+    expect(await step.findByText(line)).toBeOnTheScreen();
   });
 
   it("starts from a place, with the plan's days beside the heading", async () => {

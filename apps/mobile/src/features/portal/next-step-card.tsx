@@ -5,6 +5,7 @@ import { useHotelProposals } from "@ampm/api-client";
 import { clientAmount, formatDay, type HotelEnquiryClientView } from "@ampm/core";
 import { Button, Card, Text, formatMoney } from "@ampm/ui";
 
+import { endedLine } from "../consultancy/proposal.format";
 import type { NextStep } from "./next-step";
 
 interface StepWords {
@@ -48,18 +49,19 @@ interface ProposalStepProps {
   readonly className?: string | undefined;
 }
 
-/** The proposal that waits for an answer: its price and how long the hotel holds it, once they load. */
+/** The proposal that waits for an answer: its price and how long the hotel holds it, or held it, once they load. */
 function ProposalStep({ enquiry, hotelName, className }: ProposalStepProps) {
   const proposals = useHotelProposals(enquiry.id, { status: "shared" });
   const shared = proposals.data?.items[0];
   const price = shared
     ? `${formatMoney(clientAmount(shared.clientTotal.minor, shared.clientTotal.currency)).text} for your dates.`
     : "The hotel’s price for your dates, and what it includes.";
+  const ended = shared ? endedLine(shared, new Date()) : null;
   const held = shared?.validUntil ? ` They’ll hold it until ${formatDay(shared.validUntil)}.` : "";
   return (
     <StepCard
       title={hotelName ? `Read the ${hotelName} proposal` : "Read your proposal"}
-      body={`${price}${held}`}
+      body={ended ?? `${price}${held}`}
       button="Read it"
       href={`/portal/requests/${enquiry.id}`}
       className={className}

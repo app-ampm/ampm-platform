@@ -5,6 +5,7 @@ import {
   hotelProposalCreateRequest,
   hotelProposalDecisionRequest,
   hotelProposalInternalView,
+  isProposalExpired,
 } from "./hotel-proposals.js";
 
 const money = (minor: number) => ({ minor, currency: "INR" as const });
@@ -26,6 +27,20 @@ const validClientView = {
   updatedAt: "2026-11-05T00:00:00.000Z",
   lines: [],
 };
+
+describe("isProposalExpired (D-282)", () => {
+  it("ends an offer at midnight in India, whatever the clock's own zone says", () => {
+    const lastMinute = new Date("2027-01-31T18:29:59.000Z");
+    const midnight = new Date("2027-01-31T18:30:00.000Z");
+    expect(isProposalExpired("2027-01-31", lastMinute)).toBe(false);
+    expect(isProposalExpired("2027-01-31", midnight)).toBe(true);
+    expect(isProposalExpired("2027-02-01", midnight)).toBe(false);
+  });
+
+  it("never ends an offer that has no last day", () => {
+    expect(isProposalExpired(null, new Date("2099-01-01T00:00:00.000Z"))).toBe(false);
+  });
+});
 
 describe("hotelProposalClientView — internal money never on a client route (AC-05.2)", () => {
   it("accepts a well-formed client view", () => {

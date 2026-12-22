@@ -23,14 +23,13 @@ import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { ProposalHistory } from "./proposal-history.js";
 import { moneyToDecimalString } from "../../common/money.js";
-import { assertOfferStands, assertValidUntilAhead } from "./day-checks.js";
+import { assertOfferStands, assertValidUntilAhead, hasOfferEnded } from "./day-checks.js";
 import {
   assertProposalChanged,
   buildLineWrites,
   buildTermsPatch,
   copyLineWrites,
   emitProposalEvent,
-  isProposalExpired,
   proposalScope,
   runVersioned,
 } from "./proposals.helpers.js";
@@ -222,7 +221,7 @@ export class ProposalsService {
     if (!isProposalTransitionAllowed(current.status, decision)) {
       throw errors.conflict(`A proposal cannot move from ${current.status} to ${decision}`);
     }
-    if (decision !== "revision_requested" && isProposalExpired(current.validUntil, new Date())) {
+    if (decision !== "revision_requested" && hasOfferEnded(current.validUntil)) {
       throw errors.conflict("This proposal has expired; ask AMPM for a revised version");
     }
     const patch =

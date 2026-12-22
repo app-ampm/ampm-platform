@@ -820,7 +820,7 @@ TABLES["hotel_proposals"] = T(
     assumptions="A-4 (Q4), P-3 (Q4)",
     client_total_amount=F(required="Before status shared", automation="Client decision and budget line"),
     internal_total_amount=F(automation="Hotel margin report"),
-    valid_until=F(validation_extra="today or later in India when drafted, edited or shared (D-264)", automation="Expired proposals flagged on the enquiry"),
+    valid_until=F(validation_extra="today or later in India when drafted, edited or shared (D-264); the client can accept or decline until that day ends in India (D-282)", automation="Expired proposals flagged on the enquiry"),
     status=F(automation="shared notifies client approvers; accepted locks the version; a new version supersedes"),
     document_id=F(required="Before status shared"),
     approval_id=F(editor=SYS), supersedes_proposal_id=F(editor=SYS),

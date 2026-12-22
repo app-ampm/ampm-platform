@@ -244,6 +244,22 @@ describe("ProposalsService.decide", () => {
     );
   });
 
+  it("takes the client's yes until midnight in India on the offer's last day, and not after (D-282)", async () => {
+    const offer = makeProposal({ status: "shared", validUntil: new Date("2026-12-25") });
+    const acceptAt = (moment: string) => {
+      vi.useFakeTimers({ now: new Date(moment), toFake: ["Date"] });
+      return build().service.decide(offer, "client-1", "acc-1", { decision: "accepted" });
+    };
+    try {
+      await expect(acceptAt("2026-12-25T18:29:59.000Z")).resolves.toBeUndefined();
+      await expect(acceptAt("2026-12-25T18:30:00.000Z")).rejects.toMatchObject({
+        code: "conflict",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("blocks accept/decline of an expired proposal (409) but allows a revision request", async () => {
     const { service, proposals } = build();
     const expired = makeProposal({ status: "shared", validUntil: new Date("2020-01-01") });

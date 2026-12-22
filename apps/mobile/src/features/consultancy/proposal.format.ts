@@ -1,5 +1,6 @@
 import {
   formatMoment,
+  formatShortDay,
   isProposalExpired,
   PROPOSAL_COMMENT_MAX,
   type HotelProposalClientView,
@@ -13,23 +14,31 @@ export const COMMENT_MAX_LENGTH = PROPOSAL_COMMENT_MAX;
 /** Which side of a thread the reader is on. */
 export type ThreadSide = ProposalCommentView["author"]["side"];
 
-/** Today as the API's expiry check reads it: the UTC calendar day. */
-export function utcToday(now: Date): string {
-  return now.toISOString().slice(0, 10);
-}
+type OfferDay = Pick<HotelProposalClientView, "status" | "validUntil">;
 
 /**
- * A shared version whose validity has passed: the client can no longer accept or decline it, only ask
- * AMPM to refresh it (CP-10). A decided or replaced version is never "expired".
+ * A shared version whose last day is over in India, as the API counts it (D-282): the client can no longer
+ * accept or decline it, only ask AMPM to refresh it (CP-10). A decided or replaced version is never
+ * "expired".
  *
  * @example
  * isExpiredForDecision(proposal, new Date()); // true once valid_until is behind us
  */
-export function isExpiredForDecision(
-  proposal: Pick<HotelProposalClientView, "status" | "validUntil">,
-  now: Date,
-): boolean {
-  return proposal.status === "shared" && isProposalExpired(proposal.validUntil, utcToday(now));
+export function isExpiredForDecision(proposal: OfferDay, now: Date): boolean {
+  return proposal.status === "shared" && isProposalExpired(proposal.validUntil, now);
+}
+
+/**
+ * What a card says of an offer whose last day is over, in place of how long the hotel holds it (D-282);
+ * null while it stands or has no last day.
+ *
+ * @example
+ * endedLine({ status: "shared", validUntil: "2026-12-20" }, now); // "The hotel held its price until 20 Dec. …"
+ */
+export function endedLine(proposal: OfferDay, now: Date): string | null {
+  if (!proposal.validUntil || !isExpiredForDecision(proposal, now)) return null;
+  const day = formatShortDay(proposal.validUntil, now, { day: "written" });
+  return `The hotel held its price until ${day}. We can ask for a new one.`;
 }
 
 /** A version's thread takes comments while the client may still act on it. */
