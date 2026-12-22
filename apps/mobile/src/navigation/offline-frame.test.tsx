@@ -78,6 +78,12 @@ describe("OfflineFrame", () => {
     expect(screen.getByTestId("note")).toHaveDisplayValue("Ask about the lawn");
   });
 
+  it("stands on the night up to the top of a phone, where the clock and the battery are light", async () => {
+    await open(answering);
+    await setOnline(false);
+    expect(screen.getByTestId("offline-strip").props.className).toContain("bg-surface");
+  });
+
   it("puts words where a page has nothing to show, and opens it once there is a signal", async () => {
     await setOnline(false);
     const wire = await open(offlineFetch);

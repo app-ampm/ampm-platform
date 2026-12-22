@@ -1,17 +1,21 @@
-import { useMemo, type ReactNode } from "react";
-import { View } from "react-native";
+import { useMemo, useState, type ReactNode } from "react";
+import { View, type LayoutChangeEvent } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 export interface TopStripFrameProps {
-  /** The strip above every screen, which clears the phone's status bar itself; null while there is none. */
+  /**
+   * The strip above every screen, which clears the phone's status bar itself and has a background of its
+   * own; null while there is none.
+   */
   readonly strip: ReactNode;
   readonly children: ReactNode;
 }
 
 /**
- * The app's screens under a strip that has something to say about all of them. While it shows, the screens
- * get a top inset of zero, since the strip has cleared the status bar; they stay as they are, with what was
- * typed in them, as it comes and goes.
+ * The app's screens under a strip that has something to say about all of them. It lies over them, as the
+ * navigation does, and they keep clear of it by their top inset. So a screen begins at the window's top
+ * whether there is a strip or not, which is where a phone measures from when it makes room for the
+ * keyboard, and it stays as it is, with what was typed in it, as the strip comes and goes.
  *
  *   <TopStripFrame strip={isDemo ? <DemoAccountStrip /> : null}>
  *     <AppStack />
@@ -19,15 +23,20 @@ export interface TopStripFrameProps {
  */
 export function TopStripFrame({ strip, children }: TopStripFrameProps) {
   const insets = useSafeAreaInsets();
+  const [height, setHeight] = useState(0);
   const hasStrip = strip !== null;
-  const below = useMemo(() => (hasStrip ? { ...insets, top: 0 } : insets), [insets, hasStrip]);
+  const top = hasStrip ? Math.max(height, insets.top) : insets.top;
+  const below = useMemo(() => ({ ...insets, top }), [insets, top]);
+  const onLayout = (event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height);
   return (
     <View className="flex-1">
-      {strip}
-      {/* The screens' own box, so what floats over them (a toast) starts under the strip, not on it. */}
-      <View className="flex-1">
-        <SafeAreaInsetsContext.Provider value={below}>{children}</SafeAreaInsetsContext.Provider>
-      </View>
+      {hasStrip ? (
+        // Absolute: over the screens, and before them, so it is read and reached first.
+        <View className="absolute inset-x-0 top-0 z-sticky" onLayout={onLayout} testID="top-strip">
+          {strip}
+        </View>
+      ) : null}
+      <SafeAreaInsetsContext.Provider value={below}>{children}</SafeAreaInsetsContext.Provider>
     </View>
   );
 }

@@ -16,7 +16,7 @@ function OfflineStrip() {
   const insets = useSafeAreaInsets();
   return (
     // The inset is the device's own measure, so it is a style, not a class (styling.md).
-    <View style={{ paddingTop: insets.top }} testID="offline-strip">
+    <View style={{ paddingTop: insets.top }} className="bg-surface" testID="offline-strip">
       <View className="on-paper px-4.5 pt-2 md:bg-surface md:px-0 md:pt-0">
         <OfflineBanner
           title="No signal. What’s open stays open."
