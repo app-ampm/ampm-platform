@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { pagePress, type PressTarget } from "../link/page-press";
 
 /** Screen readers hear the open row as selected natively, and as the current one on the web. */
 const SELECTED_ROW_A11Y = {
@@ -15,7 +16,8 @@ export interface DataTableRowFrameProps {
   readonly className: string;
   readonly last: boolean;
   readonly selected: boolean;
-  readonly onPress: (() => void) | undefined;
+  /** What a press on the row does; none for a row to read. */
+  readonly press: PressTarget | undefined;
   readonly label: string | undefined;
 }
 
@@ -30,7 +32,7 @@ export function DataTableRowFrame({
   className,
   last,
   selected,
-  onPress,
+  press,
   label,
 }: DataTableRowFrameProps) {
   const body = (
@@ -46,11 +48,10 @@ export function DataTableRowFrame({
       {children}
     </View>
   );
-  if (!onPress) return body;
+  if (!press) return body;
   return (
     <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
+      {...pagePress(press)}
       accessibilityLabel={label}
       {...(selected ? SELECTED_ROW_A11Y : {})}
     >

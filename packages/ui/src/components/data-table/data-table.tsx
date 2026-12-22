@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 
 import { cn } from "../../lib/cn";
+import type { PageLink, PressTarget } from "../link/page-press";
 import { useLayoutAt, type LayoutAt } from "../layout/use-layout-at";
 import { Text } from "../text";
 import { DataTableRowFrame } from "./data-table-row-frame";
@@ -28,6 +29,8 @@ export interface DataTableProps<Row> {
   readonly rows: readonly Row[];
   readonly keyExtractor: (row: Row) => string;
   readonly onRowPress?: ((row: Row) => void) | undefined;
+  /** The page a row opens, in place of `onRowPress`: each row is then a link, a real one in a browser. */
+  readonly rowLink?: ((row: Row) => PageLink) | undefined;
   readonly rowAccessibilityLabel?: ((row: Row) => string) | undefined;
   /** The open row's key, when a detail beside the table shows it (T12's role in the side column). */
   readonly selectedKey?: string | undefined;
@@ -42,6 +45,15 @@ export interface DataTableProps<Row> {
 }
 
 const DEFAULT_WIDTH = 140;
+
+/** What a press on this row does: it opens its page, does what the caller says, or nothing. */
+export function rowPress<Row>(
+  row: Row,
+  { rowLink, onRowPress }: Pick<DataTableProps<Row>, "rowLink" | "onRowPress">,
+): PressTarget | undefined {
+  if (rowLink) return rowLink(row);
+  return onRowPress ? { onPress: () => onRowPress(row) } : undefined;
+}
 
 // A column's width is a layout number, so it is the one value set through `style` (styling.md allows
 // `style` for dynamic numbers); every other value here is a token class. A growing column takes the spare
@@ -85,7 +97,7 @@ function HeaderRow<Row>({ columns }: { readonly columns: readonly DataTableColum
 interface DataRowProps<Row> {
   readonly row: Row;
   readonly columns: readonly DataTableColumn<Row>[];
-  readonly onPress: (() => void) | undefined;
+  readonly press: PressTarget | undefined;
   readonly label: string | undefined;
   readonly last: boolean;
   readonly selected: boolean;
@@ -129,7 +141,7 @@ function DataRow<Row>({ row, columns, ...frame }: DataRowProps<Row>) {
 
 /** The columns side by side under their header, scrolling sideways when wider than the card. */
 function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
-  const { columns, rows, keyExtractor, onRowPress, rowAccessibilityLabel, selectedKey } = props;
+  const { columns, rows, keyExtractor, selectedKey } = props;
   return (
     <ScrollView
       horizontal
@@ -147,8 +159,8 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
             key={keyExtractor(row)}
             row={row}
             columns={columns}
-            onPress={onRowPress ? () => onRowPress(row) : undefined}
-            label={rowAccessibilityLabel?.(row)}
+            press={rowPress(row, props)}
+            label={props.rowAccessibilityLabel?.(row)}
             last={index === rows.length - 1}
             selected={selectedKey !== undefined && keyExtractor(row) === selectedKey}
           />
@@ -168,6 +180,7 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
  * `selectedKey` marks the row whose detail is open beside the table.
  *
  *   <DataTable columns={columns} rows={page.items} keyExtractor={(e) => e.id} onRowPress={open} />
+ *   <DataTable … rowLink={(enquiry) => link(`/enquiries/${enquiry.id}`)} />   // rows that open a page
  *   <DataTable … onRowPress={pick} selectedKey={pickedRole?.id} />
  *   <DataTable … stackBelow={false} />   // two narrow columns that fit a phone
  */

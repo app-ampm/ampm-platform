@@ -3,6 +3,7 @@ import { Platform, View, type AccessibilityProps, type ViewProps } from "react-n
 import { announcementText, useAnnounce } from "../../hooks/use-announce";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
+import type { PageHref } from "../link/page-press";
 import type { SceneName } from "../../lib/scenes";
 import { ArchImage } from "../arch-image";
 import { Button, type ButtonVariant } from "../button";
@@ -18,6 +19,8 @@ export type StateActionVariant = "primary" | "secondary";
 export interface StateAction {
   readonly label: string;
   readonly onPress: () => void;
+  /** The page it opens, where it opens one: the button is then a link. */
+  readonly href?: PageHref | undefined;
   readonly loading?: boolean | undefined;
   readonly variant?: StateActionVariant | undefined;
 }
@@ -70,6 +73,7 @@ function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
         <Button
           variant={action.variant === "primary" ? "primary" : plainVariant(tone)}
           onPress={action.onPress}
+          href={action.href}
           loading={action.loading ?? false}
         >
           {action.label}
@@ -80,6 +84,7 @@ function StateActions({ action, secondaryAction, tone }: StateActionsProps) {
           variant="secondary"
           size="sm"
           onPress={secondaryAction.onPress}
+          href={secondaryAction.href}
           loading={secondaryAction.loading ?? false}
         >
           {secondaryAction.label}

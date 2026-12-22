@@ -1,6 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { pagePress, type PageHref } from "../link/page-press";
 import { spacePress } from "../../lib/space-press";
 import { Badge } from "../badge";
 import { Icon, type IconName } from "../icon";
@@ -19,6 +20,8 @@ export interface TabBarItem {
   readonly key: string;
   readonly label: string;
   readonly icon: IconName;
+  /** The tab's address, which makes it a real link in a browser; `onSelect` still opens it. */
+  readonly href?: PageHref | undefined;
   /**
    * Shown but not open yet (Wedding until AMPM is appointed): quieter, with a lock.
    * Still pressable, so the app can open the page that explains it; screen readers hear "locked".
@@ -78,11 +81,11 @@ export function TabBarTab({ item, active, spoken, onSelect, testID }: TabBarTabP
   const select = () => onSelect(item.key);
   return (
     <Pressable
+      {...pagePress({ href: item.href, onPress: select })}
       accessibilityRole="tab"
       accessibilityLabel={spoken}
       aria-selected={active}
       {...spacePress(select)}
-      onPress={select}
       className={cn("group", tabBarItemStyles)}
       testID={testID}
     >

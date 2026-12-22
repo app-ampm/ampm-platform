@@ -2,31 +2,40 @@ import { Pressable } from "react-native";
 
 import { staffRoleNames } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
-import { Avatar, Button, cn, focusRingStyles, Row, Stack, Text } from "@ampm/ui";
+import {
+  Avatar,
+  Button,
+  cn,
+  focusRingStyles,
+  pagePress,
+  Row,
+  Stack,
+  Text,
+  type PageLink,
+} from "@ampm/ui";
 
 import { useSignOut } from "./sign-out";
 
 export interface StaffRailPersonProps {
   readonly me: MeResponse;
   readonly collapsed: boolean;
-  /** Opens the person's own account, from their picture in the folded menu. */
-  readonly onOpenAccount: () => void;
+  /** The person's own account, which their picture in the folded menu opens. */
+  readonly account: PageLink;
 }
 
 /** Folded: the person's picture, which opens their account, and the way out. */
-function FoldedPerson({ me, onOpenAccount }: Omit<StaffRailPersonProps, "collapsed">) {
+function FoldedPerson({ me, account }: Omit<StaffRailPersonProps, "collapsed">) {
   const signOut = useSignOut();
   const { name } = me.principal;
   return (
     <Stack gap={2} align="center">
       <Pressable
-        accessibilityRole="button"
+        {...pagePress(account)}
         accessibilityLabel={`Your account, ${name}`}
-        onPress={onOpenAccount}
         className={cn("rounded-full border border-transparent", focusRingStyles)}
         testID="staff-rail-account"
       >
-        {/* The button already says whose account it is. */}
+        {/* The link already says whose account it is. */}
         <Avatar
           name={name}
           size="lg"
@@ -41,10 +50,10 @@ function FoldedPerson({ me, onOpenAccount }: Omit<StaffRailPersonProps, "collaps
 }
 
 /** The signed-in person at the foot of the menu, with sign-out; folded, their picture and an icon. */
-export function StaffRailPerson({ me, collapsed, onOpenAccount }: StaffRailPersonProps) {
+export function StaffRailPerson({ me, collapsed, account }: StaffRailPersonProps) {
   const signOut = useSignOut();
   const { name } = me.principal;
-  if (collapsed) return <FoldedPerson me={me} onOpenAccount={onOpenAccount} />;
+  if (collapsed) return <FoldedPerson me={me} account={account} />;
   const roles = staffRoleNames(me)
     .map((role) => role.name)
     .join(", ");

@@ -6,6 +6,7 @@ import {
   Avatar,
   Badge,
   Icon,
+  pagePress,
   Row,
   Text,
   cn,
@@ -13,6 +14,7 @@ import {
   navRailItemStyles,
   tabBarLockedText,
   uiCopy,
+  type PageLink,
 } from "@ampm/ui";
 
 import { activeClientArea, CHAT_AREA, clientAreasFor, type ClientArea } from "./client-areas";
@@ -33,7 +35,7 @@ function spokenName(area: ClientArea, waiting: number): string {
 interface NavItemProps {
   readonly area: ClientArea;
   readonly active: boolean;
-  readonly onPress: () => void;
+  readonly link: PageLink;
   /** What waits for them there: a proposal to answer, notices they have not seen. */
   readonly waiting: number;
   /** The icon beside the name, where the window has room for it. */
@@ -41,16 +43,15 @@ interface NavItemProps {
 }
 
 /** One area: a pill, peacock while its screen shows; a locked one is muted and opens its page. */
-function NavItem({ area, active, onPress, waiting, hasIcon }: NavItemProps) {
+function NavItem({ area, active, link, waiting, hasIcon }: NavItemProps) {
   const isMuted = area.locked === true && !active;
   const tone = active ? "onHighlight" : isMuted ? "inherit" : "primary";
   return (
     <Pressable
-      accessibilityRole="link"
+      {...pagePress(link)}
       accessibilityLabel={spokenName(area, waiting)}
       accessibilityState={{ selected: active }}
       {...current(active)}
-      onPress={onPress}
       className={cn(navRailItemStyles({ active }), "min-h-12 gap-2 px-3 lg:px-5")}
       testID={`client-top-nav-${area.key}`}
     >
@@ -67,16 +68,15 @@ function NavItem({ area, active, onPress, waiting, hasIcon }: NavItemProps) {
 
 interface AccountLinkProps {
   readonly name: string;
-  readonly onPress: () => void;
+  readonly link: PageLink;
 }
 
 /** The person's avatar, opening their account; the More pill is the one marked current there. */
-function AccountLink({ name, onPress }: AccountLinkProps) {
+function AccountLink({ name, link }: AccountLinkProps) {
   return (
     <Pressable
-      accessibilityRole="link"
+      {...pagePress(link)}
       accessibilityLabel={`Account, ${name}`}
-      onPress={onPress}
       className={cn("rounded-full border border-transparent", focusRingStyles)}
       testID="client-top-nav-account"
     >
@@ -98,19 +98,18 @@ interface ChatLinkProps {
   readonly unread: number;
   /** "Chat with AMPM" beside the icon, where the window has room for the words. */
   readonly hasWords: boolean;
-  readonly onPress: () => void;
+  readonly link: PageLink;
 }
 
 /** Live chat, beside the areas (C8, D-222): its own night pill. */
-function ChatLink({ active, unread, hasWords, onPress }: ChatLinkProps) {
+function ChatLink({ active, unread, hasWords, link }: ChatLinkProps) {
   const tone = active ? "onHighlight" : "primary";
   return (
     <Pressable
-      accessibilityRole="link"
+      {...pagePress(link)}
       accessibilityLabel={spokenName(CHAT_AREA, unread)}
       accessibilityState={{ selected: active }}
       {...current(active)}
-      onPress={onPress}
       className={cn(
         navRailItemStyles({ active }),
         "min-h-12 min-w-12 justify-center gap-2 px-3 xl:px-5",
@@ -135,7 +134,7 @@ interface AreaPillsProps extends ClientTopNavProps {
 
 /** The person's areas on one night pill. */
 function AreaPills({ me, pathname, isOnChat }: AreaPillsProps) {
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   const { isDesktop } = useWindowClass();
   const waiting = useClientWaiting();
   const active = isOnChat ? undefined : activeClientArea(pathname)?.key;
@@ -151,7 +150,7 @@ function AreaPills({ me, pathname, isOnChat }: AreaPillsProps) {
           key={area.key}
           area={area}
           active={area.key === active}
-          onPress={() => open(area.href)}
+          link={link(area.href)}
           waiting={waiting[area.key] ?? 0}
           hasIcon={isDesktop}
         />
@@ -174,7 +173,7 @@ export interface ClientTopNavProps {
  */
 export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
   const insets = useSafeAreaInsets();
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   const { isDesktop, isRailExpanded } = useWindowClass();
   const isChatClient = useIsChatClient();
   const chatUnread = useClientChatUnread();
@@ -195,13 +194,11 @@ export function ClientTopNav({ me, pathname }: ClientTopNavProps) {
             active={isOnChat}
             unread={chatUnread}
             hasWords={isRailExpanded}
-            onPress={() => open(CHAT_AREA.href)}
+            link={link(CHAT_AREA.href)}
           />
         ) : null}
         {/* Below 1024 the five areas fill the bar, and More already opens the account. */}
-        {isDesktop && me ? (
-          <AccountLink name={me.principal.name} onPress={() => open("/account")} />
-        ) : null}
+        {isDesktop && me ? <AccountLink name={me.principal.name} link={link("/account")} /> : null}
         {isDesktop && !me ? <View className="h-12 w-12" /> : null}
       </View>
     </View>

@@ -1,5 +1,6 @@
 import { Pressable, View, type LayoutChangeEvent } from "react-native";
 
+import { pagePress, type PageHref } from "../link/page-press";
 import { Badge } from "../badge";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
@@ -15,6 +16,8 @@ export interface NavRailItem {
   /** Stable identity, handed back to `onSelect`. */
   readonly key: string;
   readonly label: string;
+  /** The area's address, which makes it a real link in a browser; `onSelect` still opens it. */
+  readonly href?: PageHref | undefined;
   /** The name under the icon while the rail is folded: one short word, as a phone's tab has it. */
   readonly shortLabel?: string | undefined;
   readonly icon: IconName;
@@ -32,6 +35,8 @@ export interface NavRailPage {
   /** Handed back to `onSelectPage`. */
   readonly key: string;
   readonly label: string;
+  /** The page's address, as an area's. */
+  readonly href?: PageHref | undefined;
 }
 
 export interface NavRailEntryProps {
@@ -125,7 +130,7 @@ function ExpandedContent({ item, active }: { item: NavRailItem; active: boolean 
 }
 
 /**
- * One area of the NavRail: a button read as its label plus any count, the current one marked for
+ * One area of the NavRail: a link, or a button without an address, read as its label plus any count, the current one marked for
  * screen readers (selected on iOS and Android; aria-current="page" on the web, where
  * react-native-web drops accessibilityState and navigation marks the current item that way). The
  * Badge and count inside are drawn for the eye; the spoken label carries them. Internal to the NavRail.
@@ -140,11 +145,10 @@ export function NavRailEntry({
 }: NavRailEntryProps) {
   return (
     <Pressable
-      accessibilityRole="button"
+      {...pagePress({ href: item.href, onPress: () => onSelect(item.key) })}
       accessibilityLabel={spoken}
       accessibilityState={{ selected: active }}
       {...(active ? { "aria-current": "page" as const } : {})}
-      onPress={() => onSelect(item.key)}
       className={navRailItemStyles({ active, collapsed })}
       testID={testID}
     >
@@ -175,11 +179,10 @@ export function NavRailPageLink({
 }: NavRailPageLinkProps) {
   return (
     <Pressable
-      accessibilityRole="button"
+      {...pagePress({ href: page.href, onPress: () => onSelect(page.key) })}
       accessibilityLabel={page.label}
       accessibilityState={{ selected: active }}
       {...(active ? { "aria-current": "page" as const } : {})}
-      onPress={() => onSelect(page.key)}
       onLayout={onLayout}
       className={navRailPageStyles}
       testID={testID}

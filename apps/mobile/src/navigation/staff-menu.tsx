@@ -43,6 +43,7 @@ function menuItems(
   areas: readonly StaffArea[],
   waiting: Readonly<Partial<Record<StaffAreaKey, number>>>,
   unread: number,
+  { me, collapsed }: Pick<StaffMenuProps, "me" | "collapsed">,
 ): NavRailItem[] {
   const firstOther = areas.find((area) => !WAITING_AREAS.has(area.key))?.key;
   return areas.map((area) => ({
@@ -50,10 +51,11 @@ function menuItems(
     label: area.label,
     shortLabel: shortName(area),
     icon: area.icon,
+    href: me ? areaHref(area, me, collapsed) : area.href,
     startsGroup: area.key === firstOther,
     badge: waiting[area.key],
     ...(area.key === "settings" && unread > 0 ? { count: unread } : {}),
-    pages: area.pages?.map((page) => ({ key: page.href, label: page.label })),
+    pages: area.pages?.map((page) => ({ key: page.href, label: page.label, href: page.href })),
   }));
 }
 
@@ -117,7 +119,7 @@ export function StaffMenu(props: StaffMenuProps) {
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left }}
     >
       <NavRail
-        items={menuItems(areas, waiting, unread)}
+        items={menuItems(areas, waiting, unread, props)}
         activeKey={activeStaffArea(pathname)?.key ?? ""}
         onSelect={moves.openArea}
         activePageKey={activeStaffPage(pathname)}
@@ -134,7 +136,7 @@ export function StaffMenu(props: StaffMenuProps) {
             <StaffRailPerson
               me={me}
               collapsed={collapsed}
-              onOpenAccount={() => moves.openPage("/account")}
+              account={{ href: "/account", onPress: () => moves.openPage("/account") }}
             />
           ) : null
         }

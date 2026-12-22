@@ -1,6 +1,7 @@
 import { Pressable, View, type KeyUpEvent, type LayoutChangeEvent } from "react-native";
 
 import { uiCopy } from "../../copy";
+import { pagePress } from "../link/page-press";
 import { spacePress } from "../../lib/space-press";
 import { Text } from "../text";
 import {
@@ -99,6 +100,7 @@ export function Segment({
   };
   return (
     <Pressable
+      {...pagePress({ href: disabled ? undefined : option.href, onPress: select })}
       accessibilityRole="tab"
       aria-selected={pill.selected}
       aria-disabled={disabled}
@@ -106,7 +108,6 @@ export function Segment({
       {...space}
       onKeyUp={onKeyUp}
       disabled={disabled}
-      onPress={select}
       onLayout={onLayout}
       className={segmentTargetStyles({ size, disabled, fullWidth })}
       testID={pill.testID}

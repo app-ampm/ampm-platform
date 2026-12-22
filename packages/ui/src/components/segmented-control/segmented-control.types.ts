@@ -1,5 +1,6 @@
 import type { ViewProps } from "react-native";
 
+import type { PageHref } from "../link/page-press";
 import type { SegmentedControlSize, SegmentedControlVariant } from "./segmented-control.styles";
 
 export interface SegmentedControlOption {
@@ -9,6 +10,8 @@ export interface SegmentedControlOption {
   /** A count after the label: "Waiting, 4". */
   readonly badge?: number | string | undefined;
   readonly disabled?: boolean | undefined;
+  /** Where the segment is a page of its own (`variant="nav"`): its address, a real link in a browser. */
+  readonly href?: PageHref | undefined;
 }
 
 export interface SegmentedControlProps extends Omit<ViewProps, "children"> {

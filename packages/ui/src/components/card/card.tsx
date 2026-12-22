@@ -7,6 +7,7 @@ import {
 import { Pressable, View, type ViewProps } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { pagePress, type PageHref } from "../link/page-press";
 import { cardFrameStyles, type CardPadding, type CardTone } from "./card.styles";
 
 export interface CardProps extends ViewProps {
@@ -20,20 +21,24 @@ export interface CardProps extends ViewProps {
   readonly tone?: CardTone | undefined;
   /** Makes the whole card a button; give `accessibilityLabel` when the content is not a sentence. */
   readonly onPress?: (() => void) | undefined;
+  /** The page a press opens: with it the card is a link, a real one in a browser. */
+  readonly href?: PageHref | undefined;
   readonly className?: string;
 }
 
 /**
  * Festival Night's card: a solid colour that carries its own text colours. With `onPress` it becomes a
- * button with a hover tint on the web, a wash while pressed and the 3px focus ring.
+ * button with a hover tint on the web, a wash while pressed and the 3px focus ring; with `href` too, a
+ * link, for a card that opens a page.
  *
  *   <Card><Text variant="heading">Raj Niwas Palace</Text></Card>
  *   <Card tone="paper" padding="lg">…</Card>
  *   <Card tone="flat" onPress={open} accessibilityLabel="Open Bagh Mahal Retreat">…</Card>
+ *   <Card href="/leads" onPress={() => router.push("/leads")}>…</Card>
  */
 export const Card: ForwardRefExoticComponent<CardProps & RefAttributes<ComponentRef<typeof View>>> =
   forwardRef<ComponentRef<typeof View>, CardProps>(function Card(
-    { padding = "md", tone = "night", onPress, className, children, ...rest },
+    { padding = "md", tone = "night", onPress, href, className, children, ...rest },
     ref,
   ) {
     const classes = cn(cardFrameStyles({ tone, padding, pressable: Boolean(onPress) }), className);
@@ -45,13 +50,7 @@ export const Card: ForwardRefExoticComponent<CardProps & RefAttributes<Component
       );
     }
     return (
-      <Pressable
-        ref={ref}
-        accessibilityRole="button"
-        onPress={onPress}
-        className={classes}
-        {...rest}
-      >
+      <Pressable ref={ref} {...pagePress({ href, onPress })} className={classes} {...rest}>
         {({ pressed }) => (
           <>
             {/* Absolute: the pressed wash lies behind the content and covers the padding too. */}

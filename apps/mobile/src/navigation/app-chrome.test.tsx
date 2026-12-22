@@ -111,13 +111,13 @@ describe("AppChrome for staff", () => {
     await renderChrome("/leads/018f0000-0000-7000-8000-0000000000a1", SALES);
     expect(screen.getByTestId("staff-rail")).toBeOnTheScreen();
     expect(screen.getByText("AMPM")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Leads and clients" })).toBeSelected();
+    expect(screen.getByRole("link", { name: "Leads and clients" })).toBeSelected();
     // Sales holds no incidents key, so the Tasks area (the field notes) stays out of its rail.
     expect(screen.queryByRole("button", { name: "Tasks and operations" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Enquiries" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Enquiries" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
     // The open area's pages are under it.
-    await fireEvent.press(screen.getByRole("button", { name: "Client accounts" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Client accounts" }));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/leads/accounts");
     // The menu lies over the screens' left edge: they keep clear of it (44 + 268) and the top.
     expect(screen.getByText("insets 24 312")).toBeOnTheScreen();
@@ -136,12 +136,12 @@ describe("AppChrome for staff", () => {
     await renderChrome("/enquiries", SALES);
     expect(screen.getByText("A")).toBeOnTheScreen();
     expect(screen.queryByText("Sameer Sales")).toBeNull();
-    expect(screen.getByRole("button", { name: "Enquiries" })).toBeSelected();
+    expect(screen.getByRole("link", { name: "Enquiries" })).toBeSelected();
     expect(screen.getByText("Clients")).toBeOnTheScreen();
     expect(screen.getByText("Settings")).toBeOnTheScreen();
     // Folded, the rail is 80 wide.
     expect(screen.getByText("insets 24 124")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Your account, Sameer Sales" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Your account, Sameer Sales" }));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/account");
   });
 
@@ -152,7 +152,7 @@ describe("AppChrome for staff", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Open the menu" }));
     const menu = within(screen.getByTestId("staff-menu"));
     // Every page of the open area is there; the page it lies over keeps its place.
-    await fireEvent.press(menu.getByRole("button", { name: "History" }));
+    await fireEvent.press(menu.getByRole("link", { name: "History" }));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/admin/audit");
     expect(screen.queryByTestId("staff-menu")).toBeNull();
     expect(screen.getByText("insets 24 124")).toBeOnTheScreen();
@@ -163,10 +163,10 @@ describe("AppChrome for staff", () => {
     await renderChrome("/home", ADMIN);
     await fireEvent.press(screen.getByRole("button", { name: "Open the menu" }));
     const menu = () => within(screen.getByTestId("staff-menu"));
-    await fireEvent.press(menu().getByRole("button", { name: "Hotels" }));
+    await fireEvent.press(menu().getByRole("link", { name: "Hotels" }));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/hotels-admin");
     expect(screen.getByTestId("staff-menu")).toBeOnTheScreen();
-    await fireEvent.press(menu().getByRole("button", { name: "Inbox" }));
+    await fireEvent.press(menu().getByRole("link", { name: "Inbox" }));
     expect(mockDismissTo).toHaveBeenLastCalledWith("/chat");
     expect(screen.queryByTestId("staff-menu")).toBeNull();
   });
@@ -177,7 +177,7 @@ describe("AppChrome for staff", () => {
   ])("opens Settings from the folded menu on %s", async (_case, person, href) => {
     mockWindow = FOLDED;
     await renderChrome("/home", person);
-    await fireEvent.press(screen.getByRole("button", { name: "Settings" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Settings" }));
     expect(mockDismissTo).toHaveBeenCalledWith(href);
   });
 
@@ -185,7 +185,7 @@ describe("AppChrome for staff", () => {
     mockPathname = "/leads";
     await renderWithApi(chrome(), pendingFetch);
     expect(screen.getByTestId("staff-rail")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Leads and clients" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Leads and clients" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
     expect(screen.getByText("insets 24 312")).toBeOnTheScreen();
   });

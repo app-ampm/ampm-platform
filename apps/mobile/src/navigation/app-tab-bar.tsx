@@ -40,6 +40,7 @@ function StaffTabBar({ me, pathname }: PersonTabBarProps) {
         key: area.key,
         label: area.tabLabel,
         icon: area.key === "settings" ? "menu" : area.icon,
+        href: area.href,
         badge: area.key === "settings" ? unread : waiting[area.key],
       }))}
       activeKey={isTab || active === "" ? active : "settings"}
@@ -62,10 +63,11 @@ function ClientTabBar({ me, pathname }: PersonTabBarProps) {
   const areas = clientAreasFor(me);
   return (
     <TabBar
-      items={areas.map(({ key, label, icon, locked }) => ({
+      items={areas.map(({ key, label, icon, href, locked }) => ({
         key,
         label,
         icon,
+        href,
         locked,
         badge: waiting[key],
       }))}
@@ -79,7 +81,9 @@ function ClientTabBar({ me, pathname }: PersonTabBarProps) {
   );
 }
 
-const FALLBACK_TABS: readonly TabBarItem[] = [{ key: "more", label: "More", icon: "menu" }];
+const FALLBACK_TABS: readonly TabBarItem[] = [
+  { key: "more", label: "More", icon: "menu", href: "/account" },
+];
 
 /**
  * When `/me` cannot be read (it failed, or there is no session to ask it with), the person's areas

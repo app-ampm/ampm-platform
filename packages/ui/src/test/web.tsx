@@ -83,4 +83,16 @@ export async function pressKey(target: Element, key: string): Promise<KeyboardEv
   return down;
 }
 
+/**
+ * A press of the main mouse button, with a key held if given: ⌘ or Ctrl opens a link in a new tab.
+ * Returns the click event: its `defaultPrevented` says whether the browser was kept from following it.
+ */
+export async function clickOn(target: Element, keys: MouseEventInit = {}): Promise<MouseEvent> {
+  const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...keys });
+  await act(async () => {
+    target.dispatchEvent(click);
+  });
+  return click;
+}
+
 export { act };

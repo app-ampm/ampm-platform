@@ -11,6 +11,7 @@ import { Linking, Pressable, type PressableProps } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { cn } from "../../lib/cn";
+import { pagePress } from "./page-press";
 import { Text, type TextVariant } from "../text";
 import {
   linkDefaultTone,
@@ -94,7 +95,7 @@ function LinkTarget({ href, external, targetRef, onPress, pressable, children }:
       void Linking.openURL(String(href));
     };
     return (
-      <Pressable {...shared} onPress={open}>
+      <Pressable {...shared} {...pagePress({ href, onPress: open })}>
         {children}
       </Pressable>
     );
