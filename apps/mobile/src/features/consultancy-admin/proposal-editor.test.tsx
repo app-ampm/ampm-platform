@@ -5,6 +5,12 @@ import { ok, proposalFixture, renderWithApi } from "./commercial.fixtures";
 import { detailFixture } from "./consultancy-admin.test-utils";
 import { ProposalEditor } from "./proposal-editor";
 
+// Leaving is tested with the real router (proposal-editor-leaving.test.tsx).
+jest.mock("expo-router", () => ({
+  useRouter: () => ({}),
+  usePreventRemove: () => () => undefined,
+}));
+
 const CREATE = "POST /consultancy-admin/proposals";
 
 /** The page for a new proposal, on a phone (jest-expo's window). */

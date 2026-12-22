@@ -6,6 +6,7 @@ import type { HotelEnquiryStaffDetailView, HotelProposalInternalView } from "@am
 import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { isLiveProposal, ROLE_WITHOUT_GRANT } from "./consultancy-admin.format";
 import { ProposalEditor } from "./proposal-editor";
@@ -16,12 +17,6 @@ export interface ProposalEditorScreenProps {
   readonly enquiryId: string;
   /** The draft to change; none to write a new proposal. */
   readonly proposalId: string | undefined;
-}
-
-/** Back to the enquiry: the page this one was opened from, or its address when it was opened by a link. */
-function useLeave(enquiryId: string): () => void {
-  const router = useRouter();
-  return () => (router.canGoBack() ? router.back() : router.replace(enquiryHref(enquiryId, null)));
 }
 
 /** The page's frame while there is no proposal on it to write. */
@@ -61,7 +56,7 @@ export function ProposalEditorScreen({ enquiryId, proposalId }: ProposalEditorSc
   const enquiry = useStaffEnquiry(enquiryId);
   const proposals = useStaffProposals(enquiryId);
   const goToSignIn = useGoToSignIn();
-  const leave = useLeave(enquiryId);
+  const leave = useBackTo(enquiryHref(enquiryId, null));
   const failed = [enquiry, proposals].find((query) => query.isError);
   if (failed)
     return (

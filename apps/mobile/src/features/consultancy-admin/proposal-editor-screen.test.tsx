@@ -30,7 +30,11 @@ const mockRouter = {
   setParams: jest.fn(),
   canGoBack: jest.fn(() => true),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  // Leaving is tested with the real router (proposal-editor-leaving.test.tsx).
+  usePreventRemove: () => () => undefined,
+}));
 
 const PROPOSALS = "GET /consultancy-admin/proposals";
 const CREATE = "POST /consultancy-admin/proposals";
@@ -218,32 +222,6 @@ describe("ProposalEditorScreen: a saved draft", () => {
     expect(writes(sent).map(({ path }) => path)).toEqual([
       `/consultancy-admin/proposals/${PROPOSAL_ID}/share`,
     ]);
-  });
-});
-
-describe("ProposalEditorScreen: leaving", () => {
-  it("goes straight back while nothing is unsaved, to the enquiry's address after a link", async () => {
-    await renderEditor(() => []);
-    await screen.findByTestId("proposal-client-total");
-    await fireEvent.press(screen.getByLabelText("Back to the enquiry"));
-    expect(mockRouter.back).toHaveBeenCalledTimes(1);
-    mockRouter.canGoBack.mockReturnValue(false);
-    await fireEvent.press(screen.getByLabelText("Back to the enquiry"));
-    expect(mockRouter.replace).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`);
-  });
-
-  it("asks before what is written is lost", async () => {
-    await renderEditor(() => []);
-    await screen.findByTestId("proposal-client-total");
-    await type("proposal-client-total", "1850000");
-    await fireEvent.press(screen.getByLabelText("Back to the enquiry"));
-    expect(screen.getByText("Leave without saving?")).toBeOnTheScreen();
-    expect(mockRouter.back).not.toHaveBeenCalled();
-    await press("Keep writing");
-    expect(screen.getByTestId("proposal-client-total")).toHaveDisplayValue("1850000");
-    await fireEvent.press(screen.getByLabelText("Back to the enquiry"));
-    await press("Leave it");
-    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 });
 
