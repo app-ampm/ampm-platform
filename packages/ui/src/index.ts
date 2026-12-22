@@ -13,6 +13,7 @@ export {
   focusRingStyles,
   groupFocusRingStyles,
   internalPanelStyles,
+  pressableRowStyles,
 } from "./lib/surface-styles";
 export { isHiddenFromVoiceOver } from "./lib/accessibility-hidden";
 export type { VoiceOverHiding } from "./lib/accessibility-hidden";

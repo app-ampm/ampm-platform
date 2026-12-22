@@ -87,9 +87,10 @@ describe("DestinationsScreen: the list", () => {
       <DestinationsScreen />,
       destinationsFetch([destinationListItemFixture({ region: "Mewar", hotelCount: 12 })]),
     );
+    // It opens the editor, and answers the pointer.
     expect(
       await screen.findByLabelText("Edit Udaipur, Mewar, Rajasthan, India, active, 12 hotels"),
-    ).toBeOnTheScreen();
+    ).toHaveProp("className", expect.stringContaining("web:hover:bg-primary/5"));
     expect(screen.getByText("Mewar, Rajasthan, India")).toBeOnTheScreen();
     expect(screen.getByText("12 hotels")).toBeOnTheScreen();
     expect(screen.getByText("On the website")).toBeOnTheScreen();

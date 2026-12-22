@@ -11,6 +11,7 @@ import {
   Text,
   type PageLink,
   pagePress,
+  pressableRowStyles,
 } from "@ampm/ui";
 
 import { ContactButtons } from "@/components/contact-buttons";
@@ -65,7 +66,7 @@ export function LeadPhoneCard({ lead, now, isFirst, hasButtons = true, link }: L
       <Pressable
         accessibilityLabel={leadCardLabel(lead, now)}
         {...pagePress(link)}
-        className={cn("flex-row items-center gap-3 rounded active:opacity-80", focusRingStyles)}
+        className={cn("flex-row items-center gap-3 rounded", pressableRowStyles, focusRingStyles)}
         testID={`lead-row-${lead.id}`}
       >
         <Summary lead={lead} now={now} isFirst={isFirst} />

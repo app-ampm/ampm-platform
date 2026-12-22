@@ -128,7 +128,11 @@ describe("SavedHotelsScreen (CP-06)", () => {
     expect(await screen.findByText("1+ hotels")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("saved-load-more"));
     expect(await screen.findByRole("link", { name: /^Amber Haveli in/ })).toBeOnTheScreen();
-    expect(screen.getByRole("link", { name: CARD_NAME })).toBeOnTheScreen();
+    // It answers the pointer.
+    expect(screen.getByRole("link", { name: CARD_NAME })).toHaveProp(
+      "className",
+      expect.stringContaining("web:hover:bg-primary/5"),
+    );
   });
 
   it("goes back to where the client came from", async () => {

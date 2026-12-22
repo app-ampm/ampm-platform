@@ -31,7 +31,10 @@ function PlanLeft() {
     <Pressable
       accessibilityHint="Opens your plan and payments"
       {...pagePress(link("/portal/plan"))}
-      className={cn("min-h-touch justify-center rounded active:opacity-80", focusRingStyles)}
+      className={cn(
+        "min-h-touch justify-center rounded active:opacity-70 web:hover:opacity-80",
+        focusRingStyles,
+      )}
       testID="manage-plan-link"
     >
       <Text weight="semibold" tone="muted" className="web:hover:underline">

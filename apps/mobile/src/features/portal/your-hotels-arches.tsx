@@ -1,6 +1,16 @@
 import { Pressable, ScrollView } from "react-native";
 
-import { Link, Row, Stack, StatusChip, Text, cn, focusRingStyles, pagePress } from "@ampm/ui";
+import {
+  Link,
+  Row,
+  Stack,
+  StatusChip,
+  Text,
+  cn,
+  focusRingStyles,
+  pagePress,
+  pressableRowStyles,
+} from "@ampm/ui";
 
 import { compareHref } from "@/navigation/discovery-tabs";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -20,10 +30,7 @@ function HotelInArch({ entry, status }: YourHotel) {
     <Pressable
       accessibilityLabel={`${hotel.name}, ${status.chip.label}`}
       {...pagePress(link({ pathname: "/hotels/[id]", params: { id: hotel.id } }))}
-      className={cn(
-        "w-30 items-center gap-2 rounded active:opacity-80 web:cursor-pointer",
-        focusRingStyles,
-      )}
+      className={cn("w-30 items-center gap-2 rounded", pressableRowStyles, focusRingStyles)}
       testID={`your-hotel-${hotel.id}`}
     >
       <HotelArch hotel={hotel} edge="gold" {...ARCH} />

@@ -29,6 +29,8 @@ const railRoom = (collapsed: boolean) => (collapsed ? spacingPx["20"] : remPx(si
 /** The top navigation's room before it is measured: 20 above and below a pill of 48 with 5 round it. */
 const TOP_NAV_ROOM = 2 * spacingPx["5"] + 2 * spacingPx["1.25"] + spacingPx["12"];
 
+const NAV_TEST_ID = "app-chrome-nav";
+
 const FRAME: Record<Audience, ScreenFrame> = { staff: "rail", client: "topNav" };
 
 interface ScreenInsetsProps {
@@ -115,22 +117,31 @@ export function AppChrome({ children }: { readonly children: ReactNode }) {
     <View className="flex-1 bg-surface">
       {hasSession ? <ClientChatPresence pathname={pathname} /> : null}
       {hasSession ? <OwnSideGuard pathname={pathname} /> : null}
+      {/* Before the screens, so the Tab key and a screen reader meet the menu first, and over them by its
+          layer. Each `null` keeps the stack's own place in the tree, and its screens their state. */}
+      {audience === "staff" ? (
+        <View
+          className="absolute bottom-0 left-0 top-0 z-raised"
+          onLayout={nav.onLayout}
+          testID={NAV_TEST_ID}
+        >
+          <StaffRail me={me} pathname={pathname} collapsed={!isRailExpanded} />
+        </View>
+      ) : null}
+      {audience === "client" ? (
+        <View
+          className="absolute left-0 right-0 top-0 z-raised"
+          onLayout={nav.onLayout}
+          testID={NAV_TEST_ID}
+        >
+          <ClientTopNav me={me} pathname={pathname} />
+        </View>
+      ) : null}
       <ScreenFrameProvider frame={audience ? FRAME[audience] : "none"}>
         <ScreenInsets audience={audience} navRoom={nav.room}>
           {children}
         </ScreenInsets>
       </ScreenFrameProvider>
-      {/* Absolute: the menu and the bar stay put over the stack, which keeps its place in the tree. */}
-      {audience === "staff" ? (
-        <View className="absolute bottom-0 left-0 top-0" onLayout={nav.onLayout}>
-          <StaffRail me={me} pathname={pathname} collapsed={!isRailExpanded} />
-        </View>
-      ) : null}
-      {audience === "client" ? (
-        <View className="absolute left-0 right-0 top-0" onLayout={nav.onLayout}>
-          <ClientTopNav me={me} pathname={pathname} />
-        </View>
-      ) : null}
     </View>
   );
 }

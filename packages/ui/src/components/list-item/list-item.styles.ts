@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 import { variants, type VariantProps } from "../../lib/variants";
-import { flatTintStyles, focusRingStyles } from "../../lib/surface-styles";
+import { flatTintStyles, focusRingStyles, pressableRowStyles } from "../../lib/surface-styles";
 
 const PRESSABLE = cn(
   "min-h-touch web:cursor-pointer web:transition-colors web:duration-base web:motion-reduce:transition-none",
@@ -29,7 +29,7 @@ export const listItemStyles = variants("flex flex-row items-center gap-3", {
   },
   compoundVariants: [
     { tone: "flat", pressable: true, class: "active:opacity-80 web:hover:bg-surface-inset/80" },
-    { tone: "plain", pressable: true, class: "active:bg-primary/8 web:hover:bg-primary/5" },
+    { tone: "plain", pressable: true, class: pressableRowStyles },
     {
       tone: "night",
       pressable: true,

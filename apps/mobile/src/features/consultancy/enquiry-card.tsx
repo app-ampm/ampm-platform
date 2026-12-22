@@ -78,9 +78,13 @@ function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: stri
     <View>
       <Pressable
         {...pagePress(link(`/portal/requests/${enquiry.id}`))}
-        className={cn("self-start rounded-sm", focusRingStyles)}
+        className={cn("group self-start rounded-sm", focusRingStyles)}
       >
-        <Text variant="heading" accessibilityRole="header" className="text-3xl">
+        <Text
+          variant="heading"
+          accessibilityRole="header"
+          className="text-3xl web:group-hover:text-accent"
+        >
           {name}
         </Text>
       </Pressable>

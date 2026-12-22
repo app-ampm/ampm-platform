@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable } from "react-native";
 
 import { formatShortDay, type SavedHotelView } from "@ampm/core";
-import { Card, cn, Stack, Text, type PageLink, pagePress } from "@ampm/ui";
+import { Card, cn, Stack, Text, type PageLink, pagePress, pressableRowStyles } from "@ampm/ui";
 import { focusRingStyles } from "@ampm/ui/styles";
 
 import { HotelCardBody } from "./hotel-card-body";
@@ -44,7 +44,8 @@ export function SavedHotelCard({
         accessibilityLabel={savedHotelLabel(item)}
         {...pagePress(link)}
         className={cn(
-          "grow overflow-hidden rounded-xl web:cursor-pointer md:flex-row md:gap-4 md:rounded",
+          "grow overflow-hidden rounded-xl md:flex-row md:gap-4 md:rounded",
+          pressableRowStyles,
           focusRingStyles,
         )}
       >

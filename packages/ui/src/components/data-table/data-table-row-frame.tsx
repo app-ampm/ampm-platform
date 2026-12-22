@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { groupFocusRingInsideStyles, pressableRowStyles } from "../../lib/surface-styles";
 import { pagePress, type PressTarget } from "../link/page-press";
 
 /** Screen readers hear the open row as selected natively, and as the current one on the web. */
@@ -25,7 +26,7 @@ export interface DataTableRowFrameProps {
  * One row of a DataTable, as a table line or a phone's stacked block: the divider under it, and, for
  * the open row, a deeper fill plus a bar at its start (a shape as well as a colour, never colour
  * alone; absolute, so it takes no cell's width). A row that opens something is one pressable named by
- * its label. Internal to the DataTable.
+ * its label, changing as the pointer passes over it. Internal to the DataTable.
  */
 export function DataTableRowFrame({
   children,
@@ -37,7 +38,12 @@ export function DataTableRowFrame({
 }: DataTableRowFrameProps) {
   const body = (
     <View
-      className={cn(className, !last && "border-b border-subtle", selected && "bg-surface-inset")}
+      className={cn(
+        className,
+        !last && "border-b border-subtle",
+        selected && "bg-surface-inset",
+        press && groupFocusRingInsideStyles,
+      )}
     >
       {selected ? (
         <View
@@ -53,6 +59,7 @@ export function DataTableRowFrame({
     <Pressable
       {...pagePress(press)}
       accessibilityLabel={label}
+      className={cn("group web:outline-none", pressableRowStyles)}
       {...(selected ? SELECTED_ROW_A11Y : {})}
     >
       {body}

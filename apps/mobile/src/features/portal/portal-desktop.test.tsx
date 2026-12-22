@@ -199,7 +199,10 @@ describe("The client's home at a desk (Portal-Start)", () => {
       pathname: "/hotels/destinations/[id]",
       params: { id: UDAIPUR.id, name: "Udaipur" },
     });
-    expect(screen.getByTestId("manage-plan-link")).toBeOnTheScreen();
+    expect(screen.getByTestId("manage-plan-link")).toHaveProp(
+      "className",
+      expect.stringContaining("web:hover:opacity-80"),
+    );
   });
 
   it("keeps the phone's order: the search card, the plan's days, then the arches", async () => {

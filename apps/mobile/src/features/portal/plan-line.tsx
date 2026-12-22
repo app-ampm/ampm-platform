@@ -40,7 +40,7 @@ export function PlanLine() {
     <Pressable
       accessibilityHint="Opens your plan and payments"
       {...pagePress(link("/portal/plan"))}
-      className="min-h-touch justify-center gap-2 active:opacity-80 web:cursor-pointer"
+      className="min-h-touch justify-center gap-2 active:opacity-70 web:cursor-pointer web:hover:opacity-80"
       testID="manage-plan-link"
     >
       <View className="flex-row flex-wrap items-center justify-between gap-x-2">
