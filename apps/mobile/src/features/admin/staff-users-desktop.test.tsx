@@ -137,7 +137,7 @@ describe("StaffUsersScreen across breakpoints", () => {
     mockWindow.width = 390;
     await renderDirectory();
     await fireEvent.press(await screen.findByTestId("invite-staff-open"));
-    await fireEvent.changeText(screen.getByPlaceholderText("Eva Menon"), "Noor Khan");
+    await fireEvent.changeText(screen.getByPlaceholderText("e.g. Eva Menon"), "Noor Khan");
     await resizeTo(1440);
     expect(screen.getByTestId("staff-users-table")).toBeOnTheScreen();
     expect(screen.getByDisplayValue("Noor Khan")).toBeOnTheScreen();

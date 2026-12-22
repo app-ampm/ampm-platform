@@ -52,10 +52,11 @@ jest.mock("@/lib/session", () => ({
   setAccessToken: (token: string | null) => mockSetAccessToken(token),
 }));
 
-const MOBILE = "98765 43210";
+/** The grey example in the empty box. */
+const HINT = "e.g. 98765 43210";
 
 async function typeMobile(value: string) {
-  await fireEvent.changeText(screen.getByPlaceholderText(MOBILE), value);
+  await fireEvent.changeText(screen.getByPlaceholderText(HINT), value);
 }
 
 describe("the demo's client sign-in", () => {
@@ -115,9 +116,9 @@ describe("the demo's client sign-in", () => {
     await renderWithProviders(<SignInScreen />);
     await fireEvent.press(screen.getByRole("tab", { name: "Sign up" }));
     // The name field comes before the mobile (queries return the tree's order).
-    const [name, mobile] = screen.getAllByPlaceholderText(/^(e\.g\. Aditi Sharma|98765 43210)$/);
+    const [name, mobile] = screen.getAllByPlaceholderText(/^e\.g\. (Aditi Sharma|98765 43210)$/);
     expect(name?.props.placeholder).toBe("e.g. Aditi Sharma");
-    expect(mobile?.props.placeholder).toBe(MOBILE);
+    expect(mobile?.props.placeholder).toBe(HINT);
     expect(screen.getByRole("button", { name: "Sign up" })).toBeDisabled();
 
     await fireEvent.changeText(screen.getByPlaceholderText("e.g. Aditi Sharma"), " Aditi Sharma ");
@@ -143,7 +144,7 @@ describe("the demo's client sign-in", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Sign up instead" }));
     expect(screen.getByRole("tab", { name: "Sign up", selected: true })).toBeOnTheScreen();
-    expect(screen.getByPlaceholderText(MOBILE).props.value).toBe("9000000999");
+    expect(screen.getByPlaceholderText(HINT).props.value).toBe("9000000999");
     expect(mockRequest.reset).toHaveBeenCalled();
   });
 
@@ -173,6 +174,6 @@ describe("the demo's client sign-in", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Change the number" }));
     expect(screen.queryByText("123456")).toBeNull();
-    expect(screen.getByPlaceholderText(MOBILE).props.value).toBe("9876543210");
+    expect(screen.getByPlaceholderText(HINT).props.value).toBe("9876543210");
   });
 });

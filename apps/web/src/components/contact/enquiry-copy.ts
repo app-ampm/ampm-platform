@@ -11,7 +11,7 @@ export const ENQUIRY_COPY = {
   phonePrefix: "+91",
   email: "Email",
   optional: "optional",
-  emailPlaceholder: "name@email.com",
+  emailPlaceholder: "e.g. name@email.com",
   contactHelp: "Mobile or email is enough; you don’t need both.",
   contact: "How should we reach you?",
   reachOptions: { whatsapp: "WhatsApp", phone: "Call", email: "Email", any: "Any" },

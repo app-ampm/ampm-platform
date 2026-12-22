@@ -101,7 +101,7 @@ function OtherEmail(props: DevAccountsProps) {
         label="Work email"
         value={props.email}
         onChangeText={props.setEmail}
-        placeholder="name@example.com"
+        placeholder="e.g. name@example.com"
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"

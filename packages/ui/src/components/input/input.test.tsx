@@ -168,7 +168,7 @@ describe("Input", () => {
   });
 
   it("colours the placeholder and the cursor by class, for the field's own cream", async () => {
-    await renderWithProviders(<Input label="Email" placeholder="you@example.com" />);
+    await renderWithProviders(<Input label="Email" placeholder="e.g. you@example.com" />);
     expect(classes(screen.getByLabelText("Email").props.className)).toEqual(
       expect.arrayContaining(["placeholder:text-field-muted", "caret-field-ink"]),
     );

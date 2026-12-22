@@ -28,7 +28,7 @@ function RequestForm({ forgot, email, setEmail }: RequestFormProps) {
         size="lg"
         value={email}
         onChangeText={setEmail}
-        placeholder="name@ampmverse.com"
+        placeholder="e.g. name@ampmverse.com"
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"

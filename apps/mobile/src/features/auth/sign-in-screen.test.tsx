@@ -180,7 +180,7 @@ describe("SignInScreen", () => {
     expect(screen.queryByText("Work email")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Use another seeded email" }));
     await fireEvent.changeText(
-      screen.getByPlaceholderText("name@example.com"),
+      screen.getByPlaceholderText("e.g. name@example.com"),
       " hotel@example.com ",
     );
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
@@ -193,7 +193,7 @@ describe("SignInScreen", () => {
   it("keeps the code step when a tablet turns past 1024", async () => {
     mockWindow.width = 820;
     await renderWithProviders(<SignInScreen />);
-    await fireEvent.changeText(screen.getByPlaceholderText("98765 43210"), "+911234567003");
+    await fireEvent.changeText(screen.getByPlaceholderText("e.g. 98765 43210"), "+911234567003");
     await fireEvent.press(screen.getByRole("button", { name: "Get a code" }));
     await fireEvent.changeText(screen.getByLabelText("Verification code"), "123");
 
@@ -217,12 +217,14 @@ describe("SignInScreen", () => {
     await renderWithProviders(<SignInScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Use another seeded email" }));
     await fireEvent.changeText(
-      screen.getByPlaceholderText("name@example.com"),
+      screen.getByPlaceholderText("e.g. name@example.com"),
       "hotel@example.com",
     );
     for (const width of [900, 390, 1440]) {
       await resizeTo(width);
-      expect(screen.getByPlaceholderText("name@example.com").props.value).toBe("hotel@example.com");
+      expect(screen.getByPlaceholderText("e.g. name@example.com").props.value).toBe(
+        "hotel@example.com",
+      );
     }
   });
 });

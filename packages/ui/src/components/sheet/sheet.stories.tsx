@@ -27,8 +27,8 @@ function SheetDemo({ size }: { size: "auto" | "half" | "full" }) {
       >
         <Stack gap={3}>
           <Text>The hotel team checks with the property and records the answer here.</Text>
-          <Input label="Dates" placeholder="14 to 16 February 2027" />
-          <Input label="Rooms" placeholder="40" keyboardType="number-pad" />
+          <Input label="Dates" placeholder="e.g. 14 to 16 February 2027" />
+          <Input label="Rooms" placeholder="e.g. 40" keyboardType="number-pad" />
         </Stack>
       </Sheet>
     </>

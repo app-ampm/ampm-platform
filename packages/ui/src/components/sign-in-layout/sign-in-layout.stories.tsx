@@ -34,7 +34,7 @@ function MobileForm() {
         prefix="+91"
         value=""
         onChangeText={noop}
-        placeholder="98765 43210"
+        placeholder="e.g. 98765 43210"
       />
       <Button fullWidth size="lg" onPress={noop}>
         Text me a code

@@ -143,7 +143,7 @@ export function ReferenceFields({ draft, patch, errors }: FieldsProps) {
         keyboardType="url"
         autoCapitalize="none"
         autoCorrect={false}
-        placeholder="https://www.hotel.example"
+        placeholder="e.g. https://www.hotel.example"
         testID="request-official-website"
       />
       <Input
@@ -152,7 +152,7 @@ export function ReferenceFields({ draft, patch, errors }: FieldsProps) {
         onChangeText={(switchboardPhone) => patch({ switchboardPhone })}
         errorText={errors.switchboardPhone}
         keyboardType="phone-pad"
-        placeholder="+91 141 234 5678"
+        placeholder="e.g. +91 141 234 5678"
         testID="request-switchboard"
       />
       <Input

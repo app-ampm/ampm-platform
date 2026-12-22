@@ -20,7 +20,7 @@ function EmailField({ draft, onChange, errors, emailHelp, testIDPrefix }: StaffF
       required
       value={draft.email}
       onChangeText={(email) => onChange({ email })}
-      placeholder="eva@example.com"
+      placeholder="e.g. eva@example.com"
       helpText={emailHelp}
       errorText={errors.email}
       keyboardType="email-address"
@@ -45,7 +45,7 @@ export function StaffFields(props: StaffFieldsProps) {
         required
         value={draft.name}
         onChangeText={(name) => onChange({ name })}
-        placeholder="Eva Menon"
+        placeholder="e.g. Eva Menon"
         errorText={errors.name}
         autoCapitalize="words"
         testID={`${testIDPrefix}-name`}
@@ -55,7 +55,7 @@ export function StaffFields(props: StaffFieldsProps) {
         label="Phone"
         value={draft.phone}
         onChangeText={(phone) => onChange({ phone })}
-        placeholder="+91 98000 00000"
+        placeholder="e.g. +91 98000 00000"
         keyboardType="phone-pad"
         helpText="Optional"
         testID={`${testIDPrefix}-phone`}
