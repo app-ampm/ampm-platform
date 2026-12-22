@@ -65,7 +65,8 @@ function Day({ day, isChosen, isToday, isDisabled, onPress }: DayProps) {
         className={cn(
           "size-10 items-center justify-center rounded-full border-1.5 border-transparent",
           isToday && "border-field-edge",
-          isChosen && "on-peacock bg-surface",
+          // A calendar is on paper already. Named here too, or NativeWind makes the round again.
+          isChosen ? "on-peacock bg-surface" : "on-paper",
         )}
       >
         <Text
