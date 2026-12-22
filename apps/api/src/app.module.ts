@@ -7,7 +7,6 @@ import { StorageModule } from "./storage/storage.module.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { AdminModule } from "./modules/admin/admin.module.js";
 import { AuditLogModule } from "./modules/admin/audit-log/audit-log.module.js";
-import { ClientLoginsModule } from "./modules/admin/client-logins/client-logins.module.js";
 import { ConfigModule } from "./modules/admin/config/config.module.js";
 import { DiskCheckModule } from "./modules/admin/disk-check/disk-check.module.js";
 import { NotificationModule } from "./modules/admin/notification/notification.module.js";
@@ -57,7 +56,6 @@ import { PolicyModule } from "./policy/policy.module.js";
     PartitionsModule,
     DiskCheckModule,
     StaffUsersModule,
-    ClientLoginsModule,
     CrmModule,
     SubscriptionsModule,
     ServiceAgreementsModule,

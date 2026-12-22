@@ -54,6 +54,14 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   },
   "enquiry.submitted": { name: "New hotel enquiry", when: "When a client sends an enquiry" },
   "enquiry.assigned": { name: "Enquiry given to you", when: "When an enquiry is given to someone" },
+  "wedding.team_joined": {
+    name: "Joined a wedding’s team",
+    when: "When someone is put on a wedding’s team",
+  },
+  "wedding.family_joined": {
+    name: "Wedding open to the family",
+    when: "When a client who signs in already is put on their wedding",
+  },
   "wedding.lead_given": {
     name: "Wedding given to you",
     when: "When someone is given a wedding to run",

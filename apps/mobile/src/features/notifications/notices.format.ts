@@ -119,6 +119,11 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Hotel discovery is closed for now. AMPM will be in touch about your payment.",
     href: "/portal",
   }),
+  "wedding.family_joined": () => ({
+    title: "Your wedding is open in the app",
+    body: "AMPM added you to it.",
+    href: "/portal",
+  }),
   "wedding.on_hold": () => ({
     title: "Your wedding planning is on hold",
     body: "You can still read everything until we start again.",

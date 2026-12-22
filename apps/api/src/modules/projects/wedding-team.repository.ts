@@ -11,6 +11,39 @@ export interface WeddingPeople {
   readonly family: readonly string[];
 }
 
+/** A member of staff as the wedding's team shows them. */
+export interface StaffPerson {
+  readonly id: string;
+  readonly name: string;
+  readonly roleNames: readonly string[];
+}
+
+export interface TeamMemberRow extends StaffPerson {
+  readonly membershipId: string;
+  readonly isLead: boolean;
+}
+
+/** Names alone; a deleted role grants nothing, so it names nobody's work. */
+const STAFF_PERSON = {
+  id: true,
+  name: true,
+  roles: {
+    where: { role: { deletedAt: null } },
+    orderBy: { role: { name: "asc" } },
+    select: { role: { select: { name: true } } },
+  },
+} as const satisfies Prisma.UserSelect;
+
+const toPerson = ({
+  id,
+  name,
+  roles,
+}: Prisma.UserGetPayload<{ select: typeof STAFF_PERSON }>): StaffPerson => ({
+  id,
+  name,
+  roleNames: roles.map(({ role }) => role.name),
+});
+
 /** Who is on a wedding (`project_members`). Writes are always inside the caller's transaction. */
 @Injectable()
 export class WeddingTeamRepository {
@@ -35,18 +68,63 @@ export class WeddingTeamRepository {
     return { team: ids(false), family: ids(true) };
   }
 
+  /** AMPM's people on the wedding: whoever runs it first, then the others by name. */
+  async members(projectId: string): Promise<TeamMemberRow[]> {
+    const members = await this.prisma.projectMember.findMany({
+      where: {
+        projectId,
+        projectRole: { not: "client_representative" },
+        status: "active",
+        deletedAt: null,
+        user: { deletedAt: null },
+      },
+      orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
+      select: { id: true, projectRole: true, user: { select: STAFF_PERSON } },
+    });
+    const rows = members.map(({ id, projectRole, user }) => ({
+      membershipId: id,
+      isLead: projectRole === "project_lead",
+      ...toPerson(user),
+    }));
+    return [...rows.filter(({ isLead }) => isLead), ...rows.filter(({ isLead }) => !isLead)];
+  }
+
+  /** These members of staff as a picker shows them, by name (the read shortcut of D-063: names alone). */
+  async staff(userIds: readonly string[]): Promise<StaffPerson[]> {
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: [...userIds] }, deletedAt: null },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: STAFF_PERSON,
+    });
+    return users.map(toPerson);
+  }
+
   /** Puts a staff member on the wedding's team in this role, or gives them it if they are on it already. */
   async join(
     member: { projectId: string; userId: string; projectRole: StaffProjectRole; actorId: string },
     tx: Prisma.TransactionClient,
-  ): Promise<void> {
+  ): Promise<string> {
     const { projectId, userId, projectRole, actorId } = member;
     const active = { projectRole, status: "active", acceptedAt: new Date() } as const;
-    await tx.projectMember.upsert({
+    const { id } = await tx.projectMember.upsert({
       where: { projectId_userId: { projectId, userId } },
       update: { ...active, deletedAt: null, updatedBy: actorId },
       create: { projectId, userId, ...active, createdBy: actorId },
+      select: { id: true },
     });
+    return id;
+  }
+
+  /**
+   * Takes someone off the wedding, team or family, unless they run it: their access ends with the row,
+   * which every request reads. False when there was no such place to end, and nothing is written.
+   */
+  async leave(id: string, actorId: string, tx: Prisma.TransactionClient): Promise<boolean> {
+    const { count } = await tx.projectMember.updateMany({
+      where: { id, projectRole: { not: "project_lead" }, deletedAt: null },
+      data: { status: "removed", deletedAt: new Date(), updatedBy: actorId },
+    });
+    return count === 1;
   }
 
   /** Hands the lead over: whoever led it stays on the team as staff, and the new lead joins or moves up. */

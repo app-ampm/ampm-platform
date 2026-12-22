@@ -12,6 +12,7 @@ import {
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { AuthTokenService, type ValidInvite } from "../../identity/auth-token.service.js";
+import { ClientUserService } from "../../identity/client-user.service.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { ClientCodes } from "./client-codes.service.js";
 import { CredentialsRepository, type CredentialRecord } from "./credentials.repository.js";
@@ -29,6 +30,7 @@ export class ClientActivationService {
     private readonly codes: ClientCodes,
     private readonly tokens: AuthTokenService,
     private readonly credentials: CredentialsRepository,
+    private readonly clientUsers: ClientUserService,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly grants: SignInGrants,
@@ -82,7 +84,7 @@ export class ClientActivationService {
     return { invite, user };
   }
 
-  /** In one transaction: spend the invitation, activate the account, audit. */
+  /** In one transaction: spend the invitation, activate the account, join its weddings, audit. */
   private async activate(
     invite: ValidInvite,
     user: CredentialRecord,
@@ -96,6 +98,7 @@ export class ClientActivationService {
         where: { id: user.id },
         data: { identitySubject, status: "active" },
       });
+      await this.clientUsers.acceptWeddings(user.id, tx);
       await this.audit.record(
         {
           action: "update",

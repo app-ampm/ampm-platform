@@ -27,7 +27,7 @@ export interface WeddingsSuite {
   /** One request as a seeded account ("local:pm"). */
   call(
     subject: string,
-    method: "get" | "post" | "patch" | "put",
+    method: "get" | "post" | "patch" | "put" | "delete",
     path: string,
     body?: object,
   ): Promise<request.Response>;
@@ -68,6 +68,7 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     await prisma.notification.deleteMany({ where: { recipientId: userId } });
     await prisma.projectMember.deleteMany({ where: { userId } });
     await prisma.accountContact.deleteMany({ where: { userId } });
+    await prisma.authToken.deleteMany({ where: { userId } });
     await prisma.comment.deleteMany({ where: { authorUserId: userId } });
     await prisma.session.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
@@ -99,6 +100,7 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
       data: { primaryServiceAgreementId: null },
     });
     await prisma.serviceAgreement.deleteMany({ where: { accountId } });
+    await prisma.accountContact.deleteMany({ where: { accountId } });
     await clearFamilies();
     await removeTestWeddings(prisma, tag);
     await prisma.clientAccount.deleteMany({ where: { id: accountId } });

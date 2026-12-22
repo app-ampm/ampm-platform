@@ -128,8 +128,9 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     key: "wedding",
     audiences: ["client"],
     label: "Your wedding",
-    description: "When AMPM puts your wedding on hold, and when the planning starts again.",
-    eventTypes: ["wedding.on_hold", "wedding.resumed"],
+    description:
+      "When your wedding opens in the app, when AMPM puts it on hold, and when the planning starts again.",
+    eventTypes: ["wedding.family_joined", "wedding.on_hold", "wedding.resumed"],
     channels: CLIENT_CHANNELS,
     mandatory: false,
     feature: WEDDINGS_FEATURE,
@@ -155,8 +156,9 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Weddings",
     description:
-      "When you are given a wedding to run, and when one of yours starts, goes on hold or resumes.",
+      "When you join a wedding or are given one to run, and when one of yours starts, goes on hold or resumes.",
     eventTypes: [
+      "wedding.team_joined",
       "wedding.lead_given",
       "wedding.planning_started.team",
       "wedding.on_hold.team",

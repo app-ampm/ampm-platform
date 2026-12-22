@@ -82,6 +82,11 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "Your wedding planning has started again",
     "Everything is where you left it.",
   ),
+  "wedding.family_joined": push(
+    "Your wedding is open in the app",
+    "AMPM added you to it. Open the app to see it.",
+  ),
+  "wedding.team_joined": push("You’re on a wedding’s team", "Open it to see where it stands."),
   "wedding.lead_given": push(
     "A wedding is yours to run",
     "Open it to see what is still to settle.",

@@ -15,7 +15,7 @@ const TOLD_TO_FAMILY: ReadonlySet<WeddingMoveNotice> = new Set([
 const FAILURE = "projects.wedding.notice_failed";
 
 /**
- * What the team and the family hear of their weddings (AC-06.1, D-306, D-307): in the app, with the push and the email beside
+ * What the team and the family hear of their weddings (AC-06.1, D-306, D-307, D-309): in the app, with the push and the email beside
  * it, sent after the change commits. A notice that cannot be queued is logged and never fails the change.
  */
 @Injectable()
@@ -35,12 +35,18 @@ export class WeddingNotices {
     actorId: string,
   ): Promise<void> {
     if (leadUserId === undefined || leadUserId === actorId) return;
-    await this.sender.tell(
-      async () => [leadUserId],
-      "wedding.lead_given",
-      { entityType: "wedding_project", entityId: projectId },
-      FAILURE,
-    );
+    await this.tellOne(projectId, leadUserId, "wedding.lead_given");
+  }
+
+  /** Someone was put on the wedding's team; not told when they did it themselves. */
+  async joinedTeam(projectId: string, userId: string, actorId: string): Promise<void> {
+    if (userId === actorId) return;
+    await this.tellOne(projectId, userId, "wedding.team_joined");
+  }
+
+  /** One of the family, who signs in already, now has the wedding in their app (D-309). */
+  async joinedFamily(projectId: string, userId: string): Promise<void> {
+    await this.tellOne(projectId, userId, "wedding.family_joined");
   }
 
   /**
@@ -61,5 +67,10 @@ export class WeddingNotices {
     await this.sender.tell(async () => others, `${key}.team`, subject, FAILURE);
     if (!TOLD_TO_FAMILY.has(key)) return;
     await this.sender.tell(async () => family, key, subject, FAILURE);
+  }
+
+  private tellOne(projectId: string, userId: string, key: string): Promise<void> {
+    const subject = { entityType: "wedding_project", entityId: projectId };
+    return this.sender.tell(async () => [userId], key, subject, FAILURE);
   }
 }

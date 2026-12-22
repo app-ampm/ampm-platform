@@ -6,6 +6,7 @@ import { ConfirmSheet, Input, Stack, useToast } from "@ampm/ui";
 
 import { reasonError } from "@/features/accounts/accounts.form";
 
+import { useLast } from "./use-last";
 import { moveWords, type WeddingVerb } from "./wedding-moves";
 
 interface HoldDraft {
@@ -112,9 +113,7 @@ export function WeddingMoveSheet(props: WeddingMoveSheetProps) {
   const { wedding, verb, onClose } = props;
   const form = useHoldDraft(verb);
   const { submit, isPending } = useSubmit(props, form);
-  // Closing, the sheet keeps the words it had.
-  const [shown, setShown] = useState<WeddingVerb>("hold");
-  if (verb !== null && verb !== shown) setShown(verb);
+  const shown = useLast(verb) ?? "hold";
   const words = moveWords(shown, wedding);
   return (
     <ConfirmSheet

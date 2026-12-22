@@ -43,6 +43,12 @@ export const weddingEditHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** The page of the people on one wedding. */
+export const weddingPeopleHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/people",
+  params: { projectId },
+});
+
 /** What someone reads at an address of the weddings while they are switched off. */
 export const WEDDINGS_OFF = {
   icon: "lock",

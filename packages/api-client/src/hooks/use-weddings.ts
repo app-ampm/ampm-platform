@@ -148,8 +148,9 @@ export function useUpdateWedding(projectId: string) {
       }),
     onSuccess: (wedding) => {
       queryClient.setQueryData([...WEDDINGS_QUERY_KEY, projectId], wedding);
-      for (const part of ["list", "counts"]) {
-        void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, part] });
+      // Whoever is given it to run is on its team.
+      for (const part of [["list"], ["counts"], [projectId, "team"]]) {
+        void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, ...part] });
       }
     },
   });

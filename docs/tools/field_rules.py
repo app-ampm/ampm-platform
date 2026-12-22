@@ -68,7 +68,8 @@ TABLES["project_members"] = T(
     project_role=F(automation="Drives project-scoped permissions; change audited"),
     can_view_finance=F(automation="Gates the client finance serialisers (P-2)"),
     can_approve=F(automation="Gates approval decisions and vendor selections"),
-    status=F(automation="removed revokes access at once; set by the retention job after client_access_until (A-23)"),
+    status=F(automation="removed revokes access at once, and ends a representative's sign-in unless it is the client's own "
+                        "or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)"),
 )
 TABLES["auth_tokens"] = T(
     "System", SYS, required=["user_id", "purpose", "token_hash", "expires_at"], assumptions="A-13 (Q13)",

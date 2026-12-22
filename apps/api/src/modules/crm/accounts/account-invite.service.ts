@@ -53,6 +53,17 @@ export class AccountInviteService {
     return { userId, inviteToken };
   }
 
+  /** A fresh invitation for a login that has not been opened yet; it retires the earlier ones. */
+  renew(userId: string, tx: Prisma.TransactionClient): Promise<string> {
+    return this.authTokens.issueInvite(userId, tx);
+  }
+
+  /** Ends a login, opened or not: nobody can sign in with it, nor open an invitation to it. */
+  async withdraw(userId: string, actorId: string, tx: Prisma.TransactionClient): Promise<void> {
+    await this.authTokens.invalidateInvitesFor(userId, tx);
+    await this.clientUsers.end(userId, actorId, tx);
+  }
+
   /** After commit: deliver the invite. `false` = not delivered. */
   send(invitee: Invitee, minted: MintedInvite): Promise<boolean> {
     return this.deliver(minted.userId, invitee.name, minted.inviteToken);

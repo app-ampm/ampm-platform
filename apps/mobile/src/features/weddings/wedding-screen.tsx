@@ -27,6 +27,8 @@ import { WeddingMoveButtons } from "./wedding-move-buttons";
 import { WeddingMoveSheet } from "./wedding-move-sheet";
 import type { WeddingVerb } from "./wedding-moves";
 import { WeddingOverview } from "./wedding-overview";
+import { WeddingPeople } from "./wedding-people";
+import { WeddingTabs, type WeddingSection } from "./wedding-tabs";
 import {
   daysToGo,
   WEDDING_NOT_FOUND,
@@ -41,8 +43,15 @@ const EYE_LINE = { left: "50%", top: "42%" } as const;
 
 interface WeddingPageProps {
   readonly wedding: WeddingProjectStaffView;
+  readonly section: WeddingSection;
   readonly tabBar: ReactNode;
   readonly onMove: (verb: WeddingVerb) => void;
+}
+
+/** What the open tab holds. */
+function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBar">) {
+  if (section === "people") return <WeddingPeople wedding={wedding} />;
+  return <WeddingOverview wedding={wedding} onMove={onMove} />;
 }
 
 function EditButton({
@@ -83,7 +92,7 @@ function underName(wedding: WeddingProjectStaffView): string {
 }
 
 /** Whose it is, how far off, where it stands and what can be done about that, on a phone's sheet. */
-function PhoneHeading({ wedding, onMove }: Omit<WeddingPageProps, "tabBar">) {
+function PhoneHeading({ wedding, onMove }: Omit<WeddingPageProps, "tabBar" | "section">) {
   return (
     <Stack gap={2}>
       <Text variant="title" accessibilityRole="header">
@@ -99,7 +108,7 @@ function PhoneHeading({ wedding, onMove }: Omit<WeddingPageProps, "tabBar">) {
 }
 
 /** A phone opens on the drawing of the place, with the words on a sheet over its foot (Team-Wedding). */
-function PhoneWedding({ wedding, tabBar, onMove }: WeddingPageProps) {
+function PhoneWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
   const back = useBackTo("/weddings");
   return (
     <PicturePage
@@ -127,35 +136,39 @@ function PhoneWedding({ wedding, tabBar, onMove }: WeddingPageProps) {
       testID="wedding"
     >
       <PhoneHeading wedding={wedding} onMove={onMove} />
-      <WeddingOverview wedding={wedding} onMove={onMove} />
+      <WeddingTabs wedding={wedding} section={section} />
+      <WeddingBody wedding={wedding} section={section} onMove={onMove} />
     </PicturePage>
   );
 }
 
-function WideWedding({ wedding, tabBar, onMove }: WeddingPageProps) {
+function WideWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
   const back = useBackTo("/weddings");
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <ScreenHeader
-          title={wedding.name}
-          subtitle={underName(wedding)}
-          onBack={back}
-          backLabel={BACK_LABEL}
-          badge={<WeddingChip wedding={wedding} />}
-          actions={
-            <>
-              <WeddingMoveButtons wedding={wedding} onMove={onMove} />
-              <EditButton wedding={wedding} look="wide" />
-            </>
-          }
-        />
+        <Stack gap={4}>
+          <ScreenHeader
+            title={wedding.name}
+            subtitle={underName(wedding)}
+            onBack={back}
+            backLabel={BACK_LABEL}
+            badge={<WeddingChip wedding={wedding} />}
+            actions={
+              <>
+                <WeddingMoveButtons wedding={wedding} onMove={onMove} />
+                <EditButton wedding={wedding} look="wide" />
+              </>
+            }
+          />
+          <WeddingTabs wedding={wedding} section={section} />
+        </Stack>
       }
       testID="wedding"
     >
-      <WeddingOverview wedding={wedding} onMove={onMove} />
+      <WeddingBody wedding={wedding} section={section} onMove={onMove} />
     </Screen>
   );
 }
@@ -171,17 +184,19 @@ function WeddingLoading() {
 
 export interface WeddingScreenProps {
   readonly projectId: string;
+  /** The tab this page is: Overview unless it says otherwise. */
+  readonly section?: WeddingSection | undefined;
   readonly tabBar?: ReactNode;
 }
 
 /**
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
- * where it stands, with what can be done about that (D-307), over what is known of it. One that is not this person's, or that does not exist, reads
- * the same.
+ * where it stands, with what can be done about that (D-307), then its parts as tabs: what is known of it,
+ * and the people on it (TW-33). One that is not this person's, or that does not exist, reads the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
  */
-export function WeddingScreen({ projectId, tabBar }: WeddingScreenProps) {
+export function WeddingScreen({ projectId, section = "overview", tabBar }: WeddingScreenProps) {
   const wedding = useWedding(projectId);
   const back = useBackTo("/weddings");
   const goToSignIn = useGoToSignIn();
@@ -192,7 +207,7 @@ export function WeddingScreen({ projectId, tabBar }: WeddingScreenProps) {
     const Page = isWide ? WideWedding : PhoneWedding;
     return (
       <>
-        <Page wedding={wedding.data} tabBar={tabBar} onMove={setVerb} />
+        <Page wedding={wedding.data} section={section} tabBar={tabBar} onMove={setVerb} />
         <WeddingMoveSheet wedding={wedding.data} verb={verb} onClose={() => setVerb(null)} />
       </>
     );

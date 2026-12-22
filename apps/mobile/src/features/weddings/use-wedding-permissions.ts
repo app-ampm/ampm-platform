@@ -1,6 +1,7 @@
 import { isFeatureOn, staffPolicyPrincipal, useMe, useStaffAccess } from "@ampm/api-client";
 import {
   WEDDINGS_FEATURE,
+  type MeResponse,
   type WeddingProjectStaffView,
   type WeddingProjectSummary,
 } from "@ampm/core";
@@ -11,6 +12,10 @@ const WEDDINGS = "projects.wedding_projects";
 const NOTES = "projects.project_internal_notes";
 
 type Wedding = Pick<WeddingProjectSummary, "id" | "projectLead">;
+
+const isOnWedding = (me: MeResponse | undefined, { id, projectLead }: Wedding): boolean =>
+  projectLead.id === me?.principal.userId ||
+  (me?.memberships.some(({ projectId }) => projectId === id) ?? false);
 
 export interface WeddingPermissions {
   /** Known to be switched off, so nobody has any (D-306); false until `/me` answers. */
@@ -26,6 +31,19 @@ export interface WeddingPermissions {
 }
 
 /**
+ * Whether the person holds a key for one wedding: on every wedding, or on those they are on, which are one
+ * they run and one `/me` lists them on.
+ *
+ *   const may = useMayOnWedding();
+ *   may("projects.members.create")(wedding);
+ */
+export function useMayOnWedding(): (key: string) => (wedding: Wedding) => boolean {
+  const access = useStaffAccess();
+  const me = useMe().data;
+  return (key) => (wedding) => access.can(key) || (access.holds(key) && isOnWedding(me, wedding));
+}
+
+/**
  * What the person may do with weddings (permission-matrix §5.5). A Project Manager changes the weddings
  * they are on: one they run, or one `/me` lists them on. Hiding a button is a convenience; the server
  * decides.
@@ -35,16 +53,12 @@ export interface WeddingPermissions {
 export function useWeddingPermissions(): WeddingPermissions {
   const access = useStaffAccess();
   const me = useMe().data;
-  const isOn = ({ id, projectLead }: Wedding): boolean =>
-    projectLead.id === me?.principal.userId ||
-    (me?.memberships.some(({ projectId }) => projectId === id) ?? false);
-  const may = (key: string) => (wedding: Wedding) =>
-    access.can(key) || (access.holds(key) && isOn(wedding));
+  const may = useMayOnWedding();
   const isOpen = isFeatureOn(me, WEDDINGS_FEATURE);
   const principal = me ? staffPolicyPrincipal(me) : null;
   const movesOf = (wedding: WeddingProjectStaffView): readonly WeddingVerb[] =>
     openMoves(
-      principal && { ...principal, projectIds: isOn(wedding) ? [wedding.id] : [] },
+      principal && { ...principal, projectIds: isOnWedding(me, wedding) ? [wedding.id] : [] },
       wedding,
     );
   return {

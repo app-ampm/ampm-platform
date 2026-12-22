@@ -96,6 +96,12 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "See your booking steps",
     path: "/portal/requests/{id}",
   },
+  "wedding.family_joined": {
+    subject: "Your wedding is open in the app",
+    line: "AMPM has added you to your wedding, so you can follow it in the app. You sign in as you do now.",
+    action: "Open the app",
+    path: "/portal",
+  },
   "wedding.on_hold": {
     subject: "Your wedding planning is on hold",
     line: "AMPM has put the planning of your wedding on hold. You can still see everything, and nothing is lost. We will tell you when it starts again.",

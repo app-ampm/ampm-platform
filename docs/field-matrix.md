@@ -191,7 +191,7 @@ Created at stage: **Project setup** · Default editor: SA; PM (a); SM for client
 | `client_side` | one of the listed options; for client representatives (Q5) | bride, groom | SA; PM (a); SM for client members | CLIENT | Optional | — |
 | `can_view_finance` | true or false; configuration, true for representatives pending Q4 |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates the client finance serialisers (P-2) |
 | `can_approve` | true or false; configuration, true for representatives |  | SA; PM (a); SM for client members | CLIENT | Optional | Gates approval decisions and vendor selections |
-| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once; set by the retention job after client_access_until (A-23) |
+| `status` | one of the listed options | invited, active, removed | SA; PM (a); SM for client members | CLIENT | At creation | removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23) |
 | `invited_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `accepted_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 

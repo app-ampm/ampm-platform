@@ -62,7 +62,7 @@ A,project_members,Project setup,project_role,string,,"project_lead, staff, clien
 A,project_members,Project setup,client_side,string,,"bride, groom",one of the listed options; for client representatives (Q5),SA; PM (a); SM for client members,CLIENT,Optional,—,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_view_finance,bool,,,"true or false; configuration, true for representatives pending Q4",SA; PM (a); SM for client members,CLIENT,Optional,Gates the client finance serialisers (P-2),"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,can_approve,bool,,,"true or false; configuration, true for representatives",SA; PM (a); SM for client members,CLIENT,Optional,Gates approval decisions and vendor selections,"A-5 (Q5), P-2 (Q5)"
-A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,removed revokes access at once; set by the retention job after client_access_until (A-23),"A-5 (Q5), P-2 (Q5)"
+A,project_members,Project setup,status,string,,"invited, active, removed",one of the listed options,SA; PM (a); SM for client members,CLIENT,At creation,"removed revokes access at once, and ends a representative's sign-in unless it is the client's own or another wedding needs it (D-309); set by the retention job after client_access_until (A-23)","A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,invited_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,project_members,Project setup,accepted_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), P-2 (Q5)"
 A,auth_tokens,System,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,A-13 (Q13)

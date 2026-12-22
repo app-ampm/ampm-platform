@@ -283,7 +283,7 @@ export const handler = async (event) => {
 > activation screen), the client OTP broker (§5), and the real IAM key in SOPS + cutover (§9). Flag stays
 > `local` until those land, so this changes nothing live.
 
-Today's invite path ([`client-logins.service.ts`](../../apps/api/src/modules/admin/client-logins/client-logins.service.ts) `create()` and [`client-user.service.ts`](../../apps/api/src/identity/client-user.service.ts) `provisionInvitedClient()`) created only the AMPM `users` row + a hashed invite token + an email. Because the identity seam deliberately had no `provisionUser` ([[D-041]]), unless something creates the Cognito user **at or before invite time**, the invitee can never sign in, never gets an access token, and every `/auth/activate` dead‑ends. **This silently broke every production invite** — closed by the provisioner above.
+Today's invite path (`client-logins.service.ts` (deleted by D-309) `create()` and [`client-user.service.ts`](../../apps/api/src/identity/client-user.service.ts) `provisionInvitedClient()`) created only the AMPM `users` row + a hashed invite token + an email. Because the identity seam deliberately had no `provisionUser` ([[D-041]]), unless something creates the Cognito user **at or before invite time**, the invitee can never sign in, never gets an access token, and every `/auth/activate` dead‑ends. **This silently broke every production invite** — closed by the provisioner above.
 
 **What provisioning must do, per audience (admin control plane — needs `@aws-sdk/client-cognito-identity-provider` + scoped IAM creds):**
 
