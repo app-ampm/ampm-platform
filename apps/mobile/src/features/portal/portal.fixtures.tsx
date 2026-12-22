@@ -40,6 +40,18 @@ export const RENEWAL: SubscriptionClientView = {
   endsAt: "2028-01-10T12:00:00.000Z",
 };
 
+/** A month that is over, with nothing bought after it. */
+export const ENDED_PLAN: PortalPlan = {
+  current: {
+    ...TERM,
+    status: "expired",
+    startsAt: "2026-11-06T09:00:00.000Z",
+    endsAt: "2026-12-06T09:00:00.000Z",
+  },
+  next: null,
+  renewable: true,
+};
+
 /*
  * Test fixtures for the portal screen tests: synthetic principals and the seeded discovery plan, a
  * fetch that answers by method and path, and the portal rendered under the API (src/test/api).
@@ -79,6 +91,17 @@ export const ME_SUBSCRIBER: MeResponse = {
     ...NO_ENTITLEMENTS,
     modules: ["hotel_discovery", "saved_hotels", "hotel_assistance"],
     hotelReach: ["all_hotels"],
+  },
+};
+
+/** The same client once that plan has ended (permission-matrix §3): what was theirs is left to read. */
+export const ME_ENDED: MeResponse = {
+  ...ME_LOCKED,
+  entitlements: {
+    ...NO_ENTITLEMENTS,
+    modules: ["saved_hotels", "hotel_assistance", "client_finance", "support"],
+    readOnlyModules: ["saved_hotels", "hotel_assistance", "client_finance"],
+    financeReach: ["own_invoices"],
   },
 };
 

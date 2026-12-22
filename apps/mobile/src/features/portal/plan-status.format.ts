@@ -114,6 +114,47 @@ const STATUS_NOTICE: Partial<
   }),
 };
 
+/** Why the client's enquiries and proposals can only be read, and what the way out of that is called. */
+export interface ReadOnlyNotice extends PlanNotice {
+  /** Null where it is AMPM's to lift, not theirs to buy. */
+  readonly renew: string | null;
+}
+
+const READABLE = "You can still read everything.";
+
+const REOPENS: Partial<Record<SubscriptionStatus, Pick<ReadOnlyNotice, "body" | "renew">>> = {
+  expired: {
+    body: `${READABLE} Renew to answer a proposal or ask a hotel again.`,
+    renew: "Renew your plan",
+  },
+  cancelled: {
+    body: `${READABLE} Choose a plan to answer a proposal or ask a hotel again.`,
+    renew: "See plans",
+  },
+  suspended: { body: `${READABLE} Talk to AMPM to open it again.`, renew: null },
+};
+
+/** For when the plan cannot be read, or is not what holds them back. */
+const HELD_BACK: ReadOnlyNotice = {
+  kind: "info",
+  title: "Nothing can change here just now",
+  body: `${READABLE} Your plan says what is open to you.`,
+  renew: "See plans",
+};
+
+/**
+ * What a page of their enquiries says while the server takes no change from them (permission-matrix §3):
+ * the plan's own title, what stays, and what opens the rest again.
+ *
+ * @example
+ * readOnlyNotice(plan.current).title; // "Your plan ended on 6 Dec 2026"
+ */
+export function readOnlyNotice(term: SubscriptionClientView | null | undefined): ReadOnlyNotice {
+  const notice = term ? STATUS_NOTICE[term.status]?.(term) : undefined;
+  const reopens = term ? REOPENS[term.status] : undefined;
+  return notice && reopens ? { ...notice, ...reopens } : HELD_BACK;
+}
+
 /** What the page says once a plan is over, and whether the client can buy another themselves. */
 export interface EndedWords {
   readonly title: string;

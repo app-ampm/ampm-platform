@@ -15,7 +15,9 @@ import { ProposalPaper } from "./proposal-paper";
 import { ProposalThread } from "./proposal-thread";
 import { OtherVersions, ProposalChanges, ReplacedNote } from "./proposal-versions";
 import { isThreadOpen } from "./proposal.format";
+import { ReadOnlyNote } from "./read-only-note";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useIsReadOnly } from "./use-is-read-only";
 
 interface ProposalProps {
   readonly proposal: HotelProposalClientView;
@@ -43,13 +45,14 @@ function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientVi
 }
 
 /** The comments on their own card, bubbles and field alike standing on night. */
-function CommentsCard({ proposal }: ProposalProps) {
+function CommentsCard({ proposal, isReadOnly }: ProposalProps & { readonly isReadOnly: boolean }) {
   return (
     <Card className="p-4.5 md:rounded-3xl md:px-6.5 md:py-5.5">
       <ProposalThread
         proposalId={proposal.id}
         side="client"
-        isOpen={isThreadOpen(proposal.status)}
+        isOpen={isThreadOpen(proposal.status) && !isReadOnly}
+        closedNote={isReadOnly ? "You can’t add a comment just now." : undefined}
       />
     </Card>
   );
@@ -58,11 +61,12 @@ function CommentsCard({ proposal }: ProposalProps) {
 function ProposalBody({ proposal }: ProposalProps) {
   const { isWide } = useWindowClass();
   const versions = useHotelProposals(proposal.enquiryId).data?.items ?? [];
-  const paper = <ProposalPaper proposal={proposal} isOnItsPage />;
+  const isReadOnly = useIsReadOnly();
+  const paper = <ProposalPaper proposal={proposal} isOnItsPage isReadOnly={isReadOnly} />;
   const replaced = <ReplacedNote proposal={proposal} versions={versions} />;
   const changes = <ProposalChanges proposal={proposal} versions={versions} />;
   const others = <OtherVersions proposal={proposal} versions={versions} />;
-  const comments = <CommentsCard proposal={proposal} />;
+  const comments = <CommentsCard proposal={proposal} isReadOnly={isReadOnly} />;
   if (!isWide)
     return (
       <Stack gap={4}>
@@ -110,6 +114,7 @@ export function ProposalScreen({ proposalId }: { readonly proposalId: string }) 
         />
       ) : (
         <KeepState key={proposal.data.id}>
+          <ReadOnlyNote />
           <ProposalBody proposal={proposal.data} />
         </KeepState>
       )}

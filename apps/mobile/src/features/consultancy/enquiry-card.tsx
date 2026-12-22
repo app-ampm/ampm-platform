@@ -20,11 +20,13 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
-import { isAnswerDue, isWaitingOnClient } from "../portal/next-step";
-import { answerDue, savedStatus } from "../portal/saved-status.format";
+import { isWaitingOnClient } from "../portal/next-step";
+import { answerDue } from "../portal/saved-status.format";
+import { useEnquiryStatus, type EnquiryStatus } from "../portal/use-enquiry-status";
 import { ENQUIRY_STEPS, enquiryStep, type Badge } from "./consultancy.format";
 import { enquiryLine } from "./enquiry.format";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useIsReadOnly } from "./use-is-read-only";
 
 export interface EnquiryCardProps {
   readonly enquiry: HotelEnquiryClientView;
@@ -35,14 +37,17 @@ interface EnquiryAction {
   readonly href: Href;
 }
 
-/** What the client can do about it from the list: finish it, answer it, try again, or look closer. */
-function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
-  if (enquiry.status === "draft")
+/**
+ * What the client can do about it from the list: finish it, answer it, try again, or look closer, which is
+ * all there is while their enquiries can only be read.
+ */
+function enquiryAction(enquiry: HotelEnquiryClientView, isReadOnly: boolean): EnquiryAction {
+  if (enquiry.status === "draft" && !isReadOnly)
     return {
       label: "Finish and send",
       href: { pathname: "/portal/requests/new", params: { draftId: enquiry.id } },
     };
-  if (enquiry.outcome === "no_availability")
+  if (enquiry.outcome === "no_availability" && !isReadOnly)
     return {
       label: "Try other dates",
       href: { pathname: "/portal/requests/new", params: { hotelId: enquiry.hotelId } },
@@ -57,10 +62,11 @@ function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
 /** The one thing to do about it: gold while an answer is due. */
 function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
   const link = usePageLink();
-  const action = enquiryAction(enquiry);
+  const { isDue } = useEnquiryStatus();
+  const action = enquiryAction(enquiry, useIsReadOnly());
   return (
     <Button
-      variant={isAnswerDue(enquiry, new Date()) ? "primary" : "secondary"}
+      variant={isDue(enquiry, new Date()) ? "primary" : "secondary"}
       {...link(action.href)}
       accessibilityLabel={`${action.label}, ${name}`}
       className="shrink-0 lg:self-center"
@@ -97,6 +103,7 @@ function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: stri
 export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
   const { isDesktop } = useWindowClass();
   const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
+  const { statusOf } = useEnquiryStatus();
   const step = enquiryStep(enquiry);
   const button = <EnquiryActionButton enquiry={enquiry} name={name} />;
   return (
@@ -116,7 +123,7 @@ export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
           <Stepper orientation="bars" steps={ENQUIRY_STEPS} current={step} />
         )}
         <Text weight="bold" className="text-lg">
-          {savedStatus(enquiry, new Date()).line}
+          {statusOf(enquiry, new Date()).line}
         </Text>
         {/* On a tablet held upright the steps need the width a button at the right would take. */}
         {isDesktop ? null : button}
@@ -132,9 +139,13 @@ interface RowStanding extends Badge {
 }
 
 /** Where a phone's row says it stands: in gold the day it needs their answer by, or its status. */
-function rowStanding(enquiry: HotelEnquiryClientView, now: Date): RowStanding {
-  const due = answerDue(enquiry, now);
-  const { chip } = savedStatus(enquiry, now);
+function rowStanding(
+  enquiry: HotelEnquiryClientView,
+  { statusOf, isDue }: EnquiryStatus,
+  now: Date,
+): RowStanding {
+  const due = isDue(enquiry, now) ? answerDue(enquiry, now) : null;
+  const { chip } = statusOf(enquiry, now);
   return {
     ...chip,
     label: due ?? chip.label,
@@ -152,7 +163,7 @@ export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   // Large text runs on instead of being cut: two hotels may share their first word.
   const lines = useLargeText() ? undefined : 1;
   const now = new Date();
-  const { moved, ...chip } = rowStanding(enquiry, now);
+  const { moved, ...chip } = rowStanding(enquiry, useEnquiryStatus(), now);
   const line = enquiryLine(enquiry, now);
   const updated = formatShortDay(enquiry.updatedAt, now);
   return (

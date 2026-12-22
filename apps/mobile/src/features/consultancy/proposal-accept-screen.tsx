@@ -29,7 +29,9 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { ProposalAcceptFrame } from "./proposal-accept-frame";
 import { acceptRows, depositDue, taxNote } from "./proposal-page.format";
 import { isExpiredForDecision } from "./proposal.format";
+import { ReadOnlyNote } from "./read-only-note";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useIsReadOnly } from "./use-is-read-only";
 import { useProposalDecision } from "./use-proposal-decision";
 
 interface AcceptProps {
@@ -121,13 +123,31 @@ function NothingToAccept({ proposal }: AcceptProps) {
   );
 }
 
+/** It waits for an answer that their plan no longer lets them give: why, and the way to renew. */
+function CannotAccept({ proposal }: AcceptProps) {
+  const back = useBackTo(proposalHref(proposal.id));
+  return (
+    <Stack gap={4} testID="accept-closed">
+      <Text variant="title" accessibilityRole="header">
+        You can’t answer this proposal just now
+      </Text>
+      <ReadOnlyNote />
+      <Button variant="secondary" onPress={back}>
+        Back to the proposal
+      </Button>
+    </Stack>
+  );
+}
+
 function AcceptQuestion({ proposal }: AcceptProps) {
   const enquiry = useHotelEnquiry(proposal.enquiryId);
   const milestones = useBookingMilestones(proposal.enquiryId);
   const { name } = useEnquiryHotel(proposal.hotelId);
+  const isReadOnly = useIsReadOnly();
   const now = new Date();
   if (proposal.status !== "shared" || isExpiredForDecision(proposal, now))
     return <NothingToAccept proposal={proposal} />;
+  if (isReadOnly) return <CannotAccept proposal={proposal} />;
   const deposit = depositDue(milestones.data?.items ?? []);
   return (
     <>
