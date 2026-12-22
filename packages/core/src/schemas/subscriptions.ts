@@ -160,6 +160,19 @@ export const portalSubscriptionCreateRequest = z.object({ planId: uuid }).strict
 export type PortalSubscriptionCreateRequest = z.infer<typeof portalSubscriptionCreateRequest>;
 
 /**
+ * The client buys a plan and will pay by bank transfer (CP-11, D-305): the subscription waits for Finance to
+ * record the transfer, and no gateway order is made. `POST /crm/portal/bank-transfer`.
+ */
+export const portalBankTransferRequest = z.object({ planId: uuid }).strict();
+export type PortalBankTransferRequest = z.infer<typeof portalBankTransferRequest>;
+
+export const portalBankTransferResponse = z.object({
+  subscriptionId: uuid,
+  status: subscriptionStatus,
+});
+export type PortalBankTransferResponse = z.infer<typeof portalBankTransferResponse>;
+
+/**
  * Development-only: complete the stub gateway payment for a pending subscription, running the real
  * activation (no Razorpay UI). Refused unless PAYMENT_PROVIDER is the stub and NODE_ENV is not production.
  */

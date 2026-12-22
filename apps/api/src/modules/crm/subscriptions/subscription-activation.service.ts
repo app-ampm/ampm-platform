@@ -12,6 +12,7 @@ import { JobQueue } from "../../../jobs/job-queue.js";
 import { defineJob } from "../../../jobs/job.types.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
+import { PaymentAttemptsService } from "./payment-attempts.service.js";
 import { PaymentsRepository } from "./payments.repository.js";
 import { PlansRepository } from "./plans.repository.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
@@ -62,6 +63,7 @@ export class SubscriptionActivationService implements OnModuleInit {
     private readonly subscriptions: SubscriptionsRepository,
     private readonly terms: SubscriptionTermsRepository,
     private readonly payments: PaymentsRepository,
+    private readonly attempts: PaymentAttemptsService,
     private readonly plans: PlansRepository,
     private readonly webhookEvents: WebhookEventsRepository,
     private readonly audit: AuditService,
@@ -95,12 +97,15 @@ export class SubscriptionActivationService implements OnModuleInit {
     });
   }
 
-  /** A failed-payment event: mark the payment failed; the subscription stays pending_payment (AC-02.3). */
+  /**
+   * A failed-payment event: mark the payment failed; the subscription stays pending_payment (AC-02.3). One
+   * the client has already left for another way of paying stays closed (D-305).
+   */
   async failByProviderRef(providerRef: string): Promise<void> {
     await requestContext.run(this.systemContext(), () =>
       this.prisma.$transaction(async (tx) => {
         const payment = await this.payments.findByProviderRef(providerRef, tx);
-        if (payment && payment.status !== "succeeded") {
+        if (payment && payment.status !== "succeeded" && payment.status !== "cancelled") {
           await this.payments.markFailed(payment.id, tx);
           await this.audit.record(
             {
@@ -179,6 +184,7 @@ export class SubscriptionActivationService implements OnModuleInit {
     );
     if (count !== 1) return none;
     await this.subscriptions.activateAccount(sub.accountId, tx);
+    await this.attempts.closeOpen(payment.relatedId, tx);
     await this.audit.record(
       {
         action: "update",

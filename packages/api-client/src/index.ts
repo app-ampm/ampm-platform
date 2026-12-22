@@ -89,6 +89,7 @@ export {
   type CursorPage,
 } from "./hooks/use-cursor-list";
 export * from "./hooks/use-plan-admin"; // plan administration (TW-92) and the public catalogue
+export { usePortalBankTransfer } from "./hooks/use-portal-bank-transfer";
 export { usePortalSubscribe } from "./hooks/use-portal-subscribe";
 export { useCompletePayment } from "./hooks/use-complete-payment";
 export { useVerifyPayment } from "./hooks/use-verify-payment";

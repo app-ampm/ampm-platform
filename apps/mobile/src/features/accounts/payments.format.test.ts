@@ -24,21 +24,25 @@ describe("payments.format", () => {
   });
 
   it("names a payment by what the bank or the gateway calls it, never by AMPM's own key", () => {
+    const unnamed = { status: "succeeded", providerRef: null, reference: null } as const;
     expect(
       paymentReferenceLabel({
         method: "bank_transfer",
+        status: "succeeded",
         providerRef: "manual_018f",
         reference: "UTR 4021",
       }),
     ).toBe("Ref UTR 4021");
+    expect(paymentReferenceLabel({ ...unnamed, method: "gateway", providerRef: "order_9A" })).toBe(
+      "Ref order_9A",
+    );
+    expect(paymentReferenceLabel({ ...unnamed, method: "cash", providerRef: "manual_018f" })).toBe(
+      "No reference on record",
+    );
+    expect(paymentReferenceLabel({ ...unnamed, method: "gateway" })).toBeNull();
+    // A transfer the client has only said they will make: nothing is missing yet (D-305).
     expect(
-      paymentReferenceLabel({ method: "gateway", providerRef: "order_9A", reference: null }),
-    ).toBe("Ref order_9A");
-    expect(
-      paymentReferenceLabel({ method: "cash", providerRef: "manual_018f", reference: null }),
-    ).toBe("No reference on record");
-    expect(
-      paymentReferenceLabel({ method: "gateway", providerRef: null, reference: null }),
+      paymentReferenceLabel({ ...unnamed, method: "bank_transfer", status: "pending" }),
     ).toBeNull();
   });
 

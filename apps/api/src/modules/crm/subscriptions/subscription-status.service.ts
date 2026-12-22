@@ -6,6 +6,7 @@ import { PrismaService } from "../../../db/prisma.service.js";
 import type { SubscriptionStatus } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { type Principal, staffId } from "../../../policy/principal.types.js";
+import { PaymentAttemptsService } from "./payment-attempts.service.js";
 import { assertSubscriptionMove } from "./subscription-moves.js";
 import { SubscriptionNotices } from "./subscription-notices.js";
 import { type SubscriptionMoveData, SubscriptionsRepository } from "./subscriptions.repository.js";
@@ -32,6 +33,7 @@ interface Move {
 export class SubscriptionStatusService {
   constructor(
     private readonly subscriptions: SubscriptionsRepository,
+    private readonly attempts: PaymentAttemptsService,
     private readonly notices: SubscriptionNotices,
     private readonly audit: AuditService,
     private readonly prisma: PrismaService,
@@ -90,6 +92,7 @@ export class SubscriptionStatusService {
       const data = { ...move.data, updatedBy: actorId };
       const count = await this.subscriptions.transition(id, [sub.status], move.to, tx, data);
       if (count !== 1) throw errors.conflict("The subscription changed meanwhile; reload it");
+      if (move.to === "cancelled") await this.attempts.closeOpen(id, tx);
       await this.audit.record(
         {
           action: "update",
