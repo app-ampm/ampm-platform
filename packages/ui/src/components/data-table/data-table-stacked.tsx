@@ -1,12 +1,18 @@
 import { View } from "react-native";
 
 import { Text } from "../text";
-import type { DataTableProps } from "./data-table";
+import { rowPress, type DataTableProps } from "./data-table";
 import { DataTableRowFrame } from "./data-table-row-frame";
 
 type StackedProps<Row> = Pick<
   DataTableProps<Row>,
-  "columns" | "rows" | "keyExtractor" | "onRowPress" | "rowAccessibilityLabel" | "selectedKey"
+  | "columns"
+  | "rows"
+  | "keyExtractor"
+  | "onRowPress"
+  | "rowLink"
+  | "rowAccessibilityLabel"
+  | "selectedKey"
 >;
 
 /**
@@ -20,6 +26,7 @@ export function DataTableStacked<Row>({
   rows,
   keyExtractor,
   onRowPress,
+  rowLink,
   rowAccessibilityLabel,
   selectedKey,
 }: StackedProps<Row>) {
@@ -34,7 +41,7 @@ export function DataTableStacked<Row>({
           className="gap-1.5 px-1 py-3.5"
           last={index === rows.length - 1}
           selected={selectedKey !== undefined && keyExtractor(row) === selectedKey}
-          onPress={onRowPress ? () => onRowPress(row) : undefined}
+          press={rowPress(row, { rowLink, onRowPress })}
           label={rowAccessibilityLabel?.(row)}
         >
           {lead ? <View className="pl-2">{lead.render(row)}</View> : null}

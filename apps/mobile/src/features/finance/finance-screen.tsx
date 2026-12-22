@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 
 import {
   useMe,
@@ -9,9 +8,10 @@ import {
   type CursorListResult,
 } from "@ampm/api-client";
 import type { MeResponse, SubscriptionReportRow } from "@ampm/core";
-import { EmptyState, QueryErrorState, Screen, ScreenHeader, Stack } from "@ampm/ui";
+import { EmptyState, QueryErrorState, Screen, ScreenHeader, Stack, type PageLink } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { RecordPaymentSheet } from "../accounts/record-payment-sheet";
 import { useCanRecordPayment } from "../accounts/use-can-record-payment";
@@ -48,6 +48,7 @@ interface BodyProps {
   readonly report: CursorListResult<SubscriptionReportRow>;
   readonly selected: SubscriptionReportRow | undefined;
   readonly onSelect: (subscriptionId: string) => void;
+  readonly linkTo: (subscriptionId: string) => PageLink;
 }
 
 function FinanceBody({ me, canRun, canReadLedger, tab, onSelect, selected, ...rest }: BodyProps) {
@@ -102,10 +103,7 @@ function useFinanceScreen(initialTab: FinanceTab) {
   const canRecord = useCanRecordPayment();
   const [tab, setTab] = useState<FinanceTab>(initialTab);
   const [pickedId, setPickedId] = useState<string | undefined>(undefined);
-  const router = useRouter();
-  /** An unpaid plan is picked, for its payment; any other opens, where it can be paused (TW-14). */
-  const onSelect = (id: string): void =>
-    tab === "awaiting" ? setPickedId(id) : router.push(`/leads/subscriptions/${id}`);
+  const link = usePageLink();
   const [recording, setRecording] = useState<SubscriptionReportRow | null>(null);
   const report = useSubscriptionReport({ status: financeTabStatus(tab) }, { enabled: canRun });
   const selected = selectedAwaiting(tab, report.items, pickedId);
@@ -120,7 +118,9 @@ function useFinanceScreen(initialTab: FinanceTab) {
       onTab: setTab,
       report,
       selected,
-      onSelect,
+      onSelect: setPickedId,
+      // Where a plan that is not waiting for its money can be paused (TW-14).
+      linkTo: (id: string) => link(`/leads/subscriptions/${id}`),
     },
     actions: {
       canReconcile: canReadLedger,

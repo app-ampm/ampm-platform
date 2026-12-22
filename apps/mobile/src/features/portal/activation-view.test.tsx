@@ -126,7 +126,7 @@ describe("PortalScreen activation and payment (CP-11)", () => {
       },
     };
     await renderPortal(portalApi(scoped));
-    await fireEvent.press(await screen.findByRole("button", { name: "Look at them" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Look at them" }));
     expect(mockPush).toHaveBeenCalledWith("/hotels");
     expect(screen.getByText("Open every hotel for a month")).toBeOnTheScreen();
   });
@@ -137,7 +137,7 @@ describe("PortalScreen activation and payment (CP-11)", () => {
       entitlements: { ...ME_LOCKED.entitlements, modules: ["hotel_assistance" as const] },
     };
     await renderPortal(portalApi(agreement));
-    await fireEvent.press(await screen.findByRole("button", { name: /Your enquiries/ }));
+    await fireEvent.press(await screen.findByRole("link", { name: /Your enquiries/ }));
     expect(mockPush).toHaveBeenCalledWith("/portal/requests");
   });
 });

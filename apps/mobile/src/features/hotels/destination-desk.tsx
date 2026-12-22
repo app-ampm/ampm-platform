@@ -39,7 +39,7 @@ function PlaceNote({ title, text }: { readonly title: string; readonly text: str
 }
 
 /** How many hotels AMPM has here and the page's one main action, on the chosen place's deep peacock. */
-function PlaceHotels({ place, onShowHotels }: Omit<DestinationPageProps, "onBack">) {
+function PlaceHotels({ place, hotels }: Omit<DestinationPageProps, "onBack">) {
   return (
     <Card tone="peacock" className="grow gap-4 rounded-3xl md:px-7 md:py-5.5">
       <Stack gap={1}>
@@ -50,7 +50,7 @@ function PlaceHotels({ place, onShowHotels }: Omit<DestinationPageProps, "onBack
       </Stack>
       <Button
         fullWidth
-        onPress={onShowHotels}
+        {...hotels}
         disabled={place.hotelCount === 0}
         testID="destination-show-hotels"
       >
@@ -62,7 +62,7 @@ function PlaceHotels({ place, onShowHotels }: Omit<DestinationPageProps, "onBack
 }
 
 /** A place at a desk (Portal-Place): the picture, what it is like, and three cards under it. */
-export function DestinationDesk({ place, onBack, onShowHotels }: DestinationPageProps) {
+export function DestinationDesk({ place, onBack, hotels }: DestinationPageProps) {
   return (
     <Screen width="split" testID="destination">
       <BackLink label="All places" onPress={onBack} />
@@ -71,7 +71,7 @@ export function DestinationDesk({ place, onBack, onShowHotels }: DestinationPage
       <Columns ratios={[4, 4, 3]} at="md" gap={5} align="stretch">
         <PlaceNote title="When to go" text={place.bestSeason} />
         <PlaceNote title="Getting there" text={place.gettingThere} />
-        <PlaceHotels place={place} onShowHotels={onShowHotels} />
+        <PlaceHotels place={place} hotels={hotels} />
       </Columns>
     </Screen>
   );

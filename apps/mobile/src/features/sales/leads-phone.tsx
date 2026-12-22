@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { LeadStatus, LeadView } from "@ampm/core";
-import { Stack, Text } from "@ampm/ui";
+import { Stack, Text, type PageLink } from "@ampm/ui";
 
 import { LeadPhoneCard } from "./lead-phone-card";
 import { leadsByStage, leadToStartWith } from "./lead-signals";
@@ -14,7 +14,7 @@ const NEXT_SHOWN = 2;
 export interface LeadsPhoneProps {
   /** The loaded leads, newest first. */
   readonly leads: readonly LeadView[];
-  readonly onOpen: (leadId: string) => void;
+  readonly linkTo: (leadId: string) => PageLink;
 }
 
 /** The stage's leads with the one to start with first. */
@@ -27,7 +27,7 @@ function NextStage({
   status,
   leads,
   now,
-  onOpen,
+  linkTo,
 }: LeadsPhoneProps & { readonly status: LeadStatus; readonly now: number }) {
   return (
     <>
@@ -41,7 +41,7 @@ function NextStage({
           now={now}
           isFirst={false}
           hasButtons={false}
-          onOpen={() => onOpen(lead.id)}
+          link={linkTo(lead.id)}
         />
       ))}
     </>
@@ -53,9 +53,9 @@ function NextStage({
  * with Call and WhatsApp, and the first of the next stage close the page. It opens on the stage of the lead
  * to start with.
  *
- *   <LeadsPhone leads={page.items} onOpen={openLead} />
+ *   <LeadsPhone leads={page.items} linkTo={linkTo} />
  */
-export function LeadsPhone({ leads, onOpen }: LeadsPhoneProps) {
+export function LeadsPhone({ leads, linkTo }: LeadsPhoneProps) {
   const [picked, setPicked] = useState<LeadStatus | null>(null);
   const now = Date.now();
   const start = leadToStartWith(leads, now);
@@ -77,11 +77,11 @@ export function LeadsPhone({ leads, onOpen }: LeadsPhoneProps) {
           lead={lead}
           now={now}
           isFirst={index === 0}
-          onOpen={() => onOpen(lead.id)}
+          link={linkTo(lead.id)}
         />
       ))}
       {next ? (
-        <NextStage status={next} leads={byStage.get(next) ?? []} now={now} onOpen={onOpen} />
+        <NextStage status={next} leads={byStage.get(next) ?? []} now={now} linkTo={linkTo} />
       ) : null}
     </Stack>
   );

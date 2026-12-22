@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useHotelDemoSet } from "@ampm/api-client";
 import type { HotelDemoSetHotel } from "@ampm/core";
 import { Artwork, Button, Row, sceneFor, SectionError, Skeleton, Text } from "@ampm/ui";
@@ -48,7 +48,7 @@ function DemoPlaces({ hotels }: { readonly hotels: readonly HotelDemoSetHotel[] 
  *   <DemoPanel />
  */
 export function DemoPanel() {
-  const router = useRouter();
+  const link = usePageLink();
   const demo = useHotelDemoSet();
   if (demo.isError) {
     return <SectionError title={TITLE} error={demo.error} onRetry={() => void demo.refetch()} />;
@@ -66,7 +66,7 @@ export function DemoPanel() {
             <Button
               variant="secondary"
               size="sm"
-              onPress={() => router.push("/hotels-admin")}
+              {...link("/hotels-admin")}
               testID="plans-demo-change"
             >
               Change it on the Hotels page

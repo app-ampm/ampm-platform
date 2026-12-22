@@ -98,7 +98,7 @@ function DatesRow({ form }: RequestFormProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Dates: ${value}`}
-        accessibilityState={{ expanded: isOpen }}
+        aria-expanded={isOpen}
         onPress={() => setIsOpen(true)}
         className={cn(
           "min-h-12 flex-row items-center justify-between gap-3 rounded-sm",

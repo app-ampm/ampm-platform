@@ -48,6 +48,7 @@ describe("StaffEnquiryDetailScreen: where it stands and what was asked", () => {
     // The page opens on the enquiry, which is where that step is, so nothing points elsewhere.
     expect(screen.getByRole("tab", { name: "Enquiry" })).toBeSelected();
     expect(within(next).queryByRole("button")).toBeNull();
+    expect(within(next).queryByRole("link")).toBeNull();
   });
 
   it("links the next step to the tab its work is on", async () => {

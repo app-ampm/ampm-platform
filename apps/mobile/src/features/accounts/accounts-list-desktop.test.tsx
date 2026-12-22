@@ -82,9 +82,7 @@ describe("AccountsListScreen from 768", () => {
 
   it("opens an account from its row", async () => {
     await renderWithApi(<AccountsListScreen />, paginatedAccountsFetch());
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "The Sharma wedding, active" }),
-    );
+    await fireEvent.press(await screen.findByRole("link", { name: "The Sharma wedding, active" }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/leads/accounts/[accountId]",
       params: { accountId: accountViewFixture().id },

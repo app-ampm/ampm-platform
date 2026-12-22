@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { useConversations } from "@ampm/api-client";
 import { Button, Card, ListItem, Text } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
+
 import { lastActivity } from "./chat.format";
 
 /** How many of the other conversations stand beside the one that is open. */
@@ -11,7 +13,7 @@ const OTHERS_SHOWN = 4;
 
 /** A chat is not where a proposal is accepted: that is said here, beside it, with the way there. */
 function TalkingCard() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Card tone="paper" className="gap-3 rounded-3xl md:px-7 md:pb-5 md:pt-5.5">
       <Text variant="heading" accessibilityRole="header" className="text-2xl">
@@ -20,7 +22,7 @@ function TalkingCard() {
       <Text weight="semibold" className="text-lg">
         A yes in chat doesn’t count as a decision. Open the proposal itself to accept it.
       </Text>
-      <Button fullWidth onPress={() => router.push("/portal/requests")} testID="chat-to-enquiries">
+      <Button fullWidth {...link("/portal/requests")} testID="chat-to-enquiries">
         See what needs your yes
       </Button>
     </Card>
@@ -30,6 +32,7 @@ function TalkingCard() {
 /** The client's other conversations, and a new one. */
 function OtherConversations({ currentId }: { readonly currentId: string | undefined }) {
   const router = useRouter();
+  const link = usePageLink();
   const conversations = useConversations({ status: "all" });
   const others = conversations.items.filter(({ id }) => id !== currentId).slice(0, OTHERS_SHOWN);
   return (
@@ -54,7 +57,7 @@ function OtherConversations({ currentId }: { readonly currentId: string | undefi
       <Button
         variant="secondary"
         size="sm"
-        onPress={() => router.push("/portal/chat/new")}
+        {...link("/portal/chat/new")}
         className="mt-3"
         testID="chat-new-topic"
       >

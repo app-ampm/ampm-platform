@@ -1,5 +1,5 @@
 import type { useSavedHotels } from "@ampm/api-client";
-import { EmptyState, Grid, LoadMore, QueryErrorState, Stack } from "@ampm/ui";
+import { EmptyState, Grid, LoadMore, QueryErrorState, Stack, type PageLink } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -13,16 +13,16 @@ export interface SavedHotelListProps {
   readonly saved: ReturnType<typeof useSavedHotels>;
   readonly compare: HotelCompareSelection;
   readonly guests: number | null;
-  readonly onOpen: (hotelId: string) => void;
+  readonly linkTo: (hotelId: string) => PageLink;
   /** Opens the screen's note sheet for a saved hotel (by its entry id). */
   readonly onEditNote: (entryId: string) => void;
-  /** Opens the search from the empty list; absent for an account that may not search. */
-  readonly onBrowse: (() => void) | undefined;
+  /** The search, from the empty list; absent for an account that may not search. */
+  readonly browse: PageLink | undefined;
 }
 
 /** The saved hotels in every state: loading, offline, signed out, no plan, failed, none yet, or their cards. */
 export function SavedHotelList(props: SavedHotelListProps) {
-  const { saved, onBrowse } = props;
+  const { saved, browse } = props;
   const goToSignIn = useGoToSignIn();
   const planNeeded = usePlanNeeded(SAVED_CLOSED);
   if (saved.isPending) return <HotelCardsLoading testID="saved-hotels-loading" />;
@@ -42,15 +42,13 @@ export function SavedHotelList(props: SavedHotelListProps) {
         icon="heart"
         title="No saved hotels yet"
         description="Press the heart on a hotel you like and it waits for you here."
-        action={
-          onBrowse ? { label: "Look at hotels", variant: "primary", onPress: onBrowse } : undefined
-        }
+        action={browse ? { label: "Look at hotels", variant: "primary", ...browse } : undefined}
       />
     );
   return <SavedCards {...props} />;
 }
 
-function SavedCards({ saved, compare, guests, onOpen, onEditNote }: SavedHotelListProps) {
+function SavedCards({ saved, compare, guests, linkTo, onEditNote }: SavedHotelListProps) {
   return (
     <Stack gap={3.5}>
       <Grid columns={HOTEL_CARD_COLUMNS} gap={3.5} testID="saved-grid">
@@ -59,7 +57,7 @@ function SavedCards({ saved, compare, guests, onOpen, onEditNote }: SavedHotelLi
             key={item.id}
             item={item}
             guests={guests}
-            onOpen={() => onOpen(item.hotel.id)}
+            link={linkTo(item.hotel.id)}
             onEditNote={() => onEditNote(item.id)}
             comparePick={
               compare.comparing ? (

@@ -97,7 +97,7 @@ describe("ProposalScreen (CP-10)", () => {
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.getByText("Rooms, 3 nights")).toBeOnTheScreen();
     expect(screen.getByText("₹70,50,000")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Accept proposal" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Accept proposal" })).toBeOnTheScreen();
     // The comments are on this page, so nothing leads to them.
     expect(screen.queryByTestId(`open-proposal-${PROPOSAL_ID}`)).toBeNull();
   });
@@ -141,7 +141,7 @@ describe("ProposalScreen (CP-10)", () => {
     mockWindow.width = 1440;
     await renderProposal(proposalApi(SHARED_PROPOSAL));
     const paper = within(await screen.findByTestId(`proposal-${PROPOSAL_ID}`));
-    expect(paper.getByRole("button", { name: "Accept this proposal" })).toBeOnTheScreen();
+    expect(paper.getByRole("link", { name: "Accept this proposal" })).toBeOnTheScreen();
     expect(paper.getByText("If you say yes")).toBeOnTheScreen();
     expect(await screen.findByText("Yes, with the terrace.")).toBeOnTheScreen();
     expect(screen.getByTestId("proposal-comment-field")).toBeOnTheScreen();
@@ -189,7 +189,7 @@ describe("ProposalScreen (CP-10)", () => {
     const expired = { ...SHARED_PROPOSAL, validUntil: "2020-01-31" };
     await renderProposal(proposalApi(expired, {}, calls));
     expect(await screen.findByText("This proposal has expired")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Accept proposal" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Accept proposal" })).toBeNull();
     await fireEvent.press(screen.getByText("Ask AMPM to refresh"));
     await waitFor(() =>
       expect(calls).toContainEqual({

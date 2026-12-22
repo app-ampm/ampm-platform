@@ -109,7 +109,7 @@ describe("FinanceScreen (Admin-Payments, TW-80, D-128)", () => {
     expect(reportAsks(api.asked).at(-1)).toContain("status=active");
     expect(screen.queryByTestId("finance-record-payment")).toBeNull();
     // Its row opens the plan, where Finance can pause it (D-275).
-    await fireEvent.press(plans.getByRole("button", { name: /^Meera & Dev/ }));
+    await fireEvent.press(plans.getByRole("link", { name: /^Meera & Dev/ }));
     expect(mockPush).toHaveBeenCalledWith(`/leads/subscriptions/${MEERA_ID}`);
   });
 

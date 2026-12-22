@@ -132,7 +132,7 @@ describe("RequestsListScreen", () => {
 
   it("opens an enquiry from its row, which reads as one line", async () => {
     await renderList(listApi([WAITING]));
-    const row = await screen.findByRole("button", {
+    const row = await screen.findByRole("link", {
       name: "The Lake Pavilion, Needs your answer by 9 Jan, 12–14 Feb, 300 guests, 80 rooms, updated 3 Nov",
     });
     await fireEvent.press(row);
@@ -141,14 +141,14 @@ describe("RequestsListScreen", () => {
 
   it("starts a new enquiry from its header", async () => {
     await renderList(listApi([ENQUIRY]));
-    await fireEvent.press(screen.getByRole("button", { name: "New enquiry" }));
+    await fireEvent.press(screen.getByRole("link", { name: "New enquiry" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/portal/requests/new");
   });
 
   it("offers the hotels when nothing has been asked yet", async () => {
     await renderList(listApi([]));
     expect(await screen.findByText("You haven’t asked a hotel yet")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Look at hotels" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Look at hotels" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/hotels");
   });
 
@@ -174,8 +174,8 @@ describe("RequestsListScreen", () => {
     await renderList(fakeApi({ [LIST]: fail(404, "not_found") }));
     expect(await screen.findByText("Ask hotels once you have a plan")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
-    expect(screen.queryByRole("button", { name: "New enquiry" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    expect(screen.queryByRole("link", { name: "New enquiry" })).toBeNull();
+    await fireEvent.press(screen.getByRole("link", { name: "See plans" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
   });
 
@@ -207,7 +207,7 @@ describe("RequestsListScreen at a desk", () => {
       await enquiry.findByText("They have your dates. Read the proposal and decide by 9 Jan."),
     ).toBeOnTheScreen();
     await fireEvent.press(
-      enquiry.getByRole("button", { name: "Read the proposal, The Lake Pavilion" }),
+      enquiry.getByRole("link", { name: "Read the proposal, The Lake Pavilion" }),
     );
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
@@ -227,7 +227,7 @@ describe("RequestsListScreen at a desk", () => {
     const enquiry = await card(ASKED_ID);
     expect(await enquiry.findByText("We asked on 3 Nov.")).toBeOnTheScreen();
     expect(
-      await enquiry.findByRole("button", { name: "See the details, The Lake Pavilion" }),
+      await enquiry.findByRole("link", { name: "See the details, The Lake Pavilion" }),
     ).toBeOnTheScreen();
     expect(calls.some(({ route }) => route.endsWith("/proposals"))).toBe(false);
   });
@@ -244,7 +244,7 @@ describe("RequestsListScreen at a desk", () => {
     });
     const closed = await card(CLOSED_ENQUIRY_ID);
     expect(closed.getByText("They aren’t free on your dates.")).toBeOnTheScreen();
-    await fireEvent.press(closed.getByRole("button", { name: "Try other dates, Your hotel" }));
+    await fireEvent.press(closed.getByRole("link", { name: "Try other dates, Your hotel" }));
     expect(mockRouter.push).toHaveBeenLastCalledWith({
       pathname: "/portal/requests/new",
       params: { hotelId: OTHER_HOTEL_ID },
@@ -255,7 +255,7 @@ describe("RequestsListScreen at a desk", () => {
     await renderList(listApi([ENQUIRY]));
     const enquiry = await card(ENQUIRY_ID);
     await enquiry.findByText("The Lake Pavilion");
-    await fireEvent.press(enquiry.getByRole("link"));
+    await fireEvent.press(enquiry.getByRole("link", { name: "The Lake Pavilion" }));
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
 

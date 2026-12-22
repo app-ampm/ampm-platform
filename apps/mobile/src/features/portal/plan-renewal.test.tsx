@@ -55,7 +55,7 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     await renderPortal(withPlan(ME_SUBSCRIBER, ENDING));
     expect(await screen.findByText("Your plan ends on 10 Jan 2027")).toBeOnTheScreen();
     expect(screen.getByTestId("manage-plan-link")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Renew your plan" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Renew your plan" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/plan");
     await fireEvent.press(screen.getByTestId("manage-plan-link"));
     expect(mockPush).toHaveBeenLastCalledWith("/portal/plan");
@@ -67,13 +67,13 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     expect(await screen.findByText("Pay ₹50,000")).toBeOnTheScreen();
     expect(await screen.findByText("Plan, paid online, 10 Jan 2026")).toBeOnTheScreen();
     // The banner on the plan page has no Renew of its own: the plans are right there.
-    expect(screen.queryByRole("button", { name: "Renew your plan" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Renew your plan" })).toBeNull();
   });
 
   it("shows a client without a plan the way to one, over the empty receipts", async () => {
     await renderWithApi(<PlanScreen />, withPlan(ME_LOCKED, NO_PLAN));
     expect(await screen.findByText("You don’t have a plan yet")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    await fireEvent.press(screen.getByRole("link", { name: "See plans" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/portal");
   });
 

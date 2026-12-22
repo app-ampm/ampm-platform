@@ -73,8 +73,8 @@ function withReadOnly(modules: readonly EntitlementModule[], readOnly: Entitleme
   return { ...me, entitlements: { ...me.entitlements, readOnlyModules: readOnly } };
 }
 
-const classOf = (name: string) =>
-  String(screen.getByRole("button", { name }).props.className ?? "");
+const classOf = (name: string, role: "button" | "link" = "button") =>
+  String(screen.getByRole(role, { name }).props.className ?? "");
 
 beforeEach(() => {
   mockWindow.width = 390;
@@ -84,7 +84,7 @@ beforeEach(() => {
 describe("the hotel page's actions on a phone", () => {
   it("asks about the dates from the bar's one gold button, beside the price", async () => {
     await show();
-    const ask = await screen.findByRole("button", { name: "Ask about my dates" });
+    const ask = await screen.findByRole("link", { name: "Ask about my dates" });
     expect(String(ask.props.className)).toContain("bg-brand");
     // Once in the costs and once in the bar that stays in reach.
     expect(screen.getAllByText("₹18–24K")).toHaveLength(2);
@@ -170,27 +170,25 @@ describe("the hotel page's actions at a desk", () => {
 
   it("asks AMPM to check the dates from the card beside the hotel", async () => {
     await show();
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Ask AMPM to check my dates" }),
-    );
-    expect(classOf("Ask AMPM to check my dates")).toContain("bg-brand");
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask AMPM to check my dates" }));
+    expect(classOf("Ask AMPM to check my dates", "link")).toContain("bg-brand");
     expect(mockPush).toHaveBeenCalledWith(`/portal/requests/new?hotelId=${HOTEL_ID}`);
   });
 
   it("names the wedding's dates once the client has told AMPM, in fewer words below 1280", async () => {
     await show({ wedding: WEDDING });
     expect(
-      await screen.findByRole("button", { name: /^Ask AMPM to check 12–14 Feb/ }),
+      await screen.findByRole("link", { name: /^Ask AMPM to check 12–14 Feb/ }),
     ).toBeOnTheScreen();
     await screen.unmount();
     mockWindow.width = 1024;
     await show({ wedding: WEDDING });
-    expect(await screen.findByRole("button", { name: /^Ask about 12–14 Feb/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^Ask about 12–14 Feb/ })).toBeOnTheScreen();
   });
 
   it("sets this hotel beside the client's others once it is one of two to four saved", async () => {
     await show({ saved: [PAVILION, HAVELI, FORT] });
-    await fireEvent.press(await screen.findByRole("button", { name: "Compare my three" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Compare my three" }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/hotels/compare",
       params: { ids: `${HOTEL_ID},${HAVELI.id},${FORT.id}` },
@@ -202,7 +200,7 @@ describe("the hotel page's actions at a desk", () => {
       hotelFixture({ id: `018f0000-0000-7000-8000-0000000000${end}` }),
     );
     await show({ saved: [PAVILION, HAVELI, FORT, ...more] });
-    await fireEvent.press(await screen.findByRole("button", { name: "Compare saved hotels" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Compare saved hotels" }));
     expect(mockPush).toHaveBeenCalledWith("/hotels/saved");
   });
 

@@ -119,20 +119,19 @@ export interface ApiClient {
 
 const DELAY_SECONDS = /^\d+$/;
 
-/** The words of a failure whose answer had no envelope to read: the client can only name the status. */
-const unwordedFailureMessage = (status: number): string => `Request failed (${status})`;
-const UNWORDED_FAILURE = /^Request failed \(\d{3}\)$/;
+/** What a failure says when its answer had no envelope to read: the client words it, since nobody else did. */
+const UNWORDED_FAILURE = "Something went wrong on our side. Try again in a minute.";
 
 /**
  * Whether a failure is one the API never worded: its answer had no envelope to read (a proxy's or a
- * gateway's own page, such as Plesk's HTML 403), so the error carries only the status, never words for a
- * person. A page words such a failure itself.
+ * gateway's own page, such as Plesk's HTML 403), so the error carries this client's general words and the
+ * answer's `status`. A page with words of its own for it uses those.
  *
  * @example
  * if (isUnwordedFailure(error)) showNotice(COPY.errors.unexpected);
  */
 export function isUnwordedFailure(error: { readonly message: string }): boolean {
-  return UNWORDED_FAILURE.test(error.message);
+  return error.message === UNWORDED_FAILURE;
 }
 
 /**
@@ -158,6 +157,12 @@ export function retryAfterSecondsOf(
   return Number.isNaN(at) ? undefined : atMostADay(Math.max(0, Math.ceil((at - now) / 1000)));
 }
 
+/** The error of an answer the API did not write. Its status stays on it, for the log. */
+function unwordedFailure(status: number, retryAfterSeconds: number | undefined): AppError {
+  const code: ErrorCode = status >= 500 ? "internal" : "validation_failed";
+  return new AppError(code, UNWORDED_FAILURE, undefined, status, retryAfterSeconds);
+}
+
 /**
  * The one way the apps talk to the API (api.md): the envelope is unwrapped, failures become
  * `AppError` with the API's code (and the seconds of its `Retry-After`, when it sends one, as
@@ -168,14 +173,9 @@ export function retryAfterSecondsOf(
 function settle<T>({ ok, status, retryAfter, envelope }: Answered, schema: ZodType<T>): T {
   if (!ok || envelope === null || isApiFailure(envelope)) {
     const failure = envelope && isApiFailure(envelope) ? envelope.error : null;
-    const code: ErrorCode = failure?.code ?? (status >= 500 ? "internal" : "validation_failed");
-    throw new AppError(
-      code,
-      failure?.message ?? unwordedFailureMessage(status),
-      failure?.details,
-      undefined,
-      retryAfterSecondsOf(retryAfter),
-    );
+    const retryIn = retryAfterSecondsOf(retryAfter);
+    if (!failure) throw unwordedFailure(status, retryIn);
+    throw new AppError(failure.code, failure.message, failure.details, undefined, retryIn);
   }
   return schema.parse(envelope.data);
 }

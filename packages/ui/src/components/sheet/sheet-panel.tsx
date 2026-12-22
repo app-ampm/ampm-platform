@@ -19,6 +19,9 @@ const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" 
 /** A sheet is paper: what it holds is read or decided on. */
 const PAPER = "on-paper bg-surface";
 
+/** It gives way to a toast above it (`SheetWindow`), its body scrolling in what is left. */
+const GIVES_WAY = "shrink";
+
 /** The bottom-sheet panel (a phone): radius 32 on the top corners, 20 inside. */
 const PANEL = "rounded-t-3xl px-5 pt-3";
 
@@ -113,10 +116,9 @@ export function SheetPanel({
   const insets = useSafeAreaInsets();
   return (
     <View
-      accessibilityViewIsModal={!isCovered}
       accessibilityElementsHidden={isCovered}
       importantForAccessibility={isCovered ? "no-hide-descendants" : "auto"}
-      className={cn(PAPER, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
+      className={cn(PAPER, GIVES_WAY, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
       // The home indicator's inset is a run-time number; the 16 above it is the class below.
       style={{ paddingBottom: isDialog ? 0 : insets.bottom }}
       testID={testID ? `${testID}-panel` : undefined}

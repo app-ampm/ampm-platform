@@ -43,7 +43,7 @@ describe("DemoHome (DM-01, D-206)", () => {
   it("shows a demo prospect the demo home, not the plan page", async () => {
     await renderPortal(demoApi().fetchImpl);
     expect(await screen.findByText("Two places, one real hotel in each")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Raj Niwas Palace, Udaipur" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Raj Niwas Palace, Udaipur" })).toBeOnTheScreen();
     expect(screen.getAllByText("Holds 900")).toHaveLength(2);
     expect(await screen.findByText("₹50,000 for a month")).toBeOnTheScreen();
     expect(screen.getByTestId("demo-talk")).toBeOnTheScreen();
@@ -81,7 +81,7 @@ describe("DemoHome (DM-01, D-206)", () => {
     await renderPortal(demoApi().fetchImpl);
     await fireEvent.press(await screen.findByTestId("demo-hotels-link"));
     expect(mockPush).toHaveBeenCalledWith("/hotels");
-    await fireEvent.press(screen.getByRole("button", { name: "Raj Niwas Palace, Udaipur" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Raj Niwas Palace, Udaipur" }));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/hotels/[id]",
       params: { id: HOTELS[0]?.id },

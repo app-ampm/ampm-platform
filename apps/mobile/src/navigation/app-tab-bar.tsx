@@ -7,6 +7,7 @@ import { TabBar, type TabBarItem } from "@ampm/ui";
 import { useIsSignedIn } from "@/lib/session";
 
 import { activeClientArea, clientAreasFor } from "./client-areas";
+import { useClientChatUnread } from "./client-chat";
 import { audienceOf, isOnRoute } from "./routes";
 import { activeStaffArea, phoneAreasFor } from "./staff-areas";
 import { useAreaNavigation } from "./use-area-navigation";
@@ -40,6 +41,7 @@ function StaffTabBar({ me, pathname }: PersonTabBarProps) {
         key: area.key,
         label: area.tabLabel,
         icon: area.key === "settings" ? "menu" : area.icon,
+        href: area.href,
         badge: area.key === "settings" ? unread : waiting[area.key],
       }))}
       activeKey={isTab || active === "" ? active : "settings"}
@@ -54,18 +56,20 @@ function StaffTabBar({ me, pathname }: PersonTabBarProps) {
 
 /**
  * The client app's tabs; a locked one opens the page that explains it. Gold counts say what waits for
- * them: a proposal to answer, notices they have not seen.
+ * them: a proposal to answer, notices they have not seen, and on Home the chats AMPM has answered. A phone
+ * opens the chat from Home's card and shows it under Home; wider windows give it a pill of its own.
  */
 function ClientTabBar({ me, pathname }: PersonTabBarProps) {
   const { open } = useAreaNavigation();
-  const waiting = useClientWaiting();
+  const waiting = { ...useClientWaiting(), home: useClientChatUnread() };
   const areas = clientAreasFor(me);
   return (
     <TabBar
-      items={areas.map(({ key, label, icon, locked }) => ({
+      items={areas.map(({ key, label, icon, href, locked }) => ({
         key,
         label,
         icon,
+        href,
         locked,
         badge: waiting[key],
       }))}
@@ -79,7 +83,9 @@ function ClientTabBar({ me, pathname }: PersonTabBarProps) {
   );
 }
 
-const FALLBACK_TABS: readonly TabBarItem[] = [{ key: "more", label: "More", icon: "menu" }];
+const FALLBACK_TABS: readonly TabBarItem[] = [
+  { key: "more", label: "More", icon: "menu", href: "/account" },
+];
 
 /**
  * When `/me` cannot be read (it failed, or there is no session to ask it with), the person's areas

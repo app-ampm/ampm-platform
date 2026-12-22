@@ -1,17 +1,22 @@
 import { useRouter } from "expo-router";
 
 import { useStaffEnquiries } from "@ampm/api-client";
+import type { PageLink } from "@ampm/ui";
 
 import { EnquiryQueueList } from "./enquiry-queue-list";
 import { enquiryHref, queueQuery, type QueueFilter } from "./queue-filter";
 
 /** Opens an enquiry beside the queue: in place on an enquiry's page, replacing the queue's own page. */
-function useOpenInPlace(openId: string | undefined, { stage, assignee }: QueueFilter) {
+function useLinkInPlace(openId: string | undefined, { stage, assignee }: QueueFilter) {
   const router = useRouter();
-  return (id: string): void => {
-    if (id === openId) return;
-    if (openId === undefined) router.replace(enquiryHref(id, stage, assignee));
-    else router.setParams({ id });
+  return (id: string): PageLink => {
+    const href = enquiryHref(id, stage, assignee);
+    const onPress = (): void => {
+      if (id === openId) return;
+      if (openId === undefined) router.replace(href);
+      else router.setParams({ id });
+    };
+    return { href, onPress };
   };
 }
 
@@ -27,14 +32,14 @@ export function EnquiryQueuePanel({
   assignee,
 }: QueueFilter & { readonly openId: string | undefined }) {
   const enquiries = useStaffEnquiries(queueQuery(stage, assignee));
-  const onOpen = useOpenInPlace(openId, { stage, assignee });
+  const linkTo = useLinkInPlace(openId, { stage, assignee });
   return (
     <EnquiryQueueList
       enquiries={enquiries}
       stage={stage}
       assignee={assignee}
       openId={openId}
-      onOpen={onOpen}
+      linkTo={linkTo}
       testID="enquiry-queue-panel"
     />
   );

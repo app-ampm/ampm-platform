@@ -12,7 +12,7 @@ const HOTEL = hotelFixture();
 
 const show = (enquiry: HotelEnquiryClientView | undefined, short = false) =>
   renderWithProviders(<CompareAction item={HOTEL} enquiry={enquiry} short={short} />);
-const press = (name: string) => fireEvent.press(screen.getByRole("button", { name }));
+const press = (name: string) => fireEvent.press(screen.getByRole("link", { name }));
 
 beforeEach(() => mockPush.mockClear());
 
@@ -23,9 +23,7 @@ describe("CompareAction", () => {
     expect(mockPush).toHaveBeenCalledWith(`/portal/requests/new?hotelId=${HOTEL.id}`);
     await screen.unmount();
     await show(undefined, true);
-    expect(
-      screen.getByRole("button", { name: "Check dates, The Lake Pavilion" }),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Check dates, The Lake Pavilion" })).toBeOnTheScreen();
   });
 
   it("asks afresh once the last enquiry is closed", async () => {
@@ -40,9 +38,7 @@ describe("CompareAction", () => {
     expect(mockPush).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY.id}`);
     await screen.unmount();
     await show(ENQUIRY, true);
-    expect(
-      screen.getByRole("button", { name: "See proposal, The Lake Pavilion" }),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "See proposal, The Lake Pavilion" })).toBeOnTheScreen();
   });
 
   it.each([
@@ -58,6 +54,6 @@ describe("CompareAction", () => {
 
   it("no longer asks for an answer the client has given", async () => {
     await show({ ...ENQUIRY, proposalAnswer: "accepted" });
-    expect(screen.getByRole("button", { name: "Accepted, The Lake Pavilion" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Accepted, The Lake Pavilion" })).toBeOnTheScreen();
   });
 });

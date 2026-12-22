@@ -53,7 +53,7 @@ function PlaceName({ place }: Pick<DestinationPageProps, "place">) {
 }
 
 /** A place on a phone (App-Place): its picture, and what there is to know on the paper sheet below. */
-export function DestinationPhone({ place, onBack, onShowHotels }: DestinationPageProps) {
+export function DestinationPhone({ place, onBack, hotels }: DestinationPageProps) {
   return (
     <PicturePage
       sheet="paper"
@@ -80,7 +80,7 @@ export function DestinationPhone({ place, onBack, onShowHotels }: DestinationPag
       <Button
         size="lg"
         fullWidth
-        onPress={onShowHotels}
+        {...hotels}
         disabled={place.hotelCount === 0}
         testID="destination-show-hotels"
       >

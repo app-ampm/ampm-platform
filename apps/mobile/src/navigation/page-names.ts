@@ -1,0 +1,81 @@
+import { CHAT_AREA, CLIENT_AREAS } from "./client-areas";
+import { STAFF_AREAS } from "./staff-areas";
+
+/** The pages a menu lists, by the menu's own words, so the tab and the menu never disagree. */
+const LISTED = [
+  ...CLIENT_AREAS,
+  CHAT_AREA,
+  ...STAFF_AREAS,
+  ...STAFF_AREAS.flatMap(({ pages = [] }) => pages),
+].map(({ href, label }) => [href, label] as const);
+
+/**
+ * The rest, by their route. A record's page says what kind of page it is and never whose: a tab, the
+ * browser's history and a shared screen are seen by others.
+ */
+const UNLISTED = {
+  "/+not-found": "Page not found",
+  "/account/notification-preferences": "What we send you",
+  "/activate": "Activate your account",
+  "/admin": "Settings",
+  "/admin/users/[userId]": "Team member",
+  "/chat/[id]": "Chat",
+  "/enquiries/[id]": "Enquiry",
+  "/enquiries/[id]/preview": "What the client sees",
+  "/enquiries/[id]/proposal": "Proposal",
+  "/forgot-password": "Forgot your password",
+  "/gallery": "Component gallery",
+  "/hotels/[id]": "Hotel",
+  "/hotels/compare": "Compare hotels",
+  "/hotels/destinations": "Places",
+  "/hotels/destinations/[id]": "Place",
+  "/hotels/saved": "Saved hotels",
+  "/hotels-admin/[hotelId]": "Hotel photos",
+  "/hotels-admin/[hotelId]/details": "Hotel",
+  "/hotels-admin/[hotelId]/documents": "Hotel files",
+  "/hotels-admin/[hotelId]/edit": "Edit hotel",
+  "/hotels-admin/[hotelId]/preview": "What clients see",
+  "/hotels-admin/[hotelId]/rates": "Hotel rates",
+  "/hotels-admin/[hotelId]/references": "Past weddings",
+  "/hotels-admin/new": "Add a hotel",
+  "/hotels-admin/requests/[requestId]": "Hotel form",
+  "/leads/[id]": "Lead",
+  "/leads/accounts/[accountId]": "Client account",
+  "/leads/subscriptions/[subscriptionId]": "Client’s plan",
+  "/portal/chat/[id]": "Chat",
+  "/portal/chat/new": "Ask AMPM",
+  "/portal/plan": "Your plan",
+  "/portal/proposals/[id]": "Proposal",
+  "/portal/proposals/[id]/accept": "Accept the proposal",
+  "/portal/requests/[id]": "Enquiry",
+  "/portal/requests/new": "Ask about your dates",
+  "/portal/wedding/details": "Your wedding",
+  "/reset-password": "Choose a new password",
+  "/sign-in": "Sign in",
+} as const;
+
+const NAMES: ReadonlyMap<string, string> = new Map([...LISTED, ...Object.entries(UNLISTED)]);
+
+/**
+ * What a page is called, by the segments of its route, as `useSegments` gives them. The first page,
+ * which only decides where to go, has no name.
+ *
+ * @example
+ * pageName(["leads", "[id]"]); // "Lead"
+ */
+export function pageName(segments: readonly string[]): string | undefined {
+  return NAMES.get(`/${segments.join("/")}`);
+}
+
+/**
+ * The browser tab's words for a page: its name first, since a narrow tab shows only the start, then AMPM
+ * unless the name ends with it.
+ *
+ * @example
+ * pageTitle(["enquiries"]); // "Enquiries, AMPM"
+ */
+export function pageTitle(segments: readonly string[]): string {
+  const name = pageName(segments);
+  if (name === undefined) return "AMPM";
+  return name.endsWith("AMPM") ? name : `${name}, AMPM`;
+}

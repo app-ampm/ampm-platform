@@ -15,7 +15,7 @@ describe("ArchLinkCard", () => {
       />,
     );
     await fireEvent.press(
-      screen.getByRole("button", {
+      screen.getByRole("link", {
         name: "Three hotels have old rates. Last checked more than 90 days ago",
       }),
     );

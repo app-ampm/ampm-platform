@@ -1,14 +1,14 @@
-import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { useDestination } from "@ampm/api-client";
 import type { DestinationDetailView } from "@ampm/core";
-import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
+import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack, type PageLink } from "@ampm/ui";
 
 import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationDesk } from "./destination-desk";
@@ -57,7 +57,7 @@ export interface DestinationPageProps {
   readonly place: DestinationDetailView;
   readonly onBack: () => void;
   /** The search, on this place. */
-  readonly onShowHotels: () => void;
+  readonly hotels: PageLink;
 }
 
 /**
@@ -67,7 +67,7 @@ export interface DestinationPageProps {
  *   <DestinationScreen destinationId={id} destinationName="Udaipur" />
  */
 export function DestinationScreen({ destinationId, destinationName }: DestinationScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const back = useBackTo(ALL_PLACES);
   const goToSignIn = useGoToSignIn();
   const planNeeded = usePlanNeeded();
@@ -96,7 +96,7 @@ export function DestinationScreen({ destinationId, destinationName }: Destinatio
     <Page
       place={place.data}
       onBack={back}
-      onShowHotels={() => router.push({ pathname: "/hotels", params: { destinationId } })}
+      hotels={link({ pathname: "/hotels", params: { destinationId } })}
     />
   );
 }

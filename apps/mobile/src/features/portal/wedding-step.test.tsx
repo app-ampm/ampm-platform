@@ -109,7 +109,7 @@ describe("the Wedding tab until AMPM is appointed (App-WeddingLocked)", () => {
       screen.getByRole("header", { name: "This opens when AMPM plans your wedding" }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Guests, rooms and travel")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Talk to AMPM about it" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Talk to AMPM about it" }));
     expect(mockPush).toHaveBeenCalledWith("/portal/chat/new");
   });
 });

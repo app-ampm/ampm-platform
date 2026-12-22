@@ -28,3 +28,17 @@ export const focusRingStyles = "web:focus-visible:shadow-halo web:focus-visible:
  * pressable ancestor has keyboard focus. That ancestor takes `group web:outline-none`.
  */
 export const groupFocusRingStyles = "web:group-focus-visible:shadow-halo";
+
+/** The same ring drawn inside the part's edge, where what holds it cuts off the outside: a table's row. */
+export const groupFocusRingInsideStyles = "web:group-focus-visible:shadow-halo-inside";
+
+/**
+ * A row or a picture that opens something, without a fill of its own: it darkens a little as the pointer
+ * passes over it (it lightens on night) and more while it is pressed.
+ *
+ *   <Pressable className={cn("rounded", pressableRowStyles, focusRingStyles)}>…</Pressable>
+ */
+export const pressableRowStyles = [
+  "web:cursor-pointer web:transition-colors web:duration-base web:motion-reduce:transition-none",
+  "active:bg-primary/8 web:hover:bg-primary/5",
+].join(" ");

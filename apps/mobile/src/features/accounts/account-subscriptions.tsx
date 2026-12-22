@@ -1,5 +1,4 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useAccountSubscriptions, usePlans } from "@ampm/api-client";
 import {
@@ -15,6 +14,7 @@ import { Button, Row, SectionError, Skeleton, Stack, StatusChip, Text } from "@a
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import {
   activationSourceLabel,
@@ -48,14 +48,14 @@ function SubscriptionActions({
   readonly planName: string | undefined;
   readonly onRecordPayment: ((subscriptionId: string) => void) | undefined;
 }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { id } = subscription;
   return (
     <Row gap={2.5} wrap>
       <Button
         variant="secondary"
         size="sm"
-        onPress={() => router.push(`/leads/subscriptions/${id}`)}
+        {...link(`/leads/subscriptions/${id}`)}
         accessibilityLabel={`Open the ${planName ?? "plan"} subscription`}
         testID={`open-subscription-${id}`}
       >

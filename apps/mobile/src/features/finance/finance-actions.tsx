@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
-
 import type { SubscriptionReportRow } from "@ampm/core";
 import { Button } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 export interface FinanceActionsProps {
   /** Finance and the Super Admin, who read the payments, check them against the bank (TW-80, D-239). */
@@ -37,13 +37,13 @@ function RecordAction({ selected, onRecord }: Pick<FinanceActionsProps, "selecte
 }
 
 function ReconcileAction() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="secondary"
       size="sm"
       icon="refresh"
-      onPress={() => router.push("/finance/reconciliation")}
+      {...link("/finance/reconciliation")}
       testID="finance-reconciliation"
     >
       Check against the bank

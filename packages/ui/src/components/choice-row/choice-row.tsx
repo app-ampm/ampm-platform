@@ -8,6 +8,7 @@ import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
+import { pagePress, type PageHref } from "../link/page-press";
 import { Text } from "../text";
 import { choiceRowStyles, choiceRowWellStyles, type ChoiceRowLook } from "./choice-row.styles";
 
@@ -19,6 +20,8 @@ export interface ChoiceRowProps {
   readonly value: string;
   /** Opens the way to change it: a sheet of options, or the page that holds it. */
   readonly onPress: () => void;
+  /** The page it opens, where it opens one: a real link in a browser. */
+  readonly href?: PageHref | undefined;
   /** `row` (default) in a phone's card, `bar` as one field of a desk's search bar. */
   readonly look?: ChoiceRowLook | undefined;
   /** Whether the sheet it opens is open, for screen readers. */
@@ -63,16 +66,15 @@ function ChoiceText({ label, value, look }: Pick<ChoiceRowProps, "label" | "valu
 export const ChoiceRow: ForwardRefExoticComponent<
   ChoiceRowProps & RefAttributes<ComponentRef<typeof Pressable>>
 > = forwardRef<ComponentRef<typeof Pressable>, ChoiceRowProps>(function ChoiceRow(
-  { icon, label, value, onPress, look = "row", expanded, className, ...rest },
+  { icon, label, value, onPress, href, look = "row", expanded, className, ...rest },
   ref,
 ) {
   return (
     <Pressable
       ref={ref}
-      accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}`}
-      {...(expanded === undefined ? {} : { accessibilityState: { expanded } })}
-      onPress={onPress}
+      aria-expanded={expanded}
+      {...pagePress({ href, onPress })}
       className={cn(choiceRowStyles({ look }), className)}
       {...rest}
     >

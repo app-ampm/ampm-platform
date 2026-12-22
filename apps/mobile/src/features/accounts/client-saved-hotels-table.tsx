@@ -1,7 +1,16 @@
 import { View } from "react-native";
 
 import type { SavedHotelStaffView } from "@ampm/core";
-import { Avatar, Card, DataTable, Row, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import {
+  Avatar,
+  Card,
+  DataTable,
+  Row,
+  StatusChip,
+  Text,
+  type DataTableColumn,
+  type PageLink,
+} from "@ampm/ui";
 
 import {
   savedHotelDay,
@@ -71,7 +80,7 @@ export interface ClientSavedHotelsTableProps {
   /** The loaded saves across every client, newest first. */
   readonly items: readonly SavedHotelStaffView[];
   /** Opens the client's page, where their whole list sits beside their enquiries. */
-  readonly onOpenClient: (accountId: string) => void;
+  readonly linkTo: (accountId: string) => PageLink;
 }
 
 /**
@@ -79,7 +88,7 @@ export interface ClientSavedHotelsTableProps {
  * wrote and the day. From 768 a table; below it each row stacks with the client first. A row opens the
  * client's page.
  */
-export function ClientSavedHotelsTable({ items, onOpenClient }: ClientSavedHotelsTableProps) {
+export function ClientSavedHotelsTable({ items, linkTo }: ClientSavedHotelsTableProps) {
   return (
     <Card
       tone="paper"
@@ -91,7 +100,7 @@ export function ClientSavedHotelsTable({ items, onOpenClient }: ClientSavedHotel
         columns={COLUMNS}
         rows={items}
         keyExtractor={(item) => item.id}
-        onRowPress={(item) => onOpenClient(item.account.id)}
+        rowLink={(item) => linkTo(item.account.id)}
         rowAccessibilityLabel={(item) => savedHotelSummary(item, true)}
       />
     </Card>

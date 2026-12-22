@@ -35,6 +35,10 @@ const COLUMNS: DataTableColumn<Row>[] = [
   },
 ];
 
+/** The classes on an element, as NativeWind is handed them. */
+const classesOf = (element: { readonly props: Record<string, unknown> } | null | undefined) =>
+  String(element?.props["className"] ?? "").split(" ");
+
 describe("DataTable", () => {
   it("renders the headers and every cell value", async () => {
     await renderWithProviders(
@@ -74,6 +78,25 @@ describe("DataTable", () => {
     );
     await fireEvent.press(screen.getByLabelText("Beta"));
     expect(onRowPress).toHaveBeenCalledWith(ROWS[1]);
+  });
+
+  it("changes a row that opens something as the pointer passes, and rings it inside its edges", async () => {
+    await renderWithProviders(
+      <DataTable
+        columns={COLUMNS}
+        rows={ROWS}
+        keyExtractor={(row) => row.id}
+        onRowPress={jest.fn()}
+        rowAccessibilityLabel={(row) => row.name}
+      />,
+    );
+    const row = screen.getByLabelText("Beta");
+    expect(classesOf(row)).toEqual(
+      expect.arrayContaining(["web:hover:bg-primary/5", "active:bg-primary/8"]),
+    );
+    // The table scrolls sideways, so a ring outside the row would be cut off at both ends.
+    const body = screen.getByText("Beta").parent?.parent;
+    expect(classesOf(body)).toContain("web:group-focus-visible:shadow-halo-inside");
   });
 
   it("is not a button without onRowPress", async () => {

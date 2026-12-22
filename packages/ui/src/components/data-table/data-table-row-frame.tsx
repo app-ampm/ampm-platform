@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { groupFocusRingInsideStyles, pressableRowStyles } from "../../lib/surface-styles";
+import { pagePress, type PressTarget } from "../link/page-press";
 
 /** Screen readers hear the open row as selected natively, and as the current one on the web. */
 const SELECTED_ROW_A11Y = {
@@ -15,7 +17,8 @@ export interface DataTableRowFrameProps {
   readonly className: string;
   readonly last: boolean;
   readonly selected: boolean;
-  readonly onPress: (() => void) | undefined;
+  /** What a press on the row does; none for a row to read. */
+  readonly press: PressTarget | undefined;
   readonly label: string | undefined;
 }
 
@@ -23,19 +26,24 @@ export interface DataTableRowFrameProps {
  * One row of a DataTable, as a table line or a phone's stacked block: the divider under it, and, for
  * the open row, a deeper fill plus a bar at its start (a shape as well as a colour, never colour
  * alone; absolute, so it takes no cell's width). A row that opens something is one pressable named by
- * its label. Internal to the DataTable.
+ * its label, changing as the pointer passes over it. Internal to the DataTable.
  */
 export function DataTableRowFrame({
   children,
   className,
   last,
   selected,
-  onPress,
+  press,
   label,
 }: DataTableRowFrameProps) {
   const body = (
     <View
-      className={cn(className, !last && "border-b border-subtle", selected && "bg-surface-inset")}
+      className={cn(
+        className,
+        !last && "border-b border-subtle",
+        selected && "bg-surface-inset",
+        press && groupFocusRingInsideStyles,
+      )}
     >
       {selected ? (
         <View
@@ -46,12 +54,12 @@ export function DataTableRowFrame({
       {children}
     </View>
   );
-  if (!onPress) return body;
+  if (!press) return body;
   return (
     <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
+      {...pagePress(press)}
       accessibilityLabel={label}
+      className={cn("group web:outline-none", pressableRowStyles)}
       {...(selected ? SELECTED_ROW_A11Y : {})}
     >
       {body}

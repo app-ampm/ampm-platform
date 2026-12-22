@@ -12,6 +12,7 @@ import {
   type HotelEnquiryOutcome,
   type HotelEnquiryStatus,
 } from "../../generated/prisma/client.js";
+import { readQueue } from "./enquiry-queue.js";
 
 const ENQUIRY_SELECT = {
   id: true,
@@ -183,15 +184,23 @@ export class EnquiriesRepository {
 
   /**
    * The staff queue: the guard's scope, the query's filters and the service's holder filter, all met;
-   * optionally one client's enquiries (the account hub). The account filter is applied here and never in
-   * `filters`, so the client path — always its own account — cannot be widened by it.
+   * longest wait first (`readQueue`), or one client's (the account hub), newest first. The account filter
+   * is never in `filters`, so the client path (always its own account) cannot be widened by it.
    */
   async listStaff(
     scopeWhere: Prisma.HotelEnquiryWhereInput,
     query: HotelEnquiryListQuery,
     holderWhere: Prisma.HotelEnquiryWhereInput = {},
   ): Promise<{ rows: EnquiryRow[]; nextCursor: string | null }> {
-    return this.page(this.staffWhere(scopeWhere, query, holderWhere), query);
+    const where = this.staffWhere(scopeWhere, query, holderWhere);
+    if (query.accountId) return this.page(where, query);
+    return readQueue(query, ({ where: part, ...read }) =>
+      this.prisma.hotelEnquiry.findMany({
+        where: { AND: [where, part], deletedAt: null },
+        ...read,
+        select: ENQUIRY_SELECT,
+      }),
+    );
   }
 
   /** How many rows the staff queue would list for these filters (the dashboard's cards, D-233). */

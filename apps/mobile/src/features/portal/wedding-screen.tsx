@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
 import {
@@ -14,9 +13,11 @@ import {
   useBreakpoint,
   useLayoutAt,
   type WeddingFunction,
+  type PressTarget,
 } from "@ampm/ui";
 
 import { DemoContactSheet } from "@/features/demo/demo-contact-sheet";
+import { usePageLink } from "@/navigation/use-page-link";
 import type { DemoContactKind } from "@ampm/core";
 
 /** What opens with the wedding, one line per function's colour. */
@@ -49,18 +50,18 @@ function FunctionArches() {
 
 /** Opens the conversation: a client's live chat, or a demo prospect's question to AMPM (D-222). */
 function useAskAboutPlanning() {
-  const router = useRouter();
+  const link = usePageLink();
   const me = useMe();
   const [asking, setAsking] = useState<DemoContactKind | null>(null);
   const isDemo = me.data?.principal.type === "demo";
   return {
-    ask: () => (isDemo ? setAsking("question") : router.push("/portal/chat/new")),
+    ask: isDemo ? { onPress: () => setAsking("question") } : link("/portal/chat/new"),
     asking,
     close: () => setAsking(null),
   };
 }
 
-function WhatOpens({ onAsk }: { readonly onAsk: () => void }) {
+function WhatOpens({ ask }: { readonly ask: PressTarget }) {
   return (
     <Stack gap={5}>
       <Stack gap={2.5}>
@@ -81,7 +82,7 @@ function WhatOpens({ onAsk }: { readonly onAsk: () => void }) {
         ))}
       </Stack>
       <Stack gap={5} className="md:items-start">
-        <Button size="lg" onPress={onAsk} className="md:self-start" testID="wedding-talk">
+        <Button size="lg" {...ask} className="md:self-start" testID="wedding-talk">
           Talk to AMPM about it
         </Button>
         <Text variant="bodySmall" tone="muted" className="text-center md:text-left">
@@ -104,7 +105,7 @@ export function WeddingScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
     <Screen width="wide" tabBar={tabBar} testID="wedding-locked">
       <Columns ratios={[1, 1]} gap={5} className="pt-2.5 lg:items-center lg:pt-16">
         <FunctionArches />
-        <WhatOpens onAsk={ask} />
+        <WhatOpens ask={ask} />
       </Columns>
       <DemoContactSheet kind={asking} onClose={close} />
     </Screen>

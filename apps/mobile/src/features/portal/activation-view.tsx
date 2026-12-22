@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import { Callout, Card, Screen, ScreenHeader } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ActivationGarland } from "./activation-garland";
@@ -30,14 +30,14 @@ function useOfferTitle(): string {
 
 /** A client who already holds some hotels, or enquiries, without the plan (an agreement, a project). */
 function AlreadyYours({ me }: { readonly me: MeResponse }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <>
       {canBrowseHotels(me) ? (
         <Callout
           kind="indicative"
           title="Some hotels are open to you already"
-          action={{ label: "Look at them", onPress: () => router.push("/hotels") }}
+          action={{ label: "Look at them", ...link("/hotels") }}
         />
       ) : null}
       {hasHotelAssistance(me) ? (

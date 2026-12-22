@@ -35,6 +35,7 @@ export function StaffRail({ me, pathname, collapsed }: StaffRailProps) {
       <Drawer
         open={isOpen}
         onClose={close}
+        title={uiCopy.navRail.label}
         closeLabel={uiCopy.navRail.collapse}
         testID="staff-menu"
       >

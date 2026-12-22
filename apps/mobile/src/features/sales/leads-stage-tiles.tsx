@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import type { LeadStatus } from "@ampm/core";
-import { cn, focusRingStyles, ScrollRow, Text } from "@ampm/ui";
+import { cn, focusRingStyles, ScrollRow, Text, pressableRowStyles } from "@ampm/ui";
 
 import { statusLabel } from "./sales.format";
 
@@ -35,7 +35,7 @@ function StageTile({
       accessibilityLabel={`${statusLabel(stage.status)}, ${leadCount(stage.count)}`}
       accessibilityState={{ selected: isOn }}
       onPress={onPress}
-      className={cn("min-w-16 flex-1 gap-1.5 rounded active:opacity-80", focusRingStyles)}
+      className={cn("min-w-16 flex-1 gap-1.5 rounded", pressableRowStyles, focusRingStyles)}
       testID={`leads-stage-${stage.status}`}
     >
       <View

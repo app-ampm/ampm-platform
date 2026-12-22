@@ -1,3 +1,4 @@
+import { createApiClient } from "@ampm/api-client";
 import {
   AppError,
   HOTEL_FORM_ERRORS,
@@ -6,6 +7,7 @@ import {
   hotelFormSessionError,
 } from "@ampm/core";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { HOTEL_FORM_COPY } from "./hotel-form-copy";
 import { refusalOf, saveOutcomeOf } from "./refusal";
@@ -99,12 +101,16 @@ describe("a refused call", () => {
       expect(refusalOf(new AppError("conflict", message))).toEqual({ kind: "message", message });
   });
 
-  it("words a failure the API never worded (a proxy's own page) for a person, not its bare status", () => {
-    for (const status of [403, 404, 429])
-      expect(refusalOf(new AppError("validation_failed", `Request failed (${status})`))).toEqual({
+  it("words a failure the API never worded (a proxy's own page) for a person, not its bare status", async () => {
+    for (const status of [403, 404, 429]) {
+      const proxyPage: typeof fetch = async () => new Response("<h1>Refused</h1>", { status });
+      const api = createApiClient({ baseUrl: "http://api.test", fetch: proxyPage });
+      const error: unknown = await api.get("/x", z.unknown()).catch((caught: unknown) => caught);
+      expect(refusalOf(error)).toEqual({
         kind: "message",
         message: HOTEL_FORM_COPY.errors.unexpected,
       });
+    }
   });
 
   it("words a lost connection and a failure of the API for a person, never as raw text", () => {

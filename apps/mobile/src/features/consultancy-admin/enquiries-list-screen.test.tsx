@@ -242,14 +242,14 @@ describe("StaffEnquiriesListScreen", () => {
     expect(screen.getByTestId("enquiry-assignee-me")).toBeSelected();
   });
 
-  it("says how to reach the older ones while there are more than the page holds", async () => {
-    const older = "These are the newest. Choose a stage to see older ones.";
+  it("says how to reach the rest while there are more than the page holds", async () => {
+    const rest = "These have waited longest. Choose a stage to see the rest.";
     await renderList(routedFetch({ [LIST]: () => page(queue(), SECOND_ENQUIRY_ID) }));
-    expect(await screen.findByText(older)).toBeOnTheScreen();
+    expect(await screen.findByText(rest)).toBeOnTheScreen();
     await screen.unmount();
     await renderList(routedFetch({ [LIST]: () => page(queue()) }));
     expect(await screen.findByText("Ananya Sharma")).toBeOnTheScreen();
-    expect(screen.queryByText(older)).toBeNull();
+    expect(screen.queryByText(rest)).toBeNull();
   });
 
   it("shows the empty state, saying what fills the queue", async () => {

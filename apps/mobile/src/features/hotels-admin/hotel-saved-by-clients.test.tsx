@@ -86,7 +86,7 @@ describe("HotelSavedByClients", () => {
       saversFetch([], page([savedHotelStaffFixture()])),
     );
     expect(await screen.findByText("The Sharma wedding")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /The Sharma wedding/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /The Sharma wedding/ })).toBeNull();
   });
 
   it("names one client in the singular", async () => {

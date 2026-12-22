@@ -1,7 +1,9 @@
 import { View } from "react-native";
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 
 import { ArchImage, Card, Icon, Text, type SceneName } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 export interface ArchLinkCardProps {
   readonly scene: SceneName;
@@ -18,11 +20,11 @@ export interface ArchLinkCardProps {
  *   <ArchLinkCard scene="aravalli" title="27 hotels have old rates" detail="…" href="/hotels-admin" />
  */
 export function ArchLinkCard({ scene, title, detail, href, testID }: ArchLinkCardProps) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Card
       padding="none"
-      onPress={() => router.push(href)}
+      {...link(href)}
       accessibilityLabel={`${title}. ${detail}`}
       className="h-full flex-row items-center gap-4 rounded-xl py-3.5 pl-3.5 pr-5 md:rounded-bar"
       testID={testID}

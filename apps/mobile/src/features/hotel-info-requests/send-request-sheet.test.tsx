@@ -196,8 +196,8 @@ describe("SendRequestSheet", () => {
       new Response(JSON.stringify({ error: { code: "conflict", message } }), { status: 409 });
     await renderWithApi(<Harness />, sheetFetch({}, ["HT"], conflict));
     await fireEvent.press(await screen.findByTestId("send-request-submit"));
-    expect(await screen.findByTestId("request-refusal")).toBeOnTheScreen();
-    expect(screen.getAllByText(message).length).toBeGreaterThan(0);
+    // Once: findByText fails on two.
+    expect(await screen.findByText(message)).toBeOnTheScreen();
     expect(screen.queryByText(ISSUED_URL)).toBeNull();
   });
 

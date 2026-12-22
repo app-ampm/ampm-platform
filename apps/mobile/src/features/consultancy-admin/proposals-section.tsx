@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useStaffProposals } from "@ampm/api-client";
 import type { HotelProposalInternalView } from "@ampm/core";
 import { Button, Card, QueryErrorState, Row, Skeleton, Stack, Text } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { isLiveProposal, newestVersion } from "./consultancy-admin.format";
 import { PROPOSAL_PAPER, ProposalPaper } from "./proposal-paper";
@@ -58,13 +59,13 @@ export function ProposalsSection({ enquiryId, callName }: ProposalsSectionProps)
 
 /** The client's own page of this enquiry (D-236), as they would read it now. */
 function SeeWhatTheySee({ enquiryId, callName }: ProposalsSectionProps) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="secondary"
       size="sm"
       icon="eye"
-      onPress={() => router.push(clientPreviewHref(enquiryId))}
+      {...link(clientPreviewHref(enquiryId))}
       testID="enquiry-preview-as-client"
     >
       {`See what ${callName} sees`}
@@ -149,13 +150,13 @@ function WriteButton({
   readonly proposalId?: string | undefined;
   readonly label: string;
 }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="secondary"
       size="sm"
       icon={proposalId ? "edit" : "plus"}
-      onPress={() => router.push(proposalEditorHref(enquiryId, proposalId))}
+      {...link(proposalEditorHref(enquiryId, proposalId))}
     >
       {label}
     </Button>

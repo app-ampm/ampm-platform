@@ -1,12 +1,20 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useStaffEnquiries } from "@ampm/api-client";
 import { formatDayRange, type AccountContactView, type HotelEnquiryStaffView } from "@ampm/core";
-import { Button, ListItem, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+import {
+  Button,
+  ListItem,
+  SectionError,
+  Skeleton,
+  StatusChip,
+  Text,
+  type PageLink,
+} from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { proposalTag, staffEnquiryBadge } from "../consultancy-admin/consultancy-admin.format";
 
@@ -26,11 +34,10 @@ function stayLine({ dateFrom, dateTo, guestEstimate }: HotelEnquiryStaffView): s
 function AccountEnquiryRow({
   enquiry,
   isFirst,
-  onPress,
-}: {
+  ...link
+}: PageLink & {
   readonly enquiry: HotelEnquiryStaffView;
   readonly isFirst: boolean;
-  readonly onPress: () => void;
 }) {
   const badge = staffEnquiryBadge[enquiry.status];
   const proposal = proposalTag(enquiry.latestProposal)?.label;
@@ -45,7 +52,7 @@ function AccountEnquiryRow({
       meta={proposal}
       trailing={<StatusChip label={badge.label} tone={badge.tone} size="sm" />}
       showChevron
-      onPress={onPress}
+      {...link}
       accessibilityLabel={[title, badge.label, stay, proposal].filter(Boolean).join(", ")}
       className={isFirst ? "border-t-0" : undefined}
       testID={`account-enquiry-${enquiry.id}`}
@@ -57,11 +64,11 @@ function AccountEnquiryRow({
 function EnquiryList({
   items,
   hasMore,
-  onOpen,
+  linkTo,
 }: {
   readonly items: readonly HotelEnquiryStaffView[];
   readonly hasMore: boolean;
-  readonly onOpen: (enquiryId: string) => void;
+  readonly linkTo: (enquiryId: string) => PageLink;
 }) {
   if (items.length === 0) {
     return <Text tone="muted">None yet. One shows here when they ask us about a hotel.</Text>;
@@ -73,7 +80,7 @@ function EnquiryList({
           key={enquiry.id}
           enquiry={enquiry}
           isFirst={index === 0}
-          onPress={() => onOpen(enquiry.id)}
+          {...linkTo(enquiry.id)}
         />
       ))}
       {hasMore ? (
@@ -133,7 +140,7 @@ export function AccountEnquiries({
   canCreate,
   contacts,
 }: AccountEnquiriesProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const enquiries = useStaffEnquiries({ accountId }, { enabled: canRead });
   if (!canRead) return null;
   if (enquiries.isError) {
@@ -157,7 +164,7 @@ export function AccountEnquiries({
         <EnquiryList
           items={enquiries.data.items}
           hasMore={Boolean(enquiries.data.nextCursor)}
-          onOpen={(enquiryId) => router.push(`/enquiries/${enquiryId}`)}
+          linkTo={(enquiryId) => link(`/enquiries/${enquiryId}`)}
         />
       )}
     </Panel>

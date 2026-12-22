@@ -1,9 +1,8 @@
-import { useRouter } from "expo-router";
-
 import type { HotelProposalClientView } from "@ampm/core";
 import { Button, Callout, Columns, ConfirmSheet, Row, Stack } from "@ampm/ui";
 
 import { useKeptFlag } from "@/lib/kept-state";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AskForChanges, type AskForChangesProps } from "./ask-for-changes";
@@ -91,7 +90,7 @@ function ExpiredProposal({ decide }: ProposalDecisions) {
  *   {proposal.status === "shared" ? <ProposalDecision proposal={proposal} /> : null}
  */
 export function ProposalDecision({ proposal }: ProposalDecisionProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const { isWide } = useWindowClass();
   const decisions = useProposalDecision(proposal);
   if (isExpiredForDecision(proposal, new Date())) return <ExpiredProposal {...decisions} />;
@@ -100,9 +99,7 @@ export function ProposalDecision({ proposal }: ProposalDecisionProps) {
       <Button
         size={isWide ? "lg" : "md"}
         fullWidth
-        onPress={() =>
-          router.push({ pathname: "/portal/proposals/[id]/accept", params: { id: proposal.id } })
-        }
+        {...link({ pathname: "/portal/proposals/[id]/accept", params: { id: proposal.id } })}
         testID="proposal-accept"
       >
         {isWide ? "Accept this proposal" : "Accept proposal"}

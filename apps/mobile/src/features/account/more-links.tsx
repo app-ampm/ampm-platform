@@ -1,7 +1,9 @@
 import { Linking } from "react-native";
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 
 import { Card, Icon, ListItem, Row, StatusChip, Text, type IconName } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 interface MoreLinkText {
   readonly title: string;
@@ -41,7 +43,7 @@ function RowEnd({ link }: { readonly link: MoreLink }) {
  *   <MoreLinks links={[{ title: "Notifications", href: "/account/notifications", icon: "bell", waiting: "3 new" }]} />
  */
 export function MoreLinks({ links }: { readonly links: readonly MoreLink[] }) {
-  const router = useRouter();
+  const pageLink = usePageLink();
   if (links.length === 0) return null;
   return (
     <Card padding="none" className="rounded-xl px-4 py-1">
@@ -55,9 +57,9 @@ export function MoreLinks({ links }: { readonly links: readonly MoreLink[] }) {
           trailing={link.waiting || link.detail ? <RowEnd link={link} /> : undefined}
           accessibilityRole="link"
           accessibilityLabel={[link.title, link.waiting, link.detail].filter(Boolean).join(", ")}
-          onPress={() =>
-            link.url ? void Linking.openURL(link.url) : link.href && router.push(link.href)
-          }
+          {...(link.url === undefined
+            ? pageLink(link.href)
+            : { onPress: () => void Linking.openURL(link.url) })}
           className="gap-3.5 border-t-0 py-3.5"
         />
       ))}

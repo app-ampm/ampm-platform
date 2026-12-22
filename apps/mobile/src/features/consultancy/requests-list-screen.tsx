@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useHotelEnquiries } from "@ampm/api-client";
 import type { HotelEnquiryClientView } from "@ampm/core";
@@ -17,6 +16,7 @@ import {
 
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ASKING_CLOSED } from "./consultancy.format";
@@ -31,12 +31,12 @@ type Enquiries = ReturnType<typeof useHotelEnquiries>;
  * the list says what stands in the way (no plan yet, no connection): the new one would say it again.
  */
 function NewEnquiry() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       size="sm"
       icon="plus"
-      onPress={() => router.push("/portal/requests/new")}
+      {...link("/portal/requests/new")}
       accessibilityLabel="New enquiry"
       testID="request-new"
     >
@@ -47,14 +47,14 @@ function NewEnquiry() {
 
 /** No enquiry yet: how one starts, and the way to the hotels. */
 function NoEnquiries() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <EmptyState
       title="You haven’t asked a hotel yet"
       description="Open a hotel you like and ask about your dates. We talk to them for you."
       action={{
         label: "Look at hotels",
-        onPress: () => router.push("/hotels"),
+        ...link("/hotels"),
         variant: "primary",
       }}
     />

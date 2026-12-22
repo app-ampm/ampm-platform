@@ -26,9 +26,7 @@ function useRevoke(open: boolean, request: HotelInfoRequestFullView, onClose: ()
     onClose();
   };
   const onError = (refused: unknown): void => {
-    const { message } = refusalOf(refused, "Could not stop it");
-    setError(message);
-    toast.show({ title: message, tone: "danger" });
+    setError(refusalOf(refused, "Could not stop it").message);
   };
   const confirm = (): void => {
     if (revoke.isPending) return;

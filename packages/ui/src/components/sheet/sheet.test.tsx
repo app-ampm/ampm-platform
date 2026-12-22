@@ -43,7 +43,9 @@ describe("Sheet", () => {
     const scrim = screen.getByTestId("sheet-scrim", { includeHiddenElements: true });
     expect(scrim.props.className).toContain("bg-overlay/70");
     const panel = screen.getByTestId("sheet-panel");
-    expect(panel.props.accessibilityViewIsModal).toBe(true);
+    // On what holds the panel and the toasts, and there alone: iOS reads nothing beside the innermost.
+    expect(screen.getByTestId("sheet-room").props.accessibilityViewIsModal).toBe(true);
+    expect(panel.props.accessibilityViewIsModal).toBeUndefined();
     expect(panel.props.className).toContain("rounded-t-3xl");
     expect(panel.props.className).toContain("on-paper bg-surface");
     expect(panel.props.className).toContain("h-1/2");

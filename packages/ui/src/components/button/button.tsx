@@ -9,6 +9,7 @@ import { ActivityIndicator, Platform, Pressable, View, type PressableProps } fro
 import { useLargeText } from "../../hooks/use-large-text";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
+import { pagePress, type PageHref } from "../link/page-press";
 import { Icon, type IconName } from "../icon";
 import { Text, textStyles } from "../text";
 import {
@@ -20,7 +21,10 @@ import {
   type ButtonVariant,
 } from "./button.styles";
 
-export interface ButtonProps extends Omit<PressableProps, "children" | "disabled" | "style"> {
+export interface ButtonProps extends Omit<
+  PressableProps,
+  "children" | "disabled" | "style" | "onPress"
+> {
   /** The label. An icon-only button omits it and must give `accessibilityLabel`. */
   readonly children?: string | undefined;
   /**
@@ -38,6 +42,9 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "disabled
   readonly loading?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly fullWidth?: boolean | undefined;
+  readonly onPress?: (() => void) | undefined;
+  /** The page it opens: with it the button is a link, a real one in a browser. */
+  readonly href?: PageHref | undefined;
   readonly className?: string;
 }
 
@@ -107,6 +114,10 @@ function BusyIndicator({ variant }: { readonly variant: ButtonVariant }) {
   );
 }
 
+/** A button that opens a page is a link; one that is off just now opens none. */
+const pressOf = (onPress: (() => void) | undefined, href: PageHref | undefined) =>
+  onPress ? pagePress({ href, onPress }) : { accessibilityRole: "button" as const };
+
 /**
  * The one button: a Festival Night pill, 52 tall (`sm` 44). States: default, hover (web), pressed,
  * focus-visible (web, the 3px ring), disabled (dashed, with a label that says what would open it),
@@ -118,6 +129,7 @@ function BusyIndicator({ variant }: { readonly variant: ButtonVariant }) {
  *   <Button variant="secondary" size="sm" iconEnd="arrow-right">Choose</Button>
  *   <Button variant="paper" size="sm" icon="heart" accessibilityLabel="Save hotel" onPress={save} />
  *   <Button disabled>Go live opens at 10 of 10</Button>
+ *   <Button href="/hotels" onPress={() => router.push("/hotels")}>Look at hotels</Button>
  */
 export const Button: ForwardRefExoticComponent<
   ButtonProps & RefAttributes<ComponentRef<typeof Pressable>>
@@ -132,6 +144,8 @@ export const Button: ForwardRefExoticComponent<
     loading = false,
     disabled = false,
     fullWidth = false,
+    onPress,
+    href,
     className,
     accessibilityLabel,
     ...rest
@@ -143,7 +157,7 @@ export const Button: ForwardRefExoticComponent<
   return (
     <Pressable
       ref={ref}
-      accessibilityRole="button"
+      {...pressOf(onPress, inactive ? undefined : href)}
       accessibilityLabel={accessibilityLabel ?? children}
       accessibilityState={{ disabled: inactive, busy: loading }}
       // react-native-web reads aria-*, not accessibilityState: the busy state reaches the browser too.

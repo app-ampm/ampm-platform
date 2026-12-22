@@ -8,7 +8,8 @@ export interface ToastOptions {
   readonly tone?: ToastTone | undefined;
   /**
    * How long it stays, in milliseconds; 0 keeps it until dismissed. Defaults to 4 seconds, or until
-   * dismissed when it has an action, so its action can be reached by keyboard and screen reader.
+   * dismissed for a problem (`warning`, `danger`) and for one with an action, so it can be read and its
+   * action reached by keyboard and screen reader.
    */
   readonly durationMs?: number | undefined;
   readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;
@@ -16,6 +17,25 @@ export interface ToastOptions {
 
 export interface ToastItem extends ToastOptions {
   readonly id: number;
+}
+
+export interface ToastViewportProps {
+  readonly items: readonly ToastItem[];
+  readonly onDismiss: (id: number) => void;
+  readonly dismissLabel?: string | undefined;
+  /**
+   * What the page keeps clear at its top, a phone's clock or the strip that says there is no signal.
+   * The page's own in a pop-up too, whose inset may hold a menu's height: a toast stays where it is as
+   * one opens or closes.
+   */
+  readonly topInset: number;
+  /** The toasts drawn somewhere already, which neither drop in nor speak again; the viewport adds its own. */
+  readonly arrived: Set<number>;
+}
+
+export interface ToastReach {
+  /** Told how far down the window the toasts reach, with the 8 kept clear under them; 0 for none. */
+  readonly onReach?: ((bottom: number) => void) | undefined;
 }
 
 export interface ToastContextValue {

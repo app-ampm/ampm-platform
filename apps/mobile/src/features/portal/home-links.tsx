@@ -1,12 +1,11 @@
-import { useRouter } from "expo-router";
-
 import { Badge, Card, Icon, ListItem } from "@ampm/ui";
 
 import { useClientChatUnread, useIsChatClient } from "@/navigation/client-chat";
+import { usePageLink } from "@/navigation/use-page-link";
 
 /** The way into the client's hotel enquiries (Flow 2), for a client whose plan includes them. */
 export function EnquiriesLink() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <ListItem
       tone="plain"
@@ -14,7 +13,7 @@ export function EnquiriesLink() {
       subtitle="What we asked, and what the hotels said"
       leading={<Icon name="clipboard" />}
       showChevron
-      onPress={() => router.push("/portal/requests")}
+      {...link("/portal/requests")}
       className="border-t-0"
       testID="enquiries-link"
     />
@@ -26,7 +25,7 @@ export function EnquiriesLink() {
  * client has not read (CP-42); the portal's top navigation carries it from 768.
  */
 export function ChatCard() {
-  const router = useRouter();
+  const link = usePageLink();
   const canChat = useIsChatClient();
   const waiting = useClientChatUnread();
   if (!canChat) return null;
@@ -39,7 +38,7 @@ export function ChatCard() {
         leading={<Icon name="message" />}
         trailing={<Badge count={waiting} />}
         showChevron
-        onPress={() => router.push("/portal/chat")}
+        {...link("/portal/chat")}
         className="border-t-0"
         testID="chat-link"
       />

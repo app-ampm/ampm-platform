@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { LeadStatus, LeadView } from "@ampm/core";
-import { Button, Card, cn, Row, Stack, Text } from "@ampm/ui";
+import { Button, Card, cn, Row, Stack, Text, type PageLink } from "@ampm/ui";
 
 import { LeadBoardCard } from "./lead-board-card";
 import { statusLabel } from "./sales.format";
@@ -19,7 +19,7 @@ export interface LeadsBoardColumnProps {
   readonly now: number;
   /** The lead to start with, in gold wherever it stands. */
   readonly firstId: string | undefined;
-  readonly onOpen: (leadId: string) => void;
+  readonly linkTo: (leadId: string) => PageLink;
 }
 
 /** The stage's name, and how many leads it holds. */
@@ -76,7 +76,7 @@ export function LeadsBoardColumn({
   leads,
   now,
   firstId,
-  onOpen,
+  linkTo,
 }: LeadsBoardColumnProps) {
   const [isOpen, setOpen] = useState(false);
   const shown = isOpen ? leads : leads.slice(0, SHOWN);
@@ -102,7 +102,7 @@ export function LeadsBoardColumn({
             lead={lead}
             now={now}
             isFirst={lead.id === firstId}
-            onPress={() => onOpen(lead.id)}
+            {...linkTo(lead.id)}
           />
         ))}
         {more > 0 ? <MoreButton status={status} more={more} onPress={() => setOpen(true)} /> : null}

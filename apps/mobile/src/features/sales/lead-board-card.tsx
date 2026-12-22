@@ -1,19 +1,18 @@
 import { View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
-import { Artwork, Avatar, Card, sceneFor, Stack, StatusChip, Text } from "@ampm/ui";
+import { Artwork, Avatar, Card, sceneFor, Stack, StatusChip, Text, type PageLink } from "@ampm/ui";
 
 import { leadCardLabel } from "./lead-signals";
 import { LeadSignalLines } from "./lead-signal-lines";
 import { leadPlan } from "./sales.format";
 
-export interface LeadBoardCardProps {
+export interface LeadBoardCardProps extends PageLink {
   readonly lead: LeadView;
   /** The time due calls are measured against, in milliseconds: the board reads the clock once. */
   readonly now: number;
   /** The lead to start with: gold, one on the board. */
   readonly isFirst: boolean;
-  readonly onPress: () => void;
 }
 
 /** Gold for the one to start with, deep peacock for one who has joined, paper for the rest. */
@@ -43,15 +42,15 @@ function CardPicture({ lead }: { readonly lead: LeadView }) {
  * One lead in a stage's column (Admin-Leads): the place as a picture with its owner on the corner, the
  * name, where, when and how many, and what is next or late.
  *
- *   <LeadBoardCard lead={lead} now={Date.now()} isFirst={false} onPress={() => openLead(lead.id)} />
+ *   <LeadBoardCard lead={lead} now={Date.now()} isFirst={false} {...linkTo(lead.id)} />
  */
-export function LeadBoardCard({ lead, now, isFirst, onPress }: LeadBoardCardProps) {
+export function LeadBoardCard({ lead, now, isFirst, ...link }: LeadBoardCardProps) {
   return (
     <Card
       tone={toneOf(lead, isFirst)}
       padding="none"
       className="rounded-lg md:rounded-lg"
-      onPress={onPress}
+      {...link}
       accessibilityLabel={leadCardLabel(lead, now)}
       testID={`lead-card-${lead.id}`}
     >

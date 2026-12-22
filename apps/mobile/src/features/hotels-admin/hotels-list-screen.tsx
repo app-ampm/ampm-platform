@@ -3,7 +3,9 @@ import { useRouter } from "expo-router";
 
 import { useStaffAccess, useStaffDashboard, useStaffHotels } from "@ampm/api-client";
 import type { HotelStaffFreshness, HotelStaffView } from "@ampm/core";
-import { Screen, Stack } from "@ampm/ui";
+import { Screen, Stack, type PageLink } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { InviteHotelSheet } from "../hotel-info-requests/invite-hotel-sheet";
 import { RequestUpdatesSheet } from "../hotel-info-requests/request-updates-sheet";
@@ -78,6 +80,21 @@ function HotelsSheets({
   );
 }
 
+/** The pages this one leads to: a hotel's own, and the one a hotel is added on. */
+function useHotelPages() {
+  const router = useRouter();
+  const link = usePageLink();
+  return {
+    linkTo: (hotel: HotelStaffView): PageLink =>
+      link({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId: hotel.id } }),
+    // One form at a time: in a browser, one left half filled under other pages comes back with its words.
+    create: {
+      href: "/hotels-admin/new",
+      onPress: () => router.navigate("/hotels-admin/new", { dangerouslySingular: true }),
+    } satisfies PageLink,
+  };
+}
+
 export interface HotelsListScreenProps {
   readonly tabBar?: ReactNode;
   /** The `freshness` search param (TW-21; the dashboard's card opens `stale`), or null for none. */
@@ -93,21 +110,21 @@ export interface HotelsListScreenProps {
  *   <HotelsListScreen tabBar={<AppTabBar />} />
  */
 export function HotelsListScreen({ tabBar, freshness = null }: HotelsListScreenProps) {
-  const router = useRouter();
+  const pages = useHotelPages();
   const filters = useCatalogueFilters(freshness);
   const hotels = useStaffHotels(filters.query);
   const counts = useStaffDashboard().data?.hotels;
   const sheets = useHotelsSheets();
-  const onOpen = (hotel: HotelStaffView): void =>
-    router.push({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId: hotel.id } });
-  // One form at a time: in a browser, one left half filled under other pages comes back with its words.
-  const onCreate = (): void => router.navigate("/hotels-admin/new", { dangerouslySingular: true });
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <HotelsHeader onSearch={filters.search} onCreate={onCreate} onMore={sheets.show("more")} />
+        <HotelsHeader
+          onSearch={filters.search}
+          create={pages.create}
+          onMore={sheets.show("more")}
+        />
       }
     >
       <Stack gap={5}>
@@ -122,7 +139,7 @@ export function HotelsListScreen({ tabBar, freshness = null }: HotelsListScreenP
         />
         <HotelsBody
           hotels={hotels}
-          onOpen={onOpen}
+          linkTo={pages.linkTo}
           freshness={filters.freshness}
           filtered={filters.filtered}
           onClear={filters.clear}

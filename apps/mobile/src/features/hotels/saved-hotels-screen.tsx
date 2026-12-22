@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 
 import { useMe, useSavedHotels } from "@ampm/api-client";
@@ -8,6 +7,7 @@ import { Button, Screen, ScreenHeader, Stack } from "@ampm/ui";
 import { DiscoveryTabs, useHasDiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useAreaNavigation } from "@/navigation/use-area-navigation";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { canBrowseHotels } from "../portal/portal.format";
@@ -34,8 +34,8 @@ export interface SavedHotelsScreenProps {
  * it shows only when the account can still browse and has at least two saved.
  */
 export function SavedHotelsScreen({ tabBar }: SavedHotelsScreenProps) {
-  const router = useRouter();
-  const { open } = useAreaNavigation();
+  const link = usePageLink();
+  const area = useAreaNavigation();
   const saved = useSavedHotels();
   const canBrowse = useCanBrowseHotels();
   const { canRequest } = useHotelPagePermissions();
@@ -60,10 +60,10 @@ export function SavedHotelsScreen({ tabBar }: SavedHotelsScreenProps) {
         saved={saved}
         compare={compare}
         guests={guests}
-        onOpen={(id) => router.push({ pathname: "/hotels/[id]", params: { id } })}
+        linkTo={(id) => link({ pathname: "/hotels/[id]", params: { id } })}
         onEditNote={notes.start}
         // Back to the search when it is already under this screen, instead of piling a second one on.
-        onBrowse={canBrowse ? () => open("/hotels") : undefined}
+        browse={canBrowse ? area.link("/hotels") : undefined}
       />
       {compare.comparing ? (
         <CompareBar count={compare.selected.length} onCompare={compare.open} />

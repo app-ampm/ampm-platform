@@ -115,14 +115,15 @@ describe("the reissued link", () => {
   });
 });
 
-describe("a refusal shows the API's own message in its sheet", () => {
+describe("a refusal shows the API's own message in its sheet, once", () => {
   const changed = "This request changed meanwhile: reload it and try again";
 
-  it("on a reissue, above the warning, with no link", async () => {
+  it("on a reissue, as a message over it, with no link", async () => {
     await renderActions({ [`${REQUEST}/reissue`]: () => refusal(409, "conflict", changed) });
     await fireEvent.press(screen.getByTestId("request-reissue"));
     await fireEvent.press(await screen.findByTestId("reissue-submit"));
-    expect(await screen.findByTestId("reissue-refusal")).toHaveTextContent(changed);
+    // findByText fails on two: the message is drawn over the open sheet, so the sheet need not repeat it.
+    expect(await within(screen.getByTestId("reissue")).findByText(changed)).toBeOnTheScreen();
     expect(screen.queryByText(ISSUED_URL)).toBeNull();
   });
 
@@ -154,22 +155,24 @@ describe("a refusal shows the API's own message in its sheet", () => {
     expect(sent[REQUEST]).toEqual({ extendDays: 7 });
   });
 
-  it("on an edit, at the top of the sheet", async () => {
+  it("on an edit, as a message over it", async () => {
     const message = "A revoked request is read-only";
     await renderActions({ [REQUEST]: () => refusal(409, "conflict", message) });
     await fireEvent.press(screen.getByTestId("request-edit"));
     await fireEvent.changeText(await screen.findByTestId("edit-request-label"), "Lake refresh");
     await fireEvent.press(screen.getByTestId("edit-request-submit"));
-    expect(await screen.findByTestId("edit-request-refusal")).toHaveTextContent(message);
+    const sheet = screen.getByTestId("edit-request");
+    expect(await within(sheet).findByText(message)).toBeOnTheScreen();
   });
 
-  it("on a recorded share, under the form", async () => {
+  it("on a recorded share, as a message over it", async () => {
     const message = "A revoked request is read-only";
     await renderActions({ [`${REQUEST}/share-record`]: () => refusal(409, "conflict", message) });
     await fireEvent.press(screen.getByTestId("request-share"));
     await fireEvent.press(await screen.findByTestId("record-share-form-channel-copy"));
     await fireEvent.press(screen.getByTestId("record-share-form-submit"));
-    expect(await screen.findByTestId("record-share-form-refused")).toHaveTextContent(message);
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Dismiss" })).toBeOnTheScreen();
   });
 });
 

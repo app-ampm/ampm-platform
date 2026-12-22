@@ -41,7 +41,7 @@ function useEditRequest(open: boolean, request: HotelInfoRequestFullView, onClos
   };
   const onError = (error: unknown): void => {
     const refused = refusalOf(error, "Could not save it");
-    setErrors({ ...refused.fields, form: refused.message });
+    setErrors(refused.fields);
     toast.show({ title: refused.message, tone: "danger" });
   };
   const submit = (): void => {
@@ -89,12 +89,12 @@ function EditRecipientFields({ draft, patch, errors }: EditFieldsProps) {
   );
 }
 
-/** The label and note the hotel sees, the recipient AMPM emails, and the API's word on a refusal. */
+/** The label and note the hotel sees, the recipient AMPM emails, and a word when nothing has changed. */
 function EditFields({ draft, patch, errors }: EditFieldsProps) {
   return (
     <Stack gap={4}>
       {errors.form ? (
-        <Callout kind="danger" title={errors.form} testID="edit-request-refusal" />
+        <Callout kind="danger" title={errors.form} testID="edit-request-unchanged" />
       ) : null}
       <Input
         label="What we call the hotel"

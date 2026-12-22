@@ -5,6 +5,8 @@ import { useDiscardEnquiryDraft } from "@ampm/api-client";
 import type { HotelEnquiryClientDetailView } from "@ampm/core";
 import { Button, Callout, ConfirmSheet, Row, Stack, useToast } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
+
 /** The discard and its confirm: done, the client is back at their requests. */
 function useDiscardDraft(enquiryId: string) {
   const router = useRouter();
@@ -33,7 +35,7 @@ export function EnquiryDraftActions({
 }: {
   readonly enquiry: HotelEnquiryClientDetailView;
 }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { confirming, setConfirming, run, isPending } = useDiscardDraft(enquiry.id);
   const resume = { pathname: "/portal/requests/new", params: { draftId: enquiry.id } } as const;
   return (
@@ -42,7 +44,7 @@ export function EnquiryDraftActions({
         We haven’t seen it. Finish it and send it when you’re ready.
       </Callout>
       <Row gap={3} wrap>
-        <Button onPress={() => router.push(resume)} testID="enquiry-draft-continue">
+        <Button {...link(resume)} testID="enquiry-draft-continue">
           Finish and send
         </Button>
         <Button

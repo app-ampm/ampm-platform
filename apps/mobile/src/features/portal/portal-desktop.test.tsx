@@ -104,8 +104,8 @@ describe("The client's home at a desk (Portal-Start)", () => {
     await renderPortal(homeApi([], []));
     expect(await screen.findByText("Where will it happen, Ananya?")).toBeOnTheScreen();
     expect(await screen.findByRole("button", { name: "Place: Udaipur" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Dates: 12–14 Feb 2027" })).toBeOnTheScreen();
-    await fireEvent.press(await screen.findByRole("button", { name: "Show 3 hotels" }));
+    expect(screen.getByRole("link", { name: "Dates: 12–14 Feb 2027" })).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("link", { name: "Show 3 hotels" }));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/hotels",
       params: { destinationId: UDAIPUR.id },
@@ -123,7 +123,7 @@ describe("The client's home at a desk (Portal-Start)", () => {
     expect(await card.findByText("Proposal")).toBeOnTheScreen();
     expect(card.getByText("We asked on 4 Nov.")).toBeOnTheScreen();
     expect(card.getByText("Saved. We haven’t asked yet.")).toBeOnTheScreen();
-    await fireEvent.press(card.getByRole("button", { name: "Compare them" }));
+    await fireEvent.press(card.getByRole("link", { name: "Compare them" }));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/hotels/compare",
       params: { ids: HOTELS.map((hotel) => hotel.id).join(",") },
@@ -135,7 +135,7 @@ describe("The client's home at a desk (Portal-Start)", () => {
     const step = within(await screen.findByTestId("next-step"));
     expect(await step.findByText("Read the Raj Niwas Palace proposal")).toBeOnTheScreen();
     expect(step.getByText("Needs your answer by 5 Jan")).toBeOnTheScreen();
-    await fireEvent.press(step.getByRole("button", { name: "Read it" }));
+    await fireEvent.press(step.getByRole("link", { name: "Read it" }));
     expect(mockPush).toHaveBeenLastCalledWith(`/portal/requests/${PROPOSAL_WAITS.id}`);
     // The board stands it beside their hotels.
     expect(drawnOrder(/^(next-step|your-hotels)$/)).toEqual(["your-hotels", "next-step"]);
@@ -194,12 +194,15 @@ describe("The client's home at a desk (Portal-Start)", () => {
 
   it("starts from a place, with the plan's days beside the heading", async () => {
     await renderPortal(homeApi([], []));
-    await fireEvent.press(await screen.findByRole("button", { name: "Udaipur, 38 hotels" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Udaipur, 38 hotels" }));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: "/hotels/destinations/[id]",
       params: { id: UDAIPUR.id, name: "Udaipur" },
     });
-    expect(screen.getByTestId("manage-plan-link")).toBeOnTheScreen();
+    expect(screen.getByTestId("manage-plan-link")).toHaveProp(
+      "className",
+      expect.stringContaining("web:hover:opacity-80"),
+    );
   });
 
   it("keeps the phone's order: the search card, the plan's days, then the arches", async () => {
@@ -207,7 +210,7 @@ describe("The client's home at a desk (Portal-Start)", () => {
     await renderPortal(homeApi(HOTELS, []));
     expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(await screen.findByText("Your three")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Raj Niwas Palace, Saved" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Raj Niwas Palace, Saved" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Compare these hotels" })).toBeOnTheScreen();
     // A phone's gold card is kept for a proposal that waits.
     expect(screen.queryByTestId("next-step")).toBeNull();

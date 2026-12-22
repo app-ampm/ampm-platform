@@ -1,5 +1,3 @@
-import { useRouter } from "expo-router";
-
 import {
   coupleSubtitle,
   type AccountContactView,
@@ -10,6 +8,7 @@ import { Avatar, Button, Row, Stack, Text } from "@ampm/ui";
 import { ContactButtons } from "@/components/contact-buttons";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { relationLabel } from "../accounts/accounts.format";
 import { useEnquiryClient, type EnquiryClient } from "./use-enquiry-client";
@@ -59,14 +58,9 @@ function ClientIdentity({ name, account }: Pick<EnquiryClient, "name" | "account
  * account's name, which the enquiry carries itself.
  */
 export function EnquiryClientPanel({ enquiry }: { readonly enquiry: Enquiry }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { account, contact, name } = useEnquiryClient(enquiry);
   const rows = reachRows(contact, enquiry.contactPreference);
-  const openAccount = (): void =>
-    router.push({
-      pathname: "/leads/accounts/[accountId]",
-      params: { accountId: enquiry.accountId },
-    });
   return (
     <Panel title="The client" testID="enquiry-client-card">
       <ClientIdentity name={name} account={account} />
@@ -82,7 +76,15 @@ export function EnquiryClientPanel({ enquiry }: { readonly enquiry: Enquiry }) {
           />
         ) : null}
         {account.isSuccess ? (
-          <Button variant="secondary" size="sm" iconEnd="arrow-right" onPress={openAccount}>
+          <Button
+            variant="secondary"
+            size="sm"
+            iconEnd="arrow-right"
+            {...link({
+              pathname: "/leads/accounts/[accountId]",
+              params: { accountId: enquiry.accountId },
+            })}
+          >
             Open client account
           </Button>
         ) : null}

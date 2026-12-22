@@ -1,12 +1,21 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useStaffServiceAgreements } from "@ampm/api-client";
 import { clientAmount, type ServiceAgreementStaffView } from "@ampm/core";
-import { Button, ListItem, MoneyText, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+import {
+  Button,
+  ListItem,
+  MoneyText,
+  SectionError,
+  Skeleton,
+  StatusChip,
+  Text,
+  type PressTarget,
+} from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { AgreementCreateForm } from "../consultancy-admin/agreement-create-form";
 import { feeStructureLabel } from "../consultancy-admin/consultancy-admin.form";
@@ -23,11 +32,12 @@ const TITLE = "Agreements";
 function AgreementRow({
   agreement,
   isFirst,
-  onPress,
+  press,
 }: {
   readonly agreement: ServiceAgreementStaffView;
   readonly isFirst: boolean;
-  readonly onPress: () => void;
+  /** The enquiry it was drafted for, or its own sheet. */
+  readonly press: PressTarget;
 }) {
   const badge = staffAgreementBadge[agreement.status];
   const structure = feeStructureLabel(agreement.feeStructure);
@@ -46,7 +56,7 @@ function AgreementRow({
         </View>
       }
       showChevron
-      onPress={onPress}
+      {...press}
       accessibilityLabel={`${agreement.serviceName}, ${badge.label}, ${structure}`}
       className={isFirst ? "border-t-0" : undefined}
       testID={`account-agreement-${agreement.id}`}
@@ -56,10 +66,10 @@ function AgreementRow({
 
 function AgreementsBody({
   agreements,
-  onOpen,
+  pressOf,
 }: {
   readonly agreements: ReturnType<typeof useStaffServiceAgreements>;
-  readonly onOpen: (agreement: ServiceAgreementStaffView) => void;
+  readonly pressOf: (agreement: ServiceAgreementStaffView) => PressTarget;
 }) {
   if (agreements.isPending) return <Skeleton className="h-16 w-full" />;
   const items = agreements.data?.items ?? [];
@@ -75,7 +85,7 @@ function AgreementsBody({
           key={agreement.id}
           agreement={agreement}
           isFirst={index === 0}
-          onPress={() => onOpen(agreement)}
+          press={pressOf(agreement)}
         />
       ))}
     </View>
@@ -99,7 +109,7 @@ export interface AccountAgreementsProps {
  *   <AccountAgreements accountId={id} canRead canCreate />
  */
 export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgreementsProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const agreements = useStaffServiceAgreements({ accountId }, { enabled: canRead });
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -113,10 +123,10 @@ export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgre
       />
     );
   }
-  const open = (agreement: ServiceAgreementStaffView): void => {
-    if (agreement.hotelEnquiryId) router.push(`/enquiries/${agreement.hotelEnquiryId}`);
-    else setOpenId(agreement.id);
-  };
+  const pressOf = (agreement: ServiceAgreementStaffView): PressTarget =>
+    agreement.hotelEnquiryId
+      ? link(`/enquiries/${agreement.hotelEnquiryId}`)
+      : { onPress: () => setOpenId(agreement.id) };
   const newButton = (
     <Button
       variant="secondary"
@@ -137,7 +147,7 @@ export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgre
         trailing={canCreate && !creating ? newButton : undefined}
         testID="account-agreements"
       >
-        <AgreementsBody agreements={agreements} onOpen={open} />
+        <AgreementsBody agreements={agreements} pressOf={pressOf} />
       </Panel>
       {creating ? (
         <AgreementCreateForm

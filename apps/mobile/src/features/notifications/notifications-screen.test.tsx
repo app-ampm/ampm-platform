@@ -82,7 +82,7 @@ describe("NotificationsScreen", () => {
 
   it("opens the choice of what AMPM sends", async () => {
     await renderWithApi(<NotificationsScreen />, inboxApi([]));
-    await fireEvent.press(screen.getByRole("button", { name: "Choose what we send you" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Choose what we send you" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/account/notification-preferences");
   });
 

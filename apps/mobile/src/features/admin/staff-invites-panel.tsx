@@ -1,11 +1,11 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useReinviteStaffUser } from "@ampm/api-client";
 import { formatShortDay, type StaffUserView } from "@ampm/core";
 import { Avatar, Button, Row, Stack, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { inviteToast, waitingTitle } from "./admin.format";
 
@@ -32,13 +32,12 @@ function InviteState({ user, now }: InvitedPersonProps) {
 
 /** Opens their page, and sends the invite again. */
 function useInvitedPerson(user: StaffUserView) {
-  const router = useRouter();
+  const link = usePageLink();
   const toast = useToast();
   const reinvite = useReinviteStaffUser(user.id);
   return {
     sending: reinvite.isPending,
-    openPerson: (): void =>
-      router.push({ pathname: "/admin/users/[userId]", params: { userId: user.id } }),
+    person: link({ pathname: "/admin/users/[userId]", params: { userId: user.id } }),
     sendAgain: (): void =>
       reinvite.mutate(undefined, {
         onSuccess: (sent) => toast.show(inviteToast(sent)),
@@ -49,7 +48,7 @@ function useInvitedPerson(user: StaffUserView) {
 
 /** Someone invited who has not signed in: where that stands, and the two things to do about it. */
 function InvitedPerson({ user, now }: InvitedPersonProps) {
-  const { sending, openPerson, sendAgain } = useInvitedPerson(user);
+  const { sending, person, sendAgain } = useInvitedPerson(user);
   return (
     <Stack gap={3} testID={`invited-${user.id}`}>
       <Row gap={3}>
@@ -69,12 +68,7 @@ function InvitedPerson({ user, now }: InvitedPersonProps) {
         >
           Send the invite again
         </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={openPerson}
-          testID={`invited-role-${user.id}`}
-        >
+        <Button variant="secondary" size="sm" {...person} testID={`invited-role-${user.id}`}>
           {user.inviteFailed ? "Correct their email" : "Change their role"}
         </Button>
       </Row>

@@ -32,7 +32,7 @@ export interface HotelPageProps {
   /** The round arrow over a phone's picture: where the client came from. */
   readonly onBack: () => void;
   /** The link over the page at a desk, which says where it goes. */
-  readonly upLink: Pick<BackLinkProps, "label" | "onPress">;
+  readonly upLink: Pick<BackLinkProps, "label" | "href" | "onPress">;
   /** A notice on the page: the staff preview's "as a client sees it". */
   readonly banner?: ReactNode;
 }
@@ -62,14 +62,14 @@ function ClientHotel({
   readonly hotel: HotelDetailView;
   readonly onBack: () => void;
 }) {
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   const permissions = useHotelPagePermissions();
   const { places, wedding, guests } = useWeddingFacts(permissions.canRequest);
   const { id, name } = hotel.destination;
   const inPlace = places.find((place) => place.id === id)?.hotelCount;
   const upLink = {
     label: inPlace ? `${hotelCountLabel(inPlace, false)} in ${name}` : `Hotels in ${name}`,
-    onPress: () => open({ pathname: "/hotels", params: { destinationId: id } }),
+    ...link({ pathname: "/hotels", params: { destinationId: id } }),
   };
   return (
     <HotelPage

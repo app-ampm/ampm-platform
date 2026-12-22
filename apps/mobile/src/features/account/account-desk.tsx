@@ -1,5 +1,4 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useNotificationPreferences, usePortalPlan } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
@@ -22,6 +21,7 @@ import { channelsLine, topicCopy } from "@/features/notifications/preferences.fo
 import { PRIVACY_URL, TERMS_URL } from "@/lib/site-links";
 import { useSignOut } from "@/navigation/sign-out";
 import { showsTrialScreens } from "@/navigation/trial-screens";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { contactFacts, personLine, planFacts } from "./account.format";
 import { WeddingsCard } from "./weddings-card";
@@ -47,7 +47,7 @@ function You({ me }: { readonly me: MeResponse }) {
 
 /** What AMPM tells them about and how, as it is set now, with the way to change it. */
 function TellMeAbout() {
-  const router = useRouter();
+  const link = usePageLink();
   const { data, error, refetch } = useNotificationPreferences();
   if (error)
     return <SectionError title="Tell me about" error={error} onRetry={() => void refetch()} />;
@@ -67,7 +67,7 @@ function TellMeAbout() {
       <Button
         variant="secondary"
         size="sm"
-        onPress={() => router.push("/account/notification-preferences")}
+        {...link("/account/notification-preferences")}
         testID="account-preferences"
       >
         Change what we send you
@@ -78,7 +78,7 @@ function TellMeAbout() {
 
 /** The client's plan, and the page with its receipts. */
 function PlanSection({ me }: { readonly me: MeResponse }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { data, error, refetch } = usePortalPlan();
   if (error)
     return <SectionError title="Hotel discovery" error={error} onRetry={() => void refetch()} />;
@@ -86,12 +86,7 @@ function PlanSection({ me }: { readonly me: MeResponse }) {
   return (
     <Panel title="Hotel discovery" testID="account-plan">
       <FactList items={planFacts(data, me)} />
-      <Button
-        variant="secondary"
-        size="sm"
-        onPress={() => router.push("/portal/plan")}
-        testID="account-plan-open"
-      >
+      <Button variant="secondary" size="sm" {...link("/portal/plan")} testID="account-plan-open">
         Your plan and receipts
       </Button>
     </Panel>

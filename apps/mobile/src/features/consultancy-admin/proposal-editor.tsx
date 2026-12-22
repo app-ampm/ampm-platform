@@ -1,5 +1,5 @@
 import type { HotelEnquiryStaffDetailView, HotelProposalInternalView } from "@ampm/core";
-import { Screen, SplitPane, Stack, useLayoutAt } from "@ampm/ui";
+import { Screen, SplitPane, Stack, useLayoutAt, type PageLink } from "@ampm/ui";
 
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useUnsavedPage } from "@/navigation/use-unsaved-page";
@@ -21,7 +21,7 @@ export interface ProposalEditorProps {
   /** Back to the enquiry. */
   readonly onLeave: () => void;
   /** Opens the client's own page of the enquiry. */
-  readonly onPreview: () => void;
+  readonly preview: PageLink;
 }
 
 /**
@@ -31,7 +31,7 @@ export interface ProposalEditorProps {
  * not saved. On a phone the gold button stays at the foot of the page.
  */
 export function ProposalEditor(props: ProposalEditorProps) {
-  const { enquiry, proposal, callName, onCreated, onLeave, onPreview } = props;
+  const { enquiry, proposal, callName, onCreated, onLeave, preview } = props;
   const isWide = useLayoutAt("md");
   const editor = useProposalEditor({ enquiryId: enquiry.id, proposal, onCreated });
   const page = useUnsavedPage(editor.isChanged);
@@ -39,7 +39,7 @@ export function ProposalEditor(props: ProposalEditorProps) {
   return (
     <Screen
       width="wide"
-      header={<ProposalEditorHeader {...action} onBack={onLeave} onPreview={onPreview} />}
+      header={<ProposalEditorHeader {...action} onBack={onLeave} preview={preview} />}
       footer={isWide ? null : <ProposalMainAction {...action} className="self-stretch" />}
     >
       <SplitPane

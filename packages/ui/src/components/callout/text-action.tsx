@@ -7,6 +7,7 @@ import {
 import { Pressable, type PressableProps } from "react-native";
 
 import { cn } from "../../lib/cn";
+import { pagePress, type PageHref } from "../link/page-press";
 import { focusRingStyles } from "../../lib/surface-styles";
 import { Icon } from "../icon";
 import { Text } from "../text";
@@ -14,6 +15,8 @@ import { Text } from "../text";
 export interface TextActionProps extends Omit<PressableProps, "children" | "style" | "disabled"> {
   readonly label: string;
   readonly onPress: () => void;
+  /** The page it opens, where it opens one: the action is then a link. */
+  readonly href?: PageHref | undefined;
   readonly disabled?: boolean | undefined;
   readonly className?: string;
 }
@@ -29,17 +32,16 @@ export interface TextActionProps extends Omit<PressableProps, "children" | "styl
 export const TextAction: ForwardRefExoticComponent<
   TextActionProps & RefAttributes<ComponentRef<typeof Pressable>>
 > = forwardRef<ComponentRef<typeof Pressable>, TextActionProps>(function TextAction(
-  { label, onPress, disabled = false, className, accessibilityLabel, ...rest },
+  { label, onPress, href, disabled = false, className, accessibilityLabel, ...rest },
   ref,
 ) {
   return (
     <Pressable
       ref={ref}
-      accessibilityRole="button"
+      {...pagePress({ href: disabled ? undefined : href, onPress })}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onPress}
       className={cn(
         "-my-3 min-h-touch min-w-touch flex-row items-center gap-1 self-start rounded-full",
         "web:transition-opacity web:duration-fast web:motion-reduce:transition-none",

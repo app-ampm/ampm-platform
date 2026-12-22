@@ -84,7 +84,10 @@ describe("LeadsListScreen on a phone (Team-Leads)", () => {
     expect(await screen.findByText("Rohit Malhotra")).toBeOnTheScreen();
     expect(screen.getByText("1 lead")).toBeOnTheScreen();
     expect(isOn("leads-stage-new")).toBe(true);
-    const row = within(screen.getByTestId(`lead-row-${LEAD_ID}`));
+    const card = screen.getByTestId(`lead-row-${LEAD_ID}`);
+    // It answers the pointer, in a narrow window on a computer.
+    expect(card).toHaveProp("className", expect.stringContaining("web:hover:bg-primary/5"));
+    const row = within(card);
     expect(row.getByText("Udaipur or Goa, Dec 2027, 250 guests")).toBeOnTheScreen();
     expect(row.getByText("Came in today")).toBeOnTheScreen();
     expect(row.getByText("Asked for a demo")).toBeOnTheScreen();

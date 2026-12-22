@@ -1,11 +1,20 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
-import { Icon, ListItem, LoadMore, SectionError, Skeleton, StatusChip, Text } from "@ampm/ui";
+import {
+  Icon,
+  ListItem,
+  LoadMore,
+  SectionError,
+  Skeleton,
+  StatusChip,
+  Text,
+  type PageLink,
+} from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import {
   savedHotelDay,
@@ -23,11 +32,10 @@ import {
 function AccountSavedHotelRow({
   item,
   isFirst,
-  onPress,
-}: {
+  ...link
+}: PageLink & {
   readonly item: SavedHotelStaffView;
   readonly isFirst: boolean;
-  readonly onPress: () => void;
 }) {
   const chip = savedHotelStatusChip(item.hotel);
   return (
@@ -39,7 +47,7 @@ function AccountSavedHotelRow({
       meta={savedHotelNote(item.note) ?? undefined}
       trailing={chip ? <StatusChip label={chip.label} tone={chip.tone} size="sm" /> : undefined}
       showChevron
-      onPress={onPress}
+      {...link}
       accessibilityLabel={savedHotelSummary(item)}
       className={isFirst ? "border-t-0" : undefined}
       testID={`account-saved-hotel-${item.id}`}
@@ -50,10 +58,10 @@ function AccountSavedHotelRow({
 /** The loaded saves, newest first, with a button that loads the rest of the list. */
 function SavedHotelList({
   saved,
-  onOpen,
+  linkTo,
 }: {
   readonly saved: CursorListResult<SavedHotelStaffView>;
-  readonly onOpen: (hotelId: string) => void;
+  readonly linkTo: (hotelId: string) => PageLink;
 }) {
   return (
     <View>
@@ -62,7 +70,7 @@ function SavedHotelList({
           key={item.id}
           item={item}
           isFirst={index === 0}
-          onPress={() => onOpen(item.hotel.id)}
+          {...linkTo(item.hotel.id)}
         />
       ))}
       <LoadMore
@@ -90,14 +98,14 @@ export interface AccountSavedHotelsProps {
  *   <AccountSavedHotels accountId={id} canRead={permissions.canReadSavedHotels} />
  */
 export function AccountSavedHotels({ accountId, canRead }: AccountSavedHotelsProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const saved = useClientSavedHotels({ accountId }, { enabled: canRead });
   if (!canRead) return null;
   if (saved.isError) {
     return <SectionError title="Saved hotels" error={saved.error} onRetry={saved.refetch} />;
   }
-  const openHotel = (hotelId: string): void =>
-    router.push({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } });
+  const linkTo = (hotelId: string): PageLink =>
+    link({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } });
   const isEmpty = !saved.isPending && saved.items.length === 0;
   return (
     <Panel
@@ -113,7 +121,7 @@ export function AccountSavedHotels({ accountId, canRead }: AccountSavedHotelsPro
     >
       {saved.isPending ? <Skeleton className="h-16 w-full" /> : null}
       {isEmpty ? <Text tone="muted">None yet. A hotel shows here when they save it.</Text> : null}
-      {saved.items.length > 0 ? <SavedHotelList saved={saved} onOpen={openHotel} /> : null}
+      {saved.items.length > 0 ? <SavedHotelList saved={saved} linkTo={linkTo} /> : null}
     </Panel>
   );
 }

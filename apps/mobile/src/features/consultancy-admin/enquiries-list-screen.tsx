@@ -5,6 +5,8 @@ import { useStaffEnquiries } from "@ampm/api-client";
 import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { EmptyState, Screen, useLayoutAt } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
+
 import { EnquiriesHeader } from "./enquiries-header";
 import { EnquiriesSplit } from "./enquiries-split";
 import { EnquiryPaneLoading } from "./enquiry-pane-loading";
@@ -21,7 +23,7 @@ export interface StaffEnquiriesListScreenProps {
 }
 
 /**
- * Every client's hotel enquiries, newest first (Admin-Enquiries). On a phone and a tablet, cards under
+ * Every client's hotel enquiries, longest wait first (Admin-Enquiries). On a phone and a tablet, cards under
  * the title and the filters; tap one to open its page. From 1024 the list stands beside an open enquiry,
  * and the open enquiry is a route: once the list has loaded, this page is replaced by the first
  * enquiry's, whose one tree keeps what is under way across 1024.
@@ -33,7 +35,7 @@ export function StaffEnquiriesListScreen({
   stage = null,
   assignee = null,
 }: StaffEnquiriesListScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const isSplit = useLayoutAt("lg");
   const filter: QueueFilter = { stage, assignee };
   const enquiries = useStaffEnquiries(queueQuery(stage, assignee));
@@ -47,7 +49,7 @@ export function StaffEnquiriesListScreen({
           ) : (
             <EnquiryQueueList
               enquiries={enquiries}
-              onOpen={(id) => router.push(`/enquiries/${id}`)}
+              linkTo={(id) => link(`/enquiries/${id}`)}
               {...filter}
             />
           )

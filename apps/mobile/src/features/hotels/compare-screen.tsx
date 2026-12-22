@@ -104,17 +104,12 @@ export function CompareScreen({ ids }: CompareScreenProps) {
 
 /** Changing which hotels stand here, and asking about all of them at once (CP-07, W5 slice 5c). */
 function CompareActions({ ids }: { readonly ids: readonly string[] }) {
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   const { isWide } = useWindowClass();
   const size = isWide ? "md" : "sm";
   return (
     <Row gap={2.5} wrap justify={isWide ? "end" : "center"}>
-      <Button
-        variant="secondary"
-        size={size}
-        onPress={() => open("/hotels/saved")}
-        testID="compare-change"
-      >
+      <Button variant="secondary" size={size} {...link("/hotels/saved")} testID="compare-change">
         Choose other hotels
       </Button>
       <RequestForHotelsButton
@@ -133,12 +128,12 @@ interface CompareBodyProps {
 }
 
 function CompareBody({ ids, compare, canAsk }: CompareBodyProps) {
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   const goToSignIn = useGoToSignIn();
   const toSaved = {
     label: "Choose from your saved hotels",
     variant: "primary" as const,
-    onPress: () => open("/hotels/saved"),
+    ...link("/hotels/saved"),
   };
   if (!inCompareRange(ids))
     return (

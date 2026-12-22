@@ -1,5 +1,3 @@
-import { useRouter } from "expo-router";
-
 import {
   useMe,
   useSaveHotel,
@@ -17,6 +15,7 @@ import {
 import { Button, useToast } from "@ampm/ui";
 
 import { compareHref } from "@/navigation/discovery-tabs";
+import { usePageLink } from "@/navigation/use-page-link";
 
 /** What the account may do from the hotel page. The interface only hides; the server still decides. */
 export interface HotelPagePermissions {
@@ -138,11 +137,11 @@ export interface AskAboutDatesButtonProps {
  * (CP-07), and AMPM's hotel team checks the dates.
  */
 export function AskAboutDatesButton({ hotel, label, className }: AskAboutDatesButtonProps) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       size="lg"
-      onPress={() => router.push(`/portal/requests/new?hotelId=${hotel.id}`)}
+      {...link(`/portal/requests/new?hotelId=${hotel.id}`)}
       className={className}
       testID="hotel-ask"
     >
@@ -156,7 +155,7 @@ export function AskAboutDatesButton({ hotel, label, className }: AskAboutDatesBu
  * list to pick from when there are too many. Only once this hotel is saved with another beside it.
  */
 export function CompareButton({ hotel }: { readonly hotel: HotelView }) {
-  const router = useRouter();
+  const link = usePageLink();
   const savedIds = useSavedHotelIds();
   const saved = useSavedHotels();
   const count = savedIds.ids.size;
@@ -164,7 +163,7 @@ export function CompareButton({ hotel }: { readonly hotel: HotelView }) {
   return (
     <Button
       variant="secondary"
-      onPress={() => router.push(compareHref(saved.items))}
+      {...link(compareHref(saved.items))}
       className="self-stretch"
       testID="hotel-compare"
     >
@@ -189,7 +188,7 @@ export function RequestForHotelsButton({
   label,
   size = "md",
 }: RequestForHotelsButtonProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const { canRequest } = useHotelPagePermissions();
   if (!canRequest || hotelIds.length === 0) return null;
   const params = { hotelIds: hotelIds.join(",") };
@@ -197,7 +196,7 @@ export function RequestForHotelsButton({
     <Button
       variant="secondary"
       size={size}
-      onPress={() => router.push({ pathname: "/portal/requests/new", params })}
+      {...link({ pathname: "/portal/requests/new", params })}
       testID="compare-request"
     >
       {label}
@@ -216,13 +215,13 @@ export function HelpMeChooseButton({
   readonly destinationId: string;
   readonly fullWidth?: boolean;
 }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { canRequest } = useHotelPagePermissions();
   if (!canRequest) return null;
   return (
     <Button
       variant="secondary"
-      onPress={() => router.push({ pathname: "/portal/requests/new", params: { destinationId } })}
+      {...link({ pathname: "/portal/requests/new", params: { destinationId } })}
       fullWidth={fullWidth}
       testID="destination-help-choose"
     >

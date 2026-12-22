@@ -3,7 +3,9 @@ import { useRouter } from "expo-router";
 
 import { useStaffAccess } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
-import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip } from "@ampm/ui";
+import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip, type PageLink } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import {
   HOTEL_RECORD_PATHNAME,
@@ -27,6 +29,8 @@ export interface HotelRecordHeaderProps {
 /** Moves between the hotel's sections in place (replace, not push) and back to the hotels. */
 function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
   const router = useRouter();
+  const link = usePageLink();
+  const form = { pathname: "/hotels-admin/[hotelId]/edit", params: { hotelId } } as const;
   return {
     openSection: (value: string): void => {
       const next = hotelRecordSection(value);
@@ -35,33 +39,36 @@ function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
       }
     },
     back: (): void => router.dismissTo("/hotels-admin"),
-    preview: (): void =>
-      router.push({ pathname: "/hotels-admin/[hotelId]/preview", params: { hotelId } }),
+    preview: link({ pathname: "/hotels-admin/[hotelId]/preview", params: { hotelId } }),
     // One form for each hotel: in a browser, one left half filled under other pages comes back with its words.
-    edit: (): void =>
-      router.navigate(
-        { pathname: "/hotels-admin/[hotelId]/edit", params: { hotelId } },
-        { dangerouslySingular: true },
-      ),
+    edit: { href: form, onPress: () => router.navigate(form, { dangerouslySingular: true }) },
   };
 }
 
+/** The tabs the person's grants open, each with its page's address. */
+function useRecordTabs(hotelId: string, section: HotelRecordSection) {
+  return visibleHotelRecordTabs(useStaffAccess(), section).map((tab) => ({
+    ...tab,
+    href: { pathname: HOTEL_RECORD_PATHNAME[tab.value], params: { hotelId } },
+  }));
+}
+
 interface RecordActionsProps {
-  readonly onEdit: () => void;
-  readonly onPreview: () => void;
+  readonly edit: PageLink;
+  readonly preview: PageLink;
   /** Whether the page has a gold action of its own. */
   readonly isEditQuiet: boolean;
 }
 
 /** What a loaded hotel offers on every tab: the client's view of it (D-236), and Edit. */
-function RecordActions({ onEdit, onPreview, isEditQuiet }: RecordActionsProps) {
+function RecordActions({ edit, preview, isEditQuiet }: RecordActionsProps) {
   return (
     <>
       <Button
         variant="secondary"
         size="sm"
         icon="eye"
-        onPress={onPreview}
+        {...preview}
         testID="hotel-preview-as-client"
       >
         See what clients see
@@ -70,7 +77,7 @@ function RecordActions({ onEdit, onPreview, isEditQuiet }: RecordActionsProps) {
         variant={isEditQuiet ? "secondary" : "primary"}
         size="sm"
         icon="edit"
-        onPress={onEdit}
+        {...edit}
         testID="hotel-edit-profile"
       >
         Edit
@@ -101,11 +108,11 @@ function StatusBadge({ hotel }: { readonly hotel: HotelStaffDetail }) {
  */
 export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRecordHeaderProps) {
   const navigation = useRecordNavigation(hotelId, section);
-  const tabs = visibleHotelRecordTabs(useStaffAccess(), section);
+  const tabs = useRecordTabs(hotelId, section);
   const recordActions = hotel ? (
     <RecordActions
-      onEdit={navigation.edit}
-      onPreview={navigation.preview}
+      edit={navigation.edit}
+      preview={navigation.preview}
       isEditQuiet={Boolean(actions)}
     />
   ) : null;

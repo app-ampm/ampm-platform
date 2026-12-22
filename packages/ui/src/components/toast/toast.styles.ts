@@ -1,10 +1,10 @@
 /**
  * Toasts float at the top of the screen, 8 under the status bar (the viewport's `top` is the safe-area
  * inset), inside the phone gutter (18), stacked newest first. Never part of the layout, so the
- * viewport is absolute and lets touches through.
+ * viewport is absolute and lets touches through. The 8 under them is what a tall sheet keeps clear.
  */
 export const toastViewportStyles =
-  "absolute inset-x-0 top-0 z-toast items-center gap-2 px-4.5 pt-2";
+  "absolute inset-x-0 top-0 z-toast items-center gap-2 px-4.5 py-2";
 
 /** The card's width: the full gutter on a phone, at most 448 on a tablet or desktop. */
 export const toastFrameStyles = "w-full max-w-md";

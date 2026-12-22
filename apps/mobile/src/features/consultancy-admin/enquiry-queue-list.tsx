@@ -1,5 +1,5 @@
 import type { useStaffEnquiries } from "@ampm/api-client";
-import { Stack, Text } from "@ampm/ui";
+import { Stack, Text, type PageLink } from "@ampm/ui";
 
 import { EnquiryQueueCard } from "./enquiry-queue-card";
 import { EnquiryQueueStates } from "./enquiry-queue-states";
@@ -10,20 +10,21 @@ export interface EnquiryQueueListProps extends QueueFilter {
   readonly enquiries: ReturnType<typeof useStaffEnquiries>;
   /** The enquiry open beside the list; none on a phone. */
   readonly openId?: string | undefined;
-  readonly onOpen: (enquiryId: string) => void;
+  readonly linkTo: (enquiryId: string) => PageLink;
   readonly testID?: string | undefined;
 }
 
 /**
- * The enquiries as cards, newest first as the API sends them, or why there are none. The API hands over
- * the newest; when there are older ones, the foot of the list says how to reach them.
+ * The enquiries as cards in the API's order, or why there are none: longest wait first, what waits on
+ * AMPM before what waits on others, what is done last. When there are more than the API hands over, the
+ * foot of the list says how to reach them.
  */
 export function EnquiryQueueList({
   enquiries,
   stage,
   assignee,
   openId,
-  onOpen,
+  linkTo,
   testID,
 }: EnquiryQueueListProps) {
   const placeOf = useHotelPlaces();
@@ -39,12 +40,12 @@ export function EnquiryQueueList({
                 place={placeOf(enquiry.hotelId)}
                 now={Date.now()}
                 selected={enquiry.id === openId}
-                onOpen={() => onOpen(enquiry.id)}
+                {...linkTo(enquiry.id)}
               />
             ))}
             {page.nextCursor === null ? null : (
               <Text tone="muted" className="px-2 text-sm">
-                These are the newest. Choose a stage to see older ones.
+                These have waited longest. Choose a stage to see the rest.
               </Text>
             )}
           </>

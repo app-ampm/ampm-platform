@@ -186,6 +186,6 @@ describe("HotelDetailScreen across 1024", () => {
     await show();
     expect(screen.queryByTestId("hotel-detail-side")).toBeNull();
     expect(screen.getAllByText("₹18–24K").length).toBeGreaterThan(0);
-    expect(await screen.findByRole("button", { name: "Ask about my dates" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Ask about my dates" })).toBeOnTheScreen();
   });
 });

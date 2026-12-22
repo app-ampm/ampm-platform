@@ -1,12 +1,13 @@
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 
 import {
   useHotelInfoRequestsToReview,
   useStaffAccess,
   type HotelInfoRequestsToReview,
 } from "@ampm/api-client";
-import { Icon, ListItem, Sheet, type IconName } from "@ampm/ui";
+import { Icon, ListItem, Sheet, type IconName, type PageLink, type PressTarget } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
@@ -14,12 +15,11 @@ import { formsToRead } from "./hotels-list.format";
 import { useClientInterestPermissions } from "./use-client-interest-permissions";
 
 /** One thing to do or page to open from the sheet. */
-interface MoreItem {
+interface MoreItem extends PressTarget {
   readonly testID: string;
   readonly icon: IconName;
   readonly title: string;
   readonly detail: string;
-  readonly onPress: () => void;
 }
 
 export interface HotelsMoreSheetProps {
@@ -33,7 +33,7 @@ export interface HotelsMoreSheetProps {
 
 /** The pages of the hotels area the reader may open, as the menu lists them. */
 function usePageItems(
-  go: (href: Href) => () => void,
+  linkTo: (href: Href) => PageLink,
   toReview: HotelInfoRequestsToReview | undefined,
 ): (MoreItem | null)[] {
   const { canRead: canReadForms } = useInfoRequestPermissions();
@@ -49,7 +49,7 @@ function usePageItems(
           icon: "upload",
           title: "Import a spreadsheet",
           detail: "Add many hotels, or their rates, at once",
-          onPress: go("/hotels-admin/import"),
+          ...linkTo("/hotels-admin/import"),
         },
     canReadForms
       ? {
@@ -57,7 +57,7 @@ function usePageItems(
           icon: "inbox",
           title: "Hotel forms",
           detail: formsToRead(toReview) ?? "What hotels sent us about themselves",
-          onPress: go("/hotels-admin/requests"),
+          ...linkTo("/hotels-admin/requests"),
         }
       : null,
     canCheck
@@ -66,7 +66,7 @@ function usePageItems(
           icon: "check-circle",
           title: "Rates to check",
           detail: "And rooms, venues and photos due for a check",
-          onPress: go("/hotels-admin/verifications"),
+          ...linkTo("/hotels-admin/verifications"),
         }
       : null,
     {
@@ -74,7 +74,7 @@ function usePageItems(
       icon: "map-pin",
       title: "Destinations",
       detail: "The places we have hotels in",
-      onPress: go("/hotels-admin/destinations"),
+      ...linkTo("/hotels-admin/destinations"),
     },
     canReadSavedHotels
       ? {
@@ -82,7 +82,7 @@ function usePageItems(
           icon: "heart",
           title: "Saved by clients",
           detail: "The hotels our clients like",
-          onPress: go("/leads/saved-hotels"),
+          ...linkTo("/leads/saved-hotels"),
         }
       : null,
   ];
@@ -134,11 +134,9 @@ function taskItems({
  *     onRequestUpdates={ask} />
  */
 export function HotelsMoreSheet({ open, onClose, ...actions }: HotelsMoreSheetProps) {
-  const router = useRouter();
   const { canRead } = useInfoRequestPermissions();
   const toReview = useHotelInfoRequestsToReview({ enabled: canRead });
-  const go = (href: Href) => (): void => router.push(href);
-  const pages = usePageItems(go, toReview.data);
+  const pages = usePageItems(usePageLink(), toReview.data);
   const items = [...taskItems(actions), ...pages].filter((item) => item !== null);
   return (
     <Sheet open={open} onClose={onClose} title="More for hotels" testID="hotels-more-sheet">
@@ -150,6 +148,7 @@ export function HotelsMoreSheet({ open, onClose, ...actions }: HotelsMoreSheetPr
           title={item.title}
           subtitle={item.detail}
           showChevron
+          href={item.href}
           onPress={() => {
             onClose();
             item.onPress();

@@ -1,9 +1,9 @@
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { Button, Card, ListItem, Row, Skeleton, StatusChip, Text } from "@ampm/ui";
 
 import { compareHref } from "@/navigation/discovery-tabs";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
 import { yourHotelsTitle } from "./saved-status.format";
@@ -13,7 +13,7 @@ import type { YourHotel, YourHotels } from "./use-your-hotels";
 const SHOWN = 3;
 
 function HotelRow({ entry, status }: YourHotel) {
-  const router = useRouter();
+  const link = usePageLink();
   const { hotel } = entry;
   return (
     <ListItem
@@ -23,7 +23,7 @@ function HotelRow({ entry, status }: YourHotel) {
       leading={<HotelPhoto hotel={hotel} className="h-13 w-16 rounded" />}
       trailing={<StatusChip {...status.chip} />}
       accessibilityLabel={`${hotel.name}. ${status.line}`}
-      onPress={() => router.push({ pathname: "/hotels/[id]", params: { id: hotel.id } })}
+      {...link({ pathname: "/hotels/[id]", params: { id: hotel.id } })}
       className="min-h-18"
       testID={`your-hotel-${hotel.id}`}
     />
@@ -31,18 +31,13 @@ function HotelRow({ entry, status }: YourHotel) {
 }
 
 function CardHeading({ yours }: { readonly yours: YourHotels }) {
-  const router = useRouter();
+  const link = usePageLink();
   const href = compareHref(yours.saved);
   const canCompare = href !== "/hotels/saved";
   return (
     <Row gap={3} justify="between" align="center" className="pb-3">
       <Text variant="heading">{yourHotelsTitle(yours.saved.length)}</Text>
-      <Button
-        variant="secondary"
-        size="sm"
-        onPress={() => router.push(href)}
-        testID="your-hotels-link"
-      >
+      <Button variant="secondary" size="sm" {...link(href)} testID="your-hotels-link">
         {canCompare ? "Compare them" : "See all"}
       </Button>
     </Row>

@@ -13,6 +13,7 @@ import {
   Stack,
   Text,
   useLayoutAt,
+  type PageLink,
 } from "@ampm/ui";
 
 import { financeColumns } from "./finance-columns";
@@ -29,8 +30,10 @@ export interface FinanceSubscriptionsProps {
   readonly report: CursorListResult<SubscriptionReportRow>;
   /** The unpaid plan the header's Record a payment acts on; none in the other views. */
   readonly selectedId: string | undefined;
-  /** A row pressed: an unpaid plan is picked, any other opens its page. */
+  /** An unpaid plan pressed: it is picked. */
   readonly onSelect: (subscriptionId: string) => void;
+  /** Any other plan's page. */
+  readonly linkTo: (subscriptionId: string) => PageLink;
 }
 
 type BodyProps = Omit<FinanceSubscriptionsProps, "onTab">;
@@ -46,8 +49,9 @@ function ReportLoading() {
 }
 
 /** The loaded rows and the next-page footer. */
-function ReportTable({ tab, report, selectedId, onSelect }: BodyProps) {
+function ReportTable({ tab, report, selectedId, onSelect, linkTo }: BodyProps) {
   const isDesktop = useLayoutAt("lg");
+  const isPicking = tab === "awaiting";
   return (
     <Stack gap={4}>
       <DataTable
@@ -55,7 +59,8 @@ function ReportTable({ tab, report, selectedId, onSelect }: BodyProps) {
         columns={financeColumns(tab, { now: new Date(), isDesktop })}
         rows={report.items}
         keyExtractor={(row) => row.subscriptionId}
-        onRowPress={(row) => onSelect(row.subscriptionId)}
+        onRowPress={isPicking ? (row) => onSelect(row.subscriptionId) : undefined}
+        rowLink={isPicking ? undefined : (row) => linkTo(row.subscriptionId)}
         rowAccessibilityLabel={reportRowSummary}
         selectedKey={selectedId}
         testID="finance-table"
@@ -97,7 +102,8 @@ function ReportBody(props: BodyProps) {
  * opens the plan, where Finance can pause it. Below 768 each row
  * is a block of its own, as every table's is.
  *
- *   <FinanceSubscriptions tab={tab} onTab={setTab} report={report} selectedId={id} onSelect={pick} />
+ *   <FinanceSubscriptions tab={tab} onTab={setTab} report={report} selectedId={id} onSelect={pick}
+ *     linkTo={planLink} />
  */
 export function FinanceSubscriptions({ onTab, ...body }: FinanceSubscriptionsProps) {
   return (

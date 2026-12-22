@@ -33,9 +33,7 @@ function useReopen(open: boolean, request: ReopenedRequest, onClose: () => void)
           onClose();
         },
         onError: (refused) => {
-          const { message } = refusalOf(refused, "Could not open it again");
-          setError(message);
-          toast.show({ title: message, tone: "danger" });
+          setError(refusalOf(refused, "Could not open it again").message);
         },
       },
     );

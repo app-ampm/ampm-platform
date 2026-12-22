@@ -58,9 +58,9 @@ describe("HotelDestinationsScreen (CP-02)", () => {
   it("counts the places in its title and opens one from its card, which says it all", async () => {
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D]).fetch);
     expect(await screen.findByRole("header", { name: "2 places to marry" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Jaipur, 1 hotel, Rajasthan" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Jaipur, 1 hotel, Rajasthan" })).toBeOnTheScreen();
     expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Udaipur, 5 hotels, Rajasthan" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Udaipur, 5 hotels, Rajasthan" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/hotels/destinations/[id]",
       params: { id: UDAIPUR.id, name: "Udaipur" },
@@ -84,19 +84,19 @@ describe("HotelDestinationsScreen (CP-02)", () => {
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D, GOA_D]).fetch);
     await fireEvent.press(await screen.findByRole("button", { name: "Goa, 1" }));
     expect(screen.getByRole("button", { name: "Goa, 1" })).toBeSelected();
-    expect(screen.getByRole("button", { name: "Goa, 2 hotels, Goa" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: /^Udaipur/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Goa, 2 hotels, Goa" })).toBeOnTheScreen();
+    expect(screen.queryByRole("link", { name: /^Udaipur/ })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "All, 3" }));
-    expect(screen.getByRole("button", { name: /^Udaipur/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: /^Udaipur/ })).toBeOnTheScreen();
   });
 
   it("offers no regions when they would only name the places again", async () => {
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, GOA_D]).fetch);
-    await screen.findByRole("button", { name: /^Udaipur/ });
+    await screen.findByRole("link", { name: /^Udaipur/ });
     expect(screen.queryByLabelText("Regions")).toBeNull();
     await screen.unmount();
     await renderWithApi(<HotelDestinationsScreen />, placesApi([UDAIPUR_D, JAIPUR_D]).fetch);
-    await screen.findByRole("button", { name: /^Udaipur/ });
+    await screen.findByRole("link", { name: /^Udaipur/ });
     expect(screen.queryByLabelText("Regions")).toBeNull();
   });
 

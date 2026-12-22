@@ -9,6 +9,7 @@ import { Pressable, View, type ViewProps } from "react-native";
 
 import { useLargeText } from "../../hooks/use-large-text";
 import { cn } from "../../lib/cn";
+import { pagePress, type PageHref } from "../link/page-press";
 import { Icon } from "../icon";
 import { Text } from "../text";
 import { listItemStyles, type ListItemTone } from "./list-item.styles";
@@ -40,6 +41,8 @@ export interface ListItemProps extends Omit<ViewProps, "children"> {
   readonly showChevron?: boolean | undefined;
   /** Makes the whole row a button. */
   readonly onPress?: (() => void) | undefined;
+  /** The page a press opens: with it the row is a link, a real one in a browser. */
+  readonly href?: PageHref | undefined;
   /** `flat` (default) inside a card, `plain` under a rule, `night` or `paper` as a card on the page. */
   readonly tone?: ListItemTone | undefined;
   readonly accessibilityLabel?: string | undefined;
@@ -95,18 +98,19 @@ function ListItemLeading({ children }: { readonly children: ReactNode }) {
 
 interface RootProps extends Omit<ViewProps, "children"> {
   readonly onPress: (() => void) | undefined;
+  readonly href: PageHref | undefined;
   readonly className: string;
   readonly children: ReactNode;
 }
 
-/** A button when the row is pressable, a plain view otherwise. */
+/** A link when the row opens a page, a button when it does something else, a plain view otherwise. */
 const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function ListItemRoot(
-  { onPress, children, ...rest },
+  { onPress, href, children, ...rest },
   ref,
 ) {
   if (onPress) {
     return (
-      <Pressable ref={ref} accessibilityRole="button" onPress={onPress} {...rest}>
+      <Pressable ref={ref} {...pagePress({ href, onPress })} {...rest}>
         {children}
       </Pressable>
     );
@@ -121,7 +125,7 @@ const ListItemRoot = forwardRef<ComponentRef<typeof View>, RootProps>(function L
 /**
  * A row inside a panel: a saved hotel in "My selection", an enquiry, a lead. Title, subtitle and
  * data meta, with an optional thumbnail or avatar before and a chip after. With `onPress` the row
- * is a button (44px target, hover and pressed fills, the focus ring). Once the phone's text is large the
+ * is a button, or with `href` a link (44px target, hover and pressed fills, the focus ring). Once the phone's text is large the
  * words run in full and what stands after them goes underneath.
  *
  *   <ListItem
@@ -146,6 +150,7 @@ export const ListItem: ForwardRefExoticComponent<
     footer,
     showChevron = false,
     onPress,
+    href,
     tone = "flat",
     className,
     testID,
@@ -165,7 +170,14 @@ export const ListItem: ForwardRefExoticComponent<
       footer
     );
   return (
-    <ListItemRoot ref={ref} onPress={onPress} className={classes} testID={testID} {...rest}>
+    <ListItemRoot
+      ref={ref}
+      onPress={onPress}
+      href={href}
+      className={classes}
+      testID={testID}
+      {...rest}
+    >
       {leading ? <ListItemLeading>{leading}</ListItemLeading> : null}
       <ListItemText
         title={title}

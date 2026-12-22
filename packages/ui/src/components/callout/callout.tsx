@@ -4,6 +4,7 @@ import { uiCopy } from "../../copy";
 import { announcementText, politeLiveRegion, useAnnounce } from "../../hooks/use-announce";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
+import type { PageHref } from "../link/page-press";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import { calloutStyles, type CalloutLook } from "./callout.styles";
@@ -47,6 +48,8 @@ export const calloutKinds: Record<CalloutKind, CalloutKindSpec> = {
 export interface CalloutAction {
   readonly label: string;
   readonly onPress: () => void;
+  /** The page it opens, where it opens one: the action is then a link. */
+  readonly href?: PageHref | undefined;
 }
 
 export interface CalloutProps extends ViewProps {
@@ -78,9 +81,7 @@ function CalloutBody({ heading, isAlert, children, action }: CalloutBodyProps) {
           {children}
         </Text>
       ) : null}
-      {action ? (
-        <TextAction label={action.label} onPress={action.onPress} className="mt-1" />
-      ) : null}
+      {action ? <TextAction {...action} className="mt-1" /> : null}
     </View>
   );
 }

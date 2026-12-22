@@ -1,19 +1,18 @@
 import { View } from "react-native";
 
 import type { HotelEnquiryStaffView } from "@ampm/core";
-import { Card, cn, Icon, PhotoPlaceholder, Row, sceneFor, Text } from "@ampm/ui";
+import { Card, cn, Icon, PhotoPlaceholder, Row, sceneFor, Text, type PageLink } from "@ampm/ui";
 
 import { enquiryClientTitle, holderBadge } from "./consultancy-admin.format";
 import { enquirySignal, queueCardLabel, stayLine } from "./enquiry-signal";
 
-export interface EnquiryQueueCardProps {
+export interface EnquiryQueueCardProps extends PageLink {
   readonly enquiry: HotelEnquiryStaffView;
   /** Where the hotel is, which picks its drawing; null while the places load. */
   readonly place: string | null;
   readonly now: number;
   /** The enquiry open beside the list: on paper. */
   readonly selected?: boolean | undefined;
-  readonly onOpen: () => void;
 }
 
 /** Screen readers hear the open card as the current one (selected natively, aria-current on the web). */
@@ -51,20 +50,20 @@ function Standing({ enquiry, now }: Pick<EnquiryQueueCardProps, "enquiry" | "now
  * drawing, the hotel, who asked and for when, and where it stands with who holds it. The open one is on
  * paper and is read as the current one.
  *
- *   <EnquiryQueueCard enquiry={enquiry} place="Udaipur" now={Date.now()} selected onOpen={open} />
+ *   <EnquiryQueueCard enquiry={enquiry} place="Udaipur" now={Date.now()} selected {...linkTo(enquiry.id)} />
  */
 export function EnquiryQueueCard({
   enquiry,
   place,
   now,
   selected = false,
-  onOpen,
+  ...link
 }: EnquiryQueueCardProps) {
   return (
     <Card
       tone={selected ? "paper" : "night"}
       padding="none"
-      onPress={onOpen}
+      {...link}
       accessibilityLabel={queueCardLabel(enquiry, now)}
       {...current(selected)}
       className={cn("flex-row items-center gap-3.5 rounded-lg p-2.5 md:rounded-lg")}

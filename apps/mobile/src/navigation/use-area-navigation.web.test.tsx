@@ -13,10 +13,10 @@ import { useAreaNavigation } from "./use-area-navigation.web";
 
 /** The menu around the screens, as the staff rail and the client's top navigation are. */
 function Menu() {
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   const pages: readonly Href[] = ["/leads", "/hotels", "/enquiries", "/finance", "/account"];
   return pages.map((page) => (
-    <Pressable key={String(page)} onPress={() => open(page)}>
+    <Pressable key={String(page)} {...link(page)}>
       <Text>{`menu ${String(page)}`}</Text>
     </Pressable>
   ));

@@ -8,7 +8,7 @@ export function VenueSearchCard({ search }: { readonly search: VenueSearch }) {
   return (
     <Card tone="paper" padding="none" className="gap-1 px-3.5 pb-3.5 pt-3" testID="venue-search">
       <VenueSearchFields search={search} look="row" />
-      <Button fullWidth onPress={search.show} className="mt-2" testID="venue-show">
+      <Button fullWidth {...search.results} className="mt-2" testID="venue-show">
         {search.showLabel}
       </Button>
     </Card>

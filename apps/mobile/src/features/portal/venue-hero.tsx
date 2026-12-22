@@ -19,7 +19,7 @@ function VenueSearchBar({ search }: { readonly search: VenueSearch }) {
         <View className="flex-row items-center">
           <VenueSearchFields search={search} look="bar" />
         </View>
-        <Button size="lg" fullWidth onPress={search.show} className="flex-1" testID="venue-show">
+        <Button size="lg" fullWidth {...search.results} className="flex-1" testID="venue-show">
           {search.showLabel}
         </Button>
       </Columns>

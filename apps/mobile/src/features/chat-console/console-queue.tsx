@@ -1,5 +1,13 @@
 import { useChatConsole, useChatInboxLive, useConversations } from "@ampm/api-client";
-import { EmptyState, LoadMore, QueryErrorState, Skeleton, Stack, Text } from "@ampm/ui";
+import {
+  EmptyState,
+  LoadMore,
+  QueryErrorState,
+  Skeleton,
+  Stack,
+  Text,
+  type PageLink,
+} from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -36,7 +44,7 @@ interface QueueCardsProps extends ConsoleQueueProps {
 }
 
 /** The chats as cards, the longest wait first where people wait, then the rest on request. */
-function QueueCards({ conversations, view, openId, onOpen }: QueueCardsProps) {
+function QueueCards({ conversations, view, openId, linkTo }: QueueCardsProps) {
   const { isDesktop } = useWindowClass();
   const alertMinutes = useChatConsole().data?.unassignedAlertMinutes ?? 15;
   const now = new Date();
@@ -52,7 +60,7 @@ function QueueCards({ conversations, view, openId, onOpen }: QueueCardsProps) {
           alertMinutes={alertMinutes}
           isOpen={conversation.id === openId}
           isRaised={isDesktop ? conversation.id === openId : isWaiting && index === 0}
-          onOpen={onOpen}
+          linkTo={linkTo}
         />
       ))}
       <LoadMore
@@ -75,14 +83,14 @@ export interface ConsoleQueueProps {
   readonly view: ConsoleView;
   /** The conversation open beside the queue, on paper in it. */
   readonly openId?: string | undefined;
-  readonly onOpen: (id: string) => void;
+  readonly linkTo: (id: string) => PageLink;
 }
 
 /**
  * The inbox's queue (Admin-Inbox, Team-Inbox): one card a chat. Kept current by the chat socket while
  * it shows.
  *
- *   <ConsoleQueue view="waiting" openId={id} onOpen={open} />
+ *   <ConsoleQueue view="waiting" openId={id} linkTo={linkTo} />
  */
 export function ConsoleQueue(props: ConsoleQueueProps) {
   const goToSignIn = useGoToSignIn();

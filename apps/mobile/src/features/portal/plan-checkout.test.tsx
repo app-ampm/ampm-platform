@@ -106,7 +106,7 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
     open.mockResolvedValueOnce(SIGNED);
     await renderCheckout(verified);
     await fireEvent.press(await screen.findByRole("button", { name: "Pay by bank transfer" }));
-    await fireEvent.press(await screen.findByRole("button", { name: "Ask for the bank details" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask for the bank details" }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: "/portal/chat/new", params: {} });
     expect(open).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Pay online instead" }));

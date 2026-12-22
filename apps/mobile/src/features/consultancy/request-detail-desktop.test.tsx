@@ -85,7 +85,7 @@ describe("RequestDetailScreen at a desk", () => {
     expect(screen.getByRole("button", { name: "Add a note" })).toBeOnTheScreen();
     expect(await screen.findByTestId(`proposal-${PROPOSAL_ID}`)).toBeOnTheScreen();
     expect(screen.getByText("So far")).toBeOnTheScreen();
-    expect(await screen.findByRole("button", { name: "Ask AMPM something" })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: "Ask AMPM something" })).toBeOnTheScreen();
     expect(screen.getByTestId("enquiry-withdraw")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("link", { name: "My enquiries" }));
     expect(mockRouter.back).toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe("RequestDetailScreen at a desk", () => {
         "We book it with the hotel on these terms. You pay the deposit, ₹10,00,000, by 15 Jan.",
       ),
     ).toBeOnTheScreen();
-    await fireEvent.press(paper.getByRole("button", { name: "Accept this proposal" }));
+    await fireEvent.press(paper.getByRole("link", { name: "Accept this proposal" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]/accept",
       params: { id: PROPOSAL_ID },

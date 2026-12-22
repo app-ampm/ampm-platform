@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useAccounts, type CursorListResult } from "@ampm/api-client";
 import type { AccountView, ClientAccountStatus } from "@ampm/core";
@@ -13,9 +12,11 @@ import {
   Stack,
   Text,
   useLayoutAt,
+  type PageLink,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { AccountsHeader } from "./accounts-header";
 import { AccountsList } from "./accounts-list";
@@ -37,20 +38,20 @@ interface BodyProps {
   readonly accounts: CursorListResult<AccountView>;
   /** Whether a search or a status narrows the list, which the empty message says. */
   readonly isNarrowed: boolean;
-  readonly onOpen: (accountId: string) => void;
+  readonly linkTo: (accountId: string) => PageLink;
 }
 
 /** The loaded accounts and the next-page button. */
-function AccountsLoaded({ accounts, onOpen }: BodyProps) {
+function AccountsLoaded({ accounts, linkTo }: BodyProps) {
   // A table from 768, phone rows below it. The loaded pages live in the query above the switch, so a
   // window crossing 768 shows the same accounts in the other form.
   const isTable = useLayoutAt("md");
   return (
     <Stack gap={4.5}>
       {isTable ? (
-        <AccountsTable accounts={accounts.items} onOpen={onOpen} />
+        <AccountsTable accounts={accounts.items} linkTo={linkTo} />
       ) : (
-        <AccountsList accounts={accounts.items} onOpen={onOpen} />
+        <AccountsList accounts={accounts.items} linkTo={linkTo} />
       )}
       <LoadMore
         hasMore={accounts.hasMore}
@@ -113,12 +114,12 @@ export interface AccountsListScreenProps {
  *   <AccountsListScreen tabBar={<AppTabBar />} />
  */
 export function AccountsListScreen({ tabBar }: AccountsListScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const [status, setStatus] = useState<ClientAccountStatus | undefined>(undefined);
   const [words, setWords] = useState("");
   const accounts = useAccounts({ ...(status ? { status } : {}), ...(words ? { q: words } : {}) });
-  const openAccount = (accountId: string): void =>
-    router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
+  const linkTo = (accountId: string): PageLink =>
+    link({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
   return (
     <Screen
       width="wide"
@@ -128,7 +129,7 @@ export function AccountsListScreen({ tabBar }: AccountsListScreenProps) {
       <AccountsBody
         accounts={accounts}
         isNarrowed={status !== undefined || words !== ""}
-        onOpen={openAccount}
+        linkTo={linkTo}
       />
     </Screen>
   );

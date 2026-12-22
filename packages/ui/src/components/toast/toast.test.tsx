@@ -79,6 +79,26 @@ describe("Toast", () => {
     expect(JSON.stringify(screen.toJSON())).toContain("text-highlight");
   });
 
+  // Whoever looked away must still learn that nothing was saved.
+  it.each(["danger", "warning"] as const)("keeps a %s toast until it is closed", async (tone) => {
+    await renderWithProviders(<Trigger toast={{ title: "We couldn’t save the note", tone }} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Show" }));
+    await act(() => jest.advanceTimersByTime(DEFAULT_TOAST_DURATION_MS * 30));
+    expect(screen.getByText("We couldn’t save the note")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByText("We couldn’t save the note")).toBeNull();
+  });
+
+  it("says a failure that happens again once more, in one toast and not a pile of them", async () => {
+    const announce = spyOnAnnounce();
+    await renderWithProviders(<Trigger toast={{ title: "We couldn’t save it", tone: "danger" }} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Show" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Show" }));
+    expect(screen.getAllByText("We couldn’t save it")).toHaveLength(1);
+    expect(announce).toHaveBeenCalledTimes(2);
+    jest.restoreAllMocks();
+  });
+
   // WCAG 2.2.1: a keyboard or screen reader user must be able to reach "View" before it goes.
   it("keeps a toast with an action until it is dismissed, unless given a duration", async () => {
     const action = { label: "View", onPress: jest.fn() };

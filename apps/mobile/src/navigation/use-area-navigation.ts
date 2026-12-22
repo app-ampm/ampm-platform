@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 
 import type { AreaNavigation } from "./use-area-navigation.types";
 
@@ -10,5 +10,6 @@ import type { AreaNavigation } from "./use-area-navigation.types";
  */
 export function useAreaNavigation(): AreaNavigation {
   const router = useRouter();
-  return { open: (href) => router.dismissTo(href) };
+  const open = (href: Href): void => router.dismissTo(href);
+  return { open, link: (href) => ({ href, onPress: () => open(href) }) };
 }

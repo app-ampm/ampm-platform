@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
 import type { ConversationView } from "@ampm/core";
-import { Avatar, Badge, Card, StatusChip, Text } from "@ampm/ui";
+import { Avatar, Badge, Card, StatusChip, Text, type PageLink } from "@ampm/ui";
 
 import { isOverdue, ownerLabel, rowMessage, rowTime, settledLabel } from "./console.format";
 
@@ -13,7 +13,7 @@ export interface ConsoleQueueRowProps {
   /** On paper: the open conversation at a desk, the longest wait on a phone. */
   readonly isRaised: boolean;
   readonly isOpen: boolean;
-  readonly onOpen: (id: string) => void;
+  readonly linkTo: (id: string) => PageLink;
 }
 
 /** What it is about, where it stands and who has it; only a chat nobody has taken is in gold. */
@@ -58,13 +58,13 @@ function spoken({ conversation, now, alertMinutes, isOpen }: ConsoleQueueRowProp
  * they last said, and who has taken it. A wait that is late is in the alert colour beside "No owner".
  */
 export function ConsoleQueueRow(props: ConsoleQueueRowProps) {
-  const { conversation, now, alertMinutes, isRaised, onOpen } = props;
+  const { conversation, now, alertMinutes, isRaised, linkTo } = props;
   const isLate = isOverdue(conversation, now, alertMinutes);
   return (
     <Card
       tone={isRaised ? "paper" : "night"}
       padding="none"
-      onPress={() => onOpen(conversation.id)}
+      {...linkTo(conversation.id)}
       accessibilityLabel={spoken(props)}
       className="flex-row gap-3 rounded-xl px-3.5 py-3 md:rounded-lg md:p-3"
       testID={`console-row-${conversation.id}`}

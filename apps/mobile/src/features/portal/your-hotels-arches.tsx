@@ -1,9 +1,19 @@
-import { useRouter } from "expo-router";
 import { Pressable, ScrollView } from "react-native";
 
-import { Link, Row, Stack, StatusChip, Text, cn, focusRingStyles } from "@ampm/ui";
+import {
+  Link,
+  Row,
+  Stack,
+  StatusChip,
+  Text,
+  cn,
+  focusRingStyles,
+  pagePress,
+  pressableRowStyles,
+} from "@ampm/ui";
 
 import { compareHref } from "@/navigation/discovery-tabs";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { HotelArch } from "../hotels/hotel-photo";
 import { yourHotelsTitle } from "./saved-status.format";
@@ -14,17 +24,13 @@ const SHOWN = 3;
 const ARCH = { width: 112, height: 118 } as const;
 
 function HotelInArch({ entry, status }: YourHotel) {
-  const router = useRouter();
+  const link = usePageLink();
   const { hotel } = entry;
   return (
     <Pressable
-      accessibilityRole="button"
       accessibilityLabel={`${hotel.name}, ${status.chip.label}`}
-      onPress={() => router.push({ pathname: "/hotels/[id]", params: { id: hotel.id } })}
-      className={cn(
-        "w-30 items-center gap-2 rounded active:opacity-80 web:cursor-pointer",
-        focusRingStyles,
-      )}
+      {...pagePress(link({ pathname: "/hotels/[id]", params: { id: hotel.id } }))}
+      className={cn("w-30 items-center gap-2 rounded", pressableRowStyles, focusRingStyles)}
       testID={`your-hotel-${hotel.id}`}
     >
       <HotelArch hotel={hotel} edge="gold" {...ARCH} />

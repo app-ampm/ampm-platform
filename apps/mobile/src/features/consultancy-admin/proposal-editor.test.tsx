@@ -24,7 +24,7 @@ async function renderNew() {
       callName="Ananya"
       onCreated={onCreated}
       onLeave={jest.fn()}
-      onPreview={jest.fn()}
+      preview={{ href: "/enquiries/1/preview", onPress: jest.fn() }}
     />,
     { [CREATE]: () => ok(proposalFixture()) },
   );

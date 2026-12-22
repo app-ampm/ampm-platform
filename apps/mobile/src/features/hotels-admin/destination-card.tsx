@@ -14,6 +14,7 @@ import {
   Text,
   Toggle,
   useToast,
+  pressableRowStyles,
 } from "@ampm/ui";
 
 import { destinationPlace, destinationRowSummary, hotelCountLabel } from "./destinations.format";
@@ -117,7 +118,7 @@ export function DestinationCard({ destination, onOpen }: DestinationCardProps) {
           onPress={() => onOpen(destination)}
           accessibilityRole="button"
           accessibilityLabel={`Edit ${destinationRowSummary(destination)}`}
-          className={cn("group flex-1 web:outline-none")}
+          className={cn("group flex-1 web:outline-none", pressableRowStyles)}
           testID={`${id}-open`}
         >
           <View className={cn("rounded-t-2xl", groupFocusRingStyles)}>

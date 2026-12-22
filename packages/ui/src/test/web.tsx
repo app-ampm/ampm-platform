@@ -16,6 +16,9 @@ import { ThemeProvider } from "../theme/theme-provider";
 // React flushes effects inside act() only when it is told it runs under a test.
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
+// jsdom answers no media query. Here each is refused: no mouse, no preference. A test may say otherwise.
+Reflect.set(window, "matchMedia", () => ({ matches: false }));
+
 function Providers({ children }: { readonly children: ReactNode }) {
   return (
     <ThemeProvider initialPreference="light">
@@ -81,6 +84,18 @@ export async function pressKey(target: Element, key: string): Promise<KeyboardEv
     target.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true, cancelable: true }));
   });
   return down;
+}
+
+/**
+ * A press of the main mouse button, with a key held if given: ⌘ or Ctrl opens a link in a new tab.
+ * Returns the click event: its `defaultPrevented` says whether the browser was kept from following it.
+ */
+export async function clickOn(target: Element, keys: MouseEventInit = {}): Promise<MouseEvent> {
+  const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...keys });
+  await act(async () => {
+    target.dispatchEvent(click);
+  });
+  return click;
 }
 
 export { act };

@@ -90,7 +90,7 @@ describe("the save heart on a hotel's card (B12)", () => {
 
   it("is not there for an account that may browse but not save", async () => {
     await show({ modules: BROWSE_ONLY });
-    expect(await screen.findByRole("button", { name: /^The Lake Pavilion in/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^The Lake Pavilion in/ })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Save The Lake Pavilion" })).toBeNull();
   });
 
@@ -114,11 +114,11 @@ describe("comparing from the search (B12b)", () => {
     expect(await screen.findByRole("button", { name: "Compare" })).toBeOnTheScreen();
     await screen.unmount();
     await show();
-    await screen.findByRole("button", { name: /^The Lake Pavilion in/ });
+    await screen.findByRole("link", { name: /^The Lake Pavilion in/ });
     expect(screen.queryByTestId("hotels-compare-toggle")).toBeNull();
     await screen.unmount();
     await show({ hotels: TWO, modules: BROWSE_ONLY });
-    await screen.findByRole("button", { name: /^The Lake Pavilion in/ });
+    await screen.findByRole("link", { name: /^The Lake Pavilion in/ });
     expect(screen.queryByTestId("hotels-compare-toggle")).toBeNull();
   });
 
@@ -167,7 +167,7 @@ describe("comparing from the search (B12b)", () => {
     await press("Compare");
     await pick(PAVILION.id);
     await press("Stop comparing");
-    expect(await screen.findByRole("button", { name: /^The Lake Pavilion in/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^The Lake Pavilion in/ })).toBeOnTheScreen();
     await press("Compare");
     expect(await screen.findByTestId(`compare-select-${PAVILION.id}`)).not.toBeChecked();
   });

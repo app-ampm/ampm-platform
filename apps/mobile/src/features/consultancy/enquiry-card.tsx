@@ -1,5 +1,5 @@
 import { Pressable, View } from "react-native";
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 
 import { formatShortDay, type HotelEnquiryClientView } from "@ampm/core";
 import {
@@ -13,8 +13,10 @@ import {
   Stepper,
   Text,
   useLargeText,
+  pagePress,
 } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
@@ -54,12 +56,12 @@ function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
 
 /** The one thing to do about it: gold while an answer is due. */
 function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
-  const router = useRouter();
+  const link = usePageLink();
   const action = enquiryAction(enquiry);
   return (
     <Button
       variant={isAnswerDue(enquiry, new Date()) ? "primary" : "secondary"}
-      onPress={() => router.push(action.href)}
+      {...link(action.href)}
       accessibilityLabel={`${action.label}, ${name}`}
       className="shrink-0 lg:self-center"
       testID={`request-action-${enquiry.id}`}
@@ -71,15 +73,18 @@ function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly na
 
 /** The hotel's name, which opens the enquiry, over what was asked of it. */
 function EnquiryName({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <View>
       <Pressable
-        accessibilityRole="link"
-        onPress={() => router.push(`/portal/requests/${enquiry.id}`)}
-        className={cn("self-start rounded-sm", focusRingStyles)}
+        {...pagePress(link(`/portal/requests/${enquiry.id}`))}
+        className={cn("group self-start rounded-sm", focusRingStyles)}
       >
-        <Text variant="heading" accessibilityRole="header" className="text-3xl">
+        <Text
+          variant="heading"
+          accessibilityRole="header"
+          className="text-3xl web:group-hover:text-accent"
+        >
           {name}
         </Text>
       </Pressable>
@@ -142,7 +147,7 @@ function rowStanding(enquiry: HotelEnquiryClientView, now: Date): RowStanding {
  * in gold the day it needs their answer by.
  */
 export function EnquiryRow({ enquiry }: EnquiryCardProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
   // Large text runs on instead of being cut: two hotels may share their first word.
   const lines = useLargeText() ? undefined : 1;
@@ -152,7 +157,7 @@ export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   const updated = formatShortDay(enquiry.updatedAt, now);
   return (
     <Card
-      onPress={() => router.push(`/portal/requests/${enquiry.id}`)}
+      {...link(`/portal/requests/${enquiry.id}`)}
       accessibilityLabel={`${name}, ${chip.label}, ${line}, updated ${updated}`}
       className="min-h-20 flex-row items-center gap-3 p-2.5 pr-3.5"
       testID={`request-${enquiry.id}`}

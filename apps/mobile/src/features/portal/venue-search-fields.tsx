@@ -27,7 +27,7 @@ export function VenueSearchFields({ search, look }: VenueSearchFieldsProps) {
         icon="calendar"
         label="Dates"
         value={search.dates}
-        onPress={search.openDates}
+        {...search.datesPage}
         accessibilityHint="Opens your wedding’s details"
         testID="venue-dates"
       />
