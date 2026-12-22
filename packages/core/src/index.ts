@@ -44,6 +44,7 @@ export {
   venueDimensionsText,
   venueLayoutsText,
 } from "./hotel-row-text";
+export { mostVenueGuests } from "./venue-guests";
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
 export { maskPhone } from "./phone-mask";
 export { canReviewVisit, type VisitStanding } from "./site-visit";

@@ -2,6 +2,7 @@ import {
   capitalised,
   countWord,
   figureText,
+  mostVenueGuests,
   type ClientRateItemView,
   type HotelDetailView,
   type HotelRateItemType,
@@ -161,19 +162,16 @@ export function hotelFit(hotel: HotelDetailView, guests: number | null): HotelFi
 }
 
 export interface VenueHold {
-  /** The most the venue takes in any layout; null when it has not said. */
+  /** The most guests the venue takes, seated or standing, else in rows; null when it has not said. */
   readonly count: number | null;
   /** That number against the hotel's largest venue, from 0 to 1. */
   readonly share: number;
+  /** Null as well for a venue that gave only its rows of chairs, which say nothing of a wedding. */
   readonly fits: boolean | null;
 }
 
-function largestLayout(venue: HotelVenueClientView): number | null {
-  const layouts = [venue.capacityBanquet, venue.capacityReception, venue.capacityTheatre].filter(
-    (count): count is number => count !== null,
-  );
-  return layouts.length > 0 ? Math.max(...layouts) : null;
-}
+/** The same count as the hotel's own "Holds 420", else its theatre rows, so the page agrees with itself. */
+const shownCount = (venue: HotelVenueClientView) => mostVenueGuests(venue) ?? venue.capacityTheatre;
 
 /** How many a venue takes, against the hotel's largest and against the guests who are coming. */
 export function venueHold(
@@ -181,13 +179,20 @@ export function venueHold(
   venues: readonly HotelVenueClientView[],
   guests: number | null,
 ): VenueHold {
-  const count = largestLayout(venue);
-  const largest = Math.max(1, ...venues.map((other) => largestLayout(other) ?? 0));
+  const holds = mostVenueGuests(venue);
+  const count = shownCount(venue);
+  const largest = Math.max(1, ...venues.map((other) => shownCount(other) ?? 0));
   return {
     count,
     share: (count ?? 0) / largest,
-    fits: count === null || guests === null ? null : count >= guests,
+    fits: holds === null || guests === null ? null : holds >= guests,
   };
+}
+
+/** A venue's floor area for the table, whose narrow column would otherwise leave "m²)" on a line alone. */
+export function venueAreaCell(venue: HotelVenueClientView): string {
+  const area = publishedArea(venue.areaSqm, venue.areaSqft);
+  return area === null ? "Not given" : area.replace(" m²", "\u00A0m²");
 }
 
 /** The line under a venue's bar: "Ballroom, indoor, takes all 300", "Terrace, outdoor, for a smaller function". */

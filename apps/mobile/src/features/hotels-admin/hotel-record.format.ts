@@ -1,4 +1,4 @@
-import { figureText, type HotelStaffDetailView } from "@ampm/core";
+import { figureText, mostVenueGuests, type HotelStaffDetailView } from "@ampm/core";
 
 /*
  * A staff hotel page (Admin-Hotel): the sections its tabs offer and the line under the hotel's name. The
@@ -61,26 +61,26 @@ export function hotelDetailsHref(hotelId: string) {
   return { pathname: HOTEL_RECORD_PATHNAME.details, params: { hotelId } } as const;
 }
 
-/** How many the hotel's largest venue seats at tables; null when no venue says. */
-export function hotelSeats(venues: HotelStaffDetailView["venues"]): number | null {
-  const seated = venues.flatMap(({ capacityBanquet }) => capacityBanquet ?? []);
-  return seated.length === 0 ? null : Math.max(...seated);
+/** The most guests any of the hotel's venues takes, as clients read it; null when no venue says. */
+export function hotelGuests(venues: HotelStaffDetailView["venues"]): number | null {
+  const counts = venues.flatMap((venue) => mostVenueGuests(venue) ?? []);
+  return counts.length === 0 ? null : Math.max(...counts);
 }
 
 /**
- * The line under the hotel's name: where it is, then its rooms and the most it seats.
+ * The line under the hotel's name: where it is, then its rooms and the most guests it holds.
  *
  * @example
  * hotelRecordFacts(hotel); // "Lake Pichola, Udaipur. 80 rooms, holds 420."
  */
 export function hotelRecordFacts(hotel: HotelStaffDetailView): string {
   const place = [hotel.locality, hotel.destination.name].filter(Boolean).join(", ");
-  const seats = hotelSeats(hotel.venues);
+  const guests = hotelGuests(hotel.venues);
   const size = [
     hotel.totalRooms === null
       ? null
       : `${figureText(hotel.totalRooms)} ${hotel.totalRooms === 1 ? "room" : "rooms"}`,
-    seats === null ? null : `holds ${figureText(seats)}`,
+    guests === null ? null : `holds ${figureText(guests)}`,
   ]
     .filter(Boolean)
     .join(", ");
