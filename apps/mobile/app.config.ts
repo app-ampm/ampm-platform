@@ -70,6 +70,16 @@ function withoutUnusedPermissions(config: ExpoConfig): ExpoConfig {
   });
 }
 
+/**
+ * TestFlight asks about encryption on every build that does not answer in its Info.plist. The app uses
+ * only the phone's own: HTTPS and the Keychain. The store app stays unanswered until the encrypted
+ * offline store (D-026) is settled, because that changes the answer.
+ */
+function withStandardEncryption(config: ExpoConfig): ExpoConfig {
+  const infoPlist = { ...config.ios?.infoPlist, ITSAppUsesNonExemptEncryption: false };
+  return { ...config, ios: { ...config.ios, infoPlist } };
+}
+
 export default ({ config: appJson }: ConfigContext): ExpoConfig => {
   const variant = readVariant(process.env.APP_VARIANT);
   const config = withPush(appJson, variant);
@@ -85,5 +95,6 @@ export default ({ config: appJson }: ConfigContext): ExpoConfig => {
     ios: { ...config.ios, bundleIdentifier: withSuffix(config.ios?.bundleIdentifier, idSuffix) },
     android: { ...config.android, package: withSuffix(config.android?.package, idSuffix) },
   };
-  return variant === "development" ? beside : withoutUnusedPermissions(beside);
+  if (variant === "development") return beside;
+  return withoutUnusedPermissions(withStandardEncryption(beside));
 };

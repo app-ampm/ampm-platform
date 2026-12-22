@@ -38,17 +38,32 @@ Native builds link Expo's precompiled modules, which must match one another, so 
 pnpm --filter mobile native:prebuild
 ```
 
-Preview and store builds drop the Android permissions the app never uses, drawing over other apps and shared storage (`UNUSED_ANDROID_PERMISSIONS` in `app.config.ts`), and on iOS the Face ID question. A feature that needs one takes it off that list.
+Preview and store builds drop the Android permissions the app never uses, drawing over other apps and shared storage (`UNUSED_ANDROID_PERMISSIONS` in `app.config.ts`), and on iOS the Face ID question. A feature that needs one takes it off that list. The two photo texts in `app.json` stay: Razorpay's kit can save an image to the phone's photos, and Apple refuses an upload without them (90683).
 
-EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, whose owner and id are in `app.json`. Sign the CLI in to an account that belongs to that team, and check with `npx eas-cli@latest whoami` first: a Mac can be signed in to another business's account. Store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on Node 24 with corepack's pnpm.
+EAS builds (`eas.json`) run in AMPM's own Expo project, `@appampms-team/ampm`, whose owner and id are in `app.json`. Sign the CLI in to an account that belongs to that team, and check with `npx eas-cli@latest whoami` first: a Mac can be signed in to another business's account. Store builds also need AMPM's Apple Developer and Google Play accounts. Every profile builds on the Node and pnpm versions named in `build.base`.
 
 | Profile              | Builds                                                                   |
 | -------------------- | ------------------------------------------------------------------------ |
 | `development`        | the development client: an iOS simulator build and an Android APK        |
 | `development-device` | the development client for a registered iPhone                           |
 | `preview`            | an internal test build against the production API with AMPM's sign-in    |
+| `testflight`         | the preview app for TestFlight, for now in thewebpaanda's Apple account  |
 | `production`         | the store build; EAS keeps the build number and raises it on every build |
 
 ```bash
 npx eas-cli@latest build --profile preview --platform all
 ```
+
+### TestFlight in a borrowed Apple account (D-303)
+
+Until AMPM has its own Apple Developer account, the iPhone app is tested through thewebpaanda's. Only the preview app, `com.ampmverse.app.preview`, may go there. Never `com.ampmverse.app`: Apple moves an app to another account only after an App Store release, and an id that has had an upload cannot be used again, so AMPM could lose it. `eas submit` does not read the build profile's `APP_VARIANT`, which is why the submit profile names the id as well.
+
+Run it from `apps/mobile`, signed in to an Expo account in AMPM's team. Expo holds the certificate, profile and upload key, so it needs no Apple sign-in until they expire (22 December 2027):
+
+```bash
+npx eas-cli@latest build --platform ios --profile testflight --auto-submit
+```
+
+Always name the profile. Without it, EAS builds and submits the store app.
+
+`build.base.pnpm` in `eas.json` must match `packageManager` in the root `package.json`. Do not add `corepack` there: with a set Node version, EAS then installs its own pnpm over Corepack's and the build stops.
