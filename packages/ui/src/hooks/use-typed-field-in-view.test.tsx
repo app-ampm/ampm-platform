@@ -1,7 +1,13 @@
 import { Platform, ScrollView, Text, TextInput } from "react-native";
 
-import { act, fireEvent, renderWithProviders, screen } from "../test/render";
-import { scrollToFollow, scrollToReveal, useTypedFieldInView } from "./use-typed-field-in-view";
+import { mockFrames, nextFrame } from "../test/keyboard";
+import { fireEvent, renderWithProviders, screen } from "../test/render";
+import {
+  coveredBy,
+  scrollToFollow,
+  scrollToReveal,
+  useTypedFieldInView,
+} from "./use-typed-field-in-view";
 
 describe("scrollToReveal", () => {
   const view = { offset: 100, viewport: 300 };
@@ -33,10 +39,28 @@ describe("scrollToFollow", () => {
     expect(scrollToFollow({ y: 304, height: 120 }, before, view)).toBe(304 + 120 + 16 - 300);
   });
 
-  it("stays where it is for a box whose foot was out of view, or that still fits", () => {
+  it("follows a box whose last line showed, with only the space under that line out of view", () => {
+    const before = { y: 100, height: 312 };
+    expect(scrollToFollow({ y: 100, height: 336 }, before, view)).toBe(100 + 336 + 16 - 300);
+  });
+
+  it("stays where it is for a box that went on out of view, or that still fits", () => {
     expect(scrollToFollow({ y: 200, height: 324 }, { y: 200, height: 300 }, view)).toBeNull();
     expect(scrollToFollow({ y: 200, height: 120 }, { y: 200, height: 96 }, view)).toBeNull();
     expect(scrollToFollow({ y: 304, height: 120 }, null, view)).toBeNull();
+  });
+});
+
+describe("coveredBy", () => {
+  it("is what stands of the list below the keyboard's top", () => {
+    const keyboard = { screenX: 0, screenY: 508, width: 390, height: 336 };
+    expect(coveredBy(keyboard, 747)).toBe(239);
+    expect(coveredBy(keyboard, 480)).toBe(0);
+  });
+
+  it("is nothing once it has gone, told as at the window's foot or, with cross-fades, as nowhere", () => {
+    expect(coveredBy({ screenX: 0, screenY: 844, width: 390, height: 336 }, 747)).toBe(0);
+    expect(coveredBy({ screenX: 0, screenY: 0, width: 0, height: 0 }, 747)).toBe(0);
   });
 });
 
@@ -66,16 +90,30 @@ const grow = (height: number) => fireEvent(list(), "contentSizeChange", 350, hei
 const scrolledTo = (y: number) =>
   fireEvent(list(), "scroll", { nativeEvent: { contentOffset: { x: 0, y } } });
 
+const stopPropagation = jest.fn();
+const tapBox = async () => {
+  await fireEvent(list(), "focus", { stopPropagation });
+  await nextFrame();
+};
+/** The keyboard comes and leaves the list 300 of its 600. */
+const shorten = async () => {
+  await layOut(300);
+  await nextFrame();
+};
+
 async function openForm() {
   await renderWithProviders(<Form />);
   await grow(1000);
   await layOut(600);
+  await tapBox();
 }
 
 describe("useTypedFieldInView", () => {
   beforeEach(() => {
     box = { y: 400, height: 96 };
     scrollTo.mockClear();
+    stopPropagation.mockClear();
+    mockFrames();
     jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue({
       measureLayout: (_in: unknown, done: (...at: number[]) => void) =>
         done(0, box.y, 350, box.height),
@@ -86,23 +124,23 @@ describe("useTypedFieldInView", () => {
   it("brings the box back as the keyboard makes the list shorter", async () => {
     await openForm();
     expect(scrollTo).not.toHaveBeenCalled();
-    await layOut(300);
+    await shorten();
     expect(scrollTo).toHaveBeenCalledWith({ y: 400 + 96 + 16 - 300, animated: true });
   });
 
   it("brings the next box up when the keyboard is there already", async () => {
     await openForm();
-    await layOut(300);
+    await shorten();
     await scrolledTo(212);
     scrollTo.mockClear();
     box = { y: 520, height: 96 };
-    await fireEvent(list(), "focus");
+    await tapBox();
     expect(scrollTo).toHaveBeenCalledWith({ y: 520 + 96 + 16 - 300, animated: true });
   });
 
   it("follows the last line as a box of several lines grows", async () => {
     await openForm();
-    await layOut(300);
+    await shorten();
     await scrolledTo(212);
     scrollTo.mockClear();
     box = { y: 400, height: 120 };
@@ -113,7 +151,7 @@ describe("useTypedFieldInView", () => {
   it("leaves whoever writes higher up in a long box where they are", async () => {
     box = { y: 100, height: 700 };
     await openForm();
-    await layOut(300);
+    await shorten();
     await scrolledTo(150);
     scrollTo.mockClear();
     box = { y: 100, height: 724 };
@@ -121,14 +159,28 @@ describe("useTypedFieldInView", () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
+  it("takes the box for itself, and leaves alone one that was tapped outside it", async () => {
+    await openForm();
+    expect(stopPropagation).toHaveBeenCalledTimes(1);
+    const measureLayout = jest.fn();
+    jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue({
+      measureLayout,
+    } as unknown as ReturnType<typeof TextInput.State.currentlyFocusedInput>);
+    await shorten();
+    await grow(1100);
+    expect(measureLayout).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it("moves nothing when the keyboard goes, or when nothing is being typed in", async () => {
     await openForm();
-    await layOut(300);
+    await shorten();
     scrollTo.mockClear();
     await layOut(600);
+    await nextFrame();
     expect(scrollTo).not.toHaveBeenCalled();
     jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue(null as never);
-    await layOut(300);
+    await shorten();
     await grow(1100);
     expect(scrollTo).not.toHaveBeenCalled();
   });
@@ -136,8 +188,8 @@ describe("useTypedFieldInView", () => {
   it.each(["android", "web"] as const)("leaves it to %s, which does it by itself", async (os) => {
     jest.replaceProperty(Platform, "OS", os);
     await openForm();
-    await layOut(300);
-    await act(async () => undefined);
+    await shorten();
     expect(scrollTo).not.toHaveBeenCalled();
+    expect(stopPropagation).not.toHaveBeenCalled();
   });
 });

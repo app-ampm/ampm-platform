@@ -1,7 +1,10 @@
-import { useCallback, useRef, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, type ComponentRef, type RefObject } from "react";
 import {
+  Keyboard,
   Platform,
   TextInput,
+  type FocusEvent,
+  type KeyboardMetrics,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -25,6 +28,9 @@ interface View {
 /** Kept clear between the box and the fold, so its edge shows. */
 const CLEAR = 16;
 
+/** Less of a box than this past the fold is only the space under its last line: that line still shows. */
+const UNDER_LAST_LINE = 16;
+
 /** How far past the fold a box reaches; nothing, or less, when it shows to its foot. */
 const pastFold = (box: Box, { offset, viewport }: View): number =>
   box.y + box.height - (offset + viewport);
@@ -41,13 +47,12 @@ export function scrollToReveal(box: Box, view: View): number | null {
 }
 
 /**
- * How far to scroll after the content changed, so a box that showed to its foot still does: whoever writes
- * at its end sees the line they are on. Null for a box whose foot was out of view already, as it is for
- * someone writing higher up in a long one.
+ * How far to scroll after the content changed, so a box that showed to its last line still does: whoever
+ * writes at its end sees the line they are on. Null for a box that went on out of view already, as it does
+ * for someone writing higher up in a long one.
  */
 export function scrollToFollow(box: Box, before: Box | null, view: View): number | null {
-  // A fraction of a pixel past the fold is still in view.
-  const wasShown = before !== null && pastFold(before, view) < 1;
+  const wasShown = before !== null && pastFold(before, view) < UNDER_LAST_LINE;
   const down = pastFold(box, view) + CLEAR;
   return wasShown && down > 0 ? view.offset + down : null;
 }
@@ -55,63 +60,183 @@ export function scrollToFollow(box: Box, before: Box | null, view: View): number
 /** Android and a browser bring the box being typed in into view themselves. */
 const isOurs = (): boolean => Platform.OS === "ios";
 
-/** Measures the box being typed in against the scroll view's content, when there is one in it. */
-function measureTypedBox(scroll: ComponentRef<typeof ScrollView> | null, done: (box: Box) => void) {
-  const content = isOurs() ? scroll?.getInnerViewRef() : null;
-  const field = content ? TextInput.State.currentlyFocusedInput() : null;
-  if (content && field) field.measureLayout(content, (_x, y, _w, height) => done({ y, height }));
+type List = ComponentRef<typeof ScrollView>;
+type Field = ReturnType<typeof TextInput.State.currentlyFocusedInput>;
+
+/** What the list says of itself, and what the keyboard covers of it when it does not make it shorter. */
+interface Standing {
+  readonly offset: number;
+  readonly height: number;
+  readonly covered: number;
 }
 
-/** Where the list stands: how far it is scrolled is told by the list, how much of it shows by its layout. */
-function useListView() {
-  const view = useRef<View>({ offset: 0, viewport: 0 });
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    view.current = { ...view.current, offset: event.nativeEvent.contentOffset.y };
-  }, []);
-  return { view, onScroll, scrollEventThrottle: 16 };
+const viewOf = ({ offset, height, covered }: Standing): View => ({
+  offset,
+  viewport: height - covered,
+});
+
+/** How much a keyboard covers of a list with its foot there: the sum iOS does for the room it makes. */
+export function coveredBy({ screenY, height }: KeyboardMetrics, foot: number): number {
+  // With cross-fades for transitions, one that has gone is told as having no height, at the very top.
+  return height > 0 ? Math.max(foot - screenY, 0) : 0;
+}
+
+/** Tells how much of an inset list the keyboard covers, as it comes, changes its height and goes. */
+function useKeyboardCover(
+  scroll: RefObject<List | null>,
+  isInset: boolean,
+  tell: (covered: number) => void,
+) {
+  useEffect(() => {
+    if (!isInset) return undefined;
+    const subscription = Keyboard.addListener("keyboardWillChangeFrame", ({ endCoordinates }) => {
+      scroll.current?.measureInWindow((_x, y, _width, height) =>
+        tell(coveredBy(endCoordinates, y + height)),
+      );
+    });
+    return () => subscription.remove();
+  }, [scroll, isInset, tell]);
 }
 
 /**
- * Keeps the box being typed in above the fold of a scroll view that the keyboard makes shorter. iOS does
- * that for a box of one line and forgets one of several: it stays under the keyboard, and so does the
- * line being written as the box grows.
- *
- *   const { scroll, ...list } = useTypedFieldInView();
- *   <ScrollView ref={scroll} {...list}>…</ScrollView>
+ * Looks again once the keyboard has come to rest. A list that it makes shorter gets there in steps beside
+ * it, and iOS stops a scroll at the end the list has by then: the last box of a form would stay below it.
  */
-export function useTypedFieldInView() {
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const { view, ...tracking } = useListView();
+function useKeyboardAtRest(isInset: boolean, look: () => void) {
+  useEffect(() => {
+    if (isInset || !isOurs()) return undefined;
+    const subscription = Keyboard.addListener("keyboardDidShow", look);
+    return () => subscription.remove();
+  }, [isInset, look]);
+}
+
+/**
+ * The list's own box being typed in. A pop-up opened from a page is a child of it, so the page hears of the
+ * pop-up's boxes and would measure them as if they were in it. The innermost list takes the box, and what
+ * stands behind it hears nothing.
+ */
+function useOwnField(scroll: RefObject<List | null>) {
+  const own = useRef<Field>(null);
+  const take = useCallback((event: FocusEvent) => {
+    event.stopPropagation();
+    own.current = TextInput.State.currentlyFocusedInput();
+  }, []);
+  /** Measures it against the list's content, while it has the focus. */
+  const measure = useCallback(
+    (done: (box: Box) => void) => {
+      const content = scroll.current?.getInnerViewRef();
+      const field = TextInput.State.currentlyFocusedInput();
+      if (content && field && field === own.current)
+        field.measureLayout(content, (_x, y, _width, height) => done({ y, height }));
+    },
+    [scroll],
+  );
+  return { take, measure };
+}
+
+/** Scrolls the list to its box, and along with it as it grows. */
+function useScrollToField(scroll: RefObject<List | null>, standing: RefObject<Standing>) {
+  const { take, measure } = useOwnField(scroll);
   const known = useRef<Box | null>(null);
   const slides = !useReducedMotion();
 
   const reveal = useCallback(
     () =>
-      measureTypedBox(scroll.current, (box) => {
+      measure((box) => {
         known.current = box;
-        const y = scrollToReveal(box, view.current);
+        const y = scrollToReveal(box, viewOf(standing.current));
         if (y !== null) scroll.current?.scrollTo({ y, animated: slides });
       }),
-    [slides, view],
+    [measure, scroll, slides, standing],
   );
   const follow = useCallback(
     () =>
-      measureTypedBox(scroll.current, (box) => {
-        const y = scrollToFollow(box, known.current, view.current);
+      measure((box) => {
+        const y = scrollToFollow(box, known.current, viewOf(standing.current));
         known.current = box;
         // At once: the next line may be typed before a slide has ended.
         if (y !== null) scroll.current?.scrollTo({ y, animated: false });
       }),
-    [view],
+    [measure, scroll, standing],
+  );
+  return { take, reveal, follow };
+}
+
+/**
+ * Does it a frame later. iOS scrolls an inset list to the line itself as the keyboard comes, and tells of
+ * that just after the focus: a line low down in a long box would be lost again. A list that the keyboard
+ * makes shorter hears of it before it is.
+ */
+function useNextFrame(act: () => void) {
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  return useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(act);
+  }, [act]);
+}
+
+/** Keeps count of where the list stands. */
+function useStanding() {
+  const standing = useRef<Standing>({ offset: 0, height: 0, covered: 0 });
+  /** Takes what has changed, and says whether less of the list shows for it. */
+  const change = useCallback((what: Partial<Standing>): boolean => {
+    const before = viewOf(standing.current).viewport;
+    standing.current = { ...standing.current, ...what };
+    return viewOf(standing.current).viewport < before;
+  }, []);
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      change({ offset: event.nativeEvent.contentOffset.y });
+    },
+    [change],
+  );
+  return { standing, change, onScroll, scrollEventThrottle: 16 };
+}
+
+export interface TypedFieldInViewOptions {
+  /**
+   * iOS makes the room for the keyboard inside the list, which stays as tall as it was
+   * (`automaticallyAdjustKeyboardInsets`). Otherwise the keyboard makes the list shorter.
+   */
+  readonly isInset?: boolean;
+}
+
+/**
+ * Keeps the box being typed in above the keyboard in a scroll view. iOS does that for a box of one line
+ * and forgets one of several: it stays under the keyboard, and so does the line being written as the box
+ * grows.
+ *
+ *   const { scroll, ...list } = useTypedFieldInView();
+ *   <ScrollView ref={scroll} {...list}>…</ScrollView>
+ */
+export function useTypedFieldInView({ isInset = false }: TypedFieldInViewOptions = {}) {
+  const scroll = useRef<List>(null);
+  const { standing, change, ...tracking } = useStanding();
+  const { take, reveal, follow } = useScrollToField(scroll, standing);
+  const bringUp = useNextFrame(reveal);
+
+  const onFocus = useCallback(
+    (event: FocusEvent) => {
+      if (!isOurs()) return;
+      take(event);
+      bringUp();
+    },
+    [bringUp, take],
   );
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => {
-      const { height } = event.nativeEvent.layout;
-      const isShorter = height < view.current.viewport;
-      view.current = { ...view.current, viewport: height };
-      if (isShorter) reveal();
+      if (change({ height: event.nativeEvent.layout.height })) bringUp();
     },
-    [reveal, view],
+    [bringUp, change],
   );
-  return { scroll, onFocus: reveal, onLayout, onContentSizeChange: follow, ...tracking };
+  const onCover = useCallback(
+    (covered: number) => {
+      if (change({ covered })) bringUp();
+    },
+    [bringUp, change],
+  );
+  useKeyboardCover(scroll, isInset, onCover);
+  useKeyboardAtRest(isInset, bringUp);
+  return { scroll, onFocus, onLayout, onContentSizeChange: follow, ...tracking };
 }

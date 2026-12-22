@@ -35,15 +35,13 @@ function usePastTop(distance: number) {
 }
 
 /**
- * Scrolls to a box of several lines on the page that needs it: on iOS, with a footer, where the keyboard
- * makes the scroll view shorter. A page without one keeps its height: iOS insets it for the keyboard and
- * scrolls it (`keyboardAvoidance`), and a second hand would scroll it by the wrong height. Android and a
- * browser need no help.
+ * Scrolls to a box of several lines on iOS, whichever way the page makes room for the keyboard
+ * (`keyboardAvoidance`): with a footer the scroll view gets shorter, without one iOS insets it and leaves it
+ * as tall as it was. Android and a browser need no help.
  */
-function useTypedFieldOnPage(isInsetByIos: boolean) {
-  const { scroll, ...list } = useTypedFieldInView();
-  const isOurs = Platform.OS === "ios" && !isInsetByIos;
-  return { scrollRef: scroll, ...(isOurs ? list : undefined) };
+function useTypedFieldOnPage(isInset: boolean) {
+  const { scroll, ...list } = useTypedFieldInView({ isInset });
+  return { scrollRef: scroll, ...(Platform.OS === "ios" ? list : undefined) };
 }
 
 /** The night behind the phone's clock and battery, exactly as tall as their strip. */
