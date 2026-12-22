@@ -86,7 +86,9 @@ describe("HotelDetailScreen on a phone (App-Hotel, CP-05)", () => {
     await show(detailApi(DETAIL).fetch);
     expect(await screen.findByText(/shares its prices on request/)).toBeOnTheScreen();
     // Again in the bar that stays in reach.
-    expect(screen.getByText("Rates on request")).toBeOnTheScreen();
+    const price = screen.getByText("Rates on request");
+    // On two lines, so "Ask about my dates" beside it is read whole on a narrow phone.
+    expect(String(price.props.className)).toContain("max-w-24");
     expect(screen.queryByText(/₹/)).toBeNull();
     expect(screen.queryByText(/These are ranges, not a quote/)).toBeNull();
   });

@@ -20,6 +20,7 @@ import {
   picturesLabel,
   rateLine,
   sideRates,
+  venueAreaCell,
   venueHold,
   venueMoreLines,
   venueNote,
@@ -159,6 +160,23 @@ describe("a venue against the guests", () => {
       share: 0,
       fits: null,
     });
+  });
+
+  it("counts guests as the hotel's own line does, seated or standing, never in theatre rows", () => {
+    // A terrace of 90 standing and 140 in rows: the page says it holds 90, so 140 guests do not fit.
+    const rows = { ...TERRACE, capacityReception: 90, capacityTheatre: 140 };
+    expect(venueHold(rows, [rows], 140)).toEqual({ count: 90, share: 1, fits: false });
+  });
+
+  it("shows a venue's rows when they are all the hotel gave, without saying whether guests fit", () => {
+    const rowsOnly = { ...TERRACE, capacityReception: null, capacityTheatre: 60 };
+    expect(venueHold(rowsOnly, [BALLROOM, rowsOnly], 50)).toMatchObject({ count: 60, fits: null });
+  });
+
+  it("keeps a venue's square metres on one line in the table's narrow column", () => {
+    const published = { ...BALLROOM, areaSqm: 250, areaSqft: 2691 };
+    expect(venueAreaCell(published)).toBe("2,691 sq ft (250\u00A0m²)");
+    expect(venueAreaCell({ ...BALLROOM, areaSqm: null, areaSqft: null })).toBe("Not given");
   });
 
   it("says so in words under its bar", () => {
