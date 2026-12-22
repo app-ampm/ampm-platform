@@ -3,7 +3,15 @@ import { PUSH_ONLY_TEMPLATES } from "./push-templates";
 
 /** What a staff notice is about, which decides the screen it opens. */
 export type StaffNoticeSubject =
-  "enquiry" | "enquiries" | "lead" | "account" | "finance" | "rates" | "forms" | "nothing";
+  | "enquiry"
+  | "enquiries"
+  | "wedding"
+  | "lead"
+  | "account"
+  | "finance"
+  | "rates"
+  | "forms"
+  | "nothing";
 
 /**
  * How a staff notice also goes by email: `beside` the in-app notice with these same words, `own` when its
@@ -64,6 +72,12 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "A client commented on a proposal",
     "Open the enquiry to read it and reply.",
     "enquiry",
+    "beside",
+  ),
+  "wedding.lead_given": say(
+    "A wedding is yours to run",
+    "Open it to see what is still to settle.",
+    "wedding",
     "beside",
   ),
   "crm.enquiry_received": say(
@@ -236,6 +250,7 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
 const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>> = {
   enquiry: (id) => (id ? `/enquiries/${id}` : "/enquiries"),
   enquiries: () => "/enquiries",
+  wedding: (id) => (id ? `/weddings/${id}` : "/weddings"),
   lead: (id) => (id ? `/leads/${id}` : "/leads"),
   account: (id) => (id ? `/leads/accounts/${id}` : "/leads/accounts"),
   finance: () => "/finance",

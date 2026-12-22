@@ -13,8 +13,8 @@ describe("weddingsPath", () => {
     ).toBe(
       "/projects-admin/weddings?status=planning&month=2027-02&search=Aarav+%26+Meera&limit=20",
     );
-    expect(weddingsPath({ destinationId: undefined, cursor: "c1" })).toBe(
-      "/projects-admin/weddings?cursor=c1&limit=50",
+    expect(weddingsPath({ view: "coming_up", destinationId: undefined, cursor: "c1" })).toBe(
+      "/projects-admin/weddings?view=coming_up&cursor=c1&limit=50",
     );
   });
 });

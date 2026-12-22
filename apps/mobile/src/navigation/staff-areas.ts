@@ -1,6 +1,12 @@
 import type { Href } from "expo-router";
 
-import { staffAccessFor, type StaffAccess, type StaffAccessSource } from "@ampm/api-client";
+import {
+  isFeatureOn,
+  staffAccessFor,
+  type StaffAccess,
+  type StaffAccessSource,
+} from "@ampm/api-client";
+import { WEDDINGS_FEATURE } from "@ampm/core";
 import type { Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
 
@@ -10,7 +16,15 @@ import { isOnRoute } from "./routes";
 import { showsTrialScreens } from "./trial-screens";
 
 export type StaffAreaKey =
-  "home" | "chat" | "enquiries" | "leads" | "hotels" | "tasks" | "finance" | "settings";
+  | "home"
+  | "chat"
+  | "enquiries"
+  | "leads"
+  | "hotels"
+  | "weddings"
+  | "tasks"
+  | "finance"
+  | "settings";
 
 /** The routes of the staff workspace's areas: each is the area's top-level screen. */
 export type StaffAreaPath =
@@ -19,6 +33,7 @@ export type StaffAreaPath =
   | "/enquiries"
   | "/leads"
   | "/hotels-admin"
+  | "/weddings"
   | "/field-notes"
   | "/finance"
   | "/account";
@@ -49,10 +64,17 @@ export interface StaffArea {
   readonly about?: readonly Subject[] | undefined;
   /**
    * The list behind it covers every client, so the server refuses a grant limited to the person's own
-   * weddings (`can`, not `holds`): the entry stays out of their menu until weddings have such lists of
-   * their own (a Project Manager's enquiries and client accounts).
+   * weddings (`can`, not `holds`): the entry stays out of their menu (a Project Manager's client
+   * accounts).
    */
   readonly isAboutEveryone?: boolean | undefined;
+  /**
+   * The switch with which such a list narrows to the person's own weddings instead of being refused, so
+   * the entry joins their menu (a Project Manager's enquiries, D-306).
+   */
+  readonly narrowsWith?: string | undefined;
+  /** The switch that must be on for anyone to have the area (`MeResponse.features`, D-306). */
+  readonly feature?: string | undefined;
   readonly pages?: readonly StaffPage[] | undefined;
 }
 
@@ -76,7 +98,8 @@ const SETTINGS_PAGES: readonly StaffPage[] = [
 
 /**
  * The admin workspace areas that exist today, in the menu's order (docs/design/festival-night.md §8):
- * what is waiting on AMPM first, then the rest. Weddings, Guests and Vendors join with their modules.
+ * what is waiting on AMPM first, then the rest. Weddings shows once its switch is on; Guests and Vendors
+ * join with their modules.
  * Hiding an area is a convenience: the server still refuses what a role may not read.
  */
 export const STAFF_AREAS: readonly StaffArea[] = [
@@ -108,6 +131,7 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     href: "/enquiries",
     permission: "consultancy.enquiries.read",
     isAboutEveryone: true,
+    narrowsWith: WEDDINGS_FEATURE,
   },
   {
     key: "leads",
@@ -154,6 +178,23 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         label: "Saved by clients",
         href: "/leads/saved-hotels",
         permission: "hotels.saved_hotels.read",
+      },
+    ],
+  },
+  {
+    key: "weddings",
+    label: "Weddings",
+    tabLabel: "Weddings",
+    icon: "heart",
+    href: "/weddings",
+    permission: "projects.wedding_projects.read",
+    feature: WEDDINGS_FEATURE,
+    pages: [
+      { label: "All weddings", href: "/weddings", permission: null },
+      {
+        label: "New wedding",
+        href: "/weddings/new",
+        permission: "projects.wedding_projects.create",
       },
     ],
   },
@@ -210,10 +251,17 @@ function opens(
   return isAboutEveryone ? access.can(permission) : access.holds(permission);
 }
 
-function grants(access: StaffAccess, area: StaffArea): boolean {
-  if (area.key === "tasks" && !showsTrialScreens()) return false;
+/** Whether AMPM has the area at all today: not one that is switched off, nor a trial in production. */
+function exists(me: StaffAccessSource, area: StaffArea): boolean {
+  if (area.key === "tasks") return showsTrialScreens();
+  return area.feature === undefined || isFeatureOn(me, area.feature);
+}
+
+function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): boolean {
+  if (!exists(me, area)) return false;
   const key = area.permission;
   if (key === null || opens(access, area)) return true;
+  if (area.narrowsWith && isFeatureOn(me, area.narrowsWith) && access.holds(key)) return true;
   return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));
 }
 
@@ -221,13 +269,13 @@ function grants(access: StaffAccess, area: StaffArea): boolean {
  * The areas a signed-in principal sees, each with the pages their role opens: a staff member's granted
  * areas; nothing for anyone else. An area shows when the person holds its key in any scope (`holds`),
  * from a system role or a custom role's capabilities (D-164), and one whose list is about every client
- * only when the grant reaches every client (`isAboutEveryone`). Tasks, whose only screen is the field-notes trial, is left out of a production
- * build (D-247).
+ * only when the grant reaches every client (`isAboutEveryone`). Tasks, whose only screen is the
+ * field-notes trial, is left out of a production build (D-247), and Weddings while its switch is off.
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   if (me.principal.type !== "staff") return [];
   const access = staffAccessFor(me);
-  return STAFF_AREAS.filter((area) => grants(access, area)).map((area) => ({
+  return STAFF_AREAS.filter((area) => grants(me, access, area)).map((area) => ({
     ...area,
     pages: area.pages?.filter((page) => opens(access, page)),
   }));
@@ -235,6 +283,17 @@ export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
 
 /** A phone's bar holds five tabs: these many areas, then More. */
 const PHONE_AREAS = 4;
+
+/**
+ * The areas in a phone's order: the menu's, but someone who reaches only their own weddings has Weddings
+ * beside Home (Team-Weddings), since those weddings are their work.
+ */
+function phoneOrder(me: StaffAccessSource, areas: readonly StaffArea[]): readonly StaffArea[] {
+  const weddings = areas.find((area) => area.key === "weddings");
+  if (!weddings?.permission || staffAccessFor(me).can(weddings.permission)) return areas;
+  const [home, ...rest] = areas.filter((area) => area !== weddings);
+  return home ? [home, weddings, ...rest] : areas;
+}
 
 /**
  * How a phone shares out the areas: the person's first four are tabs, the rest wait in More, which is
@@ -245,15 +304,22 @@ export function phoneAreasFor(me: StaffAccessSource): {
   readonly inMore: readonly StaffArea[];
 } {
   const areas = staffAreasFor(me);
-  const work = areas.filter((area) => area.key !== "settings");
+  const work = phoneOrder(
+    me,
+    areas.filter((area) => area.key !== "settings"),
+  );
   const more = areas.filter((area) => area.key === "settings");
   return { tabs: [...work.slice(0, PHONE_AREAS), ...more], inMore: work.slice(PHONE_AREAS) };
 }
 
-/** The areas a staff member's roles leave out, which More names instead of drawing them locked. */
+/**
+ * The areas a staff member's roles leave out, which More names instead of drawing them locked: never one
+ * that is switched off, which nobody has.
+ */
 export function otherStaffAreas(me: StaffAccessSource): readonly StaffArea[] {
   const mine = new Set(staffAreasFor(me).map((area) => area.key));
-  return STAFF_AREAS.filter((area) => area.key !== "tasks" && !mine.has(area.key));
+  const isOff = ({ feature }: StaffArea) => feature !== undefined && !isFeatureOn(me, feature);
+  return STAFF_AREAS.filter((area) => area.key !== "tasks" && !isOff(area) && !mine.has(area.key));
 }
 
 /** The routes an area answers for: its own, its pages', and the admin landing for Settings. */

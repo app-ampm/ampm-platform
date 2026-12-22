@@ -56,6 +56,12 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
       select: { id: true },
     });
     const accountId = { in: accounts.map((row) => row.id) };
+    const weddings = await prisma.weddingProject.findMany({
+      where: { accountId },
+      select: { id: true },
+    });
+    const entityId = { in: weddings.map((row) => row.id) };
+    await prisma.notification.deleteMany({ where: { entityType: "wedding_project", entityId } });
     await prisma.savedHotel.deleteMany({ where: account });
     await prisma.bookingMilestone.deleteMany({ where: { enquiry: { accountId } } });
     await prisma.hotelEnquiry.deleteMany({ where: { accountId } });

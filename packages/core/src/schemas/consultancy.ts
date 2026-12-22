@@ -263,6 +263,8 @@ export const hotelEnquiryListQuery = cursorQuery.extend({
   /** One client's enquiries (the account hub, TW-13 Hotels). Staff only: the client list is always
    *  scoped to the caller's own account, so this is ignored there. */
   accountId: uuid.optional(),
+  /** Staff only: one wedding's enquiries (TW-32), within those the reader reaches. */
+  projectId: uuid.optional(),
   /** Staff only: who holds it (the client's own list ignores it). */
   assignee: hotelEnquiryAssigneeFilter.optional(),
   /** Staff only: `ampm` lists the enquiries waiting on AMPM (HOTEL_ENQUIRY_WAITING_ON_AMPM). */

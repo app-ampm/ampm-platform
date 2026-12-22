@@ -6,6 +6,7 @@ import { STAFF_NOTICES, type StaffNoticeSubject } from "@ampm/core";
 const HREFS: Readonly<Record<StaffNoticeSubject, (id: string | null) => Href | null>> = {
   enquiry: (id) => (id ? `/enquiries/${id}` : "/enquiries"),
   enquiries: () => "/enquiries",
+  wedding: (id) => (id ? `/weddings/${id}` : "/weddings"),
   lead: (id) => (id ? `/leads/${id}` : "/leads"),
   account: (id) => (id ? `/leads/accounts/${id}` : "/leads/accounts"),
   finance: () => "/finance",

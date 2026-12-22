@@ -1,0 +1,195 @@
+import type { ReactNode } from "react";
+
+import { useWedding } from "@ampm/api-client";
+import type { WeddingProjectStaffView } from "@ampm/core";
+import {
+  Button,
+  PhotoPlaceholder,
+  QueryErrorState,
+  Row,
+  sceneFor,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Stack,
+  StatusChip,
+  Text,
+  useLayoutAt,
+} from "@ampm/ui";
+
+import { PicturePage } from "@/components/picture-page";
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
+
+import { useWeddingPermissions } from "./use-wedding-permissions";
+import { WeddingOverview } from "./wedding-overview";
+import {
+  daysToGo,
+  WEDDING_NOT_FOUND,
+  weddingDays,
+  weddingEditHref,
+  weddingStatus,
+} from "./weddings.format";
+
+const BACK_LABEL = "Back to weddings";
+/** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
+const EYE_LINE = { left: "50%", top: "42%" } as const;
+
+interface WeddingPageProps {
+  readonly wedding: WeddingProjectStaffView;
+  readonly tabBar: ReactNode;
+}
+
+function EditButton({
+  wedding,
+  look,
+}: {
+  wedding: WeddingProjectStaffView;
+  look: "wide" | "round";
+}) {
+  const link = usePageLink();
+  const { canEdit } = useWeddingPermissions();
+  if (wedding.status === "closed" || !canEdit(wedding)) return null;
+  const isRound = look === "round";
+  return (
+    <Button
+      variant={isRound ? "paper" : "night"}
+      size={isRound ? "sm" : "md"}
+      icon="edit"
+      {...link(weddingEditHref(wedding.id))}
+      accessibilityLabel="Edit the wedding"
+      testID="wedding-edit"
+    >
+      {isRound ? undefined : "Edit"}
+    </Button>
+  );
+}
+
+function WeddingChip({ wedding }: { readonly wedding: WeddingProjectStaffView }) {
+  const { label, tone } = weddingStatus(wedding.status);
+  return <StatusChip label={label} tone={tone} testID="wedding-status" />;
+}
+
+/** "12–14 Feb 2027, Raj Niwas Palace. 98 days to go." */
+function underName(wedding: WeddingProjectStaffView): string {
+  const where = wedding.primaryHotel?.name ?? wedding.destination?.name;
+  const days = weddingDays(wedding);
+  return `${where ? `${days}, ${where}` : days}. ${daysToGo(wedding, new Date())}.`;
+}
+
+/** A phone opens on the drawing of the place, with the words on a sheet over its foot (Team-Wedding). */
+function PhoneWedding({ wedding, tabBar }: WeddingPageProps) {
+  const back = useBackTo("/weddings");
+  return (
+    <PicturePage
+      sheet="night"
+      tabBar={tabBar}
+      picture={
+        <PhotoPlaceholder
+          scene={sceneFor(wedding.destination?.name)}
+          position={EYE_LINE}
+          className="absolute inset-0"
+        />
+      }
+      controls={
+        <Row justify="between">
+          <Button
+            variant="paper"
+            size="sm"
+            icon="arrow-left"
+            accessibilityLabel={BACK_LABEL}
+            onPress={back}
+          />
+          <EditButton wedding={wedding} look="round" />
+        </Row>
+      }
+      testID="wedding"
+    >
+      <Stack gap={2}>
+        <Text variant="title" accessibilityRole="header">
+          {wedding.name}
+        </Text>
+        <Text tone="muted">{underName(wedding)}</Text>
+        <Row>
+          <WeddingChip wedding={wedding} />
+        </Row>
+      </Stack>
+      <WeddingOverview wedding={wedding} />
+    </PicturePage>
+  );
+}
+
+function WideWedding({ wedding, tabBar }: WeddingPageProps) {
+  const back = useBackTo("/weddings");
+  return (
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={
+        <ScreenHeader
+          title={wedding.name}
+          subtitle={underName(wedding)}
+          onBack={back}
+          backLabel={BACK_LABEL}
+          badge={<WeddingChip wedding={wedding} />}
+          actions={<EditButton wedding={wedding} look="wide" />}
+        />
+      }
+      testID="wedding"
+    >
+      <WeddingOverview wedding={wedding} />
+    </Screen>
+  );
+}
+
+function WeddingLoading() {
+  return (
+    <Stack gap={4.5} testID="wedding-loading">
+      <Skeleton className="h-24 w-full rounded-3xl" />
+      <Skeleton className="h-72 w-full rounded-3xl" />
+    </Stack>
+  );
+}
+
+export interface WeddingScreenProps {
+  readonly projectId: string;
+  readonly tabBar?: ReactNode;
+}
+
+/**
+ * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
+ * where it stands, over what is known of it. One that is not this person's, or that does not exist, reads
+ * the same.
+ *
+ *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
+ */
+export function WeddingScreen({ projectId, tabBar }: WeddingScreenProps) {
+  const wedding = useWedding(projectId);
+  const back = useBackTo("/weddings");
+  const goToSignIn = useGoToSignIn();
+  const isWide = useLayoutAt("md");
+  if (wedding.data) {
+    const Page = isWide ? WideWedding : PhoneWedding;
+    return <Page wedding={wedding.data} tabBar={tabBar} />;
+  }
+  return (
+    <Screen
+      width="wide"
+      tabBar={tabBar}
+      header={<ScreenHeader title="Wedding" onBack={back} backLabel={BACK_LABEL} />}
+    >
+      {wedding.isError ? (
+        <QueryErrorState
+          error={wedding.error}
+          onRetry={() => void wedding.refetch()}
+          onSignIn={goToSignIn}
+          signIn={{ title: "Sign in to view this wedding" }}
+          notFound={WEDDING_NOT_FOUND}
+        />
+      ) : (
+        <WeddingLoading />
+      )}
+    </Screen>
+  );
+}

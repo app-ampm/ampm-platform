@@ -5,6 +5,7 @@ import {
   activeStaffArea,
   activeStaffPage,
   hasStaffArea,
+  otherStaffAreas,
   phoneAreasFor,
   STAFF_HOME,
   staffAreasFor,
@@ -13,7 +14,7 @@ import { showsTrialScreens } from "./trial-screens";
 
 jest.mock("./trial-screens", () => ({ showsTrialScreens: jest.fn(() => true) }));
 
-type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities">;
+type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities" | "features">;
 
 function signedIn(
   type: PrincipalType,
@@ -227,6 +228,66 @@ describe("activeStaffArea", () => {
     expect(activeStaffArea("/portal")).toBeUndefined();
     expect(activeStaffArea("/leadership")).toBeUndefined();
     expect(activeStaffArea("/")).toBeUndefined();
+  });
+});
+
+describe("the Weddings area, behind its switch (D-306)", () => {
+  const on = (roles: StaffRoleCode[]): Signed => ({
+    ...signedIn("staff", roles),
+    features: ["weddings"],
+  });
+
+  it("is nobody's while the switch is off, and is not named as missing either", () => {
+    for (const role of STAFF_ROLE_CODES) {
+      const me = signedIn("staff", [role]);
+      expect(areaKeys(me)).not.toContain("weddings");
+      expect(otherStaffAreas(me).map((area) => area.key)).not.toContain("weddings");
+    }
+  });
+
+  it("follows Hotels for every role that reads weddings, with New wedding for those who make them", () => {
+    expect(areaKeys(on(["SA"]))).toEqual([
+      "chat",
+      "enquiries",
+      "leads",
+      "hotels",
+      "weddings",
+      "tasks",
+      "finance",
+      "settings",
+    ]);
+    const pagesOf = (role: StaffRoleCode) =>
+      staffAreasFor(on([role]))
+        .find((area) => area.key === "weddings")
+        ?.pages?.map((page) => page.label);
+    for (const role of ["SA", "SM", "PM"] as const) {
+      expect(pagesOf(role)).toEqual(["All weddings", "New wedding"]);
+    }
+    for (const role of ["HT", "CD", "VC", "RG", "HL", "FA"] as const) {
+      expect(pagesOf(role)).toEqual(["All weddings"]);
+    }
+  });
+
+  it("opens the enquiries to a Project Manager, whose list is of their own weddings", () => {
+    const manager = on(["PM"]);
+    expect(areaKeys(manager)).toContain("enquiries");
+    // The client accounts have no such list yet.
+    const leads = staffAreasFor(manager).find((area) => area.key === "leads");
+    expect(leads?.pages?.map((page) => page.href)).toEqual(["/leads"]);
+    // Creative reads no enquiry at all, with or without weddings.
+    expect(areaKeys(on(["CD"]))).not.toContain("enquiries");
+  });
+
+  it("is beside Home on the phone of someone who works on their own weddings (Team-Weddings)", () => {
+    const tabs = (role: StaffRoleCode) => phoneAreasFor(on([role])).tabs.map((area) => area.key);
+    expect(tabs("PM")).toEqual(["home", "weddings", "chat", "enquiries", "settings"]);
+    expect(tabs("RG").slice(0, 2)).toEqual(["home", "weddings"]);
+    expect(tabs("SA")).toEqual(["home", "chat", "enquiries", "leads", "settings"]);
+  });
+
+  it("answers for its own addresses", () => {
+    expect(activeStaffArea("/weddings/018f0000-0000-7000-8000-0000000000a1")?.key).toBe("weddings");
+    expect(activeStaffPage("/weddings/new")).toBe("/weddings/new");
   });
 });
 

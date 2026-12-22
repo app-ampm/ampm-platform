@@ -77,6 +77,10 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "A client commented on a proposal",
     "Open the enquiry to read it and reply.",
   ),
+  "wedding.lead_given": push(
+    "A wedding is yours to run",
+    "Open it to see what is still to settle.",
+  ),
   "crm.enquiry_received": push("New website enquiry", "Open the lead to follow it up."),
   "crm.access_help_received": push("Someone needs help signing in", "Open the lead to help them."),
   "crm.demo_requested": push("New demo request", "Open the lead to set it up."),

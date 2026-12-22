@@ -1,4 +1,5 @@
 import type { NotificationChannel } from "../schemas/notification";
+import { WEDDINGS_FEATURE } from "../schemas/wedding-projects";
 
 /** Who a topic is offered to: the client portal (clients and demo prospects), the team, or both. */
 export type NotificationAudience = "client" | "staff";
@@ -20,6 +21,8 @@ export interface NotificationTopic {
    * stored preference never silences one, except its push, which is an extra (`isLockedOn`).
    */
   readonly mandatory: boolean;
+  /** The `feature.flags` switch that must be on before the topic is offered to anyone (D-306). */
+  readonly feature?: string | undefined;
 }
 
 /**
@@ -138,6 +141,16 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     mandatory: false,
   },
   {
+    key: "weddings",
+    audiences: ["staff"],
+    label: "Weddings",
+    description: "When you are given a wedding to run.",
+    eventTypes: ["wedding.lead_given"],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDINGS_FEATURE,
+  },
+  {
     key: "leads",
     audiences: ["staff"],
     label: "Leads and demos",
@@ -214,13 +227,20 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
 ];
 
 /**
- * The topics a principal's preferences list, in order: a client's or demo prospect's, or the team's.
+ * The topics a principal's preferences list, in order: a client's or demo prospect's, or the team's. One
+ * that belongs to a switched part of AMPM is listed only while `features` names it.
  *
  * @example
  * topicsFor("client").map((topic) => topic.key); // ["account", "plan", "requests", "agreements"]
  */
-export function topicsFor(audience: NotificationAudience): readonly NotificationTopic[] {
-  return NOTIFICATION_TOPICS.filter((topic) => topic.audiences.includes(audience));
+export function topicsFor(
+  audience: NotificationAudience,
+  features: readonly string[] = [],
+): readonly NotificationTopic[] {
+  return NOTIFICATION_TOPICS.filter(
+    ({ audiences, feature }) =>
+      audiences.includes(audience) && (feature === undefined || features.includes(feature)),
+  );
 }
 
 /** The topic an event type belongs to, or undefined for one no person chooses (an external notice). */

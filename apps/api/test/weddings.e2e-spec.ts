@@ -102,6 +102,41 @@ describe("Weddings (e2e)", () => {
     expect(next.body.data.nextCursor).toBeNull();
   });
 
+  it("shows what is to come, what is closing and what is over, and counts each (TW-30)", async () => {
+    const mine = `&search=${encodeURIComponent(TAG)}`;
+    const counts = async (subject: string) => (await get(subject, "/counts")).body.data;
+    const setStatus = (id: string, status: "setup" | "closure" | "closed") =>
+      suite.prisma.weddingProject.update({ where: { id }, data: { status } });
+    const before = await counts("local:admin");
+    await setStatus(ours, "closed");
+    await setStatus(theirs, "closure");
+    expect(await listed("local:admin", `${mine}&view=coming_up`)).toEqual([]);
+    expect(await listed("local:admin", `${mine}&view=closing`)).toEqual([theirs]);
+    const after = await counts("local:admin");
+    expect(after).toEqual({
+      comingUp: before.comingUp - 2,
+      mine: before.mine - 1, // Theirs is the one the Super Admin runs.
+      closing: before.closing + 1,
+      finished: before.finished + 1,
+    });
+    await setStatus(theirs, "closed");
+    // Over: the latest first. A Project Manager's counts, like their list, are of their own weddings.
+    expect(await listed("local:admin", `${mine}&view=finished`)).toEqual([theirs, ours]);
+    expect((await counts("local:pm")).finished).toBe(
+      (await listed("local:pm", "&view=finished")).length,
+    );
+    await setStatus(ours, "setup");
+    await setStatus(theirs, "setup");
+    expect(await counts("local:admin")).toEqual(before);
+    expect((await get("local:client", "/counts")).status).toBe(404);
+  });
+
+  it("finds a wedding by its place too", async () => {
+    const found = await listed("local:admin", "&search=jaip");
+    expect(found).toContain(ours);
+    expect(found).not.toContain(theirs);
+  });
+
   it("shows the internal notes only to those who read them, and says nothing of them to the rest", async () => {
     const internalNotes = "Family prefers calls after 7 pm";
     expect((await patch("local:pm", ours, { internalNotes })).status).toBe(200);
@@ -166,6 +201,26 @@ describe("Weddings (e2e)", () => {
     expect((await patch("local:pm", ours, { projectLeadUserId: pm })).status).toBe(200);
   });
 
+  it("tells whoever is given a wedding to run, and no one who took it themselves (AC-06.1)", async () => {
+    const pm = await suite.userId("local:pm");
+    const admin = await suite.userId("local:admin");
+    const told = (recipientId: string, entityId: string) =>
+      suite.prisma.notification.count({
+        where: { recipientId, entityId, templateKey: "wedding.lead_given", channel: "in_app" },
+      });
+    // Made by the Super Admin: one for the Project Manager, one they kept.
+    const [before, kept] = [await told(pm, ours), await told(admin, theirs)];
+    expect(before).toBeGreaterThan(0);
+    expect(kept).toBe(0);
+    await patch("local:admin", ours, { guestEstimate: 351 });
+    expect(await told(pm, ours)).toBe(before);
+    const asked = await told(admin, ours);
+    await patch("local:pm", ours, { projectLeadUserId: admin });
+    expect(await told(admin, ours)).toBe(asked + 1);
+    await patch("local:pm", ours, { projectLeadUserId: pm });
+    expect(await told(pm, ours)).toBe(before);
+  });
+
   it("takes the client's agreement as its main one, and refuses another client's", async () => {
     const agreement = await suite.agreement(suite.accountId);
     const theirAgreement = await suite.agreement(suite.otherAccountId);
@@ -195,21 +250,42 @@ describe("Weddings (e2e)", () => {
     expect(queue.body.data.items.map((item: { id: string }) => item.id)).toEqual([linked]);
     const counts = await suite.call("local:pm", "get", `${enquiries}/pipeline`);
     expect(counts.body.data.stages.new).toBe(1);
+    // Their home page counts the same one, not every client's.
+    const home = await suite.call("local:pm", "get", "/dashboard");
+    expect(home.body.data.enquiries).toEqual({ waiting: 1, hotelReplied: 0 });
     expect((await suite.call("local:pm", "get", `${enquiries}/${linked}`)).status).toBe(200);
     expect((await suite.call("local:pm", "get", `${enquiries}/${loose}`)).status).toBe(404);
+    // Asking for another wedding's by its id never widens what the caller reaches.
+    await suite.prisma.hotelEnquiry.update({ where: { id: loose }, data: { projectId: theirs } });
+    const of = async (subject: string, projectId: string) => {
+      const res = await suite.call(subject, "get", `${enquiries}?projectId=${projectId}`);
+      return res.body.data.items.map((item: { id: string }) => item.id) as string[];
+    };
+    expect(await of("local:pm", ours)).toEqual([linked]);
+    expect(await of("local:pm", theirs)).toEqual([]);
+    expect(await of("local:admin", theirs)).toEqual([loose]);
   });
 
   it("does not exist while the switch is off, for anyone", async () => {
+    const shown = async () => {
+      const me = await suite.call("local:pm", "get", "/me");
+      const preferences = await suite.call("local:pm", "get", "/me/notification-preferences");
+      const topics = preferences.body.data.topics.map((item: { topic: string }) => item.topic);
+      return { features: me.body.data.features, isTopic: topics.includes("weddings") };
+    };
+    expect(await shown()).toEqual({ features: ["weddings"], isTopic: true });
     await suite.switchTo(false);
+    expect(await shown()).toEqual({ features: [], isTopic: false });
     const create = await suite.call("local:admin", "post", WEDDINGS, await suite.minimal("Off"));
     const answers = [
       create,
       await get("local:admin"),
       await get("local:admin", `/${ours}`),
+      await get("local:admin", "/counts"),
       await get("local:admin", "/setup/leads"),
       await patch("local:admin", ours, { guestEstimate: 1 }),
     ];
-    expect(answers.map((res) => res.status)).toEqual([404, 404, 404, 404, 404]);
+    expect(answers.map((res) => res.status)).toEqual([404, 404, 404, 404, 404, 404]);
     await suite.switchTo(true);
     expect((await get("local:admin", `/${ours}`)).status).toBe(200);
   });

@@ -13,8 +13,23 @@ import {
 
 import { useMe } from "./hooks/use-me";
 
-/** The part of `/me` a staff member's rights come from. */
-export type StaffAccessSource = Pick<MeResponse, "principal" | "roles" | "customCapabilities">;
+/** The part of `/me` a staff member's rights come from, and which switched parts of AMPM are on. */
+export type StaffAccessSource = Pick<MeResponse, "principal" | "roles" | "customCapabilities"> &
+  Partial<Pick<MeResponse, "features">>;
+
+/**
+ * Whether a switched part of AMPM is on (D-306). Off until `/me` answers, and for an API that does not
+ * say.
+ *
+ * @example
+ * isFeatureOn(me, WEDDINGS_FEATURE); // the Weddings area, and what only makes sense beside it
+ */
+export function isFeatureOn(
+  me: Pick<StaffAccessSource, "features"> | undefined,
+  feature: string,
+): boolean {
+  return me?.features?.includes(feature) ?? false;
+}
 
 /**
  * What the signed-in staff member may do, decided by @ampm/policy from the same inputs the API

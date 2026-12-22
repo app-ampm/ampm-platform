@@ -9,6 +9,7 @@ import {
   type WeddingAccountSearchQuery,
   type WeddingAccountSetup,
   type WeddingLeadOptionList,
+  type WeddingProjectCounts,
   type WeddingProjectCreateRequest,
   type WeddingProjectCreateResponse,
   type WeddingProjectListQuery,
@@ -70,6 +71,16 @@ export class WeddingProjectsController {
     @CurrentAccess() access: Access,
   ): Promise<WeddingProjectCreateResponse> {
     return this.creation.create(principal, access, body);
+  }
+
+  /** How many weddings each way of looking at the list holds, for the chips over it. */
+  @Get("counts")
+  @RequirePermission("projects.wedding_projects.read", { acrossProjects: true })
+  counts(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectCounts> {
+    return this.weddings.counts(principal, access);
   }
 
   /** The create screen's client picker. Declared before `:projectId`, so "setup" is never read as an id. */

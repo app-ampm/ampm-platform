@@ -77,7 +77,7 @@ Tables: `wedding_projects`, `project_hotels`, `external_venues`, `function_types
 | Slice | Delivers | Proves |
 |---|---|---|
 | **1a Foundation (API)**, built 22 December | Create, list, read and edit a wedding, with its code. Creating links the account's unlinked saved hotels, enquiries, agreements and booking milestones, and puts the lead on the team. Fixes 1 and 7. The off switch (§4). | AC-06.1, 06.3, 06.4 |
-| **1b Team screens** | Weddings area. TW-30 list, TW-31 create, TW-32 dashboard with the parts that exist. The notice to a wedding's lead, which opens it. | AC-06.1 on screen |
+| **1b Team screens**, built 22 December | Weddings area. TW-30 list, TW-31 create, TW-32 dashboard with the parts that exist. The notice to a wedding's lead, which opens it. | AC-06.1 on screen |
 | **1c Status** | Start planning, hold with a reason, resume. The client's access follows at once. Notices. | Matrix §3, §7 |
 | **1d People** | TW-33: the team and the two representatives. Removing someone ends access on their next request. | AC-06.5 |
 | **1e Hotels and venues** | The wedding's hotels by role, venues outside hotels, hotel contacts for Hospitality on their own weddings. | AC-06.7 |

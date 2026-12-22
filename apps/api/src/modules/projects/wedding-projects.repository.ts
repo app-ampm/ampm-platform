@@ -1,5 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import type { WeddingProjectListQuery } from "@ampm/core";
+import {
+  WEDDING_VIEW_STATUSES,
+  type WeddingProjectCounts,
+  type WeddingProjectListQuery,
+  type WeddingProjectView,
+} from "@ampm/core";
 import type { Scope } from "@ampm/policy";
 
 import { PrismaService } from "../../db/prisma.service.js";
@@ -82,15 +87,32 @@ function inMonth(month: string): Prisma.WeddingProjectWhereInput {
   return { dateFrom: { lte: last }, dateTo: { gte: first } };
 }
 
+const inView = (view: WeddingProjectView): Prisma.WeddingProjectWhereInput => ({
+  status: { in: [...WEDDING_VIEW_STATUSES[view]] },
+});
+
+/** The words are in the wedding's code or name, or in its client's or its destination's. */
+function named(search: string): Prisma.WeddingProjectWhereInput {
+  const like = { contains: search, mode: "insensitive" } as const;
+  return {
+    OR: [
+      { code: like },
+      { name: like },
+      { account: { name: like } },
+      { destination: { name: like } },
+    ],
+  };
+}
+
 function filters(query: WeddingProjectListQuery): Prisma.WeddingProjectWhereInput[] {
-  const { status, leadUserId, destinationId, month, search } = query;
-  const like = { contains: search ?? "", mode: "insensitive" } as const;
+  const { view, status, leadUserId, destinationId, month, search } = query;
   return [
+    view ? inView(view) : {},
     status ? { status } : {},
     leadUserId ? { projectLeadUserId: leadUserId } : {},
     destinationId ? { destinationId } : {},
     month ? inMonth(month) : {},
-    search ? { OR: [{ code: like }, { name: like }, { account: { name: like } }] } : {},
+    search ? named(search) : {},
   ];
 }
 
@@ -99,15 +121,16 @@ function filters(query: WeddingProjectListQuery): Prisma.WeddingProjectWhereInpu
 export class WeddingProjectsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The weddings in reach, the soonest first. */
+  /** The weddings in reach, the soonest first; those that are over, the latest first. */
   async list(
     principal: Principal,
     scope: Scope,
     query: WeddingProjectListQuery,
   ): Promise<{ rows: WeddingSummaryRow[]; nextCursor: string | null }> {
+    const order = query.view === "finished" ? "desc" : "asc";
     const found = await this.prisma.weddingProject.findMany({
       where: { AND: [weddingsInScope(principal, scope), ...filters(query)] },
-      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
+      orderBy: [{ dateFrom: order }, { id: order }],
       take: query.limit + 1,
       ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
       select: SUMMARY_SELECT,
@@ -115,6 +138,25 @@ export class WeddingProjectsRepository {
     const hasMore = found.length > query.limit;
     const rows = hasMore ? found.slice(0, query.limit) : found;
     return { rows, nextCursor: hasMore ? (rows.at(-1)?.id ?? null) : null };
+  }
+
+  /** How many of the weddings in reach each view holds; `mine` are led by `leadUserId`. */
+  async counts(
+    principal: Principal,
+    scope: Scope,
+    leadUserId: string,
+  ): Promise<WeddingProjectCounts> {
+    const count = (...where: Prisma.WeddingProjectWhereInput[]) =>
+      this.prisma.weddingProject.count({
+        where: { AND: [weddingsInScope(principal, scope), ...where] },
+      });
+    const [comingUp, mine, closing, finished] = await Promise.all([
+      count(inView("coming_up")),
+      count(inView("coming_up"), { projectLeadUserId: leadUserId }),
+      count(inView("closing")),
+      count(inView("finished")),
+    ]);
+    return { comingUp, mine, closing, finished };
   }
 
   find(principal: Principal, scope: Scope, id: string): Promise<WeddingRow | null> {

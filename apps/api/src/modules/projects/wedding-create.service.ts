@@ -16,6 +16,7 @@ import { AgreementLinks } from "../crm/service-agreements/agreement-links.servic
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { nextWeddingCode } from "./wedding-code.js";
+import { WeddingNotices } from "./wedding-notices.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { storedDay } from "./wedding-projects.view.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
@@ -41,7 +42,7 @@ function untaken(
 /**
  * Creates a wedding (TW-31, AC-06.1) in one transaction: its code, its record in `setup`, its lead on the
  * team, and the client's saved hotels, enquiries (with their booking steps) and agreements linked to it.
- * If any part fails, no wedding is made and nothing is linked.
+ * If any part fails, no wedding is made and nothing is linked. Its lead is told once it exists.
  */
 @Injectable()
 export class WeddingCreate {
@@ -54,6 +55,7 @@ export class WeddingCreate {
     private readonly enquiries: EnquiryLinks,
     private readonly agreements: AgreementLinks,
     private readonly audit: AuditService,
+    private readonly notices: WeddingNotices,
   ) {}
 
   async create(
@@ -63,6 +65,16 @@ export class WeddingCreate {
   ): Promise<WeddingProjectCreateResponse> {
     await this.checks.assert(request);
     const actorId = staffId(principal);
+    const created = await this.write(request, access, actorId);
+    await this.notices.leadGiven(created.projectId, request.projectLeadUserId, actorId);
+    return created;
+  }
+
+  private write(
+    request: WeddingProjectCreateRequest,
+    access: Access,
+    actorId: string,
+  ): Promise<WeddingProjectCreateResponse> {
     return this.prisma.$transaction(async (tx) => {
       const { id: projectId, code } = await this.insert(request, actorId, tx);
       // One who reaches only their own weddings joins the one they made, or it would be out of their reach.

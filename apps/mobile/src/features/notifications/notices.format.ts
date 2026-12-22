@@ -176,6 +176,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   lead: "user-plus",
   hotel: "hotel",
   payment: "rupee",
+  wedding: "heart",
 };
 
 /** The icon on a notice's tile; a bell for one the app has no picture for. */

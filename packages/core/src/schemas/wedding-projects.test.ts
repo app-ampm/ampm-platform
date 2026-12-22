@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   WEDDING_CODE,
+  WEDDING_VIEW_STATUSES,
   weddingCode,
   weddingProjectCreateRequest,
   weddingProjectListQuery,
+  weddingProjectStatus,
   weddingProjectUpdateRequest,
 } from "./wedding-projects";
 
@@ -88,6 +90,11 @@ describe("weddingProjectUpdateRequest", () => {
 });
 
 describe("weddingProjectListQuery", () => {
+  it("has every status in one view, so no wedding is missing from the list or in it twice", () => {
+    const statuses = Object.values(WEDDING_VIEW_STATUSES).flat();
+    expect([...statuses].sort()).toEqual([...weddingProjectStatus.options].sort());
+  });
+
   it("takes a month as a year and a month", () => {
     expect(weddingProjectListQuery.safeParse({ month: "2027-02" }).success).toBe(true);
     for (const month of ["2027-13", "2027-2", "Feb 2027"]) {

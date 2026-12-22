@@ -3,12 +3,14 @@ import {
   weddingAccountOptionList,
   weddingAccountSetup,
   weddingLeadOptionList,
+  weddingProjectCounts,
   weddingProjectCreateResponse,
   weddingProjectPage,
   weddingProjectStaffView,
   type WeddingAccountOptionList,
   type WeddingAccountSetup,
   type WeddingLeadOptionList,
+  type WeddingProjectCounts,
   type WeddingProjectCreateInput,
   type WeddingProjectCreateResponse,
   type WeddingProjectListQuery,
@@ -18,6 +20,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { ME_QUERY_KEY } from "./use-me";
 import { CLIENT_SAVED_HOTELS_QUERY_KEY } from "./use-client-saved-hotels";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
@@ -40,14 +43,15 @@ export type WeddingsQuery = Partial<Omit<WeddingProjectListQuery, "cursor">>;
  * The list's address for its filters, only those given, in a fixed order.
  *
  * @example
- * weddingsPath({ status: "planning" }); // "/projects-admin/weddings?status=planning&limit=50"
+ * weddingsPath({ view: "coming_up" }); // "/projects-admin/weddings?view=coming_up&limit=50"
  */
 export function weddingsPath(
   query: WeddingsQuery & { readonly cursor?: string | undefined },
 ): string {
   const params = new URLSearchParams();
-  const { status, leadUserId, destinationId, month, search, cursor, limit = 50 } = query;
-  for (const [key, value] of Object.entries({ status, leadUserId, destinationId, month, search })) {
+  const { view, status, leadUserId, destinationId, month, search, cursor, limit = 50 } = query;
+  const given = { view, status, leadUserId, destinationId, month, search };
+  for (const [key, value] of Object.entries(given)) {
     if (value) params.set(key, value);
   }
   if (cursor) params.set("cursor", cursor);
@@ -58,7 +62,7 @@ export function weddingsPath(
 /**
  * The weddings the reader may see (TW-30), soonest first: every one, or only those they are on.
  *
- *   const weddings = useWeddings({ status: "planning" }, { keepPreviousData: true });
+ *   const weddings = useWeddings({ view: "coming_up" }, { keepPreviousData: true });
  */
 export function useWeddings(query: WeddingsQuery = {}, options: CursorListOptions = {}) {
   const api = useApiClient();
@@ -67,6 +71,19 @@ export function useWeddings(query: WeddingsQuery = {}, options: CursorListOption
     (cursor, signal) => api.get(weddingsPath({ ...query, cursor }), weddingProjectPage, signal),
     options,
   );
+}
+
+/**
+ * How many weddings each way of looking at the list holds, for the reader.
+ *
+ *   const counts = useWeddingCounts().data; // { comingUp: 15, mine: 6, closing: 3, finished: 41 }
+ */
+export function useWeddingCounts() {
+  const api = useApiClient();
+  return useQuery<WeddingProjectCounts>({
+    queryKey: [...WEDDINGS_QUERY_KEY, "counts"],
+    queryFn: ({ signal }) => api.get(`${WEDDINGS_PATH}/counts`, weddingProjectCounts, signal),
+  });
 }
 
 /**
@@ -97,8 +114,10 @@ export function useCreateWedding() {
     mutationFn: (body) =>
       api.request(WEDDINGS_PATH, { method: "POST", body, schema: weddingProjectCreateResponse }),
     onSuccess: () => {
-      // The records it took with it now belong to a wedding, wherever they are listed.
+      // The records it took with it now belong to a wedding, wherever they are listed, and whoever made
+      // it may be on its team, which `/me` lists.
       for (const queryKey of [
+        ME_QUERY_KEY,
         WEDDINGS_QUERY_KEY,
         WEDDING_SETUP_QUERY_KEY,
         STAFF_ENQUIRIES_QUERY_KEY,
@@ -129,7 +148,9 @@ export function useUpdateWedding(projectId: string) {
       }),
     onSuccess: (wedding) => {
       queryClient.setQueryData([...WEDDINGS_QUERY_KEY, projectId], wedding);
-      void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, "list"] });
+      for (const part of ["list", "counts"]) {
+        void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, part] });
+      }
     },
   });
 }

@@ -5,6 +5,9 @@ import { staffEnquiriesPath } from "./use-staff-enquiries";
 describe("staffEnquiriesPath", () => {
   it("is the bare queue with no filters", () => {
     expect(staffEnquiriesPath({})).toBe("/consultancy-admin/enquiries");
+    expect(staffEnquiriesPath({ projectId: "w1" })).toBe(
+      "/consultancy-admin/enquiries?projectId=w1",
+    );
   });
 
   it("carries the holder filter beside the stage", () => {

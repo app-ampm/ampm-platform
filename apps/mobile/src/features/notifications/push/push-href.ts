@@ -6,11 +6,12 @@ import { audienceOf } from "@/navigation/routes";
 
 import { noticeCopy } from "../notices.format";
 
-/** The team's pushes are about an enquiry or a lead; each opens on its own screen. */
+/** The team's pushes are about an enquiry, a lead or a wedding; each opens on its own screen. */
 function staffHref({ entityType, entityId }: PushData): Href | null {
   if (!entityId) return null;
   if (entityType === "hotel_enquiry") return `/enquiries/${entityId}`;
   if (entityType === "lead") return `/leads/${entityId}`;
+  if (entityType === "wedding_project") return `/weddings/${entityId}`;
   return null;
 }
 

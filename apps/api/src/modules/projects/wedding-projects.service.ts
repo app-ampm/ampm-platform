@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  type WeddingProjectCounts,
   type WeddingProjectListQuery,
   type WeddingProjectPage,
   type WeddingProjectStaffView,
@@ -16,6 +17,7 @@ import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { AgreementLinks } from "../crm/service-agreements/agreement-links.service.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
+import { WeddingNotices } from "./wedding-notices.js";
 import {
   WeddingProjectsRepository,
   type WeddingPatch,
@@ -68,6 +70,7 @@ export class WeddingProjectsService {
     private readonly team: WeddingTeamRepository,
     private readonly agreements: AgreementLinks,
     private readonly audit: AuditService,
+    private readonly notices: WeddingNotices,
   ) {}
 
   async list(
@@ -77,6 +80,10 @@ export class WeddingProjectsService {
   ): Promise<WeddingProjectPage> {
     const { rows, nextCursor } = await this.weddings.list(principal, access.scope, query);
     return { items: rows.map(toWeddingSummary), nextCursor };
+  }
+
+  counts(principal: Principal, access: Access): Promise<WeddingProjectCounts> {
+    return this.weddings.counts(principal, access.scope, staffId(principal));
   }
 
   async get(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
@@ -98,7 +105,9 @@ export class WeddingProjectsService {
     const { before, after } = changesOf(row, request);
     if (Object.keys(after).length > 0) {
       await this.assertHolds(row, after);
-      await this.write(row, { before, after }, staffId(principal));
+      const actorId = staffId(principal);
+      await this.write(row, { before, after }, actorId);
+      await this.notices.leadGiven(id, after.projectLeadUserId, actorId);
     }
     return this.get(principal, access, id);
   }

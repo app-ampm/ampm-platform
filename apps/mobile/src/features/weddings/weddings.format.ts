@@ -1,0 +1,131 @@
+import {
+  formatDayRange,
+  formatShortDayRange,
+  indiaDate,
+  type WeddingProjectCounts,
+  type WeddingProjectStatus,
+  type WeddingProjectSummary,
+} from "@ampm/core";
+import type { StatusTone } from "@ampm/ui";
+import type { Href } from "expo-router";
+
+/*
+ * The words of the wedding screens (TW-30 to TW-32): where a wedding stands, how far off it is, and what
+ * each way of looking at the list holds. No fetching.
+ */
+
+const STATUS: Readonly<Record<WeddingProjectStatus, { label: string; tone: StatusTone }>> = {
+  setup: { label: "Setting up", tone: "warning" },
+  planning: { label: "Planning", tone: "info" },
+  approvals: { label: "With the client", tone: "warning" },
+  pre_production: { label: "Getting ready", tone: "info" },
+  ready: { label: "Ready", tone: "success" },
+  live: { label: "Happening now", tone: "brand" },
+  closure: { label: "Closing", tone: "info" },
+  closed: { label: "Finished", tone: "neutral" },
+  on_hold: { label: "On hold", tone: "danger" },
+};
+
+/** Where a wedding stands, as its chip reads. */
+export function weddingStatus(status: WeddingProjectStatus): { label: string; tone: StatusTone } {
+  return STATUS[status];
+}
+
+/** The page of one wedding. */
+export const weddingHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]",
+  params: { projectId },
+});
+
+/** The page that changes one wedding. */
+export const weddingEditHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/edit",
+  params: { projectId },
+});
+
+/** What someone reads at an address of the weddings while they are switched off. */
+export const WEDDINGS_OFF = {
+  icon: "lock",
+  title: "Weddings aren’t open yet",
+  description: "They show in the menu once AMPM switches them on.",
+} as const;
+
+/** What a wedding that is not there means, or one that is not this person's: the server never says which. */
+export const WEDDING_NOT_FOUND = {
+  title: "This wedding isn’t here",
+  description: "The link may be old, or it isn’t one of your weddings.",
+} as const;
+
+const DAY_MS = 86_400_000;
+/** From here a countdown reads better in months: "In 98 days", then "In 4 months" (Admin-Weddings). */
+const MONTHS_FROM_DAYS = 100;
+
+type Span = Pick<WeddingProjectSummary, "dateFrom" | "dateTo">;
+
+/** Whole months from one day to a later one: 6 Nov to 5 Mar is 3, to 6 Mar is 4. */
+function monthsBetween(from: Date, to: Date): number {
+  const months =
+    (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth();
+  return to.getUTCDate() < from.getUTCDate() ? months - 1 : months;
+}
+
+/**
+ * How far off a wedding is, by India's calendar: "In 4 months", "In 8 days", "Tomorrow", "Now" from its
+ * first day to its last, then "Over".
+ *
+ * @example
+ * startsIn({ dateFrom: "2026-11-14", dateTo: "2026-11-15" }, new Date("2026-11-06T09:00:00Z")); // "In 8 days"
+ */
+export function startsIn({ dateFrom, dateTo }: Span, now: Date): string {
+  const today = indiaDate(now);
+  const first = new Date(`${dateFrom}T00:00:00.000Z`);
+  if (Date.parse(`${dateTo}T00:00:00.000Z`) < today.getTime()) return "Over";
+  const days = Math.round((first.getTime() - today.getTime()) / DAY_MS);
+  if (days <= 0) return "Now";
+  if (days === 1) return "Tomorrow";
+  if (days < MONTHS_FROM_DAYS) return `In ${days} days`;
+  return `In ${monthsBetween(today, first)} months`;
+}
+
+/** The same as a page about the wedding says it: "98 days to go", "Starts tomorrow", "Happening now". */
+export function daysToGo(span: Span, now: Date): string {
+  const starts = startsIn(span, now);
+  if (starts === "Now") return "Happening now";
+  if (starts === "Over") return "Over";
+  if (starts === "Tomorrow") return "Starts tomorrow";
+  const days = (Date.parse(`${span.dateFrom}T00:00:00.000Z`) - indiaDate(now).getTime()) / DAY_MS;
+  return `${Math.round(days)} days to go`;
+}
+
+/** Whether a wedding has begun and is not over, which a phone's card marks in gold. */
+export const isNow = (span: Span, now: Date): boolean => startsIn(span, now) === "Now";
+
+/** "14–15 Nov, Jaipur"; the days alone while no place is chosen. */
+export function whenAndWhere(wedding: WeddingProjectSummary, now: Date): string {
+  const days = formatShortDayRange(wedding.dateFrom, wedding.dateTo, now);
+  return wedding.destination ? `${days}, ${wedding.destination.name}` : days;
+}
+
+/** The days a record keeps, year and all: "12–14 Feb 2027". */
+export const weddingDays = ({ dateFrom, dateTo }: Span): string => formatDayRange(dateFrom, dateTo);
+
+/** What a screen reader hears for one wedding of the list. */
+export function weddingRowSummary(wedding: WeddingProjectSummary, now: Date): string {
+  return [
+    wedding.name,
+    whenAndWhere(wedding, now),
+    startsIn(wedding, now),
+    wedding.datesTentative ? "dates not fixed" : null,
+    weddingStatus(wedding.status).label,
+    `run by ${wedding.projectLead.name}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** "18 weddings": all but the finished ones. "Weddings" while they are not counted, or there is none. */
+export function weddingsTitle(counts: WeddingProjectCounts | undefined): string {
+  const open = counts ? counts.comingUp + counts.closing : 0;
+  if (open === 0) return "Weddings";
+  return open === 1 ? "1 wedding" : `${open} weddings`;
+}

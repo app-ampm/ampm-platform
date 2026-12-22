@@ -19,6 +19,7 @@ const NARROWED = [
   "WeddingProjectsController.account",
   "WeddingProjectsController.accounts",
   "WeddingProjectsController.leads",
+  "WeddingProjectsController.counts",
   "WeddingProjectsController.create",
   "WeddingProjectsController.list",
 ];

@@ -17,6 +17,7 @@ export * from "./hooks/use-legal-consent"; // the privacy and terms consent gate
 export * from "./hooks/use-legal-documents"; // the legal texts the Super Admin publishes (D-242)
 export * from "./hooks/use-staff-dashboard"; // the staff dashboard's counts (TW-01, D-233)
 export {
+  isFeatureOn,
   staffAccessFor,
   staffPolicyPrincipal,
   staffRoleNames,

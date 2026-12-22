@@ -32,6 +32,21 @@ export const weddingProjectStatus = z.enum([
 ]);
 export type WeddingProjectStatus = z.infer<typeof weddingProjectStatus>;
 
+/**
+ * The ways the weddings list is looked at (TW-30): what is still to come, what is being closed, and what
+ * is over. Together they hold every status once.
+ */
+export const weddingProjectView = z.enum(["coming_up", "closing", "finished"]);
+export type WeddingProjectView = z.infer<typeof weddingProjectView>;
+
+export const WEDDING_VIEW_STATUSES: Readonly<
+  Record<WeddingProjectView, readonly WeddingProjectStatus[]>
+> = {
+  coming_up: ["setup", "planning", "approvals", "pre_production", "ready", "live", "on_hold"],
+  closing: ["closure"],
+  finished: ["closed"],
+};
+
 /** A wedding's code: `AMPM`, the year it was created (UTC) and its number, three digits at least. */
 export const WEDDING_CODE = /^AMPM-\d{4}-\d{3,}$/;
 
@@ -190,6 +205,8 @@ export type WeddingProjectStaffView = z.infer<typeof weddingProjectStaffView>;
 
 /** The weddings list's filters. `month` ("2027-02") keeps weddings with a day in that month. */
 export const weddingProjectListQuery = cursorQuery.extend({
+  /** Soonest first; `finished` begins with the latest. */
+  view: weddingProjectView.optional(),
   status: weddingProjectStatus.optional(),
   leadUserId: uuid.optional(),
   destinationId: uuid.optional(),
@@ -197,13 +214,22 @@ export const weddingProjectListQuery = cursorQuery.extend({
     .string()
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use a month such as 2027-02")
     .optional(),
-  /** Matches the code, the wedding's name or the account's. */
+  /** Matches the code, the wedding's name, the account's or the destination's. */
   search: storableText().min(1).max(100).optional(),
 });
 export type WeddingProjectListQuery = z.infer<typeof weddingProjectListQuery>;
 
 export const weddingProjectPage = page(weddingProjectSummary);
 export type WeddingProjectPage = z.infer<typeof weddingProjectPage>;
+
+/** How many weddings each view holds for the reader; `mine` are those to come that they run. */
+export const weddingProjectCounts = z.object({
+  comingUp: z.number().int().nonnegative(),
+  mine: z.number().int().nonnegative(),
+  closing: z.number().int().nonnegative(),
+  finished: z.number().int().nonnegative(),
+});
+export type WeddingProjectCounts = z.infer<typeof weddingProjectCounts>;
 
 /*
  * What the create screen needs before a wedding exists. Whoever may create a wedding may read these,

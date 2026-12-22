@@ -1,6 +1,6 @@
 # Screen map
 
-All 182 boards, each with the route and the file it belongs to. 92 boards belong to screens that are in the code today; 87 wait for a module that has no API yet; 3 are the style guide. File paths were checked against `origin/main` at `a9846c3e` (21 December 2026).
+All 182 boards, each with the route and the file it belongs to. 97 boards belong to screens that are in the code today; 82 wait for a module that has no API yet; 3 are the style guide. File paths were checked against `origin/main` at `a9846c3e` (21 December 2026).
 
 - **Picture**: open it to see the screen. **html**: open it to read exact sizes, colours and words.
 - **Step** is the step of [BUILD-PLAN.md](BUILD-PLAN.md) that builds it. **Card** is the key on the monday board (`docs/tools/monday_board_map.json`).
@@ -90,6 +90,9 @@ No API and no route yet. Build these from the boards when the module's sprint co
 | [Staff-Reset](screens/pictures/Staff-Reset.jpg) ([html](screens/html/Staff-Reset.html)) | AUTH-03 | /reset-password | `features/auth/reset-password-screen.tsx` | 4 |  |
 | [Staff-Help](screens/pictures/Staff-Help.jpg) ([html](screens/html/Staff-Help.html)) | AUTH-04 | website /access-help | *web* `components/access-help` | 10 |  |
 | [Admin-States](screens/pictures/Admin-States.jpg) ([html](screens/html/Admin-States.html)) | every screen | every route | `packages/ui/src/components/state-view`<br>`packages/ui/src/components/empty-state`<br>`packages/ui/src/components/error-state` | 3 | The six states are shared components |
+| [Admin-Weddings](screens/pictures/Admin-Weddings.jpg) ([html](screens/html/Admin-Weddings.html)) | TW-30 | /weddings | `features/weddings/weddings-list-screen.tsx` | Phase 2, 1b | Readiness and what each waits for join with their slices |
+| [Admin-NewWedding](screens/pictures/Admin-NewWedding.jpg) ([html](screens/html/Admin-NewWedding.html)) | TW-31 | /weddings/new, /weddings/[projectId]/edit | `features/weddings/wedding-form-screen.tsx` | Phase 2, 1b |  |
+| [Admin-Wedding](screens/pictures/Admin-Wedding.jpg) ([html](screens/html/Admin-Wedding.html)) | TW-32 | /weddings/[projectId] | `features/weddings/wedding-screen.tsx` | Phase 2, 1b | The parts that exist: functions, money, people and readiness join with their slices |
 
 ## Admin workspace: waits for its module
 
@@ -97,9 +100,6 @@ No API and no route yet.
 
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
-| [Admin-Weddings](screens/pictures/Admin-Weddings.jpg) ([html](screens/html/Admin-Weddings.html)) | TW-30 | `projects` |  |
-| [Admin-NewWedding](screens/pictures/Admin-NewWedding.jpg) ([html](screens/html/Admin-NewWedding.html)) | TW-31 | `projects` |  |
-| [Admin-Wedding](screens/pictures/Admin-Wedding.jpg) ([html](screens/html/Admin-Wedding.html)) | TW-32 | `projects` |  |
 | [Admin-Members](screens/pictures/Admin-Members.jpg) ([html](screens/html/Admin-Members.html)) | TW-33 | `projects` |  |
 | [Admin-Function](screens/pictures/Admin-Function.jpg) ([html](screens/html/Admin-Function.html)) | TW-34, TW-35 | `projects` |  |
 | [Admin-Files](screens/pictures/Admin-Files.jpg) ([html](screens/html/Admin-Files.html)) | TW-44 | `projects` |  |
@@ -141,13 +141,13 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 | [Team-Chat](screens/pictures/Team-Chat.jpg) ([html](screens/html/Team-Chat.html)) | TW-98 | /chat/[id] | `features/chat-console/chat-conversation-screen.tsx` | 7 |  |
 | [Team-Enquiry](screens/pictures/Team-Enquiry.jpg) ([html](screens/html/Team-Enquiry.html)) | TW-27 | /enquiries/[id] | `features/consultancy-admin/enquiry-detail-screen.tsx` | 7 |  |
 | [Team-More](screens/pictures/Team-More.jpg) ([html](screens/html/Team-More.html)) | — | /account | `features/account/account-screen.tsx` | 7 | The sync list waits for `offline-first` |
+| [Team-Weddings](screens/pictures/Team-Weddings.jpg) ([html](screens/html/Team-Weddings.html)) | TW-30 | /weddings | `features/weddings/weddings-list-screen.tsx` | Phase 2, 1b |  |
+| [Team-Wedding](screens/pictures/Team-Wedding.jpg) ([html](screens/html/Team-Wedding.html)) | TW-32 | /weddings/[projectId] | `features/weddings/wedding-screen.tsx` | Phase 2, 1b | As Admin-Wedding |
 
 ## Team app: waits for its module
 
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
-| [Team-Weddings](screens/pictures/Team-Weddings.jpg) ([html](screens/html/Team-Weddings.html)) | TW-30 | `projects` |  |
-| [Team-Wedding](screens/pictures/Team-Wedding.jpg) ([html](screens/html/Team-Wedding.html)) | TW-32 | `projects` |  |
 | [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | `/field-notes` is the offline trial, not this screen |
 | [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` |  |
 | [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` |  |
