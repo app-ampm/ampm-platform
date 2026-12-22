@@ -9,6 +9,7 @@ import {
   formatShortDay,
   hasDayPassed,
   indiaDate,
+  indiaMidnight,
   indiaDay,
   passedWeddingDate,
   relativeDay,
@@ -154,6 +155,14 @@ describe("indiaDay", () => {
 
   it("reads a day picked on a form, sent as midnight UTC, as that same day", () => {
     expect(indiaDay(new Date("2026-12-31T00:00:00.000Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("indiaMidnight", () => {
+  it("is when the day began in India, on either side of midnight there", () => {
+    const began = new Date("2026-12-31T18:30:00.000Z");
+    expect(indiaMidnight(began)).toEqual(began);
+    expect(indiaMidnight(new Date("2027-01-01T18:29:59.999Z"))).toEqual(began);
   });
 });
 

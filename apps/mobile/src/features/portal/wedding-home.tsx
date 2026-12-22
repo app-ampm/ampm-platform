@@ -5,6 +5,7 @@ import { useClientFunctions, useClientWedding } from "@ampm/api-client";
 import type { ClientWeddingView, MeResponse } from "@ampm/core";
 import { Card, Columns, Grid, Screen, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
+import { useApprovalsToAnswer } from "@/features/approvals/use-waiting-approvals";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { WhatsNew } from "@/features/notifications/whats-new";
 import { FamilyFunctionCard } from "@/features/own-weddings/family-function-card";
@@ -20,25 +21,29 @@ import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AccountAvatar } from "./account-avatar";
+import { ApprovalStepCard } from "./approval-step-card";
 import { HomeChatButton } from "./home-chat-button";
 import { needsAnswer, nextStep } from "./next-step";
 import { NextStepCard } from "./next-step-card";
 import { hasHotelAssistance } from "./portal.format";
+import { useEnquiryStatus } from "./use-enquiry-status";
 import { useYourHotels } from "./use-your-hotels";
 
-/** The proposal waiting for their answer, the soonest first; null when none does, or its wedding is on hold. */
-function useWaitingProposal(me: MeResponse) {
+/**
+ * The one thing that needs their own answer: what AMPM asked of the wedding's family, the soonest first, or a
+ * proposal on an enquiry of theirs that isn't part of it. Null when nothing does, or the wedding is on hold.
+ */
+function useWaiting(me: MeResponse) {
   const { saved, enquiries, isPending } = useYourHotels(hasHotelAssistance(me));
-  const stopOf = useWeddingStops();
+  const { isDue } = useEnquiryStatus();
   const now = new Date();
-  const step = nextStep(
-    saved,
-    enquiries,
-    false,
-    now,
-    ({ projectId }) => stopOf(projectId) !== null,
-  );
-  return { isPending, step: needsAnswer(step, now) ? step : null };
+  const step = nextStep(saved, enquiries, false, now, (enquiry) => !isDue(enquiry, now));
+  const approvals = useApprovalsToAnswer();
+  const card = (className?: string) => {
+    if (approvals.length > 0) return <ApprovalStepCard {...{ approvals, className }} />;
+    return step && needsAnswer(step, now) ? <NextStepCard {...{ step, className }} /> : null;
+  };
+  return { isPending, card };
 }
 
 /** The functions in their colours: tiles across a phone, cards in rows on anything wider. */
@@ -82,7 +87,7 @@ interface HomeProps {
 }
 
 function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBar?: ReactNode }) {
-  const { isPending, step } = useWaitingProposal(me);
+  const { isPending, card } = useWaiting(me);
   const stop = useWeddingStops()(wedding.id);
   const team = useClientWedding(wedding.id).data?.team ?? [];
   return (
@@ -105,7 +110,7 @@ function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBa
           <>
             {choice}
             <WeddingStopNote stop={stop} />
-            {step ? <NextStepCard step={step} /> : null}
+            {card()}
             {wedding.status === "setup" ? <SetupCard /> : null}
             <Functions wedding={wedding} />
             <TeamCard weddingId={wedding.id} team={team} isList={false} />
@@ -118,14 +123,10 @@ function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBa
 }
 
 function DeskHome({ me, wedding, choice }: HomeProps) {
-  const { step } = useWaitingProposal(me);
+  const { card } = useWaiting(me);
   const stop = useWeddingStops()(wedding.id);
   const detail = useClientWedding(wedding.id);
-  const first = step ? (
-    <NextStepCard step={step} className="grow" />
-  ) : wedding.status === "setup" ? (
-    <SetupCard />
-  ) : null;
+  const first = card("grow") ?? (wedding.status === "setup" ? <SetupCard /> : null);
   return (
     <Screen width="split" testID="wedding-home">
       {choice}

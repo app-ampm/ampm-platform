@@ -7,6 +7,7 @@ import { ApprovalsModule } from "../approvals/approvals.module.js";
 import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
+import { MediaModule } from "../media/media.module.js";
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryRaise } from "./enquiry-raise.service.js";
@@ -70,7 +71,7 @@ import { EnquiryCounts } from "./enquiry-counts.js";
  * through HotelsService, reaches Module B through ServiceAgreementsService (the AC-05.7 gate) and domain
  * events; account resolution reads the CRM `account_contacts` table directly (the recorded D-063 shortcut).
  * A wedding's family approves its proposals through Module I's approvals, which this one registers with
- * and asks (D-317).
+ * and asks (D-317), its hotel's picture beside each through Module N's MediaService (D-318).
  * Who may hold an enquiry comes from the policy kernel (PolicyModule's PrincipalService.staffHolding).
  * PrismaService, the EventBus, ConfigService and the policy/audit kernel are @Global.
  */
@@ -79,6 +80,7 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     ApprovalsModule,
     CommentsModule,
     HotelsModule,
+    MediaModule,
     NotificationModule,
     ServiceAgreementsModule,
     DocumentsModule,

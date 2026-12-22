@@ -23,7 +23,7 @@ import type { DocumentOwner } from "../documents/documents.repository.js";
 import { DocumentsService } from "../documents/documents.service.js";
 import { ApprovalAnswers, notWaiting } from "./approval-answers.service.js";
 import { chosenDay } from "./approval-days.js";
-import { ApprovalRegistry } from "./approval-registry.js";
+import { ApprovalRegistry, recordOf } from "./approval-registry.js";
 import { assertWeddingOpen } from "./approval-requests.service.js";
 import { ApprovalsRepository, type ApprovalRow } from "./approvals.repository.js";
 import { toStaffApproval } from "./approvals.view.js";
@@ -183,11 +183,11 @@ export class ApprovalsService {
   }
 
   private async views(rows: readonly ApprovalRow[]): Promise<StaffApproval[]> {
-    const [titles, approvers] = await Promise.all([
-      this.registry.titles(rows),
+    const [records, approvers] = await Promise.all([
+      this.registry.describe(rows),
       this.approvers.of(rows.map(({ projectId }) => projectId)),
     ]);
-    return rows.map((row) => toStaffApproval(row, titles.get(row.recordId) ?? "", approvers));
+    return rows.map((row) => toStaffApproval(row, recordOf(row, records), approvers));
   }
 
   private async require(principal: Principal, access: Access, id: string): Promise<ApprovalRow> {

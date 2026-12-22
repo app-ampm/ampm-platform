@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  type ApprovalCounts,
   type ApprovalDecisionRequest,
   type ApprovalListQuery,
   type ClientApproval,
@@ -12,10 +13,10 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
-import { approvesFor } from "../../policy/wedding-approvers.js";
+import { approvesFor, WeddingApprovers } from "../../policy/wedding-approvers.js";
 import { familyWeddingsWhere, weddingAccess } from "../../policy/wedding-state.js";
 import { ApprovalAnswers } from "./approval-answers.service.js";
-import { ApprovalRegistry } from "./approval-registry.js";
+import { ApprovalRegistry, recordOf } from "./approval-registry.js";
 import { ApprovalsRepository, type ApprovalRow } from "./approvals.repository.js";
 import { toClientApproval } from "./approvals.view.js";
 
@@ -40,25 +41,26 @@ export class ClientApprovalsService {
     private readonly approvals: ApprovalsRepository,
     private readonly answers: ApprovalAnswers,
     private readonly registry: ApprovalRegistry,
+    private readonly approvers: WeddingApprovers,
     private readonly gate: ClientWeddingGate,
   ) {}
 
   async list(principal: Principal, query: ApprovalListQuery): Promise<ClientApprovalList> {
     const { userId, scope } = this.family(principal);
     const { rows, nextCursor } = await this.approvals.list(scope, query);
-    const titles = await this.registry.titles(rows);
-    const items = rows.map((row) =>
-      toClientApproval(row, titles.get(row.recordId) ?? "", canDecide(principal, row, userId)),
-    );
-    return { items, nextCursor };
+    return { items: await this.views(principal, userId, rows), nextCursor };
+  }
+
+  /** How many wait for them and how many they have decided, on every wedding they still read. */
+  counts(principal: Principal): Promise<ApprovalCounts> {
+    return this.approvals.counts(this.family(principal).scope);
   }
 
   async get(principal: Principal, id: string): Promise<ClientApproval> {
     const { userId } = this.family(principal);
-    const row = await this.own(principal, id);
-    const titles = await this.registry.titles([row]);
-    const title = titles.get(row.recordId) ?? "";
-    return toClientApproval(row, title, canDecide(principal, row, userId));
+    const [view] = await this.views(principal, userId, [await this.own(principal, id)]);
+    if (!view) throw errors.notFound();
+    return view;
   }
 
   async decide(
@@ -108,6 +110,20 @@ export class ClientApprovalsService {
       recordedOnBehalfBy: null,
       evidenceDocumentId: null,
     });
+  }
+
+  private async views(
+    principal: Principal,
+    userId: string,
+    rows: readonly ApprovalRow[],
+  ): Promise<ClientApproval[]> {
+    const [records, approvers] = await Promise.all([
+      this.registry.describe(rows),
+      this.approvers.of(rows.map(({ projectId }) => projectId)),
+    ]);
+    return rows.map((row) =>
+      toClientApproval(row, recordOf(row, records), approvers, canDecide(principal, row, userId)),
+    );
   }
 
   private async own(principal: Principal, id: string): Promise<ApprovalRow> {

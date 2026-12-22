@@ -272,14 +272,7 @@ export {
   useStaffProposals,
   useUpdateProposal,
 } from "./hooks/use-staff-proposals";
-export {
-  STAFF_SITE_VISITS_QUERY_KEY,
-  staffSiteVisitsQueryKey,
-  useCreateSiteVisit,
-  useStaffSiteVisits,
-  useTransitionSiteVisit,
-  useUpdateSiteVisit,
-} from "./hooks/use-staff-site-visits";
+export * from "./hooks/use-staff-site-visits";
 export {
   STAFF_MILESTONES_QUERY_KEY,
   staffMilestonesQueryKey,
@@ -313,4 +306,5 @@ export * from "./hooks/use-client-weddings"; // the family's own weddings (D-307
 export * from "./hooks/use-client-functions"; // and its functions, without the team's notes
 export * from "./hooks/use-approvals"; // what AMPM asked a family to decide (D-317)
 export * from "./hooks/use-client-approvals"; // and the family's own answers
+export * from "./hooks/use-wedding-approvals"; // a wedding's taken together, and its reminder (D-318)
 export * from "./hooks/sign-in";

@@ -44,7 +44,7 @@ No API and no route yet, but where a note says so. Build these from the boards w
 | [App-Vendors](screens/pictures/App-Vendors.jpg) ([html](screens/html/App-Vendors.html))<br>[Portal-Vendors](screens/pictures/Portal-Vendors.jpg) ([html](screens/html/Portal-Vendors.html)) | CP-26 | `vendors` |  |
 | [App-VendorPick](screens/pictures/App-VendorPick.jpg) ([html](screens/html/App-VendorPick.html))<br>[Portal-Vendor](screens/pictures/Portal-Vendor.jpg) ([html](screens/html/Portal-Vendor.html)) | CP-27 | `vendors` |  |
 | [App-Budget](screens/pictures/App-Budget.jpg) ([html](screens/html/App-Budget.html))<br>[Portal-Budget](screens/pictures/Portal-Budget.jpg) ([html](screens/html/Portal-Budget.html)) | CP-24, CP-25 | `budget` |  |
-| [App-Approvals](screens/pictures/App-Approvals.jpg) ([html](screens/html/App-Approvals.html))<br>[Portal-Approvals](screens/pictures/Portal-Approvals.jpg) ([html](screens/html/Portal-Approvals.html)) | CP-35 | `creative` |  |
+| [App-Approvals](screens/pictures/App-Approvals.jpg) ([html](screens/html/App-Approvals.html))<br>[Portal-Approvals](screens/pictures/Portal-Approvals.jpg) ([html](screens/html/Portal-Approvals.html)) | CP-35 | `creative` | Built in Phase 2, 2b: /portal/approvals, `features/portal/approvals-tab.tsx`, and what is decided at /portal/approvals/decided. Hotel proposals first, each answered on its own page |
 | [App-Approve](screens/pictures/App-Approve.jpg) ([html](screens/html/App-Approve.html))<br>[Portal-Approve](screens/pictures/Portal-Approve.jpg) ([html](screens/html/Portal-Approve.html)) | CP-29 | `creative` |  |
 | [App-Changes](screens/pictures/App-Changes.jpg) ([html](screens/html/App-Changes.html)) | CP-29 | `creative` | Browser: the same questions in a sheet |
 | [App-Approved](screens/pictures/App-Approved.jpg) ([html](screens/html/App-Approved.html)) | CP-29 | `creative` | Browser: a confirmation on Portal-Approve |
@@ -112,7 +112,7 @@ No API and no route yet.
 | [Admin-Designs](screens/pictures/Admin-Designs.jpg) ([html](screens/html/Admin-Designs.html)) | TW-40 | `creative` |  |
 | [Admin-Invitations](screens/pictures/Admin-Invitations.jpg) ([html](screens/html/Admin-Invitations.html)) | TW-41 | `creative` |  |
 | [Admin-Requests](screens/pictures/Admin-Requests.jpg) ([html](screens/html/Admin-Requests.html)) | TW-42 | `creative` |  |
-| [Admin-Approvals](screens/pictures/Admin-Approvals.jpg) ([html](screens/html/Admin-Approvals.html)) | TW-43 | `creative` |  |
+| [Admin-Approvals](screens/pictures/Admin-Approvals.jpg) ([html](screens/html/Admin-Approvals.html)) | TW-43 | `creative` | Built in Phase 2, 2b: /weddings/[projectId]/approvals, `features/wedding-approvals/wedding-approvals.tsx` |
 | [Admin-Tasks](screens/pictures/Admin-Tasks.jpg) ([html](screens/html/Admin-Tasks.html)) | TW-70 | `tasks` |  |
 | [Admin-Task](screens/pictures/Admin-Task.jpg) ([html](screens/html/Admin-Task.html)) | TW-71 | `tasks` |  |
 | [Admin-Guests](screens/pictures/Admin-Guests.jpg) ([html](screens/html/Admin-Guests.html)) | TW-50 | `guests` |  |

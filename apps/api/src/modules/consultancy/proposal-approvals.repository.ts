@@ -12,23 +12,40 @@ export interface SharedProposal {
   readonly createdBy: string | null;
 }
 
+/** A proposal, by the hotel it is from and the enquiry the team works on it through. */
+export interface NamedProposal {
+  readonly id: string;
+  readonly enquiryId: string;
+  readonly hotelId: string;
+  readonly hotelName: string;
+  /** The destination it is in. */
+  readonly placeName: string;
+}
+
 /** Queries on `hotel_proposals.approval_id`: which approval asks about which version (D-317). */
 @Injectable()
 export class ProposalApprovalsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** What each proposal is called in a list of approvals: its hotel (the recorded read shortcut, D-063). */
-  async hotelNames(proposalIds: readonly string[]): Promise<Map<string, string>> {
+  /** Each proposal's hotel and enquiry, which name it in a list of approvals (the recorded read shortcut, D-063). */
+  async named(proposalIds: readonly string[]): Promise<NamedProposal[]> {
     const proposals = await this.prisma.hotelProposal.findMany({
       where: { id: { in: [...proposalIds] }, deletedAt: null },
-      select: { id: true, hotelId: true },
+      select: { id: true, enquiryId: true, hotelId: true },
     });
     const hotels = await this.prisma.hotel.findMany({
       where: { id: { in: proposals.map(({ hotelId }) => hotelId) } },
-      select: { id: true, name: true },
+      select: { id: true, name: true, destination: { select: { name: true } } },
     });
-    const names = new Map(hotels.map(({ id, name }) => [id, name]));
-    return new Map(proposals.map(({ id, hotelId }) => [id, names.get(hotelId) ?? ""]));
+    const byId = new Map(hotels.map((hotel) => [hotel.id, hotel]));
+    return proposals.map((proposal) => {
+      const hotel = byId.get(proposal.hotelId);
+      return {
+        ...proposal,
+        hotelName: hotel?.name ?? "",
+        placeName: hotel?.destination.name ?? "",
+      };
+    });
   }
 
   /** The approval of the version this one replaces, whether or not it was answered; null for the first. */

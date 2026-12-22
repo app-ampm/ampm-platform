@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { AppLogger } from "../../common/logger.service.js";
 import { WeddingApprovers } from "../../policy/wedding-approvers.js";
 import { NoticeSender, type NoticeSubject } from "../admin/notification/notice-sender.js";
-import { ApprovalRegistry } from "./approval-registry.js";
+import { ApprovalRegistry, recordOf } from "./approval-registry.js";
 import type { ApprovalRow } from "./approvals.repository.js";
 
 const FAILURE = "approvals.notice_failed";
@@ -15,7 +15,7 @@ export type NoticedApproval = Pick<
 >;
 
 /** The record itself, which the family reads and answers on. */
-const recordOf = ({ recordType, recordId }: NoticedApproval): NoticeSubject => ({
+const askedAbout = ({ recordType, recordId }: NoticedApproval): NoticeSubject => ({
   entityType: recordType,
   entityId: recordId,
 });
@@ -37,10 +37,11 @@ export class ApprovalNotices {
   /** AMPM asked: everyone who may answer hears it, and whoever asked hears that it went out. */
   async requested(approval: NoticedApproval): Promise<void> {
     await this.toApprovers(approval, "approval.requested");
-    const { recordType, recordId, requestedByUserId } = approval;
+    const { recordId, requestedByUserId } = approval;
     try {
-      const subject = await this.registry.of(recordType).staffSubject(recordId);
-      await this.sender.tell(async () => [requestedByUserId], "approval.sent", subject, FAILURE);
+      const records = await this.registry.describe([approval]);
+      const { opens } = recordOf(approval, records);
+      await this.sender.tell(async () => [requestedByUserId], "approval.sent", opens, FAILURE);
     } catch (error) {
       this.logger.warn(FAILURE, { key: "approval.sent", recordId, error: String(error) });
     }
@@ -52,12 +53,21 @@ export class ApprovalNotices {
     await this.toApprovers(approval, "approval.reminder", answered);
   }
 
+  /**
+   * AMPM reminds these people of everything that waits for them on a wedding, in one message that opens the
+   * list.
+   */
+  async askedAgain(projectId: string, userIds: readonly string[]): Promise<void> {
+    const wedding = { entityType: "wedding_project", entityId: projectId };
+    await this.sender.tell(async () => userIds, "approval.asked_again", wedding, FAILURE);
+  }
+
   /** AMPM wrote an answer down for someone: they hear it, so nobody answers in their name unseen. */
   async recordedFor(approval: NoticedApproval, approverUserId: string): Promise<void> {
     await this.sender.tell(
       async () => [approverUserId],
       "approval.recorded",
-      recordOf(approval),
+      askedAbout(approval),
       FAILURE,
     );
   }
@@ -76,6 +86,6 @@ export class ApprovalNotices {
       (await this.approvers.of([approval.projectId]))
         .filter(({ userId, isActive }) => isActive && !except.includes(userId))
         .map(({ userId }) => userId);
-    await this.sender.tell(who, key, recordOf(approval), FAILURE);
+    await this.sender.tell(who, key, askedAbout(approval), FAILURE);
   }
 }

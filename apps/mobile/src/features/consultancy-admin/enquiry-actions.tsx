@@ -30,7 +30,7 @@ export function EnquiryActions({ enquiry, callName, onNote }: EnquiryActionsProp
   if (!lead && !onNote && !phone) return null;
   return (
     <View className="gap-2.5 md:flex-row md:flex-wrap">
-      {lead ? <ProposalLead proposal={lead} enquiryId={enquiry.id} callName={callName} /> : null}
+      {lead ? <ProposalLead proposal={lead} enquiry={enquiry} callName={callName} /> : null}
       {onNote || phone ? (
         <Row gap={2.5} wrap className="md:grow">
           {onNote ? (
@@ -52,20 +52,21 @@ function isWaiting({ status }: HotelProposalInternalView): boolean {
 
 interface LeadProps {
   readonly proposal: HotelProposalInternalView;
-  readonly enquiryId: string;
+  readonly enquiry: Pick<HotelEnquiryStaffDetailView, "id" | "projectId">;
   readonly callName: string;
 }
 
 /** The one thing the newest version needs: a draft is sent, a sent one is revised. */
-function ProposalLead({ proposal, enquiryId, callName }: LeadProps) {
+function ProposalLead({ proposal, enquiry, callName }: LeadProps) {
   const isWide = useLayoutAt("md");
   if (proposal.status !== "draft")
-    return <ReviseProposalButton proposal={proposal} enquiryId={enquiryId} className="md:grow" />;
+    return <ReviseProposalButton proposal={proposal} enquiryId={enquiry.id} className="md:grow" />;
   return (
     <Stack gap={2} className="md:grow">
       <SendProposalButton
         proposal={proposal}
-        enquiryId={enquiryId}
+        enquiryId={enquiry.id}
+        projectId={enquiry.projectId}
         callName={callName}
         className="self-stretch"
       />

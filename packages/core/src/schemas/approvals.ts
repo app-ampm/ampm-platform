@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { indiaDay } from "../dates.js";
 import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common.js";
 import { PROPOSAL_COMMENT_MAX } from "./proposal-comments.js";
 import { MAX_WEDDING_REPRESENTATIVES } from "./wedding-people.js";
@@ -40,9 +41,9 @@ export const approvalDecision = z.enum(["approved", "revision_requested", "rejec
 export type ApprovalDecision = z.infer<typeof approvalDecision>;
 
 /**
- * When a family is asked and reminded, and how many of its people must say yes (`approvals.policy`). Each
- * kind of record has its own count, one unless AMPM sets two (R6, Q5); a slice that adds a kind adds its
- * field here with a default.
+ * When a family is asked and reminded, how many of its people must say yes, and what must be settled before
+ * a wedding gets ready (`approvals.policy`). Each kind of record has its own count, one unless AMPM sets two
+ * (R6, Q5); a slice that adds a kind adds its field here with a default.
  *
  * @example
  * approvalsPolicy.parse({}).answerWithinDays; // 7
@@ -53,6 +54,8 @@ export const approvalsPolicy = z.object({
   /** How many days before that day we remind them; 0 sends no reminder. */
   remindDaysBefore: z.number().int().min(0).max(14).default(2),
   hotelProposalDecisions: z.number().int().min(1).max(MAX_WEDDING_REPRESENTATIVES).default(1),
+  /** The key approvals (permission-matrix §7): a wedding moves on to getting ready once these are in. */
+  keyRecordTypes: z.array(approvalRecordType).default(["hotel_proposal"]),
 });
 export type ApprovalsPolicy = z.infer<typeof approvalsPolicy>;
 
@@ -85,9 +88,17 @@ const approvalFields = {
   recordId: uuid,
   /** What the record is called: the hotel, for a hotel's proposal. */
   title: z.string(),
+  /** The hotel it is about, and where that is: what to draw until there is a photo. Null for anything else. */
+  hotel: z.object({ id: uuid, place: z.string() }).nullable(),
+  /** A picture of it: the hotel's, for a hotel's proposal; null when it has none a client may see. */
+  pictureUrl: z.string().nullable(),
+  /** The record it is worked on through: the enquiry, for a hotel's proposal. */
+  opens: z.object({ entityType: z.string(), entityId: uuid }),
   /** The one version this asks about; another version asks again. */
   versionNumber: z.number().int(),
   status: approvalStatus,
+  /** Who at AMPM asked. */
+  requestedBy: person,
   requestedAt: isoDateTime,
   /** The last day AMPM asked the family to answer by. Nothing closes when it passes. */
   answerBy: z.iso.date(),
@@ -104,6 +115,8 @@ export const clientApproval = z.object({
   ...approvalFields,
   wedding: person,
   answers: z.array(z.object(answerFields)),
+  /** The people of the family who may answer. */
+  approvers: z.array(person),
   /** Whether the reader may answer it now: they approve for this wedding, and have not answered yet. */
   canDecide: z.boolean(),
 });
@@ -124,7 +137,6 @@ const staffAnswer = z.object({
 export const staffApproval = z.object({
   ...approvalFields,
   wedding: person.extend({ code: z.string() }),
-  requestedBy: person,
   /** When the family was last reminded; null when they have not been. */
   remindedAt: isoDateTime.nullable(),
   answers: z.array(staffAnswer),
@@ -155,11 +167,74 @@ export function approvalProgress({
   return { yes: answers.filter(({ decision }) => decision === "approved").length, of };
 }
 
+/** How many approvals stand where. One a newer version replaced is counted nowhere: the new one is. */
+export const approvalCounts = z.object({
+  waiting: z.number().int(),
+  approved: z.number().int(),
+  changesAsked: z.number().int(),
+  declined: z.number().int(),
+});
+export type ApprovalCounts = z.infer<typeof approvalCounts>;
+
 /**
- * Which approvals to list: `waiting` for the family, soonest day first; `settled`, newest first, those a new
- * version replaced among them; both, newest first, when neither is asked for.
+ * How many of them the family has decided.
+ *
+ * @example
+ * decidedCount({ waiting: 4, approved: 9, changesAsked: 1, declined: 1 }); // 11
  */
-export const approvalListState = z.enum(["waiting", "settled"]);
+export const decidedCount = ({ approved, changesAsked, declined }: ApprovalCounts): number =>
+  approved + changesAsked + declined;
+
+/**
+ * Where one kind of key approval stands on a wedding: agreed to, still waiting for an answer, answered with
+ * no yes yet, or never asked, which holds nothing up (a hotel AMPM already had needs no proposal).
+ */
+export const keyApprovalState = z.enum(["approved", "waiting", "not_agreed", "not_asked"]);
+export type KeyApprovalState = z.infer<typeof keyApprovalState>;
+
+/** What a wedding's family has been asked, counted, and how each kind of key approval stands (TW-43). */
+export const weddingApprovalStanding = z.object({
+  counts: approvalCounts,
+  keys: z.array(z.object({ recordType: approvalRecordType, state: keyApprovalState })),
+});
+export type WeddingApprovalStanding = z.infer<typeof weddingApprovalStanding>;
+
+/**
+ * The kinds of key approval that still hold a wedding back from getting ready; none when it may move on.
+ *
+ * @example
+ * openKeys({ counts, keys: [{ recordType: "hotel_proposal", state: "waiting" }] }).length; // 1
+ */
+export const openKeys = ({
+  keys,
+}: Pick<WeddingApprovalStanding, "keys">): WeddingApprovalStanding["keys"] =>
+  keys.filter(({ state }) => state === "waiting" || state === "not_agreed");
+
+/**
+ * Whether a family can be reminded of this one: not on the day it was asked, nor twice in a day.
+ *
+ * @example
+ * approvals.filter((approval) => canRemind(approval, new Date())).length; // 3
+ */
+export function canRemind(
+  { status, requestedAt, remindedAt }: Pick<StaffApproval, "status" | "requestedAt" | "remindedAt">,
+  now: Date,
+): boolean {
+  const today = indiaDay(now);
+  if (status !== "submitted" || indiaDay(new Date(requestedAt)) >= today) return false;
+  return remindedAt === null || indiaDay(new Date(remindedAt)) < today;
+}
+
+/** How many of the family were reminded. */
+export const approvalReminderResult = z.object({ reminded: z.number().int() });
+export type ApprovalReminderResult = z.infer<typeof approvalReminderResult>;
+
+/**
+ * Which approvals to list: `waiting` for the family, soonest day first; `decided`, those the family answered,
+ * newest first; `settled`, those and the ones a new version replaced; everything, newest first, when none is
+ * asked for.
+ */
+export const approvalListState = z.enum(["waiting", "decided", "settled"]);
 export type ApprovalListState = z.infer<typeof approvalListState>;
 
 export const approvalListQuery = cursorQuery
@@ -197,6 +272,27 @@ export type ApprovalDecisionRequest = z.infer<typeof approvalDecisionRequest>;
 export type ApprovalDecisionInput = z.input<typeof approvalDecisionRequest>;
 
 /**
+ * What is still missing from an answer AMPM writes down (Q5): anything but a yes says why, and a yes says how
+ * it came, in a note or by the message itself. Nothing when it can be kept.
+ *
+ * @example
+ * onBehalfFault({ decision: "approved", comment: "", hasEvidence: true }); // undefined
+ */
+export function onBehalfFault({
+  decision,
+  comment: words,
+  hasEvidence,
+}: {
+  readonly decision: ApprovalDecision;
+  readonly comment: string | null;
+  readonly hasEvidence: boolean;
+}): string | undefined {
+  if (words?.trim()) return undefined;
+  const how = hasEvidence ? undefined : "Write how they told you, or attach their message";
+  return NEEDS_WORDS[decision] ?? how;
+}
+
+/**
  * AMPM writes down an answer one of the family gave outside the app: whose it is, and a note of how it came
  * or the message itself (Q5: a note or a document; either will do).
  */
@@ -209,10 +305,8 @@ export const approvalOnBehalfRequest = z
   })
   .strict()
   .superRefine((answer, context) => {
-    if (answer.comment) return;
-    const message =
-      NEEDS_WORDS[answer.decision] ??
-      (answer.evidenceDocumentId ? undefined : "Write how they told you, or attach their message");
+    const hasEvidence = answer.evidenceDocumentId !== undefined;
+    const message = onBehalfFault({ ...answer, hasEvidence });
     if (message) context.addIssue({ code: "custom", path: ["comment"], message });
   });
 export type ApprovalOnBehalfRequest = z.infer<typeof approvalOnBehalfRequest>;

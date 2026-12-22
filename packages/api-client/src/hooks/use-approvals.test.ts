@@ -11,9 +11,15 @@ import {
   useRecordApprovalAnswer,
   useUpdateApproval,
 } from "./use-approvals";
-import { useClientApproval, useClientApprovals, useDecideApproval } from "./use-client-approvals";
+import {
+  useClientApproval,
+  useClientApprovalCounts,
+  useClientApprovals,
+  useDecideApproval,
+} from "./use-client-approvals";
 import { useDecideHotelProposal } from "./use-decide-hotel-proposal";
 import { useReviseProposal, useShareProposal } from "./use-staff-proposals";
+import { useRemindFamily, useWeddingApprovalStanding } from "./use-wedding-approvals";
 
 /* Approvals (D-317): what is asked for, what is sent, what is kept, and what is read again after. */
 
@@ -22,7 +28,9 @@ const PROPOSAL = "0192f1a0-0000-7000-8000-0000000e0002";
 const ENQUIRY = "0192f1a0-0000-7000-8000-0000000e0003";
 const DOCUMENT = "0192f1a0-0000-7000-8000-0000000e0004";
 const APPROVAL = { id: ID, recordId: PROPOSAL };
+const WEDDING = "0192f1a0-0000-7000-8000-0000000e0005";
 const TEAM = "/approvals-admin/approvals";
+const TOGETHER = `/approvals-admin/weddings/${WEDDING}`;
 
 interface Mutation {
   readonly mutationFn: (given?: unknown) => Promise<unknown>;
@@ -106,6 +114,7 @@ describe("reading approvals", () => {
   it.each([
     ["the team's list", () => useApprovals({ state: "waiting" }), `${TEAM}?state=waiting`],
     ["one of the team's", () => useApproval(ID), `${TEAM}/${ID}`],
+    ["a wedding's together", () => useWeddingApprovalStanding(WEDDING), TOGETHER],
     [
       "a proposal's",
       () => useProposalApproval(PROPOSAL),
@@ -121,6 +130,7 @@ describe("reading approvals", () => {
   it.each([
     ["list", () => useClientApprovals({ state: "settled" }), "/approvals?state=settled"],
     ["one", () => useClientApproval(ID), `/approvals/${ID}`],
+    ["counts", () => useClientApprovalCounts(), "/approvals/counts"],
   ])("asks for the family's own (%s) under theirs", async (_what, useHook, path) => {
     const { queryKey, queryFn } = useQueryOf(useHook);
     await queryFn({});
@@ -138,6 +148,14 @@ describe("reading approvals", () => {
 });
 
 describe("writing to an approval", () => {
+  it("reminds a wedding's family of all of it at once, and reads the team's approvals again", async () => {
+    const { mutationFn, onSettled } = useMutationOf(() => useRemindFamily(WEDDING));
+    await mutationFn();
+    expect(seen.sent).toEqual([[`${TOGETHER}/reminder`, { method: "POST" }]]);
+    onSettled();
+    expect(seen.invalidated).toEqual([APPROVALS_QUERY_KEY]);
+  });
+
   const day = { answerBy: "2027-01-20" };
   const said = { approverUserId: ID, decision: "approved" as const, comment: "She called" };
   const change = { decision: "revision_requested" as const, comment: "Ten rooms fewer" };

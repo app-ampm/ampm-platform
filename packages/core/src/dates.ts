@@ -226,6 +226,15 @@ export function indiaDate(now: Date, daysLater = 0): Date {
 }
 
 /**
+ * The moment today began in India, for "since this morning" on a stored time.
+ *
+ *   indiaMidnight(new Date("2026-12-22T04:00:00.000Z")) // 2026-12-21T18:30:00.000Z
+ */
+export function indiaMidnight(now: Date): Date {
+  return new Date(indiaDate(now).getTime() - INDIA_OFFSET_MS);
+}
+
+/**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", and one day when both ends fall on it ("12 Feb 2027"). The ends are read as `formatDay` reads them (with the
  * same `day` reading) and kept in the order given; when either cannot be read, both ends are written

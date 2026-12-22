@@ -61,6 +61,12 @@ export const weddingFunctionsHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** The page of what one wedding's family is asked to decide. */
+export const weddingApprovalsHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/approvals",
+  params: { projectId },
+});
+
 /** The page of one function. */
 export const weddingFunctionHref = (projectId: string, functionId: string): Href => ({
   pathname: "/weddings/[projectId]/functions/[functionId]",

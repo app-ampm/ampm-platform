@@ -68,7 +68,7 @@ const CONFIG_META: Record<string, ConfigMeta> = {
   "approvals.policy": {
     label: "When a family decides",
     description:
-      "How long a wedding’s family has to answer AMPM, how early it is reminded, and how many of its people must say yes.",
+      "How long a wedding’s family has to answer AMPM, how early it is reminded, how many of its people must say yes, and what must be settled before a wedding gets ready.",
   },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",

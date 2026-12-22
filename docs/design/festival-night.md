@@ -269,7 +269,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), or AMPM on the client (a proposal to answer, notices, answered chats), plain muted figures otherwise. The chats count where the chat opens: on its own pill from 768, on Home on a phone.
 - **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
 - **The rail between 768 and 1199** folds to icons with their names. Its button opens the whole menu, with each area's pages, so every page is a press or two away at any width (D-276).
-- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
+- **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens (D-318), and Enquiries moves under More; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
 - **The hotel pages** (Search, Places, Saved) are tabs over each other at every width, so what a client kept is always a press away. The side by side lies under Saved.
 - **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
@@ -323,7 +323,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Jaipur and Goa cards in their own orange and yellow (App-Demo, Web-Home, Web-Destinations) | Paper cards with the picture on top, or deep peacock for the chosen one | A colour for each place would never end, and yellow is haldi's |
 | Avatars and "Quiet for 6 days" in a light peacock, `#5CC2B4` | `bg-highlight` for the avatar, `text-alert` for the words | No token for it, and a quiet lead needs someone |
 | Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/70` | The nearest token; at 45 the name was 3.4:1, too faint to read |
-| Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
+| Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276, built in D-318) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
 | The bell for the team's Enquiries (Admin-Home) | A clipboard, as in the client's own menu | A bell says notifications, which are somewhere else |
 | The folded rail as icons alone | Each icon with its name | Nine icons without names have to be learned |
 | "Hotel discovery is yours already" on the locked Wedding tab (App-WeddingLocked) | "Finding the hotel comes first" | Someone without a plan, or in a demo, reads this page too |

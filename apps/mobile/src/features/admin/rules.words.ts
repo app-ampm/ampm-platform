@@ -193,6 +193,14 @@ export const MESSAGE_RULES: readonly RuleWords[] = [
     note: "Of the two who sign in for a wedding’s family",
     show: count("person", "people"),
   },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "keyRecordTypes",
+    name: "Settled before a wedding gets ready",
+    note: "The family’s yes to each kind they were asked about",
+    show: howMany("kind", "kinds"),
+  },
 ];
 
 export const SERVER_RULES: readonly RuleWords[] = [

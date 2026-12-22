@@ -1,5 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import type { ApprovalDecision, ApprovalListQuery, ApprovalStatus } from "@ampm/core";
+import type {
+  ApprovalCounts,
+  ApprovalDecision,
+  ApprovalListQuery,
+  ApprovalRecordType,
+  ApprovalStatus,
+} from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -84,11 +90,13 @@ const READABLE = {
   project: { deletedAt: null, isDemo: false },
 } as const satisfies Prisma.ApprovalWhereInput;
 
-const SETTLED: ApprovalStatus[] = ["approved", "rejected", "revision_requested", "superseded"];
+const DECIDED: ApprovalStatus[] = ["approved", "rejected", "revision_requested"];
+const SETTLED: ApprovalStatus[] = [...DECIDED, "superseded"];
 
 function filters({ state, projectId, recordType, recordId }: ApprovalListQuery) {
   const where: Prisma.ApprovalWhereInput = {};
   if (state === "waiting") where.status = "submitted";
+  if (state === "decided") where.status = { in: DECIDED };
   if (state === "settled") where.status = { in: SETTLED };
   if (projectId) where.projectId = projectId;
   if (recordType) where.recordType = recordType;
@@ -235,16 +243,75 @@ export class ApprovalsRepository {
     return count === 1;
   }
 
+  /** How many approvals in reach stand where; those a new version replaced are counted nowhere. */
+  async counts(scope: Prisma.ApprovalWhereInput): Promise<ApprovalCounts> {
+    const groups = await this.prisma.approval.groupBy({
+      by: ["status"],
+      where: { AND: [READABLE, scope] },
+      _count: true,
+    });
+    const of = (status: ApprovalStatus) => groups.find((group) => group.status === status)?._count;
+    return {
+      waiting: of("submitted") ?? 0,
+      approved: of("approved") ?? 0,
+      changesAsked: of("revision_requested") ?? 0,
+      declined: of("rejected") ?? 0,
+    };
+  }
+
+  /** Each kind of record a wedding's family was asked about, with every status its approvals stand at. */
+  asked(projectId: string): Promise<{ recordType: ApprovalRecordType; status: ApprovalStatus }[]> {
+    return this.prisma.approval.findMany({
+      where: { AND: [READABLE, { projectId, status: { not: "superseded" } }] },
+      distinct: ["recordType", "status"],
+      select: { recordType: true, status: true },
+    });
+  }
+
   /**
-   * The approvals to remind a family of: to answer by a day from `today` up to and including `last`, not
-   * reminded yet, and on a wedding that is under way.
+   * Marks everything that waits on a wedding as reminded now, but what was asked or reminded since `today`
+   * began, so a second press on the same day finds nothing. Answers what it marked, each with whoever has
+   * answered it already.
+   */
+  async claimReminders(
+    projectId: string,
+    today: Date,
+    { now, actorId }: { readonly now: Date; readonly actorId: string },
+    tx: Prisma.TransactionClient,
+  ): Promise<{ id: string; answered: string[] }[]> {
+    const claimed = await tx.approval.updateManyAndReturn({
+      where: {
+        AND: [READABLE],
+        projectId,
+        status: "submitted",
+        requestedAt: { lt: today },
+        OR: [{ remindedAt: null }, { remindedAt: { lt: today } }],
+      },
+      data: { remindedAt: now, updatedBy: actorId },
+      select: { id: true },
+    });
+    const rows = await tx.approval.findMany({
+      where: { id: { in: claimed.map(({ id }) => id) } },
+      select: {
+        id: true,
+        decisions: { where: { deletedAt: null }, select: { approverUserId: true } },
+      },
+    });
+    return rows.map(({ id, decisions }) => ({
+      id,
+      answered: decisions.map(({ approverUserId }) => approverUserId),
+    }));
+  }
+
+  /**
+   * The approvals whose day to answer by is from `today` up to and including `last`, on a wedding that is
+   * under way: those a family may be due a reminder of.
    */
   due(today: Date, last: Date): Promise<ApprovalRow[]> {
     return this.prisma.approval.findMany({
       where: {
         status: "submitted",
         deletedAt: null,
-        remindedAt: null,
         answerBy: { gte: today, lte: last },
         project: {
           deletedAt: null,
@@ -258,10 +325,13 @@ export class ApprovalsRepository {
     });
   }
 
-  /** Claims the one reminder of an approval, so a second run or worker never repeats it. */
-  async claimReminder(id: string, now: Date): Promise<boolean> {
+  /** Claims the one reminder of an approval as it was read, so a second run or worker never repeats it. */
+  async claimReminder(
+    { id, remindedAt }: Pick<ApprovalRow, "id" | "remindedAt">,
+    now: Date,
+  ): Promise<boolean> {
     const { count } = await this.prisma.approval.updateMany({
-      where: { id, status: "submitted", remindedAt: null, deletedAt: null },
+      where: { id, status: "submitted", remindedAt, deletedAt: null },
       data: { remindedAt: now },
     });
     return count === 1;

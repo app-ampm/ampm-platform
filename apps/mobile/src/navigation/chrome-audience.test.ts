@@ -40,7 +40,12 @@ describe("homeInstead (D-266)", () => {
   });
 
   it("takes a demo home from the pages only an account has", () => {
-    for (const path of ["/portal/plan", "/portal/chat/new", "/portal/wedding/details"])
+    for (const path of [
+      "/portal/plan",
+      "/portal/chat/new",
+      "/portal/wedding/details",
+      "/portal/approvals",
+    ])
       expect(homeInstead(path, "demo")).toBe("/portal");
     expect(homeInstead("/portal/plan", "client")).toBeNull();
   });

@@ -3,8 +3,19 @@ import { Injectable } from "@nestjs/common";
 import { NoticeSender } from "../admin/notification/notice-sender.js";
 import type { WeddingPeople } from "./wedding-team.repository.js";
 
-/** A move the wedding's people are told of, the team and the family both. */
-export type WeddingMoveNotice = "wedding.planning_started" | "wedding.on_hold" | "wedding.resumed";
+/** A move the wedding's people are told of. */
+export type WeddingMoveNotice =
+  | "wedding.planning_started"
+  | "wedding.approvals_started"
+  | "wedding.getting_ready"
+  | "wedding.on_hold"
+  | "wedding.resumed";
+
+/** Moves the family hears nothing of: what is asked of them comes as its own request (D-317). */
+const TEAM_ALONE: ReadonlySet<WeddingMoveNotice> = new Set([
+  "wedding.approvals_started",
+  "wedding.getting_ready",
+]);
 
 const FAILURE = "projects.wedding.notice_failed";
 
@@ -45,7 +56,8 @@ export class WeddingNotices {
   }
 
   /**
-   * The wedding's status moved: its team is told, less whoever moved it, and its family (D-307, D-315).
+   * The wedding's status moved: its team is told, less whoever moved it, and its family unless the move is
+   * the team's own business (D-307, D-315, D-318).
    * The team's notice has its own key (`<key>.team`), since it says other words.
    *
    * @example
@@ -60,6 +72,7 @@ export class WeddingNotices {
     const subject = { entityType: "wedding_project", entityId: projectId };
     const others = team.filter((userId) => userId !== actorId);
     await this.sender.tell(async () => others, `${key}.team`, subject, FAILURE);
+    if (TEAM_ALONE.has(key)) return;
     await this.sender.tell(async () => family, key, subject, FAILURE);
   }
 

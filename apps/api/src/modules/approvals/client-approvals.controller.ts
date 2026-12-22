@@ -3,6 +3,7 @@ import {
   approvalDecisionRequest,
   approvalListQuery,
   uuid,
+  type ApprovalCounts,
   type ApprovalDecisionRequest,
   type ApprovalListQuery,
   type ClientApproval,
@@ -36,6 +37,12 @@ export class ClientApprovalsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<ClientApprovalList> {
     return this.approvals.list(principal, query);
+  }
+
+  /** Declared before `:approvalId`, so "counts" is never read as an id. */
+  @Get("counts")
+  counts(@CurrentPrincipal() principal: Principal): Promise<ApprovalCounts> {
+    return this.approvals.counts(principal);
   }
 
   @Get(":approvalId")

@@ -12,6 +12,7 @@ import { ProposalDecision } from "./proposal-decision";
 import { answerLine, depositDue, ifYouSayYes, proposalChip } from "./proposal-page.format";
 import { ProposalRows, ProposalSplit } from "./proposal-price";
 import { isExpiredForDecision } from "./proposal.format";
+import { useProposalAnswering } from "./use-proposal-answering";
 
 interface PaperProps {
   readonly proposal: HotelProposalClientView;
@@ -45,10 +46,11 @@ function PaperHeading({ proposal }: PaperProps) {
 function IfYouSayYes({ proposal }: PaperProps) {
   const milestones = useBookingMilestones(proposal.enquiryId);
   const deposit = depositDue(milestones.data?.items ?? []);
+  const { stillNeeded } = useProposalAnswering(proposal);
   return (
     <View className="gap-1.5 rounded-lg bg-surface-inset px-5 py-3.5">
       <Text weight="extrabold">If you say yes</Text>
-      <Text>{ifYouSayYes(deposit, new Date())}</Text>
+      <Text>{ifYouSayYes(deposit, new Date(), stillNeeded)}</Text>
     </View>
   );
 }
@@ -70,7 +72,7 @@ function ProposalDocument({ proposal }: PaperProps) {
 /** What the client answered, once they have; and for changes, the way to the comments that say which. */
 function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
   const link = usePageLink();
-  const line = answerLine(proposal, new Date());
+  const line = answerLine(proposal, new Date(), useProposalAnswering(proposal));
   if (!line) return null;
   return (
     <View className="gap-3 rounded-lg bg-surface-inset px-5 py-3.5" testID="proposal-answered">
@@ -125,7 +127,8 @@ export function ProposalPaper({
 }: ProposalPaperProps) {
   const { isWide } = useWindowClass();
   const isOpen = proposal.status === "shared" && !isReadOnly;
-  const canAccept = isOpen && !isExpiredForDecision(proposal, new Date());
+  const { turn } = useProposalAnswering(proposal);
+  const canAccept = isOpen && !turn && !isExpiredForDecision(proposal, new Date());
   return (
     <>
       <Card

@@ -13,6 +13,8 @@ import { ApprovalsRepository } from "./approvals.repository.js";
 import { ApprovalsService } from "./approvals.service.js";
 import { ClientApprovalsController } from "./client-approvals.controller.js";
 import { ClientApprovalsService } from "./client-approvals.service.js";
+import { WeddingApprovalsController } from "./wedding-approvals.controller.js";
+import { WeddingApprovals } from "./wedding-approvals.service.js";
 
 /**
  * Module I — Approvals (phase 2, D-317): asking a wedding's family to decide on one exact version of a
@@ -23,7 +25,7 @@ import { ClientApprovalsService } from "./client-approvals.service.js";
  */
 @Module({
   imports: [PolicyModule, NotificationModule, DocumentsModule],
-  controllers: [ApprovalsController, ClientApprovalsController],
+  controllers: [ApprovalsController, WeddingApprovalsController, ClientApprovalsController],
   providers: [
     ApprovalsRepository,
     ApprovalRegistry,
@@ -33,6 +35,7 @@ import { ClientApprovalsService } from "./client-approvals.service.js";
     ApprovalReminders,
     ApprovalsService,
     ClientApprovalsService,
+    WeddingApprovals,
   ],
   exports: [
     ApprovalRegistry,
@@ -40,6 +43,8 @@ import { ClientApprovalsService } from "./client-approvals.service.js";
     ApprovalNotices,
     ApprovalsService,
     ClientApprovalsService,
+    // A wedding moves on once its key approvals are in (D-318).
+    WeddingApprovals,
   ],
 })
 export class ApprovalsModule {}

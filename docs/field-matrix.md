@@ -1715,7 +1715,7 @@ Created at stage: **Approvals** · Default editor: Requester per permission-matr
 | `requested_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
 | `requested_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
 | `answer_by` | today or later; for a hotel proposal, not after its valid_until |  | Requester; PM (a); SA | CLIENT | At creation | Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes |
-| `reminded_at` | timestamp (UTC); nullable; cleared when answer_by moves |  | SYS | CLIENT | System | Set by the reminder job; cleared when answer_by moves |
+| `reminded_at` | timestamp (UTC); nullable; when they were last reminded, by the daily job or by the team (D-318); cleared when answer_by moves |  | SYS | CLIENT | System | Set by the reminder job, or when the team reminds them (at most once a day, D-318); cleared when answer_by moves |
 | `required_decisions` | integer, 1 or more; default 1; configurable per record_type |  | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | Approval completes when approved decisions reach it |
 | `status` | one of the listed options | draft, submitted, revision_requested, approved, rejected, superseded | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified |
 | `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |

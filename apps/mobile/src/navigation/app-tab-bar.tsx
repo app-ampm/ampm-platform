@@ -73,7 +73,7 @@ function ClientTabBar({ me, pathname }: PersonTabBarProps) {
         locked,
         badge: waiting[key],
       }))}
-      activeKey={activeClientArea(pathname)?.key ?? ""}
+      activeKey={activeClientArea(pathname, me)?.key ?? ""}
       onSelect={(key) => {
         const area = areas.find((candidate) => candidate.key === key);
         if (area) open(area.href);
@@ -108,8 +108,8 @@ function FallbackTabBar({ pathname }: { readonly pathname: string }) {
 /**
  * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
  * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
- * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More; a staff member their first
- * four areas and More. The tab showing is read from the path. Nothing while /me loads; only More
+ * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More, with Approvals in place of
+ * Enquiries once the wedding is theirs (D-318); a staff member their first four areas and More. The tab showing is read from the path. Nothing while /me loads; only More
  * when it fails or there is no session (at any width); nothing on 768 and wider otherwise, where the
  * layout draws the rail or the top navigation instead. Without a session /me is never asked: it could
  * only be refused, and refused again on every window focus. Signing in or out renders the bar again

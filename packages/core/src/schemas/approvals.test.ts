@@ -7,6 +7,10 @@ import {
   approvalProgress,
   approvalRecordType,
   approvalsPolicy,
+  canRemind,
+  decidedCount,
+  onBehalfFault,
+  openKeys,
   requiredDecisions,
 } from "./approvals";
 import { hotelProposalShareRequest } from "./hotel-proposals";
@@ -71,6 +75,20 @@ describe("approvalOnBehalfRequest (AC-06.6)", () => {
   });
 });
 
+describe("onBehalfFault, which the form and the server share", () => {
+  it("wants a note or their message for a yes, and their words for anything else", () => {
+    const said = (decision: "approved" | "rejected" | "revision_requested", words = "") =>
+      onBehalfFault({ decision, comment: words, hasEvidence: true });
+    expect(said("approved")).toBeUndefined();
+    expect(said("rejected")).toBe("Say why, in a few words");
+    expect(said("revision_requested", "  ")).toBe("Say what should change");
+    expect(said("rejected", "Too far")).toBeUndefined();
+    expect(onBehalfFault({ decision: "approved", comment: null, hasEvidence: false })).toBe(
+      "Write how they told you, or attach their message",
+    );
+  });
+});
+
 describe("the policy", () => {
   it("asks one person for every kind of record until AMPM says two (R6, Q5)", () => {
     const policy = approvalsPolicy.parse({});
@@ -108,5 +126,44 @@ describe("hotelProposalShareRequest", () => {
       answerBy: "2027-02-12",
     });
     expect(hotelProposalShareRequest.safeParse({ answerBy: "soon" }).success).toBe(false);
+  });
+});
+
+describe("canRemind (D-318)", () => {
+  const now = new Date("2027-01-20T06:00:00.000Z");
+  const waits = {
+    status: "submitted",
+    requestedAt: "2027-01-18T06:00:00.000Z",
+    remindedAt: null,
+  } as const;
+
+  it("is once a day at most, by India's calendar, and never on the day it was asked", () => {
+    expect(canRemind(waits, now)).toBe(true);
+    expect(canRemind({ ...waits, requestedAt: "2027-01-19T18:30:00.000Z" }, now)).toBe(false);
+    expect(canRemind({ ...waits, remindedAt: "2027-01-19T18:29:00.000Z" }, now)).toBe(true);
+    expect(canRemind({ ...waits, remindedAt: "2027-01-19T18:30:00.000Z" }, now)).toBe(false);
+  });
+
+  it("is only for one that still waits", () => {
+    expect(canRemind({ ...waits, status: "approved" }, now)).toBe(false);
+  });
+});
+
+describe("a wedding's approvals together (D-318)", () => {
+  it("counts every answer as decided, a request for changes too", () => {
+    expect(decidedCount({ waiting: 4, approved: 9, changesAsked: 1, declined: 1 })).toBe(11);
+  });
+
+  it("holds a wedding back for what waits or has no yes, not for what was never asked", () => {
+    const key = (state: "approved" | "waiting" | "not_agreed" | "not_asked") => ({
+      recordType: "hotel_proposal" as const,
+      state,
+    });
+    const keys = [key("approved"), key("waiting"), key("not_agreed"), key("not_asked")];
+    expect(openKeys({ keys }).map(({ state }) => state)).toEqual(["waiting", "not_agreed"]);
+  });
+
+  it("has a hotel's proposal as the one key approval to begin with", () => {
+    expect(approvalsPolicy.parse({}).keyRecordTypes).toEqual(["hotel_proposal"]);
   });
 });

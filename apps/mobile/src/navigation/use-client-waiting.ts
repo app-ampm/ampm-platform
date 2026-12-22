@@ -1,5 +1,6 @@
 import { useHotelEnquiries, useMe } from "@ampm/api-client";
 
+import { useApprovalsToAnswer } from "@/features/approvals/use-waiting-approvals";
 import { useEnquiryStatus } from "@/features/portal/use-enquiry-status";
 import { useIsSignedIn } from "@/lib/session";
 
@@ -20,12 +21,16 @@ export function useEnquiriesToAnswer(): number {
 
 /**
  * The gold counts of the client's areas, on a phone's tabs and in the portal's top navigation: the
- * proposals waiting for their answer, and the notices they have not seen, whose inbox opens from More
+ * proposals waiting for their answer, what their wedding needs their yes to, and the notices they have not seen, whose inbox opens from More
  * (CP-39, D-210).
  *
  *   const waiting = useClientWaiting();
  *   waiting.enquiries // 1
  */
 export function useClientWaiting(): Readonly<Partial<Record<ClientAreaKey, number>>> {
-  return { enquiries: useEnquiriesToAnswer(), more: useUnreadNoticeCount() };
+  return {
+    enquiries: useEnquiriesToAnswer(),
+    approvals: useApprovalsToAnswer().length,
+    more: useUnreadNoticeCount(),
+  };
 }

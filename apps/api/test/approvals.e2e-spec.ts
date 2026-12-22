@@ -47,9 +47,8 @@ describe("Approvals of a wedding's hotel proposals (e2e)", () => {
       });
       const theirs = await suite.familyReads(kiara, asked.id);
       expect(theirs).toMatchObject({ status: "submitted", canDecide: true });
-      for (const kept of ["approvers", "requestedBy", "remindedAt"]) {
-        expect(theirs).not.toHaveProperty(kept);
-      }
+      expect(theirs.approvers).toEqual([{ id: kiara.userId, name: expect.any(String) }]);
+      expect(theirs).not.toHaveProperty("remindedAt");
       const audited = await suite.prisma.auditEvent.findFirstOrThrow({
         where: { entityType: "approval", entityId: asked.id, action: "create" },
       });
@@ -282,6 +281,15 @@ describe("Approvals of a wedding's hotel proposals (e2e)", () => {
       expect(kept.status).toBe("superseded");
       expect(kept.decidedAt).not.toBeNull();
       expect(kept.answers).toHaveLength(1);
+
+      // Settled, but counted nowhere: what the family decided is what no newer version replaced.
+      const listed = async (state: string): Promise<string[]> => {
+        const path = `/approvals-admin/approvals?projectId=${projectId}&state=${state}`;
+        const { items } = (await suite.call(SA, "get", path)).body.data;
+        return items.map((approval: { id: string }) => approval.id);
+      };
+      expect(await listed("settled")).toEqual([second.id, first.id]);
+      expect(await listed("decided")).toEqual([]);
       expect((await suite.share(v3)).versionNumber).toBe(3);
     });
   });

@@ -138,7 +138,7 @@ function AreaPills({ me, pathname, isOnChat }: AreaPillsProps) {
   const { link } = useAreaNavigation();
   const { isDesktop } = useWindowClass();
   const waiting = useClientWaiting();
-  const active = isOnChat ? undefined : activeClientArea(pathname)?.key;
+  const active = isOnChat ? undefined : activeClientArea(pathname, me)?.key;
   return (
     <Row
       gap={1}

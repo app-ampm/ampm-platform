@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
+import { ApprovalsModule } from "../approvals/approvals.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { CrmModule } from "../crm/crm.module.js";
 import { ServiceAgreementsModule } from "../crm/service-agreements/service-agreements.module.js";
@@ -40,12 +41,13 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
  * (`ClientSignIns`, D-309). Those modules import nothing from this one; the functions module stands on it,
  * through `WeddingRecords` and `ClientWeddingsService`, and live chat asks `WeddingAbout` which wedding a new
  * conversation is about (D-315). PrismaService, ConfigService and the audit kernel
- * are @Global; PolicyModule gives the staff who may lead a wedding, NotificationModule tells the one who does.
+ * are @Global; ApprovalsModule says whether its key approvals are in, before it gets ready (D-318); PolicyModule gives the staff who may lead a wedding, NotificationModule tells the one who does.
  */
 @Module({
   imports: [
     PolicyModule,
     NotificationModule,
+    ApprovalsModule,
     HotelsModule,
     ConsultancyModule,
     CrmModule,

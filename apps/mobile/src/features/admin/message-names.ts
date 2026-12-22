@@ -90,6 +90,14 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding under way again, to the team",
     when: "When a wedding someone is on starts again",
   },
+  "wedding.approvals_started.team": {
+    name: "Wedding with the client, to the team",
+    when: "When a wedding someone is on moves on to the family’s approvals",
+  },
+  "wedding.getting_ready.team": {
+    name: "Wedding getting ready, to the team",
+    when: "When the key approvals are in and a wedding someone is on moves on",
+  },
   "approval.requested": {
     name: "Answer needed from the family",
     when: "When you share something a wedding’s family must approve",
@@ -97,6 +105,10 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "approval.reminder": {
     name: "Reminder to answer",
     when: "Some days before the day you asked a family to answer by",
+  },
+  "approval.asked_again": {
+    name: "Reminder you send",
+    when: "When you press Remind on a wedding’s approvals",
   },
   "approval.recorded": {
     name: "Answer written down",

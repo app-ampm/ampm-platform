@@ -157,6 +157,11 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "The day they asked for it by is near.",
     href: askedHref(entityId),
   }),
+  "approval.asked_again": () => ({
+    title: "AMPM is waiting for your family’s answer",
+    body: "Open it to see everything that’s waiting.",
+    href: "/portal/approvals",
+  }),
   "approval.recorded": (entityId) => ({
     title: "AMPM wrote down your answer",
     body: "Open it to check it is what you said.",

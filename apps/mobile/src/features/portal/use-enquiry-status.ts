@@ -1,33 +1,71 @@
-import type { HotelEnquiryClientView } from "@ampm/core";
+import { indiaDate, type HotelEnquiryClientView } from "@ampm/core";
 
+import { othersTurn } from "@/features/approvals/approvals.format";
+import { useReaderId } from "@/features/approvals/use-reader-id";
+import { useWaitingApprovalOf } from "@/features/approvals/use-waiting-approval-of";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 
 import { isSettled } from "../consultancy/enquiry.format";
 import { isAnswerDue } from "./next-step";
-import { savedStatus, type SavedStatus } from "./saved-status.format";
+import { answerDue, savedStatus, type SavedStatus } from "./saved-status.format";
 
 export interface EnquiryStatus {
   /** Where it stands, as `savedStatus` says it, or that its wedding is on hold. */
   readonly statusOf: (enquiry: HotelEnquiryClientView | undefined, now: Date) => SavedStatus;
   /** Whether it needs their answer and can have it, which is what gold asks for. */
   readonly isDue: (enquiry: HotelEnquiryClientView, now: Date) => boolean;
+  /** "Needs your answer by 5 Jan" while it is due; null when it is not. */
+  readonly dueLine: (enquiry: HotelEnquiryClientView, now: Date) => string | null;
+}
+
+/**
+ * What waits on an enquiry, for a wedding's family: whose turn it is when it isn't the reader's, and the
+ * enquiry with the day AMPM asked for an answer by, which comes before the offer's own last day.
+ */
+function useAsked() {
+  const waitingOn = useWaitingApprovalOf();
+  const readerId = useReaderId();
+  return (enquiry: HotelEnquiryClientView, now: Date) => {
+    const approval = isAnswerDue(enquiry, now) ? waitingOn(enquiry.id) : undefined;
+    if (!approval) return { turn: null, asked: enquiry };
+    const { answerBy } = approval;
+    const isPast = answerBy < indiaDate(now).toISOString().slice(0, 10);
+    return {
+      turn: othersTurn(approval, readerId),
+      asked: isPast ? enquiry : { ...enquiry, answerBy },
+    };
+  };
 }
 
 /**
  * Where the client's enquiries stand, their weddings' standing with them (D-307): one on a wedding on hold
- * says that, and asks for no answer until AMPM starts again. A settled one stays settled.
+ * says that, and asks for no answer until AMPM starts again; one that somebody else of the family decides, or
+ * that they have said yes to already, says whose turn it is (D-318). A settled one stays settled.
  *
  *   const { statusOf, isDue } = useEnquiryStatus();
  *   statusOf(enquiry, new Date()).line // "Your wedding is on hold."
  */
 export function useEnquiryStatus(): EnquiryStatus {
   const stopOf = useWeddingStops();
+  const askedOf = useAsked();
+  const isDue: EnquiryStatus["isDue"] = (enquiry, now) =>
+    isAnswerDue(enquiry, now) &&
+    stopOf(enquiry.projectId) === null &&
+    askedOf(enquiry, now).turn === null;
   return {
     statusOf: (enquiry, now) => {
-      const stop = enquiry && !isSettled(enquiry) ? stopOf(enquiry.projectId) : null;
-      if (!stop) return savedStatus(enquiry, now);
-      return { chip: { label: stop.chip, tone: "neutral" }, line: `${stop.title}.` };
+      if (!enquiry) return savedStatus(enquiry, now);
+      const stop = isSettled(enquiry) ? null : stopOf(enquiry.projectId);
+      if (stop) return { chip: { label: stop.chip, tone: "neutral" }, line: `${stop.title}.` };
+      const { turn, asked } = askedOf(enquiry, now);
+      if (!turn) return savedStatus(asked, now);
+      return {
+        chip: { label: turn.chip, tone: "warning" },
+        line: `${turn.title}. ${turn.message}`,
+      };
     },
-    isDue: (enquiry, now) => isAnswerDue(enquiry, now) && stopOf(enquiry.projectId) === null,
+    isDue,
+    dueLine: (enquiry, now) =>
+      isDue(enquiry, now) ? answerDue(askedOf(enquiry, now).asked, now) : null,
   };
 }

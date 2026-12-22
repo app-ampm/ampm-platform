@@ -1,37 +1,9 @@
 import type { NotificationTemplate } from "./notification-templates";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
+import { say, type StaffNotice, type StaffNoticeSubject } from "./staff-notice";
+import { WEDDING_STAFF_NOTICES } from "./wedding-staff-notices";
 
-/** What a staff notice is about, which decides the screen it opens. */
-export type StaffNoticeSubject =
-  | "enquiry"
-  | "enquiries"
-  | "wedding"
-  | "lead"
-  | "account"
-  | "finance"
-  | "rates"
-  | "forms"
-  | "nothing";
-
-/**
- * How a staff notice also goes by email: `beside` the in-app notice with these same words, `own` when its
- * sender queues an email of its own with more in it, or `none` for one that is read in the app alone.
- */
-type StaffNoticeEmail = "beside" | "own" | "none";
-
-export interface StaffNotice {
-  readonly title: string;
-  readonly body: string;
-  readonly subject: StaffNoticeSubject;
-  readonly email: StaffNoticeEmail;
-}
-
-const say = (
-  title: string,
-  body: string,
-  subject: StaffNoticeSubject,
-  email: StaffNoticeEmail,
-): StaffNotice => ({ title, body, subject, email });
+export type { StaffNotice, StaffNoticeSubject } from "./staff-notice";
 
 /**
  * Every notice the team is sent, by template key: the words the app shows (D-250) and the email beside it
@@ -74,42 +46,7 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "enquiry",
     "beside",
   ),
-  "wedding.team_joined": say(
-    "You’re on a wedding’s team",
-    "Open it to see where it stands.",
-    "wedding",
-    "beside",
-  ),
-  "wedding.lead_given": say(
-    "A wedding is yours to run",
-    "Open it to see what is still to settle.",
-    "wedding",
-    "beside",
-  ),
-  "wedding.planning_started.team": say(
-    "Planning has started on one of your weddings",
-    "Open it to see where it stands.",
-    "wedding",
-    "beside",
-  ),
-  "wedding.on_hold.team": say(
-    "One of your weddings is on hold",
-    "Open it to see the reason.",
-    "wedding",
-    "beside",
-  ),
-  "wedding.resumed.team": say(
-    "One of your weddings is under way again",
-    "Open it to pick up where you left it.",
-    "wedding",
-    "beside",
-  ),
-  "approval.sent": say(
-    "A family was asked for their answer",
-    "You’ll hear as soon as they give it.",
-    "enquiry",
-    "none",
-  ),
+  ...WEDDING_STAFF_NOTICES,
   "crm.enquiry_received": say(
     "New website enquiry",
     "Open the lead to follow it up.",

@@ -18,16 +18,26 @@ export interface ApprovalOutcome {
   readonly requestedByUserId: string;
 }
 
+/** A record as an approval shows it. */
+export interface ApprovalRecord {
+  /** What it is called: the hotel, for a hotel's proposal. */
+  readonly title: string;
+  /** The hotel it is about and where that is; null for a record that is about none. */
+  readonly hotel: { readonly id: string; readonly place: string } | null;
+  /** A picture a client may see, as a short-lived link; null when it has none. */
+  readonly pictureUrl: string | null;
+  /** What it is worked on through: the enquiry, for a hotel's proposal. */
+  readonly opens: NoticeSubject;
+}
+
 /**
  * One kind of record a family decides on, answered for by the module that owns it: approvals never read the
  * record's table, and know it only through this (architecture §5, D-317).
  */
 export interface ApprovalSubject {
   readonly recordType: ApprovalRecordType;
-  /** What each record is called, for a list of approvals; one that is gone is left out. */
-  titles(recordIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
-  /** The screen the team reads this record on. */
-  staffSubject(recordId: string): Promise<NoticeSubject>;
+  /** What each record is called and looks like, for a list of approvals; one that is gone is left out. */
+  describe(recordIds: readonly string[]): Promise<ReadonlyMap<string, ApprovalRecord>>;
   /** The last day the record itself stands, which the day to answer by never passes; null for one that has none. */
   lastDay(recordId: string): Promise<Date | null>;
   /** Refuses (409) an answer the record cannot take now, such as a yes to an offer that has ended. */
@@ -42,6 +52,18 @@ export interface ApprovalSubject {
 interface RecordRef {
   readonly recordType: ApprovalRecordType;
   readonly recordId: string;
+}
+
+/**
+ * This approval's record, among those `ApprovalRegistry.describe` found. One that is gone keeps its place in
+ * the list with no name, and opens itself.
+ */
+export function recordOf(
+  { recordType, recordId }: RecordRef,
+  records: ReadonlyMap<string, ApprovalRecord>,
+): ApprovalRecord {
+  const opens = { entityType: recordType, entityId: recordId };
+  return records.get(recordId) ?? { title: "", hotel: null, pictureUrl: null, opens };
 }
 
 /**
@@ -65,16 +87,16 @@ export class ApprovalRegistry {
     return subject;
   }
 
-  /** What each of these approvals' records is called, by the record's id. */
-  async titles(rows: readonly RecordRef[]): Promise<ReadonlyMap<string, string>> {
+  /** What each of these approvals' records is called and looks like, by the record's id. */
+  async describe(rows: readonly RecordRef[]): Promise<ReadonlyMap<string, ApprovalRecord>> {
     const types = [...new Set(rows.map(({ recordType }) => recordType))];
-    const named = await Promise.all(
+    const described = await Promise.all(
       types.map((type) =>
-        this.of(type).titles(
+        this.of(type).describe(
           rows.filter(({ recordType }) => recordType === type).map(({ recordId }) => recordId),
         ),
       ),
     );
-    return new Map(named.flatMap((titles) => [...titles]));
+    return new Map(described.flatMap((records) => [...records]));
   }
 }

@@ -5,7 +5,7 @@ import { canTransition, type PolicyPrincipal } from "@ampm/policy";
 import { stillToSettle } from "./still-to-settle";
 import { weddingStatus } from "./weddings.format";
 
-/** What the team can do about where a wedding stands: start planning, put it on hold, resume it. */
+/** What the team can do about where a wedding stands: start planning, move it on, put it on hold, resume it. */
 export type WeddingVerb = WeddingMove["verb"];
 
 /**
@@ -28,6 +28,8 @@ export function openMoves(
   if (previousStatus) return may(previousStatus) ? ["resume"] : [];
   const moves: WeddingVerb[] = [];
   if (status === "setup" && may("planning")) moves.push("start-planning");
+  if (status === "planning" && may("approvals")) moves.push("start-approvals");
+  if (status === "approvals" && may("pre_production")) moves.push("get-ready");
   if (may("on_hold")) moves.push("hold");
   return moves;
 }
@@ -41,17 +43,33 @@ export interface MoveWords {
   readonly done: string;
 }
 
+/** The moves that read the same for every wedding. */
+const FIXED_WORDS: Readonly<Record<"hold" | "start-approvals" | "get-ready", MoveWords>> = {
+  hold: {
+    title: "Put this wedding on hold?",
+    description:
+      "The family can still read everything, but can’t change anything until it’s resumed. They’re told it’s on hold, and so is the team.",
+    confirm: "Put on hold",
+    done: "The wedding is on hold",
+  },
+  "start-approvals": {
+    title: "Start the approvals?",
+    description:
+      "It says the plan is ready for the family to decide on. The team is told. The family isn’t: each thing you ask them comes on its own.",
+    confirm: "Start approvals",
+    done: "The wedding is with the client",
+  },
+  "get-ready": {
+    title: "Start getting ready?",
+    description:
+      "Nothing the family has to decide first is open, so booking and building can begin. The team is told.",
+    confirm: "Start getting ready",
+    done: "The wedding is getting ready",
+  },
+};
+
 /** What is asked before each move, and said after it. */
 export function moveWords(verb: WeddingVerb, wedding: WeddingProjectStaffView): MoveWords {
-  if (verb === "hold") {
-    return {
-      title: "Put this wedding on hold?",
-      description:
-        "The family can still read everything, but can’t change anything until it’s resumed. They’re told it’s on hold, and so is the team.",
-      confirm: "Put on hold",
-      done: "The wedding is on hold",
-    };
-  }
   if (verb === "resume") {
     const back = weddingStatus(wedding.hold?.statusBefore ?? wedding.status).label;
     return {
@@ -61,6 +79,7 @@ export function moveWords(verb: WeddingVerb, wedding: WeddingProjectStaffView): 
       done: "The wedding is under way again",
     };
   }
+  if (verb !== "start-planning") return FIXED_WORDS[verb];
   const open = stillToSettle(wedding);
   const told = "The team is told that planning has started.";
   return {

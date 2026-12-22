@@ -226,25 +226,30 @@ describe("Wedding status (e2e)", () => {
       },
       select: { id: true },
     });
-    const answers = () => [
-      suite.call(people.subject, "post", `/consultancy/proposals/${proposal.id}/comments`, {
-        body: "Is breakfast included?",
-      }),
-      suite.call(people.subject, "patch", `/consultancy/visits/${visit.id}/feedback`, {
-        clientFeedback: "Lovely",
-      }),
-      suite.call(people.subject, "post", `/consultancy/proposals/${proposal.id}/decision`, {
-        decision: "declined",
-      }),
+    // One after the other: a comment that lands after the answer finds the proposal closed.
+    const answers = [
+      () =>
+        suite.call(people.subject, "post", `/consultancy/proposals/${proposal.id}/comments`, {
+          body: "Is breakfast included?",
+        }),
+      () =>
+        suite.call(people.subject, "patch", `/consultancy/visits/${visit.id}/feedback`, {
+          clientFeedback: "Lovely",
+        }),
+      () =>
+        suite.call(people.subject, "post", `/consultancy/proposals/${proposal.id}/decision`, {
+          decision: "declined",
+        }),
     ];
     await hold("local:pm", id);
     // Their only wedding, so the module is read-only too: they still hear why, not that it is not there.
     expect((await entitlements(people)).readOnlyModules).toContain("hotel_assistance");
-    for (const res of await Promise.all(answers())) {
+    for (const answer of answers) {
+      const res = await answer();
       expect([res.status, res.body.error?.message]).toEqual([409, WEDDING_REFUSALS.onHold]);
     }
     await act("local:pm", id, "resume");
-    for (const answer of answers()) expect([200, 201]).toContain((await answer).status);
+    for (const answer of answers) expect([200, 201]).toContain((await answer()).status);
   });
 
   it("takes no yes to an agreement for a wedding on hold, and one for no wedding as before", async () => {

@@ -111,6 +111,7 @@ export {
   hasDayPassed,
   passedWeddingDate,
   indiaDate,
+  indiaMidnight,
   indiaDay,
   relativeDay,
   formatShortDayRange,

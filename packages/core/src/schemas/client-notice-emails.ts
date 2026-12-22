@@ -132,6 +132,12 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "Read it and answer",
     path: "/portal/proposals/{id}",
   },
+  "approval.asked_again": {
+    subject: "AMPM is waiting for your family’s answer",
+    line: "AMPM still needs your family’s answer on something for your wedding. You can see everything that’s waiting, with the soonest first.",
+    action: "See what’s waiting",
+    path: "/portal/approvals",
+  },
   "approval.recorded": {
     subject: "AMPM wrote down your answer",
     line: "AMPM has written down the answer you gave them about your wedding. If it isn’t what you said, tell AMPM.",

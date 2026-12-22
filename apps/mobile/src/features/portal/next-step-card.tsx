@@ -20,7 +20,8 @@ interface StepWords {
   readonly href: Href;
 }
 
-function StepCard({
+/** The gold card itself: when, what, and the one button. */
+export function StepCard({
   label = "Next step",
   title,
   body,
@@ -64,8 +65,8 @@ const readTitle = (name: string | undefined): string =>
 function othersLine(others: number): string | null {
   if (others === 0) return null;
   return others === 1
-    ? "One more proposal waits in your enquiries."
-    : `${others} more proposals wait in your enquiries.`;
+    ? "One more proposal waits for you."
+    : `${others} more proposals wait for you.`;
 }
 
 /** The offer in a line: its price once that loads, how long the hotel holds it, and what else waits. */

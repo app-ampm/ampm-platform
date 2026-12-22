@@ -1,47 +1,39 @@
-import { useShareProposal } from "@ampm/api-client";
-import type { HotelProposalInternalView } from "@ampm/core";
-import { Button, useToast, type ButtonProps } from "@ampm/ui";
+import { useState } from "react";
 
-import { useFailureToast } from "./use-failure-toast";
+import { Button, type ButtonProps } from "@ampm/ui";
 
-export interface SendProposalButtonProps extends Pick<ButtonProps, "size" | "className"> {
-  /** The draft to send. */
-  readonly proposal: Pick<HotelProposalInternalView, "id" | "versionNumber">;
-  readonly enquiryId: string;
-  /** Who it goes to: "Ananya". */
-  readonly callName: string;
-  readonly onSent?: (() => void) | undefined;
+import { AskFamilySheet } from "./ask-family-sheet";
+import { useSendProposal, type ProposalToSend } from "./use-send-proposal";
+
+export interface SendProposalButtonProps
+  extends ProposalToSend, Pick<ButtonProps, "size" | "className"> {
+  /** The wedding the enquiry is on, whose family is then asked to approve it; null for a plain enquiry. */
+  readonly projectId: string | null;
 }
 
 /**
  * Sends a draft to the client: from then on that version can't change. The gold button on the enquiry
- * and on the proposal's own page.
+ * and on the proposal's own page. On a wedding it first asks by when the family should answer.
  *
- *   <SendProposalButton proposal={draft} enquiryId={enquiry.id} callName="Ananya" />
+ *   <SendProposalButton proposal={draft} enquiryId={enquiry.id} projectId={null} callName="Ananya" />
  */
 export function SendProposalButton({
-  proposal,
-  enquiryId,
-  callName,
-  onSent,
+  projectId,
   size = "lg",
   className,
+  ...toSend
 }: SendProposalButtonProps) {
-  const toast = useToast();
-  const fail = useFailureToast();
-  const share = useShareProposal(proposal.id, enquiryId);
-  const version = proposal.versionNumber;
-  const send = (): void =>
-    share.mutate(undefined, {
-      onSuccess: () => {
-        toast.show({ title: `Version ${version} sent to ${callName}`, tone: "success" });
-        onSent?.();
-      },
-      onError: fail("Could not send the proposal"),
-    });
+  const [isAsking, setIsAsking] = useState(false);
+  const { send, isPending } = useSendProposal(toSend);
+  const press = (): void => (projectId ? setIsAsking(true) : send());
   return (
-    <Button size={size} icon="send" loading={share.isPending} onPress={send} className={className}>
-      {`Send version ${version} to ${callName}`}
-    </Button>
+    <>
+      <Button size={size} icon="send" loading={isPending} onPress={press} className={className}>
+        {`Send version ${toSend.proposal.versionNumber} to ${toSend.callName}`}
+      </Button>
+      {projectId ? (
+        <AskFamilySheet {...toSend} open={isAsking} onClose={() => setIsAsking(false)} />
+      ) : null}
+    </>
   );
 }

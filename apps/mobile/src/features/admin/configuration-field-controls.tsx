@@ -60,6 +60,11 @@ function EnumSetField({ field, value, setField }: EnumSetFieldProps) {
           />
         ))}
       </View>
+      {field.help ? (
+        <Text variant="caption" tone="muted">
+          {field.help}
+        </Text>
+      ) : null}
     </Stack>
   );
 }

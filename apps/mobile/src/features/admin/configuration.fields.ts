@@ -220,6 +220,13 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       max: 2,
       help: "Of the two who sign in for a wedding’s family. It counts from the next proposal.",
     },
+    {
+      path: "keyRecordTypes",
+      label: "What must be settled before a wedding gets ready",
+      kind: "enumSet",
+      options: ["hotel_proposal"],
+      help: "Whatever the family was asked about here must have their yes first.",
+    },
   ],
   "consultancy.milestone_amounts_visible": [
     {

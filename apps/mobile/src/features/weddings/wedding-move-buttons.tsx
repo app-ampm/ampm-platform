@@ -12,8 +12,9 @@ export interface WeddingMoveButtonsProps {
 }
 
 /**
- * Start planning and put on hold, for those who may (D-307). Starting is the page's gold button once nothing
- * is left to settle. Resuming has its place on the band that says the wedding is on hold.
+ * Start planning, start the approvals and put on hold, for those who may (D-307, D-318). Starting to plan is
+ * the page's gold button once nothing is left to settle. Resuming and getting ready have their place on the
+ * band that says the wedding is on hold, or that its key approvals are in.
  */
 export function WeddingMoveButtons({ wedding, onMove, size = "md" }: WeddingMoveButtonsProps) {
   const moves = useWeddingPermissions().movesOf(wedding);
@@ -28,6 +29,16 @@ export function WeddingMoveButtons({ wedding, onMove, size = "md" }: WeddingMove
           testID="wedding-start-planning"
         >
           Start planning
+        </Button>
+      ) : null}
+      {moves.includes("start-approvals") ? (
+        <Button
+          variant="secondary"
+          size={size}
+          onPress={() => onMove("start-approvals")}
+          testID="wedding-start-approvals"
+        >
+          Start approvals
         </Button>
       ) : null}
       {moves.includes("hold") ? (

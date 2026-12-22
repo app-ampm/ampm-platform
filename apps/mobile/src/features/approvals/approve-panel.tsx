@@ -1,0 +1,88 @@
+import type { ClientApproval } from "@ampm/core";
+import { Button, Callout, Columns, Row, Skeleton, Stack, Text, type PageLink } from "@ampm/ui";
+
+import { useWindowClass } from "@/navigation/use-window-class";
+
+import { othersTurn, decideNote } from "./approvals.format";
+import { AskForChanges, type AskForChangesProps } from "./ask-for-changes";
+import { SayNo, type SayNoProps } from "./say-no";
+
+/** The gold button: a page that asks once more before a yes, or the yes itself. */
+type YesButton = { readonly label: string } & (
+  PageLink | { readonly onPress: () => void; readonly loading?: boolean }
+);
+
+export interface ApprovePanelProps {
+  readonly recordId: string;
+  /**
+   * What the family was asked about this record, where it is part of a wedding; null for one that is the
+   * client's alone to answer, undefined until that is known.
+   */
+  readonly approval: ClientApproval | null | undefined;
+  /** Whoever is reading, to tell "you" from the others. */
+  readonly readerId: string;
+  readonly yes: YesButton;
+  readonly changes: Pick<
+    AskForChangesProps,
+    "description" | "placeholder" | "isSending" | "onSend"
+  >;
+  readonly no: Pick<SayNoProps, "title" | "isSending" | "onSend">;
+  /** Begins the test ids: `proposal` for `proposal-accept`, `proposal-changes` and `proposal-decline`. */
+  readonly testID: string;
+}
+
+/** Changes and no, side by side: even on a phone, the longer words wider at a desk. */
+function OtherAnswers({ recordId, changes, no, testID }: ApprovePanelProps) {
+  const { isWide } = useWindowClass();
+  const ask = <AskForChanges {...changes} recordId={recordId} testID={testID} />;
+  const decline = <SayNo {...no} recordId={recordId} testID={testID} />;
+  if (!isWide)
+    return (
+      <Row gap={2.5}>
+        {ask}
+        {decline}
+      </Row>
+    );
+  return (
+    <Columns ratios={[1.4, 1]} at="md" gap={2.5}>
+      <Row gap={0}>{ask}</Row>
+      <Row gap={0}>{decline}</Row>
+    </Columns>
+  );
+}
+
+/**
+ * The answer to one version of something AMPM shared (App-Approve, Portal-Approve): yes, the page's gold
+ * action; what should change; or no. On a wedding it says who else can answer and what a yes does, and for
+ * someone whose answer isn't wanted, whose is. It takes its colours from the card or the ground it stands on.
+ *
+ *   <ApprovePanel recordId={proposal.id} approval={approval} readerId={me} yes={{ label: "Accept", … }} … />
+ */
+export function ApprovePanel(props: ApprovePanelProps) {
+  const { approval, readerId, yes, testID } = props;
+  const { isWide } = useWindowClass();
+  if (approval === undefined)
+    return <Skeleton className="h-28 w-full" testID={`${testID}-asking`} />;
+  const turn = approval ? othersTurn(approval, readerId) : null;
+  if (turn) {
+    return (
+      <Callout kind="awaiting-confirmation" title={turn.title} testID={`${testID}-others-turn`}>
+        {turn.message}
+      </Callout>
+    );
+  }
+  const { label, ...press } = yes;
+  return (
+    <Stack gap={isWide ? 3.5 : 2.5}>
+      <Button size={isWide ? "lg" : "md"} fullWidth {...press} testID={`${testID}-accept`}>
+        {label}
+      </Button>
+      <OtherAnswers {...props} />
+      {approval ? (
+        <Text tone="muted" className="text-md" testID={`${testID}-decide-note`}>
+          {decideNote(approval, readerId, new Date())}
+        </Text>
+      ) : null}
+    </Stack>
+  );
+}

@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  approvalCounts,
   clientApproval,
   clientApprovalList,
+  type ApprovalCounts,
   type ApprovalDecisionInput,
   type ClientApproval,
 } from "@ampm/core";
@@ -33,6 +35,16 @@ export function useClientApprovals(query: ApprovalsQuery = {}, options: CursorLi
       api.get(`/approvals${approvalsSearch(query, cursor)}`, clientApprovalList, signal),
     options,
   );
+}
+
+/** How many approvals wait for the family, and how many they have decided. */
+export function useClientApprovalCounts(options: { readonly enabled?: boolean } = {}) {
+  const api = useApiClient();
+  return useQuery<ApprovalCounts>({
+    queryKey: [...CLIENT_APPROVALS_QUERY_KEY, "counts"],
+    queryFn: ({ signal }) => api.get("/approvals/counts", approvalCounts, signal),
+    enabled: options.enabled ?? true,
+  });
 }
 
 /** One approval of the family's wedding. */

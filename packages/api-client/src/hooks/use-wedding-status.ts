@@ -10,11 +10,12 @@ import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 
 /** A staff move of where a wedding stands; a hold carries its reason and what the family is told. */
 export type WeddingMove =
-  { readonly verb: "start-planning" | "resume" } | ({ readonly verb: "hold" } & WeddingHoldInput);
+  | { readonly verb: "start-planning" | "start-approvals" | "get-ready" | "resume" }
+  | ({ readonly verb: "hold" } & WeddingHoldInput);
 
 /**
- * Start planning a wedding, put it on hold or resume it (`POST /projects-admin/weddings/:id/<verb>`,
- * D-307). The answer is the wedding as it now stands. One that someone else moved first is refused, and
+ * Start planning a wedding, take it to the family's approvals and on to getting ready, put it on hold or
+ * resume it (`POST /projects-admin/weddings/:id/<verb>`, D-307, D-318). The answer is the wedding as it now stands. One that someone else moved first is refused, and
  * read again, so the page shows where it is.
  *
  *   const move = useMoveWedding(wedding.id);

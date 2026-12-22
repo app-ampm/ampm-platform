@@ -104,8 +104,20 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "One of your weddings is under way again",
     "Open it to pick up where you left it.",
   ),
+  "wedding.approvals_started.team": push(
+    "One of your weddings is with the client",
+    "Open it to see what they still have to answer.",
+  ),
+  "wedding.getting_ready.team": push(
+    "One of your weddings is getting ready",
+    "Its key approvals are in.",
+  ),
   "approval.requested": push("AMPM needs your answer", "Open it to read it and decide."),
   "approval.reminder": push("AMPM is waiting for your answer", "Open it to read it and decide."),
+  "approval.asked_again": push(
+    "AMPM is waiting for your family’s answer",
+    "Open it to see what is waiting.",
+  ),
   "approval.recorded": push("AMPM wrote down your answer", "Open it to check it is right."),
   "approval.settled": push("Your family has answered", "Open it to see what was decided."),
   "approval.sent": push("A family was asked for their answer", "You’ll hear when they give it."),

@@ -5,7 +5,8 @@ import { setAccessToken } from "@/lib/session";
 import type * as RouterStub from "./portal.test-router";
 
 import { setToday } from "../../test/clock";
-import { fireEvent, screen } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { APPROVAL, approvalsApi, KABIR, LATER } from "../approvals/approvals.fixtures";
 import { ENQUIRY, HOTEL } from "../consultancy/consultancy.fixtures";
 import { notice } from "../notifications/notifications.fixtures";
 import {
@@ -188,6 +189,40 @@ describe("the home while their wedding is on hold (D-307)", () => {
     await show(ME_SUBSCRIBER, [OWN_WEDDING], WAITING);
     expect(await screen.findByText(/Needs your answer/)).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-stop")).toBeNull();
+  });
+
+  it("asks for what needs the reader's yes, by the day AMPM named, and opens it (D-318)", async () => {
+    const api = portalApi(onWedding(ME_SUBSCRIBER), {
+      "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
+      ...wedding(OWN_WEDDING),
+      ...WAITING,
+    });
+    await renderPortal(approvalsApi([APPROVAL, LATER], api));
+    const step = within(await screen.findByTestId("next-step"));
+    expect(step.getByText(/Needs your answer by 29.Dec/)).toBeOnTheScreen();
+    expect(step.getByText(/One more waits after it\./)).toBeOnTheScreen();
+    await fireEvent.press(step.getByRole("link", { name: /Look and decide/ }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/proposals/[id]",
+      params: { id: APPROVAL.recordId },
+    });
+  });
+
+  it("asks one who has said yes for nothing", async () => {
+    const theirs = {
+      ...APPROVAL,
+      opens: { entityType: "hotel_enquiry", entityId: ENQUIRY.id },
+      approvers: [KABIR],
+      canDecide: false,
+    };
+    const api = portalApi(onWedding(ME_SUBSCRIBER), {
+      "GET /projects/weddings": data({ items: [OWN_WEDDING] }),
+      ...wedding(OWN_WEDDING),
+      ...WAITING,
+    });
+    await renderPortal(approvalsApi([theirs], api));
+    expect(await screen.findByTestId("wedding-home")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByTestId("next-step")).toBeNull());
   });
 
   it("names the one of two that is held", async () => {

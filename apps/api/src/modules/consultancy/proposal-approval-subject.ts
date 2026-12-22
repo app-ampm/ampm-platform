@@ -2,12 +2,13 @@ import { Injectable, type OnModuleInit } from "@nestjs/common";
 import { errors, type ApprovalDecision, type HotelProposalDecision } from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
-import type { NoticeSubject } from "../admin/notification/notice-sender.js";
 import {
   ApprovalRegistry,
   type ApprovalOutcome,
+  type ApprovalRecord,
   type ApprovalSubject,
 } from "../approvals/approval-registry.js";
+import { MediaService } from "../media/media.service.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { ProposalApprovalsRepository } from "./proposal-approvals.repository.js";
@@ -43,19 +44,28 @@ export class ProposalApprovalSubject implements ApprovalSubject, OnModuleInit {
     private readonly enquiries: EnquiriesRepository,
     private readonly decisions: ProposalDecisions,
     private readonly notices: EnquiryNotices,
+    private readonly media: MediaService,
   ) {}
 
   onModuleInit(): void {
     this.registry.register(this);
   }
 
-  titles(recordIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
-    return this.links.hotelNames(recordIds);
-  }
-
-  async staffSubject(recordId: string): Promise<NoticeSubject> {
-    const { enquiryId } = await this.require(recordId);
-    return { entityType: "hotel_enquiry", entityId: enquiryId };
+  async describe(recordIds: readonly string[]): Promise<ReadonlyMap<string, ApprovalRecord>> {
+    const proposals = await this.links.named(recordIds);
+    const hotelIds = proposals.map(({ hotelId }) => hotelId);
+    const covers = await this.media.clientCovers("hotel", hotelIds, "client");
+    return new Map(
+      proposals.map(({ id, enquiryId, hotelId, hotelName, placeName }) => [
+        id,
+        {
+          title: hotelName,
+          hotel: { id: hotelId, place: placeName },
+          pictureUrl: covers.get(hotelId) ?? null,
+          opens: { entityType: "hotel_enquiry", entityId: enquiryId },
+        },
+      ]),
+    );
   }
 
   async lastDay(recordId: string): Promise<Date | null> {

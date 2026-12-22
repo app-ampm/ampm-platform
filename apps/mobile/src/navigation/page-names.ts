@@ -1,9 +1,10 @@
-import { CHAT_AREA, CLIENT_AREAS } from "./client-areas";
+import { APPROVALS_AREA, CHAT_AREA, CLIENT_AREAS } from "./client-areas";
 import { STAFF_AREAS } from "./staff-areas";
 
 /** The pages a menu lists, by the menu's own words, so the tab and the menu never disagree. */
 const LISTED = [
   ...CLIENT_AREAS,
+  APPROVALS_AREA,
   CHAT_AREA,
   ...STAFF_AREAS,
   ...STAFF_AREAS.flatMap(({ pages = [] }) => pages),
@@ -42,6 +43,7 @@ const UNLISTED = {
   "/leads/[id]": "Lead",
   "/leads/accounts/[accountId]": "Client account",
   "/leads/subscriptions/[subscriptionId]": "Client’s plan",
+  "/portal/approvals/decided": "What you decided",
   "/portal/chat/[id]": "Chat",
   "/portal/chat/new": "Ask AMPM",
   "/portal/plan": "Your plan",
@@ -55,6 +57,7 @@ const UNLISTED = {
   "/reset-password": "Choose a new password",
   "/sign-in": "Sign in",
   "/weddings/[projectId]": "Wedding",
+  "/weddings/[projectId]/approvals": "Approvals of the wedding",
   "/weddings/[projectId]/edit": "Edit wedding",
   "/weddings/[projectId]/functions": "Functions of the wedding",
   "/weddings/[projectId]/functions/[functionId]": "Function",

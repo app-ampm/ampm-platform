@@ -161,7 +161,8 @@ export function weddingsApi(
     sent,
     fetch: (input, init) => {
       const { pathname, searchParams } = new URL(String(input));
-      const body: unknown = init?.body ? JSON.parse(String(init.body)) : undefined;
+      const given = init?.body;
+      const body: unknown = typeof given === "string" ? JSON.parse(given) : given;
       sent.push({ method: init?.method ?? "GET", path: pathname, query: searchParams, body });
       return answer(input, init);
     },

@@ -133,6 +133,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     eventTypes: [
       "approval.requested",
       "approval.reminder",
+      "approval.asked_again",
       "approval.recorded",
       "approval.settled",
       "wedding.family_joined",
@@ -172,6 +173,8 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "wedding.planning_started.team",
       "wedding.on_hold.team",
       "wedding.resumed.team",
+      "wedding.approvals_started.team",
+      "wedding.getting_ready.team",
       "approval.sent",
     ],
     channels: STAFF_PUSHED_CHANNELS,

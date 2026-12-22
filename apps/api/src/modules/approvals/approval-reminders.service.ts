@@ -9,16 +9,33 @@ import { JobQueue } from "../../jobs/job-queue.js";
 import { defineJob } from "../../jobs/job.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { ApprovalNotices } from "./approval-notices.js";
-import { ApprovalsRepository } from "./approvals.repository.js";
+import { ApprovalsRepository, type ApprovalRow } from "./approvals.repository.js";
 
 /** The family's reminder of an answer AMPM is waiting for (D-317), recorded on a `job_runs` row. */
 export const approvalRemindersJob = defineJob("approvals.reminders", z.object({}));
 /** Daily at 03:30 UTC, 09:00 in India. */
 export const APPROVAL_REMINDERS_CRON = "30 3 * * *";
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface Outcome {
   readonly sent: number;
   readonly failed: number;
+}
+
+/**
+ * Whether the reminder due before an approval's day has gone. One that AMPM sent earlier than that, by hand,
+ * doesn't stand in for it.
+ *
+ * @example
+ * hasReminded({ remindedAt: tenDaysBefore, answerBy }, 2); // false
+ */
+export function hasReminded(
+  { remindedAt, answerBy }: Pick<ApprovalRow, "remindedAt" | "answerBy">,
+  daysBefore: number,
+): boolean {
+  if (remindedAt === null) return false;
+  const from = new Date(answerBy.getTime() - daysBefore * DAY_MS);
+  return indiaDate(remindedAt) >= from;
 }
 
 /**
@@ -76,9 +93,9 @@ export class ApprovalReminders implements OnModuleInit {
     let sent = 0;
     let failed = 0;
     for (const approval of due) {
-      if (indiaDay(approval.requestedAt) === indiaDay(now)) continue;
+      if (indiaDay(approval.requestedAt) === indiaDay(now) || hasReminded(approval, days)) continue;
       try {
-        if (!(await this.approvals.claimReminder(approval.id, now))) continue;
+        if (!(await this.approvals.claimReminder(approval, now))) continue;
         await this.notices.reminded(approval);
         sent += 1;
       } catch (error) {

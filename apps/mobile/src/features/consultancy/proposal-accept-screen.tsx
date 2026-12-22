@@ -32,6 +32,7 @@ import { ProposalAcceptFrame } from "./proposal-accept-frame";
 import { acceptRows, depositDue, taxNote } from "./proposal-page.format";
 import { isExpiredForDecision } from "./proposal.format";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { useProposalAnswering } from "./use-proposal-answering";
 import { useProposalDecision } from "./use-proposal-decision";
 
 interface AcceptProps {
@@ -57,9 +58,14 @@ function useAccept(proposal: HotelProposalClientView) {
   const moveOn = useMoveOn();
   const toast = useToast();
   const { pending, decide } = useProposalDecision(proposal);
+  const { stillNeeded } = useProposalAnswering(proposal);
   const accept = (): void =>
-    decide({ decision: "accepted" }, () => {
-      toast.show({ title: "You said yes. We’re booking it.", tone: "success" });
+    decide({ decision: "accepted" }, ({ status }) => {
+      const next =
+        status === "accepted"
+          ? "We’re booking it"
+          : `We’re waiting for ${stillNeeded ?? "the others"}`;
+      toast.show({ title: `You said yes. ${next}.`, tone: "success" });
       const enquiry = {
         pathname: "/portal/requests/[id]",
         params: { id: proposal.enquiryId },
@@ -107,7 +113,7 @@ function AcceptButtons({ proposal }: AcceptProps) {
 
 const NOT_WAITING = "This proposal isn’t waiting for an answer";
 
-/** Answered, replaced, past its day, or on a wedding on hold: no yes can be said, so the page says why. */
+/** Answered, replaced, past its day, on hold, or somebody else's to answer: no yes can be said, so it says why. */
 function NothingToAccept({ proposal, stop }: AcceptProps & { readonly stop: WeddingStop | null }) {
   const back = useBackTo(proposalHref(proposal.id));
   return (
@@ -126,14 +132,18 @@ function NothingToAccept({ proposal, stop }: AcceptProps & { readonly stop: Wedd
   );
 }
 
+const AcceptLoading = () => <Skeleton className="h-64 w-full" testID="accept-loading" />;
+
 function AcceptQuestion({ proposal }: AcceptProps) {
   const enquiry = useHotelEnquiry(proposal.enquiryId);
   const milestones = useBookingMilestones(proposal.enquiryId);
   const { name } = useEnquiryHotel(proposal.hotelId);
-  const stop = useWeddingStops()(enquiry.data?.projectId);
+  const { approval, turn, stillNeeded } = useProposalAnswering(proposal);
+  const stop = useWeddingStops()(enquiry.data?.projectId) ?? turn;
   const now = new Date();
   if (stop || proposal.status !== "shared" || isExpiredForDecision(proposal, now))
     return <NothingToAccept proposal={proposal} stop={stop} />;
+  if (approval === undefined) return <AcceptLoading />;
   const deposit = depositDue(milestones.data?.items ?? []);
   return (
     <>
@@ -143,7 +153,9 @@ function AcceptQuestion({ proposal }: AcceptProps) {
       <Text weight="semibold" tone="muted" className="md:text-lg">
         {termsLine(proposal, enquiry.data)}
       </Text>
-      <FactList items={acceptRows(enquiry.data?.roomsRequired ?? null, deposit, now)} />
+      <FactList
+        items={acceptRows(enquiry.data?.roomsRequired ?? null, deposit, now, stillNeeded)}
+      />
       <AcceptButtons proposal={proposal} />
     </>
   );
@@ -171,11 +183,7 @@ export function ProposalAcceptScreen({ proposalId }: { readonly proposalId: stri
     );
   return (
     <ProposalAcceptFrame hotelId={proposal.data?.hotelId ?? ""} onBack={back}>
-      {proposal.data ? (
-        <AcceptQuestion proposal={proposal.data} />
-      ) : (
-        <Skeleton className="h-64 w-full" testID="accept-loading" />
-      )}
+      {proposal.data ? <AcceptQuestion proposal={proposal.data} /> : <AcceptLoading />}
     </ProposalAcceptFrame>
   );
 }

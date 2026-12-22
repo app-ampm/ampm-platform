@@ -20,6 +20,14 @@ describe("openMoves (permission-matrix §7)", () => {
     expect(openMoves(staff("SA"), at("live"))).toEqual(["hold"]);
   });
 
+  it("leaves moving on through the approvals to the wedding's own Project Manager (D-318)", () => {
+    expect(openMoves(staff("PM"), at("planning"))).toEqual(["start-approvals", "hold"]);
+    expect(openMoves(staff("PM"), at("approvals"))).toEqual(["get-ready", "hold"]);
+    expect(openMoves(staff("PM", []), at("approvals"))).toEqual([]);
+    expect(openMoves(staff("SA"), at("approvals"))).toEqual(["hold"]);
+    expect(openMoves(staff("PM"), at("pre_production"))).toEqual(["hold"]);
+  });
+
   it("only resumes one that is on hold, and leaves a finished one alone", () => {
     expect(openMoves(staff("PM"), held)).toEqual(["resume"]);
     expect(openMoves(staff("SA"), at("closed"))).toEqual([]);
@@ -45,6 +53,8 @@ describe("moveWords", () => {
     expect(moveWords("start-planning", at("setup")).description).toBe(
       "The team is told that planning has started.",
     );
+    expect(moveWords("start-approvals", at("planning")).confirm).toBe("Start approvals");
+    expect(moveWords("get-ready", at("approvals")).done).toBe("The wedding is getting ready");
     expect(moveWords("resume", held).description).toContain("It goes back to “With the client”");
   });
 });

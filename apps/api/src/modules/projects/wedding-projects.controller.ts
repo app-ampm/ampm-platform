@@ -145,6 +145,32 @@ export class WeddingProjectsController {
     return this.status.startPlanning(principal, access, params.projectId);
   }
 
+  /** The plans go to the family for their yes (matrix §7, D-318). */
+  @Post(":projectId/start-approvals")
+  @HttpCode(200)
+  @RequirePermission("projects.wedding_projects.update", { projectParam: "projectId" })
+  @SelfAudited()
+  startApprovals(
+    @ZodParams(projectParam) params: { projectId: string },
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectStaffView> {
+    return this.status.startApprovals(principal, access, params.projectId);
+  }
+
+  /** The key approvals are in, so the wedding gets ready (matrix §7, D-318). */
+  @Post(":projectId/get-ready")
+  @HttpCode(200)
+  @RequirePermission("projects.wedding_projects.update", { projectParam: "projectId" })
+  @SelfAudited()
+  getReady(
+    @ZodParams(projectParam) params: { projectId: string },
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<WeddingProjectStaffView> {
+    return this.status.getReady(principal, access, params.projectId);
+  }
+
   /** Pauses the wedding with a reason; its family can read it but change nothing until it resumes. */
   @Post(":projectId/hold")
   @HttpCode(200)

@@ -1082,7 +1082,7 @@ TABLES["approvals"] = T(
     required=["project_id", "record_type", "record_id", "version_number", "requested_by_user_id", "answer_by", "required_decisions", "status"],
     assumptions="A-5 (Q5), AM-7, SPEC §12 version lock",
     answer_by=F(editor="Requester; PM (a); SA", validation="today or later; for a hotel proposal, not after its valid_until", automation="Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes"),
-    reminded_at=F(editor=SYS, automation="Set by the reminder job; cleared when answer_by moves"),
+    reminded_at=F(editor=SYS, automation="Set by the reminder job, or when the team reminds them (at most once a day, D-318); cleared when answer_by moves"),
     version_number=F(validation="integer; must equal the record's version at submission", automation="Locks that exact version"),
     required_decisions=F(validation="integer, 1 or more; default 1; configurable per record_type", automation="Approval completes when approved decisions reach it"),
     status=F(automation="approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified"),

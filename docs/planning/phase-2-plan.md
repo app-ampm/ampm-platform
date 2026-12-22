@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 22 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1, and 2a (D-317) and 2b (D-318) of Module 2; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -94,7 +94,7 @@ Tables: `approvals`, `approval_decisions`, `tasks`, `task_dependencies`, `client
 | Slice | Delivers | Proves |
 |---|---|---|
 | **2a Approvals (API)**, built 23 December | Ask for a decision on one exact version. Approve, ask for changes, or reject. A new version cancels the old approval. How many approvals each type needs is a setting. Staff may record a decision given on a call. The wedding's hotel proposals are the first type to use it. | AC-06.6, 09.3, 09.4, 29.1 |
-| **2b Approval screens** | The client's Approvals tab opens (CP-35, soonest answer first) with the shared approve panel and version timeline. TW-43 tracker with reminders. A wedding moves to pre-production once its key approvals are in. | CP-35, TW-43 |
+| **2b Approval screens**, built 23 December | The client's Approvals tab opens (CP-35, soonest answer first) with the shared approve panel and version timeline. TW-43 tracker with reminders. A wedding moves to pre-production once its key approvals are in. | CP-35, TW-43 |
 | **2c Tasks** | TW-70 board and list, TW-71 task. "Yours today" on the team home. Fix 8. The Tasks menu opens these instead of the field-notes trial. | Matrix §7, tasks |
 | **2d Client requests** | CP-36 and CP-37: ask a question, ask for a change, get help. Fix 9. | Flow 6 |
 | **2e Request queue** | TW-42 for the team. A chat message becomes a tracked request. Chat itself can never approve anything. | AC-37.2, 37.3 |
@@ -206,6 +206,9 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 2a | The boards show "answer by" dates; there is no field | Built: seven days unless AMPM chooses another, one reminder two days before, both settings. Nothing closes when the day passes. |
 | 2a | Which hotel proposals need an approval | Built: those on a wedding. A client with no wedding yet answers as they do today. |
 | 2a | A family where nobody may approve yet | Built: the proposal is not sent, and AMPM is told to give someone that right first. |
+| 2b | "Its key approvals are in" needs a list of which approvals are key | Built: a setting in Rules, hotel proposals to begin with. A kind the family was never asked about holds nothing back. |
+| 2b | Who moves a wedding to its approvals, and on to getting ready | Built: its own Project Manager alone, as the matrix says. The Super Admin sees that it may move and leaves it to them. |
+| 2b | How often the team may remind a family | Built: once a day about everything that waits, never on the day they were asked. |
 | 3a | Amounts carry their own currency | One currency per wedding. |
 | 3d | AMPM does not issue GST invoices from the platform (Q16) | The platform records an invoice and holds its PDF; it never makes one. |
 | 3e | The board has an "I've paid" button | It tells Finance. Only Finance records the payment. |

@@ -1,25 +1,32 @@
 import { useState } from "react";
 
+import { PROPOSAL_COMMENT_MAX } from "@ampm/core";
 import { Button, ConfirmSheet, Input } from "@ampm/ui";
 
 import { useKeptFlag, useKeptText } from "@/lib/kept-state";
 
-import { COMMENT_MAX_LENGTH } from "./proposal.format";
-import type { ProposalDecisions } from "./use-proposal-decision";
-
-export interface AskForChangesProps extends ProposalDecisions {
-  readonly proposalId: string;
+export interface AskForChangesProps {
+  readonly recordId: string;
+  /** What happens then, and who else sees it. */
+  readonly description: string;
+  /** An example of what could change. */
+  readonly placeholder: string;
+  readonly isSending: boolean;
+  /** Sends what they wrote; `onDone` once AMPM has it. */
+  readonly onSend: (changes: string, onDone: () => void) => void;
+  /** Begins the test ids: `proposal` for `proposal-changes`. */
+  readonly testID: string;
 }
 
 /** What should change, kept while the page turns and when the answer does not reach AMPM. */
-function useChanges({ proposalId, decide }: AskForChangesProps) {
-  const [isAsking, setIsAsking] = useKeptFlag(`changes-${proposalId}`);
-  const [note, setNote] = useKeptText(`changes-${proposalId}`);
+function useChanges({ recordId, onSend }: AskForChangesProps) {
+  const [isAsking, setIsAsking] = useKeptFlag(`changes-${recordId}`);
+  const [note, setNote] = useKeptText(`changes-${recordId}`);
   const [isMissing, setIsMissing] = useState(false);
   const send = (): void => {
     const changes = note.trim();
     if (changes === "") return setIsMissing(true);
-    decide({ decision: "revision_requested", note: changes }, () => {
+    onSend(changes, () => {
       setIsAsking(false);
       setNote("");
     });
@@ -39,14 +46,14 @@ function useChanges({ proposalId, decide }: AskForChangesProps) {
 }
 
 /**
- * "Ask for changes" on a shared proposal: it asks what should change first, and the client's words go to
- * AMPM with the answer, as the first of the proposal's comments.
+ * "Ask for changes" on something AMPM shared: it asks what should change first (App-Changes), and the
+ * client's words go to AMPM with the answer, as the first of its comments.
  *
- *   <AskForChanges proposalId={proposal.id} {...decisions} />
+ *   <AskForChanges recordId={proposal.id} description="We take it up with the hotel…" … testID="proposal" />
  */
 export function AskForChanges(props: AskForChangesProps) {
+  const { description, placeholder, isSending, testID } = props;
   const changes = useChanges(props);
-  const isSending = props.pending === "revision_requested";
   return (
     <>
       <Button
@@ -55,7 +62,7 @@ export function AskForChanges(props: AskForChangesProps) {
         loading={isSending}
         onPress={changes.open}
         className="flex-1"
-        testID="proposal-changes"
+        testID={`${testID}-changes`}
       >
         Ask for changes
       </Button>
@@ -63,22 +70,22 @@ export function AskForChanges(props: AskForChangesProps) {
         open={changes.isAsking}
         onClose={changes.close}
         title="What should change?"
-        description="We take it up with the hotel and send you a new version."
+        description={description}
         confirmLabel="Ask for changes"
         loading={isSending}
         onConfirm={changes.send}
-        testID="proposal-changes-sheet"
+        testID={`${testID}-changes-sheet`}
       >
         <Input
           label="What you’d like changed"
-          placeholder="e.g. Ten rooms fewer, and dinner on the terrace"
+          placeholder={placeholder}
           value={changes.note}
           onChangeText={changes.write}
           errorText={changes.isMissing ? "Tell us what you’d like changed." : undefined}
           multiline
           required
-          maxLength={COMMENT_MAX_LENGTH}
-          testID="proposal-changes-note"
+          maxLength={PROPOSAL_COMMENT_MAX}
+          testID={`${testID}-changes-note`}
         />
       </ConfirmSheet>
     </>
