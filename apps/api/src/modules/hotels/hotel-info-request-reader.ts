@@ -14,7 +14,12 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ConfigService } from "../admin/config/config.service.js";
 import { readsFullInfoRequests } from "./hotel-audience.js";
-import { extensionLimit, firstExpiryOf, reopenedExpiry } from "./hotel-info-request-expiry.js";
+import {
+  extensionLimit,
+  firstExpiryOf,
+  handedBackExpiry,
+  type HandBackMove,
+} from "./hotel-info-request-expiry.js";
 import type { SectionsActivity } from "./hotel-info-request-sections-activity.js";
 import {
   HotelInfoRequestsRepository,
@@ -102,17 +107,18 @@ export class HotelInfoRequestReader {
   }
 
   /**
-   * The expiry a merged request takes when it is reopened, so the link the hotel has works again (D-279);
-   * null when it has long enough left, 409 when no extension reaches past now.
+   * The expiry a request takes when its form is handed back to the hotel, so the link the hotel has works
+   * (D-279, D-280); null when it has long enough left, 409 when no extension reaches past now.
    */
-  async reopenedExpiry(
+  async handedBackExpiry(
+    move: HandBackMove,
     row: Pick<RequestRow, "id" | "expiresAt">,
     now: Date,
     tx: Prisma.TransactionClient,
   ): Promise<Date | null> {
     const { maxExtensionDays, linkValidityDays } = await this.config.get("hotel_form.policy");
     const limit = await this.extensionLimitOf(row, maxExtensionDays, tx);
-    return reopenedExpiry({ current: row.expiresAt, limit, linkValidityDays, now });
+    return handedBackExpiry({ move, current: row.expiresAt, limit, linkValidityDays, now });
   }
 
   /** `maxExtensionDays` past the request's first expiry. */

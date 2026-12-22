@@ -4,6 +4,7 @@ import { useReopenHotelInfoRequest } from "@ampm/api-client";
 import type { HotelInfoRequestFullView } from "@ampm/core";
 import { ConfirmSheet, Input, useToast } from "@ampm/ui";
 
+import { HAND_BACK, tellsTheHotel } from "./hand-back-copy";
 import { reopenNoteError } from "./info-request.form";
 import { refusalOf } from "./info-request.refusal";
 import { useResetOnOpen } from "./use-reset-on-open";
@@ -46,14 +47,9 @@ function useReopen(open: boolean, request: ReopenedRequest, onClose: () => void)
   return { note, change, error, confirm, pending: reopen.isPending };
 }
 
-const OPENS =
-  "The hotel can change its answers and send it back, with the link it already has. Our own details stay as they are until then.";
-
 /** What opening the form again does, and who tells the hotel. */
 const descriptionOf = (request: ReopenedRequest): string =>
-  request.recipientEmail === null
-    ? `${OPENS} We have no email address for the hotel here, so tell them yourself.`
-    : `${OPENS} We email them to say so.`;
+  `${HAND_BACK} Our own details stay as they are until then. ${tellsTheHotel(request)}`;
 
 export interface ReopenRequestConfirmProps {
   readonly open: boolean;

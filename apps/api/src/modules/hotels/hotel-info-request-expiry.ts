@@ -35,36 +35,45 @@ export function extensionLimit(firstExpiry: Date, maxExtensionDays: number): Dat
   return addDays(firstExpiry, maxExtensionDays);
 }
 
-/** What a reopened form's link is weighed by: its expiry, the latest it may have, and a link's usual days. */
-export interface ReopenWindow {
+/** The two moves that hand a form back to the hotel to change. */
+export type HandBackMove = "requestChanges" | "reopen";
+
+/** What the link of a form handed back is weighed by: its expiry, the latest it may have, its usual days. */
+export interface HandBackWindow {
+  readonly move: HandBackMove;
   readonly current: Date;
   readonly limit: Date;
   readonly linkValidityDays: number;
   readonly now: Date;
 }
 
-/** Why a form can't be opened again once its link is past every extension. */
-export const LINK_ENDED_FOR_GOOD =
-  "This form's link ended too long ago to open it again. Send the hotel a new form instead.";
+/**
+ * Why a form can't be handed back once its link is past every extension, and what to do instead. A form
+ * still being read is live, and a hotel has one live form at a time, so that one is finished first.
+ */
+export const LINK_ENDED_FOR_GOOD: Readonly<Record<HandBackMove, string>> = {
+  requestChanges:
+    "This form's link ended too long ago to ask for changes. Add its answers to our hotels or turn it down, then send the hotel a new form.",
+  reopen:
+    "This form's link ended too long ago to open it again. Send the hotel a new form instead.",
+};
 
 /**
- * The expiry a reopened request takes, so the hotel can use the link it already has (D-279): a link's
- * usual days from now, never past the limit nor earlier than it had; null when it keeps its own. 409 when
- * even the limit has passed, since the hotel would be asked for changes on a link that is dead.
+ * The expiry a request takes when its form is handed back, so the hotel can use the link it already has
+ * (D-279 for a reopened form, D-280 for one sent back for changes): a link's usual days from now, never
+ * past the limit nor earlier than it had; null when it keeps its own. 409 when even the limit has passed,
+ * since the hotel would be asked for changes on a link that is dead.
  *
  * @example
- * reopenedExpiry({ current, limit, linkValidityDays: 30, now }); // now + 30 days
+ * handedBackExpiry({ move: "reopen", current, limit, linkValidityDays: 30, now }); // now + 30 days
  */
-export function reopenedExpiry(window: ReopenWindow): Date | null {
-  const { current, limit, linkValidityDays, now } = window;
+export function handedBackExpiry(window: HandBackWindow): Date | null {
+  const { move, current, limit, linkValidityDays, now } = window;
   const usual = addDays(now, linkValidityDays);
   const next = usual < limit ? usual : limit;
-  if (next <= current) return current > now ? null : refuseEndedLink();
-  return next > now ? next : refuseEndedLink();
-}
-
-function refuseEndedLink(): never {
-  throw errors.conflict(LINK_ENDED_FOR_GOOD);
+  if (current > now && next <= current) return null;
+  if (next <= now) throw errors.conflict(LINK_ENDED_FOR_GOOD[move]);
+  return next;
 }
 
 /** What an update asks of the expiry. */

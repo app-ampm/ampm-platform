@@ -156,12 +156,7 @@ export function ReviewActions({ request }: ReviewActionsProps) {
   return (
     <>
       <MoveButtons allowed={allowed} request={request} onOpen={setSheet} />
-      <RequestChangesSheet
-        open={sheet === "requestChanges"}
-        requestId={request.id}
-        reference={request.reference}
-        onClose={close}
-      />
+      <RequestChangesSheet open={sheet === "requestChanges"} request={request} onClose={close} />
       <RejectRequestConfirm
         open={sheet === "reject"}
         requestId={request.id}

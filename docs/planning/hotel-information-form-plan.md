@@ -693,7 +693,7 @@ The service checks every catalogue permission key it writes, because custom role
 
 **Other actions**
 
-- **Request changes:** a note is required. The draft unlocks. The hotel is emailed at the address AMPM entered that changes were requested; the note itself is shown only in the form.
+- **Request changes:** a note is required. The draft unlocks. The hotel is emailed at the address AMPM entered that changes were requested; the note itself is shown only in the form. The link the hotel has works again, as for Reopen: its usual days from now, never past the longest extension. A link past even that answers 409; the submission is then merged or rejected before a new form is sent, as a hotel has one live form at a time (D-280).
 - **Reject:** the reason is internal. HF-08 shows a neutral "AMPM has closed this request" until the link would have expired, and no email is sent (D-279).
 - **Reopen** a merged request: answers 409 if another request for the hotel is live. A note is optional and shown only in the form. The hotel is emailed as for Request changes, and staff are told to tell it themselves when AMPM holds no address. The link the hotel has works again: it gets its usual days from now, never past the longest extension, and a link past even that answers 409 (send a new form instead) (D-279).
 - **Release** a claim.

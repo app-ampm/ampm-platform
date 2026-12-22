@@ -93,7 +93,10 @@ export class HotelInfoRequestReviewService {
     });
   }
 
-  /** `POST …/:id/request-changes`: submitted | in_review → changes_requested, which unlocks the draft. */
+  /**
+   * `POST …/:id/request-changes`: submitted | in_review → changes_requested, which unlocks the draft. The
+   * hotel is emailed, so the link it has must open the form: it gets its usual days from now (D-280).
+   */
   requestChanges(
     id: string,
     body: HotelInfoRequestChangesRequest,
@@ -105,6 +108,7 @@ export class HotelInfoRequestReviewService {
       eventType: "changes_requested",
       refuse: (status) => `A ${status} request cannot be sent back for changes`,
       columns: (at) => ({ changesRequestedAt: at, changesRequestedNote: body.note }),
+      prepare: (row, at, tx) => this.reader.handedBackExpiry("requestChanges", row, at, tx),
       afterCommit: (row) => this.notifyChangesRequested(row),
     });
   }
@@ -146,7 +150,7 @@ export class HotelInfoRequestReviewService {
       }),
       prepare: async (row, at, tx) => {
         await this.oneLiveRequest(row, tx);
-        return this.reader.reopenedExpiry(row, at, tx);
+        return this.reader.handedBackExpiry("reopen", row, at, tx);
       },
       afterCommit: (row) => this.notifyChangesRequested(row),
     });

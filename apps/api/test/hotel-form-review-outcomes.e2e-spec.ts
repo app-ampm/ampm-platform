@@ -19,11 +19,13 @@ import { newSuiteHotel, requestCalls, secretOf } from "./hotel-info-requests-sui
 const REASON = "E2E synthetic reason staff keep to themselves";
 const NOTE = "E2E: please add the new banquet hall.";
 const DAY = 24 * 60 * 60 * 1000;
+/** Past the link's 30 days and every extension the policy allows (60 days more). */
+const LONG_AGO = 100 * DAY;
 
 /*
  * What the hotel and staff see after the review decides (e2e, D-279): a form AMPM turned down says it is
  * closed, never why; one opened again after a merge emails the hotel, shows the note in the form and gives
- * an ended link its time back; and a person who asked for removal is named as such to staff until their
+ * an ended link its time back, as asking for changes does (D-280); and a person who asked for removal is named as such to staff until their
  * details are cleared. Synthetic data only.
  */
 describe("After the review of a hotel's form (e2e, D-279)", () => {
@@ -75,6 +77,41 @@ describe("After the review of a hotel's form (e2e, D-279)", () => {
     expect((await open.open(link.secret).expect(200)).body.data.state).toBe("not_active");
   });
 
+  /** Lets a request's link end, `ago` milliseconds before now. */
+  async function endLink(id: string, ago: number): Promise<void> {
+    await suite.prisma.hotelInfoRequest.update({
+      where: { id },
+      data: { expiresAt: new Date(Date.now() - ago) },
+    });
+  }
+
+  it("asks for changes on a form whose link has ended: the hotel's link works again (D-280)", async () => {
+    const link = await testLink(suite);
+    await submit(link.secret);
+    await endLink(link.id, DAY);
+    expect((await open.open(link.secret).expect(200)).body.data.state).toBe("not_active");
+
+    const asked = await review.requestChanges("ht", link.id, NOTE).expect(200);
+    expect(new Date(asked.body.data.expiresAt).getTime()).toBeGreaterThan(Date.now() + 29 * DAY);
+    expect((await open.open(link.secret).expect(200)).body.data.state).toBe("ready");
+    const { sessionToken } = await signIn(suite, link.secret, freshMobile());
+    const draft = (await form.draft(sessionToken).expect(200)).body.data;
+    expect(draft.request).toMatchObject({
+      status: "changes_requested",
+      changesRequestedNote: NOTE,
+    });
+  });
+
+  it("refuses to ask for changes on a link past every extension, and leaves the form as it was", async () => {
+    const link = await testLink(suite);
+    await submit(link.secret);
+    await endLink(link.id, LONG_AGO);
+    const refused = await review.requestChanges("ht", link.id, NOTE).expect(409);
+    expect(refused.body.error.message).toContain("send the hotel a new form");
+    const row = await suite.prisma.hotelInfoRequest.findUniqueOrThrow({ where: { id: link.id } });
+    expect(row).toMatchObject({ status: "submitted", changesRequestedNote: null });
+  });
+
   /** A draft hotel's form, merged. */
   async function merged(suffix: string): Promise<{ id: string; secret: string }> {
     const hotelId = await newSuiteHotel(suite, suffix, { status: "draft" });
@@ -93,10 +130,7 @@ describe("After the review of a hotel's form (e2e, D-279)", () => {
 
   it("opens a merged form again: the note in the form, an email without it, and a link that works", async () => {
     const { id, secret } = await merged("reopened");
-    await suite.prisma.hotelInfoRequest.update({
-      where: { id },
-      data: { expiresAt: new Date(Date.now() - DAY) },
-    });
+    await endLink(id, DAY);
     const reopened = await review.reopen("ht", id, { note: NOTE }).expect(200);
     expect(new Date(reopened.body.data.expiresAt).getTime()).toBeGreaterThan(Date.now());
 
