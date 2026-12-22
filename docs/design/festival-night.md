@@ -269,6 +269,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **The hotel pages** (Search, Places, Saved) are tabs over each other at every width, so what a client kept is always a press away. The side by side lies under Saved.
 - **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
+- **The browser's tab names the page**, its name first ("Enquiries, AMPM"), in the menu's own words where the menu lists it (`apps/mobile/src/navigation/page-names.ts`; a test fails for a new page without one). A record's page says what it is and never whose.
 - **What opens a page is a link.** In a browser every area of the menu, tab, card, row and button that opens a page has its address, so it opens in a new tab and can be copied. A plain press stays in the app. What does something else, or opens a pop-up, is a button.
 - **The browser's Back undoes one press,** the menu's included. A page that opens over another has an arrow to the page it came from; opened by its address, from an email or a bookmark, the arrow goes to the page it belongs to (`useBackTo`, never `router.back()` alone).
 - **One press never loses what was typed.** Whatever would lose it asks "Leave without saving?" first: a `Sheet` does so by itself, a form with a page of its own through `useUnsavedPage` and `UnsavedSheet`. In a browser the menu lays the next page over the form, and Back finds it as it was.

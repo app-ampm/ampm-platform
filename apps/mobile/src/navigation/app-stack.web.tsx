@@ -7,6 +7,7 @@ import { KeptScreen } from "./kept-screen";
 import { navigationTheme } from "./navigation-theme";
 import { PageHold } from "./page-hold";
 import { ScreenCrash } from "./screen-crash";
+import { usePageTitle } from "./use-page-title";
 
 /**
  * The navigator's own background stays transparent on the web, so nothing it draws can show through
@@ -23,9 +24,11 @@ const WEB_THEME = navigationTheme("dark", "transparent");
  * classes only, after hydration. A screen that throws while drawing shows `ScreenCrash` in its place,
  * as on native (D-160). Every press of the menu is a step of the browser's history here
  * (use-area-navigation.web.ts), so `KeptScreen` keeps only the last few screens drawn, and
- * `PageHold` keeps a page in place while a form over it has changes in it.
+ * `PageHold` keeps a page in place while a form over it has changes in it. The browser's tab takes each
+ * page's name.
  */
 export function AppStack() {
+  usePageTitle();
   return (
     <ThemeProvider value={WEB_THEME}>
       <AppChrome>
