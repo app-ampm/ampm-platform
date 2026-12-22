@@ -28,6 +28,7 @@ import {
   SelfAudited,
 } from "../../../policy/decorators.js";
 import type { Principal } from "../../../policy/principal.types.js";
+import { HOTEL_SERVICES } from "./agreement-reach.js";
 import { AgreementSignedCopyService } from "./agreement-signed-copy.service.js";
 import { ServiceAgreementsService } from "./service-agreements.service.js";
 
@@ -35,9 +36,9 @@ const agreementParam = z.object({ agreementId: uuid });
 
 /**
  * The staff workspace for paid-service agreements (feature 10.2), keyed on `crm.service_agreements.*`
- * and scoped through `@CurrentAccess` (SA full, SM create/read/update, FA read). HT's hotel-only
- * condition and PM's assigned scope are not yet route-reachable (no route-level subject, no projects
- * until module E) — the import_jobs precedent. Writes self-audit inside their service transaction.
+ * and scoped through `@CurrentAccess` (SA full, SM create/read/update, FA read; HT create/read/update on
+ * hotel services, any other agreement being absent to it). PM's assigned scope is not yet route-reachable
+ * (no projects until module E). Writes self-audit inside their service transaction.
  * Staff never accept through the status route: the client accepts in the portal, and an agreement signed
  * outside the app is recorded by attaching its signed copy (`POST …/signed-copy`).
  */
@@ -49,7 +50,7 @@ export class ServiceAgreementsController {
   ) {}
 
   @Get("service-agreements")
-  @RequirePermission("crm.service_agreements.read")
+  @RequirePermission("crm.service_agreements.read", HOTEL_SERVICES)
   list(
     @ZodQuery(serviceAgreementListQuery) query: ServiceAgreementListQuery,
     @CurrentPrincipal() principal: Principal,
@@ -59,7 +60,7 @@ export class ServiceAgreementsController {
   }
 
   @Get("service-agreements/:agreementId")
-  @RequirePermission("crm.service_agreements.read")
+  @RequirePermission("crm.service_agreements.read", HOTEL_SERVICES)
   get(
     @ZodParams(agreementParam) params: { agreementId: string },
     @CurrentPrincipal() principal: Principal,
@@ -70,17 +71,18 @@ export class ServiceAgreementsController {
 
   @Post("service-agreements")
   @HttpCode(201)
-  @RequirePermission("crm.service_agreements.create")
+  @RequirePermission("crm.service_agreements.create", HOTEL_SERVICES)
   @SelfAudited()
   create(
     @ZodBody(serviceAgreementCreateRequest) body: ServiceAgreementCreateRequest,
     @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
   ): Promise<ServiceAgreementStaffView> {
-    return this.agreements.create(principal, body);
+    return this.agreements.create(principal, access, body);
   }
 
   @Patch("service-agreements/:agreementId")
-  @RequirePermission("crm.service_agreements.update")
+  @RequirePermission("crm.service_agreements.update", HOTEL_SERVICES)
   @SelfAudited()
   update(
     @ZodParams(agreementParam) params: { agreementId: string },
@@ -92,7 +94,7 @@ export class ServiceAgreementsController {
   }
 
   @Patch("service-agreements/:agreementId/status")
-  @RequirePermission("crm.service_agreements.update")
+  @RequirePermission("crm.service_agreements.update", HOTEL_SERVICES)
   @SelfAudited()
   transition(
     @ZodParams(agreementParam) params: { agreementId: string },
@@ -107,7 +109,7 @@ export class ServiceAgreementsController {
   // and in an upload slot (D-187); content, not extension, decides type.
   @Post("service-agreements/:agreementId/signed-copy")
   @HttpCode(200)
-  @RequirePermission("crm.service_agreements.update")
+  @RequirePermission("crm.service_agreements.update", HOTEL_SERVICES)
   @UploadRoute()
   @SelfAudited()
   async markSignedOffline(
@@ -122,7 +124,7 @@ export class ServiceAgreementsController {
 
   @Post("service-agreements/:agreementId/signed-copy/link")
   @HttpCode(201)
-  @RequirePermission("crm.service_agreements.read")
+  @RequirePermission("crm.service_agreements.read", HOTEL_SERVICES)
   @SelfAudited()
   signedCopyLink(
     @ZodParams(agreementParam) params: { agreementId: string },

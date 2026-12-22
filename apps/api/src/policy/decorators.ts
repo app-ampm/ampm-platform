@@ -1,5 +1,5 @@
 import { createParamDecorator, type ExecutionContext, SetMetadata } from "@nestjs/common";
-import type { FieldGroup } from "@ampm/policy";
+import type { FieldGroup, Subject } from "@ampm/policy";
 
 import { type Access, requestContext } from "../common/request-context.js";
 import type { AuditAction } from "../generated/prisma/client.js";
@@ -30,6 +30,12 @@ export interface PermissionRequirement {
    * subscriptions): the guard decides with them as facts, so a field-limited grant can pass.
    */
   readonly fields?: readonly FieldGroup[] | undefined;
+  /**
+   * The subject a limited grant may reach here (the Hotel team's "CRU hotel services"). Declare it only
+   * when the handler narrows to `access.subject`: the guard then lets such a grant through and sets it, and
+   * a caller whose grant reaches every record passes without it.
+   */
+  readonly subject?: Subject | undefined;
 }
 
 /**

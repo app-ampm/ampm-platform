@@ -57,6 +57,13 @@ class Routes {
   })
   recordSubscriptionPayment(): void {}
 
+  // §5.2 row 159: the Hotel team's "CRU hotel services".
+  @RequirePermission("crm.service_agreements.update", { subject: "hotel" })
+  updateAgreement(): void {}
+
+  @RequirePermission("crm.service_agreements.update")
+  updateAgreementUnnarrowed(): void {}
+
   open(): void {}
 }
 
@@ -226,5 +233,29 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     // HT reads subscriptions but may not change one: a 403. PM sees none: the 404 of absence.
     expect(run(staff(["HT"]), "recordSubscriptionPayment").status).toBe(403);
     expect(run(staff(["PM"]), "recordSubscriptionPayment").status).toBe(404);
+  });
+
+  it("§5.2 row 159: a route that narrows to a subject lets a grant limited to it through, and says so", () => {
+    expect(run(staff(["HT"], []), "updateAgreement")).toMatchObject({
+      allowed: true,
+      access: { key: "crm.service_agreements.update", scope: "all", subject: "hotel" },
+    });
+    // Without the declaration nothing would narrow the records, so the grant does not pass.
+    expect(run(staff(["HT"], []), "updateAgreementUnnarrowed").status).toBe(404);
+  });
+
+  it("§1 line 51: a grant with no such limit reaches every record, held alone or beside a limited one", () => {
+    for (const roles of [["SM"], ["SA"], ["HT", "SM"]] satisfies StaffRole[][]) {
+      expect(run(staff(roles, []), "updateAgreement").access, roles.join("+")).toEqual({
+        key: "crm.service_agreements.update",
+        scope: "all",
+      });
+    }
+  });
+
+  it("§5.2 row 159: the declaration widens nothing for a role without the grant", () => {
+    expect(run(staff(["FA"], []), "updateAgreement").status).toBe(403);
+    expect(run(staff(["CD"]), "updateAgreement").status).toBe(404);
+    expect(run(staff(["PM"]), "updateAgreement").status).toBe(404);
   });
 });

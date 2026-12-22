@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import type { Scope } from "@ampm/policy";
+import type { Scope, Subject } from "@ampm/policy";
 import { z } from "zod";
 
 import type { Principal } from "../policy/principal.types.js";
@@ -9,6 +9,8 @@ import type { Principal } from "../policy/principal.types.js";
 export interface Access {
   readonly key: string;
   readonly scope: Scope;
+  /** Set when the grant reaches only records about this subject: the service must narrow to them. */
+  readonly subject?: Subject;
 }
 
 /**

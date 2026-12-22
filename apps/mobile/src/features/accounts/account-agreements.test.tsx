@@ -9,6 +9,7 @@ import {
   renderWithApi,
   SERVICE_TYPE_ID,
 } from "../consultancy-admin/commercial.fixtures";
+import { hotelTeamMeFixture } from "../consultancy-admin/consultancy-admin.test-utils";
 import { AccountAgreements } from "./account-agreements";
 
 const mockPush = jest.fn();
@@ -23,6 +24,12 @@ const DESIGN = agreementFixture({
   category: "design",
   hotelEnquiryId: null,
 });
+const NEGOTIATION_TYPE = {
+  id: "018f0000-0000-7000-8000-0000000000c7",
+  serviceKey: "negotiation",
+  name: "Rate negotiation",
+  category: "hotel_assistance",
+};
 const CATALOGUE = {
   items: [{ id: SERVICE_TYPE_ID, serviceKey: "design", name: "Design", category: "design" }],
 };
@@ -36,6 +43,44 @@ function render(items: readonly unknown[], canCreate = true) {
       ok({ ...DESIGN, status: "sent" }),
   });
 }
+
+/** The panel for someone with the Hotel team's role, beside any others given. */
+function renderForHotelTeam(items: readonly unknown[], otherRoles: readonly "FA"[] = []) {
+  return renderWithApi(
+    <AccountAgreements accountId={ACCOUNT_ID} canRead canCreate hotelOnly={!otherRoles.length} />,
+    {
+      "GET /me": () => ok({ ...hotelTeamMeFixture(), roles: ["HT", ...otherRoles] }),
+      [LIST]: () => ok(pageOf(items)),
+      "GET /crm/service-types": () => ok({ items: [...CATALOGUE.items, NEGOTIATION_TYPE] }),
+    },
+  );
+}
+
+describe("AccountAgreements for the Hotel team (§5.2 row 159)", () => {
+  it("says it is about hotel services, and offers only those to draft", async () => {
+    await renderForHotelTeam([]);
+    expect(await screen.findByText(/^No hotel service agreements yet/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("account-agreement-new"));
+    expect(await screen.findByRole("button", { name: "Rate negotiation" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Design" })).toBeNull();
+  });
+
+  it("works a hotel service's agreement that has no enquiry", async () => {
+    await renderForHotelTeam([agreementFixture({ hotelEnquiryId: null })]);
+    await fireEvent.press(await screen.findByTestId(`account-agreement-${AGREEMENT_ID}`));
+    const sheet = await screen.findByTestId("account-agreement-sheet");
+    expect(await within(sheet).findByRole("button", { name: "Send to client" })).toBeOnTheScreen();
+  });
+
+  it("offers no move on another service's agreement to someone who only reads it", async () => {
+    // Finance reads every agreement; the Hotel team's role changes only the hotel ones.
+    await renderForHotelTeam([DESIGN], ["FA"]);
+    await fireEvent.press(await screen.findByTestId(`account-agreement-${AGREEMENT_ID}`));
+    const sheet = await screen.findByTestId("account-agreement-sheet");
+    expect(await within(sheet).findByText(/^A draft\./)).toBeOnTheScreen();
+    expect(within(sheet).queryByRole("button", { name: "Send to client" })).toBeNull();
+  });
+});
 
 describe("AccountAgreements (TW-15, D-240)", () => {
   beforeEach(() => mockPush.mockClear());

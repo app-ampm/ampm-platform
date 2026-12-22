@@ -48,6 +48,18 @@ describe("staffAccessFor (D-164)", () => {
     expect(access.can("crm.accounts.update")).toBe(false);
   });
 
+  it("lets a grant limited to a subject act on records about it, and on no others", () => {
+    // §5.2 row 159: the Hotel team drafts agreements for hotel services, on every client.
+    const hotel = staffAccessFor(me("staff", ["HT"]));
+    const create = "crm.service_agreements.create";
+    expect(hotel.can(create)).toBe(false);
+    expect(hotel.can(create, { subjects: ["hotel"] })).toBe(true);
+    expect(hotel.can(create, { subjects: ["design"] })).toBe(false);
+    // Still every record: a project manager's hold is on their own weddings only.
+    const manager = staffAccessFor(me("staff", ["PM"]));
+    expect(manager.can("crm.service_agreements.update", { subjects: ["hotel"] })).toBe(false);
+  });
+
   it("decides a §7 move by the roles its row names, not its key (D-229)", () => {
     for (const role of ["SM", "HT"] as const) {
       expect(staffAccessFor(me("staff", [role])).moves("hotel_enquiry", "draft", "submitted")).toBe(

@@ -2,12 +2,12 @@ import { Injectable } from "@nestjs/common";
 import { errors, type DocumentLinkView, type ServiceAgreementStaffView } from "@ampm/core";
 
 import type { Access } from "../../../common/request-context.js";
-import { recordScope } from "../../../db/scoping.js";
 import type { Prisma } from "../../../generated/prisma/client.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import type { Principal } from "../../../policy/principal.types.js";
 import type { DocumentOwner } from "../../documents/documents.repository.js";
 import { DocumentsService } from "../../documents/documents.service.js";
+import { agreementReach } from "./agreement-reach.js";
 import { type AgreementRow, ServiceAgreementsRepository } from "./service-agreements.repository.js";
 import { toAgreementStaffView } from "./service-agreements.view.js";
 
@@ -107,10 +107,7 @@ export class AgreementSignedCopyService {
     principal: Principal,
     access: Access,
   ): Promise<AgreementRow> {
-    const row = await this.agreements.findByIdInScope(
-      id,
-      recordScope(principal, access.scope).where,
-    );
+    const row = await this.agreements.findByIdInScope(id, agreementReach(principal, access));
     if (!row) throw errors.notFound();
     return row;
   }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useCreateServiceAgreement, useServiceTypes } from "@ampm/api-client";
+import { useCreateServiceAgreement, useServiceTypes, useStaffAccess } from "@ampm/api-client";
 import type { ServiceAgreementCreateRequest } from "@ampm/core";
 import { Skeleton, Stack, Text, useToast } from "@ampm/ui";
 
@@ -55,8 +55,8 @@ function useAgreementForm(enquiryId: string | null, accountId: string, onDone: (
  * Staff drafts a paid-service agreement (SA/SM; HT for hotel services), from a hotel enquiry or straight
  * from the client's account (TW-15, D-240). The service type comes from the catalogue
  * (`/crm/service-types`): from an enquiry only hotel-assistance services, which the agreement links back
- * to through `hotelEnquiryId`; from the account every service, with no enquiry. It starts `draft` (the fee
- * is entered, never defaulted).
+ * to through `hotelEnquiryId`; from the account every service the reader may draft for, with no enquiry. It
+ * starts `draft` (the fee is entered, never defaulted).
  * The fee is what the client pays, a client amount: no internal figure is typed here.
  */
 export function AgreementCreateForm({
@@ -64,12 +64,13 @@ export function AgreementCreateForm({
   accountId,
   onDone,
 }: {
-  /** The hotel enquiry it is for; null to draft one from the account for any service (D-240). */
+  /** The hotel enquiry it is for; null to draft one from the account (D-240). */
   readonly enquiryId: string | null;
   readonly accountId: string;
   readonly onDone: () => void;
 }) {
   const { draft, set, ready, pending, submit } = useAgreementForm(enquiryId, accountId, onDone);
+  const draftsAnyService = useStaffAccess().can("crm.service_agreements.create");
   return (
     <FormCard
       title="New service agreement"
@@ -82,7 +83,7 @@ export function AgreementCreateForm({
       testID="agreement-create-form"
     >
       <ServiceTypePicker
-        hotelOnly={enquiryId !== null}
+        hotelOnly={enquiryId !== null || !draftsAnyService}
         selected={draft.serviceTypeId}
         onSelect={(serviceTypeId) => set({ serviceTypeId })}
         disabled={pending}
@@ -125,7 +126,7 @@ function ServiceTypePicker({
   onSelect,
   disabled,
 }: {
-  /** From an enquiry: only hotel-assistance services can point at one. */
+  /** From an enquiry, since only hotel services can point at one, or for the Hotel team. */
   readonly hotelOnly: boolean;
   readonly selected: string | null;
   readonly onSelect: (value: string) => void;

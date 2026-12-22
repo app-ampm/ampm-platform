@@ -94,7 +94,7 @@ describe("ServiceAgreementsService.create", () => {
     const { service, repo } = build();
     repo.serviceTypeCategory.mockResolvedValueOnce(null);
     await expect(
-      service.create(staff(), {
+      service.create(staff(), access, {
         accountId: "acc-1",
         serviceTypeId: "nope",
         hotelEnquiryId: null,
@@ -109,7 +109,7 @@ describe("ServiceAgreementsService.create", () => {
 
   it("creates a draft and audits it, storing the fee as a rupee decimal", async () => {
     const { service, repo, audit } = build();
-    await service.create(staff(), {
+    await service.create(staff(), access, {
       accountId: "acc-1",
       serviceTypeId: "st-1",
       hotelEnquiryId: "enq-1",
@@ -128,7 +128,7 @@ describe("ServiceAgreementsService.create", () => {
     const { service, repo } = build();
     repo.accountExists.mockResolvedValueOnce(false);
     await expect(
-      service.create(staff(), {
+      service.create(staff(), access, {
         accountId: "ghost",
         serviceTypeId: "st-1",
         hotelEnquiryId: null,
@@ -145,7 +145,7 @@ describe("ServiceAgreementsService.create", () => {
     const { service, repo, enquiryLookup } = build();
     enquiryLookup.accountIdForEnquiry.mockResolvedValueOnce("acc-other");
     await expect(
-      service.create(staff(), {
+      service.create(staff(), access, {
         accountId: "acc-1",
         serviceTypeId: "st-1",
         hotelEnquiryId: "enq-of-another-account",
@@ -162,7 +162,7 @@ describe("ServiceAgreementsService.create", () => {
     const { service, repo, enquiryLookup } = build();
     enquiryLookup.accountIdForEnquiry.mockResolvedValueOnce(null);
     await expect(
-      service.create(staff(), {
+      service.create(staff(), access, {
         accountId: "acc-1",
         serviceTypeId: "st-1",
         hotelEnquiryId: "missing",
@@ -179,7 +179,7 @@ describe("ServiceAgreementsService.create", () => {
     const { service, repo, enquiryLookup } = build();
     repo.serviceTypeCategory.mockResolvedValueOnce("design");
     await expect(
-      service.create(staff(), {
+      service.create(staff(), access, {
         accountId: "acc-1",
         serviceTypeId: "st-design",
         hotelEnquiryId: "enq-1",
@@ -195,7 +195,7 @@ describe("ServiceAgreementsService.create", () => {
 
   it("allows a hotel-assistance agreement with no enquiry (an active one grants the entitlement alone)", async () => {
     const { service, repo, enquiryLookup } = build();
-    await service.create(staff(), {
+    await service.create(staff(), access, {
       accountId: "acc-1",
       serviceTypeId: "st-1",
       hotelEnquiryId: null,

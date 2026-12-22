@@ -137,6 +137,7 @@ describe("accountPermissionsFor", () => {
       canReadSavedHotels: true,
       canReadAgreements: true,
       canCreateAgreement: true,
+      agreementsHotelOnly: false,
       canReadLeads: true,
     });
   });
@@ -151,8 +152,18 @@ describe("accountPermissionsFor", () => {
     expect(permissions.canRemoveContact).toBe(false);
   });
 
+  it("lets the hotel team read and draft agreements for hotel services only (§5.2 row 159)", () => {
+    const permissions = accountPermissionsFor(access(["HT"]));
+    expect(permissions.canReadAgreements).toBe(true);
+    expect(permissions.canCreateAgreement).toBe(true);
+    expect(permissions.agreementsHotelOnly).toBe(true);
+    // Someone who also sells is not held to hotel services.
+    expect(accountPermissionsFor(access(["HT", "SM"])).agreementsHotelOnly).toBe(false);
+  });
+
   it("gives a Project Manager's assigned-only grant no edit on an account route", () => {
     expect(accountPermissionsFor(access(["PM"])).canEdit).toBe(false);
+    expect(accountPermissionsFor(access(["PM"])).canReadAgreements).toBe(false);
     expect(accountPermissionsFor(access(["PM"])).canCreateEnquiry).toBe(false);
   });
 

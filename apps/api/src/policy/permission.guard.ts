@@ -1,11 +1,11 @@
 import { type CanActivate, type ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { errors } from "@ampm/core";
-import { decideBeforeRead } from "@ampm/policy";
+import { decideBeforeRead, type PolicyPrincipal, type PolicyTarget } from "@ampm/policy";
 import type { Request } from "express";
 
 import { AppLogger } from "../common/logger.service.js";
-import { requestContext } from "../common/request-context.js";
+import { type Access, requestContext } from "../common/request-context.js";
 import { PERMISSION, type PermissionRequirement } from "./decorators.js";
 import { toPolicyPrincipal } from "./principal.types.js";
 import { refusalFor } from "./refusal.js";
@@ -17,7 +17,8 @@ import { refusalFor } from "./refusal.js";
  * the principal may read the records the key acts on, then a 403 (test-cases.md, denial semantics).
  * When the only read that shows those records is own-scope ("(o)"), the guard cannot tell before
  * the record is read whether it is the principal's, so the refusal is a 404: denial equals absence
- * (refusalFor).
+ * (refusalFor). A grant limited to a subject passes only where the route says it narrows to that
+ * subject, and the access it leaves names the subject; its refusals are 404s for the same reason.
  *
  * @example
  * // policy.module.ts, after AuthGuard has put the principal on the request context:
@@ -40,13 +41,16 @@ export class PermissionGuard implements CanActivate {
     if (!principal) throw errors.unauthenticated();
     const projectId = projectOf(context.switchToHttp().getRequest<Request>(), requirement);
     const caller = toPolicyPrincipal(principal);
-    const decision = decideBeforeRead(caller, requirement.key, {
-      projectId,
-      fields: requirement.fields,
-    });
+    const target = { projectId, fields: requirement.fields };
+    const decision = decideBeforeRead(caller, requirement.key, target);
     const store = requestContext.get();
     if (decision.allowed && decision.scope && store) {
       store.access = { key: requirement.key, scope: decision.scope };
+      return true;
+    }
+    const limited = limitedAccess(caller, requirement, target);
+    if (limited && store) {
+      store.access = limited;
       return true;
     }
     const refusal = refusalFor(caller, requirement.key, projectId);
@@ -57,6 +61,17 @@ export class PermissionGuard implements CanActivate {
     });
     throw refusal;
   }
+}
+
+/** The access of a grant that reaches only the subject the route narrows to; null when none does. */
+function limitedAccess(
+  caller: PolicyPrincipal,
+  { key, subject }: PermissionRequirement,
+  target: PolicyTarget,
+): Access | null {
+  if (!subject) return null;
+  const { allowed, scope } = decideBeforeRead(caller, key, { ...target, subjects: [subject] });
+  return allowed && scope ? { key, scope, subject } : null;
 }
 
 function projectOf(request: Request, requirement: PermissionRequirement): string | undefined {

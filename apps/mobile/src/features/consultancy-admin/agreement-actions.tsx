@@ -80,7 +80,7 @@ interface AgreementActionsProps {
 export function AgreementActions({ agreement, enquiryId }: AgreementActionsProps) {
   const { canUpdate } = useRecordAccess(
     "crm.service_agreements",
-    enquiryId === null ? "service" : "hotel",
+    agreement.category === "hotel_assistance" ? "hotel" : "service",
   );
   const standing = agreementStanding(agreement);
   const isOpen = OPEN.has(agreement.status);
