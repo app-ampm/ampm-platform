@@ -89,13 +89,13 @@ describe("the Send request body", () => {
 });
 
 describe("the Invite a new hotel body", () => {
-  it("asks for the name and the destination, and leaves a blank website out (D-192)", () => {
+  it("asks for the name alone, and leaves a blank website (D-192) and place (D-281) out", () => {
     const body = newHotelBody({ ...EMPTY_NEW_HOTEL_DRAFT, proposedWebAddress: "  " });
     expect(body).not.toHaveProperty("proposedWebAddress");
-    expect(requestErrors(body)).toEqual({
-      proposedName: "Enter the hotel’s name",
-      proposedDestinationId: "Choose where the hotel is",
-    });
+    expect(body).not.toHaveProperty("proposedDestinationId");
+    expect(requestErrors(body)).toEqual({ proposedName: "Enter the hotel’s name" });
+    const named = newHotelBody({ ...EMPTY_NEW_HOTEL_DRAFT, proposedName: "The Desert Fort" });
+    expect(requestErrors(named)).toEqual({});
   });
 
   it("checks a website given in the contract's words", () => {

@@ -143,7 +143,7 @@ export interface DuplicateHintsProps {
   /** The proposed name and website as typed; asked after a pause in typing. */
   readonly name: string;
   readonly webAddress: string;
-  /** The destination chosen ("" for none yet): the live invites of the same name there are named too. */
+  /** The destination chosen ("" for none yet): it narrows the live invites of the same name to it (D-281). */
   readonly destinationId: string;
   /** Leaves the sheet for a hinted hotel's record; a deleted hotel has none to open. */
   readonly onOpenHotel?: ((hotelId: string) => void) | undefined;
@@ -153,7 +153,8 @@ export interface DuplicateHintsProps {
  * The catalogue hotels a proposed new hotel may already be (D-188 §3 and §7), as the name and the website
  * are typed, after a pause: the same name or another of its names, the same web address or host, deleted
  * hotels included (their web address stays taken). A host several hotels share is weak evidence and says
- * so. With the destination chosen, a live invite of the same name there is a warning above them (D-192).
+ * so. A live invite of the same name, in the place chosen or naming none yet, or anywhere while no place
+ * is chosen, is a warning above them (D-192, D-281).
  * Nothing shows until a name or an address has three characters.
  *
  *   <DuplicateHints name={draft.proposedName} webAddress={draft.proposedWebAddress}

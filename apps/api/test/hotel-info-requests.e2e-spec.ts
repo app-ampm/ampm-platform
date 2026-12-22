@@ -155,6 +155,23 @@ describe("Hotel information requests: issuing links (e2e)", () => {
     expect(second.body.data.request).toMatchObject({ status: "open", proposedWebAddress: null });
   });
 
+  it("takes an invite with no destination, warned of by name wherever the next one is (D-281)", async () => {
+    const proposal = { target: "new", proposedName: "E2E Placeless Hill Lodge" };
+    const first = await create("ht", proposal).expect(201);
+    const made = first.body.data.request;
+    expect(made).toMatchObject({ proposedDestinationId: null, destinationName: null });
+    const placeless = expect.objectContaining({ requestId: made.id, destinationName: null });
+    const anywhere = await hints("ht", { name: "e2e placeless hill lodge" }).expect(200);
+    expect(anywhere.body.data.liveRequests).toEqual([placeless]);
+    const typed = { name: "e2e placeless hill lodge", destinationId: suite.destinationId };
+    const there = await hints("ht", typed).expect(200);
+    expect(there.body.data.liveRequests).toEqual([placeless]);
+    await suite.prisma.hotelInfoRequest.update({
+      where: { id: made.id },
+      data: { status: "revoked" },
+    });
+  });
+
   it("treats an empty website as none: no address and no key are stored (D-192)", async () => {
     const created = await create("ht", {
       target: "new",

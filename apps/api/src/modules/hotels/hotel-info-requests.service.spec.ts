@@ -44,7 +44,7 @@ function build(
     updateIf: vi.fn(async (..._args: unknown[]): Promise<number> => 1),
     firstExtensionDetail: vi.fn(async (): Promise<unknown> => firstExtension),
     hintCandidates: vi.fn(async () => []),
-    liveProposalsIn: vi.fn(async (_destinationId: string) => [proposal]),
+    liveProposals: vi.fn(async (_destinationId: string | undefined) => [proposal]),
   };
   const journal = { event: vi.fn(async () => undefined), record: vi.fn(async () => undefined) };
   const revoker = { revokeByStaff: vi.fn(async () => undefined) };
@@ -71,31 +71,35 @@ describe("HotelInfoRequestsService.duplicateHints", () => {
   it("answers no hints, reading no catalogue, when nothing typed reads as a name or an address", async () => {
     const { service, repo } = build();
     for (const query of [{}, { name: "ab" }, { name: "The Resort" }, { webAddress: "grand" }]) {
-      expect(await service.duplicateHints(query), JSON.stringify(query)).toEqual({ hints: [] });
+      expect(await service.duplicateHints(query), JSON.stringify(query)).toEqual({
+        hints: [],
+        liveRequests: [],
+      });
     }
     expect(repo.hintCandidates).not.toHaveBeenCalled();
+    expect(repo.liveProposals).not.toHaveBeenCalled();
     await service.duplicateHints({ name: "Synthetic Lake Palace" });
     expect(repo.hintCandidates).toHaveBeenCalledOnce();
-    expect(repo.liveProposalsIn).not.toHaveBeenCalled();
   });
 
-  it("names the live requests of the same name in the destination asked for, and only then (D-192)", async () => {
+  it("names the live requests of the same name, in the destination asked for or anywhere (D-192, D-281)", async () => {
     const { service, repo } = build();
     const asked = { name: "Synthetic Lake Palace", destinationId: DESTINATION_ID };
-    const answer = await service.duplicateHints(asked);
-    expect(repo.liveProposalsIn).toHaveBeenCalledWith(DESTINATION_ID);
-    expect(answer).toEqual({
+    const found = {
       hints: [],
       liveRequests: [expect.objectContaining({ reference: "HIR-2026-0009" })],
-    });
-    expect(await service.duplicateHints({ name: "Synthetic Lake Palace" })).toEqual({ hints: [] });
+    };
+    expect(await service.duplicateHints(asked)).toEqual(found);
+    expect(repo.liveProposals).toHaveBeenLastCalledWith(DESTINATION_ID);
+    expect(await service.duplicateHints({ name: "Synthetic Lake Palace" })).toEqual(found);
+    expect(repo.liveProposals).toHaveBeenLastCalledWith(undefined);
     const unnamed = { webAddress: "synthetic-lake.example", destinationId: DESTINATION_ID };
     expect(await service.duplicateHints(unnamed)).toEqual({ hints: [], liveRequests: [] });
     expect(await service.duplicateHints({ destinationId: DESTINATION_ID })).toEqual({
       hints: [],
       liveRequests: [],
     });
-    expect(repo.liveProposalsIn).toHaveBeenCalledOnce();
+    expect(repo.liveProposals).toHaveBeenCalledTimes(2);
   });
 });
 

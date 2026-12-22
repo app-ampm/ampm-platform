@@ -115,14 +115,15 @@ const existingHotelRequest = z
   .strict();
 
 /**
- * A request for a proposed new hotel: always its onboarding. Its name and destination are required, its
- * website optional (D-192): when given it keys the one live request per address.
+ * A request for a proposed new hotel: always its onboarding. Its name is required; its destination and
+ * website are optional. Without a destination the reviewer chooses or adds one at the merge, from the city
+ * the hotel gives in the form (D-281). A website, when given, keys the one live request per address (D-192).
  */
 const newHotelRequest = z
   .object({
     target: z.literal("new"),
     proposedName: shortText,
-    proposedDestinationId: uuid,
+    proposedDestinationId: uuid.optional(),
     proposedWebAddress: optionalWebAddress,
     kind: z
       .literal("onboarding", { error: "A new hotel's request is its onboarding" })
@@ -132,8 +133,8 @@ const newHotelRequest = z
   .strict();
 
 /**
- * `POST /hotels-admin/info-requests`: an existing hotel (`hotelId`) or a proposed new one (its name and
- * destination, and its website when staff know it), with the staff fields. Emailing the link needs a recipient email, and a
+ * `POST /hotels-admin/info-requests`: an existing hotel (`hotelId`) or a proposed new one (its name, and
+ * its destination and website when staff know them), with the staff fields. Emailing the link needs a recipient email, and a
  * switchboard number its source (and a source its number).
  *
  * @example

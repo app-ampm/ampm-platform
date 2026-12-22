@@ -77,8 +77,8 @@ export class HotelInfoRequestsService {
   ) {}
 
   /**
-   * The catalogue hotels a proposed new hotel may already be, none until a name or address is typed; and,
-   * when a destination is asked for, the live new-hotel requests of the same name there (D-192).
+   * The catalogue hotels a proposed new hotel may already be, none until a name or address is typed; and
+   * the live new-hotel requests of the same name (D-192, D-281).
    */
   async duplicateHints(query: HotelDuplicateHintsQuery): Promise<HotelDuplicateHints> {
     const hints = hasHintInput(query)
@@ -87,13 +87,15 @@ export class HotelInfoRequestsService {
     return { hints, ...(await this.liveRequestsFor(query)) };
   }
 
-  /** The name warning's live requests: absent with no destination asked for, none with no name typed. */
+  /**
+   * The name warning's live requests, none with no name typed: in the destination asked for and those
+   * naming none yet, or in every destination when none is asked for (D-281).
+   */
   private async liveRequestsFor(
     query: HotelDuplicateHintsQuery,
   ): Promise<Pick<HotelDuplicateHints, "liveRequests">> {
-    if (query.destinationId === undefined) return {};
     if (!hasNameInput(query)) return { liveRequests: [] };
-    const proposals = await this.repo.liveProposalsIn(query.destinationId);
+    const proposals = await this.repo.liveProposals(query.destinationId);
     return { liveRequests: liveRequestHints(proposals, query) };
   }
 

@@ -195,6 +195,14 @@ describe("liveRequestHints", () => {
     ]);
   });
 
+  it("warns of a live request that names no destination yet, as one with no place (D-281)", () => {
+    const placeless = proposal({ proposedDestination: null });
+    const hints = liveRequestHints([placeless], { name: "Synthetic Lake Palace" });
+    expect(hints).toEqual([
+      expect.objectContaining({ requestId: placeless.id, destinationName: null }),
+    ]);
+  });
+
   it("warns of nothing when no name is typed, whatever the address", () => {
     const sited = proposal({ proposedWebAddress: "https://synthetic-lake-palace.example" });
     expect(liveRequestHints([sited], {})).toEqual([]);

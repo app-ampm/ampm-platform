@@ -245,8 +245,9 @@ export type HotelDuplicateHintsFound = Required<HotelDuplicateHints>;
 
 /**
  * The catalogue hotels a proposed new hotel may already be (`hotels.info_requests.create`), strongest
- * first, deleted ones included; and, with the destination chosen, the live new-hotel requests of the same
- * name there (D-192). Pass the typed values after a debounce (`useDebouncedValue`); nothing is asked
+ * first, deleted ones included; and the live new-hotel requests of the same name: in the destination
+ * chosen and those naming none yet, or anywhere when none is chosen (D-192, D-281). Pass the typed values
+ * after a debounce (`useDebouncedValue`); nothing is asked
  * until a name or an address has three characters, and the last hints stay while a refined one loads.
  *
  *   const hints = useHotelDuplicateHints({ name: debouncedName, webAddress, destinationId });

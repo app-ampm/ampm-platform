@@ -44,7 +44,7 @@ D-172 onward are proposed decision numbers (D-171 went to the staff over-read fi
 
 - **AMPM starts every request; there is one per hotel.** The Hotel team starts every information request from the staff app:
   - for a hotel AMPM already has, "Request details from the hotel" on its record;
-  - for a new hotel, "Invite a new hotel" with a name, an existing destination and, when staff know it, the hotel website (optional, D-192), checked against every hotel, deleted ones included.
+  - for a new hotel, "Invite a new hotel" with a name and, when staff know them, an existing destination (optional, D-281) and the hotel website (optional, D-192), checked against every hotel, deleted ones included. Without a destination, the hotel gives its city in the form and the reviewer chooses or adds the place at the merge.
 
   There is no generic link, so no submission ever has to be matched to a hotel by guesswork.
 - **One link per request.** AMPM sends the hotel's management one link, `https://site.ampmverse.com/hotel-form#k=…`, by email from the app or pasted into WhatsApp. The hotel shares it with the colleagues who help. The secret sits after the `#`, so it never reaches AMPM's server logs. AMPM can cancel the link or send a new one, and it expires after 30 days unless AMPM extends it.
@@ -252,7 +252,7 @@ Every clean-up needs Super Admin approval (A-17, T-9). A lawyer confirms the leg
 
 | | Existing hotel | New hotel |
 | --- | --- | --- |
-| Started from | The hotel's record: "Request details from the hotel" | The Hotels list: "Invite a new hotel" (name, existing destination, and the hotel website when staff know it, optional since D-192; duplicate hints shown) |
+| Started from | The hotel's record: "Request details from the hotel" | The Hotels list: "Invite a new hotel" (name; an existing destination when staff know it, optional since D-281; the hotel website when staff know it, optional since D-192; duplicate hints shown) |
 | Bound to | The hotel | A proposed identity held on the request; no catalogue row yet |
 | On submit | Answers locked and staged | Answers locked and staged |
 | Review target | That hotel | "Create as a new draft hotel" by default, or "Merge into an existing hotel" when a duplicate surfaces |
@@ -264,10 +264,11 @@ Every clean-up needs Super Admin approval (A-17, T-9). A lawyer confirms the leg
 - **One live request at a time:** per hotel, and per proposed website for new hotels when one is given (partial unique indexes). A new hotel invited with no website holds no address (its key is null), so two such invites are possible; the name warning below and the review step catch them (D-192).
 - **Duplicate hints when inviting:**
   - the normalised name, always checked against every hotel and its name variants;
-  - the normalised name, checked too against the other live new-hotel requests in the destination chosen: a warning, never a block, as two hotels can share a name (D-192);
+  - the normalised name, checked too against the other live new-hotel requests: in the destination chosen and those naming none yet, or every one while none is chosen; a warning, never a block, as two hotels can share a name (D-192, D-281);
   - the website, when one is given, checked against every row, deleted ones included (with the reason);
   - the website host, when one is given, flagged as weak evidence when it is a brand's shared domain.
 - **A new hotel's website at the merge** (Slice 10): when the invite had none, it comes from the hotel's own answer in section 1; a duplicate found then goes through "Merge into an existing hotel" (D-192).
+- **A new hotel's place at the merge** (D-281): when the invite named none, the reviewer chooses it on the review screen, shown the city and state the hotel gave in section 1. A role that may add destinations (Super Admin, Hotel team) can add that city there as a new place, a draft kept off the website. Apply refuses a new hotel with no place (`no_destination`). Each hotel still gets its own private link; one generic link stays rejected (Appendix A).
 - **Hotels staff already created** from a fact sheet use the existing-hotel path.
 - **Deleted hotels:** deleting a hotel revokes its live request in the same transaction, and its link then shows "not active". An inactive hotel can still be refreshed.
 
@@ -595,7 +596,7 @@ Each field shows four columns: what AMPM has now, what the hotel says, Keep / Us
 - Where the values differ there is no default, and Apply stays disabled until each one is decided.
 - A plain star rating is written as the catalogue keeps it, as its number: "5 star" becomes "5", and the two count as the same. "5 star deluxe", "Heritage" and "Not star-rated" stay as the hotel said (D-270).
 - Identity fields (name, address, destination, website, Maps link) and contact channels need a decision each. A bulk "Use the hotel's" skips them.
-- A merge never writes the web address, status, demo or showcase flags, or internal rating and notes. A destination can only be chosen from existing ones.
+- A merge never writes the web address, status, demo or showcase flags, or internal rating and notes. A destination is chosen from existing ones, or added on the review screen as a draft place first (D-281).
 - Client free text (description, access notes, capacity notes, room and venue notes, photo captions) is edit-only. Values that contain a phone number, an email address or a URL are flagged and kept out of bulk accept, because they would put contact details in front of clients.
 
 A warning looks at what saving would leave on the hotel (D-278): it names its line, goes once the reviewer corrects the value or keeps AMPM's, and comes when they type the mistake themselves. It never blocks Apply. The reviewer is warned when:

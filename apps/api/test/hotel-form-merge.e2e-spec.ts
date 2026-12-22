@@ -152,6 +152,29 @@ describe("Merging a hotel form (e2e, D-198)", () => {
     await calls.merge("ht", id, { planHash: "f".repeat(64), seen: preview.seen }).expect(409);
   });
 
+  it("adds an invited hotel with no destination only once the reviewer chooses one (D-281)", async () => {
+    const created = await staff
+      .create("sa", { target: "new", proposedName: "E2E Placeless Fort", isTest: true })
+      .expect(201);
+    const id: string = created.body.data.request.id;
+    expect(created.body.data.request).toMatchObject({ proposedDestinationId: null });
+    await submit(secretOf(created.body.data.link.url));
+    await calls.claim("ht", id).expect(200);
+    const slug = `${suite.prefix}placeless-fort`;
+    const unplaced = await decide(id, { newHotel: { slug } });
+    expect(unplaced.canMerge).toBe(false);
+    expect(unplaced.blockers.map((blocker) => blocker.code)).toEqual(["no_destination"]);
+    const place = { destinationId: suite.destinationId, slug };
+    const placed = await decide(id, (before) => ({ ...before.draft, newHotel: place }));
+    expect(placed).toMatchObject({ canMerge: true, blockers: [] });
+    const merged = await calls.merge("ht", id, { planHash: placed.planHash, seen: placed.seen });
+    expect(merged.status).toBe(200);
+    const hotel = await suite.prisma.hotel.findUniqueOrThrow({
+      where: { id: merged.body.data.hotelId },
+    });
+    expect(hotel).toMatchObject({ destinationId: suite.destinationId, status: "draft" });
+  });
+
   it("refuses a role without approve, an unclaimed request, a stale draft and undecided items", async () => {
     const link = await testLink(suite);
     await submit(link.secret);

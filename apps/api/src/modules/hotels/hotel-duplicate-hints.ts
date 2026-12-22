@@ -20,8 +20,9 @@ import { toStringList } from "./hotel-string-lists.js";
  * the name typed, its website is the address typed (core `normaliseWebAddress`: no scheme, `www.`, query
  * or trailing slash), or its website is on the same host. Deleted hotels are hints too: their slug and web
  * address stay taken. The website hints run only when a website is typed, as it is optional (D-192), and
- * the name warns too of a live new-hotel request of the same name in the destination chosen. Names are
- * compared here rather than in core, as `String.normalize` is not available everywhere core runs (Hermes).
+ * the name warns too of a live new-hotel request of the same name: in the destination chosen or naming
+ * none yet, or anywhere when none is chosen (D-281). Names are compared here rather than in core, as
+ * `String.normalize` is not available everywhere core runs (Hermes).
  */
 
 /** A catalogue hotel as the hints read it, deleted ones included. */
@@ -36,7 +37,7 @@ export interface HintCandidate {
   readonly destination: { readonly name: string };
 }
 
-/** A live new-hotel request in the destination asked for, as the name warning reads it (D-192). */
+/** A live new-hotel request, as the name warning reads it (D-192); its destination null until chosen. */
 export interface LiveProposal {
   readonly id: string;
   readonly reference: string;
@@ -218,7 +219,7 @@ export function duplicateHints(
  * never a block: two hotels in a destination may share a name.
  *
  * @example
- * liveRequestHints(await repo.liveProposalsIn(destinationId), { name: "Lake Palace" });
+ * liveRequestHints(await repo.liveProposals(destinationId), { name: "Lake Palace" });
  */
 export function liveRequestHints(
   proposals: readonly LiveProposal[],
@@ -227,7 +228,7 @@ export function liveRequestHints(
   const { words } = typedOf(query);
   const warned = proposals.flatMap((proposal) => {
     const { proposedName, proposedDestination } = proposal;
-    if (proposedName === null || proposedDestination === null) return [];
+    if (proposedName === null) return [];
     if (nameScore(words, nameTokens(proposedName)) !== 1) return [];
     const hint: HotelDuplicateLiveRequest = {
       requestId: proposal.id,
@@ -235,7 +236,7 @@ export function liveRequestHints(
       status: proposal.status,
       isTest: proposal.isTest,
       proposedName,
-      destinationName: proposedDestination.name,
+      destinationName: proposedDestination?.name ?? null,
       proposedWebAddress: proposal.proposedWebAddress,
     };
     return [hint];

@@ -130,6 +130,13 @@ describe("hotelInfoRequestCreateRequest", () => {
     expect(kept).toMatchObject({ proposedWebAddress: proposed.proposedWebAddress });
   });
 
+  it("takes a new hotel without a destination, chosen at the merge instead (D-281)", () => {
+    const { proposedDestinationId: _omitted, ...placeless } = proposed;
+    const parsed = hotelInfoRequestCreateRequest.parse(placeless);
+    expect(parsed).toMatchObject({ target: "new", proposedName: proposed.proposedName });
+    expect(parsed).not.toHaveProperty("proposedDestinationId");
+  });
+
   it("refuses a web address that is not an http or https address", () => {
     for (const address of ["not a web address", "ftp://synthetic-hotel.example", "lakeview"]) {
       const result = hotelInfoRequestCreateRequest.safeParse({

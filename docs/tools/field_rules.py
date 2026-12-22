@@ -503,9 +503,10 @@ TABLES["hotel_info_requests"] = T(
                         "the merge for target new",
                automation="One live request per hotel: partial unique index hotel_info_requests_hotel_live_key; "
                           + LIVE_REQUEST),
-    proposed_name=F(required="At creation for target new (CHECK hotel_info_requests_new_has_name_and_destination)",
+    proposed_name=F(required="At creation for target new (CHECK hotel_info_requests_new_has_name)",
                     validation="string, up to 255 characters"),
-    proposed_destination_id=F(required="At creation for target new (the same CHECK)",
+    proposed_destination_id=F(required="Optional (D-281): when staff do not choose one, the reviewer chooses or "
+                                       "adds it at the merge, which refuses a new hotel without one",
                               validation="references destinations"),
     proposed_web_address=F(required="Optional (D-192): staff may not know the hotel's website when they invite it",
                            validation="an http or https address, up to 255 characters, as staff typed it"),

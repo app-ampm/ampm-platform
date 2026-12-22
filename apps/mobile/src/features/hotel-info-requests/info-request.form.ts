@@ -109,7 +109,7 @@ const FIELD_NAME: Partial<Record<RequestField, string>> = {
 /** What a missing or unreadable value means, where the contract says nothing of its own. */
 const FIELD_MESSAGE: Partial<Record<RequestField, string>> = {
   proposedName: "Enter the hotel’s name",
-  proposedDestinationId: "Choose where the hotel is",
+  proposedDestinationId: "Choose a place from the list, or leave it",
   proposedWebAddress: WEB_ADDRESS,
   officialWebsite: WEB_ADDRESS,
   recipientEmail: EMAIL,
@@ -186,14 +186,15 @@ export function existingHotelBody(
 
 /**
  * The Invite a new hotel body: the proposed hotel, always its onboarding (the contract's rule), its
- * website left out when blank (D-192).
+ * website (D-192) and its place (D-281) left out when blank.
  */
 export function newHotelBody(draft: NewHotelDraft): HotelInfoRequestCreateRequestInput {
   const website = filled(draft.proposedWebAddress);
+  const place = filled(draft.proposedDestinationId);
   return {
     target: "new",
     proposedName: draft.proposedName.trim(),
-    proposedDestinationId: draft.proposedDestinationId,
+    ...(place === undefined ? {} : { proposedDestinationId: place }),
     ...(website === undefined ? {} : { proposedWebAddress: website }),
     ...staffFields(draft),
   };

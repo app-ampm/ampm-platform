@@ -27,7 +27,13 @@ interface HotelFieldsProps {
   readonly onAddDestination: (() => void) | undefined;
 }
 
-/** The proposed hotel: its name and its destination, required, and its website when known (D-192). */
+/** The invite's place may be left out: the hotel gives its city and the reviewer chooses it (D-281). */
+const INVITE_PLACE = {
+  helpText: inviteHotelCopy.placeHelp,
+  noneLabel: inviteHotelCopy.placeNone,
+} as const;
+
+/** The proposed hotel: its name, required, and its place (D-281) and website (D-192) when known. */
 function ProposedHotelFields({ draft, patch, errors, onAddDestination }: HotelFieldsProps) {
   return (
     <>
@@ -45,6 +51,7 @@ function ProposedHotelFields({ draft, patch, errors, onAddDestination }: HotelFi
         onChange={(proposedDestinationId) => patch({ proposedDestinationId })}
         error={errors.proposedDestinationId}
         onAddDestination={onAddDestination}
+        optional={INVITE_PLACE}
       />
       <Input
         label={inviteHotelCopy.websiteLabel}

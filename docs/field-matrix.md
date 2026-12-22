@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-21 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-22 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -22,7 +22,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 |---|---|---|---|---|---|
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
-| C — Hotel intelligence | 19 | 283 | 85 | 117 | 33 |
+| C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 36 | 13 | 29 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
@@ -37,7 +37,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1403** | **565** | **689** | **155** |
+| **Total** | **130** | **1403** | **564** | **689** | **155** |
 
 Fields by visibility class: CLIENT 656, INTERNAL 486, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
@@ -846,8 +846,8 @@ Created at stage: **Hotel intake** · Default editor: SA; HT · Default visibili
 | `kind` | one of the listed options | onboarding, refresh | SA; HT, at creation | INTERNAL | At creation | — |
 | `target` | one of the listed options | existing, new | SA; HT, at creation | INTERNAL | At creation | — |
 | `hotel_id` (FK) | references hotels; nullable for a new hotel until the merge |  | SA; HT | INTERNAL | At creation for target existing (CHECK hotel_info_requests_existing_has_hotel); set at the merge for target new | One live request per hotel: partial unique index hotel_info_requests_hotel_live_key; live means open, submitted, in_review or changes_requested; a soft-deleted request frees it |
-| `proposed_name` | string, up to 255 characters |  | SA; HT | INTERNAL | At creation for target new (CHECK hotel_info_requests_new_has_name_and_destination) | — |
-| `proposed_destination_id` (FK) | references destinations |  | SA; HT | INTERNAL | At creation for target new (the same CHECK) | — |
+| `proposed_name` | string, up to 255 characters |  | SA; HT | INTERNAL | At creation for target new (CHECK hotel_info_requests_new_has_name) | — |
+| `proposed_destination_id` (FK) | references destinations |  | SA; HT | INTERNAL | Optional (D-281): when staff do not choose one, the reviewer chooses or adds it at the merge, which refuses a new hotel without one | — |
 | `proposed_web_address` | an http or https address, up to 255 characters, as staff typed it |  | SA; HT | INTERNAL | Optional (D-192): staff may not know the hotel's website when they invite it | — |
 | `proposed_web_address_key` | core normaliseWebAddress of proposed_web_address, up to 2,048 characters |  | SYS | INTERNAL | System, for target new when a website is given; null otherwise | One live new-hotel request per key: partial unique index hotel_info_requests_web_address_live_key; live means open, submitted, in_review or changes_requested; a soft-deleted request frees it |
 | `official_website` | string, up to 255 characters; entered by staff |  | SA; HT | INTERNAL | Optional | — |
