@@ -26,7 +26,7 @@ import { demoRequestNote } from "./demo-request-note.js";
 import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
-import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
+import { EnquiryInsightsRepository, NO_ANSWER } from "./enquiry-insights.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
@@ -105,7 +105,7 @@ export class EnquiriesClientService {
     const { rows, nextCursor } = await this.enquiries.listForAccount(accountId, query);
     const answers = await this.insights.answersFor(rows.map((row) => row.id));
     return {
-      items: rows.map((row) => toEnquiryClientView(row, answers.get(row.id) ?? null)),
+      items: rows.map((row) => toEnquiryClientView(row, answers.get(row.id) ?? NO_ANSWER)),
       nextCursor,
     };
   }

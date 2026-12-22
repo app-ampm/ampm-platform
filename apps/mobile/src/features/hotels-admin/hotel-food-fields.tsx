@@ -1,7 +1,7 @@
 import { CuisineChips } from "./hotel-cuisine-chips";
 import { TRI_STATES } from "./hotel-form-fields";
+import { HotelFormCard } from "./hotel-form-card";
 import type { ProfileFieldsProps } from "./hotel-profile.bindings";
-import { ProfileSection } from "./hotel-profile-section";
 import { triStateLabel } from "./hotels-admin.format";
 import { MediaOptionPicker } from "./media-option-picker";
 
@@ -38,35 +38,32 @@ function FoodFacts({ draft, patch }: Pick<ProfileFieldsProps, "draft" | "patch">
 }
 
 export interface HotelFoodFieldsProps extends ProfileFieldsProps {
-  /** The cuisine options load only while the editor is open. */
-  readonly open: boolean;
-  /** The cuisines the hotel had when the editor opened (none for a new hotel). */
+  /** The cuisines the hotel has as it is saved (none for a new hotel). */
   readonly savedCuisines: readonly string[];
 }
 
 /**
- * The profile editor's "Food and beverage" section (D-178): the hotel's cuisines as chips, then three
+ * The hotel form's "Food and drink" card (D-178): the hotel's cuisines as chips, then three
  * facts as Not known / Yes / No. Not known saves null, so a hotel that has not said is never recorded
  * as a "no"; that is why these are pickers and never toggles.
  *
- *   <HotelFoodFields open={open} savedCuisines={hotel?.cuisines ?? []} {...fields} />
+ *   <HotelFoodFields {...form.fields} savedCuisines={hotel?.cuisines ?? []} />
  */
-export function HotelFoodFields({ open, savedCuisines, ...props }: HotelFoodFieldsProps) {
+export function HotelFoodFields({ savedCuisines, ...props }: HotelFoodFieldsProps) {
   const { draft, patch, errors } = props;
   return (
-    <ProfileSection
+    <HotelFormCard
       title="Food and drink"
       description="“Not known” means the hotel has not said. It is never saved as a no."
       testID="hotel-food"
     >
       <CuisineChips
-        open={open}
         chosen={draft.cuisines}
         saved={savedCuisines}
         onChange={(cuisines) => patch({ cuisines })}
         error={errors.cuisines}
       />
       <FoodFacts draft={draft} patch={patch} />
-    </ProfileSection>
+    </HotelFormCard>
   );
 }

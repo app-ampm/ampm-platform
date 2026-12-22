@@ -8,6 +8,7 @@ import { QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui
 
 import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationDesk } from "./destination-desk";
@@ -21,21 +22,19 @@ export interface DestinationScreenProps {
   readonly destinationName?: string | undefined;
 }
 
+const ALL_PLACES = "/hotels/destinations";
+
 /** The page around everything but the place itself: loading, refused, offline. */
 function DestinationFrame({ title, children }: { title: string; children: ReactNode }) {
-  const router = useRouter();
+  const back = useBackTo(ALL_PLACES);
   const { isWide } = useWindowClass();
   return (
     <Screen
       width="split"
       header={
         <Stack gap={5}>
-          {isWide ? <BackLink label="All places" onPress={() => router.back()} /> : null}
-          <ScreenHeader
-            size="display"
-            title={title}
-            onBack={isWide ? undefined : () => router.back()}
-          />
+          {isWide ? <BackLink label="All places" onPress={back} /> : null}
+          <ScreenHeader size="display" title={title} onBack={isWide ? undefined : back} />
         </Stack>
       }
     >
@@ -69,6 +68,7 @@ export interface DestinationPageProps {
  */
 export function DestinationScreen({ destinationId, destinationName }: DestinationScreenProps) {
   const router = useRouter();
+  const back = useBackTo(ALL_PLACES);
   const goToSignIn = useGoToSignIn();
   const planNeeded = usePlanNeeded();
   const { isWide } = useWindowClass();
@@ -95,7 +95,7 @@ export function DestinationScreen({ destinationId, destinationName }: Destinatio
   return (
     <Page
       place={place.data}
-      onBack={() => router.back()}
+      onBack={back}
       onShowHotels={() => router.push({ pathname: "/hotels", params: { destinationId } })}
     />
   );

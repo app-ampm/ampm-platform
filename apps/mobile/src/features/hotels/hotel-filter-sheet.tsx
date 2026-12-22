@@ -132,6 +132,7 @@ export function HotelFilterSheet(props: HotelFilterSheetProps) {
       open={open}
       onClose={onClose}
       title="Filters"
+      asksBeforeClosing={false}
       testID="hotel-filter-sheet"
       footer={
         <SheetFooter doneLabel={doneLabel} onClose={onClose} onClear={isSet ? clear : null} />

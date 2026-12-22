@@ -114,18 +114,6 @@ describe("HotelsListScreen across widths (Admin-Hotels)", () => {
     await fireEvent.press(await screen.findByTestId("hotel-import-link"));
     expect(mockRouter.push).toHaveBeenCalledWith("/hotels-admin/import");
   });
-
-  it("keeps a new hotel being typed when the window crosses 1024, both ways", async () => {
-    mockWindow.width = 390;
-    await renderWithApi(<HotelsListScreen />, hotelsFetch);
-    await fireEvent.press(await screen.findByTestId("hotel-new"));
-    await fireEvent.changeText(await screen.findByTestId("hotel-brand"), "Synthetic Hotels");
-    await resizeTo(1440);
-    expect(await screen.findByText("Last checked")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Synthetic Hotels");
-    await resizeTo(390);
-    expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Synthetic Hotels");
-  });
 });
 
 describe("HotelImportScreen across 1024", () => {

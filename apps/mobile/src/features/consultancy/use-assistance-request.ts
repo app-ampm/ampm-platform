@@ -10,10 +10,14 @@ import {
 import { isAppError, type AssistanceRequestResponse, type ServiceKey } from "@ampm/core";
 import { useToast, type WeddingFunction } from "@ampm/ui";
 
+import { useBackTo } from "@/navigation/use-back-to";
+import { useUnsavedPage, type UnsavedPage } from "@/navigation/use-unsaved-page";
+
 import {
   DEFAULT_SERVICES,
   helpMeChooseMessage,
   othersSummary,
+  requestHome,
   requestNeeds,
   requestReady,
   serviceNames,
@@ -33,6 +37,8 @@ import {
 } from "./new-request.form";
 
 export interface AssistanceRequestForm {
+  /** Asks before what was entered is lost, for `UnsavedSheet`. */
+  readonly page: UnsavedPage;
   readonly state: AssistanceRequestState;
   /** The typed request (the state's own), so the shared field groups can read it. */
   readonly draft: NewRequestDraft;
@@ -59,29 +65,39 @@ export interface AssistanceRequestForm {
 export type RequestStart = Pick<AssistanceRequestState, "target"> &
   Partial<Omit<AssistanceRequestState, "target">>;
 
+interface EnteredRequest {
+  readonly target: RequestTarget;
+  readonly services: readonly ServiceKey[];
+  readonly functions: readonly WeddingFunction[] | undefined;
+  readonly draft: Partial<NewRequestDraft>;
+}
+
+/** The page's words: what was entered, over what AMPM already knows. */
+function shownRequest(entered: EnteredRequest, known: KnownRequest): AssistanceRequestState {
+  return {
+    ...entered,
+    functions: entered.functions ?? known.functions,
+    draft: { ...EMPTY_REQUEST_DRAFT, ...known.draft, ...entered.draft },
+  };
+}
+
 /**
  * What has been entered, over what AMPM already knows: a known value shows until the person changes that
  * one field, so facts that arrive late never overwrite what was typed.
  */
 function useRequestState(start: RequestStart, known: KnownRequest) {
-  const [entered, setEntered] = useState<{
-    readonly target: RequestTarget;
-    readonly services: readonly ServiceKey[];
-    readonly functions: readonly WeddingFunction[] | undefined;
-    readonly draft: Partial<NewRequestDraft>;
-  }>({
+  const [opened] = useState<EnteredRequest>({
     target: start.target,
     services: start.services ?? DEFAULT_SERVICES,
     functions: start.functions,
     draft: start.draft ?? {},
   });
-  const state: AssistanceRequestState = {
-    ...entered,
-    functions: entered.functions ?? known.functions,
-    draft: { ...EMPTY_REQUEST_DRAFT, ...known.draft, ...entered.draft },
-  };
+  const [entered, setEntered] = useState(opened);
+  const state = shownRequest(entered, known);
   return {
     state,
+    /** Something here differs from what the page opened with. */
+    isChanged: JSON.stringify(state) !== JSON.stringify(shownRequest(opened, known)),
     setTarget: (target: RequestTarget) => setEntered((now) => ({ ...now, target })),
     toggleHotel: (hotelId: string) =>
       setEntered((now) => {
@@ -101,30 +117,32 @@ function useRequestState(start: RequestStart, known: KnownRequest) {
 }
 
 /** What follows a sent or saved request: the first enquiry, the drafts, or Sales' word for a demo. */
-function useAfterRequest() {
+function useAfterRequest({ target }: AssistanceRequestState, { moveOn }: UnsavedPage) {
   const router = useRouter();
+  const back = useBackTo(requestHome(target));
   const toast = useToast();
   return (result: AssistanceRequestResponse, asDraft: boolean): void => {
     if (result.kind === "routed_to_sales") {
       toast.show({ title: "We’ve told our team", tone: "success" });
-      router.back();
+      moveOn(back);
       return;
     }
     if (asDraft) {
       toast.show({ title: "Saved as a draft", description: "Finish it from your enquiries." });
-      router.replace("/portal/requests");
+      moveOn(() => router.replace("/portal/requests"));
       return;
     }
     const [first] = result.items;
     const description = othersSummary(result.items.length) ?? undefined;
     toast.show({ title: "Your enquiry has been sent", description, tone: "success" });
-    if (first)
-      router.replace({ pathname: "/portal/requests/[id]", params: { id: first.enquiry.id } });
+    if (!first) return;
+    const { id } = first.enquiry;
+    moveOn(() => router.replace({ pathname: "/portal/requests/[id]", params: { id } }));
   };
 }
 
 /** Help choosing: a chat with the Hotel team about the destination, its first message the request. */
-function useHelpMeChoose(state: AssistanceRequestState) {
+function useHelpMeChoose(state: AssistanceRequestState, { moveOn }: UnsavedPage) {
   const router = useRouter();
   const open = useOpenConversation();
   const destinationId = state.target.kind === "choose" ? (state.target.destinationId ?? "") : "";
@@ -138,8 +156,8 @@ function useHelpMeChoose(state: AssistanceRequestState) {
     open.mutate(
       { subject: `Help me choose a hotel in ${name}`, body, destinationId },
       {
-        onSuccess: (conversation) =>
-          router.replace({ pathname: "/portal/chat/[id]", params: { id: conversation.id } }),
+        onSuccess: ({ id }) =>
+          moveOn(() => router.replace({ pathname: "/portal/chat/[id]", params: { id } })),
       },
     );
   };
@@ -148,18 +166,20 @@ function useHelpMeChoose(state: AssistanceRequestState) {
 
 /**
  * The ask page's state and its writes (CP-07, D-227): sending the request (one enquiry per hotel) or
- * saving it as drafts, and "help me choose" opening a chat instead.
+ * saving it as drafts, and "help me choose" opening a chat instead. The page is held while something
+ * entered has not been sent or saved.
  */
 export function useAssistanceRequest(
   start: RequestStart,
   known: KnownRequest,
 ): AssistanceRequestForm {
-  const form = useRequestState(start, known);
+  const { isChanged, ...form } = useRequestState(start, known);
   const { state } = form;
+  const page = useUnsavedPage(isChanged);
   const toast = useToast();
   const request = useSendAssistanceRequest();
-  const choose = useHelpMeChoose(state);
-  const after = useAfterRequest();
+  const choose = useHelpMeChoose(state, page);
+  const after = useAfterRequest(state, page);
   const write = (asDraft: boolean): void => {
     const body = toAssistanceRequest(state, asDraft);
     if (!body || request.isPending) return;
@@ -173,6 +193,7 @@ export function useAssistanceRequest(
   return {
     ...form,
     ...failureOf(request.error ?? choose.mutation.error),
+    page,
     draft: state.draft,
     errors: formErrors(state.draft),
     canSend: requestReady(state),

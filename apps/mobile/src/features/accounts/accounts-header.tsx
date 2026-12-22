@@ -4,6 +4,7 @@ import type { ClientAccountStatus } from "@ampm/core";
 import { Button, FilterChip, Row, ScreenHeader, Stack } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { accountStatusLabel } from "./accounts.format";
@@ -62,7 +63,7 @@ function StatusChips({ status, onStatus }: Omit<AccountsHeaderProps, "onSearch">
  *   <AccountsHeader status={status} onStatus={setStatus} onSearch={setWords} />
  */
 export function AccountsHeader({ status, onStatus, onSearch }: AccountsHeaderProps) {
-  const router = useRouter();
+  const back = useBackTo("/leads");
   const { isWide, isRailExpanded } = useWindowClass();
   const { canReadSavedHotels } = useAccountPermissions();
   const search = (className: string) => (
@@ -80,7 +81,7 @@ export function AccountsHeader({ status, onStatus, onSearch }: AccountsHeaderPro
         title="Client accounts"
         subtitle="People who can sign in. We make every account ourselves."
         // The open menu lists the accounts; without it the way back is to the leads.
-        onBack={isRailExpanded ? undefined : () => router.back()}
+        onBack={isRailExpanded ? undefined : back}
         actions={
           isWide ? (
             <>

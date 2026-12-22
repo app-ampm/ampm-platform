@@ -1,5 +1,3 @@
-import { useRouter } from "expo-router";
-
 import { useCompare, useHotelEnquiries, useSavedHotels } from "@ampm/api-client";
 import {
   countWord,
@@ -23,6 +21,8 @@ import {
 
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useAreaNavigation } from "@/navigation/use-area-navigation";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { latestByHotel } from "../portal/saved-status.format";
@@ -72,7 +72,7 @@ function useForWhom(canAsk: boolean): string | undefined {
  * can hold fewer: with fewer than two there is nothing to compare, and the page points back.
  */
 export function CompareScreen({ ids }: CompareScreenProps) {
-  const router = useRouter();
+  const back = useBackTo("/hotels/saved");
   const { isWide } = useWindowClass();
   const { canRequest } = useHotelPagePermissions();
   const forWhom = useForWhom(canRequest);
@@ -89,7 +89,7 @@ export function CompareScreen({ ids }: CompareScreenProps) {
             titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
             title="Side by side"
             subtitle={forWhom}
-            onBack={isWide ? undefined : () => router.back()}
+            onBack={isWide ? undefined : back}
             actions={
               canAskAll ? <CompareActions ids={compare.data.items.map(({ id }) => id)} /> : null
             }
@@ -104,7 +104,7 @@ export function CompareScreen({ ids }: CompareScreenProps) {
 
 /** Changing which hotels stand here, and asking about all of them at once (CP-07, W5 slice 5c). */
 function CompareActions({ ids }: { readonly ids: readonly string[] }) {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   const { isWide } = useWindowClass();
   const size = isWide ? "md" : "sm";
   return (
@@ -112,7 +112,7 @@ function CompareActions({ ids }: { readonly ids: readonly string[] }) {
       <Button
         variant="secondary"
         size={size}
-        onPress={() => router.dismissTo("/hotels/saved")}
+        onPress={() => open("/hotels/saved")}
         testID="compare-change"
       >
         Choose other hotels
@@ -133,12 +133,12 @@ interface CompareBodyProps {
 }
 
 function CompareBody({ ids, compare, canAsk }: CompareBodyProps) {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   const goToSignIn = useGoToSignIn();
   const toSaved = {
     label: "Choose from your saved hotels",
     variant: "primary" as const,
-    onPress: () => router.dismissTo("/hotels/saved"),
+    onPress: () => open("/hotels/saved"),
   };
   if (!inCompareRange(ids))
     return (

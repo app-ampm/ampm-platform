@@ -165,6 +165,7 @@ export function InfoRequestFilterSheet({
       onClose={onClose}
       title="Filter the forms"
       size="full"
+      asksBeforeClosing={false}
       testID="requests-filter-sheet"
       footer={
         <Button fullWidth onPress={onClose} testID="requests-filter-done">

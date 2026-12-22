@@ -34,7 +34,7 @@ export function CredentialsForm(props: CredentialsFormProps) {
         size="lg"
         value={email}
         onChangeText={setEmail}
-        placeholder="name@ampmverse.com"
+        placeholder="e.g. name@ampmverse.com"
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
@@ -123,7 +123,7 @@ export function SpareCodeForm({ onSubmit, onBack, pending, errorText }: SpareCod
         size="lg"
         value={code}
         onChangeText={setCode}
-        placeholder="ABCDE-23456"
+        placeholder="e.g. ABCDE-23456"
         autoCapitalize="characters"
         autoComplete="off"
         errorText={errorText}

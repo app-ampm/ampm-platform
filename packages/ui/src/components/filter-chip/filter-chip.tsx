@@ -7,6 +7,7 @@ import {
 import { Pressable, View, type PressableProps } from "react-native";
 
 import { uiCopy } from "../../copy";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
 import type { WeddingFunction } from "../function-mark/function-mark.styles";
 import { Icon, type IconName } from "../icon";
@@ -113,10 +114,12 @@ export const FilterChip: ForwardRefExoticComponent<
     className,
     accessibilityLabel,
     testID,
+    onPress,
     ...rest
   },
   ref,
 ) {
+  const press = useUnsavedField(selected, onPress);
   const spoken = count === undefined ? label : uiCopy.filterChip.spokenWithCount(label, count);
   return (
     <Pressable
@@ -129,6 +132,7 @@ export const FilterChip: ForwardRefExoticComponent<
       disabled={disabled}
       className={cn(filterChipTargetStyles({ kind, disabled }), className)}
       testID={testID}
+      onPress={press}
       {...rest}
     >
       <ChipPill {...{ label, count, kind, of, icon, selected, disabled, testID }} />

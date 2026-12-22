@@ -16,18 +16,17 @@ const CUISINE_OPTIONS_STALE_MS = 5 * 60 * 1000;
  * The cuisine choices the staff profile editor offers (`GET /hotels-admin/cuisine-options`, every reader
  * of `hotels.hotel_profiles_client_fields.read`; D-178): the configured options (`hotel.cuisine_options`)
  * and the label for anything else ("Other"). Staff who cannot read the configuration inventory still get
- * it. Pass `enabled: false` until the editor opens, so a closed sheet sends nothing.
+ * it.
  *
- *   const cuisines = useHotelCuisineOptions({ enabled: open });
+ *   const cuisines = useHotelCuisineOptions();
  *   cuisines.data?.options; // ["Indian", "Continental", …]
  */
-export function useHotelCuisineOptions({ enabled = true }: { readonly enabled?: boolean } = {}) {
+export function useHotelCuisineOptions() {
   const api = useApiClient();
   return useQuery<HotelCuisineOptionsView>({
     queryKey: HOTEL_CUISINE_OPTIONS_QUERY_KEY,
     queryFn: ({ signal }) =>
       api.get("/hotels-admin/cuisine-options", hotelCuisineOptionsView, signal),
     staleTime: CUISINE_OPTIONS_STALE_MS,
-    enabled,
   });
 }

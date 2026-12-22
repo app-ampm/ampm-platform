@@ -10,7 +10,7 @@ function Controlled() {
   return (
     <Input
       label="Guest name"
-      placeholder="Priya Sharma"
+      placeholder="e.g. Priya Sharma"
       value={value}
       onChangeText={setValue}
       helpText="As on the invitation"
@@ -90,10 +90,10 @@ export const stories = defineStories({
             label="Email"
             required
             leadingIcon="mail"
-            placeholder="name@email.com"
+            placeholder="e.g. name@email.com"
             keyboardType="email-address"
           />
-          <Input label="Search hotels" size="lg" placeholder="Udaipur" leadingIcon="search" />
+          <Input label="Search hotels" size="lg" placeholder="e.g. Udaipur" leadingIcon="search" />
         </Stack>
       ),
     },

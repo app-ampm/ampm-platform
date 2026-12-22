@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
 
 import {
   useHotel,
@@ -23,12 +22,19 @@ import {
 
 import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
+import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useHotelPagePermissions } from "@/features/hotels/hotel-actions";
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { knownRequest, stateFromDraft, type RequestTarget } from "./assistance-request.form";
+import {
+  knownRequest,
+  requestHome,
+  stateFromDraft,
+  type RequestTarget,
+} from "./assistance-request.form";
 import { ASKING_CLOSED } from "./consultancy.format";
 import { RequestHotelsCard } from "./request-hotels-card";
 import { RequestMoreCard } from "./request-more-card";
@@ -64,19 +70,16 @@ function useTargetLine(target: RequestTarget): string | undefined {
 }
 
 function AskHeader({ form }: RequestFormProps) {
-  const router = useRouter();
-  const { isWide } = useWindowClass();
-  const line = useTargetLine(form.state.target);
   const { target } = form.state;
+  const back = useBackTo(requestHome(target));
+  const { isWide } = useWindowClass();
+  const line = useTargetLine(target);
   const [hotelId = ""] = target.kind === "hotels" ? target.hotelIds : [];
   const { data: hotel } = useHotel(hotelId);
-  if (!isWide)
-    return (
-      <ScreenHeader title="Ask about your dates" subtitle={line} onBack={() => router.back()} />
-    );
+  if (!isWide) return <ScreenHeader title="Ask about your dates" subtitle={line} onBack={back} />;
   return (
     <Stack gap={3}>
-      <BackLink label={hotel?.name ?? "Back"} onPress={() => router.back()} testID="request-back" />
+      <BackLink label={hotel?.name ?? "Back"} onPress={back} testID="request-back" />
       <ScreenHeader
         size="display"
         titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
@@ -131,21 +134,19 @@ function AskPage({ start }: { readonly start: RequestStart }) {
         {cards}
         {isDesktop ? <RequestSideCard form={form} onAddHotels={onAddHotels} /> : null}
       </Columns>
+      <UnsavedSheet {...form.page} />
     </Screen>
   );
 }
 
 /** A saved draft, loaded and opened on the page to finish. */
 function ResumeDraft({ draftId }: { readonly draftId: string }) {
-  const router = useRouter();
+  const back = useBackTo("/portal/requests");
   const enquiry = useHotelEnquiry(draftId);
   const goToSignIn = useGoToSignIn();
   if (enquiry.isSuccess) return <AskPage start={stateFromDraft(enquiry.data)} />;
   return (
-    <Screen
-      width="content"
-      header={<ScreenHeader title="Ask about your dates" onBack={() => router.back()} />}
-    >
+    <Screen width="content" header={<ScreenHeader title="Ask about your dates" onBack={back} />}>
       {enquiry.isError ? (
         <QueryErrorState
           error={enquiry.error}
@@ -170,7 +171,8 @@ export interface AssistanceRequestStart {
  * CP-07 (App-AskHotel, Portal-Ask): one page, filled in from what AMPM already knows, that asks about one
  * hotel or several, each its own enquiry, sent or saved for later; or, with no hotel yet, starts a chat
  * with the hotel team about a place. A client whose plan does not include asking is shown the plans
- * instead of a form they could not send. A form screen: a way back, no tab bar.
+ * instead of a form they could not send. A form screen: a way back, which asks before what was entered is
+ * lost, and no tab bar.
  */
 export function AssistanceRequestScreen({ start }: { readonly start: AssistanceRequestStart }) {
   const isKnown = useMe().data !== undefined;
@@ -180,6 +182,7 @@ export function AssistanceRequestScreen({ start }: { readonly start: AssistanceR
     <FormGate
       title="Ask about your dates"
       signInTitle="Sign in to ask about your dates"
+      home={requestHome(start.target)}
       closed={isKnown && !canRequest ? planNeeded : undefined}
     >
       {start.draftId ? (

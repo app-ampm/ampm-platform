@@ -1,19 +1,20 @@
 import { useHotelEnquiries, useMe } from "@ampm/api-client";
 
-import { isWaitingOnClient } from "@/features/portal/next-step";
+import { isAnswerDue } from "@/features/portal/next-step";
 import { useIsSignedIn } from "@/lib/session";
 
 import type { ClientAreaKey } from "./client-areas";
 import { useUnreadNoticeCount } from "./use-unread-notices";
 
-/** How many of the client's enquiries hold a proposal they have still to answer; none where they have no enquiries. */
+/** How many of the client's enquiries need their answer, the ones the list shows in gold; none where they may not ask. */
 export function useEnquiriesToAnswer(): number {
   const me = useMe({ enabled: useIsSignedIn() });
   const canAsk =
     me.data?.principal.type === "client" &&
     me.data.entitlements.modules.includes("hotel_assistance");
   const enquiries = useHotelEnquiries({}, { enabled: canAsk });
-  return canAsk ? enquiries.items.filter(isWaitingOnClient).length : 0;
+  const now = new Date();
+  return canAsk ? enquiries.items.filter((enquiry) => isAnswerDue(enquiry, now)).length : 0;
 }
 
 /**

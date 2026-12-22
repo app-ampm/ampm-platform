@@ -1,28 +1,41 @@
-import { fireEvent, screen, waitFor } from "../../test/render";
+import { act, fireEvent, screen, waitFor } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
-import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
+import { HotelProfileScreen } from "./hotel-profile-screen";
 import { profileEditorFetch, type CapturedSave } from "./hotel-profile.test-utils";
 import {
   DESTINATION_ID,
   destinationListItemFixture,
   failure,
-  hotelStaffViewFixture,
+  HOTEL_ID,
+  hotelStaffDetailViewFixture,
   ok,
   renderWithApi,
   routedFetch,
   type FetchFn,
 } from "./hotels-admin.test-utils";
 
+const mockRouter = {
+  back: jest.fn(),
+  push: jest.fn(),
+  replace: jest.fn(),
+  canGoBack: () => true,
+};
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+  // Leaving is tested with the real router (hotel-profile-leaving.test.tsx).
+  usePreventRemove: () => () => undefined,
+}));
+
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
   default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-const noop = (): void => {};
 const NOTES = "Synthetic internal note";
 
 /** The hotel as a reader of its notes gets it, and as someone who cannot read them does. */
-const withNotes = () => hotelStaffViewFixture({ internalRating: 4, internalNotes: NOTES });
+const withNotes = () => hotelStaffDetailViewFixture({ internalRating: 4, internalNotes: NOTES });
 function withoutNotes() {
   const { internalRating: _rating, internalNotes: _notes, ...profile } = withNotes();
   return profile;
@@ -35,13 +48,12 @@ async function saveRoomsChange(): Promise<void> {
   expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
 }
 
-describe("HotelProfileEditSheet", () => {
+beforeEach(() => jest.clearAllMocks());
+
+describe("HotelProfileScreen", () => {
   it("adds a hotel: fills the name, picks a destination and posts the profile", async () => {
     const captured: CapturedSave = {};
-    await renderWithApi(
-      <HotelProfileEditSheet open hotel={null} onClose={noop} />,
-      profileEditorFetch(captured),
-    );
+    await renderWithApi(<HotelProfileScreen />, profileEditorFetch(captured));
     await fireEvent.changeText(await screen.findByTestId("hotel-name"), "Cliff House");
     await fireEvent.press(await screen.findByTestId("hotel-destination"));
     await fireEvent.press(await screen.findByTestId(`hotel-destination-option-${DESTINATION_ID}`));
@@ -56,10 +68,7 @@ describe("HotelProfileEditSheet", () => {
 
   it("blocks submit and names a missing required field", async () => {
     const captured: CapturedSave = {};
-    await renderWithApi(
-      <HotelProfileEditSheet open hotel={null} onClose={noop} />,
-      profileEditorFetch(captured),
-    );
+    await renderWithApi(<HotelProfileScreen />, profileEditorFetch(captured));
     await fireEvent.press(await screen.findByTestId("hotel-profile-submit"));
     expect(await screen.findByText("Give the hotel a name")).toBeOnTheScreen();
     expect(screen.getByText("Check the highlighted fields")).toBeOnTheScreen();
@@ -68,14 +77,11 @@ describe("HotelProfileEditSheet", () => {
 
   it("names an error in a lower panel when it blocks the save, and sends nothing", async () => {
     const captured: CapturedSave = {};
-    await renderWithApi(
-      <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
-      profileEditorFetch(captured),
-    );
+    await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, profileEditorFetch(captured));
     await fireEvent.changeText(await screen.findByTestId("hotel-maps-url"), "https://example.com");
     await fireEvent.changeText(screen.getByTestId("hotel-min-nights"), "0");
     await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
-    // The toast is announced and names the highest field to fix, wherever it sits on the sheet.
+    // The toast is announced and names the first field to fix, wherever it sits on the page.
     expect(await screen.findByText("Check the highlighted fields")).toBeOnTheScreen();
     expect(
       screen.getByText(
@@ -91,10 +97,7 @@ describe("HotelProfileEditSheet", () => {
 
   it("checks a PIN against the destination's country, India here", async () => {
     const captured: CapturedSave = {};
-    await renderWithApi(
-      <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
-      profileEditorFetch(captured),
-    );
+    await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, profileEditorFetch(captured));
     await screen.findByTestId("hotel-destination");
     await fireEvent.changeText(screen.getByTestId("hotel-postal-code"), "013001");
     await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
@@ -110,10 +113,7 @@ describe("HotelProfileEditSheet", () => {
 
   it("edits a hotel: seeds from its profile and patches only what changed", async () => {
     const captured: CapturedSave = {};
-    await renderWithApi(
-      <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
-      profileEditorFetch(captured),
-    );
+    await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, profileEditorFetch(captured));
     await screen.findByDisplayValue("The Lakeside Palace");
     await fireEvent.changeText(screen.getByTestId("hotel-rooms"), "150");
     await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
@@ -122,16 +122,27 @@ describe("HotelProfileEditSheet", () => {
     expect(captured.updated).toEqual({ totalRooms: 150 });
   });
 
-  it("closes without a request when nothing changed", async () => {
+  it("keeps what is typed when a newer copy of the hotel arrives, and takes the rest from it", async () => {
     const captured: CapturedSave = {};
-    const onClose = jest.fn();
-    await renderWithApi(
-      <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={onClose} />,
-      profileEditorFetch(captured),
-    );
+    let hotel = hotelStaffDetailViewFixture({ totalRooms: 120 });
+    const fetch: FetchFn = (input, init) => profileEditorFetch(captured, { hotel })(input, init);
+    const queryClient = await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, fetch);
+    await fireEvent.changeText(await screen.findByTestId("hotel-brand"), "Example Collection");
+    hotel = hotelStaffDetailViewFixture({ totalRooms: 140, brand: "From an import" });
+    await act(() => queryClient.invalidateQueries());
+    await waitFor(() => expect(screen.getByTestId("hotel-rooms")).toHaveDisplayValue("140"));
+    expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Example Collection");
+    await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
+    expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
+    expect(captured.updated).toEqual({ brand: "Example Collection" });
+  });
+
+  it("goes back without a request when nothing changed", async () => {
+    const captured: CapturedSave = {};
+    await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, profileEditorFetch(captured));
     await screen.findByDisplayValue("The Lakeside Palace");
     await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
     expect(captured.updated).toBeUndefined();
   });
 
@@ -145,45 +156,51 @@ describe("HotelProfileEditSheet", () => {
           : ok({ items: [destinationListItemFixture()] });
       },
     });
-    await renderWithApi(<HotelProfileEditSheet open hotel={null} onClose={noop} />, fetch);
+    await renderWithApi(<HotelProfileScreen />, fetch);
     await fireEvent.press(await screen.findByTestId("hotel-destination-retry"));
     expect(await screen.findByTestId("hotel-destination")).toBeOnTheScreen();
   });
 
   it("guides staff to add a destination first when none exist", async () => {
     await renderWithApi(
-      <HotelProfileEditSheet open hotel={null} onClose={noop} />,
+      <HotelProfileScreen />,
       routedFetch({ "/hotels-admin/destinations": () => ok({ items: [] }) }),
     );
     expect(
       await screen.findByText("Every hotel belongs to a place. Add one first."),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-destination")).toBeNull();
-    // No way to Destinations unless the screen hands one over (a role that may add destinations).
+    // No way to Destinations for a role that may not add one.
     expect(screen.queryByTestId("hotel-destination-add")).toBeNull();
   });
 
   it("offers the way to Destinations when none exist and the role may add one", async () => {
-    const onAddDestination = jest.fn();
     await renderWithApi(
-      <HotelProfileEditSheet
-        open
-        hotel={null}
-        onClose={noop}
-        onAddDestination={onAddDestination}
-      />,
-      routedFetch({ "/hotels-admin/destinations": () => ok({ items: [] }) }),
+      <HotelProfileScreen />,
+      routedFetch({
+        "/hotels-admin/destinations": () => ok({ items: [] }),
+        "/me": () => ok(staffMeFixture(["HT"])),
+      }),
     );
     await fireEvent.press(await screen.findByTestId("hotel-destination-add"));
-    expect(onAddDestination).toHaveBeenCalledTimes(1);
+    expect(mockRouter.push).toHaveBeenCalledWith("/hotels-admin/destinations");
+  });
+
+  it("says so to a role that changes no hotel, before they type anything", async () => {
+    await renderWithApi(
+      <HotelProfileScreen hotelId={HOTEL_ID} />,
+      profileEditorFetch({}, { me: staffMeFixture(["SM"]) }),
+    );
+    expect(await screen.findByText("Not available for your role")).toBeOnTheScreen();
+    expect(screen.queryByTestId("hotel-profile-submit")).toBeNull();
   });
 
   describe("the internal rating and notes (D-171)", () => {
     it("shows them to the Hotel team, seeded, and sends what they change", async () => {
       const captured: CapturedSave = {};
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={withNotes()} onClose={noop} />,
-        profileEditorFetch(captured, { me: staffMeFixture(["HT"]) }),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel: withNotes(), me: staffMeFixture(["HT"]) }),
       );
       expect(await screen.findByTestId("hotel-internal")).toBeOnTheScreen();
       expect(screen.getByDisplayValue(NOTES)).toBeOnTheScreen();
@@ -192,11 +209,18 @@ describe("HotelProfileEditSheet", () => {
       expect(captured.updated).toEqual({ totalRooms: 150, internalRating: 5 });
     });
 
-    it("leaves them out of the form and the body for Sales, who reads but may not change them", async () => {
+    it("leaves them out of the form and the body for someone who reads but may not change them", async () => {
       const captured: CapturedSave = {};
+      const me = staffMeFixture(
+        [],
+        [
+          "hotels.hotel_profiles_client_fields.update:all",
+          "hotels.hotel_internal_rating_notes.read:all",
+        ],
+      );
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={withNotes()} onClose={noop} />,
-        profileEditorFetch(captured, { me: staffMeFixture(["SM"]) }),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel: withNotes(), me }),
       );
       await screen.findByDisplayValue("The Lakeside Palace");
       await saveRoomsChange();
@@ -218,12 +242,9 @@ describe("HotelProfileEditSheet", () => {
       let askedMe = false;
       const fetch: FetchFn = (input, init) => {
         if (String(input).endsWith("/me")) askedMe = true;
-        return profileEditorFetch(captured, { me })(input, init);
+        return profileEditorFetch(captured, { hotel: withoutNotes(), me })(input, init);
       };
-      await renderWithApi(
-        <HotelProfileEditSheet open hotel={withoutNotes()} onClose={noop} />,
-        fetch,
-      );
+      await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, fetch);
       await waitFor(() => expect(askedMe).toBe(true));
       await saveRoomsChange();
       expect(screen.queryByTestId("hotel-internal")).toBeNull();

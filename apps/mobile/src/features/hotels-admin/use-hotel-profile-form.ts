@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useCreateHotel, useStaffDestinations, useUpdateHotel } from "@ampm/api-client";
-import { isAppError, type HotelStaffListItem } from "@ampm/core";
+import { isAppError, type HotelStaffDetail, type HotelStaffListItem } from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
 import type { ProfileFieldsProps, ProfilePatch } from "./hotel-profile.bindings";
@@ -22,6 +22,7 @@ import {
   validateDraft,
   type HotelProfileDraft,
 } from "./hotel-profile.form";
+import { isDraftChanged, rebaseDraft } from "./hotel-profile-draft";
 import { useFieldFocus } from "./use-field-focus";
 import { useHotelProfilePermissions } from "./use-hotel-profile-permissions";
 
@@ -37,14 +38,14 @@ function useNotesEditable(hotel: HotelStaffListItem | null): boolean {
 
 /**
  * The chosen destination's country, for the PIN rule: read from the destination list the picker loads
- * while the sheet is open (one request). Null while unknown, and the server then decides.
+ * (one request). Null while unknown, and the server then decides.
  */
-function useDestinationCountry(open: boolean, destinationId: string): string | null {
-  const destinations = useStaffDestinations({ enabled: open });
+function useDestinationCountry(destinationId: string): string | null {
+  const destinations = useStaffDestinations();
   return destinations.data?.find((item) => item.id === destinationId)?.country ?? null;
 }
 
-/** The toast for a save that failed for any other reason than fields the editor can show. */
+/** The toast for a save that failed for any other reason than fields the form can show. */
 function failedSaveToast(error: unknown): ToastOptions {
   return { title: isAppError(error) ? error.message : "Could not save the hotel", tone: "danger" };
 }
@@ -55,18 +56,21 @@ interface RefusedFields {
   readonly focus: (key: ProfileFieldKey) => void;
 }
 
+/** What follows a save: the hotel it saved. */
+type OnSaved = (hotelId: string) => void;
+
 /**
- * What a save does once it lands or fails: a toast, and the sheet closes on success. A save the server
- * refuses as invalid puts each error under the field its path names, focuses the first and names it in
- * the toast, as a blocked save does, even when the refusal also names something the editor has no
- * field for; a refusal that marks no field, and any other failure, keeps the plain toast.
+ * What a save does once it lands or fails: a toast, and the page goes on. A save the server refuses as
+ * invalid puts each error under the field its path names, focuses the first and names it in the toast,
+ * as a blocked save does, even when the refusal also names something the form has no field for; a refusal
+ * that marks no field, and any other failure, keeps the plain toast.
  */
-function useSaveOutcome(isEdit: boolean, onClose: () => void, refused: RefusedFields) {
+function useSaveOutcome(isEdit: boolean, refused: RefusedFields) {
   const toast = useToast();
-  return {
-    onSuccess: (): void => {
+  return (onSaved: OnSaved) => ({
+    onSuccess: (saved: HotelStaffDetail): void => {
       toast.show({ title: isEdit ? "Hotel saved" : "Hotel added", tone: "success" });
-      onClose();
+      onSaved(saved.id);
     },
     onError: (error: unknown): void => {
       if (!isAppError(error) || error.code !== "validation_failed") {
@@ -79,25 +83,23 @@ function useSaveOutcome(isEdit: boolean, onClose: () => void, refused: RefusedFi
       toast.show(first ? blockedSaveToast(first, fields[first] ?? "") : failedSaveToast(error));
       if (first) refused.focus(first);
     },
-  };
+  });
 }
 
 /**
  * The draft and the errors a save left on it: whether the checks' errors are on show, and the fields the
- * server refused. Editing a field drops its refusal until the next save; opening the sheet starts clean.
+ * server refused. Editing a field drops its refusal until the next save. A newer copy of the hotel (the
+ * page reads it again on its own) never touches what was typed.
  */
-function useProfileDraft(open: boolean, hotel: HotelStaffListItem | null) {
+function useProfileDraft(hotel: HotelStaffListItem | null) {
   const [draft, setDraft] = useState<HotelProfileDraft>(() => draftFromHotel(hotel));
+  const [opened, setOpened] = useState(hotel);
   const [showErrors, setShowErrors] = useState(false);
   const [refused, setRefused] = useState<ProfileFieldErrors>({});
-  // Re-seed each time the sheet opens, so "New hotel" starts clean and editing shows current values.
-  useEffect(() => {
-    if (open) {
-      setDraft(draftFromHotel(hotel));
-      setShowErrors(false);
-      setRefused({});
-    }
-  }, [open, hotel]);
+  if (hotel !== opened) {
+    setOpened(hotel);
+    setDraft(rebaseDraft(draft, draftFromHotel(opened), draftFromHotel(hotel)));
+  }
   const patch: ProfilePatch = (next) => {
     setDraft((prev) => ({ ...prev, ...next }));
     setRefused((prev) => withoutEdited(prev, Object.keys(next)));
@@ -105,43 +107,39 @@ function useProfileDraft(open: boolean, hotel: HotelStaffListItem | null) {
   return { draft, patch, showErrors, setShowErrors, refused, setRefused };
 }
 
-export interface HotelProfileForm extends ProfileFieldsProps {
-  readonly pending: boolean;
-  readonly submit: () => void;
+export interface HotelProfileForm {
+  /** What every part of the form takes: the draft, its setter, its errors on show and its refs. */
+  readonly fields: ProfileFieldsProps;
+  /** Whether the internal rating and notes are part of this form. */
   readonly notesEditable: boolean;
+  /** Whether leaving now would lose something. */
+  readonly isChanged: boolean;
+  readonly isSaving: boolean;
+  /** Checks and saves; `onSaved` runs once the hotel is saved, at once when nothing changed. */
+  readonly save: (onSaved: OnSaved) => void;
 }
 
 /**
- * The profile editor's state, checks and save, kept out of the view so each stays small. The draft
- * re-seeds each time the sheet opens. A blocked save shows every error, names the first in a toast
- * (announced) and focuses it, since it may sit in a panel far below Save; a save the server refuses on
- * the editor's fields does the same with the server's errors. An edit sends only what it changed, and
- * one that changed nothing closes the sheet without a request.
+ * The hotel form's state, checks and save, kept out of the page so each stays small. A blocked save
+ * shows every error, names the first in a toast (announced) and focuses it, since it may sit in a card
+ * far below; a save the server refuses on the form's fields does the same with the server's errors. An
+ * edit sends only what it changed, and one that changed nothing sends no request.
  *
- *   const form = useHotelProfileForm(open, hotel, onClose);
+ *   const form = useHotelProfileForm(hotel); // null to add one
+ *   form.save((hotelId) => router.replace(hotelHref(hotelId)));
  */
-export function useHotelProfileForm(
-  open: boolean,
-  hotel: HotelStaffListItem | null,
-  onClose: () => void,
-): HotelProfileForm {
+export function useHotelProfileForm(hotel: HotelStaffListItem | null): HotelProfileForm {
   const toast = useToast();
   const create = useCreateHotel();
   const update = useUpdateHotel();
   const notesEditable = useNotesEditable(hotel);
   const focus = useFieldFocus<ProfileFieldKey>();
-  const { draft, patch, showErrors, setShowErrors, refused, setRefused } = useProfileDraft(
-    open,
-    hotel,
-  );
-  const outcome = useSaveOutcome(hotel !== null, onClose, {
-    show: setRefused,
-    focus: focus.focusField,
-  });
-  const country = useDestinationCountry(open, draft.destinationId);
-  const pending = create.isPending || update.isPending;
-  const submit = (): void => {
-    if (pending) return;
+  const { draft, patch, showErrors, setShowErrors, refused, setRefused } = useProfileDraft(hotel);
+  const outcome = useSaveOutcome(hotel !== null, { show: setRefused, focus: focus.focusField });
+  const country = useDestinationCountry(draft.destinationId);
+  const isSaving = create.isPending || update.isPending;
+  const save = (onSaved: OnSaved): void => {
+    if (isSaving) return;
     const checked: ProfileFieldErrors = validateDraft(draft, country);
     const first = firstInvalidField(checked);
     if (first) {
@@ -149,11 +147,17 @@ export function useHotelProfileForm(
       toast.show(blockedSaveToast(first, checked[first] ?? ""));
       return focus.focusField(first);
     }
-    if (!hotel) return create.mutate(saveBody(draft, notesEditable), outcome);
+    if (!hotel) return create.mutate(saveBody(draft, notesEditable), outcome(onSaved));
     const body = hotelUpdateBody(draft, hotel, notesEditable);
-    if (Object.keys(body).length === 0) return onClose();
-    update.mutate({ hotelId: hotel.id, body }, outcome);
+    if (Object.keys(body).length === 0) return onSaved(hotel.id);
+    update.mutate({ hotelId: hotel.id, body }, outcome(onSaved));
   };
   const errors = errorsOnShow(showErrors ? validateDraft(draft, country) : {}, refused);
-  return { draft, patch, errors, fieldRef: focus.fieldRef, pending, submit, notesEditable };
+  return {
+    fields: { draft, patch, errors, fieldRef: focus.fieldRef },
+    notesEditable,
+    isChanged: isDraftChanged(draft, draftFromHotel(hotel)),
+    isSaving,
+    save,
+  };
 }

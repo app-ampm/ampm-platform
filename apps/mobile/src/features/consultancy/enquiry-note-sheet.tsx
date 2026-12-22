@@ -26,7 +26,7 @@ export function EnquiryNoteSheet({ enquiry, note }: EnquiryNoteSheetProps) {
       onSave={note.save}
       saving={note.isSaving}
       maxLength={ENQUIRY_NOTE_MAX}
-      placeholder="We could also come a week later"
+      placeholder="e.g. We could also come a week later"
       testID="enquiry-note-sheet"
     />
   );

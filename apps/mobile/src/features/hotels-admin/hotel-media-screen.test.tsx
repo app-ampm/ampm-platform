@@ -112,13 +112,6 @@ describe("HotelMediaScreen", () => {
     expect(screen.queryByText("Ready")).toBeNull();
   });
 
-  it("opens the profile editor from the hotel's screen", async () => {
-    await renderManager({});
-    await fireEvent.press(await screen.findByTestId("hotel-edit-profile"));
-    expect(await screen.findByDisplayValue("The Lakeside Palace")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-profile-submit")).toBeOnTheScreen();
-  });
-
   it("adds a photo through the modal: pick, keep the defaults, save", async () => {
     const captured: Captured = {};
     jest.mocked(pickFile).mockResolvedValue({

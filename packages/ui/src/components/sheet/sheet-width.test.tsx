@@ -35,7 +35,7 @@ function NoteField() {
   const [note, setNote] = useState("");
   return (
     <>
-      <TextInput value={note} onChangeText={setNote} placeholder="Note" />
+      <TextInput value={note} onChangeText={setNote} placeholder="Add a note" />
       <Text>{`Typed: ${note}`}</Text>
     </>
   );
@@ -72,7 +72,7 @@ describe("Sheet by width", () => {
 
   it("keeps what was typed when the window crosses 768, both ways", async () => {
     await renderWithProviders(<NoteSheet />);
-    await fireEvent.changeText(screen.getByPlaceholderText("Note"), "Lakeview, please");
+    await fireEvent.changeText(screen.getByPlaceholderText("Add a note"), "Lakeview, please");
     await resizeTo(1024);
     expect(panelClasses()).toContain("max-w-lg");
     expect(screen.getByText("Typed: Lakeview, please")).toBeOnTheScreen();

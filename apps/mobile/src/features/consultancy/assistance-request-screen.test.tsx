@@ -20,13 +20,12 @@ import {
   type FakeResponse,
 } from "./consultancy.fixtures";
 
-const mockRouter = {
-  back: jest.fn(),
-  replace: jest.fn(),
-  push: jest.fn(),
-  dismissTo: jest.fn(),
-};
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
+  usePreventRemove: () => () => undefined,
+  useRouter: () => mockRouter,
+}));
 
 const mockWindow = { width: 1440 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -101,6 +100,9 @@ describe("AssistanceRequestScreen", () => {
     await renderAsk(FOR_ONE, askApi({}, calls));
     expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
     expect(send()).toBeDisabled();
+    // Nothing on the empty form looks filled in.
+    expect(screen.getByTestId("request-first-night")).toHaveProp("placeholder", "Choose a date");
+    expect(screen.getByTestId("request-guests")).toHaveProp("placeholder", "e.g. 300");
     expect(
       screen.getByText("Add your dates and how many guests are coming to send this."),
     ).toBeOnTheScreen();
@@ -322,7 +324,8 @@ describe("AssistanceRequestScreen on a phone", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Dates: Choose" }));
     await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2099-02-14");
     await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
-    await fireEvent.press(screen.getByTestId("request-dates-done"));
+    // The nights are on the request as they are typed, so the cross closes their sheet as Done does.
+    await fireEvent.press(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByText(passed)).toBeNull();
     expect(screen.getByRole("button", { name: "Send to AMPM" })).toBeEnabled();
   });

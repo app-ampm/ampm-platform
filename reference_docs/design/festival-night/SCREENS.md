@@ -218,6 +218,7 @@ These screens exist but weren't drawn. Restyle them with the same parts, taking 
 | /leads/funnel | `features/sales/lead-funnel-screen.tsx` | [Admin-Reports](screens/pictures/Admin-Reports.jpg) ([html](screens/html/Admin-Reports.html)) | 9 |
 | /leads/saved-hotels | `features/accounts/client-saved-hotels-screen.tsx` | [Admin-Accounts](screens/pictures/Admin-Accounts.jpg) ([html](screens/html/Admin-Accounts.html)) | 6 |
 | /leads/subscriptions/[subscriptionId] | `features/subscriptions/subscription-detail-screen.tsx` | [Admin-Account](screens/pictures/Admin-Account.jpg) ([html](screens/html/Admin-Account.html)) | 6 |
+| /hotels-admin/new, /hotels-admin/[hotelId]/edit | `features/hotels-admin/hotel-profile-screen.tsx` | [Admin-Hotel](screens/pictures/Admin-Hotel.jpg) ([html](screens/html/Admin-Hotel.html)) | 8 |
 | /hotels-admin/[hotelId]/documents | `features/hotels-admin/hotel-documents-screen.tsx` | [Admin-Files](screens/pictures/Admin-Files.jpg) ([html](screens/html/Admin-Files.html)) | 8 |
 | /hotels-admin/[hotelId]/references | `features/hotels-admin/hotel-references-screen.tsx` | [Admin-Hotel](screens/pictures/Admin-Hotel.jpg) ([html](screens/html/Admin-Hotel.html)) | 8 |
 | /hotels-admin/[hotelId]/preview | `features/hotels-admin/hotel-client-preview-screen.tsx` | [Portal-Hotel](screens/pictures/Portal-Hotel.jpg) ([html](screens/html/Portal-Hotel.html)) | 8 |

@@ -16,8 +16,14 @@ import {
 } from "./hotels-admin.test-utils";
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({
+    push: mockPush,
+    navigate: mockNavigate,
+    back: jest.fn(),
+    replace: jest.fn(),
+  }),
 }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -117,10 +123,10 @@ describe("HotelsListScreen", () => {
     expect(await screen.findByText("No hotels yet")).toBeOnTheScreen();
   });
 
-  it("opens the editor to add a hotel", async () => {
+  it("opens the form to add a hotel, the one already begun if there is one", async () => {
     await renderWithApi(<HotelsListScreen />, hotelsFetch());
     await fireEvent.press(await screen.findByTestId("hotel-new"));
-    expect(await screen.findByTestId("hotel-profile-submit")).toBeOnTheScreen();
+    expect(mockNavigate).toHaveBeenCalledWith("/hotels-admin/new", { dangerouslySingular: true });
   });
 
   it("opens the destinations from More", async () => {
@@ -128,19 +134,6 @@ describe("HotelsListScreen", () => {
     await openMore();
     await fireEvent.press(screen.getByTestId("hotel-destinations-link"));
     expect(mockPush).toHaveBeenCalledWith("/hotels-admin/destinations");
-  });
-
-  it("sends the Hotel team from an empty Add a hotel form to Destinations, closing the form", async () => {
-    const noDestinations = routedFetch({
-      "/hotels-admin/hotels": () => ok({ items: [], nextCursor: null }),
-      "/hotels-admin/destinations": () => ok({ items: [] }),
-      "/me": () => ok(staffMeFixture(["HT"])),
-    });
-    await renderWithApi(<HotelsListScreen />, noDestinations);
-    await fireEvent.press(await screen.findByTestId("hotel-new"));
-    await fireEvent.press(await screen.findByTestId("hotel-destination-add"));
-    expect(mockPush).toHaveBeenCalledWith("/hotels-admin/destinations");
-    expect(screen.queryByTestId("hotel-profile-submit")).toBeNull();
   });
 
   it("navigates to the bulk import from the header", async () => {

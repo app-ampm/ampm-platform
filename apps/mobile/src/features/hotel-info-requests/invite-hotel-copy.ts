@@ -9,7 +9,7 @@ export const inviteHotelCopy = {
   websiteLabel: "Hotel website",
   websiteHelp:
     "You can leave it out. With it, we can tell whether the hotel is already asked or in our list.",
-  websitePlaceholder: "https://www.hotel.example",
+  websitePlaceholder: "e.g. https://www.hotel.example",
   /** The place is optional (D-281): the hotel gives its city, and the reviewer chooses the place then. */
   placeHelp:
     "Leave it if the city isn’t in the list. The hotel tells us its city, and you choose the place when its form comes back.",

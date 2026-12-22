@@ -56,7 +56,9 @@ describe("RequestDetailScreen", () => {
     expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
     const standing = within(screen.getByTestId("enquiry-standing"));
     expect(standing.getByLabelText("Your enquiry, 4 of 5 done")).toBeOnTheScreen();
-    expect(standing.getByText("They have your dates. A proposal is ready.")).toBeOnTheScreen();
+    expect(
+      standing.getByText("They have your dates. Read the proposal and decide by 20 Nov 2099."),
+    ).toBeOnTheScreen();
   });
 
   it("shows what AMPM last wrote, what was asked for, and what has happened", async () => {

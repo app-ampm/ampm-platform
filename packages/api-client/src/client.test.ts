@@ -23,6 +23,18 @@ function fakeFetch(
 }
 
 describe("createApiClient", () => {
+  it("says of each request whether AMPM answered it, and nothing of one the app cancelled", async () => {
+    const onAnswered = vi.fn();
+    const lost: typeof fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+    const api = (fetchImpl: typeof fetch) =>
+      createApiClient({ baseUrl: "http://api.test", fetch: fetchImpl, onAnswered });
+    await expect(api(lost).get("/me", schema)).rejects.toMatchObject({ code: "network_error" });
+    const failure = { error: { code: "internal", message: "no" } };
+    await expect(api(fakeFetch(500, failure)).get("/me", schema)).rejects.toBeDefined();
+    await expect(api(lost).get("/me", schema, AbortSignal.abort())).rejects.toBeDefined();
+    expect(onAnswered.mock.calls).toEqual([[false], [true]]);
+  });
+
   it("unwraps the envelope, validates the data and sends the bearer token", async () => {
     const capture: { init?: RequestInit | undefined } = {};
     const api = createApiClient({

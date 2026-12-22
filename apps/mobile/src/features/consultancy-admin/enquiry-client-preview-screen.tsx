@@ -1,5 +1,4 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useEnquiryClientPreview, useStaffEnquiry, useStaffProposals } from "@ampm/api-client";
 import type {
@@ -18,6 +17,9 @@ import {
   Text,
 } from "@ampm/ui";
 
+import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
+
 import { EnquiryAbout } from "../consultancy/enquiry-about";
 import { EnquiryActivity } from "../consultancy/enquiry-activity";
 import { EnquiryDetailLoading } from "../consultancy/enquiry-detail-loading";
@@ -25,12 +27,12 @@ import { EnquiryBubble } from "../consultancy/enquiry-message";
 import { EnquiryStandingPaper } from "../consultancy/enquiry-standing";
 import { enquiryLine } from "../consultancy/enquiry.format";
 import { savedStatus } from "../portal/saved-status.format";
-import { useGoToSignIn } from "@/navigation/sign-in";
 
 import { newestVersion } from "./consultancy-admin.format";
 import { ENQUIRY_FALLBACK_TITLE } from "./enquiry-heading";
 import { EnquiryPicture } from "./enquiry-picture";
 import { PreviewProposal } from "./preview-proposal";
+import { enquiryHref } from "./queue-filter";
 
 const ENQUIRY_PREVIEW_NOTICE =
   "This is the enquiry as the client reads it: the stay, where it stands, the proposal, and what has happened that they can see. What only they can press is left out.";
@@ -89,7 +91,7 @@ function PreviewBody({ enquiry, staff, proposal }: BodyProps) {
  * which says that they don't have it yet.
  */
 export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: string }) {
-  const router = useRouter();
+  const back = useBackTo(enquiryHref(enquiryId, null));
   const goToSignIn = useGoToSignIn();
   const preview = useEnquiryClientPreview(enquiryId);
   const staff = useStaffEnquiry(enquiryId).data;
@@ -101,9 +103,9 @@ export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: 
       header={
         <ScreenHeader
           title="What the client sees"
-          onBack={() => router.back()}
+          onBack={back}
           backLabel="Back to the enquiry"
-          trailing={chip ? <StatusChip label={chip.label} tone={chip.tone} /> : null}
+          trailing={chip ? <StatusChip {...chip} /> : null}
         />
       }
     >

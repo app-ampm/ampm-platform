@@ -1,14 +1,14 @@
-import { useState } from "react";
-
 import type { HotelEnquiryStaffDetailView, HotelProposalInternalView } from "@ampm/core";
 import { Screen, SplitPane, Stack, useLayoutAt } from "@ampm/ui";
+
+import { UnsavedSheet } from "@/components/unsaved-sheet";
+import { useUnsavedPage } from "@/navigation/use-unsaved-page";
 
 import { ProposalCostsCard } from "./proposal-costs-card";
 import { ProposalEditorHeader } from "./proposal-editor-header";
 import { ProposalEditorSide } from "./proposal-editor-side";
 import { ProposalMainAction } from "./proposal-main-action";
 import { ProposalWordsCard } from "./proposal-words-card";
-import { UnsavedSheet } from "./unsaved-sheet";
 import { useProposalEditor } from "./use-proposal-editor";
 
 export interface ProposalEditorProps {
@@ -27,20 +27,19 @@ export interface ProposalEditorProps {
 /**
  * A proposal being written, on a page of its own (Admin-Proposal): the lines and the total at the left
  * with how long it holds, what AMPM keeps and what to check at the right. It is saved as a draft first;
- * sending is a step of its own, once nothing is left to save. On a phone the gold button stays at the
- * foot of the page.
+ * sending is a step of its own, once nothing is left to save. Leaving asks first while something is
+ * not saved. On a phone the gold button stays at the foot of the page.
  */
 export function ProposalEditor(props: ProposalEditorProps) {
   const { enquiry, proposal, callName, onCreated, onLeave, onPreview } = props;
   const isWide = useLayoutAt("md");
-  const [isLeaving, setIsLeaving] = useState(false);
   const editor = useProposalEditor({ enquiryId: enquiry.id, proposal, onCreated });
+  const page = useUnsavedPage(editor.isChanged);
   const action = { enquiry, proposal, callName, onLeave, editor };
-  const goBack = (): void => (editor.isChanged ? setIsLeaving(true) : onLeave());
   return (
     <Screen
       width="wide"
-      header={<ProposalEditorHeader {...action} onBack={goBack} onPreview={onPreview} />}
+      header={<ProposalEditorHeader {...action} onBack={onLeave} onPreview={onPreview} />}
       footer={isWide ? null : <ProposalMainAction {...action} className="self-stretch" />}
     >
       <SplitPane
@@ -58,7 +57,7 @@ export function ProposalEditor(props: ProposalEditorProps) {
           <ProposalWordsCard draft={editor.draft} proposal={proposal} />
         </Stack>
       </SplitPane>
-      <UnsavedSheet isOpen={isLeaving} onStay={() => setIsLeaving(false)} onLeave={onLeave} />
+      <UnsavedSheet {...page} />
     </Screen>
   );
 }

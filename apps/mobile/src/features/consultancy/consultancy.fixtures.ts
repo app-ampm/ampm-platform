@@ -25,6 +25,9 @@ export const PROPOSAL_ID = "018f0000-0000-7000-8000-0000000000c1";
 
 const AT = "2026-11-03T10:00:00.000Z";
 
+/** Far ahead, so the shared version is still open to a decision whenever the suite runs (CP-10 expiry). */
+const OFFER_ENDS = "2099-11-20";
+
 /** `GET /hotels/:id`: the client card plus the detail's rates, gallery and references. Typed as the
  * client detail view so a change to the shared hotel schema fails here at compile time, not only at
  * runtime when the screens parse it. */
@@ -82,6 +85,7 @@ export const ENQUIRY: HotelEnquiryClientView = {
   notesClient: null,
   requestedServices: [],
   proposalAnswer: null,
+  answerBy: OFFER_ENDS,
   outcome: null,
   submittedAt: AT,
   closedAt: null,
@@ -124,8 +128,7 @@ export const SHARED_PROPOSAL: HotelProposalClientView = {
   hotelId: HOTEL_ID,
   versionNumber: 2,
   status: "shared",
-  // Far ahead, so the version is still open to a decision whenever the suite runs (CP-10 expiry).
-  validUntil: "2099-11-20",
+  validUntil: OFFER_ENDS,
   clientTotal: inr(705_000_000),
   currency: "INR",
   documentId: null,

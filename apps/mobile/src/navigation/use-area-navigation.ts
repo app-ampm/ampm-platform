@@ -1,14 +1,12 @@
-import { useRouter, type Href } from "expo-router";
+import { useRouter } from "expo-router";
 
-export interface AreaNavigation {
-  /** Opens an area's top-level screen, or a page of it, from a tab, the menu or the top navigation. */
-  readonly open: (href: Href) => void;
-}
+import type { AreaNavigation } from "./use-area-navigation.types";
 
 /**
- * Moving between areas: back down the stack to the area's screen when it is already there, otherwise
- * in place of the current screen. Switching areas never piles screens up, and detail screens opened
- * inside an area still go back to it.
+ * Moving between areas on a phone or tablet: back down the stack to the area's screen when it is
+ * already there, otherwise in place of the current screen. Switching areas never piles screens up, and
+ * detail screens opened inside an area still go back to it. In a browser each press is a step instead
+ * (use-area-navigation.web.ts).
  */
 export function useAreaNavigation(): AreaNavigation {
   const router = useRouter();

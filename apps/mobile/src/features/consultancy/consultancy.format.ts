@@ -14,12 +14,14 @@ import {
   type ServiceAgreementStatus,
   type SiteVisitStatus,
 } from "@ampm/core";
-import type { StatusTone, StepState } from "@ampm/ui";
+import type { IconName, StatusTone, StepState } from "@ampm/ui";
 
 /** A status rendered as a labelled, toned StatusChip (docs/design/festival-night.md §5). */
 export interface Badge {
   readonly label: string;
   readonly tone: StatusTone;
+  /** In place of the tone's own icon. */
+  readonly icon?: IconName;
 }
 
 /** What asking a hotel says to a client whose plan does not open it. */

@@ -12,7 +12,13 @@ import {
 
 const mockBack = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, dismissTo: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({
+    back: mockBack,
+    canGoBack: () => true,
+    dismissTo: jest.fn(),
+    push: jest.fn(),
+    replace: jest.fn(),
+  }),
 }));
 
 // The window's width picks the layout: the sections stacked below 1024, side by side from there.

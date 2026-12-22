@@ -2,7 +2,17 @@ import { useState } from "react";
 
 import { useAddHotelMedia, type AddHotelMediaInput } from "@ampm/api-client";
 import { isAppError, MAX_MEDIA_UPLOAD_BYTES, type MediaKind } from "@ampm/core";
-import { Button, pickFile, Row, Sheet, Stack, Text, useToast, type PickedFile } from "@ampm/ui";
+import {
+  Button,
+  pickFile,
+  Row,
+  Sheet,
+  Stack,
+  Text,
+  useToast,
+  useUnsavedField,
+  type PickedFile,
+} from "@ampm/ui";
 
 import { MediaDetailsFields, type MediaDraft } from "./media-details-fields";
 
@@ -98,6 +108,7 @@ function FilePickerRow({
   readonly kind: MediaKind | null;
   readonly onChoose: () => void;
 }) {
+  const choose = useUnsavedField(picked, onChoose);
   return (
     <Stack gap={2}>
       <Text variant="label" tone="muted">
@@ -118,7 +129,7 @@ function FilePickerRow({
           size="sm"
           icon="upload"
           accessibilityLabel={picked ? "Change the chosen file" : "Choose a file"}
-          onPress={onChoose}
+          onPress={choose}
           testID="media-add-choose"
         >
           {picked ? "Change" : "Choose a file"}
@@ -152,6 +163,8 @@ export function AddMediaSheet({ hotelId, open, onClose }: AddMediaSheetProps) {
       onClose={form.dismiss}
       title="Add a photo or video"
       size="full"
+      // An upload under way goes on without the sheet, and says how it went in a toast.
+      asksBeforeClosing={!form.pending}
       testID="media-add-sheet"
       footer={
         <Button

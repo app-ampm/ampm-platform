@@ -266,7 +266,7 @@ export function saveBody(draft: HotelProfileDraft, notesEditable: boolean): Hote
 }
 
 /**
- * An update's body: only the fields whose value the draft changes from the hotel as the sheet opened it,
+ * An update's body: only the fields whose value the draft changes from the hotel as it is saved,
  * both built the same way, so formatting never counts as a change. Empty when nothing changed, which
  * the server would refuse, so the editor then sends nothing.
  *

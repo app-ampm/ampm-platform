@@ -9,7 +9,7 @@ export const ACCESS_HELP_COPY = {
   backToSignIn: "Back to sign in",
   name: "Your name",
   email: "Email to reply to",
-  emailPlaceholder: "you@example.com",
+  emailPlaceholder: "e.g. you@example.com",
   message: "What happens when you sign in?",
   messageHelp: "Which app (team or client), and any message you see.",
   privacy: "We use these details only to help you sign in.",

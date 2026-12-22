@@ -27,6 +27,11 @@ const openCalendar = () =>
 beforeEach(() => onChange.mockClear());
 
 describe("DateInput", () => {
+  it("says what to do while it is empty, and shows no day that looks chosen", async () => {
+    await renderWithProviders(<Field start="" />);
+    expect(field()).toHaveProp("placeholder", "Choose a date");
+  });
+
   it("takes a day as anyone writes it, and reads it back in words once left", async () => {
     await renderWithProviders(<Field start="2027-02-12" />);
     expect(field().props.value).toBe("12 Feb 2027");

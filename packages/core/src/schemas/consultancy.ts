@@ -323,12 +323,17 @@ const enquiryClientFields = {
   updatedAt: isoDateTime,
 } as const;
 
-/**
- * What the client last answered on the enquiry's proposal (D-250), so a request they have answered no
- * longer says it waits for them: null while nothing is answered or a newer version waits. A version
- * AMPM is redoing counts as `revision_requested`.
- */
-const enquiryClientAnswer = { proposalAnswer: hotelProposalDecision.nullable() } as const;
+/** Where the enquiry's proposal stands with the client, so a list can say which one waits for them. */
+const enquiryClientAnswer = {
+  /**
+   * What the client last answered (D-250), so a request they have answered no longer says it waits for
+   * them: null while nothing is answered or a newer version waits. A version AMPM is redoing counts as
+   * `revision_requested`.
+   */
+  proposalAnswer: hotelProposalDecision.nullable(),
+  /** The last day of the offer that waits for their answer; null while none waits, or it has no last day. */
+  answerBy: isoDate.nullable(),
+} as const;
 
 export const hotelEnquiryClientView = z
   .object({ ...enquiryClientFields, ...enquiryClientAnswer })

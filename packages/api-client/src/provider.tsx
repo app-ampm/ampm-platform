@@ -1,8 +1,17 @@
-import { notifyManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import {
+  notifyManager,
+  onlineManager,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+  type Query,
+} from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { isAppError } from "@ampm/core";
 
 import { createApiClient, type ApiClient, type ApiClientOptions } from "./client";
+import { createConnectionWatch } from "./connection";
+import { isUnanswered } from "./unanswered";
 
 const ApiContext = createContext<ApiClient | null>(null);
 
@@ -26,8 +35,23 @@ export interface QueryClientOptions {
 const NEVER_RETRIED = ["unauthenticated", "forbidden", "not_found", "validation_failed"];
 
 /**
+ * A page already open stays as it was when reading it again gets no answer: its query keeps the data and
+ * reads as loaded, old still, so the next visit asks again. A refusal (signed out, no longer allowed,
+ * gone) does take the page's place, and a "Load more" that failed is the list's own to say.
+ */
+function keepWhatWasRead(error: Error, query: Query<unknown, unknown>): void {
+  const isLoadingMore = query.state.fetchMeta?.fetchMore !== undefined;
+  if (query.state.data === undefined || !isUnanswered(error) || isLoadingMore) return;
+  query.setState({ status: "success", error: null });
+}
+
+/**
  * Server state lives in TanStack Query (code.md); one client per app with sensible retries: a network or
  * server failure twice, never a denial or a validation failure.
+ *
+ * Without a connection it asks all the same, once: a page with nothing to show then says there is no
+ * signal, where TanStack's own way would leave it loading for ever, and a press that cannot be sent says
+ * so, where TanStack would send it by itself later. The pages on screen read again once it is back.
  *
  * @example
  * const queryClient = createQueryClient({ retryRateLimited: false });
@@ -42,22 +66,42 @@ export function createQueryClient(options: QueryClientOptions = {}): QueryClient
   // in a timer, which a fast double press beats, so tell it in the same turn instead (D-268).
   notifyManager.setScheduler(queueMicrotask);
   return new QueryClient({
+    queryCache: new QueryCache({ onError: keepWhatWasRead }),
     defaultOptions: {
-      queries: { staleTime: 30_000, retry: (count, error) => isRetried(error) && count < 2 },
+      queries: {
+        staleTime: 30_000,
+        networkMode: "always",
+        // TanStack leaves this off under "always".
+        refetchOnReconnect: true,
+        retry: (count, error) => isRetried(error) && count < 2 && onlineManager.isOnline(),
+      },
+      mutations: { networkMode: "always" },
     },
   });
 }
 
-export interface ApiProviderProps extends ApiClientOptions {
+export interface ApiProviderProps extends Omit<ApiClientOptions, "onAnswered"> {
   readonly children: ReactNode;
   readonly queryClient?: QueryClient | undefined;
 }
 
+/** The connection watch of one app: it asks the API's health check, which is open to everyone. */
+function useConnectionWatch(baseUrl: string, fetchImpl: typeof fetch | undefined) {
+  const watch = useMemo(() => {
+    const ask = fetchImpl ?? fetch;
+    const url = `${baseUrl.replace(/\/+$/, "")}/health`;
+    return createConnectionWatch(() => ask(url, { cache: "no-store" }));
+  }, [baseUrl, fetchImpl]);
+  useEffect(() => watch.stop, [watch]);
+  return watch;
+}
+
 export function ApiProvider({ children, queryClient, ...options }: ApiProviderProps) {
   const { baseUrl, getAccessToken, fetch: fetchImpl, deviceIds } = options;
+  const { heard: onAnswered } = useConnectionWatch(baseUrl, fetchImpl);
   const client = useMemo(
-    () => createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl, deviceIds }),
-    [baseUrl, getAccessToken, fetchImpl, deviceIds],
+    () => createApiClient({ baseUrl, getAccessToken, fetch: fetchImpl, deviceIds, onAnswered }),
+    [baseUrl, getAccessToken, fetchImpl, deviceIds, onAnswered],
   );
   const connection = useMemo(() => ({ baseUrl, getAccessToken }), [baseUrl, getAccessToken]);
   const queries = useMemo(() => queryClient ?? createQueryClient(), [queryClient]);

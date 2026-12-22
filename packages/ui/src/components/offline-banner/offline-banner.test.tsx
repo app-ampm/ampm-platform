@@ -28,6 +28,12 @@ describe("OfflineBanner", () => {
     expect(screen.queryByText(uiCopy.offlineBanner.description)).toBeNull();
   });
 
+  it("is one line when its second is left empty", async () => {
+    const title = "No signal. What’s open stays open.";
+    await renderWithProviders(<OfflineBanner title={title} description="" testID="banner" />);
+    expect(screen.getByTestId("banner")).toHaveTextContent(title);
+  });
+
   it("takes its strings as props", async () => {
     await renderWithProviders(
       <OfflineBanner queuedCount={2} title="No Wi-Fi" description="Nothing is lost." />,

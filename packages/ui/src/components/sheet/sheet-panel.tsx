@@ -1,0 +1,126 @@
+import type { ReactNode } from "react";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { cn } from "../../lib/cn";
+import { Button } from "../button";
+import { Text } from "../text";
+
+// A sheet below 768 and a centred dialog from there, on every platform (docs/design/festival-night.md
+// §5): a phone, or a narrow browser window, slides a sheet up from the bottom edge; a tablet or a
+// desktop has no edge to reach for, so an edit or a confirm is a panel in the middle of the scrim. The
+// width decides, not the platform, so a narrow window gets the phone's sheet. Only the layout differs —
+// same paper, scrim, title and close — and the tree is the same, so a form inside keeps what was typed
+// when the window crosses 768.
+
+const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" } as const;
+
+/** A sheet is paper: what it holds is read or decided on. */
+const PAPER = "on-paper bg-surface";
+
+/** The bottom-sheet panel (a phone): radius 32 on the top corners, 20 inside. */
+const PANEL = "rounded-t-3xl px-5 pt-3";
+
+/**
+ * The centred-dialog panel (768 and up): radius 32 all round, a comfortable form width with 28 inside,
+ * and a height capped to the viewport (the container's padding) so long forms scroll inside.
+ */
+const DIALOG_PANEL = "max-h-full w-full max-w-lg self-center rounded-3xl px-7 pt-6";
+
+/** Where a panel stands in the window: in the middle as a dialog, else at the bottom edge. */
+export const sheetPlace = (isDialog: boolean): string =>
+  isDialog ? "items-center justify-center p-6" : "justify-end";
+
+function SheetHeader({
+  title,
+  closeLabel,
+  onClose,
+  handle,
+}: {
+  title: string;
+  closeLabel: string;
+  onClose: () => void;
+  /** The drag handle: a bottom sheet is dragged, a centred dialog is not. */
+  handle: boolean;
+}) {
+  return (
+    <>
+      {handle ? <View className="mb-3 h-1 w-10 self-center rounded-full bg-field-edge" /> : null}
+      <View className="mb-2 flex-row items-center justify-between gap-2">
+        <Text variant="heading" className="flex-1" numberOfLines={2}>
+          {title}
+        </Text>
+        <Button
+          variant="ghost"
+          size="sm"
+          icon="x"
+          accessibilityLabel={closeLabel}
+          onPress={onClose}
+        />
+      </View>
+    </>
+  );
+}
+
+function SheetBody({ children, footer }: Pick<SheetPanelProps, "children" | "footer">) {
+  return (
+    <>
+      <ScrollView
+        // Wider than its content by the ring round a field in focus, which the scrolling would cut off.
+        className="-mx-1.5 shrink"
+        contentContainerClassName="gap-3 px-1.5 pb-2"
+        keyboardShouldPersistTaps="handled"
+      >
+        {children}
+      </ScrollView>
+      {footer ? <View className="gap-2 pt-3">{footer}</View> : null}
+    </>
+  );
+}
+
+export interface SheetPanelProps {
+  readonly title: string;
+  readonly children: ReactNode;
+  readonly footer?: ReactNode | undefined;
+  readonly onClose: () => void;
+  readonly testID: string | undefined;
+  readonly isDialog: boolean;
+  readonly size: keyof typeof SIZE;
+  readonly closeLabel: string;
+  /** A question stands over it, so a screen reader reads that alone. */
+  readonly isCovered?: boolean | undefined;
+}
+
+/** The paper panel: a bottom sheet's or a dialog's shape, with the header, the body and the footer. */
+export function SheetPanel({
+  isDialog,
+  size,
+  title,
+  closeLabel,
+  onClose,
+  footer,
+  children,
+  testID,
+  isCovered = false,
+}: SheetPanelProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      accessibilityViewIsModal={!isCovered}
+      accessibilityElementsHidden={isCovered}
+      importantForAccessibility={isCovered ? "no-hide-descendants" : "auto"}
+      className={cn(PAPER, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
+      // The home indicator's inset is a run-time number; the 16 above it is the class below.
+      style={{ paddingBottom: isDialog ? 0 : insets.bottom }}
+      testID={testID ? `${testID}-panel` : undefined}
+    >
+      <View
+        className={cn("shrink", isDialog ? "pb-6" : "pb-4")}
+        testID={testID ? `${testID}-content` : undefined}
+      >
+        <SheetHeader title={title} closeLabel={closeLabel} onClose={onClose} handle={!isDialog} />
+        <SheetBody footer={footer}>{children}</SheetBody>
+      </View>
+    </View>
+  );
+}

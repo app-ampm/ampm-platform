@@ -21,6 +21,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatSide } from "./chat-side";
@@ -143,7 +144,7 @@ function NewButton({ isWide }: { readonly isWide: boolean }) {
  * stand on Portal-Chat's night card, beside what the chat is for. At `/portal/chat`.
  */
 export function ChatListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const router = useRouter();
+  const back = useBackTo("/portal");
   const { isWide, isDesktop } = useWindowClass();
   const conversations = useConversations({ status: "all" });
   useChatInboxLive();
@@ -154,7 +155,7 @@ export function ChatListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
       <Screen
         width="content"
         tabBar={tabBar}
-        header={<ScreenHeader title="Chat" onBack={() => router.back()} trailing={trailing} />}
+        header={<ScreenHeader title="Chat" onBack={back} trailing={trailing} />}
       >
         {body}
       </Screen>

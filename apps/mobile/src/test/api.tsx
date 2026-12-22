@@ -20,19 +20,22 @@ export interface TestQueryClientOptions {
 }
 
 /**
- * A QueryClient for one test: no retries, so error states settle at once; gcTime Infinity for queries
- * and mutations alike, so React Query schedules no cache-GC timer (five minutes by default) that would
- * keep Jest's event loop alive after the run.
+ * A QueryClient for one test: no retries, so error states settle at once; without a connection it asks all
+ * the same and again once there is one, as the app's own does (`createQueryClient`); gcTime Infinity for queries and mutations alike, so React
+ * Query schedules no cache-GC timer (five minutes by default) that would keep Jest's event loop alive
+ * after the run.
  */
 export function createTestQueryClient({ staleTime }: TestQueryClientOptions = {}): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
         retry: false,
+        networkMode: "always",
+        refetchOnReconnect: true,
         gcTime: Infinity,
         ...(staleTime === undefined ? {} : { staleTime }),
       },
-      mutations: { gcTime: Infinity },
+      mutations: { networkMode: "always", gcTime: Infinity },
     },
   });
 }

@@ -17,8 +17,12 @@ import {
 import { fileFacts, fileGroupsOf, opensFileInBrowser } from "./review-files.format";
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
-  useCanGoBack: () => true,
+  useRouter: () => ({
+    push: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+    replace: jest.fn(),
+  }),
 }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({

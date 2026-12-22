@@ -40,7 +40,7 @@ export function MilestoneTermsFields({
         testID="milestone-amount"
         value={draft.amount}
         onChangeText={(amount) => set({ amount })}
-        placeholder="250000"
+        placeholder="e.g. 250000"
         helpText="Optional"
       />
     </>

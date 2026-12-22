@@ -2,13 +2,16 @@ import { useRouter, type Href } from "expo-router";
 import { View } from "react-native";
 
 import { useHotelProposals } from "@ampm/api-client";
-import { clientAmount, formatDay, type HotelEnquiryClientView } from "@ampm/core";
+import { clientAmount } from "@ampm/core";
 import { Button, Card, Text, formatMoney } from "@ampm/ui";
 
-import { endedLine } from "../consultancy/proposal.format";
-import type { NextStep } from "./next-step";
+import { useEnquiryHotel } from "../consultancy/use-enquiry-hotel";
+import { isAnswerDue, type NextStep } from "./next-step";
+import { answerDue, savedStatus } from "./saved-status.format";
 
 interface StepWords {
+  /** The line over the title; "Next step" unless it can say when. */
+  readonly label?: string | undefined;
   readonly title: string;
   readonly body: string;
   readonly button: string;
@@ -16,6 +19,7 @@ interface StepWords {
 }
 
 function StepCard({
+  label = "Next step",
   title,
   body,
   button,
@@ -27,7 +31,7 @@ function StepCard({
     <Card tone="gold" padding="lg" className={className} testID="next-step">
       <View className="flex-1 gap-2.5">
         <Text variant="label" tone="primary" className="lg:text-base">
-          Next step
+          {label}
         </Text>
         <Text variant="heading" className="text-3xl">
           {title}
@@ -43,25 +47,48 @@ function StepCard({
   );
 }
 
+type ProposalStepOf = Extract<NextStep, { readonly kind: "proposal" }>;
+
 interface ProposalStepProps {
-  readonly enquiry: HotelEnquiryClientView;
-  readonly hotelName: string | null;
+  readonly step: ProposalStepOf;
   readonly className?: string | undefined;
 }
 
-/** The proposal that waits for an answer: its price and how long the hotel holds it, or held it, once they load. */
-function ProposalStep({ enquiry, hotelName, className }: ProposalStepProps) {
-  const proposals = useHotelProposals(enquiry.id, { status: "shared" });
-  const shared = proposals.data?.items[0];
-  const price = shared
-    ? `${formatMoney(clientAmount(shared.clientTotal.minor, shared.clientTotal.currency)).text} for your dates.`
+/** "Read the Lake Pavilion proposal": a name that begins with "The" doesn't say it twice. */
+const readTitle = (name: string | undefined): string =>
+  name ? `Read the ${name.replace(/^the\s+/i, "")} proposal` : "Read your proposal";
+
+/** That one card can't show them all. */
+function othersLine(others: number): string | null {
+  if (others === 0) return null;
+  return others === 1
+    ? "One more proposal waits in your enquiries."
+    : `${others} more proposals wait in your enquiries.`;
+}
+
+/** The offer in a line: its price once that loads, how long the hotel holds it, and what else waits. */
+function useOfferLine({ enquiry, others }: ProposalStepOf): string {
+  const now = new Date();
+  const shared = useHotelProposals(enquiry.id, { status: "shared" }).data?.items[0];
+  if (!isAnswerDue(enquiry, now)) return savedStatus(enquiry, now).line;
+  const total = shared?.clientTotal;
+  const price = total
+    ? `${formatMoney(clientAmount(total.minor, total.currency)).text} for your dates.`
     : "The hotel’s price for your dates, and what it includes.";
-  const ended = shared ? endedLine(shared, new Date()) : null;
-  const held = shared?.validUntil ? ` They’ll hold it until ${formatDay(shared.validUntil)}.` : "";
+  const held = enquiry.answerBy ? "They’ll hold it until then." : null;
+  return [price, held, othersLine(others)].filter(Boolean).join(" ");
+}
+
+/** The proposal that needs an answer: when by, whose it is, and what it costs. */
+function ProposalStep({ step, className }: ProposalStepProps) {
+  const { enquiry, hotelName } = step;
+  // A hotel they never saved is named by asking for it; an empty id asks for nothing.
+  const { hotel } = useEnquiryHotel(hotelName === null ? enquiry.hotelId : "");
   return (
     <StepCard
-      title={hotelName ? `Read the ${hotelName} proposal` : "Read your proposal"}
-      body={ended ?? `${price}${held}`}
+      label={answerDue(enquiry, new Date()) ?? undefined}
+      title={readTitle(hotelName ?? hotel?.name)}
+      body={useOfferLine(step)}
       button="Read it"
       href={`/portal/requests/${enquiry.id}`}
       className={className}
@@ -83,8 +110,7 @@ export interface NextStepCardProps {
 
 /** The home's gold card: the one thing worth doing next, and the way to it. */
 export function NextStepCard({ step, className }: NextStepCardProps) {
-  if (step.kind === "proposal")
-    return <ProposalStep enquiry={step.enquiry} hotelName={step.hotelName} className={className} />;
+  if (step.kind === "proposal") return <ProposalStep step={step} className={className} />;
   if (step.kind === "save") return <StepCard {...SAVE_STEP} className={className} />;
   const several = step.hotelIds.length > 1;
   return (

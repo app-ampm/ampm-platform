@@ -1,5 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
+import { expect } from "vitest";
 
 /** The enquiry as the portal reads it. */
 async function clientEnquiry(app: INestApplication, enquiryId: string, authorization: string) {
@@ -10,19 +11,39 @@ async function clientEnquiry(app: INestApplication, enquiryId: string, authoriza
   return res.body.data;
 }
 
+/** What a client's view says of the offer: what they answered, or the day to answer by. */
+interface ClientAnswer {
+  readonly proposalAnswer: string | null;
+  readonly answerBy: string | null;
+}
+
+const answerIn = ({ proposalAnswer, answerBy }: ClientAnswer): ClientAnswer => ({
+  proposalAnswer,
+  answerBy,
+});
+
 /**
- * What the client's own request says they answered on its latest shared proposal (D-250), read as the
- * portal reads it.
+ * What the client's own request says of its latest shared proposal, read as the portal reads it: what they
+ * answered (D-250), or the day to answer by while it waits for them. The list says the same as the request
+ * itself, so the portal can put what waits first without asking for each offer.
  *
  * @example
- * expect(await clientAnswer(app, enquiryId, auth(token))).toBe("accepted");
+ * const answer = await clientAnswer(app, enquiryId, auth(token));
+ * expect(answer).toEqual({ proposalAnswer: "accepted", answerBy: null });
  */
 export async function clientAnswer(
   app: INestApplication,
   enquiryId: string,
   authorization: string,
-): Promise<unknown> {
-  return (await clientEnquiry(app, enquiryId, authorization)).proposalAnswer;
+): Promise<ClientAnswer> {
+  const answer = answerIn(await clientEnquiry(app, enquiryId, authorization));
+  const list = await request(app.getHttpServer())
+    .get("/consultancy/enquiries")
+    .set("authorization", authorization)
+    .expect(200);
+  const listed = list.body.data.items.find(({ id }: { id: string }) => id === enquiryId);
+  expect(answerIn(listed)).toEqual(answer);
+  return answer;
 }
 
 /** What the client reads after asking for changes to a first proposal and accepting the second (D-273). */

@@ -28,7 +28,7 @@ export function MobileNumberField({
       prefix="+91"
       value={value}
       onChangeText={onChangeText}
-      placeholder="98765 43210"
+      placeholder="e.g. 98765 43210"
       keyboardType="phone-pad"
       autoComplete="tel"
       errorText={errorText}

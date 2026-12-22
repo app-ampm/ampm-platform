@@ -23,6 +23,8 @@ export interface StatusChipProps extends Omit<ViewProps, "children"> {
   readonly size?: ChipSize | undefined;
   /** Replaces the tone's own icon; `null` leaves it out where a row of chips would repeat it. */
   readonly icon?: IconName | null | undefined;
+  /** Runs a label that doesn't fit on to a second line instead of cutting it, for one whose end matters. */
+  readonly wraps?: boolean | undefined;
   readonly className?: string;
 }
 
@@ -43,12 +45,14 @@ const TONE_ICON: Readonly<Record<StatusTone, IconName | null>> = {
  *   <StatusChip label="Holds 420" tone="success" />
  *   <StatusChip label="Asked hotel" tone="warning" />
  *   <StatusChip label="5-star" tone="brand" icon="star" />
+ *   <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="clock" wraps />
  */
 export function StatusChip({
   label,
   tone = "neutral",
   size = "md",
   icon,
+  wraps = false,
   className,
   testID,
   accessibilityLabel,
@@ -60,7 +64,7 @@ export function StatusChip({
       accessible
       accessibilityRole="text"
       accessibilityLabel={accessibilityLabel ?? label}
-      className={cn(chipStyles({ tone, size }), className)}
+      className={cn(chipStyles({ tone, size }), wraps && "max-w-full", className)}
       testID={testID}
       {...rest}
     >
@@ -68,7 +72,7 @@ export function StatusChip({
       <Text
         variant="caption"
         tone="inherit"
-        numberOfLines={1}
+        numberOfLines={wraps ? undefined : 1}
         className={cn(chipTextStyles({ tone }), "shrink")}
       >
         {label}

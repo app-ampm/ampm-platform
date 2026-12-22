@@ -1,4 +1,4 @@
-import type { HotelEnquiryClientView, SavedHotelView } from "@ampm/core";
+import { isProposalExpired, type HotelEnquiryClientView, type SavedHotelView } from "@ampm/core";
 
 /** The one thing worth doing next, for the home's gold card. */
 export type NextStep =
@@ -7,6 +7,8 @@ export type NextStep =
       readonly enquiry: HotelEnquiryClientView;
       /** The hotel's name when it is one the client kept. */
       readonly hotelName: string | null;
+      /** How many other proposals still need their answer. */
+      readonly others: number;
     }
   | { readonly kind: "ask"; readonly hotelIds: readonly string[] }
   | { readonly kind: "save" };
@@ -19,21 +21,55 @@ export const isWaitingOnClient = (enquiry: HotelEnquiryClientView): boolean =>
   enquiry.status === "client_decision" && enquiry.proposalAnswer === null;
 
 /**
- * What the client can do now, the most pressing first: read a proposal that waits for their answer, ask
+ * Whether the client can still answer it, which is what gold asks for: once its last day is over an offer
+ * can only be asked for again (D-282).
+ */
+export const isAnswerDue = (enquiry: HotelEnquiryClientView, now: Date): boolean =>
+  isWaitingOnClient(enquiry) && !isProposalExpired(enquiry.answerBy, now);
+
+/** Where an offer with no last day stands among those that have one: after them all. */
+const NO_LAST_DAY = "9999-12-31";
+
+/**
+ * The enquiries with what needs the client's answer first, the soonest day at the top. The others keep the
+ * order the API gives them, newest first.
+ *
+ *   answerFirst(enquiries, new Date())[0] // the proposal to read before any other
+ */
+export function answerFirst(
+  enquiries: readonly HotelEnquiryClientView[],
+  now: Date,
+): readonly HotelEnquiryClientView[] {
+  const due = enquiries.filter((enquiry) => isAnswerDue(enquiry, now));
+  const rest = enquiries.filter((enquiry) => !isAnswerDue(enquiry, now));
+  due.sort((a, b) => (a.answerBy ?? NO_LAST_DAY).localeCompare(b.answerBy ?? NO_LAST_DAY));
+  return [...due, ...rest];
+}
+
+/**
+ * What the client can do now, the most pressing first: read the proposal they must answer soonest, ask
  * AMPM about the saved hotels nobody has asked yet, or save a hotel to begin with. Null when AMPM or the
  * hotel has the next move.
  *
- *   nextStep(saved, enquiries, true) // { kind: "proposal", enquiry, hotelName: "Raj Niwas Palace" }
+ *   nextStep(saved, enquiries, true, new Date())
+ *   // { kind: "proposal", enquiry, hotelName: "Raj Niwas Palace", others: 0 }
  */
 export function nextStep(
   saved: readonly SavedHotelView[],
   enquiries: readonly HotelEnquiryClientView[],
   canAsk: boolean,
+  now: Date,
 ): NextStep | null {
-  const waiting = enquiries.find(isWaitingOnClient);
+  const waiting = answerFirst(enquiries, now).find(isWaitingOnClient);
   if (waiting) {
     const entry = saved.find(({ hotel }) => hotel.id === waiting.hotelId);
-    return { kind: "proposal", enquiry: waiting, hotelName: entry?.hotel.name ?? null };
+    const due = enquiries.filter((enquiry) => enquiry !== waiting && isAnswerDue(enquiry, now));
+    return {
+      kind: "proposal",
+      enquiry: waiting,
+      hotelName: entry?.hotel.name ?? null,
+      others: due.length,
+    };
   }
   if (saved.length === 0) return { kind: "save" };
   const asked = new Set(enquiries.map((enquiry) => enquiry.hotelId));

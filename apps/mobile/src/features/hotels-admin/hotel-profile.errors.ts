@@ -5,9 +5,9 @@ import { blockedSaveToastFor } from "./hotel-form-fields";
 import type { HotelProfileErrors } from "./hotel-profile.form";
 
 /*
- * Where the profile editor's errors sit. The sheet is one long column (a 512-wide dialog from 768), so an
- * error in a lower panel is out of sight when Save is pressed: the editor names the first one in a toast,
- * which carries its own live region, and moves focus to it. A save the server refuses is shown the same
+ * Where the profile editor's errors sit. The page is long and Save stays at its foot, so an error in a
+ * card above is out of sight when Save is pressed: the editor names the first one in a toast, which
+ * carries its own live region, and moves focus to it. A save the server refuses is shown the same
  * way, under the fields its errors name, for what the editor cannot check itself: a PIN sent before the
  * destination list loaded, a cuisine dropped from the options since they loaded, text over its length.
  * Pure, so the order and the placing are tested.
@@ -56,13 +56,13 @@ const FIELD_LABEL: Record<ProfileFieldKey, string> = {
   internalNotes: "Our notes",
 };
 
-/** The fields in the order the editor shows them, top to bottom. */
+/** The fields in the order the page shows them: down its left column, then its right (one under the other on a phone). */
 export const PROFILE_FIELD_ORDER: readonly ProfileFieldKey[] = [
   "name",
   "destinationId",
-  "nameAliases",
   "totalRooms",
   "website",
+  "nameAliases",
   "descriptionClient",
   "facilities",
   "postalCode",
@@ -95,7 +95,7 @@ export function profileFieldLabel(key: ProfileFieldKey): string {
   return FIELD_LABEL[key];
 }
 
-/** The highest field on the sheet with an error, or undefined when there is none. */
+/** The first field on the page with an error, or undefined when there is none. */
 export function firstInvalidField(errors: ProfileFieldErrors): ProfileFieldKey | undefined {
   return PROFILE_FIELD_ORDER.find((key) => errors[key] !== undefined);
 }

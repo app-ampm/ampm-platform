@@ -13,7 +13,7 @@ export interface OfflineBannerProps extends ViewProps {
   /** Updates waiting to sync, which the banner leads with: "3 updates saved on this phone". 0 shows the title. */
   readonly queuedCount?: number | undefined;
   readonly title?: string | undefined;
-  /** The second line; defaults to what happens to queued (or future) changes. */
+  /** The second line; defaults to what happens to queued (or future) changes. Empty, there is only one. */
   readonly description?: string | undefined;
   /** Adds a retry action at the end of the pill. */
   readonly onRetry?: (() => void) | undefined;
@@ -57,6 +57,10 @@ function BannerText({ title, queued, description }: BannerTextProps) {
  * VoiceOver or display none. For a screen that cannot work offline, show OfflineState instead.
  *
  *   {isOffline ? <OfflineBanner queuedCount={queue.length} onRetry={syncNow} /> : null}
+ *
+ * Over an app that saves nothing on the phone, one line says that nothing is lost:
+ *
+ *   <OfflineBanner title="No signal. What’s open stays open." description="" />
  */
 export function OfflineBanner({
   queuedCount = 0,

@@ -23,6 +23,8 @@ jest.mock("@/lib/session", () => ({
 }));
 
 const MOBILE = "98765 43210";
+/** The grey example in the empty box. */
+const HINT = `e.g. ${MOBILE}`;
 const PHONE = "+919876543210";
 /** A code sent while SMS delivery is not live: the API returns it for the screen too. */
 const SHOWN = { expiresInSeconds: 300, resendAfterSeconds: 30, screenCode: "482917" };
@@ -38,7 +40,7 @@ async function renderScreen(api: ReturnType<typeof authFetch>) {
 }
 
 async function sendCode(mobile = MOBILE) {
-  await fireEvent.changeText(screen.getByPlaceholderText(MOBILE), mobile);
+  await fireEvent.changeText(screen.getByPlaceholderText(HINT), mobile);
   await fireEvent.press(screen.getByRole("button", { name: "Text me a code" }));
 }
 
@@ -183,12 +185,12 @@ describe("AMPM's own client sign-in (D-147)", () => {
     await sendCode();
     await fireEvent.press(await screen.findByRole("button", { name: "Change the number" }));
     expect(screen.queryByText("482917")).toBeNull();
-    expect(screen.getByPlaceholderText(MOBILE).props.value).toBe(MOBILE);
+    expect(screen.getByPlaceholderText(HINT).props.value).toBe(MOBILE);
   });
 
   it("switches to the team's sign-in and back, keeping the typed number", async () => {
     await renderScreen(authFetch({}));
-    await fireEvent.changeText(screen.getByPlaceholderText(MOBILE), MOBILE);
+    await fireEvent.changeText(screen.getByPlaceholderText(HINT), MOBILE);
     await fireEvent.press(screen.getByRole("button", { name: "AMPM team sign-in" }));
     expect(
       screen.getByText("For the AMPM team. Clients sign in with their mobile."),
@@ -196,7 +198,7 @@ describe("AMPM's own client sign-in (D-147)", () => {
     expect(screen.getByLabelText("Work email")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Client sign-in" }));
-    expect(screen.getByPlaceholderText(MOBILE).props.value).toBe(MOBILE);
+    expect(screen.getByPlaceholderText(HINT).props.value).toBe(MOBILE);
   });
 });
 

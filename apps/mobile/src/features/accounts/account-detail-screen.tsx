@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useAccount } from "@ampm/api-client";
@@ -7,6 +6,7 @@ import type { AccountContactView, AccountDetailView } from "@ampm/core";
 import { QueryErrorState, Screen, Skeleton, Stack } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { AccountContactSheet, type ContactTarget } from "./account-contact-sheet";
 import { AccountDetailContent, type AccountActions } from "./account-detail-content";
@@ -160,7 +160,7 @@ function hubActions(
  *   <AccountDetailScreen accountId={id} tabBar={<AppTabBar />} />
  */
 export function AccountDetailScreen({ accountId, tabBar }: AccountDetailScreenProps) {
-  const router = useRouter();
+  const back = useBackTo("/leads/accounts");
   const account = useAccount(accountId);
   const pendingSubscriptionId = useSolePendingSubscription(accountId);
   const permissions = useAccountPermissions();
@@ -177,7 +177,7 @@ export function AccountDetailScreen({ accountId, tabBar }: AccountDetailScreenPr
           pendingSubscriptionId={pendingSubscriptionId}
           onRecordPayment={actions.onRecordPayment}
           onEditDetails={permissions.canEdit ? editDetails : undefined}
-          onBack={() => router.back()}
+          onBack={back}
         />
       }
     >

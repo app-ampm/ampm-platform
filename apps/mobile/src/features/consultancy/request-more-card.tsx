@@ -54,7 +54,7 @@ function OptionalFields({ form: { draft, update, errors } }: RequestFormProps) {
         label="Budget from (₹)"
         value={draft.budgetMin}
         onChangeText={(value) => update("budgetMin", value)}
-        placeholder="500000"
+        placeholder="e.g. 500000"
         keyboardType="number-pad"
         maxLength={12}
         errorText={errors.budgetMin}
@@ -63,7 +63,7 @@ function OptionalFields({ form: { draft, update, errors } }: RequestFormProps) {
         label="Budget to (₹)"
         value={draft.budgetMax}
         onChangeText={(value) => update("budgetMax", value)}
-        placeholder="800000"
+        placeholder="e.g. 800000"
         keyboardType="number-pad"
         maxLength={12}
         errorText={errors.budgetMax}
@@ -72,14 +72,14 @@ function OptionalFields({ form: { draft, update, errors } }: RequestFormProps) {
         label="Other functions"
         value={draft.functions}
         onChangeText={(value) => update("functions", value)}
-        placeholder="Welcome dinner, reception"
+        placeholder="e.g. welcome dinner, reception"
         maxLength={1900}
       />
       <Input
         label="Best way to reach you"
         value={draft.contactPreference}
         onChangeText={(value) => update("contactPreference", value)}
-        placeholder="WhatsApp, after 6 in the evening"
+        placeholder="e.g. WhatsApp, after 6 in the evening"
         maxLength={255}
       />
     </Grid>

@@ -173,7 +173,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
-| `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone" |
+| `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone". While AMPM can't be reached, one line of it stands above every screen ("No signal. What's open stays open."), a thin bar from 768 up; a page with nothing to show says so with `OfflineState`, and one already open stays as it was |
 | `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
 | `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners |
 | `PhotoPlaceholder` | Draws an illustration by `scene` |
@@ -214,7 +214,7 @@ A section says when it was last saved in a polite line at its foot. A colleague'
 |---|---|---|---|---|
 | Settled, verified, done | `success` | Deep peacock, pearl text | check | "Holds 420", "Checked 2 Nov" |
 | Waiting on someone else | `warning` | Pale gold, midnight text | clock | "Asked hotel" |
-| Needs you, late, blocked | `danger` | Gold, midnight text | clock or alert | "26 h late", "2 blocked" |
+| Needs you, late, blocked | `danger` | Gold, midnight text | clock or alert | "Needs your answer by 5 Jan", "26 h late", "2 blocked" |
 | Old, closed | `neutral` | Pearl shade, midnight text | history | "Old rate, 14 Jun" |
 | Plain fact | `info`, `brand` | `bg-surface-inset`, `text-primary` | a fitting one | "Saved", "5-star" |
 
@@ -266,6 +266,8 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - **The hotel pages** (Search, Places, Saved) are tabs over each other at every width, so what a client kept is always a press away. The side by side lies under Saved.
 - **A row that hides choices says so:** an arrow at the end that hides them, on filters, tabs and the menu.
 - **Settings** holds the admin console's pages, with a list of them at the left at a desk.
+- **The browser's Back undoes one press,** the menu's included. A page that opens over another has an arrow to the page it came from; opened by its address, from an email or a bookmark, the arrow goes to the page it belongs to (`useBackTo`, never `router.back()` alone).
+- **One press never loses what was typed.** Whatever would lose it asks "Leave without saving?" first: a `Sheet` does so by itself, a form with a page of its own through `useUnsavedPage` and `UnsavedSheet`. In a browser the menu lays the next page over the form, and Back finds it as it was.
 - **The inbox** opens on who waits (`waiting`), longest wait first; the other views are the person's own, no owner, everyone and closed.
 - **A locked tab opens a page** that shows what's inside and who to ask (App-WeddingLocked). It is never just greyed out, and its name stays readable.
 - **Asking for changes asks what.** One tap opens "What should change?", and the answer goes to the team as the client's comment on that version.
@@ -277,6 +279,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Titles say what is true, not what the page is called: "Seven to answer", not "Hotel enquiries queue".
 - A button says what will happen: "Send version 1 to Ananya", not "Submit".
 - An error names the fix and what was kept.
+- An empty box looks empty. Its grey text says what to do, "Choose a date", or that it is an example, "e.g. 300". On the boards the boxes are filled in: "12 Feb 2027" or "300" in an empty one reads as an answer already given. ESLint refuses a hint that is a number, an address or a name without its "e.g.".
 - A page someone can't open is not an error: it says "This isn't open to you", or what opens it ("See plans"), and never offers to try again. The menu leaves out what the server would refuse, and an address on the other side of the app goes to the person's own home (D-266).
 - To a client it is an "enquiry" and a "saved hotel", never a request or a shortlist.
 - Commas, not middots; no arrows typed in the words. A day close by has no year: "Until 9 Jan".
@@ -288,7 +291,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Never colour alone: a word is always there.
 - Touch targets are at least 44.
 - Large text is never cut. Once the phone's text is at an accessibility size (`useLargeText()`), a row's words run on, a button's label takes a second line, and what stands beside a title or a name goes under it.
-- On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this.
+- On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this. However tall, a pop-up stops below the clock: up there iOS keeps every touch to itself, and its cross could not be pressed. `Sheet` does that.
 - Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
 
 ## 9. Where a board and this document differ
@@ -297,6 +300,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 |---|---|---|
 | Gold edge on a focused field on paper (Guide-Parts) | A midnight ring | Gold on pearl is 1.6:1, too faint to show where the keyboard is |
 | "Reply by 13 Nov" in the sangeet colour (Main, Portal-Home) | `text-alert`, or the gold chip | Function colours never carry a deadline |
+| "Proposal" with a green tick while it waits for the client (Portal-Start) | The gold chip with a clock, first in My enquiries, and the gold card first on a phone's home | A tick says it is done, and the one thing only they can do was the last thing on the page |
 | The token name `surface-raised` (Guide-Parts) | `surface-elevated` | The token exists already under that name |
 | Card radii 20, 22, 26, 34 | 16, 24, 28 or 32 | The nearest token |
 | Jaipur and Goa cards in their own orange and yellow (App-Demo, Web-Home, Web-Destinations) | Paper cards with the picture on top, or deep peacock for the chosen one | A colour for each place would never end, and yellow is haldi's |

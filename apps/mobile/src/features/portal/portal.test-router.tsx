@@ -26,8 +26,11 @@ interface StubLinkProps {
  *   );
  */
 export function expoRouterStub(router: RouterStub) {
+  const withPageBehind = { canGoBack: () => true, ...router };
   return {
-    useRouter: () => router,
+    useIsFocused: () => true,
+    usePreventRemove: () => () => undefined,
+    useRouter: () => withPageBehind,
     Link: ({ href, children }: StubLinkProps) =>
       cloneElement(children, { onPress: () => router.push(href) }),
   };

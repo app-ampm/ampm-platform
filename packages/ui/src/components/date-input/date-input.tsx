@@ -4,6 +4,7 @@ import { Pressable } from "react-native";
 import { formatDay, isIsoDate, readDay } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
 import { focusRingStyles } from "../../lib/surface-styles";
 import { Button } from "../button";
@@ -101,9 +102,10 @@ export function DateInput(props: DateInputProps) {
   const day = useTypedDay(props);
   const [isOpen, setIsOpen] = useState(false);
   const { label, look = "field", testID } = input;
+  const change = useUnsavedField(value, onChange);
   const choose = (chosen: string): void => {
     day.readBack();
-    onChange(chosen);
+    change(chosen);
     setIsOpen(false);
   };
   const open = (

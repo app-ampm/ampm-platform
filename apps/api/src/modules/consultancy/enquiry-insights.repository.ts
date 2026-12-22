@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type {
+  HotelEnquiryClientView,
   HotelEnquiryProposalSummary,
   HotelEnquiryStatus,
   HotelProposalDecision,
@@ -28,12 +29,32 @@ export const NO_EXTRAS: EnquiryStaffExtras = {
   latestProposal: null,
 };
 
+/** What a client's view of an enquiry says of its proposal: their answer, or the day to give one by. */
+export type EnquiryAnswer = Pick<HotelEnquiryClientView, "proposalAnswer" | "answerBy">;
+
+/** An enquiry with no proposal shared yet. */
+export const NO_ANSWER: EnquiryAnswer = { proposalAnswer: null, answerBy: null };
+
 /** A version's status as the client's answer: a replaced version is one AMPM is redoing for them. */
-function answerOf(status: HotelProposalStatus): HotelProposalDecision | null {
+function decisionOf(status: HotelProposalStatus): HotelProposalDecision | null {
   if (status === "superseded") return "revision_requested";
   return status === "accepted" || status === "declined" || status === "revision_requested"
     ? status
     : null;
+}
+
+interface SharedVersion {
+  readonly status: HotelProposalStatus;
+  readonly validUntil: Date | null;
+}
+
+/** Where the newest shared version stands: only one that waits for the client has a day to answer by. */
+function answerOf({ status, validUntil }: SharedVersion): EnquiryAnswer {
+  const isWaiting = status === "shared";
+  return {
+    proposalAnswer: decisionOf(status),
+    answerBy: isWaiting && validUntil ? validUntil.toISOString().slice(0, 10) : null,
+  };
 }
 
 interface EnquiryKeys {
@@ -79,10 +100,11 @@ export class EnquiryInsightsRepository {
   }
 
   /**
-   * What the client last answered on each enquiry's proposal, by enquiry id (D-250); no entry while
-   * nothing is answered or the newest version waits for them. A draft is AMPM's own, so it is left out.
+   * What the client last answered on each enquiry's proposal, or the day to answer by while the newest
+   * version waits for them, by enquiry id (D-250); no entry while nothing is shared. A draft is AMPM's own,
+   * so it is left out.
    */
-  async answersFor(enquiryIds: readonly string[]): Promise<Map<string, HotelProposalDecision>> {
+  async answersFor(enquiryIds: readonly string[]): Promise<Map<string, EnquiryAnswer>> {
     const newest = await this.prisma.hotelProposal.findMany({
       where: {
         enquiryId: { in: [...enquiryIds] },
@@ -91,19 +113,14 @@ export class EnquiryInsightsRepository {
       },
       orderBy: [{ enquiryId: "asc" }, { versionNumber: "desc" }],
       distinct: ["enquiryId"],
-      select: { enquiryId: true, status: true },
+      select: { enquiryId: true, status: true, validUntil: true },
     });
-    return new Map(
-      newest.flatMap(({ enquiryId, status }): [string, HotelProposalDecision][] => {
-        const answer = answerOf(status);
-        return answer ? [[enquiryId, answer]] : [];
-      }),
-    );
+    return new Map(newest.map((version) => [version.enquiryId, answerOf(version)]));
   }
 
-  /** The client's standing answer on one enquiry, or null. */
-  async answerFor(enquiryId: string): Promise<HotelProposalDecision | null> {
-    return (await this.answersFor([enquiryId])).get(enquiryId) ?? null;
+  /** The same for one enquiry. */
+  async answerFor(enquiryId: string): Promise<EnquiryAnswer> {
+    return (await this.answersFor([enquiryId])).get(enquiryId) ?? NO_ANSWER;
   }
 
   /** The extras for one row (an enquiry's detail, or the record a write returns). */

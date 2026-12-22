@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import { useStaffAccess } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
 import { Button, ScreenHeader, SegmentedControl, Stack, StatusChip } from "@ampm/ui";
 
-import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
 import {
   HOTEL_RECORD_PATHNAME,
   hotelRecordFacts,
@@ -38,6 +37,12 @@ function useRecordNavigation(hotelId: string, section: HotelRecordSection) {
     back: (): void => router.dismissTo("/hotels-admin"),
     preview: (): void =>
       router.push({ pathname: "/hotels-admin/[hotelId]/preview", params: { hotelId } }),
+    // One form for each hotel: in a browser, one left half filled under other pages comes back with its words.
+    edit: (): void =>
+      router.navigate(
+        { pathname: "/hotels-admin/[hotelId]/edit", params: { hotelId } },
+        { dangerouslySingular: true },
+      ),
   };
 }
 
@@ -90,18 +95,16 @@ function StatusBadge({ hotel }: { readonly hotel: HotelStaffDetail }) {
  * The top of a staff hotel page (Admin-Hotel), shared by its tabs: back to the hotels, the name with
  * where it is and what it holds, See what clients see and Edit, then the tabs the person's grants open
  * (D-164: Files only for a reader of files). A tab replaces the page rather than stacking it, so back
- * always returns to the hotels. It owns the profile editor, which the window crossing 1024 never resets:
- * the header sits in the same place at every width.
+ * always returns to the hotels. Edit opens the hotel's form on a page of its own.
  *
  *   <Screen header={<HotelRecordHeader hotelId={id} section="rates" hotel={hotel.data} />}>…</Screen>
  */
 export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRecordHeaderProps) {
   const navigation = useRecordNavigation(hotelId, section);
   const tabs = visibleHotelRecordTabs(useStaffAccess(), section);
-  const [editingProfile, setEditingProfile] = useState(false);
   const recordActions = hotel ? (
     <RecordActions
-      onEdit={() => setEditingProfile(true)}
+      onEdit={navigation.edit}
       onPreview={navigation.preview}
       isEditQuiet={Boolean(actions)}
     />
@@ -131,11 +134,6 @@ export function HotelRecordHeader({ hotelId, section, hotel, actions }: HotelRec
         value={section}
         onChange={navigation.openSection}
         testID="hotel-record-tabs"
-      />
-      <HotelProfileEditSheet
-        open={editingProfile}
-        hotel={hotel ?? null}
-        onClose={() => setEditingProfile(false)}
       />
     </Stack>
   );

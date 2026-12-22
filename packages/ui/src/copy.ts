@@ -27,6 +27,13 @@ export const uiCopy = {
     title: "No signal",
     description: "This opens as soon as you're back online.",
   },
+  // A form in a sheet, about to close with changes in it.
+  unsaved: {
+    title: "Leave without saving?",
+    description: "What you filled in here will be lost.",
+    leave: "Leave it",
+    stay: "Stay here",
+  },
   error: {
     title: "We couldn’t load this",
     description: "It's us, not you. Try again, and tell the AMPM team if it keeps happening.",
@@ -122,7 +129,7 @@ export const uiCopy = {
     noMatches: "No matches",
   },
   calendar: {
-    placeholder: "12 Feb 2027",
+    placeholder: "Choose a date",
     open: "choose from a calendar",
     earlier: "Earlier month",
     later: "Later month",

@@ -1,0 +1,114 @@
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
+import { TextInput } from "react-native";
+
+import { createQueryClient, useMe } from "@ampm/api-client";
+import { QueryErrorState, Text } from "@ampm/ui";
+
+import { ME_SUBSCRIBER } from "../features/portal/portal.fixtures";
+import { offlineFetch, ok, renderWithApi, routedFetch, type FetchFn } from "../test/api";
+import { act, fireEvent, screen, waitFor } from "../test/render";
+import { OfflineFrame } from "./offline-frame";
+
+let mockPathname = "/portal";
+jest.mock("expo-router", () => ({ usePathname: () => mockPathname }));
+
+/** A page as every screen reads its data: loading, what went wrong, or what it holds. */
+function Page() {
+  const me = useMe();
+  if (me.isPending) return <Text>Loading</Text>;
+  if (me.isError) return <QueryErrorState error={me.error} />;
+  return (
+    <>
+      <Text>{me.data.principal.name}</Text>
+      <TextInput testID="note" />
+    </>
+  );
+}
+
+const answering = routedFetch({ "/me": () => ok(ME_SUBSCRIBER) });
+const setOnline = (isOnline: boolean) => act(() => onlineManager.setOnline(isOnline));
+
+/** The app's own query client, whose rules these tests are about, keeping no timer past its test. */
+function appQueryClient(): QueryClient {
+  const client = createQueryClient();
+  const { queries } = client.getDefaultOptions();
+  client.setDefaultOptions({
+    ...client.getDefaultOptions(),
+    queries: { ...queries, gcTime: Infinity },
+  });
+  return client;
+}
+
+let queryClient = appQueryClient();
+
+/** The page, on answers that can change: an outage, and its end. */
+async function open(first: FetchFn) {
+  const wire = { fetch: first };
+  await renderWithApi(
+    <OfflineFrame>
+      <Page />
+    </OfflineFrame>,
+    (input, init) => wire.fetch(input, init),
+    { queryClient },
+  );
+  return wire;
+}
+
+describe("OfflineFrame", () => {
+  beforeEach(() => {
+    mockPathname = "/portal";
+    queryClient = appQueryClient();
+  });
+  afterEach(() => setOnline(true));
+
+  it("says there is no signal above the page, which keeps what it shows and what was typed", async () => {
+    const wire = await open(answering);
+    await fireEvent.changeText(await screen.findByTestId("note"), "Ask about the lawn");
+    expect(screen.queryByTestId("offline-strip")).toBeNull();
+    wire.fetch = offlineFetch;
+    await setOnline(false);
+    expect(screen.getByTestId("offline-strip")).toHaveTextContent(
+      "No signal. What’s open stays open.",
+    );
+    await act(() => queryClient.invalidateQueries());
+    expect(screen.getByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen();
+    expect(screen.getByTestId("note")).toHaveDisplayValue("Ask about the lawn");
+    await setOnline(true);
+    expect(screen.queryByTestId("offline-strip")).toBeNull();
+    expect(screen.getByTestId("note")).toHaveDisplayValue("Ask about the lawn");
+  });
+
+  it("stands on the night up to the top of a phone, where the clock and the battery are light", async () => {
+    await open(answering);
+    await setOnline(false);
+    expect(screen.getByTestId("offline-strip").props.className).toContain("bg-surface");
+  });
+
+  it("puts words where a page has nothing to show, and opens it once there is a signal", async () => {
+    await setOnline(false);
+    const wire = await open(offlineFetch);
+    expect(await screen.findByText("This opens as soon as you're back online.")).toBeOnTheScreen();
+    expect(screen.queryByText("Loading")).toBeNull();
+    wire.fetch = answering;
+    await setOnline(true);
+    expect(await screen.findByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen();
+  });
+
+  it("finds out by itself on a phone, which no system tells", async () => {
+    const wire = await open(offlineFetch);
+    expect(await screen.findByTestId("offline-strip", {}, { timeout: 2_000 })).toBeOnTheScreen();
+    wire.fetch = answering;
+    await waitFor(() => expect(screen.getByText(ME_SUBSCRIBER.principal.name)).toBeOnTheScreen(), {
+      timeout: 6_500,
+    });
+    expect(screen.queryByTestId("offline-strip")).toBeNull();
+  }, 10_000);
+
+  it("leaves the field notes to their own banner, which counts what the phone keeps", async () => {
+    mockPathname = "/field-notes";
+    await open(answering);
+    await screen.findByTestId("note");
+    await setOnline(false);
+    expect(screen.queryByTestId("offline-strip")).toBeNull();
+  });
+});

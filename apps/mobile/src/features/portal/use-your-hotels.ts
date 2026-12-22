@@ -13,6 +13,7 @@ export interface YourHotels {
   readonly hotels: readonly YourHotel[];
   readonly saved: readonly SavedHotelView[];
   readonly enquiries: readonly HotelEnquiryClientView[];
+  /** Until both are in: a hotel can't be said to be unasked before the enquiries are known. */
   readonly isPending: boolean;
   readonly isError: boolean;
 }
@@ -33,7 +34,7 @@ export function useYourHotels(canAsk: boolean): YourHotels {
     })),
     saved: saved.items,
     enquiries: enquiries.items,
-    isPending: saved.isPending,
+    isPending: saved.isPending || (canAsk && enquiries.isPending),
     isError: saved.isError,
   };
 }

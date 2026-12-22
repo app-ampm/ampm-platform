@@ -38,6 +38,7 @@ const validClientView = {
   requestedServices: [],
   outcome: null,
   proposalAnswer: null,
+  answerBy: null,
   submittedAt: "2026-11-04T00:00:00.000Z",
   closedAt: null,
   createdAt: "2026-11-04T00:00:00.000Z",
@@ -47,6 +48,13 @@ const validClientView = {
 describe("hotelEnquiryClientView — no internal field on a client route (AC-05.2)", () => {
   it("accepts a well-formed client view", () => {
     expect(hotelEnquiryClientView.safeParse(validClientView).success).toBe(true);
+  });
+
+  it("carries the day an offer waits for the client's answer, as a day and not a moment", () => {
+    const answerBy = (value: unknown) =>
+      hotelEnquiryClientView.safeParse({ ...validClientView, answerBy: value }).success;
+    expect(answerBy("2027-01-05")).toBe(true);
+    expect(answerBy("2027-01-05T00:00:00.000Z")).toBe(false);
   });
 
   it.each([

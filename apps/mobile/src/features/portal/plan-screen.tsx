@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { usePortalPlan } from "@ampm/api-client";
 import type { PortalPlan } from "@ampm/core";
@@ -16,6 +15,7 @@ import {
 
 import { usePlanNeeded } from "@/features/hotels/use-plan-needed";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { PaymentHistory } from "./payment-history";
 import { PlanAgreements } from "./plan-agreements";
@@ -86,13 +86,9 @@ function PlanBody() {
  * A renewal paid now starts when the running term ends.
  */
 export function PlanScreen({ tabBar }: PlanScreenProps) {
-  const router = useRouter();
+  const back = useBackTo("/account");
   return (
-    <Screen
-      width="split"
-      tabBar={tabBar}
-      header={<ScreenHeader title="Your plan" onBack={() => router.back()} />}
-    >
+    <Screen width="split" tabBar={tabBar} header={<ScreenHeader title="Your plan" onBack={back} />}>
       <PlanBody />
     </Screen>
   );

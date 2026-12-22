@@ -24,7 +24,10 @@ import {
 import { EnquiryAnswer } from "./enquiry-answer";
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, replace: jest.fn() }) }));
+jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
+  useRouter: () => ({ push: mockPush, replace: jest.fn() }),
+}));
 
 const UPDATE = `PATCH /consultancy-admin/enquiries/${ENQUIRY_ID}`;
 const PROPOSALS = "GET /consultancy-admin/proposals";

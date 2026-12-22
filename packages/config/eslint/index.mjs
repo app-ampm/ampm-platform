@@ -34,6 +34,23 @@ export const hexColourSelector = {
   message: "Hex colours live only in packages/tokens (styling.md); use a semantic class or token.",
 };
 
+// A hint that reads like an answer: a number, an address, or a name, each word with its capital. In grey
+// it passes for what somebody typed. (\x2F is a slash, which a selector's pattern can't hold.)
+const ANSWER = String.raw`/^(?!e\.g\. |Search$)(?:.*(?:\d|@|:\x2F{2}\w)|\p{Lu}[\p{L}’]*(?: \p{Lu}[\p{L}’]*)*$)/u`;
+const ANSWER_MESSAGE =
+  "An empty box must look empty (festival-night.md §8): start an example with 'e.g. ', or say what to do, 'Choose a date'.";
+
+export const answerLikeHintSelectors = [
+  {
+    selector: `JSXAttribute[name.name=/[pP]laceholder$/] Literal[value=${ANSWER}]`,
+    message: ANSWER_MESSAGE,
+  },
+  {
+    selector: `Property[key.name=/[pP]laceholder$/] > Literal[value=${ANSWER}]`,
+    message: ANSWER_MESSAGE,
+  },
+];
+
 const CODE = ["apps/**/*.{ts,tsx,js,mjs,cjs}", "packages/**/*.{ts,tsx,js,mjs,cjs}"];
 
 export const ampm = defineConfig([
@@ -82,7 +99,12 @@ export const ampm = defineConfig([
         "warn",
         { max: 40, skipBlankLines: true, skipComments: true, IIFEs: true },
       ],
-      "no-restricted-syntax": ["error", hexColourSelector, ...arbitraryValueSelectors],
+      "no-restricted-syntax": [
+        "error",
+        hexColourSelector,
+        ...arbitraryValueSelectors,
+        ...answerLikeHintSelectors,
+      ],
       // Named exports only; routes and config files are the exceptions below
       "import-x/no-default-export": "error",
       "import-x/no-duplicates": "error",

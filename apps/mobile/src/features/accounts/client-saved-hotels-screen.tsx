@@ -15,6 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { ClientSavedHotelsTable } from "./client-saved-hotels-table";
 
@@ -87,6 +88,7 @@ export interface ClientSavedHotelsScreenProps {
  */
 export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps) {
   const router = useRouter();
+  const back = useBackTo("/leads/accounts");
   const saved = useClientSavedHotels();
   const openClient = (accountId: string): void =>
     router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
@@ -98,7 +100,7 @@ export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps
         <ScreenHeader
           title="Saved hotels"
           subtitle="What each client has kept while looking, newest first."
-          onBack={() => router.back()}
+          onBack={back}
         />
       }
     >

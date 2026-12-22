@@ -4,7 +4,7 @@ import {
   type HotelDocumentType,
   type HotelDocumentView,
 } from "@ampm/core";
-import { Button, Input, Row, Sheet, Stack, Text, type PickedFile } from "@ampm/ui";
+import { Button, Input, Row, Sheet, Stack, Text, useUnsavedField, type PickedFile } from "@ampm/ui";
 
 import { FieldAlert } from "./field-alert";
 import { titleHint } from "./document-upload.form";
@@ -68,6 +68,7 @@ function FileField({
   readonly errorText: string | null | undefined;
   readonly onChoose: () => void;
 }) {
+  const choose = useUnsavedField(file, onChoose);
   return (
     <Stack gap={2}>
       <Text variant="label" tone="muted">
@@ -88,7 +89,7 @@ function FileField({
           size="sm"
           icon="paperclip"
           accessibilityLabel={file ? "Change the chosen file" : "Choose a file"}
-          onPress={onChoose}
+          onPress={choose}
           testID="document-upload-choose"
         >
           {file ? "Change" : "Choose a file"}
@@ -130,6 +131,8 @@ export function DocumentUploadSheet({
       onClose={onClose}
       title={replacing ? `Replace ${replacing.title}` : "Upload a file"}
       size="full"
+      // An upload under way goes on without the sheet, and says how it went in a toast.
+      asksBeforeClosing={!form.pending}
       testID="document-upload"
       footer={
         <Button

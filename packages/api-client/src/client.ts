@@ -22,6 +22,13 @@ export interface ApiClientOptions {
    *   createApiClient({ baseUrl, deviceIds: { read: readDeviceId, keep: keepDeviceId } })
    */
   readonly deviceIds?: DeviceIdStore | undefined;
+  /**
+   * Told of each request whether AMPM answered it, a failure included; false says the connection may be
+   * gone. Not told of a request the app cancelled.
+   *
+   *   createApiClient({ baseUrl, onAnswered: watch.heard })
+   */
+  readonly onAnswered?: ((isAnswered: boolean) => void) | undefined;
 }
 
 /** The app's device id store: what it holds now, and keeping a new one. */
@@ -180,6 +187,7 @@ interface ProgressUpload {
   readonly body: BodyInit;
   readonly signal: AbortSignal | undefined;
   readonly onProgress: (sentBytes: number, totalBytes: number) => void;
+  readonly onAnswered: ApiClientOptions["onAnswered"];
 }
 
 /** POSTs the body through XMLHttpRequest, telling its progress; a failure to reach the API is network. */
@@ -191,8 +199,14 @@ function sendWithProgress(upload: ProgressUpload): Promise<Answered> {
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) upload.onProgress(event.loaded, event.total);
     };
-    xhr.onload = () => resolve(answeredBy(xhr));
-    xhr.onerror = () => reject(errors.network());
+    xhr.onload = () => {
+      upload.onAnswered?.(true);
+      resolve(answeredBy(xhr));
+    };
+    xhr.onerror = () => {
+      upload.onAnswered?.(false);
+      reject(errors.network());
+    };
     xhr.onabort = () => reject(new DOMException("The upload was cancelled", "AbortError"));
     upload.signal?.addEventListener("abort", () => xhr.abort(), { once: true });
     if (upload.signal?.aborted) xhr.abort();
@@ -240,8 +254,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     try {
       response = await doFetch(`${base}${path}`, init);
     } catch {
+      if (!init.signal?.aborted) options.onAnswered?.(false);
       throw errors.network();
     }
+    options.onAnswered?.(true);
     const issued = deviceId.safeParse(response.headers.get(DEVICE_ID_HEADER));
     if (issued.success && options.deviceIds) await options.deviceIds.keep(issued.data);
     const envelope = (await response.json().catch(() => null)) as ApiEnvelope<unknown> | null;
@@ -255,7 +271,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   ): Promise<T> {
     const headers = await authHeaders({ "content-type": contentType }, false, accessToken);
     if (onProgress && typeof XMLHttpRequest !== "undefined") {
-      const sent = { url: `${base}${path}`, headers, body, signal, onProgress };
+      const { onAnswered } = options;
+      const sent = { url: `${base}${path}`, headers, body, signal, onProgress, onAnswered };
       return settle(await sendWithProgress(sent), schema);
     }
     return run(path, { method: "POST", headers, body, ...(signal ? { signal } : {}) }, schema);

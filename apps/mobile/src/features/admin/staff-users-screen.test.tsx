@@ -169,8 +169,11 @@ describe("StaffUsersScreen inviting", () => {
     });
     await renderList(fetchImpl);
     await fireEvent.press(await screen.findByTestId("invite-staff-open"));
-    await fireEvent.changeText(screen.getByPlaceholderText("Eva Menon"), "Noor Khan");
-    await fireEvent.changeText(screen.getByPlaceholderText("eva@example.com"), "noor@example.com");
+    await fireEvent.changeText(screen.getByPlaceholderText("e.g. Eva Menon"), "Noor Khan");
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("e.g. eva@example.com"),
+      "noor@example.com",
+    );
     await fireEvent.press(screen.getByTestId("invite-staff-submit"));
     expect(await screen.findByText("Invite sent to noor@example.com")).toBeOnTheScreen();
   });

@@ -115,16 +115,4 @@ describe("HotelMediaScreen across 768 and 1024", () => {
     expect(screen.getByTestId(`media-row-${idOf(1)}`)).toBeOnTheScreen();
     expect(screen.getByTestId("media-caption")).toHaveDisplayValue("Lobby at night");
   });
-
-  it("keeps the profile being edited when the window crosses 1024, both ways", async () => {
-    mockWindow.width = 390;
-    await renderManager();
-    await fireEvent.press(await screen.findByTestId("hotel-edit-profile"));
-    await fireEvent.changeText(await screen.findByTestId("hotel-brand"), "Example Collection");
-    await resizeTo(1440);
-    expect(screen.getByTestId("media-grid")).toBeOnTheScreen();
-    expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Example Collection");
-    await resizeTo(390);
-    expect(screen.getByTestId("hotel-brand")).toHaveDisplayValue("Example Collection");
-  });
 });

@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   cn,
+  Columns,
   DateInput,
   FilterChip,
   focusRingStyles,
@@ -62,6 +63,26 @@ function LastNight({ form: { draft, update, errors } }: RequestFormProps) {
   );
 }
 
+interface DatesSheetProps extends RequestFormProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+}
+
+/** The two nights. They go onto the request as they are chosen, so Done only closes it. */
+function DatesSheet({ form, open, onClose }: DatesSheetProps) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Your dates" asksBeforeClosing={false}>
+      <Stack gap={4}>
+        <FirstNight form={form} />
+        <LastNight form={form} />
+        <Button fullWidth onPress={onClose} testID="request-dates-done">
+          Done
+        </Button>
+      </Stack>
+    </Sheet>
+  );
+}
+
 /**
  * The dates as a row of the phone's card, "12–14 Feb 2027"; pressing it opens the two nights. What is
  * wrong with them is said under the row too, since they may come filled in from an older request.
@@ -100,15 +121,7 @@ function DatesRow({ form }: RequestFormProps) {
           {mistake}
         </Text>
       ) : null}
-      <Sheet open={isOpen} onClose={() => setIsOpen(false)} title="Your dates">
-        <Stack gap={4}>
-          <FirstNight form={form} />
-          <LastNight form={form} />
-          <Button fullWidth onPress={() => setIsOpen(false)} testID="request-dates-done">
-            Done
-          </Button>
-        </Stack>
-      </Sheet>
+      <DatesSheet form={form} open={isOpen} onClose={() => setIsOpen(false)} />
     </>
   );
 }
@@ -130,7 +143,7 @@ function GuestsField({ form: { draft, update }, isWide }: CountFieldProps) {
       label="Guests"
       value={draft.guests}
       onChangeText={(value) => update("guests", value)}
-      placeholder="300"
+      placeholder="e.g. 300"
       keyboardType="number-pad"
       required={isWide}
       testID="request-guests"
@@ -145,7 +158,7 @@ function RoomsField({ form: { draft, update, errors }, isWide }: CountFieldProps
       label="Rooms"
       value={draft.rooms}
       onChangeText={(value) => update("rooms", value)}
-      placeholder={isWide ? "80" : "If you know"}
+      placeholder="If you know"
       keyboardType="number-pad"
       maxLength={4}
       errorText={errors.rooms}
@@ -183,13 +196,15 @@ function QuestionField({
       label={isWide ? "Anything we should ask them?" : "Anything to ask them?"}
       value={draft.notes}
       onChangeText={(value) => update("notes", value)}
-      placeholder="Is the lawn free on the 13th? Two guests use wheelchairs."
+      placeholder="e.g. Is the lawn free on the 13th? Two guests use wheelchairs."
       multiline
       maxLength={4000}
       testID="request-question"
     />
   );
 }
+
+const IN_TWOS = { base: 2, md: 2, lg: 2 } as const;
 
 /** When, how many and how many rooms: a row each on a phone, side by side under a heading at a desk. */
 function StayFields({ form }: RequestFormProps) {
@@ -207,12 +222,17 @@ function StayFields({ form }: RequestFormProps) {
       <Text variant="heading" accessibilityRole="header" className="text-2xl">
         Your wedding
       </Text>
-      <Grid columns={{ base: 2, md: 2, lg: 2, xl: 4 }} gap={3}>
-        <FirstNight form={form} />
-        <LastNight form={form} />
-        <GuestsField form={form} isWide />
-        <RoomsField form={form} isWide />
-      </Grid>
+      {/* The dates take more of the row, as on the board: a day stands beside its calendar's button. */}
+      <Columns at="xl" ratios={[3, 2]} gap={3}>
+        <Grid columns={IN_TWOS} gap={3}>
+          <FirstNight form={form} />
+          <LastNight form={form} />
+        </Grid>
+        <Grid columns={IN_TWOS} gap={3}>
+          <GuestsField form={form} isWide />
+          <RoomsField form={form} isWide />
+        </Grid>
+      </Columns>
     </>
   );
 }

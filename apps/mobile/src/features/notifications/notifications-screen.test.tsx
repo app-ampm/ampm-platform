@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor } from "../../test/render";
 import { ENQUIRY_ID, notice } from "./notifications.fixtures";
 import { NotificationsScreen } from "./notifications-screen";
 
-const mockRouter = { back: jest.fn(), push: jest.fn() };
+const mockRouter = { back: jest.fn(), canGoBack: () => true, push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 const mockWindow = { width: 390 };

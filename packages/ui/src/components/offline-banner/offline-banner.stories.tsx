@@ -17,6 +17,10 @@ export const stories = defineStories({
     { name: "One update queued", render: () => <OfflineBanner queuedCount={1} /> },
     { name: "Nothing queued yet", render: () => <OfflineBanner /> },
     {
+      name: "One line, over the whole app",
+      render: () => <OfflineBanner title="No signal. What’s open stays open." description="" />,
+    },
+    {
       name: "With retry",
       render: () => <OfflineBanner queuedCount={3} onRetry={noop} retryLabel="Sync now" />,
     },

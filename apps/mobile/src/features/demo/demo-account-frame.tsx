@@ -1,28 +1,24 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { DemoContactKind } from "@ampm/core";
 import { Button, Text } from "@ampm/ui";
 
+import { TopStripFrame } from "@/navigation/top-strip-frame";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DemoContactSheet } from "./demo-contact-sheet";
 import { useIsDemoProspect } from "./use-is-demo-prospect";
 
-interface DemoAccountStripProps {
-  /** The device's top inset: the strip takes it, so the screens below no longer need to. */
-  readonly topInset: number;
-  readonly onTalk: () => void;
-}
-
 /** DM-01's persistent strip: this is a demo, and AMPM is one press away on every portal screen. */
-function DemoAccountStrip({ topInset, onTalk }: DemoAccountStripProps) {
+function DemoAccountStrip({ onTalk }: { readonly onTalk: () => void }) {
   const { isWide } = useWindowClass();
+  const insets = useSafeAreaInsets();
   return (
     <View
       // The inset is the device's own measure, so it is a style, not a class (styling.md).
-      style={{ paddingTop: topInset }}
+      style={{ paddingTop: insets.top }}
       className="bg-surface px-4.5 md:px-0"
       testID="demo-account-strip"
     >
@@ -47,26 +43,18 @@ function DemoAccountStrip({ topInset, onTalk }: DemoAccountStripProps) {
 
 /**
  * Wraps the app's screens: for a signed-in demo prospect on the portal, DM-01's strip sits above every
- * screen and opens Talk to AMPM; the screens below get a top inset of zero, since the strip already
- * clears the status bar. For anyone else it renders the screens as they are.
+ * screen and opens Talk to AMPM. For anyone else it renders the screens as they are.
  *
  *   <DemoAccountFrame><AppStack /></DemoAccountFrame>
  */
 export function DemoAccountFrame({ children }: { readonly children: ReactNode }) {
   const isDemoProspect = useIsDemoProspect();
-  const insets = useSafeAreaInsets();
   const [asking, setAsking] = useState<DemoContactKind | null>(null);
-  const below = useMemo(
-    () => (isDemoProspect ? { ...insets, top: 0 } : insets),
-    [insets, isDemoProspect],
-  );
+  const strip = isDemoProspect ? <DemoAccountStrip onTalk={() => setAsking("call")} /> : null;
   return (
-    <View className="flex-1">
-      {isDemoProspect ? (
-        <DemoAccountStrip topInset={insets.top} onTalk={() => setAsking("call")} />
-      ) : null}
-      <SafeAreaInsetsContext.Provider value={below}>{children}</SafeAreaInsetsContext.Provider>
+    <TopStripFrame strip={strip}>
+      {children}
       {isDemoProspect ? <DemoContactSheet kind={asking} onClose={() => setAsking(null)} /> : null}
-    </View>
+    </TopStripFrame>
   );
 }

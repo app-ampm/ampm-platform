@@ -2,6 +2,7 @@ import { useId, useState, type ComponentRef, type Ref } from "react";
 import { Pressable, View } from "react-native";
 
 import { uiCopy } from "../../copy";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { ChoiceRow, type ChoiceRowLook } from "../choice-row";
@@ -303,8 +304,9 @@ export function Select<T extends string>(props: SelectProps<T>) {
     open,
     onOpen: () => setOpen(true),
   };
+  const change = useUnsavedField(value, props.onChange);
   const choose = (next: T): void => {
-    props.onChange(next);
+    change(next);
     setOpen(false);
   };
   return (

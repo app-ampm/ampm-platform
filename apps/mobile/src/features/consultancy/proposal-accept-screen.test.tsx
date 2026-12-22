@@ -28,7 +28,7 @@ const mockRouter = {
   dismissTo: jest.fn(),
   canGoBack: jest.fn(() => true),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({ useIsFocused: () => true, useRouter: () => mockRouter }));
 
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({

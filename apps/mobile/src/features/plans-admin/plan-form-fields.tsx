@@ -30,7 +30,7 @@ export function PlanIdentityFields({ form, isNew }: FieldsProps) {
           helpText="It can’t be changed later"
           value={draft.planKey}
           onChangeText={(value) => update("planKey", value)}
-          placeholder="discovery_plus"
+          placeholder="e.g. discovery_plus"
           autoCapitalize="none"
           maxLength={64}
           errorText={errors.planKey}
@@ -56,7 +56,7 @@ export function PlanTermsFields({ form: { draft, update, errors } }: Omit<Fields
         label="Price in rupees"
         value={draft.price}
         onChangeText={(value) => update("price", value)}
-        placeholder="75000"
+        placeholder="e.g. 75000"
         keyboardType="decimal-pad"
         errorText={errors.price}
         required
@@ -98,7 +98,7 @@ export function PlanTermsVersionFields({ form: { draft, update } }: Omit<FieldsP
         label="Version of the terms"
         value={draft.termsVersion}
         onChangeText={(value) => update("termsVersion", value)}
-        placeholder="2027-01"
+        placeholder="e.g. 2027-01"
         helpText="What clients say yes to. Needed before it goes on sale."
         maxLength={255}
         testID="plan-terms"

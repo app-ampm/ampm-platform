@@ -1,4 +1,4 @@
-import type { HotelCuisineOptionsView, MeResponse } from "@ampm/core";
+import type { HotelCuisineOptionsView, HotelStaffDetail, MeResponse } from "@ampm/core";
 
 import {
   destinationListItemFixture,
@@ -11,7 +11,7 @@ import {
 } from "./hotels-admin.test-utils";
 
 /*
- * Test helpers for the hotel profile editor: the routes the sheet calls, answering with synthetic
+ * Test helpers for the hotel profile editor: the routes the page calls, answering with synthetic
  * fixtures and keeping the bodies it sends. Imported by tests only.
  */
 
@@ -26,17 +26,24 @@ export interface ProfileEditorFetchOptions {
   readonly me?: MeResponse | undefined;
   /** The cuisine choices the options route returns. */
   readonly cuisines?: HotelCuisineOptionsView | undefined;
+  /** The hotel as it is saved, which the page reads before it shows the form. */
+  readonly hotel?: HotelStaffDetail | undefined;
 }
 
 /**
- * The editor's routes: the destinations (one, in India), the cuisine options, create and update.
+ * The editor's routes: the destinations (one, in India), the cuisine options, the hotel, create and
+ * update.
  *
  *   const captured: CapturedSave = {};
- *   await renderWithApi(<HotelProfileEditSheet open hotel={null} onClose={noop} />, profileEditorFetch(captured));
+ *   await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, profileEditorFetch(captured));
  */
 export function profileEditorFetch(
   captured: CapturedSave,
-  { me, cuisines = hotelCuisineOptionsFixture() }: ProfileEditorFetchOptions = {},
+  {
+    me,
+    cuisines = hotelCuisineOptionsFixture(),
+    hotel = hotelStaffDetailViewFixture(),
+  }: ProfileEditorFetchOptions = {},
 ): FetchFn {
   return routedFetch({
     ...(me ? { "/me": () => ok(me) } : {}),
@@ -47,8 +54,8 @@ export function profileEditorFetch(
       return ok(hotelStaffDetailViewFixture());
     },
     [`/hotels-admin/hotels/${HOTEL_ID}`]: (init) => {
-      captured.updated = JSON.parse(String(init?.body));
-      return ok(hotelStaffDetailViewFixture());
+      if (init?.method === "PATCH") captured.updated = JSON.parse(String(init.body));
+      return ok(hotel);
     },
   });
 }

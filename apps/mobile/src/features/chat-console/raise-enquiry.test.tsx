@@ -17,7 +17,7 @@ const mockRouter = {
   setParams: jest.fn(),
   dismissTo: jest.fn(),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
 jest.mock("socket.io-client", () => ({
   io: () => ({
     connected: false,

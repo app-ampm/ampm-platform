@@ -47,7 +47,7 @@ function VisitNotes({ draft, set, hasOutcome = false }: VisitFieldsProps) {
           testID="visit-attendees"
           value={draft.attendees}
           onChangeText={(attendees) => set({ attendees })}
-          placeholder="Couple, planner, hotel GM"
+          placeholder="e.g. Couple, planner, hotel GM"
           helpText="Optional"
         />
         {hasOutcome ? (
@@ -57,7 +57,7 @@ function VisitNotes({ draft, set, hasOutcome = false }: VisitFieldsProps) {
             testID="visit-outcome"
             value={draft.outcome}
             onChangeText={(outcome) => set({ outcome })}
-            placeholder="They liked the lawn. The hotel will hold 40 rooms."
+            placeholder="e.g. They liked the lawn. The hotel will hold 40 rooms."
             helpText="Optional. Write it before you mark the visit completed."
           />
         ) : null}

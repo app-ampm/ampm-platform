@@ -64,6 +64,7 @@ function me(
 }
 
 const OTHER_ENQUIRY_ID = "018f0000-0000-7000-8000-0000000000e9";
+const ENDED_ENQUIRY_ID = "018f0000-0000-7000-8000-0000000000ea";
 const OTHER_CHAT_ID = "018f0000-0000-7000-8000-0000000000c7";
 const THIRD_CHAT_ID = "018f0000-0000-7000-8000-0000000000c8";
 
@@ -124,6 +125,8 @@ describe("AppTabBar for a client", () => {
               items: [
                 { ...ENQUIRY, status: "client_decision", proposalAnswer: null },
                 { ...ENQUIRY, id: OTHER_ENQUIRY_ID, proposalAnswer: "revision_requested" },
+                // Its day is over: it can no longer be answered, so nothing waits (D-282).
+                { ...ENQUIRY, id: ENDED_ENQUIRY_ID, answerBy: "2020-01-01" },
               ],
               nextCursor: null,
             })

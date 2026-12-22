@@ -14,7 +14,13 @@ const mockRouter = {
   replace: jest.fn(),
   canGoBack: jest.fn(() => true),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+/** Whether the page is the one that shows, or waits under another. */
+let mockIsFocused = true;
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => mockIsFocused,
+  usePreventRemove: () => () => undefined,
+}));
 
 const mockWindow = { width: 390 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -71,6 +77,7 @@ function threadApi(writes: string[], status: "waiting_on_client" | "closed" = "w
 beforeEach(() => {
   jest.clearAllMocks();
   mockWindow.width = 390;
+  mockIsFocused = true;
   setAccessToken("signed-in-token");
 });
 
@@ -140,6 +147,18 @@ describe("ChatThreadScreen", () => {
     await waitFor(() => expect(screen.getByTestId("chat-composer-field").props.value).toBe(""));
   });
 
+  it("leaves AMPM's reply unread while another page lies over it", async () => {
+    mockIsFocused = false;
+    const writes: string[] = [];
+    await renderWithApi(<ChatThreadScreen conversationId={CONVERSATION_ID} />, threadApi(writes));
+    expect(await screen.findByText("Saturday works.")).toBeOnTheScreen();
+    expect(writes).toEqual([]);
+    // The page comes back up: the next time it draws, the reply is on screen and is marked read.
+    mockIsFocused = true;
+    await fireEvent.changeText(screen.getByTestId("chat-composer-field"), "Hello");
+    await waitFor(() => expect(writes).toContain("POST read {}"));
+  });
+
   it("says a closed conversation opens again when they write, and offers no Close", async () => {
     await renderWithApi(
       <ChatThreadScreen conversationId={CONVERSATION_ID} />,
@@ -192,6 +211,13 @@ describe("ChatThreadScreen", () => {
 });
 
 describe("NewConversationScreen", () => {
+  it("keeps its example under the box, where it can't be taken for what they wrote", async () => {
+    await renderWithApi(<NewConversationScreen about={{}} />, routedFetch({}));
+    expect(screen.getByTestId("new-chat-subject")).not.toHaveProp("placeholder");
+    expect(screen.getByText("A few words, like “Visiting a hotel”")).toBeOnTheScreen();
+    expect(screen.getByTestId("new-chat-body")).not.toHaveProp("placeholder");
+  });
+
   it("needs both a subject and a message before it can be sent", async () => {
     await renderWithApi(<NewConversationScreen about={{}} />, routedFetch({}));
     expect(screen.getByTestId("new-chat-send")).toBeDisabled();

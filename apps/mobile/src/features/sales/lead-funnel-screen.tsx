@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { Panel } from "@/components/panel";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 import { useLeadFunnel, useMe, useStaffAccess } from "@ampm/api-client";
 import type { LeadFunnelView, MeResponse } from "@ampm/core";
@@ -163,7 +163,7 @@ function WindowSwitch({ value, onChange, isPhone }: WindowSwitchProps) {
  *   <LeadFunnelScreen tabBar={<AppTabBar />} />
  */
 export function LeadFunnelScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const router = useRouter();
+  const back = useBackTo("/leads");
   const { isWide, isDesktop, isRailExpanded } = useWindowClass();
   const me = useMe();
   const canRun = useStaffAccess().holds(FUNNEL_PERMISSION);
@@ -179,7 +179,7 @@ export function LeadFunnelScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
         <ScreenHeader
           title="Where leads come from"
           subtitle={rangeInWords(range)}
-          onBack={isRailExpanded ? undefined : () => router.back()}
+          onBack={isRailExpanded ? undefined : back}
           actions={isDesktop ? windowSwitch : undefined}
           testID="funnel-header"
         />

@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 
 import { useHotelProposal, useHotelProposals } from "@ampm/api-client";
 import type { HotelProposalClientView } from "@ampm/core";
@@ -7,6 +7,7 @@ import { Card, Columns, QueryErrorState, Screen, ScreenHeader, Stack } from "@am
 import { BackLink } from "@/components/back-link";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { EnquiryDetailLoading } from "./enquiry-detail-loading";
@@ -20,20 +21,16 @@ interface ProposalProps {
   readonly proposal: HotelProposalClientView;
 }
 
-/** Back to where the client came from; from a notice, with nothing behind, to the proposal's enquiry. */
-function useBack(proposal: HotelProposalClientView | undefined): () => void {
-  const router = useRouter();
-  return () => {
-    if (router.canGoBack()) router.back();
-    else if (proposal)
-      router.replace({ pathname: "/portal/requests/[id]", params: { id: proposal.enquiryId } });
-    else router.replace("/portal/requests");
-  };
+/** The proposal's enquiry, or every enquiry until it is known. */
+function enquiryHref(proposal: HotelProposalClientView | undefined): Href {
+  return proposal
+    ? { pathname: "/portal/requests/[id]", params: { id: proposal.enquiryId } }
+    : "/portal/requests";
 }
 
 function ProposalHeader({ proposal }: { readonly proposal: HotelProposalClientView | undefined }) {
   const { isWide } = useWindowClass();
-  const back = useBack(proposal);
+  const back = useBackTo(enquiryHref(proposal));
   const { name } = useEnquiryHotel(proposal?.hotelId ?? "");
   const subtitle = proposal ? `The hotel’s proposal, version ${proposal.versionNumber}` : undefined;
   if (!isWide) return <ScreenHeader title={name} subtitle={subtitle} onBack={back} />;

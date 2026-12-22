@@ -1,3 +1,5 @@
+import type { Href } from "expo-router";
+
 import {
   ASSISTANCE_REQUEST_MAX_HOTELS,
   capitalised,
@@ -42,6 +44,12 @@ export function hotelIdsFrom(hotelIds?: string, hotelId?: string): string[] {
 export function initialTarget(hotelIds: readonly string[], destinationId?: string): RequestTarget {
   if (hotelIds.length === 0 && destinationId) return { kind: "choose", destinationId };
   return { kind: "hotels", hotelIds };
+}
+
+/** The page a request goes back to when nothing is behind it: its hotel, or the client's enquiries. */
+export function requestHome(target: RequestTarget): Href {
+  const [id] = target.kind === "hotels" ? target.hotelIds : [];
+  return id ? { pathname: "/hotels/[id]", params: { id } } : "/portal/requests";
 }
 
 /** A hotel added to the request, or taken off it; never past the limit. */

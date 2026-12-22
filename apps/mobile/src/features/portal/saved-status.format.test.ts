@@ -1,13 +1,23 @@
 import { ENQUIRY } from "../consultancy/consultancy.fixtures";
 import { hotelFixture } from "../hotels/hotels.test-utils";
-import { nextStep } from "./next-step";
-import { latestByHotel, savedStatus, yourHotelsTitle } from "./saved-status.format";
+import { answerFirst, isAnswerDue, nextStep } from "./next-step";
+import { answerDue, latestByHotel, savedStatus, yourHotelsTitle } from "./saved-status.format";
 import { guestOptions, showHotelsLabel } from "../hotels/search.format";
 import { preferredPlace } from "./use-venue-search";
 
 const NOW = new Date("2026-11-06T09:00:00.000Z");
 const HOTEL = hotelFixture({ id: ENQUIRY.hotelId });
 const SAVED = { id: "s1", note: null, savedAt: "2026-11-02T06:30:00.000Z", hotel: HOTEL };
+
+/** An enquiry whose proposal waits for the client until `answerBy`. */
+const waitsUntil = (answerBy: string | null, id: string = ENQUIRY.id) => ({
+  ...ENQUIRY,
+  id,
+  status: "client_decision" as const,
+  proposalAnswer: null,
+  answerBy,
+});
+const WITH_THE_HOTEL = { ...ENQUIRY, id: "asked", status: "awaiting_hotel" as const };
 
 describe("where a saved hotel stands", () => {
   it("says it isn't asked yet without an enquiry", () => {
@@ -29,12 +39,30 @@ describe("where a saved hotel stands", () => {
       chip: { label: "Available", tone: "success" },
       line: "They have your dates. We’re writing up their proposal.",
     });
-    expect(at({ status: "client_decision" }).chip.label).toBe("Proposal");
     expect(at({ status: "client_decision", proposalAnswer: "accepted" }).chip.label).toBe(
       "Accepted",
     );
     expect(at({ status: "confirmed" }).chip.label).toBe("Booked");
     expect(at({ status: "closed", outcome: "no_availability" }).chip.label).toBe("Not free");
+  });
+
+  it("marks a proposal that waits in gold, with the day to decide by, and never as done", () => {
+    const gold = { label: "Proposal", tone: "danger", icon: "clock" };
+    expect(savedStatus(waitsUntil("2027-01-05"), NOW)).toEqual({
+      chip: gold,
+      line: "They have your dates. Read the proposal and decide by 5\u00A0Jan.",
+    });
+    expect(savedStatus(waitsUntil(null), NOW)).toEqual({
+      chip: gold,
+      line: "They have your dates. A proposal is ready.",
+    });
+  });
+
+  it("says an offer whose day is over can only be asked for again (D-282)", () => {
+    expect(savedStatus(waitsUntil("2026-11-05"), NOW)).toEqual({
+      chip: { label: "Expired", tone: "neutral" },
+      line: "The hotel held its price until 5 Nov. We can ask for a new one.",
+    });
   });
 
   it("reads the latest enquiry to a hotel", () => {
@@ -53,23 +81,69 @@ describe("where a saved hotel stands", () => {
   });
 });
 
-describe("the next step", () => {
-  const waiting = { ...ENQUIRY, status: "client_decision" as const, proposalAnswer: null };
+describe("what needs the client's answer", () => {
+  it("is due until the end of its last day, or until they answer", () => {
+    expect(answerDue(waitsUntil("2027-01-05"), NOW)).toBe("Needs your answer by 5\u00A0Jan");
+    expect(answerDue(waitsUntil("2026-11-06"), NOW)).toBe("Needs your answer by 6\u00A0Nov");
+    expect(answerDue(waitsUntil(null), NOW)).toBe("Needs your answer");
+    expect(answerDue(waitsUntil("2026-11-05"), NOW)).toBeNull();
+    expect(answerDue({ ...waitsUntil(null), proposalAnswer: "accepted" }, NOW)).toBeNull();
+    expect(answerDue(WITH_THE_HOTEL, NOW)).toBeNull();
+    expect(isAnswerDue(waitsUntil("2026-11-05"), NOW)).toBe(false);
+  });
 
+  it("comes first, the soonest day before a later one, and the rest stays as it was", () => {
+    const newestFirst = [
+      WITH_THE_HOTEL,
+      waitsUntil("2026-11-05", "over"),
+      waitsUntil(null, "no day"),
+      waitsUntil("2027-01-05", "later"),
+      { ...WITH_THE_HOTEL, id: "asked before" },
+      waitsUntil("2026-11-20", "sooner"),
+    ];
+    const order = answerFirst(newestFirst, NOW).map((enquiry) => enquiry.id);
+    expect(order).toEqual(["sooner", "later", "no day", "asked", "over", "asked before"]);
+  });
+});
+
+describe("the next step", () => {
   it("is the proposal that waits, before anything else", () => {
-    expect(nextStep([SAVED], [waiting], true)).toEqual({
+    const waiting = waitsUntil("2027-01-05");
+    expect(nextStep([SAVED], [waiting], true, NOW)).toEqual({
       kind: "proposal",
       enquiry: waiting,
       hotelName: HOTEL.name,
+      others: 0,
+    });
+  });
+
+  it("is the one to answer soonest, and counts the others", () => {
+    const soonest = waitsUntil("2026-11-20", "sooner");
+    const enquiries = [
+      waitsUntil("2026-11-05", "over"),
+      waitsUntil("2027-01-05", "later"),
+      soonest,
+    ];
+    expect(nextStep([SAVED], enquiries, true, NOW)).toMatchObject({ enquiry: soonest, others: 1 });
+  });
+
+  it("is still an offer whose day is over, once nothing can be answered", () => {
+    const over = waitsUntil("2026-11-05");
+    expect(nextStep([SAVED], [WITH_THE_HOTEL, over], true, NOW)).toMatchObject({
+      kind: "proposal",
+      enquiry: over,
+      others: 0,
     });
   });
 
   it("is to save, then to ask, then nothing while the hotels answer", () => {
-    expect(nextStep([], [], true)).toEqual({ kind: "save" });
-    expect(nextStep([SAVED], [], true)).toEqual({ kind: "ask", hotelIds: [HOTEL.id] });
-    expect(nextStep([SAVED], [], false)).toBeNull();
+    expect(nextStep([], [], true, NOW)).toEqual({ kind: "save" });
+    expect(nextStep([SAVED], [], true, NOW)).toEqual({ kind: "ask", hotelIds: [HOTEL.id] });
+    expect(nextStep([SAVED], [], false, NOW)).toBeNull();
     for (const status of ["awaiting_hotel", "proposal_received"] as const)
-      expect(nextStep([SAVED], [{ ...ENQUIRY, status, proposalAnswer: null }], true)).toBeNull();
+      expect(
+        nextStep([SAVED], [{ ...ENQUIRY, status, proposalAnswer: null }], true, NOW),
+      ).toBeNull();
   });
 });
 

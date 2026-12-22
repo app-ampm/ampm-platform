@@ -1,6 +1,9 @@
 import { contactPreference, indiaDay, type WeddingDetailsView } from "@ampm/core";
 import { Button, Card, DateInput, Grid, Input, SegmentedControl, Stack, Text } from "@ampm/ui";
 
+import { UnsavedSheet } from "@/components/unsaved-sheet";
+import { useUnsavedPage } from "@/navigation/use-unsaved-page";
+
 import { useWeddingForm, type WeddingForm } from "./use-wedding-form";
 
 const CONTACT_OPTIONS = [
@@ -36,7 +39,7 @@ function CoupleFields({ form: { draft, update } }: { readonly form: WeddingForm 
         label="Where you’d like to marry"
         value={draft.preferredLocations}
         onChangeText={(value) => update("preferredLocations", value)}
-        placeholder="Udaipur, Jaipur or Goa"
+        placeholder="e.g. Udaipur, Jaipur or Goa"
         maxLength={2000}
         multiline
         required
@@ -94,7 +97,8 @@ export interface WeddingDetailsFormProps {
 
 /**
  * The "Your wedding" step (CP-11, Q2, D-218) on one paper card: who is marrying, where, roughly when,
- * and how to reach them, then the page's one gold action, disabled until the details are complete.
+ * and how to reach them, then the page's one gold action, disabled until the details are complete. The
+ * page it stands on asks before a change is lost.
  */
 export function WeddingDetailsForm({
   details,
@@ -102,7 +106,8 @@ export function WeddingDetailsForm({
   submitLabel,
   title = "Your wedding",
 }: WeddingDetailsFormProps) {
-  const form = useWeddingForm(details, onSaved);
+  const form = useWeddingForm(details);
+  const page = useUnsavedPage(form.isChanged);
   return (
     <Card tone="paper" padding="lg" testID="wedding-form">
       <Stack gap={4}>
@@ -122,12 +127,13 @@ export function WeddingDetailsForm({
           fullWidth
           loading={form.isSubmitting}
           disabled={!form.canSubmit}
-          onPress={form.submit}
+          onPress={() => form.submit(() => page.moveOn(onSaved))}
           testID="wedding-submit"
         >
           {submitLabel}
         </Button>
       </Stack>
+      <UnsavedSheet {...page} />
     </Card>
   );
 }

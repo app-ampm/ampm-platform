@@ -1,12 +1,7 @@
 import { Pressable, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 
-import { useHotelProposals } from "@ampm/api-client";
-import {
-  formatShortDay,
-  type HotelEnquiryClientView,
-  type HotelProposalClientView,
-} from "@ampm/core";
+import { formatShortDay, type HotelEnquiryClientView } from "@ampm/core";
 import {
   Button,
   Card,
@@ -23,11 +18,10 @@ import {
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
-import { isWaitingOnClient } from "../portal/next-step";
-import { savedStatus } from "../portal/saved-status.format";
-import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
+import { isAnswerDue, isWaitingOnClient } from "../portal/next-step";
+import { answerDue, savedStatus } from "../portal/saved-status.format";
+import { ENQUIRY_STEPS, enquiryStep, type Badge } from "./consultancy.format";
 import { enquiryLine } from "./enquiry.format";
-import { endedLine } from "./proposal.format";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
 
 export interface EnquiryCardProps {
@@ -58,34 +52,13 @@ function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
   };
 }
 
-/** A proposal that waits: the day it must be answered by, or that the day is over (D-282). */
-function waitingLine(offer: HotelProposalClientView | undefined, now: Date): string | null {
-  if (!offer?.validUntil) return null;
-  const day = formatShortDay(offer.validUntil, now, { day: "written" });
-  const decide = `They have your dates. Read the proposal and decide by ${day}.`;
-  return endedLine(offer, now) ?? decide;
-}
-
-/** Where it stands in a sentence; for a proposal that waits, with the day it must be answered by. */
-function StandingLine({ enquiry }: EnquiryCardProps) {
-  const now = new Date();
-  const isWaiting = isWaitingOnClient(enquiry);
-  // Asked only while an answer is due: an empty id leaves the query off.
-  const shared = useHotelProposals(isWaiting ? enquiry.id : "", { status: "shared" });
-  return (
-    <Text weight="bold" className="text-lg">
-      {waitingLine(shared.data?.items[0], now) ?? savedStatus(enquiry, now).line}
-    </Text>
-  );
-}
-
 /** The one thing to do about it: gold while an answer is due. */
 function EnquiryActionButton({ enquiry, name }: EnquiryCardProps & { readonly name: string }) {
   const router = useRouter();
   const action = enquiryAction(enquiry);
   return (
     <Button
-      variant={isWaitingOnClient(enquiry) ? "primary" : "secondary"}
+      variant={isAnswerDue(enquiry, new Date()) ? "primary" : "secondary"}
       onPress={() => router.push(action.href)}
       accessibilityLabel={`${action.label}, ${name}`}
       className="shrink-0 lg:self-center"
@@ -137,7 +110,9 @@ export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
         {step === null || step < 0 ? null : (
           <Stepper orientation="bars" steps={ENQUIRY_STEPS} current={step} />
         )}
-        <StandingLine enquiry={enquiry} />
+        <Text weight="bold" className="text-lg">
+          {savedStatus(enquiry, new Date()).line}
+        </Text>
         {/* On a tablet held upright the steps need the width a button at the right would take. */}
         {isDesktop ? null : button}
       </View>
@@ -146,20 +121,39 @@ export function EnquiryPaperCard({ enquiry }: EnquiryCardProps) {
   );
 }
 
-/** One enquiry on a phone (App-Requests' list): the hotel, where it stands, and the day it last moved. */
+interface RowStanding extends Badge {
+  /** The day it last moved, left out where the label has the day that matters. */
+  readonly moved: string | null;
+}
+
+/** Where a phone's row says it stands: in gold the day it needs their answer by, or its status. */
+function rowStanding(enquiry: HotelEnquiryClientView, now: Date): RowStanding {
+  const due = answerDue(enquiry, now);
+  const { chip } = savedStatus(enquiry, now);
+  return {
+    ...chip,
+    label: due ?? chip.label,
+    moved: due ? null : formatShortDay(enquiry.updatedAt, now),
+  };
+}
+
+/**
+ * One enquiry on a phone (App-Requests' list): the hotel, where it stands, and the day it last moved, or
+ * in gold the day it needs their answer by.
+ */
 export function EnquiryRow({ enquiry }: EnquiryCardProps) {
   const router = useRouter();
   const { hotel, name } = useEnquiryHotel(enquiry.hotelId);
   // Large text runs on instead of being cut: two hotels may share their first word.
   const lines = useLargeText() ? undefined : 1;
   const now = new Date();
-  const { chip } = savedStatus(enquiry, now);
+  const { moved, ...chip } = rowStanding(enquiry, now);
   const line = enquiryLine(enquiry, now);
-  const moved = formatShortDay(enquiry.updatedAt, now);
+  const updated = formatShortDay(enquiry.updatedAt, now);
   return (
     <Card
       onPress={() => router.push(`/portal/requests/${enquiry.id}`)}
-      accessibilityLabel={`${name}, ${chip.label}, ${line}, updated ${moved}`}
+      accessibilityLabel={`${name}, ${chip.label}, ${line}, updated ${updated}`}
       className="min-h-20 flex-row items-center gap-3 p-2.5 pr-3.5"
       testID={`request-${enquiry.id}`}
     >
@@ -176,10 +170,12 @@ export function EnquiryRow({ enquiry }: EnquiryCardProps) {
           {line}
         </Text>
         <Row gap={2} align="center" wrap>
-          <StatusChip label={chip.label} tone={chip.tone} />
-          <Text variant="bodySmall" tone="muted">
-            {moved}
-          </Text>
+          <StatusChip {...chip} wraps />
+          {moved ? (
+            <Text variant="bodySmall" tone="muted">
+              {moved}
+            </Text>
+          ) : null}
         </Row>
       </View>
     </Card>

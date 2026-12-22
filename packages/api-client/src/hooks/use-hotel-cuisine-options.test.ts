@@ -10,7 +10,6 @@ import { STAFF_HOTELS_QUERY_KEY } from "./use-staff-hotels";
 interface QueryOptions {
   readonly queryKey: readonly unknown[];
   readonly queryFn: (context: { signal: AbortSignal }) => Promise<unknown>;
-  readonly enabled: boolean;
   readonly staleTime: number;
 }
 
@@ -55,7 +54,6 @@ describe("useHotelCuisineOptions", () => {
     expect(seen.reads).toEqual([
       { path: "/hotels-admin/cuisine-options", schema: hotelCuisineOptionsView },
     ]);
-    expect(seen.options?.enabled).toBe(true);
   });
 
   it("keeps its own key, outside the hotels, so a hotel write does not refetch it", () => {
@@ -64,10 +62,5 @@ describe("useHotelCuisineOptions", () => {
     expect(key).toEqual(HOTEL_CUISINE_OPTIONS_QUERY_KEY);
     expect(key.slice(0, STAFF_HOTELS_QUERY_KEY.length)).not.toEqual([...STAFF_HOTELS_QUERY_KEY]);
     expect(seen.options?.staleTime).toBeGreaterThan(0);
-  });
-
-  it("waits while the editor is closed", () => {
-    useHotelCuisineOptions({ enabled: false });
-    expect(seen.options?.enabled).toBe(false);
   });
 });
