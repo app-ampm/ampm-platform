@@ -1,4 +1,5 @@
-import { activationChecklist, isClientPhoto } from "./merge-checklist";
+import { isClientPhoto } from "../hotels-admin/hotel-readiness";
+import { activationChecklist } from "./merge-checklist";
 import {
   bulkTakeItems,
   contactRowRef,

@@ -115,6 +115,8 @@ export interface HotelProfileForm {
   /** Whether leaving now would lose something. */
   readonly isChanged: boolean;
   readonly isSaving: boolean;
+  /** Whether the draft can be saved: if not, its errors go on show and the first takes the focus. */
+  readonly check: () => boolean;
   /** Checks and saves; `onSaved` runs once the hotel is saved, at once when nothing changed. */
   readonly save: (onSaved: OnSaved) => void;
 }
@@ -138,15 +140,17 @@ export function useHotelProfileForm(hotel: HotelStaffListItem | null): HotelProf
   const outcome = useSaveOutcome(hotel !== null, { show: setRefused, focus: focus.focusField });
   const country = useDestinationCountry(draft.destinationId);
   const isSaving = create.isPending || update.isPending;
-  const save = (onSaved: OnSaved): void => {
-    if (isSaving) return;
+  const check = (): boolean => {
     const checked: ProfileFieldErrors = validateDraft(draft, country);
     const first = firstInvalidField(checked);
-    if (first) {
-      setShowErrors(true);
-      toast.show(blockedSaveToast(first, checked[first] ?? ""));
-      return focus.focusField(first);
-    }
+    if (!first) return true;
+    setShowErrors(true);
+    toast.show(blockedSaveToast(first, checked[first] ?? ""));
+    focus.focusField(first);
+    return false;
+  };
+  const save = (onSaved: OnSaved): void => {
+    if (isSaving || !check()) return;
     if (!hotel) return create.mutate(saveBody(draft, notesEditable), outcome(onSaved));
     const body = hotelUpdateBody(draft, hotel, notesEditable);
     if (Object.keys(body).length === 0) return onSaved(hotel.id);
@@ -158,6 +162,7 @@ export function useHotelProfileForm(hotel: HotelStaffListItem | null): HotelProf
     notesEditable,
     isChanged: isDraftChanged(draft, draftFromHotel(hotel)),
     isSaving,
+    check,
     save,
   };
 }

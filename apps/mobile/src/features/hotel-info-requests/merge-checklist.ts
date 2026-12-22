@@ -1,5 +1,6 @@
 import type { HotelMergeSummary, HotelStaffDetail, MediaAssetView } from "@ampm/core";
 
+import { clientReadiness, type ReadinessLine } from "../hotels-admin/hotel-readiness";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 
 /*
@@ -10,30 +11,14 @@ import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 
 /** One line of the checklist. */
 export interface ChecklistLine {
-  readonly key: "description" | "destination" | "roomOrVenue" | "photo" | "sevenFive";
+  readonly key: ReadinessLine["key"] | "sevenFive";
   readonly label: string;
   readonly isDone: boolean;
 }
 
 /**
- * A photo clients can see: a clean image, not internal, and not still waiting for a guest's consent.
- *
- * @example
- * isClientPhoto(asset); // true for a clean licensed image shown to clients
- */
-export function isClientPhoto(asset: MediaAssetView): boolean {
-  return (
-    asset.kind === "image" &&
-    asset.scanStatus === "clean" &&
-    asset.visibility !== "internal" &&
-    asset.rightsStatus !== "consent_required"
-  );
-}
-
-/**
- * The checklist for a hotel a merge created: a client description, an active destination, a room or a
- * venue, a photo shown to clients, and no client details the hotel said No to showing unless the reviewer
- * recorded why.
+ * The checklist for a hotel a merge created: what any hotel needs before clients see it, and no client
+ * details the hotel said No to showing unless the reviewer recorded why.
  *
  * @example
  * activationChecklist(hotel, photos, summary).filter((line) => !line.isDone);
@@ -43,22 +28,15 @@ export function activationChecklist(
   photos: readonly MediaAssetView[],
   summary: HotelMergeSummary,
 ): ChecklistLine[] {
-  const copy = MERGE_REVIEW_COPY.checklist;
   const sevenFive =
     summary.photoPermission === "yes" || summary.hasOverride || summary.fields.length === 0;
   return [
-    {
-      key: "description",
-      label: copy.description,
-      isDone: (hotel.descriptionClient ?? "").trim() !== "",
-    },
-    { key: "destination", label: copy.destination, isDone: hotel.destination.status === "active" },
-    {
-      key: "roomOrVenue",
-      label: copy.roomOrVenue,
-      isDone: hotel.rooms.length + hotel.venues.length > 0,
-    },
-    { key: "photo", label: copy.photo, isDone: photos.some(isClientPhoto) },
-    { key: "sevenFive", label: copy.sevenFive, isDone: sevenFive },
+    ...clientReadiness({
+      description: hotel.descriptionClient,
+      isDestinationActive: hotel.destination.status === "active",
+      hasRoomOrVenue: hotel.rooms.length + hotel.venues.length > 0,
+      photos,
+    }),
+    { key: "sevenFive", label: MERGE_REVIEW_COPY.checklist.sevenFive, isDone: sevenFive },
   ];
 }

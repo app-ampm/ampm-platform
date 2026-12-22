@@ -1,10 +1,11 @@
 import { useHotelMedia, useStaffHotel } from "@ampm/api-client";
 import type { HotelMergeSummary } from "@ampm/core";
-import { Button, Icon, Row, Skeleton, Stack, Text } from "@ampm/ui";
+import { Button, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { usePageLink } from "@/navigation/use-page-link";
 
+import { ReadinessLines } from "../hotels-admin/readiness-lines";
 import { activationChecklist } from "./merge-checklist";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
 
@@ -25,18 +26,7 @@ function ActivationChecklist({ summary }: { readonly summary: HotelMergeSummary 
       <Text variant="caption" tone="muted">
         {COPY.checklistHelp}
       </Text>
-      {lines.map((line) => (
-        <Row key={line.key} gap={2} align="center" testID={`merge-checklist-${line.key}`}>
-          <Icon
-            name={line.isDone ? "check-circle" : "alert-circle"}
-            size="sm"
-            label={line.isDone ? "Done" : "To do"}
-          />
-          <Text variant="bodySmall" tone={line.isDone ? "muted" : "body"}>
-            {line.label}
-          </Text>
-        </Row>
-      ))}
+      <ReadinessLines lines={lines} testID="merge-checklist" />
     </Stack>
   );
 }

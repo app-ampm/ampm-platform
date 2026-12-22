@@ -182,7 +182,7 @@ describe("MergeReview (TW-100)", () => {
     expect(await screen.findByText(MERGE_REVIEW_COPY.applyNew)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("merge-apply-confirm-confirm"));
     const checklist = await screen.findByTestId("merge-checklist");
-    expect(within(checklist).getByText(MERGE_REVIEW_COPY.checklist.description)).toBeOnTheScreen();
+    expect(within(checklist).getByText("A few words for clients")).toBeOnTheScreen();
     const description = within(checklist).getByTestId("merge-checklist-description");
     expect(within(description).getByLabelText("To do")).toBeOnTheScreen();
   });
