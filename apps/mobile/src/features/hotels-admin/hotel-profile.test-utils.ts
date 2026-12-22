@@ -1,4 +1,9 @@
-import type { HotelCuisineOptionsView, HotelStaffDetail, MeResponse } from "@ampm/core";
+import type {
+  HotelCuisineOptionsView,
+  HotelStaffDetail,
+  MediaAssetView,
+  MeResponse,
+} from "@ampm/core";
 
 import {
   destinationListItemFixture,
@@ -28,6 +33,8 @@ export interface ProfileEditorFetchOptions {
   readonly cuisines?: HotelCuisineOptionsView | undefined;
   /** The hotel as it is saved, which the page reads before it shows the form. */
   readonly hotel?: HotelStaffDetail | undefined;
+  /** The hotel's photos; no `/media` route when absent. */
+  readonly photos?: readonly MediaAssetView[] | undefined;
 }
 
 /**
@@ -43,10 +50,12 @@ export function profileEditorFetch(
     me,
     cuisines = hotelCuisineOptionsFixture(),
     hotel = hotelStaffDetailViewFixture(),
+    photos,
   }: ProfileEditorFetchOptions = {},
 ): FetchFn {
   return routedFetch({
     ...(me ? { "/me": () => ok(me) } : {}),
+    ...(photos ? { "/media": () => ok({ items: photos, nextCursor: null }) } : {}),
     "/hotels-admin/destinations": () => ok({ items: [destinationListItemFixture()] }),
     "/hotels-admin/cuisine-options": () => ok(cuisines),
     "/hotels-admin/hotels": (init) => {

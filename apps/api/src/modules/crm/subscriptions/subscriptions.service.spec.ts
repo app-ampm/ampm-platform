@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { PrismaService } from "../../../db/prisma.service.js";
 import { Prisma } from "../../../generated/prisma/client.js";
-import type { AuditService } from "../../../policy/audit.service.js";
 import { StubPaymentAdapter } from "./payment.adapter.js";
+import type { PaymentAttemptsService } from "./payment-attempts.service.js";
 import type { GatewayOrderRow, PaymentsRepository } from "./payments.repository.js";
 import type { PlanRow, PlansRepository } from "./plans.repository.js";
 import type { SubscriptionActivationService } from "./subscription-activation.service.js";
@@ -44,7 +44,11 @@ function harness(latest: GatewayOrderRow | null) {
   const createOrder = vi.spyOn(adapter, "createOrder");
   const payments = {
     latestGatewayOrder: vi.fn(async () => latest),
-    create: vi.fn(async () => "payment-1"),
+  };
+  const attempts = {
+    record: vi.fn(async () => undefined),
+    payOnline: vi.fn(async () => undefined),
+    awaitTransfer: vi.fn(async () => undefined),
   };
   const service = new SubscriptionsService(
     {
@@ -54,18 +58,18 @@ function harness(latest: GatewayOrderRow | null) {
     payments as unknown as PaymentsRepository,
     { findActiveById: vi.fn(async () => PLAN) } as unknown as PlansRepository,
     {} as SubscriptionActivationService,
-    { record: vi.fn(async () => undefined) } as unknown as AuditService,
+    attempts as unknown as PaymentAttemptsService,
     {
       $transaction: vi.fn(async (fn: (tx: object) => Promise<unknown>) => fn({})),
     } as unknown as PrismaService,
     adapter,
   );
-  return { service, createOrder, payments };
+  return { service, createOrder, attempts };
 }
 
 describe("SubscriptionsService.create: one open order per pending subscription (D-149)", () => {
   it("hands back the subscription's open order instead of minting another", async () => {
-    const { service, createOrder, payments } = harness(order(5 * MINUTE));
+    const { service, createOrder, attempts } = harness(order(5 * MINUTE));
     const result = await service.create(REQUEST, "actor-1");
     expect(result).toMatchObject({
       subscriptionId: "subscription-1",
@@ -73,7 +77,8 @@ describe("SubscriptionsService.create: one open order per pending subscription (
       order: { provider: "stub", orderId: "order_open", keyId: StubPaymentAdapter.KEY_ID },
     });
     expect(createOrder).not.toHaveBeenCalled();
-    expect(payments.create).not.toHaveBeenCalled();
+    expect(attempts.record).not.toHaveBeenCalled();
+    expect(attempts.payOnline).toHaveBeenCalledWith("subscription-1", "order_open");
   });
 
   it("hands back an order whose payment attempt failed: the gateway still takes another", async () => {
@@ -87,15 +92,29 @@ describe("SubscriptionsService.create: one open order per pending subscription (
     ["the open order is an hour old", order(60 * MINUTE + 1)],
     ["the plan's price changed since", order(MINUTE, { amount: new Prisma.Decimal("3999.00") })],
     ["the order was paid", order(MINUTE, { status: "succeeded" })],
+    ["the client left the order for a transfer", order(MINUTE, { status: "cancelled" })],
   ])("mints a new order and records its payment when %s", async (_case, latest) => {
-    const { service, createOrder, payments } = harness(latest);
+    const { service, createOrder, attempts } = harness(latest);
     const result = await service.create(REQUEST, "actor-1");
     expect(createOrder).toHaveBeenCalledOnce();
     expect(result.order.orderId).toMatch(/^order_stub_subscription-1_/);
     expect(result.order.keyId).toBe(StubPaymentAdapter.KEY_ID);
-    expect(payments.create).toHaveBeenCalledWith(
+    expect(attempts.record).toHaveBeenCalledWith(
       expect.objectContaining({ providerRef: result.order.orderId, status: "initiated" }),
-      expect.anything(),
     );
+  });
+});
+
+describe("SubscriptionsService.createByTransfer (D-305)", () => {
+  it("waits for a transfer on the pending subscription, and makes no gateway order", async () => {
+    const { service, createOrder, attempts } = harness(order(MINUTE));
+    expect(await service.createByTransfer(REQUEST, "actor-1")).toEqual({
+      subscriptionId: "subscription-1",
+      status: "pending_payment",
+    });
+    expect(attempts.awaitTransfer).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId: "account-1", subscriptionId: "subscription-1" }),
+    );
+    expect(createOrder).not.toHaveBeenCalled();
   });
 });

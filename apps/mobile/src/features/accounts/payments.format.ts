@@ -70,16 +70,17 @@ export function paymentAmountLabel(amount: Money): string {
 /**
  * What the payment is known by outside AMPM (D-262): the bank's reference on one recorded by hand, the
  * order on a gateway one. A payment recorded by hand before references were kept says so, rather than
- * showing AMPM's own key for it, which no bank knows.
+ * showing AMPM's own key for it, which no bank knows. A transfer still awaited has none to miss (D-305).
  *
  *   paymentReferenceLabel(payment) // "Ref UTR 4021"
  */
 export function paymentReferenceLabel(
-  payment: Pick<PaymentFinanceView, "method" | "providerRef" | "reference">,
+  payment: Pick<PaymentFinanceView, "method" | "status" | "providerRef" | "reference">,
 ): string | null {
   const known = payment.method === "gateway" ? payment.providerRef : payment.reference;
   if (known) return `Ref ${known}`;
-  return payment.method === "gateway" ? null : "No reference on record";
+  const isByHand = payment.method !== "gateway" && payment.status !== "pending";
+  return isByHand ? "No reference on record" : null;
 }
 
 /** When the payment settled, as data ("8 Nov 2026"); "Pending" when it has no paid date yet. The word

@@ -131,6 +131,12 @@ describe("hotelFit", () => {
     });
   });
 
+  it("starts the second sentence with a capital when it opens with the venues", () => {
+    const small = { ...hotel, venues: [BALLROOM], totalRooms: null };
+    expect(hotelFit(small, null)?.text).toBe("Holds 900 guests. One venue on site.");
+    expect(hotelFit(small, 160)?.text).toBe("Holds 900, so your 160 fit. One venue on site.");
+  });
+
   it("says what is on site when the hotel has not said how many it holds, else nothing", () => {
     const summary = summaryFixture({ capacity: null });
     expect(hotelFit({ ...hotel, venues: [BALLROOM], totalRooms: null, summary }, 160)).toEqual({

@@ -7,6 +7,7 @@ import { ConfigModule } from "../../admin/config/config.module.js";
 import { NotificationModule } from "../../admin/notification/notification.module.js";
 import { PaymentWebhookController } from "./payment-webhook.controller.js";
 import { PaymentWebhookService } from "./payment-webhook.service.js";
+import { PaymentAttemptsService } from "./payment-attempts.service.js";
 import { PaymentsController } from "./payments.controller.js";
 import { PaymentsService } from "./payments.service.js";
 import {
@@ -86,6 +87,7 @@ import { ReconciliationService } from "../reconciliation/reconciliation.service.
     PlanAdminRepository,
     PortalPlanService,
     PaymentsRepository,
+    PaymentAttemptsService,
     PaymentsService,
     SubscriptionReportRepository,
     SubscriptionReportService,

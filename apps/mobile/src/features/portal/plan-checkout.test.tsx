@@ -53,20 +53,26 @@ const subscribed: Handler = () =>
     201,
   );
 
+/** `POST /crm/portal/bank-transfer`: the plan waits for the transfer, with no order to pay online. */
+const awaitingTransfer: Handler = () =>
+  jsonResponse({ data: { subscriptionId: SUBSCRIPTION_ID, status: "pending_payment" } }, 201);
+
 /** The portal of a client whose plan the server opens when `opens()` runs. */
 async function renderCheckout(verify: (opens: () => void) => Handler) {
   let me = ME_LOCKED;
   const opens = () => {
     me = ME_SUBSCRIBER;
   };
+  const startOnline = jest.fn(subscribed);
   await renderPortal(
     portalApi(ME_LOCKED, {
       "GET /me": () => jsonResponse({ data: me }),
-      "POST /crm/portal/subscriptions": subscribed,
+      "POST /crm/portal/subscriptions": startOnline,
+      "POST /crm/portal/bank-transfer": awaitingTransfer,
       "POST /crm/portal/verify-payment": verify(opens),
     }),
   );
-  return { opens };
+  return { opens, startOnline };
 }
 
 const verified =
@@ -104,11 +110,13 @@ describe("Paying for a plan with Razorpay in the phone app (CP-11, D-257)", () =
 
   it("starts the plan for a bank transfer without opening Razorpay, and can still pay online", async () => {
     open.mockResolvedValueOnce(SIGNED);
-    await renderCheckout(verified);
+    const { startOnline } = await renderCheckout(verified);
     await fireEvent.press(await screen.findByRole("button", { name: "Pay by bank transfer" }));
     await fireEvent.press(await screen.findByRole("link", { name: "Ask for the bank details" }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: "/portal/chat/new", params: {} });
     expect(open).not.toHaveBeenCalled();
+    // No online payment has been started, so Finance sees the transfer and not an unfinished one (D-305).
+    expect(startOnline).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Pay online instead" }));
     expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(open).toHaveBeenCalledTimes(1);

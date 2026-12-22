@@ -47,7 +47,7 @@ function TransferWaiting({ purchase }: { readonly purchase: PlanPurchase }) {
         Ask us in the chat. Your hotels open once your transfer reaches us and we have recorded it.
       </Callout>
       <AskAmpmButton about={{}} label="Ask for the bank details" />
-      <Button variant="link" onPress={purchase.completePayment}>
+      <Button variant="link" disabled={purchase.subscribing} onPress={purchase.subscribe}>
         Pay online instead
       </Button>
     </Stack>

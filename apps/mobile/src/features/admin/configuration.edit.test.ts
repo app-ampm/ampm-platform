@@ -279,4 +279,12 @@ describe("configuration.edit", () => {
       expect(email.fieldErrors).toEqual({ replyTo: "Enter an email such as desk@ampm.example" });
     });
   });
+
+  it("saves every part of a rule it opens: nothing the form leaves out is dropped", () => {
+    for (const [key, entry] of Object.entries(CONFIG_REGISTRY)) {
+      if (!isEditableConfigKey(key)) continue;
+      const saved = validateConfigDraft(key, configDraftFromValue(key, entry.default));
+      expect({ key, value: saved.value }).toEqual({ key, value: entry.default });
+    }
+  });
 });

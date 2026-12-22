@@ -2,10 +2,13 @@ import { Controller, HttpCode, Post } from "@nestjs/common";
 import {
   devCompletePaymentRequest,
   errors,
+  portalBankTransferRequest,
   portalSubscriptionCreateRequest,
   portalVerifyPaymentRequest,
   type DevCompletePaymentRequest,
   type DevCompletePaymentResponse,
+  type PortalBankTransferRequest,
+  type PortalBankTransferResponse,
   type PortalSubscriptionCreateRequest,
   type PortalVerifyPaymentRequest,
   type PortalVerifyPaymentResponse,
@@ -30,6 +33,7 @@ const HOUR = 60 * MINUTE;
  *
  * Limits (D-149): subscribe creates a gateway order, so it is capped per client and per network each
  * hour and fails closed; the service also hands back a still-open order rather than minting another.
+ * Paying by bank transfer (D-305) creates none, and is capped alike.
  * The two completion routes fail open: a client who has just paid must be able to confirm, the checkout
  * signature (or the stub gate) is what protects them, and the signed webhook activates in any case.
  */
@@ -53,6 +57,24 @@ export class PortalController {
   ): Promise<SubscriptionCreateResponse> {
     if (principal.type !== "client") throw errors.notFound(); // denial equals absence
     return this.portal.subscribe(principal.userId, body.planId);
+  }
+
+  @Post("bank-transfer")
+  @HttpCode(201)
+  @RateLimit({
+    name: "crm.portal.bank-transfer",
+    limit: 10,
+    perIpLimit: 30,
+    windowMs: HOUR,
+    failClosed: true,
+  })
+  @SelfAudited()
+  payByTransfer(
+    @ZodBody(portalBankTransferRequest) body: PortalBankTransferRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<PortalBankTransferResponse> {
+    if (principal.type !== "client") throw errors.notFound(); // denial equals absence
+    return this.portal.payByTransfer(principal.userId, body.planId);
   }
 
   @Post("complete-payment")

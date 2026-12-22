@@ -91,7 +91,10 @@ export class SubscriptionReportRepository {
     return subs.map((sub) => toRow(sub, payments.get(sub.id) ?? null));
   }
 
-  /** The newest client-visible inbound payment per subscription, in one query for the whole page. */
+  /**
+   * The newest client-visible inbound payment per subscription, in one query for the whole page. An
+   * attempt that was closed for another one is not the last one (D-305).
+   */
   private async lastPayments(
     subscriptionIds: readonly string[],
   ): Promise<Map<string, SubscriptionReportPaymentRow>> {
@@ -103,6 +106,7 @@ export class SubscriptionReportRepository {
         relatedId: { in: [...subscriptionIds] },
         direction: "inbound",
         clientVisible: true,
+        status: { not: "cancelled" },
         deletedAt: null,
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
