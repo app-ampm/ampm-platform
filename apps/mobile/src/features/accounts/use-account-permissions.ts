@@ -17,10 +17,15 @@ export interface AccountPermissions {
   /** The hotels the client saved while exploring (`hotels.saved_hotels.read`: SA, SM, HT). */
   readonly canReadSavedHotels: boolean;
   readonly canReadAgreements: boolean;
-  /** Draft an agreement for any service from the account (`crm.service_agreements.create`, D-240). */
+  /** Draft an agreement from the account (`crm.service_agreements.create`, D-240). */
   readonly canCreateAgreement: boolean;
+  /** The agreements they reach are the hotel services' alone: the Hotel team (§5.2 row 159). */
+  readonly agreementsHotelOnly: boolean;
   readonly canReadLeads: boolean;
 }
+
+/** What the Hotel team's grant on service agreements is limited to. */
+const HOTEL_SERVICES = { subjects: ["hotel"] } as const;
 
 /**
  * The hub's permissions for a staff member's access, decided by @ampm/policy as the API's guard decides
@@ -40,8 +45,9 @@ export function accountPermissionsFor(access: StaffAccess): AccountPermissions {
       access.can("consultancy.enquiries.create") &&
       access.moves("hotel_enquiry", "draft", "submitted"),
     canReadSavedHotels: access.can("hotels.saved_hotels.read"),
-    canReadAgreements: access.can("crm.service_agreements.read"),
-    canCreateAgreement: access.can("crm.service_agreements.create"),
+    canReadAgreements: access.can("crm.service_agreements.read", HOTEL_SERVICES),
+    canCreateAgreement: access.can("crm.service_agreements.create", HOTEL_SERVICES),
+    agreementsHotelOnly: !access.can("crm.service_agreements.read"),
     canReadLeads: access.can("crm.leads.read"),
   };
 }

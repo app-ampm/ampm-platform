@@ -66,16 +66,22 @@ function AgreementRow({
 
 function AgreementsBody({
   agreements,
+  hotelOnly,
   pressOf,
 }: {
   readonly agreements: ReturnType<typeof useStaffServiceAgreements>;
+  readonly hotelOnly: boolean;
   readonly pressOf: (agreement: ServiceAgreementStaffView) => PressTarget;
 }) {
   if (agreements.isPending) return <Skeleton className="h-16 w-full" />;
   const items = agreements.data?.items ?? [];
   if (items.length === 0) {
     return (
-      <Text tone="muted">None yet. Draft one here for any service, or from a hotel enquiry.</Text>
+      <Text tone="muted">
+        {hotelOnly
+          ? "No hotel service agreements yet. Draft one here, or from a hotel enquiry."
+          : "None yet. Draft one here for any service, or from a hotel enquiry."}
+      </Text>
     );
   }
   return (
@@ -96,19 +102,26 @@ export interface AccountAgreementsProps {
   readonly accountId: string;
   /** Whether the reader may see agreements (`crm.service_agreements.read`); no request otherwise. */
   readonly canRead: boolean;
-  /** Whether the reader may draft one here for any service (`crm.service_agreements.create`). */
+  /** Whether the reader may draft one here (`crm.service_agreements.create`). */
   readonly canCreate: boolean;
+  /** The reader reaches hotel services' agreements only (the Hotel team), so the list is of those alone. */
+  readonly hotelOnly?: boolean;
 }
 
 /**
  * The client's paid-service agreements (Admin-Account, TW-15). Sales drafts one here for any service
- * (D-240); one for a hotel enquiry opens that enquiry, where it is worked, and any other opens a sheet
- * with the same actions. Hidden for a role without the grant; a refused load hides it too
+ * (D-240), the Hotel team for a hotel service. One for a hotel enquiry opens that enquiry, where it is
+ * worked, and any other opens a sheet with the same actions. Hidden for a role without the grant; a refused load hides it too
  * (SectionError), a failed one retries.
  *
  *   <AccountAgreements accountId={id} canRead canCreate />
  */
-export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgreementsProps) {
+export function AccountAgreements({
+  accountId,
+  canRead,
+  canCreate,
+  hotelOnly = false,
+}: AccountAgreementsProps) {
   const link = usePageLink();
   const agreements = useStaffServiceAgreements({ accountId }, { enabled: canRead });
   const [creating, setCreating] = useState(false);
@@ -147,7 +160,7 @@ export function AccountAgreements({ accountId, canRead, canCreate }: AccountAgre
         trailing={canCreate && !creating ? newButton : undefined}
         testID="account-agreements"
       >
-        <AgreementsBody agreements={agreements} pressOf={pressOf} />
+        <AgreementsBody agreements={agreements} hotelOnly={hotelOnly} pressOf={pressOf} />
       </Panel>
       {creating ? (
         <AgreementCreateForm

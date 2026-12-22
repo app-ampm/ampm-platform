@@ -55,6 +55,7 @@ export function AccountDetailContent({
           accountId={accountId}
           canRead={permissions.canReadAgreements}
           canCreate={permissions.canCreateAgreement}
+          hotelOnly={permissions.agreementsHotelOnly}
         />
       </Stack>
       <Stack key="side" gap={4.5}>

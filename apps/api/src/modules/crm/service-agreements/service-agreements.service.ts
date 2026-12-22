@@ -13,11 +13,11 @@ import {
 import { EnquiryLookupService } from "../../consultancy/enquiry-lookup.service.js";
 import type { Access } from "../../../common/request-context.js";
 import { PrismaService } from "../../../db/prisma.service.js";
-import { recordScope } from "../../../db/scoping.js";
 import { AuditService } from "../../../policy/audit.service.js";
 import { type Principal, staffId } from "../../../policy/principal.types.js";
 import { PrincipalService } from "../../../policy/principal.service.js";
 import { AgreementNotices } from "./agreement-notices.js";
+import { agreementReach, reachedCategory } from "./agreement-reach.js";
 import { buildTermsPatch, termsAuditImage } from "./agreement-terms.js";
 import { moneyToDecimal } from "./service-agreements.money.js";
 import {
@@ -36,10 +36,10 @@ import {
 
 /**
  * The commercial workspace for paid-service agreements (feature 10.2, GP-5). Reads/writes are keyed on
- * `crm.service_agreements.*` and scoped through `@CurrentAccess`. The status machine is hand-rolled
- * (service-agreement-status.ts) since §7 has no agreement rows; every move audits in its transaction,
- * and a move into or out of `active` busts the account's entitlement cache so the next request
- * recomputes `hotel_assistance`. `applyTransition` / `accept` are the shared engine the client accept
+ * `crm.service_agreements.*` and scoped through `@CurrentAccess` (agreementReach). The status machine is
+ * hand-rolled (service-agreement-status.ts) since §7 has no agreement rows; every move audits in its
+ * transaction, and a move into or out of `active` busts the account's entitlement cache so the next
+ * request recomputes `hotel_assistance`. `applyTransition` / `accept` are the shared engine the client accept
  * (sent → accepted) reuses; `hasActiveForEnquiry` answers the consultancy AC-05.7 gate.
  */
 @Injectable()
@@ -58,8 +58,10 @@ export class ServiceAgreementsService {
     access: Access,
     query: ServiceAgreementListQuery,
   ): Promise<ServiceAgreementStaffPage> {
-    const scope = recordScope(principal, access.scope);
-    const { rows, nextCursor } = await this.agreements.listStaff(scope.where, query);
+    const { rows, nextCursor } = await this.agreements.listStaff(
+      agreementReach(principal, access),
+      query,
+    );
     return { items: rows.map(toAgreementStaffView), nextCursor };
   }
 
@@ -69,12 +71,15 @@ export class ServiceAgreementsService {
 
   async create(
     principal: Principal,
+    access: Access,
     request: ServiceAgreementCreateRequest,
   ): Promise<ServiceAgreementStaffView> {
     const actorId = staffId(principal);
-    // The service_type must exist and be active; a bad id is a validation error, not a dangling FK.
+    // The service_type must exist and be active; a bad id is a validation error, not a dangling FK. One
+    // outside a limited grant (a design service, for the Hotel team) answers as one that doesn't exist.
     const category = await this.agreements.serviceTypeCategory(request.serviceTypeId);
-    if (!category) {
+    const reached = reachedCategory(access);
+    if (!category || (reached && category !== reached)) {
       throw errors.validation([
         { path: "serviceTypeId", message: "Unknown or inactive service type" },
       ]);
@@ -273,8 +278,7 @@ export class ServiceAgreementsService {
     principal: Principal,
     access: Access,
   ): Promise<AgreementRow> {
-    const scope = recordScope(principal, access.scope);
-    const row = await this.agreements.findByIdInScope(id, scope.where);
+    const row = await this.agreements.findByIdInScope(id, agreementReach(principal, access));
     if (!row) throw errors.notFound();
     return row;
   }

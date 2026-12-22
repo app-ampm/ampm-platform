@@ -25,9 +25,10 @@ export interface StaffAccess {
   /**
    * The key on every record: `can` with no project and no target. For an action on a route that names
    * no wedding (an account, a lead, a configuration), where a grant scoped to the person's own
-   * weddings would be refused.
+   * weddings would be refused. With facts, the key on every record about them, through a grant limited to
+   * a subject too (Hotel's agreements for hotel services).
    */
-  can(key: string): boolean;
+  can(key: string, facts?: ConditionFacts): boolean;
   /**
    * The key in any scope, with no conditions: `holdsKey`. For showing an area whose records the person
    * can reach some of (a project manager's enquiries).
@@ -77,6 +78,7 @@ export function staffPolicyPrincipal(me: StaffAccessSource): PolicyPrincipal | n
  *
  * @example
  * staffAccessFor(me).can("crm.accounts.update"); // the hub's edit actions
+ * staffAccessFor(me).can("crm.service_agreements.create", { subjects: ["hotel"] }); // Hotel drafts one
  * staffAccessFor(me).holds("crm.leads.read"); // the Leads & Clients area
  * staffAccessFor(me).moves("hotel_enquiry", "draft", "submitted"); // send one for a client
  */
@@ -84,7 +86,7 @@ export function staffAccessFor(me: StaffAccessSource | undefined): StaffAccess {
   const principal = me ? staffPolicyPrincipal(me) : null;
   if (!principal) return NONE;
   return {
-    can: (key) => can(principal, key),
+    can: (key, facts) => can(principal, key, facts),
     holds: (key) => holdsKey(principal, key),
     holdsFor: (key, facts) => holdsKeyFor(principal, key, facts),
     moves: (entity, from, to) => canTransition(principal, entity, from, to) !== null,

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { ServiceTypesResponse } from "@ampm/core";
 
+import type { ServiceCategory } from "../../../generated/prisma/client.js";
 import { ServiceTypesRepository } from "./service-types.repository.js";
 import { toServiceTypeView } from "./service-types.view.js";
 
@@ -12,8 +13,9 @@ import { toServiceTypeView } from "./service-types.view.js";
 export class ServiceTypesService {
   constructor(private readonly serviceTypes: ServiceTypesRepository) {}
 
-  async listActive(): Promise<ServiceTypesResponse> {
-    const rows = await this.serviceTypes.listActive();
+  /** Every active type, or one category's: the hotel services, for a grant limited to them. */
+  async listActive(category: ServiceCategory | null = null): Promise<ServiceTypesResponse> {
+    const rows = await this.serviceTypes.listActive(category);
     return { items: rows.map(toServiceTypeView) };
   }
 }
