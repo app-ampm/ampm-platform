@@ -1,4 +1,4 @@
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
 import {
@@ -8,6 +8,8 @@ import {
   type SavedHotelView,
 } from "@ampm/core";
 import { SegmentedControl } from "@ampm/ui";
+
+import { useAreaNavigation } from "./use-area-navigation";
 
 type DiscoveryTab = "search" | "places" | "saved";
 
@@ -61,7 +63,7 @@ export function useHasDiscoveryTabs(): boolean {
  *   <DiscoveryTabs current="places" />
  */
 export function DiscoveryTabs({ current }: { readonly current: DiscoveryPage }) {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   const me = useMe().data;
   if (!hasTabs(me)) return null;
   const canSave = me.entitlements.modules.includes("saved_hotels");
@@ -74,10 +76,10 @@ export function DiscoveryTabs({ current }: { readonly current: DiscoveryPage }) 
       value={current === "compare" ? "saved" : current}
       onChange={(value) => {
         const tab = offered.find((candidate) => candidate.value === value);
-        if (tab) router.dismissTo(tab.href);
+        if (tab) open(tab.href);
       }}
       // The side by side lies under Saved: pressing its tab goes back to the saved hotels.
-      onReselect={current === "compare" ? () => router.dismissTo("/hotels/saved") : undefined}
+      onReselect={current === "compare" ? () => open("/hotels/saved") : undefined}
       testID="discovery-tabs"
     />
   );

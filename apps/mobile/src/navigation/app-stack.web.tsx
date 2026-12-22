@@ -1,6 +1,7 @@
 import { Stack, ThemeProvider } from "expo-router";
 
 import { AppChrome } from "./app-chrome";
+import { KeptScreen } from "./kept-screen";
 import { navigationTheme } from "./navigation-theme";
 import { ScreenCrash } from "./screen-crash";
 
@@ -17,7 +18,8 @@ const WEB_THEME = navigationTheme("dark", "transparent");
  * global.css through the tokens' CSS variables, which switch with the `dark` class without a
  * hydration mismatch. The chrome around the stack (staff rail, client top navigation) is drawn with
  * classes only, after hydration. A screen that throws while drawing shows `ScreenCrash` in its place,
- * as on native (D-160).
+ * as on native (D-160). Every press of the menu is a step of the browser's history here
+ * (use-area-navigation.web.ts), so `KeptScreen` keeps only the last few screens drawn.
  */
 export function AppStack() {
   return (
@@ -25,6 +27,9 @@ export function AppStack() {
       <AppChrome>
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
+          screenLayout={({ route, children }) => (
+            <KeptScreen routeKey={route.key}>{children}</KeptScreen>
+          )}
           unstable_screenErrorBoundary={ScreenCrash}
         />
       </AppChrome>

@@ -7,6 +7,8 @@ import { env } from "@/lib/env";
 import { PUSH_PHONE } from "@/lib/push/push-phone";
 import { setAccessToken } from "@/lib/session";
 
+import { leaveForSignIn } from "./leave-for-sign-in";
+
 /**
  * Signs out: stops pushes on this phone, which works without a connection, so the previous person's
  * never reach the next one (D-246); ends the session (AMPM's server-side session and its token, or the
@@ -23,7 +25,7 @@ export function useSignOut(): () => void {
   const serverSignOut = useServerSignOut();
   const leave = (): void => {
     queryClient.clear();
-    router.replace("/sign-in");
+    leaveForSignIn(router);
   };
   return () => {
     void PUSH_PHONE.forget();

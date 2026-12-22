@@ -1,6 +1,6 @@
-import { useRouter } from "expo-router";
-
 import type { QueryErrorMeaning } from "@ampm/ui";
+
+import { useAreaNavigation } from "@/navigation/use-area-navigation";
 
 import { DISCOVERY_CLOSED } from "./hotels.format";
 
@@ -15,14 +15,14 @@ import { DISCOVERY_CLOSED } from "./hotels.format";
  * <QueryErrorState error={hotels.error} notFound={planNeeded} />
  */
 export function usePlanNeeded(words: QueryErrorMeaning = DISCOVERY_CLOSED): QueryErrorMeaning {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   return {
     icon: "lock",
     ...words,
     action: {
       label: "See plans",
       variant: "primary",
-      onPress: () => router.dismissTo("/portal"),
+      onPress: () => open("/portal"),
     },
   };
 }

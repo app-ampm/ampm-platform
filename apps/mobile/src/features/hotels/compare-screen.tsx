@@ -23,6 +23,7 @@ import {
 
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useAreaNavigation } from "@/navigation/use-area-navigation";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { latestByHotel } from "../portal/saved-status.format";
@@ -104,7 +105,7 @@ export function CompareScreen({ ids }: CompareScreenProps) {
 
 /** Changing which hotels stand here, and asking about all of them at once (CP-07, W5 slice 5c). */
 function CompareActions({ ids }: { readonly ids: readonly string[] }) {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   const { isWide } = useWindowClass();
   const size = isWide ? "md" : "sm";
   return (
@@ -112,7 +113,7 @@ function CompareActions({ ids }: { readonly ids: readonly string[] }) {
       <Button
         variant="secondary"
         size={size}
-        onPress={() => router.dismissTo("/hotels/saved")}
+        onPress={() => open("/hotels/saved")}
         testID="compare-change"
       >
         Choose other hotels
@@ -133,12 +134,12 @@ interface CompareBodyProps {
 }
 
 function CompareBody({ ids, compare, canAsk }: CompareBodyProps) {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   const goToSignIn = useGoToSignIn();
   const toSaved = {
     label: "Choose from your saved hotels",
     variant: "primary" as const,
-    onPress: () => router.dismissTo("/hotels/saved"),
+    onPress: () => open("/hotels/saved"),
   };
   if (!inCompareRange(ids))
     return (

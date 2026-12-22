@@ -7,6 +7,7 @@ import { QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 
 import { BackLink, type BackLinkProps } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useAreaNavigation } from "@/navigation/use-area-navigation";
 
 import { useHotelPagePermissions, type HotelPagePermissions } from "./hotel-actions";
 import { HotelDeskPage } from "./hotel-desk-page";
@@ -61,14 +62,14 @@ function ClientHotel({
   readonly hotel: HotelDetailView;
   readonly onBack: () => void;
 }) {
-  const router = useRouter();
+  const { open } = useAreaNavigation();
   const permissions = useHotelPagePermissions();
   const { places, wedding, guests } = useWeddingFacts(permissions.canRequest);
   const { id, name } = hotel.destination;
   const inPlace = places.find((place) => place.id === id)?.hotelCount;
   const upLink = {
     label: inPlace ? `${hotelCountLabel(inPlace, false)} in ${name}` : `Hotels in ${name}`,
-    onPress: () => router.dismissTo({ pathname: "/hotels", params: { destinationId: id } }),
+    onPress: () => open({ pathname: "/hotels", params: { destinationId: id } }),
   };
   return (
     <HotelPage

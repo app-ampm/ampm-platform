@@ -6,6 +6,7 @@ import { HOTEL_COMPARE_MIN } from "@ampm/core";
 import { Button, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { DiscoveryTabs, useHasDiscoveryTabs } from "@/navigation/discovery-tabs";
+import { useAreaNavigation } from "@/navigation/use-area-navigation";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { canBrowseHotels } from "../portal/portal.format";
@@ -33,6 +34,7 @@ export interface SavedHotelsScreenProps {
  */
 export function SavedHotelsScreen({ tabBar }: SavedHotelsScreenProps) {
   const router = useRouter();
+  const { open } = useAreaNavigation();
   const saved = useSavedHotels();
   const canBrowse = useCanBrowseHotels();
   const { canRequest } = useHotelPagePermissions();
@@ -60,7 +62,7 @@ export function SavedHotelsScreen({ tabBar }: SavedHotelsScreenProps) {
         onOpen={(id) => router.push({ pathname: "/hotels/[id]", params: { id } })}
         onEditNote={notes.start}
         // Back to the search when it is already under this screen, instead of piling a second one on.
-        onBrowse={canBrowse ? () => router.dismissTo("/hotels") : undefined}
+        onBrowse={canBrowse ? () => open("/hotels") : undefined}
       />
       {compare.comparing ? (
         <CompareBar count={compare.selected.length} onCompare={compare.open} />
