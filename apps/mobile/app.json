@@ -17,6 +17,8 @@
         "tinted": "./assets/images/icon-tinted.png"
       },
       "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "The payment screen uses this to save a payment image to your photos. AMPM does not look at your photos.",
+        "NSPhotoLibraryAddUsageDescription": "The payment screen uses this to save a payment image to your photos. AMPM does not look at your photos.",
         "LSApplicationQueriesSchemes": [
           "tez",
           "phonepe",
