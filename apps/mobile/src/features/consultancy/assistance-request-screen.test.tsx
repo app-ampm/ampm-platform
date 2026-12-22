@@ -322,7 +322,8 @@ describe("AssistanceRequestScreen on a phone", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Dates: Choose" }));
     await fireEvent.changeText(await screen.findByTestId("request-first-night"), "2099-02-14");
     await fireEvent.changeText(screen.getByTestId("request-last-night"), "2099-02-16");
-    await fireEvent.press(screen.getByTestId("request-dates-done"));
+    // The nights are on the request as they are typed, so the cross closes their sheet as Done does.
+    await fireEvent.press(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByText(passed)).toBeNull();
     expect(screen.getByRole("button", { name: "Send to AMPM" })).toBeEnabled();
   });

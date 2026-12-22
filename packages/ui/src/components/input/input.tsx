@@ -2,6 +2,7 @@ import { useId, type ComponentRef, type ReactNode, type Ref } from "react";
 import { Pressable, TextInput, View, type TextInputProps } from "react-native";
 
 import { useMergedRef } from "../../hooks/use-merged-ref";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "../icon";
@@ -270,6 +271,7 @@ export function Input({
 }: InputProps) {
   const labelId = useId();
   const messageId = useId();
+  const change = useUnsavedField(control.value, control.onChangeText, leadingIcon !== "search");
   const message = errorText ?? helpText;
   const hasError = Boolean(errorText);
   // Only className reaches the whole block; the other props stop at the text input, leaving the
@@ -286,6 +288,7 @@ export function Input({
       />
       <FieldControl
         {...control}
+        onChangeText={change}
         label={label}
         labelId={labelId}
         messageId={message ? messageId : undefined}

@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
 
-import { uiCopy } from "../../copy";
-import { Button } from "../button";
-import { Stack } from "../layout";
 import { Sheet } from "../sheet";
 import { Text } from "../text";
+import { ConfirmActions } from "./confirm-actions";
 
 export interface ConfirmSheetProps {
   readonly open: boolean;
@@ -21,39 +19,6 @@ export interface ConfirmSheetProps {
   /** What the step needs beyond a yes, under the description: a reason to give, say. */
   readonly children?: ReactNode;
   readonly testID?: string | undefined;
-}
-
-type ActionsProps = Pick<
-  ConfirmSheetProps,
-  "confirmLabel" | "cancelLabel" | "onConfirm" | "onClose" | "testID"
-> & { readonly destructive: boolean; readonly loading: boolean };
-
-/** The step, then Cancel; both wait while it runs. */
-function ConfirmActions({
-  confirmLabel,
-  cancelLabel,
-  destructive,
-  loading,
-  onConfirm,
-  onClose,
-  testID,
-}: ActionsProps) {
-  return (
-    <Stack gap={2}>
-      <Button
-        fullWidth
-        variant={destructive ? "destructive" : "highlight"}
-        loading={loading}
-        onPress={onConfirm}
-        testID={testID ? `${testID}-confirm` : undefined}
-      >
-        {confirmLabel}
-      </Button>
-      <Button fullWidth variant="secondary" disabled={loading} onPress={onClose}>
-        {cancelLabel ?? uiCopy.cancel}
-      </Button>
-    </Stack>
-  );
 }
 
 /**

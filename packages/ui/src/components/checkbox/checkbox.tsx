@@ -2,6 +2,7 @@ import { useId, type ComponentRef, type Ref } from "react";
 import { Pressable, View, type PressableProps } from "react-native";
 
 import { announcementText } from "../../hooks/use-announce";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { spacePress } from "../../lib/space-press";
@@ -145,7 +146,8 @@ function CheckboxRow({
   ...rest
 }: RowProps) {
   const spoken = { checked, disabled, label, accessibilityLabel, description, errorText };
-  const toggle = () => onCheckedChange(!checked);
+  const change = useUnsavedField(checked, onCheckedChange);
+  const toggle = () => change(!checked);
   return (
     <Pressable
       {...rowAccessibility({ ...spoken, descriptionId, messageId })}

@@ -189,7 +189,8 @@ describe("InfoRequestsScreen (TW-99): filters and the list", () => {
     );
     await fireEvent.press(screen.getByTestId("requests-status-all"));
     await waitFor(() => expect(api.inbox).toContain("?kind=refresh&chase=expiring_soon"));
-    await fireEvent.press(screen.getByTestId("requests-filter-done"));
+    // Each filter has applied already, so the cross closes the sheet as "Show them" does.
+    await fireEvent.press(screen.getByRole("button", { name: "Close" }));
     expect(screen.getByTestId("requests-more-filters")).toHaveTextContent("More filters2");
   });
 

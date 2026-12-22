@@ -68,6 +68,32 @@ function DecisionSheetDemo() {
   );
 }
 
+/** Change the note, then press outside, the cross or Escape: it asks before the words are lost. */
+function UnsavedSheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("They want a lake view.");
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Button variant="secondary" onPress={() => setOpen(true)}>
+        Open a form
+      </Button>
+      <Sheet
+        open={open}
+        onClose={close}
+        title="Edit the note"
+        footer={
+          <Button fullWidth onPress={close}>
+            Save
+          </Button>
+        }
+      >
+        <Input label="Note" value={note} onChangeText={setNote} multiline />
+      </Sheet>
+    </>
+  );
+}
+
 export const stories = defineStories({
   title: "Sheet",
   stories: [
@@ -75,5 +101,6 @@ export const stories = defineStories({
     { name: "Half", render: () => <SheetDemo size="half" /> },
     { name: "Full", render: () => <SheetDemo size="full" /> },
     { name: "Decision sheet", render: () => <DecisionSheetDemo /> },
+    { name: "Asks before it loses changes", render: () => <UnsavedSheetDemo /> },
   ],
 });

@@ -4,6 +4,7 @@ import { Animated, Easing, Platform, Pressable, View, type PressableProps } from
 import { motionBezier, motionMs } from "@ampm/tokens";
 
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
 import { spacePress } from "../../lib/space-press";
 import { Text } from "../text";
@@ -137,7 +138,8 @@ export function Toggle({
   ...rest
 }: ToggleProps) {
   const descriptionId = useId();
-  const toggle = () => onValueChange(!value);
+  const change = useUnsavedField(value, onValueChange);
+  const toggle = () => change(!value);
   return (
     <Pressable
       accessibilityRole="switch"

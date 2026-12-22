@@ -1,8 +1,11 @@
 import { Stack, ThemeProvider } from "expo-router";
 
+import { PageHoldContext } from "@ampm/ui";
+
 import { AppChrome } from "./app-chrome";
 import { KeptScreen } from "./kept-screen";
 import { navigationTheme } from "./navigation-theme";
+import { PageHold } from "./page-hold";
 import { ScreenCrash } from "./screen-crash";
 
 /**
@@ -19,7 +22,8 @@ const WEB_THEME = navigationTheme("dark", "transparent");
  * hydration mismatch. The chrome around the stack (staff rail, client top navigation) is drawn with
  * classes only, after hydration. A screen that throws while drawing shows `ScreenCrash` in its place,
  * as on native (D-160). Every press of the menu is a step of the browser's history here
- * (use-area-navigation.web.ts), so `KeptScreen` keeps only the last few screens drawn.
+ * (use-area-navigation.web.ts), so `KeptScreen` keeps only the last few screens drawn, and
+ * `PageHold` keeps a page in place while a form over it has changes in it.
  */
 export function AppStack() {
   return (
@@ -28,7 +32,9 @@ export function AppStack() {
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
           screenLayout={({ route, children }) => (
-            <KeptScreen routeKey={route.key}>{children}</KeptScreen>
+            <KeptScreen routeKey={route.key}>
+              <PageHoldContext value={PageHold}>{children}</PageHoldContext>
+            </KeptScreen>
           )}
           unstable_screenErrorBoundary={ScreenCrash}
         />

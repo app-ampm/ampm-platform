@@ -128,6 +128,16 @@ describe("DocumentUploadSheet: a new document", () => {
     await untilSettled(client);
   });
 
+  it("asks before a press outside loses the chosen file", async () => {
+    jest.mocked(pickFile).mockResolvedValue(pdf());
+    await openUpload();
+    await fireEvent.press(screen.getByTestId("document-upload-choose"));
+    expect(await screen.findByText(/^menu\.pdf/)).toBeOnTheScreen();
+    const outside = screen.getByTestId("document-upload-scrim", { includeHiddenElements: true });
+    await fireEvent.press(outside);
+    expect(screen.getByText("Leave without saving?")).toBeOnTheScreen();
+  });
+
   it("refuses a file over its kind's limit for the type without sending it", async () => {
     const sent: SentRequest[] = [];
     jest.mocked(pickFile).mockResolvedValue({

@@ -1,134 +1,36 @@
-import { type ReactNode } from "react";
-import { Modal, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useContext, useEffect, useState } from "react";
 
-import { uiCopy } from "../../copy";
-import { useReducedMotion } from "../../hooks/use-reduced-motion";
-import { cn } from "../../lib/cn";
-import { Button } from "../button";
-import { useLayoutAt } from "../layout/use-layout-at";
-import { Text } from "../text";
-import { SheetScrim } from "./sheet-scrim";
+import { UnsavedFieldsContext } from "../../hooks/use-unsaved-field";
+import { createUnsavedFields } from "../../lib/unsaved-fields";
+import { LeaveQuestion } from "./leave-question";
+import { PageHoldContext } from "./page-hold";
+import { SheetFrame, type SheetFrameProps } from "./sheet-frame";
 
-export interface SheetProps {
-  readonly open: boolean;
-  readonly onClose: () => void;
-  readonly title: string;
-  readonly children: ReactNode;
-  /** Actions pinned under the content. */
-  readonly footer?: ReactNode | undefined;
-  /** `auto` grows with the content, `half` and `full` are fixed heights. Ignored by the dialog. */
-  readonly size?: "auto" | "half" | "full" | undefined;
-  readonly closeLabel?: string | undefined;
-  readonly testID?: string | undefined;
+export interface SheetProps extends SheetFrameProps {
+  /**
+   * Whether a press outside, the cross, Escape or Back asks first once something in the sheet has
+   * changed; it does unless this is `false`. A sheet whose choices apply as they are made has nothing
+   * to lose, and a picker little: those say `false`.
+   */
+  readonly asksBeforeClosing?: boolean | undefined;
 }
 
-// A sheet below 768 and a centred dialog from there, on every platform (docs/design/festival-night.md
-// §5): a phone, or a narrow browser window, slides a sheet up from the bottom edge; a tablet or a
-// desktop has no edge to reach for, so an edit or a confirm is a panel in the middle of the scrim. The
-// width decides, not the platform, so a narrow window gets the phone's sheet. Only the layout differs —
-// same paper, scrim, title and close — and the tree is the same, so a form inside keeps what was typed
-// when the window crosses 768.
-
-const SIZE = { auto: "max-h-full", half: "h-1/2", full: "h-full rounded-t-none" } as const;
-
-/** A sheet is paper: what it holds is read or decided on. */
-const PAPER = "on-paper bg-surface";
-
-/** The bottom-sheet panel (a phone): radius 32 on the top corners, 20 inside. */
-const PANEL = "rounded-t-3xl px-5 pt-3";
-
-/**
- * The centred-dialog panel (768 and up): radius 32 all round, a comfortable form width with 28 inside,
- * and a height capped to the viewport (the container's padding) so long forms scroll inside.
- */
-const DIALOG_PANEL = "max-h-full w-full max-w-lg self-center rounded-3xl px-7 pt-6";
-
-function SheetHeader({
-  title,
-  closeLabel,
-  onClose,
-  handle,
-}: {
-  title: string;
-  closeLabel: string;
-  onClose: () => void;
-  /** The drag handle: a bottom sheet is dragged, a centred dialog is not. */
-  handle: boolean;
-}) {
-  return (
-    <>
-      {handle ? <View className="mb-3 h-1 w-10 self-center rounded-full bg-field-edge" /> : null}
-      <View className="mb-2 flex-row items-center justify-between gap-2">
-        <Text variant="heading" className="flex-1" numberOfLines={2}>
-          {title}
-        </Text>
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="x"
-          accessibilityLabel={closeLabel}
-          onPress={onClose}
-        />
-      </View>
-    </>
-  );
-}
-
-function SheetBody({ children, footer }: { children: ReactNode; footer: ReactNode | undefined }) {
-  return (
-    <>
-      <ScrollView
-        // Wider than its content by the ring round a field in focus, which the scrolling would cut off.
-        className="-mx-1.5 shrink"
-        contentContainerClassName="gap-3 px-1.5 pb-2"
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
-      </ScrollView>
-      {footer ? <View className="gap-2 pt-3">{footer}</View> : null}
-    </>
-  );
-}
-
-interface PanelProps extends Pick<
-  SheetProps,
-  "title" | "children" | "footer" | "onClose" | "testID"
-> {
-  readonly isDialog: boolean;
-  readonly size: NonNullable<SheetProps["size"]>;
-  readonly closeLabel: string;
-}
-
-/** The paper panel: a bottom sheet's or a dialog's shape, with the header, the body and the footer. */
-function SheetPanel({
-  isDialog,
-  size,
-  title,
-  closeLabel,
-  onClose,
-  footer,
-  children,
-  testID,
-}: PanelProps) {
-  const insets = useSafeAreaInsets();
-  return (
-    <View
-      accessibilityViewIsModal
-      className={cn(PAPER, isDialog ? DIALOG_PANEL : cn(PANEL, SIZE[size]))}
-      // The home indicator's inset is a run-time number; the 16 above it is the class below.
-      style={{ paddingBottom: isDialog ? 0 : insets.bottom }}
-      testID={testID ? `${testID}-panel` : undefined}
-    >
-      <View
-        className={cn("shrink", isDialog ? "pb-6" : "pb-4")}
-        testID={testID ? `${testID}-content` : undefined}
-      >
-        <SheetHeader title={title} closeLabel={closeLabel} onClose={onClose} handle={!isDialog} />
-        <SheetBody footer={footer}>{children}</SheetBody>
-      </View>
-    </View>
-  );
+/** What the fields in the sheet hold, from its opening to its closing, and whether any was touched. */
+function useSheetFields(open: boolean) {
+  const [isTouched, setIsTouched] = useState(false);
+  const [fields] = useState(() => {
+    const own = createUnsavedFields();
+    const beforeChange = (): void => {
+      own.beforeChange();
+      setIsTouched(true);
+    };
+    return { ...own, beforeChange };
+  });
+  if (isTouched && !open) setIsTouched(false);
+  useEffect(() => {
+    if (!open) fields.forget();
+  }, [open, fields]);
+  return { fields, isTouched };
 }
 
 /**
@@ -137,36 +39,46 @@ function SheetPanel({
  * Focus stays inside (React Native Web traps it, native treats it as a modal view), the scrim and the
  * close button both dismiss (the browser's Escape too), the motion respects reduced motion.
  *
- *   <Sheet open={open} onClose={close} title="Filters" footer={<Button onPress={apply}>Apply</Button>}>...</Sheet>
+ * Once a field in it has changed, those ask "Leave without saving?" first, so a stray press never costs
+ * what was typed or ticked. The parent's own buttons and its `open` close it at once: a Cancel is meant.
+ *
+ *   <Sheet open={open} onClose={close} title="Edit note" footer={<Button onPress={save}>Save</Button>}>...</Sheet>
+ *   <Sheet open={open} onClose={close} title="Filters" asksBeforeClosing={false}>...</Sheet>
  */
-export function Sheet({
-  open,
-  onClose,
-  size = "auto",
-  closeLabel = uiCopy.close,
-  testID,
-  ...content
-}: SheetProps) {
-  const reducedMotion = useReducedMotion();
-  const isDialog = useLayoutAt("md");
-  const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
+export function Sheet({ open, onClose, asksBeforeClosing = true, ...frame }: SheetProps) {
+  const { fields, isTouched } = useSheetFields(open);
+  const PageHold = useContext(PageHoldContext);
+  const [isAsking, setIsAsking] = useState(false);
+  if (isAsking && !open) setIsAsking(false);
+  const stay = (): void => setIsAsking(false);
+  const leave = (): void => {
+    setIsAsking(false);
+    onClose();
+  };
+  const close = (): void => {
+    if (isAsking) stay();
+    else if (asksBeforeClosing && fields.hasChanges()) setIsAsking(true);
+    else onClose();
+  };
   return (
-    <Modal
-      visible={open}
-      transparent
-      animationType={animationType}
-      onRequestClose={onClose}
-      statusBarTranslucent
-      testID={testID}
-    >
-      <View
-        className={cn("flex-1", isDialog ? "items-center justify-center p-6" : "justify-end")}
-        // While it slides away its buttons are still on screen: a second press must not send again.
-        pointerEvents={open ? "auto" : "none"}
-      >
-        <SheetScrim onClose={onClose} label={closeLabel} testID={testID} />
-        <SheetPanel {...content} {...{ isDialog, size, closeLabel, onClose, testID }} />
-      </View>
-    </Modal>
+    <UnsavedFieldsContext value={fields}>
+      <SheetFrame
+        {...frame}
+        open={open}
+        onClose={close}
+        isAsking={isAsking}
+        question={
+          <LeaveQuestion
+            isOpen={open && isAsking}
+            onStay={stay}
+            onLeave={leave}
+            testID={frame.testID}
+          />
+        }
+      />
+      {PageHold ? (
+        <PageHold isHeld={open && asksBeforeClosing && isTouched} onBack={close} />
+      ) : null}
+    </UnsavedFieldsContext>
   );
 }

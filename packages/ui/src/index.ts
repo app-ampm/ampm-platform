@@ -38,6 +38,7 @@ export { useIsClient } from "./hooks/use-is-client";
 export { announcementText, politeLiveRegion, useAnnounce } from "./hooks/use-announce";
 export { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "./hooks/use-debounced-value";
 export { useDelayed } from "./hooks/use-delayed";
+export { useUnsavedField } from "./hooks/use-unsaved-field";
 export { uiCopy } from "./copy";
 
 // Foundations: type, inner rows and the focus ring, icons, layout.

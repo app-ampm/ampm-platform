@@ -62,6 +62,26 @@ function LastNight({ form: { draft, update, errors } }: RequestFormProps) {
   );
 }
 
+interface DatesSheetProps extends RequestFormProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+}
+
+/** The two nights. They go onto the request as they are chosen, so Done only closes it. */
+function DatesSheet({ form, open, onClose }: DatesSheetProps) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Your dates" asksBeforeClosing={false}>
+      <Stack gap={4}>
+        <FirstNight form={form} />
+        <LastNight form={form} />
+        <Button fullWidth onPress={onClose} testID="request-dates-done">
+          Done
+        </Button>
+      </Stack>
+    </Sheet>
+  );
+}
+
 /**
  * The dates as a row of the phone's card, "12–14 Feb 2027"; pressing it opens the two nights. What is
  * wrong with them is said under the row too, since they may come filled in from an older request.
@@ -100,15 +120,7 @@ function DatesRow({ form }: RequestFormProps) {
           {mistake}
         </Text>
       ) : null}
-      <Sheet open={isOpen} onClose={() => setIsOpen(false)} title="Your dates">
-        <Stack gap={4}>
-          <FirstNight form={form} />
-          <LastNight form={form} />
-          <Button fullWidth onPress={() => setIsOpen(false)} testID="request-dates-done">
-            Done
-          </Button>
-        </Stack>
-      </Sheet>
+      <DatesSheet form={form} open={isOpen} onClose={() => setIsOpen(false)} />
     </>
   );
 }

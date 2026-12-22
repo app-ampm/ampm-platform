@@ -71,7 +71,7 @@ export function ConsoleClientPanel({ thread, look }: ConsoleClientPanelProps) {
   return look === "cards" ? <SideCards {...parts} /> : <SheetParts {...parts} />;
 }
 
-/** The panel in a sheet, for a phone and a narrower desk. */
+/** The panel in a sheet, for a phone and a narrower desk. Whoever is chosen to answer, answers at once. */
 export function ConsoleClientSheet({
   thread,
   open,
@@ -86,6 +86,7 @@ export function ConsoleClientSheet({
       open={open}
       onClose={onClose}
       title={thread.conversation.data?.accountName ?? "The client"}
+      asksBeforeClosing={false}
       testID="console-client-sheet"
     >
       {open ? <ConsoleClientPanel thread={thread} look="sheet" /> : null}

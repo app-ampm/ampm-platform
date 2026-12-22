@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { isIsoDate } from "@ampm/core";
 
 import { uiCopy } from "../../copy";
+import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { isHiddenFromVoiceOver } from "../../lib/accessibility-hidden";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
@@ -177,7 +178,13 @@ function DateRangeSheet(props: {
   const id = (suffix: string): string | undefined =>
     props.testID ? `${props.testID}-${suffix}` : undefined;
   return (
-    <Sheet open={props.open} onClose={props.onClose} title={props.title} testID={id("sheet")}>
+    <Sheet
+      open={props.open}
+      onClose={props.onClose}
+      title={props.title}
+      asksBeforeClosing={false}
+      testID={id("sheet")}
+    >
       <View accessibilityRole="radiogroup" accessibilityLabel={props.title} className="gap-2">
         {props.presets.map((preset) => (
           <OptionRow
@@ -218,6 +225,7 @@ export function DateRangeField(props: DateRangeFieldProps) {
   const [open, setOpen] = useState(false);
   const message = props.errorText ?? props.helpText;
   const hasError = Boolean(props.errorText);
+  const change = useUnsavedField(`${value.from ?? ""}/${value.to ?? ""}`, props.onChange);
   const text = rangeLabel(value, now, presets);
   const spoken = rangeLabel(value, now, presets, "to");
   return (
@@ -252,7 +260,7 @@ export function DateRangeField(props: DateRangeFieldProps) {
         now={now}
         presets={presets}
         earliest={props.earliest}
-        onChange={props.onChange}
+        onChange={change}
         testID={props.testID}
       />
     </View>
