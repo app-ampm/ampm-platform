@@ -68,6 +68,8 @@ Components keep writing `text-primary` and `text-muted`. They never ask which ca
 
 Always pair the scope with `bg-surface` on the same element. Checked in this repository: the scopes work through NativeWind's native runtime, on the same element, nested, and undone by `on-night`. The proof is [code/surface-scope.proof.test.tsx](../../reference_docs/design/festival-night/code/surface-scope.proof.test.tsx). They have not been seen on a real phone yet.
 
+**A part that takes a scope when it is chosen names one when it isn't, too**: `isOn ? "on-peacock bg-surface" : "on-paper bg-surface-inset"`, with the surface it already stands on. On a phone NativeWind throws a view away and makes it again when its first scope arrives later. VoiceOver loses its place on it, and a development build stops on a red screen ("Couldn't find a LinkingContext context").
+
 **A colour read in JavaScript does not follow a scope.** `colors[…]` stays pearl on paper, so icons, spinners, placeholders and cursors take their colour through a class (`<Icon name="check" className="text-primary" />`).
 
 **Tints.** A colour takes an opacity step from `packages/tokens/src/opacity.ts` (`bg-primary/8`, `text-primary/45`); any other `/n` makes no CSS. After ESLint, `packages/ui`, `apps/mobile` and `apps/web` run the class audit (`packages/config/tailwind/class-audit.mjs`), which fails on a class that is not generated on the web or on native: a typo, a retired token, a missing step.
@@ -140,6 +142,7 @@ The 31 illustrations in [art/](../../reference_docs/design/festival-night/art/) 
 | `sky`, `sky-wide`, `home-front`, `wide-front`, `toran`, `toran-wide`, `peacock`, `feather` | Backdrops and trims |
 
 - Choose the picture from the hotel's destination, so the same hotel always gets the same one: Udaipur `lake`, Jaipur and Jodhpur `fort`, Goa `beach`, Mussoorie `hills`, Kerala `backwater`, Jaisalmer `dunes`, Rishikesh `ganga`, Coorg `coffee`, anything else `haveli`.
+- A wide card shows a slice of a drawing, from its middle. The haveli is held from its top (`Artwork` does it), because its middle is a wall between two strips of plain sky.
 - Never caption one with a hotel's name as if it were a photo. The accessible name is "Illustration of Udaipur".
 
 ## 5. Parts (`packages/ui`)
@@ -292,6 +295,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Touch targets are at least 44.
 - Large text is never cut. Once the phone's text is at an accessibility size (`useLargeText()`), a row's words run on, a button's label takes a second line, and what stands beside a title or a name goes under it.
 - On a page that opens on a picture, a midnight strip stands behind the phone's clock once the page is scrolled, so the time and the battery can be read over a cream card. `Screen` does this. However tall, a pop-up stops below the clock: up there iOS keeps every touch to itself, and its cross could not be pressed. `Sheet` does that.
+- The phone's keyboard never covers the box being typed in, nor the button under it, on a page or in a pop-up, on iOS and on Android. `Screen` and `Sheet` do that through one rule, `keyboardAvoidance`. iOS leaves a box of several lines where it is, so a `Sheet` scrolls to it (`useTypedFieldInView`).
 - Every text and background pair is 4.5:1 or better. `pnpm tokens:build` fails otherwise, inside every scope.
 
 ## 9. Where a board and this document differ
