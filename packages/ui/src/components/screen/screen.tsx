@@ -78,16 +78,16 @@ export interface KeyboardAvoidance {
   readonly behavior: "padding";
   /** Whether it does: not where iOS insets the scroll view instead, nor on the web. */
   readonly enabled: boolean;
-  /** iOS insets a footer-less scroll view and scrolls the focused input into view. */
+  /** iOS insets a footer-less scroll view and scrolls a box of one line into view. */
   readonly adjustScrollInsets: boolean;
 }
 
 /**
  * How a screen keeps its inputs and its footer clear of the keyboard. A scrolling screen without a
- * footer lets iOS inset the scroll view (and bring the focused input into view). Otherwise (a sticky
- * footer, a screen that does not scroll, or Android, whose edge-to-edge window no longer resizes for
- * the keyboard) a KeyboardAvoidingView lifts the stage and the footer above it. Never both, or iOS
- * would make room twice. The browser handles its own keyboard.
+ * footer lets iOS inset the scroll view. Otherwise (a sticky footer, a screen that does not scroll, or
+ * Android, whose edge-to-edge window no longer resizes for the keyboard) a KeyboardAvoidingView lifts the
+ * stage and the footer above it. Never both, or iOS would make room twice. The browser handles its own
+ * keyboard. This makes the room; `useTypedFieldInView` scrolls a box of several lines into it.
  *
  * It lifts them with padding on Android as well. React Native also offers "height", but that switches off
  * `flex`, and the `flex-1` of a class is a grow and a basis: the height was ignored, and the keyboard
