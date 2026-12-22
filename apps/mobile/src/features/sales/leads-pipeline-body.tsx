@@ -1,6 +1,15 @@
 import type { CursorListResult } from "@ampm/api-client";
 import type { LeadView } from "@ampm/core";
-import { EmptyState, LoadMore, QueryErrorState, Row, Skeleton, Stack, Text } from "@ampm/ui";
+import {
+  EmptyState,
+  LoadMore,
+  QueryErrorState,
+  Row,
+  Skeleton,
+  Stack,
+  Text,
+  type PageLink,
+} from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -68,7 +77,7 @@ export interface PipelineBodyProps {
   readonly showClosed: boolean;
   readonly emptyReason: EmptyReason;
   readonly selection: LeadSelection | undefined;
-  readonly onOpen: (leadId: string) => void;
+  readonly linkTo: (leadId: string) => PageLink;
 }
 
 /** The leads as the layout asks: the board, a phone's stages, or the list, also while picking. */
@@ -77,12 +86,12 @@ function PipelineLeads({
   layout,
   showClosed,
   selection,
-  onOpen,
+  linkTo,
 }: PipelineBodyProps) {
   if (layout === "board") {
-    return <LeadsBoard leads={leads} showClosed={showClosed} onOpen={onOpen} />;
+    return <LeadsBoard leads={leads} showClosed={showClosed} linkTo={linkTo} />;
   }
-  if (layout === "phone" && !selection) return <LeadsPhone leads={leads} onOpen={onOpen} />;
+  if (layout === "phone" && !selection) return <LeadsPhone leads={leads} linkTo={linkTo} />;
   const shown = layout === "phone" ? leads : leads.filter((lead) => isShownLead(lead, showClosed));
   if (shown.length === 0) {
     return (
@@ -91,7 +100,7 @@ function PipelineLeads({
       </Text>
     );
   }
-  return <LeadsList leads={shown} onOpen={onOpen} selection={selection} />;
+  return <LeadsList leads={shown} linkTo={linkTo} selection={selection} />;
 }
 
 /**

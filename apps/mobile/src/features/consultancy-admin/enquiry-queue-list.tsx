@@ -1,5 +1,5 @@
 import type { useStaffEnquiries } from "@ampm/api-client";
-import { Stack, Text } from "@ampm/ui";
+import { Stack, Text, type PageLink } from "@ampm/ui";
 
 import { EnquiryQueueCard } from "./enquiry-queue-card";
 import { EnquiryQueueStates } from "./enquiry-queue-states";
@@ -10,7 +10,7 @@ export interface EnquiryQueueListProps extends QueueFilter {
   readonly enquiries: ReturnType<typeof useStaffEnquiries>;
   /** The enquiry open beside the list; none on a phone. */
   readonly openId?: string | undefined;
-  readonly onOpen: (enquiryId: string) => void;
+  readonly linkTo: (enquiryId: string) => PageLink;
   readonly testID?: string | undefined;
 }
 
@@ -23,7 +23,7 @@ export function EnquiryQueueList({
   stage,
   assignee,
   openId,
-  onOpen,
+  linkTo,
   testID,
 }: EnquiryQueueListProps) {
   const placeOf = useHotelPlaces();
@@ -39,7 +39,7 @@ export function EnquiryQueueList({
                 place={placeOf(enquiry.hotelId)}
                 now={Date.now()}
                 selected={enquiry.id === openId}
-                onOpen={() => onOpen(enquiry.id)}
+                {...linkTo(enquiry.id)}
               />
             ))}
             {page.nextCursor === null ? null : (

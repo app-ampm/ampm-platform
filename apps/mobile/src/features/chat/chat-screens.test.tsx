@@ -112,7 +112,7 @@ describe("ChatListScreen", () => {
     expect(await screen.findByText("Ask us anything")).toBeOnTheScreen();
     // One way to start while there is nothing: not a second button in the header.
     expect(screen.queryByTestId("chat-new")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Write to AMPM" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Write to AMPM" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/portal/chat/new");
   });
 
@@ -124,9 +124,9 @@ describe("ChatListScreen", () => {
     );
     expect(await screen.findByText("Menu tasting")).toBeOnTheScreen();
     expect(screen.getByText(/A yes in chat doesn’t count as a decision/)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "See what needs your yes" }));
+    await fireEvent.press(screen.getByRole("link", { name: "See what needs your yes" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/portal/requests");
-    await fireEvent.press(screen.getByRole("button", { name: "New conversation" }));
+    await fireEvent.press(screen.getByRole("link", { name: "New conversation" }));
     expect(mockRouter.push).toHaveBeenLastCalledWith("/portal/chat/new");
   });
 });

@@ -1,6 +1,6 @@
 import { useStaffDestinations, type CursorListResult } from "@ampm/api-client";
 import type { HotelStaffFreshness, HotelStaffView } from "@ampm/core";
-import { EmptyState, LoadMore, QueryErrorState, Stack } from "@ampm/ui";
+import { EmptyState, LoadMore, QueryErrorState, Stack, type PageLink } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -9,7 +9,7 @@ import { TableLoading } from "./table-card";
 
 export interface HotelsBodyProps {
   readonly hotels: CursorListResult<HotelStaffView>;
-  readonly onOpen: (hotel: HotelStaffView) => void;
+  readonly linkTo: (hotel: HotelStaffView) => PageLink;
   readonly freshness: HotelStaffFreshness | null;
   /** Any filter set, the freshness and the search included. */
   readonly filtered: boolean;
@@ -17,7 +17,7 @@ export interface HotelsBodyProps {
 }
 
 /** The loaded hotels with their places' names and, while more wait, the next-page button. */
-function HotelsLoaded({ hotels, onOpen }: Pick<HotelsBodyProps, "hotels" | "onOpen">) {
+function HotelsLoaded({ hotels, linkTo }: Pick<HotelsBodyProps, "hotels" | "linkTo">) {
   const destinations = useStaffDestinations();
   const names = new Map(destinations.data?.map(({ id, name }) => [id, name]));
   const rows = hotels.items.map((hotel) => ({
@@ -26,7 +26,7 @@ function HotelsLoaded({ hotels, onOpen }: Pick<HotelsBodyProps, "hotels" | "onOp
   }));
   return (
     <Stack gap={4.5}>
-      <HotelsTable rows={rows} onOpen={onOpen} />
+      <HotelsTable rows={rows} linkTo={linkTo} />
       <LoadMore
         hasMore={hotels.hasMore}
         loading={hotels.isLoadingMore}
@@ -76,7 +76,7 @@ function HotelsEmpty({
  * The hotels page under its filters: the rows loading, a failed load, nothing to list, or the table with
  * its next page (50 a page).
  */
-export function HotelsBody({ hotels, onOpen, ...filters }: HotelsBodyProps) {
+export function HotelsBody({ hotels, linkTo, ...filters }: HotelsBodyProps) {
   const goToSignIn = useGoToSignIn();
   if (hotels.isPending) return <TableLoading testID="hotels-loading" />;
   if (hotels.isError) {
@@ -93,5 +93,5 @@ export function HotelsBody({ hotels, onOpen, ...filters }: HotelsBodyProps) {
     );
   }
   if (hotels.items.length === 0) return <HotelsEmpty {...filters} />;
-  return <HotelsLoaded hotels={hotels} onOpen={onOpen} />;
+  return <HotelsLoaded hotels={hotels} linkTo={linkTo} />;
 }

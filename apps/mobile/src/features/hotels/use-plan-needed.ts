@@ -15,14 +15,14 @@ import { DISCOVERY_CLOSED } from "./hotels.format";
  * <QueryErrorState error={hotels.error} notFound={planNeeded} />
  */
 export function usePlanNeeded(words: QueryErrorMeaning = DISCOVERY_CLOSED): QueryErrorMeaning {
-  const { open } = useAreaNavigation();
+  const { link } = useAreaNavigation();
   return {
     icon: "lock",
     ...words,
     action: {
       label: "See plans",
       variant: "primary",
-      onPress: () => open("/portal"),
+      ...link("/portal"),
     },
   };
 }

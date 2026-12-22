@@ -1,10 +1,10 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import type { ConversationView } from "@ampm/core";
 import { Avatar, Badge, Button, ListItem, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { consoleHref, waitingMinutes, waitLabel } from "../chat-console/console.format";
 import type { ChatSummary } from "./dashboard.format";
@@ -14,7 +14,7 @@ const SHOWN = 4;
 
 /** One client who waits: their words, and for how long. */
 function WaitingRow({ conversation }: { readonly conversation: ConversationView }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <ListItem
       tone="plain"
@@ -26,7 +26,7 @@ function WaitingRow({ conversation }: { readonly conversation: ConversationView 
           {waitLabel(waitingMinutes(conversation, new Date()) ?? 0)}
         </Text>
       }
-      onPress={() => router.push(consoleHref("waiting", conversation.id))}
+      {...link(consoleHref("waiting", conversation.id))}
       testID={`dashboard-chat-${conversation.id}`}
     />
   );
@@ -39,7 +39,7 @@ function WaitingRow({ conversation }: { readonly conversation: ConversationView 
  *   <WaitingChats chats={chatSummary(items, hasMore, alertMinutes, now)} />
  */
 export function WaitingChats({ chats }: { readonly chats: ChatSummary }) {
-  const router = useRouter();
+  const link = usePageLink();
   const count = `${chats.waiting.length}${chats.isFloor ? "+" : ""}`;
   return (
     <Panel
@@ -57,12 +57,7 @@ export function WaitingChats({ chats }: { readonly chats: ChatSummary }) {
         <WaitingRow key={conversation.id} conversation={conversation} />
       ))}
       <View className="min-h-3 flex-1" />
-      <Button
-        variant="ink"
-        fullWidth
-        onPress={() => router.push("/chat")}
-        testID="dashboard-open-inbox"
-      >
+      <Button variant="ink" fullWidth {...link("/chat")} testID="dashboard-open-inbox">
         Open the inbox
       </Button>
     </Panel>

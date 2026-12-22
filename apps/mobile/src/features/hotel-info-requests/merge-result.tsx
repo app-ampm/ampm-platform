@@ -1,10 +1,9 @@
-import { useRouter } from "expo-router";
-
 import { useHotelMedia, useStaffHotel } from "@ampm/api-client";
 import type { HotelMergeSummary } from "@ampm/core";
 import { Button, Icon, Row, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { activationChecklist } from "./merge-checklist";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
@@ -54,7 +53,7 @@ export interface MergeResultProps {
  *   {merged ? <MergeResult summary={merged} /> : <MergeReview … />}
  */
 export function MergeResult({ summary }: MergeResultProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const contacts = summary.contactsCreated + summary.contactsUpdated;
   return (
     <Panel title={COPY.title} tone="peacock" testID="merge-result">
@@ -72,12 +71,10 @@ export function MergeResult({ summary }: MergeResultProps) {
         <Button
           variant="secondary"
           icon="arrow-right"
-          onPress={() =>
-            router.push({
-              pathname: "/hotels-admin/[hotelId]",
-              params: { hotelId: summary.hotelId },
-            })
-          }
+          {...link({
+            pathname: "/hotels-admin/[hotelId]",
+            params: { hotelId: summary.hotelId },
+          })}
           testID="merge-open-hotel"
         >
           {COPY.openHotel}

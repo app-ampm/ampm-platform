@@ -1,9 +1,10 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useMarkNotificationRead } from "@ampm/api-client";
 import type { NotificationView } from "@ampm/core";
 import { Icon, ListItem, Text, cn } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { isUnread, noticeCopy, noticeIcon, noticeTime } from "./notices.format";
 
@@ -35,14 +36,15 @@ function NoticeTile({ notice }: { readonly notice: NotificationView }) {
  * goes to its subject; one with nothing to open is marked read in place.
  */
 export function NoticeRow({ notice, isCard, isFirst }: NoticeRowProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const markRead = useMarkNotificationRead();
   const copy = noticeCopy(notice);
   const unread = isUnread(notice);
   const time = noticeTime(notice.createdAt, new Date());
+  const page = copy.href ? link(copy.href) : undefined;
   const open = (): void => {
     if (unread) markRead.mutate(notice.id);
-    if (copy.href) router.push(copy.href);
+    page?.onPress();
   };
   const said = [unread ? "Unread" : null, copy.title, copy.body, time].filter(Boolean).join(". ");
   return (
@@ -58,7 +60,8 @@ export function NoticeRow({ notice, isCard, isFirst }: NoticeRowProps) {
           {time}
         </Text>
       }
-      onPress={unread || copy.href ? open : undefined}
+      href={page?.href}
+      onPress={unread || page ? open : undefined}
       accessibilityLabel={said}
       className={cn("gap-3.5", !isCard && isFirst && "border-t-0")}
       testID={`notice-${notice.id}`}

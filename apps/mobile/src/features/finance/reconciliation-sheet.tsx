@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 
 import { useResolveReconciliationItem } from "@ampm/api-client";
 import {
@@ -8,9 +8,20 @@ import {
   type ReconciledPaymentView,
   type ReconciliationItemView,
 } from "@ampm/core";
-import { Button, Input, InternalPanel, Row, Sheet, Stack, Text, useToast } from "@ampm/ui";
+import {
+  Button,
+  Input,
+  InternalPanel,
+  Row,
+  Sheet,
+  Stack,
+  Text,
+  useToast,
+  type PageLink,
+} from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { paymentAmountLabel } from "../accounts/payments.format";
 import { paymentStateLabel } from "./finance.format";
@@ -56,20 +67,22 @@ function RelatedLinks({
   payment: ReconciledPaymentView;
   onClose: () => void;
 }) {
-  const router = useRouter();
+  const link = usePageLink();
   const subscriptionId = payment.relatedType === "subscription" ? payment.relatedId : null;
-  const go = (open: () => void) => () => (onClose(), open());
+  /** The sheet closes as the page opens over it. */
+  const linkTo = (href: Href): PageLink => {
+    const page = link(href);
+    return { href, onPress: () => (onClose(), page.onPress()) };
+  };
   return (
     <Row gap={2.5} wrap>
       <Button
         variant="secondary"
         size="sm"
-        onPress={go(() =>
-          router.push({
-            pathname: "/leads/accounts/[accountId]",
-            params: { accountId: payment.accountId },
-          }),
-        )}
+        {...linkTo({
+          pathname: "/leads/accounts/[accountId]",
+          params: { accountId: payment.accountId },
+        })}
         testID="recon-open-account"
       >
         Open the client
@@ -78,7 +91,7 @@ function RelatedLinks({
         <Button
           variant="secondary"
           size="sm"
-          onPress={go(() => router.push(`/leads/subscriptions/${subscriptionId}`))}
+          {...linkTo(`/leads/subscriptions/${subscriptionId}`)}
           testID="recon-open-subscription"
         >
           Open the plan

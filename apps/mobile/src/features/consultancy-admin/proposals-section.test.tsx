@@ -66,28 +66,28 @@ describe("ProposalsSection: what may be written", () => {
     expect(
       await screen.findByText("None yet. Once the hotel has quoted, draft what you’ll offer them."),
     ).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Draft a proposal" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Draft a proposal" }));
     expect(mockPush).toHaveBeenCalledWith(EDITOR);
   });
 
   it("opens a draft on that page to change", async () => {
     await renderProposals(() => ok(pageOf([proposalFixture()])));
-    await fireEvent.press(await screen.findByRole("button", { name: "Edit" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Edit" }));
     expect(mockPush).toHaveBeenCalledWith(`${EDITOR}?version=${PROPOSAL_ID}`);
     // A proposal stands, so a second one cannot be started beside it (the API would refuse it).
-    expect(screen.queryByRole("button", { name: /^Draft a/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Draft a/ })).toBeNull();
   });
 
   it("offers neither an edit nor a second proposal once the client has it", async () => {
     await renderProposals(() => ok(pageOf([proposalFixture({ status: "shared" })])));
     expect(await screen.findByText(/^Sent, waiting for the client’s answer\./)).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Draft a/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Edit" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Draft a/ })).toBeNull();
   });
 
   it("offers a fresh proposal once the client has declined the last one", async () => {
     await renderProposals(() => ok(pageOf([proposalFixture({ status: "declined" })])));
-    await fireEvent.press(await screen.findByRole("button", { name: "Draft a new proposal" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Draft a new proposal" }));
     expect(mockPush).toHaveBeenCalledWith(EDITOR);
   });
 });
@@ -112,7 +112,7 @@ describe("ProposalsSection: versions and states", () => {
   it("opens the client's own page of the enquiry, with or without a proposal", async () => {
     await renderProposals(() => ok(pageOf([])));
     await screen.findByText(/^None yet\./);
-    await fireEvent.press(screen.getByRole("button", { name: "See what Ananya sees" }));
+    await fireEvent.press(screen.getByRole("link", { name: "See what Ananya sees" }));
     expect(mockPush).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}/preview`);
   });
 

@@ -58,7 +58,7 @@ describe("HotelsScreen's arrangement", () => {
   ])("sets the hotels at %i in as many columns as a card needs", async (width, rows) => {
     mockWindow.width = width;
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION, HAVELI, FORT]).fetch);
-    await screen.findByRole("button", { name: /^The Lake Pavilion/ });
+    await screen.findByRole("link", { name: /^The Lake Pavilion/ });
     expect(rowsOf("hotels-grid")).toEqual(rows);
   });
 

@@ -1,6 +1,6 @@
 import { type useHotels } from "@ampm/api-client";
 import type { HotelView } from "@ampm/core";
-import { EmptyState, Grid, LoadMore, QueryErrorState, Stack, Text } from "@ampm/ui";
+import { EmptyState, Grid, LoadMore, QueryErrorState, Stack, Text, type PageLink } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 
@@ -17,7 +17,7 @@ import { usePlanNeeded } from "./use-plan-needed";
 
 export interface HotelResultsProps {
   readonly hotels: ReturnType<typeof useHotels>;
-  readonly onOpen: (hotelId: string) => void;
+  readonly linkTo: (hotelId: string) => PageLink;
   /** How many guests are coming, so each card says whether they fit. */
   readonly guests: number | null;
   /** Whether the account keeps saved hotels; the heart shows only then (the server still decides). */
@@ -84,7 +84,7 @@ function CompareNote() {
  * The found hotels as cards, or as picks while comparing (2 to 4 open side by side, B12b), with "Load
  * more" under them for the next page (B10).
  */
-function HotelResultList({ hotels, onOpen, guests, canSave, compare }: HotelResultsProps) {
+function HotelResultList({ hotels, linkTo, guests, canSave, compare }: HotelResultsProps) {
   const { comparing } = compare;
   return (
     <Stack gap={3.5}>
@@ -98,7 +98,7 @@ function HotelResultList({ hotels, onOpen, guests, canSave, compare }: HotelResu
               key={hotel.id}
               hotel={hotel}
               guests={guests}
-              onPress={() => onOpen(hotel.id)}
+              {...linkTo(hotel.id)}
               action={canSave ? <SaveHeartButton hotel={hotel} namedLabel /> : null}
             />
           ),

@@ -89,7 +89,7 @@ describe("AssistanceRequestScreen for someone who cannot ask (D-266)", () => {
     await renderAsk(FOR_ONE, askApi({ "GET /me": ok(clientMe([])) }));
     expect(await screen.findByText("Ask hotels once you have a plan")).toBeOnTheScreen();
     expect(screen.queryByTestId("request-send")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    await fireEvent.press(screen.getByRole("link", { name: "See plans" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
   });
 });

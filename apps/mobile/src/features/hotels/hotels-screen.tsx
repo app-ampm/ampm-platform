@@ -1,10 +1,10 @@
-import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 
 import { useMe } from "@ampm/api-client";
 import { Button, EmptyState, QueryErrorState, Screen, ScreenHeader } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { canBrowseHotels } from "../portal/portal.format";
 import { HotelCardsLoading } from "./hotel-cards-loading";
@@ -41,19 +41,14 @@ function HotelsFrame({ tabBar, trailing, children }: HotelsFrameProps) {
 
 /** Hotel discovery is not open: the way to the plans, and to the saved hotels an ended plan keeps. */
 function DiscoveryClosed({ tabBar, keepsSaved }: { tabBar: ReactNode; keepsSaved: boolean }) {
-  const router = useRouter();
+  const link = usePageLink();
   const planNeeded = usePlanNeeded();
   return (
     <HotelsFrame
       tabBar={tabBar}
       trailing={
         keepsSaved ? (
-          <Button
-            variant="night"
-            size="sm"
-            icon="heart"
-            onPress={() => router.push("/hotels/saved")}
-          >
+          <Button variant="night" size="sm" icon="heart" {...link("/hotels/saved")}>
             Saved
           </Button>
         ) : undefined

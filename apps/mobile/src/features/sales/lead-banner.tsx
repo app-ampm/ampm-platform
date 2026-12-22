@@ -1,8 +1,8 @@
 import { formatShortDay, type LeadView } from "@ampm/core";
-import { useRouter } from "expo-router";
 import { Button, Callout } from "@ampm/ui";
 
 import { ActionBanner } from "@/components/action-banner";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { firstName, isCallDue } from "./lead-signals";
 import { isOpenLead, mergedInto } from "./sales.format";
@@ -65,15 +65,14 @@ function CallDue({ lead, onAdd }: LeadBannerProps) {
 
 /** They are a client now: the account is where the work goes on. */
 function Joined({ accountId }: { readonly accountId: string }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Callout
       kind="success"
       title="They’ve joined"
       action={{
         label: "Open the client account",
-        onPress: () =>
-          router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } }),
+        ...link({ pathname: "/leads/accounts/[accountId]", params: { accountId } }),
       }}
     >
       Subscriptions, agreements and enquiries are on the client account.
@@ -83,7 +82,7 @@ function Joined({ accountId }: { readonly accountId: string }) {
 
 /** Closed: why, or the lead it was merged into, where its history is now. */
 function Closed({ lead }: { readonly lead: LeadView }) {
-  const router = useRouter();
+  const link = usePageLink();
   const originalId = mergedInto(lead);
   if (originalId === null) {
     return (
@@ -98,7 +97,7 @@ function Closed({ lead }: { readonly lead: LeadView }) {
       title="Merged into another lead"
       action={{
         label: "Open that lead",
-        onPress: () => router.push({ pathname: "/leads/[id]", params: { id: originalId } }),
+        ...link({ pathname: "/leads/[id]", params: { id: originalId } }),
       }}
     >
       It was the same person. What happened here is on that lead now.

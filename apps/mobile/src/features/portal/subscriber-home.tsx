@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 import { Pressable } from "react-native";
 
 import type { MeResponse } from "@ampm/core";
@@ -13,9 +12,11 @@ import {
   Text,
   cn,
   focusRingStyles,
+  pagePress,
 } from "@ampm/ui";
 
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatCard } from "./home-links";
@@ -40,7 +41,7 @@ export interface SubscriberHomeProps {
 
 /** A phone's greeting with the way to the account, and the page's question under it. */
 function PhoneHeader({ name }: { readonly name: string }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Stack gap={1}>
       <Row justify="between" align="center" gap={3} className="min-h-touch">
@@ -49,9 +50,8 @@ function PhoneHeader({ name }: { readonly name: string }) {
         </Text>
         {name.trim() === "" ? null : (
           <Pressable
-            accessibilityRole="button"
             accessibilityLabel="Your account"
-            onPress={() => router.navigate("/account")}
+            {...pagePress(link("/account"))}
             className={cn("rounded-full active:opacity-80", focusRingStyles)}
           >
             <Avatar name={name} />

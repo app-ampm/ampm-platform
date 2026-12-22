@@ -1,10 +1,9 @@
-import { useRouter } from "expo-router";
-
 import { useHotelInfoRequest } from "@ampm/api-client";
 import type { HotelInfoRequestSummaryView } from "@ampm/core";
 import { Button, Row } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { infoRequestHotelName } from "./info-requests.format";
 import { RequestCard } from "./request-card";
@@ -23,7 +22,7 @@ export interface RequestSidePanelProps {
  *   <RequestSidePanel key={chosen.id} request={chosen} canUpdate={canUpdate} />
  */
 export function RequestSidePanel({ request, canUpdate }: RequestSidePanelProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const detail = useHotelInfoRequest(request.id);
   const { id: requestId, hotelId } = request;
   return (
@@ -33,9 +32,7 @@ export function RequestSidePanel({ request, canUpdate }: RequestSidePanelProps) 
         {hasSubmission(request.status) ? (
           <Button
             variant="ink"
-            onPress={() =>
-              router.push({ pathname: "/hotels-admin/requests/[requestId]", params: { requestId } })
-            }
+            {...link({ pathname: "/hotels-admin/requests/[requestId]", params: { requestId } })}
             testID="request-side-read"
           >
             Read it
@@ -44,9 +41,7 @@ export function RequestSidePanel({ request, canUpdate }: RequestSidePanelProps) 
         {hotelId ? (
           <Button
             variant="secondary"
-            onPress={() =>
-              router.push({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } })
-            }
+            {...link({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } })}
             testID="request-side-hotel"
           >
             Open the hotel

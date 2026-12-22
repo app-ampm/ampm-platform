@@ -74,7 +74,7 @@ describe("PortalScreen subscriber home (CP-01)", () => {
     expect(await screen.findByText("Where will it happen?")).toBeOnTheScreen();
     expect(screen.getByText("Hello, Ananya")).toBeOnTheScreen();
     // A phone-sized window: the header carries the client's avatar, which opens their account.
-    expect(screen.getByRole("button", { name: "Your account" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Your account" })).toBeOnTheScreen();
     // The activation page and its payment are gone once discovery is active.
     expect(screen.queryByTestId("activation-steps")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Pay / })).toBeNull();
@@ -83,9 +83,9 @@ describe("PortalScreen subscriber home (CP-01)", () => {
   it("opens the search, the dates and the chat", async () => {
     setAccessToken("signed-in-token");
     await renderPortal(portalApi(ME_SUBSCRIBER));
-    await fireEvent.press(await screen.findByRole("button", { name: "Show hotels" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Show hotels" }));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: "/hotels", params: {} });
-    await fireEvent.press(await screen.findByRole("button", { name: "Dates: 12–14 Feb 2027" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Dates: 12–14 Feb 2027" }));
     expect(mockPush).toHaveBeenLastCalledWith("/portal/wedding/details");
     await fireEvent.press(screen.getByTestId("chat-link"));
     expect(mockPush).toHaveBeenLastCalledWith("/portal/chat");

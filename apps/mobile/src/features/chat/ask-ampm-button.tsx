@@ -1,8 +1,7 @@
-import { useRouter } from "expo-router";
-
 import { Button } from "@ampm/ui";
 
 import { useIsChatClient } from "@/navigation/client-chat";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import type { ConversationAbout } from "./new-conversation-screen";
 
@@ -28,14 +27,14 @@ export function AskAmpmButton({
   label = look === "link" ? "Chat about this" : "Ask AMPM",
   className,
 }: AskAmpmButtonProps) {
-  const router = useRouter();
+  const link = usePageLink();
   if (!useIsChatClient()) return null;
   const params = about.enquiryId
     ? { enquiryId: about.enquiryId }
     : about.hotelId
       ? { hotelId: about.hotelId }
       : {};
-  const open = (): void => router.push({ pathname: "/portal/chat/new", params });
+  const page = link({ pathname: "/portal/chat/new", params });
   if (compact) {
     return (
       <Button
@@ -43,13 +42,13 @@ export function AskAmpmButton({
         size="sm"
         icon="message"
         accessibilityLabel="Ask AMPM"
-        onPress={open}
+        {...page}
         testID="ask-ampm"
       />
     );
   }
   return (
-    <Button variant={look} icon="message" onPress={open} className={className} testID="ask-ampm">
+    <Button variant={look} icon="message" {...page} className={className} testID="ask-ampm">
       {label}
     </Button>
   );

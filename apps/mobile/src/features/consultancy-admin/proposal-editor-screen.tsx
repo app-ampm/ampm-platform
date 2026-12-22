@@ -7,6 +7,7 @@ import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } fr
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { isLiveProposal, ROLE_WITHOUT_GRANT } from "./consultancy-admin.format";
 import { ProposalEditor } from "./proposal-editor";
@@ -101,6 +102,7 @@ interface LoadedProps {
 
 function LoadedEditor({ enquiry, versions, proposalId, onLeave }: LoadedProps) {
   const router = useRouter();
+  const link = usePageLink();
   const { callName } = useEnquiryClient(enquiry);
   const opened = versions.find((version) => version.id === proposalId) ?? null;
   const live = versions.find((version) => isLiveProposal(version.status));
@@ -123,7 +125,7 @@ function LoadedEditor({ enquiry, versions, proposalId, onLeave }: LoadedProps) {
       callName={callName}
       onCreated={(id) => router.setParams({ version: id })}
       onLeave={onLeave}
-      onPreview={() => router.push(clientPreviewHref(enquiry.id))}
+      preview={link(clientPreviewHref(enquiry.id))}
     />
   );
 }

@@ -43,6 +43,7 @@ describe("EnquiryClientPreviewScreen", () => {
       expect(screen.queryByText(kept)).toBeNull();
     // How the client answers is theirs alone to press.
     expect(within(proposal).queryByRole("button")).toBeNull();
+    expect(within(proposal).queryByRole("link")).toBeNull();
   });
 
   it("says that a draft has not reached the client", async () => {

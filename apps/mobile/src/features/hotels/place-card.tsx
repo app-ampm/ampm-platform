@@ -1,24 +1,23 @@
 import type { DestinationBrowseItem } from "@ampm/core";
-import { Card, PhotoPlaceholder, Text, sceneFor } from "@ampm/ui";
+import { Card, PhotoPlaceholder, Text, sceneFor, type PageLink } from "@ampm/ui";
 import { View } from "react-native";
 
 import { hotelCountLabel } from "./hotels.format";
 
-export interface PlaceCardProps {
+export interface PlaceCardProps extends PageLink {
   readonly item: DestinationBrowseItem;
-  readonly onPress: () => void;
 }
 
 /**
  * A place to start from on the client's home: its picture, its name and how many hotels it has. The
  * places page draws the larger paper card (`DestinationTile`).
  */
-export function PlaceCard({ item, onPress }: PlaceCardProps) {
+export function PlaceCard({ item, ...link }: PlaceCardProps) {
   const hotels = hotelCountLabel(item.hotelCount, false);
   return (
     <Card
       padding="none"
-      onPress={onPress}
+      {...link}
       accessibilityLabel={`${item.name}, ${hotels}`}
       testID={`place-${item.id}`}
     >

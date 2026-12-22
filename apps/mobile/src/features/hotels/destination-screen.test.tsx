@@ -76,7 +76,7 @@ describe.each([
 
   it("opens the search on this place, on a button that counts its hotels", async () => {
     await show(placeApi(PLACE).fetch);
-    await fireEvent.press(await screen.findByRole("button", { name: "Show 2 hotels" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Show 2 hotels" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/hotels",
       params: { destinationId: UDAIPUR.id },
@@ -90,7 +90,7 @@ describe.each([
 
   it("asks AMPM about the place, for an account that may (W5 slice 5c)", async () => {
     await show(placeApi(PLACE, ["hotel_discovery", "hotel_assistance"]).fetch);
-    await fireEvent.press(await screen.findByRole("button", { name: "Ask AMPM about this place" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask AMPM about this place" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/requests/new",
       params: { destinationId: UDAIPUR.id },

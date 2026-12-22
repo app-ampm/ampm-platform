@@ -5,6 +5,8 @@ import { useStaffEnquiries } from "@ampm/api-client";
 import type { HotelEnquiryAssigneeFilter } from "@ampm/core";
 import { EmptyState, Screen, useLayoutAt } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
+
 import { EnquiriesHeader } from "./enquiries-header";
 import { EnquiriesSplit } from "./enquiries-split";
 import { EnquiryPaneLoading } from "./enquiry-pane-loading";
@@ -33,7 +35,7 @@ export function StaffEnquiriesListScreen({
   stage = null,
   assignee = null,
 }: StaffEnquiriesListScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const isSplit = useLayoutAt("lg");
   const filter: QueueFilter = { stage, assignee };
   const enquiries = useStaffEnquiries(queueQuery(stage, assignee));
@@ -47,7 +49,7 @@ export function StaffEnquiriesListScreen({
           ) : (
             <EnquiryQueueList
               enquiries={enquiries}
-              onOpen={(id) => router.push(`/enquiries/${id}`)}
+              linkTo={(id) => link(`/enquiries/${id}`)}
               {...filter}
             />
           )

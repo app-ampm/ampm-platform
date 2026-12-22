@@ -44,7 +44,7 @@ beforeEach(() => {
 describe("HotelsScreen (Module C)", () => {
   it("lists what the search found as cards that open the hotel", async () => {
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION, HAVELI]).fetch);
-    const card = await screen.findByRole("button", {
+    const card = await screen.findByRole("link", {
       name: /^The Lake Pavilion in Udaipur, Rajasthan/,
     });
     expect(screen.getByText("2 hotels")).toBeOnTheScreen();
@@ -66,10 +66,8 @@ describe("HotelsScreen (Module C)", () => {
     await renderWithApi(<HotelsScreen />, api.fetch);
     expect(await screen.findByText("1+ hotels")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("hotels-load-more"));
-    expect(
-      await screen.findByRole("button", { name: /^Amber Haveli in Jaipur/ }),
-    ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^Amber Haveli in Jaipur/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
     expect(api.calls).toContain("GET /hotels?cursor=p2&limit=50");
   });
 
@@ -93,7 +91,7 @@ describe("HotelsScreen (Module C)", () => {
   it("offers no saved hotels to an account that keeps none", async () => {
     const me = clientMe(["hotel_discovery"]);
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION], { me }).fetch);
-    await screen.findByRole("button", { name: /^The Lake Pavilion/ });
+    await screen.findByRole("link", { name: /^The Lake Pavilion/ });
     expect(screen.getByRole("tab", { name: "Places" })).toBeOnTheScreen();
     expect(screen.queryByRole("tab", { name: "Saved" })).toBeNull();
   });
@@ -142,9 +140,9 @@ describe("HotelsScreen without hotel discovery", () => {
     expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
     expect(screen.queryByTestId("hotel-filters-button")).toBeNull();
     expect(screen.queryByRole("button", { name: "Choose a place" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Saved" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Saved" })).toBeNull();
     expect(searched(api.calls)).toBe(false);
-    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    await fireEvent.press(screen.getByRole("link", { name: "See plans" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
   });
 
@@ -152,7 +150,7 @@ describe("HotelsScreen without hotel discovery", () => {
     const api = searchApi([PAVILION], { me: clientMe(["saved_hotels", "hotel_assistance"]) });
     await renderWithApi(<HotelsScreen />, api.fetch);
     expect(await screen.findByText("Subscribe to unlock hotel discovery")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Saved" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Saved" }));
     expect(mockRouter.push).toHaveBeenCalledWith("/hotels/saved");
     expect(searched(api.calls)).toBe(false);
   });

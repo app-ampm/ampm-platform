@@ -1,9 +1,8 @@
-import { useRouter } from "expo-router";
-
 import type { HotelProposalClientView } from "@ampm/core";
-import { Callout, FactList, ListItem, StatusChip } from "@ampm/ui";
+import { Callout, FactList, ListItem, StatusChip, type PageLink } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { proposalBadge, proposalDates } from "./consultancy.format";
 import { proposalChanges, versionBefore } from "./proposal-page.format";
@@ -15,9 +14,9 @@ export interface ProposalVersionsProps {
   readonly versions: readonly HotelProposalClientView[];
 }
 
-function useOpenVersion() {
-  const router = useRouter();
-  return (id: string) => router.push({ pathname: "/portal/proposals/[id]", params: { id } });
+function useVersionLink() {
+  const link = usePageLink();
+  return (id: string): PageLink => link({ pathname: "/portal/proposals/[id]", params: { id } });
 }
 
 /** What moved since the version before it (Portal-Enquiry). Nothing for a first version. */
@@ -37,7 +36,7 @@ export function ProposalChanges({ proposal, versions }: ProposalVersionsProps) {
 
 /** A replaced version is kept to read; the note opens the one that replaced it. */
 export function ReplacedNote({ proposal, versions }: ProposalVersionsProps) {
-  const openVersion = useOpenVersion();
+  const linkTo = useVersionLink();
   if (proposal.status !== "superseded") return null;
   const current = currentVersion(proposal, versions);
   return (
@@ -48,7 +47,7 @@ export function ReplacedNote({ proposal, versions }: ProposalVersionsProps) {
         current
           ? {
               label: `Open version ${current.versionNumber}`,
-              onPress: () => openVersion(current.id),
+              ...linkTo(current.id),
             }
           : undefined
       }
@@ -60,7 +59,7 @@ export function ReplacedNote({ proposal, versions }: ProposalVersionsProps) {
 
 /** The other versions, newest first, each to open. Nothing while there is only this one. */
 export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
-  const openVersion = useOpenVersion();
+  const linkTo = useVersionLink();
   const others = versionsNewestFirst(versions).filter(({ id }) => id !== proposal.id);
   if (others.length === 0) return null;
   return (
@@ -76,7 +75,7 @@ export function OtherVersions({ proposal, versions }: ProposalVersionsProps) {
               subtitle={proposalDates(version) ?? undefined}
               trailing={<StatusChip label={badge.label} tone={badge.tone} />}
               showChevron
-              onPress={() => openVersion(version.id)}
+              {...linkTo(version.id)}
               className={index === 0 ? "border-t-0" : undefined}
               testID={`version-${version.id}`}
             />

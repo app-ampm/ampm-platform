@@ -1,10 +1,10 @@
-import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 
 import { HOTEL_COMPARE_MIN, type MeResponse } from "@ampm/core";
 import { FilterChip, Row, Screen, Stack, Text, useAnnounce, useLayoutAt } from "@ampm/ui";
 
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { useHotelPagePermissions } from "./hotel-actions";
@@ -156,11 +156,11 @@ function SearchTop({ page, isWide }: { readonly page: SearchPage; readonly isWid
 
 /** What the search found. */
 function SearchResults({ page }: { readonly page: SearchPage }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <HotelResults
       hotels={page.hotels}
-      onOpen={(id) => router.push({ pathname: "/hotels/[id]", params: { id } })}
+      linkTo={(id) => link({ pathname: "/hotels/[id]", params: { id } })}
       guests={page.guests}
       canSave={page.canSave}
       compare={page.compare}

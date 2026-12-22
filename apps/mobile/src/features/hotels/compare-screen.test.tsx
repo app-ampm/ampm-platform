@@ -102,12 +102,12 @@ describe.each([
 
   it("asks about all of them at once, or goes back to choose others (W5 slice 5c)", async () => {
     await show(IDS, compareApi([LAKE, AMBER], { "/me": ok(ASKER) }).fetch);
-    await fireEvent.press(await screen.findByRole("button", { name: "Ask about both" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Ask about both" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/requests/new",
       params: { hotelIds: `${LAKE.id},${AMBER.id}` },
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Choose other hotels" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Choose other hotels" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels/saved");
   });
 
@@ -123,9 +123,9 @@ describe.each([
     const answers = { "/me": ok(ASKER), "/consultancy/enquiries": ok(pageOf([enquiry])) };
     await show(IDS, compareApi([LAKE, AMBER], answers).fetch);
     expect(
-      await screen.findByRole("button", { name: /^See (the )?proposal, The Lake Pavilion$/ }),
+      await screen.findByRole("link", { name: /^See (the )?proposal, The Lake Pavilion$/ }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: /, Amber Haveli$/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: /, Amber Haveli$/ })).toBeOnTheScreen();
   });
 
   it("borrows the pictures from the saved hotels, which the side by side does not carry", async () => {
@@ -178,7 +178,7 @@ describe("CompareScreen with nothing to set side by side", () => {
       expect(await screen.findByText("Pick two to four hotels")).toBeOnTheScreen();
       expect(screen.queryByTestId("compare-loading")).toBeNull();
       expect(api.calls.some((call) => call.startsWith("GET /hotels/compare"))).toBe(false);
-      await fireEvent.press(screen.getByRole("button", { name: "Choose from your saved hotels" }));
+      await fireEvent.press(screen.getByRole("link", { name: "Choose from your saved hotels" }));
       expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels/saved");
     },
   );
@@ -186,7 +186,7 @@ describe("CompareScreen with nothing to set side by side", () => {
   it("says so when the hotels are no longer all saved", async () => {
     await show(IDS, compareApi([LAKE]).fetch);
     expect(await screen.findByText("These hotels are no longer all saved")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Choose from your saved hotels" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Choose from your saved hotels" })).toBeOnTheScreen();
   });
 
   it("asks a signed-out client to sign in, offers a retry, and says when it is offline", async () => {

@@ -1,10 +1,9 @@
-import { useRouter } from "expo-router";
-
 import { useStaffAccess } from "@ampm/api-client";
 import type { StaffDashboard } from "@ampm/core";
 import { Button } from "@ampm/ui";
 
 import { ActionBanner } from "@/components/action-banner";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { oldRatesTitle } from "./hotels-list.format";
 
@@ -22,7 +21,7 @@ export interface OldRatesBannerProps {
  *   <OldRatesBanner counts={dashboard.data?.hotels} onShow={() => setFreshness("stale")} />
  */
 export function OldRatesBanner({ counts, onShow }: OldRatesBannerProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const canCheck = useStaffAccess().can("hotels.verifications.create");
   if (!counts || counts.staleRates === 0) return null;
   return (
@@ -32,7 +31,7 @@ export function OldRatesBanner({ counts, onShow }: OldRatesBannerProps) {
       action={
         <Button
           variant="ink"
-          onPress={canCheck ? () => router.push("/hotels-admin/verifications") : onShow}
+          {...(canCheck ? link("/hotels-admin/verifications") : { onPress: onShow })}
           testID="hotels-old-rates-open"
         >
           {canCheck ? "Check them" : "See them"}

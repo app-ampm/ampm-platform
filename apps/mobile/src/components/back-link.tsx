@@ -1,10 +1,12 @@
 import { Pressable } from "react-native";
 
-import { Icon, Text, cn, focusRingStyles } from "@ampm/ui";
+import { Icon, Text, cn, focusRingStyles, pagePress, type PageHref } from "@ampm/ui";
 
 export interface BackLinkProps {
   /** Where it goes: "All places", "Udaipur hotels". */
   readonly label: string;
+  /** Its address, where it always leads to the same page; a real link in a browser. */
+  readonly href?: PageHref | undefined;
   readonly onPress: () => void;
   readonly testID?: string | undefined;
 }
@@ -15,11 +17,11 @@ export interface BackLinkProps {
  *
  *   <BackLink label="All places" onPress={goBack} />
  */
-export function BackLink({ label, onPress, testID }: BackLinkProps) {
+export function BackLink({ label, href, onPress, testID }: BackLinkProps) {
   return (
     <Pressable
+      {...pagePress({ href, onPress })}
       accessibilityRole="link"
-      onPress={onPress}
       className={cn(
         "min-h-touch flex-row items-center gap-2 self-start rounded active:opacity-80",
         focusRingStyles,

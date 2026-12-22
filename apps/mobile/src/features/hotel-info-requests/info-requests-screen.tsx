@@ -13,9 +13,11 @@ import {
   Screen,
   ScreenHeader,
   Stack,
+  type PressTarget,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -43,11 +45,12 @@ interface TableProps {
   readonly requests: Requests;
   /** The form shown beside the list, on a desktop. */
   readonly chosen: Request | undefined;
-  readonly onOpen: (request: Request) => void;
+  /** What a row does: it opens a page, or acts here. */
+  readonly pressOf: (request: Request) => PressTarget;
 }
 
 /** The forms on the paper card, and their next-page footer. */
-function RequestsTable({ requests, chosen, onOpen }: TableProps) {
+function RequestsTable({ requests, chosen, pressOf }: TableProps) {
   const columns = useRequestColumns();
   return (
     <Stack gap={4}>
@@ -56,7 +59,7 @@ function RequestsTable({ requests, chosen, onOpen }: TableProps) {
           columns={columns}
           rows={requests.items}
           keyExtractor={(request) => request.id}
-          onRowPress={onOpen}
+          rowLink={pressOf}
           selectedKey={chosen?.id}
           rowAccessibilityLabel={requestRowSummary}
         />
@@ -75,7 +78,7 @@ function RequestsTable({ requests, chosen, onOpen }: TableProps) {
 interface BodyProps {
   readonly requests: Requests;
   readonly filtered: boolean;
-  readonly onOpen: (request: Request) => void;
+  readonly pressOf: (request: Request) => PressTarget;
   readonly onClearFilters: () => void;
   readonly canUpdate: boolean;
 }
@@ -83,12 +86,12 @@ interface BodyProps {
 /** The list, and on a desktop the chosen form beside it: the first one until another is pressed. */
 function LoadedRequests({
   requests,
-  onOpen,
+  pressOf,
   canUpdate,
 }: Omit<BodyProps, "filtered" | "onClearFilters">) {
   const { isDesktop } = useWindowClass();
   const [chosenId, setChosenId] = useState<string | null>(null);
-  if (!isDesktop) return <RequestsTable requests={requests} chosen={undefined} onOpen={onOpen} />;
+  if (!isDesktop) return <RequestsTable requests={requests} chosen={undefined} pressOf={pressOf} />;
   const chosen = requests.items.find(({ id }) => id === chosenId) ?? requests.items[0];
   return (
     <Columns ratios={[2, 1]} gap={4.5} align="start" testID="requests-split">
@@ -96,7 +99,7 @@ function LoadedRequests({
         key="list"
         requests={requests}
         chosen={chosen}
-        onOpen={({ id }) => setChosenId(id)}
+        pressOf={({ id }) => ({ onPress: () => setChosenId(id) })}
       />
       {chosen ? <RequestSidePanel key={chosen.id} request={chosen} canUpdate={canUpdate} /> : null}
     </Columns>
@@ -172,16 +175,14 @@ function listQuery(filters: RequestFilters, canMakeTests: boolean) {
  * Where a row opens below a desktop: a form the hotel has sent back on its own page to read, a new hotel's,
  * which has no record yet, on a sheet, and any other on its hotel's page, whose panel acts on it.
  */
-function useOpenRequest(onNewHotel: (request: Request) => void) {
-  const router = useRouter();
-  return (request: Request): void => {
+function useRequestPress(onNewHotel: (request: Request) => void) {
+  const link = usePageLink();
+  return (request: Request): PressTarget => {
     const { id: requestId, hotelId, status } = request;
-    if (hasSubmission(status)) {
-      router.push({ pathname: "/hotels-admin/requests/[requestId]", params: { requestId } });
-      return;
-    }
-    if (hotelId === null) return onNewHotel(request);
-    router.push({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } });
+    if (hasSubmission(status))
+      return link({ pathname: "/hotels-admin/requests/[requestId]", params: { requestId } });
+    if (hotelId === null) return { onPress: () => onNewHotel(request) };
+    return link({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } });
   };
 }
 
@@ -225,7 +226,7 @@ export function InfoRequestsScreen({ tabBar }: InfoRequestsScreenProps) {
   const requests = useHotelInfoRequests(listQuery(filters, canMakeTests), {
     keepPreviousData: true,
   });
-  const open = useOpenRequest(setOpened);
+  const pressOf = useRequestPress(setOpened);
   const closeSheet = (): void => setSheet(null);
   return (
     <Screen
@@ -242,7 +243,7 @@ export function InfoRequestsScreen({ tabBar }: InfoRequestsScreenProps) {
         <RequestsBody
           requests={requests}
           filtered={isFiltered(filters)}
-          onOpen={open}
+          pressOf={pressOf}
           onClearFilters={() => setFilters(NO_REQUEST_FILTERS)}
           canUpdate={canUpdate}
         />

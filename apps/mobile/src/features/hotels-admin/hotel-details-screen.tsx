@@ -65,11 +65,13 @@ function AboutTheHotel({ hotelId, hotel }: PartProps) {
 /** The way from the About page's checklist to the photos themselves. */
 function OpenPhotosButton({ hotelId }: { readonly hotelId: string }) {
   const router = useRouter();
+  const photos = { pathname: "/hotels-admin/[hotelId]", params: { hotelId } } as const;
   return (
     <Button
       variant="secondary"
       size="sm"
-      onPress={() => router.replace({ pathname: "/hotels-admin/[hotelId]", params: { hotelId } })}
+      href={photos}
+      onPress={() => router.replace(photos)}
       className="self-start"
       testID="hotel-open-photos"
     >

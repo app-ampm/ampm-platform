@@ -85,7 +85,7 @@ describe("EnquiryAnswer: the two notes", () => {
   it("draws no panel and offers no note to a reader it is not sent to", async () => {
     await renderAnswer({ notesClient: "Lake lawn?", notesInternal: undefined });
     expect(await screen.findByTestId("enquiry-client-note")).toBeOnTheScreen();
-    await screen.findByRole("button", { name: "Draft a proposal" });
+    await screen.findByRole("link", { name: "Draft a proposal" });
     expect(screen.queryByTestId("enquiry-internal-note")).toBeNull();
     expect(screen.queryByRole("button", { name: /team note/ })).toBeNull();
   });
@@ -115,7 +115,7 @@ describe("EnquiryAnswer: the two notes", () => {
     const reader = { ...hotelTeamMeFixture(), roles: ["FA"] } satisfies MeResponse;
     await renderAnswer({ notesInternal: "GM away" }, { me: reader });
     expect(await screen.findByTestId("enquiry-internal-note")).toBeOnTheScreen();
-    await screen.findByRole("button", { name: /^See what/ });
+    await screen.findByRole("link", { name: /^See what/ });
     expect(screen.queryByRole("button", { name: /team note/ })).toBeNull();
     await screen.unmount();
     await renderAnswer({ notesInternal: "GM away", status: "closed" });

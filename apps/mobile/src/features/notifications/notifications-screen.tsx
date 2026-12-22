@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import {
   useMarkAllNotificationsRead,
@@ -26,6 +25,7 @@ import { BackLink } from "@/components/back-link";
 import { audienceOf } from "@/navigation/routes";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { NoticeRow } from "./notice-row";
@@ -172,7 +172,7 @@ function NoticesBody({ inbox }: { readonly inbox: Inbox }) {
  * gear opens CP-39's other half, how each topic reaches them (D-212).
  */
 export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { isWide } = useWindowClass();
   const inbox = useOwnNotifications();
   const settings = (
@@ -180,7 +180,7 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
       variant="night"
       size={isWide ? "md" : "sm"}
       icon="settings"
-      onPress={() => router.push("/account/notification-preferences")}
+      {...link("/account/notification-preferences")}
       accessibilityLabel="Choose what we send you"
       testID="notices-preferences"
     >

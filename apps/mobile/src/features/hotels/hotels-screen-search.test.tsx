@@ -29,7 +29,7 @@ const ASKER = clientMe([...SUBSCRIBER, "hotel_assistance"]);
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole("button", { name }));
 
 async function openFilters() {
-  await screen.findByRole("button", { name: /^The Lake Pavilion/ });
+  await screen.findByRole("link", { name: /^The Lake Pavilion/ });
   await fireEvent.press(screen.getByTestId("hotel-filters-button"));
 }
 
@@ -63,7 +63,7 @@ describe("searching on a phone (App-Search)", () => {
     const enquiries = [{ ...ENQUIRY, guestEstimate: 1000 }];
     await renderWithApi(<HotelsScreen />, searchApi([PAVILION], { me: ASKER, enquiries }).fetch);
     expect(
-      await screen.findByRole("button", { name: /Holds 900, too small for 1,000$/ }),
+      await screen.findByRole("link", { name: /Holds 900, too small for 1,000$/ }),
     ).toBeOnTheScreen();
   });
 
@@ -129,7 +129,7 @@ describe("searching on a phone (App-Search)", () => {
     expect(await screen.findByText("No hotels match these filters")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "5-star" })).toBeSelected();
     await press("Clear filters");
-    expect(await screen.findByRole("button", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "5-star" })).not.toBeSelected();
   });
 });
@@ -142,14 +142,14 @@ describe("searching at a desk (Portal-Search)", () => {
   it("changes the page only when the gold button is pressed", async () => {
     const api = searchApi([PAVILION, HAVELI], { places: PLACES });
     await renderWithApi(<HotelsScreen />, api.fetch);
-    await screen.findByRole("button", { name: /^Amber Haveli/ });
+    await screen.findByRole("link", { name: /^Amber Haveli/ });
     await fireEvent.press(screen.getByTestId("hotel-search-place"));
     await fireEvent.press(await screen.findByTestId(`hotel-search-place-option-${UDAIPUR.id}`));
     const show = await screen.findByRole("button", { name: "Show 1 hotel" });
-    expect(screen.getByRole("button", { name: /^Amber Haveli/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: /^Amber Haveli/ })).toBeOnTheScreen();
     await fireEvent.press(show);
-    await waitFor(() => expect(screen.queryByRole("button", { name: /^Amber Haveli/ })).toBeNull());
-    expect(screen.getByRole("button", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByRole("link", { name: /^Amber Haveli/ })).toBeNull());
+    expect(screen.getByRole("link", { name: /^The Lake Pavilion/ })).toBeOnTheScreen();
   });
 
   it("opens the rest behind More filters, counts them there, and says the order in words", async () => {

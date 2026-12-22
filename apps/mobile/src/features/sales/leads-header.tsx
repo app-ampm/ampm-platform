@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
 
 import { useStaffAccess, type CursorListResult } from "@ampm/api-client";
 import type { LeadView } from "@ampm/core";
 import { Button, Row, ScreenHeader, Stack } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { pipelineSummary } from "./lead-signals";
@@ -30,15 +30,30 @@ export interface LeadsHeaderProps {
 
 /** The client accounts, where the menu does not list them: on a phone and beside a folded rail. */
 function ClientAccountsButton() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="night"
       size="sm"
       icon="briefcase"
       accessibilityLabel="Client accounts"
-      onPress={() => router.push("/leads/accounts")}
+      {...link("/leads/accounts")}
       testID="leads-clients-link"
+    />
+  );
+}
+
+/** New lead as a round button, for the roles that create leads. */
+function PhoneNewLead({ onPress }: { readonly onPress: () => void }) {
+  if (!useStaffAccess().holds(CREATE_PERMISSION)) return null;
+  return (
+    <Button
+      variant="paper"
+      size="sm"
+      icon="plus"
+      accessibilityLabel="New lead"
+      onPress={onPress}
+      testID="leads-new-lead"
     />
   );
 }
@@ -46,7 +61,6 @@ function ClientAccountsButton() {
 /** A phone's header (Team-Leads): the count beside round buttons, and the search once asked for. */
 function PhoneHeader({ leads, onSearch, onNewLead }: LeadsHeaderProps) {
   const [isSearching, setSearching] = useState(false);
-  const canCreate = useStaffAccess().holds(CREATE_PERMISSION);
   const toggleSearch = (): void => {
     if (isSearching) onSearch("");
     setSearching(!isSearching);
@@ -66,16 +80,7 @@ function PhoneHeader({ leads, onSearch, onNewLead }: LeadsHeaderProps) {
               onPress={toggleSearch}
               testID="leads-search-toggle"
             />
-            {canCreate ? (
-              <Button
-                variant="paper"
-                size="sm"
-                icon="plus"
-                accessibilityLabel="New lead"
-                onPress={onNewLead}
-                testID="leads-new-lead"
-              />
-            ) : null}
+            <PhoneNewLead onPress={onNewLead} />
           </Row>
         }
       />

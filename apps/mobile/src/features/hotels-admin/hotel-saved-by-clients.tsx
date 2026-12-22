@@ -1,11 +1,10 @@
-import { useRouter } from "expo-router";
-
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
-import { ListItem, LoadMore, SectionError, Skeleton, Text } from "@ampm/ui";
+import { ListItem, LoadMore, SectionError, Skeleton, Text, type PageLink } from "@ampm/ui";
 import { View } from "react-native";
 
 import { Panel } from "@/components/panel";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import {
   savedByClientSummary,
@@ -17,10 +16,10 @@ import {
 /** The loaded savers, newest save first, with a footer that loads the rest. */
 function SaverList({
   saved,
-  onOpenClient,
+  linkTo,
 }: {
   readonly saved: CursorListResult<SavedHotelStaffView>;
-  readonly onOpenClient: ((accountId: string) => void) | undefined;
+  readonly linkTo: ((accountId: string) => PageLink) | undefined;
 }) {
   return (
     <View>
@@ -31,8 +30,8 @@ function SaverList({
           title={item.account.name}
           subtitle={savedHotelNote(item.note) ?? undefined}
           meta={savedHotelDay(item.savedAt)}
-          showChevron={onOpenClient !== undefined}
-          onPress={onOpenClient ? () => onOpenClient(item.account.id) : undefined}
+          showChevron={linkTo !== undefined}
+          {...linkTo?.(item.account.id)}
           accessibilityLabel={savedByClientSummary(item)}
           className={index === 0 ? "border-t-0" : undefined}
           testID={`hotel-saver-${item.id}`}
@@ -66,14 +65,14 @@ export interface HotelSavedByClientsProps {
  *   <HotelSavedByClients hotelId={hotelId} canRead={canReadSavedHotels} canOpenClient={canOpenClient} />
  */
 export function HotelSavedByClients({ hotelId, canRead, canOpenClient }: HotelSavedByClientsProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const saved = useClientSavedHotels({ hotelId }, { enabled: canRead });
   if (!canRead) return null;
   if (saved.isError) {
     return <SectionError title="Saved by clients" error={saved.error} onRetry={saved.refetch} />;
   }
-  const openClient = (accountId: string): void =>
-    router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
+  const linkTo = (accountId: string): PageLink =>
+    link({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
   return (
     <Panel
       title={
@@ -89,7 +88,7 @@ export function HotelSavedByClients({ hotelId, canRead, canOpenClient }: HotelSa
       ) : saved.items.length === 0 ? (
         <Text tone="muted">Clients who save this hotel show here, newest first.</Text>
       ) : (
-        <SaverList saved={saved} onOpenClient={canOpenClient ? openClient : undefined} />
+        <SaverList saved={saved} linkTo={canOpenClient ? linkTo : undefined} />
       )}
     </Panel>
   );

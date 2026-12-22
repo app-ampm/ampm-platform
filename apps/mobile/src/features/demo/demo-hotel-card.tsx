@@ -1,28 +1,27 @@
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import type { HotelView } from "@ampm/core";
-import { Button, Card, Text } from "@ampm/ui";
+import { Button, Card, Text, type PageLink } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
 import { HotelPrice } from "../hotels/hotel-price";
 import { holdsLabel } from "../hotels/hotels.format";
 
-interface DemoHotelProps {
+interface DemoHotelProps extends PageLink {
   readonly hotel: HotelView;
-  readonly onOpen: () => void;
 }
 
 /** A phone's row: the picture down the left, then the place, the hotel, its size and its price. */
-function PhoneHotel({ hotel, onOpen }: DemoHotelProps) {
+function PhoneHotel({ hotel, ...link }: DemoHotelProps) {
   const holds = holdsLabel(hotel.summary.capacity);
   return (
     <Card
       tone="paper"
       padding="none"
-      onPress={onOpen}
+      {...link}
       accessibilityLabel={`${hotel.name}, ${hotel.destination.name}`}
       className="flex-row"
       testID={`demo-hotel-${hotel.id}`}
@@ -41,7 +40,7 @@ function PhoneHotel({ hotel, onOpen }: DemoHotelProps) {
 }
 
 /** A desk's card: the picture with the place on it, then the hotel and the way in. */
-function DeskHotel({ hotel, onOpen }: DemoHotelProps) {
+function DeskHotel({ hotel, ...link }: DemoHotelProps) {
   const holds = holdsLabel(hotel.summary.capacity);
   return (
     <Card tone="paper" padding="none" className="flex-1" testID={`demo-hotel-${hotel.id}`}>
@@ -60,12 +59,7 @@ function DeskHotel({ hotel, onOpen }: DemoHotelProps) {
         <View className="flex-1 pb-3.5 pt-1.5">
           <HotelPrice range={hotel.summary.priceRange} className="text-xl" />
         </View>
-        <Button
-          variant="ink"
-          fullWidth
-          onPress={onOpen}
-          accessibilityLabel={`Look inside ${hotel.name}`}
-        >
+        <Button variant="ink" fullWidth {...link} accessibilityLabel={`Look inside ${hotel.name}`}>
           Look inside
         </Button>
       </View>
@@ -75,12 +69,8 @@ function DeskHotel({ hotel, onOpen }: DemoHotelProps) {
 
 /** One of the demo's hotels (App-Demo, Portal-Demo), opening its page. */
 export function DemoHotelCard({ hotel }: { readonly hotel: HotelView }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { isWide } = useWindowClass();
-  const onOpen = () => router.push({ pathname: "/hotels/[id]", params: { id: hotel.id } });
-  return isWide ? (
-    <DeskHotel hotel={hotel} onOpen={onOpen} />
-  ) : (
-    <PhoneHotel hotel={hotel} onOpen={onOpen} />
-  );
+  const page = link({ pathname: "/hotels/[id]", params: { id: hotel.id } });
+  return isWide ? <DeskHotel hotel={hotel} {...page} /> : <PhoneHotel hotel={hotel} {...page} />;
 }

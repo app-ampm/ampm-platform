@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useLeads, type CursorListResult } from "@ampm/api-client";
 import type { LeadView } from "@ampm/core";
 import { Screen, Stack, useLayoutAt } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import {
   activeFilterCount,
@@ -80,7 +81,7 @@ function shownOf(leads: CursorListResult<LeadView>, state: PipelineState): reado
  *   <LeadsListScreen tabBar={<AppTabBar />} />
  */
 export function LeadsListScreen({ tabBar, onlyNew = false }: LeadsListScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const isWide = useLayoutAt("md");
   const state = usePipelineState();
   const { all, leads } = usePipelineLeads(state, onlyNew);
@@ -109,7 +110,7 @@ export function LeadsListScreen({ tabBar, onlyNew = false }: LeadsListScreenProp
               ? { selected: state.selected, onToggle: state.toggleSelected }
               : undefined
           }
-          onOpen={(id) => router.push({ pathname: "/leads/[id]", params: { id } })}
+          linkTo={(id) => link({ pathname: "/leads/[id]", params: { id } })}
         />
       </Stack>
       <NewLeadSheet open={state.adding} onClose={() => state.setAdding(false)} />

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable } from "react-native";
 
 import { formatShortDay, type SavedHotelView } from "@ampm/core";
-import { Card, cn, Stack, Text } from "@ampm/ui";
+import { Card, cn, Stack, Text, type PageLink, pagePress } from "@ampm/ui";
 import { focusRingStyles } from "@ampm/ui/styles";
 
 import { HotelCardBody } from "./hotel-card-body";
@@ -13,7 +13,8 @@ export interface SavedHotelCardProps {
   readonly item: SavedHotelView;
   /** How many guests are coming, so the card says whether they fit. */
   readonly guests: number | null;
-  readonly onOpen: () => void;
+  /** The hotel's page, which its picture and words open. */
+  readonly link: PageLink;
   /** Opens the screen's note sheet for this entry (the screen holds it, so it outlives this card). */
   readonly onEditNote: () => void;
   /** While picking hotels to compare, the pick takes the place of the note and remove buttons. */
@@ -28,7 +29,7 @@ export interface SavedHotelCardProps {
 export function SavedHotelCard({
   item,
   guests,
-  onOpen,
+  link,
   onEditNote,
   comparePick,
 }: SavedHotelCardProps) {
@@ -40,9 +41,8 @@ export function SavedHotelCard({
       testID={`saved-card-${item.hotel.id}`}
     >
       <Pressable
-        accessibilityRole="button"
         accessibilityLabel={savedHotelLabel(item)}
-        onPress={onOpen}
+        {...pagePress(link)}
         className={cn(
           "grow overflow-hidden rounded-xl web:cursor-pointer md:flex-row md:gap-4 md:rounded",
           focusRingStyles,

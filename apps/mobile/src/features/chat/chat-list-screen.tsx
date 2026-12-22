@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useChatInboxLive, useConversations } from "@ampm/api-client";
 import type { ConversationView } from "@ampm/core";
@@ -22,6 +21,7 @@ import {
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatSide } from "./chat-side";
@@ -40,7 +40,7 @@ function spokenRow(conversation: ConversationView, when: string): string {
 
 /** One conversation: who answers, what about, the last line, and when; or how many are unread. */
 function ConversationRow({ conversation }: { readonly conversation: ConversationView }) {
-  const router = useRouter();
+  const link = usePageLink();
   const { isWide } = useWindowClass();
   const unread = conversation.unreadCount;
   const when = lastActivity(conversation, new Date());
@@ -60,9 +60,7 @@ function ConversationRow({ conversation }: { readonly conversation: Conversation
           </Text>
         )
       }
-      onPress={() =>
-        router.push({ pathname: "/portal/chat/[id]", params: { id: conversation.id } })
-      }
+      {...link({ pathname: "/portal/chat/[id]", params: { id: conversation.id } })}
       accessibilityLabel={spokenRow(conversation, when)}
       testID={`conversation-${conversation.id}`}
     />
@@ -89,7 +87,7 @@ function ConversationList({ conversations }: { readonly conversations: Conversat
 
 /** Loading, error and empty, then the conversations. */
 function ConversationsBody({ conversations }: { readonly conversations: Conversations }) {
-  const router = useRouter();
+  const link = usePageLink();
   const goToSignIn = useGoToSignIn();
   if (conversations.isPending)
     return (
@@ -114,7 +112,7 @@ function ConversationsBody({ conversations }: { readonly conversations: Conversa
         description="About a hotel, a date or your plan. Someone at AMPM answers here."
         action={{
           label: "Write to AMPM",
-          onPress: () => router.push("/portal/chat/new"),
+          ...link("/portal/chat/new"),
           variant: "primary",
         }}
         testID="conversations-empty"
@@ -124,12 +122,12 @@ function ConversationsBody({ conversations }: { readonly conversations: Conversa
 }
 
 function NewButton({ isWide }: { readonly isWide: boolean }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       size="sm"
       icon="plus"
-      onPress={() => router.push("/portal/chat/new")}
+      {...link("/portal/chat/new")}
       accessibilityLabel="New conversation"
       testID="chat-new"
     >

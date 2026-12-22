@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
-
 import type { HotelCompareItem, HotelEnquiryClientView } from "@ampm/core";
 import { Button } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { isWaitingOnClient } from "../portal/next-step";
 import { savedStatus } from "../portal/saved-status.format";
@@ -24,7 +24,7 @@ function actionWords(enquiry: HotelEnquiryClientView, isProposal: boolean, short
 
 /** The next thing to do about one of the hotels side by side: read its proposal, follow the enquiry, or ask. */
 export function CompareAction({ item, enquiry, short }: CompareActionProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const size = short ? "sm" : "md";
   const className = short ? "flex-1 px-2" : "self-stretch px-3";
   const testID = `compare-action-${item.id}`;
@@ -36,7 +36,7 @@ export function CompareAction({ item, enquiry, short }: CompareActionProps) {
         variant={isProposal ? "primary" : "secondary"}
         size={size}
         accessibilityLabel={`${words}, ${item.name}`}
-        onPress={() => router.push(`/portal/requests/${enquiry.id}`)}
+        {...link(`/portal/requests/${enquiry.id}`)}
         className={className}
         testID={testID}
       >
@@ -50,7 +50,7 @@ export function CompareAction({ item, enquiry, short }: CompareActionProps) {
       variant="secondary"
       size={size}
       accessibilityLabel={`${words}, ${item.name}`}
-      onPress={() => router.push(`/portal/requests/new?hotelId=${item.id}`)}
+      {...link(`/portal/requests/new?hotelId=${item.id}`)}
       className={className}
       testID={testID}
     >

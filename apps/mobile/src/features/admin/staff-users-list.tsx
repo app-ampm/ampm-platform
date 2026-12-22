@@ -1,5 +1,5 @@
 import type { StaffUserView } from "@ampm/core";
-import { Avatar, ListItem, StatusChip } from "@ampm/ui";
+import { Avatar, ListItem, StatusChip, type PageLink } from "@ampm/ui";
 
 import {
   lastHereLabel,
@@ -15,7 +15,7 @@ import { TableCard } from "./table-card";
 export interface StaffUsersListProps {
   /** The people to show, newest first. */
   readonly users: readonly StaffUserView[];
-  readonly onOpen: (userId: string) => void;
+  readonly linkTo: (userId: string) => PageLink;
 }
 
 /** The one thing worth a chip on a narrow row: an account nobody can use, or a code still to set up. */
@@ -33,9 +33,9 @@ function RowChip({ user }: { readonly user: StaffUserView }) {
  * The team on a phone (Admin-People): each person with their initials, what they do and when they were
  * last here, and a chip only when something about the account needs a look. A row opens their page.
  *
- *   <StaffUsersList users={people} onOpen={openPerson} />
+ *   <StaffUsersList users={people} linkTo={linkTo} />
  */
-export function StaffUsersList({ users, onOpen }: StaffUsersListProps) {
+export function StaffUsersList({ users, linkTo }: StaffUsersListProps) {
   const now = new Date();
   return (
     <TableCard testID="staff-users-list">
@@ -48,7 +48,7 @@ export function StaffUsersList({ users, onOpen }: StaffUsersListProps) {
           subtitle={roleSummary(user)}
           meta={`Last here: ${lastHereLabel(user.lastLoginAt, now)}`}
           trailing={<RowChip user={user} />}
-          onPress={() => onOpen(user.id)}
+          {...linkTo(user.id)}
           accessibilityLabel={`${user.name}: ${staffUserSummary(user)}`}
           className={index === 0 ? "border-t-0 px-2" : "px-2"}
           testID={`staff-user-row-${user.id}`}

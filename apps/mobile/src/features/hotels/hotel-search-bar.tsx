@@ -1,9 +1,9 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 
 import { useHotels } from "@ampm/api-client";
 import { Button, Card, ChoiceRow, Input, Select, useDebouncedValue } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { fromMinimum, toMinimum } from "./hotel-filter-fields";
@@ -52,14 +52,14 @@ function PlaceField({ draft, facts, onDraft }: DraftFieldProps) {
 
 /** The wedding's dates, which are the wedding's to change: this opens its details. */
 function DatesField({ dates }: { readonly dates: string }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <ChoiceRow
       look="bar"
       icon="calendar"
       label="Dates"
       value={dates}
-      onPress={() => router.push("/portal/wedding/details")}
+      {...link("/portal/wedding/details")}
       accessibilityHint="Opens your wedding’s details"
       testID="hotel-search-dates"
     />

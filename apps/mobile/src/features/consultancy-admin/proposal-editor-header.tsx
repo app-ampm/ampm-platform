@@ -6,7 +6,7 @@ import type { ProposalEditorProps } from "./proposal-editor";
 import { ProposalMainAction, type ProposalMainActionProps } from "./proposal-main-action";
 
 export interface ProposalEditorHeaderProps
-  extends ProposalMainActionProps, Pick<ProposalEditorProps, "onPreview"> {
+  extends ProposalMainActionProps, Pick<ProposalEditorProps, "preview"> {
   readonly onBack: () => void;
 }
 
@@ -18,7 +18,7 @@ function subtitleOf({ enquiry, proposal }: ProposalMainActionProps): string {
 }
 
 /** Who the proposal is for and the stay it is about, with the client's own view and, at a desk, the save. */
-export function ProposalEditorHeader({ onBack, onPreview, ...action }: ProposalEditorHeaderProps) {
+export function ProposalEditorHeader({ onBack, preview, ...action }: ProposalEditorHeaderProps) {
   const isWide = useLayoutAt("md");
   const { callName } = action;
   return (
@@ -29,7 +29,7 @@ export function ProposalEditorHeader({ onBack, onPreview, ...action }: ProposalE
       backLabel="Back to the enquiry"
       actions={
         <>
-          <Button variant="secondary" size={isWide ? "lg" : "sm"} icon="eye" onPress={onPreview}>
+          <Button variant="secondary" size={isWide ? "lg" : "sm"} icon="eye" {...preview}>
             {`See what ${callName} sees`}
           </Button>
           {isWide ? <ProposalMainAction {...action} /> : null}

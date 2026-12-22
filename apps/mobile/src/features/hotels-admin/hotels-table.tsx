@@ -10,6 +10,7 @@ import {
   Text,
   useLayoutAt,
   type DataTableColumn,
+  type PageLink,
 } from "@ampm/ui";
 
 import { HotelNameCell, HotelThumb } from "./hotel-name-cell";
@@ -134,11 +135,11 @@ const TABLET_COLUMNS: DataTableColumn<HotelRow>[] = COLUMNS.filter(
 
 export interface HotelsTableProps {
   readonly rows: readonly HotelRow[];
-  readonly onOpen: (hotel: HotelStaffView) => void;
+  readonly linkTo: (hotel: HotelStaffView) => PageLink;
 }
 
 /** The hotels on a phone: the picture, the name, where it is with its rooms, and the status. */
-function HotelRows({ rows, onOpen }: HotelsTableProps) {
+function HotelRows({ rows, linkTo }: HotelsTableProps) {
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-2" testID="hotels-table">
       {rows.map(({ hotel, place }, index) => (
@@ -154,7 +155,7 @@ function HotelRows({ rows, onOpen }: HotelsTableProps) {
               : "Never checked"
           }
           trailing={hotel.status === "active" ? undefined : <StatusCell hotel={hotel} />}
-          onPress={() => onOpen(hotel)}
+          {...linkTo(hotel)}
           accessibilityLabel={hotelRowSummary(hotel)}
           className={index === 0 ? "border-t-0" : undefined}
           testID={`hotel-row-${hotel.id}`}
@@ -169,19 +170,19 @@ function HotelRows({ rows, onOpen }: HotelsTableProps) {
  * place, its rooms, when it was last checked, whether the website shows it and its status. A row opens the
  * hotel's page.
  *
- *   <HotelsTable rows={rows} onOpen={openHotel} />
+ *   <HotelsTable rows={rows} linkTo={linkTo} />
  */
-export function HotelsTable({ rows, onOpen }: HotelsTableProps) {
+export function HotelsTable({ rows, linkTo }: HotelsTableProps) {
   const isTable = useLayoutAt("md");
   const isDesktop = useLayoutAt("lg");
-  if (!isTable) return <HotelRows rows={rows} onOpen={onOpen} />;
+  if (!isTable) return <HotelRows rows={rows} linkTo={linkTo} />;
   return (
     <TableCard testID="hotels-table">
       <DataTable
         columns={isDesktop ? COLUMNS : TABLET_COLUMNS}
         rows={rows}
         keyExtractor={({ hotel }) => hotel.id}
-        onRowPress={({ hotel }) => onOpen(hotel)}
+        rowLink={({ hotel }) => linkTo(hotel)}
         rowAccessibilityLabel={({ hotel }) => hotelRowSummary(hotel)}
       />
     </TableCard>

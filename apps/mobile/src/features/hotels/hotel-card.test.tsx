@@ -80,9 +80,11 @@ describe("HotelCardBody: a hotel's picture and words (B11)", () => {
 describe("HotelCard", () => {
   it("is one button that opens the hotel and speaks what it shows (WCAG 1.3.1)", async () => {
     const onPress = jest.fn();
-    await renderWithProviders(<HotelCard hotel={hotelFixture()} guests={300} onPress={onPress} />);
+    await renderWithProviders(
+      <HotelCard hotel={hotelFixture()} guests={300} href="/hotels/1" onPress={onPress} />,
+    );
     await fireEvent.press(
-      screen.getByRole("button", {
+      screen.getByRole("link", {
         name: "The Lake Pavilion in Udaipur, Rajasthan. ₹18,000 to ₹24,000 a night. Checked 2 Nov. Holds 900",
       }),
     );
@@ -91,9 +93,9 @@ describe("HotelCard", () => {
 
   it("speaks 'on request' in the price's place", async () => {
     const hotel = hotelFixture({ summary: ON_REQUEST });
-    await renderWithProviders(<HotelCard hotel={hotel} onPress={() => {}} />);
+    await renderWithProviders(<HotelCard hotel={hotel} href="/hotels/1" onPress={() => {}} />);
     expect(
-      screen.getByRole("button", {
+      screen.getByRole("link", {
         name: "The Lake Pavilion in Udaipur, Rajasthan. Rates on request",
       }),
     ).toBeOnTheScreen();
@@ -101,9 +103,14 @@ describe("HotelCard", () => {
 
   it("keeps the heart beside the button, never inside it, so each is reached on its own", async () => {
     await renderWithProviders(
-      <HotelCard hotel={hotelFixture()} onPress={() => {}} action={<Text>Heart</Text>} />,
+      <HotelCard
+        hotel={hotelFixture()}
+        href="/hotels/1"
+        onPress={() => {}}
+        action={<Text>Heart</Text>}
+      />,
     );
-    const card = screen.getByRole("button", { name: /The Lake Pavilion/ });
+    const card = screen.getByRole("link", { name: /The Lake Pavilion/ });
     expect(within(card).queryByText("Heart")).toBeNull();
     expect(screen.getByText("Heart")).toBeOnTheScreen();
   });

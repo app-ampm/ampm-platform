@@ -1,9 +1,11 @@
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import { View } from "react-native";
 
 import { useHotelProposals } from "@ampm/api-client";
 import { clientAmount } from "@ampm/core";
 import { Button, Card, Text, formatMoney } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { useEnquiryHotel } from "../consultancy/use-enquiry-hotel";
 import { isAnswerDue, type NextStep } from "./next-step";
@@ -26,7 +28,7 @@ function StepCard({
   href,
   className,
 }: StepWords & { readonly className?: string | undefined }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Card tone="gold" padding="lg" className={className} testID="next-step">
       <View className="flex-1 gap-2.5">
@@ -40,7 +42,7 @@ function StepCard({
           {body}
         </Text>
       </View>
-      <Button fullWidth onPress={() => router.push(href)} className="mt-5" testID="next-step-go">
+      <Button fullWidth {...link(href)} className="mt-5" testID="next-step-go">
         {button}
       </Button>
     </Card>

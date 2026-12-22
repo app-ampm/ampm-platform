@@ -1,11 +1,10 @@
-import { useRouter } from "expo-router";
-
 import { useStaffAccess } from "@ampm/api-client";
 import { formatDay, type ConversationContextView, type ConversationView } from "@ampm/core";
 import { Button, Stack } from "@ampm/ui";
 
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { subscriptionStatusLabel } from "@/features/accounts/accounts.format";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { ConsoleOwner } from "./console-owner";
 
@@ -42,7 +41,7 @@ export function ClientFacts({
   readonly conversation: ConversationView;
   readonly context: ConversationContextView;
 }) {
-  const router = useRouter();
+  const link = usePageLink();
   const canOpen = useStaffAccess().holds(ACCOUNT_KEY);
   return (
     <Stack gap={3}>
@@ -53,7 +52,7 @@ export function ClientFacts({
           variant="ink"
           size="sm"
           fullWidth
-          onPress={() => router.push(`/leads/accounts/${context.account.id}`)}
+          {...link(`/leads/accounts/${context.account.id}`)}
           testID="console-open-account"
         >
           Open their account

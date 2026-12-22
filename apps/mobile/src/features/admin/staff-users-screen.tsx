@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useStaffAccess, useStaffUsers } from "@ampm/api-client";
@@ -13,11 +12,13 @@ import {
   Stack,
   Text,
   useLayoutAt,
+  type PageLink,
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { peopleMatching, peopleTitle } from "./admin.format";
 import { InviteStaffSheet } from "./invite-staff-sheet";
@@ -60,11 +61,11 @@ interface LoadedProps {
   readonly words: string;
   /** Whether the reader may change people: who has not signed in yet, and what to do when one leaves. */
   readonly canChange: boolean;
-  readonly onOpen: (userId: string) => void;
+  readonly linkTo: (userId: string) => PageLink;
 }
 
 /** The team as a table, or as rows on a phone, narrowed to the search. */
-function StaffUsersLoaded({ page, words, canChange, onOpen }: LoadedProps) {
+function StaffUsersLoaded({ page, words, canChange, linkTo }: LoadedProps) {
   const isTable = useLayoutAt("md");
   const Directory = isTable ? StaffUsersTable : StaffUsersList;
   const found = peopleMatching(page.items, words);
@@ -79,7 +80,7 @@ function StaffUsersLoaded({ page, words, canChange, onOpen }: LoadedProps) {
   return (
     <Stack gap={4.5}>
       {found.length > 0 ? (
-        <Directory users={found} onOpen={onOpen} />
+        <Directory users={found} linkTo={linkTo} />
       ) : (
         <EmptyState title="Nobody by that name" description="Try part of their name or email." />
       )}
@@ -147,13 +148,13 @@ function HeaderActions({ onSearch, onInvite }: HeaderActionsProps) {
  *   <StaffUsersScreen tabBar={<AppTabBar />} />
  */
 export function StaffUsersScreen({ tabBar }: StaffUsersScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const users = useStaffUsers();
   const [words, setWords] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const access = useStaffAccess();
-  const openUser = (userId: string): void =>
-    router.push({ pathname: "/admin/users/[userId]", params: { userId } });
+  const linkTo = (userId: string): PageLink =>
+    link({ pathname: "/admin/users/[userId]", params: { userId } });
   const header = (
     <SettingsHeader
       title={peopleTitle(users.data)}
@@ -173,7 +174,7 @@ export function StaffUsersScreen({ tabBar }: StaffUsersScreenProps) {
         users={users}
         words={words}
         canChange={access.can("admin.staff_users.update")}
-        onOpen={openUser}
+        linkTo={linkTo}
       />
       <InviteStaffSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
     </Screen>

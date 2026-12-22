@@ -1,12 +1,21 @@
-import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 
 import { useDestinations } from "@ampm/api-client";
 import type { DestinationBrowseItem } from "@ampm/core";
-import { EmptyState, Grid, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
+import {
+  EmptyState,
+  Grid,
+  QueryErrorState,
+  Screen,
+  ScreenHeader,
+  Skeleton,
+  Stack,
+  type PageLink,
+} from "@ampm/ui";
 
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { DestinationRegions } from "./destination-regions";
 import { DestinationTile } from "./destination-tile";
@@ -27,7 +36,7 @@ const TILE_COLUMNS = { base: 1, md: 2, lg: 3, xl: 4 } as const;
  * picture and its number of hotels, by region once there are two.
  */
 export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const places = useDestinations().data?.items.length;
   return (
     <Screen
@@ -45,8 +54,8 @@ export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps
       }
     >
       <DestinationList
-        onOpen={(item) =>
-          router.push({
+        linkTo={(item) =>
+          link({
             pathname: "/hotels/destinations/[id]",
             params: { id: item.id, name: item.name },
           })
@@ -56,7 +65,7 @@ export function HotelDestinationsScreen({ tabBar }: HotelDestinationsScreenProps
   );
 }
 
-function DestinationList({ onOpen }: { readonly onOpen: (item: DestinationBrowseItem) => void }) {
+function DestinationList({ linkTo }: Pick<DestinationCardsProps, "linkTo">) {
   const destinations = useDestinations();
   const goToSignIn = useGoToSignIn();
   const planNeeded = usePlanNeeded();
@@ -80,16 +89,16 @@ function DestinationList({ onOpen }: { readonly onOpen: (item: DestinationBrowse
         announce
       />
     );
-  return <DestinationCards items={items} onOpen={onOpen} />;
+  return <DestinationCards items={items} linkTo={linkTo} />;
 }
 
 interface DestinationCardsProps {
   readonly items: readonly DestinationBrowseItem[];
-  readonly onOpen: (item: DestinationBrowseItem) => void;
+  readonly linkTo: (item: DestinationBrowseItem) => PageLink;
 }
 
 /** The places as cards, narrowed to a region where the client picks one. */
-function DestinationCards({ items, onOpen }: DestinationCardsProps) {
+function DestinationCards({ items, linkTo }: DestinationCardsProps) {
   const [region, setRegion] = useState<string | null>(null);
   const shown = region === null ? items : items.filter((item) => placeRegion(item) === region);
   return (
@@ -102,7 +111,7 @@ function DestinationCards({ items, onOpen }: DestinationCardsProps) {
       />
       <Grid columns={TILE_COLUMNS} testID="destination-tiles">
         {shown.map((item) => (
-          <DestinationTile key={item.id} item={item} onPress={() => onOpen(item)} />
+          <DestinationTile key={item.id} item={item} {...linkTo(item)} />
         ))}
       </Grid>
     </Stack>

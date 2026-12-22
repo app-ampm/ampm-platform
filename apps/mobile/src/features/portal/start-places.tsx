@@ -1,8 +1,19 @@
-import { useRouter } from "expo-router";
 import { Pressable } from "react-native";
 
 import { useDestinations, usePortalPlan } from "@ampm/api-client";
-import { Grid, Link, Row, Stack, Text, cn, focusRingStyles, useLayoutAt } from "@ampm/ui";
+import {
+  Grid,
+  Link,
+  Row,
+  Stack,
+  Text,
+  cn,
+  focusRingStyles,
+  useLayoutAt,
+  pagePress,
+} from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { PlaceCard } from "../hotels/place-card";
 import { daysLeftLabel, untilLabel } from "./plan-status.format";
@@ -12,15 +23,14 @@ const SHOWN = { desk: 5, phone: 4 } as const;
 
 /** "29 days left, until 5 Dec", opening the plan page: a phone says it over its bar instead. */
 function PlanLeft() {
-  const router = useRouter();
+  const link = usePageLink();
   const term = usePortalPlan().data?.current;
   const now = new Date();
   const left = term ? daysLeftLabel(term, now) : null;
   return (
     <Pressable
-      accessibilityRole="link"
       accessibilityHint="Opens your plan and payments"
-      onPress={() => router.push("/portal/plan")}
+      {...pagePress(link("/portal/plan"))}
       className={cn("min-h-touch justify-center rounded active:opacity-80", focusRingStyles)}
       testID="manage-plan-link"
     >
@@ -33,7 +43,7 @@ function PlanLeft() {
 
 /** "Or start with a place": the places AMPM has hotels in, each opening its own page (CP-02). */
 export function StartPlaces() {
-  const router = useRouter();
+  const link = usePageLink();
   const isDesk = useLayoutAt("md");
   const places = useDestinations().data?.items ?? [];
   if (places.length === 0) return isDesk ? <PlanLeft /> : null;
@@ -50,12 +60,10 @@ export function StartPlaces() {
           <PlaceCard
             key={item.id}
             item={item}
-            onPress={() =>
-              router.push({
-                pathname: "/hotels/destinations/[id]",
-                params: { id: item.id, name: item.name },
-              })
-            }
+            {...link({
+              pathname: "/hotels/destinations/[id]",
+              params: { id: item.id, name: item.name },
+            })}
           />
         ))}
       </Grid>

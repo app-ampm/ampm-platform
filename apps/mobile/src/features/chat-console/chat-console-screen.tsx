@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
 
-import { EmptyState, Screen, useLayoutAt } from "@ampm/ui";
+import { EmptyState, Screen, useLayoutAt, type PageLink } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { ConsoleFrame } from "./console-frame";
 import { ConsoleHeader } from "./console-header";
@@ -37,15 +39,20 @@ export function ChatConsoleScreen({
 }) {
   const isSplit = useLayoutAt("lg");
   const router = useRouter();
+  const link = usePageLink();
+  const linkInPlace = (id: string): PageLink => {
+    const href = consoleHref(view, id);
+    return { href, onPress: () => router.replace(href) };
+  };
   if (isSplit)
     return (
-      <ConsoleFrame view={view} onOpen={(id) => router.replace(consoleHref(view, id))}>
+      <ConsoleFrame view={view} linkTo={linkInPlace}>
         <NothingOpen />
       </ConsoleFrame>
     );
   return (
     <Screen width="wide" tabBar={tabBar} header={<ConsoleHeader view={view} />}>
-      <ConsoleQueue view={view} onOpen={(id) => router.push(consoleHref(view, id))} />
+      <ConsoleQueue view={view} linkTo={(id) => link(consoleHref(view, id))} />
     </Screen>
   );
 }

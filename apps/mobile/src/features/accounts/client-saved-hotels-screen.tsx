@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useClientSavedHotels, type CursorListResult } from "@ampm/api-client";
 import type { SavedHotelStaffView } from "@ampm/core";
@@ -12,16 +11,18 @@ import {
   ScreenHeader,
   Skeleton,
   Stack,
+  type PageLink,
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { ClientSavedHotelsTable } from "./client-saved-hotels-table";
 
 interface BodyProps {
   readonly saved: CursorListResult<SavedHotelStaffView>;
-  readonly onOpenClient: (accountId: string) => void;
+  readonly linkTo: (accountId: string) => PageLink;
 }
 
 function SavedLoading() {
@@ -36,7 +37,7 @@ function SavedLoading() {
   );
 }
 
-function SavedBody({ saved, onOpenClient }: BodyProps) {
+function SavedBody({ saved, linkTo }: BodyProps) {
   const goToSignIn = useGoToSignIn();
   if (saved.isPending) return <SavedLoading />;
   if (saved.isError) {
@@ -62,7 +63,7 @@ function SavedBody({ saved, onOpenClient }: BodyProps) {
   }
   return (
     <Stack gap={4.5}>
-      <ClientSavedHotelsTable items={saved.items} onOpenClient={onOpenClient} />
+      <ClientSavedHotelsTable items={saved.items} linkTo={linkTo} />
       <LoadMore
         hasMore={saved.hasMore}
         loading={saved.isLoadingMore}
@@ -87,11 +88,11 @@ export interface ClientSavedHotelsScreenProps {
  *   <ClientSavedHotelsScreen tabBar={<AppTabBar />} />
  */
 export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const back = useBackTo("/leads/accounts");
   const saved = useClientSavedHotels();
-  const openClient = (accountId: string): void =>
-    router.push({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
+  const linkTo = (accountId: string): PageLink =>
+    link({ pathname: "/leads/accounts/[accountId]", params: { accountId } });
   return (
     <Screen
       width="wide"
@@ -104,7 +105,7 @@ export function ClientSavedHotelsScreen({ tabBar }: ClientSavedHotelsScreenProps
         />
       }
     >
-      <SavedBody saved={saved} onOpenClient={openClient} />
+      <SavedBody saved={saved} linkTo={linkTo} />
     </Screen>
   );
 }

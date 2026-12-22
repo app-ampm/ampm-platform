@@ -1,10 +1,9 @@
-import { useRouter } from "expo-router";
-
 import type { ClientAccountStatus } from "@ampm/core";
 import { Button, FilterChip, Row, ScreenHeader, Stack } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { accountStatusLabel } from "./accounts.format";
@@ -22,12 +21,12 @@ export interface AccountsHeaderProps {
 
 /** The way to every client's saved hotels, for a role that may read them. */
 function SavedHotelsButton() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="night"
       icon="heart"
-      onPress={() => router.push("/leads/saved-hotels")}
+      {...link("/leads/saved-hotels")}
       testID="accounts-saved-hotels-link"
     >
       Saved hotels

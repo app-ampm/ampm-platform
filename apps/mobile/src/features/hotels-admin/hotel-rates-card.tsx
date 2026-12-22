@@ -53,6 +53,7 @@ function RatesChecked({ verifications }: { readonly verifications: readonly Veri
  */
 export function HotelRatesCard({ hotelId }: { readonly hotelId: string }) {
   const router = useRouter();
+  const rates = { pathname: "/hotels-admin/[hotelId]/rates", params: { hotelId } } as const;
   const verifications = useHotelVerifications(hotelId);
   if (verifications.isError) {
     return (
@@ -73,9 +74,8 @@ export function HotelRatesCard({ hotelId }: { readonly hotelId: string }) {
       <Button
         variant="secondary"
         size="sm"
-        onPress={() =>
-          router.replace({ pathname: "/hotels-admin/[hotelId]/rates", params: { hotelId } })
-        }
+        href={rates}
+        onPress={() => router.replace(rates)}
         className="self-start"
         testID="hotel-open-rates"
       >

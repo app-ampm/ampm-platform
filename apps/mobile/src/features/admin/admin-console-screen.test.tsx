@@ -62,7 +62,7 @@ describe("AdminConsoleScreen arrangement", () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     expect(screen.getByTestId("admin-sections")).toBeOnTheScreen();
     expect(screen.queryByTestId("admin-sections-grid")).toBeNull();
-    expect(within(screen.getByTestId("admin-sections")).getAllByRole("button")).toHaveLength(12);
+    expect(within(screen.getByTestId("admin-sections")).getAllByRole("link")).toHaveLength(12);
     await fireEvent.press(screen.getByTestId("admin-section-users"));
     expect(mockPush).toHaveBeenCalledWith("/admin/users");
   });
@@ -72,7 +72,7 @@ describe("AdminConsoleScreen arrangement", () => {
     await renderWithApi(<AdminConsoleScreen />, routedFetch({}));
     const grid = screen.getByTestId("admin-sections-grid");
     expect(screen.queryByTestId("admin-sections")).toBeNull();
-    expect(within(grid).getAllByRole("button")).toHaveLength(12);
+    expect(within(grid).getAllByRole("link")).toHaveLength(12);
     // Six rows of two.
     expect(grid.children).toHaveLength(6);
     const roles = screen.getByLabelText("Roles: what each role can open");

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
 import {
@@ -12,9 +12,11 @@ import {
   Text,
   uiCopy,
   useLayoutAt,
+  type PageLink,
 } from "@ampm/ui";
 
 import { hasAdminConsole } from "@/navigation/staff-areas";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { ADMIN_SECTIONS, type AdminSection } from "./admin-sections";
 
@@ -24,7 +26,7 @@ export interface AdminConsoleScreenProps {
 }
 
 interface SectionsProps {
-  readonly onOpen: (href: Href) => void;
+  readonly linkTo: (href: Href) => PageLink;
 }
 
 /** What a page reads as for a screen reader: its name, then its one line. */
@@ -33,7 +35,7 @@ function sectionLabel(section: AdminSection): string {
 }
 
 /** A phone's settings: the pages as rows on one night card, as More draws its links. */
-function SectionList({ onOpen }: SectionsProps) {
+function SectionList({ linkTo }: SectionsProps) {
   return (
     <Card padding="none" className="px-4 py-1" testID="admin-sections">
       {ADMIN_SECTIONS.map((section, index) => (
@@ -43,7 +45,7 @@ function SectionList({ onOpen }: SectionsProps) {
           title={section.label}
           subtitle={section.subtitle}
           showChevron
-          onPress={() => onOpen(section.href)}
+          {...linkTo(section.href)}
           accessibilityLabel={sectionLabel(section)}
           className={index === 0 ? "border-t-0" : undefined}
           testID={`admin-section-${section.key}`}
@@ -54,7 +56,7 @@ function SectionList({ onOpen }: SectionsProps) {
 }
 
 /** From 768: each page on its own night card, two across and three from 1024. */
-function SectionGrid({ onOpen }: SectionsProps) {
+function SectionGrid({ linkTo }: SectionsProps) {
   return (
     <Grid columns={{ md: 2, lg: 3 }} testID="admin-sections-grid">
       {ADMIN_SECTIONS.map((section) => (
@@ -62,7 +64,7 @@ function SectionGrid({ onOpen }: SectionsProps) {
           key={section.key}
           padding="lg"
           className="flex-1 gap-1"
-          onPress={() => onOpen(section.href)}
+          {...linkTo(section.href)}
           accessibilityLabel={sectionLabel(section)}
           testID={`admin-section-${section.key}`}
         >
@@ -87,11 +89,10 @@ function SectionGrid({ onOpen }: SectionsProps) {
  *   <AdminConsoleScreen tabBar={<AppTabBar />} />
  */
 export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
-  const router = useRouter();
+  const linkTo = usePageLink();
   const isTablet = useLayoutAt("md");
   const me = useMe().data;
   const isClosed = me !== undefined && !hasAdminConsole(me);
-  const open = (href: Href): void => router.push(href);
   return (
     <Screen
       width="wide"
@@ -101,9 +102,9 @@ export function AdminConsoleScreen({ tabBar }: AdminConsoleScreenProps) {
       {isClosed ? (
         <EmptyState icon="lock" {...uiCopy.queryError.notOpen} testID="admin-closed" />
       ) : isTablet ? (
-        <SectionGrid onOpen={open} />
+        <SectionGrid linkTo={linkTo} />
       ) : (
-        <SectionList onOpen={open} />
+        <SectionList linkTo={linkTo} />
       )}
     </Screen>
   );

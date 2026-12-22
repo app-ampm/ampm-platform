@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 
 import { cn } from "../../lib/cn";
-import type { PageLink, PressTarget } from "../link/page-press";
+import type { PressTarget } from "../link/page-press";
 import { useLayoutAt, type LayoutAt } from "../layout/use-layout-at";
 import { Text } from "../text";
 import { DataTableRowFrame } from "./data-table-row-frame";
@@ -29,8 +29,11 @@ export interface DataTableProps<Row> {
   readonly rows: readonly Row[];
   readonly keyExtractor: (row: Row) => string;
   readonly onRowPress?: ((row: Row) => void) | undefined;
-  /** The page a row opens, in place of `onRowPress`: each row is then a link, a real one in a browser. */
-  readonly rowLink?: ((row: Row) => PageLink) | undefined;
+  /**
+   * The page a row opens, in place of `onRowPress`: each row is then a link, a real one in a browser. A
+   * row that opens a pop-up instead gives its `onPress` alone.
+   */
+  readonly rowLink?: ((row: Row) => PressTarget) | undefined;
   readonly rowAccessibilityLabel?: ((row: Row) => string) | undefined;
   /** The open row's key, when a detail beside the table shows it (T12's role in the side column). */
   readonly selectedKey?: string | undefined;

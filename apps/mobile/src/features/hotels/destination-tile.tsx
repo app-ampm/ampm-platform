@@ -1,30 +1,29 @@
 import { View } from "react-native";
 
 import type { DestinationBrowseItem } from "@ampm/core";
-import { Card, PhotoPlaceholder, Row, Text, sceneFor } from "@ampm/ui";
+import { Card, PhotoPlaceholder, Row, Text, sceneFor, type PageLink } from "@ampm/ui";
 
 import { hotelCountLabel } from "./hotels.format";
 import { placeRegion } from "./places.format";
 
-export interface DestinationTileProps {
+export interface DestinationTileProps extends PageLink {
   readonly item: DestinationBrowseItem;
-  readonly onPress: () => void;
 }
 
 /**
  * A place on the places page (Portal-Places): its picture on a paper card, its name, how many hotels it
  * has and where it is. The whole card opens the place. The home draws a smaller night card (`PlaceCard`).
  *
- *   <DestinationTile item={udaipur} onPress={() => open(udaipur)} />
+ *   <DestinationTile item={udaipur} {...linkTo(udaipur)} />
  */
-export function DestinationTile({ item, onPress }: DestinationTileProps) {
+export function DestinationTile({ item, ...link }: DestinationTileProps) {
   const hotels = hotelCountLabel(item.hotelCount, false);
   const region = placeRegion(item);
   return (
     <Card
       tone="paper"
       padding="none"
-      onPress={onPress}
+      {...link}
       accessibilityLabel={[item.name, hotels, region].filter(Boolean).join(", ")}
       className="grow rounded-3xl"
     >

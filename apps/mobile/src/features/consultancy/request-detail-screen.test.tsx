@@ -102,7 +102,7 @@ describe("RequestDetailScreen", () => {
   it("accepts on a page of its own: one press here decides nothing (D-250)", async () => {
     const calls: FakeCall[] = [];
     await renderDetail(enquiryApi({}, calls));
-    await fireEvent.press(await screen.findByRole("button", { name: "Accept proposal" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Accept proposal" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]/accept",
       params: { id: PROPOSAL_ID },
@@ -145,7 +145,7 @@ describe("RequestDetailScreen", () => {
     expect(await screen.findByText("Your answer didn’t reach us. Try again.")).toBeOnTheScreen();
     expect(screen.getByTestId("proposal-changes-note").props.value).toBe("Ten rooms fewer");
     await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByRole("button", { name: "Accept proposal" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Accept proposal" })).toBeEnabled();
   });
 
   it("leads to the comments once the client has asked for changes, on the version's own page", async () => {
@@ -154,8 +154,8 @@ describe("RequestDetailScreen", () => {
       enquiryApi({ [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([asked])) }),
     );
     expect(await screen.findByTestId("proposal-answered")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Accept proposal" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Open the comments" }));
+    expect(screen.queryByRole("link", { name: "Accept proposal" })).toBeNull();
+    await fireEvent.press(screen.getByRole("link", { name: "Open the comments" }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: "/portal/proposals/[id]",
       params: { id: PROPOSAL_ID },

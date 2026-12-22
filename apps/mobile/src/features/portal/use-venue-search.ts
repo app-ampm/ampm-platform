@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
 
 import { useHotels } from "@ampm/api-client";
 import type { DestinationBrowseItem, WeddingDetailsView } from "@ampm/core";
 import type { SelectOption } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { hotelCountLabel } from "../hotels/hotels.format";
 import { ANY, guestOptions, showHotelsLabel } from "../hotels/search.format";
@@ -55,7 +56,7 @@ function useFoundHotels(place: string, guests: string) {
  * changing them opens the wedding's own page; the place and the guests narrow the search.
  */
 export function useVenueSearch(canAsk: boolean) {
-  const router = useRouter();
+  const link = usePageLink();
   const choices = useVenueChoices(canAsk);
   const { place, guests, items, told } = choices;
   const found = useFoundHotels(place, guests);
@@ -79,8 +80,10 @@ export function useVenueSearch(canAsk: boolean) {
     ] satisfies readonly SelectOption<string>[],
     guestCounts: guestOptions(told),
     showLabel: showHotelsLabel(found),
-    openDates: () => router.push("/portal/wedding/details"),
-    show: () => router.push({ pathname: "/hotels", params }),
+    /** Where the wedding's days are filled in. */
+    datesPage: link("/portal/wedding/details"),
+    /** What the search finds, on the hotels page. */
+    results: link({ pathname: "/hotels", params }),
   };
 }
 

@@ -1,7 +1,17 @@
 import { Pressable, View } from "react-native";
 
 import type { LeadView } from "@ampm/core";
-import { ArchImage, Card, cn, focusRingStyles, Row, sceneFor, Text } from "@ampm/ui";
+import {
+  ArchImage,
+  Card,
+  cn,
+  focusRingStyles,
+  Row,
+  sceneFor,
+  Text,
+  type PageLink,
+  pagePress,
+} from "@ampm/ui";
 
 import { ContactButtons } from "@/components/contact-buttons";
 
@@ -16,7 +26,8 @@ export interface LeadPhoneCardProps {
   readonly isFirst: boolean;
   /** Call and WhatsApp under the lead; off for the next stage's, which only show who comes after. */
   readonly hasButtons?: boolean | undefined;
-  readonly onOpen: () => void;
+  /** The lead's page, which its words open. */
+  readonly link: PageLink;
 }
 
 /** The place in its arch, then who, their plans and what is next. */
@@ -46,21 +57,14 @@ function Summary({ lead, now, isFirst }: Pick<LeadPhoneCardProps, "lead" | "now"
  * One lead on a phone (Team-Leads): the place in an arch, the name, where, when and how many, what is
  * next, and the buttons to reach them. The words open the lead.
  *
- *   <LeadPhoneCard lead={lead} now={Date.now()} isFirst onOpen={() => openLead(lead.id)} />
+ *   <LeadPhoneCard lead={lead} now={Date.now()} isFirst link={linkTo(lead.id)} />
  */
-export function LeadPhoneCard({
-  lead,
-  now,
-  isFirst,
-  hasButtons = true,
-  onOpen,
-}: LeadPhoneCardProps) {
+export function LeadPhoneCard({ lead, now, isFirst, hasButtons = true, link }: LeadPhoneCardProps) {
   return (
     <Card tone={isFirst ? "paper" : "night"} padding="none" className="gap-3 p-3.5">
       <Pressable
-        accessibilityRole="button"
         accessibilityLabel={leadCardLabel(lead, now)}
-        onPress={onOpen}
+        {...pagePress(link)}
         className={cn("flex-row items-center gap-3 rounded active:opacity-80", focusRingStyles)}
         testID={`lead-row-${lead.id}`}
       >

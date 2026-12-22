@@ -1,10 +1,10 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { useBookingMilestones, useProposalDocumentLink } from "@ampm/api-client";
 import type { HotelProposalClientView } from "@ampm/core";
 import { Button, Card, Row, StatusChip, Text } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { OpenLinkButton } from "../hotels-admin/open-link-button";
@@ -69,7 +69,7 @@ function ProposalDocument({ proposal }: PaperProps) {
 
 /** What the client answered, once they have; and for changes, the way to the comments that say which. */
 function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
-  const router = useRouter();
+  const link = usePageLink();
   const line = answerLine(proposal, new Date());
   if (!line) return null;
   return (
@@ -79,9 +79,7 @@ function Answered({ proposal, isOnItsPage }: ProposalPaperProps) {
         <Button
           variant="ink"
           size="sm"
-          onPress={() =>
-            router.push({ pathname: "/portal/proposals/[id]", params: { id: proposal.id } })
-          }
+          {...link({ pathname: "/portal/proposals/[id]", params: { id: proposal.id } })}
           testID="proposal-say-changes"
         >
           Open the comments
@@ -98,14 +96,12 @@ export interface ProposalPaperProps extends PaperProps {
 
 /** The way to the version's own page, for its comments (CP-10). */
 function CommentsLink({ proposal }: PaperProps) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="link"
       size="sm"
-      onPress={() =>
-        router.push({ pathname: "/portal/proposals/[id]", params: { id: proposal.id } })
-      }
+      {...link({ pathname: "/portal/proposals/[id]", params: { id: proposal.id } })}
       testID={`open-proposal-${proposal.id}`}
     >
       Comments on this version

@@ -74,13 +74,13 @@ describe("SavedHotelsScreen (CP-06)", () => {
     );
     expect(await screen.findByText("Save hotels once you have a plan")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: uiCopy.retry })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "See plans" }));
+    await fireEvent.press(screen.getByRole("link", { name: "See plans" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/portal");
   });
 
   it("lists each saved hotel as the search's card, which opens it", async () => {
     await show(savedApi([ENTRY]).fetch);
-    const card = await screen.findByRole("button", { name: CARD_NAME });
+    const card = await screen.findByRole("link", { name: CARD_NAME });
     expect(screen.getByText("1 hotel")).toBeOnTheScreen();
     expect(screen.getByText("Saved 2 Nov")).toBeOnTheScreen();
     // The hotel's button speaks for what is drawn inside it, which is hidden from a screen reader.
@@ -127,8 +127,8 @@ describe("SavedHotelsScreen (CP-06)", () => {
     await show(api.fetch);
     expect(await screen.findByText("1+ hotels")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("saved-load-more"));
-    expect(await screen.findByRole("button", { name: /^Amber Haveli in/ })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: CARD_NAME })).toBeOnTheScreen();
+    expect(await screen.findByRole("link", { name: /^Amber Haveli in/ })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: CARD_NAME })).toBeOnTheScreen();
   });
 
   it("goes back to where the client came from", async () => {
@@ -176,7 +176,7 @@ describe("the client's own note (B15)", () => {
 describe("picking saved hotels to compare", () => {
   it("offers no compare with only one saved, or on a plan that no longer browses", async () => {
     await show(savedApi([ENTRY]).fetch);
-    await screen.findByRole("button", { name: CARD_NAME });
+    await screen.findByRole("link", { name: CARD_NAME });
     expect(screen.queryByRole("button", { name: "Compare" })).toBeNull();
     await screen.unmount();
     const queryClient = await show(savedApi([ENTRY, SECOND], { modules: ["saved_hotels"] }).fetch);
@@ -213,7 +213,7 @@ describe("SavedHotelsScreen in every other state", () => {
   it("explains how the list fills when it is empty, and opens the search", async () => {
     await show(savedApi([]).fetch);
     expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
-    await fireEvent.press(await screen.findByRole("button", { name: "Look at hotels" }));
+    await fireEvent.press(await screen.findByRole("link", { name: "Look at hotels" }));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/hotels");
   });
 
@@ -221,7 +221,7 @@ describe("SavedHotelsScreen in every other state", () => {
     const queryClient = await show(savedApi([], { modules: ["saved_hotels"] }).fetch);
     expect(await screen.findByText("No saved hotels yet")).toBeOnTheScreen();
     await waitFor(() => expect(queryClient.getQueryState(ME_QUERY_KEY)?.status).toBe("success"));
-    expect(screen.queryByRole("button", { name: "Look at hotels" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Look at hotels" })).toBeNull();
   });
 
   it("asks a signed-out client to sign in", async () => {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 
-import { Screen, useBreakpoint, useLayoutAt } from "@ampm/ui";
+import { Screen, useBreakpoint, useLayoutAt, type PageLink } from "@ampm/ui";
 
 import { useChatThread } from "@/features/chat/use-chat-thread";
 
@@ -46,8 +46,12 @@ function DeskChat({ conversationId }: Pick<ScreenProps, "conversationId">) {
 /** From 1024: the queue, the chat and the client side by side (Admin-Inbox). */
 function DeskConsole({ conversationId, view }: ScreenProps) {
   const router = useRouter();
+  const linkInPlace = (id: string): PageLink => ({
+    href: consoleHref(view, id),
+    onPress: () => router.setParams({ id }),
+  });
   return (
-    <ConsoleFrame view={view} openId={conversationId} onOpen={(id) => router.setParams({ id })}>
+    <ConsoleFrame view={view} openId={conversationId} linkTo={linkInPlace}>
       {/* Keyed by the conversation, so a draft never carries to the next. */}
       <DeskChat key={conversationId} conversationId={conversationId} />
     </ConsoleFrame>

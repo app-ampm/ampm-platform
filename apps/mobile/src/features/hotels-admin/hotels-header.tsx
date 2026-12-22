@@ -1,9 +1,8 @@
-import { useRouter } from "expo-router";
-
 import { useHotelInfoRequestsToReview, useStaffDestinations } from "@ampm/api-client";
-import { Button, Row, ScreenHeader, Stack } from "@ampm/ui";
+import { Button, Row, ScreenHeader, Stack, type PageLink } from "@ampm/ui";
 
 import { SearchField } from "@/components/search-field";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
@@ -11,7 +10,8 @@ import { hotelsSubtitle, hotelsTitle } from "./hotels-list.format";
 
 export interface HotelsHeaderProps {
   readonly onSearch: (words: string) => void;
-  readonly onCreate: () => void;
+  /** The page a hotel is added on. */
+  readonly create: PageLink;
   /** Opens the sheet with the rest: hotel forms, the demo set, the area's other pages. */
   readonly onMore: () => void;
 }
@@ -31,12 +31,12 @@ function MoreButton({ onPress }: { readonly onPress: () => void }) {
 }
 
 function ImportButton() {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Button
       variant="secondary"
       icon="upload"
-      onPress={() => router.push("/hotels-admin/import")}
+      {...link("/hotels-admin/import")}
       testID="hotel-import-link"
     >
       Import a spreadsheet
@@ -56,7 +56,7 @@ function NarrowHeader({ title, subtitle, ...props }: HeaderTextProps & HotelsHea
             variant="primary"
             icon="plus"
             accessibilityLabel="Add hotel"
-            onPress={props.onCreate}
+            {...props.create}
             testID="hotel-new"
           />
         }
@@ -83,7 +83,7 @@ interface HeaderTextProps {
  * The hotels page's header (Admin-Hotels): how many hotels there are and in how many places, the search,
  * Import a spreadsheet, the one gold Add hotel, and More for the rest (Import too, below a desktop).
  *
- *   <HotelsHeader onSearch={setWords} onCreate={openNew} onMore={openMore} />
+ *   <HotelsHeader onSearch={setWords} create={newHotel} onMore={openMore} />
  */
 export function HotelsHeader(props: HotelsHeaderProps) {
   const { isDesktop } = useWindowClass();
@@ -106,7 +106,7 @@ export function HotelsHeader(props: HotelsHeaderProps) {
             testID="hotels-search"
           />
           <ImportButton />
-          <Button icon="plus" onPress={props.onCreate} testID="hotel-new">
+          <Button icon="plus" {...props.create} testID="hotel-new">
             Add hotel
           </Button>
           <MoreButton onPress={props.onMore} />

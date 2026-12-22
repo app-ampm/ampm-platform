@@ -2,15 +2,14 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import type { HotelView } from "@ampm/core";
-import { Card } from "@ampm/ui";
+import { Card, type PageLink } from "@ampm/ui";
 
 import { HotelCardBody } from "./hotel-card-body";
 import { destinationLabel } from "./hotels.format";
 import { cardSpoken } from "./search.format";
 
-export interface HotelCardProps {
+export interface HotelCardProps extends PageLink {
   readonly hotel: HotelView;
-  readonly onPress: () => void;
   /** How many guests are coming, so the card says whether they fit; null when nobody has said. */
   readonly guests?: number | null | undefined;
   /** The heart over the picture. It stands beside the pressable card, never inside it. */
@@ -22,16 +21,16 @@ export interface HotelCardProps {
  * words from 768. The whole card opens the hotel; the heart over the picture saves it, and stands beside
  * the pressable card so a screen reader reaches it on its own (WCAG 1.3.1).
  *
- *   <HotelCard hotel={hotel} guests={300} onPress={open} action={<SaveHeartButton hotel={hotel} />} />
+ *   <HotelCard hotel={hotel} guests={300} {...linkTo(hotel.id)} action={<SaveHeartButton hotel={hotel} />} />
  */
-export function HotelCard({ hotel, onPress, guests = null, action }: HotelCardProps) {
+export function HotelCard({ hotel, guests = null, action, ...link }: HotelCardProps) {
   const spoken = cardSpoken(hotel.summary, guests, new Date());
   return (
     <View className="grow">
       <Card
         tone="paper"
         padding="none"
-        onPress={onPress}
+        {...link}
         accessibilityLabel={`${hotel.name} in ${destinationLabel(hotel.destination)}. ${spoken}`}
         className="grow md:flex-row md:gap-4 md:rounded-2xl md:p-3.5"
       >

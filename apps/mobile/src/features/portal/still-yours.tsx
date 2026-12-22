@@ -1,8 +1,9 @@
-import { useRouter, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import { View } from "react-native";
 
 import { Card, Grid, ListItem, Stack, StatusChip, Text } from "@ampm/ui";
 
+import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPhoto } from "../hotels/hotel-photo";
@@ -21,14 +22,14 @@ interface RowProps extends YourHotel {
 }
 
 function PhoneRow({ entry, status, href, isFirst }: RowProps & { readonly isFirst: boolean }) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <ListItem
       tone="plain"
       title={entry.hotel.name}
       subtitle={status.line}
       trailing={<StatusChip label="Read" icon={null} />}
-      onPress={() => router.push(href)}
+      {...link(href)}
       className={isFirst ? "border-t-0" : ""}
       testID={`still-yours-${entry.hotel.id}`}
     />
@@ -36,7 +37,7 @@ function PhoneRow({ entry, status, href, isFirst }: RowProps & { readonly isFirs
 }
 
 function DeskCard({ entry, status, href }: RowProps) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <ListItem
       tone="night"
@@ -44,7 +45,7 @@ function DeskCard({ entry, status, href }: RowProps) {
       subtitle={status.line}
       leading={<HotelPhoto hotel={entry.hotel} className="h-20 w-24 rounded" />}
       showChevron
-      onPress={() => router.push(href)}
+      {...link(href)}
       className="rounded-2xl p-3.5 pr-5"
       testID={`still-yours-${entry.hotel.id}`}
     />

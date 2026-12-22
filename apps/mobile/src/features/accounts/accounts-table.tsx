@@ -1,5 +1,14 @@
 import { coupleSubtitle, type AccountView } from "@ampm/core";
-import { Avatar, Card, DataTable, Row, StatusChip, Text, type DataTableColumn } from "@ampm/ui";
+import {
+  Avatar,
+  Card,
+  DataTable,
+  Row,
+  StatusChip,
+  Text,
+  type DataTableColumn,
+  type PageLink,
+} from "@ampm/ui";
 import { View } from "react-native";
 
 import {
@@ -68,14 +77,14 @@ const COLUMNS: DataTableColumn<AccountView>[] = [
 export interface AccountsTableProps {
   /** The loaded client accounts, newest first. */
   readonly accounts: readonly AccountView[];
-  readonly onOpen: (accountId: string) => void;
+  readonly linkTo: (accountId: string) => PageLink;
 }
 
 /**
  * The client accounts as a table on one paper card, from 768 (Admin-Accounts): the client and the couple,
  * the status, the places they like and since when they are a client. A row opens the client's page.
  */
-export function AccountsTable({ accounts, onOpen }: AccountsTableProps) {
+export function AccountsTable({ accounts, linkTo }: AccountsTableProps) {
   return (
     <Card
       tone="paper"
@@ -87,7 +96,7 @@ export function AccountsTable({ accounts, onOpen }: AccountsTableProps) {
         columns={COLUMNS}
         rows={accounts}
         keyExtractor={(account) => account.id}
-        onRowPress={(account) => onOpen(account.id)}
+        rowLink={(account) => linkTo(account.id)}
         rowAccessibilityLabel={(account) => accountRowSummary(account.name, account.status)}
       />
     </Card>

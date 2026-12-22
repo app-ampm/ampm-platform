@@ -1,7 +1,8 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import { ArchImage, Button, Card, Text, useLayoutAt } from "@ampm/ui";
+
+import { usePageLink } from "@/navigation/use-page-link";
 
 import type { DashboardCard } from "./dashboard.format";
 
@@ -27,7 +28,7 @@ function GardenArch({ edge }: { readonly edge: "gold" | "pearl" }) {
  *   <AttentionCard card={cards.find(({ key }) => key === attention)} />
  */
 export function AttentionCard({ card }: AttentionCardProps) {
-  const router = useRouter();
+  const link = usePageLink();
   return (
     <Card
       tone={card ? "gold" : "peacock"}
@@ -44,7 +45,7 @@ export function AttentionCard({ card }: AttentionCardProps) {
         {card ? (
           <Button
             variant="ink"
-            onPress={() => router.push(card.href)}
+            {...link(card.href)}
             className="mt-1"
             testID="dashboard-attention-open"
           >

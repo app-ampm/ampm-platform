@@ -113,7 +113,7 @@ describe("AppChrome for staff", () => {
     expect(screen.getByText("AMPM")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Leads and clients" })).toBeSelected();
     // Sales holds no incidents key, so the Tasks area (the field notes) stays out of its rail.
-    expect(screen.queryByRole("button", { name: "Tasks and operations" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tasks and operations" })).toBeNull();
     await fireEvent.press(screen.getByRole("link", { name: "Enquiries" }));
     expect(mockDismissTo).toHaveBeenCalledWith("/enquiries");
     // The open area's pages are under it.
@@ -148,7 +148,7 @@ describe("AppChrome for staff", () => {
   it("opens the whole menu over the page from the folded one, and closes it on a page", async () => {
     mockWindow = FOLDED;
     await renderChrome("/admin/users", ADMIN);
-    expect(screen.queryByRole("button", { name: "History" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "History" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Open the menu" }));
     const menu = within(screen.getByTestId("staff-menu"));
     // Every page of the open area is there; the page it lies over keeps its place.

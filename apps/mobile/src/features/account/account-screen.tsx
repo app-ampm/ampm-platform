@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useMe } from "@ampm/api-client";
 import {
@@ -14,6 +13,7 @@ import {
 
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
+import { usePageLink } from "@/navigation/use-page-link";
 import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -32,13 +32,13 @@ const SIGN_IN: QueryErrorSignIn = {
 
 /** At a desk, the way to the notices: the portal's navigation has no page of its own for them. */
 function WhatsNew() {
-  const router = useRouter();
+  const link = usePageLink();
   const unread = useUnreadNoticeCount();
   return (
     <Button
       variant="night"
       icon="bell"
-      onPress={() => router.push("/account/notifications")}
+      {...link("/account/notifications")}
       testID="account-notices"
     >
       {unread > 0 ? `What’s new, ${unread}` : "What’s new"}

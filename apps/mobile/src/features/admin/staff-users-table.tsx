@@ -9,6 +9,7 @@ import {
   Text,
   useLayoutAt,
   type DataTableColumn,
+  type PageLink,
 } from "@ampm/ui";
 
 import {
@@ -83,16 +84,16 @@ function columnsAt(now: Date, isDesktop: boolean): DataTableColumn<StaffUserView
 export interface StaffUsersTableProps {
   /** The people to show, newest first. */
   readonly users: readonly StaffUserView[];
-  readonly onOpen: (userId: string) => void;
+  readonly linkTo: (userId: string) => PageLink;
 }
 
 /**
  * The team as a table from 768 (Admin-People): the person, their role, when they were last here and
  * whether they sign in with a code. A row opens their page. A phone has `StaffUsersList`.
  *
- *   <StaffUsersTable users={people} onOpen={openPerson} />
+ *   <StaffUsersTable users={people} linkTo={linkTo} />
  */
-export function StaffUsersTable({ users, onOpen }: StaffUsersTableProps) {
+export function StaffUsersTable({ users, linkTo }: StaffUsersTableProps) {
   const isDesktop = useLayoutAt("lg");
   return (
     <TableCard testID="staff-users-table">
@@ -100,7 +101,7 @@ export function StaffUsersTable({ users, onOpen }: StaffUsersTableProps) {
         columns={columnsAt(new Date(), isDesktop)}
         rows={users}
         keyExtractor={(user) => user.id}
-        onRowPress={(user) => onOpen(user.id)}
+        rowLink={(user) => linkTo(user.id)}
         rowAccessibilityLabel={(user) => `${user.name}: ${staffUserSummary(user)}`}
       />
     </TableCard>

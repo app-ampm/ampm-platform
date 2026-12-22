@@ -1,5 +1,5 @@
 import type { LeadView } from "@ampm/core";
-import { Avatar, Card, Icon, ListItem, StatusChip } from "@ampm/ui";
+import { Avatar, Card, Icon, ListItem, StatusChip, type PageLink } from "@ampm/ui";
 
 import { leadCardLabel, leadSignals } from "./lead-signals";
 import { leadPlan, statusLabel, statusTone } from "./sales.format";
@@ -7,7 +7,7 @@ import { leadPlan, statusLabel, statusTone } from "./sales.format";
 export interface LeadsListProps {
   /** The loaded leads, newest first. */
   readonly leads: readonly LeadView[];
-  readonly onOpen: (leadId: string) => void;
+  readonly linkTo: (leadId: string) => PageLink;
   /** While picking leads for bulk assign: the picked ids, and a row's press picks or drops it. */
   readonly selection?: LeadSelection | undefined;
 }
@@ -28,9 +28,9 @@ function PickMark({ picked }: { readonly picked: boolean }) {
  * The leads as rows on one paper card, newest first: who, where and when, what is next, and the stage. A
  * row opens its lead or, while leads are being picked for bulk assign, picks it.
  *
- *   <LeadsList leads={page.items} onOpen={openLead} />
+ *   <LeadsList leads={page.items} linkTo={linkTo} />
  */
-export function LeadsList({ leads, onOpen, selection }: LeadsListProps) {
+export function LeadsList({ leads, linkTo, selection }: LeadsListProps) {
   const now = Date.now();
   return (
     <Card tone="paper" padding="none" className="px-4.5 py-2 md:px-7" testID="leads-list">
@@ -60,7 +60,7 @@ export function LeadsList({ leads, onOpen, selection }: LeadsListProps) {
                 size="sm"
               />
             }
-            onPress={() => (selection ? selection.onToggle(lead.id) : onOpen(lead.id))}
+            {...(selection ? { onPress: () => selection.onToggle(lead.id) } : linkTo(lead.id))}
             accessibilityLabel={selection ? `${picked ? "Picked" : "Pick"}. ${summary}` : summary}
             className={index === 0 ? "border-t-0" : undefined}
             testID={`lead-row-${lead.id}`}
