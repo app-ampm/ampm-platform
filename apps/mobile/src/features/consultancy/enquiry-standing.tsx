@@ -3,7 +3,7 @@ import { Card, Garland, Stepper, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
-import { savedStatus } from "../portal/saved-status.format";
+import { useEnquiryStatus } from "../portal/use-enquiry-status";
 import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
 
 export interface EnquiryStandingProps {
@@ -19,6 +19,7 @@ const FLOWER = 28;
  */
 export function EnquiryStanding({ enquiry }: EnquiryStandingProps) {
   const step = enquiryStep(enquiry);
+  const { statusOf } = useEnquiryStatus();
   return (
     <Card className="flex-row items-center gap-3.5 px-4 py-3.5" testID="enquiry-standing">
       {step === null || step < 0 ? null : (
@@ -31,7 +32,7 @@ export function EnquiryStanding({ enquiry }: EnquiryStandingProps) {
         />
       )}
       <Text weight="semibold" className="flex-1 text-md">
-        {savedStatus(enquiry, new Date()).line}
+        {statusOf(enquiry, new Date()).line}
       </Text>
     </Card>
   );
@@ -40,10 +41,11 @@ export function EnquiryStanding({ enquiry }: EnquiryStandingProps) {
 /** The same at a desk, where the proposal will be: the steps by name, until AMPM shares one. */
 export function EnquiryStandingPaper({ enquiry }: EnquiryStandingProps) {
   const step = enquiryStep(enquiry);
+  const { statusOf } = useEnquiryStatus();
   return (
     <Panel title="Where it stands" testID="enquiry-standing">
       <Text weight="bold" className="text-lg">
-        {savedStatus(enquiry, new Date()).line}
+        {statusOf(enquiry, new Date()).line}
       </Text>
       {step === null || step < 0 ? null : (
         <Stepper orientation="vertical" steps={ENQUIRY_STEPS} current={step} />

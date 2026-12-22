@@ -114,7 +114,7 @@ export class EnquiriesService {
   ): Promise<HotelEnquiryClientDetailView> {
     const row = await this.requireInScope(id, principal, access);
     const events = await this.events.listByEnquiry(row.id);
-    return toEnquiryClientDetailView(row, await this.insights.answerFor(row.id), events);
+    return toEnquiryClientDetailView(row, await this.insights.clientExtrasOf(row), events);
   }
 
   async transition(

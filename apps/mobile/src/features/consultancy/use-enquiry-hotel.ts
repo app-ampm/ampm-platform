@@ -1,17 +1,28 @@
 import { useHotel } from "@ampm/api-client";
-import type { HotelDetailView } from "@ampm/core";
+import type { HotelDetailView, HotelEnquiryClientView } from "@ampm/core";
+
+type AskedHotel = Pick<HotelEnquiryClientView, "hotelId" | "hotelName">;
+
+/**
+ * What a client calls the hotel of their enquiry: its name, or "Your hotel" until the enquiry arrives and
+ * when the hotel's record is gone. The name comes with the enquiry because a client whose plan has ended
+ * may not open the hotel itself (D-312).
+ *
+ * @example
+ * enquiryHotelName(enquiry); // "The Lake Pavilion"
+ */
+export function enquiryHotelName(enquiry: AskedHotel | undefined): string {
+  return enquiry?.hotelName ?? "Your hotel";
+}
 
 export interface EnquiryHotel {
+  /** The hotel itself, for its picture; undefined until it arrives, and for good when it is refused. */
   readonly hotel: HotelDetailView | undefined;
-  /** The hotel's name, or "Your hotel" until it arrives, or when it is no longer in the client's reach. */
   readonly name: string;
 }
 
-/**
- * The hotel an enquiry is about. The enquiry carries only its id; the name and the picture come through
- * the shared hotel query. An empty id (the enquiry has not loaded) asks for nothing.
- */
-export function useEnquiryHotel(hotelId: string): EnquiryHotel {
-  const { data: hotel } = useHotel(hotelId);
-  return { hotel, name: hotel?.name ?? "Your hotel" };
+/** The hotel an enquiry is about: its name from the enquiry, its picture through the shared hotel query. */
+export function useEnquiryHotel(enquiry: AskedHotel): EnquiryHotel {
+  const { data: hotel } = useHotel(enquiry.hotelId);
+  return { hotel, name: enquiryHotelName(enquiry) };
 }

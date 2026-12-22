@@ -8,11 +8,10 @@ import { fireEvent, screen, waitFor, within } from "../../test/render";
 import {
   API_BASE,
   DECISION_ROUTE,
+  ENQUIRY_DETAIL,
   ENQUIRY_ID,
   fakeApi,
   fail,
-  HOTEL,
-  HOTEL_ID,
   ok,
   page,
   PROPOSAL_ID,
@@ -65,7 +64,7 @@ function proposalApi(
   return fakeApi(
     {
       [`GET ${PROPOSAL_PATH}`]: ok(proposal),
-      [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
+      [`GET /consultancy/enquiries/${ENQUIRY_ID}`]: ok(ENQUIRY_DETAIL),
       [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(page([proposal])),
       [COMMENTS_ROUTE]: ok(page([comment({}), ANSWER])),
       [ADD_COMMENT_ROUTE]: { status: 201, body: { data: comment({ body: "And parking?" }) } },

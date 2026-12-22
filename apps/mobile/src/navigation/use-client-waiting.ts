@@ -11,7 +11,9 @@ export function useEnquiriesToAnswer(): number {
   const me = useMe({ enabled: useIsSignedIn() });
   const canAsk =
     me.data?.principal.type === "client" &&
-    me.data.entitlements.modules.includes("hotel_assistance");
+    me.data.entitlements.modules.includes("hotel_assistance") &&
+    // To read, not to answer: their plan has ended.
+    !me.data.entitlements.readOnlyModules.includes("hotel_assistance");
   const enquiries = useHotelEnquiries({}, { enabled: canAsk });
   const now = new Date();
   return canAsk ? enquiries.items.filter((enquiry) => isAnswerDue(enquiry, now)).length : 0;

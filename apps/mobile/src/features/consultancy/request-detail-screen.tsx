@@ -10,18 +10,17 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { EnquiryDetail } from "./enquiry-detail";
 import { EnquiryDetailLoading } from "./enquiry-detail-loading";
 import { enquiryLine } from "./enquiry.format";
-import { useEnquiryHotel } from "./use-enquiry-hotel";
+import { enquiryHotelName } from "./use-enquiry-hotel";
 
 function DetailHeader({ enquiry }: { readonly enquiry: HotelEnquiryClientDetailView | undefined }) {
   const { isWide } = useWindowClass();
   const back = useBackTo("/portal/requests");
-  const { name } = useEnquiryHotel(enquiry?.hotelId ?? "");
   // At a desk the hotel's name stands on its picture, except on a draft, which has none.
   if (isWide && enquiry?.status !== "draft")
     return <BackLink label="My enquiries" onPress={back} />;
   return (
     <ScreenHeader
-      title={name}
+      title={enquiryHotelName(enquiry)}
       subtitle={enquiry ? enquiryLine(enquiry, new Date()) : undefined}
       onBack={back}
       backLabel="Back to my enquiries"

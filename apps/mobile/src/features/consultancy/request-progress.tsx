@@ -30,8 +30,14 @@ import {
   visitBadge,
 } from "./consultancy.format";
 
+export interface VisitsSectionProps {
+  readonly enquiryId: string;
+  /** The enquiry can be read, not changed: what they thought of a visit is shown, not asked. */
+  readonly isReadOnly?: boolean | undefined;
+}
+
 /** The visits to the hotel: the day, whether it stands, and, once they have been, what they thought. */
-export function VisitsSection({ enquiryId }: { readonly enquiryId: string }) {
+export function VisitsSection({ enquiryId, isReadOnly = false }: VisitsSectionProps) {
   const visits = useSiteVisits(enquiryId);
   if (visits.isPending) return null;
   if (visits.isError)
@@ -43,7 +49,7 @@ export function VisitsSection({ enquiryId }: { readonly enquiryId: string }) {
       />
     );
   return visits.data.items.map((visit) => (
-    <VisitCard key={visit.id} visit={visit} enquiryId={enquiryId} />
+    <VisitCard key={visit.id} visit={visit} enquiryId={enquiryId} isReadOnly={isReadOnly} />
   ));
 }
 
@@ -68,22 +74,31 @@ function useVisitFeedback({ visit, enquiryId }: VisitProps) {
   return { text, setText, save, isSaving: feedback.isPending };
 }
 
-function VisitCard({ visit, enquiryId }: VisitProps) {
+/** What a visit's card says where it asks nothing. */
+function visitWords({ status, clientFeedback }: SiteVisitClientView, hasBeen: boolean): string {
+  if (status === "cancelled")
+    return "This visit isn’t happening. Tell AMPM if you’d like another day.";
+  if (!hasBeen) return "Once you’ve been, tell us here what you thought of it.";
+  return clientFeedback ? `You told us: ${clientFeedback}` : "You’ve been to see it.";
+}
+
+function VisitCard({
+  visit,
+  enquiryId,
+  isReadOnly,
+}: VisitProps & Required<Pick<VisitsSectionProps, "isReadOnly">>) {
   const badge = visitBadge[visit.status];
+  const hasBeen = canReviewVisit(visit, new Date());
   return (
     <Panel
       title={`Your visit, ${formatPickedDay(visit.scheduledAt)}`}
       trailing={<StatusChip label={badge.label} tone={badge.tone} />}
       testID={`visit-${visit.id}`}
     >
-      {canReviewVisit(visit, new Date()) ? (
+      {hasBeen && !isReadOnly ? (
         <VisitFeedback visit={visit} enquiryId={enquiryId} />
       ) : (
-        <Text tone="muted">
-          {visit.status === "cancelled"
-            ? "This visit isn’t happening. Tell AMPM if you’d like another day."
-            : "Once you’ve been, tell us here what you thought of it."}
-        </Text>
+        <Text tone="muted">{visitWords(visit, hasBeen)}</Text>
       )}
     </Panel>
   );

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { useHotel } from "@ampm/api-client";
 import type { HotelDetailView } from "@ampm/core";
 import { Artwork, Button, Card, cn, Screen } from "@ampm/ui";
 
@@ -9,7 +10,6 @@ import { PicturePage } from "@/components/picture-page";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { HotelPicture } from "../hotels/hotel-picture";
-import { useEnquiryHotel } from "./use-enquiry-hotel";
 
 interface PlacePictureProps {
   readonly hotel: HotelDetailView | undefined;
@@ -40,7 +40,7 @@ export interface ProposalAcceptFrameProps {
 /** The picture and the paper the question stands on: a sheet on a phone, one wide card at a desk. */
 export function ProposalAcceptFrame({ hotelId, onBack, children }: ProposalAcceptFrameProps) {
   const { isWide, isDesktop } = useWindowClass();
-  const { hotel } = useEnquiryHotel(hotelId);
+  const { data: hotel } = useHotel(hotelId);
   if (!isWide)
     return (
       <PicturePage

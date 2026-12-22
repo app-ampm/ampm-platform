@@ -10,7 +10,7 @@ import { HotelsService } from "../hotels/hotels.service.js";
 import type { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
-import { NO_ANSWER, type EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
+import { NO_CLIENT_EXTRAS, type EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
@@ -122,8 +122,8 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
   const notices = { submitted: vi.fn(async () => undefined) };
   const insights = {
     hotelNamesInOrder: vi.fn(async () => ["Lake Pavilion"]),
-    answerFor: vi.fn(async () => NO_ANSWER),
-    answersFor: vi.fn(async () => new Map()),
+    clientExtrasOf: vi.fn(async () => NO_CLIENT_EXTRAS),
+    clientExtrasFor: vi.fn(async () => new Map()),
   };
   const audit = { record: vi.fn(async () => undefined) };
   const service = new EnquiriesClientService(

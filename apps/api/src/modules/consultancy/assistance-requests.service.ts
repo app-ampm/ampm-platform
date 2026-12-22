@@ -25,7 +25,7 @@ import { demoRequestNote } from "./demo-request-note.js";
 import { assertStayAhead } from "./day-checks.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryDraftsRepository } from "./enquiry-drafts.repository.js";
-import { EnquiryInsightsRepository, NO_ANSWER } from "./enquiry-insights.repository.js";
+import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiriesRepository } from "./enquiries.repository.js";
 import { toEnquiryClientView } from "./enquiries.view.js";
 
@@ -80,8 +80,8 @@ export class AssistanceRequestsService {
         services: body.services,
         asDraft: body.asDraft,
       });
-      const answer = existing ? await this.insights.answerFor(row.id) : NO_ANSWER;
-      items.push({ enquiry: toEnquiryClientView(row, answer), existing });
+      const extras = await this.insights.clientExtrasOf(row);
+      items.push({ enquiry: toEnquiryClientView(row, extras), existing });
     }
     return { kind: "enquiries", items };
   }
