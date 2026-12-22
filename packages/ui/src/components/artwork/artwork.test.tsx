@@ -20,6 +20,21 @@ describe("Artwork", () => {
     expect(screen.getByRole("image", { name: "Illustration of Udaipur" })).toBeOnTheScreen();
   });
 
+  // A wide card shows a slice of a drawing. The middle of the haveli is a wall between two strips of plain
+  // sky, which looks like a picture too narrow for its card: its domes and its stars are at the top.
+  it.each([
+    ["haveli", undefined, "0%"],
+    ["lake", undefined, "50%"],
+    ["haveli", { left: "50%", top: "42%" }, "42%"],
+  ] as const)(
+    "keeps what the %s is about when it is cropped (held at %j)",
+    async (name, at, top) => {
+      await renderWithProviders(<Artwork name={name} position={at} testID="art" />);
+      const [drawing] = screen.getByTestId("art", { includeHiddenElements: true }).children;
+      expect(drawing).toHaveProperty("props.contentPosition", { left: "50%", top });
+    },
+  );
+
   it("bundles every drawing in the folder under its own name", () => {
     const files = readdirSync(ART_DIR).map((file) => file.replace(".svg", ""));
     expect(Object.keys(art).sort()).toEqual(files.sort());

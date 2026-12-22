@@ -11,12 +11,25 @@ export interface ArtworkProps extends Omit<ViewProps, "children"> {
   readonly label?: string | undefined;
   /** `cover` (default) fills the frame; `contain` keeps the whole drawing (the peacock, a feather). */
   readonly fit?: Extract<ImageContentFit, "cover" | "contain"> | undefined;
-  /** Which part stays when the frame crops the drawing: `{ left: "50%", top: "60%" }`. */
+  /**
+   * Which part stays when the frame crops the drawing: `{ left: "50%", top: "60%" }`. By default its
+   * middle, or the part a drawing is about where that is somewhere else.
+   */
   readonly position?: ImageContentPosition | undefined;
   /** Size, corners and place: `h-52 w-full rounded-xl`. */
   readonly className?: string;
   readonly testID?: string | undefined;
 }
+
+const MIDDLE = { left: "50%", top: "50%" } as const;
+
+/**
+ * The drawings whose middle says nothing. The haveli's is a wall between two strips of plain sky, which in
+ * a wide card looks like a picture too narrow for it: its domes and its stars are at the top.
+ */
+const HELD_ELSEWHERE: Partial<Record<ArtName, ImageContentPosition>> = {
+  haveli: { left: "50%", top: "0%" },
+};
 
 /** Named, or skipped by screen readers: most drawings decorate what the words already say. */
 function accessibilityOf(label: string | undefined) {
@@ -45,7 +58,7 @@ export function Artwork({
   name,
   label,
   fit = "cover",
-  position = "center",
+  position = HELD_ELSEWHERE[name] ?? MIDDLE,
   className,
   testID = `artwork-${name}`,
   ...rest
