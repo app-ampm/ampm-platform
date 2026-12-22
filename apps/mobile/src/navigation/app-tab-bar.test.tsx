@@ -136,6 +136,28 @@ describe("AppTabBar for a client", () => {
     expect(await screen.findByRole("tab", { name: "Enquiries, 1 waiting" })).toBeOnTheScreen();
   });
 
+  it("counts on Home the chats AMPM has answered, since a phone opens the chat from there", async () => {
+    const chats: FetchFn = (input) =>
+      Promise.resolve(
+        String(input).endsWith("/chat/conversations/unread")
+          ? ok({ conversations: 2, messages: 5 })
+          : ok({ count: 0, items: [], nextCursor: null }),
+      );
+    await renderBar("/hotels", ASSISTED, chats);
+    expect(await screen.findByRole("tab", { name: "Home, 2 waiting" })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "More" })).toBeOnTheScreen();
+  });
+
+  it("asks nothing about chats for a demo, who has none", async () => {
+    const asked: string[] = [];
+    await renderBar("/portal", me("demo", []), (input) => {
+      asked.push(String(input));
+      return Promise.resolve(ok({ count: 0 }));
+    });
+    expect(screen.getByRole("tab", { name: "Home" })).toBeOnTheScreen();
+    expect(asked.filter((url) => url.includes("/chat/"))).toEqual([]);
+  });
+
   it("locks the enquiries of an account whose plan does not hold them, on the page that says so", async () => {
     await renderBar("/portal", me("client", []));
     expect(tabLabels()).toEqual(["Home", "Hotels", "Enquiries, Locked", "Wedding, Locked", "More"]);

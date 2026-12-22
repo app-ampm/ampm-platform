@@ -7,6 +7,7 @@ import { TabBar, type TabBarItem } from "@ampm/ui";
 import { useIsSignedIn } from "@/lib/session";
 
 import { activeClientArea, clientAreasFor } from "./client-areas";
+import { useClientChatUnread } from "./client-chat";
 import { audienceOf, isOnRoute } from "./routes";
 import { activeStaffArea, phoneAreasFor } from "./staff-areas";
 import { useAreaNavigation } from "./use-area-navigation";
@@ -55,11 +56,12 @@ function StaffTabBar({ me, pathname }: PersonTabBarProps) {
 
 /**
  * The client app's tabs; a locked one opens the page that explains it. Gold counts say what waits for
- * them: a proposal to answer, notices they have not seen.
+ * them: a proposal to answer, notices they have not seen, and on Home the chats AMPM has answered. A phone
+ * opens the chat from Home's card and shows it under Home; wider windows give it a pill of its own.
  */
 function ClientTabBar({ me, pathname }: PersonTabBarProps) {
   const { open } = useAreaNavigation();
-  const waiting = useClientWaiting();
+  const waiting = { ...useClientWaiting(), home: useClientChatUnread() };
   const areas = clientAreasFor(me);
   return (
     <TabBar

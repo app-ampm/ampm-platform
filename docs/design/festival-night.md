@@ -262,7 +262,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 ### Navigation
 
 - **Admin rail:** Home, Inbox, Enquiries, a line, then Leads and clients, Hotels, Weddings, Guests, Vendors, Tasks and operations, Finance and reports, Settings. Show only areas that exist and that the person's role grants. The admin console's pages move under Settings.
-- **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), plain muted figures otherwise.
+- **Counts:** gold when someone is waiting on AMPM (Inbox, Enquiries), or AMPM on the client (a proposal to answer, notices, answered chats), plain muted figures otherwise. The chats count where the chat opens: on its own pill from 768, on Home on a phone.
 - **Staff tabs on a phone:** eight tabs don't fit; their labels touch at 390 wide today. Use at most five: the person's first four areas, then More with the rest.
 - **The rail between 768 and 1199** folds to icons with their names. Its button opens the whole menu, with each area's pages, so every page is a press or two away at any width (D-276).
 - **Client navigation, phone and browser:** Home, Hotels, Enquiries, Wedding, More, with chat at the right in a browser. Approvals takes the place of Enquiries once a wedding opens; until then there is nothing to approve. Enquiries is locked until the plan holds it, and a demo has none: what it asks goes to Sales.
