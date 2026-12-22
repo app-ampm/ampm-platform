@@ -133,7 +133,7 @@ Exports (SPEC §9) include PUBLIC, CLIENT and INTERNAL fields subject to the mat
 
 ## 5. Permission matrix: staff roles
 
-Legend: **C** create, **R** read, **U** update, **D** delete (soft), **A** approve, decide or authorise, **S** share with the client (set client visibility), **X** export. A trailing **(a)** limits the actions to weddings the user is a member of; **(o)** limits them to records the user created or owns. **—** means no access. Where a resource name says "client fields" or "internal fields", the row covers only that visibility class. Every staff user holds their own notification preferences (W2 slice 2c, D-211) through the Notifications log row at own scope, as they read their own inbox; no other row is needed. Suspending a client account and lifting the suspension (its logins refused at sign-in, their sessions ended) is the Super Admin's and Finance's alone, whatever the account row's update grant says (D-215, `canSuspendClientAccount` in packages/policy).
+Legend: **C** create, **R** read, **U** update, **D** delete (soft), **A** approve, decide or authorise, **S** share with the client (set client visibility), **X** export. A trailing **(a)** limits the actions to weddings the user is a member of; **(o)** limits them to records the user created or owns. **—** means no access. Where a resource name says "client fields" or "internal fields", the row covers only that visibility class. Every staff user holds their own notification preferences (W2 slice 2c, D-211) through the Notifications log row at own scope, as they read their own inbox; no other row is needed. Suspending a client account and lifting the suspension (its logins refused at sign-in, their sessions ended) is the Super Admin's and Finance's alone, whatever the account row's update grant says (D-215, `canSuspendClientAccount` in packages/policy). On the Functions row (§5.6), CD's "theme, dress code" and HL's "logistics notes" limit what they edit: both read the whole function of their own weddings (D-313).
 
 ### 5.1 Administration
 
@@ -212,8 +212,6 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Readiness checklist items | CRU | — | — | CRU (a) | RU (a) | RU (a) | R (a) | CRU (a) | — |
 | Readiness exceptions (Q10: Eva's authorised personnel only) | A | — | — | request only | — | — | — | — | — |
 | Function status (planned, confirmed, cancelled) | U | — | — | U (a) | — | — | — | — | — |
-
-On the Functions row, CD's "theme, dress code" and HL's "logistics notes" limit what they edit: both read the whole function of their own weddings (D-313). Confirming a function stays with the Project Manager alone (§7).
 
 ### 5.7 Budget and finance
 
