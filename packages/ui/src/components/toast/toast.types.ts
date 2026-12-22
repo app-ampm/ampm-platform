@@ -8,7 +8,8 @@ export interface ToastOptions {
   readonly tone?: ToastTone | undefined;
   /**
    * How long it stays, in milliseconds; 0 keeps it until dismissed. Defaults to 4 seconds, or until
-   * dismissed when it has an action, so its action can be reached by keyboard and screen reader.
+   * dismissed for a problem (`warning`, `danger`) and for one with an action, so it can be read and its
+   * action reached by keyboard and screen reader.
    */
   readonly durationMs?: number | undefined;
   readonly action?: { readonly label: string; readonly onPress: () => void } | undefined;

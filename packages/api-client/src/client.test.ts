@@ -149,6 +149,17 @@ describe("createApiClient", () => {
     expect(error).toHaveProperty("retryAfterSeconds", undefined);
   });
 
+  it("says a failure the API never worded in plain words, and keeps its status beside them", async () => {
+    const gateway: typeof fetch = async () => new Response("<h1>Bad gateway</h1>", { status: 502 });
+    const api = createApiClient({ baseUrl: "http://api.test", fetch: gateway });
+    const error: unknown = await api.get("/x", schema).catch((caught: unknown) => caught);
+    expect(error).toMatchObject({
+      code: "internal",
+      status: 502,
+      message: "Something went wrong on our side. Try again in a minute.",
+    });
+  });
+
   it("marks a failure the API never worded (a proxy's own page), so a page can word it itself", async () => {
     const proxyPage: typeof fetch = async () =>
       new Response("<html><body><h1>403 Forbidden</h1></body></html>", {
