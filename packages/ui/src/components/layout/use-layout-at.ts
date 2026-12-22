@@ -1,8 +1,8 @@
 import { useBreakpoint } from "../../hooks/use-breakpoint";
 import { useIsClient } from "../../hooks/use-is-client";
 
-/** Where a layout component stops stacking: from 768 (`md`) or from 1024 (`lg`). */
-export type LayoutAt = "md" | "lg";
+/** Where a layout component stops stacking: from 768 (`md`), from 1024 (`lg`) or from 1280 (`xl`). */
+export type LayoutAt = "md" | "lg" | "xl";
 
 /**
  * Whether the window is at least `at` wide. A server render knows no window, so it is a phone until

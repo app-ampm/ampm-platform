@@ -51,7 +51,7 @@ function ScopeAndFeeFields({ draft, set }: AgreementTermsFieldsProps) {
         testID="agreement-scope"
         value={draft.scope}
         onChangeText={(scope) => set({ scope })}
-        placeholder="Rate negotiation and booking coordination"
+        placeholder="e.g. Rate negotiation and booking coordination"
         error={textError(draft.scope, "Describe the scope of the service")}
       />
       <AmountInput
@@ -61,7 +61,7 @@ function ScopeAndFeeFields({ draft, set }: AgreementTermsFieldsProps) {
         testID="agreement-fee"
         value={draft.fee}
         onChangeText={(fee) => set({ fee })}
-        placeholder="25000"
+        placeholder="e.g. 25000"
         helpText="What the client pays for this service"
       />
     </>
@@ -86,7 +86,7 @@ function StructureAndTermsFields({ draft, set, pending }: AgreementTermsFieldsPr
         testID="agreement-terms"
         value={draft.terms}
         onChangeText={(terms) => set({ terms })}
-        placeholder="2026-11"
+        placeholder="e.g. 2026-11"
         autoCapitalize="none"
         helpText="Optional"
       />

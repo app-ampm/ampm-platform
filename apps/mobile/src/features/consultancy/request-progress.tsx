@@ -98,7 +98,7 @@ function VisitFeedback(props: VisitProps) {
         label="What did you think of it?"
         value={text}
         onChangeText={setText}
-        placeholder="We loved the lawn"
+        placeholder="e.g. We loved the lawn"
         multiline
       />
       <Button variant="secondary" size="sm" loading={isSaving} onPress={save} testID="visit-save">

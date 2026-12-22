@@ -22,6 +22,11 @@ import {
 export interface InputProps extends Omit<TextInputProps, "editable" | "className"> {
   readonly label: string;
   readonly helpText?: string | undefined;
+  /**
+   * What to do ("Choose a date") or an example that says it is one ("e.g. 300"). A bare "300" makes an
+   * empty box look filled in.
+   */
+  readonly placeholder?: string | undefined;
   /** Shown instead of the help text, behind an icon; marks the field invalid and is announced. */
   readonly errorText?: string | undefined;
   readonly disabled?: boolean | undefined;

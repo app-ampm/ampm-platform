@@ -129,7 +129,7 @@ export const uiCopy = {
     noMatches: "No matches",
   },
   calendar: {
-    placeholder: "12 Feb 2027",
+    placeholder: "Choose a date",
     open: "choose from a calendar",
     earlier: "Earlier month",
     later: "Later month",

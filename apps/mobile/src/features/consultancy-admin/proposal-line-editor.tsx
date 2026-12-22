@@ -113,7 +113,7 @@ function WhatItIs({ position, line, isDisabled, onChange }: ProposalLineEditorPr
         testID={fieldId(position, "description")}
         value={line.description}
         onChangeText={(description) => onChange({ description })}
-        placeholder="Deluxe rooms, 2 nights"
+        placeholder="e.g. Deluxe rooms, 2 nights"
         error={textError(line.description, "Describe the line")}
       />
       <Select
@@ -144,7 +144,6 @@ function WhatItCosts({ position, line, payer, onChange }: ProposalLineEditorProp
           testID={fieldId(position, "quantity")}
           value={line.quantity}
           onChangeText={(quantity) => onChange({ quantity })}
-          placeholder="1"
           keyboardType="number-pad"
           error={quantityError(line.quantity)}
         />
@@ -156,7 +155,6 @@ function WhatItCosts({ position, line, payer, onChange }: ProposalLineEditorProp
           testID={fieldId(position, "unit")}
           value={line.unitAmount}
           onChangeText={(unitAmount) => onChange({ unitAmount })}
-          placeholder="0"
         />
       </Row>
       <AmountInput
@@ -167,7 +165,6 @@ function WhatItCosts({ position, line, payer, onChange }: ProposalLineEditorProp
         testID={fieldId(position, "total")}
         value={line.totalAmount}
         onChangeText={(totalAmount) => onChange({ totalAmount })}
-        placeholder="0"
       />
     </View>
   );

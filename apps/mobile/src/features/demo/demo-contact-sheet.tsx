@@ -88,7 +88,7 @@ function DemoContactFields({ form }: { readonly form: ContactForm }) {
           label="A time that suits you (optional)"
           value={form.draft.preferredTime}
           onChangeText={(preferredTime) => form.patch({ preferredTime })}
-          placeholder="Weekday evenings"
+          placeholder="e.g. weekday evenings"
           maxLength={120}
           testID="demo-contact-time"
         />

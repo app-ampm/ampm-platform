@@ -78,7 +78,7 @@ function NewConversationFields({ form }: { readonly form: ReturnType<typeof useN
         label="What is it about?"
         value={form.shownSubject}
         onChangeText={form.setSubject}
-        placeholder="The menu tasting"
+        helpText="A few words, like “Visiting a hotel”"
         maxLength={SUBJECT_MAX_LENGTH}
         required
         testID="new-chat-subject"
@@ -87,7 +87,6 @@ function NewConversationFields({ form }: { readonly form: ReturnType<typeof useN
         label="Your message"
         value={form.body}
         onChangeText={form.setBody}
-        placeholder="Can Kabir’s parents come too?"
         multiline
         maxLength={MESSAGE_MAX_LENGTH}
         required

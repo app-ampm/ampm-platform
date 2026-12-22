@@ -101,6 +101,9 @@ describe("AssistanceRequestScreen", () => {
     await renderAsk(FOR_ONE, askApi({}, calls));
     expect(await screen.findByRole("header", { name: "The Lake Pavilion" })).toBeOnTheScreen();
     expect(send()).toBeDisabled();
+    // Nothing on the empty form looks filled in.
+    expect(screen.getByTestId("request-first-night")).toHaveProp("placeholder", "Choose a date");
+    expect(screen.getByTestId("request-guests")).toHaveProp("placeholder", "e.g. 300");
     expect(
       screen.getByText("Add your dates and how many guests are coming to send this."),
     ).toBeOnTheScreen();

@@ -96,7 +96,7 @@ export function RoleEditSheet({ open, role, onClose }: RoleEditSheetProps) {
           required
           value={draft.name}
           onChangeText={setName}
-          placeholder="Sales assistant"
+          placeholder="e.g. Sales assistant"
           errorText={nameError}
           autoCapitalize="words"
           testID="role-name"

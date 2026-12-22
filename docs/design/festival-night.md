@@ -277,6 +277,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 - Titles say what is true, not what the page is called: "Seven to answer", not "Hotel enquiries queue".
 - A button says what will happen: "Send version 1 to Ananya", not "Submit".
 - An error names the fix and what was kept.
+- An empty box looks empty. Its grey text says what to do, "Choose a date", or that it is an example, "e.g. 300". On the boards the boxes are filled in: "12 Feb 2027" or "300" in an empty one reads as an answer already given.
 - A page someone can't open is not an error: it says "This isn't open to you", or what opens it ("See plans"), and never offers to try again. The menu leaves out what the server would refuse, and an address on the other side of the app goes to the person's own home (D-266).
 - To a client it is an "enquiry" and a "saved hotel", never a request or a shortlist.
 - Commas, not middots; no arrows typed in the words. A day close by has no year: "Until 9 Jan".

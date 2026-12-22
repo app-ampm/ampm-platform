@@ -112,7 +112,7 @@ function AddFlagInput({ onAdd }: { readonly onAdd: (name: string) => boolean }) 
           label="New feature"
           value={name}
           onChangeText={setName}
-          placeholder="beta_checkout"
+          placeholder="e.g. beta_checkout"
           autoCapitalize="none"
           testID="config-flag-name"
         />

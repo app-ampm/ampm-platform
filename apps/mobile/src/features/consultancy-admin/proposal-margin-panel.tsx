@@ -27,7 +27,6 @@ export function ProposalMarginPanel({ draft }: { readonly draft: ProposalDraftSt
         testID="proposal-internal-total"
         value={totals.internalTotal}
         onChangeText={(internalTotal) => setTotal({ internalTotal })}
-        placeholder="0"
         helpText="The hotel’s net price, or what its commission is worked out on."
       />
     </InternalPanel>

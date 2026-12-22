@@ -131,7 +131,7 @@ function TeamBox({ kind, value, onChange }: BoxProps) {
         testID="activity-team-words"
         value={value}
         onChangeText={onChange}
-        placeholder={isReply ? "Free on your dates, holding until 31 Oct" : "What was discussed"}
+        placeholder={isReply ? "e.g. Free on your dates, held until 31 Oct" : "What was discussed"}
         error={textError(value, isReply ? "Write what the hotel said" : "Write the note")}
       />
     </InternalPanel>
@@ -155,7 +155,7 @@ function ClientBox({
       testID="activity-client-words"
       value={value}
       onChangeText={onChange}
-      placeholder="Your dates are free. The hotel will hold them until 31 October."
+      placeholder="e.g. Your dates are free. The hotel will hold them until 31 October."
       helpText={clientBoxHelp(kind, status)}
       error={isUpdate ? textError(value, "Write what the client will read") : undefined}
     />

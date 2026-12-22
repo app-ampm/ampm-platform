@@ -36,7 +36,7 @@ function CoupleFields({ form: { draft, update } }: { readonly form: WeddingForm 
         label="Where you’d like to marry"
         value={draft.preferredLocations}
         onChangeText={(value) => update("preferredLocations", value)}
-        placeholder="Udaipur, Jaipur or Goa"
+        placeholder="e.g. Udaipur, Jaipur or Goa"
         maxLength={2000}
         multiline
         required

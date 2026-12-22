@@ -48,7 +48,7 @@ export function PartyFields({ form: { draft, update, errors } }: RequestFieldsPr
         label="About how many guests"
         value={draft.guests}
         onChangeText={(value) => update("guests", value)}
-        placeholder="120"
+        placeholder="e.g. 120"
         keyboardType="number-pad"
         required
         testID="request-guests"
@@ -57,7 +57,7 @@ export function PartyFields({ form: { draft, update, errors } }: RequestFieldsPr
         label="Rooms needed (optional)"
         value={draft.rooms}
         onChangeText={(value) => update("rooms", value)}
-        placeholder="40"
+        placeholder="e.g. 40"
         keyboardType="number-pad"
         maxLength={4}
         errorText={errors.rooms}
@@ -66,7 +66,7 @@ export function PartyFields({ form: { draft, update, errors } }: RequestFieldsPr
         label="Functions (optional)"
         value={draft.functions}
         onChangeText={(value) => update("functions", value)}
-        placeholder="Sangeet, wedding, reception"
+        placeholder="e.g. sangeet, wedding, reception"
         multiline
         maxLength={2000}
       />
@@ -82,7 +82,7 @@ export function BudgetFields({ form: { draft, update, errors } }: RequestFieldsP
         label="Budget from (₹, optional)"
         value={draft.budgetMin}
         onChangeText={(value) => update("budgetMin", value)}
-        placeholder="500000"
+        placeholder="e.g. 500000"
         keyboardType="number-pad"
         maxLength={12}
         errorText={errors.budgetMin}
@@ -91,7 +91,7 @@ export function BudgetFields({ form: { draft, update, errors } }: RequestFieldsP
         label="Budget to (₹, optional)"
         value={draft.budgetMax}
         onChangeText={(value) => update("budgetMax", value)}
-        placeholder="800000"
+        placeholder="e.g. 800000"
         keyboardType="number-pad"
         maxLength={12}
         errorText={errors.budgetMax}
@@ -108,14 +108,14 @@ export function ContactFields({ form: { draft, update } }: RequestFieldsProps) {
         label="Preferred contact (optional)"
         value={draft.contactPreference}
         onChangeText={(value) => update("contactPreference", value)}
-        placeholder="WhatsApp, evenings after 6pm"
+        placeholder="e.g. WhatsApp, evenings after 6pm"
         maxLength={255}
       />
       <Input
         label="Anything else we should know? (optional)"
         value={draft.notes}
         onChangeText={(value) => update("notes", value)}
-        placeholder="Catering, suppliers, must-have amenities"
+        placeholder="e.g. catering, suppliers, must-have amenities"
         multiline
         maxLength={4000}
       />

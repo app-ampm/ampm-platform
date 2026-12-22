@@ -69,6 +69,19 @@ describe("Columns", () => {
     expect(cellOf("Search")?.props.style).toBeUndefined();
   });
 
+  it("can wait for a wide desk, from 1280", async () => {
+    mockWindow.width = 1279;
+    await renderWithProviders(
+      <Columns at="xl" testID="columns">
+        <Text>Dates</Text>
+        <Text>Guests</Text>
+      </Columns>,
+    );
+    expect(className("columns")).toContain("flex-col");
+    await resizeTo(1280);
+    expect(className("columns")).toContain("flex-row");
+  });
+
   it("can sit side by side from 768", async () => {
     mockWindow.width = 900;
     await renderWithProviders(

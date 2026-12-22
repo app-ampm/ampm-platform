@@ -71,7 +71,7 @@ export function AskForChanges(props: AskForChangesProps) {
       >
         <Input
           label="What you’d like changed"
-          placeholder="Ten rooms fewer, and dinner on the terrace"
+          placeholder="e.g. Ten rooms fewer, and dinner on the terrace"
           value={changes.note}
           onChangeText={changes.write}
           errorText={changes.isMissing ? "Tell us what you’d like changed." : undefined}

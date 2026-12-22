@@ -210,6 +210,13 @@ describe("ChatThreadScreen", () => {
 });
 
 describe("NewConversationScreen", () => {
+  it("keeps its example under the box, where it can't be taken for what they wrote", async () => {
+    await renderWithApi(<NewConversationScreen about={{}} />, routedFetch({}));
+    expect(screen.getByTestId("new-chat-subject")).not.toHaveProp("placeholder");
+    expect(screen.getByText("A few words, like “Visiting a hotel”")).toBeOnTheScreen();
+    expect(screen.getByTestId("new-chat-body")).not.toHaveProp("placeholder");
+  });
+
   it("needs both a subject and a message before it can be sent", async () => {
     await renderWithApi(<NewConversationScreen about={{}} />, routedFetch({}));
     expect(screen.getByTestId("new-chat-send")).toBeDisabled();

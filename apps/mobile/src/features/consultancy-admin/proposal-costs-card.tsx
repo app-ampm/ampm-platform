@@ -70,7 +70,6 @@ function Totals({ draft, canSave, payer }: TotalsProps) {
         testID="proposal-client-total"
         value={draft.totals.clientTotal}
         onChangeText={(clientTotal) => draft.setTotal({ clientTotal })}
-        placeholder="0"
       />
       {canSave ? null : (
         <Text tone="muted" className="text-sm">

@@ -163,7 +163,7 @@ export function ReconciliationSheet({ item, canResolve, onClose }: Reconciliatio
               required
               value={form.note}
               onChangeText={form.setNote}
-              placeholder="Paid back at the bank, or a discount Sales agreed"
+              placeholder="e.g. Paid back at the bank, or a discount Sales agreed"
               errorText={form.error}
               multiline
               testID="recon-note"
