@@ -13,6 +13,10 @@
       "types": "./src/styles.ts",
       "default": "./src/styles.ts"
     },
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./src/testing.ts"
+    },
     "./art/*": "./assets/art/*"
   },
   "scripts": {

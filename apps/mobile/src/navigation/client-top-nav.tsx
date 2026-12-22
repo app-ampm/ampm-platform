@@ -112,8 +112,9 @@ function ChatLink({ active, unread, hasWords, link }: ChatLinkProps) {
       {...current(active)}
       className={cn(
         navRailItemStyles({ active }),
-        "min-h-12 min-w-12 justify-center gap-2 px-3 xl:px-5",
-        !active && "on-night bg-surface-elevated",
+        // The bar is on night already. Named in both states, or NativeWind makes the link again.
+        "on-night min-h-12 min-w-12 justify-center gap-2 px-3 xl:px-5",
+        !active && "bg-surface-elevated",
       )}
       testID="client-top-nav-chat"
     >
