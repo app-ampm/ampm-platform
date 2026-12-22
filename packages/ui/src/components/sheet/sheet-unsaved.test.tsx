@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Keyboard, Text } from "react-native";
 
 import { fireEvent, renderWithProviders, screen } from "../../test/render";
 import { Checkbox } from "../checkbox";
@@ -98,6 +98,17 @@ describe("Sheet with something not saved in it", () => {
     await close();
     expect(onClose).not.toHaveBeenCalled();
     expect(question()).toBeOnTheScreen();
+  });
+
+  it("puts the keyboard away as it asks: the question stands where the keyboard was", async () => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
+    await renderWithProviders(<FormSheet />);
+    await fireEvent.changeText(note(), "Vegetarian, no onion");
+    expect(dismiss).not.toHaveBeenCalled();
+    await pressCross();
+    expect(question()).toBeOnTheScreen();
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    dismiss.mockRestore();
   });
 
   it("keeps the form as it was for whoever stays", async () => {

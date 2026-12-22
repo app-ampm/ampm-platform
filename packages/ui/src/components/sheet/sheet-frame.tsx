@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Modal, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
@@ -42,6 +43,7 @@ export function SheetFrame({
   isAsking = false,
   ...content
 }: SheetFrameProps & QuestionProps) {
+  const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const isDialog = useLayoutAt("md");
   const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
@@ -56,8 +58,11 @@ export function SheetFrame({
     >
       <View
         className={cn("flex-1", sheetPlace(isDialog))}
+        // A run-time number: the tallest sheet stops below a phone's clock, where iOS takes every touch.
+        style={isDialog ? undefined : { paddingTop: insets.top }}
         // While it slides away its buttons are still on screen: a second press must not send again.
         pointerEvents={open ? "auto" : "none"}
+        testID={testID ? `${testID}-room` : undefined}
       >
         <SheetScrim onClose={onClose} label={closeLabel} testID={testID} />
         <SheetPanel

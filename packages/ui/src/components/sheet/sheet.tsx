@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { Keyboard, Platform } from "react-native";
 
 import { UnsavedFieldsContext } from "../../hooks/use-unsaved-field";
 import { createUnsavedFields } from "../../lib/unsaved-fields";
@@ -33,6 +34,28 @@ function useSheetFields(open: boolean) {
   return { fields, isTouched };
 }
 
+/** Whether the sheet asks "Leave without saving?" just now, and what closing it and each answer do. */
+function useLeaveQuestion(open: boolean, onClose: () => void, hasChanges: () => boolean) {
+  const [isAsking, setIsAsking] = useState(false);
+  if (isAsking && !open) setIsAsking(false);
+  const ask = (): void => {
+    // A phone's keyboard would cover the question. A browser gives the field its focus back itself.
+    if (Platform.OS !== "web") Keyboard.dismiss();
+    setIsAsking(true);
+  };
+  const stay = (): void => setIsAsking(false);
+  const leave = (): void => {
+    setIsAsking(false);
+    onClose();
+  };
+  const close = (): void => {
+    if (isAsking) stay();
+    else if (hasChanges()) ask();
+    else onClose();
+  };
+  return { isAsking, stay, leave, close };
+}
+
 /**
  * A modal panel on paper: a bottom sheet below 768, a centred dialog from there, both on a midnight 70%
  * scrim, with a Rozha One title and a close button.
@@ -48,18 +71,11 @@ function useSheetFields(open: boolean) {
 export function Sheet({ open, onClose, asksBeforeClosing = true, ...frame }: SheetProps) {
   const { fields, isTouched } = useSheetFields(open);
   const PageHold = useContext(PageHoldContext);
-  const [isAsking, setIsAsking] = useState(false);
-  if (isAsking && !open) setIsAsking(false);
-  const stay = (): void => setIsAsking(false);
-  const leave = (): void => {
-    setIsAsking(false);
-    onClose();
-  };
-  const close = (): void => {
-    if (isAsking) stay();
-    else if (asksBeforeClosing && fields.hasChanges()) setIsAsking(true);
-    else onClose();
-  };
+  const { isAsking, stay, leave, close } = useLeaveQuestion(
+    open,
+    onClose,
+    () => asksBeforeClosing && fields.hasChanges(),
+  );
   return (
     <UnsavedFieldsContext value={fields}>
       <SheetFrame

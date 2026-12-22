@@ -73,6 +73,23 @@ describe("Sheet", () => {
     expect(classes(screen.getByTestId("sheet-content").props.className)).toContain("pb-4");
   });
 
+  it.each(["auto", "full"] as const)(
+    "stops a tall sheet (%s) below a phone's clock, where its cross can be pressed",
+    async (size) => {
+      await renderWithProviders(
+        <SafeAreaProvider initialMetrics={IPHONE}>
+          <Sheet open onClose={() => undefined} title="Filters" testID="sheet" size={size}>
+            <Text>Body</Text>
+          </Sheet>
+        </SafeAreaProvider>,
+      );
+      expect(screen.getByTestId("sheet-room")).toHaveStyle({ paddingTop: 47 });
+      expect(classes(screen.getByTestId("sheet-panel").props.className)).toContain(
+        size === "auto" ? "max-h-full" : "h-full",
+      );
+    },
+  );
+
   it("drops the top radius on a full-height sheet", async () => {
     await renderWithProviders(
       <Sheet open onClose={() => undefined} title="Filters" testID="sheet" size="full">
