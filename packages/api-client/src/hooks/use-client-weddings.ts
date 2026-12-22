@@ -15,6 +15,9 @@ import { ME_QUERY_KEY, useMe } from "./use-me";
 /** Not under the team's key: the two are never the same person's. */
 export const CLIENT_WEDDINGS_QUERY_KEY = ["projects", "weddings"] as const;
 
+const canReadWeddings = (me: MeResponse): boolean =>
+  isFeatureOn(me, WEDDINGS_FEATURE) && me.entitlements.modules.includes("wedding_workspace");
+
 /**
  * Whether the signed-in client is on a wedding AMPM plans, with weddings switched on (D-315): it opens
  * their Wedding tab and makes their home the wedding's.
@@ -23,22 +26,31 @@ export const CLIENT_WEDDINGS_QUERY_KEY = ["projects", "weddings"] as const;
  * const isOpen = hasOwnWedding(useMe().data);
  */
 export function hasOwnWedding(me: MeResponse | undefined): boolean {
-  return (
-    me?.principal.type === "client" &&
-    isFeatureOn(me, WEDDINGS_FEATURE) &&
-    me.entitlements.modules.includes("wedding_workspace")
-  );
+  return me?.principal.type === "client" && canReadWeddings(me);
+}
+
+/**
+ * Whether the signed-in person is a demo prospect, who may look around the sample wedding (D-316). It opens
+ * the same pages as a family's own, to read and nothing more.
+ *
+ * @example
+ * const isSample = hasSampleWedding(useMe().data);
+ */
+export function hasSampleWedding(me: MeResponse | undefined): boolean {
+  return me?.principal.type === "demo" && canReadWeddings(me);
 }
 
 /**
  * The signed-in client's own weddings (`GET /projects/weddings`, D-307): where each stands and what AMPM
- * left them while one is on hold. Asks nothing while weddings are switched off, or of someone on none.
+ * left them while one is on hold; for a demo prospect, the sample one. Asks nothing while weddings are
+ * switched off, or of someone on none.
  *
  *   const held = useClientWeddings().data?.items.filter(({ status }) => status === "on_hold");
  */
 export function useClientWeddings() {
   const api = useApiClient();
-  const enabled = hasOwnWedding(useMe().data);
+  const me = useMe().data;
+  const enabled = hasOwnWedding(me) || hasSampleWedding(me);
   return useQuery<ClientWeddingList>({
     queryKey: CLIENT_WEDDINGS_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/projects/weddings", clientWeddingList, signal),

@@ -195,7 +195,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `ChatComposer` | `look`: `bar` (client chat), `pill` (inside a card), `paper` (the team on a phone), `desk` (the team at a desk, two lines with tools and a named Send) |
 | `ListItem` | `tone`: `night` or `paper` for a card of its own, `flat` or `plain` inside one |
 
-Parts the apps' screens share, in `apps/mobile/src/components`: `Panel` (a card with its heading and one thing at the right), `FactRows` (label and fact, `isStacked` in a narrow column), `ActionBanner` (the gold card with its one button), `ArchLinkCard`, `SearchField`, `ContactButtons`, `BackLink`, `PicturePage` (a page beside a drawing), `HotelPhoto`. `useWindowClass()` says which layout a screen takes, and `KeepState` (`src/lib/kept-state.tsx`) keeps what is half typed when a phone turns.
+Parts the apps' screens share, in `apps/mobile/src/components`: `Panel` (a card with its heading and one thing at the right), `FactRows` (label and fact, `isStacked` in a narrow column), `ActionBanner` (the gold card with its one button), `ArchLinkCard`, `SearchField`, `ContactButtons`, `BackLink`, `PicturePage` (a phone page that opens on a drawing, its words on a sheet of paper, night or a function's own colour, which runs on under the tab bar), `HotelPhoto`. `useWindowClass()` says which layout a screen takes, and `KeepState` (`src/lib/kept-state.tsx`) keeps what is half typed when a phone turns.
 
 The website uses the same recipes through `@ampm/ui/styles`, so every recipe stays plain classes.
 

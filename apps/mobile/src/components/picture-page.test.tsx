@@ -39,6 +39,11 @@ describe("PicturePage", () => {
     expect(classOf(screen.getByText("Words").parent)).not.toContain("on-paper");
   });
 
+  it("gives the words the colour of a function (App-Function)", async () => {
+    await show({ sheet: "sangeet" });
+    expect(classOf(screen.getByText("Words").parent)).toContain("on-sangeet");
+  });
+
   it("is as tall as the page asks", async () => {
     await show({ controls: <Text>Back</Text> });
     expect(classOf(screen.getByText("Back").parent)).toContain("h-72");
@@ -64,5 +69,7 @@ describe("PicturePage", () => {
   it("gives room to the app's tab bar", async () => {
     await show({ tabBar: <Text>Tab bar</Text> });
     expect(screen.getByText("Tab bar")).toBeOnTheScreen();
+    // The sheet's own room, so its colour runs on under the bar.
+    expect(classOf(screen.getByText("Words").parent)).toContain("pb-28");
   });
 });

@@ -1,4 +1,4 @@
-import type { CardTone, FunctionColour, SceneName, WeddingFunction } from "@ampm/ui";
+import type { FunctionColour, SceneName, WeddingFunction } from "@ampm/ui";
 
 /*
  * How a function looks by its kind (docs/design/festival-night.md §1): four have a colour and a drawing of
@@ -7,7 +7,8 @@ import type { CardTone, FunctionColour, SceneName, WeddingFunction } from "@ampm
 
 export interface FunctionLook {
   readonly colour: FunctionColour;
-  readonly tone: CardTone;
+  /** The card, or the phone's sheet, in that colour: the deep peacock for any other kind. */
+  readonly tone: WeddingFunction | "peacock";
   readonly scene: SceneName;
 }
 

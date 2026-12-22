@@ -91,13 +91,28 @@ describe("the home of a client whose wedding AMPM plans (CP-20)", () => {
     expect(screen.getByLabelText("52 days to go")).toBeOnTheScreen();
     expect(screen.getByText("Raj Niwas Palace, Udaipur · 12–14 Feb 2027")).toBeOnTheScreen();
     expect(
-      await screen.findByLabelText("Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn"),
+      await screen.findByLabelText(
+        "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned",
+      ),
     ).toBeOnTheScreen();
     expect(await screen.findByText("Ritu, Ishaan and 1 more")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("wedding-team-all"));
     expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/portal/wedding",
+      pathname: "/portal/wedding/about",
       params: { wedding: OWN_WEDDING.id },
+    });
+  });
+
+  it.each([
+    [390, "function-tile"],
+    [1440, "family-function"],
+  ])("opens a function's page from the home, at %i wide", async (width, card) => {
+    mockWindow.width = width;
+    await show(ME_SUBSCRIBER, [OWN_WEDDING]);
+    await fireEvent.press(await screen.findByTestId(`${card}-${SANGEET.id}`));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/portal/wedding/functions/[functionId]",
+      params: { functionId: SANGEET.id, wedding: OWN_WEDDING.id },
     });
   });
 

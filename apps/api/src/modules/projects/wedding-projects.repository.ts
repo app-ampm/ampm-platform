@@ -196,10 +196,14 @@ export class WeddingProjectsRepository {
     });
   }
 
-  /** The weddings a client or demo user is on, the soonest first; never those of the other kind (A-28). */
+  /**
+   * The weddings a client is on, the soonest first. A demo user is on none: every prospect reads the sample
+   * wedding, and no real one (A-28, D-316).
+   */
   forClient(principal: Principal): Promise<ClientWeddingRow[]> {
+    const sample = { isDemo: true, deletedAt: null };
     return this.prisma.weddingProject.findMany({
-      where: weddingsInScope(principal, "assigned"),
+      where: principal.type === "demo" ? sample : weddingsInScope(principal, "assigned"),
       orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
       select: CLIENT_SELECT,
     });

@@ -1,4 +1,4 @@
-import { hasOwnWedding } from "@ampm/api-client";
+import { hasOwnWedding, hasSampleWedding } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import type { IconName } from "@ampm/ui";
 
@@ -57,16 +57,20 @@ export const CHAT_AREA: ClientArea = {
 /**
  * The areas a person sees: a demo has no enquiries of its own (AMPM asks no hotel for it), and an
  * account whose plan does not hold them sees the tab locked, on the page that says what opens it. The
- * Wedding tab opens for a client whose wedding AMPM plans (D-315). All five until `/me` answers.
+ * Wedding tab opens for a client whose wedding AMPM plans (D-315), and for a demo on the sample one (D-316).
+ * All five until `/me` answers.
  */
 export function clientAreasFor(me: MeResponse | undefined): readonly ClientArea[] {
   if (!me) return CLIENT_AREAS;
-  if (me.principal.type === "demo") return CLIENT_AREAS.filter(({ key }) => key !== "enquiries");
   const isLocked: Partial<Record<ClientAreaKey, boolean>> = {
     enquiries: !me.entitlements.modules.includes("hotel_assistance"),
-    wedding: !hasOwnWedding(me),
+    wedding: !hasOwnWedding(me) && !hasSampleWedding(me),
   };
-  return CLIENT_AREAS.map((area) => ({ ...area, locked: isLocked[area.key] ?? area.locked }));
+  const isDemo = me.principal.type === "demo";
+  return CLIENT_AREAS.filter(({ key }) => !isDemo || key !== "enquiries").map((area) => ({
+    ...area,
+    locked: isLocked[area.key] ?? area.locked,
+  }));
 }
 
 /** The area whose screen is showing, from the path: the closest of its routes the path is on. */

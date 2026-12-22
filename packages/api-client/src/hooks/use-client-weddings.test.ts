@@ -1,7 +1,7 @@
 import type { MeResponse } from "@ampm/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useClientWeddings } from "./use-client-weddings";
+import { hasOwnWedding, hasSampleWedding, useClientWeddings } from "./use-client-weddings";
 
 /* The family's own weddings (D-307): who the question is asked for. */
 
@@ -32,8 +32,17 @@ beforeEach(() => {
 });
 
 describe("useClientWeddings", () => {
-  it("asks for a client who is on a wedding", () => {
+  it("asks for a client who is on a wedding, and calls it their own", () => {
     expect(useAsked({})).toBe(true);
+    const me = seen.me as MeResponse;
+    expect([hasOwnWedding(me), hasSampleWedding(me)]).toEqual([true, false]);
+  });
+
+  it("asks for a demo prospect, whose one is a sample (D-316)", () => {
+    expect(useAsked({ type: "demo" })).toBe(true);
+    const me = seen.me as MeResponse;
+    expect([hasOwnWedding(me), hasSampleWedding(me)]).toEqual([false, true]);
+    expect(useAsked({ type: "demo", features: [] })).toBe(false);
   });
 
   it("asks nothing before /me, while weddings are off, or of someone on none", () => {
@@ -41,7 +50,6 @@ describe("useClientWeddings", () => {
     expect(seen.enabled).toBeFalsy();
     expect(useAsked({ features: [] })).toBe(false);
     expect(useAsked({ modules: ["hotel_discovery"] })).toBe(false);
-    expect(useAsked({ type: "demo" })).toBe(false);
     expect(useAsked({ type: "staff" })).toBe(false);
   });
 });

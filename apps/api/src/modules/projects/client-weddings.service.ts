@@ -8,17 +8,22 @@ import {
   familyPeople,
   toClientWeddingDetail,
   toClientWeddingView,
+  type ClientWeddingParts,
 } from "./client-weddings.view.js";
+import { SAMPLE_TEAM } from "./sample-team.js";
 import { WeddingFamilyRepository } from "./wedding-family.repository.js";
 import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
 import { WeddingProjectsRepository, type ClientWeddingRow } from "./wedding-projects.repository.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 
+const SAMPLE_PEOPLE = { family: [], team: SAMPLE_TEAM } as const;
+
 /**
  * A family's own weddings (D-307): those they represent and may still read, where each stands, and what AMPM
  * left them while one is on hold; and one of them in full (CP-21, D-315). Gated on the wedding workspace, so
- * anyone else gets the 404 of a page that is not there.
+ * anyone else gets the 404 of a page that is not there. A demo prospect reads the sample wedding through the
+ * same methods, and no family's contacts, which are not theirs even as a sample (§6, D-316).
  */
 @Injectable()
 export class ClientWeddingsService {
@@ -38,15 +43,24 @@ export class ClientWeddingsService {
   async get(principal: Principal, projectId: string): Promise<ClientWeddingDetail> {
     const { userId } = entitlementGate(principal, "wedding_workspace", false);
     const wedding = await this.own(principal, projectId);
-    const [hotels, venues, representatives, contacts, team] = await Promise.all([
+    const [hotels, venues, people] = await Promise.all([
       this.hotels.list(projectId),
       this.venues.list(projectId),
+      principal.type === "demo" ? SAMPLE_PEOPLE : this.peopleOn(projectId, userId),
+    ]);
+    return toClientWeddingDetail({ wedding, hotels, venues, ...people });
+  }
+
+  private async peopleOn(
+    projectId: string,
+    readerId: string,
+  ): Promise<Pick<ClientWeddingParts, "family" | "team">> {
+    const [representatives, contacts, team] = await Promise.all([
       this.family.list(projectId),
       this.family.contacts(projectId),
       this.team.members(projectId),
     ]);
-    const family = familyPeople(representatives, contacts, userId);
-    return toClientWeddingDetail({ wedding, hotels, venues, family, team });
+    return { family: familyPeople(representatives, contacts, readerId), team };
   }
 
   /** Refuses (404) a wedding that is not the caller's, or that they may no longer read. */

@@ -1,7 +1,11 @@
 import { resolveClientEntitlements } from "@ampm/policy";
 import { describe, expect, it } from "vitest";
 
-import type { ClientPrincipal, StaffPrincipal } from "../../policy/principal.types.js";
+import type {
+  ClientPrincipal,
+  DemoPrincipal,
+  StaffPrincipal,
+} from "../../policy/principal.types.js";
 import type { ConfigService } from "./config/config.service.js";
 import { MeService } from "./me.service.js";
 
@@ -29,6 +33,8 @@ const client: ClientPrincipal = {
   entitlements: onHold,
 };
 
+const demo: DemoPrincipal = { ...client, type: "demo" };
+
 const staff: StaffPrincipal = {
   type: "staff",
   userId: "0192f3a0-7d3e-7b1a-9c2f-000000000003",
@@ -44,13 +50,14 @@ const staff: StaffPrincipal = {
 };
 
 describe("MeService", () => {
-  it("D-306, D-307: tells the team and a client which switched parts are on, and never a name the app has nothing for", async () => {
+  it("D-306, D-307, D-316: tells the team, a client and a demo which switched parts are on, and never a name the app has nothing for", async () => {
     const flags = { weddings: true, somethingElse: true };
     expect((await serviceWith(flags).view(staff)).features).toEqual(["weddings"]);
     expect((await serviceWith({ weddings: false }).view(staff)).features).toEqual([]);
     expect((await serviceWith().view(staff)).features).toEqual([]);
     expect((await serviceWith(flags).view(client)).features).toEqual(["weddings"]);
     expect((await serviceWith().view(client)).features).toEqual([]);
+    expect((await serviceWith(flags).view(demo)).features).toEqual(["weddings"]);
   });
 
   it("D-164: hands a staff member's custom roles and capabilities to the app, so it gates as the server does", async () => {

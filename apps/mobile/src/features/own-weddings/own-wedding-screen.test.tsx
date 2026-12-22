@@ -16,7 +16,7 @@ import type * as RouterStub from "../portal/portal.test-router";
 import { WeddingScreen } from "../portal/wedding-screen";
 import { onWedding, OWN_WEDDING, OWN_WEDDING_DETAIL } from "./own-weddings.fixtures";
 
-/* The family's own wedding on its tab (CP-21, D-315). */
+/* What is settled of the family's wedding, the second page of its tab (CP-21, D-315). */
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -53,7 +53,7 @@ function show(
     [path(OWN_WEDDING.id)]: data({ ...OWN_WEDDING_DETAIL, ...detail }),
     ...extra,
   });
-  return renderWithApi(<WeddingScreen weddingId={weddingId} />, api);
+  return renderWithApi(<WeddingScreen weddingId={weddingId} section="about" />, api);
 }
 
 beforeEach(() => {
@@ -132,7 +132,7 @@ describe("the family's own wedding (CP-21)", () => {
     expect(await screen.findByText("AMPM-2")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`wedding-choice-${OWN_WEDDING.id}`));
     expect(mockReplace).toHaveBeenCalledWith({
-      pathname: "/portal/wedding",
+      pathname: "/portal/wedding/about",
       params: { wedding: OWN_WEDDING.id },
     });
   });

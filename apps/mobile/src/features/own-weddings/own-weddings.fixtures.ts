@@ -1,5 +1,6 @@
 import type {
   ClientFunction,
+  ClientFunctionDetail,
   ClientWeddingDetail,
   ClientWeddingView,
   MeResponse,
@@ -83,6 +84,28 @@ export const SANGEET: ClientFunction = {
   dressCode: null,
   status: "planned",
   cancelledAt: null,
+};
+
+export const SANGEET_DETAIL: ClientFunctionDetail = {
+  ...SANGEET,
+  theme: "Family performances and a DJ",
+  dressCode: "Festive",
+  programme: [
+    {
+      id: id("61"),
+      startTime: "19:30",
+      endTime: "20:15",
+      title: "Welcome drinks and dhol",
+      description: null,
+    },
+    {
+      id: id("62"),
+      startTime: "20:15",
+      endTime: null,
+      title: "Family performances",
+      description: "Six songs",
+    },
+  ],
 };
 
 /** `me` once AMPM plans their wedding and weddings are switched on. */

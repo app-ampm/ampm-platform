@@ -176,6 +176,12 @@ describe("AppTabBar for a client", () => {
     expect(screen.getByRole("tab", { name: "More" })).toBeSelected();
   });
 
+  it("opens a demo's Wedding tab on the sample, once weddings are switched on (D-316)", async () => {
+    const demo = me("demo", [], ["wedding_workspace"]);
+    await renderBar("/portal", { ...demo, features: ["weddings"] });
+    expect(tabLabels()).toEqual(["Home", "Hotels", "Wedding", "More"]);
+  });
+
   it("opens an area through the router", async () => {
     await renderBar("/portal", me("client", []));
     await fireEvent.press(screen.getByRole("tab", { name: "Hotels" }));

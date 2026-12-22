@@ -3,7 +3,6 @@ import type { ClientWeddingView } from "@ampm/core";
 import {
   countdown,
   familyRole,
-  functionWhen,
   mainWedding,
   teamNames,
   teamWork,
@@ -68,12 +67,6 @@ describe("when and where", () => {
     expect(weddingTitle(wedding({ destination: null }))).toBe("Ananya & Kabir");
     expect(weddingSubtitle(wedding())).toBe("Raj Niwas Palace, 12–14 Feb 2027.");
     expect(weddingSubtitle(wedding({ primaryHotel: null }))).toBe("12–14 Feb 2027.");
-  });
-
-  it("says when a function is, as a family does", () => {
-    const sangeet = { functionDate: "2027-02-13", startTime: "19:30" };
-    expect(functionWhen(sangeet)).toBe("Sat 13 Feb, 7:30 pm");
-    expect(functionWhen({ ...sangeet, startTime: null })).toBe("Sat 13 Feb, time to come");
   });
 });
 

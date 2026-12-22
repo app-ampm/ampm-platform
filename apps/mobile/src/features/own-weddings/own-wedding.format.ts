@@ -1,14 +1,10 @@
 import {
   capitalised,
   countWord,
-  dayOfWeek,
   formatDayRange,
   indiaDay,
   listInWords,
-  shortDayOfWeek,
-  spokenTime,
   type ClientFamilyMember,
-  type ClientFunction,
   type ClientTeamMember,
   type ClientTeamWork,
   type ClientWeddingView,
@@ -19,7 +15,7 @@ import { representativeRole } from "@/features/weddings/wedding-people.format";
 
 /*
  * The words of a wedding as its own family reads it (CP-20, CP-21, D-315): how far off it is, where, what
- * each of AMPM's people does. Times are as a family says them ("7:30 pm"). No fetching.
+ * each of AMPM's people does. Those of its functions are in `family-function.format.ts`. No fetching.
  */
 
 const DAY_MS = 86_400_000;
@@ -30,9 +26,15 @@ const daysBetween = (from: string, to: string): number =>
 
 type Dates = Pick<ClientWeddingView, "dateFrom" | "dateTo">;
 
-/** The family's page of one of their weddings (CP-21). */
+/** The family's programme of one of their weddings (CP-22), the first page of its tab. */
 export const ownWeddingHref = (projectId: string): Href => ({
   pathname: "/portal/wedding",
+  params: { wedding: projectId },
+});
+
+/** What is settled of it, where it happens and who is on it (CP-21). */
+export const aboutWeddingHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/about",
   params: { wedding: projectId },
 });
 
@@ -111,26 +113,6 @@ export function weddingSubtitle(wedding: ClientWeddingView): string {
   const dates = weddingDates(wedding);
   return `${where ? `${where}, ` : ""}${dates}.`;
 }
-
-/** "Fri 12 Feb, 4 pm": when a function is, on its card. */
-export function functionWhen({
-  functionDate,
-  startTime,
-}: Pick<ClientFunction, "functionDate" | "startTime">): string {
-  const day = shortDayOfWeek(functionDate);
-  return startTime === null ? `${day}, time to come` : `${day}, ${spokenTime(startTime)}`;
-}
-
-/** What a screen reader hears for one: "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn". */
-export function functionSpoken({ name, functionDate, startTime, venue }: ClientFunction): string {
-  const time = startTime === null ? "time to come" : spokenTime(startTime);
-  return [name, dayOfWeek(functionDate), time, venue?.name].filter(Boolean).join(", ");
-}
-
-/** The functions still to happen: a cancelled one has no place among them. */
-export const standingFunctions = (
-  functions: readonly ClientFunction[],
-): readonly ClientFunction[] => functions.filter(({ status }) => status !== "cancelled");
 
 const WORK: Readonly<Record<ClientTeamWork, string>> = {
   planning: "planning",

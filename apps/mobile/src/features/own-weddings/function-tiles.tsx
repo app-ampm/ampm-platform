@@ -1,12 +1,21 @@
-import { View } from "react-native";
+import { Pressable } from "react-native";
 
 import { shortDayOfWeek, type ClientFunction } from "@ampm/core";
 import { spacingPx } from "@ampm/tokens";
-import { FunctionArch, ScrollRow, Text, useBreakpoint } from "@ampm/ui";
+import {
+  FunctionArch,
+  ScrollRow,
+  Text,
+  cn,
+  focusRingStyles,
+  pagePress,
+  useBreakpoint,
+} from "@ampm/ui";
 
 import { functionLook } from "@/features/wedding-functions/function-look";
+import { usePageLink } from "@/navigation/use-page-link";
 
-import { functionSpoken } from "./own-wedding.format";
+import { familyFunctionHref, functionSpoken } from "./family-function.format";
 
 /** Four across a phone (Main): 81 by 120 on the board, and never too narrow for a name. */
 const ACROSS = 4;
@@ -29,24 +38,24 @@ function widthOf(name: string, share: number): number {
   return Math.max(share, longest * LETTER + SIDES);
 }
 
-function FunctionTile({
-  fn,
-  width,
-  height,
-}: {
+interface FunctionTileProps {
+  readonly projectId: string;
   readonly fn: ClientFunction;
   readonly width: number;
   readonly height: number;
-}) {
+}
+
+function FunctionTile({ projectId, fn, width, height }: FunctionTileProps) {
+  const link = usePageLink();
   const [weekday, day] = shortDayOfWeek(fn.functionDate).split(" ");
   return (
-    <View accessible accessibilityRole="text" accessibilityLabel={functionSpoken(fn)}>
-      <FunctionArch
-        of={functionLook(fn.type).colour}
-        width={width}
-        height={height}
-        testID={`function-tile-${fn.id}`}
-      >
+    <Pressable
+      {...pagePress(link(familyFunctionHref(projectId, fn.id)))}
+      accessibilityLabel={functionSpoken(fn)}
+      className={cn("rounded active:opacity-80", focusRingStyles)}
+      testID={`function-tile-${fn.id}`}
+    >
+      <FunctionArch of={functionLook(fn.type).colour} width={width} height={height}>
         <Text weight="semibold" className="text-sm" maxFontSizeMultiplier={1.1}>
           {weekday}
         </Text>
@@ -63,17 +72,22 @@ function FunctionTile({
           {fn.name}
         </Text>
       </FunctionArch>
-    </View>
+    </Pressable>
   );
 }
 
+export interface FunctionTilesProps {
+  readonly projectId: string;
+  readonly functions: readonly ClientFunction[];
+}
+
 /**
- * The functions across a phone's home (Main), each an arch in its own colour with its day and its name.
- * More than four, or a longer name, and the row scrolls.
+ * The functions across a phone's home (Main), each an arch in its own colour with its day and its name,
+ * opening its page. More than four, or a longer name, and the row scrolls.
  *
- *   <FunctionTiles functions={standingFunctions(items)} />
+ *   <FunctionTiles projectId={wedding.id} functions={standingFunctions(items)} />
  */
-export function FunctionTiles({ functions }: { readonly functions: readonly ClientFunction[] }) {
+export function FunctionTiles({ projectId, functions }: FunctionTilesProps) {
   const { width } = useBreakpoint();
   const room = (width - GUTTERS - (ACROSS - 1) * GAP) / ACROSS;
   const share = Math.min(WIDEST, Math.max(NARROWEST, room));
@@ -88,6 +102,7 @@ export function FunctionTiles({ functions }: { readonly functions: readonly Clie
       {functions.map((fn) => (
         <FunctionTile
           key={fn.id}
+          projectId={projectId}
           fn={fn}
           width={widthOf(fn.name, share)}
           height={hasTwoLines ? TALL : HEIGHT}

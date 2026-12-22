@@ -9,7 +9,8 @@ import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { WhatsNew } from "@/features/notifications/whats-new";
 import { FamilyFunctionCard } from "@/features/own-weddings/family-function-card";
 import { FunctionTiles } from "@/features/own-weddings/function-tiles";
-import { mainWedding, standingFunctions } from "@/features/own-weddings/own-wedding.format";
+import { standingFunctions } from "@/features/own-weddings/family-function.format";
+import { mainWedding } from "@/features/own-weddings/own-wedding.format";
 import { SetupCard } from "@/features/own-weddings/setup-card";
 import { TeamCard } from "@/features/own-weddings/team-card";
 import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
@@ -63,11 +64,11 @@ function Functions({ wedding }: { readonly wedding: ClientWeddingView }) {
       </Card>
     );
   }
-  if (!isWide) return <FunctionTiles functions={standing} />;
+  if (!isWide) return <FunctionTiles projectId={wedding.id} functions={standing} />;
   return (
     <Grid columns={{ md: 2, lg: standing.length === 4 ? 4 : 3 }} gap={5.5} testID="function-cards">
       {standing.map((fn) => (
-        <FamilyFunctionCard key={fn.id} fn={fn} />
+        <FamilyFunctionCard key={fn.id} projectId={wedding.id} fn={fn} />
       ))}
     </Grid>
   );

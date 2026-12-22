@@ -1,0 +1,18 @@
+import type { TeamMemberRow } from "./wedding-team.repository.js";
+
+/** One invented person at AMPM, by the keys of the roles they would hold. */
+const person = (last: number, name: string, roleKey: string, isLead = false): TeamMemberRow => {
+  const id = `0192f3a0-7d3e-7b1a-9c2f-00000000053${last}`;
+  return { id, membershipId: id, name, isLead, roleNames: [], roleKeys: [roleKey] };
+};
+
+/**
+ * Who runs the sample wedding a demo prospect looks around (D-316): the names of the design boards. They are
+ * written here and are not users, so nobody can sign in as one, be given their work, or find them in a list.
+ */
+export const SAMPLE_TEAM: readonly TeamMemberRow[] = [
+  person(1, "Ritu Kapoor", "project_manager", true),
+  person(2, "Ishaan Sethi", "creative"),
+  person(3, "Dev Rao", "vendor_coordinator"),
+  person(4, "Zoya Khan", "hospitality"),
+];

@@ -6,7 +6,7 @@ import { Avatar, Button, Card, cn, Row, Stack, Text } from "@ampm/ui";
 import { useIsChatClient } from "@/navigation/client-chat";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { ownWeddingHref, teamNames, teamWork } from "./own-wedding.format";
+import { aboutWeddingHref, teamNames, teamWork } from "./own-wedding.format";
 
 /** How many are named at a desk; the wedding's own page has them all. */
 const NAMED = 4;
@@ -91,7 +91,7 @@ export function TeamCard({ weddingId, team, isList, className }: TeamCardProps) 
         ) : null}
         <Button
           variant="secondary"
-          {...link(ownWeddingHref(weddingId))}
+          {...link(aboutWeddingHref(weddingId))}
           className={ACTION}
           testID="wedding-team-all"
         >
