@@ -60,7 +60,8 @@ export function staffEnquiriesPath(query: StaffEnquiriesQuery): string {
 }
 
 /**
- * The staff hotel-enquiry pipeline (`GET /consultancy-admin/enquiries`); internal (staff) fields.
+ * The staff hotel-enquiry pipeline (`GET /consultancy-admin/enquiries`); internal (staff) fields. Longest
+ * wait first; with an `accountId`, that client's own, newest first.
  * Pass `enabled: false` when the signed-in role lacks the grant, so no refused request is sent.
  */
 export function useStaffEnquiries(

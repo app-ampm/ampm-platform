@@ -15,8 +15,9 @@ export interface EnquiryQueueListProps extends QueueFilter {
 }
 
 /**
- * The enquiries as cards, newest first as the API sends them, or why there are none. The API hands over
- * the newest; when there are older ones, the foot of the list says how to reach them.
+ * The enquiries as cards in the API's order, or why there are none: longest wait first, what waits on
+ * AMPM before what waits on others, what is done last. When there are more than the API hands over, the
+ * foot of the list says how to reach them.
  */
 export function EnquiryQueueList({
   enquiries,
@@ -44,7 +45,7 @@ export function EnquiryQueueList({
             ))}
             {page.nextCursor === null ? null : (
               <Text tone="muted" className="px-2 text-sm">
-                These are the newest. Choose a stage to see older ones.
+                These have waited longest. Choose a stage to see the rest.
               </Text>
             )}
           </>
