@@ -54,6 +54,8 @@ const UNLISTED = {
   "/sign-in": "Sign in",
   "/weddings/[projectId]": "Wedding",
   "/weddings/[projectId]/edit": "Edit wedding",
+  "/weddings/[projectId]/functions": "Functions of the wedding",
+  "/weddings/[projectId]/functions/[functionId]": "Function",
   "/weddings/[projectId]/people": "People on the wedding",
   "/weddings/[projectId]/hotels": "Hotels of the wedding",
 } as const;

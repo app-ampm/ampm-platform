@@ -142,7 +142,7 @@ describe("the People tab (TW-33)", () => {
     expect(
       await screen.findByText("Who is on this wedding isn’t part of your role"),
     ).toBeOnTheScreen();
-    expect(screen.queryByTestId("wedding-tabs")).toBeNull();
+    expect(screen.queryByTestId("wedding-tabs-people")).toBeNull();
   });
 
   it("lets nobody new onto a finished wedding", async () => {
@@ -157,7 +157,9 @@ describe("the People tab (TW-33)", () => {
     const routes = { ...people(), [`${WEDDING}/team`]: () => failure("internal_error", 500) };
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), routes).fetch);
     expect(await screen.findByTestId(`family-${RAKESH_ID}`)).toBeOnTheScreen();
-    expect(await screen.findByText("Our team")).toBeOnTheScreen();
+    // Its title alone is on the card while it loads too, and that one goes.
+    expect(await screen.findByRole("button", { name: /Try again/ })).toBeOnTheScreen();
+    expect(screen.getByText("Our team")).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-team")).toBeNull();
   });
 });

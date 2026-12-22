@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { addMonths, dayInFull, monthOf, monthTitle, monthWeeks, readDay } from "./calendar";
+import {
+  addMonths,
+  dayInFull,
+  dayOfWeek,
+  monthOf,
+  monthTitle,
+  monthWeeks,
+  readDay,
+} from "./calendar";
 
 describe("readDay", () => {
   it("reads a day however it is written, the day before the month", () => {
@@ -44,6 +52,7 @@ describe("the months of a calendar", () => {
   it("names a month and a day in full", () => {
     expect(monthTitle({ year: 2027, month: 2 })).toBe("February 2027");
     expect(dayInFull("2027-02-14")).toBe("Sunday 14 February 2027");
+    expect(dayOfWeek("2027-02-14")).toBe("Sunday 14 February");
   });
 
   it("lays a month out in weeks from Sunday, every day once", () => {

@@ -161,6 +161,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Badge` | Gold with midnight figures. On the active rail or nav item, midnight with gold figures |
 | `Input`, `Select`, `DateInput`, `DateRangeField` | Cream `bg-field` on every ground, 1.5px `border-field-line`, radius 16, 50 tall (56 on a guest page), text 16 weight 600, label above at 15 weight 700. A search box stays a pill: `look="search"`. `look="bar"` and `look="row"` stand inside a filter bar or a table row. A press anywhere on the field, its icon and label included, starts typing |
 | `DateInput` | A date is chosen from the calendar its button opens, or typed the way anyone writes one ("12 Feb 2027", "12/2/2027"), and reads back as "12 Feb 2027" (D-273). `earliest` and `latest` are the days it offers |
+| `TimeInput` | A time of day, typed the way anyone writes one ("7.30 pm", "1930") and read back on the 24-hour clock as "19:30" (D-314) |
 | `Calendar` | A month of days, 44 tall, with the months either side: the chosen one deep peacock, today ringed, a day that can't be chosen struck through |
 | Field error | An icon and one line under the field that names the fix, in `text-alert`. The border turns `border-alert`. What was typed stays |
 | Focus | A 3px ring, 2 away. **Midnight on paper and on light colours, gold on night** (`border-focus` does this by itself) |
@@ -168,7 +169,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Toggle` | 52 × 32. On: `bg-highlight-deep`. Off: `bg-field-edge`. Pearl knob (`bg-highlight-deep-ink`) |
 | `SegmentedControl` | `variant` is `pill` (default, a track), `tabs` (no track, the active one pearl) or `nav` (the pages of an area, where only the one you are on has a fill). On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text. `scrollable`: a long strip scrolls sideways, keeps the open tab centred and shows a round arrow at each end that hides tabs (D-263) |
 | `ScrollRow` | A row of chips or tiles longer than the window, with the same round arrow at each end that hides some. From 768 a row of chips wraps instead |
-| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted. That is `kind="view"`; `kind="filter"`, for several on at once, turns peacock with a tick, and `of` gives a function's filter its own colour |
+| `FilterChip` | 48 tall. Off: night card, pearl text. On: pearl, midnight text. The count sits inside it, muted. That is `kind="view"`; `kind="filter"`, for several on at once, turns peacock with a tick. `of` gives a function's chip its own colour while it is on, and a view shows the function's mark while it is off |
 | `DataTable` | On a paper card. Header 15 weight 700 muted, in sentence case. Cells 16. Rows ruled in pearl shade. Money right-aligned |
 | `InternalPanel` | Label "Only the team sees this" in `text-internal-ink`, with an eye-off icon. On night `#2B2A33` with a dashed gold edge; on paper `#FBF1D3` with a dashed `#9A7420` edge. In a table, each internal figure sits in its own small dashed box |
 | `TabBar` | **Docked**: the full width, night card, 26 radius on the top corners only, 88 tall with the home indicator. Every tab has an icon and a label. The active icon sits in a 52 × 32 peacock pill, which doesn't slide between tabs. At most five tabs |
@@ -185,7 +186,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Avatar` | 42 to 48, `2xl` on a person's own page. Gold, `highlight` (peacock) for a client, `ink` (midnight) on a gold card |
 | **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
 | **New: `Garland`** | Section 4 |
-| **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name |
+| **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name. `other`, for a function without a colour of its own, is the deep peacock (D-314) |
 | **New: `Artwork`** | One of the drawings, by scene. `sceneFor(destination, key)` picks it, so one hotel always has one drawing |
 | **New: `FactList`** | A label at the left, its fact at the right, ruled rows |
 | **New: `ChoiceRow`** | One answer among a few, as a row to tap |

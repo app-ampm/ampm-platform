@@ -136,6 +136,7 @@ export const uiCopy = {
     today: "today",
     clear: "Clear this date",
   },
+  time: { placeholder: "e.g. 19:30" },
   dateRange: {
     custom: "Custom range",
     from: "From",

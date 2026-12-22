@@ -85,10 +85,17 @@ export function monthTitle({ year, month }: CalendarMonth): string {
   return `${MONTH_NAMES[month - 1] ?? ""} ${year}`;
 }
 
+const weekdayOf = (day: string): string =>
+  WEEKDAY_NAMES[new Date(`${day}T00:00:00.000Z`).getUTCDay()] ?? "";
+
 /** A day in full, as a screen reader should say it: "Sunday 14 February 2027". */
 export function dayInFull(day: string): string {
-  const weekday = WEEKDAY_NAMES[new Date(`${day}T00:00:00.000Z`).getUTCDay()] ?? "";
-  return `${weekday} ${Number(day.slice(8, 10))} ${monthTitle(monthOf(day))}`;
+  return `${weekdayOf(day)} ${Number(day.slice(8, 10))} ${monthTitle(monthOf(day))}`;
+}
+
+/** The same without its year, for a day of a wedding whose year is known: "Sunday 14 February". */
+export function dayOfWeek(day: string): string {
+  return dayInFull(day).replace(/ \d{4}$/, "");
 }
 
 /**

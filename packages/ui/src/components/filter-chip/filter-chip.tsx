@@ -9,7 +9,7 @@ import { Pressable, View, type PressableProps } from "react-native";
 import { uiCopy } from "../../copy";
 import { useUnsavedField } from "../../hooks/use-unsaved-field";
 import { cn } from "../../lib/cn";
-import type { WeddingFunction } from "../function-mark/function-mark.styles";
+import { FunctionMark, type FunctionColour } from "../function-mark";
 import { Icon, type IconName } from "../icon";
 import { Text } from "../text";
 import {
@@ -30,8 +30,11 @@ export interface FilterChipProps extends Omit<PressableProps, "children" | "disa
    * several that can be on at once: on, it turns peacock and shows a tick.
    */
   readonly kind?: FilterChipKind | undefined;
-  /** The wedding function a filter stands for: on, it turns that function's own colour. */
-  readonly of?: WeddingFunction | undefined;
+  /**
+   * The wedding function the chip stands for: on, it turns that function's own colour. A view that is off
+   * shows the function's mark.
+   */
+  readonly of?: FunctionColour | undefined;
   readonly selected?: boolean | undefined;
   readonly icon?: IconName | undefined;
   /** A number after the label, quieter than it: "Old rates 27". */
@@ -44,7 +47,7 @@ interface PillProps {
   readonly label: string;
   readonly count: number | undefined;
   readonly kind: FilterChipKind;
-  readonly of: WeddingFunction | undefined;
+  readonly of: FunctionColour | undefined;
   readonly icon: IconName | undefined;
   readonly selected: boolean;
   readonly disabled: boolean;
@@ -68,11 +71,12 @@ function ChipPill(pill: PillProps) {
     <View
       className={cn(
         filterChipStyles({ ...look, nested: true }),
-        of && !disabled && functionChipStyles({ of, selected }),
+        of && !disabled && functionChipStyles({ kind, of, selected }),
       )}
       testID={testID ? `${testID}-pill` : undefined}
     >
       {icon ? <Icon name={icon} size="sm" tone="inherit" className={chipInk(pill)} /> : null}
+      {of && kind === "view" && !selected ? <FunctionMark of={of} size="sm" /> : null}
       <Text
         variant="label"
         tone="inherit"
@@ -99,6 +103,7 @@ function ChipPill(pill: PillProps) {
  *   <FilterChip label="Old rates" count={27} selected={view === "old"} onPress={() => setView("old")} />
  *   <FilterChip kind="filter" label="Lake view" selected={lakeView} onPress={toggleLakeView} />
  *   <FilterChip kind="filter" of="sangeet" label="Sangeet" selected={hasSangeet} onPress={toggle} />
+ *   <FilterChip of="haldi" label="Haldi" selected={isOpen} onPress={openHaldi} />
  */
 export const FilterChip: ForwardRefExoticComponent<
   FilterChipProps & RefAttributes<ComponentRef<typeof Pressable>>

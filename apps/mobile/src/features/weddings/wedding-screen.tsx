@@ -12,17 +12,18 @@ import {
   ScreenHeader,
   Skeleton,
   Stack,
-  StatusChip,
   Text,
   useLayoutAt,
 } from "@ampm/ui";
 
 import { PicturePage } from "@/components/picture-page";
+import { WeddingFunctions } from "@/features/wedding-functions/wedding-functions";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { useWeddingPermissions } from "./use-wedding-permissions";
+import { underName, WeddingChip, WideWeddingFrame } from "./wedding-frame";
 import { WeddingMoveButtons } from "./wedding-move-buttons";
 import { WeddingMoveSheet } from "./wedding-move-sheet";
 import type { WeddingVerb } from "./wedding-moves";
@@ -30,13 +31,7 @@ import { WeddingOverview } from "./wedding-overview";
 import { WeddingPeople } from "./wedding-people";
 import { WeddingPlaces } from "./wedding-places";
 import { WeddingTabs, type WeddingSection } from "./wedding-tabs";
-import {
-  daysToGo,
-  WEDDING_NOT_FOUND,
-  weddingDays,
-  weddingEditHref,
-  weddingStatus,
-} from "./weddings.format";
+import { WEDDING_NOT_FOUND, weddingEditHref } from "./weddings.format";
 
 const BACK_LABEL = "Back to weddings";
 /** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
@@ -52,6 +47,7 @@ interface WeddingPageProps {
 /** What the open tab holds. */
 function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBar">) {
   if (section === "people") return <WeddingPeople wedding={wedding} />;
+  if (section === "functions") return <WeddingFunctions wedding={wedding} />;
   if (section === "hotels") return <WeddingPlaces wedding={wedding} />;
   return <WeddingOverview wedding={wedding} onMove={onMove} />;
 }
@@ -79,18 +75,6 @@ function EditButton({
       {isRound ? undefined : "Edit"}
     </Button>
   );
-}
-
-function WeddingChip({ wedding }: { readonly wedding: WeddingProjectStaffView }) {
-  const { label, tone } = weddingStatus(wedding.status);
-  return <StatusChip label={label} tone={tone} testID="wedding-status" />;
-}
-
-/** "12–14 Feb 2027, Raj Niwas Palace. 98 days to go." */
-function underName(wedding: WeddingProjectStaffView): string {
-  const where = wedding.primaryHotel?.name ?? wedding.destination?.name;
-  const days = weddingDays(wedding);
-  return `${where ? `${days}, ${where}` : days}. ${daysToGo(wedding, new Date())}.`;
 }
 
 /** Whose it is, how far off, where it stands and what can be done about that, on a phone's sheet. */
@@ -147,31 +131,22 @@ function PhoneWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
 function WideWedding({ wedding, section, tabBar, onMove }: WeddingPageProps) {
   const back = useBackTo("/weddings");
   return (
-    <Screen
-      width="wide"
+    <WideWeddingFrame
+      wedding={wedding}
+      section={section}
       tabBar={tabBar}
-      header={
-        <Stack gap={4}>
-          <ScreenHeader
-            title={wedding.name}
-            subtitle={underName(wedding)}
-            onBack={back}
-            backLabel={BACK_LABEL}
-            badge={<WeddingChip wedding={wedding} />}
-            actions={
-              <>
-                <WeddingMoveButtons wedding={wedding} onMove={onMove} />
-                <EditButton wedding={wedding} look="wide" />
-              </>
-            }
-          />
-          <WeddingTabs wedding={wedding} section={section} />
-        </Stack>
+      onBack={back}
+      backLabel={BACK_LABEL}
+      actions={
+        <>
+          <WeddingMoveButtons wedding={wedding} onMove={onMove} />
+          <EditButton wedding={wedding} look="wide" />
+        </>
       }
       testID="wedding"
     >
       <WeddingBody wedding={wedding} section={section} onMove={onMove} />
-    </Screen>
+    </WideWeddingFrame>
   );
 }
 
@@ -194,7 +169,7 @@ export interface WeddingScreenProps {
 /**
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
  * where it stands, with what can be done about that (D-307), then its parts as tabs: what is known of it,
- * the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
+ * its functions (TW-34), the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
  */

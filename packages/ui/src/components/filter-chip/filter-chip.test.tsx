@@ -104,6 +104,24 @@ describe("FilterChip", () => {
     expect(classes(filterChipStyles({ kind: "view" }))).toContain("min-h-touch");
   });
 
+  // One wedding function of several, at the top of a function's page.
+  it("marks a view of a function while it is off, and takes the function's colour while it is on", async () => {
+    await renderWithProviders(
+      <>
+        <FilterChip of="haldi" label="Haldi" testID="off" />
+        <FilterChip of="other" label="Farewell brunch" selected testID="on" />
+      </>,
+    );
+    expect(classes(screen.getByTestId("off-pill").props.className)).toContain("bg-track");
+    const on = classes(screen.getByTestId("on-pill").props.className);
+    expect(on).toContain("bg-highlight-deep");
+    expect(on).not.toContain("bg-primary");
+    expect(classes(screen.getByText("Farewell brunch").props.className)).toContain(
+      "text-highlight-deep-ink",
+    );
+    expect(screen.getByRole("button", { name: "Farewell brunch" })).toBeSelected();
+  });
+
   it("has no hover tint while disabled, and stays bold in every state", () => {
     expect(filterChipStyles({ selected: true, disabled: true })).not.toContain("hover:");
     expect(filterChipLabelStyles()).toContain("font-sans-bold");

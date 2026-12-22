@@ -55,6 +55,18 @@ export const weddingHotelsHref = (projectId: string): Href => ({
   params: { projectId },
 });
 
+/** The page of one wedding's functions, by day. */
+export const weddingFunctionsHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/functions",
+  params: { projectId },
+});
+
+/** The page of one function. */
+export const weddingFunctionHref = (projectId: string, functionId: string): Href => ({
+  pathname: "/weddings/[projectId]/functions/[functionId]",
+  params: { projectId, functionId },
+});
+
 /** What someone reads at an address of the weddings while they are switched off. */
 export const WEDDINGS_OFF = {
   icon: "lock",

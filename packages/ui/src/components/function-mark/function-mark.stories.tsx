@@ -9,6 +9,7 @@ const FUNCTIONS = [
   ["haldi", "Haldi"],
   ["sangeet", "Sangeet"],
   ["wedding", "Wedding"],
+  ["other", "Reception"],
 ] as const;
 
 export const stories = defineStories({

@@ -1,5 +1,5 @@
 import { variants, type VariantProps } from "../../lib/variants";
-import type { WeddingFunction } from "../function-mark/function-mark.styles";
+import type { FunctionColour } from "../function-mark/function-mark.styles";
 import { focusRingStyles, groupFocusRingStyles } from "../../lib/surface-styles";
 
 /**
@@ -108,19 +108,23 @@ export const filterChipCountStyles = variants("font-sans-semibold tabular-nums w
 });
 
 /**
- * A filter that stands for a wedding function ("Sangeet"): an outline while it is off, that function's
- * own colour and a tick while it is on. Merge it over `filterChipStyles`.
+ * A chip that stands for a wedding function ("Sangeet"): that function's own colour while it is on. Off, a
+ * filter is an outline, and a view stays the night pill with the function's mark in it. Merge it over
+ * `filterChipStyles`.
  */
 export const functionChipStyles = variants("min-h-touch px-4 md:min-h-12.5 md:px-5", {
   variants: {
-    of: { mehendi: "", haldi: "", sangeet: "", wedding: "" },
-    selected: { true: "", false: "border-field-line bg-transparent" },
+    kind: { view: "", filter: "" },
+    of: { mehendi: "", haldi: "", sangeet: "", wedding: "", other: "" },
+    selected: { true: "", false: "" },
   },
   compoundVariants: [
+    { kind: "filter", selected: false, className: "border-field-line bg-transparent" },
     { of: "mehendi", selected: true, className: "bg-function-mehendi" },
     { of: "haldi", selected: true, className: "bg-function-haldi" },
     { of: "sangeet", selected: true, className: "bg-function-sangeet" },
     { of: "wedding", selected: true, className: "bg-function-wedding" },
+    { of: "other", selected: true, className: "bg-highlight-deep" },
   ],
 });
 
@@ -130,4 +134,5 @@ export const functionChipInk = {
   haldi: "text-function-haldi-ink",
   sangeet: "text-function-sangeet-ink",
   wedding: "text-function-wedding-ink",
-} as const satisfies Record<WeddingFunction, string>;
+  other: "text-highlight-deep-ink",
+} as const satisfies Record<FunctionColour, string>;

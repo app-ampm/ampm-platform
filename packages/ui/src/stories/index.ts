@@ -49,6 +49,7 @@ import { stories as statusChip } from "../components/status-chip/status-chip.sto
 import { stories as stepper } from "../components/stepper/stepper.stories";
 import { stories as tabBar } from "../components/tab-bar/tab-bar.stories";
 import { stories as text } from "../components/text/text.stories";
+import { stories as timeInput } from "../components/time-input/time-input.stories";
 import { stories as toast } from "../components/toast/toast.stories";
 import { stories as toggle } from "../components/toggle/toggle.stories";
 import type { StoryModule } from "./define";
@@ -75,6 +76,7 @@ export const allStories: readonly StoryModule[] = [
   select,
   calendar,
   dateInput,
+  timeInput,
   dateRangeField,
   statusChip,
   chat,

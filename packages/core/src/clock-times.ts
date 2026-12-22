@@ -56,3 +56,34 @@ export function intoFunction(time: string, functionStart: string | null): number
   const turn = functionStart === null ? TURN_WITH_NO_START : minutesOf(functionStart) - LEAD;
   return (minutesOf(time) - turn + 2 * DAY) % DAY;
 }
+
+/** "19:30", "19.30", "1930", "9": hours and minutes on the 24-hour clock, or the hour alone. */
+const ON_24_HOURS = /^(\d{1,2})(?:[:. ]?([0-5]\d))?$/;
+/** "7:30 pm", "7.30pm", "7 p.m.". */
+const ON_12_HOURS = /^(\d{1,2})(?:[:. ]?([0-5]\d))?\s*([ap])\.?\s?m\.?$/i;
+
+const HALF_DAY = 12;
+
+/** The hour on the 24-hour clock; null for one no clock shows ("13 pm", "0 am"). */
+function hourOf(hour: number, half: string | undefined): number | null {
+  if (half === undefined) return hour <= 23 ? hour : null;
+  if (hour < 1 || hour > HALF_DAY) return null;
+  return (hour % HALF_DAY) + (half.toLowerCase() === "p" ? HALF_DAY : 0);
+}
+
+/**
+ * The time someone typed, as the wire carries it, however they wrote it; null when it is not a whole time.
+ * Without am or pm it is read on the 24-hour clock, so "7:30" is the morning's.
+ *
+ *   readTime("7:30 pm") // "19:30"
+ *   readTime("1930")    // "19:30"
+ *   readTime("25:00")   // null
+ */
+export function readTime(text: string): string | null {
+  const written = text.trim();
+  const parts = ON_24_HOURS.exec(written) ?? ON_12_HOURS.exec(written);
+  if (!parts) return null;
+  const [, hours = "", minutes = "00", half] = parts;
+  const hour = hourOf(Number(hours), half);
+  return hour === null ? null : `${String(hour).padStart(2, "0")}:${minutes}`;
+}

@@ -93,6 +93,7 @@ export type {
 export {
   addMonths,
   dayInFull,
+  dayOfWeek,
   monthOf,
   monthTitle,
   monthWeeks,
@@ -114,7 +115,7 @@ export {
   formatShortDayRange,
 } from "./dates";
 export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
-export { CLOCK_TIME, endsAfter, endsNextDay, intoFunction } from "./clock-times";
+export { CLOCK_TIME, endsAfter, endsNextDay, intoFunction, readTime } from "./clock-times";
 export { capitalised, countWord, listInWords } from "./words";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";
 

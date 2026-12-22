@@ -3,12 +3,19 @@ import { useRouter, type Href } from "expo-router";
 import type { WeddingProjectStaffView } from "@ampm/core";
 import { SegmentedControl } from "@ampm/ui";
 
+import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
+
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
-import { weddingHotelsHref, weddingHref, weddingPeopleHref } from "./weddings.format";
+import {
+  weddingFunctionsHref,
+  weddingHotelsHref,
+  weddingHref,
+  weddingPeopleHref,
+} from "./weddings.format";
 
 /** The parts of a wedding, each a page of its own. */
-export type WeddingSection = "overview" | "people" | "hotels";
+export type WeddingSection = "overview" | "functions" | "people" | "hotels";
 
 interface Tab {
   readonly value: WeddingSection;
@@ -22,6 +29,26 @@ export interface WeddingTabsProps {
   readonly section: WeddingSection;
 }
 
+/** The parts of the wedding this person may open, in the order of their tabs. */
+function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
+  const { id } = wedding;
+  const functions = useFunctionPermissions(wedding);
+  const people = useWeddingPeoplePermissions(wedding);
+  const places = useWeddingPlacesPermissions(wedding);
+  const all: readonly (Tab & { readonly canOpen: boolean })[] = [
+    { value: "overview", label: "Overview", href: weddingHref(id), canOpen: true },
+    {
+      value: "functions",
+      label: "Functions",
+      href: weddingFunctionsHref(id),
+      canOpen: functions.canOpen,
+    },
+    { value: "people", label: "People", href: weddingPeopleHref(id), canOpen: people.canOpen },
+    { value: "hotels", label: "Hotels", href: weddingHotelsHref(id), canOpen: places.canOpen },
+  ];
+  return all.filter(({ canOpen }) => canOpen);
+}
+
 /**
  * The parts of a wedding the person may open (Admin-Members); nothing for someone with only the first. A
  * tab replaces the page rather than stacking it, so back always returns to the weddings.
@@ -30,24 +57,7 @@ export interface WeddingTabsProps {
  */
 export function WeddingTabs({ wedding, section }: WeddingTabsProps) {
   const router = useRouter();
-  const people = useWeddingPeoplePermissions(wedding);
-  const places = useWeddingPlacesPermissions(wedding);
-  const all: readonly (Tab & { readonly canOpen: boolean })[] = [
-    { value: "overview", label: "Overview", href: weddingHref(wedding.id), canOpen: true },
-    {
-      value: "people",
-      label: "People",
-      href: weddingPeopleHref(wedding.id),
-      canOpen: people.canOpen,
-    },
-    {
-      value: "hotels",
-      label: "Hotels",
-      href: weddingHotelsHref(wedding.id),
-      canOpen: places.canOpen,
-    },
-  ];
-  const tabs = all.filter(({ canOpen }) => canOpen);
+  const tabs = useOpenTabs(wedding);
   if (tabs.length === 1) return null;
   const open = (value: string): void => {
     const tab = tabs.find((each) => each.value === value);

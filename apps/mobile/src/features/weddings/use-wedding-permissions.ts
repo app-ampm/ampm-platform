@@ -5,6 +5,7 @@ import {
   type WeddingProjectStaffView,
   type WeddingProjectSummary,
 } from "@ampm/core";
+import type { PolicyPrincipal } from "@ampm/policy";
 
 import { openMoves, type WeddingVerb } from "./wedding-moves";
 
@@ -44,6 +45,20 @@ export function useMayOnWedding(): (key: string) => (wedding: Wedding) => boolea
 }
 
 /**
+ * The person as the policy engine weighs them on one wedding, for a right it narrows to some fields or a
+ * move between statuses; null until `/me` answers.
+ *
+ *   const principal = useWeddingPrincipal()(wedding);
+ *   principal !== null && can(principal, "functions.functions.update", { projectId: wedding.id });
+ */
+export function useWeddingPrincipal(): (wedding: Wedding) => PolicyPrincipal | null {
+  const me = useMe().data;
+  const principal = me ? staffPolicyPrincipal(me) : null;
+  return (wedding) =>
+    principal && { ...principal, projectIds: isOnWedding(me, wedding) ? [wedding.id] : [] };
+}
+
+/**
  * What the person may do with weddings (permission-matrix §5.5). A Project Manager changes the weddings
  * they are on: one they run, or one `/me` lists them on. Hiding a button is a convenience; the server
  * decides.
@@ -55,12 +70,9 @@ export function useWeddingPermissions(): WeddingPermissions {
   const me = useMe().data;
   const may = useMayOnWedding();
   const isOpen = isFeatureOn(me, WEDDINGS_FEATURE);
-  const principal = me ? staffPolicyPrincipal(me) : null;
+  const principalOn = useWeddingPrincipal();
   const movesOf = (wedding: WeddingProjectStaffView): readonly WeddingVerb[] =>
-    openMoves(
-      principal && { ...principal, projectIds: isOnWedding(me, wedding) ? [wedding.id] : [] },
-      wedding,
-    );
+    openMoves(principalOn(wedding), wedding);
   return {
     isOff: me !== undefined && !isOpen,
     reachesAll: access.can(`${WEDDINGS}.read`),

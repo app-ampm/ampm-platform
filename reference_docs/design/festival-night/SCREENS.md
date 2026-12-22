@@ -92,7 +92,8 @@ No API and no route yet. Build these from the boards when the module's sprint co
 | [Admin-States](screens/pictures/Admin-States.jpg) ([html](screens/html/Admin-States.html)) | every screen | every route | `packages/ui/src/components/state-view`<br>`packages/ui/src/components/empty-state`<br>`packages/ui/src/components/error-state` | 3 | The six states are shared components |
 | [Admin-Weddings](screens/pictures/Admin-Weddings.jpg) ([html](screens/html/Admin-Weddings.html)) | TW-30 | /weddings | `features/weddings/weddings-list-screen.tsx` | Phase 2, 1b | Readiness and what each waits for join with their slices |
 | [Admin-NewWedding](screens/pictures/Admin-NewWedding.jpg) ([html](screens/html/Admin-NewWedding.html)) | TW-31 | /weddings/new, /weddings/[projectId]/edit | `features/weddings/wedding-form-screen.tsx` | Phase 2, 1b |  |
-| [Admin-Wedding](screens/pictures/Admin-Wedding.jpg) ([html](screens/html/Admin-Wedding.html)) | TW-32 | /weddings/[projectId] | `features/weddings/wedding-screen.tsx` | Phase 2, 1b | The parts that exist: functions, money, people and readiness join with their slices |
+| [Admin-Wedding](screens/pictures/Admin-Wedding.jpg) ([html](screens/html/Admin-Wedding.html)) | TW-32 | /weddings/[projectId] | `features/weddings/wedding-screen.tsx` | Phase 2, 1b | The parts that exist, its functions by day among them; money and readiness join with their slices |
+| [Admin-Function](screens/pictures/Admin-Function.jpg) ([html](screens/html/Admin-Function.html)) | TW-34, TW-35 | /weddings/[projectId]/functions, /weddings/[projectId]/functions/[functionId] | `features/wedding-functions/wedding-functions.tsx`<br>`features/wedding-functions/function-screen.tsx` | Phase 2, 1g | The programme stands where the running order is; checks, vendors, dinner and the rain plan join with their slices |
 
 ## Admin workspace: waits for its module
 
@@ -101,7 +102,6 @@ No API and no route yet.
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
 | [Admin-Members](screens/pictures/Admin-Members.jpg) ([html](screens/html/Admin-Members.html)) | TW-33 | `projects` |  |
-| [Admin-Function](screens/pictures/Admin-Function.jpg) ([html](screens/html/Admin-Function.html)) | TW-34, TW-35 | `projects` |  |
 | [Admin-Files](screens/pictures/Admin-Files.jpg) ([html](screens/html/Admin-Files.html)) | TW-44 | `projects` |  |
 | [Admin-Calendar](screens/pictures/Admin-Calendar.jpg) ([html](screens/html/Admin-Calendar.html)) | TW-02 | `projects` |  |
 | [Admin-Budget](screens/pictures/Admin-Budget.jpg) ([html](screens/html/Admin-Budget.html)) | TW-36, TW-37 | `budget` |  |

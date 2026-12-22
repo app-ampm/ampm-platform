@@ -178,7 +178,9 @@ describe("the Hotels tab (TW-33, D-311)", () => {
   it("says when the places did not load", async () => {
     const routes = { ...places(), [`${WEDDING}/places`]: () => failure("internal_error", 500) };
     await renderWithApi(page, weddingsApi(weddingsMe(["SA"]), routes).fetch);
-    expect(await screen.findByText("Other venues")).toBeOnTheScreen();
+    // Its title alone is on the card while it loads too, and that one goes.
+    expect(await screen.findAllByRole("button", { name: /Try again/ })).toHaveLength(2);
+    expect(screen.getByText("Other venues")).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-hotels")).toBeNull();
   });
 });

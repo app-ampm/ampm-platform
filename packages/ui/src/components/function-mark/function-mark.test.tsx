@@ -11,4 +11,10 @@ describe("FunctionMark", () => {
       expect(mark.props["aria-hidden"]).toBe(true);
     },
   );
+
+  it("draws any other function in the deep peacock they share", async () => {
+    await renderWithProviders(<FunctionMark of="other" testID="mark" />);
+    const mark = screen.getByTestId("mark", { includeHiddenElements: true });
+    expect(classes(mark.props.className)).toContain("text-highlight-deep");
+  });
 });

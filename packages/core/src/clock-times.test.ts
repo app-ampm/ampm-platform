@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CLOCK_TIME, endsAfter, endsNextDay, intoFunction } from "./clock-times";
+import { CLOCK_TIME, endsAfter, endsNextDay, intoFunction, readTime } from "./clock-times";
 
 const inOrder = (times: readonly string[], start: string | null) =>
   [...times].sort((a, b) => intoFunction(a, start) - intoFunction(b, start));
@@ -33,5 +33,22 @@ describe("times of day at a wedding", () => {
     // An early ceremony: the day has not turned while its guests arrive.
     expect(inOrder(["05:00", "03:30", "07:00"], "05:00")).toEqual(["03:30", "05:00", "07:00"]);
     expect(inOrder(["09:00", "08:15", "16:00"], "09:00")).toEqual(["08:15", "09:00", "16:00"]);
+  });
+
+  it("reads a time however it is written", () => {
+    for (const text of ["19:30", "19.30", "1930", " 19 30 ", "7:30 pm", "7.30PM", "730 p.m."]) {
+      expect(readTime(text)).toBe("19:30");
+    }
+    expect(readTime("7:30")).toBe("07:30");
+    expect(readTime("9")).toBe("09:00");
+    expect(readTime("7pm")).toBe("19:00");
+    expect(readTime("12 am")).toBe("00:00");
+    expect(readTime("12:15 pm")).toBe("12:15");
+  });
+
+  it("reads nothing that no clock shows", () => {
+    for (const text of ["", "24:00", "19:60", "13 pm", "0 am", "evening", "7:3", "19:30:00"]) {
+      expect(readTime(text)).toBeNull();
+    }
   });
 });
