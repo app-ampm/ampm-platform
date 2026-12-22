@@ -1,12 +1,14 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { KeyboardAvoidingView, Modal, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
+import { focusFirstField } from "../../lib/focus-first-field";
 import { useLayoutAt } from "../layout/use-layout-at";
 import { keyboardAvoidance } from "../screen/screen";
+import { dialogName } from "./dialog-name";
 import { SheetPanel, sheetMargin, sheetPlace } from "./sheet-panel";
 import { SheetScrim } from "./sheet-scrim";
 
@@ -61,7 +63,8 @@ function SheetKeyboardRoom({ isDialog, isAsking, testID, children }: RoomProps) 
 /**
  * What a `Sheet` looks like: the window over the page, the scrim and the paper panel. Every way to
  * dismiss it (the scrim, the cross, Escape, a phone's Back) is one `onClose`; `Sheet` decides whether
- * that closes it or asks first.
+ * that closes it or asks first. A screen reader calls it by its title, and on a computer it opens with
+ * the focus in its first field.
  */
 export function SheetFrame({
   open,
@@ -76,14 +79,18 @@ export function SheetFrame({
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const isDialog = useLayoutAt("md");
+  const dialog = useRef(null);
   const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
   const panel = { isDialog, size, closeLabel, onClose, testID, isCovered: isAsking };
   return (
     <Modal
+      ref={dialog}
       visible={open}
       transparent
       animationType={animationType}
       onRequestClose={onClose}
+      onShow={() => focusFirstField(dialog.current)}
+      {...dialogName(content.title)}
       statusBarTranslucent
       testID={testID}
     >

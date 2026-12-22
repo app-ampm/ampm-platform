@@ -16,6 +16,9 @@ import { ThemeProvider } from "../theme/theme-provider";
 // React flushes effects inside act() only when it is told it runs under a test.
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
+// jsdom answers no media query. Here each is refused: no mouse, no preference. A test may say otherwise.
+Reflect.set(window, "matchMedia", () => ({ matches: false }));
+
 function Providers({ children }: { readonly children: ReactNode }) {
   return (
     <ThemeProvider initialPreference="light">

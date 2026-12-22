@@ -3,11 +3,14 @@ import { Modal, View } from "react-native";
 
 import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
+import { dialogName } from "../sheet/dialog-name";
 import { SheetScrim } from "../sheet/sheet-scrim";
 
 export interface DrawerProps {
   readonly open: boolean;
   readonly onClose: () => void;
+  /** What a screen reader calls it. */
+  readonly title: string;
   /** What stands down the left, the window's full height: it brings its own colour, width and close button. */
   readonly children: ReactNode;
   /** What a screen reader hears for the scrim; defaults to "Close". */
@@ -19,13 +22,14 @@ export interface DrawerProps {
  * Something tall opened over the page from the left: the whole menu, from its folded rail. As with
  * `Sheet`, focus stays inside while it is open, and the scrim, Escape and Android's back all close it.
  *
- *   <Drawer open={isOpen} onClose={close} testID="menu">
+ *   <Drawer open={isOpen} onClose={close} title="Menu" testID="menu">
  *     <NavRail items={areas} activeKey="home" onSelect={go} onToggleCollapsed={close} />
  *   </Drawer>
  */
 export function Drawer({
   open,
   onClose,
+  title,
   children,
   closeLabel = uiCopy.close,
   testID,
@@ -37,6 +41,7 @@ export function Drawer({
       transparent
       animationType={reducedMotion ? "none" : "fade"}
       onRequestClose={onClose}
+      {...dialogName(title)}
       statusBarTranslucent
       testID={testID}
     >

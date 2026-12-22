@@ -83,7 +83,9 @@ function RangeTrigger(props: RangeTriggerProps) {
       onPress={disabled ? undefined : props.onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ expanded: open, disabled }}
+      // aria-*, not accessibilityState, which react-native-web drops: a browser must hear it too.
+      aria-expanded={open}
+      accessibilityState={{ disabled }}
       accessibilityLabel={`${requiredLabel(label, required)}: ${props.spoken}`}
       aria-invalid={hasError}
       aria-describedby={props.hasMessage ? props.messageId : undefined}

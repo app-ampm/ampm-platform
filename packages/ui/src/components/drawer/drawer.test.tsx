@@ -6,7 +6,7 @@ import { Drawer } from "./drawer";
 describe("Drawer", () => {
   it("renders nothing while closed", async () => {
     await renderWithProviders(
-      <Drawer open={false} onClose={() => undefined}>
+      <Drawer open={false} onClose={() => undefined} title="Menu">
         <Text>The menu</Text>
       </Drawer>,
     );
@@ -16,7 +16,7 @@ describe("Drawer", () => {
   it("holds its content as a modal panel, and closes from the scrim and Android's back", async () => {
     const onClose = jest.fn();
     await renderWithProviders(
-      <Drawer open onClose={onClose} testID="menu">
+      <Drawer open onClose={onClose} title="Menu" testID="menu">
         <Text>The menu</Text>
       </Drawer>,
     );

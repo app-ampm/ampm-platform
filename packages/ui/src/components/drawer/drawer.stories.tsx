@@ -22,7 +22,7 @@ function MenuDrawerDemo() {
       <Button variant="secondary" icon="menu" onPress={() => setOpen(true)}>
         Open the menu
       </Button>
-      <Drawer open={open} onClose={close}>
+      <Drawer open={open} onClose={close} title="Menu">
         <NavRail
           header={<Text variant="wordmark">AMPM</Text>}
           items={AREAS}

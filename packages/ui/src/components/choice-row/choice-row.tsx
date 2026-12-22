@@ -73,7 +73,7 @@ export const ChoiceRow: ForwardRefExoticComponent<
     <Pressable
       ref={ref}
       accessibilityLabel={`${label}: ${value}`}
-      {...(expanded === undefined ? {} : { accessibilityState: { expanded } })}
+      aria-expanded={expanded}
       {...pagePress({ href, onPress })}
       className={cn(choiceRowStyles({ look }), className)}
       {...rest}
