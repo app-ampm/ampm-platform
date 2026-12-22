@@ -103,7 +103,7 @@ export function EnquiryClientPreviewScreen({ enquiryId }: { readonly enquiryId: 
           title="What the client sees"
           onBack={() => router.back()}
           backLabel="Back to the enquiry"
-          trailing={chip ? <StatusChip label={chip.label} tone={chip.tone} /> : null}
+          trailing={chip ? <StatusChip {...chip} /> : null}
         />
       }
     >

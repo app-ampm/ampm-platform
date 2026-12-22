@@ -22,6 +22,7 @@ import { useWindowClass } from "@/navigation/use-window-class";
 import { ASKING_CLOSED } from "./consultancy.format";
 import { EnquiryPaperCard, EnquiryRow } from "./enquiry-card";
 import { isSettled } from "./enquiry.format";
+import { answerFirst } from "../portal/next-step";
 
 type Enquiries = ReturnType<typeof useHotelEnquiries>;
 
@@ -76,10 +77,11 @@ function EnquiryCards({ items }: { readonly items: readonly HotelEnquiryClientVi
   return items.map((enquiry) => <Item key={enquiry.id} enquiry={enquiry} />);
 }
 
-/** What still moves, then what is settled, under a word that says so. */
+/** What needs their answer, what else still moves, then what is settled, under a word that says so. */
 function EnquiryList({ enquiries }: { readonly enquiries: Enquiries }) {
   const { isWide } = useWindowClass();
-  const open = enquiries.items.filter((enquiry) => !isSettled(enquiry));
+  const moving = enquiries.items.filter((enquiry) => !isSettled(enquiry));
+  const open = answerFirst(moving, new Date());
   const settled = enquiries.items.filter(isSettled);
   return (
     <Stack gap={isWide ? 4.5 : 2.5}>

@@ -214,7 +214,7 @@ A section says when it was last saved in a polite line at its foot. A colleague'
 |---|---|---|---|---|
 | Settled, verified, done | `success` | Deep peacock, pearl text | check | "Holds 420", "Checked 2 Nov" |
 | Waiting on someone else | `warning` | Pale gold, midnight text | clock | "Asked hotel" |
-| Needs you, late, blocked | `danger` | Gold, midnight text | clock or alert | "26 h late", "2 blocked" |
+| Needs you, late, blocked | `danger` | Gold, midnight text | clock or alert | "Needs your answer by 5 Jan", "26 h late", "2 blocked" |
 | Old, closed | `neutral` | Pearl shade, midnight text | history | "Old rate, 14 Jun" |
 | Plain fact | `info`, `brand` | `bg-surface-inset`, `text-primary` | a fitting one | "Saved", "5-star" |
 
@@ -297,6 +297,7 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 |---|---|---|
 | Gold edge on a focused field on paper (Guide-Parts) | A midnight ring | Gold on pearl is 1.6:1, too faint to show where the keyboard is |
 | "Reply by 13 Nov" in the sangeet colour (Main, Portal-Home) | `text-alert`, or the gold chip | Function colours never carry a deadline |
+| "Proposal" with a green tick while it waits for the client (Portal-Start) | The gold chip with a clock, first in My enquiries, and the gold card first on a phone's home | A tick says it is done, and the one thing only they can do was the last thing on the page |
 | The token name `surface-raised` (Guide-Parts) | `surface-elevated` | The token exists already under that name |
 | Card radii 20, 22, 26, 34 | 16, 24, 28 or 32 | The nearest token |
 | Jaipur and Goa cards in their own orange and yellow (App-Demo, Web-Home, Web-Destinations) | Paper cards with the picture on top, or deep peacock for the chosen one | A colour for each place would never end, and yellow is haldi's |

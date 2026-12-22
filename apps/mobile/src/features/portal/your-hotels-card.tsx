@@ -21,7 +21,7 @@ function HotelRow({ entry, status }: YourHotel) {
       title={hotel.name}
       subtitle={status.line}
       leading={<HotelPhoto hotel={hotel} className="h-13 w-16 rounded" />}
-      trailing={<StatusChip label={status.chip.label} tone={status.chip.tone} />}
+      trailing={<StatusChip {...status.chip} />}
       accessibilityLabel={`${hotel.name}. ${status.line}`}
       onPress={() => router.push({ pathname: "/hotels/[id]", params: { id: hotel.id } })}
       className="min-h-18"

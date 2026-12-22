@@ -10,7 +10,7 @@ import type {
 import { toClientMoney } from "../../common/money.js";
 
 import type { EnquiryEventRow } from "./enquiry-events.repository.js";
-import type { EnquiryStaffExtras } from "./enquiry-insights.repository.js";
+import type { EnquiryAnswer, EnquiryStaffExtras } from "./enquiry-insights.repository.js";
 import type { EnquiryRow } from "./enquiries.repository.js";
 
 /**
@@ -28,18 +28,16 @@ function dateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** What a client view adds to the shared fields: the client's own standing answer (D-250). */
-type ProposalAnswer = HotelEnquiryClientView["proposalAnswer"];
-
+/** What a client view adds to the shared fields: their standing answer (D-250), or the day to give one by. */
 export function toEnquiryClientView(
   row: EnquiryRow,
-  proposalAnswer: ProposalAnswer,
+  { proposalAnswer, answerBy }: EnquiryAnswer,
 ): HotelEnquiryClientView {
-  return { ...clientFieldsOf(row), proposalAnswer };
+  return { ...clientFieldsOf(row), proposalAnswer, answerBy };
 }
 
 /** The CLIENT-class fields both audiences read. */
-function clientFieldsOf(row: EnquiryRow): Omit<HotelEnquiryClientView, "proposalAnswer"> {
+function clientFieldsOf(row: EnquiryRow): Omit<HotelEnquiryClientView, keyof EnquiryAnswer> {
   return {
     id: row.id,
     hotelId: row.hotelId,
@@ -113,11 +111,11 @@ export function toEnquiryEventView(event: EnquiryEventRow): HotelEnquiryEventVie
 
 export function toEnquiryClientDetailView(
   row: EnquiryRow,
-  proposalAnswer: ProposalAnswer,
+  answer: EnquiryAnswer,
   events: readonly EnquiryEventRow[],
 ): HotelEnquiryClientDetailView {
   return {
-    ...toEnquiryClientView(row, proposalAnswer),
+    ...toEnquiryClientView(row, answer),
     events: events.filter((event) => !event.internalOnly).map(toEnquiryEventClientView),
   };
 }

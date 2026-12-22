@@ -33,6 +33,15 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "A label whose end matters",
+      description: "It runs on where it doesn't fit, so the day is never cut.",
+      render: () => (
+        <Row className="w-40">
+          <StatusChip label="Needs your answer by 5 Jan" tone="danger" icon="clock" wraps />
+        </Row>
+      ),
+    },
+    {
       name: "Small, for dense rows",
       render: () => (
         <Row gap={2} wrap>

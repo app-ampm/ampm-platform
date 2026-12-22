@@ -19,7 +19,6 @@ import {
   ok,
   OTHER_HOTEL_ID,
   page,
-  SHARED_PROPOSAL,
   type FakeCall,
   type FakeResponse,
 } from "./consultancy.fixtures";
@@ -44,7 +43,10 @@ const LIST = "GET /consultancy/enquiries";
 const DRAFT_ID = "018f0000-0000-7000-8000-0000000000e3";
 const DRAFT = { ...ENQUIRY, id: DRAFT_ID, status: "draft" as const, submittedAt: null };
 const ASKED_ID = "018f0000-0000-7000-8000-0000000000e4";
-const ASKED = { ...ENQUIRY, id: ASKED_ID, status: "awaiting_hotel" as const };
+const ASKED = { ...ENQUIRY, id: ASKED_ID, status: "awaiting_hotel" as const, answerBy: null };
+const SOONER_ID = "018f0000-0000-7000-8000-0000000000e5";
+/** A proposal that waits for the client until 9 January. */
+const WAITING = { ...ENQUIRY, answerBy: "2027-01-09" };
 
 /** The client's enquiries, newest first, and the hotels and proposals behind them. */
 const listApi = (
@@ -56,9 +58,6 @@ const listApi = (
     {
       [LIST]: ok(page(items)),
       [`GET /hotels/${HOTEL_ID}`]: ok(HOTEL),
-      [`GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`]: ok(
-        page([{ ...SHARED_PROPOSAL, validUntil: "2027-01-09" }]),
-      ),
       "GET /hotels/saved": ok(page([])),
       ...routes,
     },
@@ -83,14 +82,43 @@ describe("RequestsListScreen", () => {
   });
 
   it("lists each enquiry with its hotel, stay, party and a status chip", async () => {
-    await renderList(listApi([ENQUIRY, CLOSED_ENQUIRY]));
+    await renderList(listApi([ASKED, CLOSED_ENQUIRY]));
     expect(await screen.findByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(screen.getByText("12–14 Feb, 300 guests, 80 rooms")).toBeOnTheScreen();
-    expect(screen.getByText("Proposal")).toBeOnTheScreen();
+    expect(screen.getByText("Asked hotel")).toBeOnTheScreen();
+    expect(screen.getAllByText("3 Nov")).toHaveLength(2);
     // The second hotel is out of reach (404): the row keeps a general name, and says how it closed.
     expect(screen.getByText("Your hotel")).toBeOnTheScreen();
     expect(screen.getByText("28 Feb – 2 Mar, 1 guest")).toBeOnTheScreen();
     expect(screen.getByText("Not free")).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["on a phone", 390],
+    ["at a desk", 1440],
+  ])("puts what needs an answer first, the soonest day at the top, %s", async (_where, width) => {
+    mockWindow.width = width;
+    const sooner = { ...WAITING, id: SOONER_ID, answerBy: "2026-12-28" };
+    await renderList(listApi([ASKED, WAITING, CLOSED_ENQUIRY, sooner]));
+    await screen.findByTestId(`request-${ASKED_ID}`);
+    const rows = screen.getAllByTestId(/^request-018f/).map((row) => row.props.testID);
+    expect(rows).toEqual(
+      [SOONER_ID, ENQUIRY_ID, ASKED_ID, CLOSED_ENQUIRY_ID].map((id) => `request-${id}`),
+    );
+  });
+
+  it("says in gold which one needs an answer, and by when", async () => {
+    await renderList(listApi([WAITING]));
+    const chip = await screen.findByLabelText("Needs your answer by 9 Jan");
+    expect(chip.props.className).toContain("bg-brand");
+    // The day to answer by stands where the others say when they last moved.
+    expect(screen.queryByText("3 Nov")).toBeNull();
+  });
+
+  it("no longer asks for an answer once the offer's day is over (D-282)", async () => {
+    await renderList(listApi([{ ...ENQUIRY, answerBy: "2026-12-20" }]));
+    expect(await screen.findByText("Expired")).toBeOnTheScreen();
+    expect(screen.queryByText(/Needs your answer/)).toBeNull();
   });
 
   it("keeps what is closed apart, under a word that says so", async () => {
@@ -103,9 +131,9 @@ describe("RequestsListScreen", () => {
   });
 
   it("opens an enquiry from its row, which reads as one line", async () => {
-    await renderList(listApi([ENQUIRY]));
+    await renderList(listApi([WAITING]));
     const row = await screen.findByRole("button", {
-      name: "The Lake Pavilion, Proposal, 12–14 Feb, 300 guests, 80 rooms, updated 3 Nov",
+      name: "The Lake Pavilion, Needs your answer by 9 Jan, 12–14 Feb, 300 guests, 80 rooms, updated 3 Nov",
     });
     await fireEvent.press(row);
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
@@ -170,7 +198,7 @@ describe("RequestsListScreen at a desk", () => {
   const card = async (id: string) => within(await screen.findByTestId(`request-${id}`));
 
   it("shows how far each enquiry has come, and the day an answer is due", async () => {
-    await renderList(listApi([ENQUIRY]));
+    await renderList(listApi([WAITING]));
     const enquiry = await card(ENQUIRY_ID);
     expect(await enquiry.findByText("The Lake Pavilion")).toBeOnTheScreen();
     expect(enquiry.getByLabelText("Proposal, done")).toBeOnTheScreen();
@@ -185,9 +213,7 @@ describe("RequestsListScreen at a desk", () => {
   });
 
   it("says a finished offer is no longer held, instead of a day to decide by (D-282)", async () => {
-    const ended = ok(page([{ ...SHARED_PROPOSAL, validUntil: "2026-12-20" }]));
-    const route = `GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`;
-    await renderList(listApi([ENQUIRY], { [route]: ended }));
+    await renderList(listApi([{ ...ENQUIRY, answerBy: "2026-12-20" }]));
     const enquiry = await card(ENQUIRY_ID);
     expect(
       await enquiry.findByText("The hotel held its price until 20 Dec. We can ask for a new one."),
@@ -195,9 +221,9 @@ describe("RequestsListScreen at a desk", () => {
     expect(enquiry.queryByText(/decide by/)).toBeNull();
   });
 
-  it("asks for a proposal's day only where an answer is due", async () => {
+  it("reads each day from the list itself, with no further request for the offer", async () => {
     const calls: FakeCall[] = [];
-    await renderList(listApi([ASKED], {}, calls));
+    await renderList(listApi([ASKED, WAITING], {}, calls));
     const enquiry = await card(ASKED_ID);
     expect(await enquiry.findByText("We asked on 3 Nov.")).toBeOnTheScreen();
     expect(

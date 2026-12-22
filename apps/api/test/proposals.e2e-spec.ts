@@ -248,10 +248,10 @@ describe("Hotel proposals (e2e)", () => {
 
   it("locks a shared version (409 on edit), supersedes it on revision, then accepts the new version", async () => {
     const { token, enquiryId } = await enquiryAtProposalReceived("version");
-    const v1 = await shareProposal(enquiryId);
-    // What the client's own request says they answered (D-250).
+    // What the client's own request says of the offer: their answer (D-250), or the day to give one by.
     const answer = () => clientAnswer(app, enquiryId, auth(token));
-    expect(await answer()).toBeNull();
+    const v1 = await shareProposal(enquiryId);
+    expect(await answer()).toEqual({ proposalAnswer: null, answerBy: "2099-01-31" });
 
     // AC-09: a shared version is immutable.
     await http()
@@ -273,13 +273,13 @@ describe("Hotel proposals (e2e)", () => {
     const v2 = revised.body.data.id as string;
     expect(revised.body.data.versionNumber).toBe(2);
     // The draft is AMPM's own: the client still reads that a revision is on its way.
-    expect(await answer()).toBe("revision_requested");
+    expect(await answer()).toEqual({ proposalAnswer: "revision_requested", answerBy: null });
     expect(revised.body.data.supersedesProposalId).toBe(v1);
     await http()
       .post(`/consultancy-admin/proposals/${v2}/share`)
       .set("authorization", await ht())
       .expect(200);
-    expect(await answer()).toBeNull();
+    expect(await answer()).toEqual({ proposalAnswer: null, answerBy: "2099-01-31" });
     // The second version is told to the client as the first was, in the app and by email (D-250).
     const shared = { templateKey: "proposal.shared", entityId: v2 };
     const told = await prisma.notification.findMany({ where: shared });
@@ -289,7 +289,7 @@ describe("Hotel proposals (e2e)", () => {
       .set("authorization", auth(token))
       .send({ decision: "accepted" })
       .expect(200);
-    expect(await answer()).toBe("accepted");
+    expect(await answer()).toEqual({ proposalAnswer: "accepted", answerBy: null });
     expect((await clientHistory(app, enquiryId, auth(token))).slice(0, 4)).toEqual(SECOND_ACCEPTED);
 
     const v1After = await http()

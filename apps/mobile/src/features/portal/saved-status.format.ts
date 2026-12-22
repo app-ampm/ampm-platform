@@ -1,6 +1,8 @@
 import { formatShortDay, type HotelEnquiryClientView, type HotelEnquiryOutcome } from "@ampm/core";
 
 import type { Badge } from "../consultancy/consultancy.format";
+import { endedLine } from "../consultancy/proposal.format";
+import { isAnswerDue } from "./next-step";
 
 /** Where a saved hotel stands with the client's dates: a chip, and the same in a sentence. */
 export interface SavedStatus {
@@ -24,15 +26,42 @@ const CLOSED: Readonly<Record<HotelEnquiryOutcome, SavedStatus>> = {
 };
 
 const AVAILABLE = { label: "Available", tone: "success" } as const;
-const PROPOSAL = { label: "Proposal", tone: "success" } as const;
+/** Gold, for what needs the client; a green tick would say that it is done. */
+const PROPOSAL = { label: "Proposal", tone: "danger", icon: "clock" } as const;
 const ASKED = { label: "Asked hotel", tone: "warning" } as const;
 
 function askedLine(submittedAt: string | null, now: Date): string {
   return submittedAt ? `We asked on ${formatShortDay(submittedAt, now)}.` : "We’re asking them.";
 }
 
+/** The day to answer by, "5 Jan", held together where the line breaks. */
+const answerDay = (answerBy: string, now: Date): string =>
+  formatShortDay(answerBy, now, { day: "written" }).replaceAll(" ", "\u00A0");
+
+/**
+ * What to say of an enquiry that needs the client's answer; null where none is due, be it answered, with
+ * the hotel, or past its last day.
+ *
+ *   answerDue(enquiry, new Date()) // "Needs your answer by 5 Jan"
+ */
+export function answerDue(enquiry: HotelEnquiryClientView, now: Date): string | null {
+  if (!isAnswerDue(enquiry, now)) return null;
+  const { answerBy } = enquiry;
+  return answerBy ? `Needs your answer by ${answerDay(answerBy, now)}` : "Needs your answer";
+}
+
+/** A proposal nobody has answered: the day to decide by, or that the day is over (D-282). */
+function waitingStatus({ answerBy }: HotelEnquiryClientView, now: Date): SavedStatus {
+  const ended = endedLine({ status: "shared", validUntil: answerBy }, now);
+  if (ended) return { chip: { label: "Expired", tone: "neutral" }, line: ended };
+  const next = answerBy
+    ? `Read the proposal and decide by ${answerDay(answerBy, now)}.`
+    : "A proposal is ready.";
+  return { chip: PROPOSAL, line: `They have your dates. ${next}` };
+}
+
 /** The line once a proposal is with the client: theirs to read, or what they answered. */
-function proposalStatus(enquiry: HotelEnquiryClientView): SavedStatus {
+function proposalStatus(enquiry: HotelEnquiryClientView, now: Date): SavedStatus {
   if (enquiry.proposalAnswer === "accepted")
     return {
       chip: { label: "Accepted", tone: "success" },
@@ -44,7 +73,7 @@ function proposalStatus(enquiry: HotelEnquiryClientView): SavedStatus {
       line: "We’re asking for your changes.",
     };
   if (enquiry.proposalAnswer === "declined") return CLOSED.declined;
-  return { chip: PROPOSAL, line: "They have your dates. A proposal is ready." };
+  return waitingStatus(enquiry, now);
 }
 
 /**
@@ -70,7 +99,7 @@ export function savedStatus(enquiry: HotelEnquiryClientView | undefined, now: Da
     case "proposal_received":
       return { chip: AVAILABLE, line: "They have your dates. We’re writing up their proposal." };
     case "client_decision":
-      return proposalStatus(enquiry);
+      return proposalStatus(enquiry, now);
     case "confirmed":
       return CLOSED.booked;
     case "closed":

@@ -6,8 +6,8 @@ import type {
 } from "@ampm/core";
 
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, within } from "../../test/render";
-import { ENQUIRY, SHARED_PROPOSAL } from "../consultancy/consultancy.fixtures";
+import { act, fireEvent, screen, within } from "../../test/render";
+import { ENQUIRY, HOTEL, SHARED_PROPOSAL } from "../consultancy/consultancy.fixtures";
 import { UDAIPUR, hotelFixture } from "../hotels/hotels.test-utils";
 import {
   ME_LOCKED,
@@ -68,6 +68,9 @@ function homeApi(
       })),
     ),
     "GET /consultancy/enquiries": list(enquiries),
+    // The hotel itself, for a proposal from one the client never saved.
+    [`GET /hotels/${id("11")}`]: () =>
+      jsonResponse({ data: { ...HOTEL, id: id("11"), name: "The Lake Pavilion" } }),
     [`GET /consultancy/enquiries/${PROPOSAL_WAITS.id}/proposals`]: list(offers),
     "GET /hotels/destinations": () => jsonResponse({ data: { items: PLACES } }),
     "GET /hotels": list(HOTELS),
@@ -86,7 +89,15 @@ const asked = (
   ...patch,
 });
 
-const PROPOSAL_WAITS = asked(id("11"), { status: "client_decision", proposalAnswer: null });
+const PROPOSAL_WAITS = asked(id("11"), {
+  status: "client_decision",
+  proposalAnswer: null,
+  answerBy: "2027-01-05",
+});
+
+/** The order the home's parts are drawn in, of the ones named. */
+const drawnOrder = (parts: RegExp): string[] =>
+  screen.getAllByTestId(parts).map((part) => String(part.props.testID));
 
 describe("The client's home at a desk (Portal-Start)", () => {
   it("asks the question over the picture, with the search filled in from the wedding", async () => {
@@ -123,17 +134,62 @@ describe("The client's home at a desk (Portal-Start)", () => {
     await renderPortal(homeApi(HOTELS, [PROPOSAL_WAITS]));
     const step = within(await screen.findByTestId("next-step"));
     expect(await step.findByText("Read the Raj Niwas Palace proposal")).toBeOnTheScreen();
+    expect(step.getByText("Needs your answer by 5 Jan")).toBeOnTheScreen();
     await fireEvent.press(step.getByRole("button", { name: "Read it" }));
     expect(mockPush).toHaveBeenLastCalledWith(`/portal/requests/${PROPOSAL_WAITS.id}`);
+    // The board stands it beside their hotels.
+    expect(drawnOrder(/^(next-step|your-hotels)$/)).toEqual(["your-hotels", "next-step"]);
+  });
+
+  it("names the hotel of a proposal the client never saved, without saying “the” twice", async () => {
+    await renderPortal(homeApi([], [PROPOSAL_WAITS]));
+    const step = within(await screen.findByTestId("next-step"));
+    expect(await step.findByText("Read the Lake Pavilion proposal")).toBeOnTheScreen();
   });
 
   it.each([
-    ["2026-12-21", /They’ll hold it until 21 Dec 2026\./],
-    ["2026-12-20", "The hotel held its price until 20 Dec. We can ask for a new one."],
-  ])("says how a proposal good until %s stands (D-282)", async (validUntil, line) => {
-    await renderPortal(homeApi(HOTELS, [PROPOSAL_WAITS], [{ ...SHARED_PROPOSAL, validUntil }]));
+    [
+      "2026-12-21",
+      "Needs your answer by 21 Dec",
+      "₹70,50,000 for your dates. They’ll hold it until then.",
+    ],
+    ["2026-12-20", "Next step", "The hotel held its price until 20 Dec. We can ask for a new one."],
+  ])("says how a proposal good until %s stands (D-282)", async (validUntil, label, line) => {
+    const waits = { ...PROPOSAL_WAITS, answerBy: validUntil };
+    await renderPortal(homeApi(HOTELS, [waits], [{ ...SHARED_PROPOSAL, validUntil }]));
     const step = within(await screen.findByTestId("next-step"));
     expect(await step.findByText(line)).toBeOnTheScreen();
+    expect(step.getByText(label)).toBeOnTheScreen();
+  });
+
+  it("asks for the soonest answer, and says another proposal waits too", async () => {
+    const later = asked(id("12"), {
+      id: id("e2"),
+      status: "client_decision",
+      proposalAnswer: null,
+      answerBy: "2027-01-20",
+    });
+    await renderPortal(homeApi(HOTELS, [later, PROPOSAL_WAITS]));
+    const step = within(await screen.findByTestId("next-step"));
+    expect(await step.findByText("Read the Raj Niwas Palace proposal")).toBeOnTheScreen();
+    expect(step.getByText(/One more proposal waits in your enquiries\./)).toBeOnTheScreen();
+  });
+
+  it("never asks about hotels it has not checked for an enquiry yet", async () => {
+    const waits = homeApi(HOTELS, []);
+    await renderPortal((input, init) =>
+      String(input).includes("/consultancy/enquiries") ? new Promise(() => {}) : waits(input, init),
+    );
+    expect(await screen.findByTestId("your-hotels-loading")).toBeOnTheScreen();
+    expect(screen.queryByTestId("next-step")).toBeNull();
+    expect(screen.queryByText("Saved. We haven’t asked yet.")).toBeNull();
+  });
+
+  it("puts it above their hotels on a tablet held upright, where the two are stacked", async () => {
+    mockWindow.width = 768;
+    await renderPortal(homeApi(HOTELS, [PROPOSAL_WAITS]));
+    await screen.findByTestId("next-step");
+    expect(drawnOrder(/^(next-step|your-hotels)$/)).toEqual(["next-step", "your-hotels"]);
   });
 
   it("starts from a place, with the plan's days beside the heading", async () => {
@@ -155,6 +211,39 @@ describe("The client's home at a desk (Portal-Start)", () => {
     expect(screen.getByRole("link", { name: "Compare these hotels" })).toBeOnTheScreen();
     // A phone's gold card is kept for a proposal that waits.
     expect(screen.queryByTestId("next-step")).toBeNull();
+  });
+
+  it.each([
+    [
+      "puts it before everything on a phone while it can be answered",
+      "2027-01-05",
+      ["next-step", "venue-search", "your-hotels"],
+    ],
+    [
+      "leaves it below once its day is over (D-282)",
+      "2026-12-20",
+      ["venue-search", "your-hotels", "next-step"],
+    ],
+  ])("%s", async (_what, answerBy, order) => {
+    mockWindow.width = 390;
+    await renderPortal(homeApi(HOTELS, [{ ...PROPOSAL_WAITS, answerBy }]));
+    await screen.findByTestId("next-step");
+    expect(drawnOrder(/^(next-step|venue-search|your-hotels)$/)).toEqual(order);
+  });
+
+  it("draws a phone's home once it knows what waits, so nothing moves under a thumb", async () => {
+    mockWindow.width = 390;
+    const waits = homeApi(HOTELS, [PROPOSAL_WAITS]);
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    await renderPortal(async (input, init) => {
+      if (String(input).includes("/consultancy/enquiries")) await held;
+      return waits(input, init);
+    });
+    expect(await screen.findByTestId("home-loading")).toBeOnTheScreen();
+    expect(screen.queryByTestId("venue-search")).toBeNull();
+    await act(async () => answer());
+    expect(await screen.findByTestId("next-step")).toBeOnTheScreen();
   });
 });
 

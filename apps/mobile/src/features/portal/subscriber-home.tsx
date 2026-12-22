@@ -19,8 +19,9 @@ import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatCard } from "./home-links";
+import { HomeLoading } from "./home-loading";
 import { HomePlanNotice } from "./home-plan-notice";
-import { nextStep } from "./next-step";
+import { isAnswerDue, nextStep, type NextStep } from "./next-step";
 import { NextStepCard } from "./next-step-card";
 import { PlanLine } from "./plan-line";
 import { greeting, hasHotelAssistance } from "./portal.format";
@@ -62,19 +63,35 @@ function PhoneHeader({ name }: { readonly name: string }) {
   );
 }
 
+/** Whether the step is a proposal they can still answer, which comes before anything else on the page. */
+const needsAnswer = (step: NextStep | null, now: Date): boolean =>
+  step?.kind === "proposal" && isAnswerDue(step.enquiry, now);
+
 function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
   const canAsk = hasHotelAssistance(me);
   const search = useVenueSearch(canAsk);
   const yours = useYourHotels(canAsk);
-  const step = nextStep(yours.saved, yours.enquiries, canAsk);
+  const now = new Date();
+  const step = nextStep(yours.saved, yours.enquiries, canAsk, now);
+  // A phone's one gold card is what waits for their answer; the rest is a tab away.
+  const proposal = step?.kind === "proposal" ? <NextStepCard step={step} /> : null;
+  const isFirst = needsAnswer(step, now);
+  const header = <PhoneHeader name={me.principal.name} />;
+  if (yours.isPending) {
+    return (
+      <Screen width="wide" tabBar={tabBar} header={header}>
+        <HomeLoading />
+      </Screen>
+    );
+  }
   return (
-    <Screen width="wide" tabBar={tabBar} header={<PhoneHeader name={me.principal.name} />}>
+    <Screen width="wide" tabBar={tabBar} header={header}>
+      {isFirst ? proposal : null}
       <VenueSearchCard search={search} />
       <PlanLine />
       <HomePlanNotice />
       <YourHotelsArches yours={yours} />
-      {/* A phone's one gold card is what waits for their answer; the rest is a tab away. */}
-      {step?.kind === "proposal" ? <NextStepCard step={step} /> : null}
+      {isFirst ? null : proposal}
       <PushOfferCard />
       <StartPlaces />
       <ChatCard />
@@ -83,18 +100,24 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
 }
 
 function DeskHome({ me }: { readonly me: MeResponse }) {
+  const { isDesktop } = useWindowClass();
   const canAsk = hasHotelAssistance(me);
   const search = useVenueSearch(canAsk);
   const yours = useYourHotels(canAsk);
-  const step = yours.isPending ? null : nextStep(yours.saved, yours.enquiries, canAsk);
+  const now = new Date();
+  const step = yours.isPending ? null : nextStep(yours.saved, yours.enquiries, canAsk, now);
   const showsYours = yours.isPending || yours.hotels.length > 0;
+  const hotels = showsYours ? (
+    <YourHotelsCard key="hotels" yours={yours} className="lg:flex-1" />
+  ) : null;
+  const card = step ? <NextStepCard key="step" step={step} className="lg:flex-1" /> : null;
   return (
     <Screen width="split">
       <VenueHero name={me.principal.name} search={search} />
       <HomePlanNotice />
       <Columns ratios={showsYours && step ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
-        {showsYours ? <YourHotelsCard yours={yours} className="lg:flex-1" /> : null}
-        {step ? <NextStepCard step={step} className="lg:flex-1" /> : null}
+        {/* The board has them side by side; stacked, a proposal to answer comes before their hotels. */}
+        {!isDesktop && needsAnswer(step, now) ? [card, hotels] : [hotels, card]}
       </Columns>
       <StartPlaces />
     </Screen>
@@ -104,8 +127,9 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
 /**
  * The client's home once hotel discovery is active (CP-01, App-FindVenue and Portal-Start): where the
  * wedding will happen, the hotels they kept with what each hotel said, the one thing to do next, and the
- * places to start from. A phone adds the plan's days, the enquiries and the chat, which the portal's
- * navigation carries from 768.
+ * places to start from. A proposal that needs their answer comes first on a phone, and above their hotels
+ * wherever the two are stacked. A phone adds the plan's days and the chat, which the portal's navigation
+ * carries from 768.
  */
 export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {
   const { isWide } = useWindowClass();

@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 
-import { Link, Row, Skeleton, Stack, StatusChip, Text, cn, focusRingStyles } from "@ampm/ui";
+import { Link, Row, Stack, StatusChip, Text, cn, focusRingStyles } from "@ampm/ui";
 
 import { compareHref } from "@/navigation/discovery-tabs";
 
@@ -31,12 +31,7 @@ function HotelInArch({ entry, status }: YourHotel) {
       <Text variant="label" tone="primary" align="center" numberOfLines={3} className="lg:text-sm">
         {hotel.name}
       </Text>
-      <StatusChip
-        label={status.chip.label}
-        tone={status.chip.tone}
-        size="sm"
-        className="self-center"
-      />
+      <StatusChip {...status.chip} size="sm" className="self-center" />
     </Pressable>
   );
 }
@@ -64,13 +59,6 @@ function ArchesHeading({ yours }: { readonly yours: YourHotels }) {
  * stands. Before the first one is saved the home has nothing to show here.
  */
 export function YourHotelsArches({ yours }: { readonly yours: YourHotels }) {
-  if (yours.isPending) {
-    return (
-      <View testID="your-hotels-loading" accessible accessibilityLabel="Loading your hotels">
-        <Skeleton className="h-48 w-full rounded-xl" />
-      </View>
-    );
-  }
   if (yours.hotels.length === 0) return null;
   const isFull = yours.hotels.length >= SHOWN;
   return (

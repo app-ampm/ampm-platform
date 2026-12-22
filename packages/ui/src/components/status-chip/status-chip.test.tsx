@@ -72,6 +72,16 @@ describe("StatusChip", () => {
     expect(tree()).not.toContain("RNSVGSvgView");
   });
 
+  it("cuts a label that doesn't fit, unless its end matters", async () => {
+    await renderWithProviders(<StatusChip label="Asked hotel" tone="warning" testID="chip" />);
+    expect(screen.getByText("Asked hotel")).toHaveProp("numberOfLines", 1);
+    const due = "Needs your answer by 5 Jan";
+    await renderWithProviders(<StatusChip label={due} tone="danger" wraps testID="due" />);
+    expect(screen.getByText(due)).not.toHaveProp("numberOfLines", 1);
+    // It keeps to the width it is given, so that there is a line to run on to.
+    expect(classes(screen.getByTestId("due").props.className)).toContain("max-w-full");
+  });
+
   it("passes className and view props to the pill", async () => {
     await renderWithProviders(
       <StatusChip label="Demo" tone="brand" className="self-stretch" testID="chip" nativeID="x" />,
