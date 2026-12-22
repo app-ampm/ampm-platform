@@ -241,9 +241,9 @@ describe("Screen", () => {
       enabled: true,
       adjustScrollInsets: false,
     });
-    // Android's edge-to-edge window no longer resizes for the keyboard: the view shrinks instead.
+    // Android's edge-to-edge window no longer resizes for the keyboard: padding lifts it all.
     expect(keyboardAvoidance("android", true, false)).toEqual({
-      behavior: "height",
+      behavior: "padding",
       enabled: true,
       adjustScrollInsets: false,
     });

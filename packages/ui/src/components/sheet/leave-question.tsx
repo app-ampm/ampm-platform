@@ -6,7 +6,7 @@ import { ConfirmActions } from "../confirm-sheet/confirm-actions";
 import { useLayoutAt } from "../layout/use-layout-at";
 import { Text } from "../text";
 import { SheetFrame } from "./sheet-frame";
-import { SheetPanel, sheetPlace } from "./sheet-panel";
+import { SheetPanel, sheetMargin, sheetPlace } from "./sheet-panel";
 import { SheetScrim } from "./sheet-scrim";
 
 export interface LeaveQuestionProps {
@@ -52,7 +52,10 @@ export function LeaveQuestion({ isOpen, onStay, onLeave, testID }: LeaveQuestion
   if (!isOpen) return null;
   return (
     // Absolute: it covers the form it asks about, scrim and all.
-    <View accessibilityViewIsModal className={cn("absolute inset-0", sheetPlace(isDialog))}>
+    <View
+      accessibilityViewIsModal
+      className={cn("absolute inset-0", sheetPlace(isDialog), sheetMargin(isDialog))}
+    >
       <SheetScrim onClose={onStay} label={uiCopy.close} testID={id} />
       <SheetPanel {...words} isDialog={isDialog} size="auto" />
     </View>

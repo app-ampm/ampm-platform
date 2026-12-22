@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useTypedFieldInView } from "../../hooks/use-typed-field-in-view";
 import { cn } from "../../lib/cn";
 import { Button } from "../button";
 import { Text } from "../text";
@@ -29,7 +30,10 @@ const DIALOG_PANEL = "max-h-full w-full max-w-lg self-center rounded-3xl px-7 pt
 
 /** Where a panel stands in the window: in the middle as a dialog, else at the bottom edge. */
 export const sheetPlace = (isDialog: boolean): string =>
-  isDialog ? "items-center justify-center p-6" : "justify-end";
+  isDialog ? "items-center justify-center" : "justify-end";
+
+/** What the window keeps clear round a dialog; a sheet runs to the edges. */
+export const sheetMargin = (isDialog: boolean): string => (isDialog ? "p-6" : "");
 
 function SheetHeader({
   title,
@@ -63,9 +67,12 @@ function SheetHeader({
 }
 
 function SheetBody({ children, footer }: Pick<SheetPanelProps, "children" | "footer">) {
+  const { scroll, ...list } = useTypedFieldInView();
   return (
     <>
       <ScrollView
+        ref={scroll}
+        {...list}
         // Wider than its content by the ring round a field in focus, which the scrolling would cut off.
         className="-mx-1.5 shrink"
         contentContainerClassName="gap-3 px-1.5 pb-2"

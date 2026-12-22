@@ -75,7 +75,7 @@ type StageProps = Pick<
 
 export interface KeyboardAvoidance {
   /** How the KeyboardAvoidingView around the stage and the footer makes room for the keyboard. */
-  readonly behavior: "padding" | "height";
+  readonly behavior: "padding";
   /** Whether it does: not where iOS insets the scroll view instead, nor on the web. */
   readonly enabled: boolean;
   /** iOS insets a footer-less scroll view and scrolls the focused input into view. */
@@ -88,6 +88,10 @@ export interface KeyboardAvoidance {
  * footer, a screen that does not scroll, or Android, whose edge-to-edge window no longer resizes for
  * the keyboard) a KeyboardAvoidingView lifts the stage and the footer above it. Never both, or iOS
  * would make room twice. The browser handles its own keyboard.
+ *
+ * It lifts them with padding on Android as well. React Native also offers "height", but that switches off
+ * `flex`, and the `flex-1` of a class is a grow and a basis: the height was ignored, and the keyboard
+ * covered the footer.
  */
 export function keyboardAvoidance(
   os: PlatformOSType,
@@ -96,7 +100,7 @@ export function keyboardAvoidance(
 ): KeyboardAvoidance {
   const adjustScrollInsets = os === "ios" && scroll && !hasFooter;
   return {
-    behavior: os === "ios" ? "padding" : "height",
+    behavior: "padding",
     enabled: os !== "web" && !adjustScrollInsets,
     adjustScrollInsets,
   };

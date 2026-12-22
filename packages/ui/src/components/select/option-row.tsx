@@ -40,7 +40,8 @@ export function OptionRow({
       className={cn(
         "min-h-12.5 flex-row items-center gap-3 rounded px-4 py-3",
         focusRingStyles,
-        selected ? "on-peacock bg-surface" : "bg-surface-inset",
+        // The sheet is paper already. Named here too, or NativeWind makes the row again once it is chosen.
+        selected ? "on-peacock bg-surface" : "on-paper bg-surface-inset",
         !selected && !disabled && "active:opacity-80 web:hover:opacity-85",
         disabled && "opacity-45",
       )}
