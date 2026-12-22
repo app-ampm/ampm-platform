@@ -38,6 +38,13 @@ Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), 
 # after every screen, photos, video, chat and Razorpay's window were opened under it with nothing blocked. To try
 # a change, send it as Content-Security-Policy-Report-Only beside this one and read the browser console.
 Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+# The page is asked for again at every visit, so a deploy reaches everyone at their next one. Without this
+# line a browser keeps the page for a tenth of its age and opens the old app from its own copy, or an empty
+# page once the old script is gone (D-299). Only the page: the API answers for itself, and a script or a
+# style gets a new name whenever it changes.
+<Files "index.html">
+Header always set Cache-Control "no-cache"
+</Files>
 Header always unset X-Powered-By
 Header unset X-Powered-By
 </IfModule>
