@@ -9,6 +9,7 @@
 export {
   colors,
   surfaceScopes,
+  scopeReady,
   contrastPairs,
   textColors,
   surfaceColors,

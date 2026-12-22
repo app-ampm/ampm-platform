@@ -28,6 +28,9 @@ set of overrides for each card (`on-paper`, `on-gold`, `on-peacock`, one for eac
 to undo them), and the build writes each as a class that changes nothing by itself. The build fails if a
 pair in `contrastPairs` is under 4.5:1 on night or inside any scope.
 
+A part that takes one of these only in some states also carries `scope-ready` (`scopeReady` in `colors.ts`)
+in every state. It changes no colour; without it NativeWind makes the view again when the first scope arrives.
+
 ```tsx
 import { breakpoints, motionMs } from "@ampm/tokens"; // numbers and colours for JavaScript
 <View className="on-paper rounded-3xl bg-surface p-7">

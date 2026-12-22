@@ -70,6 +70,8 @@ Always pair the scope with `bg-surface` on the same element. Checked in this rep
 
 **A part that takes a scope when it is chosen names one when it isn't, too**: `isOn ? "on-peacock bg-surface" : "on-paper bg-surface-inset"`, with the surface it already stands on. On a phone NativeWind throws a view away and makes it again when its first scope arrives later. VoiceOver loses its place on it, and a development build stops on a red screen ("Couldn't find a LinkingContext context"). A part that stands on cards of several colours names none in any state, and takes the card's: the count's `Badge` does, or it would be gold on a gold card.
 
+Where a part takes a scope in some states and must keep the card's colours in the others, give it `scope-ready` in every state: `cn("scope-ready", isOn && "on-paper bg-surface")`. The class sets a variable that no colour reads, so the view is ready for its first scope and nothing looks different. `Button`, `Card` and the sign-in form carry it already, so a `variant` or a `tone` may change while the part is on the screen. Naming `on-night` instead changes colours: a gold button on a gold card would turn gold on gold.
+
 **A colour read in JavaScript does not follow a scope.** `colors[…]` stays pearl on paper, so icons, spinners, placeholders and cursors take their colour through a class (`<Icon name="check" className="text-primary" />`).
 
 **Tints.** A colour takes an opacity step from `packages/tokens/src/opacity.ts` (`bg-primary/8`, `text-primary/45`); any other `/n` makes no CSS. After ESLint, `packages/ui`, `apps/mobile` and `apps/web` run the class audit (`packages/config/tailwind/class-audit.mjs`), which fails on a class that is not generated on the web or on native: a typo, a retired token, a missing step.
