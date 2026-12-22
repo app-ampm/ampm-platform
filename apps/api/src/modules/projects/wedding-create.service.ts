@@ -16,6 +16,7 @@ import { AgreementLinks } from "../crm/service-agreements/agreement-links.servic
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { nextWeddingCode } from "./wedding-code.js";
+import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
 import { WeddingNotices } from "./wedding-notices.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { storedDay } from "./wedding-projects.view.js";
@@ -40,8 +41,8 @@ function untaken(
 }
 
 /**
- * Creates a wedding (TW-31, AC-06.1) in one transaction: its code, its record in `setup`, its lead on the
- * team, and the client's saved hotels, enquiries (with their booking steps) and agreements linked to it.
+ * Creates a wedding (TW-31, AC-06.1) in one transaction: its code, its record in `setup`, its main hotel
+ * when one is chosen, its lead on the team, and the client's saved hotels, enquiries (with their booking steps) and agreements linked to it.
  * If any part fails, no wedding is made and nothing is linked. Its lead is told once it exists.
  */
 @Injectable()
@@ -50,6 +51,7 @@ export class WeddingCreate {
     private readonly prisma: PrismaService,
     private readonly checks: WeddingChecks,
     private readonly weddings: WeddingProjectsRepository,
+    private readonly hotels: WeddingHotelsRepository,
     private readonly team: WeddingTeamRepository,
     private readonly savedHotels: SavedHotelLinks,
     private readonly enquiries: EnquiryLinks,
@@ -65,9 +67,18 @@ export class WeddingCreate {
   ): Promise<WeddingProjectCreateResponse> {
     await this.checks.assert(request);
     const actorId = staffId(principal);
-    const created = await this.write(request, access, actorId);
+    const created = await this.write(await this.withPlace(request), access, actorId);
     await this.notices.leadGiven(created.projectId, request.projectLeadUserId, actorId);
     return created;
+  }
+
+  /** A wedding given a hotel and no place is where that hotel is, as when the hotel is chosen later. */
+  private async withPlace(
+    request: WeddingProjectCreateRequest,
+  ): Promise<WeddingProjectCreateRequest> {
+    if (request.destinationId || !request.primaryHotelId) return request;
+    const hotel = await this.savedHotels.findHotel(request.primaryHotelId);
+    return { ...request, destinationId: hotel?.destinationId ?? null };
   }
 
   private write(
@@ -106,7 +117,10 @@ export class WeddingCreate {
     });
   }
 
-  /** The record itself. Its main agreement is set once the agreement is known to be the client's. */
+  /**
+   * The record itself, with its main hotel on its list of hotels (D-311). Its main agreement is set once
+   * the agreement is known to be the client's.
+   */
   private async insert(
     request: WeddingProjectCreateRequest,
     actorId: string,
@@ -132,6 +146,11 @@ export class WeddingCreate {
       },
       tx,
     );
+    const { primaryHotelId: hotelId } = request;
+    if (hotelId) {
+      const main = { hotelId, hotelRole: "primary", notes: null } as const;
+      await this.hotels.put({ projectId: row.id, ...main, actorId }, tx);
+    }
     return { id: row.id, code };
   }
 

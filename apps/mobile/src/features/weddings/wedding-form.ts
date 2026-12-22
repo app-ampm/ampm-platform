@@ -20,8 +20,8 @@ export interface NamedRecord {
 }
 
 export interface ChosenHotel extends NamedRecord {
-  /** Where it is, when it was chosen from the search; not known for the one a wedding came with. */
-  readonly destinationId?: string | undefined;
+  /** Where it is. */
+  readonly destinationId: string;
 }
 
 export interface WeddingDraft {
@@ -31,6 +31,7 @@ export interface WeddingDraft {
   readonly dateTo: string;
   readonly datesTentative: boolean;
   readonly destinationId: string | null;
+  /** The main hotel of a new wedding; one that is made has its hotels on a tab of their own. */
   readonly hotel: ChosenHotel | null;
   readonly guests: string;
   readonly guestsConfirmed: boolean;
@@ -68,7 +69,6 @@ export function draftFromWedding(wedding: WeddingProjectStaffView | null): Weddi
     dateTo: wedding.dateTo,
     datesTentative: wedding.datesTentative,
     destinationId: wedding.destination?.id ?? null,
-    hotel: wedding.primaryHotel,
     guests: wedding.guestEstimate === null ? "" : String(wedding.guestEstimate),
     guestsConfirmed: wedding.guestEstimateConfirmed,
     leadId: wedding.projectLead.id,
@@ -115,8 +115,7 @@ export function clientDates(
 
 /** A place chosen: a hotel known to be somewhere else no longer fits. */
 export function withPlace(draft: WeddingDraft, destinationId: string): Partial<WeddingDraft> {
-  const isElsewhere =
-    draft.hotel?.destinationId !== undefined && draft.hotel.destinationId !== destinationId;
+  const isElsewhere = draft.hotel !== null && draft.hotel.destinationId !== destinationId;
   return isElsewhere ? { destinationId, hotel: null } : { destinationId };
 }
 
@@ -175,7 +174,6 @@ function editable(draft: WeddingDraft) {
     datesTentative: draft.datesTentative,
     projectLeadUserId: draft.leadId ?? undefined,
     destinationId: draft.destinationId,
-    primaryHotelId: draft.hotel?.id ?? null,
     guestEstimate: guestCount(draft.guests),
     guestEstimateConfirmed: draft.guestsConfirmed,
     internalNotes: draft.notes.trim() || null,

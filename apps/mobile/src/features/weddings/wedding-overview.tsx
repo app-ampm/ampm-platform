@@ -8,33 +8,46 @@ import { Panel } from "@/components/panel";
 import { EnquiryList } from "@/features/accounts/account-enquiries";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { stillToSettle } from "./still-to-settle";
+import { stillToSettle, type StillToSettle } from "./still-to-settle";
 import { useWeddingPermissions } from "./use-wedding-permissions";
+import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 import { HoldPanel, OnHoldBanner } from "./wedding-hold";
 import type { WeddingVerb } from "./wedding-moves";
-import { weddingDays, weddingEditHref } from "./weddings.format";
+import { weddingDays, weddingEditHref, weddingHotelsHref } from "./weddings.format";
 
 interface WeddingProps {
   readonly wedding: WeddingProjectStaffView;
 }
 
-/** The gold band while the wedding is being set up: what is missing, and the way to fill it in. */
-function ToSettle({ wedding }: WeddingProps) {
+/** The way to what is missing: the form for all it holds, then the Hotels tab for the hotel. */
+function SettleButton({ wedding, open }: WeddingProps & { readonly open: StillToSettle }) {
   const link = usePageLink();
   const { canEdit } = useWeddingPermissions();
+  const { canChoose } = useWeddingPlacesPermissions(wedding);
+  if (open.fillIn && canEdit(wedding)) {
+    return (
+      <Button variant="ink" {...link(weddingEditHref(wedding.id))} testID="wedding-settle">
+        {open.fillIn}
+      </Button>
+    );
+  }
+  if (!open.needsHotel || !canChoose) return null;
+  return (
+    <Button variant="ink" {...link(weddingHotelsHref(wedding.id))} testID="wedding-settle-hotel">
+      Choose the hotel
+    </Button>
+  );
+}
+
+/** The gold band while the wedding is being set up: what is missing, and the way to fill it in. */
+function ToSettle({ wedding }: WeddingProps) {
   const open = stillToSettle(wedding);
   if (!open) return null;
   return (
     <ActionBanner
       icon="list-checks"
       title={open.title}
-      action={
-        canEdit(wedding) ? (
-          <Button variant="ink" {...link(weddingEditHref(wedding.id))} testID="wedding-settle">
-            {open.action}
-          </Button>
-        ) : undefined
-      }
+      action={<SettleButton wedding={wedding} open={open} />}
       testID="wedding-to-settle"
     >
       {open.what}

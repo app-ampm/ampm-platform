@@ -6,7 +6,7 @@ import { FactRows } from "@/components/fact-rows";
 
 import { ChangeStep } from "./change-step";
 import { useLast } from "./use-last";
-import { usePersonChange } from "./use-person-change";
+import { useSheetChange } from "./use-sheet-change";
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
 import { invitationResult, removalWords, representativeRole } from "./wedding-people.format";
 
@@ -18,7 +18,7 @@ interface StepProps {
 
 function InviteAgain({ projectId, person, onClose }: StepProps) {
   const invite = useInviteRepresentativeAgain(projectId);
-  const change = usePersonChange(onClose);
+  const change = useSheetChange(onClose);
   return (
     <ChangeStep
       label="Send the invitation again"
@@ -34,7 +34,7 @@ function InviteAgain({ projectId, person, onClose }: StepProps) {
 
 function TakeOff({ projectId, person, onClose }: StepProps) {
   const remove = useRemoveWeddingRepresentative(projectId);
-  const change = usePersonChange(onClose);
+  const change = useSheetChange(onClose);
   return (
     <ChangeStep
       label="Take them off the wedding"

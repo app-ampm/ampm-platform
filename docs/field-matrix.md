@@ -24,7 +24,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
-| E — Wedding project | 3 | 38 | 13 | 30 | 3 |
+| E — Wedding project | 3 | 38 | 13 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1405** | **564** | **690** | **155** |
+| **Total** | **130** | **1405** | **564** | **688** | **155** |
 
-Fields by visibility class: CLIENT 657, INTERNAL 487, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 655, INTERNAL 489, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1198,19 +1198,19 @@ Created at stage: **Project setup** · Default editor: SA; SM (create); PM (a) �
 
 ### `project_hotels`
 
-Created at stage: **Project setup** · Default editor: PM (a); HT; SA · Default visibility: CLIENT · Assumptions: A-18 (Q18) · unique on project_id and hotel_id
+Created at stage: **Project setup** · Default editor: PM (a); HT; SA · Default visibility: CLIENT · Assumptions: A-18 (Q18) · unique on project_id and hotel_id; one live primary hotel for a wedding (D-311)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); HT; SA | CLIENT | At creation | — |
 | `hotel_id` (FK) | references hotels |  | PM (a); HT; SA | CLIENT | At creation | — |
-| `hotel_role` | one of the listed options; (A-18) | primary, overflow, venue_only | PM (a); HT; SA | CLIENT | At creation | — |
-| `notes` | text, up to 10,000 characters |  | PM (a); HT; SA | CLIENT | Optional | — |
+| `hotel_role` | one of the listed options; (A-18) | primary, overflow, venue_only | PM (a); HT; SA | CLIENT | At creation | A new primary leaves the earlier one as overflow; wedding_projects.primary_hotel_id follows (D-311) |
+| `notes` | text, up to 10,000 characters |  | PM (a); HT; SA | INTERNAL | Optional | The team's own: left out of the family's page (CP-21, D-311) |
 
 ### `external_venues`
 
-Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default visibility: CLIENT · Assumptions: A-18 (Q18)
+Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default visibility: CLIENT · Assumptions: A-18 (Q18) · added and taken off by PM (a) and SA; HT too (permission-matrix §5.5)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
@@ -1220,8 +1220,8 @@ Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default 
 | `address` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
 | `contact_name` | string, up to 255 characters |  | PM (a); SA; HL (a) | RESTRICTED-CONTACT | Optional | — |
 | `contact_phone` | E.164 format, default +91 |  | PM (a); SA; HL (a) | RESTRICTED-CONTACT | Optional | — |
-| `capacity` | integer, 0 or more |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
-| `notes` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
+| `capacity` | whole number, 1 to 100,000 |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
+| `notes` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | INTERNAL | Optional | The team's own: left out of the family's page (CP-21, D-311) |
 
 ---
 

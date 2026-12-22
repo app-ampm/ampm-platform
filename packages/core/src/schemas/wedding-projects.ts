@@ -141,8 +141,8 @@ export const weddingProjectCreateResponse = z.object({
 export type WeddingProjectCreateResponse = z.infer<typeof weddingProjectCreateResponse>;
 
 /**
- * Edit a wedding. Only the fields sent change. Its account, code, currency and status are not here: the
- * first three are fixed when it is created, and a status moves through its own route.
+ * Edit a wedding. Only the fields sent change. Its account, code, currency, status and hotels are not here:
+ * the first three are fixed when it is created, and the others move through routes of their own.
  */
 export const weddingProjectUpdateRequest = z
   .object({
@@ -152,7 +152,6 @@ export const weddingProjectUpdateRequest = z
     datesTentative: z.boolean(),
     projectLeadUserId: uuid,
     destinationId: uuid.nullable(),
-    primaryHotelId: uuid.nullable(),
     guestEstimate: guestEstimate.nullable(),
     guestEstimateConfirmed: z.boolean(),
     timezone,

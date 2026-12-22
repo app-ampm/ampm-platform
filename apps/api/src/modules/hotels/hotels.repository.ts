@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { HotelListQuery, HotelReach, SavedHotelListQuery } from "@ampm/core";
+import type { HotelListQuery, SavedHotelListQuery } from "@ampm/core";
 
 import { findAccountIdForUser } from "../../db/account-lookup.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -11,6 +11,7 @@ import {
   DESTINATION_ABOUT_SELECT,
   reachWhere,
   type CatalogueListOptions,
+  type ClientReach,
   type DestinationDetailRow,
 } from "./hotel-list-where.js";
 import { rankedPage } from "./hotel-search-page.js";
@@ -157,7 +158,7 @@ export class HotelsRepository {
    * then the ranking's, not a name filter. `savedAccountId` is read only with `savedOnly`.
    */
   async list(
-    reach: readonly HotelReach[],
+    reach: ClientReach,
     query: HotelListQuery,
     options: CatalogueListOptions,
   ): Promise<{ rows: HotelRow[]; nextCursor: string | null }> {
@@ -189,7 +190,7 @@ export class HotelsRepository {
    * over it, so an empty reach still matches nothing.
    */
   async listRanked(
-    reach: readonly HotelReach[],
+    reach: ClientReach,
     query: HotelListQuery,
     ranked: readonly RankedHotel[],
     savedAccountId: string | null,
@@ -210,7 +211,7 @@ export class HotelsRepository {
     return { rows: page.ids.flatMap((id) => byId.get(id) ?? []), nextCursor: page.nextCursor };
   }
 
-  async findInReach(reach: readonly HotelReach[], hotelId: string): Promise<HotelRow | null> {
+  async findInReach(reach: ClientReach, hotelId: string): Promise<HotelRow | null> {
     // AND, never a spread: the empty-reach guard is `id: { in: [] }`, and a sibling `id: hotelId` in the
     // same object would clobber it (last key wins), reopening an out-of-reach hotel through the detail /
     // save path. Composing under AND keeps both predicates, so an empty reach still matches nothing.
@@ -221,10 +222,7 @@ export class HotelsRepository {
   }
 
   /** The hotel detail with its client-facing pricing (same reach guard as findInReach, AND-composed). */
-  async findDetailInReach(
-    reach: readonly HotelReach[],
-    hotelId: string,
-  ): Promise<HotelDetailRow | null> {
+  async findDetailInReach(reach: ClientReach, hotelId: string): Promise<HotelDetailRow | null> {
     return this.prisma.hotel.findFirst({
       where: { AND: [reachWhere(reach), { id: hotelId }] },
       select: DETAIL_HOTEL_SELECT,
@@ -237,7 +235,7 @@ export class HotelsRepository {
    * would clobber it. Out-of-reach ids simply do not match; the caller orders and maps what comes back.
    */
   async findDetailsInReach(
-    reach: readonly HotelReach[],
+    reach: ClientReach,
     hotelIds: readonly string[],
   ): Promise<HotelDetailRow[]> {
     if (hotelIds.length === 0) return [];
@@ -253,7 +251,7 @@ export class HotelsRepository {
    * saved hotel yields no row and its card falls back to "on request" — never a price it must not see.
    */
   async cardSummaryRows(
-    reach: readonly HotelReach[],
+    reach: ClientReach,
     hotelIds: readonly string[],
   ): Promise<HotelSummaryRow[]> {
     if (hotelIds.length === 0) return [];
@@ -361,7 +359,7 @@ export class HotelsRepository {
    * number matches the hotels the caller can open; an empty reach yields none, and a draft destination is
    * excluded even if it has in-reach hotels. Counted by grouping hotels, then the destinations are fetched.
    */
-  async listDestinations(reach: readonly HotelReach[]): Promise<DestinationBrowseRow[]> {
+  async listDestinations(reach: ClientReach): Promise<DestinationBrowseRow[]> {
     const inReach = reachWhere(reach);
     const counts = await this.prisma.hotel.groupBy({
       by: ["destinationId"],
@@ -384,7 +382,7 @@ export class HotelsRepository {
    * would not list it.
    */
   async findDestinationInReach(
-    reach: readonly HotelReach[],
+    reach: ClientReach,
     destinationId: string,
   ): Promise<DestinationDetailRow | null> {
     const [destination, hotelCount] = await Promise.all([

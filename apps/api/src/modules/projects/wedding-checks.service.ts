@@ -65,7 +65,7 @@ export class WeddingChecks {
   }
 
   private async hotel(id: string | null | undefined): Promise<ErrorDetail | null> {
-    if (!id || (await this.hotels.hotelExists(id))) return null;
+    if (!id || (await this.hotels.findHotel(id))) return null;
     return { path: "primaryHotelId", message: "Choose a hotel" };
   }
 }

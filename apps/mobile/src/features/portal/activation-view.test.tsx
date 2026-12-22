@@ -1,8 +1,10 @@
+import type { HotelView } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import type * as RouterStub from "./portal.test-router";
 
 import { fireEvent, screen, waitFor } from "../../test/render";
+import { HAVELI, PAVILION } from "../hotels/hotels-screen.fixtures";
 import {
   ME_LOCKED,
   ME_SUBSCRIBER,
@@ -41,6 +43,20 @@ const subscribed: Handler = () =>
 
 const PAY = { name: "Pay ₹50,000" } as const;
 const COMPLETE = { name: "Complete payment (demo)" } as const;
+
+/** Someone AMPM runs a wedding for, who reaches its hotels and no others. */
+const ON_A_WEDDING = {
+  ...ME_LOCKED,
+  entitlements: {
+    ...ME_LOCKED.entitlements,
+    modules: ["hotel_discovery" as const],
+    hotelReach: ["project_hotels" as const],
+  },
+};
+const hotels =
+  (...items: readonly HotelView[]): Handler =>
+  () =>
+    jsonResponse({ data: { items, nextCursor: null } });
 
 describe("PortalScreen activation and payment (CP-11)", () => {
   it("shows where they stand, then the plan with its price, what it opens and the terms", async () => {
@@ -114,21 +130,19 @@ describe("PortalScreen activation and payment (CP-11)", () => {
     expect(await screen.findByText("Could not complete the payment")).toBeOnTheScreen();
   });
 
-  it("lets a principal with a scoped hotel set browse it before subscribing", async () => {
-    // A project member reaches their own wedding's hotels without the discovery plan. (A demo
-    // prospect gets the demo home instead: demo-home.test.tsx.)
-    const scoped = {
-      ...ME_LOCKED,
-      entitlements: {
-        ...ME_LOCKED.entitlements,
-        modules: ["hotel_discovery" as const],
-        hotelReach: ["project_hotels" as const],
-      },
-    };
-    await renderPortal(portalApi(scoped));
+  it("lets a project member open their wedding's hotels before subscribing (D-311)", async () => {
+    // A demo prospect gets the demo home instead: demo-home.test.tsx.
+    await renderPortal(portalApi(ON_A_WEDDING, { "GET /hotels": hotels(PAVILION, HAVELI) }));
+    expect(await screen.findByText("Your wedding’s hotels are open to you")).toBeOnTheScreen();
     await fireEvent.press(await screen.findByRole("link", { name: "Look at them" }));
     expect(mockPush).toHaveBeenCalledWith("/hotels");
     expect(screen.getByText("Open every hotel for a month")).toBeOnTheScreen();
+  });
+
+  it("says nothing of hotels while the wedding has none", async () => {
+    await renderPortal(portalApi(ON_A_WEDDING, { "GET /hotels": hotels() }));
+    expect(await screen.findByText("₹50,000")).toBeOnTheScreen();
+    expect(screen.queryByTestId("wedding-hotels-callout")).toBeNull();
   });
 
   it("offers the hotel requests to a client entitled to hotel assistance", async () => {

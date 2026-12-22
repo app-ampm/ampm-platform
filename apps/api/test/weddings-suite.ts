@@ -12,8 +12,8 @@ export const WEDDINGS = "/projects-admin/weddings";
 /** Days no test wedding is ever past: a year after the run, so the suite never goes stale. */
 export const YEAR = new Date().getUTCFullYear() + 1;
 
-/** A client login of the suite's own. */
-export interface Family {
+/** A login of the suite's own: one of the family, or of AMPM's staff. */
+export interface Login {
   readonly subject: string;
   readonly userId: string;
 }
@@ -38,7 +38,9 @@ export interface WeddingsSuite {
   enquiry(accountId: string, slug: string, status?: HotelEnquiryStatus): Promise<string>;
   agreement(accountId: string, status?: "sent" | "cancelled"): Promise<string>;
   /** A new login on the suite's client account, with no plan of its own, representing these weddings. */
-  family(name: string, ...projectIds: readonly string[]): Promise<Family>;
+  family(name: string, ...projectIds: readonly string[]): Promise<Login>;
+  /** A new member of staff in one of the nine roles ("hospitality"), on the team of these weddings. */
+  staff(name: string, roleKey: string, ...projectIds: readonly string[]): Promise<Login>;
   readonly accountId: string;
   readonly otherAccountId: string;
   readonly demoAccountId: string;
@@ -59,7 +61,7 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
   const emailPrefix = `${tag.toLowerCase()}-`;
 
   /** Before the accounts: a contact holds on to one. */
-  async function clearFamilies(): Promise<void> {
+  async function clearLogins(): Promise<void> {
     const users = await prisma.user.findMany({
       where: { email: { startsWith: emailPrefix } },
       select: { id: true },
@@ -71,6 +73,7 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     await prisma.authToken.deleteMany({ where: { userId } });
     await prisma.comment.deleteMany({ where: { authorUserId: userId } });
     await prisma.session.deleteMany({ where: { userId } });
+    await prisma.userRole.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
   }
 
@@ -101,7 +104,7 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     });
     await prisma.serviceAgreement.deleteMany({ where: { accountId } });
     await prisma.accountContact.deleteMany({ where: { accountId } });
-    await clearFamilies();
+    await clearLogins();
     await removeTestWeddings(prisma, tag);
     await prisma.clientAccount.deleteMany({ where: { id: accountId } });
   }
@@ -131,6 +134,30 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     const bearer = `Bearer ${await mint(subject)}`;
     const sent = request(app.getHttpServer())[method](path).set("authorization", bearer);
     return body ? sent.send(body) : sent;
+  };
+  /** A new login, and its place on these weddings. */
+  const login = async (
+    name: string,
+    of: Pick<Prisma.UserCreateInput, "userType" | "accountContacts" | "roles">,
+    projectRole: "client_representative" | "staff",
+    projectIds: readonly string[],
+  ) => {
+    const subject = `local:${emailPrefix}${name}`;
+    const { id } = await prisma.user.create({
+      data: {
+        ...of,
+        name: `${tag} ${name}`,
+        email: `${emailPrefix}${name}@example.com`,
+        status: "active",
+        identitySubject: subject,
+      },
+      select: { id: true },
+    });
+    const place = { userId: id, projectRole, status: "active" } as const;
+    await prisma.projectMember.createMany({
+      data: projectIds.map((projectId) => ({ projectId, ...place })),
+    });
+    return { subject, userId: id };
   };
   const switchTo = async (on: boolean) => {
     const value = on ? { weddings: true } : {};
@@ -193,24 +220,14 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
       };
       return (await prisma.serviceAgreement.create({ data, select: { id: true } })).id;
     },
-    family: async (name, ...projectIds) => {
-      const subject = `local:${emailPrefix}${name}`;
+    family: (name, ...projectIds) => {
       const contact = { accountId, name: `${tag} ${name}`, relation: "primary" } as const;
-      const { id } = await prisma.user.create({
-        data: {
-          userType: "client",
-          name: `${tag} ${name}`,
-          email: `${emailPrefix}${name}@example.com`,
-          status: "active",
-          identitySubject: subject,
-          accountContacts: { create: contact },
-        },
-        select: { id: true },
-      });
-      const role = { projectRole: "client_representative", status: "active" } as const;
-      const data = projectIds.map((projectId) => ({ projectId, userId: id, ...role }));
-      await prisma.projectMember.createMany({ data });
-      return { subject, userId: id };
+      const of = { userType: "client", accountContacts: { create: contact } } as const;
+      return login(name, of, "client_representative", projectIds);
+    },
+    staff: (name, roleKey, ...projectIds) => {
+      const roles = { create: { role: { connect: { roleKey } } } };
+      return login(name, { userType: "staff", roles }, "staff", projectIds);
     },
     close: async () => {
       await switchTo(false);

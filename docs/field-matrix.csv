@@ -696,16 +696,16 @@ E,wedding_projects,Project setup,internal_notes,text,,,"text, up to 10,000 chara
 E,project_hotels,Project setup,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-18 (Q18)
 E,project_hotels,Project setup,project_id,uuid,FK,,references wedding_projects,PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
 E,project_hotels,Project setup,hotel_id,uuid,FK,,references hotels,PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
-E,project_hotels,Project setup,hotel_role,string,,"primary, overflow, venue_only",one of the listed options; (A-18),PM (a); HT; SA,CLIENT,At creation,—,A-18 (Q18)
-E,project_hotels,Project setup,notes,text,,,"text, up to 10,000 characters",PM (a); HT; SA,CLIENT,Optional,—,A-18 (Q18)
+E,project_hotels,Project setup,hotel_role,string,,"primary, overflow, venue_only",one of the listed options; (A-18),PM (a); HT; SA,CLIENT,At creation,A new primary leaves the earlier one as overflow; wedding_projects.primary_hotel_id follows (D-311),A-18 (Q18)
+E,project_hotels,Project setup,notes,text,,,"text, up to 10,000 characters",PM (a); HT; SA,INTERNAL,Optional,"The team's own: left out of the family's page (CP-21, D-311)",A-18 (Q18)
 E,external_venues,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-18 (Q18)
 E,external_venues,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); SA; HL (a),CLIENT,At creation,—,A-18 (Q18)
 E,external_venues,Planning,name,string,,,"string, up to 255 characters",PM (a); SA; HL (a),CLIENT,At creation,—,A-18 (Q18)
 E,external_venues,Planning,address,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
 E,external_venues,Planning,contact_name,string,,,"string, up to 255 characters",PM (a); SA; HL (a),RESTRICTED-CONTACT,Optional,—,A-18 (Q18)
 E,external_venues,Planning,contact_phone,string,,,"E.164 format, default +91",PM (a); SA; HL (a),RESTRICTED-CONTACT,Optional,—,A-18 (Q18)
-E,external_venues,Planning,capacity,int,,,"integer, 0 or more",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
-E,external_venues,Planning,notes,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
+E,external_venues,Planning,capacity,int,,,"whole number, 1 to 100,000",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
+E,external_venues,Planning,notes,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),INTERNAL,Optional,"The team's own: left out of the family's page (CP-21, D-311)",A-18 (Q18)
 F,function_types,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 F,function_types,Configuration,type_key,string,UK,,"lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other",SA,CLIENT,At creation,—,
 F,function_types,Configuration,name,string,,,"string, up to 255 characters",SA,CLIENT,At creation,—,

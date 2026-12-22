@@ -57,8 +57,8 @@ export interface HotelAudience {
 /**
  * The principal's audience for a catalogue hotel, decided as the guard decides a key. With no wedding
  * to name, a grant scoped to the person's weddings reaches none: a Hospitality Lead's "R (a)" on the
- * contacts opens only hotels of weddings they are a member of, and no wedding names a catalogue hotel
- * until module E lands, so they get no contacts here; that module passes the hotel's weddings as targets.
+ * contacts opens only hotels of weddings they are a member of, and the catalogue is about no wedding, so
+ * they get no contacts here but on the wedding's own page, which names it (`WeddingPlacesService`, D-311).
  *
  * @example
  * hotelAudienceOf(principal); // SA, SM, HT, PM: { notes: true, contacts: true }; CD, HL, FA: neither

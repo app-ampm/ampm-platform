@@ -86,6 +86,6 @@ export class EnquiryRaise {
     if (!ent?.modules.includes(module) || ent.readOnlyModules.includes(module)) {
       throw refuse("This client cannot request hotel assistance");
     }
-    return ent.hotelReach;
+    return { hotelReach: ent.hotelReach, userId: raise.requesterId };
   }
 }

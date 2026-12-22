@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 22 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307) and 1d (D-309) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 22 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309) and 1e (D-311) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -80,7 +80,7 @@ Tables: `wedding_projects`, `project_hotels`, `external_venues`, `function_types
 | **1b Team screens**, built 22 December | Weddings area. TW-30 list, TW-31 create, TW-32 dashboard with the parts that exist. The notice to a wedding's lead, which opens it. | AC-06.1 on screen |
 | **1c Status**, built 22 December | Start planning, hold with a reason and an optional message to the family, resume. The client's access follows at once. The team is told of all three; the family of a hold and a resume. | Matrix §3, §7 |
 | **1d People**, built 22 December | TW-33: the team and the two representatives, on a tab of the wedding. Removing someone ends access on their next request. | AC-06.5 |
-| **1e Hotels and venues** | The wedding's hotels by role, venues outside hotels, hotel contacts for Hospitality on their own weddings. | AC-06.7 |
+| **1e Hotels and venues**, built 22 December | TW-33: the wedding's hotels by role and the venues outside them, on a tab of the wedding. Hotel contacts for Hospitality on their own weddings. A family sees its wedding's hotels without a plan. | AC-06.7 |
 | **1f Functions (API)** | Function types, functions, programme items. Cancelling keeps the record. | AC-07.3, 07.4, 07.5 |
 | **1g Function screens** | TW-34 list by day, TW-35 workspace. Creative edits only theme and dress code, Hospitality only logistics notes. | Matrix §5.6 |
 | **1h Client: the wedding** | My Wedding opens: CP-20 home, CP-21 overview and contacts. New chats carry the wedding. The family is told that planning has started, and the notices of a hold and a resume open the wedding instead of the portal's home. | CP-20, CP-21 |

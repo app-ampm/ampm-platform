@@ -4,13 +4,13 @@ import { isAppError } from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
 /**
- * Sends a change about one person, says how it went and closes their sheet. A refusal says why and leaves
- * the sheet open.
+ * Sends the change a sheet on the wedding's page makes, about a person, a hotel or a venue: says how it
+ * went and closes the sheet. A refusal says why and leaves it open.
  *
- *   const change = usePersonChange(onClose);
+ *   const change = useSheetChange(onClose);
  *   change(remove, member.userId, () => ({ title: "Zoya is off the team", tone: "success" }));
  */
-export function usePersonChange(onClose: () => void) {
+export function useSheetChange(onClose: () => void) {
   const toast = useToast();
   return <Answer, Given>(
     mutation: Pick<UseMutationResult<Answer, Error, Given>, "mutate">,

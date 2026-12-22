@@ -1,6 +1,6 @@
 /*
  * Rhea's wedding (module E, D-304), as the team would have created it from her account: in planning, at the
- * Lake Pavilion, led by the project manager with the creative on the team and Rhea as the bride's
+ * Lake Pavilion with one venue outside it, led by the project manager with the creative on the team and Rhea as the bride's
  * representative. Synthetic throughout (data.md); keyed by its fixed id, so re-seeding never makes a second.
  */
 import type { PrismaClient, Prisma } from "../src/generated/prisma/client.js";
@@ -49,6 +49,19 @@ async function upsertWedding(prisma: PrismaClient, wedding: SeedWedding): Promis
       guestEstimate: 220,
       projectLeadUserId: leadUserId,
       createdBy: leadUserId,
+      ...(hotel
+        ? { hotels: { create: { hotelId: hotel.id, hotelRole: "primary", createdBy: leadUserId } } }
+        : {}),
+      externalVenues: {
+        create: {
+          name: "Ghat Side Lawn",
+          address: "Lake road, Udaipur",
+          capacity: 300,
+          contactName: "Lawn office",
+          contactPhone: "+912945550142",
+          createdBy: leadUserId,
+        },
+      },
     },
   });
 }

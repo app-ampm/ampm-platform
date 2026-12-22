@@ -35,9 +35,11 @@ export async function makeTestWedding(
   return row.id;
 }
 
-/** Removes the test weddings whose name starts so, with their memberships. */
+/** Removes the test weddings whose name starts so, with their memberships, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await prisma.projectMember.deleteMany({ where: { project } });
+  await prisma.projectHotel.deleteMany({ where: { project } });
+  await prisma.externalVenue.deleteMany({ where: { project } });
   await prisma.weddingProject.deleteMany({ where: project });
 }

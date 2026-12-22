@@ -865,8 +865,15 @@ TABLES["wedding_projects"] = T(
     status=F(automation="closed requires the closure checklist complete and final accounts approved (permission-matrix §7)"),
 )
 TABLES["project_hotels"] = T("Project setup", "PM (a); HT; SA", "CLIENT", required=["project_id", "hotel_id", "hotel_role"],
-                             assumptions="A-18 (Q18)", note="unique on project_id and hotel_id")
-TABLES["external_venues"] = T("Planning", "PM (a); SA; HL (a)", "CLIENT", required=["project_id", "name"], assumptions="A-18 (Q18)")
+                             assumptions="A-18 (Q18)", note="unique on project_id and hotel_id; one live primary hotel for a wedding (D-311)",
+    hotel_role=F(automation="A new primary leaves the earlier one as overflow; wedding_projects.primary_hotel_id follows (D-311)"),
+    notes=F(visibility="INTERNAL", automation="The team's own: left out of the family's page (CP-21, D-311)"),
+)
+TABLES["external_venues"] = T("Planning", "PM (a); SA; HL (a)", "CLIENT", required=["project_id", "name"], assumptions="A-18 (Q18)",
+    note="added and taken off by PM (a) and SA; HT too (permission-matrix §5.5)",
+    capacity=F(validation="whole number, 1 to 100,000"),
+    notes=F(visibility="INTERNAL", automation="The team's own: left out of the family's page (CP-21, D-311)"),
+)
 
 # ---------------------------------------------------------------- Module F — functions, programme, run-of-show
 TABLES["function_types"] = T("Configuration", "SA", "CLIENT", required=["type_key", "name"])

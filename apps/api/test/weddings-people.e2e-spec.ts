@@ -4,7 +4,7 @@ import request from "supertest";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { clientInvitations } from "./client-invitations.js";
-import { type Family, startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
+import { type Login, startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
 
 // Activation answers with its one-time code, so the suite can open an invitation as production does (D-147).
 process.env["CLIENT_OTP_SCREEN_ECHO"] = "true";
@@ -22,7 +22,7 @@ const freshPhone = () => `+919${String(randomInt(0, 1_000_000_000)).padStart(9, 
 describe("People on a wedding (e2e)", () => {
   let suite: WeddingsSuite;
   /** The client's own sign-in: the first of its people to have one. */
-  let main: Family;
+  let main: Login;
   let invitations: ReturnType<typeof clientInvitations>;
 
   beforeAll(async () => {

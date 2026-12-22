@@ -1,14 +1,13 @@
 import { useState } from "react";
 
-import { useStaffHotels, useWeddingAccounts, WEDDING_ACCOUNT_SEARCH_MIN } from "@ampm/api-client";
+import { useWeddingAccounts, WEDDING_ACCOUNT_SEARCH_MIN } from "@ampm/api-client";
 import { useDebouncedValue } from "@ampm/ui";
 
+import { HotelSearch } from "./hotel-search";
 import { ChosenRecord, RecordSearch } from "./record-search";
 import type { WeddingFieldsProps } from "./use-wedding-form";
 import { withHotel, type NamedRecord } from "./wedding-form";
 
-/** How many hotels the search offers at once; more words narrow it. */
-const HOTELS_SHOWN = 6;
 const CLIENT_ID = "wedding-client";
 const HOTEL_ID = "wedding-hotel";
 
@@ -60,46 +59,26 @@ export function ClientPicker({ draft, ...search }: ClientPickerProps) {
   );
 }
 
-function HotelSearch({ draft, patch, errors, fieldRef }: WeddingFieldsProps) {
-  const [words, setWords] = useState("");
-  const settled = useDebouncedValue(words.trim());
-  const place = draft.destinationId;
-  const hotels = useStaffHotels({
-    status: "active",
-    limit: HOTELS_SHOWN,
-    ...(settled ? { q: settled } : {}),
-    ...(place ? { destinationId: place } : {}),
-  });
-  const isAnswered = !hotels.isPending && !hotels.isError;
-  return (
-    <RecordSearch
-      label="Hotel"
-      placeholder="Find a hotel"
-      words={words}
-      onWords={setWords}
-      // With neither a place nor a word, the first six of every hotel would mean nothing.
-      found={isAnswered && (settled || place) ? hotels.items.slice(0, HOTELS_SHOWN) : undefined}
-      onChoose={({ id, name, destinationId }) =>
-        patch(withHotel(draft, { id, name, destinationId }))
-      }
-      onRetry={hotels.isError ? hotels.refetch : undefined}
-      noneFound={place ? "No such hotel in this place." : "No hotel by that name."}
-      errorText={errors.primaryHotelId}
-      inputRef={fieldRef("primaryHotelId")}
-      testID={HOTEL_ID}
-    />
-  );
-}
-
 /**
- * The wedding's hotel, from the active catalogue: in the chosen place, or anywhere while none is, and
- * then it says the place too.
+ * A new wedding's main hotel, from the active catalogue: in the chosen place, or anywhere while none is,
+ * and then it says the place too. Once the wedding is made, its hotels are changed on its Hotels tab.
  *
  *   <WeddingHotelPicker {...form.fields} />
  */
 export function WeddingHotelPicker(props: WeddingFieldsProps) {
-  const { draft, patch } = props;
-  if (!draft.hotel) return <HotelSearch {...props} />;
+  const { draft, patch, errors, fieldRef } = props;
+  if (!draft.hotel) {
+    return (
+      <HotelSearch
+        place={draft.destinationId}
+        isOnlyThere
+        onChoose={(hotel) => patch(withHotel(draft, hotel))}
+        errorText={errors.primaryHotelId}
+        inputRef={fieldRef("primaryHotelId")}
+        testID={HOTEL_ID}
+      />
+    );
+  }
   return (
     <ChosenRecord
       label="Hotel"

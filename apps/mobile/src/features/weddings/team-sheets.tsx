@@ -13,7 +13,7 @@ import { Button, QueryErrorState, Select, Sheet, Skeleton, Stack, Text } from "@
 
 import { ChangeStep } from "./change-step";
 import { useLast } from "./use-last";
-import { usePersonChange } from "./use-person-change";
+import { useSheetChange } from "./use-sheet-change";
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
 import { leavingWords, teamRoles } from "./wedding-people.format";
 
@@ -32,7 +32,7 @@ function TeamChoice({ wedding, onClose, staff }: SheetTarget & { readonly staff:
   const [userId, setUserId] = useState<string | null>(null);
   const [isTried, setIsTried] = useState(false);
   const add = useAddToWeddingTeam(wedding.id);
-  const change = usePersonChange(onClose);
+  const change = useSheetChange(onClose);
   const submit = (): void => {
     const chosen = staff.find(({ id }) => id === userId);
     if (!chosen) return setIsTried(true);
@@ -99,7 +99,7 @@ const useIsSelf = ({ userId }: WeddingTeamMember): boolean =>
 function HandOver({ wedding, member, onClose }: MemberProps) {
   const isSelf = useIsSelf(member);
   const update = useUpdateWedding(wedding.id);
-  const change = usePersonChange(onClose);
+  const change = useSheetChange(onClose);
   return (
     <ChangeStep
       label={isSelf ? "Run this wedding yourself" : "Let them run this wedding"}
@@ -121,7 +121,7 @@ function TakeOff({ wedding, member, onClose }: MemberProps) {
   const router = useRouter();
   const isSelf = useIsSelf(member);
   const remove = useRemoveFromWeddingTeam(wedding.id);
-  const change = usePersonChange(() => {
+  const change = useSheetChange(() => {
     onClose();
     if (isSelf && !member.seesEveryWedding) router.replace("/weddings");
   });

@@ -22,10 +22,11 @@ export interface HotelResultsProps {
   readonly guests: number | null;
   /** Whether the account keeps saved hotels; the heart shows only then (the server still decides). */
   readonly canSave: boolean;
-  readonly compare: HotelCompareSelection;
+  /** The picks for the side-by-side; left out where hotels are only looked at. */
+  readonly compare?: HotelCompareSelection | undefined;
   /** With filters on, the empty state offers to clear them, not just "try another search". */
-  readonly filtersActive: boolean;
-  readonly onClearFilters: () => void;
+  readonly filtersActive?: boolean | undefined;
+  readonly onClearFilters?: (() => void) | undefined;
 }
 
 /**
@@ -55,7 +56,7 @@ function NothingFound({
   filtersActive,
   onClearFilters,
 }: Pick<HotelResultsProps, "filtersActive" | "onClearFilters">) {
-  if (!filtersActive)
+  if (!filtersActive || !onClearFilters)
     return (
       <EmptyState
         reason="noMatch"
@@ -85,14 +86,14 @@ function CompareNote() {
  * more" under them for the next page (B10).
  */
 function HotelResultList({ hotels, linkTo, guests, canSave, compare }: HotelResultsProps) {
-  const { comparing } = compare;
+  const picks = compare?.comparing ? compare : null;
   return (
     <Stack gap={3.5}>
-      {comparing ? <CompareNote /> : null}
+      {picks ? <CompareNote /> : null}
       <Grid columns={HOTEL_CARD_COLUMNS} gap={3.5} testID="hotels-grid">
         {hotels.items.map((hotel) =>
-          comparing ? (
-            <ComparePick key={hotel.id} hotel={hotel} compare={compare} />
+          picks ? (
+            <ComparePick key={hotel.id} hotel={hotel} compare={picks} />
           ) : (
             <HotelCard
               key={hotel.id}
@@ -111,12 +112,8 @@ function HotelResultList({ hotels, linkTo, guests, canSave, compare }: HotelResu
         onLoadMore={hotels.loadMore}
         testID="hotels-load-more"
       />
-      {comparing ? (
-        <CompareBar
-          count={compare.selected.length}
-          opening={compare.opening}
-          onCompare={compare.open}
-        />
+      {picks ? (
+        <CompareBar count={picks.selected.length} opening={picks.opening} onCompare={picks.open} />
       ) : null}
     </Stack>
   );

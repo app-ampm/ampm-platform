@@ -51,6 +51,8 @@ export interface RecordSearchProps<T extends NamedRecord> {
   readonly onWords: (words: string) => void;
   /** What the words found; undefined while nothing has been asked, or no answer has come. */
   readonly found: readonly T[] | undefined;
+  /** How a match reads while it is chosen; its name unless told otherwise. */
+  readonly labelOf?: ((record: T) => string) | undefined;
   readonly onChoose: (record: T) => void;
   /** Asks again, when the search itself failed. */
   readonly onRetry: (() => void) | undefined;
@@ -58,22 +60,23 @@ export interface RecordSearchProps<T extends NamedRecord> {
   readonly helpText?: string | undefined;
   readonly errorText?: string | undefined;
   readonly required?: boolean | undefined;
-  readonly inputRef: (node: FieldNode | null) => void;
+  readonly inputRef?: ((node: FieldNode | null) => void) | undefined;
   readonly testID: string;
 }
 
 function Found<T extends NamedRecord>({
   found = [],
+  labelOf = ({ name }) => name,
   onChoose,
   testID,
-}: Pick<RecordSearchProps<T>, "found" | "onChoose" | "testID">) {
+}: Pick<RecordSearchProps<T>, "found" | "labelOf" | "onChoose" | "testID">) {
   if (found.length === 0) return null;
   return (
     <Row gap={2} wrap testID={`${testID}-found`}>
       {found.map((record) => (
         <FilterChip
           key={record.id}
-          label={record.name}
+          label={labelOf(record)}
           onPress={() => onChoose(record)}
           testID={`${testID}-${record.id}`}
         />
@@ -118,7 +121,7 @@ export function RecordSearch<T extends NamedRecord>(props: RecordSearchProps<T>)
           {props.noneFound}
         </Text>
       ) : null}
-      <Found found={found} onChoose={props.onChoose} testID={testID} />
+      <Found found={found} labelOf={props.labelOf} onChoose={props.onChoose} testID={testID} />
     </Stack>
   );
 }

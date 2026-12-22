@@ -1,4 +1,4 @@
-import type { WeddingProjectStatus } from "../generated/prisma/client.js";
+import type { Prisma, WeddingProjectStatus } from "../generated/prisma/client.js";
 
 /** A wedding as its family's access is worked out: where it stands, and when their window ends. */
 export interface WeddingState {
@@ -33,6 +33,22 @@ export function weddingAccess(wedding: WeddingState, now: Date): WeddingAccess {
   if (wedding.status !== "closed") return "active";
   const { clientAccessUntil: until } = wedding;
   return until !== null && until > now ? "closed_in_window" : "archived";
+}
+
+/**
+ * The weddings a person of the family still reads at `now`, as a query: those they are on that
+ * `weddingAccess` answers anything but "archived" for. The two say one rule, so change them together.
+ *
+ * @example
+ * prisma.weddingProject.findMany({ where: familyWeddingsWhere(userId, new Date()) });
+ */
+export function familyWeddingsWhere(userId: string, now: Date): Prisma.WeddingProjectWhereInput {
+  return {
+    deletedAt: null,
+    archivedAt: null,
+    members: { some: { userId, status: "active", deletedAt: null } },
+    OR: [{ status: { not: "closed" } }, { clientAccessUntil: { gt: now } }],
+  };
 }
 
 /**

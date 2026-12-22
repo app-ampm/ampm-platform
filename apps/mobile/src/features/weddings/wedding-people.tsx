@@ -1,5 +1,4 @@
-import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { useState } from "react";
 
 import { useMe, useWeddingFamily, useWeddingTeam } from "@ampm/api-client";
 import type {
@@ -8,11 +7,10 @@ import type {
   WeddingRepresentative,
   WeddingTeamMember,
 } from "@ampm/core";
-import { Button, Columns, EmptyState, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
-
-import { Panel } from "@/components/panel";
+import { Columns, EmptyState, Skeleton, Text } from "@ampm/ui";
 
 import { InviteRepresentativeSheet } from "./invite-representative-sheet";
+import { ListPanel } from "./list-panel";
 import { PersonRow } from "./person-row";
 import { RepresentativeSheet } from "./representative-sheet";
 import { AddToTeamSheet, TeamMemberSheet } from "./team-sheets";
@@ -21,49 +19,6 @@ import { openSides, representativeRole, teamRoles, waitingWords } from "./weddin
 
 interface WeddingProps {
   readonly wedding: WeddingProjectStaffView;
-}
-
-interface PeoplePanelProps {
-  readonly title: string;
-  readonly query: {
-    readonly isPending: boolean;
-    readonly error: Error | null;
-    readonly refetch: () => unknown;
-  };
-  /** The way to add someone; left out for one who may not, or while there is no room. */
-  readonly add?: { readonly label: string; readonly onPress: () => void } | undefined;
-  readonly children: ReactNode;
-  readonly testID: string;
-}
-
-/** A card of people: its rows once they are here, and the button that adds one. */
-function PeoplePanel({ title, query, add, children, testID }: PeoplePanelProps) {
-  if (query.error) {
-    return <SectionError title={title} error={query.error} onRetry={() => void query.refetch()} />;
-  }
-  const addButton = add ? (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon="plus"
-      onPress={add.onPress}
-      testID={`${testID}-add`}
-    >
-      {add.label}
-    </Button>
-  ) : undefined;
-  return (
-    <Panel title={title} trailing={addButton} testID={testID}>
-      {query.isPending ? (
-        <Stack gap={3}>
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </Stack>
-      ) : (
-        <View>{children}</View>
-      )}
-    </Panel>
-  );
 }
 
 function Team({ wedding }: WeddingProps) {
@@ -75,7 +30,7 @@ function Team({ wedding }: WeddingProps) {
     !member.isLead && (may.canRemove || (may.canHandOver && member.canLead));
   return (
     <>
-      <PeoplePanel
+      <ListPanel
         title="Our team"
         query={team}
         add={may.canAdd ? { label: "Add someone", onPress: () => setIsAdding(true) } : undefined}
@@ -92,7 +47,7 @@ function Team({ wedding }: WeddingProps) {
             testID={`team-${member.userId}`}
           />
         ))}
-      </PeoplePanel>
+      </ListPanel>
       <AddToTeamSheet wedding={wedding} open={isAdding} onClose={() => setIsAdding(false)} />
       <TeamMemberSheet wedding={wedding} member={changing} onClose={() => setChanging(null)} />
     </>
@@ -142,7 +97,7 @@ function Family({ wedding }: WeddingProps) {
     may.canRemove || (may.canInviteAgain && status === "invited");
   return (
     <>
-      <PeoplePanel
+      <ListPanel
         title="The family"
         query={family}
         add={canInvite ? { label: "Invite", onPress: () => setIsInviting(true) } : undefined}
@@ -152,7 +107,7 @@ function Family({ wedding }: WeddingProps) {
           items={items}
           onChange={(person) => (canChange(person) ? () => setChanging(person) : undefined)}
         />
-      </PeoplePanel>
+      </ListPanel>
       <InviteRepresentativeSheet
         projectId={wedding.id}
         sides={sides}

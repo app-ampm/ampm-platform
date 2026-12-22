@@ -28,6 +28,7 @@ import { WeddingMoveSheet } from "./wedding-move-sheet";
 import type { WeddingVerb } from "./wedding-moves";
 import { WeddingOverview } from "./wedding-overview";
 import { WeddingPeople } from "./wedding-people";
+import { WeddingPlaces } from "./wedding-places";
 import { WeddingTabs, type WeddingSection } from "./wedding-tabs";
 import {
   daysToGo,
@@ -51,6 +52,7 @@ interface WeddingPageProps {
 /** What the open tab holds. */
 function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBar">) {
   if (section === "people") return <WeddingPeople wedding={wedding} />;
+  if (section === "hotels") return <WeddingPlaces wedding={wedding} />;
   return <WeddingOverview wedding={wedding} onMove={onMove} />;
 }
 
@@ -192,7 +194,7 @@ export interface WeddingScreenProps {
 /**
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
  * where it stands, with what can be done about that (D-307), then its parts as tabs: what is known of it,
- * and the people on it (TW-33). One that is not this person's, or that does not exist, reads the same.
+ * the people on it and where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
  */

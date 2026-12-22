@@ -2,7 +2,7 @@ import { WEDDING_REFUSALS } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { WeddingProjectStatus } from "../src/generated/prisma/client.js";
-import { type Family, startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
+import { type Login, startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
 
 const TAG = "E2E-WedStatus";
 /** One each for the suite's enquiries: a client has one open enquiry a hotel (AC-26). */
@@ -36,7 +36,7 @@ describe("Wedding status (e2e)", () => {
     return res.body.data.projectId as string;
   }
 
-  const entitlements = async ({ subject }: Family) =>
+  const entitlements = async ({ subject }: Login) =>
     (await suite.call(subject, "get", "/me")).body.data.entitlements as {
       modules: string[];
       readOnlyModules: string[];

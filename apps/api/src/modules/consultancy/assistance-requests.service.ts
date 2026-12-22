@@ -66,8 +66,9 @@ export class AssistanceRequestsService {
     await this.requireOffered(body.services);
     if (principal.type === "demo") return this.routeToSales(accountId, userId, body);
     // Every hotel in reach before any is written, so one out of reach leaves the others unsent too.
+    const reach = { hotelReach: ent.hotelReach, userId };
     for (const hotelId of body.hotelIds) {
-      await this.hotels.requireHotelInReach(ent.hotelReach, hotelId);
+      await this.hotels.requireHotelInReach(reach, hotelId);
     }
     const items: AssistanceRequestItem[] = [];
     for (const hotelId of body.hotelIds) {

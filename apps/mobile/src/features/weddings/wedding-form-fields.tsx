@@ -143,7 +143,11 @@ function PlaceAndGuests({ form, isNew }: CardProps) {
           errorText={errors.destinationId}
           testID="wedding-place"
         />
-        <WeddingHotelPicker {...fields} />
+        {isNew ? (
+          <WeddingHotelPicker {...fields} />
+        ) : (
+          <Text tone="muted">Its hotels are on the wedding’s Hotels tab.</Text>
+        )}
         <GuestFields {...fields} isNew={isNew} />
       </Stack>
     </Panel>

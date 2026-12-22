@@ -124,9 +124,8 @@ describe("what an edit sends", () => {
   });
 
   it("clears what was emptied", () => {
-    expect(updateBody({ ...opened, guests: "", hotel: null, notes: " " }, opened)).toEqual({
+    expect(updateBody({ ...opened, guests: "", notes: " " }, opened)).toEqual({
       guestEstimate: null,
-      primaryHotelId: null,
       internalNotes: null,
     });
   });

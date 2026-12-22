@@ -55,6 +55,7 @@ const UNLISTED = {
   "/weddings/[projectId]": "Wedding",
   "/weddings/[projectId]/edit": "Edit wedding",
   "/weddings/[projectId]/people": "People on the wedding",
+  "/weddings/[projectId]/hotels": "Hotels of the wedding",
 } as const;
 
 const NAMES: ReadonlyMap<string, string> = new Map([...LISTED, ...Object.entries(UNLISTED)]);

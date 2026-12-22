@@ -15,8 +15,19 @@ describe("stillToSettle", () => {
       ),
     ).toEqual({
       title: "Four things are still to settle",
-      what: "The dates, the place, the hotel and how many guests.",
-      action: "Fill them in",
+      what: "The dates, the place, how many guests and the hotel.",
+      fillIn: "Start with the dates",
+      needsHotel: true,
+    });
+  });
+
+  it("sends the hotel to its own tab, and everything else to the form", () => {
+    const guests = weddingFixture({ status: "setup", guestEstimate: null });
+    expect(stillToSettle(guests)).toMatchObject({ fillIn: "Fill it in", needsHotel: false });
+    expect(stillToSettle({ ...guests, primaryHotel: null })).toMatchObject({
+      what: "How many guests and the hotel.",
+      fillIn: "Start with the guests",
+      needsHotel: true,
     });
   });
 
@@ -24,7 +35,8 @@ describe("stillToSettle", () => {
     expect(stillToSettle(weddingFixture({ status: "setup", primaryHotel: null }))).toEqual({
       title: "One thing is still to settle",
       what: "The hotel.",
-      action: "Fill it in",
+      fillIn: null,
+      needsHotel: true,
     });
   });
 

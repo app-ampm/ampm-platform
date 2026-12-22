@@ -13,8 +13,12 @@ import { WeddingChecks } from "./wedding-checks.service.js";
 import { WeddingCreate } from "./wedding-create.service.js";
 import { WeddingFamilyRepository } from "./wedding-family.repository.js";
 import { WeddingFamilyService } from "./wedding-family.service.js";
+import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
+import { WeddingHotelsService } from "./wedding-hotels.service.js";
 import { WeddingNotices } from "./wedding-notices.js";
 import { WeddingPeopleController } from "./wedding-people.controller.js";
+import { WeddingPlacesController } from "./wedding-places.controller.js";
+import { WeddingPlacesService } from "./wedding-places.service.js";
 import { WeddingProjectsController } from "./wedding-projects.controller.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
@@ -22,6 +26,8 @@ import { WeddingSetupService } from "./wedding-setup.service.js";
 import { WeddingStatusService } from "./wedding-status.service.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 import { WeddingTeamService } from "./wedding-team.service.js";
+import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
+import { WeddingVenuesService } from "./wedding-venues.service.js";
 import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
 
 /**
@@ -41,7 +47,12 @@ import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
     CrmModule,
     ServiceAgreementsModule,
   ],
-  controllers: [WeddingProjectsController, WeddingPeopleController, ClientWeddingsController],
+  controllers: [
+    WeddingProjectsController,
+    WeddingPeopleController,
+    WeddingPlacesController,
+    ClientWeddingsController,
+  ],
   providers: [
     WeddingsFeatureGuard,
     WeddingProjectsService,
@@ -57,6 +68,11 @@ import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
     WeddingFamilyRepository,
     WeddingFamilyService,
     WeddingAccountsRepository,
+    WeddingPlacesService,
+    WeddingHotelsRepository,
+    WeddingHotelsService,
+    WeddingVenuesRepository,
+    WeddingVenuesService,
   ],
 })
 export class ProjectsModule {}

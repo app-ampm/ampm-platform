@@ -81,7 +81,7 @@ describe("WeddingScreen", () => {
     const band = await screen.findByTestId("wedding-to-settle");
     expect(within(band).getByText("Two things are still to settle")).toBeOnTheScreen();
     expect(within(band).getByText("The dates and the hotel.")).toBeOnTheScreen();
-    expect(await within(band).findByText("Fill them in")).toBeOnTheScreen();
+    expect(await within(band).findByText("Start with the dates")).toBeOnTheScreen();
     await settled();
   });
 

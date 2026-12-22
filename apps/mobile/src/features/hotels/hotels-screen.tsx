@@ -6,12 +6,13 @@ import { Button, EmptyState, QueryErrorState, Screen, ScreenHeader } from "@ampm
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { canBrowseHotels } from "../portal/portal.format";
+import { canBrowseHotels, isDiscoveryActive } from "../portal/portal.format";
 import { HotelCardsLoading } from "./hotel-cards-loading";
 import { HotelSearchPage } from "./hotel-search-page";
 import { DISCOVERY_SIGN_IN } from "./hotels.format";
 import type { HotelSearchStart } from "./use-hotel-search";
 import { usePlanNeeded } from "./use-plan-needed";
+import { WeddingHotelsPage } from "./wedding-hotels-page";
 
 export interface HotelsScreenProps {
   /** The app's tab bar; the route supplies it and the screen only gives it room. */
@@ -62,7 +63,8 @@ function DiscoveryClosed({ tabBar, keepsSaved }: { tabBar: ReactNode; keepsSaved
 /**
  * Hotel discovery (Module C, App-Search and Portal-Search): search the hotels the subscription unlocks,
  * narrow them, save them, compare them, open one. `/me` decides first: an account without hotel discovery
- * (a client who has not paid yet, or whose plan ended) is pointed to the plans and never searches.
+ * (a client who has not paid yet, or whose plan ended) is pointed to the plans and never searches; one
+ * whose wedding AMPM runs keeps that wedding's hotels, as a list.
  *
  *   <HotelsScreen tabBar={<AppTabBar />} start={{ destinationId, guests: 300 }} />
  */
@@ -93,5 +95,7 @@ export function HotelsScreen({ tabBar, start = {} }: HotelsScreenProps) {
         keepsSaved={me.data.entitlements.modules.includes("saved_hotels")}
       />
     );
+  if (me.data.principal.type === "client" && !isDiscoveryActive(me.data))
+    return <WeddingHotelsPage tabBar={tabBar} me={me.data} />;
   return <HotelSearchPage tabBar={tabBar} start={start} me={me.data} />;
 }

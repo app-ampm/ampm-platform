@@ -1,14 +1,17 @@
 import { Injectable } from "@nestjs/common";
-import type { WeddingAccountSetup } from "@ampm/core";
+import type { WeddingAccountSetup, WeddingHotelContact } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { WeddingLink } from "../../db/wedding-link.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { CONTACT_SELECT } from "./hotel-subresources.repository.js";
+import { toHotelContactView } from "./hotels-admin.view.js";
 
 /**
- * What a wedding needs of the hotels module (GP-27, D-304): the account's saved hotels that belong to no
- * wedding yet, linking them to a new one, and whether the hotel and destination it names exist. Reads and
- * one write on this module's own tables, so the projects module never touches them.
+ * What a wedding needs of the hotels module (GP-27, D-304, D-311): the account's saved hotels that belong to
+ * no wedding yet, linking them to a new one, whether the hotel and destination it names exist, and its
+ * hotels' contacts. Reads and one write on this module's own tables, so the projects module never touches
+ * them.
  */
 @Injectable()
 export class SavedHotelLinks {
@@ -52,8 +55,32 @@ export class SavedHotelLinks {
     return rows.map((row) => row.id);
   }
 
-  async hotelExists(hotelId: string): Promise<boolean> {
-    return (await this.prisma.hotel.count({ where: { id: hotelId, deletedAt: null } })) > 0;
+  /** A live hotel and where it is, or null when there is no such hotel. */
+  findHotel(id: string): Promise<{ id: string; destinationId: string } | null> {
+    return this.prisma.hotel.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true, destinationId: true },
+    });
+  }
+
+  /**
+   * These hotels' contacts, each hotel's main one first. RESTRICTED-CONTACT: the caller has decided that
+   * the reader may see them (`hotels.hotel_contacts.read`).
+   */
+  async contactsOf(
+    hotelIds: readonly string[],
+  ): Promise<ReadonlyMap<string, WeddingHotelContact[]>> {
+    const rows = await this.prisma.hotelContact.findMany({
+      where: { hotelId: { in: [...hotelIds] }, deletedAt: null },
+      orderBy: [{ isPrimary: "desc" }, { name: "asc" }, { id: "asc" }],
+      select: CONTACT_SELECT,
+    });
+    const byHotel = new Map<string, WeddingHotelContact[]>();
+    for (const row of rows) {
+      const { hotelId, ...contact } = toHotelContactView(row);
+      byHotel.set(hotelId, [...(byHotel.get(hotelId) ?? []), contact]);
+    }
+    return byHotel;
   }
 
   async destinationExists(id: string): Promise<boolean> {

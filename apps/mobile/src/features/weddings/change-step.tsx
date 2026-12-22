@@ -11,7 +11,8 @@ export interface ChangeStepProps {
 }
 
 /**
- * One thing that can be done about a person on a wedding, on their sheet: what it does, then its button.
+ * One thing that can be done about a person or a place on a wedding, on its sheet: what it does, then its
+ * button.
  *
  *   <ChangeStep label="Take them off" what="They can’t open it any more." isDestructive … />
  */

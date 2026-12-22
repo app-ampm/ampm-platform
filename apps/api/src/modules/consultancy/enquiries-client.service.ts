@@ -84,7 +84,8 @@ export class EnquiriesClientService {
       return { kind: "routed_to_sales" };
     }
     // A client may only enquire about a hotel they can actually reach (Module D → C via the C service).
-    await this.hotels.requireHotelInReach(ent.hotelReach, request.hotelId);
+    const reach = { hotelReach: ent.hotelReach, userId };
+    await this.hotels.requireHotelInReach(reach, request.hotelId);
     // One open enquiry per account and hotel (AC-26): an open one comes back rather than a second.
     const { row } = await this.creator.submit({
       accountId,
