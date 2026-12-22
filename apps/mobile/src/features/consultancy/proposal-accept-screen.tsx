@@ -124,12 +124,15 @@ function NothingToAccept({ proposal }: AcceptProps) {
 }
 
 /** It waits for an answer that their plan no longer lets them give: why, and the way to renew. */
-function CannotAccept({ proposal }: AcceptProps) {
+function CannotAccept({ proposal, name }: AcceptProps & { readonly name: string }) {
   const back = useBackTo(proposalHref(proposal.id));
   return (
     <Stack gap={4} testID="accept-closed">
       <Text variant="title" accessibilityRole="header">
         You can’t answer this proposal just now
+      </Text>
+      <Text weight="semibold" tone="muted" className="md:text-lg">
+        {name}
       </Text>
       <ReadOnlyNote />
       <Button variant="secondary" onPress={back}>
@@ -147,7 +150,7 @@ function AcceptQuestion({ proposal }: AcceptProps) {
   const now = new Date();
   if (proposal.status !== "shared" || isExpiredForDecision(proposal, now))
     return <NothingToAccept proposal={proposal} />;
-  if (isReadOnly) return <CannotAccept proposal={proposal} />;
+  if (isReadOnly) return <CannotAccept proposal={proposal} name={name} />;
   const deposit = depositDue(milestones.data?.items ?? []);
   return (
     <>
