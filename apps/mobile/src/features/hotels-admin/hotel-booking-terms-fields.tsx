@@ -36,7 +36,7 @@ function StayMinimums(props: ProfileFieldsProps) {
  * functions may run at once, and notes. INTERNAL: every profile editor sees and sets them (they are not
  * the restricted internal rating and notes), and no client view carries them. "Not set" saves null.
  *
- *   <HotelBookingTermsFields draft={draft} patch={patch} errors={errors} fieldRef={fieldRef} />
+ *   <HotelBookingTermsFields {...form.fields} />
  */
 export function HotelBookingTermsFields(props: ProfileFieldsProps) {
   const { draft, patch } = props;

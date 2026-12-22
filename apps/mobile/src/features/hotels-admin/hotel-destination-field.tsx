@@ -11,7 +11,7 @@ function DestinationSlot({ children }: { readonly children: ReactNode }) {
   return (
     <Stack gap={2}>
       <Text variant="eyebrow" tone="muted">
-        Destination
+        Place
       </Text>
       {children}
     </Stack>
@@ -98,7 +98,7 @@ function NoDestinationsYet({ helpText }: { readonly helpText: string }) {
 }
 
 /**
- * The destination picker over the staff destination list; mount it only while its sheet is open. Each of
+ * The destination picker over the staff destination list; in a sheet, mount it only while it is open. Each of
  * the four states is distinct: a labelled skeleton, a retryable error, the empty guidance (with the way
  * to Destinations for a role that may add one), then the Select. A hotel's destinationId is a required FK,
  * so a failed fetch must offer a retry rather than block create silently; the required-field error is

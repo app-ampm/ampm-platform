@@ -10,7 +10,6 @@ import { RequestUpdatesSheet } from "../hotel-info-requests/request-updates-shee
 import { useInfoRequestPermissions } from "../hotel-info-requests/use-info-request-permissions";
 import { DemoHotelsSheet } from "./demo-hotels-sheet";
 import { HotelCatalogueFilterRow } from "./hotel-catalogue-filter-row";
-import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
 import { HotelsHeader } from "./hotels-header";
 import { HotelsBody } from "./hotels-list-body";
 import { HotelsMoreSheet } from "./hotels-more-sheet";
@@ -19,7 +18,7 @@ import { useCatalogueFilters } from "./use-catalogue-filters";
 import { useDestinationPermissions } from "./use-destination-permissions";
 
 /** The sheets of the hotels page; one is open at a time. */
-type OpenSheet = "new" | "invite" | "updates" | "demo" | "more";
+type OpenSheet = "invite" | "updates" | "demo" | "more";
 
 /**
  * The page's sheets: which one is open, and the ways out of it: to Destinations when there is none to file
@@ -67,12 +66,6 @@ function HotelsSheets({
         onInvite={canInvite ? show("invite") : undefined}
         onRequestUpdates={canInvite ? show("updates") : undefined}
       />
-      <HotelProfileEditSheet
-        open={sheet === "new"}
-        hotel={null}
-        onClose={close}
-        onAddDestination={onAddDestination}
-      />
       <InviteHotelSheet
         open={sheet === "invite"}
         onClose={close}
@@ -93,7 +86,7 @@ export interface HotelsListScreenProps {
 
 /**
  * The hotels page (Admin-Hotels, TW-21): how many hotels there are, a search, the band for old rates, the
- * filters, and the hotels 50 a page, name-ordered. Add hotel opens the profile editor; Import and More
+ * filters, and the hotels 50 a page, name-ordered. Add hotel opens the hotel form; Import and More
  * lead to the rest: hotel forms, updates, the demo set and the area's other pages. A row opens the hotel.
  * The Hotel team's and the Super Admin's page, gated on the server.
  *
@@ -107,16 +100,14 @@ export function HotelsListScreen({ tabBar, freshness = null }: HotelsListScreenP
   const sheets = useHotelsSheets();
   const onOpen = (hotel: HotelStaffView): void =>
     router.push({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId: hotel.id } });
+  // One form at a time: in a browser, one left half filled under other pages comes back with its words.
+  const onCreate = (): void => router.navigate("/hotels-admin/new", { dangerouslySingular: true });
   return (
     <Screen
       width="wide"
       tabBar={tabBar}
       header={
-        <HotelsHeader
-          onSearch={filters.search}
-          onCreate={sheets.show("new")}
-          onMore={sheets.show("more")}
-        />
+        <HotelsHeader onSearch={filters.search} onCreate={onCreate} onMore={sheets.show("more")} />
       }
     >
       <Stack gap={5}>

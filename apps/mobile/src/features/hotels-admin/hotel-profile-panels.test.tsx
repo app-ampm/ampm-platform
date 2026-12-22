@@ -1,17 +1,28 @@
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
-import { HotelProfileEditSheet } from "./hotel-profile-edit-sheet";
+import { HotelProfileScreen } from "./hotel-profile-screen";
 import { profileEditorFetch, type CapturedSave } from "./hotel-profile.test-utils";
-import { hotelStaffViewFixture, renderWithApi } from "./hotels-admin.test-utils";
+import { HOTEL_ID, hotelStaffDetailViewFixture, renderWithApi } from "./hotels-admin.test-utils";
+
+const mockRouter = {
+  back: jest.fn(),
+  push: jest.fn(),
+  replace: jest.fn(),
+  canGoBack: () => true,
+};
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+  // Leaving is tested with the real router (hotel-profile-leaving.test.tsx).
+  usePreventRemove: () => () => undefined,
+}));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
   default: () => ({ width: 1280, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-const noop = (): void => {};
-
-/** Saves the open sheet and waits for the update to land. */
+/** Saves the form and waits for the update to land. */
 async function save(): Promise<void> {
   await fireEvent.press(screen.getByTestId("hotel-profile-submit"));
   expect(await screen.findByText("Hotel saved")).toBeOnTheScreen();
@@ -21,14 +32,15 @@ describe("the profile editor's D-178 panels", () => {
   describe("location and access", () => {
     it("seeds the hotel's place and sends only what staff change, coordinates included", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({ city: "Udaipur", airportDistanceKm: 22.5 });
+      const hotel = hotelStaffDetailViewFixture({ city: "Udaipur", airportDistanceKm: 22.5 });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       const location = await screen.findByTestId("hotel-location");
       expect(within(location).getByTestId("hotel-city")).toHaveDisplayValue("Udaipur");
-      expect(within(location).getByTestId("hotel-airport-km")).toHaveDisplayValue("22.5");
+      const access = screen.getByTestId("hotel-access");
+      expect(within(access).getByTestId("hotel-airport-km")).toHaveDisplayValue("22.5");
       await fireEvent.changeText(
         screen.getByTestId("hotel-maps-url"),
         "https://maps.app.goo.gl/SyntheticPin1",
@@ -49,10 +61,7 @@ describe("the profile editor's D-178 panels", () => {
   describe("food and beverage", () => {
     it("starts every fact at Not known, and sends only the answer staff give", async () => {
       const captured: CapturedSave = {};
-      await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
-        profileEditorFetch(captured),
-      );
+      await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, profileEditorFetch(captured));
       expect(await screen.findByTestId("hotel-pure-veg-unknown")).toBeChecked();
       expect(screen.getByTestId("hotel-veg-kitchen-unknown")).toBeChecked();
       expect(screen.getByTestId("hotel-alcohol-unknown")).toBeChecked();
@@ -64,10 +73,10 @@ describe("the profile editor's D-178 panels", () => {
 
     it("takes a known answer back to Not known, as null, never false", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({ isPureVegetarian: false, servesAlcohol: true });
+      const hotel = hotelStaffDetailViewFixture({ isPureVegetarian: false, servesAlcohol: true });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       expect(await screen.findByTestId("hotel-pure-veg-no")).toBeChecked();
       await fireEvent.press(screen.getByTestId("hotel-alcohol-unknown"));
@@ -77,10 +86,10 @@ describe("the profile editor's D-178 panels", () => {
 
     it("offers the configured cuisines and Other, keeping a label the options no longer list", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({ cuisines: ["Coastal"] });
+      const hotel = hotelStaffDetailViewFixture({ cuisines: ["Coastal"] });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       expect(await screen.findByTestId("hotel-cuisine-indian")).not.toBeSelected();
       expect(screen.getByTestId("hotel-cuisine-coastal")).toBeSelected();
@@ -94,10 +103,10 @@ describe("the profile editor's D-178 panels", () => {
 
     it("lets staff remove an unlisted label and take the removal back", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({ cuisines: ["Coastal", "Indian"] });
+      const hotel = hotelStaffDetailViewFixture({ cuisines: ["Coastal", "Indian"] });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       const coastal = await screen.findByTestId("hotel-cuisine-coastal");
       await fireEvent.press(coastal);
@@ -111,7 +120,8 @@ describe("the profile editor's D-178 panels", () => {
 
     it("keeps the hotel's labels on screen when the cuisine list fails, and retries it", async () => {
       let calls = 0;
-      const base = profileEditorFetch({});
+      const hotel = hotelStaffDetailViewFixture({ cuisines: ["Coastal"] });
+      const base = profileEditorFetch({}, { hotel });
       const fetch: typeof base = (input, init) => {
         if (String(input).endsWith("/hotels-admin/cuisine-options")) {
           calls += 1;
@@ -119,8 +129,7 @@ describe("the profile editor's D-178 panels", () => {
         }
         return base(input, init);
       };
-      const hotel = hotelStaffViewFixture({ cuisines: ["Coastal"] });
-      await renderWithApi(<HotelProfileEditSheet open hotel={hotel} onClose={noop} />, fetch);
+      await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, fetch);
       await fireEvent.press(await screen.findByTestId("hotel-cuisines-retry"));
       expect(screen.getByTestId("hotel-cuisine-coastal")).toBeSelected();
       expect(await screen.findByTestId("hotel-cuisine-indian")).toBeOnTheScreen();
@@ -137,10 +146,7 @@ describe("the profile editor's D-178 panels", () => {
         if (String(input).endsWith("/me")) askedMe = true;
         return base(input, init);
       };
-      await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotelStaffViewFixture()} onClose={noop} />,
-        fetch,
-      );
+      await renderWithApi(<HotelProfileScreen hotelId={HOTEL_ID} />, fetch);
       await waitFor(() => expect(askedMe).toBe(true));
       const terms = await screen.findByTestId("hotel-booking-terms");
       expect(within(terms).getByText("Booking terms, only for the team")).toBeOnTheScreen();
@@ -159,10 +165,10 @@ describe("the profile editor's D-178 panels", () => {
 
     it("sends Not set as null", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({ weddingBuyoutPolicy: "depends" });
+      const hotel = hotelStaffDetailViewFixture({ weddingBuyoutPolicy: "depends" });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       expect(await screen.findByTestId("hotel-buyout-depends")).toBeChecked();
       await fireEvent.press(screen.getByTestId("hotel-buyout-unset"));
@@ -174,14 +180,14 @@ describe("the profile editor's D-178 panels", () => {
   describe("identity and details", () => {
     it("seeds the name variants one per line and works the event space's m² out from its sq ft", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({
+      const hotel = hotelStaffDetailViewFixture({
         parentGroup: "Synthetic Group",
         nameAliases: ["The Lakeside", "Lakeside Palace Hotel"],
         totalEventSpaceSqft: 12917,
       });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       expect(await screen.findByTestId("hotel-name-variants")).toHaveDisplayValue(
         "The Lakeside\nLakeside Palace Hotel",
@@ -193,16 +199,19 @@ describe("the profile editor's D-178 panels", () => {
       await fireEvent.changeText(screen.getByTestId("hotel-event-space-sqft"), "13000");
       expect(screen.getByTestId("hotel-event-space-sqm")).toHaveDisplayValue("1208");
       await save();
-      // The INTERNAL values the sheet seeded are left out while unchanged, so a save cannot wipe them.
+      // The INTERNAL values the form seeded are left out while unchanged, so a save cannot wipe them.
       expect(captured.updated).toEqual({ totalEventSpaceSqm: 1208, totalEventSpaceSqft: 13000 });
     });
 
     it("lets the event space's m² be typed once its sq ft is emptied", async () => {
       const captured: CapturedSave = {};
-      const hotel = hotelStaffViewFixture({ totalEventSpaceSqm: 1200, totalEventSpaceSqft: 12917 });
+      const hotel = hotelStaffDetailViewFixture({
+        totalEventSpaceSqm: 1200,
+        totalEventSpaceSqft: 12917,
+      });
       await renderWithApi(
-        <HotelProfileEditSheet open hotel={hotel} onClose={noop} />,
-        profileEditorFetch(captured),
+        <HotelProfileScreen hotelId={HOTEL_ID} />,
+        profileEditorFetch(captured, { hotel }),
       );
       await fireEvent.changeText(await screen.findByTestId("hotel-event-space-sqft"), "");
       expect(screen.getByTestId("hotel-event-space-sqm")).toBeEnabled();

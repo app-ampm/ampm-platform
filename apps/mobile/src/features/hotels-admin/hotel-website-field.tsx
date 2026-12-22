@@ -31,7 +31,7 @@ function SavedHotelField({
 /**
  * The hotel editor's website switch, under the same lock as the record's own (Admin-Hotels): a hotel goes
  * on the website only once its photos are cleared, so a new one waits for its photos. Reads the hotel's
- * photos, so mount it only while the editor is open.
+ * photos.
  *
  *   <HotelWebsiteField value={draft.publicShowcase} onChange={(publicShowcase) => patch({ publicShowcase })} hotel={hotel} />
  */

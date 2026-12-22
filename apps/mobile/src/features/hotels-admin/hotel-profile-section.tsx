@@ -12,10 +12,10 @@ export interface ProfileSectionProps {
 }
 
 /**
- * A titled group of fields inside an editor sheet: a flat card with a subheading, then its fields stacked. The hotel profile editor groups its
- * location and access, and its food and beverage, this way.
+ * A titled group of fields inside a sheet: a flat card with a subheading, then its fields stacked. The
+ * room and venue forms group theirs this way; on a page, the hotel's own form uses `HotelFormCard`.
  *
- *   <ProfileSection title="Food and beverage" testID="hotel-food">…fields…</ProfileSection>
+ *   <ProfileSection title="The room" testID="room-identity">…fields…</ProfileSection>
  */
 export function ProfileSection({ title, description, children, testID }: ProfileSectionProps) {
   return (

@@ -1,14 +1,9 @@
 import { Input } from "@ampm/ui";
 
+import { FieldPair } from "./field-pair";
 import { LONG_TEXT_MAX } from "./hotel-form-fields";
-import type { ProfileFieldKey } from "./hotel-profile.errors";
-import {
-  checkedField,
-  textField,
-  type ProfileFieldsProps,
-  type ProfileTextKey,
-} from "./hotel-profile.bindings";
-import { ProfileSection } from "./hotel-profile-section";
+import { HotelFormCard } from "./hotel-form-card";
+import { checkedField, textField, type ProfileFieldsProps } from "./hotel-profile.bindings";
 
 /** The longest name or place the contract takes. */
 const SHORT_TEXT_MAX = 255;
@@ -16,8 +11,8 @@ const SHORT_TEXT_MAX = 255;
 const POSTAL_CODE_MAX = 16;
 const MAPS_URL_MAX = 2048;
 
-/** The street address and the locality and city it sits in. */
-function StreetFields(props: ProfileFieldsProps) {
+/** The street address, then the locality, city and state it sits in and its postal code. */
+function AddressFields(props: ProfileFieldsProps) {
   return (
     <>
       <Input
@@ -27,46 +22,42 @@ function StreetFields(props: ProfileFieldsProps) {
         maxLength={LONG_TEXT_MAX}
         testID="hotel-address"
       />
-      <Input
-        label="Locality"
-        helpText="The neighbourhood or area, e.g. the lakeside or the old city."
-        {...textField(props, "locality")}
-        maxLength={SHORT_TEXT_MAX}
-        testID="hotel-locality"
-      />
-      <Input
-        label="City"
-        {...textField(props, "city")}
-        maxLength={SHORT_TEXT_MAX}
-        testID="hotel-city"
-      />
+      <FieldPair>
+        <Input
+          label="Locality"
+          helpText="The neighbourhood or area, e.g. the lakeside or the old city."
+          {...textField(props, "locality")}
+          maxLength={SHORT_TEXT_MAX}
+          testID="hotel-locality"
+        />
+        <Input
+          label="City"
+          {...textField(props, "city")}
+          maxLength={SHORT_TEXT_MAX}
+          testID="hotel-city"
+        />
+      </FieldPair>
+      <FieldPair>
+        <Input
+          label="State"
+          {...textField(props, "state")}
+          maxLength={SHORT_TEXT_MAX}
+          testID="hotel-state"
+        />
+        <Input
+          label="PIN code"
+          {...checkedField(props, "postalCode")}
+          autoCapitalize="characters"
+          maxLength={POSTAL_CODE_MAX}
+          testID="hotel-postal-code"
+        />
+      </FieldPair>
     </>
   );
 }
 
-/** The state and the postal code; an Indian PIN is checked against the destination's country. */
-function RegionFields(props: ProfileFieldsProps) {
-  return (
-    <>
-      <Input
-        label="State"
-        {...textField(props, "state")}
-        maxLength={SHORT_TEXT_MAX}
-        testID="hotel-state"
-      />
-      <Input
-        label="PIN code"
-        {...checkedField(props, "postalCode")}
-        autoCapitalize="characters"
-        maxLength={POSTAL_CODE_MAX}
-        testID="hotel-postal-code"
-      />
-    </>
-  );
-}
-
-/** The hotel's Google Maps and Street View links (D-248) and its coordinates. */
-function MapFields(props: ProfileFieldsProps) {
+/** The hotel's Google Maps and Street View links (D-248). */
+function MapLinkFields(props: ProfileFieldsProps) {
   return (
     <>
       <Input
@@ -89,6 +80,14 @@ function MapFields(props: ProfileFieldsProps) {
         maxLength={MAPS_URL_MAX}
         testID="hotel-street-view"
       />
+    </>
+  );
+}
+
+/** The point on the map. */
+function CoordinateFields(props: ProfileFieldsProps) {
+  return (
+    <FieldPair>
       <Input
         label="Latitude"
         {...checkedField(props, "latitude")}
@@ -103,105 +102,22 @@ function MapFields(props: ProfileFieldsProps) {
         placeholder="e.g. 73.683300"
         testID="hotel-longitude"
       />
-    </>
-  );
-}
-
-interface TravelLegProps extends ProfileFieldsProps {
-  /** The place reached, as each label starts: "Airport", "Railway station", "City centre". */
-  readonly place: string;
-  readonly testID: string;
-  /** The field naming the place, with its label; a city centre has none. */
-  readonly name?: { readonly key: ProfileTextKey; readonly label: string } | undefined;
-  readonly kmKey: ProfileTextKey & ProfileFieldKey;
-  readonly minutesKey: ProfileTextKey & ProfileFieldKey;
-}
-
-/** How a guest reaches one place: its name, the distance in km and the drive in minutes. */
-function TravelLeg({ place, testID, name, kmKey, minutesKey, ...props }: TravelLegProps) {
-  return (
-    <>
-      {name ? (
-        <Input
-          label={name.label}
-          {...textField(props, name.key)}
-          maxLength={SHORT_TEXT_MAX}
-          testID={`${testID}-name`}
-        />
-      ) : null}
-      <Input
-        label={`${place} distance (km)`}
-        {...checkedField(props, kmKey)}
-        keyboardType="decimal-pad"
-        testID={`${testID}-km`}
-      />
-      <Input
-        label={`${place} drive (minutes)`}
-        {...checkedField(props, minutesKey)}
-        keyboardType="number-pad"
-        testID={`${testID}-minutes`}
-      />
-    </>
-  );
-}
-
-/** The airport, the railway station and the city centre, each with its distance and drive. */
-function AccessFields(props: ProfileFieldsProps) {
-  return (
-    <>
-      <TravelLeg
-        {...props}
-        place="Airport"
-        testID="hotel-airport"
-        name={{ key: "airportName", label: "Nearest airport" }}
-        kmKey="airportDistanceKm"
-        minutesKey="airportDriveMinutes"
-      />
-      <TravelLeg
-        {...props}
-        place="Railway station"
-        testID="hotel-railway"
-        name={{ key: "railwayStationName", label: "Nearest railway station" }}
-        kmKey="railwayDistanceKm"
-        minutesKey="railwayDriveMinutes"
-      />
-      <TravelLeg
-        {...props}
-        place="City centre"
-        testID="hotel-city-centre"
-        kmKey="cityCentreDistanceKm"
-        minutesKey="cityCentreDriveMinutes"
-      />
-    </>
+    </FieldPair>
   );
 }
 
 /**
- * The profile editor's "Location and access" section (D-178): where the hotel is (address, locality,
- * city, state, PIN code, Google Maps and Street View links and coordinates) and how guests reach it (the nearest airport
- * and railway station and the city centre, in km and drive minutes), then notes on access.
+ * Where the hotel is (D-178): its address, its map and Street View links, and its coordinates. An Indian
+ * PIN code is checked against the country of the place it is filed under.
  *
- *   <HotelLocationFields draft={draft} patch={patch} errors={errors} fieldRef={fieldRef} />
+ *   <HotelLocationFields {...form.fields} />
  */
 export function HotelLocationFields(props: ProfileFieldsProps) {
   return (
-    <ProfileSection
-      title="Where it is"
-      description="And how guests reach it."
-      testID="hotel-location"
-    >
-      <StreetFields {...props} />
-      <RegionFields {...props} />
-      <MapFields {...props} />
-      <AccessFields {...props} />
-      <Input
-        label="Getting there"
-        helpText="Roads, ferries, last-mile transfers, parking for coaches."
-        {...textField(props, "accessNotes")}
-        multiline
-        maxLength={LONG_TEXT_MAX}
-        testID="hotel-access-notes"
-      />
-    </ProfileSection>
+    <HotelFormCard title="Where it is" testID="hotel-location">
+      <AddressFields {...props} />
+      <MapLinkFields {...props} />
+      <CoordinateFields {...props} />
+    </HotelFormCard>
   );
 }

@@ -28,11 +28,9 @@ function CuisinesFetchError({ onRetry }: { readonly onRetry: () => void }) {
 }
 
 export interface CuisineChipsProps {
-  /** Load the configured options only while the editor is open. */
-  readonly open: boolean;
   /** The cuisines chosen in the draft. */
   readonly chosen: readonly string[];
-  /** The cuisines the hotel had when the editor opened, offered again if staff remove one. */
+  /** The cuisines the hotel has as it is saved, offered again if staff remove one. */
   readonly saved: readonly string[];
   readonly onChange: (next: string[]) => void;
   /** The gold line naming what is wrong with the choice. */
@@ -45,10 +43,10 @@ export interface CuisineChipsProps {
  * check, so it never reads by colour alone. The hotel's labels show in every state, so the list
  * loading or failing never hides or drops them; a failed load offers a retry.
  *
- *   <CuisineChips open={open} chosen={draft.cuisines} saved={hotel?.cuisines ?? []} onChange={set} />
+ *   <CuisineChips chosen={draft.cuisines} saved={hotel?.cuisines ?? []} onChange={set} />
  */
-export function CuisineChips({ open, chosen, saved, onChange, error }: CuisineChipsProps) {
-  const options = useHotelCuisineOptions({ enabled: open });
+export function CuisineChips({ chosen, saved, onChange, error }: CuisineChipsProps) {
+  const options = useHotelCuisineOptions();
   const kept = [...saved, ...chosen];
   const offered = options.data
     ? cuisineChoices(options.data.options, options.data.other, kept)

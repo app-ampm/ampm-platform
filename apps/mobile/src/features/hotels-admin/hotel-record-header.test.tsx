@@ -13,7 +13,13 @@ import {
   routedFetch,
 } from "./hotels-admin.test-utils";
 
-const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+const mockRouter = {
+  push: jest.fn(),
+  navigate: jest.fn(),
+  back: jest.fn(),
+  replace: jest.fn(),
+  dismissTo: jest.fn(),
+};
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -103,10 +109,13 @@ describe("HotelRecordHeader (T5)", () => {
     expect(screen.getByTestId("hotel-status")).toHaveTextContent("Draft");
   });
 
-  it("opens the profile editor from the record's actions", async () => {
+  it("opens the hotel's form from the record's actions, the one already begun if there is one", async () => {
     await renderHeader("details");
     await fireEvent.press(screen.getByTestId("hotel-edit-profile"));
-    expect(await screen.findByDisplayValue("The Lakeside Palace")).toBeOnTheScreen();
+    expect(mockRouter.navigate).toHaveBeenCalledWith(
+      { pathname: "/hotels-admin/[hotelId]/edit", params: { hotelId: HOTEL_ID } },
+      { dangerouslySingular: true },
+    );
   });
 
   it("shows the Files tab to a role that reads documents, and opens it in place", async () => {
