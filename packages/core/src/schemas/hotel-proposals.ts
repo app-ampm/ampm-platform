@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { hasDayPassed } from "../dates.js";
 import { cursorQuery, isoDateTime, money, page, uuid } from "./common.js";
 import { hotelRateItemType } from "./hotel-rates.js";
 import { proposalCommentBody } from "./proposal-comments.js";
@@ -178,13 +179,13 @@ export const hotelProposalInternalPage = page(hotelProposalInternalView);
 export type HotelProposalInternalPage = z.infer<typeof hotelProposalInternalPage>;
 
 /**
- * A shared proposal is expired once its `valid_until` calendar day has passed: the client's decision is
- * then refused (409) and the screen asks AMPM to refresh it (CP-10). Both sides compare the same way,
- * as YYYY-MM-DD strings (chronological for valid dates). `today` is the caller's calendar date.
+ * A shared proposal is expired once its `valid_until` calendar day is over in India (D-282): the client's
+ * decision is then refused (409) and the screen asks AMPM to refresh it (CP-10). The API and the app both
+ * ask this, so they agree to the minute whatever zone the server or the device is in.
  *
  * @example
- * isProposalExpired("2027-01-31", "2027-02-01"); // true
+ * isProposalExpired("2027-01-31", new Date("2027-01-31T18:30:00.000Z")); // true, midnight in India
  */
-export function isProposalExpired(validUntil: string | null, today: string): boolean {
-  return validUntil !== null && validUntil < today;
+export function isProposalExpired(validUntil: string | null, now: Date): boolean {
+  return validUntil !== null && hasDayPassed(validUntil, now);
 }

@@ -2,10 +2,10 @@ import { SHARED_PROPOSAL } from "./consultancy.fixtures";
 import {
   commentMeta,
   currentVersion,
+  endedLine,
   isExpiredForDecision,
   isThreadOpen,
   spokenAuthor,
-  utcToday,
 } from "./proposal.format";
 
 const NOW = new Date("2027-02-01T09:00:00.000Z");
@@ -17,8 +17,18 @@ const comment = (side: "client" | "ampm", name: string | null) => ({
 });
 
 describe("proposal.format (CP-10)", () => {
-  it("reads today as the API does, by the UTC day", () => {
-    expect(utcToday(NOW)).toBe("2027-02-01");
+  it("ends an offer at midnight in India, as the API does (D-282)", () => {
+    const offer = { status: "shared", validUntil: "2027-01-31" } as const;
+    expect(isExpiredForDecision(offer, new Date("2027-01-31T18:29:59.000Z"))).toBe(false);
+    expect(isExpiredForDecision(offer, new Date("2027-01-31T18:30:00.000Z"))).toBe(true);
+  });
+
+  it("says a finished offer's price is no longer held, and nothing while it stands", () => {
+    expect(endedLine({ status: "shared", validUntil: "2027-01-31" }, NOW)).toBe(
+      "The hotel held its price until 31 Jan. We can ask for a new one.",
+    );
+    expect(endedLine({ status: "shared", validUntil: "2027-02-01" }, NOW)).toBeNull();
+    expect(endedLine({ status: "shared", validUntil: null }, NOW)).toBeNull();
   });
 
   it("expires a shared version once its validity day has passed, never a decided one", () => {

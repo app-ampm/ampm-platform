@@ -2,7 +2,11 @@ import { Pressable, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 
 import { useHotelProposals } from "@ampm/api-client";
-import { formatShortDay, type HotelEnquiryClientView } from "@ampm/core";
+import {
+  formatShortDay,
+  type HotelEnquiryClientView,
+  type HotelProposalClientView,
+} from "@ampm/core";
 import {
   Button,
   Card,
@@ -23,6 +27,7 @@ import { isWaitingOnClient } from "../portal/next-step";
 import { savedStatus } from "../portal/saved-status.format";
 import { ENQUIRY_STEPS, enquiryStep } from "./consultancy.format";
 import { enquiryLine } from "./enquiry.format";
+import { endedLine } from "./proposal.format";
 import { useEnquiryHotel } from "./use-enquiry-hotel";
 
 export interface EnquiryCardProps {
@@ -53,18 +58,23 @@ function enquiryAction(enquiry: HotelEnquiryClientView): EnquiryAction {
   };
 }
 
+/** A proposal that waits: the day it must be answered by, or that the day is over (D-282). */
+function waitingLine(offer: HotelProposalClientView | undefined, now: Date): string | null {
+  if (!offer?.validUntil) return null;
+  const day = formatShortDay(offer.validUntil, now, { day: "written" });
+  const decide = `They have your dates. Read the proposal and decide by ${day}.`;
+  return endedLine(offer, now) ?? decide;
+}
+
 /** Where it stands in a sentence; for a proposal that waits, with the day it must be answered by. */
 function StandingLine({ enquiry }: EnquiryCardProps) {
   const now = new Date();
   const isWaiting = isWaitingOnClient(enquiry);
   // Asked only while an answer is due: an empty id leaves the query off.
   const shared = useHotelProposals(isWaiting ? enquiry.id : "", { status: "shared" });
-  const until = shared.data?.items[0]?.validUntil;
   return (
     <Text weight="bold" className="text-lg">
-      {until
-        ? `They have your dates. Read the proposal and decide by ${formatShortDay(until, now, { day: "written" })}.`
-        : savedStatus(enquiry, now).line}
+      {waitingLine(shared.data?.items[0], now) ?? savedStatus(enquiry, now).line}
     </Text>
   );
 }

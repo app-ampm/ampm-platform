@@ -1115,7 +1115,7 @@ Created at stage: **Consultancy** · Default editor: HT; SA; PM (a) · Default v
 | `hotel_id` (FK) | references hotels |  | HT; SA; PM (a) | CLIENT when shared | At creation | — |
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | HT; SA; PM (a) | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
 | `status` | one of the listed options | draft, shared, revision_requested, accepted, declined, superseded | HT; SA; PM (a) | CLIENT when shared | At creation | shared notifies client approvers; accepted locks the version; a new version supersedes |
-| `valid_until` | date; today or later in India when drafted, edited or shared (D-264) |  | HT; SA; PM (a) | CLIENT when shared | Optional | Expired proposals flagged on the enquiry |
+| `valid_until` | date; today or later in India when drafted, edited or shared (D-264); the client can accept or decline until that day ends in India (D-282) |  | HT; SA; PM (a) | CLIENT when shared | Optional | Expired proposals flagged on the enquiry |
 | `client_total_amount` | numeric(14,2), 0 or more; (A-4) |  | HT; SA; PM (a) | CLIENT | Before status shared | Client decision and budget line |
 | `internal_total_amount` | numeric(14,2), 0 or more; hotel net or commission basis |  | HT; SA; PM (a) | RESTRICTED-FINANCE | Optional | Hotel margin report |
 | `currency` | ISO 4217 code, default INR (A-16) |  | HT; SA; PM (a) | CLIENT when shared | At creation | — |

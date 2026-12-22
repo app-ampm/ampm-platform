@@ -184,6 +184,17 @@ describe("RequestsListScreen at a desk", () => {
     expect(mockRouter.push).toHaveBeenCalledWith(`/portal/requests/${ENQUIRY_ID}`);
   });
 
+  it("says a finished offer is no longer held, instead of a day to decide by (D-282)", async () => {
+    const ended = ok(page([{ ...SHARED_PROPOSAL, validUntil: "2026-12-20" }]));
+    const route = `GET /consultancy/enquiries/${ENQUIRY_ID}/proposals`;
+    await renderList(listApi([ENQUIRY], { [route]: ended }));
+    const enquiry = await card(ENQUIRY_ID);
+    expect(
+      await enquiry.findByText("The hotel held its price until 20 Dec. We can ask for a new one."),
+    ).toBeOnTheScreen();
+    expect(enquiry.queryByText(/decide by/)).toBeNull();
+  });
+
   it("asks for a proposal's day only where an answer is due", async () => {
     const calls: FakeCall[] = [];
     await renderList(listApi([ASKED], {}, calls));

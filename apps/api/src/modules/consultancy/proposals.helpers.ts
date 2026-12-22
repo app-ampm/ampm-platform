@@ -69,12 +69,6 @@ export function proposalScope(
   return { deletedAt: null };
 }
 
-/** A shared proposal is expired once its `valid_until` calendar day has passed (accept/decline then 409). */
-export function isProposalExpired(validUntil: Date | null, now: Date): boolean {
-  if (!validUntil) return false;
-  return validUntil.getTime() < new Date(now.toISOString().slice(0, 10)).getTime();
-}
-
 /** Throws a conflict when a compare-and-swap write changed no rows (the proposal moved underneath us). */
 export function assertProposalChanged(changed: number): void {
   if (changed === 0) {
