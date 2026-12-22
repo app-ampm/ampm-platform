@@ -29,7 +29,7 @@ export const HOTEL_MERGE_BLOCKER_COPY = {
   twoPrimaries: "Only one contact can be the primary",
   needsOverride:
     "The hotel has not agreed to show its details (7.5): give a reason to change an active hotel's client fields",
-  noDestination: "Choose an existing destination for the new hotel",
+  noDestination: "Choose the place the new hotel is in, or add it",
   slugTaken: "Another hotel has this web address: choose another",
   noName: "The new hotel needs a name",
 } as const;

@@ -224,8 +224,8 @@ export type HotelDuplicateHint = z.infer<typeof hotelDuplicateHint>;
 
 /**
  * A live new-hotel request whose proposed name is the name typed (case, accents and words such as "hotel"
- * aside) in the destination chosen (D-192): a warning that the hotel may be invited already, never a
- * block, as two hotels may share a name. Its website is null when staff gave none.
+ * aside), in the destination chosen or naming none yet (D-192, D-281): a warning that the hotel may be
+ * invited already, never a block, as two hotels may share a name. Its website is null when staff gave none.
  */
 export const hotelDuplicateLiveRequest = z
   .object({
@@ -235,16 +235,17 @@ export const hotelDuplicateLiveRequest = z
     status: hotelInfoRequestStatus,
     isTest: z.boolean(),
     proposedName: z.string(),
-    destinationName: z.string(),
+    /** Null while the invite names no destination yet (D-281). */
+    destinationName: z.string().nullable(),
     proposedWebAddress: z.string().nullable(),
   })
   .strict();
 export type HotelDuplicateLiveRequest = z.infer<typeof hotelDuplicateLiveRequest>;
 
 /**
- * The duplicate hints, strongest first, twenty at most; and, only when the query names a destination,
- * the live new-hotel requests of the same name there, oldest first (absent otherwise, so a portal that
- * never sends a destination reads the answer it always did).
+ * The duplicate hints, strongest first, twenty at most; and the live new-hotel requests of the same name,
+ * oldest first: in the destination the query names and those naming none yet, or in every destination
+ * when it names none (D-281). An API from before D-281 leaves them out when no destination is named.
  */
 export const hotelDuplicateHints = z
   .object({

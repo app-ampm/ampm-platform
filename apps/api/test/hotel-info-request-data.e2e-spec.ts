@@ -153,24 +153,33 @@ describe("Hotel information requests: the data (e2e, D-188 §1)", () => {
     });
   });
 
-  it("refuses an existing-hotel request without its hotel, and a new-hotel request without its name or destination", async () => {
+  it("refuses an existing-hotel request without its hotel, and a new-hotel request without its name", async () => {
     await expect(
       prisma.hotelInfoRequest.create({ data: await base({ hotelId: null }) }),
     ).rejects.toThrow(/hotel_info_requests_existing_has_hotel/);
-    for (const missing of ["proposedName", "proposedDestinationId"]) {
-      const proposal: Record<string, unknown> = {
-        target: "new",
-        hotelId: null,
-        proposedName: "E2E Proposed Lodge",
-        proposedDestinationId: destinationId,
-        proposedWebAddressKey: `https://e2e-${randomBytes(4).toString("hex")}.example`,
-      };
-      delete proposal[missing];
-      await expect(
-        prisma.hotelInfoRequest.create({ data: await base(proposal) }),
-        missing,
-      ).rejects.toThrow(/hotel_info_requests_new_has_name_and_destination/);
-    }
+    const proposal = {
+      target: "new" as const,
+      hotelId: null,
+      proposedName: null,
+      proposedDestinationId: destinationId,
+      proposedWebAddressKey: `https://e2e-${randomBytes(4).toString("hex")}.example`,
+    };
+    await expect(prisma.hotelInfoRequest.create({ data: await base(proposal) })).rejects.toThrow(
+      /hotel_info_requests_new_has_name/,
+    );
+  });
+
+  it("takes a new-hotel request with no destination, chosen at the merge instead (D-281)", async () => {
+    const placeless = {
+      target: "new" as const,
+      hotelId: null,
+      proposedName: "E2E Placeless Lodge",
+      proposedDestinationId: null,
+      proposedWebAddressKey: null,
+    };
+    const kept = await prisma.hotelInfoRequest.create({ data: await base(placeless) });
+    expect(kept).toMatchObject({ status: "open", proposedDestinationId: null });
+    await prisma.hotelInfoRequest.update({ where: { id: kept.id }, data: { status: "revoked" } });
   });
 
   it("takes new-hotel requests with no website, two live in one destination: a null key holds no address (D-192)", async () => {
@@ -193,7 +202,8 @@ describe("Hotel information requests: the data (e2e, D-188 §1)", () => {
       SELECT conname FROM pg_constraint
       WHERE conrelid = 'hotel_info_requests'::regclass AND contype = 'c'`;
     const names = checks.map((row) => row.conname);
-    expect(names).toContain("hotel_info_requests_new_has_name_and_destination");
+    expect(names).toContain("hotel_info_requests_new_has_name");
+    expect(names).not.toContain("hotel_info_requests_new_has_name_and_destination");
     expect(names).not.toContain("hotel_info_requests_new_has_proposal");
   });
 

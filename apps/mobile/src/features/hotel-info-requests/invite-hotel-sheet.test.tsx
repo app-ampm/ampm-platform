@@ -2,6 +2,7 @@ import { SEARCH_DEBOUNCE_MS } from "@ampm/ui";
 import type * as UiModule from "@ampm/ui";
 
 import { act, fireEvent, screen, waitFor } from "../../test/render";
+import { inviteHotelCopy } from "./invite-hotel-copy";
 import { InviteHotelSheet } from "./invite-hotel-sheet";
 import {
   destinationListItemFixture,
@@ -40,12 +41,18 @@ const INVITED = duplicateLiveRequestFixture();
 interface Api {
   readonly fetch: FetchFn;
   readonly hintQueries: string[];
+  /** The live invites of the same name answered while no place is chosen (D-281). */
+  readonly anywhere: readonly ReturnType<typeof duplicateLiveRequestFixture>[];
   created?: unknown;
 }
 
-function inviteApi(roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"]): Api {
+function inviteApi(
+  roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"],
+  anywhere: Api["anywhere"] = [],
+): Api {
   const api: Api = {
     hintQueries: [],
+    anywhere,
     fetch: (input, init) => {
       const url = new URL(String(input));
       if (url.pathname === "/me") return Promise.resolve(ok(staffMeFixture(roles)));
@@ -57,7 +64,7 @@ function inviteApi(roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"]): 
       if (url.pathname === "/hotels-admin/hotel-duplicate-hints") {
         api.hintQueries.push(url.search);
         if (!url.searchParams.has("destinationId")) {
-          return Promise.resolve(ok({ hints: [HINT, DELETED] }));
+          return Promise.resolve(ok({ hints: [HINT, DELETED], liveRequests: api.anywhere }));
         }
         return Promise.resolve(ok({ hints: [HINT], liveRequests: [INVITED] }));
       }
@@ -74,7 +81,7 @@ function inviteApi(roles: ReturnType<typeof staffMeFixture>["roles"] = ["HT"]): 
 const noop = (): void => {};
 
 describe("InviteHotelSheet", () => {
-  it("asks for the hotel's name and destination, its website optional (D-192)", async () => {
+  it("asks for the hotel's name alone, its place (D-281) and website (D-192) optional", async () => {
     const api = inviteApi();
     await renderWithApi(<InviteHotelSheet open onClose={noop} />, api.fetch);
     const website = await screen.findByTestId("invite-hotel-web-address");
@@ -87,9 +94,33 @@ describe("InviteHotelSheet", () => {
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("invite-hotel-submit"));
     expect(await screen.findByText("Enter the hotel’s name")).toBeOnTheScreen();
-    expect(screen.getByText("Choose where the hotel is")).toBeOnTheScreen();
+    expect(screen.queryByText(/Choose a place from the list/)).toBeNull();
     expect(screen.queryByText("Enter a web address such as https://www.hotel.example")).toBeNull();
+    expect(screen.getByTestId("hotel-destination")).toHaveProp(
+      "accessibilityLabel",
+      "Place: Not sure yet",
+    );
+    expect(screen.getByText(inviteHotelCopy.placeHelp)).toBeOnTheScreen();
     expect(api.created).toBeUndefined();
+  });
+
+  it("invites a hotel by its name alone, leaving its place to the review (D-281)", async () => {
+    const placeless = duplicateLiveRequestFixture({ destinationName: null });
+    const api = inviteApi(["HT"], [placeless]);
+    await renderWithApi(<InviteHotelSheet open onClose={noop} />, api.fetch);
+    await fireEvent.changeText(await screen.findByTestId("invite-hotel-name"), "The Desert Fort");
+    await waitFor(() => expect(api.hintQueries).toContain("?name=The+Desert+Fort"));
+    const warning = await screen.findByTestId(`duplicate-live-request-${placeless.requestId}`);
+    expect(warning).toHaveTextContent(/No place chosen yet, With the hotel/);
+    expect(screen.getByText("1 form out now already has this name")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("invite-hotel-submit"));
+    expect(await screen.findByText(ISSUED_URL)).toBeOnTheScreen();
+    expect(api.created).toEqual({
+      target: "new",
+      proposedName: "The Desert Fort",
+      emailIt: false,
+      isTest: false,
+    });
   });
 
   it("warns of a live invite of the same name in the destination chosen, beside the catalogue's hints", async () => {

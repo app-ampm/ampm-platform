@@ -331,17 +331,17 @@ export class HotelInfoRequestsRepository {
   }
 
   /**
-   * The live new-hotel requests proposing a hotel in a destination, oldest first: the name warning's
-   * candidates (D-192). Names are compared in code, as the catalogue's are.
+   * The live new-hotel requests, oldest first: the name warning's candidates. With a destination, those
+   * proposing a hotel there and those naming none yet (D-192, D-281); without, every one. Names are compared
+   * in code, as the catalogue's are.
    */
-  liveProposalsIn(destinationId: string): Promise<LiveProposal[]> {
+  liveProposals(destinationId: string | undefined): Promise<LiveProposal[]> {
+    const where =
+      destinationId === undefined
+        ? {}
+        : { OR: [{ proposedDestinationId: destinationId }, { proposedDestinationId: null }] };
     return this.prisma.hotelInfoRequest.findMany({
-      where: {
-        target: "new",
-        proposedDestinationId: destinationId,
-        status: { in: LIVE },
-        deletedAt: null,
-      },
+      where: { target: "new", status: { in: LIVE }, deletedAt: null, ...where },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: {
         id: true,

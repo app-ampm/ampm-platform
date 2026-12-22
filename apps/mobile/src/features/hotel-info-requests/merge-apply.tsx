@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useMergeHotelInfoRequest, useStaffDestinations } from "@ampm/api-client";
+import { useMergeHotelInfoRequest } from "@ampm/api-client";
 import {
   HOTEL_MERGE_VERIFY_GROUPS,
   HOTEL_MERGE_VERIFY_LABELS,
@@ -10,24 +10,16 @@ import {
   type HotelMergeSummary,
   type HotelReviewDraft,
 } from "@ampm/core";
-import {
-  Button,
-  Callout,
-  Checkbox,
-  ConfirmSheet,
-  Input,
-  Select,
-  Stack,
-  Text,
-  useToast,
-} from "@ampm/ui";
+import { Button, Callout, Checkbox, ConfirmSheet, Stack, Text, useToast } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
 
 import { refusalOf } from "./info-request.refusal";
 import { blockerTexts } from "./merge-blockers.format";
+import { DraftText } from "./merge-draft-text";
+import { NewHotelFields } from "./merge-new-hotel";
 import { MERGE_REVIEW_COPY } from "./merge-review-copy";
-import { withNewHotel, withOverride, withVerify } from "./merge-review.model";
+import { withOverride, withVerify } from "./merge-review.model";
 import { warningTexts } from "./merge-warnings.format";
 
 const COPY = MERGE_REVIEW_COPY;
@@ -35,7 +27,7 @@ const COPY = MERGE_REVIEW_COPY;
 export interface MergeApplyProps {
   readonly preview: HotelMergePreview;
   readonly reference: string;
-  /** The destination the request proposed, the new hotel's until the reviewer picks another. */
+  /** The destination the request proposed, the new hotel's until the reviewer picks another; null for none (D-281). */
   readonly proposedDestinationId: string | null;
   readonly saving: boolean;
   readonly onDraft: (next: HotelReviewDraft) => void;
@@ -82,62 +74,6 @@ function VerifyGroups({ preview, saving, onDraft }: MergeApplyProps) {
           disabled={saving}
         />
       ))}
-    </Stack>
-  );
-}
-
-/** A text the draft keeps, typed freely and saved when the field is left. */
-function DraftText(props: {
-  readonly label: string;
-  readonly helpText: string;
-  readonly stored: string;
-  readonly disabled: boolean;
-  readonly onSave: (text: string) => void;
-  readonly testID: string;
-  readonly multiline?: boolean;
-}) {
-  const [text, setText] = useState(props.stored);
-  const leave = (): void => {
-    if (text.trim() !== props.stored.trim()) props.onSave(text);
-  };
-  return (
-    <Input
-      label={props.label}
-      helpText={props.helpText}
-      value={text}
-      onChangeText={setText}
-      onBlur={leave}
-      disabled={props.disabled}
-      multiline={props.multiline}
-      testID={props.testID}
-    />
-  );
-}
-
-/** A new hotel's place: an existing destination and a free web address, both checked again at Apply. */
-function NewHotelFields({ preview, proposedDestinationId, saving, onDraft }: MergeApplyProps) {
-  const destinations = useStaffDestinations();
-  const chosen = preview.draft.newHotel?.destinationId ?? proposedDestinationId;
-  return (
-    <Stack gap={3} testID="merge-new-hotel">
-      <Text variant="label">{COPY.newHotelTitle}</Text>
-      <Select
-        label={COPY.destinationLabel}
-        value={chosen}
-        options={(destinations.data ?? []).map((entry) => ({ value: entry.id, label: entry.name }))}
-        onChange={(destinationId) => onDraft(withNewHotel(preview.draft, { destinationId }))}
-        disabled={saving}
-        searchable
-        testID="merge-destination"
-      />
-      <DraftText
-        label={COPY.slugLabel}
-        helpText={COPY.slugHelp}
-        stored={preview.draft.newHotel?.slug ?? ""}
-        disabled={saving}
-        onSave={(slug) => onDraft(withNewHotel(preview.draft, { slug: slug.trim() || null }))}
-        testID="merge-slug"
-      />
     </Stack>
   );
 }

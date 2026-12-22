@@ -230,6 +230,17 @@ describe("HotelInfoRequestIssueService.create for a new hotel", () => {
     }
   });
 
+  it("proposes a new hotel with no destination, reading none, so the merge chooses it (D-281)", async () => {
+    const fakes = build();
+    await fakes.service.create(proposed({ proposedDestinationId: undefined }), HT);
+    expect(created(fakes.repo)).toMatchObject({
+      target: "new",
+      proposedName: "Synthetic Lake Palace",
+      proposedDestinationId: null,
+    });
+    expect(fakes.repo.findDestination).not.toHaveBeenCalled();
+  });
+
   it("refuses an address a live request already proposes (409) and an unknown destination (400)", async () => {
     const taken = build();
     taken.repo.findLiveForAddress.mockResolvedValueOnce({

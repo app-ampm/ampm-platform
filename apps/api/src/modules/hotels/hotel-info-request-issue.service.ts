@@ -306,18 +306,30 @@ export class HotelInfoRequestIssueService {
     body: Extract<HotelInfoRequestCreateRequest, { target: "new" }>,
     tx: Prisma.TransactionClient,
   ): Promise<ResolvedTarget> {
-    const destination = await this.repo.findDestination(body.proposedDestinationId, tx);
-    if (!destination) {
-      throw errors.validation([{ path: "proposedDestinationId", message: "Unknown destination" }]);
-    }
     const columns = {
       hotelId: null,
       proposedName: body.proposedName,
-      proposedDestinationId: destination.id,
+      proposedDestinationId: await this.knownDestination(body.proposedDestinationId, tx),
       proposedWebAddress: body.proposedWebAddress ?? null,
       proposedWebAddressKey: await this.liveFreeAddressKey(body.proposedWebAddress, tx),
     };
     return { columns, name: body.proposedName };
+  }
+
+  /**
+   * The destination staff chose, once it exists; null when they chose none, so the reviewer chooses or
+   * adds it at the merge from the city the hotel gives (D-281).
+   */
+  private async knownDestination(
+    destinationId: string | undefined,
+    tx: Prisma.TransactionClient,
+  ): Promise<string | null> {
+    if (destinationId === undefined) return null;
+    const destination = await this.repo.findDestination(destinationId, tx);
+    if (!destination) {
+      throw errors.validation([{ path: "proposedDestinationId", message: "Unknown destination" }]);
+    }
+    return destination.id;
   }
 
   /**

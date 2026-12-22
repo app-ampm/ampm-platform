@@ -157,7 +157,7 @@ describe("the duplicate hints", () => {
     expect(hotelDuplicateHints.safeParse({ hints: many }).success).toBe(false);
   });
 
-  it("names the live new-hotel requests of the same name in the destination asked for (D-192)", () => {
+  it("names the live new-hotel requests of the same name, a destination or none yet (D-192, D-281)", () => {
     const live = {
       requestId: "0192f1a0-0000-7000-8000-0000000000b2",
       reference: "HIR-2026-0002",
@@ -168,6 +168,10 @@ describe("the duplicate hints", () => {
       proposedWebAddress: null,
     } as const;
     expect(hotelDuplicateHints.safeParse({ hints: [], liveRequests: [live] }).success).toBe(true);
+    const noPlaceYet = { ...live, destinationName: null };
+    expect(hotelDuplicateHints.safeParse({ hints: [], liveRequests: [noPlaceYet] }).success).toBe(
+      true,
+    );
     const withSite = { ...live, proposedWebAddress: "https://synthetic-lake-hotel.example" };
     expect(hotelDuplicateHints.safeParse({ hints: [], liveRequests: [withSite] }).success).toBe(
       true,

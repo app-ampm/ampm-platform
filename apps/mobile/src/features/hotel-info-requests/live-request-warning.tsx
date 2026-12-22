@@ -2,11 +2,12 @@ import type { HotelDuplicateLiveRequest } from "@ampm/core";
 import { Card, Icon, Row, Stack, Text } from "@ampm/ui";
 
 import { infoRequestStatusLabel } from "./info-requests.format";
-import { inviteHotelCopy, liveRequestsHeading } from "./invite-hotel-copy";
+import { inviteHotelCopy, liveRequestsHeading, sharedPlace } from "./invite-hotel-copy";
 
-/** One live invite: its reference and proposed name, then its status, and its website when it has one. */
+/** One live invite: its reference and proposed name, then its place, status, and website when it has one. */
 function LiveRequestRow({ request }: { readonly request: HotelDuplicateLiveRequest }) {
   const facts = [
+    request.destinationName ?? inviteHotelCopy.noPlaceYet,
     infoRequestStatusLabel(request.status),
     request.isTest ? inviteHotelCopy.testRequest : null,
     request.proposedWebAddress,
@@ -22,27 +23,26 @@ function LiveRequestRow({ request }: { readonly request: HotelDuplicateLiveReque
 }
 
 export interface LiveRequestWarningProps {
-  /** The live new-hotel requests of the same name in the destination chosen, oldest first. */
+  /** The live new-hotel requests of the same name, in the place chosen or naming none yet, oldest first. */
   readonly requests: readonly HotelDuplicateLiveRequest[];
 }
 
 /**
  * The warning that the hotel may be invited already (D-192): the live new-hotel requests with the name
- * typed in the destination chosen. It never blocks the invite, as two hotels may share a name; nothing
- * shows when there are none.
+ * typed, in the place chosen or naming none yet, or anywhere when none is chosen (D-281). It never blocks
+ * the invite, as two hotels may share a name; nothing shows when there are none.
  *
  *   <LiveRequestWarning requests={hints.data.liveRequests} />
  */
 export function LiveRequestWarning({ requests }: LiveRequestWarningProps) {
-  const first = requests[0];
-  if (!first) return null;
+  if (requests.length === 0) return null;
   return (
     <Card tone="flat" padding="sm" testID="duplicate-live-requests">
       <Stack gap={3}>
         <Row gap={2} align="center">
           <Icon name="alert-triangle" tone="warning" size="sm" />
           <Text variant="bodySmall" tone="alert" accessibilityLiveRegion="polite">
-            {liveRequestsHeading(requests.length, first.destinationName)}
+            {liveRequestsHeading(requests.length, sharedPlace(requests))}
           </Text>
         </Row>
         {requests.map((request) => (
