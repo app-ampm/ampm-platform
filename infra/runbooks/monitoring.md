@@ -183,35 +183,61 @@ These run off-box by design — an on-box monitor cannot page when the box itsel
 
 - **Uptime check** (tells the developer from outside, D-247): `.github/workflows/uptime.yml` asks the
   website, the app and the API's health every five minutes from GitHub's machines, started by a Cloudflare
-  timer (`infra/uptime-timer`, D-252). It is the backstop for NodeExporterDown / a dead box, and it
-  independently validates the public TLS chain. See below.
+  timer (`infra/uptime-timer`, D-252) that asks them too (D-300). It is the backstop for NodeExporterDown / a
+  dead box, and it independently validates the public TLS chain. See below.
 - **Log shipping** (journald SSH + sudo logs off-box): `bootstrap.sh` (feature 6.5) ships the host journal
   to `LOG_UPLOAD_URL` via `systemd-journal-upload`. Point it at a journal-remote receiver or a hosted log
   service; set `LOG_UPLOAD_URL` in the bootstrap environment. Until it is set, host logs stay on the box.
 
 ## Uptime check
 
-When an address does not answer after three tries, a second of GitHub's machines asks again: one of them may
-fail to reach a server that is up (D-255). If that fails too, one GitHub issue, "AMPM is down", opens and is
-assigned to the repository's owner, whom GitHub emails if that account has email notifications on. It
-closes itself when everything answers again. The issue names each address and what it answered:
+**The alert means that AMPM answered neither Cloudflare nor two of GitHub's machines.** Every five minutes:
 
-- **no answer**: the box, its web server or the network is down, or fail2ban refused both of GitHub's
-  machines. Open the address yourself first.
+1. The Cloudflare timer asks the website, the app and the API once, starts the workflow and passes on what it
+   saw (D-300).
+2. One of GitHub's machines asks them, three tries each. If all three answer, that is the end of it.
+3. If not, a second of GitHub's machines asks again (D-255).
+4. If that fails too, and Cloudflare got no answer either, one GitHub issue, "AMPM is down", opens and is
+   assigned to the repository's owner, whom GitHub emails if that account has email notifications on.
+
+The alert opens within about ten minutes of an outage's start, and closes itself when everything answers again.
+It names each address and what each side got:
+
+- **no answer**, or from Cloudflare **HTTP 521, 522 or 523**: the box, its web server or the network is down.
+  Open the address yourself first. From Cloudflare, 525 and 526 mean a certificate at fault, and 530 a name that
+  does not resolve.
 - **HTTP 502 or 503**: the web server is up and AMPM's container is not, or the database does not answer.
   Look at `docker compose ps` and the `api`, `web` and `postgres` logs.
 - **HTTP 200 without the expected text**: something other than AMPM's API answers at that address.
+- **"Only GitHub asked"**: the timer passed nothing on, so this may be the refusal below and no outage. Either
+  someone started the run by hand, or the timer has stopped and GitHub's backup schedule ran: see "The timer". While
+  the timer runs, a backup run that gets no answer opens nothing and leaves it to the timer's next run.
 
 Ask by hand with `bash infra/scripts/uptime-check.sh`, or run the workflow from the repository's Actions
 page. The repository is public, so the issue is too; it holds only public addresses. When AMPM moves to its
-final domains, change them in the script.
+final domains, change them in the script and in `infra/uptime-timer/worker.mjs`, then deploy the timer again.
+
+### GitHub's machines that the server refuses
+
+About one run in six cannot connect from GitHub's first machine while AMPM is up. Measured over 31 hours on 21
+and 22 December 2026: of GitHub's machines in Amazon's cloud 54 of 58 were refused, of those in Microsoft's 13
+of 342, and all seven false alerts of those hours came from two Amazon machines in a row. The connection is
+dropped without a word before it reaches the web server. It is not fail2ban, whose bans here answer "connection
+refused" at once. What drops it, the server's firewall or the hosting provider's protection, only an
+administrator of the server can see.
+
+People at home or on a phone do not come from Amazon's cloud, but other services do. **Razorpay's published webhook
+addresses are Amazon's**: when its webhook is registered, send a test event and see that it arrives in
+`webhook_events`. If it does not, ask the server's administrator to let Razorpay's addresses in.
 
 ### The timer
 
 GitHub's own schedule cannot be relied on: for hours after the check was merged it started no run at all
 (21 Dec 2026). So a small Cloudflare Worker, `ampm-uptime-timer` ([`infra/uptime-timer`](../uptime-timer/)),
-asks GitHub to run the workflow every five minutes, and the workflow's `schedule` stays as the backup. The
-Worker has no public address and holds one secret, `GITHUB_TOKEN`. Merging does not deploy it.
+asks the three addresses, then asks GitHub to run the workflow with what it saw, every five minutes. The
+workflow's `schedule` stays as the backup. The Worker has no public address and holds one secret,
+`GITHUB_TOKEN`. **Merging does not deploy it**: until it is deployed again, an older Worker passes nothing on and
+the alert opens on GitHub's word alone.
 
 **Set it up** (once; Node 24):
 
@@ -236,13 +262,25 @@ Worker has no public address and holds one secret, `GITHUB_TOKEN`. Merging does 
    gh run list --workflow uptime.yml --limit 5
    ```
 
-After a change to the Worker, run `npx wrangler@4 deploy` again; the secret stays. To renew the token, create
-a new one, run `secret put` again, then delete the old one.
+After a change to the Worker, run `npx wrangler@4 deploy` again from an up-to-date `main`; the secret stays. If it
+passes on something new, merge the workflow first: GitHub refuses a run with an input that the workflow does not
+declare, and then nothing checks AMPM. To undo such a change, deploy the older Worker before reverting the workflow.
+To renew the token, create a new one, run `secret put` again, then delete the old one.
+
+**After a deploy, see what Cloudflare gets**: the step "What Cloudflare saw" of the newest run should list three
+lines that start with `up`. If it says "Nothing was passed on", the older Worker still runs. If some runs say
+`DOWN` while AMPM is up, the server refuses Cloudflare as well and false alerts can come back.
+
+```bash
+gh run view "$(gh run list --workflow uptime.yml --event workflow_dispatch --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --log | grep "What Cloudflare saw"
+```
 
 **Nothing warns you when the checks themselves stop**, so look at the list above now and then. If the runs
 have stopped, open the Worker in Cloudflare (Workers & Pages) and read its logs and past cron events:
 
 - **HTTP 401**: the token has expired or was deleted. Renew it.
+- **HTTP 422**: `main` does not declare the input that the Worker sends. Merge the workflow, or deploy the older
+  Worker.
 - **HTTP 403 or 404**: the token lacks the permission or the repository, or the repository was renamed (the
   address is in `worker.mjs`).
 - **Any other refusal**: read GitHub's message in the log, and see on the Actions page whether the workflow
