@@ -137,6 +137,8 @@ jobs:
               - *toolchain
               - *workflow
               - 'infra/**'
+              # Its input must match what infra/uptime-timer sends, or the uptime check stops (D-300).
+              - '.github/workflows/uptime.yml'
               - '.dockerignore'
             code_non_api:
               - *toolchain
@@ -417,8 +419,10 @@ jobs:
       - name: shellcheck the infra scripts
         run: find infra -type f -name '*.sh' -print0 | xargs -0r shellcheck
       # The Cloudflare timer that starts the uptime check (D-252); it has no dependencies to install.
-      - name: infra/uptime-timer against a stubbed GitHub
+      - name: infra/uptime-timer against a stubbed AMPM and GitHub
         run: node --test infra/uptime-timer/worker.test.mjs
+      - name: infra/scripts/uptime-check.sh against a stubbed curl
+        run: bash infra/scripts/uptime-check.test.sh
       - name: infra/scripts/uptime-alert.sh against a stubbed GitHub
         run: bash infra/scripts/uptime-alert.test.sh
       # Dummy values so the production/staging stacks (which require AMPM_IMAGE/AMPM_POSTGRES_IMAGE/

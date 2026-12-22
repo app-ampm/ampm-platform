@@ -1,22 +1,29 @@
 name: uptime
 
-# Asks from outside, every five minutes, whether the website, the app and the API answer (D-247). When one
-# does not, a second machine asks again, because one of GitHub's machines may fail to reach a server that is
-# up (D-255). If that fails too, one "AMPM is down" issue opens, assigned to the repository's owner, so
-# GitHub emails them once; it closes itself when everything answers again.
+# Asks from outside, every five minutes, whether the website, the app and the API answer (D-247). The
+# Cloudflare timer that starts it (infra/uptime-timer, D-252) asks them first and passes on what it saw.
+# When they do not answer one of GitHub's machines, a second machine asks again (D-255), because the server
+# lets some of GitHub's machines in and not others. One "AMPM is down" issue opens only when Cloudflare got
+# no answer either (D-300), assigned to the repository's owner, so GitHub emails them once; it closes itself
+# when everything answers again.
 #
-# A Cloudflare timer starts it (infra/uptime-timer, D-252). GitHub's own schedule is only the backup: it may
-# start late or never, and stops after 60 days without a commit. This repository is public, so the issue
-# holds only public addresses and what they answered.
+# GitHub's own schedule is only the backup: it may start late or never, and stops after 60 days without a
+# commit. This repository is public, so the issue holds only public addresses and what they answered.
 
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      cloudflare:
+        description: What the Cloudflare timer saw. Leave it empty when you start a run by hand.
+        type: string
 
 permissions:
   contents: read
   issues: write
+  # To see whether the timer still starts runs.
+  actions: read
 
 # One check at a time, so two runs never open two issues.
 concurrency:
@@ -27,6 +34,8 @@ env:
   GH_REPO: ${{ github.repository }}
   OWNER: ${{ github.repository_owner }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  EVENT: ${{ github.event_name }}
+  CLOUDFLARE: ${{ inputs.cloudflare }}
 
 jobs:
   check:
@@ -36,6 +45,8 @@ jobs:
       answers: ${{ steps.check.outputs.answers }}
     steps:
       - uses: actions/checkout@v7
+      - name: What Cloudflare saw
+        run: printf '%s\n' "${CLOUDFLARE:-Nothing was passed on.}"
       - name: Ask the website, the app and the API
         id: check
         run: |
@@ -54,7 +65,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Ask again, and raise the alert if there is still no answer
+      - name: Ask again, and raise the alert if Cloudflare got no answer either
         run: |
           if bash infra/scripts/uptime-check.sh >result.txt; then
             cat result.txt

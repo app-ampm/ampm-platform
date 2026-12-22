@@ -1,5 +1,5 @@
 {
-  // The Cloudflare Worker that starts the uptime check (D-252). Deploy it by hand:
+  // The Cloudflare Worker that asks AMPM, then starts the uptime check (D-252, D-300). Deploy it by hand:
   // infra/runbooks/monitoring.md, "The timer". GITHUB_TOKEN is a Worker secret, never written here.
   "name": "ampm-uptime-timer",
   "main": "worker.mjs",
