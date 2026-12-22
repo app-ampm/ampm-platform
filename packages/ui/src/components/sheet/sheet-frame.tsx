@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import { Modal, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { uiCopy } from "../../copy";
 import { useReducedMotion } from "../../hooks/use-reduced-motion";
 import { cn } from "../../lib/cn";
 import { useLayoutAt } from "../layout/use-layout-at";
-import { SheetPanel, sheetPlace } from "./sheet-panel";
+import { keyboardAvoidance } from "../screen/screen";
+import { SheetPanel, sheetMargin, sheetPlace } from "./sheet-panel";
 import { SheetScrim } from "./sheet-scrim";
 
 export interface SheetFrameProps {
@@ -28,6 +29,35 @@ interface QuestionProps {
   readonly isAsking?: boolean | undefined;
 }
 
+interface RoomProps {
+  readonly isDialog: boolean;
+  readonly isAsking: boolean;
+  readonly testID: string | undefined;
+  readonly children: ReactNode;
+}
+
+/** What the keyboard leaves of the window, with the panel at its foot or, a dialog, in its middle. */
+function SheetKeyboardRoom({ isDialog, isAsking, testID, children }: RoomProps) {
+  const insets = useSafeAreaInsets();
+  // The sheet itself has to rise, its button with it, so it is lifted as a screen that doesn't scroll is.
+  const keyboard = keyboardAvoidance(Platform.OS, false, true);
+  return (
+    <KeyboardAvoidingView
+      behavior={keyboard.behavior}
+      enabled={keyboard.enabled}
+      // What a sheet keeps clear for the home indicator may go under the keyboard: that is over it.
+      keyboardVerticalOffset={isDialog ? 0 : -insets.bottom}
+      className={cn("flex-1", sheetPlace(isDialog))}
+      // Over the scrim, which takes every press beside the panel and which VoiceOver skips.
+      pointerEvents="box-none"
+      accessibilityViewIsModal={!isAsking}
+      testID={testID ? `${testID}-keyboard` : undefined}
+    >
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
 /**
  * What a `Sheet` looks like: the window over the page, the scrim and the paper panel. Every way to
  * dismiss it (the scrim, the cross, Escape, a phone's Back) is one `onClose`; `Sheet` decides whether
@@ -47,6 +77,7 @@ export function SheetFrame({
   const reducedMotion = useReducedMotion();
   const isDialog = useLayoutAt("md");
   const animationType = reducedMotion ? "none" : isDialog ? "fade" : "slide";
+  const panel = { isDialog, size, closeLabel, onClose, testID, isCovered: isAsking };
   return (
     <Modal
       visible={open}
@@ -57,7 +88,7 @@ export function SheetFrame({
       testID={testID}
     >
       <View
-        className={cn("flex-1", sheetPlace(isDialog))}
+        className={cn("flex-1", sheetMargin(isDialog))}
         // A run-time number: the tallest sheet stops below a phone's clock, where iOS takes every touch.
         style={isDialog ? undefined : { paddingTop: insets.top }}
         // While it slides away its buttons are still on screen: a second press must not send again.
@@ -65,11 +96,9 @@ export function SheetFrame({
         testID={testID ? `${testID}-room` : undefined}
       >
         <SheetScrim onClose={onClose} label={closeLabel} testID={testID} />
-        <SheetPanel
-          {...content}
-          {...{ isDialog, size, closeLabel, onClose, testID }}
-          isCovered={isAsking}
-        />
+        <SheetKeyboardRoom {...{ isDialog, isAsking, testID }}>
+          <SheetPanel {...content} {...panel} />
+        </SheetKeyboardRoom>
         {question}
       </View>
     </Modal>
