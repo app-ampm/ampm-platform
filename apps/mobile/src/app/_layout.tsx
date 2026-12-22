@@ -29,6 +29,7 @@ import { getAccessToken, restoreLocalSession } from "@/lib/session";
 import { reportUncaughtErrors } from "@/lib/uncaught-errors";
 import { AppStack } from "@/navigation/app-stack";
 import { DemoBanner } from "@/navigation/demo-banner";
+import { OfflineFrame } from "@/navigation/offline-frame";
 
 SplashScreen.preventAutoHideAsync();
 reportUncaughtErrors();
@@ -74,19 +75,21 @@ export default function RootLayout() {
       {/* Festival Night is dark only: light status-bar content over the midnight canvas. */}
       <ThemeProvider initialPreference="dark">
         <StatusBar style="light" />
-        <ToastProvider>
-          <View className="flex-1">
-            <DemoBanner />
-            <LegalConsentGate>
-              <DemoAccountFrame>
-                <AppStack />
-                <PushHost />
-              </DemoAccountFrame>
-            </LegalConsentGate>
-            {/* Over everything, from the splash screen's picture to the first screen. */}
-            <Opening />
-          </View>
-        </ToastProvider>
+        <OfflineFrame>
+          <ToastProvider>
+            <View className="flex-1">
+              <DemoBanner />
+              <LegalConsentGate>
+                <DemoAccountFrame>
+                  <AppStack />
+                  <PushHost />
+                </DemoAccountFrame>
+              </LegalConsentGate>
+              {/* Over everything, from the splash screen's picture to the first screen. */}
+              <Opening />
+            </View>
+          </ToastProvider>
+        </OfflineFrame>
       </ThemeProvider>
     </ApiProvider>
   );

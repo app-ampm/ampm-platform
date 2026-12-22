@@ -8,10 +8,11 @@ import {
   type HotelFormSectionSaved,
 } from "@ampm/core";
 import { mount, type Mounted } from "@ampm/web-forms/testing";
-import type { QueryClient } from "@tanstack/react-query";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { draftView, draftWith } from "../draft.test-fixtures";
+import { HOTEL_FORM_COPY as COPY } from "../hotel-form-copy";
 import { ME, flowAt } from "../screen.test-utils";
 import type { HotelFormFlow } from "../use-hotel-form-flow";
 import type { HeldSections } from "./held-sections";
@@ -47,6 +48,9 @@ interface Sent {
 /** The API as the test plays it: every section save is recorded, and answered as `answers` says. */
 const wire = { sent: [] as Sent[], answers: [] as (() => Response)[] };
 const ok = () => Response.json({ data: SAVED });
+const noSignal = (): Response => {
+  throw new TypeError("Failed to fetch");
+};
 const sessionEnded = () => {
   const ended = hotelFormSessionError("session_expired");
   const error = { code: ended.code, message: ended.message, details: ended.details };
@@ -186,6 +190,23 @@ describe("the page going (review fix E5)", () => {
     window.dispatchEvent(new Event("pagehide"));
     await settle();
     expect(wire.sent[1]?.keepalive).toBe(true);
+  });
+});
+
+describe("the signal going", () => {
+  it("says at once what is not saved, and saves it by itself when the signal is back", async () => {
+    wire.answers.push(noSignal);
+    const sections = await mountLayout();
+    const rooms = typeRooms(sections);
+    await act(async () => onlineManager.setOnline(false));
+    rooms.leave("hf-rooms-totalRooms");
+    await settle();
+    expect(rooms.snapshot().save).toEqual({ kind: "failed", message: COPY.errors.network });
+    expect(beforeUnload().defaultPrevented).toBe(true);
+    await act(async () => onlineManager.setOnline(true));
+    await settle();
+    expect(wire.sent.at(-1)?.body).toMatchObject({ answers: { totalRooms: 41 } });
+    expect(rooms.snapshot().save).toEqual({ kind: "saved" });
   });
 });
 

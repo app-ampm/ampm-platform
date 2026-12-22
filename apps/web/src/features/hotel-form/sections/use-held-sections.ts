@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useHotelFormForgotten, useSaveHotelFormSection } from "@ampm/api-client";
+import { useHotelFormForgotten, useIsOnline, useSaveHotelFormSection } from "@ampm/api-client";
 import { hotelFormStateOf, type HotelFormDraftView } from "@ampm/core";
 
 import type { HotelFormFlow } from "../use-hotel-form-flow";
@@ -44,6 +44,17 @@ function usePageLeave(sections: HeldSections) {
 }
 
 /**
+ * Without a signal a save fails and says so at once; once the signal is back, what was not saved goes by
+ * itself, with nothing for the person to press.
+ */
+function useSignalReturn(sections: HeldSections) {
+  const isOnline = useIsOnline();
+  useEffect(() => {
+    if (isOnline) sections.flushAll({ keepalive: false });
+  }, [sections, isOnline]);
+}
+
+/**
  * Tells the held sections of each read of the draft: once one says the request takes answers again (AMPM
  * asked for changes), a section a save found locked opens for editing (review fix F4).
  */
@@ -60,7 +71,8 @@ function useDraftReads(sections: HeldSections, draft: HotelFormDraftView | undef
  * goes through the api-client's section save inside the flow's session, a session refused on the way is
  * handed to the flow (which asks for a new code in place), and the held sections are dropped when the form
  * is forgotten (sign-out, every consent withdrawn, HF-08) or someone else signs in. The same person's new
- * code sends what waited for it, and a draft that takes answers again opens a section a save found locked.
+ * code sends what waited for it, as does the signal once it is back, and a draft that takes answers again
+ * opens a section a save found locked.
  *
  *   const sections = useHeldSections(flow);
  */
@@ -86,6 +98,7 @@ export function useHeldSections(flow: HotelFormFlow): HeldSections {
     sections.sessionChanged({ token, personId });
   }, [sections, token, personId]);
   useDraftReads(sections, flow.draft.data);
+  useSignalReturn(sections);
   usePageLeave(sections);
   return sections;
 }

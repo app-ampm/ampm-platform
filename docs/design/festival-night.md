@@ -173,7 +173,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Stepper` | For up to ten steps use the garland. The numbered stepper stays for forms: done peacock with a tick, now gold, next night edge. `orientation="bars"` draws thin bars and `"inline"` one line |
 | `ProgressBar` | 8 tall. `highlight` on night, `highlight-deep` on paper. A readiness count is ten small bars and "8 of 10" |
 | `Callout` | Solid: `info` pearl shade on paper or night card on night, waiting `bg-waiting`, needs you gold, good deep peacock |
-| `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone" |
+| `OfflineBanner` | A paper pill. Say what is safe first: "3 updates saved on this phone". While AMPM can't be reached, one line of it stands above every screen ("No signal. What's open stays open."), a thin bar from 768 up; a page with nothing to show says so with `OfflineState`, and one already open stays as it was |
 | `EmptyState`, `ErrorState`, `OfflineState`, `Skeleton` | See [Admin-States](../../reference_docs/design/festival-night/screens/pictures/Admin-States.jpg). Each says what happened, what is safe and what to do next. Skeletons are night edge on night, pearl shade on paper, the size of what's coming |
 | `Sheet`, `Toast` | Paper. Sheet radius 32 on its top corners |
 | `PhotoPlaceholder` | Draws an illustration by `scene` |

@@ -124,7 +124,8 @@ export const errors = {
   /** A 503; with `retryAfterSeconds`, the API also answers `Retry-After`. */
   unavailable: (message = "Service unavailable", retryAfterSeconds?: number) =>
     new AppError("unavailable", message, undefined, undefined, retryAfterSeconds),
-  network: (message = "Could not reach the server") => new AppError("network_error", message),
+  network: (message = "No signal. Try again when you’re back online.") =>
+    new AppError("network_error", message),
 } as const;
 
 export function isAppError(value: unknown): value is AppError {

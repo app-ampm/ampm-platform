@@ -9,7 +9,7 @@ export const en = {
     rate_limited: "Too many attempts. Please wait a moment.",
     internal: "Something went wrong on our side.",
     unavailable: "The service is not available right now.",
-    network_error: "Could not reach the server. Check your connection.",
+    network_error: "No signal. Try again when you’re back online.",
   },
   common: {
     retry: "Try again",
