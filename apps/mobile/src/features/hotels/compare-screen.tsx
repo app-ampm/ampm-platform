@@ -1,5 +1,3 @@
-import { useRouter } from "expo-router";
-
 import { useCompare, useHotelEnquiries, useSavedHotels } from "@ampm/api-client";
 import {
   countWord,
@@ -24,6 +22,7 @@ import {
 import { DiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useAreaNavigation } from "@/navigation/use-area-navigation";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { latestByHotel } from "../portal/saved-status.format";
@@ -73,7 +72,7 @@ function useForWhom(canAsk: boolean): string | undefined {
  * can hold fewer: with fewer than two there is nothing to compare, and the page points back.
  */
 export function CompareScreen({ ids }: CompareScreenProps) {
-  const router = useRouter();
+  const back = useBackTo("/hotels/saved");
   const { isWide } = useWindowClass();
   const { canRequest } = useHotelPagePermissions();
   const forWhom = useForWhom(canRequest);
@@ -90,7 +89,7 @@ export function CompareScreen({ ids }: CompareScreenProps) {
             titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
             title="Side by side"
             subtitle={forWhom}
-            onBack={isWide ? undefined : () => router.back()}
+            onBack={isWide ? undefined : back}
             actions={
               canAskAll ? <CompareActions ids={compare.data.items.map(({ id }) => id)} /> : null
             }

@@ -4,7 +4,7 @@ import { useRouter, type Href } from "expo-router";
  * The way back of a page that opens over another: to the page it was opened from, or, opened by its
  * address with nothing behind it, to the page it belongs to.
  *
- *   const back = useBackTo({ pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } });
+ *   const back = useBackTo(hotelDetailsHref(hotelId));
  *   <ScreenHeader title="Edit" onBack={back} backLabel="Back to the hotel" />
  */
 export function useBackTo(home: Href): () => void {

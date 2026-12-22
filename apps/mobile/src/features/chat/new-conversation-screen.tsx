@@ -8,11 +8,15 @@ import { Button, Callout, Card, Input, Screen, ScreenHeader, Stack } from "@ampm
 
 import { BackLink } from "@/components/back-link";
 import { FormGate } from "@/components/form-gate";
-import { useMoveOn } from "@/navigation/use-move-on";
+import { UnsavedSheet } from "@/components/unsaved-sheet";
+import { useBackTo } from "@/navigation/use-back-to";
+import { useUnsavedPage } from "@/navigation/use-unsaved-page";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ChatSide } from "./chat-side";
 import { MESSAGE_MAX_LENGTH, SUBJECT_MAX_LENGTH } from "./chat.format";
+
+const ALL_CHATS = "/portal/chat";
 
 /** What the conversation is about, when it was opened from a hotel or an enquiry. */
 export interface ConversationAbout {
@@ -27,15 +31,22 @@ function useStartingSubject(about: ConversationAbout): string {
   return hotel.data?.name ?? "";
 }
 
-/** The form's state and its one mutation: open the conversation, then go straight into it. */
+function failureText(error: Error): string {
+  return isAppError(error) ? error.message : "Your message didn’t reach us. Try again.";
+}
+
+/**
+ * The form's state and its one mutation: open the conversation, then go straight into it. The page is
+ * held while something written has not been sent.
+ */
 function useNewConversation(about: ConversationAbout) {
   const router = useRouter();
-  const moveOn = useMoveOn();
   const open = useOpenConversation();
   const startingSubject = useStartingSubject(about);
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState("");
   const shownSubject = subject ?? startingSubject;
+  const page = useUnsavedPage(body.trim() !== "" || shownSubject !== startingSubject);
   const canSend = shownSubject.trim().length > 0 && body.trim().length > 0 && !open.isPending;
   const send = (): void => {
     if (!canSend) return;
@@ -48,16 +59,12 @@ function useNewConversation(about: ConversationAbout) {
       },
       {
         onSuccess: ({ id }) =>
-          moveOn(() => router.replace({ pathname: "/portal/chat/[id]", params: { id } })),
+          page.moveOn(() => router.replace({ pathname: "/portal/chat/[id]", params: { id } })),
       },
     );
   };
-  const errorText = open.error
-    ? isAppError(open.error)
-      ? open.error.message
-      : "Your message didn’t reach us. Try again."
-    : undefined;
   return {
+    page,
     shownSubject,
     setSubject,
     body,
@@ -65,7 +72,7 @@ function useNewConversation(about: ConversationAbout) {
     canSend,
     send,
     isSending: open.isPending,
-    errorText,
+    errorText: open.error ? failureText(open.error) : undefined,
   };
 }
 
@@ -106,10 +113,9 @@ function NewConversationFields({ form }: { readonly form: ReturnType<typeof useN
 }
 
 function NewConversation({ about }: { readonly about: ConversationAbout }) {
-  const router = useRouter();
+  const back = useBackTo(ALL_CHATS);
   const { isWide, isDesktop } = useWindowClass();
   const form = useNewConversation(about);
-  const back = () => router.back();
   const fields = <NewConversationFields form={form} />;
   if (!isWide)
     return (
@@ -120,6 +126,7 @@ function NewConversation({ about }: { readonly about: ConversationAbout }) {
         }
       >
         {fields}
+        <UnsavedSheet {...form.page} />
       </Screen>
     );
   return (
@@ -140,6 +147,7 @@ function NewConversation({ about }: { readonly about: ConversationAbout }) {
         <View className="min-w-0 flex-1">{fields}</View>
         {isDesktop ? <ChatSide /> : null}
       </View>
+      <UnsavedSheet {...form.page} />
     </Screen>
   );
 }
@@ -147,11 +155,12 @@ function NewConversation({ about }: { readonly about: ConversationAbout }) {
 /**
  * CP-42: start a conversation with AMPM (D-222): what it is about and the first message. Opened from a
  * hotel or an enquiry, it is about that one and starts from its name. Signed out, it asks for the
- * sign-in first. A form screen: a way back, no tab bar. At `/portal/chat/new`.
+ * sign-in first. A form screen: a way back, which asks before a message is lost, and no tab bar. At
+ * `/portal/chat/new`.
  */
 export function NewConversationScreen({ about }: { readonly about: ConversationAbout }) {
   return (
-    <FormGate title="Ask AMPM" signInTitle="Sign in to write to AMPM">
+    <FormGate title="Ask AMPM" signInTitle="Sign in to write to AMPM" home={ALL_CHATS}>
       <NewConversation about={about} />
     </FormGate>
   );

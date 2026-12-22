@@ -7,6 +7,7 @@ import { Button, Screen, ScreenHeader, Stack } from "@ampm/ui";
 
 import { DiscoveryTabs, useHasDiscoveryTabs } from "@/navigation/discovery-tabs";
 import { useAreaNavigation } from "@/navigation/use-area-navigation";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { canBrowseHotels } from "../portal/portal.format";
@@ -87,7 +88,7 @@ interface SavedHeaderProps {
 
 /** The title and its Compare button, which enters or leaves the pick of 2 to 4. */
 function SavedHeader({ compare, canCompare, count }: SavedHeaderProps) {
-  const router = useRouter();
+  const back = useBackTo("/hotels");
   const { isWide } = useWindowClass();
   const hasTabs = useHasDiscoveryTabs();
   const { comparing } = compare;
@@ -99,7 +100,7 @@ function SavedHeader({ compare, canCompare, count }: SavedHeaderProps) {
         titleClassName="text-3xl md:text-5xl lg:text-5.5xl"
         title="Saved hotels"
         subtitle={count}
-        onBack={isWide || hasTabs ? undefined : () => router.back()}
+        onBack={isWide || hasTabs ? undefined : back}
         trailing={
           canCompare ? (
             <Button

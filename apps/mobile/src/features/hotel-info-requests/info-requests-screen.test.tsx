@@ -19,8 +19,12 @@ const PHONE = 390;
 const DESKTOP = 1280;
 let mockWidth = DESKTOP;
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
-  useCanGoBack: () => true,
+  useRouter: () => ({
+    push: mockPush,
+    back: jest.fn(),
+    canGoBack: () => true,
+    replace: jest.fn(),
+  }),
 }));
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({

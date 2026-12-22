@@ -23,7 +23,13 @@ import {
 } from "./hotels.test-utils";
 import { SavedHotelsScreen } from "./saved-hotels-screen";
 
-const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+const mockRouter = {
+  back: jest.fn(),
+  canGoBack: () => true,
+  push: jest.fn(),
+  replace: jest.fn(),
+  dismissTo: jest.fn(),
+};
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 const ENTRY = savedFixture(PAVILION, "018f0000-0000-7000-8000-0000000000a1");

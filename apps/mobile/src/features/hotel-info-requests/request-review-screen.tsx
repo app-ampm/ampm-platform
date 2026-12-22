@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
 
 import { useHotelInfoRequest, useHotelInfoRequestSubmission } from "@ampm/api-client";
 import type {
@@ -20,6 +19,7 @@ import {
 } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { infoRequestHotelName, requestPlace } from "./info-requests.format";
 import { MergeResult } from "./merge-result";
@@ -149,7 +149,7 @@ export interface RequestReviewScreenProps {
  *   <RequestReviewScreen requestId={requestId} />
  */
 export function RequestReviewScreen({ requestId }: RequestReviewScreenProps) {
-  const router = useRouter();
+  const back = useBackTo("/hotels-admin/requests");
   const { canRead, canUpdate } = useInfoRequestPermissions();
   const detail = useHotelInfoRequest(requestId, { enabled: canRead });
   return (
@@ -157,7 +157,7 @@ export function RequestReviewScreen({ requestId }: RequestReviewScreenProps) {
       width="wide"
       header={
         <ScreenHeader
-          onBack={() => router.back()}
+          onBack={back}
           backLabel="Back to hotel forms"
           title={detail.data ? infoRequestHotelName(detail.data) : "Hotel form"}
           subtitle={detail.data ? requestPlace(detail.data) : undefined}

@@ -14,7 +14,13 @@ import {
   UDAIPUR,
 } from "./hotels.test-utils";
 
-const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+const mockRouter = {
+  back: jest.fn(),
+  canGoBack: () => true,
+  push: jest.fn(),
+  replace: jest.fn(),
+  dismissTo: jest.fn(),
+};
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
 // The window decides the page: the picture over a sheet on a phone, the wide picture and cards from 768.

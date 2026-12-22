@@ -28,10 +28,7 @@ function Form() {
   const router = useRouter();
   const [words, setWords] = useState("");
   const page = useUnsavedPage(words !== "");
-  const save = (): void => {
-    page.letGo();
-    router.replace("/saved" as Href);
-  };
+  const save = (): void => page.moveOn(() => router.replace("/saved" as Href));
   return (
     <>
       <Input label="Words" value={words} onChangeText={setWords} testID="words" />

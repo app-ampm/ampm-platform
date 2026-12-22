@@ -24,7 +24,12 @@ const mockBack = jest.fn();
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush }),
+  useRouter: () => ({
+    back: mockBack,
+    canGoBack: () => true,
+    replace: mockReplace,
+    push: mockPush,
+  }),
 }));
 
 // The window's width picks the layout; lead-detail-desktop.test.tsx resizes it mid-task.

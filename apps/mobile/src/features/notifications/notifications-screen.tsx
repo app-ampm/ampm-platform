@@ -25,6 +25,7 @@ import {
 import { BackLink } from "@/components/back-link";
 import { audienceOf } from "@/navigation/routes";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { NoticeRow } from "./notice-row";
@@ -186,7 +187,7 @@ export function NotificationsScreen({ tabBar }: { readonly tabBar?: ReactNode })
       {isWide ? "Choose what we send you" : undefined}
     </Button>
   );
-  const back = () => router.back();
+  const back = useBackTo("/account");
   return (
     <Screen
       width="content"

@@ -56,6 +56,11 @@ export const HOTEL_RECORD_PATHNAME = {
   references: "/hotels-admin/[hotelId]/references",
 } as const satisfies Record<HotelRecordSection, string>;
 
+/** A hotel's own page for the team, open on its details. */
+export function hotelDetailsHref(hotelId: string) {
+  return { pathname: HOTEL_RECORD_PATHNAME.details, params: { hotelId } } as const;
+}
+
 /** How many the hotel's largest venue seats at tables; null when no venue says. */
 export function hotelSeats(venues: HotelStaffDetailView["venues"]): number | null {
   const seated = venues.flatMap(({ capacityBanquet }) => capacityBanquet ?? []);

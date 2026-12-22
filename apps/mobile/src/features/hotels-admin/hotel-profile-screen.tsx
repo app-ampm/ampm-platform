@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 
 import { staffAccessFor, useMe, useStaffHotel } from "@ampm/api-client";
 import type { HotelStaffDetail } from "@ampm/core";
@@ -9,12 +9,11 @@ import { FormGate } from "@/components/form-gate";
 import { UnsavedSheet } from "@/components/unsaved-sheet";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
-import { useMoveOn } from "@/navigation/use-move-on";
 import { useUnsavedPage } from "@/navigation/use-unsaved-page";
 
 import { HotelProfileFields } from "./hotel-profile-fields";
 import { HotelProfileSaveBar } from "./hotel-profile-save-bar";
-import { hotelRecordFacts } from "./hotel-record.format";
+import { hotelDetailsHref, hotelRecordFacts } from "./hotel-record.format";
 import { useDestinationPermissions } from "./use-destination-permissions";
 import { useHotelProfileForm } from "./use-hotel-profile-form";
 
@@ -24,11 +23,6 @@ const NOT_FOR_THIS_ROLE = {
   title: "Not available for your role",
   description: "The Hotel team adds hotels and keeps them up to date.",
 } as const;
-
-/** The hotel's own page. */
-function hotelHref(hotelId: string) {
-  return { pathname: "/hotels-admin/[hotelId]/details", params: { hotelId } } as const;
-}
 
 /** The way to Destinations for a role that may add one: the form waits under it for the way back. */
 function useAddDestination(): (() => void) | undefined {
@@ -40,16 +34,14 @@ function useAddDestination(): (() => void) | undefined {
 /** A hotel being added (`null`) or changed: its cards, and Save at the foot of the page. */
 function HotelForm({ hotel }: { readonly hotel: HotelStaffDetail | null }) {
   const router = useRouter();
-  const back = useBackTo(hotel ? hotelHref(hotel.id) : "/hotels-admin");
-  const moveOn = useMoveOn();
+  const back = useBackTo(hotel ? hotelDetailsHref(hotel.id) : "/hotels-admin");
   const addDestination = useAddDestination();
   const form = useHotelProfileForm(hotel);
   const page = useUnsavedPage(form.isChanged);
   const onSave = (): void =>
-    form.save((hotelId) => {
-      page.letGo();
-      moveOn(() => (hotel ? back() : router.replace(hotelHref(hotelId))));
-    });
+    form.save((hotelId) =>
+      page.moveOn(() => (hotel ? back() : router.replace(hotelDetailsHref(hotelId)))),
+    );
   return (
     <Screen
       width="wide"
@@ -95,7 +87,7 @@ function FormLoading() {
 /** The form once the hotel has been read; what is typed then outlives any later read of it, a failed one included. */
 function EditHotel({ hotelId }: { readonly hotelId: string }) {
   const hotel = useStaffHotel(hotelId);
-  const back = useBackTo(hotelHref(hotelId));
+  const back = useBackTo(hotelDetailsHref(hotelId));
   const goToSignIn = useGoToSignIn();
   if (hotel.data) return <HotelForm hotel={hotel.data} />;
   return (
@@ -121,10 +113,12 @@ function EditHotel({ hotelId }: { readonly hotelId: string }) {
 function RoleGate({
   action,
   title,
+  home,
   children,
 }: {
   readonly action: "create" | "update";
   readonly title: string;
+  readonly home: Href;
   readonly children: ReactNode;
 }) {
   const me = useMe().data;
@@ -134,6 +128,7 @@ function RoleGate({
     <FormGate
       title={title}
       signInTitle="Sign in to change hotels"
+      home={home}
       closed={mayNot ? NOT_FOR_THIS_ROLE : undefined}
     >
       {children}
@@ -159,12 +154,12 @@ export interface HotelProfileScreenProps {
 export function HotelProfileScreen({ hotelId }: HotelProfileScreenProps) {
   if (hotelId === undefined)
     return (
-      <RoleGate action="create" title="Add a hotel">
+      <RoleGate action="create" title="Add a hotel" home="/hotels-admin">
         <HotelForm hotel={null} />
       </RoleGate>
     );
   return (
-    <RoleGate action="update" title="Edit hotel">
+    <RoleGate action="update" title="Edit hotel" home={hotelDetailsHref(hotelId)}>
       <EditHotel hotelId={hotelId} />
     </RoleGate>
   );

@@ -20,13 +20,12 @@ import {
   type FakeResponse,
 } from "./consultancy.fixtures";
 
-const mockRouter = {
-  back: jest.fn(),
-  replace: jest.fn(),
-  push: jest.fn(),
-  dismissTo: jest.fn(),
-};
-jest.mock("expo-router", () => ({ useIsFocused: () => true, useRouter: () => mockRouter }));
+const mockRouter = { back: jest.fn(), push: jest.fn(), replace: jest.fn(), dismissTo: jest.fn() };
+jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
+  usePreventRemove: () => () => undefined,
+  useRouter: () => mockRouter,
+}));
 
 const mockWindow = { width: 1440 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({

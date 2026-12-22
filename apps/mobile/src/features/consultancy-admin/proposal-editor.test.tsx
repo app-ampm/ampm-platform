@@ -7,8 +7,9 @@ import { ProposalEditor } from "./proposal-editor";
 
 // Leaving is tested with the real router (proposal-editor-leaving.test.tsx).
 jest.mock("expo-router", () => ({
-  useRouter: () => ({}),
+  useIsFocused: () => true,
   usePreventRemove: () => () => undefined,
+  useRouter: () => ({}),
 }));
 
 const CREATE = "POST /consultancy-admin/proposals";

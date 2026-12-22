@@ -7,7 +7,7 @@ import { FormGate, type FormGateProps } from "./form-gate";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace }),
+  useRouter: () => ({ back: jest.fn(), canGoBack: () => true, replace: mockReplace }),
 }));
 
 const FORM = "The form";
@@ -15,7 +15,12 @@ const CLOSED = { title: "Ask hotels once you have a plan" };
 
 const show = (fetchImpl: typeof fetch, closed?: FormGateProps["closed"]) =>
   renderWithApi(
-    <FormGate title="Ask AMPM" signInTitle="Sign in to write to AMPM" closed={closed}>
+    <FormGate
+      title="Ask AMPM"
+      signInTitle="Sign in to write to AMPM"
+      home="/portal/chat"
+      closed={closed}
+    >
       <Text>{FORM}</Text>
     </FormGate>,
     fetchImpl,

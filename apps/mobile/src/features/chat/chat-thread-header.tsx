@@ -1,9 +1,9 @@
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 
 import type { ConversationView } from "@ampm/core";
 import { Avatar, Button, Row, Text } from "@ampm/ui";
 
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { answeringName } from "./chat.format";
@@ -47,9 +47,8 @@ function WhoAndWhat({ conversation }: Pick<ChatThreadHeaderProps, "conversation"
  * of the chat's own card at a desk (Portal-Chat). Closing it is a quiet button while it is open.
  */
 export function ChatThreadHeader({ conversation, onClose }: ChatThreadHeaderProps) {
-  const router = useRouter();
   const { isWide } = useWindowClass();
-  const back = (): void => (router.canGoBack() ? router.back() : router.replace("/portal/chat"));
+  const back = useBackTo("/portal/chat");
   return (
     <Row
       gap={isWide ? 3.5 : 3}

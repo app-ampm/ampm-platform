@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import type { HotelImportKind, HotelImportResult } from "@ampm/core";
 import {
@@ -16,6 +15,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ImportForm } from "./hotel-import-form";
@@ -154,7 +154,7 @@ export interface HotelImportScreenProps {
  *   <HotelImportScreen tabBar={<AppTabBar />} />
  */
 export function HotelImportScreen({ tabBar }: HotelImportScreenProps) {
-  const router = useRouter();
+  const back = useBackTo("/hotels-admin");
   const access = useImportKinds();
   const form = useHotelImportForm(access.kinds);
   const { isRailExpanded } = useWindowClass();
@@ -167,7 +167,7 @@ export function HotelImportScreen({ tabBar }: HotelImportScreenProps) {
           title={importTitle(form.kind)}
           subtitle="Many at once, from a spreadsheet saved as CSV"
           // The full menu lists the hotels above this page, so only narrower windows need the way back.
-          onBack={isRailExpanded ? undefined : () => router.back()}
+          onBack={isRailExpanded ? undefined : back}
           backLabel="Back to hotels"
         />
       }

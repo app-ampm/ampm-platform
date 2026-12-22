@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useCanGoBack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 
 import { useHotelInfoRequests, type CursorListResult } from "@ampm/api-client";
 import type { HotelInfoRequestSummaryView } from "@ampm/core";
@@ -16,6 +16,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { TableCard, TableLoading } from "../hotels-admin/table-card";
@@ -137,10 +138,8 @@ function RequestsBody({ requests, filtered, onClearFilters, ...loaded }: BodyPro
 }
 
 function RequestsHeader({ onSend }: { readonly onSend: (() => void) | undefined }) {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
+  const goBack = useBackTo("/hotels-admin");
   const { isRailExpanded } = useWindowClass();
-  const goBack = (): void => (canGoBack ? router.back() : router.replace("/hotels-admin"));
   return (
     <ScreenHeader
       title="Hotel forms"

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 
 import {
   useAccount,
@@ -15,6 +15,7 @@ import { AccountPayments } from "@/features/accounts/account-payments";
 import { RecordPaymentSheet } from "@/features/accounts/record-payment-sheet";
 import { useCanPauseAccount } from "@/features/accounts/use-can-pause-account";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { SubscriptionAccountAccess } from "./subscription-account-access";
 import { useSubscriptionActions, type SubscriptionActions } from "./subscription-actions";
@@ -105,6 +106,13 @@ function usePlanName(planId: string | undefined): string | undefined {
   return plans.data?.items.find((plan) => plan.id === planId)?.name;
 }
 
+/** The account the subscription belongs to, or every account until it is known. */
+function accountHref(accountId: string | undefined): Href {
+  return accountId
+    ? { pathname: "/leads/accounts/[accountId]", params: { accountId } }
+    : "/leads/accounts";
+}
+
 export interface SubscriptionDetailScreenProps {
   readonly subscriptionId: string;
   readonly tabBar?: ReactNode;
@@ -123,8 +131,8 @@ export function SubscriptionDetailScreen({
   subscriptionId,
   tabBar,
 }: SubscriptionDetailScreenProps) {
-  const router = useRouter();
   const subscription = useSubscription(subscriptionId);
+  const back = useBackTo(accountHref(subscription.data?.accountId));
   const planName = usePlanName(subscription.data?.planId);
   const actions = useSubscriptionActions(subscription.data);
   const accountName = useAccountName(subscription.data?.accountId);
@@ -142,7 +150,7 @@ export function SubscriptionDetailScreen({
           actions={actions}
           onRecordPayment={() => setPaying(true)}
           onResume={() => setChange("resume")}
-          onBack={() => router.back()}
+          onBack={back}
         />
       }
     >

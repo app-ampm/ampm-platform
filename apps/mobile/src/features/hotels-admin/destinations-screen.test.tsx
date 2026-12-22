@@ -19,8 +19,12 @@ const mockBack = jest.fn();
 const mockReplace = jest.fn();
 let mockCanGoBack = true;
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: jest.fn(), back: mockBack, replace: mockReplace }),
-  useCanGoBack: () => mockCanGoBack,
+  useRouter: () => ({
+    push: jest.fn(),
+    back: mockBack,
+    canGoBack: () => mockCanGoBack,
+    replace: mockReplace,
+  }),
 }));
 
 let mockWidth = 1280;

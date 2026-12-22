@@ -3,14 +3,15 @@ import { usePreventRemove, useRouter } from "expo-router";
 
 import { holdPage } from "./held-pages";
 import { StayDrawnContext } from "./kept-screen";
+import { useMoveOn } from "./use-move-on";
 
 export interface UnsavedPage {
   /** Whether the page asks, for `UnsavedSheet`. */
   readonly isAsking: boolean;
   readonly onStay: () => void;
   readonly onLeave: () => void;
-  /** Lets the page go without asking, before the step on from a save. */
-  readonly letGo: () => void;
+  /** The step on from a save: it asks nothing, and waits until the page shows (`useMoveOn`). */
+  readonly moveOn: (step: () => void) => void;
 }
 
 /** What the browser's Back and Forward are to the router: the pages as they stood at that address. */
@@ -36,11 +37,12 @@ function useHeld(isHeld: boolean, ask: (leave: () => void) => void, letGo: () =>
  * menu only lays another page over it, and its words wait underneath.
  *
  *   const page = useUnsavedPage(form.isChanged);
- *   const onSaved = () => { page.letGo(); router.back(); };
+ *   save.mutate(body, { onSuccess: () => page.moveOn(() => router.back()) });
  *   return <Screen>…<UnsavedSheet {...page} /></Screen>;
  */
 export function useUnsavedPage(hasChanges: boolean): UnsavedPage {
   const router = useRouter();
+  const moveOn = useMoveOn();
   const [step, setStep] = useState<{ readonly take: () => void } | null>(null);
   const [isLetGo, setIsLetGo] = useState(false);
   if (isLetGo && !hasChanges) setIsLetGo(false);
@@ -64,6 +66,9 @@ export function useUnsavedPage(hasChanges: boolean): UnsavedPage {
       letGo();
       step?.take();
     },
-    letGo,
+    moveOn: (next) => {
+      letGo();
+      moveOn(next);
+    },
   };
 }

@@ -31,6 +31,7 @@ const mockRouter = {
   canGoBack: jest.fn(() => true),
 };
 jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
   useRouter: () => mockRouter,
   // Leaving is tested with the real router (proposal-editor-leaving.test.tsx).
   usePreventRemove: () => () => undefined,

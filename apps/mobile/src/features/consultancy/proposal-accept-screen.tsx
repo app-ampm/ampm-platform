@@ -22,6 +22,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useMoveOn } from "@/navigation/use-move-on";
 import { useWindowClass } from "@/navigation/use-window-class";
 
@@ -35,14 +36,8 @@ interface AcceptProps {
   readonly proposal: HotelProposalClientView;
 }
 
-/** Back to the proposal: where the client came from, or its own page when nothing is behind. */
-function useBackToProposal(proposalId: string): () => void {
-  const router = useRouter();
-  return () => {
-    if (router.canGoBack()) router.back();
-    else router.replace({ pathname: "/portal/proposals/[id]", params: { id: proposalId } });
-  };
-}
+const proposalHref = (id: string) =>
+  ({ pathname: "/portal/proposals/[id]", params: { id } }) as const;
 
 /** "12–14 Feb 2027, for ₹70,50,000 before taxes", as much of it as has loaded. */
 function termsLine(
@@ -75,7 +70,7 @@ function useAccept(proposal: HotelProposalClientView) {
 /** "Yes, book it", which records the yes and opens the enquiry; and "Not yet", back to the proposal. */
 function AcceptButtons({ proposal }: AcceptProps) {
   const { isWide } = useWindowClass();
-  const back = useBackToProposal(proposal.id);
+  const back = useBackTo(proposalHref(proposal.id));
   const { accept, isAccepting } = useAccept(proposal);
   const yes = (
     <Button size="lg" fullWidth loading={isAccepting} onPress={accept} testID="accept-yes">
@@ -110,7 +105,7 @@ function AcceptButtons({ proposal }: AcceptProps) {
 
 /** Answered, replaced or past its day: there is nothing to say yes to, so the page says that. */
 function NothingToAccept({ proposal }: AcceptProps) {
-  const back = useBackToProposal(proposal.id);
+  const back = useBackTo(proposalHref(proposal.id));
   return (
     <Stack gap={4} testID="accept-closed">
       <Text variant="title" accessibilityRole="header">
@@ -155,7 +150,7 @@ function AcceptQuestion({ proposal }: AcceptProps) {
 export function ProposalAcceptScreen({ proposalId }: { readonly proposalId: string }) {
   const proposal = useHotelProposal(proposalId);
   const goToSignIn = useGoToSignIn();
-  const back = useBackToProposal(proposalId);
+  const back = useBackTo(proposalHref(proposalId));
   if (proposal.isError)
     return (
       <Screen width="content" header={<ScreenHeader title="Your proposal" onBack={back} />}>

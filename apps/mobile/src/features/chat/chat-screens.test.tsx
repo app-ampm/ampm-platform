@@ -19,6 +19,7 @@ let mockIsFocused = true;
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
   useIsFocused: () => mockIsFocused,
+  usePreventRemove: () => () => undefined,
 }));
 
 const mockWindow = { width: 390 };

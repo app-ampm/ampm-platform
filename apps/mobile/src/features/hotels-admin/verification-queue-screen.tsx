@@ -20,6 +20,7 @@ import {
 } from "@ampm/ui";
 
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { QueueFirstCard } from "./queue-first-card";
@@ -118,9 +119,8 @@ function QueueHeader({
   readonly queue: VerificationQueueResult;
   readonly isAll: boolean;
 }) {
-  const router = useRouter();
+  const goBack = useBackTo("/hotels-admin");
   const { isRailExpanded } = useWindowClass();
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/hotels-admin"));
   const count = queue.isPending || queue.isError ? null : queue.items.length;
   return (
     <ScreenHeader

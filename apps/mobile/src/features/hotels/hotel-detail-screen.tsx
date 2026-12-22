@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 
 import { useHotel } from "@ampm/api-client";
@@ -8,6 +7,7 @@ import { QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@ampm/ui";
 import { BackLink, type BackLinkProps } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useAreaNavigation } from "@/navigation/use-area-navigation";
+import { useBackTo } from "@/navigation/use-back-to";
 
 import { useHotelPagePermissions, type HotelPagePermissions } from "./hotel-actions";
 import { HotelDeskPage } from "./hotel-desk-page";
@@ -88,11 +88,10 @@ function ClientHotel({
  * failures keep the way back.
  */
 export function HotelDetailScreen({ hotelId }: { readonly hotelId: string }) {
-  const router = useRouter();
   const goToSignIn = useGoToSignIn();
   const hotel = useHotel(hotelId);
   const isDesk = useLayoutAt("lg");
-  const onBack = () => router.back();
+  const onBack = useBackTo("/hotels");
   if (hotel.isSuccess) return <ClientHotel hotel={hotel.data} onBack={onBack} />;
   if (!hotel.isError) return <HotelLoading onBack={onBack} />;
   return (

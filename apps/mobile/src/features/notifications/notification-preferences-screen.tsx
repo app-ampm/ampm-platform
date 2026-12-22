@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useRouter } from "expo-router";
 
 import { useNotificationPreferences, useSetTopicPreference } from "@ampm/api-client";
 import type { NotificationPreferences, TopicPreference } from "@ampm/core";
@@ -16,6 +15,7 @@ import {
 import { Panel } from "@/components/panel";
 import { BackLink } from "@/components/back-link";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { saveFailure } from "./preferences.format";
@@ -104,10 +104,9 @@ function PreferencesBody({
  * client's inbox. Every change saves at once and the switches show what the server kept.
  */
 export function NotificationPreferencesScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
-  const router = useRouter();
   const { isWide } = useWindowClass();
   const query = useNotificationPreferences();
-  const back = () => router.back();
+  const back = useBackTo("/account");
   return (
     <Screen
       width={query.data?.whatsapp ? "split" : "content"}

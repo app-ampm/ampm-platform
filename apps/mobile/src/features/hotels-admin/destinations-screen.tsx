@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useCanGoBack, useRouter } from "expo-router";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useStaffDestinations } from "@ampm/api-client";
@@ -17,6 +16,7 @@ import {
 
 import { SearchField } from "@/components/search-field";
 import { useGoToSignIn } from "@/navigation/sign-in";
+import { useBackTo } from "@/navigation/use-back-to";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DestinationCard } from "./destination-card";
@@ -143,8 +143,7 @@ interface HeaderProps {
 
 /** The count, how many the website lists, the search, and the gold Add a place for a role that may. */
 function DestinationsHeader({ destinations, onSearch, onAdd }: HeaderProps) {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
+  const goBack = useBackTo("/hotels-admin");
   const { isDesktop, isRailExpanded } = useWindowClass();
   const search = (
     <SearchField
@@ -160,11 +159,7 @@ function DestinationsHeader({ destinations, onSearch, onAdd }: HeaderProps) {
         title={destinationsTitle(destinations)}
         subtitle={onWebsiteNote(destinations)}
         // The full menu lists the hotels above this page, so only narrower windows need the way back.
-        onBack={
-          isRailExpanded
-            ? undefined
-            : () => (canGoBack ? router.back() : router.replace("/hotels-admin"))
-        }
+        onBack={isRailExpanded ? undefined : goBack}
         backLabel="Back to hotels"
         actions={
           <>
