@@ -187,9 +187,12 @@ describe("useTypedFieldInView", () => {
 
   it.each(["android", "web"] as const)("leaves it to %s, which does it by itself", async (os) => {
     jest.replaceProperty(Platform, "OS", os);
+    const askForBox = jest.spyOn(TextInput.State, "currentlyFocusedInput");
     await openForm();
     await shorten();
     expect(scrollTo).not.toHaveBeenCalled();
     expect(stopPropagation).not.toHaveBeenCalled();
+    // A browser's TextInput has no such function: asking throws, each time a pop-up opens.
+    expect(askForBox).not.toHaveBeenCalled();
   });
 });

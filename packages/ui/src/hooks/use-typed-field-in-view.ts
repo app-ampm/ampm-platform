@@ -124,6 +124,8 @@ function useOwnField(scroll: RefObject<List | null>) {
   /** Measures it against the list's content, while it has the focus. */
   const measure = useCallback(
     (done: (box: Box) => void) => {
+      // A pop-up's list comes here in a browser too, whose TextInput has no such function to ask.
+      if (!isOurs()) return;
       const content = scroll.current?.getInnerViewRef();
       const field = TextInput.State.currentlyFocusedInput();
       if (content && field && field === own.current)
