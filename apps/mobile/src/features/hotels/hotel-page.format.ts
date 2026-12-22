@@ -125,14 +125,14 @@ export function picturesLabel(hotel: HotelDetailView, layout: "phone" | "desk"):
   return photos + videos > 1 ? `All ${counts.join(" and ")}` : counts.join("");
 }
 
-/** "80 rooms and four venues on site." from what the hotel gave; "" when it gave neither. */
+/** "80 rooms and four venues on site.", a sentence of its own, from what the hotel gave; "" when it gave neither. */
 function onSite(hotel: HotelDetailView): string {
   const venues = hotel.venues.length;
   const parts = [
     hotel.totalRooms === null ? null : roomsLabel(hotel.totalRooms),
     venues > 0 ? `${countWord(venues)} venue${venues === 1 ? "" : "s"}` : null,
   ].filter((part): part is string => part !== null);
-  return parts.length > 0 ? `${parts.join(" and ")} on site.` : "";
+  return parts.length > 0 ? capitalised(`${parts.join(" and ")} on site.`) : "";
 }
 
 export interface HotelFit {
@@ -149,7 +149,7 @@ export function hotelFit(hotel: HotelDetailView, guests: number | null): HotelFi
   const holds = hotel.summary.capacity?.max ?? null;
   const site = onSite(hotel);
   if (holds === null) {
-    return site ? { text: capitalised(site), fits: null } : null;
+    return site ? { text: site, fits: null } : null;
   }
   if (guests === null)
     return { text: `Holds ${figureText(holds)} guests. ${site}`.trim(), fits: null };
