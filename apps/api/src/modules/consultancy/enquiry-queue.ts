@@ -18,14 +18,27 @@ interface QueueOrder {
   readonly after: (moment: Date | null, id: string) => Where;
 }
 
+const justAfter = (moment: Date): Date => new Date(moment.getTime() + 1);
+
+/**
+ * One moment as the database holds it: to the microsecond, where it is read to the millisecond. What SQL
+ * wrote stands a little after the moment read, so it is never equal to it.
+ */
+const during = (moment: Date) => ({ gte: moment, lt: justAfter(moment) });
+
 /** By when the client sent it; one without that moment, from before it was kept, comes after the rest. */
 const LONGEST_WAIT: QueueOrder = {
   orderBy: [{ submittedAt: { sort: "asc", nulls: "last" } }, { id: "asc" }],
   momentOf: (row) => row.submittedAt,
   after: (submittedAt, id) => {
-    const sameMoment: Where = { submittedAt, id: { gt: id } };
-    if (submittedAt === null) return sameMoment;
-    return { OR: [{ submittedAt: { gt: submittedAt } }, sameMoment, { submittedAt: null }] };
+    if (submittedAt === null) return { submittedAt, id: { gt: id } };
+    return {
+      OR: [
+        { submittedAt: { gte: justAfter(submittedAt) } },
+        { submittedAt: during(submittedAt), id: { gt: id } },
+        { submittedAt: null },
+      ],
+    };
   },
 };
 
@@ -35,7 +48,9 @@ const NEWEST: QueueOrder = {
   after: (createdAt, id) =>
     createdAt === null
       ? {}
-      : { OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }] },
+      : {
+          OR: [{ createdAt: { lt: createdAt } }, { createdAt: during(createdAt), id: { lt: id } }],
+        },
 };
 
 const open = [...HOTEL_ENQUIRY_OPEN_STATUSES];
