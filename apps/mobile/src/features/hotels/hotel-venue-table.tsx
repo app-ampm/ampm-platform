@@ -4,8 +4,7 @@ import { View } from "react-native";
 import { figureText, type HotelVenueClientView } from "@ampm/core";
 import { DataTable, Row, Stack, Text, type DataTableColumn } from "@ampm/ui";
 
-import { publishedArea } from "./hotel-detail.format";
-import { venueHold, venueMoreLines } from "./hotel-page.format";
+import { venueAreaCell, venueHold, venueMoreLines } from "./hotel-page.format";
 import { venueKindLine } from "./hotels.format";
 
 export interface HotelVenueTableProps {
@@ -101,7 +100,7 @@ function venueColumns(
       width: share(SHARES.area),
       render: (venue) => (
         <Text weight="bold" className="tabular-nums">
-          {publishedArea(venue.areaSqm, venue.areaSqft) ?? "Not given"}
+          {venueAreaCell(venue)}
         </Text>
       ),
     },

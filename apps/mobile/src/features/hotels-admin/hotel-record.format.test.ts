@@ -2,7 +2,7 @@ import {
   HOTEL_RECORD_TABS,
   hotelRecordFacts,
   hotelRecordSection,
-  hotelSeats,
+  hotelGuests,
   visibleHotelRecordTabs,
 } from "./hotel-record.format";
 import { hotelStaffDetailViewFixture, venueViewFixture } from "./hotels-admin.test-utils";
@@ -43,7 +43,7 @@ describe("hotel-record.format", () => {
     expect(hotelRecordSection("menus")).toBeUndefined();
   });
 
-  it("says where the hotel is, how many rooms it has and how many its largest venue seats", () => {
+  it("says where the hotel is, how many rooms it has and how many its largest venue holds", () => {
     const hotel = hotelStaffDetailViewFixture({
       locality: "Lake Pichola",
       totalRooms: 80,
@@ -55,9 +55,18 @@ describe("hotel-record.format", () => {
     expect(hotelRecordFacts(hotel)).toBe("Lake Pichola, Udaipur. 80 rooms, holds 1,200.");
   });
 
+  it("counts a standing reception too, as clients and the search do", () => {
+    const venues = [
+      venueViewFixture({ capacityBanquet: 320, capacityReception: null }),
+      venueViewFixture({ capacityBanquet: null, capacityReception: 450, capacityTheatre: 600 }),
+    ];
+    const hotel = hotelStaffDetailViewFixture({ locality: null, totalRooms: 90, venues });
+    expect(hotelRecordFacts(hotel)).toBe("Udaipur. 90 rooms, holds 450.");
+  });
+
   it("leaves out a size the hotel has not given", () => {
-    const venues = [venueViewFixture({ capacityBanquet: null })];
-    expect(hotelSeats(venues)).toBeNull();
+    const venues = [venueViewFixture({ capacityBanquet: null, capacityReception: null })];
+    expect(hotelGuests(venues)).toBeNull();
     const hotel = hotelStaffDetailViewFixture({ locality: null, totalRooms: null, venues });
     expect(hotelRecordFacts(hotel)).toBe("Udaipur");
     expect(hotelRecordFacts({ ...hotel, totalRooms: 1 })).toBe("Udaipur. 1 room.");
