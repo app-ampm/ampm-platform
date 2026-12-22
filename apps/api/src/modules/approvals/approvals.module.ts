@@ -1,0 +1,45 @@
+import { Module } from "@nestjs/common";
+
+import { PolicyModule } from "../../policy/policy.module.js";
+import { NotificationModule } from "../admin/notification/notification.module.js";
+import { DocumentsModule } from "../documents/documents.module.js";
+import { ApprovalAnswers } from "./approval-answers.service.js";
+import { ApprovalNotices } from "./approval-notices.js";
+import { ApprovalRegistry } from "./approval-registry.js";
+import { ApprovalReminders } from "./approval-reminders.service.js";
+import { ApprovalRequests } from "./approval-requests.service.js";
+import { ApprovalsController } from "./approvals.controller.js";
+import { ApprovalsRepository } from "./approvals.repository.js";
+import { ApprovalsService } from "./approvals.service.js";
+import { ClientApprovalsController } from "./client-approvals.controller.js";
+import { ClientApprovalsService } from "./client-approvals.service.js";
+
+/**
+ * Module I — Approvals (phase 2, D-317): asking a wedding's family to decide on one exact version of a
+ * record, behind the `weddings` feature switch. It stands below every module that has something to approve
+ * and imports none of them: each registers its own kind of record (`ApprovalRegistry`), asks through
+ * `ApprovalRequests` inside its own change, and is told of the answer. PrismaService, ConfigService and the
+ * audit kernel are @Global.
+ */
+@Module({
+  imports: [PolicyModule, NotificationModule, DocumentsModule],
+  controllers: [ApprovalsController, ClientApprovalsController],
+  providers: [
+    ApprovalsRepository,
+    ApprovalRegistry,
+    ApprovalRequests,
+    ApprovalAnswers,
+    ApprovalNotices,
+    ApprovalReminders,
+    ApprovalsService,
+    ClientApprovalsService,
+  ],
+  exports: [
+    ApprovalRegistry,
+    ApprovalRequests,
+    ApprovalNotices,
+    ApprovalsService,
+    ClientApprovalsService,
+  ],
+})
+export class ApprovalsModule {}

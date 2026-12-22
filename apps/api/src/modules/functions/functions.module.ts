@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
-import { WeddingsFeatureGuard } from "../projects/weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ClientFunctionsController } from "./client-functions.controller.js";
 import { ClientFunctionsService } from "./client-functions.service.js";
 import { FunctionChecks } from "./function-checks.service.js";

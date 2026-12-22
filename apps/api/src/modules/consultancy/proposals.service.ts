@@ -2,12 +2,12 @@ import { Injectable } from "@nestjs/common";
 import {
   errors,
   type HotelProposalCreateRequest,
-  type HotelProposalDecisionRequest,
   type HotelProposalInternalPage,
   type HotelProposalInternalView,
   type HotelProposalListQuery,
-  type HotelProposalStatus,
+  type HotelProposalShareRequest,
   type HotelProposalUpdateRequest,
+  type ProposalApproval,
 } from "@ampm/core";
 import { can } from "@ampm/policy";
 
@@ -23,7 +23,8 @@ import { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
 import { ProposalHistory } from "./proposal-history.js";
 import { moneyToDecimalString } from "../../common/money.js";
-import { assertOfferStands, assertValidUntilAhead, hasOfferEnded } from "./day-checks.js";
+import { assertOfferStands, assertValidUntilAhead } from "./day-checks.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
 import {
   assertProposalChanged,
   buildLineWrites,
@@ -33,7 +34,7 @@ import {
   proposalScope,
   runVersioned,
 } from "./proposals.helpers.js";
-import { proposalAccepted, proposalDeclined, proposalShared } from "./proposals.events.js";
+import { proposalShared } from "./proposals.events.js";
 import {
   type ProposalLineWrite,
   type ProposalRow,
@@ -41,7 +42,6 @@ import {
   ProposalsRepository,
 } from "./proposals.repository.js";
 import { toProposalInternalView } from "./proposals.view.js";
-import { isProposalTransitionAllowed } from "./proposal-status.js";
 
 const INTERNAL_AMOUNT_KEY = "consultancy.proposals.read_internal_amount";
 
@@ -50,8 +50,9 @@ const INTERNAL_AMOUNT_KEY = "consultancy.proposals.read_internal_amount";
  * Create and edit are draft-only (a shared version is immutable — a change is a revision that supersedes
  * it); sharing moves the enquiry on to `client_decision` (D-131) and emits `proposal.shared`. The
  * internal total + margin are serialised only for a reader holding `read_internal_amount`. The status
- * machine is hand-rolled; every move is a compare-and-swap and audits. `decide` is the shared primitive
- * the client decision (accept/decline/revision) reuses.
+ * machine is hand-rolled; every move is a compare-and-swap and audits. Sharing one on a wedding asks its
+ * family to approve that version, and revising it ends the old one's approval (ProposalApprovals, D-317).
+ * The answer itself is ProposalDecisions'.
  */
 @Injectable()
 export class ProposalsService {
@@ -61,6 +62,7 @@ export class ProposalsService {
     private readonly shareAdvance: EnquiryShareAdvance,
     private readonly history: ProposalHistory,
     private readonly notices: EnquiryNotices,
+    private readonly approvals: ProposalApprovals,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly bus: EventBus,
@@ -83,6 +85,11 @@ export class ProposalsService {
   async get(principal: Principal, access: Access, id: string): Promise<HotelProposalInternalView> {
     const row = await this.requireInScope(id, principal, access);
     return toProposalInternalView(row, this.canReadInternalAmount(principal));
+  }
+
+  /** The approval of this version, for whoever may read the proposal; null when it needs none. */
+  async approval(principal: Principal, access: Access, id: string): Promise<ProposalApproval> {
+    return this.approvals.view(await this.requireInScope(id, principal, access));
   }
 
   async create(
@@ -151,6 +158,7 @@ export class ProposalsService {
     principal: Principal,
     access: Access,
     id: string,
+    { answerBy }: HotelProposalShareRequest = {},
   ): Promise<HotelProposalInternalView> {
     const current = await this.requireInScope(id, principal, access);
     if (current.status !== "draft") {
@@ -158,23 +166,19 @@ export class ProposalsService {
     }
     assertOfferStands(current.validUntil);
     const enquiry = await this.requireEnquiryInScope(current.enquiryId, principal, access);
+    const ask = await this.approvals.plan(enquiry, current, answerBy);
     const actorId = staffId(principal);
     await this.prisma.$transaction(async (tx) => {
-      assertProposalChanged(
-        await this.proposals.updateStatus(
-          id,
-          "draft",
-          { status: "shared", sharedAt: new Date() },
-          actorId,
-          tx,
-        ),
-      );
+      const approvalId = await this.approvals.ask(ask, current, actorId, tx);
+      const shared = { status: "shared" as const, sharedAt: new Date(), approvalId };
+      assertProposalChanged(await this.proposals.updateStatus(current, shared, actorId, tx));
       await this.auditProposal(tx, "update", id, { status: "draft" }, { status: "shared" });
       await this.history.sent(current, enquiry, actorId, tx);
     });
     const row = await this.requireInScope(id, principal, access);
     await this.shareAdvance.advance(enquiry, actorId, row.versionNumber);
-    await this.notices.shared(enquiry.accountId, row.id);
+    if (ask === null) await this.notices.shared(enquiry.accountId, row.id);
+    else await this.approvals.asked(ask, row.id, actorId);
     await emitProposalEvent(this.bus, this.logger, proposalShared, row, enquiry.accountId);
     return toProposalInternalView(row, this.canReadInternalAmount(principal));
   }
@@ -200,51 +204,9 @@ export class ProposalsService {
       },
       copyLineWrites(current.lines),
       staffId(principal),
-      { id: current.id, fromStatus: current.status },
+      current,
     );
     return toProposalInternalView(row, this.canReadInternalAmount(principal));
-  }
-
-  /** The decision primitive the client service reuses (and a staff on-behalf path, if added). A decision
-   *  moves a `shared` proposal; accept/decline are blocked once `valid_until` has passed (expiry guard).
-   *  ProposalHistory writes the answer down, with what the client asks to have changed. */
-  async decide(
-    current: ProposalRow,
-    deciderUserId: string,
-    accountId: string,
-    answer: HotelProposalDecisionRequest,
-  ): Promise<void> {
-    const { decision } = answer;
-    if (current.status !== "shared") {
-      throw errors.conflict(`A ${current.status} proposal cannot be decided`);
-    }
-    if (!isProposalTransitionAllowed(current.status, decision)) {
-      throw errors.conflict(`A proposal cannot move from ${current.status} to ${decision}`);
-    }
-    if (decision !== "revision_requested" && hasOfferEnded(current.validUntil)) {
-      throw errors.conflict("This proposal has expired; ask AMPM for a revised version");
-    }
-    const patch =
-      decision === "revision_requested"
-        ? { status: decision }
-        : { status: decision, decidedAt: new Date(), decidedByUserId: deciderUserId };
-    await this.prisma.$transaction(async (tx) => {
-      assertProposalChanged(
-        await this.proposals.updateStatus(current.id, "shared", patch, deciderUserId, tx),
-      );
-      await this.auditProposal(
-        tx,
-        "update",
-        current.id,
-        { status: "shared" },
-        { status: decision },
-      );
-      await this.history.answered(current, answer, deciderUserId, tx);
-    });
-    if (decision === "accepted")
-      await emitProposalEvent(this.bus, this.logger, proposalAccepted, current, accountId);
-    if (decision === "declined")
-      await emitProposalEvent(this.bus, this.logger, proposalDeclined, current, accountId);
   }
 
   /** The versioned create both create (new chain) and revise (supersedes a predecessor) go through: the
@@ -254,22 +216,16 @@ export class ProposalsService {
     base: Omit<ProposalWriteData, "versionNumber">,
     lines: readonly ProposalLineWrite[],
     actorId: string,
-    supersede?: { id: string; fromStatus: HotelProposalStatus },
+    supersede?: ProposalRow,
   ): Promise<ProposalRow> {
     return runVersioned(() =>
       this.prisma.$transaction(async (tx) => {
         const versionNumber = await this.proposals.nextVersion(base.enquiryId, tx);
         const created = await this.proposals.create({ ...base, versionNumber }, lines, actorId, tx);
         if (supersede) {
-          assertProposalChanged(
-            await this.proposals.updateStatus(
-              supersede.id,
-              supersede.fromStatus,
-              { status: "superseded" },
-              actorId,
-              tx,
-            ),
-          );
+          await this.approvals.replaced(supersede, actorId, tx);
+          const old = { status: "superseded" as const };
+          assertProposalChanged(await this.proposals.updateStatus(supersede, old, actorId, tx));
         }
         await this.auditProposal(
           tx,

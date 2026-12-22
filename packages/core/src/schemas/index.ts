@@ -92,6 +92,7 @@ export * from "./site-visits";
 export * from "./hotel-proposals";
 // The comment thread on a hotel proposal (proposal-comments.ts, CP-10, W5 slice 5d, D-228).
 export * from "./proposal-comments";
+export * from "./approvals"; // what a wedding's family is asked to decide on (CP-35, TW-43, D-317)
 // Module D hotel booking milestones (booking-milestones.ts), feature 10.5. One `amount` column, absent
 // from the client view unless the W-14 config flag is on; a done `confirmed` milestone + a signed
 // contract are the enquiry→confirmed guard (AC-05.6).

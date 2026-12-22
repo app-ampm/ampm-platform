@@ -90,6 +90,26 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding under way again, to the team",
     when: "When a wedding someone is on starts again",
   },
+  "approval.requested": {
+    name: "Answer needed from the family",
+    when: "When you share something a wedding’s family must approve",
+  },
+  "approval.reminder": {
+    name: "Reminder to answer",
+    when: "Some days before the day you asked a family to answer by",
+  },
+  "approval.recorded": {
+    name: "Answer written down",
+    when: "When you write down an answer someone gave you on a call",
+  },
+  "approval.settled": {
+    name: "Family has answered",
+    when: "When one of the family settles it, to the others who were asked",
+  },
+  "approval.sent": {
+    name: "Family asked, to the team",
+    when: "When something you shared goes to a family for their answer",
+  },
   "enquiry.opened_for_you": {
     name: "Enquiry opened for a client",
     when: "When you open an enquiry for a client",
@@ -205,6 +225,7 @@ const AREA_OF_PREFIX: Readonly<Record<string, MessageArea>> = {
   consultancy: "enquiries",
   agreement: "enquiries",
   chat: "enquiries",
+  approval: "enquiries",
   crm: "leads",
   hotel_form: "hotels",
 };

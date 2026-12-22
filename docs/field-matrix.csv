@@ -1000,18 +1000,20 @@ I,approvals,Approvals,record_id,uuid,,,UUID,Requester per permission-matrix §5.
 I,approvals,Approvals,version_number,int,,,integer; must equal the record's version at submission,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,Locks that exact version,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,requested_by_user_id,uuid,FK,,references users,SYS (acting user),CLIENT,At creation,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,requested_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
+I,approvals,Approvals,answer_by,date,,,"today or later; for a hotel proposal, not after its valid_until",Requester; PM (a); SA,CLIENT,At creation,Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes,"A-5 (Q5), AM-7, SPEC §12 version lock"
+I,approvals,Approvals,reminded_at,datetime,,,timestamp (UTC); nullable; cleared when answer_by moves,SYS,CLIENT,System,Set by the reminder job; cleared when answer_by moves,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,required_decisions,int,,,"integer, 1 or more; default 1; configurable per record_type",Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,Approval completes when approved decisions reach it,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,status,string,,"draft, submitted, revision_requested, approved, rejected, superseded",one of the listed options,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,decided_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,System,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,superseded_by_approval_id,uuid,FK,,references approvals,SYS,CLIENT,Optional,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approval_decisions,Approvals,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,P-9 (Q5)
-I,approval_decisions,Approvals,approval_id,uuid,FK,,references approvals,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,At creation,—,P-9 (Q5)
-I,approval_decisions,Approvals,approver_user_id,uuid,FK,,references users,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,At creation,—,P-9 (Q5)
-I,approval_decisions,Approvals,decision,string,,"approved, revision_requested, rejected",one of the listed options,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,At creation,—,P-9 (Q5)
-I,approval_decisions,Approvals,comment,text,,,"text, up to 10,000 characters","CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,When decision is revision_requested or rejected,—,P-9 (Q5)
+I,approval_decisions,Approvals,approval_id,uuid,FK,,references approvals,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,At creation,—,P-9 (Q5)
+I,approval_decisions,Approvals,approver_user_id,uuid,FK,,references users,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,At creation,—,P-9 (Q5)
+I,approval_decisions,Approvals,decision,string,,"approved, revision_requested, rejected",one of the listed options,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,At creation,—,P-9 (Q5)
+I,approval_decisions,Approvals,comment,text,,,"text, up to 10,000 characters","CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,When decision is revision_requested or rejected; when recorded on behalf with no document,—,P-9 (Q5)
 I,approval_decisions,Approvals,decided_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT,At creation,—,P-9 (Q5)
 I,approval_decisions,Approvals,recorded_on_behalf_by,uuid,FK,,references users; staff user when the decision was given offline,SYS (acting staff user),CLIENT,System,Audit shows the decision was recorded by staff,P-9 (Q5)
-I,approval_decisions,Approvals,evidence_document_id,uuid,FK,,references documents; required when recorded on behalf,"CO, CA with can_approve; PM (a) and SA on behalf with evidence",CLIENT,When recorded on behalf,—,P-9 (Q5)
+I,approval_decisions,Approvals,evidence_document_id,uuid,FK,,A document kept with this approval,"CO, CA with can_approve; PM (a) and SA on behalf with a note or a document",CLIENT,When recorded on behalf with no comment (Q5: a note or a document),—,P-9 (Q5)
 J,invitations,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,AM-12
 J,invitations,Planning,project_id,uuid,FK,,references wedding_projects,CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12
 J,invitations,Planning,invitation_type,string,,"save_the_date, invitation, reminder, update",one of the listed options,CD (a); PM (a); RG (a); SA,CLIENT,At creation,—,AM-12

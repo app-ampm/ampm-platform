@@ -13,7 +13,7 @@ import { z } from "zod";
 import { ZodBody, ZodParams } from "../../common/zod.js";
 import { CurrentPrincipal, RequirePermission, SelfAudited } from "../../policy/decorators.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
-import { WeddingsFeatureGuard } from "../projects/weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { FunctionTypesService } from "./function-types.service.js";
 
 const idParam = z.object({ id: uuid });

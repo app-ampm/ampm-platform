@@ -24,7 +24,7 @@ import {
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingFamilyService } from "./wedding-family.service.js";
 import { WeddingTeamService } from "./wedding-team.service.js";
-import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 
 const projectParam = z.object({ projectId: uuid });
 const personParam = z.object({ projectId: uuid, userId: uuid });

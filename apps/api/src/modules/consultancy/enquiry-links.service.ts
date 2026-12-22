@@ -5,6 +5,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import type { WeddingLink } from "../../db/wedding-link.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { STAFF_VISIBLE_ENQUIRY } from "./enquiries.repository.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
 
 /** What linking an account's enquiries to a wedding moved. */
 export interface LinkedEnquiries {
@@ -22,7 +23,10 @@ const day = (date: Date): string => date.toISOString().slice(0, 10);
  */
 @Injectable()
 export class EnquiryLinks {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly approvals: ProposalApprovals,
+  ) {}
 
   /** The account's enquiries that belong to no wedding, newest first. */
   async unlinked(accountId: string): Promise<WeddingAccountSetup["enquiries"]> {
@@ -46,7 +50,7 @@ export class EnquiryLinks {
 
   /**
    * Links the account's unlinked enquiries to a wedding, only those in `ids` when given, with every
-   * booking step on them. Answers the ids it linked: one missing was another account's, a draft, or
+   * booking step on them, and asks its family about the proposals already shared on them. Answers the ids it linked: one missing was another account's, a draft, or
    * already on a wedding.
    */
   async link(
@@ -70,6 +74,7 @@ export class EnquiryLinks {
       where: { enquiryId: { in: enquiryIds }, deletedAt: null },
       data,
     });
+    await this.approvals.enquiriesJoined(enquiryIds, projectId, actorId, tx);
     return { enquiryIds, bookingMilestones: count };
   }
 }

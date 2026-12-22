@@ -65,13 +65,22 @@ export class EnquiryNotices {
     await this.send(async () => [assigneeId], "enquiry.assigned", enquiry(enquiryId));
   }
 
-  /** The client accepted, declined or asked to revise a proposal: its owner, or the team, is told. */
+  /**
+   * The client accepted, declined or asked to revise a proposal: its owner, or the team, is told, and so is
+   * whoever `askedBy` names, the person who asked a wedding's family (D-317). Whoever wrote the answer down
+   * for the client (`writtenBy`) knows it already.
+   */
   async decided(
     enquiryId: string,
     ownerId: string | null,
     decision: HotelProposalDecision,
+    { askedBy, writtenBy }: { askedBy?: string; writtenBy?: string | null } = {},
   ): Promise<void> {
-    const who = ownerId ? async () => [ownerId] : () => this.recipients.ids(HOTEL_TEAM_ALERT_ROLES);
+    const who = async () => {
+      const team = ownerId ? [ownerId] : await this.recipients.ids(HOTEL_TEAM_ALERT_ROLES);
+      const all = new Set([...team, ...(askedBy === undefined ? [] : [askedBy])]);
+      return [...all].filter((id) => id !== writtenBy);
+    };
     await this.send(who, `enquiry.proposal_${decision}`, enquiry(enquiryId));
   }
 

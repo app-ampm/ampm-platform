@@ -1,0 +1,125 @@
+import { Injectable } from "@nestjs/common";
+import {
+  errors,
+  type ApprovalDecisionRequest,
+  type ApprovalListQuery,
+  type ClientApproval,
+  type ClientApprovalList,
+} from "@ampm/core";
+import { canTransition } from "@ampm/policy";
+
+import type { Prisma } from "../../generated/prisma/client.js";
+import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
+import { entitlementGate } from "../../policy/entitlement-gate.js";
+import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { approvesFor } from "../../policy/wedding-approvers.js";
+import { familyWeddingsWhere, weddingAccess } from "../../policy/wedding-state.js";
+import { ApprovalAnswers } from "./approval-answers.service.js";
+import { ApprovalRegistry } from "./approval-registry.js";
+import { ApprovalsRepository, type ApprovalRow } from "./approvals.repository.js";
+import { toClientApproval } from "./approvals.view.js";
+
+/** Whether this reader may answer it now. */
+function canDecide(principal: Principal, row: ApprovalRow, userId: string): boolean {
+  return (
+    row.status === "submitted" &&
+    approvesFor(principal, row.projectId) &&
+    weddingAccess(row.project, new Date()) === "active" &&
+    row.decisions.every(({ approver }) => approver.id !== userId)
+  );
+}
+
+/**
+ * A family's own approvals (CP-35, AC-09.4): everyone on the wedding reads them, and those AMPM lets approve
+ * for it answer, each for themselves. Another wedding's is the 404 of one that is not there. A demo prospect
+ * has none to read (permission-matrix §6).
+ */
+@Injectable()
+export class ClientApprovalsService {
+  constructor(
+    private readonly approvals: ApprovalsRepository,
+    private readonly answers: ApprovalAnswers,
+    private readonly registry: ApprovalRegistry,
+    private readonly gate: ClientWeddingGate,
+  ) {}
+
+  async list(principal: Principal, query: ApprovalListQuery): Promise<ClientApprovalList> {
+    const { userId, scope } = this.family(principal);
+    const { rows, nextCursor } = await this.approvals.list(scope, query);
+    const titles = await this.registry.titles(rows);
+    const items = rows.map((row) =>
+      toClientApproval(row, titles.get(row.recordId) ?? "", canDecide(principal, row, userId)),
+    );
+    return { items, nextCursor };
+  }
+
+  async get(principal: Principal, id: string): Promise<ClientApproval> {
+    const { userId } = this.family(principal);
+    const row = await this.own(principal, id);
+    const titles = await this.registry.titles([row]);
+    const title = titles.get(row.recordId) ?? "";
+    return toClientApproval(row, title, canDecide(principal, row, userId));
+  }
+
+  async decide(
+    principal: Principal,
+    id: string,
+    request: ApprovalDecisionRequest,
+  ): Promise<ClientApproval> {
+    await this.answer(principal, await this.own(principal, id), request);
+    return this.get(principal, id);
+  }
+
+  /**
+   * One of the family answers an approval they reached through its record (a hotel proposal's own page). The
+   * record's service has shown it is theirs; whether they may decide for the wedding is asked here.
+   */
+  async answerFor(
+    principal: Principal,
+    approvalId: string,
+    request: ApprovalDecisionRequest,
+  ): Promise<void> {
+    const row = await this.approvals.find(approvalId, {});
+    if (!row) throw errors.notFound();
+    await this.answer(principal, row, request);
+  }
+
+  private async answer(
+    principal: Principal,
+    row: ApprovalRow,
+    { decision, comment }: ApprovalDecisionRequest,
+  ): Promise<void> {
+    if (principal.type !== "client" || !approvesFor(principal, row.projectId)) {
+      throw errors.forbidden("Only the people who approve for this wedding can answer this");
+    }
+    await this.gate.assertWritable(principal, "wedding_workspace", row.projectId);
+    const { projectId } = row;
+    const policy = toPolicyPrincipal(principal);
+    if (
+      row.status === "submitted" &&
+      !canTransition(policy, "approval", "submitted", decision, { projectId })
+    ) {
+      throw errors.forbidden();
+    }
+    await this.answers.give(row, {
+      approverUserId: principal.userId,
+      decision,
+      comment,
+      recordedOnBehalfBy: null,
+      evidenceDocumentId: null,
+    });
+  }
+
+  private async own(principal: Principal, id: string): Promise<ApprovalRow> {
+    const row = await this.approvals.find(id, this.family(principal).scope);
+    if (!row) throw errors.notFound();
+    return row;
+  }
+
+  /** The caller, and the approvals of the weddings they still read. */
+  private family(principal: Principal): { userId: string; scope: Prisma.ApprovalWhereInput } {
+    if (principal.type !== "client") throw errors.notFound();
+    const { userId } = entitlementGate(principal, "wedding_workspace", false);
+    return { userId, scope: { project: familyWeddingsWhere(userId, new Date()) } };
+  }
+}

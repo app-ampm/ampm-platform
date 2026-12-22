@@ -264,15 +264,17 @@ flowchart TB
     crm["CRM, subscriptions, agreements, payments (B)"]
     hotels["Hotel intelligence (C)"]
     consult["Hotel consultancy (D)"]
+    approvals["Approvals (I)"]
     projects["Wedding projects and membership (E)"]
     functions["Functions and run-of-show (F)"]
     budget["Budget and finance (G)"]
     vendors["Vendors, artists, production (H)"]
-    creative["Creative, approvals, client requests (I)"]
+    creative["Creative, client requests (I)"]
     guests["Invitations, guests, RSVP (J)"]
     logistics["Rooms, travel, transport (K)"]
     menus["Menus (L)"]
-    ops["Tasks, staffing, incidents (M)"]
+    tasks["Tasks (M)"]
+    ops["Staffing, incidents (M)"]
     closure["Checklists, closure, feedback (O)"]
     cms["Public content (P)"]
 
@@ -280,10 +282,15 @@ flowchart TB
     hotels --> kernel
     consult --> hotels
     consult --> crm
+    approvals --> kernel
+    consult --> approvals
     projects --> crm
     projects --> consult
     functions --> projects
+    tasks --> projects
     budget --> projects
+    budget --> approvals
+    budget --> tasks
     vendors --> budget
     vendors --> functions
     creative --> vendors
@@ -305,6 +312,7 @@ Rules the code review enforces:
 
 - A module exposes a service interface and domain events; other modules never query its tables directly.
 - Cross-module reactions (for example attendance changes recalculating menu headcounts) go through domain events handled by the worker, not through direct calls upward.
+- Approvals and tasks stand below everything that has something to approve or to do (D-260, D-317), and import none of it. A module above registers its kind of record with the approvals module, asks inside its own transaction, and is told of the answer in the transaction that settles it.
 - The shared kernel has no knowledge of weddings; it provides identity, policy, audit, notifications, files and configuration to everyone.
 - Each module owns its Prisma models and migrations, under one schema.
 
@@ -412,11 +420,13 @@ sequenceDiagram
     K->>C: Notification by preferred channel
     C->>A: Decision approved (with can_approve)
     A->>A: approval_decisions row, count against required_decisions
-    A->>A: Approval approved, proposal accepted, budget line approved_amount locked, audit
+    A->>A: Approval approved, proposal accepted, budget line approved_amount locked, audit (one transaction)
     A->>K: Event approval.decided
     K->>V: Notification to requester
     Note over A: Creating version 3 later marks the approval superseded and requires a new one
 ```
+
+Hotel proposals on a wedding are the first to run it (2a, D-317). The vendor proposal joins in module 4 by registering its own kind of record; nothing in the approvals module changes.
 
 ### 7.4 Signed document download
 
@@ -477,6 +487,7 @@ All jobs are idempotent (safe to run twice) and record their outcome. Source ref
 | Import apply (guest and vendor imports; a staff hotel import applies inside its own request, D-181)                                                                                                                                                                                                                                                                                                                                                                                   | Import job status applied                                       | import job id            | Manual                                       |
 | Expired import previews: clear a staff hotel import preview's stored rows once it is past 24 hours (D-181)                                                                                                                                                                                                                                                                                                                                                                            | Daily                                                           | job name and date        | Next day                                     |
 | Abandoned hotel form codes (`hotel_form.challenges.retire_expired`, D-189): retire every code challenge whose code expired unused, clearing its claim (the claimant's name, designation and mobile); a challenge whose five tries ran out is retired at once by the verify                                                                                                                                                                                                            | Hourly at :17, worker only                                      | job name and UTC hour    | Next hour                                    |
+| Approval reminders (`approvals.reminders`, D-317): remind each of a wedding's family who may answer and has not, a set number of days before the day asked for (`approvals.policy`); one reminder per approval, none while the wedding is on hold                                                                                                                                                                                                                                     | Daily at 03:30 UTC, worker only                                 | approval id (`reminded_at`)| Next day                                     |
 | Export build                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | User request                                                    | export request id        | Manual                                       |
 | Retention (identity documents, guest data, leads, demo reset)                                                                                                                                                                                                                                                                                                                                                                                                                         | Daily                                                           | entity id and date       | Next day, alert on failure                   |
 | Backup verification                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Weekly                                                          | date                     | Alert                                        |

@@ -14,6 +14,7 @@ import {
   type HotelFormPolicy,
   type LeadQuestionnaireTemplate,
   type LegalVersions,
+  type ApprovalsPolicy,
   type ChatConsolePolicy,
   type HotelFormUploadLimits,
   type DemoCatalogueLimits,
@@ -70,6 +71,7 @@ export class ConfigService {
   get(key: "legal.versions"): Promise<LegalVersions>;
   get(key: "crm.lead_questionnaire"): Promise<LeadQuestionnaireTemplate>;
   get(key: "finance.reconciliation"): Promise<ReconciliationPolicy>;
+  get(key: "approvals.policy"): Promise<ApprovalsPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

@@ -246,7 +246,7 @@ describe("§1 layer 2: a principal's permissions are the union of its roles", ()
   });
 
   it("§1 line 51, §5.9 line 257: subjects granted by different roles combine too, at the narrower scope", () => {
-    const key = "creative.approvals_submit_for_decision.create";
+    const key = "creative.approvals.create";
     const target = { projectId: "p-1", subjects: ["hotel_proposal", "design"] } as const;
     expect(decide(staff(["HT", "CD"]), key, target)).toMatchObject({
       allowed: true,

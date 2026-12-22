@@ -2630,9 +2630,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all",
+    "id": "creative.approvals.create:all",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [],
@@ -2644,9 +2644,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all#subject:budget_line+contract+invoice",
+    "id": "creative.approvals.create:all#subject:budget_line+contract+invoice",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [
@@ -2667,9 +2667,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all#subject:hotel_proposal",
+    "id": "creative.approvals.create:all#subject:hotel_proposal",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [
@@ -2688,9 +2688,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:all#subject:vendor_proposal",
+    "id": "creative.approvals.create:all#subject:vendor_proposal",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "all",
     "conditions": [
@@ -2709,9 +2709,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:assigned",
+    "id": "creative.approvals.create:assigned",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "assigned",
     "conditions": [],
@@ -2723,9 +2723,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.create:assigned#subject:design+invitation",
+    "id": "creative.approvals.create:assigned#subject:design+invitation",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "create",
     "scope": "assigned",
     "conditions": [
@@ -2745,9 +2745,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.read:all",
+    "id": "creative.approvals.read:all",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "read",
     "scope": "all",
     "conditions": [],
@@ -2759,9 +2759,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.read:assigned",
+    "id": "creative.approvals.read:assigned",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "read",
     "scope": "assigned",
     "conditions": [],
@@ -2773,9 +2773,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.update:all",
+    "id": "creative.approvals.update:all",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "update",
     "scope": "all",
     "conditions": [],
@@ -2787,9 +2787,9 @@
     ]
   },
   {
-    "id": "creative.approvals_submit_for_decision.update:assigned",
+    "id": "creative.approvals.update:assigned",
     "module": "creative",
-    "resource": "approvals_submit_for_decision",
+    "resource": "approvals",
     "action": "update",
     "scope": "assigned",
     "conditions": [],

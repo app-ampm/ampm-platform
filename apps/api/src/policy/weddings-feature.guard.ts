@@ -1,7 +1,7 @@
 import { type CanActivate, Injectable } from "@nestjs/common";
 import { errors, WEDDINGS_FEATURE } from "@ampm/core";
 
-import { ConfigService } from "../admin/config/config.service.js";
+import { ConfigService } from "../modules/admin/config/config.service.js";
 
 /**
  * The wedding workspace's off switch (D-304): the `weddings` name in `feature.flags`, absent until AMPM

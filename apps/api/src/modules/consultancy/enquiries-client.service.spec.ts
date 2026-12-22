@@ -15,6 +15,7 @@ import { EnquiriesClientService } from "./enquiries-client.service.js";
 import { NO_ANSWER, type EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import type { EnquiryNotices } from "./enquiry-notices.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 
@@ -142,6 +143,7 @@ function build(overrides: Partial<Record<string, unknown>> = {}) {
       events as unknown as EnquiryEventsRepository,
       prisma as unknown as PrismaService,
       audit as unknown as AuditService,
+      { enquiryClosed: vi.fn(async () => undefined) } as unknown as ProposalApprovals,
     ),
     insights as unknown as EnquiryInsightsRepository,
     new ClientWeddingGate(weddings),

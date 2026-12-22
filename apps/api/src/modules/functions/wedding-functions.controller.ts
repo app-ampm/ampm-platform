@@ -24,7 +24,7 @@ import {
   SelfAudited,
 } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
-import { WeddingsFeatureGuard } from "../projects/weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { FunctionStatusService } from "./function-status.service.js";
 import { WeddingFunctionsService } from "./wedding-functions.service.js";
 

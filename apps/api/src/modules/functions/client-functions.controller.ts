@@ -7,7 +7,7 @@ import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
 import { ZodParams } from "../../common/zod.js";
 import { CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
-import { WeddingsFeatureGuard } from "../projects/weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ClientFunctionsService } from "./client-functions.service.js";
 
 const projectParam = z.object({ projectId: uuid });

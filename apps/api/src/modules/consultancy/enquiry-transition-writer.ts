@@ -10,13 +10,18 @@ import {
   type EnquiryStatusPatch,
 } from "./enquiries.repository.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
-import { clientStatusSummary, isClientVisibleStatus } from "./enquiry-status.js";
+import {
+  clientStatusSummary,
+  isClientVisibleStatus,
+  TERMINAL_ENQUIRY_STATUS,
+} from "./enquiry-status.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
 
 /**
  * How an enquiry's status change is written, shared by the team's own moves (EnquiriesService) and the
  * moves a shared proposal causes (EnquiryShareAdvance). In one transaction: the status, an append-only
  * `status_change` event (internal-only when the new status is not one the client sees) and the audit
- * row, before and after. A move with no words of the team's own says what it was (D-250). The client notice (AC-05.3) is a separate call, so a caller that steps through
+ * row, before and after; closing it also ends what a wedding's family was asked about it. A move with no words of the team's own says what it was (D-250). The client notice (AC-05.3) is a separate call, so a caller that steps through
  * several statuses still sends the client one.
  */
 @Injectable()
@@ -27,6 +32,7 @@ export class EnquiryTransitionWriter {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationService,
+    private readonly approvals: ProposalApprovals,
   ) {}
 
   async write(
@@ -38,6 +44,9 @@ export class EnquiryTransitionWriter {
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await this.enquiries.updateStatus(current.id, patch, actorId, tx);
+      if (to === TERMINAL_ENQUIRY_STATUS) {
+        await this.approvals.enquiryClosed(current.id, actorId, tx);
+      }
       await this.events.create(
         {
           enquiryId: current.id,

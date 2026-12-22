@@ -120,6 +120,30 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "Open your wedding",
     path: "/portal/wedding?wedding={id}",
   },
+  "approval.requested": {
+    subject: "AMPM needs your answer",
+    line: "AMPM has shared something for your wedding that needs an answer from your family. You can read it, say yes, or ask for changes.",
+    action: "Read it and answer",
+    path: "/portal/proposals/{id}",
+  },
+  "approval.reminder": {
+    subject: "AMPM is waiting for your answer",
+    line: "Something for your wedding still needs an answer from your family, and the day AMPM asked for it by is near.",
+    action: "Read it and answer",
+    path: "/portal/proposals/{id}",
+  },
+  "approval.recorded": {
+    subject: "AMPM wrote down your answer",
+    line: "AMPM has written down the answer you gave them about your wedding. If it isn’t what you said, tell AMPM.",
+    action: "See your answer",
+    path: "/portal/proposals/{id}",
+  },
+  "approval.settled": {
+    subject: "Your family has answered",
+    line: "Someone in your family has given AMPM the answer it was waiting for. You don’t need to do anything.",
+    action: "See the answer",
+    path: "/portal/proposals/{id}",
+  },
   "agreement.sent": {
     subject: "AMPM sent you an agreement",
     line: "An agreement from AMPM is waiting for your acceptance.",

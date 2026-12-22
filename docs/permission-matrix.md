@@ -435,7 +435,7 @@ Status lists are the enumerations on each table in data-model.md. This section a
 |---|---|---|
 | draft | submitted | The requester per §5.9 |
 | submitted | approved, revision_requested or rejected | Either CR; PM (a) or SA on the client's behalf with a note or record (P-9 confirmed). Approved needs `required_decisions` approvals, one by default; one rejection or revision request moves it immediately |
-| any | superseded | System, when a new version of the record is created |
+| any | superseded | System, when a new version of the record is created or the record is closed (D-317) |
 
 ### Vendor assignment
 | From | To | Who |

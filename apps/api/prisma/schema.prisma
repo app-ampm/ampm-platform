@@ -399,6 +399,9 @@ model User {
   conversationsAssigned Conversation[]           @relation("ConversationAssignee")
   messagesSent          Message[]
   commentsAuthored      Comment[]
+  approvalsRequested    Approval[]
+  approvalAnswers       ApprovalDecision[]       @relation("ApprovalApprover")
+  approvalsRecorded     ApprovalDecision[]       @relation("ApprovalRecorder")
   weddingsLed           WeddingProject[]
 
   @@index([userType, status])
@@ -661,6 +664,7 @@ model WeddingProject {
   hotels            ProjectHotel[]
   externalVenues    ExternalVenue[]
   functions         WeddingFunction[]
+  approvals         Approval[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -3037,8 +3041,9 @@ model HotelProposal {
   sharedAt             DateTime?           @map("shared_at") @db.Timestamptz(6)
   decidedAt            DateTime?           @map("decided_at") @db.Timestamptz(6)
   decidedByUserId      String?             @map("decided_by_user_id") @db.Uuid
-  /// Gains its FK when approvals (module I) land; a plain column meanwhile (brief §2.3).
-  approvalId           String?             @map("approval_id") @db.Uuid
+  /// The family's approval of this version, for a proposal on a wedding (D-317); null for any other, which its
+  /// client answers directly. One approval is for one version, and never for another.
+  approvalId           String?             @unique @map("approval_id") @db.Uuid
   /// Self-reference to the version this one supersedes; a plain column (set within the revision txn).
   supersedesProposalId String?             @map("supersedes_proposal_id") @db.Uuid
 
@@ -3048,8 +3053,9 @@ model HotelProposal {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  enquiry HotelEnquiry        @relation(fields: [enquiryId], references: [id])
-  lines   HotelProposalLine[]
+  enquiry  HotelEnquiry        @relation(fields: [enquiryId], references: [id])
+  lines    HotelProposalLine[]
+  approval Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
 
   @@unique([enquiryId, versionNumber])
   @@index([enquiryId, status])
@@ -3298,7 +3304,8 @@ model Document {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  accessLinks DocumentAccessLink[]
+  accessLinks     DocumentAccessLink[]
+  approvalAnswers ApprovalDecision[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -3460,4 +3467,116 @@ model Comment {
   @@index([entityType, entityId, id])
   @@index([deletedAt])
   @@map("comments")
+}
+
+/// What a wedding's family may be asked to decide on (data-model.md §11). Keep in step with core
+/// `approvalRecordType`.
+enum ApprovalRecordType {
+  vendor_proposal
+  hotel_proposal
+  design_version
+  menu_version
+  invitation_version
+  budget_line
+  contract
+  client_request
+
+  @@map("approval_record_type")
+}
+
+/// Where an approval stands (permission-matrix §7, "Approval"). Keep in step with core `approvalStatus` and
+/// policy `statuses.ts`.
+enum ApprovalStatus {
+  draft
+  submitted
+  revision_requested
+  approved
+  rejected
+  superseded
+
+  @@map("approval_status")
+}
+
+/// What one of the family answers. Keep in step with core `approvalDecision`.
+enum ApprovalAnswer {
+  approved
+  revision_requested
+  rejected
+
+  @@map("approval_answer")
+}
+
+/// AMPM asking a wedding's family to decide on one exact version of a record (data-model.md §11, D-317). The
+/// record is polymorphic: the module that owns it registers how it is named and what an answer does to it, and
+/// this module never reads it. `answer_by` is the day the family was asked to answer by, by India's calendar;
+/// nothing closes when it passes. `reminded_at` marks the one reminder, and moving the day clears it.
+model Approval {
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  projectId              String             @map("project_id") @db.Uuid
+  recordType             ApprovalRecordType @map("record_type")
+  recordId               String             @map("record_id") @db.Uuid
+  versionNumber          Int                @map("version_number")
+  requestedByUserId      String             @map("requested_by_user_id") @db.Uuid
+  requestedAt            DateTime           @map("requested_at") @db.Timestamptz(6)
+  answerBy               DateTime           @map("answer_by") @db.Date
+  remindedAt             DateTime?          @map("reminded_at") @db.Timestamptz(6)
+  requiredDecisions      Int                @default(1) @map("required_decisions")
+  status                 ApprovalStatus     @default(draft)
+  decidedAt              DateTime?          @map("decided_at") @db.Timestamptz(6)
+  supersededByApprovalId String?            @map("superseded_by_approval_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project       WeddingProject     @relation(fields: [projectId], references: [id])
+  requestedBy   User               @relation(fields: [requestedByUserId], references: [id])
+  supersededBy  Approval?          @relation("ApprovalReplacement", fields: [supersededByApprovalId], references: [id], onDelete: Restrict)
+  supersedes    Approval[]         @relation("ApprovalReplacement")
+  decisions     ApprovalDecision[]
+  hotelProposal HotelProposal?
+
+  // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
+  // question at a time about a record, at least one answer needed, and an answered one has its date.
+  @@index([projectId, status])
+  @@index([status, answerBy])
+  @@index([recordType, recordId])
+  @@index([requestedByUserId])
+  @@index([supersededByApprovalId])
+  @@index([deletedAt])
+  @@map("approvals")
+}
+
+/// One person's answer to an approval (data-model.md §11). When AMPM wrote it down for them, after a call or a
+/// message, `recorded_on_behalf_by` names who did, with the note (`comment`) or the document that shows it: a
+/// CHECK, D-317. The document is INTERNAL; that AMPM recorded it is not.
+model ApprovalDecision {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  approvalId         String         @map("approval_id") @db.Uuid
+  approverUserId     String         @map("approver_user_id") @db.Uuid
+  decision           ApprovalAnswer
+  comment            String?        @db.VarChar(10000)
+  decidedAt          DateTime       @map("decided_at") @db.Timestamptz(6)
+  recordedOnBehalfBy String?        @map("recorded_on_behalf_by") @db.Uuid
+  evidenceDocumentId String?        @map("evidence_document_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  approval   Approval  @relation(fields: [approvalId], references: [id])
+  approver   User      @relation("ApprovalApprover", fields: [approverUserId], references: [id])
+  recordedBy User?     @relation("ApprovalRecorder", fields: [recordedOnBehalfBy], references: [id], onDelete: Restrict)
+  evidence   Document? @relation(fields: [evidenceDocumentId], references: [id], onDelete: Restrict)
+
+  @@unique([approvalId, approverUserId])
+  @@index([approverUserId])
+  @@index([recordedOnBehalfBy])
+  @@index([evidenceDocumentId])
+  @@index([deletedAt])
+  @@map("approval_decisions")
 }

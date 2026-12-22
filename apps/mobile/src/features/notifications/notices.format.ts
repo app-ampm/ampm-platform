@@ -22,6 +22,10 @@ export interface NoticeCopy {
 
 type NoticeTemplate = (entityId: string | null) => NoticeCopy;
 
+/** What a family was asked about: a hotel's proposal, the first kind of thing they approve (D-317). */
+const askedHref = (id: string | null): Href =>
+  id ? `/portal/proposals/${id}` : "/portal/requests";
+
 /** The family's own page of the wedding a notice is about (CP-21). */
 const weddingHref = (id: string | null): Href =>
   id ? `/portal/wedding?wedding=${id}` : "/portal/wedding";
@@ -143,6 +147,26 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Everything is where you left it.",
     href: weddingHref(entityId),
   }),
+  "approval.requested": (entityId) => ({
+    title: "AMPM needs your answer",
+    body: "Open it to read it and decide.",
+    href: askedHref(entityId),
+  }),
+  "approval.reminder": (entityId) => ({
+    title: "AMPM is waiting for your answer",
+    body: "The day they asked for it by is near.",
+    href: askedHref(entityId),
+  }),
+  "approval.recorded": (entityId) => ({
+    title: "AMPM wrote down your answer",
+    body: "Open it to check it is what you said.",
+    href: askedHref(entityId),
+  }),
+  "approval.settled": (entityId) => ({
+    title: "Your family has answered",
+    body: "Open it to see what was decided.",
+    href: askedHref(entityId),
+  }),
   "subscription.resumed": () => ({
     title: "Your plan is active again",
     body: "Hotel discovery is open.",
@@ -201,6 +225,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   hotel: "hotel",
   payment: "rupee",
   wedding: "heart",
+  approval: "check-circle",
 };
 
 /** The icon on a notice's tile; a bell for one the app has no picture for. */

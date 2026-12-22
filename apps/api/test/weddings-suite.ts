@@ -4,7 +4,7 @@ import request from "supertest";
 import { PrismaService } from "../src/db/prisma.service.js";
 import type { HotelEnquiryStatus, Prisma } from "../src/generated/prisma/client.js";
 import { startApi } from "./start-api.js";
-import { removeTestWeddings } from "./wedding-fixtures.js";
+import { removeTestApprovals, removeTestWeddings } from "./wedding-fixtures.js";
 
 const FLAGS = "/admin/configurations/feature.flags";
 export const WEDDINGS = "/projects-admin/weddings";
@@ -96,7 +96,13 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     const ofTheirs = { where: { enquiry: { accountId } } };
     await prisma.bookingMilestone.deleteMany(ofTheirs);
     await prisma.siteVisit.deleteMany(ofTheirs);
+    // A line goes with its proposal, and a proposal before the approval it names.
+    await prisma.hotelProposalLine.deleteMany({
+      where: { proposal: { enquiry: { accountId } } },
+    });
+    await prisma.hotelProposal.updateMany({ ...ofTheirs, data: { supersedesProposalId: null } });
     await prisma.hotelProposal.deleteMany(ofTheirs);
+    await removeTestApprovals(prisma, tag);
     await prisma.hotelEnquiryEvent.deleteMany(ofTheirs);
     await prisma.hotelEnquiry.deleteMany({ where: { accountId } });
     // An agreement and its wedding point at each other: the wedding lets go first.

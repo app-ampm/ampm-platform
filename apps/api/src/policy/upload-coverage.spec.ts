@@ -34,12 +34,14 @@ const IMPORTS_READER = /import\s*\{[^}]*\breadBoundedBody\b[^}]*\}\s*from/;
 const ROUTE_ARGS_METADATA = "__routeArguments__";
 const REQUEST_PARAMTYPE = "0";
 
-/** Every source file of the API but the tests and the generated client, as text. */
-const sources = import.meta.glob<string>(["../**/*.ts", "!../**/*.spec.ts", "!../generated/**"], {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+/**
+ * Every source file of the API but the tests and the generated client, as text. `import.meta.glob(` is
+ * written with its type beside the name, so Vitest never keeps an old list (testing/controller-routes.ts).
+ */
+const sources: Record<string, string> = import.meta.glob(
+  ["../**/*.ts", "!../**/*.spec.ts", "!../generated/**"],
+  { query: "?raw", import: "default", eager: true },
+);
 
 /** The upload routes as they stand: the detector below must find at least these. */
 const KNOWN_UPLOADS = [
@@ -53,6 +55,7 @@ const KNOWN_UPLOADS = [
   "HotelImportController.importVenues",
   "HotelImportController.importRates",
   "HotelFormController.sendFileContent",
+  "ApprovalsController.addEvidence",
 ];
 
 const nameOf = (route: ControllerRoute) => `${route.cls.name}.${route.handler}`;

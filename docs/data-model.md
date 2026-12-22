@@ -1762,6 +1762,8 @@ erDiagram
         int version_number "the exact version locked (SPEC section 12)"
         uuid requested_by_user_id FK
         datetime requested_at
+        date answer_by "the last day the family is asked to answer by; nothing closes when it passes (D-317)"
+        datetime reminded_at "nullable; cleared when answer_by moves"
         int required_decisions "default 1 (AM-7, A-5)"
         string status "enum draft / submitted / revision_requested / approved / rejected / superseded"
         datetime decided_at
@@ -1775,7 +1777,7 @@ erDiagram
         text comment
         datetime decided_at
         uuid recorded_on_behalf_by FK "staff user when the decision was given offline"
-        uuid evidence_document_id FK "required when recorded on behalf"
+        uuid evidence_document_id FK "nullable; an answer recorded on behalf has a comment or this (Q5, D-317)"
     }
 ```
 
@@ -1783,7 +1785,8 @@ Notes:
 
 - **Approvals lock versions.** An approval references `record_type`, `record_id` and `version_number`. Creating a new version of the record marks the earlier approval `superseded` and requires a new one. Revisions never overwrite an approved version (SPEC §12).
 - **Multiple approvers** (AM-7): `required_decisions` on the approval and one `approval_decisions` row per approver. The approval becomes `approved` when the count of `approved` decisions reaches `required_decisions`; a single `rejected` or `revision_requested` decision moves it to that status.
-- **Offline decisions.** When the family approves on a call, staff record the decision with `recorded_on_behalf_by` and attach evidence; the audit log shows it was not the client's own click.
+- **Offline decisions.** When the family approves on a call, staff record the decision for the person who gave it, with `recorded_on_behalf_by` and a note of how it came or the message itself (Q5: a note or a document); the audit log names both people and shows it was not the client's own click. The family reads that AMPM wrote it down, never who, and never the file.
+- **Built as (2a, D-317).** Hotel proposals are the first `record_type`: sharing one whose enquiry is on a wedding opens its approval in the same transaction, and `hotel_proposals.approval_id` names it. A proposal on no wedding needs none, and is answered as before. The count per type, the days to answer and the days before a reminder are the configuration `approvals.policy`. The partial unique index `approvals_one_waiting_per_record` holds one waiting approval per record, `(approval_id, approver_user_id)` one answer per person, and CHECKs hold a settled approval to its date. Answers are counted while the approval's row is locked, so two given at once are counted in turn. An approval also ends as `superseded`, with no successor, when the enquiry it is about closes or is withdrawn.
 - **Client requests** replace both the messaging feature in the client-portal flowchart and the change-request record in the spec (A-20, A-21). A material request (A-25) raises flags on budgets, contracts, tasks and run-of-show items as SPEC §8 requires.
 
 ---

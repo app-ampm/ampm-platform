@@ -104,6 +104,12 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "wedding",
     "beside",
   ),
+  "approval.sent": say(
+    "A family was asked for their answer",
+    "You’ll hear as soon as they give it.",
+    "enquiry",
+    "none",
+  ),
   "crm.enquiry_received": say(
     "New website enquiry",
     "Open the lead to follow it up.",

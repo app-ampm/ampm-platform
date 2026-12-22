@@ -169,6 +169,30 @@ export const MESSAGE_RULES: readonly RuleWords[] = [
     note: "Steps added, or done, close together",
     show: neverAtZero(duration),
   },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "answerWithinDays",
+    name: "A family has this long to decide",
+    note: "When nobody chose a day. Nothing closes after it",
+    show: days,
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "remindDaysBefore",
+    name: "We remind a family to decide",
+    note: "Only those who have not answered",
+    show: neverAtZero(daysBefore),
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
+    path: "hotelProposalDecisions",
+    name: "Who must say yes to a hotel proposal",
+    note: "Of the two who sign in for a wedding’s family",
+    show: count("person", "people"),
+  },
 ];
 
 export const SERVER_RULES: readonly RuleWords[] = [

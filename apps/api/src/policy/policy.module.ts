@@ -17,6 +17,7 @@ import { PrincipalService } from "./principal.service.js";
 import { SessionReaperService } from "./session-reaper.service.js";
 import { PrismaSessionRepository, SessionRepository } from "./session.repository.js";
 import { SessionService } from "./session.service.js";
+import { WeddingApprovers } from "./wedding-approvers.js";
 
 /**
  * The eight-step pipeline as guards and services (architecture §6); the guards run on every route.
@@ -31,6 +32,7 @@ import { SessionService } from "./session.service.js";
     { provide: PrincipalRepository, useClass: PrismaPrincipalRepository },
     PrincipalService,
     ClientWeddingGate,
+    WeddingApprovers,
     { provide: SessionRepository, useClass: PrismaSessionRepository },
     SessionService,
     SessionReaperService,
@@ -50,6 +52,7 @@ import { SessionService } from "./session.service.js";
     PrincipalRepository,
     SessionService,
     ClientWeddingGate,
+    WeddingApprovers,
     RateLimitStore,
   ],
 })

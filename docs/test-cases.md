@@ -663,12 +663,12 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Expected.** 404 on the next request; audit event on the membership change.
 - **References.** Permission-matrix §9; architecture §6 sessions.
 
-#### AC-06.6 On-behalf decision requires evidence and is badged
+#### AC-06.6 On-behalf decision requires a note or a document and is badged
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Principal.** PM (a); CO.
-- **Steps.** Record a proposal approval on behalf without a document; then with an evidence document; read CP-27 as CO.
-- **Expected.** 400 naming `evidence_document_id`; then success with `recorded_on_behalf_by`; the client view shows the "Recorded on behalf" badge; the audit event names the staff user.
-- **References.** P-9; V-14 (Q5).
+- **Steps.** Record a proposal approval on behalf with neither a note nor a document; then with a document (and, on another, with a note alone); read CP-35 as CO.
+- **Expected.** 400 naming `comment`, saying to write how they told us or attach their message; then success with `recorded_on_behalf_by`; the client view shows that AMPM recorded it, without the staff name or the file; the audit event names the staff user and the person whose answer it is.
+- **References.** P-9; V-14 (Q5: a note or a document, D-317).
 
 #### AC-06.7 Subscription expiry does not touch the workspace
 - **Type and priority.** Job test, P1, Phase 2, automated.

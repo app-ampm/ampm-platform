@@ -8,7 +8,7 @@ import { ZodParams } from "../../common/zod.js";
 import { CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
-import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 
 const projectParam = z.object({ projectId: uuid });
 

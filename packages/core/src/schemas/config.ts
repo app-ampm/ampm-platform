@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { approvalsPolicy } from "./approvals.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
@@ -251,6 +252,8 @@ export const CONFIG_REGISTRY = {
   "finance.reconciliation": entry(reconciliationPolicy, reconciliationPolicy.parse({})),
   // D-265: how long before a visit or a booking step the client is reminded, and which steps make one notice.
   "consultancy.client_notices": entry(consultancyClientNotices, consultancyClientNotices.parse({})),
+  // D-317: how long a wedding's family has to answer, when it is reminded, and how many must say yes.
+  "approvals.policy": entry(approvalsPolicy, approvalsPolicy.parse({})),
 };
 
 /** A known configuration key. */

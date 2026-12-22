@@ -120,7 +120,7 @@ describe("readKeyFor", () => {
       "functions.functions.read",
     );
     expect(readKeyFor("approvals.decisions.create_on_behalf:assigned")).toBe(
-      "creative.approvals_submit_for_decision.read",
+      "creative.approvals.read",
     );
     expect(readKeyFor("documents.set_client_visibility_on.share")).toBe(
       "documents.documents_on_records_role.read",

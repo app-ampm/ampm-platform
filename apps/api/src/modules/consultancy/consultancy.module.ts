@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ServiceAgreementsModule } from "../crm/service-agreements/service-agreements.module.js";
+import { ApprovalsModule } from "../approvals/approvals.module.js";
 import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { HotelsModule } from "../hotels/hotels.module.js";
@@ -19,6 +20,10 @@ import { EnquiryAssignmentService } from "./enquiry-assignment.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiryInsightsRepository } from "./enquiry-insights.repository.js";
 import { EnquiryShareAdvance } from "./enquiry-share-advance.js";
+import { ProposalApprovalSubject } from "./proposal-approval-subject.js";
+import { ProposalApprovalsRepository } from "./proposal-approvals.repository.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
+import { ProposalDecisions } from "./proposal-decisions.service.js";
 import { ProposalHistory } from "./proposal-history.js";
 import { EnquiryLinks } from "./enquiry-links.service.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
@@ -64,11 +69,14 @@ import { EnquiryCounts } from "./enquiry-counts.js";
  * through Module N's DocumentsService (a downward D→N dependency). It reads Module C
  * through HotelsService, reaches Module B through ServiceAgreementsService (the AC-05.7 gate) and domain
  * events; account resolution reads the CRM `account_contacts` table directly (the recorded D-063 shortcut).
+ * A wedding's family approves its proposals through Module I's approvals, which this one registers with
+ * and asks (D-317).
  * Who may hold an enquiry comes from the policy kernel (PolicyModule's PrincipalService.staffHolding).
  * PrismaService, the EventBus, ConfigService and the policy/audit kernel are @Global.
  */
 @Module({
   imports: [
+    ApprovalsModule,
     CommentsModule,
     HotelsModule,
     NotificationModule,
@@ -112,6 +120,10 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     SiteVisitsClientService,
     SiteVisitsRepository,
     ProposalsService,
+    ProposalDecisions,
+    ProposalApprovals,
+    ProposalApprovalsRepository,
+    ProposalApprovalSubject,
     ProposalsClientService,
     ProposalCommentsService,
     ProposalDocumentService,

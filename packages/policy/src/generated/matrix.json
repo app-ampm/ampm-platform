@@ -6064,9 +6064,9 @@
     {
       "section": "5.9",
       "module": "creative",
-      "resource": "approvals_submit_for_decision",
+      "resource": "approvals",
       "label": "Approvals, submit for decision",
-      "provisional": true,
+      "provisional": false,
       "cells": {
         "SA": "CRU",
         "SM": "—",
@@ -11797,12 +11797,12 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "System, when a new version of the record is created",
+      "who": "System, when a new version of the record is created or the record is closed (D-317)",
       "roles": [],
       "client": false,
       "system": true,
       "actors": [],
-      "condition": "when a new version of the record is created"
+      "condition": "when a new version of the record is created or the record is closed (D-317)"
     },
     {
       "entity": "vendor_assignment",

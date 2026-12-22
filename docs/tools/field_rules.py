@@ -1079,19 +1079,21 @@ TABLES["client_requests"] = T(
 )
 TABLES["approvals"] = T(
     "Approvals", "Requester per permission-matrix §5.9; SYS supersedes", "CLIENT",
-    required=["project_id", "record_type", "record_id", "version_number", "requested_by_user_id", "required_decisions", "status"],
+    required=["project_id", "record_type", "record_id", "version_number", "requested_by_user_id", "answer_by", "required_decisions", "status"],
     assumptions="A-5 (Q5), AM-7, SPEC §12 version lock",
+    answer_by=F(editor="Requester; PM (a); SA", validation="today or later; for a hotel proposal, not after its valid_until", automation="Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes"),
+    reminded_at=F(editor=SYS, automation="Set by the reminder job; cleared when answer_by moves"),
     version_number=F(validation="integer; must equal the record's version at submission", automation="Locks that exact version"),
     required_decisions=F(validation="integer, 1 or more; default 1; configurable per record_type", automation="Approval completes when approved decisions reach it"),
     status=F(automation="approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified"),
     superseded_by_approval_id=F(editor=SYS),
 )
 TABLES["approval_decisions"] = T(
-    "Approvals", "CO, CA with can_approve; PM (a) and SA on behalf with evidence", "CLIENT",
+    "Approvals", "CO, CA with can_approve; PM (a) and SA on behalf with a note or a document", "CLIENT",
     required=["approval_id", "approver_user_id", "decision", "decided_at"], assumptions="P-9 (Q5)",
-    comment=F(required="When decision is revision_requested or rejected"),
+    comment=F(required="When decision is revision_requested or rejected; when recorded on behalf with no document"),
     recorded_on_behalf_by=F(editor="SYS (acting staff user)", automation="Audit shows the decision was recorded by staff"),
-    evidence_document_id=F(required="When recorded on behalf"),
+    evidence_document_id=F(required="When recorded on behalf with no comment (Q5: a note or a document)", validation="A document kept with this approval"),
 )
 
 # ---------------------------------------------------------------- Module J — invitations, guests, RSVP

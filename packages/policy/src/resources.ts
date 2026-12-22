@@ -83,6 +83,11 @@ export const RESOURCES: Record<string, Record<string, string>> = {
     "Hotel proposals, client amounts": "proposals",
     "Booking milestones": "booking_milestones",
   },
+  // Phase 2 slice 2a (D-317) curated the approvals' row: `creative.approvals.*`. Recording a family's answer
+  // for them keeps §10's own key, `approvals.decisions.create_on_behalf` (OUTSIDE_KEYS).
+  "5.9": {
+    "Approvals, submit for decision": "approvals",
+  },
   // §10 names this report's export key `reports.budget_internal.export`.
   "5.16": {
     "Internal cost and margin variance": "budget_internal",

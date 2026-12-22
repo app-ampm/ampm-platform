@@ -93,7 +93,7 @@ Tables: `approvals`, `approval_decisions`, `tasks`, `task_dependencies`, `client
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| **2a Approvals (API)** | Ask for a decision on one exact version. Approve, ask for changes, or reject. A new version cancels the old approval. How many approvals each type needs is a setting. Staff may record a decision given on a call. The wedding's hotel proposals are the first type to use it. | AC-06.6, 09.3, 09.4, 29.1 |
+| **2a Approvals (API)**, built 23 December | Ask for a decision on one exact version. Approve, ask for changes, or reject. A new version cancels the old approval. How many approvals each type needs is a setting. Staff may record a decision given on a call. The wedding's hotel proposals are the first type to use it. | AC-06.6, 09.3, 09.4, 29.1 |
 | **2b Approval screens** | The client's Approvals tab opens (CP-35, soonest answer first) with the shared approve panel and version timeline. TW-43 tracker with reminders. A wedding moves to pre-production once its key approvals are in. | CP-35, TW-43 |
 | **2c Tasks** | TW-70 board and list, TW-71 task. "Yours today" on the team home. Fix 8. The Tasks menu opens these instead of the field-notes trial. | Matrix §7, tasks |
 | **2d Client requests** | CP-36 and CP-37: ask a question, ask for a change, get help. Fix 9. | Flow 6 |
@@ -202,8 +202,10 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 1i | What the sample wedding is made of | Built: real rows marked as demo, written by the nightly restore, read through the family's own pages. After a deploy it appears with the first night's run. |
 | 1i | The boards show a function the family can print, share and add to a calendar | Left to 5d, where the programme is published. |
 | 1f | "RU theme, dress code" and "RU logistics notes" refused Creative and Hospitality the function itself | Built: the note narrows what they edit, not what they read. |
-| 2a | A decision recorded for the client: the test demands a document, AMPM said a note or a document (Q5) | Follow AMPM; change the test. |
-| 2a | The boards show "answer by" dates; there is no field | Add a due date to approvals, and remind before it. |
+| 2a | A decision recorded for the client: the test demands a document, AMPM said a note or a document (Q5) | Built: either will do, and the test now says so. |
+| 2a | The boards show "answer by" dates; there is no field | Built: seven days unless AMPM chooses another, one reminder two days before, both settings. Nothing closes when the day passes. |
+| 2a | Which hotel proposals need an approval | Built: those on a wedding. A client with no wedding yet answers as they do today. |
+| 2a | A family where nobody may approve yet | Built: the proposal is not sent, and AMPM is told to give someone that right first. |
 | 3a | Amounts carry their own currency | One currency per wedding. |
 | 3d | AMPM does not issue GST invoices from the platform (Q16) | The platform records an invoice and holds its PDF; it never makes one. |
 | 3e | The board has an "I've paid" button | It tells Finance. Only Finance records the payment. |

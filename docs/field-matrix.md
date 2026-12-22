@@ -1,6 +1,6 @@
 # AMPM Platform — Field Matrix
 
-**Status:** DRAFT v0.1, generated 2026-12-22 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
+**Status:** DRAFT v0.1, generated 2026-12-23 from [data-model.md](data-model.md) by `docs/tools/field_matrix_build.py`. Do not edit by hand; change the data model or `docs/tools/field_rules.py` and rebuild.
 **Companions:** [requirements-audit.md](requirements-audit.md) (Q numbers), [data-model.md](data-model.md) (assumptions A-1 to A-30), [permission-matrix.md](permission-matrix.md) (role codes, visibility classes, assumptions P-1 to P-11).
 **Spreadsheet version:** [field-matrix.csv](field-matrix.csv) has the same rows for filtering.
 
@@ -28,7 +28,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
-| I — Creative, approvals and client requests | 6 | 60 | 30 | 59 | 0 |
+| I — Creative, approvals and client requests | 6 | 62 | 31 | 61 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1407** | **564** | **689** | **155** |
+| **Total** | **130** | **1409** | **565** | **691** | **155** |
 
-Fields by visibility class: CLIENT 656, INTERNAL 490, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 658, INTERNAL 490, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1714,6 +1714,8 @@ Created at stage: **Approvals** · Default editor: Requester per permission-matr
 | `version_number` | integer; must equal the record's version at submission |  | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | Locks that exact version |
 | `requested_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT | At creation | — |
 | `requested_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
+| `answer_by` | today or later; for a hotel proposal, not after its valid_until |  | Requester; PM (a); SA | CLIENT | At creation | Defaults from configuration approvals.policy; a reminder goes before it; nothing closes when it passes |
+| `reminded_at` | timestamp (UTC); nullable; cleared when answer_by moves |  | SYS | CLIENT | System | Set by the reminder job; cleared when answer_by moves |
 | `required_decisions` | integer, 1 or more; default 1; configurable per record_type |  | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | Approval completes when approved decisions reach it |
 | `status` | one of the listed options | draft, submitted, revision_requested, approved, rejected, superseded | Requester per permission-matrix §5.9; SYS supersedes | CLIENT | At creation | approved at the required count; one rejection or revision request moves it at once; superseded when a new version is created; requester notified |
 | `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | System | — |
@@ -1721,18 +1723,18 @@ Created at stage: **Approvals** · Default editor: Requester per permission-matr
 
 ### `approval_decisions`
 
-Created at stage: **Approvals** · Default editor: CO, CA with can_approve; PM (a) and SA on behalf with evidence · Default visibility: CLIENT · Assumptions: P-9 (Q5)
+Created at stage: **Approvals** · Default editor: CO, CA with can_approve; PM (a) and SA on behalf with a note or a document · Default visibility: CLIENT · Assumptions: P-9 (Q5)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `approval_id` (FK) | references approvals |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | At creation | — |
-| `approver_user_id` (FK) | references users |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | At creation | — |
-| `decision` | one of the listed options | approved, revision_requested, rejected | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | At creation | — |
-| `comment` | text, up to 10,000 characters |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | When decision is revision_requested or rejected | — |
+| `approval_id` (FK) | references approvals |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | At creation | — |
+| `approver_user_id` (FK) | references users |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | At creation | — |
+| `decision` | one of the listed options | approved, revision_requested, rejected | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | At creation | — |
+| `comment` | text, up to 10,000 characters |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | When decision is revision_requested or rejected; when recorded on behalf with no document | — |
 | `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT | At creation | — |
 | `recorded_on_behalf_by` (FK) | references users; staff user when the decision was given offline |  | SYS (acting staff user) | CLIENT | System | Audit shows the decision was recorded by staff |
-| `evidence_document_id` (FK) | references documents; required when recorded on behalf |  | CO, CA with can_approve; PM (a) and SA on behalf with evidence | CLIENT | When recorded on behalf | — |
+| `evidence_document_id` (FK) | A document kept with this approval |  | CO, CA with can_approve; PM (a) and SA on behalf with a note or a document | CLIENT | When recorded on behalf with no comment (Q5: a note or a document) | — |
 
 ---
 

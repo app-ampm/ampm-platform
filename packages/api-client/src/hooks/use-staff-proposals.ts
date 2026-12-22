@@ -5,10 +5,12 @@ import {
   type HotelProposalCreateRequest,
   type HotelProposalInternalPage,
   type HotelProposalInternalView,
+  type HotelProposalShareRequest,
   type HotelProposalUpdateRequest,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { APPROVALS_QUERY_KEY } from "./approval-keys";
 import { STAFF_ENQUIRIES_QUERY_KEY, staffEnquiryQueryKey } from "./use-staff-enquiries";
 
 export const STAFF_PROPOSALS_QUERY_KEY = ["consultancy-admin", "proposals"] as const;
@@ -77,28 +79,40 @@ export function useUpdateProposal(proposalId: string, enquiryId: string) {
   });
 }
 
-/** Share a draft proposal with the client (`POST /consultancy-admin/proposals/:id/share`). */
+/**
+ * Share a draft proposal with the client (`POST /consultancy-admin/proposals/:id/share`). On a wedding this
+ * asks its family for their approval, by `answerBy` or else by the day the settings say (D-317).
+ *
+ *   share.mutate(undefined);
+ *   share.mutate({ answerBy: "2027-01-20" });
+ */
 export function useShareProposal(proposalId: string, enquiryId: string) {
-  return useProposalAction(proposalId, enquiryId, "share");
+  return useProposalAction<HotelProposalShareRequest | undefined>(proposalId, enquiryId, "share");
 }
 
 /** Supersede a shared proposal with a fresh draft to re-price (`POST /consultancy-admin/…/:id/revise`). */
 export function useReviseProposal(proposalId: string, enquiryId: string) {
-  return useProposalAction(proposalId, enquiryId, "revise");
+  return useProposalAction<void>(proposalId, enquiryId, "revise");
 }
 
-/** The shared body for the two no-body proposal POST actions; both refresh the proposals and the enquiry
- *  (sharing auto-advances the enquiry to client_decision; revising supersedes the prior version). */
-function useProposalAction(proposalId: string, enquiryId: string, action: "share" | "revise") {
+/** What the two proposal POST actions have in common; both refresh the proposals, the enquiry and the
+ *  approvals (sharing auto-advances the enquiry to client_decision; revising supersedes the prior version). */
+function useProposalAction<Given extends object | void | undefined>(
+  proposalId: string,
+  enquiryId: string,
+  action: "share" | "revise",
+) {
   const api = useApiClient();
   const queryClient = useQueryClient();
-  return useMutation<HotelProposalInternalView, Error, void>({
-    mutationFn: () =>
+  return useMutation<HotelProposalInternalView, Error, Given>({
+    mutationFn: (body) =>
       api.request(`/consultancy-admin/proposals/${proposalId}/${action}`, {
         method: "POST",
+        ...(body ? { body } : {}),
         schema: hotelProposalInternalView,
       }),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: APPROVALS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: staffProposalsQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: staffEnquiryQueryKey(enquiryId) });
       void queryClient.invalidateQueries({ queryKey: STAFF_ENQUIRIES_QUERY_KEY });

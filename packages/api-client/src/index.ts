@@ -311,4 +311,6 @@ export * from "./hooks/use-function-programme"; // what happens at one, line by 
 export * from "./hooks/use-function-types"; // the kinds of function (TW-93)
 export * from "./hooks/use-client-weddings"; // the family's own weddings (D-307)
 export * from "./hooks/use-client-functions"; // and its functions, without the team's notes
+export * from "./hooks/use-approvals"; // what AMPM asked a family to decide (D-317)
+export * from "./hooks/use-client-approvals"; // and the family's own answers
 export * from "./hooks/sign-in";

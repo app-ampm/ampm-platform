@@ -25,7 +25,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { WeddingHotelsService } from "./wedding-hotels.service.js";
 import { WEDDING_PLACES, WeddingPlacesService } from "./wedding-places.service.js";
 import { WeddingVenuesService } from "./wedding-venues.service.js";
-import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 
 const projectParam = z.object({ projectId: uuid });
 const placeParam = z.object({ projectId: uuid, placeId: uuid });

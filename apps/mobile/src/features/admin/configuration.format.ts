@@ -65,6 +65,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "How early AMPM reminds a client of a hotel visit or a booking step, and how long new steps share one message.",
   },
+  "approvals.policy": {
+    label: "When a family decides",
+    description:
+      "How long a wedding’s family has to answer AMPM, how early it is reminded, and how many of its people must say yes.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

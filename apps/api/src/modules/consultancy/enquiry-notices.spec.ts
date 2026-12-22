@@ -77,6 +77,18 @@ describe("EnquiryNotices (Flow 2, D-203)", () => {
     ]);
   });
 
+  it("also tells whoever asked a wedding's family, once, and never who wrote it down (D-317)", async () => {
+    const asked = harness();
+    await asked.notices.decided("enq-1", "ht-2", "accepted", { askedBy: "sa-1", writtenBy: null });
+    expect(asked.sent().map(([who]) => who)).toEqual(["ht-2", "sa-1"]);
+    const same = harness();
+    await same.notices.decided("enq-1", "ht-2", "accepted", { askedBy: "ht-2", writtenBy: null });
+    expect(same.sent().map(([who]) => who)).toEqual(["ht-2"]);
+    const wrote = harness();
+    await wrote.notices.decided("enq-1", null, "declined", { askedBy: "sa-1", writtenBy: "sa-1" });
+    expect(wrote.sent().map(([who]) => who)).toEqual(["ht-1"]);
+  });
+
   it("tells the owner, or the team, of a client's comment on a proposal (D-228)", async () => {
     const owned = harness();
     await owned.notices.commented("enq-1", "ht-2");

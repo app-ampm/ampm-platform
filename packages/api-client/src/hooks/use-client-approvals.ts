@@ -1,0 +1,74 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  clientApproval,
+  clientApprovalList,
+  type ApprovalDecisionInput,
+  type ClientApproval,
+} from "@ampm/core";
+
+import { useApiClient } from "../provider";
+import { CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
+import { approvalsSearch, type ApprovalsQuery } from "./use-approvals";
+import { useCursorList, type CursorListOptions } from "./use-cursor-list";
+import { HOTEL_ENQUIRIES_QUERY_KEY } from "./use-hotel-enquiries";
+import { hotelProposalQueryKey } from "./use-hotel-proposals";
+import { proposalCommentsQueryKey } from "./use-proposal-thread";
+
+/*
+ * What AMPM asked the family to decide, as they read it themselves (CP-35, D-317). Everyone on the wedding
+ * reads them; `canDecide` says whether this reader may answer now. Who at AMPM wrote an answer down, and the
+ * message kept with it, never come this far.
+ */
+
+/**
+ * The family's approvals: what waits for them, soonest day first; what is settled, newest first.
+ *
+ *   const waiting = useClientApprovals({ state: "waiting" });
+ */
+export function useClientApprovals(query: ApprovalsQuery = {}, options: CursorListOptions = {}) {
+  const api = useApiClient();
+  return useCursorList<ClientApproval>(
+    [...CLIENT_APPROVALS_QUERY_KEY, "list", query],
+    (cursor, signal) =>
+      api.get(`/approvals${approvalsSearch(query, cursor)}`, clientApprovalList, signal),
+    options,
+  );
+}
+
+/** One approval of the family's wedding. */
+export function useClientApproval(approvalId: string) {
+  const api = useApiClient();
+  return useQuery<ClientApproval>({
+    queryKey: [...CLIENT_APPROVALS_QUERY_KEY, approvalId],
+    queryFn: ({ signal }) => api.get(`/approvals/${approvalId}`, clientApproval, signal),
+  });
+}
+
+/**
+ * Answer an approval: yes, a request for changes saying which, or no saying why. The answer may settle the
+ * proposal it is about, so that, its enquiry and its comments are read again; and after a refusal too, since
+ * another of the family may have answered first.
+ *
+ *   const decide = useDecideApproval(approval);
+ *   decide.mutate({ decision: "revision_requested", comment: "Ten rooms fewer, please" });
+ */
+export function useDecideApproval({ id, recordId }: Pick<ClientApproval, "id" | "recordId">) {
+  const api = useApiClient();
+  const queryClient = useQueryClient();
+  return useMutation<ClientApproval, Error, ApprovalDecisionInput>({
+    mutationFn: (body) =>
+      api.request(`/approvals/${id}/decision`, { method: "POST", body, schema: clientApproval }),
+    onSuccess: (approval) =>
+      queryClient.setQueryData([...CLIENT_APPROVALS_QUERY_KEY, id], approval),
+    onSettled: () => {
+      for (const queryKey of [
+        CLIENT_APPROVALS_QUERY_KEY,
+        HOTEL_ENQUIRIES_QUERY_KEY,
+        hotelProposalQueryKey(recordId),
+        proposalCommentsQueryKey(recordId, "client"),
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+    },
+  });
+}

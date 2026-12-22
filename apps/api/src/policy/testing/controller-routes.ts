@@ -19,9 +19,12 @@ const reflector = new Reflector();
 // The metadata key Nest stores the route method under (via @Get/@Post/...); a stable framework constant.
 const METHOD_METADATA = "method";
 
-const modules = import.meta.glob<Record<string, unknown>>("../../**/*.controller.ts", {
-  eager: true,
-});
+// Written as `import.meta.glob(`, its type beside the name: Vitest keeps a compiled file between runs unless it
+// finds that exact text, and a kept one goes on listing the old controllers, so a new one is never checked.
+const modules: Record<string, Record<string, unknown>> = import.meta.glob(
+  "../../**/*.controller.ts",
+  { eager: true },
+);
 
 function controllerClasses(): { readonly file: string; readonly cls: Ctor }[] {
   const found: { file: string; cls: Ctor }[] = [];

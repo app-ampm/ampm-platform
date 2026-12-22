@@ -10,10 +10,12 @@ import {
 import { ClientWeddingGate } from "../../policy/client-wedding-gate.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
+import { ClientApprovalsService } from "../approvals/client-approvals.service.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
 import { EnquiryNotices } from "./enquiry-notices.js";
+import { APPROVAL_ANSWER } from "./proposal-approval-subject.js";
+import { ProposalDecisions } from "./proposal-decisions.service.js";
 import { type ProposalRow, ProposalsRepository } from "./proposals.repository.js";
-import { ProposalsService } from "./proposals.service.js";
 import { toProposalClientView } from "./proposals.view.js";
 
 /** A client's own shared proposal, its enquiry, and the client user asking. */
@@ -36,7 +38,8 @@ export class ProposalsClientService {
   constructor(
     private readonly proposals: ProposalsRepository,
     private readonly enquiries: EnquiriesRepository,
-    private readonly service: ProposalsService,
+    private readonly decisions: ProposalDecisions,
+    private readonly approvals: ClientApprovalsService,
     private readonly notices: EnquiryNotices,
     private readonly weddingGate: ClientWeddingGate,
   ) {}
@@ -57,6 +60,10 @@ export class ProposalsClientService {
     return toProposalClientView(await this.requireOwnShared(id, accountId));
   }
 
+  /**
+   * The client's answer. A proposal their wedding's family was asked to approve is answered through that
+   * approval, whichever screen they came from (D-317); any other, directly.
+   */
   async decide(
     principal: Principal,
     id: string,
@@ -64,8 +71,14 @@ export class ProposalsClientService {
   ): Promise<HotelProposalClientView> {
     const own = await this.ownShared(principal, id, true);
     const { row: proposal, enquiry, userId, accountId } = own;
-    await this.service.decide(proposal, userId, accountId, request);
-    await this.notices.decided(enquiry.id, enquiry.assignedUserId, request.decision); // Flow 2 (D-203)
+    const { decision, note = null } = request;
+    if (proposal.approvalId === null) {
+      await this.decisions.decide(proposal, userId, accountId, request);
+      await this.notices.decided(enquiry.id, enquiry.assignedUserId, decision); // Flow 2 (D-203)
+    } else {
+      const answer = { decision: APPROVAL_ANSWER[decision], comment: note };
+      await this.approvals.answerFor(principal, proposal.approvalId, answer);
+    }
     return toProposalClientView(await this.requireOwnShared(id, accountId));
   }
 

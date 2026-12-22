@@ -34,7 +34,7 @@ import { WeddingCreate } from "./wedding-create.service.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
 import { WeddingSetupService } from "./wedding-setup.service.js";
 import { WeddingStatusService } from "./wedding-status.service.js";
-import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 
 const accountParam = z.object({ accountId: uuid });
 const projectParam = z.object({ projectId: uuid });

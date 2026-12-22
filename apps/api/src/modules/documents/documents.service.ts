@@ -167,6 +167,16 @@ export class DocumentsService {
   }
 
   /**
+   * Whether this is a live document of this owner, for a record that names one by its id.
+   *
+   * @example
+   * if (!(await documents.belongs(id, { ownerType: "approval", ownerId }))) throw errors.notFound();
+   */
+  async belongs(id: string, owner: DocumentOwner): Promise<boolean> {
+    return (await this.repo.findOwned(id, owner)) !== null;
+  }
+
+  /**
    * Mint a 15-minute link to a document of this owner: its `document_access_links` row and the audit of
    * who opened access to which document commit together (security.md: a minted access is recorded).
    */

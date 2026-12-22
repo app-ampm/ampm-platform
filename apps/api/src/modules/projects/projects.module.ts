@@ -30,7 +30,7 @@ import { WeddingTeamRepository } from "./wedding-team.repository.js";
 import { WeddingTeamService } from "./wedding-team.service.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 import { WeddingVenuesService } from "./wedding-venues.service.js";
-import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
+import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 
 /**
  * Module E — Wedding projects (phase 2, D-304), the parent of every wedding record, behind the `weddings`

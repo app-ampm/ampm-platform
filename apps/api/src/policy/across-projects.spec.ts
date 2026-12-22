@@ -12,6 +12,12 @@ import { controllerRoutes, handlerOf } from "./testing/controller-routes.js";
  * stays out of it.
  */
 const NARROWED = [
+  "ApprovalsController.addEvidence",
+  "ApprovalsController.evidenceLink",
+  "ApprovalsController.get",
+  "ApprovalsController.list",
+  "ApprovalsController.recordAnswer",
+  "ApprovalsController.update",
   "EnquiriesController.get",
   "EnquiriesController.list",
   "EnquiriesController.pipeline",

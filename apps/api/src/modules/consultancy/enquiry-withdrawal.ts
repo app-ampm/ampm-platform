@@ -7,13 +7,15 @@ import { AuditService } from "../../policy/audit.service.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { EnquiryEventsRepository } from "./enquiry-events.repository.js";
 import { EnquiriesRepository, type EnquiryRow } from "./enquiries.repository.js";
+import { ProposalApprovals } from "./proposal-approvals.service.js";
 
 /**
  * A client withdraws their own enquiry (CP-09) under §7 (W5 slice 5e, D-229): "any → closed" lets the
  * account's client close it with the outcome withdrawn while it is active, which the caller has checked.
  * In one transaction: the status write, guarded to the withdrawable statuses (a race with a staff move or
  * a second withdraw moves 0 rows and is a 409, never a clobber or a doubled event), the client-visible
- * `status_change` event and the audit row, before and after, as every §7 move has (§9).
+ * `status_change` event and the audit row, before and after, as every §7 move has (§9), and the end of
+ * whatever a wedding's family was asked about it (D-317).
  */
 @Injectable()
 export class EnquiryWithdrawal {
@@ -22,6 +24,7 @@ export class EnquiryWithdrawal {
     private readonly events: EnquiryEventsRepository,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly approvals: ProposalApprovals,
   ) {}
 
   async withdraw(principal: Principal, current: EnquiryRow): Promise<void> {
@@ -47,6 +50,7 @@ export class EnquiryWithdrawal {
         tx,
       );
       if (moved === 0) throw errors.conflict("This enquiry can no longer be withdrawn");
+      await this.approvals.enquiryClosed(current.id, userId, tx);
       const event = { enquiryId: current.id, eventType: "status_change" as const };
       await this.events.create(
         {

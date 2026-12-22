@@ -195,6 +195,32 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       help: "Steps added, or done, close together. 0 sends a message for each.",
     },
   ],
+  "approvals.policy": [
+    {
+      path: "answerWithinDays",
+      label: "A family has this long to decide, in days",
+      kind: "int",
+      min: 1,
+      max: 60,
+      help: "When nobody chose a day. Nothing closes after it.",
+    },
+    {
+      path: "remindDaysBefore",
+      label: "We remind them, days before",
+      kind: "int",
+      min: 0,
+      max: 14,
+      help: "Only those who have not answered. 0 sends no reminder.",
+    },
+    {
+      path: "hotelProposalDecisions",
+      label: "People who must say yes to a hotel proposal",
+      kind: "int",
+      min: 1,
+      max: 2,
+      help: "Of the two who sign in for a wedding’s family. It counts from the next proposal.",
+    },
+  ],
   "consultancy.milestone_amounts_visible": [
     {
       path: "milestoneAmountsVisible",
