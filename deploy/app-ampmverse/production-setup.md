@@ -18,6 +18,8 @@ Both stacks sit behind Plesk: nginx terminates TLS, Apache applies each docroot'
 
 Apache hands a static file over about 1 KB back to nginx, which serves it without the headers `.htaccess` sets (found 21 Dec 2026, D-258). Only a request that `.htaccess` rewrites keeps them, so the portal's file rewrites `/` to `index.html`; the scripts, styles and images still go out without them. `deploy-web.sh` warns when `/` answers without the policy.
 
+The portal's page goes out with `Cache-Control: no-cache` (D-299), so a browser asks for it at every visit and a deploy reaches everyone at their next one. Scripts and styles say nothing: each gets a new name when it changes. A tab left open keeps the old app until it is reloaded.
+
 Box paths outside the source trees (none is served by a web root):
 
 | Path                             | Holds                                                                     | Owner                             |
