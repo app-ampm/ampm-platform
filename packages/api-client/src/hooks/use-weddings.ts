@@ -87,16 +87,18 @@ export function useWeddingCounts() {
 }
 
 /**
- * One wedding (TW-32). `internalNotes` is missing, not null, for a role that may not read them.
+ * One wedding (TW-32). `internalNotes` is missing, not null, for a role that may not read them. With
+ * `enabled: false` it asks nothing, for a page that has a wedding only sometimes.
  *
  *   const wedding = useWedding(projectId);
  */
-export function useWedding(projectId: string) {
+export function useWedding(projectId: string, options: { readonly enabled?: boolean } = {}) {
   const api = useApiClient();
   return useQuery<WeddingProjectStaffView>({
     queryKey: [...WEDDINGS_QUERY_KEY, projectId],
     queryFn: ({ signal }) =>
       api.get(`${WEDDINGS_PATH}/${projectId}`, weddingProjectStaffView, signal),
+    enabled: options.enabled ?? true,
   });
 }
 

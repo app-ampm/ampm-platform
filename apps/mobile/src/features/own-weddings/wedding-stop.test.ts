@@ -1,12 +1,10 @@
 import type { ClientWeddingView } from "@ampm/core";
 
+import { OWN_WEDDING } from "./own-weddings.fixtures";
 import { weddingStop } from "./wedding-stop";
 
 const wedding = (over: Partial<ClientWeddingView>): ClientWeddingView => ({
-  id: "018f0000-0000-7000-8000-0000000e0001",
-  name: "Ananya & Kabir",
-  status: "planning",
-  holdMessage: null,
+  ...OWN_WEDDING,
   ...over,
 });
 

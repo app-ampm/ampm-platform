@@ -8,6 +8,7 @@ import {
   monthTitle,
   monthWeeks,
   readDay,
+  shortDayOfWeek,
 } from "./calendar";
 
 describe("readDay", () => {
@@ -53,6 +54,8 @@ describe("the months of a calendar", () => {
     expect(monthTitle({ year: 2027, month: 2 })).toBe("February 2027");
     expect(dayInFull("2027-02-14")).toBe("Sunday 14 February 2027");
     expect(dayOfWeek("2027-02-14")).toBe("Sunday 14 February");
+    expect(shortDayOfWeek("2027-02-14")).toBe("Sun 14 Feb");
+    expect(shortDayOfWeek("2027-09-02")).toBe("Thu 2 Sep");
   });
 
   it("lays a month out in weeks from Sunday, every day once", () => {

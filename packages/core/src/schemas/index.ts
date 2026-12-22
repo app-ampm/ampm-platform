@@ -75,6 +75,7 @@ export * from "./consultancy";
 // Module B paid-service agreements (service-agreements.ts), feature 10.2. GP-5: an active hotel-assistance
 // agreement unblocks work beyond availability checking on its linked enquiry (the AC-05.7 gate).
 export * from "./service-agreements";
+export * from "./client-weddings"; // a wedding as its own family reads it: the home and its overview (CP-20, CP-21, D-315)
 export * from "./function-types"; // the kinds of function a wedding may have, as AMPM keeps them (TW-93, slice 1f)
 export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
 export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)

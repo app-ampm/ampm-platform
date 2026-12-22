@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { CLOCK_TIME, endsAfter, endsNextDay, intoFunction, readTime } from "./clock-times";
+import {
+  CLOCK_TIME,
+  endsAfter,
+  endsNextDay,
+  intoFunction,
+  readTime,
+  spokenTime,
+} from "./clock-times";
 
 const inOrder = (times: readonly string[], start: string | null) =>
   [...times].sort((a, b) => intoFunction(a, start) - intoFunction(b, start));
@@ -50,5 +57,16 @@ describe("times of day at a wedding", () => {
     for (const text of ["", "24:00", "19:60", "13 pm", "0 am", "evening", "7:3", "19:30:00"]) {
       expect(readTime(text)).toBeNull();
     }
+  });
+
+  it("says a time as a family does", () => {
+    expect(["16:00", "19:30", "00:15", "12:05", "09:00"].map(spokenTime)).toEqual([
+      "4 pm",
+      "7:30 pm",
+      "12:15 am",
+      "12:05 pm",
+      "9 am",
+    ]);
+    expect(["12:00", "00:00"].map(spokenTime)).toEqual(["12 noon", "12 midnight"]);
   });
 });

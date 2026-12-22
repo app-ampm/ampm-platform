@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 22 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313) and 1g (D-314) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 22 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314) and 1h (D-315) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -83,7 +83,7 @@ Tables: `wedding_projects`, `project_hotels`, `external_venues`, `function_types
 | **1e Hotels and venues**, built 22 December | TW-33: the wedding's hotels by role and the venues outside them, on a tab of the wedding. Hotel contacts for Hospitality on their own weddings. A family sees its wedding's hotels without a plan. | AC-06.7 |
 | **1f Functions (API)**, built 22 December | Function types, functions, programme items. Cancelling keeps the record. A function keeps its hotel, its venue and its day on the wedding. What the family reads of them, ready for 1i. | AC-07.3, 07.4, 07.5 |
 | **1g Function screens**, built 22 December | TW-34 list by day, on a tab of the wedding and on its overview. TW-35 page of one, with its programme. Creative edits only theme and dress code, Hospitality only logistics notes and the programme's lines. | Matrix §5.6 |
-| **1h Client: the wedding** | My Wedding opens: CP-20 home, CP-21 overview and contacts. New chats carry the wedding. The family is told that planning has started, and the notices of a hold and a resume open the wedding instead of the portal's home. | CP-20, CP-21 |
+| **1h Client: the wedding**, built 22 December | My Wedding opens: CP-20 home, CP-21 overview and contacts. New chats carry the wedding, and the staff chat names it. The family is told that planning has started and that a representative has joined, and the notices of a hold and a resume open the wedding instead of the portal's home. | CP-20, CP-21 |
 | **1i Client: functions** | CP-22, CP-23. The read-only sample wedding in the demo. | AC-03.5, Flow 3 |
 
 ### Module 2 · Approvals, tasks and client requests
@@ -196,6 +196,9 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 1f | The matrix says a Super Admin may change a function's status (§5.6), and that only the Project Manager confirms one (§7) | Built on §7, the narrower: a Super Admin cancels and does not confirm. To confirm with AMPM. |
 | 1g | The boards colour four functions; AMPM has seven kinds and can add more | Built: every other kind shares one colour, the deep peacock. |
 | 1g | The kinds of function have an API and no screen | Open: a panel on the Lists page, by 7a, the walk-through. Until then the seven kinds and "Other" stand. |
+| 1h | Which home a client sees once AMPM plans their wedding | Built: the wedding's, whatever their plan. Finding a hotel keeps its tab, and the plan its page under More, where a client with no plan can now buy one. |
+| 1h | How a family corrects something of the wedding | Built: they read it and tell AMPM in the chat, which carries the wedding. The team makes the change. |
+| 1h | A client's new hotel enquiry does not say which wedding it is for, so a hold does not stop it when they also have a plan of their own | Open: after `main` is merged in, since the enquiry files changed there. The enquiry then takes the client's wedding, as a chat does. |
 | 1f | "RU theme, dress code" and "RU logistics notes" refused Creative and Hospitality the function itself | Built: the note narrows what they edit, not what they read. |
 | 2a | A decision recorded for the client: the test demands a document, AMPM said a note or a document (Q5) | Follow AMPM; change the test. |
 | 2a | The boards show "answer by" dates; there is no field | Add a due date to approvals, and remind before it. |

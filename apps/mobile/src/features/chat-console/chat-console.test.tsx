@@ -1,8 +1,9 @@
 import { setAccessToken } from "@/lib/session";
 
-import { ok, renderWithApi } from "../../test/api";
+import { failure, ok, renderWithApi } from "../../test/api";
 import { fireEvent, screen, waitFor } from "../../test/render";
 import { CONVERSATION_ID } from "../chat/chat.fixtures";
+import { weddingFixture } from "../weddings/weddings.test-utils";
 import {
   consoleApi,
   CONTEXT,
@@ -10,6 +11,8 @@ import {
   OTHER_ID,
   staff,
   THREAD,
+  type Route,
+  WAITING,
   WAITING_ONLY,
 } from "./chat-console.fixtures";
 import { ChatConsoleScreen } from "./chat-console-screen";
@@ -186,5 +189,41 @@ describe("ChatConversationScreen (TW-98)", () => {
     );
     await fireEvent.press(await screen.findByTestId("console-show-client"));
     expect(await screen.findByText("Hotel Discovery")).toBeOnTheScreen();
+  });
+
+  const WEDDING = weddingFixture();
+  const weddingChat = async (features: readonly string[], answer: Route) => {
+    mockWindow.width = 1440;
+    const asked = jest.fn(answer);
+    await renderWithApi(
+      <ChatConversationScreen conversationId={CONVERSATION_ID} view="waiting" />,
+      consoleApi(
+        { ...staff(["SM"]), features: [...features] },
+        [],
+        "ok",
+        { [`GET /projects-admin/weddings/${WEDDING.id}`]: asked },
+        { ...WAITING, projectId: WEDDING.id },
+      ),
+    );
+    await screen.findByTestId("console-open-account");
+    return asked;
+  };
+
+  it("says which wedding the chat is about, and opens it (D-315)", async () => {
+    await weddingChat(["weddings"], () => ok(WEDDING));
+    expect(await screen.findByText("Ananya & Kabir")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("console-open-wedding"));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: "/weddings/[projectId]",
+      params: { projectId: WEDDING.id },
+    });
+  });
+
+  it("says nothing of a wedding that is not theirs to read, or while weddings are off", async () => {
+    const refused = await weddingChat(["weddings"], () => failure("not_found", 404));
+    await waitFor(() => expect(refused).toHaveBeenCalled());
+    expect(screen.queryByTestId("console-open-wedding")).toBeNull();
+    const asked = await weddingChat([], () => ok(WEDDING));
+    expect(asked).not.toHaveBeenCalled();
   });
 });

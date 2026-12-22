@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { usePortalPlan } from "@ampm/api-client";
+import { hasOwnWedding, useMe, usePortalPlan } from "@ampm/api-client";
 import type { PortalPlan } from "@ampm/core";
 import {
   Columns,
@@ -19,6 +19,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 
 import { PaymentHistory } from "./payment-history";
 import { PlanAgreements } from "./plan-agreements";
+import { PlanFromWedding } from "./plan-from-wedding";
 import { PlanList } from "./plan-list";
 import { PlanNotice } from "./plan-notice";
 import { PlanTermCard } from "./plan-term-card";
@@ -33,9 +34,12 @@ const NO_PLAN = {
   description: "With one you see every hotel and its rates, and we talk to the hotels for you.",
 } as const;
 
-/** Before the first payment: what a plan opens, and the way to it. */
+/** Before the first payment: what a plan opens, and the way to it, which is here for a family's wedding home. */
 function NoPlan() {
-  return <EmptyState {...usePlanNeeded(NO_PLAN)} testID="plan-none" />;
+  const planNeeded = usePlanNeeded(NO_PLAN);
+  const hasWeddingHome = hasOwnWedding(useMe().data);
+  if (hasWeddingHome) return <PlanFromWedding />;
+  return <EmptyState {...planNeeded} testID="plan-none" />;
 }
 
 /** The plan, its banner and, when Renew is offered, the plans to renew with. */

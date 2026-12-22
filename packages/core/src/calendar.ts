@@ -98,6 +98,12 @@ export function dayOfWeek(day: string): string {
   return dayInFull(day).replace(/ \d{4}$/, "");
 }
 
+/** The same cut short, for a tile or a line that also has a time: "Sun 14 Feb". */
+export function shortDayOfWeek(day: string): string {
+  const [weekday = "", date = "", month = ""] = dayOfWeek(day).split(" ");
+  return `${weekday.slice(0, 3)} ${date} ${month.slice(0, 3)}`;
+}
+
 /**
  * A month's days in rows of a week from Sunday, each as YYYY-MM-DD, with null where a week starts or
  * ends in another month.

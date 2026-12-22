@@ -1,12 +1,16 @@
 import { Controller, Get, UseGuards } from "@nestjs/common";
-import type { ClientWeddingList } from "@ampm/core";
+import { uuid, type ClientWeddingDetail, type ClientWeddingList } from "@ampm/core";
+import { z } from "zod";
 
 import { RateLimit } from "../../common/rate-limit/rate-limit.decorator.js";
 import { CLIENT_READS } from "../../common/rate-limit/route-limits.js";
+import { ZodParams } from "../../common/zod.js";
 import { CurrentPrincipal } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
 import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
+
+const projectParam = z.object({ projectId: uuid });
 
 /**
  * The family's own weddings (D-307), behind the same switch as the team's. Authenticated but not
@@ -22,5 +26,13 @@ export class ClientWeddingsController {
   @Get()
   list(@CurrentPrincipal() principal: Principal): Promise<ClientWeddingList> {
     return this.weddings.list(principal);
+  }
+
+  @Get(":projectId")
+  get(
+    @ZodParams(projectParam) { projectId }: z.infer<typeof projectParam>,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<ClientWeddingDetail> {
+    return this.weddings.get(principal, projectId);
   }
 }

@@ -22,11 +22,15 @@ export interface NoticeCopy {
 
 type NoticeTemplate = (entityId: string | null) => NoticeCopy;
 
+/** The family's own page of the wedding a notice is about (CP-21). */
+const weddingHref = (id: string | null): Href =>
+  id ? `/portal/wedding?wedding=${id}` : "/portal/wedding";
+
 /**
  * The in-app notices a client receives, by template key (the API's senders: the enquiry's status
  * writer, the service agreement send, the subscription's activation and expiry). Each says what
  * happened in plain words and opens its subject: the request, the requests list (an agreement belongs
- * to one), hotel discovery once a plan is active, or the portal home where the plan is renewed.
+ * to one), hotel discovery once a plan is active, or the plan page, where it is renewed.
  */
 const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   "enquiry.status_changed": (entityId) => ({
@@ -107,32 +111,37 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   "subscription.expiring": () => ({
     title: "Your plan ends soon",
     body: "Renew it to keep hotel discovery open.",
-    href: "/portal",
+    href: "/portal/plan",
   }),
   "subscription.expired": () => ({
     title: "Your plan has ended",
     body: "Renew it to open hotel discovery again.",
-    href: "/portal",
+    href: "/portal/plan",
   }),
   "subscription.suspended": () => ({
     title: "Your plan is paused",
     body: "Hotel discovery is closed for now. AMPM will be in touch about your payment.",
-    href: "/portal",
+    href: "/portal/plan",
   }),
-  "wedding.family_joined": () => ({
+  "wedding.family_joined": (entityId) => ({
     title: "Your wedding is open in the app",
     body: "AMPM added you to it.",
-    href: "/portal",
+    href: weddingHref(entityId),
   }),
-  "wedding.on_hold": () => ({
+  "wedding.planning_started": (entityId) => ({
+    title: "AMPM has started planning your wedding",
+    body: "Open it to see who is working on it.",
+    href: weddingHref(entityId),
+  }),
+  "wedding.on_hold": (entityId) => ({
     title: "Your wedding planning is on hold",
     body: "You can still read everything until we start again.",
-    href: "/portal",
+    href: weddingHref(entityId),
   }),
-  "wedding.resumed": () => ({
+  "wedding.resumed": (entityId) => ({
     title: "Your wedding planning has started again",
     body: "Everything is where you left it.",
-    href: "/portal",
+    href: weddingHref(entityId),
   }),
   "subscription.resumed": () => ({
     title: "Your plan is active again",
@@ -142,12 +151,12 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   "subscription.cancelled": () => ({
     title: "Your plan was cancelled",
     body: "Your saved hotels and enquiries are kept. Talk to AMPM to start a new plan.",
-    href: "/portal",
+    href: "/portal/plan",
   }),
   "subscription.extended": () => ({
     title: "Your plan was extended",
-    body: "AMPM moved its end date later. Your home shows the new date.",
-    href: "/portal",
+    body: "AMPM moved its end date later. This opens the new date.",
+    href: "/portal/plan",
   }),
 };
 

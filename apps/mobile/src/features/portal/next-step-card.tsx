@@ -31,7 +31,7 @@ function StepCard({
   const link = usePageLink();
   return (
     <Card tone="gold" padding="lg" className={className} testID="next-step">
-      <View className="flex-1 gap-2.5">
+      <View className="grow gap-2.5">
         <Text variant="label" tone="primary" className="lg:text-base">
           {label}
         </Text>

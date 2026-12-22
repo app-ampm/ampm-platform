@@ -77,6 +77,10 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
     "A client commented on a proposal",
     "Open the enquiry to read it and reply.",
   ),
+  "wedding.planning_started": push(
+    "AMPM has started planning your wedding",
+    "Open it to see who is working on it.",
+  ),
   "wedding.on_hold": push("Your wedding planning is on hold", "Open the app to read more."),
   "wedding.resumed": push(
     "Your wedding planning has started again",

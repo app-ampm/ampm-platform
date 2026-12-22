@@ -1,11 +1,7 @@
-import type { ClientWeddingView, WeddingProjectStaffView, WeddingProjectSummary } from "@ampm/core";
+import type { WeddingProjectStaffView, WeddingProjectSummary } from "@ampm/core";
 
 import { isoDay } from "../../db/stored-times.js";
-import type {
-  ClientWeddingRow,
-  WeddingRow,
-  WeddingSummaryRow,
-} from "./wedding-projects.repository.js";
+import type { WeddingRow, WeddingSummaryRow } from "./wedding-projects.repository.js";
 
 /** One row of the weddings list (TW-30). */
 export function toWeddingSummary(row: WeddingSummaryRow): WeddingProjectSummary {
@@ -47,15 +43,5 @@ export function toWeddingStaffView(
     hold: toHold(row),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
-/** One wedding for its own family (D-307): CLIENT fields only, and never the team's reason for a hold. */
-export function toClientWeddingView(row: ClientWeddingRow): ClientWeddingView {
-  return {
-    id: row.id,
-    name: row.name,
-    status: row.status,
-    holdMessage: row.onHoldClientMessage,
   };
 }

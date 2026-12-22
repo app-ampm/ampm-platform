@@ -100,13 +100,15 @@ const ONE_SUBJECT = {
 /**
  * Open a conversation with its first message: a client for their own account (CP-42), so they never
  * name one; staff with the account they write to (TW-98), so they always do (the API refuses either
- * mismatch). About a hotel when opened from a hotel or a hotel enquiry.
+ * mismatch). About a hotel when opened from a hotel or a hotel enquiry. `projectId` says which wedding it is
+ * about, for a family with more than one: the server works out any other (D-315).
  */
 export const conversationCreate = z
   .object({
     accountId: uuid.optional(),
     subject: storableText().min(1).max(255),
     body: messageBody,
+    projectId: uuid.optional(),
     ...about,
   })
   .strict()

@@ -90,6 +90,8 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
     });
     const entityId = { in: weddings.map((row) => row.id) };
     await prisma.notification.deleteMany({ where: { entityType: "wedding_project", entityId } });
+    await prisma.message.deleteMany({ where: { conversation: { accountId } } });
+    await prisma.conversation.deleteMany({ where: { accountId } });
     await prisma.savedHotel.deleteMany({ where: account });
     const ofTheirs = { where: { enquiry: { accountId } } };
     await prisma.bookingMilestone.deleteMany(ofTheirs);

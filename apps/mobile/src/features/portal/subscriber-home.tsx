@@ -1,30 +1,16 @@
 import type { ReactNode } from "react";
-import { Pressable } from "react-native";
 
 import type { MeResponse } from "@ampm/core";
-import {
-  Avatar,
-  Columns,
-  Row,
-  Screen,
-  ScreenHeader,
-  Stack,
-  Text,
-  cn,
-  focusRingStyles,
-  pagePress,
-} from "@ampm/ui";
+import { Columns, Row, Screen, ScreenHeader, Stack, Text } from "@ampm/ui";
 
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
-import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
-import { WeddingsOnHold } from "@/features/own-weddings/wedding-stop-note";
-import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
+import { AccountAvatar } from "./account-avatar";
 import { ChatCard } from "./home-links";
 import { HomeLoading } from "./home-loading";
 import { HomePlanNotice } from "./home-plan-notice";
-import { isAnswerDue, nextStep, type NextStep } from "./next-step";
+import { needsAnswer, nextStep } from "./next-step";
 import { NextStepCard } from "./next-step-card";
 import { PlanLine } from "./plan-line";
 import { greeting, hasHotelAssistance } from "./portal.format";
@@ -43,44 +29,23 @@ export interface SubscriberHomeProps {
 
 /** A phone's greeting with the way to the account, and the page's question under it. */
 function PhoneHeader({ name }: { readonly name: string }) {
-  const link = usePageLink();
   return (
     <Stack gap={1}>
       <Row justify="between" align="center" gap={3} className="min-h-touch">
         <Text variant="eyebrow" className="text-base">
           {greeting(name) ?? "Hello"}
         </Text>
-        {name.trim() === "" ? null : (
-          <Pressable
-            accessibilityLabel="Your account"
-            {...pagePress(link("/account"))}
-            className={cn("rounded-full active:opacity-80", focusRingStyles)}
-          >
-            <Avatar name={name} />
-          </Pressable>
-        )}
+        <AccountAvatar name={name} />
       </Row>
       <ScreenHeader title="Where will it happen?" />
     </Stack>
   );
 }
 
-/** Whether the step is a proposal they can still answer, which comes before anything else on the page. */
-const needsAnswer = (step: NextStep | null, now: Date): boolean =>
-  step?.kind === "proposal" && isAnswerDue(step.enquiry, now);
-
-/** The client's hotels and the one thing to do next, which is nothing on a wedding on hold (D-307). */
+/** The client's hotels and the one thing to do next. */
 function useHotelsAndStep(canAsk: boolean, now: Date) {
   const yours = useYourHotels(canAsk);
-  const stopOf = useWeddingStops();
-  const step = nextStep(
-    yours.saved,
-    yours.enquiries,
-    canAsk && !stopOf(null),
-    now,
-    ({ projectId }) => stopOf(projectId) !== null,
-  );
-  return { yours, step };
+  return { yours, step: nextStep(yours.saved, yours.enquiries, canAsk, now) };
 }
 
 function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
@@ -101,7 +66,6 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
   }
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      <WeddingsOnHold />
       {isFirst ? proposal : null}
       <VenueSearchCard search={search} />
       <PlanLine />
@@ -130,7 +94,6 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
   return (
     <Screen width="split">
       <VenueHero name={me.principal.name} search={search} />
-      <WeddingsOnHold />
       <HomePlanNotice />
       <Columns ratios={showsYours && step ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
         {/* The board has them side by side; stacked, a proposal to answer comes before their hotels. */}

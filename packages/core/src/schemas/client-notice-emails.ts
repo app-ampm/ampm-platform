@@ -99,20 +99,26 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   "wedding.family_joined": {
     subject: "Your wedding is open in the app",
     line: "AMPM has added you to your wedding, so you can follow it in the app. You sign in as you do now.",
-    action: "Open the app",
-    path: "/portal",
+    action: "Open your wedding",
+    path: "/portal/wedding?wedding={id}",
+  },
+  "wedding.planning_started": {
+    subject: "AMPM has started planning your wedding",
+    line: "The planning of your wedding has started. You can see the plan as it grows, and who at AMPM is working on it.",
+    action: "Open your wedding",
+    path: "/portal/wedding?wedding={id}",
   },
   "wedding.on_hold": {
     subject: "Your wedding planning is on hold",
     line: "AMPM has put the planning of your wedding on hold. You can still see everything, and nothing is lost. We will tell you when it starts again.",
-    action: "Open the app",
-    path: "/portal",
+    action: "Open your wedding",
+    path: "/portal/wedding?wedding={id}",
   },
   "wedding.resumed": {
     subject: "Your wedding planning has started again",
     line: "AMPM is planning your wedding again, and everything is where you left it.",
-    action: "Open the app",
-    path: "/portal",
+    action: "Open your wedding",
+    path: "/portal/wedding?wedding={id}",
   },
   "agreement.sent": {
     subject: "AMPM sent you an agreement",

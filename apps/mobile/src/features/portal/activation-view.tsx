@@ -4,7 +4,6 @@ import { usePlans, usePortalPlan, useWeddingDetails } from "@ampm/api-client";
 import type { MeResponse } from "@ampm/core";
 import { Card, Screen, ScreenHeader } from "@ampm/ui";
 
-import { WeddingsOnHold } from "@/features/own-weddings/wedding-stop-note";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { ActivationGarland } from "./activation-garland";
@@ -14,7 +13,6 @@ import { PlanCheckout } from "./plan-checkout";
 import { PlanList, PlansOnSale } from "./plan-list";
 import { hasHotelAssistance, termWords } from "./portal.format";
 import { coupleNames } from "./wedding-summary";
-import { WeddingHotelsCallout } from "./wedding-hotels-callout";
 import { WeddingStep } from "./wedding-step";
 
 export interface ActivationViewProps {
@@ -55,8 +53,6 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
   if (!isWide) {
     return (
       <Screen width="wide" tabBar={tabBar} header={<ActivationGarland weddingDone={isConfirmed} />}>
-        <WeddingsOnHold />
-        <WeddingHotelsCallout me={me} />
         <ScreenHeader title={title} />
         <WeddingStep />
         {isConfirmed ? <PlanList /> : null}
@@ -71,8 +67,6 @@ export function ActivationView({ me, tabBar }: ActivationViewProps) {
       width="split"
       header={<ScreenHeader size="display" title={title} subtitle={subtitle} />}
     >
-      <WeddingsOnHold />
-      <WeddingHotelsCallout me={me} />
       <PlansOnSale>{(plans) => <PlanCheckout plans={plans} canPay={isConfirmed} />}</PlansOnSale>
       <OwnEnquiries me={me} />
     </Screen>

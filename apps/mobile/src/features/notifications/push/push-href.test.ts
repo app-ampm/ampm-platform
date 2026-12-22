@@ -9,7 +9,7 @@ describe("pushHref", () => {
     ["agreement.sent", "service_agreement", "/portal/plan"],
     ["chat.message", "conversation", `/portal/chat/${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
-    ["subscription.expiring", "subscription", "/portal"],
+    ["subscription.expiring", "subscription", "/portal/plan"],
   ])("opens a client's %s", (templateKey, entityType, href) => {
     expect(pushHref({ templateKey, entityType, entityId: ID }, "client")).toBe(href);
   });

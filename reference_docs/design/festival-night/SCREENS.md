@@ -33,12 +33,12 @@ One Expo route draws both: the `App-` board is the phone, the `Portal-` board is
 
 ## Client app and client portal: waits for the wedding module
 
-No API and no route yet. Build these from the boards when the module's sprint comes, not now.
+No API and no route yet, but where a note says so. Build these from the boards when the module's sprint comes, not now.
 
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
-| [Main](screens/pictures/Main.jpg) ([html](screens/html/Main.html))<br>[Portal-Home](screens/pictures/Portal-Home.jpg) ([html](screens/html/Portal-Home.html)) | CP-20 | `projects` |  |
-| [App-Programme](screens/pictures/App-Programme.jpg) ([html](screens/html/App-Programme.html))<br>[Portal-Wedding](screens/pictures/Portal-Wedding.jpg) ([html](screens/html/Portal-Wedding.html)) | CP-21, CP-22 | `projects` |  |
+| [Main](screens/pictures/Main.jpg) ([html](screens/html/Main.html))<br>[Portal-Home](screens/pictures/Portal-Home.jpg) ([html](screens/html/Portal-Home.html)) | CP-20 | `projects` | Built in Phase 2, 1h: /portal, `features/portal/wedding-home.tsx`. The number of days, the proposal that waits, the functions and the team; decisions, money and guests join with their slices |
+| [App-Programme](screens/pictures/App-Programme.jpg) ([html](screens/html/App-Programme.html))<br>[Portal-Wedding](screens/pictures/Portal-Wedding.jpg) ([html](screens/html/Portal-Wedding.html)) | CP-21, CP-22 | `projects` | CP-21 built in Phase 2, 1h: /portal/wedding, `features/own-weddings/own-wedding-screen.tsx`. The programme (CP-22) is 1i |
 | [App-Function](screens/pictures/App-Function.jpg) ([html](screens/html/App-Function.html))<br>[Portal-Function](screens/pictures/Portal-Function.jpg) ([html](screens/html/Portal-Function.html)) | CP-23 | `projects` |  |
 | [App-Documents](screens/pictures/App-Documents.jpg) ([html](screens/html/App-Documents.html))<br>[Portal-Files](screens/pictures/Portal-Files.jpg) ([html](screens/html/Portal-Files.html)) | CP-38 | `projects` |  |
 | [App-Vendors](screens/pictures/App-Vendors.jpg) ([html](screens/html/App-Vendors.html))<br>[Portal-Vendors](screens/pictures/Portal-Vendors.jpg) ([html](screens/html/Portal-Vendors.html)) | CP-26 | `vendors` |  |

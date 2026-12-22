@@ -1392,7 +1392,7 @@ P,cms_showcase_items,Content,is_published,bool,,,"true only when the media right
 P,cms_showcase_items,Content,sort_order,int,,,"integer, 0 or more; unique within its parent",SA; SM,PUBLIC when is_published,At creation,—,"A-12 (Q12), GP-20"
 Q,conversations,Any (client or staff opens a chat),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),account_id,uuid,FK,,references client_accounts,"CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,At creation,—,A-20 changed (Q20)
-Q,conversations,Any (client or staff opens a chat),project_id,uuid,FK,,"references wedding_projects; nullable, subscriber conversations have no project","CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,Optional,—,A-20 changed (Q20)
+Q,conversations,Any (client or staff opens a chat),project_id,uuid,FK,,"references wedding_projects; nullable, the wedding it is about; none for a client on no wedding","CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,Optional,—,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),subject,string,,,"string, up to 255 characters","CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,At creation,—,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),status,string,,"open, waiting_on_client, closed",one of the listed options,"CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle",CLIENT,At creation,open and waiting_on_client surface on the team dashboard; closed after inactivity per configuration,A-20 changed (Q20)
 Q,conversations,Any (client or staff opens a chat),assigned_user_id,uuid,FK,,references users; nullable,SA; the handling team,CLIENT,Optional,Assignee notified in real time,A-20 changed (Q20)

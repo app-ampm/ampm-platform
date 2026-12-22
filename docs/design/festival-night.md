@@ -187,6 +187,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | **New: `ArchImage`** | A picture inside the arch, with an optional 3px edge |
 | **New: `Garland`** | Section 4 |
 | **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name. `other`, for a function without a colour of its own, is the deep peacock (D-314) |
+| **New: `FunctionArch`** | The same arch large, 81 by 120 on a phone, filled with the function's colour and holding its day and its name (D-315) |
 | **New: `Artwork`** | One of the drawings, by scene. `sceneFor(destination, key)` picks it, so one hotel always has one drawing |
 | **New: `FactList`** | A label at the left, its fact at the right, ruled rows |
 | **New: `ChoiceRow`** | One answer among a few, as a row to tap |

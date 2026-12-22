@@ -11,6 +11,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { recordScope } from "../../db/scoping.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
+import type { WeddingState } from "../../policy/wedding-state.js";
 
 const NAMED = { select: { id: true, name: true } } as const;
 
@@ -51,9 +52,17 @@ const WEDDING_SELECT = {
 /** What a wedding's own family is told of it, and what decides whether they still read it. */
 const CLIENT_SELECT = {
   id: true,
+  code: true,
   name: true,
   status: true,
   onHoldClientMessage: true,
+  dateFrom: true,
+  dateTo: true,
+  datesTentative: true,
+  destination: NAMED,
+  primaryHotel: NAMED,
+  guestEstimate: true,
+  guestEstimateConfirmed: true,
   clientAccessUntil: true,
   archivedAt: true,
 } as const satisfies Prisma.WeddingProjectSelect;
@@ -193,6 +202,15 @@ export class WeddingProjectsRepository {
       where: weddingsInScope(principal, "assigned"),
       orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
       select: CLIENT_SELECT,
+    });
+  }
+
+  /** A client account's weddings, and what decides whether its family still reads them. */
+  ofAccount(accountId: string): Promise<(WeddingState & { readonly id: string })[]> {
+    return this.prisma.weddingProject.findMany({
+      where: { accountId, deletedAt: null, isDemo: false },
+      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
+      select: { id: true, status: true, clientAccessUntil: true, archivedAt: true },
     });
   }
 

@@ -2,7 +2,7 @@ import { WEDDING_REFUSALS } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { WeddingProjectStatus } from "../src/generated/prisma/client.js";
-import { type Login, startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
+import { type Login, startWeddings, WEDDINGS, type WeddingsSuite, YEAR } from "./weddings-suite.js";
 
 const TAG = "E2E-WedStatus";
 /** One each for the suite's enquiries: a client has one open enquiry a hotel (AC-26). */
@@ -50,7 +50,7 @@ describe("Wedding status (e2e)", () => {
       })
     ).map((notice) => notice.templateKey);
 
-  it("starts planning once, writes it down, and tells the team but not whoever did it", async () => {
+  it("starts planning once, writes it down, and tells everyone but whoever did it", async () => {
     const id = await wedding("Start");
     const creative = await suite.userId("local:cd");
     const seat = {
@@ -74,8 +74,7 @@ describe("Wedding status (e2e)", () => {
     expect(audits).toEqual([{ ...moved, projectId: id }]);
     expect(await told(creative, id)).toEqual(["wedding.planning_started.team"]);
     expect(await told(await suite.userId("local:pm"), id)).toEqual(["wedding.lead_given"]);
-    // Their access is the same as before, so there is nothing to tell them yet.
-    expect(await told(relative, id)).toEqual([]);
+    expect(await told(relative, id)).toEqual(["wedding.planning_started"]);
   });
 
   it("goes back to where it was, whatever that was, with nothing of the hold left", async () => {
@@ -157,7 +156,9 @@ describe("Wedding status (e2e)", () => {
     const people = await suite.family("message", id);
     const mine = () => suite.call(people.subject, "get", "/projects/weddings");
     const name = `${TAG} Message`;
-    const view = { id, name, status: "setup", holdMessage: null };
+    const days = { dateFrom: `${YEAR}-11-20`, dateTo: `${YEAR}-11-22`, datesTentative: true };
+    const place = { destination: null, primaryHotel: null };
+    const view = { id, name, status: "setup", holdMessage: null, ...days, ...place };
     expect((await mine()).body.data).toEqual({ items: [view] });
     await hold("local:pm", id);
     const res = await mine();

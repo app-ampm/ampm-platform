@@ -214,10 +214,12 @@ export class ChatRepository {
   }
 
   /** The account a hotel enquiry belongs to, so a conversation about it stays with its account. */
-  async enquiryAccount(enquiryId: string): Promise<{ accountId: string; hotelId: string } | null> {
+  async enquiryAccount(
+    enquiryId: string,
+  ): Promise<{ accountId: string; hotelId: string; projectId: string | null } | null> {
     return this.prisma.hotelEnquiry.findFirst({
       where: { id: enquiryId, deletedAt: null },
-      select: { accountId: true, hotelId: true },
+      select: { accountId: true, hotelId: true, projectId: true },
     });
   }
 

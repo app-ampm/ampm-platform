@@ -21,6 +21,8 @@ export interface StaffPerson {
 export interface TeamMemberRow extends StaffPerson {
   readonly membershipId: string;
   readonly isLead: boolean;
+  /** The keys of the same roles ("creative"), which say what they do whatever AMPM calls the role. */
+  readonly roleKeys: readonly string[];
 }
 
 /** Names alone; a deleted role grants nothing, so it names nobody's work. */
@@ -30,7 +32,7 @@ const STAFF_PERSON = {
   roles: {
     where: { role: { deletedAt: null } },
     orderBy: { role: { name: "asc" } },
-    select: { role: { select: { name: true } } },
+    select: { role: { select: { name: true, roleKey: true } } },
   },
 } as const satisfies Prisma.UserSelect;
 
@@ -85,6 +87,7 @@ export class WeddingTeamRepository {
       membershipId: id,
       isLead: projectRole === "project_lead",
       ...toPerson(user),
+      roleKeys: user.roles.map(({ role }) => role.roleKey),
     }));
     return [...rows.filter(({ isLead }) => isLead), ...rows.filter(({ isLead }) => !isLead)];
   }

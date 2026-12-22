@@ -27,6 +27,10 @@ export const isWaitingOnClient = (enquiry: HotelEnquiryClientView): boolean =>
 export const isAnswerDue = (enquiry: HotelEnquiryClientView, now: Date): boolean =>
   isWaitingOnClient(enquiry) && !isProposalExpired(enquiry.answerBy, now);
 
+/** Whether the step is a proposal they can still answer, which comes before anything else on a home. */
+export const needsAnswer = (step: NextStep | null, now: Date): boolean =>
+  step?.kind === "proposal" && isAnswerDue(step.enquiry, now);
+
 /** Where an offer with no last day stands among those that have one: after them all. */
 const NO_LAST_DAY = "9999-12-31";
 

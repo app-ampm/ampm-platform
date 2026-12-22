@@ -8,6 +8,7 @@ import { ServiceAgreementsModule } from "../crm/service-agreements/service-agree
 import { HotelsModule } from "../hotels/hotels.module.js";
 import { ClientWeddingsController } from "./client-weddings.controller.js";
 import { ClientWeddingsService } from "./client-weddings.service.js";
+import { WeddingAbout } from "./wedding-about.service.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { WeddingCreate } from "./wedding-create.service.js";
@@ -37,7 +38,8 @@ import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
  * the module that owns each (`SavedHotelLinks`, `EnquiryLinks`, `AgreementLinks`), never by writing their
  * tables; the family's representatives get their sign-in from the client's module the same way
  * (`ClientSignIns`, D-309). Those modules import nothing from this one; the functions module stands on it,
- * through `WeddingRecords` and `ClientWeddingsService`. PrismaService, ConfigService and the audit kernel
+ * through `WeddingRecords` and `ClientWeddingsService`, and live chat asks `WeddingAbout` which wedding a new
+ * conversation is about (D-315). PrismaService, ConfigService and the audit kernel
  * are @Global; PolicyModule gives the staff who may lead a wedding, NotificationModule tells the one who does.
  */
 @Module({
@@ -71,12 +73,13 @@ import { WeddingsFeatureGuard } from "./weddings-feature.guard.js";
     WeddingFamilyService,
     WeddingAccountsRepository,
     WeddingRecords,
+    WeddingAbout,
     WeddingPlacesService,
     WeddingHotelsRepository,
     WeddingHotelsService,
     WeddingVenuesRepository,
     WeddingVenuesService,
   ],
-  exports: [ClientWeddingsService, WeddingRecords],
+  exports: [ClientWeddingsService, WeddingRecords, WeddingAbout],
 })
 export class ProjectsModule {}

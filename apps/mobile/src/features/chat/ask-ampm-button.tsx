@@ -17,7 +17,7 @@ interface AskAmpmButtonProps {
 }
 
 /**
- * "Ask AMPM" on a hotel or an enquiry (CP-42, D-222): a conversation about that one, for a client
+ * "Ask AMPM" on a hotel, an enquiry or a wedding (CP-42, D-222, D-315): a conversation about that one, for a client
  * only (demo prospects and staff have no chat with AMPM). A secondary action; the page keeps its gold one.
  */
 export function AskAmpmButton({
@@ -29,11 +29,10 @@ export function AskAmpmButton({
 }: AskAmpmButtonProps) {
   const link = usePageLink();
   if (!useIsChatClient()) return null;
-  const params = about.enquiryId
-    ? { enquiryId: about.enquiryId }
-    : about.hotelId
-      ? { hotelId: about.hotelId }
-      : {};
+  const { enquiryId, hotelId, projectId } = about;
+  const params = enquiryId
+    ? { enquiryId }
+    : { ...(hotelId ? { hotelId } : {}), ...(projectId ? { projectId } : {}) };
   const page = link({ pathname: "/portal/chat/new", params });
   if (compact) {
     return (

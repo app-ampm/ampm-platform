@@ -1,10 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import { errors, type ConversationCreate, type ConversationTopic } from "@ampm/core";
 
+import type { Principal } from "../../policy/principal.types.js";
+import { WeddingAbout } from "../projects/wedding-about.service.js";
 import { ChatRepository } from "./chat.repository.js";
 
 /** What a new conversation is about, as stored. */
 export interface ConversationAbout {
+  /** The wedding, which brings in the team that works on it; null when there is none, or no telling which. */
+  readonly projectId: string | null;
   readonly topic: ConversationTopic;
   readonly hotelId: string | null;
   readonly hotelEnquiryId: string | null;
@@ -16,16 +20,40 @@ export interface ConversationAbout {
  * choose", W5 slice 5c, D-227), or nothing in particular. Any of the first three makes it a hotel
  * conversation, which the Hotel team handles; an enquiry of another account is the 404 of a missing one.
  * The destination itself is not stored: the client's first message names it.
+ *
+ * And which wedding (slice 1h, D-315): the enquiry's own when it has one, else the one the writer names,
+ * else the family's only one. A client asks about a wedding of theirs, staff about one of the account's.
  */
 @Injectable()
 export class ChatSubjects {
-  constructor(private readonly chat: ChatRepository) {}
+  constructor(
+    private readonly chat: ChatRepository,
+    private readonly weddings: WeddingAbout,
+  ) {}
 
-  async about(accountId: string, request: ConversationCreate): Promise<ConversationAbout> {
+  async about(
+    principal: Principal,
+    accountId: string,
+    request: ConversationCreate,
+  ): Promise<ConversationAbout> {
+    const { projectId: enquirys, ...subject } = await this.subject(accountId, request);
+    if (enquirys) return { ...subject, projectId: enquirys };
+    const named = request.projectId;
+    const projectId = await (principal.type === "client"
+      ? this.weddings.forFamily(principal, named)
+      : this.weddings.forAccount(accountId, named));
+    return { ...subject, projectId };
+  }
+
+  private async subject(
+    accountId: string,
+    request: ConversationCreate,
+  ): Promise<Omit<ConversationAbout, "projectId"> & { readonly projectId?: string | null }> {
     if (request.hotelEnquiryId) {
       const enquiry = await this.chat.enquiryAccount(request.hotelEnquiryId);
       if (!enquiry || enquiry.accountId !== accountId) throw errors.notFound("No such enquiry");
-      return { topic: "hotel", hotelId: enquiry.hotelId, hotelEnquiryId: request.hotelEnquiryId };
+      const { hotelId, projectId } = enquiry;
+      return { topic: "hotel", hotelId, hotelEnquiryId: request.hotelEnquiryId, projectId };
     }
     if (request.hotelId) {
       if (!(await this.chat.hotelExists(request.hotelId))) throw errors.notFound("No such hotel");

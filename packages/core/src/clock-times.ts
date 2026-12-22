@@ -87,3 +87,19 @@ export function readTime(text: string): string | null {
   const hour = hourOf(Number(hours), half);
   return hour === null ? null : `${String(hour).padStart(2, "0")}:${minutes}`;
 }
+
+/**
+ * A time of day as a family says it: "4 pm", "7:30 pm", "12 noon". The team's own pages keep the 24-hour
+ * clock.
+ *
+ * @example
+ * spokenTime("19:30"); // "7:30 pm"
+ */
+export function spokenTime(time: string): string {
+  if (time === "12:00") return "12 noon";
+  if (time === "00:00") return "12 midnight";
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  const hour = hours % HALF_DAY === 0 ? HALF_DAY : hours % HALF_DAY;
+  const past = minutes === 0 ? "" : `:${String(minutes).padStart(2, "0")}`;
+  return `${hour}${past} ${hours < HALF_DAY ? "am" : "pm"}`;
+}

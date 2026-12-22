@@ -9,7 +9,7 @@ import { serviceAgreementStatus } from "./service-agreements";
  * Contracts for wedding projects as staff work them (Module E, phase 2 slice 1a, D-304): the list
  * (TW-30), creating one (TW-31) and one wedding's record (TW-32). Every field here is CLIENT or INTERNAL
  * class; the one restricted field, `internalNotes`, is present only for a reader whose role reads it.
- * The family's own views are a separate, narrower contract (CP-20, CP-21).
+ * The family's own views are a separate, narrower contract (`client-weddings.ts`, CP-20 and CP-21).
  */
 
 /**
@@ -243,22 +243,6 @@ export const weddingProjectStaffView = weddingProjectSummary.extend({
   updatedAt: isoDateTime,
 });
 export type WeddingProjectStaffView = z.infer<typeof weddingProjectStaffView>;
-
-/**
- * A wedding as its own family reads it (D-307). `holdMessage` is what AMPM left them while it is on hold;
- * the team's reason is not here, and that there is one is not said either.
- */
-export const clientWeddingView = z.object({
-  id: uuid,
-  name: z.string(),
-  status: weddingProjectStatus,
-  holdMessage: z.string().nullable(),
-});
-export type ClientWeddingView = z.infer<typeof clientWeddingView>;
-
-/** The signed-in client's weddings, soonest first: one, in all but a few cases. */
-export const clientWeddingList = z.object({ items: z.array(clientWeddingView) });
-export type ClientWeddingList = z.infer<typeof clientWeddingList>;
 
 /** The weddings list's filters. `month` ("2027-02") keeps weddings with a day in that month. */
 export const weddingProjectListQuery = cursorQuery.extend({

@@ -6,7 +6,6 @@ import { clientAmount } from "@ampm/core";
 import { Artwork, Card, Screen, Stack, Text, formatMoney } from "@ampm/ui";
 
 import { PicturePage } from "@/components/picture-page";
-import { WeddingsOnHold } from "@/features/own-weddings/wedding-stop-note";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { PaymentHistory } from "./payment-history";
@@ -16,7 +15,6 @@ import { endedWords } from "./plan-status.format";
 import { hasHotelAssistance, termWords } from "./portal.format";
 import { StillYours } from "./still-yours";
 import { usePlanPurchase } from "./use-plan-purchase";
-import { WeddingHotelsCallout } from "./wedding-hotels-callout";
 
 export interface EndedViewProps {
   readonly me: MeResponse;
@@ -71,8 +69,6 @@ function PhoneEnded({ me, term, tabBar }: Pick<EndedViewProps, "me" | "tabBar"> 
       picture={<Artwork name="haveli" className="absolute inset-0" />}
       tabBar={tabBar}
     >
-      <WeddingsOnHold />
-      <WeddingHotelsCallout me={me} />
       <EndedWords term={term} />
       <StillYours canAsk={hasHotelAssistance(me)} />
       <PaymentHistory hidesWhenEmpty />
@@ -83,8 +79,6 @@ function PhoneEnded({ me, term, tabBar }: Pick<EndedViewProps, "me" | "tabBar"> 
 function DeskEnded({ me, term }: Pick<EndedViewProps, "me"> & TermProps) {
   return (
     <Screen width="split">
-      <WeddingsOnHold />
-      <WeddingHotelsCallout me={me} />
       <Card tone="paper" padding="none" className="md:flex-row">
         <Artwork name="dunes" className="min-h-96 flex-1" />
         <View className="flex-1 justify-center p-8 lg:p-11">

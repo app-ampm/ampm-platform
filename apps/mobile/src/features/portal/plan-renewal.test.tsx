@@ -2,7 +2,6 @@ import type { PortalPlan } from "@ampm/core";
 
 import { renderWithApi } from "../../test/api";
 import { fireEvent, screen } from "../../test/render";
-import { PAVILION } from "../hotels/hotels-screen.fixtures";
 import { PlanScreen } from "./plan-screen";
 import {
   ME_LOCKED,
@@ -101,31 +100,6 @@ describe("The client's plan and renewal (CP-01, CP-11, D-217)", () => {
     expect(screen.getByText("Another month, from the day you pay.")).toBeOnTheScreen();
     expect(screen.queryByTestId("activation-steps")).toBeNull();
     expect(await screen.findByTestId(`receipt-${RECEIPT.id}`)).toBeOnTheScreen();
-  });
-
-  it("keeps a wedding's own hotel open once the plan has ended (D-311)", async () => {
-    const wedded = {
-      ...ME_LOCKED,
-      entitlements: {
-        ...ME_LOCKED.entitlements,
-        modules: ["hotel_discovery" as const],
-        hotelReach: ["project_hotels" as const],
-      },
-    };
-    const ended: PortalPlan = {
-      current: { ...TERM, status: "expired" },
-      next: null,
-      renewable: true,
-    };
-    await renderPortal(
-      portalApi(wedded, {
-        "GET /crm/portal/plan": () => jsonResponse({ data: ended }),
-        "GET /hotels": () => jsonResponse({ data: { items: [PAVILION], nextCursor: null } }),
-      }),
-    );
-    expect(await screen.findByText("Your wedding’s hotel is open to you")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("link", { name: "Look at it" }));
-    expect(mockPush).toHaveBeenCalledWith("/hotels");
   });
 
   it("sells nothing over a plan AMPM has paused", async () => {

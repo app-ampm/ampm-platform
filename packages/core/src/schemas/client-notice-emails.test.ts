@@ -37,6 +37,7 @@ describe("client notice emails (D-250)", () => {
   it("link to the notice's subject, and nowhere for a notice without an email", () => {
     expect(clientNoticePath("proposal.shared", "p-1")).toBe("/portal/proposals/p-1");
     expect(clientNoticePath("subscription.activated", "u-1")).toBe("/portal/plan");
+    expect(clientNoticePath("wedding.on_hold", "w-1")).toBe("/portal/wedding?wedding=w-1");
     expect(clientNoticePath("proposal.shared", null)).toBeNull();
     expect(clientNoticePath("enquiry.submitted", "e-1")).toBeNull();
   });

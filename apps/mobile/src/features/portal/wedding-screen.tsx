@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from "react";
 
-import { useMe } from "@ampm/api-client";
+import { hasOwnWedding, useClientWeddings, useMe } from "@ampm/api-client";
 import {
   ArchImage,
   Button,
   Columns,
   FunctionMark,
+  QueryErrorState,
   Row,
   Screen,
+  ScreenHeader,
   Stack,
   Text,
   useBreakpoint,
@@ -17,6 +19,9 @@ import {
 } from "@ampm/ui";
 
 import { DemoContactSheet } from "@/features/demo/demo-contact-sheet";
+import { OwnWeddingLoading } from "@/features/own-weddings/own-wedding-loading";
+import { OwnWeddingScreen } from "@/features/own-weddings/own-wedding-screen";
+import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 import type { DemoContactKind } from "@ampm/core";
 
@@ -93,13 +98,8 @@ function WhatOpens({ ask }: { readonly ask: PressTarget }) {
   );
 }
 
-/**
- * The Wedding and Approvals tabs until AMPM is appointed, `/portal/wedding` (CP-01): what the tab
- * becomes, and who to ask. The wedding itself takes this place with its module.
- *
- *   <WeddingScreen tabBar={<AppTabBar />} />
- */
-export function WeddingScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
+/** Until AMPM is appointed (CP-01): what the tab becomes, and who to ask. */
+function LockedWedding({ tabBar }: { readonly tabBar?: ReactNode }) {
   const { ask, asking, close } = useAskAboutPlanning();
   return (
     <Screen width="wide" tabBar={tabBar} testID="wedding-locked">
@@ -110,4 +110,46 @@ export function WeddingScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
       <DemoContactSheet kind={asking} onClose={close} />
     </Screen>
   );
+}
+
+export interface WeddingScreenProps {
+  /** The one the address names; without it, the wedding that is under way. */
+  readonly weddingId?: string | undefined;
+  readonly tabBar?: ReactNode;
+}
+
+/**
+ * The Wedding tab, `/portal/wedding`: the client's own wedding once AMPM plans it (CP-21, D-315), and before
+ * that what the tab becomes. `/me` and their weddings say which, so nobody whose wedding is under way is
+ * shown the locked page while they load or when they don't.
+ *
+ *   <WeddingScreen weddingId={wedding} tabBar={<AppTabBar />} />
+ */
+export function WeddingScreen({ weddingId, tabBar }: WeddingScreenProps) {
+  const me = useMe();
+  const weddings = useClientWeddings();
+  const goToSignIn = useGoToSignIn();
+  const isOnOne = hasOwnWedding(me.data);
+  const failed = me.isError ? me : isOnOne && weddings.isError ? weddings : null;
+  if (failed) {
+    return (
+      <Screen width="wide" tabBar={tabBar} header={<ScreenHeader title="Your wedding" />}>
+        <QueryErrorState
+          error={failed.error}
+          onRetry={() => void failed.refetch()}
+          onSignIn={goToSignIn}
+        />
+      </Screen>
+    );
+  }
+  if (me.isPending || (isOnOne && weddings.isPending)) {
+    return (
+      <Screen width="split" tabBar={tabBar}>
+        <OwnWeddingLoading />
+      </Screen>
+    );
+  }
+  const items = weddings.data?.items ?? [];
+  if (!isOnOne || items.length === 0) return <LockedWedding tabBar={tabBar} />;
+  return <OwnWeddingScreen weddings={items} weddingId={weddingId} tabBar={tabBar} />;
 }

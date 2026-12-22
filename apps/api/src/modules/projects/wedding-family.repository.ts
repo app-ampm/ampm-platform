@@ -14,6 +14,19 @@ const REPRESENTATIVE = {
 
 export type RepresentativeRow = Prisma.ProjectMemberGetPayload<{ select: typeof REPRESENTATIVE }>;
 
+/** One of the client's own people, as the family reads them (CP-21). */
+const CONTACT = {
+  id: true,
+  userId: true,
+  name: true,
+  relation: true,
+  phone: true,
+  email: true,
+  isDecisionMaker: true,
+} as const satisfies Prisma.AccountContactSelect;
+
+export type FamilyContactRow = Prisma.AccountContactGetPayload<{ select: typeof CONTACT }>;
+
 /** Those who represent a family now, invited or in: never one who was taken off. */
 const live = { projectRole: "client_representative", deletedAt: null } as const;
 
@@ -28,6 +41,15 @@ export class WeddingFamilyRepository {
       where: { projectId, ...live, status: { not: "removed" } },
       orderBy: [{ clientSide: "asc" }, { createdAt: "asc" }],
       select: REPRESENTATIVE,
+    });
+  }
+
+  /** The people AMPM has for the wedding's client, in the order they were recorded (the read of D-063). */
+  contacts(projectId: string): Promise<FamilyContactRow[]> {
+    return this.prisma.accountContact.findMany({
+      where: { account: { weddingProjects: { some: { id: projectId } } }, deletedAt: null },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: CONTACT,
     });
   }
 

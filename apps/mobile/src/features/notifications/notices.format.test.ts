@@ -26,14 +26,14 @@ describe("noticeCopy", () => {
     expect(noticeCopy(notice({ templateKey: "subscription.expiring" })).title).toBe(
       "Your plan ends soon",
     );
-    expect(noticeCopy(notice({ templateKey: "subscription.expired" })).href).toBe("/portal");
+    expect(noticeCopy(notice({ templateKey: "subscription.expired" })).href).toBe("/portal/plan");
     expect(noticeCopy(notice({ templateKey: "subscription.suspended" })).title).toBe(
       "Your plan is paused",
     );
     expect(noticeCopy(notice({ templateKey: "subscription.resumed" })).href).toBe("/hotels");
-    expect(noticeCopy(notice({ templateKey: "subscription.cancelled" })).href).toBe("/portal");
+    expect(noticeCopy(notice({ templateKey: "subscription.cancelled" })).href).toBe("/portal/plan");
     const extended = noticeCopy(notice({ templateKey: "subscription.extended" }));
-    expect(extended).toMatchObject({ title: "Your plan was extended", href: "/portal" });
+    expect(extended).toMatchObject({ title: "Your plan was extended", href: "/portal/plan" });
   });
 
   it("opens the proposal AMPM commented on (D-228)", () => {

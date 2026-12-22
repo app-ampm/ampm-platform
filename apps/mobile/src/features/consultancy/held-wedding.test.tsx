@@ -8,6 +8,7 @@ import {
 import { renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { onWedding, OWN_WEDDING } from "../own-weddings/own-weddings.fixtures";
 import { ME_SUBSCRIBER } from "../portal/portal.fixtures";
 import {
   DECISION_ROUTE,
@@ -39,20 +40,14 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindow.width, height: 900, scale: 2, fontScale: 1 }),
 }));
 
-const WEDDING_ID = "018f0000-0000-7000-8000-0000000e0001";
+const WEDDING_ID = OWN_WEDDING.id;
 const WEDDING: ClientWeddingView = {
-  id: WEDDING_ID,
-  name: "Ananya & Kabir",
+  ...OWN_WEDDING,
   status: "on_hold",
   holdMessage: "Back after the holidays.",
 };
-const { entitlements } = ME_SUBSCRIBER;
 /** A client with a plan of their own, so only the wedding holds its enquiry back. */
-const ME: MeResponse = {
-  ...ME_SUBSCRIBER,
-  features: ["weddings"],
-  entitlements: { ...entitlements, modules: [...entitlements.modules, "wedding_workspace"] },
-};
+const ME: MeResponse = onWedding(ME_SUBSCRIBER);
 const VISIT = {
   id: "018f0000-0000-7000-8000-0000000005a1",
   enquiryId: ENQUIRY_ID,

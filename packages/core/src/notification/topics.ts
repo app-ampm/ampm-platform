@@ -129,8 +129,13 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["client"],
     label: "Your wedding",
     description:
-      "When your wedding opens in the app, when AMPM puts it on hold, and when the planning starts again.",
-    eventTypes: ["wedding.family_joined", "wedding.on_hold", "wedding.resumed"],
+      "When your wedding opens in the app, when the planning starts, and when AMPM puts it on hold or starts again.",
+    eventTypes: [
+      "wedding.family_joined",
+      "wedding.planning_started",
+      "wedding.on_hold",
+      "wedding.resumed",
+    ],
     channels: CLIENT_CHANNELS,
     mandatory: false,
     feature: WEDDINGS_FEATURE,

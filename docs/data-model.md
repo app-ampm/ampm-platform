@@ -2441,7 +2441,7 @@ erDiagram
     conversations {
         uuid id PK
         uuid account_id FK
-        uuid project_id FK "nullable, subscriber conversations have no project"
+        uuid project_id FK "nullable, the wedding it is about; none for a client on no wedding"
         string subject
         string status "enum open / waiting_on_client / closed"
         uuid assigned_user_id FK "nullable"

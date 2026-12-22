@@ -2404,7 +2404,7 @@ Created at stage: **Any (client or staff opens a chat)** · Default editor: CR o
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
 | `account_id` (FK) | references client_accounts |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | At creation | — |
-| `project_id` (FK) | references wedding_projects; nullable, subscriber conversations have no project |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | Optional | — |
+| `project_id` (FK) | references wedding_projects; nullable, the wedding it is about; none for a client on no wedding |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | Optional | — |
 | `subject` | string, up to 255 characters |  | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | At creation | — |
 | `status` | one of the listed options | open, waiting_on_client, closed | CR opens; SM, PM (a), HT, RG (a), HL (a), SA handle | CLIENT | At creation | open and waiting_on_client surface on the team dashboard; closed after inactivity per configuration |
 | `assigned_user_id` (FK) | references users; nullable |  | SA; the handling team | CLIENT | Optional | Assignee notified in real time |

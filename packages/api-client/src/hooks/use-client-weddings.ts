@@ -1,5 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { clientWeddingList, WEDDINGS_FEATURE, type ClientWeddingList } from "@ampm/core";
+import {
+  clientWeddingDetail,
+  clientWeddingList,
+  WEDDINGS_FEATURE,
+  type ClientWeddingDetail,
+  type ClientWeddingList,
+  type MeResponse,
+} from "@ampm/core";
 
 import { useApiClient } from "../provider";
 import { isFeatureOn } from "../staff-access";
@@ -9,6 +16,21 @@ import { ME_QUERY_KEY, useMe } from "./use-me";
 export const CLIENT_WEDDINGS_QUERY_KEY = ["projects", "weddings"] as const;
 
 /**
+ * Whether the signed-in client is on a wedding AMPM plans, with weddings switched on (D-315): it opens
+ * their Wedding tab and makes their home the wedding's.
+ *
+ * @example
+ * const isOpen = hasOwnWedding(useMe().data);
+ */
+export function hasOwnWedding(me: MeResponse | undefined): boolean {
+  return (
+    me?.principal.type === "client" &&
+    isFeatureOn(me, WEDDINGS_FEATURE) &&
+    me.entitlements.modules.includes("wedding_workspace")
+  );
+}
+
+/**
  * The signed-in client's own weddings (`GET /projects/weddings`, D-307): where each stands and what AMPM
  * left them while one is on hold. Asks nothing while weddings are switched off, or of someone on none.
  *
@@ -16,15 +38,26 @@ export const CLIENT_WEDDINGS_QUERY_KEY = ["projects", "weddings"] as const;
  */
 export function useClientWeddings() {
   const api = useApiClient();
-  const me = useMe().data;
-  const enabled =
-    me?.principal.type === "client" &&
-    isFeatureOn(me, WEDDINGS_FEATURE) &&
-    me.entitlements.modules.includes("wedding_workspace");
+  const enabled = hasOwnWedding(useMe().data);
   return useQuery<ClientWeddingList>({
     queryKey: CLIENT_WEDDINGS_QUERY_KEY,
     queryFn: ({ signal }) => api.get("/projects/weddings", clientWeddingList, signal),
     enabled,
+  });
+}
+
+/**
+ * One of the client's weddings in full (`GET /projects/weddings/{id}`, CP-21): its hotels, the family's
+ * people and who at AMPM works on it.
+ *
+ *   const team = useClientWedding(wedding.id).data?.team;
+ */
+export function useClientWedding(projectId: string) {
+  const api = useApiClient();
+  return useQuery<ClientWeddingDetail>({
+    queryKey: [...CLIENT_WEDDINGS_QUERY_KEY, projectId],
+    queryFn: ({ signal }) =>
+      api.get(`/projects/weddings/${projectId}`, clientWeddingDetail, signal),
   });
 }
 

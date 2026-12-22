@@ -66,6 +66,10 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Wedding given to you",
     when: "When someone is given a wedding to run",
   },
+  "wedding.planning_started": {
+    name: "Planning started",
+    when: "When you start planning a client’s wedding",
+  },
   "wedding.on_hold": {
     name: "Wedding on hold",
     when: "When you put a client’s wedding on hold",

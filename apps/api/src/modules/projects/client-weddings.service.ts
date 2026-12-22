@@ -1,31 +1,69 @@
 import { Injectable } from "@nestjs/common";
-import { errors, type ClientWeddingList } from "@ampm/core";
+import { errors, type ClientWeddingDetail, type ClientWeddingList } from "@ampm/core";
 
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { weddingAccess } from "../../policy/wedding-state.js";
-import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
-import { toClientWeddingView } from "./wedding-projects.view.js";
+import {
+  familyPeople,
+  toClientWeddingDetail,
+  toClientWeddingView,
+} from "./client-weddings.view.js";
+import { WeddingFamilyRepository } from "./wedding-family.repository.js";
+import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
+import { WeddingProjectsRepository, type ClientWeddingRow } from "./wedding-projects.repository.js";
+import { WeddingTeamRepository } from "./wedding-team.repository.js";
+import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 
 /**
  * A family's own weddings (D-307): those they represent and may still read, where each stands, and what AMPM
- * left them while one is on hold. Gated on the wedding workspace, so anyone else gets the 404 of a page that
- * is not there. The rest of the wedding joins it in slice 1h (CP-20, CP-21).
+ * left them while one is on hold; and one of them in full (CP-21, D-315). Gated on the wedding workspace, so
+ * anyone else gets the 404 of a page that is not there.
  */
 @Injectable()
 export class ClientWeddingsService {
-  constructor(private readonly weddings: WeddingProjectsRepository) {}
+  constructor(
+    private readonly weddings: WeddingProjectsRepository,
+    private readonly hotels: WeddingHotelsRepository,
+    private readonly venues: WeddingVenuesRepository,
+    private readonly family: WeddingFamilyRepository,
+    private readonly team: WeddingTeamRepository,
+  ) {}
 
   async list(principal: Principal, now: Date = new Date()): Promise<ClientWeddingList> {
-    entitlementGate(principal, "wedding_workspace", false);
-    const rows = await this.weddings.forClient(principal);
-    const readable = rows.filter((row) => weddingAccess(row, now) !== "archived");
-    return { items: readable.map(toClientWeddingView) };
+    const rows = await this.readable(principal, now);
+    return { items: rows.map(toClientWeddingView) };
+  }
+
+  async get(principal: Principal, projectId: string): Promise<ClientWeddingDetail> {
+    const { userId } = entitlementGate(principal, "wedding_workspace", false);
+    const wedding = await this.own(principal, projectId);
+    const [hotels, venues, representatives, contacts, team] = await Promise.all([
+      this.hotels.list(projectId),
+      this.venues.list(projectId),
+      this.family.list(projectId),
+      this.family.contacts(projectId),
+      this.team.members(projectId),
+    ]);
+    const family = familyPeople(representatives, contacts, userId);
+    return toClientWeddingDetail({ wedding, hotels, venues, family, team });
   }
 
   /** Refuses (404) a wedding that is not the caller's, or that they may no longer read. */
   async requireOwn(principal: Principal, projectId: string): Promise<void> {
-    const { items } = await this.list(principal);
-    if (!items.some(({ id }) => id === projectId)) throw errors.notFound();
+    await this.own(principal, projectId);
+  }
+
+  private async own(principal: Principal, projectId: string): Promise<ClientWeddingRow> {
+    const rows = await this.readable(principal, new Date());
+    const wedding = rows.find(({ id }) => id === projectId);
+    if (!wedding) throw errors.notFound();
+    return wedding;
+  }
+
+  private async readable(principal: Principal, now: Date): Promise<ClientWeddingRow[]> {
+    entitlementGate(principal, "wedding_workspace", false);
+    const rows = await this.weddings.forClient(principal);
+    return rows.filter((row) => weddingAccess(row, now) !== "archived");
   }
 }
