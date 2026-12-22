@@ -1,4 +1,4 @@
-import type { HotelInfoRequestStatus } from "@ampm/core";
+import { errors, type HotelInfoRequestStatus } from "@ampm/core";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -47,7 +47,7 @@ function build(current: RequestRow) {
   const journal = { event: vi.fn(async () => undefined), record: vi.fn(async () => undefined) };
   const reader = {
     detail: vi.fn(async () => ({})),
-    reopenedExpiry: vi.fn(async (): Promise<Date | null> => null),
+    handedBackExpiry: vi.fn(async (): Promise<Date | null> => null),
   };
   const mailer = { sendChangesRequested: vi.fn(async () => "queued" as const) };
   const service = new HotelInfoRequestReviewService(
@@ -130,6 +130,37 @@ describe("HotelInfoRequestReviewService", () => {
     }
   });
 
+  it("asks for changes on a link that works again, recorded as more time (D-280)", async () => {
+    const { service, repo, journal, reader } = build(requestRow("in_review"));
+    const expiresAt = new Date("2027-01-20T10:00:00.000Z");
+    reader.handedBackExpiry.mockResolvedValueOnce(expiresAt);
+    await service.requestChanges(REQUEST_ID, { note: "Please add the new hall" }, HT);
+    expect(repo.updateIf).toHaveBeenCalledWith(
+      REQUEST_ID,
+      { statuses: ["in_review"] },
+      expect.objectContaining({ status: "changes_requested", expiresAt }),
+      TX,
+    );
+    expect(journal.event).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: "expiry_extended",
+        detail: { from: EXPIRES.toISOString(), to: expiresAt.toISOString() },
+      }),
+      TX,
+    );
+  });
+
+  it("asks for no changes on a link past every extension (409), writing and emailing nothing", async () => {
+    const { service, repo, journal, reader, mailer } = build(requestRow("submitted"));
+    reader.handedBackExpiry.mockRejectedValueOnce(errors.conflict("ended too long ago"));
+    await expect(
+      service.requestChanges(REQUEST_ID, { note: "Please add the new hall" }, HT),
+    ).rejects.toMatchObject({ code: "conflict" });
+    expect(repo.updateIf).not.toHaveBeenCalled();
+    expect(journal.event).not.toHaveBeenCalled();
+    expect(mailer.sendChangesRequested).not.toHaveBeenCalled();
+  });
+
   it("rejects from submitted or in_review, with the reason", async () => {
     for (const status of ["submitted", "in_review"] as const) {
       const { service, repo, journal } = build(requestRow(status));
@@ -174,7 +205,7 @@ describe("HotelInfoRequestReviewService", () => {
   it("reopens with the reviewer's note, and with a link that works again", async () => {
     const { service, repo, journal, reader } = build(requestRow("merged", HOTEL_ID));
     const expiresAt = new Date("2027-01-20T10:00:00.000Z");
-    reader.reopenedExpiry.mockResolvedValueOnce(expiresAt);
+    reader.handedBackExpiry.mockResolvedValueOnce(expiresAt);
     await service.reopen(REQUEST_ID, { note: "Please add the new hall" }, HT);
     expect(repo.updateIf).toHaveBeenCalledWith(
       REQUEST_ID,

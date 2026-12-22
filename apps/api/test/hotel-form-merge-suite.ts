@@ -38,6 +38,11 @@ export function mergeCalls(suite: () => FormSuite) {
         .post(`${base(id)}/reopen`)
         .set("Authorization", as(role))
         .send(body),
+    requestChanges: (role: Role, id: string, note: string) =>
+      http()
+        .post(`${base(id)}/request-changes`)
+        .set("Authorization", as(role))
+        .send({ note }),
     reject: (role: Role, id: string, reason: string) =>
       http()
         .post(`${base(id)}/reject`)

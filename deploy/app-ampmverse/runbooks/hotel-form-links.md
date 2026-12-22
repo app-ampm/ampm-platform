@@ -51,7 +51,7 @@ Send the new link only to the hotel's known contact. If someone asks for a new l
 - **"Extend"** pushes the expiry back, up to the configured extension past the first expiry ("Extension past the first expiry (days)", 60 by default).
 - **"Revoke"** ends the request for good, with a reason. It is offered while the request is open or awaiting changes. A new request starts from nothing.
 - **Remove a person**: on the review screen's "People" card, "Remove". Their sessions end and their place is freed. The app offers it once the request has been submitted (submitted, in review or awaiting changes). While a request is still being filled in, reissue instead.
-- **"Request changes"** unlocks the form and emails the hotel; they read your note in the form. **"Reopen"** unlocks a merged request so the hotel can revise and submit again.
+- **"Ask for changes"** unlocks the form and emails the hotel; they read your note in the form. **"Open it again"** unlocks a merged request so the hotel can revise and submit again. Both give the hotel's link its usual days from now, so an ended link works again with nothing to extend first. A link past the longest extension is refused: add the answers to the hotels list or turn the form down, then send a new form.
 
 ## When it is the server
 
