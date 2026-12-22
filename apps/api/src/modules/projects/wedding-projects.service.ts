@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   errors,
+  formatDay,
   type WeddingProjectCounts,
   type WeddingProjectListQuery,
   type WeddingProjectPage,
@@ -10,8 +11,11 @@ import {
 } from "@ampm/core";
 import { can } from "@ampm/policy";
 
+import { changesOf, isChanged, type Changes } from "../../common/changes.js";
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import { isoDay, storedDay } from "../../db/stored-times.js";
+import { functionOutside } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
@@ -23,31 +27,19 @@ import {
   type WeddingPatch,
   type WeddingRow,
 } from "./wedding-projects.repository.js";
-import {
-  isoDay,
-  storedDay,
-  toWeddingStaffView,
-  toWeddingSummary,
-} from "./wedding-projects.view.js";
+import { toWeddingStaffView, toWeddingSummary } from "./wedding-projects.view.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 
 const NOTES = "projects.project_internal_notes";
 /** Once a wedding has begun, its dates may be corrected to days that have passed. */
 const BEGUN: ReadonlySet<WeddingProjectStatus> = new Set(["live", "closure"]);
 
-/** The stored fields a request changes, for the row and for the audit's before and after. */
-function changesOf(row: WeddingRow, request: WeddingProjectUpdateRequest) {
-  const before: Record<string, unknown> = {};
-  const after: Record<string, unknown> = {};
-  for (const key of Object.keys(request) as (keyof WeddingProjectUpdateRequest)[]) {
-    const stored = row[key];
-    const current = stored instanceof Date ? isoDay(stored) : stored;
-    if (request[key] === undefined || request[key] === current) continue;
-    before[key] = current;
-    after[key] = request[key];
-  }
-  return { before, after: after as WeddingProjectUpdateRequest };
-}
+/** A wedding as an edit would send it, its days as the wire has them. */
+const asSent = (row: WeddingRow) => ({
+  ...row,
+  dateFrom: isoDay(row.dateFrom),
+  dateTo: isoDay(row.dateTo),
+});
 
 function toPatch({ dateFrom, dateTo, ...rest }: WeddingProjectUpdateRequest): WeddingPatch {
   return {
@@ -102,12 +94,12 @@ export class WeddingProjectsService {
       throw errors.forbidden("You cannot change this wedding's internal notes");
     }
     if (row.status === "closed") throw errors.conflict("This wedding is closed");
-    const { before, after } = changesOf(row, request);
-    if (Object.keys(after).length > 0) {
-      await this.assertHolds(row, after);
+    const changes = changesOf<WeddingProjectUpdateRequest>(asSent(row), request);
+    if (isChanged(changes)) {
+      await this.assertHolds(row, changes.after);
       const actorId = staffId(principal);
-      await this.write(row, { before, after }, actorId);
-      await this.notices.leadGiven(id, after.projectLeadUserId, actorId);
+      await this.write(row, changes, actorId);
+      await this.notices.leadGiven(id, changes.after.projectLeadUserId, actorId);
     }
     return this.get(principal, access, id);
   }
@@ -129,7 +121,7 @@ export class WeddingProjectsService {
 
   private async write(
     row: WeddingRow,
-    changes: { before: Record<string, unknown>; after: WeddingProjectUpdateRequest },
+    changes: Changes<WeddingProjectUpdateRequest>,
     actorId: string,
   ): Promise<void> {
     const { after } = changes;
@@ -138,6 +130,9 @@ export class WeddingProjectsService {
       if (agreementId) await this.takeAgreement(row, agreementId, actorId, tx);
       if (leadUserId) await this.team.handOver({ projectId: row.id, leadUserId, actorId }, tx);
       await this.weddings.update(row.id, toPatch(after), actorId, tx);
+      if ("dateFrom" in after || "dateTo" in after || "datesTentative" in after) {
+        await this.assertFunctionsWithin(row.id, tx);
+      }
       await this.audit.record(
         {
           action: "update",
@@ -149,6 +144,20 @@ export class WeddingProjectsService {
         tx,
       );
     });
+  }
+
+  /**
+   * Once a wedding's dates are settled every function is on one of its days, so days that leave one out are
+   * refused on the end it falls beyond. Asked after the write, which holds the wedding: no function can be
+   * moved in between.
+   */
+  private async assertFunctionsWithin(id: string, tx: Prisma.TransactionClient): Promise<void> {
+    const days = await this.weddings.daysOf(id, tx);
+    const outside = days.datesTentative ? null : await functionOutside(tx, id, days);
+    if (!outside) return;
+    const isBefore = outside.functionDate < days.dateFrom;
+    const message = `${outside.name} is on ${formatDay(isoDay(outside.functionDate))}. Move it first, or keep the dates tentative.`;
+    throw errors.validation([{ path: isBefore ? "dateFrom" : "dateTo", message }]);
   }
 
   /** The main agreement is one already on this wedding, or one of the client's that it now takes. */

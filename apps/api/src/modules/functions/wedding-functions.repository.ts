@@ -1,0 +1,124 @@
+import { Injectable } from "@nestjs/common";
+
+import { PrismaService } from "../../db/prisma.service.js";
+import type { FunctionStatus, Prisma } from "../../generated/prisma/client.js";
+
+/**
+ * A function with the words for its kind and its place, which come through its own relations (D-063). A
+ * place that was since taken off its hotel, or a kind since retired, is still named.
+ */
+const FUNCTION_SELECT = {
+  id: true,
+  functionType: { select: { id: true, typeKey: true, name: true } },
+  name: true,
+  functionDate: true,
+  startTime: true,
+  endTime: true,
+  venueKind: true,
+  hotelVenueId: true,
+  hotelVenue: {
+    select: {
+      id: true,
+      name: true,
+      capacityBanquet: true,
+      capacityReception: true,
+      hotel: { select: { name: true } },
+    },
+  },
+  externalVenueId: true,
+  externalVenue: { select: { id: true, name: true, capacity: true, address: true } },
+  guestEstimate: true,
+  theme: true,
+  dressCode: true,
+  status: true,
+  cancelledAt: true,
+  readinessStatus: true,
+  logisticsNotes: true,
+  internalNotes: true,
+  updatedAt: true,
+} as const satisfies Prisma.WeddingFunctionSelect;
+
+export type WeddingFunctionRow = Prisma.WeddingFunctionGetPayload<{
+  select: typeof FUNCTION_SELECT;
+}>;
+
+/** What the team writes of a function, as it is stored. */
+export type FunctionData = Pick<
+  Prisma.WeddingFunctionUncheckedCreateInput,
+  | "functionTypeId"
+  | "name"
+  | "functionDate"
+  | "startTime"
+  | "endTime"
+  | "venueKind"
+  | "hotelVenueId"
+  | "externalVenueId"
+  | "guestEstimate"
+  | "theme"
+  | "dressCode"
+  | "logisticsNotes"
+  | "internalNotes"
+>;
+
+/** A change of a function: what the team edits, or where it stands. */
+type FunctionPatch = Partial<FunctionData> & {
+  readonly status?: FunctionStatus;
+  readonly cancelledAt?: Date | null;
+  readonly deletedAt?: Date;
+};
+
+/** Queries on `functions`. The caller has shown that it reaches the wedding they belong to. */
+@Injectable()
+export class WeddingFunctionsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** The wedding's functions by day, then by the time they start; those with no time yet come last. */
+  list(projectId: string): Promise<WeddingFunctionRow[]> {
+    return this.prisma.weddingFunction.findMany({
+      where: { projectId, deletedAt: null },
+      orderBy: [
+        { functionDate: "asc" },
+        { startTime: { sort: "asc", nulls: "last" } },
+        { functionType: { sortOrder: "asc" } },
+        { id: "asc" },
+      ],
+      select: FUNCTION_SELECT,
+    });
+  }
+
+  find(
+    projectId: string,
+    id: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<WeddingFunctionRow | null> {
+    return tx.weddingFunction.findFirst({
+      where: { id, projectId, deletedAt: null },
+      select: FUNCTION_SELECT,
+    });
+  }
+
+  create(
+    projectId: string,
+    data: FunctionData,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<WeddingFunctionRow> {
+    return tx.weddingFunction.create({
+      data: { ...data, projectId, createdBy: actorId },
+      select: FUNCTION_SELECT,
+    });
+  }
+
+  update(
+    id: string,
+    patch: FunctionPatch,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<WeddingFunctionRow> {
+    return tx.weddingFunction.update({
+      where: { id },
+      data: { ...patch, updatedBy: actorId },
+      select: FUNCTION_SELECT,
+    });
+  }
+}

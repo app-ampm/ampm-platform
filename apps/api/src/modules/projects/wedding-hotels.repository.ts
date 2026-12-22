@@ -13,11 +13,17 @@ const HOTEL_SELECT = {
 
 export type WeddingHotelRow = Prisma.ProjectHotelGetPayload<{ select: typeof HOTEL_SELECT }>;
 
-/** What a wedding itself says of where it is, held still while its hotels change. */
-export interface LockedWedding {
-  readonly primaryHotelId: string | null;
-  readonly destinationId: string | null;
-}
+const LOCKED_SELECT = {
+  status: true,
+  primaryHotelId: true,
+  destinationId: true,
+  dateFrom: true,
+  dateTo: true,
+  datesTentative: true,
+} as const satisfies Prisma.WeddingProjectSelect;
+
+/** What a wedding itself says of where and when it is, held still while what hangs on it changes. */
+export type LockedWedding = Prisma.WeddingProjectGetPayload<{ select: typeof LOCKED_SELECT }>;
 
 /** A wedding's hotels (`project_hotels`). Writes are always inside the caller's transaction. */
 @Injectable()
@@ -33,12 +39,12 @@ export class WeddingHotelsRepository {
     });
   }
 
-  /** Holds the wedding until the transaction ends, so two changes of its hotels follow one another. */
+  /** Holds the wedding until the transaction ends; `WeddingRecords.hold` is what a service asks. */
   async lock(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
     await tx.$queryRaw`SELECT id FROM wedding_projects WHERE id = ${projectId}::uuid FOR UPDATE`;
     return tx.weddingProject.findUniqueOrThrow({
       where: { id: projectId },
-      select: { primaryHotelId: true, destinationId: true },
+      select: LOCKED_SELECT,
     });
   }
 

@@ -30,8 +30,12 @@ export class WeddingVenuesRepository {
     });
   }
 
-  find(projectId: string, id: string): Promise<ExternalVenueRow | null> {
-    return this.prisma.externalVenue.findFirst({
+  find(
+    projectId: string,
+    id: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<ExternalVenueRow | null> {
+    return tx.externalVenue.findFirst({
       where: { id, projectId, deletedAt: null },
       select: VENUE_SELECT,
     });

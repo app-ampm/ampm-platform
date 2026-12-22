@@ -5472,50 +5472,9 @@
     "sourceRoles": [
       "HT",
       "PM",
+      "CD",
       "VC",
-      "RG"
-    ]
-  },
-  {
-    "id": "functions.functions.read:assigned#fields:dress_code+theme",
-    "module": "functions",
-    "resource": "functions",
-    "action": "read",
-    "scope": "assigned",
-    "conditions": [
-      {
-        "kind": "fields",
-        "only": [
-          "theme",
-          "dress_code"
-        ]
-      }
-    ],
-    "isStaffOnly": true,
-    "isEscalationLocked": false,
-    "label": "Read — Functions (assigned)",
-    "sourceRoles": [
-      "CD"
-    ]
-  },
-  {
-    "id": "functions.functions.read:assigned#fields:logistics_notes",
-    "module": "functions",
-    "resource": "functions",
-    "action": "read",
-    "scope": "assigned",
-    "conditions": [
-      {
-        "kind": "fields",
-        "only": [
-          "logistics_notes"
-        ]
-      }
-    ],
-    "isStaffOnly": true,
-    "isEscalationLocked": false,
-    "label": "Read — Functions (assigned)",
-    "sourceRoles": [
+      "RG",
       "HL"
     ]
   },

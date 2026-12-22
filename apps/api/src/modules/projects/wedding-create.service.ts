@@ -8,6 +8,7 @@ import {
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import { storedDay } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
@@ -19,7 +20,6 @@ import { nextWeddingCode } from "./wedding-code.js";
 import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
 import { WeddingNotices } from "./wedding-notices.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
-import { storedDay } from "./wedding-projects.view.js";
 import { WeddingTeamRepository } from "./wedding-team.repository.js";
 
 /** The ids of the account's records a new wedding took with it, by kind. */

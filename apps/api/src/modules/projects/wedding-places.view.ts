@@ -1,9 +1,10 @@
-import type {
-  ExternalVenue,
-  ExternalVenueContact,
-  WeddingHotel,
-  WeddingHotelContact,
-  WeddingHotelRole,
+import {
+  listInWords,
+  type ExternalVenue,
+  type ExternalVenueContact,
+  type WeddingHotel,
+  type WeddingHotelContact,
+  type WeddingHotelRole,
 } from "@ampm/core";
 
 import type { WeddingHotelRow } from "./wedding-hotels.repository.js";
@@ -56,4 +57,15 @@ export function toExternalVenue(
     notes: row.notes,
     ...(showContact ? { contact: venueContact(row) } : {}),
   };
+}
+
+/**
+ * Why a hotel or a venue can't be taken off yet: the functions that are held there.
+ *
+ * @example
+ * stillHeldAt("Lake Pavilion", ["Haldi", "Sangeet"]); // "Haldi and Sangeet are at Lake Pavilion. Move or cancel them first."
+ */
+export function stillHeldAt(place: string, functions: readonly string[]): string {
+  const one = functions.length === 1;
+  return `${listInWords(functions)} ${one ? "is" : "are"} at ${place}. Move or cancel ${one ? "it" : "them"} first.`;
 }

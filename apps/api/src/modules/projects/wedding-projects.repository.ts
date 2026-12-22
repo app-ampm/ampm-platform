@@ -203,6 +203,17 @@ export class WeddingProjectsRepository {
     return tx.weddingProject.create({ data, select: { id: true } });
   }
 
+  /** The wedding's days as the transaction has them. */
+  daysOf(
+    id: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<Pick<WeddingRow, "dateFrom" | "dateTo" | "datesTentative">> {
+    return tx.weddingProject.findUniqueOrThrow({
+      where: { id },
+      select: { dateFrom: true, dateTo: true, datesTentative: true },
+    });
+  }
+
   async update(
     id: string,
     patch: WeddingPatch,

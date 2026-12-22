@@ -3245,7 +3245,13 @@
         "CD": [
           {
             "actions": [
-              "read",
+              "read"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          },
+          {
+            "actions": [
               "update"
             ],
             "scope": "assigned",
@@ -3281,7 +3287,13 @@
         "HL": [
           {
             "actions": [
-              "read",
+              "read"
+            ],
+            "scope": "assigned",
+            "conditions": []
+          },
+          {
+            "actions": [
               "update"
             ],
             "scope": "assigned",

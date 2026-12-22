@@ -6,13 +6,13 @@ import {
   type WeddingLeadOptionList,
 } from "@ampm/core";
 
+import { isoDay } from "../../db/stored-times.js";
 import { PrincipalService } from "../../policy/principal.service.js";
 import { EnquiryLinks } from "../consultancy/enquiry-links.service.js";
 import { AgreementLinks } from "../crm/service-agreements/agreement-links.service.js";
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
 import { WeddingAccountsRepository } from "./wedding-accounts.repository.js";
 import { LEAD_KEY } from "./wedding-checks.service.js";
-import { isoDay } from "./wedding-projects.view.js";
 
 /**
  * What the create screen (TW-31) asks before a wedding exists: which client, who can lead it, and which of

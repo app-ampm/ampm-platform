@@ -876,14 +876,22 @@ TABLES["external_venues"] = T("Planning", "PM (a); SA; HL (a)", "CLIENT", requir
 )
 
 # ---------------------------------------------------------------- Module F — functions, programme, run-of-show
-TABLES["function_types"] = T("Configuration", "SA", "CLIENT", required=["type_key", "name"])
+TABLES["function_types"] = T("Configuration", "SA", "CLIENT", required=["type_key", "name"],
+    type_key=F(automation="Made from the name when a type is added, and never changes (D-313)"),
+    is_active=F(automation="A retired type stays on the functions that have it and is offered for no new one (D-313)"),
+)
 TABLES["functions"] = T(
     "Planning", "PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics", "CLIENT",
     required=["project_id", "function_type_id", "name", "function_date", "venue_kind", "status", "readiness_status"],
     assumptions="A-26 (AM-3), AM-2, P-8 (Q10)",
     function_date=F(validation="date within the project range unless dates_tentative", automation="Countdown, programme, attendance invites, capacity checks"),
-    end_time=F(validation="time; after start_time"),
+    end_time=F(validation="time; needs start_time; earlier than it is the next morning, up to 16 hours after (D-313)"),
     venue_kind=F(validation="hotel_venue requires hotel_venue_id; external_venue requires external_venue_id"),
+    hotel_venue_id=F(validation="a venue in one of the wedding's hotels (D-313)", automation="That hotel stays on the wedding while the function stands"),
+    external_venue_id=F(validation="a venue on the wedding's own list (D-313)", automation="That venue stays on the wedding while the function stands"),
+    status=F(editor="PM (a) confirms; PM (a) and SA cancel", automation="Cancelled is final and keeps the record, its date and its programme (AC-07.4)"),
+    cancelled_at=F(editor=SYS, required="System", automation="Set when it is cancelled; the family sees it (D-313)"),
+    logistics_notes=F(visibility="INTERNAL", editor="PM (a); SA; HL (a)", automation="How it is run: left out of the family's page (CP-23, D-313)"),
     guest_estimate=F(automation="Compared with venue capacity; replaced by confirmed attendance"),
     readiness_status=F(editor="SYS from the readiness checklist; live and completed by PM (a)", required="System",
                        automation="ready needs every required item done or excepted (A-26)"),
@@ -892,8 +900,8 @@ TABLES["functions"] = T(
 )
 TABLES["function_programme_items"] = T(
     "Planning", "PM (a); SA; HL (a)", "CLIENT when client_visible", required=["function_id", "start_time", "title"],
-    client_visible=F(validation="true or false; default true", automation="Shared programme for the client and guests"),
-    end_time=F(validation="time; after start_time"),
+    client_visible=F(editor="PM (a); SA (the share right)", validation="true or false; default true for one who may share, false for HL (a) (D-313)", automation="Shared programme for the client and guests; sharing is audited"),
+    end_time=F(validation="time; earlier than start_time is past midnight, up to 16 hours after (D-313)"),
 )
 TABLES["run_of_show_items"] = T(
     "Pre-production", "PM (a); HL (a); SA; VC (a) for vendor cues", "INTERNAL",

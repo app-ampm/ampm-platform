@@ -1,0 +1,58 @@
+/*
+ * Times of day at a wedding (module F, slice 1f): "19:30" on the clock where the wedding is, with no day and
+ * no zone. A function belongs to one day and may run past its midnight, so an end earlier on the clock than
+ * its start is the next morning's.
+ */
+
+/** A time of day as the wire carries it: hours and minutes on the 24-hour clock. */
+export const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const DAY = 24 * 60;
+/** The longest something that runs past midnight may last. Longer than this is a slip of the hand. */
+const LONGEST_PAST_MIDNIGHT = 16 * 60;
+/** How long before a function starts its own programme may begin: guests arriving, the room being set. */
+const LEAD = 6 * 60;
+/** Where the day is taken to turn while a function has no start time: 4 in the morning. */
+const TURN_WITH_NO_START = 4 * 60;
+
+function minutesOf(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+/**
+ * Whether something that starts at `start` can end at `end`: later the same day, or past midnight within 16
+ * hours. "19:30" to "01:00" is a Sangeet; "19:30" to "18:00" is a mistake.
+ *
+ * @example
+ * endsAfter("19:30", "01:00"); // true
+ * endsAfter("19:30", "18:00"); // false
+ */
+export function endsAfter(start: string, end: string): boolean {
+  const from = minutesOf(start);
+  const to = minutesOf(end);
+  return to > from || (to < from && to + DAY - from <= LONGEST_PAST_MIDNIGHT);
+}
+
+/**
+ * Whether something that starts at `start` and ends at `end` runs past midnight.
+ *
+ * @example
+ * endsNextDay("19:30", "01:00"); // true
+ */
+export function endsNextDay(start: string, end: string): boolean {
+  return minutesOf(end) < minutesOf(start);
+}
+
+/**
+ * How far into a function's day a time falls, to put its programme in order: 00:30 comes after 23:45 at a
+ * Sangeet that starts at 19:30, and guests arriving at 19:00 come first. The day turns six hours before the
+ * function starts, or at 4 in the morning while it has no start time.
+ *
+ * @example
+ * items.sort((a, b) => intoFunction(a.startTime, "19:30") - intoFunction(b.startTime, "19:30"));
+ */
+export function intoFunction(time: string, functionStart: string | null): number {
+  const turn = functionStart === null ? TURN_WITH_NO_START : minutesOf(functionStart) - LEAD;
+  return (minutesOf(time) - turn + 2 * DAY) % DAY;
+}

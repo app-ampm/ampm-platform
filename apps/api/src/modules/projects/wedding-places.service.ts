@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { errors, type WeddingPlaces } from "@ampm/core";
+import type { WeddingPlaces } from "@ampm/core";
 import { can } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
@@ -8,7 +8,7 @@ import { HOTEL_CONTACTS_READ } from "../hotels/hotel-audience.js";
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
 import { WeddingHotelsRepository } from "./wedding-hotels.repository.js";
 import { mainFirst, toExternalVenue, toWeddingHotel } from "./wedding-places.view.js";
-import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
+import { WeddingRecords } from "./wedding-records.service.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 
 /** The row "Project hotels and external venues" of permission-matrix §5.5. */
@@ -24,22 +24,15 @@ export const WEDDING_PLACES = "projects.project_hotels_external_venues";
 @Injectable()
 export class WeddingPlacesService {
   constructor(
-    private readonly weddings: WeddingProjectsRepository,
+    private readonly records: WeddingRecords,
     private readonly hotels: WeddingHotelsRepository,
     private readonly venues: WeddingVenuesRepository,
     private readonly catalogue: SavedHotelLinks,
   ) {}
 
   async list(principal: Principal, access: Access, projectId: string): Promise<WeddingPlaces> {
-    if (!(await this.weddings.find(principal, access.scope, projectId))) throw errors.notFound();
+    await this.records.require(principal, access, projectId);
     return this.view(principal, projectId);
-  }
-
-  /** Refuses a change to a wedding out of the caller's reach (404), or to one that is closed (409). */
-  async requireOpen(principal: Principal, access: Access, projectId: string): Promise<void> {
-    const wedding = await this.weddings.find(principal, access.scope, projectId);
-    if (!wedding) throw errors.notFound();
-    if (wedding.status === "closed") throw errors.conflict("This wedding is closed");
   }
 
   /** The places as they stand, for a caller already shown to reach the wedding. */

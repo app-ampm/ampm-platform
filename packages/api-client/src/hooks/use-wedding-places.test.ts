@@ -76,13 +76,14 @@ describe("where a wedding happens", () => {
     ]);
   });
 
-  it("keeps the places it was answered with, and reads the wedding and the list again", () => {
+  it("keeps the places it was answered with, and reads all that names one again", () => {
     const places = { hotels: [], venues: [] };
     useOptionsOf(useAddWeddingHotel).onSuccess(places);
     expect(seen.cached).toEqual([[[...KEY, "places"], places]]);
     expect(seen.invalidated).toEqual([
       { queryKey: KEY, exact: true },
       { queryKey: ["projects-admin", "weddings", "list"] },
+      { queryKey: [...KEY, "functions"] },
     ]);
   });
 

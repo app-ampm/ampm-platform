@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+
+import { CLOCK_TIME, endsAfter, endsNextDay, intoFunction } from "./clock-times";
+
+const inOrder = (times: readonly string[], start: string | null) =>
+  [...times].sort((a, b) => intoFunction(a, start) - intoFunction(b, start));
+
+describe("times of day at a wedding", () => {
+  it("reads hours and minutes on the 24-hour clock, and nothing else", () => {
+    for (const time of ["00:00", "09:05", "19:30", "23:59"]) expect(time).toMatch(CLOCK_TIME);
+    for (const time of ["24:00", "9:05", "19:60", "19:30:00", "7:30 pm", ""]) {
+      expect(time).not.toMatch(CLOCK_TIME);
+    }
+  });
+
+  it("lets a function end later that day, or past midnight within 16 hours", () => {
+    expect(endsAfter("11:00", "15:00")).toBe(true);
+    expect(endsAfter("00:00", "23:59")).toBe(true);
+    expect(endsAfter("19:30", "01:00")).toBe(true);
+    expect(endsAfter("19:30", "11:30")).toBe(true);
+    expect(endsAfter("19:30", "11:31")).toBe(false);
+    expect(endsAfter("19:30", "18:00")).toBe(false);
+    expect(endsAfter("09:00", "08:00")).toBe(false);
+    expect(endsAfter("19:30", "19:30")).toBe(false);
+    expect(endsNextDay("19:30", "01:00")).toBe(true);
+    expect(endsNextDay("11:00", "15:00")).toBe(false);
+  });
+
+  it("puts what comes after midnight after what comes before it", () => {
+    const night = ["00:30", "19:30", "23:45", "19:00", "21:00"];
+    expect(inOrder(night, "19:30")).toEqual(["19:00", "19:30", "21:00", "23:45", "00:30"]);
+    expect(inOrder(night, null)).toEqual(["19:00", "19:30", "21:00", "23:45", "00:30"]);
+    // An early ceremony: the day has not turned while its guests arrive.
+    expect(inOrder(["05:00", "03:30", "07:00"], "05:00")).toEqual(["03:30", "05:00", "07:00"]);
+    expect(inOrder(["09:00", "08:15", "16:00"], "09:00")).toEqual(["08:15", "09:00", "16:00"]);
+  });
+});

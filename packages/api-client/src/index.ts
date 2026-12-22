@@ -306,5 +306,9 @@ export * from "./hooks/use-weddings"; // wedding projects (D-304)
 export * from "./hooks/use-wedding-status"; // start planning, hold, resume (D-307)
 export * from "./hooks/use-wedding-people"; // its team, the family's representatives (D-309)
 export * from "./hooks/use-wedding-places"; // its hotels, and the venues outside them (D-311)
+export * from "./hooks/use-wedding-functions"; // its functions, day by day
+export * from "./hooks/use-function-programme"; // what happens at one, line by line
+export * from "./hooks/use-function-types"; // the kinds of function (TW-93)
 export * from "./hooks/use-client-weddings"; // the family's own weddings (D-307)
+export * from "./hooks/use-client-functions"; // and its functions, without the team's notes
 export * from "./hooks/sign-in";

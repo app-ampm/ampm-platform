@@ -169,6 +169,17 @@ describe("§5.6 and §5.15 field and precondition notes", () => {
     expect(decide(cd, key, { projectId: "p-1" }).reason).toBe("condition_unmet");
   });
 
+  it("§5.6 line 209: Creative and Hospitality open the functions of their own weddings", () => {
+    const key = "functions.functions.read";
+    for (const role of ["CD", "HL"] as const) {
+      expect(decide(staff([role]), key, { projectId: "p-1" }), role).toMatchObject({
+        allowed: true,
+        scope: "assigned",
+      });
+      expect(decide(staff([role]), key, { projectId: "p-2" }).allowed, role).toBe(false);
+    }
+  });
+
   it("§5.15 line 320: a PM closes a project only when the checklist and final accounts are done", () => {
     const key = "closure.close_project.approve";
     expect(decide(staff(["PM"]), key, { projectId: "p-1" }).reason).toBe("condition_unmet");

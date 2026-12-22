@@ -9,6 +9,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { functionsKey } from "./use-wedding-functions";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 
 /*
@@ -62,6 +63,8 @@ function usePlaceWrite<Given>(projectId: string, write: (given: Given) => PlaceW
       const wedding = [...WEDDINGS_QUERY_KEY, projectId];
       void queryClient.invalidateQueries({ queryKey: wedding, exact: true });
       void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, "list"] });
+      // And a function can be held at one of these places, and says its name.
+      void queryClient.invalidateQueries({ queryKey: functionsKey(projectId) });
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: placesKey(projectId) }),
   });

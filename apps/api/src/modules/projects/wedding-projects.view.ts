@@ -1,16 +1,11 @@
 import type { ClientWeddingView, WeddingProjectStaffView, WeddingProjectSummary } from "@ampm/core";
 
+import { isoDay } from "../../db/stored-times.js";
 import type {
   ClientWeddingRow,
   WeddingRow,
   WeddingSummaryRow,
 } from "./wedding-projects.repository.js";
-
-/** A stored day as the wire carries it. */
-export const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
-
-/** A day off the wire as it is stored: midnight UTC. */
-export const storedDay = (day: string): Date => new Date(`${day}T00:00:00.000Z`);
 
 /** One row of the weddings list (TW-30). */
 export function toWeddingSummary(row: WeddingSummaryRow): WeddingProjectSummary {

@@ -8,6 +8,7 @@ import {
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
+import { functionsHeldAt } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
@@ -18,7 +19,9 @@ import {
   type WeddingHotelRow,
 } from "./wedding-hotels.repository.js";
 import { WeddingPlacesService } from "./wedding-places.service.js";
+import { stillHeldAt } from "./wedding-places.view.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
+import { WeddingRecords } from "./wedding-records.service.js";
 
 /** One change of a wedding's hotels: whose, by whom, and the transaction it is written in. */
 interface Change {
@@ -42,12 +45,14 @@ const placeOf = ({ hotel, hotelRole }: WeddingHotelRow) => ({ hotelId: hotel.id,
 /**
  * A wedding's hotels (TW-33, D-311). It has one main hotel at most: making another the main one leaves the
  * earlier there for more rooms, and `wedding_projects.primary_hotel_id` follows in the same transaction. The
- * wedding is locked first and everything is read after, so two people changing it follow one another.
+ * wedding is held first and everything is read after, so two people changing it follow one another. One with
+ * a function in it stays until the function is moved or cancelled.
  */
 @Injectable()
 export class WeddingHotelsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly records: WeddingRecords,
     private readonly places: WeddingPlacesService,
     private readonly weddings: WeddingProjectsRepository,
     private readonly hotels: WeddingHotelsRepository,
@@ -61,7 +66,7 @@ export class WeddingHotelsService {
     projectId: string,
     { hotelId, role: hotelRole, notes }: WeddingHotelAddRequest,
   ): Promise<WeddingPlaces> {
-    await this.places.requireOpen(principal, access, projectId);
+    await this.records.requireOpen(principal, access, projectId);
     const hotel = await this.catalogue.findHotel(hotelId);
     if (!hotel) throw errors.validation([{ path: "hotelId", message: "Choose a hotel" }]);
     return this.change(principal, projectId, async (change) => {
@@ -82,7 +87,7 @@ export class WeddingHotelsService {
     id: string,
     { role: hotelRole, notes }: WeddingHotelUpdateRequest,
   ): Promise<WeddingPlaces> {
-    await this.places.requireOpen(principal, access, projectId);
+    await this.records.requireOpen(principal, access, projectId);
     return this.change(principal, projectId, async (change) => {
       const row = await this.require(change, id);
       const after = {
@@ -112,9 +117,11 @@ export class WeddingHotelsService {
     projectId: string,
     id: string,
   ): Promise<WeddingPlaces> {
-    await this.places.requireOpen(principal, access, projectId);
+    await this.records.requireOpen(principal, access, projectId);
     return this.change(principal, projectId, async (change) => {
       const row = await this.require(change, id);
+      const held = await functionsHeldAt(change.tx, projectId, { hotelId: row.hotel.id });
+      if (held.length > 0) throw errors.conflict(stillHeldAt(row.hotel.name, held));
       if (isMain(row)) await this.point(change, { primaryHotelId: null });
       await this.hotels.update(id, { deletedAt: new Date() }, change.actorId, change.tx);
       await this.record(change, { action: "delete", id, before: placeOf(row) });
@@ -128,7 +135,7 @@ export class WeddingHotelsService {
   ): Promise<WeddingPlaces> {
     const actorId = staffId(principal);
     await this.prisma.$transaction(async (tx) => {
-      const wedding = await this.hotels.lock(projectId, tx);
+      const wedding = await this.records.hold(projectId, tx);
       await write({ projectId, actorId, wedding, tx });
     });
     return this.places.view(principal, projectId);

@@ -25,7 +25,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 38 | 13 | 28 | 3 |
-| F — Functions, programme and run-of-show | 4 | 43 | 17 | 27 | 1 |
+| F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
 | I — Creative, approvals and client requests | 6 | 60 | 30 | 59 | 0 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1405** | **564** | **688** | **155** |
+| **Total** | **130** | **1407** | **564** | **689** | **155** |
 
-Fields by visibility class: CLIENT 655, INTERNAL 489, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 656, INTERNAL 490, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1234,10 +1234,10 @@ Created at stage: **Configuration** · Default editor: SA · Default visibility:
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `type_key` (unique) | lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other |  | SA | CLIENT | At creation | — |
+| `type_key` (unique) | lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other |  | SA | CLIENT | At creation | Made from the name when a type is added, and never changes (D-313) |
 | `name` | string, up to 255 characters |  | SA | CLIENT | At creation | — |
 | `sort_order` | integer, 0 or more; unique within its parent |  | SA | CLIENT | Optional | — |
-| `is_active` | true or false |  | SA | CLIENT | Optional | — |
+| `is_active` | true or false |  | SA | CLIENT | Optional | A retired type stays on the functions that have it and is offered for no new one (D-313) |
 
 ### `functions`
 
@@ -1251,17 +1251,19 @@ Created at stage: **Planning** · Default editor: PM (a); SA; CD (a) for theme a
 | `name` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | — |
 | `function_date` | date within the project range unless dates_tentative |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | Countdown, programme, attendance invites, capacity checks |
 | `start_time` | time of day in the project time zone |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
-| `end_time` | time; after start_time |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
+| `end_time` | time; needs start_time; earlier than it is the next morning, up to 16 hours after (D-313) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
 | `venue_kind` | hotel_venue requires hotel_venue_id; external_venue requires external_venue_id | hotel_venue, external_venue, tbd | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | — |
-| `hotel_venue_id` (FK) | references hotel_venues; nullable |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
-| `external_venue_id` (FK) | references external_venues; nullable |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
+| `hotel_venue_id` (FK) | a venue in one of the wedding's hotels (D-313) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | That hotel stays on the wedding while the function stands |
+| `external_venue_id` (FK) | a venue on the wedding's own list (D-313) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | That venue stays on the wedding while the function stands |
 | `guest_estimate` | integer, 0 or more |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | Compared with venue capacity; replaced by confirmed attendance |
 | `theme` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
 | `dress_code` | string, up to 255 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | Optional | — |
-| `status` | one of the listed options; (A-26) | planned, confirmed, cancelled | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | CLIENT | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `status` | one of the listed options; (A-26) | planned, confirmed, cancelled | PM (a) confirms; PM (a) and SA cancel | CLIENT | At creation | Cancelled is final and keeps the record, its date and its programme (AC-07.4) |
+| `cancelled_at` | timestamp (UTC); nullable; set with cancelled and with no other status (D-313) |  | SYS | CLIENT | System | Set when it is cancelled; the family sees it (D-313) |
 | `readiness_status` | one of the listed options; derived from checklist (A-26) | not_started, in_progress, blocked, ready, live, completed | SYS from the readiness checklist; live and completed by PM (a) | CLIENT | System | ready needs every required item done or excepted (A-26) |
 | `readiness_exception_note` | text, up to 10,000 characters; documented authorised exception (SPEC section 7) |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | INTERNAL | When an exception is authorised | — |
 | `readiness_exception_by` (FK) | references users |  | SYS (authorising user) | INTERNAL | System | — |
+| `logistics_notes` | text, up to 10,000 characters; INTERNAL, how the function is run (D-313) |  | PM (a); SA; HL (a) | INTERNAL | Optional | How it is run: left out of the family's page (CP-23, D-313) |
 | `internal_notes` | text, up to 10,000 characters |  | PM (a); SA; CD (a) for theme and dress code; HL (a) for logistics | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `function_programme_items`
@@ -1273,10 +1275,10 @@ Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default 
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible | System | — |
 | `function_id` (FK) | references functions |  | PM (a); SA; HL (a) | CLIENT when client_visible | At creation | — |
 | `start_time` | time of day in the project time zone |  | PM (a); SA; HL (a) | CLIENT when client_visible | At creation | — |
-| `end_time` | time; after start_time |  | PM (a); SA; HL (a) | CLIENT when client_visible | Optional | — |
+| `end_time` | time; earlier than start_time is past midnight, up to 16 hours after (D-313) |  | PM (a); SA; HL (a) | CLIENT when client_visible | Optional | — |
 | `title` | string, up to 255 characters |  | PM (a); SA; HL (a) | CLIENT | At creation | — |
 | `description` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
-| `client_visible` | true or false; default true |  | PM (a); SA; HL (a) | CLIENT when client_visible | Optional | Shared programme for the client and guests |
+| `client_visible` | true or false; default true for one who may share, false for HL (a) (D-313) |  | PM (a); SA (the share right) | CLIENT when client_visible | Optional | Shared programme for the client and guests; sharing is audited |
 
 ### `run_of_show_items`
 

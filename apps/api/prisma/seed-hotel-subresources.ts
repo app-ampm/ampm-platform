@@ -15,35 +15,46 @@ import {
  * A verified card needs a verification (AC-04.4), so each hotel also gets a rates HotelVerification its card
  * cites, due again after the configured freshness window, and the hotel's last_verified_at is set from its
  * newest verification, as recording one through the API does. Runs after seedHotels (needs their ids) and
- * before the consultancy demo. Data lives in the sibling file; this is the (re-run safe) upsert logic —
- * each hotel's children are cleared and rebuilt every run.
+ * before the consultancy demo. Data lives in the sibling file; this is the (re-run safe) upsert logic: each
+ * hotel's rates and rooms are cleared and rebuilt every run, and its venues are kept, as a wedding's
+ * functions are held in them.
  */
 
-/** Clears a hotel's seeded children in FK order (items → cards → verifications → venues → rooms) so the seed re-runs clean. */
+/** Clears a hotel's seeded children in FK order (items → cards → verifications → rooms) so the seed re-runs clean. */
 async function clearChildren(prisma: PrismaClient, hotelId: string): Promise<void> {
   await prisma.hotelRateItem.deleteMany({ where: { rateCard: { hotelId } } });
   await prisma.hotelRateCard.deleteMany({ where: { hotelId } });
   await prisma.hotelVerification.deleteMany({ where: { hotelId } });
-  await prisma.hotelVenue.deleteMany({ where: { hotelId } });
   await prisma.hotelRoomCategory.deleteMany({ where: { hotelId } });
 }
 
 /**
- * Creates one hotel's venues and room categories (CP-05 profile data). A venue's `is_indoor` comes from its
- * setting, as the service writes it (D-178): true only for indoor.
+ * Brings one hotel's venues (CP-05 profile data) back to the seeded ones, each kept by its name; any other
+ * goes, unless a function is held in it. A venue's `is_indoor` comes from its setting, as the service writes
+ * it (D-178): true only for indoor.
  */
-async function createProfile(
+async function restoreVenues(
+  prisma: PrismaClient,
+  hotelId: string,
+  { venues }: HotelSubresources,
+): Promise<void> {
+  const names = venues.map(({ name }) => name);
+  await prisma.hotelVenue.deleteMany({
+    where: { hotelId, name: { notIn: names }, functions: { none: {} } },
+  });
+  for (const venue of venues) {
+    const data = { ...venue, isIndoor: isIndoorSetting(venue.setting), hotelId, deletedAt: null };
+    const kept = await prisma.hotelVenue.updateMany({ where: { hotelId, name: venue.name }, data });
+    if (kept.count === 0) await prisma.hotelVenue.create({ data });
+  }
+}
+
+/** Creates one hotel's room categories, the rest of its profile data. */
+async function createRooms(
   prisma: PrismaClient,
   hotelId: string,
   sub: HotelSubresources,
 ): Promise<void> {
-  await prisma.hotelVenue.createMany({
-    data: sub.venues.map((venue) => ({
-      ...venue,
-      isIndoor: isIndoorSetting(venue.setting),
-      hotelId,
-    })),
-  });
   await prisma.hotelRoomCategory.createMany({
     data: sub.rooms.map((room) => ({ ...room, hotelId })),
   });
@@ -104,8 +115,8 @@ async function refreshLastVerifiedAt(prisma: PrismaClient, hotelId: string): Pro
 }
 
 /**
- * Seeds venues, rooms and one verified client-visible rate card for each synthetic hotel. Idempotent: each
- * hotel's children are cleared and rebuilt, so the nightly demo restore and a re-run both land the same data.
+ * Seeds venues, rooms and one verified client-visible rate card for each synthetic hotel. Idempotent: the
+ * venues are kept up to date and the rest is cleared and rebuilt, so the nightly demo restore and a re-run both land the same data.
  */
 export async function seedHotelSubresources(prisma: PrismaClient): Promise<void> {
   const slugs = SUBRESOURCES.map((sub) => sub.slug);
@@ -118,7 +129,8 @@ export async function seedHotelSubresources(prisma: PrismaClient): Promise<void>
     const hotelId = idBySlug.get(sub.slug);
     if (!hotelId) throw new Error(`hotel ${sub.slug} was not seeded`);
     await clearChildren(prisma, hotelId);
-    await createProfile(prisma, hotelId, sub);
+    await restoreVenues(prisma, hotelId, sub);
+    await createRooms(prisma, hotelId, sub);
     await createRateCard(prisma, hotelId, sub);
     await refreshLastVerifiedAt(prisma, hotelId);
   }

@@ -283,3 +283,8 @@ function capacityRange(venues: readonly VenueCapacity[]): HotelCapacityRange | n
   if (seats.length === 0) return null;
   return { min: Math.min(...seats), max: Math.max(...seats) };
 }
+
+/** The most people one venue holds, seated or standing; null when neither figure is known. */
+export function mostGuests(venue: VenueCapacity): number | null {
+  return capacityRange([venue])?.max ?? null;
+}

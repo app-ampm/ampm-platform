@@ -660,6 +660,7 @@ model WeddingProject {
   members           ProjectMember[]
   hotels            ProjectHotel[]
   externalVenues    ExternalVenue[]
+  functions         WeddingFunction[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -732,11 +733,134 @@ model ExternalVenue {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project WeddingProject @relation(fields: [projectId], references: [id])
+  project   WeddingProject    @relation(fields: [projectId], references: [id])
+  functions WeddingFunction[]
 
   @@index([projectId])
   @@index([deletedAt])
   @@map("external_venues")
+}
+
+/// The kinds of function a wedding may have (module F, data-model §8): reference rows, planted by the
+/// migration 20270111000000 and kept by the Super Admin (TW-93). `type_key` never changes; a retired kind
+/// stays on the functions that have it.
+model FunctionType {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  typeKey   String  @unique @map("type_key") @db.VarChar(64)
+  name      String  @db.VarChar(255)
+  sortOrder Int     @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  functions WeddingFunction[]
+
+  @@index([deletedAt])
+  @@map("function_types")
+}
+
+/// Where a function is held (AM-2). Keep in step with core `functionVenueKind`.
+enum FunctionVenueKind {
+  hotel_venue
+  external_venue
+  tbd
+
+  @@map("function_venue_kind")
+}
+
+/// Where a function stands (A-26). Keep in step with core `functionStatus` and policy `statuses.ts`.
+enum FunctionStatus {
+  planned
+  confirmed
+  cancelled
+
+  @@map("function_status")
+}
+
+/// How ready a function is, worked out from its checklist (A-26). Keep in step with core `functionReadiness`.
+enum FunctionReadinessStatus {
+  not_started
+  in_progress
+  blocked
+  ready
+  live
+  completed
+
+  @@map("function_readiness_status")
+}
+
+/// One function of a wedding (data-model §8): the Sangeet, the Mehendi. A time is on the clock where the
+/// wedding is, and an end earlier than its start is the next morning's. `logistics_notes` is INTERNAL and
+/// `internal_notes` RESTRICTED-NOTES: neither reaches the family. A cancelled function keeps its record and
+/// `cancelled_at` (AC-07.4); only one added by mistake, never confirmed, is taken off (`deleted_at`).
+model WeddingFunction {
+  id              String                  @id @default(uuid(7)) @db.Uuid
+  projectId       String                  @map("project_id") @db.Uuid
+  functionTypeId  String                  @map("function_type_id") @db.Uuid
+  name            String                  @db.VarChar(255)
+  functionDate    DateTime                @map("function_date") @db.Date
+  startTime       DateTime?               @map("start_time") @db.Time(0)
+  endTime         DateTime?               @map("end_time") @db.Time(0)
+  venueKind       FunctionVenueKind       @default(tbd) @map("venue_kind")
+  hotelVenueId    String?                 @map("hotel_venue_id") @db.Uuid
+  externalVenueId String?                 @map("external_venue_id") @db.Uuid
+  guestEstimate   Int?                    @map("guest_estimate")
+  theme           String?                 @db.VarChar(255)
+  dressCode       String?                 @map("dress_code") @db.VarChar(255)
+  status          FunctionStatus          @default(planned)
+  cancelledAt     DateTime?               @map("cancelled_at") @db.Timestamptz(6)
+  readinessStatus FunctionReadinessStatus @default(not_started) @map("readiness_status")
+  logisticsNotes  String?                 @map("logistics_notes") @db.Text
+  internalNotes   String?                 @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project       WeddingProject          @relation(fields: [projectId], references: [id])
+  functionType  FunctionType            @relation(fields: [functionTypeId], references: [id])
+  hotelVenue    HotelVenue?             @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
+  externalVenue ExternalVenue?          @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
+  programme     FunctionProgrammeItem[]
+
+  // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
+  // estimate, and a cancelled function has its date and no other does.
+  @@index([projectId, functionDate])
+  @@index([functionTypeId])
+  @@index([hotelVenueId])
+  @@index([externalVenueId])
+  @@index([deletedAt])
+  @@map("functions")
+}
+
+/// One line of a function's programme (data-model §8), told in the order it happens. The family reads the
+/// lines with `client_visible`, and no others.
+model FunctionProgrammeItem {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  functionId    String    @map("function_id") @db.Uuid
+  startTime     DateTime  @map("start_time") @db.Time(0)
+  endTime       DateTime? @map("end_time") @db.Time(0)
+  title         String    @db.VarChar(255)
+  description   String?   @db.Text
+  clientVisible Boolean   @default(true) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  weddingFunction WeddingFunction @relation(fields: [functionId], references: [id])
+
+  @@index([functionId])
+  @@index([deletedAt])
+  @@map("function_programme_items")
 }
 
 /// One-time tokens the API mints itself: invitations, password-reset links and the short-lived
@@ -1882,8 +2006,9 @@ model HotelVenue {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  hotel     Hotel           @relation(fields: [hotelId], references: [id])
+  hotel     Hotel             @relation(fields: [hotelId], references: [id])
   rateItems HotelRateItem[]
+  functions WeddingFunction[]
 
   @@index([hotelId])
   @@index([deletedAt])

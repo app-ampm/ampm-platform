@@ -213,6 +213,8 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Readiness exceptions (Q10: Eva's authorised personnel only) | A | — | — | request only | — | — | — | — | — |
 | Function status (planned, confirmed, cancelled) | U | — | — | U (a) | — | — | — | — | — |
 
+On the Functions row, CD's "theme, dress code" and HL's "logistics notes" limit what they edit: both read the whole function of their own weddings (D-313). Confirming a function stays with the Project Manager alone (§7).
+
 ### 5.7 Budget and finance
 
 | Resource | SA | SM | HT | PM | CD | VC | RG | HL | FA |

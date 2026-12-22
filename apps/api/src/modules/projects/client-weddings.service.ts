@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { ClientWeddingList } from "@ampm/core";
+import { errors, type ClientWeddingList } from "@ampm/core";
 
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import type { Principal } from "../../policy/principal.types.js";
@@ -21,5 +21,11 @@ export class ClientWeddingsService {
     const rows = await this.weddings.forClient(principal);
     const readable = rows.filter((row) => weddingAccess(row, now) !== "archived");
     return { items: readable.map(toClientWeddingView) };
+  }
+
+  /** Refuses (404) a wedding that is not the caller's, or that they may no longer read. */
+  async requireOwn(principal: Principal, projectId: string): Promise<void> {
+    const { items } = await this.list(principal);
+    if (!items.some(({ id }) => id === projectId)) throw errors.notFound();
   }
 }

@@ -1335,9 +1335,11 @@ erDiagram
         string theme "CLIENT"
         string dress_code "CLIENT"
         string status "enum planned / confirmed / cancelled (A-26)"
+        datetime cancelled_at "nullable; set with cancelled and with no other status (D-313)"
         string readiness_status "enum not_started / in_progress / blocked / ready / live / completed, derived from checklist (A-26)"
         text readiness_exception_note "documented authorised exception (SPEC section 7)"
         uuid readiness_exception_by FK
+        text logistics_notes "INTERNAL, how the function is run (D-313)"
         text internal_notes "RESTRICTED"
     }
     function_programme_items {
@@ -1368,6 +1370,13 @@ erDiagram
 
 Notes:
 
+- **Times (22 December 2026, D-313).** `start_time` and `end_time` are times on the clock where the wedding is, with no zone. A function belongs to one day, `function_date`, and may run past midnight: an end earlier than the start is the next morning's, up to 16 hours after it. A programme is read in the order it happens, so a line at 00:15 comes after one at 23:30 (`intoFunction` in `packages/core`).
+- **Its day.** While the wedding's dates are tentative a function may be on any day. Once they are settled it must be on one of the wedding's days, and the wedding's dates cannot be changed or settled in a way that leaves out a function that is not cancelled.
+- **Its place.** A hotel venue must be in one of the wedding's hotels (`project_hotels`), an external venue on the wedding's own list, and neither is required (`tbd`). A hotel or a venue is not taken off the wedding while a function that is not cancelled is held there.
+- **Cancelling (AC-07.4)** is final. The row, its programme and `cancelled_at` stay, the family still sees it as cancelled, and nothing about it changes again. A function added by mistake is taken off (`deleted_at`) only while it is `planned`.
+- **The family** reads every function without `logistics_notes`, `internal_notes` and the readiness, and only the programme lines with `client_visible`. Sharing a line is a right of its own (permission-matrix §5.6 "S"), so a line written by a Hospitality Lead starts as the team's own.
+- `function_types` come with their migration, not the seed, so every database has the seven. A retired type stays on the functions that have it.
+- The two `readiness_exception_*` columns come with the readiness checklist.
 - Two schedules exist on purpose: `function_programme_items` is the shared programme the client and guests may see; `run_of_show_items` is the internal cue sheet with owners, vendors and actual times (SPEC §2.3 "shared schedules" versus §2.4 "run-of-show").
 - `readiness_status` is recalculated whenever a `checklist_items` row changes: `ready` when every required item is `done` or `exception`; `blocked` when any item is flagged blocked by its owner; `live` and `completed` are set by the project manager on the day.
 - Budget lines, vendor assignments, menus, design items, tasks, incidents and production items all reference `functions.id` optionally, so a function's workspace is a filtered view of those tables.
