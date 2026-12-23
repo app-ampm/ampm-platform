@@ -79,7 +79,7 @@ function DrawnBadge({
 function CollapsedContent({ item, active }: { item: NavRailItem; active: boolean }) {
   return (
     <>
-      <View className={navRailCollapsedPillStyles({ active })}>
+      <View className={navRailCollapsedPillStyles({ active })} collapsable={false}>
         <Icon name={item.icon} tone={active ? "onHighlight" : "primary"} />
         {/* Absolute: the count rides the pill's corner, clear of the icon. */}
         {hasBadge(item) ? (

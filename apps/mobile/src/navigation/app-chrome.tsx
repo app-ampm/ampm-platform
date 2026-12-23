@@ -94,7 +94,7 @@ function useNavRoom(audience: Audience | null, collapsed: boolean) {
  * The navigation around the screens on windows 768 and wider (docs/design/festival-night.md §8):
  * staff get the rail along the left (collapsed below 1200), clients the portal's top navigation. Only
  * signed in, on the routes of the person's audience; never on sign-in, the gallery or the entry
- * redirect. Phones get the tab bar from the screens instead. The navigation lies over the screens
+ * redirect. Phones get the tab bar instead (`AppTabBar`). The navigation lies over the screens
  * (`ScreenInsets` keeps their content clear of it) and names its frame to them, so `Screen`'s `wide`
  * and `split` pages take the boards' gutters. Colours come from classes, so the web export decides
  * none in JavaScript before hydration.

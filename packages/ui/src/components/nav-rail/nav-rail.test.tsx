@@ -176,6 +176,19 @@ describe("NavRail", () => {
     expect(screen.queryByRole("button", { name: "Close the menu" })).toBeNull();
   });
 
+  it("keeps a view under every folded pill, so Android still knows it is round when its area opens", async () => {
+    const areas: NavRailItem[] = [
+      { key: "home", label: "Home", icon: "home" },
+      { key: "leads", label: "Leads", icon: "users" },
+    ];
+    await renderWithProviders(
+      <NavRail items={areas} activeKey="home" onSelect={() => undefined} collapsed />,
+    );
+    for (const { label } of areas) {
+      expect(screen.getByLabelText(label).children[0]).toHaveProp("collapsable", false);
+    }
+  });
+
   it("names the toggle for expanding when collapsed", async () => {
     await renderWithProviders(
       <NavRail
