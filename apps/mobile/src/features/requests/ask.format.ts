@@ -30,6 +30,9 @@ export function kindsFor(status: ClientWeddingView["status"] | undefined): reado
 export const kindOptions = (kinds: readonly RequestType[]): readonly SegmentedControlOption[] =>
   kinds.map((value) => ({ value, label: KINDS[value].label }));
 
+/** "A question", "A change", "Help". */
+export const kindLabel = (kind: RequestType): string => KINDS[kind].label;
+
 /** Over the box: what to write, by what it is. */
 export const askLabel = (kind: RequestType): string => KINDS[kind].ask;
 
@@ -47,8 +50,13 @@ const TOPICS: readonly (AboutChoice & { readonly key: ClientRequestTopic })[] = 
   { key: "money", label: "Money" },
 ];
 
+/** A function as either side reads it, the family or the team. */
+type AboutFunction = Pick<ClientFunction, "id" | "name" | "status"> & {
+  readonly type: { readonly key: string };
+};
+
 /** The wedding's functions, those called off left out, then what every wedding has. */
-export const aboutChoices = (functions: readonly ClientFunction[]): readonly AboutChoice[] => [
+export const aboutChoices = (functions: readonly AboutFunction[]): readonly AboutChoice[] => [
   ...functions
     .filter(({ status }) => status !== "cancelled")
     .map(({ id, name, type }) => ({ key: id, label: name, of: functionLook(type).colour })),

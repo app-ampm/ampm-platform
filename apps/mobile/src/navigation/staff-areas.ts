@@ -43,6 +43,8 @@ export interface StaffPage {
   readonly href: Extract<Href, string>;
   /** The key a role must grant to see the page; `null` for everyone who has the area. */
   readonly permission: string | null;
+  /** Also shown to a role whose grant is limited to records about one of these, as an area's own is. */
+  readonly about?: readonly Subject[] | undefined;
   readonly isAboutEveryone?: boolean | undefined;
 }
 
@@ -195,6 +197,13 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         href: "/weddings/new",
         permission: "projects.wedding_projects.create",
       },
+      {
+        label: "Requests",
+        href: "/weddings/requests",
+        permission: "creative.client_requests.read",
+        // The Hotel team reaches those about a hotel (§5.9, D-321).
+        about: ["hotel"],
+      },
     ],
   },
   {
@@ -241,13 +250,21 @@ export const STAFF_AREAS: readonly StaffArea[] = [
   },
 ];
 
-/** Whether the role opens an entry of the menu: any grant of its key, or one that reaches every client. */
+/**
+ * Whether the role opens an entry of the menu: any grant of its key, one that reaches every client, or one for
+ * records about something the entry names.
+ */
 function opens(
   access: StaffAccess,
-  { permission, isAboutEveryone }: Pick<StaffPage, "permission" | "isAboutEveryone">,
+  {
+    permission,
+    isAboutEveryone,
+    about = [],
+  }: Pick<StaffPage, "permission" | "isAboutEveryone" | "about">,
 ): boolean {
   if (permission === null) return true;
-  return isAboutEveryone ? access.can(permission) : access.holds(permission);
+  if (isAboutEveryone ? access.can(permission) : access.holds(permission)) return true;
+  return about.some((subject) => access.holdsFor(permission, { subjects: [subject] }));
 }
 
 /** Whether AMPM has the area at all today: not one that is switched off. */
@@ -258,8 +275,7 @@ function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): bo
   if (!exists(me, area)) return false;
   const key = area.permission;
   if (key === null || opens(access, area)) return true;
-  if (area.narrowsWith && isFeatureOn(me, area.narrowsWith) && access.holds(key)) return true;
-  return (area.about ?? []).some((subject) => access.holdsFor(key, { subjects: [subject] }));
+  return area.narrowsWith !== undefined && isFeatureOn(me, area.narrowsWith) && access.holds(key);
 }
 
 /**

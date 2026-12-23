@@ -1,6 +1,6 @@
 import { say, type StaffNotice } from "./staff-notice";
 
-/** What the team is told of a wedding, of the answers its family is asked for and of what they ask for, by template key. */
+/** What the team is told of a wedding and of the answers its family is asked for, by template key. */
 export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
   "wedding.team_joined": say(
     "You’re on a wedding’s team",
@@ -48,24 +48,6 @@ export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "A family was asked for their answer",
     "You’ll hear as soon as they give it.",
     "enquiry",
-    "none",
-  ),
-  "request.sent": say(
-    "A family asked for something",
-    "Open the wedding to see whose it is.",
-    "wedding",
-    "beside",
-  ),
-  "request.replied": say(
-    "A family wrote back about their request",
-    "Open the wedding to see whose it is.",
-    "wedding",
-    "beside",
-  ),
-  "request.withdrawn": say(
-    "A family took back something they asked for",
-    "Open the wedding to see whose it is. There’s nothing left to do for it.",
-    "wedding",
     "none",
   ),
 };

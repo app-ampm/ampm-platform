@@ -308,6 +308,9 @@ export * from "./hooks/use-approvals"; // what AMPM asked a family to decide (D-
 export * from "./hooks/use-client-approvals"; // and the family's own answers
 export * from "./hooks/use-wedding-approvals"; // a wedding's taken together, and its reminder (D-318)
 export * from "./hooks/use-client-requests"; // what a family asks of AMPM (CP-36, CP-37)
+export * from "./hooks/use-team-requests"; // and the team's queue of them (TW-42, D-321)
+export * from "./hooks/use-team-request-talk";
+export * from "./hooks/use-chat-requests";
 export * from "./hooks/use-tasks"; // what the team has to do (TW-70)
 export * from "./hooks/use-task-parts"; // a task's steps, files, talk, and what it waits for (TW-71)
 export * from "./hooks/sign-in";

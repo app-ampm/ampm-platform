@@ -5950,7 +5950,7 @@
         "SA": "CRUDA",
         "SM": "R",
         "HT": "RU hotel-related",
-        "PM": "RUA (a)",
+        "PM": "CRUA (a)",
         "CD": "RU (a)",
         "VC": "RU (a)",
         "RG": "RU (a)",
@@ -6000,6 +6000,7 @@
         "PM": [
           {
             "actions": [
+              "create",
               "read",
               "update",
               "approve"

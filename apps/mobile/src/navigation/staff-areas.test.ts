@@ -252,10 +252,11 @@ describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () 
         .find((area) => area.key === "weddings")
         ?.pages?.map((page) => page.label);
     for (const role of ["SA", "SM", "PM"] as const) {
-      expect(pagesOf(role)).toEqual(["All weddings", "New wedding"]);
+      expect(pagesOf(role)).toEqual(["All weddings", "New wedding", "Requests"]);
     }
+    // The Hotel team's requests are those about a hotel (D-321).
     for (const role of ["HT", "CD", "VC", "RG", "HL", "FA"] as const) {
-      expect(pagesOf(role)).toEqual(["All weddings"]);
+      expect(pagesOf(role)).toEqual(["All weddings", "Requests"]);
     }
   });
 
@@ -279,6 +280,9 @@ describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () 
   it("answers for its own addresses", () => {
     expect(activeStaffArea("/weddings/018f0000-0000-7000-8000-0000000000a1")?.key).toBe("weddings");
     expect(activeStaffPage("/weddings/new")).toBe("/weddings/new");
+    expect(activeStaffPage("/weddings/requests/018f0000-0000-7000-8000-0000000000c1")).toBe(
+      "/weddings/requests",
+    );
   });
 });
 

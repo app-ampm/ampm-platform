@@ -5,8 +5,9 @@ import { cn } from "../../lib/cn";
 import type { PressTarget } from "../link/page-press";
 import { useLayoutAt, type LayoutAt } from "../layout/use-layout-at";
 import { Text } from "../text";
-import { DataTableRowFrame } from "./data-table-row-frame";
+import { DataTableRowFrame, rowBandStyles } from "./data-table-row-frame";
 import { DataTableStacked } from "./data-table-stacked";
+import { useTableWidth } from "./use-table-width";
 
 export interface DataTableColumn<Row> {
   readonly key: string;
@@ -22,6 +23,12 @@ export interface DataTableColumn<Row> {
   /** `end` right-aligns the column, for dates, counts and money. */
   readonly align?: "start" | "end" | undefined;
   readonly render: (row: Row) => ReactNode;
+  /**
+   * For the last column of a table whose rows open something: whether this row's cell holds a button of its
+   * own ("Take it"). It then stands beside the row's press instead of inside it, where neither a keyboard nor
+   * a screen reader could tell the two apart.
+   */
+  readonly holdsControl?: ((row: Row) => boolean) | undefined;
 }
 
 export interface DataTableProps<Row> {
@@ -109,7 +116,7 @@ interface DataRowProps<Row> {
 /**
  * One row's cells. The table scrolls, so on the web it is as wide as its longest line: the growing cell's
  * content counts for nothing in that sum (`w-0`) and then fills its column, so a long name wraps instead
- * of pushing the last column out of the card.
+ * of pushing the last column out of the card. On a phone or tablet the table's width is measured.
  */
 function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "columns">) {
   return columns.map((column) => {
@@ -125,7 +132,7 @@ function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "column
         )}
       >
         {column.grow ? (
-          <View className="w-0 min-w-full">{column.render(row)}</View>
+          <View className="web:w-0 web:min-w-full">{column.render(row)}</View>
         ) : (
           column.render(row)
         )}
@@ -135,19 +142,38 @@ function RowCells<Row>({ row, columns }: Pick<DataRowProps<Row>, "row" | "column
 }
 
 function DataRow<Row>({ row, columns, ...frame }: DataRowProps<Row>) {
+  const last = columns.at(-1);
+  if (!last?.holdsControl?.(row)) {
+    return (
+      <DataTableRowFrame className="w-full flex-row" {...frame}>
+        <RowCells row={row} columns={columns} />
+      </DataTableRowFrame>
+    );
+  }
   return (
-    <DataTableRowFrame className="w-full flex-row" {...frame}>
-      <RowCells row={row} columns={columns} />
-    </DataTableRowFrame>
+    <View className="w-full flex-row">
+      <View className="flex-1">
+        <DataTableRowFrame className="w-full flex-row" isBesideCell {...frame}>
+          <RowCells row={row} columns={columns.slice(0, -1)} />
+        </DataTableRowFrame>
+      </View>
+      <View className={cn("justify-center", rowBandStyles(frame))}>
+        <RowCells row={row} columns={[last]} />
+      </View>
+    </View>
   );
 }
 
 /** The columns side by side under their header, scrolling sideways when wider than the card. */
 function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
   const { columns, rows, keyExtractor, selectedKey } = props;
+  const { width, onLayout } = useTableWidth(
+    columns.reduce((sum, column) => sum + (column.width ?? DEFAULT_WIDTH), 0),
+  );
   return (
     <ScrollView
       horizontal
+      onLayout={onLayout}
       showsHorizontalScrollIndicator={false}
       className={cn(props.className)}
       contentContainerClassName="min-w-full"
@@ -155,7 +181,7 @@ function ColumnTable<Row>(props: Omit<DataTableProps<Row>, "stackBelow">) {
     >
       {/* min-w-full, so the table fills the card when the columns are narrower than it, and grows past
           it (scrolling) when they are wider. */}
-      <View className="min-w-full">
+      <View className="min-w-full" style={width === undefined ? undefined : { width }}>
         <HeaderRow columns={columns} />
         {rows.map((row, index) => (
           <DataRow

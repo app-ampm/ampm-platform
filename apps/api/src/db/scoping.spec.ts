@@ -9,7 +9,7 @@ import type {
   SystemPrincipal,
 } from "../policy/principal.types.js";
 import { toPolicyPrincipal } from "../policy/principal.types.js";
-import { isInScope, recordScope } from "./scoping.js";
+import { anyOf, isInScope, recordScope } from "./scoping.js";
 
 const MEMBER = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 const OTHER = "0192f3a0-7d3e-7b1a-9c2f-0000000000b2";
@@ -46,6 +46,14 @@ const NO_ENTITLEMENTS = {
 const CLIENT: ClientPrincipal = { ...staff([]), type: "client", entitlements: NO_ENTITLEMENTS };
 const DEMO: DemoPrincipal = { ...staff([]), type: "demo", entitlements: NO_ENTITLEMENTS };
 const SYSTEM: SystemPrincipal = { type: "system", name: "demo restore job" };
+
+describe("anyOf", () => {
+  it("matches any of the filters, and nothing when there are none", () => {
+    expect(anyOf([{ topic: "hotel" }])).toEqual({ OR: [{ topic: "hotel" }] });
+    // An empty `OR` beside another filter is left out by Prisma, which would find every record.
+    expect(anyOf([])).toEqual({ id: { in: [] } });
+  });
+});
 
 describe("recordScope (architecture §6 step 5)", () => {
   it("staff reach what the grant's scope reaches, and never demo data (A-28)", () => {

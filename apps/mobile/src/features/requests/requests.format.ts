@@ -104,6 +104,19 @@ const CHIPS: Readonly<Record<ReturnType<typeof standsAt>, Chip>> = {
 export const requestChip = (request: Pick<Standing, "status" | "outcome">): Chip =>
   CHIPS[standsAt(request)];
 
+/** Where a request made of a chat's message stands, under that message. */
+export const chatRequestStanding = (status: ClientRequest["status"]): string =>
+  status === "closed" ? "Finished" : CHIPS[status].label;
+
+/** That AMPM wrote it down for them, and never who did; undefined for one they sent themselves. */
+export function writtenDown({
+  isWrittenByAmpm,
+  isFromChat,
+}: Pick<ClientRequest, "isWrittenByAmpm" | "isFromChat">): string | undefined {
+  if (isFromChat) return "We wrote it down from the chat, so it doesn’t get lost.";
+  return isWrittenByAmpm ? "We wrote it down for you." : undefined;
+}
+
 /** How far along it is, a flower a step; null for one that came to nothing. */
 export function requestSteps(
   request: Standing,

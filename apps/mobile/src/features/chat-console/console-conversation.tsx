@@ -1,7 +1,12 @@
 import { useChatMessages } from "@ampm/api-client";
+import type { ChatMessageView } from "@ampm/core";
 import { Card } from "@ampm/ui";
 
+import { ChatRequestLink } from "@/features/chat/chat-request-link";
 import { ThreadMessages } from "@/features/chat/thread-messages";
+import { useChatRequestLinks } from "@/features/chat/use-chat-request-links";
+import { teamRequestChip, teamRequestHref } from "@/features/wedding-requests/queue.format";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { ConsoleComposer, type ConsoleThreadState } from "./console-composer";
 import { ConsoleThreadHeader, type ConsoleThreadHeaderProps } from "./console-thread-header";
@@ -15,10 +20,24 @@ export interface ConsoleConversationProps extends Pick<
   readonly thread: ConsoleThreadState;
 }
 
-/** The words themselves, staff's own naming who wrote them. */
+/** The words themselves, staff's own naming who wrote them, and under one the request it became. */
 function Words({ conversationId, thread }: ConsoleConversationProps) {
   const messages = useChatMessages(conversationId);
-  return <ThreadMessages messages={messages} typing={thread.typing} namesOwn />;
+  const requestOf = useChatRequestLinks(conversationId);
+  const link = usePageLink();
+  const under = ({ id }: ChatMessageView) => {
+    const request = requestOf(id);
+    if (!request) return null;
+    const standing = teamRequestChip(request.status).label;
+    return (
+      <ChatRequestLink
+        {...{ request, standing }}
+        link={link(teamRequestHref(request.id))}
+        isAtEnd={false}
+      />
+    );
+  };
+  return <ThreadMessages messages={messages} typing={thread.typing} namesOwn under={under} />;
 }
 
 /** A phone's and a tablet's chat (Team-Chat): it has the page, and the answer sits in the footer. */

@@ -2843,6 +2843,20 @@
     ]
   },
   {
+    "id": "creative.client_requests.create:assigned",
+    "module": "creative",
+    "resource": "client_requests",
+    "action": "create",
+    "scope": "assigned",
+    "conditions": [],
+    "isStaffOnly": true,
+    "isEscalationLocked": false,
+    "label": "Create — Client requests (questions, change requests, support) (assigned)",
+    "sourceRoles": [
+      "PM"
+    ]
+  },
+  {
     "id": "creative.client_requests.delete:all",
     "module": "creative",
     "resource": "client_requests",

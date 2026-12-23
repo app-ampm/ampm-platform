@@ -71,7 +71,7 @@ This is a wireframe *specification*: for every screen it fixes purpose, audience
 ### TW-98 Chat console
 **Purpose.** Staff side of live chat (Q20).
 **Who.** SA, SM, HT, PM (a), RG (a), HL (a); CD, VC and FA read. **Entry.** Home dashboard "Open conversations" card; notification. **Template.** T1 list with a T7 thread panel.
-**Regions.** Queue (account, wedding, subject, waiting time, assignee, status); thread; composer with canned replies; assign; "Turn into a request" (choose type, pre-fills the message); close; the client's recent requests and enquiries in the side panel for context.
+**Regions.** Queue (account, wedding, subject, waiting time, assignee, status); thread; composer with canned replies; assign; "Make it a request" (one of the client's messages, which wedding where they have more than one, its kind and what it is about; D-321); close; the client's recent requests and enquiries in the side panel for context.
 **Fields.** `conversations`, `messages`, `client_requests`.
 **Actions.** Reply; assign; convert; close.
 **States.** Unassigned conversation older than the configured minutes is highlighted and notified to the department lead.
@@ -1198,10 +1198,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 ### TW-42 Client requests queue and detail
 **Purpose.** Handle questions, change requests and support with impact tracking (A-20, A-21, A-25).
 **Who.** PM (a), SA decide; assigned staff respond; others per matrix. **Template.** T1 with T7 detail.
-**Regions.** Queue (type, project, title, requester, status, assignee, age, material flag); detail: thread (internal toggle), related record, status actions (under review, request clarification, answer, accept, reject with reason, implemented), budget impact amount, impact flags with the review tasks they created.
+**Regions.** Queue on the wedding's Requests tab and, for every wedding, under Weddings: To answer, Yours, With the family, To do, Finished; title, requester, when, what it is about, status, who has it. At a desk the chosen one opens beside the wedding's list; elsewhere each has its page (D-321). Detail: what both sides said; status, kind, about, who has it, who answered, who wrote it down; one box for the words with the actions its status allows; notes only the team sees. With budgets (module 3): budget impact amount, material flag, impact flags with the review tasks they created.
 **Fields.** `client_requests`, `comments`, `tasks`.
-**Actions.** Assign; respond; transition; create review tasks (automatic for material).
-**Phase and references.** 2 · A-25 (Q25).
+**Actions.** Take; give to someone; correct title, kind and subject; ask back, answer, say yes or no, mark done, close; write to the family without moving it; write one down for them (PM (a), SA); create review tasks (automatic for material, module 3).
+**Phase and references.** 2 · A-25 (Q25), D-320, D-321.
 
 ### TW-43 Approvals tracker
 **Purpose.** Every approval in a project and its age (SPEC §9 "approval tracker").

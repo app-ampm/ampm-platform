@@ -41,6 +41,7 @@ import {
   requestNumber,
   requestSteps,
   REQUESTS,
+  writtenDown,
 } from "./requests.format";
 
 const BACK_LABEL = "Back to your requests";
@@ -70,6 +71,22 @@ function Progress({ request, className }: Pick<PageProps, "request"> & { classNa
   );
 }
 
+/** Where it stands in words, and that AMPM wrote it down for them when they did not send it themselves. */
+function News({ request, who }: Pick<PageProps, "request" | "who">) {
+  const readerId = useReaderId();
+  const written = writtenDown(request);
+  return (
+    <>
+      <Text tone="muted">{requestNews(request, who, readerId)}</Text>
+      {written ? (
+        <Text tone="muted" className="text-md" testID="request-written-down">
+          {written}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
 /** A phone's card over the thread: how far it is, who has it, and the way to take it back (App-Request). */
 function PhoneStanding({ request, who, hasMany }: Omit<PageProps, "onBack">) {
   const readerId = useReaderId();
@@ -82,7 +99,7 @@ function PhoneStanding({ request, who, hasMany }: Omit<PageProps, "onBack">) {
           {requestChip(request).label}
         </Text>
       </Row>
-      <Text tone="muted">{requestNews(request, who, readerId)}</Text>
+      <News request={request} who={who} />
       {isTheirs && !hasMany ? null : (
         <Text tone="muted" className="text-md">
           {hasMany
@@ -183,7 +200,7 @@ function DeskRequest(page: PageProps) {
         </Stack>
         <Panel title="Where it stands" testID="request-standing">
           <Progress request={request} />
-          <Text tone="muted">{requestNews(request, who, readerId)}</Text>
+          <News request={request} who={who} />
           <FactRows items={factsOf(page)} />
           <RequestWithdraw request={request} />
         </Panel>

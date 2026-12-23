@@ -48,13 +48,16 @@ describe("noticeCopy", () => {
     });
   });
 
-  it.each(["request.question", "request.answered", "request.done"])(
-    "opens the request a %s is about (D-320)",
-    (templateKey) => {
-      const about = { templateKey, entityType: "client_request", entityId: ENQUIRY_ID };
-      expect(noticeCopy(notice(about)).href).toBe(`/portal/wedding/requests/${ENQUIRY_ID}`);
-    },
-  );
+  it.each([
+    "request.question",
+    "request.answered",
+    "request.done",
+    "request.message",
+    "request.written_down",
+  ])("opens the request a %s is about (D-320)", (templateKey) => {
+    const about = { templateKey, entityType: "client_request", entityId: ENQUIRY_ID };
+    expect(noticeCopy(notice(about)).href).toBe(`/portal/wedding/requests/${ENQUIRY_ID}`);
+  });
 
   it("opens the enquiry AMPM opened for the client (D-229)", () => {
     const opened = notice({

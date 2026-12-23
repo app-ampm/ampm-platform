@@ -84,7 +84,7 @@ export {
   canRecordSubscriptionPayment,
 } from "./subscription-payments";
 export type { TransitionContext } from "./transitions";
-export { canMoveRequest, canRequest, requestReach } from "./client-requests";
+export { canMoveRequest, canRequest, looksAfterRequest, requestReach } from "./client-requests";
 export type { RequestAction, RequestFacts, RequestPeople, RequestReach } from "./client-requests";
 export { canMoveTask, canTask, taskReach } from "./tasks";
 export type { TaskAction, TaskPeople, TaskReach } from "./tasks";

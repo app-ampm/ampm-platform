@@ -1,14 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import type { ClientRequestMove } from "@ampm/core";
 
-import { PrincipalService } from "../../policy/principal.service.js";
 import { NoticeSender } from "../admin/notification/notice-sender.js";
 import { CommentsRepository } from "../comments/comments.repository.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { peopleOf, type RequestRow } from "./client-requests.repository.js";
+import { requestSubject } from "./request-moves.js";
+import { RequestTeam } from "./request-team.service.js";
 
 const FAILURE = "client_requests.notice_failed";
-const READ = "creative.client_requests.read";
 
 /** What the family is told a move by; the others they see when they next look. */
 const TOLD: Partial<Record<ClientRequestMove, string>> = {
@@ -20,66 +20,97 @@ const TOLD: Partial<Record<ClientRequestMove, string>> = {
 };
 
 /**
- * What each side hears of a request (slice 2d), sent after the change commits. The family's notices open the
- * request. The team's open its wedding until their own page for requests is built (slice 2e).
+ * What each side hears of a request (slices 2d and 2e), sent after the change commits. Every notice opens the
+ * request, and goes only to those who can; nobody hears of what they did themselves.
  */
 @Injectable()
 export class RequestNotices {
   constructor(
     private readonly sender: NoticeSender,
     private readonly records: WeddingRecords,
-    private readonly principals: PrincipalService,
+    private readonly team: RequestTeam,
     private readonly comments: CommentsRepository,
   ) {}
 
-  /** The family asked for something. */
-  sent(request: RequestRow): Promise<void> {
-    return this.tellTeam("request.sent", request);
+  /** The family asked for something, or `actorId` of AMPM wrote it down for them. */
+  sent(request: RequestRow, actorId: string): Promise<void> {
+    return this.tellTeam("request.sent", request, () => this.handlers(request, actorId));
   }
 
   /** The family wrote back. */
   replied(request: RequestRow): Promise<void> {
-    return this.tellTeam("request.replied", request);
+    return this.tellTeam("request.replied", request, () => this.handlers(request));
   }
 
   /** The family doesn't need it any more. */
   withdrawn(request: RequestRow): Promise<void> {
-    return this.tellTeam("request.withdrawn", request);
+    return this.tellTeam("request.withdrawn", request, () => this.handlers(request));
   }
 
-  /** AMPM asked back, answered, or did it: whoever asked hears, and any of the family who wrote about it. */
-  async moved(request: RequestRow, to: ClientRequestMove): Promise<void> {
-    const key = TOLD[to];
-    if (key === undefined) return;
+  /** Somebody of the team was given it. */
+  given(request: RequestRow, actorId: string): Promise<void> {
+    const { assignedUserId } = request;
+    const to = assignedUserId === null || assignedUserId === actorId ? [] : [assignedUserId];
+    return this.tellTeam("request.given", request, () => Promise.resolve(to));
+  }
+
+  /** Somebody left the team a note: whoever has it hears, or runs the wedding, and those who wrote one before. */
+  noted(request: RequestRow, actorId: string): Promise<void> {
+    return this.tellTeam("request.note", request, async () => {
+      const facts = peopleOf(request);
+      const [handlers, authors] = await Promise.all([
+        this.handlers(request),
+        this.comments.authors(requestSubject(request.id), true),
+      ]);
+      const people = new Set([...handlers, ...(await this.team.openers(facts, authors))]);
+      return [...people].filter((userId) => userId !== actorId);
+    });
+  }
+
+  /** AMPM asked back, answered, or did it. A move the family is told nothing of can still carry words for them. */
+  async moved(request: RequestRow, to: ClientRequestMove, hasWords: boolean): Promise<void> {
+    const key = TOLD[to] ?? (hasWords ? "request.message" : undefined);
+    if (key !== undefined) await this.tellFamily(key, request);
+  }
+
+  /** AMPM wrote to them, and the request stands where it did. */
+  wrote(request: RequestRow): Promise<void> {
+    return this.tellFamily("request.message", request);
+  }
+
+  /** AMPM wrote down something one of them asked for on a call. */
+  writtenDown(request: RequestRow): Promise<void> {
+    return this.tellFamily("request.written_down", request);
+  }
+
+  /** Whoever asked hears, and any of the family who wrote about it, while they are on the wedding. */
+  private async tellFamily(key: string, request: RequestRow): Promise<void> {
+    const subject = requestSubject(request.id);
     const who = async () => {
       const [family, authors] = await Promise.all([
         this.records.familyOf(request.projectId),
-        this.comments.authors({ entityType: "client_request", entityId: request.id }),
+        this.comments.authors(subject),
       ]);
       const inIt = new Set([request.requestedByUserId, ...authors]);
-      return family.filter((userId) => inIt.has(userId));
+      return family.map(({ id }) => id).filter((userId) => inIt.has(userId));
     };
-    const subject = { entityType: "client_request", entityId: request.id };
     await this.sender.tell(who, key, subject, FAILURE);
   }
 
-  private tellTeam(key: string, request: RequestRow): Promise<void> {
-    const subject = { entityType: "wedding_project", entityId: request.projectId };
-    return this.sender.tell(() => this.handlers(request), key, subject, FAILURE);
+  private tellTeam(
+    key: string,
+    request: RequestRow,
+    who: () => Promise<readonly string[]>,
+  ): Promise<void> {
+    return this.sender.tell(who, key, requestSubject(request.id), FAILURE);
   }
 
   /** Whoever has it, while they can still open it; else whoever runs the wedding, or its whole team. */
-  private async handlers(request: RequestRow): Promise<string[]> {
-    const { projectId, assignedUserId } = request;
-    const seats = await this.records.teamsOf([projectId]);
-    if (assignedUserId !== null) {
-      if (seats.some(({ id }) => id === assignedUserId)) return [assignedUserId];
-      const { isAboutHotel } = peopleOf(request);
-      const about = { projectId, subjects: isAboutHotel ? (["hotel"] as const) : [] };
-      const [reaching] = await this.principals.staffHolding(READ, [assignedUserId], about);
-      if (reaching) return [reaching.id];
-    }
-    const leads = seats.filter(({ isLead }) => isLead);
-    return (leads.length > 0 ? leads : seats).map(({ id }) => id);
+  private async handlers(request: RequestRow, actorId?: string): Promise<readonly string[]> {
+    const facts = peopleOf(request);
+    const { assigneeId } = facts;
+    const holder = assigneeId === null ? [] : await this.team.openers(facts, [assigneeId]);
+    const people = holder.length > 0 ? holder : await this.team.runners(facts);
+    return people.filter((userId) => userId !== actorId);
   }
 }

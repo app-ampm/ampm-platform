@@ -100,9 +100,9 @@ export class WeddingRecords {
     return this.hotels.lock(projectId, tx);
   }
 
-  /** Those of the family on this wedding who sign in, by id. */
-  async familyOf(projectId: string): Promise<readonly string[]> {
-    return (await this.team.people(projectId)).family;
+  /** Those of the family on this wedding who sign in, by name. */
+  familyOf(projectId: string): Promise<{ readonly id: string; readonly name: string }[]> {
+    return this.team.family(projectId);
   }
 
   /** The wedding's hotels, by name. */

@@ -5,6 +5,7 @@ import { SegmentedControl } from "@ampm/ui";
 
 import { useApprovalPermissions } from "@/features/wedding-approvals/use-approval-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
+import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
@@ -14,10 +15,12 @@ import {
   weddingHotelsHref,
   weddingHref,
   weddingPeopleHref,
+  weddingRequestsHref,
 } from "./weddings.format";
 
 /** The parts of a wedding, each a page of its own. */
-export type WeddingSection = "overview" | "functions" | "approvals" | "people" | "hotels";
+export type WeddingSection =
+  "overview" | "functions" | "requests" | "approvals" | "people" | "hotels";
 
 interface Tab {
   readonly value: WeddingSection;
@@ -35,6 +38,7 @@ export interface WeddingTabsProps {
 function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
   const { id } = wedding;
   const functions = useFunctionPermissions(wedding);
+  const requests = useWeddingRequestPermissions(wedding);
   const approvals = useApprovalPermissions(wedding);
   const people = useWeddingPeoplePermissions(wedding);
   const places = useWeddingPlacesPermissions(wedding);
@@ -45,6 +49,12 @@ function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
       label: "Functions",
       href: weddingFunctionsHref(id),
       canOpen: functions.canOpen,
+    },
+    {
+      value: "requests",
+      label: "Requests",
+      href: weddingRequestsHref(id),
+      canOpen: requests.canOpen,
     },
     {
       value: "approvals",

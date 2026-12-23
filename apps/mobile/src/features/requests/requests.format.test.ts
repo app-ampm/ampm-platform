@@ -16,6 +16,8 @@ import {
   requestNumber,
   requestSteps,
   shortAskedLine,
+  chatRequestStanding,
+  writtenDown,
 } from "./requests.format";
 
 const NOW = new Date("2026-12-22T06:30:00.000Z");
@@ -134,4 +136,22 @@ describe("asking", () => {
 it("tells the other of the family by name", () => {
   const taken = at({ status: "withdrawn", askedBy: KABIR });
   expect(requestNews(taken, "Ritu", YOU.id)).toMatch(/^Kabir took it back/);
+});
+
+describe("one AMPM wrote down for them (D-321)", () => {
+  it("says so, and never who did", () => {
+    expect(writtenDown(REQUEST)).toBeUndefined();
+    expect(writtenDown({ isWrittenByAmpm: true, isFromChat: false })).toBe(
+      "We wrote it down for you.",
+    );
+    expect(writtenDown({ isWrittenByAmpm: true, isFromChat: true })).toBe(
+      "We wrote it down from the chat, so it doesn’t get lost.",
+    );
+  });
+
+  it("says where it stands under the chat's message", () => {
+    expect(chatRequestStanding("submitted")).toBe("Sent");
+    expect(chatRequestStanding("clarification_requested")).toBe("Needs your reply");
+    expect(chatRequestStanding("closed")).toBe("Finished");
+  });
 });

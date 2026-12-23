@@ -16,16 +16,19 @@ export const OPEN_REQUEST: ClientRequestStatus[] = [
 ];
 
 /** The names come through the request's own relations (D-063), and nothing more of theirs. */
-const REQUEST_SELECT = {
+export const REQUEST_SELECT = {
   id: true,
   projectId: true,
   number: true,
   requestType: true,
   topic: true,
+  functionId: true,
   title: true,
   description: true,
   requestedByUserId: true,
   requestedBy: PERSON,
+  writtenBy: PERSON,
+  chatMessage: { select: { id: true } },
   assignedUserId: true,
   assignee: PERSON,
   status: true,
@@ -40,7 +43,7 @@ const REQUEST_SELECT = {
 
 export type RequestRow = Prisma.ClientRequestGetPayload<{ select: typeof REQUEST_SELECT }>;
 
-/** What is stored of a request when a family asks. */
+/** What is stored of a request as it is asked; `writtenByUserId` is who at AMPM wrote it down for them. */
 export type NewRequest = Pick<
   Prisma.ClientRequestUncheckedCreateInput,
   | "projectId"
@@ -50,12 +53,22 @@ export type NewRequest = Pick<
   | "title"
   | "description"
   | "requestedByUserId"
+  | "writtenByUserId"
 >;
 
-/** A change of where a request stands, or of who has it. */
+/** A change of where a request stands, of who has it, or of what it is called and about. */
 export type RequestPatch = Pick<
   Prisma.ClientRequestUncheckedUpdateInput,
-  "status" | "statusSince" | "assignedUserId" | "outcome" | "respondedByUserId" | "respondedAt"
+  | "status"
+  | "statusSince"
+  | "assignedUserId"
+  | "outcome"
+  | "respondedByUserId"
+  | "respondedAt"
+  | "title"
+  | "requestType"
+  | "topic"
+  | "functionId"
 >;
 
 /** What decides who reaches a stored request, and who moves it. */
@@ -136,7 +149,11 @@ export class ClientRequestsRepository {
       _max: { number: true },
     });
     return tx.clientRequest.create({
-      data: { ...data, number: (last._max.number ?? 0) + 1, createdBy: data.requestedByUserId },
+      data: {
+        ...data,
+        number: (last._max.number ?? 0) + 1,
+        createdBy: data.writtenByUserId ?? data.requestedByUserId,
+      },
       select: REQUEST_SELECT,
     });
   }

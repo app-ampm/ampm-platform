@@ -253,7 +253,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 | Design items and versions | CRUDS | — | — | CRUS (a) | CRUDS (a) | R (a) | R (a) | R (a) | — |
 | Comments, internal | CRUD | CR (o) UD | CR (o) UD | CR (a) UD (o) | CR (a) UD (o) | CR (a) UD (o) | CR (a) UD (o) | CR (a) UD (o) | CR (o) UD |
 | Comments, client-visible replies | CRUD | — | CRU hotel threads | CRU (a) | CRU (a) design threads | CRU (a) proposal threads | CRU (a) guest threads | — | CRU invoice threads |
-| Client requests (questions, change requests, support) | CRUDA | R | RU hotel-related | RUA (a) | RU (a) | RU (a) | RU (a) | RU (a) | R |
+| Client requests (questions, change requests, support) | CRUDA | R | RU hotel-related | CRUA (a) | RU (a) | RU (a) | RU (a) | RU (a) | R |
 | Approvals, submit for decision | CRU | — | C hotel proposals | CRU (a) | C (a) designs, invitations | C proposals | — | — | C budget lines, contracts, invoices |
 | Approval decisions, on the client's behalf with evidence | A | — | — | A (a) | — | — | — | — | — |
 | Live chat conversations and messages (Q20) | CRUD | CRU | CRU hotel conversations | CRU (a) | R (a) | R (a) | CRU (a) guest conversations | CRU (a) | R |
@@ -598,3 +598,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 8. **Hospitality access to hotel contacts** on assigned projects. Granted in this draft for on-site coordination. (Q6)
 9. **Multiple required approvals.** `required_decisions` defaults to 1 for every record type; AMPM may set 2 for budget and contract approvals. (Q5)
 10. **Engaged clients and hotel search.** This draft lets an engaged client without a live subscription see only the hotels linked to their project. AMPM may prefer the package to include discovery. (Q3, Q10)
+11. **Client requests written down by AMPM** (D-321). The Project Manager creates one for the family on assigned weddings (§5, `CRUA (a)`), after a call or a meeting; AMPM's rows gave them `RUA (a)`. To confirm. Turning a client's chat message into a request needs no create right of its own: whoever may change that conversation may do it, the request is the client's, and it gives nobody the right to answer it.

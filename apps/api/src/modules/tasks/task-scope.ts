@@ -1,5 +1,6 @@
 import { taskReach } from "@ampm/policy";
 
+import { anyOf } from "../../db/scoping.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 
@@ -33,6 +34,5 @@ export function taskScope(principal: Principal): Prisma.TaskWhereInput {
     parts.push({ projectId: null, ...theirs(userId) });
   }
   if (reach.onTheirWeddings) parts.push({ projectId: { in: [...projectIds] } });
-  // With no part at all, `OR: []` finds nothing.
-  return { AND: [LIVE, { OR: parts }] };
+  return { AND: [LIVE, anyOf(parts)] };
 }

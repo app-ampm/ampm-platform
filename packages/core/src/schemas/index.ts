@@ -93,6 +93,7 @@ export * from "./hotel-proposals";
 // The comment thread on a hotel proposal (proposal-comments.ts, CP-10, W5 slice 5d, D-228).
 export * from "./proposal-comments";
 export * from "./approvals"; // what a wedding's family is asked to decide on (CP-35, TW-43, D-317)
+export * from "./staff-client-requests"; // the same as the team works on them, and what it keeps to itself (TW-42, slices 2d and 2e)
 export * from "./client-requests"; // what a wedding's family asks of AMPM, and the thread about it (CP-36, CP-37, slice 2d)
 export * from "./tasks"; // the team's tasks, their steps, files and the talk about each (TW-70, TW-71, slice 2c)
 // Module D hotel booking milestones (booking-milestones.ts), feature 10.5. One `amount` column, absent

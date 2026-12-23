@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import {
-  clientRequestTitle,
   errors,
   type ClientRequestCounts,
   type ClientRequestCreate,
@@ -12,7 +11,7 @@ import {
   type ClientRequestMessagePage,
   type ClientRequestStatus,
 } from "@ampm/core";
-import { canMoveRequest, hasTransition, weddingRequestTypes } from "@ampm/policy";
+import { canMoveRequest, hasTransition } from "@ampm/policy";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import { withItsFunction } from "../../db/wedding-functions.js";
@@ -20,11 +19,9 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { entitlementGate } from "../../policy/entitlement-gate.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
-import { familyWeddingsWhere, weddingAccess } from "../../policy/wedding-state.js";
+import { familyWeddingsWhere } from "../../policy/wedding-state.js";
 import { CommentsRepository, type CommentRow } from "../comments/comments.repository.js";
 import { ClientWeddingsService } from "../projects/client-weddings.service.js";
-import type { LockedWedding } from "../projects/wedding-hotels.repository.js";
-import { WeddingRecords } from "../projects/wedding-records.service.js";
 import {
   ClientRequestsRepository,
   peopleOf,
@@ -32,6 +29,7 @@ import {
   type RequestRow,
 } from "./client-requests.repository.js";
 import { toDetail, toMessage, toRequest } from "./client-requests.view.js";
+import { RequestMaker } from "./request-maker.service.js";
 import { RequestNotices } from "./request-notices.js";
 
 const ENTITY = "client_request";
@@ -54,14 +52,6 @@ const unanswered = (status: ClientRequestStatus): RequestPatch => ({
   respondedAt: null,
 });
 
-/** Refuses what this wedding no longer takes (permission-matrix §3): one that is over takes calls for help alone. */
-function assertTakes(wedding: LockedWedding, type: ClientRequestCreate["requestType"]): void {
-  const types = weddingRequestTypes(weddingAccess(wedding, new Date()));
-  if (types.includes(type)) return;
-  if (types.length === 0) throw errors.notFound();
-  throw errors.conflict("Your wedding is over, so you can only ask AMPM for help here now");
-}
-
 /**
  * What a wedding's family asks of AMPM (CP-36, CP-37; Flow 6). Both of its representatives read every request
  * and may write in it; whoever asked may take it back. Another wedding's is the 404 of one that is not there,
@@ -74,7 +64,7 @@ export class FamilyRequestsService {
     private readonly requests: ClientRequestsRepository,
     private readonly comments: CommentsRepository,
     private readonly weddings: ClientWeddingsService,
-    private readonly records: WeddingRecords,
+    private readonly maker: RequestMaker,
     private readonly notices: RequestNotices,
     private readonly audit: AuditService,
   ) {}
@@ -95,25 +85,10 @@ export class FamilyRequestsService {
 
   async create(principal: Principal, request: ClientRequestCreate): Promise<ClientRequestDetail> {
     const { userId } = this.family(principal);
-    const { projectId, requestType, topic, functionId } = request;
-    await this.weddings.requireOwn(principal, projectId);
-    const row = await withItsFunction(
-      this.prisma.$transaction(async (tx) => {
-        assertTakes(await this.records.lock(projectId, tx), requestType);
-        const title = clientRequestTitle(request.description);
-        const made = await this.requests.create(
-          { ...request, title, requestedByUserId: userId },
-          tx,
-        );
-        const after = { number: made.number, requestType, topic, functionId, title };
-        await this.audit.record(
-          { action: "create", entityType: ENTITY, entityId: made.id, projectId, after },
-          tx,
-        );
-        return made;
-      }),
-    );
-    await this.notices.sent(row);
+    await this.weddings.requireOwn(principal, request.projectId);
+    const asked = { ...request, requestedByUserId: userId, writtenByUserId: null };
+    const row = await withItsFunction(this.prisma.$transaction((tx) => this.maker.make(asked, tx)));
+    await this.notices.sent(row, userId);
     return this.detail(principal, row);
   }
 

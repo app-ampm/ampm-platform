@@ -45,6 +45,15 @@ export class WeddingAbout {
     return this.pick(() => this.weddings.ofAccount(accountId), named);
   }
 
+  /** The weddings of that account its family still reads, by name, for staff to say which one is meant. */
+  async choicesOf(accountId: string): Promise<{ readonly id: string; readonly name: string }[]> {
+    if (!(await this.isOn())) return [];
+    const now = new Date();
+    return (await this.weddings.ofAccount(accountId))
+      .filter((wedding) => weddingAccess(wedding, now) !== "archived")
+      .map(({ id, name }) => ({ id, name }));
+  }
+
   private async pick(read: () => Promise<readonly Wedding[]>, named?: string) {
     const readable = (await this.isOn()) ? await this.readable(read) : [];
     if (named === undefined) return theOnlyOne(readable)?.id ?? null;

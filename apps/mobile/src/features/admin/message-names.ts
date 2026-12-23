@@ -134,6 +134,22 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Request done",
     when: "When something a family asked for is done",
   },
+  "request.message": {
+    name: "Message about a request",
+    when: "When you write to a family about something they asked for, without answering it yet",
+  },
+  "request.written_down": {
+    name: "Request written down",
+    when: "When you write down what a family asked for on a call",
+  },
+  "request.given": {
+    name: "Request given to someone",
+    when: "When someone is given a family’s request to answer",
+  },
+  "request.note": {
+    name: "Note on a request",
+    when: "When someone leaves the team a note on a family’s request",
+  },
   "request.sent": {
     name: "New request from a family",
     when: "When a family asks for something, to whoever runs the wedding",

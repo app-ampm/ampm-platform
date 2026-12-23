@@ -407,6 +407,7 @@ model User {
   requestsAsked         ClientRequest[]          @relation("ClientRequestAsker")
   requestsTaken         ClientRequest[]          @relation("ClientRequestAssignee")
   requestsAnswered      ClientRequest[]          @relation("ClientRequestResponder")
+  requestsWritten       ClientRequest[]          @relation("ClientRequestWriter")
   weddingsLed           WeddingProject[]
 
   @@index([userType, status])
@@ -3416,13 +3417,15 @@ model Conversation {
 
 /// One message in a conversation (field-matrix `messages`); `read_at` is the other side's read receipt.
 model Message {
-  id             String            @id @default(uuid(7)) @db.Uuid
-  conversationId String            @map("conversation_id") @db.Uuid
-  senderType     MessageSenderType @map("sender_type")
+  id              String            @id @default(uuid(7)) @db.Uuid
+  conversationId  String            @map("conversation_id") @db.Uuid
+  senderType      MessageSenderType @map("sender_type")
   /// The sending user (client representative or staff); null for a system message.
-  senderId       String?           @map("sender_id") @db.Uuid
-  body           String            @db.VarChar(4000)
-  readAt         DateTime?         @map("read_at") @db.Timestamptz(6)
+  senderId        String?           @map("sender_id") @db.Uuid
+  body            String            @db.VarChar(4000)
+  /// The tracked request this client's message became (AC-37.2, D-321).
+  clientRequestId String?           @unique @map("client_request_id") @db.Uuid
+  readAt          DateTime?         @map("read_at") @db.Timestamptz(6)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -3430,8 +3433,9 @@ model Message {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  conversation Conversation @relation(fields: [conversationId], references: [id])
-  sender       User?        @relation(fields: [senderId], references: [id])
+  conversation  Conversation   @relation(fields: [conversationId], references: [id])
+  sender        User?          @relation(fields: [senderId], references: [id])
+  clientRequest ClientRequest? @relation(fields: [clientRequestId], references: [id], onDelete: Restrict)
 
   @@index([conversationId, id])
   @@index([conversationId, senderType, readAt])
@@ -3505,6 +3509,8 @@ model ClientRequest {
   title             String                @db.VarChar(255)
   description       String                @db.VarChar(5000)
   requestedByUserId String                @map("requested_by_user_id") @db.Uuid
+  /// Who at AMPM wrote it down for them, from the chat or a call (D-321); null when they asked in the app.
+  writtenByUserId   String?               @map("written_by") @db.Uuid
   assignedUserId    String?               @map("assigned_user_id") @db.Uuid
   status            ClientRequestStatus   @default(submitted)
   statusSince       DateTime              @default(now()) @map("status_since") @db.Timestamptz(6)
@@ -3521,8 +3527,11 @@ model ClientRequest {
   project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
   weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
   requestedBy     User             @relation("ClientRequestAsker", fields: [requestedByUserId], references: [id])
+  writtenBy       User?            @relation("ClientRequestWriter", fields: [writtenByUserId], references: [id], onDelete: Restrict)
   assignee        User?            @relation("ClientRequestAssignee", fields: [assignedUserId], references: [id], onDelete: Restrict)
   respondedBy     User?            @relation("ClientRequestResponder", fields: [respondedByUserId], references: [id], onDelete: Restrict)
+  /// The message in the chat it was made of, when it began there.
+  chatMessage     Message?
 
   // CHECKs in raw SQL (20270114000000): numbered from one, about one thing, taken by someone once started, and
   // the outcome of its status with who gave it.
@@ -3532,6 +3541,7 @@ model ClientRequest {
   @@index([status, topic])
   @@index([functionId, projectId])
   @@index([requestedByUserId])
+  @@index([writtenByUserId])
   @@index([respondedByUserId])
   @@index([deletedAt])
   @@map("client_requests")

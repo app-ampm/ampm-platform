@@ -4,7 +4,7 @@ import { decide, type PolicyPrincipal } from "./engine";
 import { canTransition } from "./transitions";
 
 /** What a member of staff does with a family's request; where it stands is moved with `canMoveRequest`. */
-export type RequestAction = "read" | "update" | "approve";
+export type RequestAction = "create" | "read" | "update" | "approve";
 
 /** What decides which of the team reach a request: its wedding, and whether it is about a hotel. */
 export interface RequestFacts {
@@ -68,6 +68,20 @@ export function canRequest(
   const reach = requestReach(principal, action);
   if (reach.all || (reach.aboutHotels && isAboutHotel)) return true;
   return reach.onTheirWeddings && principal.projectIds?.includes(projectId) === true;
+}
+
+/**
+ * Whether this member of staff looks after this request: whoever has it, the Project Manager of its wedding and
+ * a Super Admin (D-321). They give it to somebody else, put right what it is called and about, and write to the
+ * family about it.
+ *
+ * @example
+ * looksAfterRequest(principal, { ...request, assigneeId: principal.userId }); // true while they reach it
+ */
+export function looksAfterRequest(principal: PolicyPrincipal, request: RequestPeople): boolean {
+  if (canRequest(principal, "approve", request)) return true;
+  const hasIt = principal.type === "staff" && request.assigneeId === principal.userId;
+  return hasIt && canRequest(principal, "update", request);
 }
 
 /**

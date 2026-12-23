@@ -191,6 +191,16 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Open it to see what AMPM wrote.",
     href: requestHref(entityId),
   }),
+  "request.message": (entityId) => ({
+    title: "AMPM wrote to you",
+    body: "It’s about something you asked for. Open it to read it.",
+    href: requestHref(entityId),
+  }),
+  "request.written_down": (entityId) => ({
+    title: "AMPM wrote down what you asked for",
+    body: "Open it to check it is right, and to follow it.",
+    href: requestHref(entityId),
+  }),
   "subscription.resumed": () => ({
     title: "Your plan is active again",
     body: "Hotel discovery is open.",

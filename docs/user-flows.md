@@ -420,6 +420,8 @@ flowchart TD
 
 **As built (D-320).** Whoever may answer a request takes it, which is what puts it under review; nobody hands it out first. A question to the client, an answer, a yes and a no each come with words, in the thread. Material changes and their review tasks wait for budgets (module 3). A client with no wedding yet asks in the chat instead.
 
+**The team's side (D-321).** Whoever has a request, the Project Manager or a Super Admin can hand it to somebody else who may answer it; handing on one that nobody took starts it. Whoever has it can put right its title, its kind and what it is about, and write to the family without moving it. Notes among the team never reach the family. A request also starts at AMPM: from one of the client's chat messages, or written down after a call by the Project Manager or a Super Admin. It is still the client's own, and they are told.
+
 ---
 
 ## 8. Flow 7 — Invitations and RSVP (SPEC §14 "RSVP") — superseded by the revised Flow 7 in §0a

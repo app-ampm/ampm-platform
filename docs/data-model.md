@@ -1745,6 +1745,7 @@ erDiagram
         string title "made from the words they wrote"
         text description
         uuid requested_by_user_id FK
+        uuid written_by FK "nullable; who at AMPM wrote it down for the family (D-321)"
         uuid assigned_user_id FK "nullable until someone takes it"
         string status "enum submitted / under_review / clarification_requested / answered / accepted / rejected / implemented / closed / withdrawn (closed added by Q21)"
         datetime status_since "when it came to stand where it does"
@@ -1787,6 +1788,7 @@ Notes:
 - **Built as (2a, D-317).** Hotel proposals are the first `record_type`: sharing one whose enquiry is on a wedding opens its approval in the same transaction, and `hotel_proposals.approval_id` names it. A proposal on no wedding needs none, and is answered as before. The count per type, the days to answer and the days before a reminder are the configuration `approvals.policy`. The partial unique index `approvals_one_waiting_per_record` holds one waiting approval per record, `(approval_id, approver_user_id)` one answer per person, and CHECKs hold a settled approval to its date. Answers are counted while the approval's row is locked, so two given at once are counted in turn. An approval also ends as `superseded`, with no successor, when the enquiry it is about closes or is withdrawn. `approvals.policy.keyRecordTypes` names the kinds that must be settled before a wedding moves from approvals to pre-production (2b, D-318): none of that kind may wait, and where the family was asked at least one must have its yes; a kind it was never asked about holds nothing back.
 - **Client requests** replace both the messaging feature in the client-portal flowchart and the change-request record in the spec (A-20, A-21). A material request (A-25) raises flags on budgets, contracts, tasks and run-of-show items as SPEC §8 requires.
 - **Client requests, built as (2d, D-320).** A request belongs to a wedding, never to an account, and the family reads it by its number ("Request 31"). What anybody says about it, AMPM's answer included, is a line of `comments` the family can read; there is no answer kept beside the thread. A client with no wedding, and a demo, write to AMPM in the chat (module Q). CHECKs hold the outcome to its status, and somebody to every request AMPM has started on.
+- **The team's side, built as (2e, D-321).** `written_by` names the staff member who wrote a request down after a call or from the chat; `requested_by_user_id` is still the family member whose request it is, and the family reads that AMPM wrote it down, never who. The team's notes on a request are lines of `comments` with `is_internal`, which no family route reads. Handing one on changes `assigned_user_id` and is audited; it keeps no history of its own.
 - **Left out of `client_requests`** and to be added by the slice that needs them: `is_material`, `budget_impact_amount` and `impact_flags_json` (budgets, module 3), `entity_type` with `entity_id` (an ask about a budget line, a vendor or an invoice, with those pages) and files from the family (5d, CP-38).
 
 ---
@@ -2465,7 +2467,7 @@ erDiagram
         uuid sender_id
         text body
         uuid attachment_document_id FK "nullable"
-        uuid client_request_id FK "nullable; set when a message is turned into a tracked request"
+        uuid client_request_id FK "nullable, unique; the tracked request a client's message became (D-321)"
         datetime read_at
     }
 ```
@@ -2473,7 +2475,8 @@ erDiagram
 Notes:
 
 - A conversation never carries an approval. "Turn into a request" creates a `client_requests` row with the message as its description and links back, so the formal history stays on the request (AMPM's rule that chat and requests are distinguished).
-- Staff see conversations for the accounts and projects they may reach; the two family representatives see their own account's conversations. Messages are CLIENT class on both sides; internal staff notes stay in `comments` with `is_internal`. Built in W4 slice 4a (D-220): `conversations` also carries `topic` (general, hotel or guest: what the permission matrix's subject-limited grants read, Hotel handling hotel conversations and Guest Relations guest ones) with nullable `hotel_id` and `hotel_enquiry_id` for a conversation opened from a hotel or a hotel enquiry of the same account; `messages.attachment_document_id` and `messages.client_request_id` arrive with attachments (4c) and tracked requests.
+- Staff see conversations for the accounts and projects they may reach; the two family representatives see their own account's conversations. Messages are CLIENT class on both sides; internal staff notes stay in `comments` with `is_internal`. Built in W4 slice 4a (D-220): `conversations` also carries `topic` (general, hotel or guest: what the permission matrix's subject-limited grants read, Hotel handling hotel conversations and Guest Relations guest ones) with nullable `hotel_id` and `hotel_enquiry_id` for a conversation opened from a hotel or a hotel enquiry of the same account; `messages.attachment_document_id` arrives with attachments (4c).
+- **A message becomes a request (2e, D-321).** Whoever may change the conversation can make one of a client's messages a request on that client's wedding, once: the key is unique, and a CHECK keeps it to what a client wrote. A system line in the thread says so. The link is read from a route of its own (`GET …/conversations/:id/requests`), since older phone builds refuse a message with a field they don't know. Nothing in the chat module can reach the approvals module, and a test holds that (AC-37.3).
 - Delivery is real time (architecture §0a); unanswered conversations surface on the team dashboard.
 
 ---

@@ -1,4 +1,4 @@
-import type { StaffClientRequest } from "@ampm/core";
+import type { StaffClientRequestDetail } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { auditsOf, faultsOf } from "./functions-suite.js";
@@ -47,7 +47,7 @@ describe("The team on a family's request (e2e)", () => {
     it("says whose wedding it is, who asked and who answered", async () => {
       const { id } = await requests.ask(kiara, wedding);
       const answered = await requests.settle(id, "answered", "Yes, for eighty");
-      const read = (await requests.staffReads(SA, id)).body.data as StaffClientRequest;
+      const read = (await requests.staffReads(PM, id)).body.data as StaffClientRequestDetail;
       expect(read).toEqual(answered);
       const { id: pm, name } = await requests.suite.prisma.user.findUniqueOrThrow({
         where: { identitySubject: PM },
@@ -145,21 +145,17 @@ describe("The team on a family's request (e2e)", () => {
   });
 
   describe("who is told", () => {
-    const staffHeard = async (userId: string) => (await requests.heard(userId, wedding)).at(-1);
-
     it("tells whoever runs the wedding, then whoever has it, and the family whose request it is", async () => {
       const lead = await requests.suite.userId(PM);
-      const before = (await requests.heard(lead, wedding)).length;
       const { id } = await requests.ask(kiara, wedding);
-      expect(await requests.heard(lead, wedding)).toHaveLength(before + 1);
-      expect(await staffHeard(lead)).toBe("request.sent");
+      expect(await requests.heard(lead, id)).toEqual(["request.sent"]);
       await requests.take(creative.subject, id);
       await requests.move(creative.subject, id, "clarification_requested", "Which day?");
       expect(await requests.heard(kiara.userId, id)).toEqual(["request.question"]);
       expect(await requests.heard(dev.userId, id), "who wrote nothing").toEqual([]);
       await requests.reply(dev, id, "Both");
-      expect(await staffHeard(creative.userId)).toBe("request.replied");
-      expect(await requests.heard(lead, wedding), "not theirs now").toHaveLength(before + 1);
+      expect(await requests.heard(creative.userId, id)).toEqual(["request.replied"]);
+      expect(await requests.heard(lead, id), "not theirs now").toEqual(["request.sent"]);
       await requests.move(creative.subject, id, "answered", "Yes");
       expect(await requests.heard(dev.userId, id)).toEqual(["request.answered"]);
       expect(await requests.heard(kiara.userId, id)).toEqual([
@@ -182,8 +178,8 @@ describe("The team on a family's request (e2e)", () => {
       });
       expect(await status(requests.move(leaver.subject, id, "answered", "Yes"))).toBe(404);
       await requests.at(kiara.subject, "post", `/${id}/withdraw`);
-      expect(await staffHeard(lead)).toBe("request.withdrawn");
-      expect(await staffHeard(leaver.userId)).toBeUndefined();
+      expect(await requests.heard(lead, id)).toEqual(["request.sent", "request.withdrawn"]);
+      expect(await requests.heard(leaver.userId, id)).toEqual([]);
     });
   });
 });

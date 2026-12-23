@@ -78,6 +78,17 @@ export class WeddingTeamRepository {
     return { team: ids(false), family: ids(true) };
   }
 
+  /** Those of the family on the wedding now who can sign in, by name. */
+  family(projectId: string): Promise<{ id: string; name: string }[]> {
+    const live = { status: "active", deletedAt: null } as const;
+    const places = { some: { projectId, projectRole: "client_representative", ...live } } as const;
+    return this.prisma.user.findMany({
+      where: { ...live, memberships: places },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: { id: true, name: true },
+    });
+  }
+
   /** AMPM's people on each of these weddings who can sign in, whoever runs it first, then by name. */
   async seats(projectIds: readonly string[]): Promise<TeamSeat[]> {
     const live = { status: "active", deletedAt: null } as const;

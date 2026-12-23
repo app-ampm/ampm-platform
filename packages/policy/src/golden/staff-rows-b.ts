@@ -115,7 +115,7 @@ export const STAFF_ROWS_5_8_TO_5_10: readonly GoldenRow[] = [
     SA: "CRUDA",
     SM: "R",
     HT: all("RU", { subjects: ["hotel"] }),
-    PM: assigned("RUA"),
+    PM: assigned("CRUA"),
     CD: assigned("RU"),
     VC: assigned("RU"),
     RG: assigned("RU"),

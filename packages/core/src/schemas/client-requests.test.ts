@@ -4,7 +4,6 @@ import {
   CLIENT_REQUEST_TEXT_MAX,
   clientRequestCreate,
   clientRequestListQuery,
-  clientRequestMoveRequest,
   clientRequestReply,
 } from "./client-requests";
 
@@ -46,26 +45,4 @@ describe("asking for something", () => {
 
 it("lists what is open unless it is asked for the rest", () => {
   expect(clientRequestListQuery.parse({})).toEqual({ limit: 50, state: "open" });
-});
-
-describe("moving one", () => {
-  it.each([
-    ["clarification_requested", "Write what you need to know"],
-    ["answered", "Write the answer"],
-    ["accepted", "Write the answer"],
-    ["rejected", "Say why it can’t be done"],
-  ])("%s comes with its words", (status, message) => {
-    expect(faults(clientRequestMoveRequest.safeParse({ status }))).toEqual([["message", message]]);
-    expect(clientRequestMoveRequest.safeParse({ status, message: "Yes" }).success).toBe(true);
-  });
-
-  it.each(["under_review", "implemented", "closed"])("%s may be said without any", (status) => {
-    expect(clientRequestMoveRequest.safeParse({ status }).success).toBe(true);
-  });
-
-  it("neither sends one nor takes one back for a family", () => {
-    for (const status of ["submitted", "withdrawn"]) {
-      expect(clientRequestMoveRequest.safeParse({ status }).success).toBe(false);
-    }
-  });
 });

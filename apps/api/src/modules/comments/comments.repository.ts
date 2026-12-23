@@ -42,17 +42,17 @@ export interface CommentCreate {
 export class CommentsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** A thread's live comments, oldest first; `withInternal` false leaves the internal ones out. */
+  /** A thread's live comments, oldest first: what the client reads, or with `isInternal` the team's own notes. */
   async page(
     subject: CommentSubject,
     query: CommentPageQuery,
-    withInternal: boolean,
+    isInternal: boolean,
   ): Promise<{ rows: CommentRow[]; nextCursor: string | null }> {
     const where: Prisma.CommentWhereInput = {
-      AND: [
-        { entityType: subject.entityType, entityId: subject.entityId, deletedAt: null },
-        withInternal ? {} : { isInternal: false },
-      ],
+      entityType: subject.entityType,
+      entityId: subject.entityId,
+      isInternal,
+      deletedAt: null,
     };
     const rows = await this.prisma.comment.findMany({
       where,
@@ -66,11 +66,11 @@ export class CommentsRepository {
     return { rows: pageRows, nextCursor: hasMore ? (pageRows.at(-1)?.id ?? null) : null };
   }
 
-  /** Everyone who has written where the client reads, by id. */
-  async authors(subject: CommentSubject): Promise<string[]> {
+  /** Everyone who has written where the client reads, by id; or, with `isInternal`, among the team's own notes. */
+  async authors(subject: CommentSubject, isInternal = false): Promise<string[]> {
     const { entityType, entityId } = subject;
     const rows = await this.prisma.comment.findMany({
-      where: { entityType, entityId, isInternal: false, deletedAt: null },
+      where: { entityType, entityId, isInternal, deletedAt: null },
       distinct: ["authorUserId"],
       select: { authorUserId: true },
     });

@@ -111,7 +111,7 @@ No API and no route yet.
 | [Admin-Vendor](screens/pictures/Admin-Vendor.jpg) ([html](screens/html/Admin-Vendor.html)) | TW-61, TW-62, TW-63 | `vendors` |  |
 | [Admin-Designs](screens/pictures/Admin-Designs.jpg) ([html](screens/html/Admin-Designs.html)) | TW-40 | `creative` |  |
 | [Admin-Invitations](screens/pictures/Admin-Invitations.jpg) ([html](screens/html/Admin-Invitations.html)) | TW-41 | `creative` |  |
-| [Admin-Requests](screens/pictures/Admin-Requests.jpg) ([html](screens/html/Admin-Requests.html)) | TW-42 | `creative` |  |
+| [Admin-Requests](screens/pictures/Admin-Requests.jpg) ([html](screens/html/Admin-Requests.html)) | TW-42 | `creative` | Built in Phase 2, 2e: /weddings/[projectId]/requests, /weddings/requests and /weddings/requests/[requestId], `features/wedding-requests/wedding-requests.tsx`. What a change costs and moves joins with budgets |
 | [Admin-Approvals](screens/pictures/Admin-Approvals.jpg) ([html](screens/html/Admin-Approvals.html)) | TW-43 | `creative` | Built in Phase 2, 2b: /weddings/[projectId]/approvals, `features/wedding-approvals/wedding-approvals.tsx` |
 | [Admin-Tasks](screens/pictures/Admin-Tasks.jpg) ([html](screens/html/Admin-Tasks.html)) | TW-70 | `tasks` | Built in Phase 2, 2c: /tasks, `features/tasks/tasks-screen.tsx` |
 | [Admin-Task](screens/pictures/Admin-Task.jpg) ([html](screens/html/Admin-Task.html)) | TW-71 | `tasks` | Built in Phase 2, 2c: /tasks/[taskId], `features/tasks/task-screen.tsx` |

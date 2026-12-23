@@ -17,6 +17,8 @@ export interface ChatComposerProps {
   /** The longest message the API takes; the field stops there. */
   readonly maxLength?: number | undefined;
   readonly placeholder?: string | undefined;
+  /** What the field is read out as; "Message" unless the page has another field to write in. */
+  readonly label?: string | undefined;
   /**
    * `bar` (default) at the foot of a screen · `pill` inside a card, with Send in the field's own pill ·
    * `paper` on a paper footer · `desk` a paper card of its own, with `tools` beside a named Send.
@@ -92,6 +94,7 @@ export function ChatComposer({
   disabled = false,
   maxLength,
   placeholder = uiCopy.chat.message,
+  label = uiCopy.chat.message,
   look = "bar",
   sendLabel = uiCopy.chat.send,
   tools,
@@ -117,7 +120,7 @@ export function ChatComposer({
         onChangeText={onChangeText}
         onFocus={onFocus}
         placeholder={placeholder}
-        accessibilityLabel={uiCopy.chat.message}
+        accessibilityLabel={label}
         editable={!disabled}
         multiline
         {...(Platform.OS === "web" ? { rows: draftLines(value, look) } : {})}

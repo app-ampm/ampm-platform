@@ -31,7 +31,9 @@ export type ClientRequestTopic = z.infer<typeof clientRequestTopic>;
 export const clientRequestOutcome = z.enum(["answered", "accepted", "rejected"]);
 export type ClientRequestOutcome = z.infer<typeof clientRequestOutcome>;
 
-const person = z.object({ id: uuid, name: z.string() });
+/** Somebody a request names, on either side. */
+export const clientRequestPerson = z.object({ id: uuid, name: z.string() });
+const person = clientRequestPerson;
 
 /** One request as its family's list shows it (CP-36). */
 export const clientRequest = z.object({
@@ -51,6 +53,10 @@ export const clientRequest = z.object({
   /** Which of the family asked. */
   askedBy: person,
   askedAt: isoDateTime,
+  /** Whether AMPM wrote it down for them, from the chat or a call. The family never reads who did. */
+  isWrittenByAmpm: z.boolean(),
+  /** Whether it began as a message of theirs in the chat. */
+  isFromChat: z.boolean(),
   /** Who at AMPM has it; null until someone takes it. */
   takenBy: person.nullable(),
   /** When it came to stand where it does. */
@@ -96,22 +102,31 @@ export type ClientRequestListInput = z.input<typeof clientRequestListQuery>;
 /** The longest thing either side may write at once. */
 export const CLIENT_REQUEST_TEXT_MAX = 5_000;
 
-const words = storableText().min(1).max(CLIENT_REQUEST_TEXT_MAX);
+/** What either side writes in a request. */
+export const clientRequestWords = storableText().min(1).max(CLIENT_REQUEST_TEXT_MAX);
+
+/** What a request is about, as it is written: one of the wedding's functions, a topic, or nothing in particular. */
+export const clientRequestAbout = {
+  topic: clientRequestTopic.nullable().default(null),
+  functionId: uuid.nullable().default(null),
+} as const;
+
+/** Whether it names one thing at most. */
+export const isAboutOneThing = ({
+  topic,
+  functionId,
+}: {
+  readonly topic: ClientRequestTopic | null;
+  readonly functionId: string | null;
+}): boolean => topic === null || functionId === null;
+
+export const ABOUT_ONE_THING = { path: ["topic"], message: "Choose one thing it is about" };
 
 /** Ask AMPM for something (CP-36). Only the words and the kind must be given. */
 export const clientRequestCreate = z
-  .object({
-    projectId: uuid,
-    requestType,
-    topic: clientRequestTopic.nullable().default(null),
-    functionId: uuid.nullable().default(null),
-    description: words,
-  })
+  .object({ projectId: uuid, requestType, ...clientRequestAbout, description: clientRequestWords })
   .strict()
-  .refine(({ topic, functionId }) => topic === null || functionId === null, {
-    path: ["topic"],
-    message: "Choose one thing it is about",
-  });
+  .refine(isAboutOneThing, ABOUT_ONE_THING);
 export type ClientRequestCreate = z.infer<typeof clientRequestCreate>;
 /** The same as a form sends it: what has a default may be left out. */
 export type ClientRequestCreateInput = z.input<typeof clientRequestCreate>;
@@ -135,43 +150,5 @@ export const clientRequestMessageListQuery = cursorQuery
 export type ClientRequestMessageListQuery = z.infer<typeof clientRequestMessageListQuery>;
 
 /** Write back to AMPM. A request that waited for the family, or was answered, goes back to be checked. */
-export const clientRequestReply = z.object({ body: words }).strict();
+export const clientRequestReply = z.object({ body: clientRequestWords }).strict();
 export type ClientRequestReply = z.infer<typeof clientRequestReply>;
-
-/** One request as the team reads it (TW-42). */
-export const staffClientRequest = clientRequest.extend({
-  wedding: person.extend({ code: z.string() }),
-  description: z.string(),
-  /** Who at AMPM answered, and when; null until someone has. */
-  respondedBy: person.nullable(),
-  respondedAt: isoDateTime.nullable(),
-});
-export type StaffClientRequest = z.infer<typeof staffClientRequest>;
-
-/** Where the team may move a request it has. It is taken by a route of its own, and only its family takes it back. */
-export const clientRequestMove = clientRequestStatus.exclude(["submitted", "withdrawn"]);
-export type ClientRequestMove = z.infer<typeof clientRequestMove>;
-
-/** The moves a family has to be told the words of. */
-const SAID: ReadonlySet<ClientRequestMove> = new Set([
-  "clarification_requested",
-  "answered",
-  "accepted",
-  "rejected",
-]);
-
-const ASKS: Partial<Record<ClientRequestMove, string>> = {
-  clarification_requested: "Write what you need to know",
-  rejected: "Say why it can’t be done",
-};
-
-/** Move a request, with the words the family reads in its thread. */
-export const clientRequestMoveRequest = z
-  .object({ status: clientRequestMove, message: words.optional() })
-  .strict()
-  .superRefine(({ status, message }, ctx) => {
-    if (message !== undefined || !SAID.has(status)) return;
-    const ask = ASKS[status] ?? "Write the answer";
-    ctx.addIssue({ code: "custom", path: ["message"], message: ask });
-  });
-export type ClientRequestMoveRequest = z.infer<typeof clientRequestMoveRequest>;

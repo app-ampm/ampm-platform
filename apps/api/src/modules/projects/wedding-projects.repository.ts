@@ -219,11 +219,13 @@ export class WeddingProjectsRepository {
   }
 
   /** A client account's weddings, and what decides whether its family still reads them. */
-  ofAccount(accountId: string): Promise<(WeddingState & { readonly id: string })[]> {
+  ofAccount(
+    accountId: string,
+  ): Promise<(WeddingState & { readonly id: string; readonly name: string })[]> {
     return this.prisma.weddingProject.findMany({
       where: { accountId, deletedAt: null, isDemo: false },
       orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
-      select: { id: true, status: true, clientAccessUntil: true, archivedAt: true },
+      select: { id: true, name: true, status: true, clientAccessUntil: true, archivedAt: true },
     });
   }
 

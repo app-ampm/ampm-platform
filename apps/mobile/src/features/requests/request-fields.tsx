@@ -1,59 +1,13 @@
-import { CLIENT_REQUEST_TEXT_MAX, requestType } from "@ampm/core";
-import {
-  Avatar,
-  Button,
-  Callout,
-  FilterChip,
-  Input,
-  Row,
-  SegmentedControl,
-  Select,
-  Stack,
-  Text,
-  cn,
-} from "@ampm/ui";
+import { CLIENT_REQUEST_TEXT_MAX } from "@ampm/core";
+import { Avatar, Button, Callout, Input, Row, Select, Stack, Text, cn } from "@ampm/ui";
 
-import { askLabel, kindOptions, sendNote } from "./ask.format";
+import { AboutField } from "./about-field";
+import { askLabel, sendNote } from "./ask.format";
+import { KindField } from "./kind-field";
 import type { NewRequestForm } from "./use-new-request";
 
 interface FormOf {
   readonly form: NewRequestForm;
-}
-
-/** A question, a change or help; nothing to choose once the wedding is over. */
-function Kind({ form: { kinds, draft } }: FormOf) {
-  if (kinds.length < 2) return null;
-  return (
-    <SegmentedControl
-      fullWidth
-      accessibilityLabel="What do you need?"
-      options={kindOptions(kinds)}
-      value={draft.kind}
-      onChange={(value) => draft.chooseKind(requestType.parse(value))}
-      testID="request-kind"
-    />
-  );
-}
-
-/** One function, or the hotel, the guests or the money; or none of them. */
-function About({ form: { about, draft } }: FormOf) {
-  return (
-    <Stack gap={2}>
-      <Text variant="label">What’s it about?</Text>
-      <Row gap={2} wrap role="group" aria-label="What’s it about?">
-        {about.map(({ key, label, of }) => (
-          <FilterChip
-            key={key}
-            label={label}
-            of={of}
-            selected={key === draft.aboutKey}
-            onPress={() => draft.toggleAbout(key)}
-            testID={`request-about-${key}`}
-          />
-        ))}
-      </Row>
-    </Stack>
-  );
 }
 
 /**
@@ -75,8 +29,18 @@ export function RequestFields({ form }: FormOf) {
           testID="request-wedding"
         />
       ) : null}
-      <Kind form={form} />
-      <About form={form} />
+      <KindField
+        label="What do you need?"
+        kinds={form.kinds}
+        kind={form.draft.kind}
+        onKind={form.draft.chooseKind}
+      />
+      <AboutField
+        label="What’s it about?"
+        choices={form.about}
+        chosenKey={form.draft.aboutKey}
+        onToggle={form.draft.toggleAbout}
+      />
       <Input
         label={askLabel(form.draft.kind)}
         value={form.draft.words}

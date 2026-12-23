@@ -1,7 +1,13 @@
 import { clientRequestStatus } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
-import { canMoveRequest, canRequest, requestReach, type RequestPeople } from "./client-requests";
+import {
+  canMoveRequest,
+  canRequest,
+  looksAfterRequest,
+  requestReach,
+  type RequestPeople,
+} from "./client-requests";
 import type { PolicyPrincipal } from "./engine";
 import { weddingRequestTypes } from "./entitlements";
 import type { StaffRole } from "./roles";
@@ -65,8 +71,37 @@ describe("who reaches a family's request (permission-matrix §5.9 line 256)", ()
     expect(canRequest(staff("SA", []), "approve", request())).toBe(true);
   });
 
+  it("lets a Project Manager on theirs, and a Super Admin, write one down for a family (D-321)", () => {
+    expect(canRequest(staff("PM"), "create", request())).toBe(true);
+    expect(canRequest(staff("PM"), "create", request({ projectId: THEIRS }))).toBe(false);
+    expect(canRequest(staff("SA", []), "create", request())).toBe(true);
+    for (const role of ["SM", "HT", "CD", "VC", "RG", "HL", "FA"] as const) {
+      expect(canRequest(staff(role), "create", request({ isAboutHotel: true })), role).toBe(false);
+    }
+  });
+
   it("gives nothing by this right to the family, who read theirs another way", () => {
     expect(canRequest(family("c-1"), "read", request())).toBe(false);
+  });
+});
+
+describe("who looks after a request (D-321)", () => {
+  it("is whoever has it while they reach it, its Project Manager and a Super Admin", () => {
+    const mine = request({ assigneeId: ME });
+    expect(looksAfterRequest(staff("HL"), mine)).toBe(true);
+    expect(looksAfterRequest(staff("HL"), request())).toBe(false);
+    expect(looksAfterRequest(staff("HL", []), mine), "left the wedding").toBe(false);
+    expect(looksAfterRequest(staff("PM"), request())).toBe(true);
+    expect(looksAfterRequest(staff("PM"), request({ projectId: THEIRS }))).toBe(false);
+    expect(looksAfterRequest(staff("SA", []), request({ assigneeId: null }))).toBe(true);
+  });
+
+  it("is nobody who only reads, nor the Hotel team once it is not about a hotel", () => {
+    const mine = request({ assigneeId: ME });
+    expect(looksAfterRequest(staff("SM"), mine)).toBe(false);
+    expect(looksAfterRequest(staff("HT", []), { ...mine, isAboutHotel: true })).toBe(true);
+    expect(looksAfterRequest(staff("HT", []), mine)).toBe(false);
+    expect(looksAfterRequest(family(ME), mine)).toBe(false);
   });
 });
 

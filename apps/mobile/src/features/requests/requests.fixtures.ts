@@ -34,6 +34,8 @@ export const REQUEST: ClientRequestDetail = {
   wedding: { id: OWN_WEDDING.id, name: OWN_WEDDING.name },
   askedBy: YOU,
   askedAt: "2026-12-22T04:30:00.000Z",
+  isWrittenByAmpm: false,
+  isFromChat: false,
   takenBy: null,
   statusSince: "2026-12-22T04:30:00.000Z",
   description: "Can the cousins have two more songs after the family dances?",

@@ -3,7 +3,7 @@ import type {
   ClientRequestDetail,
   ClientRequestList,
   ClientRequestMessagePage,
-  StaffClientRequest,
+  StaffClientRequestDetail,
 } from "@ampm/core";
 import { expect } from "vitest";
 
@@ -16,7 +16,8 @@ type Call = WeddingsSuite["call"];
 export const SA = "local:admin";
 export const PM = "local:pm";
 
-const TEAM = "/client-requests-admin/requests";
+const ADMIN = "/client-requests-admin";
+const TEAM = `${ADMIN}/requests`;
 
 /** The functions suite with what a family asks of AMPM, and what the suites do to it. */
 export interface RequestsSuite {
@@ -34,10 +35,12 @@ export interface RequestsSuite {
   thread(subject: string, id: string): Promise<string[]>;
   /** A request as the team reads it. */
   staffReads(subject: string, id: string): ReturnType<Call>;
+  /** One request to the team's side, `path` being what follows `/client-requests-admin`. */
+  team(subject: string, method: Parameters<Call>[1], path: string, body?: object): ReturnType<Call>;
   take(subject: string, id: string): ReturnType<Call>;
   move(subject: string, id: string, status: string, message?: string): ReturnType<Call>;
   /** Takes it as the project manager, and moves it there with these words. */
-  settle(id: string, status: string, message?: string): Promise<StaffClientRequest>;
+  settle(id: string, status: string, message?: string): Promise<StaffClientRequestDetail>;
   /** The kinds of notice one person has had in the app about a record, oldest first. */
   heard(userId: string, entityId: string): Promise<string[]>;
 }
@@ -91,6 +94,7 @@ export async function startRequests(tag: string): Promise<RequestsSuite> {
       );
       return page.items.map(({ author, body }) => `${author.side}: ${body}`);
     },
+    team: (subject, method, path, body) => suite.call(subject, method, `${ADMIN}${path}`, body),
     staffReads: (subject, id) => suite.call(subject, "get", `${TEAM}/${id}`),
     take,
     move,

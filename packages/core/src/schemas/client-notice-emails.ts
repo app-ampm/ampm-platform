@@ -168,6 +168,18 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     action: "See your request",
     path: "/portal/wedding/requests/{id}",
   },
+  "request.message": {
+    subject: "AMPM wrote to you",
+    line: "AMPM has written to you about something you asked for.",
+    action: "Read it and write back",
+    path: "/portal/wedding/requests/{id}",
+  },
+  "request.written_down": {
+    subject: "AMPM wrote down what you asked for",
+    line: "AMPM has written down something you asked for, so you can follow it in the app. If it isn’t quite right, write back there.",
+    action: "See your request",
+    path: "/portal/wedding/requests/{id}",
+  },
   "agreement.sent": {
     subject: "AMPM sent you an agreement",
     line: "An agreement from AMPM is waiting for your acceptance.",

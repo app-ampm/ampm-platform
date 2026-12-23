@@ -169,7 +169,7 @@ export class ChatRepository {
     return conversation.id;
   }
 
-  /** Add a message and move the conversation on: its status, its latest time, reopened if closed. */
+  /** Add a message and move the conversation on: its status, its latest time, reopened unless it stays closed. */
   async addMessage(
     conversationId: string,
     message: NewMessage,
@@ -182,7 +182,12 @@ export class ChatRepository {
     });
     await tx.conversation.update({
       where: { id: conversationId },
-      data: { status, lastMessageAt: row.createdAt, closedAt: null, updatedBy: message.senderId },
+      data: {
+        status,
+        lastMessageAt: row.createdAt,
+        ...(status === "closed" ? {} : { closedAt: null }),
+        updatedBy: message.senderId,
+      },
     });
     return row;
   }
@@ -194,6 +199,44 @@ export class ChatRepository {
       select: { senderId: true },
     });
     return message?.senderId ?? null;
+  }
+
+  /** What a client wrote in this conversation, and whether it is a request already; null for any other message. */
+  async clientMessage(
+    conversationId: string,
+    messageId: string,
+  ): Promise<{ senderId: string; body: string; clientRequestId: string | null } | null> {
+    const message = await this.prisma.message.findFirst({
+      where: { id: messageId, conversationId, senderType: "client", deletedAt: null },
+      select: { senderId: true, body: true, clientRequestId: true },
+    });
+    if (!message?.senderId) return null;
+    return { ...message, senderId: message.senderId };
+  }
+
+  /** The messages of a conversation that became tracked requests. */
+  async requestLinks(conversationId: string): Promise<{ id: string; clientRequestId: string }[]> {
+    const rows = await this.prisma.message.findMany({
+      where: { conversationId, clientRequestId: { not: null }, deletedAt: null },
+      select: { id: true, clientRequestId: true },
+    });
+    return rows.flatMap(({ id, clientRequestId }) =>
+      clientRequestId === null ? [] : [{ id, clientRequestId }],
+    );
+  }
+
+  /** Ties a message to the request made of it; false when it is tied to one already. */
+  async tieRequest(
+    messageId: string,
+    clientRequestId: string,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const { count } = await tx.message.updateMany({
+      where: { id: messageId, clientRequestId: null, deletedAt: null },
+      data: { clientRequestId, updatedBy: actorId },
+    });
+    return count === 1;
   }
 
   /** Mark read what the other side sent; the count of messages marked. */

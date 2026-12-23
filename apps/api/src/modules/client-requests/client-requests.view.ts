@@ -2,7 +2,10 @@ import type {
   ClientRequest,
   ClientRequestDetail,
   ClientRequestMessage,
+  ClientRequestNote,
+  ClientRequestRights,
   StaffClientRequest,
+  StaffClientRequestDetail,
 } from "@ampm/core";
 
 import { functionNamed } from "../../db/wedding-functions.js";
@@ -23,6 +26,8 @@ export function toRequest(row: RequestRow): ClientRequest {
     wedding: { id: row.project.id, name: row.project.name },
     askedBy: row.requestedBy,
     askedAt: row.createdAt.toISOString(),
+    isWrittenByAmpm: row.writtenBy !== null,
+    isFromChat: row.chatMessage !== null,
     takenBy: row.assignee,
     statusSince: row.statusSince.toISOString(),
   };
@@ -34,13 +39,31 @@ export const toDetail = (
   may: Pick<ClientRequestDetail, "canReply" | "canWithdraw">,
 ): ClientRequestDetail => ({ ...toRequest(row), description: row.description, ...may });
 
-/** One request for the team. */
+/** One request as the team's queue shows it. */
 export const toStaffRequest = (row: RequestRow): StaffClientRequest => ({
   ...toRequest(row),
   wedding: row.project,
+  writtenBy: row.writtenBy,
+});
+
+/** One request in full, for the team. */
+export const toStaffDetail = (
+  row: RequestRow,
+  can: ClientRequestRights,
+): StaffClientRequestDetail => ({
+  ...toStaffRequest(row),
   description: row.description,
   respondedBy: row.respondedBy,
   respondedAt: row.respondedAt?.toISOString() ?? null,
+  can,
+});
+
+/** One note of the team's own. */
+export const toNote = ({ id, body, author, createdAt }: CommentRow): ClientRequestNote => ({
+  id,
+  body,
+  author: { id: author.id, name: author.name },
+  createdAt: createdAt.toISOString(),
 });
 
 /** One line of the thread, as both sides read it. */

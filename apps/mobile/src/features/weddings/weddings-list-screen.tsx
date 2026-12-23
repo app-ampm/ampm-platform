@@ -13,6 +13,7 @@ import {
 } from "@ampm/ui";
 
 import { TableLoading } from "@/features/hotels-admin/table-card";
+import { RequestsDoor } from "@/features/wedding-requests/requests-door";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -114,6 +115,7 @@ function WeddingsEmpty({ view, isSearching, isFirst }: EmptyProps) {
  */
 export function WeddingsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const link = usePageLink();
+  const isPhone = !useLayoutAt("md");
   const me = useMe().data;
   const [view, setView] = useState<WeddingsView>("comingUp");
   const [search, setSearch] = useState("");
@@ -127,6 +129,7 @@ export function WeddingsListScreen({ tabBar }: { readonly tabBar?: ReactNode }) 
       tabBar={tabBar}
       header={<WeddingsHeader counts={counts} view={view} onView={setView} onSearch={setSearch} />}
     >
+      {isPhone ? <RequestsDoor /> : null}
       <WeddingsBody
         weddings={weddings}
         linkTo={(projectId) => link(weddingHref(projectId))}

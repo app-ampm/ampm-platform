@@ -183,6 +183,28 @@ export class PrincipalService {
     );
   }
 
+  /**
+   * The active staff whose roles reach a record of a wedding, by name: those whose grant of `key` covers it
+   * wherever it is, and of the wedding's team (`teamIds`) those whose grant covers it for being on it. Only
+   * those among `userIds` when given.
+   *
+   * @example
+   * const people = await this.principals.staffReaching("creative.client_requests.update",
+   *   { projectId, subjects: ["hotel"] }, seats.map(({ id }) => id));
+   */
+  staffReaching(
+    key: string,
+    target: PolicyTarget & { readonly projectId: string },
+    teamIds: readonly string[],
+    userIds?: readonly string[],
+  ): Promise<StaffMember[]> {
+    const team = new Set(teamIds);
+    return this.staffWho((principal) => {
+      const isOnTeam = principal.userId !== undefined && team.has(principal.userId);
+      return can({ ...principal, projectIds: isOnTeam ? [target.projectId] : [] }, key, target);
+    }, userIds);
+  }
+
   private async staffWho(
     holds: (principal: PolicyPrincipal) => boolean,
     userIds?: readonly string[],

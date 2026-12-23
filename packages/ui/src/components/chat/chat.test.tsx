@@ -82,6 +82,19 @@ describe("ChatComposer", () => {
     expect(screen.getByTestId("chat-composer-send")).toBeDisabled();
   });
 
+  it("names its field for what it writes, where that is no message", async () => {
+    await renderWithProviders(
+      <ChatComposer
+        value=""
+        onChangeText={() => undefined}
+        onSend={() => undefined}
+        label="A note for the team"
+      />,
+    );
+    expect(screen.getByLabelText("A note for the team")).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Message")).toBeNull();
+  });
+
   it("is a bar at a screen's foot, or one pill around the field and Send on a card", async () => {
     const composer = (look?: "bar" | "pill") => (
       <ChatComposer

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { Fragment, useRef, type ReactNode } from "react";
 import { ScrollView, type ScrollViewInstance } from "react-native";
 
 import type { useChatMessages } from "@ampm/api-client";
@@ -26,6 +26,8 @@ interface ThreadMessagesProps {
   readonly typing: ChatTypingNotice | null;
   /** Staff: name the writer of their own side's messages too (several of them may answer). */
   readonly namesOwn?: boolean | undefined;
+  /** What stands under a message: the request it became. */
+  readonly under?: ((message: ChatMessageView) => ReactNode) | undefined;
 }
 
 /** Whoever wrote it, or AMPM for its system notes. */
@@ -64,7 +66,7 @@ function ThreadMessage({ message, senders, namesOwn }: ThreadMessageProps) {
 }
 
 /** The days of the thread, each under its name, then whoever is typing. */
-function ThreadDays({ messages, typing, namesOwn = false }: ThreadMessagesProps) {
+function ThreadDays({ messages, typing, namesOwn = false, under }: ThreadMessagesProps) {
   const senders = otherSenders(messages.items);
   return (
     <Stack gap={3}>
@@ -88,7 +90,10 @@ function ThreadDays({ messages, typing, namesOwn = false }: ThreadMessagesProps)
             {day.label}
           </Text>
           {day.messages.map((message) => (
-            <ThreadMessage key={message.id} {...{ message, senders, namesOwn }} />
+            <Fragment key={message.id}>
+              <ThreadMessage {...{ message, senders, namesOwn }} />
+              {under?.(message)}
+            </Fragment>
           ))}
         </Stack>
       ))}
@@ -101,7 +106,7 @@ function ThreadDays({ messages, typing, namesOwn = false }: ThreadMessagesProps)
  * The thread, oldest at the top (App-Chat, Portal-Chat): it opens at the newest message and moves to each new one,
  * but stays put while earlier messages load above.
  */
-export function ThreadMessages({ messages, typing, namesOwn }: ThreadMessagesProps) {
+export function ThreadMessages({ messages, typing, namesOwn, under }: ThreadMessagesProps) {
   const goToSignIn = useGoToSignIn();
   const scroll = useRef<ScrollViewInstance>(null);
   const newest = useRef<string | null>(null);
@@ -133,7 +138,7 @@ export function ThreadMessages({ messages, typing, namesOwn }: ThreadMessagesPro
       keyboardShouldPersistTaps="handled"
       testID="thread-scroll"
     >
-      <ThreadDays messages={messages} typing={typing} namesOwn={namesOwn} />
+      <ThreadDays {...{ messages, typing, namesOwn, under }} />
     </ScrollView>
   );
 }
