@@ -28,7 +28,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 83 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 122 | 40 | 48 | 19 |
-| I — Creative, approvals and client requests | 6 | 63 | 31 | 59 | 0 |
+| I — Creative, approvals and client requests | 6 | 66 | 31 | 58 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1428** | **561** | **665** | **154** |
+| **Total** | **132** | **1431** | **561** | **664** | **154** |
 
-Fields by visibility class: CLIENT 632, INTERNAL 545, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 631, INTERNAL 549, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1667,9 +1667,9 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); SA · Default 
 | `category` | one of the listed options | concept, moodboard, render, invitation, save_the_date, stationery, signage, other | CD (a); PM (a); SA | CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | CD (a); PM (a); SA | CLIENT | At creation | — |
 | `brief_text` | text, up to 10,000 characters; design brief |  | CD (a); PM (a); SA | INTERNAL | Optional | — |
-| `status` | one of the listed options | briefing, in_progress, review, approved, archived | CD (a); PM (a); SA | CLIENT when client_visible | At creation | approved when the current version is approved |
+| `status` | one of the listed options | briefing, in_progress, review, approved, archived | System; CD (a), PM (a) and SA put it away and bring it back | CLIENT when client_visible | At creation | Worked out from its versions (D-336) |
 | `owner_user_id` (FK) | references users |  | PM (a); CD (a) | CLIENT when client_visible | At creation | — |
-| `client_visible` | true or false |  | CD (a); PM (a); SA | CLIENT when client_visible | Optional | Sharing change audited; switches the client serialiser |
+| `client_visible` | true or false |  | SYS | CLIENT when client_visible | Optional | True while the family may see a version of it and it is not put away (D-336) |
 
 ### `design_versions`
 
@@ -1681,9 +1681,12 @@ Created at stage: **Planning** · Default editor: CD (a); PM (a); SA · Default 
 | `design_item_id` (FK) | references design_items |  | CD (a); PM (a); SA | CLIENT when shared | At creation | — |
 | `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | CD (a); PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
 | `summary` | text, up to 10,000 characters |  | CD (a); PM (a); SA | CLIENT | Optional | — |
-| `status` | one of the listed options | draft, shared, revision_requested, approved, rejected, superseded | CD (a); PM (a); SA | CLIENT when shared | At creation | shared notifies approvers; approved locks the files; immutable once shared; superseded by the next version |
-| `shared_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
+| `status` | one of the listed options; (withdrawn added by D-336) | draft, shared, revision_requested, approved, rejected, superseded, withdrawn | CD (a); PM (a); SA | CLIENT when shared | At creation | shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-336) |
+| `shared_at` | timestamp (UTC) |  | SYS | INTERNAL | System | — |
+| `shared_by` (FK) | set exactly with shared_at |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | one approval for each version |  | SYS | INTERNAL | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | Set with the family's answer |
+| `decided_by` (FK) | references users; whose answer settled it, whoever wrote it down |  | SYS | INTERNAL | System | Whose answer settled it, whoever wrote it down |
 
 ### `comments`
 

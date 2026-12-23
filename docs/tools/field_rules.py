@@ -1114,12 +1114,17 @@ TABLES["design_items"] = T(
     "Planning", "CD (a); PM (a); SA", "CLIENT when client_visible", required=["project_id", "category", "title", "status", "owner_user_id"],
     brief_text=F(visibility="INTERNAL"),
     owner_user_id=F(editor="PM (a); CD (a)", required="At creation"),
-    status=F(automation="approved when the current version is approved"),
+    status=F(editor="System; CD (a), PM (a) and SA put it away and bring it back", automation="Worked out from its versions (D-336)"),
+    client_visible=F(editor=SYS, automation="True while the family may see a version of it and it is not put away (D-336)"),
 )
 TABLES["design_versions"] = T(
     "Planning", "CD (a); PM (a); SA", "CLIENT when shared", required=["design_item_id", "version_number", "status"], assumptions="SPEC §12 version lock",
-    status=F(automation="shared notifies approvers; approved locks the files; immutable once shared; superseded by the next version"),
-    approval_id=F(editor=SYS),
+    status=F(automation="shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-336)"),
+    shared_at=F(editor=SYS, visibility="INTERNAL"),
+    shared_by=F(editor=SYS, visibility="INTERNAL", validation="set exactly with shared_at"),
+    approval_id=F(editor=SYS, visibility="INTERNAL", validation="one approval for each version"),
+    decided_at=F(editor=SYS, automation="Set with the family's answer"),
+    decided_by=F(editor=SYS, visibility="INTERNAL", automation="Whose answer settled it, whoever wrote it down"),
 )
 TABLES["comments"] = T(
     "Any", "Author; SA may delete", "CLIENT unless is_internal", required=["entity_type", "entity_id", "author_user_id", "body"],

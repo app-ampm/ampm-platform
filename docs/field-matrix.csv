@@ -974,16 +974,19 @@ I,design_items,Planning,function_id,uuid,FK,,references functions; nullable,CD (
 I,design_items,Planning,category,string,,"concept, moodboard, render, invitation, save_the_date, stationery, signage, other",one of the listed options,CD (a); PM (a); SA,CLIENT when client_visible,At creation,—,
 I,design_items,Planning,title,string,,,"string, up to 255 characters",CD (a); PM (a); SA,CLIENT,At creation,—,
 I,design_items,Planning,brief_text,text,,,"text, up to 10,000 characters; design brief",CD (a); PM (a); SA,INTERNAL,Optional,—,
-I,design_items,Planning,status,string,,"briefing, in_progress, review, approved, archived",one of the listed options,CD (a); PM (a); SA,CLIENT when client_visible,At creation,approved when the current version is approved,
+I,design_items,Planning,status,string,,"briefing, in_progress, review, approved, archived",one of the listed options,"System; CD (a), PM (a) and SA put it away and bring it back",CLIENT when client_visible,At creation,Worked out from its versions (D-336),
 I,design_items,Planning,owner_user_id,uuid,FK,,references users,PM (a); CD (a),CLIENT when client_visible,At creation,—,
-I,design_items,Planning,client_visible,bool,,,true or false,CD (a); PM (a); SA,CLIENT when client_visible,Optional,Sharing change audited; switches the client serialiser,
+I,design_items,Planning,client_visible,bool,,,true or false,SYS,CLIENT when client_visible,Optional,True while the family may see a version of it and it is not put away (D-336),
 I,design_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when shared,System,—,SPEC §12 version lock
 I,design_versions,Planning,design_item_id,uuid,FK,,references design_items,CD (a); PM (a); SA,CLIENT when shared,At creation,—,SPEC §12 version lock
 I,design_versions,Planning,version_number,int,,,"integer, 1 or more; increments by 1 within its parent; immutable once shared",CD (a); PM (a); SA,CLIENT when shared,At creation,A new version supersedes earlier approvals (SPEC §12),SPEC §12 version lock
 I,design_versions,Planning,summary,text,,,"text, up to 10,000 characters",CD (a); PM (a); SA,CLIENT,Optional,—,SPEC §12 version lock
-I,design_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded",one of the listed options,CD (a); PM (a); SA,CLIENT when shared,At creation,shared notifies approvers; approved locks the files; immutable once shared; superseded by the next version,SPEC §12 version lock
-I,design_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,SPEC §12 version lock
-I,design_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,SPEC §12 version lock
+I,design_versions,Planning,status,string,,"draft, shared, revision_requested, approved, rejected, superseded, withdrawn",one of the listed options; (withdrawn added by D-336),CD (a); PM (a); SA,CLIENT when shared,At creation,"shared asks the approvers; immutable once shared; superseded by the next version, an approved one only once a newer one is approved; withdrawn when AMPM takes it back (D-336)",SPEC §12 version lock
+I,design_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,SPEC §12 version lock
+I,design_versions,Planning,shared_by,uuid,FK,,set exactly with shared_at,SYS,INTERNAL,System,—,SPEC §12 version lock
+I,design_versions,Planning,approval_id,uuid,FK,,one approval for each version,SYS,INTERNAL,Optional,—,SPEC §12 version lock
+I,design_versions,Planning,decided_at,datetime,,,timestamp (UTC),SYS,CLIENT when shared,System,Set with the family's answer,SPEC §12 version lock
+I,design_versions,Planning,decided_by,uuid,FK,,"references users; whose answer settled it, whoever wrote it down",SYS,INTERNAL,System,"Whose answer settled it, whoever wrote it down",SPEC §12 version lock
 I,comments,Any,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT unless is_internal,System,—,
 I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal, vendor_assignment",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,entity_id,uuid,,,must exist and be reachable by the author,Author; SA may delete,CLIENT unless is_internal,At creation,—,

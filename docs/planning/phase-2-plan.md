@@ -134,7 +134,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| **5a Design studio (team)** | TW-40: items, versions, internal review, share. | AC-09.1 |
+| **5a Design studio (team)**, built 23 December | TW-40: items, versions, internal review, share. | AC-09.1 |
 | **5b Design studio (client)** | CP-28 and CP-29 with comments pinned to the picture. | AC-09.5 |
 | **5c Invitations** | TW-41 editor and CP-30 approval. Sending to guests is Phase 3. | AC-09.7 |
 | **5d Files and schedules** | CP-38: shared files, and each function's programme as a PDF and a calendar file. | AC-20.5 |
@@ -270,6 +270,13 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 4f | Who may take something off the list of what a vendor brings | The Super Admin alone, as the matrix has it. The Vendor Coordinator and the Project Manager can change what it says. AMPM to confirm. |
 | 4f | Whose choice it is that a family may ring a vendor | The Vendor Coordinator's or the Super Admin's, one wedding at a time, only for a vendor that family chose. It can be taken back. AMPM to confirm. |
 | 4f | A reminder about something a vendor owes | None is sent. The page says how late it is. |
+| 5a | The tables have no word for a design AMPM takes back | `withdrawn` is added. The family isn't asked about it any more and doesn't see it. |
+| 5a | A family agreed to a version, and AMPM shares a newer one | The one they agreed to stands until they say yes to the newer one. A no, or a change asked for, leaves it standing. |
+| 5a | Who sets where a design stands | Nobody by hand: it follows from its versions. Somebody only puts a design away, or brings it back. |
+| 5a | The matrix let the Project Manager share designs, but not add a picture | The Project Manager may keep the pictures of a wedding's designs too, and no other pictures. AMPM to confirm. |
+| 5a | What a version is made of | Pictures: 1 to 12, as JPEG, PNG or WebP. PDFs and drawings to download come with the files (5d). |
+| 5a | The review inside the team, before a design goes out | Notes on each version, which no family reads. No sign-off by a second person: whoever may share it decides. AMPM to confirm. |
+| 5a | The board shows the family's numbered marks on the picture, and "Answer Kabir" | They come with the family's own pages (5b). Until then a shared design is in the family's list of approvals, without a page to open. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
 ## 7. What is needed from you and AMPM

@@ -433,6 +433,8 @@ The vendor proposal is the third (4d, D-332), in a module of its own above vendo
 
 What a vendor delivers is a module of its own too (4f, D-335), above the budget, the wedding's payments and the vendors: it owns `vendor_deliverables`. The budget module never reads the vendors. It asks through a port which vendor of a wedding a contract or an invoice may be with, and says through the same port that one was signed or ended; the delivery module answers it, and moves the vendor in the same transaction. The locks are taken in one order: the wedding, the vendor's option, then the paper.
 
+A wedding's designs are a module of their own (5a, D-336), above the approvals, the comments and the media: it owns `design_items` and `design_versions`. It keeps no file code. `RecordPictures`, in the media module, keeps the pictures of a record that is shown to a family whole or not at all; the module that owns the record says who may, holds the record while it changes, and passes its transaction. Invitations (5c) will use the same. The change reviews stand above the designs and read which of them a new date or place touches.
+
 ### 7.4 Signed document download
 
 ```mermaid

@@ -4981,6 +4981,7 @@
     "isEscalationLocked": false,
     "label": "Create — Media assets (assigned)",
     "sourceRoles": [
+      "PM",
       "CD"
     ]
   },
@@ -5058,6 +5059,7 @@
     "isEscalationLocked": false,
     "label": "Delete — Media assets (assigned)",
     "sourceRoles": [
+      "PM",
       "CD"
     ]
   },
@@ -5257,6 +5259,7 @@
     "isEscalationLocked": false,
     "label": "Update — Media assets (assigned)",
     "sourceRoles": [
+      "PM",
       "CD"
     ]
   },

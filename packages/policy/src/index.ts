@@ -120,6 +120,8 @@ export type {
   RequestTypes,
 } from "./entitlements";
 export { canDecideVendor, vendorDecisionsFrom } from "./vendor-options";
+export { canBringDesignBack, canPutDesignAway, designCurrent, designStanding } from "./designs";
+export type { DesignStanding } from "./designs";
 export {
   canFinishVendor,
   canReadDeliverables,

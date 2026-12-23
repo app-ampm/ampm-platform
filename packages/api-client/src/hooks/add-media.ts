@@ -30,31 +30,27 @@ export interface AddMediaTo<Item extends { readonly id: string }> {
   readonly schema: z.ZodType<Item>;
 }
 
+interface PictureTo<Item extends { readonly id: string }> {
+  /** `POST <path>` writes a file down, `<path>/<id>/upload` takes its bytes, and `DELETE <path>/<id>` takes it off. */
+  readonly path: string;
+  /** What is written down of it before its bytes are sent. */
+  readonly body: Readonly<Record<string, unknown>>;
+  readonly schema: z.ZodType<Item>;
+}
+
 /**
- * Registers a photo or video, then sends its bytes. When the bytes never land, the registered row is taken off
- * again, so a retry does not pile up orphaned "Being checked" rows in the team's list (best effort).
+ * Writes a picture down, then sends its bytes. When the bytes never land, what was written down is taken off again, so
+ * a retry does not pile up orphaned "Being checked" rows in the team's list (best effort).
  *
  * @example
- * addMedia(api, { path: "/media", owner: { ownerType: "hotel", ownerId }, schema: mediaAssetView }, input);
+ * writeDownThenSend(api, { path, body: { mimeType, sizeBytes }, schema: designPicture }, file);
  */
-export async function addMedia<Item extends { readonly id: string }>(
+export async function writeDownThenSend<Item extends { readonly id: string }>(
   api: ApiClient,
-  { path, owner = {}, schema }: AddMediaTo<Item>,
-  { file, mimeType, sizeBytes, kind, caption, visibility, rightsStatus }: AddMediaInput,
+  { path, body, schema }: PictureTo<Item>,
+  file: BodyInit,
 ): Promise<Item> {
-  const added = await api.request(path, {
-    method: "POST",
-    body: {
-      ...owner,
-      kind,
-      mimeType,
-      sizeBytes,
-      ...(caption !== undefined ? { caption } : {}),
-      ...(visibility !== undefined ? { visibility } : {}),
-      ...(rightsStatus !== undefined ? { rightsStatus } : {}),
-    },
-    schema,
-  });
+  const added = await api.request(path, { method: "POST", body, schema });
   try {
     return await api.upload(`${path}/${added.id}/upload`, {
       body: file,
@@ -67,4 +63,27 @@ export async function addMedia<Item extends { readonly id: string }>(
       .catch(() => undefined);
     throw error;
   }
+}
+
+/**
+ * Registers a photo or video with what its form says of it, then sends its bytes.
+ *
+ * @example
+ * addMedia(api, { path: "/media", owner: { ownerType: "hotel", ownerId }, schema: mediaAssetView }, input);
+ */
+export async function addMedia<Item extends { readonly id: string }>(
+  api: ApiClient,
+  { path, owner = {}, schema }: AddMediaTo<Item>,
+  { file, mimeType, sizeBytes, kind, caption, visibility, rightsStatus }: AddMediaInput,
+): Promise<Item> {
+  const body = {
+    ...owner,
+    kind,
+    mimeType,
+    sizeBytes,
+    ...(caption !== undefined ? { caption } : {}),
+    ...(visibility !== undefined ? { visibility } : {}),
+    ...(rightsStatus !== undefined ? { rightsStatus } : {}),
+  };
+  return writeDownThenSend(api, { path, body, schema }, file);
 }

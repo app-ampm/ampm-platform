@@ -151,21 +151,22 @@ export class VendorProposalSharing {
     await this.move(held, row, { status: "shared", ...shared }, actorId);
   }
 
-  /** The versions this one takes the place of; answers the approval of the one that waited, if one did. */
+  /**
+   * The version this one takes the place of, whether the family answered it or not; there is one at most, for each
+   * replaced the one before it. Answers its approval, which ends with it.
+   */
   private async replaceEarlier(
     held: HeldOption,
     earlier: readonly VendorProposalRow[],
     actorId: string,
   ): Promise<string | null> {
-    const waiting = earlier.find(({ status }) => status === "shared");
-    if (waiting?.approvalId) {
-      await this.requests.end([waiting.approvalId], "replaced", actorId, held.tx);
-    }
-    const over = earlier.filter(({ status }) =>
+    const over = earlier.find(({ status }) =>
       ["shared", "declined", "revision_requested"].includes(status),
     );
-    for (const row of over) await this.move(held, row, { status: "superseded" }, actorId);
-    return waiting?.approvalId ?? null;
+    if (!over?.approvalId) return null;
+    await this.requests.end([over.approvalId], "replaced", actorId, held.tx);
+    await this.move(held, over, { status: "superseded" }, actorId);
+    return over.approvalId;
   }
 }
 

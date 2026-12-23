@@ -1,3 +1,4 @@
+import { DESIGN_STAFF_NOTICES } from "./design-notices";
 import { say, type StaffNotice } from "./staff-notice";
 import { VENDOR_STAFF_NOTICES } from "./vendor-notices";
 
@@ -58,4 +59,5 @@ export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "beside",
   ),
   ...VENDOR_STAFF_NOTICES,
+  ...DESIGN_STAFF_NOTICES,
 };

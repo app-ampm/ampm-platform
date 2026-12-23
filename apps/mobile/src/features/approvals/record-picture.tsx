@@ -32,6 +32,9 @@ export function RecordPicture({ record, className }: RecordPictureProps) {
   if (recordType === "vendor_proposal") {
     return <PhotoPlaceholder scene={vendorScene(title)} className={className} />;
   }
+  if (recordType === "design_version") {
+    return <PhotoPlaceholder scene="wedding" className={className} />;
+  }
   return (
     <PhotoPlaceholder
       scene={sceneFor(hotel?.place, hotel?.id ?? recordId)}

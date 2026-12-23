@@ -5,8 +5,9 @@ import { formatShortDay, type StaffApproval, type WeddingProjectStaffView } from
 import { Button, Stack, Text } from "@ampm/ui";
 
 import { Panel } from "@/components/panel";
+import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
 import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
-import { weddingVendorHref } from "@/features/weddings/weddings.format";
+import { weddingDesignHref, weddingVendorHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 interface AskedProps {
@@ -14,13 +15,17 @@ interface AskedProps {
   readonly approval: StaffApproval;
 }
 
-/** Where the next version is written: the hotel's enquiry, or the vendor's page; undefined for who may not open it. */
+/** Where the next version is made: the hotel's enquiry, the vendor's page or the design's; undefined for who may not open it. */
 function useWritingPage({ wedding, approval: { opens } }: AskedProps): Href | undefined {
   const readsEnquiries = useStaffAccess().holds("consultancy.enquiries.read");
   const { canOpen: readsVendors } = useVendorOptionPermissions(wedding);
+  const { canOpen: readsDesigns } = useDesignPermissions(wedding);
   if (opens.entityType === "hotel_enquiry" && readsEnquiries) return `/enquiries/${opens.entityId}`;
   if (opens.entityType === "vendor_assignment" && readsVendors) {
     return weddingVendorHref(wedding.id, opens.entityId);
+  }
+  if (opens.entityType === "design_item" && readsDesigns) {
+    return weddingDesignHref(wedding.id, opens.entityId);
   }
   return undefined;
 }
@@ -29,7 +34,7 @@ function Asked(props: AskedProps) {
   const { approval } = props;
   const link = usePageLink();
   const page = useWritingPage(props);
-  const { title, answers, versionNumber } = approval;
+  const { title, answers, versionNumber, recordType } = approval;
   const last = answers.at(-1);
   if (!last) return null;
   const on = formatShortDay(last.decidedAt, new Date());
@@ -39,7 +44,7 @@ function Asked(props: AskedProps) {
       <Text tone="muted">{`${last.approver.name}, ${on}, on ${title}`}</Text>
       {page ? (
         <Button variant="secondary" {...link(page)}>
-          {`Write version ${versionNumber + 1}`}
+          {`${recordType === "design_version" ? "Add" : "Write"} version ${versionNumber + 1}`}
         </Button>
       ) : null}
     </Stack>

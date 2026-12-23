@@ -7,18 +7,9 @@ import {
   type MediaKind,
   type MediaVisibility,
 } from "@ampm/core";
-import {
-  Button,
-  pickFile,
-  Row,
-  Sheet,
-  Stack,
-  Text,
-  useToast,
-  useUnsavedField,
-  type PickedFile,
-} from "@ampm/ui";
+import { Button, pickFile, Sheet, Stack, useToast, type PickedFile } from "@ampm/ui";
 
+import { FilePickerRow } from "./file-picker-row";
 import { MediaDetailsFields, type MediaDraft } from "./media-details-fields";
 import type { VisibilityChoices } from "./media.format";
 
@@ -81,6 +72,27 @@ async function chooseFile(toast: ReturnType<typeof useToast>): Promise<PickedFil
   return file;
 }
 
+const NOUN: Readonly<Record<MediaKind, string>> = { image: "Photo", video: "Video" };
+
+/** The server enforces GP-20 (client visibility needs cleared rights); this surfaces its message. */
+const refusalToast = (error: Error, kind: MediaKind) =>
+  ({
+    title: isAppError(error) ? error.message : `Could not add the ${NOUN[kind].toLowerCase()}`,
+    tone: "danger",
+  }) as const;
+
+/** The chosen file, and the words that go with it until it is sent. */
+function useMediaDraft<Visibility extends MediaVisibility>(visibility: Visibility) {
+  const blank: MediaDraft<Visibility> = { caption: "", visibility, rights: "consent_required" };
+  const [picked, setPicked] = useState<PickedFile | null>(null);
+  const [draft, setDraft] = useState(blank);
+  const clear = (): void => {
+    setPicked(null);
+    setDraft(blank);
+  };
+  return { picked, setPicked, draft, setDraft, clear };
+}
+
 /** The add form's state and its register+upload on save; kept out of the view so each stays small. */
 function useAddMediaForm<Visibility extends MediaVisibility>({
   add,
@@ -88,39 +100,28 @@ function useAddMediaForm<Visibility extends MediaVisibility>({
   onClose,
 }: Omit<AddMediaSheetProps<Visibility>, "open">) {
   const toast = useToast();
-  const [picked, setPicked] = useState<PickedFile | null>(null);
-  const blank: MediaDraft<Visibility> = {
-    caption: "",
-    visibility: visibilities[0],
-    rights: "consent_required",
-  };
-  const [draft, setDraft] = useState(blank);
+  const { picked, setPicked, draft, setDraft, clear } = useMediaDraft(visibilities[0]);
   const kind: MediaKind | null = picked ? kindOf(picked) : null;
   const dismiss = (): void => {
-    setPicked(null);
-    setDraft(blank);
+    clear();
     onClose();
   };
   const submit = (): void => {
     if (!picked || !kind || add.isPending) return;
-    const noun = kind === "video" ? "video" : "photo";
     add.mutate(inputFrom(picked, kind, draft), {
       onSuccess: () => {
-        toast.show({ title: kind === "video" ? "Video added" : "Photo added", tone: "success" });
+        toast.show({ title: `${NOUN[kind]} added`, tone: "success" });
         dismiss();
       },
-      // The server enforces GP-20 (client visibility needs cleared rights); surface its message.
-      onError: (error) =>
-        toast.show({
-          title: isAppError(error) ? error.message : `Could not add the ${noun}`,
-          tone: "danger",
-        }),
+      onError: (error) => toast.show(refusalToast(error, kind)),
     });
   };
   return {
-    toast,
     picked,
-    setPicked,
+    choose: async (): Promise<void> => {
+      const file = await chooseFile(toast);
+      if (file) setPicked(file);
+    },
     kind,
     draft,
     setDraft,
@@ -130,46 +131,15 @@ function useAddMediaForm<Visibility extends MediaVisibility>({
   };
 }
 
-/** The chosen file's name + kind, with a button to pick or change it. */
-function FilePickerRow({
-  picked,
-  kind,
-  onChoose,
-}: {
-  readonly picked: PickedFile | null;
-  readonly kind: MediaKind | null;
-  readonly onChoose: () => void;
-}) {
-  const choose = useUnsavedField(picked, onChoose);
-  return (
-    <Stack gap={2}>
-      <Text variant="label" tone="muted">
-        File
-      </Text>
-      <Row gap={3} align="center" justify="between">
-        <Text
-          variant="body"
-          tone={picked ? "primary" : "muted"}
-          numberOfLines={1}
-          className="flex-1"
-          testID="media-add-filename"
-        >
-          {fileLabel(picked, kind)}
-        </Text>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="upload"
-          accessibilityLabel={picked ? "Change the chosen file" : "Choose a file"}
-          onPress={choose}
-          testID="media-add-choose"
-        >
-          {picked ? "Change" : "Choose a file"}
-        </Button>
-      </Row>
-    </Stack>
-  );
-}
+type SubmitButtonProps = {
+  readonly form: Pick<ReturnType<typeof useAddMediaForm>, "picked" | "kind" | "pending" | "submit">;
+};
+
+const SubmitButton = ({ form: { picked, kind, pending, submit } }: SubmitButtonProps) => (
+  <Button fullWidth disabled={!picked} loading={pending} onPress={submit} testID="media-add-submit">
+    {kind ? `Add ${NOUN[kind].toLowerCase()}` : "Add"}
+  </Button>
+);
 
 /**
  * Add one photo or video (H1.1): choose a file, then caption it and set who sees it and its rights — all
@@ -183,11 +153,6 @@ export function AddMediaSheet<Visibility extends MediaVisibility>(
 ) {
   const { open, visibilities } = props;
   const form = useAddMediaForm(props);
-  const choose = async (): Promise<void> => {
-    const file = await chooseFile(form.toast);
-    if (file) form.setPicked(file);
-  };
-  const noun = form.kind === "video" ? "video" : "photo";
   return (
     <Sheet
       open={open}
@@ -197,21 +162,16 @@ export function AddMediaSheet<Visibility extends MediaVisibility>(
       // An upload under way goes on without the sheet, and says how it went in a toast.
       asksBeforeClosing={!form.pending}
       testID="media-add-sheet"
-      footer={
-        <Button
-          fullWidth
-          disabled={!form.picked}
-          loading={form.pending}
-          onPress={form.submit}
-          testID="media-add-submit"
-        >
-          {form.picked ? `Add ${noun}` : "Add"}
-        </Button>
-      }
+      footer={<SubmitButton form={form} />}
     >
       {open ? (
         <Stack gap={4}>
-          <FilePickerRow picked={form.picked} kind={form.kind} onChoose={() => void choose()} />
+          <FilePickerRow
+            picked={form.picked}
+            label={fileLabel(form.picked, form.kind)}
+            onChoose={() => void form.choose()}
+            testID="media-add"
+          />
           <MediaDetailsFields
             draft={form.draft}
             visibilities={visibilities}

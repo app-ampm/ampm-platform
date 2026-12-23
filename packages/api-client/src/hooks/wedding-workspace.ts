@@ -44,3 +44,7 @@ export * from "./use-vendor-proposals"; // and what AMPM offers the family for i
 export * from "./use-client-vendors"; // the family's own view of them, and its answers (CP-26, D-333)
 export * from "./use-vendor-delivery"; // what a chosen vendor brings, and what it does for AMPM (TW-63, D-335)
 export * from "./use-vendor-conversation"; // and what it says with AMPM about each
+export * from "./use-designs"; // its designs (TW-40, D-336)
+export * from "./use-design-versions"; // each version of one, and showing it to the family
+export * from "./use-design-pictures";
+export * from "./use-design-notes"; // what the team says among itself about a version

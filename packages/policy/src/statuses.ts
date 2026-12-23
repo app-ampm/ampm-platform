@@ -247,4 +247,26 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
     terminal: ["cancelled"],
     statuses: ["draft", "issued", "partially_paid", "paid", "cancelled"],
   },
+  // Its versions decide where a design stands; one that was put away can be brought back (D-336).
+  design_item: {
+    ...PLAIN,
+    heading: "Design",
+    terminal: [],
+    statuses: ["briefing", "in_progress", "review", "approved", "archived"],
+  },
+  // What the family agreed to stands until they agree to a newer one.
+  design_version: {
+    ...PLAIN,
+    heading: "Design version",
+    terminal: ["superseded", "withdrawn"],
+    statuses: [
+      "draft",
+      "shared",
+      "revision_requested",
+      "approved",
+      "rejected",
+      "superseded",
+      "withdrawn",
+    ],
+  },
 };

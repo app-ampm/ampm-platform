@@ -1770,9 +1770,12 @@ erDiagram
         uuid design_item_id FK
         int version_number
         text summary "CLIENT"
-        string status "enum draft / shared / revision_requested / approved / rejected / superseded"
+        string status "enum draft / shared / revision_requested / approved / rejected / superseded / withdrawn (withdrawn added by D-336)"
         datetime shared_at
-        uuid approval_id FK
+        uuid shared_by FK "set exactly with shared_at"
+        uuid approval_id FK "one approval for each version"
+        datetime decided_at
+        uuid decided_by FK "whose answer settled it, whoever wrote it down"
     }
     comments {
         uuid id PK
@@ -1837,6 +1840,7 @@ Notes:
 - **Multiple approvers** (AM-7): `required_decisions` on the approval and one `approval_decisions` row per approver. The approval becomes `approved` when the count of `approved` decisions reaches `required_decisions`; a single `rejected` or `revision_requested` decision moves it to that status.
 - **Offline decisions.** When the family approves on a call, staff record the decision for the person who gave it, with `recorded_on_behalf_by` and a note of how it came or the message itself (Q5: a note or a document); the audit log names both people and shows it was not the client's own click. The family reads that AMPM wrote it down, never who, and never the file.
 - **Built as (2a, D-317).** Hotel proposals are the first `record_type`: sharing one whose enquiry is on a wedding opens its approval in the same transaction, and `hotel_proposals.approval_id` names it. A proposal on no wedding needs none, and is answered as before. The count per type, the days to answer and the days before a reminder are the configuration `approvals.policy`. The partial unique index `approvals_one_waiting_per_record` holds one waiting approval per record, `(approval_id, approver_user_id)` one answer per person, and CHECKs hold a settled approval to its date. Answers are counted while the approval's row is locked, so two given at once are counted in turn. An approval also ends as `superseded`, with no successor, when the enquiry it is about closes or is withdrawn. `approvals.policy.keyRecordTypes` names the kinds that must be settled before a wedding moves from approvals to pre-production (2b, D-318): none of that kind may wait, and where the family was asked at least one must have its yes; a kind it was never asked about holds nothing back.
+- **Designs, built as (5a, D-336).** `design_items.status` and `client_visible` are worked out from the versions and written in the transaction that changes one; only `archived` is chosen by a person. A design has at most one draft, one version with the family and one they agreed to, each held by a partial unique index, and CHECKs hold a shared version to its day, its sender and its approval, and an answered one to its day and its person. The pictures are `media_assets` with `owner_type` design_version: `client` only while the family may see that version, `internal` otherwise, and one that has arrived is never replaced. A version the family agreed to is `superseded` when they agree to a newer one, not when the newer one is shared. The team's notes are lines of `comments` with `is_internal`; the family's own, with their pins, come with 5b.
 - **Client requests** replace both the messaging feature in the client-portal flowchart and the change-request record in the spec (A-20, A-21). A material request (A-25) raises flags on budgets, contracts, tasks and run-of-show items as SPEC §8 requires.
 - **Client requests, built as (2d, D-320).** A request belongs to a wedding, never to an account, and the family reads it by its number ("Request 31"). What anybody says about it, AMPM's answer included, is a line of `comments` the family can read; there is no answer kept beside the thread. A client with no wedding, and a demo, write to AMPM in the chat (module Q). CHECKs hold the outcome to its status, and somebody to every request AMPM has started on.
 - **The team's side, built as (2e, D-321).** `written_by` names the staff member who wrote a request down after a call or from the chat; `requested_by_user_id` is still the family member whose request it is, and the family reads that AMPM wrote it down, never who. The team's notes on a request are lines of `comments` with `is_internal`, which no family route reads. Handing one on changes `assigned_user_id` and is audited; it keeps no history of its own.

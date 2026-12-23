@@ -420,6 +420,9 @@ model User {
   deliverablesAccepted   VendorDeliverable[]      @relation("VendorDeliverableAccepter")
   vendorProposalsShared  VendorProposal[]         @relation("VendorProposalSender")
   vendorProposalsDecided VendorProposal[]         @relation("VendorProposalDecider")
+  designsOwned           DesignItem[]             @relation("DesignOwner")
+  designVersionsShared   DesignVersion[]          @relation("DesignVersionSender")
+  designVersionsDecided  DesignVersion[]          @relation("DesignVersionDecider")
   vendorQuotesAdded      VendorQuote[]
 
   @@index([userType, status])
@@ -697,6 +700,7 @@ model WeddingProject {
   payments          Payment[]
   changes           WeddingChange[]
   vendorAssignments VendorAssignment[]
+  designs           DesignItem[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -865,6 +869,7 @@ model WeddingFunction {
   changes        WeddingChange[]
   vendorOptions  VendorAssignment[]
   deliverables   VendorDeliverable[]
+  designs        DesignItem[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -3700,6 +3705,7 @@ model Approval {
   budgetAsk      BudgetLineVersion?
   lockedLine     BudgetLine?
   vendorProposal VendorProposal?
+  designVersion  DesignVersion?
 
   // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
   // question at a time about a record, at least one answer needed, and an answered one has its date.
@@ -4670,4 +4676,112 @@ model VendorProposal {
   @@index([decidedBy])
   @@index([deletedAt])
   @@map("vendor_proposals")
+}
+
+/// What a design is of (data-model §11). Keep in step with core `designCategory`.
+enum DesignCategory {
+  concept
+  moodboard
+  render
+  invitation
+  save_the_date
+  stationery
+  signage
+  other
+
+  @@map("design_category")
+}
+
+/// Where a design stands, which its versions decide (permission-matrix §7). Keep in step with core `designStatus`.
+enum DesignStatus {
+  briefing
+  in_progress
+  review
+  approved
+  archived
+
+  @@map("design_status")
+}
+
+/// Where one version of a design stands. Keep in step with core `designVersionStatus`.
+enum DesignVersionStatus {
+  draft
+  shared
+  revision_requested
+  approved
+  rejected
+  superseded
+  withdrawn
+
+  @@map("design_version_status")
+}
+
+/// Something AMPM designs for a wedding (data-model §11, TW-40, D-336): the décor of a function, a mood board, the
+/// invitation. The title is CLIENT once a version is shared; the brief is INTERNAL always.
+model DesignItem {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  projectId     String         @map("project_id") @db.Uuid
+  functionId    String?        @map("function_id") @db.Uuid
+  category      DesignCategory
+  title         String         @db.VarChar(255)
+  briefText     String?        @map("brief_text") @db.Text // INTERNAL
+  status        DesignStatus   @default(briefing)
+  ownerUserId   String         @map("owner_user_id") @db.Uuid
+  /// The family can see a version of it. Written with the status, never by hand.
+  clientVisible Boolean        @default(false) @map("client_visible")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id])
+  /// The pair, so that a design is for one of its own wedding's functions.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User             @relation("DesignOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  versions        DesignVersion[]
+
+  // Raw SQL (20270127000000): a design that was put away is not the family's to see.
+  @@index([projectId, status])
+  @@index([functionId, projectId])
+  @@index([ownerUserId])
+  @@index([deletedAt])
+  @@map("design_items")
+}
+
+/// One version of a design (data-model §11, AC-09.1, D-336). Its pictures are `media_assets` with
+/// `owner_type = design_version`. It is fixed once it is shared, and its approval is for that version alone.
+model DesignVersion {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  designItemId  String              @map("design_item_id") @db.Uuid
+  versionNumber Int                 @map("version_number")
+  summary       String?             @db.Text
+  status        DesignVersionStatus @default(draft)
+  sharedAt      DateTime?           @map("shared_at") @db.Timestamptz(6)
+  sharedBy      String?             @map("shared_by") @db.Uuid
+  approvalId    String?             @unique @map("approval_id") @db.Uuid
+  decidedAt     DateTime?           @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy     String?             @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  design   DesignItem @relation(fields: [designItemId], references: [id], onDelete: Restrict)
+  approval Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  sender   User?      @relation("DesignVersionSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider  User?      @relation("DesignVersionDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270127000000): CHECKs that one the family was shown has its day, its sender and its approval, and an
+  // answered one its day and its person; one live version of each number; and at most one draft, one waiting and one
+  // approved version of a design.
+  @@index([designItemId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("design_versions")
 }

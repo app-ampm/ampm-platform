@@ -77,6 +77,20 @@ export class CommentsRepository {
     return rows.map(({ authorUserId }) => authorUserId);
   }
 
+  /** How many of the team's own notes each of these records has; one with none is left out. */
+  async noteCounts(
+    entityType: CommentEntityType,
+    entityIds: readonly string[],
+  ): Promise<ReadonlyMap<string, number>> {
+    if (entityIds.length === 0) return new Map();
+    const rows = await this.prisma.comment.groupBy({
+      by: ["entityId"],
+      where: { entityType, entityId: { in: [...entityIds] }, isInternal: true, deletedAt: null },
+      _count: true,
+    });
+    return new Map(rows.map(({ entityId, _count }) => [entityId, _count]));
+  }
+
   /** Which of these records has a thread the client reads whose last word is the client's. */
   async clientWroteLast(
     entityType: CommentEntityType,

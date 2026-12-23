@@ -5,6 +5,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { BudgetModule } from "../budget/budget.module.js";
 import { ChangesModule } from "../changes/changes.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
+import { DesignsModule } from "../designs/designs.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
@@ -33,6 +34,7 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
     WeddingPaymentsModule,
     ConsultancyModule,
     VendorsModule,
+    DesignsModule,
   ],
   controllers: [ChangesController],
   providers: [WeddingsFeatureGuard, TouchedWorkFinder, ChangeReviews, LeftOverChanges, ChangeReads],

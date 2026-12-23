@@ -1193,6 +1193,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `design_items`, `design_versions`, `media_assets`, `comments`, `approvals`.
 **Actions.** New item; Upload version; Share; New version from feedback; Archive.
 **Rules.** Client sees only shared versions and client-visible items.
+**As built (5a, D-336).** A tab of the wedding, /weddings/[projectId]/designs (board Admin-Designs): the design the family has had longest, large, then a card for each other one with its picture, its version and where that stands. Those put away are folded under them. Each design has a page, /designs/[designId]: the pictures of the version looked at, beside where it stands with the family, what it shows, and what comes next; a tab for each version; the details, the brief, and the team's notes on that version. The brief and the notes are boxed as AMPM's own. A version is up to 12 pictures, each with a caption and whether AMPM may use it, and a draft can't be shared until every one is checked and cleared. Once shared, nothing in it changes. AMPM can take it back, or add the next version. The CD, the PM and the SA do all this; only the CD and the SA delete, and only what the family never saw. The client's comments and their pins join with CP-29 (5b).
 **Phase and references.** 2 · A-20.
 
 ### TW-41 Invitations editor and distribution

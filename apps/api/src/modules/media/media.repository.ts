@@ -107,8 +107,9 @@ export class MediaRepository {
     request: MediaAssetCreateRequest,
     storageKey: string,
     actorId: string,
+    tx: Prisma.TransactionClient = this.prisma,
   ): Promise<MediaAssetRow> {
-    return this.prisma.mediaAsset.create({
+    return tx.mediaAsset.create({
       data: {
         ownerType: request.ownerType,
         ownerId: request.ownerId,
@@ -323,10 +324,22 @@ export class MediaRepository {
    * its storage writes and tearing the rendition set.
    */
   async claimUpload(id: string, actorId: string): Promise<boolean> {
+    return this.claim({ id }, actorId);
+  }
+
+  /**
+   * The same for a file whose record may not change once it has arrived: false for one that is there already, so
+   * an upload that began before the record was fixed can't replace what was fixed (D-336).
+   */
+  async claimFirstUpload(id: string, actorId: string): Promise<boolean> {
+    return this.claim({ id, scanStatus: { not: "clean" } }, actorId);
+  }
+
+  private async claim(where: Prisma.MediaAssetWhereInput, actorId: string): Promise<boolean> {
     const staleCutoff = new Date(Date.now() - UPLOAD_CLAIM_TTL_MS);
     const result = await this.prisma.mediaAsset.updateMany({
       where: {
-        id,
+        ...where,
         deletedAt: null,
         OR: [{ uploadStartedAt: null }, { uploadStartedAt: { lt: staleCutoff } }],
       },

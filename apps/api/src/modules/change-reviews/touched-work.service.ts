@@ -4,6 +4,7 @@ import type { WeddingChangeFacts } from "@ampm/core";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { ContractsRepository } from "../budget/contracts/contracts.repository.js";
 import { EnquiryLinks } from "../consultancy/enquiry-links.service.js";
+import { DesignsRepository } from "../designs/designs.repository.js";
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { ReviewTasks } from "../tasks/review-tasks.service.js";
 import { VendorOptionsRepository } from "../vendors/options/vendor-options.repository.js";
@@ -26,7 +27,8 @@ interface About {
  * What a large change of a wedding touches, record by record (permission-matrix §8, D-327): each module says
  * what is open of its own, and this one only which of them a kind of change reaches. New days reach everything;
  * another main hotel all but the payments, and of the functions those held at the old one; a function its own
- * tasks, its vendors and the contracts that pay for it; money the contract of its line and what the family has still to pay.
+ * tasks, its vendors, the contracts that pay for it and what is designed for it; money the contract of its line and
+ * what the family has still to pay.
  */
 @Injectable()
 export class TouchedWorkFinder {
@@ -37,6 +39,7 @@ export class TouchedWorkFinder {
     private readonly milestones: MilestonesRepository,
     private readonly enquiries: EnquiryLinks,
     private readonly vendors: VendorOptionsRepository,
+    private readonly designs: DesignsRepository,
   ) {}
 
   async of(
@@ -63,6 +66,7 @@ export class TouchedWorkFinder {
           ...(await this.openTasks(about, tx)),
           ...(await this.chosenVendors(about, tx)),
           ...(await this.liveContracts(about, tx)),
+          ...(await this.standingDesigns(about, tx)),
         ];
       }
       case "budget_line":
@@ -85,6 +89,7 @@ export class TouchedWorkFinder {
       ...(await this.openTasks(wedding, tx)),
       ...(await this.chosenVendors(wedding, tx)),
       ...(await this.liveContracts(wedding, tx)),
+      ...(await this.standingDesigns(wedding, tx)),
       ...(await this.openEnquiries(projectId, tx)),
     ];
   }
@@ -124,6 +129,18 @@ export class TouchedWorkFinder {
     return rows.map(({ createdBy, title }) => ({
       ownerId: createdBy,
       title: `Contract: ${title}`,
+    }));
+  }
+
+  /** A design has the day or the place in it, whether the family agreed to it or it is still being made. */
+  private async standingDesigns(
+    { projectId, functionId }: About,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.designs.standing(projectId, functionId ?? null, tx);
+    return rows.map(({ ownerUserId, title }) => ({
+      ownerId: ownerUserId,
+      title: `Design: ${title}`,
     }));
   }
 

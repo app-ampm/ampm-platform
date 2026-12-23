@@ -307,7 +307,7 @@ Hotel information requests (D-188) are the hotel information form's requests to 
 |---|---|---|---|---|---|---|---|---|---|
 | Documents on records the role can reach | CRUD | CRU | CRU | CRUD (a) | CRU (a) | CRU | CRU (a) | CRU (a) | CRU |
 | Set client visibility on a document | S | — | S hotel proposals | S (a) | S (a) designs | S proposals | — | — | S invoices, client contracts |
-| Media assets | CRUD | RU rights, showcase | CRUD hotels | R | CRUD (a) designs | CRUD vendors | — | — | — |
+| Media assets | CRUD | RU rights, showcase | CRUD hotels | R, CUD (a) designs | CRUD (a) designs | CRUD vendors | — | — | — |
 | Expiring access links | CRUD | C (o) | C (o) | C (a) | C (a) | C (o) | C (a) | C (a) | C (o) |
 
 A hotel's documents library (the fact sheets, menus, beverage menus, floor plans and other files a hotel sends, D-187) follows the §5.3 row "Hotel documents" for its documents and their expiring links, not the first and last rows above, and its documents are never set client-visible.
@@ -557,6 +557,31 @@ Signing a contract with a hotel or a vendor commits the budget lines it pays for
 | partially_paid or paid | issued | System, when every payment is taken off or given back |
 
 The invoices are made in AMPM's accounts software and kept here (Q16). One AMPM received from a hotel or a vendor is a draft at no time: it is there to be paid from the day it is written down. Whether a milestone or an invoice is late is worked out from its day, never stored as a status (D-325). Letting a milestone go cancels an invoice of it that nothing was paid on.
+
+### Design
+| From | To | Who |
+|---|---|---|
+| briefing | in_progress | System, when its first version is started |
+| in_progress | briefing or approved | System, when the version being worked on is deleted |
+| in_progress or approved | review | System, when a version is shown to the family |
+| review | approved | System, when the family says yes, or a newer version than the one they agreed to is taken back |
+| review | in_progress | System, when the family says no or asks for a change, or the version is taken back |
+| approved | in_progress | System, when a newer version is started |
+| briefing, in_progress, review or approved | archived | CD (a), PM (a), SA, which takes back a version the family is deciding on |
+| archived | briefing, in_progress or approved | CD (a), PM (a), SA |
+
+A design stands where its versions put it, so nobody sets its status by hand, except to put it away and to bring it back (D-336).
+
+### Design version
+| From | To | Who |
+|---|---|---|
+| draft | shared | CD (a), PM (a), SA, with at least one picture, and every picture checked and cleared for use |
+| shared | withdrawn | CD (a), PM (a), SA, which ends the question |
+| shared | approved, revision_requested or rejected | System, when the family's answer is settled (the Approval table above) |
+| shared, revision_requested or rejected | superseded | System, when a newer version is shared |
+| approved | superseded | System, when the family says yes to a newer version |
+
+What the family was shown stays as it was: its words and its pictures change only while it is a draft (AC-09.1). A draft may be deleted by whoever may delete designs (§5.9), and its number is free again, since the family never saw it.
 
 ---
 

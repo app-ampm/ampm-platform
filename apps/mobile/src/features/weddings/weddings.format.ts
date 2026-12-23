@@ -85,6 +85,18 @@ export const weddingContractHref = (projectId: string, contractId: string): Href
   params: { projectId, contractId },
 });
 
+/** The page of one wedding's designs. */
+export const weddingDesignsHref = (projectId: string): Href => ({
+  pathname: "/weddings/[projectId]/designs",
+  params: { projectId },
+});
+
+/** One design of a wedding, on a page of its own. */
+export const weddingDesignHref = (projectId: string, designId: string): Href => ({
+  pathname: "/weddings/[projectId]/designs/[designId]",
+  params: { projectId, designId },
+});
+
 /** The page of the vendors one wedding is offered. */
 export const weddingVendorsHref = (projectId: string): Href => ({
   pathname: "/weddings/[projectId]/vendors",

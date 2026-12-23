@@ -116,6 +116,8 @@ describe("Vendor proposals (e2e)", () => {
     const place = { lineId: first.budgetLine?.id ?? "" };
     const shared = await prices.share(id, second.id, place);
     expect(await statusOf(first.id)).toBe("superseded");
+    // Their earlier answer is counted nowhere any more: it was about a version that is gone.
+    expect(await prices.approval(first.approvalId)).toMatchObject({ status: "superseded" });
     expect(await prices.theirs(kiara, id)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: second.id, standing: "waiting" }),

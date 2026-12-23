@@ -6,6 +6,7 @@ export type StaffNoticeSubject =
   | "budget"
   | "payments"
   | "vendors"
+  | "designs"
   | "request"
   | "task"
   | "lead"

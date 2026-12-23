@@ -163,6 +163,19 @@ describe("A wedding's large changes (e2e)", () => {
     const sangeet = await changes.budget.event(id, "Sangeet");
     await changes.work(id, "Book the band", priya.userId, { functionId: sangeet });
     await changes.work(id, "Order the cards", await changes.suite.userId(SA));
+    for (const design of [
+      { title: "The stage", functionId: sangeet },
+      { title: "The cards", functionId: null },
+    ]) {
+      const body = { ...design, category: "render", ownerUserId: priya.userId };
+      const made = await changes.suite.call(
+        priya.subject,
+        "post",
+        `${WEDDINGS}/${id}/designs`,
+        body,
+      );
+      expect(made.status).toBe(201);
+    }
     const path = `/functions/${sangeet}`;
     expect((await changes.edit(id, { startTime: "19:00" }, path)).status).toBe(200);
     expect(await changes.changes(SA, id)).toEqual([]);
@@ -176,7 +189,7 @@ describe("A wedding's large changes (e2e)", () => {
     expect(look).toMatchObject({
       title: "Look again: Sangeet has a new day",
       function: { id: sangeet },
-      steps: [{ title: "Book the band" }],
+      steps: [{ title: "Book the band" }, { title: "Design: The stage" }],
     });
   });
 

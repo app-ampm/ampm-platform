@@ -8352,7 +8352,7 @@
         "SA": "CRUD",
         "SM": "RU rights, showcase",
         "HT": "CRUD hotels",
-        "PM": "R",
+        "PM": "R, CUD (a) designs",
         "CD": "CRUD (a) designs",
         "VC": "CRUD vendors",
         "RG": "—",
@@ -8416,6 +8416,22 @@
             ],
             "scope": "all",
             "conditions": []
+          },
+          {
+            "actions": [
+              "create",
+              "update",
+              "delete"
+            ],
+            "scope": "assigned",
+            "conditions": [
+              {
+                "kind": "subject",
+                "anyOf": [
+                  "design"
+                ]
+              }
+            ]
           }
         ],
         "CD": [
@@ -13535,6 +13551,290 @@
       "system": true,
       "actors": [],
       "condition": "when every payment is taken off or given back"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "briefing"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when its first version is started",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when its first version is started"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "in_progress"
+      ],
+      "to": [
+        "briefing",
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the version being worked on is deleted",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the version being worked on is deleted"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "in_progress",
+        "approved"
+      ],
+      "to": [
+        "review"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a version is shown to the family",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a version is shown to the family"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes, or a newer version than the one they agreed to is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes, or a newer version than the one they agreed to is taken back"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "review"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says no or asks for a change, or the version is taken back",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says no or asks for a change, or the version is taken back"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "in_progress"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is started",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is started"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "briefing",
+        "in_progress",
+        "review",
+        "approved"
+      ],
+      "to": [
+        "archived"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, which takes back a version the family is deciding on",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which takes back a version the family is deciding on"
+    },
+    {
+      "entity": "design_item",
+      "from": [
+        "archived"
+      ],
+      "to": [
+        "briefing",
+        "in_progress",
+        "approved"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": null
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "shared"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, with at least one picture, and every picture checked and cleared for use",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "with at least one picture, and every picture checked and cleared for use"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "withdrawn"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "CD (a), PM (a), SA, which ends the question",
+      "roles": [
+        {
+          "role": "CD",
+          "assigned": true
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "which ends the question"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "shared"
+      ],
+      "to": [
+        "approved",
+        "revision_requested",
+        "rejected"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family's answer is settled (the Approval table above)",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family's answer is settled (the Approval table above)"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "shared",
+        "revision_requested",
+        "rejected"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when a newer version is shared",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when a newer version is shared"
+    },
+    {
+      "entity": "design_version",
+      "from": [
+        "approved"
+      ],
+      "to": [
+        "superseded"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "System, when the family says yes to a newer version",
+      "roles": [],
+      "client": false,
+      "system": true,
+      "actors": [],
+      "condition": "when the family says yes to a newer version"
     }
   ]
 }
