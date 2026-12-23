@@ -10,9 +10,6 @@ import {
   STAFF_HOME,
   staffAreasFor,
 } from "./staff-areas";
-import { showsTrialScreens } from "./trial-screens";
-
-jest.mock("./trial-screens", () => ({ showsTrialScreens: jest.fn(() => true) }));
 
 type Signed = Pick<MeResponse, "principal" | "roles" | "customCapabilities" | "features">;
 
@@ -47,29 +44,12 @@ describe("staffAreasFor", () => {
     expect(areaKeys(signedIn("staff", ["SM"]))).toContain("leads");
   });
 
-  it("shows Creative the Tasks area in development, and not in a production build (D-247)", () => {
-    expect(areaKeys(signedIn("staff", ["CD"]))).toContain("tasks");
-    jest.mocked(showsTrialScreens).mockReturnValueOnce(false);
-    expect(hasStaffArea(signedIn("staff", ["CD"]), "tasks")).toBe(false);
-  });
-
   it("shows the hotel team the enquiries", () => {
     expect(areaKeys(signedIn("staff", ["HT"]))).toContain("enquiries");
   });
 
   it.each(STAFF_ROLE_CODES)("gives %s the settings", (role) => {
     expect(areaKeys(signedIn("staff", [role]))).toContain("settings");
-  });
-
-  it.each(["SA", "PM", "CD", "VC", "RG", "HL"] as const)(
-    "gives %s the tasks, whose field notes read as incidents",
-    (role) => {
-      expect(areaKeys(signedIn("staff", [role]))).toContain("tasks");
-    },
-  );
-
-  it.each(["SM", "HT", "FA"] as const)("keeps the tasks from %s, which the API refuses", (role) => {
-    expect(areaKeys(signedIn("staff", [role]))).not.toContain("tasks");
   });
 
   it("keeps the lists about every client from a role limited to its own weddings (D-266)", () => {
@@ -84,14 +64,13 @@ describe("staffAreasFor", () => {
 
   it("leaves out the areas a role does not grant", () => {
     // Creative reads neither leads nor enquiries (permission-matrix §5).
-    expect(areaKeys(signedIn("staff", ["CD"]))).toEqual(["chat", "tasks", "settings"]);
+    expect(areaKeys(signedIn("staff", ["CD"]))).toEqual(["chat", "settings"]);
   });
 
   it("adds up the areas of every role held, in the menu's order", () => {
     expect(areaKeys(signedIn("staff", ["CD", "FA"]))).toEqual([
       "chat",
       "enquiries",
-      "tasks",
       "finance",
       "settings",
     ]);
@@ -141,14 +120,19 @@ describe("a staff member whose rights come from a custom role (D-164)", () => {
   });
 
   it("grants a capability's area", () => {
-    expect(hasStaffArea(signedIn("staff", [], ["tasks.incidents.read:all"]), "tasks")).toBe(true);
+    expect(hasStaffArea(signedIn("staff", [], ["crm.leads.read:all"]), "leads")).toBe(true);
+    // The field notes' trial had a menu entry of its own until the tasks took it (D-319).
+    const notes = {
+      ...signedIn("staff", [], ["tasks.incidents.read:all"]),
+      features: ["weddings"],
+    };
+    expect(hasStaffArea(notes, "tasks")).toBe(false);
   });
 
   it("adds the custom role's areas to a system role's", () => {
     expect(areaKeys(signedIn("staff", ["CD"], ["crm.leads.read:all"]))).toEqual([
       "chat",
       "leads",
-      "tasks",
       "settings",
     ]);
   });
@@ -193,7 +177,7 @@ describe("a phone's five tabs", () => {
       "leads",
       "settings",
     ]);
-    expect(inMore.map((area) => area.key)).toEqual(["hotels", "tasks", "finance"]);
+    expect(inMore.map((area) => area.key)).toEqual(["hotels", "finance"]);
   });
 
   it("leaves nothing over for a role with few areas", () => {
@@ -206,7 +190,7 @@ describe("activeStaffArea", () => {
     expect(activeStaffArea("/leads")?.key).toBe("leads");
     expect(activeStaffArea("/leads/018f0000-0000-7000-8000-0000000000a1")?.key).toBe("leads");
     expect(activeStaffArea("/enquiries/abc")?.key).toBe("enquiries");
-    expect(activeStaffArea("/field-notes")?.key).toBe("tasks");
+    expect(activeStaffArea("/tasks/018f0000-0000-7000-8000-0000000000a1")?.key).toBe("tasks");
     expect(activeStaffArea("/finance")?.key).toBe("finance");
     expect(activeStaffArea("/account")?.key).toBe("settings");
     // The admin console's pages are Settings; a page can live under another area's address.
@@ -231,18 +215,25 @@ describe("activeStaffArea", () => {
   });
 });
 
-describe("the Weddings area, behind its switch (D-306)", () => {
+describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () => {
   const on = (roles: StaffRoleCode[]): Signed => ({
     ...signedIn("staff", roles),
     features: ["weddings"],
   });
 
-  it("is nobody's while the switch is off, and is not named as missing either", () => {
-    for (const role of STAFF_ROLE_CODES) {
-      const me = signedIn("staff", [role]);
-      expect(areaKeys(me)).not.toContain("weddings");
-      expect(otherStaffAreas(me).map((area) => area.key)).not.toContain("weddings");
-    }
+  it.each(["weddings", "tasks"] as const)(
+    "keeps %s from everyone while the switch is off, and does not name it as missing either",
+    (area) => {
+      for (const role of STAFF_ROLE_CODES) {
+        const me = signedIn("staff", [role]);
+        expect(areaKeys(me)).not.toContain(area);
+        expect(otherStaffAreas(me).map(({ key }) => key)).not.toContain(area);
+      }
+    },
+  );
+
+  it.each(STAFF_ROLE_CODES)("gives %s the tasks, since anyone may be asked to do one", (role) => {
+    expect(areaKeys(on([role]))).toContain("tasks");
   });
 
   it("follows Hotels for every role that reads weddings, with New wedding for those who make them", () => {
@@ -278,10 +269,10 @@ describe("the Weddings area, behind its switch (D-306)", () => {
     expect(areaKeys(on(["CD"]))).not.toContain("enquiries");
   });
 
-  it("is beside Home on the phone of someone who works on their own weddings (Team-Weddings)", () => {
+  it("puts both beside Home on the phone of someone who works on their own weddings (Team-Weddings, Team-Tasks)", () => {
     const tabs = (role: StaffRoleCode) => phoneAreasFor(on([role])).tabs.map((area) => area.key);
-    expect(tabs("PM")).toEqual(["home", "weddings", "chat", "enquiries", "settings"]);
-    expect(tabs("RG").slice(0, 2)).toEqual(["home", "weddings"]);
+    expect(tabs("PM")).toEqual(["home", "weddings", "tasks", "chat", "settings"]);
+    expect(tabs("RG").slice(0, 3)).toEqual(["home", "weddings", "tasks"]);
     expect(tabs("SA")).toEqual(["home", "chat", "enquiries", "leads", "settings"]);
   });
 

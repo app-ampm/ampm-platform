@@ -14,9 +14,10 @@ import { Button, QueryErrorState, Screen, ScreenHeader, useLayoutAt } from "@amp
 import { viewQuery } from "@/features/chat-console/console.format";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
+import { useYoursToday } from "@/features/tasks/yours-today";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
-import { staffAreasFor, type StaffAreaKey } from "@/navigation/staff-areas";
+import { hasStaffArea, staffAreasFor, type StaffAreaKey } from "@/navigation/staff-areas";
 
 import { DashboardBody, DashboardLoading, DAY_SIGN_IN } from "./dashboard-body";
 import { chatSummary, greeting, today, type ChatSummary } from "./dashboard.format";
@@ -92,8 +93,8 @@ function NewLeadButton({ onPress }: { readonly onPress: () => void }) {
 
 /**
  * TW-01, the team's home (Admin-Home, D-233), where staff land after sign-in: a greeting and the day,
- * then the one thing that needs someone now in gold beside the clients waiting for a reply in chat, and
- * under them the lists the role looks after (new leads, old hotel rates, subscriptions about to end),
+ * then the one thing that needs someone now in gold beside what is the person's own to do today and the
+ * clients waiting for a reply in chat, and with them the lists the role looks after (new leads, old hotel rates, subscriptions about to end),
  * each opening filtered to what it counts. A role with none of these says what comes next.
  *
  *   <DashboardScreen tabBar={<AppTabBar />} />
@@ -101,11 +102,12 @@ function NewLeadButton({ onPress }: { readonly onPress: () => void }) {
 export function DashboardScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const me = useMe();
   const now = new Date();
+  const yours = useYoursToday(me.data !== undefined && hasStaffArea(me.data, "tasks"));
   const [isAdding, setAdding] = useState(false);
   const header = (
     <ScreenHeader
       title={greeting(now, me.data?.principal.name ?? "")}
-      subtitle={`${today(now)}.`}
+      subtitle={[`${today(now)}.`, yours].filter(Boolean).join(" ")}
       trailing={<NewLeadButton onPress={() => setAdding(true)} />}
     />
   );

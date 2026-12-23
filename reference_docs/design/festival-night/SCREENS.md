@@ -61,7 +61,7 @@ No API and no route yet, but where a note says so. Build these from the boards w
 
 | Boards | Wireframe | Route | File | Step | Note |
 |---|---|---|---|---|---|
-| [Admin-Home](screens/pictures/Admin-Home.jpg) ([html](screens/html/Admin-Home.html)) | TW-01 | /home | `features/dashboard/dashboard-screen.tsx` | 6 | Build what has data today: the late enquiries card, waiting replies, old rates. “Yours today” needs tasks and “The next 14 days” needs run-of-show, so leave them out, not faked |
+| [Admin-Home](screens/pictures/Admin-Home.jpg) ([html](screens/html/Admin-Home.html)) | TW-01 | /home | `features/dashboard/dashboard-screen.tsx` | 6 | “Yours today” came with tasks (Phase 2, 2c). “The next 14 days” needs run-of-show, so it is left out, not faked |
 | [Admin-Inbox](screens/pictures/Admin-Inbox.jpg) ([html](screens/html/Admin-Inbox.html)) | TW-98 | /chat | `features/chat-console/chat-console-screen.tsx` | 7 |  |
 | [Admin-Enquiries](screens/pictures/Admin-Enquiries.jpg) ([html](screens/html/Admin-Enquiries.html)) | TW-26, TW-27 | /enquiries, /enquiries/[id] | `features/consultancy-admin/enquiries-list-screen.tsx`<br>`features/consultancy-admin/enquiry-detail-screen.tsx` | 7 |  |
 | [Admin-Proposal](screens/pictures/Admin-Proposal.jpg) ([html](screens/html/Admin-Proposal.html)) | TW-28 | /enquiries/[id] | `features/consultancy-admin/proposal-create-form.tsx`<br>`features/consultancy-admin/proposal-edit-form.tsx` | 7 |  |
@@ -113,8 +113,8 @@ No API and no route yet.
 | [Admin-Invitations](screens/pictures/Admin-Invitations.jpg) ([html](screens/html/Admin-Invitations.html)) | TW-41 | `creative` |  |
 | [Admin-Requests](screens/pictures/Admin-Requests.jpg) ([html](screens/html/Admin-Requests.html)) | TW-42 | `creative` |  |
 | [Admin-Approvals](screens/pictures/Admin-Approvals.jpg) ([html](screens/html/Admin-Approvals.html)) | TW-43 | `creative` | Built in Phase 2, 2b: /weddings/[projectId]/approvals, `features/wedding-approvals/wedding-approvals.tsx` |
-| [Admin-Tasks](screens/pictures/Admin-Tasks.jpg) ([html](screens/html/Admin-Tasks.html)) | TW-70 | `tasks` |  |
-| [Admin-Task](screens/pictures/Admin-Task.jpg) ([html](screens/html/Admin-Task.html)) | TW-71 | `tasks` |  |
+| [Admin-Tasks](screens/pictures/Admin-Tasks.jpg) ([html](screens/html/Admin-Tasks.html)) | TW-70 | `tasks` | Built in Phase 2, 2c: /tasks, `features/tasks/tasks-screen.tsx` |
+| [Admin-Task](screens/pictures/Admin-Task.jpg) ([html](screens/html/Admin-Task.html)) | TW-71 | `tasks` | Built in Phase 2, 2c: /tasks/[taskId], `features/tasks/task-screen.tsx` |
 | [Admin-Guests](screens/pictures/Admin-Guests.jpg) ([html](screens/html/Admin-Guests.html)) | TW-50 | `guests` |  |
 | [Admin-Household](screens/pictures/Admin-Household.jpg) ([html](screens/html/Admin-Household.html)) | TW-51 | `guests` |  |
 | [Admin-GuestImport](screens/pictures/Admin-GuestImport.jpg) ([html](screens/html/Admin-GuestImport.html)) | TW-58 | `guests` |  |
@@ -148,7 +148,7 @@ The staff routes below 768. Same data as the admin boards, phone layout.
 
 | Boards | Wireframe | Card | Note |
 |---|---|---|---|
-| [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | `/field-notes` is the offline trial, not this screen |
+| [Team-Tasks](screens/pictures/Team-Tasks.jpg) ([html](screens/html/Team-Tasks.html)) | TW-70 | `tasks` | Built in Phase 2, 2c: /tasks, as Admin-Tasks. Ticking with no signal waits for Phase 4; `/field-notes` is the trial of it |
 | [Team-FindGuest](screens/pictures/Team-FindGuest.jpg) ([html](screens/html/Team-FindGuest.html)) | TW-50 | `guests` |  |
 | [Team-Arrivals](screens/pictures/Team-Arrivals.jpg) ([html](screens/html/Team-Arrivals.html)) | TW-56 | `rooms-travel` |  |
 | [Team-Today](screens/pictures/Team-Today.jpg) ([html](screens/html/Team-Today.html)) | TW-01, TW-76 | `run-of-show` |  |

@@ -122,6 +122,19 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Family asked, to the team",
     when: "When something you shared goes to a family for their answer",
   },
+  "task.given": { name: "New task", when: "When someone is given a task" },
+  "task.ready": {
+    name: "Task can start",
+    when: "When what a task was waiting for is done, to whoever does it",
+  },
+  "task.stuck": {
+    name: "Task stuck",
+    when: "When a task is marked stuck, to whoever gave it out and whoever runs the wedding",
+  },
+  "task.comment": {
+    name: "Comment on a task",
+    when: "When someone writes on a task, to the others on it",
+  },
   "enquiry.opened_for_you": {
     name: "Enquiry opened for a client",
     when: "When you open an enquiry for a client",

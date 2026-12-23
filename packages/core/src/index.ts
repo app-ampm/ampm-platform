@@ -117,6 +117,8 @@ export {
   formatShortDayRange,
 } from "./dates";
 export type { DateFormatOptions, DayReading, WeddingDates } from "./dates";
+export { TASK_WHENS, taskWeekEnds, taskWhen } from "./task-days";
+export type { TaskWhen } from "./task-days";
 export {
   CLOCK_TIME,
   endsAfter,

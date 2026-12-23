@@ -6,6 +6,7 @@ import { failure, ok, renderWithApi, routedFetch, type FetchFn } from "../../tes
 import { fireEvent, screen, within } from "../../test/render";
 import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { conversation } from "../chat/chat.fixtures";
+import { HENNA, overviewFixture, PERMIT, taskRoutes } from "../tasks/tasks.test-utils";
 import { DashboardScreen } from "./dashboard-screen";
 
 const mockPush = jest.fn();
@@ -35,8 +36,9 @@ const WAITING = conversation({
   lastMessageAt: new Date(Date.now() - 40 * 60_000).toISOString(),
 });
 
-function api(me: MeResponse, data: StaffDashboard): FetchFn {
+function api(me: MeResponse, data: StaffDashboard, routes = {}): FetchFn {
   return routedFetch({
+    ...routes,
     "/me": () => ok(me),
     "/dashboard": () => ok(data),
     "/chat/conversations": () => ok({ items: [WAITING], nextCursor: null }),
@@ -113,5 +115,51 @@ describe("DashboardScreen (TW-01, D-233)", () => {
     await renderWithApi(<DashboardScreen />, api(staffMeFixture([]), none));
     expect(await screen.findByTestId("dashboard-empty")).toBeOnTheScreen();
     expect(screen.getByText(/A Project Manager adds you/)).toBeOnTheScreen();
+  });
+});
+
+describe("Yours today, once weddings are on (D-319)", () => {
+  const NONE: StaffDashboard = {
+    leads: null,
+    enquiries: null,
+    hotels: null,
+    subscriptions: null,
+  };
+  const withTasks = (roles: MeResponse["roles"]): MeResponse => ({
+    ...staffMeFixture(roles),
+    features: ["weddings"],
+  });
+
+  it("shows what the person has to do now, and says how much in the greeting", async () => {
+    const asked: string[] = [];
+    const base = api(
+      withTasks(["SA"]),
+      DATA,
+      taskRoutes({ "/tasks": () => ok({ items: [HENNA, PERMIT], nextCursor: null }) }),
+    );
+    await renderWithApi(<DashboardScreen />, (input, init) => {
+      asked.push(String(input));
+      return base(input, init);
+    });
+    const yours = within(await screen.findByTestId("dashboard-tasks"));
+    expect(await yours.findByText(HENNA.title)).toBeOnTheScreen();
+    expect(await screen.findByText(/Two things are yours today\.$/)).toBeOnTheScreen();
+    expect(asked.some((url) => url.endsWith("/tasks?who=mine&when=due&limit=5"))).toBe(true);
+    await fireEvent.press(yours.getByTestId("dashboard-tasks-all"));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: "/tasks", params: { who: "mine" } });
+  });
+
+  it("gives someone with no list of their own their tasks instead of an empty page", async () => {
+    const late = overviewFixture({
+      counts: { late: 0, today: 0, week: 2, later: 0, undated: 0 },
+    });
+    const routes = taskRoutes({
+      "/tasks": () => ok({ items: [], nextCursor: null }),
+      "/tasks/overview": () => ok(late),
+    });
+    await renderWithApi(<DashboardScreen />, api(withTasks(["VC"]), NONE, routes));
+    expect(await screen.findByText("Nothing of yours is late or due today.")).toBeOnTheScreen();
+    expect(screen.queryByTestId("dashboard-empty")).toBeNull();
+    expect(screen.queryByText(/yours today\./)).toBeNull();
   });
 });

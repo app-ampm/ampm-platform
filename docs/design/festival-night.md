@@ -165,7 +165,7 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | `Calendar` | A month of days, 44 tall, with the months either side: the chosen one deep peacock, today ringed, a day that can't be chosen struck through |
 | Field error | An icon and one line under the field that names the fix, in `text-alert`. The border turns `border-alert`. What was typed stays |
 | Focus | A 3px ring, 2 away. **Midnight on paper and on light colours, gold on night** (`border-focus` does this by itself) |
-| `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong` |
+| `Checkbox` | 26 to 28, radius 9. Ticked: deep peacock, pearl tick. Empty: 2.5px `border-strong`. `hideLabel` for a row that prints the words itself; `strikesWhenTicked` for a line of a list to work through (D-319) |
 | `Toggle` | 52 × 32. On: `bg-highlight-deep`. Off: `bg-field-edge`. Pearl knob (`bg-highlight-deep-ink`) |
 | `SegmentedControl` | `variant` is `pill` (default, a track), `tabs` (no track, the active one pearl) or `nav` (the pages of an area, where only the one you are on has a fill). On night: a night-card track, the active part peacock with midnight text. On paper: a pearl-shade track, the active part midnight with pearl text. `scrollable`: a long strip scrolls sideways, keeps the open tab centred and shows a round arrow at each end that hides tabs (D-263) |
 | `ScrollRow` | A row of chips or tiles longer than the window, with the same round arrow at each end that hides some. From 768 a row of chips wraps instead |
@@ -325,6 +325,8 @@ The boards fix sixteen things that slowed people down ([Guide-Review](../../refe
 | Tab labels `#C9CAD8`, locked tabs `#8E93B0` | `text-muted`, `text-primary/70` | The nearest token; at 45 the name was 3.4:1, too faint to read |
 | Approvals among the client's tabs (Main, Portal-Home) | Enquiries, until a wedding opens (D-276, built in D-318) | Both locked tabs opened the same page, and the enquiries a client waits on had no tab |
 | The bell for the team's Enquiries (Admin-Home) | A clipboard, as in the client's own menu | A bell says notifications, which are somewhere else |
+| A red count beside Late (Admin-Tasks) | The gold count, and the late day itself in `text-alert` | Red is for words, never a fill |
+| Whose tasks and which wedding, in two rows on a phone (Team-Tasks) | One row of chips: Mine, Everyone’s, then each wedding | Two rows, a search and the views left room for a single task |
 | The folded rail as icons alone | Each icon with its name | Nine icons without names have to be learned |
 | "Hotel discovery is yours already" on the locked Wedding tab (App-WeddingLocked) | "Finding the hotel comes first" | Someone without a plan, or in a demo, reads this page too |
 | Names, hotels, prices, dates, counts | From the API | All sample data. The quote slot on Web-Home is a marked gap for a real family's words |

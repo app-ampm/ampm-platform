@@ -12241,7 +12241,8 @@
     {
       "entity": "task",
       "from": [
-        "not_started"
+        "not_started",
+        "in_progress"
       ],
       "to": [
         "in_progress",
@@ -12250,11 +12251,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "The owner, PM (a)",
+      "who": "The owner, PM (a), SA",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -12267,18 +12272,24 @@
     {
       "entity": "task",
       "from": [
-        "blocked"
+        "blocked",
+        "completed"
       ],
       "to": [
-        "in_progress"
+        "in_progress",
+        "completed"
       ],
       "restore": false,
       "kind": null,
-      "who": "The owner, PM (a)",
+      "who": "The owner, PM (a), SA",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,

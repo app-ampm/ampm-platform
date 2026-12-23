@@ -1,0 +1,106 @@
+import {
+  capitalised,
+  clockTime,
+  countWord,
+  formatDay,
+  relativeDay,
+  shortDayOfWeek,
+  type LinkedTask,
+  type TaskComment,
+  type TaskDetail,
+  type TaskFile,
+} from "@ampm/core";
+import type { IconName } from "@ampm/ui";
+
+import {
+  documentKindLabel,
+  documentSizeText,
+} from "@/features/hotels-admin/hotel-documents.format";
+
+import { lateWords, taskStatusLook } from "./tasks.format";
+
+/* The words of one task's page (TW-71). No fetching. */
+
+/** "2 of 4" beside the steps; undefined with none. */
+export function stepsDone(steps: TaskDetail["steps"]): string | undefined {
+  if (steps.length === 0) return undefined;
+  return `${steps.filter(({ isDone }) => isDone).length} of ${steps.length}`;
+}
+
+/** Who said it and when: "Zoya Khan, today, 09:20". */
+export function commentMeta({ author, createdAt }: TaskComment, isMine: boolean, now: Date) {
+  const day = relativeDay(createdAt, now);
+  const when = /^\d/.test(day) ? day : day.toLowerCase();
+  return `${isMine ? "You" : author.name}, ${when}, ${clockTime(createdAt)}`;
+}
+
+/** "PDF, 1.2 MB" */
+export const fileFacts = ({ mimeType, sizeBytes }: TaskFile): string =>
+  [documentKindLabel(mimeType), sizeBytes === null ? null : documentSizeText(sizeBytes)]
+    .filter(Boolean)
+    .join(", ");
+
+/** What a file is called until someone says otherwise: its own name, without what follows the last dot. */
+export function titleOfFile(name: string): string {
+  const title = name.replace(/\.[^.]+$/, "").trim();
+  return title === "" ? "File" : title.slice(0, 255);
+}
+
+/** Under a task on the other end of "waits for": "Zoya Khan, due Mon 9 Nov". */
+export const linkedLine = ({ owner, dueDate }: LinkedTask): string =>
+  dueDate === null ? owner.name : `${owner.name}, due ${shortDayOfWeek(dueDate)}`;
+
+export const isUnfinished = ({ status }: Pick<LinkedTask, "status">): boolean =>
+  status !== "completed" && status !== "cancelled";
+
+export interface TaskBandWords {
+  readonly about: "nobody" | "stuck" | "late";
+  readonly icon: IconName;
+  readonly title: string;
+  readonly text: string;
+}
+
+const waitingOn = (task: Pick<TaskDetail, "links">): string => {
+  const held = (task.links?.holdsUp ?? []).filter(isUnfinished).length;
+  if (held === 0) return "";
+  return held === 1
+    ? " Another task waits for it."
+    : ` ${capitalised(countWord(held))} other tasks wait for it.`;
+};
+
+type Banded = Pick<
+  TaskDetail,
+  "closedAt" | "isUnattended" | "owner" | "status" | "blockedReason" | "dueDate" | "links"
+>;
+
+/** The one thing someone should see first on an open task: nobody has it, it is stuck, or it is late. */
+export function taskBand(task: Banded, now: Date): TaskBandWords | null {
+  const { closedAt, isUnattended, owner, status, blockedReason, dueDate } = task;
+  if (closedAt !== null) return null;
+  if (isUnattended) {
+    const text = `${owner.name} can’t open it any more. Give it to someone else.`;
+    return { about: "nobody", icon: "user", title: "Nobody is on it", text };
+  }
+  const late = lateWords(dueDate, now);
+  if (status === "blocked") {
+    const title = late ? `Stuck, and ${late.toLowerCase()}` : "Stuck";
+    return { about: "stuck", icon: "alert-triangle", title, text: blockedReason ?? "" };
+  }
+  if (!late || dueDate === null) return null;
+  const text = `It was due on ${shortDayOfWeek(dueDate)}.${waitingOn(task)}`;
+  return { about: "late", icon: "clock", title: late, text };
+}
+
+/** Over a task that is closed: "Done on 5 Nov 2026"; null while it is open. */
+export function closedWords({ closedAt, status }: Pick<TaskDetail, "closedAt" | "status">) {
+  if (closedAt === null) return null;
+  return `${taskStatusLook(status).label} on ${formatDay(closedAt)}`;
+}
+
+/** What must be done first, named while there are few: "It waits for “Get the fire permit”". */
+export function waitsWords({ links, waitingFor }: Pick<TaskDetail, "links" | "waitingFor">) {
+  if (waitingFor === 0) return null;
+  const [first, ...rest] = (links?.waitsFor ?? []).filter(isUnfinished);
+  if (first && rest.length === 0) return `It waits for “${first.title}”`;
+  return `It waits for ${countWord(waitingFor)} other ${waitingFor === 1 ? "task" : "tasks"}`;
+}

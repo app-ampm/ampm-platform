@@ -468,8 +468,8 @@ Status lists are the enumerations on each table in data-model.md. This section a
 ### Task
 | From | To | Who |
 |---|---|---|
-| not_started | in_progress, blocked, completed | The owner, PM (a) |
-| blocked | in_progress | The owner, PM (a) |
+| not_started or in_progress | in_progress, blocked, completed | The owner, PM (a), SA |
+| blocked or completed | in_progress, completed | The owner, PM (a), SA |
 | any | cancelled | The creator, PM (a), SA |
 
 ### Room allocation

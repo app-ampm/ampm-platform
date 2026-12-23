@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1, and 2a (D-317) and 2b (D-318) of Module 2; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 23 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Slices 1a (D-304), 1b (D-306), 1c (D-307), 1d (D-309), 1e (D-311), 1f (D-313), 1g (D-314), 1h (D-315) and 1i (D-316) are built on their own branch, which completes Module 1, and 2a (D-317), 2b (D-318) and 2c (D-319) of Module 2; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -89,13 +89,13 @@ Tables: `wedding_projects`, `project_hotels`, `external_venues`, `function_types
 ### Module 2 · Approvals, tasks and client requests
 
 *The three tools every later module uses.*
-Tables: `approvals`, `approval_decisions`, `tasks`, `task_dependencies`, `client_requests`.
+Tables: `approvals`, `approval_decisions`, `tasks`, `task_steps`, `task_dependencies`, `client_requests`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
 | **2a Approvals (API)**, built 23 December | Ask for a decision on one exact version. Approve, ask for changes, or reject. A new version cancels the old approval. How many approvals each type needs is a setting. Staff may record a decision given on a call. The wedding's hotel proposals are the first type to use it. | AC-06.6, 09.3, 09.4, 29.1 |
 | **2b Approval screens**, built 23 December | The client's Approvals tab opens (CP-35, soonest answer first) with the shared approve panel and version timeline. TW-43 tracker with reminders. A wedding moves to pre-production once its key approvals are in. | CP-35, TW-43 |
-| **2c Tasks** | TW-70 board and list, TW-71 task. "Yours today" on the team home. Fix 8. The Tasks menu opens these instead of the field-notes trial. | Matrix §7, tasks |
+| **2c Tasks**, built 23 December | TW-70 board and list, TW-71 task. "Yours today" on the team home, and what is next on a wedding's own page. Fix 8. The Tasks menu opens these instead of the field-notes trial. | Matrix §7, tasks |
 | **2d Client requests** | CP-36 and CP-37: ask a question, ask for a change, get help. Fix 9. | Flow 6 |
 | **2e Request queue** | TW-42 for the team. A chat message becomes a tracked request. Chat itself can never approve anything. | AC-37.2, 37.3 |
 
@@ -209,6 +209,11 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 2b | "Its key approvals are in" needs a list of which approvals are key | Built: a setting in Rules, hotel proposals to begin with. A kind the family was never asked about holds nothing back. |
 | 2b | Who moves a wedding to its approvals, and on to getting ready | Built: its own Project Manager alone, as the matrix says. The Super Admin sees that it may move and leaves it to them. |
 | 2b | How often the team may remind a family | Built: once a day about everything that waits, never on the day they were asked. |
+| 2c | The boards tick a task whatever state it is in; the matrix let a started one only be cancelled (fix 8) | Built: a task may be finished from any open state, and one ticked by mistake opens again. A task waiting for another can't be started or finished before it. |
+| 2c | Whether a family sees tasks (`client_visible`, milestones) | Built: never. What a family must decide is an approval; what it looks forward to is a function. |
+| 2c | The Team-Tasks board ticks with no signal | Left to Phase 4, with the rest of the team app's offline work. Until then a tick that can't reach AMPM says so and is taken back. |
+| 2c | The boards filter by owner and priority, move several tasks at once and ask for an exception | Left out: the list opens on one's own or everyone's, by wedding, by day or by progress, with a search. Exceptions belong to the live event, Phase 4. |
+| 2c | No notice on the morning a task is due | Left out: home and the menu count what is late or due. A daily message can come with the notification settings if the team asks. |
 | 3a | Amounts carry their own currency | One currency per wedding. |
 | 3d | AMPM does not issue GST invoices from the platform (Q16) | The platform records an invoice and holds its PDF; it never makes one. |
 | 3e | The board has an "I've paid" button | It tells Finance. Only Finance records the payment. |

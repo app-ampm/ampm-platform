@@ -8,6 +8,7 @@ import { useClientChatUnread } from "@/navigation/client-chat";
 import { ADMIN_CONSOLE, hasAdminConsole, phoneAreasFor } from "@/navigation/staff-areas";
 import { showsTrialScreens } from "@/navigation/trial-screens";
 import { useEnquiriesToAnswer } from "@/navigation/use-client-waiting";
+import { useStaffWaiting } from "@/navigation/use-staff-waiting";
 import { useUnreadNoticeCount } from "@/navigation/use-unread-notices";
 
 import type { MoreLink } from "./more-links";
@@ -90,10 +91,12 @@ export function usePlanLink(me: MeResponse): readonly MoreLink[] {
 /** The team's areas a phone's tabs have no room for, the admin pages, and the notices (Team-More). */
 export function useStaffLinks(me: MeResponse): readonly MoreLink[] {
   const notices = useNoticesLink();
-  const areas = phoneAreasFor(me).inMore.map(({ label, href, icon }) => ({
+  const { tasks: due = 0 } = useStaffWaiting(me);
+  const areas = phoneAreasFor(me).inMore.map(({ key, label, href, icon }) => ({
     title: label,
     href,
     icon,
+    waiting: key === "tasks" && due > 0 ? `${due} due` : undefined,
   }));
   const settings: readonly MoreLink[] = hasAdminConsole(me)
     ? [{ title: "Settings", href: ADMIN_CONSOLE, icon: "settings" }]

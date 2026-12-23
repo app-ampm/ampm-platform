@@ -1,0 +1,89 @@
+import {
+  closedWords,
+  commentMeta,
+  fileFacts,
+  linkedLine,
+  stepsDone,
+  taskBand,
+  titleOfFile,
+  waitsWords,
+} from "./task-page.format";
+import {
+  commentFixture,
+  fileFixture,
+  linkedFixture,
+  stepFixture,
+  taskDetailFixture,
+} from "./tasks.test-utils";
+
+const NOW = new Date("2026-11-06T06:30:00.000Z");
+
+describe("the words of a task's page", () => {
+  it("counts the steps that are done, and says nothing of none", () => {
+    expect(stepsDone([])).toBeUndefined();
+    expect(stepsDone([stepFixture({ isDone: true }), stepFixture()])).toBe("1 of 2");
+  });
+
+  it("says who spoke and when", () => {
+    const old = commentFixture({ createdAt: "2026-10-01T06:30:00.000Z" });
+    expect(commentMeta(commentFixture(), true, NOW)).toBe("You, today, 09:20");
+    expect(commentMeta(old, false, NOW)).toMatch(/^Zoya Creative, .*1 Oct.*, 12:00$/);
+  });
+
+  it("names a file as its owner did, without the ending", () => {
+    expect(titleOfFile("Hall plan.v2.pdf")).toBe("Hall plan.v2");
+    expect(titleOfFile(".pdf")).toBe("File");
+    expect(titleOfFile("x".repeat(400))).toHaveLength(255);
+    expect(fileFacts(fileFixture())).toBe("PDF, 1.2 MB");
+    expect(fileFacts(fileFixture({ sizeBytes: null }))).toBe("PDF");
+  });
+
+  it("says who does the other task, and by when", () => {
+    expect(linkedLine(linkedFixture())).toBe("Zoya Creative, due Fri 6 Nov");
+    expect(linkedLine(linkedFixture({ dueDate: null }))).toBe("Zoya Creative");
+  });
+});
+
+describe("the one thing to know first", () => {
+  const late = { dueDate: "2026-11-04" };
+
+  it("puts nobody on it before stuck, and stuck before late", () => {
+    const stuck = { status: "blocked", blockedReason: "No plan" } as const;
+    const all = taskDetailFixture({ ...late, ...stuck, isUnattended: true });
+    expect(taskBand(all, NOW)?.about).toBe("nobody");
+    const both = taskBand(taskDetailFixture({ ...late, ...stuck }), NOW);
+    expect(both).toMatchObject({ title: "Stuck, and two days late", text: "No plan" });
+    expect(taskBand(taskDetailFixture(late), NOW)?.about).toBe("late");
+  });
+
+  it("has nothing to say of one that is closed, or in good time", () => {
+    const closedAt = "2026-11-05T09:00:00.000Z";
+    expect(taskBand(taskDetailFixture({ ...late, closedAt }), NOW)).toBeNull();
+    expect(taskBand(taskDetailFixture(), NOW)).toBeNull();
+    expect(closedWords(taskDetailFixture())).toBeNull();
+    expect(closedWords(taskDetailFixture({ status: "cancelled", closedAt }))).toBe(
+      "Cancelled on 5 Nov 2026",
+    );
+  });
+
+  it("counts only the unfinished tasks that wait for it", () => {
+    const done = linkedFixture({ status: "completed" });
+    const holdsUp = [linkedFixture(), linkedFixture(), done];
+    const band = taskBand(taskDetailFixture({ ...late, links: { waitsFor: [], holdsUp } }), NOW);
+    expect(band?.text).toBe("It was due on Wed 4 Nov. Two other tasks wait for it.");
+  });
+
+  it("names what it waits for while that is one, and counts them otherwise", () => {
+    const waitsFor = [linkedFixture()];
+    const one = taskDetailFixture({ waitingFor: 1, links: { waitsFor, holdsUp: [] } });
+    expect(waitsWords(one)).toBe("It waits for “Get the fire permit”");
+    // Someone who may not see the links still learns that it waits.
+    expect(waitsWords(taskDetailFixture({ waitingFor: 1, links: null }))).toBe(
+      "It waits for one other task",
+    );
+    expect(waitsWords(taskDetailFixture({ waitingFor: 2, links: null }))).toBe(
+      "It waits for two other tasks",
+    );
+    expect(waitsWords(taskDetailFixture())).toBeNull();
+  });
+});

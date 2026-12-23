@@ -32,14 +32,14 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
-| M — Tasks, staffing and incidents | 4 | 46 | 20 | 16 | 17 |
+| M — Tasks, staffing and incidents | 5 | 47 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **130** | **1409** | **565** | **691** | **155** |
+| **Total** | **131** | **1410** | **567** | **675** | **155** |
 
-Fields by visibility class: CLIENT 658, INTERNAL 490, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 642, INTERNAL 507, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -2132,26 +2132,35 @@ Created at stage: **System** · Default editor: SYS; guaranteed_count by PM (a) 
 
 ### `tasks`
 
-Created at stage: **Any** · Default editor: Creator; owner; PM (a); SA · Default visibility: CLIENT when client_visible; INTERNAL otherwise
+Created at stage: **Any** · Default editor: Creator; owner; PM (a); SA · Default visibility: INTERNAL
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
-| `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible; INTERNAL otherwise | System | — |
-| `project_id` (FK) | references wedding_projects; nullable, global tasks allowed |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `function_id` (FK) | references functions; nullable |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `title` | string, up to 255 characters |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | At creation | — |
-| `description` | text, up to 10,000 characters |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `owner_user_id` (FK) | references users |  | Creator; PM (a) | CLIENT when client_visible; INTERNAL otherwise | At creation | Owner notified on assignment |
-| `due_at` | timestamp (UTC) |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | Overdue items appear on dashboards (SPEC §8) |
-| `priority` | one of the listed options | low, normal, high, urgent | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | At creation | — |
-| `status` | one of the listed options | not_started, in_progress, blocked, completed, cancelled | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | At creation | Per §7; blocked requires blocked_reason; overdue on dashboards |
-| `is_milestone` | true or false; shown on the client dashboard milestones |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | Shown on the client dashboard |
-| `client_visible` | true or false; pending decisions the client must act on |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | Pending decisions list for the client |
-| `blocked_reason` | text, up to 10,000 characters |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Before status blocked | — |
-| `completed_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when client_visible; INTERNAL otherwise | System | — |
-| `entity_type` | string, up to 255 characters; nullable, related record |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `entity_id` | optional link to any record in the same project |  | Creator; owner; PM (a); SA | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
-| `checklist_item_id` (FK) | references checklist_items; nullable |  | SYS | CLIENT when client_visible; INTERNAL otherwise | Optional | — |
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | a wedding the creator may read, still open; never changed afterwards |  | Creator; owner; PM (a); SA | INTERNAL | Optional | Null for AMPM's own work |
+| `function_id` (FK) | a function of the same wedding |  | Creator; owner; PM (a); SA | INTERNAL | Optional | — |
+| `title` | string, 1 to 255 characters |  | Creator; owner; PM (a); SA | INTERNAL | At creation | — |
+| `description` | text, up to 10,000 characters |  | Creator; owner; PM (a); SA | INTERNAL | Optional | — |
+| `owner_user_id` (FK) | active staff who can reach the task |  | Creator; PM (a); SA | INTERNAL | At creation | Owner told of it, unless they gave it to themselves |
+| `due_date` | today or later when set or moved |  | Creator; owner; PM (a); SA | INTERNAL | Optional | Late from the next day in India; counted on the home page and the menu |
+| `due_time` | only with due_date |  | Creator; owner; PM (a); SA | INTERNAL | Optional | — |
+| `priority` | one of the listed options | low, normal, high, urgent | Creator; owner; PM (a); SA | INTERNAL | At creation | — |
+| `status` | one of the listed options | not_started, in_progress, blocked, completed, cancelled | Creator; owner; PM (a); SA | INTERNAL | At creation | Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting |
+| `blocked_reason` | string, up to 1,000 characters |  | Creator; owner; PM (a); SA | INTERNAL | Before status blocked | Cleared when it moves again; the giver and the wedding's PM are told |
+| `closed_at` | timestamp (UTC); set exactly while the task is completed or cancelled |  | SYS | INTERNAL | System | Set on completed or cancelled; cleared when it is opened again |
+
+### `task_steps`
+
+Created at stage: **Any** · Default editor: Whoever may edit the task · Default visibility: INTERNAL
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `task_id` (FK) | references tasks |  | Whoever may edit the task | INTERNAL | At creation | — |
+| `title` | string, 1 to 255 characters; at most 50 steps on a task |  | Whoever may edit the task | INTERNAL | At creation | — |
+| `due_date` | today or later when set or moved |  | Whoever may edit the task | INTERNAL | Optional | Overdue items appear on dashboards (SPEC §8) |
+| `done_at` | timestamp (UTC); nullable; set when the step is ticked |  | SYS (when the action happens) | INTERNAL | System | Set when ticked, cleared when the tick is taken off |
+| `sort_order` | integer, 0 or more; unique within its parent |  | SYS | INTERNAL | At creation | In the order they were added |
 
 ### `task_dependencies`
 
@@ -2162,7 +2171,6 @@ Created at stage: **Any** · Default editor: PM (a); SA; task creator · Default
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
 | `task_id` (FK) | references tasks |  | PM (a); SA; task creator | INTERNAL | At creation | — |
 | `depends_on_task_id` (FK) | references tasks in the same project; no cycles |  | PM (a); SA; task creator | INTERNAL | At creation | Dependent task cannot start before the prerequisite completes |
-| `dependency_type` | string, up to 255 characters; finish_to_start |  | PM (a); SA; task creator | INTERNAL | At creation | — |
 
 ### `staff_assignments`
 

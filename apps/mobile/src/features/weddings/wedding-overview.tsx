@@ -6,6 +6,7 @@ import { ActionBanner } from "@/components/action-banner";
 import { FactRows, type FactRow } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
 import { EnquiryList } from "@/features/accounts/account-enquiries";
+import { WeddingTasks } from "@/features/tasks/wedding-tasks";
 import { WithFamilyBand } from "@/features/wedding-approvals/with-family-band";
 import { WeddingDays } from "@/features/wedding-functions/wedding-days";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -160,8 +161,8 @@ export interface WeddingOverviewProps extends WeddingProps {
 
 /**
  * What the wedding page holds today (TW-32, Admin-Wedding): what is still to settle, that it is on hold or
- * what is with the family, its days with their functions, the wedding's facts, its hotel enquiries and the
- * team's notes. Guests and money join with their own parts of Phase 2.
+ * what is with the family, its days with their functions, the wedding's facts, what is next to do, its hotel
+ * enquiries and the team's notes. Guests and money join with their own parts of Phase 2.
  *
  *   <WeddingOverview wedding={wedding} onMove={setVerb} />
  */
@@ -176,6 +177,7 @@ export function WeddingOverview({ wedding, onMove }: WeddingOverviewProps) {
         <Facts wedding={wedding} />
         <Stack gap={4.5}>
           <HoldPanel wedding={wedding} />
+          <WeddingTasks wedding={wedding} />
           <Enquiries wedding={wedding} />
           <Notes wedding={wedding} />
         </Stack>

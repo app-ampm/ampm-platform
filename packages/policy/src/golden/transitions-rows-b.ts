@@ -129,18 +129,18 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
   {
     line: 471,
     entity: "task",
-    from: ["not_started"],
+    from: ["not_started", "in_progress"],
     to: ["in_progress", "blocked", "completed"],
     actors: { owner: STAFF_ONLY },
-    movers: ["PM (a)"],
+    movers: ["PM (a)", "SA"],
   },
   {
     line: 472,
     entity: "task",
-    from: ["blocked"],
-    to: ["in_progress"],
+    from: ["blocked", "completed"],
+    to: ["in_progress", "completed"],
     actors: { owner: STAFF_ONLY },
-    movers: ["PM (a)"],
+    movers: ["PM (a)", "SA"],
   },
   {
     line: 473,

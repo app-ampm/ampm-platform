@@ -11,6 +11,14 @@ export interface WeddingPeople {
   readonly family: readonly string[];
 }
 
+/** One of AMPM's people on a wedding, by name. */
+export interface TeamSeat {
+  readonly projectId: string;
+  readonly id: string;
+  readonly name: string;
+  readonly isLead: boolean;
+}
+
 /** A member of staff as the wedding's team shows them. */
 export interface StaffPerson {
   readonly id: string;
@@ -68,6 +76,27 @@ export class WeddingTeamRepository {
         .filter(({ projectRole }) => (projectRole === "client_representative") === isFamily)
         .map(({ userId }) => userId);
     return { team: ids(false), family: ids(true) };
+  }
+
+  /** AMPM's people on each of these weddings who can sign in, whoever runs it first, then by name. */
+  async seats(projectIds: readonly string[]): Promise<TeamSeat[]> {
+    const live = { status: "active", deletedAt: null } as const;
+    const members = await this.prisma.projectMember.findMany({
+      where: {
+        projectId: { in: [...projectIds] },
+        projectRole: { not: "client_representative" },
+        ...live,
+        user: { ...live, userType: "staff" },
+      },
+      orderBy: [{ user: { name: "asc" } }, { id: "asc" }],
+      select: { projectId: true, projectRole: true, user: { select: { id: true, name: true } } },
+    });
+    const seats = members.map(({ projectId, projectRole, user }) => ({
+      projectId,
+      ...user,
+      isLead: projectRole === "project_lead",
+    }));
+    return [...seats.filter(({ isLead }) => isLead), ...seats.filter(({ isLead }) => !isLead)];
   }
 
   /** AMPM's people on the wedding: whoever runs it first, then the others by name. */

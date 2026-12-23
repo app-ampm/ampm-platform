@@ -3,15 +3,17 @@ import { groupFocusRingStyles } from "../../lib/surface-styles";
 
 /**
  * The whole row is the pressable, at least 44 tall: the box, then the label and description. The
- * box sits on the first line, so a label that wraps (a consent sentence) reads from the top.
+ * box sits on the first line, so a label that wraps (a consent sentence) reads from the top. With its
+ * label hidden the box stands in the middle of a 44 square.
  */
 export const checkboxRowStyles = variants(
   "group flex min-h-touch flex-row items-start gap-3 py-2.5 web:outline-none",
   {
     variants: {
       disabled: { true: "web:cursor-not-allowed", false: "web:cursor-pointer" },
+      hideLabel: { true: "min-w-touch items-center justify-center", false: "" },
     },
-    defaultVariants: { disabled: false },
+    defaultVariants: { disabled: false, hideLabel: false },
   },
 );
 

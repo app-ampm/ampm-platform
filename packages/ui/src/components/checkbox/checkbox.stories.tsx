@@ -40,6 +40,22 @@ export const stories = defineStories({
       ),
     },
     {
+      name: "Steps",
+      description:
+        "One line of a list to work through, struck through once it is done (Admin-Task).",
+      render: () => (
+        <Stack gap={0}>
+          <Demo label="Hotel sends the hall plan" strikesWhenTicked initial />
+          <Demo label="Fire officer visits the hall" strikesWhenTicked />
+        </Stack>
+      ),
+    },
+    {
+      name: "The box alone",
+      description: "Beside a row that says what it ticks; the label is still spoken (Admin-Tasks).",
+      render: () => <Demo label="Done: Get the fire permit" hideLabel />,
+    },
+    {
       name: "Error",
       render: () => (
         <Demo label="I've read the privacy notice" errorText="Tick the privacy notice to go on" />

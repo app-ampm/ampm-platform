@@ -312,7 +312,7 @@ Rules the code review enforces:
 
 - A module exposes a service interface and domain events; other modules never query its tables directly.
 - Cross-module reactions (for example attendance changes recalculating menu headcounts) go through domain events handled by the worker, not through direct calls upward.
-- Approvals and tasks stand below everything that has something to approve or to do (D-260, D-317), and import none of it. A module above registers its kind of record with the approvals module, asks inside its own transaction, and is told of the answer in the transaction that settles it.
+- Approvals and tasks stand below everything that has something to approve or to do (D-260, D-317), and import none of it. A module above registers its kind of record with the approvals module, asks inside its own transaction, and is told of the answer in the transaction that settles it. The tasks module reads a wedding through the projects module; a task's function is tied to its wedding by a foreign key, so it needs nothing from the functions module (D-319).
 - The shared kernel has no knowledge of weddings; it provides identity, policy, audit, notifications, files and configuration to everyone.
 - Each module owns its Prisma models and migrations, under one schema.
 

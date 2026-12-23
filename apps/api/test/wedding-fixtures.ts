@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import type { PrismaService } from "../src/db/prisma.service.js";
+import type { Prisma } from "../src/generated/prisma/client.js";
 
 /** Rhea's seeded account (prisma/seed-consultancy-data.ts), the owner of a test wedding unless told otherwise. */
 const SEED_ACCOUNT_ID = "0192f3a0-7d3e-7b1a-9c2f-0000000000d1";
@@ -43,10 +44,30 @@ export async function removeTestApprovals(prisma: PrismaService, prefix: string)
   await prisma.approval.deleteMany({ where: { project } });
 }
 
-/** Removes the test weddings whose name starts so, with their members, functions, hotels and venues. */
+/** Removes these tasks with all they hold, the names of their files among it. */
+export async function removeTestTasks(
+  prisma: PrismaService,
+  where: Prisma.TaskWhereInput,
+): Promise<void> {
+  const rows = await prisma.task.findMany({ where, select: { id: true } });
+  const ids = { in: rows.map(({ id }) => id) };
+  const document = { ownerType: "task", ownerId: ids } as const;
+  await prisma.notification.deleteMany({ where: { entityType: "task", entityId: ids } });
+  await prisma.comment.deleteMany({ where: { entityType: "task", entityId: ids } });
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+  await prisma.taskDependency.deleteMany({
+    where: { OR: [{ taskId: ids }, { dependsOnTaskId: ids }] },
+  });
+  await prisma.taskStep.deleteMany({ where: { taskId: ids } });
+  await prisma.task.deleteMany({ where: { id: ids } });
+}
+
+/** Removes the test weddings whose name starts so, with their members, tasks, functions, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestApprovals(prisma, prefix);
+  await removeTestTasks(prisma, { project });
   await prisma.projectMember.deleteMany({ where: { project } });
   await prisma.functionProgrammeItem.deleteMany({ where: { weddingFunction: { project } } });
   await prisma.weddingFunction.deleteMany({ where: { project } });

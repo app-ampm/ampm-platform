@@ -182,6 +182,17 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     feature: WEDDINGS_FEATURE,
   },
   {
+    key: "tasks",
+    audiences: ["staff"],
+    label: "Tasks",
+    description:
+      "When you are given a task or one of yours can start, when one you gave out is stuck, and when someone writes on one.",
+    eventTypes: ["task.given", "task.ready", "task.stuck", "task.comment"],
+    channels: STAFF_PUSHED_CHANNELS,
+    mandatory: false,
+    feature: WEDDINGS_FEATURE,
+  },
+  {
     key: "leads",
     audiences: ["staff"],
     label: "Leads and demos",

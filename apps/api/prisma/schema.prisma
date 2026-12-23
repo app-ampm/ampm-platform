@@ -402,6 +402,8 @@ model User {
   approvalsRequested    Approval[]
   approvalAnswers       ApprovalDecision[]       @relation("ApprovalApprover")
   approvalsRecorded     ApprovalDecision[]       @relation("ApprovalRecorder")
+  tasksOwned            Task[]                   @relation("TaskOwner")
+  tasksGiven            Task[]                   @relation("TaskCreator")
   weddingsLed           WeddingProject[]
 
   @@index([userType, status])
@@ -665,6 +667,7 @@ model WeddingProject {
   externalVenues    ExternalVenue[]
   functions         WeddingFunction[]
   approvals         Approval[]
+  tasks             Task[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -832,9 +835,12 @@ model WeddingFunction {
   hotelVenue    HotelVenue?             @relation(fields: [hotelVenueId], references: [id], onDelete: Restrict)
   externalVenue ExternalVenue?          @relation(fields: [externalVenueId], references: [id], onDelete: Restrict)
   programme     FunctionProgrammeItem[]
+  tasks         Task[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
+  // The pair a record names to show that its function is one of its own wedding's (tasks).
+  @@unique([id, projectId])
   @@index([projectId, functionDate])
   @@index([functionTypeId])
   @@index([hotelVenueId])
@@ -3579,4 +3585,112 @@ model ApprovalDecision {
   @@index([evidenceDocumentId])
   @@index([deletedAt])
   @@map("approval_decisions")
+}
+
+/// Where a task stands (permission-matrix §7, "Task"). Keep in step with core `taskStatus`.
+enum TaskStatus {
+  not_started
+  in_progress
+  blocked
+  completed
+  cancelled
+
+  @@map("task_status")
+}
+
+/// Least pressing first, which is the order the enum sorts in. Keep in step with core `taskPriority`.
+enum TaskPriority {
+  low
+  normal
+  high
+  urgent
+
+  @@map("task_priority")
+}
+
+/// Something one of the team is to do (data-model.md §15, Module M, slice 2c), for a wedding or for AMPM
+/// itself. INTERNAL: no family ever reads one. `created_by` is who gave it out, which decides who may cancel
+/// it. The day it is due is by India's calendar, and a time is on the clock where the work is.
+model Task {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  projectId     String?      @map("project_id") @db.Uuid
+  functionId    String?      @map("function_id") @db.Uuid
+  title         String       @db.VarChar(255)
+  description   String?      @db.Text
+  ownerUserId   String       @map("owner_user_id") @db.Uuid
+  dueDate       DateTime?    @map("due_date") @db.Date
+  dueTime       DateTime?    @map("due_time") @db.Time(0)
+  priority      TaskPriority @default(normal)
+  status        TaskStatus   @default(not_started)
+  blockedReason String?      @map("blocked_reason") @db.VarChar(1000)
+  closedAt      DateTime?    @map("closed_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject?  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  owner           User             @relation("TaskOwner", fields: [ownerUserId], references: [id])
+  creator         User?            @relation("TaskCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  steps           TaskStep[]
+  waitsFor        TaskDependency[] @relation("TaskWaiting")
+  holdsUp         TaskDependency[] @relation("TaskWaitedFor")
+
+  // CHECKs in raw SQL (20270113000000): a time has its day, a function its wedding, a stuck task its reason
+  // and a closed one its date.
+  @@index([projectId, status])
+  @@index([ownerUserId, status])
+  @@index([status, dueDate])
+  @@index([functionId, projectId])
+  @@index([createdBy])
+  @@index([deletedAt])
+  @@map("tasks")
+}
+
+/// One line of a task's own list, ticked as it is done (data-model.md §15). `sort_order` is the order they were
+/// added in.
+model TaskStep {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  taskId    String    @map("task_id") @db.Uuid
+  title     String    @db.VarChar(255)
+  dueDate   DateTime? @map("due_date") @db.Date
+  doneAt    DateTime? @map("done_at") @db.Timestamptz(6)
+  sortOrder Int       @map("sort_order")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  task Task @relation(fields: [taskId], references: [id])
+
+  @@index([taskId])
+  @@index([deletedAt])
+  @@map("task_steps")
+}
+
+/// One task that can't start until another of the same wedding is done (data-model.md §15). The API refuses a
+/// circle; a partial unique index (raw SQL, 20270113000000) keeps one live row a pair.
+model TaskDependency {
+  id              String @id @default(uuid(7)) @db.Uuid
+  taskId          String @map("task_id") @db.Uuid
+  dependsOnTaskId String @map("depends_on_task_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  task      Task @relation("TaskWaiting", fields: [taskId], references: [id])
+  dependsOn Task @relation("TaskWaitedFor", fields: [dependsOnTaskId], references: [id])
+
+  @@index([taskId])
+  @@index([dependsOnTaskId])
+  @@index([deletedAt])
+  @@map("task_dependencies")
 }

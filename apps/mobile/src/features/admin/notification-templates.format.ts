@@ -83,7 +83,11 @@ export function withWords(text: string): string {
 }
 
 /** The messages of a switched part of AMPM, by how their keys begin (D-306). */
-const FEATURE_OF_PREFIX: Readonly<Record<string, string>> = { wedding: WEDDINGS_FEATURE };
+const FEATURE_OF_PREFIX: Readonly<Record<string, string>> = {
+  wedding: WEDDINGS_FEATURE,
+  approval: WEDDINGS_FEATURE,
+  task: WEDDINGS_FEATURE,
+};
 
 function isSent(key: string, features: readonly string[]): boolean {
   const feature = FEATURE_OF_PREFIX[key.split(".")[0] ?? ""];

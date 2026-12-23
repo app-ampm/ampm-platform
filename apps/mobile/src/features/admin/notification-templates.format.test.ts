@@ -84,10 +84,20 @@ describe("notification-templates.format", () => {
   });
 
   it("lists a switched part's messages only while it is on (D-306)", () => {
-    const templates = { "wedding.lead_given": multi, "staff.invite": emailOnly };
+    const templates = {
+      "wedding.lead_given": multi,
+      "approval.sent": multi,
+      "task.given": multi,
+      "staff.invite": emailOnly,
+    };
     const keys = (features?: string[]) =>
       templateEntries(templates, "all", features).map((entry) => entry.key);
     expect(keys()).toEqual(["staff.invite"]);
-    expect(keys(["weddings"])).toEqual(["staff.invite", "wedding.lead_given"]);
+    expect(keys(["weddings"]).sort()).toEqual([
+      "approval.sent",
+      "staff.invite",
+      "task.given",
+      "wedding.lead_given",
+    ]);
   });
 });

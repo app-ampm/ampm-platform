@@ -13,7 +13,6 @@ import type { IconName } from "@ampm/ui";
 import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
 
 import { isOnRoute } from "./routes";
-import { showsTrialScreens } from "./trial-screens";
 
 export type StaffAreaKey =
   | "home"
@@ -34,7 +33,7 @@ export type StaffAreaPath =
   | "/leads"
   | "/hotels-admin"
   | "/weddings"
-  | "/field-notes"
+  | "/tasks"
   | "/finance"
   | "/account";
 
@@ -203,10 +202,10 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     label: "Tasks and operations",
     tabLabel: "Tasks",
     icon: "list-checks",
-    href: "/field-notes",
-    // The key the area's only screen needs today: the field-notes spike reads and writes as incidents.
-    // The real task screens (M5) will ask for "tasks.tasks.read" instead.
-    permission: "tasks.incidents.read",
+    href: "/tasks",
+    // Every staff role has tasks of its own (§5.13), on weddings or on none (TW-70, D-319).
+    permission: "tasks.tasks.read",
+    feature: WEDDINGS_FEATURE,
   },
   {
     key: "finance",
@@ -251,11 +250,9 @@ function opens(
   return isAboutEveryone ? access.can(permission) : access.holds(permission);
 }
 
-/** Whether AMPM has the area at all today: not one that is switched off, nor a trial in production. */
-function exists(me: StaffAccessSource, area: StaffArea): boolean {
-  if (area.key === "tasks") return showsTrialScreens();
-  return area.feature === undefined || isFeatureOn(me, area.feature);
-}
+/** Whether AMPM has the area at all today: not one that is switched off. */
+const exists = (me: StaffAccessSource, { feature }: StaffArea): boolean =>
+  feature === undefined || isFeatureOn(me, feature);
 
 function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): boolean {
   if (!exists(me, area)) return false;
@@ -269,8 +266,8 @@ function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): bo
  * The areas a signed-in principal sees, each with the pages their role opens: a staff member's granted
  * areas; nothing for anyone else. An area shows when the person holds its key in any scope (`holds`),
  * from a system role or a custom role's capabilities (D-164), and one whose list is about every client
- * only when the grant reaches every client (`isAboutEveryone`). Tasks, whose only screen is the
- * field-notes trial, is left out of a production build (D-247), and Weddings while its switch is off.
+ * only when the grant reaches every client (`isAboutEveryone`). Weddings and Tasks are left out while
+ * weddings are switched off.
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
   if (me.principal.type !== "staff") return [];
@@ -286,13 +283,14 @@ const PHONE_AREAS = 4;
 
 /**
  * The areas in a phone's order: the menu's, but someone who reaches only their own weddings has Weddings
- * beside Home (Team-Weddings), since those weddings are their work.
+ * and Tasks beside Home (Team-Weddings, Team-Tasks), since those are their work.
  */
 function phoneOrder(me: StaffAccessSource, areas: readonly StaffArea[]): readonly StaffArea[] {
   const weddings = areas.find((area) => area.key === "weddings");
   if (!weddings?.permission || staffAccessFor(me).can(weddings.permission)) return areas;
-  const [home, ...rest] = areas.filter((area) => area !== weddings);
-  return home ? [home, weddings, ...rest] : areas;
+  const isTheirWork = ({ key }: StaffArea): boolean => key === "weddings" || key === "tasks";
+  const [home, ...rest] = areas.filter((area) => !isTheirWork(area));
+  return home ? [home, ...areas.filter(isTheirWork), ...rest] : areas;
 }
 
 /**
@@ -318,8 +316,7 @@ export function phoneAreasFor(me: StaffAccessSource): {
  */
 export function otherStaffAreas(me: StaffAccessSource): readonly StaffArea[] {
   const mine = new Set(staffAreasFor(me).map((area) => area.key));
-  const isOff = ({ feature }: StaffArea) => feature !== undefined && !isFeatureOn(me, feature);
-  return STAFF_AREAS.filter((area) => area.key !== "tasks" && !isOff(area) && !mine.has(area.key));
+  return STAFF_AREAS.filter((area) => exists(me, area) && !mine.has(area.key));
 }
 
 /** The routes an area answers for: its own, its pages', and the admin landing for Settings. */
@@ -358,7 +355,7 @@ export function activeStaffPage(pathname: string): string | undefined {
   );
 }
 
-/** Whether the person's roles grant the area (`staffAreasFor`): the account screen's field-notes link. */
+/** Whether the person's roles grant the area (`staffAreasFor`), so that nothing asks for it otherwise. */
 export function hasStaffArea(me: StaffAccessSource, key: StaffAreaKey): boolean {
   return staffAreasFor(me).some((area) => area.key === key);
 }

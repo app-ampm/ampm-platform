@@ -169,6 +169,20 @@ export class PrincipalService {
     return this.staffWho((principal) => holdsKey(principal, key), userIds);
   }
 
+  /**
+   * The active staff whose roles reach their own records of `key`, wherever those are, by name: who a record
+   * can be given to without being put on its wedding ("(o)", or every record).
+   *
+   * @example
+   * const owners = await this.principals.staffReachingOwn("tasks.tasks.read");
+   */
+  staffReachingOwn(key: string, userIds?: readonly string[]): Promise<StaffMember[]> {
+    return this.staffWho(
+      (principal) => can(principal, key, { ownerId: principal.userId }),
+      userIds,
+    );
+  }
+
   private async staffWho(
     holds: (principal: PolicyPrincipal) => boolean,
     userIds?: readonly string[],

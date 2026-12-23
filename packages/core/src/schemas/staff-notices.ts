@@ -1,6 +1,7 @@
 import type { NotificationTemplate } from "./notification-templates";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
 import { say, type StaffNotice, type StaffNoticeSubject } from "./staff-notice";
+import { TASK_NOTICES } from "./task-notices";
 import { WEDDING_STAFF_NOTICES } from "./wedding-staff-notices";
 
 export type { StaffNotice, StaffNoticeSubject } from "./staff-notice";
@@ -47,6 +48,7 @@ export const STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "beside",
   ),
   ...WEDDING_STAFF_NOTICES,
+  ...TASK_NOTICES,
   "crm.enquiry_received": say(
     "New website enquiry",
     "Open the lead to follow it up.",
@@ -218,6 +220,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   enquiry: (id) => (id ? `/enquiries/${id}` : "/enquiries"),
   enquiries: () => "/enquiries",
   wedding: (id) => (id ? `/weddings/${id}` : "/weddings"),
+  task: (id) => (id ? `/tasks/${id}` : "/tasks"),
   lead: (id) => (id ? `/leads/${id}` : "/leads"),
   account: (id) => (id ? `/leads/accounts/${id}` : "/leads/accounts"),
   finance: () => "/finance",

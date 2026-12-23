@@ -25,6 +25,7 @@ describe("pushHref", () => {
     ["proposal.comment_from_client", "hotel_enquiry", `/enquiries/${ID}`],
     ["crm.follow_up_due", "lead", `/leads/${ID}`],
     ["wedding.lead_given", "wedding_project", `/weddings/${ID}`],
+    ["task.given", "task", `/tasks/${ID}`],
   ])("opens the team's %s", (templateKey, entityType, href) => {
     expect(pushHref({ templateKey, entityType, entityId: ID }, "staff")).toBe(href);
   });

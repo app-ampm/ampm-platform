@@ -243,13 +243,13 @@ describe("AppTabBar for staff", () => {
     expect(await screen.findByRole("tab", { name: "Inbox, 3 waiting" })).toBeOnTheScreen();
   });
 
-  it("gives a role without leads or enquiries only Home, Inbox, Tasks and More", async () => {
-    await renderBar("/field-notes", me("staff", ["CD"]));
-    const labels = screen.getAllByRole("tab").map((tab) => tab.props.accessibilityLabel);
-    expect(labels).toEqual(["Home", "Inbox", "Tasks", "More"]);
-    expect(screen.getByRole("tab", { name: "Tasks" })).toBeSelected();
-    await fireEvent.press(screen.getByRole("tab", { name: "Tasks" }));
-    expect(mockDismissTo).toHaveBeenCalledWith("/field-notes");
+  it("puts their weddings and tasks beside Home, counting what is late or due today", async () => {
+    const counts = { late: 2, today: 1, week: 5, later: 0, undated: 0 };
+    const mine: FetchFn = (input) =>
+      Promise.resolve(ok(String(input).includes("who=mine") ? { counts, weddings: [] } : null));
+    await renderBar("/tasks", { ...me("staff", ["CD"]), features: ["weddings"] }, mine);
+    expect(await screen.findByRole("tab", { name: "Tasks, 3 waiting" })).toBeSelected();
+    expect(tabLabels()).toEqual(["Home", "Weddings", "Tasks, 3 waiting", "Inbox", "More"]);
   });
 });
 

@@ -196,6 +196,15 @@ export class WeddingProjectsRepository {
     });
   }
 
+  /** The weddings in reach that are not over yet, by name, the soonest first. */
+  async openNames(principal: Principal, scope: Scope): Promise<{ id: string; name: string }[]> {
+    return this.prisma.weddingProject.findMany({
+      where: { AND: [weddingsInScope(principal, scope), { status: { not: "closed" } }] },
+      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
+      ...NAMED,
+    });
+  }
+
   /**
    * The weddings a client is on, the soonest first. A demo user is on none: every prospect reads the sample
    * wedding, and no real one (A-28, D-316).

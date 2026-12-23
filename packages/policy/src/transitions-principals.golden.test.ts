@@ -148,3 +148,19 @@ describe("§7 'Either CR' means the representatives of that wedding or account",
     ).not.toBeNull();
   });
 });
+
+describe("§7 lines 471 and 472: a task under way", () => {
+  const manager: PolicyPrincipal = { ...staffMember, roles: ["PM"] };
+  const move = (from: string, to: string) =>
+    canTransition(manager, "task", from, to, { projectId: "p-1" });
+
+  it("can be finished or get stuck, and one ticked by mistake opens again", () => {
+    expect(move("in_progress", "completed")).not.toBeNull();
+    expect(move("in_progress", "blocked")).not.toBeNull();
+    expect(move("completed", "in_progress")).not.toBeNull();
+  });
+
+  it("stays cancelled once it is", () => {
+    expect(move("cancelled", "in_progress")).toBeNull();
+  });
+});

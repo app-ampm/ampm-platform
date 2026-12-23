@@ -74,6 +74,7 @@ describe("notification topics", () => {
       "wedding",
       "enquiries",
       "weddings",
+      "tasks",
       "leads",
     ]);
   });

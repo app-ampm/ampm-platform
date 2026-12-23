@@ -2158,9 +2158,10 @@ erDiagram
     wedding_projects |o--o{ tasks : tracks
     functions |o--o{ tasks : for_function
     users ||--o{ tasks : owns
+    tasks ||--o{ task_steps : in_steps
     tasks ||--o{ task_dependencies : depends
     tasks ||--o{ task_dependencies : blocks
-    checklist_items |o--o{ tasks : generated_from
+    tasks ||--o{ comments : team_talk
     wedding_projects ||--o{ staff_assignments : rosters
     functions |o--o{ staff_assignments : on_site_at
     users ||--o{ staff_assignments : works
@@ -2171,27 +2172,30 @@ erDiagram
 
     tasks {
         uuid id PK
-        uuid project_id FK "nullable, global tasks allowed"
-        uuid function_id FK "nullable"
+        uuid project_id FK "nullable: AMPM's own work is on no wedding"
+        uuid function_id FK "nullable; one of the same wedding's, by a key on both columns"
         string title
         text description
-        uuid owner_user_id FK
-        datetime due_at
+        uuid owner_user_id FK "who does it"
+        date due_date "nullable; the day in India (D-319)"
+        time due_time "nullable; only with a day"
         string priority "enum low / normal / high / urgent"
         string status "enum not_started / in_progress / blocked / completed / cancelled"
-        bool is_milestone "shown on the client dashboard milestones"
-        bool client_visible "pending decisions the client must act on"
-        text blocked_reason
-        datetime completed_at
-        string entity_type "nullable, related record"
-        uuid entity_id
-        uuid checklist_item_id FK "nullable"
+        string blocked_reason "set exactly while the task is blocked"
+        datetime closed_at "set exactly while the task is completed or cancelled"
+    }
+    task_steps {
+        uuid id PK
+        uuid task_id FK
+        string title
+        date due_date "nullable"
+        datetime done_at "nullable; set when the step is ticked"
+        int sort_order
     }
     task_dependencies {
         uuid id PK
         uuid task_id FK
-        uuid depends_on_task_id FK
-        string dependency_type "finish_to_start"
+        uuid depends_on_task_id FK "finish to start, the one kind there is"
     }
     staff_assignments {
         uuid id PK
@@ -2227,6 +2231,9 @@ erDiagram
 
 Notes:
 
+- **Tasks, built as (2c, D-319).** A task is AMPM's own: no client reads one, and what a family must decide is an approval (module I). It carries a day, and a time only with a day, because most work is due on a day rather than at an instant; late is counted by India's day. `closed_at` stands for finished or cancelled, and the status says which. A step is a line to tick, never a task of its own. Its files are `documents` (`entity_type` `task`) and its talk is `comments` (internal).
+- **Left out of `tasks`** and to be added by the slice that needs them: `is_milestone` and `client_visible` (a client's milestones are functions and approvals), `entity_type` with `entity_id` (budgets, module 3, is the first to raise tasks about its own records) and `checklist_item_id` (closure, module 6).
+- One live link joins two tasks (the partial unique index `task_dependencies_one_live_pair`); a chain that comes back to its own start is refused when the link is made.
 - Overdue tasks, unconfirmed vendors, unpaid milestones and incomplete readiness checks are dashboard queries over these tables (SPEC §8); no extra tables are needed.
 - Critical incidents follow the escalation rules held in `configurations` (for example escalate to the project lead after 15 minutes unassigned).
 

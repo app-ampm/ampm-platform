@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { Linking } from "react-native";
 
-import type { MeResponse } from "@ampm/core";
+import { WEDDINGS_FEATURE, type MeResponse } from "@ampm/core";
 import { uiCopy } from "@ampm/ui";
 
 import { getAccessToken, setAccessToken } from "@/lib/session";
@@ -133,6 +133,19 @@ describe("AccountScreen", () => {
     await fireEvent.press(screen.getByRole("link", { name: "Component gallery" }));
     expect(mockPush.mock.calls).toEqual([["/finance"], ["/gallery"]]);
     expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
+  });
+
+  it("says how many tasks are due beside the area the tabs have no room for", async () => {
+    const counts = { late: 1, today: 2, week: 3, later: 0, undated: 0 };
+    await renderScreen(
+      serves(
+        { ...STAFF, roles: ["SA"], features: [WEDDINGS_FEATURE] },
+        { "/tasks/overview": () => ok({ counts, weddings: [] }) },
+      ),
+    );
+    const area = await screen.findByRole("link", { name: "Tasks and operations, 3 due" });
+    await fireEvent.press(area);
+    expect(mockPush).toHaveBeenCalledWith("/tasks");
   });
 
   it("says which areas aren't part of a role", async () => {

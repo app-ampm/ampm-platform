@@ -1,19 +1,33 @@
 import { Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
+import { decideBeforeRead, holdsKey, type Scope } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import type { Principal } from "../../policy/principal.types.js";
+import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { WeddingHotelsRepository, type LockedWedding } from "./wedding-hotels.repository.js";
 import { WeddingProjectsRepository, type WeddingRow } from "./wedding-projects.repository.js";
+import { WeddingTeamRepository, type TeamSeat } from "./wedding-team.repository.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 
 const CLOSED = "This wedding is closed";
+
+/** The key by which a wedding itself is read (permission-matrix §5.5). */
+const READ_WEDDING = "projects.wedding_projects.read";
 
 /** One of a wedding's hotels, or a venue outside them, by name. */
 export interface WeddingPlace {
   readonly id: string;
   readonly name: string;
+}
+
+/** How far this person reads weddings, whatever right brought them to the record that names one. */
+function weddingReach(principal: Principal): Scope | null {
+  const caller = toPolicyPrincipal(principal);
+  const { allowed, scope } = decideBeforeRead(caller, READ_WEDDING);
+  if (allowed && scope) return scope;
+  // A grant on their own weddings needs one to be named before it is decided: the query narrows to them.
+  return holdsKey(caller, READ_WEDDING) ? "assigned" : null;
 }
 
 /**
@@ -27,6 +41,7 @@ export class WeddingRecords {
     private readonly weddings: WeddingProjectsRepository,
     private readonly hotels: WeddingHotelsRepository,
     private readonly venues: WeddingVenuesRepository,
+    private readonly team: WeddingTeamRepository,
   ) {}
 
   /** The wedding, or the 404 of one that is not there when it is out of the caller's reach. */
@@ -34,6 +49,31 @@ export class WeddingRecords {
     const wedding = await this.weddings.find(principal, access.scope, projectId);
     if (!wedding) throw errors.notFound();
     return wedding;
+  }
+
+  /**
+   * A wedding a record of another kind names (a task's), read by the caller's own right to weddings: the 404
+   * of one that is not there when they have none to it.
+   *
+   * @example
+   * const { projectLeadUserId } = await this.records.readable(principal, request.projectId);
+   */
+  async readable(principal: Principal, projectId: string): Promise<WeddingRow> {
+    const scope = weddingReach(principal);
+    const wedding = scope ? await this.weddings.find(principal, scope, projectId) : null;
+    if (!wedding) throw errors.notFound();
+    return wedding;
+  }
+
+  /** The weddings the caller reads that are not over yet, by name, the soonest first. */
+  async openOnes(principal: Principal): Promise<WeddingPlace[]> {
+    const scope = weddingReach(principal);
+    return scope ? this.weddings.openNames(principal, scope) : [];
+  }
+
+  /** AMPM's people on each of these weddings, whoever runs it first. */
+  teamsOf(projectIds: readonly string[]): Promise<TeamSeat[]> {
+    return this.team.seats(projectIds);
   }
 
   /** Refuses a change to a wedding out of the caller's reach (404), or to one that is closed (409). */

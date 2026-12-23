@@ -4,7 +4,7 @@ import request from "supertest";
 import { PrismaService } from "../src/db/prisma.service.js";
 import type { HotelEnquiryStatus, Prisma } from "../src/generated/prisma/client.js";
 import { startApi } from "./start-api.js";
-import { removeTestApprovals, removeTestWeddings } from "./wedding-fixtures.js";
+import { removeTestApprovals, removeTestTasks, removeTestWeddings } from "./wedding-fixtures.js";
 
 const FLAGS = "/admin/configurations/feature.flags";
 export const WEDDINGS = "/projects-admin/weddings";
@@ -67,6 +67,7 @@ export async function startWeddings(tag: string): Promise<WeddingsSuite> {
       select: { id: true },
     });
     const userId = { in: users.map((user) => user.id) };
+    await removeTestTasks(prisma, { OR: [{ ownerUserId: userId }, { createdBy: userId }] });
     await prisma.notification.deleteMany({ where: { recipientId: userId } });
     await prisma.projectMember.deleteMany({ where: { userId } });
     await prisma.accountContact.deleteMany({ where: { userId } });

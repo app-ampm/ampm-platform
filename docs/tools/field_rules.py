@@ -1253,17 +1253,27 @@ TABLES["menu_headcounts"] = T(
 
 # ---------------------------------------------------------------- Module M — tasks, staffing, incidents
 TABLES["tasks"] = T(
-    "Any", "Creator; owner; PM (a); SA", "CLIENT when client_visible; INTERNAL otherwise", required=["title", "owner_user_id", "status", "priority"],
-    owner_user_id=F(editor="Creator; PM (a)", required="At creation", automation="Owner notified on assignment"),
-    status=F(automation="Per §7; blocked requires blocked_reason; overdue on dashboards"),
-    is_milestone=F(automation="Shown on the client dashboard"),
-    client_visible=F(automation="Pending decisions list for the client"),
-    blocked_reason=F(required="Before status blocked"),
-    entity_id=F(validation="optional link to any record in the same project"),
-    checklist_item_id=F(editor=SYS),
+    "Any", "Creator; owner; PM (a); SA", "INTERNAL", required=["title", "owner_user_id", "status", "priority"],
+    project_id=F(validation="a wedding the creator may read, still open; never changed afterwards", automation="Null for AMPM's own work"),
+    function_id=F(validation="a function of the same wedding"),
+    title=F(validation="string, 1 to 255 characters"),
+    description=F(validation="text, up to 10,000 characters"),
+    owner_user_id=F(editor="Creator; PM (a); SA", required="At creation", validation="active staff who can reach the task", automation="Owner told of it, unless they gave it to themselves"),
+    due_date=F(validation="today or later when set or moved", automation="Late from the next day in India; counted on the home page and the menu"),
+    due_time=F(validation="only with due_date"),
+    status=F(automation="Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting"),
+    blocked_reason=F(required="Before status blocked", validation="string, up to 1,000 characters", automation="Cleared when it moves again; the giver and the wedding's PM are told"),
+    closed_at=F(editor=SYS, automation="Set on completed or cancelled; cleared when it is opened again"),
+)
+TABLES["task_steps"] = T(
+    "Any", "Whoever may edit the task", "INTERNAL", required=["task_id", "title", "sort_order"],
+    title=F(validation="string, 1 to 255 characters; at most 50 steps on a task"),
+    due_date=F(validation="today or later when set or moved"),
+    done_at=F(automation="Set when ticked, cleared when the tick is taken off"),
+    sort_order=F(editor=SYS, automation="In the order they were added"),
 )
 TABLES["task_dependencies"] = T(
-    "Any", "PM (a); SA; task creator", "INTERNAL", required=["task_id", "depends_on_task_id", "dependency_type"],
+    "Any", "PM (a); SA; task creator", "INTERNAL", required=["task_id", "depends_on_task_id"],
     depends_on_task_id=F(validation="references tasks in the same project; no cycles", automation="Dependent task cannot start before the prerequisite completes"),
 )
 TABLES["staff_assignments"] = T(

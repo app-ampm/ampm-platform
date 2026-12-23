@@ -307,4 +307,6 @@ export * from "./hooks/use-client-functions"; // and its functions, without the 
 export * from "./hooks/use-approvals"; // what AMPM asked a family to decide (D-317)
 export * from "./hooks/use-client-approvals"; // and the family's own answers
 export * from "./hooks/use-wedding-approvals"; // a wedding's taken together, and its reminder (D-318)
+export * from "./hooks/use-tasks"; // what the team has to do (TW-70)
+export * from "./hooks/use-task-parts"; // a task's steps, files, talk, and what it waits for (TW-71)
 export * from "./hooks/sign-in";
