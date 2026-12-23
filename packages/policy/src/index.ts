@@ -92,6 +92,8 @@ export {
   reachesLine,
 } from "./budget";
 export type { BudgetAction, BudgetReach } from "./budget";
+export { canMoveContract, contractReach, costEntryReach } from "./contracts";
+export type { ContractAction, CostEntryAction } from "./contracts";
 export { canMoveRequest, canRequest, looksAfterRequest, requestReach } from "./client-requests";
 export type { RequestAction, RequestFacts, RequestPeople, RequestReach } from "./client-requests";
 export { canMoveTask, canTask, taskReach } from "./tasks";

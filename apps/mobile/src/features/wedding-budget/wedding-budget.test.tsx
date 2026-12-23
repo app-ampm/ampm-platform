@@ -73,6 +73,21 @@ describe("the budget of a wedding (TW-36, D-323)", () => {
     },
   );
 
+  it.each([
+    [1440, true],
+    [1024, false],
+  ])(
+    "has a column for what was spent only where there is room: at %i, %s",
+    async (width, isThere) => {
+      mockWindow.width = width;
+      await renderWithApi(page, budgetApi(weddingsMe(["FA"])).fetch);
+      expect((await inside("budget-margin")).getByText("₹1,00,000 spent so far")).toBeOnTheScreen();
+      const table = await inside("budget-table");
+      expect(table.queryByText("Spent") !== null).toBe(isThere);
+      expect(table.getByText("Our cost")).toBeOnTheScreen();
+    },
+  );
+
   it("opens a line, folds a category, and sorts by function", async () => {
     await renderWithApi(page, budgetApi(weddingsMe(["SA"])).fetch);
     await fireEvent.press(await screen.findByRole("link", { name: /^Rooms and the hall, / }));

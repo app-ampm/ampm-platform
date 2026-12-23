@@ -36,6 +36,11 @@ const TEAM_SELECT = {
   hotelProposal: {
     select: { enquiryId: true, versionNumber: true, clientTotalAmount: true, decidedAt: true },
   },
+  contractId: true,
+  contract: {
+    select: { id: true, status: true, vendorName: true, hotel: { select: { name: true } } },
+  },
+  costEntries: { where: { deletedAt: null }, select: { amount: true } },
   internalNotes: true,
   updatedAt: true,
 } as const satisfies Prisma.BudgetLineSelect;
@@ -68,6 +73,7 @@ type LinePatch = Partial<BudgetLineData> & {
   readonly status?: BudgetLineStatus;
   readonly clientVisible?: boolean;
   readonly approvedAmount?: string;
+  readonly contractId?: string | null;
   readonly deletedAt?: Date;
 };
 
@@ -200,6 +206,20 @@ export class BudgetLinesRepository {
     const { count } = await tx.budgetLine.updateMany({
       where: { id, status: "proposed", deletedAt: null },
       data: { ...settled, updatedBy: actorId },
+    });
+    return count === 1;
+  }
+
+  /** Puts a line on a contract, or takes it off. False when the line has moved on from where it was read. */
+  async putOnContract(
+    { id, status: from }: Pick<BudgetLineRow, "id" | "status">,
+    to: { readonly contractId: string | null; readonly status: BudgetLineStatus },
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const { count } = await tx.budgetLine.updateMany({
+      where: { id, status: from, deletedAt: null },
+      data: { ...to, updatedBy: actorId },
     });
     return count === 1;
   }

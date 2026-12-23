@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-import { useBudgetLine, useWedding } from "@ampm/api-client";
+import { useBudgetLine, useBudgetLineCosts, useWedding } from "@ampm/api-client";
 import type { BudgetLineInternalView, WeddingProjectStaffView } from "@ampm/core";
 import {
   Columns,
@@ -21,6 +21,7 @@ import { BUDGET_LINE_NOT_FOUND } from "./budget.format";
 import { LineInternal } from "./line-costs";
 import { LineHeading } from "./line-heading";
 import { LineHistory } from "./line-history";
+import { LineSpent } from "./line-spent";
 import { LineSheets, type LineAsking } from "./line-sheets";
 import { useBudgetPermissions, type LineRights } from "./use-budget-permissions";
 
@@ -42,13 +43,18 @@ function LineParts({ wedding, line, rights, onAsk }: LinePartsProps) {
   const isWide = useLayoutAt("lg");
   const projectId = wedding.id;
   const heading = <LineHeading line={line} rights={rights} onAsk={onAsk} />;
-  const internal = <LineInternal projectId={projectId} line={line} rights={rights} />;
+  const { data: costs } = useBudgetLineCosts(projectId, line.id, { enabled: rights.readsCost });
+  const internal = <LineInternal wedding={wedding} line={line} rights={rights} />;
+  const spent = rights.readsSpent ? (
+    <LineSpent projectId={projectId} lineId={line.id} cost={costs?.cost} rights={rights} />
+  ) : null;
   const history = <LineHistory projectId={projectId} line={line} />;
   if (!isWide) {
     return (
       <Stack gap={4.5}>
         {heading}
         {internal}
+        {spent}
         {history}
       </Stack>
     );
@@ -57,6 +63,7 @@ function LineParts({ wedding, line, rights, onAsk }: LinePartsProps) {
     <Columns ratios={[2, 1]} gap={4.5} align="start">
       <Stack gap={4.5}>
         {heading}
+        {spent}
         {history}
       </Stack>
       {internal}
@@ -114,9 +121,9 @@ export interface BudgetLineScreenProps {
 
 /**
  * TW-37, one line of a wedding's budget (D-323): what is planned and approved, where it stands with the
- * family, what it costs AMPM for those who may know, and what has been agreed and corrected. Its contract, its
- * costs as they come in and its payments join with the rest of Module 3. One that is not this person's, or
- * that does not exist, reads the same.
+ * family, what it costs AMPM, the contract that pays for it and what was spent so far (D-324) for those who may
+ * know, and what has been agreed and corrected. Its payments join with slice 3d. One that is not this person's,
+ * or that does not exist, reads the same.
  *
  *   <BudgetLineScreen projectId={projectId} lineId={lineId} tabBar={<AppTabBar />} />
  */

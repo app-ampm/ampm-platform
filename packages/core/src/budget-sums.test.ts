@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { lineMargin, marginPercent, sumBudget, sumBudgetCosts } from "./budget-sums";
+import { lineMargin, marginPercent, overspend, sumBudget, sumBudgetCosts } from "./budget-sums";
 
 const inr = (minor: number) => ({ minor, currency: "INR" as const });
-const line = (estimate: number | null, approved: number | null, cost: number | null = null) => ({
+const line = (
+  estimate: number | null,
+  approved: number | null,
+  cost: number | null = null,
+  spent = 0,
+) => ({
+  spent: inr(spent),
   estimate: estimate === null ? null : inr(estimate),
   approved: approved === null ? null : inr(approved),
   cost: cost === null ? null : inr(cost),
@@ -38,13 +44,19 @@ describe("a margin", () => {
 
 describe("sumBudgetCosts", () => {
   it("counts approved lines alone, and leaves out, by number, those nobody has costed", () => {
-    const lines = [line(1000, 1000, 800), line(500, 500), line(700, null, 100)];
+    const lines = [line(1000, 1000, 800, 300), line(500, 500), line(700, null, 100)];
     expect(sumBudgetCosts(lines)).toEqual({
       cost: inr(800),
+      spent: inr(300),
       margin: inr(200),
       marginPercent: 20,
       uncosted: 1,
     });
+  });
+
+  it("counts what was spent on every line, whether or not the family has approved it", () => {
+    const lines = [line(1000, 1000, 800, 300), line(700, null, null, 250)];
+    expect(sumBudgetCosts(lines).spent).toEqual(inr(550));
   });
 
   it("says nothing of a margin while nothing is approved", () => {
@@ -53,5 +65,13 @@ describe("sumBudgetCosts", () => {
       marginPercent: null,
       uncosted: 0,
     });
+  });
+});
+
+describe("overspend", () => {
+  it("is what went out past the expected cost, and nothing while there is none to go past", () => {
+    expect(overspend({ cost: inr(800), spent: inr(850) })).toEqual(inr(50));
+    expect(overspend({ cost: inr(800), spent: inr(800) })).toBeNull();
+    expect(overspend({ cost: null, spent: inr(800) })).toBeNull();
   });
 });

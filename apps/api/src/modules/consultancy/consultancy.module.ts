@@ -46,6 +46,8 @@ import { ProposalsClientService } from "./proposals-client.service.js";
 import { ProposalsController } from "./proposals.controller.js";
 import { ProposalsRepository } from "./proposals.repository.js";
 import { ProposalsService } from "./proposals.service.js";
+import { BookingContractsRepository } from "./booking-contracts.repository.js";
+import { BookingContracts } from "./booking-contracts.service.js";
 import { BookingMilestonesClientController } from "./booking-milestones-client.controller.js";
 import { BookingMilestonesClientService } from "./booking-milestones-client.service.js";
 import { BookingMilestonesController } from "./booking-milestones.controller.js";
@@ -141,10 +143,19 @@ import { EnquiryCounts } from "./enquiry-counts.js";
     EnquiryCounts,
     EnquiryLinks,
     AcceptedProposalsRepository,
+    BookingContracts,
+    BookingContractsRepository,
   ],
   // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard
   // counts the enquiries waiting on AMPM (D-233); a new wedding takes the client's enquiries with it (D-304);
-  // a wedding's budget is filled from the proposals its family accepted (D-323).
-  exports: [EnquiryRaise, EnquiryCounts, EnquiryLinks, AcceptedProposalsRepository],
+  // a wedding's budget is filled from the proposals its family accepted (D-323), and its contract with a hotel
+  // makes the enquiry's step done (D-324).
+  exports: [
+    EnquiryRaise,
+    EnquiryCounts,
+    EnquiryLinks,
+    AcceptedProposalsRepository,
+    BookingContracts,
+  ],
 })
 export class ConsultancyModule {}

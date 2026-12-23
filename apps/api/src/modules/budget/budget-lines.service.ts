@@ -26,6 +26,10 @@ const ASKED_ABOUT = ["categoryId", "functionId", "title", "description", "estima
 
 const DECIDING =
   "The family is deciding on this line. Take the question back first, and then change it.";
+const ON_CONTRACT =
+  "This line is on a contract, which says who you buy it from. Take it off the contract first.";
+const UNDER_CONTRACT =
+  "This line is under a signed contract, so its amount is settled. Take it off the contract to change it.";
 const NOT_ITS_COST = "You can’t set what this line costs AMPM";
 const NOT_ITS_SIDE = "You can only work on lines bought from the side you look after";
 
@@ -76,6 +80,7 @@ export class BudgetLinesService {
       if (!isChanged({ before, after })) return row;
       assertSide(reach, after.side === undefined ? row.side : after.side);
       assertNotAsked(row, after);
+      assertNotOnContract(row, after);
       if (after.categoryId !== undefined) await this.writes.assertCategory(held, after.categoryId);
       const changed = await this.lines.update(lineId, after, staffId(principal), held.tx);
       await this.writes.record(held, { action: "update", entityId: lineId, before, after });
@@ -93,7 +98,8 @@ export class BudgetLinesService {
       if (row.approvedAmount !== null) {
         throw errors.conflict("The family approved this line, so it stays in the budget");
       }
-      await this.lines.update(row.id, { deletedAt: new Date() }, staffId(principal), held.tx);
+      const gone = { deletedAt: new Date(), contractId: null };
+      await this.lines.update(row.id, gone, staffId(principal), held.tx);
       const before = asStored(row);
       await this.writes.record(held, { action: "delete", entityId: row.id, before });
     });
@@ -118,4 +124,15 @@ function assertCost(
 function assertNotAsked({ status }: BudgetLineRow, change: Partial<BudgetLineData>): void {
   if (status !== "proposed") return;
   if (ASKED_ABOUT.some((field) => change[field] !== undefined)) throw errors.conflict(DECIDING);
+}
+
+/** A line on a contract is bought from whoever that is with, and once it is signed its amount is settled. */
+function assertNotOnContract(
+  { status, contractId }: BudgetLineRow,
+  change: Partial<BudgetLineData>,
+): void {
+  if (contractId !== null && change.side !== undefined) throw errors.conflict(ON_CONTRACT);
+  if (status === "committed" && change.estimateAmount !== undefined) {
+    throw errors.conflict(UNDER_CONTRACT);
+  }
 }

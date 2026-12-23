@@ -1,14 +1,15 @@
 import { useBudgetLineCosts, useStaffAccess } from "@ampm/api-client";
-import type { BudgetLineInternalView } from "@ampm/core";
+import type { BudgetLineInternalView, WeddingProjectStaffView } from "@ampm/core";
 import { Button, InternalPanel, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { costText, percentText, seenWords, SIDE_NAME } from "./budget.format";
+import { LineContract } from "./line-contract";
 import type { LineRights } from "./use-budget-permissions";
 
 interface LineOf {
-  readonly projectId: string;
+  readonly wedding: WeddingProjectStaffView;
   readonly line: BudgetLineInternalView;
 }
 
@@ -21,22 +22,23 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
   );
 }
 
-/** What it costs AMPM and what that leaves, asked for apart from the line by someone who may know. */
-function Costs({ projectId, line }: LineOf) {
-  const costs = useBudgetLineCosts(projectId, line.id);
+/** What it costs AMPM, what that leaves and who is held to it, asked for apart from the line by someone who may know. */
+function Costs({ wedding, line }: LineOf) {
+  const costs = useBudgetLineCosts(wedding.id, line.id);
   if (costs.isError) {
     return (
       <SectionError title="Our cost" error={costs.error} onRetry={() => void costs.refetch()} />
     );
   }
   if (costs.isPending) return <Skeleton className="h-16 w-full" />;
-  const { cost, margin, marginPercent } = costs.data;
+  const { cost, margin, marginPercent, contract } = costs.data;
   const left =
     margin && marginPercent !== null ? `${percentText(marginPercent)}, ${costText(margin)}` : null;
   return (
     <>
       <Fact label="Our cost" value={cost ? costText(cost) : "Nobody has put one on it yet"} />
       {left ? <Fact label="Margin" value={left} /> : null}
+      {contract ? <LineContract wedding={wedding} contract={contract} /> : null}
     </>
   );
 }
@@ -64,11 +66,11 @@ export interface LineInternalProps extends LineOf {
 }
 
 /** What only the team reads of a line: its cost, who it is bought from, whether the family sees it, and notes. */
-export function LineInternal({ projectId, line, rights }: LineInternalProps) {
+export function LineInternal({ wedding, line, rights }: LineInternalProps) {
   return (
     <InternalPanel testID="budget-line-internal">
       <Stack gap={3.5}>
-        {rights.readsCost ? <Costs projectId={projectId} line={line} /> : null}
+        {rights.readsCost ? <Costs wedding={wedding} line={line} /> : null}
         <Fact label="Bought from" value={line.side ? SIDE_NAME[line.side] : "Not said yet"} />
         <Fact label="Who sees it" value={seenWords(line)} />
         <Fact label="Notes" value={line.internalNotes ?? "Nothing written yet."} />

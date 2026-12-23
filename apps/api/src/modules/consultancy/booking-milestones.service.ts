@@ -20,6 +20,7 @@ import { milestonePaid } from "./booking-milestones.events.js";
 import {
   assertContractAttached,
   assertMilestoneChanged,
+  assertNoContractNamed,
   buildMilestoneEditPatch,
   buildMilestoneWrite,
   editMilestoneAuditImage,
@@ -79,6 +80,7 @@ export class BookingMilestonesService {
     access: Access,
     request: BookingMilestoneCreateRequest,
   ): Promise<BookingMilestoneStaffView> {
+    assertNoContractNamed(request);
     const enquiry = await this.requireEnquiryInScope(request.enquiryId, principal, access);
     const actorId = staffId(principal);
     const created = await this.prisma.$transaction(async (tx) => {
@@ -102,6 +104,7 @@ export class BookingMilestonesService {
     id: string,
     request: BookingMilestoneUpdateRequest,
   ): Promise<BookingMilestoneStaffView> {
+    assertNoContractNamed(request);
     const current = await this.requireInScope(id, principal, access);
     if (isTerminalMilestone(current.status)) {
       throw errors.conflict(`A ${current.status} milestone is read-only`);

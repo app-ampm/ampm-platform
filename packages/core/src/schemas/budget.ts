@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isoDateTime, money, storableText, uuid } from "./common";
+import { contractStatus } from "./contract-status";
 
 /*
  * Contracts for a wedding's budget (module G, phase 2 slice 3a, D-322). One budget, three answers, each a
@@ -100,8 +101,12 @@ export const budgetLineInternalView = z.object(teamLineFields);
 export type BudgetLineInternalView = z.infer<typeof budgetLineInternalView>;
 
 const costFields = {
-  /** What it costs AMPM, as it stands today. */
+  /** What it is expected to cost AMPM. */
   cost: money.nullable(),
+  /** What its cost entries come to so far: nothing while there are none. */
+  spent: money,
+  /** The contract with a hotel or a vendor that pays for it; null while it is on none. */
+  contract: z.object({ id: uuid, supplierName: z.string(), status: contractStatus }).nullable(),
   /** What is left of the approved amount, or of the planned one before that; null while either is missing. */
   margin: money.nullable(),
   marginPercent: z.number().nullable(),
@@ -135,6 +140,8 @@ export type WeddingBudget = z.infer<typeof weddingBudget>;
 
 const costSumFields = {
   cost: money,
+  /** What the cost entries of every line come to, approved or not. */
+  spent: money,
   margin: money,
   marginPercent: z.number().nullable(),
   /** Approved lines with no cost yet, which the three figures leave out. */

@@ -45,6 +45,10 @@ export interface BudgetLineForm extends Pick<BlockedSave<BudgetLineField>, "fiel
   /** None until a save has been blocked. */
   readonly errors: Partial<BudgetLineErrors>;
   readonly rights: Pick<LineRights, "canEditCost" | "canChooseSide">;
+  /** A signed contract pays for it, so its amount is settled. */
+  readonly isBound: boolean;
+  /** A contract pays for it, signed or not, so it is bought from that side. */
+  readonly isOnContract: boolean;
   readonly categories: ReturnType<typeof choicesOf>;
   readonly functions: ReturnType<typeof functionChoices>;
   readonly isPending: boolean;
@@ -106,6 +110,8 @@ export function useBudgetLineForm(target: BudgetLineTarget): BudgetLineForm {
     patch,
     errors: showErrors ? checkBudgetLine(draft) : {},
     rights,
+    isBound: line?.status === "committed",
+    isOnContract: line?.status === "committed" || Boolean(line?.contract),
     ...useChoices(target),
     fieldRef: checks.fieldRef,
     isPending,

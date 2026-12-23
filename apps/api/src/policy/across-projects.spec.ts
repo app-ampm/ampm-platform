@@ -76,6 +76,15 @@ const SIDED = [
   "BudgetController.lineWithCost",
   "BudgetController.update",
   "BudgetFamilyController.correct",
+  // Contracts with hotels and vendors narrow through `contractReach`, and costs through `costEntryReach`.
+  "CostEntriesController.add",
+  "CostEntriesController.list",
+  "SupplierContractsController.attach",
+  "SupplierContractsController.create",
+  "SupplierContractsController.link",
+  "SupplierContractsController.list",
+  "SupplierContractsController.move",
+  "SupplierContractsController.update",
 ];
 
 /** The routes that declare this about themselves, by controller and handler. */

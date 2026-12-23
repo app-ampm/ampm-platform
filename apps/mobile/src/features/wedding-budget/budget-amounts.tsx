@@ -28,22 +28,41 @@ export const SumPrice = ({ amount, none }: { readonly amount: Money; readonly no
   <Price amount={amount.minor > 0 ? amount : null} none={none} isStrong />
 );
 
+interface CostProps {
+  readonly amount: Money | null;
+  /** What the dash that stands for none says to a screen reader. */
+  readonly none?: string | undefined;
+}
+
 /** What something costs AMPM, boxed; a dash while nobody has said. */
-export function Cost({ amount }: { readonly amount: Money | null }) {
+export function Cost({ amount, none = "No cost yet" }: CostProps) {
   return amount ? (
     <InternalFigure>{costText(amount)}</InternalFigure>
   ) : (
-    <Text tone="muted" accessibilityLabel="No cost yet">
+    <Text tone="muted" accessibilityLabel={none}>
       —
     </Text>
   );
 }
 
-/** Both in one box, with the words the table has over its columns; nothing while nobody has said a cost. */
-export function CostAndMargin({ cost, marginPercent }: Pick<LineCosts, "cost" | "marginPercent">) {
-  if (!cost) return null;
+/** What was spent so far, boxed; a dash before the first of it. */
+export const Spent = ({ amount }: { readonly amount: Money }) => (
+  <Cost amount={amount.minor > 0 ? amount : null} none="Nothing spent yet" />
+);
+
+/** All of it in words, as the table has it over its columns: boxes of their own for the cost and what was spent. */
+export function CostAndMargin({
+  cost,
+  spent,
+  marginPercent,
+}: Pick<LineCosts, "cost" | "spent" | "marginPercent">) {
   const left = marginPercent === null ? "" : `, ${percentText(marginPercent)} margin`;
-  return <InternalFigure>{`Our cost ${costText(cost)}${left}`}</InternalFigure>;
+  return (
+    <>
+      {cost ? <InternalFigure>{`Our cost ${costText(cost)}${left}`}</InternalFigure> : null}
+      {spent.minor > 0 ? <InternalFigure>{`${costText(spent)} spent`}</InternalFigure> : null}
+    </>
+  );
 }
 
 /** What AMPM keeps of it, as a part of the price. */

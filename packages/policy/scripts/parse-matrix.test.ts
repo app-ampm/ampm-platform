@@ -100,7 +100,7 @@ describe("parseMatrix", () => {
     expect(() => parseMatrix(othersBlock, "others")).toThrow(/indented/);
   });
 
-  it("§10 lines 573, 574 and 579: stops when a §10 key names a row label the section does not have", () => {
+  it("§10 lines 584, 585 and 590: stops when a §10 key names a row label the section does not have", () => {
     const block = [
       "### 5.7 Budget and finance",
       ROLES,

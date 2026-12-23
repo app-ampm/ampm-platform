@@ -146,8 +146,15 @@ export type { LogEntry, LogFields, LogLevel, LogSink, Logger, LoggerOptions } fr
 
 export { parseEnv } from "./env";
 
-export { lineMargin, marginPercent, sumBudget, sumBudgetCosts } from "./budget-sums";
-export type { BudgetCostSum, BudgetSum, CostedLine, LineMargin, PricedLine } from "./budget-sums";
+export { lineMargin, marginPercent, overspend, sumBudget, sumBudgetCosts } from "./budget-sums";
+export type {
+  BudgetCostSum,
+  BudgetSum,
+  CostedLine,
+  LineMargin,
+  PricedLine,
+  SpentLine,
+} from "./budget-sums";
 export * from "./schemas";
 export * from "./schemas/upload-refusals"; // why an upload's content is refused, and its message (D-187)
 

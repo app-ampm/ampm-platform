@@ -513,6 +513,17 @@ The spec's closure sequence (open items, departure, vendor reconciliation, final
 
 A request's expiry is worked out from `expires_at`, never stored as a status. The moves a hotel's people cause are the System's, since this table names no hotel actor (D-188). Deleting a hotel revokes its live request, whatever its live status, so a deleted hotel never keeps one (D-188 §3).
 
+### Contract
+| From | To | Who |
+|---|---|---|
+| draft | sent | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
+| draft or sent | signed | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with the signed paper attached and the day it was signed |
+| signed | active | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
+| signed or active | completed | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change |
+| any | terminated | SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with a reason |
+
+Signing a contract with a hotel or a vendor commits the budget lines it pays for, each of which the family has approved, and ending it lets them go again. Signing one with a hotel marks the "Contract signed" step of its enquiry done, and ending it takes that step back (D-324). Both are the System's, in the same change.
+
 ---
 
 ## 8. Automation performed by the system principal
@@ -600,3 +611,4 @@ Each has a default in this draft; the audit Q number shows where AMPM's answer i
 10. **Engaged clients and hotel search.** This draft lets an engaged client without a live subscription see only the hotels linked to their project. AMPM may prefer the package to include discovery. (Q3, Q10)
 11. **Client requests written down by AMPM** (D-321). The Project Manager creates one for the family on assigned weddings (§5, `CRUA (a)`), after a call or a meeting; AMPM's rows gave them `RUA (a)`. To confirm. Turning a client's chat message into a request needs no create right of its own: whoever may change that conversation may do it, the request is the client's, and it gives nobody the right to answer it.
 12. **Budget lines** (D-322). A "hotel line" or a "vendor line" (§5.7) is one marked as bought from a hotel or from a vendor; the Hotel team and the Vendor Coordinator work on those, on any wedding and on their own, and neither can mark a line so that it leaves them. An amount the family approved is corrected by Finance alone, with a reason: the Super Admin and the Project Manager are refused, and ask the family about a new one. Only the Super Admin deletes a line, and none that the family is asked about or approved. The Project Manager and Finance both put lines to the family. A line made from a hotel proposal the family accepted starts out approved, and whoever may add a line may make one (D-323). To confirm.
+13. **Contracts and what was spent** (D-324). A contract's kind decides who works on it (§5.7): the Hotel team keeps the hotels' and the Vendor Coordinator the vendors', on every wedding; Finance writes the client's and changes any; a Project Manager changes the client's on their own weddings and only reads the others; Sales reads the client's. Whoever keeps a contract marks it as signed. A cost is reached through its line: the Project Manager, the Hotel team and the Vendor Coordinator write one down on the lines they work on, and only Finance and the Super Admin put one right or take it off. To confirm.

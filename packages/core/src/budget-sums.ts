@@ -13,7 +13,13 @@ export interface PricedLine {
 
 /** What the line costs AMPM: never part of anything a client is sent. */
 export interface CostedLine extends PricedLine {
+  /** What it is expected to cost. */
   readonly cost: Money | null;
+}
+
+/** The same with what has been spent on it so far. */
+export interface SpentLine extends CostedLine {
+  readonly spent: Money;
 }
 
 export interface BudgetSum {
@@ -23,8 +29,10 @@ export interface BudgetSum {
 }
 
 export interface BudgetCostSum {
-  /** What AMPM pays for the lines counted. */
+  /** What AMPM expects to pay for the lines counted. */
   readonly cost: Money;
+  /** What AMPM has spent on every line so far, approved or not: money out is out. */
+  readonly spent: Money;
   /** What is left of their approved amounts; below zero is a loss. */
   readonly margin: Money;
   /** The same as a part of those amounts, to one decimal; null while there are none. */
@@ -81,20 +89,32 @@ export function lineMargin({ estimate, approved, cost }: CostedLine): LineMargin
 
 /**
  * What AMPM pays and keeps over some lines, on what their family approved. A line that is only planned
- * counts nowhere here: nobody has agreed to its price yet.
+ * counts in what was spent and nowhere else: nobody has agreed to its price yet.
  *
  * @example
- * sumBudgetCosts(lines); // { cost, margin, marginPercent: 18.2, uncosted: 0 }
+ * sumBudgetCosts(lines); // { cost, spent, margin, marginPercent: 18.2, uncosted: 0 }
  */
-export function sumBudgetCosts(lines: readonly CostedLine[]): BudgetCostSum {
+export function sumBudgetCosts(lines: readonly SpentLine[]): BudgetCostSum {
   const agreed = lines.filter(({ approved }) => approved !== null);
   const costed = agreed.filter(({ cost }) => cost !== null);
   const price = inr(add(costed.map(({ approved }) => approved)));
   const cost = inr(add(costed.map((line) => line.cost)));
   return {
     cost,
+    spent: inr(add(lines.map(({ spent }) => spent))),
     margin: inr(price.minor - cost.minor),
     marginPercent: marginPercent(price, cost),
     uncosted: agreed.length - costed.length,
   };
+}
+
+/**
+ * How far what was spent on a line has gone past what it was expected to cost; null while it has not, or
+ * while nobody has said what it should cost.
+ *
+ * @example
+ * overspend({ cost: inr(80_000_00), spent: inr(85_000_00) }); // 5,000 rupees
+ */
+export function overspend({ cost, spent }: Pick<SpentLine, "cost" | "spent">): Money | null {
+  return cost !== null && spent.minor > cost.minor ? inr(spent.minor - cost.minor) : null;
 }

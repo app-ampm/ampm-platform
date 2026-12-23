@@ -36,11 +36,33 @@ export async function makeTestWedding(
   return row.id;
 }
 
-/** Removes the budgets of the test weddings whose name starts so: before the approvals and functions they name. */
+/** Removes these contracts and their papers, once no line of a budget is on them. */
+async function removeTestContracts(
+  prisma: PrismaService,
+  where: Prisma.ContractWhereInput,
+): Promise<void> {
+  const rows = await prisma.contract.findMany({ where, select: { id: true } });
+  const ids = { in: rows.map(({ id }) => id) };
+  const document = { ownerType: "contract", ownerId: ids } as const;
+  await prisma.bookingMilestone.updateMany({
+    where: { contractId: ids },
+    data: { contractId: null },
+  });
+  await prisma.contract.deleteMany({ where: { id: ids } });
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+}
+
+/**
+ * Removes the budgets of the test weddings whose name starts so, with what was spent on them and the contracts
+ * that pay for them: before the approvals and functions they name.
+ */
 export async function removeTestBudgets(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
+  await prisma.costEntry.deleteMany({ where: { project } });
   await prisma.budgetLineVersion.deleteMany({ where: { line: { project } } });
   await prisma.budgetLine.deleteMany({ where: { project } });
+  await removeTestContracts(prisma, { project });
 }
 
 /** Removes what the families of the test weddings whose name starts so were asked, with their answers and the budgets that name them. */

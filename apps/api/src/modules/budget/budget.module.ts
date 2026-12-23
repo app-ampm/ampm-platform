@@ -4,6 +4,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ApprovalsModule } from "../approvals/approvals.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
+import { DocumentsModule } from "../documents/documents.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { BudgetApprovalSubject } from "./budget-approval-subject.js";
 import { BudgetApprovals } from "./budget-approvals.service.js";
@@ -23,22 +24,42 @@ import { BudgetWrites } from "./budget-writes.service.js";
 import { BudgetController } from "./budget.controller.js";
 import { ClientBudgetController } from "./client-budget.controller.js";
 import { ClientBudgetService } from "./client-budget.service.js";
+import { ClientContractsController } from "./contracts/client-contracts.controller.js";
+import { ContractFiles } from "./contracts/contract-files.service.js";
+import { ContractLines } from "./contracts/contract-lines.service.js";
+import { ContractMoves } from "./contracts/contract-moves.service.js";
+import { ContractsRepository } from "./contracts/contracts.repository.js";
+import { ContractsService } from "./contracts/contracts.service.js";
+import { SupplierContractsController } from "./contracts/supplier-contracts.controller.js";
+import { CostEntriesController } from "./costs/cost-entries.controller.js";
+import { CostEntriesRepository } from "./costs/cost-entries.repository.js";
+import { CostEntries } from "./costs/cost-entries.service.js";
 
 /**
  * Module G — Budget and finance (phase 2, D-322): a wedding's budget line by line, behind the `weddings`
  * feature switch, with one answer for its family, one for the team and one for those who may know AMPM's
  * costs. It stands on the projects module, which answers whose wedding it is, and on approvals, where it
  * registers its lines as something a family says yes to. The hotels' proposals a family accepted come from the
- * consultancy module (D-323). None of them imports this one. PrismaService and the
- * audit kernel are @Global.
+ * consultancy module (D-323), which also marks an enquiry's "Contract signed" step when a contract with its
+ * hotel is (D-324); the contracts' papers are kept by the documents module. None of them imports this one.
+ * PrismaService and the audit kernel are @Global.
  */
 @Module({
-  imports: [ProjectsModule, ApprovalsModule, ConsultancyModule, NotificationModule],
+  imports: [
+    ProjectsModule,
+    ApprovalsModule,
+    ConsultancyModule,
+    DocumentsModule,
+    NotificationModule,
+  ],
   controllers: [
     BudgetCategoriesController,
     BudgetController,
     BudgetFamilyController,
     ClientBudgetController,
+    ClientContractsController,
+    SupplierContractsController,
+    CostEntriesController,
   ],
   providers: [
     WeddingsFeatureGuard,
@@ -56,6 +77,13 @@ import { ClientBudgetService } from "./client-budget.service.js";
     BudgetApprovals,
     BudgetApprovalSubject,
     ClientBudgetService,
+    ContractsRepository,
+    ContractsService,
+    ContractLines,
+    ContractMoves,
+    ContractFiles,
+    CostEntriesRepository,
+    CostEntries,
   ],
 })
 export class BudgetModule {}

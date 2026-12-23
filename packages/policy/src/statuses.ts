@@ -220,4 +220,11 @@ export const STATUS_MACHINES: Readonly<Record<string, StatusMachine>> = {
       "revoked",
     ],
   },
+  contract: {
+    ...PLAIN,
+    heading: "Contract",
+    // One that ran its course, or was ended, is never taken up again: another is written.
+    terminal: ["completed", "terminated"],
+    statuses: ["draft", "sent", "signed", "active", "completed", "terminated"],
+  },
 };

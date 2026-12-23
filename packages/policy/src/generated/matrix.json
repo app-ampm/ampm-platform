@@ -12921,6 +12921,201 @@
       "system": false,
       "actors": [],
       "condition": "reopening the request, refused while another request for the hotel is live"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "draft"
+      ],
+      "to": [
+        "sent"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "draft",
+        "sent"
+      ],
+      "to": [
+        "signed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with the signed paper attached and the day it was signed",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change, with the signed paper attached and the day it was signed"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "signed"
+      ],
+      "to": [
+        "active"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "signed",
+        "active"
+      ],
+      "to": [
+        "completed"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change"
+    },
+    {
+      "entity": "contract",
+      "from": [
+        "draft",
+        "sent",
+        "signed",
+        "active"
+      ],
+      "to": [
+        "terminated"
+      ],
+      "restore": false,
+      "kind": null,
+      "who": "SA, HT, PM (a), VC, FA, each on the contracts §5.7 lets them change, with a reason",
+      "roles": [
+        {
+          "role": "SA",
+          "assigned": false
+        },
+        {
+          "role": "HT",
+          "assigned": false
+        },
+        {
+          "role": "PM",
+          "assigned": true
+        },
+        {
+          "role": "VC",
+          "assigned": false
+        },
+        {
+          "role": "FA",
+          "assigned": false
+        }
+      ],
+      "client": false,
+      "system": false,
+      "actors": [],
+      "condition": "each on the contracts §5.7 lets them change, with a reason"
     }
   ]
 }

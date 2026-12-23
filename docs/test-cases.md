@@ -609,7 +609,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 1, automated.
 - **Principal.** HT.
 - **Steps.** Attempt the transition to `confirmed` with no milestones; add a confirmed milestone marked done but no contract; add a signed contract.
-- **Expected.** 409, 409, then success; the guard message names the missing item each time.
+- **Expected.** 409, 409, then success; the guard message names the missing item each time. On a wedding's enquiry, signing the wedding's contract with that hotel is what adds the signed contract, and ending it takes it away again (D-324).
 - **References.** Permission-matrix §7 hotel enquiry; SPEC §7 "enquiry is not a confirmed booking".
 
 #### AC-05.7 Chargeable services wait for an active agreement

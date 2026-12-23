@@ -5,6 +5,7 @@ import { SegmentedControl } from "@ampm/ui";
 
 import { useApprovalPermissions } from "@/features/wedding-approvals/use-approval-permissions";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
+import { useContractPermissions } from "@/features/wedding-contracts/use-contract-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 
@@ -13,6 +14,7 @@ import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
 import {
   weddingApprovalsHref,
   weddingBudgetHref,
+  weddingContractsHref,
   weddingFunctionsHref,
   weddingHotelsHref,
   weddingHref,
@@ -22,13 +24,32 @@ import {
 
 /** The parts of a wedding, each a page of its own. */
 export type WeddingSection =
-  "overview" | "functions" | "budget" | "requests" | "approvals" | "people" | "hotels";
+  | "overview"
+  | "functions"
+  | "budget"
+  | "contracts"
+  | "requests"
+  | "approvals"
+  | "people"
+  | "hotels";
 
 interface Tab {
   readonly value: WeddingSection;
   readonly label: string;
-  readonly href: Href;
+  readonly hrefOf: (projectId: string) => Href;
 }
+
+/** Every part, in the order of their tabs. */
+const TABS: readonly Tab[] = [
+  { value: "overview", label: "Overview", hrefOf: weddingHref },
+  { value: "functions", label: "Functions", hrefOf: weddingFunctionsHref },
+  { value: "budget", label: "Budget", hrefOf: weddingBudgetHref },
+  { value: "contracts", label: "Contracts", hrefOf: weddingContractsHref },
+  { value: "requests", label: "Requests", hrefOf: weddingRequestsHref },
+  { value: "approvals", label: "Approvals", hrefOf: weddingApprovalsHref },
+  { value: "people", label: "People", hrefOf: weddingPeopleHref },
+  { value: "hotels", label: "Hotels", hrefOf: weddingHotelsHref },
+];
 
 export interface WeddingTabsProps {
   readonly wedding: WeddingProjectStaffView;
@@ -36,40 +57,19 @@ export interface WeddingTabsProps {
   readonly section: WeddingSection;
 }
 
-/** The parts of the wedding this person may open, in the order of their tabs. */
+/** The parts of the wedding this person may open. */
 function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
-  const { id } = wedding;
-  const functions = useFunctionPermissions(wedding);
-  const budget = useBudgetPermissions(wedding);
-  const requests = useWeddingRequestPermissions(wedding);
-  const approvals = useApprovalPermissions(wedding);
-  const people = useWeddingPeoplePermissions(wedding);
-  const places = useWeddingPlacesPermissions(wedding);
-  const all: readonly (Tab & { readonly canOpen: boolean })[] = [
-    { value: "overview", label: "Overview", href: weddingHref(id), canOpen: true },
-    {
-      value: "functions",
-      label: "Functions",
-      href: weddingFunctionsHref(id),
-      canOpen: functions.canOpen,
-    },
-    { value: "budget", label: "Budget", href: weddingBudgetHref(id), canOpen: budget.canOpen },
-    {
-      value: "requests",
-      label: "Requests",
-      href: weddingRequestsHref(id),
-      canOpen: requests.canOpen,
-    },
-    {
-      value: "approvals",
-      label: "Approvals",
-      href: weddingApprovalsHref(id),
-      canOpen: approvals.canOpen,
-    },
-    { value: "people", label: "People", href: weddingPeopleHref(id), canOpen: people.canOpen },
-    { value: "hotels", label: "Hotels", href: weddingHotelsHref(id), canOpen: places.canOpen },
-  ];
-  return all.filter(({ canOpen }) => canOpen);
+  const canOpen: Readonly<Record<WeddingSection, boolean>> = {
+    overview: true,
+    functions: useFunctionPermissions(wedding).canOpen,
+    budget: useBudgetPermissions(wedding).canOpen,
+    contracts: useContractPermissions(wedding).canOpen,
+    requests: useWeddingRequestPermissions(wedding).canOpen,
+    approvals: useApprovalPermissions(wedding).canOpen,
+    people: useWeddingPeoplePermissions(wedding).canOpen,
+    hotels: useWeddingPlacesPermissions(wedding).canOpen,
+  };
+  return TABS.filter(({ value }) => canOpen[value]);
 }
 
 /**
@@ -84,7 +84,7 @@ export function WeddingTabs({ wedding, section }: WeddingTabsProps) {
   if (tabs.length === 1) return null;
   const open = (value: string): void => {
     const tab = tabs.find((each) => each.value === value);
-    if (tab && tab.value !== section) router.replace(tab.href);
+    if (tab && tab.value !== section) router.replace(tab.hrefOf(wedding.id));
   };
   return (
     <SegmentedControl

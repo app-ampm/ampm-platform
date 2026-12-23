@@ -106,9 +106,13 @@ const COSTS: Readonly<Record<string, Money>> = {
   [HALL.id]: rupees(820_000),
 };
 
+/** What was spent on each so far; nothing on a line that is not here. */
+const SPENT: Readonly<Record<string, Money>> = { [HALL.id]: rupees(100_000) };
+
 export const withCost = (line: BudgetLineInternalView): BudgetLineFinanceView => {
   const cost = COSTS[line.id] ?? null;
-  return { ...line, cost, ...lineMargin({ ...line, cost }) };
+  const spent = SPENT[line.id] ?? rupees(0);
+  return { ...line, cost, spent, contract: null, ...lineMargin({ ...line, cost }) };
 };
 
 const onlyOnce = <T extends { readonly id: string }>(items: readonly T[]): T[] => [

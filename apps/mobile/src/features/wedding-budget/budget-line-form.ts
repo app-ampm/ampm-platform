@@ -34,8 +34,9 @@ export interface BudgetLineDraft {
   readonly notes: string;
 }
 
-/** A line with what it costs AMPM, for someone who may know. */
-export type EditedLine = BudgetLineInternalView & Partial<Pick<BudgetLineFinanceView, "cost">>;
+/** A line with what it costs AMPM and the contract it is on, for someone who may know. */
+export type EditedLine = BudgetLineInternalView &
+  Partial<Pick<BudgetLineFinanceView, "cost" | "contract">>;
 
 /** The fields that can be wrong, in the order the sheet shows them, with their labels. */
 export const BUDGET_LINE_LABELS = {

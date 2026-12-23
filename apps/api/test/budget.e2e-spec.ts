@@ -111,6 +111,7 @@ describe("A wedding's budget (e2e)", () => {
       // Nothing is approved yet, so nothing is earned yet either.
       expect(costs?.total, subject).toEqual({
         cost: inr(0),
+        spent: inr(0),
         margin: inr(0),
         marginPercent: null,
         uncosted: 0,

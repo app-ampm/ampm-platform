@@ -3,6 +3,7 @@ import {
   budgetReach,
   can,
   canCorrectApprovedAmount,
+  costEntryReach,
   costReach,
   reachesLine,
   type BudgetReach,
@@ -29,6 +30,12 @@ export interface LineRights {
   readonly canTakeBack: boolean;
   readonly canCorrect: boolean;
   readonly canRemove: boolean;
+  /** Read what was spent on it, cost by cost. */
+  readonly readsSpent: boolean;
+  /** Write down one more cost. */
+  readonly canAddSpent: boolean;
+  /** Put right or take off one that is written down. */
+  readonly canCorrectSpent: boolean;
 }
 
 export interface BudgetPermissions {
@@ -53,10 +60,13 @@ function useReaches(wedding: WeddingProjectStaffView) {
     principal ? budgetReach(principal, action, projectId) : NOTHING;
   const costs = (action: "read" | "update"): BudgetReach =>
     principal ? costReach(principal, action, projectId) : NOTHING;
+  const spent = (action: "create" | "read" | "update"): BudgetReach =>
+    principal ? costEntryReach(principal, action, projectId) : NOTHING;
   const about = { projectId, subjects: ["budget_line"] } as const;
   return {
     lines,
     costs,
+    spent,
     asks: principal !== null && can(principal, "creative.approvals.create", about),
     corrects: principal !== null && canCorrectApprovedAmount(principal),
   };
@@ -71,7 +81,7 @@ function useReaches(wedding: WeddingProjectStaffView) {
  *   const { canEdit, canAsk } = rightsOn(line);
  */
 export function useBudgetPermissions(wedding: WeddingProjectStaffView): BudgetPermissions {
-  const { lines, costs, asks, corrects } = useReaches(wedding);
+  const { lines, costs, spent, asks, corrects } = useReaches(wedding);
   const { status } = wedding;
   const isOpen = status !== "closed";
   const rightsOn = (line: Line): LineRights => {
@@ -91,6 +101,9 @@ export function useBudgetPermissions(wedding: WeddingProjectStaffView): BudgetPe
       canTakeBack: asks && isOpen && isWaiting,
       canCorrect: canEdit && corrects && !isWaiting && line.approved !== null,
       canRemove: isOpen && reachesLine(lines("delete"), side) && !isTheirs,
+      readsSpent: reachesLine(spent("read"), side),
+      canAddSpent: isOpen && reachesLine(spent("create"), side),
+      canCorrectSpent: isOpen && reachesLine(spent("update"), side),
     };
   };
   return {

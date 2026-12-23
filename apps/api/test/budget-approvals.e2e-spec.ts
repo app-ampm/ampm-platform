@@ -67,6 +67,7 @@ describe("What a family approves of its budget (e2e)", () => {
     const { costs } = await budget.costs(PM, id);
     expect(costs?.total).toEqual({
       cost: inr(80_000),
+      spent: inr(0),
       margin: inr(20_000),
       marginPercent: 20,
       uncosted: 0,

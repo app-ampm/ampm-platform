@@ -38,9 +38,9 @@ function SumLine({ total: { sum, costs } }: { readonly total: RowsSum }) {
         <Text tone="muted">Approved</Text>
         <SumPrice amount={sum.approved} none="Not yet" />
       </Row>
-      {costs && sum.approved.minor > 0 ? (
-        <Row justify="end">
-          <CostAndMargin {...costs} />
+      {costs ? (
+        <Row gap={2} justify="end" wrap>
+          <CostAndMargin {...costs} cost={sum.approved.minor > 0 ? costs.cost : null} />
         </Row>
       ) : null}
     </View>

@@ -70,7 +70,8 @@ export function WhatFields({ form, isLocked }: FieldsProps) {
 }
 
 /** What it is planned to cost the family, and what they read about it. */
-export function AmountFields({ form: { draft, patch, errors, fieldRef }, isLocked }: FieldsProps) {
+export function AmountFields({ form, isLocked }: FieldsProps) {
+  const { draft, patch, errors, fieldRef, isBound } = form;
   return (
     <>
       <Input
@@ -80,9 +81,13 @@ export function AmountFields({ form: { draft, patch, errors, fieldRef }, isLocke
         value={draft.planned}
         onChangeText={(planned) => patch({ planned })}
         keyboardType="decimal-pad"
-        helpText="In rupees: what it will cost the family. It can wait"
+        helpText={
+          isBound
+            ? "Settled: a signed contract pays for it"
+            : "In rupees: what it will cost the family. It can wait"
+        }
         errorText={errors.planned}
-        disabled={isLocked}
+        disabled={isLocked || isBound}
         ref={fieldRef("planned")}
         testID="budget-planned-amount"
       />
@@ -100,21 +105,33 @@ export function AmountFields({ form: { draft, patch, errors, fieldRef }, isLocke
   );
 }
 
+/** Who it is bought from, which stands while it is on a contract with them. */
+function SideField({ form }: Pick<FieldsProps, "form">) {
+  const { draft, patch, rights, isOnContract } = form;
+  if (!rights.canChooseSide) return null;
+  return (
+    <Select
+      label="Bought from"
+      value={draft.side}
+      options={SIDE_OPTIONS}
+      onChange={(side) => patch({ side })}
+      helpText={
+        isOnContract
+          ? "It’s on a contract with them. Take it off that one first to change this"
+          : "Whose team works on it: hotels or vendors"
+      }
+      disabled={isOnContract}
+      testID="budget-side"
+    />
+  );
+}
+
 /** What only the team reads: who it is bought from, what it costs, and notes. */
 export function InternalFields({ form }: Pick<FieldsProps, "form">) {
   const { draft, patch, errors, rights, fieldRef } = form;
   return (
     <InternalPanel>
-      {rights.canChooseSide ? (
-        <Select
-          label="Bought from"
-          value={draft.side}
-          options={SIDE_OPTIONS}
-          onChange={(side) => patch({ side })}
-          helpText="Whose team works on it: hotels or vendors"
-          testID="budget-side"
-        />
-      ) : null}
+      <SideField form={form} />
       {rights.canEditCost ? (
         <Input
           label={LABELS.cost}

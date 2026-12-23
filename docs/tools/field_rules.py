@@ -839,7 +839,10 @@ TABLES["booking_milestones"] = T(
     client_reminded_at=F(editor=SYS, visibility="INTERNAL", required="System", automation="Set when the reminder is sent; cleared when the due date moves (D-265)"),
     amount=F(visibility="CLIENT when the client pays the hotel directly; confirm (Q4)"),
     status=F(automation="done on the confirmed milestone enables enquiry status confirmed"),
-    contract_id=F(required="Before the confirmed milestone is done"),
+    contract_id=F(editor=SYS, visibility="INTERNAL", required="Before the confirmed milestone is done, on a wedding's enquiry",
+                  validation="references contracts; written only as the wedding's contract with that hotel is signed or ended",
+                  automation="Marks the contract_signed step done; ending the contract takes it back (D-324)"),
+    document_id=F(validation="references documents; the signed copy of an enquiry on no wedding (D-132)"),
 )
 
 # ---------------------------------------------------------------- Module E — wedding project
@@ -926,10 +929,11 @@ TABLES["budget_lines"] = T(
                       automation="Locked by approval; a new amount goes to the family again, and this one stands until they agree"),
     actual_amount=F(editor="FA; SA", automation="Client variance = actual minus approved (SPEC §9)"),
     internal_cost_estimate=F(editor="PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA", validation="0 or more", automation="Internal variance and margin"),
-    internal_cost_actual=F(editor="FA; SYS from cost entries", automation="Internal variance and margin"),
     side=F(visibility="INTERNAL", validation="hotel or vendor", automation="Decides whether HT or VC works on the line; neither can move it out of their own reach"),
     status=F(editor=SYS, automation="proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments"),
     approval_id=F(editor=SYS),
+    contract_id=F(editor="Whoever may change the contract", visibility="RESTRICTED-FINANCE", validation="a contract of the same wedding, with the line's own side; one at a time",
+                  automation="Signing the contract commits the line; ending it frees it (D-324)"),
     hotel_proposal_id=F(editor=SYS, visibility="INTERNAL", validation="an accepted proposal on the same wedding; one line for each", automation="Makes the line, shared and approved at the proposal's price; opens its enquiry"),
     client_visible=F(editor="PM (a); FA; SA", automation="Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary"),
 )
@@ -940,19 +944,25 @@ TABLES["budget_line_versions"] = T(
     amount=F(validation="0 or more; the line's planned amount as it then stood", automation="Becomes budget_lines.approved_amount with the family's yes"),
 )
 TABLES["cost_entries"] = T(
-    "Execution / closure", "FA; SA; PM (a); VC (a); HT", table_class="RESTRICTED-FINANCE",
-    required=["project_id", "budget_line_id", "description", "amount", "currency", "incurred_at"], assumptions="A-4 (Q4)",
-    amount=F(automation="Summed into budget_lines.internal_cost_actual and final accounts"),
-    incurred_at=F(editor="FA; PM (a); VC (a)", required="At creation"),
+    "Planning onwards", "FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none", table_class="RESTRICTED-FINANCE",
+    required=["project_id", "budget_line_id", "description", "amount", "incurred_at"], assumptions="A-4 (Q4)",
+    amount=F(validation="numeric(14,2), above zero", automation="Added up as what was spent on the line, and into the final accounts"),
+    incurred_at=F(required="At creation", validation="date; not ahead of today in India"),
 )
 TABLES["contracts"] = T(
-    "Approvals", "FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a)",
+    "Approvals", "SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts",
     "CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts",
-    required=["party_type", "party_id", "title", "amount", "currency", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
-    party_id=F(validation="references client_accounts, vendors or hotels per party_type"),
-    document_id=F(required="Before status signed"),
-    signed_at=F(editor="FA; VC; HT", required="Before status signed"),
-    status=F(automation="signed moves linked budget lines to committed and vendor assignments to contracted; audited"),
+    required=["project_id", "party_type", "title", "amount", "status"], assumptions="A-4 (Q4), P-3 (Q4)",
+    party_type=F(editor="Set as it is written, never changed"),
+    hotel_id=F(required="For a hotel contract", validation="one of the wedding's hotels; null for any other contract"),
+    vendor_name=F(required="For a vendor contract", validation="string, up to 255 characters; null for any other contract"),
+    hotel_enquiry_id=F(editor=SYS, visibility="INTERNAL", validation="the wedding's open enquiry with that hotel", automation="Its contract_signed step is done once this is signed (D-324)"),
+    amount=F(validation="numeric(14,2), 0 or more; settled once signed"),
+    end_date=F(validation="date; not before start_date"),
+    document_id=F(required="Before status signed", automation="Each new paper is the next version of the document"),
+    signed_at=F(required="Before status signed", validation="date; not ahead of today in India"),
+    end_reason=F(visibility="RESTRICTED-FINANCE", required="Before status terminated"),
+    status=F(automation="signed moves the budget lines it pays for to committed, each approved first, and vendor assignments to contracted; terminated frees them; audited"),
     client_visible=F(validation="true only when party_type is client", automation="Sharing audited"),
 )
 TABLES["invoices"] = T(

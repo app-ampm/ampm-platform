@@ -38,7 +38,7 @@ function AmountCard({ label, amount, note, share, testID }: AmountCardProps) {
 /** What AMPM keeps of what is approved, and which lines that leaves out. */
 export function MarginPanel({ costs }: { readonly costs: NonNullable<RowsSum["costs"]> }) {
   const left = uncostedWords(costs);
-  const { marginPercent, margin } = costs;
+  const { marginPercent, margin, spent } = costs;
   return (
     <InternalPanel className={`${CARD} rounded-xl md:rounded-3xl`} testID="budget-margin">
       <Text variant="title">
@@ -47,6 +47,7 @@ export function MarginPanel({ costs }: { readonly costs: NonNullable<RowsSum["co
       {marginPercent === null ? null : (
         <Text tone="muted">{`${costText(margin)} on what’s approved`}</Text>
       )}
+      {spent.minor > 0 ? <Text tone="muted">{`${costText(spent)} spent so far`}</Text> : null}
       {left ? <Text tone="muted">{left}</Text> : null}
     </InternalPanel>
   );

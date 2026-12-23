@@ -19,8 +19,13 @@ export type BudgetBy = "category" | "function";
 /** Which lines to look at. */
 export type BudgetView = "all" | "to_ask" | "waiting" | "approved";
 
-/** What one line costs AMPM and leaves, as someone who may know it reads it. */
-export type LineCosts = Pick<BudgetLineFinanceView, "cost" | "margin" | "marginPercent">;
+/** What one line costs AMPM, what was spent on it and what it leaves, as someone who may know it reads it. */
+export type LineCosts = Pick<
+  BudgetLineFinanceView,
+  "cost" | "spent" | "contract" | "margin" | "marginPercent"
+>;
+
+const NOTHING_SPENT = { minor: 0, currency: "INR" } as const;
 
 export interface BudgetRow {
   readonly line: BudgetLineInternalView;
@@ -66,7 +71,11 @@ export const rowsInView = (rows: readonly BudgetRow[], view: BudgetView): readon
  * sumRows(rows, true).costs?.marginPercent; // 18.2
  */
 export function sumRows(rows: readonly BudgetRow[], readsAllCosts: boolean): RowsSum {
-  const costed = rows.map(({ line, costs }) => ({ ...line, cost: costs?.cost ?? null }));
+  const costed = rows.map(({ line, costs }) => ({
+    ...line,
+    cost: costs?.cost ?? null,
+    spent: costs?.spent ?? NOTHING_SPENT,
+  }));
   return { sum: sumBudget(costed), costs: readsAllCosts ? sumBudgetCosts(costed) : null };
 }
 

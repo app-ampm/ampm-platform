@@ -6,7 +6,7 @@ import { DataTable, Icon, Row, StatusChip, Text, type DataTableColumn } from "@a
 import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { Cost, Margin, Price, SumPrice } from "./budget-amounts";
+import { Cost, Margin, Price, Spent, SumPrice } from "./budget-amounts";
 import type { BudgetBy, BudgetGroup, BudgetRow, RowsSum } from "./budget-groups";
 import { lineChip, lineDetail, linesCount, lineSummary, priceText } from "./budget.format";
 
@@ -20,6 +20,11 @@ export interface BudgetListProps {
   readonly readsCosts: boolean;
   readonly isFolded: (key: string) => boolean;
   readonly onFold: (key: string) => void;
+}
+
+export interface BudgetTableProps extends BudgetListProps {
+  /** Whether there is room beside the cost and the margin for what was spent, which each line's page has too. */
+  readonly showsSpent: boolean;
 }
 
 type TableRow =
@@ -111,13 +116,20 @@ const amountColumn = (
   },
 });
 
-function costColumns(): DataTableColumn<TableRow>[] {
+const SPENT_COLUMN = amountColumn(
+  { key: "spent", header: "Spent", width: 128, internal: true },
+  ({ costs }) => (costs ? <Spent amount={costs.spent} /> : null),
+  ({ costs }) => (costs ? <Spent amount={costs.spent} /> : null),
+);
+
+function costColumns(showsSpent: boolean): DataTableColumn<TableRow>[] {
   return [
     amountColumn(
       { key: "cost", header: "Our cost", width: 136, internal: true },
       ({ costs }) => (costs ? <Cost amount={costs.cost} /> : null),
       ({ costs, sum }) => (costs && sum.approved.minor > 0 ? <Cost amount={costs.cost} /> : null),
     ),
+    ...(showsSpent ? [SPENT_COLUMN] : []),
     amountColumn(
       { key: "margin", header: "Margin", width: 108, internal: true },
       ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
@@ -126,7 +138,11 @@ function costColumns(): DataTableColumn<TableRow>[] {
   ];
 }
 
-function budgetColumns({ by, readsCosts }: BudgetListProps): DataTableColumn<TableRow>[] {
+function budgetColumns({
+  by,
+  readsCosts,
+  showsSpent,
+}: BudgetTableProps): DataTableColumn<TableRow>[] {
   return [
     {
       key: "what",
@@ -145,7 +161,7 @@ function budgetColumns({ by, readsCosts }: BudgetListProps): DataTableColumn<Tab
       ({ line }) => <Price amount={line.approved} none="Not yet" />,
       ({ sum }) => <SumPrice amount={sum.approved} none="Not yet" />,
     ),
-    ...(readsCosts ? costColumns() : []),
+    ...(readsCosts ? costColumns(showsSpent) : []),
   ];
 }
 
@@ -153,7 +169,7 @@ function budgetColumns({ by, readsCosts }: BudgetListProps): DataTableColumn<Tab
  * The budget as one table from 768 up (Admin-Budget): its lines under a heading for each category or
  * function, which folds them, and what AMPM pays beside what the family reads. A line opens its page.
  */
-export function BudgetTable(props: BudgetListProps) {
+export function BudgetTable(props: BudgetTableProps) {
   const { projectId, by, onFold } = props;
   const link = usePageLink();
   const labelOf = (row: TableRow): string => {

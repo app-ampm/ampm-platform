@@ -674,6 +674,8 @@ model WeddingProject {
   tasks             Task[]
   clientRequests    ClientRequest[]
   budgetLines       BudgetLine[]
+  contracts         Contract[]
+  costEntries       CostEntry[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -1839,6 +1841,7 @@ model Hotel {
   destination       Destination              @relation(fields: [destinationId], references: [id])
   savedBy           SavedHotel[]
   weddings          ProjectHotel[]
+  contracts         Contract[]
   weddingProjects   WeddingProject[]
   contacts          HotelContact[]
   rooms             HotelRoomCategory[]
@@ -2954,6 +2957,7 @@ model HotelEnquiry {
   siteVisits    SiteVisit[]
   proposals     HotelProposal[]
   milestones    BookingMilestone[]
+  contracts     Contract[]
   conversations Conversation[]
 
   // A partial unique index on (account_id, hotel_id) WHERE status <> 'closed' AND deleted_at IS NULL
@@ -3108,11 +3112,12 @@ model HotelProposalLine {
 }
 
 /// A booking milestone for an enquiry (data-model §6, feature 10.5, AC-05.6). The pipeline's closing
-/// steps: a done `confirmed` milestone plus a signed contract (interim: a done `contract_signed` milestone
-/// carrying an uploaded `document_id`) are what let the enquiry reach `confirmed`. One `amount` column
+/// steps: a done `confirmed` milestone plus a signed contract (a done `contract_signed` milestone, with the
+/// signed paper as its `document_id` or a wedding's contract as its `contract_id`) are what let the enquiry reach
+/// `confirmed`. One `amount` column
 /// (A-4) the client sees only where the W-14 config flag is on — no client/internal split. Payments are
 /// recorded, not collected (offline bank transfer, v1). `project_id` is back-filled by Module E (GP-27);
-/// `contract_id` (Module G) and `document_id` (Module N) are plain columns until those modules land.
+/// `document_id` (Module N) is a plain column.
 /// Standard columns per data.md §1.
 model BookingMilestone {
   id               String                 @id @default(uuid(7)) @db.Uuid
@@ -3126,7 +3131,8 @@ model BookingMilestone {
   clientRemindedAt DateTime?              @map("client_reminded_at") @db.Timestamptz(6)
   amount           Decimal?               @db.Decimal(14, 2)
   currency         String?                @db.VarChar(3)
-  /// Gains its FK when contracts (module G) land; a plain column meanwhile (brief §2.3).
+  /// The wedding's contract with the hotel that made this step done (D-324): written when that is signed, and
+  /// by nothing else.
   contractId       String?                @map("contract_id") @db.Uuid
   /// Gains its FK when the documents service (module N) lands; a plain column meanwhile.
   documentId       String?                @map("document_id") @db.Uuid
@@ -3137,8 +3143,9 @@ model BookingMilestone {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  enquiry HotelEnquiry    @relation(fields: [enquiryId], references: [id])
-  project WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  enquiry  HotelEnquiry    @relation(fields: [enquiryId], references: [id])
+  project  WeddingProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  contract Contract?       @relation(fields: [contractId], references: [id], onDelete: Restrict)
 
   @@index([enquiryId, status])
   @@index([status, dueAt])
@@ -3321,6 +3328,7 @@ model Document {
 
   accessLinks     DocumentAccessLink[]
   approvalAnswers ApprovalDecision[]
+  contracts       Contract[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -3866,6 +3874,8 @@ model BudgetLine {
   approvalId           String?          @unique @map("approval_id") @db.Uuid
   /// The hotel's proposal the line was made from (D-323): the family accepted its price before the line was here.
   hotelProposalId      String?          @unique @map("hotel_proposal_id") @db.Uuid
+  /// The contract with a hotel or a vendor that pays for it (D-324); signing that commits the line.
+  contractId           String?          @map("contract_id") @db.Uuid
   internalNotes        String?          @map("internal_notes") @db.Text
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -3881,11 +3891,16 @@ model BudgetLine {
   approval        Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
   hotelProposal   HotelProposal?      @relation(fields: [hotelProposalId], references: [id], onDelete: Restrict)
   versions        BudgetLineVersion[]
+  /// The pair, so that a line's contract is one of its own wedding's.
+  contract        Contract?           @relation(fields: [contractId, projectId], references: [id, projectId], onDelete: Restrict)
+  costEntries     CostEntry[]
 
-  // CHECKs in raw SQL (20270116000000, 20270117000000): no amount below zero; a line the family is asked about
-  // has its amount; an approved amount comes with its approval or the proposal they accepted; and what the
-  // family was asked or approved, it sees.
+  // CHECKs in raw SQL (20270116000000, 20270117000000, 20270118000000): no amount below zero; a line the family
+  // is asked about has its amount; an approved amount comes with its approval or the proposal they accepted; what
+  // the family was asked or approved, it sees; and a committed line is on a contract.
+  @@unique([id, projectId])
   @@index([projectId, categoryId])
+  @@index([contractId, projectId])
   @@index([functionId, projectId])
   @@index([categoryId])
   @@index([deletedAt])
@@ -3916,4 +3931,96 @@ model BudgetLineVersion {
   @@unique([budgetLineId, versionNumber])
   @@index([deletedAt])
   @@map("budget_line_versions")
+}
+
+/// Who the other side of a contract is (data-model §9).
+enum ContractParty {
+  client
+  vendor
+  hotel
+
+  @@map("contract_party")
+}
+
+/// Where a contract stands; who may move it is permission-matrix §7 (D-324).
+enum ContractStatus {
+  draft
+  sent
+  signed
+  active
+  completed
+  terminated
+
+  @@map("contract_status")
+}
+
+/// A wedding's contract (data-model §9, D-324): the one with its client, or one with a hotel or a vendor AMPM
+/// buys from. `amount` is what the client pays on the first, and RESTRICTED-FINANCE on the others: each kind has
+/// a response of its own, and neither reaches a client. The client is the wedding's own account, so it is not
+/// repeated here; a vendor is a name until module H keeps them.
+model Contract {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  projectId      String         @map("project_id") @db.Uuid
+  partyType      ContractParty  @map("party_type")
+  hotelId        String?        @map("hotel_id") @db.Uuid
+  vendorName     String?        @map("vendor_name") @db.VarChar(255)
+  /// The client's enquiry with that hotel, whose `contract_signed` step this one completes.
+  hotelEnquiryId String?        @map("hotel_enquiry_id") @db.Uuid
+  title          String         @db.VarChar(255)
+  amount         Decimal        @db.Decimal(14, 2)
+  startDate      DateTime?      @map("start_date") @db.Date
+  endDate        DateTime?      @map("end_date") @db.Date
+  status         ContractStatus @default(draft)
+  signedAt       DateTime?      @map("signed_at") @db.Date
+  documentId     String?        @map("document_id") @db.Uuid
+  endReason      String?        @map("end_reason") @db.Text
+  internalNotes  String?        @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project      WeddingProject     @relation(fields: [projectId], references: [id])
+  hotel        Hotel?             @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  hotelEnquiry HotelEnquiry?      @relation(fields: [hotelEnquiryId], references: [id], onDelete: Restrict)
+  document     Document?          @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  lines        BudgetLine[]
+  milestones   BookingMilestone[]
+
+  // CHECKs in raw SQL (20270118000000): the other side is named the one way its kind is; it does not end before
+  // it starts; a signed one has its paper and its day; and an ended one says why.
+  @@unique([id, projectId])
+  @@index([projectId, partyType])
+  @@index([hotelId])
+  @@index([hotelEnquiryId])
+  @@index([documentId])
+  @@index([deletedAt])
+  @@map("contracts")
+}
+
+/// What AMPM spent on a line of the budget, one cost at a time (data-model §9, D-324). RESTRICTED-FINANCE. What a
+/// line has cost so far is their sum, worked out when it is read and never kept beside them.
+model CostEntry {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  projectId    String   @map("project_id") @db.Uuid
+  budgetLineId String   @map("budget_line_id") @db.Uuid
+  description  String   @db.Text
+  amount       Decimal  @db.Decimal(14, 2)
+  incurredAt   DateTime @map("incurred_at") @db.Date
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project WeddingProject @relation(fields: [projectId], references: [id])
+  line    BudgetLine     @relation(fields: [budgetLineId, projectId], references: [id, projectId])
+
+  @@index([projectId])
+  @@index([budgetLineId, projectId])
+  @@index([deletedAt])
+  @@map("cost_entries")
 }

@@ -115,6 +115,7 @@ const NONE: Readonly<Record<Exclude<BudgetView, "all">, { title: string; descrip
 /** The lines a chip asks for, under their headings. */
 function Lines({ wedding, budget, rows, readsAllCosts }: WeddingOf & LoadedBudget) {
   const isTable = useLayoutAt("md");
+  const showsSpent = useLayoutAt("xl");
   const { readsCosts } = useBudgetPermissions(wedding);
   const [view, setView] = useState<BudgetView>("all");
   const [by, setBy] = useState<BudgetBy>("category");
@@ -130,10 +131,11 @@ function Lines({ wedding, budget, rows, readsAllCosts }: WeddingOf & LoadedBudge
   };
   const table = isTable ? (
     <TableCard testID="budget-card">
-      <BudgetTable {...list} />
+      <BudgetTable {...list} showsSpent={showsSpent} />
       {readsAllCosts ? (
         <Text tone="muted" className="px-3.5 pt-3 text-md">
-          What’s in bold adds up our cost and margin for approved lines only.
+          What’s in bold adds up our cost and margin for approved lines only
+          {showsSpent ? ", and what’s spent on every line." : "."}
         </Text>
       ) : null}
     </TableCard>

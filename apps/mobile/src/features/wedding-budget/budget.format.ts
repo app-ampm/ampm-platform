@@ -44,6 +44,9 @@ const CHIP: Readonly<Record<BudgetLineInternalView["status"], LineChip>> = {
   closed: { label: "Closed", tone: "neutral" },
 };
 
+/** The chip of a line known by its status alone. */
+export const lineStatusChip = (status: BudgetLineInternalView["status"]): LineChip => CHIP[status];
+
 /**
  * Where a line stands, on its chip. One they were asked about and did not agree to is the team's again.
  *

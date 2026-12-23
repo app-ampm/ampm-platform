@@ -14,7 +14,10 @@ interface LineHeadingProps {
 
 interface LineButton {
   readonly asking: LineAsking;
-  readonly may: Exclude<keyof LineRights, "canEditCost" | "canChooseSide" | "readsCost">;
+  readonly may: Exclude<
+    keyof LineRights,
+    "canEditCost" | "canChooseSide" | "readsCost" | "readsSpent" | "canAddSpent" | "canCorrectSpent"
+  >;
   readonly label: string;
   readonly icon?: IconName;
   readonly variant: "highlight" | "secondary" | "ghost";

@@ -1,4 +1,5 @@
 import {
+  internalAmount,
   lineMargin,
   type BudgetLineClientView,
   type BudgetLineCreateRequest,
@@ -12,6 +13,7 @@ import { moneyToDecimalString, toClientMoney, toInternalMoney } from "../../comm
 import { functionNamed } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { BudgetLineData, BudgetLineRow, ClientLineRow } from "./budget-lines.repository.js";
+import { supplierName } from "./contracts/contracts.view.js";
 
 /*
  * One serialiser per audience (security.md, AC-36.1): what the family reads is built from a row that holds no
@@ -75,11 +77,23 @@ export function toTeamLine(row: BudgetLineRow): BudgetLineInternalView {
   };
 }
 
+/** The contract that pays for the line, by who it is with. */
+function contractOf({ contract }: BudgetLineRow): BudgetLineFinanceView["contract"] {
+  return (
+    contract && { id: contract.id, supplierName: supplierName(contract), status: contract.status }
+  );
+}
+
+/** What some of AMPM's costs come to. */
+export const sumOfCosts = (entries: readonly { readonly amount: Prisma.Decimal }[]): Money =>
+  internalAmount(entries.reduce((sum, { amount }) => sum + toInternalMoney(amount).minor, 0));
+
 /** One line for those who may know AMPM's costs (TW-36, TW-37). */
 export function toFinanceLine(row: BudgetLineRow): BudgetLineFinanceView {
   const line = toTeamLine(row);
   const cost = row.internalCostEstimate === null ? null : toInternalMoney(row.internalCostEstimate);
-  return { ...line, cost, ...lineMargin({ ...line, cost }) };
+  const spent = sumOfCosts(row.costEntries);
+  return { ...line, cost, spent, contract: contractOf(row), ...lineMargin({ ...line, cost }) };
 }
 
 const stored = (amount: Money | null): string | null =>

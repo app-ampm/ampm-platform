@@ -23,10 +23,10 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | A — Identity, access and administration | 22 | 143 | 68 | 10 | 7 |
 | B — CRM, subscriptions and commercial agreements | 15 | 167 | 64 | 94 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
-| D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
+| D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 3 | 38 | 13 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 8 | 97 | 40 | 63 | 17 |
+| G — Budget and finance | 8 | 97 | 38 | 62 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
 | I — Creative, approvals and client requests | 6 | 61 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1415** | **571** | **677** | **155** |
+| **Total** | **132** | **1415** | **569** | **675** | **155** |
 
-Fields by visibility class: CLIENT 644, INTERNAL 510, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 642, INTERNAL 512, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1157,8 +1157,8 @@ Created at stage: **Consultancy / booking** · Default editor: HT; SA; PM (a); F
 | `status` | one of the listed options | pending, done, overdue, cancelled | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | At creation | done on the confirmed milestone enables enquiry status confirmed |
 | `amount` | numeric(14,2), 0 or more |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT when the client pays the hotel directly; confirm (Q4) | Optional | — |
 | `currency` | ISO 4217 code, default INR (A-16) |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
-| `contract_id` (FK) | references contracts |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Before the confirmed milestone is done | — |
-| `document_id` (FK) | references see data model |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
+| `contract_id` (FK) | references contracts; written only as the wedding's contract with that hotel is signed or ended |  | SYS | INTERNAL | Before the confirmed milestone is done, on a wedding's enquiry | Marks the contract_signed step done; ending the contract takes it back (D-324) |
+| `document_id` (FK) | references documents; the signed copy of an enquiry on no wedding (D-132) |  | HT; SA; PM (a); FA for amounts and paid milestones | CLIENT | Optional | — |
 
 ---
 
@@ -1332,10 +1332,10 @@ Created at stage: **Planning** · Default editor: PM (a); FA; SA; VC (a) for ven
 | `approved_amount` | numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it |  | SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override | CLIENT | Before status approved | Locked by approval; a new amount goes to the family again, and this one stands until they agree |
 | `actual_amount` | numeric(14,2), 0 or more; amount billed to the client |  | FA; SA | CLIENT | Optional | Client variance = actual minus approved (SPEC §9) |
 | `internal_cost_estimate` | 0 or more |  | PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
-| `internal_cost_actual` | numeric(14,2), 0 or more; (A-4) |  | FA; SYS from cost entries | RESTRICTED-FINANCE | Optional | Internal variance and margin |
 | `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | SYS | CLIENT when client_visible | At creation | proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments |
 | `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
 | `hotel_proposal_id` (FK) | an accepted proposal on the same wedding; one line for each |  | SYS | INTERNAL | Optional | Makes the line, shared and approved at the proposal's price; opens its enquiry |
+| `contract_id` (FK) | a contract of the same wedding, with the line's own side; one at a time |  | Whoever may change the contract | RESTRICTED-FINANCE | Optional | Signing the contract commits the line; ending it frees it (D-324) |
 | `side` | hotel or vendor | hotel, vendor | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | INTERNAL | Optional | Decides whether HT or VC works on the line; neither can move it out of their own reach |
 | `approval_id` (FK) | references approvals; nullable, unique; the approval whose yes set approved_amount |  | SYS | CLIENT when client_visible | Optional | — |
 | `client_visible` | true or false |  | PM (a); FA; SA | CLIENT when client_visible | Optional | Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary |
@@ -1357,43 +1357,43 @@ Created at stage: **Planning** · Default editor: SYS · Default visibility: CLI
 
 ### `cost_entries`
 
-Created at stage: **Execution / closure** · Default editor: FA; SA; PM (a); VC (a); HT · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4)
+Created at stage: **Planning onwards** · Default editor: FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
-| `project_id` (FK) | references wedding_projects |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `budget_line_id` (FK) | references budget_lines |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | Optional | — |
-| `description` | text, up to 10,000 characters; whole table |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `amount` | numeric(14,2), 0 or more |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | Summed into budget_lines.internal_cost_actual and final accounts |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | At creation | — |
-| `incurred_at` | date |  | FA; PM (a); VC (a) | RESTRICTED-FINANCE | At creation | — |
-| `invoice_id` (FK) | references invoices; nullable, vendor invoice |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | Optional | — |
-| `payment_id` (FK) | references payments; nullable, outbound payment |  | FA; SA; PM (a); VC (a); HT | RESTRICTED-FINANCE | Optional | — |
+| `project_id` (FK) | references wedding_projects |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `budget_line_id` (FK) | references budget_lines |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | Optional | — |
+| `description` | text, up to 10,000 characters; whole table |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `amount` | numeric(14,2), above zero |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | Added up as what was spent on the line, and into the final accounts |
+| `incurred_at` | date; not ahead of today in India |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | At creation | — |
+| `invoice_id` (FK) | references invoices; nullable, vendor invoice |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | Optional | — |
+| `payment_id` (FK) | references payments; nullable, outbound payment |  | FA and SA; PM (a), VC (a) for vendor lines and HT for hotel lines write one down and change none | RESTRICTED-FINANCE | Optional | — |
 
 ### `contracts`
 
-Created at stage: **Approvals** · Default editor: FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) · Default visibility: CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts · Assumptions: A-4 (Q4), P-3 (Q4)
+Created at stage: **Approvals** · Default editor: SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts · Default visibility: CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts · Assumptions: A-4 (Q4), P-3 (Q4)
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | System | — |
-| `project_id` (FK) | references wedding_projects; nullable for account-level client contracts |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `party_type` | one of the listed options | client, vendor, hotel | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `party_id` | references client_accounts, vendors or hotels per party_type |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `hotel_enquiry_id` (FK) | references hotel_enquiries; nullable |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `title` | string, up to 255 characters |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `amount` | numeric(14,2), 0 or more |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
-| `start_date` | date |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `end_date` | date; not before start_date |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
-| `status` | one of the listed options | draft, sent, signed, active, completed, terminated | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | signed moves linked budget lines to committed and vendor assignments to contracted; audited |
-| `signed_at` | timestamp (UTC) |  | FA; VC; HT | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | — |
-| `document_id` (FK) | references see data model |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | — |
-| `client_visible` | true only when party_type is client |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | Sharing audited |
-| `internal_notes` | text, up to 10,000 characters |  | FA and SA for client contracts; VC for vendor contracts; HT for hotel contracts; PM (a) | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+| `project_id` (FK) | references wedding_projects |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `party_type` | one of the listed options | client, vendor, hotel | Set as it is written, never changed | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `hotel_id` (FK) | one of the wedding's hotels; null for any other contract |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | For a hotel contract | — |
+| `vendor_name` | string, up to 255 characters; null for any other contract |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | For a vendor contract | — |
+| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
+| `hotel_enquiry_id` (FK) | the wedding's open enquiry with that hotel |  | SYS | INTERNAL | Optional | Its contract_signed step is done once this is signed (D-324) |
+| `title` | string, up to 255 characters |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `amount` | numeric(14,2), 0 or more; settled once signed |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | — |
+| `start_date` | date; nullable |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
+| `end_date` | date; not before start_date |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | — |
+| `status` | one of the listed options | draft, sent, signed, active, completed, terminated | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | At creation | signed moves the budget lines it pays for to committed, each approved first, and vendor assignments to contracted; terminated frees them; audited |
+| `signed_at` | date; not ahead of today in India |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | — |
+| `document_id` (FK) | references see data model; the paper; needed before it is signed |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Before status signed | Each new paper is the next version of the document |
+| `end_reason` | text, up to 10,000 characters; ; why it was ended |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | RESTRICTED-FINANCE | Before status terminated | — |
+| `client_visible` | true only when party_type is client |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | CLIENT when client_visible (client contracts); RESTRICTED-FINANCE for vendor and hotel contracts | Optional | Sharing audited |
+| `internal_notes` | text, up to 10,000 characters |  | SA; FA; HT for hotel contracts; VC for vendor contracts; PM (a) for client contracts | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
 
 ### `invoices`
 

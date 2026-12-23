@@ -13,10 +13,13 @@ const WEDDINGS = "projects.wedding_projects";
 const NOTES = "projects.project_internal_notes";
 
 type Wedding = Pick<WeddingProjectSummary, "id" | "projectLead">;
+/** A wedding known by its id alone is weighed by who `/me` lists on it. */
+type WeddingId = Pick<Wedding, "id"> & Partial<Pick<Wedding, "projectLead">>;
 
-const isOnWedding = (me: MeResponse | undefined, { id, projectLead }: Wedding): boolean =>
-  projectLead.id === me?.principal.userId ||
-  (me?.memberships.some(({ projectId }) => projectId === id) ?? false);
+const isOnWedding = (me: MeResponse | undefined, { id, projectLead }: WeddingId): boolean =>
+  me !== undefined &&
+  (projectLead?.id === me.principal.userId ||
+    me.memberships.some(({ projectId }) => projectId === id));
 
 export interface WeddingPermissions {
   /** Known to be switched off, so nobody has any (D-306); false until `/me` answers. */
@@ -51,7 +54,7 @@ export function useMayOnWedding(): (key: string) => (wedding: Wedding) => boolea
  *   const principal = useWeddingPrincipal()(wedding);
  *   principal !== null && can(principal, "functions.functions.update", { projectId: wedding.id });
  */
-export function useWeddingPrincipal(): (wedding: Wedding) => PolicyPrincipal | null {
+export function useWeddingPrincipal(): (wedding: WeddingId) => PolicyPrincipal | null {
   const me = useMe().data;
   const principal = me ? staffPolicyPrincipal(me) : null;
   return (wedding) =>

@@ -19,6 +19,7 @@ import {
 import { PicturePage } from "@/components/picture-page";
 import { WeddingApprovals } from "@/features/wedding-approvals/wedding-approvals";
 import { WeddingBudget } from "@/features/wedding-budget/wedding-budget";
+import { WeddingContracts } from "@/features/wedding-contracts/wedding-contracts";
 import { WeddingFunctions } from "@/features/wedding-functions/wedding-functions";
 import { WeddingRequests } from "@/features/wedding-requests/wedding-requests";
 import { useGoToSignIn } from "@/navigation/sign-in";
@@ -52,6 +53,7 @@ function WeddingBody({ wedding, section, onMove }: Omit<WeddingPageProps, "tabBa
   if (section === "people") return <WeddingPeople wedding={wedding} />;
   if (section === "functions") return <WeddingFunctions wedding={wedding} />;
   if (section === "budget") return <WeddingBudget wedding={wedding} />;
+  if (section === "contracts") return <WeddingContracts wedding={wedding} />;
   if (section === "requests") return <WeddingRequests wedding={wedding} />;
   if (section === "approvals") return <WeddingApprovals wedding={wedding} onMove={onMove} />;
   if (section === "hotels") return <WeddingPlaces wedding={wedding} />;
@@ -175,7 +177,7 @@ export interface WeddingScreenProps {
 /**
  * TW-32, one wedding (Admin-Wedding, Team-Wedding): whose it is, when and where, how far off it is and
  * where it stands, with what can be done about that (D-307), then its parts as tabs: what is known of it,
- * its functions (TW-34), its budget (TW-36), what the family asks (TW-42) and is asked to decide (TW-43), the people on it and
+ * its functions (TW-34), its budget (TW-36), its contracts (D-324), what the family asks (TW-42) and is asked to decide (TW-43), the people on it and
  * where it happens (TW-33). One that is not this person's, or that does not exist, reads the same.
  *
  *   <WeddingScreen projectId={projectId} tabBar={<AppTabBar />} />
