@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import { Inject, Injectable } from "@nestjs/common";
 import {
@@ -13,9 +13,7 @@ import {
   type MediaOwnerType,
   type MediaVideoItem,
   type MediaRemovedResponse,
-  type MediaRightsStatus,
   type MediaVariant,
-  type MediaVisibility,
 } from "@ampm/core";
 
 import { AuditService } from "../../policy/audit.service.js";
@@ -29,51 +27,33 @@ import {
   visibilitiesFor,
   type MediaAudience,
 } from "./media-content.js";
+import {
+  assertPublishable,
+  importedImageKey,
+  isGalleryReady,
+  rightsImage,
+  type GalleryReadyRow,
+} from "./media-rules.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaIntakeRepository } from "./media-intake.repository.js";
-import { MediaRepository, type MediaAssetRow, type MediaGalleryRow } from "./media.repository.js";
+import {
+  HOTEL_MEDIA,
+  MediaRepository,
+  type MediaAssetRow,
+  type MediaReach,
+} from "./media.repository.js";
 import { toMediaAssetView } from "./media.view.js";
 
 /** The lifetime of a signed media download link (security.md: 15 minutes). */
 const DOWNLOAD_TTL_SECONDS = 900;
-
-/** A short, stable hex hash of an import reference — the deterministic half of an imported image's key. */
-function refHash(ref: string): string {
-  return createHash("sha256").update(ref).digest("hex").slice(0, 32);
-}
-
-/** An imported image's object key: one per (owner, ref), the importer's idempotency handle. */
-function importedImageKey(ownerType: MediaOwnerType, ownerId: string, ref: string): string {
-  return `${ownerType}/${ownerId}/import-${refHash(ref)}`;
-}
-
-/** The rights-and-visibility image audited on a media change — the fields GP-20 compliance turns on. */
-function rightsImage(row: MediaAssetRow): Record<string, unknown> {
-  return {
-    visibility: row.visibility,
-    rightsStatus: row.rightsStatus,
-    consentSourceProjectId: row.consentSourceProjectId,
-    consentDocumentId: row.consentDocumentId,
-  };
-}
-
-/** A gallery row that has both derivatives and publishable rights — ready to serve to a client (AC-24.1). */
-type GalleryReadyRow = MediaGalleryRow & { thumbnailKey: string; webKey: string };
-
-function isGalleryReady(row: MediaGalleryRow): row is GalleryReadyRow {
-  // Defence in depth: the visibility scope already excludes non-publishable rows, but a client gallery
-  // re-checks the GP-20 rights gate and that the derivatives exist before it ever signs a link.
-  return (
-    PUBLISHABLE_RIGHTS.has(row.rightsStatus) && row.thumbnailKey !== null && row.webKey !== null
-  );
-}
 
 /**
  * Gallery media management (HT/SA; Module N, feature 9.3). The GP-20 rule — client, demo or public
  * visibility requires `rights_status` owned, licensed or consent_obtained — is enforced here on every
  * create and update (AC-24.3 → 409). The row is registered with a server-generated object key and starts
  * `pending`; the bytes, scan and derivatives arrive through the upload path (slice 3b). Create is audited
- * by the interceptor (@Audited); update and delete self-audit.
+ * by the interceptor (@Audited); update and delete self-audit. What a caller does not say otherwise reaches
+ * hotels' media alone; a module with media of its own says whose with `reach`.
  */
 @Injectable()
 export class MediaService {
@@ -85,13 +65,17 @@ export class MediaService {
     private readonly intake: MediaIntakeRepository,
   ) {}
 
-  async create(request: MediaAssetCreateRequest, actorId: string): Promise<MediaAssetView> {
-    if (request.ownerType !== "hotel") {
-      // media_assets is polymorphic, but only hotels are managed through this permission today; other
-      // owner types gain their own authorization + membership scoping when their modules land (security.md).
+  async create(
+    request: MediaAssetCreateRequest,
+    actorId: string,
+    reach: MediaReach = HOTEL_MEDIA,
+  ): Promise<MediaAssetView> {
+    if (request.ownerType !== reach.ownerType) {
+      // media_assets is polymorphic: each other owner's media comes through its own module, under its own
+      // permission, which says so with `reach` (a vendor's pictures, D-329; security.md).
       throw errors.validation([], "Only hotel media is supported in this release");
     }
-    this.assertPublishable(request.visibility, request.rightsStatus);
+    assertPublishable(request.visibility, request.rightsStatus);
     const storageKey = `${request.ownerType}/${request.ownerId}/${randomUUID()}`;
     return toMediaAssetView(await this.repo.create(request, storageKey, actorId));
   }
@@ -155,7 +139,8 @@ export class MediaService {
     return keys.filter((key) => !held.has(key)).length;
   }
 
-  async list(query: MediaListQuery): Promise<MediaAssetPage> {
+  async list(query: MediaListQuery, reach: MediaReach = HOTEL_MEDIA): Promise<MediaAssetPage> {
+    if (query.ownerType !== reach.ownerType) return { items: [], nextCursor: null };
     const { rows, nextCursor } = await this.repo.listByOwner(query.ownerType, query.ownerId, query);
     return { items: rows.map(toMediaAssetView), nextCursor };
   }
@@ -241,10 +226,11 @@ export class MediaService {
     id: string,
     patch: MediaAssetUpdateRequest,
     actorId: string,
+    reach: MediaReach = HOTEL_MEDIA,
   ): Promise<MediaAssetView> {
-    const current = await this.require(id);
+    const current = await this.require(id, reach);
     // Gate the RESULTING state, whatever the patch lands on (a visibility bump, a rights downgrade, both).
-    this.assertPublishable(
+    assertPublishable(
       patch.visibility ?? current.visibility,
       patch.rightsStatus ?? current.rightsStatus,
     );
@@ -268,8 +254,12 @@ export class MediaService {
     return toMediaAssetView(row);
   }
 
-  async remove(id: string, actorId: string): Promise<MediaRemovedResponse> {
-    const current = await this.require(id);
+  async remove(
+    id: string,
+    actorId: string,
+    reach: MediaReach = HOTEL_MEDIA,
+  ): Promise<MediaRemovedResponse> {
+    const current = await this.require(id, reach);
     await this.repo.transaction(async (tx) => {
       await this.repo.softDelete(id, actorId, tx);
       await this.audit.record(
@@ -292,8 +282,13 @@ export class MediaService {
    * generation are the MediaUploadService's pipeline (AC-20.2/.3, AC-24.1); this resolves the asset (404 if
    * absent) and delegates, so a non-existent id is refused before any work.
    */
-  async uploadBytes(id: string, bytes: Buffer, actorId: string): Promise<MediaAssetView> {
-    const asset = await this.require(id);
+  async uploadBytes(
+    id: string,
+    bytes: Buffer,
+    actorId: string,
+    reach: MediaReach = HOTEL_MEDIA,
+  ): Promise<MediaAssetView> {
+    const asset = await this.require(id, reach);
     return toMediaAssetView(await this.uploads.apply(id, asset, bytes, actorId));
   }
 
@@ -393,22 +388,9 @@ export class MediaService {
     return keys;
   }
 
-  private async require(id: string): Promise<MediaAssetRow> {
-    const row = await this.repo.find(id);
+  private async require(id: string, reach?: MediaReach): Promise<MediaAssetRow> {
+    const row = await this.repo.find(id, reach);
     if (!row) throw errors.notFound("No such media asset");
     return row;
-  }
-
-  /**
-   * GP-20 / AC-24.3: client, demo or public visibility needs owned, licensed or consent_obtained rights.
-   * An allowlist, so a future rights status is non-publishable until explicitly permitted (fail closed).
-   */
-  private assertPublishable(visibility: MediaVisibility, rightsStatus: MediaRightsStatus): void {
-    const isPublic = visibility === "client" || visibility === "demo" || visibility === "public";
-    if (isPublic && !PUBLISHABLE_RIGHTS.has(rightsStatus)) {
-      throw errors.conflict(
-        "Clients can see this only once its rights are on file: owned, licensed or with consent",
-      );
-    }
   }
 }

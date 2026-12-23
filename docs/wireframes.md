@@ -1306,7 +1306,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** VC, SA edit; PM, CD, HL, FA, SM read client fields. **Template.** T1.
 **Regions.** Columns (name, categories, base city, service area, status, rating (RESTRICTED-NOTES, VC and SA only), availability indicator for a chosen date, portfolio count, active assignments); filters; New vendor; bulk status.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`.
-**As built (4a, D-328).** The server's side is built; the screens are 4b. The list answers about up to 31 days at once, to the roles that read availability (VC, SA, PM), and can leave out whoever is taken on any of them.
+**As built (4a, D-328).** The list answers about up to 31 days at once, to the roles that read availability (VC, SA, PM), and can leave out whoever is taken on any of them.
+**As built (4b, D-329).** /vendors: a table from 768, rows on a phone. What vendors do are chips with their counts; the status and the days are under Filters. Bulk status changes up to 200 at once, all or none. The first picture a family may see is the vendor's own on the list, a drawing until there is one. No column for the assignments, the contract or the number of pictures: they join with 4c and 4f.
 **Phase and references.** 2 · A-22.
 
 ### TW-61 Vendor profile editor
@@ -1315,6 +1316,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Tabs: Profile (name, client description, website, Instagram, base city, service area, categories, status); Contacts (RESTRICTED-CONTACT); Internal (rating, notes; RESTRICTED-NOTES); Compliance (GSTIN; bank details document RESTRICTED-BANK); Availability (date ranges with status, verified date, source); Portfolio (media with rights); Assignments (across projects); Quotes (TW-62); Contracts (TW-63). Preview as client shows the option card.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`, `vendor_assignments`, `vendor_quotes`, `contracts`.
 **As built (4a, D-328).** Contacts, the internal part and the bank details are each read and written on a route of their own, so the page asks only for the parts its reader may have. The bank details are one paper Finance attaches; the Super Admin and Finance alone open it.
+**As built (4b, D-329).** /vendors/[vendorId], one page of panels instead of tabs, and only the panels its reader may have. The profile is changed at /edit; the contact, the rating with the notes, and each run of days in a sheet of its own. The pictures are at /photos and the client preview at /preview, drawn from the family's own model. No Quotes, Contracts or Assignments yet (4c, 4d, 4f).
 **Phase and references.** 2 · GP-21, P-3.
 
 ### TW-62 Vendor quotes
@@ -1479,7 +1481,7 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 **Purpose.** Configurable commercial plans (SPEC §10). **Who.** SA. **Regions.** Plans (fields per field matrix), modules per plan, demo plan, terms version, retire. **Phase.** 1 · A-3 (Q3).
 
 ### TW-93 Reference data
-**Purpose.** Lead sources, service types, function types, budget categories, vendor categories, checklist templates, questionnaire template, status display labels. **Who.** SA; FA for budget categories; VC for vendor categories. **Phase.** 1 onward.
+**Purpose.** Lead sources, service types, function types, budget categories, vendor categories, checklist templates, questionnaire template, status display labels. **Who.** SA; FA for budget categories; VC for vendor categories. **As built (4b, D-329).** The vendor categories are at /vendors/categories, beside the list they narrow: add, rename, retire. **Phase.** 1 onward.
 
 ### TW-94 Notification templates and channels
 **Purpose.** Templates per event and channel, with provider template identifiers (WhatsApp approved template, SMS DLT template); channel enablement; test send. **Who.** SA. **Phase.** 1 · A-11 (Q11).

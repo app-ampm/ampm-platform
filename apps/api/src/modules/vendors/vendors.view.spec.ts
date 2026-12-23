@@ -28,14 +28,17 @@ describe("a vendor in the list, for each reader (AC-08.5)", () => {
     ["the days when somebody asked", { rating: false }, ANSWER, ["availability"]],
     ["both to a reader of both", { rating: true }, null, ["availability", "internalRating"]],
   ])("gives %s", (_, audience, answer, extra) => {
-    const item = toVendorListItem(ROW, audience, answer);
+    const item = toVendorListItem(ROW, audience, "/media/blob?key=1", answer);
     expect(vendorListItem.parse(item)).toEqual(item);
     const parts = Object.keys(item).filter((key) => !(key in SUMMARY));
-    expect(parts.sort()).toEqual(extra);
+    expect(parts.sort()).toEqual([...extra, "coverUrl"].sort());
   });
 
   it("says nobody has asked a vendor yet, rather than leaving it out", () => {
-    expect(toVendorListItem(ROW, { rating: false }, null)).toHaveProperty("availability", null);
+    expect(toVendorListItem(ROW, { rating: false }, null, null)).toHaveProperty(
+      "availability",
+      null,
+    );
   });
 });
 

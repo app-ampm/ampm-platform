@@ -8,7 +8,7 @@ import { Columns, EmptyState, Grid, QueryErrorState, Skeleton, Stack, useLayoutA
 import { ArchLinkCard } from "@/components/arch-link-card";
 import { YoursToday } from "@/features/tasks/yours-today";
 import { useGoToSignIn } from "@/navigation/sign-in";
-import type { StaffAreaKey } from "@/navigation/staff-areas";
+import type { StaffAreaKey } from "@/navigation/staff-area-list";
 
 import { AttentionCard } from "./attention-card";
 import {

@@ -58,6 +58,7 @@ const KNOWN_UPLOADS = [
   "ApprovalsController.addEvidence",
   "TaskPartsController.addFile",
   "VendorPrivateController.attachBankDetails",
+  "VendorPortfolioController.upload",
 ];
 
 const nameOf = (route: ControllerRoute) => `${route.cls.name}.${route.handler}`;

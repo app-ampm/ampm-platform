@@ -51,6 +51,8 @@ export const SEED = {
   hotelTeam: { email: "hotel@example.com", name: "Hema Hotels", subject: "local:ht" },
   // Finance / Accounts: subscriptions, the payment ledger and billing (permission-matrix §5.2, FA).
   finance: { email: "finance@example.com", name: "Farah Finance", subject: "local:fa" },
+  // Vendor Coordinator: keeps AMPM's vendors, their contacts, ratings and photos (permission-matrix §5.8).
+  vendorCoordinator: { email: "vendors@example.com", name: "Vinay Vendors", subject: "local:vc" },
   client: { email: "client@example.com", name: "Rhea Client", subject: "local:client" },
   disabled: { email: "disabled@example.com", name: "Dev Disabled", subject: "local:disabled" },
   projectId: "0192f3a0-7d3e-7b1a-9c2f-0000000000a1",
@@ -96,8 +98,8 @@ async function assignRole(userId: string, roleId: string): Promise<void> {
 }
 
 /**
- * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, and a disabled
- * account; answers the two who are on the seeded wedding's team.
+ * The Super Admin, the project manager and creative, Sales, the Hotel team, Finance, the Vendor Coordinator, and
+ * a disabled account; answers the two who are on the seeded wedding's team.
  */
 async function seedStaff(
   roleIds: ReadonlyMap<StaffRole, string>,
@@ -120,6 +122,7 @@ async function seedStaff(
   await member(SEED.sales, "SM", { mfaEnabled: true });
   await member(SEED.hotelTeam, "HT", { mfaEnabled: true });
   await member(SEED.finance, "FA", { mfaEnabled: true });
+  await member(SEED.vendorCoordinator, "VC", { mfaEnabled: true });
   await upsertAccount(SEED.disabled, { userType: "staff", status: "disabled" });
   return { projectManager, creative };
 }
@@ -198,7 +201,7 @@ async function main(): Promise<void> {
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
   await restoreSampleWedding(prisma, new Date());
   console.log(
-    "seeded roles, permissions, eight synthetic accounts, four synthetic hotels, Rhea's hotel " +
+    "seeded roles, permissions, nine synthetic accounts, four synthetic hotels, Rhea's hotel " +
       `consultancy demo and wedding, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,
   );
 }

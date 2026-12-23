@@ -54,8 +54,7 @@ const confirm = async (name: string) =>
   fireEvent.press((await inside("contract-move")).getByRole("button", { name }));
 
 /** Which of the page's buttons there are, in order. */
-const buttons = async () => {
-  await screen.findByTestId("contract-status");
+const buttons = () => {
   const all = [
     "move-signed",
     "move-sent",
@@ -144,8 +143,11 @@ describe("what may be done about it (permission-matrix §5.7 and §7)", () => {
   ])("%s", async (_, me, contract, may) => {
     const answers =
       contract.party === "client" ? { client: [contract] } : { suppliers: [contract] };
-    await renderWithApi(pageOf(contract), contractsApi(me, answers).fetch);
-    expect(await buttons()).toEqual(may);
+    const client = await renderWithApi(pageOf(contract), contractsApi(me, answers).fetch);
+    // Who is reading decides them: nothing may still be on its way, and then the page is drawn from it.
+    await screen.findByTestId("contract-status");
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    await waitFor(() => expect(buttons()).toEqual(may));
     expect(screen.queryByTestId("contract-file-attach") !== null).toBe(may.length > 0);
   });
 });

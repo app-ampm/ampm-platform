@@ -62,15 +62,21 @@ const ratingField = { internalRating: z.number().int().nullable() };
 /** What the vendor said of the days the list was asked about; null when somebody has still to ask them. */
 const availabilityField = { availability: vendorAvailabilityAnswer.nullable() };
 
+const listedFields = {
+  ...summaryFields,
+  /** A 15-minute link to the first picture a family may see of their work; null while there is none. */
+  coverUrl: z.string().nullable(),
+};
+
 /** A vendor in the list, as every reader of the profiles gets it. */
-export const vendorListed = z.object(summaryFields).strict();
+export const vendorListed = z.object(listedFields).strict();
 /** The same for a reader of ratings. */
-export const vendorListedRated = z.object({ ...summaryFields, ...ratingField }).strict();
+export const vendorListedRated = z.object({ ...listedFields, ...ratingField }).strict();
 /** The same for a reader of availability, on a list asked about some days. */
-export const vendorListedOverDays = z.object({ ...summaryFields, ...availabilityField }).strict();
+export const vendorListedOverDays = z.object({ ...listedFields, ...availabilityField }).strict();
 /** The same for a reader of both. */
 export const vendorListedRatedOverDays = z
-  .object({ ...summaryFields, ...ratingField, ...availabilityField })
+  .object({ ...listedFields, ...ratingField, ...availabilityField })
   .strict();
 
 /**
@@ -216,3 +222,25 @@ export type VendorUpdateRequest = z.infer<typeof vendorUpdateRequest>;
 /** The answer to taking a vendor off the list. */
 export const vendorRemovedResponse = z.object({ id: uuid }).strict();
 export type VendorRemovedResponse = z.infer<typeof vendorRemovedResponse>;
+
+/** The most vendors one change of status takes (AC-23.3). */
+export const VENDOR_STATUS_CHANGE_MAX = 200;
+
+/** Say of many vendors at once where AMPM stands with them. All of them change, or none does. */
+export const vendorStatusChangeRequest = z
+  .object({
+    vendorIds: z.array(uuid).min(1).max(VENDOR_STATUS_CHANGE_MAX),
+    status: vendorStatus,
+  })
+  .strict()
+  .refine(({ vendorIds }) => new Set(vendorIds).size === vendorIds.length, {
+    message: "Each vendor once",
+    path: ["vendorIds"],
+  });
+export type VendorStatusChangeRequest = z.infer<typeof vendorStatusChangeRequest>;
+
+/** How many changed: one that stood there already is not counted. */
+export const vendorStatusChangeResponse = z
+  .object({ changed: z.number().int().nonnegative() })
+  .strict();
+export type VendorStatusChangeResponse = z.infer<typeof vendorStatusChangeResponse>;

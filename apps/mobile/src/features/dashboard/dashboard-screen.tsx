@@ -17,7 +17,8 @@ import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
 import { useYoursToday } from "@/features/tasks/yours-today";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
-import { hasStaffArea, staffAreasFor, type StaffAreaKey } from "@/navigation/staff-areas";
+import type { StaffAreaKey } from "@/navigation/staff-area-list";
+import { hasStaffArea, staffAreasFor } from "@/navigation/staff-areas";
 
 import { DashboardBody, DashboardLoading, DAY_SIGN_IN } from "./dashboard-body";
 import { chatSummary, greeting, today, type ChatSummary } from "./dashboard.format";

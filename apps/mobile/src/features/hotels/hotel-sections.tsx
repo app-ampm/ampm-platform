@@ -1,12 +1,13 @@
 import type { HotelDetailView } from "@ampm/core";
 
+import { VideoList } from "@/components/video-list";
+
 import { HotelAbout } from "./hotel-about";
 import { HotelGallery } from "./hotel-gallery";
 import { HotelKitchen } from "./hotel-kitchen";
 import { HotelLocation } from "./hotel-location";
 import type { HotelSection } from "./hotel-page.format";
 import { HotelRooms } from "./hotel-rooms";
-import { HotelVideos } from "./hotel-videos";
 import { HotelWeddings } from "./hotel-weddings";
 
 export interface HotelSectionBodyProps {
@@ -21,7 +22,7 @@ export function HotelSectionBody({ hotel, section }: HotelSectionBodyProps) {
   if (section === "menus") return <HotelKitchen hotel={hotel} />;
   if (section === "map") return <HotelLocation hotel={hotel} />;
   if (section === "photos") return <HotelGallery hotel={hotel} />;
-  if (section === "videos") return <HotelVideos videos={hotel.videos} />;
+  if (section === "videos") return <VideoList videos={hotel.videos} fallbackLabel="Hotel video" />;
   if (section === "weddings") return <HotelWeddings references={hotel.references} />;
   return <HotelAbout hotel={hotel} />;
 }

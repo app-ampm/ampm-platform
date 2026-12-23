@@ -98,6 +98,7 @@ export * from "./vendor-categories"; // what a vendor does for a wedding: Décor
 export * from "./vendor-availability"; // when a vendor is free, who asked and when (GP-21, D-328)
 export * from "./vendor-private"; // a vendor's contact, its rating and notes, its bank details: each read alone (AC-08.5, D-328)
 export * from "./vendors"; // AMPM's vendors as its team reads them (TW-60, TW-61, D-328)
+export * from "./vendor-portfolio"; // a vendor's pictures, and what a family is shown of it (TW-61, D-329)
 export * from "./wedding-changes"; // a wedding's large changes and who still has to look (AC-25.2, AC-29.2, D-327)
 export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)
 export * from "./wedding-people"; // the people on a wedding: the team and the two representatives (TW-33, D-309)

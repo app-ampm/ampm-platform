@@ -9,14 +9,14 @@ import {
   RIGHTS_OPTIONS,
   rightsClearedForClients,
   rightsLabel,
-  VISIBILITY_OPTIONS,
   visibilityLabel,
+  type VisibilityChoices,
 } from "./media.format";
 
 /** The editable detail of a media asset: its caption, who can see it, and its rights. */
-export interface MediaDraft {
+export interface MediaDraft<Visibility extends MediaVisibility = MediaVisibility> {
   readonly caption: string;
-  readonly visibility: MediaVisibility;
+  readonly visibility: Visibility;
   readonly rights: MediaRightsStatus;
 }
 
@@ -37,12 +37,14 @@ function RightsHint() {
  * mirrored from the server (an asset only reaches clients once its rights are cleared). Presentational:
  * the draft comes in, changes go out through `onChange`.
  */
-export function MediaDetailsFields({
+export function MediaDetailsFields<Visibility extends MediaVisibility>({
   draft,
+  visibilities,
   onChange,
 }: {
-  readonly draft: MediaDraft;
-  readonly onChange: (patch: Partial<MediaDraft>) => void;
+  readonly draft: MediaDraft<Visibility>;
+  readonly visibilities: VisibilityChoices<Visibility>;
+  readonly onChange: (patch: Partial<MediaDraft<Visibility>>) => void;
 }) {
   const needsRights = isClientFacing(draft.visibility) && !rightsClearedForClients(draft.rights);
   return (
@@ -58,7 +60,7 @@ export function MediaDetailsFields({
       <MediaOptionPicker
         label="Who can see it"
         value={draft.visibility}
-        options={VISIBILITY_OPTIONS}
+        options={visibilities}
         optionLabel={visibilityLabel}
         onChange={(visibility) => onChange({ visibility })}
         testID="media-visibility"

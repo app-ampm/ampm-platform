@@ -15,15 +15,16 @@ function summaryOf(row: VendorSummaryRow) {
 }
 
 /**
- * One vendor of the list. `answer` is what they said of the days the list was asked about, null when nobody has
+ * One vendor of the list. `coverUrl` is a link to the first picture a family may see of it. `answer` is what they said of the days the list was asked about, null when nobody has
  * asked them, and undefined when the list was asked about none.
  */
 export function toVendorListItem(
   row: VendorListRow,
   { rating }: Pick<VendorAudience, "rating">,
+  coverUrl: string | null,
   answer: VendorAvailabilityAnswer | null | undefined,
 ): VendorListItem {
-  const summary = summaryOf(row);
+  const summary = { ...summaryOf(row), coverUrl };
   const { internalRating } = row;
   if (answer === undefined) return rating ? { ...summary, internalRating } : summary;
   if (!rating) return { ...summary, availability: answer };

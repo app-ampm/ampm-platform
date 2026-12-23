@@ -1,5 +1,5 @@
 import { APPROVALS_AREA, CHAT_AREA, CLIENT_AREAS } from "./client-areas";
-import { STAFF_AREAS } from "./staff-areas";
+import { STAFF_AREAS } from "./staff-area-list";
 
 /** The pages a menu lists, by the menu's own words, so the tab and the menu never disagree. */
 const LISTED = [
@@ -64,6 +64,11 @@ const UNLISTED = {
   "/reset-password": "Choose a new password",
   "/sign-in": "Sign in",
   "/tasks/[taskId]": "Task",
+  "/vendors/[vendorId]": "Vendor",
+  "/vendors/[vendorId]/edit": "Edit vendor",
+  "/vendors/[vendorId]/photos": "Vendor’s photos",
+  "/vendors/[vendorId]/preview": "What families see",
+  "/vendors/new": "Add a vendor",
   "/weddings/[projectId]": "Wedding",
   "/weddings/[projectId]/approvals": "Approvals of the wedding",
   "/weddings/[projectId]/budget": "Budget of the wedding",

@@ -1,263 +1,25 @@
-import type { Href } from "expo-router";
-
 import {
   isFeatureOn,
   staffAccessFor,
   type StaffAccess,
   type StaffAccessSource,
 } from "@ampm/api-client";
-import { WEDDINGS_FEATURE } from "@ampm/core";
-import type { Subject } from "@ampm/policy";
-import type { IconName } from "@ampm/ui";
-
-import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
 
 import { isOnRoute } from "./routes";
-
-export type StaffAreaKey =
-  | "home"
-  | "chat"
-  | "enquiries"
-  | "leads"
-  | "hotels"
-  | "weddings"
-  | "tasks"
-  | "finance"
-  | "settings";
-
-/** The routes of the staff workspace's areas: each is the area's top-level screen. */
-export type StaffAreaPath =
-  | "/home"
-  | "/chat"
-  | "/enquiries"
-  | "/leads"
-  | "/hotels-admin"
-  | "/weddings"
-  | "/tasks"
-  | "/finance"
-  | "/account";
-
-/** A page inside an area: the menu lists it under the area while the area is open. */
-export interface StaffPage {
-  readonly label: string;
-  readonly href: Extract<Href, string>;
-  /** The key a role must grant to see the page; `null` for everyone who has the area. */
-  readonly permission: string | null;
-  /** Also shown to a role whose grant is limited to records about one of these, as an area's own is. */
-  readonly about?: readonly Subject[] | undefined;
-  readonly isAboutEveryone?: boolean | undefined;
-  /** The switch that must be on for the page to be there, in an area that is there without it (D-325). */
-  readonly feature?: string | undefined;
-}
-
-export interface StaffArea {
-  readonly key: StaffAreaKey;
-  /** The menu's name for the area. */
-  readonly label: string;
-  /** The phone tab's short name. */
-  readonly tabLabel: string;
-  readonly icon: IconName;
-  readonly href: StaffAreaPath;
-  /** The read key a role must grant to see the area; `null` for an area every staff member has. */
-  readonly permission: string | null;
-  /**
-   * Also shown to a role whose grant of the key is limited to records about one of these subjects
-   * (`holdsFor`): Hotel's and Guest Relations' live chat (D-223).
-   */
-  readonly about?: readonly Subject[] | undefined;
-  /**
-   * The list behind it covers every client, so the server refuses a grant limited to the person's own
-   * weddings (`can`, not `holds`): the entry stays out of their menu (a Project Manager's client
-   * accounts).
-   */
-  readonly isAboutEveryone?: boolean | undefined;
-  /**
-   * The switch with which such a list narrows to the person's own weddings instead of being refused, so
-   * the entry joins their menu (a Project Manager's enquiries, D-306).
-   */
-  readonly narrowsWith?: string | undefined;
-  /** The switch that must be on for anyone to have the area (`MeResponse.features`, D-306). */
-  readonly feature?: string | undefined;
-  readonly pages?: readonly StaffPage[] | undefined;
-}
-
-/** The staff-management key only the Super Admin holds: the admin pages of Settings (TW-90, "Who: SA"). */
-const ADMIN_PERMISSION = "admin.staff_users.update";
-
-/** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
-export const ADMIN_CONSOLE = "/admin";
+import {
+  ADMIN_CONSOLE,
+  ADMIN_PERMISSION,
+  STAFF_AREAS,
+  type StaffArea,
+  type StaffAreaKey,
+  type StaffAreaPath,
+  type StaffPage,
+} from "./staff-area-list";
 
 /** Whether the person runs the platform: the admin pages of Settings. */
 export function hasAdminConsole(me: StaffAccessSource): boolean {
   return staffAccessFor(me).holds(ADMIN_PERMISSION);
 }
-
-/** What every person has in Settings, then the admin pages for whoever runs the platform. */
-const SETTINGS_PAGES: readonly StaffPage[] = [
-  { label: "Your account", href: "/account", permission: null },
-  { label: "Notifications", href: "/account/notifications", permission: null },
-  ...ADMIN_SECTIONS.map(({ label, href }) => ({ label, href, permission: ADMIN_PERMISSION })),
-];
-
-/**
- * The admin workspace areas that exist today, in the menu's order (docs/design/festival-night.md §8):
- * what is waiting on AMPM first, then the rest. Weddings shows once its switch is on; Guests and Vendors
- * join with their modules.
- * Hiding an area is a convenience: the server still refuses what a role may not read.
- */
-export const STAFF_AREAS: readonly StaffArea[] = [
-  {
-    // TW-01 (D-233): every staff member's dashboard, where sign-in lands; its cards follow the role.
-    key: "home",
-    label: "Home",
-    tabLabel: "Home",
-    icon: "home",
-    href: "/home",
-    permission: null,
-  },
-  {
-    key: "chat",
-    label: "Inbox",
-    tabLabel: "Inbox",
-    icon: "messages",
-    href: "/chat",
-    // TW-98 (D-223): every role the matrix lets read live chat (§5.9 row 259), its topics or not.
-    permission: "creative.live_chat_conversations_messages.read",
-    about: ["hotel", "guest"],
-  },
-  {
-    key: "enquiries",
-    label: "Enquiries",
-    tabLabel: "Enquiries",
-    // Not the board's bell, which every person reads as their notices.
-    icon: "clipboard",
-    href: "/enquiries",
-    permission: "consultancy.enquiries.read",
-    isAboutEveryone: true,
-    narrowsWith: WEDDINGS_FEATURE,
-  },
-  {
-    key: "leads",
-    label: "Leads and clients",
-    tabLabel: "Clients",
-    icon: "contact",
-    href: "/leads",
-    permission: "crm.leads.read",
-    pages: [
-      { label: "Leads", href: "/leads", permission: null },
-      {
-        label: "Client accounts",
-        href: "/leads/accounts",
-        permission: "crm.accounts.read",
-        isAboutEveryone: true,
-      },
-    ],
-  },
-  {
-    key: "hotels",
-    label: "Hotels",
-    tabLabel: "Hotels",
-    icon: "hotel",
-    href: "/hotels-admin",
-    // The catalogue + photo manager is the Hotel team's and Super Admin's surface (SM may manage media
-    // rights too). Hotel-profile reads reach every role for look-ups, so the area is gated on a
-    // media-management key only those roles hold.
-    permission: "hotels.hotel_media_rights_status.update",
-    pages: [
-      { label: "All hotels", href: "/hotels-admin", permission: null },
-      { label: "Destinations", href: "/hotels-admin/destinations", permission: null },
-      {
-        label: "Rates to check",
-        href: "/hotels-admin/verifications",
-        permission: "hotels.verifications.create",
-      },
-      {
-        label: "Hotel forms",
-        href: "/hotels-admin/requests",
-        permission: "hotels.info_requests.read",
-      },
-      { label: "Import", href: "/hotels-admin/import", permission: null },
-      {
-        label: "Saved by clients",
-        href: "/leads/saved-hotels",
-        permission: "hotels.saved_hotels.read",
-      },
-    ],
-  },
-  {
-    key: "weddings",
-    label: "Weddings",
-    tabLabel: "Weddings",
-    icon: "heart",
-    href: "/weddings",
-    permission: "projects.wedding_projects.read",
-    feature: WEDDINGS_FEATURE,
-    pages: [
-      { label: "All weddings", href: "/weddings", permission: null },
-      {
-        label: "New wedding",
-        href: "/weddings/new",
-        permission: "projects.wedding_projects.create",
-      },
-      {
-        label: "Requests",
-        href: "/weddings/requests",
-        permission: "creative.client_requests.read",
-        // The Hotel team reaches those about a hotel (§5.9, D-321).
-        about: ["hotel"],
-      },
-    ],
-  },
-  {
-    key: "tasks",
-    label: "Tasks and operations",
-    tabLabel: "Tasks",
-    icon: "list-checks",
-    href: "/tasks",
-    // Every staff role has tasks of its own (§5.13), on weddings or on none (TW-70, D-319).
-    permission: "tasks.tasks.read",
-    feature: WEDDINGS_FEATURE,
-  },
-  {
-    key: "finance",
-    label: "Finance and reports",
-    tabLabel: "Finance",
-    icon: "rupee",
-    href: "/finance",
-    // The area's screen is the subscription status report (permission-matrix §5.16: SA, SM, FA), the
-    // read Finance has, where its field-conditioned CRM grants refuse every list (D-127, D-128).
-    permission: "reports.subscription_status_payment_history.read",
-    pages: [
-      { label: "Payments", href: "/finance", permission: null },
-      {
-        // What clients pay for their weddings, and what hotels and vendors ask for (TW-82, D-325).
-        label: "Wedding payments",
-        href: "/finance/weddings",
-        permission: "crm.payment_milestones.read",
-        feature: WEDDINGS_FEATURE,
-      },
-      {
-        label: "Check against the bank",
-        href: "/finance/reconciliation",
-        permission: "crm.payments.read",
-      },
-      {
-        label: "Where leads come from",
-        href: "/leads/funnel",
-        permission: "reports.lead_source_conversion_funnel.read",
-      },
-    ],
-  },
-  {
-    key: "settings",
-    label: "Settings",
-    tabLabel: "More",
-    icon: "settings",
-    href: "/account",
-    permission: null,
-    pages: SETTINGS_PAGES,
-  },
-];
 
 /**
  * Whether the role opens an entry of the menu: any grant of its key, one that reaches every client, or one for
@@ -291,7 +53,7 @@ function grants(me: StaffAccessSource, access: StaffAccess, area: StaffArea): bo
  * The areas a signed-in principal sees, each with the pages their role opens: a staff member's granted
  * areas; nothing for anyone else. An area shows when the person holds its key in any scope (`holds`),
  * from a system role or a custom role's capabilities (D-164), and one whose list is about every client
- * only when the grant reaches every client (`isAboutEveryone`). Weddings and Tasks, and
+ * only when the grant reaches every client (`isAboutEveryone`). Weddings, Vendors and Tasks, and
  * the weddings' payments in Finance, are left out while weddings are switched off.
  */
 export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
@@ -306,14 +68,19 @@ export function staffAreasFor(me: StaffAccessSource): StaffArea[] {
 /** A phone's bar holds five tabs: these many areas, then More. */
 const PHONE_AREAS = 4;
 
+const KEEPS_VENDORS = "vendors.vendor_profiles_client_fields.update";
+
 /**
  * The areas in a phone's order: the menu's, but someone who reaches only their own weddings has Weddings
- * and Tasks beside Home (Team-Weddings, Team-Tasks), since those are their work.
+ * and Tasks beside Home (Team-Weddings, Team-Tasks), since those are their work, and so are Vendors for
+ * the one who keeps them (D-329).
  */
 function phoneOrder(me: StaffAccessSource, areas: readonly StaffArea[]): readonly StaffArea[] {
   const weddings = areas.find((area) => area.key === "weddings");
-  if (!weddings?.permission || staffAccessFor(me).can(weddings.permission)) return areas;
-  const isTheirWork = ({ key }: StaffArea): boolean => key === "weddings" || key === "tasks";
+  const access = staffAccessFor(me);
+  if (!weddings?.permission || access.can(weddings.permission)) return areas;
+  const theirs = ["weddings", "tasks", ...(access.can(KEEPS_VENDORS) ? ["vendors"] : [])];
+  const isTheirWork = ({ key }: StaffArea): boolean => theirs.includes(key);
   const [home, ...rest] = areas.filter((area) => !isTheirWork(area));
   return home ? [home, ...areas.filter(isTheirWork), ...rest] : areas;
 }

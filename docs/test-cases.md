@@ -742,7 +742,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
 - **Steps.** Populate contacts, rating, notes, bank reference and a raw quote; fetch every client vendor route.
 - **Expected.** None of those fields in any body; portfolio media limited to client-visible assets with rights.
-- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`; the raw quote and the client's vendor routes join with 4d and 4e.
+- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote and the client's vendor routes join with 4d and 4e.
 
 ### AC-09 Approval refers to exact design, menu or proposal version; revisions do not overwrite it
 
@@ -1307,7 +1307,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 3, automated.
 - **Steps.** Select 800 guests and set invited functions; select 200 vendors and set status inactive.
 - **Expected.** Completed as one job with progress; one audit event per changed row; under 30 seconds for 800 rows.
-- **References.** TW-50, TW-60; SPEC §10.
+- **References.** TW-50, TW-60; SPEC §10; D-329. The vendors are automated in `apps/api/test/vendor-status.e2e-spec.ts` (one request, all or none, so no job is needed for 200); the guests join in Phase 3.
 
 #### AC-23.4 Hotel search relevance
 - **Type and priority.** API integration, P2, Phase 1, automated.

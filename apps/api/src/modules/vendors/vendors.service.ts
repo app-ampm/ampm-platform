@@ -15,6 +15,7 @@ import { PrismaService } from "../../db/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { AuditService, type AuditInput } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
+import { MediaService } from "../media/media.service.js";
 import { vendorAudienceOf } from "./vendor-audience.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorCategoriesService } from "./vendor-categories.service.js";
@@ -40,6 +41,7 @@ export class VendorsService {
     private readonly vendors: VendorsRepository,
     private readonly categories: VendorCategoriesService,
     private readonly availability: VendorAvailabilityReads,
+    private readonly media: MediaService,
     private readonly audit: AuditService,
   ) {}
 
@@ -50,15 +52,15 @@ export class VendorsService {
     const audience = vendorAudienceOf(principal);
     const days = this.daysAsked(audience.availability, filters);
     const { rows, nextCursor } = await this.vendors.list(filters, limit, cursor);
-    const answers = days
-      ? await this.availability.over(
-          rows.map(({ id }) => id),
-          days,
-        )
-      : null;
-    const items = rows.map((row) =>
-      toVendorListItem(row, audience, answers ? (answers.get(row.id) ?? null) : undefined),
-    );
+    const ids = rows.map(({ id }) => id);
+    const [covers, answers] = await Promise.all([
+      this.media.clientCovers("vendor", ids, "client"),
+      days ? this.availability.over(ids, days) : null,
+    ]);
+    const items = rows.map((row) => {
+      const answer = answers ? (answers.get(row.id) ?? null) : undefined;
+      return toVendorListItem(row, audience, covers.get(row.id) ?? null, answer);
+    });
     return { items, nextCursor };
   }
 

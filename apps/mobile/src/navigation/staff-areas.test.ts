@@ -228,13 +228,13 @@ describe("activeStaffArea", () => {
   });
 });
 
-describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () => {
+describe("the Weddings, Vendors and Tasks areas, behind their switch (D-306, D-319, D-329)", () => {
   const on = (roles: StaffRoleCode[]): Signed => ({
     ...signedIn("staff", roles),
     features: ["weddings"],
   });
 
-  it.each(["weddings", "tasks"] as const)(
+  it.each(["weddings", "vendors", "tasks"] as const)(
     "keeps %s from everyone while the switch is off, and does not name it as missing either",
     (area) => {
       for (const role of STAFF_ROLE_CODES) {
@@ -256,6 +256,7 @@ describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () 
       "leads",
       "hotels",
       "weddings",
+      "vendors",
       "tasks",
       "finance",
       "settings",
@@ -273,6 +274,20 @@ describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () 
     }
   });
 
+  it("lists the vendors to every role that reads them, and what vendors do to those who keep them", () => {
+    const vendorPages = (role: StaffRoleCode) =>
+      staffAreasFor(on([role]))
+        .find((area) => area.key === "vendors")
+        ?.pages?.map((page) => page.label);
+    for (const role of ["SA", "VC"] as const) {
+      expect(vendorPages(role)).toEqual(["All vendors", "What vendors do"]);
+    }
+    for (const role of ["SM", "FA", "PM", "CD", "HL"] as const) {
+      expect(vendorPages(role)).toEqual(["All vendors"]);
+    }
+    for (const role of ["HT", "RG"] as const) expect(vendorPages(role)).toBeUndefined();
+  });
+
   it("opens the enquiries to a Project Manager, whose list is of their own weddings", () => {
     const manager = on(["PM"]);
     expect(areaKeys(manager)).toContain("enquiries");
@@ -287,12 +302,18 @@ describe("the Weddings and Tasks areas, behind their switch (D-306, D-319)", () 
     const tabs = (role: StaffRoleCode) => phoneAreasFor(on([role])).tabs.map((area) => area.key);
     expect(tabs("PM")).toEqual(["home", "weddings", "tasks", "chat", "settings"]);
     expect(tabs("RG").slice(0, 3)).toEqual(["home", "weddings", "tasks"]);
+    // The vendors are the Vendor Coordinator's own work; the others find them under More.
+    expect(tabs("VC")).toEqual(["home", "weddings", "vendors", "tasks", "settings"]);
     expect(tabs("SA")).toEqual(["home", "chat", "enquiries", "leads", "settings"]);
   });
 
   it("answers for its own addresses", () => {
     expect(activeStaffArea("/weddings/018f0000-0000-7000-8000-0000000000a1")?.key).toBe("weddings");
     expect(activeStaffPage("/weddings/new")).toBe("/weddings/new");
+    expect(activeStaffArea("/vendors/018f0000-0000-7000-8000-0000000000d1/photos")?.key).toBe(
+      "vendors",
+    );
+    expect(activeStaffPage("/vendors/categories")).toBe("/vendors/categories");
     expect(activeStaffPage("/weddings/requests/018f0000-0000-7000-8000-0000000000c1")).toBe(
       "/weddings/requests",
     );

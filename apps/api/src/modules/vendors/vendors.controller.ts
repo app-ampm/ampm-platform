@@ -4,6 +4,7 @@ import {
   vendorCountsQuery,
   vendorCreateRequest,
   vendorListQuery,
+  vendorStatusChangeRequest,
   vendorUpdateRequest,
   type VendorCounts,
   type VendorCountsQuery,
@@ -12,6 +13,8 @@ import {
   type VendorPage,
   type VendorProfile,
   type VendorRemovedResponse,
+  type VendorStatusChangeRequest,
+  type VendorStatusChangeResponse,
   type VendorUpdateRequest,
 } from "@ampm/core";
 import { z } from "zod";
@@ -20,12 +23,12 @@ import { ZodBody, ZodParams, ZodQuery } from "../../common/zod.js";
 import { CurrentPrincipal, RequirePermission, SelfAudited } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
+import { VENDOR_PROFILES } from "./vendor-audience.js";
+import { VendorStatusChanges } from "./vendor-status.service.js";
 import { VendorsService } from "./vendors.service.js";
 
 const vendorParam = z.object({ vendorId: uuid });
 type VendorParam = z.infer<typeof vendorParam>;
-
-const KEY = "vendors.vendor_profiles_client_fields";
 
 /**
  * AMPM's vendors (TW-60, TW-61, permission-matrix §5.8, D-328): the Vendor Coordinator and the Super Admin keep
@@ -35,10 +38,13 @@ const KEY = "vendors.vendor_profiles_client_fields";
 @Controller("vendors-admin/vendors")
 @UseGuards(WeddingsFeatureGuard)
 export class VendorsController {
-  constructor(private readonly vendors: VendorsService) {}
+  constructor(
+    private readonly vendors: VendorsService,
+    private readonly statuses: VendorStatusChanges,
+  ) {}
 
   @Get()
-  @RequirePermission(`${KEY}.read`)
+  @RequirePermission(`${VENDOR_PROFILES}.read`)
   list(
     @ZodQuery(vendorListQuery) query: VendorListQuery,
     @CurrentPrincipal() principal: Principal,
@@ -48,7 +54,7 @@ export class VendorsController {
 
   /** How many the same filters leave in each category, for the chips above the list. */
   @Get("counts")
-  @RequirePermission(`${KEY}.read`)
+  @RequirePermission(`${VENDOR_PROFILES}.read`)
   counts(
     @ZodQuery(vendorCountsQuery) query: VendorCountsQuery,
     @CurrentPrincipal() principal: Principal,
@@ -58,7 +64,7 @@ export class VendorsController {
 
   @Post()
   @HttpCode(201)
-  @RequirePermission(`${KEY}.create`)
+  @RequirePermission(`${VENDOR_PROFILES}.create`)
   @SelfAudited()
   create(
     @ZodBody(vendorCreateRequest) body: VendorCreateRequest,
@@ -67,14 +73,26 @@ export class VendorsController {
     return this.vendors.create(principal, body);
   }
 
+  /** One status for up to 200 vendors at once (AC-23.3). */
+  @Post("status")
+  @HttpCode(200)
+  @RequirePermission(`${VENDOR_PROFILES}.update`)
+  @SelfAudited()
+  changeStatus(
+    @ZodBody(vendorStatusChangeRequest) body: VendorStatusChangeRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<VendorStatusChangeResponse> {
+    return this.statuses.change(principal, body);
+  }
+
   @Get(":vendorId")
-  @RequirePermission(`${KEY}.read`)
+  @RequirePermission(`${VENDOR_PROFILES}.read`)
   get(@ZodParams(vendorParam) { vendorId }: VendorParam): Promise<VendorProfile> {
     return this.vendors.get(vendorId);
   }
 
   @Patch(":vendorId")
-  @RequirePermission(`${KEY}.update`)
+  @RequirePermission(`${VENDOR_PROFILES}.update`)
   @SelfAudited()
   update(
     @ZodParams(vendorParam) { vendorId }: VendorParam,
@@ -85,7 +103,7 @@ export class VendorsController {
   }
 
   @Delete(":vendorId")
-  @RequirePermission(`${KEY}.delete`)
+  @RequirePermission(`${VENDOR_PROFILES}.delete`)
   @SelfAudited()
   remove(
     @ZodParams(vendorParam) { vendorId }: VendorParam,

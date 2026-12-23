@@ -51,8 +51,7 @@ const type = async (testID: string, text: string) =>
   fireEvent.changeText(await screen.findByTestId(testID), text);
 const inside = async (testID: string) => within(await screen.findByTestId(testID));
 /** Which of the page's buttons there are, in order. */
-const buttons = async () => {
-  await screen.findByTestId("budget-line-status");
+const buttons = () => {
   const all = ["ask", "take-back", "edit", "correct", "show", "hide", "remove"];
   return all.filter((each) => screen.queryByTestId(`budget-line-${each}`) !== null);
 };
@@ -131,8 +130,11 @@ describe("what each role may do with it (permission-matrix §5.7)", () => {
     ["the hotel team, a line of its own", "HT", HALL, ["edit"]],
     ["the Creative Director, any line", "CD", HALL, []],
   ] as const)("%s", async (_, role, line, may) => {
-    await renderWithApi(pageOf(line), budgetApi(weddingsMe([role])).fetch);
-    expect(await buttons()).toEqual(may);
+    const client = await renderWithApi(pageOf(line), budgetApi(weddingsMe([role])).fetch);
+    // Who is reading decides them: nothing may still be on its way, and then the page is drawn from it.
+    await screen.findByTestId("budget-line-status");
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    await waitFor(() => expect(buttons()).toEqual(may));
   });
 
   it("keeps the cost from someone who may not know it, and asks for none", async () => {

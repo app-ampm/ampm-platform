@@ -8,14 +8,12 @@ import {
   type MediaAssetUpdateRequest,
   type MediaAssetView,
   type MediaDownloadUrl,
-  type MediaKind,
   type MediaRemovedResponse,
-  type MediaRightsStatus,
   type MediaVariant,
-  type MediaVisibility,
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { addMedia, type AddMediaInput } from "./add-media";
 
 /** The prefix of every hotel's media list, to refresh them all after a write that touched many hotels. */
 export const HOTEL_MEDIA_QUERY_KEY = ["media", "hotel"] as const;
@@ -39,18 +37,7 @@ export function useHotelMedia(hotelId: string) {
   });
 }
 
-export interface AddHotelMediaInput {
-  /** The raw file bytes (a File/Blob on web). */
-  readonly file: BodyInit;
-  readonly mimeType: string;
-  readonly sizeBytes: number;
-  /** image or video: the registered kind. The server verifies it against the bytes' content (AC-20.2). */
-  readonly kind: MediaKind;
-  /** Detail set at creation (the add sheet collects these); an omitted field takes the server's default. */
-  readonly caption?: string | null;
-  readonly visibility?: MediaVisibility;
-  readonly rightsStatus?: MediaRightsStatus;
-}
+export type AddHotelMediaInput = AddMediaInput;
 
 /**
  * Add a photo or video to a hotel: register the asset (`POST /media`), then upload its raw bytes
@@ -64,36 +51,12 @@ export function useAddHotelMedia(hotelId: string) {
   const api = useApiClient();
   const queryClient = useQueryClient();
   return useMutation<MediaAssetView, Error, AddHotelMediaInput>({
-    mutationFn: async ({ file, mimeType, sizeBytes, kind, caption, visibility, rightsStatus }) => {
-      const asset = await api.request("/media", {
-        method: "POST",
-        body: {
-          ownerType: "hotel",
-          ownerId: hotelId,
-          kind,
-          mimeType,
-          sizeBytes,
-          ...(caption !== undefined ? { caption } : {}),
-          ...(visibility !== undefined ? { visibility } : {}),
-          ...(rightsStatus !== undefined ? { rightsStatus } : {}),
-        },
-        schema: mediaAssetView,
-      });
-      try {
-        return await api.upload(`/media/${asset.id}/upload`, {
-          body: file,
-          contentType: "application/octet-stream",
-          schema: mediaAssetView,
-        });
-      } catch (error) {
-        // The register succeeded but the bytes never landed: soft-delete the pending placeholder so a
-        // retry does not pile up orphaned "Scanning" rows in the staff list (best effort).
-        await api
-          .request(`/media/${asset.id}`, { method: "DELETE", schema: mediaRemovedResponse })
-          .catch(() => undefined);
-        throw error;
-      }
-    },
+    mutationFn: (input) =>
+      addMedia(
+        api,
+        { path: "/media", owner: { ownerType: "hotel", ownerId: hotelId }, schema: mediaAssetView },
+        input,
+      ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: hotelMediaQueryKey(hotelId) });
     },

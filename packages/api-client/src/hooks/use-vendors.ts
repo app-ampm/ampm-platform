@@ -4,6 +4,7 @@ import {
   vendorPage,
   vendorProfile,
   vendorRemovedResponse,
+  vendorStatusChangeResponse,
   type VendorCounts,
   type VendorCountsQuery,
   type VendorCreateInput,
@@ -11,6 +12,8 @@ import {
   type VendorListQuery,
   type VendorProfile,
   type VendorRemovedResponse,
+  type VendorStatusChangeRequest,
+  type VendorStatusChangeResponse,
   type VendorUpdateRequest,
 } from "@ampm/core";
 
@@ -126,5 +129,20 @@ export function useRemoveVendor() {
       queryClient.removeQueries({ queryKey: [...VENDORS_QUERY_KEY, vendorId] });
       readAgain();
     },
+  });
+}
+
+/** Say of up to 200 vendors at once where AMPM stands with them. All of them change, or none does. */
+export function useChangeVendorStatuses() {
+  const api = useApiClient();
+  const readAgain = useReadVendorsAgain();
+  return useMutation<VendorStatusChangeResponse, Error, VendorStatusChangeRequest>({
+    mutationFn: (body) =>
+      api.request(`${VENDORS_PATH}/status`, {
+        method: "POST",
+        body,
+        schema: vendorStatusChangeResponse,
+      }),
+    onSettled: readAgain,
   });
 }

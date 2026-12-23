@@ -5,7 +5,8 @@ import { useWaitingChats } from "@/features/chat-console/use-waiting-chats";
 import { dueNow } from "@/features/tasks/tasks.format";
 import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 
-import { hasStaffArea, type StaffAreaKey } from "./staff-areas";
+import type { StaffAreaKey } from "./staff-area-list";
+import { hasStaffArea } from "./staff-areas";
 
 /** Once a minute is often enough for a number in the menu. */
 const REFRESH_MS = 60_000;

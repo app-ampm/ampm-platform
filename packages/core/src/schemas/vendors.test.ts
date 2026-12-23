@@ -9,13 +9,14 @@ import {
   vendorListItem,
   vendorListQuery,
   vendorProfile,
+  vendorStatusChangeRequest,
   vendorUpdateRequest,
 } from "./vendors";
 
 const CATEGORY = "0192f3a0-7d3e-7b1a-9c2f-0000000000d1";
 const VENDOR = "0192f3a0-7d3e-7b1a-9c2f-0000000000d2";
 
-const LISTED = {
+const SUMMARY = {
   id: VENDOR,
   name: "Monsoon Frames",
   status: "active",
@@ -24,8 +25,9 @@ const LISTED = {
   baseCity: "Udaipur",
   serviceArea: null,
 };
+const LISTED = { ...SUMMARY, coverUrl: null };
 const PROFILE = {
-  ...LISTED,
+  ...SUMMARY,
   descriptionClient: null,
   website: null,
   instagramHandle: null,
@@ -95,6 +97,20 @@ describe("a vendor, as requests carry one (TW-61, D-328)", () => {
     for (const field of ["phone", "contactName", "internalNotes", "internalRating"]) {
       expect(vendorUpdateRequest.safeParse({ [field]: null }).success, field).toBe(false);
     }
+  });
+});
+
+describe("one status for many vendors (AC-23.3)", () => {
+  const ids = (count: number) =>
+    Array.from({ length: count }, (_, at) => VENDOR.slice(0, -4) + String(at).padStart(4, "0"));
+
+  it("takes up to 200 of them, each once", () => {
+    const allows = (vendorIds: readonly string[]) =>
+      vendorStatusChangeRequest.safeParse({ vendorIds, status: "inactive" }).success;
+    expect(allows(ids(200))).toBe(true);
+    expect(allows(ids(201))).toBe(false);
+    expect(allows([])).toBe(false);
+    expect(allows([VENDOR, VENDOR])).toBe(false);
   });
 });
 

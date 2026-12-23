@@ -1,21 +1,26 @@
-import type { MediaAssetView } from "@ampm/core";
 import { cn, Row, Stack, Text } from "@ampm/ui";
 
 import { MediaChips } from "./media-chips";
 import { MediaItemActions } from "./media-item-actions";
 import { MediaThumb } from "./media-thumb";
-import { mediaName } from "./media.format";
+import { mediaName, type MediaItem } from "./media.format";
 
-export interface MediaRowProps {
-  readonly media: MediaAssetView;
-  readonly onEdit: (media: MediaAssetView) => void;
-  readonly onDelete: (media: MediaAssetView) => void;
+export interface MediaRowProps<Item extends MediaItem = MediaItem> {
+  readonly media: Item;
+  /** Both left out for someone who may only look. */
+  readonly onEdit?: ((media: Item) => void) | undefined;
+  readonly onDelete?: ((media: Item) => void) | undefined;
   /** The first row of the card has no line above it. */
   readonly isFirst?: boolean | undefined;
 }
 
 /** One photo or video on a phone: the picture, its name and chips, then edit and remove under them. */
-export function MediaRow({ media, onEdit, onDelete, isFirst = false }: MediaRowProps) {
+export function MediaRow<Item extends MediaItem>({
+  media,
+  onEdit,
+  onDelete,
+  isFirst = false,
+}: MediaRowProps<Item>) {
   return (
     <Row
       gap={3}
@@ -29,7 +34,9 @@ export function MediaRow({ media, onEdit, onDelete, isFirst = false }: MediaRowP
           {mediaName(media)}
         </Text>
         <MediaChips media={media} />
-        <MediaItemActions media={media} onEdit={onEdit} onDelete={onDelete} />
+        {onEdit && onDelete ? (
+          <MediaItemActions media={media} onEdit={onEdit} onDelete={onDelete} />
+        ) : null}
       </Stack>
     </Row>
   );

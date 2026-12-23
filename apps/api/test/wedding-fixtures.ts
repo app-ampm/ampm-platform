@@ -167,6 +167,7 @@ export async function removeTestVendors(prisma: PrismaService, tag: string): Pro
   });
   const ids = { in: rows.map(({ id }) => id) };
   const document = { ownerType: "vendor", ownerId: ids } as const;
+  await prisma.mediaAsset.deleteMany({ where: document });
   await prisma.vendorAvailability.deleteMany({ where: { vendorId: ids } });
   await prisma.vendorCategoryLink.deleteMany({ where: { vendorId: ids } });
   await prisma.vendor.deleteMany({ where: { id: ids } });
