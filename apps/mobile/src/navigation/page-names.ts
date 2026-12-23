@@ -25,6 +25,7 @@ const UNLISTED = {
   "/enquiries/[id]/preview": "What the client sees",
   "/enquiries/[id]/proposal": "Proposal",
   "/field-notes": "Field notes",
+  "/finance/reports/[report]": "Report",
   "/forgot-password": "Forgot your password",
   "/gallery": "Component gallery",
   // The menu calls it Today, beside the calendar it is listed with.

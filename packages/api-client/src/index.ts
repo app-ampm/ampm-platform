@@ -42,6 +42,7 @@ export {
   type SubscriptionReportFilter,
 } from "./hooks/use-subscription-report";
 export * from "./hooks/leads"; // the lead, its timeline, actions, convert, demo and the funnel
+export * from "./hooks/use-reports"; // the reports over the weddings (TW-83, D-342)
 export { useDemoContact } from "./hooks/use-demo-contact"; // Talk to AMPM from the demo (DM-01)
 // Module A admin console (feature 5.1): the staff directory (TW-90). Staff-only; gated server-side.
 export {

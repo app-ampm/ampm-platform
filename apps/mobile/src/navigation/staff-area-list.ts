@@ -1,7 +1,7 @@
 import type { Href } from "expo-router";
 
 import { WEDDINGS_FEATURE } from "@ampm/core";
-import type { Subject } from "@ampm/policy";
+import { reportKey, WEDDING_REPORTS, type Subject } from "@ampm/policy";
 import type { IconName } from "@ampm/ui";
 
 import { ADMIN_SECTIONS } from "@/features/admin/admin-sections";
@@ -37,8 +37,8 @@ export type StaffAreaPath =
 export interface StaffPage {
   readonly label: string;
   readonly href: Extract<Href, string>;
-  /** The key a role must grant to see the page; `null` for everyone who has the area. */
-  readonly permission: string | null;
+  /** The key a role must grant to see the page, or any one of several; `null` for everyone who has the area. */
+  readonly permission: string | readonly string[] | null;
   /** Also shown to a role whose grant is limited to records about one of these, as an area's own is. */
   readonly about?: readonly Subject[] | undefined;
   readonly isAboutEveryone?: boolean | undefined;
@@ -53,7 +53,8 @@ export interface StaffArea {
   /** The phone tab's short name. */
   readonly tabLabel: string;
   readonly icon: IconName;
-  readonly href: StaffAreaPath;
+  /** Its own screen; for whoever has only pages of it (`isAlsoItsPages`), the first of theirs. */
+  readonly href: StaffPage["href"];
   /** The read key a role must grant to see the area; `null` for an area every staff member has. */
   readonly permission: string | null;
   /**
@@ -74,6 +75,11 @@ export interface StaffArea {
   readonly narrowsWith?: string | undefined;
   /** The switch that must be on for anyone to have the area (`MeResponse.features`, D-306). */
   readonly feature?: string | undefined;
+  /**
+   * Also there for a role that doesn't open its own screen but does open a page a switch brought: a Project
+   * Manager's reports, in Finance (D-342).
+   */
+  readonly isAlsoItsPages?: boolean | undefined;
   readonly pages?: readonly StaffPage[] | undefined;
 }
 
@@ -82,6 +88,12 @@ export const ADMIN_PERMISSION = "admin.staff_users.update";
 
 /** What opens the weddings, and with them the calendar of what is on (TW-02). */
 const READ_WEDDINGS = "projects.wedding_projects.read";
+
+/** What clients owe and hold: Finance's own screen (permission-matrix §5.16). */
+const READ_SUBSCRIPTIONS = "reports.subscription_status_payment_history.read";
+
+/** What runs a report over the weddings: each has a right of its own, and any of them opens the page (TW-83). */
+const RUN_REPORTS = [...new Set(WEDDING_REPORTS.map((report) => reportKey(report, "read")))];
 
 /** The admin console's landing: Settings on a phone, where its pages are a list rather than a menu. */
 export const ADMIN_CONSOLE = "/admin";
@@ -248,9 +260,10 @@ export const STAFF_AREAS: readonly StaffArea[] = [
     href: "/finance",
     // The area's screen is the subscription status report (permission-matrix §5.16: SA, SM, FA), the
     // read Finance has, where its field-conditioned CRM grants refuse every list (D-127, D-128).
-    permission: "reports.subscription_status_payment_history.read",
+    permission: READ_SUBSCRIPTIONS,
+    isAlsoItsPages: true,
     pages: [
-      { label: "Payments", href: "/finance", permission: null },
+      { label: "Payments", href: "/finance", permission: READ_SUBSCRIPTIONS },
       {
         // What clients pay for their weddings, and what hotels and vendors ask for (TW-82, D-325).
         label: "Wedding payments",
@@ -262,6 +275,12 @@ export const STAFF_AREAS: readonly StaffArea[] = [
         label: "Check against the bank",
         href: "/finance/reconciliation",
         permission: "crm.payments.read",
+      },
+      {
+        label: "Reports",
+        href: "/finance/reports",
+        permission: RUN_REPORTS,
+        feature: WEDDINGS_FEATURE,
       },
       {
         label: "Where leads come from",

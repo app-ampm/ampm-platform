@@ -1479,7 +1479,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Who.** Per permission-matrix §5.16. **Template.** T1 of reports; each report is a T1 with filters, a table, counts and an Export action.
 **Regions.** Lead source and conversion funnel; subscription status and payment history; hotel shortlist, enquiries, visits and milestones; wedding progress, deadlines and approvals; budget estimate, approved, payments, actual and variance (client view); internal cost and margin; vendor selection, contracts, deliverables and payments; RSVP progress and attendance; rooming and manifests; schedules, run-of-show and readiness; overdue tasks, incidents and closure.
 **Rules.** Exports strip sensitive, identity, bank and secret classes always and finance classes unless permitted (P-10); every export is audited.
-**Phase and references.** 2 to 5.
+**As built (6c, D-342).** "Reports", a page of Finance. Phase 2 has six: how weddings are going, what families answered, what families pay, what weddings cost us, vendors on weddings, and requests to hotels; the lead funnel stands beside them and the subscriptions stay on Finance. The hub has a card for each report the person's role has, with the finding as its title ("Families have paid 9% of what they approved") and a few bars. A report has its own page: the same finding, then a row for each thing, which opens where that thing is looked after. It narrows to weddings under way, finished or all, to one wedding, to the answers that wait or are late, or to requests since a day. Costs and margins are in the panel only the team sees. A margin is told against AMPM's target once a Super Admin sets one in Rules. "Download" is on the report, for the roles that may take it, and holds what the page shows. RSVP, rooming, schedules and incidents come with Phases 3 and 4.
+**Phase and references.** 2 to 5 · D-342.
 
 ### TW-84 Final accounts
 **Purpose.** Reconcile and approve a wedding's accounts before closure (SPEC §3 "final account").
@@ -1512,7 +1513,7 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 **Purpose.** Templates per event and channel, with provider template identifiers (WhatsApp approved template, SMS DLT template); channel enablement; test send. **Who.** SA. **Phase.** 1 · A-11 (Q11).
 
 ### TW-95 Configuration
-**Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), how long before its day a vendor should have signed (D-340), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
+**Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), how long before its day a vendor should have signed (D-340), the margin AMPM means to keep (D-342), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
 
 ### TW-96 Audit log
 **Purpose.** Search the append-only history (SPEC §10). **Who.** SA all; FA finance entities; PM (a) own projects. **Regions.** Filters (actor, entity, action, project, date); row detail with before and after (secrets masked); export (SA). **Phase.** 1.

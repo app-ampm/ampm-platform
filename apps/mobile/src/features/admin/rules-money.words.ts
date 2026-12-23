@@ -6,6 +6,7 @@ import {
   daysBefore,
   howMany,
   neverAtZero,
+  noneAtZero,
   percent,
   text,
   yesNo,
@@ -121,6 +122,14 @@ export const MONEY_RULES: readonly RuleWords[] = [
     name: "Families see what you plan",
     note: "They always see what they approved",
     show: yesNo,
+  },
+  {
+    group: "money",
+    setting: "finance.margin_target",
+    path: "percent",
+    name: "We mean to keep, of each wedding",
+    note: "The reports say which weddings leave less",
+    show: noneAtZero(percent),
   },
   {
     group: "money",

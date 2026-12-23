@@ -3,6 +3,7 @@ import {
   HOTEL_IMPORT_TEMPLATES,
   capitalised,
   countWord,
+  csvText,
   figureText,
   listInWords,
   type HotelImportKind,
@@ -12,7 +13,6 @@ import {
   type HotelImportRowReport,
 } from "@ampm/core";
 
-import { csvText } from "../admin/csv";
 import { IMPORT_KIND_COPY, kindCount } from "./hotel-import.kinds";
 import { rateRowNames } from "./hotel-import.rates";
 import { MAX_SIZE_TEXT } from "./hotel-import.rules";

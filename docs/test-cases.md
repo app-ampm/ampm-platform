@@ -941,7 +941,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** RG (a), FA, PM (a), PM (other).
 - **Steps.** Export the guest list, the budget and the manifests as each.
 - **Expected.** RG's file has no sensitive or identity fields; FA's budget export includes internal cost; PM (a)'s export is limited to their projects and PM (other) receives 404; every export writes an audit event with filters and row count.
-- **References.** Permission-matrix §5.16, §9; P-10.
+- **References.** Permission-matrix §5.16, §9; P-10; D-342. Automated in `apps/api/test/report-exports.e2e-spec.ts` for the six reports of Phase 2; the guest list and the manifests join in Phase 3. A budget's file holds the client's amounts, and the costs are a file of their own that a Project Manager does not take.
 
 #### AC-12.7 No self-escalation of roles
 - **Type and priority.** Generated authorisation suite, P1, Phase 1, automated.
@@ -1501,7 +1501,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** API integration, P1, Phase 2 to 5, automated.
 - **Steps.** Run each report against the seed with known expected totals.
 - **Expected.** Totals and counts match the seed exactly; filters apply.
-- **References.** TW-83.
+- **References.** TW-83; D-342. Automated in `apps/api/test/reports.e2e-spec.ts` for the six reports of Phase 2.
 
 #### AC-30.2 Report permissions
 - **Type and priority.** Generated authorisation suite, P1, automated.

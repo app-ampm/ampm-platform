@@ -3,7 +3,7 @@ import type { LateWeddingList, WeddingLate } from "@ampm/core";
 
 import { isoDay } from "../../db/stored-times.js";
 import type { Principal } from "../../policy/principal.types.js";
-import type { WeddingInHand } from "../projects/wedding-projects.repository.js";
+import type { WeddingInHand } from "../projects/wedding-lists.repository.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { LateTaskReads } from "../tasks/late-tasks.service.js";
 import { UnconfirmedVendors } from "../vendors/options/unconfirmed-vendors.service.js";

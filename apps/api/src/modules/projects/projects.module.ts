@@ -23,6 +23,7 @@ import { WeddingPeopleController } from "./wedding-people.controller.js";
 import { WeddingPlacesController } from "./wedding-places.controller.js";
 import { WeddingPlacesService } from "./wedding-places.service.js";
 import { WeddingProjectsController } from "./wedding-projects.controller.js";
+import { WeddingListsRepository } from "./wedding-lists.repository.js";
 import { WeddingProjectsRepository } from "./wedding-projects.repository.js";
 import { WeddingProjectsService } from "./wedding-projects.service.js";
 import { WeddingRecords } from "./wedding-records.service.js";
@@ -66,6 +67,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
     WeddingsFeatureGuard,
     WeddingProjectsService,
     WeddingProjectsRepository,
+    WeddingListsRepository,
     WeddingStatusService,
     ClientWeddingsService,
     WeddingCreate,

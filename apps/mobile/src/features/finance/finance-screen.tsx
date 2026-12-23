@@ -18,6 +18,7 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
+import { ReportsDoor } from "@/features/reports/reports-door";
 import { OwedDoor } from "@/features/wedding-payments/owed-door";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -170,6 +171,7 @@ export function FinanceScreen({ tabBar, initialTab = "awaiting" }: FinanceScreen
       }
     >
       {isPhone ? <OwedDoor /> : null}
+      {isPhone ? <ReportsDoor /> : null}
       <FinanceBody {...body} />
       <RecordPaymentSheet
         subscriptionId={recording?.subscriptionId ?? null}

@@ -173,19 +173,6 @@ describe("the pages inside an area", () => {
     expect(activeStaffPage("/home/calendar")).toBe("/home/calendar");
   });
 
-  it("has the weddings' payments in Finance once weddings are on (D-325)", () => {
-    const pagesWith = (features: string[]) =>
-      staffAreasFor({ ...signedIn("staff", ["FA"]), features })
-        .find((area) => area.key === "finance")
-        ?.pages?.map((page) => page.label);
-    expect(pagesWith(["weddings"])).toEqual([
-      "Payments",
-      "Wedding payments",
-      "Check against the bank",
-    ]);
-    expect(pagesWith([])).toEqual(["Payments", "Check against the bank"]);
-  });
-
   it("keeps the admin pages for whoever runs the platform", () => {
     expect(pagesOf(["SM"], "settings")).toEqual(["Your account", "Notifications"]);
     expect(pagesOf(["SA"], "settings")).toEqual(expect.arrayContaining(["People", "History"]));

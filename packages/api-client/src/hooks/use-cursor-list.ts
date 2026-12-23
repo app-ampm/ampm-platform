@@ -18,6 +18,8 @@ export interface CursorListOptions {
   readonly keepPreviousData?: boolean | undefined;
   /** How often to ask again, in milliseconds, for a list counted in a menu that stays on screen. */
   readonly refetchInterval?: number | undefined;
+  /** How long, in milliseconds, what was read may be shown again without asking; the client's own when left out. */
+  readonly staleTime?: number | undefined;
 }
 
 /** A cursor-paginated list flattened for the UI: the loaded items plus the load-more affordances. */
@@ -39,6 +41,48 @@ export interface CursorListResult<T> {
 }
 
 /**
+ * The same list with its first page beside it, for a list whose pages carry something about all of its rows (what a
+ * report adds up to). Null until the first page is there.
+ *
+ *   const { first, ...rows } = useCursorPages([...REPORTS_QUERY_KEY, "budgets"], fetchPage);
+ *   first?.summary.received;
+ */
+export function useCursorPages<T, Page extends CursorPage<T>>(
+  queryKey: readonly unknown[],
+  fetchPage: (cursor: string | undefined, signal: AbortSignal) => Promise<Page>,
+  options: CursorListOptions = {},
+): CursorListResult<T> & { readonly first: Page | null } {
+  const query = useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam, signal }) => fetchPage(pageParam, signal),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval ?? false,
+    ...(options.staleTime === undefined ? {} : { staleTime: options.staleTime }),
+    // Hold the last list while a changed key loads (filter/search), like useQuery's keepPreviousData; the
+    // first load of a key (no previous pages) still shows the pending state.
+    ...(options.keepPreviousData ? { placeholderData: keepPreviousData } : {}),
+  });
+  const pages = query.data?.pages ?? [];
+  return {
+    first: pages[0] ?? null,
+    items: pages.flatMap((page) => page.items),
+    isPending: query.isPending,
+    // Only the initial load failing (no page loaded) is a full-list error. A failed `fetchNextPage`
+    // keeps the loaded pages in `data` and merely flips `isError`, so passing that through would wipe a
+    // list that is already on screen — it is surfaced as `loadMoreError` on the footer instead.
+    isError: query.isLoadingError,
+    error: query.error,
+    refetch: () => void query.refetch(),
+    hasMore: query.hasNextPage,
+    loadMore: () => void query.fetchNextPage(),
+    isLoadingMore: query.isFetchingNextPage,
+    loadMoreError: query.isFetchNextPageError,
+  };
+}
+
+/**
  * A cursor-paginated list backed by `useInfiniteQuery`: it keeps the loaded pages, flattens their items,
  * and exposes `hasMore` / `loadMore` / `isLoadingMore` for a "Load more" footer. The CRM list hooks
  * (`useLeads`, `useAccounts`, `usePayments`) delegate here so every list paginates the same way. Invalidating
@@ -54,30 +98,6 @@ export function useCursorList<T>(
   fetchPage: (cursor: string | undefined, signal: AbortSignal) => Promise<CursorPage<T>>,
   options: CursorListOptions = {},
 ): CursorListResult<T> {
-  const query = useInfiniteQuery({
-    queryKey,
-    queryFn: ({ pageParam, signal }) => fetchPage(pageParam, signal),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-    enabled: options.enabled ?? true,
-    refetchInterval: options.refetchInterval ?? false,
-    // Hold the last list while a changed key loads (filter/search), like useQuery's keepPreviousData; the
-    // first load of a key (no previous pages) still shows the pending state.
-    ...(options.keepPreviousData ? { placeholderData: keepPreviousData } : {}),
-  });
-  const pages = query.data?.pages ?? [];
-  return {
-    items: pages.flatMap((page) => page.items),
-    isPending: query.isPending,
-    // Only the initial load failing (no page loaded) is a full-list error. A failed `fetchNextPage`
-    // keeps the loaded pages in `data` and merely flips `isError`, so passing that through would wipe a
-    // list that is already on screen — it is surfaced as `loadMoreError` on the footer instead.
-    isError: query.isLoadingError,
-    error: query.error,
-    refetch: () => void query.refetch(),
-    hasMore: query.hasNextPage,
-    loadMore: () => void query.fetchNextPage(),
-    isLoadingMore: query.isFetchingNextPage,
-    loadMoreError: query.isFetchNextPageError,
-  };
+  const { first: _first, ...list } = useCursorPages<T, CursorPage<T>>(queryKey, fetchPage, options);
+  return list;
 }

@@ -77,6 +77,12 @@ describe("ruleGroups", () => {
     expect(valueOf("budget.family_view", { showsPlanned: false }, "showsPlanned")).toBe("No");
   });
 
+  it("says what AMPM means to keep of a wedding, once somebody set it (D-342)", () => {
+    const said = (percent: number) => valueOf("finance.margin_target", { percent }, "percent");
+    expect(said(18)).toBe("18%");
+    expect(said(0)).toBe("Not set");
+  });
+
   it("says how far a change goes before others look again (D-327)", () => {
     const value = CONFIG_REGISTRY["weddings.large_changes"].default;
     const said = (path: string) => valueOf("weddings.large_changes", value, path);

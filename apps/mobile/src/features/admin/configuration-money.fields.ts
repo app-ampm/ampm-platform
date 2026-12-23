@@ -105,3 +105,15 @@ export const LARGE_CHANGES: readonly ConfigEditField[] = [
     help: "0 asks for it the same day.",
   },
 ];
+
+/** How much of a wedding's price AMPM means to keep, which the report on margins measures by (TW-83, D-342). */
+export const MARGIN_TARGET: readonly ConfigEditField[] = [
+  {
+    path: "percent",
+    label: "What we mean to keep of a wedding, in percent",
+    kind: "int",
+    min: 0,
+    max: 100,
+    help: "Of what the family approved. The report says which weddings leave less. 0 sets no target.",
+  },
+];

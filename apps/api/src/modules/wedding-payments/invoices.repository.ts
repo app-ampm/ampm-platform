@@ -30,6 +30,15 @@ const INVOICE_SELECT = {
 
 export type InvoiceRow = Prisma.InvoiceGetPayload<{ select: typeof INVOICE_SELECT }>;
 
+/** Where a bill stands and when it is due, and not what it comes to. */
+const BILL_STANDING = {
+  vendorAssignmentId: true,
+  status: true,
+  dueDate: true,
+} as const satisfies Prisma.InvoiceSelect;
+
+export type VendorBillRow = Prisma.InvoiceGetPayload<{ select: typeof BILL_STANDING }>;
+
 /** What is printed on an invoice, whoever made it: rupees to the paisa, and days as "2027-01-15". */
 export interface InvoiceTerms {
   readonly invoiceNumber: string;
@@ -110,6 +119,18 @@ export class InvoicesRepository {
     return this.prisma.invoice.findMany({
       where: { vendorAssignmentId: { in: [...optionIds] }, deletedAt: null },
       select: { id: true, vendorAssignmentId: true },
+    });
+  }
+
+  /** Where these vendors' invoices stand, and when each is due; a draft and a cancelled one ask for nothing. */
+  owedToVendors(optionIds: readonly string[]): Promise<VendorBillRow[]> {
+    return this.prisma.invoice.findMany({
+      where: {
+        vendorAssignmentId: { in: [...optionIds] },
+        status: { in: ["issued", "partially_paid", "paid"] },
+        deletedAt: null,
+      },
+      select: BILL_STANDING,
     });
   }
 

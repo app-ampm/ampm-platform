@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { useMe } from "@ampm/api-client";
 import { EmptyState, QueryErrorState, Screen, ScreenHeader, Skeleton, Stack } from "@ampm/ui";
 
+import { useFinanceHome } from "@/features/finance/use-finance-home";
+import { ReportsDoor } from "@/features/reports/reports-door";
 import { WEDDINGS_OFF } from "@/features/weddings/weddings.format";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
@@ -47,7 +49,8 @@ function OwedBody() {
  */
 export function OwedScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
   const { isWide } = useWindowClass();
-  const back = useBackTo("/finance");
+  const home = useFinanceHome();
+  const back = useBackTo(home);
   return (
     <Screen
       width="wide"
@@ -61,6 +64,8 @@ export function OwedScreen({ tabBar }: { readonly tabBar?: ReactNode }) {
       }
       testID="wedding-payments-all"
     >
+      {/* A role without Finance's own screen, where a phone finds the reports, finds them here (D-342). */}
+      {isWide || home === "/finance" ? null : <ReportsDoor />}
       <OwedBody />
     </Screen>
   );

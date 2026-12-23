@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 5 (slices 1a to 5d, D-304 to D-339) and 6a and 6b (D-340, D-341) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 5 (slices 1a to 5d, D-304 to D-339) and 6a to 6c (D-340 to D-342) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -145,7 +145,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 |---|---|---|
 | **6a What is late**, built 23 December | Overdue tasks, unpaid milestones and unconfirmed vendors on the team home and the wedding dashboard, each only for roles that may see it. | AC-29.4 |
 | **6b Calendar**, built 24 December | TW-02 month and week, plus a personal feed for the phone's calendar with titles and times only. | TW-02 |
-| **6c Reports and exports** | TW-83: wedding progress, approvals, budget, margin, vendors, hotel requests, beside the two reports that exist. One export path that strips what a role may not take and records who took it. | AC-12.6, 30.1, 30.2 |
+| **6c Reports and exports**, built 24 December | TW-83: wedding progress, approvals, budget, margin, vendors, hotel requests, beside the two reports that exist. One export path that strips what a role may not take and records who took it. | AC-12.6, 30.1, 30.2 |
 | **6d Accounting export** | Invoices, payments and costs as a spreadsheet file for AMPM's accountant. | Architecture §10 |
 
 ### Module 7 · End to end and gate G2
@@ -312,6 +312,13 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 6b | The board's "Add" | Left out. Each thing is added where it belongs, and opens there. |
 | 6b | What a phone shows to whoever picks it up | Titles, days and times, with the wedding's name. Of the tasks only the person's own. No place, client or amount. |
 | 6b | A wedding's day with no function on it yet | It is on the calendar all the same, under the wedding's name. |
+| 6c | The board shows AMPM's margin against a target, and nobody gave one | A setting in Rules, not set. Until it is, the report gives the margins and measures them by nothing. AMPM to set. |
+| 6c | "Wedding progress, deadlines, approval tracker" is one row of the table | Two reports: how the weddings are going, and what the families answered. |
+| 6c | Costs beside what the family pays | Two reports, so the one with the client's amounts never holds a cost. |
+| 6c | Lines approved with no cost yet | Left out of the margin, and counted in words beside it. |
+| 6c | The board's one "Download" for the hub | On each report, so that a file is what its page shows and its filters are kept with it. |
+| 6c | The two reports that exist | Not changed. The lead funnel still has no file to take, though Sales may (§5.16). |
+| 6c | Who finds the reports | They are a page of Finance, which now opens for Project Managers, the Hotel team and Vendor Coordinators too, once weddings are on, for the pages their roles have. |
 
 ## 7. What is needed from you and AMPM
 

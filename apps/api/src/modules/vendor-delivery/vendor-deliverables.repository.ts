@@ -72,6 +72,16 @@ export class VendorDeliverablesRepository {
     });
   }
 
+  /** Where everything these vendors bring stands, for the report on them (D-342). */
+  standing(
+    vendorAssignmentIds: readonly string[],
+  ): Promise<Pick<DeliverableRow, "vendorAssignmentId" | "status" | "dueDate">[]> {
+    return this.prisma.vendorDeliverable.findMany({
+      where: { vendorAssignmentId: { in: [...vendorAssignmentIds] }, deletedAt: null },
+      select: { vendorAssignmentId: true, status: true, dueDate: true },
+    });
+  }
+
   find(
     vendorAssignmentId: string,
     id: string,

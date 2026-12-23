@@ -21,6 +21,8 @@ import { TaskPeople } from "./task-people.service.js";
 import { TaskStatusService } from "./task-status.service.js";
 import { TaskStepsRepository } from "./task-steps.repository.js";
 import { TaskStepsService } from "./task-steps.service.js";
+import { TaskStandingsRepository } from "./task-standings.repository.js";
+import { TaskStandings } from "./task-standings.service.js";
 import { TasksController } from "./tasks.controller.js";
 import { TasksRepository } from "./tasks.repository.js";
 import { TasksService } from "./tasks.service.js";
@@ -52,9 +54,11 @@ import { TasksService } from "./tasks.service.js";
     ReviewTasks,
     LateTaskReads,
     TaskDays,
+    TaskStandingsRepository,
+    TaskStandings,
   ],
   // A large change of a wedding is given out as tasks by the module that finds whom it touches (D-327). The team's
-  // home and a wedding's own page say what is late (D-340), and its calendar what is due when (D-341).
-  exports: [ReviewTasks, LateTaskReads, TaskDays],
+  // home and a wedding's own page say what is late (D-340), and its calendar what is due when (D-341). A report counts how far each has got (D-342).
+  exports: [ReviewTasks, LateTaskReads, TaskDays, TaskStandings],
 })
 export class TasksModule {}

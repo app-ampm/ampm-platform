@@ -8,11 +8,13 @@ import { listReach } from "../../policy/list-reach.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingHotelsRepository, type LockedWedding } from "./wedding-hotels.repository.js";
 import {
-  WeddingProjectsRepository,
+  WeddingListsRepository,
+  type ReportAsk,
+  type ReportWeddingRow,
   type WeddingInHand,
   type WeddingOnCalendar,
-  type WeddingRow,
-} from "./wedding-projects.repository.js";
+} from "./wedding-lists.repository.js";
+import { WeddingProjectsRepository, type WeddingRow } from "./wedding-projects.repository.js";
 import { WeddingTeamRepository, type TeamSeat } from "./wedding-team.repository.js";
 import { WeddingVenuesRepository } from "./wedding-venues.repository.js";
 
@@ -39,6 +41,7 @@ const weddingReach = (principal: Principal): Scope | null => listReach(principal
 export class WeddingRecords {
   constructor(
     private readonly weddings: WeddingProjectsRepository,
+    private readonly lists: WeddingListsRepository,
     private readonly hotels: WeddingHotelsRepository,
     private readonly venues: WeddingVenuesRepository,
     private readonly team: WeddingTeamRepository,
@@ -68,19 +71,34 @@ export class WeddingRecords {
   /** The weddings the caller reads that are not over yet, by name, the soonest first. */
   async openOnes(principal: Principal): Promise<WeddingPlace[]> {
     const scope = weddingReach(principal);
-    return scope ? this.weddings.openNames(principal, scope) : [];
+    return scope ? this.lists.openNames(principal, scope) : [];
   }
 
   /** The weddings the caller reads that AMPM is working on now, the soonest first: none that is on hold or closed. */
   async inHand(principal: Principal): Promise<WeddingInHand[]> {
     const scope = weddingReach(principal);
-    return scope ? this.weddings.inHand(principal, scope) : [];
+    return scope ? this.lists.inHand(principal, scope) : [];
   }
 
   /** The weddings the caller reads that have days on a calendar: all but those on hold, whose days nobody keeps. */
   async onCalendar(principal: Principal): Promise<WeddingOnCalendar[]> {
     const scope = weddingReach(principal);
-    return scope ? this.weddings.onCalendar(principal, scope) : [];
+    return scope ? this.lists.onCalendar(principal, scope) : [];
+  }
+
+  /**
+   * The weddings a report is about, among those its own right reaches: that right brings the names and the days of
+   * the weddings with it (§5.16). One asked for by its id and out of that reach is the 404 of one that is not there.
+   */
+  async forReport(
+    principal: Principal,
+    access: Access,
+    ask: ReportAsk,
+    limit: number,
+  ): Promise<ReportWeddingRow[]> {
+    const rows = await this.lists.reported(principal, access.scope, ask, limit);
+    if (ask.projectId !== undefined && rows.length === 0) throw errors.notFound();
+    return rows;
   }
 
   /** AMPM's people on each of these weddings, whoever runs it first. */

@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
+import { indiaDate, type VendorPaymentStanding } from "@ampm/core";
 
 import { Prisma } from "../../generated/prisma/client.js";
 import { WeddingLedger } from "../crm/ledger/wedding-ledger.js";
-import { InvoicesRepository } from "./invoices.repository.js";
+import { InvoicesRepository, type VendorBillRow } from "./invoices.repository.js";
 
 /** What AMPM paid the vendors of its weddings, for the vendor's own page (TW-61, D-335). RESTRICTED-FINANCE. */
 @Injectable()
@@ -27,4 +28,29 @@ export class VendorBills {
     }
     return paid;
   }
+
+  /**
+   * Where AMPM stands with each of these vendors' bills, in a word and with no amount: whoever may run the report on
+   * vendors reads it (TW-83, D-342). One that sent none is not in the answer.
+   */
+  async standings(
+    optionIds: readonly string[],
+    now: Date,
+  ): Promise<ReadonlyMap<string, VendorPaymentStanding>> {
+    const bills = new Map<string, VendorBillRow[]>();
+    for (const bill of await this.invoices.owedToVendors(optionIds)) {
+      const id = bill.vendorAssignmentId;
+      if (id !== null) bills.set(id, [...(bills.get(id) ?? []), bill]);
+    }
+    return new Map([...bills].map(([id, theirs]) => [id, billsStanding(theirs, indiaDate(now))]));
+  }
+}
+
+/** One bill past its day is what matters first; then whether anything of them was paid. */
+function billsStanding(bills: readonly VendorBillRow[], today: Date): VendorPaymentStanding {
+  const owed = bills.filter(({ status }) => status !== "paid");
+  if (owed.length === 0) return "paid";
+  if (owed.some(({ dueDate }) => dueDate < today)) return "late";
+  const isStarted = owed.length < bills.length || owed.some(({ status }) => status !== "issued");
+  return isStarted ? "part_paid" : "to_pay";
 }

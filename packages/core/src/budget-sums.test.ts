@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { lineMargin, marginPercent, overspend, sumBudget, sumBudgetCosts } from "./budget-sums";
+import {
+  lineMargin,
+  marginPercent,
+  overPlan,
+  overspend,
+  sumBudget,
+  sumBudgetCosts,
+} from "./budget-sums";
 
 const inr = (minor: number) => ({ minor, currency: "INR" as const });
 const line = (
@@ -65,6 +72,18 @@ describe("sumBudgetCosts", () => {
       marginPercent: null,
       uncosted: 0,
     });
+  });
+});
+
+describe("overPlan (D-342)", () => {
+  it("compares what is approved with what was planned for the same lines, and leaves the others out", () => {
+    const overAndUnder = [line(1000, 1200), line(500, 400)];
+    expect(overPlan([...overAndUnder, line(900, null), line(null, 300)])).toEqual(inr(100));
+  });
+
+  it("is below zero when the family approved less, and nothing while they approved nothing", () => {
+    expect(overPlan([line(1000, 800)])).toEqual(inr(-200));
+    expect(overPlan([line(1000, null)])).toEqual(inr(0));
   });
 });
 

@@ -1,6 +1,9 @@
-import type { AuditActionName, AuditActorType, AuditEventView } from "@ampm/core";
-
-import { csvText } from "./csv";
+import {
+  csvText,
+  type AuditActionName,
+  type AuditActorType,
+  type AuditEventView,
+} from "@ampm/core";
 
 /*
  * The filtered audit events as a CSV snapshot (a header row + one row per event). The timestamp is the

@@ -10,6 +10,7 @@ import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-q
 import { legalVersions } from "./legal-consent.js";
 import { reconciliationPolicy } from "./payment-reconciliation.js";
 import { paymentRemindersPolicy } from "./payment-reminders.js";
+import { marginTargetPolicy } from "./report-costs.js";
 import { DEFAULT_NOTIFICATION_TEMPLATES, notificationTemplates } from "./notification-templates.js";
 import { serviceKey } from "./service-agreements.js";
 import { vendorAvailabilityPolicy } from "./vendor-availability.js";
@@ -272,6 +273,8 @@ export const CONFIG_REGISTRY = {
   "vendors.availability": entry(vendorAvailabilityPolicy, vendorAvailabilityPolicy.parse({})),
   // D-340 (AC-29.4): how long before its day a vendor should have signed.
   "vendors.confirmation": entry(vendorConfirmationPolicy, vendorConfirmationPolicy.parse({})),
+  // D-342: how much of a wedding's price AMPM means to keep; the report of its margins says who is under it.
+  "finance.margin_target": entry(marginTargetPolicy, marginTargetPolicy.parse({})),
 };
 
 /** A known configuration key. */

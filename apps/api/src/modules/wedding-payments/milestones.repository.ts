@@ -20,6 +20,16 @@ const MILESTONE_SELECT = {
 
 export type MilestoneRow = Prisma.PaymentMilestoneGetPayload<{ select: typeof MILESTONE_SELECT }>;
 
+const OWED_SELECT = {
+  id: true,
+  projectId: true,
+  amount: true,
+  dueDate: true,
+  status: true,
+} as const satisfies Prisma.PaymentMilestoneSelect;
+
+export type OwedByWedding = Prisma.PaymentMilestoneGetPayload<{ select: typeof OWED_SELECT }>;
+
 /** What the team writes of one: its amount in rupees, to the paisa, and its day as "2027-01-15". */
 export interface MilestoneData {
   readonly name: string;
@@ -59,6 +69,14 @@ export class MilestonesRepository {
       where: { projectId, deletedAt: null },
       orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
       select: MILESTONE_SELECT,
+    });
+  }
+
+  /** Every one of these weddings', by its amount and its day, for the report of their budgets (D-342). */
+  ofWeddings(projectIds: readonly string[]): Promise<OwedByWedding[]> {
+    return this.prisma.paymentMilestone.findMany({
+      where: { projectId: { in: [...projectIds] }, deletedAt: null },
+      select: OWED_SELECT,
     });
   }
 

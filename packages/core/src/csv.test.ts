@@ -1,3 +1,5 @@
+import { describe, expect, it } from "vitest";
+
 import { csvCell, csvText } from "./csv";
 
 describe("csvCell", () => {
@@ -10,12 +12,17 @@ describe("csvCell", () => {
     expect(csvCell("two\nlines")).toBe('"two\nlines"');
   });
 
-  it.each(['=HYPERLINK("http://x")', "+91 98765", "-1", "@SUM(A1)", "\tcmd"])(
+  it.each(['=HYPERLINK("http://x")', "+91 98765", "-1+2", "@SUM(A1)", "\tcmd"])(
     "keeps %j as text, never a formula",
     (value) => {
       expect(csvCell(value).replace(/^"/, "").startsWith("'")).toBe(true);
     },
   );
+
+  it("keeps a number below zero a number", () => {
+    expect(csvCell("-1250.50")).toBe("-1250.50");
+    expect(csvCell("-7")).toBe("-7");
+  });
 });
 
 describe("csvText", () => {

@@ -7,7 +7,7 @@ import type { Principal } from "../../policy/principal.types.js";
 import { AnswerDays } from "../approvals/answer-days.service.js";
 import { VisitDays } from "../consultancy/visit-days.service.js";
 import { FunctionDays } from "../functions/function-days.service.js";
-import type { WeddingOnCalendar } from "../projects/wedding-projects.repository.js";
+import type { WeddingOnCalendar } from "../projects/wedding-lists.repository.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { TaskDays } from "../tasks/task-days.service.js";
 import { PaymentDays } from "../wedding-payments/payment-days.service.js";

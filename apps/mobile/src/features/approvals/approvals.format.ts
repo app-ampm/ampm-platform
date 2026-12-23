@@ -147,6 +147,9 @@ const KIND: Readonly<Record<ApprovalRecordType, string>> = {
   client_request: "Request",
 };
 
+/** What kind of thing a family is asked about: "Hotel proposal", "Design". */
+export const approvalKind = (recordType: ApprovalRecordType): string => KIND[recordType];
+
 type Asked = Pick<ClientApproval, "recordType" | "amount" | "versionNumber" | "requestedBy">;
 
 /**

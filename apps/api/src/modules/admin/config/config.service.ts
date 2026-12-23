@@ -16,6 +16,7 @@ import {
   type HotelFormPolicy,
   type LeadQuestionnaireTemplate,
   type LegalVersions,
+  type MarginTargetPolicy,
   type ApprovalsPolicy,
   type BankDetailsPolicy,
   type ChatConsolePolicy,
@@ -84,6 +85,7 @@ export class ConfigService {
   get(key: "weddings.large_changes"): Promise<LargeChangesPolicy>;
   get(key: "vendors.availability"): Promise<VendorAvailabilityPolicy>;
   get(key: "vendors.confirmation"): Promise<VendorConfirmationPolicy>;
+  get(key: "finance.margin_target"): Promise<MarginTargetPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

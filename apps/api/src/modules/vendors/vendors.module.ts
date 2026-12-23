@@ -31,6 +31,7 @@ import { VendorOptionsRepository } from "./options/vendor-options.repository.js"
 import { VendorOptionsService } from "./options/vendor-options.service.js";
 import { VendorPicksRepository } from "./options/vendor-picks.repository.js";
 import { VendorReminders } from "./options/vendor-reminders.service.js";
+import { VendorStandingsRepository } from "./options/vendor-standings.repository.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorAvailabilityController } from "./vendor-availability.controller.js";
 import { VendorAvailabilityRepository } from "./vendor-availability.repository.js";
@@ -115,6 +116,7 @@ import { VendorsService } from "./vendors.service.js";
     VendorReminders,
     UnconfirmedVendorsRepository,
     UnconfirmedVendors,
+    VendorStandingsRepository,
     ClientVendorOptionsService,
   ],
   // The proposals for a vendor's work stand on its option, end with it, and answer it when the family says yes (D-332).
@@ -129,6 +131,8 @@ import { VendorsService } from "./vendors.service.js";
     VendorsRepository,
     // The team's home and a wedding's own page say which work nobody has signed for (D-340).
     UnconfirmedVendors,
+    // The report on vendors starts from who is on each wedding (D-342).
+    VendorStandingsRepository,
   ],
 })
 export class VendorsModule {}

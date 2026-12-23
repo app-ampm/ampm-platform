@@ -9,10 +9,10 @@ import type { Scope } from "@ampm/policy";
 
 import { OPEN_CHANGE } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
-import { recordScope } from "../../db/scoping.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Principal } from "../../policy/principal.types.js";
 import type { WeddingState } from "../../policy/wedding-state.js";
+import { weddingsInScope } from "./weddings-in-scope.js";
 
 const NAMED = { select: { id: true, name: true } } as const;
 
@@ -72,12 +72,6 @@ const CLIENT_SELECT = {
 export type WeddingSummaryRow = Prisma.WeddingProjectGetPayload<{ select: typeof SUMMARY_SELECT }>;
 export type WeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof WEDDING_SELECT }>;
 
-/** A wedding AMPM is working on now, by its name and its days. */
-export type WeddingInHand = Pick<WeddingRow, "id" | "name" | "dateFrom" | "dateTo">;
-
-/** One on the team's calendar: it is over once it is closed. */
-export type WeddingOnCalendar = WeddingInHand & Pick<WeddingRow, "status">;
-
 export type ClientWeddingRow = Prisma.WeddingProjectGetPayload<{ select: typeof CLIENT_SELECT }>;
 
 /** A status, with what a hold keeps beside it: all of it while on hold, none of it otherwise. */
@@ -102,20 +96,6 @@ export type WeddingPatch = Pick<
   | "primaryServiceAgreementId"
   | "internalNotes"
 >;
-
-/**
- * The weddings a grant reaches (security.md: scope every query). A wedding is its own project, so the
- * membership filter `recordScope` puts on a record's `project_id` is put on the wedding's own id here.
- */
-function weddingsInScope(principal: Principal, scope: Scope): Prisma.WeddingProjectWhereInput {
-  const { where, isDemo, ownerId } = recordScope(principal, scope);
-  return {
-    deletedAt: null,
-    ...(where.projectId ? { id: where.projectId } : {}),
-    ...(isDemo === undefined ? {} : { isDemo }),
-    ...(ownerId === undefined ? {} : { projectLeadUserId: ownerId }),
-  };
-}
 
 /** Every day of a month such as "2027-02", as the weddings with a day in it are found. */
 function inMonth(month: string): Prisma.WeddingProjectWhereInput {
@@ -201,35 +181,6 @@ export class WeddingProjectsRepository {
     return this.prisma.weddingProject.findFirst({
       where: { AND: [weddingsInScope(principal, scope), { id }] },
       select: WEDDING_SELECT,
-    });
-  }
-
-  /** The weddings in reach that are not over yet, by name, the soonest first. */
-  async openNames(principal: Principal, scope: Scope): Promise<{ id: string; name: string }[]> {
-    return this.prisma.weddingProject.findMany({
-      where: { AND: [weddingsInScope(principal, scope), { status: { not: "closed" } }] },
-      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
-      ...NAMED,
-    });
-  }
-
-  /** Those in reach that are neither on hold nor closed, with their days, the soonest first. */
-  inHand(principal: Principal, scope: Scope): Promise<WeddingInHand[]> {
-    return this.prisma.weddingProject.findMany({
-      where: {
-        AND: [weddingsInScope(principal, scope), { status: { notIn: ["on_hold", "closed"] } }],
-      },
-      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
-      select: { id: true, name: true, dateFrom: true, dateTo: true },
-    });
-  }
-
-  /** Those in reach that are not on hold, over or not, for the team's calendar (D-341). */
-  onCalendar(principal: Principal, scope: Scope): Promise<WeddingOnCalendar[]> {
-    return this.prisma.weddingProject.findMany({
-      where: { AND: [weddingsInScope(principal, scope), { status: { not: "on_hold" } }] },
-      orderBy: [{ dateFrom: "asc" }, { id: "asc" }],
-      select: { id: true, name: true, dateFrom: true, dateTo: true, status: true },
     });
   }
 

@@ -50,6 +50,10 @@ const CHIP: Readonly<Record<Exclude<VendorAssignmentStatus, "option">, Words>> =
   cancelled: { label: "Taken off", tone: "neutral" },
 };
 
+/** Where a vendor stands once it is more than one of the options, as its chip reads. */
+export const chosenChip = (status: Exclude<VendorAssignmentStatus, "option">): Words =>
+  CHIP[status];
+
 /** Where a vendor stands with the family, as its chip reads. */
 export function optionChip({ status, presentedAt, answer }: VendorOptionItem): Words {
   if (status !== "option") return CHIP[status];

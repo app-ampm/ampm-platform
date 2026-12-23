@@ -58,6 +58,22 @@ export const sumBudget = (lines: readonly PricedLine[]): BudgetSum => ({
 });
 
 /**
+ * How far the approved amounts of some lines are above what was planned for the same ones; below zero is a saving. A
+ * line nobody approved yet, or that never had a plan, says nothing about it.
+ *
+ * @example
+ * overPlan(lines); // 25,000 rupees over
+ */
+export const overPlan = (lines: readonly PricedLine[]): Money =>
+  inr(
+    lines.reduce(
+      (sum, { estimate, approved }) =>
+        estimate && approved ? sum + approved.minor - estimate.minor : sum,
+      0,
+    ),
+  );
+
+/**
  * How much of a price is left once its cost is paid, as a percentage to one decimal; null when the price is
  * nothing, of which there is no part.
  *

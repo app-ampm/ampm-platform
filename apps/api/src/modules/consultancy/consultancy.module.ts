@@ -12,6 +12,8 @@ import { AcceptedProposalsRepository } from "./accepted-proposals.repository.js"
 import { EnquiriesClientController } from "./enquiries-client.controller.js";
 import { EnquiryCreator } from "./enquiry-creator.js";
 import { EnquiryRaise } from "./enquiry-raise.service.js";
+import { EnquiryReportRepository } from "./enquiry-report.repository.js";
+import { EnquiryReports } from "./enquiry-report.service.js";
 import { EnquiryStaffCreate } from "./enquiry-staff-create.service.js";
 import { EnquiryWithdrawal } from "./enquiry-withdrawal.js";
 import { EnquiriesClientService } from "./enquiries-client.service.js";
@@ -147,11 +149,14 @@ import { VisitDays } from "./visit-days.service.js";
     AcceptedProposalsRepository,
     BookingContracts,
     BookingContractsRepository,
+    EnquiryReportRepository,
+    EnquiryReports,
   ],
   // Live chat raises an enquiry for a client through it (W4 slice 4e, D-225); the staff dashboard
   // counts the enquiries waiting on AMPM (D-233); a new wedding takes the client's enquiries with it (D-304);
   // a wedding's budget is filled from the proposals its family accepted (D-323), and its contract with a hotel
-  // makes the enquiry's step done (D-324). The team's calendar shows the visits to hotels (D-341).
+  // makes the enquiry's step done (D-324). The team's calendar shows the visits to hotels (D-341), and a
+  // report says what became of each enquiry (D-342).
   exports: [
     EnquiryRaise,
     EnquiryCounts,
@@ -159,6 +164,7 @@ import { VisitDays } from "./visit-days.service.js";
     AcceptedProposalsRepository,
     BookingContracts,
     VisitDays,
+    EnquiryReports,
   ],
 })
 export class ConsultancyModule {}

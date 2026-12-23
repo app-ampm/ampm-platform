@@ -151,6 +151,7 @@ export {
   spokenTime,
 } from "./clock-times";
 export { capitalised, countWord, listInWords } from "./words";
+export { csvCell, csvText } from "./csv";
 export { formatCountdown, secondsLeft, spokenCountdown } from "./countdown";
 
 export {
@@ -168,7 +169,14 @@ export type { LogEntry, LogFields, LogLevel, LogSink, Logger, LoggerOptions } fr
 
 export { parseEnv } from "./env";
 
-export { lineMargin, marginPercent, overspend, sumBudget, sumBudgetCosts } from "./budget-sums";
+export {
+  lineMargin,
+  marginPercent,
+  overPlan,
+  overspend,
+  sumBudget,
+  sumBudgetCosts,
+} from "./budget-sums";
 export {
   askedLine,
   askedShift,

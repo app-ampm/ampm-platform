@@ -33,6 +33,7 @@ import { PaymentDays } from "./payment-days.service.js";
 import { PaymentNotices } from "./payment-notices.js";
 import { PaymentReads } from "./payment-reads.service.js";
 import { PaymentReminders } from "./payment-reminders.service.js";
+import { PaymentStandings } from "./payment-standings.service.js";
 import { PaymentWrites } from "./payment-writes.service.js";
 import { VendorBills } from "./vendor-bills.service.js";
 import { BudgetStatements } from "./statement/budget-statements.service.js";
@@ -83,6 +84,7 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     OwedLists,
     LatePaymentReads,
     PaymentDays,
+    PaymentStandings,
     FamilyPaymentsService,
     FamilySaysPaid,
     BudgetStatements,
@@ -90,7 +92,14 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
   // What a family has still to pay is looked at again when its wedding changes (D-327), and a vendor's page says what
   // AMPM paid it (D-335). A wedding's files list its invoices (D-339).
   // The team's home and a wedding's own page say what was not paid in time (D-340), and the team's calendar when
-  // each payment is due (D-341).
-  exports: [MilestonesRepository, VendorBills, InvoicePapers, LatePaymentReads, PaymentDays],
+  // each payment is due (D-341). The reports say what the families have paid (D-342).
+  exports: [
+    MilestonesRepository,
+    VendorBills,
+    InvoicePapers,
+    LatePaymentReads,
+    PaymentDays,
+    PaymentStandings,
+  ],
 })
 export class WeddingPaymentsModule {}

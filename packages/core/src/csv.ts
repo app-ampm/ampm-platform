@@ -1,6 +1,6 @@
 /*
- * CSV text for the staff workspace's exports (the audit log, Finance & Reports): RFC-4180 quoting and
- * CRLF lines, so a spreadsheet opens it as written. No fetching, no file handling (`download-csv`).
+ * CSV text for the staff workspace's exports, made in the app (the audit log, Finance's payments) and on the server
+ * (the reports, D-342): RFC-4180 quoting and CRLF lines, so a spreadsheet opens it as written.
  */
 
 /**
@@ -9,9 +9,18 @@
  */
 const FORMULA_START = /^[=+\-@\t\r]/;
 
-/** One field: kept as text when it would start a formula, quoted when it holds a comma, quote or newline. */
+/** A number below zero starts like one and is none: a spreadsheet can add it up only while it stays a number. */
+const BELOW_ZERO = /^-\d+(\.\d+)?$/;
+
+/**
+ * One field: kept as text when it would start a formula, quoted when it holds a comma, quote or newline.
+ *
+ * @example
+ * csvCell("=SUM(A1)"); // "'=SUM(A1)"
+ */
 export function csvCell(value: string): string {
-  const text = FORMULA_START.test(value) ? `'${value}` : value;
+  const isFormula = FORMULA_START.test(value) && !BELOW_ZERO.test(value);
+  const text = isFormula ? `'${value}` : value;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

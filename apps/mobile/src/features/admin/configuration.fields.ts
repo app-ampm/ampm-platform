@@ -5,6 +5,7 @@ import {
   BANK_DETAILS,
   FAMILY_BUDGET_VIEW,
   LARGE_CHANGES,
+  MARGIN_TARGET,
   PAYMENT_REMINDERS,
 } from "./configuration-money.fields";
 
@@ -229,6 +230,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "finance.payment_reminders": PAYMENT_REMINDERS,
   "finance.bank_details": BANK_DETAILS,
   "budget.family_view": FAMILY_BUDGET_VIEW,
+  "finance.margin_target": MARGIN_TARGET,
   "weddings.large_changes": LARGE_CHANGES,
   "vendors.availability": [
     {

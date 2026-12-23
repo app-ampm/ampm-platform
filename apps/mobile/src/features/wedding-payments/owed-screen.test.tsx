@@ -146,4 +146,15 @@ describe("the way there from Finance on a phone", () => {
     await waitFor(() => expect(api.sent).toHaveLength(1));
     expect(screen.queryByTestId("finance-weddings")).toBeNull();
   });
+
+  it("goes on to the reports for a role whose Finance opens here (D-342)", async () => {
+    mockWindow.width = 390;
+    await renderWithApi(<OwedScreen />, owedApi(weddingsMe(["PM"])).fetch);
+    await fireEvent.press(await screen.findByTestId("finance-reports"));
+    expect(mockPush).toHaveBeenLastCalledWith("/finance/reports");
+    await screen.unmount();
+    await renderWithApi(<OwedScreen />, owedApi(weddingsMe(["FA"])).fetch);
+    await screen.findByTestId("owed-figures");
+    expect(screen.queryByTestId("finance-reports")).toBeNull();
+  });
 });

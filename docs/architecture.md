@@ -443,6 +443,8 @@ What is late on the weddings is put together by the dashboard module, a leaf tha
 
 The team's calendar is put together the same way, by a leaf module of its own (6b, D-341). The projects module says which weddings the person opens, and the functions, the visits, the tasks, the payments and the approvals each answer what of theirs falls on the days asked for, 42 at most. The same answer, from a month back to thirteen months ahead, is what a phone fetches from `GET /calendar-feeds/<secret>.ics`, with less said of each thing. That address needs no sign-in, since a calendar app has none: the secret in it is the proof, the person behind it is looked up at every request, and anything wrong with either is a 404. The secret scanner and the redactor know its shape. The web server's own access log does keep the address, so that log is to be read as holding secrets.
 
+The reports over AMPM's weddings are the third leaf that owns no table (6c, D-342). The projects module says which weddings a report's own right reaches, and the tasks, the approvals, the budget, the payments, the vendors, their deliveries and the enquiries each answer with standings: counts and sums for the weddings asked about, never their records. A report is put together whole, 5,000 rows at most, so that its sums and its pages agree, and says so when it stops short. Every file leaves by one service: each column names the class of what it holds, only the classes the role may take are written, and the audit event is recorded before the file is answered. The rows are read when asked for; materialised views wait until the numbers need them.
+
 ### 7.4 Signed document download
 
 ```mermaid

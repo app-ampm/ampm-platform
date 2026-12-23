@@ -80,6 +80,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "What a wedding’s family reads beside an invoice you sent. Fill in all four, or leave them all empty: then they are told to ask AMPM.",
   },
+  "finance.margin_target": {
+    label: "Our margin",
+    description:
+      "How much of a wedding’s price we mean to keep. The report on margins says which weddings leave less. Families never see it.",
+  },
   "budget.family_view": {
     label: "What a family sees of its budget",
     description:

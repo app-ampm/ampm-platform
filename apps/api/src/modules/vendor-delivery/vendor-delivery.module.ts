@@ -6,6 +6,7 @@ import { BudgetModule } from "../budget/budget.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { VendorsModule } from "../vendors/vendors.module.js";
 import { WeddingPaymentsModule } from "../wedding-payments/wedding-payments.module.js";
+import { DeliveryStandings } from "./delivery-standings.service.js";
 import { VendorDeliverablesRepository } from "./vendor-deliverables.repository.js";
 import { VendorDeliverables } from "./vendor-deliverables.service.js";
 import { VendorDeliveryController } from "./vendor-delivery.controller.js";
@@ -34,6 +35,9 @@ import { VendorWork } from "./vendor-work.service.js";
     VendorStanding,
     VendorPapersLink,
     VendorWork,
+    DeliveryStandings,
   ],
+  // The report on vendors says how much of what each brings has come (D-342).
+  exports: [DeliveryStandings],
 })
 export class VendorDeliveryModule {}
