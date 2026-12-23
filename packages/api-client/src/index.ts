@@ -24,6 +24,7 @@ export {
   type StaffAccess,
   type StaffAccessSource,
 } from "./staff-access";
+export { requestBotChallenge } from "./bot-check"; // AMPM's own check, when Turnstile fails (D-334)
 export { useRequestAccessHelp, useSubmitEnquiry } from "./hooks/use-submit-enquiry";
 export { LEADS_QUERY_KEY, useLeads } from "./hooks/use-leads";
 export * from "./hooks/accounts"; // client accounts, their contacts, and who may sign in
