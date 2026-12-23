@@ -752,29 +752,35 @@ F,run_of_show_items,Pre-production,actual_start,datetime,,,timestamp (UTC),HL (a
 F,run_of_show_items,Pre-production,actual_end,datetime,,,timestamp (UTC),HL (a); PM (a) on the day,INTERNAL,Optional,Live timeline and post-event report,A-1 (Q1) offline read cache
 F,run_of_show_items,Pre-production,notes,text,,,"text, up to 10,000 characters",PM (a); HL (a); SA; VC (a) for vendor cues,INTERNAL,Optional,—,A-1 (Q1) offline read cache
 G,budget_categories,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
-G,budget_categories,Configuration,category_key,string,UK,,lowercase snake_case; unique,SA; FA,CLIENT,At creation,—,
+G,budget_categories,Configuration,category_key,string,UK,,unique; made from the name and never changed,SYS,CLIENT,At creation,—,
 G,budget_categories,Configuration,name,string,,,"string, up to 255 characters",SA; FA,CLIENT,At creation,—,
-G,budget_categories,Configuration,parent_id,uuid,FK,,references budget_categories; no cycles,SA; FA,CLIENT,Optional,—,
-G,budget_categories,Configuration,sort_order,int,,,"integer, 0 or more; unique within its parent",SA; FA,CLIENT,Optional,—,
-G,budget_categories,Configuration,is_active,bool,,,true or false,SA; FA,CLIENT,Optional,—,
+G,budget_categories,Configuration,sort_order,int,,,"integer, 0 or more; unique within its parent",SA; FA,CLIENT,At creation,—,
+G,budget_categories,Configuration,is_active,bool,,,true or false,SA; FA,CLIENT,Optional,A retired category stays on the lines that have it; no other line can take it,
 G,budget_lines,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT when client_visible,System,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,project_id,uuid,FK,,references wedding_projects,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,function_id,uuid,FK,,references functions; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,function_id,uuid,FK,,a function of the same wedding,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,category_id,uuid,FK,,references budget_categories,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,title,string,,,"string, up to 255 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,description,text,,,"text, up to 10,000 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,estimate_amount,decimal,,,"numeric(14,2), 0 or more; planning estimate",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Before status proposed,Client budget summary; estimate change beyond the threshold sets a material flag (A-25),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,approved_amount,decimal,,,"numeric(14,2), 0 or more; locked by approval",SYS from the approval that locked it; FA override is audited,CLIENT,Before status approved,Locked by approval; later changes go through a change request,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,estimate_amount,decimal,,,0 or more; fixed while the family decides on it,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Before status proposed,Client budget summary; estimate change beyond the threshold sets a material flag (A-25),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,approved_amount,decimal,,,"numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it",SYS from the approval that locked it; FA correction with a reason is audited as an override,CLIENT,Before status approved,"Locked by approval; a new amount goes to the family again, and this one stands until they agree","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,actual_amount,decimal,,,"numeric(14,2), 0 or more; amount billed to the client",FA; SA,CLIENT,Optional,Client variance = actual minus approved (SPEC §9),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,internal_cost_estimate,decimal,,,"numeric(14,2), 0 or more; (A-4)",PM (a); VC (a); HT; FA,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,internal_cost_estimate,decimal,,,0 or more,PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,internal_cost_actual,decimal,,,"numeric(14,2), 0 or more; (A-4)",FA; SYS from cost entries,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,currency,string,,,"ISO 4217 code, default INR (A-16)",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,status,string,,"draft, proposed, approved, committed, invoiced, paid, closed",one of the listed options,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,status,string,,"draft, proposed, approved, committed, invoiced, paid, closed",one of the listed options,SYS,CLIENT when client_visible,At creation,proposed when the family is asked; approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,hotel_enquiry_id,uuid,FK,,references hotel_enquiries; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,approval_id,uuid,FK,,references approvals; nullable,SYS,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,client_visible,bool,,,true or false,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,Sharing audited; hidden lines are excluded from the client summary,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,side,string,,"hotel, vendor",hotel or vendor,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,INTERNAL,Optional,Decides whether HT or VC works on the line; neither can move it out of their own reach,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,approval_id,uuid,FK,,"references approvals; nullable, unique; the approval whose yes set approved_amount",SYS,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,client_visible,bool,,,true or false,PM (a); FA; SA,CLIENT when client_visible,Optional,Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,internal_notes,text,,,"text, up to 10,000 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,RESTRICTED-NOTES,Optional,"Never serialised to client, guest or demo principals","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_line_versions,Planning,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,budget_line_id,uuid,FK,,references budget_lines,SYS,CLIENT,At creation,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,version_number,int,,,integer from 1; unique within the line,SYS,CLIENT,At creation,A new version supersedes earlier approvals (SPEC §12),"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,title,string,,,"string, up to 255 characters; as it was asked",SYS,CLIENT,At creation,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,description,text,,,"text, up to 10,000 characters; as it was asked",SYS,CLIENT,Optional,—,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,amount,decimal,,,0 or more; the line's planned amount as it then stood,SYS,CLIENT,At creation,Becomes budget_lines.approved_amount with the family's yes,"A-5 (Q5), SPEC §12 version lock"
+G,budget_line_versions,Planning,approval_id,uuid,FK,,"references approvals; nullable, unique; set as the version is written",SYS,CLIENT,Optional,—,"A-5 (Q5), SPEC §12 version lock"
 G,cost_entries,Execution / closure,id,uuid,PK,,"UUID v7, generated",SYS,RESTRICTED-FINANCE,System,—,A-4 (Q4)
 G,cost_entries,Execution / closure,project_id,uuid,FK,,references wedding_projects,FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,—,A-4 (Q4)
 G,cost_entries,Execution / closure,budget_line_id,uuid,FK,,references budget_lines,FA; SA; PM (a); VC (a); HT,RESTRICTED-FINANCE,At creation,—,A-4 (Q4)

@@ -78,6 +78,8 @@ export * from "./service-agreements";
 export * from "./client-weddings"; // a wedding as its own family reads it: the home and its overview (CP-20, CP-21, D-315)
 export * from "./function-types"; // the kinds of function a wedding may have, as AMPM keeps them (TW-93, slice 1f)
 export * from "./wedding-functions"; // a wedding's functions and each one's programme (TW-34, TW-35, slice 1f)
+export * from "./budget-categories"; // what a wedding's budget is sorted by, as AMPM keeps it (TW-36, slice 3a)
+export * from "./budget"; // a wedding's budget: the family's, the team's and Finance's answers (TW-36, CP-24, D-322)
 export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)
 export * from "./wedding-people"; // the people on a wedding: the team and the two representatives (TW-33, D-309)
 export * from "./wedding-projects"; // wedding projects: list, create, one wedding (TW-30 to TW-32, D-304)

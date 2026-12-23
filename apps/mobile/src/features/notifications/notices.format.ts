@@ -20,11 +20,11 @@ export interface NoticeCopy {
   readonly href: Href | null;
 }
 
-type NoticeTemplate = (entityId: string | null) => NoticeCopy;
+type NoticeTemplate = (entityId: string | null, entityType: string | null) => NoticeCopy;
 
-/** What a family was asked about: a hotel's proposal, the first kind of thing they approve (D-317). */
-const askedHref = (id: string | null): Href =>
-  id ? `/portal/proposals/${id}` : "/portal/requests";
+/** What a family was asked about: a hotel's proposal has a page of its own, anything else is in their approvals. */
+const askedHref = (id: string | null, entityType: string | null): Href =>
+  id && entityType === "hotel_proposal" ? `/portal/proposals/${id}` : "/portal/approvals";
 
 /** Something a family asked AMPM for (CP-37). */
 const requestHref = (id: string | null): Href =>
@@ -151,30 +151,30 @@ const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
     body: "Everything is where you left it.",
     href: weddingHref(entityId),
   }),
-  "approval.requested": (entityId) => ({
+  "approval.requested": (entityId, entityType) => ({
     title: "AMPM needs your answer",
     body: "Open it to read it and decide.",
-    href: askedHref(entityId),
+    href: askedHref(entityId, entityType),
   }),
-  "approval.reminder": (entityId) => ({
+  "approval.reminder": (entityId, entityType) => ({
     title: "AMPM is waiting for your answer",
     body: "The day they asked for it by is near.",
-    href: askedHref(entityId),
+    href: askedHref(entityId, entityType),
   }),
   "approval.asked_again": () => ({
     title: "AMPM is waiting for your family’s answer",
     body: "Open it to see everything that’s waiting.",
     href: "/portal/approvals",
   }),
-  "approval.recorded": (entityId) => ({
+  "approval.recorded": (entityId, entityType) => ({
     title: "AMPM wrote down your answer",
     body: "Open it to check it is what you said.",
-    href: askedHref(entityId),
+    href: askedHref(entityId, entityType),
   }),
-  "approval.settled": (entityId) => ({
+  "approval.settled": (entityId, entityType) => ({
     title: "Your family has answered",
     body: "Open it to see what was decided.",
-    href: askedHref(entityId),
+    href: askedHref(entityId, entityType),
   }),
   "request.question": (entityId) => ({
     title: "AMPM has a question for you",
@@ -227,10 +227,13 @@ const UNKNOWN_NOTICE: NoticeCopy = { title: "A notice from AMPM", body: null, hr
  * @example
  * noticeCopy(notice).title; // "News about your enquiry"
  */
-export function noticeCopy(notice: Pick<NotificationView, "templateKey" | "entityId">): NoticeCopy {
-  const { templateKey, entityId } = notice;
+export function noticeCopy({
+  templateKey,
+  entityType,
+  entityId,
+}: Pick<NotificationView, "templateKey" | "entityType" | "entityId">): NoticeCopy {
   const template = CLIENT_NOTICES[templateKey];
-  if (template) return template(entityId);
+  if (template) return template(entityId, entityType);
   return staffNoticeCopy(templateKey, entityId) ?? UNKNOWN_NOTICE;
 }
 
@@ -261,6 +264,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   wedding: "heart",
   approval: "check-circle",
   request: "inbox",
+  budget: "wallet",
   task: "list-checks",
 };
 

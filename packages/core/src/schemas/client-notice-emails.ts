@@ -9,6 +9,8 @@ interface NoticeEmail {
   readonly action: string;
   /** The app's path the link opens; `{id}` is the notice's subject. */
   readonly path: string;
+  /** Opened instead when the notice is not about a hotel's proposal, which has a page of its own. */
+  readonly otherwise?: string;
 }
 
 /**
@@ -125,12 +127,14 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     line: "AMPM has shared something for your wedding that needs an answer from your family. You can read it, say yes, or ask for changes.",
     action: "Read it and answer",
     path: "/portal/proposals/{id}",
+    otherwise: "/portal/approvals",
   },
   "approval.reminder": {
     subject: "AMPM is waiting for your answer",
     line: "Something for your wedding still needs an answer from your family, and the day AMPM asked for it by is near.",
     action: "Read it and answer",
     path: "/portal/proposals/{id}",
+    otherwise: "/portal/approvals",
   },
   "approval.asked_again": {
     subject: "AMPM is waiting for your family’s answer",
@@ -143,12 +147,14 @@ const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
     line: "AMPM has written down the answer you gave them about your wedding. If it isn’t what you said, tell AMPM.",
     action: "See your answer",
     path: "/portal/proposals/{id}",
+    otherwise: "/portal/approvals",
   },
   "approval.settled": {
     subject: "Your family has answered",
     line: "Someone in your family has given AMPM the answer it was waiting for. You don’t need to do anything.",
     action: "See the answer",
     path: "/portal/proposals/{id}",
+    otherwise: "/portal/approvals",
   },
   "request.question": {
     subject: "AMPM has a question for you",
@@ -252,14 +258,21 @@ export const CLIENT_NOTICE_TEMPLATES: Readonly<Record<string, NotificationTempla
   );
 
 /**
- * The app path a client notice's email links to, or null for a notice that has no such email.
+ * The app path a client notice's email links to, or null for a notice that has no such email. What a family is
+ * asked to approve opens by its kind: a hotel's proposal on its own page, anything else in their approvals.
  *
  * @example
  * clientNoticePath("proposal.shared", proposalId); // "/portal/proposals/<id>"
  */
-export function clientNoticePath(templateKey: string, entityId: string | null): string | null {
-  const path = CLIENT_NOTICE_EMAILS[templateKey]?.path;
-  if (path === undefined) return null;
+export function clientNoticePath(
+  templateKey: string,
+  entityId: string | null,
+  entityType: string | null = null,
+): string | null {
+  const email = CLIENT_NOTICE_EMAILS[templateKey];
+  if (email === undefined) return null;
+  const { path, otherwise } = email;
+  if (otherwise !== undefined && entityType !== "hotel_proposal") return otherwise;
   if (!path.includes("{id}")) return path;
   return entityId === null ? null : path.replace("{id}", encodeURIComponent(entityId));
 }

@@ -914,20 +914,29 @@ TABLES["run_of_show_items"] = T(
 )
 
 # ---------------------------------------------------------------- Module G — budget and finance
-TABLES["budget_categories"] = T("Configuration", "SA; FA", "CLIENT", required=["category_key", "name"],
-                                parent_id=F(validation="references budget_categories; no cycles"))
+TABLES["budget_categories"] = T("Configuration", "SA; FA", "CLIENT", required=["category_key", "name", "sort_order"],
+                                category_key=F(editor=SYS, validation="unique; made from the name and never changed"),
+                                is_active=F(automation="A retired category stays on the lines that have it; no other line can take it"))
 TABLES["budget_lines"] = T(
     "Planning", "PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines", "CLIENT when client_visible",
-    required=["project_id", "category_id", "title", "currency", "status"], assumptions="A-4 (Q4), P-3 (Q4), A-25 (Q25)",
-    estimate_amount=F(required="Before status proposed", automation="Client budget summary; estimate change beyond the threshold sets a material flag (A-25)"),
-    approved_amount=F(editor="SYS from the approval that locked it; FA override is audited", required="Before status approved",
-                      automation="Locked by approval; later changes go through a change request"),
+    required=["project_id", "category_id", "title", "status"], assumptions="A-4 (Q4), P-3 (Q4), A-25 (Q25)",
+    function_id=F(validation="a function of the same wedding"),
+    estimate_amount=F(required="Before status proposed", validation="0 or more; fixed while the family decides on it", automation="Client budget summary; estimate change beyond the threshold sets a material flag (A-25)"),
+    approved_amount=F(editor="SYS from the approval that locked it; FA correction with a reason is audited as an override", required="Before status approved",
+                      automation="Locked by approval; a new amount goes to the family again, and this one stands until they agree"),
     actual_amount=F(editor="FA; SA", automation="Client variance = actual minus approved (SPEC §9)"),
-    internal_cost_estimate=F(editor="PM (a); VC (a); HT; FA", automation="Internal variance and margin"),
+    internal_cost_estimate=F(editor="PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA", validation="0 or more", automation="Internal variance and margin"),
     internal_cost_actual=F(editor="FA; SYS from cost entries", automation="Internal variance and margin"),
-    status=F(automation="approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments"),
+    side=F(visibility="INTERNAL", validation="hotel or vendor", automation="Decides whether HT or VC works on the line; neither can move it out of their own reach"),
+    status=F(editor=SYS, automation="proposed when the family is asked; approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments"),
     approval_id=F(editor=SYS),
-    client_visible=F(automation="Sharing audited; hidden lines are excluded from the client summary"),
+    client_visible=F(editor="PM (a); FA; SA", automation="Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary"),
+)
+TABLES["budget_line_versions"] = T(
+    "Planning", SYS, "CLIENT", required=["budget_line_id", "version_number", "title", "amount"],
+    assumptions="A-5 (Q5), SPEC §12 version lock", note="Written when the family is asked about a line; never changed after",
+    version_number=F(validation="integer from 1; unique within the line"),
+    amount=F(validation="0 or more; the line's planned amount as it then stood", automation="Becomes budget_lines.approved_amount with the family's yes"),
 )
 TABLES["cost_entries"] = T(
     "Execution / closure", "FA; SA; PM (a); VC (a); HT", table_class="RESTRICTED-FINANCE",

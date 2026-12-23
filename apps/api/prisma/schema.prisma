@@ -673,6 +673,7 @@ model WeddingProject {
   approvals         Approval[]
   tasks             Task[]
   clientRequests    ClientRequest[]
+  budgetLines       BudgetLine[]
   serviceAgreements ServiceAgreement[] @relation("ProjectAgreements")
   savedHotels       SavedHotel[]
   hotelEnquiries    HotelEnquiry[]
@@ -842,10 +843,11 @@ model WeddingFunction {
   programme      FunctionProgrammeItem[]
   tasks          Task[]
   clientRequests ClientRequest[]
+  budgetLines    BudgetLine[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
-  // The pair a record names to show that its function is one of its own wedding's (tasks).
+  // The pair a record names to show that its function is one of its own wedding's (tasks, budget lines).
   @@unique([id, projectId])
   @@index([projectId, functionDate])
   @@index([functionTypeId])
@@ -3645,6 +3647,8 @@ model Approval {
   supersedes    Approval[]         @relation("ApprovalReplacement")
   decisions     ApprovalDecision[]
   hotelProposal HotelProposal?
+  budgetAsk     BudgetLineVersion?
+  lockedLine    BudgetLine?
 
   // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
   // question at a time about a record, at least one answer needed, and an answered one has its date.
@@ -3795,4 +3799,116 @@ model TaskDependency {
   @@index([dependsOnTaskId])
   @@index([deletedAt])
   @@map("task_dependencies")
+}
+
+// ---------------------------------------------------------------- Module G — budget and finance
+// (docs/data-model.md §9). Slice 3a of phase 2: a wedding's budget, line by line, and what its family was
+// asked about each. Contracts, cost entries and invoices join it in slices 3c and 3d. Client-facing amounts
+// and AMPM's cost are different columns and never meet in a client's response (A-4, AC-36.1).
+
+/// Who AMPM buys a line from, which decides who works on it: the hotel team, or the vendor team.
+enum BudgetSide {
+  hotel
+  vendor
+
+  @@map("budget_side")
+}
+
+enum BudgetLineStatus {
+  draft
+  proposed
+  approved
+  committed
+  invoiced
+  paid
+  closed
+
+  @@map("budget_line_status")
+}
+
+model BudgetCategory {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  categoryKey String  @unique @map("category_key") @db.VarChar(64)
+  name        String  @db.VarChar(255)
+  sortOrder   Int     @map("sort_order")
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  lines BudgetLine[]
+
+  @@index([deletedAt])
+  @@map("budget_categories")
+}
+
+model BudgetLine {
+  id                   String           @id @default(uuid(7)) @db.Uuid
+  projectId            String           @map("project_id") @db.Uuid
+  /// The function it is for; null when it is for the whole wedding.
+  functionId           String?          @map("function_id") @db.Uuid
+  categoryId           String           @map("category_id") @db.Uuid
+  title                String           @db.VarChar(255)
+  description          String?          @db.Text
+  estimateAmount       Decimal?         @map("estimate_amount") @db.Decimal(14, 2)
+  /// Written by the approval that locks it, and after that by Finance alone (AC-36.2).
+  approvedAmount       Decimal?         @map("approved_amount") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE: what it costs AMPM. Never in a client's response.
+  internalCostEstimate Decimal?         @map("internal_cost_estimate") @db.Decimal(14, 2)
+  status               BudgetLineStatus @default(draft)
+  side                 BudgetSide?
+  clientVisible        Boolean          @default(false) @map("client_visible")
+  /// The approval whose yes set `approved_amount`; another one takes its place with the next yes.
+  approvalId           String?          @unique @map("approval_id") @db.Uuid
+  internalNotes        String?          @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject      @relation(fields: [projectId], references: [id])
+  /// The pair, so that a line's function is one of its own wedding's.
+  weddingFunction WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  category        BudgetCategory      @relation(fields: [categoryId], references: [id])
+  approval        Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  versions        BudgetLineVersion[]
+
+  // CHECKs in raw SQL (20270116000000): no amount below zero; a line the family is asked about has its
+  // amount; an approved amount comes with its approval; and what the family was asked or approved, it sees.
+  @@index([projectId, categoryId])
+  @@index([functionId, projectId])
+  @@index([categoryId])
+  @@index([deletedAt])
+  @@map("budget_lines")
+}
+
+/// What the family was asked about a line, word for word: an approval is for one of these, so what it said
+/// yes to stays known whatever becomes of the line (D-322). Never changed once written.
+model BudgetLineVersion {
+  id            String  @id @default(uuid(7)) @db.Uuid
+  budgetLineId  String  @map("budget_line_id") @db.Uuid
+  versionNumber Int     @map("version_number")
+  title         String  @db.VarChar(255)
+  description   String? @db.Text
+  amount        Decimal @db.Decimal(14, 2)
+  /// Set in the transaction that writes the version.
+  approvalId    String? @unique @map("approval_id") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  line     BudgetLine @relation(fields: [budgetLineId], references: [id])
+  approval Approval?  @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+
+  @@unique([budgetLineId, versionNumber])
+  @@index([deletedAt])
+  @@map("budget_line_versions")
 }

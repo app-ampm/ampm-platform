@@ -30,6 +30,7 @@ import { StaffUsersModule } from "./modules/admin/staff-users/staff-users.module
 import { ErrorReportsModule } from "./modules/error-reports/error-reports.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { MetricsModule } from "./modules/metrics/metrics.module.js";
+import { BudgetModule } from "./modules/budget/budget.module.js";
 import { FunctionsModule } from "./modules/functions/functions.module.js";
 import { ProjectsModule } from "./modules/projects/projects.module.js";
 import { SpikeModule } from "./modules/spike/spike.module.js";
@@ -71,6 +72,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     ConsultancyModule,
     ProjectsModule,
     FunctionsModule,
+    BudgetModule,
     TasksModule,
     ClientRequestsModule,
     DashboardModule,

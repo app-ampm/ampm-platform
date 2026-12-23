@@ -122,6 +122,10 @@ const MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Family asked, to the team",
     when: "When something you shared goes to a family for their answer",
   },
+  "budget.answered": {
+    name: "Family’s answer on the budget",
+    when: "When a family answers about a line of their budget, to whoever asked them",
+  },
   "request.question": {
     name: "Question about a request",
     when: "When you ask a family about something they asked for",

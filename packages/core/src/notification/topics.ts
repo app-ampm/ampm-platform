@@ -171,7 +171,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Weddings",
     description:
-      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer, and when a family’s request is new, yours to answer or has something to read.",
+      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget, and when a family’s request is new, yours to answer or has something to read.",
     eventTypes: [
       "wedding.team_joined",
       "wedding.lead_given",
@@ -181,6 +181,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "wedding.approvals_started.team",
       "wedding.getting_ready.team",
       "approval.sent",
+      "budget.answered",
       "request.sent",
       "request.replied",
       "request.withdrawn",

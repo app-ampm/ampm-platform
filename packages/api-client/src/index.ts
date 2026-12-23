@@ -295,22 +295,5 @@ export {
   type StaffServiceAgreementsQuery,
 } from "./hooks/use-staff-service-agreements";
 export { SERVICE_TYPES_QUERY_KEY, useServiceTypes } from "./hooks/use-service-types";
-export * from "./hooks/use-weddings"; // wedding projects (D-304)
-export * from "./hooks/use-wedding-status"; // start planning, hold, resume (D-307)
-export * from "./hooks/use-wedding-people"; // its team, the family's representatives (D-309)
-export * from "./hooks/use-wedding-places"; // its hotels, and the venues outside them (D-311)
-export * from "./hooks/use-wedding-functions"; // its functions, day by day
-export * from "./hooks/use-function-programme"; // what happens at one, line by line
-export * from "./hooks/use-function-types"; // the kinds of function (TW-93)
-export * from "./hooks/use-client-weddings"; // the family's own weddings (D-307)
-export * from "./hooks/use-client-functions"; // and its functions, without the team's notes
-export * from "./hooks/use-approvals"; // what AMPM asked a family to decide (D-317)
-export * from "./hooks/use-client-approvals"; // and the family's own answers
-export * from "./hooks/use-wedding-approvals"; // a wedding's taken together, and its reminder (D-318)
-export * from "./hooks/use-client-requests"; // what a family asks of AMPM (CP-36, CP-37)
-export * from "./hooks/use-team-requests"; // and the team's queue of them (TW-42, D-321)
-export * from "./hooks/use-team-request-talk";
-export * from "./hooks/use-chat-requests";
-export * from "./hooks/use-tasks"; // what the team has to do (TW-70)
-export * from "./hooks/use-task-parts"; // a task's steps, files, talk, and what it waits for (TW-71)
+export * from "./hooks/wedding-workspace"; // everything of phase 2
 export * from "./hooks/sign-in";

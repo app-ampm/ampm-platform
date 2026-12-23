@@ -312,7 +312,7 @@ Rules the code review enforces:
 
 - A module exposes a service interface and domain events; other modules never query its tables directly.
 - Cross-module reactions (for example attendance changes recalculating menu headcounts) go through domain events handled by the worker, not through direct calls upward.
-- Approvals and tasks stand below everything that has something to approve or to do (D-260, D-317), and import none of it. A module above registers its kind of record with the approvals module, asks inside its own transaction, and is told of the answer in the transaction that settles it. The tasks module reads a wedding through the projects module; a task's function is tied to its wedding by a foreign key, so it needs nothing from the functions module (D-319). Client requests are their own small module for the same reason, on projects and the shared comments alone (D-320): they wait for neither vendors nor designs. The chat makes a request of a message through that module's service (D-321), so the chat stands above it, and has no way to the approvals module.
+- Approvals and tasks stand below everything that has something to approve or to do (D-260, D-317), and import none of it. A module above registers its kind of record with the approvals module, asks inside its own transaction, and is told of the answer in the transaction that settles it. The tasks module reads a wedding through the projects module; a task's function is tied to its wedding by a foreign key, so it needs nothing from the functions module (D-319). Client requests are their own small module for the same reason, on projects and the shared comments alone (D-320): they wait for neither vendors nor designs. The chat makes a request of a message through that module's service (D-321), so the chat stands above it, and has no way to the approvals module. The budget is the first of phase 2 to stand on both projects and approvals (D-322): it registers its lines as something a family says yes to, and neither module knows of it.
 - The shared kernel has no knowledge of weddings; it provides identity, policy, audit, notifications, files and configuration to everyone.
 - Each module owns its Prisma models and migrations, under one schema.
 
@@ -426,7 +426,7 @@ sequenceDiagram
     Note over A: Creating version 3 later marks the approval superseded and requires a new one
 ```
 
-Hotel proposals on a wedding are the first to run it (2a, D-317). The vendor proposal joins in module 4 by registering its own kind of record; nothing in the approvals module changes. The team sees a wedding's approvals together (TW-43, D-318), and a module above asks the approvals module whether the key ones are in: that is how a wedding may start getting ready.
+Hotel proposals on a wedding are the first to run it (2a, D-317). The vendor proposal joins in module 4 by registering its own kind of record; nothing in the approvals module changes. A budget line is the second (3a, D-322): its record is a version of the line, with the words and the amount the family was asked about, and their yes locks that amount in the same transaction. The team sees a wedding's approvals together (TW-43, D-318), and a module above asks the approvals module whether the key ones are in: that is how a wedding may start getting ready.
 
 ### 7.4 Signed document download
 

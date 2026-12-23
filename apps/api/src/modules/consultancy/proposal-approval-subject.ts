@@ -62,6 +62,7 @@ export class ProposalApprovalSubject implements ApprovalSubject, OnModuleInit {
           title: hotelName,
           hotel: { id: hotelId, place: placeName },
           pictureUrl: covers.get(hotelId) ?? null,
+          amount: null,
           opens: { entityType: "hotel_enquiry", entityId: enquiryId },
         },
       ]),

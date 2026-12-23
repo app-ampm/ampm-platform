@@ -64,18 +64,37 @@ const NARROWED = [
   "WeddingProjectsController.list",
 ];
 
-describe("routes that pass a grant on the caller's own weddings", () => {
-  it("are the ones known to narrow to them", () => {
-    const reflector = new Reflector();
-    const across = controllerRoutes()
-      .filter((route) => {
-        const requirement = reflector.get<PermissionRequirement | undefined>(
-          PERMISSION,
-          handlerOf(route),
-        );
-        return requirement?.acrossProjects === true;
-      })
-      .map((route) => `${route.cls.name}.${route.handler}`);
-    expect(across.sort()).toEqual([...NARROWED].sort());
+/*
+ * The same promise for `sided` (D-322): a grant limited to what hotels sell, or to what vendors do, passes on
+ * these routes, and their services read and write through `budgetReach` or `costReach`.
+ */
+const SIDED = [
+  "BudgetController.budget",
+  "BudgetController.budgetWithCosts",
+  "BudgetController.line",
+  "BudgetController.lineWithCost",
+  "BudgetController.update",
+  "BudgetFamilyController.correct",
+];
+
+/** The routes that declare this about themselves, by controller and handler. */
+function declaring(option: "acrossProjects" | "sided"): string[] {
+  const reflector = new Reflector();
+  return controllerRoutes()
+    .filter((route) => {
+      const of = handlerOf(route);
+      return reflector.get<PermissionRequirement | undefined>(PERMISSION, of)?.[option] === true;
+    })
+    .map((route) => `${route.cls.name}.${route.handler}`)
+    .sort();
+}
+
+describe("routes that pass a grant that reaches only part of the records", () => {
+  it("are, for the caller's own weddings, the ones known to narrow to them", () => {
+    expect(declaring("acrossProjects")).toEqual([...NARROWED].sort());
+  });
+
+  it("are, for one side of a budget, the ones known to narrow to it", () => {
+    expect(declaring("sided")).toEqual([...SIDED].sort());
   });
 });

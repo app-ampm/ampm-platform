@@ -33,6 +33,7 @@ export const PALACE: StaffApproval = {
   title: "Raj Niwas Palace",
   hotel: { id: id("71"), place: "Udaipur" },
   pictureUrl: null,
+  amount: null,
   opens: { entityType: "hotel_enquiry", entityId: id("81") },
   versionNumber: 3,
   status: "submitted",

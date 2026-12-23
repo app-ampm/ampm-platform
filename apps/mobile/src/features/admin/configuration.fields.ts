@@ -221,6 +221,14 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       help: "Of the two who sign in for a wedding’s family. It counts from the next proposal.",
     },
     {
+      path: "budgetLineDecisions",
+      label: "People who must say yes to a line of the budget",
+      kind: "int",
+      min: 1,
+      max: 2,
+      help: "Of the two who sign in for a wedding’s family. It counts from the next line they are asked about.",
+    },
+    {
       path: "keyRecordTypes",
       label: "What must be settled before a wedding gets ready",
       kind: "enumSet",

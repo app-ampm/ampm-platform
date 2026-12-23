@@ -1,0 +1,103 @@
+import {
+  lineMargin,
+  type BudgetLineClientView,
+  type BudgetLineCreateRequest,
+  type BudgetLineFinanceView,
+  type BudgetLineInternalView,
+  type BudgetLineUpdateRequest,
+  type Money,
+} from "@ampm/core";
+
+import { moneyToDecimalString, toClientMoney, toInternalMoney } from "../../common/money.js";
+import { functionNamed } from "../../db/wedding-functions.js";
+import type { Prisma } from "../../generated/prisma/client.js";
+import type { BudgetLineData, BudgetLineRow, ClientLineRow } from "./budget-lines.repository.js";
+
+/*
+ * One serialiser per audience (security.md, AC-36.1): what the family reads is built from a row that holds no
+ * cost and no note, and the team's own view leaves the cost to the one for those who may know it.
+ */
+
+/** Any amount but what it costs AMPM: the columns a client may be shown. */
+const priced = (amount: Prisma.Decimal | null) => (amount === null ? null : toClientMoney(amount));
+
+/** What everybody who sees a line reads of it: CLIENT fields, and none other. */
+const shared = (row: ClientLineRow) => ({
+  id: row.id,
+  category: row.category,
+  function: functionNamed(row.weddingFunction),
+  title: row.title,
+  description: row.description,
+  estimate: priced(row.estimateAmount),
+  approved: priced(row.approvedAmount),
+  status: row.status,
+});
+
+/** One line for the wedding's own family (CP-25). */
+export function toClientLine(row: ClientLineRow): BudgetLineClientView {
+  const waitingApprovalId = row.status === "proposed" ? row.versions[0]?.approvalId : null;
+  return { ...shared(row), waitingApprovalId: waitingApprovalId ?? null };
+}
+
+/** What the family was last asked about the line. */
+function askedOf({ versions: [last] }: ClientLineRow): BudgetLineInternalView["asked"] {
+  if (!last || last.approvalId === null) return null;
+  const { approvalId, versionNumber, amount, createdAt } = last;
+  return {
+    approvalId,
+    versionNumber,
+    amount: toClientMoney(amount),
+    askedAt: createdAt.toISOString(),
+  };
+}
+
+/** One line for the team (TW-36), with nothing of what it costs AMPM. */
+export function toTeamLine(row: BudgetLineRow): BudgetLineInternalView {
+  return {
+    ...shared(row),
+    side: row.side,
+    clientVisible: row.clientVisible,
+    agreed: priced(row.approval?.budgetAsk?.amount ?? null),
+    asked: askedOf(row),
+    internalNotes: row.internalNotes,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** One line for those who may know AMPM's costs (TW-36, TW-37). */
+export function toFinanceLine(row: BudgetLineRow): BudgetLineFinanceView {
+  const line = toTeamLine(row);
+  const cost = row.internalCostEstimate === null ? null : toInternalMoney(row.internalCostEstimate);
+  return { ...line, cost, ...lineMargin({ ...line, cost }) };
+}
+
+const stored = (amount: Money | null): string | null =>
+  amount === null ? null : moneyToDecimalString(amount);
+
+/** The fields of an edit as they are stored; one that is not sent stays out. */
+export function toPatch(request: BudgetLineUpdateRequest): Partial<BudgetLineData> {
+  const { estimate, cost, ...rest } = request;
+  return {
+    ...rest,
+    ...(estimate === undefined ? {} : { estimateAmount: stored(estimate) }),
+    ...(cost === undefined ? {} : { internalCostEstimate: stored(cost) }),
+  };
+}
+
+/** A new line as it is stored. */
+export function toData(request: BudgetLineCreateRequest): BudgetLineData {
+  const { estimate, cost, ...rest } = request;
+  return { ...rest, estimateAmount: stored(estimate), internalCostEstimate: stored(cost ?? null) };
+}
+
+/** A stored line as an edit would write it, for what the edit changes. */
+export const asStored = (row: BudgetLineRow): BudgetLineData => ({
+  categoryId: row.categoryId,
+  functionId: row.functionId,
+  title: row.title,
+  description: row.description,
+  estimateAmount: row.estimateAmount?.toFixed(2) ?? null,
+  side: row.side,
+  internalCostEstimate: row.internalCostEstimate?.toFixed(2) ?? null,
+  internalNotes: row.internalNotes,
+});

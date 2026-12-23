@@ -59,6 +59,20 @@ describe("noticeCopy", () => {
     expect(noticeCopy(notice(about)).href).toBe(`/portal/wedding/requests/${ENQUIRY_ID}`);
   });
 
+  it.each(["requested", "reminder", "recorded", "settled"])(
+    "opens what an approval.%s is about where it is read, as the email beside it does (D-322)",
+    (what) => {
+      const templateKey = `approval.${what}`;
+      const opens = (entityType: string) =>
+        noticeCopy(notice({ templateKey, entityType, entityId: ENQUIRY_ID })).href;
+      expect(opens("hotel_proposal")).toBe(`/portal/proposals/${ENQUIRY_ID}`);
+      expect(opens("budget_line")).toBe("/portal/approvals");
+      for (const type of ["hotel_proposal", "budget_line", "wedding_project"]) {
+        expect(opens(type)).toBe(noticeEmailPath(templateKey, ENQUIRY_ID, type));
+      }
+    },
+  );
+
   it("opens the enquiry AMPM opened for the client (D-229)", () => {
     const opened = notice({
       templateKey: "enquiry.opened_for_you",

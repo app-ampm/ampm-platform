@@ -6,13 +6,14 @@ import type { ApprovalRecord } from "./approval-registry.js";
 import type { ApprovalRow } from "./approvals.repository.js";
 
 /** What the family and the team both read of an approval: CLIENT fields, and none other. */
-const shared = (row: ApprovalRow, { title, hotel, pictureUrl, opens }: ApprovalRecord) => ({
+const shared = (row: ApprovalRow, { title, hotel, pictureUrl, amount, opens }: ApprovalRecord) => ({
   id: row.id,
   recordType: row.recordType,
   recordId: row.recordId,
   title,
   hotel,
   pictureUrl,
+  amount,
   opens,
   versionNumber: row.versionNumber,
   status: row.status,

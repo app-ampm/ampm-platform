@@ -41,4 +41,14 @@ describe("client notice emails (D-250)", () => {
     expect(clientNoticePath("proposal.shared", null)).toBeNull();
     expect(clientNoticePath("enquiry.submitted", "e-1")).toBeNull();
   });
+
+  it.each(["requested", "reminder", "recorded", "settled"])(
+    "open what a family is asked about, an approval.%s, where it is read (D-322)",
+    (what) => {
+      const path = (type: string) => clientNoticePath(`approval.${what}`, "r-1", type);
+      expect(path("hotel_proposal")).toBe("/portal/proposals/r-1");
+      expect(path("budget_line")).toBe("/portal/approvals");
+      expect(path("wedding_project")).toBe("/portal/approvals");
+    },
+  );
 });

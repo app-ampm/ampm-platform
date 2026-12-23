@@ -8,6 +8,12 @@ import { staffNoticePath } from "./staff-notices";
  * @example
  * noticeEmailPath("enquiry.submitted", enquiryId); // "/enquiries/<id>"
  */
-export function noticeEmailPath(templateKey: string, entityId: string | null): string | null {
-  return clientNoticePath(templateKey, entityId) ?? staffNoticePath(templateKey, entityId);
+export function noticeEmailPath(
+  templateKey: string,
+  entityId: string | null,
+  entityType: string | null = null,
+): string | null {
+  return (
+    clientNoticePath(templateKey, entityId, entityType) ?? staffNoticePath(templateKey, entityId)
+  );
 }

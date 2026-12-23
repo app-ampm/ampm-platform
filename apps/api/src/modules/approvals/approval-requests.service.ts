@@ -179,4 +179,15 @@ export class ApprovalRequests {
       );
     }
   }
+
+  /** A yes that stood until the family said yes to something newer: it ends now, and points at that one. */
+  async giveWay(
+    approvalId: string,
+    replacementId: string,
+    actorId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await this.end([approvalId], "replaced", actorId, tx);
+    await this.approvals.replacedBy(approvalId, replacementId, actorId, tx);
+  }
 }

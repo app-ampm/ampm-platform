@@ -15,7 +15,10 @@ export type NoticedApproval = Pick<
 >;
 
 /** The record itself, which the family reads and answers on. */
-const askedAbout = ({ recordType, recordId }: NoticedApproval): NoticeSubject => ({
+const askedAbout = ({
+  recordType,
+  recordId,
+}: Pick<ApprovalRow, "recordType" | "recordId">): NoticeSubject => ({
   entityType: recordType,
   entityId: recordId,
 });
@@ -45,6 +48,26 @@ export class ApprovalNotices {
     } catch (error) {
       this.logger.warn(FAILURE, { key: "approval.sent", recordId, error: String(error) });
     }
+  }
+
+  /**
+   * AMPM asked about these on purpose, so whoever asked needs no word that it went out. Several come as one
+   * message about the wedding, which opens everything that waits, and not as one message each.
+   */
+  async askedTogether(
+    projectId: string,
+    records: readonly Pick<ApprovalRow, "recordType" | "recordId">[],
+  ): Promise<void> {
+    const [first] = records;
+    if (!first) return;
+    const wedding = { entityType: "wedding_project", entityId: projectId };
+    const subject = records.length === 1 ? askedAbout(first) : wedding;
+    await this.sender.tell(
+      () => this.approversOn(projectId),
+      "approval.requested",
+      subject,
+      FAILURE,
+    );
   }
 
   /** The day to answer by is near: whoever has not answered yet hears it. */
@@ -82,10 +105,14 @@ export class ApprovalNotices {
     key: string,
     except: readonly string[] = [],
   ): Promise<void> {
-    const who = async () =>
-      (await this.approvers.of([approval.projectId]))
-        .filter(({ userId, isActive }) => isActive && !except.includes(userId))
-        .map(({ userId }) => userId);
+    const who = () => this.approversOn(approval.projectId, except);
     await this.sender.tell(who, key, askedAbout(approval), FAILURE);
+  }
+
+  /** Those of the wedding's family who may answer and sign in already. */
+  private async approversOn(projectId: string, except: readonly string[] = []): Promise<string[]> {
+    return (await this.approvers.of([projectId]))
+      .filter(({ userId, isActive }) => isActive && !except.includes(userId))
+      .map(({ userId }) => userId);
   }
 }

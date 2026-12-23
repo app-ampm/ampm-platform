@@ -41,9 +41,13 @@ export class WeddingHotelsRepository {
     });
   }
 
-  /** Holds the wedding until the transaction ends; `WeddingRecords.hold` is what a service asks. */
+  /**
+   * Holds the wedding until the transaction ends; `WeddingRecords.hold` is what a service asks. It leaves out
+   * the row's key, so a family's answer, whose records name the wedding, does not wait for the change that is
+   * waiting for that answer.
+   */
   async lock(projectId: string, tx: Prisma.TransactionClient): Promise<LockedWedding> {
-    await tx.$queryRaw`SELECT id FROM wedding_projects WHERE id = ${projectId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM wedding_projects WHERE id = ${projectId}::uuid FOR NO KEY UPDATE`;
     return tx.weddingProject.findUniqueOrThrow({
       where: { id: projectId },
       select: LOCKED_SELECT,

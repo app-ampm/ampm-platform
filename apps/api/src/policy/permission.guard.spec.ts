@@ -12,6 +12,7 @@ import type { ClientPrincipal, Principal, StaffPrincipal } from "./principal.typ
 
 const MEMBER = "0192f3a0-7d3e-7b1a-9c2f-0000000000a1";
 const OTHER = "0192f3a0-7d3e-7b1a-9c2f-0000000000b2";
+const BUDGET = "budget.budget_lines_client_facing.read";
 
 /** Routes as a controller declares them; the guard reads the same metadata. */
 class Routes {
@@ -63,6 +64,10 @@ class Routes {
 
   @RequirePermission("crm.service_agreements.update")
   updateAgreementUnnarrowed(): void {}
+
+  // §5.7 row 220: the Hotel team's "RU hotel lines" and the Vendor Coordinator's "RU vendor lines (a)".
+  @RequirePermission(BUDGET, { projectParam: "projectId", sided: true })
+  readBudget(): void {}
 
   // A list names no wedding: the handler narrows to the caller's own (D-304).
   @RequirePermission("tasks.incidents.read", { acrossProjects: true })
@@ -282,5 +287,11 @@ describe("PermissionGuard (architecture §6 step 4)", () => {
     expect(run(staff(["FA"], []), "updateAgreement").status).toBe(403);
     expect(run(staff(["CD"]), "updateAgreement").status).toBe(404);
     expect(run(staff(["PM"]), "updateAgreement").status).toBe(404);
+  });
+
+  it("§5.7: a route that narrows to a side lets a grant limited to one through, where it reaches", () => {
+    expect(run(staff(["HT"], []), "readBudget").access?.scope).toBe("all");
+    expect(run(staff(["VC"]), "readBudget").access?.scope).toBe("assigned");
+    expect(run(staff(["VC"], []), "readBudget").status).toBe(404);
   });
 });

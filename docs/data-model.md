@@ -1395,6 +1395,8 @@ erDiagram
     vendor_assignments |o--o{ budget_lines : commits
     hotel_enquiries |o--o{ budget_lines : commits
     approvals |o--o{ budget_lines : locks
+    budget_lines ||--o{ budget_line_versions : asked_about_as
+    approvals |o--o| budget_line_versions : decides
     budget_lines ||--o{ cost_entries : actuals
     wedding_projects ||--o{ contracts : contracts
     wedding_projects ||--o{ invoices : bills
@@ -1408,7 +1410,6 @@ erDiagram
         uuid id PK
         string category_key UK
         string name
-        uuid parent_id FK
         int sort_order
         bool is_active
     }
@@ -1420,17 +1421,26 @@ erDiagram
         string title "CLIENT"
         text description "CLIENT"
         decimal estimate_amount "CLIENT, planning estimate"
-        decimal approved_amount "CLIENT, locked by approval"
+        decimal approved_amount "CLIENT, locked by the family's approval; only Finance corrects it"
         decimal actual_amount "CLIENT, amount billed to the client"
         decimal internal_cost_estimate "RESTRICTED (A-4)"
         decimal internal_cost_actual "RESTRICTED (A-4)"
-        string currency
         string status "enum draft / proposed / approved / committed / invoiced / paid / closed"
         uuid vendor_assignment_id FK "nullable"
         uuid hotel_enquiry_id FK "nullable"
-        uuid approval_id FK "nullable"
+        string side "enum hotel / vendor, nullable: who AMPM buys it from (D-322)"
+        uuid approval_id FK "nullable, unique; the approval whose yes set approved_amount"
         bool client_visible
         text internal_notes "RESTRICTED"
+    }
+    budget_line_versions {
+        uuid id PK
+        uuid budget_line_id FK
+        int version_number "from 1, one for each time the family was asked"
+        string title "CLIENT, as it was asked"
+        text description "CLIENT, as it was asked"
+        decimal amount "CLIENT, the amount they were asked to approve"
+        uuid approval_id FK "nullable, unique; set as the version is written"
     }
     cost_entries {
         uuid id PK
@@ -1518,6 +1528,8 @@ Notes:
 - **GST.** `tax_rate`, `tax_amount`, GSTIN and HSN/SAC code fields exist so the platform can issue compliant invoices if AMPM confirms it will (Q16). Until then they are optional.
 - **Variance** (SPEC §9) is computed as `actual_amount - approved_amount` for the client view and `internal_cost_actual - internal_cost_estimate` for the internal view; it is a report, not a column.
 - `project_final_accounts` is one row per project, created at closure and approved by Finance before the project can close (module O).
+- **Built as (3a, D-322).** `budget_categories`, `budget_lines` and `budget_line_versions`. Categories are one flat list, planted by the migration with the names on the budget boards, and kept by Finance and the Super Admin; one in use is retired, never deleted. A line's amounts are in the wedding's one currency (`wedding_projects.currency`), so it carries none of its own, and a wedding holds 500 lines at most, because its budget is read whole. `side` says who AMPM buys a line from, which is what makes it a "hotel line" or a "vendor line" for permission-matrix §5.7; a line on neither is worked on only by those who reach every line. The other columns come with what fills them: `hotel_enquiry_id` with the workbook (3b), `internal_cost_actual` with cost entries (3c), `actual_amount` with invoices (3d), `vendor_assignment_id` with module H.
+- **What the family approves of a budget (3a, D-322).** Asking about a line writes its title, description and planned amount as a version, shares the line, and opens an approval whose record is that version. Their yes copies the amount to `approved_amount` in the same transaction, and `approval_id` names that approval. While they decide, what they were asked about cannot be changed; what AMPM pays, who it buys from and its notes can. An amount they agreed to stands, with its approval, until they agree to another: a no, or a question taken back, leaves it as it was. Only Finance changes it without asking (AC-36.2), with a reason, in an audit event marked `override`. CHECKs hold an approved amount to its approval, a line that is asked about to an amount, and both to being shared.
 
 ---
 

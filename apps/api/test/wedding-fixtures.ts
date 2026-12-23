@@ -36,9 +36,17 @@ export async function makeTestWedding(
   return row.id;
 }
 
-/** Removes what the families of the test weddings whose name starts so were asked, with their answers. */
+/** Removes the budgets of the test weddings whose name starts so: before the approvals and functions they name. */
+export async function removeTestBudgets(prisma: PrismaService, prefix: string): Promise<void> {
+  const project = { name: { startsWith: prefix } };
+  await prisma.budgetLineVersion.deleteMany({ where: { line: { project } } });
+  await prisma.budgetLine.deleteMany({ where: { project } });
+}
+
+/** Removes what the families of the test weddings whose name starts so were asked, with their answers and the budgets that name them. */
 export async function removeTestApprovals(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
+  await removeTestBudgets(prisma, prefix);
   await prisma.approvalDecision.deleteMany({ where: { approval: { project } } });
   await prisma.approval.updateMany({ where: { project }, data: { supersededByApprovalId: null } });
   await prisma.approval.deleteMany({ where: { project } });
@@ -76,7 +84,7 @@ export async function removeTestRequests(
   await prisma.clientRequest.deleteMany({ where: { id: ids } });
 }
 
-/** Removes the test weddings whose name starts so, with their members, tasks, requests, functions, hotels and venues. */
+/** Removes the test weddings whose name starts so, with their members, budgets, tasks, requests, functions, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestApprovals(prisma, prefix);

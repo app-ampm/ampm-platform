@@ -688,7 +688,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 #### AC-07.2 Budget totals per function and project
 - **Type and priority.** API integration, P1, Phase 2, automated.
 - **Steps.** Add lines to two functions and one project-level line; read TW-36 and CP-24 totals.
-- **Expected.** Function subtotals and the project total match the sum of visible lines; internal totals present only for FA, SA and PM (a).
+- **Expected.** Function subtotals and the project total match the sum of visible lines; internal totals present only for FA, SA and PM (a). HT and VC read the costs of their own lines and no total of them (D-322).
 - **References.** TW-36, CP-24; AC-36.1.
 
 #### AC-07.3 Programme and run-of-show belong to one function
@@ -1670,9 +1670,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-36.2 Approved amounts are locked
 - **Type and priority.** API integration, P1, Phase 2, automated.
-- **Steps.** Edit `approved_amount` directly as PM (a); as FA with an override.
-- **Expected.** 409 for PM; FA override succeeds with an audit event marked override.
-- **References.** Field-matrix budget_lines.approved_amount.
+- **Steps.** Once the family has approved a line, correct its amount as PM (a), SA and HT; as FA with a reason. Send an approved amount in an ordinary edit of the line.
+- **Expected.** 409 for PM, SA and HT, saying it is locked; the FA correction succeeds with an audit event marked override, with the reason and both amounts. The edit is a 400: no edit of a line carries that field.
+- **References.** Field-matrix budget_lines.approved_amount; D-322.
 
 #### AC-36.3 Invoice arithmetic and GST fields (dormant: AMPM does not issue GST invoices from the platform, Q16)
 - **Type and priority.** Unit and API integration, P1 if activated, Phase 2, automated (V-12 dropped).

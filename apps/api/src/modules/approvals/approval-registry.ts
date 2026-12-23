@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { ApprovalDecision, ApprovalRecordType } from "@ampm/core";
+import type { ApprovalDecision, ApprovalRecordType, ClientAmount } from "@ampm/core";
 
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { NoticeSubject } from "../admin/notification/notice-sender.js";
@@ -26,6 +26,8 @@ export interface ApprovalRecord {
   readonly hotel: { readonly id: string; readonly place: string } | null;
   /** A picture a client may see, as a short-lived link; null when it has none. */
   readonly pictureUrl: string | null;
+  /** What a yes agrees to pay, for a line of the budget; null for a record that says its own price. */
+  readonly amount: ClientAmount | null;
   /** What it is worked on through: the enquiry, for a hotel's proposal. */
   readonly opens: NoticeSubject;
 }
@@ -63,7 +65,7 @@ export function recordOf(
   records: ReadonlyMap<string, ApprovalRecord>,
 ): ApprovalRecord {
   const opens = { entityType: recordType, entityId: recordId };
-  return records.get(recordId) ?? { title: "", hotel: null, pictureUrl: null, opens };
+  return records.get(recordId) ?? { title: "", hotel: null, pictureUrl: null, amount: null, opens };
 }
 
 /**

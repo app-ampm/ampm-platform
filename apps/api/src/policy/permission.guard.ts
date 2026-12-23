@@ -1,7 +1,13 @@
 import { type CanActivate, type ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { errors } from "@ampm/core";
-import { decideBeforeRead, holdsKey, type PolicyPrincipal, type PolicyTarget } from "@ampm/policy";
+import {
+  decideBeforeRead,
+  holdsKey,
+  SIDES,
+  type PolicyPrincipal,
+  type PolicyTarget,
+} from "@ampm/policy";
 import type { Request } from "express";
 
 import { AppLogger } from "../common/logger.service.js";
@@ -18,7 +24,8 @@ import { refusalFor } from "./refusal.js";
  * When the only read that shows those records is own-scope ("(o)"), the guard cannot tell before
  * the record is read whether it is the principal's, so the refusal is a 404: denial equals absence
  * (refusalFor). A grant limited to a subject passes only where the route says it narrows to that
- * subject, and the access it leaves names the subject; its refusals are 404s for the same reason. A
+ * subject, and the access it leaves names the subject; its refusals are 404s for the same reason. One
+ * limited to a side (hotel lines, vendor lines) passes the same way on a route that narrows to it. A
  * grant that reaches only the caller's own weddings passes on a route that names none where the route
  * says it narrows to them (`acrossProjects`), and leaves the scope `assigned`.
  *
@@ -51,7 +58,9 @@ export class PermissionGuard implements CanActivate {
       return true;
     }
     const limited =
-      limitedAccess(caller, requirement, target) ?? ownWeddingsAccess(caller, requirement);
+      limitedAccess(caller, requirement, target) ??
+      sidedAccess(caller, requirement, target) ??
+      ownWeddingsAccess(caller, requirement);
     if (limited && store) {
       store.access = limited;
       return true;
@@ -75,6 +84,21 @@ function limitedAccess(
   if (!subject) return null;
   const { allowed, scope } = decideBeforeRead(caller, key, { ...target, subjects: [subject] });
   return allowed && scope ? { key, scope, subject } : null;
+}
+
+/** The access of a grant that reaches one side's records, on a route that narrows to it; or null. */
+function sidedAccess(
+  caller: PolicyPrincipal,
+  { key, sided }: PermissionRequirement,
+  target: PolicyTarget,
+): Access | null {
+  if (sided !== true) return null;
+  const scopes = SIDES.flatMap((side) => {
+    const { allowed, scope } = decideBeforeRead(caller, key, { ...target, side });
+    return allowed && scope ? [scope] : [];
+  });
+  const scope = scopes.find((reached) => reached === "all") ?? scopes[0];
+  return scope ? { key, scope } : null;
 }
 
 /** The access of a grant that reaches the caller's own weddings, on a route that narrows to them; or null. */

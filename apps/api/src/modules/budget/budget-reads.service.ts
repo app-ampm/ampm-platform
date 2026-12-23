@@ -1,0 +1,83 @@
+import { Injectable } from "@nestjs/common";
+import {
+  errors,
+  type BudgetLineFinanceView,
+  type BudgetLineInternalView,
+  type WeddingBudget,
+  type WeddingBudgetFinance,
+} from "@ampm/core";
+import { budgetReach, costReach, type BudgetReach } from "@ampm/policy";
+
+import type { Access } from "../../common/request-context.js";
+import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { BudgetLinesRepository, type BudgetLineRow } from "./budget-lines.repository.js";
+import { toFinanceLine, toTeamLine } from "./budget-lines.view.js";
+import { toFinanceBudget, toTeamBudget } from "./wedding-budget.view.js";
+
+/** One line of one wedding's budget. */
+export interface LineOnWedding {
+  readonly projectId: string;
+  readonly lineId: string;
+}
+
+/**
+ * A wedding's budget as the team reads it (TW-36, TW-37), in two answers: without AMPM's costs, and with them
+ * for those who may know them (AC-36.1). Each holds only the lines its reader reaches, so the hotel team
+ * reads what hotels sell and the vendor team what vendors do.
+ */
+@Injectable()
+export class BudgetReads {
+  constructor(
+    private readonly records: WeddingRecords,
+    private readonly lines: BudgetLinesRepository,
+  ) {}
+
+  async budget(principal: Principal, access: Access, projectId: string): Promise<WeddingBudget> {
+    await this.records.require(principal, access, projectId);
+    return toTeamBudget(await this.lines.list(projectId, readReach(principal, projectId)));
+  }
+
+  async budgetWithCosts(
+    principal: Principal,
+    access: Access,
+    projectId: string,
+  ): Promise<WeddingBudgetFinance> {
+    await this.records.require(principal, access, projectId);
+    const reach = costReach(toPolicyPrincipal(principal), "read", projectId);
+    return toFinanceBudget(await this.lines.list(projectId, reach), reach.all);
+  }
+
+  async line(
+    principal: Principal,
+    access: Access,
+    at: LineOnWedding,
+  ): Promise<BudgetLineInternalView> {
+    const reach = readReach(principal, at.projectId);
+    return toTeamLine(await this.require(principal, access, at, reach));
+  }
+
+  async lineWithCost(
+    principal: Principal,
+    access: Access,
+    at: LineOnWedding,
+  ): Promise<BudgetLineFinanceView> {
+    const reach = costReach(toPolicyPrincipal(principal), "read", at.projectId);
+    return toFinanceLine(await this.require(principal, access, at, reach));
+  }
+
+  private async require(
+    principal: Principal,
+    access: Access,
+    { projectId, lineId }: LineOnWedding,
+    reach: BudgetReach,
+  ): Promise<BudgetLineRow> {
+    await this.records.require(principal, access, projectId);
+    const row = await this.lines.find(projectId, lineId, reach);
+    if (!row) throw errors.notFound();
+    return row;
+  }
+}
+
+const readReach = (principal: Principal, projectId: string): BudgetReach =>
+  budgetReach(toPolicyPrincipal(principal), "read", projectId);

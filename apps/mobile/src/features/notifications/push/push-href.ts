@@ -18,9 +18,10 @@ function staffHref({ entityType, entityId }: PushData): Href | null {
 }
 
 /** A client's chat reply opens its conversation; every other push opens what its inbox notice opens. */
-function clientHref({ templateKey, entityId }: PushData): Href | null {
+function clientHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (templateKey === "chat.message") return entityId ? `/portal/chat/${entityId}` : "/portal/chat";
-  return noticeCopy({ templateKey, entityId: entityId ?? null }).href;
+  const about = { entityType: entityType ?? null, entityId: entityId ?? null };
+  return noticeCopy({ templateKey, ...about }).href;
 }
 
 /**

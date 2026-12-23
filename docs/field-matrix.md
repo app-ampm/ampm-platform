@@ -26,7 +26,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | D — Hotel consultancy | 6 | 76 | 28 | 69 | 3 |
 | E — Wedding project | 3 | 38 | 13 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 7 | 91 | 36 | 59 | 17 |
+| G — Budget and finance | 8 | 97 | 40 | 64 | 17 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
 | I — Creative, approvals and client requests | 6 | 61 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **131** | **1409** | **567** | **673** | **155** |
+| **Total** | **132** | **1415** | **571** | **678** | **155** |
 
-Fields by visibility class: CLIENT 640, INTERNAL 508, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 645, INTERNAL 509, Other (per record, recipient or parent) 73, RESTRICTED-FINANCE 53, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1311,11 +1311,10 @@ Created at stage: **Configuration** · Default editor: SA; FA · Default visibil
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
-| `category_key` (unique) | lowercase snake_case; unique |  | SA; FA | CLIENT | At creation | — |
+| `category_key` (unique) | unique; made from the name and never changed |  | SYS | CLIENT | At creation | — |
 | `name` | string, up to 255 characters |  | SA; FA | CLIENT | At creation | — |
-| `parent_id` (FK) | references budget_categories; no cycles |  | SA; FA | CLIENT | Optional | — |
-| `sort_order` | integer, 0 or more; unique within its parent |  | SA; FA | CLIENT | Optional | — |
-| `is_active` | true or false |  | SA; FA | CLIENT | Optional | — |
+| `sort_order` | integer, 0 or more; unique within its parent |  | SA; FA | CLIENT | At creation | — |
+| `is_active` | true or false |  | SA; FA | CLIENT | Optional | A retired category stays on the lines that have it; no other line can take it |
 
 ### `budget_lines`
 
@@ -1325,22 +1324,36 @@ Created at stage: **Planning** · Default editor: PM (a); FA; SA; VC (a) for ven
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when client_visible | System | — |
 | `project_id` (FK) | references wedding_projects |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
-| `function_id` (FK) | references functions; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
+| `function_id` (FK) | a function of the same wedding |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
 | `category_id` (FK) | references budget_categories |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | At creation | — |
 | `description` | text, up to 10,000 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Optional | — |
-| `estimate_amount` | numeric(14,2), 0 or more; planning estimate |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Before status proposed | Client budget summary; estimate change beyond the threshold sets a material flag (A-25) |
-| `approved_amount` | numeric(14,2), 0 or more; locked by approval |  | SYS from the approval that locked it; FA override is audited | CLIENT | Before status approved | Locked by approval; later changes go through a change request |
+| `estimate_amount` | 0 or more; fixed while the family decides on it |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Before status proposed | Client budget summary; estimate change beyond the threshold sets a material flag (A-25) |
+| `approved_amount` | numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it |  | SYS from the approval that locked it; FA correction with a reason is audited as an override | CLIENT | Before status approved | Locked by approval; a new amount goes to the family again, and this one stands until they agree |
 | `actual_amount` | numeric(14,2), 0 or more; amount billed to the client |  | FA; SA | CLIENT | Optional | Client variance = actual minus approved (SPEC §9) |
-| `internal_cost_estimate` | numeric(14,2), 0 or more; (A-4) |  | PM (a); VC (a); HT; FA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
+| `internal_cost_estimate` | 0 or more |  | PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
 | `internal_cost_actual` | numeric(14,2), 0 or more; (A-4) |  | FA; SYS from cost entries | RESTRICTED-FINANCE | Optional | Internal variance and margin |
-| `currency` | ISO 4217 code, default INR (A-16) |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
-| `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments |
+| `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | SYS | CLIENT when client_visible | At creation | proposed when the family is asked; approved needs an approval row; committed when a contract is signed; invoiced and paid follow invoices and payments |
 | `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
 | `hotel_enquiry_id` (FK) | references hotel_enquiries; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
-| `approval_id` (FK) | references approvals; nullable |  | SYS | CLIENT when client_visible | Optional | — |
-| `client_visible` | true or false |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | Sharing audited; hidden lines are excluded from the client summary |
+| `side` | hotel or vendor | hotel, vendor | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | INTERNAL | Optional | Decides whether HT or VC works on the line; neither can move it out of their own reach |
+| `approval_id` (FK) | references approvals; nullable, unique; the approval whose yes set approved_amount |  | SYS | CLIENT when client_visible | Optional | — |
+| `client_visible` | true or false |  | PM (a); FA; SA | CLIENT when client_visible | Optional | Sharing audited; asking the family shares the line; one they are asked about or approved cannot be hidden; hidden lines are excluded from the client summary |
 | `internal_notes` | text, up to 10,000 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | RESTRICTED-NOTES | Optional | Never serialised to client, guest or demo principals |
+
+### `budget_line_versions`
+
+Created at stage: **Planning** · Default editor: SYS · Default visibility: CLIENT · Assumptions: A-5 (Q5), SPEC §12 version lock · Written when the family is asked about a line; never changed after
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | CLIENT | System | — |
+| `budget_line_id` (FK) | references budget_lines |  | SYS | CLIENT | At creation | — |
+| `version_number` | integer from 1; unique within the line |  | SYS | CLIENT | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `title` | string, up to 255 characters; as it was asked |  | SYS | CLIENT | At creation | — |
+| `description` | text, up to 10,000 characters; as it was asked |  | SYS | CLIENT | Optional | — |
+| `amount` | 0 or more; the line's planned amount as it then stood |  | SYS | CLIENT | At creation | Becomes budget_lines.approved_amount with the family's yes |
+| `approval_id` (FK) | references approvals; nullable, unique; set as the version is written |  | SYS | CLIENT | Optional | — |
 
 ### `cost_entries`
 

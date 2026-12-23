@@ -84,6 +84,14 @@ export {
   canRecordSubscriptionPayment,
 } from "./subscription-payments";
 export type { TransitionContext } from "./transitions";
+export {
+  CORRECT_APPROVED_AMOUNT_ROLES,
+  budgetReach,
+  canCorrectApprovedAmount,
+  costReach,
+  reachesLine,
+} from "./budget";
+export type { BudgetAction, BudgetReach } from "./budget";
 export { canMoveRequest, canRequest, looksAfterRequest, requestReach } from "./client-requests";
 export type { RequestAction, RequestFacts, RequestPeople, RequestReach } from "./client-requests";
 export { canMoveTask, canTask, taskReach } from "./tasks";
