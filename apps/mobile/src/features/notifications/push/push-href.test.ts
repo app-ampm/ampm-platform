@@ -13,6 +13,7 @@ describe("pushHref", () => {
     ["vendor.sent", "wedding_project", `/portal/wedding/vendors?wedding=${ID}`],
     ["vendor.message", "vendor_assignment", `/portal/wedding/vendors/${ID}`],
     ["design.message", "design_item", `/portal/wedding/designs/${ID}`],
+    ["file.shared", "wedding_project", `/portal/wedding/files?wedding=${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
     ["subscription.expiring", "subscription", "/portal/plan"],
   ])("opens a client's %s", (templateKey, entityType, href) => {
@@ -38,6 +39,7 @@ describe("pushHref", () => {
     ["design.answered", "wedding_project", `/weddings/${ID}/designs`],
     ["design.written", "wedding_project", `/weddings/${ID}/designs`],
     ["invitation.answered", "wedding_project", `/weddings/${ID}/invitations`],
+    ["file.added", "wedding_project", `/weddings/${ID}/files`],
     ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["payment.said_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["request.sent", "client_request", `/weddings/requests/${ID}`],

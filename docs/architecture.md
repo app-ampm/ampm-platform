@@ -437,6 +437,8 @@ A wedding's designs are a module of their own (5a, D-336), above the approvals, 
 
 Invitations are a module of their own as well (5c, D-338): it owns `invitations` and `invitation_versions`. A version of either is shown to the family, answered, replaced and taken back by the same rules, so those are kept once: the moves in `packages/policy` (`shown-versions.ts`), what an answer and a newer version do in the module `shown-versions`, which owns no table and is handed the repository of the module above it. An invitation may name one of its wedding's designs: the designs module says whether it can be named, and the invitation reads its title and the version the family agreed to through that link alone. Its pictures are copied by the media module, as rows of the invitation's own. Designs know nothing of invitations. The family's yes changes the invitation and nothing else: no recipient, no link and no message is made by it (AC-09.7). Sending is a module above this one (Phase 3).
 
+A wedding's files are a module above all of those (5d, D-339), and it owns no table. It keeps the files that hang on nothing but the wedding, through the documents module, and lists the others by asking: the budget, the wedding's payments and the vendors' prices each answer which of their files this reader may open (`WeddingPaperSource`), by the rules their own pages use, so a file is never opened here by someone who could not open it there (AC-20.5). The programme as a file belongs to the functions module. It is made from what the family's own pages read and nothing else, so a line the team keeps to itself has no way into it (AC-07.3).
+
 ### 7.4 Signed document download
 
 ```mermaid

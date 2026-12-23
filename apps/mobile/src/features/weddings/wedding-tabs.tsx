@@ -7,6 +7,7 @@ import { useApprovalPermissions } from "@/features/wedding-approvals/use-approva
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
 import { useContractPermissions } from "@/features/wedding-contracts/use-contract-permissions";
 import { useDesignPermissions } from "@/features/wedding-designs/use-design-permissions";
+import { useFilePermissions } from "@/features/wedding-files/use-file-permissions";
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
 import { useInvitationPermissions } from "@/features/wedding-invitations/use-invitation-permissions";
 import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
@@ -20,6 +21,7 @@ import {
   weddingBudgetHref,
   weddingContractsHref,
   weddingDesignsHref,
+  weddingFilesHref,
   weddingFunctionsHref,
   weddingHotelsHref,
   weddingHref,
@@ -42,6 +44,7 @@ export type WeddingSection =
   | "payments"
   | "requests"
   | "approvals"
+  | "files"
   | "people"
   | "hotels";
 
@@ -63,6 +66,7 @@ const TABS: readonly Tab[] = [
   { value: "payments", label: "Payments", hrefOf: weddingPaymentsHref },
   { value: "requests", label: "Requests", hrefOf: weddingRequestsHref },
   { value: "approvals", label: "Approvals", hrefOf: weddingApprovalsHref },
+  { value: "files", label: "Files", hrefOf: weddingFilesHref },
   { value: "people", label: "People", hrefOf: weddingPeopleHref },
   { value: "hotels", label: "Hotels", hrefOf: weddingHotelsHref },
 ];
@@ -86,6 +90,7 @@ function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
     payments: usePaymentPermissions(wedding).canOpen,
     requests: useWeddingRequestPermissions(wedding).canOpen,
     approvals: useApprovalPermissions(wedding).canOpen,
+    files: useFilePermissions(wedding).canOpen,
     people: useWeddingPeoplePermissions(wedding).canOpen,
     hotels: useWeddingPlacesPermissions(wedding).canOpen,
   };

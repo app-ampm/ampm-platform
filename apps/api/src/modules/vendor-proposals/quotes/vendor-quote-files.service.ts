@@ -11,7 +11,7 @@ import { OptionWrites } from "../../vendors/options/option-writes.service.js";
 import { assertUnused, VendorQuotes, type QuoteAt } from "./vendor-quotes.service.js";
 import { VendorQuotesRepository, type VendorQuoteRow } from "./vendor-quotes.repository.js";
 
-const ownerOf = ({ id }: VendorQuoteRow): DocumentOwner => ({
+export const quoteOwner = ({ id }: Pick<VendorQuoteRow, "id">): DocumentOwner => ({
   ownerType: "vendor_quote",
   ownerId: id,
 });
@@ -47,7 +47,7 @@ export class VendorQuoteFiles {
     const actorId = staffId(principal);
     await this.documents.store(
       {
-        owner: ownerOf(quote),
+        owner: quoteOwner(quote),
         accountId: null,
         projectId,
         documentType: "other",
@@ -77,6 +77,6 @@ export class VendorQuoteFiles {
     await this.records.require(principal, access, at.projectId);
     const quote = await this.service.require(at);
     if (quote.documentId === null) throw errors.notFound("This quote has no file yet");
-    return this.documents.mintLink(quote.documentId, ownerOf(quote), staffId(principal));
+    return this.documents.mintLink(quote.documentId, quoteOwner(quote), staffId(principal));
   }
 }

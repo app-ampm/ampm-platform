@@ -137,7 +137,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 | **5a Design studio (team)**, built 23 December | TW-40: items, versions, internal review, share. | AC-09.1 |
 | **5b Design studio (client)**, built 23 December | CP-28 and CP-29 with comments pinned to the picture. | AC-09.5 |
 | **5c Invitations**, built 23 December | TW-41 editor and CP-30 approval. Sending to guests is Phase 3. | AC-09.7 |
-| **5d Files and schedules** | CP-38: shared files, and each function's programme as a PDF and a calendar file. | AC-20.5 |
+| **5d Files and schedules**, built 23 December | CP-38: shared files, and each function's programme as a PDF and a calendar file. | AC-20.5 |
 
 ### Module 6 · Calendar, reports and exports
 
@@ -293,6 +293,15 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 5c | The boards' sending: the day, the counts, resending, the language, "See what they see" | Phase 3, with the guests. Until then both sides read that nobody has been sent anything. |
 | 5c | A yes to an invitation | Settles the words and the pictures. It makes no recipient and no link, and sends nothing (AC-09.7). |
 | 5c | Invitations in the demo's sample wedding | None, and the prospect sees no tab for them. |
+| 5d | Files that belong to the wedding and to no record of it had no owner | They are kept with the wedding itself. Three kinds of file are added: a guest list, a picture or idea, and a calendar. |
+| 5d | Files on records: contracts, invoices, bills, prices, quotes | Listed on the same page and changed where they are. Each is there only for whoever may open that record. |
+| 5d | Who shares a file with the family | Whoever runs the wedding: the Project Manager on it and the Super Admin. Finance shares a contract. Everyone on the wedding may add one, for the team alone. AMPM to confirm. |
+| 5d | A list of guests and a client contract kept as loose files | Read only by those who read the guests, or that contract, elsewhere. |
+| 5d | A newer version of a file the family has | Stays with the team until it is shared. The family goes on opening the one it was given, and isn't told there is another. |
+| 5d | What the family sends | A contract, a guest list, a picture or idea, another file. It stays as they sent it, and they can't take it off: they ask AMPM. AMPM to confirm. |
+| 5d | The boards' "Download everything", the number of pages, "See what they see", the search on a phone | Left out. A list this long doesn't need them yet. |
+| 5d | The board's "Add a photo you like" on a change to a design (5b) | They send the picture as a file. The phone app can't pick a file yet: it says to use the website. |
+| 5d | The programme as a file | Made when it is asked for, from what the family reads. A PDF of one function only once its timings are shared. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
 ## 7. What is needed from you and AMPM

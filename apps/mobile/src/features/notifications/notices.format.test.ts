@@ -96,6 +96,16 @@ describe("noticeCopy", () => {
     expect(href).toBe(`/portal/wedding/designs/${ENQUIRY_ID}`);
   });
 
+  it("opens their files when AMPM shares one, and names none (D-339)", () => {
+    const templateKey = "file.shared";
+    const about = notice({ templateKey, entityType: "wedding_project", entityId: ENQUIRY_ID });
+    expect(noticeCopy(about)).toMatchObject({
+      title: "AMPM shared a file with you",
+      href: `/portal/wedding/files?wedding=${ENQUIRY_ID}`,
+    });
+    expect(noticeIcon(templateKey)).toBe("file");
+  });
+
   it.each(["requested", "reminder", "recorded", "settled"])(
     "opens what an approval.%s is about where it is read, as the email beside it does (D-322)",
     (what) => {

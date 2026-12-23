@@ -27,6 +27,7 @@ export const contentKind = z.enum([
   "xlsx",
   "xltx",
   "xls",
+  "ics",
 ]);
 export type ContentKind = z.infer<typeof contentKind>;
 
@@ -71,6 +72,8 @@ export const CONTENT_KINDS: Readonly<Record<ContentKind, ContentKindInfo>> = {
     extension: "xltx",
   },
   xls: { mimeType: "application/vnd.ms-excel", extension: "xls" },
+  // AMPM writes these itself (D-339) and no upload takes one. A calendar app told no character set reads names wrong.
+  ics: { mimeType: "text/calendar; charset=utf-8", extension: "ics" },
 };
 
 /**

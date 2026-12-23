@@ -1240,7 +1240,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
 - **Steps.** Attach a document to a vendor proposal; fetch it as CO before and after the proposal is shared; as CV; as a CO of another project.
 - **Expected.** 404, then 200, 200 (read), 404.
-- **References.** Data-model §1 visibility; architecture §6. D-332. Automated for a vendor proposal in `apps/api/test/vendor-proposals-access.e2e-spec.ts`.
+- **References.** Data-model §1 visibility; architecture §6. D-332. Automated for a vendor proposal in `apps/api/test/vendor-proposals-access.e2e-spec.ts`, and in the list of a wedding's files for contracts, invoices, bills, prices and quotes in `apps/api/test/wedding-papers.e2e-spec.ts` (D-339); a file kept with the wedding itself, before and after it is shared, in `apps/api/test/wedding-files.e2e-spec.ts`; the programme as a file in `apps/api/test/programme-files.e2e-spec.ts`.
 
 ### AC-21 Audit trail (SPEC §10; permission-matrix §9)
 

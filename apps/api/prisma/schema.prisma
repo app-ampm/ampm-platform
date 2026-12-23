@@ -3314,6 +3314,9 @@ enum DocumentType {
   floor_plan
   budget_statement
   bank_details
+  guest_list
+  reference
+  calendar
 }
 
 enum DocumentVisibility {

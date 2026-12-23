@@ -19,7 +19,7 @@ import {
   overCapRefusal,
   uploadRefusal,
 } from "../../common/upload-refusal.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import type { DocumentVisibility, Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { AV_SCANNER, type AvScanner } from "../../storage/av-scanner.js";
 import {
@@ -60,6 +60,8 @@ export interface StoreDocumentInput {
   readonly bytes: Buffer;
   /** The document this one replaces on the same owner, if any; it gets the next version number. */
   readonly previousVersionId: string | null;
+  /** Whether the family may open it from the start: a file of its own. The team keeps any other to itself. */
+  readonly visibility?: DocumentVisibility | undefined;
   /**
    * The hotel form's file this document keeps, when a hotel person sent it (D-197 §1): the document then
    * has no uploader, and the store is called with a null actor.
@@ -150,6 +152,7 @@ export class DocumentsService {
       versionNumber: previous ? previous.versionNumber + 1 : 1,
       previousVersionId: previous?.id ?? null,
       intakeFileId: input.intakeFileId ?? null,
+      visibility: input.visibility ?? "internal",
     };
     await this.storage.putObject(storageKey, bytes, mimeType);
     try {

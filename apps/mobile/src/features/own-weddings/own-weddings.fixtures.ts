@@ -84,6 +84,7 @@ export const SANGEET: ClientFunction = {
   dressCode: null,
   status: "planned",
   cancelledAt: null,
+  sharedLines: 2,
 };
 
 export const SANGEET_DETAIL: ClientFunctionDetail = {

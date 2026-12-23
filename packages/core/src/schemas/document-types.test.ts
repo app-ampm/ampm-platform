@@ -18,7 +18,7 @@ const MIB = 1024 * 1024;
 const PDF_JPEG_PNG_20 = { pdf: 20 * MIB, jpeg: 20 * MIB, png: 20 * MIB };
 
 describe("DOCUMENT_TYPES", () => {
-  it("lists every stored type, those the hotel library adds (D-187 §3) and the statement (D-326)", () => {
+  it("lists every stored type, the hotel library's (D-187 §3) and a wedding's (D-326, D-339) too", () => {
     expect(DOCUMENT_TYPES).toEqual([
       "proposal",
       "contract",
@@ -36,6 +36,9 @@ describe("DOCUMENT_TYPES", () => {
       "floor_plan",
       "budget_statement",
       "bank_details",
+      "guest_list",
+      "reference",
+      "calendar",
     ]);
     expect(documentType.options).toEqual(DOCUMENT_TYPES);
   });
@@ -64,7 +67,7 @@ describe("DOCUMENT_TYPE_RULES: the kinds each type takes, and a cap per kind (D-
     });
   });
 
-  it.each<DocumentType>(["menu", "beverage_menu"])(
+  it.each<DocumentType>(["menu", "beverage_menu", "guest_list"])(
     "takes a %s as a PDF or an image of 20 MiB, or a workbook of 10 MiB",
     (type) => {
       expect(DOCUMENT_TYPE_RULES[type]).toEqual({
@@ -77,15 +80,25 @@ describe("DOCUMENT_TYPE_RULES: the kinds each type takes, and a cap per kind (D-
   );
 
   it("takes every other type as a PDF, JPEG or PNG of 20 MiB, as before", () => {
-    const others = DOCUMENT_TYPES.filter(
-      (type) => !["fact_sheet", "menu", "beverage_menu", "budget_statement"].includes(type),
-    );
+    const own = [
+      "fact_sheet",
+      "menu",
+      "beverage_menu",
+      "guest_list",
+      "budget_statement",
+      "calendar",
+    ];
+    const others = DOCUMENT_TYPES.filter((type) => !own.includes(type));
     expect(others).toContain("floor_plan");
     for (const type of others) expect(DOCUMENT_TYPE_RULES[type], type).toEqual(PDF_JPEG_PNG_20);
   });
 
   it("takes a budget statement as a PDF alone, since AMPM makes it (D-326)", () => {
     expect(DOCUMENT_TYPE_RULES.budget_statement).toEqual({ pdf: 20 * MIB });
+  });
+
+  it("takes a calendar as a calendar file alone, since AMPM writes it too (D-339)", () => {
+    expect(DOCUMENT_TYPE_RULES.calendar).toEqual({ ics: MIB });
   });
 
   it("names only kinds the content checks decide, never a media-only kind", () => {

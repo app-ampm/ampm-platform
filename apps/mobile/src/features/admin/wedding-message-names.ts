@@ -119,6 +119,14 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Message about a vendor",
     when: "When you write to a family about one of their vendors",
   },
+  "file.added": {
+    name: "Family sent a file",
+    when: "When a family sends you a file, to whoever runs the wedding",
+  },
+  "file.shared": {
+    name: "File shared with the family",
+    when: "When you share a file with a family; a few close together go as one",
+  },
   "design.message": {
     name: "Message about a design",
     when: "When you write to a family about one of its designs",

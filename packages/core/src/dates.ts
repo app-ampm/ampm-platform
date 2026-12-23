@@ -235,6 +235,15 @@ export function indiaMidnight(now: Date): Date {
 }
 
 /**
+ * The moment a clock in India shows this time on this day: when a function starts, for a phone's own calendar.
+ *
+ *   indiaMoment("2027-02-13", "19:30") // 2027-02-13T14:00:00.000Z
+ */
+export function indiaMoment(day: string, time: string): Date {
+  return new Date(Date.parse(`${day}T${time}:00.000Z`) - INDIA_OFFSET_MS);
+}
+
+/**
  * A span of days with nothing repeated, joined by an en dash: "12–14 Feb 2027", "28 Feb – 2 Mar
  * 2027", "30 Dec 2026 – 2 Jan 2027", and one day when both ends fall on it ("12 Feb 2027"). The ends are read as `formatDay` reads them (with the
  * same `day` reading) and kept in the order given; when either cannot be read, both ends are written

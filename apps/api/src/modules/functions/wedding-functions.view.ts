@@ -73,7 +73,12 @@ function toClientVenue({ hotelVenue, externalVenue }: WeddingFunctionRow): Clien
 /** One function for the wedding's own family (CP-22). */
 export function toClientFunction(row: WeddingFunctionRow): ClientFunction {
   const { typeKey: key, name } = row.functionType;
-  return { ...shared(row), type: { key, name }, venue: toClientVenue(row) };
+  return {
+    ...shared(row),
+    type: { key, name },
+    venue: toClientVenue(row),
+    sharedLines: row._count.programme,
+  };
 }
 
 /** A stored function as an edit would send it, for what the edit changes. */

@@ -33,6 +33,7 @@ import { ClientBudgetController } from "./client-budget.controller.js";
 import { ClientBudgetService } from "./client-budget.service.js";
 import { ClientContractsController } from "./contracts/client-contracts.controller.js";
 import { ContractFiles } from "./contracts/contract-files.service.js";
+import { ContractPapers } from "./contracts/contract-papers.service.js";
 import { ContractLines } from "./contracts/contract-lines.service.js";
 import { ContractMoves } from "./contracts/contract-moves.service.js";
 import { ContractsRepository } from "./contracts/contracts.repository.js";
@@ -100,6 +101,7 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     ContractLines,
     ContractMoves,
     ContractFiles,
+    ContractPapers,
     WeddingVendors,
     PaperSuppliers,
     VendorContracts,
@@ -111,13 +113,16 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
   // budget as they read it (D-326), and a change they ask for is measured against it (D-327). The contracts say
   // whose agreements a large change of the wedding touches. A vendor's price the family says yes to goes on a line
   // (D-332). Who a paper is with is worked out once for contracts and invoices; and the module that joins the vendors
-  // to them says who keeps the vendors, and asks what AMPM agreed with each (D-335).
+  // to them says who keeps the vendors, and asks what AMPM agreed with each (D-335). A wedding's files list the papers
+  // of its contracts (D-339).
   exports: [
     InvoiceCosts,
     ClientBudgetService,
     BudgetImpact,
     BudgetVendorPrices,
     ContractsRepository,
+    ContractPapers,
+    ContractPapers,
     WeddingVendors,
     PaperSuppliers,
     VendorContracts,

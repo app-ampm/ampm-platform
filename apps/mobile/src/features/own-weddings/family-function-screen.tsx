@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useClientFunction, useClientWeddings } from "@ampm/api-client";
+import { useClientFunction } from "@ampm/api-client";
 import type { ClientFunctionDetail } from "@ampm/core";
 import {
   ArchImage,
@@ -23,21 +23,19 @@ import {
 import { BackLink } from "@/components/back-link";
 import { Panel } from "@/components/panel";
 import { PicturePage } from "@/components/picture-page";
-import { kindsFor } from "@/features/requests/ask.format";
-import { askHref } from "@/features/requests/requests.format";
+import { ProgrammeButtons } from "@/features/files/programme-buttons";
 import { functionLook } from "@/features/wedding-functions/function-look";
 import {
   cancelledWords,
   FUNCTION_NOT_FOUND,
   functionStatus,
 } from "@/features/wedding-functions/functions.format";
-import { useIsChatClient } from "@/navigation/client-chat";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
-import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { FunctionDesigns } from "../family-designs/function-designs";
+import { AskForAChange } from "./ask-for-a-change";
 import { FamilyFunctionDetails } from "./family-function-details";
 import { FamilyProgramme } from "./family-programme";
 import { familySentence, programmeTitle } from "./family-function.format";
@@ -96,33 +94,6 @@ function Cancelled({ cancelledAt }: { readonly cancelledAt: string }) {
   );
 }
 
-/**
- * The way to have something of it changed: a request about this function (CP-36, D-320). Not on the sample
- * wedding a demo looks around, nor once the wedding is over.
- */
-function AskForAChange({
-  projectId,
-  fn,
-  className,
-}: Pick<FunctionPageProps, "projectId" | "fn"> & { readonly className?: string | undefined }) {
-  const link = usePageLink();
-  const isTheirs = useIsChatClient();
-  const wedding = useClientWeddings().data?.items.find(({ id }) => id === projectId);
-  const kind = "change_request";
-  if (isOff(fn) || !isTheirs || !kindsFor(wedding?.status).includes(kind)) return null;
-  return (
-    <Button
-      variant="paper"
-      icon="message"
-      {...link(askHref({ weddingId: projectId, functionId: fn.id, kind }))}
-      className={className}
-      testID="function-ask"
-    >
-      Ask for a change
-    </Button>
-  );
-}
-
 /** The function on a card of its own colour, with its drawing in the arch (Portal-Function). */
 function HeadingCard({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "fn">) {
   const { tone, scene } = functionLook(fn.type);
@@ -148,6 +119,16 @@ function HeadingCard({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "f
   );
 }
 
+/** It to print and for a calendar, as it stands (CP-38, D-339); with no timings shared there is only its day to keep. */
+const KeepIt = ({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "fn">) => (
+  <ProgrammeButtons
+    projectId={projectId}
+    functionId={fn.id}
+    name={fn.name}
+    hasPdf={fn.programme.length > 0}
+  />
+);
+
 function DeskFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
   return (
     <Screen
@@ -161,7 +142,7 @@ function DeskFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
         <Cancelled cancelledAt={fn.cancelledAt} />
       ) : (
         <Columns ratios={[2.35, 1]} gap={4.5} align="start">
-          <Panel title={programmeTitle(fn)}>
+          <Panel title={programmeTitle(fn)} trailing={<KeepIt projectId={projectId} fn={fn} />}>
             <FamilyProgramme programme={fn.programme} />
           </Panel>
           <Stack gap={4.5}>
@@ -199,7 +180,7 @@ function PhoneTitle({ fn }: FunctionOf) {
 }
 
 /** How it goes and what to know, ruled lines on the function's own colour. */
-function PhoneDetails({ fn }: FunctionOf) {
+function PhoneDetails({ projectId, fn }: Pick<FunctionPageProps, "projectId" | "fn">) {
   return (
     <>
       <Stack gap={2} className="border-t border-subtle pt-4">
@@ -207,6 +188,7 @@ function PhoneDetails({ fn }: FunctionOf) {
           {programmeTitle(fn)}
         </Text>
         <FamilyProgramme programme={fn.programme} />
+        <KeepIt projectId={projectId} fn={fn} />
       </Stack>
       <Stack className="border-t border-subtle pt-3">
         <FamilyFunctionDetails fn={fn} />
@@ -240,7 +222,11 @@ function PhoneFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
         <Text weight="semibold">{familySentence(fn)}</Text>
         <Standing fn={fn} />
       </Stack>
-      {fn.cancelledAt ? <Cancelled cancelledAt={fn.cancelledAt} /> : <PhoneDetails fn={fn} />}
+      {fn.cancelledAt ? (
+        <Cancelled cancelledAt={fn.cancelledAt} />
+      ) : (
+        <PhoneDetails {...{ projectId, fn }} />
+      )}
       {isOff(fn) ? null : <FunctionDesigns projectId={projectId} functionId={fn.id} />}
       <AskForAChange projectId={projectId} fn={fn} className="self-stretch" />
     </PicturePage>
@@ -256,7 +242,8 @@ export interface FamilyFunctionScreenProps {
 /**
  * One function of the family's wedding (CP-23, App-Function and Portal-Function, D-316): when and where, how it
  * goes hour by hour, what to wear, and the way to ask for a change. The team's notes and the lines not shared
- * yet are never sent. What is designed for it stands on it too (D-337); its menu and vendors join later.
+ * yet are never sent. What is designed for it stands on it too (D-337), and it can be printed or kept in a calendar
+ * (D-339); its menu and vendors join later.
  *
  *   <FamilyFunctionScreen projectId={projectId} functionId={functionId} tabBar={<AppTabBar />} />
  */

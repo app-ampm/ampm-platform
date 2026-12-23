@@ -1,4 +1,4 @@
-import { dayOfWeek, type ClientFunction } from "@ampm/core";
+import { dayOfWeek, spokenSpan, type ClientFunction } from "@ampm/core";
 import { ArchImage, Card, Icon, Row, Stack, StatusChip, Text, cn, useBreakpoint } from "@ampm/ui";
 
 import { functionLook } from "@/features/wedding-functions/function-look";
@@ -11,7 +11,6 @@ import {
   familyFunctionHref,
   functionSpoken,
   functionWhen,
-  spokenSpan,
   standingWords,
 } from "./family-function.format";
 

@@ -22,6 +22,7 @@ import { ChatModule } from "./modules/chat/chat.module.js";
 import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
 import { DemoModule } from "./modules/demo/demo.module.js";
 import { DesignsModule } from "./modules/designs/designs.module.js";
+import { WeddingFilesModule } from "./modules/wedding-files/wedding-files.module.js";
 import { InvitationsModule } from "./modules/invitations/invitations.module.js";
 import { DocumentsModule } from "./modules/documents/documents.module.js";
 import { HotelFormModule } from "./modules/hotels/hotel-form/hotel-form.module.js";
@@ -87,6 +88,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     VendorDeliveryModule,
     DesignsModule,
     InvitationsModule,
+    WeddingFilesModule,
     ChangeReviewsModule,
     ClientRequestsModule,
     DashboardModule,

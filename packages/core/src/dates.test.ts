@@ -10,6 +10,7 @@ import {
   hasDayPassed,
   indiaDate,
   indiaMidnight,
+  indiaMoment,
   indiaDay,
   passedWeddingDate,
   relativeDay,
@@ -155,6 +156,13 @@ describe("indiaDay", () => {
 
   it("reads a day picked on a form, sent as midnight UTC, as that same day", () => {
     expect(indiaDay(new Date("2026-12-31T00:00:00.000Z"))).toBe("2026-12-31");
+  });
+});
+
+describe("indiaMoment", () => {
+  it("is when a clock in India shows that time, the day before in UTC for a morning's", () => {
+    expect(indiaMoment("2027-02-13", "19:30").toISOString()).toBe("2027-02-13T14:00:00.000Z");
+    expect(indiaMoment("2027-02-13", "04:00").toISOString()).toBe("2027-02-12T22:30:00.000Z");
   });
 });
 

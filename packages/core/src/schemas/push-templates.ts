@@ -140,6 +140,8 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "vendor.reminder": push("AMPM is waiting to hear who you like", "Open it to choose."),
   "vendor.message": push("AMPM wrote to you about a vendor", "Open it to read it and write back."),
   "design.message": push("AMPM wrote to you about a design", "Open it to read it and write back."),
+  "file.shared": push("AMPM shared a file with you", "Open your files to see it."),
+  "file.added": push("A family sent a file", "Open the wedding’s files to see it."),
   "payment.invoice_sent": push("AMPM sent you an invoice", "Open it to see the day it is due."),
   "payment.due_soon": push("A wedding payment is due soon", "Open it to see how to pay."),
   "payment.late": push("A wedding payment is late", "Open it. If you’ve paid, tell AMPM."),

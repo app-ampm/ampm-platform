@@ -11,6 +11,7 @@ const HREFS: Readonly<Record<StaffNoticeSubject, (id: string | null) => Href | n
   payments: (id) => (id ? `/weddings/${id}/payments` : "/weddings"),
   designs: (id) => (id ? `/weddings/${id}/designs` : "/weddings"),
   invitations: (id) => (id ? `/weddings/${id}/invitations` : "/weddings"),
+  files: (id) => (id ? `/weddings/${id}/files` : "/weddings"),
   vendors: (id) => (id ? `/weddings/${id}/vendors` : "/weddings"),
   request: (id) => (id ? `/weddings/requests/${id}` : "/weddings/requests"),
   task: (id) => (id ? `/tasks/${id}` : "/tasks"),

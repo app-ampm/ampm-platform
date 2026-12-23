@@ -5,9 +5,9 @@ import { documentType } from "./document-types.js";
 
 /*
  * TW-44 documents (W7 slice 7d-2, D-238): one list of every stored file across the records that own
- * them, for the Super Admin, with each file's access links. Visibility is shown, not edited: nothing
- * reads it yet (a client reaches a file through its own record), so a control would change a label
- * only; editing comes with the client documents screen (CP-38).
+ * them, for the Super Admin, with each file's access links. Visibility is shown, not edited: a client
+ * reaches a file through its own record, and only one kept with a wedding itself is shared by its
+ * visibility, from that wedding's own files (`wedding-files.ts`, D-339).
  */
 
 /** The records that own documents today, as `documents.owner_type` stores them. */
@@ -27,6 +27,8 @@ export const DOCUMENT_OWNER_TYPES = [
   "vendor_assignment",
   "vendor_quote",
   "vendor_proposal",
+  "wedding_file",
+  "function",
 ] as const;
 export const documentOwnerType = z.enum(DOCUMENT_OWNER_TYPES);
 export type DocumentOwnerType = z.infer<typeof documentOwnerType>;
@@ -47,6 +49,8 @@ const OWNER_LABEL: Readonly<Record<DocumentOwnerType, string>> = {
   vendor_assignment: "Vendor on a wedding",
   vendor_quote: "Vendor’s quote",
   vendor_proposal: "Vendor proposal",
+  wedding_file: "Wedding’s files",
+  function: "Function",
 };
 
 /**

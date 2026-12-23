@@ -34,6 +34,7 @@ export const CONTENT_KIND_FAMILY: Readonly<Record<ContentKind, string>> = {
   xlsx: "Excel",
   xltx: "Excel",
   xls: "Excel",
+  ics: "Calendar",
 };
 
 /** Extensions a kind's files also carry beyond the one a download is named with. */

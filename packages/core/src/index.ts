@@ -124,6 +124,7 @@ export {
   passedWeddingDate,
   indiaDate,
   indiaMidnight,
+  indiaMoment,
   indiaDay,
   relativeDay,
   formatShortDayRange,
@@ -138,6 +139,7 @@ export {
   endsNextDay,
   intoFunction,
   readTime,
+  spokenSpan,
   spokenTime,
 } from "./clock-times";
 export { capitalised, countWord, listInWords } from "./words";

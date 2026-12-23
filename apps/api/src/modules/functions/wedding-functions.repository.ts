@@ -36,6 +36,10 @@ const FUNCTION_SELECT = {
   logisticsNotes: true,
   internalNotes: true,
   updatedAt: true,
+  // How many lines of its programme the family reads.
+  _count: {
+    select: { programme: { where: { clientVisible: true, deletedAt: null } } },
+  },
 } as const satisfies Prisma.WeddingFunctionSelect;
 
 export type WeddingFunctionRow = Prisma.WeddingFunctionGetPayload<{

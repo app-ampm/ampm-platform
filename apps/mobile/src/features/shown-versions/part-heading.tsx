@@ -1,4 +1,4 @@
-import { Button, Row, Stack, Text } from "@ampm/ui";
+import { Button, Row, Stack, Text, type IconName } from "@ampm/ui";
 
 export interface PartHeadingProps {
   readonly title: string;
@@ -6,11 +6,18 @@ export interface PartHeadingProps {
   readonly standing?: string | undefined;
   /** The page's gold button; left out for someone who adds none, and while the empty page asks for the first. */
   readonly add?:
-    { readonly label: string; readonly onPress: () => void; readonly testID: string } | undefined;
+    | {
+        readonly label: string;
+        /** A plus unless it is something else that is done: an arrow up for a file. */
+        readonly icon?: IconName | undefined;
+        readonly onPress: () => void;
+        readonly testID: string;
+      }
+    | undefined;
 }
 
 /**
- * Over a wedding's designs or its invitations: what they are, how many wait for the family, and the way to add one.
+ * Over a wedding's designs, its invitations or its files: what they are, how many wait for the family, and the way to add one.
  *
  *   <PartHeading title="Designs" standing="4 designs, 1 with the family" add={{ label: "Add a design", … }} />
  */
@@ -24,7 +31,7 @@ export function PartHeading({ title, standing, add }: PartHeadingProps) {
         {standing ? <Text tone="muted">{standing}</Text> : null}
       </Stack>
       {add ? (
-        <Button icon="plus" onPress={add.onPress} testID={add.testID}>
+        <Button icon={add.icon ?? "plus"} onPress={add.onPress} testID={add.testID}>
           {add.label}
         </Button>
       ) : null}

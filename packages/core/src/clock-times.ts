@@ -103,3 +103,21 @@ export function spokenTime(time: string): string {
   const past = minutes === 0 ? "" : `:${String(minutes).padStart(2, "0")}`;
   return `${hour}${past} ${hours < HALF_DAY ? "am" : "pm"}`;
 }
+
+/**
+ * From when until when, as a family says it: "4 pm to 8 pm"; "From 4 pm" while nobody has said when it ends.
+ *
+ * @example
+ * spokenSpan({ startTime: "16:00", endTime: "20:00" }); // "4 pm to 8 pm"
+ */
+export function spokenSpan({
+  startTime,
+  endTime,
+}: {
+  readonly startTime: string | null;
+  readonly endTime: string | null;
+}): string {
+  if (startTime === null) return "Time to come";
+  const from = spokenTime(startTime);
+  return endTime === null ? `From ${from}` : `${from} to ${spokenTime(endTime)}`;
+}

@@ -16,6 +16,7 @@ import { VendorQuotesController } from "./quotes/vendor-quotes.controller.js";
 import { VendorQuotesRepository } from "./quotes/vendor-quotes.repository.js";
 import { VendorQuotes } from "./quotes/vendor-quotes.service.js";
 import { VendorWeddingQuotesController } from "./quotes/vendor-wedding-quotes.controller.js";
+import { VendorPapers } from "./vendor-papers.service.js";
 import { VendorProposalApprovalSubject } from "./vendor-proposal-approval-subject.js";
 import { VendorProposalFiles } from "./vendor-proposal-files.service.js";
 import { VendorProposalSharing } from "./vendor-proposal-sharing.service.js";
@@ -61,6 +62,9 @@ import { VendorProposals } from "./vendor-proposals.service.js";
     VendorProposalYes,
     VendorProposalApprovalSubject,
     ClientVendorProposals,
+    VendorPapers,
   ],
+  // For the list of a wedding's files (D-339).
+  exports: [VendorPapers],
 })
 export class VendorProposalsModule {}

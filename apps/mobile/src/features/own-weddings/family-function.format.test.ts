@@ -5,7 +5,6 @@ import {
   functionSpoken,
   functionWhen,
   programmeTitle,
-  spokenSpan,
   standingFunctions,
   standingWords,
 } from "./family-function.format";
@@ -18,12 +17,6 @@ describe("when a function is, as a family says it (CP-22)", () => {
   it("has its day and its time, or that the time is to come", () => {
     expect(functionWhen(fn())).toBe("Sat 13 Feb, 7:30 pm");
     expect(functionWhen(fn({ startTime: null }))).toBe("Sat 13 Feb, time to come");
-  });
-
-  it("has when it ends once that is known", () => {
-    expect(spokenSpan(fn())).toBe("7:30 pm to 1 am");
-    expect(spokenSpan(fn({ endTime: null }))).toBe("From 7:30 pm");
-    expect(spokenSpan(fn({ startTime: null, endTime: null }))).toBe("Time to come");
   });
 
   it("is one sentence on its own page, with what is not settled said", () => {

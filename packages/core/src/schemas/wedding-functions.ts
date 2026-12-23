@@ -299,6 +299,8 @@ export const clientFunction = z.object({
   dressCode: z.string().nullable(),
   status: functionStatus,
   cancelledAt: isoDateTime.nullable(),
+  /** How many lines of its programme AMPM has shared. */
+  sharedLines: z.number().int().nonnegative(),
 });
 export type ClientFunction = z.infer<typeof clientFunction>;
 

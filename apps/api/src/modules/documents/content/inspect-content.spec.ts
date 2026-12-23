@@ -32,6 +32,8 @@ const FACT_SHEET = new Set<ContentKind>(["pdf", "pptx", "ppsx", "potx", "ppt"]);
 const MENU = new Set<ContentKind>(["pdf", "jpeg", "png", "xlsx", "xltx", "xls"]);
 const FLOOR_PLAN = new Set<ContentKind>(["pdf", "jpeg", "png"]);
 const MEDIA = new Set<ContentKind>(["jpeg", "png", "webp", "gif", "mp4"]);
+const ICS = Buffer.from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n");
+const CALENDAR = new Set<ContentKind>(["ics"]);
 
 describe("inspectContent: the kind by content (D-187 §2 and §3)", () => {
   it.each<[string, Buffer, ReadonlySet<ContentKind>, ContentKind]>([
@@ -44,6 +46,7 @@ describe("inspectContent: the kind by content (D-187 §2 and §3)", () => {
     ["a JPEG menu card", JPEG, MENU, "jpeg"],
     ["a PNG floor plan", PNG, FLOOR_PLAN, "png"],
     ["an MP4 video", MP4, MEDIA, "mp4"],
+    ["a calendar of AMPM's own (D-339)", ICS, CALENDAR, "ics"],
   ])("accepts %s", async (_name, bytes, accepted, kind) => {
     expect(await inspectContent(bytes, accepted)).toEqual({ ok: true, kind });
     expect(CONTENT_KINDS[kind].mimeType).toMatch(/\//);
@@ -55,6 +58,8 @@ describe("inspectContent: the kind by content (D-187 §2 and §3)", () => {
     ["a workbook as a fact sheet", buildPackage({ kind: "xlsx" }), FACT_SHEET, "type_not_accepted"],
     ["a JPEG as a fact sheet", JPEG, FACT_SHEET, "type_not_accepted"],
     ["a PDF in the photo library", buildPdf(), MEDIA, "type_not_accepted"],
+    ["a calendar somebody sent as a menu", ICS, MENU, "type_not_accepted"],
+    ["words that only mention one", Buffer.from("x BEGIN:VCALENDAR"), CALENDAR, "unknown_type"],
     ["a docx", buildPackage({ kind: "docx" }), MENU, "word_document"],
     [
       "a Word .doc",

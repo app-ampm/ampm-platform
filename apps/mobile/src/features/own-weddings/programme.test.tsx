@@ -137,6 +137,7 @@ describe("the family's programme (CP-22)", () => {
       "Vendors",
       "Budget",
       "Invitations",
+      "Files",
       "Details",
     ]);
     await fireEvent.press(screen.getByRole("tab", { name: "Vendors" }));
@@ -186,6 +187,13 @@ describe("one function of it (CP-23)", () => {
     await showFunction({ "GET /projects/weddings": data({ items: [over] }) });
     expect(await screen.findByLabelText("What to wear: Festive")).toBeOnTheScreen();
     expect(screen.queryByText("Ask for a change")).toBeNull();
+  });
+
+  it.each([390, 1440])("can be printed and kept in a calendar, at %i (D-339)", async (width) => {
+    mockWindow.width = width;
+    await showFunction();
+    expect(await screen.findByTestId(`programme-pdf-${SANGEET.id}`)).toBeOnTheScreen();
+    expect(screen.getByTestId(`programme-calendar-${SANGEET.id}`)).toBeOnTheScreen();
   });
 
   it("says a cancelled one is off, and nothing of how it would have gone", async () => {

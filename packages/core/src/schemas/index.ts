@@ -111,6 +111,8 @@ export * from "./designs"; // a wedding's designs, version by version, as the te
 export * from "./client-designs"; // and as its family reads them (CP-28, CP-29, D-337)
 export * from "./invitations"; // what its guests will be sent, as the team prepares it (TW-41, D-338)
 export * from "./client-invitations"; // and as its family reads it (CP-30, D-338)
+export * from "./wedding-files"; // every file of a wedding, as its team reads them (TW-44, D-339)
+export * from "./family-files"; // and those its family may open (CP-38, D-339)
 export * from "./design-comments"; // what the two say of one version, some of it pinned to a picture (D-337)
 export * from "./wedding-changes"; // a wedding's large changes and who still has to look (AC-25.2, AC-29.2, D-327)
 export * from "./wedding-hotels"; // where a wedding happens: its hotels, and the venues outside them (TW-33, D-311)

@@ -16,6 +16,7 @@ import {
   HOTEL_DOCUMENTS_MAX,
   spokenList,
   type ContentKind,
+  type DocumentType,
   type HotelDocumentType,
   type HotelDocumentVersionView,
   type HotelDocumentView,
@@ -95,9 +96,7 @@ export function documentMeta(document: HotelDocumentView): string {
 }
 
 /** The kinds a type takes grouped by their cap, in `contentKind` order, each family named once. */
-function capGroups(
-  type: HotelDocumentType,
-): { readonly cap: number; readonly families: string[] }[] {
+function capGroups(type: DocumentType): { readonly cap: number; readonly families: string[] }[] {
   const byCap = new Map<number, string[]>();
   for (const kind of documentTypeKinds(type)) {
     const cap = DOCUMENT_TYPE_RULES[type][kind];
@@ -120,7 +119,7 @@ function typeFamilies(type: HotelDocumentType): string {
  * @example
  * documentTypeTakes("fact_sheet"); // "PDF up to 20 MB, or PowerPoint up to 25 MB"
  */
-export function documentTypeTakes(type: HotelDocumentType): string {
+export function documentTypeTakes(type: DocumentType): string {
   return capGroups(type)
     .map(({ cap, families }) => `${spokenList(families)} up to ${capSizeText(cap)}`)
     .join(", or ");
@@ -139,7 +138,7 @@ const LIBRARY_KINDS: readonly ContentKind[] = contentKind.options.filter((kind) 
  * @example
  * documentAccept("floor_plan"); // "application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png"
  */
-export function documentAccept(type: HotelDocumentType | null): string {
+export function documentAccept(type: DocumentType | null): string {
   return contentKindAccept(type ? documentTypeKinds(type) : LIBRARY_KINDS);
 }
 

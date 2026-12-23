@@ -92,6 +92,12 @@ export const familyInvitationHref = (projectId: string, invitationId: string): H
   params: { invitationId, wedding: projectId },
 });
 
+/** Its files, and its programme to keep (CP-38). */
+export const familyFilesHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/files",
+  params: { wedding: projectId },
+});
+
 /** One payment for it (CP-25). */
 export const paymentHref = (milestoneId: string): Href => ({
   pathname: "/portal/wedding/payments/[milestoneId]",

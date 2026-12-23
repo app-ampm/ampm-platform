@@ -8,6 +8,7 @@ export type StaffNoticeSubject =
   | "vendors"
   | "designs"
   | "invitations"
+  | "files"
   | "request"
   | "task"
   | "lead"

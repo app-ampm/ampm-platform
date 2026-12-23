@@ -568,8 +568,8 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Who.** CO, CA, CV. **Template.** T2.
 **Regions.** Tabs: Programme (client-visible programme items as a timeline with download to calendar); Venue (hotel venue or external venue facts, map); Design (design items for this function, CP-29); Vendors (presented options and selected vendors for this function, CP-26); Menu (CP-34); Guests (invited and attending counts for this function; CO and CA may open CP-33 filtered).
 **Fields.** `function_programme_items` with `client_visible`, `hotel_venues` or `external_venues`, `design_items`, `vendor_assignments` presented, `menus`, `guest_function_attendance` counts.
-**Actions.** Request a change (CP-36 with the function preselected).
-**Rules.** Run-of-show, production items, artist fees and staffing are absent.
+**Actions.** Request a change (CP-36 with the function preselected). As a PDF, and for a calendar (5d, D-339).
+**Rules.** Run-of-show, production items, artist fees and staffing are absent, in the files as on the page.
 **Phase and references.** 2 · AM-2.
 
 ### CP-24 Budget
@@ -733,7 +733,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Purpose.** Questions, change requests and support in one typed, tracked place instead of chat (W-8, A-20, A-21).
 **Who.** CO, CA (all types); CV (questions only). An account with no wedding asks in the chat, not here (D-320).
 **Entry.** More; "Ask" actions throughout. **Template.** T1 list plus a T3 new-request form.
-**Regions.** New request: type (question, change request, support), what it is about (one of the wedding's functions, the hotel, the guests, money, or nothing), and one box for the words; its title is made from them (D-320). List with status chips and last update: what waits for the client first, then the oldest; settled ones under them. Attachments come with CP-38.
+**Regions.** New request: type (question, change request, support), what it is about (one of the wedding's functions, the hotel, the guests, money, or nothing), and one box for the words; its title is made from them (D-320). List with status chips and last update: what waits for the client first, then the oldest; settled ones under them. A file is sent on CP-38 (D-339), not with the ask.
 **Fields.** `client_requests`.
 **Actions.** Submit; open (CP-37).
 **States.** Clarification requested: highlighted with the question to answer.
@@ -756,6 +756,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `documents` with `visibility = client`, `function_programme_items`.
 **Actions.** Download; Upload; Share link is never offered (links are minted per download).
 **Rules.** Internal documents absent. Downloads expire in 15 minutes.
+**As built (5d, D-339).** A tab of the family's wedding, /portal/wedding/files. "Your files", with who can open them, by name; chips for contracts, invoices, prices, plans and other files, only where there is more than one kind; then a card for each at a desk and a row on a phone: what it is, who of them sent it, its kind and size, and of an invoice what it asks for and by when. One button opens it, by a link of its own. "Send AMPM a file" takes a contract, a guest list, a picture or idea, or another file, and asks them to keep passports out of it; it is not there while the wedding is on hold, once it is over, or in the demo's sample wedding. What they sent stays as they sent it: to change one they send another. Under the files, "Your programme": the whole of it, then each function that still stands, as a PDF to print and as a file for a calendar, made at that moment. A function whose timings AMPM has not shared has only the calendar. A hotel's proposal, the designs and the budget statement stay on their own pages. That AMPM keeps other files, or is making a newer version, is never said. Left out: downloading everything at once, the number of pages, and a search.
 **Phase and references.** 2 · T-7 row 7.
 
 ### CP-39 Notifications and preferences
@@ -1232,6 +1233,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `documents`, `document_access_links`.
 **Actions.** Upload; Replace version; Set visibility (audited); Revoke link.
 **Rules.** Identity documents never appear here (separate panel in TW-51 with the grant).
+**As built (5d, D-339).** For a wedding, a tab of its page: /weddings/[projectId]/files. Every file this person may open: those kept with the wedding itself, and those of its contracts, invoices, bills, prices and quotes, which are changed where they are. Chips by kind, and one for what only the team sees; a table from 768 and rows on a phone, with who can open each. "Upload" keeps a new file for the team alone. A press on one says who can open it and offers, by role, to share it with the family, take it back, put a newer version in its place, or take it off. A newer version stays with the team until it is shared, and the family goes on opening the one it has. The links that were minted are listed at /admin/documents (D-238), not here. Left out: "See what they see", a search on a phone, and the designs as rows.
 **Phase and references.** 1.
 
 ### TW-45 Closure checklist and final accounts

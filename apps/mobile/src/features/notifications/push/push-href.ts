@@ -8,7 +8,8 @@ import { noticeCopy } from "../notices.format";
 
 /**
  * The team's pushes are about an enquiry, a lead, a wedding, a request or a task; each opens on its own screen,
- * and what a family says of its budget or a vendor, its payment, a design or an invitation, on that tab of its wedding.
+ * and what a family says of its budget or a vendor, its payment, a design or an invitation, and a file it sent, on that
+ * tab of its wedding.
  */
 function staffHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (!entityId) return null;
@@ -17,6 +18,7 @@ function staffHref({ templateKey, entityType, entityId }: PushData): Href | null
     return `/weddings/${entityId}/vendors`;
   if (templateKey.startsWith("design.")) return `/weddings/${entityId}/designs`;
   if (templateKey === "invitation.answered") return `/weddings/${entityId}/invitations`;
+  if (templateKey === "file.added") return `/weddings/${entityId}/files`;
   if (templateKey === "payment.milestone_paid" || templateKey === "payment.said_paid") {
     return `/weddings/${entityId}/payments`;
   }

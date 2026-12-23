@@ -17,6 +17,7 @@ import { FamilyReminder } from "./family-reminder.service.js";
 import { FamilySaysPaid } from "./family-says-paid.service.js";
 import { InvoiceFiles } from "./invoice-files.service.js";
 import { InvoicesRepository } from "./invoices.repository.js";
+import { InvoicePapers } from "./invoice-papers.service.js";
 import { IssuedInvoicesController } from "./issued-invoices.controller.js";
 import { IssuedInvoices } from "./issued-invoices.service.js";
 import { MilestonePayments } from "./milestone-payments.service.js";
@@ -69,6 +70,7 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     MilestonesService,
     IssuedInvoices,
     InvoiceFiles,
+    InvoicePapers,
     MilestonePayments,
     FamilyReminder,
     PaymentReminders,
@@ -82,7 +84,7 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     BudgetStatements,
   ],
   // What a family has still to pay is looked at again when its wedding changes (D-327), and a vendor's page says what
-  // AMPM paid it (D-335).
-  exports: [MilestonesRepository, VendorBills],
+  // AMPM paid it (D-335). A wedding's files list its invoices (D-339).
+  exports: [MilestonesRepository, VendorBills, InvoicePapers],
 })
 export class WeddingPaymentsModule {}

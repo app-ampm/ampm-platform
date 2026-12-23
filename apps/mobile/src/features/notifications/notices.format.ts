@@ -11,6 +11,7 @@ import {
 import type { IconName } from "@ampm/ui";
 
 import { DESIGN_NOTICES } from "./design-notices.format";
+import { FILE_NOTICES } from "./file-notices.format";
 import { PAYMENT_NOTICES } from "./payment-notices.format";
 import { VENDOR_NOTICES } from "./vendor-notices.format";
 import { staffNoticeCopy } from "./staff-notices.format";
@@ -45,6 +46,7 @@ const weddingHref = (id: string | null): Href =>
  */
 const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   ...DESIGN_NOTICES,
+  ...FILE_NOTICES,
   ...PAYMENT_NOTICES,
   ...VENDOR_NOTICES,
   "enquiry.status_changed": (entityId) => ({
@@ -274,6 +276,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   vendor: "truck",
   design: "image",
   invitation: "mail",
+  file: "file",
   task: "list-checks",
 };
 

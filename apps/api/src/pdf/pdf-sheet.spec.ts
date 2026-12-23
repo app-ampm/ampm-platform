@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { fontFor } from "./pdf-fonts.js";
 import { PdfSheet } from "./pdf-sheet.js";
@@ -40,6 +40,16 @@ describe("the PDFs AMPM prints (D-326)", () => {
   it("go on to as many pages as their rows need", async () => {
     expect(pagesIn(await made(rowsOf(2)))).toBe(1);
     expect(pagesIn(await made(rowsOf(60)))).toBe(4);
+  });
+
+  it("take a table's head to the next page with its first row", async () => {
+    const sheet = new PdfSheet({ title: "A statement", madeOn: new Date(0), foot: "" });
+    // Room for the head, and not for the row under it.
+    while (sheet.fits(30)) sheet.y += 1;
+    const text = vi.spyOn(sheet, "text");
+    sheet.table({ columns: COLUMNS, rows: rowsOf(1) });
+    expect(text.mock.calls.filter(([words]) => words === "What")).toHaveLength(1);
+    expect(pagesIn(await sheet.finish())).toBe(2);
   });
 
   it("are the same file, to the byte, for the same words and day, and another for another day", async () => {

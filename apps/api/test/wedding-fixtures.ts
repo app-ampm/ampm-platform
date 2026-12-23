@@ -216,6 +216,7 @@ async function removeTestVendorOptions(prisma: PrismaService, prefix: string): P
 /** Removes the test weddings whose name starts so, with their members, budgets, tasks, requests, vendors, functions, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
+  await removeTestFiles(prisma, project);
   await removeTestApprovals(prisma, prefix);
   await removeTestTasks(prisma, { project });
   await removeTestRequests(prisma, { project });
@@ -226,6 +227,19 @@ export async function removeTestWeddings(prisma: PrismaService, prefix: string):
   await prisma.projectHotel.deleteMany({ where: { project } });
   await prisma.externalVenue.deleteMany({ where: { project } });
   await prisma.weddingProject.deleteMany({ where: project });
+}
+
+/** The files kept with these weddings, and those their families were given of them. */
+async function removeTestFiles(
+  prisma: PrismaService,
+  where: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  const rows = await prisma.weddingProject.findMany({ where, select: { id: true } });
+  const ownerType = { in: ["wedding_file", "wedding_project", "function"] };
+  const document = { ownerType, projectId: { in: rows.map(({ id }) => id) } };
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.updateMany({ where: document, data: { previousVersionId: null } });
+  await prisma.document.deleteMany({ where: document });
 }
 
 /** Removes every vendor whose name starts with the tag, with their days, links and papers, and what was offered. */

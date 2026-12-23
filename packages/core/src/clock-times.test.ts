@@ -6,6 +6,7 @@ import {
   endsNextDay,
   intoFunction,
   readTime,
+  spokenSpan,
   spokenTime,
 } from "./clock-times";
 
@@ -68,5 +69,11 @@ describe("times of day at a wedding", () => {
       "9 am",
     ]);
     expect(["12:00", "00:00"].map(spokenTime)).toEqual(["12 noon", "12 midnight"]);
+  });
+
+  it("says from when until when, or what is not known yet", () => {
+    expect(spokenSpan({ startTime: "19:30", endTime: "01:00" })).toBe("7:30 pm to 1 am");
+    expect(spokenSpan({ startTime: "19:30", endTime: null })).toBe("From 7:30 pm");
+    expect(spokenSpan({ startTime: null, endTime: null })).toBe("Time to come");
   });
 });
