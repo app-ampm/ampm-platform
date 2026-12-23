@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { clientApproval } from "./approvals";
 import { isoDateTime, money, uuid } from "./common";
 import { vendorOptionFunction } from "./vendor-options";
 import { vendorCategoryName } from "./vendors";
@@ -40,8 +41,8 @@ export const clientVendorProposal = z
     standing: clientVendorProposalStanding,
     hasFile: z.boolean(),
     sharedAt: isoDateTime,
-    /** The approval their answer goes to. */
-    approvalId: uuid,
+    /** What they were asked and what they said; their answer goes to it. */
+    approval: clientApproval,
   })
   .strict();
 export type ClientVendorProposal = z.infer<typeof clientVendorProposal>;

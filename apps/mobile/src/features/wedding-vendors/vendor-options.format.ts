@@ -4,7 +4,10 @@ import {
   formatDay,
   formatDayRange,
   formatShortDay,
+  indiaDay,
   listInWords,
+  vendorsToRemindOf,
+  vendorsUndecided,
   type VendorAssignmentStatus,
   type VendorDayWarning,
   type VendorDecision,
@@ -162,6 +165,7 @@ export const optionSummary = (option: VendorOptionItem, now: Date): string =>
     option.vendor.name,
     whatFor(option, now),
     optionChip(option).label,
+    option.isAwaitingReply ? "they wrote" : null,
     option.isPick && !isGone(option) ? "our pick" : null,
     daysChip(option),
   ]
@@ -185,6 +189,32 @@ export function vendorsStanding(options: readonly VendorOptionItem[]): string {
     { count: notSent, words: "not sent yet" },
   ].filter(({ count }) => count > 0);
   return `${capitalised(listInWords(parts.map(({ count, words }) => `${countWord(count)} ${words}`)))}.`;
+}
+
+/** What reminding the family of its vendors comes to just now, or why not today. */
+export interface VendorRemindState {
+  readonly label: string;
+  readonly canSend: boolean;
+}
+
+/**
+ * The button that reminds the family of the vendors they have still to choose; null while there are none.
+ *
+ * @example
+ * vendorRemindState(options, now)?.label; // "Remind them"
+ */
+export function vendorRemindState(
+  options: readonly VendorOptionItem[],
+  now: Date,
+): VendorRemindState | null {
+  const undecided = vendorsUndecided(options);
+  if (undecided.length === 0) return null;
+  if (vendorsToRemindOf(options, now).length > 0) return { label: "Remind them", canSend: true };
+  const today = indiaDay(now);
+  const wasReminded = undecided.some(
+    ({ remindedAt }) => remindedAt !== null && indiaDay(new Date(remindedAt)) === today,
+  );
+  return { label: wasReminded ? "Reminded today" : "Remind from tomorrow", canSend: false };
 }
 
 export interface VendorGroup {

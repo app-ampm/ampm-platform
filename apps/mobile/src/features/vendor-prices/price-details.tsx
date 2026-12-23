@@ -1,7 +1,9 @@
 import type { VendorProposalItem } from "@ampm/core";
 import { clientAmount, formatDay } from "@ampm/core";
-import { Icon, InternalFigure, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { InternalFigure, MoneyText, Row, Stack, StatusChip, Text } from "@ampm/ui";
 import { View } from "react-native";
+
+import { TickedList } from "@/components/ticked-list";
 
 import { costWords, versionChip } from "./vendor-prices.format";
 
@@ -15,15 +17,7 @@ function Inclusions({ version: { inclusions } }: VersionOf) {
   return (
     <Stack gap={1.5}>
       <Text variant="label">What’s in the price</Text>
-      <View accessibilityRole="list" className="gap-1.5">
-        {inclusions.map((inclusion, index) => (
-          // Two lines may read the same, and none of them has a name of its own.
-          <Row key={index} gap={2} align="start">
-            <Icon name="check" size="sm" className="mt-1" />
-            <Text className="min-w-0 flex-1">{inclusion}</Text>
-          </Row>
-        ))}
-      </View>
+      <TickedList items={inclusions} />
     </Stack>
   );
 }

@@ -8,6 +8,7 @@ import {
 import {
   useCancelVendorOption,
   useOfferVendors,
+  useRemindAboutVendors,
   useSendVendorOptions,
   useUpdateVendorOption,
   useVendorOptionContact,
@@ -142,6 +143,17 @@ describe("what is changed", () => {
     );
     onSettled?.();
     expect(seen.invalidated.slice(0, 2)).toEqual([KEY, ["vendors-admin", "vendors"]]);
+  });
+
+  it("reminds the family of them all in one go, and reads the wedding's again", async () => {
+    const { mutationFn, onSettled } = useMutationOf(() => useRemindAboutVendors(PROJECT));
+    await mutationFn();
+    expect(seen.request).toHaveBeenCalledWith(
+      `${OPTIONS}/remind`,
+      expect.objectContaining({ method: "POST" }),
+    );
+    onSettled?.();
+    expect(seen.invalidated).toContainEqual(KEY);
   });
 
   it("sends a family's message as its bytes, and opens it at the API's own address", async () => {

@@ -8,7 +8,7 @@ const CONTACT_SELECT = { contactName: true, phone: true, email: true } as const;
 const NOTES_SELECT = { internalRating: true, internalNotes: true } as const;
 const BANK_SELECT = { name: true, bankDetailsDocumentId: true } as const;
 
-const standing = (id: string) => ({ id, deletedAt: null });
+const standing = (id: string) => ({ id, deletedAt: null, isDemo: false });
 
 /**
  * The restricted columns of `vendors`, one group a query, so none is ever read with another (AC-08.5). Each write

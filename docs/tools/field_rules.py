@@ -1033,6 +1033,7 @@ TABLES["vendors"] = T(
     bank_details_document_id=F(editor="FA", visibility="RESTRICTED-BANK", validation="references documents; a PDF or a picture",
                                automation="Each new paper is the next version of the document"),
     website=F(validation="valid URL"), instagram_handle=F(validation="handle without the at sign"),
+    is_demo=F(editor=SYS, visibility="INTERNAL", validation="true or false; fixed at creation", automation="The invented vendors of the demo's sample wedding; on no list of AMPM's (D-333)"),
 )
 TABLES["vendor_category_links"] = T("Vendor onboarding", "VC; SA", "CLIENT", required=["vendor_id", "category_id"], note="unique pair")
 TABLES["vendor_availability"] = T(
@@ -1054,7 +1055,8 @@ TABLES["vendor_assignments"] = T(
     presented_by=F(editor=SYS, visibility="INTERNAL"),
     cancel_reason=F(editor="VC; PM (a); SA", visibility="INTERNAL", required="When cancelled", validation="Up to 1,000 characters"),
     presented_at=F(editor="SYS when the option is shared", automation="Makes the option client-visible"),
-    is_pick=F(editor="VC; PM (a); SA", visibility="INTERNAL", validation="One at most for the same work", automation="Marking one takes the mark off the other"),
+    is_pick=F(editor="VC; PM (a); SA", validation="One at most for the same work", automation="Marking one takes the mark off the other"),
+    reminded_at=F(editor=SYS, visibility="INTERNAL", validation="Only once presented", automation="Set on every option still to choose when the family is reminded; once a day at most (D-333)"),
     contract_id=F(editor=SYS, visibility="INTERNAL"),
     completion_confirmed_at=F(editor=SYS, visibility="INTERNAL", automation="Closure checklist vendor completion item"),
 )

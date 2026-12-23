@@ -10047,7 +10047,7 @@
       "label": "Vendor options, client descriptions, portfolios",
       "provisional": true,
       "cells": {
-        "CR": "R",
+        "CR": "R, comment",
         "GU": "—",
         "DP": "R sample"
       },
@@ -10059,6 +10059,20 @@
             ],
             "scope": "own",
             "conditions": []
+          },
+          {
+            "actions": [
+              "create"
+            ],
+            "scope": "own",
+            "conditions": [
+              {
+                "kind": "subject",
+                "anyOf": [
+                  "comment"
+                ]
+              }
+            ]
           }
         ],
         "GU": [],

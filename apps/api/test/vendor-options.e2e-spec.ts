@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { auditsOf, DAY, faultsOf, NOBODY } from "./functions-suite.js";
+import { auditsOf, DAY, faultsOf, messageOf, NOBODY } from "./functions-suite.js";
 import { SCOPE, startVendorOptions, type VendorOptionsSuite } from "./vendor-options-suite.js";
 import { DAYS, PM, SA } from "./vendors-suite.js";
 import { WEDDINGS, YEAR } from "./weddings-suite.js";
@@ -17,9 +17,6 @@ describe("Vendors offered to a wedding (e2e)", () => {
     options = await startVendorOptions("E2E-Options");
   });
   afterAll(async () => options.suite.close());
-
-  const messageOf = (res: Awaited<ReturnType<VendorOptionsSuite["at"]>>): string =>
-    res.body.error.message;
 
   describe("adding them", () => {
     it("takes one alone, and many at once for a function (AC-08.1, AC-08.2)", async () => {

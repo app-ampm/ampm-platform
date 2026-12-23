@@ -3490,6 +3490,7 @@ enum CommentEntityType {
   incident
   hotel_enquiry
   hotel_proposal
+  vendor_assignment
 }
 
 /// What a request is for (data-model.md §11, A-20 and A-21).
@@ -4308,6 +4309,8 @@ model Vendor {
   bankDetailsDocumentId String?      @map("bank_details_document_id") @db.Uuid
   /// The first time they became active or preferred.
   onboardedAt           DateTime?    @map("onboarded_at") @db.Timestamptz(6)
+  /// An invented one of the demo's sample wedding: no list of AMPM's has it (D-333).
+  isDemo                Boolean      @default(false) @map("is_demo")
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -4322,7 +4325,7 @@ model Vendor {
   bankDetails     Document?            @relation(fields: [bankDetailsDocumentId], references: [id], onDelete: Restrict)
 
   // Raw SQL (20270122000000): CHECKs on the rating and on onboarded_at, and a partial unique index on the name and
-  // the city of a standing vendor, whatever its capitals.
+  // the city of a standing vendor that is AMPM's own (20270125000000), whatever its capitals.
   @@index([name, id])
   @@index([primaryCategoryId])
   @@index([status])
@@ -4437,6 +4440,8 @@ model VendorAssignment {
   /// The family sees it from here.
   presentedAt   DateTime? @map("presented_at") @db.Timestamptz(6)
   presentedBy   String?   @map("presented_by") @db.Uuid
+  /// INTERNAL: when AMPM last brought it up with the family (D-333).
+  remindedAt    DateTime? @map("reminded_at") @db.Timestamptz(6)
   /// INTERNAL: why AMPM took it off the wedding.
   cancelReason  String?   @map("cancel_reason") @db.Text
   internalNotes String?   @map("internal_notes") @db.Text
@@ -4465,7 +4470,7 @@ model VendorAssignment {
   // Raw SQL (20270123000000): CHECKs that what the family sees says what they would do, that an answer has its day
   // and its person, that one written down shows how it came, that a vendor goes ahead only on the family's yes, and
   // that a cancelled one has its reason; and one standing offer of a vendor for the same work of the same function.
-  // One pick for the same work of the same function (20270124000000).
+  // One pick for the same work of the same function (20270124000000). Reminded only of what was shown (20270125000000).
   @@unique([id, projectId])
   @@index([projectId, categoryId])
   @@index([vendorId, status])

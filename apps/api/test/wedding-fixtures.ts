@@ -165,13 +165,16 @@ export async function removeTestRequests(
   await prisma.clientRequest.deleteMany({ where: { id: ids } });
 }
 
-/** Removes the vendors offered to the test weddings whose name starts so, or named so, with what shows each answer. */
+/** Removes the vendors offered to the test weddings whose name starts so, or named so, with all that hangs on each. */
 async function removeTestVendorOptions(prisma: PrismaService, prefix: string): Promise<void> {
   const named = { name: { startsWith: prefix } };
   const where = { OR: [{ project: named }, { vendor: named }] };
   const rows = await prisma.vendorAssignment.findMany({ where, select: { id: true } });
   const ids = { in: rows.map(({ id }) => id) };
   const document = { ownerType: "vendor_assignment", ownerId: ids } as const;
+  const about = { where: { entityType: "vendor_assignment", entityId: ids } } as const;
+  await prisma.notification.deleteMany(about);
+  await prisma.comment.deleteMany(about);
   await prisma.vendorAssignment.deleteMany({ where: { id: ids } });
   await prisma.documentAccessLink.deleteMany({ where: { document } });
   await prisma.document.deleteMany({ where: document });

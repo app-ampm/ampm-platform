@@ -70,6 +70,24 @@ describe("noticeCopy", () => {
     },
   );
 
+  it.each([
+    ["sent", `/portal/wedding/vendors?wedding=${ENQUIRY_ID}`],
+    ["reminder", `/portal/wedding/vendors?wedding=${ENQUIRY_ID}`],
+    ["message", `/portal/wedding/vendors/${ENQUIRY_ID}`],
+  ])(
+    "opens the vendors a vendor.%s is about, as the email beside it does (D-333)",
+    (what, page) => {
+      const templateKey = `vendor.${what}`;
+      const { href, title } = noticeCopy(notice({ templateKey, entityId: ENQUIRY_ID }));
+      expect(href).toBe(page);
+      expect(href).toBe(noticeEmailPath(templateKey, ENQUIRY_ID));
+      expect(title).not.toBe("A notice from AMPM");
+      expect(noticeCopy(notice({ templateKey, entityId: null })).href).toBe(
+        "/portal/wedding/vendors",
+      );
+    },
+  );
+
   it.each(["requested", "reminder", "recorded", "settled"])(
     "opens what an approval.%s is about where it is read, as the email beside it does (D-322)",
     (what) => {

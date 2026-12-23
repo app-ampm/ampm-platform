@@ -18,9 +18,7 @@ describe("A family's answer on a vendor (e2e)", () => {
   afterAll(async () => options.suite.close());
 
   const noticesOf = (recipientId: string, entityId: string) =>
-    options.suite.prisma.notification.count({
-      where: { recipientId, entityId, templateKey: "vendor.answered", channel: "in_app" },
-    });
+    options.notices(recipientId, "vendor.answered", entityId);
 
   describe("from one of them", () => {
     it("can be yes in one step, with their words, and settles it for everybody", async () => {

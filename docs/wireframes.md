@@ -618,6 +618,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Decision (writes `client_decision`); Open proposal (CP-27); Ask about this vendor (CP-36).
 **States.** Category with no options yet: "AMPM is shortlisting" with the expected date from the task if shared. Fewer than five options is normal and not labelled as incomplete (SPEC §12).
 **Rules.** Vendor contact details, raw quotes, internal rating and notes absent (permission-matrix §4). A staff-recorded decision shows the on-behalf badge.
+**As built (4e, D-333).** A tab of the family's wedding, /portal/wedding/vendors. From 768 up it has a tile for each kind of work (what is left to do first, and the soonest day before the others), and those sent for it stand side by side at /portal/wedding/vendors/choose, each with its price and what is in it. A phone shows a card at a time, with "Not for us" and "Shortlist"; the shortlist is compared on the same page once it has two. A work with one vendor opens that vendor's page. "Choose" asks once more: where a price waits, it is the yes to that price; before there is one, AMPM asks about the price next. "None of these feels right" says no to those on the page, with what is missing. AMPM's pick is marked. "Interested" is not offered, and nothing says how many others there might be, or whether a vendor is free. A demo prospect looks at the sample wedding's vendors and can answer nothing.
 **Phase and references.** 2 · A-4, P-9, SPEC §5 vendor decision (Q4, Q5, Q22).
 
 ### CP-27 Vendor proposal detail
@@ -628,6 +629,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Approve; Request revision (comment required); Decline (reason required).
 **States.** Superseded (banner to the current version); awaiting a second approver (progress "1 of 2 decisions").
 **Rules.** `internal_cost` absent. Approved versions are read-only.
+**As built (4e, D-333).** One page for each vendor, /portal/wedding/vendors/[optionId], which the approvals and the notices open: who they are and their work, the price that stands with its answers, the earlier prices with what the family said to each, and "Ask us about them". A yes chooses the vendor and locks its price. A no turns the vendor down while it isn't chosen; of one they have chosen, it refuses the price alone and says why. A price past its last day can't be agreed: they ask for a new one, or say no. The conversation is about the vendor, not one version, so it goes on when the price changes.
 **Phase and references.** 2 · A-4, AM-7 (Q4, Q5).
 
 ### CP-28 Design studio
@@ -1168,7 +1170,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **States.** Vendor booked elsewhere on the date: warning on present.
 **Rules.** Fewer than five options never blocks presenting (SPEC §12).
 **As built (4c, D-330).** The wedding's Vendors tab, /weddings/[projectId]/vendors: a card for each kind of work instead of a board of columns, with chips that count them, and those turned down or taken off folded below. Vendors are added first, several at once, for one function or the whole wedding, and sent after, all or none; one can't be sent before somebody has written what it would do. The picker says whether each is free on the days, and a warning stops nothing. One vendor's page is /vendors/[optionId]: what it would do, its days, the family's answer with the message that shows it, whom to ring, and the team's notes. The Vendor Coordinator writes down interest, a shortlist or a no; a yes is the Project Manager's or the Super Admin's to write down. No contract or deliverables yet (4f).
-**As built (4d, D-332).** From 768 up each kind of work is a table with what the family pays, the vendor's latest quote and the margin, the last two for those who may know AMPM's costs; a phone says the same in words. "Our pick" marks one vendor for each work, for the team alone.
+**As built (4d, D-332).** From 768 up each kind of work is a table with what the family pays, the vendor's latest quote and the margin, the last two for those who may know AMPM's costs; a phone says the same in words. "Our pick" marks one vendor for each work, and the family reads it.
+**As built (4e, D-333).** "Remind them" sends the family one message about every vendor they have still to choose, once a day at most and never the day a vendor was sent. A vendor's page has "With the family": one conversation for each vendor, whatever its prices have been, which the family reads and writes in too. Who waits for a reply shows "They wrote" on the list and on the page.
 **Phase and references.** 2 · P-9 (Q5).
 
 ### TW-39 Vendor proposal editor

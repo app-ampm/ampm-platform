@@ -23,10 +23,12 @@ import {
 } from "../weddings/weddings.test-utils";
 import {
   EVERY,
+  KABIR,
   NOT_SENT,
   ON_IT,
   optionFixture,
   optionsApi,
+  RHEA,
   SHUTTER_ID,
   WAITING,
   WEDDING_VENDORS,
@@ -125,6 +127,44 @@ describe("the Vendors tab (TW-38, D-330)", () => {
     expect(await screen.findByText(/^Nothing goes to the family/)).toBeOnTheScreen();
     expect(screen.queryByTestId("wedding-vendors-send")).toBeNull();
     expect(screen.getByTestId("wedding-vendors-add")).toBeOnTheScreen();
+  });
+});
+
+describe("reminding the family (D-333)", () => {
+  it("sends one message to each of them, and not a second one today", async () => {
+    let options = [WAITING];
+    const routes = {
+      [WEDDING_VENDORS]: () => ok({ items: options, approvers: [RHEA, KABIR] }),
+      [`${WEDDING_VENDORS}/remind`]: () => {
+        options = [{ ...WAITING, remindedAt: TODAY }];
+        return ok({ reminded: 2 });
+      },
+    };
+    const api = optionsApi(weddingsMe(["VC"], ON_IT), options, { routes });
+    await renderWithApi(page, api.fetch);
+    await press("wedding-vendors-remind");
+    expect(await screen.findByText("They each have a reminder")).toBeOnTheScreen();
+    expect(written(api)).toMatchObject([{ path: `${WEDDING_VENDORS}/remind` }]);
+    expect(await screen.findByText("Reminded today")).toBeOnTheScreen();
+    expect(screen.getByTestId("wedding-vendors-remind")).toBeDisabled();
+  });
+
+  it("says why it didn't go", async () => {
+    const refusal = failure("conflict", 409, "They were reminded today already");
+    const routes = { [`${WEDDING_VENDORS}/remind`]: () => refusal };
+    await renderWithApi(page, optionsApi(priyasMe(), [WAITING], { routes }).fetch);
+    await press("wedding-vendors-remind");
+    expect(await screen.findByText("They were reminded today already")).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["the family has nothing to choose", [NOT_SENT], ["VC"] as const],
+    ["the reader only looks", [WAITING], ["HL"] as const],
+  ])("isn't offered when %s", async (_when, options, roles) => {
+    await renderWithApi(page, optionsApi(weddingsMe([...roles], ON_IT), options).fetch);
+    const name = options[0]?.vendor.name ?? "";
+    expect(await screen.findByText(name)).toBeOnTheScreen();
+    expect(screen.queryByTestId("wedding-vendors-remind")).toBeNull();
   });
 });
 

@@ -74,6 +74,8 @@ export const optionFixture = (overrides: Partial<VendorOptionItem> = {}): Vendor
   scopeText: "Two photographers for every function.",
   status: "option",
   presentedAt: null,
+  remindedAt: null,
+  isAwaitingReply: false,
   answer: null,
   isPick: false,
   cancelReason: null,
@@ -148,6 +150,7 @@ export function optionsApi(
       [`${own}/cancel`, () => ok({ ...option, status: "cancelled" })],
       [`${own}/decision`, () => ok(option)],
       [`${own}/evidence`, () => ok({ documentId: MESSAGE_ID })],
+      [`${own}/comments`, () => ok({ items: [], nextCursor: null })],
       [
         `${own}/contact`,
         () => ok({ contactName: "Booking desk", phone: "+911234567041", email: null }),
@@ -160,6 +163,7 @@ export function optionsApi(
     [WEDDING_VENDORS]: (init) =>
       ok(init?.method === "POST" ? { items: [NOT_SENT] } : { items: options, approvers }),
     [`${WEDDING_VENDORS}/send`]: () => ok({ items: [NOT_SENT] }),
+    [`${WEDDING_VENDORS}/remind`]: () => ok({ reminded: approvers.length }),
     [`/projects-admin/weddings/${WEDDING_ID}/vendor-proposals`]: () => ok({ items: [] }),
     [`/projects-admin/weddings/${WEDDING_ID}/vendor-quotes`]: () => ok({ items: [] }),
     ...Object.fromEntries(options.flatMap(ofOption)),

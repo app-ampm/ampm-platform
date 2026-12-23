@@ -4,19 +4,26 @@ import { useRouter, type Href } from "expo-router";
 
 import { useWindowClass } from "@/navigation/use-window-class";
 
-import { aboutWeddingHref, ownWeddingHref, weddingBudgetHref } from "./own-wedding.format";
+import {
+  aboutWeddingHref,
+  familyVendorsHref,
+  ownWeddingHref,
+  weddingBudgetHref,
+} from "./own-wedding.format";
 
-/** The parts of the family's wedding, each a page of its own. Vendors and guests join theirs later. */
-export type OwnWeddingSection = "programme" | "budget" | "about";
+/** The parts of the family's wedding, each a page of its own. Guests join theirs later. */
+export type OwnWeddingSection = "programme" | "vendors" | "budget" | "about";
 
 const TABS = [
   { value: "programme", label: "Programme" },
+  { value: "vendors", label: "Vendors" },
   { value: "budget", label: "Budget" },
   { value: "about", label: "Details" },
 ] as const satisfies readonly { readonly value: OwnWeddingSection; readonly label: string }[];
 
 const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
   programme: ownWeddingHref,
+  vendors: familyVendorsHref,
   budget: weddingBudgetHref,
   about: aboutWeddingHref,
 };
@@ -51,6 +58,7 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
     <SegmentedControl
       variant={isWide ? "tabs" : "pill"}
       fullWidth={!isWide}
+      share="by-label"
       accessibilityLabel="Parts of your wedding"
       options={tabs}
       value={section}

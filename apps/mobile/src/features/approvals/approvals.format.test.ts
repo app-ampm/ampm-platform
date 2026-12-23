@@ -2,6 +2,7 @@ import type { ClientApproval } from "@ampm/core";
 
 import { FLOWERS_ASK, LINE_ID } from "../own-weddings/family-budget.fixtures";
 import { answered, APPROVAL, KABIR, LATER, SECOND_YES, YOU } from "./approvals.fixtures";
+import { LUMEN, LUMEN_PRICE } from "../family-vendors/family-vendors.fixtures";
 import {
   alsoSeenBy,
   answeredBy,
@@ -160,6 +161,16 @@ describe("the tab and the home's card", () => {
     expect(approvalHref(FLOWERS_ASK)).toEqual({
       pathname: "/portal/wedding/budget/[lineId]",
       params: { lineId: LINE_ID, wedding: FLOWERS_ASK.wedding.id },
+    });
+  });
+
+  it("opens a vendor's price on that vendor's own page (D-333)", () => {
+    expect(versionLine(LUMEN_PRICE.approval)).toBe(
+      "Vendor proposal, ₹4,50,000, version 1, from Ishaan",
+    );
+    expect(approvalHref(LUMEN_PRICE.approval)).toEqual({
+      pathname: "/portal/wedding/vendors/[optionId]",
+      params: { optionId: LUMEN.id, wedding: LUMEN_PRICE.approval.wedding.id },
     });
   });
 });

@@ -10,6 +10,7 @@ import { OptionAnswerPanel } from "./option-answer-panel";
 import { OptionDaysPanel } from "./option-days-panel";
 import { OptionHeading, type OptionAsking } from "./option-heading";
 import { OptionSheet } from "./option-sheet";
+import { OptionTalk } from "./option-talk";
 import { OptionTeamParts } from "./option-team-parts";
 import { SendOptionsSheet } from "./send-options-sheet";
 import { TakeOffSheet } from "./take-off-sheet";
@@ -30,7 +31,7 @@ interface PartsProps extends Pick<OptionPageProps, "wedding" | "option" | "optio
   readonly onAsk: (asking: OptionAsking) => void;
 }
 
-/** The vendor, the family's answer, its price and its days; what only the team reads stands beside them on a computer. */
+/** The vendor, the family's answer, its price, what is said of it and its days; what only the team reads stands beside them on a computer. */
 function OptionParts({ wedding, option, options, onAsk }: PartsProps) {
   const isWide = useLayoutAt("lg");
   const rights = useVendorOptionPermissions(wedding).rightsOn(option);
@@ -41,6 +42,9 @@ function OptionParts({ wedding, option, options, onAsk }: PartsProps) {
         <OptionAnswerPanel projectId={wedding.id} optionId={option.id} answer={option.answer} />
       ) : null}
       <VendorPrice wedding={wedding} option={option} options={options} />
+      {rights.canReadTalk ? (
+        <OptionTalk projectId={wedding.id} option={option} canWrite={rights.canWriteToFamily} />
+      ) : null}
       {"days" in option ? <OptionDaysPanel days={option.days} /> : null}
     </Stack>
   );

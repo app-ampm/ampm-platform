@@ -77,6 +77,23 @@ export class CommentsRepository {
     return rows.map(({ authorUserId }) => authorUserId);
   }
 
+  /** Which of these records has a thread the client reads whose last word is the client's. */
+  async clientWroteLast(
+    entityType: CommentEntityType,
+    entityIds: readonly string[],
+  ): Promise<ReadonlySet<string>> {
+    if (entityIds.length === 0) return new Set();
+    const rows = await this.prisma.comment.findMany({
+      where: { entityType, entityId: { in: [...entityIds] }, isInternal: false, deletedAt: null },
+      orderBy: [{ entityId: "asc" }, { id: "desc" }],
+      distinct: ["entityId"],
+      select: { entityId: true, author: { select: { userType: true } } },
+    });
+    return new Set(
+      rows.filter(({ author }) => author.userType !== "staff").map(({ entityId }) => entityId),
+    );
+  }
+
   async create(input: CommentCreate, tx: Prisma.TransactionClient): Promise<CommentRow> {
     return tx.comment.create({
       data: {

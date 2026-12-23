@@ -27,7 +27,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 82 | 30 | 53 | 18 |
-| H — Vendors, artists and production | 10 | 116 | 40 | 49 | 19 |
+| H — Vendors, artists and production | 10 | 118 | 40 | 50 | 19 |
 | I — Creative, approvals and client requests | 6 | 63 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1421** | **561** | **665** | **154** |
+| **Total** | **132** | **1423** | **561** | **666** | **154** |
 
-Fields by visibility class: CLIENT 632, INTERNAL 538, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 633, INTERNAL 539, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1493,6 +1493,7 @@ Created at stage: **Vendor onboarding** · Default editor: VC; SA · Default vis
 | `gstin` | 15-character GSTIN format |  | VC; SA | INTERNAL | Optional | — |
 | `bank_details_document_id` (FK) | references documents; a PDF or a picture |  | FA | RESTRICTED-BANK | Optional | Each new paper is the next version of the document |
 | `onboarded_at` | timestamp (UTC) |  | SYS | INTERNAL | Optional | Set the first time the vendor turns active or preferred |
+| `is_demo` | true or false; fixed at creation |  | SYS | INTERNAL | Optional | The invented vendors of the demo's sample wedding; on no list of AMPM's (D-333) |
 
 ### `vendor_category_links`
 
@@ -1542,7 +1543,8 @@ Created at stage: **Planning (presenting options)** · Default editor: VC; PM (a
 | `presented_at` | timestamp (UTC); sees the option from here |  | SYS when the option is shared | CLIENT | System | Makes the option client-visible |
 | `presented_by` (FK) | references users |  | SYS | INTERNAL | System | — |
 | `cancel_reason` | Up to 1,000 characters |  | VC; PM (a); SA | INTERNAL | When cancelled | — |
-| `is_pick` | One at most for the same work |  | VC; PM (a); SA | INTERNAL | Optional | Marking one takes the mark off the other |
+| `is_pick` | One at most for the same work |  | VC; PM (a); SA | CLIENT | Optional | Marking one takes the mark off the other |
+| `reminded_at` | Only once presented |  | SYS | INTERNAL | System | Set on every option still to choose when the family is reminded; once a day at most (D-333) |
 | `contract_id` (FK) | references contracts; nullable |  | SYS | INTERNAL | Optional | — |
 | `completion_confirmed_at` | timestamp (UTC); vendor completion for closure |  | SYS | INTERNAL | System | Closure checklist vendor completion item |
 | `completion_confirmed_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
@@ -1685,7 +1687,7 @@ Created at stage: **Any** · Default editor: Author; SA may delete · Default vi
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT unless is_internal | System | — |
-| `entity_type` | one of the listed options | design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal | Author; SA may delete | CLIENT unless is_internal | At creation | — |
+| `entity_type` | one of the listed options | design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal, vendor_assignment | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `entity_id` | must exist and be reachable by the author |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `author_user_id` (FK) | references users |  | SYS (acting user) | CLIENT unless is_internal | At creation | — |
 | `body` | text, up to 10,000 characters |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |

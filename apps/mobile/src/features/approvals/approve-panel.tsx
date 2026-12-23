@@ -26,7 +26,7 @@ export interface ApprovePanelProps {
     AskForChangesProps,
     "description" | "placeholder" | "isSending" | "onSend"
   >;
-  readonly no: Pick<SayNoProps, "title" | "whyPlaceholder" | "isSending" | "onSend">;
+  readonly no: Omit<SayNoProps, "recordId" | "testID">;
   /** Begins the test ids: `proposal` for `proposal-accept`, `proposal-changes` and `proposal-decline`. */
   readonly testID: string;
 }

@@ -4,6 +4,7 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
+import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { MediaModule } from "../media/media.module.js";
@@ -13,6 +14,8 @@ import { ClientVendorOptionsService } from "./options/client-vendor-options.serv
 import { VendorAnswersOnBehalf } from "./options/vendor-answers-on-behalf.service.js";
 import { VendorAnswersController } from "./options/vendor-answers.controller.js";
 import { VendorAnswers } from "./options/vendor-answers.service.js";
+import { VendorConversationsController } from "./options/vendor-conversations.controller.js";
+import { VendorConversations } from "./options/vendor-conversations.service.js";
 import { VendorOptionChecks } from "./options/vendor-option-checks.service.js";
 import { VendorOptionDaysReads } from "./options/vendor-option-days.service.js";
 import { VendorOptionEndings } from "./options/vendor-option-endings.js";
@@ -22,6 +25,7 @@ import { VendorOptionsController } from "./options/vendor-options.controller.js"
 import { VendorOptionsRepository } from "./options/vendor-options.repository.js";
 import { VendorOptionsService } from "./options/vendor-options.service.js";
 import { VendorPicksRepository } from "./options/vendor-picks.repository.js";
+import { VendorReminders } from "./options/vendor-reminders.service.js";
 import { VendorWeddingsController } from "./options/vendor-weddings.controller.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorAvailabilityController } from "./vendor-availability.controller.js";
@@ -50,12 +54,13 @@ import { VendorsService } from "./vendors.service.js";
  *
  * `options/` is the vendors of a wedding (D-330): AMPM offers some, sends them, and the family answers. It stands on
  * the projects module, which answers whose wedding it is, and on the functions module for the day; neither imports
- * this one. Which vendors a wedding goes ahead with is said to `change-reviews` (D-327).
+ * this one. What is said about each with the family is kept by the comments module (D-333). Which vendors a wedding goes ahead with is said to `change-reviews` (D-327).
  * PrismaService and the audit kernel are @Global.
  */
 @Module({
   imports: [
     PolicyModule,
+    CommentsModule,
     DocumentsModule,
     MediaModule,
     ConfigModule,
@@ -71,6 +76,7 @@ import { VendorsService } from "./vendors.service.js";
     VendorPortfolioController,
     VendorOptionsController,
     VendorAnswersController,
+    VendorConversationsController,
     VendorWeddingsController,
     ClientVendorOptionsController,
   ],
@@ -99,6 +105,8 @@ import { VendorsService } from "./vendors.service.js";
     VendorOptionNotices,
     VendorAnswers,
     VendorAnswersOnBehalf,
+    VendorConversations,
+    VendorReminders,
     ClientVendorOptionsService,
   ],
   // The proposals for a vendor's work stand on its option, end with it, and answer it when the family says yes (D-332).

@@ -11,6 +11,7 @@ import {
 import type { IconName } from "@ampm/ui";
 
 import { PAYMENT_NOTICES } from "./payment-notices.format";
+import { VENDOR_NOTICES } from "./vendor-notices.format";
 import { staffNoticeCopy } from "./staff-notices.format";
 
 /** What a notice says and where it leads, as the inbox shows it (CP-39, D-210). */
@@ -43,6 +44,7 @@ const weddingHref = (id: string | null): Href =>
  */
 const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
   ...PAYMENT_NOTICES,
+  ...VENDOR_NOTICES,
   "enquiry.status_changed": (entityId) => ({
     title: "News about your enquiry",
     body: "Open it to see where it stands.",

@@ -22,6 +22,7 @@ import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { VendorOptionChecks } from "./vendor-option-checks.service.js";
 import { VendorOptionsReads, type OptionAt } from "./vendor-options-reads.service.js";
 import { VendorOptionEndings } from "./vendor-option-endings.js";
+import { VendorOptionNotices } from "./vendor-option-notices.js";
 import { VendorOptionsRepository, type VendorOptionRow } from "./vendor-options.repository.js";
 import { VendorPicksRepository } from "./vendor-picks.repository.js";
 
@@ -46,6 +47,7 @@ export class VendorOptionsService {
     private readonly reads: VendorOptionsReads,
     private readonly picks: VendorPicksRepository,
     private readonly endings: VendorOptionEndings,
+    private readonly notices: VendorOptionNotices,
     private readonly audit: AuditService,
   ) {}
 
@@ -104,7 +106,7 @@ export class VendorOptionsService {
     return this.reads.one(principal, at);
   }
 
-  /** Shows these to the family, all of them or none. */
+  /** Shows these to the family, all of them or none, and tells those who may answer. */
   async send(
     principal: Principal,
     access: Access,
@@ -126,6 +128,7 @@ export class VendorOptionsService {
         await this.record({ action: "share", entityId: row.id, projectId, after }, tx);
       }
     });
+    await this.notices.sent(projectId);
     return { items: await this.reads.some(principal, projectId, optionIds) };
   }
 

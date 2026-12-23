@@ -114,6 +114,22 @@ describe("the family's programme (CP-22)", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it("goes to the vendors, a tab of their own (CP-26, D-333)", async () => {
+    await showTab();
+    const tabs = await screen.findAllByRole("tab");
+    expect(tabs.map(({ props }) => props.accessibilityLabel)).toEqual([
+      "Programme",
+      "Vendors",
+      "Budget",
+      "Details",
+    ]);
+    await fireEvent.press(screen.getByRole("tab", { name: "Vendors" }));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: "/portal/wedding/vendors",
+      params: { wedding: OWN_WEDDING.id },
+    });
+  });
+
   it("says what comes while there is none, and offers another try when it can't be read", async () => {
     await showTab({ [`${WEDDING}/functions`]: data({ items: [] }) });
     expect(

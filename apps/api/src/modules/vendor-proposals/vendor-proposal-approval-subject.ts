@@ -111,7 +111,7 @@ export class VendorProposalApprovalSubject
     const row = await this.proposals.find({ id: recordId });
     const option = row && (await this.options.find(row.projectId, row.vendorAssignmentId));
     if (!option) return;
-    await this.notices.answered(option, outcome.recordedBy, outcome.requestedByUserId);
+    await this.notices.answered([option], outcome.recordedBy, outcome.requestedByUserId);
     if (decision === "approved") await this.prices.announce(option.projectId);
   }
 

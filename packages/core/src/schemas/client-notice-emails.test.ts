@@ -38,6 +38,8 @@ describe("client notice emails (D-250)", () => {
     expect(clientNoticePath("proposal.shared", "p-1")).toBe("/portal/proposals/p-1");
     expect(clientNoticePath("subscription.activated", "u-1")).toBe("/portal/plan");
     expect(clientNoticePath("wedding.on_hold", "w-1")).toBe("/portal/wedding?wedding=w-1");
+    expect(clientNoticePath("vendor.sent", "w-1")).toBe("/portal/wedding/vendors?wedding=w-1");
+    expect(clientNoticePath("vendor.message", "v-1")).toBe("/portal/wedding/vendors/v-1");
     expect(clientNoticePath("proposal.shared", null)).toBeNull();
     expect(clientNoticePath("enquiry.submitted", "e-1")).toBeNull();
   });

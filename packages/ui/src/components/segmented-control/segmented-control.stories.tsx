@@ -87,6 +87,18 @@ export const stories = defineStories({
             ]}
             initial="demo"
           />
+          <Demo
+            accessibilityLabel="Parts of your wedding"
+            fullWidth
+            share="by-label"
+            options={[
+              { value: "programme", label: "Programme" },
+              { value: "vendors", label: "Vendors" },
+              { value: "budget", label: "Budget" },
+              { value: "about", label: "Details" },
+            ]}
+            initial="vendors"
+          />
         </Stack>
       ),
     },

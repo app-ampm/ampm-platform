@@ -14,6 +14,7 @@ function StaticTrack({
   size,
   variant,
   fullWidth,
+  share,
   className,
   testID,
   ...rest
@@ -25,7 +26,9 @@ function StaticTrack({
       testID={testID}
       {...rest}
     >
-      <SegmentRow {...{ options, value, onChange, onReselect, size, variant, fullWidth, testID }} />
+      <SegmentRow
+        {...{ options, value, onChange, onReselect, size, variant, fullWidth, share, testID }}
+      />
     </View>
   );
 }
@@ -34,7 +37,7 @@ function StaticTrack({
  * Festival Night's segmented control and tab strip: on night a night-card track with the selected
  * segment on peacock, on paper a pearl-shade track with it on midnight. The pill slides to the next
  * selection (it jumps under reduced motion). `fullWidth` shares the width
- * equally (the enquiry / demo switch, Waiting / Decided); `scrollable` lets a long strip scroll inside
+ * equally (the enquiry / demo switch, Waiting / Decided), or `share="by-label"` by the words; `scrollable` lets a long strip scroll inside
  * the track and keeps the selected tab centred (Overview, Rooms, Venues, Rates, Menus, Location),
  * with an arrow at each end that hides some.
  * Screen readers hear a tab list of tabs with their selected state; every segment has a 44px target,
@@ -54,11 +57,12 @@ export function SegmentedControl({
   variant = "pill",
   scrollable = false,
   fullWidth = false,
+  share,
   ...track
 }: SegmentedControlProps) {
   return scrollable ? (
     <ScrollTrack {...track} size={size} variant={variant} />
   ) : (
-    <StaticTrack {...track} size={size} variant={variant} fullWidth={fullWidth} />
+    <StaticTrack {...track} size={size} variant={variant} fullWidth={fullWidth} share={share} />
   );
 }

@@ -20,6 +20,7 @@ const OPTION_SELECT = {
   status: true,
   presentedAt: true,
   presentedBy: true,
+  remindedAt: true,
   clientDecision: true,
   clientDecisionAt: true,
   clientDecisionComment: true,
@@ -87,6 +88,7 @@ export interface OptionPatch {
   readonly cancelReason?: string;
   readonly presentedAt?: Date;
   readonly presentedBy?: string;
+  readonly remindedAt?: Date;
 }
 
 /** What the family goes ahead with: these keep a vendor's days. */
@@ -108,8 +110,11 @@ const IN_ORDER = [
 export class VendorOptionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  list(projectId: string): Promise<VendorOptionRow[]> {
-    return this.prisma.vendorAssignment.findMany({
+  list(
+    projectId: string,
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<VendorOptionRow[]> {
+    return client.vendorAssignment.findMany({
       where: { projectId, deletedAt: null },
       orderBy: [...IN_ORDER],
       select: OPTION_SELECT,

@@ -17,7 +17,7 @@ export class VendorStatusRepository {
   held(ids: readonly string[], tx: Prisma.TransactionClient): Promise<VendorStanding[]> {
     return tx.$queryRaw<VendorStanding[]>`
       SELECT id, status::text AS status, onboarded_at IS NOT NULL AS "wasTakenOn" FROM vendors
-      WHERE id = ANY(${[...ids]}::uuid[]) AND deleted_at IS NULL ORDER BY id FOR UPDATE`;
+      WHERE id = ANY(${[...ids]}::uuid[]) AND deleted_at IS NULL AND NOT is_demo ORDER BY id FOR UPDATE`;
   }
 
   async write(

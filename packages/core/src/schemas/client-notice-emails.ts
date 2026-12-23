@@ -2,6 +2,7 @@ import type { NoticeEmail } from "./client-notice-email";
 import type { NotificationTemplate } from "./notification-templates";
 import { PAYMENT_NOTICE_EMAILS } from "./payment-notices";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
+import { VENDOR_NOTICE_EMAILS } from "./vendor-notices";
 
 /**
  * The email that goes beside a client's in-app notice (D-250), by template key: every notice a client's
@@ -11,6 +12,7 @@ import { PUSH_ONLY_TEMPLATES } from "./push-templates";
  */
 const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   ...PAYMENT_NOTICE_EMAILS,
+  ...VENDOR_NOTICE_EMAILS,
   "proposal.shared": {
     subject: "Your hotel proposal is ready",
     line: "AMPM has shared a hotel proposal with you. You can read it, ask a question about it, accept it or ask for changes.",

@@ -83,6 +83,22 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Family’s answer on a vendor",
     when: "When a family answers about a vendor you sent them, to whoever offered it",
   },
+  "vendor.written": {
+    name: "Family wrote about a vendor",
+    when: "When a family writes about a vendor you sent them, to whoever runs the wedding",
+  },
+  "vendor.sent": {
+    name: "Vendors sent to the family",
+    when: "When you send a family vendors to choose from, however many at once",
+  },
+  "vendor.reminder": {
+    name: "Reminder to choose a vendor",
+    when: "When you press Remind them on a wedding’s vendors",
+  },
+  "vendor.message": {
+    name: "Message about a vendor",
+    when: "When you write to a family about one of their vendors",
+  },
   "request.question": {
     name: "Question about a request",
     when: "When you ask a family about something they asked for",

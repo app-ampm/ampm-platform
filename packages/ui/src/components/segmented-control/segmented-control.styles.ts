@@ -120,6 +120,7 @@ export const segmentStyles = variants(
       indicator: { true: "", false: "" },
       disabled: { true: "web:cursor-not-allowed", false: "web:cursor-pointer" },
       fullWidth: { true: "flex-1", false: "" },
+      share: { equal: "", "by-label": "" },
       nested: { true: groupFocusRingStyles, false: focusRingStyles },
     },
     compoundVariants: [
@@ -128,6 +129,7 @@ export const segmentStyles = variants(
       { variant: "nav", size: "md", className: "min-h-11.5 md:px-4.5" },
       // Sharing a phone's width or a side panel's, the words need the room more than the ends do.
       { variant: "pill", fullWidth: true, size: "md", className: "px-2 md:px-2" },
+      { variant: "pill", fullWidth: true, share: "by-label", size: "md", className: "px-1.5" },
       // Inside its target it is the target that takes the share.
       { fullWidth: true, nested: true, className: "flex-none" },
       { variant: "tabs", selected: false, className: "bg-track" },
@@ -151,6 +153,7 @@ export const segmentStyles = variants(
       indicator: false,
       disabled: false,
       fullWidth: false,
+      share: "equal",
       nested: false,
     },
   },
@@ -166,8 +169,11 @@ export const segmentTargetStyles = variants("group flex web:outline-none", {
     size: { sm: "-my-1 py-1", md: "" },
     disabled: { true: "web:cursor-not-allowed", false: "web:cursor-pointer" },
     fullWidth: { true: "flex-1", false: "" },
+    share: { equal: "", "by-label": "" },
   },
-  defaultVariants: { size: "md", disabled: false, fullWidth: false },
+  // Each takes what its own words need, and an equal part of what is left.
+  compoundVariants: [{ fullWidth: true, share: "by-label", className: "flex-auto" }],
+  defaultVariants: { size: "md", disabled: false, fullWidth: false, share: "equal" },
 });
 
 /** The label: the active fill's ink on the selected segment, plain beside it, muted when disabled. */
@@ -191,4 +197,6 @@ export type SegmentStyleProps = VariantProps<typeof segmentStyles>;
 export type SegmentedControlSize = NonNullable<SegmentStyleProps["size"]>;
 /** `pill` (default) on a shared track, `tabs` as separate pills over a record's sections, `nav` over an area's pages. */
 export type SegmentedControlVariant = NonNullable<SegmentStyleProps["variant"]>;
+/** How a full-width track is shared between its segments. */
+export type SegmentedControlShare = NonNullable<SegmentStyleProps["share"]>;
 export type SegmentLabelState = NonNullable<VariantProps<typeof segmentLabelStyles>["state"]>;

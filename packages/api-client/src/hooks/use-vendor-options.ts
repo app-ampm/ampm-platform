@@ -4,6 +4,7 @@ import {
   vendorNotes,
   vendorOptionItem,
   vendorOptionList,
+  vendorReminderResult,
   vendorWeddingPage,
   weddingVendors,
   type VendorContact,
@@ -14,6 +15,7 @@ import {
   type VendorOptionsCreateInput,
   type VendorOptionsSendRequest,
   type VendorOptionUpdateRequest,
+  type VendorReminderResult,
   type VendorWedding,
   type WeddingVendors,
 } from "@ampm/core";
@@ -105,6 +107,20 @@ export function useSendVendorOptions(projectId: string) {
         method: "POST",
         body,
         schema: vendorOptionList,
+      }),
+    onSettled: readAgain,
+  });
+}
+
+/** Tell the family what they have still to choose, all of it at once: once a day, and never the day it was sent. */
+export function useRemindAboutVendors(projectId: string) {
+  const api = useApiClient();
+  const readAgain = useReadWeddingVendorsAgain(projectId);
+  return useMutation<VendorReminderResult, Error, void>({
+    mutationFn: () =>
+      api.request(`${weddingVendorsPath(projectId)}/remind`, {
+        method: "POST",
+        schema: vendorReminderResult,
       }),
     onSettled: readAgain,
   });

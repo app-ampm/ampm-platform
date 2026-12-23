@@ -9,8 +9,14 @@ export interface SayNoProps {
   readonly recordId: string;
   /** "Say no to this proposal?" */
   readonly title: string;
+  /** On the button: "Say no" unless it says otherwise. */
+  readonly label?: string | undefined;
+  /** Under the title: what else they could do, and that it is final. */
+  readonly description?: string | undefined;
   /** An example of why not, where a no must say why; left out where it needn't. */
   readonly whyPlaceholder?: string | undefined;
+  /** Whether a no can go without a word, though it is asked why. */
+  readonly isWhyOptional?: boolean | undefined;
   readonly isSending: boolean;
   /** Sends the no, with why not where it was asked; `onDone` once AMPM has it. */
   readonly onSend: (onDone: () => void, why: string) => void;
@@ -18,13 +24,14 @@ export interface SayNoProps {
 }
 
 /** Why not, kept while the page turns and when the answer does not reach AMPM. */
-function useNo({ recordId, whyPlaceholder, onSend }: SayNoProps) {
+function useNo({ recordId, whyPlaceholder, isWhyOptional = false, onSend }: SayNoProps) {
   const [isAsking, setIsAsking] = useKeptFlag(`decline-${recordId}`);
   const [why, setWhy] = useKeptText(`decline-${recordId}`);
   const [isMissing, setIsMissing] = useState(false);
   const send = (): void => {
     const reason = why.trim();
-    if (whyPlaceholder !== undefined && reason === "") return setIsMissing(true);
+    const mustSayWhy = whyPlaceholder !== undefined && !isWhyOptional;
+    if (mustSayWhy && reason === "") return setIsMissing(true);
     onSend(() => {
       setIsAsking(false);
       setWhy("");
@@ -37,31 +44,35 @@ function useNo({ recordId, whyPlaceholder, onSend }: SayNoProps) {
   return { isAsking, setIsAsking, why, write, isMissing, send };
 }
 
-interface WhyFieldProps extends Pick<SayNoProps, "whyPlaceholder" | "testID"> {
+interface WhyFieldProps extends Pick<SayNoProps, "whyPlaceholder" | "isWhyOptional" | "testID"> {
   readonly no: ReturnType<typeof useNo>;
 }
 
 /** Why not, on what can't be refused without a word. */
-function WhyField({ no, whyPlaceholder, testID }: WhyFieldProps) {
+function WhyField({ no, whyPlaceholder, isWhyOptional = false, testID }: WhyFieldProps) {
   if (whyPlaceholder === undefined) return null;
   return (
     <Input
-      label="Why not"
+      label={isWhyOptional ? "Why not, if you’d like to say" : "Why not"}
       placeholder={whyPlaceholder}
       value={no.why}
       onChangeText={no.write}
       errorText={no.isMissing ? "Tell us why, in a few words." : undefined}
       multiline
-      required
+      required={!isWhyOptional}
       maxLength={PROPOSAL_COMMENT_MAX}
       testID={`${testID}-decline-why`}
     />
   );
 }
 
+const INSTEAD =
+  "If only some of it is wrong, ask for changes instead. You can’t change your answer here afterwards.";
+
 /** Saying no settles it and cannot be undone in the app, so it takes a second press (D-250). */
 export function SayNo(props: SayNoProps) {
-  const { title, whyPlaceholder, isSending, testID } = props;
+  const { title, whyPlaceholder, isWhyOptional, isSending, testID } = props;
+  const { label = "Say no", description = INSTEAD } = props;
   const no = useNo(props);
   return (
     <>
@@ -72,20 +83,20 @@ export function SayNo(props: SayNoProps) {
         className="flex-auto"
         testID={`${testID}-decline`}
       >
-        Say no
+        {label}
       </Button>
       <ConfirmSheet
         open={no.isAsking}
         onClose={() => no.setIsAsking(false)}
         title={title}
-        description="If only some of it is wrong, ask for changes instead. You can’t change your answer here afterwards."
+        description={description}
         confirmLabel="Say no"
         destructive
         loading={isSending}
         onConfirm={no.send}
         testID={`${testID}-decline-sheet`}
       >
-        <WhyField no={no} whyPlaceholder={whyPlaceholder} testID={testID} />
+        <WhyField {...{ no, whyPlaceholder, isWhyOptional, testID }} />
       </ConfirmSheet>
     </>
   );

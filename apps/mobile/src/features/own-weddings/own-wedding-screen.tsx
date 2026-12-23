@@ -4,7 +4,11 @@ import { useRouter } from "expo-router";
 import type { ClientWeddingView } from "@ampm/core";
 import { Screen, ScreenHeader, Stack } from "@ampm/ui";
 
+import { KeepState } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
+
+import { FamilyVendors } from "../family-vendors/family-vendors";
+import { VendorsTitle } from "../family-vendors/vendors-title";
 
 import { AboutWedding } from "./about-wedding";
 import { FamilyBudget } from "./family-budget";
@@ -40,17 +44,26 @@ function Header({ wedding, section }: HeaderProps) {
   return (
     <Stack gap={isWide ? 3 : 4}>
       {isWide ? tabs : null}
-      <ScreenHeader
-        size="display"
-        title={weddingTitle(wedding)}
-        subtitle={weddingSubtitle(wedding)}
-      />
+      {section === "vendors" ? (
+        <VendorsTitle projectId={wedding.id} />
+      ) : (
+        <ScreenHeader
+          size="display"
+          title={weddingTitle(wedding)}
+          subtitle={weddingSubtitle(wedding)}
+        />
+      )}
       {isWide ? null : tabs}
     </Stack>
   );
 }
 
-const SECTIONS = { programme: Programme, budget: FamilyBudget, about: AboutWedding } as const;
+const SECTIONS = {
+  programme: Programme,
+  vendors: FamilyVendors,
+  budget: FamilyBudget,
+  about: AboutWedding,
+} as const;
 
 export interface OwnWeddingScreenProps {
   readonly weddings: readonly ClientWeddingView[];
@@ -61,8 +74,9 @@ export interface OwnWeddingScreenProps {
 }
 
 /**
- * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), its budget at
- * `/portal/wedding/budget` (CP-24, D-326), and what is settled of it at `/portal/wedding/about` (CP-21, D-315).
+ * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), its vendors at
+ * `/portal/wedding/vendors` (CP-26, D-333), its budget at `/portal/wedding/budget` (CP-24, D-326), and what is
+ * settled of it at `/portal/wedding/about` (CP-21, D-315).
  * Read only: a change is asked for (CP-36). Not under way, it says so first.
  *
  *   <OwnWeddingScreen weddings={items} weddingId={wedding} section="programme" tabBar={<AppTabBar />} />
@@ -73,21 +87,24 @@ export function OwnWeddingScreen({ weddings, weddingId, section, tabBar }: OwnWe
   const chosenId = weddingId ?? mainWedding(weddings)?.id ?? "";
   const shown = weddings.find(({ id }) => id === chosenId);
   const Section = SECTIONS[section];
+  // Around the whole page: which kind of vendor a phone is on is said over its title, and pressed under it.
   return (
-    <Screen
-      width="split"
-      tabBar={tabBar}
-      header={<Header wedding={shown} section={section} />}
-      testID="own-wedding-screen"
-    >
-      <WeddingChoice
-        weddings={weddings}
-        chosenId={chosenId}
-        onChoose={(id) => router.replace(sectionHref(section, id))}
-      />
-      {shown ? <SampleNote name={shown.name} /> : null}
-      <WeddingStopNote stop={shown ? stopOf(shown.id) : null} />
-      <Section projectId={chosenId} />
-    </Screen>
+    <KeepState>
+      <Screen
+        width="split"
+        tabBar={tabBar}
+        header={<Header wedding={shown} section={section} />}
+        testID="own-wedding-screen"
+      >
+        <WeddingChoice
+          weddings={weddings}
+          chosenId={chosenId}
+          onChoose={(id) => router.replace(sectionHref(section, id))}
+        />
+        {shown ? <SampleNote name={shown.name} /> : null}
+        <WeddingStopNote stop={shown ? stopOf(shown.id) : null} />
+        <Section projectId={chosenId} />
+      </Screen>
+    </KeepState>
   );
 }

@@ -2,6 +2,7 @@ import type { VendorOptionItem, WeddingProjectStaffView } from "@ampm/core";
 import { Button, Callout, Row, Stack, Text } from "@ampm/ui";
 import { View } from "react-native";
 
+import { RemindAboutVendors } from "./remind-about-vendors";
 import { useVendorOptionPermissions } from "./use-vendor-option-permissions";
 import { vendorsStanding } from "./vendor-options.format";
 
@@ -13,9 +14,9 @@ export interface VendorsHeadingProps {
   readonly onSend: () => void;
 }
 
-/** Where the wedding's vendors stand, and the two things to do with them: add some, and send those not sent. */
+/** Where the wedding's vendors stand, and what to do with them: add some, remind the family, and send those not sent. */
 export function VendorsHeading({ wedding, options, onAdd, onSend }: VendorsHeadingProps) {
-  const { rightsOn } = useVendorOptionPermissions(wedding);
+  const { rightsOn, canRemind } = useVendorOptionPermissions(wedding);
   const canSend = options.some((option) => rightsOn(option).canSend);
   const isAny = options.length > 0;
   return (
@@ -27,13 +28,14 @@ export function VendorsHeading({ wedding, options, onAdd, onSend }: VendorsHeadi
           </Text>
           {isAny ? <Text tone="muted">{vendorsStanding(options)}</Text> : null}
         </Stack>
-        {isAny && (onAdd || canSend) ? (
+        {isAny && (onAdd || canSend || canRemind) ? (
           <View className="w-full flex-row flex-wrap gap-2.5 md:w-auto">
             {onAdd ? (
               <Button variant="secondary" icon="plus" onPress={onAdd} testID="wedding-vendors-add">
                 Add vendors
               </Button>
             ) : null}
+            {canRemind ? <RemindAboutVendors projectId={wedding.id} options={options} /> : null}
             {canSend ? (
               <Button icon="send" onPress={onSend} testID="wedding-vendors-send">
                 Send to the family

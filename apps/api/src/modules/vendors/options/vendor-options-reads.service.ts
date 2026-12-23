@@ -14,11 +14,13 @@ import type { Access } from "../../../common/request-context.js";
 import { recordScope } from "../../../db/scoping.js";
 import { toPolicyPrincipal, type Principal } from "../../../policy/principal.types.js";
 import { WeddingApprovers } from "../../../policy/wedding-approvers.js";
+import { CommentsRepository } from "../../comments/comments.repository.js";
 import { MediaService } from "../../media/media.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { VENDOR_ASSIGNMENTS, vendorAudienceOf } from "../vendor-audience.js";
 import { VendorPrivate } from "../vendor-private.service.js";
 import { VendorsRepository } from "../vendors.repository.js";
+import { inVendorConversations } from "./vendor-conversations.service.js";
 import { VendorOptionDaysReads } from "./vendor-option-days.service.js";
 import { VendorOptionsRepository, type VendorOptionRow } from "./vendor-options.repository.js";
 import { toVendorOption, toVendorWedding } from "./vendor-options.view.js";
@@ -44,6 +46,7 @@ export class VendorOptionsReads {
     private readonly parts: VendorPrivate,
     private readonly media: MediaService,
     private readonly approvers: WeddingApprovers,
+    private readonly comments: CommentsRepository,
   ) {}
 
   async list(principal: Principal, access: Access, projectId: string): Promise<WeddingVendors> {
@@ -119,16 +122,35 @@ export class VendorOptionsReads {
     rows: readonly VendorOptionRow[],
   ): Promise<VendorOptionItem[]> {
     const { availability } = vendorAudienceOf(principal);
-    const [covers, days] = await Promise.all([
+    const [covers, days, waiting] = await Promise.all([
       this.media.clientCovers(
         "vendor",
         rows.map(({ vendorId }) => vendorId),
         "client",
       ),
       availability ? this.days.of(rows) : null,
+      this.awaitingReply(principal, rows),
     ]);
     return rows.map((row) =>
-      toVendorOption(row, covers.get(row.vendorId) ?? null, days?.get(row.id)),
+      toVendorOption(row, {
+        coverUrl: covers.get(row.vendorId) ?? null,
+        days: days?.get(row.id),
+        isAwaitingReply: waiting.has(row.id),
+      }),
+    );
+  }
+
+  /** Those of these the family wrote about last, for who reads what it writes; none for every other reader. */
+  private awaitingReply(
+    principal: Principal,
+    rows: readonly VendorOptionRow[],
+  ): Promise<ReadonlySet<string>> {
+    const read = rows.filter(({ projectId }) =>
+      inVendorConversations(principal, projectId, "read"),
+    );
+    return this.comments.clientWroteLast(
+      "vendor_assignment",
+      read.map(({ id }) => id),
     );
   }
 }

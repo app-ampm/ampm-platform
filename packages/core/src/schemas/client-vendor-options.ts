@@ -1,7 +1,13 @@
 import { z } from "zod";
 
-import { isoDateTime, uuid } from "./common";
-import { vendorDecision, vendorDecisionComment, vendorOptionFunction } from "./vendor-options";
+import { isoDateTime, storableText, uuid } from "./common";
+import { mediaGalleryItem, mediaVideoItem } from "./media";
+import {
+  VENDOR_OPTIONS_AT_ONCE,
+  vendorDecision,
+  vendorDecisionComment,
+  vendorOptionFunction,
+} from "./vendor-options";
 import { vendorCategoryName } from "./vendors";
 
 /*
@@ -65,9 +71,31 @@ export type ClientVendorOption = z.infer<typeof clientVendorOption>;
 export const clientVendorOptionList = z.object({ items: z.array(clientVendorOption) }).strict();
 export type ClientVendorOptionList = z.infer<typeof clientVendorOptionList>;
 
+/** The pictures and film of a vendor's work that a family may see, each behind a 15-minute link. */
+export const clientVendorWork = z
+  .object({ gallery: z.array(mediaGalleryItem), videos: z.array(mediaVideoItem) })
+  .strict();
+export type ClientVendorWork = z.infer<typeof clientVendorWork>;
+
 /** One of the family answers (AC-08.4). */
 export const vendorDecisionRequest = z
   .object({ decision: vendorDecision, comment: vendorDecisionComment })
   .strict();
 export type VendorDecisionRequest = z.infer<typeof vendorDecisionRequest>;
 export type VendorDecisionInput = z.input<typeof vendorDecisionRequest>;
+
+/**
+ * None of the vendors sent for a work suits the family (D-333). It names the ones they were looking at, so one that
+ * was sent meanwhile is not turned down unseen, and says what is missing, for AMPM to look again.
+ */
+export const vendorNoneRequest = z
+  .object({
+    optionIds: z
+      .array(uuid)
+      .min(1)
+      .max(VENDOR_OPTIONS_AT_ONCE)
+      .refine((ids) => new Set(ids).size === ids.length, "Each vendor once"),
+    comment: storableText().min(1, "Tell AMPM what is missing").max(2000),
+  })
+  .strict();
+export type VendorNoneRequest = z.infer<typeof vendorNoneRequest>;

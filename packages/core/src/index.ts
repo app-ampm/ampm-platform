@@ -55,6 +55,8 @@ export { GSTIN_REFUSAL, normaliseGstin } from "./gstin";
 export { INSTAGRAM_REFUSAL, normaliseInstagramHandle } from "./instagram";
 export { isVendorWordStale, vendorDayWarnings, vendorOverDays } from "./vendor-days";
 export type { VendorDays } from "./vendor-days";
+export { vendorsToRemindOf, vendorsUndecided, vendorWorkKey } from "./vendor-works";
+export type { VendorAsked, VendorWork } from "./vendor-works";
 export { maskPhone } from "./phone-mask";
 export { canReviewVisit, type VisitStanding } from "./site-visit";
 // HotelChangeSet (D-178, D-181): the normalisers, the field compare and the row matching the imports and

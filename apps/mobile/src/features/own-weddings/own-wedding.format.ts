@@ -50,6 +50,24 @@ export const budgetLineHref = (projectId: string, lineId: string): Href => ({
   params: { lineId, wedding: projectId },
 });
 
+/** The vendors AMPM sent them (CP-26). */
+export const familyVendorsHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/vendors",
+  params: { wedding: projectId },
+});
+
+/** Those sent for one kind of work, side by side, to choose from (CP-26). */
+export const chooseVendorHref = (projectId: string, workKey: string): Href => ({
+  pathname: "/portal/wedding/vendors/choose",
+  params: { wedding: projectId, work: workKey },
+});
+
+/** One of them: its work, its price, and what is said about it (CP-27). */
+export const familyVendorHref = (projectId: string, optionId: string): Href => ({
+  pathname: "/portal/wedding/vendors/[optionId]",
+  params: { optionId, wedding: projectId },
+});
+
 /** One payment for it (CP-25). */
 export const paymentHref = (milestoneId: string): Href => ({
   pathname: "/portal/wedding/payments/[milestoneId]",

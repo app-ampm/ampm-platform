@@ -50,23 +50,39 @@ export class VendorAnswers {
   ) {}
 
   /** Who may answer for the family, and what shows it, was settled by the caller. */
-  async give(principal: Principal, at: OptionAt, answer: VendorAnswer): Promise<void> {
-    const { projectId, optionId } = at;
-    const row = await this.prisma.$transaction(async (tx) => {
+  give(principal: Principal, at: OptionAt, answer: VendorAnswer): Promise<void> {
+    return this.giveAll(principal, { projectId: at.projectId, optionIds: [at.optionId] }, answer);
+  }
+
+  /** The same answer to several vendors, which are all of them settled by it or none is; the team hears once. */
+  async giveAll(
+    principal: Principal,
+    { projectId, optionIds }: { readonly projectId: string; readonly optionIds: readonly string[] },
+    answer: VendorAnswer,
+  ): Promise<void> {
+    const rows = await this.prisma.$transaction(async (tx) => {
       assertWeddingOpen(await this.records.hold(projectId, tx));
-      await this.options.lock([optionId], tx);
-      const stored = await this.options.find(projectId, optionId, tx);
-      if (!stored) throw errors.notFound();
-      assertTakes(principal, stored, answer.decision);
-      const status = statusAfter(answer.decision);
-      await this.options.answer(stored.id, answer, status, tx);
-      if (status === "declined") {
-        await this.endings.ended(stored.id, answer.recordedBy ?? answer.decidedBy, tx);
-      }
-      await this.record(stored, answer, status, tx);
+      await this.options.lock(optionIds, tx);
+      const stored = await this.options.named(projectId, optionIds, tx);
+      if (stored.length < optionIds.length) throw errors.notFound();
+      for (const row of stored) assertTakes(principal, row, answer.decision);
+      for (const row of stored) await this.settle(row, answer, tx);
       return stored;
     });
-    await this.notices.answered(row, answer.recordedBy);
+    await this.notices.answered(rows, answer.recordedBy);
+  }
+
+  private async settle(
+    row: VendorOptionRow,
+    answer: VendorAnswer,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    const status = statusAfter(answer.decision);
+    await this.options.answer(row.id, answer, status, tx);
+    if (status === "declined") {
+      await this.endings.ended(row.id, answer.recordedBy ?? answer.decidedBy, tx);
+    }
+    await this.record(row, answer, status, tx);
   }
 
   /** The audit names whose answer it was and who wrote it down; the words stay with the answer. */

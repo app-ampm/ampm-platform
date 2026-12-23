@@ -8,12 +8,21 @@ export interface OptionMarksProps {
   readonly size?: "sm" | "md" | undefined;
 }
 
-/** Where a vendor stands with the family, that AMPM would choose it, and what to know first about its days. */
+/** Where a vendor stands with the family, that they wait for a reply, that AMPM would choose it, and what to know first about its days. */
 export function OptionMarks({ option, size = "md" }: OptionMarksProps) {
   const days = daysChip(option);
   return (
     <>
       <StatusChip {...optionChip(option)} size={size} testID="option-status" />
+      {option.isAwaitingReply ? (
+        <StatusChip
+          label="They wrote"
+          tone="danger"
+          icon="message"
+          size={size}
+          testID="option-they-wrote"
+        />
+      ) : null}
       {option.isPick && !isGone(option) ? (
         <StatusChip label="Our pick" tone="info" size={size} testID="option-pick" />
       ) : null}

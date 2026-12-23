@@ -8,12 +8,13 @@ import { noticeCopy } from "../notices.format";
 
 /**
  * The team's pushes are about an enquiry, a lead, a wedding, a request or a task; each opens on its own screen,
- * and a family's answer about its budget or a vendor, or its payment, on that tab of its wedding.
+ * and what a family says of its budget or a vendor, or its payment, on that tab of its wedding.
  */
 function staffHref({ templateKey, entityType, entityId }: PushData): Href | null {
   if (!entityId) return null;
   if (templateKey === "budget.answered") return `/weddings/${entityId}/budget`;
-  if (templateKey === "vendor.answered") return `/weddings/${entityId}/vendors`;
+  if (templateKey === "vendor.answered" || templateKey === "vendor.written")
+    return `/weddings/${entityId}/vendors`;
   if (templateKey === "payment.milestone_paid" || templateKey === "payment.said_paid") {
     return `/weddings/${entityId}/payments`;
   }

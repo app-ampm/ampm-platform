@@ -1,11 +1,19 @@
 import type { VendorDecision, VendorOptionItem, WeddingProjectStaffView } from "@ampm/core";
-import { can, canDecideVendor, canTransition, vendorDecisionsFrom } from "@ampm/policy";
+import {
+  can,
+  canDecideVendor,
+  canTransition,
+  vendorDecisionsFrom,
+  type PolicyPrincipal,
+} from "@ampm/policy";
 
 import { useWeddingPrincipal } from "@/features/weddings/use-wedding-permissions";
 
 import { isGone } from "./vendor-options.format";
 
 const OPTIONS = "vendors.vendor_assignments_client_decisions";
+/** What the family and AMPM say about a vendor: the Vendor Coordinator, the Project Manager and the Super Admin (D-333). */
+const TALK = "creative.comments_client_visible_replies";
 
 /** What the person may do with one vendor of the wedding as it stands. */
 export interface VendorOptionRights {
@@ -23,12 +31,26 @@ export interface VendorOptionRights {
   readonly canRing: boolean;
   /** Read what the team thinks of them. */
   readonly canReadOpinion: boolean;
+  /** Read what the family and AMPM say about them, from the day they are sent. */
+  readonly canReadTalk: boolean;
+  readonly canWriteToFamily: boolean;
 }
+
+/** Whether they read, or write, what a wedding's family and AMPM say about its vendors. */
+const mayTalk = (
+  principal: PolicyPrincipal | null,
+  projectId: string,
+  action: "read" | "create",
+): boolean =>
+  principal !== null &&
+  can(principal, `${TALK}.${action}`, { projectId, subjects: ["vendor_proposal"] });
 
 export interface VendorOptionPermissions {
   /** Whether the wedding has a Vendors tab for them. */
   readonly canOpen: boolean;
   readonly canOffer: boolean;
+  /** Tell the family what they have still to choose. */
+  readonly canRemind: boolean;
   readonly rightsOn: (option: VendorOptionItem) => VendorOptionRights;
 }
 
@@ -67,11 +89,15 @@ export function useVendorOptionPermissions(
       decisions: isUnderWay && isSent ? vendorDecisionsFrom(status).filter(mayWrite) : [],
       canRing: !isGone(option) && may("vendors.vendor_contacts.read"),
       canReadOpinion: !isGone(option) && may("vendors.vendor_internal_rating_notes.read"),
+      canReadTalk: isSent && mayTalk(principal, projectId, "read"),
+      canWriteToFamily:
+        isOpen && isSent && !isGone(option) && mayTalk(principal, projectId, "create"),
     };
   };
   return {
     canOpen: may(`${OPTIONS}.read`),
     canOffer: isOpen && may(`${OPTIONS}.create`),
+    canRemind: isUnderWay && may(`${OPTIONS}.update`),
     rightsOn,
   };
 }

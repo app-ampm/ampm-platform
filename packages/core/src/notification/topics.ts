@@ -129,8 +129,11 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["client"],
     label: "Your wedding",
     description:
-      "When AMPM needs your family’s answer or writes about something you asked for, when an invoice comes, is due or is paid, when your wedding opens in the app, and when its planning starts, goes on hold or starts again.",
+      "When AMPM needs your family’s answer, sends you vendors to choose from or writes to you, when an invoice comes, is due or is paid, when your wedding opens in the app, and when its planning starts, goes on hold or starts again.",
     eventTypes: [
+      "vendor.sent",
+      "vendor.reminder",
+      "vendor.message",
       "request.question",
       "request.answered",
       "request.done",
@@ -175,7 +178,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Weddings",
     description:
-      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget or a vendor, when a family pays a milestone or says it has, and when a family’s request is new, yours to answer or has something to read.",
+      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget or a vendor, when they write about a vendor, when a family pays a milestone or says it has, and when a family’s request is new, yours to answer or has something to read.",
     eventTypes: [
       "wedding.team_joined",
       "wedding.lead_given",
@@ -187,6 +190,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "approval.sent",
       "budget.answered",
       "vendor.answered",
+      "vendor.written",
       "payment.milestone_paid",
       "payment.said_paid",
       "request.sent",

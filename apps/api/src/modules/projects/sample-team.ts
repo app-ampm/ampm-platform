@@ -6,6 +6,9 @@ const person = (last: number, name: string, roleKey: string, isLead = false): Te
   return { id, membershipId: id, name, isLead, roleNames: [], roleKeys: [roleKey] };
 };
 
+/** Who answers for the sample wedding's invented family where an answer names somebody (D-333). */
+export const SAMPLE_DECIDER = "Riya";
+
 /**
  * Who runs the sample wedding a demo prospect looks around (D-316): the names of the design boards. They are
  * written here and are not users, so nobody can sign in as one, be given their work, or find them in a list.

@@ -58,11 +58,18 @@ function answerOf(row: VendorOptionRow) {
 const isPicked = ({ isPick, status }: VendorOptionRow): boolean =>
   isPick && status !== "declined" && status !== "cancelled";
 
-/** One option for the team. `days` is undefined for who may not read when a vendor is free. */
+/** What goes with an option for its reader. */
+export interface OptionExtras {
+  readonly coverUrl: string | null;
+  /** Undefined for who may not read when a vendor is free. */
+  readonly days: VendorOptionDays | undefined;
+  readonly isAwaitingReply: boolean;
+}
+
+/** One option for the team. */
 export function toVendorOption(
   row: VendorOptionRow,
-  coverUrl: string | null,
-  days: VendorOptionDays | undefined,
+  { coverUrl, days, isAwaitingReply }: OptionExtras,
 ): VendorOptionItem {
   const { id, status, baseCity, name } = row.vendor;
   const said = answerOf(row);
@@ -74,6 +81,8 @@ export function toVendorOption(
     scopeText: row.scopeText,
     status: row.status,
     presentedAt: row.presentedAt?.toISOString() ?? null,
+    remindedAt: row.remindedAt?.toISOString() ?? null,
+    isAwaitingReply,
     answer: said && {
       ...said.answer,
       recordedBy: said.recorder,

@@ -9,6 +9,7 @@ import {
   optionStanding,
   optionSummary,
   vendorGroups,
+  vendorRemindState,
   vendorsStanding,
   vendorWeddingChip,
   whatFor,
@@ -81,6 +82,35 @@ describe("where a vendor stands", () => {
   });
 });
 
+describe("reminding the family", () => {
+  const sent = optionFixture({ presentedAt: SENT });
+
+  it("is offered while they have something to choose, once a day", () => {
+    expect(vendorRemindState([sent], NOW)).toEqual({ label: "Remind them", canSend: true });
+    const reminded = { ...sent, remindedAt: "2026-11-06T04:30:00.000Z" };
+    expect(vendorRemindState([reminded], NOW)).toEqual({
+      label: "Reminded today",
+      canSend: false,
+    });
+    const yesterday = { ...sent, remindedAt: "2026-11-05T04:30:00.000Z" };
+    expect(vendorRemindState([yesterday], NOW)?.canSend).toBe(true);
+  });
+
+  it("waits a day after they were sent", () => {
+    const today = { ...sent, presentedAt: "2026-11-06T04:30:00.000Z" };
+    expect(vendorRemindState([today], NOW)).toEqual({
+      label: "Remind from tomorrow",
+      canSend: false,
+    });
+  });
+
+  it("is nothing once they have nothing left to choose", () => {
+    expect(vendorRemindState([NOT_SENT, CHOSEN, TURNED_DOWN], NOW)).toBeNull();
+    // Somebody else is chosen for the same work already.
+    expect(vendorRemindState([CHOSEN, sent], NOW)).toBeNull();
+  });
+});
+
 describe("their days", () => {
   it("names the most pressing thing on the chip, and all of them on the page", () => {
     expect(daysChip(WAITING)).toBe("Booked those days");
@@ -117,6 +147,12 @@ describe("the wedding's vendors together", () => {
       ["Catering", ["Copper Pot"]],
     ]);
     expect(vendorGroups([TURNED_DOWN])).toEqual([]);
+  });
+
+  it("says that the family wrote and waits for a reply", () => {
+    const wrote = optionSummary({ ...WAITING, isAwaitingReply: true }, NOW);
+    expect(wrote).toContain("they wrote");
+    expect(optionSummary(WAITING, NOW)).not.toContain("they wrote");
   });
 
   it("reads a row in one breath", () => {

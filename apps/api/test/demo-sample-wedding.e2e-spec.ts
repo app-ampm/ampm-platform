@@ -1,4 +1,9 @@
-import type { ClientFunctionDetail, ClientFunctionList, ClientWeddingDetail } from "@ampm/core";
+import type {
+  ClientFunctionDetail,
+  ClientFunctionList,
+  ClientVendorOptionList,
+  ClientWeddingDetail,
+} from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { restoreSampleWedding, SAMPLE_WEDDING } from "../src/modules/demo/sample-wedding.js";
@@ -68,6 +73,31 @@ describe("The demo's sample wedding (e2e)", () => {
     const evening = items[2];
     const { programme } = await read<ClientFunctionDetail>(`${SAMPLE}/functions/${evening?.id}`);
     expect(programme.map((line) => line.startTime)).toEqual(["19:30", "20:15", "21:15", "22:30"]);
+  });
+
+  it("was sent six vendors, for the family to look at and AMPM's list never to have (D-333)", async () => {
+    const { items } = await read<ClientVendorOptionList>(`${SAMPLE}/vendors`);
+    const standings = items.map(({ standing }) => standing).sort();
+    expect(standings).toEqual(["booked", "declined", "open", "open", "open", "open"]);
+    expect(items.every(({ canDecide }) => !canDecide)).toBe(true);
+    const booked = items.find(({ standing }) => standing === "booked");
+    expect(booked?.answer?.decidedBy.name).toBe("Riya");
+    expect(await read(`${SAMPLE}/vendor-proposals`)).toEqual({ items: [] });
+    const [first] = items;
+    const its = `${SAMPLE}/vendors/${first?.id}`;
+    expect(await read(`${its}/work`)).toEqual({ gallery: [], videos: [] });
+    expect(await read(`${its}/comments`)).toEqual({ items: [], nextCursor: null });
+    const writes = [
+      suite.call(DEMO, "post", `${its}/decision`, { decision: "selected" }),
+      suite.call(DEMO, "post", `${its}/comments`, { body: "Hello" }),
+      suite.call(DEMO, "post", `${SAMPLE}/vendors/none`, { optionIds: [first?.id], comment: "No" }),
+    ];
+    for (const { status } of await Promise.all(writes)) expect([403, 404]).toContain(status);
+
+    const search = `/vendors-admin/vendors?search=${encodeURIComponent(first?.vendor.name ?? "")}`;
+    expect((await suite.call("local:admin", "get", search)).body.data.items).toEqual([]);
+    const page = `/vendors-admin/vendors/${first?.vendor.id}`;
+    expect((await suite.call("local:admin", "get", page)).status).toBe(404);
   });
 
   it("leaves a real wedding as absent as one that does not exist", async () => {

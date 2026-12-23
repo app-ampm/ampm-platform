@@ -110,6 +110,9 @@ export function faultsOf(res: Awaited<ReturnType<Call>>): Record<string, string>
   return Object.fromEntries(details.map(({ path, message }) => [path, message]));
 }
 
+/** Why a request was refused, in the words its caller reads. */
+export const messageOf = (res: Awaited<ReturnType<Call>>): string => res.body.error.message;
+
 /** What the audit holds of one record, the oldest first. */
 export const auditsOf = ({ prisma }: WeddingsSuite, entityId: string) =>
   prisma.auditEvent.findMany({

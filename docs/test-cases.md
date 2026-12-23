@@ -717,13 +717,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** VC; CO.
 - **Steps.** Present two photographers; open CP-26 as CO.
 - **Expected.** Two cards, no warning or "incomplete" text in the client response; `presented_at` set on both.
-- **References.** Flow 4; TW-38, CP-26; SPEC §12; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts`; the family's screen joins with 4e.
+- **References.** Flow 4; TW-38, CP-26; SPEC §12; D-330. D-333. Automated in `apps/api/test/vendor-options.e2e-spec.ts`, and the family's screen in `apps/mobile/src/features/family-vendors/choose-vendor-screen.test.tsx`.
 
 #### AC-08.2 Twelve options present cleanly
 - **Type and priority.** API integration, P2, Phase 2, automated.
 - **Steps.** Present twelve caterers.
 - **Expected.** All twelve created; no limit applied; board paginates per W-11 if needed.
-- **References.** TW-38; SPEC §1.2 "aiming for 5 to 10"; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts`. A wedding's vendors come on one page.
+- **References.** TW-38; SPEC §1.2 "aiming for 5 to 10"; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts`. A wedding's vendors come on one page; the family's screens never say how many are usual (`family-vendors.test.tsx`).
 
 #### AC-08.3 Availability conflict warns but does not block
 - **Type and priority.** API integration, P2, Phase 2, automated.
@@ -736,13 +736,13 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CO; VC.
 - **Steps.** As CO mark one option interested, one shortlisted, one declined, one selected; as VC record a decision on behalf with evidence for a fifth.
 - **Expected.** `client_decision` and `client_decision_by` set per option; `selected` moves the assignment status; the on-behalf decision carries the badge and audit; CA without `can_approve` receives 403 on decisions.
-- **References.** SPEC §5 vendor decision; P-9; CP-26, TW-38; D-330. Automated in `apps/api/test/vendor-options-answers.e2e-spec.ts`. The VC writes down interest, a shortlist or a no; a yes takes the PM or the SA.
+- **References.** SPEC §5 vendor decision; P-9; CP-26, TW-38; D-330. Automated in `apps/api/test/vendor-options-answers.e2e-spec.ts`. The VC writes down interest, a shortlist or a no; a yes takes the PM or the SA. The family's own answers, and "none of these", are in `apps/api/test/vendor-family.e2e-spec.ts` and `apps/mobile/src/features/family-vendors/family-vendors.test.tsx` (D-333).
 
 #### AC-08.5 Vendor internals never reach the client
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
 - **Steps.** Populate contacts, rating, notes, bank reference and a raw quote; fetch every client vendor route.
 - **Expected.** None of those fields in any body; portfolio media limited to client-visible assets with rights.
-- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote, its cost and what a family reads of a price in `apps/api/test/vendor-proposals-access.e2e-spec.ts` (D-332).
+- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote, its cost and what a family reads of a price in `apps/api/test/vendor-proposals-access.e2e-spec.ts` (D-332); who reads the conversation about a vendor in `apps/api/test/vendor-conversations.e2e-spec.ts` (D-333).
 
 ### AC-09 Approval refers to exact design, menu or proposal version; revisions do not overwrite it
 
@@ -758,7 +758,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CO; VC.
 - **Steps.** Approve vendor proposal version 2 on CP-27.
 - **Expected.** Approval `approved` with `version_number` 2; proposal `accepted`; files and amounts immutable (409 on edit); linked budget line status `approved` with `approved_amount` equal to the client amount and `approval_id` set; audit events on each.
-- **References.** Flow 4; TW-39, TW-36, CP-27. D-332. Automated in `apps/api/test/vendor-proposals.e2e-spec.ts`; the family’s own page joins with 4e.
+- **References.** Flow 4; TW-39, TW-36, CP-27. D-332. Automated in `apps/api/test/vendor-proposals.e2e-spec.ts`; the family’s own page in `apps/mobile/src/features/family-vendors/family-vendor-screen.test.tsx` (D-333).
 
 #### AC-09.3 Multiple approvers
 - **Type and priority.** API integration, P1, Phase 2, automated.

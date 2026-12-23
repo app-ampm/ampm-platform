@@ -59,6 +59,9 @@ export type VendorWrite = Omit<
 
 export type VendorFilters = Omit<VendorListQuery, "cursor" | "limit">;
 
+/** AMPM's own: never one that was taken off, nor an invented one of the demo's sample wedding (D-333). */
+const OURS = { deletedAt: null, isDemo: false } as const;
+
 /** Booked or away on any day of the range. */
 const takenOver = (from: string, to: string): Prisma.VendorAvailabilityWhereInput => ({
   deletedAt: null,
@@ -80,7 +83,7 @@ function matching(filters: VendorFilters): Prisma.VendorWhereInput {
     });
   }
   if (leaveOut && from && to) and.push({ availability: { none: takenOver(from, to) } });
-  return { deletedAt: null, ...(status ? { status } : {}), AND: and };
+  return { ...OURS, ...(status ? { status } : {}), AND: and };
 }
 
 /** AMPM's vendors (`vendors`, `vendor_category_links`). They belong to no wedding, so no scope narrows them. */
@@ -133,7 +136,7 @@ export class VendorsRepository {
     id: string,
     client: Prisma.TransactionClient = this.prisma,
   ): Promise<VendorProfileRow | null> {
-    return client.vendor.findFirst({ where: { id, deletedAt: null }, select: PROFILE_SELECT });
+    return client.vendor.findFirst({ where: { id, ...OURS }, select: PROFILE_SELECT });
   }
 
   /** Each of these by name, with where AMPM stands with it and everything it does. */
@@ -144,7 +147,7 @@ export class VendorsRepository {
     (Pick<VendorSummaryRow, "id" | "name" | "status"> & { readonly categoryIds: string[] })[]
   > {
     const rows = await tx.vendor.findMany({
-      where: { id: { in: [...ids] }, deletedAt: null },
+      where: { id: { in: [...ids] }, ...OURS },
       orderBy: [{ name: "asc" }, { id: "asc" }],
       select: SUMMARY_SELECT,
     });
@@ -158,13 +161,13 @@ export class VendorsRepository {
 
   /** Whether there is such a vendor. */
   async exists(id: string): Promise<boolean> {
-    return (await this.prisma.vendor.count({ where: { id, deletedAt: null } })) > 0;
+    return (await this.prisma.vendor.count({ where: { id, ...OURS } })) > 0;
   }
 
   /** Holds a vendor still until the transaction ends, so two changes of one follow each other. */
   async lock(id: string, tx: Prisma.TransactionClient): Promise<boolean> {
     const rows = await tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM vendors WHERE id = ${id}::uuid AND deleted_at IS NULL FOR UPDATE`;
+      SELECT id FROM vendors WHERE id = ${id}::uuid AND deleted_at IS NULL AND NOT is_demo FOR UPDATE`;
     return rows.length > 0;
   }
 
@@ -176,7 +179,7 @@ export class VendorsRepository {
   ): Promise<boolean> {
     const rows = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM vendors
-      WHERE deleted_at IS NULL AND lower(name) = lower(${name})
+      WHERE deleted_at IS NULL AND NOT is_demo AND lower(name) = lower(${name})
         AND lower(coalesce(base_city, '')) = lower(${baseCity ?? ""})`;
     return rows.some(({ id }) => id !== except);
   }

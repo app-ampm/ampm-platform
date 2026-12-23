@@ -96,7 +96,7 @@ describe("Who reads vendor proposals (e2e)", () => {
       amount: inr(5_000_000),
       inclusions: ["An album"],
       standing: "waiting",
-      approvalId: shared.approvalId,
+      approval: { id: shared.approvalId, status: "submitted", canDecide: true, answers: [] },
     });
     expect(JSON.stringify(seen)).not.toMatch(PRIVATE);
     const asked = await prices.familyReads(kiara, shared.approvalId);

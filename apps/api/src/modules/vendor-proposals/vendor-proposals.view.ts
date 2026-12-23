@@ -1,5 +1,6 @@
 import {
   marginPercent,
+  type ClientApproval,
   type ClientVendorProposal,
   type ClientVendorProposalStanding,
   type VendorProposal,
@@ -88,10 +89,13 @@ const STANDING: Readonly<
   withdrawn: "withdrawn",
 };
 
-/** One version for the family; null for one they were never shown. */
-export function toClientProposal(row: ClientProposalRow): ClientVendorProposal | null {
-  const { status, sharedAt, approvalId, assignment } = row;
-  if (status === "draft" || sharedAt === null || approvalId === null) return null;
+/** One version for the family, with what they were asked about it; null for one they were never shown. */
+export function toClientProposal(
+  row: ClientProposalRow,
+  approval: ClientApproval | undefined,
+): ClientVendorProposal | null {
+  const { status, sharedAt, assignment } = row;
+  if (status === "draft" || sharedAt === null || !approval) return null;
   return {
     ...said(row),
     vendor: assignment.vendor,
@@ -99,7 +103,7 @@ export function toClientProposal(row: ClientProposalRow): ClientVendorProposal |
     function: functionOf(assignment),
     standing: STANDING[status],
     sharedAt: sharedAt.toISOString(),
-    approvalId,
+    approval,
   };
 }
 

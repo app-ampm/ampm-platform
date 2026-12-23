@@ -1,4 +1,5 @@
 import { say, type StaffNotice } from "./staff-notice";
+import { VENDOR_STAFF_NOTICES } from "./vendor-notices";
 
 /** What the team is told of a wedding and of the answers its family is asked for, by template key. */
 export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
@@ -56,10 +57,5 @@ export const WEDDING_STAFF_NOTICES: Readonly<Record<string, StaffNotice>> = {
     "budget",
     "beside",
   ),
-  "vendor.answered": say(
-    "A family answered about a vendor",
-    "Open the wedding’s vendors to see what they said.",
-    "vendors",
-    "beside",
-  ),
+  ...VENDOR_STAFF_NOTICES,
 };

@@ -13,6 +13,7 @@ import {
   type VendorOptionsCreateRequest,
   type VendorOptionsSendRequest,
   type VendorOptionUpdateRequest,
+  type VendorReminderResult,
   type WeddingVendors,
 } from "@ampm/core";
 import { z } from "zod";
@@ -30,6 +31,7 @@ import { WeddingsFeatureGuard } from "../../../policy/weddings-feature.guard.js"
 import { VENDOR_ASSIGNMENTS, VENDOR_CONTACTS, VENDOR_NOTES } from "../vendor-audience.js";
 import { VendorOptionsReads } from "./vendor-options-reads.service.js";
 import { VendorOptionsService } from "./vendor-options.service.js";
+import { VendorReminders } from "./vendor-reminders.service.js";
 
 const projectParam = z.object({ projectId: uuid });
 const optionParam = z.object({ projectId: uuid, optionId: uuid });
@@ -49,6 +51,7 @@ export class VendorOptionsController {
   constructor(
     private readonly options: VendorOptionsService,
     private readonly reads: VendorOptionsReads,
+    private readonly reminders: VendorReminders,
   ) {}
 
   @Get()
@@ -86,6 +89,19 @@ export class VendorOptionsController {
     @CurrentAccess() access: Access,
   ): Promise<VendorOptionList> {
     return this.options.send(principal, access, projectId, body);
+  }
+
+  /** Reminds the family of the vendors it has still to choose from. */
+  @Post("remind")
+  @HttpCode(200)
+  @RequirePermission(`${VENDOR_ASSIGNMENTS}.update`, HERE)
+  @SelfAudited()
+  remind(
+    @ZodParams(projectParam) { projectId }: ProjectParam,
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAccess() access: Access,
+  ): Promise<VendorReminderResult> {
+    return this.reminders.remind(principal, access, projectId);
   }
 
   @Patch(":optionId")

@@ -71,6 +71,10 @@ const optionFields = {
   status: vendorAssignmentStatus,
   /** When the family was first shown it; null while only the team sees it. */
   presentedAt: isoDateTime.nullable(),
+  /** When the family was last reminded of it; null when it has not been. */
+  remindedAt: isoDateTime.nullable(),
+  /** The family wrote last about it and AMPM has not written back; false for who may not read what they write. */
+  isAwaitingReply: z.boolean(),
   /** The family's last answer; null while they have said nothing. */
   answer: z
     .object({
@@ -172,6 +176,10 @@ export type VendorOptionsCreateInput = z.input<typeof vendorOptionsCreateRequest
 /** Show these to the family. All of them are sent, or none is. */
 export const vendorOptionsSendRequest = z.object({ optionIds: someOf("option") }).strict();
 export type VendorOptionsSendRequest = z.infer<typeof vendorOptionsSendRequest>;
+
+/** How many of the family were reminded of what they have still to choose. */
+export const vendorReminderResult = z.object({ reminded: z.number().int().positive() }).strict();
+export type VendorReminderResult = z.infer<typeof vendorReminderResult>;
 
 /** Change an option. Only the fields sent change. */
 export const vendorOptionUpdateRequest = z

@@ -1,7 +1,11 @@
 import type { ViewProps } from "react-native";
 
 import type { PageHref } from "../link/page-press";
-import type { SegmentedControlSize, SegmentedControlVariant } from "./segmented-control.styles";
+import type {
+  SegmentedControlShare,
+  SegmentedControlSize,
+  SegmentedControlVariant,
+} from "./segmented-control.styles";
 
 export interface SegmentedControlOption {
   /** Unique within the control; reported by `onChange`. */
@@ -32,6 +36,8 @@ export interface SegmentedControlProps extends Omit<ViewProps, "children"> {
   readonly scrollable?: boolean | undefined;
   /** Spans the width and shares it equally between the segments (W6, P7). */
   readonly fullWidth?: boolean | undefined;
+  /** With `fullWidth`: `equal` (default), or `by-label` where one name is much longer than the others. */
+  readonly share?: SegmentedControlShare | undefined;
   /** Names the group for screen readers ("Hotel sections"). */
   readonly accessibilityLabel: string;
   readonly className?: string;
@@ -40,9 +46,10 @@ export interface SegmentedControlProps extends Omit<ViewProps, "children"> {
 /** What the static and the scrolling track take from the control, its defaults filled in. */
 export interface SegmentedTrackProps extends Omit<
   SegmentedControlProps,
-  "size" | "variant" | "scrollable" | "fullWidth"
+  "size" | "variant" | "scrollable" | "fullWidth" | "share"
 > {
   readonly size: SegmentedControlSize;
   readonly variant: SegmentedControlVariant;
   readonly fullWidth: boolean;
+  readonly share?: SegmentedControlShare | undefined;
 }

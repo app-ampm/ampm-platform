@@ -53,6 +53,10 @@ export interface VendorOptionsSuite {
   approver(name: string, ...projectIds: readonly string[]): Promise<Login>;
   theirs(who: Login, projectId: string): Promise<ClientVendorOption[]>;
   answer(who: Login, projectId: string, optionId: string, body: object): ReturnType<Call>;
+  /** One request to a family's own vendors, `path` being what follows `/vendors`. */
+  own(who: Login, method: Method, projectId: string, path: string, body?: object): ReturnType<Call>;
+  /** The notices of one kind a person had in the app about a record. */
+  notices(recipientId: string, templateKey: string, entityId: string): Promise<number>;
   onBehalf(subject: string, projectId: string, optionId: string, body: object): ReturnType<Call>;
   /** Sends a file as what shows an answer. */
   attach(
@@ -129,6 +133,12 @@ export async function startVendorOptions(tag: string): Promise<VendorOptionsSuit
     },
     theirs: async ({ subject }, projectId) =>
       (await ok(call(subject, "get", `/projects/weddings/${projectId}/vendors`))).items,
+    own: ({ subject }, method, projectId, path, body) =>
+      call(subject, method, `/projects/weddings/${projectId}/vendors${path}`, body),
+    notices: (recipientId, templateKey, entityId) =>
+      prisma.notification.count({
+        where: { recipientId, templateKey, entityId, channel: "in_app" },
+      }),
     answer: ({ subject }, projectId, optionId, body) =>
       call(subject, "post", `/projects/weddings/${projectId}/vendors/${optionId}/decision`, body),
     onBehalf: (subject, projectId, optionId, body) =>

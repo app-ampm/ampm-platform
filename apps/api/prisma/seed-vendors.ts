@@ -86,6 +86,38 @@ const VENDORS: readonly SeedVendor[] = [
     contact: ["Studio desk", "46", "studio@secondshutter"],
     rating: [2, "Sent the pictures five weeks late."],
   },
+  {
+    name: "Lakeside Films",
+    status: "preferred",
+    does: ["videography"],
+    baseCity: "Udaipur",
+    serviceArea: "Rajasthan and Gujarat",
+    descriptionClient: "Two filmmakers and a drone. Their films feel like the day did.",
+    contact: ["Studio desk", "47", "studio@lakesidefilms"],
+    rating: [5, "Film in six weeks, every time."],
+    said: ["available", 3, "Their studio, by phone"],
+  },
+  {
+    name: "North Gate Pictures",
+    status: "active",
+    does: ["videography", "photography"],
+    baseCity: "Jaipur",
+    serviceArea: "Anywhere in India",
+    descriptionClient:
+      "Three filmmakers who stay out of the way, and a long film of every function.",
+    contact: ["Studio desk", "48", "studio@northgate"],
+    said: ["available", 5, "Their studio, by email"],
+  },
+  {
+    name: "Saffron Reel",
+    status: "active",
+    does: ["videography"],
+    baseCity: "Jodhpur",
+    serviceArea: "Rajasthan",
+    descriptionClient: "One filmmaker, short films with old songs.",
+    contact: ["Studio desk", "49", "studio@saffronreel"],
+    rating: [4, "Lovely work. One person only, so no two functions at once."],
+  },
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;

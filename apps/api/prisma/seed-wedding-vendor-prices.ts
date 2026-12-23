@@ -1,7 +1,7 @@
 /*
- * What three of the vendors of Rhea's wedding asked AMPM, and what its family was offered for them (module H, D-332):
- * a price they agreed to, one they are deciding on, and one they wanted changed, with the next version begun.
- * Synthetic throughout (data.md). Made once, so re-seeding never undoes what was done with them since.
+ * What the vendors of Rhea's wedding asked AMPM, and what its family was offered for them (module H, D-332): a price
+ * they agreed to, those they are deciding on, and one they wanted changed, with the next version begun. Synthetic
+ * throughout (data.md). Each is made once, so re-seeding never undoes what was done with it since.
  */
 import type { PrismaClient } from "../src/generated/prisma/client.js";
 import type { SeedWedding } from "./seed-wedding.js";
@@ -81,6 +81,34 @@ const PRICES: readonly SeedPrice[] = [
         title: "Décor for the sangeet",
         inclusions: ["The stage", "Hanging marigolds over the dance floor"],
         price: 340_000,
+      },
+    ],
+  },
+  {
+    vendor: "Lakeside Films",
+    category: "photography",
+    line: "The wedding film",
+    quotes: [[760_000, 5, null]],
+    versions: [
+      {
+        title: "The wedding on film",
+        inclusions: ["Every function", "A drone", "The film in 6 weeks"],
+        price: 950_000,
+        shared: 2,
+      },
+    ],
+  },
+  {
+    vendor: "North Gate Pictures",
+    category: "photography",
+    line: "The wedding film",
+    quotes: [[820_000, 5, null]],
+    versions: [
+      {
+        title: "The wedding on film",
+        inclusions: ["Every function", "A long film of each day", "The films in 10 weeks"],
+        price: 1_020_000,
+        shared: 2,
       },
     ],
   },
@@ -273,7 +301,6 @@ export async function seedWeddingVendorPrices(
   wedding: SeedWedding,
 ): Promise<void> {
   const { projectId } = wedding;
-  if ((await prisma.vendorQuote.count({ where: { projectId } })) > 0) return;
   for (const price of PRICES) {
     const offer = await prisma.vendorAssignment.findFirst({
       where: {
@@ -287,6 +314,8 @@ export async function seedWeddingVendorPrices(
       select: { id: true, functionId: true },
     });
     // It may have been taken off since the first seed.
-    if (offer) await seedVersions(prisma, wedding, offer, price);
+    if (!offer) continue;
+    const isThere = await prisma.vendorQuote.count({ where: { vendorAssignmentId: offer.id } });
+    if (isThere === 0) await seedVersions(prisma, wedding, offer, price);
   }
 }

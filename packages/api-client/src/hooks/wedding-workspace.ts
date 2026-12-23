@@ -41,3 +41,5 @@ export * from "./use-vendor-options"; // the vendors offered to a wedding (TW-38
 export * from "./use-vendor-answers"; // and what its family said, written down
 export * from "./use-vendor-quotes"; // what they ask AMPM for their work (TW-62, D-332)
 export * from "./use-vendor-proposals"; // and what AMPM offers the family for it (TW-39)
+export * from "./use-client-vendors"; // the family's own view of them, and its answers (CP-26, D-333)
+export * from "./use-vendor-conversation"; // and what it says with AMPM about each

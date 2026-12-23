@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { clientVendorOption, vendorDecisionRequest } from "./client-vendor-options";
+import {
+  clientVendorOption,
+  vendorDecisionRequest,
+  vendorNoneRequest,
+} from "./client-vendor-options";
 import {
   VENDOR_EVIDENCE_REFUSAL,
   VENDOR_OPTIONS_AT_ONCE,
@@ -24,6 +28,8 @@ const OFFER = {
   scopeText: null,
   status: "option",
   presentedAt: null,
+  remindedAt: null,
+  isAwaitingReply: false,
   answer: null,
   isPick: false,
   cancelReason: null,
@@ -125,5 +131,14 @@ describe("one model for each reader (security.md)", () => {
     });
     const named = { decision: "selected", decidedBy: PERSON };
     expect(vendorDecisionRequest.safeParse(named).success).toBe(false);
+  });
+
+  it("takes none of them only with what is missing, and each vendor once (D-333)", () => {
+    const none = (optionIds: string[], comment = "Somebody who films too") =>
+      vendorNoneRequest.safeParse({ optionIds, comment });
+    expect(none([OPTION, id(9)]).success).toBe(true);
+    expect(none([]).success).toBe(false);
+    expect(firstFault(none([OPTION, OPTION]).error)).toBe("Each vendor once");
+    expect(firstFault(none([OPTION], "  ").error)).toBe("Tell AMPM what is missing");
   });
 });

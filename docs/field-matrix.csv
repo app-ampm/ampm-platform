@@ -867,6 +867,7 @@ H,vendors,Vendor onboarding,internal_notes,text,,,"text, up to 10,000 characters
 H,vendors,Vendor onboarding,gstin,string,,,15-character GSTIN format,VC; SA,INTERNAL,Optional,—,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,bank_details_document_id,uuid,FK,,references documents; a PDF or a picture,FA,RESTRICTED-BANK,Optional,Each new paper is the next version of the document,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendors,Vendor onboarding,onboarded_at,datetime,,,timestamp (UTC),SYS,INTERNAL,Optional,Set the first time the vendor turns active or preferred,"A-22 (Q22), P-11 (Q22), P-3 contact tier"
+H,vendors,Vendor onboarding,is_demo,bool,,,true or false; fixed at creation,SYS,INTERNAL,Optional,The invented vendors of the demo's sample wedding; on no list of AMPM's (D-333),"A-22 (Q22), P-11 (Q22), P-3 contact tier"
 H,vendor_category_links,Vendor onboarding,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 H,vendor_category_links,Vendor onboarding,vendor_id,uuid,FK,,references vendors,VC; SA,CLIENT,At creation,—,
 H,vendor_category_links,Vendor onboarding,category_id,uuid,FK,,references vendor_categories,VC; SA,CLIENT,At creation,—,
@@ -895,7 +896,8 @@ H,vendor_assignments,Planning (presenting options),client_decision_evidence_docu
 H,vendor_assignments,Planning (presenting options),presented_at,datetime,,,timestamp (UTC); sees the option from here,SYS when the option is shared,CLIENT,System,Makes the option client-visible,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),presented_by,uuid,FK,,references users,SYS,INTERNAL,System,—,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),cancel_reason,text,,,"Up to 1,000 characters",VC; PM (a); SA,INTERNAL,When cancelled,—,"A-4 (Q4), SPEC §5 vendor decision"
-H,vendor_assignments,Planning (presenting options),is_pick,bool,,,One at most for the same work,VC; PM (a); SA,INTERNAL,Optional,Marking one takes the mark off the other,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),is_pick,bool,,,One at most for the same work,VC; PM (a); SA,CLIENT,Optional,Marking one takes the mark off the other,"A-4 (Q4), SPEC §5 vendor decision"
+H,vendor_assignments,Planning (presenting options),reminded_at,datetime,,,Only once presented,SYS,INTERNAL,System,Set on every option still to choose when the family is reminded; once a day at most (D-333),"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),contract_id,uuid,FK,,references contracts; nullable,SYS,INTERNAL,Optional,—,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),completion_confirmed_at,datetime,,,timestamp (UTC); vendor completion for closure,SYS,INTERNAL,System,Closure checklist vendor completion item,"A-4 (Q4), SPEC §5 vendor decision"
 H,vendor_assignments,Planning (presenting options),completion_confirmed_by,uuid,FK,,references users,SYS (acting user),CLIENT once presented_at is set,System,—,"A-4 (Q4), SPEC §5 vendor decision"
@@ -978,7 +980,7 @@ I,design_versions,Planning,status,string,,"draft, shared, revision_requested, ap
 I,design_versions,Planning,shared_at,datetime,,,timestamp (UTC),SYS (when the action happens),CLIENT when shared,System,—,SPEC §12 version lock
 I,design_versions,Planning,approval_id,uuid,FK,,references approvals,SYS,CLIENT when shared,Optional,—,SPEC §12 version lock
 I,comments,Any,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT unless is_internal,System,—,
-I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
+I,comments,Any,entity_type,string,,"design_version, vendor_proposal, menu_version, client_request, task, incident, hotel_enquiry, hotel_proposal, vendor_assignment",one of the listed options,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,entity_id,uuid,,,must exist and be reachable by the author,Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,author_user_id,uuid,FK,,references users,SYS (acting user),CLIENT unless is_internal,At creation,—,
 I,comments,Any,body,text,,,"text, up to 10,000 characters",Author; SA may delete,CLIENT unless is_internal,At creation,—,

@@ -1,6 +1,6 @@
 import { failure, ok } from "../../test/api";
 import { setToday } from "../../test/clock";
-import { fireEvent, screen, within } from "../../test/render";
+import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { WeddingScreen } from "../weddings/wedding-screen";
 import {
   renderWithApi,
@@ -177,7 +177,7 @@ describe("the Requests tab (TW-42, D-321)", () => {
     expect(screen.queryByTestId("requests-write-down")).toBeNull();
     expect(screen.queryByTestId("requests-view-yours")).toBeNull();
     // In the list and beside it.
-    expect(await screen.findAllByText("Nobody yet")).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByText("Nobody yet")).toHaveLength(2));
   });
 
   it("says when they can't be reached", async () => {

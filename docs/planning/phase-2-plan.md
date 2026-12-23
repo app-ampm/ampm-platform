@@ -124,7 +124,7 @@ Tables: `vendor_categories`, `vendors`, `vendor_category_links`, `vendor_availab
 | **4b Vendor screens**, built 23 December | TW-60 list with bulk status, TW-61 profile with portfolio, and "see what the client sees". | AC-23.3 |
 | **4c Options**, built 23 December | TW-38: present vendors per function. A booked vendor warns the team but does not block. No minimum or maximum number of options. Fix 10. | AC-08.1 to 08.4 |
 | **4d Quotes and proposals**, built 23 December | TW-62 raw quotes, TW-39 versioned proposals. The family's approval locks the version and fills the budget line. | AC-07.1, 09.2 |
-| **4e Client: vendors** | CP-26 options with prices, CP-27 proposal. Never a quote, a margin or a phone number. | AC-08.1, 08.2, 08.5 |
+| **4e Client: vendors**, built 23 December | CP-26 options with prices, CP-27 proposal. Never a quote, a margin or a phone number. | AC-08.1, 08.2, 08.5 |
 | **4f Contracts and delivery** | TW-63: contract, deliverables, completion, payments to vendors. Sharing a vendor's contact is a choice AMPM makes per case. | Matrix §7, vendors |
 
 ### Module 5 · Designs, invitations and files
@@ -245,8 +245,8 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 4c | The matrix has the family say "interested" or "shortlisted" before a yes, and no way back from the shortlist | Built: a yes at once, and a no after shortlisting (fix 10). |
 | 4c | Who writes a family's yes down for them | The Project Manager or a Super Admin. The Vendor Coordinator writes down interest, a shortlist or a no. AMPM to confirm. |
 | 4c | A vendor another of our weddings has on the same days | The team is warned, without the other wedding's name, and may offer it all the same. |
-| 4c | The board shows quotes, a margin, "Our pick" and "Remind them" beside the options | The first three are built with 4d. A price that waits is reminded about from Approvals; reminding them of an option itself joins with 4e. |
-| 4c | Vendors can be sent before the family has a page for them | The family's page is 4e. Until then the team sends, and writes the answers down; weddings stay switched off in production. |
+| 4c | The board shows quotes, a margin, "Our pick" and "Remind them" beside the options | The first three are built with 4d. A price that waits is reminded about from Approvals; reminding them of an option itself came with 4e. |
+| 4c | Vendors can be sent before the family has a page for them | Built with 4e. The team can still write an answer down for them. |
 | 4a | The categories, and the vendors AMPM works with | Ten categories from the data design. The vendors in the sample data are made up: AMPM's own list is needed before weddings go live. |
 | 4d | A proposal approved with no budget line | Built the other way round: sharing a price says where it goes in the budget. A new line is planned at once, seen by the team alone, and the family's yes approves it. So the budget shows what is being decided. |
 | 4d | Several vendors for the same work | Their prices can wait on one line, and the family chooses. A yes to one ends the question about the others. |
@@ -254,8 +254,15 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 4d | A vendor taken off after the family agreed to its price | The amount stays in the budget, and the line can be asked about again. |
 | 4d | Who sets what a vendor's work costs AMPM | The Vendor Coordinator and the Super Admin. A Project Manager reads it, and may change the words and the price of a draft and share it. AMPM to confirm. |
 | 4d | The quotes of the data design have a status of their own | Left out. The latest is the one that counts; one past its last day says so. |
-| 4d | A thread beside a proposal, and "Ask for a quote" | The thread joins with 4e. Quotes are asked for by phone and written down; nothing is sent to a vendor from the platform. |
-| 4d | The family's page of a vendor's price | Joins with 4e. Until then they see the question under Approvals, and the team writes their answer down; weddings stay switched off in production. |
+| 4d | A thread beside a proposal, and "Ask for a quote" | The thread came with 4e. Quotes are asked for by phone and written down; nothing is sent to a vendor from the platform. |
+| 4d | The family's page of a vendor's price | Built with 4e: the question under Approvals opens it. |
+| 4e | The matrix lets a family say it is "interested" | Left off their pages. It decides nothing, and the board has only "Not for us", "Shortlist" and "Choose". The team can still write it down. |
+| 4e | The boards say "Priya's pick", count each vendor's photos, and say that all are free and that tax is in the price | It says "Our pick". The rest is left out: whether a vendor is free is the team's own, and AMPM has not said what a price holds of tax. |
+| 4e | What "None of these feels right" does | It says no to every vendor on the page, with what is missing, and AMPM looks again. |
+| 4e | A conversation for each version of a price, or for each vendor | One for each vendor, so it goes on when the price changes. The Vendor Coordinator and the Project Manager on the wedding answer, and the Super Admin. AMPM to confirm. |
+| 4e | How often a family is reminded of its vendors | Once a day at most, never the day they were sent, and only when somebody presses the button. |
+| 4e | A price past its last day | It can't be agreed any more. The family asks for a new one, or says no. |
+| 4e | Vendors in the demo's sample wedding | Invented ones, without prices. The prospect looks, and can answer nothing. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
 ## 7. What is needed from you and AMPM
