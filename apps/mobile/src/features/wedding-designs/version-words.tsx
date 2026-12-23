@@ -1,7 +1,9 @@
 import type { DesignDetail, DesignVersion } from "@ampm/core";
 import { Row, SegmentedControl, Stack, StatusChip, Text } from "@ampm/ui";
 
-import { designChip, fixedNote, versionChip, versionStanding, whatItIs } from "./designs.format";
+import { whatItIs } from "@/features/designs/design-look";
+
+import { designChip, fixedNote, versionChip, versionStanding } from "./designs.format";
 
 export interface VersionTabsProps {
   readonly design: DesignDetail;

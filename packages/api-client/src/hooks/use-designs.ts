@@ -26,7 +26,7 @@ import {
 
 /*
  * A wedding's designs as the team works on them (TW-40, D-336): what each is of, whose it is, and where its versions
- * have it. Every change answers with the whole design. The family's own view of them comes with its pages.
+ * have it. Every change answers with the whole design. The family's own view of them is in `use-client-designs.ts`.
  */
 
 export type { DesignOf } from "./design-keys";

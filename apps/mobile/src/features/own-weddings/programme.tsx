@@ -1,4 +1,4 @@
-import { useClientFunctions } from "@ampm/api-client";
+import { useClientDesigns, useClientFunctions } from "@ampm/api-client";
 import { EmptyState, Skeleton, Stack } from "@ampm/ui";
 
 import { useWindowClass } from "@/navigation/use-window-class";
@@ -22,6 +22,13 @@ function ProgrammeLoading() {
   );
 }
 
+/** What waits for their answer on each function: the first design of it, by its name. */
+function useToDecide(projectId: string): (functionId: string) => string | undefined {
+  const designs = useClientDesigns(projectId).data?.items ?? [];
+  const waiting = designs.filter(({ standing }) => standing === "waiting");
+  return (functionId) => waiting.find((design) => design.function?.id === functionId)?.title;
+}
+
 /**
  * The family's programme (CP-22, App-Programme and Portal-Wedding, D-316): each function in its own colour,
  * day by day, opening its page. One AMPM has called off keeps its place, struck through with the date.
@@ -31,6 +38,7 @@ function ProgrammeLoading() {
 export function Programme({ projectId }: { readonly projectId: string }) {
   const { isWide } = useWindowClass();
   const functions = useClientFunctions(projectId);
+  const toDecideOn = useToDecide(projectId);
   if (functions.isPending) return <ProgrammeLoading />;
   if (functions.isError)
     return <OwnWeddingError error={functions.error} onRetry={() => void functions.refetch()} />;
@@ -46,7 +54,12 @@ export function Programme({ projectId }: { readonly projectId: string }) {
       ) : (
         <Stack gap={3} className="md:gap-3.5" testID="programme">
           {items.map((fn) => (
-            <ProgrammeCard key={fn.id} projectId={projectId} fn={fn} />
+            <ProgrammeCard
+              key={fn.id}
+              projectId={projectId}
+              fn={fn}
+              toDecide={fn.status === "cancelled" ? undefined : toDecideOn(fn.id)}
+            />
           ))}
         </Stack>
       )}

@@ -751,7 +751,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CD (a); CO.
 - **Steps.** Share design version 1; create version 2; attempt to edit version 1's files and summary.
 - **Expected.** Approval for version 1 becomes `superseded`; a new approval exists for version 2; edits to version 1 return 409; CP-29 shows version 1 read-only with a link to version 2.
-- **References.** Flow 5; TW-40, CP-29; SPEC §12; D-336. The team's side is automated in `apps/api/test/designs.e2e-spec.ts` and `design-pictures.e2e-spec.ts`: a version the family has seen refuses any change to its words and its pictures. A version they had already agreed to stands, with its approval, until they agree to the newer one. CP-29 comes with 5b.
+- **References.** Flow 5; TW-40, CP-29; SPEC §12; D-336. The team's side is automated in `apps/api/test/designs.e2e-spec.ts` and `design-pictures.e2e-spec.ts`: a version the family has seen refuses any change to its words and its pictures. A version they had already agreed to stands, with its approval, until they agree to the newer one. What the family reads of it, version by version, is in `apps/api/test/family-designs.e2e-spec.ts` and `apps/mobile/src/features/family-designs/family-design-screen.test.tsx` (D-337).
 
 #### AC-09.2 Approval locks the version and the budget line
 - **Type and priority.** End to end, P1, Phase 2, automated.
@@ -779,7 +779,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CO; CD (a).
 - **Steps.** CO adds a pinned comment; CD adds an internal comment and a client-visible reply; CO reloads.
 - **Expected.** Pin coordinates stored in 0 to 1; the internal comment is absent from the client body and its text appears nowhere; the reply appears.
-- **References.** CP-29, TW-40; A-20.
+- **References.** CP-29, TW-40; A-20; D-337. Automated in `apps/api/test/design-conversations.e2e-spec.ts`; the pins and their numbers on both sides in `apps/mobile/src/features/family-designs/family-design-screen.test.tsx` and `apps/mobile/src/features/wedding-designs/family-talk.test.tsx`.
 
 #### AC-09.6 Menu approval freezes the guaranteed headcount
 - **Type and priority.** End to end, P2, Phase 3, automated.

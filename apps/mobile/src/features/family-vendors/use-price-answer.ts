@@ -1,7 +1,7 @@
 import { useDecideApproval } from "@ampm/api-client";
 import type { ApprovalDecision, ClientVendorProposal } from "@ampm/core";
 
-import { useSayAnswer } from "./use-say-answer";
+import { useSayAnswer } from "@/features/approvals/use-say-answer";
 
 const THANKS = {
   revision_requested: "We have it. We’ll come back to you with a new price.",

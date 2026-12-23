@@ -1,12 +1,16 @@
 import type {
+  ClientDesignDetail,
+  ClientDesignList,
   ClientFunctionDetail,
   ClientFunctionList,
   ClientVendorOptionList,
   ClientWeddingDetail,
+  DesignCommentPage,
 } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { restoreSampleWedding, SAMPLE_WEDDING } from "../src/modules/demo/sample-wedding.js";
+import { SAMPLE_DECIDER } from "../src/modules/projects/sample-team.js";
 import { startWeddings, WEDDINGS, type WeddingsSuite } from "./weddings-suite.js";
 
 const TAG = "E2E-Sample";
@@ -81,7 +85,8 @@ describe("The demo's sample wedding (e2e)", () => {
     expect(standings).toEqual(["booked", "declined", "open", "open", "open", "open"]);
     expect(items.every(({ canDecide }) => !canDecide)).toBe(true);
     const booked = items.find(({ standing }) => standing === "booked");
-    expect(booked?.answer?.decidedBy.name).toBe("Riya");
+    // Somebody else than the reader, who would be told that the answer is theirs.
+    expect(booked?.answer?.decidedBy).toEqual(SAMPLE_DECIDER);
     expect(await read(`${SAMPLE}/vendor-proposals`)).toEqual({ items: [] });
     const [first] = items;
     const its = `${SAMPLE}/vendors/${first?.id}`;
@@ -98,6 +103,37 @@ describe("The demo's sample wedding (e2e)", () => {
     expect((await suite.call("local:admin", "get", search)).body.data.items).toEqual([]);
     const page = `/vendors-admin/vendors/${first?.vendor.id}`;
     expect((await suite.call("local:admin", "get", page)).status).toBe(404);
+  });
+
+  it("was shown three designs, with an invented family's words on them (D-337)", async () => {
+    const { items } = await read<ClientDesignList>(`${SAMPLE}/designs`);
+    expect(items.map(({ title, standing }) => [title, standing])).toEqual([
+      ["The sangeet stage", "waiting"],
+      ["The invitation card", "in_progress"],
+      ["Colours for the three days", "approved"],
+    ]);
+    expect(items.every(({ current }) => current.cover !== null)).toBe(true);
+    const its = `${SAMPLE}/designs/${items[0]?.id}`;
+    const stage = await read<ClientDesignDetail>(its);
+    expect(stage.approval).toBeNull();
+    expect(stage.versions).toMatchObject([
+      { versionNumber: 2, shared: { by: { name: "Ishaan Sethi" } }, canComment: false },
+      { versionNumber: 1, answer: { by: SAMPLE_DECIDER }, canComment: false },
+    ]);
+    expect(stage.versions.map(({ pictures }) => pictures.length)).toEqual([2, 1]);
+    const comments = `${its}/versions/${stage.versions[0]?.id}/comments`;
+    const said = await read<DesignCommentPage>(comments);
+    expect(said.items.map(({ author, pin }) => [author.name, pin?.pictureId])).toEqual(
+      said.items.map(() => ["Riya", stage.versions[0]?.pictures[0]?.id]),
+    );
+    expect(said.items).toHaveLength(2);
+    expect((await suite.call(DEMO, "post", comments, { body: "Hello" })).status).toBe(404);
+
+    // Nobody at AMPM meets them, among the approvals or anywhere else.
+    const path = `/approvals-admin/approvals?state=waiting&projectId=${SAMPLE_WEDDING.id}`;
+    expect((await suite.call("local:admin", "get", path)).body.data.items).toEqual([]);
+    const staffs = `${WEDDINGS}/${SAMPLE_WEDDING.id}/designs`;
+    expect((await suite.call("local:admin", "get", staffs)).status).toBe(404);
   });
 
   it("leaves a real wedding as absent as one that does not exist", async () => {

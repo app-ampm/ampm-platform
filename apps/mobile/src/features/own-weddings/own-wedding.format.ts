@@ -68,6 +68,18 @@ export const familyVendorHref = (projectId: string, optionId: string): Href => (
   params: { optionId, wedding: projectId },
 });
 
+/** What AMPM designs for them (CP-28). */
+export const familyDesignsHref = (projectId: string): Href => ({
+  pathname: "/portal/wedding/designs",
+  params: { wedding: projectId },
+});
+
+/** One design: its versions, what is said on them, and their answer (CP-29). */
+export const familyDesignHref = (projectId: string, designId: string): Href => ({
+  pathname: "/portal/wedding/designs/[designId]",
+  params: { designId, wedding: projectId },
+});
+
 /** One payment for it (CP-25). */
 export const paymentHref = (milestoneId: string): Href => ({
   pathname: "/portal/wedding/payments/[milestoneId]",

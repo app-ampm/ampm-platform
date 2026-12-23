@@ -1701,7 +1701,7 @@ Created at stage: **Any** · Default editor: Author; SA may delete · Default vi
 | `body` | text, up to 10,000 characters |  | Author; SA may delete | CLIENT unless is_internal | At creation | — |
 | `is_internal` | true or false; true is never client-visible |  | Author at creation; cannot be changed later | CLIENT unless is_internal | Optional | Internal comments never reach client serialisers |
 | `parent_comment_id` (FK) | references comments on the same entity |  | Author; SA may delete | CLIENT unless is_internal | Optional | — |
-| `annotation_json` | x and y between 0 and 1 of the image |  | Author; SA may delete | CLIENT unless is_internal | Optional | — |
+| `annotation_json` | pictureId, a picture of the version the comment is on; x and y between 0 and 1 of it; never on an answer to a comment (D-337) |  | Author at creation; cannot be changed later | CLIENT unless is_internal | Optional | — |
 
 ### `client_requests`
 

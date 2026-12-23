@@ -6,16 +6,18 @@ import { useWindowClass } from "@/navigation/use-window-class";
 
 import {
   aboutWeddingHref,
+  familyDesignsHref,
   familyVendorsHref,
   ownWeddingHref,
   weddingBudgetHref,
 } from "./own-wedding.format";
 
 /** The parts of the family's wedding, each a page of its own. Guests join theirs later. */
-export type OwnWeddingSection = "programme" | "vendors" | "budget" | "about";
+export type OwnWeddingSection = "programme" | "designs" | "vendors" | "budget" | "about";
 
 const TABS = [
   { value: "programme", label: "Programme" },
+  { value: "designs", label: "Designs" },
   { value: "vendors", label: "Vendors" },
   { value: "budget", label: "Budget" },
   { value: "about", label: "Details" },
@@ -23,6 +25,7 @@ const TABS = [
 
 const HREF: Readonly<Record<OwnWeddingSection, (projectId: string) => Href>> = {
   programme: ownWeddingHref,
+  designs: familyDesignsHref,
   vendors: familyVendorsHref,
   budget: weddingBudgetHref,
   about: aboutWeddingHref,
@@ -57,8 +60,8 @@ export function OwnWeddingTabs({ projectId, section }: OwnWeddingTabsProps) {
   return (
     <SegmentedControl
       variant={isWide ? "tabs" : "pill"}
-      fullWidth={!isWide}
-      share="by-label"
+      // Five of them are wider than a phone.
+      scrollable={!isWide}
       accessibilityLabel="Parts of your wedding"
       options={tabs}
       value={section}

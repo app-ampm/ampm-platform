@@ -88,6 +88,14 @@ describe("noticeCopy", () => {
     },
   );
 
+  it("opens the design AMPM wrote about, and says no more of it (D-337)", () => {
+    const templateKey = "design.message";
+    const about = notice({ templateKey, entityType: "design_item", entityId: ENQUIRY_ID });
+    const { title, href } = noticeCopy(about);
+    expect(title).toBe("AMPM wrote to you about a design");
+    expect(href).toBe(`/portal/wedding/designs/${ENQUIRY_ID}`);
+  });
+
   it.each(["requested", "reminder", "recorded", "settled"])(
     "opens what an approval.%s is about where it is read, as the email beside it does (D-322)",
     (what) => {

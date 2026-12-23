@@ -2,6 +2,7 @@ import type { ClientApproval } from "@ampm/core";
 
 import { FLOWERS_ASK, LINE_ID } from "../own-weddings/family-budget.fixtures";
 import { answered, APPROVAL, KABIR, LATER, SECOND_YES, YOU } from "./approvals.fixtures";
+import { STAGE } from "../family-designs/family-designs.fixtures";
 import { LUMEN, LUMEN_PRICE } from "../family-vendors/family-vendors.fixtures";
 import {
   alsoSeenBy,
@@ -171,6 +172,14 @@ describe("the tab and the home's card", () => {
     expect(approvalHref(LUMEN_PRICE.approval)).toEqual({
       pathname: "/portal/wedding/vendors/[optionId]",
       params: { optionId: LUMEN.id, wedding: LUMEN_PRICE.approval.wedding.id },
+    });
+  });
+
+  it("opens a version of a design on that design's own page (D-337)", () => {
+    if (!STAGE.approval) throw new Error("The stage waits for an answer");
+    expect(approvalHref(STAGE.approval)).toEqual({
+      pathname: "/portal/wedding/designs/[designId]",
+      params: { designId: STAGE.id, wedding: STAGE.approval.wedding.id },
     });
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  DesignComment,
   DesignDetail,
   DesignListItem,
   DesignPicture,
@@ -91,6 +92,7 @@ export const designFixture = (overrides: Partial<DesignDetail> = {}): DesignDeta
   owner: CHITRA,
   brief: "Room for forty to dance.",
   isShownToFamily: true,
+  unansweredCount: 0,
   updatedAt: NOTED_AT,
   versions: [WAITING_VERSION, CHANGES_ASKED],
   ...overrides,
@@ -148,6 +150,28 @@ export const NOTE = {
   createdAt: NOTED_AT,
 };
 
+const saidBy = (suffix: string, over: Partial<DesignComment>): DesignComment => ({
+  id: id(suffix),
+  body: "Can the lanterns hang lower?",
+  author: { name: RHEA.name, side: "client" },
+  createdAt: "2026-11-07T06:30:00.000Z",
+  pin: null,
+  replyTo: null,
+  ...over,
+});
+/** On the picture, and answered; then something about all of it, which waits. */
+export const LANTERNS = saidBy("0601", { pin: { pictureId: id("0301"), x: 0.2, y: 0.3 } });
+export const LOWERED = saidBy("0602", {
+  body: "They can, by a metre.",
+  author: { name: CHITRA.name, side: "ampm" },
+  replyTo: LANTERNS.id,
+});
+export const WARMER = saidBy("0603", {
+  body: "Could it be warmer?",
+  author: { name: "Aarav Mehta", side: "client" },
+});
+export const SAID = [LANTERNS, LOWERED, WARMER] as const;
+
 /** What each write on a version answers with: the design as it stood, and a picture or a note where one is made. */
 function versionRoutes(design: DesignDetail, version: DesignVersion): [string, Route][] {
   const own = `${DESIGNS}/${design.id}/versions/${version.id}`;
@@ -168,6 +192,10 @@ function versionRoutes(design: DesignDetail, version: DesignVersion): [string, R
     [
       `${own}/notes`,
       (init) => ok(init?.method === "POST" ? NOTE : { items: [NOTE], nextCursor: null }),
+    ],
+    [
+      `${own}/comments`,
+      (init) => ok(init?.method === "POST" ? LOWERED : { items: [], nextCursor: null }),
     ],
     [`${own}/pictures`, () => ok(added)],
     ...[...version.pictures, added].flatMap(ofPicture),

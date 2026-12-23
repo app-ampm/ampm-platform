@@ -37,6 +37,7 @@ import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 import { useWindowClass } from "@/navigation/use-window-class";
 
+import { FunctionDesigns } from "../family-designs/function-designs";
 import { FamilyFunctionDetails } from "./family-function-details";
 import { FamilyProgramme } from "./family-programme";
 import { familySentence, programmeTitle } from "./family-function.format";
@@ -163,9 +164,12 @@ function DeskFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
           <Panel title={programmeTitle(fn)}>
             <FamilyProgramme programme={fn.programme} />
           </Panel>
-          <Panel title="Good to know">
-            <FamilyFunctionDetails fn={fn} hasGuests />
-          </Panel>
+          <Stack gap={4.5}>
+            <Panel title="Good to know">
+              <FamilyFunctionDetails fn={fn} hasGuests />
+            </Panel>
+            <FunctionDesigns projectId={projectId} functionId={fn.id} />
+          </Stack>
         </Columns>
       )}
     </Screen>
@@ -237,6 +241,7 @@ function PhoneFunction({ projectId, fn, onBack, tabBar }: FunctionPageProps) {
         <Standing fn={fn} />
       </Stack>
       {fn.cancelledAt ? <Cancelled cancelledAt={fn.cancelledAt} /> : <PhoneDetails fn={fn} />}
+      {isOff(fn) ? null : <FunctionDesigns projectId={projectId} functionId={fn.id} />}
       <AskForAChange projectId={projectId} fn={fn} className="self-stretch" />
     </PicturePage>
   );
@@ -251,7 +256,7 @@ export interface FamilyFunctionScreenProps {
 /**
  * One function of the family's wedding (CP-23, App-Function and Portal-Function, D-316): when and where, how it
  * goes hour by hour, what to wear, and the way to ask for a change. The team's notes and the lines not shared
- * yet are never sent. Its décor, menu and vendors join with their own parts of Phase 2.
+ * yet are never sent. What is designed for it stands on it too (D-337); its menu and vendors join later.
  *
  *   <FamilyFunctionScreen projectId={projectId} functionId={functionId} tabBar={<AppTabBar />} />
  */

@@ -5,24 +5,14 @@ import {
   type DesignListItem,
   type DesignVersion,
 } from "@ampm/core";
-import type { SceneName, SelectOption, StatusChipProps } from "@ampm/ui";
+import type { SelectOption, StatusChipProps } from "@ampm/ui";
 
-import { functionLook } from "@/features/wedding-functions/function-look";
+import { categoryName } from "@/features/designs/design-look";
 
 /* What the team reads about a wedding's designs (TW-40, D-336). No fetching. */
 
 type Chip = Pick<StatusChipProps, "label" | "tone" | "icon">;
 
-const CATEGORY: Readonly<Record<DesignCategory, string>> = {
-  render: "Décor drawing",
-  moodboard: "Mood board",
-  concept: "Idea",
-  invitation: "Invitation",
-  save_the_date: "Save the date",
-  stationery: "Stationery",
-  signage: "Signs",
-  other: "Something else",
-};
 const CATEGORIES: readonly DesignCategory[] = [
   "render",
   "moodboard",
@@ -36,35 +26,8 @@ const CATEGORIES: readonly DesignCategory[] = [
 
 /** What a design can be of, in the order they are asked for most. */
 export const CATEGORY_OPTIONS: readonly SelectOption<DesignCategory>[] = CATEGORIES.map(
-  (value) => ({ value, label: CATEGORY[value] }),
+  (value) => ({ value, label: categoryName(value) }),
 );
-
-/** What a design is of, in a word or two. */
-export const categoryName = (category: DesignCategory): string => CATEGORY[category];
-
-/** What a design is of, and for: "Décor drawing, for the Sangeet". */
-export const whatItIs = ({
-  category,
-  function: fn,
-}: Pick<DesignListItem, "category" | "function">): string =>
-  `${CATEGORY[category]}, for ${fn ? fn.name : "the whole wedding"}`;
-
-/** The printed ones are drawn as cards and envelopes, whatever they are for. */
-const ON_PAPER: readonly DesignCategory[] = ["invitation", "save_the_date", "stationery"];
-
-/**
- * The drawing that stands for a design until it has a picture: its function's, or what it is printed as.
- *
- * @example
- * designScene({ category: "render", function: sangeet }); // "sangeet"
- */
-export function designScene({
-  category,
-  function: fn,
-}: Pick<DesignListItem, "category" | "function">): SceneName {
-  if (ON_PAPER.includes(category)) return "invite";
-  return fn ? functionLook({ key: fn.typeKey }).scene : "wedding";
-}
 
 /** Only the team can look at it. */
 const TEAM_ONLY: Chip = { label: "Only the team sees it", tone: "info", icon: "eye-off" };
@@ -175,11 +138,21 @@ export function designLine(design: DesignListItem, now: Date): string {
 export const versionName = ({ current }: Pick<DesignListItem, "current">): string =>
   current ? `Version ${current.versionNumber}` : "Not started";
 
+/** What the family wrote that nobody has answered: "2 comments to answer"; null while there is none. */
+export function unansweredWords({
+  unansweredCount,
+}: Pick<DesignListItem, "unansweredCount">): string | null {
+  if (unansweredCount === 0) return null;
+  return unansweredCount === 1 ? "One comment to answer" : `${unansweredCount} comments to answer`;
+}
+
 /** A card as a screen reader says it, once. */
-export const designSpoken = (design: DesignListItem, now: Date): string =>
-  [design.title, versionName(design), designChip(design, now).label, designLine(design, now)].join(
-    ", ",
-  );
+export function designSpoken(design: DesignListItem, now: Date): string {
+  const standing = [designChip(design, now).label, unansweredWords(design)];
+  return [design.title, versionName(design), ...standing, designLine(design, now)]
+    .filter(Boolean)
+    .join(", ");
+}
 
 /** How many, and how many wait for the family: "5 designs, 2 with the family". */
 export function designsStanding(designs: readonly Pick<DesignListItem, "status">[]): string {

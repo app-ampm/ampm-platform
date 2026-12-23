@@ -4,10 +4,11 @@ import { Button, Callout, InternalPanel, Row, Text } from "@ampm/ui";
 
 import { FactRows } from "@/components/fact-rows";
 import { Panel } from "@/components/panel";
+import { categoryName } from "@/features/designs/design-look";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import type { DesignButtonsProps } from "./design-buttons";
-import { categoryName, wasShown } from "./designs.format";
+import { wasShown } from "./designs.format";
 
 type FactsProps = Pick<DesignButtonsProps, "design" | "rights" | "onAsk">;
 

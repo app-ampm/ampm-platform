@@ -3,14 +3,14 @@ import { useToast } from "@ampm/ui";
 
 import { useRefusalWords } from "@/features/own-weddings/use-refusal-words";
 
-/** Why an answer did not count: the other of them was first, or AMPM took the vendor back; or it was lost. */
+/** Why an answer did not count: the other of them was first, or AMPM took it back; or it was lost. */
 const whyNot = (error: unknown): string =>
   isAppError(error) && error.code === "conflict"
     ? error.message
     : "Your answer didn’t reach us. Try again.";
 
 /**
- * Says what came of an answer about a vendor once AMPM has it, or why it did not count.
+ * Says what came of an answer about a vendor or a design once AMPM has it, or why it did not count.
  *
  *   const say = useSayAnswer();
  *   say(answer.mutateAsync(body), "You said no to them.", close);

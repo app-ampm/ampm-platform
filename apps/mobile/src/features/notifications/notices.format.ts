@@ -10,6 +10,7 @@ import {
 } from "@ampm/core";
 import type { IconName } from "@ampm/ui";
 
+import { DESIGN_NOTICES } from "./design-notices.format";
 import { PAYMENT_NOTICES } from "./payment-notices.format";
 import { VENDOR_NOTICES } from "./vendor-notices.format";
 import { staffNoticeCopy } from "./staff-notices.format";
@@ -43,6 +44,7 @@ const weddingHref = (id: string | null): Href =>
  * to one), hotel discovery once a plan is active, or the plan page, where it is renewed.
  */
 const CLIENT_NOTICES: Readonly<Record<string, NoticeTemplate>> = {
+  ...DESIGN_NOTICES,
   ...PAYMENT_NOTICES,
   ...VENDOR_NOTICES,
   "enquiry.status_changed": (entityId) => ({
@@ -270,6 +272,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   request: "inbox",
   budget: "wallet",
   vendor: "truck",
+  design: "image",
   task: "list-checks",
 };
 

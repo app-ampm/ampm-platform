@@ -6,6 +6,7 @@ import { Screen, cn, type CardTone } from "@ampm/ui";
 
 /** How much of the picture shows above the sheet, which laps 32 over its foot. */
 const PICTURE_HEIGHT = { md: "h-72", lg: "h-80" } as const;
+type PictureHeight = keyof typeof PICTURE_HEIGHT | "own";
 
 /** What the words stand on: paper, the night itself, or a function's own colour (App-Function). */
 export type PictureSheet = Exclude<CardTone, "gold" | "flat" | "internal">;
@@ -22,9 +23,13 @@ const SHEET_SCOPE: Readonly<Record<PictureSheet, string>> = {
 };
 
 export interface PicturePageProps {
-  /** Fills the space behind the controls: give it `absolute inset-0`. */
+  /** Fills the space behind the controls: give it `absolute inset-0`, or a height of its own with `height="own"`. */
   readonly picture: ReactNode;
-  readonly height?: keyof typeof PICTURE_HEIGHT | undefined;
+  /**
+   * `own` for a picture that is looked at rather than a backdrop: it has the height it brings, stands clear of the status
+   * bar and of the sheet, and takes presses beside the controls.
+   */
+  readonly height?: PictureHeight | undefined;
   /** Over the picture, below the status bar: the round back button and what else belongs there. */
   readonly controls?: ReactNode;
   /** The sheet the page's words stand on. */
@@ -36,12 +41,27 @@ export interface PicturePageProps {
 }
 
 type PictureTopProps = Pick<PicturePageProps, "picture" | "controls"> & {
-  readonly height: keyof typeof PICTURE_HEIGHT;
+  readonly height: PictureHeight;
 };
 
 /** The picture, run up under the status bar, with the controls standing below that bar. */
 function PictureTop({ picture, height, controls }: PictureTopProps) {
   const insets = useSafeAreaInsets();
+  if (height === "own")
+    return (
+      // The foot is what the sheet laps over, so that it hides nothing of the picture.
+      <View className="bg-surface-elevated pb-8" style={{ paddingTop: insets.top }}>
+        {picture}
+        <View
+          // Absolute: the controls stand on the picture, which takes every press beside them.
+          className="absolute inset-x-0 px-4.5 pt-2"
+          style={{ top: insets.top }}
+          pointerEvents="box-none"
+        >
+          {controls}
+        </View>
+      </View>
+    );
   return (
     // The status bar's height is the device's own measure.
     <View className="overflow-hidden md:rounded-t-3xl" style={{ paddingTop: insets.top }}>

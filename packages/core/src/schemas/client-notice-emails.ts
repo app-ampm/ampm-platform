@@ -1,4 +1,5 @@
 import type { NoticeEmail } from "./client-notice-email";
+import { DESIGN_NOTICE_EMAILS } from "./design-notices";
 import type { NotificationTemplate } from "./notification-templates";
 import { PAYMENT_NOTICE_EMAILS } from "./payment-notices";
 import { PUSH_ONLY_TEMPLATES } from "./push-templates";
@@ -13,6 +14,7 @@ import { VENDOR_NOTICE_EMAILS } from "./vendor-notices";
 const CLIENT_NOTICE_EMAILS: Readonly<Record<string, NoticeEmail>> = {
   ...PAYMENT_NOTICE_EMAILS,
   ...VENDOR_NOTICE_EMAILS,
+  ...DESIGN_NOTICE_EMAILS,
   "proposal.shared": {
     subject: "Your hotel proposal is ready",
     line: "AMPM has shared a hotel proposal with you. You can read it, ask a question about it, accept it or ask for changes.",

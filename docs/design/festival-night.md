@@ -189,6 +189,8 @@ Open [Guide-Parts](../../reference_docs/design/festival-night/screens/pictures/G
 | **New: `FunctionMark`** | A small filled arch in the function's colour. Always beside the name. `other`, for a function without a colour of its own, is the deep peacock (D-314) |
 | **New: `FunctionArch`** | The same arch large, 81 by 120 on a phone, filled with the function's colour and holding its day and its name (D-315) |
 | **New: `Artwork`** | One of the drawings, by scene. `sceneFor(destination, key)` picks it, so one hotel always has one drawing |
+| **New: `PinnedPicture`** | A picture whole, with a numbered mark on each place somebody wrote about; the chosen mark is peacock. Pressing the picture gives the place, as parts of its width and height (D-337) |
+| **New: `PictureViewer`** | A picture by itself over the page, whole at first; one press draws it 2.5 times as large, to look at a part of it (D-337) |
 | **New: `FactList`** | A label at the left, its fact at the right, ruled rows |
 | **New: `ChoiceRow`** | One answer among a few, as a row to tap |
 | `Screen` | `edges="bleed"` lets a page open on a picture; `followKey` keeps the last line in sight for somebody writing at the page's foot, over the keyboard too (D-320); `footerTone` is `night`, `cream` or `paper` (a card to write on) |

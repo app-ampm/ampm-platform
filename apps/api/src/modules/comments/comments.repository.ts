@@ -3,6 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../db/prisma.service.js";
 import type { CommentEntityType, Prisma } from "../../generated/prisma/client.js";
 
+type Tx = Prisma.TransactionClient;
+
 /** The record a thread belongs to (polymorphic comments.entity_type/entity_id). */
 export interface CommentSubject {
   readonly entityType: CommentEntityType;
@@ -13,6 +15,8 @@ const COMMENT_SELECT = {
   id: true,
   body: true,
   isInternal: true,
+  parentCommentId: true,
+  annotationJson: true,
   createdAt: true,
   author: { select: { id: true, name: true, userType: true } },
 } as const satisfies Prisma.CommentSelect;
@@ -31,7 +35,21 @@ export interface CommentCreate {
   readonly authorUserId: string;
   readonly body: string;
   readonly isInternal: boolean;
+  /** The comment of the same thread it answers. */
+  readonly parentCommentId?: string | null;
+  /** Where on the record it points, as the owning module writes it: a place in a design's picture (D-337). */
+  readonly annotation?: Prisma.InputJsonObject | null;
 }
+
+/** Who wrote a comment, and what it answers: enough to tell what still waits for a reply. */
+const LINE_SELECT = {
+  id: true,
+  entityId: true,
+  parentCommentId: true,
+  author: { select: { userType: true } },
+} as const satisfies Prisma.CommentSelect;
+
+export type CommentLine = Prisma.CommentGetPayload<{ select: typeof LINE_SELECT }>;
 
 /**
  * Module I comments (data-model §11, D-228): the threads on a record. No business rules: the owning
@@ -64,6 +82,28 @@ export class CommentsRepository {
     const hasMore = rows.length > query.limit;
     const pageRows = hasMore ? rows.slice(0, query.limit) : rows;
     return { rows: pageRows, nextCursor: hasMore ? (pageRows.at(-1)?.id ?? null) : null };
+  }
+
+  /** One comment of what the client reads in a thread; null for any other, the team's own notes included. */
+  find(subject: CommentSubject, id: string, tx: Tx): Promise<CommentRow | null> {
+    const { entityType, entityId } = subject;
+    return tx.comment.findFirst({
+      where: { id, entityType, entityId, isInternal: false, deletedAt: null },
+      select: COMMENT_SELECT,
+    });
+  }
+
+  /** Who wrote what the client reads on each of these records, the oldest first. */
+  async lines(
+    entityType: CommentEntityType,
+    entityIds: readonly string[],
+  ): Promise<readonly CommentLine[]> {
+    if (entityIds.length === 0) return [];
+    return this.prisma.comment.findMany({
+      where: { entityType, entityId: { in: [...entityIds] }, isInternal: false, deletedAt: null },
+      orderBy: { id: "asc" },
+      select: LINE_SELECT,
+    });
   }
 
   /** Everyone who has written where the client reads, by id; or, with `isInternal`, among the team's own notes. */
@@ -108,7 +148,7 @@ export class CommentsRepository {
     );
   }
 
-  async create(input: CommentCreate, tx: Prisma.TransactionClient): Promise<CommentRow> {
+  async create(input: CommentCreate, tx: Tx): Promise<CommentRow> {
     return tx.comment.create({
       data: {
         entityType: input.subject.entityType,
@@ -116,6 +156,8 @@ export class CommentsRepository {
         authorUserId: input.authorUserId,
         body: input.body,
         isInternal: input.isInternal,
+        parentCommentId: input.parentCommentId ?? null,
+        ...(input.annotation && { annotationJson: input.annotation }),
         createdBy: input.authorUserId,
         updatedBy: input.authorUserId,
       },

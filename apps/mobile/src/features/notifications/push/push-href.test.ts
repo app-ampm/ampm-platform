@@ -12,6 +12,7 @@ describe("pushHref", () => {
     ["payment.invoice_sent", "payment_milestone", `/portal/wedding/payments/${ID}`],
     ["vendor.sent", "wedding_project", `/portal/wedding/vendors?wedding=${ID}`],
     ["vendor.message", "vendor_assignment", `/portal/wedding/vendors/${ID}`],
+    ["design.message", "design_item", `/portal/wedding/designs/${ID}`],
     ["subscription.activated", "subscription", "/hotels"],
     ["subscription.expiring", "subscription", "/portal/plan"],
   ])("opens a client's %s", (templateKey, entityType, href) => {
@@ -35,6 +36,7 @@ describe("pushHref", () => {
     ["design.given", "wedding_project", `/weddings/${ID}/designs`],
     ["design.note", "wedding_project", `/weddings/${ID}/designs`],
     ["design.answered", "wedding_project", `/weddings/${ID}/designs`],
+    ["design.written", "wedding_project", `/weddings/${ID}/designs`],
     ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["payment.said_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["request.sent", "client_request", `/weddings/requests/${ID}`],

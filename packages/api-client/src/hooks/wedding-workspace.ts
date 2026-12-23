@@ -48,3 +48,5 @@ export * from "./use-designs"; // its designs (TW-40, D-336)
 export * from "./use-design-versions"; // each version of one, and showing it to the family
 export * from "./use-design-pictures";
 export * from "./use-design-notes"; // what the team says among itself about a version
+export * from "./use-client-designs"; // the family's own view of them (CP-28, CP-29, D-337)
+export * from "./use-design-conversation"; // and what it says with AMPM about each version

@@ -12,25 +12,30 @@ import type { RecordCover, RecordPicture } from "../media/record-pictures.servic
 import type { DesignRow, DesignVersionRow } from "./designs.repository.js";
 
 /*
- * A wedding's designs as the team reads them (TW-40, D-336). The family's model comes with its own pages: nothing
- * here is sent to a client.
+ * A wedding's designs as the team reads them (TW-40, D-336). Nothing here is sent to a client: the family's own model
+ * is in `client-designs.view.ts`.
  */
 
-/** What stands beside a design's versions and is kept elsewhere. */
-export interface BesideVersions {
+/** What stands beside designs and is kept elsewhere. */
+interface Beside {
   /** How many notes the team left on each version; one with none is not there. */
   readonly notes: ReadonlyMap<string, number>;
-  readonly covers: ReadonlyMap<string, RecordCover>;
+  /** How many of the family's comments wait for AMPM, by the design; one with none may not be there. */
+  readonly unanswered: ReadonlyMap<string, number>;
 }
 
 /** What the one who settled it said; an answer is written once, by one person each. */
-function answerTo({ decidedAt, decider, approval }: DesignVersionRow): DesignVersion["answer"] {
+export function answerTo({
+  decidedAt,
+  decider,
+  approval,
+}: DesignVersionRow): DesignVersion["answer"] {
   if (!decidedAt || !decider) return null;
   const said = approval?.decisions.find(({ approverUserId }) => approverUserId === decider.id);
   return { at: decidedAt.toISOString(), by: decider, comment: said?.comment ?? null };
 }
 
-const versionFields = (row: DesignVersionRow, notes: BesideVersions["notes"]) => ({
+const versionFields = (row: DesignVersionRow, notes: Beside["notes"]) => ({
   id: row.id,
   versionNumber: row.versionNumber,
   status: row.status,
@@ -42,25 +47,32 @@ const versionFields = (row: DesignVersionRow, notes: BesideVersions["notes"]) =>
   answer: answerTo(row),
 });
 
-const designFields = ({ weddingFunction: fn, ...row }: DesignRow) => ({
+export const functionOf = ({ weddingFunction: fn }: Pick<DesignRow, "weddingFunction">) =>
+  fn && { id: fn.id, name: fn.name, typeKey: fn.functionType.typeKey };
+
+const designFields = (row: DesignRow, unanswered: Beside["unanswered"]) => ({
   id: row.id,
   title: row.title,
   category: row.category,
-  function: fn && { id: fn.id, name: fn.name, typeKey: fn.functionType.typeKey },
+  function: functionOf(row),
   status: row.status,
   owner: row.owner,
   brief: row.briefText,
   isShownToFamily: row.clientVisible,
+  unansweredCount: unanswered.get(row.id) ?? 0,
   updatedAt: row.updatedAt.toISOString(),
 });
 
-export function toDesignItem(row: DesignRow, { notes, covers }: BesideVersions): DesignListItem {
+export function toDesignItem(
+  row: DesignRow,
+  { notes, unanswered, covers }: Beside & { readonly covers: ReadonlyMap<string, RecordCover> },
+): DesignListItem {
   const version = designCurrent(row.versions);
   const current: DesignCurrentVersion | null = version && {
     ...versionFields(version, notes),
     cover: covers.get(version.id) ?? null,
   };
-  return { ...designFields(row), current };
+  return { ...designFields(row, unanswered), current };
 }
 
 export const toPicture = ({ ownerId: _, ...picture }: RecordPicture): DesignPicture => picture;
@@ -68,15 +80,14 @@ export const toPicture = ({ ownerId: _, ...picture }: RecordPicture): DesignPict
 /** A design with every version of it and their pictures. */
 export function toDesign(
   row: DesignRow,
-  notes: BesideVersions["notes"],
-  pictures: readonly RecordPicture[],
+  { notes, unanswered, pictures }: Beside & { readonly pictures: readonly RecordPicture[] },
 ): DesignDetail {
   const versions = row.versions.map((version) => ({
     ...versionFields(version, notes),
     pictures: pictures.filter(({ ownerId }) => ownerId === version.id).map(toPicture),
     updatedAt: version.updatedAt.toISOString(),
   }));
-  return { ...designFields(row), versions };
+  return { ...designFields(row, unanswered), versions };
 }
 
 /** Those the family is deciding on first, whoever has waited longest at the top; those put away last. */

@@ -2,12 +2,14 @@ import { View } from "react-native";
 
 import { Card, cn, Icon, Row, StatusChip, Text, useLayoutAt } from "@ampm/ui";
 
+import { DesignCover } from "@/features/designs/design-cover";
+import { whatItIs } from "@/features/designs/design-look";
 import { weddingDesignHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import type { DesignCardProps } from "./design-card";
-import { DesignCover } from "./design-cover";
-import { designChip, designLine, designSpoken, versionName, whatItIs } from "./designs.format";
+import { designChip, designLine, designSpoken, versionName } from "./designs.format";
+import { ToAnswer } from "./to-answer";
 
 /** How many notes the team left, for a card that has the room; nothing while there is none. */
 function notesWords(count: number): string | null {
@@ -29,6 +31,7 @@ function Words({ design }: Pick<DesignCardProps, "design">) {
       <Text weight="bold">{`${versionName(design)}. ${whatItIs(design)}`}</Text>
       {design.current?.summary ? <Text>{design.current.summary}</Text> : null}
       <Text tone="muted">{designLine(design, now)}</Text>
+      <ToAnswer design={design} />
       {notes ? <Text tone="muted">{notes}</Text> : null}
     </>
   );

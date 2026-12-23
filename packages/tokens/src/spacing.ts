@@ -53,6 +53,7 @@ export const spacing = {
   "80": "20rem",
   "96": "24rem",
   "112": "28rem",
+  "160": "40rem", // 640 · a design at its largest, at a desk
 } as const;
 
 /**

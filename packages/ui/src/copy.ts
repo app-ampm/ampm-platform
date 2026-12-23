@@ -55,6 +55,10 @@ export const uiCopy = {
   screenHeader: {
     back: "Back",
   },
+  pictureViewer: {
+    zoomIn: "Make it larger",
+    zoomOut: "Show all of it",
+  },
   stat: {
     summary: (label: string, value: string, caption?: string) =>
       caption ? `${label}: ${value} ${caption}` : `${label}: ${value}`,

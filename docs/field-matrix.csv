@@ -994,7 +994,7 @@ I,comments,Any,author_user_id,uuid,FK,,references users,SYS (acting user),CLIENT
 I,comments,Any,body,text,,,"text, up to 10,000 characters",Author; SA may delete,CLIENT unless is_internal,At creation,—,
 I,comments,Any,is_internal,bool,,,true or false; true is never client-visible,Author at creation; cannot be changed later,CLIENT unless is_internal,Optional,Internal comments never reach client serialisers,
 I,comments,Any,parent_comment_id,uuid,FK,,references comments on the same entity,Author; SA may delete,CLIENT unless is_internal,Optional,—,
-I,comments,Any,annotation_json,json,,,x and y between 0 and 1 of the image,Author; SA may delete,CLIENT unless is_internal,Optional,—,
+I,comments,Any,annotation_json,json,,,"pictureId, a picture of the version the comment is on; x and y between 0 and 1 of it; never on an answer to a comment (D-337)",Author at creation; cannot be changed later,CLIENT unless is_internal,Optional,—,
 I,client_requests,Any (client),id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-20 (Q20), A-21 (Q21)"
 I,client_requests,Any (client),project_id,uuid,FK,,references wedding_projects,Either CR creates; assigned staff respond; PM (a) and SA decide,CLIENT,At creation,—,"A-20 (Q20), A-21 (Q21)"
 I,client_requests,Any (client),number,int,,,"integer, 0 or more; its place among the wedding's requests, from 1 (D-320)",SYS,CLIENT,At creation,"The next one of the wedding, given when it is sent","A-20 (Q20), A-21 (Q21)"

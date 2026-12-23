@@ -64,6 +64,7 @@ import {
   Mail,
   Map,
   MapPin,
+  Maximize2,
   Menu,
   MessageCircle,
   MessagesSquare,
@@ -112,6 +113,8 @@ import {
   WifiOff,
   X,
   XCircle,
+  ZoomIn,
+  ZoomOut,
   type LucideIcon,
 } from "lucide-react-native";
 
@@ -152,6 +155,7 @@ export const icons = {
   dashboard: LayoutDashboard,
   download: Download,
   edit: Edit3,
+  expand: Maximize2,
   "external-link": ExternalLink,
   "eye-off": EyeOff,
   eye: Eye,
@@ -230,6 +234,8 @@ export const icons = {
   wifi: Wifi,
   "x-circle": XCircle,
   x: X,
+  "zoom-in": ZoomIn,
+  "zoom-out": ZoomOut,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

@@ -639,6 +639,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Regions.** Cards: title, category, function, current shared version thumbnail, status (in progress with AMPM, awaiting your decision, approved), last updated.
 **Fields.** `design_items` with `client_visible`, `design_versions` with status shared or later, `media_assets`.
 **Actions.** Open (CP-29). **States.** Nothing shared yet: explanation.
+**As built (5b, D-337).** A tab of the family's wedding, /portal/wedding/designs. The title says how it stands ("One to decide, one being changed and one settled"). A card for each design: its picture, what it is and for which function, its version, where it stands, and what AMPM or the family said last of it. Those that wait for the family come first, the soonest day at the top. That AMPM is making a next version is never said. The programme says when a function has a design to decide, and a function's page (CP-23) shows its designs. A demo prospect looks at three invented ones and can answer nothing.
 **Phase and references.** 2.
 
 ### CP-29 Design item detail
@@ -649,6 +650,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Add pinned comment; Approve; Request revision; Reject.
 **States.** Draft not yet shared: not reachable. Superseded: read-only with link.
 **Rules.** Internal comments absent (A-20). Brief text absent (internal).
+**As built (5b, D-337).** /portal/wedding/designs/[designId], which the approvals and the notices open: the picture large, with its other pictures and its versions, beside the words, the comments and the answer. A phone opens on the picture. Pressing a place in the picture asks what they think of it and puts a numbered pin there; the same number stands beside the comment, and pressing either shows the other. A comment can also be about all of it, and anybody can answer one, once deep. They write on the newest version they were shown; the ones before it are read with their own comments. "Approve", "Ask for changes" (which asks what) and "Say no" answer the approval of that exact version; once settled the page says who said yes and what is next to decide. The picture opens by itself, to look at it closer. While the wedding is on hold everything is read and nothing is written. Left out: a tick on a comment that was dealt with, two versions side by side, and a photo from the family (5d).
 **Phase and references.** 2 · A-20.
 
 ### CP-30 Invitations and save-the-dates
@@ -1194,6 +1196,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** New item; Upload version; Share; New version from feedback; Archive.
 **Rules.** Client sees only shared versions and client-visible items.
 **As built (5a, D-336).** A tab of the wedding, /weddings/[projectId]/designs (board Admin-Designs): the design the family has had longest, large, then a card for each other one with its picture, its version and where that stands. Those put away are folded under them. Each design has a page, /designs/[designId]: the pictures of the version looked at, beside where it stands with the family, what it shows, and what comes next; a tab for each version; the details, the brief, and the team's notes on that version. The brief and the notes are boxed as AMPM's own. A version is up to 12 pictures, each with a caption and whether AMPM may use it, and a draft can't be shared until every one is checked and cleared. Once shared, nothing in it changes. AMPM can take it back, or add the next version. The CD, the PM and the SA do all this; only the CD and the SA delete, and only what the family never saw. The client's comments and their pins join with CP-29 (5b).
+**As built (5b, D-337).** "What the family says" stands beside the pictures of the version talked about, with the same numbers on the picture as the family sees. Each comment nobody has answered says so, and "Answer Rhea" is the page's one gold button while one waits, unless the family has asked for a next version. The team can also write to the family about all of it. The list and the cards count the comments that wait. The CD, the PM and the SA read and write; for the others there is no conversation. The team's own notes stay apart, boxed.
 **Phase and references.** 2 · A-20.
 
 ### TW-41 Invitations editor and distribution

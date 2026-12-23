@@ -9,7 +9,11 @@ import { CommentsModule } from "../comments/comments.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { MediaModule } from "../media/media.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { ClientDesignsController } from "./client-designs.controller.js";
+import { ClientDesigns } from "./client-designs.service.js";
 import { DesignApprovalSubject } from "./design-approval-subject.js";
+import { DesignConversationsController } from "./design-conversations.controller.js";
+import { DesignConversations } from "./design-conversations.service.js";
 import { DesignNotes } from "./design-notes.service.js";
 import { DesignNotices } from "./design-notices.js";
 import { DesignOwners } from "./design-owners.service.js";
@@ -26,8 +30,9 @@ import { Designs } from "./designs.service.js";
 
 /**
  * Module I — what AMPM designs for a wedding, version by version (phase 2, D-336), behind the `weddings` feature
- * switch. It owns `design_items` and `design_versions`; the pictures are the media module's, the notes the comments
- * module's, and the family's answer the approvals module's, which this one registers itself with.
+ * switch; the family's side of them since D-337. It owns `design_items` and `design_versions`; the pictures are the
+ * media module's, the notes and comments the comments module's, and the family's answer the approvals module's, which
+ * this one registers itself with.
  *
  * Only the review of large changes stands on it, to find the designs one touches.
  */
@@ -42,7 +47,13 @@ import { Designs } from "./designs.service.js";
     FunctionsModule,
     ApprovalsModule,
   ],
-  controllers: [DesignsController, DesignVersionsController, DesignPicturesController],
+  controllers: [
+    DesignsController,
+    DesignVersionsController,
+    DesignPicturesController,
+    DesignConversationsController,
+    ClientDesignsController,
+  ],
   providers: [
     WeddingsFeatureGuard,
     DesignsRepository,
@@ -55,6 +66,8 @@ import { Designs } from "./designs.service.js";
     DesignPictures,
     DesignSharing,
     DesignNotes,
+    DesignConversations,
+    ClientDesigns,
     DesignApprovalSubject,
   ],
   exports: [DesignsRepository],

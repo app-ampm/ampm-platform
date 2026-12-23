@@ -7,8 +7,10 @@ import { ENV, type Env } from "../../env.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { JobQueue } from "../../jobs/job-queue.js";
 import { defineJob } from "../../jobs/job.types.js";
+import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
 import { type DemoTableRestore } from "./demo-baseline.js";
 import { DemoBaselineRepository } from "./demo-baseline.repository.js";
+import { keepSampleArt } from "./sample-designs.js";
 
 /** Restores demo data from the baseline so a prospect always meets a clean demo (data.md, A-28). */
 export const restoreDemoJob = defineJob("demo.restore", z.object({}));
@@ -32,6 +34,7 @@ export class DemoRestoreService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly logger: AppLogger,
     @Inject(ENV) private readonly env: Env,
+    @Inject(STORAGE_ADAPTER) private readonly storage: StorageAdapter,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -54,6 +57,7 @@ export class DemoRestoreService implements OnModuleInit {
     });
     try {
       const tables = await this.baseline.restore();
+      await this.keepPictures();
       await this.prisma.jobRun.update({
         where: { id: run.id },
         data: {
@@ -69,6 +73,18 @@ export class DemoRestoreService implements OnModuleInit {
       // Record the failure, but never let a failed status-write mask the original error we must rethrow.
       await this.recordFailure(run.id, error);
       throw error;
+    }
+  }
+
+  /**
+   * The drawings the sample wedding's designs show (D-337). A demo without its pictures is still a demo, so a store
+   * that can't take them never undoes the restore.
+   */
+  private async keepPictures(): Promise<void> {
+    try {
+      await keepSampleArt(this.storage);
+    } catch (error) {
+      this.logger.warn("demo.restore.pictures_failed", { error: failureMessage(error) });
     }
   }
 

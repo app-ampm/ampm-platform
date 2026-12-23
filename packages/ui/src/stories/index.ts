@@ -19,6 +19,8 @@ import { stories as functionMark } from "../components/function-mark/function-ma
 import { stories as garland } from "../components/garland/garland.stories";
 import { stories as icon } from "../components/icon/icon.stories";
 import { stories as image } from "../components/image/image.stories";
+import { stories as pictureViewer } from "../components/picture-viewer/picture-viewer.stories";
+import { stories as pinnedPicture } from "../components/pinned-picture/pinned-picture.stories";
 import { stories as video } from "../components/video/video.stories";
 import { stories as input } from "../components/input/input.stories";
 import { stories as internalPanel } from "../components/internal-panel/internal-panel.stories";
@@ -102,6 +104,8 @@ export const allStories: readonly StoryModule[] = [
   factList,
   functionMark,
   image,
+  pinnedPicture,
+  pictureViewer,
   video,
   skeleton,
   states,

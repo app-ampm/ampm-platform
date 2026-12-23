@@ -6,7 +6,7 @@ import { mediaAssetCreateRequest, mediaRightsStatus, mediaScanStatus } from "./m
 /*
  * A wedding's designs as the team works on them (module I, TW-40, D-336): the décor of a function, a mood board, the
  * invitation. A design is worked on version by version, and a version is fixed once the family was shown it (AC-09.1).
- * The brief and the team's notes are INTERNAL; the family's own model comes with its pages (CP-28, CP-29).
+ * The brief and the team's notes are INTERNAL; the family's own model is in `client-designs.ts` (CP-28, CP-29).
  */
 
 /** What a design is of (data-model §11). */
@@ -116,6 +116,11 @@ const designFields = {
   brief: z.string().nullable(),
   /** The family can see at least one version of it. */
   isShownToFamily: z.boolean(),
+  /**
+   * How many of the family's comments AMPM has still to answer, on the version it now talks about; 0 for a reader who
+   * may not read them.
+   */
+  unansweredCount: z.number().int().nonnegative(),
   updatedAt: isoDateTime,
 };
 

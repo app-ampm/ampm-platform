@@ -68,6 +68,7 @@ it("a design on a list is refused with a field nobody named", () => {
     owner: { id: ID, name: "Ishaan" },
     brief: null,
     isShownToFamily: false,
+    unansweredCount: 0,
     updatedAt: "2026-12-23T10:00:00.000Z",
     current: null,
   };

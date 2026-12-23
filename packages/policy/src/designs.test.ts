@@ -1,7 +1,13 @@
 import type { DesignVersionStatus } from "@ampm/core";
 import { describe, expect, it } from "vitest";
 
-import { canBringDesignBack, canPutDesignAway, designCurrent, designStanding } from "./designs";
+import {
+  canBringDesignBack,
+  canPutDesignAway,
+  designCurrent,
+  designStanding,
+  designTalkedAbout,
+} from "./designs";
 import type { PolicyPrincipal } from "./engine";
 import type { StaffRole } from "./roles";
 import { hasTransition } from "./transitions";
@@ -57,6 +63,24 @@ describe("where a design's versions put it (permission-matrix §7, D-336)", () =
     const before = designStanding(versions("approved", "draft"));
     const after = designStanding(versions("approved", "shared"));
     expect(hasTransition("design_item", before, after)).toBe(true);
+  });
+});
+
+describe("the version a family talks about", () => {
+  const talked = (...statuses: DesignVersionStatus[]) =>
+    designTalkedAbout(versions(...statuses))?.versionNumber;
+
+  it("is the newest they can look at, whatever they said of it", () => {
+    expect(talked("superseded", "shared")).toBe(2);
+    expect(talked("approved")).toBe(1);
+    expect(talked("superseded", "revision_requested", "draft")).toBe(2);
+    expect(talked("superseded", "withdrawn")).toBe(1);
+  });
+
+  it("is none while they were shown none", () => {
+    expect(talked("draft")).toBeUndefined();
+    expect(talked("withdrawn")).toBeUndefined();
+    expect(talked()).toBeUndefined();
   });
 });
 

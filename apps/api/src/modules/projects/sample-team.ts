@@ -6,8 +6,14 @@ const person = (last: number, name: string, roleKey: string, isLead = false): Te
   return { id, membershipId: id, name, isLead, roleNames: [], roleKeys: [roleKey] };
 };
 
-/** Who answers for the sample wedding's invented family where an answer names somebody (D-333). */
-export const SAMPLE_DECIDER = "Riya";
+/**
+ * Who answers for the sample wedding's invented family where an answer names somebody (D-333). Not the demo's own login,
+ * which wrote it: its reader would be told that the answers are theirs (D-337).
+ */
+export const SAMPLE_DECIDER = { id: "0192f3a0-7d3e-7b1a-9c2f-000000000541", name: "Riya" } as const;
+
+/** Who shows the sample wedding's family its designs (D-337). */
+export const SAMPLE_DESIGNER = person(2, "Ishaan Sethi", "creative");
 
 /**
  * Who runs the sample wedding a demo prospect looks around (D-316): the names of the design boards. They are
@@ -15,7 +21,7 @@ export const SAMPLE_DECIDER = "Riya";
  */
 export const SAMPLE_TEAM: readonly TeamMemberRow[] = [
   person(1, "Ritu Kapoor", "project_manager", true),
-  person(2, "Ishaan Sethi", "creative"),
+  SAMPLE_DESIGNER,
   person(3, "Dev Rao", "vendor_coordinator"),
   person(4, "Zoya Khan", "hospitality"),
 ];

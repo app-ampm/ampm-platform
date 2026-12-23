@@ -36,6 +36,16 @@ export interface DesignsSuite {
     path?: string,
     body?: object,
   ): ReturnType<Call>;
+  /** The same by one of the family, on their own pages. */
+  own(
+    who: Login,
+    method: Method,
+    projectId: string,
+    path?: string,
+    body?: object,
+  ): ReturnType<Call>;
+  /** How many notices of a kind somebody has in the app about a record. */
+  heard(recipientId: string, templateKey: string, entityId: string): Promise<number>;
   /** What a request that must succeed answers with. */
   ok(sent: ReturnType<Call>): Promise<request.Response["body"]>;
   /** A design of the creative lead's, with nothing in it yet. */
@@ -131,6 +141,12 @@ export async function startDesigns(tag: string): Promise<DesignsSuite> {
     suite,
     cd,
     at,
+    own: ({ subject }, method, projectId, path = "", body) =>
+      call(subject, method, `/projects/weddings/${projectId}/designs${path}`, body),
+    heard: (recipientId, templateKey, entityId) =>
+      prisma.notification.count({
+        where: { recipientId, templateKey, entityId, channel: "in_app" },
+      }),
     ok,
     begin,
     version,

@@ -77,7 +77,7 @@ export class DesignSharing {
     await this.notices.askedTogether(at.projectId, [
       { recordType: RECORD, recordId: at.versionId },
     ]);
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 
   /** Takes back a version the family hasn't answered: they are asked no more, and see it no more. */
@@ -91,7 +91,7 @@ export class DesignSharing {
       await this.takeBack(held, version, actorId);
       await this.writes.stand(held, actorId);
     });
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 
   /** Puts a design away: the family sees nothing of it, and is asked nothing about it. */
@@ -108,7 +108,7 @@ export class DesignSharing {
       await this.rows.update(design.id, place, actorId, tx);
       await this.recordPlace(held, place.status);
     });
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 
   /** Brings one back to where its versions have it, and to the family with whatever they were shown before. */
@@ -121,7 +121,7 @@ export class DesignSharing {
       await this.writes.stand(held, staffId(principal));
       await this.recordPlace(held, "in_use");
     });
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 
   /** Moves a version on, and writes it down; 409 when somebody moved it meanwhile. */

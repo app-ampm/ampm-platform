@@ -220,26 +220,6 @@ describe("SegmentedControl", () => {
     expect(pill).not.toContain("flex-1");
   });
 
-  it("shares the width by the words where one name is longer than the others", async () => {
-    await renderWithProviders(
-      <Harness
-        accessibilityLabel="Parts of your wedding"
-        fullWidth
-        share="by-label"
-        options={[
-          { value: "programme", label: "Programme" },
-          { value: "vendors", label: "Vendors" },
-        ]}
-        initial="vendors"
-      />,
-    );
-    const target = classes(screen.getByTestId("tabs-programme").props.className);
-    expect(target).toContain("flex-auto");
-    expect(target).not.toContain("flex-1");
-    const pill = classes(screen.getByTestId("tabs-programme-pill").props.className);
-    expect(pill).toEqual(expect.arrayContaining(["px-1.5", "flex-none"]));
-  });
-
   // The pressable is the target itself, so the web (where Pressable has no hitSlop) gets 44 too: a
   // md pill is 44 itself, an sm one 36 with the target's own 4 above and below.
   it.each([

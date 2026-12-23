@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { useRouter } from "expo-router";
 
 import type { ClientWeddingView } from "@ampm/core";
@@ -7,6 +7,8 @@ import { Screen, ScreenHeader, Stack } from "@ampm/ui";
 import { KeepState } from "@/lib/kept-state";
 import { useWindowClass } from "@/navigation/use-window-class";
 
+import { DesignsTitle } from "../family-designs/designs-title";
+import { FamilyDesigns } from "../family-designs/family-designs";
 import { FamilyVendors } from "../family-vendors/family-vendors";
 import { VendorsTitle } from "../family-vendors/vendors-title";
 
@@ -23,6 +25,26 @@ import { WeddingStopNote } from "./wedding-stop-note";
 interface HeaderProps {
   readonly wedding: ClientWeddingView | undefined;
   readonly section: OwnWeddingSection;
+}
+
+/** What a part of it is about, for one that has more to say than the days and the place. */
+const TITLES: Readonly<
+  Partial<Record<OwnWeddingSection, ComponentType<{ readonly projectId: string }>>>
+> = { designs: DesignsTitle, vendors: VendorsTitle };
+
+function Title({
+  wedding,
+  section,
+}: Pick<HeaderProps, "section"> & { readonly wedding: ClientWeddingView }) {
+  const Own = TITLES[section];
+  if (Own) return <Own projectId={wedding.id} />;
+  return (
+    <ScreenHeader
+      size="display"
+      title={weddingTitle(wedding)}
+      subtitle={weddingSubtitle(wedding)}
+    />
+  );
 }
 
 /** The days and the place, with the parts of the wedding under them on a phone and over them at a desk. */
@@ -44,15 +66,7 @@ function Header({ wedding, section }: HeaderProps) {
   return (
     <Stack gap={isWide ? 3 : 4}>
       {isWide ? tabs : null}
-      {section === "vendors" ? (
-        <VendorsTitle projectId={wedding.id} />
-      ) : (
-        <ScreenHeader
-          size="display"
-          title={weddingTitle(wedding)}
-          subtitle={weddingSubtitle(wedding)}
-        />
-      )}
+      <Title wedding={wedding} section={section} />
       {isWide ? null : tabs}
     </Stack>
   );
@@ -60,6 +74,7 @@ function Header({ wedding, section }: HeaderProps) {
 
 const SECTIONS = {
   programme: Programme,
+  designs: FamilyDesigns,
   vendors: FamilyVendors,
   budget: FamilyBudget,
   about: AboutWedding,
@@ -74,9 +89,9 @@ export interface OwnWeddingScreenProps {
 }
 
 /**
- * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), its vendors at
- * `/portal/wedding/vendors` (CP-26, D-333), its budget at `/portal/wedding/budget` (CP-24, D-326), and what is
- * settled of it at `/portal/wedding/about` (CP-21, D-315).
+ * The family's own wedding: its programme at `/portal/wedding` (CP-22, D-316), what is designed for it at
+ * `/portal/wedding/designs` (CP-28, D-337), its vendors at `/portal/wedding/vendors` (CP-26, D-333), its budget at
+ * `/portal/wedding/budget` (CP-24, D-326), and what is settled of it at `/portal/wedding/about` (CP-21, D-315).
  * Read only: a change is asked for (CP-36). Not under way, it says so first.
  *
  *   <OwnWeddingScreen weddings={items} weddingId={wedding} section="programme" tabBar={<AppTabBar />} />

@@ -88,6 +88,8 @@ export * from "./components/arch-image";
 export * from "./components/fact-list";
 export * from "./components/function-mark";
 export * from "./components/image";
+export * from "./components/pinned-picture";
+export * from "./components/picture-viewer";
 export * from "./components/video";
 
 // Feedback: notices, loading, full-area states, overlays.

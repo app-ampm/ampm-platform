@@ -1129,7 +1129,7 @@ TABLES["design_versions"] = T(
 TABLES["comments"] = T(
     "Any", "Author; SA may delete", "CLIENT unless is_internal", required=["entity_type", "entity_id", "author_user_id", "body"],
     is_internal=F(editor="Author at creation; cannot be changed later", automation="Internal comments never reach client serialisers"),
-    annotation_json=F(validation="x and y between 0 and 1 of the image"),
+    annotation_json=F(editor="Author at creation; cannot be changed later", validation="pictureId, a picture of the version the comment is on; x and y between 0 and 1 of it; never on an answer to a comment (D-337)"),
     parent_comment_id=F(validation="references comments on the same entity"),
     entity_id=F(validation="must exist and be reachable by the author"),
 )

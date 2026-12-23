@@ -10,6 +10,9 @@ import {
 } from "@ampm/core";
 import { Button, Row, StatusChip, Text } from "@ampm/ui";
 
+import { DesignStage } from "@/features/designs/design-stage";
+import { PictureStrip } from "@/features/designs/picture-strip";
+import type { DesignTalk } from "@/features/designs/use-design-talk";
 import {
   rightsClearedForClients,
   rightsLabel,
@@ -19,7 +22,6 @@ import {
 
 import { AddPictureSheet } from "./add-picture-sheet";
 import { ChangePictureSheet } from "./change-picture-sheet";
-import { PictureStage, PictureStrip } from "./picture-stage";
 import { RemovePictureSheet } from "./remove-picture-sheet";
 import type { DesignRights } from "./use-design-permissions";
 
@@ -127,41 +129,43 @@ export interface VersionPicturesProps {
   readonly design: DesignDetail;
   readonly version: DesignVersion;
   readonly rights: DesignRights;
+  /** What the family says about the version, pinned on its pictures; left out for someone who doesn't read it. */
+  readonly talk?: DesignTalk | undefined;
+  /** The one that is looked at: the first until another is chosen, or once the chosen one is off. */
+  readonly picture: DesignPicture | undefined;
+  readonly onShow: (pictureId: string) => void;
   readonly className?: string | undefined;
-}
-
-/** The first picture until another is chosen, or once the chosen one is off. */
-function useShown({ pictures }: DesignVersion) {
-  const [shownId, setShownId] = useState<string | null>(null);
-  const picture = pictures.find(({ id }) => id === shownId) ?? pictures[0];
-  return { picture, show: setShownId };
 }
 
 /**
  * The pictures of a version (Admin-Designs): one at its largest, the others under it in small, what is said of it, and
  * for a draft the way to add, change and take off.
  *
- *   <VersionPictures {...{ projectId, design, version, rights }} className="flex-1" />
+ *   <VersionPictures {...{ projectId, design, version, rights, talk, picture }} onShow={show} />
  */
 export function VersionPictures(props: VersionPicturesProps) {
-  const { projectId, design, version, rights, className } = props;
+  const { projectId, design, version, rights, talk, picture, onShow, className } = props;
   const [asking, setAsking] = useState<Asking | null>(null);
-  const { picture, show } = useShown(version);
   const of: DesignVersionOf = { projectId, designId: design.id, versionId: version.id };
   const onClose = (): void => setAsking(null);
   return (
     <View className={className}>
-      <PictureStage
-        design={design}
-        picture={picture}
-        className="h-72 w-full md:h-96 lg:h-auto lg:min-h-96 lg:flex-1"
+      <DesignStage
+        {...{ design, picture, talk }}
+        reader="ampm"
+        className="h-72 w-full md:h-96 lg:h-auto lg:max-h-160 lg:min-h-96 lg:flex-1"
       />
-      <PictureStrip pictures={version.pictures} shownId={picture?.id} onShow={show} />
+      <PictureStrip
+        pictures={version.pictures}
+        shownId={picture?.id}
+        onShow={onShow}
+        className="px-4.5 pt-4 md:px-7"
+      />
       <Row gap={3} justify="between" wrap className="px-4.5 py-4 md:px-7">
         <PictureWords version={version} picture={picture} />
         <PictureButtons {...{ version, picture, rights }} onAsk={setAsking} />
       </Row>
-      <AddPictureSheet of={of} isOpen={asking === "add"} onClose={onClose} onAdded={show} />
+      <AddPictureSheet of={of} isOpen={asking === "add"} onClose={onClose} onAdded={onShow} />
       {picture ? (
         <>
           <ChangePictureSheet {...{ of, picture, onClose }} isOpen={asking === "change"} />

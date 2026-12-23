@@ -40,6 +40,9 @@ export function standingWords({ status, cancelledAt }: ClientFunction): string {
   return cancelledAt ? cancelledWords(cancelledAt) : functionStatus(status).label;
 }
 
+/** What something designed for it says on its card while it waits for the family: "The sangeet stage, to decide". */
+export const decideWords = (title: string): string => `${title}, to decide`;
+
 /** What a screen reader hears for one: "Sangeet, Saturday 13 February, 7:30 pm, Lakeside Lawn, Planned". */
 export function functionSpoken(fn: ClientFunction): string {
   const { name, functionDate, startTime, venue } = fn;

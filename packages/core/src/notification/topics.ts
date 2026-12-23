@@ -134,6 +134,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "vendor.sent",
       "vendor.reminder",
       "vendor.message",
+      "design.message",
       "request.question",
       "request.answered",
       "request.done",
@@ -178,7 +179,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
     audiences: ["staff"],
     label: "Weddings",
     description:
-      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget, a vendor or a design, when a design is yours to work on or a colleague leaves a note on one, when they write about a vendor, when a vendor’s contract is signed, when a family pays a milestone or says it has, and when a family’s request is new, yours to answer or has something to read.",
+      "When you join a wedding or are given one to run, when one of yours starts, goes on hold or resumes, when you ask a family for their answer or they give it on their budget, a vendor or a design, when a design is yours to work on or a colleague leaves a note on one, when they write about a vendor or a design, when a vendor’s contract is signed, when a family pays a milestone or says it has, and when a family’s request is new, yours to answer or has something to read.",
     eventTypes: [
       "wedding.team_joined",
       "wedding.lead_given",
@@ -195,6 +196,7 @@ export const NOTIFICATION_TOPICS: readonly NotificationTopic[] = [
       "design.given",
       "design.note",
       "design.answered",
+      "design.written",
       "payment.milestone_paid",
       "payment.said_paid",
       "request.sent",

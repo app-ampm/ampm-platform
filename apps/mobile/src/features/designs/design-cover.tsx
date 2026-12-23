@@ -3,7 +3,7 @@ import { PhotoPlaceholder } from "@ampm/ui";
 
 import { MediaImage } from "@/components/media-image";
 
-import { designScene } from "./designs.format";
+import { designScene } from "./design-look";
 
 export interface DesignCoverProps {
   readonly design: Pick<DesignListItem, "title" | "category" | "function">;

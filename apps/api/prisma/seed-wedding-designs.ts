@@ -13,6 +13,7 @@ import type {
   DesignVersionStatus,
   PrismaClient,
 } from "../src/generated/prisma/client.js";
+import { board, card, stage, swing } from "../src/modules/demo/sample-design-art.js";
 import {
   THUMBNAIL_MAX_EDGE,
   thumbnailKeyOf,
@@ -20,7 +21,6 @@ import {
   webKeyOf,
 } from "../src/modules/media/media-content.js";
 import { LocalStorageAdapter } from "../src/storage/local.adapter.js";
-import { board, card, stage, swing } from "./seed-design-art.js";
 import type { SeedWedding } from "./seed-wedding.js";
 
 interface SeedVersion {
@@ -98,7 +98,7 @@ const DESIGNS: readonly SeedDesign[] = [
         summary: "Rose and gold, with marigolds on both sides.",
         status: "draft",
         pictures: [[card, "The front"]],
-        note: "Check the spelling of the names with the family before this goes.",
+        note: "Check the order of the two letters with the family before this goes.",
       },
     ],
   },

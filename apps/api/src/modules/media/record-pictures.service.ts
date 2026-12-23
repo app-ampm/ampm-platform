@@ -12,7 +12,12 @@ import {
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.types.js";
-import { PUBLISHABLE_RIGHTS, SHOWN_IMAGE_KINDS } from "./media-content.js";
+import {
+  PUBLISHABLE_RIGHTS,
+  SHOWN_IMAGE_KINDS,
+  visibilitiesFor,
+  type MediaAudience,
+} from "./media-content.js";
 import { MediaUploadService } from "./media-upload.service.js";
 import { MediaRepository, type MediaAssetRow } from "./media.repository.js";
 import {
@@ -37,6 +42,15 @@ export interface RecordPicture {
 
 /** The picture that stands for a record in a list: in small for a card, and larger for one that is shown at its size. */
 export type RecordCover = Pick<RecordPicture, "thumbnailUrl" | "webUrl">;
+
+/** One picture of a record as the family sees it. */
+export interface ShownPicture {
+  readonly id: string;
+  readonly ownerId: string;
+  readonly caption: string | null;
+  readonly thumbnailUrl: string;
+  readonly webUrl: string;
+}
 
 /** What is written down of a picture before its bytes come. */
 export type NewPicture = Pick<
@@ -84,6 +98,25 @@ export class RecordPictures {
   ): Promise<ReadonlyMap<string, RecordCover>> {
     const rows = await this.pictures.firsts(ownerType, ownerIds);
     return new Map(rows.map(({ ownerId, ...keys }) => [ownerId, this.links(keys)] as const));
+  }
+
+  /**
+   * The pictures of these records that a family, or a demo prospect, may see (AC-24.4), each record's in its order;
+   * with `isFirst`, only the first of each. The caller has shown that they may read the records.
+   */
+  async shown(
+    ownerType: MediaOwnerType,
+    ownerIds: readonly string[],
+    audience: MediaAudience,
+    { isFirst = false } = {},
+  ): Promise<ShownPicture[]> {
+    const levels = visibilitiesFor(audience);
+    const rows = await this.pictures.shown(ownerType, ownerIds, levels, isFirst);
+    return rows.flatMap(({ thumbnailKey, webKey, ...row }) => {
+      const thumbnailUrl = this.sign(thumbnailKey);
+      const webUrl = this.sign(webKey);
+      return thumbnailUrl === null || webUrl === null ? [] : [{ ...row, thumbnailUrl, webUrl }];
+    });
   }
 
   /** Writes a picture down, as the record's last; 409 when it has `most` already. */

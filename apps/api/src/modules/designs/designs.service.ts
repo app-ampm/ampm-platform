@@ -19,6 +19,7 @@ import { CommentsRepository } from "../comments/comments.repository.js";
 import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
 import { RecordPictures } from "../media/record-pictures.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { DesignConversations } from "./design-conversations.service.js";
 import { picturesOf } from "./design-keys.js";
 import { DesignNotices } from "./design-notices.js";
 import { DesignOwners } from "./design-owners.service.js";
@@ -50,6 +51,7 @@ export class Designs {
     private readonly owners: DesignOwners,
     private readonly pictures: RecordPictures,
     private readonly comments: CommentsRepository,
+    private readonly conversations: DesignConversations,
     private readonly writes: DesignWrites,
     private readonly notices: DesignNotices,
   ) {}
@@ -58,11 +60,12 @@ export class Designs {
     await this.records.require(principal, access, projectId);
     const rows = inOrder(await this.designs.list(projectId));
     const shown = rows.flatMap(({ versions }) => designCurrent(versions)?.id ?? []);
-    const [notes, covers] = await Promise.all([
+    const [notes, covers, unanswered] = await Promise.all([
       this.comments.noteCounts("design_version", shown),
       this.pictures.covers("design_version", shown),
+      this.conversations.unanswered(principal, projectId, rows),
     ]);
-    return { items: rows.map((row) => toDesignItem(row, { notes, covers })) };
+    return { items: rows.map((row) => toDesignItem(row, { notes, covers, unanswered })) };
   }
 
   async people(principal: Principal, access: Access, projectId: string): Promise<DesignPeople> {
@@ -72,7 +75,7 @@ export class Designs {
 
   async one(principal: Principal, access: Access, at: DesignAt): Promise<DesignDetail> {
     await this.records.require(principal, access, at.projectId);
-    return this.detail(at);
+    return this.detail(principal, at);
   }
 
   async create(
@@ -100,7 +103,7 @@ export class Designs {
       return id;
     });
     await this.notices.given({ projectId, ownerUserId: said.ownerUserId }, actorId);
-    return this.detail({ projectId, designId });
+    return this.detail(principal, { projectId, designId });
   }
 
   async update(
@@ -126,7 +129,7 @@ export class Designs {
       return isGiven ? { projectId, ownerUserId: after.ownerUserId } : null;
     });
     if (given) await this.notices.given(given, actorId);
-    return this.detail(at);
+    return this.detail(principal, at);
   }
 
   /** Takes off a design the family was never shown. One they saw is put away instead, and kept. */
@@ -148,15 +151,17 @@ export class Designs {
   }
 
   /** The design with every version of it; the caller has shown that it reaches the wedding. */
-  async detail({ projectId, designId: id }: DesignAt): Promise<DesignDetail> {
+  async detail(principal: Principal, at: DesignAt): Promise<DesignDetail> {
+    const { projectId, designId: id } = at;
     const row = await this.designs.find({ id, projectId });
     if (!row) throw errors.notFound();
     const versionIds = row.versions.map((version) => version.id);
-    const [notes, pictures] = await Promise.all([
+    const [notes, pictures, unanswered] = await Promise.all([
       this.comments.noteCounts("design_version", versionIds),
       this.pictures.list("design_version", versionIds),
+      this.conversations.unanswered(principal, projectId, [row]),
     ]);
-    return toDesign(row, notes, pictures);
+    return toDesign(row, { notes, pictures, unanswered });
   }
 
   /** One of the wedding's own functions that goes ahead; none is the whole wedding. */

@@ -14,15 +14,7 @@ import type { SegmentedTrackProps } from "./segmented-control.types";
 
 export interface SegmentRowProps extends Pick<
   SegmentedTrackProps,
-  | "options"
-  | "value"
-  | "onChange"
-  | "onReselect"
-  | "size"
-  | "variant"
-  | "fullWidth"
-  | "share"
-  | "testID"
+  "options" | "value" | "onChange" | "onReselect" | "size" | "variant" | "fullWidth" | "testID"
 > {
   /** Told where the selected segment is, once measured and whenever that changes. */
   readonly onSelectedFrame?: ((frame: TabSlot) => void) | undefined;

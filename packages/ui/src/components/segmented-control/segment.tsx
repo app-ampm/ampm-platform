@@ -8,7 +8,6 @@ import {
   segmentLabelStyles,
   segmentStyles,
   segmentTargetStyles,
-  type SegmentedControlShare,
   type SegmentedControlSize,
   type SegmentedControlVariant,
 } from "./segmented-control.styles";
@@ -22,7 +21,6 @@ export interface SegmentProps {
   readonly size: SegmentedControlSize;
   readonly variant: SegmentedControlVariant;
   readonly fullWidth: boolean;
-  readonly share?: SegmentedControlShare | undefined;
   readonly onChange: (value: string) => void;
   /** The segment was pressed while it is the selected one. */
   readonly onReselect?: (() => void) | undefined;
@@ -34,7 +32,7 @@ export interface SegmentProps {
 
 type PillProps = Pick<
   SegmentProps,
-  "option" | "selected" | "indicator" | "size" | "variant" | "fullWidth" | "share" | "testID"
+  "option" | "selected" | "indicator" | "size" | "variant" | "fullWidth" | "testID"
 >;
 
 /** "Waiting, 4", or the name alone where there is no count. */
@@ -42,8 +40,7 @@ const wordsOf = ({ label, badge }: SegmentedControlOption): string =>
   badge === undefined ? label : uiCopy.segmentedControl.withBadge(label, badge);
 
 /** The visible pill and its label; the pressable around it takes focus, hover and press. */
-function SegmentPill({ option, selected, indicator, testID, ...look }: PillProps) {
-  const { size, variant, fullWidth, share } = look;
+function SegmentPill({ option, selected, indicator, size, variant, fullWidth, testID }: PillProps) {
   const disabled = option.disabled === true;
   return (
     <View
@@ -54,7 +51,6 @@ function SegmentPill({ option, selected, indicator, testID, ...look }: PillProps
         indicator,
         disabled,
         fullWidth,
-        share,
         nested: true,
       })}
       testID={testID ? `${testID}-pill` : undefined}
@@ -85,7 +81,6 @@ export function Segment({
   option,
   size,
   fullWidth,
-  share,
   onChange,
   onReselect,
   onLayout,
@@ -114,10 +109,10 @@ export function Segment({
       onKeyUp={onKeyUp}
       disabled={disabled}
       onLayout={onLayout}
-      className={segmentTargetStyles({ size, disabled, fullWidth, share })}
+      className={segmentTargetStyles({ size, disabled, fullWidth })}
       testID={pill.testID}
     >
-      <SegmentPill {...{ option, size, fullWidth, share }} {...pill} />
+      <SegmentPill option={option} size={size} fullWidth={fullWidth} {...pill} />
     </Pressable>
   );
 }

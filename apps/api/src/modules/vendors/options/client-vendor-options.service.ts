@@ -28,7 +28,7 @@ const inTheSample = (view: ClientVendorOption): ClientVendorOption => ({
   ...view,
   answer: view.answer && {
     ...view.answer,
-    decidedBy: { ...view.answer.decidedBy, name: SAMPLE_DECIDER },
+    decidedBy: SAMPLE_DECIDER,
   },
 });
 

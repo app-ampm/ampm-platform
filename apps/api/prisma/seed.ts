@@ -11,7 +11,9 @@ import { GRANTABLE_CAPABILITIES, type StaffRole } from "@ampm/policy";
 
 import { PrismaClient } from "../src/generated/prisma/client.js";
 import { upsertDemoAccount, upsertDemoUser } from "../src/modules/demo/demo-baseline.js";
+import { keepSampleArt } from "../src/modules/demo/sample-designs.js";
 import { restoreSampleWedding } from "../src/modules/demo/sample-wedding.js";
+import { LocalStorageAdapter } from "../src/storage/local.adapter.js";
 import { seedConsultancyDemo } from "./seed-consultancy.js";
 import { seedHotels } from "./seed-hotels.js";
 import { seedHotelSubresources } from "./seed-hotel-subresources.js";
@@ -208,6 +210,7 @@ async function main(): Promise<void> {
   await seedWeddingDesigns(prisma, wedding);
   // The wedding a demo prospect looks around, as the nightly restore writes it (D-316).
   await restoreSampleWedding(prisma, new Date());
+  await keepSampleArt(new LocalStorageAdapter(process.env["STORAGE_LOCAL_DIR"] ?? ".storage", ""));
   console.log(
     "seeded roles, permissions, nine synthetic accounts, four synthetic hotels, Rhea's hotel " +
       `consultancy demo and wedding, the baseline configuration and ${GRANTABLE_CAPABILITIES.length} grantable capabilities`,

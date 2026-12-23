@@ -2,9 +2,9 @@ import { useAnswerVendor, useChooseVendor, useNoVendorSuits } from "@ampm/api-cl
 
 import { neededAfterYours } from "@/features/approvals/approvals.format";
 import { useReaderId } from "@/features/approvals/use-reader-id";
+import { useSayAnswer } from "@/features/approvals/use-say-answer";
 
 import { waitingPrice, type Offer } from "./family-works";
-import { useSayAnswer } from "./use-say-answer";
 
 export interface VendorChoice {
   /** Whoever of the family must say yes to the price after the reader; null when theirs settles it. */

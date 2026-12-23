@@ -5,6 +5,7 @@ import { setAccessToken } from "@/lib/session";
 import { failure, renderWithApi } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen } from "../../test/render";
+import { COLOURS, listedDesign, STAGE } from "../family-designs/family-designs.fixtures";
 import {
   jsonResponse,
   ME_DEMO,
@@ -15,6 +16,7 @@ import {
 import type * as RouterStub from "../portal/portal.test-router";
 import { WeddingFunctionScreen } from "../portal/wedding-function-screen";
 import { WeddingScreen } from "../portal/wedding-screen";
+import { familyDesignHref } from "./own-wedding.format";
 import {
   onWedding,
   OWN_WEDDING,
@@ -96,6 +98,18 @@ describe("the family's programme (CP-22)", () => {
     expect(String(screen.getByText("Sangeet").props.className)).not.toContain("line-through");
   });
 
+  it.each([390, 1440])(
+    "says what is designed for one and waits for their yes, at %i",
+    async (width) => {
+      mockWindow.width = width;
+      await showTab({
+        [`${WEDDING}/designs`]: data({ items: [STAGE, COLOURS].map(listedDesign) }),
+      });
+      expect(await screen.findByText("Sangeet stage, to decide")).toBeOnTheScreen();
+      expect(screen.getByLabelText(/^Sangeet, .*, Sangeet stage, to decide$/)).toBeOnTheScreen();
+    },
+  );
+
   it("names AMPM's people under it at a desk", async () => {
     mockWindow.width = 1440;
     await showTab();
@@ -119,6 +133,7 @@ describe("the family's programme (CP-22)", () => {
     const tabs = await screen.findAllByRole("tab");
     expect(tabs.map(({ props }) => props.accessibilityLabel)).toEqual([
       "Programme",
+      "Designs",
       "Vendors",
       "Budget",
       "Details",
@@ -181,6 +196,19 @@ describe("one function of it (CP-23)", () => {
     expect(screen.queryByText("Welcome drinks and dhol")).toBeNull();
     expect(screen.queryByText("236")).toBeNull();
   });
+
+  it.each([390, 1440])(
+    "shows what is designed for it, and for nothing else, at %i",
+    async (width) => {
+      mockWindow.width = width;
+      await showFunction({
+        [`${WEDDING}/designs`]: data({ items: [STAGE, COLOURS].map(listedDesign) }),
+      });
+      await fireEvent.press(await screen.findByTestId(`family-design-${STAGE.id}`));
+      expect(mockPush).toHaveBeenCalledWith(familyDesignHref(OWN_WEDDING.id, STAGE.id));
+      expect(screen.queryByTestId(`family-design-${COLOURS.id}`)).toBeNull();
+    },
+  );
 
   it("says the timings are to come while none is shared", async () => {
     await showFunction({

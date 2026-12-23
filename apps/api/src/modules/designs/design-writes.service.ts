@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { errors } from "@ampm/core";
-import { designStanding } from "@ampm/policy";
+import { designStanding, isDesignVersionSeen } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { PrismaService } from "../../db/prisma.service.js";
@@ -51,10 +51,6 @@ export function versionOf({ versions }: DesignRow, versionId: string): DesignVer
   return version;
 }
 
-/** Whether the family can look at a version: it was shown to them, and AMPM did not take it back. */
-const isSeen = ({ status }: DesignVersionRow): boolean =>
-  status !== "draft" && status !== "withdrawn";
-
 /**
  * What every change of a design goes through: the wedding is open and in reach, and it and the design are held until
  * the change is saved, in that order, as a family's answer is. Where the design then stands is never said by the
@@ -93,7 +89,7 @@ export class DesignWrites {
     const design = await this.designs.find({ id, projectId }, tx);
     if (!design) throw errors.notFound();
     const status = designStanding(design.versions);
-    const clientVisible = design.versions.some(isSeen);
+    const clientVisible = design.versions.some(isDesignVersionSeen);
     await this.designs.update(id, { status, clientVisible }, actorId, tx);
   }
 

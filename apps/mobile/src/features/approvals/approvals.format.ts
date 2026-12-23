@@ -13,7 +13,11 @@ import {
   type ClientApproval,
 } from "@ampm/core";
 
-import { budgetLineHref, familyVendorHref } from "@/features/own-weddings/own-wedding.format";
+import {
+  budgetLineHref,
+  familyDesignHref,
+  familyVendorHref,
+} from "@/features/own-weddings/own-wedding.format";
 
 /* What a family reads about something AMPM asked them to decide (CP-35, D-317, D-318). */
 
@@ -164,6 +168,7 @@ const PAGES: Readonly<Partial<Record<ApprovalRecordType, (approval: ClientApprov
   }),
   budget_line: ({ wedding, opens }) => budgetLineHref(wedding.id, opens.entityId),
   vendor_proposal: ({ wedding, opens }) => familyVendorHref(wedding.id, opens.entityId),
+  design_version: ({ wedding, opens }) => familyDesignHref(wedding.id, opens.entityId),
 };
 
 /** Where the family looks at what they are asked, and answers it. */

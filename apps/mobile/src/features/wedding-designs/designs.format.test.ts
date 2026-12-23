@@ -4,14 +4,13 @@ import { designMoveWords } from "./design-moves";
 import {
   designChip,
   designLine,
-  designScene,
   designSpoken,
   designsStanding,
   fixedNote,
   nextVersionNumber,
+  unansweredWords,
   versionChip,
   versionStanding,
-  whatItIs,
 } from "./designs.format";
 import { shareBlocker } from "./share-blocker";
 import {
@@ -96,15 +95,13 @@ describe("a design on its card", () => {
     );
   });
 
-  it("is drawn as what it is for until it has a picture, and as paper when it is printed", () => {
-    expect(designScene(WITH_FAMILY)).toBe("sangeet");
-    expect(designScene({ category: "invitation", function: WITH_FAMILY.function })).toBe("invite");
-    expect(designScene({ category: "render", function: null })).toBe("wedding");
-  });
-
-  it("says what it is and for what", () => {
-    expect(whatItIs(WITH_FAMILY)).toBe("Décor drawing, for Sangeet");
-    expect(whatItIs(AGREED)).toBe("Mood board, for the whole wedding");
+  it("says how much of what the family wrote waits for an answer (D-337)", () => {
+    expect(unansweredWords(WITH_FAMILY)).toBeNull();
+    expect(unansweredWords({ unansweredCount: 1 })).toBe("One comment to answer");
+    expect(unansweredWords({ unansweredCount: 3 })).toBe("3 comments to answer");
+    expect(designSpoken({ ...listed(AGREED), unansweredCount: 1 }, NOW)).toMatch(
+      /^Colours, Version 1, Approved 4.Nov, One comment to answer, /,
+    );
   });
 
   it("counts those in use, and the ones that wait for the family", () => {

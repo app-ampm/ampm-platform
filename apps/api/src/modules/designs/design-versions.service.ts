@@ -58,7 +58,7 @@ export class DesignVersions {
       });
       await this.writes.stand(held, actorId);
     });
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 
   async update(
@@ -79,7 +79,7 @@ export class DesignVersions {
         after: { summary },
       });
     });
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 
   /** Takes off a draft with its pictures. Its number is free again: the family never saw it. */
@@ -99,6 +99,6 @@ export class DesignVersions {
       });
       await this.writes.stand(held, actorId);
     });
-    return this.designs.detail(at);
+    return this.designs.detail(principal, at);
   }
 }

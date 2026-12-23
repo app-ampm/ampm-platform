@@ -99,6 +99,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
     name: "Family’s answer on a design",
     when: "When a family answers about a design, to whoever showed it and whoever works on it",
   },
+  "design.written": {
+    name: "Family wrote about a design",
+    when: "When a family writes about a design you showed them, to whoever works on it",
+  },
   "vendor.sent": {
     name: "Vendors sent to the family",
     when: "When you send a family vendors to choose from, however many at once",
@@ -110,6 +114,10 @@ export const WEDDING_MESSAGES: Readonly<Record<string, MessageMeta>> = {
   "vendor.message": {
     name: "Message about a vendor",
     when: "When you write to a family about one of their vendors",
+  },
+  "design.message": {
+    name: "Message about a design",
+    when: "When you write to a family about one of its designs",
   },
   "request.question": {
     name: "Question about a request",

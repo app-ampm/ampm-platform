@@ -4,6 +4,11 @@ import { storedDay, storedTime } from "../../db/stored-times.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { DEMO_USER, type DemoTableRestore } from "./demo-baseline.js";
 import {
+  clearSampleDesigns,
+  writeSampleDesigns,
+  type SampleDesignWriter,
+} from "./sample-designs.js";
+import {
   clearSampleVendors,
   writeSampleVendors,
   type SampleVendorWriter,
@@ -12,7 +17,7 @@ import {
 /*
  * The one wedding a demo prospect may look around (P-7, AC-03.5, D-316): invented people at invented places,
  * marked `is_demo` so that no member of staff ever meets it. The seed and the nightly restore both write it
- * from here, with its vendors (`sample-vendors.ts`). Its days are set anew each time, so it is always a few months
+ * from here, with its vendors (`sample-vendors.ts`) and its designs (`sample-designs.ts`). Its days are set anew each time, so it is always a few months
  * off. Later parts of a wedding add their sample rows here.
  */
 
@@ -158,7 +163,8 @@ const FUNCTIONS: readonly SampleFunction[] = [
 ];
 
 /** The slice of a Prisma client the sample is written through: the full client (seed) or a transaction. */
-type SampleWriter = SampleVendorWriter &
+type SampleWriter = SampleDesignWriter &
+  SampleVendorWriter &
   Pick<
     Prisma.TransactionClient,
     | "clientAccount"
@@ -206,13 +212,14 @@ async function upsertWedding(db: SampleWriter, dateFrom: Date): Promise<void> {
 /** Takes off everything that hangs under it, and nothing of any other wedding's. */
 async function clearParts(db: SampleWriter): Promise<number> {
   const project = { id: SAMPLE_WEDDING.id, isDemo: true };
+  const designs = await clearSampleDesigns(db, SAMPLE_WEDDING.id);
   const vendors = await clearSampleVendors(db, SAMPLE_WEDDING.id);
   const lines = await db.functionProgrammeItem.deleteMany({
     where: { weddingFunction: { project } },
   });
   const functions = await db.weddingFunction.deleteMany({ where: { project } });
   const venues = await db.externalVenue.deleteMany({ where: { project } });
-  return vendors + lines.count + functions.count + venues.count;
+  return designs + vendors + lines.count + functions.count + venues.count;
 }
 
 const linesOf = (programme: readonly Line[]) =>
@@ -275,6 +282,7 @@ export async function restoreSampleWedding(db: SampleWriter, now: Date): Promise
   const functions = await writeFunctions(db, dateFrom);
   const functionIds = new Map(FUNCTIONS.map((fn) => [fn.type, fn.id]));
   const vendors = await writeSampleVendors(db, SAMPLE_WEDDING.id, functionIds, now);
-  const inserted = 1 + venues.length + functions + vendors;
+  const designs = await writeSampleDesigns(db, SAMPLE_WEDDING.id, functionIds, now);
+  const inserted = 1 + venues.length + functions + vendors + designs;
   return { table: "wedding_projects", deleted, inserted };
 }

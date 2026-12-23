@@ -15,6 +15,8 @@ export interface DesignButtonsProps {
   readonly version: DesignVersion | null;
   readonly rights: DesignRights;
   readonly onAsk: (asking: DesignAsking) => void;
+  /** Whose comment waits for AMPM, and the way to answer it; left out while none does. */
+  readonly answer?: { readonly name: string; readonly onPress: () => void } | undefined;
 }
 
 type PartProps = Omit<DesignButtonsProps, "version"> & { readonly version: DesignVersion };
@@ -69,16 +71,28 @@ const Buttons = ({ children }: { readonly children: ReactNode }) => (
 );
 
 /**
- * What comes next for the version that is looked at (Admin-Designs): share a draft, take back what the family is
- * deciding on, or start another. The one gold button is the next step.
+ * What comes next for the version that is looked at (Admin-Designs): share a draft, answer what the family wrote, take
+ * back what they are deciding on, or start another. The one gold button is the next step.
  *
  *   <DesignButtons {...{ design, version, rights }} onAsk={setAsking} />
  */
-export function DesignButtons({ design, version, rights, onAsk }: DesignButtonsProps) {
+export function DesignButtons({ design, version, rights, onAsk, answer }: DesignButtonsProps) {
   const isDraft = version?.status === "draft";
+  // Another version is the next step where they asked for one; until then, their question is.
+  const isNext = !(needsAnother(version) && rights.canStart && !draftOf(design));
   return (
     <Buttons>
       {version && isDraft ? <DraftButtons {...{ design, version, rights, onAsk }} /> : null}
+      {answer ? (
+        <Button
+          variant={isNext ? "primary" : "secondary"}
+          icon="message"
+          onPress={answer.onPress}
+          testID="design-answer-family"
+        >
+          {`Answer ${answer.name}`}
+        </Button>
+      ) : null}
       {isDraft ? null : <StartButton {...{ design, version, rights, onAsk }} />}
       {version?.status === "shared" && rights.canTakeBack ? (
         <Button variant="secondary" onPress={() => onAsk("take-back")} testID="design-take-back">

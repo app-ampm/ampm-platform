@@ -3,6 +3,7 @@ import type { MediaOwnerType, MediaVisibility } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { PUBLISHABLE_RIGHTS } from "./media-content.js";
 
 /** The one record whose pictures are meant. */
 export interface PictureOwner {
@@ -22,6 +23,16 @@ const PICTURE_SELECT = {
 } as const satisfies Prisma.MediaAssetSelect;
 
 export type RecordPictureRow = Prisma.MediaAssetGetPayload<{ select: typeof PICTURE_SELECT }>;
+
+const SHOWN_SELECT = {
+  id: true,
+  ownerId: true,
+  caption: true,
+  thumbnailKey: true,
+  webKey: true,
+} as const satisfies Prisma.MediaAssetSelect;
+
+export type ShownPictureRow = Prisma.MediaAssetGetPayload<{ select: typeof SHOWN_SELECT }>;
 
 const IN_ORDER = [
   { sortOrder: "asc" },
@@ -64,6 +75,30 @@ export class RecordPicturesRepository {
       orderBy: [{ ownerId: "asc" }, ...IN_ORDER],
       distinct: ["ownerId"],
       select: { ownerId: true, thumbnailKey: true, webKey: true },
+    });
+  }
+
+  /** Those of these records' pictures that an audience may see, each record's in order; with `isFirst`, its first alone. */
+  async shown(
+    ownerType: MediaOwnerType,
+    ownerIds: readonly string[],
+    visibilities: readonly MediaVisibility[],
+    isFirst: boolean,
+  ): Promise<ShownPictureRow[]> {
+    if (ownerIds.length === 0) return [];
+    return this.prisma.mediaAsset.findMany({
+      where: {
+        ownerType,
+        ownerId: { in: [...ownerIds] },
+        kind: "image",
+        scanStatus: "clean",
+        visibility: { in: [...visibilities] },
+        rightsStatus: { in: [...PUBLISHABLE_RIGHTS] },
+        deletedAt: null,
+      },
+      orderBy: [{ ownerId: "asc" }, ...IN_ORDER],
+      ...(isFirst && { distinct: ["ownerId"] }),
+      select: SHOWN_SELECT,
     });
   }
 

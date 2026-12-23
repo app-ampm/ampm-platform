@@ -1,4 +1,4 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   clientApproval,
   clientVendorOption,
@@ -17,6 +17,7 @@ import {
 import { useApiClient } from "../provider";
 import { CLIENT_APPROVALS_QUERY_KEY } from "./approval-keys";
 import { CLIENT_WEDDINGS_QUERY_KEY } from "./use-client-weddings";
+import { useWeddingOf, type WeddingOf } from "./use-wedding-of";
 
 /*
  * The vendors AMPM sent a family, as they read and answer them (CP-26, CP-27, D-330, D-333): who each is, their work
@@ -50,36 +51,13 @@ export function useClientVendors(projectId: string) {
   return useQuery<ClientVendorOptionList>({ ...queryOf(projectId), enabled: projectId !== "" });
 }
 
-export interface WeddingOfVendor {
-  /** Null once every wedding was read and none has it. */
-  readonly projectId: string | null | undefined;
-  readonly error: Error | null;
-  readonly refetch: () => void;
-}
-
 /**
  * Which of the family's weddings a vendor was sent for: a message about one names the vendor alone.
  *
  *   const { projectId } = useWeddingOfVendor(optionId, weddings.map(({ id }) => id));
  */
-export function useWeddingOfVendor(
-  optionId: string,
-  projectIds: readonly string[],
-): WeddingOfVendor {
-  const queryOf = useVendorsQuery();
-  return useQueries({
-    queries: projectIds.map((projectId) => queryOf(projectId)),
-    combine: (results) => {
-      const at = results.findIndex(({ data }) => data?.items.some(({ id }) => id === optionId));
-      const isAllRead = results.every(({ data }) => data !== undefined);
-      return {
-        projectId: projectIds[at] ?? (isAllRead ? null : undefined),
-        error: results.find(({ isError }) => isError)?.error ?? null,
-        refetch: () => results.forEach((result) => void result.refetch()),
-      };
-    },
-  });
-}
+export const useWeddingOfVendor = (optionId: string, projectIds: readonly string[]): WeddingOf =>
+  useWeddingOf(optionId, projectIds, useVendorsQuery());
 
 /** Every version of every price they were shown, each vendor's newest first, with what they were asked about it. */
 export function useClientVendorPrices(projectId: string) {

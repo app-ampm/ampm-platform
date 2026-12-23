@@ -79,8 +79,17 @@ export class DesignsRepository {
     });
   }
 
+  /** Those of a wedding that its family can look at. */
+  shown(projectId: string): Promise<DesignRow[]> {
+    return this.prisma.designItem.findMany({
+      where: { projectId, clientVisible: true, deletedAt: null },
+      orderBy: { id: "asc" },
+      select: DESIGN_SELECT,
+    });
+  }
+
   find(
-    where: { readonly id: string; readonly projectId?: string },
+    where: { readonly id: string; readonly projectId?: string; readonly clientVisible?: true },
     tx: Tx = this.prisma,
   ): Promise<DesignRow | null> {
     return tx.designItem.findFirst({

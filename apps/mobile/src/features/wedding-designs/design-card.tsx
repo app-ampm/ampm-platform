@@ -3,11 +3,12 @@ import { View } from "react-native";
 import type { DesignListItem } from "@ampm/core";
 import { Card, Row, StatusChip, Text, useLargeText } from "@ampm/ui";
 
+import { DesignCover } from "@/features/designs/design-cover";
 import { weddingDesignHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
-import { DesignCover } from "./design-cover";
 import { designChip, designLine, designSpoken, versionName } from "./designs.format";
+import { ToAnswer } from "./to-answer";
 
 export interface DesignCardProps {
   readonly projectId: string;
@@ -51,6 +52,7 @@ export function DesignCard({ projectId, design }: DesignCardProps) {
         <Row>
           <StatusChip {...designChip(design, now)} wraps />
         </Row>
+        <ToAnswer design={design} />
         <Text tone="muted" numberOfLines={lines}>
           {designLine(design, now)}
         </Text>

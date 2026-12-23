@@ -53,6 +53,25 @@ export function designStanding(versions: readonly Version[]): DesignStanding {
   return current.status === "approved" ? "approved" : "in_progress";
 }
 
+/**
+ * Whether the family can look at a version: it was shown to them, and AMPM did not take it back.
+ *
+ * @example
+ * versions.filter(isDesignVersionSeen); // neither the draft nor the one that was withdrawn
+ */
+export const isDesignVersionSeen = ({ status }: Pick<Version, "status">): boolean =>
+  status !== "draft" && status !== "withdrawn";
+
+/**
+ * The one version of a design that is talked about with the family (AC-09.5, D-337): the newest it can look at. What
+ * was said of the ones before it is a record; null while the family has seen none.
+ *
+ * @example
+ * designTalkedAbout([{ versionNumber: 1, status: "superseded" }, { versionNumber: 2, status: "shared" }]); // version 2
+ */
+export const designTalkedAbout = <V extends Version>(versions: readonly V[]): V | null =>
+  newest(versions.filter(isDesignVersionSeen));
+
 /** The design somebody would put away or bring back. */
 interface DesignPlace {
   readonly projectId: string;
