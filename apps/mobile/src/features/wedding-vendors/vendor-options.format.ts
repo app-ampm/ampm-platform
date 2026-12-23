@@ -159,7 +159,7 @@ export function optionStanding(option: VendorOptionItem, now: Date): string {
     case "shortlisted":
       return `The family put them on their shortlist${on}. They haven’t decided yet.`;
     case "selected":
-      return `The family chose them${on}. The contract comes next.`;
+      return `The family chose them${on}. Once the price is agreed, the contract comes next.`;
     case "contracted":
       return "The contract is signed. What they bring comes next.";
     case "delivering":

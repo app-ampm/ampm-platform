@@ -18,7 +18,7 @@ function WhatCell({ approval }: CellProps) {
     <Row gap={3.5}>
       <RecordPicture record={approval} className="h-11.5 w-14 shrink-0 rounded-lg" />
       <View className="min-w-0 flex-1">
-        <Text weight="extrabold" numberOfLines={1}>
+        <Text weight="extrabold" numberOfLines={3}>
           {approval.title}
         </Text>
         <Text tone="muted" numberOfLines={2} className="text-md">

@@ -4,6 +4,7 @@ import { Card, cn, Icon, Row, StatusChip, Text, useLayoutAt } from "@ampm/ui";
 
 import { DesignCover } from "@/features/designs/design-cover";
 import { whatItIs } from "@/features/designs/design-look";
+import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
 import { versionName } from "@/features/shown-versions/version.format";
 import { weddingDesignHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -23,12 +24,7 @@ function Words({ design }: Pick<DesignCardProps, "design">) {
   const notes = notesWords(design.current?.noteCount ?? 0);
   return (
     <>
-      <Row gap={3} align="start" justify="between" wrap>
-        <Text variant="title" className="min-w-36 flex-1">
-          {design.title}
-        </Text>
-        <StatusChip {...designChip(design, now)} />
-      </Row>
+      <TitleWithChip title={design.title} chip={<StatusChip {...designChip(design, now)} />} />
       <Text weight="bold">{`${versionName(design)}. ${whatItIs(design)}`}</Text>
       {design.current?.summary ? <Text>{design.current.summary}</Text> : null}
       <Text tone="muted">{designLine(design, now)}</Text>

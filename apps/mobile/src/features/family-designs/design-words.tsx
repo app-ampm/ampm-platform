@@ -1,6 +1,6 @@
 import { hasSampleWedding, useMe } from "@ampm/api-client";
 import type { ClientDesignDetail, ClientDesignVersion } from "@ampm/core";
-import { Callout, Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Callout, Stack, StatusChip, Text } from "@ampm/ui";
 
 import { DesignThreads } from "@/features/designs/design-threads";
 import type { DesignTalk } from "@/features/designs/use-design-talk";
@@ -9,6 +9,7 @@ import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { SettledCard } from "@/features/shown-versions/settled-card";
 import { EARLIER, isNewest, standingChip } from "@/features/shown-versions/shown-version.format";
 import { TheirAnswer } from "@/features/shown-versions/their-answer";
+import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { DesignAnswers } from "./design-answers";
@@ -28,12 +29,11 @@ export function DesignTitle({ design, version }: Pick<DesignWordsProps, "design"
   const chip = isNewest(design, version) ? standingChip(placed, new Date()) : EARLIER;
   return (
     <Stack gap={2.5}>
-      <Row gap={3} align="start" justify="between" wrap>
-        <Text variant="title" accessibilityRole="header" className="min-w-36 flex-1">
-          {design.title}
-        </Text>
-        <StatusChip {...chip} testID="design-standing" />
-      </Row>
+      <TitleWithChip
+        title={design.title}
+        chip={<StatusChip {...chip} testID="design-standing" />}
+        isHeading
+      />
       <Text tone="muted">{fromLine(design, version)}</Text>
       {version.summary ? <Text>{version.summary}</Text> : null}
     </Stack>

@@ -56,7 +56,7 @@ describe("the bar in four parts", () => {
 
   it("speaks each amount in full", () => {
     expect(moneyParts(BUDGET, PAYMENTS)[1]).toMatchObject({
-      label: "Due now, ₹6.5 L",
+      label: "Due now, ₹6.5 lakh",
       spoken: "Due now, ₹6,50,000",
     });
   });

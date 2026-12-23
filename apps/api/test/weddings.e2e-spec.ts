@@ -88,7 +88,10 @@ describe("Weddings (e2e)", () => {
     expect(await listed("local:admin", `${mine}&status=closed`)).toEqual([]);
     const pm = await suite.userId("local:pm");
     expect(await listed("local:admin", `${mine}&leadUserId=${pm}`)).toEqual([ours]);
-    const { destination } = (await get("local:admin", `/${ours}`)).body.data;
+    const { destination, account } = (await get("local:admin", `/${ours}`)).body.data;
+    // One client's, for the client's own page (D-344).
+    expect(await listed("local:admin", `&accountId=${account.id}`)).toContain(ours);
+    expect(await listed("local:admin", `&accountId=${suite.otherAccountId}`)).not.toContain(ours);
     expect(destination.name).toBe("Jaipur");
     expect(await listed("local:admin", `${mine}&destinationId=${destination.id}`)).toEqual([ours]);
     // A wedding over New Year is in both months; one in November is in neither.

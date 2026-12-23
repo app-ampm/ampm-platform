@@ -74,7 +74,8 @@ const part = (key: string, name: string, value: number, tone: SharePart["tone"])
   key,
   value,
   tone,
-  label: `${name}, ${short(value)}`,
+  // Written as the headline above writes it, so one amount never reads as two.
+  label: `${name}, ${long(value)}`,
   spoken: `${name}, ${full(value)}`,
 });
 

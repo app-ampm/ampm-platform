@@ -6,7 +6,7 @@ import { ConfigService } from "../admin/config/config.service.js";
 import { ClientApprovalsService } from "../approvals/client-approvals.service.js";
 import { ClientWeddingsService } from "../projects/client-weddings.service.js";
 import { BudgetLinesRepository } from "./budget-lines.repository.js";
-import { toClientLine } from "./budget-lines.view.js";
+import { toClientLine, toClientVendorPrice } from "./budget-lines.view.js";
 import { BudgetVersionsRepository } from "./budget-versions.repository.js";
 import { toClientBudget } from "./wedding-budget.view.js";
 
@@ -47,6 +47,11 @@ export class ClientBudgetService {
       approval,
     }));
     const policy = await this.config.get("budget.family_view");
-    return { line: toClientLine(row, policy), showsPlanned: policy.showsPlanned, asks };
+    return {
+      line: toClientLine(row, policy),
+      showsPlanned: policy.showsPlanned,
+      vendorPrice: toClientVendorPrice(row),
+      asks,
+    };
   }
 }

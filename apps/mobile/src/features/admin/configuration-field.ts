@@ -13,9 +13,9 @@ export interface ConfigEditField {
   readonly min?: number;
   /** For `int`: the largest value the schema allows. */
   readonly max?: number;
-  /** For `enumSet` and `choice`: the options to choose from. */
+  /** For `enumSet` and `choice`: the options to choose from. For `flagMap`: the switches always there. */
   readonly options?: readonly string[];
-  /** For `choice`: a line under each option saying what it does. */
+  /** For `choice` and `flagMap`: a line under each option saying what it does. */
   readonly optionHelp?: Readonly<Record<string, string>>;
   /** For `text`: the longest text the schema allows; a blank text is saved as none. */
   readonly maxLength?: number;

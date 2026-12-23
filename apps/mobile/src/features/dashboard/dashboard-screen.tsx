@@ -6,6 +6,7 @@ import {
   useMe,
   useStaffAccess,
   useStaffDashboard,
+  useTeamRequestCounts,
   type CursorListResult,
 } from "@ampm/api-client";
 import type { ConversationView, MeResponse } from "@ampm/core";
@@ -15,6 +16,7 @@ import { viewQuery } from "@/features/chat-console/console.format";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { NewLeadSheet } from "@/features/sales/new-lead-sheet";
 import { useYoursToday } from "@/features/tasks/yours-today";
+import { useTeamRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { SignOutButton } from "@/navigation/sign-out-button";
 import type { StaffAreaKey } from "@/navigation/staff-area-list";
@@ -43,13 +45,12 @@ function WithChats({ children }: { readonly children: (chats: ChatSummary | null
 
 function DashboardForMe({ me }: { readonly me: MeResponse }) {
   const dashboard = useStaffDashboard();
+  const { canOpen } = useTeamRequestPermissions();
+  const requests = useTeamRequestCounts(undefined, { enabled: canOpen }).data?.forYou ?? 0;
   const areas: ReadonlySet<StaffAreaKey> = new Set(staffAreasFor(me).map((area) => area.key));
-  if (!areas.has("chat")) return <DashboardBody dashboard={dashboard} areas={areas} chats={null} />;
-  return (
-    <WithChats>
-      {(chats) => <DashboardBody dashboard={dashboard} areas={areas} chats={chats} />}
-    </WithChats>
-  );
+  const day = { dashboard, areas, requests };
+  if (!areas.has("chat")) return <DashboardBody {...day} chats={null} />;
+  return <WithChats>{(chats) => <DashboardBody {...day} chats={chats} />}</WithChats>;
 }
 
 /** Who is looking decides the page, so it waits for `/me`; without it, the way back in or out. */
@@ -95,8 +96,8 @@ function NewLeadButton({ onPress }: { readonly onPress: () => void }) {
 /**
  * TW-01, the team's home (Admin-Home, D-233), where staff land after sign-in: a greeting and the day,
  * then the one thing that needs someone now in gold beside what is the person's own to do today and the
- * clients waiting for a reply in chat, and with them the lists the role looks after (new leads, old hotel rates, subscriptions about to end),
- * each opening filtered to what it counts. A role with none of these says what comes next.
+ * clients waiting for a reply in chat, and with them the lists the role looks after (new leads, old hotel
+ * rates, subscriptions about to end), each opening filtered to what it counts. A role with none of these says what comes next.
  *
  *   <DashboardScreen tabBar={<AppTabBar />} />
  */

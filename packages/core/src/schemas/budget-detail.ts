@@ -39,6 +39,8 @@ export const clientBudgetLine = z.object({
   line: budgetLineClientView,
   /** Whether AMPM shows them what it plans before it asks (`budget.family_view`). */
   showsPlanned: z.boolean(),
+  /** The vendor whose price they said yes to for it, and that price; null where they agreed to it another way. */
+  vendorPrice: z.object({ vendorName: z.string(), amount: money }).strict().nullable(),
   asks: z.array(
     z.object({
       /** What AMPM wrote about the line when it asked. */

@@ -16,8 +16,8 @@ import { AttentionCard } from "./attention-card";
 import {
   attentionCard,
   dashboardCards,
-  type ChatSummary,
   type DashboardCard,
+  type WaitingClients,
 } from "./dashboard.format";
 import { WaitingChats } from "./waiting-chats";
 
@@ -83,11 +83,9 @@ function OtherLists({
   );
 }
 
-export interface DashboardBodyProps {
+export interface DashboardBodyProps extends WaitingClients {
   readonly dashboard: UseQueryResult<StaffDashboard>;
   readonly areas: ReadonlySet<StaffAreaKey>;
-  /** Null for a role without the chat console, and until its conversations load. */
-  readonly chats: ChatSummary | null;
 }
 
 interface DayWithTasksProps {
@@ -139,8 +137,10 @@ function DashboardLoaded({
   data,
   areas,
   chats,
+  requests,
 }: Omit<DashboardBodyProps, "dashboard"> & { readonly data: StaffDashboard }) {
-  const cards = dashboardCards(data, chats, {
+  const clients = { chats, requests };
+  const cards = dashboardCards(data, clients, {
     leads: areas.has("leads"),
     enquiries: areas.has("enquiries"),
     finance: areas.has("finance"),
@@ -148,13 +148,13 @@ function DashboardLoaded({
   });
   const hasTasks = areas.has("tasks");
   if (cards.length === 0 && !areas.has("chat") && !hasTasks) return <NothingYet />;
-  const attention = attentionCard(data, chats);
+  const attention = attentionCard(data, clients);
   const answers = areas.has("chat") || areas.has("enquiries");
   const first = cards.find(({ key }) => key === attention);
   // The chats have a card of their own, so they never also show among the lists.
   const others = cards.filter(({ key }) => key !== attention && key !== "chat");
   const waiting = chats ? <WaitingChats chats={chats} /> : null;
-  const needed = answers ? <AttentionCard card={first} /> : null;
+  const needed = answers || first ? <AttentionCard card={first} /> : null;
   const late = areas.has("weddings") ? <LateWeddingsPanel /> : null;
   if (hasTasks) {
     return <DayWithTasks needed={needed} waiting={waiting} late={late} others={others} />;
@@ -172,7 +172,7 @@ function DashboardLoaded({
 }
 
 /** What the day holds: its loading and error states, then the cards the person's areas show. */
-export function DashboardBody({ dashboard, areas, chats }: DashboardBodyProps) {
+export function DashboardBody({ dashboard, ...rest }: DashboardBodyProps) {
   const goToSignIn = useGoToSignIn();
   if (dashboard.isPending) return <DashboardLoading />;
   if (dashboard.isError) {
@@ -185,5 +185,5 @@ export function DashboardBody({ dashboard, areas, chats }: DashboardBodyProps) {
       />
     );
   }
-  return <DashboardLoaded data={dashboard.data} areas={areas} chats={chats} />;
+  return <DashboardLoaded data={dashboard.data} {...rest} />;
 }

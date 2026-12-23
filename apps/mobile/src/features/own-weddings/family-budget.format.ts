@@ -39,9 +39,13 @@ export function standsUntil({ approved }: BudgetLineClientView): string | null {
   return `You approved ${priceOf(approved)} before. That stands unless you say yes to this.`;
 }
 
-/** How an amount came to be agreed: their yes to it, AMPM putting it right since, or the hotel's proposal. */
-function agreedWords(approved: Money, asks: readonly FamilyAsk[]): string {
-  const yes = asks.find(({ approval }) => approval.status === "approved")?.approval.amount;
+/** How an amount came to be agreed: a vendor's price, their yes to the line, or the hotel's proposal. */
+function agreedWords(approved: Money, { asks, vendorPrice }: ClientBudgetLine): string {
+  if (vendorPrice?.amount.minor === approved.minor) {
+    return `You said yes to this price from ${vendorPrice.vendorName}. We’ll ask you before it changes.`;
+  }
+  const asked = asks.find(({ approval }) => approval.status === "approved")?.approval.amount;
+  const yes = vendorPrice?.amount ?? asked;
   if (!yes) return "You agreed this when you accepted the hotel’s proposal.";
   if (yes.minor === approved.minor) return "You said yes to this. We’ll ask you before it changes.";
   return `You said yes to ${priceOf(yes)}. We’ve put the amount right since.`;
@@ -69,9 +73,10 @@ export function lineAmountWords(
 }
 
 /** Where a line stands while nothing about it waits for them. */
-export function familyStanding({ line, asks, showsPlanned }: ClientBudgetLine, now: Date): string {
+export function familyStanding(found: ClientBudgetLine, now: Date): string {
+  const { line, asks, showsPlanned } = found;
   const { approved, estimate } = line;
-  if (approved) return agreedWords(approved, asks);
+  if (approved) return agreedWords(approved, found);
   const last = asks[0]?.approval;
   if (last?.status === "revision_requested" || last?.status === "rejected") {
     const on = last.decidedAt ? ` on ${formatShortDay(last.decidedAt, now)}` : "";

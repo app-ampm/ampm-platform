@@ -165,6 +165,9 @@ function onColour(surface: Hex, ink: Hex, onInk: Hex): SurfaceScope {
  */
 export const surfaceScopes = {
   "on-paper": {
+    // Said again, as "on-night" does: a paper card can stand on a function's colour, whose main action isn't gold.
+    brand: palette.gold,
+    "brand-ink": palette.midnight,
     surface: palette.pearl,
     "surface-elevated": palette.field,
     "surface-inset": palette.pearlShade,

@@ -76,16 +76,18 @@ describe("the budget of a wedding (TW-36, D-323)", () => {
   );
 
   it.each([
-    [1440, true],
-    [1024, false],
+    [1440, true, true],
+    [1024, false, true],
+    [820, false, false],
   ])(
-    "has a column for what was spent only where there is room: at %i, %s",
-    async (width, isThere) => {
+    "has columns for what was spent and for the margin only where there is room: at %i, %s and %s",
+    async (width, isThere, hasMargin) => {
       mockWindow.width = width;
       await renderWithApi(page, budgetApi(weddingsMe(["FA"])).fetch);
       expect((await inside("budget-margin")).getByText("₹1,00,000 spent so far")).toBeOnTheScreen();
       const table = await inside("budget-table");
       expect(table.queryByText("Spent") !== null).toBe(isThere);
+      expect(table.queryByText("Margin") !== null).toBe(hasMargin);
       expect(table.getByText("Our cost")).toBeOnTheScreen();
     },
   );

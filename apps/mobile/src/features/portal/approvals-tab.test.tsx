@@ -117,6 +117,7 @@ describe("the Approvals tab on a phone", () => {
     expect(await screen.findByText("Your wedding is on hold")).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Look at it, Raj Niwas Palace" })).toBeOnTheScreen();
     expect(screen.queryByText("Waiting for Kabir")).toBeNull();
+    expect(screen.queryByText(/can still decide|then tell us/)).toBeNull();
   });
 });
 

@@ -31,12 +31,17 @@ type Waiting = ReturnType<typeof useClientApprovals>;
 
 function Header({ waiting }: { readonly waiting: Waiting }) {
   const readerId = useReaderId();
+  const stopOf = useWeddingStops();
   const isReady = !waiting.isPending && !waiting.isError;
+  const { items = [] } = waiting;
+  // The note under the title says why nothing can be answered: "tell us" would say the opposite.
+  const isStopped = items.length > 0 && items.every(({ wedding }) => stopOf(wedding.id) !== null);
+  const line = isStopped ? undefined : approvalsLine(yoursFirst(items), readerId);
   return (
     <ScreenHeader
       size="display"
-      title={isReady ? approvalsTitle(waiting.items, waiting.hasMore) : "Approvals"}
-      subtitle={isReady ? approvalsLine(yoursFirst(waiting.items), readerId) : undefined}
+      title={isReady ? approvalsTitle(items, waiting.hasMore) : "Approvals"}
+      subtitle={isReady ? line : undefined}
     />
   );
 }

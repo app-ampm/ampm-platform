@@ -22,7 +22,10 @@ export interface ServiceAgreementsQuery {
 }
 
 /** The client's own service agreements (`GET /crm/portal/service-agreements`); CLIENT fields only. */
-export function useServiceAgreements(query: ServiceAgreementsQuery = {}) {
+export function useServiceAgreements(
+  query: ServiceAgreementsQuery = {},
+  { enabled = true }: { readonly enabled?: boolean } = {},
+) {
   const api = useApiClient();
   const params = new URLSearchParams();
   if (query.status) params.set("status", query.status);
@@ -37,6 +40,7 @@ export function useServiceAgreements(query: ServiceAgreementsQuery = {}) {
         serviceAgreementClientPage,
         signal,
       ),
+    enabled,
   });
 }
 

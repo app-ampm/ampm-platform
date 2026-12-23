@@ -123,10 +123,11 @@ function named(search: string): Prisma.WeddingProjectWhereInput {
 }
 
 function filters(query: WeddingProjectListQuery): Prisma.WeddingProjectWhereInput[] {
-  const { view, status, leadUserId, destinationId, month, search } = query;
+  const { view, status, accountId, leadUserId, destinationId, month, search } = query;
   return [
     view ? inView(view) : {},
     status ? { status } : {},
+    accountId ? { accountId } : {},
     leadUserId ? { projectLeadUserId: leadUserId } : {},
     destinationId ? { destinationId } : {},
     month ? inMonth(month) : {},

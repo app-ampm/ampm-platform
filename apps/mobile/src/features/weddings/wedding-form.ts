@@ -113,6 +113,20 @@ export function clientDates(
   return { dateFrom, dateTo };
 }
 
+/**
+ * The agreement a new wedding is planned under, for a form that names none: the only one the client has said yes to.
+ * Of two, somebody chooses.
+ */
+export function clientAgreement(
+  draft: WeddingDraft,
+  { serviceAgreements }: WeddingAccountSetup,
+): Partial<WeddingDraft> {
+  const [only, second] = serviceAgreements.filter(
+    ({ status }) => status === "accepted" || status === "active",
+  );
+  return draft.agreementId === null && only && !second ? { agreementId: only.id } : {};
+}
+
 /** A place chosen: a hotel known to be somewhere else no longer fits. */
 export function withPlace(draft: WeddingDraft, destinationId: string): Partial<WeddingDraft> {
   const isElsewhere = draft.hotel !== null && draft.hotel.destinationId !== destinationId;

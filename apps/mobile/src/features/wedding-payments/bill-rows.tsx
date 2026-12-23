@@ -11,7 +11,7 @@ import { billAbout, billChip, billSummary } from "./bills.format";
 
 function BillMarks({ bill }: { readonly bill: WeddingBill }) {
   return (
-    <Row gap={2} align="center" wrap>
+    <Row gap={2} align="center" wrap className="shrink">
       <View>
         <StatusChip {...billChip(bill, new Date())} size="sm" />
       </View>

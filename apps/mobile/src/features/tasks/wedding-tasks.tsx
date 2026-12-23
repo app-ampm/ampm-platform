@@ -6,12 +6,13 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { NextTasks } from "./next-tasks";
 import { tasksHref } from "./tasks.format";
+import { useTaskPermissions } from "./use-task-permissions";
 
 const SHOWN = 4;
 
 /**
  * What is next to do for one wedding, on its own page (Admin-Wedding), whoever does it, the soonest due first.
- * Nothing for someone whose role reads no tasks.
+ * Nothing for someone whose role reads no tasks; someone who reads only their own is told of those alone.
  *
  *   <WeddingTasks wedding={wedding} />
  */
@@ -22,14 +23,21 @@ export function WeddingTasks({
 }) {
   const link = usePageLink();
   const me = useMe().data;
+  const { readsAllOf } = useTaskPermissions();
   if (!me || !hasStaffArea(me, "tasks")) return null;
+  const readsAll = readsAllOf(wedding.id);
   return (
     <NextTasks
       title="Next to do"
       asked={{ projectId: wedding.id, limit: SHOWN }}
-      none="Nothing is left to do for this wedding."
+      none={
+        readsAll ? "No task is open on this wedding." : "No open task on this wedding is yours."
+      }
       isOnItsWedding
-      more={{ label: "All its tasks", ...link(tasksHref(wedding.id)) }}
+      more={{
+        label: readsAll ? "All its tasks" : "Your tasks on it",
+        ...link(tasksHref(wedding.id)),
+      }}
       testID="wedding-tasks"
     />
   );

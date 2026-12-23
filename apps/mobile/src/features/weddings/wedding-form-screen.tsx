@@ -63,12 +63,15 @@ function FormHeader({ wedding, onBack }: FormHeaderProps) {
 }
 
 /** A wedding being made (`null`) or changed: its cards, and the one button at the foot. */
-function WeddingFormPage({ wedding }: Pick<FormHeaderProps, "wedding">) {
+function WeddingFormPage({
+  wedding,
+  clientId = null,
+}: Pick<FormHeaderProps, "wedding"> & { readonly clientId?: string | null }) {
   const router = useRouter();
   const isNew = wedding === null;
   const back = useBackTo(wedding ? weddingHref(wedding.id) : "/weddings");
   const { canEditNotes } = useWeddingPermissions();
-  const form = useWeddingForm(wedding);
+  const form = useWeddingForm(wedding, clientId);
   const page = useUnsavedPage(form.isChanged);
   const onSave = (): void =>
     form.save((projectId) =>
@@ -190,6 +193,8 @@ function CreateGate({ home, children }: { readonly home: Href; readonly children
 export interface WeddingFormScreenProps {
   /** The wedding to change; left out to make one. */
   readonly projectId?: string | undefined;
+  /** The client a new one is for, when it is opened from their page. */
+  readonly clientId?: string | undefined;
 }
 
 /**
@@ -198,13 +203,14 @@ export interface WeddingFormScreenProps {
  * agreements along. Leaving asks first while anything is not saved.
  *
  *   <WeddingFormScreen />                       // a new wedding
+ *   <WeddingFormScreen clientId={accountId} />  // a new one for this client
  *   <WeddingFormScreen projectId={projectId} /> // one already made
  */
-export function WeddingFormScreen({ projectId }: WeddingFormScreenProps) {
+export function WeddingFormScreen({ projectId, clientId }: WeddingFormScreenProps) {
   if (projectId !== undefined) return <EditWedding projectId={projectId} />;
   return (
     <CreateGate home="/weddings">
-      <WeddingFormPage wedding={null} />
+      <WeddingFormPage wedding={null} clientId={clientId ?? null} />
     </CreateGate>
   );
 }

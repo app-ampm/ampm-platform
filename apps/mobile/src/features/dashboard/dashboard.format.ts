@@ -56,7 +56,16 @@ export function chatSummary(
   return { waiting, overdue, alertMinutes, isFloor: hasMore };
 }
 
-export type DashboardCardKey = "leads" | "enquiries" | "chat" | "subscriptions" | "hotels";
+/** Who waits for AMPM beside what the day itself counts. */
+export interface WaitingClients {
+  /** Null for a role without the chat console, and until its conversations load. */
+  readonly chats: ChatSummary | null;
+  /** What families asked about their weddings that this person may take on, or has still to answer. */
+  readonly requests: number;
+}
+
+export type DashboardCardKey =
+  "leads" | "enquiries" | "chat" | "requests" | "subscriptions" | "hotels";
 
 /** One list the person looks after: what it holds now, and the filtered list it opens. */
 export interface DashboardCard {
@@ -122,6 +131,20 @@ function chatCard(chats: ChatSummary): DashboardCard {
   };
 }
 
+function requestsCard(count: number): DashboardCard {
+  const isOne = count === 1;
+  return {
+    key: "requests",
+    title: counted(count, "request waits for you", "requests wait for you"),
+    detail: isOne
+      ? "A family asked this about their wedding"
+      : "Families asked these about their weddings",
+    action: isOne ? "Read it" : "Read them",
+    href: "/weddings/requests",
+    scene: "wedding",
+  };
+}
+
 function subscriptionsCard(
   subscriptions: NonNullable<StaffDashboard["subscriptions"]>,
 ): DashboardCard {
@@ -171,16 +194,17 @@ export interface CardAreas {
 
 /**
  * The cards a person sees (TW-01): a list the server counted (null is not theirs to see) that their
- * areas show, and the chats when their console is there.
+ * areas show, the chats when their console is there, and what families asked while something waits.
  */
 export function dashboardCards(
   data: StaffDashboard,
-  chats: ChatSummary | null,
+  { chats, requests }: WaitingClients,
   areas: CardAreas,
 ): DashboardCard[] {
   return [
     chats ? chatCard(chats) : null,
     data.enquiries && areas.enquiries ? enquiriesCard(data.enquiries) : null,
+    requests > 0 ? requestsCard(requests) : null,
     data.hotels && areas.hotels ? hotelsCard(data.hotels) : null,
     data.leads && areas.leads ? leadsCard(data.leads) : null,
     data.subscriptions && areas.finance ? subscriptionsCard(data.subscriptions) : null,
@@ -189,14 +213,15 @@ export function dashboardCards(
 
 /**
  * The one card in gold (gold is action, one per screen): chats nobody has taken in time first, then the
- * enquiries waiting on AMPM; none when nothing is waiting.
+ * enquiries waiting on AMPM, then what families asked about their weddings; none when nothing is waiting.
  */
 export function attentionCard(
   data: StaffDashboard,
-  chats: ChatSummary | null,
+  { chats, requests }: WaitingClients,
 ): DashboardCardKey | null {
   if (chats && chats.overdue > 0) return "chat";
   if (data.enquiries && data.enquiries.waiting > 0) return "enquiries";
+  if (requests > 0) return "requests";
   return null;
 }
 

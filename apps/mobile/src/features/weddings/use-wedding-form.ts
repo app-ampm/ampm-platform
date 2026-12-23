@@ -21,6 +21,7 @@ import { useFieldFocus, type FieldFocus } from "@/features/hotels-admin/use-fiel
 import { useWeddingPermissions } from "./use-wedding-permissions";
 import {
   checkDraft,
+  clientAgreement,
   clientDates,
   createBody,
   draftFromWedding,
@@ -61,18 +62,37 @@ export interface WeddingForm {
   readonly save: (onSaved: (projectId: string) => void) => void;
 }
 
-/** The draft, and the client's rough dates put into a form with none as soon as they are read. */
-function useWeddingDraft(opened: WeddingDraft, setup: WeddingAccountSetup | undefined) {
-  const [draft, setDraft] = useState(opened);
-  const [datedFor, setDatedFor] = useState<string | null>(null);
-  if (setup && setup.account.id === draft.client?.id && setup.account.id !== datedFor) {
-    setDatedFor(setup.account.id);
-    setDraft({ ...draft, ...clientDates(draft, setup, new Date()) });
+/** What the client brings to a form that has none of its own: their rough dates, and the agreement they made. */
+const broughtBy = (draft: WeddingDraft, setup: WeddingAccountSetup): WeddingDraft => ({
+  ...draft,
+  ...clientDates(draft, setup, new Date()),
+  ...clientAgreement(draft, setup),
+});
+
+/**
+ * The draft, and what the client brings put into it as soon as that is read. A form opened from the client's own page
+ * starts with that client, which is nothing anybody would lose by leaving, so it doesn't count as a change.
+ */
+function useWeddingDraft(blank: WeddingDraft, setup: WeddingAccountSetup | undefined) {
+  const [opened, setOpened] = useState(blank);
+  const [draft, setDraft] = useState(blank);
+  const [readFor, setReadFor] = useState<string | null>(null);
+  if (setup && setup.account.id !== readFor && setup.account.id === draft.client?.id) {
+    setReadFor(setup.account.id);
+    setDraft(broughtBy(draft, setup));
+  }
+  // Only a form opened from the client's page has a client read before one is chosen.
+  if (setup && readFor === null && draft.client === null) {
+    const theirs = { ...draft, ...withClient(draft, setup.account, undefined) };
+    setReadFor(setup.account.id);
+    setDraft(broughtBy(theirs, setup));
+    setOpened(broughtBy(theirs, setup));
   }
   return {
+    opened,
     draft,
     change: (next: Partial<WeddingDraft>) => setDraft((prev) => ({ ...prev, ...next })),
-    forgetDates: () => setDatedFor(null),
+    readAgain: () => setReadFor(null),
   };
 }
 
@@ -160,13 +180,18 @@ function useSaveWedding({ wedding, opened, draft, setup, showErrors }: SaveParts
  *
  *   const form = useWeddingForm(null);
  *   form.save((projectId) => router.replace(weddingHref(projectId)));
+ *
+ * `clientId` is the client a new one starts with, from their own page.
  */
-export function useWeddingForm(wedding: WeddingProjectStaffView | null): WeddingForm {
-  const [opened] = useState(() => draftFromWedding(wedding));
-  const [chosenId, setChosenId] = useState<string | null>(null);
+export function useWeddingForm(
+  wedding: WeddingProjectStaffView | null,
+  clientId: string | null = null,
+): WeddingForm {
+  const [blank] = useState(() => draftFromWedding(wedding));
+  const [chosenId, setChosenId] = useState(clientId);
   const setup = useWeddingAccountSetup(chosenId);
   const leads = useWeddingLeads();
-  const { draft: typed, change, forgetDates } = useWeddingDraft(opened, setup.data);
+  const { opened, draft: typed, change, readAgain } = useWeddingDraft(blank, setup.data);
   const draft = useWithLead(typed, leads.data);
   const { errors, fieldRef, clearEdited, show } = useFormErrors();
   const { isSaving, save } = useSaveWedding({
@@ -184,7 +209,7 @@ export function useWeddingForm(wedding: WeddingProjectStaffView | null): Wedding
     fields: { draft, patch, errors, fieldRef },
     onClient: (client) => {
       patch(withClient(typed, client, setup.data));
-      forgetDates();
+      readAgain();
       setChosenId(client?.id ?? null);
     },
     setup,

@@ -30,6 +30,8 @@ export interface TaskPermissions {
   readonly canCreate: boolean;
   /** Whether they look after other people's tasks, so the board opens on everyone's. */
   readonly looksAfterOthers: boolean;
+  /** Whether they read every task of a wedding; someone in Finance, say, reads only their own of it. */
+  readonly readsAllOf: (projectId: string) => boolean;
   readonly rightsOn: (task: TaskSummaryRights) => TaskRights;
 }
 
@@ -44,6 +46,9 @@ function principalOf(me: MeResponse | undefined): PolicyPrincipal | null {
   if (!me || !principal) return null;
   return { ...principal, projectIds: me.memberships.map(({ projectId }) => projectId) };
 }
+
+/** Somebody else's task on a wedding: who may read it reads them all. */
+const somebodyElses = (projectId: string) => ({ projectId, ownerId: "", creatorId: null });
 
 const NO_RIGHTS: TaskRights = {
   canEdit: false,
@@ -96,6 +101,8 @@ export function useTaskPermissions(): TaskPermissions {
     userId: me?.principal.userId,
     canCreate: reaches("create"),
     looksAfterOthers: reaches("delete"),
+    readsAllOf: (projectId) =>
+      principal !== null && canTask(principal, "read", somebodyElses(projectId)),
     rightsOn,
   };
 }

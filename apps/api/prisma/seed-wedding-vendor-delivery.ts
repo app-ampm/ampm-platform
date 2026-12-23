@@ -1,7 +1,7 @@
 /*
- * What Rhea's photographer brings, and the contract AMPM is writing with them (module H, D-335): one thing that has
- * come and waits to be looked at, one under way and two to come. The contract isn't signed, since a signed one has a
- * paper in the store. Synthetic throughout (data.md). Made once, for a vendor that brings nothing yet, so re-seeding
+ * What Rhea's photographer brings, and the contract AMPM has with them (module H, D-335), which is signed with its
+ * paper (seed-wedding-papers.ts): one thing that has come and waits to be looked at, one under way and two to come.
+ * Synthetic throughout (data.md). Made once, for a vendor that brings nothing yet, so re-seeding
  * never undoes what was done with it since.
  */
 import type { Prisma, PrismaClient } from "../src/generated/prisma/client.js";
@@ -32,7 +32,7 @@ const BROUGHT: readonly SeedDeliverable[] = [
     title: "A plan of who stands where",
     status: "in_progress",
     dueDate: inDays(-1),
-    on: "wedding",
+    on: "ceremony",
   },
   { title: "Twenty photographs the same night", status: "pending", on: "sangeet" },
   { title: "The album", status: "pending", notes: "Six weeks after the wedding." },

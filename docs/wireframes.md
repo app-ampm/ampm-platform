@@ -519,6 +519,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Actions.** Open any card's target; Ask a question.
 **States.** Setup status: a welcome card listing what AMPM is preparing. On hold: banner with the reason the client may see (copy from PM). Closed: CP-41 banner.
 **Rules.** Finance card absent without the flag (W-5). Countdown only with dates (W-12). No readiness, internal cost, staff notes.
+**As built (7a, D-344).** One gold card says the one thing that waits for them, the most pressing first: what needs their yes, a question AMPM asked back, an invoice to pay, an agreement to accept, a vendor to choose, then a hotel's proposal that is not part of the wedding. An invoice, an agreement and a vendor are not asked for while the wedding is on hold.
 **Phase and references.** 2 · A-5, W-5, W-12 (Q5, Q4).
 
 ```text
@@ -756,7 +757,7 @@ Demo users enter the client portal with a persistent "Demo" banner naming the ex
 **Fields.** `documents` with `visibility = client`, `function_programme_items`.
 **Actions.** Download; Upload; Share link is never offered (links are minted per download).
 **Rules.** Internal documents absent. Downloads expire in 15 minutes.
-**As built (5d, D-339).** A tab of the family's wedding, /portal/wedding/files. "Your files", with who can open them, by name; chips for contracts, invoices, prices, plans and other files, only where there is more than one kind; then a card for each at a desk and a row on a phone: what it is, who of them sent it, its kind and size, and of an invoice what it asks for and by when. One button opens it, by a link of its own. "Send AMPM a file" takes a contract, a guest list, a picture or idea, or another file, and asks them to keep passports out of it; it is not there while the wedding is on hold, once it is over, or in the demo's sample wedding. What they sent stays as they sent it: to change one they send another. Under the files, "Your programme": the whole of it, then each function that still stands, as a PDF to print and as a file for a calendar, made at that moment. A function whose timings AMPM has not shared has only the calendar. A hotel's proposal, the designs and the budget statement stay on their own pages. That AMPM keeps other files, or is making a newer version, is never said. Left out: downloading everything at once, the number of pages, and a search.
+**As built (5d, D-339).** A tab of the family's wedding, /portal/wedding/files. "Your files", with who can open them, by name; chips for contracts, invoices, prices, plans and other files, only where there is more than one kind; then a card for each at a desk and a row on a phone: what it is, who of them sent it, its kind and size, and of an invoice what it asks for and by when. One button opens it, by a link of its own. "Send AMPM a file" takes a contract, a guest list, a picture or idea, or another file, and asks them to keep passports out of it; it is not there while the wedding is on hold, once it is over, or in the demo's sample wedding. What they sent stays as they sent it: to change one they send another. Under the files, "Your programme": the whole of it, then each function that still stands, as a PDF to print and as a file for a calendar, made at that moment. A function whose timings AMPM has not shared has only the calendar. A hotel's proposal, the designs and the budget statement stay on their own pages. The demo's sample wedding has three files made up for it, to open. That AMPM keeps other files, or is making a newer version, is never said. Left out: downloading everything at once, the number of pages, and a search.
 **Phase and references.** 2 · T-7 row 7.
 
 ### CP-39 Notifications and preferences
@@ -882,6 +883,7 @@ Area numbering follows SPEC §2.4. Unless a screen says otherwise, "Who" means t
 **Fields.** `client_accounts`, `account_contacts`, `users`, `project_members`, `subscriptions`, `service_agreements`, `payments`, `invoices`, `wedding_projects`, `saved_hotels`, `hotel_enquiries`.
 **Actions.** Invite portal user (AUTH-02); Suspend account (SA, SM, with reason; refuses sign-in); Create subscription (TW-14); Create agreement (TW-15); Create project (TW-31).
 **Rules.** Billing and notes tabs render only for permitted roles (W-5).
+**As built (7a, D-344).** Once weddings are on, a Weddings panel lists what AMPM plans for this client, each with its days, its place and where it stands, and "New wedding" opens TW-31 with the client already chosen. A Project Manager reads no client's page (§5.2) and starts one from the weddings' list.
 **Phase and references.** 1 · A-5, P-3.
 
 ### TW-14 Subscription detail
@@ -1508,7 +1510,7 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 **Purpose.** Configurable commercial plans (SPEC §10). **Who.** SA. **Regions.** Plans (fields per field matrix), modules per plan, demo plan, terms version, retire. **Phase.** 1 · A-3 (Q3).
 
 ### TW-93 Reference data
-**Purpose.** Lead sources, service types, function types, budget categories, vendor categories, checklist templates, questionnaire template, status display labels. **Who.** SA; FA for budget categories; VC for vendor categories. **As built (4b, D-329).** The vendor categories are at /vendors/categories, beside the list they narrow: add, rename, retire. **Phase.** 1 onward.
+**Purpose.** Lead sources, service types, function types, budget categories, vendor categories, checklist templates, questionnaire template, status display labels. **Who.** SA; FA for budget categories; VC for vendor categories. **As built (4b, D-329).** The vendor categories are at /vendors/categories, beside the list they narrow: add, rename, retire. **As built (7a, D-344).** "Kinds of function" on the Lists page: a Super Admin adds one, renames it and takes it out of use, and may bring it back. The four with a colour of their own keep it whatever they are called; every other kind has the deep peacock. **Phase.** 1 onward.
 
 ### TW-94 Notification templates and channels
 **Purpose.** Templates per event and channel, with provider template identifiers (WhatsApp approved template, SMS DLT template); channel enablement; test send. **Who.** SA. **Phase.** 1 · A-11 (Q11).

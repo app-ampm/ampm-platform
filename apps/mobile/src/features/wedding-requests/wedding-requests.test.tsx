@@ -89,7 +89,7 @@ describe("the Requests tab (TW-42, D-321)", () => {
     const table = within(await screen.findByTestId("requests-table"));
     // Only the new one: the other is with Priya already.
     expect(table.getAllByText("Take it")).toHaveLength(1);
-    await fireEvent.press(table.getByLabelText(`Take “${PARKING.title}”`));
+    await fireEvent.press(table.getByLabelText(`Take it, “${PARKING.title}”`));
     expect(await screen.findByText("It’s yours now")).toBeOnTheScreen();
     expect(await screen.findByTestId("request-answer")).toBeOnTheScreen();
     expect(sentTo(api)).toEqual([["POST", `${pathOf(PARKING)}/take`, undefined]]);

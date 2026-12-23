@@ -25,7 +25,7 @@ export function TrackerRows({ approvals, onOpen }: TrackerTableProps) {
           key={approval.id}
           tone="plain"
           title={approval.title}
-          titleLines={2}
+          titleLines={3}
           subtitle={versionLine(approval)}
           meta={waitingLine(approval, now)}
           leading={<RecordPicture record={approval} className="h-12 w-16 rounded" />}

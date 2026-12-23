@@ -34,6 +34,12 @@ const VENDOR_PRICE = {
   },
 } as const satisfies Prisma.VendorProposalDefaultArgs;
 
+/** One line on the family's own page, with the vendor's price behind what they approved. */
+const CLIENT_ONE_SELECT = {
+  ...CLIENT_SELECT,
+  approval: { select: { vendorProposal: VENDOR_PRICE } },
+} as const satisfies Prisma.BudgetLineSelect;
+
 const TEAM_SELECT = {
   ...CLIENT_SELECT,
   projectId: true,
@@ -71,6 +77,7 @@ const TEAM_SELECT = {
 } as const satisfies Prisma.BudgetLineSelect;
 
 export type ClientLineRow = Prisma.BudgetLineGetPayload<{ select: typeof CLIENT_SELECT }>;
+export type ClientLineOneRow = Prisma.BudgetLineGetPayload<{ select: typeof CLIENT_ONE_SELECT }>;
 export type BudgetLineRow = Prisma.BudgetLineGetPayload<{ select: typeof TEAM_SELECT }>;
 
 /** What the team writes of a line, as it is stored: amounts in rupees, to the paisa. */
@@ -180,10 +187,10 @@ export class BudgetLinesRepository {
   }
 
   /** One line of those the family sees; null for any other. */
-  sharedOne(projectId: string, id: string): Promise<ClientLineRow | null> {
+  sharedOne(projectId: string, id: string): Promise<ClientLineOneRow | null> {
     return this.prisma.budgetLine.findFirst({
       where: { id, projectId, clientVisible: true, deletedAt: null },
-      select: CLIENT_SELECT,
+      select: CLIENT_ONE_SELECT,
     });
   }
 

@@ -31,7 +31,7 @@ const lineOf = (it: VendorWeddingItem): string =>
 function WeddingMarks({ it }: { readonly it: VendorWeddingItem }) {
   const money = vendorWeddingMoney(it);
   return (
-    <Row gap={2} align="center" wrap>
+    <Row gap={2} align="center" wrap className="shrink">
       {vendorWeddingChips(it).map((chip) => (
         <StatusChip key={chip.label} {...chip} size="sm" />
       ))}

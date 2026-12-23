@@ -11,10 +11,11 @@ import { ChatCard } from "./home-links";
 import { HomeLoading } from "./home-loading";
 import { HomePlanNotice } from "./home-plan-notice";
 import { needsAnswer, nextStep } from "./next-step";
-import { NextStepCard } from "./next-step-card";
+import { NextStepCard, StepCard } from "./next-step-card";
 import { PlanLine } from "./plan-line";
 import { greeting, hasHotelAssistance } from "./portal.format";
 import { StartPlaces } from "./start-places";
+import { useAgreementStep } from "./use-agreement-step";
 import { useVenueSearch } from "./use-venue-search";
 import { useYourHotels } from "./use-your-hotels";
 import { VenueHero } from "./venue-hero";
@@ -56,6 +57,8 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
   // A phone's one gold card is what waits for their answer; the rest is a tab away.
   const proposal = step?.kind === "proposal" ? <NextStepCard step={step} /> : null;
   const isFirst = needsAnswer(step, now);
+  // An agreement has no last day, so a proposal the hotel holds comes before it.
+  const agreement = useAgreementStep();
   const header = <PhoneHeader name={me.principal.name} />;
   if (yours.isPending) {
     return (
@@ -66,12 +69,12 @@ function PhoneHome({ me, tabBar }: SubscriberHomeProps) {
   }
   return (
     <Screen width="wide" tabBar={tabBar} header={header}>
-      {isFirst ? proposal : null}
+      {isFirst ? proposal : agreement && <StepCard {...agreement} />}
       <VenueSearchCard search={search} />
       <PlanLine />
       <HomePlanNotice />
       <YourHotelsArches yours={yours} />
-      {isFirst ? null : proposal}
+      {isFirst || agreement ? null : proposal}
       <PushOfferCard />
       <StartPlaces />
       <ChatCard />
@@ -86,18 +89,22 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
   const now = new Date();
   const { yours, step: next } = useHotelsAndStep(canAsk, now);
   const step = yours.isPending ? null : next;
+  const agreement = useAgreementStep();
+  const isDue = needsAnswer(step, now);
   const showsYours = yours.isPending || yours.hotels.length > 0;
   const hotels = showsYours ? (
     <YourHotelsCard key="hotels" yours={yours} className="lg:flex-1" />
   ) : null;
-  const card = step ? <NextStepCard key="step" step={step} className="lg:flex-1" /> : null;
+  const offered = step ? <NextStepCard key="step" step={step} className="lg:flex-1" /> : null;
+  const card =
+    agreement && !isDue ? <StepCard key="step" {...agreement} className="lg:flex-1" /> : offered;
   return (
     <Screen width="split">
       <VenueHero name={me.principal.name} search={search} />
       <HomePlanNotice />
-      <Columns ratios={showsYours && step ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
+      <Columns ratios={showsYours && card ? [2.8, 1] : [1]} gap={5.5} testID="home-panels">
         {/* The board has them side by side; stacked, a proposal to answer comes before their hotels. */}
-        {!isDesktop && needsAnswer(step, now) ? [card, hotels] : [hotels, card]}
+        {!isDesktop && (isDue || agreement) ? [card, hotels] : [hotels, card]}
       </Columns>
       <StartPlaces />
     </Screen>
@@ -108,7 +115,7 @@ function DeskHome({ me }: { readonly me: MeResponse }) {
  * The client's home once hotel discovery is active (CP-01, App-FindVenue and Portal-Start): where the
  * wedding will happen, the hotels they kept with what each hotel said, the one thing to do next, and the
  * places to start from. A proposal that needs their answer comes first on a phone, and above their hotels
- * wherever the two are stacked. A phone adds the plan's days and the chat, which the portal's navigation
+ * wherever the two are stacked; an agreement AMPM waits for them to accept has the same place (D-344). A phone adds the plan's days and the chat, which the portal's navigation
  * carries from 768.
  */
 export function SubscriberHome({ me, tabBar }: SubscriberHomeProps) {

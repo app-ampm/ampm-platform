@@ -1,6 +1,6 @@
 # Phase 2 plan: planning a wedding end to end
 
-**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 5 (slices 1a to 5d, D-304 to D-339) and Module 6 (6a to 6d, D-340 to D-343) are built on their own branch; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
+**Date:** 21 December 2026, updated 24 December · **For:** the developer (AMPM's one-person team with Claude Code, D-012) · **Status:** started. Modules 1 to 6 (slices 1a to 6d, D-304 to D-343) and the walk-through (7a, D-344) are built on their own branch, which leaves gate G2 (7b) for the testing phase; nothing merges to `main` before the Phase 1 demo on 24 December 2026.
 
 Phase 2 takes a client from "we have appointed AMPM" to a wedding that is planned, budgeted, staffed with vendors and approved by the family. It is built beside the hotel discovery launch (D-260).
 
@@ -152,7 +152,7 @@ Tables: `design_items`, `design_versions`, `invitations`, `invitation_versions`.
 
 | Slice | Delivers | Proves |
 |---|---|---|
-| **7a Walk-through** | Flows 3 to 6 on phone, tablet and web, with fixes. The sample wedding filled in completely. | AC-31.1, 32.1 (engaged rows) |
+| **7a Walk-through**, built 24 December | Flows 3 to 6 on phone, tablet and web, with fixes. The sample wedding filled in completely. | AC-31.1, 32.1 (engaged rows) |
 | **7b Gate G2** | Load test with 100 staff on 40 weddings, the G2 test pack, a short guide for AMPM's team. Runs in the testing phase before launch (D-204). | AC-34.3, AMPM's scenarios 8, 9, 10, 17 |
 
 **Not in Phase 2:** guests, RSVP and sending invitations, menus, rooms and travel (Phase 3); run of show, readiness, incidents, artists, closing and final accounts (Phase 4). Online milestone payments and GST invoices are out of the first release (Q10, Q16). The build plan lists AC-36.5 under G2, but it tests final accounts, so it moves to G4.
@@ -195,7 +195,7 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 1f | No cancelled date, no field for logistics notes | Built: both are there. Logistics notes are internal. |
 | 1f | The matrix says a Super Admin may change a function's status (§5.6), and that only the Project Manager confirms one (§7) | Built on §7, the narrower: a Super Admin cancels and does not confirm. To confirm with AMPM. |
 | 1g | The boards colour four functions; AMPM has seven kinds and can add more | Built: every other kind shares one colour, the deep peacock. |
-| 1g | The kinds of function have an API and no screen | Open: a panel on the Lists page, by 7a, the walk-through. Until then the seven kinds and "Other" stand. |
+| 1g | The kinds of function have an API and no screen | Built in 7a: a panel on the Lists page, where the Super Admin adds, renames and retires them. |
 | 1h | Which home a client sees once AMPM plans their wedding | Built: the wedding's, whatever their plan. Finding a hotel keeps its tab, and the plan its page under More, where a client with no plan can now buy one. |
 | 1h | How a family corrects something of the wedding | Built: they read it and tell AMPM in the chat, which carries the wedding. The team makes the change. |
 | 1h | A client's new hotel enquiry does not say which wedding it is for, so a hold does not stop it when they also have a plan of their own | Open: after `main` is merged in, since the enquiry files changed there. The enquiry then takes the client's wedding, as a chat does. |
@@ -323,6 +323,14 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 6d | A cost can be on a hotel's or vendor's invoice too | Both sheets have it, and the cost names the invoice. The totals say how much of the costs that is. |
 | 6d | A cancelled invoice | It stays in the file, marked, since its number was used, and is in no total. A draft is left out. |
 | 6d | More than one file can hold | The file is refused and asks for fewer days. Half of the books would look like all of them. |
+| 7a | The family's home said nothing of an invoice, an agreement or vendors that wait for them | Built: its one gold card names the most pressing of all that waits. |
+| 7a | The team's home said "no family is waiting" while families' requests waited | Built: its gold card says how many of their requests wait for the reader, and opens them. |
+| 7a | A client's page had no way to their wedding | Built: a Weddings panel, and "New wedding" with the client already chosen. |
+| 7a | Weddings are switched on by typing a word on the Rules page | Built: a switch, named in words. |
+| 7a | A family that agreed a vendor's price was told they had accepted the hotel's proposal | Built: the line names the vendor and the price they agreed. |
+| 7a | Files in the demo's sample wedding | Three made-up ones, drawn by the platform itself, to open. |
+| 7a | Finance is not told on its home of an invoice that waits for its file | Left out. Finance is told by a notification; the home's numbers belong to the discovery launch and stay as they are until it is over. |
+| 7a | A phone's calendar has days a little narrower than 44 points | Left. Seven days have to fit side by side; each is 43 wide and 48 tall. |
 
 ## 7. What is needed from you and AMPM
 

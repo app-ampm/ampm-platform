@@ -1,5 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
-
 import { isAppError } from "@ampm/core";
 import { useToast, type ToastOptions } from "@ampm/ui";
 
@@ -15,7 +13,7 @@ import { useToast, type ToastOptions } from "@ampm/ui";
 export function useSheetChange(onClose: () => void) {
   const toast = useToast();
   return <Answer, Given>(
-    mutation: Pick<UseMutationResult<Answer, Error, Given>, "mutateAsync">,
+    mutation: { readonly mutateAsync: (given: Given) => Promise<Answer> },
     given: Given,
     said: (answer: Answer) => ToastOptions | null,
     isShown: (error: Error) => boolean = () => false,

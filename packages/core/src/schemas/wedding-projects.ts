@@ -251,6 +251,8 @@ export const weddingProjectListQuery = cursorQuery.extend({
   /** Soonest first; `finished` begins with the latest. */
   view: weddingProjectView.optional(),
   status: weddingProjectStatus.optional(),
+  /** Those of one client, for the client's own page (D-344). */
+  accountId: uuid.optional(),
   leadUserId: uuid.optional(),
   destinationId: uuid.optional(),
   month: z

@@ -20,7 +20,7 @@ export interface ContractMarksProps {
 /** Where a contract stands and what it comes to, side by side. */
 export function ContractMarks({ contract, size = "md" }: ContractMarksProps) {
   return (
-    <Row gap={2} align="center" wrap>
+    <Row gap={2} align="center" wrap className="shrink">
       <View>
         <StatusChip {...contractChip(contract.status)} size={size} testID="contract-status" />
       </View>

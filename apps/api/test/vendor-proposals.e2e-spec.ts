@@ -260,6 +260,11 @@ describe("Vendor proposals (e2e)", () => {
     expect((await ask()).status).toBe(409);
     await say(offered.approvalId, YES);
     await prices.budget(SA, "patch", id, line, { estimate: inr(9_000_000) });
+    // The family's own page of the line names whose price that is (D-344).
+    const own = `/projects/weddings/${id}/budget/lines/${lineId}`;
+    const { vendorPrice } = await prices.ok(prices.suite.call(kiara.subject, "get", own));
+    const { amount } = offered;
+    expect(vendorPrice).toEqual({ vendorName: expect.stringContaining("Held"), amount });
     expect((await ask()).body.error.message).toContain("Send them a new version");
   });
 

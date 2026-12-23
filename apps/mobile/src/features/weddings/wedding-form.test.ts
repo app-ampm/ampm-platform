@@ -1,5 +1,6 @@
 import {
   checkDraft,
+  clientAgreement,
   clientDates,
   createBody,
   draftFromWedding,
@@ -66,6 +67,32 @@ describe("choosing the client", () => {
     expect(clientDates({ ...BLANK, dateFrom: "2027-03-01" }, setupFixture(), NOW)).toEqual({});
     expect(clientDates(BLANK, setupFixture(), new Date("2027-02-15T06:30:00.000Z"))).toEqual({});
     expect(clientDates(BLANK, setupFixture({ tentativeDateTo: null }), NOW)).toEqual({});
+  });
+});
+
+describe("the agreement it is planned under (D-344)", () => {
+  const [theirs] = setupFixture().serviceAgreements;
+  const withAgreements = (...statuses: ("sent" | "accepted" | "active")[]) =>
+    setupFixture({
+      serviceAgreements: statuses.map((status, index) => ({
+        id: index === 0 ? AGREEMENT_ID : ENQUIRY_ID,
+        serviceName: "Full management",
+        status,
+      })),
+    });
+
+  it("is the only one they have said yes to", () => {
+    expect(theirs?.id).toBe(AGREEMENT_ID);
+    expect(clientAgreement(BLANK, setupFixture())).toEqual({ agreementId: AGREEMENT_ID });
+    expect(clientAgreement(BLANK, withAgreements("accepted", "sent"))).toEqual({
+      agreementId: AGREEMENT_ID,
+    });
+  });
+
+  it("is left to somebody to choose where there are two, or none they have said yes to", () => {
+    expect(clientAgreement(BLANK, withAgreements("accepted", "active"))).toEqual({});
+    expect(clientAgreement(BLANK, withAgreements("sent"))).toEqual({});
+    expect(clientAgreement({ ...BLANK, agreementId: ENQUIRY_ID }, setupFixture())).toEqual({});
   });
 });
 

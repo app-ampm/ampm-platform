@@ -20,7 +20,7 @@ function amountsLine({ line: { estimate, approved } }: BudgetRow): string {
 /** Where the line stands, and what it costs AMPM for someone who may know. */
 function LineFooter({ row: { line, costs } }: { readonly row: BudgetRow }) {
   return (
-    <Row gap={2} wrap>
+    <Row gap={2} wrap className="shrink">
       <StatusChip {...lineChip(line)} size="sm" />
       {costs ? <CostAndMargin {...costs} /> : null}
     </Row>

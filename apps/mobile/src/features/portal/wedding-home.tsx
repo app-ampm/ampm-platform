@@ -5,7 +5,6 @@ import { useClientFunctions, useClientWedding } from "@ampm/api-client";
 import type { ClientWeddingView, MeResponse } from "@ampm/core";
 import { Card, Columns, Grid, Screen, SectionError, Skeleton, Stack, Text } from "@ampm/ui";
 
-import { useApprovalsToAnswer } from "@/features/approvals/use-waiting-approvals";
 import { PushOfferCard } from "@/features/notifications/push/push-offer-card";
 import { WhatsNew } from "@/features/notifications/whats-new";
 import { FamilyFunctionCard } from "@/features/own-weddings/family-function-card";
@@ -18,38 +17,11 @@ import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { WeddingChoice } from "@/features/own-weddings/wedding-choice";
 import { DeskWeddingHero, PhoneWeddingHero } from "@/features/own-weddings/wedding-hero";
 import { WeddingStopNote } from "@/features/own-weddings/wedding-stop-note";
-import { useRequestToAnswer } from "@/features/requests/use-request-to-answer";
 import { useWindowClass } from "@/navigation/use-window-class";
 
 import { AccountAvatar } from "./account-avatar";
-import { ApprovalStepCard } from "./approval-step-card";
 import { HomeChatButton } from "./home-chat-button";
-import { needsAnswer, nextStep } from "./next-step";
-import { NextStepCard } from "./next-step-card";
-import { hasHotelAssistance } from "./portal.format";
-import { RequestStepCard } from "./request-step-card";
-import { useEnquiryStatus } from "./use-enquiry-status";
-import { useYourHotels } from "./use-your-hotels";
-
-/**
- * The one thing that needs their own answer: what AMPM asked the wedding's family to approve, the soonest
- * first, then what it asked about a request of theirs, or a proposal on an enquiry that isn't part of the
- * wedding. Null when nothing does.
- */
-function useWaiting(me: MeResponse) {
-  const { saved, enquiries, isPending } = useYourHotels(hasHotelAssistance(me));
-  const { isDue } = useEnquiryStatus();
-  const now = new Date();
-  const step = nextStep(saved, enquiries, false, now, (enquiry) => !isDue(enquiry, now));
-  const approvals = useApprovalsToAnswer();
-  const request = useRequestToAnswer();
-  const card = (className?: string) => {
-    if (approvals.length > 0) return <ApprovalStepCard {...{ approvals, className }} />;
-    if (request) return <RequestStepCard {...{ ...request, className }} />;
-    return step && needsAnswer(step, now) ? <NextStepCard {...{ step, className }} /> : null;
-  };
-  return { isPending, card };
-}
+import { useWaitingCard } from "./use-waiting-card";
 
 /** The functions in their colours: tiles across a phone, cards in rows on anything wider. */
 function Functions({ wedding }: { readonly wedding: ClientWeddingView }) {
@@ -92,7 +64,7 @@ interface HomeProps {
 }
 
 function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBar?: ReactNode }) {
-  const { isPending, card } = useWaiting(me);
+  const { isPending, card } = useWaitingCard(me, wedding);
   const stop = useWeddingStops()(wedding.id);
   const team = useClientWedding(wedding.id).data?.team ?? [];
   return (
@@ -128,7 +100,7 @@ function PhoneHome({ me, wedding, choice, tabBar }: HomeProps & { readonly tabBa
 }
 
 function DeskHome({ me, wedding, choice }: HomeProps) {
-  const { card } = useWaiting(me);
+  const { card } = useWaitingCard(me, wedding);
   const stop = useWeddingStops()(wedding.id);
   const detail = useClientWedding(wedding.id);
   const first = card("grow") ?? (wedding.status === "setup" ? <SetupCard /> : null);

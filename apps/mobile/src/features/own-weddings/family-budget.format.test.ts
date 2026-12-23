@@ -36,6 +36,18 @@ describe("what a family reads about a line of their budget (D-323)", () => {
     );
   });
 
+  it("names the vendor whose price they said yes to (D-344)", () => {
+    const amount = AGREED.line.approved ?? { minor: 0, currency: "INR" as const };
+    const vendorPrice = { vendorName: "Genda Phool Florals", amount };
+    expect(standing({ ...AGREED, asks: [], vendorPrice })).toBe(
+      "You said yes to this price from Genda Phool Florals. We’ll ask you before it changes.",
+    );
+    const lower = { minor: 20_000_000, currency: "INR" as const };
+    expect(standing({ ...AGREED, vendorPrice, line: { ...AGREED.line, approved: lower } })).toBe(
+      "You said yes to ₹2,40,000. We’ve put the amount right since.",
+    );
+  });
+
   it("says what happens next while nothing is agreed", () => {
     expect(standing(PLANNED)).toMatch(/^This is what we’ve planned\./);
     expect(standing({ ...PLANNED, line: { ...PLANNED.line, estimate: null } })).toMatch(

@@ -1,5 +1,5 @@
 import type { ClientInvitationDetail, ClientInvitationVersion } from "@ampm/core";
-import { Row, StatusChip, Text } from "@ampm/ui";
+import { StatusChip, Text } from "@ampm/ui";
 
 import { DesignCover } from "@/features/designs/design-cover";
 import { lookOf } from "@/features/invitations/invitation-look";
@@ -7,6 +7,7 @@ import { useWeddingStops } from "@/features/own-weddings/use-wedding-stops";
 import { SettledCard } from "@/features/shown-versions/settled-card";
 import { EARLIER, isNewest, standingChip } from "@/features/shown-versions/shown-version.format";
 import { TheirAnswer } from "@/features/shown-versions/their-answer";
+import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
 import { VersionChoice } from "@/features/shown-versions/version-choice";
 
 import { NOT_SENT } from "./family-invitations.format";
@@ -29,12 +30,7 @@ export function StandingChip({ invitation, version }: InvitationPartsProps) {
 
 /** What it is called with where it stands, on a line that wraps. */
 export const TitleRow = (props: InvitationPartsProps) => (
-  <Row gap={3} align="start" justify="between" wrap>
-    <Text variant="title" accessibilityRole="header" className="min-w-36 flex-1">
-      {props.invitation.title}
-    </Text>
-    <StandingChip {...props} />
-  </Row>
+  <TitleWithChip title={props.invitation.title} chip={<StandingChip {...props} />} isHeading />
 );
 
 /** What they said of it, or the answer that is asked of them, which goes when they have given it. */

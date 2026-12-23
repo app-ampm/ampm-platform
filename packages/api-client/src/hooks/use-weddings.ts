@@ -50,8 +50,9 @@ export function weddingsPath(
   query: WeddingsQuery & { readonly cursor?: string | undefined },
 ): string {
   const params = new URLSearchParams();
-  const { view, status, leadUserId, destinationId, month, search, cursor, limit = 50 } = query;
-  const given = { view, status, leadUserId, destinationId, month, search };
+  const { view, status, accountId, leadUserId, destinationId, month, search } = query;
+  const { cursor, limit = 50 } = query;
+  const given = { view, status, accountId, leadUserId, destinationId, month, search };
   for (const [key, value] of Object.entries(given)) {
     if (value) params.set(key, value);
   }

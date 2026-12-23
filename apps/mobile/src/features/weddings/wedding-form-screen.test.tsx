@@ -4,6 +4,7 @@ import { jsonResponse } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
 import { renderPages } from "../../test/router";
+import NewWeddingRoute from "../../app/weddings/new";
 import { WeddingFormScreen } from "./wedding-form-screen";
 import {
   AGREEMENT_ID,
@@ -28,7 +29,7 @@ const LIST = "/projects-admin/weddings";
 const WEDDING = `${LIST}/${WEDDING_ID}`;
 const PAGES = {
   "weddings/index": () => <Text>The list</Text>,
-  "weddings/new": () => <WeddingFormScreen />,
+  "weddings/new": NewWeddingRoute,
   "weddings/[projectId]/index": () => <Text>The wedding</Text>,
   "weddings/[projectId]/edit": () => <WeddingFormScreen projectId={WEDDING_ID} />,
 };
@@ -77,10 +78,32 @@ describe("making a wedding", () => {
           destinationId: null,
           primaryHotelId: null,
           guestEstimate: null,
-          primaryServiceAgreementId: null,
+          // The only agreement they have said yes to: nobody has to say it twice (D-344).
+          primaryServiceAgreementId: AGREEMENT_ID,
         },
       }),
     ]);
+  });
+
+  it("starts with the client it was opened from, and leaving it then loses nothing (D-344)", async () => {
+    const api = weddingsApi(weddingsMe(["SA"]));
+    const app = await open(api, `/weddings/new?client=${CLIENT_ID}`);
+    await screen.findByTestId(`wedding-takes-${SAVED_ID}`);
+    expect(valueOf("wedding-name")).toBe("The Sharma wedding");
+    expect(valueOf("wedding-date-from")).toBe("12 Feb 2027");
+    await fireEvent.press(screen.getByLabelText("Back to weddings"));
+    await waitFor(() => expect(app.getPathname()).toBe("/weddings"));
+    expect(screen.queryByText("Leave without saving?")).toBeNull();
+  });
+
+  it("makes one for the client it was opened from", async () => {
+    const api = weddingsApi(weddingsMe(["SA"]));
+    await open(api, `/weddings/new?client=${CLIENT_ID}`);
+    await screen.findByTestId(`wedding-takes-${SAVED_ID}`);
+    await chooseLead();
+    await save();
+    await waitFor(() => expect(written(api)).toHaveLength(1));
+    expect(written(api)[0]?.body).toMatchObject({ accountId: CLIENT_ID });
   });
 
   it("leaves behind what is unticked", async () => {

@@ -58,7 +58,7 @@ const NONE: Readonly<Record<TrackerView, { title: string; description: string }>
   all: {
     title: "Nothing asked yet",
     description:
-      "Share a hotel’s proposal from its enquiry or a vendor’s price from its page, and it waits here for their answer.",
+      "Send the family a price, a design, an invitation or a line of the budget, and it waits here for their answer.",
   },
 };
 

@@ -81,6 +81,26 @@ describe("ConfigurationEditSheet", () => {
     expect(captured.put).toEqual({ value: { beta: false, gamma: true } });
   });
 
+  it("has the weddings switch in words, whether or not anybody has set it (D-344)", async () => {
+    const captured: Captured = {};
+    await renderSheet(
+      routedFetch({
+        "/admin/configurations/feature.flags": (init) => {
+          captured.put = JSON.parse(String(init?.body));
+          return ok({ key: "feature.flags", value: {} });
+        },
+      }),
+      { key: "feature.flags", value: {} },
+    );
+    const weddings = await screen.findByRole("switch", { name: "Weddings" });
+    expect(weddings).not.toBeChecked();
+    expect(screen.queryByLabelText("Remove weddings")).toBeNull();
+    await fireEvent.press(weddings);
+    await fireEvent.press(screen.getByTestId("configuration-edit-submit"));
+    expect(await screen.findByText("Rule saved")).toBeOnTheScreen();
+    expect(captured.put).toEqual({ value: { weddings: true } });
+  });
+
   it("edits an enum set by its chips and saves the chosen keys", async () => {
     const captured: Captured = {};
     await renderSheet(

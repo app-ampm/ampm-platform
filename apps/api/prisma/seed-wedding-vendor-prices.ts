@@ -4,115 +4,8 @@
  * throughout (data.md). Each is made once, so re-seeding never undoes what was done with it since.
  */
 import type { PrismaClient } from "../src/generated/prisma/client.js";
+import { PRICES, type SeedPrice, type SeedVersion } from "./seed-wedding-vendor-prices.data.js";
 import type { SeedWedding } from "./seed-wedding.js";
-
-interface SeedVersion {
-  readonly title: string;
-  readonly inclusions: readonly string[];
-  /** In whole rupees: what the family pays. */
-  readonly price: number;
-  /** How many days ago the family was shown it; a draft when absent. */
-  readonly shared?: number;
-  /** What they answered, how many days ago, and their words. */
-  readonly said?: readonly [
-    decision: "accepted" | "revision_requested",
-    daysAgo: number,
-    comment: string | null,
-  ];
-}
-
-interface SeedPrice {
-  readonly vendor: string;
-  /** The budget's own category, and the title of the line there; a new line when it has none of that title. */
-  readonly category: string;
-  readonly line: string;
-  /** What the vendor asked, in whole rupees, with how many days ago; the last is what the proposals are built on. */
-  readonly quotes: readonly (readonly [amount: number, daysAgo: number, note: string | null])[];
-  readonly versions: readonly SeedVersion[];
-}
-
-const PRICES: readonly SeedPrice[] = [
-  {
-    vendor: "Monsoon Frames",
-    category: "photography",
-    line: "Photography and film",
-    quotes: [
-      [560_000, 14, "With a second album, which the family doesn’t need."],
-      [525_000, 11, null],
-    ],
-    versions: [
-      {
-        title: "Photography and film",
-        inclusions: ["Two photographers for all three days", "A film of ten minutes", "An album"],
-        price: 690_000,
-        shared: 10,
-        said: ["accepted", 9, "Yes, please go ahead."],
-      },
-    ],
-  },
-  {
-    vendor: "Aravalli Sound and Light",
-    category: "music_and_artists",
-    line: "Band and sound",
-    quotes: [[470_000, 3, "They’ll hold the price if we book the crew for the haldi too."]],
-    versions: [
-      {
-        title: "Sound and light for the sangeet",
-        inclusions: ["Sound for 220 guests", "Stage light", "A crew all evening"],
-        price: 590_000,
-        shared: 1,
-      },
-    ],
-  },
-  {
-    vendor: "Marigold Lane Décor",
-    category: "decor",
-    line: "Décor for the sangeet",
-    quotes: [[300_000, 6, null]],
-    versions: [
-      {
-        title: "Décor for the sangeet",
-        inclusions: ["The stage", "The entrance", "Hanging marigolds over the dance floor"],
-        price: 395_000,
-        shared: 5,
-        said: ["revision_requested", 4, "Can we have it without the entrance?"],
-      },
-      {
-        title: "Décor for the sangeet",
-        inclusions: ["The stage", "Hanging marigolds over the dance floor"],
-        price: 340_000,
-      },
-    ],
-  },
-  {
-    vendor: "Lakeside Films",
-    category: "photography",
-    line: "The wedding film",
-    quotes: [[760_000, 5, null]],
-    versions: [
-      {
-        title: "The wedding on film",
-        inclusions: ["Every function", "A drone", "The film in 6 weeks"],
-        price: 950_000,
-        shared: 2,
-      },
-    ],
-  },
-  {
-    vendor: "North Gate Pictures",
-    category: "photography",
-    line: "The wedding film",
-    quotes: [[820_000, 5, null]],
-    versions: [
-      {
-        title: "The wedding on film",
-        inclusions: ["Every function", "A long film of each day", "The films in 10 weeks"],
-        price: 1_020_000,
-        shared: 2,
-      },
-    ],
-  },
-];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ago = (days: number): Date => new Date(Date.now() - days * DAY_MS);
@@ -194,7 +87,7 @@ async function ask(
 ) {
   const { projectId, leadUserId, clientUserId } = wedding;
   const [decision, daysAgo, comment] = version.said ?? [];
-  const status = decision === "accepted" ? "approved" : (decision ?? "submitted");
+  const answered = decision === "accepted" ? "approved" : (decision ?? "submitted");
   const decidedAt = daysAgo === undefined ? null : ago(daysAgo);
   return prisma.approval.create({
     data: {
@@ -205,14 +98,15 @@ async function ask(
       requestedByUserId: leadUserId,
       requestedAt: ago(version.shared),
       answerBy: ago(version.shared - 7),
-      status,
+      // A newer version ends the question about the one before it, whatever they answered.
+      status: version.isReplaced ? "superseded" : answered,
       decidedAt,
       createdBy: leadUserId,
       ...(decidedAt && {
         decisions: {
           create: {
             approverUserId: clientUserId,
-            decision: status === "approved" ? "approved" : "revision_requested",
+            decision: decision === "accepted" ? "approved" : "revision_requested",
             comment: comment ?? null,
             decidedAt,
           },
@@ -233,12 +127,12 @@ interface PutAt extends PutProps {
 /** Shows a version to the family; their yes to it writes its price on its line. */
 async function share(prisma: PrismaClient, put: PutAt): Promise<void> {
   const { wedding, proposalId, version, offer, budgetLineId, internalCost } = put;
-  const { shared, said, price } = version;
+  const { shared, said, price, isReplaced } = version;
   const { id: approvalId } = await ask(prisma, put);
   await prisma.vendorProposal.update({
     where: { id: proposalId },
     data: {
-      status: said ? said[0] : "shared",
+      status: isReplaced ? "superseded" : (said?.[0] ?? "shared"),
       budgetLineId,
       sharedAt: ago(shared),
       sharedBy: wedding.leadUserId,

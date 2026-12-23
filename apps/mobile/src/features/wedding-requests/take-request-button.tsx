@@ -20,6 +20,7 @@ export interface TakeRequestButtonProps extends Pick<
  */
 export function TakeRequestButton({ request, onTaken, ...look }: TakeRequestButtonProps) {
   const { id, title, takenBy } = request;
+  const words = takenBy ? "Take it over" : "Take it";
   const take = useTakeRequest();
   const change = useSheetChange(() => onTaken?.(id));
   return (
@@ -27,10 +28,10 @@ export function TakeRequestButton({ request, onTaken, ...look }: TakeRequestButt
       {...look}
       loading={take.isPending}
       onPress={() => change(take, id, () => ({ title: "It’s yours now", tone: "success" }))}
-      accessibilityLabel={`${takenBy ? "Take over" : "Take"} “${title}”`}
+      accessibilityLabel={`${words}, “${title}”`}
       testID={`request-take-${id}`}
     >
-      {takenBy ? "Take it over" : "Take it"}
+      {words}
     </Button>
   );
 }

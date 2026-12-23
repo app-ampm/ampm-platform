@@ -34,6 +34,8 @@ const waiting = (id: string, minutes: number) =>
   });
 
 const NO_CHATS: ChatSummary = { waiting: [], overdue: 0, alertMinutes: 15, isFloor: false };
+/** A role without the chat console, for whom no family's request waits. */
+const NOBODY = { chats: null, requests: 0 };
 
 describe("dashboard.format (TW-01, D-233)", () => {
   it("dates the day and greets the person", () => {
@@ -57,7 +59,7 @@ describe("dashboard.format (TW-01, D-233)", () => {
   });
 
   it("builds a card per list the role reads, each opening its filtered list", () => {
-    const cards = dashboardCards(DATA, NO_CHATS, ALL_AREAS);
+    const cards = dashboardCards(DATA, { chats: NO_CHATS, requests: 0 }, ALL_AREAS);
     expect(cards.map((card) => [card.key, card.title, card.detail, card.href])).toEqual([
       ["chat", "No chat is late", "Nobody has taken them yet", "/chat"],
       [
@@ -89,21 +91,21 @@ describe("dashboard.format (TW-01, D-233)", () => {
       hotels: { staleRates: 0, maxAgeDays: 90 },
       subscriptions: { expiring: 0, noticeDays: 1 },
     };
-    expect(dashboardCards(quiet, null, ALL_AREAS).map((card) => [card.title, card.detail])).toEqual(
-      [
-        ["No enquiry is waiting on us", "No hotel’s reply to read"],
-        ["Every hotel’s rates are fresh", "All checked in the last 90 days"],
-        ["No new leads", "None came in this week"],
-        ["No subscription ends soon", "Within one day"],
-      ],
-    );
+    expect(
+      dashboardCards(quiet, NOBODY, ALL_AREAS).map((card) => [card.title, card.detail]),
+    ).toEqual([
+      ["No enquiry is waiting on us", "No hotel’s reply to read"],
+      ["Every hotel’s rates are fresh", "All checked in the last 90 days"],
+      ["No new leads", "None came in this week"],
+      ["No subscription ends soon", "Within one day"],
+    ]);
   });
 
   it("speaks of one as one", () => {
     const one = { ...NO_CHATS, overdue: 1 };
     const [chat, enquiry] = dashboardCards(
       { ...DATA, enquiries: { waiting: 1, hotelReplied: 0 } },
-      one,
+      { chats: one, requests: 0 },
       ALL_AREAS,
     );
     expect([chat?.title, chat?.detail, chat?.action]).toEqual([
@@ -120,16 +122,34 @@ describe("dashboard.format (TW-01, D-233)", () => {
   it("leaves out what the server withheld, what the areas hide, and chat without the console", () => {
     const pm: StaffDashboard = { ...DATA, enquiries: null, subscriptions: null };
     const areas = { ...ALL_AREAS, finance: false, hotels: false };
-    expect(dashboardCards(pm, null, areas).map((card) => card.key)).toEqual(["leads"]);
+    expect(dashboardCards(pm, NOBODY, areas).map((card) => card.key)).toEqual(["leads"]);
     const only = { leads: false, enquiries: true, finance: false, hotels: false };
-    expect(dashboardCards(DATA, null, only)).toHaveLength(1);
+    expect(dashboardCards(DATA, NOBODY, only)).toHaveLength(1);
   });
 
-  it("golds one card: overdue chats, else enquiries waiting, else none", () => {
-    expect(attentionCard(DATA, { ...NO_CHATS, overdue: 2 })).toBe("chat");
-    expect(attentionCard(DATA, NO_CHATS)).toBe("enquiries");
-    expect(
-      attentionCard({ ...DATA, enquiries: { waiting: 0, hotelReplied: 0 } }, NO_CHATS),
-    ).toBeNull();
+  it("has a card for what families asked, only while something waits (D-344)", () => {
+    const waitingFor = (requests: number) =>
+      dashboardCards({ ...DATA, enquiries: null }, { chats: null, requests }, ALL_AREAS)[0];
+    expect(waitingFor(2)).toMatchObject({
+      key: "requests",
+      title: "Two requests wait for you",
+      detail: "Families asked these about their weddings",
+      action: "Read them",
+      href: "/weddings/requests",
+    });
+    expect(waitingFor(1)).toMatchObject({
+      title: "One request waits for you",
+      detail: "A family asked this about their wedding",
+      action: "Read it",
+    });
+    expect(waitingFor(0)?.key).toBe("hotels");
+  });
+
+  it("golds one card: overdue chats, else enquiries waiting, else families' requests, else none", () => {
+    const quiet = { ...DATA, enquiries: { waiting: 0, hotelReplied: 0 } };
+    expect(attentionCard(DATA, { chats: { ...NO_CHATS, overdue: 2 }, requests: 1 })).toBe("chat");
+    expect(attentionCard(DATA, { chats: NO_CHATS, requests: 1 })).toBe("enquiries");
+    expect(attentionCard(quiet, { chats: NO_CHATS, requests: 1 })).toBe("requests");
+    expect(attentionCard(quiet, { chats: NO_CHATS, requests: 0 })).toBeNull();
   });
 });

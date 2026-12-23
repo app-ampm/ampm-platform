@@ -11,6 +11,7 @@ import { STORAGE_ADAPTER, type StorageAdapter } from "../../storage/storage.type
 import { type DemoTableRestore } from "./demo-baseline.js";
 import { DemoBaselineRepository } from "./demo-baseline.repository.js";
 import { keepSampleArt } from "./sample-designs.js";
+import { keepSampleFiles } from "./sample-files.js";
 
 /** Restores demo data from the baseline so a prospect always meets a clean demo (data.md, A-28). */
 export const restoreDemoJob = defineJob("demo.restore", z.object({}));
@@ -57,7 +58,7 @@ export class DemoRestoreService implements OnModuleInit {
     });
     try {
       const tables = await this.baseline.restore();
-      await this.keepPictures();
+      await this.keepBytes();
       await this.prisma.jobRun.update({
         where: { id: run.id },
         data: {
@@ -77,14 +78,15 @@ export class DemoRestoreService implements OnModuleInit {
   }
 
   /**
-   * The drawings the sample wedding's designs show (D-337). A demo without its pictures is still a demo, so a store
-   * that can't take them never undoes the restore.
+   * The drawings the sample wedding's designs show (D-337), and its files (D-344). A demo without them is still a
+   * demo, so a store that can't take them never undoes the restore.
    */
-  private async keepPictures(): Promise<void> {
+  private async keepBytes(): Promise<void> {
     try {
       await keepSampleArt(this.storage);
+      await keepSampleFiles(this.storage);
     } catch (error) {
-      this.logger.warn("demo.restore.pictures_failed", { error: failureMessage(error) });
+      this.logger.warn("demo.restore.bytes_failed", { error: failureMessage(error) });
     }
   }
 

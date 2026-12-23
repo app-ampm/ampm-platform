@@ -1,4 +1,4 @@
-import { hotelFormMode, serviceKey } from "@ampm/core";
+import { hotelFormMode, serviceKey, WEDDINGS_FEATURE } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
 import {
@@ -96,6 +96,10 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       path: FLAG_MAP_PATH,
       label: "Features on trial",
       kind: "flagMap",
+      options: [WEDDINGS_FEATURE],
+      optionHelp: {
+        [WEDDINGS_FEATURE]: "Plan weddings in AMPM. Each family gets pages of its own.",
+      },
       help: "One that isn’t here is off.",
     },
   ],

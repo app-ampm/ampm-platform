@@ -23,6 +23,8 @@ export interface BudgetListProps {
 }
 
 export interface BudgetTableProps extends BudgetListProps {
+  /** Whether there is room for the margin beside the cost; the panel above has the whole, and a line's page its own. */
+  readonly showsMargin: boolean;
   /** Whether there is room beside the cost and the margin for what was spent, which each line's page has too. */
   readonly showsSpent: boolean;
 }
@@ -122,7 +124,16 @@ const SPENT_COLUMN = amountColumn(
   ({ costs }) => (costs ? <Spent amount={costs.spent} /> : null),
 );
 
-function costColumns(showsSpent: boolean): DataTableColumn<TableRow>[] {
+const MARGIN_COLUMN = amountColumn(
+  { key: "margin", header: "Margin", width: 108, internal: true },
+  ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
+  ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
+);
+
+function costColumns({
+  showsSpent,
+  showsMargin,
+}: Pick<BudgetTableProps, "showsSpent" | "showsMargin">): DataTableColumn<TableRow>[] {
   return [
     amountColumn(
       { key: "cost", header: "Our cost", width: 136, internal: true },
@@ -130,24 +141,17 @@ function costColumns(showsSpent: boolean): DataTableColumn<TableRow>[] {
       ({ costs, sum }) => (costs && sum.approved.minor > 0 ? <Cost amount={costs.cost} /> : null),
     ),
     ...(showsSpent ? [SPENT_COLUMN] : []),
-    amountColumn(
-      { key: "margin", header: "Margin", width: 108, internal: true },
-      ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
-      ({ costs }) => <Margin percent={costs?.marginPercent ?? null} />,
-    ),
+    ...(showsMargin ? [MARGIN_COLUMN] : []),
   ];
 }
 
-function budgetColumns({
-  by,
-  readsCosts,
-  showsSpent,
-}: BudgetTableProps): DataTableColumn<TableRow>[] {
+function budgetColumns(props: BudgetTableProps): DataTableColumn<TableRow>[] {
+  const { by, readsCosts } = props;
   return [
     {
       key: "what",
       header: by === "category" ? "By category" : "By function",
-      width: 230,
+      width: 216,
       grow: true,
       render: (row) => <NameCell row={row} by={by} />,
     },
@@ -161,7 +165,7 @@ function budgetColumns({
       ({ line }) => <Price amount={line.approved} none="Not yet" />,
       ({ sum }) => <SumPrice amount={sum.approved} none="Not yet" />,
     ),
-    ...(readsCosts ? costColumns(showsSpent) : []),
+    ...(readsCosts ? costColumns(props) : []),
   ];
 }
 

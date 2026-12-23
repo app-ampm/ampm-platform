@@ -6,6 +6,8 @@ import type {
   ClientVendorOptionList,
   ClientWeddingDetail,
   DesignCommentPage,
+  DocumentLinkView,
+  FamilyFileList,
 } from "@ampm/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -134,6 +136,28 @@ describe("The demo's sample wedding (e2e)", () => {
     expect((await suite.call("local:admin", "get", path)).body.data.items).toEqual([]);
     const staffs = `${WEDDINGS}/${SAMPLE_WEDDING.id}/designs`;
     expect((await suite.call("local:admin", "get", staffs)).status).toBe(404);
+  });
+
+  it("was given three files, which it opens and adds none to (D-344)", async () => {
+    const { items } = await read<FamilyFileList>(`${SAMPLE}/files`);
+    expect(items.map(({ title, type, addedBy }) => [title, type, addedBy])).toEqual([
+      ["The lawn, table by table", "floor_plan", null],
+      ["Dinner at the sangeet", "menu", null],
+      ["What to pack", "other", null],
+    ]);
+    const its = `${SAMPLE}/files/${items[0]?.id}/link`;
+    const opened = await suite.call(DEMO, "post", its);
+    expect(opened.status).toBe(201);
+    expect((opened.body.data as DocumentLinkView).url).toContain("/documents/");
+    const add = await suite.call(DEMO, "post", `${SAMPLE}/files?type=other&title=Mine`);
+    expect(add.status).toBe(404);
+
+    // Nor do they stand among the files AMPM keeps (TW-44).
+    const kept = await suite.call("local:admin", "get", "/documents-admin/documents?q=pack");
+    expect(kept.status).toBe(200);
+    expect(JSON.stringify(kept.body)).not.toContain(items[2]?.id);
+    const page = `/documents-admin/documents/${items[2]?.id}`;
+    expect((await suite.call("local:admin", "get", page)).status).toBe(404);
   });
 
   it("has no invitations to read, as the pages it can open have none (permission-matrix §6)", async () => {

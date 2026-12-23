@@ -1,7 +1,8 @@
 import type { DesignDetail, DesignVersion } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Stack, StatusChip, Text } from "@ampm/ui";
 
 import { whatItIs } from "@/features/designs/design-look";
+import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
 import { fixedNote, versionChip, versionStanding } from "@/features/shown-versions/version.format";
 import { VersionTabs } from "@/features/shown-versions/version-tabs";
 
@@ -28,12 +29,11 @@ export function DesignTitle({ design, version }: DesignTitleProps) {
       : designChip({ status: design.status, current: null }, now);
   return (
     <Stack gap={1.5}>
-      <Row gap={3} align="start" justify="between" wrap>
-        <Text variant="title" accessibilityRole="header" className="min-w-36 flex-1">
-          {design.title}
-        </Text>
-        <StatusChip {...chip} testID="design-status" />
-      </Row>
+      <TitleWithChip
+        title={design.title}
+        chip={<StatusChip {...chip} testID="design-status" />}
+        isHeading
+      />
       <Text tone="muted">{whatItIs(design)}</Text>
     </Stack>
   );

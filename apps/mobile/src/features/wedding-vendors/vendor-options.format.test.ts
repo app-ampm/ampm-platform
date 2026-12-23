@@ -55,7 +55,12 @@ describe("where a vendor stands", () => {
       "Interested",
       /^The family said on 5 Nov that they’re interested/,
     ],
-    ["they chose it", CHOSEN, "Chosen", /^The family chose them on 5 Nov\. The contract/],
+    [
+      "they chose it",
+      CHOSEN,
+      "Chosen",
+      /^The family chose them on 5 Nov\. Once the price is agreed/,
+    ],
     ["they turned it down", TURNED_DOWN, "Turned down", /^The family turned them down on 5 Nov/],
     [
       "AMPM took it off",

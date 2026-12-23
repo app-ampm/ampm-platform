@@ -4,9 +4,8 @@
  * for a wedding with no line at all, so re-seeding never undoes what was done with it since.
  */
 import type { PrismaClient } from "../src/generated/prisma/client.js";
+import { ago } from "./seed-shown-versions.js";
 import type { SeedWedding } from "./seed-wedding.js";
-
-const DAY_MS = 86_400_000;
 
 interface SeedLine {
   readonly category: string;
@@ -63,9 +62,9 @@ const LINES: readonly SeedLine[] = [
     title: "Photography and film",
     side: "vendor",
     planned: 720_000,
-    pays: 540_000,
+    pays: 525_000,
     stands: "kept",
-    internalNotes: "Waiting for a second quote before we show it.",
+    internalNotes: "The second quote is for one album, as the family asked.",
   },
   {
     category: "transport",
@@ -84,26 +83,20 @@ async function ask(
   line: { readonly id: string; readonly title: string; readonly amount: number },
   isAgreed: boolean,
 ): Promise<void> {
-  const requestedAt = new Date(Date.now() - (isAgreed ? 8 : 2) * DAY_MS);
-  const decidedAt = isAgreed ? new Date(requestedAt.getTime() + 2 * DAY_MS) : null;
+  const { title, amount } = line;
+  const decidedAt = isAgreed ? ago(6) : null;
   const version = await prisma.budgetLineVersion.create({
-    data: {
-      budgetLineId: line.id,
-      versionNumber: 1,
-      title: line.title,
-      amount: line.amount,
-      createdBy: leadUserId,
-    },
+    data: { budgetLineId: line.id, versionNumber: 1, title, amount, createdBy: leadUserId },
   });
-  const approval = await prisma.approval.create({
+  const { id: approvalId } = await prisma.approval.create({
     data: {
       projectId,
       recordType: "budget_line",
       recordId: version.id,
       versionNumber: 1,
       requestedByUserId: leadUserId,
-      requestedAt,
-      answerBy: new Date(requestedAt.getTime() + 7 * DAY_MS),
+      requestedAt: ago(isAgreed ? 8 : 2),
+      answerBy: ago(isAgreed ? 1 : -5),
       status: isAgreed ? "approved" : "submitted",
       decidedAt,
       createdBy: leadUserId,
@@ -112,12 +105,11 @@ async function ask(
       }),
     },
   });
-  const approvalId = approval.id;
   await prisma.budgetLineVersion.update({ where: { id: version.id }, data: { approvalId } });
   await prisma.budgetLine.update({
     where: { id: line.id },
     data: isAgreed
-      ? { status: "approved", approvedAmount: line.amount, approvalId }
+      ? { status: "approved", approvedAmount: amount, approvalId }
       : { status: "proposed" },
   });
 }

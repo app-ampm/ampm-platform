@@ -1,7 +1,7 @@
 /*
  * The contracts of Rhea's wedding, and what AMPM has spent on it so far (module G, D-324): one sent to her, one
- * sent to her hotel, and one with the photographer still being written. None is signed, since a signed one has
- * a paper in the store. Synthetic throughout (data.md). Made once, for a wedding with no contract at all, so
+ * sent to her hotel, and one with the photographer still being written. Hers and the photographer's are signed with
+ * their papers (seed-wedding-papers.ts). Synthetic throughout (data.md). Made once, for a wedding with no contract at all, so
  * re-seeding never undoes what was done with it since.
  */
 import type { Prisma, PrismaClient } from "../src/generated/prisma/client.js";
@@ -57,7 +57,7 @@ async function contractsOf(
     partyType: "vendor",
     vendorName: "Monsoon Frames",
     title: "Three days of photography and film",
-    amount: 540_000,
+    amount: 525_000,
   };
   const main = await mainHotel(prisma, projectId);
   const hotels: SeedContract[] = main

@@ -80,10 +80,10 @@ function ColumnRow({ task, tick, link, now, showsOwner }: TaskLineProps) {
       <ListItem
         tone="plain"
         title={task.title}
-        titleLines={2}
+        titleLines={3}
         subtitle={taskFor(task)}
         footer={
-          <Row gap={2.5} wrap>
+          <Row gap={2.5} wrap className="shrink">
             <Due task={task} now={now} />
             {showsOwner ? <Text className="text-md">{task.owner.name}</Text> : null}
             {markers.map(({ key, ...chip }) => (
@@ -120,7 +120,7 @@ export function TaskRow(props: TaskRowProps) {
       <ListItem
         tone="plain"
         title={task.title}
-        titleLines={2}
+        titleLines={3}
         subtitle={isOnItsWedding ? task.function?.name : taskFor(task)}
         leading={isCompact ? undefined : <Mark task={task} />}
         trailing={
@@ -154,7 +154,7 @@ function TaskTile({ task, tick, link, now, showsOwner }: TaskLineProps) {
       <ListItem
         tone="night"
         title={task.title}
-        titleLines={2}
+        titleLines={3}
         subtitle={taskFor(task)}
         meta={showsOwner ? task.owner.name : undefined}
         trailing={<Due task={task} now={now} />}

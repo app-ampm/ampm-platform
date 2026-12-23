@@ -1,15 +1,12 @@
 import { useCreateVendorCategory, useUpdateVendorCategory } from "@ampm/api-client";
-import { vendorCategoryCreateRequest, type VendorCategoryView } from "@ampm/core";
-import { Button, Input, Sheet, Stack, Toggle } from "@ampm/ui";
+import type { VendorCategoryView } from "@ampm/core";
 
-import { useSheetDraft } from "@/features/hotels-admin/use-sheet-form";
-import { useLast } from "@/features/weddings/use-last";
-import { useSheetChange } from "@/features/weddings/use-sheet-change";
+import { ChoiceSheet, type ChoiceTarget } from "@/features/admin/choice-sheet";
 
 import { vendorCountWords } from "./vendors.format";
 
 /** A category to change, or "new" to add one. */
-export type CategoryTarget = VendorCategoryView | "new";
+export type CategoryTarget = ChoiceTarget<VendorCategoryView>;
 
 export interface VendorCategorySheetProps {
   /** Null while the sheet is closed. */
@@ -17,40 +14,6 @@ export interface VendorCategorySheetProps {
   /** How many vendors have it: they get a new name with it. */
   readonly vendorCount: number;
   readonly onClose: () => void;
-}
-
-const draftFrom = (target: CategoryTarget | null) =>
-  target === null || target === "new"
-    ? { name: "", isActive: true }
-    : { name: target.name, isActive: target.isActive };
-
-/** The name and the switch, their check and the save. */
-function useCategoryForm({ target: given, onClose }: VendorCategorySheetProps) {
-  const target = useLast(given);
-  const category = target === null || target === "new" ? null : target;
-  const create = useCreateVendorCategory();
-  const update = useUpdateVendorCategory();
-  const send = useSheetChange(onClose);
-  const form = useSheetDraft(given !== null, target, draftFrom);
-  const checked = vendorCategoryCreateRequest.safeParse({ name: form.draft.name });
-  const isPending = create.isPending || update.isPending;
-  const submit = (): void => {
-    if (given === null || isPending) return;
-    if (!checked.success) return form.setShowErrors(true);
-    const { name } = checked.data;
-    const said = ({ name: saved }: VendorCategoryView) =>
-      ({ title: category ? `${saved} is saved` : `${saved} is added`, tone: "success" }) as const;
-    if (!category) return send(create, { name }, said);
-    send(update, { id: category.id, body: { name, isActive: form.draft.isActive } }, said);
-  };
-  return {
-    category,
-    draft: form.draft,
-    patch: form.patch,
-    error: form.showErrors && !checked.success ? "Give it a name of 2 to 80 letters" : undefined,
-    isPending,
-    submit,
-  };
 }
 
 const NAME_HELP = "e.g. Hair and make-up";
@@ -67,40 +30,17 @@ const renameHelp = (has: number): string =>
  *
  *   <VendorCategorySheet target="new" vendorCount={0} onClose={close} />
  */
-export function VendorCategorySheet(props: VendorCategorySheetProps) {
-  const { category, draft, patch, error, isPending, submit } = useCategoryForm(props);
+export function VendorCategorySheet({ target, vendorCount, onClose }: VendorCategorySheetProps) {
   return (
-    <Sheet
-      open={props.target !== null}
-      onClose={props.onClose}
-      title={category ? category.name : "Something vendors do"}
-      footer={
-        <Button fullWidth loading={isPending} onPress={submit} testID="vendor-category-save">
-          {category ? "Save" : "Add it"}
-        </Button>
-      }
-      testID="vendor-category-sheet"
-    >
-      <Stack gap={4}>
-        <Input
-          label="Name"
-          required
-          value={draft.name}
-          onChangeText={(name) => patch({ name })}
-          helpText={category ? renameHelp(props.vendorCount) : NAME_HELP}
-          errorText={error}
-          testID="vendor-category-name"
-        />
-        {category ? (
-          <Toggle
-            label="People can pick it"
-            description="Turned off, nobody can pick it for a vendor. Those that have it keep it."
-            value={draft.isActive}
-            onValueChange={(isActive) => patch({ isActive })}
-            testID="vendor-category-active"
-          />
-        ) : null}
-      </Stack>
-    </Sheet>
+    <ChoiceSheet
+      target={target}
+      onClose={onClose}
+      create={useCreateVendorCategory()}
+      update={useUpdateVendorCategory()}
+      newTitle="Something vendors do"
+      nameHelp={renameHelp(vendorCount)}
+      offHelp="Turned off, nobody can pick it for a vendor. Those that have it keep it."
+      testID="vendor-category"
+    />
   );
 }

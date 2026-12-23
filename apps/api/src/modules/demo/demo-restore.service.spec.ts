@@ -65,18 +65,19 @@ describe("DemoRestoreService", () => {
     );
   });
 
-  it("keeps the sample designs' drawings, each at its three sizes (D-337)", async () => {
+  it("keeps the sample designs' drawings, each at its three sizes, and the sample's files (D-337, D-344)", async () => {
     const api = build();
     await api.service.restore("key-3");
     const keys = api.putObject.mock.calls.map(([key]) => key);
-    expect(keys).toHaveLength(12);
+    expect(keys).toHaveLength(15);
     expect(keys).toContain("sample/designs/stage.web");
+    expect(keys).toContain("sample/files/dinner");
   });
 
   it("still restores the demo when the store can't take the drawings", async () => {
     const api = build({ isStoreFull: true });
     await expect(api.service.restore("key-4")).resolves.toEqual({ tables: COUNTS });
-    expect(api.entries.map(({ event }) => event)).toContain("demo.restore.pictures_failed");
+    expect(api.entries.map(({ event }) => event)).toContain("demo.restore.bytes_failed");
   });
 
   it("records a failed job run and rethrows when the reset fails", async () => {

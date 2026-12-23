@@ -6,6 +6,7 @@ import {
   type BudgetLineFinanceView,
   type BudgetLineInternalView,
   type BudgetLineUpdateRequest,
+  type ClientBudgetLine,
   type FamilyBudgetPolicy,
   type Money,
 } from "@ampm/core";
@@ -14,7 +15,12 @@ import { moneyToDecimalString, toClientMoney, toInternalMoney } from "../../comm
 import { functionNamed } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { factsOf } from "../changes/large-changes.service.js";
-import type { BudgetLineData, BudgetLineRow, ClientLineRow } from "./budget-lines.repository.js";
+import type {
+  BudgetLineData,
+  BudgetLineRow,
+  ClientLineOneRow,
+  ClientLineRow,
+} from "./budget-lines.repository.js";
 import { supplierName } from "./contracts/contracts.view.js";
 
 /*
@@ -97,6 +103,16 @@ function vendorProposalOf({ approval }: BudgetLineRow): BudgetLineInternalView["
   if (!row) return null;
   const { status } = row.assignment;
   return { ...vendorPrice(row), isStanding: status !== "cancelled" && status !== "declined" };
+}
+
+/** The same for the family: whose price they said yes to, and what it was. */
+export function toClientVendorPrice({
+  approval,
+}: ClientLineOneRow): ClientBudgetLine["vendorPrice"] {
+  const row = approval?.vendorProposal;
+  if (!row) return null;
+  const { vendorName, amount } = vendorPrice(row);
+  return { vendorName, amount };
 }
 
 /** One line for the team (TW-36), with nothing of what it costs AMPM. */

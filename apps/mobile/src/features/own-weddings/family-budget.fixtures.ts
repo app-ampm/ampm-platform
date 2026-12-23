@@ -42,6 +42,7 @@ export const ASKED: ClientBudgetLine = {
     waitingApprovalId: FLOWERS_ASK.id,
   },
   showsPlanned: true,
+  vendorPrice: null,
   asks: [{ description: "Marigold and jasmine", approval: FLOWERS_ASK }],
 };
 
@@ -49,6 +50,7 @@ export const ASKED: ClientBudgetLine = {
 export const AGREED: ClientBudgetLine = {
   line: { ...ASKED.line, approved: rupees(240_000), status: "approved", waitingApprovalId: null },
   showsPlanned: true,
+  vendorPrice: null,
   asks: [
     {
       description: "Marigold and jasmine",
@@ -67,6 +69,7 @@ export const AGREED: ClientBudgetLine = {
 export const PLANNED: ClientBudgetLine = {
   line: { ...ASKED.line, status: "draft", waitingApprovalId: null },
   showsPlanned: true,
+  vendorPrice: null,
   asks: [],
 };
 

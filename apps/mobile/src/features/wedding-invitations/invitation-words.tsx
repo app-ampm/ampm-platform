@@ -1,10 +1,11 @@
 import type { InvitationDetail, InvitationVersion } from "@ampm/core";
-import { Row, Stack, StatusChip, Text } from "@ampm/ui";
+import { Stack, StatusChip, Text } from "@ampm/ui";
 
 import { aboutLine } from "@/features/invitations/invitation-look";
 import { SideSwitch } from "@/features/invitations/side-switch";
 import { useSide } from "@/features/invitations/use-side";
 import { WordsCard } from "@/features/invitations/words-card";
+import { TitleWithChip } from "@/features/shown-versions/title-with-chip";
 import { VersionTabs } from "@/features/shown-versions/version-tabs";
 import { fixedNote, versionChip, versionStanding } from "@/features/shown-versions/version.format";
 
@@ -25,12 +26,11 @@ export function InvitationTitle({ invitation, version }: InvitationTitleProps) {
       : invitationChip({ status, current: null }, now);
   return (
     <Stack gap={1.5}>
-      <Row gap={3} align="start" justify="between" wrap>
-        <Text variant="title" accessibilityRole="header" className="min-w-36 flex-1">
-          {title}
-        </Text>
-        <StatusChip {...chip} testID="invitation-status" />
-      </Row>
+      <TitleWithChip
+        title={title}
+        chip={<StatusChip {...chip} testID="invitation-status" />}
+        isHeading
+      />
       <Text tone="muted">{aboutLine(invitation)}</Text>
     </Stack>
   );

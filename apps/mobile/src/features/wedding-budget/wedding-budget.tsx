@@ -29,7 +29,7 @@ import {
 import { BudgetHeader, BudgetLooks } from "./budget-header";
 import { BudgetLineSheet } from "./budget-line-sheet";
 import { BudgetRowsList } from "./budget-rows";
-import { BudgetTable } from "./budget-table";
+import { BudgetTable, type BudgetListProps } from "./budget-table";
 import { linesCount } from "./budget.format";
 import { FromProposalSheet } from "./from-proposal-sheet";
 import { useBudgetPermissions } from "./use-budget-permissions";
@@ -116,10 +116,26 @@ const NONE: Readonly<Record<Exclude<BudgetView, "all">, { title: string; descrip
   },
 };
 
+/** The table, with as many of its columns as there is room for, and what its sums are of. */
+function LinesTable({ list, addsUpCosts }: { list: BudgetListProps; addsUpCosts: boolean }) {
+  const showsMargin = useLayoutAt("lg");
+  const showsSpent = useLayoutAt("xl");
+  return (
+    <TableCard testID="budget-card">
+      <BudgetTable {...list} showsMargin={showsMargin} showsSpent={showsSpent} />
+      {addsUpCosts ? (
+        <Text tone="muted" className="px-3.5 pt-3 text-md">
+          What’s in bold adds up our cost{showsMargin ? " and margin" : ""} for approved lines only
+          {showsSpent ? ", and what’s spent on every line." : "."}
+        </Text>
+      ) : null}
+    </TableCard>
+  );
+}
+
 /** The lines a chip asks for, under their headings. */
 function Lines({ wedding, budget, rows, readsAllCosts }: WeddingOf & LoadedBudget) {
   const isTable = useLayoutAt("md");
-  const showsSpent = useLayoutAt("xl");
   const { readsCosts } = useBudgetPermissions(wedding);
   const [view, setView] = useState<BudgetView>("all");
   const [by, setBy] = useState<BudgetBy>("category");
@@ -134,15 +150,7 @@ function Lines({ wedding, budget, rows, readsAllCosts }: WeddingOf & LoadedBudge
     ...folded,
   };
   const table = isTable ? (
-    <TableCard testID="budget-card">
-      <BudgetTable {...list} showsSpent={showsSpent} />
-      {readsAllCosts ? (
-        <Text tone="muted" className="px-3.5 pt-3 text-md">
-          What’s in bold adds up our cost and margin for approved lines only
-          {showsSpent ? ", and what’s spent on every line." : "."}
-        </Text>
-      ) : null}
-    </TableCard>
+    <LinesTable list={list} addsUpCosts={readsAllCosts} />
   ) : (
     <BudgetRowsList {...list} />
   );

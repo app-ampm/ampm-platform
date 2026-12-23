@@ -8,6 +8,7 @@ import { staffMeFixture } from "../accounts/accounts.test-utils";
 import { conversation } from "../chat/chat.fixtures";
 import { HENNA, overviewFixture, PERMIT, taskRoutes } from "../tasks/tasks.test-utils";
 import { OTHER_LATE } from "../wedding-late/late.test-utils";
+import { ADMIN, COUNTS } from "../wedding-requests/wedding-requests.test-utils";
 import { DashboardScreen } from "./dashboard-screen";
 
 const mockPush = jest.fn();
@@ -168,6 +169,21 @@ describe("Yours today, once weddings are on (D-319)", () => {
     expect(await screen.findByTestId("dashboard-card-leads")).toBeOnTheScreen();
     expect(screen.queryByTestId("dashboard-late")).toBeNull();
     expect(screen.queryByTestId("home-calendar")).toBeNull();
+  });
+
+  it("never says everyone has an answer while a family's request waits (D-344)", async () => {
+    const requests = { [`${ADMIN}/counts`]: () => ok({ ...COUNTS, forYou: 2 }) };
+    const base = api(withTasks(["VC"]), NONE, taskRoutes(requests));
+    await renderWithApi(<DashboardScreen />, (input, init) =>
+      String(input).includes("/chat/conversations")
+        ? Promise.resolve(ok({ items: [], nextCursor: null }))
+        : base(input, init),
+    );
+    const card = within(await screen.findByTestId("dashboard-card-requests"));
+    expect(card.getByText("Two requests wait for you")).toBeOnTheScreen();
+    expect(screen.queryByText("Everyone has an answer")).toBeNull();
+    await fireEvent.press(card.getByTestId("dashboard-attention-open"));
+    expect(mockPush).toHaveBeenCalledWith("/weddings/requests");
   });
 
   it("gives someone with no list of their own their tasks instead of an empty page", async () => {
