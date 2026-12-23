@@ -33,30 +33,37 @@ const NOTICE_STYLES = cn(
   textStyles({ variant: "bodySmall", tone: "primary" }),
 );
 
+/** The line in the widget's place, as tall as it was. */
+const OWN_CHECK_STYLES = cn(
+  textStyles({ variant: "bodySmall", tone: "muted" }),
+  "flex min-h-16 items-center",
+);
+
 /**
  * The bot check above a form's action (PUB-06, HF-02): Turnstile's widget, which `useBotCheck` draws in
  * the container, and one line saying where the check stands, which describes the action. While the check
  * runs or has passed, the line is visually hidden and silent: the widget shows its own progress, and a
  * token's routine refresh (after each send, and every 300 seconds) is not worth announcing. A failure
  * replaces it with a notice that is announced at once (a new `role="alert"`), with a way to run the
- * check again unless the browser cannot run it at all. Until then the container keeps the widget's
- * height, so nothing jumps.
+ * check again unless the browser cannot run it at all. AMPM's own check (D-334) has no widget, so the
+ * line itself is shown in its place. Until a failure the check keeps the widget's height, so nothing jumps.
  *
  *   <BotCheckField id="bot-check" copy={ENQUIRY_COPY.botCheck} check={botCheck.check}
  *     containerRef={botCheck.ref} onRetry={botCheck.reset} />
  */
 export function BotCheckField({ id, copy, check, containerRef, onRetry }: BotCheckFieldProps) {
   const hasFailed = check.status === "failed" || check.status === "unsupported";
+  const isOwn = "own" in check && check.own === true;
   const statusId = botCheckStatusId(id);
   return (
     <div className="flex flex-col gap-3">
-      <div ref={containerRef} id={id} className={hasFailed ? undefined : "min-h-16"} />
+      <div ref={containerRef} id={id} className={hasFailed || isOwn ? undefined : "min-h-16"} />
       {hasFailed ? (
         <p key="alert" id={statusId} role="alert" className={NOTICE_STYLES}>
           {copy[check.status]}
         </p>
       ) : (
-        <p key="status" id={statusId} className="sr-only">
+        <p key="status" id={statusId} className={isOwn ? OWN_CHECK_STYLES : "sr-only"}>
           {copy[check.status]}
         </p>
       )}
