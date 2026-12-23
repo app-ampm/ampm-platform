@@ -15,6 +15,7 @@ import { endedWords } from "./plan-status.format";
 import { hasHotelAssistance, termWords } from "./portal.format";
 import { StillYours } from "./still-yours";
 import { usePlanPurchase } from "./use-plan-purchase";
+import { WeddingFirst } from "./wedding-step";
 
 export interface EndedViewProps {
   readonly me: MeResponse;
@@ -57,7 +58,11 @@ function EndedWords({ term }: { readonly term: SubscriptionClientView }) {
       <Text tone="muted" className="md:text-lg">
         {words.body}
       </Text>
-      {words.canBuy ? <Renew /> : null}
+      {words.canBuy ? (
+        <WeddingFirst>
+          <Renew />
+        </WeddingFirst>
+      ) : null}
     </Stack>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { useWeddingDetails } from "@ampm/api-client";
@@ -39,4 +40,16 @@ export function WeddingStep({ title }: { readonly title?: string | undefined }) 
   ) : (
     <WeddingSummary title={title} />
   );
+}
+
+/**
+ * What a client renews with, once their wedding is confirmed: the API starts no plan before that (Q2), and
+ * an account from before the step has a plan to renew and nothing confirmed. Until then the step stands
+ * in its place; a confirmed wedding is not shown again.
+ *
+ *   <WeddingFirst><PlanList /></WeddingFirst>
+ */
+export function WeddingFirst({ children }: { readonly children: ReactNode }) {
+  const wedding = useWeddingDetails().data;
+  return wedding?.confirmedAt != null ? children : <WeddingStep />;
 }

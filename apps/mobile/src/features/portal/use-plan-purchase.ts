@@ -10,6 +10,8 @@ import {
 import { type SubscriptionOrder } from "@ampm/core";
 import { useToast } from "@ampm/ui";
 
+import { messageOf } from "@/features/auth/refusal-text";
+
 import { paymentPhase, type PaymentPhase } from "./portal.format";
 import { openRazorpayCheckout, RazorpayCheckoutDismissedError } from "./razorpay-checkout";
 
@@ -82,7 +84,12 @@ function useStartPlan(planId: string, onStarted: (target: Pending) => void) {
   const toast = useToast();
   const online = usePortalSubscribe();
   const transfer = usePortalBankTransfer();
-  const onError = () => toast.show({ title: "Could not start the subscription", tone: "danger" });
+  const onError = (error: unknown) =>
+    toast.show({
+      title: "Could not start the subscription",
+      description: messageOf(error),
+      tone: "danger",
+    });
   return {
     startOnline: () =>
       online.mutate(
