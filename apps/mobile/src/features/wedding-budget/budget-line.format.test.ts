@@ -5,6 +5,7 @@ import {
   askWords,
   correctionWords,
   historyEntries,
+  promisedWords,
   standingWords,
   verbWords,
 } from "./budget-line.format";
@@ -30,6 +31,16 @@ const CORRECTION: BudgetCorrection = {
   by: "Farah Finance",
   at: "2026-11-06T05:30:00.000Z",
 };
+
+describe("what to do about a change we said yes to (D-327)", () => {
+  it.each([
+    ["approved", /^Plan it into the amount here/],
+    ["proposed", /^They’re deciding/],
+    ["committed", /^A signed contract settles this amount/],
+  ] as const)("on a line that is %s", (status, words) => {
+    expect(promisedWords({ status })).toMatch(words);
+  });
+});
 
 describe("where a line stands (TW-37, D-323)", () => {
   it("says what comes next before the family has agreed", () => {

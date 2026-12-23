@@ -115,7 +115,7 @@ A,audit_events,System,after_json,json,,,"valid JSON; restricted and secret field
 A,audit_events,System,ip_address,string,,,"string, up to 255 characters",SYS (append-only; never updated or deleted),INTERNAL,Optional,—,
 A,audit_events,System,occurred_at,datetime,,,timestamp (UTC),SYS,INTERNAL,System,—,
 A,configurations,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
-A,configurations,Configuration,config_key,string,UK,,"lowercase snake_case; unique; e.g. hotel.verification_policy, material_change_threshold_pct",SA,INTERNAL,At creation,—,
+A,configurations,Configuration,config_key,string,UK,,"lowercase snake_case; unique; e.g. hotel.verification_policy, weddings.large_changes",SA,INTERNAL,At creation,—,
 A,configurations,Configuration,value_json,json,,,valid JSON matching the schema registered for config_key,SA,INTERNAL,At creation,Takes effect on the next job run or request; change audited,
 A,configurations,Configuration,scope,string,,"global, project",one of the listed options,SA,INTERNAL,At creation,—,
 A,configurations,Configuration,scope_id,uuid,,,references wedding_projects when scope is project,SA,INTERNAL,Optional,—,
@@ -707,6 +707,17 @@ E,external_venues,Planning,contact_name,string,,,"string, up to 255 characters",
 E,external_venues,Planning,contact_phone,string,,,"E.164 format, default +91",PM (a); SA; HL (a),RESTRICTED-CONTACT,Optional,—,A-18 (Q18)
 E,external_venues,Planning,capacity,int,,,"whole number, 1 to 100,000",PM (a); SA; HL (a),CLIENT,Optional,—,A-18 (Q18)
 E,external_venues,Planning,notes,text,,,"text, up to 10,000 characters",PM (a); SA; HL (a),INTERNAL,Optional,"The team's own: left out of the family's page (CP-21, D-311)",A-18 (Q18)
+E,wedding_changes,Planning,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,project_id,uuid,FK,,references wedding_projects,SYS,INTERNAL,At creation,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,kind,string,,"wedding_dates, main_hotel, function_date, function_venue, budget_line, budget_total, client_request",one of the listed options,SYS,INTERNAL,At creation,"Decides which records it reaches, and so whose tasks it makes","A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,function_id,uuid,FK,,a function of the same wedding,SYS,INTERNAL,Optional,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,budget_line_id,uuid,FK,,a line of the same wedding,SYS,INTERNAL,Optional,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,client_request_id,uuid,FK,,a request of the same wedding,SYS,INTERNAL,Optional,—,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,facts_json,json,,,"by its kind, how it stood and how it stands; amounts are the family's, never AMPM's costs",SYS,INTERNAL,At creation,Takes in an earlier change of the same thing nobody had begun to look at,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,changed_by_user_id,uuid,FK,,"references users; whoever made it: the one of the family who said yes, for an amount",SYS (acting user),INTERNAL,At creation,Asked to look again only at their own records,"A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,given_out_at,datetime,,,timestamp (UTC); when its tasks were given out,SYS (when the action happens),INTERNAL,System,"Set as its tasks are made: one a person, important, due in weddings.large_changes.reviewDays","A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,withdrawn_at,datetime,,,"timestamp (UTC); put back, or taken into a later one, before anybody looked",SYS (when the action happens),INTERNAL,System,"Set when it is put back or taken into a later one, or its wedding is closed","A-25 (Q25), R18, D-327"
+E,wedding_changes,Planning,agreed_at,datetime,,,timestamp (UTC); when the family agreed to the amount that came of their request,SYS (when the action happens),INTERNAL,System,Set when the family agrees to an amount on the line; the line's page then stops saying what was promised,"A-25 (Q25), R18, D-327"
 F,function_types,Configuration,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,
 F,function_types,Configuration,type_key,string,UK,,"lowercase snake_case; unique; mehendi, haldi, sangeet, ceremony, reception, brunch, other",SA,CLIENT,At creation,"Made from the name when a type is added, and never changes (D-313)",
 F,function_types,Configuration,name,string,,,"string, up to 255 characters",SA,CLIENT,At creation,—,
@@ -763,9 +774,10 @@ G,budget_lines,Planning,function_id,uuid,FK,,a function of the same wedding,PM (
 G,budget_lines,Planning,category_id,uuid,FK,,references budget_categories,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,title,string,,,"string, up to 255 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,At creation,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,description,text,,,"text, up to 10,000 characters",PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
-G,budget_lines,Planning,estimate_amount,decimal,,,0 or more; fixed while the family decides on it,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Before status proposed,Client budget summary; estimate change beyond the threshold sets a material flag (A-25),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,estimate_amount,decimal,,,0 or more; fixed while the family decides on it,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT,Before status proposed,"Client budget summary; PM (a) cannot ask the family for amounts that move the whole budget beyond seniorPercent, SA can (D-327)","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,approved_amount,decimal,,,"numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it","SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override",CLIENT,Before status approved,"Locked by approval; a new amount goes to the family again, and this one stands until they agree","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,actual_amount,decimal,,,"numeric(14,2), 0 or more; amount billed to the client",FA; SA,CLIENT,Optional,Client variance = actual minus approved (SPEC §9),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
+G,budget_lines,Planning,reviewed_amount,decimal,,,"numeric(14,2), 0 or more; INTERNAL; the agreed amount the team last planned around (D-327)",SYS,INTERNAL,Optional,The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327),"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,internal_cost_estimate,decimal,,,0 or more,PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA,RESTRICTED-FINANCE,Optional,Internal variance and margin,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,status,string,,"draft, proposed, approved, committed, invoiced, paid, closed",one of the listed options,SYS,CLIENT when client_visible,At creation,"proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments","A-4 (Q4), P-3 (Q4), A-25 (Q25)"
 G,budget_lines,Planning,vendor_assignment_id,uuid,FK,,references vendor_assignments; nullable,PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines,CLIENT when client_visible,Optional,—,"A-4 (Q4), P-3 (Q4), A-25 (Q25)"
@@ -983,6 +995,8 @@ I,client_requests,Any (client),status_since,datetime,,,timestamp (UTC); when it 
 I,client_requests,Any (client),outcome,string,,,"string, up to 255 characters; nullable enum answered / accepted / rejected; kept once it is done or closed",SYS,CLIENT,Optional,"Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed","A-20 (Q20), A-21 (Q21)"
 I,client_requests,Any (client),responded_by,uuid,FK,,references users; set exactly with outcome,SYS,CLIENT,System,Set and cleared with outcome,"A-20 (Q20), A-21 (Q21)"
 I,client_requests,Any (client),responded_at,datetime,,,timestamp (UTC); set exactly with outcome,SYS,CLIENT,System,Set and cleared with outcome,"A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),budget_line_id,uuid,FK,,a line of the same wedding; only on a change request,"Whoever has it, PM (a) and SA, if they also work on the budget",INTERNAL,Optional,"Set and cleared with cost_amount, until it is answered (D-327)","A-20 (Q20), A-21 (Q21)"
+I,client_requests,Any (client),cost_amount,decimal,,,"numeric(14,2), not zero; below zero is less",As budget_line_id,INTERNAL,Optional,A yes beyond the limits is a large change; beyond seniorPercent only SA says it (D-327),"A-20 (Q20), A-21 (Q21)"
 I,approvals,Approvals,id,uuid,PK,,"UUID v7, generated",SYS,CLIENT,System,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,project_id,uuid,FK,,references wedding_projects,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
 I,approvals,Approvals,record_type,string,,"vendor_proposal, hotel_proposal, design_version, menu_version, invitation_version, budget_line, contract, client_request",one of the listed options,Requester per permission-matrix §5.9; SYS supersedes,CLIENT,At creation,—,"A-5 (Q5), AM-7, SPEC §12 version lock"
@@ -1240,6 +1254,7 @@ M,tasks,Any,priority,string,,"low, normal, high, urgent",one of the listed optio
 M,tasks,Any,status,string,,"not_started, in_progress, blocked, completed, cancelled",one of the listed options,Creator; owner; PM (a); SA,INTERNAL,At creation,Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting,
 M,tasks,Any,blocked_reason,string,,,"string, up to 1,000 characters",Creator; owner; PM (a); SA,INTERNAL,Before status blocked,Cleared when it moves again; the giver and the wedding's PM are told,
 M,tasks,Any,closed_at,datetime,,,timestamp (UTC); set exactly while the task is completed or cancelled,SYS,INTERNAL,System,Set on completed or cancelled; cleared when it is opened again,
+M,tasks,Any,change_id,uuid,FK,,a large change of the same wedding,SYS,INTERNAL,Optional,Set on the tasks a large change gives out; the change is open while one of them is (D-327),
 M,task_steps,Any,id,uuid,PK,,"UUID v7, generated",SYS,INTERNAL,System,—,
 M,task_steps,Any,task_id,uuid,FK,,references tasks,Whoever may edit the task,INTERNAL,At creation,—,
 M,task_steps,Any,title,string,,,"string, 1 to 255 characters; at most 50 steps on a task",Whoever may edit the task,INTERNAL,At creation,—,

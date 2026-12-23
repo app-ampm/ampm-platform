@@ -1,13 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { errors, type StaffClientRequestDetail } from "@ampm/core";
+import { errors } from "@ampm/core";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
-import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import type { Principal } from "../../policy/principal.types.js";
 import { ClientRequestsRepository, type RequestRow } from "./client-requests.repository.js";
-import { toStaffDetail } from "./client-requests.view.js";
-import { REQUEST_ENTITY, rightsOver } from "./request-moves.js";
+import { REQUEST_ENTITY } from "./request-moves.js";
 import { requestScope } from "./request-scope.js";
 
 /** What changed about a request, for the audit log. */
@@ -18,8 +17,7 @@ export interface RequestChange {
 
 /**
  * A family's request as a member of the team reaches it (permission-matrix §5.9): read in their scope, changed
- * while its row is held, and answered with what they may do with it now. One out of their reach is the 404 of
- * one that is not there.
+ * while its row is held. One out of their reach is the 404 of one that is not there.
  */
 @Injectable()
 export class RequestAccess {
@@ -59,9 +57,5 @@ export class RequestAccess {
   ): Promise<void> {
     const event = { action: "update", entityType: REQUEST_ENTITY, entityId: id } as const;
     await this.audit.record({ ...event, projectId, ...change }, tx);
-  }
-
-  detail(principal: Principal, row: RequestRow): StaffClientRequestDetail {
-    return toStaffDetail(row, rightsOver(toPolicyPrincipal(principal), row));
   }
 }

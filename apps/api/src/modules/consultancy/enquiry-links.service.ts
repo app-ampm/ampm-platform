@@ -35,16 +35,37 @@ export class EnquiryLinks {
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: { id: true, hotelId: true, status: true, dateFrom: true, dateTo: true },
     });
-    const hotels = await this.prisma.hotel.findMany({
-      where: { id: { in: rows.map((row) => row.hotelId) } },
-      select: { id: true, name: true },
-    });
-    const names = new Map(hotels.map((hotel) => [hotel.id, hotel.name]));
+    const names = await this.hotelNames(rows.map(({ hotelId }) => hotelId));
     return rows.map(({ hotelId, dateFrom, dateTo, ...row }) => ({
       ...row,
       hotel: { id: hotelId, name: names.get(hotelId) ?? "" },
       dateFrom: day(dateFrom),
       dateTo: day(dateTo),
+    }));
+  }
+
+  /** The wedding's own that are not over, by the hotel asked and by who looks after each. */
+  async openOn(
+    projectId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ readonly hotelName: string; readonly assignedUserId: string | null }[]> {
+    const rows = await tx.hotelEnquiry.findMany({
+      where: {
+        AND: [STAFF_VISIBLE_ENQUIRY],
+        projectId,
+        status: { not: "closed" },
+        deletedAt: null,
+      },
+      orderBy: { id: "asc" },
+      select: { hotelId: true, assignedUserId: true },
+    });
+    const names = await this.hotelNames(
+      rows.map(({ hotelId }) => hotelId),
+      tx,
+    );
+    return rows.map(({ hotelId, assignedUserId }) => ({
+      hotelName: names.get(hotelId) ?? "",
+      assignedUserId,
     }));
   }
 
@@ -76,5 +97,14 @@ export class EnquiryLinks {
     });
     await this.approvals.enquiriesJoined(enquiryIds, projectId, actorId, tx);
     return { enquiryIds, bookingMilestones: count };
+  }
+
+  private async hotelNames(
+    ids: string[],
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<ReadonlyMap<string, string>> {
+    const where = { id: { in: ids } };
+    const hotels = await tx.hotel.findMany({ where, select: { id: true, name: true } });
+    return new Map(hotels.map(({ id, name }) => [id, name]));
   }
 }

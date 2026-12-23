@@ -63,6 +63,22 @@ export const reachesLine = ({ all, sides }: BudgetReach, side: BudgetSide | null
 /** Who may correct an amount a family approved (AC-36.2): Finance alone, not even the Super Admin. */
 export const CORRECT_APPROVED_AMOUNT_ROLES: readonly StaffRole[] = ["FA"];
 
+/** Who decides a change above the higher limit of `weddings.large_changes` (R18): the Super Admin. */
+export const DECIDE_VERY_LARGE_CHANGE_ROLES: readonly StaffRole[] = ["SA"];
+
+const holdsAny = (principal: PolicyPrincipal, roles: readonly StaffRole[]): boolean =>
+  principal.type === "staff" && (principal.roles ?? []).some((role) => roles.includes(role));
+
+/**
+ * Whether this person may put a change this large to a family, or say yes to one they ask for. The API asks it
+ * where `needsSuperAdmin` (core) says the change is one, and the app before offering it.
+ *
+ * @example
+ * if (needsSuperAdmin(shift, limits) && !canDecideVeryLargeChange(caller)) throw errors.forbidden("…");
+ */
+export const canDecideVeryLargeChange = (principal: PolicyPrincipal): boolean =>
+  holdsAny(principal, DECIDE_VERY_LARGE_CHANGE_ROLES);
+
 /**
  * Whether this person may change an amount a family approved without asking them again. The API asks it
  * before the change, and the app before offering it.
@@ -70,7 +86,5 @@ export const CORRECT_APPROVED_AMOUNT_ROLES: readonly StaffRole[] = ["FA"];
  * @example
  * if (!canCorrectApprovedAmount(toPolicyPrincipal(principal))) throw errors.conflict("…");
  */
-export function canCorrectApprovedAmount(principal: PolicyPrincipal): boolean {
-  if (principal.type !== "staff") return false;
-  return (principal.roles ?? []).some((role) => CORRECT_APPROVED_AMOUNT_ROLES.includes(role));
-}
+export const canCorrectApprovedAmount = (principal: PolicyPrincipal): boolean =>
+  holdsAny(principal, CORRECT_APPROVED_AMOUNT_ROLES);

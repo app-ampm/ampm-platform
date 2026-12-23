@@ -8,13 +8,14 @@ import {
   sumBudget,
   type BudgetLineInternalView,
 } from "@ampm/core";
-import { Button, Checkbox, DateInput, Sheet, Stack, Text } from "@ampm/ui";
+import { Button, Callout, Checkbox, DateInput, Sheet, Stack, Text } from "@ampm/ui";
 
 import { useAnswerDay } from "@/features/wedding-approvals/use-answer-day";
 import { useLast } from "@/features/weddings/use-last";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
 
 import { lineDetail, linesCount, priceText } from "./budget.format";
+import { useAskedSize } from "./use-asked-size";
 
 /** What is done with the lines that are ticked: put to the family for their yes, or only shown to them. */
 export type LinesAct = "ask" | "show";
@@ -29,6 +30,7 @@ export interface LinesSheetProps {
 }
 
 const NONE: ReadonlySet<string> = new Set();
+const NO_LINES: readonly string[] = [];
 
 /** Which lines are ticked, none each time the sheet opens. */
 function useTicked(lines: readonly BudgetLineInternalView[], isOpen: boolean) {
@@ -131,12 +133,30 @@ function useLinesSheet({ projectId, act, lines, onClose }: LinesSheetProps) {
   const answerDay = useAnswerDay(isOpen);
   const { send, isPending } = useAct({ projectId, onClose });
   const lineIds = choice.chosen.map(({ id }) => id);
+  const size = useAskedSize(projectId, act === "ask" ? lineIds : NO_LINES);
   const submit = (): void => {
-    if (isPending || lineIds.length === 0) return;
+    if (isPending || lineIds.length === 0 || size?.isBlocked) return;
     if (shown === "ask" && !answerDay.isFine()) return;
     send(shown, lineIds, answerDay.day || undefined);
   };
-  return { isOpen, shown, choice, answerDay, isPending, submit };
+  return { isOpen, shown, choice, answerDay, size, isPending, submit };
+}
+
+function SizeNote({ size }: Pick<ReturnType<typeof useLinesSheet>, "size">) {
+  if (!size) return null;
+  const kind = size.isBlocked ? "warning" : "info";
+  return (
+    <Callout kind={kind} title={size.title} testID="budget-asked-size">
+      {size.text}
+    </Callout>
+  );
+}
+
+/** The button's words: what it does, or what stands in its way. */
+function submitLabel({ shown, choice, size }: ReturnType<typeof useLinesSheet>): string {
+  if (choice.chosen.length === 0) return "Tick a line first";
+  if (size?.isBlocked) return "A Super Admin asks this one";
+  return WORDS[shown].submit(choice.isAlone ? "it" : linesCount(choice.chosen.length));
 }
 
 function AnswerDay({ day, setDay, errorText }: ReturnType<typeof useAnswerDay>) {
@@ -155,12 +175,14 @@ function AnswerDay({ day, setDay, errorText }: ReturnType<typeof useAnswerDay>) 
 
 /**
  * Put lines of the budget to the family for their yes, or only show them (TW-36, D-322): all at once, or the
- * one whose page it is opened from.
+ * one whose page it is opened from. It says beforehand that a change is a large one, or a Super Admin's to ask
+ * (D-327).
  *
  *   <LinesSheet projectId={wedding.id} act={act} lines={askable} onClose={close} />
  */
 export function LinesSheet(props: LinesSheetProps) {
-  const { isOpen, shown, choice, answerDay, isPending, submit } = useLinesSheet(props);
+  const form = useLinesSheet(props);
+  const { isOpen, shown, choice, answerDay, size, isPending, submit } = form;
   const { chosen, isAlone } = choice;
   const isNone = chosen.length === 0;
   const words = WORDS[shown];
@@ -174,12 +196,12 @@ export function LinesSheet(props: LinesSheetProps) {
           variant="highlight"
           fullWidth
           icon={shown === "ask" ? "send" : "eye"}
-          disabled={isNone}
+          disabled={isNone || size?.isBlocked}
           loading={isPending}
           onPress={submit}
           testID="budget-lines-send"
         >
-          {isNone ? "Tick a line first" : words.submit(isAlone ? "it" : linesCount(chosen.length))}
+          {submitLabel(form)}
         </Button>
       }
       testID="budget-lines-sheet"
@@ -188,6 +210,7 @@ export function LinesSheet(props: LinesSheetProps) {
         <Text>{words.about}</Text>
         {isAlone ? null : <Choices lines={props.lines} choice={choice} />}
         {isNone ? null : <Text weight="bold">{chosenWords(chosen)}</Text>}
+        <SizeNote size={size} />
         {shown === "ask" ? <AnswerDay {...answerDay} /> : null}
       </Stack>
     </Sheet>

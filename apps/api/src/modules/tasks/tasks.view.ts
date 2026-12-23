@@ -87,6 +87,7 @@ export function toDetail(row: TaskRow, { unattended, links, files }: BesideTask)
     description: row.description,
     createdBy: row.creator,
     createdAt: row.createdAt.toISOString(),
+    looksAgainAt: row.change?.kind ?? null,
     steps: row.steps.map(toStep),
     links: links && {
       waitsFor: links.waitsFor.map(toLinked),

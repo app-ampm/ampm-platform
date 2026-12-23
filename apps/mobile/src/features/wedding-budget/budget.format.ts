@@ -29,6 +29,15 @@ export const priceText = ({ minor }: Money): string => formatAmount(clientAmount
 export const costText = ({ minor }: Money): string => formatAmount(internalAmount(minor));
 export const percentText = (percent: number): string => `${percent}%`;
 
+/**
+ * An amount that is added or taken off: "₹50,000 more", "₹50,000 less".
+ *
+ * @example
+ * shiftText({ minor: -5_000_000, currency: "INR" }); // "₹50,000 less"
+ */
+export const shiftText = ({ minor, currency }: Money): string =>
+  `${priceText({ minor: Math.abs(minor), currency })} ${minor < 0 ? "less" : "more"}`;
+
 export interface LineChip {
   readonly label: string;
   readonly tone: StatusTone;

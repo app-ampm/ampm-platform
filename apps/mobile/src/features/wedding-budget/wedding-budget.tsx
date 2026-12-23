@@ -11,6 +11,7 @@ import { Button, EmptyState, SectionError, Skeleton, Stack, Text, useLayoutAt } 
 
 import { ActionBanner } from "@/components/action-banner";
 import { TableCard } from "@/features/hotels-admin/table-card";
+import { ChangesPanel } from "@/features/wedding-changes/changes-panel";
 import { useClientPaid } from "@/features/wedding-payments/use-client-paid";
 
 import { BudgetActions } from "./budget-actions";
@@ -192,6 +193,7 @@ function Workbook({ wedding, onAdd, ...loaded }: WeddingOf & LoadedBudget & { on
         waiting={waitingCard(rows)}
         paid={paid && paid.minor > 0 ? paid : null}
       />
+      <ChangesPanel wedding={wedding} isOfMoney />
       <Lines wedding={wedding} {...loaded} />
     </Stack>
   );
@@ -227,8 +229,8 @@ function OpenBudget({ wedding }: WeddingOf) {
 
 /**
  * A wedding's budget (TW-36, Admin-Budget, D-323): what is planned and approved by category or by function,
- * with what AMPM pays beside it for those who may know, adding lines, showing them to the family and asking
- * for its yes. The hotel and vendor teams see the lines bought from the side they look after.
+ * with what AMPM pays beside it for those who may know, the changes others have still to look at (D-327), adding
+ * lines, showing them to the family and asking for its yes. The hotel and vendor teams see the lines bought from the side they look after.
  *
  *   <WeddingBudget wedding={wedding} />
  */

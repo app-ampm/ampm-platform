@@ -219,6 +219,8 @@ export const weddingProjectSummary = z.object({
   datesTentative: z.boolean(),
   destination: named.nullable(),
   projectLead: named,
+  /** How many of its large changes somebody has still to look at, among those the reader may read (D-327). */
+  changesToLookAt: z.number().int().nonnegative(),
 });
 export type WeddingProjectSummary = z.infer<typeof weddingProjectSummary>;
 

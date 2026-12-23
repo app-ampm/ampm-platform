@@ -3,7 +3,6 @@ import type {
   ClientRequestDetail,
   ClientRequestMessage,
   ClientRequestNote,
-  ClientRequestRights,
   StaffClientRequest,
   StaffClientRequestDetail,
 } from "@ampm/core";
@@ -46,16 +45,16 @@ export const toStaffRequest = (row: RequestRow): StaffClientRequest => ({
   writtenBy: row.writtenBy,
 });
 
-/** One request in full, for the team. */
+/** One request in full, for the team; `cost` only for a reader of the wedding's whole budget. */
 export const toStaffDetail = (
   row: RequestRow,
-  can: ClientRequestRights,
+  beside: Pick<StaffClientRequestDetail, "cost" | "can">,
 ): StaffClientRequestDetail => ({
   ...toStaffRequest(row),
   description: row.description,
   respondedBy: row.respondedBy,
   respondedAt: row.respondedAt?.toISOString() ?? null,
-  can,
+  ...beside,
 });
 
 /** One note of the team's own. */

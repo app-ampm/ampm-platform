@@ -39,11 +39,11 @@ Each assumption states the default adopted in this draft and what changes if AMP
 | A-18 | Q18 | A wedding may use several hotels (`project_hotels`) and venues outside the database (`external_venues`). `wedding_projects.primary_hotel_id` is a convenience pointer only. **AMPM (2026-10-25): Confirmed. Multiple hotels and venues per wedding.** | Single-hotel weddings simply have one `project_hotels` row. |
 | A-19 | Q19 | Room blocks are held per project, hotel, room category and date range. Allocations reference a block. Occupants are individual guests, children included. Sharing rules are not enforced by the schema. **AMPM (2026-10-25): Confirmed. Room blocks by hotel, category and dates; team-managed allocation; room-wise and person-wise counts, children included.** | Rules such as "two adults per room maximum" become validations, not schema. |
 | A-20 | Q20 | No free-form chat in v1. A client "question" is a `client_requests` row of type `question` with a threaded `comments` trail. All exchanges are logged and visible to the assigned team. **AMPM (2026-10-25): Changed. Live chat is required in addition to tracked requests.** | Real-time messaging adds `conversations` and `messages`. |
-| A-21 | Q21 | Change requests are `client_requests` of type `change_request` with the statuses listed in §11. A configurable threshold marks a request `is_material`. **AMPM (2026-10-25): Confirmed. Confirmed, with a closed status added.** | Separate change-request table if the workflow diverges from questions. |
+| A-21 | Q21 | Change requests are `client_requests` of type `change_request` with the statuses listed in §11. Whether one is a large change is worked out from what it costs and the limits (A-25, D-327). **AMPM (2026-10-25): Confirmed. Confirmed, with a closed status added.** | Separate change-request table if the workflow diverges from questions. |
 | A-22 | Q22 | Vendors and hotels never log in. `users.user_type` has no vendor value. **AMPM (2026-10-25): Confirmed. No vendor or hotel logins.** | A vendor portal later adds a `vendor` user type scoped to `vendor_assignments`; the `vendors` table is unchanged. |
 | A-23 | Q23 | Clients keep read-only portal access for 12 months after closure (`wedding_projects.client_access_until`), then the project is archived. **AMPM (2026-10-25): Changed. Three months of read-only access, then archiving on AMPM approval.** | The period is configuration. |
 | A-24 | Q24 | Post-wedding feedback is a `client_feedback` row; archive is `wedding_projects.archived_at` plus retention jobs. **AMPM (2026-10-25): Confirmed. Feedback form and archived state.** | None structural. |
-| A-25 | Q25 | A change is material when it exceeds configurable thresholds (for example a budget line delta of 10 percent or a date or venue change). Material changes set `is_material` and populate `impact_flags_json`, which drives the §8 automation in the spec. **AMPM (2026-10-25): Partly decided. Configurable thresholds confirmed; values and approval rules to be defined by AMPM.** | Thresholds are configuration values. |
+| A-25 | Q25 | A change is material when it exceeds configurable thresholds (for example a budget line delta of 10 percent or a date or venue change). Each is a row of `wedding_changes`, whose tasks are the §8 automation of the spec (D-327). **AMPM (2026-10-25): Partly decided. Configurable thresholds confirmed; values and approval rules to be defined by AMPM.** | Thresholds are configuration values. |
 | A-26 | AM-3 | `functions.status` (planned, confirmed, cancelled) and `functions.readiness_status` are two fields; readiness is derived from the function's checklist. **AMPM (2026-10-25): Confirmed. Readiness rule confirmed; the two fields stand.** | Merge into one field if AMPM prefers a single status. |
 | A-27 | AM-5 | `hotel_room_categories.room_count` is the inventory in that category; `max_occupancy` is per room. **AMPM (2026-10-25): Not addressed, stands. Not addressed; stands.** | None. |
 | A-28 | AM-8 | Demo data lives in the same database, isolated by `client_accounts.is_demo`, `wedding_projects.is_demo` and `hotels.demo_visible`; demo accounts see a curated subset of real hotels with rate items masked and one sample project. **AMPM (2026-10-26): Changed. Demo after OTP with no time limit: three locations, one real hotel each with indicative prices and street view, managed by the admin.** | A separate demo database removes the flags and adds a copy job. |
@@ -316,7 +316,7 @@ erDiagram
     }
     configurations {
         uuid id PK
-        string config_key UK "e.g. hotel.verification_policy, material_change_threshold_pct"
+        string config_key UK "e.g. hotel.verification_policy, weddings.large_changes"
         json value_json
         string scope "enum global / project"
         uuid scope_id
@@ -1244,6 +1244,7 @@ erDiagram
     wedding_projects ||--o{ project_hotels : uses
     hotels ||--o{ project_hotels : used_by
     wedding_projects ||--o{ external_venues : uses
+    wedding_projects ||--o{ wedding_changes : is_changed_by
     wedding_projects ||--o{ project_members : has
 
     wedding_projects {
@@ -1290,6 +1291,19 @@ erDiagram
         int capacity
         text notes
     }
+    wedding_changes {
+        uuid id PK
+        uuid project_id FK
+        string kind "enum wedding_dates / main_hotel / function_date / function_venue / budget_line / budget_total / client_request"
+        uuid function_id FK "set exactly for a function's day or place; one of the same wedding's"
+        uuid budget_line_id FK "set exactly for a line, and for a request that costs something"
+        uuid client_request_id FK "set exactly for a change the family asked for"
+        json facts_json "how it stood before and how it stands now"
+        uuid changed_by_user_id FK "whoever made it: the one of the family who said yes, for an amount"
+        datetime given_out_at "when its tasks were given out"
+        datetime withdrawn_at "put back, or taken into a later one, before anybody looked"
+        datetime agreed_at "when the family agreed to the amount that came of their request"
+    }
 ```
 
 Notes:
@@ -1300,6 +1314,7 @@ Notes:
 - `project_id` is a real foreign key on `project_members`, `service_agreements`, `saved_hotels`, `hotel_enquiries`, `booking_milestones` and `payments` since D-304, added without checking the rows already there (`NOT VALID`); a later migration checks them. The other tables that carry a `project_id` gain theirs in the slice that first writes it.
 - `status` is the project-level status; it does not replace function, task or readiness statuses (SPEC §7). Moving to `closed` requires the closure checklist (module O) to be complete and the final account (module G) approved.
 - **Where a wedding happens (22 December 2026, D-311, TW-33):** `project_hotels` holds one row for each hotel of a wedding, reused when a hotel is taken off (`deleted_at`) and put back. At most one live row is `primary`, kept by a partial unique index; another hotel made `primary` leaves the earlier one as `overflow`. `wedding_projects.primary_hotel_id` follows in the same transaction and is not edited by itself, and a wedding with no place takes its main hotel's. `external_venues` holds the venues that are in no catalogue hotel. The `notes` of both are INTERNAL. A client whose reach includes `project_hotels` opens the active hotels on their open weddings, whatever the hotel's role, with or without a plan.
+- **Large changes (3f, D-327).** Other days or another main hotel for the wedding, another day or place for a function, an agreed amount that moved beyond the limits, and a yes to a family's own costly change each write a row here in the transaction that makes the change. A job then gives out the tasks: one for each person whose work it touches, with a step for each record, and always one for whoever runs the wedding unless they made it. The change is open while one of its tasks is. A first place or a first amount is a decision and not a change. A second change of the same thing before anybody began to look takes the first one's place, and one that is put back leaves nothing to do. An hourly run gives out what no job got to, and a closed wedding asks nobody. This replaces the `is_material` flag and `impact_flags_json` of A-25: which records a change reaches is worked out when its tasks are made. The limits are the setting `weddings.large_changes` (R18).
 - `client_access_until` is set at closure to `closed_at` plus the configured window (A-23). After it passes, client members are set to `removed` by a retention job; the records remain.
 
 ---
@@ -1432,6 +1447,7 @@ erDiagram
         decimal estimate_amount "CLIENT, planning estimate"
         decimal approved_amount "CLIENT, locked by the family's approval; only Finance corrects it"
         decimal actual_amount "CLIENT, amount billed to the client"
+        decimal reviewed_amount "INTERNAL; the agreed amount the team last planned around (D-327)"
         decimal internal_cost_estimate "RESTRICTED (A-4)"
         string status "enum draft / proposed / approved / committed / invoiced / paid / closed"
         uuid vendor_assignment_id FK "nullable"
@@ -1521,6 +1537,7 @@ Notes:
 - `project_final_accounts` is one row per project, created at closure and approved by Finance before the project can close (module O).
 - **Built as (3a, D-322).** `budget_categories`, `budget_lines` and `budget_line_versions`. Categories are one flat list, planted by the migration with the names on the budget boards, and kept by Finance and the Super Admin; one in use is retired, never deleted. A line's amounts are in the wedding's one currency (`wedding_projects.currency`), so it carries none of its own, and a wedding holds 500 lines at most, because its budget is read whole. `side` says who AMPM buys a line from, which is what makes it a "hotel line" or a "vendor line" for permission-matrix §5.7; a line on neither is worked on only by those who reach every line. The other columns come with what fills them: `contract_id` with contracts (3c), `vendor_assignment_id` with module H.
 - **What a family reads of its budget (3e, D-326).** The lines the team shared, with their planned and approved amounts. What was spent is never among them, so `budget_lines` has no `actual_amount` for a client to read: an actual figure would be AMPM's cost. The setting `budget.family_view` can keep the planned amounts back too; the server then sends none, on the page, on a line, and in the statement (R7).
+- **What a change is measured against (3f, D-327).** `reviewed_amount` is the agreed amount the team last planned around. A new agreed amount that moves it by the line's limit, or all the lines together by the budget's, is a large change; several small ones count once they add up. When one is noted, `reviewed_amount` follows. No family route reads it.
 - **The budget statement (3e, D-326).** A PDF the API makes from that same view, with the milestones and what was paid. It is a document of type `budget_statement` owned by the wedding, a new version whenever it reads differently from the last, opened through a signed link like any other file. Nobody can upload one.
 - **What the family approves of a budget (3a, D-322).** Asking about a line writes its title, description and planned amount as a version, shares the line, and opens an approval whose record is that version. Their yes copies the amount to `approved_amount` in the same transaction, and `approval_id` names that approval. While they decide, what they were asked about cannot be changed; what AMPM pays, who it buys from and its notes can. An amount they agreed to stands, with its approval, until they agree to another: a no, or a question taken back, leaves it as it was. Only Finance changes it without asking (AC-36.2), with a reason, in an audit event marked `override`. CHECKs hold an approved amount to its approval, a line that is asked about to an amount, and both to being shared. When the planned and the approved amount were the same, Finance's correction moves both, so the line does not read as waiting to be asked about again (D-323).
 - **A line from an accepted hotel proposal (3b, D-323).** `hotel_proposal_id` takes the place of the `hotel_enquiry_id` first drafted here: a line is made from one proposal, whose enquiry it leads to, and each proposal makes one line at most. The family agreed to the price when they accepted, so the line starts shared and `approved` at `client_total_amount`, with AMPM's cost from `internal_total_amount`, and rests on that proposal in place of an approval; `approval_id` joins it once the family is asked about another amount. The CHECK allows either. A line's history is its versions with their approvals, and Finance's corrections, which are read from the audit log and are never sent to the family.
@@ -1764,6 +1781,8 @@ erDiagram
         string outcome "nullable enum answered / accepted / rejected; kept once it is done or closed"
         uuid responded_by FK "set exactly with outcome"
         datetime responded_at "set exactly with outcome"
+        uuid budget_line_id FK "INTERNAL; the line its cost falls on, only on a change request (D-327)"
+        decimal cost_amount "INTERNAL; how much more, or less below zero; set exactly with budget_line_id"
     }
     approvals {
         uuid id PK
@@ -1801,7 +1820,8 @@ Notes:
 - **Client requests** replace both the messaging feature in the client-portal flowchart and the change-request record in the spec (A-20, A-21). A material request (A-25) raises flags on budgets, contracts, tasks and run-of-show items as SPEC §8 requires.
 - **Client requests, built as (2d, D-320).** A request belongs to a wedding, never to an account, and the family reads it by its number ("Request 31"). What anybody says about it, AMPM's answer included, is a line of `comments` the family can read; there is no answer kept beside the thread. A client with no wedding, and a demo, write to AMPM in the chat (module Q). CHECKs hold the outcome to its status, and somebody to every request AMPM has started on.
 - **The team's side, built as (2e, D-321).** `written_by` names the staff member who wrote a request down after a call or from the chat; `requested_by_user_id` is still the family member whose request it is, and the family reads that AMPM wrote it down, never who. The team's notes on a request are lines of `comments` with `is_internal`, which no family route reads. Handing one on changes `assigned_user_id` and is audited; it keeps no history of its own.
-- **Left out of `client_requests`** and to be added by the slice that needs them: `is_material`, `budget_impact_amount` and `impact_flags_json` (budgets, module 3), `entity_type` with `entity_id` (an ask about a budget line, a vendor or an invoice, with those pages) and files from the family (5d, CP-38).
+- **What a change would cost, built as (3f, D-327).** The team says it before a yes: one line of the budget, and so much more or less on it. Whether that is large is worked out from the line, the whole budget and the limits each time it is read, so there is no `is_material`; and what it touches is the change's tasks, so there is no `impact_flags_json`. No family route reads any of it.
+- **Left out of `client_requests`** and to be added by the slice that needs them: `entity_type` with `entity_id` (an ask about a budget line, a vendor or an invoice, with those pages) and files from the family (5d, CP-38).
 
 ---
 
@@ -2197,6 +2217,7 @@ erDiagram
         string status "enum not_started / in_progress / blocked / completed / cancelled"
         string blocked_reason "set exactly while the task is blocked"
         datetime closed_at "set exactly while the task is completed or cancelled"
+        uuid change_id FK "nullable; the large change of the same wedding it looks at again (D-327)"
     }
     task_steps {
         uuid id PK
@@ -2534,6 +2555,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | booking_milestones | D | 1 | Hold, contract, advance, confirmation | — |
 | wedding_projects | E | 2 | Parent of all wedding records | internal_notes |
 | project_hotels, external_venues | E | 2 | Venues used by the wedding | external venue contacts |
+| wedding_changes | E | 2 | Large changes and who looks again at them | none |
 | function_types, functions | F | 2 | Events within the wedding | internal_notes |
 | function_programme_items | F | 2 | Shared programme | — |
 | run_of_show_items | F | 4 | Internal cue sheet with actual times | whole table |
@@ -2580,7 +2602,7 @@ Phase numbers follow SPEC §11 as adjusted by A-10. "Restricted" lists the field
 | cms_pages, cms_showcase_items | P | dormant | Public website content, not built (Q12) | — |
 | conversations, messages | Q | 1 | Live chat threads and messages (Q20) | — |
 
-Count: 109 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
+Count: 110 tables (including join tables, two of them dormant), against 35 rows in SPEC §4.
 
 ---
 

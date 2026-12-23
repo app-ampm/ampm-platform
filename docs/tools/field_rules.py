@@ -883,6 +883,18 @@ TABLES["external_venues"] = T("Planning", "PM (a); SA; HL (a)", "CLIENT", requir
     capacity=F(validation="whole number, 1 to 100,000"),
     notes=F(visibility="INTERNAL", automation="The team's own: left out of the family's page (CP-21, D-311)"),
 )
+TABLES["wedding_changes"] = T("Planning", SYS, "INTERNAL", required=["project_id", "kind", "facts_json", "changed_by_user_id"],
+    assumptions="A-25 (Q25), R18, D-327", note="written in the transaction that makes the change; no family route reads it",
+    kind=F(automation="Decides which records it reaches, and so whose tasks it makes"),
+    function_id=F(validation="a function of the same wedding"),
+    budget_line_id=F(validation="a line of the same wedding"),
+    client_request_id=F(validation="a request of the same wedding"),
+    facts_json=F(validation="by its kind, how it stood and how it stands; amounts are the family's, never AMPM's costs", automation="Takes in an earlier change of the same thing nobody had begun to look at"),
+    changed_by_user_id=F(automation="Asked to look again only at their own records"),
+    given_out_at=F(automation="Set as its tasks are made: one a person, important, due in weddings.large_changes.reviewDays"),
+    withdrawn_at=F(automation="Set when it is put back or taken into a later one, or its wedding is closed"),
+    agreed_at=F(automation="Set when the family agrees to an amount on the line; the line's page then stops saying what was promised"),
+)
 
 # ---------------------------------------------------------------- Module F — functions, programme, run-of-show
 TABLES["function_types"] = T("Configuration", "SA", "CLIENT", required=["type_key", "name"],
@@ -930,10 +942,11 @@ TABLES["budget_lines"] = T(
     "Planning", "PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines", "CLIENT when client_visible",
     required=["project_id", "category_id", "title", "status"], assumptions="A-4 (Q4), P-3 (Q4), A-25 (Q25)",
     function_id=F(validation="a function of the same wedding"),
-    estimate_amount=F(required="Before status proposed", validation="0 or more; fixed while the family decides on it", automation="Client budget summary; estimate change beyond the threshold sets a material flag (A-25)"),
+    estimate_amount=F(required="Before status proposed", validation="0 or more; fixed while the family decides on it", automation="Client budget summary; PM (a) cannot ask the family for amounts that move the whole budget beyond seniorPercent, SA can (D-327)"),
     approved_amount=F(editor="SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override", required="Before status approved",
                       automation="Locked by approval; a new amount goes to the family again, and this one stands until they agree"),
     actual_amount=F(editor="FA; SA", automation="Client variance = actual minus approved (SPEC §9)"),
+    reviewed_amount=F(editor=SYS, visibility="INTERNAL", automation="The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327)"),
     internal_cost_estimate=F(editor="PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA", validation="0 or more", automation="Internal variance and margin"),
     side=F(visibility="INTERNAL", validation="hotel or vendor", automation="Decides whether HT or VC works on the line; neither can move it out of their own reach"),
     status=F(editor=SYS, automation="proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments"),
@@ -1106,6 +1119,8 @@ TABLES["client_requests"] = T(
     outcome=F(editor=SYS, automation="Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed"),
     responded_by=F(editor=SYS, automation="Set and cleared with outcome"),
     responded_at=F(editor=SYS, automation="Set and cleared with outcome"),
+    budget_line_id=F(editor="Whoever has it, PM (a) and SA, if they also work on the budget", visibility="INTERNAL", validation="a line of the same wedding; only on a change request", automation="Set and cleared with cost_amount, until it is answered (D-327)"),
+    cost_amount=F(editor="As budget_line_id", visibility="INTERNAL", validation="numeric(14,2), not zero; below zero is less", automation="A yes beyond the limits is a large change; beyond seniorPercent only SA says it (D-327)"),
 )
 TABLES["approvals"] = T(
     "Approvals", "Requester per permission-matrix §5.9; SYS supersedes", "CLIENT",
@@ -1294,6 +1309,7 @@ TABLES["tasks"] = T(
     status=F(automation="Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting"),
     blocked_reason=F(required="Before status blocked", validation="string, up to 1,000 characters", automation="Cleared when it moves again; the giver and the wedding's PM are told"),
     closed_at=F(editor=SYS, automation="Set on completed or cancelled; cleared when it is opened again"),
+    change_id=F(editor=SYS, validation="a large change of the same wedding", automation="Set on the tasks a large change gives out; the change is open while one of them is (D-327)"),
 )
 TABLES["task_steps"] = T(
     "Any", "Whoever may edit the task", "INTERNAL", required=["task_id", "title", "sort_order"],

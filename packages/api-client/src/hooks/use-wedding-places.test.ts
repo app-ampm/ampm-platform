@@ -84,6 +84,7 @@ describe("where a wedding happens", () => {
       { queryKey: KEY, exact: true },
       { queryKey: ["projects-admin", "weddings", "list"] },
       { queryKey: [...KEY, "functions"] },
+      { queryKey: ["tasks"] },
     ]);
   });
 

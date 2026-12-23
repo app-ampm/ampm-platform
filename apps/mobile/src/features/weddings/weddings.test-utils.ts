@@ -48,6 +48,7 @@ export function weddingSummaryFixture(
     datesTentative: false,
     destination: { id: JAIPUR_ID, name: "Jaipur" },
     projectLead: PRIYA,
+    changesToLookAt: 0,
     ...overrides,
   };
 }
@@ -147,6 +148,7 @@ export function weddingsApi(
         : ok({ items: [weddingSummaryFixture()], nextCursor: null }),
     [`${LIST}/counts`]: () => ok(COUNTS),
     [`${LIST}/${WEDDING_ID}`]: () => ok(weddingFixture()),
+    [`${LIST}/${WEDDING_ID}/changes`]: () => ok({ items: [] }),
     [`${LIST}/setup/leads`]: () =>
       ok({ items: [{ id: me.principal.userId, name: me.principal.name }, PRIYA] }),
     [`${LIST}/setup/accounts`]: () =>

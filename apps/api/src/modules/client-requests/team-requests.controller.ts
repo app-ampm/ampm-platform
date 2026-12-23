@@ -1,6 +1,7 @@
-import { Controller, Get, HttpCode, Patch, Post, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, Patch, Post, Put, UseGuards } from "@nestjs/common";
 import {
   clientRequestCorrect,
+  clientRequestCostRequest,
   clientRequestGive,
   clientRequestMessageListQuery,
   clientRequestMoveRequest,
@@ -8,6 +9,7 @@ import {
   clientRequestReply,
   uuid,
   type ClientRequestCorrect,
+  type ClientRequestCostRequest,
   type ClientRequestGive,
   type ClientRequestMessage,
   type ClientRequestMessageListQuery,
@@ -31,6 +33,7 @@ import {
 } from "../../policy/decorators.js";
 import type { Principal } from "../../policy/principal.types.js";
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
+import { RequestCosts } from "./request-costs.service.js";
 import { RequestHolding } from "./request-holding.service.js";
 import { RequestNotes } from "./request-notes.service.js";
 import { TeamRequestsService } from "./team-requests.service.js";
@@ -56,6 +59,7 @@ export class TeamRequestsController {
     private readonly requests: TeamRequestsService,
     private readonly holding: RequestHolding,
     private readonly internal: RequestNotes,
+    private readonly costs: RequestCosts,
   ) {}
 
   @Get()
@@ -77,6 +81,18 @@ export class TeamRequestsController {
     @CurrentPrincipal() principal: Principal,
   ): Promise<StaffClientRequestDetail> {
     return this.holding.correct(principal, requestId, body);
+  }
+
+  /** Says what a change would cost the family, and on which line of its budget. */
+  @Put("cost")
+  @RequirePermission(`${REQUESTS}.update`, REACHED)
+  @SelfAudited()
+  cost(
+    @ZodParams(requestParam) { requestId }: RequestParam,
+    @ZodBody(clientRequestCostRequest) body: ClientRequestCostRequest,
+    @CurrentPrincipal() principal: Principal,
+  ): Promise<StaffClientRequestDetail> {
+    return this.costs.set(principal, requestId, body);
   }
 
   @Get("messages")

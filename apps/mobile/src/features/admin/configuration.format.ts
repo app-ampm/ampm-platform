@@ -85,6 +85,11 @@ const CONFIG_META: Record<string, ConfigMeta> = {
     description:
       "They always see what they approved. This is whether they see what you plan as well. What AMPM spends never reaches them.",
   },
+  "weddings.large_changes": {
+    label: "Large changes",
+    description:
+      "How far a wedding’s budget moves before everyone it touches is asked to look again, how long they have, and when only a Super Admin decides. A new date or place always counts.",
+  },
   "consultancy.milestone_amounts_visible": {
     label: "Booking amounts",
     description:

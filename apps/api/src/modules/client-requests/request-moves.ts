@@ -1,6 +1,12 @@
-import type { ClientRequestMove, ClientRequestRights } from "@ampm/core";
-import { clientRequestMove } from "@ampm/core";
 import {
+  clientRequestMove,
+  type ClientRequestCost,
+  type ClientRequestMove,
+  type ClientRequestRights,
+} from "@ampm/core";
+import {
+  budgetReach,
+  canDecideVeryLargeChange,
   canMoveRequest,
   canRequest,
   hasTransition,
@@ -48,24 +54,39 @@ export function noTaking(caller: PolicyPrincipal, row: RequestRow): string | nul
   return null;
 }
 
+/** What a request costs its family is for who reads the whole of the wedding's budget. */
+export const readsItsBudget = (caller: PolicyPrincipal, { projectId }: RequestRow): boolean =>
+  budgetReach(caller, "read", projectId).all;
+
 /**
- * What this member of staff may do with the request as it stands, by the same rules each change is decided by
- * again, so that their page offers nothing that would be refused.
+ * What this member of staff may do with the request as it stands, and at this cost, by the same rules each
+ * change is decided by again, so that their page offers nothing that would be refused.
  *
  * @example
- * toStaffDetail(row, rightsOver(toPolicyPrincipal(principal), row));
+ * toStaffDetail(row, { cost, can: rightsOver(toPolicyPrincipal(principal), row, cost) });
  */
-export function rightsOver(caller: PolicyPrincipal, row: RequestRow): ClientRequestRights {
+export function rightsOver(
+  caller: PolicyPrincipal,
+  row: RequestRow,
+  cost: Pick<ClientRequestCost, "needsSuperAdmin"> | null,
+): ClientRequestRights {
   const people = peopleOf(row);
+  const isOpen = OPEN_REQUEST.includes(row.status);
+  const isAChange = row.requestType === "change_request";
+  const mayAccept = !cost?.needsSuperAdmin || canDecideVeryLargeChange(caller);
   const looksAfter = looksAfterRequest(caller, people);
   const isTaken = row.status !== "submitted";
   return {
     canTake: canRequest(caller, "update", people) && noTaking(caller, row) === null,
     canGive: looksAfter && isUnfinished(row),
-    canCorrect: looksAfter && OPEN_REQUEST.includes(row.status),
+    canCorrect: looksAfter && isOpen,
     canWrite: looksAfter && isTaken && isUnfinished(row),
+    canCost: looksAfter && isOpen && isAChange && readsItsBudget(caller, row),
     moves: clientRequestMove.options.filter(
-      (to) => noSuchMove(row, to) === null && canMoveRequest(caller, people, row.status, to),
+      (to) =>
+        noSuchMove(row, to) === null &&
+        canMoveRequest(caller, people, row.status, to) &&
+        (to !== "accepted" || mayAccept),
     ),
   };
 }

@@ -1,7 +1,12 @@
 import { hotelFormMode, serviceKey } from "@ampm/core";
 
 import type { ConfigEditField } from "./configuration-field";
-import { BANK_DETAILS, FAMILY_BUDGET_VIEW, PAYMENT_REMINDERS } from "./configuration-money.fields";
+import {
+  BANK_DETAILS,
+  FAMILY_BUDGET_VIEW,
+  LARGE_CHANGES,
+  PAYMENT_REMINDERS,
+} from "./configuration-money.fields";
 
 /*
  * The fields the configuration editor shows for each key it can edit (admin console). The bounds here
@@ -216,6 +221,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
   "finance.payment_reminders": PAYMENT_REMINDERS,
   "finance.bank_details": BANK_DETAILS,
   "budget.family_view": FAMILY_BUDGET_VIEW,
+  "weddings.large_changes": LARGE_CHANGES,
   "consultancy.milestone_amounts_visible": [
     {
       path: "milestoneAmountsVisible",

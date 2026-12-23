@@ -12,7 +12,7 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
-import { isNow, startsIn, weddingRowSummary, whenAndWhere } from "./weddings.format";
+import { changesMark, isNow, startsIn, weddingRowSummary, whenAndWhere } from "./weddings.format";
 
 /** Where the drawing is held as it is cropped: a little above its middle, on the towers. */
 const EYE_LINE = { left: "50%", top: "42%" } as const;
@@ -25,6 +25,25 @@ function Countdown({ wedding }: Pick<WeddingCardProps, "wedding">) {
     <Text weight="extrabold" className="pt-1">
       {startsIn(wedding, now)}
     </Text>
+  );
+}
+
+/** What stands out about it, under when and where: days that are not fixed, large changes still to look at. */
+function Marks({ wedding }: Pick<WeddingCardProps, "wedding">) {
+  const changes = changesMark(wedding);
+  return (
+    <>
+      {wedding.datesTentative ? (
+        <Text tone="muted" className="text-md">
+          Dates not fixed
+        </Text>
+      ) : null}
+      {changes ? (
+        <Text weight="bold" className="text-md">
+          {changes}
+        </Text>
+      ) : null}
+    </>
   );
 }
 
@@ -59,11 +78,7 @@ function WeddingCard({ wedding, isFirst, link }: WeddingCardProps) {
           <Text tone="muted" className="text-md">
             {whenAndWhere(wedding, now)}
           </Text>
-          {wedding.datesTentative ? (
-            <Text tone="muted" className="text-md">
-              Dates not fixed
-            </Text>
-          ) : null}
+          <Marks wedding={wedding} />
         </View>
         <Countdown wedding={wedding} />
       </View>

@@ -13,6 +13,7 @@ import {
   useMoveRequest,
   useRequestAskers,
   useRequestPeople,
+  useSetRequestCost,
   useTakeRequest,
   useTeamRequest,
   useTeamRequestCounts,
@@ -171,6 +172,13 @@ describe("working on one", () => {
       { method: "PATCH", body: about },
     ],
     ["writes one down", () => useWriteRequestDown(), words, "", { method: "POST", body: words }],
+    [
+      "says what it costs",
+      () => useSetRequestCost(ID),
+      { cost: null },
+      `/${ID}/cost`,
+      { method: "PUT", body: { cost: null } },
+    ],
   ])("%s, keeps the answer for its page, and reads it all again", async (...row) => {
     const [, useHook, given, path, options] = row;
     const { mutationFn, onSuccess, onSettled } = useMutationOf(useHook);
@@ -180,6 +188,15 @@ describe("working on one", () => {
     expect(seen.cached).toEqual([[[...KEY, ID], answer]]);
     onSettled?.();
     expect(seen.invalidated).toEqual([KEY]);
+  });
+
+  it("reads the budget and the tasks again once one with a cost has moved", () => {
+    const { onSuccess } = useMutationOf(() => useMoveRequest(ID));
+    onSuccess?.({ id: ID, cost: { isLarge: true }, wedding: { id: WEDDING } });
+    expect(seen.invalidated).toEqual([
+      ["projects-admin", "weddings", WEDDING, "budget"],
+      ["tasks"],
+    ]);
   });
 
   it("writes to the family and to the team by two different routes", async () => {

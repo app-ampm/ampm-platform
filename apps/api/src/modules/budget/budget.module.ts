@@ -4,17 +4,21 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ApprovalsModule } from "../approvals/approvals.module.js";
+import { ChangesModule } from "../changes/changes.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { BudgetAgreedRepository } from "./budget-agreed.repository.js";
 import { BudgetApprovalSubject } from "./budget-approval-subject.js";
 import { BudgetApprovals } from "./budget-approvals.service.js";
 import { BudgetCategoriesController } from "./budget-categories.controller.js";
 import { BudgetCategoriesRepository } from "./budget-categories.repository.js";
 import { BudgetCategoriesService } from "./budget-categories.service.js";
+import { BudgetChanges } from "./budget-changes.service.js";
 import { BudgetCorrectionsRepository } from "./budget-corrections.repository.js";
 import { BudgetFamilyController } from "./budget-family.controller.js";
 import { BudgetHistory } from "./budget-history.service.js";
+import { BudgetImpact } from "./budget-impact.service.js";
 import { BudgetLinesRepository } from "./budget-lines.repository.js";
 import { BudgetLinesService } from "./budget-lines.service.js";
 import { BudgetProposals } from "./budget-proposals.service.js";
@@ -49,6 +53,7 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
 @Module({
   imports: [
     ProjectsModule,
+    ChangesModule,
     ApprovalsModule,
     ConsultancyModule,
     DocumentsModule,
@@ -79,6 +84,9 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     BudgetSharing,
     BudgetApprovals,
     BudgetApprovalSubject,
+    BudgetAgreedRepository,
+    BudgetChanges,
+    BudgetImpact,
     ClientBudgetService,
     ContractsRepository,
     ContractsService,
@@ -89,8 +97,9 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     CostEntries,
     InvoiceCosts,
   ],
-  // A supplier's invoice writes its cost on a line of the budget (D-325), and the family's statement prints the
-  // budget as they read it (D-326).
-  exports: [InvoiceCosts, ClientBudgetService],
+  // A supplier's invoice writes its cost on a line of the budget (D-325), the family's statement prints the
+  // budget as they read it (D-326), and a change they ask for is measured against it (D-327). The contracts say
+  // whose agreements a large change of the wedding touches.
+  exports: [InvoiceCosts, ClientBudgetService, BudgetImpact, ContractsRepository],
 })
 export class BudgetModule {}

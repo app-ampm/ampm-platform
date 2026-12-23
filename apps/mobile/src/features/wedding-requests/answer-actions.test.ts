@@ -1,7 +1,7 @@
 import type { ClientRequestMove } from "@ampm/core";
 
 import { answerActions, answerLabel, whoDecides, wordsMissing } from "./answer-actions";
-import { ANSWERED, PARKING_TAKEN, readOnly, SONGS } from "./wedding-requests.test-utils";
+import { ANSWERED, COST, PARKING_TAKEN, readOnly, SONGS } from "./wedding-requests.test-utils";
 
 const labels = (moves: readonly ClientRequestMove[], canWrite = true) => {
   const { main, others } = answerActions({
@@ -51,6 +51,10 @@ describe("the buttons under an answer (§7, D-321)", () => {
       can: { ...SONGS.can, moves: ["clarification_requested" as const] },
     };
     expect(whoDecides(notTheirs)).toContain("The Project Manager says yes or no");
+    const veryLarge = { ...notTheirs, cost: { ...COST, ofTotal: 18, needsSuperAdmin: true } };
+    expect(whoDecides(veryLarge)).toBe(
+      "It moves the whole budget by 18%, so only a Super Admin says yes to it.",
+    );
     expect(whoDecides(SONGS)).toBeUndefined();
     expect(whoDecides(PARKING_TAKEN)).toBeUndefined();
   });

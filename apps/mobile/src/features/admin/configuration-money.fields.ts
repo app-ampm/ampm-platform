@@ -1,6 +1,9 @@
 import type { ConfigEditField } from "./configuration-field";
 
-/* The fields of the settings that are about a wedding's money (D-325, D-326): what a family reads, pays into and is reminded of. */
+/*
+ * The fields of the settings that are about a wedding's money (D-325 to D-327): what a family reads, pays into and is
+ * reminded of, and how far a change goes before others look again.
+ */
 
 export const PAYMENT_REMINDERS: readonly ConfigEditField[] = [
   {
@@ -64,5 +67,41 @@ export const FAMILY_BUDGET_VIEW: readonly ConfigEditField[] = [
     label: "Families see what you plan",
     kind: "boolean",
     help: "Off, they see an amount once you ask them to approve it.",
+  },
+];
+
+/** How far a change goes before those it touches look again, and before only a Super Admin decides it (R18). */
+export const LARGE_CHANGES: readonly ConfigEditField[] = [
+  {
+    path: "linePercent",
+    label: "A line of the budget moves by, in percent",
+    kind: "int",
+    min: 1,
+    max: 100,
+    help: "Of what the family agreed to. From here, everyone it touches is asked to look again.",
+  },
+  {
+    path: "totalPercent",
+    label: "Or the whole budget moves by, in percent",
+    kind: "int",
+    min: 1,
+    max: 100,
+    help: "Several small changes count together. A new date or place always counts.",
+  },
+  {
+    path: "seniorPercent",
+    label: "A Super Admin decides above, in percent",
+    kind: "int",
+    min: 1,
+    max: 100,
+    help: "Of the whole budget. The Project Manager decides up to here.",
+  },
+  {
+    path: "reviewDays",
+    label: "Each of them has this long to look, in days",
+    kind: "int",
+    min: 0,
+    max: 30,
+    help: "0 asks for it the same day.",
   },
 ];

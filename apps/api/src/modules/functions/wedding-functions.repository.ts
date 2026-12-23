@@ -97,6 +97,25 @@ export class WeddingFunctionsRepository {
     });
   }
 
+  /** The names of those that still stand, in the order of the wedding: only what is held at `hotelId` when given. */
+  async standing(
+    projectId: string,
+    hotelId: string | null,
+    tx: Prisma.TransactionClient,
+  ): Promise<string[]> {
+    const rows = await tx.weddingFunction.findMany({
+      where: {
+        projectId,
+        status: { not: "cancelled" },
+        deletedAt: null,
+        ...(hotelId && { hotelVenue: { hotelId } }),
+      },
+      orderBy: [{ functionDate: "asc" }, { startTime: "asc" }, { id: "asc" }],
+      select: { name: true },
+    });
+    return rows.map(({ name }) => name);
+  }
+
   create(
     projectId: string,
     data: FunctionData,

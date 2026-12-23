@@ -1,0 +1,118 @@
+import { Injectable } from "@nestjs/common";
+import type { WeddingChangeFacts } from "@ampm/core";
+
+import type { Prisma } from "../../generated/prisma/client.js";
+import { ContractsRepository } from "../budget/contracts/contracts.repository.js";
+import { EnquiryLinks } from "../consultancy/enquiry-links.service.js";
+import { WeddingFunctionsRepository } from "../functions/wedding-functions.repository.js";
+import { ReviewTasks } from "../tasks/review-tasks.service.js";
+import { MilestonesRepository } from "../wedding-payments/milestones.repository.js";
+
+/** One record a change touches, as a step of whoever looks after it; nobody does when `ownerId` is null. */
+export interface TouchedWork {
+  readonly ownerId: string | null;
+  readonly title: string;
+}
+
+/** What of a wedding is asked for: all of it, or what one function or one line of the budget stands on. */
+interface About {
+  readonly projectId: string;
+  readonly functionId?: string;
+  readonly lineId?: string;
+}
+
+/**
+ * What a large change of a wedding touches, record by record (permission-matrix §8, D-327): each module says
+ * what is open of its own, and this one only which of them a kind of change reaches. New days reach everything;
+ * another main hotel all but the payments, and of the functions those held at the old one; a function its own
+ * tasks and the contracts that pay for it; money the contract of its line and what the family has still to pay.
+ */
+@Injectable()
+export class TouchedWorkFinder {
+  constructor(
+    private readonly functions: WeddingFunctionsRepository,
+    private readonly tasks: ReviewTasks,
+    private readonly contracts: ContractsRepository,
+    private readonly milestones: MilestonesRepository,
+    private readonly enquiries: EnquiryLinks,
+  ) {}
+
+  async of(
+    projectId: string,
+    facts: WeddingChangeFacts,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const wedding = { projectId };
+    switch (facts.kind) {
+      case "wedding_dates":
+        return [
+          ...(await this.standingFunctions(projectId, null, tx)),
+          ...(await this.openTasks(wedding, tx)),
+          ...(await this.liveContracts(wedding, tx)),
+          ...(await this.openEnquiries(projectId, tx)),
+          ...(await this.unpaid(projectId, tx)),
+        ];
+      case "main_hotel":
+        return [
+          ...(facts.before ? await this.standingFunctions(projectId, facts.before.id, tx) : []),
+          ...(await this.openTasks(wedding, tx)),
+          ...(await this.liveContracts(wedding, tx)),
+          ...(await this.openEnquiries(projectId, tx)),
+        ];
+      case "function_date":
+      case "function_venue": {
+        const about = { projectId, functionId: facts.function.id };
+        return [...(await this.openTasks(about, tx)), ...(await this.liveContracts(about, tx))];
+      }
+      case "budget_line":
+      case "client_request": {
+        const about = { projectId, lineId: facts.line.id };
+        return [...(await this.liveContracts(about, tx)), ...(await this.unpaid(projectId, tx))];
+      }
+      case "budget_total":
+        return this.unpaid(projectId, tx);
+    }
+  }
+
+  /** Nobody owns a function, so its look is whoever runs the wedding's. */
+  private async standingFunctions(
+    projectId: string,
+    hotelId: string | null,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const names = await this.functions.standing(projectId, hotelId, tx);
+    return names.map((name) => ({ ownerId: null, title: `Function: ${name}` }));
+  }
+
+  private async openTasks(
+    { projectId, functionId }: About,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.tasks.openWork(projectId, functionId ?? null, tx);
+    return rows.map(({ ownerUserId, title }) => ({ ownerId: ownerUserId, title }));
+  }
+
+  private async liveContracts(about: About, tx: Prisma.TransactionClient): Promise<TouchedWork[]> {
+    const rows = await this.contracts.live(about, tx);
+    return rows.map(({ createdBy, title }) => ({
+      ownerId: createdBy,
+      title: `Contract: ${title}`,
+    }));
+  }
+
+  private async openEnquiries(
+    projectId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<TouchedWork[]> {
+    const rows = await this.enquiries.openOn(projectId, tx);
+    return rows.map(({ assignedUserId, hotelName }) => ({
+      ownerId: assignedUserId,
+      title: `Hotel enquiry: ${hotelName}`,
+    }));
+  }
+
+  private async unpaid(projectId: string, tx: Prisma.TransactionClient): Promise<TouchedWork[]> {
+    const rows = await this.milestones.unpaid(projectId, tx);
+    return rows.map(({ createdBy, name }) => ({ ownerId: createdBy, title: `Payment: ${name}` }));
+  }
+}

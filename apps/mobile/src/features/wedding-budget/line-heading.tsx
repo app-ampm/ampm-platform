@@ -1,8 +1,21 @@
 import { clientAmount, type BudgetLineInternalView, type Money } from "@ampm/core";
-import { Button, Card, MoneyText, Row, Stack, StatusChip, Text, type IconName } from "@ampm/ui";
+import {
+  Button,
+  Callout,
+  Card,
+  MoneyText,
+  Row,
+  Stack,
+  StatusChip,
+  Text,
+  type IconName,
+} from "@ampm/ui";
 
-import { WHOLE_WEDDING, lineChip } from "./budget.format";
-import { standingWords } from "./budget-line.format";
+import { teamRequestHref } from "@/features/wedding-requests/queue.format";
+import { usePageLink } from "@/navigation/use-page-link";
+
+import { WHOLE_WEDDING, lineChip, shiftText } from "./budget.format";
+import { promisedWords, standingWords } from "./budget-line.format";
 import type { LineAsking } from "./line-sheets";
 import type { LineRights } from "./use-budget-permissions";
 
@@ -75,6 +88,22 @@ function Figure({ label, amount, none }: FigureProps) {
   );
 }
 
+/** What we said yes to at the family's own request, until they approve the amount that comes of it (D-327). */
+function Promised({ line }: Pick<LineHeadingProps, "line">) {
+  const link = usePageLink();
+  return line.promised.map(({ requestId, number, amount }) => (
+    <Callout
+      key={requestId}
+      kind="info"
+      title={`We said yes to ${shiftText(amount)}`}
+      action={{ label: `See request ${number}`, ...link(teamRequestHref(requestId)) }}
+      testID="budget-line-promised"
+    >
+      {promisedWords(line)}
+    </Callout>
+  ));
+}
+
 /** What there is to press: asking leads until they have agreed an amount, and is one of several after. */
 function Buttons({ line, rights, onAsk }: LineHeadingProps) {
   const open = BUTTONS.filter(({ may }) => rights[may]);
@@ -118,6 +147,7 @@ export function LineHeading({ line, ...actions }: LineHeadingProps) {
         <Figure label="Approved" amount={approved} none="Not yet" />
       </Row>
       <Text>{standingWords(line, new Date())}</Text>
+      <Promised line={line} />
       {description ? <Text tone="muted">{description}</Text> : null}
       <Buttons line={line} {...actions} />
     </Card>

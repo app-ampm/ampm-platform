@@ -84,6 +84,7 @@ export class BudgetProposals {
         ...asLine(proposal, categoryId),
         status: "approved",
         approvedAmount: proposal.clientTotalAmount.toFixed(2),
+        reviewedAmount: proposal.clientTotalAmount.toFixed(2),
         clientVisible: true,
         hotelProposalId: proposalId,
       } as const;

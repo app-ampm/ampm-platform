@@ -13,6 +13,7 @@ import {
 } from "../approvals/approval-registry.js";
 import { ApprovalRequests } from "../approvals/approval-requests.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
+import { BudgetChanges } from "./budget-changes.service.js";
 import { BudgetLinesRepository, type SettledLine } from "./budget-lines.repository.js";
 import { BudgetVersionsRepository, type BudgetVersionRow } from "./budget-versions.repository.js";
 
@@ -31,6 +32,7 @@ export class BudgetApprovalSubject implements ApprovalSubject, OnModuleInit {
     private readonly requests: ApprovalRequests,
     private readonly versions: BudgetVersionsRepository,
     private readonly lines: BudgetLinesRepository,
+    private readonly changes: BudgetChanges,
     private readonly records: WeddingRecords,
     private readonly sender: NoticeSender,
     private readonly audit: AuditService,
@@ -76,9 +78,16 @@ export class BudgetApprovalSubject implements ApprovalSubject, OnModuleInit {
     const { line } = version;
     const actorId = recordedBy ?? approverUserId;
     const settled = settledBy(version, decision === "approved");
-    if (!(await this.lines.settle(line.id, settled, actorId, tx))) {
+    const save = async (): Promise<void> => {
+      if (await this.lines.settle(line.id, settled, actorId, tx)) return;
       throw errors.conflict("This line changed a moment ago. Look again");
-    }
+    };
+    if (settled.approvedAmount) {
+      const approved = toClientMoney(settled.approvedAmount);
+      const { projectId, id: lineId } = line;
+      const change = { projectId, lineId, approved, changedByUserId: approverUserId };
+      await this.changes.write(change, save, tx);
+    } else await save();
     if (settled.approvalId && line.approvalId !== null) {
       await this.requests.giveWay(line.approvalId, settled.approvalId, actorId, tx);
     }
@@ -98,6 +107,7 @@ export class BudgetApprovalSubject implements ApprovalSubject, OnModuleInit {
     };
     const wedding = { entityType: "wedding_project", entityId: projectId };
     await this.sender.tell(who, "budget.answered", wedding, FAILURE);
+    await this.changes.announce(projectId);
   }
 
   private async require(id: string, tx?: Prisma.TransactionClient): Promise<BudgetVersionRow> {

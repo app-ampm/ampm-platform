@@ -111,7 +111,7 @@ Tables: `budget_categories`, `budget_lines`, `cost_entries`, `contracts`, `payme
 | **3c Contracts and costs**, built 23 December | Contracts with clients, vendors and hotels; cost entries. Replaces the interim contract file on a booking milestone, for an enquiry that is on a wedding. | Flow 2's confirmed step |
 | **3d Milestones and invoices**, built 23 December | TW-81, TW-82. Finance records an invoice made in AMPM's accounts software, attaches its PDF and records bank transfers against milestones. Reminders and overdue. | AC-36.6 |
 | **3e Client budget**, built 23 December | CP-24 and CP-25, showing only what the visibility setting allows. Bank-transfer details, no online payment. Statement download. | AC-06.2, 36.1 |
-| **3f Large changes** | A change above the thresholds, or a new date or venue, flags the wedding and creates a review task for each person it affects. | AC-25.2, 29.2 |
+| **3f Large changes**, built 23 December | A change above the thresholds, or a new date or venue, flags the wedding and creates a review task for each person it affects. | AC-25.2, 29.2 |
 
 ### Module 4 · Vendors
 
@@ -218,17 +218,22 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 2d | Who gives a request to whom | Built: whoever may answer it takes it. The Project Manager or a Super Admin can take one over. Handing it to somebody else came with 2e. |
 | 2d | Clients with no wedding, and demos (CP-36 let them ask) | Built: they write in the chat, as today. Nothing changes for them. |
 | 2d | The boards ask for a title, and let the family add a photo | One box for the words, and the title is made from them. Photos are left out until files (5d): no client page can upload one yet. |
-| 2d | The boards show what a change costs and moves | Left to budgets (module 3). Until then the team says it in words. |
+| 2d | The boards show what a change costs and moves | Built with 3f: the team says it on a line of the budget, before the yes. |
 | 2d | Where Requests stands in the menu | Built: in a browser it takes the place of "More", whose pages are behind the avatar. On a phone it is the first line under More, and a gold card on the wedding's home when AMPM waits for a reply. |
 | 2e | Whose request a chat message becomes | Built: the client's own, in their words, written down by whoever turned it. The chat then says so in one line and links to it. One message, one request. |
 | 2e | Something a family asks on a call has no way in | Built: "Write one down for them", for the Project Manager and the Super Admin. The matrix let the Project Manager answer requests and not create one: AMPM to confirm. |
 | 2e | What the family reads about who wrote it down | Built: that AMPM did, never who. |
 | 2e | Who hands one on, and to whom | Built: whoever has it, the Project Manager or a Super Admin, and only to somebody who may answer that request. |
 | 2e | The board lists requests under one wedding only | Built twice over: on the wedding's own tab, and under Weddings for all of them, with a gold count of what waits for the reader. |
-| 2e | The board's budget impact, material flag and review tasks | Left to budgets (module 3), as in 2d. |
+| 2e | The board's budget impact, material flag and review tasks | Built with 3f. The queue has no "Touches" column: the request's own page says it. |
 | 3a | Amounts carry their own currency | One currency per wedding. |
 | 3d | AMPM does not issue GST invoices from the platform (Q16) | The platform records an invoice and holds its PDF; it never makes one. |
 | 3e | The board has an "I've paid" button | It tells Finance. Only Finance records the payment. |
+| 3f | The test asks for flags stored on each record a change touches | Built as tasks: one for each person, with a step for each of their records. A change is open while one of them is. |
+| 3f | The board says "Say yes and send the cost" in one step | Built as two. The yes answers the family; the new amount is planned into the line and asked for there, like any other. |
+| 3f | "Senior management too" above 15% | Built: a Super Admin alone asks the family for that much, and alone says yes to a request that costs it. |
+| 3f | The family's budget board promises "If a line moves by more than 10%, we ask you again" | Left out. We ask for every new amount, and Finance may still correct one without asking. AMPM to word the promise. |
+| 3f | A function called off | Left out: it asks nobody to look again. The Project Manager calls it off and tells the team. AMPM to say if it should. |
 | 4d | A proposal approved with no budget line | Approving creates the line. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |
 
@@ -242,7 +247,7 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | R6: does one approval settle it, or both? | One, for everything | 2a |
 | R7: which amounts does the family see? | Planned and approved amounts, invoices and payment status; not actual spend | 3e |
 | R9: which staff see AMPM's costs? | As the permission matrix has it | 3a |
-| R18: how big a change needs review? | 10% on a line, 5% of the total, any new date or venue; above 15% of the total, senior management too | 3f |
+| R18: how big a change needs review? | 10% on a line, 5% of the total, any new date or venue; above 15% of the total, a Super Admin decides. Three days to look again. All in Settings, Rules | 3f |
 | Which accounting software? | A plain spreadsheet file | 6d |
 
 **AMPM's material, by module:** budget categories (3), vendor categories and sample vendors with portfolios (4), first designs (5), the pilot wedding (7). Synthetic data stands in until then.

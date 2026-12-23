@@ -1,4 +1,5 @@
 import {
+  changeHref,
   closedWords,
   commentMeta,
   fileFacts,
@@ -19,6 +20,19 @@ import {
 const NOW = new Date("2026-11-06T06:30:00.000Z");
 
 describe("the words of a task's page", () => {
+  it("leads to the change it looks at again, where the reader may read it (D-327)", () => {
+    const reads = { canOpenWedding: true, readsBudget: false };
+    const at = (looksAgainAt: ReturnType<typeof taskDetailFixture>["looksAgainAt"]) =>
+      changeHref(taskDetailFixture({ looksAgainAt }), reads);
+    expect(at(null)).toBeNull();
+    expect(at("wedding_dates")).toMatchObject({ pathname: "/weddings/[projectId]" });
+    expect(at("budget_line")).toBeNull();
+    const money = taskDetailFixture({ looksAgainAt: "budget_line" });
+    expect(changeHref(money, { ...reads, readsBudget: true })).toMatchObject({
+      pathname: "/weddings/[projectId]/budget",
+    });
+  });
+
   it("counts the steps that are done, and says nothing of none", () => {
     expect(stepsDone([])).toBeUndefined();
     expect(stepsDone([stepFixture({ isDone: true }), stepFixture()])).toBe("1 of 2");

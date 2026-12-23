@@ -5,6 +5,7 @@ import { bankDetailsPolicy } from "./bank-details.js";
 import { CHAT_CONSOLE_BASELINE, chatConsolePolicy } from "./chat-console.js";
 import { consultancyClientNotices } from "./client-booking-notices.js";
 import { familyBudgetPolicy } from "./family-budget-view.js";
+import { largeChangesPolicy } from "./large-changes.js";
 import { LEAD_QUESTIONNAIRE_BASELINE, leadQuestionnaireTemplate } from "./lead-questionnaire.js";
 import { legalVersions } from "./legal-consent.js";
 import { reconciliationPolicy } from "./payment-reconciliation.js";
@@ -263,6 +264,8 @@ export const CONFIG_REGISTRY = {
   "finance.bank_details": entry(bankDetailsPolicy, bankDetailsPolicy.parse({})),
   // D-326 (R7): which amounts of its budget a wedding's family sees.
   "budget.family_view": entry(familyBudgetPolicy, familyBudgetPolicy.parse({})),
+  // D-327 (R18, Q25): how far a money change goes before everyone it touches looks again.
+  "weddings.large_changes": entry(largeChangesPolicy, largeChangesPolicy.parse({})),
 };
 
 /** A known configuration key. */

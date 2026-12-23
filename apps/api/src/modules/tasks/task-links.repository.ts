@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../db/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
-import { OPEN_TASK } from "./tasks.repository.js";
+import { OPEN_TASK } from "../../db/open-changes.js";
 
 const LINKED = {
   select: {

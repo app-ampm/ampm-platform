@@ -153,6 +153,16 @@ export type { LogEntry, LogFields, LogLevel, LogSink, Logger, LoggerOptions } fr
 export { parseEnv } from "./env";
 
 export { lineMargin, marginPercent, overspend, sumBudget, sumBudgetCosts } from "./budget-sums";
+export {
+  askedShift,
+  costStanding,
+  isLargeAsk,
+  needsSuperAdmin,
+  reaches,
+  shiftPercent,
+  wholeBudget,
+} from "./large-change";
+export type { AskedLine, CostedChange, CostStanding, MoneyShift } from "./large-change";
 export type {
   BudgetCostSum,
   BudgetSum,

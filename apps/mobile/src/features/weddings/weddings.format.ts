@@ -187,6 +187,14 @@ export function whenAndWhere(wedding: WeddingProjectSummary, now: Date): string 
 /** The days a record keeps, year and all: "12–14 Feb 2027". */
 export const weddingDays = ({ dateFrom, dateTo }: Span): string => formatDayRange(dateFrom, dateTo);
 
+/** Beside a wedding whose large changes somebody has still to look at (D-327): "2 changes to look at". */
+export function changesMark({
+  changesToLookAt: count,
+}: Pick<WeddingProjectSummary, "changesToLookAt">): string | null {
+  if (count === 0) return null;
+  return `${count} ${count === 1 ? "change" : "changes"} to look at`;
+}
+
 /** What a screen reader hears for one wedding of the list. */
 export function weddingRowSummary(wedding: WeddingProjectSummary, now: Date): string {
   return [
@@ -195,6 +203,7 @@ export function weddingRowSummary(wedding: WeddingProjectSummary, now: Date): st
     startsIn(wedding, now),
     wedding.datesTentative ? "dates not fixed" : null,
     weddingStatus(wedding.status).label,
+    changesMark(wedding),
     `run by ${wedding.projectLead.name}`,
   ]
     .filter(Boolean)

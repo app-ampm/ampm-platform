@@ -7,6 +7,7 @@ import {
   staffClientRequestList,
   type ClientRequestAskers,
   type ClientRequestCorrectInput,
+  type ClientRequestCostRequest,
   type ClientRequestMoveRequest,
   type ClientRequestPeople,
   type ClientRequestWriteDownInput,
@@ -17,7 +18,9 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { budgetKey } from "./use-budget";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
+import { readTasksAgain } from "./use-tasks";
 
 /*
  * What the families ask, as AMPM's team works on it (TW-42, slice 2e): the queue, one of them, and what is done
@@ -114,7 +117,7 @@ export function useRequestAskers(projectId: string, options: ReadOptions = {}) {
 }
 
 interface RequestWrite {
-  readonly method: "POST" | "PATCH";
+  readonly method: "POST" | "PATCH" | "PUT";
   /** What follows `/client-requests-admin/requests`. */
   readonly path: string;
   readonly body?: object;
@@ -129,7 +132,13 @@ function useRequestWrite<Given>(write: (given: Given) => RequestWrite) {
       const { path, ...sent } = write(given);
       return api.request(`${PATH}/requests${path}`, { ...sent, schema: staffClientRequestDetail });
     },
-    onSuccess: (request) => queryClient.setQueryData(teamRequestKey(request.id), request),
+    onSuccess: (request) => {
+      queryClient.setQueryData(teamRequestKey(request.id), request);
+      if (!request.cost) return;
+      // A yes is a promise on its line of the budget, and has those it touches look again (D-327).
+      void queryClient.invalidateQueries({ queryKey: budgetKey(request.wedding.id) });
+      readTasksAgain(queryClient);
+    },
     onSettled: () => readTeamRequestsAgain(queryClient),
   });
 }
@@ -163,6 +172,20 @@ export function useMoveRequest(requestId: string) {
   return useRequestWrite<ClientRequestMoveRequest>((body) => ({
     method: "POST",
     path: `/${requestId}/status`,
+    body,
+  }));
+}
+
+/**
+ * Say what a change would cost the family, on which line of its budget, or with null that it costs nothing.
+ *
+ *   const setCost = useSetRequestCost(request.id);
+ *   setCost.mutate({ cost: { lineId: line.id, amount } });
+ */
+export function useSetRequestCost(requestId: string) {
+  return useRequestWrite<ClientRequestCostRequest>((body) => ({
+    method: "PUT",
+    path: `/${requestId}/cost`,
     body,
   }));
 }

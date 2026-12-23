@@ -13,6 +13,7 @@ import {
 import { moneyToDecimalString, toClientMoney, toInternalMoney } from "../../common/money.js";
 import { functionNamed } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { factsOf } from "../changes/large-changes.service.js";
 import type { BudgetLineData, BudgetLineRow, ClientLineRow } from "./budget-lines.repository.js";
 import { supplierName } from "./contracts/contracts.view.js";
 
@@ -70,6 +71,16 @@ function proposalOf({ hotelProposal }: BudgetLineRow): BudgetLineInternalView["p
   return { enquiryId, versionNumber, amount: toClientMoney(clientTotalAmount), acceptedAt };
 }
 
+/** What AMPM said yes to on it at the family's own request, until they approve the amount that comes of it. */
+function promisedOn({ changes }: BudgetLineRow): BudgetLineInternalView["promised"] {
+  return changes.flatMap((change) => {
+    const facts = factsOf(change);
+    if (facts.kind !== "client_request") return [];
+    const { request, amount } = facts;
+    return [{ requestId: request.id, number: request.number, amount }];
+  });
+}
+
 /** One line for the team (TW-36), with nothing of what it costs AMPM. */
 export function toTeamLine(row: BudgetLineRow): BudgetLineInternalView {
   const proposal = proposalOf(row);
@@ -80,6 +91,7 @@ export function toTeamLine(row: BudgetLineRow): BudgetLineInternalView {
     // Their yes to the line itself is the later one: a line made from a proposal starts from that.
     agreed: priced(row.approval?.budgetAsk?.amount ?? null) ?? proposal?.amount ?? null,
     proposal,
+    promised: promisedOn(row),
     asked: askedOf(row),
     internalNotes: row.internalNotes,
     updatedAt: row.updatedAt.toISOString(),

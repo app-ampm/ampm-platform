@@ -12,6 +12,7 @@ import { functionsHeldAt } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
+import { LargeChanges } from "../changes/large-changes.service.js";
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
 import {
   WeddingHotelsRepository,
@@ -57,6 +58,7 @@ export class WeddingHotelsService {
     private readonly weddings: WeddingProjectsRepository,
     private readonly hotels: WeddingHotelsRepository,
     private readonly catalogue: SavedHotelLinks,
+    private readonly changes: LargeChanges,
     private readonly audit: AuditService,
   ) {}
 
@@ -101,6 +103,7 @@ export class WeddingHotelsService {
         await this.takeMain(change, hotel);
       } else if (after.hotelRole && isMain(row)) {
         await this.point(change, { primaryHotelId: null });
+        await this.noteMain(change, null);
       }
       await this.hotels.update(id, after, change.actorId, change.tx);
       const before = {
@@ -122,7 +125,10 @@ export class WeddingHotelsService {
       const row = await this.require(change, id);
       const held = await functionsHeldAt(change.tx, projectId, { hotelId: row.hotel.id });
       if (held.length > 0) throw errors.conflict(stillHeldAt(row.hotel.name, held));
-      if (isMain(row)) await this.point(change, { primaryHotelId: null });
+      if (isMain(row)) {
+        await this.point(change, { primaryHotelId: null });
+        await this.noteMain(change, null);
+      }
       await this.hotels.update(id, { deletedAt: new Date() }, change.actorId, change.tx);
       await this.record(change, { action: "delete", id, before: placeOf(row) });
     });
@@ -138,6 +144,7 @@ export class WeddingHotelsService {
       const wedding = await this.records.hold(projectId, tx);
       await write({ projectId, actorId, wedding, tx });
     });
+    await this.changes.announce(projectId);
     return this.places.view(principal, projectId);
   }
 
@@ -150,13 +157,14 @@ export class WeddingHotelsService {
   /** Makes room for a new main hotel; it says where the wedding is too, while nobody has. */
   private async takeMain(
     change: Change,
-    hotel: { readonly id: string; readonly destinationId: string },
+    hotel: { readonly id: string; readonly name: string; readonly destinationId: string },
   ): Promise<void> {
     const { destinationId } = hotel;
     await this.point(change, {
       primaryHotelId: hotel.id,
       ...(change.wedding.destinationId === null ? { destinationId } : {}),
     });
+    await this.noteMain(change, { id: hotel.id, name: hotel.name });
     const { projectId, actorId, tx } = change;
     for (const row of await this.hotels.demoteMain(projectId, actorId, tx)) {
       await this.record(change, {
@@ -166,6 +174,18 @@ export class WeddingHotelsService {
         after: { hotelRole: row.hotelRole },
       });
     }
+  }
+
+  /** Another main hotel is a large change (R18): what was arranged for the first is looked at again. */
+  private async noteMain(
+    { projectId, actorId, wedding, tx }: Change,
+    after: { readonly id: string; readonly name: string } | null,
+  ): Promise<void> {
+    const { primaryHotelId: hotelId } = wedding;
+    const main = hotelId === null ? null : await this.hotels.find(projectId, { hotelId }, tx);
+    const before = main && { id: main.hotel.id, name: main.hotel.name };
+    const facts = { kind: "main_hotel", before, after } as const;
+    await this.changes.notePlace({ projectId, facts, changedByUserId: actorId }, tx);
   }
 
   /** The wedding's own word on its main hotel and its place, kept in step with the list. */

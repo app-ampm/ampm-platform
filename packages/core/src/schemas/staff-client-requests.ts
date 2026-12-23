@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { MAX_BUDGET_AMOUNT } from "./budget";
 import {
   ABOUT_ONE_THING,
   clientRequest,
@@ -9,7 +10,7 @@ import {
   clientRequestWords,
   isAboutOneThing,
 } from "./client-requests";
-import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common";
+import { cursorQuery, isoDateTime, money, page, storableText, uuid } from "./common";
 import { requestType } from "./identity";
 
 /*
@@ -41,10 +42,31 @@ export const clientRequestRights = z.object({
   canCorrect: z.boolean(),
   /** Write to the family without moving it. */
   canWrite: z.boolean(),
+  /** Say what a change would cost the family, and on which line of its budget. */
+  canCost: z.boolean(),
   /** Where they may move it. */
   moves: z.array(clientRequestMove),
 });
 export type ClientRequestRights = z.infer<typeof clientRequestRights>;
+
+/**
+ * What a change would do to the family's budget (AC-29.2, D-327): so much more, or less, on one line of it, and
+ * how much that is of the line and of the whole.
+ */
+export const clientRequestCost = z.object({
+  line: z.object({ id: uuid, title: z.string() }),
+  /** Below zero when it saves them money. */
+  amount: money,
+  /** Of the line, to one decimal; null while they have agreed to no amount for it. */
+  ofLine: z.number().nullable(),
+  /** Of the whole budget; null while there is none. */
+  ofTotal: z.number().nullable(),
+  /** Saying yes has everyone it touches look again. */
+  isLarge: z.boolean(),
+  /** Only a Super Admin may say yes to it. */
+  needsSuperAdmin: z.boolean(),
+});
+export type ClientRequestCost = z.infer<typeof clientRequestCost>;
 
 /** One request in full, for the team. */
 export const staffClientRequestDetail = staffClientRequest.extend({
@@ -53,6 +75,8 @@ export const staffClientRequestDetail = staffClientRequest.extend({
   /** Who at AMPM answered, and when; null until someone has. */
   respondedBy: clientRequestPerson.nullable(),
   respondedAt: isoDateTime.nullable(),
+  /** Null until someone has said, and for a reader who does not read the whole budget. */
+  cost: clientRequestCost.nullable(),
   can: clientRequestRights,
 });
 export type StaffClientRequestDetail = z.infer<typeof staffClientRequestDetail>;
@@ -134,6 +158,23 @@ export const clientRequestMoveRequest = z
     if (ask !== null) ctx.addIssue({ code: "custom", path: ["message"], message: ask });
   });
 export type ClientRequestMoveRequest = z.infer<typeof clientRequestMoveRequest>;
+
+/** Say what a change would cost on one line of the budget, or that it costs nothing after all. */
+export const clientRequestCostRequest = z
+  .object({
+    cost: z
+      .object({
+        lineId: uuid,
+        amount: money.refine(
+          ({ minor }) => minor !== 0 && Math.abs(minor) <= MAX_BUDGET_AMOUNT,
+          "Enter how much more or less it is",
+        ),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type ClientRequestCostRequest = z.infer<typeof clientRequestCostRequest>;
 
 /** Give a request to somebody of the team who can open it. */
 export const clientRequestGive = z.object({ userId: uuid }).strict();

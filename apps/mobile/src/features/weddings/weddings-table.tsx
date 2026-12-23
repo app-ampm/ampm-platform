@@ -14,7 +14,13 @@ import {
   type PageLink,
 } from "@ampm/ui";
 
-import { startsIn, weddingRowSummary, weddingStatus, whenAndWhere } from "./weddings.format";
+import {
+  changesMark,
+  startsIn,
+  weddingRowSummary,
+  weddingStatus,
+  whenAndWhere,
+} from "./weddings.format";
 
 interface CellProps {
   readonly wedding: WeddingProjectSummary;
@@ -55,7 +61,17 @@ function StartsCell({ wedding }: CellProps) {
 
 function StatusCell({ wedding }: CellProps) {
   const { label, tone } = weddingStatus(wedding.status);
-  return <StatusChip label={label} tone={tone} size="sm" />;
+  const changes = changesMark(wedding);
+  return (
+    <Stack gap={1} align="start">
+      <StatusChip label={label} tone={tone} size="sm" />
+      {changes ? (
+        <Text weight="bold" className="text-sm">
+          {changes}
+        </Text>
+      ) : null}
+    </Stack>
+  );
 }
 
 // The widths add up to 600, inside the card at 768 beside the folded menu; all but the status share the
@@ -98,7 +114,8 @@ export interface WeddingsTableProps {
 
 /**
  * The weddings as a table on one paper card, from 768 (Admin-Weddings): the place's drawing with whose
- * wedding it is, how far off it is, where it stands and who runs it. A row opens the wedding.
+ * wedding it is, how far off it is, where it stands with any large change still to look at, and who runs it. A
+ * row opens the wedding.
  */
 export function WeddingsTable({ weddings, linkTo }: WeddingsTableProps) {
   return (

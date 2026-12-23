@@ -79,12 +79,24 @@ async function removeTestPayments(
   await prisma.document.deleteMany({ where: document });
 }
 
+/** Removes what was noted of these weddings' large changes; the tasks given out for them stay, for their own clean-up. */
+async function removeTestChanges(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  await prisma.task.updateMany({ where: { project }, data: { changeId: null } });
+  await prisma.weddingChange.deleteMany({ where: { project } });
+  const noCost = { budgetLineId: null, costAmount: null };
+  await prisma.clientRequest.updateMany({ where: { project }, data: noCost });
+}
+
 /**
  * Removes the budgets of the test weddings whose name starts so, with what was spent on them, the contracts
  * that pay for them, and what was invoiced and paid: before the approvals and functions they name.
  */
 export async function removeTestBudgets(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
+  await removeTestChanges(prisma, project);
   await prisma.costEntry.deleteMany({ where: { project } });
   await removeTestPayments(prisma, project);
   await prisma.budgetLineVersion.deleteMany({ where: { line: { project } } });

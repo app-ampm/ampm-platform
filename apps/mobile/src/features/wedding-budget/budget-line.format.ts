@@ -51,6 +51,17 @@ export function standingWords(line: Line, now: Date): string {
   return "The family hasn’t been asked about it.";
 }
 
+/**
+ * What there is to do about a change AMPM said yes to, until the family approves the amount that comes of it. A
+ * signed contract settles its lines' amounts, so there it comes off the contract first.
+ */
+export function promisedWords({ status }: Pick<Line, "status">): string {
+  if (status === "committed")
+    return "A signed contract settles this amount. Take the line off the contract to change it, then ask the family.";
+  if (status === "proposed") return "They’re deciding on the new amount now.";
+  return "Plan it into the amount here, then ask the family.";
+}
+
 /** One thing that has happened with a line. */
 export type HistoryEntry =
   | { readonly kind: "ask"; readonly at: string; readonly approval: StaffApproval }

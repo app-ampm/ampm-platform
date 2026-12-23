@@ -1,4 +1,5 @@
 import {
+  changeLimits,
   lineMargin,
   sumBudget,
   sumBudgetCosts,
@@ -47,6 +48,7 @@ export const FLOWERS: BudgetLineInternalView = {
   side: "vendor",
   clientVisible: false,
   agreed: null,
+  promised: [],
   proposal: null,
   asked: null,
   internalNotes: null,
@@ -115,6 +117,9 @@ export const withCost = (line: BudgetLineInternalView): BudgetLineFinanceView =>
   return { ...line, cost, spent, contract: null, ...lineMargin({ ...line, cost }) };
 };
 
+/** How far a change goes before others look again, as AMPM starts with (R18). */
+const LIMITS = changeLimits.parse({});
+
 const onlyOnce = <T extends { readonly id: string }>(items: readonly T[]): T[] => [
   ...new Map(items.map((item) => [item.id, item])).values(),
 ];
@@ -133,6 +138,7 @@ export function budgetOf(lines: readonly BudgetLineInternalView[]): WeddingBudge
       ...sumBudget(lines.filter((line) => (line.function?.id ?? null) === (at?.id ?? null))),
     })),
     lines: [...lines],
+    limits: LIMITS,
   };
 }
 

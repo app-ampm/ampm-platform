@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import {
+  changeLimits,
   errors,
   type BudgetLineFinanceView,
   type BudgetLineInternalView,
+  type ChangeLimits,
   type WeddingBudget,
   type WeddingBudgetFinance,
 } from "@ampm/core";
@@ -10,6 +12,7 @@ import { budgetReach, costReach, type BudgetReach } from "@ampm/policy";
 
 import type { Access } from "../../common/request-context.js";
 import { toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { LargeChanges } from "../changes/large-changes.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { BudgetLinesRepository, type BudgetLineRow } from "./budget-lines.repository.js";
 import { toFinanceLine, toTeamLine } from "./budget-lines.view.js";
@@ -31,11 +34,16 @@ export class BudgetReads {
   constructor(
     private readonly records: WeddingRecords,
     private readonly lines: BudgetLinesRepository,
+    private readonly changes: LargeChanges,
   ) {}
 
   async budget(principal: Principal, access: Access, projectId: string): Promise<WeddingBudget> {
     await this.records.require(principal, access, projectId);
-    return toTeamBudget(await this.lines.list(projectId, readReach(principal, projectId)));
+    const [rows, limits] = await Promise.all([
+      this.lines.list(projectId, readReach(principal, projectId)),
+      this.limits(),
+    ]);
+    return toTeamBudget(rows, limits);
   }
 
   async budgetWithCosts(
@@ -45,7 +53,8 @@ export class BudgetReads {
   ): Promise<WeddingBudgetFinance> {
     await this.records.require(principal, access, projectId);
     const reach = costReach(toPolicyPrincipal(principal), "read", projectId);
-    return toFinanceBudget(await this.lines.list(projectId, reach), reach.all);
+    const [rows, limits] = await Promise.all([this.lines.list(projectId, reach), this.limits()]);
+    return toFinanceBudget(rows, { limits, readsAll: reach.all });
   }
 
   async line(
@@ -69,6 +78,10 @@ export class BudgetReads {
   /** Refuses, as one that is not there, a line the caller does not read. */
   async assertReads(principal: Principal, access: Access, at: LineOnWedding): Promise<void> {
     await this.require(principal, access, at, readReach(principal, at.projectId));
+  }
+
+  private async limits(): Promise<ChangeLimits> {
+    return changeLimits.parse(await this.changes.limits());
   }
 
   private async require(

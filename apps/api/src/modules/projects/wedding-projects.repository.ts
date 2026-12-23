@@ -7,6 +7,7 @@ import {
 } from "@ampm/core";
 import type { Scope } from "@ampm/policy";
 
+import { OPEN_CHANGE } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { recordScope } from "../../db/scoping.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -27,6 +28,7 @@ const SUMMARY_SELECT = {
   account: NAMED,
   destination: NAMED,
   projectLead: NAMED,
+  changes: { where: OPEN_CHANGE, select: { kind: true } },
 } as const satisfies Prisma.WeddingProjectSelect;
 
 const WEDDING_SELECT = {

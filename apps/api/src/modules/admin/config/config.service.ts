@@ -10,6 +10,7 @@ import {
   type ConsultancyClientNotices,
   type ConsultancyMilestoneVisibilityPolicy,
   type FamilyBudgetPolicy,
+  type LargeChangesPolicy,
   type FeatureFlags,
   type HotelCuisineOptions,
   type HotelFormPolicy,
@@ -78,6 +79,7 @@ export class ConfigService {
   get(key: "finance.payment_reminders"): Promise<PaymentRemindersPolicy>;
   get(key: "finance.bank_details"): Promise<BankDetailsPolicy>;
   get(key: "budget.family_view"): Promise<FamilyBudgetPolicy>;
+  get(key: "weddings.large_changes"): Promise<LargeChangesPolicy>;
   async get(key: ConfigKey): Promise<unknown> {
     return this.resolve(key);
   }

@@ -98,6 +98,7 @@ describe("Looking after a family's request (e2e)", () => {
         canGive: false,
         canCorrect: false,
         canWrite: false,
+        canCost: false,
         moves: [],
       });
     });

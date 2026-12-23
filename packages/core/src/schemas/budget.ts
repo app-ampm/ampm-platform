@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { isoDateTime, money, storableText, uuid } from "./common";
 import { contractStatus } from "./contract-status";
+import { changeLimits } from "./large-changes";
 
 /*
  * Contracts for a wedding's budget (module G, phase 2 slice 3a, D-322). One budget, three answers, each a
@@ -74,6 +75,13 @@ const teamLineFields = {
   clientVisible: z.boolean(),
   /** The amount the family last said yes to: another figure than `approved` once Finance corrected it. */
   agreed: money.nullable(),
+  /**
+   * What AMPM said yes to adding to it, or taking off, at the family's own request, until they approve the
+   * amount that comes of it (D-327).
+   */
+  promised: z.array(
+    z.object({ requestId: uuid, number: z.number().int().positive(), amount: money }),
+  ),
   /** The hotel's proposal the line was made from, which the family had accepted; null for any other line. */
   proposal: z
     .object({
@@ -140,7 +148,12 @@ export const clientBudget = z.object({
 export type ClientBudget = z.infer<typeof clientBudget>;
 
 /** The budget as the team reads it (TW-36): the lines its reader works on, and nothing of AMPM's costs. */
-export const weddingBudget = z.object({ ...totals, lines: z.array(budgetLineInternalView) });
+export const weddingBudget = z.object({
+  ...totals,
+  lines: z.array(budgetLineInternalView),
+  /** How far a change of an agreed amount goes before others must look, or a Super Admin decide (R18). */
+  limits: changeLimits,
+});
 export type WeddingBudget = z.infer<typeof weddingBudget>;
 
 const costSumFields = {
@@ -161,6 +174,7 @@ const costSumFields = {
 export const weddingBudgetFinance = z.object({
   ...totals,
   lines: z.array(budgetLineFinanceView),
+  limits: changeLimits,
   costs: z
     .object({
       total: z.object(costSumFields),

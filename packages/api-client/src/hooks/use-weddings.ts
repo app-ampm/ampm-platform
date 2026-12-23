@@ -25,14 +25,15 @@ import { CLIENT_SAVED_HOTELS_QUERY_KEY } from "./use-client-saved-hotels";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
 import { STAFF_SERVICE_AGREEMENTS_QUERY_KEY } from "./use-staff-service-agreements";
+import { readTasksAgain } from "./use-tasks";
+import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * Weddings as staff work them (`/projects-admin/weddings`, D-304). Every route answers 404 while the
  * `weddings` switch is off, so a screen shows its "not here" state rather than an error.
  */
 
-export const WEDDINGS_PATH = "/projects-admin/weddings";
-export const WEDDINGS_QUERY_KEY = ["projects-admin", "weddings"] as const;
+export { WEDDINGS_PATH, WEDDINGS_QUERY_KEY };
 /** What the create screen asks; outside WEDDINGS_QUERY_KEY, since an edit to a wedding changes none of it. */
 export const WEDDING_SETUP_QUERY_KEY = ["projects-admin", "wedding-setup"] as const;
 
@@ -154,6 +155,8 @@ export function useUpdateWedding(projectId: string) {
       for (const part of [["list"], ["counts"], [projectId, "team"]]) {
         void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, ...part] });
       }
+      // New dates have those they touch look again (D-327).
+      readTasksAgain(queryClient);
     },
   });
 }

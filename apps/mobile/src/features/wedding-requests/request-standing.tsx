@@ -13,6 +13,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 import { CorrectRequestSheet } from "./correct-request-sheet";
 import { GiveRequestSheet } from "./give-request-sheet";
 import { teamRequestChip } from "./queue.format";
+import { RequestCost } from "./request-cost";
 import { TakeRequestButton } from "./take-request-button";
 
 export interface RequestStandingProps {
@@ -120,6 +121,7 @@ export function RequestStanding({ request, isOnItsWedding }: RequestStandingProp
         <StatusChip {...teamRequestChip(request.status)} testID="request-status" />
       </Row>
       <Facts request={request} isOnItsWedding={isOnItsWedding} />
+      <RequestCost request={request} />
       <Holding request={request} />
     </Stack>
   );

@@ -2,6 +2,7 @@ import {
   sumBudget,
   sumBudgetCosts,
   type BudgetLineFinanceView,
+  type ChangeLimits,
   type ClientBudget,
   type FamilyBudgetPolicy,
   type PricedLine,
@@ -96,17 +97,18 @@ export function toClientBudget(
 }
 
 /** The budget for the team (TW-36). */
-export function toTeamBudget(rows: readonly BudgetLineRow[]): WeddingBudget {
+export function toTeamBudget(rows: readonly BudgetLineRow[], limits: ChangeLimits): WeddingBudget {
   const lines = rows.map(toTeamLine);
-  return { ...totalsOf(lines, daysOf(rows)), lines };
+  return { ...totalsOf(lines, daysOf(rows)), lines, limits };
 }
 
 /** The budget with AMPM's costs, and what they add up to for a reader of the whole of it. */
 export function toFinanceBudget(
   rows: readonly BudgetLineRow[],
-  readsAll: boolean,
+  { limits, readsAll }: { readonly limits: ChangeLimits; readonly readsAll: boolean },
 ): WeddingBudgetFinance {
   const lines = rows.map(toFinanceLine);
   const days = daysOf(rows);
-  return { ...totalsOf(lines, days), lines, costs: readsAll ? costsOf(lines, days) : null };
+  const costs = readsAll ? costsOf(lines, days) : null;
+  return { ...totalsOf(lines, days), lines, limits, costs };
 }

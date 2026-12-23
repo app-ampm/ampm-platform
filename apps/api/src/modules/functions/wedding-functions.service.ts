@@ -17,6 +17,7 @@ import { staffId, type Principal } from "../../policy/principal.types.js";
 import { SavedHotelLinks } from "../hotels/saved-hotel-links.service.js";
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { FunctionChecks, type HeldWedding } from "./function-checks.service.js";
+import { FunctionMoves } from "./function-moves.service.js";
 import { FunctionTypesRepository } from "./function-types.repository.js";
 import {
   WeddingFunctionsRepository,
@@ -48,6 +49,7 @@ export class WeddingFunctionsService {
     private readonly types: FunctionTypesRepository,
     private readonly hotels: SavedHotelLinks,
     private readonly checks: FunctionChecks,
+    private readonly moves: FunctionMoves,
     private readonly audit: AuditService,
   ) {}
 
@@ -121,7 +123,8 @@ export class WeddingFunctionsService {
     request: WeddingFunctionUpdateRequest,
   ): Promise<WeddingFunction> {
     await this.records.requireOpen(principal, access, projectId);
-    return this.write(projectId, async (held) => {
+    const actorId = staffId(principal);
+    const changed = await this.write(projectId, async (held) => {
       const row = await this.requireStanding(held, id);
       const sent = asSent(row);
       const changes: Changes<WeddingFunctionUpdateRequest> = changesOf(
@@ -133,15 +136,13 @@ export class WeddingFunctionsService {
       const fault = timesFault(startTime, endTime);
       if (fault) throw errors.validation([fault]);
       await this.checks.assert(held, changes.after);
-      const changed = await this.functions.update(
-        id,
-        toPatch(changes.after),
-        staffId(principal),
-        held.tx,
-      );
+      const after = await this.functions.update(id, toPatch(changes.after), actorId, held.tx);
       await this.record(held, { action: "update", entityId: id, ...changes });
-      return changed;
+      await this.moves.note({ projectId, before: row, after, actorId }, held.tx);
+      return after;
     });
+    await this.moves.announce(projectId);
+    return changed;
   }
 
   /** Takes off a function added by mistake. One that was confirmed is cancelled instead, and kept. */

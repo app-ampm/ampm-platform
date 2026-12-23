@@ -23,6 +23,7 @@ import {
   useTasks,
   useUpdateTask,
 } from "./use-tasks";
+import { useWeddingChanges } from "./use-wedding-changes";
 
 /* The team's tasks: what is asked for, what is sent, what is kept, and what is read again after. */
 
@@ -200,6 +201,21 @@ describe("writing tasks", () => {
     expect(seen.cached).toEqual([[["tasks", ID], { id: ID }]]);
     onSettled?.();
     expect(seen.invalidated).toEqual([["tasks"]]);
+  });
+
+  it("reads the weddings again after a look at one of their changes, and after no other task", () => {
+    const { onSuccess } = useMutationOf(() => useMoveTask());
+    onSuccess?.({ id: ID, looksAgainAt: null });
+    expect(seen.invalidated).toEqual([]);
+    onSuccess?.({ id: ID, looksAgainAt: "wedding_dates" });
+    expect(seen.invalidated).toEqual([["projects-admin", "weddings", "list"]]);
+  });
+
+  it("asks for a wedding's large changes under the tasks they are given out as", async () => {
+    const { queryKey, queryFn } = useQueryOf(() => useWeddingChanges(WEDDING));
+    await queryFn({});
+    expect(seen.asked).toEqual([`/projects-admin/weddings/${WEDDING}/changes`]);
+    expect(queryKey[0]).toBe("tasks");
   });
 
   it("forgets one that was taken off", async () => {

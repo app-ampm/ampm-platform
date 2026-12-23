@@ -151,6 +151,7 @@ export function taskDetailFixture(overrides: Partial<TaskDetail> = {}): TaskDeta
     ],
     links: { waitsFor: [], holdsUp: [] },
     files: [fileFixture()],
+    looksAgainAt: null,
     ...overrides,
   };
 }

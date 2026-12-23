@@ -18,6 +18,7 @@ import {
   type RequestRow,
 } from "./client-requests.repository.js";
 import { RequestAccess } from "./request-access.service.js";
+import { NO_COST, RequestCosts } from "./request-costs.service.js";
 import { isUnfinished, noTaking, REQUEST_FINISHED } from "./request-moves.js";
 import { RequestNotices } from "./request-notices.js";
 import { RequestTeam } from "./request-team.service.js";
@@ -41,6 +42,7 @@ const wordsOf = (row: RequestRow): ClientRequestCorrect => ({
 export class RequestHolding {
   constructor(
     private readonly access: RequestAccess,
+    private readonly costs: RequestCosts,
     private readonly requests: ClientRequestsRepository,
     private readonly team: RequestTeam,
     private readonly notices: RequestNotices,
@@ -59,7 +61,7 @@ export class RequestHolding {
       if (why !== null) throw errors.conflict(why);
       return this.pass(row, actorId, actorId, tx);
     });
-    return this.access.detail(principal, taken);
+    return this.costs.detail(principal, taken);
   }
 
   /** Who it can be given to. */
@@ -82,7 +84,7 @@ export class RequestHolding {
       return this.pass(row, userId, actorId, tx);
     });
     await this.notices.given(given, actorId);
-    return this.access.detail(principal, given);
+    return this.costs.detail(principal, given);
   }
 
   /** Puts right what it is called, its kind and what it is about, while AMPM still has to answer it. */
@@ -98,11 +100,13 @@ export class RequestHolding {
         throw errors.conflict("This request is answered, so it stays as it was asked");
       }
       await this.assertStaysOpen(row, after);
-      const changed = await this.requests.update(id, after, actorId, tx);
+      // What is no change any more costs nothing.
+      const patch = after.requestType === "change_request" ? after : { ...after, ...NO_COST };
+      const changed = await this.requests.update(id, patch, actorId, tx);
       await this.access.record(row, { before: wordsOf(row), after }, tx);
       return changed;
     });
-    return this.access.detail(principal, await withItsFunction(change));
+    return this.costs.detail(principal, await withItsFunction(change));
   }
 
   private async pass(

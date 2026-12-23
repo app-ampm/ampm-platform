@@ -46,6 +46,7 @@ const NARROWED = [
   "RequestQueueController.list",
   "RequestQueueController.writeDown",
   "TeamRequestsController.correct",
+  "TeamRequestsController.cost",
   "TeamRequestsController.get",
   "TeamRequestsController.give",
   "TeamRequestsController.messages",

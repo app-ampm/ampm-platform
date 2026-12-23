@@ -9,6 +9,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { readTasksAgain } from "./use-tasks";
 import { functionsKey } from "./use-wedding-functions";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 
@@ -65,6 +66,8 @@ function usePlaceWrite<Given>(projectId: string, write: (given: Given) => PlaceW
       void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, "list"] });
       // And a function can be held at one of these places, and says its name.
       void queryClient.invalidateQueries({ queryKey: functionsKey(projectId) });
+      // Another main hotel has those it touches look again (D-327).
+      readTasksAgain(queryClient);
     },
     onError: () => void queryClient.invalidateQueries({ queryKey: placesKey(projectId) }),
   });

@@ -79,5 +79,7 @@ import { BudgetStatements } from "./statement/budget-statements.service.js";
     FamilySaysPaid,
     BudgetStatements,
   ],
+  // What a family has still to pay is looked at again when its wedding changes (D-327).
+  exports: [MilestonesRepository],
 })
 export class WeddingPaymentsModule {}

@@ -12,6 +12,7 @@ import { ConfigModule } from "./modules/admin/config/config.module.js";
 import { DiskCheckModule } from "./modules/admin/disk-check/disk-check.module.js";
 import { NotificationModule } from "./modules/admin/notification/notification.module.js";
 import { PartitionsModule } from "./modules/admin/partitions/partitions.module.js";
+import { ChangeReviewsModule } from "./modules/change-reviews/change-reviews.module.js";
 import { ClientRequestsModule } from "./modules/client-requests/client-requests.module.js";
 import { ConsultancyModule } from "./modules/consultancy/consultancy.module.js";
 import { CrmModule } from "./modules/crm/crm.module.js";
@@ -76,6 +77,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     BudgetModule,
     WeddingPaymentsModule,
     TasksModule,
+    ChangeReviewsModule,
     ClientRequestsModule,
     DashboardModule,
     DemoModule,

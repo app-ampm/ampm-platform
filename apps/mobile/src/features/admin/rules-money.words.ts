@@ -6,11 +6,13 @@ import {
   daysBefore,
   howMany,
   neverAtZero,
+  percent,
   text,
   yesNo,
 } from "./rules.values";
 
-/* The rules page's words about money: plans, services, and what a wedding's family pays (D-325, D-326). */
+/* The rules page's words about money: plans, services, and what a wedding's family pays (D-325, D-326), and how far
+ * a change of it goes before others look again (D-327). */
 
 export const MONEY_RULES: readonly RuleWords[] = [
   {
@@ -119,5 +121,36 @@ export const MONEY_RULES: readonly RuleWords[] = [
     name: "Families see what you plan",
     note: "They always see what they approved",
     show: yesNo,
+  },
+  {
+    group: "money",
+    setting: "weddings.large_changes",
+    path: "linePercent",
+    name: "Others look again if a line moves by",
+    note: "Of what the family agreed to for it",
+    show: percent,
+  },
+  {
+    group: "money",
+    setting: "weddings.large_changes",
+    path: "totalPercent",
+    name: "Or if the whole budget moves by",
+    note: "Any new date or place counts too",
+    show: percent,
+  },
+  {
+    group: "money",
+    setting: "weddings.large_changes",
+    path: "seniorPercent",
+    name: "A Super Admin decides above",
+    note: "Of the whole budget",
+    show: percent,
+  },
+  {
+    group: "money",
+    setting: "weddings.large_changes",
+    path: "reviewDays",
+    name: "Each of them looks again within",
+    show: days,
   },
 ];

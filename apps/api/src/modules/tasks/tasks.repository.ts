@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { indiaDate, taskWeekEnds, type TaskListQuery, type TaskState } from "@ampm/core";
 
+import { OPEN_TASK } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { storedDay } from "../../db/stored-times.js";
 import { NAMED_FUNCTION } from "../../db/wedding-functions.js";
@@ -8,8 +9,6 @@ import type { Prisma, TaskStatus } from "../../generated/prisma/client.js";
 
 const PERSON = { select: { id: true, name: true } } as const;
 
-/** Where a task still has to be done. */
-export const OPEN_TASK: TaskStatus[] = ["not_started", "in_progress", "blocked"];
 const CLOSED_TASK: TaskStatus[] = ["completed", "cancelled"];
 
 /** What a task waits for and is not done yet. */
@@ -46,6 +45,7 @@ const TASK_SELECT = {
   weddingFunction: NAMED_FUNCTION,
   steps: STEPS,
   waitsFor: UNFINISHED,
+  change: { select: { kind: true } },
 } as const satisfies Prisma.TaskSelect;
 
 export type TaskRow = Prisma.TaskGetPayload<{ select: typeof TASK_SELECT }>;

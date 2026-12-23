@@ -62,6 +62,18 @@ export class MilestonesRepository {
     });
   }
 
+  /** Those the family has still to pay, by name and by who wrote each. */
+  unpaid(
+    projectId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ name: string; createdBy: string | null }[]> {
+    return tx.paymentMilestone.findMany({
+      where: { projectId, status: { in: ["pending", "invoiced"] }, deletedAt: null },
+      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
+      select: { name: true, createdBy: true },
+    });
+  }
+
   find(
     projectId: string,
     id: string,

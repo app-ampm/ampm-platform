@@ -6,6 +6,7 @@ import {
   Button,
   Columns,
   QueryErrorState,
+  Row,
   Screen,
   ScreenHeader,
   Skeleton,
@@ -20,12 +21,14 @@ import { useSheetChange } from "@/features/weddings/use-sheet-change";
 import { KeepState } from "@/lib/kept-state";
 import { useGoToSignIn } from "@/navigation/sign-in";
 import { useBackTo } from "@/navigation/use-back-to";
+import { usePageLink } from "@/navigation/use-page-link";
 
 import { TaskBand } from "./task-band";
 import { TaskDetails } from "./task-details";
 import { TaskFiles } from "./task-files";
 import { TaskLinks } from "./task-links";
 import { VERB_DONE, VERB_STATUS } from "./task-moves";
+import { changeHref } from "./task-page.format";
 import { TaskSheet } from "./task-sheet";
 import { TaskStanding } from "./task-standing";
 import { TaskSteps } from "./task-steps";
@@ -59,11 +62,20 @@ function DoneButton({ task }: Pick<TaskPageProps, "task">) {
   );
 }
 
-function AboutPanel({ description }: Pick<TaskDetail, "description">) {
-  if (!description) return null;
+function AboutPanel({ task }: Pick<TaskPageProps, "task">) {
+  const link = usePageLink();
+  const change = changeHref(task, useTaskPermissions().rightsOn(task));
+  if (!task.description) return null;
   return (
     <Panel title="About it" testID="task-about">
-      <Text>{description}</Text>
+      <Text>{task.description}</Text>
+      {change ? (
+        <Row>
+          <Button variant="secondary" size="sm" {...link(change)} testID="task-see-change">
+            See what changed
+          </Button>
+        </Row>
+      ) : null}
     </Panel>
   );
 }
@@ -81,7 +93,7 @@ function TaskParts({ task, onEdit }: TaskPageProps) {
   const isWide = useLayoutAt("lg");
   const { rightsOn, userId } = useTaskPermissions();
   const rights = rightsOn(task);
-  const about = <AboutPanel description={task.description} />;
+  const about = <AboutPanel task={task} />;
   const steps = <TaskSteps task={task} canEdit={rights.canEdit} />;
   const talk = <TaskTalk taskId={task.id} />;
   const links = <TaskLinks task={task} rights={rights} />;

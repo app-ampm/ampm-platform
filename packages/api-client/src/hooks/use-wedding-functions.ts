@@ -13,6 +13,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { readTasksAgain } from "./use-tasks";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 
 /*
@@ -91,6 +92,8 @@ function useFunctionWrite<Given>(projectId: string, write: (given: Given) => Fun
     onSuccess: (answer) => {
       queryClient.setQueryData([...functionsKey(projectId), answer.id], answer);
       readAgain();
+      // A new day or place has those it touches look again (D-327).
+      readTasksAgain(queryClient);
     },
     onError: readAgain,
   });

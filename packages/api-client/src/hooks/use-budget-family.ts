@@ -12,6 +12,7 @@ import {
 import { useApiClient } from "../provider";
 import { APPROVALS_QUERY_KEY } from "./approval-keys";
 import { budgetKey, budgetPath } from "./use-budget";
+import { readTasksAgain } from "./use-tasks";
 
 /*
  * What passes between AMPM and the family about the budget (D-322): the lines they see, the amounts they are
@@ -78,9 +79,13 @@ export function useTakeBackBudgetAsk(projectId: string, lineId: string) {
   });
 }
 
-/** Correct an amount the family approved, with the reason: Finance only (AC-36.2). */
+/**
+ * Correct an amount the family approved, with the reason: Finance only (AC-36.2). One that goes far enough has
+ * those it touches look again (D-327).
+ */
 export function useCorrectApprovedAmount(projectId: string, lineId: string) {
   const api = useApiClient();
+  const queryClient = useQueryClient();
   const readAgain = useReadAgain(projectId);
   return useMutation<BudgetLineInternalView, Error, BudgetCorrectionRequest>({
     mutationFn: (body) =>
@@ -89,6 +94,9 @@ export function useCorrectApprovedAmount(projectId: string, lineId: string) {
         body,
         schema: budgetLineInternalView,
       }),
-    onSettled: readAgain,
+    onSettled: () => {
+      readAgain();
+      readTasksAgain(queryClient);
+    },
   });
 }

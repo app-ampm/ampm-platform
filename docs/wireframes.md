@@ -1075,8 +1075,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Fields.** `wedding_projects`, `project_members`, `functions`, `approvals`, `tasks`, `budget_lines`, `client_requests`, `guest_function_attendance`, `room_blocks`, `room_allocations`, `payment_milestones`, `vendor_assignments`, `invitation_recipients`, `checklists`, `incidents`, `audit_events`.
 **Actions.** Transition status (guards from permission-matrix §7); Put on hold with reason; Open any card.
 **States.** Setup: a checklist of what to configure next. Live: the header turns into a live banner with a link to TW-76. Closure: progress of the closure checklist.
-**Rules.** Internal finance panel only for FA, SA, PM (a).
-**Phase and references.** 2 · W-5, P-3.
+**Rules.** Internal finance panel only for FA, SA, PM (a). The large changes still to look at stand first on the page: what changed, from what to what, who made it, who has still to look, and the reader's own task (D-327); the list of weddings counts them.
+**Phase and references.** 2 · W-5, P-3, D-327.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1129,9 +1129,9 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Summary bar (client totals; internal totals and margin only for permitted roles, in a visibly separate band); grid grouped by category and function: title, status, estimate, approved, actual (client columns), internal cost estimate, internal cost actual, margin (internal columns, present only for permitted roles), client visible toggle, approval, links (proposal, contract, invoices, cost entries); filters; Add line; Propose (request approval); Import lines from an accepted proposal; Variance view; Export (audited, class-filtered).
 **Fields.** `budget_lines`, `budget_categories`, `approvals`, `vendor_proposals`, `hotel_proposals`, `contracts`, `invoices`, `cost_entries`.
 **Actions.** As listed; open a line (TW-37); approved amounts are locked and change only through a change request (flow 6).
-**States.** Material change beyond threshold on an approved line: warning and automatic change-request suggestion (A-25).
+**States.** Asking the family about amounts that go beyond the limits says so before it is sent, and one that moves the whole budget further than a Project Manager may decide is left to a Super Admin (R18). The large changes about money that are still to look at stand above the lines (D-327).
 **Rules.** Internal columns are omitted from the response for roles without the finance class (W-5).
-**Phase and references.** 2 · A-4, A-25, P-3 (Q4, Q25).
+**Phase and references.** 2 · A-4, A-25, P-3 (Q4, Q25), D-327.
 
 ```text
 +----------------------------------------------------------------------+
@@ -1199,10 +1199,10 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 ### TW-42 Client requests queue and detail
 **Purpose.** Handle questions, change requests and support with impact tracking (A-20, A-21, A-25).
 **Who.** PM (a), SA decide; assigned staff respond; others per matrix. **Template.** T1 with T7 detail.
-**Regions.** Queue on the wedding's Requests tab and, for every wedding, under Weddings: To answer, Yours, With the family, To do, Finished; title, requester, when, what it is about, status, who has it. At a desk the chosen one opens beside the wedding's list; elsewhere each has its page (D-321). Detail: what both sides said; status, kind, about, who has it, who answered, who wrote it down; one box for the words with the actions its status allows; notes only the team sees. With budgets (module 3): budget impact amount, material flag, impact flags with the review tasks they created.
+**Regions.** Queue on the wedding's Requests tab and, for every wedding, under Weddings: To answer, Yours, With the family, To do, Finished; title, requester, when, what it is about, status, who has it. At a desk the chosen one opens beside the wedding's list; elsewhere each has its page (D-321). Detail: what both sides said; status, kind, about, who has it, who answered, who wrote it down; one box for the words with the actions its status allows; notes only the team sees; and for a change, what it would cost, on which line of the budget, and how far that goes (D-327).
 **Fields.** `client_requests`, `comments`, `tasks`.
-**Actions.** Take; give to someone; correct title, kind and subject; ask back, answer, say yes or no, mark done, close; write to the family without moving it; write one down for them (PM (a), SA); create review tasks (automatic for material, module 3).
-**Phase and references.** 2 · A-25 (Q25), D-320, D-321.
+**Actions.** Take; give to someone; correct title, kind and subject; ask back, answer, say yes or no, mark done, close; write to the family without moving it; write one down for them (PM (a), SA); say what a change costs, before the yes; open its line of the budget, after it. A yes beyond the limits gives out the tasks to look again by itself, and a very large one is the Super Admin's to say (D-327).
+**Phase and references.** 2 · A-25 (Q25), D-320, D-321, D-327.
 
 ### TW-43 Approvals tracker
 **Purpose.** Every approval in a project and its age (SPEC §9 "approval tracker").
@@ -1483,7 +1483,7 @@ The Settings area holds TW-90 users and roles, TW-91 roles and permissions, TW-9
 **Purpose.** Templates per event and channel, with provider template identifiers (WhatsApp approved template, SMS DLT template); channel enablement; test send. **Who.** SA. **Phase.** 1 · A-11 (Q11).
 
 ### TW-95 Configuration
-**Purpose.** Thresholds and rules: verification age, material-change thresholds, escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
+**Purpose.** Thresholds and rules: verification age, large-change limits and the days to look again (D-327), escalation chain, reminder cadence, retention periods, client access window, demo reset schedule, upload limits, identity capture default. **Who.** SA. **Phase.** 1 · A-17, A-25.
 
 ### TW-96 Audit log
 **Purpose.** Search the append-only history (SPEC §10). **Who.** SA all; FA finance entities; PM (a) own projects. **Regions.** Filters (actor, entity, action, project, date); row detail with before and after (secrets masked); export (SA). **Phase.** 1.

@@ -19,6 +19,7 @@ import {
 
 import { useApiClient } from "../provider";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
+import { WEDDINGS_QUERY_KEY } from "./wedding-keys";
 
 /*
  * The team's tasks (TW-70, TW-71): what is to do, by whom and when. What each reader sees is the server's to
@@ -129,7 +130,12 @@ export function useTaskWrite<Given>(write: (given: Given) => TaskWrite) {
       const { path, ...sent } = write(given);
       return api.request(`/tasks${path}`, { ...sent, schema: taskDetail });
     },
-    onSuccess: (task) => queryClient.setQueryData(taskKey(task.id), task),
+    onSuccess: (task) => {
+      queryClient.setQueryData(taskKey(task.id), task);
+      if (!task.looksAgainAt) return;
+      // The list of weddings says how many of their changes somebody has still to look at.
+      void queryClient.invalidateQueries({ queryKey: [...WEDDINGS_QUERY_KEY, "list"] });
+    },
     onSettled: () => readTasksAgain(queryClient),
   });
 }

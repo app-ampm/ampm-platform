@@ -65,6 +65,17 @@ beforeEach(() => {
 });
 
 describe("one line of the budget (TW-37, D-323)", () => {
+  it("says what we promised at the family's own request, with the way to it (D-327)", async () => {
+    const requestId = "018f0000-0000-7000-8000-0000000b00e1";
+    const promised = [{ requestId, number: 31, amount: rupees(70_000) }];
+    const line = { ...HALL, promised };
+    await renderWithApi(pageOf(line), budgetApi(priyasMe(), { lines: [line] }).fetch);
+    const note = await inside("budget-line-promised");
+    expect(note.getByText("We said yes to ₹70,000 more")).toBeOnTheScreen();
+    await fireEvent.press(note.getByText("See request 31"));
+    expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ params: { requestId } }));
+  });
+
   it.each([1440, 390])(
     "shows its amounts, what it costs AMPM and its history, at %i",
     async (width) => {

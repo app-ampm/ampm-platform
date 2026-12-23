@@ -188,6 +188,24 @@ describe("adding a line", () => {
 });
 
 describe("showing lines to the family, and asking for its yes", () => {
+  it("stops a Project Manager from asking what moves the budget too far, and not a Super Admin", async () => {
+    const lines = [FLOWERS, { ...HALL, estimate: rupees(1_300_000) }, BAND];
+    await renderWithApi(page, budgetApi(priyasMe(), { lines }).fetch);
+    await press("budget-ask");
+    await press("budget-lines-all");
+    const size = await inside("budget-asked-size");
+    expect(size.getByText("A Super Admin has to ask this")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "A Super Admin asks this one" })).toBeDisabled();
+    await screen.unmount();
+    await renderWithApi(page, budgetApi(weddingsMe(["SA"]), { lines }).fetch);
+    await press("budget-ask");
+    await press("budget-lines-all");
+    expect(
+      (await inside("budget-asked-size")).getByText("This moves the whole budget by 18.2%"),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Ask about 2 lines" })).toBeEnabled();
+  });
+
   it("asks about the ticked lines that have an amount", async () => {
     const replanned = { ...HALL, estimate: rupees(1_200_000) };
     const api = budgetApi(priyasMe(), { lines: [FLOWERS, replanned, BAND, LIGHTS] });

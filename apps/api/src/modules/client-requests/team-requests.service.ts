@@ -20,6 +20,7 @@ import {
 } from "./client-requests.repository.js";
 import { toMessage } from "./client-requests.view.js";
 import { RequestAccess } from "./request-access.service.js";
+import { RequestCosts } from "./request-costs.service.js";
 import { isUnfinished, noSuchMove, REQUEST_FINISHED, requestSubject } from "./request-moves.js";
 import { RequestNotices } from "./request-notices.js";
 
@@ -56,13 +57,14 @@ const notTheirs = (to: ClientRequestMove): string =>
 export class TeamRequestsService {
   constructor(
     private readonly access: RequestAccess,
+    private readonly costs: RequestCosts,
     private readonly requests: ClientRequestsRepository,
     private readonly comments: CommentsRepository,
     private readonly notices: RequestNotices,
   ) {}
 
   async get(principal: Principal, id: string): Promise<StaffClientRequestDetail> {
-    return this.access.detail(principal, await this.access.require(principal, id));
+    return this.costs.detail(principal, await this.access.require(principal, id));
   }
 
   async messages(
@@ -103,6 +105,8 @@ export class TeamRequestsService {
       if (!canMoveRequest(toPolicyPrincipal(principal), peopleOf(row), row.status, status)) {
         throw errors.forbidden(notTheirs(status));
       }
+      const accepts = status === "accepted";
+      const cost = accepts ? await this.costs.assertMayAccept(principal, row, tx) : null;
       if (message !== undefined) {
         const subject = requestSubject(id);
         const line = { subject, authorUserId: actorId, body: message, isInternal: false };
@@ -110,9 +114,11 @@ export class TeamRequestsService {
       }
       const changed = await this.requests.update(id, patchFor(status, actorId), actorId, tx);
       await this.access.record(row, { before: { status: row.status }, after: { status } }, tx);
+      await this.costs.accepted(row, cost, actorId, tx);
       return changed;
     });
     await this.notices.moved(moved, status, message !== undefined);
-    return this.access.detail(principal, moved);
+    await this.costs.announce(moved.projectId);
+    return this.costs.detail(principal, moved);
   }
 }

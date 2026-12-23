@@ -24,22 +24,22 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | B — CRM, subscriptions and commercial agreements | 15 | 168 | 61 | 92 | 27 |
 | C — Hotel intelligence | 19 | 283 | 84 | 117 | 33 |
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
-| E — Wedding project | 3 | 38 | 13 | 28 | 3 |
+| E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 7 | 81 | 30 | 54 | 18 |
+| G — Budget and finance | 7 | 82 | 30 | 54 | 18 |
 | H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
-| I — Creative, approvals and client requests | 6 | 61 | 31 | 59 | 0 |
+| I — Creative, approvals and client requests | 6 | 63 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
 | L — Menus and food service | 4 | 31 | 15 | 25 | 0 |
-| M — Tasks, staffing and incidents | 5 | 47 | 22 | 0 | 17 |
+| M — Tasks, staffing and incidents | 5 | 48 | 22 | 0 | 17 |
 | N — Documents, media and identity documents | 4 | 61 | 31 | 0 | 18 |
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **131** | **1400** | **558** | **665** | **156** |
+| **Total** | **132** | **1415** | **562** | **665** | **156** |
 
-Fields by visibility class: CLIENT 632, INTERNAL 515, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 632, INTERNAL 530, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -293,7 +293,7 @@ Created at stage: **Configuration** · Default editor: SA · Default visibility:
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
-| `config_key` (unique) | lowercase snake_case; unique; e.g. hotel.verification_policy, material_change_threshold_pct |  | SA | INTERNAL | At creation | — |
+| `config_key` (unique) | lowercase snake_case; unique; e.g. hotel.verification_policy, weddings.large_changes |  | SA | INTERNAL | At creation | — |
 | `value_json` | valid JSON matching the schema registered for config_key |  | SA | INTERNAL | At creation | Takes effect on the next job run or request; change audited |
 | `scope` | one of the listed options | global, project | SA | INTERNAL | At creation | — |
 | `scope_id` | references wedding_projects when scope is project |  | SA | INTERNAL | Optional | — |
@@ -1224,6 +1224,24 @@ Created at stage: **Planning** · Default editor: PM (a); SA; HL (a) · Default 
 | `capacity` | whole number, 1 to 100,000 |  | PM (a); SA; HL (a) | CLIENT | Optional | — |
 | `notes` | text, up to 10,000 characters |  | PM (a); SA; HL (a) | INTERNAL | Optional | The team's own: left out of the family's page (CP-21, D-311) |
 
+### `wedding_changes`
+
+Created at stage: **Planning** · Default editor: SYS · Default visibility: INTERNAL · Assumptions: A-25 (Q25), R18, D-327 · written in the transaction that makes the change; no family route reads it
+
+| Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
+|---|---|---|---|---|---|---|
+| `id` (PK) | UUID v7, generated |  | SYS | INTERNAL | System | — |
+| `project_id` (FK) | references wedding_projects |  | SYS | INTERNAL | At creation | — |
+| `kind` | one of the listed options | wedding_dates, main_hotel, function_date, function_venue, budget_line, budget_total, client_request | SYS | INTERNAL | At creation | Decides which records it reaches, and so whose tasks it makes |
+| `function_id` (FK) | a function of the same wedding |  | SYS | INTERNAL | Optional | — |
+| `budget_line_id` (FK) | a line of the same wedding |  | SYS | INTERNAL | Optional | — |
+| `client_request_id` (FK) | a request of the same wedding |  | SYS | INTERNAL | Optional | — |
+| `facts_json` | by its kind, how it stood and how it stands; amounts are the family's, never AMPM's costs |  | SYS | INTERNAL | At creation | Takes in an earlier change of the same thing nobody had begun to look at |
+| `changed_by_user_id` (FK) | references users; whoever made it: the one of the family who said yes, for an amount |  | SYS (acting user) | INTERNAL | At creation | Asked to look again only at their own records |
+| `given_out_at` | timestamp (UTC); when its tasks were given out |  | SYS (when the action happens) | INTERNAL | System | Set as its tasks are made: one a person, important, due in weddings.large_changes.reviewDays |
+| `withdrawn_at` | timestamp (UTC); put back, or taken into a later one, before anybody looked |  | SYS (when the action happens) | INTERNAL | System | Set when it is put back or taken into a later one, or its wedding is closed |
+| `agreed_at` | timestamp (UTC); when the family agreed to the amount that came of their request |  | SYS (when the action happens) | INTERNAL | System | Set when the family agrees to an amount on the line; the line's page then stops saying what was promised |
+
 ---
 
 ## 7. Module F — Functions, programme and run-of-show
@@ -1329,9 +1347,10 @@ Created at stage: **Planning** · Default editor: PM (a); FA; SA; VC (a) for ven
 | `category_id` (FK) | references budget_categories |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | At creation | — |
 | `title` | string, up to 255 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | At creation | — |
 | `description` | text, up to 10,000 characters |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Optional | — |
-| `estimate_amount` | 0 or more; fixed while the family decides on it |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Before status proposed | Client budget summary; estimate change beyond the threshold sets a material flag (A-25) |
+| `estimate_amount` | 0 or more; fixed while the family decides on it |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT | Before status proposed | Client budget summary; PM (a) cannot ask the family for amounts that move the whole budget beyond seniorPercent, SA can (D-327) |
 | `approved_amount` | numeric(14,2), 0 or more; locked by the family's approval; only Finance corrects it |  | SYS from the approval that locked it, or the hotel proposal the family accepted; FA correction with a reason is audited as an override | CLIENT | Before status approved | Locked by approval; a new amount goes to the family again, and this one stands until they agree |
 | `actual_amount` | numeric(14,2), 0 or more; amount billed to the client |  | FA; SA | CLIENT | Optional | Client variance = actual minus approved (SPEC §9) |
+| `reviewed_amount` | numeric(14,2), 0 or more; INTERNAL; the agreed amount the team last planned around (D-327) |  | SYS | INTERNAL | Optional | The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327) |
 | `internal_cost_estimate` | 0 or more |  | PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
 | `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | SYS | CLIENT when client_visible | At creation | proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments |
 | `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
@@ -1690,6 +1709,8 @@ Created at stage: **Any (client)** · Default editor: Either CR creates; assigne
 | `outcome` | string, up to 255 characters; nullable enum answered / accepted / rejected; kept once it is done or closed |  | SYS | CLIENT | Optional | Set when it is answered, accepted or rejected, with a line of the thread; cleared when it goes back to review; kept when it is done or closed |
 | `responded_by` (FK) | references users; set exactly with outcome |  | SYS | CLIENT | System | Set and cleared with outcome |
 | `responded_at` | timestamp (UTC); set exactly with outcome |  | SYS | CLIENT | System | Set and cleared with outcome |
+| `budget_line_id` (FK) | a line of the same wedding; only on a change request |  | Whoever has it, PM (a) and SA, if they also work on the budget | INTERNAL | Optional | Set and cleared with cost_amount, until it is answered (D-327) |
+| `cost_amount` | numeric(14,2), not zero; below zero is less |  | As budget_line_id | INTERNAL | Optional | A yes beyond the limits is a large change; beyond seniorPercent only SA says it (D-327) |
 
 ### `approvals`
 
@@ -2138,6 +2159,7 @@ Created at stage: **Any** · Default editor: Creator; owner; PM (a); SA · Defau
 | `status` | one of the listed options | not_started, in_progress, blocked, completed, cancelled | Creator; owner; PM (a); SA | INTERNAL | At creation | Per §7; blocked requires blocked_reason; not started or completed while a task it waits for is open; finishing one tells whoever was waiting |
 | `blocked_reason` | string, up to 1,000 characters |  | Creator; owner; PM (a); SA | INTERNAL | Before status blocked | Cleared when it moves again; the giver and the wedding's PM are told |
 | `closed_at` | timestamp (UTC); set exactly while the task is completed or cancelled |  | SYS | INTERNAL | System | Set on completed or cancelled; cleared when it is opened again |
+| `change_id` (FK) | a large change of the same wedding |  | SYS | INTERNAL | Optional | Set on the tasks a large change gives out; the change is open while one of them is (D-327) |
 
 ### `task_steps`
 

@@ -45,6 +45,13 @@ export interface ContractData {
   readonly vendorName: string | null;
 }
 
+/** The contracts of a wedding, or those that pay for one of its functions or one line of its budget. */
+interface ContractsAbout {
+  readonly projectId: string;
+  readonly functionId?: string;
+  readonly lineId?: string;
+}
+
 type ContractPatch = Partial<ContractData> & {
   readonly status?: ContractStatus;
   readonly signedAt?: string;
@@ -67,6 +74,9 @@ const inColumns = <T extends Pick<ContractPatch, "startDate" | "endDate" | "sign
   ...(endDate === undefined ? {} : { endDate: toDay(endDate) }),
   ...(signedAt === undefined ? {} : { signedAt: storedDay(signedAt) }),
 });
+
+/** Neither carried out nor ended. */
+const LIVE: ContractStatus[] = ["draft", "sent", "signed", "active"];
 
 /** The one with the client first, then the newest. */
 const IN_ORDER = [
@@ -97,6 +107,23 @@ export class ContractsRepository {
     return tx.contract.findFirst({
       where: { id, projectId, partyType: { in: [...parties] }, deletedAt: null },
       select: CONTRACT_SELECT,
+    });
+  }
+
+  /**
+   * The wedding's that are still to be signed or carried out, by title and by who wrote each; of one function,
+   * or of one line, those that pay for it.
+   */
+  live(
+    { projectId, functionId, lineId }: ContractsAbout,
+    tx: Prisma.TransactionClient,
+  ): Promise<{ title: string; createdBy: string | null }[]> {
+    const pays = { ...(functionId && { functionId }), ...(lineId && { id: lineId }) };
+    const lines = functionId || lineId ? { some: { ...pays, deletedAt: null } } : undefined;
+    return tx.contract.findMany({
+      where: { projectId, status: { in: LIVE }, deletedAt: null, ...(lines && { lines }) },
+      orderBy: [...IN_ORDER],
+      select: { title: true, createdBy: true },
     });
   }
 

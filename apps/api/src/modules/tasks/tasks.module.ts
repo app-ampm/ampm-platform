@@ -6,6 +6,8 @@ import { NotificationModule } from "../admin/notification/notification.module.js
 import { CommentsModule } from "../comments/comments.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
+import { ReviewTasksRepository } from "./review-tasks.repository.js";
+import { ReviewTasks } from "./review-tasks.service.js";
 import { TaskAccess } from "./task-access.service.js";
 import { TaskComments } from "./task-comments.service.js";
 import { TaskFiles } from "./task-files.service.js";
@@ -44,6 +46,10 @@ import { TasksService } from "./tasks.service.js";
     TaskStatusService,
     TaskStepsService,
     TaskLinksService,
+    ReviewTasksRepository,
+    ReviewTasks,
   ],
+  // A large change of a wedding is given out as tasks by the module that finds whom it touches (D-327).
+  exports: [ReviewTasks],
 })
 export class TasksModule {}

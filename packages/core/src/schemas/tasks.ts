@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CLOCK_TIME } from "../clock-times";
 import { TASK_WHENS } from "../task-days";
 import { cursorQuery, isoDateTime, page, storableText, uuid } from "./common";
+import { weddingChangeKind } from "./large-changes";
 
 /*
  * Contracts for the team's tasks (module M, phase 2 slice 2c): the board and list (TW-70), one task with its
@@ -98,6 +99,8 @@ export const taskDetail = taskSummary.omit({ steps: true }).extend({
   /** Null for a reader who may not see what tasks wait for (permission-matrix §5.13). */
   links: z.object({ waitsFor: z.array(linkedTask), holdsUp: z.array(linkedTask) }).nullable(),
   files: z.array(taskFile),
+  /** The kind of change it asks someone to look at again; null for a task somebody gave out. */
+  looksAgainAt: weddingChangeKind.nullable(),
 });
 export type TaskDetail = z.infer<typeof taskDetail>;
 
@@ -166,6 +169,8 @@ export type TaskOptionsQuery = z.infer<typeof taskOptionsQuery>;
 
 const TEXT_MAX = 10_000;
 const REASON_MAX = 1_000;
+/** The most a task, or one step of it, is called. */
+export const TASK_TITLE_MAX = 255;
 /** The most steps one task holds: a longer list is a job of several tasks. */
 export const TASK_STEPS_MAX = 50;
 /** The most files one task holds. */
@@ -193,7 +198,7 @@ export function dueFault(
 }
 
 const taskFields = {
-  title: storableText().min(1).max(255),
+  title: storableText().min(1).max(TASK_TITLE_MAX),
   description: optionalText(TEXT_MAX),
   ownerUserId: uuid,
   dueDate: z.iso.date().nullable(),

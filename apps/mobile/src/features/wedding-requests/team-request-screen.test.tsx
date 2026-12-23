@@ -8,9 +8,11 @@ import {
   written,
   type WeddingsApi,
 } from "../weddings/weddings.test-utils";
+import { budgetOf, FLOWERS, HALL, rupees } from "../wedding-budget/wedding-budget.test-utils";
 import { TeamRequestScreen } from "./team-request-screen";
 import {
   ANSWERED,
+  COST,
   LINE,
   NOTE,
   PARKING,
@@ -213,5 +215,67 @@ describe("one request, for the team (TW-42, D-321)", () => {
     const api = queueApi([]);
     await renderWithApi(<TeamRequestScreen requestId={PARKING.id} />, api.fetch);
     expect(await screen.findByText("This request isn’t here")).toBeOnTheScreen();
+  });
+});
+
+describe("what a change would cost (AC-29.2, D-327)", () => {
+  const BUDGET = `/projects-admin/weddings/${SONGS.wedding.id}/budget`;
+  /** The page of a change that answers with the cost it was given, and keeps it. */
+  const costed = (first: typeof SONGS) => {
+    let kept = first;
+    return open(first, {
+      routes: {
+        [BUDGET]: () => ok(budgetOf([FLOWERS, HALL])),
+        [pathOf(SONGS)]: () => ok(kept),
+        [`${pathOf(SONGS)}/cost`]: () => {
+          kept = { ...SONGS, cost: COST };
+          return ok(kept);
+        },
+      },
+    });
+  };
+
+  it("is said on a line of the budget, with how far it goes, and kept on the page", async () => {
+    const api = await costed(SONGS);
+    expect(screen.getByText("Nobody has said")).toBeOnTheScreen();
+    await press("request-cost");
+    await press("request-cost-save");
+    expect(await screen.findByText("Choose the line it falls on")).toBeOnTheScreen();
+    expect(written(api)).toEqual([]);
+    await press("request-cost-line");
+    await fireEvent.press(await screen.findByText("Rooms and the hall"));
+    await fireEvent.changeText(screen.getByTestId("request-cost-amount"), "100000");
+    expect(
+      await screen.findByText("That’s 10% of the line, 7.1% of the whole budget"),
+    ).toBeOnTheScreen();
+    await press("request-cost-save");
+    expect(await wrote(api)).toEqual([
+      ["PUT", "cost", { cost: { lineId: HALL.id, amount: rupees(100_000) } }],
+    ]);
+    expect(await screen.findByText("₹70,000 more on Flowers")).toBeOnTheScreen();
+  });
+
+  it("can be nothing after all", async () => {
+    const api = await costed({ ...SONGS, cost: COST });
+    await press("request-cost");
+    await press("request-cost-clear");
+    expect(await wrote(api)).toEqual([["PUT", "cost", { cost: null }]]);
+  });
+
+  it("leaves a yes to one that is very large to a Super Admin", async () => {
+    const can = { ...SONGS.can, moves: ["rejected"] satisfies (typeof SONGS.can)["moves"] };
+    await open({ ...SONGS, can, cost: { ...COST, ofTotal: 18, needsSuperAdmin: true } });
+    hasNone("request-answer-accepted");
+    expect(
+      screen.getByText(/moves the whole budget by 18%, so only a Super Admin/),
+    ).toBeOnTheScreen();
+  });
+
+  it("leads to the line of the budget once it is a yes, and shows none to who reads no budget", async () => {
+    await open({ ...SONGS, status: "accepted", cost: COST });
+    expect(screen.getByTestId("request-cost-open-line")).toBeOnTheScreen();
+    await screen.unmount();
+    await open(readOnly(SONGS));
+    hasNone("request-cost", "request-cost-said");
   });
 });

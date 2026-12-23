@@ -405,6 +405,7 @@ model User {
   milestonesSaidPaid    PaymentMilestone[]       @relation("MilestoneSaidPaid")
   tasksOwned            Task[]                   @relation("TaskOwner")
   tasksGiven            Task[]                   @relation("TaskCreator")
+  weddingChanges        WeddingChange[]          @relation("WeddingChanger")
   requestsAsked         ClientRequest[]          @relation("ClientRequestAsker")
   requestsTaken         ClientRequest[]          @relation("ClientRequestAssignee")
   requestsAnswered      ClientRequest[]          @relation("ClientRequestResponder")
@@ -684,6 +685,7 @@ model WeddingProject {
   hotelEnquiries    HotelEnquiry[]
   bookingMilestones BookingMilestone[]
   payments          Payment[]
+  changes           WeddingChange[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -849,6 +851,7 @@ model WeddingFunction {
   tasks          Task[]
   clientRequests ClientRequest[]
   budgetLines    BudgetLine[]
+  changes        WeddingChange[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -3538,6 +3541,9 @@ model ClientRequest {
   outcome           ClientRequestOutcome?
   respondedByUserId String?               @map("responded_by") @db.Uuid
   respondedAt       DateTime?             @map("responded_at") @db.Timestamptz(6)
+  /// The line of the budget a change falls on, and what it adds to that or takes from it (D-327); both or neither.
+  budgetLineId      String?               @map("budget_line_id") @db.Uuid
+  costAmount        Decimal?              @map("cost_amount") @db.Decimal(14, 2)
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -3553,9 +3559,14 @@ model ClientRequest {
   respondedBy     User?            @relation("ClientRequestResponder", fields: [respondedByUserId], references: [id], onDelete: Restrict)
   /// The message in the chat it was made of, when it began there.
   chatMessage     Message?
+  /// The pair, so that the line is one of its own wedding's.
+  budgetLine      BudgetLine?      @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  changes         WeddingChange[]
 
   // CHECKs in raw SQL (20270114000000): numbered from one, about one thing, taken by someone once started, and
-  // the outcome of its status with who gave it.
+  // the outcome of its status with who gave it; and what it costs with the line it falls on, for a change alone
+  // (20270121000000).
+  @@unique([id, projectId])
   @@unique([projectId, number])
   @@index([projectId, status])
   @@index([assignedUserId, status])
@@ -3564,6 +3575,7 @@ model ClientRequest {
   @@index([requestedByUserId])
   @@index([writtenByUserId])
   @@index([respondedByUserId])
+  @@index([budgetLineId, projectId])
   @@index([deletedAt])
   @@map("client_requests")
 }
@@ -3749,6 +3761,8 @@ model Task {
   status        TaskStatus   @default(not_started)
   blockedReason String?      @map("blocked_reason") @db.VarChar(1000)
   closedAt      DateTime?    @map("closed_at") @db.Timestamptz(6)
+  /// The large change of its wedding it asks someone to look at again (D-327); null for one somebody gave out.
+  changeId      String?      @map("change_id") @db.Uuid
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -3757,6 +3771,8 @@ model Task {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
   project         WeddingProject?  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  /// The pair, so that the change is one of its own wedding's.
+  change          WeddingChange?   @relation(fields: [changeId, projectId], references: [id, projectId], onDelete: Restrict)
   weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
   owner           User             @relation("TaskOwner", fields: [ownerUserId], references: [id])
   creator         User?            @relation("TaskCreator", fields: [createdBy], references: [id], onDelete: Restrict)
@@ -3765,14 +3781,71 @@ model Task {
   holdsUp         TaskDependency[] @relation("TaskWaitedFor")
 
   // CHECKs in raw SQL (20270113000000): a time has its day, a function its wedding, a stuck task its reason
-  // and a closed one its date.
+  // and a closed one its date; one about a change of a wedding is on that wedding (20270121000000).
   @@index([projectId, status])
   @@index([ownerUserId, status])
   @@index([status, dueDate])
   @@index([functionId, projectId])
   @@index([createdBy])
+  @@index([changeId, projectId])
   @@index([deletedAt])
   @@map("tasks")
+}
+
+/// What of a wedding changed, in a large change (D-327). Keep in step with core `weddingChangeKind`.
+enum WeddingChangeKind {
+  wedding_dates
+  main_hotel
+  function_date
+  function_venue
+  budget_line
+  budget_total
+  client_request
+
+  @@map("wedding_change_kind")
+}
+
+/// Module E: a large change of a wedding (AC-25.2, AC-29.2, D-327), written with the change itself. The people it
+/// touches look again through tasks of theirs that name it; it is open while one of those is.
+model WeddingChange {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  projectId       String            @map("project_id") @db.Uuid
+  kind            WeddingChangeKind
+  functionId      String?           @map("function_id") @db.Uuid
+  budgetLineId    String?           @map("budget_line_id") @db.Uuid
+  clientRequestId String?           @map("client_request_id") @db.Uuid
+  /// What stood before and what stands now (`weddingChangeFacts` in core), with the names of that day.
+  factsJson       Json              @map("facts_json")
+  changedByUserId String            @map("changed_by_user_id") @db.Uuid
+  /// When its tasks were given out; null until the job has.
+  givenOutAt      DateTime?         @map("given_out_at") @db.Timestamptz(6)
+  /// When a later one took its place, or it was undone before anyone had looked.
+  withdrawnAt     DateTime?         @map("withdrawn_at") @db.Timestamptz(6)
+  /// For a family's own change: when they said yes to the amount it led to, which is then no change again.
+  agreedAt        DateTime?         @map("agreed_at") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  budgetLine      BudgetLine?      @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  clientRequest   ClientRequest?   @relation(fields: [clientRequestId, projectId], references: [id, projectId], onDelete: Restrict)
+  changedBy       User             @relation("WeddingChanger", fields: [changedByUserId], references: [id])
+  tasks           Task[]
+
+  // CHECK in raw SQL (20270121000000): it names what its kind is about, and nothing else.
+  @@unique([id, projectId])
+  @@index([projectId, kind])
+  @@index([functionId, projectId])
+  @@index([budgetLineId, projectId])
+  @@index([clientRequestId, projectId])
+  @@index([changedByUserId])
+  @@index([deletedAt])
+  @@map("wedding_changes")
 }
 
 /// One line of a task's own list, ticked as it is done (data-model.md §15). `sort_order` is the order they were
@@ -3875,6 +3948,8 @@ model BudgetLine {
   estimateAmount       Decimal?         @map("estimate_amount") @db.Decimal(14, 2)
   /// Written by the approval that locks it, and after that by Finance alone (AC-36.2).
   approvedAmount       Decimal?         @map("approved_amount") @db.Decimal(14, 2)
+  /// INTERNAL: the approved amount the team last planned around, which the next one is measured against (D-327).
+  reviewedAmount       Decimal?         @map("reviewed_amount") @db.Decimal(14, 2)
   /// RESTRICTED-FINANCE: what it costs AMPM. Never in a client's response.
   internalCostEstimate Decimal?         @map("internal_cost_estimate") @db.Decimal(14, 2)
   status               BudgetLineStatus @default(draft)
@@ -3904,6 +3979,8 @@ model BudgetLine {
   /// The pair, so that a line's contract is one of its own wedding's.
   contract        Contract?           @relation(fields: [contractId, projectId], references: [id, projectId], onDelete: Restrict)
   costEntries     CostEntry[]
+  clientRequests  ClientRequest[]
+  changes         WeddingChange[]
 
   // CHECKs in raw SQL (20270116000000, 20270117000000, 20270118000000): no amount below zero; a line the family
   // is asked about has its amount; an approved amount comes with its approval or the proposal they accepted; what

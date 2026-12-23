@@ -86,8 +86,10 @@ export {
 export type { TransitionContext } from "./transitions";
 export {
   CORRECT_APPROVED_AMOUNT_ROLES,
+  DECIDE_VERY_LARGE_CHANGE_ROLES,
   budgetReach,
   canCorrectApprovedAmount,
+  canDecideVeryLargeChange,
   costReach,
   reachesLine,
 } from "./budget";

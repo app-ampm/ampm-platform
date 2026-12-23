@@ -66,10 +66,10 @@ export class SavedHotelLinks {
   }
 
   /** A live hotel and where it is, or null when there is no such hotel. */
-  findHotel(id: string): Promise<{ id: string; destinationId: string } | null> {
+  findHotel(id: string): Promise<{ id: string; name: string; destinationId: string } | null> {
     return this.prisma.hotel.findFirst({
       where: { id, deletedAt: null },
-      select: { id: true, destinationId: true },
+      select: { id: true, name: true, destinationId: true },
     });
   }
 

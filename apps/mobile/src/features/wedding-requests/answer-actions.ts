@@ -105,9 +105,14 @@ export const answerLabel = (main: AnswerAction | null): string =>
 export function whoDecides({
   requestType,
   status,
+  cost,
   can,
-}: Pick<StaffClientRequestDetail, "requestType" | "status" | "can">): string | undefined {
+}: Pick<StaffClientRequestDetail, "requestType" | "status" | "cost" | "can">): string | undefined {
   const isUndecided = requestType === "change_request" && status === "under_review";
   if (!isUndecided || !can.canWrite || can.moves.includes("accepted")) return undefined;
+  if (cost?.needsSuperAdmin) {
+    const share = cost.ofTotal === null ? "" : ` by ${cost.ofTotal}%`;
+    return `It moves the whole budget${share}, so only a Super Admin says yes to it.`;
+  }
   return "The Project Manager says yes or no to a change. You can ask the family, and write to them.";
 }

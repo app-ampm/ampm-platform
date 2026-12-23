@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import type { BudgetReach } from "@ampm/policy";
 
+import { PROMISED_CHANGE } from "../../db/open-changes.js";
 import { PrismaService } from "../../db/prisma.service.js";
 import { NAMED_FUNCTION } from "../../db/wedding-functions.js";
 import type { BudgetLineStatus, Prisma } from "../../generated/prisma/client.js";
@@ -41,6 +42,12 @@ const TEAM_SELECT = {
     select: { id: true, status: true, vendorName: true, hotel: { select: { name: true } } },
   },
   costEntries: { where: { deletedAt: null }, select: { amount: true } },
+  // What the family was promised on it, at their own request, and has still to approve (D-327).
+  changes: {
+    where: PROMISED_CHANGE,
+    orderBy: { id: "asc" },
+    select: { factsJson: true },
+  },
   internalNotes: true,
   updatedAt: true,
 } as const satisfies Prisma.BudgetLineSelect;
@@ -64,6 +71,8 @@ export interface BudgetLineData {
 interface AgreedElsewhere {
   readonly status: BudgetLineStatus;
   readonly approvedAmount: string;
+  /** The team plans around it from the start. */
+  readonly reviewedAmount: string;
   readonly clientVisible: boolean;
   readonly hotelProposalId: string;
 }
@@ -101,8 +110,12 @@ const within = ({ all, sides }: BudgetReach): Prisma.BudgetLineWhereInput =>
 export class BudgetLinesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  list(projectId: string, reach: BudgetReach): Promise<BudgetLineRow[]> {
-    return this.prisma.budgetLine.findMany({
+  list(
+    projectId: string,
+    reach: BudgetReach,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<BudgetLineRow[]> {
+    return tx.budgetLine.findMany({
       where: { AND: [{ projectId, deletedAt: null }, within(reach)] },
       orderBy: [...IN_ORDER],
       select: TEAM_SELECT,

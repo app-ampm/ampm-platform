@@ -145,8 +145,10 @@ describe("a wedding's functions", () => {
     const { onSuccess, onError } = useMutationOf(() => useCancelFunction(PROJECT, FUNCTION));
     onSuccess(answer);
     expect(seen.cached).toEqual([[[...KEY, FUNCTION], answer]]);
+    // A new day has people look again, which is a task for each of them.
+    expect(seen.invalidated).toEqual([KEY, ["tasks"]]);
     onError();
-    expect(seen.invalidated).toEqual([KEY, KEY]);
+    expect(seen.invalidated).toHaveLength(3);
   });
 
   it("keeps the list a removal answers with, and forgets the one taken off", () => {

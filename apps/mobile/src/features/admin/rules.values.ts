@@ -19,6 +19,8 @@ export const daysBefore = count("day", "days", " before");
 export function neverAtZero(show: (value: unknown) => string) {
   return (value: unknown): string => (value === 0 ? "Never" : show(value));
 }
+export const percent = (value: unknown): string =>
+  typeof value === "number" ? `${value}%` : NOT_SET;
 export const yesNo = (value: unknown): string => (value === true ? "Yes" : "No");
 export const text = (value: unknown): string =>
   typeof value === "string" && value.length > 0 ? value : NOT_SET;

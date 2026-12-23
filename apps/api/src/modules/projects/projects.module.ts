@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { PolicyModule } from "../../policy/policy.module.js";
 import { NotificationModule } from "../admin/notification/notification.module.js";
 import { ApprovalsModule } from "../approvals/approvals.module.js";
+import { ChangesModule } from "../changes/changes.module.js";
 import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { CrmModule } from "../crm/crm.module.js";
 import { ServiceAgreementsModule } from "../crm/service-agreements/service-agreements.module.js";
@@ -42,10 +43,12 @@ import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
  * through `WeddingRecords` and `ClientWeddingsService`, and live chat asks `WeddingAbout` which wedding a new
  * conversation is about (D-315). PrismaService, ConfigService and the audit kernel
  * are @Global; ApprovalsModule says whether its key approvals are in, before it gets ready (D-318); PolicyModule gives the staff who may lead a wedding, NotificationModule tells the one who does.
+ * New days and a new main hotel are noted as large changes (`LargeChanges`, D-327).
  */
 @Module({
   imports: [
     PolicyModule,
+    ChangesModule,
     NotificationModule,
     ApprovalsModule,
     HotelsModule,

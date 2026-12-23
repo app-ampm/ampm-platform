@@ -1,4 +1,5 @@
 import type {
+  ClientRequestCost,
   ClientRequestMessage,
   ClientRequestNote,
   MeResponse,
@@ -27,7 +28,14 @@ export const PRIYA = { id: PRIYA_ID, name: "Priya Manager" };
 export { ZOYA };
 export const SANGEET = { id: id("f1"), name: "Sangeet", typeKey: "sangeet" };
 
-const NO_RIGHTS = { canTake: false, canGive: false, canCorrect: false, canWrite: false, moves: [] };
+const NO_RIGHTS = {
+  canTake: false,
+  canGive: false,
+  canCorrect: false,
+  canWrite: false,
+  canCost: false,
+  moves: [],
+};
 
 /** A question of Ananya's that nobody has yet. */
 export function requestFixture(
@@ -53,6 +61,7 @@ export function requestFixture(
     statusSince: "2026-11-05T06:30:00.000Z",
     respondedBy: null,
     respondedAt: null,
+    cost: null,
     can: { ...NO_RIGHTS, canTake: true, canGive: true, canCorrect: true },
     ...overrides,
   };
@@ -76,9 +85,19 @@ export const SONGS = requestFixture({
     canGive: true,
     canCorrect: true,
     canWrite: true,
+    canCost: true,
     moves: ["clarification_requested", "accepted", "rejected"],
   },
 });
+/** What that would add to the flowers: a large change of their line. */
+export const COST: ClientRequestCost = {
+  line: { id: id("e1"), title: "Flowers" },
+  amount: { minor: 7_000_000, currency: "INR" },
+  ofLine: 17.5,
+  ofTotal: 4.2,
+  isLarge: true,
+  needsSuperAdmin: false,
+};
 /** The parking once Priya has it. */
 export const PARKING_TAKEN = requestFixture({
   status: "under_review",
@@ -88,6 +107,7 @@ export const PARKING_TAKEN = requestFixture({
     canGive: true,
     canCorrect: true,
     canWrite: true,
+    canCost: false,
     moves: ["clarification_requested", "answered"],
   },
 });

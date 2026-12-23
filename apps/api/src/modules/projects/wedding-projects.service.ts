@@ -19,6 +19,7 @@ import { functionOutside } from "../../db/wedding-functions.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../../policy/audit.service.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
+import { LargeChanges } from "../changes/large-changes.service.js";
 import { AgreementLinks } from "../crm/service-agreements/agreement-links.service.js";
 import { WeddingChecks } from "./wedding-checks.service.js";
 import { WeddingNotices } from "./wedding-notices.js";
@@ -49,6 +50,9 @@ function toPatch({ dateFrom, dateTo, ...rest }: WeddingProjectUpdateRequest): We
   };
 }
 
+const movesDays = ({ after }: Changes<WeddingProjectUpdateRequest>): boolean =>
+  after.dateFrom !== undefined || after.dateTo !== undefined;
+
 /**
  * The staff read and edit of weddings (TW-30, TW-32). A wedding outside the caller's scope is a 404
  * (AC-06.3, AC-06.4). Its status moves through its own route, never an edit.
@@ -63,6 +67,7 @@ export class WeddingProjectsService {
     private readonly agreements: AgreementLinks,
     private readonly audit: AuditService,
     private readonly notices: WeddingNotices,
+    private readonly changes: LargeChanges,
   ) {}
 
   async list(
@@ -71,7 +76,8 @@ export class WeddingProjectsService {
     query: WeddingProjectListQuery,
   ): Promise<WeddingProjectPage> {
     const { rows, nextCursor } = await this.weddings.list(principal, access.scope, query);
-    return { items: rows.map(toWeddingSummary), nextCursor };
+    const reader = toPolicyPrincipal(principal);
+    return { items: rows.map((row) => toWeddingSummary(row, reader)), nextCursor };
   }
 
   counts(principal: Principal, access: Access): Promise<WeddingProjectCounts> {
@@ -80,7 +86,8 @@ export class WeddingProjectsService {
 
   async get(principal: Principal, access: Access, id: string): Promise<WeddingProjectStaffView> {
     const row = await this.require(principal, access, id);
-    return toWeddingStaffView(row, { showNotes: this.mayNotes(principal, id, "read") });
+    const showNotes = this.mayNotes(principal, id, "read");
+    return toWeddingStaffView(row, { showNotes, reader: toPolicyPrincipal(principal) });
   }
 
   async update(
@@ -100,6 +107,7 @@ export class WeddingProjectsService {
       const actorId = staffId(principal);
       await this.write(row, changes, actorId);
       await this.notices.leadGiven(id, changes.after.projectLeadUserId, actorId);
+      if (movesDays(changes)) await this.changes.announce(id);
     }
     return this.get(principal, access, id);
   }
@@ -130,6 +138,7 @@ export class WeddingProjectsService {
       if (agreementId) await this.takeAgreement(row, agreementId, actorId, tx);
       if (leadUserId) await this.team.handOver({ projectId: row.id, leadUserId, actorId }, tx);
       await this.weddings.update(row.id, toPatch(after), actorId, tx);
+      if (movesDays(changes)) await this.noteDays(row, changes, actorId, tx);
       if ("dateFrom" in after || "dateTo" in after || "datesTentative" in after) {
         await this.assertFunctionsWithin(row.id, tx);
       }
@@ -158,6 +167,19 @@ export class WeddingProjectsService {
     const isBefore = outside.functionDate < days.dateFrom;
     const message = `${outside.name} is on ${formatDay(isoDay(outside.functionDate))}. Move it first, or keep the dates tentative.`;
     throw errors.validation([{ path: isBefore ? "dateFrom" : "dateTo", message }]);
+  }
+
+  /** New days are a large change whatever the figures say (R18): everyone the wedding touches looks again. */
+  private async noteDays(
+    row: WeddingRow,
+    { after }: Changes<WeddingProjectUpdateRequest>,
+    changedByUserId: string,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    const before = { dateFrom: isoDay(row.dateFrom), dateTo: isoDay(row.dateTo) };
+    const { dateFrom = before.dateFrom, dateTo = before.dateTo } = after;
+    const facts = { kind: "wedding_dates", before, after: { dateFrom, dateTo } } as const;
+    await this.changes.note({ projectId: row.id, facts, changedByUserId }, tx);
   }
 
   /** The main agreement is one already on this wedding, or one of the client's that it now takes. */

@@ -5,7 +5,7 @@ import {
   type BudgetCorrectionRequest,
   type BudgetLineInternalView,
 } from "@ampm/core";
-import { budgetReach, canCorrectApprovedAmount } from "@ampm/policy";
+import { budgetReach, canCorrectApprovedAmount, type PolicyPrincipal } from "@ampm/policy";
 
 import { moneyToDecimalString } from "../../common/money.js";
 import type { Access } from "../../common/request-context.js";
@@ -13,6 +13,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
 import { ApprovalNotices } from "../approvals/approval-notices.js";
 import { ApprovalRequests, type ApprovalTerms } from "../approvals/approval-requests.service.js";
+import { BudgetChanges } from "./budget-changes.service.js";
 import { BudgetLinesRepository, type BudgetLineRow } from "./budget-lines.repository.js";
 import { toTeamLine } from "./budget-lines.view.js";
 import type { LineOnWedding } from "./budget-reads.service.js";
@@ -37,6 +38,22 @@ function amountToAsk({ status, title, estimateAmount, approvedAmount }: BudgetLi
   return estimateAmount;
 }
 
+/** What the family approved for a line, where this person may put it right; refuses them when it is not to be. */
+function correctable(caller: PolicyPrincipal, row: BudgetLineRow): Prisma.Decimal {
+  if (!canCorrectApprovedAmount(caller)) {
+    throw errors.conflict(
+      "What the family approved is locked. Ask them about a new amount, or ask Finance to correct this one.",
+    );
+  }
+  if (row.approvedAmount === null) {
+    throw errors.conflict("The family has not approved an amount for this line yet");
+  }
+  if (row.status === "proposed") {
+    throw errors.conflict("The family is deciding on a new amount for this line");
+  }
+  return row.approvedAmount;
+}
+
 /**
  * The family's yes to a line of the budget, which is what locks its amount (AC-36.2, D-322). AMPM asks about
  * the planned amount as it then stands, and keeps those words and that figure as a version of the line, so
@@ -51,6 +68,7 @@ export class BudgetApprovals {
     private readonly versions: BudgetVersionsRepository,
     private readonly requests: ApprovalRequests,
     private readonly notices: ApprovalNotices,
+    private readonly changes: BudgetChanges,
   ) {}
 
   /** Asks about all of these lines or, when one cannot be asked about, about none. */
@@ -64,6 +82,8 @@ export class BudgetApprovals {
     const versionIds = await this.writes.on(principal, access, projectId, async (held) => {
       const rows = await this.writes.these(held, lineIds, EVERY_LINE);
       const priced = rows.map((row) => ({ row, amount: amountToAsk(row) }));
+      const budget = await this.lines.list(projectId, EVERY_LINE, held.tx);
+      await this.changes.assertMayAsk(principal, budget, new Set(lineIds));
       const terms = await this.requests.terms(projectId, RECORD, { answerBy, lastDay: null });
       const ids: string[] = [];
       for (const { row, amount } of priced) {
@@ -109,35 +129,30 @@ export class BudgetApprovals {
     { approved, reason }: BudgetCorrectionRequest,
   ): Promise<BudgetLineInternalView> {
     const caller = toPolicyPrincipal(principal);
-    return this.writes.on(principal, access, projectId, async (held) => {
+    const corrected = await this.writes.on(principal, access, projectId, async (held) => {
       const row = await this.writes.line(held, lineId, budgetReach(caller, "update", projectId));
-      if (!canCorrectApprovedAmount(caller)) {
-        throw errors.conflict(
-          "What the family approved is locked. Ask them about a new amount, or ask Finance to correct this one.",
-        );
-      }
-      if (row.approvedAmount === null) {
-        throw errors.conflict("The family has not approved an amount for this line yet");
-      }
-      if (row.status === "proposed") {
-        throw errors.conflict("The family is deciding on a new amount for this line");
-      }
+      const stood = correctable(caller, row);
       const approvedAmount = moneyToDecimalString(approved);
-      if (row.approvedAmount.equals(approvedAmount)) return toTeamLine(row);
+      if (stood.equals(approvedAmount)) return toTeamLine(row);
       // The plan was what they agreed to, so it is put right with it; one the team has moved since stays theirs.
-      const planned = row.estimateAmount?.equals(row.approvedAmount)
-        ? { estimateAmount: approvedAmount }
-        : {};
+      const planned = row.estimateAmount?.equals(stood) ? { estimateAmount: approvedAmount } : {};
       const settled = { approvedAmount, ...planned };
-      const changed = await this.lines.update(lineId, settled, staffId(principal), held.tx);
+      const actorId = staffId(principal);
+      const changed = await this.changes.write(
+        { projectId, lineId, approved, changedByUserId: actorId },
+        () => this.lines.update(lineId, settled, actorId, held.tx),
+        held.tx,
+      );
       await this.writes.record(held, {
         action: "update",
         entityId: lineId,
-        before: { approvedAmount: row.approvedAmount.toFixed(2) },
+        before: { approvedAmount: stood.toFixed(2) },
         after: { ...settled, override: true, reason },
       });
       return toTeamLine(changed);
     });
+    await this.changes.announce(projectId);
+    return corrected;
   }
 
   /** Keeps the line as it stands as a version, asks about that, and marks the line as waiting. */

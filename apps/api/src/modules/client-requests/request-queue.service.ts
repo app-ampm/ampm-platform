@@ -17,6 +17,7 @@ import { staffId, toPolicyPrincipal, type Principal } from "../../policy/princip
 import { WeddingRecords } from "../projects/wedding-records.service.js";
 import { toStaffRequest } from "./client-requests.view.js";
 import { RequestAccess } from "./request-access.service.js";
+import { RequestCosts } from "./request-costs.service.js";
 import { RequestMaker } from "./request-maker.service.js";
 import { RequestNotices } from "./request-notices.js";
 import { RequestQueueRepository } from "./request-queue.repository.js";
@@ -48,6 +49,7 @@ export class RequestQueue {
     private readonly records: WeddingRecords,
     private readonly maker: RequestMaker,
     private readonly access: RequestAccess,
+    private readonly costs: RequestCosts,
     private readonly notices: RequestNotices,
   ) {}
 
@@ -103,7 +105,7 @@ export class RequestQueue {
       this.prisma.$transaction((tx) => this.maker.make(theirs, tx)),
     );
     await Promise.all([this.notices.sent(row, actorId), this.notices.writtenDown(row)]);
-    return this.access.detail(principal, row);
+    return this.costs.detail(principal, row);
   }
 
   /** The 404 of a wedding that is not there for one they don't reach, and a refusal for one they only read. */

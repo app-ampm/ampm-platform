@@ -1,6 +1,6 @@
 import { isFeatureOn, staffPolicyPrincipal, useMe } from "@ampm/api-client";
 import { WEDDINGS_FEATURE, type MeResponse, type TaskSummary } from "@ampm/core";
-import { can, canTask, taskReach, type PolicyPrincipal } from "@ampm/policy";
+import { budgetReach, can, canTask, taskReach, type PolicyPrincipal } from "@ampm/policy";
 
 import { openTaskMoves, peopleOf, type TaskVerb } from "./task-moves";
 
@@ -14,6 +14,8 @@ export interface TaskRights {
   /** Keep a file with it, one that is closed too: the receipt often comes after. */
   readonly canAddFile: boolean;
   readonly canOpenWedding: boolean;
+  /** Read the whole of its wedding's budget, and so what a change of it came to (D-327). */
+  readonly readsBudget: boolean;
   readonly canAddLink: boolean;
   readonly canRemoveLink: boolean;
   /** Take off a file somebody else added. */
@@ -47,6 +49,7 @@ const NO_RIGHTS: TaskRights = {
   canEdit: false,
   canAddFile: false,
   canOpenWedding: false,
+  readsBudget: false,
   canAddLink: false,
   canRemoveLink: false,
   canRemoveAnyFile: false,
@@ -81,6 +84,7 @@ export function useTaskPermissions(): TaskPermissions {
       canEdit,
       canAddFile: mayChange,
       canOpenWedding: task.wedding !== null && can(principal, READ_WEDDING, target),
+      readsBudget: task.wedding !== null && budgetReach(principal, "read", task.wedding.id).all,
       canAddLink: mayLink("create"),
       canRemoveLink: mayLink("delete"),
       canRemoveAnyFile: canTask(principal, "delete", people),

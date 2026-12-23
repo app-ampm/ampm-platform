@@ -76,6 +76,13 @@ describe("ruleGroups", () => {
     expect(valueOf("budget.family_view", { showsPlanned: false }, "showsPlanned")).toBe("No");
   });
 
+  it("says how far a change goes before others look again (D-327)", () => {
+    const value = CONFIG_REGISTRY["weddings.large_changes"].default;
+    const said = (path: string) => valueOf("weddings.large_changes", value, path);
+    const paths = ["linePercent", "totalPercent", "seniorPercent", "reviewDays"];
+    expect(paths.map(said)).toEqual(["10%", "5%", "15%", "3 days"]);
+  });
+
   it("names a field as the page does", () => {
     expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
     expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");

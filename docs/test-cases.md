@@ -1355,7 +1355,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Job test, P1, Phase 2, automated.
 - **Steps.** Set the material-change threshold to 5 percent; change an approved line by 6 percent; then set 10 percent and change another by 6 percent.
 - **Expected.** First change flagged material with impact tasks; second not flagged.
-- **References.** A-25 (Q25); TW-95.
+- **References.** A-25 (Q25); TW-95; D-327. Automated in `apps/api/test/budget-large-changes.e2e-spec.ts`.
 
 #### AC-25.3 Checklist templates
 - **Type and priority.** API integration, P2, Phase 4, automated.
@@ -1461,9 +1461,9 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 
 #### AC-29.2 Material change creates review tasks
 - **Type and priority.** Job test, P1, Phase 2, automated.
-- **Steps.** Accept a material change request affecting a budget line, a contract and a cue.
-- **Expected.** `impact_flags_json` set; one review task per affected record to its owner.
-- **References.** Flow 6; A-25; AC-25.2.
+- **Steps.** Say what a change request costs on a line of the budget that is under contract; accept it.
+- **Expected.** The change is noted and open; one task for each person it touches, with a step for each affected record of theirs; what belongs to nobody goes to whoever runs the wedding. Cues join with the run of show (Phase 4).
+- **References.** Flow 6; A-25; AC-25.2; D-327. Automated in `apps/api/test/request-costs.e2e-spec.ts`.
 
 #### AC-29.3 Room and transfer changes notify logistics
 - **Type and priority.** Covered by AC-11.2 and AC-11.3.

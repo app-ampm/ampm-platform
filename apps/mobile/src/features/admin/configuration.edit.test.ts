@@ -202,6 +202,15 @@ describe("configuration.edit", () => {
     });
   });
 
+  it("keeps the limits of a large change between one and a hundred percent (D-327)", () => {
+    const key = "weddings.large_changes";
+    const value = CONFIG_REGISTRY[key].default;
+    const draft = configDraftFromValue(key, value);
+    expect(validateConfigDraft(key, draft).value).toEqual(value);
+    const never = validateConfigDraft(key, { ...draft, linePercent: "0", seniorPercent: "101" });
+    expect(Object.keys(never.fieldErrors ?? {})).toEqual(["linePercent", "seniorPercent"]);
+  });
+
   describe("the legal versions (D-231)", () => {
     it("edits both versions as text, refusing a blank one", () => {
       expect(isEditableConfigKey("legal.versions")).toBe(true);

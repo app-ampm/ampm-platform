@@ -59,6 +59,8 @@ describe("what a wedding reads as", () => {
     expect(weddingRowSummary(weddingSummaryFixture({ datesTentative: true }), NOON)).toContain(
       "dates not fixed",
     );
+    const changed = weddingRowSummary(weddingSummaryFixture({ changesToLookAt: 2 }), NOON);
+    expect(changed).toContain("Planning, 2 changes to look at, run by");
   });
 
   it("names where it stands in plain words", () => {

@@ -36,6 +36,9 @@ export const REQUEST_SELECT = {
   outcome: true,
   respondedBy: PERSON,
   respondedAt: true,
+  budgetLineId: true,
+  costAmount: true,
+  budgetLine: { select: { id: true, title: true, deletedAt: true } },
   createdAt: true,
   project: { select: { id: true, name: true, code: true } },
   weddingFunction: NAMED_FUNCTION,
@@ -56,7 +59,7 @@ export type NewRequest = Pick<
   | "writtenByUserId"
 >;
 
-/** A change of where a request stands, of who has it, or of what it is called and about. */
+/** A change of where a request stands, of who has it, of what it is called and about, or of what it would cost. */
 export type RequestPatch = Pick<
   Prisma.ClientRequestUncheckedUpdateInput,
   | "status"
@@ -69,6 +72,8 @@ export type RequestPatch = Pick<
   | "requestType"
   | "topic"
   | "functionId"
+  | "budgetLineId"
+  | "costAmount"
 >;
 
 /** What decides who reaches a stored request, and who moves it. */

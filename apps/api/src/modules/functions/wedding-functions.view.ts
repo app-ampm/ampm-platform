@@ -23,6 +23,16 @@ function toVenue({ hotelVenue, externalVenue }: WeddingFunctionRow): FunctionVen
   return { id, name, hotelName: null, capacity };
 }
 
+/** Where a function is held, in one name; null while it has no place. */
+export function venueNamed(
+  row: WeddingFunctionRow,
+): { readonly id: string; readonly name: string } | null {
+  const venue = toVenue(row);
+  if (!venue) return null;
+  const { id, name, hotelName } = venue;
+  return { id, name: hotelName === null ? name : `${name}, ${hotelName}` };
+}
+
 /** What the team and the family both read of a function: CLIENT fields, and none other. */
 const shared = (row: WeddingFunctionRow) => ({
   id: row.id,

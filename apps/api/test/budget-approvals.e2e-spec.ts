@@ -109,9 +109,9 @@ describe("What a family approves of its budget (e2e)", () => {
   it("leaves a plan the team has moved since as it is when Finance corrects the approved amount", async () => {
     const { id, kiara, line } = await start("Replanned");
     await budget.settle(id, line, kiara);
-    await change(id, line.id, { estimate: inr(120_000) });
+    await change(id, line.id, { estimate: inr(101_000) });
     const corrected = await correct(FA, id, line.id);
-    expect(corrected.body.data).toMatchObject({ approved: inr(90_000), estimate: inr(120_000) });
+    expect(corrected.body.data).toMatchObject({ approved: inr(90_000), estimate: inr(101_000) });
     expect((await budget.ask(id, [line.id])).status).toBe(200);
   });
 
@@ -152,7 +152,7 @@ describe("What a family approves of its budget (e2e)", () => {
     const { id, kiara, line } = await start("Stands");
     await budget.settle(id, line, kiara);
     expect((await budget.ask(id, [line.id])).status).toBe(409);
-    await change(id, line.id, { estimate: inr(130_000) });
+    await change(id, line.id, { estimate: inr(110_000) });
     await budget.settle(id, line, kiara, "revision_requested");
     const still = await budget.line(id, line.id);
     expect(still).toMatchObject({ status: "approved", approved: inr(100_000) });
@@ -163,7 +163,7 @@ describe("What a family approves of its budget (e2e)", () => {
     expect((await budget.suite.staffReads(first?.approvalId ?? "")).status).toBe("approved");
     await budget.settle(id, line, kiara);
     const now = await budget.line(id, line.id);
-    expect(now).toMatchObject({ approved: inr(130_000), asked: { versionNumber: 3 } });
+    expect(now).toMatchObject({ approved: inr(110_000), asked: { versionNumber: 3 } });
     expect((await budget.suite.staffReads(first?.approvalId ?? "")).replacedBy).toBe(
       now.asked?.approvalId,
     );

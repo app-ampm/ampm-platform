@@ -3,6 +3,7 @@ import {
   clockTime,
   countWord,
   formatDay,
+  MONEY_CHANGES,
   relativeDay,
   shortDayOfWeek,
   type LinkedTask,
@@ -11,13 +12,17 @@ import {
   type TaskFile,
 } from "@ampm/core";
 import type { IconName } from "@ampm/ui";
+import type { Href } from "expo-router";
 
 import {
   documentKindLabel,
   documentSizeText,
 } from "@/features/hotels-admin/hotel-documents.format";
 
+import { weddingBudgetHref, weddingHref } from "@/features/weddings/weddings.format";
+
 import { lateWords, taskStatusLook } from "./tasks.format";
+import type { TaskRights } from "./use-task-permissions";
 
 /* The words of one task's page (TW-71). No fetching. */
 
@@ -103,4 +108,17 @@ export function waitsWords({ links, waitingFor }: Pick<TaskDetail, "links" | "wa
   const [first, ...rest] = (links?.waitsFor ?? []).filter(isUnfinished);
   if (first && rest.length === 0) return `It waits for “${first.title}”`;
   return `It waits for ${countWord(waitingFor)} other ${waitingFor === 1 ? "task" : "tasks"}`;
+}
+
+/**
+ * Where the change a task has someone look at again can be read (D-327): the budget for one of money, the
+ * wedding's page for the rest. Null for a task somebody gave out, and for a reader who may not read the change.
+ */
+export function changeHref(
+  { wedding, looksAgainAt }: Pick<TaskDetail, "wedding" | "looksAgainAt">,
+  { canOpenWedding, readsBudget }: Pick<TaskRights, "canOpenWedding" | "readsBudget">,
+): Href | null {
+  if (!wedding || looksAgainAt === null) return null;
+  if (MONEY_CHANGES.has(looksAgainAt)) return readsBudget ? weddingBudgetHref(wedding.id) : null;
+  return canOpenWedding ? weddingHref(wedding.id) : null;
 }
