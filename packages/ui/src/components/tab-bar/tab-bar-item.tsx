@@ -89,7 +89,9 @@ export function TabBarTab({ item, active, spoken, onSelect, testID }: TabBarTabP
       className={cn("group", tabBarItemStyles)}
       testID={testID}
     >
-      <View className={tabBarPillStyles({ state })}>
+      {/* Never collapsed: Android makes a view of a round shape only once it has a colour, and then
+          forgets the round, so a tab opened on a bar that stays would stand on a square. */}
+      <View className={tabBarPillStyles({ state })} collapsable={false}>
         <TabIcon item={item} state={state} />
         {count > 0 ? <TabCount count={count} /> : null}
       </View>

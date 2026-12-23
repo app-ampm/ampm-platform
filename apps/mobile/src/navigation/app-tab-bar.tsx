@@ -10,6 +10,7 @@ import { activeClientArea, clientAreasFor } from "./client-areas";
 import { useClientChatUnread } from "./client-chat";
 import { audienceOf, isOnRoute } from "./routes";
 import { activeStaffArea, phoneAreasFor } from "./staff-areas";
+import { DockedTabBar, useTabBarDock } from "./tab-bar-dock";
 import { useAreaNavigation } from "./use-area-navigation";
 import { useClientWaiting } from "./use-client-waiting";
 import { useStaffWaiting } from "./use-staff-waiting";
@@ -106,16 +107,13 @@ function FallbackTabBar({ pathname }: { readonly pathname: string }) {
 }
 
 /**
- * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
- * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
- * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More; a staff member their first
- * four areas and More. The tab showing is read from the path. Nothing while /me loads; only More
- * when it fails or there is no session (at any width); nothing on 768 and wider otherwise, where the
- * layout draws the rail or the top navigation instead. Without a session /me is never asked: it could
- * only be refused, and refused again on every window focus. Signing in or out renders the bar again
- * (`useIsSignedIn`), so a bar left mounted under the next screen follows the session.
+ * The bar itself: the tab showing is read from the path. Nothing while /me loads; only More when it fails
+ * or there is no session (at any width); nothing on 768 and wider otherwise, where the layout draws the
+ * rail or the top navigation instead. Without a session /me is never asked: it could only be refused, and
+ * refused again on every window focus. Signing in or out renders the bar again (`useIsSignedIn`), so a
+ * bar left mounted under the next screen follows the session.
  */
-export function AppTabBar() {
+function PersonTabBar() {
   const hasSession = useIsSignedIn();
   const me = useMe({ enabled: hasSession });
   const pathname = usePathname();
@@ -129,4 +127,17 @@ export function AppTabBar() {
   ) : (
     <ClientTabBar me={me.data} pathname={pathname} />
   );
+}
+
+/**
+ * The phone's tab bar for whoever is signed in. Route files hand it to their top-level screen
+ * (`<HotelsScreen tabBar={<AppTabBar />} />`, which passes it to `Screen`): a client gets Home,
+ * Hotels, Enquiries, Wedding (locked until AMPM is appointed) and More; a staff member their first
+ * four areas and More. In the phone app the page only asks for the one bar that lies over all of them
+ * (`TabBarDock`), so it stays still from page to page; in a browser, whose pages do not move, the page
+ * draws it.
+ */
+export function AppTabBar() {
+  const askForBar = useTabBarDock();
+  return askForBar ? <DockedTabBar askForBar={askForBar} /> : <PersonTabBar />;
 }
