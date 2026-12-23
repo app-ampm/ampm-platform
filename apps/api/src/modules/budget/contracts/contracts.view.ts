@@ -53,7 +53,7 @@ export const toSupplierContract = (row: ContractRow): SupplierContract => ({
   supplier: { hotelId: row.hotelId, name: supplierName(row) },
   cost: toInternalMoney(row.amount),
   enquiryId: row.hotelEnquiryId,
-  lines: row.lines,
+  lines: row.lines.map(({ id, title, status }) => ({ id, title, status })),
 });
 
 /** Who it is with, in the one column that kind has. */

@@ -28,7 +28,17 @@ const CONTRACT_SELECT = {
   lines: {
     where: { deletedAt: null },
     orderBy: [{ category: { sortOrder: "asc" } }, { createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, title: true, status: true },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      // A vendor's price the family is deciding on for it.
+      vendorProposals: {
+        where: { status: "shared", deletedAt: null },
+        take: 1,
+        select: { id: true },
+      },
+    },
   },
 } as const satisfies Prisma.ContractSelect;
 

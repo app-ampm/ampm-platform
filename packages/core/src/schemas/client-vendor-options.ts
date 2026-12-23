@@ -41,6 +41,8 @@ export const clientVendorOption = z
     scopeText: z.string(),
     presentedAt: isoDateTime,
     standing: clientVendorStanding,
+    /** The one AMPM would choose, of those offered for the same work. */
+    isPick: z.boolean(),
     /** What the family last said; null while they have said nothing. */
     answer: z
       .object({

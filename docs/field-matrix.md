@@ -26,8 +26,8 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | D — Hotel consultancy | 6 | 76 | 28 | 68 | 3 |
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
-| G — Budget and finance | 7 | 82 | 30 | 54 | 18 |
-| H — Vendors, artists and production | 10 | 115 | 41 | 49 | 21 |
+| G — Budget and finance | 7 | 82 | 30 | 53 | 18 |
+| H — Vendors, artists and production | 10 | 116 | 40 | 49 | 19 |
 | I — Creative, approvals and client requests | 6 | 63 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1420** | **562** | **666** | **156** |
+| **Total** | **132** | **1421** | **561** | **665** | **154** |
 
-Fields by visibility class: CLIENT 633, INTERNAL 534, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 632, INTERNAL 538, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 52, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1353,7 +1353,7 @@ Created at stage: **Planning** · Default editor: PM (a); FA; SA; VC (a) for ven
 | `reviewed_amount` | numeric(14,2), 0 or more; INTERNAL; the agreed amount the team last planned around (D-327) |  | SYS | INTERNAL | Optional | The agreed amount the team last planned around; a new one beyond the limits of it is a large change (D-327) |
 | `internal_cost_estimate` | 0 or more |  | PM (a); VC (a) for vendor lines; HT for hotel lines; FA; SA | RESTRICTED-FINANCE | Optional | Internal variance and margin |
 | `status` | one of the listed options | draft, proposed, approved, committed, invoiced, paid, closed | SYS | CLIENT when client_visible | At creation | proposed when the family is asked; approved needs an approval row, or the hotel proposal the family accepted; committed when a contract is signed; invoiced and paid follow invoices and payments |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | CLIENT when client_visible | Optional | — |
+| `vendor_assignment_id` (FK) | references vendor_assignments; nullable; the vendor whose price the family agreed to for it (D-332) |  | SYS | INTERNAL | Optional | The vendor whose price the family agreed to for the line (D-332) |
 | `hotel_proposal_id` (FK) | an accepted proposal on the same wedding; one line for each |  | SYS | INTERNAL | Optional | Makes the line, shared and approved at the proposal's price; opens its enquiry |
 | `contract_id` (FK) | a contract of the same wedding, with the line's own side; one at a time |  | Whoever may change the contract | RESTRICTED-FINANCE | Optional | Signing the contract commits the line; ending it frees it (D-324) |
 | `side` | hotel or vendor | hotel, vendor | PM (a); FA; SA; VC (a) for vendor lines; HT for hotel lines | INTERNAL | Optional | Decides whether HT or VC works on the line; neither can move it out of their own reach |
@@ -1542,6 +1542,7 @@ Created at stage: **Planning (presenting options)** · Default editor: VC; PM (a
 | `presented_at` | timestamp (UTC); sees the option from here |  | SYS when the option is shared | CLIENT | System | Makes the option client-visible |
 | `presented_by` (FK) | references users |  | SYS | INTERNAL | System | — |
 | `cancel_reason` | Up to 1,000 characters |  | VC; PM (a); SA | INTERNAL | When cancelled | — |
+| `is_pick` | One at most for the same work |  | VC; PM (a); SA | INTERNAL | Optional | Marking one takes the mark off the other |
 | `contract_id` (FK) | references contracts; nullable |  | SYS | INTERNAL | Optional | — |
 | `completion_confirmed_at` | timestamp (UTC); vendor completion for closure |  | SYS | INTERNAL | System | Closure checklist vendor completion item |
 | `completion_confirmed_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
@@ -1550,45 +1551,45 @@ Created at stage: **Planning (presenting options)** · Default editor: VC; PM (a
 
 ### `vendor_quotes`
 
-Created at stage: **Planning** · Default editor: VC; SA · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4), P-3 (Q4)
+Created at stage: **Planning** · Default editor: VC; SA · Default visibility: INTERNAL · Whole table: **RESTRICTED-FINANCE** · Assumptions: A-4 (Q4), P-3 (Q4) · The latest of an option counts; one behind a price the family was shown never changes
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | RESTRICTED-FINANCE | System | — |
-| `vendor_id` (FK) | references vendors |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
 | `project_id` (FK) | references wedding_projects |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
-| `vendor_assignment_id` (FK) | references vendor_assignments; nullable |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
-| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | VC; SA | RESTRICTED-FINANCE | At creation | A new version supersedes earlier approvals (SPEC §12) |
-| `amount` | numeric(14,2), 0 or more; whole table, raw quote to AMPM |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
-| `currency` | ISO 4217 code, default INR (A-16) |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
-| `received_at` | timestamp (UTC) |  | VC | RESTRICTED-FINANCE | At creation | — |
-| `valid_until` | date |  | VC; SA | RESTRICTED-FINANCE | Optional | Expired quotes flagged |
-| `document_id` (FK) | references see data model |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
-| `status` | one of the listed options | received, shortlisted, selected, rejected, expired | VC; SA | RESTRICTED-FINANCE | At creation | Transitions per permission-matrix §7; each transition audited; notifications per §8 |
+| `vendor_assignment_id` (FK) | references vendor_assignments; of the same wedding; the vendor is that option's |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
+| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared; from 1 for each option |  | VC; SA | RESTRICTED-FINANCE | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `amount` | 0 or more |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
+| `received_on` | Not a day to come |  | VC; SA | RESTRICTED-FINANCE | At creation | — |
+| `valid_until` | On or after received_on |  | VC; SA | RESTRICTED-FINANCE | Optional | Past it, the quote says it is no longer good |
+| `document_id` (FK) | references see data model; what the vendor sent |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
 | `internal_notes` | text, up to 10,000 characters |  | VC; SA | RESTRICTED-FINANCE | Optional | Never serialised to client, guest or demo principals |
 
 ### `vendor_proposals`
 
-Created at stage: **Planning** · Default editor: VC; PM (a); SA · Default visibility: CLIENT when shared · Assumptions: A-4 (Q4), P-3 (Q4)
+Created at stage: **Planning** · Default editor: VC; PM (a); SA · Default visibility: CLIENT when shared · Assumptions: A-4 (Q4), P-3 (Q4) · Changed only while a draft
 
 | Field | Type and validation | Options | Edited by | Visibility | Required | Automation and report impact |
 |---|---|---|---|---|---|---|
 | `id` (PK) | UUID v7, generated |  | SYS | CLIENT when shared | System | — |
+| `project_id` (FK) | references wedding_projects |  | VC; PM (a); SA | CLIENT when shared | At creation | — |
 | `vendor_assignment_id` (FK) | references vendor_assignments |  | VC; PM (a); SA | CLIENT when shared | At creation | — |
-| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared |  | VC; PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
+| `version_number` | integer, 1 or more; increments by 1 within its parent; immutable once shared; from 1 for each option |  | VC; PM (a); SA | CLIENT when shared | At creation | A new version supersedes earlier approvals (SPEC §12) |
 | `title` | string, up to 255 characters |  | VC; PM (a); SA | CLIENT | At creation | — |
-| `description_client` | text, up to 10,000 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
-| `inclusions_text` | text, up to 10,000 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
-| `client_visible_amount` | numeric(14,2), 0 or more; (A-4) |  | VC; PM (a); SA | CLIENT | Before status shared | Client budget and approval |
-| `internal_cost` | numeric(14,2), 0 or more; (A-4) |  | VC; PM (a); SA | RESTRICTED-FINANCE | Before status shared (margin check) | Margin report |
-| `currency` | ISO 4217 code, default INR (A-16) |  | VC; PM (a); SA | CLIENT when shared | At creation | — |
-| `status` | one of the listed options | draft, shared, revision_requested, accepted, declined, superseded | VC; PM (a); SA | CLIENT when shared | At creation | shared notifies approvers; accepted locks the version and creates or updates the budget line; superseded on a new version |
-| `shared_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `decided_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT when shared | System | — |
-| `decided_by_user_id` (FK) | references users |  | SYS (acting user) | CLIENT when shared | System | — |
-| `approval_id` (FK) | references approvals |  | SYS | CLIENT when shared | Optional | — |
-| `document_id` (FK) | references see data model |  | VC; PM (a); SA | CLIENT when shared | Before status shared | — |
-| `supersedes_proposal_id` (FK) | references vendor_proposals |  | SYS | CLIENT when shared | Optional | — |
+| `description` | text, up to 10,000 characters |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `inclusions` | At most 30, up to 300 characters each |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `client_amount` | 0 or more |  | VC; PM (a); SA | CLIENT | At creation | The budget line's approved amount with the family's yes |
+| `internal_cost` | 0 or more |  | VC; SA | RESTRICTED-FINANCE | Optional | The budget line's cost with the family's yes; the margin |
+| `quote_id` (FK) | A quote of the same option |  | VC; SA | RESTRICTED-FINANCE | Optional | — |
+| `valid_until` | Not over when it is shared; no answer is asked for after it |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `status` | one of the listed options | draft, shared, revision_requested, accepted, declined, superseded, withdrawn | SYS | CLIENT when shared | At creation | shared asks the family; accepted locks the version, chooses the vendor and approves the budget line; superseded by a newer version, or by another vendor's price for the same line |
+| `document_id` (FK) | references see data model; optional |  | VC; PM (a); SA | CLIENT | Optional | — |
+| `budget_line_id` (FK) | A line of the same wedding that no other vendor was agreed for; a new one is planned for it |  | VC; PM (a); SA | INTERNAL | When shared | — |
+| `shared_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | — |
+| `shared_by` (FK) | references users |  | SYS | INTERNAL | System | — |
+| `approval_id` (FK) | references approvals; unique; the question it is to the family |  | SYS | CLIENT when shared | Optional | — |
+| `decided_at` | timestamp (UTC) |  | SYS | CLIENT when shared | System | — |
+| `decided_by` (FK) | references users; whose answer it was |  | SYS | CLIENT when shared | System | — |
 
 ### `vendor_deliverables`
 

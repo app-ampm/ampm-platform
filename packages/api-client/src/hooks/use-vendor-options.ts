@@ -19,6 +19,8 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
+import { APPROVALS_QUERY_KEY } from "./approval-keys";
+import { budgetKey } from "./use-budget";
 import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { WEDDINGS_PATH, WEDDINGS_QUERY_KEY } from "./use-weddings";
 import { VENDORS_PATH, VENDORS_QUERY_KEY } from "./vendor-keys";
@@ -39,6 +41,21 @@ export function useReadWeddingVendorsAgain(projectId: string): () => void {
   const queryClient = useQueryClient();
   return () => {
     for (const queryKey of [weddingVendorsKey(projectId), VENDORS_QUERY_KEY]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+}
+
+/**
+ * After a write that can begin or end the question of a vendor's price (D-332): the vendors, and with them the budget,
+ * whose lines say what waits, and the family's approvals.
+ */
+export function useReadVendorPricesAgain(projectId: string): () => void {
+  const queryClient = useQueryClient();
+  const readVendorsAgain = useReadWeddingVendorsAgain(projectId);
+  return () => {
+    readVendorsAgain();
+    for (const queryKey of [budgetKey(projectId), APPROVALS_QUERY_KEY]) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };
@@ -108,10 +125,10 @@ export function useUpdateVendorOption(projectId: string, optionId: string) {
   });
 }
 
-/** Take a vendor off the wedding, with a reason only the team reads. */
+/** Take a vendor off the wedding, with a reason only the team reads. A price the family was deciding on ends with it. */
 export function useCancelVendorOption(projectId: string, optionId: string) {
   const api = useApiClient();
-  const readAgain = useReadWeddingVendorsAgain(projectId);
+  const readAgain = useReadVendorPricesAgain(projectId);
   return useMutation<VendorOptionItem, Error, VendorOptionCancelRequest>({
     mutationFn: (body) =>
       api.request(`${weddingVendorsPath(projectId)}/${optionId}/cancel`, {

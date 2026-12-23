@@ -1,4 +1,5 @@
 import type { PricedLine } from "./budget-sums";
+import type { BudgetLineInternalView } from "./schemas/budget";
 import type { Money } from "./schemas/common";
 import type { ChangeLimits } from "./schemas/large-changes";
 
@@ -45,6 +46,22 @@ export interface AskedLine extends PricedLine {
   readonly isAsked: boolean;
   /** What AMPM said yes to adding, or taking off, at the family's own request: decided already. */
   readonly promised: readonly { readonly amount: Money }[];
+}
+
+const dearer = (a: Money | null, b: Money): Money => (a !== null && a.minor >= b.minor ? a : b);
+
+/**
+ * A line of the budget with what its family is being asked to pay for it: the amount about to be put to them (`now`),
+ * the dearest of the vendors they are choosing between, or the plan while they decide on that.
+ *
+ * @example
+ * askedShift(budget.lines.map((line) => askedLine(line)));
+ */
+export function askedLine(line: BudgetLineInternalView, now: Money | null = null): AskedLine {
+  const vendors = line.vendorsAsked.map(({ amount }) => amount);
+  const asked = now ?? vendors.reduce<Money | null>(dearer, null);
+  if (asked === null) return { ...line, isAsked: line.status === "proposed" };
+  return { ...line, estimate: asked, isAsked: true };
 }
 
 /**

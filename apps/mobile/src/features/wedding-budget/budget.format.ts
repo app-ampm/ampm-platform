@@ -62,7 +62,8 @@ export const lineStatusChip = (status: BudgetLineInternalView["status"]): LineCh
  * @example
  * lineChip(line); // { label: "With the family", tone: "warning" }
  */
-export function lineChip({ status, asked }: BudgetLineInternalView): LineChip {
+export function lineChip({ status, asked, vendorsAsked }: BudgetLineInternalView): LineChip {
+  if (vendorsAsked.length > 0) return CHIP.proposed;
   if (status === "draft" && asked) return { label: "Not agreed yet", tone: "warning" };
   return CHIP[status];
 }

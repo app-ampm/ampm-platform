@@ -1,8 +1,10 @@
 import {
   formatShortDay,
+  listInWords,
   type BudgetCorrection,
   type BudgetLineHistory,
   type BudgetLineInternalView,
+  type Money,
   type StaffApproval,
 } from "@ampm/core";
 
@@ -15,20 +17,42 @@ import { priceText } from "./budget.format";
 
 type Line = BudgetLineInternalView;
 
+/** What they said yes to: a vendor's price, the hotel's proposal, or the line itself. */
+function agreedWords({ proposal, vendorProposal, asked }: Line, amount: Money): string {
+  if (vendorProposal) {
+    const { vendorName, versionNumber } = vendorProposal;
+    return `The family said yes to ${vendorName} at ${priceText(amount)}, version ${versionNumber}.`;
+  }
+  return proposal !== null && asked === null
+    ? `The family accepted ${priceText(amount)} with the hotel’s proposal, version ${proposal.versionNumber}.`
+    : `The family said yes to ${priceText(amount)}.`;
+}
+
 /** What stands behind an approved amount: the proposal they accepted, their yes to the line, or a correction. */
-function approvedWords({ approved, agreed, proposal, asked, estimate }: Line): string {
+function approvedWords(line: Line): string {
+  const { approved, agreed, estimate } = line;
   if (!approved) return "";
-  const isFromProposal = proposal !== null && asked === null;
-  const said = isFromProposal
-    ? `The family accepted ${priceText(agreed ?? approved)} with the hotel’s proposal, version ${proposal.versionNumber}.`
-    : `The family said yes to ${priceText(agreed ?? approved)}.`;
+  const said = agreedWords(line, agreed ?? approved);
   const isCorrected = agreed !== null && agreed.minor !== approved.minor;
   const corrected = isCorrected ? ` Finance corrected it to ${priceText(approved)}.` : "";
   const isReplanned = estimate !== null && estimate.minor !== approved.minor;
+  const how = line.vendorProposal?.isStanding
+    ? "share a new price of theirs"
+    : "ask them about that";
   const next = isReplanned
-    ? `It’s planned at ${priceText(estimate)} now, so ask them about that before it counts.`
+    ? `It’s planned at ${priceText(estimate)} now, so ${how} before it counts.`
     : "That amount is locked.";
   return `${said}${corrected} ${next}`;
+}
+
+/** The vendors they are choosing between for it, each at its price; what they agreed to stands until then (D-332). */
+function choosingWords({ vendorsAsked, approved }: Line): string {
+  const [first, ...others] = vendorsAsked.map(
+    ({ vendorName, amount }) => `${vendorName} at ${priceText(amount)}`,
+  );
+  const before = approved ? ` ${priceText(approved)} stands until they say yes.` : "";
+  if (others.length === 0) return `They’re deciding on ${first}.${before}`;
+  return `They’re choosing between ${listInWords([first ?? "", ...others])}.${before}`;
 }
 
 /**
@@ -43,6 +67,7 @@ export function standingWords(line: Line, now: Date): string {
     const before = approved ? ` ${priceText(approved)} stands until they say yes.` : "";
     return `They were asked about ${priceText(asked.amount)} on ${formatShortDay(asked.askedAt, now)}, and are deciding.${before}`;
   }
+  if (line.vendorsAsked.length > 0) return choosingWords(line);
   if (approved) return approvedWords(line);
   if (!estimate) return "Give it an amount, and the family can be asked about it.";
   // They said no, asked for changes, or were never held to answer: the history says which.
@@ -88,10 +113,13 @@ export function askChip(approval: StaffApproval, now: Date): AnswerChip {
     : answerChip(approval, now);
 }
 
-/** "Version 2, asked 3 Nov by Ishaan Verma". */
+/** "Version 2, asked 3 Nov by Ishaan Verma"; a vendor's price begins with whose it was. */
 export function askWords(approval: StaffApproval, now: Date): string {
-  const { versionNumber, requestedAt, requestedBy } = approval;
-  return `Version ${versionNumber}, asked ${formatShortDay(requestedAt, now)} by ${requestedBy.name}`;
+  const { recordType, title, versionNumber, requestedAt, requestedBy } = approval;
+  const asked = `asked ${formatShortDay(requestedAt, now)} by ${requestedBy.name}`;
+  return recordType === "vendor_proposal"
+    ? `${title}, version ${versionNumber}, ${asked}`
+    : `Version ${versionNumber}, ${asked}`;
 }
 
 /** "By Farah Ali, 9 Nov". */

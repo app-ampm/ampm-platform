@@ -4,6 +4,8 @@ import { useMe, useWeddingVendors } from "@ampm/api-client";
 import type { VendorOptionItem, WeddingProjectStaffView, WeddingVendors } from "@ampm/core";
 import { Callout, EmptyState, SectionError, Skeleton, Stack } from "@ampm/ui";
 
+import { useWeddingPrices } from "@/features/vendor-prices/use-wedding-prices";
+
 import { AddVendorsSheet, type AddVendorsTarget } from "./add-vendors-sheet";
 import { GoneOptions } from "./gone-options";
 import { OptionChips } from "./option-chips";
@@ -26,6 +28,8 @@ interface VendorsBodyProps extends WeddingOf {
 function VendorsBody({ wedding, options, onAdd }: VendorsBodyProps) {
   const [chosen, setChosen] = useState<string | null>(null);
   const { canOffer } = useVendorOptionPermissions(wedding);
+  const { readsPrices, readsQuotes, figuresOf } = useWeddingPrices(wedding);
+  const prices = readsPrices ? { readsCosts: readsQuotes, figuresOf } : null;
   const groups = vendorGroups(options);
   // The last of a kind can go while its chip is on: then they all show again.
   const categoryId = groups.some(({ category }) => category.id === chosen) ? chosen : null;
@@ -40,6 +44,7 @@ function VendorsBody({ wedding, options, onAdd }: VendorsBodyProps) {
           key={group.category.id}
           projectId={wedding.id}
           group={group}
+          prices={prices}
           onAdd={canOffer ? () => onAdd({ categoryId: group.category.id }) : undefined}
         />
       ))}
@@ -105,8 +110,8 @@ const VendorsLoading = () => (
 
 /**
  * TW-38, the vendors AMPM offers a wedding (Admin-VendorOptions, D-330): each under what it does, with what it is for,
- * where it stands with the family and whether it is free; as many or as few as the team likes. The family sees one
- * from the day it is sent.
+ * where it stands with the family, whether it is free and what it would cost (D-332); as many or as few as the team
+ * likes. The family sees one from the day it is sent.
  *
  *   <WeddingVendors wedding={wedding} />
  */

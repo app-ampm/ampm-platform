@@ -39,3 +39,5 @@ export * from "./use-vendor-categories"; // what vendors do for a wedding
 export * from "./use-vendor-portfolio"; // pictures of its work, and the vendor as a family is shown it (D-329)
 export * from "./use-vendor-options"; // the vendors offered to a wedding (TW-38, D-330)
 export * from "./use-vendor-answers"; // and what its family said, written down
+export * from "./use-vendor-quotes"; // what they ask AMPM for their work (TW-62, D-332)
+export * from "./use-vendor-proposals"; // and what AMPM offers the family for it (TW-39)

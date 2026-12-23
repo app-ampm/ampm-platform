@@ -75,6 +75,7 @@ export const optionFixture = (overrides: Partial<VendorOptionItem> = {}): Vendor
   status: "option",
   presentedAt: null,
   answer: null,
+  isPick: false,
   cancelReason: null,
   internalNotes: null,
   updatedAt: "2026-11-05T06:30:00.000Z",
@@ -159,6 +160,8 @@ export function optionsApi(
     [WEDDING_VENDORS]: (init) =>
       ok(init?.method === "POST" ? { items: [NOT_SENT] } : { items: options, approvers }),
     [`${WEDDING_VENDORS}/send`]: () => ok({ items: [NOT_SENT] }),
+    [`/projects-admin/weddings/${WEDDING_ID}/vendor-proposals`]: () => ok({ items: [] }),
+    [`/projects-admin/weddings/${WEDDING_ID}/vendor-quotes`]: () => ok({ items: [] }),
     ...Object.fromEntries(options.flatMap(ofOption)),
     ...routes,
   });

@@ -81,16 +81,38 @@ function promisedOn({ changes }: BudgetLineRow): BudgetLineInternalView["promise
   });
 }
 
+type VendorPriceRow = BudgetLineRow["vendorProposals"][number];
+
+/** A vendor's work at the price the family was, or is, asked to pay. */
+const vendorPrice = (row: VendorPriceRow) => ({
+  optionId: row.vendorAssignmentId,
+  vendorName: row.assignment.vendor.name,
+  versionNumber: row.versionNumber,
+  amount: toClientMoney(row.clientAmount),
+});
+
+/** The vendor's proposal behind the approved amount, and whether another price goes through that vendor too. */
+function vendorProposalOf({ approval }: BudgetLineRow): BudgetLineInternalView["vendorProposal"] {
+  const row = approval?.vendorProposal;
+  if (!row) return null;
+  const { status } = row.assignment;
+  return { ...vendorPrice(row), isStanding: status !== "cancelled" && status !== "declined" };
+}
+
 /** One line for the team (TW-36), with nothing of what it costs AMPM. */
 export function toTeamLine(row: BudgetLineRow): BudgetLineInternalView {
   const proposal = proposalOf(row);
+  const vendorProposal = vendorProposalOf(row);
+  const saidYesTo = priced(row.approval?.budgetAsk?.amount ?? null) ?? vendorProposal?.amount;
   return {
     ...shared(row),
     side: row.side,
     clientVisible: row.clientVisible,
-    // Their yes to the line itself is the later one: a line made from a proposal starts from that.
-    agreed: priced(row.approval?.budgetAsk?.amount ?? null) ?? proposal?.amount ?? null,
+    // Their yes to the line itself is the later one: a line made from a hotel's proposal starts from that.
+    agreed: saidYesTo ?? proposal?.amount ?? null,
     proposal,
+    vendorProposal,
+    vendorsAsked: row.vendorProposals.map(vendorPrice),
     promised: promisedOn(row),
     asked: askedOf(row),
     internalNotes: row.internalNotes,

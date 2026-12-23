@@ -12,7 +12,10 @@ import { MAX_WEDDING_REPRESENTATIVES } from "./wedding-people.js";
  * who gave it, and both sides see that it did.
  */
 
-/** What a family may be asked to decide on (data-model §11). Hotel proposals and budget lines are in use. */
+/**
+ * What a family may be asked to decide on (data-model §11). Hotel proposals, vendor proposals and budget lines are in
+ * use.
+ */
 export const approvalRecordType = z.enum([
   "vendor_proposal",
   "hotel_proposal",
@@ -54,6 +57,7 @@ export const approvalsPolicy = z.object({
   /** How many days before that day we remind them; 0 sends no reminder. */
   remindDaysBefore: z.number().int().min(0).max(14).default(2),
   hotelProposalDecisions: z.number().int().min(1).max(MAX_WEDDING_REPRESENTATIVES).default(1),
+  vendorProposalDecisions: z.number().int().min(1).max(MAX_WEDDING_REPRESENTATIVES).default(1),
   budgetLineDecisions: z.number().int().min(1).max(MAX_WEDDING_REPRESENTATIVES).default(1),
   /** The key approvals (permission-matrix §7): a wedding moves on to getting ready once these are in. */
   keyRecordTypes: z.array(approvalRecordType).default(["hotel_proposal"]),
@@ -67,8 +71,16 @@ export type ApprovalsPolicy = z.infer<typeof approvalsPolicy>;
  * requiredDecisions(await config.get("approvals.policy"), "hotel_proposal"); // 1
  */
 export function requiredDecisions(policy: ApprovalsPolicy, type: ApprovalRecordType): number {
-  if (type === "hotel_proposal") return policy.hotelProposalDecisions;
-  return type === "budget_line" ? policy.budgetLineDecisions : 1;
+  switch (type) {
+    case "hotel_proposal":
+      return policy.hotelProposalDecisions;
+    case "vendor_proposal":
+      return policy.vendorProposalDecisions;
+    case "budget_line":
+      return policy.budgetLineDecisions;
+    default:
+      return 1;
+  }
 }
 
 const person = z.object({ id: uuid, name: z.string() });

@@ -59,6 +59,7 @@ export class ApprovalAnswers {
       requestedByUserId: approval.requestedByUserId,
     };
     const status = await this.prisma.$transaction(async (tx) => {
+      await subject.prepare?.(approval.recordId, tx);
       const reached = await this.keep(approval, answer, tx);
       if (reached !== "submitted") await subject.settle(outcome, tx);
       return reached;

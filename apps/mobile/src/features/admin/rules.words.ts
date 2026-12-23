@@ -206,6 +206,14 @@ export const MESSAGE_RULES: readonly RuleWords[] = [
   {
     group: "messages",
     setting: "approvals.policy",
+    path: "vendorProposalDecisions",
+    name: "Who must say yes to a vendor’s price",
+    note: "Of the two who sign in for a wedding’s family",
+    show: count("person", "people"),
+  },
+  {
+    group: "messages",
+    setting: "approvals.policy",
     path: "budgetLineDecisions",
     name: "Who must say yes to a line of the budget",
     note: "Of the two who sign in for a wedding’s family",

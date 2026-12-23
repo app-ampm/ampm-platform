@@ -15,11 +15,13 @@ import { VendorAnswersController } from "./options/vendor-answers.controller.js"
 import { VendorAnswers } from "./options/vendor-answers.service.js";
 import { VendorOptionChecks } from "./options/vendor-option-checks.service.js";
 import { VendorOptionDaysReads } from "./options/vendor-option-days.service.js";
+import { VendorOptionEndings } from "./options/vendor-option-endings.js";
 import { VendorOptionNotices } from "./options/vendor-option-notices.js";
 import { VendorOptionsReads } from "./options/vendor-options-reads.service.js";
 import { VendorOptionsController } from "./options/vendor-options.controller.js";
 import { VendorOptionsRepository } from "./options/vendor-options.repository.js";
 import { VendorOptionsService } from "./options/vendor-options.service.js";
+import { VendorPicksRepository } from "./options/vendor-picks.repository.js";
 import { VendorWeddingsController } from "./options/vendor-weddings.controller.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorAvailabilityController } from "./vendor-availability.controller.js";
@@ -92,11 +94,14 @@ import { VendorsService } from "./vendors.service.js";
     VendorOptionDaysReads,
     VendorOptionsReads,
     VendorOptionsService,
+    VendorPicksRepository,
+    VendorOptionEndings,
     VendorOptionNotices,
     VendorAnswers,
     VendorAnswersOnBehalf,
     ClientVendorOptionsService,
   ],
-  exports: [VendorOptionsRepository],
+  // The proposals for a vendor's work stand on its option, end with it, and answer it when the family says yes (D-332).
+  exports: [VendorOptionsRepository, VendorOptionEndings, VendorOptionNotices, VendorsRepository],
 })
 export class VendorsModule {}

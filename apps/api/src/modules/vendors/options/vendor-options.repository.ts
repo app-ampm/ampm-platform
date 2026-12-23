@@ -26,6 +26,8 @@ const OPTION_SELECT = {
   clientDecisionEvidenceId: true,
   cancelReason: true,
   internalNotes: true,
+  isPick: true,
+  categoryId: true,
   createdBy: true,
   updatedAt: true,
   vendor: {
@@ -80,6 +82,7 @@ export interface OptionPatch {
   readonly functionId?: string | null;
   readonly scopeText?: string | null;
   readonly internalNotes?: string | null;
+  readonly isPick?: boolean;
   readonly status?: VendorAssignmentStatus;
   readonly cancelReason?: string;
   readonly presentedAt?: Date;

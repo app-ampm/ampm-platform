@@ -203,6 +203,14 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       help: "Of the two who sign in for a wedding’s family. It counts from the next proposal.",
     },
     {
+      path: "vendorProposalDecisions",
+      label: "People who must say yes to a vendor’s price",
+      kind: "int",
+      min: 1,
+      max: 2,
+      help: "Of the two who sign in for a wedding’s family. It counts from the next price they are asked about.",
+    },
+    {
       path: "budgetLineDecisions",
       label: "People who must say yes to a line of the budget",
       kind: "int",
@@ -214,7 +222,7 @@ export const CONFIG_EDIT_FIELDS: Readonly<Record<string, readonly ConfigEditFiel
       path: "keyRecordTypes",
       label: "What must be settled before a wedding gets ready",
       kind: "enumSet",
-      options: ["hotel_proposal"],
+      options: ["hotel_proposal", "vendor_proposal"],
       help: "Whatever the family was asked about here must have their yes first.",
     },
   ],

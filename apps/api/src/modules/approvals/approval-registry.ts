@@ -44,6 +44,11 @@ export interface ApprovalSubject {
   lastDay(recordId: string): Promise<Date | null>;
   /** Refuses (409) an answer the record cannot take now, such as a yes to an offer that has ended. */
   assertAnswerable(recordId: string, decision: ApprovalDecision): Promise<void>;
+  /**
+   * Holds what the answer will change, before the approval itself is held, for a kind of record whose answer ends
+   * other questions too: of two answers given at once, one then waits for the other.
+   */
+  prepare?(recordId: string, tx: Prisma.TransactionClient): Promise<void>;
   /** Writes what the answer does to the record, in the answer's own transaction: both, or neither. */
   settle(outcome: ApprovalOutcome, tx: Prisma.TransactionClient): Promise<void>;
   /** Once it is saved: tells whoever acts on the record next. It never throws. */

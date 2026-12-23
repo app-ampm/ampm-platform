@@ -45,9 +45,15 @@ export interface BudgetGroup extends RowsSum {
   readonly rows: readonly BudgetRow[];
 }
 
-/** Whether the family can be asked about it now: the team's own, or approved at another amount. */
-const isOpen = ({ status, estimate, approved }: BudgetLineInternalView): boolean =>
-  status === "draft" || (status === "approved" && estimate?.minor !== approved?.minor);
+/**
+ * Whether the family can be asked about it now: the team's own, or approved at another amount. While they decide on
+ * a vendor's price for it, that is the question (D-332); and a vendor's agreed price changes with its next version.
+ */
+const isOpen = (line: BudgetLineInternalView): boolean => {
+  const { status, estimate, approved, vendorsAsked, vendorProposal } = line;
+  if (vendorsAsked.length > 0 || vendorProposal?.isStanding) return false;
+  return status === "draft" || (status === "approved" && estimate?.minor !== approved?.minor);
+};
 
 /** Whether there is an amount to ask them about. */
 export const canBeAsked = (line: BudgetLineInternalView): boolean =>
@@ -56,7 +62,7 @@ export const canBeAsked = (line: BudgetLineInternalView): boolean =>
 const IN_VIEW: Readonly<Record<BudgetView, (line: BudgetLineInternalView) => boolean>> = {
   all: () => true,
   to_ask: isOpen,
-  waiting: ({ status }) => status === "proposed",
+  waiting: ({ status, vendorsAsked }) => status === "proposed" || vendorsAsked.length > 0,
   approved: ({ approved }) => approved !== null,
 };
 

@@ -7,7 +7,8 @@ import { Button, Row, Stack, StatusChip, Text } from "@ampm/ui";
 import { versionLine } from "@/features/approvals/approvals.format";
 import { RecordPicture } from "@/features/approvals/record-picture";
 import { useBudgetPermissions } from "@/features/wedding-budget/use-budget-permissions";
-import { weddingBudgetLineHref } from "@/features/weddings/weddings.format";
+import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
+import { weddingBudgetLineHref, weddingVendorHref } from "@/features/weddings/weddings.format";
 import { usePageLink } from "@/navigation/use-page-link";
 
 import { AnswerDay } from "./answer-day";
@@ -24,9 +25,13 @@ interface ApprovalOf {
 function useRecordPage({ wedding, approval }: ApprovalOf): { href: Href; label: string } | null {
   const readsEnquiries = useStaffAccess().holds("consultancy.enquiries.read");
   const { canOpen: readsBudget } = useBudgetPermissions(wedding);
+  const { canOpen: readsVendors } = useVendorOptionPermissions(wedding);
   const { entityType, entityId } = approval.opens;
   if (entityType === "hotel_enquiry" && readsEnquiries) {
     return { href: `/enquiries/${entityId}`, label: "Open the proposal" };
+  }
+  if (entityType === "vendor_assignment" && readsVendors) {
+    return { href: weddingVendorHref(wedding.id, entityId), label: "Open the vendor" };
   }
   if (entityType !== "budget_line" || !readsBudget) return null;
   return { href: weddingBudgetLineHref(wedding.id, entityId), label: "Open the budget line" };

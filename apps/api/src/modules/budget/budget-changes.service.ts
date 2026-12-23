@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import {
+  askedLine,
   askedShift,
   clientAmount,
   errors,
@@ -96,20 +97,18 @@ export class BudgetChanges {
 
   /**
    * Refuses to put to the family what would move the whole budget further than a Project Manager may decide:
-   * everything they are asked about at once, those that wait for them already among it.
+   * everything they are asked about at once, those that wait for them already among it. `asked` is what is about to
+   * be put to them, by the line it is for.
    */
   async assertMayAsk(
     principal: Principal,
     budget: readonly BudgetLineRow[],
-    asked: ReadonlySet<string>,
+    asked: ReadonlyMap<string, Money>,
   ): Promise<void> {
     if (canDecideVeryLargeChange(toPolicyPrincipal(principal))) return;
     const limits = await this.changes.limits();
     const shift = askedShift(
-      budget.map((row) => ({
-        ...toTeamLine(row),
-        isAsked: asked.has(row.id) || row.status === "proposed",
-      })),
+      budget.map((row) => askedLine(toTeamLine(row), asked.get(row.id) ?? null)),
     );
     if (!needsSuperAdmin(shift, limits)) return;
     throw errors.forbidden(

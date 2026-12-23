@@ -51,6 +51,8 @@ export const FLOWERS: BudgetLineInternalView = {
   promised: [],
   proposal: null,
   asked: null,
+  vendorProposal: null,
+  vendorsAsked: [],
   internalNotes: null,
   updatedAt: "2026-11-01T06:30:00.000Z",
 };
@@ -187,6 +189,35 @@ export const FROM_PROPOSAL: BudgetLineInternalView = {
     amount: rupees(4_800_000),
     acceptedAt: "2026-11-05T06:30:00.000Z",
   },
+};
+
+const vendorPrice = (last: string, vendorName: string, amount: number) => ({
+  optionId: id(last),
+  vendorName,
+  versionNumber: 1,
+  amount: rupees(amount),
+});
+export const FRAMES_PRICE = vendorPrice("e1", "Monsoon Frames", 360_000);
+export const SHUTTER_PRICE = vendorPrice("e2", "Second Shutter", 420_000);
+
+/** The family is choosing between two vendors for it (D-332). */
+export const PHOTOS: BudgetLineInternalView = {
+  ...FLOWERS,
+  id: id("6"),
+  title: "Photography",
+  vendorsAsked: [FRAMES_PRICE, SHUTTER_PRICE],
+};
+
+/** They said yes to one of the two, at its price. */
+export const PHOTOS_AGREED: BudgetLineInternalView = {
+  ...PHOTOS,
+  estimate: rupees(360_000),
+  approved: rupees(360_000),
+  agreed: rupees(360_000),
+  status: "approved",
+  clientVisible: true,
+  vendorsAsked: [],
+  vendorProposal: { ...FRAMES_PRICE, isStanding: true },
 };
 
 /** The question about the hall, which Ananya answered with a yes. */

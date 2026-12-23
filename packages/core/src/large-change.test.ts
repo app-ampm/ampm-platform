@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  askedLine,
   askedShift,
   costStanding,
   isLargeAsk,
@@ -8,6 +9,7 @@ import {
   reaches,
   shiftPercent,
 } from "./large-change";
+import type { BudgetLineInternalView } from "./schemas/budget";
 import { largeChangesPolicy } from "./schemas/large-changes";
 
 const inr = (minor: number) => ({ minor, currency: "INR" as const });
@@ -44,6 +46,22 @@ describe("large money changes", () => {
     // What AMPM said yes to at their own request was decided then.
     const theirs = { ...asked, promised: [{ amount: inr(200) }] };
     expect(askedShift([theirs, ...others])).toEqual(shift(0, 11_000));
+  });
+
+  it("weighs a vendor's price in place of the plan, and the dearest of those they choose between (D-332)", () => {
+    const line = (vendors: readonly number[], status: BudgetLineInternalView["status"]) =>
+      ({
+        approved: inr(1_000),
+        estimate: inr(1_100),
+        promised: [],
+        status,
+        vendorsAsked: vendors.map((minor) => ({ amount: inr(minor) })),
+      }) as unknown as BudgetLineInternalView;
+    expect(askedLine(line([], "approved"))).toMatchObject({ isAsked: false, estimate: inr(1_100) });
+    expect(askedLine(line([], "proposed"))).toMatchObject({ isAsked: true, estimate: inr(1_100) });
+    const choosing = line([1_300, 1_500, 1_200], "approved");
+    expect(askedLine(choosing)).toMatchObject({ isAsked: true, estimate: inr(1_500) });
+    expect(askedLine(choosing, inr(1_250))).toMatchObject({ isAsked: true, estimate: inr(1_250) });
   });
 
   it("knows beforehand that a yes would have others look again, for a line or for the whole", () => {

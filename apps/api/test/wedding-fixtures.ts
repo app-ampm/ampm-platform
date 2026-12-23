@@ -90,6 +90,25 @@ async function removeTestChanges(
   await prisma.clientRequest.updateMany({ where: { project }, data: noCost });
 }
 
+/** Removes what these weddings' vendors asked and what their families were offered, with the files of both. */
+async function removeTestVendorPrices(
+  prisma: PrismaService,
+  project: Prisma.WeddingProjectWhereInput,
+): Promise<void> {
+  const [proposals, quotes] = await Promise.all([
+    prisma.vendorProposal.findMany({ where: { assignment: { project } }, select: { id: true } }),
+    prisma.vendorQuote.findMany({ where: { assignment: { project } }, select: { id: true } }),
+  ]);
+  const document = {
+    ownerType: { in: ["vendor_proposal", "vendor_quote"] },
+    ownerId: { in: [...proposals, ...quotes].map(({ id }) => id) },
+  };
+  await prisma.vendorProposal.deleteMany({ where: { assignment: { project } } });
+  await prisma.vendorQuote.deleteMany({ where: { assignment: { project } } });
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+}
+
 /**
  * Removes the budgets of the test weddings whose name starts so, with what was spent on them, the contracts
  * that pay for them, and what was invoiced and paid: before the approvals and functions they name.
@@ -97,6 +116,7 @@ async function removeTestChanges(
 export async function removeTestBudgets(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestChanges(prisma, project);
+  await removeTestVendorPrices(prisma, project);
   await prisma.costEntry.deleteMany({ where: { project } });
   await removeTestPayments(prisma, project);
   await prisma.budgetLineVersion.deleteMany({ where: { line: { project } } });

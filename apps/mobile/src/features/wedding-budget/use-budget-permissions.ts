@@ -85,7 +85,8 @@ export function useBudgetPermissions(wedding: WeddingProjectStaffView): BudgetPe
   const { status } = wedding;
   const isOpen = status !== "closed";
   const rightsOn = (line: Line): LineRights => {
-    const { side, clientVisible } = line;
+    const { side, clientVisible, vendorsAsked } = line;
+    const isVendorAsked = vendorsAsked.length > 0;
     const isWaiting = line.status === "proposed";
     const isTheirs = isWaiting || line.approved !== null;
     const canEdit = isOpen && reachesLine(lines("update"), side);
@@ -94,13 +95,13 @@ export function useBudgetPermissions(wedding: WeddingProjectStaffView): BudgetPe
       canEdit,
       readsCost: reachesLine(costs("read"), side),
       canEditCost: canEdit && reachesLine(costs("update"), side),
-      canChooseSide: lines("update").all,
+      canChooseSide: lines("update").all && !isVendorAsked,
       canShow: shares && !clientVisible,
       canHide: shares && clientVisible && !isTheirs,
       canAsk: asks && isOpen && status !== "on_hold" && canBeAsked(line),
       canTakeBack: asks && isOpen && isWaiting,
       canCorrect: canEdit && corrects && !isWaiting && line.approved !== null,
-      canRemove: isOpen && reachesLine(lines("delete"), side) && !isTheirs,
+      canRemove: isOpen && reachesLine(lines("delete"), side) && !isTheirs && !isVendorAsked,
       readsSpent: reachesLine(spent("read"), side),
       canAddSpent: isOpen && reachesLine(spent("create"), side),
       canCorrectSpent: isOpen && reachesLine(spent("update"), side),

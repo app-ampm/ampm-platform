@@ -8,6 +8,7 @@ const BANK = "vendors.vendor_bank_details";
 const DAYS = "vendors.vendor_availability";
 const CATEGORIES = "vendors.vendor_categories";
 const WEDDINGS = "vendors.vendor_assignments_client_decisions";
+const QUOTES = "budget.vendor_quotes";
 const MEDIA = "documents.media_assets";
 /** Pictures of vendors: the Vendor Coordinator's grant of "Media assets" is for these alone (§5.14). */
 const OF_VENDORS = { subjects: ["vendor"] } as const;
@@ -37,6 +38,8 @@ export interface VendorPermissions {
   readonly canEditCategories: boolean;
   /** The weddings a vendor was offered for, or those of them they work on. */
   readonly canReadWeddings: boolean;
+  /** What a vendor asked for them. */
+  readonly canReadQuotes: boolean;
 }
 
 /**
@@ -70,5 +73,6 @@ export function useVendorPermissions(): VendorPermissions {
     },
     canEditCategories: may(`${CATEGORIES}.update`),
     canReadWeddings: isOpen && access.holds(`${WEDDINGS}.read`),
+    canReadQuotes: isOpen && access.holds(`${QUOTES}.read`),
   };
 }

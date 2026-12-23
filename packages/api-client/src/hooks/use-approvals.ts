@@ -19,6 +19,7 @@ import { useCursorList, type CursorListOptions } from "./use-cursor-list";
 import { proposalCommentsQueryKey } from "./use-proposal-thread";
 import { STAFF_ENQUIRIES_QUERY_KEY } from "./use-staff-enquiries";
 import { STAFF_PROPOSALS_QUERY_KEY } from "./use-staff-proposals";
+import { WEDDINGS_QUERY_KEY } from "./use-weddings";
 
 /*
  * What AMPM asked its families to decide, as the team reads it (TW-43, D-317): who may answer, how far each
@@ -94,8 +95,8 @@ export function useProposalApproval(
 type WrittenApproval = Pick<StaffApproval, "id" | "recordId">;
 
 /**
- * One write to an approval. An answer moves the proposal it is about and that proposal's enquiry, so both
- * are read again; and after a refusal too, since the family may have answered first.
+ * One write to an approval. An answer moves the proposal it is about and that proposal's enquiry, or a line of the
+ * wedding's budget and its vendor, so all are read again; and after a refusal too, since the family may have answered first.
  */
 function useApprovalWrite<Given extends object>(
   { id, recordId }: WrittenApproval,
@@ -118,6 +119,7 @@ function useApprovalWrite<Given extends object>(
         STAFF_ENQUIRIES_QUERY_KEY,
         STAFF_PROPOSALS_QUERY_KEY,
         proposalCommentsQueryKey(recordId, "staff"),
+        WEDDINGS_QUERY_KEY,
       ]) {
         void queryClient.invalidateQueries({ queryKey });
       }

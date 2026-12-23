@@ -30,6 +30,8 @@ const ON_CONTRACT =
   "This line is on a contract, which says who you buy it from. Take it off the contract first.";
 const UNDER_CONTRACT =
   "This line is under a signed contract, so its amount is settled. Take it off the contract to change it.";
+const VENDORS_ASKED =
+  "The family is deciding on a vendor’s proposal for this line. Take the proposal back first.";
 const NOT_ITS_COST = "You can’t set what this line costs AMPM";
 const NOT_ITS_SIDE = "You can only work on lines bought from the side you look after";
 
@@ -81,6 +83,7 @@ export class BudgetLinesService {
       assertSide(reach, after.side === undefined ? row.side : after.side);
       assertNotAsked(row, after);
       assertNotOnContract(row, after);
+      assertNoVendorAsked(row, after.side !== undefined);
       if (after.categoryId !== undefined) await this.writes.assertCategory(held, after.categoryId);
       const changed = await this.lines.update(lineId, after, staffId(principal), held.tx);
       await this.writes.record(held, { action: "update", entityId: lineId, before, after });
@@ -95,6 +98,7 @@ export class BudgetLinesService {
     await this.writes.on(principal, access, at.projectId, async (held) => {
       const row = await this.writes.line(held, at.lineId, reach);
       if (row.status === "proposed") throw errors.conflict(DECIDING);
+      assertNoVendorAsked(row, true);
       if (row.approvedAmount !== null) {
         throw errors.conflict("The family approved this line, so it stays in the budget");
       }
@@ -124,6 +128,11 @@ function assertCost(
 function assertNotAsked({ status }: BudgetLineRow, change: Partial<BudgetLineData>): void {
   if (status !== "proposed") return;
   if (ASKED_ABOUT.some((field) => change[field] !== undefined)) throw errors.conflict(DECIDING);
+}
+
+/** A vendor's price the family is deciding on needs its line, and bought from a vendor. */
+function assertNoVendorAsked({ vendorProposals }: BudgetLineRow, isInTheWay: boolean): void {
+  if (isInTheWay && vendorProposals.length > 0) throw errors.conflict(VENDORS_ASKED);
 }
 
 /** A line on a contract is bought from whoever that is with, and once it is signed its amount is settled. */

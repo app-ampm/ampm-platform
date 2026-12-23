@@ -25,6 +25,7 @@ import {
   STANDING_PATH,
   TO_CHANGE,
   trackerApi,
+  VENDOR_PRICE,
 } from "./wedding-approvals.test-utils";
 
 const mockPush = jest.fn();
@@ -200,6 +201,23 @@ describe("what was asked", () => {
       pathname: "/weddings/[projectId]/budget/[lineId]",
       params: { projectId: WEDDING_ID, lineId: ASK.opens.entityId },
     });
+  });
+
+  it("opens the vendor whose price it was, there and where they asked for changes (D-332)", async () => {
+    const vendorPage = {
+      pathname: "/weddings/[projectId]/vendors/[optionId]",
+      params: { projectId: WEDDING_ID, optionId: VENDOR_PRICE.opens.entityId },
+    };
+    await renderWithApi(page, trackerApi(priyasMe(), [VENDOR_PRICE]).fetch);
+    const changes = within(await screen.findByTestId("changes-asked"));
+    expect(changes.getByText("“Without the album”")).toBeOnTheScreen();
+    await fireEvent.press(changes.getByRole("link", { name: "Write version 2" }));
+    const table = within(screen.getByTestId("approvals-table"));
+    await fireEvent.press(table.getByText(VENDOR_PRICE.title));
+    const open = await screen.findByTestId("approval-open-record");
+    expect(open).toHaveTextContent("Open the vendor");
+    await fireEvent.press(open);
+    expect(mockPush.mock.calls).toEqual([[vendorPage], [vendorPage]]);
   });
 });
 

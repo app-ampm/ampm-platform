@@ -8,6 +8,7 @@ import { AuditService } from "../../../policy/audit.service.js";
 import { toPolicyPrincipal, type Principal } from "../../../policy/principal.types.js";
 import { assertWeddingOpen } from "../../approvals/approval-requests.service.js";
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
+import { VendorOptionEndings } from "./vendor-option-endings.js";
 import { VendorOptionNotices } from "./vendor-option-notices.js";
 import type { OptionAt } from "./vendor-options-reads.service.js";
 import {
@@ -44,6 +45,7 @@ export class VendorAnswers {
     private readonly records: WeddingRecords,
     private readonly options: VendorOptionsRepository,
     private readonly notices: VendorOptionNotices,
+    private readonly endings: VendorOptionEndings,
     private readonly audit: AuditService,
   ) {}
 
@@ -58,6 +60,9 @@ export class VendorAnswers {
       assertTakes(principal, stored, answer.decision);
       const status = statusAfter(answer.decision);
       await this.options.answer(stored.id, answer, status, tx);
+      if (status === "declined") {
+        await this.endings.ended(stored.id, answer.recordedBy ?? answer.decidedBy, tx);
+      }
       await this.record(stored, answer, status, tx);
       return stored;
     });

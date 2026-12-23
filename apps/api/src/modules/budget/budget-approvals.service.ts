@@ -7,7 +7,7 @@ import {
 } from "@ampm/core";
 import { budgetReach, canCorrectApprovedAmount, type PolicyPrincipal } from "@ampm/policy";
 
-import { moneyToDecimalString } from "../../common/money.js";
+import { moneyToDecimalString, toClientMoney } from "../../common/money.js";
 import type { Access } from "../../common/request-context.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import { staffId, toPolicyPrincipal, type Principal } from "../../policy/principal.types.js";
@@ -25,12 +25,29 @@ const RECORD = "budget_line";
 /** AMPM asks, whichever of its roles may: every line of a wedding is within reach of them all. */
 const EVERY_LINE = { all: true, sides: [] } as const;
 
+/** Refuses an amount that is a vendor's to change: their price, asked about or agreed, is in their proposal. */
+function assertNoVendorsPrice(row: BudgetLineRow): void {
+  const { title, vendorsAsked, vendorProposal } = toTeamLine(row);
+  const [asked] = vendorsAsked;
+  if (asked) {
+    throw errors.conflict(
+      `The family is deciding on ${asked.vendorName}’s proposal for “${title}”. Wait for their answer, or take the proposal back.`,
+    );
+  }
+  if (!vendorProposal?.isStanding) return;
+  throw errors.conflict(
+    `The family said yes to “${title}” in ${vendorProposal.vendorName}’s proposal. Send them a new version of it instead.`,
+  );
+}
+
 /** A line as the family can be asked about it: it has an amount, and one they have not agreed to already. */
-function amountToAsk({ status, title, estimateAmount, approvedAmount }: BudgetLineRow) {
+function amountToAsk(row: BudgetLineRow) {
+  const { status, title, estimateAmount, approvedAmount } = row;
   if (status === "proposed") throw errors.conflict(`The family is deciding on “${title}” already`);
   if (status !== "draft" && status !== "approved") {
     throw errors.conflict(`“${title}” is under contract, so its amount is settled`);
   }
+  assertNoVendorsPrice(row);
   if (estimateAmount === null) throw errors.conflict(`Give “${title}” an amount first`);
   if (approvedAmount?.equals(estimateAmount)) {
     throw errors.conflict(`The family has approved this amount for “${title}” already`);
@@ -83,7 +100,8 @@ export class BudgetApprovals {
       const rows = await this.writes.these(held, lineIds, EVERY_LINE);
       const priced = rows.map((row) => ({ row, amount: amountToAsk(row) }));
       const budget = await this.lines.list(projectId, EVERY_LINE, held.tx);
-      await this.changes.assertMayAsk(principal, budget, new Set(lineIds));
+      const asked = new Map(priced.map(({ row, amount }) => [row.id, toClientMoney(amount)]));
+      await this.changes.assertMayAsk(principal, budget, asked);
       const terms = await this.requests.terms(projectId, RECORD, { answerBy, lastDay: null });
       const ids: string[] = [];
       for (const { row, amount } of priced) {

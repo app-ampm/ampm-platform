@@ -18,17 +18,18 @@ export class VendorOptionNotices {
   ) {}
 
   /**
-   * The family said something of a vendor: whoever offered it, whoever sent it and whoever runs the wedding hear,
-   * except the one who wrote the answer down.
+   * The family said something of a vendor, or of its price: whoever offered it, sent it or asked about it, and whoever
+   * runs the wedding hear, except the one who wrote the answer down.
    */
   async answered(
     { projectId, createdBy, presentedBy }: VendorOptionRow,
     recordedBy: string | null,
+    askedBy: string | null = null,
   ): Promise<void> {
     const who = async () => {
       const seats = await this.records.teamsOf([projectId]);
       const leads = seats.filter(({ isLead }) => isLead).map(({ id }) => id);
-      const people = new Set([createdBy, presentedBy, ...leads]);
+      const people = new Set([createdBy, presentedBy, askedBy, ...leads]);
       return [...people].filter((id) => id !== null && id !== recordedBy).map(String);
     };
     const wedding = { entityType: "wedding_project", entityId: projectId };

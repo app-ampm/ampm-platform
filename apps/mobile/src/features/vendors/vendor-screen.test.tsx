@@ -51,13 +51,22 @@ beforeEach(() => {
 });
 
 describe("what each role is given", () => {
-  const PRIVATE = ["contact", "notes", "bank-details", "availability", "portfolio", "weddings"];
+  const PRIVATE = [
+    "contact",
+    "notes",
+    "bank-details",
+    "availability",
+    "portfolio",
+    "weddings",
+    "quotes",
+  ];
 
   it.each([
-    ["VC", ["contact", "notes", "availability", "portfolio", "weddings"]],
-    ["SA", ["contact", "notes", "bank-details", "availability", "portfolio", "weddings"]],
-    ["FA", ["bank-details", "weddings"]],
-    ["PM", ["availability", "portfolio", "weddings"]],
+    ["VC", ["contact", "notes", "availability", "portfolio", "weddings", "quotes"]],
+    ["SA", ["contact", "notes", "bank-details", "availability", "portfolio", "weddings", "quotes"]],
+    ["FA", ["bank-details", "weddings", "quotes"]],
+    ["PM", ["availability", "portfolio", "weddings", "quotes"]],
+    ["CD", ["weddings"]],
     ["SM", []],
   ] as const)("asks only for what %s may read", async (role, parts) => {
     const api = vendorsApi(weddingsMe([role]));

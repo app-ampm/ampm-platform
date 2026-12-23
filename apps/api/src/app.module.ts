@@ -37,6 +37,7 @@ import { FunctionsModule } from "./modules/functions/functions.module.js";
 import { ProjectsModule } from "./modules/projects/projects.module.js";
 import { SpikeModule } from "./modules/spike/spike.module.js";
 import { TasksModule } from "./modules/tasks/tasks.module.js";
+import { VendorProposalsModule } from "./modules/vendor-proposals/vendor-proposals.module.js";
 import { VendorsModule } from "./modules/vendors/vendors.module.js";
 import { AuditModule } from "./policy/audit.module.js";
 import { PolicyModule } from "./policy/policy.module.js";
@@ -79,6 +80,7 @@ import { PolicyModule } from "./policy/policy.module.js";
     WeddingPaymentsModule,
     TasksModule,
     VendorsModule,
+    VendorProposalsModule,
     ChangeReviewsModule,
     ClientRequestsModule,
     DashboardModule,

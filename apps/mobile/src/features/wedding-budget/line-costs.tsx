@@ -6,6 +6,7 @@ import { usePageLink } from "@/navigation/use-page-link";
 
 import { costText, percentText, seenWords, SIDE_NAME } from "./budget.format";
 import { LineContract } from "./line-contract";
+import { LineVendors } from "./line-vendors";
 import type { LineRights } from "./use-budget-permissions";
 
 interface LineOf {
@@ -75,6 +76,7 @@ export function LineInternal({ wedding, line, rights }: LineInternalProps) {
         <Fact label="Who sees it" value={seenWords(line)} />
         <Fact label="Notes" value={line.internalNotes ?? "Nothing written yet."} />
         <OpenEnquiry line={line} />
+        <LineVendors wedding={wedding} line={line} />
       </Stack>
     </InternalPanel>
   );

@@ -10,7 +10,7 @@ import {
 } from "@ampm/core";
 
 import { useApiClient } from "../provider";
-import { useReadWeddingVendorsAgain, weddingVendorsPath } from "./use-vendor-options";
+import { useReadVendorPricesAgain, weddingVendorsPath } from "./use-vendor-options";
 
 /*
  * What a family said of a vendor on a call or in a message, written down by AMPM (AC-08.4, P-9, D-330): whose answer it
@@ -25,7 +25,7 @@ import { useReadWeddingVendorsAgain, weddingVendorsPath } from "./use-vendor-opt
  */
 export function useRecordVendorAnswer(projectId: string, optionId: string) {
   const api = useApiClient();
-  const readAgain = useReadWeddingVendorsAgain(projectId);
+  const readAgain = useReadVendorPricesAgain(projectId);
   return useMutation<VendorOptionItem, Error, VendorDecisionOnBehalfInput>({
     mutationFn: (body) =>
       api.request(`${weddingVendorsPath(projectId)}/${optionId}/decision`, {

@@ -191,6 +191,7 @@ describe("writing to an approval", () => {
       ["consultancy-admin", "enquiries"],
       ["consultancy-admin", "proposals"],
       ["proposal-comments", "staff", PROPOSAL],
+      ["projects-admin", "weddings"],
     ]);
     seen.invalidated = [];
     useMutationOf(() => useDecideApproval(APPROVAL)).onSettled();

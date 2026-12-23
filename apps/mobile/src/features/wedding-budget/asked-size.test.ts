@@ -1,5 +1,5 @@
 import { askedSize } from "./asked-size";
-import { BAND, budgetOf, FLOWERS, HALL, rupees } from "./wedding-budget.test-utils";
+import { BAND, budgetOf, FLOWERS, HALL, PHOTOS_AGREED, rupees } from "./wedding-budget.test-utils";
 
 const LOOK_AGAIN = "Once they say yes, everyone it touches is asked to look again.";
 /** ₹10,00,000 of the hall agreed to, planned anew at this much; the whole budget comes to ₹16,50,000. */
@@ -34,6 +34,16 @@ describe("how far a question to the family goes (R18, D-327)", () => {
       title: "This moves the whole budget by 18.2%",
       text: LOOK_AGAIN,
     });
+  });
+
+  it("weighs a vendor's price, not what was planned (D-332)", () => {
+    const budget = budgetOf([HALL, PHOTOS_AGREED]);
+    const at = (amount: number) =>
+      askedSize(budget, [PHOTOS_AGREED.id], false, new Map([[PHOTOS_AGREED.id, rupees(amount)]]));
+    expect(askedSize(budget, [PHOTOS_AGREED.id], false)).toBeNull();
+    expect(at(370_000)).toBeNull();
+    expect(at(450_000)?.title).toBe("This is a large change");
+    expect(at(600_000)?.isBlocked).toBe(true);
   });
 
   it("counts what the family is deciding on already", () => {

@@ -113,6 +113,19 @@ export const TO_CHANGE: StaffApproval = {
   answers: [answered({ decision: "revision_requested", comment: "Sixty rooms, please" })],
 };
 
+/** A vendor's price, asked and answered on the vendor's own page of the wedding (D-332). */
+export const VENDOR_PRICE: StaffApproval = {
+  ...TO_CHANGE,
+  id: id("5"),
+  recordType: "vendor_proposal",
+  recordId: id("95"),
+  title: "Second Shutter: Photography",
+  hotel: null,
+  amount: { minor: 25_000_000, currency: "INR" },
+  opens: { entityType: "vendor_assignment", entityId: id("85") },
+  answers: [answered({ decision: "revision_requested", comment: "Without the album" })],
+};
+
 export const APPROVALS_PATH = "/approvals-admin/approvals";
 export const STANDING_PATH = `/approvals-admin/weddings/${WEDDING_ID}`;
 

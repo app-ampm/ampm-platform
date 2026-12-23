@@ -96,6 +96,9 @@ describe("the policy", () => {
     const both = approvalsPolicy.parse({ hotelProposalDecisions: 2 });
     expect(requiredDecisions(both, "hotel_proposal")).toBe(2);
     expect(requiredDecisions(both, "budget_line")).toBe(1);
+    const vendors = approvalsPolicy.parse({ vendorProposalDecisions: 2 });
+    expect(requiredDecisions(vendors, "vendor_proposal")).toBe(2);
+    expect(requiredDecisions(vendors, "hotel_proposal")).toBe(1);
   });
 
   it("never asks for more people than a family has", () => {

@@ -29,7 +29,7 @@ export const OPTION_NOT_FOUND = {
 
 /** What the family gets of a vendor, said wherever the team works with one (Admin-VendorOptions). */
 export const FAMILY_SEES =
-  "A vendor’s name, its pictures and what it would do. Never its quote, and never a phone number.";
+  "A vendor’s name, its pictures, what it would do, and the price you share. Never its quote, and never a phone number.";
 
 interface Words {
   readonly label: string;
@@ -158,7 +158,13 @@ export function optionAnswerLine(
 
 /** A row, as a screen reader says it. */
 export const optionSummary = (option: VendorOptionItem, now: Date): string =>
-  [option.vendor.name, whatFor(option, now), optionChip(option).label, daysChip(option)]
+  [
+    option.vendor.name,
+    whatFor(option, now),
+    optionChip(option).label,
+    option.isPick && !isGone(option) ? "our pick" : null,
+    daysChip(option),
+  ]
     .filter((part) => part !== null)
     .join(", ");
 

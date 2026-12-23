@@ -86,6 +86,8 @@ const optionFields = {
     })
     .strict()
     .nullable(),
+  /** The one AMPM would choose, of those offered for the same work; the family is told so (D-332). */
+  isPick: z.boolean(),
   /** Why AMPM took it off the wedding; the team's own. */
   cancelReason: z.string().nullable(),
   /** RESTRICTED-NOTES: the team's own, never sent to the family. */
@@ -177,6 +179,8 @@ export const vendorOptionUpdateRequest = z
     functionId: uuid.nullable(),
     scopeText: optionalText(SCOPE_MAX),
     internalNotes: optionalText(NOTES_MAX),
+    /** AMPM's own choice; the one before it for the same work gives way. */
+    isPick: z.boolean(),
   })
   .partial()
   .strict()

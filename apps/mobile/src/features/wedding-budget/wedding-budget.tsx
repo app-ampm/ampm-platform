@@ -2,8 +2,10 @@ import { useState } from "react";
 
 import { useBudgetProposals, useMe } from "@ampm/api-client";
 import {
+  askedLine,
   capitalised,
   countWord,
+  sumBudget,
   type BudgetProposal,
   type WeddingProjectStaffView,
 } from "@ampm/core";
@@ -161,7 +163,8 @@ function waitingCard(rows: readonly BudgetRow[]) {
   const waiting = rowsInView(rows, "waiting");
   if (waiting.length === 0) return null;
   return {
-    amount: sumRows(waiting, false).sum.planned,
+    // At what each is put to them, which for a vendor's price is not what was planned (D-332).
+    amount: sumBudget(waiting.map(({ line }) => askedLine(line))).planned,
     note: `${linesCount(waiting.length)} to say yes to`,
   };
 }

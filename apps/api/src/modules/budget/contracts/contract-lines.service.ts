@@ -11,14 +11,20 @@ interface Line {
   readonly id: string;
   readonly title: string;
   readonly status: BudgetLineStatus;
+  /** Vendors' prices for it that wait for the family. */
+  readonly vendorProposals: readonly unknown[];
 }
 
 const NOT_AGREED = (title: string): string =>
   `The family hasn’t said yes to “${title}” yet. Ask them first, or take it off this contract.`;
 
 /** Refuses to bind AMPM to a line whose amount its family has not approved, or is deciding on again. */
-function assertAgreed({ title, status }: Line): void {
+function assertAgreed({ title, status, vendorProposals }: Line): void {
   if (status !== "approved") throw errors.conflict(NOT_AGREED(title));
+  if (vendorProposals.length === 0) return;
+  throw errors.conflict(
+    `The family is deciding on a vendor’s proposal for “${title}”. Wait for their answer, or take the proposal back.`,
+  );
 }
 
 /** The side of the budget a contract with a hotel or a vendor pays for. */

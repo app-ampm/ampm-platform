@@ -27,7 +27,8 @@ function OptionBody({ wedding, optionId }: OptionBodyProps) {
   const goToSignIn = useGoToSignIn();
   const option = vendors.data?.items.find(({ id }) => id === optionId);
   if (vendors.data && option) {
-    return <OptionPage wedding={wedding} option={option} approvers={vendors.data.approvers} />;
+    const { items: options, approvers } = vendors.data;
+    return <OptionPage {...{ wedding, option, options, approvers }} />;
   }
   if (vendors.isError && !vendors.data) {
     return (
@@ -52,8 +53,9 @@ export interface VendorOptionScreenProps {
 
 /**
  * One vendor AMPM offers a wedding (TW-38, D-330): what it is for and would do, what the family said, whether it is
- * free, who to ring, and what can be done about where it stands. Its quotes and its contract join with their slices
- * (4d, 4f). One that is not this person's, or that does not exist, reads the same.
+ * free, who to ring, and what can be done about where it stands; what it asks AMPM and what the family pays for it
+ * (TW-39, TW-62, D-332). Its contract joins with its slice (4f). One that is not this person's, or that does not
+ * exist, reads the same.
  *
  *   <VendorOptionScreen projectId={projectId} optionId={optionId} tabBar={<AppTabBar />} />
  */

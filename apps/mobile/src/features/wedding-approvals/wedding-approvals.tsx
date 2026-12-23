@@ -57,7 +57,8 @@ const NONE: Readonly<Record<TrackerView, { title: string; description: string }>
   decided: { title: "Nothing decided yet", description: "Each answer they give is kept here." },
   all: {
     title: "Nothing asked yet",
-    description: "Send a hotel’s proposal from its enquiry, and it waits here for their answer.",
+    description:
+      "Share a hotel’s proposal from its enquiry or a vendor’s price from its page, and it waits here for their answer.",
   },
 };
 
@@ -154,7 +155,7 @@ function Tracker({ wedding, asked, onMove }: TrackerProps) {
         onOpen={({ id }) => setTarget({ approvalId: id, isRecording: false })}
       />
       <Columns ratios={[1, 1]} gap={4.5}>
-        {changes.length > 0 ? <ChangesAsked approvals={changes} /> : null}
+        {changes.length > 0 ? <ChangesAsked wedding={wedding} approvals={changes} /> : null}
         {canRecord && waiting.length > 0 ? <OnThePhone /> : null}
       </Columns>
       <ApprovalSheet {...{ wedding, target, waiting, decided }} onTarget={setTarget} />

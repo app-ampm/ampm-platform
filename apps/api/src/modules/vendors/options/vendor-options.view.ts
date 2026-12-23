@@ -32,7 +32,8 @@ export function daysOf({ weddingFunction, project }: Placed): {
   return { from: isoDay(project.dateFrom), to: isoDay(project.dateTo) };
 }
 
-function functionOf({ weddingFunction }: Pick<VendorOptionRow, "weddingFunction">) {
+/** The function a vendor is for, by name and day; null for the whole wedding. */
+export function functionOf({ weddingFunction }: Pick<VendorOptionRow, "weddingFunction">) {
   if (!weddingFunction) return null;
   const { id, name, functionDate } = weddingFunction;
   return { id, name, functionDate: isoDay(functionDate) };
@@ -52,6 +53,10 @@ function answerOf(row: VendorOptionRow) {
     recorder,
   };
 }
+
+/** AMPM's pick is one of those that can still be the wedding's. */
+const isPicked = ({ isPick, status }: VendorOptionRow): boolean =>
+  isPick && status !== "declined" && status !== "cancelled";
 
 /** One option for the team. `days` is undefined for who may not read when a vendor is free. */
 export function toVendorOption(
@@ -74,6 +79,7 @@ export function toVendorOption(
       recordedBy: said.recorder,
       evidenceDocumentId: row.clientDecisionEvidenceId,
     },
+    isPick: isPicked(row),
     cancelReason: row.cancelReason,
     internalNotes: row.internalNotes,
     updatedAt: row.updatedAt.toISOString(),
@@ -111,6 +117,7 @@ export function toClientVendorOption(
     scopeText: row.scopeText,
     presentedAt: row.presentedAt.toISOString(),
     standing,
+    isPick: isPicked(row),
     answer: said && { ...said.answer, recordedByAmpm: said.recorder !== null },
     canDecide: mayDecide && standing === "open",
   };

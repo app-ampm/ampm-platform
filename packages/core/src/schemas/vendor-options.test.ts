@@ -25,6 +25,7 @@ const OFFER = {
   status: "option",
   presentedAt: null,
   answer: null,
+  isPick: false,
   cancelReason: null,
   internalNotes: null,
   updatedAt: AT,
@@ -104,6 +105,7 @@ describe("one model for each reader (security.md)", () => {
       scopeText: "Three days of photographs",
       presentedAt: AT,
       standing: "open",
+      isPick: true,
       answer: null,
       canDecide: true,
     };

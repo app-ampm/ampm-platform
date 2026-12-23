@@ -24,6 +24,8 @@ import { BudgetLinesService } from "./budget-lines.service.js";
 import { BudgetProposals } from "./budget-proposals.service.js";
 import { BudgetReads } from "./budget-reads.service.js";
 import { BudgetSharing } from "./budget-sharing.service.js";
+import { BudgetVendorLinesRepository } from "./budget-vendor-lines.repository.js";
+import { BudgetVendorPrices } from "./budget-vendor-prices.service.js";
 import { BudgetVersionsRepository } from "./budget-versions.repository.js";
 import { BudgetWrites } from "./budget-writes.service.js";
 import { BudgetController } from "./budget.controller.js";
@@ -87,6 +89,8 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
     BudgetAgreedRepository,
     BudgetChanges,
     BudgetImpact,
+    BudgetVendorLinesRepository,
+    BudgetVendorPrices,
     ClientBudgetService,
     ContractsRepository,
     ContractsService,
@@ -99,7 +103,14 @@ import { InvoiceCosts } from "./costs/invoice-costs.service.js";
   ],
   // A supplier's invoice writes its cost on a line of the budget (D-325), the family's statement prints the
   // budget as they read it (D-326), and a change they ask for is measured against it (D-327). The contracts say
-  // whose agreements a large change of the wedding touches.
-  exports: [InvoiceCosts, ClientBudgetService, BudgetImpact, ContractsRepository],
+  // whose agreements a large change of the wedding touches. A vendor's price the family says yes to goes on a line
+  // (D-332).
+  exports: [
+    InvoiceCosts,
+    ClientBudgetService,
+    BudgetImpact,
+    BudgetVendorPrices,
+    ContractsRepository,
+  ],
 })
 export class BudgetModule {}

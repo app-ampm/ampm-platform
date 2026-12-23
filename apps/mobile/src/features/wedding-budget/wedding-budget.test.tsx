@@ -20,8 +20,10 @@ import {
   costsOf,
   DECOR,
   FLOWERS,
+  FRAMES_PRICE,
   HALL,
   LIGHTS,
+  PHOTOS,
   PROPOSAL,
   ROOMS,
   rupees,
@@ -100,6 +102,14 @@ describe("the budget of a wedding (TW-36, D-323)", () => {
     const by = await inside("budget-by");
     await fireEvent.press(by.getByText("By function"));
     expect(await screen.findByText("The whole wedding")).toBeOnTheScreen();
+  });
+
+  it("counts what waits for the family at the price they were asked (D-332)", async () => {
+    const lines = [{ ...PHOTOS, estimate: rupees(300_000), vendorsAsked: [FRAMES_PRICE] }];
+    await renderWithApi(page, budgetApi(priyasMe(), { lines }).fetch);
+    const waiting = await inside("budget-waiting");
+    expect(waiting.getByText("₹3,60,000")).toBeOnTheScreen();
+    expect((await inside("budget-planned")).getByText("₹3,00,000")).toBeOnTheScreen();
   });
 
   it("narrows the lines to those that need something", async () => {

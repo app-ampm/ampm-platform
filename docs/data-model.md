@@ -1450,7 +1450,7 @@ erDiagram
         decimal reviewed_amount "INTERNAL; the agreed amount the team last planned around (D-327)"
         decimal internal_cost_estimate "RESTRICTED (A-4)"
         string status "enum draft / proposed / approved / committed / invoiced / paid / closed"
-        uuid vendor_assignment_id FK "nullable"
+        uuid vendor_assignment_id FK "nullable; the vendor whose price the family agreed to for it (D-332)"
         uuid hotel_proposal_id FK "nullable, unique; the accepted proposal the line was made from (D-323)"
         uuid contract_id FK "nullable; the contract with a hotel or a vendor that pays for it (D-324)"
         string side "enum hotel / vendor, nullable: who AMPM buys it from (D-322)"
@@ -1560,7 +1560,6 @@ erDiagram
     vendors ||--o{ vendor_category_links : also_offers
     vendor_categories ||--o{ vendor_category_links : listed_under
     vendors ||--o{ vendor_availability : availability
-    vendors ||--o{ vendor_quotes : quotes
     vendors ||--o{ vendor_assignments : assigned_as
     wedding_projects ||--o{ vendor_assignments : engages
     functions |o--o{ vendor_assignments : for_function
@@ -1634,6 +1633,7 @@ erDiagram
         datetime presented_at "CLIENT sees the option from here"
         uuid presented_by FK
         text cancel_reason "INTERNAL"
+        bool is_pick "INTERNAL; the one AMPM would choose, one at most for the same work"
         uuid contract_id FK "nullable"
         datetime completion_confirmed_at "vendor completion for closure"
         uuid completion_confirmed_by FK
@@ -1642,35 +1642,35 @@ erDiagram
     }
     vendor_quotes {
         uuid id PK
-        uuid vendor_id FK
         uuid project_id FK
-        uuid vendor_assignment_id FK "nullable"
-        int version_number
+        uuid vendor_assignment_id FK "of the same wedding; the vendor is that option's"
+        int version_number "from 1 for each option"
         decimal amount "RESTRICTED table, raw quote to AMPM"
-        string currency
-        datetime received_at
+        date received_on
         date valid_until
-        uuid document_id FK
-        string status "enum received / shortlisted / selected / rejected / expired"
+        uuid document_id FK "what the vendor sent"
         text internal_notes "RESTRICTED"
     }
     vendor_proposals {
         uuid id PK
+        uuid project_id FK
         uuid vendor_assignment_id FK
-        int version_number
+        int version_number "from 1 for each option"
         string title "CLIENT"
-        text description_client "CLIENT"
-        text inclusions_text "CLIENT"
-        decimal client_visible_amount "CLIENT (A-4)"
+        text description "CLIENT"
+        text inclusions "CLIENT, one entry for each thing in the price"
+        decimal client_amount "CLIENT (A-4)"
         decimal internal_cost "RESTRICTED (A-4)"
-        string currency
-        string status "enum draft / shared / revision_requested / accepted / declined / superseded"
+        uuid quote_id FK "RESTRICTED; the quote it was built on, of the same option"
+        date valid_until "CLIENT"
+        string status "enum draft / shared / revision_requested / accepted / declined / superseded / withdrawn"
+        uuid document_id FK "CLIENT, optional"
+        uuid budget_line_id FK "the line its price is for, set when it is shared"
         datetime shared_at
+        uuid shared_by FK
+        uuid approval_id FK "unique; the question it is to the family"
         datetime decided_at
-        uuid decided_by_user_id FK
-        uuid approval_id FK
-        uuid document_id FK
-        uuid supersedes_proposal_id FK
+        uuid decided_by FK "whose answer it was"
     }
     vendor_deliverables {
         uuid id PK
@@ -1716,6 +1716,7 @@ Notes:
 
 - **Options to the client.** Presenting a vendor creates a `vendor_assignments` row with `status = option` and `presented_at` set. Five to ten options per category is a guideline, not a constraint (SPEC §12): nothing in the schema limits the count.
 - **Quotes versus proposals.** `vendor_quotes` are what vendors send AMPM and are internal. `vendor_proposals` are what AMPM shows the client, versioned, with a client amount and an internal cost (A-4). A proposal's `approval_id` points at the approval that locked that exact version.
+- **Quotes and proposals as built (4d, D-332).** Both belong to an option of the wedding, and are numbered for it. A quote has no status: the latest counts, and one is past its last day when the calendar says so. Once a price built on it was shared, a quote stays as it is. An option has at most one proposal of each kind at a time: one being written, one the family is deciding on, one they agreed to; the database holds that. A proposal that is no draft was shared by somebody, for a line of the budget, with an approval of its own. Proposals of several vendors may wait on the same line. The yes makes the version `accepted`, the option `selected` and the line `approved` at the client amount, in one transaction, and ends the question about the others (`superseded`). There is no `supersedes_proposal_id`: the numbers say it, and `currency` is the wedding's.
 - **Completion.** `vendor_assignments.completion_confirmed_at` is set when all deliverables are `accepted`; the closure checklist item "vendor completion" reads it (module O).
 - **Built as (4a, D-328).** `vendor_categories`, `vendors`, `vendor_category_links` and `vendor_availability`. The ten categories are planted by the migration, in one flat list with an order and no parent; one in use is retired, never deleted, and keeps its vendors. A vendor is one of its name in its city, whatever the capitals. `onboarded_at` is the system's: the first time a vendor turns active or preferred. No column holds an account number: where a vendor is paid is a document (`bank_details`, owned by the vendor), each new paper the next version of it, and each opening of it is audited as a restricted read. A change to a contact, a rating or a note leaves the audit the names of the fields and none of the words.
 - **Pictures of a vendor's work (4b, D-329).** `media_assets` with `owner_type = vendor`, under the rule for every picture (GP-20): a family sees one that is scanned, set to clients and cleared for use. `visibility = public` is refused for a vendor. The first one added stands for the vendor on the list.

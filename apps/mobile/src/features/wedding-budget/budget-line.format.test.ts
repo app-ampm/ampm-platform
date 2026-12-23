@@ -16,6 +16,8 @@ import {
   FROM_PROPOSAL,
   HALL,
   LIGHTS,
+  PHOTOS,
+  PHOTOS_AGREED,
   rupees,
 } from "./wedding-budget.test-utils";
 
@@ -55,6 +57,25 @@ describe("where a line stands (TW-37, D-323)", () => {
     expect(standing(BAND)).toBe("They were asked about ₹2,50,000 on 4 Nov, and are deciding.");
     expect(standing({ ...BAND, approved: rupees(200_000) })).toMatch(
       /₹2,00,000 stands until they say yes\.$/,
+    );
+  });
+
+  it("says which vendors they are choosing between, each at its price (D-332)", () => {
+    expect(standing(PHOTOS)).toBe(
+      "They’re choosing between Monsoon Frames at ₹3,60,000 and Second Shutter at ₹4,20,000.",
+    );
+    const one = { ...PHOTOS_AGREED, vendorsAsked: PHOTOS.vendorsAsked.slice(1) };
+    expect(standing(one)).toBe(
+      "They’re deciding on Second Shutter at ₹4,20,000. ₹3,60,000 stands until they say yes.",
+    );
+  });
+
+  it("says which vendor's price they agreed to, and how it changes (D-332)", () => {
+    expect(standing(PHOTOS_AGREED)).toBe(
+      "The family said yes to Monsoon Frames at ₹3,60,000, version 1. That amount is locked.",
+    );
+    expect(standing({ ...PHOTOS_AGREED, estimate: rupees(400_000) })).toMatch(
+      /so share a new price of theirs before it counts\.$/,
     );
   });
 

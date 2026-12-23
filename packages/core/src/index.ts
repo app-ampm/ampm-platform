@@ -158,6 +158,7 @@ export { parseEnv } from "./env";
 
 export { lineMargin, marginPercent, overspend, sumBudget, sumBudgetCosts } from "./budget-sums";
 export {
+  askedLine,
   askedShift,
   costStanding,
   isLargeAsk,

@@ -1,4 +1,4 @@
-import { Button, Input, Select, Sheet, Stack } from "@ampm/ui";
+import { Button, Checkbox, Input, Select, Sheet, Stack } from "@ampm/ui";
 
 import { useOptionForm, type OptionForm, type OptionSheetProps } from "./use-option-form";
 import { useVendorOptionPermissions } from "./use-vendor-option-permissions";
@@ -34,13 +34,22 @@ function WorkFields({ form, wedding, option }: OptionSheetProps & { readonly for
           testID="option-scope"
         />
       ) : null}
+      {canEditWork ? (
+        <Checkbox
+          label="Our pick"
+          description="The family is told it’s the one we would choose. One for each kind of work."
+          checked={draft.isPick}
+          onCheckedChange={(isPick) => patch({ isPick })}
+          testID="option-is-pick"
+        />
+      ) : null}
     </>
   );
 }
 
 /**
- * Change what a vendor would do for the wedding and the team's own note on it (D-330). What it is for is fixed once
- * the family has seen it, and what it does once they have chosen it.
+ * Change what a vendor would do for the wedding, whether AMPM would choose it, and the team's own note on it (D-330,
+ * D-332). What it is for is fixed once the family has seen it, and the rest of it once they have chosen it.
  *
  *   <OptionSheet wedding={wedding} option={option} isOpen={isEditing} onClose={close} />
  */

@@ -12,6 +12,7 @@ import {
   useLayoutAt,
 } from "@ampm/ui";
 
+import { VendorAskedPanel } from "@/features/vendor-prices/vendor-asked-panel";
 import { VendorWeddingsPanel } from "@/features/wedding-vendors/vendor-weddings-panel";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
@@ -83,10 +84,16 @@ function VendorFacts({ vendor, days, canReadWeddings }: PartsProps<"days" | "can
   );
 }
 
-/** What few of the team read: where the vendor is paid, and what AMPM thinks of it. */
-function VendorTeamParts({ vendor, bank, notes }: PartsProps<"bank" | "notes">) {
+/** What few of the team read: what the vendor asked, where it is paid, and what AMPM thinks of it. */
+function VendorTeamParts({
+  vendor,
+  bank,
+  notes,
+  canReadQuotes,
+}: PartsProps<"bank" | "notes" | "canReadQuotes">) {
   return (
     <>
+      {canReadQuotes ? <VendorAskedPanel vendorId={vendor.id} /> : null}
       {bank.canRead ? <VendorBankPanel vendor={vendor} canAttach={bank.canWrite} /> : null}
       {notes.canRead ? <VendorNotesPanel vendorId={vendor.id} canWrite={notes.canWrite} /> : null}
     </>
@@ -99,14 +106,15 @@ function VendorTeamParts({ vendor, bank, notes }: PartsProps<"bank" | "notes">) 
  */
 function VendorParts({ vendor }: VendorPageProps) {
   const isWide = useLayoutAt("lg");
-  const { contact, notes, bank, days, photos, canReadWeddings } = useVendorPermissions();
+  const permissions = useVendorPermissions();
+  const { contact, notes, bank, days, photos, canReadWeddings, canReadQuotes } = permissions;
   const work = <VendorWork vendor={vendor} photos={photos} />;
   const ring = contact.canRead ? (
     <VendorContactCard vendor={vendor} canWrite={contact.canWrite} />
   ) : null;
   const facts = <VendorFacts vendor={vendor} days={days} canReadWeddings={canReadWeddings} />;
-  const team = <VendorTeamParts vendor={vendor} bank={bank} notes={notes} />;
-  const hasSide = contact.canRead || bank.canRead || notes.canRead;
+  const team = <VendorTeamParts {...{ vendor, bank, notes, canReadQuotes }} />;
+  const hasSide = contact.canRead || bank.canRead || notes.canRead || canReadQuotes;
   if (!isWide || !hasSide) {
     return (
       <Stack gap={4.5}>
@@ -138,8 +146,8 @@ export interface VendorScreenProps {
 
 /**
  * TW-61, one of AMPM's vendors (Admin-Vendor, D-329): its work, what it does and where, when it is free and the
- * weddings it was offered for (D-330); and, each for the few who may read it, who to ring, where it is paid and what
- * the team thinks of it. Its quotes and contracts join with their slices (4d, 4f).
+ * weddings it was offered for (D-330); and, each for the few who may read it, who to ring, what it asked AMPM (D-332),
+ * where it is paid and what the team thinks of it. Its contracts join with their slice (4f).
  *
  *   <VendorScreen vendorId={vendorId} tabBar={<AppTabBar />} />
  */

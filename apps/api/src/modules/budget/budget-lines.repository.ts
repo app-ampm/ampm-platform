@@ -24,6 +24,16 @@ const CLIENT_SELECT = {
   },
 } as const satisfies Prisma.BudgetLineSelect;
 
+/** A vendor's proposal for a line, as the budget names it; what it costs AMPM stays with the proposal. */
+const VENDOR_PRICE = {
+  select: {
+    vendorAssignmentId: true,
+    versionNumber: true,
+    clientAmount: true,
+    assignment: { select: { status: true, vendor: { select: { name: true } } } },
+  },
+} as const satisfies Prisma.VendorProposalDefaultArgs;
+
 const TEAM_SELECT = {
   ...CLIENT_SELECT,
   projectId: true,
@@ -33,7 +43,15 @@ const TEAM_SELECT = {
   side: true,
   clientVisible: true,
   approvalId: true,
-  approval: { select: { budgetAsk: { select: { amount: true } } } },
+  approval: {
+    select: { budgetAsk: { select: { amount: true } }, vendorProposal: VENDOR_PRICE },
+  },
+  // Those that wait for the family.
+  vendorProposals: {
+    where: { status: "shared", deletedAt: null },
+    orderBy: { sharedAt: "asc" },
+    ...VENDOR_PRICE,
+  },
   hotelProposal: {
     select: { enquiryId: true, versionNumber: true, clientTotalAmount: true, decidedAt: true },
   },

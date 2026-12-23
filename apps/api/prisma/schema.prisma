@@ -379,42 +379,45 @@ model User {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  roles                 UserRole[]
-  memberships           ProjectMember[]
-  authTokens            AuthToken[]
-  preferences           NotificationPreference[]
-  auditEvents           AuditEvent[]
-  importJobs            ImportJob[]
-  sessions              Session[]
-  legalAcceptances      LegalAcceptance[]
-  legalDocumentsDrafted LegalDocument[]          @relation("LegalDocumentCreator")
-  legalDocumentsIssued  LegalDocument[]          @relation("LegalDocumentPublisher")
-  devices               UserDevice[]
-  pushTokens            PushToken[]
-  leadsOwned            Lead[]
-  leadActivities        LeadActivity[]
-  clientAccountsPrimary ClientAccount[]
-  accountContacts       AccountContact[]
-  recoveryCodes         UserRecoveryCode[]
-  conversationsAssigned Conversation[]           @relation("ConversationAssignee")
-  messagesSent          Message[]
-  commentsAuthored      Comment[]
-  approvalsRequested    Approval[]
-  approvalAnswers       ApprovalDecision[]       @relation("ApprovalApprover")
-  approvalsRecorded     ApprovalDecision[]       @relation("ApprovalRecorder")
-  milestonesSaidPaid    PaymentMilestone[]       @relation("MilestoneSaidPaid")
-  tasksOwned            Task[]                   @relation("TaskOwner")
-  tasksGiven            Task[]                   @relation("TaskCreator")
-  weddingChanges        WeddingChange[]          @relation("WeddingChanger")
-  requestsAsked         ClientRequest[]          @relation("ClientRequestAsker")
-  requestsTaken         ClientRequest[]          @relation("ClientRequestAssignee")
-  requestsAnswered      ClientRequest[]          @relation("ClientRequestResponder")
-  requestsWritten       ClientRequest[]          @relation("ClientRequestWriter")
-  weddingsLed           WeddingProject[]
-  vendorDaysVerified    VendorAvailability[]
-  vendorOptionsSent     VendorAssignment[]       @relation("VendorOptionSender")
-  vendorOptionsAnswered VendorAssignment[]       @relation("VendorOptionDecider")
-  vendorAnswersWritten  VendorAssignment[]       @relation("VendorOptionRecorder")
+  roles                  UserRole[]
+  memberships            ProjectMember[]
+  authTokens             AuthToken[]
+  preferences            NotificationPreference[]
+  auditEvents            AuditEvent[]
+  importJobs             ImportJob[]
+  sessions               Session[]
+  legalAcceptances       LegalAcceptance[]
+  legalDocumentsDrafted  LegalDocument[]          @relation("LegalDocumentCreator")
+  legalDocumentsIssued   LegalDocument[]          @relation("LegalDocumentPublisher")
+  devices                UserDevice[]
+  pushTokens             PushToken[]
+  leadsOwned             Lead[]
+  leadActivities         LeadActivity[]
+  clientAccountsPrimary  ClientAccount[]
+  accountContacts        AccountContact[]
+  recoveryCodes          UserRecoveryCode[]
+  conversationsAssigned  Conversation[]           @relation("ConversationAssignee")
+  messagesSent           Message[]
+  commentsAuthored       Comment[]
+  approvalsRequested     Approval[]
+  approvalAnswers        ApprovalDecision[]       @relation("ApprovalApprover")
+  approvalsRecorded      ApprovalDecision[]       @relation("ApprovalRecorder")
+  milestonesSaidPaid     PaymentMilestone[]       @relation("MilestoneSaidPaid")
+  tasksOwned             Task[]                   @relation("TaskOwner")
+  tasksGiven             Task[]                   @relation("TaskCreator")
+  weddingChanges         WeddingChange[]          @relation("WeddingChanger")
+  requestsAsked          ClientRequest[]          @relation("ClientRequestAsker")
+  requestsTaken          ClientRequest[]          @relation("ClientRequestAssignee")
+  requestsAnswered       ClientRequest[]          @relation("ClientRequestResponder")
+  requestsWritten        ClientRequest[]          @relation("ClientRequestWriter")
+  weddingsLed            WeddingProject[]
+  vendorDaysVerified     VendorAvailability[]
+  vendorOptionsSent      VendorAssignment[]       @relation("VendorOptionSender")
+  vendorOptionsAnswered  VendorAssignment[]       @relation("VendorOptionDecider")
+  vendorAnswersWritten   VendorAssignment[]       @relation("VendorOptionRecorder")
+  vendorProposalsShared  VendorProposal[]         @relation("VendorProposalSender")
+  vendorProposalsDecided VendorProposal[]         @relation("VendorProposalDecider")
+  vendorQuotesAdded      VendorQuote[]
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -3351,6 +3354,8 @@ model Document {
   invoices        Invoice[]
   vendorBanks     Vendor[]
   vendorAnswers   VendorAssignment[]
+  vendorQuotes    VendorQuote[]
+  vendorProposals VendorProposal[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -3681,14 +3686,15 @@ model Approval {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project       WeddingProject     @relation(fields: [projectId], references: [id])
-  requestedBy   User               @relation(fields: [requestedByUserId], references: [id])
-  supersededBy  Approval?          @relation("ApprovalReplacement", fields: [supersededByApprovalId], references: [id], onDelete: Restrict)
-  supersedes    Approval[]         @relation("ApprovalReplacement")
-  decisions     ApprovalDecision[]
-  hotelProposal HotelProposal?
-  budgetAsk     BudgetLineVersion?
-  lockedLine    BudgetLine?
+  project        WeddingProject     @relation(fields: [projectId], references: [id])
+  requestedBy    User               @relation(fields: [requestedByUserId], references: [id])
+  supersededBy   Approval?          @relation("ApprovalReplacement", fields: [supersededByApprovalId], references: [id], onDelete: Restrict)
+  supersedes     Approval[]         @relation("ApprovalReplacement")
+  decisions      ApprovalDecision[]
+  hotelProposal  HotelProposal?
+  budgetAsk      BudgetLineVersion?
+  lockedLine     BudgetLine?
+  vendorProposal VendorProposal?
 
   // CHECKs and the partial unique index "approvals_one_waiting_per_record" are raw SQL (20270112000000): one
   // question at a time about a record, at least one answer needed, and an answered one has its date.
@@ -3970,6 +3976,8 @@ model BudgetLine {
   hotelProposalId      String?          @unique @map("hotel_proposal_id") @db.Uuid
   /// The contract with a hotel or a vendor that pays for it (D-324); signing that commits the line.
   contractId           String?          @map("contract_id") @db.Uuid
+  /// The vendor of the wedding whose price the family said yes to for it (D-332).
+  vendorAssignmentId   String?          @map("vendor_assignment_id") @db.Uuid
   internalNotes        String?          @map("internal_notes") @db.Text
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -3978,18 +3986,21 @@ model BudgetLine {
   updatedBy String?   @map("updated_by") @db.Uuid
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  project         WeddingProject      @relation(fields: [projectId], references: [id])
+  project          WeddingProject      @relation(fields: [projectId], references: [id])
   /// The pair, so that a line's function is one of its own wedding's.
-  weddingFunction WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
-  category        BudgetCategory      @relation(fields: [categoryId], references: [id])
-  approval        Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
-  hotelProposal   HotelProposal?      @relation(fields: [hotelProposalId], references: [id], onDelete: Restrict)
-  versions        BudgetLineVersion[]
+  weddingFunction  WeddingFunction?    @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  category         BudgetCategory      @relation(fields: [categoryId], references: [id])
+  approval         Approval?           @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  hotelProposal    HotelProposal?      @relation(fields: [hotelProposalId], references: [id], onDelete: Restrict)
+  versions         BudgetLineVersion[]
   /// The pair, so that a line's contract is one of its own wedding's.
-  contract        Contract?           @relation(fields: [contractId, projectId], references: [id, projectId], onDelete: Restrict)
-  costEntries     CostEntry[]
-  clientRequests  ClientRequest[]
-  changes         WeddingChange[]
+  contract         Contract?           @relation(fields: [contractId, projectId], references: [id, projectId], onDelete: Restrict)
+  costEntries      CostEntry[]
+  clientRequests   ClientRequest[]
+  changes          WeddingChange[]
+  /// The pair, so that a line's vendor is one of its own wedding's.
+  vendorAssignment VendorAssignment?   @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  vendorProposals  VendorProposal[]
 
   // CHECKs in raw SQL (20270116000000, 20270117000000, 20270118000000): no amount below zero; a line the family
   // is asked about has its amount; an approved amount comes with its approval or the proposal they accepted; what
@@ -3997,6 +4008,7 @@ model BudgetLine {
   @@unique([id, projectId])
   @@index([projectId, categoryId])
   @@index([contractId, projectId])
+  @@index([vendorAssignmentId, projectId])
   @@index([functionId, projectId])
   @@index([categoryId])
   @@index([deletedAt])
@@ -4428,6 +4440,8 @@ model VendorAssignment {
   /// INTERNAL: why AMPM took it off the wedding.
   cancelReason  String?   @map("cancel_reason") @db.Text
   internalNotes String?   @map("internal_notes") @db.Text
+  /// CLIENT: the one AMPM would choose, of those offered for the same work (D-332).
+  isPick        Boolean   @default(false) @map("is_pick")
 
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy String?   @map("created_by") @db.Uuid
@@ -4444,10 +4458,15 @@ model VendorAssignment {
   decider         User?            @relation("VendorOptionDecider", fields: [clientDecisionBy], references: [id], onDelete: Restrict)
   recorder        User?            @relation("VendorOptionRecorder", fields: [clientDecisionRecordedBy], references: [id], onDelete: Restrict)
   evidence        Document?        @relation(fields: [clientDecisionEvidenceId], references: [id], onDelete: Restrict)
+  quotes          VendorQuote[]
+  proposals       VendorProposal[]
+  budgetLines     BudgetLine[]
 
   // Raw SQL (20270123000000): CHECKs that what the family sees says what they would do, that an answer has its day
   // and its person, that one written down shows how it came, that a vendor goes ahead only on the family's yes, and
   // that a cancelled one has its reason; and one standing offer of a vendor for the same work of the same function.
+  // One pick for the same work of the same function (20270124000000).
+  @@unique([id, projectId])
   @@index([projectId, categoryId])
   @@index([vendorId, status])
   @@index([functionId, projectId])
@@ -4458,4 +4477,113 @@ model VendorAssignment {
   @@index([clientDecisionEvidenceId])
   @@index([deletedAt])
   @@map("vendor_assignments")
+}
+
+/// RESTRICTED-FINANCE as a whole: what a vendor asks AMPM for its work on a wedding (data-model §10, TW-62, D-332).
+/// Each new one is the next version of the last. No client route reads this table.
+model VendorQuote {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  projectId          String    @map("project_id") @db.Uuid
+  vendorAssignmentId String    @map("vendor_assignment_id") @db.Uuid
+  versionNumber      Int       @map("version_number")
+  amount             Decimal   @db.Decimal(14, 2)
+  receivedOn         DateTime  @map("received_on") @db.Date
+  validUntil         DateTime? @map("valid_until") @db.Date
+  /// What they sent, as a file.
+  documentId         String?   @map("document_id") @db.Uuid
+  internalNotes      String?   @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String    @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pair, so that a quote is for its own wedding's vendor.
+  assignment VendorAssignment @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  author     User             @relation(fields: [createdBy], references: [id], onDelete: Restrict)
+  document   Document?        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  proposals  VendorProposal[]
+
+  // Raw SQL (20270124000000): a CHECK that no quote is below zero.
+  @@unique([vendorAssignmentId, versionNumber])
+  @@unique([id, vendorAssignmentId])
+  @@index([vendorAssignmentId, projectId])
+  @@index([createdBy])
+  @@index([documentId])
+  @@index([deletedAt])
+  @@map("vendor_quotes")
+}
+
+/// Where one version of a vendor's proposal stands. Keep in step with core `vendorProposalStatus`.
+enum VendorProposalStatus {
+  draft
+  shared
+  revision_requested
+  accepted
+  declined
+  superseded
+  withdrawn
+
+  @@map("vendor_proposal_status")
+}
+
+/// What AMPM offers a family for one vendor's work, at the price they pay (data-model §10, TW-39, D-332). Each
+/// version is fixed once it is shared, and its approval is for that version alone (AC-09.2).
+model VendorProposal {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  projectId          String               @map("project_id") @db.Uuid
+  vendorAssignmentId String               @map("vendor_assignment_id") @db.Uuid
+  versionNumber      Int                  @map("version_number")
+  title              String               @db.VarChar(255)
+  description        String?              @db.Text
+  /// What is in the price, one thing each.
+  inclusions         String[]
+  clientAmount       Decimal              @map("client_amount") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE: what it costs AMPM. Never in a client's response (A-4).
+  internalCost       Decimal?             @map("internal_cost") @db.Decimal(14, 2)
+  /// RESTRICTED-FINANCE: the vendor's quote it was built on.
+  quoteId            String?              @map("quote_id") @db.Uuid
+  validUntil         DateTime?            @map("valid_until") @db.Date
+  status             VendorProposalStatus @default(draft)
+  documentId         String?              @map("document_id") @db.Uuid
+  /// The line of the budget its price is for, chosen as it is shared; the family's yes writes the price there.
+  budgetLineId       String?              @map("budget_line_id") @db.Uuid
+  sharedAt           DateTime?            @map("shared_at") @db.Timestamptz(6)
+  sharedBy           String?              @map("shared_by") @db.Uuid
+  approvalId         String?              @unique @map("approval_id") @db.Uuid
+  decidedAt          DateTime?            @map("decided_at") @db.Timestamptz(6)
+  /// Whose answer settled it, whoever wrote it down.
+  decidedBy          String?              @map("decided_by") @db.Uuid
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  /// The pair, so that a proposal is for its own wedding's vendor.
+  assignment VendorAssignment @relation(fields: [vendorAssignmentId, projectId], references: [id, projectId], onDelete: Restrict)
+  /// The pair, so that a quote is of the same vendor for the same work.
+  quote      VendorQuote?     @relation(fields: [quoteId, vendorAssignmentId], references: [id, vendorAssignmentId], onDelete: Restrict)
+  /// The pair, so that the line is of the same wedding's budget.
+  budgetLine BudgetLine?      @relation(fields: [budgetLineId, projectId], references: [id, projectId], onDelete: Restrict)
+  approval   Approval?        @relation(fields: [approvalId], references: [id], onDelete: Restrict)
+  document   Document?        @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  sender     User?            @relation("VendorProposalSender", fields: [sharedBy], references: [id], onDelete: Restrict)
+  decider    User?            @relation("VendorProposalDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270124000000): CHECKs that no amount is below zero, that one the family was shown has its day, its
+  // sender, its approval and its line of the budget, and that an answered one has its day and its person; and at
+  // most one draft, one waiting and one accepted version of the same vendor's work.
+  @@unique([vendorAssignmentId, versionNumber])
+  @@index([projectId, status])
+  @@index([vendorAssignmentId, projectId])
+  @@index([budgetLineId, projectId])
+  @@index([quoteId, vendorAssignmentId])
+  @@index([documentId])
+  @@index([sharedBy])
+  @@index([decidedBy])
+  @@index([deletedAt])
+  @@map("vendor_proposals")
 }

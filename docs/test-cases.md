@@ -683,7 +683,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** VC; CO.
 - **Steps.** Create functions Sangeet and Reception; present a decor vendor to each with its own proposal; approve the Sangeet proposal as CO.
 - **Expected.** Sangeet assignment `selected` and its budget line `approved`; Reception assignment and proposal unchanged; the approvals tracker lists one approved and one pending.
-- **References.** Flow 4; TW-34, TW-38, TW-43, CP-27; SPEC §12.
+- **References.** Flow 4; TW-34, TW-38, TW-43, CP-27; SPEC §12. D-332. Automated in `apps/api/test/vendor-proposals.e2e-spec.ts`.
 
 #### AC-07.2 Budget totals per function and project
 - **Type and priority.** API integration, P1, Phase 2, automated.
@@ -742,7 +742,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.
 - **Steps.** Populate contacts, rating, notes, bank reference and a raw quote; fetch every client vendor route.
 - **Expected.** None of those fields in any body; portfolio media limited to client-visible assets with rights.
-- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote and the client's vendor routes join with 4d and 4e.
+- **References.** Permission-matrix §4; V-8 (Q4, Q22); D-328. The vendor's own parts are automated in `apps/api/test/vendors-private.e2e-spec.ts`, and the pictures and the family's own model in `apps/api/test/vendor-portfolio.e2e-spec.ts` (D-329); the raw quote, its cost and what a family reads of a price in `apps/api/test/vendor-proposals-access.e2e-spec.ts` (D-332).
 
 ### AC-09 Approval refers to exact design, menu or proposal version; revisions do not overwrite it
 
@@ -758,7 +758,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** CO; VC.
 - **Steps.** Approve vendor proposal version 2 on CP-27.
 - **Expected.** Approval `approved` with `version_number` 2; proposal `accepted`; files and amounts immutable (409 on edit); linked budget line status `approved` with `approved_amount` equal to the client amount and `approval_id` set; audit events on each.
-- **References.** Flow 4; TW-39, TW-36, CP-27.
+- **References.** Flow 4; TW-39, TW-36, CP-27. D-332. Automated in `apps/api/test/vendor-proposals.e2e-spec.ts`; the family’s own page joins with 4e.
 
 #### AC-09.3 Multiple approvers
 - **Type and priority.** API integration, P1, Phase 2, automated.
@@ -1240,7 +1240,7 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Type and priority.** Generated authorisation suite, P1, Phase 2, automated.
 - **Steps.** Attach a document to a vendor proposal; fetch it as CO before and after the proposal is shared; as CV; as a CO of another project.
 - **Expected.** 404, then 200, 200 (read), 404.
-- **References.** Data-model §1 visibility; architecture §6.
+- **References.** Data-model §1 visibility; architecture §6. D-332. Automated for a vendor proposal in `apps/api/test/vendor-proposals-access.e2e-spec.ts`.
 
 ### AC-21 Audit trail (SPEC §10; permission-matrix §9)
 

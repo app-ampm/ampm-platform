@@ -24,6 +24,8 @@ export interface OptionSheetProps {
 interface OptionDraft {
   readonly functionId: string;
   readonly scopeText: string;
+  /** The one AMPM would choose, of those offered for the same work. */
+  readonly isPick: boolean;
   readonly internalNotes: string;
 }
 
@@ -33,17 +35,24 @@ const asItIs = (draft: OptionDraft): OptionDraft => draft;
  * What the option says now. The option itself changes with every read, as the link to its picture does, and what is
  * typed must not start again with it.
  */
-function useStored({ function: fn, scopeText, internalNotes }: VendorOptionItem): OptionDraft {
+function useStored(option: VendorOptionItem): OptionDraft {
+  const { function: fn, scopeText, isPick, internalNotes } = option;
   const functionId = fn?.id ?? NONE;
   return useMemo(
-    () => ({ functionId, scopeText: scopeText ?? "", internalNotes: internalNotes ?? "" }),
-    [functionId, scopeText, internalNotes],
+    () => ({
+      functionId,
+      scopeText: scopeText ?? "",
+      isPick,
+      internalNotes: internalNotes ?? "",
+    }),
+    [functionId, scopeText, isPick, internalNotes],
   );
 }
 
-const bodyOf = ({ functionId, scopeText, internalNotes }: OptionDraft) => ({
+const bodyOf = ({ functionId, scopeText, isPick, internalNotes }: OptionDraft) => ({
   functionId: functionId === NONE ? null : functionId,
   scopeText: textOrNull(withoutNul(scopeText)),
+  isPick,
   internalNotes: textOrNull(withoutNul(internalNotes)),
 });
 

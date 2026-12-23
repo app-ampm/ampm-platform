@@ -88,6 +88,14 @@ describe("ruleGroups", () => {
     expect(valueOf("vendors.availability", value, "maxAgeDays")).toBe("30 days");
   });
 
+  it("says who of a family answers about a vendor's price (D-332)", () => {
+    const value = CONFIG_REGISTRY["approvals.policy"].default;
+    expect(valueOf("approvals.policy", value, "vendorProposalDecisions")).toBe("1 person");
+    expect(ruleName("approvals.policy", "vendorProposalDecisions")).toBe(
+      "Who must say yes to a vendor’s price",
+    );
+  });
+
   it("names a field as the page does", () => {
     expect(ruleName("hotel.verification_policy", "maxAgeDays")).toBe("Rates count as old after");
     expect(ruleName("hotel.verification_policy", "graceDays")).toBe("Grace days");

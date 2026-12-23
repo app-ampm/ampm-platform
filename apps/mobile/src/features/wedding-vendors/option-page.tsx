@@ -3,6 +3,9 @@ import { useState } from "react";
 import type { VendorOptionItem, WeddingProjectStaffView } from "@ampm/core";
 import { Columns, Stack, useLayoutAt } from "@ampm/ui";
 
+import { QuotesPanel } from "@/features/vendor-prices/quotes-panel";
+import { VendorPrice } from "@/features/vendor-prices/vendor-price";
+
 import { OptionAnswerPanel } from "./option-answer-panel";
 import { OptionDaysPanel } from "./option-days-panel";
 import { OptionHeading, type OptionAsking } from "./option-heading";
@@ -17,16 +20,18 @@ import { VendorAnswerSheet } from "./vendor-answer-sheet";
 export interface OptionPageProps {
   readonly wedding: WeddingProjectStaffView;
   readonly option: VendorOptionItem;
+  /** Every vendor of the wedding, this one among them. */
+  readonly options: readonly VendorOptionItem[];
   /** Those of the family who can answer, for who writes an answer down. */
   readonly approvers: readonly Approver[];
 }
 
-interface PartsProps extends Pick<OptionPageProps, "wedding" | "option"> {
+interface PartsProps extends Pick<OptionPageProps, "wedding" | "option" | "options"> {
   readonly onAsk: (asking: OptionAsking) => void;
 }
 
-/** The vendor, the family's answer and its days; what only the team reads stands beside them on a computer. */
-function OptionParts({ wedding, option, onAsk }: PartsProps) {
+/** The vendor, the family's answer, its price and its days; what only the team reads stands beside them on a computer. */
+function OptionParts({ wedding, option, options, onAsk }: PartsProps) {
   const isWide = useLayoutAt("lg");
   const rights = useVendorOptionPermissions(wedding).rightsOn(option);
   const main = (
@@ -35,11 +40,13 @@ function OptionParts({ wedding, option, onAsk }: PartsProps) {
       {option.answer ? (
         <OptionAnswerPanel projectId={wedding.id} optionId={option.id} answer={option.answer} />
       ) : null}
+      <VendorPrice wedding={wedding} option={option} options={options} />
       {"days" in option ? <OptionDaysPanel days={option.days} /> : null}
     </Stack>
   );
   const team = (
     <Stack gap={4.5}>
+      <QuotesPanel wedding={wedding} option={option} />
       <OptionTeamParts projectId={wedding.id} option={option} rights={rights} />
     </Stack>
   );
@@ -64,14 +71,14 @@ function OptionParts({ wedding, option, onAsk }: PartsProps) {
  *
  *   <OptionPage wedding={wedding} option={option} approvers={approvers} />
  */
-export function OptionPage({ wedding, option, approvers }: OptionPageProps) {
+export function OptionPage({ wedding, option, options, approvers }: OptionPageProps) {
   const [asking, setAsking] = useState<OptionAsking | null>(null);
   const { decisions } = useVendorOptionPermissions(wedding).rightsOn(option);
   const onClose = (): void => setAsking(null);
   const projectId = wedding.id;
   return (
     <>
-      <OptionParts wedding={wedding} option={option} onAsk={setAsking} />
+      <OptionParts {...{ wedding, option, options }} onAsk={setAsking} />
       <SendOptionsSheet
         wedding={wedding}
         options={[option]}

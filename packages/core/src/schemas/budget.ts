@@ -68,6 +68,15 @@ export const budgetLineClientView = z.object({
 });
 export type BudgetLineClientView = z.infer<typeof budgetLineClientView>;
 
+/** A vendor's work at the price AMPM offers it to the family. */
+const vendorPrice = {
+  /** The vendor on the wedding, whose page has the proposal. */
+  optionId: uuid,
+  vendorName: z.string(),
+  versionNumber: z.number().int(),
+  amount: money,
+};
+
 const teamLineFields = {
   ...lineFields,
   side: budgetSide.nullable(),
@@ -91,6 +100,16 @@ const teamLineFields = {
       acceptedAt: isoDateTime.nullable(),
     })
     .nullable(),
+  /** The vendor's proposal whose price the family said yes to for it (D-332); null for any other line. */
+  vendorProposal: z
+    .object({
+      ...vendorPrice,
+      /** The vendor is still on the wedding, so another price is another version of its proposal. */
+      isStanding: z.boolean(),
+    })
+    .nullable(),
+  /** Vendors' proposals for it that wait for the family: a choice between them when there are several. */
+  vendorsAsked: z.array(z.object(vendorPrice)),
   /** What the family was last asked about it, answered or not; null when it never was. */
   asked: z
     .object({

@@ -21,7 +21,9 @@ import { assertWeddingOpen } from "../../approvals/approval-requests.service.js"
 import { WeddingRecords } from "../../projects/wedding-records.service.js";
 import { VendorOptionChecks } from "./vendor-option-checks.service.js";
 import { VendorOptionsReads, type OptionAt } from "./vendor-options-reads.service.js";
+import { VendorOptionEndings } from "./vendor-option-endings.js";
 import { VendorOptionsRepository, type VendorOptionRow } from "./vendor-options.repository.js";
+import { VendorPicksRepository } from "./vendor-picks.repository.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -42,6 +44,8 @@ export class VendorOptionsService {
     private readonly options: VendorOptionsRepository,
     private readonly checks: VendorOptionChecks,
     private readonly reads: VendorOptionsReads,
+    private readonly picks: VendorPicksRepository,
+    private readonly endings: VendorOptionEndings,
     private readonly audit: AuditService,
   ) {}
 
@@ -79,15 +83,19 @@ export class VendorOptionsService {
     await this.records.requireOpen(principal, access, at.projectId);
     await this.write(async (tx) => {
       const row = await this.held(at, tx);
-      const { functionId, scopeText, internalNotes } = row;
-      const stored = { functionId, scopeText, internalNotes };
+      const { functionId, scopeText, internalNotes, isPick } = row;
+      const stored = { functionId, scopeText, internalNotes, isPick };
       const changes = changesOf<VendorOptionUpdateRequest>(stored, request);
       if (!isChanged(changes)) return;
       assertChangeable(row, changes.after);
       if (changes.after.functionId !== undefined) {
         await this.checks.assertFunction(at.projectId, changes.after.functionId, tx);
       }
-      await this.options.update(row.id, defined(changes.after), staffId(principal), tx);
+      const actorId = staffId(principal);
+      const patch = defined(changes.after);
+      // One pick for the same work of the same function: the one before it gives way.
+      if (patch.isPick ?? row.isPick) await this.picks.clear({ ...row, ...patch }, actorId, tx);
+      await this.options.update(row.id, { isPick: row.isPick, ...patch }, actorId, tx);
       await this.record(
         { action: "update", entityId: row.id, projectId: at.projectId, ...changes },
         tx,
@@ -139,6 +147,7 @@ export class VendorOptionsService {
       }
       const patch = { status: "cancelled", cancelReason: reason } as const;
       await this.options.update(id, patch, staffId(principal), tx);
+      await this.endings.ended(id, staffId(principal), tx);
       await this.record(
         { action: "update", entityId: id, projectId, before: { status }, after: patch },
         tx,
@@ -177,7 +186,10 @@ const OVER = "This vendor is off the wedding already";
 
 /** What the family was shown keeps its function and its words; what they chose keeps what it does. */
 function assertChangeable(row: VendorOptionRow, change: Partial<VendorOptionUpdateRequest>): void {
-  const { functionId, scopeText } = change;
+  const { functionId, scopeText, isPick } = change;
+  if (isPick === true && !STILL_OFFERED.includes(row.status)) {
+    throw errors.conflict("The family has decided on them, so there is nothing left to pick");
+  }
   if (functionId === undefined && scopeText === undefined) return;
   if (!STILL_OFFERED.includes(row.status)) {
     throw errors.conflict(
@@ -198,8 +210,10 @@ function assertChangeable(row: VendorOptionRow, change: Partial<VendorOptionUpda
 }
 
 /** The fields that change, with none of them undefined. */
-function defined({ functionId, scopeText, internalNotes }: Partial<VendorOptionUpdateRequest>) {
+function defined(change: Partial<VendorOptionUpdateRequest>) {
+  const { functionId, scopeText, internalNotes, isPick } = change;
   return {
+    ...(isPick === undefined ? {} : { isPick }),
     ...(functionId === undefined ? {} : { functionId }),
     ...(scopeText === undefined ? {} : { scopeText }),
     ...(internalNotes === undefined ? {} : { internalNotes }),

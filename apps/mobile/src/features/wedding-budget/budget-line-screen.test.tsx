@@ -21,8 +21,12 @@ import {
   budgetOf,
   FLOWERS,
   FROM_PROPOSAL,
+  FRAMES_PRICE,
   HALL,
+  PHOTOS,
+  PHOTOS_AGREED,
   rupees,
+  SHUTTER_PRICE,
 } from "./wedding-budget.test-utils";
 
 const mockPush = jest.fn();
@@ -117,6 +121,34 @@ describe("one line of the budget (TW-37, D-323)", () => {
     expect(began.getByText("₹48,00,000, accepted with the hotel’s proposal")).toBeOnTheScreen();
     await press("budget-line-enquiry");
     expect(mockPush).toHaveBeenCalledWith(`/enquiries/${ENQUIRY_ID}`);
+  });
+});
+
+describe("a line a vendor's price is for (D-332)", () => {
+  it("opens each vendor the family is choosing between, and asks about it in no other way", async () => {
+    await renderWithApi(pageOf(PHOTOS), budgetApi(priyasMe(), { lines: [PHOTOS] }).fetch);
+    expect(await screen.findByText(/^They’re choosing between Monsoon Frames/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("budget-line-ask")).toBeNull();
+    expect(await screen.findByRole("link", { name: "Open Monsoon Frames" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("link", { name: "Open Second Shutter" }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/weddings/[projectId]/vendors/[optionId]",
+      params: { projectId: WEDDING_ID, optionId: SHUTTER_PRICE.optionId },
+    });
+  });
+
+  it("opens the vendor they agreed to, and none that is off the wedding", async () => {
+    const { vendorProposal } = PHOTOS_AGREED;
+    const left = vendorProposal && { ...vendorProposal, isStanding: false };
+    const lines = [PHOTOS_AGREED, { ...PHOTOS_AGREED, id: HALL.id, vendorProposal: left }];
+    const { fetch } = budgetApi(priyasMe(), { lines });
+    await renderWithApi(pageOf(PHOTOS_AGREED), fetch);
+    const link = `budget-line-vendor-${FRAMES_PRICE.optionId}`;
+    expect(await screen.findByTestId(link)).toBeOnTheScreen();
+    await screen.unmount();
+    await renderWithApi(pageOf(HALL), fetch);
+    expect(await screen.findByText(/^The family said yes to Monsoon Frames/)).toBeOnTheScreen();
+    expect(screen.queryByTestId(link)).toBeNull();
   });
 });
 
