@@ -32,6 +32,8 @@ export interface TurnstileRenderOptions {
   readonly "unsupported-callback": () => void;
   /** The check now asks the visitor to tick a box: how long it takes is theirs, not Turnstile's. */
   readonly "before-interactive-callback": () => void;
+  /** The visitor has answered it. */
+  readonly "after-interactive-callback": () => void;
 }
 
 /** The slice of `window.turnstile` the form calls. */

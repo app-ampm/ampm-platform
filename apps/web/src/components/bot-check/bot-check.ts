@@ -49,6 +49,8 @@ export interface WidgetEvents {
   readonly onCheck: (check: BotCheck) => void;
   /** It asks the visitor to tick a box. */
   readonly onInteractive: () => void;
+  /** The visitor ticked it; Turnstile decides now. */
+  readonly onAnswered: () => void;
   /** It cannot pass this visitor, with a code for the log. */
   readonly onFail: (reason: string) => void;
 }
@@ -66,7 +68,7 @@ export interface WidgetEvents {
 export function renderBotCheck(
   turnstile: TurnstileApi,
   target: BotCheckTarget,
-  { onCheck, onInteractive, onFail }: WidgetEvents,
+  { onCheck, onInteractive, onAnswered, onFail }: WidgetEvents,
 ): RunningCheck {
   // Drawn into afresh: whatever a failed attempt left in the container would make Turnstile refuse it.
   if (typeof target.container !== "string") target.container.replaceChildren();
@@ -85,6 +87,7 @@ export function renderBotCheck(
     },
     "unsupported-callback": () => onFail("unsupported"),
     "before-interactive-callback": onInteractive,
+    "after-interactive-callback": onAnswered,
   });
   if (!widgetId) throw new Error("Turnstile drew no widget");
   return {
@@ -116,6 +119,7 @@ class FormBotCheck implements BotCheckMount {
   private running: RunningCheck | null = null;
   private isMounted = true;
   private isOwn = false;
+  private hasPassed = false;
   private patience: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
@@ -131,6 +135,7 @@ class FormBotCheck implements BotCheckMount {
   reset(): boolean {
     if (this.running === null) return false;
     this.running.reset();
+    this.hasPassed = false;
     if (!this.isOwn) this.waitForTurnstile();
     return true;
   }
@@ -158,6 +163,10 @@ class FormBotCheck implements BotCheckMount {
     return renderBotCheck(turnstile, this.target, {
       onCheck: (check) => this.onTurnstile(check),
       onInteractive: () => clearTimeout(this.patience),
+      onAnswered: () => {
+        // Told in either order: a pass already held is not waited for again.
+        if (!this.hasPassed) this.waitForTurnstile();
+      },
       onFail: (reason) => {
         if (!this.isOwn) this.runOwn(reason);
       },
@@ -173,12 +182,14 @@ class FormBotCheck implements BotCheckMount {
   private onTurnstile(check: BotCheck): void {
     if (!this.isMounted || this.isOwn) return;
     clearTimeout(this.patience);
-    if (check.status === "checking") this.waitForTurnstile();
+    this.hasPassed = check.status === "passed";
+    if (!this.hasPassed) this.waitForTurnstile();
     this.report(check);
   }
 
   private waitForTurnstile(): void {
     clearTimeout(this.patience);
+    if (!this.isMounted || this.isOwn) return;
     this.patience = setTimeout(() => this.runOwn("slow"), TURNSTILE_PATIENCE_MS);
   }
 
