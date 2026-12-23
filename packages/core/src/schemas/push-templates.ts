@@ -122,6 +122,7 @@ export const PUSH_ONLY_TEMPLATES: Readonly<Record<string, NotificationTemplate>>
   "approval.settled": push("Your family has answered", "Open it to see what was decided."),
   "approval.sent": push("A family was asked for their answer", "You’ll hear when they give it."),
   "budget.answered": push("A family answered about their budget", "Open the budget to see it."),
+  "vendor.answered": push("A family answered about a vendor", "Open the vendors to see it."),
   "payment.invoice_sent": push("AMPM sent you an invoice", "Open it to see the day it is due."),
   "payment.due_soon": push("A wedding payment is due soon", "Open it to see how to pay."),
   "payment.late": push("A wedding payment is late", "Open it. If you’ve paid, tell AMPM."),

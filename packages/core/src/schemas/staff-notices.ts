@@ -225,6 +225,7 @@ const PATHS: Readonly<Record<StaffNoticeSubject, (id: string | null) => string>>
   enquiries: () => "/enquiries",
   wedding: (id) => (id ? `/weddings/${id}` : "/weddings"),
   budget: (id) => (id ? `/weddings/${id}/budget` : "/weddings"),
+  vendors: (id) => (id ? `/weddings/${id}/vendors` : "/weddings"),
   payments: (id) => (id ? `/weddings/${id}/payments` : "/weddings"),
   request: (id) => (id ? `/weddings/requests/${id}` : "/weddings/requests"),
   task: (id) => (id ? `/tasks/${id}` : "/tasks"),

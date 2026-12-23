@@ -145,12 +145,25 @@ export async function removeTestRequests(
   await prisma.clientRequest.deleteMany({ where: { id: ids } });
 }
 
-/** Removes the test weddings whose name starts so, with their members, budgets, tasks, requests, functions, hotels and venues. */
+/** Removes the vendors offered to the test weddings whose name starts so, or named so, with what shows each answer. */
+async function removeTestVendorOptions(prisma: PrismaService, prefix: string): Promise<void> {
+  const named = { name: { startsWith: prefix } };
+  const where = { OR: [{ project: named }, { vendor: named }] };
+  const rows = await prisma.vendorAssignment.findMany({ where, select: { id: true } });
+  const ids = { in: rows.map(({ id }) => id) };
+  const document = { ownerType: "vendor_assignment", ownerId: ids } as const;
+  await prisma.vendorAssignment.deleteMany({ where: { id: ids } });
+  await prisma.documentAccessLink.deleteMany({ where: { document } });
+  await prisma.document.deleteMany({ where: document });
+}
+
+/** Removes the test weddings whose name starts so, with their members, budgets, tasks, requests, vendors, functions, hotels and venues. */
 export async function removeTestWeddings(prisma: PrismaService, prefix: string): Promise<void> {
   const project = { name: { startsWith: prefix } };
   await removeTestApprovals(prisma, prefix);
   await removeTestTasks(prisma, { project });
   await removeTestRequests(prisma, { project });
+  await removeTestVendorOptions(prisma, prefix);
   await prisma.projectMember.deleteMany({ where: { project } });
   await prisma.functionProgrammeItem.deleteMany({ where: { weddingFunction: { project } } });
   await prisma.weddingFunction.deleteMany({ where: { project } });
@@ -159,8 +172,9 @@ export async function removeTestWeddings(prisma: PrismaService, prefix: string):
   await prisma.weddingProject.deleteMany({ where: project });
 }
 
-/** Removes every vendor whose name starts with the tag, with their days, links and papers. */
+/** Removes every vendor whose name starts with the tag, with their days, links and papers, and what was offered. */
 export async function removeTestVendors(prisma: PrismaService, tag: string): Promise<void> {
+  await removeTestVendorOptions(prisma, tag);
   const rows = await prisma.vendor.findMany({
     where: { name: { startsWith: tag } },
     select: { id: true },

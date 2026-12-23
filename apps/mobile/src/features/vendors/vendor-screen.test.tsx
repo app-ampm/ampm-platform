@@ -4,6 +4,8 @@ import type * as UiModule from "@ampm/ui";
 import { pendingFetch } from "../../test/api";
 import { setToday } from "../../test/clock";
 import { fireEvent, screen, waitFor, within } from "../../test/render";
+import { ON_IT } from "../wedding-functions/wedding-functions.test-utils";
+import { WEDDING_ID } from "../weddings/weddings.test-utils";
 import { VendorScreen } from "./vendor-screen";
 import {
   clientViewFixture,
@@ -13,6 +15,7 @@ import {
   FRAMES_ID,
   ok,
   OLD_DAYS_ID,
+  PHOTOGRAPHY_ID,
   renderWithApi,
   TODAY,
   vendorsApi,
@@ -48,13 +51,13 @@ beforeEach(() => {
 });
 
 describe("what each role is given", () => {
-  const PRIVATE = ["contact", "notes", "bank-details", "availability", "portfolio"];
+  const PRIVATE = ["contact", "notes", "bank-details", "availability", "portfolio", "weddings"];
 
   it.each([
-    ["VC", ["contact", "notes", "availability", "portfolio"]],
-    ["SA", ["contact", "notes", "bank-details", "availability", "portfolio"]],
-    ["FA", ["bank-details"]],
-    ["PM", ["availability", "portfolio"]],
+    ["VC", ["contact", "notes", "availability", "portfolio", "weddings"]],
+    ["SA", ["contact", "notes", "bank-details", "availability", "portfolio", "weddings"]],
+    ["FA", ["bank-details", "weddings"]],
+    ["PM", ["availability", "portfolio", "weddings"]],
     ["SM", []],
   ] as const)("asks only for what %s may read", async (role, parts) => {
     const api = vendorsApi(weddingsMe([role]));
@@ -208,6 +211,60 @@ describe("when they are free", () => {
     expect(await screen.findByTestId(`vendor-days-${DAYS_ID}`)).toBeOnTheScreen();
     expect(screen.queryByTestId("vendor-days-add")).toBeNull();
     expect(screen.queryByTestId(`vendor-days-edit-${DAYS_ID}`)).toBeNull();
+  });
+});
+
+describe("the weddings they were offered for (D-330)", () => {
+  const PHOTOGRAPHY = { id: PHOTOGRAPHY_ID, name: "Photography" };
+  const theirs = {
+    id: "018f0000-0000-7000-8000-000000110001",
+    wedding: { id: WEDDING_ID, name: "Ananya & Kabir" },
+    category: PHOTOGRAPHY,
+    function: null,
+    from: "2027-02-12",
+    to: "2027-02-14",
+    status: "selected",
+    isPresented: true,
+  };
+  const elsewhere = {
+    ...theirs,
+    id: "018f0000-0000-7000-8000-000000110002",
+    wedding: { id: "018f0000-0000-7000-8000-0000000e0009", name: "Tara & Dev" },
+    function: { id: DAYS_ID, name: "Sangeet", functionDate: "2027-03-05" },
+    from: "2027-03-05",
+    to: "2027-03-05",
+    status: "option",
+    isPresented: false,
+  };
+  const routes = {
+    [`${FRAMES}/weddings`]: () => ok({ items: [elsewhere, theirs], nextCursor: null }),
+  };
+
+  it("say what for, when and where it stands, and open only where the person works", async () => {
+    await renderWithApi(page, vendorsApi(weddingsMe(["VC"], ON_IT), routes).fetch);
+    const panel = within(await screen.findByTestId("vendor-weddings"));
+    expect(await panel.findByText("Photography, Sangeet. 5 Mar 2027")).toBeOnTheScreen();
+    expect(panel.getByText("Not sent yet")).toBeOnTheScreen();
+    expect(panel.getByText("Photography. 12–14 Feb 2027")).toBeOnTheScreen();
+    expect(panel.getByText("Chosen")).toBeOnTheScreen();
+    expect(panel.queryByRole("link", { name: /^Tara & Dev/ })).toBeNull();
+    await fireEvent.press(panel.getByRole("link", { name: /^Ananya & Kabir/ }));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/weddings/[projectId]/vendors/[optionId]",
+      params: { projectId: WEDDING_ID, optionId: theirs.id },
+    });
+  });
+
+  it("say so when there are none", async () => {
+    await renderWithApi(page, vendorsApi(weddingsMe(["VC"])).fetch);
+    expect(await screen.findByText("Not offered for a wedding yet.")).toBeOnTheScreen();
+  });
+
+  it("leave the rest of the page there when they could not be read", async () => {
+    const failing = { [`${FRAMES}/weddings`]: () => failure("internal", 500) };
+    await renderWithApi(page, vendorsApi(weddingsMe(["VC"]), failing).fetch);
+    expect(await screen.findByRole("button", { name: /Try again/ })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Monsoon Frames" })).toBeOnTheScreen();
   });
 });
 

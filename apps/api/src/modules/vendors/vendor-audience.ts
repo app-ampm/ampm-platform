@@ -11,6 +11,8 @@ export const VENDOR_BANK_DETAILS = "vendors.vendor_bank_details";
 /** INTERNAL, and not for every reader of the profiles: when a vendor is free. */
 export const VENDOR_AVAILABILITY = "vendors.vendor_availability";
 export const VENDOR_PROFILES = "vendors.vendor_profiles_client_fields";
+/** The vendors of a wedding, and what its family says of each. */
+export const VENDOR_ASSIGNMENTS = "vendors.vendor_assignments_client_decisions";
 
 /** What a principal reads of a vendor in the list, beyond what every reader of the profiles gets. */
 export interface VendorAudience {

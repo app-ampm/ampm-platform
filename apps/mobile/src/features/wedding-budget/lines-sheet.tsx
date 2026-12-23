@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { useAskAboutBudget, useShareBudgetLines } from "@ampm/api-client";
@@ -13,6 +12,7 @@ import { Button, Callout, Checkbox, DateInput, Sheet, Stack, Text } from "@ampm/
 import { useAnswerDay } from "@/features/wedding-approvals/use-answer-day";
 import { useLast } from "@/features/weddings/use-last";
 import { useSheetChange } from "@/features/weddings/use-sheet-change";
+import { useTicked, type Ticked } from "@/features/weddings/use-ticked";
 
 import { lineDetail, linesCount, priceText } from "./budget.format";
 import { useAskedSize } from "./use-asked-size";
@@ -29,32 +29,11 @@ export interface LinesSheetProps {
   readonly onClose: () => void;
 }
 
-const NONE: ReadonlySet<string> = new Set();
 const NO_LINES: readonly string[] = [];
-
-/** Which lines are ticked, none each time the sheet opens. */
-function useTicked(lines: readonly BudgetLineInternalView[], isOpen: boolean) {
-  const [ticked, setTicked] = useState(NONE);
-  useEffect(() => {
-    if (isOpen) setTicked(NONE);
-  }, [isOpen]);
-  const isAlone = lines.length === 1;
-  const chosen = isAlone ? lines : lines.filter(({ id }) => ticked.has(id));
-  const tick = (id: string, isOn: boolean): void =>
-    setTicked(
-      (before) => new Set([...before].filter((each) => each !== id).concat(isOn ? id : [])),
-    );
-  const most = lines.slice(0, MAX_BUDGET_LINES_AT_ONCE);
-  const isAll = chosen.length >= most.length;
-  const tickAll = (): void => setTicked(isAll ? NONE : new Set(most.map(({ id }) => id)));
-  return { isAlone, chosen, ticked, tick, isAll, tickAll };
-}
-
-type Ticked = ReturnType<typeof useTicked>;
 
 interface ChoicesProps {
   readonly lines: readonly BudgetLineInternalView[];
-  readonly choice: Ticked;
+  readonly choice: Ticked<BudgetLineInternalView>;
 }
 
 function Choices({ lines, choice: { ticked, tick, isAll, tickAll } }: ChoicesProps) {
@@ -129,7 +108,7 @@ function chosenWords(chosen: readonly BudgetLineInternalView[]): string {
 function useLinesSheet({ projectId, act, lines, onClose }: LinesSheetProps) {
   const isOpen = act !== null;
   const shown = useLast(act) ?? "ask";
-  const choice = useTicked(lines, isOpen);
+  const choice = useTicked(lines, isOpen, MAX_BUDGET_LINES_AT_ONCE);
   const answerDay = useAnswerDay(isOpen);
   const { send, isPending } = useAct({ projectId, onClose });
   const lineIds = choice.chosen.map(({ id }) => id);

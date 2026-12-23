@@ -7,6 +7,7 @@ const NOTES = "vendors.vendor_internal_rating_notes";
 const BANK = "vendors.vendor_bank_details";
 const DAYS = "vendors.vendor_availability";
 const CATEGORIES = "vendors.vendor_categories";
+const WEDDINGS = "vendors.vendor_assignments_client_decisions";
 const MEDIA = "documents.media_assets";
 /** Pictures of vendors: the Vendor Coordinator's grant of "Media assets" is for these alone (§5.14). */
 const OF_VENDORS = { subjects: ["vendor"] } as const;
@@ -34,6 +35,8 @@ export interface VendorPermissions {
   /** Pictures of their work, those no family sees yet among them. */
   readonly photos: PartPermission;
   readonly canEditCategories: boolean;
+  /** The weddings a vendor was offered for, or those of them they work on. */
+  readonly canReadWeddings: boolean;
 }
 
 /**
@@ -66,5 +69,6 @@ export function useVendorPermissions(): VendorPermissions {
       canWrite: isOpen && access.can(`${MEDIA}.create`, OF_VENDORS),
     },
     canEditCategories: may(`${CATEGORIES}.update`),
+    canReadWeddings: isOpen && access.holds(`${WEDDINGS}.read`),
   };
 }

@@ -16,6 +16,7 @@ import { Prisma } from "../../generated/prisma/client.js";
 import { AuditService, type AuditInput } from "../../policy/audit.service.js";
 import { staffId, type Principal } from "../../policy/principal.types.js";
 import { MediaService } from "../media/media.service.js";
+import { VendorOptionsRepository } from "./options/vendor-options.repository.js";
 import { vendorAudienceOf } from "./vendor-audience.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorCategoriesService } from "./vendor-categories.service.js";
@@ -28,6 +29,8 @@ import {
 import { toVendorListItem, toVendorProfile } from "./vendors.view.js";
 
 const NAME_TAKEN = "There is a vendor with this name in this city already";
+const ON_A_WEDDING =
+  "This vendor was put on a wedding, so it stays on the list. Mark it “Not now” to stop using it.";
 
 /**
  * AMPM's vendors (TW-60, TW-61, D-328): the list, and each one's profile. A vendor is one of its name in its city.
@@ -40,6 +43,7 @@ export class VendorsService {
     private readonly prisma: PrismaService,
     private readonly vendors: VendorsRepository,
     private readonly categories: VendorCategoriesService,
+    private readonly options: VendorOptionsRepository,
     private readonly availability: VendorAvailabilityReads,
     private readonly media: MediaService,
     private readonly audit: AuditService,
@@ -117,10 +121,14 @@ export class VendorsService {
     });
   }
 
-  /** Takes a vendor off the list. Nothing is lost: the row stays, with who took it off. */
+  /**
+   * Takes a vendor off the list. Nothing is lost: the row stays, with who took it off. One that was put on a wedding
+   * stays on it, and on the list.
+   */
   remove(principal: Principal, id: string): Promise<VendorRemovedResponse> {
     return this.prisma.$transaction(async (tx) => {
       const { name, baseCity } = await this.held(id, tx);
+      if (await this.options.isUsed(id, tx)) throw errors.conflict(ON_A_WEDDING);
       await this.vendors.softDelete(id, staffId(principal), tx);
       const images = { before: { name, baseCity }, after: { deleted: true } };
       await this.record({ action: "delete", entityId: id, ...images }, tx);

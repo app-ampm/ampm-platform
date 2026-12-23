@@ -199,6 +199,7 @@ const ONE_VENDOR: Readonly<Record<string, Route>> = {
     ok({ paper: { versionNumber: 1, addedAt: "2026-11-06T06:30:00.000Z" } }),
   [`${FRAMES}/availability`]: (init) => answersFor(init?.method, { items: DAYS }, DAYS[0]),
   [`${FRAMES}/availability/${DAYS_ID}`]: () => ok(DAYS[0]),
+  [`${FRAMES}/weddings`]: () => ok({ items: [], nextCursor: null }),
   [`${FRAMES}/availability/${OLD_DAYS_ID}/confirm`]: () => ok({ ...DAYS[1], isStale: false }),
 };
 

@@ -21,7 +21,8 @@ import { SIDE_NAME, WHOLE_WEDDING } from "./budget.format";
  */
 
 /** The choice that a line is for all of the wedding, and the one that nobody has said who it is bought from. */
-const NONE = "none";
+/** The choice that stands for none: the whole wedding, no side. */
+export const NONE = "none";
 
 export interface BudgetLineDraft {
   readonly title: string;

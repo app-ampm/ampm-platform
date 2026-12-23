@@ -267,6 +267,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   approval: "check-circle",
   request: "inbox",
   budget: "wallet",
+  vendor: "truck",
   task: "list-checks",
 };
 

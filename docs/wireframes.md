@@ -1167,6 +1167,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Actions.** Present; Record client decision on behalf with evidence (PM (a), SA); New proposal (TW-39); Contract (TW-63); Cancel with reason.
 **States.** Vendor booked elsewhere on the date: warning on present.
 **Rules.** Fewer than five options never blocks presenting (SPEC §12).
+**As built (4c, D-330).** The wedding's Vendors tab, /weddings/[projectId]/vendors: a card for each kind of work instead of a board of columns, with chips that count them, and those turned down or taken off folded below. Vendors are added first, several at once, for one function or the whole wedding, and sent after, all or none; one can't be sent before somebody has written what it would do. The picker says whether each is free on the days, and a warning stops nothing. One vendor's page is /vendors/[optionId]: what it would do, its days, the family's answer with the message that shows it, whom to ring, and the team's notes. The Vendor Coordinator writes down interest, a shortlist or a no; a yes is the Project Manager's or the Super Admin's to write down. No proposal, contract or deliverables yet (4d, 4f).
 **Phase and references.** 2 · P-9 (Q5).
 
 ### TW-39 Vendor proposal editor
@@ -1307,7 +1308,7 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Columns (name, categories, base city, service area, status, rating (RESTRICTED-NOTES, VC and SA only), availability indicator for a chosen date, portfolio count, active assignments); filters; New vendor; bulk status.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`.
 **As built (4a, D-328).** The list answers about up to 31 days at once, to the roles that read availability (VC, SA, PM), and can leave out whoever is taken on any of them.
-**As built (4b, D-329).** /vendors: a table from 768, rows on a phone. What vendors do are chips with their counts; the status and the days are under Filters. Bulk status changes up to 200 at once, all or none. The first picture a family may see is the vendor's own on the list, a drawing until there is one. No column for the assignments, the contract or the number of pictures: they join with 4c and 4f.
+**As built (4b, D-329).** /vendors: a table from 768, rows on a phone. What vendors do are chips with their counts; the status and the days are under Filters. Bulk status changes up to 200 at once, all or none. The first picture a family may see is the vendor's own on the list, a drawing until there is one. No column for the assignments, the contract or the number of pictures: they join with 4f.
 **Phase and references.** 2 · A-22.
 
 ### TW-61 Vendor profile editor
@@ -1316,7 +1317,8 @@ The venue sheet on the Venues tab (synthetic values; the m² boxes are read-only
 **Regions.** Tabs: Profile (name, client description, website, Instagram, base city, service area, categories, status); Contacts (RESTRICTED-CONTACT); Internal (rating, notes; RESTRICTED-NOTES); Compliance (GSTIN; bank details document RESTRICTED-BANK); Availability (date ranges with status, verified date, source); Portfolio (media with rights); Assignments (across projects); Quotes (TW-62); Contracts (TW-63). Preview as client shows the option card.
 **Fields.** `vendors`, `vendor_category_links`, `vendor_availability`, `media_assets`, `vendor_assignments`, `vendor_quotes`, `contracts`.
 **As built (4a, D-328).** Contacts, the internal part and the bank details are each read and written on a route of their own, so the page asks only for the parts its reader may have. The bank details are one paper Finance attaches; the Super Admin and Finance alone open it.
-**As built (4b, D-329).** /vendors/[vendorId], one page of panels instead of tabs, and only the panels its reader may have. The profile is changed at /edit; the contact, the rating with the notes, and each run of days in a sheet of its own. The pictures are at /photos and the client preview at /preview, drawn from the family's own model. No Quotes, Contracts or Assignments yet (4c, 4d, 4f).
+**As built (4b, D-329).** /vendors/[vendorId], one page of panels instead of tabs, and only the panels its reader may have. The profile is changed at /edit; the contact, the rating with the notes, and each run of days in a sheet of its own. The pictures are at /photos and the client preview at /preview, drawn from the family's own model. No Quotes or Contracts yet (4d, 4f).
+**As built (4c, D-330).** A Weddings panel: each wedding the vendor was offered for, what for, when and where it stands, the latest first, and a way to it for whoever works on that wedding. The Vendor Coordinator reads them all, a Project Manager their own.
 **Phase and references.** 2 · GP-21, P-3.
 
 ### TW-62 Vendor quotes

@@ -717,26 +717,26 @@ All automated suites run against synthetic data from the seed in §7 (V-15). Job
 - **Principal.** VC; CO.
 - **Steps.** Present two photographers; open CP-26 as CO.
 - **Expected.** Two cards, no warning or "incomplete" text in the client response; `presented_at` set on both.
-- **References.** Flow 4; TW-38, CP-26; SPEC §12.
+- **References.** Flow 4; TW-38, CP-26; SPEC §12; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts`; the family's screen joins with 4e.
 
 #### AC-08.2 Twelve options present cleanly
 - **Type and priority.** API integration, P2, Phase 2, automated.
 - **Steps.** Present twelve caterers.
 - **Expected.** All twelve created; no limit applied; board paginates per W-11 if needed.
-- **References.** TW-38; SPEC §1.2 "aiming for 5 to 10".
+- **References.** TW-38; SPEC §1.2 "aiming for 5 to 10"; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts`. A wedding's vendors come on one page.
 
 #### AC-08.3 Availability conflict warns but does not block
 - **Type and priority.** API integration, P2, Phase 2, automated.
 - **Steps.** Mark a vendor `booked` for the function date on TW-61; present them on TW-38.
 - **Expected.** 201 with a warning field naming the conflict; the card shows the warning to staff only.
-- **References.** GP-21; TW-38.
+- **References.** GP-21; TW-38; D-330. Automated in `apps/api/test/vendor-options.e2e-spec.ts` and `packages/core/src/vendor-days.test.ts`.
 
 #### AC-08.4 Client decisions and staff-recorded decisions
 - **Type and priority.** End to end, P1, Phase 2, automated.
 - **Principal.** CO; VC.
 - **Steps.** As CO mark one option interested, one shortlisted, one declined, one selected; as VC record a decision on behalf with evidence for a fifth.
 - **Expected.** `client_decision` and `client_decision_by` set per option; `selected` moves the assignment status; the on-behalf decision carries the badge and audit; CA without `can_approve` receives 403 on decisions.
-- **References.** SPEC §5 vendor decision; P-9; CP-26, TW-38.
+- **References.** SPEC §5 vendor decision; P-9; CP-26, TW-38; D-330. Automated in `apps/api/test/vendor-options-answers.e2e-spec.ts`. The VC writes down interest, a shortlist or a no; a yes takes the PM or the SA.
 
 #### AC-08.5 Vendor internals never reach the client
 - **Type and priority.** Schema assertion, P1, Phase 2, automated.

@@ -1,49 +1,13 @@
-import { Linking, View } from "react-native";
+import { View } from "react-native";
 
 import { useApprovalEvidenceLink } from "@ampm/api-client";
-import { isAppError, type StaffApproval } from "@ampm/core";
-import { Avatar, Button, ListItem, Stack, Text, useToast } from "@ampm/ui";
+import type { StaffApproval } from "@ampm/core";
+import { Avatar, ListItem, Stack, Text } from "@ampm/ui";
 
+import { EvidenceButton } from "./evidence-button";
 import { answerLine } from "./tracker.format";
 
 type StaffAnswer = StaffApproval["answers"][number];
-
-interface EvidenceButtonProps {
-  readonly approvalId: string;
-  readonly documentId: string;
-  /** Whose message it is: "Rhea Shah". */
-  readonly name: string;
-}
-
-/** Opens the message kept with an answer; each press asks for its own short link, which is recorded. */
-function EvidenceButton({ approvalId, documentId, name }: EvidenceButtonProps) {
-  const toast = useToast();
-  const link = useApprovalEvidenceLink(approvalId);
-  const open = (): void => {
-    if (link.isPending) return;
-    link.mutate(documentId, {
-      onSuccess: ({ url }) => void Linking.openURL(url),
-      onError: (error) =>
-        toast.show({
-          title: isAppError(error) ? error.message : "Their message didn’t open. Try again.",
-          tone: "danger",
-        }),
-    });
-  };
-  return (
-    <Button
-      variant="secondary"
-      size="sm"
-      icon="file"
-      loading={link.isPending}
-      onPress={open}
-      accessibilityLabel={`Open the message from ${name}`}
-      testID={`evidence-${documentId}`}
-    >
-      Open their message
-    </Button>
-  );
-}
 
 function AnswerRow({
   approvalId,
@@ -55,6 +19,7 @@ function AnswerRow({
   readonly isFirst: boolean;
 }) {
   const { approver, comment, evidenceDocumentId } = answer;
+  const link = useApprovalEvidenceLink(approvalId);
   const hasMore = comment !== null || evidenceDocumentId !== null;
   return (
     <ListItem
@@ -67,11 +32,7 @@ function AnswerRow({
           <Stack gap={2.5}>
             {comment ? <Text>{`“${comment}”`}</Text> : null}
             {evidenceDocumentId ? (
-              <EvidenceButton
-                approvalId={approvalId}
-                documentId={evidenceDocumentId}
-                name={approver.name}
-              />
+              <EvidenceButton link={link} documentId={evidenceDocumentId} name={approver.name} />
             ) : null}
           </Stack>
         ) : undefined

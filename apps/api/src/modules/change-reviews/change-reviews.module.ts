@@ -8,6 +8,7 @@ import { ConsultancyModule } from "../consultancy/consultancy.module.js";
 import { FunctionsModule } from "../functions/functions.module.js";
 import { ProjectsModule } from "../projects/projects.module.js";
 import { TasksModule } from "../tasks/tasks.module.js";
+import { VendorsModule } from "../vendors/vendors.module.js";
 import { WeddingPaymentsModule } from "../wedding-payments/wedding-payments.module.js";
 import { ChangeReads } from "./change-reads.service.js";
 import { ChangeReviews } from "./change-reviews.service.js";
@@ -18,8 +19,8 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
 /**
  * Module E — whom a wedding's large changes touch (phase 2 slice 3f, D-327). The module that makes a change
  * notes it (`ChangesModule`) and knows nothing more; this one stands on every module that has something a change
- * can touch, gives out the tasks to look again, and says who still has to. A module built later (vendors, the
- * run of show) adds what is open of its own to `TouchedWorkFinder`. Nothing imports this one.
+ * can touch, gives out the tasks to look again, and says who still has to. A module built later (the run of
+ * show) adds what is open of its own to `TouchedWorkFinder`. Nothing imports this one.
  */
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { TouchedWorkFinder } from "./touched-work.service.js";
     BudgetModule,
     WeddingPaymentsModule,
     ConsultancyModule,
+    VendorsModule,
   ],
   controllers: [ChangesController],
   providers: [WeddingsFeatureGuard, TouchedWorkFinder, ChangeReviews, LeftOverChanges, ChangeReads],

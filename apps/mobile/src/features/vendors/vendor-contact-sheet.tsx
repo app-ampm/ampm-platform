@@ -53,7 +53,7 @@ function ContactFields({ draft, patch, errors }: FieldsProps) {
         value={draft.phone}
         onChangeText={(phone) => patch({ phone })}
         errorText={errors["phone"]}
-        helpText="Only the Vendor Coordinator and the Super Admin see it"
+        helpText="Only the team sees it, never a family"
         keyboardType="phone-pad"
         testID="vendor-contact-phone"
       />

@@ -1627,8 +1627,13 @@ erDiagram
         string status "enum option / shortlisted / selected / contracted / delivering / completed / cancelled / declined"
         string client_decision "enum none / interested / shortlisted / selected / declined (SPEC section 5)"
         datetime client_decision_at
-        uuid client_decision_by FK
+        uuid client_decision_by FK "whose answer it is"
+        text client_decision_comment "CLIENT: their words, or how the answer came"
+        uuid client_decision_recorded_by FK "who at AMPM wrote it down; null when they answered themselves (P-9)"
+        uuid client_decision_evidence_document_id FK "INTERNAL"
         datetime presented_at "CLIENT sees the option from here"
+        uuid presented_by FK
+        text cancel_reason "INTERNAL"
         uuid contract_id FK "nullable"
         datetime completion_confirmed_at "vendor completion for closure"
         uuid completion_confirmed_by FK
@@ -1714,6 +1719,7 @@ Notes:
 - **Completion.** `vendor_assignments.completion_confirmed_at` is set when all deliverables are `accepted`; the closure checklist item "vendor completion" reads it (module O).
 - **Built as (4a, D-328).** `vendor_categories`, `vendors`, `vendor_category_links` and `vendor_availability`. The ten categories are planted by the migration, in one flat list with an order and no parent; one in use is retired, never deleted, and keeps its vendors. A vendor is one of its name in its city, whatever the capitals. `onboarded_at` is the system's: the first time a vendor turns active or preferred. No column holds an account number: where a vendor is paid is a document (`bank_details`, owned by the vendor), each new paper the next version of it, and each opening of it is audited as a restricted read. A change to a contact, a rating or a note leaves the audit the names of the fields and none of the words.
 - **Pictures of a vendor's work (4b, D-329).** `media_assets` with `owner_type = vendor`, under the rule for every picture (GP-20): a family sees one that is scanned, set to clients and cleared for use. `visibility = public` is refused for a vendor. The first one added stands for the vendor on the list.
+- **Options (4c, D-330).** `vendor_assignments` as built, without `contract_id`, `completion_confirmed_*` and `share_contact`, which join with 4f. An option is for one function of its own wedding, or for all of it, and a vendor is offered once at a time for the same work. The database holds the rules a screen could forget: what is sent says what the vendor would do, an answer has its day and its person, one written down by AMPM shows how it came, a vendor goes ahead only on the family's yes, and one taken off has its reason. The warnings about a vendor's days are worked out at each read and never stored.
 - **Availability (4a, D-328, GP-21).** What a vendor said of a run of days, with who heard it and when, which the system keeps. New days or a new answer count as heard now, and so does "still so"; a note alone does not. It is old after `configurations.vendors.availability.maxAgeDays` (30). Asked about some days, a vendor answers with the worst it said of any of them, and is free only if it said so of every one; otherwise it has still to be asked.
 - Vendor contact details are restricted because clients deal with vendors through AMPM (BIZ §2.C "vendor negotiations ... must not be visible to clients"). If AMPM wants selected vendors' contacts shared after selection, that becomes a `client_visible` flag on `vendors`, settable per assignment.
 

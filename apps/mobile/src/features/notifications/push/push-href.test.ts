@@ -28,6 +28,7 @@ describe("pushHref", () => {
     ["crm.follow_up_due", "lead", `/leads/${ID}`],
     ["wedding.lead_given", "wedding_project", `/weddings/${ID}`],
     ["budget.answered", "wedding_project", `/weddings/${ID}/budget`],
+    ["vendor.answered", "wedding_project", `/weddings/${ID}/vendors`],
     ["payment.milestone_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["payment.said_paid", "wedding_project", `/weddings/${ID}/payments`],
     ["request.sent", "client_request", `/weddings/requests/${ID}`],

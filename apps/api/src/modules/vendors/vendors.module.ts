@@ -2,8 +2,25 @@ import { Module } from "@nestjs/common";
 
 import { WeddingsFeatureGuard } from "../../policy/weddings-feature.guard.js";
 import { ConfigModule } from "../admin/config/config.module.js";
+import { PolicyModule } from "../../policy/policy.module.js";
+import { NotificationModule } from "../admin/notification/notification.module.js";
 import { DocumentsModule } from "../documents/documents.module.js";
+import { FunctionsModule } from "../functions/functions.module.js";
 import { MediaModule } from "../media/media.module.js";
+import { ProjectsModule } from "../projects/projects.module.js";
+import { ClientVendorOptionsController } from "./options/client-vendor-options.controller.js";
+import { ClientVendorOptionsService } from "./options/client-vendor-options.service.js";
+import { VendorAnswersOnBehalf } from "./options/vendor-answers-on-behalf.service.js";
+import { VendorAnswersController } from "./options/vendor-answers.controller.js";
+import { VendorAnswers } from "./options/vendor-answers.service.js";
+import { VendorOptionChecks } from "./options/vendor-option-checks.service.js";
+import { VendorOptionDaysReads } from "./options/vendor-option-days.service.js";
+import { VendorOptionNotices } from "./options/vendor-option-notices.js";
+import { VendorOptionsReads } from "./options/vendor-options-reads.service.js";
+import { VendorOptionsController } from "./options/vendor-options.controller.js";
+import { VendorOptionsRepository } from "./options/vendor-options.repository.js";
+import { VendorOptionsService } from "./options/vendor-options.service.js";
+import { VendorWeddingsController } from "./options/vendor-weddings.controller.js";
 import { VendorAvailabilityReads } from "./vendor-availability-reads.service.js";
 import { VendorAvailabilityController } from "./vendor-availability.controller.js";
 import { VendorAvailabilityRepository } from "./vendor-availability.repository.js";
@@ -28,16 +45,32 @@ import { VendorsService } from "./vendors.service.js";
  * free, behind the `weddings` feature switch. A vendor's contact, its rating and notes, and its bank details are
  * each a route, a permission and a model of their own (AC-08.5). The documents module keeps the bank paper, and
  * the media module the pictures of its work.
+ *
+ * `options/` is the vendors of a wedding (D-330): AMPM offers some, sends them, and the family answers. It stands on
+ * the projects module, which answers whose wedding it is, and on the functions module for the day; neither imports
+ * this one. Which vendors a wedding goes ahead with is said to `change-reviews` (D-327).
  * PrismaService and the audit kernel are @Global.
  */
 @Module({
-  imports: [DocumentsModule, MediaModule, ConfigModule],
+  imports: [
+    PolicyModule,
+    DocumentsModule,
+    MediaModule,
+    ConfigModule,
+    NotificationModule,
+    ProjectsModule,
+    FunctionsModule,
+  ],
   controllers: [
     VendorCategoriesController,
     VendorsController,
     VendorPrivateController,
     VendorAvailabilityController,
     VendorPortfolioController,
+    VendorOptionsController,
+    VendorAnswersController,
+    VendorWeddingsController,
+    ClientVendorOptionsController,
   ],
   providers: [
     WeddingsFeatureGuard,
@@ -54,6 +87,16 @@ import { VendorsService } from "./vendors.service.js";
     VendorAvailabilityRepository,
     VendorAvailabilityReads,
     VendorAvailabilityService,
+    VendorOptionsRepository,
+    VendorOptionChecks,
+    VendorOptionDaysReads,
+    VendorOptionsReads,
+    VendorOptionsService,
+    VendorOptionNotices,
+    VendorAnswers,
+    VendorAnswersOnBehalf,
+    ClientVendorOptionsService,
   ],
+  exports: [VendorOptionsRepository],
 })
 export class VendorsModule {}

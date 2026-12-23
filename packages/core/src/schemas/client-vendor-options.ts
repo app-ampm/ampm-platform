@@ -1,0 +1,71 @@
+import { z } from "zod";
+
+import { isoDateTime, uuid } from "./common";
+import { vendorDecision, vendorDecisionComment, vendorOptionFunction } from "./vendor-options";
+import { vendorCategoryName } from "./vendors";
+
+/*
+ * The vendors AMPM offers a wedding, as its family reads them (CP-26, AC-08.1 to AC-08.4, D-330): the name, the
+ * work and AMPM's words. Never who to ring, a rating, a note, a rate, whether the vendor is free, or how many
+ * others there might have been.
+ */
+
+/**
+ * Where a vendor stands for the family: still theirs to decide, chosen, booked by AMPM, turned down, or no longer
+ * offered. How far AMPM is with it behind the scenes is the team's own.
+ */
+export const clientVendorStanding = z.enum(["open", "chosen", "booked", "declined", "withdrawn"]);
+export type ClientVendorStanding = z.infer<typeof clientVendorStanding>;
+
+const person = z.object({ id: uuid, name: z.string() }).strict();
+
+/** One vendor a family was shown. */
+export const clientVendorOption = z
+  .object({
+    id: uuid,
+    vendor: z
+      .object({
+        id: uuid,
+        name: z.string(),
+        baseCity: z.string().nullable(),
+        serviceArea: z.string().nullable(),
+        description: z.string().nullable(),
+        /** A 15-minute link to the first picture they may see of the vendor's work; null while there is none. */
+        coverUrl: z.string().nullable(),
+      })
+      .strict(),
+    category: vendorCategoryName,
+    /** Null when it is for the whole wedding. */
+    function: vendorOptionFunction.nullable(),
+    /** What they would do for this wedding. */
+    scopeText: z.string(),
+    presentedAt: isoDateTime,
+    standing: clientVendorStanding,
+    /** What the family last said; null while they have said nothing. */
+    answer: z
+      .object({
+        decision: vendorDecision,
+        comment: z.string().nullable(),
+        decidedBy: person,
+        decidedAt: isoDateTime,
+        /** AMPM wrote it down for them, after a call or a message. */
+        recordedByAmpm: z.boolean(),
+      })
+      .strict()
+      .nullable(),
+    /** Whether the reader may answer it now: they approve for this wedding, and it is still open. */
+    canDecide: z.boolean(),
+  })
+  .strict();
+export type ClientVendorOption = z.infer<typeof clientVendorOption>;
+
+/** Every vendor the family was shown, by what they do. */
+export const clientVendorOptionList = z.object({ items: z.array(clientVendorOption) }).strict();
+export type ClientVendorOptionList = z.infer<typeof clientVendorOptionList>;
+
+/** One of the family answers (AC-08.4). */
+export const vendorDecisionRequest = z
+  .object({ decision: vendorDecision, comment: vendorDecisionComment })
+  .strict();
+export type VendorDecisionRequest = z.infer<typeof vendorDecisionRequest>;
+export type VendorDecisionInput = z.input<typeof vendorDecisionRequest>;

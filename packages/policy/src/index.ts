@@ -119,3 +119,4 @@ export type {
   RequestType,
   RequestTypes,
 } from "./entitlements";
+export { canDecideVendor, vendorDecisionsFrom } from "./vendor-options";

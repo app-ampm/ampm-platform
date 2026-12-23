@@ -27,7 +27,7 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | E — Wedding project | 4 | 49 | 17 | 28 | 3 |
 | F — Functions, programme and run-of-show | 4 | 45 | 17 | 28 | 1 |
 | G — Budget and finance | 7 | 82 | 30 | 54 | 18 |
-| H — Vendors, artists and production | 10 | 110 | 41 | 48 | 21 |
+| H — Vendors, artists and production | 10 | 115 | 41 | 49 | 21 |
 | I — Creative, approvals and client requests | 6 | 63 | 31 | 59 | 0 |
 | J — Invitations, guests and RSVP | 9 | 100 | 41 | 52 | 5 |
 | K — Rooms, travel and transport | 9 | 93 | 45 | 44 | 3 |
@@ -37,9 +37,9 @@ Global conventions that apply to every row: money is `numeric(14,2)` with a sibl
 | O — Checklists, closure and feedback | 4 | 30 | 17 | 7 | 0 |
 | P — Public website content (dormant) | 2 | 17 | 8 | 17 | 0 |
 | Q — Live chat | 2 | 16 | 6 | 16 | 0 |
-| **Total** | **132** | **1415** | **562** | **665** | **156** |
+| **Total** | **132** | **1420** | **562** | **666** | **156** |
 
-Fields by visibility class: CLIENT 632, INTERNAL 530, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
+Fields by visibility class: CLIENT 633, INTERNAL 534, Other (per record, recipient or parent) 64, RESTRICTED-FINANCE 54, RESTRICTED-NOTES 37, PUBLIC 33, RESTRICTED-CONTACT 30, SECRET 16, RESTRICTED-IDENTITY 13, RESTRICTED-BANK 4, SENSITIVE-GUEST 2.
 
 ---
 
@@ -1533,10 +1533,15 @@ Created at stage: **Planning (presenting options)** · Default editor: VC; PM (a
 | `category_id` (FK) | references vendor_categories |  | VC; PM (a); SA; client decision by CO, CA | CLIENT once presented_at is set | At creation | — |
 | `scope_text` | text, up to 10,000 characters |  | VC; PM (a); SA; client decision by CO, CA | CLIENT | Before presented | — |
 | `status` | one of the listed options | option, shortlisted, selected, contracted, delivering, completed, cancelled, declined | VC; PM (a); SA; client decision by CO, CA | CLIENT once presented_at is set | At creation | Per §7; selected links the vendor to the project; completed needs every deliverable accepted |
-| `client_decision` | one of the listed options; (SPEC section 5) | none, interested, shortlisted, selected, declined | CO, CA; VC or PM (a) recording the decision | CLIENT once presented_at is set | At creation | selected moves status to selected; declined closes the option |
+| `client_decision` | one of the listed options; (SPEC section 5) | none, interested, shortlisted, selected, declined | CO, CA; VC, PM (a) or SA recording the decision, a yes by PM (a) or SA alone | CLIENT once presented_at is set | At creation | selected moves status to selected; declined closes the option |
 | `client_decision_at` | timestamp (UTC) |  | SYS (when the action happens) | CLIENT once presented_at is set | System | — |
-| `client_decision_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
+| `client_decision_by` (FK) | references users; whose answer it is |  | SYS (acting user) | CLIENT once presented_at is set | System | — |
+| `client_decision_comment` | Up to 2,000 characters: their words, or how the answer came |  | VC; PM (a); SA; client decision by CO, CA | CLIENT | Optional | — |
+| `client_decision_recorded_by` (FK) | references users; who at AMPM wrote it down; null when they answered themselves (P-9) |  | SYS | INTERNAL | System | — |
+| `client_decision_evidence_document_id` (FK) | A recorded decision has a comment or this (P-9) |  | VC; PM (a); SA; client decision by CO, CA | INTERNAL | Optional | — |
 | `presented_at` | timestamp (UTC); sees the option from here |  | SYS when the option is shared | CLIENT | System | Makes the option client-visible |
+| `presented_by` (FK) | references users |  | SYS | INTERNAL | System | — |
+| `cancel_reason` | Up to 1,000 characters |  | VC; PM (a); SA | INTERNAL | When cancelled | — |
 | `contract_id` (FK) | references contracts; nullable |  | SYS | INTERNAL | Optional | — |
 | `completion_confirmed_at` | timestamp (UTC); vendor completion for closure |  | SYS | INTERNAL | System | Closure checklist vendor completion item |
 | `completion_confirmed_by` (FK) | references users |  | SYS (acting user) | CLIENT once presented_at is set | System | — |

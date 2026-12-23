@@ -77,11 +77,13 @@ describe("§7 'Either CR' means the representatives of that wedding or account",
     expect(canTransition(client, "approval", "submitted", "approved")).toBeNull();
   });
 
-  it("§1 line 52, §7 lines 444-444: vendor decisions belong to that wedding's representatives", () => {
+  it("§1 line 52, §7 lines 443-444: vendor decisions belong to that wedding's representatives", () => {
     for (const [from, to] of [
       ["option", "shortlisted"],
       ["option", "declined"],
+      ["option", "selected"],
       ["shortlisted", "selected"],
+      ["shortlisted", "declined"],
     ] as const) {
       expect(canTransition(client, "vendor_assignment", from, to, onProject)).not.toBeNull();
       expect(canTransition(otherWedding, "vendor_assignment", from, to, onProject)).toBeNull();

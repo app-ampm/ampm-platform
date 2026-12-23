@@ -11808,7 +11808,8 @@
     {
       "entity": "vendor_assignment",
       "from": [
-        "option"
+        "option",
+        "shortlisted"
       ],
       "to": [
         "shortlisted",
@@ -11816,7 +11817,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR as a client decision; VC or PM (a) recording the client's decision",
+      "who": "Either CR as a client decision; VC, PM (a) or SA recording the client's decision",
       "roles": [],
       "client": true,
       "system": false,
@@ -11826,7 +11827,8 @@
     {
       "entity": "vendor_assignment",
       "from": [
-        "option"
+        "option",
+        "shortlisted"
       ],
       "to": [
         "shortlisted",
@@ -11834,7 +11836,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR as a client decision; VC or PM (a) recording the client's decision",
+      "who": "Either CR as a client decision; VC, PM (a) or SA recording the client's decision",
       "roles": [
         {
           "role": "VC",
@@ -11843,6 +11845,10 @@
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,
@@ -11853,6 +11859,7 @@
     {
       "entity": "vendor_assignment",
       "from": [
+        "option",
         "shortlisted"
       ],
       "to": [
@@ -11860,7 +11867,7 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR; PM (a) on the client's behalf with evidence",
+      "who": "Either CR; PM (a) or SA on the client's behalf with evidence",
       "roles": [],
       "client": true,
       "system": false,
@@ -11870,6 +11877,7 @@
     {
       "entity": "vendor_assignment",
       "from": [
+        "option",
         "shortlisted"
       ],
       "to": [
@@ -11877,11 +11885,15 @@
       ],
       "restore": false,
       "kind": null,
-      "who": "Either CR; PM (a) on the client's behalf with evidence",
+      "who": "Either CR; PM (a) or SA on the client's behalf with evidence",
       "roles": [
         {
           "role": "PM",
           "assigned": true
+        },
+        {
+          "role": "SA",
+          "assigned": false
         }
       ],
       "client": false,

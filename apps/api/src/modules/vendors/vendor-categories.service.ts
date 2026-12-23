@@ -94,6 +94,11 @@ export class VendorCategoriesService {
     if (!others.every((id) => inUse.has(id))) throw refuse("otherCategoryIds");
   }
 
+  /** Whether vendors can be offered for this now. */
+  async isInUse(id: string, tx: Prisma.TransactionClient): Promise<boolean> {
+    return (await this.categories.inUse([id], tx)).has(id);
+  }
+
   private async record(
     event: Omit<AuditInput, "entityType">,
     tx: Prisma.TransactionClient,

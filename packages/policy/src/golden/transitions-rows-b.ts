@@ -20,18 +20,18 @@ export const TRANSITIONS_434_TO_483: readonly GoldenTransition[] = [
   {
     line: 443,
     entity: "vendor_assignment",
-    from: ["option"],
+    from: ["option", "shortlisted"],
     to: ["shortlisted", "declined"],
     client: true,
-    movers: ["VC", "PM (a)"],
+    movers: ["VC", "PM (a)", "SA"],
   },
   {
     line: 444,
     entity: "vendor_assignment",
-    from: ["shortlisted"],
+    from: ["option", "shortlisted"],
     to: ["selected"],
     client: true,
-    movers: ["PM (a)"],
+    movers: ["PM (a)", "SA"],
   },
   {
     line: 445,

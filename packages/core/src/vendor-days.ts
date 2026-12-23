@@ -1,4 +1,8 @@
-import type { VendorAvailabilityStatus } from "./schemas/vendor-availability";
+import type {
+  VendorAvailabilityAnswer,
+  VendorAvailabilityStatus,
+} from "./schemas/vendor-availability";
+import type { VendorDayWarning } from "./schemas/vendor-options";
 
 /** A run of days a vendor spoke for, as far as an answer needs it. */
 export interface VendorDays {
@@ -62,3 +66,29 @@ export function vendorOverDays(
  */
 export const isVendorWordStale = (verifiedAt: string, maxAgeDays: number, now: Date): boolean =>
   now.getTime() - Date.parse(verifiedAt) > maxAgeDays * DAY_MS;
+
+const SAID: Readonly<Partial<Record<VendorAvailabilityStatus, VendorDayWarning>>> = {
+  booked: "booked",
+  unavailable: "away",
+  tentative: "held",
+};
+
+/**
+ * What the team should know before it counts on a vendor for some days, the most pressing first (AC-08.3). None of
+ * it stops anything: the team may know better.
+ *
+ * @example
+ * vendorDayWarnings({ status: "booked", verifiedAt, isStale: false }, false); // ["booked"]
+ * vendorDayWarnings(null, true); // ["another_wedding", "not_asked"]
+ */
+export function vendorDayWarnings(
+  answer: VendorAvailabilityAnswer | null,
+  isOnAnotherWedding: boolean,
+): VendorDayWarning[] {
+  const said = answer ? SAID[answer.status] : undefined;
+  const warnings: VendorDayWarning[] = said ? [said] : [];
+  if (isOnAnotherWedding) warnings.push("another_wedding");
+  if (answer === null) warnings.push("not_asked");
+  else if (answer.isStale) warnings.push("ask_again");
+  return warnings;
+}

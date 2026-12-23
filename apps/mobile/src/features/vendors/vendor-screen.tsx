@@ -12,6 +12,7 @@ import {
   useLayoutAt,
 } from "@ampm/ui";
 
+import { VendorWeddingsPanel } from "@/features/wedding-vendors/vendor-weddings-panel";
 import { useBackTo } from "@/navigation/use-back-to";
 import { usePageLink } from "@/navigation/use-page-link";
 
@@ -72,11 +73,12 @@ function VendorHeader({ vendor }: VendorPageProps) {
 type PartsProps<Part extends keyof VendorPermissions> = VendorPageProps &
   Pick<VendorPermissions, Part>;
 
-function VendorFacts({ vendor, days }: PartsProps<"days">) {
+function VendorFacts({ vendor, days, canReadWeddings }: PartsProps<"days" | "canReadWeddings">) {
   return (
     <>
       <VendorAboutPanel vendor={vendor} />
       {days.canRead ? <VendorDaysPanel vendorId={vendor.id} canWrite={days.canWrite} /> : null}
+      {canReadWeddings ? <VendorWeddingsPanel vendorId={vendor.id} /> : null}
     </>
   );
 }
@@ -97,12 +99,12 @@ function VendorTeamParts({ vendor, bank, notes }: PartsProps<"bank" | "notes">) 
  */
 function VendorParts({ vendor }: VendorPageProps) {
   const isWide = useLayoutAt("lg");
-  const { contact, notes, bank, days, photos } = useVendorPermissions();
+  const { contact, notes, bank, days, photos, canReadWeddings } = useVendorPermissions();
   const work = <VendorWork vendor={vendor} photos={photos} />;
   const ring = contact.canRead ? (
     <VendorContactCard vendor={vendor} canWrite={contact.canWrite} />
   ) : null;
-  const facts = <VendorFacts vendor={vendor} days={days} />;
+  const facts = <VendorFacts vendor={vendor} days={days} canReadWeddings={canReadWeddings} />;
   const team = <VendorTeamParts vendor={vendor} bank={bank} notes={notes} />;
   const hasSide = contact.canRead || bank.canRead || notes.canRead;
   if (!isWide || !hasSide) {
@@ -135,9 +137,9 @@ export interface VendorScreenProps {
 }
 
 /**
- * TW-61, one of AMPM's vendors (Admin-Vendor, D-329): its work, what it does and where, and when it is free; and,
- * each for the few who may read it, who to ring, where it is paid and what the team thinks of it. Its weddings,
- * quotes and contracts join with their slices (4c, 4d, 4f).
+ * TW-61, one of AMPM's vendors (Admin-Vendor, D-329): its work, what it does and where, when it is free and the
+ * weddings it was offered for (D-330); and, each for the few who may read it, who to ring, where it is paid and what
+ * the team thinks of it. Its quotes and contracts join with their slices (4d, 4f).
  *
  *   <VendorScreen vendorId={vendorId} tabBar={<AppTabBar />} />
  */

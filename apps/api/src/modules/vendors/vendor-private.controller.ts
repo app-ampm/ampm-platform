@@ -30,8 +30,9 @@ type VendorParam = z.infer<typeof vendorParam>;
 /**
  * The parts of a vendor few people read (AC-08.5, permission-matrix §5.8, D-328), each on a route of its own behind
  * its own permission: the contact and the rating and notes for the Vendor Coordinator and the Super Admin, and the
- * bank details for Finance, which the Super Admin reads. Nobody else of the team reads any of them here, a Project
- * Manager's own weddings included until vendors are put on weddings. Behind the `weddings` switch.
+ * bank details for Finance, which the Super Admin reads. Nobody else of the team reads any of them here: a Project
+ * Manager and Hospitality read what is theirs through a wedding of their own that has the vendor
+ * (`VendorOptionsController`, D-330). Behind the `weddings` switch.
  */
 @Controller("vendors-admin/vendors/:vendorId")
 @UseGuards(WeddingsFeatureGuard)

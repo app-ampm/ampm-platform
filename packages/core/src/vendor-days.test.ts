@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { isVendorWordStale, vendorOverDays, type VendorDays } from "./vendor-days";
+import {
+  isVendorWordStale,
+  vendorDayWarnings,
+  vendorOverDays,
+  type VendorDays,
+} from "./vendor-days";
 
 const EARLY = "2026-12-01T06:00:00.000Z";
 const LATE = "2026-12-20T06:00:00.000Z";
@@ -83,5 +88,36 @@ describe("isVendorWordStale", () => {
   it("counts on it until its days are up", () => {
     expect(isVendorWordStale("2026-11-23T06:00:00.000Z", 30, now)).toBe(false);
     expect(isVendorWordStale("2026-11-23T05:59:59.000Z", 30, now)).toBe(true);
+  });
+});
+
+describe("vendorDayWarnings", () => {
+  const said = (status: VendorDays["status"], isStale = false) => ({
+    status,
+    verifiedAt: LATE,
+    isStale,
+  });
+
+  it("has nothing to say of a vendor who said it is free a few days ago", () => {
+    expect(vendorDayWarnings(said("available"), false)).toEqual([]);
+  });
+
+  it.each([
+    ["booked", "booked"],
+    ["unavailable", "away"],
+    ["tentative", "held"],
+  ] as const)("names a vendor that is %s", (status, warning) => {
+    expect(vendorDayWarnings(said(status), false)).toEqual([warning]);
+  });
+
+  it("asks for a word where there is none, or an old one", () => {
+    expect(vendorDayWarnings(null, false)).toEqual(["not_asked"]);
+    expect(vendorDayWarnings(said("available", true), false)).toEqual(["ask_again"]);
+    expect(vendorDayWarnings(said("booked", true), false)).toEqual(["booked", "ask_again"]);
+  });
+
+  it("says another of AMPM's weddings has them, whatever they said", () => {
+    expect(vendorDayWarnings(said("available"), true)).toEqual(["another_wedding"]);
+    expect(vendorDayWarnings(null, true)).toEqual(["another_wedding", "not_asked"]);
   });
 });

@@ -412,6 +412,9 @@ model User {
   requestsWritten       ClientRequest[]          @relation("ClientRequestWriter")
   weddingsLed           WeddingProject[]
   vendorDaysVerified    VendorAvailability[]
+  vendorOptionsSent     VendorAssignment[]       @relation("VendorOptionSender")
+  vendorOptionsAnswered VendorAssignment[]       @relation("VendorOptionDecider")
+  vendorAnswersWritten  VendorAssignment[]       @relation("VendorOptionRecorder")
 
   @@index([userType, status])
   @@index([deletedAt])
@@ -687,6 +690,7 @@ model WeddingProject {
   bookingMilestones BookingMilestone[]
   payments          Payment[]
   changes           WeddingChange[]
+  vendorAssignments VendorAssignment[]
 
   // CHECKs in raw SQL: the dates in order and no negative estimate (20270108000000_wedding_projects); a reason
   // and the earlier status exactly while it is on hold (20270109000000_wedding_hold).
@@ -853,6 +857,7 @@ model WeddingFunction {
   clientRequests ClientRequest[]
   budgetLines    BudgetLine[]
   changes        WeddingChange[]
+  vendorOptions  VendorAssignment[]
 
   // CHECKs in raw SQL (20270111000000): the venue goes with its kind, an end has a start, no negative
   // estimate, and a cancelled function has its date and no other does.
@@ -3345,6 +3350,7 @@ model Document {
   contracts       Contract[]
   invoices        Invoice[]
   vendorBanks     Vendor[]
+  vendorAnswers   VendorAssignment[]
 
   @@index([ownerType, ownerId])
   @@index([projectId])
@@ -4249,6 +4255,7 @@ model VendorCategory {
 
   vendorsFirst Vendor[]
   vendorsAlso  VendorCategoryLink[]
+  assignments  VendorAssignment[]
 
   @@index([deletedAt])
   @@map("vendor_categories")
@@ -4299,6 +4306,7 @@ model Vendor {
   primaryCategory VendorCategory       @relation(fields: [primaryCategoryId], references: [id], onDelete: Restrict)
   otherCategories VendorCategoryLink[]
   availability    VendorAvailability[]
+  assignments     VendorAssignment[]
   bankDetails     Document?            @relation(fields: [bankDetailsDocumentId], references: [id], onDelete: Restrict)
 
   // Raw SQL (20270122000000): CHECKs on the rating and on onboarded_at, and a partial unique index on the name and
@@ -4363,4 +4371,91 @@ model VendorAvailability {
   @@index([verifiedBy])
   @@index([deletedAt])
   @@map("vendor_availability")
+}
+
+/// Where a vendor stands on a wedding (permission-matrix §7, "Vendor assignment"). Keep in step with core
+/// `vendorAssignmentStatus`.
+enum VendorAssignmentStatus {
+  option
+  shortlisted
+  selected
+  contracted
+  delivering
+  completed
+  cancelled
+  declined
+
+  @@map("vendor_assignment_status")
+}
+
+/// What the family last said of a vendor. Keep in step with core `vendorClientDecision`.
+enum VendorClientDecision {
+  none
+  interested
+  shortlisted
+  selected
+  declined
+
+  @@map("vendor_client_decision")
+}
+
+/// A vendor AMPM offers a wedding for one kind of work, and what became of it (data-model §10, D-330). The family
+/// reads it from `presented_at`, and never the notes, the reason it ended or who wrote it down.
+model VendorAssignment {
+  id         String                 @id @default(uuid(7)) @db.Uuid
+  projectId  String                 @map("project_id") @db.Uuid
+  /// The function it is for; null when it is for the whole wedding.
+  functionId String?                @map("function_id") @db.Uuid
+  vendorId   String                 @map("vendor_id") @db.Uuid
+  categoryId String                 @map("category_id") @db.Uuid
+  /// CLIENT: what they would do, in AMPM's words to the family.
+  scopeText  String?                @map("scope_text") @db.Text
+  status     VendorAssignmentStatus @default(option)
+
+  clientDecision           VendorClientDecision @default(none) @map("client_decision")
+  clientDecisionAt         DateTime?            @map("client_decision_at") @db.Timestamptz(6)
+  /// Whose answer it is, whoever wrote it down.
+  clientDecisionBy         String?              @map("client_decision_by") @db.Uuid
+  /// Their words, or AMPM's note of how the answer came.
+  clientDecisionComment    String?              @map("client_decision_comment") @db.Text
+  /// Who at AMPM wrote it down for them; null when they answered themselves (P-9).
+  clientDecisionRecordedBy String?              @map("client_decision_recorded_by") @db.Uuid
+  clientDecisionEvidenceId String?              @map("client_decision_evidence_document_id") @db.Uuid
+
+  /// The family sees it from here.
+  presentedAt   DateTime? @map("presented_at") @db.Timestamptz(6)
+  presentedBy   String?   @map("presented_by") @db.Uuid
+  /// INTERNAL: why AMPM took it off the wedding.
+  cancelReason  String?   @map("cancel_reason") @db.Text
+  internalNotes String?   @map("internal_notes") @db.Text
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  project         WeddingProject   @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  /// The pair, so that an option's function is one of its own wedding's.
+  weddingFunction WeddingFunction? @relation(fields: [functionId, projectId], references: [id, projectId], onDelete: Restrict)
+  vendor          Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  category        VendorCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  presenter       User?            @relation("VendorOptionSender", fields: [presentedBy], references: [id], onDelete: Restrict)
+  decider         User?            @relation("VendorOptionDecider", fields: [clientDecisionBy], references: [id], onDelete: Restrict)
+  recorder        User?            @relation("VendorOptionRecorder", fields: [clientDecisionRecordedBy], references: [id], onDelete: Restrict)
+  evidence        Document?        @relation(fields: [clientDecisionEvidenceId], references: [id], onDelete: Restrict)
+
+  // Raw SQL (20270123000000): CHECKs that what the family sees says what they would do, that an answer has its day
+  // and its person, that one written down shows how it came, that a vendor goes ahead only on the family's yes, and
+  // that a cancelled one has its reason; and one standing offer of a vendor for the same work of the same function.
+  @@index([projectId, categoryId])
+  @@index([vendorId, status])
+  @@index([functionId, projectId])
+  @@index([categoryId])
+  @@index([presentedBy])
+  @@index([clientDecisionBy])
+  @@index([clientDecisionRecordedBy])
+  @@index([clientDecisionEvidenceId])
+  @@index([deletedAt])
+  @@map("vendor_assignments")
 }

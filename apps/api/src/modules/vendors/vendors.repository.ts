@@ -136,6 +136,26 @@ export class VendorsRepository {
     return client.vendor.findFirst({ where: { id, deletedAt: null }, select: PROFILE_SELECT });
   }
 
+  /** Each of these by name, with where AMPM stands with it and everything it does. */
+  async doing(
+    ids: readonly string[],
+    tx: Prisma.TransactionClient,
+  ): Promise<
+    (Pick<VendorSummaryRow, "id" | "name" | "status"> & { readonly categoryIds: string[] })[]
+  > {
+    const rows = await tx.vendor.findMany({
+      where: { id: { in: [...ids] }, deletedAt: null },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      select: SUMMARY_SELECT,
+    });
+    return rows.map(({ id, name, status, primaryCategory, otherCategories }) => ({
+      id,
+      name,
+      status,
+      categoryIds: [primaryCategory.id, ...otherCategories.map(({ category }) => category.id)],
+    }));
+  }
+
   /** Whether there is such a vendor. */
   async exists(id: string): Promise<boolean> {
     return (await this.prisma.vendor.count({ where: { id, deletedAt: null } })) > 0;

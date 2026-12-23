@@ -9,6 +9,7 @@ import { useContractPermissions } from "@/features/wedding-contracts/use-contrac
 import { useFunctionPermissions } from "@/features/wedding-functions/use-function-permissions";
 import { usePaymentPermissions } from "@/features/wedding-payments/use-payment-permissions";
 import { useWeddingRequestPermissions } from "@/features/wedding-requests/use-team-request-permissions";
+import { useVendorOptionPermissions } from "@/features/wedding-vendors/use-vendor-option-permissions";
 
 import { useWeddingPeoplePermissions } from "./use-wedding-people-permissions";
 import { useWeddingPlacesPermissions } from "./use-wedding-places-permissions";
@@ -22,12 +23,14 @@ import {
   weddingPaymentsHref,
   weddingPeopleHref,
   weddingRequestsHref,
+  weddingVendorsHref,
 } from "./weddings.format";
 
 /** The parts of a wedding, each a page of its own. */
 export type WeddingSection =
   | "overview"
   | "functions"
+  | "vendors"
   | "budget"
   | "contracts"
   | "payments"
@@ -46,6 +49,7 @@ interface Tab {
 const TABS: readonly Tab[] = [
   { value: "overview", label: "Overview", hrefOf: weddingHref },
   { value: "functions", label: "Functions", hrefOf: weddingFunctionsHref },
+  { value: "vendors", label: "Vendors", hrefOf: weddingVendorsHref },
   { value: "budget", label: "Budget", hrefOf: weddingBudgetHref },
   { value: "contracts", label: "Contracts", hrefOf: weddingContractsHref },
   { value: "payments", label: "Payments", hrefOf: weddingPaymentsHref },
@@ -66,6 +70,7 @@ function useOpenTabs(wedding: WeddingProjectStaffView): readonly Tab[] {
   const canOpen: Readonly<Record<WeddingSection, boolean>> = {
     overview: true,
     functions: useFunctionPermissions(wedding).canOpen,
+    vendors: useVendorOptionPermissions(wedding).canOpen,
     budget: useBudgetPermissions(wedding).canOpen,
     contracts: useContractPermissions(wedding).canOpen,
     payments: usePaymentPermissions(wedding).canOpen,

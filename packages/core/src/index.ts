@@ -53,7 +53,7 @@ export {
 export { HOTEL_PHONE_REFUSAL, normaliseHotelPhone } from "./hotel-phone";
 export { GSTIN_REFUSAL, normaliseGstin } from "./gstin";
 export { INSTAGRAM_REFUSAL, normaliseInstagramHandle } from "./instagram";
-export { isVendorWordStale, vendorOverDays } from "./vendor-days";
+export { isVendorWordStale, vendorDayWarnings, vendorOverDays } from "./vendor-days";
 export type { VendorDays } from "./vendor-days";
 export { maskPhone } from "./phone-mask";
 export { canReviewVisit, type VisitStanding } from "./site-visit";

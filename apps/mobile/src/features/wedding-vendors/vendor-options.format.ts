@@ -1,0 +1,203 @@
+import {
+  capitalised,
+  countWord,
+  formatDay,
+  formatDayRange,
+  formatShortDay,
+  listInWords,
+  type VendorAssignmentStatus,
+  type VendorDayWarning,
+  type VendorDecision,
+  type VendorOptionDays,
+  type VendorOptionItem,
+  type VendorWedding,
+} from "@ampm/core";
+import type { StatusTone } from "@ampm/ui";
+
+import { WHOLE_WEDDING } from "@/features/wedding-budget/budget.format";
+
+/*
+ * What the team reads about a wedding's vendors (TW-38, D-330): what each is for, where it stands with the family,
+ * and what to know before counting on it. No fetching.
+ */
+
+/** What an option that is not there means, or one that is not this person's: the server never says which. */
+export const OPTION_NOT_FOUND = {
+  title: "This vendor isn’t here",
+  description: "The link may be old, or the wedding isn’t one you work on.",
+} as const;
+
+/** What the family gets of a vendor, said wherever the team works with one (Admin-VendorOptions). */
+export const FAMILY_SEES =
+  "A vendor’s name, its pictures and what it would do. Never its quote, and never a phone number.";
+
+interface Words {
+  readonly label: string;
+  readonly tone: StatusTone;
+}
+
+const CHIP: Readonly<Record<Exclude<VendorAssignmentStatus, "option">, Words>> = {
+  shortlisted: { label: "On their shortlist", tone: "info" },
+  selected: { label: "Chosen", tone: "success" },
+  contracted: { label: "Contract signed", tone: "success" },
+  delivering: { label: "At work", tone: "success" },
+  completed: { label: "Finished", tone: "neutral" },
+  declined: { label: "Turned down", tone: "neutral" },
+  cancelled: { label: "Taken off", tone: "neutral" },
+};
+
+/** Where a vendor stands with the family, as its chip reads. */
+export function optionChip({ status, presentedAt, answer }: VendorOptionItem): Words {
+  if (status !== "option") return CHIP[status];
+  if (presentedAt === null) return { label: "Not sent yet", tone: "neutral" };
+  return answer
+    ? { label: "Interested", tone: "info" }
+    : { label: "Waiting for them", tone: "warning" };
+}
+
+/** The same on the vendor's own page, which says of a wedding only whether its family has been shown it. */
+export function vendorWeddingChip({ status, isPresented }: VendorWedding): Words {
+  if (status !== "option") return CHIP[status];
+  return isPresented
+    ? { label: "With the family", tone: "warning" }
+    : { label: "Not sent yet", tone: "neutral" };
+}
+
+/** Turned down or taken off, so nobody works with it here any more. */
+export const isGone = ({ status }: Pick<VendorOptionItem, "status">): boolean =>
+  status === "declined" || status === "cancelled";
+
+/** The family has it and can still say yes. */
+const isWithFamily = ({ status, presentedAt }: VendorOptionItem): boolean =>
+  presentedAt !== null && (status === "option" || status === "shortlisted");
+
+const isNotSent = ({ status, presentedAt }: VendorOptionItem): boolean =>
+  status === "option" && presentedAt === null;
+
+/** What it is for: "Sangeet, 13 Feb", or "The whole wedding". */
+export function whatFor(option: Pick<VendorOptionItem, "function">, now: Date): string {
+  const { function: fn } = option;
+  return fn ? `${fn.name}, ${formatShortDay(fn.functionDate, now)}` : WHOLE_WEDDING;
+}
+
+const DAYS: Readonly<Record<VendorDayWarning, { readonly chip: string; readonly text: string }>> = {
+  booked: { chip: "Booked those days", text: "They said they’re booked on those days." },
+  away: { chip: "Away those days", text: "They said they’re away on those days." },
+  held: { chip: "Held for somebody", text: "They’re holding those days for somebody else." },
+  another_wedding: {
+    chip: "On another wedding",
+    text: "Another of AMPM’s weddings has them on those days.",
+  },
+  not_asked: { chip: "Not asked yet", text: "Nobody has asked them about those days yet." },
+  ask_again: { chip: "Ask them again", text: "It’s a while since they were asked. Ask again." },
+};
+
+const warningsOf = (option: VendorOptionItem): readonly VendorDayWarning[] =>
+  "days" in option ? option.days.warnings : [];
+
+/** What to know first about their days, as a chip; null when nothing is, or for who may not read it. */
+export function daysChip(option: VendorOptionItem): string | null {
+  const [first] = warningsOf(option);
+  return first ? DAYS[first].chip : null;
+}
+
+/** What to know about their days in full: "They said they’re booked on those days." */
+export const daysWarning = ({ warnings }: VendorOptionDays): string | null =>
+  warnings.length === 0 ? null : warnings.map((warning) => DAYS[warning].text).join(" ");
+
+/** The days it is about: "12–14 Feb 2027". */
+export const daysAsked = ({ from, to }: Pick<VendorOptionDays, "from" | "to">): string =>
+  from === to ? formatDay(from) : formatDayRange(from, to);
+
+/** Where it stands and what comes next, in a sentence or two. */
+export function optionStanding(option: VendorOptionItem, now: Date): string {
+  const { status, presentedAt, scopeText, answer, cancelReason } = option;
+  const on = answer ? ` on ${formatShortDay(answer.decidedAt, now)}` : "";
+  switch (status) {
+    case "option":
+      if (presentedAt === null) {
+        return scopeText === null
+          ? "Only the team sees this. Write what they would do, then send it to the family."
+          : "Only the team sees this. Send it once the family should choose.";
+      }
+      return answer
+        ? `The family said${on} that they’re interested. They haven’t decided yet.`
+        : `The family has had this since ${formatShortDay(presentedAt, now)}, and hasn’t answered yet.`;
+    case "shortlisted":
+      return `The family put them on their shortlist${on}. They haven’t decided yet.`;
+    case "selected":
+      return `The family chose them${on}. The contract comes next.`;
+    case "contracted":
+      return "The contract is signed.";
+    case "delivering":
+      return "They’re at work on the wedding.";
+    case "completed":
+      return "Everything they were asked for is done.";
+    case "declined":
+      return `The family turned them down${on}.`;
+    case "cancelled":
+      return cancelReason ? `Taken off the wedding: “${cancelReason}”` : "Taken off the wedding.";
+  }
+}
+
+const SAID: Readonly<Record<VendorDecision, string>> = {
+  interested: "Said they’re interested",
+  shortlisted: "Put them on the shortlist",
+  selected: "Chose them",
+  declined: "Turned them down",
+};
+
+/** What one of the family said and when, and who at AMPM wrote it down for them. */
+export function optionAnswerLine(
+  answer: NonNullable<VendorOptionItem["answer"]>,
+  now: Date,
+): string {
+  const said = `${SAID[answer.decision]}, ${formatShortDay(answer.decidedAt, now)}`;
+  return answer.recordedBy ? `${said}. Written down by ${answer.recordedBy.name}` : said;
+}
+
+/** A row, as a screen reader says it. */
+export const optionSummary = (option: VendorOptionItem, now: Date): string =>
+  [option.vendor.name, whatFor(option, now), optionChip(option).label, daysChip(option)]
+    .filter((part) => part !== null)
+    .join(", ");
+
+/** "1 vendor", "3 vendors". */
+export const vendorsCount = (count: number): string =>
+  count === 1 ? "1 vendor" : `${count} vendors`;
+
+/** Under the heading: "One chosen, two with the family and one not sent yet." */
+export function vendorsStanding(options: readonly VendorOptionItem[]): string {
+  const standing = options.filter((option) => !isGone(option));
+  if (standing.length === 0) return "Nobody is offered at the moment.";
+  const withFamily = standing.filter(isWithFamily).length;
+  const notSent = standing.filter(isNotSent).length;
+  const chosen = standing.length - withFamily - notSent;
+  const parts = [
+    { count: chosen, words: "chosen" },
+    { count: withFamily, words: "with the family" },
+    { count: notSent, words: "not sent yet" },
+  ].filter(({ count }) => count > 0);
+  return `${capitalised(listInWords(parts.map(({ count, words }) => `${countWord(count)} ${words}`)))}.`;
+}
+
+export interface VendorGroup {
+  readonly category: VendorOptionItem["category"];
+  readonly options: readonly VendorOptionItem[];
+}
+
+/** The wedding's vendors under what they do, in the server's order, those that are gone left out. */
+export function vendorGroups(options: readonly VendorOptionItem[]): readonly VendorGroup[] {
+  const groups = new Map<
+    string,
+    { category: VendorGroup["category"]; options: VendorOptionItem[] }
+  >();
+  for (const option of options) {
+    if (isGone(option)) continue;
+    const { category } = option;
+    const group = groups.get(category.id) ?? { category, options: [] };
+    group.options.push(option);
+    groups.set(category.id, group);
+  }
+  return [...groups.values()];
+}

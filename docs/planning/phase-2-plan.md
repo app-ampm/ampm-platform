@@ -122,7 +122,7 @@ Tables: `vendor_categories`, `vendors`, `vendor_category_links`, `vendor_availab
 |---|---|---|
 | **4a Vendor master (API)**, built 23 December | Vendors, categories, availability. Contacts, rating, notes and bank details each behind their own permission. | AC-08.5 |
 | **4b Vendor screens**, built 23 December | TW-60 list with bulk status, TW-61 profile with portfolio, and "see what the client sees". | AC-23.3 |
-| **4c Options** | TW-38: present vendors per function. A booked vendor warns the team but does not block. No minimum or maximum number of options. Fix 10. | AC-08.1 to 08.4 |
+| **4c Options**, built 23 December | TW-38: present vendors per function. A booked vendor warns the team but does not block. No minimum or maximum number of options. Fix 10. | AC-08.1 to 08.4 |
 | **4d Quotes and proposals** | TW-62 raw quotes, TW-39 versioned proposals. The family's approval locks the version and fills the budget line. | AC-07.1, 09.2 |
 | **4e Client: vendors** | CP-26 options with prices, CP-27 proposal. Never a quote, a margin or a phone number. | AC-08.1, 08.2, 08.5 |
 | **4f Contracts and delivery** | TW-63: contract, deliverables, completion, payments to vendors. Sharing a vendor's contact is a choice AMPM makes per case. | Matrix §7, vendors |
@@ -235,13 +235,18 @@ Each becomes a decision record in its slice, with `docs/data-model.md` or the ma
 | 3f | The family's budget board promises "If a line moves by more than 10%, we ask you again" | Left out. We ask for every new amount, and Finance may still correct one without asking. AMPM to word the promise. |
 | 3f | A function called off | Left out: it asks nobody to look again. The Project Manager calls it off and tells the team. AMPM to say if it should. |
 | 4a | The matrix lets the Vendor Coordinator read a vendor's bank details; its own rule on bank details names Finance and the Super Admin alone | Built to the rule: the Vendor Coordinator cannot open them. AMPM to confirm. |
-| 4a | A Project Manager and Hospitality read a vendor's contact, and a Project Manager its rating and notes, on their own weddings | Joins with 4c, when a vendor is first on a wedding. Until then neither reads them. |
+| 4a | A Project Manager and Hospitality read a vendor's contact, and a Project Manager its rating and notes, on their own weddings | Built with 4c: from the wedding, while the vendor is offered or chosen there, and not from the vendor's own page. |
 | 4a | How old a vendor's word about its dates may be | 30 days, in Settings, Rules. After that the list says it is old, and never hides the vendor. |
 | 4a | The boards show a vendor's papers with their end dates, and how each wedding went | Neither is in the data design, and 4b leaves both out. The contracts (4f) decide the papers; "How it went" is AMPM's to ask for. |
 | 4b | The boards show a vendor's weddings, its next job, its contract, "Work with us" and "Ask for a quote" | Join with the slices that have them: 4c a wedding, 4d a quote, 4f a contract. No empty column stands in. |
 | 4b | The board has no page for the pictures of a vendor's work, or for what vendors do | Both added. The pictures are kept as a hotel's are, and are never for everyone. |
 | 4b | What a family sees of a vendor | Its name, what it does, where, AMPM's words and the cleared pictures. Not its website or Instagram: a family deals with vendors through AMPM. AMPM to confirm. |
 | 4b | One status for many vendors | All of those picked change, or none does; 200 at most at once. |
+| 4c | The matrix has the family say "interested" or "shortlisted" before a yes, and no way back from the shortlist | Built: a yes at once, and a no after shortlisting (fix 10). |
+| 4c | Who writes a family's yes down for them | The Project Manager or a Super Admin. The Vendor Coordinator writes down interest, a shortlist or a no. AMPM to confirm. |
+| 4c | A vendor another of our weddings has on the same days | The team is warned, without the other wedding's name, and may offer it all the same. |
+| 4c | The board shows quotes, a margin, "Our pick" and "Remind them" beside the options | Join with 4d (quotes and prices) and 4e (the family's own screens and its notice). |
+| 4c | Vendors can be sent before the family has a page for them | The family's page is 4e. Until then the team sends, and writes the answers down; weddings stay switched off in production. |
 | 4a | The categories, and the vendors AMPM works with | Ten categories from the data design. The vendors in the sample data are made up: AMPM's own list is needed before weddings go live. |
 | 4d | A proposal approved with no budget line | Approving creates the line. |
 | 6b | Nowhere to keep a calendar feed's private link | Reuse the login-token table with a new purpose, so a person can cancel their link. |

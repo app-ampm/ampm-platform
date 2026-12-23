@@ -9,6 +9,7 @@ const HREFS: Readonly<Record<StaffNoticeSubject, (id: string | null) => Href | n
   wedding: (id) => (id ? `/weddings/${id}` : "/weddings"),
   budget: (id) => (id ? `/weddings/${id}/budget` : "/weddings"),
   payments: (id) => (id ? `/weddings/${id}/payments` : "/weddings"),
+  vendors: (id) => (id ? `/weddings/${id}/vendors` : "/weddings"),
   request: (id) => (id ? `/weddings/requests/${id}` : "/weddings/requests"),
   task: (id) => (id ? `/tasks/${id}` : "/tasks"),
   lead: (id) => (id ? `/leads/${id}` : "/leads"),
